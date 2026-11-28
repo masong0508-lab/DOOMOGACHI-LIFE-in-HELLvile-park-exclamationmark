@@ -24,7 +24,7 @@ jobs:
         working-directory: sequel/prototype
         run: |
           set -eu
-          for name in life_ledger successors vice; do
+          for name in life_ledger successors vice traits; do
             cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all "$name.c" "test_$name.c" -o "/tmp/hoof-$name"
             "/tmp/hoof-$name"
           done

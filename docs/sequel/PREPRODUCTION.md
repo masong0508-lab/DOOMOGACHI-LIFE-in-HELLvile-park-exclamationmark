@@ -286,6 +286,14 @@ The HFJ1 portable journal adds generation selection, two-bank recovery and exact
 
 The standalone HFA1 age record stores a person's stable identity, seed, simulated year, age and finite reserve in 24 serialized bytes. Seeded variation, care, dangerous expeditions and authorized fictional medical/rare-item advantages change the yearly burden without making aging stop. Natural death invokes the existing campaign ledger and preserves research. Local C99/UBSan: 1,697 checks passed; an illustrative 128-seed cohort averaged 66 additional years under favorable ordinary conditions and 143 with sustained exceptional advantages. These values are experimental, not a claim about the eventual 80–140-hour Parkship milestone or final founder completion rates. Do not reinitialize lifespan on load, succession or voluntary switching; persist the original age record for each resident. A separate age record is not yet integrated into the two-bank household journal, and world-based resource authorization, aging of inactive residents and full balance testing remain required.
 
+
+
+### Heredity and resident identity continuation (draft 0.14 candidate)
+
+The isolated HFT1 prototype defines reproducible fictional resilience, recovery and curiosity; it stores immutable identity, lineage and seed in a 28-byte portable record. Numerical values are provisional. Separate biological lineage from adoption/household relationships and learned skills. Stable genetics must survive succession, and switching must not recalculate them. Do not claim a gameplay advantage until the resident roster and aging/recovery systems consume authorized values. Local strict C99/UBSan: 3,279 checks passed. The save journal and all console ports remain unchanged.
+
+Next milestone: authoritative resident records with unique identity and persistent aging/traits; proof that NPC death never spends a playable life; transactionally link the roster, estate, household, research and life ledger before console storage. Import the original save as an optional read-only summary; then build the first actually navigable terrestrial region, preserving the existing late Parkship milestone and all first-game content. No final game balance or production art is approved by this prototype.
+
 ### Initial acceptance gates
 
 - Adult fictional vice events must be authorized, seeded, bounded and replay-safe; under-21 fictional characters cannot enter these adult interactions. No compelled use, administration mechanic, dependency by victimization, or mandatory purchase for support. Confirm consequence propagation, alternative progression and correct per-person persistence. Keep all original-game content boundaries intact.
