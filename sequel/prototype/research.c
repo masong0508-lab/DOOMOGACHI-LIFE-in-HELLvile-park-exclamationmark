@@ -7,7 +7,7 @@
 static const uint16_t goals[HOOF_PROJECTS]={60,80,100,160,160,120,240,300};
 static const uint8_t prereq[HOOF_PROJECTS]={0,1u<<HOOF_SURVEY,1u<<HOOF_ARCHIVE,
     1u<<HOOF_IMAGING,1u<<HOOF_PROBE,1u<<HOOF_CODE,1u<<HOOF_IMAGING,
-    (1u<<HOOF_COORDINATES)|(1u<<HOOF_ENGINEERING)};
+    (1u<<HOOF_COORDINATES)|(1u<<HOOF_PROJECT_ENGINEERING)};
 static unsigned completed(const HoofResearch *s)
 {
     unsigned i, mask=0;

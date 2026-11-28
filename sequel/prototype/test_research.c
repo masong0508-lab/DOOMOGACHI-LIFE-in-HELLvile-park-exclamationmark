@@ -56,7 +56,7 @@ int main(void)
         }
         C(hoof_research_done(&s,i)); C(!hoof_research_available(&s,i));
         C(!hoof_research_work(&s,event+1,i,1,1));
-        if(i<HOOF_ENGINEERING) C(!hoof_research_available(&s,HOOF_PARKSHIP));
+        if(i<HOOF_PROJECT_ENGINEERING) C(!hoof_research_available(&s,HOOF_PARKSHIP));
     }
     C(completed==HOOF_PROJECTS); C(hoof_research_done(&s,HOOF_PARKSHIP));
     C(!hoof_research_goal(HOOF_PROJECTS)); C(!hoof_research_done(&s,HOOF_PROJECTS));
