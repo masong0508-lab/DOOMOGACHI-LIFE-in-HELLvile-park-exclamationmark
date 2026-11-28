@@ -944,6 +944,41 @@ TEST(family_closeness_uses_real_resident_relationships)
     }
 }
 
+TEST(family_helpers_recheck_availability_at_every_entry)
+{
+    int a, b, k, items;
+    uint32_t money;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    k = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_HE);
+    CHECK(k >= FAMILY_POOL_FIRST);
+    if (k < FAMILY_POOL_FIRST || !family_find(a) || !family_find(b)) return;
+    family_bond_add(a, 12); family_bond_add(b, 12); family_bond_add(k, 12);
+    town_res(b)->status = RES_POSSESSED;
+    CHECK_EQ(family_helper_count(0), 2);
+    CHECK_EQ(family_helper_count(1), 1);
+    CHECK(!family_help_do(b)); CHECK(!family_away_start(b));
+    CHECK(family_away_start(a));
+    CHECK_EQ(family_helper_count(0), 1);
+    CHECK_EQ(family_helper_count(1), 0);
+    CHECK_EQ(family_helper_pick(0), k);
+    money = doomo_town.money; items = inv_total();
+    CHECK(!family_help_call(a)); CHECK(!family_help_do(a));
+    CHECK_EQ(doomo_town.money, money); CHECK_EQ(inv_total(), items);
+    town_res(a)->status = RES_DEAD;
+    CHECK(!family_away_return()); CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(doomo_town.money, money); CHECK_EQ(inv_total(), items);
+    town_res(a)->status = RES_GHOST;
+    CHECK(family_away_start(a)); CHECK(family_away_return());
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(family_help_do(k), 2);
+}
+
 TEST(family_autonomy_shares_care_and_respects_away)
 {
     int a, k, p, kb, pb;

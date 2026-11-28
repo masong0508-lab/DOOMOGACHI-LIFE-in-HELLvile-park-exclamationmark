@@ -1295,11 +1295,21 @@ int family_events_daily(void)
 }
 
 /* ---- F9: household helpers ------------------------------------------------------- */
+/* One eligibility rule for candidate counts, picks, execution and returns. */
+static int helper_ready_(int i)
+{
+    int id;
+    if (i < 0 || i >= fam_n_ || fam_[i].role == FAMROLE_PET || (bond_[i] & 15u) < 5) return 0;
+    id = fam_[i].id;
+    if (id == playas_avatar() || (away_on_ && id == away_id_)) return 0;
+    return id >= FAMILY_POOL_FIRST || res_lives_(town_res(id));
+}
+
 int family_help_do(int id)
 {
     int i = find_slot(id), kind;
     char msg[NEWS_LEN];
-    if (i < 0 || fam_[i].role == FAMROLE_PET || fam_[i].id == playas_avatar() || (bond_[i] & 15u) < 5) return 0;
+    if (!helper_ready_(i)) return 0;
     if (fam_[i].stage == LIFE_BABY || fam_[i].stage == LIFE_TODDLER) {
         doomo_snprintf(msg, sizeof(msg), "%s gave you a big smile today.", member_name_(id));
         kind = 3;
@@ -1333,7 +1343,7 @@ int family_away_start(int id)
 {
     int i = find_slot(id);
     char msg[NEWS_LEN];
-    if (away_on_ || i < 0 || !away_can_(&fam_[i]) || (bond_[i] & 15u) < 5) return 0;
+    if (away_on_ || !helper_ready_(i) || !away_can_(&fam_[i])) return 0;
     away_on_ = 1;
     away_id_ = (uint16_t)id;
     if (will_ != FAMILY_WILL_SUBCONSCIOUS) {
@@ -1351,7 +1361,7 @@ int family_away_return(void)
     if (!away_on_) return 0;
     away_on_ = 0;
     i = find_slot(id);
-    if (i < 0 || !away_can_(&fam_[i])) return 0;           /* lost, or you are playing them now */
+    if (!helper_ready_(i) || !away_can_(&fam_[i])) return 0;  /* no longer eligible */
     find = sim_rand(3) == 0;
     if (!find) return family_help_do(id) != 0;
     inv_add(finds[sim_rand(5)], 1);
@@ -1364,8 +1374,7 @@ int family_helper_count(int away)
 {
     int i, n = 0;
     for (i = 0; i < fam_n_; i++)
-        if (fam_[i].id != playas_avatar() && fam_[i].role != FAMROLE_PET && (bond_[i] & 15u) >= 5 &&
-            (!away || away_can_(&fam_[i]))) n++;
+        if (helper_ready_(i) && (!away || away_can_(&fam_[i]))) n++;
     return n;
 }
 
@@ -1373,15 +1382,14 @@ int family_helper_pick(int away)
 {
     int cands[FAMILY_MAX], nc = 0, i;
     for (i = 0; i < fam_n_; i++)
-        if (fam_[i].id != playas_avatar() && fam_[i].role != FAMROLE_PET && (bond_[i] & 15u) >= 5 &&
-            (!away || away_can_(&fam_[i]))) cands[nc++] = i;
+        if (helper_ready_(i) && (!away || away_can_(&fam_[i]))) cands[nc++] = i;
     return nc ? (int)fam_[cands[sim_rand(nc)]].id : -1;
 }
 
 int family_help_call(int id)
 {
     int i = find_slot(id);
-    if (i < 0) return 0;
+    if (!helper_ready_(i)) return 0;
     if (away_can_(&fam_[i]) && !away_on_) return family_away_start(id);
     return family_help_do(id) != 0;
 }
@@ -1394,10 +1402,9 @@ int family_help_daily(void)
     /* a bonus once the story is cleared; free play has no story to wait for */
     if (doomo_town.mode == TOWN_STORY && story_chapter() != STORY_CH_DONE) { away_on_ = 0; return 0; }
     if (away_on_) return family_away_return();            /* home again: that is today's help */
-    if (!sim_chance(pct[will_])) return 0;   /* no household: no RNG draw */
     for (i = 0; i < fam_n_; i++)
-        if (fam_[i].id != playas_avatar() && fam_[i].role != FAMROLE_PET && (bond_[i] & 15u) >= 5) cands[nc++] = i;
-    if (!nc) return 0;
+        if (helper_ready_(i)) cands[nc++] = i;
+    if (!nc || !sim_chance(pct[will_])) return 0;  /* no possible helper: no RNG draw */
     i = cands[sim_rand(nc)];
     if (away_can_(&fam_[i])) { family_away_start(fam_[i].id); return 0; }   /* they come back tomorrow */
     return family_help_do(fam_[i].id) != 0;

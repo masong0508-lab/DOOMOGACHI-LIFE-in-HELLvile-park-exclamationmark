@@ -202,3 +202,8 @@ skipping `playas_avatar()`.
 - Daily household social events exclude away helpers, the current avatar and invalid/deceased/possessed residents. These are day summaries, not an instantaneous location check at midnight; ordinary resident schedules and ghost interactions remain supported.
 - Old-stories eligibility now counts eligible elders without drawing RNG. Random participant selection occurs only when the event actually fires. No persistent memory or save-layout change. Added native regression for repeated eligibility queries, two elders and an away elder receiving no mood award.
 - Isolated C eligibility harness using stand-ins for family/resident APIs: original behavior 10 failures out of 17 checks; replacement 17/17 under UBSan. Full game build and console tests are pending. F9 helper-reward eligibility, actual resource-backed event effects, household-only pair bonds and coherent action scheduling are still follow-up tasks.
+
+## Household-help availability and reward consistency (candidate)
+
+- Shared eligibility for helper selection, direct rewards, departure and return excludes the active character, pets, the away helper, low bonds and invalid or possessed/deceased resident records. The existing living/ghost rule and age-based departure rules remain intact. Re-check before rewarding, including after an away trip. An empty eligible roster no longer draws RNG. No new save fields or persistent memory.
+- Isolated extracted C helper regression using minimal roster/relationship/inventory stand-ins: baseline 16 failures out of 26 checks; candidate 26/26 with UBSan. Native integration regression added; exact-head core/console CI pending. This does not yet persist away trips or limit all distinct legitimate helper events to one per day.
