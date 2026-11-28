@@ -302,6 +302,14 @@ The portable HFP1 record binds immutable identity/ancestry, age, household membe
 
 Design decision: use monotonically increasing internal IDs to prevent ancestry cycles; future legacy imports must remap identities. Preserve independent social/adoptive relationships. Prototype needs defaults and storage layout are experimental; the caller owns storage. This is not the durable world save or a full household simulator. Next integrate character switching and successor selection with actual records and transactional estate/household changes; then journal the whole roster, research and life ledger and build the playable terrestrial survey/lab path. No early Parkship, forced death, first-game content escalation or removal of existing features.
 
+
+
+### Persistent character selection and non-aging mortality (draft 0.16 candidate)
+
+Selection now derives actual resident skills and state, validates the current ledger actor, excludes dead or unauthorized residents, and preserves both residents' skill records on switch/succession. Permanent non-aging deaths have a distinct resident-aware operation; NPC death cannot spend one of the 100 playable lives. Ordinary switching transfers no skills and costs no lives. Existing authorized succession alone can apply bounded skill inheritance. Age, lineage, needs and fictional vice remain individual; research remains institutional. Strict local C99/UBSan: 87 new control checks plus 1,319 resident and 3,279 heredity checks passed. The prior ten-suite prototype CI is green; fresh exact-head CI is required.
+
+Design ruling: eligibility, relationship, transfer and travel policy remain trusted world inputs, freshly checked when selecting a resident. No new age gate or final inheritance formula is imposed here. In-memory atomicity does not establish durable world saves, actual UI or estate reconciliation. Next build the combined checkpoint and journal, reconcile household membership after death, then prove import and a rendered opening-region slice.
+
 ### Initial acceptance gates
 
 - Adult fictional vice events must be authorized, seeded, bounded and replay-safe; under-21 fictional characters cannot enter these adult interactions. No compelled use, administration mechanic, dependency by victimization, or mandatory purchase for support. Confirm consequence propagation, alternative progression and correct per-person persistence. Keep all original-game content boundaries intact.
