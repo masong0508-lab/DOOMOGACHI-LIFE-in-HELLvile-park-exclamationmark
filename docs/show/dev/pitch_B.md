@@ -2,7 +2,7 @@
 
 > **Superseded development draft. Do not board, record or pitch from this file.** Pitch C won; the pilot is specified by `../PILOT_BEATSHEET.md` and `../PILOT_TREATMENT.md`, and this pitch's Hellvile material was grafted into the 2x11 episodes from 108 (`../SERIES_OVERVIEW.md`). Its rating, audience and comps (TV-PG, a 10-16 family audience, kids' and family comps) and its buttoned-up Grumbleguts uniform are superseded: the show is adult animation, TV-MA, bound by four hard limits (`../PILOT_ROADMAP.md` §1), and he is drawn in the game's look (`../GAG_BIBLE.md` §7.2). Known places where this draft falls short of the rules now in force: Sunny is "she" here (the show locks Sunny as they); Grumbleguts appears and flirts in the pilot (the show keeps him unseen in 101 and debuts him in 102; "Nice buns." is now 102's, through the gate's grille, to Nana); 1-frame and 3-frame inserts and single-frame eyecatch cameos (the minimum is 4 frames); and a 1-frame LCD pentagram (too short). See `README.md` in this folder.
 
-**DOOMOGACHI LIFE in HELLvile Park!** Pilot, Episode 101
+**BOREagotchi TIME! in HELLVILE PARK...** Pilot, Episode 101
 
 An ensemble sitcom pilot told in two 11-minute halves. The first half is set in HaHaland, the second in Hellvile, and the two collide at the Wall in the tag. Rated TV-PG (D), drawn in 16:9 pixel animation, with "Doomtastic Times" as the main title.
 
@@ -10,7 +10,7 @@ An ensemble sitcom pilot told in two 11-minute halves. The first half is set in 
 
 ## 1. Title
 
-* **Series:** DOOMOGACHI LIFE in HELLvile Park!
+* **Series:** BOREagotchi TIME! in HELLVILE PARK...
 * **Pilot:** "Two Sides" (101)
   * **101A "Population: 501"** is the HaHaland side.
   * **101B "Open Late"** is the Hellvile side.
@@ -109,7 +109,7 @@ The prologue is staged as a crayon children's picture book open on a two-page sp
 | 0:50 | [R13] A boat comes back the other way carrying a bag of burnt cookies. On the right-hand page, a small sooty hand lets it go. We never see whose. | *tink* | — |
 | 0:55 | **Button** (+21 f): Nana eats one cookie. Her face goes SICK, then LOVE, and a heart pops. | Squeak, then pop. | — |
 | 1:00 | A heart iris closes on the egg. In the 5 f hold, the egg wobbles once. | A tiny egg-crack. | — |
-| 1:05 | The crack runs up the book's spine and the pages split apart. SMASH to the title card, "DOOMOGACHI LIFE in HELLvile Park!", with its "nothing to see here!" sticker. | The crack is **downbeat 1 of "Doomtastic Times."** | — |
+| 1:05 | The crack runs up the book's spine and the pages split apart. SMASH to the title card, "BOREagotchi TIME! in HELLVILE PARK...", with its "nothing to see here!" sticker. | The crack is **downbeat 1 of "Doomtastic Times."** | — |
 
 **Main title (01:10, about 50 s).** The plan is by song section; timings lock to the delivered main-title cut.
 

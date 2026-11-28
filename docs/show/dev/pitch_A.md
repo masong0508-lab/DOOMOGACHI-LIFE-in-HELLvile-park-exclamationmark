@@ -2,7 +2,7 @@
 
 > **Superseded development draft. Do not board, record or pitch from this file.** Pitch C won; the pilot is specified by `../PILOT_BEATSHEET.md` and `../PILOT_TREATMENT.md`, and this pitch's quiet material now lives in Eps 102-104 (`../SERIES_OVERVIEW.md` §5.3). Its rating, audience and comps (TV-PG, a 10-16 family audience, kids' and family comps) are superseded: the show is adult animation, TV-MA, bound by four hard limits (`../PILOT_ROADMAP.md` §1). Known places where this draft falls short of the binding standards now in force: 3-frame and 1-frame inserts (the show's minimum is 4 frames) and a 1-frame LCD pentagram (too short: the minimum is 4 frames). See `README.md` in this folder.
 
-## DOOMOGACHI LIFE in HELLvile Park!, Episode 101: "Population: 500 (and Sunny)"
+## BOREagotchi TIME! in HELLVILE PARK..., Episode 101: "Population: 500 (and Sunny)"
 
 **Angle.** The pilot is the player's arrival, and it stays faithful to the game. It adapts the prologue (P0, "The Egg Crossing") and the opening of Chapter 1: Ep 1.1 "Population: 500", Ep 1.2 "The Key in the Muffin" and Ep 1.3 "Hatch Day". Two Chapter 1 side missions supply the B and C plots: S107 "Speech Notes" and S199 "The Loose Brick". The canon is `docs/design/story/story_final.md` and the shipped script in `core/data/story/ch1/*.dsc`. Dialogue in quotes is the shipped or canon text. Where the pilot restages something, it says so in "Canon decisions" at the end.
 

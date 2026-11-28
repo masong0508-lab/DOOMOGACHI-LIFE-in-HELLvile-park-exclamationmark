@@ -1,4 +1,4 @@
-# Canon digest for the pilot: DOOMOGACHI LIFE in HELLvile Park!
+# Canon digest for the pilot: BOREagotchi TIME! in HELLVILE PARK...
 
 > **Development reference.** A reading digest of the repo canon made for the pitch round. `docs/design/story/story_final.md` wins every conflict with it, and the show's own decisions (Sunny's pronoun, the pilot's inventions) are in `../PILOT_TREATMENT.md` §9 and `../SERIES_OVERVIEW.md` §5.6. Its "binding" content boundaries and recommended rating (§6: TV-PG, 10-16, family viewing, confetti-only gore, the `GRUMBLEGUTS_TONE.md` passes excluded) and its "show-safe" Grumbleguts (§8, debuting in game Ep 2.7, TV 113) are superseded by the adult direction: TV-MA and the four hard limits (`../PRODUCTION_ROADMAP.md` §2), the gag book (`../GAG_BIBLE.md` §7) and his debut in 102 (`../SERIES_OVERVIEW.md` §5.7). See `README.md` in this folder.
 
@@ -344,7 +344,7 @@ The timing is reverse-engineered from the 78-second trailer, which runs about on
 | ~0:08 | Pan south with the cloud as the fireworks fade. The music mutes for 29 frames. "Not everybody went home." |
 | ~0:10 | SMASH (thud) to the same bandstand eleven years ago, with a Wall through it (rumble). Two tables, one on each side. Two bowls on Nox's, one cupcake on Giggs's. Deadpan caption *appears*: "Nobody talks about why." |
 | ~0:13 | Covered cut through fog. Nana, a sheepkin, kneels at the river and pushes a paper boat from north to south; inside is an egg. "Except Nana. Nana sends eggs." R13 later a boat comes back the other way carrying burnt cookies. Button +21: she eats one, looks sick, then in love. |
-| ~0:16 | Heart iris out on the egg. In the hold the egg wobbles once with a tiny crack sound, into the **title card** "DOOMOGACHI LIFE in HELLvile Park!" |
+| ~0:16 | Heart iris out on the egg. In the hold the egg wobbles once with a tiny crack sound, into the **title card** "BOREagotchi TIME! in HELLVILE PARK..." |
 
 This is the natural cold open into the main title ("Doomtastic Times").
 

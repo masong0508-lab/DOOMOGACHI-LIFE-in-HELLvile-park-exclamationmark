@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!
+# BOREagotchi TIME! in HELLVILE PARK...
 
 ## Episode 101: "Mingle Night"
 
@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Series** | DOOMOGACHI LIFE in HELLvile Park!, an adult animated comedy-horror adapted from the game *DOOMOGACHI LIFE* |
+| **Series** | BOREagotchi TIME! in HELLVILE PARK..., an adult animated comedy-horror adapted from the game *BOREagotchi TIME!* |
 | **Episode** | 101, "Mingle Night" (the pilot) |
 | **Rating** | TV-MA (V), 18+. DOOM-level gore through the cute/brutal filter, only where the beat sheet puts it, always on demons. No sexual or suggestive material, no swearing ("Fudge!" is the strongest word), and no child in any frame with gore |
 | **Running time** | 22:00 exactly (00:00:00:00 to 00:22:00:00 at 30 fps): cold open 1:40, main title 0:50, four acts, three eyecatch pairs, tag, end credits and a post-credits button |
@@ -2338,12 +2338,12 @@ The credits sit in a CREAM window panel at the side of each still, clear of its 
 
 | Card | Over | Credit lines | Notes |
 |---|---|---|---|
-| 1 | The title card, 0-6 s | DOOMOGACHI LIFE in HELLvile Park! · "Mingle Night" · Created by [creator credit TBD] · Written by [writing credit TBD] | The creator confirms how they want to be credited. The provenance log (spec §10.8) covers how drafting help is disclosed in the description |
+| 1 | The title card, 0-6 s | BOREagotchi TIME! in HELLVILE PARK... · "Mingle Night" · Created by [creator credit TBD] · Written by [writing credit TBD] | The creator confirms how they want to be credited. The provenance log (spec §10.8) covers how drafting help is disclosed in the description |
 | 2 | Still 1, 6-10 s | VOICE CAST, in order of appearance: MAYOR GIGGS · STEAMY · KEVIN · HATTIE HAHA · MISS LULLA · BONEJANGLES | Mayor: the creator is recommended (breakdown §3.4). Steamy: TTS, or the creator with their own lilt. The rest: TTS until recorded |
 | 3 | Still 2, 10-14 s | NANA PUDDIN · PIP · CLINKER · FATHER FUZZ · DR. BLOOM · GURGLE | Pip: the creator is recommended. Nana or Fuzz: the creator's third role. Clinker: stays Kokoro TTS (synthetic voice). GURGLE: one performer, who also performs the purr. The purr is not credited separately, so his name stays off screen in 101 |
 | 4 | Still 3, 14-18 s | SUNNY . . . . . . . . . *(nothing after the dots)* · THE PET . . . . . beep. · MASCOTTY . . . . . (nobody knows who) · The Giggle crowd, the fog and the children of HaHaland . . . . . [walla performers TBD] | The three silent roles get gag credits. The walla, the fog and the kids stay Kokoro TTS (synthetic voices), voiced as adults |
 | 5 | Still 4, 18-22 s | MUSIC · Main title "Doomtastic Times": music and lyrics [TBD], vocal [TBD] · Score, "HaHaland Day" and "Mingle": [TBD] · Music-box arrangements: [TBD] · The pet's "beep." is the original GBA piezo | The credits follow D4's split sheet. While the vocal is the temp render, it reads "vocal: Kokoro TTS (synthetic voice)" |
-| 6 | Still 5, 22-26 s | Animated in the DOOMOGACHI LIFE game engine (PS1) · Voices: Kokoro TTS · *[only if in the mix]* Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 · *[only if in the mix]* DWSD / freesound.org, CC BY | The two CC BY lines appear only if the mix log says those samples are in the episode (`SELF_MADE_ROADMAP.md` §7) |
+| 6 | Still 5, 22-26 s | Animated in the BOREagotchi TIME! game engine (PS1) · Voices: Kokoro TTS · *[only if in the mix]* Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 · *[only if in the mix]* DWSD / freesound.org, CC BY | The two CC BY lines appear only if the mix log says those samples are in the episode (`SELF_MADE_ROADMAP.md` §7) |
 | 7 | Still 6, 26-30 s | No citizens of either side were harmed in the making of this episode. · (The demons were.) · HaHaland: Population 500 lovely citizens. · © 2026 Dippinn Productions. All rights reserved. | The population line sets up the post-credits button. The © line waits on the entity (risk R1) |
 
 **Timing.** 21:20-21:50 · beat 30.0 s · **no dialogue**. Layout: the sting on frame 0 · the title card 0-6.0 s · six stills at 6, 10, 14, 18, 22 and 26 s, each crossfading over 13 f · the hook left unresolved on the last frame at 30.0 s. Each card holds about 4 s; the busiest (cards 2 and 3, six names each) need about 2.3 s to read.

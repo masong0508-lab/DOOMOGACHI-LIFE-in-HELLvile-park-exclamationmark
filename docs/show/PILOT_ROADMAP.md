@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: Pilot Roadmap
+# BOREagotchi TIME! in HELLVILE PARK...: Pilot Roadmap
 
 **Episode 101, "Mingle Night".** The front door to the show documents: what the pilot is, how it gets made, what happens in the next 30 days, and what you need to decide.
 

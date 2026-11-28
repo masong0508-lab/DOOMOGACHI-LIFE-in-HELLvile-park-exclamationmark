@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!
+# BOREagotchi TIME! in HELLVILE PARK...
 ## Episode 101, "Mingle Night": Cold Open, "The Last Mingle"
 
 | | |
@@ -30,7 +30,7 @@
 
 
 
-             DOOMOGACHI LIFE in HELLvile Park!
+             BOREagotchi TIME! in HELLVILE PARK...
 
                         Episode 101
 
@@ -42,7 +42,7 @@
 
 
 
-    Based on the game DOOMOGACHI LIFE in HELLvile Park!
+    Based on the game BOREagotchi TIME! in HELLVILE PARK...
 
 
 

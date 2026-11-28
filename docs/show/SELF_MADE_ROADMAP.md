@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: The New-Year Roadmap
+# BOREagotchi TIME! in HELLVILE PARK...: The New-Year Roadmap
 
 **Four finished episodes by New Year's Eve, made by Claude on the game's own PS1 engine, directed by you in about an hour a week.**
 

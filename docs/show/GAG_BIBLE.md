@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: Gag Bible
+# BOREagotchi TIME! in HELLVILE PARK...: Gag Bible
 
 **Running gags, recurring bits, Gatekeeper Grumbleguts' gag book, the cute/brutal device, visual gag rules, and the comic timing rules adapted for animation at 24 fps**
 

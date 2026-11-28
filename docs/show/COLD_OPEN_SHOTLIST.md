@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!
+# BOREagotchi TIME! in HELLVILE PARK...
 ## Episode 101, "Mingle Night": Cold Open Shot List ("The Last Mingle")
 
 | | |
