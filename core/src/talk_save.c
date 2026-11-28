@@ -44,6 +44,9 @@
 #include "doomo/save_ext.h"
 #include "doomo/save_budget.h"
 #include "doomo/sim.h"
+#if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HAS_TALK)
+#include "doomo/talk_lifetime.h"
+#endif
 
 DOOMO_STATIC_ASSERT(sizeof(TalkMem) == TALK_MEM_ENTRY, talk_mem_entry_is_12_bytes);
 
@@ -327,6 +330,15 @@ void talk_mem_end(const TalkConv *c)
         unsigned pend = e ? (unsigned)(e->flags >> PEND_SHIFT) & TMF_LAST : 0u;
         unsigned no = c->ended || ((c->refused >> k) & 1);     /* K-5; K-7 locks the room for the day */
         if (!pend && !no && !((c->spoke >> k) & 1)) continue;   /* took no part */
+#if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HAS_TALK)
+        /* The long-term summary does not depend on a free LRU slot.
+         * Count actual speakers only, once per person per closing session. */
+        if (((c->spoke >> k) & 1) && person_ok(id)) {
+            int j;
+            for (j=0;j<k;j++) if (c->id[j]==id && ((c->spoke >> j)&1)) break;
+            if (j==k) talk_lifetime_note(id,doomo_town.day);
+        }
+#endif
         if (!(e = touch(id))) continue;
         e->flags = (uint8_t)((e->flags & (TMF_PROMISED | TMF_REFUSED_TODAY)) | pend | (no ? TMF_REFUSED_TODAY : 0u));
         e->spare = (uint16_t)((e->spare & TMEM_QUEST) | TDEP_MEM_LEVEL(c->mem_dep[k]) | (c->mem_dep[k] & TMEM_SECRETS) |
@@ -985,6 +997,9 @@ void talk_forget_departed(int id)
     int elder;
     if (id < 0 || id >= (int)NEWS_NONE) return;
     talk_mem_forget(id);
+#if defined(DOOMO_PLATFORM_PS2)
+    talk_lifetime_forget(id); /* a replacement must not inherit a stranger's life */
+#endif
     talk_link_forget(id);
     talk_outcome_meet_forget(id);
     /* Older saves can reconstruct an empty outing archive from these headlines. */

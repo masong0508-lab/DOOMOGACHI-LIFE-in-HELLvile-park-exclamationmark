@@ -525,3 +525,47 @@ A non-black screenshot only verifies that pixels appeared, and can
 still be the BIOS/settings UI. **It is not permission to declare the game
 playable:** finish the actual PCSX2 playthrough checklist for controls,
 Talk, SPU2 audio, saves surviving an emulator restart, menus, and 3D.
+
+## PS2 population / lifetime profile (candidate)
+
+The linked game ELF from 795e636 (artifact 15244678535) was downloaded and
+inspected with readelf/nm: the sole PT_LOAD occupies 7,416,392 bytes, starts
+at 0x00100000 and ends at 0x00812a48. The remaining address range up to
+32 MiB is 25,089,464 bytes (23.93 MiB), NOT measured free runtime heap.
+The town symbol is 89,504 bytes, the 1,000 resident records are 76,000
+bytes, and the old full-save scratch is 104,704 bytes. Runtime gsKit heap,
+stack, IOP and SPU2 allocations are separate unknowns. The EE audit now
+reports exact linked-image usage and requires 8 MiB static headroom.
+
+This candidate retains 1,000 resident IDs (500 per district), 2,048
+relationship edges and the existing 20 household slots. Ten-bit IDs in
+news, visits, links and events and the 1,024-resident save codec limit
+prevent simply increasing the town array; the player and household IDs
+also occupy that namespace. A future population migration needs new IDs,
+map/home addressing, migration, save and simulation scheduling tests.
+
+The PS2-only Talk memory rises from 48 to 240 recent rich records, with
+the existing byte-count wire layout. The independent optional THST v1
+chunk stores first and latest actual completed spoken-session dates and
+a saturating conversation count for 1,021 person IDs, aggregated across
+playable avatars. It costs at most 12,256 bytes resident RAM and 14,296
+raw save bytes. It is sparse on card, cleared on new islands and on ID
+reuse, and displayed in Talk > Our history. It is not a conversation
+transcript or a permanent memorial for deleted residents. Old saves
+without THST load with no invented history. The host codec test covers
+1,021 IDs, 1,000+ game years, the maximum 32-bit day, malformed rows and
+ID reuse. Legacy outing/event/grave dates are still 16-bit; 336-day
+calendar years put their cutoff near 195 years. Town-wide aging and a
+long-dated event archive are separate future work.
+
+Story and island slot caps are now 256 KiB / 512 KiB on PS2 only. The
+shared budget meter uses the same caps. Default whole-image scratch
+becomes 547,072 bytes, versus 104,704 before; the two journal generations
+of both max-size slots take 1.5 MiB plus headers and filesystem overhead.
+No larger GBA/PS1/Dreamcast buffers or wire IDs. Existing smaller saves
+still load; expanded saves/history are PS2-only and must not be assumed
+portable to smaller ports. Physical-card free space and real full-save
+latency still need checking. The host libmc tests exercise max-size
+writes, reboot readback, too-large rejection and interrupted-write rollback.
+Actual emulator boot, gameplay, audio, FPS and persistent saves on real
+media remain unverified for this candidate.

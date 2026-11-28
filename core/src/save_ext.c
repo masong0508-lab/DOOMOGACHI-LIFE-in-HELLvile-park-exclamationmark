@@ -25,6 +25,9 @@ __attribute__((weak)) const DoomoSaveExt *const doomo_save_ext_breach = 0;
 __attribute__((weak)) const DoomoSaveExt *const doomo_save_ext_tvis = 0;
 __attribute__((weak)) const DoomoSaveExt *const doomo_save_ext_tevt = 0;
 __attribute__((weak)) const DoomoSaveExt *const doomo_save_ext_tlnk = 0;
+#if defined(DOOMO_PLATFORM_PS2)
+__attribute__((weak)) const DoomoSaveExt *const doomo_save_ext_thst = 0;
+#endif
 
 /* The registry order (a chunk's position is its bit in save.c's "seen"
  * mask and its place in the budget snapshot; add at the end only). A
@@ -39,6 +42,9 @@ static const DoomoSaveExt *const *const slots[SAVE_EXT_SLOTS] = {
     &doomo_save_ext_talk,                                               /* T0 */
     &doomo_save_ext_breach,                                             /* LV0 */
     &doomo_save_ext_tvis, &doomo_save_ext_tevt, &doomo_save_ext_tlnk
+#if defined(DOOMO_PLATFORM_PS2)
+    , &doomo_save_ext_thst
+#endif
 };
 
 /* The defaults above are weak CONSTANTS: without the volatile read GCC

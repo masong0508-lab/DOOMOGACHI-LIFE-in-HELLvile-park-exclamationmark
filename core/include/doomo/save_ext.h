@@ -103,7 +103,13 @@ extern const DoomoSaveExt *const doomo_save_ext_tvis;
 extern const DoomoSaveExt *const doomo_save_ext_tevt;
 #define SAVE_EXT_TAG_TLNK SAVE_EXT_TAG('T', 'L', 'N', 'K')
 extern const DoomoSaveExt *const doomo_save_ext_tlnk;
+#if defined(DOOMO_PLATFORM_PS2)
+#define SAVE_EXT_TAG_THST SAVE_EXT_TAG('T', 'H', 'S', 'T')
+extern const DoomoSaveExt *const doomo_save_ext_thst;
+#define SAVE_EXT_SLOTS 18
+#else
 #define SAVE_EXT_SLOTS 17
+#endif
 int save_ext_count(void);
 const DoomoSaveExt *save_ext_at(int i);
 void save_ext_reset_all(void);   /* called by town_new() */

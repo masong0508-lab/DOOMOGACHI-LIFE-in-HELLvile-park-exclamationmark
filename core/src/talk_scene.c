@@ -32,6 +32,9 @@
 #include "doomo/items.h"
 #include "doomo/talk_traits.h"
 #include "doomo/plat_ext.h"
+#if defined(DOOMO_PLATFORM_PS2)
+#include "doomo/talk_lifetime.h"
+#endif
 
 #ifdef DOOMO_HAS_TALK
 
@@ -55,7 +58,7 @@ enum {
     K_QUIRK, K_HISTORY_LIKE, K_DAY_PLAN, K_FOLLOW_UP, K_MEET_MEMORY, K_JOURNAL,
     K_JOURNAL_NEWER, K_JOURNAL_OLDER, K_JOURNAL_VISIT, K_SHARED_TOPICS, K_SHARED_PAIR,
     K_SHARED_PAGE, K_SHARED_ASK, K_JOURNAL_REPAIR, K_TOPIC_MEMORY,
-    K_BROWSE, K_BROWSE_GROUP
+    K_BROWSE, K_BROWSE_GROUP, K_LIFETIME
 };
 enum { C_CHAT = 0, C_NICE, C_COOL, C_ASK, C_TELL, C_OTHERS, C_GESTURE, C_ROMANCE, C_COUNT };
 enum { JOURNAL_OUTINGS, JOURNAL_PERSONAL, JOURNAL_ISLAND };
@@ -1215,6 +1218,13 @@ static void build_history(void)
      * know whether an apology or a casual question makes sense. This is
      * sampled only on opening History, not drawn/calculated each frame. */
     add_row(K_HISTORY_TONE, T.s.part[T.to].engage, T.s.tension);
+#if defined(DOOMO_PLATFORM_PS2)
+    if (talk_lifetime_get(id,NULL)) {
+        add_row(K_LIFETIME,0,0);
+        add_row(K_LIFETIME,1,0);
+        add_row(K_LIFETIME,2,0);
+    }
+#endif
     {
         int venues[ACT_COUNT], count, i, venue = talk_outcome_meet_plan(id);
         if (venue >= 0) add_row(K_MEET_PLAN, 1, venue);
@@ -1864,6 +1874,24 @@ static const char *row_text(int index, char *buf)
     case K_HISTORY_INFO:
         doomo_snprintf(buf, 48, "Favors: %d open >", (int)r->arg);
         break;
+#if defined(DOOMO_PLATFORM_PS2)
+    case K_LIFETIME: {
+        TalkLifetime p;
+        int id = T.to >= 0 && T.to < T.n ? T.ids[T.to] : -1;
+        if (!talk_lifetime_get(id,&p)) { memcpy(buf,"No recorded talks",sizeof "No recorded talks"); break; }
+        if (r->arg==2) doomo_snprintf(buf,48,"Recorded talks: %u",(unsigned)p.sessions);
+        else {
+            uint32_t day=r->arg?p.last_day:p.first_day;
+            uint32_t cal=day%SIM_YEAR_DAYS+3u*SIM_MONTH_DAYS;
+            /* Split before adding the April offset: works at UINT32_MAX. */
+            doomo_snprintf(buf,48,"%s talk: Y%u %u/%u",r->arg?"Last":"First",
+                           (unsigned)(day/SIM_YEAR_DAYS+1u+cal/SIM_YEAR_DAYS),
+                           (unsigned)((cal/SIM_MONTH_DAYS)%12u+1u),
+                           (unsigned)(cal%SIM_MONTH_DAYS+1u));
+        }
+        break;
+    }
+#endif
     case K_HISTORY_TONE:
         doomo_snprintf(buf, 48, "This talk: %s",
                        r->v >= TALK_TENSION_ARGUE ? "argument heating up" :
@@ -2884,6 +2912,11 @@ static void activate(int i)
             ui_toast(hint);
         }
         break;
+#if defined(DOOMO_PLATFORM_PS2)
+    case K_LIFETIME:
+        ui_toast("Recorded talks across playable avatars.");
+        break;
+#endif
     case K_HISTORY_TONE:
         ui_toast(r->v >= TALK_TENSION_ARGUE ?
                  "Listen or apologize before this becomes a fight." :

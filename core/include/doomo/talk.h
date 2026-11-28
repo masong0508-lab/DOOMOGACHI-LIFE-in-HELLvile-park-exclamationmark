@@ -126,7 +126,9 @@ typedef struct TalkAudience {
  * existing smaller saves load without migration. The cap varies by port,
  * with Dreamcast retaining deeper social history. A full table protects
  * unfinished requests from eviction. */
-#if defined(DOOMO_PLATFORM_DC)
+#if defined(DOOMO_PLATFORM_PS2)
+#define TALK_MEM_MAX       240   /* richer recent memories; lifetime ledger is separate */
+#elif defined(DOOMO_PLATFORM_DC)
 #define TALK_MEM_MAX       128
 #elif defined(DOOMO_PLATFORM_PS1)
 #define TALK_MEM_MAX       64

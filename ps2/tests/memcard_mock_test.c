@@ -10,7 +10,7 @@
 #include "loadfile.h"
 #include "doomo/save.h"
 
-enum { NBANK=4, MAX_FILE=96*1024 };
+enum { NBANK=4, MAX_FILE=DOOMO_SAVE_SLOT1_MAX+64u };
 typedef struct {
     const char *name;
     uint8_t data[MAX_FILE];
@@ -224,6 +224,30 @@ int main(void)
     memset(out,0x00,sizeof out);
     CHECK(plat_save_read(1,out,sizeof out,&size));
     CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+#if defined(DOOMO_PLATFORM_PS2)
+    {
+        static uint8_t full[DOOMO_SAVE_SLOT1_MAX], recovered[DOOMO_SAVE_SLOT1_MAX];
+        unsigned j;
+        for(j=0;j<sizeof full;j++) full[j]=(uint8_t)(j*73u+(j>>9));
+        CHECK(plat_save_write(0,full,DOOMO_SAVE_SLOT0_MAX));
+        CHECK(plat_save_write(1,full,sizeof full));
+        CHECK(ps2_memcard_init());
+        CHECK(plat_save_read(0,recovered,sizeof recovered,&size));
+        CHECK(size==DOOMO_SAVE_SLOT0_MAX && !memcmp(recovered,full,size));
+        CHECK(plat_save_read(1,recovered,sizeof recovered,&size));
+        CHECK(size==sizeof full && !memcmp(recovered,full,size));
+        CHECK(!plat_save_write(0,full,DOOMO_SAVE_SLOT0_MAX+1u));
+        CHECK(!plat_save_write(1,full,DOOMO_SAVE_SLOT1_MAX+1u));
+        /* A torn large rewrite must retain the complete existing bank. */
+        full[0]^=0xFFu;
+        writes=0;fail_write_after=100;
+        CHECK(!plat_save_write(1,full,sizeof full));
+        fail_write_after=-1;full[0]^=0xFFu;
+        CHECK(ps2_memcard_init());
+        CHECK(plat_save_read(1,recovered,sizeof recovered,&size));
+        CHECK(size==sizeof full && !memcmp(recovered,full,size));
+    }
+#endif
     printf("PS2 memory-card host integration: %d checks, %d failures\n",checks,failures);
     return failures?1:0;
 }

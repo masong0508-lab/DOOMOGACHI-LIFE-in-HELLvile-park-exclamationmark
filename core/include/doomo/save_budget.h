@@ -32,9 +32,10 @@
 #define DOOMO_SAVE_BUDGET_H
 
 #include "types.h"
+#include "save.h"
 
-#define SAVE_SLOT_STORY_CAP   40960u      /* = DOOMO_SAVE_SLOT0_MAX */
-#define SAVE_SLOT_FP_CAP      90112u      /* = DOOMO_SAVE_SLOT1_MAX */
+#define SAVE_SLOT_STORY_CAP   DOOMO_SAVE_SLOT0_MAX
+#define SAVE_SLOT_FP_CAP      DOOMO_SAVE_SLOT1_MAX
 #define SAVE_BUDGET_MARGIN    2048u
 #define SAVE_BUDGET_CHUNK_HDR 10u
 /* Measured town bodies (compressed, with the 48 B header and the chunks
@@ -102,7 +103,10 @@ uint32_t save_budget_declared_max(uint32_t tag);
  * The optional same-day appointment tail uses the existing 11-byte reserve.
  * Dreamcast's 128-entry history costs ~1.7 KiB worst case, subject to
  * VMU free-block checks at save time. --- */
-#if defined(DOOMO_PLATFORM_DC)
+#if defined(DOOMO_PLATFORM_PS2)
+#define SAVE_EXT_MAX_TALK     3040u
+#define SAVE_EXT_MAX_THST    14296u       /* population-wide 32-bit lifetime summaries */
+#elif defined(DOOMO_PLATFORM_DC)
 #define SAVE_EXT_MAX_TALK     1696u
 #elif defined(DOOMO_PLATFORM_PS1)
 #define SAVE_EXT_MAX_TALK     928u

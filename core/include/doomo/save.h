@@ -8,8 +8,15 @@
  *   slot 1 free play <= DOOMO_SAVE_SLOT1_MAX
  * If an island is too custom to fit, save_game() fails cleanly and the UI
  * says so (never corrupts the old save). */
+/* PS2 cards and EE RAM can hold much larger islands. Other ports retain
+ * the original limits and may not import an extended PS2 save. */
+#if defined(DOOMO_PLATFORM_PS2)
+#define DOOMO_SAVE_SLOT0_MAX  (256u * 1024u)
+#define DOOMO_SAVE_SLOT1_MAX  (512u * 1024u)
+#else
 #define DOOMO_SAVE_SLOT0_MAX  (40u * 1024u)
 #define DOOMO_SAVE_SLOT1_MAX  (88u * 1024u)
+#endif
 #ifndef DOOMO_SAVE_H
 #define DOOMO_SAVE_H
 
@@ -50,7 +57,11 @@ int save_exists(int slot);
  * extension chunk (save_ext.h: write() / read() see at most
  * DOOMO_SAVE_EXT_MAX contiguous bytes; a bigger chunk fails the save). */
 #define DOOMO_SAVE_CODEC_SIZE  6400u
+#if defined(DOOMO_PLATFORM_PS2)
+#define DOOMO_SAVE_EXT_MAX    16384u
+#else
 #define DOOMO_SAVE_EXT_MAX     8192u
+#endif
 #define DOOMO_SAVE_WORK_SIZE   (DOOMO_SAVE_CODEC_SIZE + DOOMO_SAVE_EXT_MAX)
 /* plat_save_scratch() with at least this much holds a whole save image
  * in front of the work area: a slot plus the work area is all save/load

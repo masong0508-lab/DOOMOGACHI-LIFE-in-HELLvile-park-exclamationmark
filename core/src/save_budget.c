@@ -135,6 +135,9 @@ uint32_t save_budget_declared_max(uint32_t tag)
     case SAVE_EXT_TAG_OPT2: return SAVE_EXT_MAX_OPT2;
     case SAVE_EXT_TAG_PROF: return SAVE_EXT_MAX_PROF;
     case SAVE_EXT_TAG_TALK: return SAVE_EXT_MAX_TALK;      /* T0 */
+#if defined(DOOMO_PLATFORM_PS2)
+    case SAVE_EXT_TAG_THST: return SAVE_EXT_MAX_THST;
+#endif
     case SAVE_EXT_TAG_TVIS: return SAVE_EXT_MAX_TVIS;
     case SAVE_EXT_TAG_TEVT: return SAVE_EXT_MAX_TEVT;
     case SAVE_EXT_TAG_TLNK: return SAVE_EXT_MAX_TLNK;

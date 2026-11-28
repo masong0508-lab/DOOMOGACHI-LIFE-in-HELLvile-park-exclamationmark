@@ -58,9 +58,14 @@ jobs:
           /tmp/ps2-save-journal-test
       - name: Emulate PS2 libmc card saves, rollback, and removal
         run: |
-          cc -std=c99 -O2 -Wall -Wextra -Werror -Ips2/tests/mock -Ips2/src -Icore/include \
+          cc -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_PLATFORM_PS2=1 -Ips2/tests/mock -Ips2/src -Icore/include \
             ps2/src/memcard.c ps2/tests/memcard_mock_test.c -o /tmp/ps2-memcard-test
           /tmp/ps2-memcard-test
+      - name: Stress the population-wide 32-bit lifetime ledger
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Icore/include ps2/tests/talk_lifetime_test.c -o /tmp/ps2-lifetime-test
+          /tmp/ps2-lifetime-test
       - name: Test real 30Hz SPU2 mixer and safe Talk CD paths
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ips2/src \
@@ -163,6 +168,8 @@ jobs:
             tail -n 45 /tmp/ps2-game-link.log | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+      - name: Audit linked EE RAM footprint and static address headroom
+        run: python3 ps2/tools/check_ee_memory.py ps2/build/doomogachi_ps2_game.elf --min-headroom-mib 8
       - name: Build synthetic Story navigation diagnostic without changing game ISO
         # REQUIRED regression gate for scene progression; never shipped and
         # never interpreted as proof of a physical DualShock controller.
