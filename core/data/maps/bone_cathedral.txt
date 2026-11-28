@@ -72,6 +72,14 @@ cell R like=c flags=trigger tag=31    # Narthex choir wave
 cell Q like=c flags=trigger tag=32    # Nave gargoyle wave
 cell V like=c flags=trigger tag=33    # Inner choir guardian wave
 
+# Optional expansion: West Choir Archive: roofed chambers, stepped gallery, relic and optional ambush
+cell 1 like=v fh=6 ch=24 light=12 # archive lower hall
+cell 2 like=G fh=8 ch=24 light=13 # carved stair
+cell 3 like=G fh=10 ch=26 light=14 # upper stair
+cell 4 like=t fh=12 ch=29 light=13 # choir gallery
+cell 5 like=4 flags=secret light=15 # hidden choir relic
+cell 0 like=e tag=0 light=13 # unlocked archive door
+
 grid
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFFFFFFFEEEFFFFFFFFFFFFFFFFFFFFFFFF
@@ -102,15 +110,15 @@ FFFFttttttttFGGGGvvvvVVVvvvvGGGGFttttttttFFFFFFF
 FFFFFFFFFFFFFGGGIvvvvcccvvvvIGGGFFFFFFFXXXXMFFFF
 FFFFFFFFFFFFSGGGGvqqqcccqqqvGGGGSFFFFFFXXXXXBMFF
 FFFFFFFFFFFFSGGGGvvvvcccvvvvGGGGSFFFFFWXXXbbbbNF
-FFFFFFFFFFFFFGGGGvqqqcccqqqvGGGGFFNFSFXYXXbbbbFF
-FFFFFFFFFFFFFGGGIvvvvcccvvvvIGGGFFWFFFXXXXbbbbFF
-FFFFFFFFFFFFFGGGGvqqqcccqqqvGGGGFFFFMFXXXXXLXFNF
-FFFFFFFFFFFFFGGGGvvvvcccvvvvGGGGFXXXXXXXXSXXXFFF
-FFFFFFFFFFFFFGGGGvqqqQQQqqqvGGGGFXXXXXXXPXXXXWFF
-FFFFFFFFFFFFSGGGIvvvvcccvvvvIGGGSXXXPXXXXXXXXFNF
-FFFFFFFFFFFFSGGGGvqqqcccqqqvGGGGSXXXXXXXXXXXXMFF
-FFFFFFFFFFFFFGGGGvvvvcccvvvvGGGGFXXXXPXXFYFFFFFF
-FFFFFFFFFFFFSGGGGvqqqcccqqqvGGGGSXMXXXXXFFFFFFFF
+FFF111111FFFFGGGGvqqqcccqqqvGGGGFFNFSFXYXXbbbbFF
+FFF1K11K1FFFFGGGIvvvvcccvvvvIGGGFFWFFFXXXXbbbbFF
+FFF1111112340GGGGvqqqcccqqqvGGGGFFFFMFXXXXXLXFNF
+FFF111111FFFFGGGGvvvvcccvvvvGGGGFXXXXXXXXSXXXFFF
+FFF222222FFFFGGGGvqqqQQQqqqvGGGGFXXXXXXXPXXXXWFF
+FFF333333FFFSGGGIvvvvcccvvvvIGGGSXXXPXXXXXXXXFNF
+FFF444444FFFSGGGGvqqqcccqqqvGGGGSXXXXXXXXXXXXMFF
+FFF4I44I4FFFFGGGGvvvvcccvvvvGGGGFXXXXPXXFYFFFFFF
+FFF544444FFFSGGGGvqqqcccqqqvGGGGSXMXXXXXFFFFFFFF
 FFFFFFFFFFFFFGGGIvvvvcccvvvvIGGGFXXXYXXXMFFFFNFF
 FFFFFFFFFFFFFGGGGvqqqRRRqqqvGGGGFFFFNFFFFFFFFFFF
 FFFFFFFFFFFFKGGGGvvvvcccvvvvGGGGKFFFFFFFFFFFFFFF
@@ -272,3 +280,11 @@ thing 44 27 SOUL_ORB
 thing 45 30 ARMOR
 thing 42 33 GARGOYLE angle=180 arg=32 tflags=dormant,not_easy
 thing 43 29 BONE_JESTER angle=180 arg=32 tflags=dormant,hard
+
+# West Choir Archive: roofed chambers, stepped gallery, relic and optional ambush
+thing 3 29 PROP_TORCH
+thing 8 32 PROP_TORCH
+thing 6 32 AMMO_SHELLS
+thing 6 36 BONE_JESTER angle=90 tflags=ambush,not_easy
+thing 3 37 SOUL_ORB
+thing 8 37 ARMOR

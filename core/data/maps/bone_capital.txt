@@ -62,6 +62,15 @@ cell J wall=BONE_WALL ch=20                              # taller ribs approachi
 cell m wall=BLOOD_BRICK ch=32                            # jambs lining up with the gate's roof
 cell d like=D ch=18 light=15                             # raised crown on the existing Ossuary Gate
 
+# Optional expansion: Ossuary Forge Annex: service tunnel, tiered furnace gallery, cache and optional ambush
+cell f like=D fh=0 ch=16 light=12 # forge service hall
+cell i like=D floor=BONE_WALL fh=2 ch=18 light=13 # raised forge stair
+cell 1 like=i fh=4 ch=20 light=13 # middle stair
+cell 3 like=D fh=6 ch=24 light=14 # upper stair
+cell 5 like=D floor=TILE_FLOOR fh=8 ch=25 light=14 # forge overlook
+cell 9 like=5 flags=secret light=15 # hidden forge cache
+cell 7 like=u fh=0 ch=14 tag=0 light=14 # unlocked service entrance
+
 grid
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
@@ -87,16 +96,16 @@ FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFyyyyyyyFFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFyyyyyyyFFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFyyyyyyyy~~~yyyyyyyyyYyFFFF
 FFFFFFFFFFFFFFFFFFFFFFFFFyyyyyyyyyyyyyyyyYyyyy~~~yyyyyyyyyyyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFFyyyygggggggggyyyyyyyyyyyyyyyTyyyyyWFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFKyyyygggggggggyyyyyyyyyyyPyyyyyyyyyyKFFF
-FFFFFFFFFFFFFFFFFFFFFFFFFyyyyPggggggggyPyyyyWyyyyyyyyyyyyyyyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFFyyyyggg~~~gggyyyyyyyyyyyyyyyyyyyyyyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFFyyyyggg~~~gggyyyDyggggggggggggyyyyyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFKyyyyygggggggggyyyyyggTgggggggggyyyWyKFFF
-FFFFFFFFFFFFFFFFFFFFFFFFyyyyTgggggggggyyyyyggggggggggggyyyyyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFyyyyDgggggggggyyyyyYyyyyyyyyyyyyyyPyFFFF
-FFFFFFFFFFFFFFFFFFFFFFFFyyyWygggggggggyyyyyyyyyyyyyyyyyyyyyyFFFF
-FFFFFFFFFFFFFFFgggggggggyYyyygggggggggggyyWyyFFFFFFFFFFFFFFFFFFF
+FFFFF595555FFFFFFFFFFFFFFyyyygggggggggyyyyyyyyyyyyyyyTyyyyyWFFFF
+FFFFF555555FFFFFFFFFFFFFKyyyygggggggggyyyyyyyyyyyPyyyyyyyyyyKFFF
+FFFFF333333FFFFFFFFFFFFFFyyyyPggggggggyPyyyyWyyyyyyyyyyyyyyyFFFF
+FFFFF11111111FFFFFFFFFFFFyyyyggg~~~gggyyyyyyyyyyyyyyyyyyyyyyFFFF
+FFFFFiiiiiiiiFFFFFFFFFFFFyyyyggg~~~gggyyyDyggggggggggggyyyyyFFFF
+FFFFFffffffffFFFFFFFFFFKyyyyygggggggggyyyyyggTgggggggggyyyWyKFFF
+FFFFFffMffTffFFFFFFFFFFFyyyyTgggggggggyyyyyggggggggggggyyyyyFFFF
+FFFFFffffffffFFFFFFFFFFFyyyyDgggggggggyyyyyYyyyyyyyyyyyyyyPyFFFF
+FFFFFffffffffFFFFFFFFFFFyyyWygggggggggyyyyyyyyyyyyyyyyyyyyyyFFFF
+FFFFFFFFFFFFff7gggggggggyYyyygggggggggggyyWyyFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFgggggggggyyyyPgggggggggggyPyyyFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFmdmFFgggggggggyyyyygggggggggggTyyyyFFFFFFFFFFFFFFFFFFF
 FFFFYyyyygggggygggPgggYgyyyyyyyyyyyyyyyyyyyyyFFFFFFFFFFFFFFFFFFF
@@ -167,3 +176,11 @@ thing 33 3 SOUL_ORB
 thing 57 29 PROP_TORCH
 thing 7 42 PROP_SKULLS
 thing 33 30 PROP_TORCH
+
+# Ossuary Forge Annex: service tunnel, tiered furnace gallery, cache and optional ambush
+thing 5 32 PROP_TORCH
+thing 11 29 PROP_SKULLS
+thing 9 29 IMPLING angle=90 tflags=ambush,not_easy
+thing 5 27 AMMO_CELLS
+thing 10 25 HEALTH_BIG
+thing 6 24 SOUL_ORB

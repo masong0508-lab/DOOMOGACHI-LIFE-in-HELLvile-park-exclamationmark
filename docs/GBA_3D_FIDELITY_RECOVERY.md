@@ -37,3 +37,10 @@ The engine-test reference verifies every output pixel and two guard halfwords.
 A host model verified all 38,400 output pixels and 16 guard bytes; this is
 not an executed ARM or mGBA test. Actual build, screenshot and FPS checks
 remain mandatory before adopting the new mode as a verified improvement.
+
+## Authored exploration expansion
+
+- bone_cathedral: 54 newly accessible cells; 78 -> 84 authored things. New stairs, roofed galleries, unlocked side door, optional ambush, pickups and a secret relic. Map dimensions and every previously open cell remain unchanged.
+- bone_capital: 67 newly accessible cells; 38 -> 44 authored things. New stairs, roofed galleries, unlocked side door, optional ambush, pickups and a secret relic. Map dimensions and every previously open cell remain unchanged.
+
+The independent geometry audit checks standing-height round trips from the main route to every new open cell and back, valid placements, and exact generated row counts. Native map tests and real-game FPS/visual captures remain required. This pass does not certify the new areas playable yet.

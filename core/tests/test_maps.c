@@ -181,6 +181,35 @@ TEST(bone_arches_keep_standing_clearance_under_a_stepped_crown)
     CHECK(map_cell(&doomo_map, 11, 35)->wall == 0);
 }
 
+/* Content expansion: every annex has a return route, not a jump-only trap. */
+TEST(bone_annexes_have_reversible_standing_routes_and_relics)
+{
+    static uint8_t reach[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    static const int points[][6] = { {13,31,12,31,3,37}, {15,33,14,33,6,24} };
+    int j;
+    for (j = 0; j < 2; j++) {
+        const DoomoMapDef *d = doomo_maps[ids[j]];
+        int ax = points[j][0], ay = points[j][1], dx = points[j][2], dy = points[j][3];
+        int sx = points[j][4], sy = points[j][5], i, relic = 0;
+        const DoomoCell *door, *secret;
+        CHECK(d != NULL);
+        door = &d->cells[dy * d->w + dx];
+        secret = &d->cells[sy * d->w + sx];
+        CHECK(!door->wall && (door->flags & CELL_DOOR) && door->tag == 0);
+        CHECK(!secret->wall && (secret->flags & CELL_SECRET));
+        CHECK(ceil_open(d, sx, sy) - def_floor(d, sx, sy) >= DOOMO_PLAYER_HEIGHT);
+        bfs(d, ax, ay, 0, reach);
+        CHECK(reach[sy * d->w + sx]);
+        bfs(d, sx, sy, 0, reach);
+        CHECK(reach[ay * d->w + ax]);
+        for (i = 0; i < d->thing_count; i++)
+            if (d->things[i].x == sx && d->things[i].y == sy &&
+                d->things[i].type == THING_SOUL_ORB) relic++;
+        CHECK_EQ(relic, 1);
+    }
+}
+
 TEST(maps_registered_and_valid)
 {
     int id, n = 0;
