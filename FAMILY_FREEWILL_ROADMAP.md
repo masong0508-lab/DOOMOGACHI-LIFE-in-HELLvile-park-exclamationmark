@@ -196,3 +196,9 @@ skipping `playas_avatar()`.
 
 - A resident's closest housemate now comes from their actual saved relationship edge (score >=25), not two unrelated bonds with the player. Exclude invalid/deceased residents and the current avatar. Ghosts remain eligible under the existing life rules. Pool-only bonds keep their legacy compact fallback; mixed pairs no longer invent closeness. No new persistent RAM or save fields.
 - Isolated C function regression: baseline 11 failures / 15 checks, replacement 15/15 under UBSan. Native integration test added for actual relationship scores, death/ghost handling and pool separation; full core/console CI and visual profiling remain required. The isolated harness uses minimal stand-ins for the real roster and relation APIs.
+
+## Research integration: reliable life-event eligibility (candidate)
+
+- Daily household social events exclude away helpers, the current avatar and invalid/deceased/possessed residents. These are day summaries, not an instantaneous location check at midnight; ordinary resident schedules and ghost interactions remain supported.
+- Old-stories eligibility now counts eligible elders without drawing RNG. Random participant selection occurs only when the event actually fires. No persistent memory or save-layout change. Added native regression for repeated eligibility queries, two elders and an away elder receiving no mood award.
+- Isolated C eligibility harness using stand-ins for family/resident APIs: original behavior 10 failures out of 17 checks; replacement 17/17 under UBSan. Full game build and console tests are pending. F9 helper-reward eligibility, actual resource-backed event effects, household-only pair bonds and coherent action scheduling are still follow-up tasks.

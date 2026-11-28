@@ -34,7 +34,7 @@ enum { LEV_POTLUCK = 0, LEV_PICNIC, LEV_SURPRISE_PARTY, LEV_ANNIVERSARY, LEV_LUC
        LEV_COUNT };                       /* append-only: saved cooldowns are by index */
 #define LEV_DAILY_PCT 30                  /* chance per day that one event is tried     */
 
-/* 1 if the household and the cooldown allow event ev right now. */
+/* Pure eligibility query: no random draws or changes to the household. */
 int  life_event_can(int ev);
 /* Fire event ev now (a script, the daily pass, tests): 0 if it cannot run, else 1.
  * Sets its cooldown, bumps the total, shows the news line unless free will is Subconscious. */

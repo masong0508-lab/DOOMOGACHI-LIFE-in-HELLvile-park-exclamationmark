@@ -10,6 +10,7 @@
 #include "doomo/items.h"
 #include "doomo/town.h"
 #include "doomo/sim.h"
+#include "../src/sim_int.h"
 
 static void fresh(void)
 {
@@ -211,6 +212,30 @@ TEST(ls4_conditions_follow_the_household)
     CHECK(e >= 0 && life_event_can(LEV_OLD_STORIES));
     p = family_pool_add(FAMROLE_PET, LIFE_ADULT, 8u, "Fang", PRONOUN_THEY);
     CHECK(p >= 0 && life_event_can(LEV_PET_TRICK));
+}
+
+TEST(life_events_eligibility_is_pure_and_respects_away_helpers)
+{
+    int a, b, i, before;
+    DoomoRng state;
+    fresh();
+    a = family_pool_add(FAMROLE_GRANDPARENT, LIFE_ELDER, 5u, "Gran", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_GRANDPARENT, LIFE_ELDER, 6u, "Gramps", PRONOUN_HE);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    memcpy(&state, &sim_s.rng, sizeof state);
+    for (i = 0; i < 20; i++) CHECK(life_event_can(LEV_OLD_STORIES));
+    CHECK(!memcmp(&state, &sim_s.rng, sizeof state));
+    family_bond_add(a, 10);
+    CHECK(family_away_start(a));
+    CHECK(!life_event_can(LEV_POTLUCK));
+    CHECK(!life_event_can(LEV_MOVIE_NIGHT));
+    CHECK(life_event_can(LEV_OLD_STORIES));
+    before = family_mood(a);
+    CHECK_EQ(life_event_fire(LEV_OLD_STORIES), 1);
+    CHECK_EQ(family_mood(a), before);
+    CHECK(family_mood(b) > 8);
+    CHECK_EQ(family_away_id(), a);
 }
 
 TEST(ls4_effects_are_kind_and_land_on_the_right_member)
