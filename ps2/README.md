@@ -569,3 +569,30 @@ latency still need checking. The host libmc tests exercise max-size
 writes, reboot readback, too-large rejection and interrupted-write rollback.
 Actual emulator boot, gameplay, audio, FPS and persistent saves on real
 media remain unverified for this candidate.
+
+### Full population detailed memory (next candidate)
+
+PS2 TALK payload v6 extends the former 240-record table to all 1,021
+resident/hero/household IDs. Its 14-byte wire rows carry 32-bit dates,
+two topic IDs, actual shared-event flags, discovered preferences and
+request state. The outer extension tag/version is unchanged. PS2
+imports the old v1-v5 records with their original low dates (unknown
+epochs are not guessed); other ports keep their existing layouts and
+limits. Expanded PS2 chunks are not backward-compatible with older
+executables that do not recognize payload v6.
+
+An aligned 16-byte runtime row plus a 2-byte ID index gives a maximum
+18,386-byte table including its header. The index makes reads constant
+time; only LRU mutation reindexes moved rows. At most 14,458 raw bytes
+are needed on card including traits and same-day invitations, below
+the 16 KiB PS2 per-chunk limit. The independent lifetime ledger stays
+in place. These are actual current-person memories, not unbounded
+transcripts or a generational memorial archive.
+
+Verification: standalone wire regression (1,036 checks locally),
+plus a real talk_save.c host integration exercising every resident
+ID, old-format import, repeated LRU moves, removal/reinsertion, save
+round-trip, and the 65,536-day refusal expiration boundary in CI.
+Full EE build, frame timing and real memory card reload remain gates.
+The GBA scaler also avoids a GNU assembler conditional mnemonic
+rejected by CI (video_loops.s:692); no FPS thresholds were changed.

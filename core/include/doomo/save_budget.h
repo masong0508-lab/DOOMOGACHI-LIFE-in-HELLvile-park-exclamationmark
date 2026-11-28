@@ -104,7 +104,7 @@ uint32_t save_budget_declared_max(uint32_t tag);
  * Dreamcast's 128-entry history costs ~1.7 KiB worst case, subject to
  * VMU free-block checks at save time. --- */
 #if defined(DOOMO_PLATFORM_PS2)
-#define SAVE_EXT_MAX_TALK     3040u
+#define SAVE_EXT_MAX_TALK    14458u      /* TALK v6, all 1021 person IDs */
 #define SAVE_EXT_MAX_THST    14296u       /* population-wide 32-bit lifetime summaries */
 #elif defined(DOOMO_PLATFORM_DC)
 #define SAVE_EXT_MAX_TALK     1696u

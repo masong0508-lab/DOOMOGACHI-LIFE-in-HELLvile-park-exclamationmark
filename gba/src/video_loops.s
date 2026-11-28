@@ -689,7 +689,9 @@ r3d_up3x2:
     orr     r10, r10, r11, lsl #24  @ C,d,D,D
     stmdb   r3!, {r8-r10}
     tst     r12, #1
-    stmdbne r4!, {r8-r10}
+    beq     .Lup15_no_second
+    stmdb   r4!, {r8-r10}
+.Lup15_no_second:
     subs    r5, r5, #1
     bne     .Lup15_group
     subs    r1, r1, #1

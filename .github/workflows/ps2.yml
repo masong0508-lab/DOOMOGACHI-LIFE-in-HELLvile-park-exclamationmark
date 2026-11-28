@@ -81,6 +81,15 @@ jobs:
             ps2/src/talkdisc.c ps2/tests/talkdisc_mock_test.c \
             -o /tmp/ps2-talkdisc-mock-test
           /tmp/ps2-talkdisc-mock-test
+      - name: Check full-population Talk memory format and real LRU implementation
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Icore/include ps2/tests/talk_memory_wire_test.c -o /tmp/ps2-talk-wire
+          /tmp/ps2-talk-wire
+          cc -std=c99 -O2 -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections \
+            -DDOOMO_PLATFORM_PS2=1 -DDOOMO_HAS_TALK=1 -Icore/include \
+            core/src/talk_save.c ps2/tests/talk_population_test.c -o /tmp/ps2-talk-population
+          /tmp/ps2-talk-population
       - name: Build genuine English Talk bank for disc
         run: |
           make -C core talk

@@ -124,10 +124,12 @@ typedef struct TalkAudience {
  * {u16 id; u16 day; u16 topic_a; u16 topic_b; u8 flags; u8 likes_known;
  *  u16 spare}, at most TALK_MEM_MAX (LRU). Entry layout is unchanged:
  * existing smaller saves load without migration. The cap varies by port,
- * with Dreamcast retaining deeper social history. A full table protects
+ * with Dreamcast retaining deeper social history. PS2 uses a v6 payload
+ * with 16-bit counts and full 32-bit dates. A full table protects
  * unfinished requests from eviction. */
 #if defined(DOOMO_PLATFORM_PS2)
-#define TALK_MEM_MAX       240   /* richer recent memories; lifetime ledger is separate */
+#include "talk_mem_wire.h"
+#define TALK_MEM_MAX       1021  /* every resident, hero and household ID */
 #elif defined(DOOMO_PLATFORM_DC)
 #define TALK_MEM_MAX       128
 #elif defined(DOOMO_PLATFORM_PS1)
@@ -137,8 +139,13 @@ typedef struct TalkAudience {
 #else
 #define TALK_MEM_MAX       48
 #endif
+#if defined(DOOMO_PLATFORM_PS2)
+#define TALK_MEM_HDR       8
+#define TALK_MEM_ENTRY     14     /* wire bytes, not the aligned runtime struct */
+#else
 #define TALK_MEM_HDR       4
 #define TALK_MEM_ENTRY     12
+#endif
 #define TALK_MEM_WORST     (TALK_MEM_HDR + TALK_MEM_MAX * TALK_MEM_ENTRY)
 
 /* =========================================================================
@@ -754,6 +761,9 @@ int talk_scene_panel_y(void);          /* actual panel top; -1 outside Talk */
 #define TALK_MEM_VERSION_MEETUPS 5    /* memory, optional traits, and today's invitations */
 #define TALK_MEET_SAVE_BYTES (2u + 3u * TALK_CAP_INVITE_TOWN)
 #define TALK_SAVE_WORST (TALK_MEM_WORST + 1 + 6 * 24 + TALK_MEET_SAVE_BYTES)
+#if defined(DOOMO_PLATFORM_PS2)
+typedef Ps2TalkWireEntry TalkMem;
+#else
 typedef struct TalkMem {
     uint16_t id;                  /* a resident, the hero or a pool id            */
     uint16_t day;                 /* the town day (low 16 bits) of the last talk  */
@@ -762,6 +772,7 @@ typedef struct TalkMem {
     uint8_t  likes_known;         /* bits 0..4: known likes; bits 5..7: shared-event memories */
     uint16_t spare;               /* 0                                            */
 } TalkMem;                        /* TALK_MEM_ENTRY = 12 B                        */
+#endif
 /* Entries held, and entry i (0 the most recent), NULL past the end. */
 int  talk_mem_count(void);
 /* Lightweight status for UI and tests: capacity and pinned unfinished

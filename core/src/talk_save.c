@@ -48,7 +48,13 @@
 #include "doomo/talk_lifetime.h"
 #endif
 
+#if defined(DOOMO_PLATFORM_PS2)
+DOOMO_STATIC_ASSERT(sizeof(TalkMem) == 16, talk_mem_aligned_entry);
+DOOMO_STATIC_ASSERT(TALK_MEM_MAX == PS2_TMW_PEOPLE && TALK_MEM_MAX == FAMILY_POOL_LAST + 1, talk_all_people);
+DOOMO_STATIC_ASSERT(TALK_SAVE_WORST == PS2_TMW_MAX_BYTES, talk_v6_wire_size);
+#else
 DOOMO_STATIC_ASSERT(sizeof(TalkMem) == TALK_MEM_ENTRY, talk_mem_entry_is_12_bytes);
+#endif
 
 #define TMF_LAST    (TMF_COMPLIMENTED | TMF_INSULTED | TMF_PROMISED)
 #define TMF_SAVED   (TMF_LAST | TMF_REFUSED_TODAY)
@@ -58,13 +64,31 @@ DOOMO_STATIC_ASSERT(sizeof(TalkMem) == TALK_MEM_ENTRY, talk_mem_entry_is_12_byte
 #define TOPIC_MASK  0x0FFFu
 
 static struct {
+#if defined(DOOMO_PLATFORM_PS2)
+    uint16_t count;
+    uint8_t  pad;
+    uint32_t day;
+#else
     uint8_t  count;
     uint8_t  pad;
     uint16_t day;                           /* day_of_last: the town day the flags are of */
+#endif
     TalkMem  e[TALK_MEM_MAX];
-} mem;                                      /* 292 B */
+} mem;
 
+#if defined(DOOMO_PLATFORM_PS2)
+/* ID -> LRU position + 1. Rebuild only moved entries, never scan all
+ * people for each read in a quest-list traversal. */
+static uint16_t mem_pos[TALK_MEM_MAX];
+DOOMO_STATIC_ASSERT(sizeof(mem)+sizeof(mem_pos) <= 18400u, talk_population_ram_budget);
+static void reindex(int first, int last)
+{
+    int i;
+    for (i=first;i<last;i++) mem_pos[mem.e[i].id]=(uint16_t)(i+1);
+}
+#else
 DOOMO_STATIC_ASSERT(sizeof(mem) == TALK_MEM_WORST, talk_mem_table_is_the_worst_case);
+#endif
 DOOMO_STATIC_ASSERT(TALK_SAVE_WORST <= SAVE_EXT_MAX_TALK, talk_chunk_fits_budget);
 
 #define TMEM_SECRETS 0x3Cu                  /* TalkMem.spare bits 2-5: the secrets told today (TDEP_MEM_SECRET) */
@@ -81,7 +105,11 @@ DOOMO_STATIC_ASSERT(TALK_SAVE_WORST <= SAVE_EXT_MAX_TALK, talk_chunk_fits_budget
 #define TQB_PACK(k, st, bo, d) ((uint16_t)((((unsigned)(k) & 15u) << 6) | (((unsigned)(st) & 3u) << 10) | \
                                            (((unsigned)(bo) & 1u) << 12) | (((unsigned)(d) & 7u) << 13)))
 
+#if defined(DOOMO_PLATFORM_PS2)
+static uint32_t today(void) { return doomo_town.day; }
+#else
 static uint16_t today(void) { return (uint16_t)doomo_town.day; }
+#endif
 
 /* somebody talk memory may be about: a resident or the hero who is on the
  * island, or a member of the family pool */
@@ -100,7 +128,11 @@ static void roll(void)
     int i;
     unsigned gone;
     if (mem.day == today()) return;
+#if defined(DOOMO_PLATFORM_PS2)
+    gone = today() > mem.day ? today() - mem.day : 7u;
+#else
     gone = (uint16_t)(today() - mem.day);
+#endif
     if (gone > 7u || gone == 0u) gone = 7u;                                      /* a save from long ago: every wait has run out */
     for (i = 0; i < mem.count; i++) {
         unsigned sp = mem.e[i].spare, k = TQB_KIND(sp), st = TQB_STATE(sp), d = TQB_DAYS(sp), bo = TQB_BONUS(sp);
@@ -117,15 +149,25 @@ static void roll(void)
 
 static int index_of(int id)
 {
+#if defined(DOOMO_PLATFORM_PS2)
+    return id >= 0 && id < TALK_MEM_MAX && mem_pos[id] ? (int)mem_pos[id]-1 : -1;
+#else
     int i;
     for (i = 0; i < mem.count; i++) if (mem.e[i].id == id) return i;
     return -1;
+#endif
 }
 
 static void drop(int i)
 {
+#if defined(DOOMO_PLATFORM_PS2)
+    mem_pos[mem.e[i].id]=0;
+#endif
     memmove(&mem.e[i], &mem.e[i + 1], (size_t)(mem.count - 1 - i) * sizeof(TalkMem));
     mem.count--;
+#if defined(DOOMO_PLATFORM_PS2)
+    reindex(i,mem.count);
+#endif
     memset(&mem.e[mem.count], 0, sizeof(TalkMem));
 }
 
@@ -175,6 +217,9 @@ static TalkMem *touch(int id)
     memmove(&mem.e[1], &mem.e[0], (size_t)i * sizeof(TalkMem));
     t.day = today();
     mem.e[0] = t;
+#if defined(DOOMO_PLATFORM_PS2)
+    reindex(0,i+1);
+#endif
     return &mem.e[0];
 }
 
@@ -357,7 +402,15 @@ void talk_mem_forget(int id)
 unsigned talk_mem_pace(void) { return mem.pad; }
 void talk_mem_set_pace(unsigned v) { mem.pad = (uint8_t)v; }
 
-void talk_mem_reset(void) { memset(&mem, 0, sizeof mem); talk_trait_reset(); talk_quest_reset(); }   /* TQ: the pace too */
+void talk_mem_reset(void)
+{
+    memset(&mem,0,sizeof mem);
+#if defined(DOOMO_PLATFORM_PS2)
+    memset(mem_pos,0,sizeof mem_pos);
+#endif
+    talk_trait_reset();
+    talk_quest_reset();
+}   /* TQ: the pace too */
 
 /* ---- the chunk (only where the build has Talk) ----------------------------- */
 #ifdef DOOMO_HAS_TALK
@@ -383,6 +436,21 @@ static uint32_t talk_write(uint8_t *dst, uint32_t cap)
     uint32_t n = talk_size(), tr = talk_trait_save_size(), at;
     int i;
     if (!n || cap < n) return 0;
+#if defined(DOOMO_PLATFORM_PS2)
+    {
+        uint32_t meets=talk_outcome_meet_save(NULL);
+        if (!tmw_write_header(dst,cap,mem.count,mem.day,tr,meets)) return 0;
+        for (i=0;i<mem.count;i++) {
+            TalkMem e=mem.e[i];
+            e.flags &= TMF_SAVED;
+            tmw_write_row(dst+TALK_MEM_HDR+i*TALK_MEM_ENTRY,&e);
+        }
+        at=TALK_MEM_HDR+mem.count*TALK_MEM_ENTRY;
+        if (tr && talk_trait_save_write(dst+at,tr)!=tr) return 0;
+        if (meets && talk_outcome_meet_save(dst+at+tr)!=meets) return 0;
+        return n;
+    }
+#else
     /* New payload versions distinguish actual event flags from stray bits
      * in legacy v1/v2 likes_known. Outer save chunk version stays 1. */
     dst[0] = talk_outcome_meet_save(NULL) ? TALK_MEM_VERSION_MEETUPS :
@@ -404,32 +472,68 @@ static uint32_t talk_write(uint8_t *dst, uint32_t cap)
     if (tr) talk_trait_save_write(dst + at, tr);
     if (dst[0] == TALK_MEM_VERSION_MEETUPS) talk_outcome_meet_save(dst + at + tr);
     return n;
+#endif
 }
 
 static int talk_read(const uint8_t *src, uint32_t len, uint16_t version)
 {
     uint32_t at, meets, traits;
     int i, n, payload;
+#if defined(DOOMO_PLATFORM_PS2)
+    Ps2TalkWireHeader wide;
+#endif
     talk_save_reset();
     if (version != TALK_MEM_VERSION) return 0;               /* a later format: ignored */
     if (len == 0) return 1;                                   /* the empty chunk */
-    if (len < TALK_MEM_HDR || len > TALK_SAVE_WORST) return 0;
+    /* Legacy v1-v5 keep their 4-byte header and 12-byte rows. */
+    if (len < 4u || len > TALK_SAVE_WORST) return 0;
     payload = src[0];
+#if defined(DOOMO_PLATFORM_PS2)
+    if (payload == PS2_TMW_VERSION) {
+        if (!tmw_read_header(src,len,doomo_town.day,&wide)) return 0;
+        n=(int)wide.count;
+        mem.day=wide.day;
+        at=wide.at; meets=wide.meets; traits=wide.traits;
+    } else
+#endif
+    {
     if (payload < TALK_MEM_VERSION || payload > TALK_MEM_VERSION_MEETUPS) return 0;
     n = src[1];
-    at = (uint32_t)(TALK_MEM_HDR + n * TALK_MEM_ENTRY);
+    at = (uint32_t)(4u + (unsigned)n * 12u);
     meets = payload == TALK_MEM_VERSION_MEETUPS ? TALK_MEET_SAVE_BYTES : 0u;
     if (n > TALK_MEM_MAX || len < at + meets) return 0;
     traits = len - at - meets;
     if ((payload == TALK_MEM_VERSION || payload == TALK_MEM_VERSION_EVENTS) && traits) return 0;
     if ((payload == TALK_MEM_VERSION_TRAITS || payload == TALK_MEM_VERSION_EVENTS_TRAITS) && !traits) return 0;
+    /* Legacy dates have no epoch. Keep the recorded low date rather
+     * than inventing a recent encounter after the 16-bit wrap. */
     mem.day = (uint16_t)get16(src + 2);
+#if defined(DOOMO_PLATFORM_PS2)
+    if (mem.day > today()) mem.day=today();
+#endif
+    }
     for (i = 0; i < n; i++) {
-        const uint8_t *p = src + TALK_MEM_HDR + i * TALK_MEM_ENTRY;
-        int id = (int)get16(p);
+        const uint8_t *p;
+        int id;
         TalkMem *e;
+#if defined(DOOMO_PLATFORM_PS2)
+        p=payload==PS2_TMW_VERSION ? src+TALK_MEM_HDR+i*TALK_MEM_ENTRY : src+4u+i*12u;
+#else
+        p=src+4u+i*12u;
+#endif
+        id=(int)get16(p);
         if (!person_ok(id) || index_of(id) >= 0) continue;   /* gone, the pet, nobody, or twice */
         e = &mem.e[mem.count++];
+#if defined(DOOMO_PLATFORM_PS2)
+        mem_pos[id]=mem.count;
+        if (payload==PS2_TMW_VERSION) {
+            tmw_read_row(p,e);
+            e->topic_a &= TOPIC_MASK;
+            e->topic_b &= TOPIC_MASK;
+            e->flags &= TMF_SAVED;
+        } else
+#endif
+        {
         e->id = (uint16_t)id;
         e->day = (uint16_t)get16(p + 2);
         e->topic_a = (uint16_t)(get16(p + 4) & TOPIC_MASK);
@@ -440,6 +544,10 @@ static int talk_read(const uint8_t *src, uint32_t len, uint16_t version)
         e->likes_known = (uint8_t)(p[9] &
             (payload >= TALK_MEM_VERSION_EVENTS ? MEMORY_MASK : LIKES_MASK));
         e->spare = (uint16_t)(get16(p + 10) & TMEM_SPARE);
+#if defined(DOOMO_PLATFORM_PS2)
+        if (e->day > mem.day) e->day=mem.day;
+#endif
+        }
         if (TQB_KIND(e->spare) >= TQK_COUNT || (TQB_KIND(e->spare) == 0 && (e->spare & TMEM_QUEST)) ||
             (TQB_KIND(e->spare) && TQB_STATE(e->spare) == TQS_NONE))
             e->spare = (uint16_t)(e->spare & TMEM_DEPTH);                     /* a bad request field: none */
