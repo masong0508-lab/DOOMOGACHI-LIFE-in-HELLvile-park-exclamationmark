@@ -9,6 +9,18 @@
 #include "doomo/plat_ext.h"
 #include "talk_path.h"
 
+/* Test-only hooks count the transport calls before libc can redirect them
+ * (fortified read, large-file lseek). Native PS2 uses the SDK directly. */
+#ifdef DOOMO_PS2_CACHE_TEST
+extern ssize_t ps2_cache_test_read(int fd, void *dst, size_t size);
+extern off_t ps2_cache_test_seek(int fd, off_t offset, int whence);
+#define cache_read ps2_cache_test_read
+#define cache_seek ps2_cache_test_seek
+#else
+#define cache_read read
+#define cache_seek lseek
+#endif
+
 #define BLOCK_BYTES 2048u
 #define TALK_DISC_LIMIT (4u * 1024u * 1024u)
 /* A 128 KiB cache: sixteen sets, four ways per set. A small exact
@@ -73,11 +85,11 @@ static const uint8_t *read_block(uint32_t block)
      * failed I/O forget the cursor; the next miss must seek explicitly. */
     if (bank_pos != start) {
         bank_pos = UINT32_MAX;
-        if (lseek(bank_fd, (off_t)start, SEEK_SET) != (off_t)start) return NULL;
+        if (cache_seek(bank_fd, (off_t)start, SEEK_SET) != (off_t)start) return NULL;
         bank_pos = start;
     }
     while (at < bytes) {
-        ssize_t got = read(bank_fd, block_data[set][way] + at, bytes - at);
+        ssize_t got = cache_read(bank_fd, block_data[set][way] + at, bytes - at);
         if (got <= 0) {
             bank_pos = UINT32_MAX;
             return NULL;
@@ -101,7 +113,7 @@ static int open_language(const char *code)
     if (!ps2_talk_path(path + sizeof prefix - 1, code)) return 0;
     bank_fd = open(path, O_RDONLY);
     if (bank_fd < 0) return 0;
-    size = lseek(bank_fd, 0, SEEK_END);
+    size = cache_seek(bank_fd, 0, SEEK_END);
     if (size < 20 || size > (off_t)TALK_DISC_LIMIT) {
         close_language();
         return 0;
