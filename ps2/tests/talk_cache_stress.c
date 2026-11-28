@@ -13,10 +13,13 @@
 #define SIZE (SECTORS*BLOCK+17u)
 static const char path[]="cdrom0:\\TALK_EN.BIN;1";
 static uint8_t bank[SIZE];
-static unsigned checks,reads;
+static unsigned checks;
+static volatile unsigned reads,seeks,last_read_size;
 #define CHECK(x) do { checks++; if (!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while (0)
 ssize_t __real_read(int fd,void *p,size_t n);
-ssize_t __wrap_read(int fd,void *p,size_t n) { reads++; return __real_read(fd,p,n); }
+ssize_t __wrap_read(int fd,void *p,size_t n) { reads++; last_read_size=(unsigned)n; return __real_read(fd,p,n); }
+off_t __real_lseek(int fd,off_t off,int whence);
+off_t __wrap_lseek(int fd,off_t off,int whence) { seeks++; return __real_lseek(fd,off,whence); }
 void ps2_talk_disc_init(void);
 static int verify(uint32_t off,uint32_t n) {
     uint8_t dst[97];
@@ -25,7 +28,7 @@ static int verify(uint32_t off,uint32_t n) {
 }
 int main(void) {
     char dir[]="/tmp/doomo-ps2-cache-XXXXXX";
-    unsigned i,j,before;
+    unsigned i,j,before,before_seeks;
     int fd;
     CHECK(mkdtemp(dir)!=NULL && chdir(dir)==0);
     for(i=0;i<SIZE;i++) bank[i]=(uint8_t)(i*73u+(i>>3)+i/BLOCK);
@@ -35,15 +38,37 @@ int main(void) {
     ps2_talk_disc_init();
     CHECK(plat_talk_load("en")==SIZE);
     /* 64 distinct resident sectors; each set receives exactly four. */
+    before=reads; before_seeks=seeks;
     for(i=0;i<64;i++) CHECK(verify(i*BLOCK+21,32));
+    CHECK(reads==before+63);
+    CHECK(seeks==before_seeks); /* header left the disc cursor at block 1 */
     before=reads;
     for(j=0;j<12;j++) for(i=0;i<64;i++) CHECK(verify(((i*17u)&63u)*BLOCK+21,32));
     CHECK(reads==before);  /* old two-sector cache fails here */
-    CHECK(verify(0,17));   /* refresh block zero, then evict oldest block 16 */
-    CHECK(verify(64*BLOCK+21,32));
-    before=reads;
-    CHECK(verify(0,17) && reads==before);
-    CHECK(verify(16*BLOCK+21,32) && reads==before+1);
+    /* Establish known MRU order independently of the warm-read permutation.
+     * For every set, touch the four resident blocks, then insert a fifth.
+     * The second-oldest survives; exactly the oldest must be reloaded. */
+    for(i=0;i<16;i++) {
+        before=reads;
+        CHECK(verify((i+16)*BLOCK+21,32));
+        CHECK(verify((i+32)*BLOCK+21,32));
+        CHECK(verify((i+48)*BLOCK+21,32));
+        CHECK(verify(i*BLOCK+21,32));
+        CHECK(reads==before);
+        CHECK(verify((i+64)*BLOCK+21,32));
+        CHECK(reads==before+1);
+        CHECK(last_read_size==BLOCK);
+        before=reads;
+        CHECK(verify(i*BLOCK+21,32));
+        CHECK(verify((i+32)*BLOCK+21,32));
+        CHECK(verify((i+48)*BLOCK+21,32));
+        CHECK(verify((i+64)*BLOCK+21,32));
+        CHECK(reads==before);
+        CHECK(verify((i+16)*BLOCK+21,32));
+        if(reads!=before+1) fprintf(stderr,"set %u eviction: reads %u, expected %u\n",i,reads,before+1);
+        CHECK(reads==before+1);
+        CHECK(last_read_size==BLOCK);
+    }
     CHECK(verify(SIZE-17,17));
     CHECK(!verify(SIZE-16,17));
     CHECK(verify(63*BLOCK-8,48));
