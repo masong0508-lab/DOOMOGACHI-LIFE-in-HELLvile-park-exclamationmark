@@ -443,11 +443,9 @@ r3d_up2:
 @ r3d_up4: exact direct quarter-resolution (4x horizontal and vertical)
 @ expansion. Previously 60x40 -> 120x80 -> 240x160 used two r3d_up2
 @ passes and wrote/read a redundant intermediate VRAM image.
-@ Each source HALFWORD is the existing 2-pixel column. Two x2 passes
-@ repeat the original halfword four times horizontally (including if
-@ its two colour bytes differ) and the source row four times vertically.
-@ This routine writes that identical result directly, reading each
-@ source halfword once and avoiding the first pass's VRAM traffic.
+@ Each source halfword holds two palette indices. Expand a,b to
+@ aaaabbbb, never abababab. Identical indices retain the previous output.
+@ The one-pass scaler reads each halfword once, without an intermediate.
 @ Source/destination overlap: process rows bottom-up, columns right-to-
 @ left exactly like r3d_up2. No extra RAM or intermediate framebuffers.
 @ Arguments: r0 base, r1 source halfwords/row, r2 source rows;
@@ -477,8 +475,12 @@ r3d_up4:
     tst     r1, #1
     beq     .Lup4_words
     ldrh    r8, [r4, #-2]!
-    orr     r8, r8, r8, lsl #16      @ pair ab -> word abab
-    mov     r9, r8
+    mov     r9, r8, lsr #8
+    and     r8, r8, #255
+    orr     r8, r8, r8, lsl #8
+    orr     r8, r8, r8, lsl #16
+    orr     r9, r9, r9, lsl #8
+    orr     r9, r9, r9, lsl #16
     stmdb   r5!, {r8, r9}           @ 8 pixels/halfword
     stmdb   r6!, {r8, r9}
     stmdb   r7!, {r8, r9}
@@ -488,13 +490,21 @@ r3d_up4:
     beq     .Lup4_next
 .Lup4_loop:
     ldr     r8, [r4, #-4]!          @ low halfword a, high halfword b
+    mov     r11, r8, lsr #24
     mov     r10, r8, lsr #16
-    orr     r10, r10, r10, lsl #16  @ bbbb
-    mov     r11, r10
-    mov     r9, r8, lsl #16
-    orr     r9, r9, r9, lsr #16    @ aaaa
-    mov     r8, r9
-    stmdb   r5!, {r8-r11}           @ aaaa aaaa bbbb bbbb
+    and     r10, r10, #255
+    mov     r9, r8, lsr #8
+    and     r9, r9, #255
+    and     r8, r8, #255
+    orr     r8, r8, r8, lsl #8
+    orr     r8, r8, r8, lsl #16
+    orr     r9, r9, r9, lsl #8
+    orr     r9, r9, r9, lsl #16
+    orr     r10, r10, r10, lsl #8
+    orr     r10, r10, r10, lsl #16
+    orr     r11, r11, r11, lsl #8
+    orr     r11, r11, r11, lsl #16
+    stmdb   r5!, {r8-r11}           @ aaaa AAAA bbbb BBBB
     stmdb   r6!, {r8-r11}
     stmdb   r7!, {r8-r11}
     stmdb   r12!, {r8-r11}

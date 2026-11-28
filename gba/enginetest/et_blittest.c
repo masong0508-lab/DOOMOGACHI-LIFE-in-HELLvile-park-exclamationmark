@@ -541,6 +541,23 @@ void et_upscale_test(void)
                     return;
                 }
             }
+        /* Quarter detail must preserve both samples independently.
+         * Check the full page, including untouched pixels, for each rect. */
+        for (p = 0; p < LINE * 160; p++) ((vu16_t *)PAGE_B)[p] = 0xA5A5;
+        for (y = 0; y < h; y++)
+            for (x = 0; x < w; x++) ((vu16_t *)got)[y * LINE + x] = scaler_pair(x, y);
+        r3d_up4(got, w, h);
+        for (y = 0; y < 160; y++)
+            for (x = 0; x < LINE; x++) {
+                uint16_t want = 0xA5A5;
+                if (x >= sx && x < sx + 4 * w && y >= sy && y < sy + 4 * h)
+                    want = (uint16_t)(scaler_pixel((x - sx) / 4, (y - sy) / 4,
+                                                   ((x - sx) >> 1) & 1) * 257u);
+                if (((vu16_t *)PAGE_B)[y * LINE + x] != want) {
+                    gba_logf("ET upscale FAIL quarter lanes at %d,%d", x, y);
+                    return;
+                }
+            }
     }
     {
         int x, y;

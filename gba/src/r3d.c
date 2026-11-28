@@ -48,11 +48,11 @@ uint8_t gba_view3d_frame, gba_view3d_pace;
  * of the NEXT 3D view from how many vblanks the last ones took; nothing in
  * the game ever sees it.
  *   Smooth    half resolution always (G7's "Faster").
- *   Balanced  targets 30 fps (2 vblanks): full -> half -> quarter if
- *             a lower-detail frame still misses the target. The two
- *             Bone maps use a 96x64 readable intermediate tier and
- *             an 80x54 emergency tier to retain more detail
- *             under load. Upscaling uses the existing Mode 4 page.
+ *   Balanced  targets 30 fps (2 vblanks): full -> half -> 96x64 ->
+ *             80x54 -> quarter on full-screen ordinary maps. Bone maps
+ *             retain their longer budgets and 80x54 readability floor.
+ *             Partial views retain the existing integer-scale tiers.
+ *             Upscaling uses the existing Mode 4 page.
  *             Upgrade quality only after a cooldown and a CPU-budget
  *             estimate that accounts for the more detailed renderer.
  *   Max       full/half resolution with its original 15 fps budget. */
@@ -141,7 +141,7 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         if (took > (bone ? 3u : 2u)) {
             if (bone && ++q->overruns < 2u) return;
             q->overruns = 0;
-            q->detail = bone ? 3 : 2;
+            q->detail = (r3f.vw == 120 && r3f.vh == 80) ? 3 : 2;
             q->wait = 32;
             return;
         }
@@ -151,11 +151,22 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
      * emergency tier's 40 rays at 80x54). Keep it while a frame fits four
      * vblanks; only retreat to the lower-detail image after five
      * repeated slower frames. Screen size, view distance and FOV stay fixed. */
-    if (bone && m == OPT3D_BALANCED && frame == 4) {
-        if (took > 4u) {
-            if (++q->overruns >= 5u) {
+    if (m == OPT3D_BALANCED && frame == 4) {
+        if (took > (bone ? 4u : 2u)) {
+            if (++q->overruns >= (bone ? 5u : 3u)) {
                 q->detail = 4;
                 q->wait = 32;
+                q->overruns = 0;
+            }
+            return;
+        }
+        q->overruns = 0;
+    }
+    if (!bone && m == OPT3D_BALANCED && frame == 5) {
+        if (took > 2u) {
+            if (++q->overruns >= 3u) {
+                q->detail = 2;
+                q->wait = 48;
                 q->overruns = 0;
             }
             return;
@@ -170,7 +181,7 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         uint32_t middle = q->cost[3] ? q->cost[3] :
                           q->cost[4] + q->cost[4] * 2u / 5u;
         uint32_t extra = middle > q->cost[4] ? middle - q->cost[4] : 0;
-        if (work + extra + VBL_CYC / 4u <= 4u * VBL_CYC) {
+        if (work + extra + VBL_CYC / 4u <= (bone ? 4u : 2u) * VBL_CYC) {
             q->detail = 3;
             q->wait = 32;
         } else {
@@ -182,7 +193,8 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         /* Prefer 120x80 only when it should fit a three-vblank budget.
          * A shallow arch needs more headroom: its visible street can
          * change quickly as the camera crosses the threshold. */
-        uint32_t budget = (r3f.indoors && !r3f.interior_quality) ?
+        uint32_t budget = !bone ? 2u * VBL_CYC :
+                          (r3f.indoors && !r3f.interior_quality) ?
                           5u * VBL_CYC / 2u : 3u * VBL_CYC;
         uint32_t half_cost = q->cost[1] ? q->cost[1] :
                              q->cost[3] + q->cost[3] / 2u;
@@ -196,10 +208,12 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
     if (frame == 3) {
         /* When a cheap frame leaves room for the measured half-detail
          * cost, try an upgrade. Back off if it immediately runs late. */
-        uint32_t half_cost = q->cost[1] ? q->cost[1] : q->cost[2] * 2u;
-        uint32_t est = work + (half_cost > q->cost[2] ? half_cost - q->cost[2] : 0);
+        int next = (!bone && r3f.vw == 60 && r3f.vh == 40) ? 4 : 1;
+        uint32_t higher = q->cost[next] ? q->cost[next] :
+                          q->cost[2] + q->cost[2] * (next == 4 ? 3u : 4u) / 4u;
+        uint32_t est = work + (higher > q->cost[2] ? higher - q->cost[2] : 0);
         if (est + VBL_CYC / 4u <= 2u * VBL_CYC) {
-            q->detail = 1;
+            q->detail = (uint8_t)next;
             q->wait = 16;
         } else q->wait = 16;
         return;
@@ -934,15 +948,15 @@ void plat_view3d(const DoomoView3D *v)
     }
 #endif
     if (q->detail >= 3 && vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H &&
-        bone && opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
+        opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
         detail = q->detail;
         vw = detail == 3 ? 96 : 80;
         vh = detail == 3 ? 64 : 54;
     } else if (detail) { vw >>= detail; vh >>= detail; }
     gba_view3d_frame = (uint8_t)(detail + 1);
-    /* The full tier stores both samples directly. The Bone scaling tiers
-     * expand each sample separately. */
-    r3f.pair_wall = bone && detail != 2;
+    /* Intermediate full-screen geometry tiers carry independent surface
+     * samples. Keep the ordinary Smooth/Max and quarter-cost paths intact. */
+    r3f.pair_wall = (bone && detail != 2) || detail >= 3;
     {
         int fov = opt_get(OPT_FOV);
         if (vw != cache_vw || vh != cache_vh || fov != cache_fov) setup_viewport(vw, vh, fov);
@@ -959,7 +973,7 @@ void plat_view3d(const DoomoView3D *v)
     r3f.rypp = (int32_t)(((int64_t)r3f.ry * (int64_t)r3f.invproj) >> 16);
     r3f.ex = v->x;
     r3f.ey = v->y;
-    r3f.ez = v->z + ((int32_t)v->bob << 16);
+    r3f.ez = v->z + (int32_t)v->bob * 65536;
     r3f.ez4 = r3f.ez >> 12;
     {
         /* look up/down: y-shearing, pitch * focal * 0.84 / 256 rows */
@@ -971,7 +985,7 @@ void plat_view3d(const DoomoView3D *v)
         if (off > lim) off = lim;
         if (off < -lim) off = -lim;
         r3f.hor = vh / 2 + off;
-        r3f.hor12 = r3f.hor << 12;
+        r3f.hor12 = r3f.hor * 4096;
         /* sky: 88 rows over 3/4 of the view height above the horizon */
         {
             int span = vh * 3 / 4;
