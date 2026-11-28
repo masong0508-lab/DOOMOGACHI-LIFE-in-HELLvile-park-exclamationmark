@@ -1,0 +1,30 @@
+# Sequel portable mechanics prototype
+
+This is an isolated C99 prototype, not a playable sequel or an original-game change.
+
+## Life ledger
+
+- 100 playable lives including the founder; hide count above 10, reveal exactly once per forward timeline upon reaching 10.
+- A permanent active-character death commits a strictly increasing event ID. Wrong actor, duplicate/stale event, pending succession and exhausted timelines cannot spend more lives.
+- A voluntary switch between eligible living characters costs nothing. Succession requires explicit selection and remaining lives. Eligibility is supplied by the authoritative world roster; the prototype is not a substitute for validating identity, health, age, availability and estate rules.
+- The 20-byte HFL1 record uses explicit little-endian fields and CRC32. Corruption/invalid states are rejected without changing the destination. This is a wire format experiment, not the complete save system or authentication.
+- Integrate death, ledger, roster, estate, research, RNG and successor state in one recoverable game-save transaction. Allocate monotonic death event IDs within the timeline; never reuse them after a committed death. A load of an earlier save intentionally restores the earlier timeline. Recoverable incapacitation and NPC deaths must not call the permanent-death operation.
+
+## Build and test
+
+```sh
+cd sequel/prototype
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all life_ledger.c test_life_ledger.c -o /tmp/hoof-ledger-test
+/tmp/hoof-ledger-test
+```
+
+Local host result: 5,516 checks, zero failures. Exercises the entire 100-death sequence, the exact warning boundary, successor and switch guards, duplicate events, restoration of earlier saves, and single-bit corruption in every record byte at every death. No native console build, UI integration, mortality balance, actual first-game import or hardware timing is claimed.
+
+## Next implementation slices
+
+1. Versioned persistent person IDs and eligible-candidate views (not raw pointers). Sort deterministically using role-relevant combat, research, health and household availability; no hidden exact lifespan on screen.
+2. Atomic save transaction with estate and roster changes, then interrupted-write and real game-save import tests. Preserve all source saves.
+3. Bounded calendar/household scheduler and a terrestrial sample/research prerequisite chain. Prototype field survey, laboratory analysis, chemical decoding and coordinate confirmation independently of the Parkship's later milestone.
+4. Port feasibility builds for the four primary platforms, then GameCube/PSP candidates. Profile real RAM and frame time before locking asset limits.
+
+See [preproduction](../../docs/sequel/PREPRODUCTION.md) for design constraints.
