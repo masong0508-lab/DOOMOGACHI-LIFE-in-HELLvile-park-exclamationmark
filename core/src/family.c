@@ -1032,20 +1032,28 @@ const char *family_bond_line(int id)
     return NULL;
 }
 
-/* F8: who a member is closest to among the housemates. Derived from the two
- * members' bonds with the player (nothing is saved, no RNG): the housemate with
- * the highest combined bond, both at 8+, the lower table slot winning a tie.
- * The player's own character is not a candidate (their bond is not tracked). */
+/* F8: closest housemate. Real residents use their saved pair relationship;
+ * the compact pool-only fallback still uses bonds (both 8+). Mixed pairs
+ * have no stored pairwise bond, so do not invent one. Lower slot wins ties.
+ * No new state, allocation or RNG. The current avatar is not a candidate. */
 int family_close_id(int id)
 {
-    int i = find_slot(id), j, best = -1, score = 0;
+    int i = find_slot(id), j, best = -1, score = 0, pool;
     if (i < 0 || id == playas_avatar()) return -1;
-    if ((bond_[i] & 15) < 8) return -1;
+    pool = is_pool(id);
+    if (pool ? (bond_[i] & 15) < 8 : !res_lives_(town_res(id))) return -1;
     for (j = 0; j < fam_n_; j++) {
-        int s;
-        if (j == i || fam_[j].id == playas_avatar() || (bond_[j] & 15) < 8) continue;
-        s = (bond_[i] & 15) + (bond_[j] & 15);
-        if (s > score) { score = s; best = fam_[j].id; }
+        int s, other = fam_[j].id;
+        if (j == i || other == playas_avatar() || is_pool(other) != pool) continue;
+        if (pool) {
+            if ((bond_[j] & 15) < 8) continue;
+            s = (bond_[i] & 15) + (bond_[j] & 15);
+        } else {
+            if (!res_lives_(town_res(other))) continue;
+            s = rel_value(id, other);
+            if (s < 25) continue;
+        }
+        if (s > score) { score = s; best = other; }
     }
     return best;
 }

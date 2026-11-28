@@ -191,3 +191,8 @@ skipping `playas_avatar()`.
 - Group quick/selected care now uses a home-and-available participant gate like shared family activities. Excludes the current avatar, away helpers, residents elsewhere/asleep, deceased or possessed residents. Ghosts do not receive hygiene care. Too-tired residents are not counted as playing.
 - Include social need in the dashboard's priority scan; do not treat ghosts' hunger or hygiene as unmet. Count an urgent need as helped only if its value actually improves, and distinguish unavailable residents in the check-on report. No inventory spending or save format changes.
 - Isolated C helper harness (minimal stand-ins for resident/family queries): 14 checks; former behavior fails 11, candidate passes 14 with UBSan. This is not native game or console execution. Added a native scene regression for present/away and social priority; exact-head CI remains required.
+
+## Pairwise resident relationship coherence (candidate)
+
+- A resident's closest housemate now comes from their actual saved relationship edge (score >=25), not two unrelated bonds with the player. Exclude invalid/deceased residents and the current avatar. Ghosts remain eligible under the existing life rules. Pool-only bonds keep their legacy compact fallback; mixed pairs no longer invent closeness. No new persistent RAM or save fields.
+- Isolated C function regression: baseline 11 failures / 15 checks, replacement 15/15 under UBSan. Native integration test added for actual relationship scores, death/ghost handling and pool separation; full core/console CI and visual profiling remain required. The isolated harness uses minimal stand-ins for the real roster and relation APIs.

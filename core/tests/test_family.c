@@ -906,6 +906,44 @@ static void fresh_free_play(void)
     family_loss_set(1);
 }
 
+TEST(family_closeness_uses_real_resident_relationships)
+{
+    int a, b, c, pool;
+    DoomoEdge *edge;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    c = b < 0 ? -1 : adult_open(b + 1);
+    CHECK(a >= 0 && b >= 0 && c >= 0);
+    if (a < 0 || b < 0 || c < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(c, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    if (!family_find(a) || !family_find(b) || !family_find(c)) return;
+    family_bond_add(a, 12); family_bond_add(b, 12); family_bond_add(c, 12);
+    edge = rel_get_or_add(a, b); CHECK(edge != NULL); if (!edge) return; edge->value = -80;
+    edge = rel_get_or_add(a, c); CHECK(edge != NULL); if (!edge) return; edge->value = 10;
+    CHECK_EQ(family_close_id(a), -1);
+    edge->value = 70;
+    family_bond_add(a, -15); family_bond_add(c, -15);
+    CHECK_EQ(family_close_id(a), c);
+    CHECK_EQ(family_close_id(c), a);
+    edge = rel_get_or_add(a, b); CHECK(edge != NULL); if (!edge) return; edge->value = 90;
+    CHECK_EQ(family_close_id(a), b);
+    town_res(b)->status = RES_DEAD;
+    CHECK_EQ(family_close_id(a), c);
+    CHECK_EQ(family_close_id(b), -1);
+    town_res(c)->status = RES_GHOST;
+    CHECK_EQ(family_close_id(a), c);
+    pool = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 7u, "Poppy", PRONOUN_THEY);
+    CHECK(pool >= FAMILY_POOL_FIRST);
+    if (pool >= FAMILY_POOL_FIRST) {
+        family_bond_add(pool, 12);
+        CHECK_EQ(family_close_id(pool), -1);
+        CHECK_EQ(family_close_id(a), c);
+    }
+}
+
 TEST(family_autonomy_shares_care_and_respects_away)
 {
     int a, k, p, kb, pb;
