@@ -649,6 +649,55 @@ r3d_up3:
     bne     2b
     bx      lr
 
+
+@ 160x108 -> 240x162, cropped symmetrically to 240x160.
+@ Sample pixel centres: each pair a,A becomes a,A,A; geometry has 80 rays.
+@ Work bottom-up/right-to-left inside the existing Mode 4 page. Use ROM
+@ code, not additional IWRAM overlay space or an intermediate buffer.
+    .section .text.r3d_up3x2, "ax", %progbits
+    .arm
+    .align 2
+    .global r3d_up3x2
+    .type r3d_up3x2, %function
+r3d_up3x2:
+    push    {r4-r11, lr}
+    mov     r1, #107
+    mov     lr, #240
+.Lup15_row:
+    mla     r2, r1, lr, r0
+    add     r2, r2, #160
+    add     r3, r1, r1, lsl #1
+    mov     r3, r3, lsr #1
+    mla     r3, lr, r3, r0
+    add     r4, r3, #240
+    mov     r5, #20
+    cmp     r1, #107
+    moveq   r12, #0
+    movne   r12, r1
+.Lup15_group:
+    ldmdb   r2!, {r6, r7}           @ a,A,b,B and c,C,d,D
+    mov     r8, r6, lsl #16
+    mov     r8, r8, lsr #16
+    mov     r11, r6, lsl #8
+    bic     r11, r11, #0xFF00
+    orr     r8, r8, r11             @ a,A,A,b
+    mov     r9, r6, lsr #24
+    orr     r9, r9, r9, lsl #8
+    orr     r9, r9, r7, lsl #16     @ B,B,c,C
+    mov     r10, r7, lsr #8
+    mov     r11, r7, lsr #24
+    orr     r10, r10, r11, lsl #24  @ C,d,D,D
+    stmdb   r3!, {r8-r10}
+    tst     r12, #1
+    stmnedb r4!, {r8-r10}
+    subs    r5, r5, #1
+    bne     .Lup15_group
+    subs    r1, r1, #1
+    bne     .Lup15_row
+    pop     {r4-r11, lr}
+    bx      lr
+    .size r3d_up3x2, . - r3d_up3x2
+
 @ BLIT_TAIL loop: the pair v (r3) is in hand, p r1, end r2. Zero: skip. Both
 @ pixels set: one halfword store (post-incremented). One pixel: the only read
 @ -modify-write. Falls to .Lbl_mdone at the end of the row.

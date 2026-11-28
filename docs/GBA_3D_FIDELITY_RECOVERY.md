@@ -21,3 +21,19 @@ doors, lifts, stairs, high/low pitch, portals and sprite visibility.
 The quarter tier remains a last resort, not a promise of 30 FPS.
 A new ROM is not certified until CI and matched captures establish it.
 This is a renderer candidate, not completion of the requested content pass.
+
+## High geometry tier (candidate)
+
+The 160x108 tier traces 80 independent columns (+33% vs 120x80),
+with 108 source rows (+35%). It uses 45% of full 240x160 source pixels.
+The governor selects it only when the measured work or conservative cost
+estimate fits the selected frame budget; two consecutive misses return to
+half detail. The Smooth setting and all partial view behavior are unchanged.
+An in-place three-halves scaler maps to the existing 240x160 page with a
+one-row crop at each end. No extra framebuffer or IWRAM overlay allocation;
+8 bytes of additional governor cost state total, plus ROM lookup tables.
+The engine-test reference verifies every output pixel and two guard halfwords.
+
+A host model verified all 38,400 output pixels and 16 guard bytes; this is
+not an executed ARM or mGBA test. Actual build, screenshot and FPS checks
+remain mandatory before adopting the new mode as a verified improvement.

@@ -29,7 +29,7 @@ def column_angle(sine, offset):
 
 
 def viewport_presets(write, sine):
-    widths = (60, 80, 96, 120, 240)
+    widths = (60, 80, 96, 120, 160, 240)
     planes = (36000, 43250, 52000)
     write(f"DOOMO_STATIC_ASSERT(R3D_VIEWPORT_PRESET_N == {len(widths)}, viewport_preset_count);")
     write("DOOMO_STATIC_ASSERT(R3D_KROWS == 256, viewport_preset_rows);")

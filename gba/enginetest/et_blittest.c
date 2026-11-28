@@ -503,6 +503,7 @@ void et_upscale_test(void)
     void r3d_up2(uint16_t *, int, int) __attribute__((long_call));
     void r3d_up3(uint16_t *);
     void r3d_up5x2(uint16_t *);
+    void r3d_up3x2(uint16_t *);
     void r3d_up4(uint16_t *, int, int);
     static const uint8_t rect[][4] = { { 0, 0, 30, 40 }, { 4, 7, 25, 35 }, { 20, 13, 3, 3 } };
     unsigned i;
@@ -604,6 +605,31 @@ void et_upscale_test(void)
         }
         if (page[LINE * 160] != 0xA5A5) {
             gba_log("ET upscale FAIL five-halves exceeded the view");
+            return;
+        }
+    }
+    {
+        int x, y;
+        volatile uint16_t *page = PAGE_B;
+        page[LINE * 160] = 0xA5A5;
+        page[LINE * 160 + 1] = 0x5A5A;
+        for (y = 0; y < 108; y++)
+            for (x = 0; x < 80; x++)
+                page[y * LINE + x] = scaler_pair(x, y);
+        r3d_up3x2(PAGE_B);
+        for (y = 0; y < 160; y++)
+            for (x = 0; x < LINE; x++) {
+                int row = (2 * y + 3) / 3;
+                int c0 = (4 * x + 1) / 3, c1 = (4 * x + 3) / 3;
+                unsigned want = scaler_pixel(c0 / 2, row, c0 & 1) |
+                                (scaler_pixel(c1 / 2, row, c1 & 1) << 8);
+                if (page[y * LINE + x] != want) {
+                    gba_logf("ET upscale FAIL three-halves at %d,%d", x, y);
+                    return;
+                }
+            }
+        if (page[LINE * 160] != 0xA5A5 || page[LINE * 160 + 1] != 0x5A5A) {
+            gba_log("ET upscale FAIL three-halves exceeded the view");
             return;
         }
     }

@@ -88,7 +88,7 @@ def count_uniform_blocks(path):
 
 
 # Source view has two identical pixels per ray column. The upscalers
-# produce aligned 2, 4, 5, 6 or 8 pixel ray runs in the final 240x160
+# produce aligned 2, 3, 4, 5, 6 or 8 pixel ray runs in the final 240x160
 # screenshot. Study colour-change *boundaries*, not average colour or
 # texture uniformity; repeated wall patterns can fool block counts.
 # Only the central game view is sampled (not the unscaled HUD at the bottom).
@@ -97,6 +97,7 @@ _RAY_TIERS = (
     (6, "80x54 emergency"),
     (5, "96x64 middle"),
     (4, "120x80 half"),
+    (3, "160x108 high"),
     (2, "240x160 full"),
 )
 

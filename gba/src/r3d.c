@@ -55,10 +55,11 @@ uint8_t gba_view3d_frame, gba_view3d_pace;
  *             Upscaling uses the existing Mode 4 page.
  *             Upgrade quality only after a cooldown and a CPU-budget
  *             estimate that accounts for the more detailed renderer.
- *   Max       full/half resolution with its original 15 fps budget. */
+ *   Max       full/high/half resolution with its original 15 fps budget.
+ *   High      160x108 (80 rays), promoted only when estimated work fits. */
 typedef struct ViewQuality {
-    uint32_t cost[5];              /* CPU cycles per quality tier */
-    uint8_t detail;               /* 0 full, 1 half, 2 quarter, 3 Bone 96x64, 4 Bone 80x54 */
+    uint32_t cost[6];              /* CPU cycles per quality tier */
+    uint8_t detail;               /* 0 full, 1 half, 2 quarter, 3 96x64, 4 80x54, 5 160x108 */
     uint8_t wait, backoff;
     uint8_t overruns;
 } ViewQuality;
@@ -90,6 +91,7 @@ uint32_t r3d_presentation_cap(int frame)
 {
     /* The two lowest-detail tiers show every frame as soon as it fits
      * the two-vblank minimum. */
+    if (frame == 6) return opt_get(OPT_3D_FAST) == OPT3D_MAX ? 4u : 2u;
     if (frame >= 3) return 2;
     /* Let a completed 120x80 room frame use the first eligible VBlank.
      * An arch with an exterior view still follows the street pacing. */
@@ -126,10 +128,38 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
     if (frame == 1) {
         if (took > limit) {
             q->detail = 1;
+            if (r3f.vw == 240 && r3f.vh == 160 && q->cost[0]) {
+                uint32_t high = q->cost[5] ? q->cost[5] :
+                                q->cost[0] * 3u / 5u + VBL_CYC / 4u;
+                uint32_t other = work > q->cost[0] ? work - q->cost[0] : 0;
+                if (other + high + VBL_CYC / 4u <= limit * VBL_CYC)
+                    q->detail = 5;
+            }
+            q->overruns = 0;
             q->wait = q->backoff;
             q->backoff = (uint8_t)(q->backoff >= 120 ? 240 : q->backoff * 2);
         } else {
             q->backoff = 16;
+        }
+        return;
+    }
+    if (frame == 6) {
+        if (took > limit) {
+            if (++q->overruns >= 2u) {
+                q->detail = 1;
+                q->wait = 32;
+                q->overruns = 0;
+            }
+            return;
+        }
+        q->overruns = 0;
+        if (q->wait) { q->wait--; return; }
+        {
+            uint32_t full = q->cost[0] ? q->cost[0] : q->cost[5] * 2u;
+            uint32_t extra = full > q->cost[5] ? full - q->cost[5] : 0;
+            if (work + extra + VBL_CYC / 4u <= limit * VBL_CYC)
+                q->detail = 0;
+            else q->wait = 16;
         }
         return;
     }
@@ -224,7 +254,13 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         uint32_t full = q->cost[0] ? q->cost[0] : q->cost[1] * 3u;
         uint32_t est = work + (full > q->cost[1] ? full - q->cost[1] : 0);
         if (est + VBL_CYC / 4u <= limit * VBL_CYC) q->detail = 0;
-        else q->wait = 8;
+        else if (r3f.vw == 120 && r3f.vh == 80) {
+            uint32_t high = q->cost[5] ? q->cost[5] : q->cost[1] * 9u / 5u;
+            uint32_t extra = high > q->cost[1] ? high - q->cost[1] : 0;
+            if (work + extra + VBL_CYC / 4u <= limit * VBL_CYC)
+                q->detail = 5;
+            else q->wait = 16;
+        } else q->wait = 8;
     }
 }
 /* (S2-2, viewhold.c) the rect the last drawn view covered, and the frame (gba_frames) it was drawn in */
@@ -235,7 +271,8 @@ uint32_t r3d_last_frame;
 void r3d_up2(uint16_t *base, int hw, int vh2) IWRAM_CALL;
 void r3d_up4(uint16_t *base, int hw, int vh4) IWRAM_CALL;
 void r3d_up3(uint16_t *base);
-void r3d_up5x2(uint16_t *base); /* 96x64 -> 240x160, direct 5/2 scaling */
+void r3d_up5x2(uint16_t *base);
+void r3d_up3x2(uint16_t *base); /* 96x64 -> 240x160, direct 5/2 scaling */
 
 static int cache_vw = -1, cache_vh = -1;
 static int cache_amb = -1;
@@ -946,13 +983,19 @@ void plat_view3d(const DoomoView3D *v)
             !(vx & 7) && !(vw & 7) && !(vh & 3) && vw >= 64 && vh >= 64)
             detail = 2;
     }
-#endif
-    if (q->detail >= 3 && vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H &&
-        opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
+    if (vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H &&
+        q->detail == 5 && opt_get(OPT_3D_FAST) != OPT3D_SMOOTH) {
+        detail = 5;
+        vw = 160;
+        vh = 108;
+    } else if (q->detail >= 3 && q->detail <= 4 && vx == 0 && vy == 0 &&
+               vw == SCREEN_W && vh == SCREEN_H &&
+               opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
         detail = q->detail;
         vw = detail == 3 ? 96 : 80;
         vh = detail == 3 ? 64 : 54;
     } else if (detail) { vw >>= detail; vh >>= detail; }
+#endif
     gba_view3d_frame = (uint8_t)(detail + 1);
     /* Intermediate full-screen geometry tiers carry independent surface
      * samples. Keep the ordinary Smooth/Max and quarter-cost paths intact. */
@@ -1087,7 +1130,9 @@ void plat_view3d(const DoomoView3D *v)
         if (strength > 3) strength = 3;
         plat_post_blend(colors[v->tint], strength);
     }
-    if (detail == 4) {
+    if (detail == 5) {
+        r3d_up3x2(r3f.dst);
+    } else if (detail == 4) {
         r3d_up3(r3f.dst);
     } else if (detail == 3) {
         r3d_up5x2(r3f.dst);

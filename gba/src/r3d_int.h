@@ -117,7 +117,7 @@ extern const int32_t  gba_sin16[5120];
 extern const uint32_t gba_recip8[32768];
 
 /* Standard full-screen 3D tiers, with one preset per FOV. */
-#define R3D_VIEWPORT_PRESET_N 5
+#define R3D_VIEWPORT_PRESET_N 6
 typedef struct R3DViewportPreset {
     int32_t proj;
     uint32_t invproj;
