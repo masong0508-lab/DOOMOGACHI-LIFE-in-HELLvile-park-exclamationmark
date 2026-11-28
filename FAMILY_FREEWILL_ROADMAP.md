@@ -177,3 +177,11 @@ skipping `playas_avatar()`.
 ## Done: F5 part 2, pets grow old and the uplift (doomo-lifesim1-pet-uplift-nov05i)
 - A pet is old after `FAMILY_PET_OLD_DAYS` (45) town days here and passes peacefully `FAMILY_PET_OLD_PASS` (31) old days later (Loss on only; a warning toast 4 days before). Nothing new is saved: the old days use the pet's own age bits.
 - The uplift (`family_uplift`): the story's finish unlocks it (UL_LIFE_PET_UPLIFT, with household tier 1); a pet with bond 8+ becomes a talking, playable housemate who never grows old and is never a partner. The family menu has the row; stories can call `CB_FAM_UPLIFT` / `CB_FAM_UPLIFT_OK`.
+
+## Household coherence pass — 2026-11-28 (candidate)
+
+- Daily autonomous care selects available, capable caregivers and living or ghost recipients, skips an away helper, ignores corruption as a low need, and distributes High/Subconscious care among distinct recipients. Dependents win equal-need ties.
+- Existing resident hygiene, energy, happiness, sanity and social stats receive small matching care actions; ghosts do not receive hygiene care. Pool members retain compact neglect and mood records. No invented meals or medicine, no automatic inventory spending. Actual resident-to-resident care credits the pair rather than the avatar; pool-to-pool relationship storage is a later task.
+- No save layout changes, no added persistent RAM fields, bounded daily pass, and no new loss rules. Preserve all family age/safety gates.
+- Regression cases: duplicate recipient, away caregiver, invalid/dead target, corruption, actual caregiver attribution, and no fake consumable/ghost care. Isolated extracted-function host harness: baseline 10 of 17 failed, candidate 17/17 with UBSan. Full native and console CI still required.
+- Next: reliable household membership/residence transactions, actual pairwise bonds for pool identities, daily schedules and shared activity queues, resource-aware optional care, clearer family UI; retain existing save compatibility and hardware budgets.

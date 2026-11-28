@@ -318,8 +318,10 @@ int  family_uplifted_kind(int id);           /* the FAMPET_* an uplifted member 
 
 /* ---- F7: free will ---------------------------------------------------------
  * While you are not controlling them, household members look after each other:
- * once per town day a capable member (teen, adult or elder, not the avatar)
- * cares for whoever needs it most. Levels: 0 Off, 1 Min, 2 Normal (default),
+ * once per town day a capable, present member (teen, adult or elder, not
+ * the avatar) helps an eligible housemate with a real non-consumable need.
+ * High/Subconscious can tend two different recipients. Levels: 0 Off,
+ * 1 Min, 2 Normal (default),
  * 3 High, 4 Subconscious (the most, and silent: no news line). Called once a
  * day from sim.c, before family_loss_daily(). Returns the acts done.
  * Saved in the family section's spare header byte (0 = default Normal). */

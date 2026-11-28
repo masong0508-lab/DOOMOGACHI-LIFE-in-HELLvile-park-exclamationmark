@@ -1403,59 +1403,110 @@ void family_freewill_set(int level)
     will_ = (uint8_t)(level < 0 ? 0 : level > FAMILY_WILL_SUBCONSCIOUS ? FAMILY_WILL_SUBCONSCIOUS : level);
 }
 
-/* How well a member is doing (0 = needs care badly, 100 = fine). */
-static int wellbeing_(int id)
+/* Daily household care uses the actual available participants. Corruption is
+ * not a need (zero is good), and ordinary care never spends food or medicine
+ * from the player's inventory. */
+static int care_present_(const FamilyMember *m)
 {
-    const FamilyMember *m = family_find(id);
-    const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? town_res(id) : NULL;
-    int i, best = 100;
-    if (r) {
-        for (i = 0; i < STAT_COUNT; i++) if (r->stat[i] < best) best = r->stat[i];
-        return best;
+    const DoomoResident *r;
+    if (m->id == family_away_id()) return 0;
+    if (is_pool(m->id)) return 1;
+    r = town_res(m->id);
+    return r && (r->status == RES_ALIVE || r->status == RES_GHOST);
+}
+
+static int care_need_(const FamilyMember *m, int *value)
+{
+    static const uint8_t needs[] = { STAT_HYGIENE, STAT_ENERGY, STAT_SANITY, STAT_HAPPY, STAT_SOCIAL };
+    const DoomoResident *r;
+    int i, need = -1, best = 100;
+    if (!care_present_(m)) return -1;
+    if (is_pool(m->id)) {
+        if (m->spare) return -1;
+        *value = 100 - 15 * neglect_of_(m);
+        return STAT_COUNT;                  /* pool members have a compact care record */
     }
-    if (!m) return 100;
-    return 100 - 15 * (int)((m->flags & FAMILY_FL_NEGLECT) >> FAMILY_NEGLECT_SHIFT);
+    r = town_res(m->id);
+    for (i = 0; i < (int)DOOMO_COUNTOF(needs); i++) {
+        int s = needs[i];
+        if (r->status == RES_GHOST && s == STAT_HYGIENE) continue;
+        if (r->stat[s] < best) { best = r->stat[s]; need = s; }
+    }
+    *value = best;
+    return need;
 }
 
 static int can_care_(const FamilyMember *m)
 {
     const DoomoResident *r;
-    if (m->role == FAMROLE_PET || m->id == playas_avatar()) return 0;
+    if (!care_present_(m) || m->role == FAMROLE_PET || m->id == playas_avatar()) return 0;
     if (m->stage != LIFE_ADULT && m->stage != LIFE_ELDER && m->stage != LIFE_TEEN) return 0;
-    r = m->id < DOOMO_MAX_RESIDENTS ? town_res(m->id) : NULL;
-    return !r || r->status == RES_ALIVE;
+    if (is_pool(m->id)) return 1;
+    r = town_res(m->id);
+    return r->status == RES_ALIVE && r->stat[STAT_HEALTH] >= 25 && r->stat[STAT_ENERGY] >= 15;
+}
+
+static const char *care_apply_(int who, int to, int need)
+{
+    FamilyMember *m = &fam_[to];
+    const char *fmt = "%s looked after %s today.";
+    if (!is_pool(m->id)) {
+        DoomoResident *r = town_res(m->id);
+        int delta = 10;
+        switch (need) {
+        case STAT_HYGIENE: delta = 15; fmt = "%s helped %s freshen up."; break;
+        case STAT_ENERGY: delta = 12; fmt = "%s helped %s rest."; break;
+        case STAT_SANITY: fmt = "%s reassured %s today."; break;
+        case STAT_HAPPY: fmt = "%s cheered up %s today."; break;
+        case STAT_SOCIAL: fmt = "%s kept %s company."; break;
+        }
+        sim_stat_add(r, need, delta);
+        sim_mood_of(m->id);
+        /* Credit the real caregiver, never the currently controlled avatar. */
+        if (!is_pool(fam_[who].id)) rel_adjust(fam_[who].id, m->id, 1);
+    }
+    m->spare = 1;
+    m->flags = (uint8_t)(m->flags & ~FAMILY_FL_NEGLECT);
+    mood_add_(to, 1);
+    return fmt;
 }
 
 int family_freewill_daily(void)
 {
     static const uint8_t pct[5] = { 0, 25, 50, 80, 100 };
+    uint32_t tended = 0;
     int lvl = will_, acts, done = 0, a;
-    bond_daily_();                       /* before today's care marks are cleared */
+    bond_daily_();
     if (lvl == FAMILY_WILL_OFF || fam_n_ < 2) return 0;
     acts = lvl >= FAMILY_WILL_HIGH ? 2 : 1;
     for (a = 0; a < acts; a++) {
-        int cands[FAMILY_MAX], nc = 0, i, who, to = -1, worst = 101;
+        int cands[FAMILY_MAX], nc = 0, i, who, to = -1, worst = 101, need = -1;
+        const char *fmt;
         if (!sim_chance(pct[lvl])) continue;
         for (i = 0; i < fam_n_; i++) if (can_care_(&fam_[i])) cands[nc++] = i;
         if (!nc) continue;
         who = cands[sim_rand(nc)];
         for (i = 0; i < fam_n_; i++) {
-            int w;
-            if (i == who) continue;
-            w = wellbeing_(fam_[i].id);
-            if (w < worst) { worst = w; to = i; }
+            int w, k, dependent;
+            if (i == who || (tended & (1u << i))) continue;
+            k = care_need_(&fam_[i], &w);
+            if (k < 0) continue;
+            dependent = fam_[i].role == FAMROLE_PET || is_minor_member_(&fam_[i]);
+            if (w < worst || (w == worst && dependent && to >= 0 &&
+                fam_[to].role != FAMROLE_PET && !is_minor_member_(&fam_[to]))) {
+                worst = w; to = i; need = k;
+            }
         }
         if (to < 0) continue;
-        if (fam_[to].id < DOOMO_MAX_RESIDENTS && town_res(fam_[to].id)->status == RES_ALIVE)
-            (void)sim_talk(fam_[to].id);
-        family_care(fam_[to].id);
+        fmt = care_apply_(who, to, need);
+        tended |= 1u << to;
         done++;
         if (lvl != FAMILY_WILL_SUBCONSCIOUS) {
             char msg[NEWS_LEN];
             char n1[DOOMO_NAME_LEN + 1], n2[DOOMO_NAME_LEN + 1];
             memcpy(n1, member_name_(fam_[who].id), DOOMO_NAME_LEN); n1[DOOMO_NAME_LEN] = 0;
             memcpy(n2, member_name_(fam_[to].id), DOOMO_NAME_LEN); n2[DOOMO_NAME_LEN] = 0;
-            doomo_snprintf(msg, sizeof(msg), "%s looked after %s today.", n1, n2);
+            doomo_snprintf(msg, sizeof(msg), fmt, n1, n2);
             sim_news_push(msg);
         }
     }

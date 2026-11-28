@@ -906,6 +906,94 @@ static void fresh_free_play(void)
     family_loss_set(1);
 }
 
+TEST(family_autonomy_shares_care_and_respects_away)
+{
+    int a, k, p, kb, pb;
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    k = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_HE);
+    p = family_pool_add(FAMROLE_PET, LIFE_ADULT, 7u, "Rex", PRONOUN_IT);
+    CHECK(a >= 0 && k >= 0 && p >= 0);
+    if (a < 0 || k < 0 || p < 0) return;
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    kb = family_bond(k); pb = family_bond(p);
+    CHECK_EQ(family_freewill_daily(), 2);
+    CHECK_EQ(family_find(k)->spare, 1);
+    CHECK_EQ(family_find(p)->spare, 1);
+    CHECK(family_bond(k) <= kb && family_bond(p) <= pb);
+    family_loss_daily();
+    family_bond_add(a, 12);
+    CHECK(family_away_start(a));
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(family_find(k)->spare, 0);
+    CHECK_EQ(family_find(p)->spare, 0);
+    CHECK_EQ(family_away_id(), a);
+}
+
+TEST(family_autonomy_matches_actual_need_and_caregiver)
+{
+    int a, b, dead, s, avatar_bond;
+    DoomoEdge *edge;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    dead = b < 0 ? -1 : adult_open(b + 1);
+    CHECK(a >= 0 && b >= 0 && dead >= 0);
+    if (a < 0 || b < 0 || dead < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(dead, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    if (!family_find(a) || !family_find(b) || !family_find(dead)) return;
+    for (s = 0; s < STAT_COUNT; s++) {
+        town_res(a)->stat[s] = 100;
+        town_res(b)->stat[s] = 100;
+        town_res(dead)->stat[s] = 0;
+    }
+    town_res(a)->stat[STAT_CORRUPTION] = 0;
+    town_res(b)->stat[STAT_CORRUPTION] = 0;
+    town_res(b)->stat[STAT_HYGIENE] = 1;
+    town_res(b)->stat[STAT_ENERGY] = 10;
+    town_res(dead)->status = RES_DEAD;
+    edge = rel_get_or_add(a, b);
+    CHECK(edge != NULL);
+    if (!edge) return;
+    edge->value = 0;
+    avatar_bond = rel_value(b, playas_slot());
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 1);
+    CHECK_EQ(town_res(b)->stat[STAT_HYGIENE], 16);
+    CHECK_EQ(town_res(b)->stat[STAT_ENERGY], 10);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 100);
+    CHECK_EQ(town_res(a)->stat[STAT_CORRUPTION], 0);
+    CHECK_EQ(family_find(dead)->spare, 0);
+    CHECK_EQ(rel_value(a, b), 1);
+    CHECK_EQ(rel_value(b, playas_slot()), avatar_bond);
+}
+
+TEST(family_autonomy_never_fakes_consumable_or_ghost_care)
+{
+    int a, b, s;
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = adult_open(0);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    if (!family_find(b)) return;
+    for (s = 0; s < STAT_COUNT; s++) town_res(b)->stat[s] = 100;
+    town_res(b)->stat[STAT_HUNGER] = 1;
+    town_res(b)->stat[STAT_HEALTH] = 1;
+    town_res(b)->stat[STAT_CORRUPTION] = 0;
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(town_res(b)->stat[STAT_HUNGER], 1);
+    CHECK_EQ(town_res(b)->stat[STAT_HEALTH], 1);
+    town_res(b)->status = RES_GHOST;
+    town_res(b)->stat[STAT_HYGIENE] = 1;
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(town_res(b)->stat[STAT_HYGIENE], 1);
+}
+
 TEST(family_pets_are_real_members_with_needs)
 {
     int a, b, p, d, kind;
