@@ -1,20 +1,21 @@
 # BOREagotchi TIME! at the EDGE of the UNIVERSE'S HOOF...
 
-**Preliminary sequel design • 2026-11-28 • Draft 0.2 — terrestrial opening and delayed Parkship**
+**Preliminary sequel design • 2026-11-28 • Draft 0.3 — technological eras, longevity, inheritance and the organic coordinate code**
 
-Status: preproduction proposal, not an implemented game. Owner direction: the hook is the discovery of a footprint on terrestrial ground; the campaign progressively reveals its enormous scope; the Parkship is a major transition near the beginning of the middle of the story, approximately 80–140 hours into ordinary progression. The title above is the owner's exact wording. Other mechanics, locations, story beats, quantities and milestones are adjustable proposals. The first game remains **BOREagotchi TIME! in HELLVILE PARK...**; do not replace its name with the sequel's.
+Status: preproduction proposal, not an implemented game. Owner direction: the hook is the discovery of a footprint on terrestrial ground; the campaign progressively reveals its enormous scope; the Parkship is a major transition near the beginning of the middle of the story, approximately 80–140 hours into ordinary progression. The player helps civilization advance technologically over many in-game years. Each playable person has a seeded baseline lifespan, influenced by care and luck. Available descendants can continue the work and inherit substantial stats when the active character passes away. A sufficiently healthy and fortunate original character may survive the construction of the Parkship and potentially the entire campaign; succession is possible, never mandatory. Advanced tools eventually probe the footprint's organic chemicals, discovering a code that decodes into coordinates far within the game's universe. The title above is the owner's exact wording. Other mechanics, locations, story beats, quantities and milestones are adjustable proposals. The first game remains **BOREagotchi TIME! in HELLVILE PARK...**; do not replace its name with the sequel's.
 
 ## 1. Creative direction
 
-**One-sentence pitch:** When an inexplicable footprint is discovered on terrestrial ground, a resident and their Boreagotchi investigate a mystery that begins in the familiar world of HaHaland, grows across increasingly vast earthly regions, and eventually transforms a living community into a traveling neighborhood capable of reaching places no one imagined. Ordinary friendships, jobs, family life and pet care persist as the mystery expands toward the edge of the universe.
+**One-sentence pitch:** When an inexplicable footprint is discovered on terrestrial ground, a resident and their Boreagotchi investigate a mystery that begins in the familiar world of HaHaland, grows across increasingly vast earthly regions, and eventually transforms a living community into a traveling neighborhood capable of reaching places no one imagined. Ordinary friendships, jobs, family life and pet care persist across technological eras and potentially generations. The player helps develop tools capable of reading a chemical coordinate code in the footprint. The founder or their descendants may ultimately complete the investigation.
 
 Keep the first game's contrast between pastel social life and disturbing supernatural events. Scale the setting, not just the enemy count. The sequel should feel like a more capable life simulation that happens to travel through space, rather than a shooter that happens to have a pet menu.
 
-The footprint is physical evidence first: it is found in soil or rock on the terrestrial world, not detected in space and not introduced as an established cosmic phenomenon. Whether it belongs to an impossibly large creature, is connected to other marks, or indicates something stranger remains open. The eventual Hoof is a mysterious cosmic frontier with its own geography and rules; do not reveal its relationship to the original footprint in the opening. Use ordinary explanations, incomplete clues, competing interpretations and changes in scale before the astronomical implications become credible. The comedy comes from residents responding to extraordinary events as though they were ordinary neighborhood problems.
+The footprint is physical evidence first: it is found in soil or rock on the terrestrial world, not detected in space and not introduced as an established cosmic phenomenon. Preserve organic residue associated with the impression in a persistent research archive. Increasingly sophisticated instruments eventually reveal a chemical code that encodes a destination far within the game's universe. Why the material carries this information remains unresolved. Whether it belongs to an impossibly large creature, is connected to other marks, or indicates something stranger remains open. The eventual Hoof is a mysterious cosmic frontier with its own geography and rules; do not reveal its relationship to the original footprint in the opening. Use ordinary explanations, incomplete clues, competing interpretations and changes in scale before the astronomical implications become credible. The comedy comes from residents responding to extraordinary events as though they were ordinary neighborhood problems.
 
 ### Pillars
 
 - A living community whose residents can initiate conversations, develop relationships, form households, pursue interests and make decisions without being constantly directed.
+- Civilization advances through player contributions, shared research and evolving infrastructure. Finite individual lifespans and optional generational succession coexist with a viable, unusually fortunate single-character campaign route.
 - Raise a Boreagotchi throughout the long terrestrial campaign and subsequent voyage; evolution, learned behavior, preferences and remembered experiences have practical and emotional meaning.
 - Explore substantial connected locations, establish homes and shops, and return to familiar residents. Avoid disconnected menus masquerading as an explorable universe.
 - Investigation, reconciliation, exploration and combat are alternate tools. Not every disturbance requires shooting or exorcism.
@@ -28,8 +29,8 @@ The first major campaign is grounded. United Park is a home base, not a brief tu
 |---|---|---|
 | I — The familiar world | United Park, surrounding neighborhoods and the footprint site | Live ordinary days, investigate the ground-level discovery, establish relationships and build a home. |
 | II — Beyond the park | Connected towns, urban districts and countryside | Travel overland, pursue jobs, meet new communities, follow reports and investigate physical evidence. |
-| III — Across the terrestrial world | Mountains, coasts, remote settlements and research sites | Large regional stories, exploration, local crises, expeditions and deeper evidence; gradually establish that the footprint cannot be explained locally. |
-| IV — Beginning of the middle | Terrestrial research, construction and departure facilities | The Parkship emerges from the investigation and the community's needs. Build or help establish it through meaningful objectives, then depart at approximately 80–140 hours of ordinary progression. |
+| III — Across the terrestrial world | Mountains, coasts, remote settlements and research sites | Large regional stories, exploration, local crises, expeditions and deeper evidence; gradually establish that the footprint's organic chemical structures cannot be explained locally; develop instruments capable of resolving deeper layers of the material. |
+| IV — Beginning of the middle | Terrestrial research, construction and departure facilities | The Parkship emerges from the investigation and the community's needs. Develop and validate the chemical coordinate decoder alongside spaceflight technology. Build or help establish it through meaningful objectives, then depart at approximately 80–140 hours of ordinary progression. |
 | V — Beyond the terrestrial world | Nearby orbital habitats, Lost-and-Found Moon, Ringing Gardens | New travel mechanics, community expansion, salvage, science, farming and unfamiliar societies; the original world remains visitable wherever story and travel rules permit. |
 | VI — Unfamiliar space | Bureaucratic Black Hole, Echo Archipelago and further regions | Increasingly strange worlds, conflicting accounts and evolving relationships; reveal the scale of the mystery through evidence and events, not just exposition. |
 | VII — The final frontier | The Universe's Hoof | Enormous traversable formations and settlements, final investigation and resolution of the footprint's mystery. |
@@ -42,17 +43,19 @@ The terrestrial world remains narratively important after departure. Preserve ho
 
 **Owner-specified pacing:** The Parkship should become a major progression milestone at about **80–140 hours** into the game, near the beginning of its middle. This is an estimate of ordinary first-playthrough campaign progression, not an enforced real-time clock, mandatory grinding quota, or count of idle life-sim time. Unlock it through story and community objectives. Faster and slower playstyles may reach it outside the target window.
 
+The fictional calendar is independent of real play hours. Many in-game years may elapse, potentially across generations, but no act may force the founder to die or require a minimum number of successors. Long projects and explicit calendar advancement must permit a skilled, lucky character to continue through the technological eras, with medical advancement expanding survivable lifetime possibilities. The Parkship remains a progression milestone, not an age or calendar gate.
+
 The following provisional schedule illustrates one substantial campaign, with the Parkship milestone centered on a 110-hour example. Ranges are design targets only; they are not measurements or commitments.
 
 | Act | Example cumulative hours | Story and gameplay expansion |
 |---|---:|---|
 | I. A Perfectly Normal Tuesday | 0–20 | Start in United Park after a selectable continuation of the original ending. Discover the footprint on terrestrial ground. Investigate with residents, learn new life and exploration systems, and establish a home. The discovery is intriguing before it is frightening. |
 | II. The World Outside the Park | 20–50 | Travel through neighboring towns and cities, connect new households and local stories, pursue several conflicting explanations of the mark. Ordinary life remains a central part of play. |
-| III. Something Passed Through Here | 50–85 | Open larger terrestrial regions, with mountain, coastal and wilderness expeditions, regional mysteries, occupations and environmental puzzles. The evidence gradually suggests implications beyond the known world. |
-| IV. A Neighborhood That Can Travel | 85–110 | Reach terrestrial research and engineering facilities; follow the evidence, organize the expedition, construct or prepare the Parkship and choose who will travel. Launch is the major milestone, normally targeted at 80–140 hours. |
+| III. Something Passed Through Here | 50–85 | Open larger terrestrial regions, with mountain, coastal and wilderness expeditions, regional mysteries, occupations and environmental puzzles. Progressively improve molecular analysis and archival measurements; discover an extraordinary ordered pattern within the organic material. |
+| IV. A Neighborhood That Can Travel | 85–110 | Reach terrestrial research and engineering facilities; develop chemical probes, decode and validate a deep-universe destination, organize the expedition, construct or prepare the Parkship and choose who will travel. Launch is the major milestone, normally targeted at 80–140 hours. |
 | V. Somebody Lost the Moon / Songs from Nowhere | 110–170 | Establish off-world routes and communities. Introduce orbital travel and low-gravity exploration, salvage, diplomacy, farming and unexplained signals. |
-| VI. Please Take a Number / Everyone Remembers Differently | 170–240 | Further regions and strange civilizations reveal different parts of the mystery. Residents' contradictory memories become investigable leads, not automatic changes to canon or save state. |
-| VII. At the Edge | 240–300 | Reach the Hoof after an increasingly expansive journey, explore its geography, uncover the meaning of the original terrestrial footprint, and make choices shaped by the entire campaign. Continue in an ongoing connected postgame. |
+| VI. Please Take a Number / Everyone Remembers Differently | 170–240 | Navigate toward the decoded coordinates in stages; further regions and strange civilizations reveal different parts of the mystery and test the original decoding. Residents' contradictory memories become investigable leads, not automatic changes to canon or save state. |
+| VII. At the Edge | 240–300 | Reach the remote coordinates or the frontier to which they lead after an increasingly expansive journey, explore its geography, uncover the meaning of the original terrestrial footprint, and make choices shaped by the entire campaign. Continue in an ongoing connected postgame. |
 
 The example is a **300-hour campaign scenario**, not an owner-set total duration. An initial **250–350 hour** main-campaign planning envelope is proposed to test whether the requested Parkship placement feels like early-middle progression; validate through authored chapter outlines and playtesting, and revise scope with the owner. Optional exploration, alternate routes, jobs, music, building and free play can substantially extend it. Do not imply exact completion time or scope before content exists.
 
@@ -74,6 +77,59 @@ Suggested endings: a cooperative resolution, a protective retreat that leaves a 
 Retain needs, moods, inventory, jobs, family, news, shops, relationships and options. Separate simulation ticks from rendering and audio. Days should be comfortably adjustable; travel, sleeping and fast-forward are explicit choices. Household automation and resident initiative must prevent routine chores from monopolizing play, with clear player overrides.
 
 Use a deterministic simulation with bounded per-tick updates. Near residents receive the highest detail; distant residents receive lower-frequency updates with event queues and reproducible catch-up. The same elapsed in-game time and inputs should produce equivalent important outcomes across ports.
+
+### Technological civilization, lifespan and inherited progress
+
+Technological advancement is a core player activity. The player contributes through research, field exploration, engineering, resource supply, education, funding, logistics, medicine, construction and diplomacy. Residents and institutions also make bounded autonomous progress. Major discoveries unlock prerequisites, tools, functional infrastructure, occupations, laboratories and transport; validate prototypes before deploying them. Completed and partial research belongs to the persistent civilization, not an individual avatar. Never reset technology or require rediscovery when a character dies.
+
+#### Finite lifespan and the single-lifetime route
+
+At creation or birth, each playable person receives a stable seeded baseline lifespan appropriate to their species, starting age and individual variation. The realized lifespan depends on cumulative care, health, nutrition, sleep, illness, stress, environment, activity and reproducible luck. Persist the baseline and chance streams; reloading or changing platform/frame rate cannot reroll the outcome. The exact age distributions and modifiers remain open for balancing.
+
+Good health management and fortunate events can extend survival. As civilization advances, new medicines, diagnostics, protective equipment and proposed longevity treatments can improve healthy life expectancy. An exceptionally healthy, fortunate character may live long enough to help construct the Parkship and potentially complete the entire campaign as the same person who discovered the footprint. This is a genuine supported route, not a scripted exception or a requirement to exploit the game. Do not guarantee survival or immortality. Do not require any death, inheritance, descendant, fixed calendar age, or unskippable fatal event for campaign progression.
+
+Separate biological age from the civilizational calendar. Advances in medicine may slow biological aging without resetting identity, history or stats. If later technologies include extended-life travel or controlled stasis, these are optional proposals subject to owner review, not a required solution. Balance early health, luck, efficient technological progress and future medicine so a continuous single-lifetime playthrough is possible even when the story spans many years. Include a viable multigenerational route for ordinary or less fortunate lifespans. Do not artificially shorten a character's lifespan to force succession.
+
+Aging affects life stages, appearance, physical abilities and personal circumstances; acquired knowledge can remain high despite physical aging. Use simulated calendar time, not frame counts or real-world offline time. Calendar transitions must be explicit, summarize key events, and pause for consequential choices and succession. Natural passing is handled respectfully and non-graphically with memorials and opportunities to mentor successors. Preserve existing age-appropriate content rules. A single missed routine task should not arbitrarily determine a fatal outcome.
+
+#### Descendants and succession
+
+Maintain a persistent family tree with stable IDs, kinship, birth dates, generations, residence and life history. When a playable person passes away, an available eligible descendant can continue; offer a choice where several are eligible. A descendant is a separate person with their own personality, health, age, relationships and acquired abilities. Mentor and educate possible heirs while the founder is alive.
+
+| Category | Proposed inheritance |
+|---|---|
+| Technology, research, clues, completed quests and civilization state | Entire progress persists. |
+| Learned scientific, technical, creative, practical and social proficiency | Substantial retention, initially 60–80% as a balancing example; preserve the descendant's higher existing proficiency. |
+| Wealth, eligible property, equipment, workshops and heirlooms | Transfer via estate rules without duplicating assets across heirs. |
+| Age, health, current needs, illnesses and injuries | Use the successor's own state. |
+| Personality and personal relationships | Remain individual; family reputation and historical recognition can persist. |
+| Companions | Preserve care or family records as appropriate, respecting their own lifecycle. |
+
+An initial bounded rule is max(successor proficiency, floor(predecessor proficiency × retention)), with mentorship affecting retention within legal bounds. Institutional education and research archives prevent repeated generations from losing the civilization's cumulative knowledge. Percentages and estate rules are provisional, not owner-set values. No-descendant handling remains open: adoption, a willing apprentice or colleague, or a new household retaining institutional progress are possible fallback proposals. Never force reproduction or fabricate descendants. Minor successors have age-appropriate roles, with adult representation for adult duties.
+
+Store death, estate settlement, successor selection and progression atomically to avoid duplicate inheritances or lost research on reload. Use stable historical person IDs and separate current-player role IDs, so quests never assume the founder must still be alive. Preserve a compact memorial and contribution ledger across many years with bounded active-resident work and save memory. Measure cross-port storage and processing cost.
+
+Both routes must receive narrative recognition: the original discoverer who survives to the end sees their lifelong work realized; a descendant may finish an investigation begun by a remembered ancestor. Neither route is mechanically penalized simply for having or lacking succession.
+
+### The footprint research program and organic coordinate code
+
+The first footprint contains organic chemicals whose deeper structure cannot be fully understood with early terrestrial technology. The player helps develop successive generations of tools to pry into, probe, analyze and interpret the material. Each new instrument unlocks a real investigation step and provides evidence used by later researchers. This is fictional game science: do not present a molecular navigation code as an established real-world phenomenon.
+
+| Research phase | Instruments and activity | Discovery |
+|---|---|---|
+| Field investigation | Survey tools, imaging, sample collection and careful evidence records | Establish the physical footprint and preserve its unusual organic residues. |
+| Early laboratory science | Microscopy, separation, spectroscopy and comparison against known materials | Identify unusual chemical structures and distinguish residue from terrestrial contamination. |
+| Advanced chemical probing | More precise molecular imaging, fictional structural probes, computational analysis | Reveal ordered substructures and repeating patterns hidden within the organic chemicals. |
+| Code discovery | Pattern analysis, signal reconstruction and independent validation | Identify a coherent encoded sequence rather than assuming that unusual chemistry is a message. |
+| Coordinate decoding | A fictional decoder, astronomical catalogues and reference-frame calibration | Translate the chemical code into a destination far within the game's universe; verify coordinate consistency and uncertainty. |
+| Expedition engineering | Propulsion, navigation, life support, Parkship construction and route validation | Turn the distant destination into a viable multi-stage expedition. |
+| Deep-universe verification | More capable instruments and observations during travel | Compare new evidence with the original code and investigate its true relationship to the Hoof. |
+
+The organic code is a navigational breakthrough, not an instant teleportation device or the full explanation of the mystery. The player must still develop the infrastructure and travel technology necessary to reach it, including the Parkship at the 80–140 active-hour milestone. The precise chemical composition, encoding scheme, coordinate system, origin of the residue and ultimate reason for the message remain open creative decisions.
+
+Proposed research gameplay includes instrument calibration, selecting samples, validating observations, investigating competing interpretations, assembling a decoded sequence, testing its astronomical reference frame and confirming the destination independently. Do not make progress depend solely on repetitive lab grinding or a single mandatory profession. Provide valid alternate contribution roles. Failed experiments should preserve useful records and enable improvement rather than erase the research program.
+
+The evidence archive persists with samples, verified observations, completed and partial experiments, credited contributors, decoded fragments, confidence/uncertainty and validated coordinate records. A descendant can resume exactly where the predecessor stopped. A long-lived founder can see the same samples through every stage. Use bounded compact records and deterministic progression on all supported platforms; no need to simulate real molecular physics.
 
 ### Boreagotchi companion
 Build on the first game's care and evolution loop with environmental preferences, learnable tricks, travel equipment, bond memories, comfort behaviors and exploration assistance. Care should be meaningful without forcing frequent interruptions or punishing players for reasonable offline time. Evolution may unlock new ways of helping in exploration, but must not be required to finish the main campaign.
@@ -110,19 +166,23 @@ Proposed optional first-game import: a versioned, bounded summary of avatar, pet
 
 **M0 — preproduction and decision gate.** Review this proposal with the owner, establish the sequel's canon, inventory reusable assets and source rights, and record measured first-game memory/performance baselines. First-game CI and release work remain independent.
 
-**M1 — Terrestrial opening prototype.** One living district of United Park, an accessible footprint discovery site outside or within the region, a configurable day, a pet with care and learned behavior, six provisional residents, a house interior, one shop and a dialogue memory test. Prove the discovery can emerge naturally from ordinary life; test camera, traversal, needs and deterministic simulation on the native host before port work.
+**M1 — Terrestrial opening prototype.** Include a seeded lifespan/health prototype, one meaningful research instrument, a durable footprint sample record and a simulated calendar. One living district of United Park, an accessible footprint discovery site outside or within the region, a configurable day, a pet with care and learned behavior, six provisional residents, a house interior, one shop and a dialogue memory test. Prove the discovery can emerge naturally from ordinary life; test camera, traversal, needs and deterministic simulation on the native host before port work.
 
-**M2 — Connected terrestrial expedition.** An explorable neighboring region linked by usable overland travel, a regional quest, physical clues, an environmental puzzle, a combat alternative, an incident with persistent consequences, and reliable save/reload. Demonstrate meaningful terrestrial scale before spaceflight. Separately prototype the Parkship and a single off-world return route as a development test, not as an early player unlock.
+**M2 — Connected terrestrial expedition.** Add a multi-step research prerequisite chain, partial-progress persistence, a simulated long-lived founder route and a descendant succession route with stat transfer. Test both against the same research milestones. An explorable neighboring region linked by usable overland travel, a regional quest, physical clues, an environmental puzzle, a combat alternative, an incident with persistent consequences, and reliable save/reload. Demonstrate meaningful terrestrial scale before spaceflight. Separately prototype the Parkship and a single off-world return route as a development test, not as an early player unlock.
 
 **M3 — hardware proof.** Produce experimental GBA and PS1 builds first, then evaluate Dreamcast and PS2 feasibility with their validated toolchains. Record per-scene FPS/TPS, frame-time distributions, peak memory, content footprint and load times. Check actual visuals and controls, including camera occlusion and clipping. Do not declare a 30 FPS milestone on the basis of host tests.
 
-**M4 — campaign expansion.** Build terrestrial regions first, establish the 80–140 hour Parkship milestone through genuine campaign content, then build off-world regions. Design resident roles, local activities, maps, interiors, encounters, music and chapter progression before generating content. Evaluate each region's quality, playtime and technical budget instead of counting megabytes as a quality metric.
+**M4 — campaign expansion.** Implement successive scientific instruments, the organic-code discovery and coordinate validation, and medical progression. Ensure both single-lifetime and inherited campaigns can complete every milestone. Build terrestrial regions first, establish the 80–140 hour Parkship milestone through genuine campaign content, then build off-world regions. Design resident roles, local activities, maps, interiors, encounters, music and chapter progression before generating content. Evaluate each region's quality, playtime and technical budget instead of counting megabytes as a quality metric.
 
 **M5 — complete campaign and free play.** Finish the Hoof, ending routes, postgame, accessibility/options and any supported first-game import. Run cross-port save, simulation and scripted full-campaign regression tests. Capture actual game footage before publishing promotional art or releasing a package.
 
 ### Initial acceptance gates
 
 - Deterministic new game generation and meaningful state equivalence after identical scripted inputs.
+- Seeded lifespan and chance state survive reload; care and medical progress influence survival, and changing FPS does not alter aging.
+- At least one supported continuous founder playthrough completes all campaign milestones without a forced death or succession; ordinary finite-life descendant routes also complete them. No story gates based on required death counts.
+- A descendant inherits substantial tested proficiency and legitimate assets while keeping their own age, health and identity. Death, estate and research state are recoverable without duplication after interrupted saves.
+- A saved partial chemical investigation resumes after succession or a long calendar transition; independently validated decoded coordinates unlock the expedition, not instant travel. Both founder and descendant routes retain the original footprint evidence and credit its contributors.
 - No lost, duplicated or corrupted save records after travel, restart or failed writes.
 - A complete terrestrial path from United Park to the footprint site and onward to the first neighboring region, with usable entrances and return navigation.
 - No early Parkship unlock: the ordinary progression target is 80–140 hours, governed by completed story/community objectives rather than a clock. Later, verify travel between terrestrial locations, the Parkship and the first off-world destination, with persistent home-world state.
@@ -135,7 +195,7 @@ Proposed optional first-game import: a versioned, bounded summary of avatar, pet
 
 ## 7. Decisions still open
 
-The terrestrial footprint hook and late Parkship placement are owner direction. The exact discovery site, nature of the footprint, final Hoof explanation, total campaign length, individual region names, campaign tone, which original residents return, extent of procedural world generation, visual style and hardware scope remain open. These are proposals, not approved commitments. In particular, do not begin production art, write the full script, create sequel ROMs or lock the story ending on the strength of this document alone.
+The terrestrial footprint hook, late Parkship placement, player-driven technological advancement, finite seeded lifespans, meaningful descendant inheritance, possibility of a full single-character campaign, and chemical decoding into deep-universe coordinates are owner direction. Numerical lifespan/retention values, possible longevity treatments, stasis, no-descendant fallback rules, exact chemical code and coordinate format remain proposals. The exact discovery site, nature of the footprint, final Hoof explanation, total campaign length, individual region names, campaign tone, which original residents return, extent of procedural world generation, visual style and hardware scope remain open. These are proposals, not approved commitments. In particular, do not begin production art, write the full script, create sequel ROMs or lock the story ending on the strength of this document alone.
 
 ## 8. Continuity and source references
 
