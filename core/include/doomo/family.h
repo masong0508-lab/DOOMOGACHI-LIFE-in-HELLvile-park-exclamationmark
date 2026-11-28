@@ -318,8 +318,10 @@ int  family_uplifted_kind(int id);           /* the FAMPET_* an uplifted member 
 
 /* ---- F7: free will ---------------------------------------------------------
  * While you are not controlling them, household members look after each other:
- * once per town day a capable member (teen, adult or elder, not the avatar)
- * cares for whoever needs it most. Levels: 0 Off, 1 Min, 2 Normal (default),
+ * once per town day a capable, present member (teen, adult or elder, not
+ * the avatar) helps an eligible housemate with a real non-consumable need.
+ * High/Subconscious can tend two different recipients. Levels: 0 Off,
+ * 1 Min, 2 Normal (default),
  * 3 High, 4 Subconscious (the most, and silent: no news line). Called once a
  * day from sim.c, before family_loss_daily(). Returns the acts done.
  * Saved in the family section's spare header byte (0 = default Normal). */
@@ -360,7 +362,7 @@ int  family_away_return(void);      /* 1 = they brought something home */
 /* LS4b: who can lend a hand right now (not a pet, not the avatar, bond 5+; away = 1 only adults,
  * elders and teens, who can head out). family_helper_pick draws one with the town RNG (-1 if none);
  * family_help_call(id) is what a story script's CB_LIFE_HELP does: head out if they can, else help
- * at once. Returns 1 if they did either. */
+ * at once. Away or non-living/non-ghost residents are ineligible. Returns 1 if they did either. */
 int  family_helper_count(int away);
 int  family_helper_pick(int away);
 int  family_help_call(int id);
@@ -417,7 +419,7 @@ void family_mood_add(int id, int delta);   /* clamped 0..15 (LS3 events); no-op 
 const char *family_name(int id);           /* the member's name, "" if none (LS3 news lines) */
 void family_bond_add(int id, int delta);   /* clamped */
 const char *family_bond_line(int id);      /* "Close to you" / "Wants more time with you" / NULL */
-int  family_close_id(int id);              /* the housemate this member is closest to, or -1 (derived, not saved) */
+int  family_close_id(int id);              /* actual resident pair bond, or pool-only fallback; -1 if none */
 const char *family_close_line(int id);     /* "Close to Pip" or NULL (static buffer) */
 uint32_t family_bond_save_size(void);
 uint32_t family_bond_save(uint8_t *dst, uint32_t cap);

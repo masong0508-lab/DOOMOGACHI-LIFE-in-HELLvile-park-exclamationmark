@@ -217,11 +217,14 @@ static void add_member(void)
 /* The weakest need of a resident member (0 = none worth mentioning). */
 static int weakest_need(const DoomoResident *r, int *value)
 {
-    static const uint8_t needs[6] = { STAT_HUNGER, STAT_HAPPY, STAT_HYGIENE, STAT_ENERGY,
-                                      STAT_HEALTH, STAT_SANITY };
+    static const uint8_t needs[] = { STAT_HUNGER, STAT_HAPPY, STAT_HYGIENE, STAT_ENERGY,
+                                     STAT_HEALTH, STAT_SANITY, STAT_SOCIAL };
     int i, best = -1, bv = 101;
-    for (i = 0; i < 6; i++)
-        if (r->stat[needs[i]] < bv) { bv = r->stat[needs[i]]; best = needs[i]; }
+    for (i = 0; i < (int)(sizeof(needs)/sizeof(needs[0])); i++) {
+        int s = needs[i];
+        if (r->status == RES_GHOST && (s == STAT_HUNGER || s == STAT_HYGIENE)) continue;
+        if (r->stat[s] < bv) { bv = r->stat[s]; best = s; }
+    }
     if (value) *value = bv;
     return bv < NEED_LOW ? best : -1;
 }
@@ -234,16 +237,33 @@ static int days_uncared(int id)
     return (m->flags & FAMILY_FL_NEGLECT) >> FAMILY_NEGLECT_SHIFT;
 }
 
+/* Group care is an in-person activity, not remote care for an absent
+ * resident. Keep the active character out of their own guest list. */
+static int care_present(int id)
+{
+    const DoomoResident *r;
+    if (!family_find(id) || id == playas_avatar() || id == family_away_id()) return 0;
+    if (id >= FAMILY_POOL_FIRST) return 1;
+    r = fp_res(id);
+    return r && (r->status == RES_ALIVE || r->status == RES_GHOST) && r->activity == ACT_HOME;
+}
+
 static int needs_care(int id)
 {
     const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
-    if (r) return fp_alive(id) && weakest_need(r, NULL) >= 0;
+    if (!care_present(id)) return 0;
+    if (r) return weakest_need(r, NULL) >= 0;
     return days_uncared(id) >= 2;
 }
 
-static void care_one(int id, int kind)
+static int care_one(int id, int kind)
 {
-    if (id < DOOMO_MAX_RESIDENTS && fp_alive(id)) {
+    const DoomoResident *r;
+    if (!care_present(id)) return 0;
+    r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
+    if (r) {
+        if (kind == CARE_PLAY && r->status != RES_GHOST && r->stat[STAT_ENERGY] < 15) return 0;
+        if (kind == CARE_CLEAN && r->status == RES_GHOST) return 0;
         switch (kind) {
         case CARE_PLAY: sim_play(id); break;
         case CARE_TALK: sim_talk(id); break;
@@ -252,15 +272,20 @@ static void care_one(int id, int kind)
         }
     }
     family_care(id);
+    return 1;
 }
 
 static void care_done(int n, int helped, int kind)
 {
     char buf[56];
-    if (!n) { ui_say(-1, "Nobody lives with you yet. Add someone!"); return; }
+    if (!n) {
+        ui_say(-1, family_count() ? "Nobody is home and ready for that care right now." :
+                                   "Nobody lives with you yet. Add someone!");
+        return;
+    }
     audio_sfx(SFX_HAPPY);
     fp_fx_burst(fp_sw() / 2, 70, kind == CARE_PLAY ? FX_STAR : FX_HEART, 14);
-    if (helped) doomo_snprintf(buf, sizeof(buf), STR_ICON_HEART " Looked after %d (%d needed it most)", n, helped);
+    if (helped) doomo_snprintf(buf, sizeof(buf), STR_ICON_HEART " Cared for %d (%d needs helped)", n, helped);
     else doomo_snprintf(buf, sizeof(buf), STR_ICON_HEART " Looked after %d of the family", n);
     ui_toast(buf);
 }
@@ -271,9 +296,14 @@ static void care_all(int c)
     if (c < 0 || c > 3) return;                 /* 4 = never mind */
     for (i = 0; i < m; i++) {
         int id = family_member(i);
-        if (id < 0) continue;
-        helped += needs_care(id);
-        care_one(id, c);
+        const DoomoResident *r;
+        int need, before;
+        if (!care_present(id)) continue;
+        r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
+        need = r ? weakest_need(r, &before) : -1;
+        if (!r) before = days_uncared(id);
+        if (!care_one(id, c)) continue;
+        if (r ? need >= 0 && r->stat[need] > before : before >= 2 && days_uncared(id) < before) helped++;
         n++;
     }
     care_done(n, helped, c);
@@ -284,24 +314,24 @@ static void care_quick(void)
 {
     int i, n = 0, helped = 0, m = family_count();
     for (i = 0; i < m; i++) {
-        int id = family_member(i), kind = CARE_TALK;
+        int id = family_member(i), kind = CARE_TALK, need = -1, before;
         const DoomoResident *r;
-        if (id < 0) continue;
+        if (!care_present(id)) continue;
         r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
         if (r) {
-            int need = weakest_need(r, NULL);
-            helped += need >= 0;
+            need = weakest_need(r, &before);
             switch (need) {
             case STAT_HYGIENE: kind = CARE_CLEAN; break;
-            case STAT_HAPPY: kind = CARE_PLAY; break;
+            case STAT_HAPPY: kind = r->stat[STAT_ENERGY] < 15 && r->status != RES_GHOST ? CARE_COMFORT : CARE_PLAY; break;
             case STAT_SANITY: case STAT_HEALTH: case STAT_HUNGER: case STAT_ENERGY: kind = CARE_COMFORT; break;
             default: kind = CARE_TALK; break;
             }
         } else {
-            helped += days_uncared(id) >= 2;
+            before = days_uncared(id);
             kind = CARE_PLAY;
         }
-        care_one(id, kind);
+        if (!care_one(id, kind)) continue;
+        if (r ? need >= 0 && r->stat[need] > before : before >= 2 && days_uncared(id) < before) helped++;
         n++;
     }
     care_done(n, helped, CARE_TALK);
@@ -310,13 +340,14 @@ static void care_quick(void)
 /* "Check on everyone": who needs what, in a few kind lines. */
 static void care_report(void)
 {
-    int i, m = family_count(), said = 0, fine = 0;
+    int i, m = family_count(), said = 0, fine = 0, unavailable = 0;
     char buf[88], nm[DOOMO_NAME_LEN];
     if (!m) { ui_say(-1, "Nobody lives with you yet. Add someone!"); return; }
     for (i = 0; i < m; i++) {
         int id = family_member(i), v = 0, need;
         const DoomoResident *r;
-        if (id < 0) continue;
+        if (id < 0 || id == playas_avatar()) continue;
+        if (!care_present(id)) { unavailable++; continue; }
         member_name(id, nm);
         r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
         if (r && fp_alive(id) && (need = weakest_need(r, &v)) >= 0) {
@@ -337,11 +368,16 @@ static void care_report(void)
         doomo_snprintf(buf, sizeof(buf), "...and %d more could use some love.", said - 4);
         ui_say(-1, buf);
     }
-    if (!said) ui_say(-1, "Everyone is doing fine. What a happy household!");
+    if (!said && fine) ui_say(-1, unavailable ? "Those at home are doing fine." :
+                                               "Everyone is doing fine. What a happy household!");
     else if (fine) {
-        doomo_snprintf(buf, sizeof(buf), "The other %d are doing fine.", fine);
+        doomo_snprintf(buf, sizeof(buf), "The other %d at home are doing fine.", fine);
         ui_say(-1, buf);
     }
+    if (unavailable) {
+        doomo_snprintf(buf, sizeof(buf), "%d away, asleep or unavailable. Check back later.", unavailable);
+        ui_say(-1, buf);
+    } else if (!said && !fine) ui_say(-1, "Nobody else is here to check on.");
 }
 
 static void will_pick(int c)

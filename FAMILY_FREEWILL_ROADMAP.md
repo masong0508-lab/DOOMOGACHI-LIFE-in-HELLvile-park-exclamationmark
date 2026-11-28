@@ -177,3 +177,33 @@ skipping `playas_avatar()`.
 ## Done: F5 part 2, pets grow old and the uplift (doomo-lifesim1-pet-uplift-nov05i)
 - A pet is old after `FAMILY_PET_OLD_DAYS` (45) town days here and passes peacefully `FAMILY_PET_OLD_PASS` (31) old days later (Loss on only; a warning toast 4 days before). Nothing new is saved: the old days use the pet's own age bits.
 - The uplift (`family_uplift`): the story's finish unlocks it (UL_LIFE_PET_UPLIFT, with household tier 1); a pet with bond 8+ becomes a talking, playable housemate who never grows old and is never a partner. The family menu has the row; stories can call `CB_FAM_UPLIFT` / `CB_FAM_UPLIFT_OK`.
+
+## Household coherence pass — 2026-11-28 (candidate)
+
+- Daily autonomous care selects available, capable caregivers and living or ghost recipients, skips an away helper, ignores corruption as a low need, and distributes High/Subconscious care among distinct recipients. Dependents win equal-need ties.
+- Existing resident hygiene, energy, happiness, sanity and social stats receive small matching care actions; ghosts do not receive hygiene care. Pool members retain compact neglect and mood records. No invented meals or medicine, no automatic inventory spending. Actual resident-to-resident care credits the pair rather than the avatar; pool-to-pool relationship storage is a later task.
+- No save layout changes, no added persistent RAM fields, bounded daily pass, and no new loss rules. Preserve all family age/safety gates.
+- Regression cases: duplicate recipient, away caregiver, invalid/dead target, corruption, actual caregiver attribution, and no fake consumable/ghost care. Isolated extracted-function host harness: baseline 10 of 17 failed, candidate 17/17 with UBSan. Full native and console CI still required.
+- Next: reliable household membership/residence transactions, actual pairwise bonds for pool identities, daily schedules and shared activity queues, resource-aware optional care, clearer family UI; retain existing save compatibility and hardware budgets.
+
+## Group-care consistency follow-up (candidate)
+
+- Group quick/selected care now uses a home-and-available participant gate like shared family activities. Excludes the current avatar, away helpers, residents elsewhere/asleep, deceased or possessed residents. Ghosts do not receive hygiene care. Too-tired residents are not counted as playing.
+- Include social need in the dashboard's priority scan; do not treat ghosts' hunger or hygiene as unmet. Count an urgent need as helped only if its value actually improves, and distinguish unavailable residents in the check-on report. No inventory spending or save format changes.
+- Isolated C helper harness (minimal stand-ins for resident/family queries): 14 checks; former behavior fails 11, candidate passes 14 with UBSan. This is not native game or console execution. Added a native scene regression for present/away and social priority; exact-head CI remains required.
+
+## Pairwise resident relationship coherence (candidate)
+
+- A resident's closest housemate now comes from their actual saved relationship edge (score >=25), not two unrelated bonds with the player. Exclude invalid/deceased residents and the current avatar. Ghosts remain eligible under the existing life rules. Pool-only bonds keep their legacy compact fallback; mixed pairs no longer invent closeness. No new persistent RAM or save fields.
+- Isolated C function regression: baseline 11 failures / 15 checks, replacement 15/15 under UBSan. Native integration test added for actual relationship scores, death/ghost handling and pool separation; full core/console CI and visual profiling remain required. The isolated harness uses minimal stand-ins for the real roster and relation APIs.
+
+## Research integration: reliable life-event eligibility (candidate)
+
+- Daily household social events exclude away helpers, the current avatar and invalid/deceased/possessed residents. These are day summaries, not an instantaneous location check at midnight; ordinary resident schedules and ghost interactions remain supported.
+- Old-stories eligibility now counts eligible elders without drawing RNG. Random participant selection occurs only when the event actually fires. No persistent memory or save-layout change. Added native regression for repeated eligibility queries, two elders and an away elder receiving no mood award.
+- Isolated C eligibility harness using stand-ins for family/resident APIs: original behavior 10 failures out of 17 checks; replacement 17/17 under UBSan. Full game build and console tests are pending. F9 helper-reward eligibility, actual resource-backed event effects, household-only pair bonds and coherent action scheduling are still follow-up tasks.
+
+## Household-help availability and reward consistency (candidate)
+
+- Shared eligibility for helper selection, direct rewards, departure and return excludes the active character, pets, the away helper, low bonds and invalid or possessed/deceased resident records. The existing living/ghost rule and age-based departure rules remain intact. Re-check before rewarding, including after an away trip. An empty eligible roster no longer draws RNG. No new save fields or persistent memory.
+- Isolated extracted C helper regression using minimal roster/relationship/inventory stand-ins: baseline 16 failures out of 26 checks; candidate 26/26 with UBSan. Native integration regression added; exact-head core/console CI pending. This does not yet persist away trips or limit all distinct legitimate helper events to one per day.

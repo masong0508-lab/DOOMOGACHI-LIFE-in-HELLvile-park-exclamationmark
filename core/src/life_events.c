@@ -42,14 +42,25 @@ static uint16_t total_;
 static int8_t last_ = -1;
 
 /* ---- who an event can touch --------------------------------------------------- */
-/* Housemates an event may pick: not pets, not the avatar you are playing. */
+/* Daily events summarize the day: allow ordinary residents regardless of
+ * their current hourly activity, but not an away helper or invalid person. */
+static int event_member_(const FamilyMember *m)
+{
+    const DoomoResident *r;
+    if (!m || m->id == playas_avatar() || m->id == family_away_id()) return 0;
+    if (m->id >= FAMILY_POOL_FIRST) return 1;
+    r = town_res(m->id);
+    return r && (r->status == RES_ALIVE || r->status == RES_GHOST);
+}
+
+/* Housemates an event may pick: available non-pets, not the avatar. */
 static int people_(int *ids, int max, int kids_only)
 {
     int i, n = 0, cnt = family_count();
     for (i = 0; i < cnt && n < max; i++) {
         int id = family_member(i);
         const FamilyMember *m = id >= 0 ? family_find(id) : NULL;
-        if (!m || m->role == FAMROLE_PET || id == playas_avatar()) continue;
+        if (!event_member_(m) || m->role == FAMROLE_PET) continue;
         if (kids_only && m->stage != LIFE_CHILD && m->stage != LIFE_TEEN) continue;
         ids[n++] = id;
     }
@@ -69,7 +80,7 @@ static int pets_(int *ids, int max)
     for (i = 0; i < cnt && n < max; i++) {
         int id = family_member(i);
         const FamilyMember *m = id >= 0 ? family_find(id) : NULL;
-        if (m && m->role == FAMROLE_PET) ids[n++] = id;
+        if (event_member_(m) && m->role == FAMROLE_PET) ids[n++] = id;
     }
     return n;
 }
@@ -80,21 +91,27 @@ static int pick_pet_(void)
     return n ? ids[sim_rand(n)] : -1;
 }
 
-/* An elder housemate (LS4): never a pet, never the avatar. */
-static int pick_elder_(void)
+/* Pure eligibility scan; random selection happens only when an event fires. */
+static int elders_(int *ids)
 {
-    int ids[FAMILY_MAX], n = people_(ids, FAMILY_MAX, 0), i, e[FAMILY_MAX], ne = 0;
+    int n = people_(ids, FAMILY_MAX, 0), i, ne = 0;
     for (i = 0; i < n; i++) {
         const FamilyMember *m = family_find(ids[i]);
-        if (m && m->stage == LIFE_ELDER) e[ne++] = ids[i];
+        if (m && m->stage == LIFE_ELDER) ids[ne++] = ids[i];
     }
-    return ne ? e[sim_rand(ne)] : -1;
+    return ne;
+}
+
+static int pick_elder_(void)
+{
+    int ids[FAMILY_MAX], n = elders_(ids);
+    return n ? ids[sim_rand(n)] : -1;
 }
 
 static int partner_member_(void)
 {
     int p = life_player_partner();
-    return p >= 0 && family_find(p) ? p : -1;
+    return p >= 0 && event_member_(family_find(p)) ? p : -1;
 }
 
 /* ---- the table's conditions ------------------------------------------------------ */
@@ -110,7 +127,7 @@ static int ok_(int ev)
     case LEV_LUCKY_FIND: case LEV_LETTER: return family_count() >= 1;
     case LEV_BEDTIME_STORY: return people_(ids, FAMILY_MAX, 1) >= 1 && people_(ids, FAMILY_MAX, 0) >= 2;
     case LEV_HOMEWORK_HELP: return people_(ids, FAMILY_MAX, 1) >= 1;
-    case LEV_OLD_STORIES: return pick_elder_() >= 0;
+    case LEV_OLD_STORIES: return elders_(ids) >= 1;
     case LEV_PET_TRICK: return pets_(ids, FAMILY_MAX) >= 1;
     case LEV_MOVIE_NIGHT: case LEV_BAKE_OFF: return people_(ids, FAMILY_MAX, 0) >= 2;
     case LEV_HELPING_HAND: return family_helper_count(0) >= 1;

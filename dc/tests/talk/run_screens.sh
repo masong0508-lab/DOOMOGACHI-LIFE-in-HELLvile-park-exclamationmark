@@ -72,7 +72,20 @@ for s in $SCRIPTS; do
     shots=$(ls "$OUT/$s/1/dc" | grep -c '\.png$')
     low=$(awk '/^(ok|FAIL)/ {v=$4; gsub("%","",v); if (m==""||v+0<m+0) m=v} END {print m}' "$OUT/$s/compare.txt")
     echo "$s: $st (runs $r1 $r2), $shots shots, lowest exact $low %, ${over:-no timing line}" >> "$sum"
-    [ "$st" = pass ] || bad=1
+    if [ "$st" != pass ]; then
+        bad=1
+        # Keep the original gates: expose exact failing frames and failed checks
+        # in the job log instead of only the lowest percentage.
+        echo "=== Talk visual regression: $s ===" >&2
+        cat "$OUT/$s/compare.txt" >&2
+        if [ "$r1" -ne 0 ] || [ "$r2" -ne 0 ]; then
+            grep -E 'FAIL|ERROR|failure|assert' "$OUT/$s/1/dcrun.log" "$OUT/$s/2/dcrun.log" >&2 || :
+        fi
+        if ! cmp -s "$OUT/$s/1/result.txt" "$OUT/$s/2/result.txt"; then
+            diff -u "$OUT/$s/1/result.txt" "$OUT/$s/2/result.txt" >&2 || :
+        fi
+        echo "Screenshot evidence: $OUT/$s/{1/dc,nat,diff}" >&2
+    fi
 done
 cat "$sum"
 exit $bad

@@ -25,6 +25,7 @@ static Bank bank[NBANK] = {
 static int pending,open_id=-1,open_access,offset,card_present=1,card_formatted=1;
 static int card_seen; /* MCMAN's first poll returns -1, later 0. */
 static int writes,fail_write_after=-1;
+static int fail_read_bank=-1,fail_delete,fail_sync_once;
 static int failures,checks;
 #define CHECK(x) do {checks++;if(!(x)){fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x);failures++;}}while(0)
 
@@ -37,7 +38,12 @@ int mcInit(int type)
     return type==MC_TYPE_MC?0:-1;
 }
 int mcSync(int mode,int *cmd,int *result)
-{(void)mode;(void)cmd;if(result)*result=pending;return 1;}
+{
+    (void)mode;(void)cmd;
+    if(fail_sync_once){fail_sync_once=0;return -1;}
+    if(result)*result=pending;
+    return 1;
+}
 int mcGetInfo(int port,int slot,int *type,int *free_space,int *format)
 {
     (void)port;(void)slot;
@@ -88,6 +94,7 @@ int mcRead(int fd,void *data,int n)
 {
     Bank *b;
     if(open_id!=fd-1 || !card_present || !(open_access & FIO_O_RDONLY)){pending=-4;return 0;}
+    if(open_id==fail_read_bank){pending=-12;return 0;}
     b=&bank[open_id];
     if(n<0 || offset+n>b->size){pending=-4;return 0;}
     memcpy(data,b->data+offset,(size_t)n);
@@ -117,6 +124,7 @@ int mcDelete(int port,int slot,const char *name)
     int i;
     (void)port;(void)slot;
     pending=-4;
+    if(fail_delete){pending=-12;return 0;}
     for(i=0;i<NBANK;i++)if(!strcmp(bank[i].name,name) && bank[i].live){
         bank[i].live=0;bank[i].size=0;pending=0;break;
     }
@@ -224,6 +232,40 @@ int main(void)
     memset(out,0x00,sizeof out);
     CHECK(plat_save_read(1,out,sizeof out,&size));
     CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+    /* A transport failure is NOT a corrupt/empty bank. Protect the only
+     * complete Story A from truncation while its scan is unreadable. */
+    CHECK(plat_save_write(0,a,sizeof a));
+    fail_read_bank=0;
+    writes=0;
+    CHECK(!plat_save_write(0,c,sizeof c));
+    CHECK(writes==0);
+    fail_read_bank=-1;
+    CHECK(plat_save_read(0,out,sizeof out,&size));
+    CHECK(size==sizeof a && memcmp(out,a,sizeof a)==0);
+
+    /* A failed erase plus an unreadable valid bank must not claim that
+     * the slot is gone. Both files (even the torn bank) must be absent. */
+    fail_delete=1;fail_read_bank=3;
+    CHECK(!plat_save_erase(1));
+    fail_delete=0;fail_read_bank=-1;
+    CHECK(plat_save_read(1,out,sizeof out,&size));
+    CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+
+    /* A failed mcSync is different from a successful RPC returning -1
+     * (new formatted card). No write may start without a completed poll. */
+    fail_sync_once=1;writes=0;
+    CHECK(!plat_save_write(1,c,sizeof c));
+    CHECK(writes==0);
+    /* Reinsert media to produce the real changed-card status. */
+    card_present=0;
+    CHECK(!ps2_memcard_init());
+    card_present=1;
+    CHECK(ps2_memcard_init());
+    CHECK(plat_save_read(1,out,sizeof out,&size));
+    CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+    CHECK(plat_save_erase(1));
+    CHECK(plat_save_erase(1)); /* already absent is idempotent */
+    CHECK(!plat_save_read(1,out,sizeof out,&size) && size==0);
 #if defined(DOOMO_PLATFORM_PS2)
     {
         static uint8_t full[DOOMO_SAVE_SLOT1_MAX], recovered[DOOMO_SAVE_SLOT1_MAX];

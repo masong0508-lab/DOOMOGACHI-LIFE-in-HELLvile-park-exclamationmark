@@ -129,6 +129,40 @@ TEST(fp_family_meals_use_a_serving_per_guest_before_feeding_anyone)
     CHECK_EQ(progress_get(PROG_MEALS_SERVED), meals + 2);
 }
 
+TEST(fp_family_quick_care_respects_presence_and_social_need)
+{
+    const int home_id = 1, away_id = 13;
+    DoomoResident *home, *away;
+    int child, bond, i;
+    test_reset();
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    CHECK(family_add(home_id, FAMROLE_HOUSEMATE, 0) >= 0);
+    CHECK(family_add(away_id, FAMROLE_SIBLING, 0) >= 0);
+    child = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 5u, "Mochi", PRONOUN_THEY);
+    CHECK(child >= FAMILY_POOL_FIRST);
+    if (child < FAMILY_POOL_FIRST) return;
+    home = town_res(home_id); away = town_res(away_id);
+    home->activity = ACT_HOME; away->activity = ACT_BEACH;
+    for (i = 0; i < STAT_COUNT; i++) home->stat[i] = away->stat[i] = 100;
+    home->stat[STAT_CORRUPTION] = away->stat[STAT_CORRUPTION] = 0;
+    home->stat[STAT_HYGIENE] = 25; home->stat[STAT_SOCIAL] = 5;
+    away->stat[STAT_HYGIENE] = 5; away->stat[STAT_SOCIAL] = 5;
+    bond = family_bond(away_id);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    for (i = 0; i < family_count(); i++) fam_press(BTN_DOWN);
+    fam_press(BTN_A);                    /* Care for everyone */
+    fam_press(BTN_A);                    /* Quick care */
+    CHECK(home->stat[STAT_SOCIAL] > 5);
+    CHECK_EQ(home->stat[STAT_HYGIENE], 25);
+    CHECK_EQ(away->stat[STAT_HYGIENE], 5);
+    CHECK_EQ(away->stat[STAT_SOCIAL], 5);
+    CHECK_EQ(family_bond(away_id), bond);
+    CHECK(family_find(child)->spare);
+}
+
 TEST(fp_family_stories_care_for_babies_and_game_night_uses_energy)
 {
     const int host = 1;
