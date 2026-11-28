@@ -161,7 +161,8 @@ enum {
     DC_TQ_TOAST,                         /* TD3: some queued or shown toast says name: 2, none: 1 */
     DC_TQ_READY,                         /* TD3: Talk bank loaded: 2, still loading: 1 */
     DC_TQ_PAGE                           /* full page enum + 1: unlike STATE's legacy 3-bit page field,
-                                           also distinguishes care, outing, give and history from main */
+                                           also distinguishes care, outing, give and history from main */,
+    DC_TQ_TRACE                          /* read-only debug trace to the emulator log */
 };
 
 #endif

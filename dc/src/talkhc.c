@@ -79,6 +79,9 @@ uint32_t dc_talk_hcmd(uint32_t arg, const char *name)
         if (who < 0) return 1;
         return home_talk_enter(who) ? 3u : 2u;
     }
+    case DC_TQ_TRACE:
+        talk_scene_trace();
+        return 1;
     case DC_TQ_STATE: {
         int pg = 0;
         static const char *const pages[] = { "main", "acts", "topic", "invite", "more" };

@@ -21,6 +21,9 @@
  * talk_safe_romance_ok() says so, and the gate, the lint and the sim stay the
  * authority (docs/TALK.md section 2).
  */
+#ifdef DOOMO_TALK_DEBUG
+#include <stdio.h>
+#endif
 #include "doomo/doomo.h"
 #include "doomo/talk.h"
 #include "doomo/save_budget.h"
@@ -3647,11 +3650,50 @@ int talk_scene_debug(TalkSceneDebug *o)
     return 1;
 }
 
+/* Read-only test trace after a scripted dialogue closes. No generation,
+ * RNG draw, timer step or menu rebuild. Keep out of non-debug builds. */
+void talk_scene_trace(void)
+{
+    const TalkLine *thread;
+    int i, slot = -1;
+    if (!T.active) { printf("talk-trace: closed\n"); return; }
+    thread = talk_quick_thread(&T.s, &slot);
+    printf("talk-trace: seed=%lu turn=%u exchange=%u refresh=%lu page=%u busy=%u after=%u gen=%u to=%d topic=%u thread=%d/%u/%u last=%u tension=%u history=%u day=%lu minute=%u\n",
+           (unsigned long)T.s.conv.seed, (unsigned)T.s.turn, (unsigned)T.s.exchange,
+           (unsigned long)T.qsalt, (unsigned)T.page, (unsigned)T.busy, (unsigned)T.after,
+           (unsigned)T.gen, (int)T.to, (unsigned)T.topic, slot,
+           (unsigned)(thread ? thread->act : 0), (unsigned)(thread ? thread->topic : 0),
+           (unsigned)T.s.last_act, (unsigned)T.s.tension, (unsigned)T.s.nhist,
+           (unsigned long)doomo_town.day, (unsigned)doomo_town.minute);
+    for (i = 0; i < T.s.nparts; i++) {
+        const TalkPart *p = &T.s.part[i];
+        const DoomoResident *r = p->id >= 0 && p->id <= DOOMO_PLAYER_ID ? town_res(p->id) : NULL;
+        printf("talk-trace: person=%d engage=%u mood_delta=%d bond_delta=%d flags=%u live_mood=%d health=%d hunger=%d energy=%d social=%d\n",
+               (int)p->id, (unsigned)p->engage, (int)p->mood_d, (int)p->rel_d_player,
+               (unsigned)p->flags, r ? (int)r->mood : -1, r ? (int)r->stat[STAT_HEALTH] : -1,
+               r ? (int)r->stat[STAT_HUNGER] : -1, r ? (int)r->stat[STAT_ENERGY] : -1,
+               r ? (int)r->stat[STAT_SOCIAL] : -1);
+    }
+    for (i = 0; i < T.s.nhist && i < 6; i++) {
+        const TalkHist *p = &T.s.hist[i];
+        printf("talk-trace: history=%d who=%u act=%u flags=%u to=%d topic=%u\n",
+               i, (unsigned)p->who, (unsigned)p->act, (unsigned)p->flags,
+               (int)p->to, (unsigned)p->topic);
+    }
+    if (T.page == PG_MAIN && !T.busy && !T.gen && !T.after)
+        for (i = 0; i < T.nquick && i < TALK_QUICK_MAX; i++) {
+            char label[48];
+            expand_named(T.quick[i].text, T.quick[i].topic, T.journal_label.main.quick[i], label, sizeof label);
+            printf("talk-trace: quick=%d act=%u topic=%u to=%d text=%s\n",
+                   i, (unsigned)T.quick[i].act, (unsigned)T.quick[i].topic, (int)T.quick[i].to, label);
+        }
+}
+
 int talk_scene_row_debug(int i, const char **kind, int *arg, int *v, char *text)
 {
-    static const char *const kinds[] = { "cat", "act", "topic", "type", "to", "invite", "bye", "pick", "notopic", "more", "quick", "out", "outing", "play", "show", "showitem", "give", "giveitem", "remember", "help", "comfort", "clean", "feed", "heal", "feeditem", "healitem", "history", "historyinfo", "historyquest", "historytopic", "historyevent", "historyrepeat", "topiclink", "historytone", "concern", "concerninfo", "concernact", "meetplan", "quirk", "historylike", "dayplan", "followup", "meetmemory", "journal", "journalnewer", "journalolder", "journalvisit", "sharedtopics", "sharedpair", "sharedpage", "sharedask", "journalrepair", "topicmemory", "browse", "browsegroup" };
+    static const char *const kinds[] = { "cat", "act", "topic", "type", "to", "invite", "bye", "pick", "notopic", "more", "quick", "out", "outing", "play", "show", "showitem", "give", "giveitem", "remember", "help", "comfort", "clean", "feed", "heal", "feeditem", "healitem", "history", "historyinfo", "historyquest", "historytopic", "historyevent", "historyrepeat", "topiclink", "historytone", "concern", "concerninfo", "concernact", "meetplan", "quirk", "historylike", "dayplan", "followup", "meetmemory", "journal", "journalnewer", "journalolder", "journalvisit", "sharedtopics", "sharedpair", "sharedpage", "sharedask", "journalrepair", "topicmemory", "browse", "browsegroup", "lifetime" };
     if (i < 0 || i >= T.nrows) return 0;
-    if (kind) *kind = kinds[T.row[i].kind];
+    if (kind) *kind = T.row[i].kind < DOOMO_COUNTOF(kinds) ? kinds[T.row[i].kind] : "unknown";
     if (arg) *arg = T.row[i].arg;
     if (v) *v = T.row[i].kind == K_QUICK && T.row[i].arg < T.nquick ? T.quick[T.row[i].arg].act : T.row[i].v;   /* a quick reply: its act */
     if (text) row_text(i, text);

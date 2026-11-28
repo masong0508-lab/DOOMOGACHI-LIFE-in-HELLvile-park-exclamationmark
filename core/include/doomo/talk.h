@@ -1567,6 +1567,7 @@ typedef struct TalkSceneDebug {
     char you[TALK_SHOWN_MAX];
 } TalkSceneDebug;
 int  talk_scene_debug(TalkSceneDebug *o);
+void talk_scene_trace(void);         /* explicit read-only harness diagnostic */
 int  talk_scene_row_debug(int i, const char **kind, int *arg, int *v, char *text);
 int  talk_scene_act_cat(int act);
 

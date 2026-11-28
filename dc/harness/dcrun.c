@@ -1333,6 +1333,7 @@ static int talk_cmd(const char *c, int n, char **v, int lineno)
         k = tk_read(n > 1 ? atoi(a1) : 30);
         if (k < 0) return 0;
         if (!k) fail("line %d: the answer never ended", lineno);
+        else if (!tk_q(DC_TQ_TRACE, NULL, &r)) return 0;
     } else if (!strcmp(c, "talk-quick") || !strcmp(c, "talk-quick-act")) {
         int act = c[10] ? tk_act(a1) : -1, row;
         if (!ok || (st & TKS_BUSY) || (c[10] && act < 0)) { fail("line %d: %s: the list is not up (or no such act)", lineno, c); return 1; }

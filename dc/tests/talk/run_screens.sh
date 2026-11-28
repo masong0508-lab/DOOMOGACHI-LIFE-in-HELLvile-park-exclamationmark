@@ -84,6 +84,10 @@ for s in $SCRIPTS; do
         if ! cmp -s "$OUT/$s/1/result.txt" "$OUT/$s/2/result.txt"; then
             diff -u "$OUT/$s/1/result.txt" "$OUT/$s/2/result.txt" >&2 || :
         fi
+        echo "=== Dreamcast dialogue trace: $s ===" >&2
+        grep '^talk-trace:' "$OUT/$s/1/dcrun.log" >&2 || :
+        echo "=== Native dialogue trace: $s ===" >&2
+        grep '^talk-trace:' "$OUT/$s/native.log" >&2 || :
         echo "Screenshot evidence: $OUT/$s/{1/dc,nat,diff}" >&2
     fi
 done
