@@ -18,21 +18,21 @@ end
 # there to the bar map); mt03 is split in two (BEAT_ACTORS: 8 actors per shot).
 
 shot mt02 beat=e101_mt_1 len=192 set=cast_popin:day px=1 look=pixel cut=CUT matte=open
-  prop  logo1 art=gen:logo(part=doomogachi,scale=3) at=160,28 anchor=top hidden=yes
-  prop  logo2 art=gen:logo(part=life,scale=3)       at=160,74 anchor=top hidden=yes
+  prop  logo1 art=gen:logo(part=boreagotchi,scale=3) at=160,28 anchor=top hidden=yes
+  prop  logo2 art=gen:logo(part=time,scale=3)       at=160,74 anchor=top hidden=yes
   prop  logo3 art=gen:logo(part=park,scale=2)       at=160,110 anchor=top hidden=yes
   +0    sfx FX_WHOOSH gain=-18dB                              # choice: frame-0 sound
   +0    cam to scale=1.060 over=192 ease=INOUT                # motion: a slow push through the drops
   +0    cam pan dx=15.1 dy=5.1 over=192 ease=INOUT
-  +0    show logo1 ; sfx FX_LETTER_DROP                       # bar 6.1: DOOMOGACHI lands
+  +0    show logo1 ; sfx FX_LETTER_DROP                       # bar 6.1: BOREagotchi lands
   +1    shake SHK_TAP ; fx sparkle at=160,40 n=10 seed=201
-  +48   show logo2 ; sfx FX_LETTER_DROP                       # bar 7.1: LIFE
+  +48   show logo2 ; sfx FX_LETTER_DROP                       # bar 7.1: TIME!
   +49   shake SHK_TAP ; fx sparkle at=160,84 n=10 seed=202
-  +96   show logo3 ; sfx FX_LETTER_DROP                       # bar 8.1: in HELLvile Park!
+  +96   show logo3 ; sfx FX_LETTER_DROP                       # bar 8.1: in HELLVILE PARK...
   +97   shake SHK_TAP ; fx sparkle at=160,118 n=10 seed=203
   +144  sfx FX_BOING gain=-12dB ; punch 0 -2                  # bar 9.1: the whole lockup boings
   +146  fx sparkle at=100,60 n=6 seed=204 ; fx sparkle at=220,60 n=6 seed=205
-  ad "The show's logo drops in, word by word: DOOMOGACHI LIFE in HELLvile Park!"
+  ad "The show's logo drops in, word by word: BOREagotchi TIME! in HELLVILE PARK..."
 end
 
 shot mt03 beat=e101_mt_2 len=96 set=cast_popin:day px=1 look=pixel cut=CUT matte=open

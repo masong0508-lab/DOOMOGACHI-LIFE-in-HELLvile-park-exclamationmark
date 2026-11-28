@@ -36,7 +36,7 @@ static int16_t ticker_rank;
 
 typedef struct { const char *head; const char *lines; } CreditCard;
 static const CreditCard cards[] = {
-    { "BOREagotchi LIFE!", "in HELLvile PARK..." },
+    { "BOREagotchi TIME!", "in HELLVILE PARK..." },
     { "A Dippinn Productions game", "Made with love, plush stuffing\nand an alarming amount of vapor" },
     { "Starring", "@P\nand @E the Boreagotchi" },
     { "Mayor Gigglesworth", "Mayor Giggs\nwho laughed at every speech" },

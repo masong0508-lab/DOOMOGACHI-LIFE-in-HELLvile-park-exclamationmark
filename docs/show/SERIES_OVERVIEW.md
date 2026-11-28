@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: Series Overview
+# BOREagotchi TIME! in HELLVILE PARK...: Series Overview
 
 **Season 1, "Something in the Vapor"** (13 x 22:00), opening with the pilot, Ep 101 "Mingle Night"
 

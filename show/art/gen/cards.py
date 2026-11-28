@@ -217,35 +217,38 @@ def tvma_card(descriptors="V", seed=1):
 # ---------------------------------------------------------------------------
 # the logo (MT-1 letters, MT-6 end pose), drawn the way core/src/fp_title.c draws it
 # ---------------------------------------------------------------------------
-LOGO_COLS = ["ROSE", "TANGERINE", "LEMON", "MINT", "SKY", "LAVENDER", "BUBBLEGUM", "ROSE", "LEMON", "MINT"]
+LOGO_WORD = "BOREagotchi"
+LOGO_PILL = "TIME!"
+LOGO_TAGLINE = "in HELLVILE PARK..."
+LOGO_COLS = ["ROSE", "TANGERINE", "LEMON", "MINT", "SKY", "LAVENDER", "BUBBLEGUM", "ROSE", "TANGERINE", "LEMON", "MINT"]
 
 
 @generator()
 def logo(part="all", scale=3, seed=1):
-    """DOOMOGACHI (ten candy letters) + the LIFE pill + 'in HELLvile Park!', as the game's
-    title screen draws them (ui_text_big at scale 3). part=all|letters|life|tagline."""
-    part = {"doomogachi": "letters", "park": "tagline"}.get(part, part)   # mt02's letter-drop names
+    """BOREagotchi (eleven candy letters) + the TIME! pill + 'in HELLVILE PARK...', as the game's
+    title screen draws them (ui_text_big at scale 3). part=all|letters|time|tagline (legacy part names also work)."""
+    part = {"doomogachi": "letters", "boreagotchi": "letters", "life": "time", "park": "tagline"}.get(part, part)   # mt02's letter-drop names
     sc = int(scale)
-    lw = 10 * ADV * sc
+    lw = len(LOGO_WORD) * ADV * sc
     cv = Canvas(lw + 16, 8 * sc + 50)
     x0, y0 = 8, 4
     if part in ("all", "letters"):
-        for i, ch in enumerate("DOOMOGACHI"):
+        for i, ch in enumerate(LOGO_WORD):
             big_text(cv, x0 + i * ADV * sc, y0, ch, sc, P(LOGO_COLS[i], 2), P(LOGO_COLS[i], 0))
-    if part in ("all", "life"):
-        lx, ly = x0 + lw - 70, y0 + 8 * sc + 1
-        pill = cv.ellipse_mask(lx + 9, ly + 9, 9, 9) | cv.ellipse_mask(lx + 57, ly + 9, 9, 9)
-        pill[ly:ly + 18, lx + 9:lx + 57] = True
+    if part in ("all", "time"):
+        lx, ly = x0 + lw - 84, y0 + 8 * sc + 1
+        pill = cv.ellipse_mask(lx + 9, ly + 9, 9, 9) | cv.ellipse_mask(lx + 71, ly + 9, 9, 9)
+        pill[ly:ly + 18, lx + 9:lx + 71] = True
         cv.shape(pill, P("ROSE", 1), outline=P("ROSE", 0), hi=P("ROSE", 2))
-        big_text(cv, lx + 12, ly + 2, "LIFE", 2, pal.WHITE, P("ROSE", 0))
-        kit.heart(cv, lx + 60, ly + 6, 3, pal.GOLD)
+        big_text(cv, lx + 10, ly + 2, LOGO_PILL, 2, pal.WHITE, P("ROSE", 0))
+        kit.heart(cv, lx + 72, ly + 6, 3, pal.GOLD)
     if part in ("all", "tagline"):
         ly = y0 + 8 * sc + 22
-        tw = len("in HELLvile Park!") * 6
-        lx = (cv.w - tw) // 2 - 20
+        tw = gfont.text_width(LOGO_TAGLINE)
+        lx = max(2, (cv.w - tw) // 2 - 20)
         gfont.draw_text(cv, lx, ly, "in", pal.WHITE, outline=P("GRAPE", 0))
         gfont.draw_text(cv, lx + 18, ly, "HELL", P("CHERRY", 1), outline=R("BLOOD", 0))
-        gfont.draw_text(cv, lx + 18 + 24 - 2, ly, "vile Park!", pal.WHITE, outline=P("GRAPE", 0))
+        gfont.draw_text(cv, lx + 18 + 24 - 2, ly, "VILE PARK...", pal.WHITE, outline=P("GRAPE", 0))
         cv.meta["drip_x"] = lx + 18
     cv.meta["anchor"] = "top"
     return cv

@@ -3,8 +3,8 @@
  * A pastel paradise with depth: banded sky, sun bloom and slow god rays, a
  * translucent rainbow, drifting clouds, hazy candy mountains, cottage hills
  * and a flower meadow, all on parallax layers while the camera cranes up.
- * Puffy candy letters "DOOMOGACHI" drop in with squash & stretch (the two
- * O's of DOOM are eyes), "LIFE" slams down, "in HELLvile Park!" pops in.
+ * Puffy candy letters "BOREagotchi" drop in with squash & stretch (the O
+ * has an animated eye), "TIME!" slams down, "in HELLVILE PARK..." pops in.
  * Then the "HELL" starts to drip... the logo notices, sweats, shakes it off,
  * flings the drop straight onto the camera lens - SPLAT - beat - a smiley
  * star sticker gets slapped over it. "nothing to see here!" Another drip
@@ -534,16 +534,17 @@ static void background(int f) {
 }
 
 /* ---- the logo -------------------------------------------------------------- */
-static Tile T1[10], T2[4], T3[17];
 static int tiles_ok;
-static const char LOGO1[] = "DOOMOGACHI";
-static const char LOGO2[] = "LIFE";
-static const char SUB[] = "in HELLvile Park!";
+static const char LOGO1[] = "BOREagotchi";
+static const char LOGO2[] = "TIME!";
+static const char SUB[] = "in HELLVILE PARK...";
+enum { L1_N = sizeof(LOGO1)-1, L2_N = sizeof(LOGO2)-1, SUB_N = sizeof(SUB)-1 };
+static Tile T1[L1_N], T2[L2_N], T3[SUB_N];
 #define L1_ADV 19
 #define L1_BOT 46
 #define L2_ADV 25
 #define L2_BOT 86
-#define SUB_ADV 12
+#define SUB_ADV 11
 #define SUB_BOT 110
 
 enum { EYE_OPEN, EYE_HAPPY, EYE_SHOCK, EYE_BLINK };
@@ -585,14 +586,14 @@ static void logo_eye(float x, float y, int state, float lx, float ly) {
 static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
     const uint8_t *shadow = cmap(90, 40, 120, 7);
     uint8_t ol = PAL_RAMP(RAMP_VAPE, 1);
-    static const int P1[10] = { PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON,
-                                PAINT_PEACH, PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER };
-    float x1 = 120 - 4.5f * L1_ADV, x2 = 120 - 1.5f * L2_ADV, x3 = 120 - 8.0f * SUB_ADV;
-    float eyex[2] = { 0, 0 }, eyey[2] = { 0, 0 };
+    static const int P1[L1_N] = { PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON,
+                                PAINT_PEACH, PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON };
+    float x1 = 120 - (L1_N - 1) * 0.5f * L1_ADV, x2 = 120 - (L2_N - 1) * 0.5f * L2_ADV, x3 = 120 - (SUB_N - 1) * 0.5f * SUB_ADV;
+    float eyex = 0, eyey = 0;
     int eyes_on = 0;
     for (int pass = 0; pass < 3; pass++) {
-        /* DOOMOGACHI drops in letter by letter */
-        for (int i = 0; i < 10; i++) {
+        /* BOREagotchi drops in letter by letter */
+        for (int i = 0; i < L1_N; i++) {
             int a = f - 2 - (i * 3) / 2;
             if (a < 0) continue;
             float dy, sx, sy;
@@ -608,17 +609,17 @@ static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
                 if (p == PAINT_LEMON) { r4[0] = PAL_PAINT(PAINT_HONEY, 1); r4[1] = PAL_PAINT(PAINT_LEMON, 1); }
                 if (p == PAINT_PEACH) r4[0] = PAL_RAMP(RAMP_PEACH, 4);
                 pillow(r4, ol, 2.4f, 0.6f);
-                if ((i == 1 || i == 2) && a >= 12) {
-                    eyex[i - 1] = cx + 1; eyey[i - 1] = by - 13.5f * sy; eyes_on = 1;
+                if (i == 1 && a >= 12) {
+                    eyex = cx + 1; eyey = by - 13.5f * sy; eyes_on = 1;
                 }
             }
         }
-        /* LIFE slams down as one block */
+        /* TIME! slams down as one block */
         int a = f - 14;
         if (a >= 0) {
             float dy, sx, sy;
             drop_motion(a, 5, 110, &dy, &sx, &sy);
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < L2_N; i++) {
                 float wob = f > 34 ? 1.3f * sinf(f * 0.17f + i * 0.9f + 2) : 0;
                 float cx = 120 + (x2 + i * L2_ADV - 120) * sx + jx;
                 tile_mk(&T2[i], cx, L2_BOT + dy + wob + jy, sx, sy);
@@ -655,8 +656,8 @@ static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
         }
     }
     if (eyes_on)
-        for (int e = 0; e < 2; e++) logo_eye(eyex[e], eyey[e], eye, lx, ly);
-    /* LIFE landing dust */
+        logo_eye(eyex, eyey, eye, lx, ly);
+    /* TIME! landing dust */
     int a = f - 19;
     if (a >= 0 && a < 14) {
         for (int s = -1; s <= 1; s += 2) {
@@ -774,8 +775,8 @@ void scene_s02_title(int f, int n) {
     (void)n;
     if (!tiles_ok) {
         tiles_ok = 1;
-        for (int i = 0; i < 10; i++) make_tile(&T1[i], (unsigned char)LOGO1[i], 3, 2);
-        for (int i = 0; i < 4; i++) make_tile(&T2[i], (unsigned char)LOGO2[i], 4, 2);
+        for (int i = 0; i < L1_N; i++) make_tile(&T1[i], (unsigned char)LOGO1[i], 3, 2);
+        for (int i = 0; i < L2_N; i++) make_tile(&T2[i], (unsigned char)LOGO2[i], 4, 2);
         for (int i = 0; SUB[i]; i++) make_tile(&T3[i], (unsigned char)SUB[i], 2, 1);
     }
     /* camera: slow crane-up and sideways drift for parallax */
@@ -818,14 +819,14 @@ void scene_s02_title(int f, int n) {
 
     /* sweat drop on the D */
     if (f >= 54 && f < 96) {
-        float sx = 120 - 4.5f * L1_ADV - 11 + jx, sy = 20 + jy + ((f / 3) % 4);
+        float sx = 120 - (L1_N - 1) * 0.5f * L1_ADV - 11 + jx, sy = 20 + jy + ((f / 3) % 4);
         mk_ellipse(sx, sy + 2, 2.0f, 2.6f); mk_ellipse(sx, sy, 0.8f, 1.4f);
         static const uint8_t SW[4] = { PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_SKY, 2), PAL_RAMP(RAMP_SKY, 7), PAL_WHITE };
         pillow(SW, PAL_PAINT(PAINT_COBALT, 1), 1.5f, 0.2f);
     }
 
     /* THE DRIP from the second L of HELL */
-    float dx = 120 - 8.0f * SUB_ADV + 6 * SUB_ADV + 1 + jx, dtop = SUB_BOT - 1 + jy;
+    float dx = 120 - (SUB_N - 1) * 0.5f * SUB_ADV + 6 * SUB_ADV + 1 + jx, dtop = SUB_BOT - 1 + jy;
     if (f >= F_DRIP && f < F_FLING) {
         int t = f - F_DRIP;
         float len = t < 12 ? t / 3.0f : 4 + (t - 12) * 0.6f;

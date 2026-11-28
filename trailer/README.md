@@ -1,4 +1,6 @@
-# DOOMOGACHI LIFE in HELLvile Park! - teaser trailer
+# BOREagotchi TIME! in HELLVILE PARK... - teaser trailer
+
+Rebuild the title and closing logo shots for this rename; older exported copies are archival.
 
 A 78-second comedy teaser for the game, as pixel animation. **It is not captured
 gameplay.** The game (a real GBA ROM plus a real PS1 disc) is still in

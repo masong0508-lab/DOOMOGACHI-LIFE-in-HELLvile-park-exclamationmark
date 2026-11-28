@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: Show Engine Spec
+# BOREagotchi TIME! in HELLVILE PARK...: Show Engine Spec
 
 **Version 1.1, 2026-10-25. Implementation-ready, re-scoped for the New-Year schedule.**
 

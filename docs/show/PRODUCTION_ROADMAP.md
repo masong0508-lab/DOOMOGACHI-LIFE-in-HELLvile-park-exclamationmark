@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park!: Pilot Production Roadmap
+# BOREagotchi TIME! in HELLVILE PARK...: Pilot Production Roadmap
 
 **Episode 101, "Mingle Night"** (event pilot, 22:00, four acts)
 

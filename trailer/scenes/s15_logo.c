@@ -2,8 +2,8 @@
  *
  * f  0- 29  A pastel sky (rainbow arc, puffy clouds, floating hearts and
  *           stars). The same puffy candy logo as the title card drops in
- *           letter by letter: DOOMOGACHI (its OO are eyes) / LIFE / in
- *           HELLvile Park!  Sparkles everywhere.
+ *           letter by letter: BOREagotchi (its O has an eye) / TIME! / in
+ *           HELLVILE PARK...  Sparkles everywhere.
  * f 30- 43  FWOOMP: the HELL catches fire and the screen rips diagonally -
  *           below the glowing seam it's Doom brick with lava mortar and
  *           rising embers. The logo's eyes look down at the fire in shock...
@@ -450,16 +450,17 @@ U void small_bubble(int x, int y, int w, int h, int tailx, int taily, uint8_t fi
 #define F_BEEP   150
 #define F_FADE   158
 
-static Tile T1[10], T2[4], T3[17];
 static int tiles_ok;
-static const char LOGO1[] = "DOOMOGACHI";
-static const char LOGO2[] = "LIFE";
-static const char SUB[] = "in HELLvile Park!";
+static const char LOGO1[] = "BOREagotchi";
+static const char LOGO2[] = "TIME!";
+static const char SUB[] = "in HELLVILE PARK...";
+enum { L1_N = sizeof(LOGO1)-1, L2_N = sizeof(LOGO2)-1, SUB_N = sizeof(SUB)-1 };
+static Tile T1[L1_N], T2[L2_N], T3[SUB_N];
 #define L1_ADV 19
 #define L1_BOT 38
 #define L2_ADV 25
 #define L2_BOT 76
-#define SUB_ADV 12
+#define SUB_ADV 11
 #define SUB_BOT 100
 
 enum { EYE_OPEN, EYE_HAPPY, EYE_SHOCK, EYE_BLINK };
@@ -595,7 +596,7 @@ static void logo_eye(float x, float y, int state, float lx, float ly) {
     default: tk_rect((int)x - 3, (int)y, 7, 1, k); break;
     }
 }
-static float hell_x(int i) { return 120 - 8.0f * SUB_ADV + i * SUB_ADV; }
+static float hell_x(int i) { return 120 - (SUB_N - 1) * 0.5f * SUB_ADV + i * SUB_ADV; }
 static void flames_behind(int f) {
     if (f < F_IGNITE) return;
     int a = f - F_IGNITE;
@@ -658,13 +659,13 @@ static void drips(int f) {
 static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
     const uint8_t *shadow = cmap(90, 40, 120, 7);
     uint8_t ol = PAL_RAMP(RAMP_VAPE, 1);
-    static const int P1[10] = { PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON,
-                                PAINT_PEACH, PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER };
-    float x1 = 120 - 4.5f * L1_ADV, x2 = 120 - 1.5f * L2_ADV;
-    float eyex[2] = { 0, 0 }, eyey[2] = { 0, 0 };
+    static const int P1[L1_N] = { PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON,
+                                PAINT_PEACH, PAINT_BUBBLEGUM, PAINT_SKY, PAINT_MINT, PAINT_LAVENDER, PAINT_LEMON };
+    float x1 = 120 - (L1_N - 1) * 0.5f * L1_ADV, x2 = 120 - (L2_N - 1) * 0.5f * L2_ADV;
+    float eyex = 0, eyey = 0;
     int eyes_on = 0;
     for (int pass = 0; pass < 3; pass++) {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < L1_N; i++) {
             int a = f - (i * 2) / 2;
             if (a < 0) continue;
             float dy, sx, sy;
@@ -680,14 +681,14 @@ static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
                 if (p == PAINT_LEMON) { r4[0] = PAL_PAINT(PAINT_HONEY, 1); r4[1] = PAL_PAINT(PAINT_LEMON, 1); }
                 if (p == PAINT_PEACH) r4[0] = PAL_RAMP(RAMP_PEACH, 4);
                 pillow(r4, ol, 2.4f, 0.6f);
-                if ((i == 1 || i == 2) && a >= 10) { eyex[i - 1] = cx + 1; eyey[i - 1] = by - 13.5f * sy; eyes_on = 1; }
+                if (i == 1 && a >= 10) { eyex = cx + 1; eyey = by - 13.5f * sy; eyes_on = 1; }
             }
         }
         int a = f - 10;
         if (a >= 0) {
             float dy, sx, sy;
             drop_motion(a, 4, 100, &dy, &sx, &sy);
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < L2_N; i++) {
                 float wob = f > 24 ? 1.2f * sinf(f * 0.17f + i * 0.9f + 2) : 0;
                 float cx = 120 + (x2 + i * L2_ADV - 120) * sx + jx;
                 tile_mk(&T2[i], cx, L2_BOT + dy + wob + jy, sx, sy);
@@ -721,7 +722,7 @@ static void logo(int f, float jx, float jy, int eye, float lx, float ly) {
         }
     }
     if (eyes_on)
-        for (int e = 0; e < 2; e++) logo_eye(eyex[e], eyey[e], eye, lx, ly);
+        logo_eye(eyex, eyey, eye, lx, ly);
 }
 
 /* ---- the post-credits Doomogachi (LCD pixels glowing in the dark) ------------ */
@@ -813,8 +814,8 @@ void scene_s15_logo(int f, int n) {
     (void)n;
     if (!tiles_ok) {
         tiles_ok = 1;
-        for (int i = 0; i < 10; i++) make_tile(&T1[i], (unsigned char)LOGO1[i], 3, 2);
-        for (int i = 0; i < 4; i++) make_tile(&T2[i], (unsigned char)LOGO2[i], 4, 2);
+        for (int i = 0; i < L1_N; i++) make_tile(&T1[i], (unsigned char)LOGO1[i], 3, 2);
+        for (int i = 0; i < L2_N; i++) make_tile(&T2[i], (unsigned char)LOGO2[i], 4, 2);
         for (int i = 0; SUB[i]; i++) make_tile(&T3[i], (unsigned char)SUB[i], 2, 1);
     }
     if (f >= F_OUT) {

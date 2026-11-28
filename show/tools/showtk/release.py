@@ -23,10 +23,10 @@ import numpy as np
 
 from .sidecars import SHOW, build_dir, load_audio_events, tc
 
-SERIES = "DOOMOGACHI LIFE in HELLvile Park!"
+SERIES = "BOREagotchi TIME! in HELLVILE PARK..."
 RATING = "TV-MA"
 DEFAULT_TAGS = ["adult animation", "adult cartoon", "TV-MA", "comedy horror", "pixel art",
-                "PS1", "PlayStation 1 engine", "retro game animation", "dark comedy", "DOOMOGACHI"]
+                "PS1", "PlayStation 1 engine", "retro game animation", "dark comedy", "BOREagotchi TIME"]
 KID_KEYWORDS = {"kids", "kid", "children", "child", "family", "toddler", "nursery", "baby",
                 "cocomelon", "for kids", "cartoon for kids", "preschool"}
 ITEMS = ["mp4", "srt", "vtt", "title", "description", "chapters", "tags", "thumbnail",

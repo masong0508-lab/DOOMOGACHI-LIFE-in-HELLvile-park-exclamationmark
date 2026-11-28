@@ -1,9 +1,9 @@
-# DOOMOGACHI LIFE in HELLvile Park!
+# BOREagotchi TIME! in HELLVILE PARK...
 ## Pilot Treatment · Episode 101, "Mingle Night"
 
 | | |
 |---|---|
-| **Series** | *DOOMOGACHI LIFE in HELLvile Park!*, an animated comedy based on the GBA/PS1 game |
+| **Series** | *BOREagotchi TIME! in HELLVILE PARK...*, an animated comedy based on the GBA/PS1 game |
 | **Episode** | 101, "Mingle Night" (the title card reads GIGGLE NIGHT until the end credits peel it back) |
 | **Runtime** | 22:00, a single episode in four acts |
 | **Rating** | Submitted **TV-MA (V)**. Series **TV-MA (L, S, V)** from 102. 18+ elsewhere (16+ where a territory's scale allows) |

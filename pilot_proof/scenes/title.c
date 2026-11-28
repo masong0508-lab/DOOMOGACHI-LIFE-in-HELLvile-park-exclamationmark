@@ -9,7 +9,7 @@
 #define SHOTS(X) X(main, 50.0)
 #include "scene_tl.h"
 #define BT (60.0f / 150.0f)
-static const char *LOGO = "DOOMOGACHI LIFE";
+static const char *LOGO = "BOREagotchi TIME!";
 static void pastel_sky(void) { static const uint8_t c[] = { PAL_PAINT(PAINT_SKY, 2), PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) }; tk_vgrad(0, 0, TW, TH, c, 3); }
 static void logo(float ta, float t0, int y, int hell) {
     int n = (int)strlen(LOGO), w = n * 12;
@@ -20,7 +20,7 @@ static void logo(float ta, float t0, int y, int hell) {
         int x = (TW - w) / 2 + i * 12 - sq / 2, yy = (int)lerp(-30, y, d);
         tk_text_outline(x, yy, ch, hell ? PAL_UI_RED : PAL_PAINT(PAINT_BUBBLEGUM, 1), PAL_PAINT(PAINT_MAGENTA, 0), 2);
     }
-    if (ta >= t0 + 1.8f) tk_caption(y + 22, "in HELLvile Park!", hell ? PAL_PAINT(PAINT_CHERRY, 2) : PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE, 1);
+    if (ta >= t0 + 1.8f) tk_caption(y + 22, "in HELLVILE PARK...", hell ? PAL_PAINT(PAINT_CHERRY, 2) : PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE, 1);
 }
 static void popin(float ta) {   /* MT-2: the cast pops in, one per beat, with CUTE name plates */
     static const char *N[11] = { "SUNNY", "THE PET", "MAYOR GIGGS", "NANA", "PIP & MR. FLOPS", "FATHER FUZZ", "DR. BLOOM", "STEAMY", "HATTIE", "BONEJANGLES", "RIVET" };

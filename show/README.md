@@ -1,4 +1,4 @@
-# show/ - DOOMOGACHI LIFE in HELLvile Park!, the show
+# show/ - BOREagotchi TIME! in HELLVILE PARK..., the show
 
 Episode 101 "Mingle Night" and the episodes after it are made here. Every
 frame is drawn by the game's own PS1 engine (`show.exe`, captured from

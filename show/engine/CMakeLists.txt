@@ -1,4 +1,4 @@
-# DOOMOGACHI LIFE in HELLvile Park! - the show player, show.exe (owner: show)
+# BOREagotchi TIME! in HELLVILE PARK... - the show player, show.exe (owner: show)
 #
 #   cmake --preset ps1-show            (show/engine/CMakePresets.json)
 #   cmake --build --preset ps1-show    -> show/build/ps1-show/show.exe + show.bin/.cue
@@ -30,7 +30,7 @@ project(
 	doomo_show
 	LANGUAGES    C ASM
 	VERSION      0.1.0
-	DESCRIPTION  "DOOMOGACHI LIFE in HELLvile Park! - the show player (PS1)"
+	DESCRIPTION  "BOREagotchi TIME! in HELLVILE PARK... - the show player (PS1)"
 )
 
 set(SHOW_RAM_KB 2048 CACHE STRING "RAM the player may assume (2048 = retail, 8192 = the 8 MB hatch)")
