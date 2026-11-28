@@ -25,18 +25,19 @@
 #include <string.h>
 #include "native.h"
 
+#include "doomo/depth_clip.h"
+
 #define NEAR_UNITS 4            /* sprites closer than this are not drawn */
 #define MAX_STEPS 96
 #define MAX_DIST_UNITS (48 * DOOMO_CELL_UNITS)
 /* (LV4) a level's view distance (DoomoView3D.view_dist, 8..48 cells): rays stop there and the light falls
  * off fast enough to reach the darkest step at it, so the cut is not a visible edge. 0 = the old values. */
 #define VIEW_MIN 8
-#define CLIP_MAX 64
+#define CLIP_MAX MAX_STEPS  /* one boundary per DDA step, no lost late wall */
 #define FADE_LAST 14
 #define FADE_DIV_MAX (MAX_DIST_UNITS / DOOMO_CELL_UNITS * 4)
 
-typedef struct { int32_t d; int16_t top, bot; } ClipEnt;   /* d: world units */
-static ClipEnt clips[NAT_MAX_W][CLIP_MAX];
+static DoomoDepthClip clips[NAT_MAX_W][CLIP_MAX];
 static uint8_t nclips[NAT_MAX_W];
 static int16_t clip_top0[NAT_MAX_W], clip_bot0[NAT_MAX_W];
 
@@ -197,14 +198,10 @@ static int roof_of(int cx, int cy)
 
 static void push_clip(int x, int64_t d, int ytop, int ybot)
 {
-    if (nclips[x] < CLIP_MAX) {
-        ClipEnt *e = &clips[x][nclips[x]++];
-        e->d = (int32_t)((d >> 16) > 0x7FFFFFFF ? 0x7FFFFFFF : (d >> 16));
-        /* A closed window can have rows far beyond the viewport.
-         * Store an empty interval before narrowing those coordinates. */
-        e->top = ytop <= ybot ? (int16_t)ytop : 1;
-        e->bot = ytop <= ybot ? (int16_t)ybot : 0;
-    }
+    int64_t units=d >> 16;
+    int32_t dist=(int32_t)(units>0x7FFFFFFF ? 0x7FFFFFFF : units);
+    nclips[x]=(uint8_t)doomo_depth_clip_note(clips[x],nclips[x],CLIP_MAX,dist,
+                                             ytop,ybot,clip_top0[x],clip_bot0[x]);
 }
 
 static int64_t cell_delta(int32_t direction)
@@ -356,14 +353,7 @@ static int16_t spr_order[256];
 
 static void window_at(int x, int64_t depth_units, int *top, int *bot)
 {
-    int i;
-    *top = clip_top0[x];
-    *bot = clip_bot0[x];
-    for (i = 0; i < nclips[x]; i++) {
-        if (clips[x][i].d > depth_units) break;
-        *top = clips[x][i].top;
-        *bot = clips[x][i].bot;
-    }
+    doomo_depth_clip_at(clips[x],nclips[x],depth_units,clip_top0[x],clip_bot0[x],top,bot);
 }
 
 static void draw_sprite(int idx, int64_t dirx, int64_t diry)

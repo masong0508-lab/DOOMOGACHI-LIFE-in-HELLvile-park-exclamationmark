@@ -59,8 +59,24 @@ static Mover *find_mover(const DoomoMap *m, int cx, int cy)
     /* Movers are registered only on map load. Repeated negative lookups
      * remain valid for the lifetime of the current loaded map. */
     if (idx == last_miss) return NULL;
-    for (i = 0; i < nmovers; i++)
-        if (movers[i].cell == idx) { last_hit = i; return &movers[i]; }
+    /* Registration walks cells in row-major order; animation never
+     * reorders the table. Keep the cheap scan for very small maps and
+     * bound a cold lookup in larger maps to a logarithmic search. */
+    if (nmovers < 8) {
+        for (i = 0; i < nmovers; i++)
+            if (movers[i].cell == idx) { last_hit = i; return &movers[i]; }
+    } else {
+        int lo = 0, hi = nmovers;
+        while (lo < hi) {
+            i = lo + (hi - lo) / 2;
+            if (movers[i].cell < idx) lo = i + 1;
+            else hi = i;
+        }
+        if (lo < nmovers && movers[lo].cell == idx) {
+            last_hit = lo;
+            return &movers[lo];
+        }
+    }
     last_miss = idx;
     return NULL;
 }

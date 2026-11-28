@@ -1,0 +1,27 @@
+/* Compact, depth-ordered sprite visibility windows for reference raycasters.
+ * DDA depth is nondecreasing. Retain only changed windows and the last
+ * window at equal integer depth, which is exactly what a linear query saw. */
+#ifndef DOOMO_DEPTH_CLIP_H
+#define DOOMO_DEPTH_CLIP_H
+#include <stdint.h>
+typedef struct { int32_t d; int16_t top, bot; } DoomoDepthClip;
+static inline int doomo_depth_clip_note(DoomoDepthClip *a,int n,int cap,int32_t d,
+                                        int top,int bot,int initial_top,int initial_bot)
+{
+    int old_top=n?a[n-1].top:initial_top, old_bot=n?a[n-1].bot:initial_bot;
+    if(top>bot){top=1;bot=0;} /* closed window, before narrowing to int16 */
+    if(top==old_top && bot==old_bot)return n;
+    if(n && a[n-1].d==d){a[n-1].top=(int16_t)top;a[n-1].bot=(int16_t)bot;return n;}
+    if(n<cap)a[n++]=(DoomoDepthClip){d,(int16_t)top,(int16_t)bot};
+    return n;
+}
+static inline void doomo_depth_clip_at(const DoomoDepthClip *a,int n,int64_t d,
+                                       int initial_top,int initial_bot,int *top,int *bot)
+{
+    int lo=0,hi=n;
+    if(n && a[n-1].d<=d){*top=a[n-1].top;*bot=a[n-1].bot;return;}
+    while(lo<hi){int mid=lo+(hi-lo)/2;if(a[mid].d<=d)lo=mid+1;else hi=mid;}
+    *top=lo?a[lo-1].top:initial_top;
+    *bot=lo?a[lo-1].bot:initial_bot;
+}
+#endif

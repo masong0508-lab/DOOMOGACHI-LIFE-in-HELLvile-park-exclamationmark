@@ -596,3 +596,26 @@ round-trip, and the 65,536-day refusal expiration boundary in CI.
 Full EE build, frame timing and real memory card reload remain gates.
 The GBA scaler also avoids a GNU assembler conditional mnemonic
 rejected by CI (video_loops.s:692); no FPS thresholds were changed.
+
+### Bounded disc access and distant sprite occlusion
+
+- PS2 Talk transport now has 64 aligned 2 KiB sectors (128 KiB), four
+  exact LRU ways per set, rather than two sectors. The test wraps real
+  file reads: 852 checks pass, including 768 warm queries with zero new
+  file reads, cross-sector bytes, LRU replacement, truncation and reopen.
+  This measures file reads, not actual PS2 CD latency.
+- Native and PS2 reference raycasters retain changed visibility windows
+  only, coalesce equal-depth boundaries, and query by binary search.
+  They reserve all 96 DDA steps instead of only 64 (80 KiB extra on PS2).
+  This prevents late walls disappearing from sprite occlusion records.
+  87,182 host oracle comparisons passed; actual geometry captures and
+  frame-time measurements are still required.
+- Shared mover lookup preserves the one-hit/miss caches and bounds
+  cold lookups on maps with eight or more doors/lifts using their
+  existing sorted registration order. No new GBA/PS1/Dreamcast RAM
+  allocation. A 24-mover animation/reload test exercises the real core.
+  Existing full-screen and FPS regression gates are not relaxed.
+
+The two standalone tests above were run with ASan/UBSan on the host.
+Full builds and emulator evidence must still be collected for this
+exact candidate; this is not a release certification.

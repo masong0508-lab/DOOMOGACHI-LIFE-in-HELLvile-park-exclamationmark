@@ -1,4 +1,4 @@
-/* Disc-backed Talk through the SDK filesystem, with two aligned blocks.
+/* Disc-backed Talk through the SDK filesystem, with 64 aligned sector slots.
  * The raw CDVD read could fail after a successful lookup in Play!.
  * Both physical CD/DVD and emulator boots use the ISO file path here. */
 #include <fcntl.h>
@@ -11,43 +11,72 @@
 
 #define BLOCK_BYTES 2048u
 #define TALK_DISC_LIMIT (4u * 1024u * 1024u)
-static uint8_t block_data[2][BLOCK_BYTES] __attribute__((aligned(64)));
+/* A 128 KiB cache: sixteen sets, four ways per set. A small exact
+ * MRU order per set avoids a timestamp wrap and makes hit cost bounded. */
+#define CACHE_SETS 16u
+#define CACHE_WAYS 4u
+#define CACHE_EMPTY UINT32_MAX
+static uint8_t block_data[CACHE_SETS][CACHE_WAYS][BLOCK_BYTES] __attribute__((aligned(64)));
+static uint32_t cached_block[CACHE_SETS][CACHE_WAYS];
+static uint8_t order[CACHE_SETS][CACHE_WAYS];
 static uint32_t bank_size;
-static int bank_fd = -1, cached_block[2] = { -1, -1 }, english_present;
-static unsigned recent_block;
+static int bank_fd = -1, english_present;
 static char active_code[8];
 
 static void close_language(void)
 {
+    unsigned set, way;
     if (bank_fd >= 0) close(bank_fd);
-    bank_fd = cached_block[0] = cached_block[1] = -1;
-    recent_block = 1; /* the first fill goes to slot zero */
+    bank_fd = -1;
+    for (set = 0; set < CACHE_SETS; set++) {
+        for (way = 0; way < CACHE_WAYS; way++) {
+            cached_block[set][way] = CACHE_EMPTY;
+            order[set][way] = (uint8_t)way;
+        }
+    }
     bank_size = 0;
     active_code[0] = 0;
+}
+
+/* Promote one way to MRU. Call only after a complete successful fill
+ * or a valid hit. The invalidated LRU stays invalid after any short read. */
+static void cache_touch(unsigned set, unsigned pos)
+{
+    uint8_t way = order[set][pos];
+    while (pos) {
+        order[set][pos] = order[set][pos - 1];
+        pos--;
+    }
+    order[set][0] = way;
 }
 
 static const uint8_t *read_block(uint32_t block)
 {
     uint32_t start = block * BLOCK_BYTES;
-    uint32_t bytes = bank_size - start, at = 0;
-    unsigned slot = recent_block;
-    if (cached_block[slot] == (int)block) return block_data[slot];
-    slot ^= 1u;
-    if (cached_block[slot] == (int)block) {
-        recent_block = slot;
-        return block_data[slot];
+    uint32_t bytes, at = 0;
+    unsigned set = block & (CACHE_SETS - 1u), pos, way;
+    if (start >= bank_size) return NULL;
+    bytes = bank_size - start;
+    for (pos = 0; pos < CACHE_WAYS; pos++) {
+        way = order[set][pos];
+        if (cached_block[set][way] == block) {
+            cache_touch(set, pos);
+            return block_data[set][way];
+        }
     }
+    pos = CACHE_WAYS - 1u;
+    way = order[set][pos];
     if (bytes > BLOCK_BYTES) bytes = BLOCK_BYTES;
-    cached_block[slot] = -1;
+    cached_block[set][way] = CACHE_EMPTY;
     if (lseek(bank_fd, (off_t)start, SEEK_SET) != (off_t)start) return NULL;
     while (at < bytes) {
-        ssize_t got = read(bank_fd, block_data[slot] + at, bytes - at);
+        ssize_t got = read(bank_fd, block_data[set][way] + at, bytes - at);
         if (got <= 0) return NULL;
         at += (uint32_t)got;
     }
-    cached_block[slot] = (int)block;
-    recent_block = slot;
-    return block_data[slot];
+    cached_block[set][way] = block;
+    cache_touch(set, pos);
+    return block_data[set][way];
 }
 
 static int open_language(const char *code)

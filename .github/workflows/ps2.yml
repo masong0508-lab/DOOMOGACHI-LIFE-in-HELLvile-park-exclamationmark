@@ -90,6 +90,15 @@ jobs:
             -DDOOMO_PLATFORM_PS2=1 -DDOOMO_HAS_TALK=1 -Icore/include \
             core/src/talk_save.c ps2/tests/talk_population_test.c -o /tmp/ps2-talk-population
           /tmp/ps2-talk-population
+      - name: Stress the bounded PS2 disc cache and reference depth windows
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -Ips2/src -Icore/include \
+            ps2/src/talkdisc.c ps2/tests/talk_cache_stress.c -Wl,--wrap=read -o /tmp/ps2-cache-test
+          /tmp/ps2-cache-test
+          cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            -fno-omit-frame-pointer -Icore/include ps2/tests/depth_clip_test.c -o /tmp/ps2-depth-clip-test
+          /tmp/ps2-depth-clip-test
       - name: Build genuine English Talk bank for disc
         run: |
           make -C core talk

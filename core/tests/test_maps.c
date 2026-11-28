@@ -317,6 +317,45 @@ TEST(map_load_doors_lifts_events)
     CHECK(map_cell_safe(&doomo_map, 5, 999)->wall != 0);
 }
 
+TEST(map_dense_mover_lookup_and_reload)
+{
+    /* Interleaved doors, lifts and ordinary cells exercise both cache
+     * hits and cold ordered lookups, including the last mover slot. */
+    static DoomoCell cells[8 * 8];
+    static const DoomoMapDef def = {
+        "Mover lookup test", 8, 8, MAP_DUNGEON, SKY_PASTEL_DAY,
+        SONG_HAHALAND_DAY, 12, cells, NULL, 0
+    };
+    int i, step;
+    memset(cells, 0, sizeof cells);
+    for (i = 0; i < 64; i++) {
+        cells[i].floor_tex = TEX_WOOD_FLOOR;
+        cells[i].ceil_tex = TEX_CLOUD_PUFF;
+        cells[i].ceil_h = 14;
+        if (i < 48 && !(i & 1)) {
+            cells[i].flags = (i & 2) ? CELL_DOOR : CELL_LIFT;
+            cells[i].tag = (i & 2) ? 0 : 8;
+        }
+    }
+    map_load_def(&def);
+    CHECK_EQ(map_mover_count(), 24);
+    for (i = 46; i >= 0; i -= 2) map_use(&doomo_map, i % 8, i / 8);
+    for (step = 0; step < 12; step++) map_tick(&doomo_map);
+    for (i = 63; i >= 0; i--) {
+        int x=i%8, y=i/8;
+        CHECK_EQ(map_floor_z(&doomo_map,x,y), (i<48 && !(i&3)) ? 48 : 0);
+        CHECK_EQ(map_ceil_z(&doomo_map,x,y), (i<48 && (i&3)==2) ? 60 : 112);
+        CHECK_EQ(map_floor_z(&doomo_map,x,y), (i<48 && !(i&3)) ? 48 : 0);
+    }
+    map_load_def(&def);
+    for (i = 0; i < 48; i += 2) {
+        CHECK_EQ(map_floor_z(&doomo_map,i%8,i/8), 0);
+        CHECK_EQ(map_ceil_z(&doomo_map,i%8,i/8), (i&2) ? 0 : 112);
+    }
+    map_load(-1);
+    CHECK_EQ(map_mover_count(), 0);
+}
+
 TEST(map_fallback_room)
 {
     /* an id with no map (story maps may not exist yet) still loads */
