@@ -36,3 +36,5 @@ jobs:
           /tmp/hoof-household
           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all journal.c household.c campaign.c life_ledger.c research.c successors.c test_journal.c -o /tmp/hoof-journal
           /tmp/hoof-journal
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all aging.c campaign.c life_ledger.c research.c successors.c test_aging.c -o /tmp/hoof-aging
+          /tmp/hoof-aging
