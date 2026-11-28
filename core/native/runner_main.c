@@ -652,7 +652,9 @@ static void talk_cmd(const char *cmd, int argc, char **argv)
     } else if (strcmp(cmd, "talk-read") == 0) {
         if (!ok) { fail("talk-read: no Talk screen", ""); return; }
         if (!tk_read(argc > 1 ? atoi(a1) : 30)) fail("the answer never ended", "");
-        else talk_scene_trace();
+    } else if (strcmp(cmd, "talk-trace") == 0) {
+        if (!ok || d.busy) { fail("talk-trace: no settled Talk screen", ""); return; }
+        talk_scene_trace();
     } else if (strcmp(cmd, "talk-quick") == 0) {
         int n = atoi(a1);
         if (!ok || d.busy) { fail("talk-quick: the list is not up", ""); return; }

@@ -1567,6 +1567,8 @@ typedef struct TalkSceneDebug {
     char you[TALK_SHOWN_MAX];
 } TalkSceneDebug;
 int  talk_scene_debug(TalkSceneDebug *o);
+#define TALK_SCENE_TRACE_WORDS (10u + 3u * TALK_EXCHANGE_MAX + 2u * TALK_QUICK_MAX)
+uint32_t talk_scene_trace_word(unsigned word); /* portable read-only mailbox snapshot */
 void talk_scene_trace(void);         /* explicit read-only harness diagnostic */
 int  talk_scene_row_debug(int i, const char **kind, int *arg, int *v, char *text);
 int  talk_scene_act_cat(int act);

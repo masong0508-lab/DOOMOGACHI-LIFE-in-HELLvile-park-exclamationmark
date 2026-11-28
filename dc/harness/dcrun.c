@@ -1333,7 +1333,17 @@ static int talk_cmd(const char *c, int n, char **v, int lineno)
         k = tk_read(n > 1 ? atoi(a1) : 30);
         if (k < 0) return 0;
         if (!k) fail("line %d: the answer never ended", lineno);
-        else if (!tk_q(DC_TQ_TRACE, NULL, &r)) return 0;
+    } else if (!strcmp(c, "talk-trace")) {
+        unsigned i;
+        if (!ok || (st & TKS_BUSY)) { fail("line %d: talk-trace: no settled Talk screen", lineno); return 1; }
+        for (i = 0; i < DC_TQ_TRACE_WORDS; ++i) {
+            if (!tk_q(DC_TQ_TRACE | (uint32_t)i << 8, NULL, &r)) return 0;
+            if (i == 0 && r != UINT32_C(0x54524331)) {
+                fail("line %d: talk-trace: wrong snapshot schema", lineno);
+                return 1;
+            }
+            printf("talk-trace: word[%u]=%08lx\n", i, (unsigned long)r);
+        }
     } else if (!strcmp(c, "talk-quick") || !strcmp(c, "talk-quick-act")) {
         int act = c[10] ? tk_act(a1) : -1, row;
         if (!ok || (st & TKS_BUSY) || (c[10] && act < 0)) { fail("line %d: %s: the list is not up (or no such act)", lineno, c); return 1; }

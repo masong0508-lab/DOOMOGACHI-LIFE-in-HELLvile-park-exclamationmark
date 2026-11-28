@@ -3652,11 +3652,78 @@ int talk_scene_debug(TalkSceneDebug *o)
 
 /* Read-only test trace after a scripted dialogue closes. No generation,
  * RNG draw, timer step or menu rebuild. Keep out of non-debug builds. */
+/* Fixed-width fields, never raw struct bytes or pointers. The emulator
+ * host can read them even when the guest's printf is not forwarded.
+ * Word 0 is the schema tag; words 1..9 are state, then three per reply
+ * line (metadata/topic/question-bit/text hash), then two per quick row.
+ * Text hashes are bounded to the actual buffers; no state is advanced. */
+static uint32_t trace_text_hash(const char *s, unsigned limit)
+{
+    uint32_t hash = UINT32_C(2166136261);
+    unsigned i;
+    for (i = 0; i < limit && s[i]; ++i) {
+        hash ^= (uint8_t)s[i];
+        hash *= UINT32_C(16777619);
+    }
+    return hash;
+}
+
+uint32_t talk_scene_trace_word(unsigned word)
+{
+    unsigned i, field;
+    if (!T.active || word >= TALK_SCENE_TRACE_WORDS) return 0;
+    switch (word) {
+    case 0: return UINT32_C(0x54524331); /* TRC1 */
+    case 1: return T.s.conv.seed;
+    case 2: return (uint32_t)T.s.turn | (uint32_t)T.s.exchange << 8 |
+                   (uint32_t)T.s.nlines << 16 | (uint32_t)T.nquick << 24;
+    case 3: return T.qsalt;
+    case 4: return (uint32_t)T.s.flags | (uint32_t)T.s.gate << 8 |
+                   (uint32_t)T.s.care_left << 16 | (uint32_t)T.s.arg_step << 24;
+    case 5: {
+        const TalkLine *q = talk_dm_pending_question(&T.s, T.to);
+        return q ? 1u + (uint32_t)(q - T.s.line) : 0u;
+    }
+    case 6: return (uint32_t)T.s.in.act[0] | (uint32_t)(uint8_t)T.s.in.target << 8 |
+                   (uint32_t)T.s.last_act << 16 | (uint32_t)T.s.tension << 24;
+    case 7: return (uint32_t)T.s.topic_stack[0] | (uint32_t)T.s.topic_stack[1] << 16;
+    case 8: return (uint32_t)T.page | (uint32_t)T.busy << 8 |
+                   (uint32_t)T.after << 16 | (uint32_t)T.gen << 24;
+    case 9: return (uint32_t)(uint8_t)T.to | (uint32_t)T.s.conv.care << 8 |
+                   (uint32_t)T.s.conv.aud.any_minor << 16 | (uint32_t)T.s.nhist << 24;
+    default: break;
+    }
+    word -= 10u;
+    if (word < 3u * TALK_EXCHANGE_MAX) {
+        const TalkLine *l;
+        i = word / 3u; field = word % 3u;
+        if (i >= T.s.nlines) return 0;
+        l = &T.s.line[i];
+        if (!field) return (uint32_t)l->act | (uint32_t)l->flags << 8 |
+                           (uint32_t)l->action << 16 | (uint32_t)(uint8_t)l->to << 24;
+        if (field == 1) return (uint32_t)l->topic | (uint32_t)(uint8_t)l->who << 16 |
+                                (uint32_t)(strchr(l->text, '?') != NULL) << 24;
+        return trace_text_hash(l->text, sizeof l->text);
+    }
+    word -= 3u * TALK_EXCHANGE_MAX;
+    i = word / 2u; field = word % 2u;
+    if (i >= T.nquick || T.page != PG_MAIN || T.busy || T.gen || T.after) return 0;
+    if (!field) return (uint32_t)T.quick[i].act | (uint32_t)(uint8_t)T.quick[i].to << 8 |
+                       (uint32_t)T.quick[i].topic << 16;
+    {
+        char label[48];
+        expand_named(T.quick[i].text, T.quick[i].topic, T.journal_label.main.quick[i], label, sizeof label);
+        return trace_text_hash(label, sizeof label);
+    }
+}
+
 void talk_scene_trace(void)
 {
     const TalkLine *thread;
     int i, slot = -1;
     if (!T.active) { printf("talk-trace: closed\n"); return; }
+    for (i = 0; i < (int)TALK_SCENE_TRACE_WORDS; ++i)
+        printf("talk-trace: word[%u]=%08lx\n", (unsigned)i, (unsigned long)talk_scene_trace_word((unsigned)i));
     thread = talk_quick_thread(&T.s, &slot);
     printf("talk-trace: seed=%lu turn=%u exchange=%u refresh=%lu page=%u busy=%u after=%u gen=%u to=%d topic=%u thread=%d/%u/%u last=%u tension=%u history=%u day=%lu minute=%u\n",
            (unsigned long)T.s.conv.seed, (unsigned)T.s.turn, (unsigned)T.s.exchange,

@@ -19,13 +19,16 @@ wait 20
 expect-scene DIALOG
 shot tv_1_greeting
 talk-read
+talk-trace
 expect-talk on
 expect-scene TALK
 shot tv_2_talk
 talk-quick 0
 talk-read
+talk-trace
 talk-say compliment
 talk-read
+talk-trace
 shot tv_3_talk_after
 talk-leave
 expect-talk off

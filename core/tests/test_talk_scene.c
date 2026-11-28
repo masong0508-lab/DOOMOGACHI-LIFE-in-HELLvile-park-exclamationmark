@@ -1749,6 +1749,33 @@ TEST(talk_scene_offer_and_give_are_real_actions)
     CHECK(inv_count(ITEM_PLUSHIE) >= 1);
 }
 
+TEST(talk_scene_mailbox_trace_is_bounded_and_read_only)
+{
+    TalkSceneDebug d, after;
+    uint32_t words[TALK_SCENE_TRACE_WORDS];
+    unsigned i;
+    town();
+    CHECK(open_talk(ID_NANA));
+    CHECK(talk_scene_debug(&d));
+    CHECK(!d.busy);
+    for (i = 0; i < TALK_SCENE_TRACE_WORDS; ++i) words[i] = talk_scene_trace_word(i);
+    CHECK_EQ(words[0], UINT32_C(0x54524331));
+    CHECK_EQ((words[2] >> 16) & 255u, (unsigned)d.nlines);
+    CHECK_EQ(words[3], d.quick_refreshes);
+    CHECK_EQ(talk_scene_trace_word(TALK_SCENE_TRACE_WORDS), 0u);
+    CHECK_EQ(talk_scene_trace_word(UINT32_MAX), 0u);
+    for (i = 0; i < TALK_SCENE_TRACE_WORDS; ++i) CHECK_EQ(talk_scene_trace_word(i), words[i]);
+    CHECK(talk_scene_debug(&after));
+    CHECK_EQ(after.quick_refreshes, d.quick_refreshes);
+    CHECK_EQ(after.sel, d.sel);
+    CHECK_EQ(after.nrows, d.nrows);
+    go_to(find_row("quick", 0, -1)); press(BTN_A);
+    CHECK(read_talk_reply());
+    CHECK(talk_scene_debug(&after));
+    CHECK_EQ(talk_scene_trace_word(3), after.quick_refreshes);
+    CHECK(after.quick_refreshes > d.quick_refreshes);
+}
+
 TEST(talk_scene_only_refreshes_replies_when_the_menu_returns)
 {
     TalkSceneDebug d;

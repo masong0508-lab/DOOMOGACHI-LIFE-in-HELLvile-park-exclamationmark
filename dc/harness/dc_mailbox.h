@@ -162,7 +162,8 @@ enum {
     DC_TQ_READY,                         /* TD3: Talk bank loaded: 2, still loading: 1 */
     DC_TQ_PAGE                           /* full page enum + 1: unlike STATE's legacy 3-bit page field,
                                            also distinguishes care, outing, give and history from main */,
-    DC_TQ_TRACE                          /* read-only debug trace to the emulator log */
+    DC_TQ_TRACE                          /* word index in arg >> 8; result is the word */
 };
+#define DC_TQ_TRACE_WORDS 30u
 
 #endif
