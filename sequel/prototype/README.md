@@ -40,3 +40,15 @@ cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-saniti
 ```
 
 Local C99/UBSan: 3,030 checks, zero failures. Covers a 1,000-person paged roster, stable order, mission-dependent ranking, invalid input, preview bounds, selection filtering and immutability. No native console/UI, actual save import, genetics or integrated death/estate transaction is claimed. Score weights and transfer cap are experimental balance choices. Next: roster adapter, eligibility validation at selection, atomic estate and death-ledger save transaction, compact console UI and research/calendar progression.
+
+## Fictional vice and recovery prototype
+
+Eight-byte logical per-person state (four-byte event cursor and four one-byte fields). Authorized fictional choices update bounded pressure and impairment; a deterministic per-event hash introduces variable dependency risk. An authored adult incident is represented only through its aftermath, care needs and a readiness penalty, not as a player-administered action. It never creates dependency or a reward merely because someone was harmed. Support and recovery are available without requiring a purchase. Adult choice/incident gate is 21 in this prototype; actual roster and consent authorization must be validated by the world model. Every effect is fictional balancing, not a model of real substances, treatment, dosage or recovery time. Do not expose actual product instructions.
+
+```sh
+cd sequel/prototype
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all vice.c test_vice.c -o /tmp/hoof-vice-test
+/tmp/hoof-vice-test
+```
+
+Local C99/UBSan: 4,492 checks, zero failures, including 256 reproducible seeds, event replay prevention, bounded state, age/authorization checks and support/recovery. No native console runtime, UI, persistence, NPC consent validation or campaign integration claimed. The caller must schedule authorized events exactly once and validate age, permission, identity and event IDs; state belongs to the affected person and must never be transferred automatically to a successor. Keep clinic/support routes viable without mandatory purchases. Verify explicit portable save serialization and integrate alongside household, health, finances and mission readiness before shipping.
