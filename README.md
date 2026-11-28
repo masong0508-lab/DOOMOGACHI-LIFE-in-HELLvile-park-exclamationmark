@@ -1,6 +1,6 @@
 <div align="center">
 
-# BOREagotchi LIFE! in HELLvile PARK...
+# BOREagotchi TIME! in HELLVILE PARK...
 
 **Tamagotchi × Tomodachi Life × DOOM, as a real Game Boy Advance ROM and a real PlayStation disc.**
 
@@ -10,7 +10,7 @@
 ![Game Boy Advance](https://img.shields.io/badge/Game%20Boy%20Advance-ROM-ff69b4)
 ![PlayStation](https://img.shields.io/badge/PlayStation-disc-8a2be2)
 
-<img src="docs/media/title.png" width="480" alt="BOREagotchi LIFE! in HELLvile PARK... title screen on the Game Boy Advance: a candy logo, the LIFE! pill and HELL in red, two plush citizens and PRESS START">
+[Archived pre-rename GBA title-screen capture](docs/media/title.png). A new capture will replace it after the renamed ROM is built.
 
 *A Dippinn Productions game*
 
@@ -320,7 +320,7 @@ The game design is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 <img src="docs/media/dippinn_productions.png" width="330" alt="Dippinn Productions logo">
 
-**BOREagotchi LIFE! in HELLvile PARK...** is **a Dippinn Productions game**. The
+**BOREagotchi TIME! in HELLVILE PARK...** is **a Dippinn Productions game**. The
 Dippinn Productions logo opens the 1080p cut of the teaser trailer.
 
 It is built with [PSn00bSDK](https://github.com/Lameguy64/PSn00bSDK) and

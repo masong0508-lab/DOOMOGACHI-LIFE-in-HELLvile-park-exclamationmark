@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
+
 Last updated 2026-11-06 (full refresh of done / playable / to do just below; the older lines below keep their own dates and are history). The decisions behind this list (tone, PG-21 register,
 show canon, life-sim answers, 32 MB GBA cartridge) are summarised at the end.
 Package IDs match the planning files; each package is built in its own worktree,

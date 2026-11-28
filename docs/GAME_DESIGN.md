@@ -1,4 +1,4 @@
-# BOREagotchi LIFE! in HELLvile PARK... — Game Design
+# BOREagotchi TIME! in HELLVILE PARK... — Game Design
 
 > GBA tamagotchi × Tomodachi Life × DOOM.
 > It starts sugary-sweet and pastel, then the demons of hell invade

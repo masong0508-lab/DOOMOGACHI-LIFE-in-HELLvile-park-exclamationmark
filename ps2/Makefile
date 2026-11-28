@@ -199,7 +199,7 @@ disc: $(GAME_DISC_BIN) talk-bank $(AUDSRV_IRX) $(FREESD_IRX)
 	cp $(AUDSRV_IRX) $(DISC_ROOT)/AUDSRV.IRX
 	cp $(FREESD_IRX) $(DISC_ROOT)/FREESD.IRX
 	cp SYSTEM.CNF $(DISC_ROOT)/SYSTEM.CNF
-	xorriso -as mkisofs -iso-level 1 $(ISO_PAD_OPT) -V DOOMOGACHI -o $(DISC_ISO) $(DISC_ROOT)
+	xorriso -as mkisofs -iso-level 1 $(ISO_PAD_OPT) -V BOREAGOTCHI_TIME -o $(DISC_ISO) $(DISC_ROOT)
 	python3 tools/check_ps2_boot.py --iso $(DISC_ISO) --source SYSTEM.CNF
 	@echo "PS2 disc image ready: $(DISC_ISO)"
 

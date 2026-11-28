@@ -1,4 +1,4 @@
-# BOREagotchi LIFE! in HELLvile PARK... — Architecture
+# BOREagotchi TIME! in HELLVILE PARK... — Architecture
 
 One shared **portable C99 game core** runs the whole game. Two console
 front-ends render it, and a native runner tests it:

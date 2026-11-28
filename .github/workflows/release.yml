@@ -223,7 +223,7 @@ jobs:
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **BOREagotchi LIFE! in HELLvile PARK...** ${TAG}, a Dippinn Productions game.
+          **BOREagotchi TIME! in HELLVILE PARK...** ${TAG}, a Dippinn Productions game.
 
           | file | what |
           |---|---|
@@ -251,7 +251,7 @@ jobs:
             echo "Release $TAG exists: replacing its assets"
           else
             gh release create "$TAG" --verify-tag "${flags[@]}" \
-              --title "BOREagotchi LIFE! in HELLvile PARK... $TAG" \
+              --title "BOREagotchi TIME! in HELLVILE PARK... $TAG" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
           gh release upload "$TAG" dist/* --clobber

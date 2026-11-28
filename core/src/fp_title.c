@@ -1,6 +1,6 @@
 /* fp_title.c - SCENE_TITLE (owner: freeplay).
  *
- * "BOREagotchi LIFE! in HELLvile PARK...": a candy logo that drops in letter
+ * "BOREagotchi TIME! in HELLVILE PARK...": a candy logo that drops in letter
  * by letter and keeps bouncing, two plush citizens waving beside the menu
  * (they take turns: a parade of premade favourites), sparkles and hearts
  * in a themed sky. Every few seconds the "HELL" glitches and drips red -
@@ -691,7 +691,7 @@ static const uint8_t logo_cols[LOGO_N] = {
     PAINT_ROSE, PAINT_TANGERINE, PAINT_LEMON, PAINT_MINT, PAINT_SKY,
     PAINT_LAVENDER, PAINT_BUBBLEGUM, PAINT_ROSE, PAINT_TANGERINE, PAINT_LEMON, PAINT_MINT
 };
-/* the "LIFE!" pill: width, height, text and heart offsets (small | big) */
+/* the "TIME!" pill: width, height, text and heart offsets (small | big) */
 #define PILL_W(big)  ((big) ? 104 : 80)
 #define PILL_H(big)  ((big) ? 22 : 18)
 #define PILL_TX(big) ((big) ? 20 : 10)
@@ -757,7 +757,7 @@ static int logo_cache(int x0, int sc)
     return 1;
 }
 
-/* Extra static logo pieces (the LIFE! pill, "in", "vile PARK..."), painted
+/* Extra static logo pieces (the TIME! pill, "in", "VILE PARK..."), painted
  * once after the letters in the same scratch claim. `fn` draws the piece
  * at (x, y). Returns 1 if piece `k` is cached (draw it with logo_extra). */
 static int logo_snap(int k, void (*fn)(int, int), int x, int y)
@@ -812,7 +812,7 @@ static void pc_pill(int lx, int ly)
     int big = fp_big();
     fp_pill(lx, ly, PILL_W(big), PILL_H(big), PAL_PAINT(PAINT_ROSE, 1),
             PAL_PAINT(PAINT_ROSE, 0), PAL_PAINT(PAINT_ROSE, 2));
-    ui_text_big(lx + PILL_TX(big), ly + (big ? 3 : 2), "LIFE!", 2, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0));
+    ui_text_big(lx + PILL_TX(big), ly + (big ? 3 : 2), "TIME!", 2, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0));
     ui_heart(lx + PILL_HX(big), ly + 4, 3, PAL_UI_GOLD);
 }
 
@@ -822,7 +822,7 @@ static void pc_text(int x, int y, const char *s)
     else ui_text_big(x, y, s, 2, PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
 }
 static void pc_in(int x, int y) { pc_text(x, y, "in"); }
-static void pc_vile(int x, int y) { pc_text(x, y, "vile PARK..."); }
+static void pc_vile(int x, int y) { pc_text(x, y, "VILE PARK..."); }
 
 static void draw_logo(void)
 {
@@ -849,7 +849,7 @@ static void draw_logo(void)
         ui_text_big(x0 + logo_dx(i, sc), y0 + dy, g, sc, PAL_PAINT(logo_cols[i], 2),
                     PAL_PAINT(logo_cols[i], 0));
     }
-    /* "LIFE!" in a pill under the right end */
+    /* "TIME!" in a pill under the right end */
     if (t > 34) {
         int lx = x0 + lw - (PILL_W(big) + 4), ly = y0 + 8 * sc + (big ? 2 : 1);
         int pop = ui_pop_scale(t - 34), pw = PILL_W(big) * pop / 256;
@@ -858,16 +858,16 @@ static void draw_logo(void)
         fp_pill(lx + (PILL_W(big) - pw) / 2, ly, pw, PILL_H(big), PAL_PAINT(PAINT_ROSE, 1),
                 PAL_PAINT(PAINT_ROSE, 0), PAL_PAINT(PAINT_ROSE, 2));
         if (pop >= 220) {
-            ui_text_big(lx + PILL_TX(big), ly + (big ? 3 : 2), "LIFE!", 2, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0));
+            ui_text_big(lx + PILL_TX(big), ly + (big ? 3 : 2), "TIME!", 2, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0));
             ui_heart(lx + PILL_HX(big), ly + 4, 3, PAL_UI_GOLD);
         }
         }
     }
-    /* "in HELLvile PARK..." - the HELL glitches */
+    /* "in HELLVILE PARK..." - the HELL glitches */
     if (t > 44) {
         int s2 = big ? 2 : 1, ly = y0 + 8 * sc + (big ? 28 : 22);
         int w_in = ui_text_big_width("in ", s2), w_hell = ui_text_big_width("HELL", s2);
-        int w_rest = ui_text_big_width("vile PARK...", s2);
+        int w_rest = ui_text_big_width("VILE PARK...", s2);
         int tw = w_in + w_hell + w_rest - 4, lx = (sw - tw) / 2 - (big ? 0 : 20);
         int gl = T.glitch_t > 0, k;
         uint8_t hc = gl ? ((T.t / 2) & 1 ? PAL_UI_RED : PAL_RAMP(RAMP_BLOOD, 2)) : PAL_PAINT(PAINT_CHERRY, 1);
@@ -876,10 +876,10 @@ static void draw_logo(void)
             logo_extra(2, lx + w_in + w_hell - 2, ly);
         } else if (s2 == 1) {
             ui_text_outline(lx, ly, "in", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
-            ui_text_outline(lx + w_in + w_hell - 2, ly, "vile PARK...", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
+            ui_text_outline(lx + w_in + w_hell - 2, ly, "VILE PARK...", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
         } else {
             ui_text_big(lx, ly, "in", s2, PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
-            ui_text_big(lx + w_in + w_hell - 2, ly, "vile PARK...", s2, PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
+            ui_text_big(lx + w_in + w_hell - 2, ly, "VILE PARK...", s2, PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0));
         }
         for (k = 0; k < 4; k++) {
             int jx = gl ? rng_between(&doomo_rng, -2, 2) : 0, jy = gl ? rng_between(&doomo_rng, -1, 1) : 0;

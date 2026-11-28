@@ -1,4 +1,4 @@
-# DOOMOGACHI PlayStation 2 Deluxe — PS2-0
+# BOREagotchi TIME! in HELLVILE PARK... — PlayStation 2 Deluxe (PS2-0)
 
 The shared-game ISO boots the portable core in Play! and reaches Story using
 the Qt virtual controller. The independent diagnostic ELFs remain available

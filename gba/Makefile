@@ -1,4 +1,4 @@
-# gba/Makefile - BOREagotchi LIFE! Game Boy Advance ROM (owner: gba).
+# gba/Makefile - BOREagotchi TIME! Game Boy Advance ROM (owner: gba).
 #
 #   make -C gba               build/doomogachi.gba        (the game)
 #   make -C gba engine-test   build/doomogachi_et.gba     (ENGINE_TEST=1:

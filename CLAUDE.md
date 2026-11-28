@@ -1,4 +1,4 @@
-# BOREagotchi LIFE! — in HELLvile PARK... (repo guide for Claude)
+# BOREagotchi TIME! in HELLVILE PARK... (repo guide for Claude)
 
 A C99 game core (`core/`) with three console ports: GBA (`gba/`), PS1 (`ps1/`, PSn00bSDK),
 Dreamcast (`dc/`, KallistiOS). The pet is "Boreagotchi". Code identifiers keep the old
