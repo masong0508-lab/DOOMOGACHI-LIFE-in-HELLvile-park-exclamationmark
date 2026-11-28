@@ -19,7 +19,7 @@
 static uint8_t block_data[CACHE_SETS][CACHE_WAYS][BLOCK_BYTES] __attribute__((aligned(64)));
 static uint32_t cached_block[CACHE_SETS][CACHE_WAYS];
 static uint8_t order[CACHE_SETS][CACHE_WAYS];
-static uint32_t bank_size;
+static uint32_t bank_size, bank_pos = UINT32_MAX;
 static int bank_fd = -1, english_present;
 static char active_code[8];
 
@@ -35,6 +35,7 @@ static void close_language(void)
         }
     }
     bank_size = 0;
+    bank_pos = UINT32_MAX;
     active_code[0] = 0;
 }
 
@@ -68,11 +69,21 @@ static const uint8_t *read_block(uint32_t block)
     way = order[set][pos];
     if (bytes > BLOCK_BYTES) bytes = BLOCK_BYTES;
     cached_block[set][way] = CACHE_EMPTY;
-    if (lseek(bank_fd, (off_t)start, SEEK_SET) != (off_t)start) return NULL;
+    /* Consecutive cold sectors can use the current file cursor. On any
+     * failed I/O forget the cursor; the next miss must seek explicitly. */
+    if (bank_pos != start) {
+        bank_pos = UINT32_MAX;
+        if (lseek(bank_fd, (off_t)start, SEEK_SET) != (off_t)start) return NULL;
+        bank_pos = start;
+    }
     while (at < bytes) {
         ssize_t got = read(bank_fd, block_data[set][way] + at, bytes - at);
-        if (got <= 0) return NULL;
+        if (got <= 0) {
+            bank_pos = UINT32_MAX;
+            return NULL;
+        }
         at += (uint32_t)got;
+        bank_pos += (uint32_t)got;
     }
     cached_block[set][way] = block;
     cache_touch(set, pos);
@@ -96,6 +107,7 @@ static int open_language(const char *code)
         return 0;
     }
     bank_size = (uint32_t)size;
+    bank_pos = bank_size; /* SEEK_END positioned this private descriptor. */
     header = read_block(0);
     if (!header || memcmp(header, "TALK", 4) != 0) {
         close_language();
