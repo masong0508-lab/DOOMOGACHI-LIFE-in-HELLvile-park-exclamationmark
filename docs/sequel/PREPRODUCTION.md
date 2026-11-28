@@ -294,6 +294,14 @@ The isolated HFT1 prototype defines reproducible fictional resilience, recovery 
 
 Next milestone: authoritative resident records with unique identity and persistent aging/traits; proof that NPC death never spends a playable life; transactionally link the roster, estate, household, research and life ledger before console storage. Import the original save as an optional read-only summary; then build the first actually navigable terrestrial region, preserving the existing late Parkship milestone and all first-game content. No final game balance or production art is approved by this prototype.
 
+
+
+### Persistent resident registry and offscreen aging (draft 0.15 candidate)
+
+The portable HFP1 record binds immutable identity/ancestry, age, household membership reference, learned skills, needs and individual fictional vice state in 80 bytes. New IDs must be increasing and unique; recorded parents precede descendants and are retained after death. Active and inactive aging share a single deterministic annual burden, with active death routed to the life ledger and NPC death explicitly excluded. Strict local C99/UBSan: 1,319 resident checks passed, plus 3,279 existing trait checks. Dedicated exact-head CI remains required.
+
+Design decision: use monotonically increasing internal IDs to prevent ancestry cycles; future legacy imports must remap identities. Preserve independent social/adoptive relationships. Prototype needs defaults and storage layout are experimental; the caller owns storage. This is not the durable world save or a full household simulator. Next integrate character switching and successor selection with actual records and transactional estate/household changes; then journal the whole roster, research and life ledger and build the playable terrestrial survey/lab path. No early Parkship, forced death, first-game content escalation or removal of existing features.
+
 ### Initial acceptance gates
 
 - Adult fictional vice events must be authorized, seeded, bounded and replay-safe; under-21 fictional characters cannot enter these adult interactions. No compelled use, administration mechanic, dependency by victimization, or mandatory purchase for support. Confirm consequence propagation, alternative progression and correct per-person persistence. Keep all original-game content boundaries intact.

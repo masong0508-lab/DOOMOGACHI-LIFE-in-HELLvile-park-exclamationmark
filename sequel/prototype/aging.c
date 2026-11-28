@@ -21,25 +21,46 @@ int hoof_age_init(HoofAge *a,uint32_t id,uint32_t seed,uint32_t year,unsigned ag
     t.reserve=(uint16_t)(capacity>spent?capacity-spent:100u);
     *a=t;return 1;
 }
+/* Shared yearly burden: active and offscreen people use identical rules. */
+static HoofAgeResult age_step(HoofAge *a,uint32_t year,unsigned health,unsigned danger,
+                               unsigned medicine,unsigned rare)
+{
+    unsigned burden;
+    if(!valid(a)||!a->reserve||a->age>=750u||a->year==UINT32_MAX||year!=a->year+1u||
+       health>100u||danger>100u||medicine>3u||rare>1u)return HOOF_AGE_REJECTED;
+    burden=100u+(100u-health)/2u+danger/2u+mix(a->seed^mix(a->id)^mix(year))%21u;
+    burden-=15u*medicine+25u*rare;
+    a->year=year;a->age++;
+    if(burden>=a->reserve){a->reserve=0;return HOOF_AGE_PASSED;}
+    a->reserve=(uint16_t)(a->reserve-burden);return HOOF_AGE_LIVED;
+}
+static int year_ok(const HoofCampaign *c,uint32_t event,int authorized)
+{
+    uint8_t wire[HOOF_CAMPAIGN_WIRE];
+    return authorized&&hoof_campaign_encode(c,wire,sizeof wire)&&!c->life.pending&&
+           c->life.left&&event>c->serial;
+}
 HoofAgeResult hoof_age_year(HoofAge *a,HoofCampaign *c,uint32_t year,uint32_t event,
                             unsigned health,unsigned danger,unsigned medicine,unsigned rare,int authorized)
 {
-    HoofAge t; HoofCampaign world; unsigned burden;
-    uint8_t wire[HOOF_CAMPAIGN_WIRE];
-    if(!authorized||!valid(a)||!a->reserve||a->age>=750u||a->year==UINT32_MAX||
-       year!=a->year+1u||!hoof_campaign_encode(c,wire,sizeof wire)||c->life.pending||
-       !c->life.left||c->life.actor!=a->id||event<=c->serial||health>100u||danger>100u||
-       medicine>3u||rare>1u)return HOOF_AGE_REJECTED;
-    /* Bounded fictional balance only. Even the best modifiers cannot stop aging. */
-    burden=100u+(100u-health)/2u+danger/2u+mix(a->seed^mix(a->id)^mix(year))%21u;
-    burden-=15u*medicine+25u*rare;
-    t=*a;world=*c;t.year=year;t.age++;
-    if(burden>=t.reserve){
+    HoofAge t; HoofCampaign world; HoofAgeResult result;
+    if(!a||!year_ok(c,event,authorized)||c->life.actor!=a->id)return HOOF_AGE_REJECTED;
+    t=*a;world=*c;result=age_step(&t,year,health,danger,medicine,rare);
+    if(result==HOOF_AGE_REJECTED)return result;
+    if(result==HOOF_AGE_PASSED){
         if(hoof_campaign_death(&world,event,t.id,1)==HOOF_IGNORED)return HOOF_AGE_REJECTED;
-        t.reserve=0;*a=t;*c=world;return HOOF_AGE_PASSED;
-    }
-    t.reserve=(uint16_t)(t.reserve-burden);world.serial=event;
-    *a=t;*c=world;return HOOF_AGE_LIVED;
+    }else world.serial=event;
+    *a=t;*c=world;return result;
+}
+HoofAgeResult hoof_age_npc_year(HoofAge *a,HoofCampaign *c,uint32_t year,uint32_t event,
+                                unsigned health,unsigned danger,unsigned medicine,unsigned rare,int authorized)
+{
+    HoofAge t; HoofAgeResult result;
+    if(!a||!year_ok(c,event,authorized)||c->life.actor==a->id)return HOOF_AGE_REJECTED;
+    t=*a;result=age_step(&t,year,health,danger,medicine,rare);
+    if(result==HOOF_AGE_REJECTED)return result;
+    /* An inactive resident's death must not touch the life ledger. */
+    *a=t;c->serial=event;return result;
 }
 static void put16(uint8_t *p,uint16_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8);}
 static uint16_t get16(const uint8_t *p){return (uint16_t)((uint16_t)p[0]|((uint16_t)p[1]<<8));}

@@ -13,6 +13,9 @@ typedef enum { HOOF_AGE_REJECTED, HOOF_AGE_LIVED, HOOF_AGE_PASSED } HoofAgeResul
 int hoof_age_init(HoofAge *a,uint32_t id,uint32_t seed,uint32_t year,unsigned age,unsigned resilience);
 HoofAgeResult hoof_age_year(HoofAge *a,HoofCampaign *c,uint32_t year,uint32_t event,
                             unsigned health,unsigned danger,unsigned medicine,unsigned rare,int authorized);
+/* Same burden for inactive residents; never decrements playable lives. */
+HoofAgeResult hoof_age_npc_year(HoofAge *a,HoofCampaign *c,uint32_t year,uint32_t event,
+                                unsigned health,unsigned danger,unsigned medicine,unsigned rare,int authorized);
 int hoof_age_encode(const HoofAge *a,uint8_t *out,size_t n);
 int hoof_age_decode(HoofAge *a,const uint8_t *in,size_t n);
 #endif
