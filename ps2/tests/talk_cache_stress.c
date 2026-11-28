@@ -1,5 +1,5 @@
 /* Exercise the real disc transport with a synthetic immutable sector bank.
- * GNU linker wrapping counts actual reads, not cache lookups. */
+ * Explicit host-only transport hooks count calls regardless of libc redirects. */
 #define _POSIX_C_SOURCE 200809L
 #include <fcntl.h>
 #include <stdint.h>
@@ -14,12 +14,20 @@
 static const char path[]="cdrom0:\\TALK_EN.BIN;1";
 static uint8_t bank[SIZE];
 static unsigned checks;
-static volatile unsigned reads,seeks,last_read_size;
+static unsigned reads,seeks,last_read_size;
+static size_t read_cap;
+static int fail_seek;
 #define CHECK(x) do { checks++; if (!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while (0)
-ssize_t __real_read(int fd,void *p,size_t n);
-ssize_t __wrap_read(int fd,void *p,size_t n) { reads++; last_read_size=(unsigned)n; return __real_read(fd,p,n); }
-off_t __real_lseek(int fd,off_t off,int whence);
-off_t __wrap_lseek(int fd,off_t off,int whence) { seeks++; return __real_lseek(fd,off,whence); }
+ssize_t ps2_cache_test_read(int fd,void *p,size_t n) {
+    reads++; last_read_size=(unsigned)n;
+    if(read_cap && n>read_cap) n=read_cap;
+    return read(fd,p,n);
+}
+off_t ps2_cache_test_seek(int fd,off_t off,int whence) {
+    seeks++;
+    if(fail_seek) { fail_seek=0; return (off_t)-1; }
+    return lseek(fd,off,whence);
+}
 void ps2_talk_disc_init(void);
 static int verify(uint32_t off,uint32_t n) {
     uint8_t dst[97];
@@ -40,6 +48,7 @@ int main(void) {
     /* 64 distinct resident sectors; each set receives exactly four. */
     before=reads; before_seeks=seeks;
     for(i=0;i<64;i++) CHECK(verify(i*BLOCK+21,32));
+    if(reads!=before+63) fprintf(stderr,"cold fill reads: %u, expected %u\n",reads-before,63u);
     CHECK(reads==before+63);
     CHECK(seeks==before_seeks); /* header left the disc cursor at block 1 */
     before=reads;
@@ -72,6 +81,17 @@ int main(void) {
     CHECK(verify(SIZE-17,17));
     CHECK(!verify(SIZE-16,17));
     CHECK(verify(63*BLOCK-8,48));
+    /* Force a failed seek on a cold block, then retry. Neither the failed
+     * sector nor its cursor may be published. Exercise positive short reads
+     * across a sector, then verify the complete sector is cached. */
+    before=reads; before_seeks=seeks; fail_seek=1;
+    CHECK(!verify(80*BLOCK+21,32));
+    CHECK(reads==before && seeks==before_seeks+1);
+    read_cap=256;
+    CHECK(verify(80*BLOCK+21,32));
+    CHECK(reads==before+8 && seeks==before_seeks+2);
+    read_cap=0;
+    before=reads; CHECK(verify(80*BLOCK+123,32) && reads==before);
     /* Failed short reads may not publish stale cache contents. */
     fd=open(path,O_WRONLY); CHECK(fd>=0 && ftruncate(fd,80*BLOCK+8)==0 && close(fd)==0);
     ps2_talk_disc_init();

@@ -94,7 +94,8 @@ jobs:
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L \
             -fsanitize=address,undefined -fno-omit-frame-pointer -Ips2/src -Icore/include \
-            ps2/src/talkdisc.c ps2/tests/talk_cache_stress.c -Wl,--wrap=read,--wrap=lseek -o /tmp/ps2-cache-test
+            -DDOOMO_PS2_CACHE_TEST=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -D_FILE_OFFSET_BITS=64 \
+            ps2/src/talkdisc.c ps2/tests/talk_cache_stress.c -o /tmp/ps2-cache-test
           /tmp/ps2-cache-test
           cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
             -fno-omit-frame-pointer -Icore/include ps2/tests/depth_clip_test.c -o /tmp/ps2-depth-clip-test

@@ -1,0 +1,32 @@
+# Standalone sequel prototypes, not the first game's console executable.
+name: Hoof prototype CI
+on:
+  push:
+    paths:
+      - 'sequel/prototype/**'
+      - '.github/workflows/hoof-prototype.yml'
+  pull_request:
+    paths:
+      - 'sequel/prototype/**'
+      - '.github/workflows/hoof-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hoof-prototype-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C99 and undefined-behavior checks
+        working-directory: sequel/prototype
+        run: |
+          set -eu
+          for name in life_ledger successors vice; do
+            cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all "$name.c" "test_$name.c" -o "/tmp/hoof-$name"
+            "/tmp/hoof-$name"
+          done
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all research.c life_ledger.c test_research.c -o /tmp/hoof-research
+          /tmp/hoof-research
