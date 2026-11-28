@@ -185,3 +185,9 @@ skipping `playas_avatar()`.
 - No save layout changes, no added persistent RAM fields, bounded daily pass, and no new loss rules. Preserve all family age/safety gates.
 - Regression cases: duplicate recipient, away caregiver, invalid/dead target, corruption, actual caregiver attribution, and no fake consumable/ghost care. Isolated extracted-function host harness: baseline 10 of 17 failed, candidate 17/17 with UBSan. Full native and console CI still required.
 - Next: reliable household membership/residence transactions, actual pairwise bonds for pool identities, daily schedules and shared activity queues, resource-aware optional care, clearer family UI; retain existing save compatibility and hardware budgets.
+
+## Group-care consistency follow-up (candidate)
+
+- Group quick/selected care now uses a home-and-available participant gate like shared family activities. Excludes the current avatar, away helpers, residents elsewhere/asleep, deceased or possessed residents. Ghosts do not receive hygiene care. Too-tired residents are not counted as playing.
+- Include social need in the dashboard's priority scan; do not treat ghosts' hunger or hygiene as unmet. Count an urgent need as helped only if its value actually improves, and distinguish unavailable residents in the check-on report. No inventory spending or save format changes.
+- Isolated C helper harness (minimal stand-ins for resident/family queries): 14 checks; former behavior fails 11, candidate passes 14 with UBSan. This is not native game or console execution. Added a native scene regression for present/away and social priority; exact-head CI remains required.
