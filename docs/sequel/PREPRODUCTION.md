@@ -1,6 +1,6 @@
 # BOREagotchi TIME! at the EDGE of the UNIVERSE'S HOOF...
 
-**Preliminary sequel design • 2026-11-28 • Draft 0.6 — portable life ledger and implementation milestones**
+**Preliminary sequel design • 2026-11-28 • Draft 0.7 — portable life ledger and successor ranking**
 
 Status: preproduction proposal, not an implemented game. Owner direction: the hook is the discovery of a footprint on terrestrial ground; the campaign progressively reveals its enormous scope; the Parkship is a major transition near the beginning of the middle of the story, approximately 80–140 hours into ordinary progression. The player helps civilization advance technologically over many in-game years. Each playable person has a seeded baseline lifespan, influenced by care and luck. Available descendants can continue the work and inherit substantial stats when the active character passes away. The player may also select an eligible villager, citizen or household member, compare their abilities, load a save or restart. The campaign has a finite 100-person life system, whose count stays hidden until ten remain. Household simulation should be tightly interconnected and coherent, inspired by The Sims 2 and Tomodachi Life. A sufficiently healthy and fortunate original character may survive the construction of the Parkship and potentially the entire campaign; succession is more frequent than completing the game as the founder, but never mandatory. Demanding care and missions against surviving demons across the continent and inhabited planet make survival difficult. Extremely rare or hard-to-obtain level and shop items can improve survival. The primary platforms are GBA, PS1, Dreamcast and PS2; GameCube and PSP are potential additional ports. First-game save transfer should enable continuity and beneficial inherited traits for future successors. Advanced tools eventually probe the footprint's organic chemicals, discovering a code that decodes into coordinates far within the game's universe. The title above is the owner's exact wording. Other mechanics, locations, story beats, quantities and milestones are adjustable proposals. The first game remains **BOREagotchi TIME! in HELLVILE PARK...**; do not replace its name with the sequel's.
 
@@ -242,6 +242,10 @@ Use versioned, checksummed, bounded transfer records and stable source identity 
 ### First executable mechanics prototype
 
 The standalone [life ledger prototype](../../sequel/prototype/README.md) implements the provisional 100-life accounting, hidden counter, reveal at ten, explicit continuation, ordinary switching and validated 20-byte save record. Local host C99/UBSan: 5,516 checks passed. It is not yet linked to a game, and cannot enforce authoritative roster eligibility or atomically persist the full campaign on its own. First implement roster/estate integration and the shared calendar; then the initial terrestrial research chain. Do not claim playability or console compatibility from this prototype.
+
+### Successor roster mechanics prototype
+
+The standalone successor query now supports descendant/household/citizen filters, seven sort modes and contextual defense/laboratory/expedition scoring. A bounded sixteen-record page uses fixed scratch and stable person-ID tie-breaking. Authorized learned-skill inheritance uses max(existing skill, predecessor skill × transfer percentage), with an experimental 80% cap; it never changes the candidate or their genetic/health/age fields. Local C99/UBSan: 3,030 checks passed, including pagination over 1,000 residents. UI, authoritative roster and estate/save transaction integration remain open. See the [prototype](../../sequel/prototype/README.md).
 
 ### Initial acceptance gates
 

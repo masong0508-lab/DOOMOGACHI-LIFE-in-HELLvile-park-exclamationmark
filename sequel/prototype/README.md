@@ -28,3 +28,15 @@ Local host result: 5,516 checks, zero failures. Exercises the entire 100-death s
 4. Port feasibility builds for the four primary platforms, then GameCube/PSP candidates. Profile real RAM and frame time before locking asset limits.
 
 See [preproduction](../../docs/sequel/PREPRODUCTION.md) for design constraints.
+
+## Successor ranking prototype
+
+Provides seven sort modes (mission readiness, combat, research, health, age, family and travel), three mission-specific readiness formulas, and filters for descendants, household members and other citizens. Previews four learned skills with a world-authorized 0–80% transfer fraction; never changes genetic traits, health, age, inventory or the input roster. The 16-entry paged query uses stable person-ID tie breaks and no dynamic allocation. Use a stable unique-ID roster snapshot and restart pagination when query or roster changes. Eligibility and the right to inherit are authoritative world-model decisions; these routines do not authorize succession or commit estate changes.
+
+```sh
+cd sequel/prototype
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all successors.c test_successors.c -o /tmp/hoof-successor-test
+/tmp/hoof-successor-test
+```
+
+Local C99/UBSan: 3,030 checks, zero failures. Covers a 1,000-person paged roster, stable order, mission-dependent ranking, invalid input, preview bounds, selection filtering and immutability. No native console/UI, actual save import, genetics or integrated death/estate transaction is claimed. Score weights and transfer cap are experimental balance choices. Next: roster adapter, eligibility validation at selection, atomic estate and death-ledger save transaction, compact console UI and research/calendar progression.
