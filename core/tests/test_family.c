@@ -828,6 +828,57 @@ TEST(family_away_helping)
     CHECK_EQ(family_away_return(), 0);
 }
 
+TEST(family_away_trip_survives_life_chunk_and_cannot_follow_reused_id)
+{
+    static uint8_t wire[SAVE_EXT_MAX_LIFE];
+    uint8_t section[FAMILY_SZ_WORST];
+    const DoomoSaveExt *life = doomo_save_ext_life;
+    uint32_t n;
+    int a, k, fresh_id;
+    fresh();
+    a = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    k = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_HE);
+    CHECK(a >= FAMILY_POOL_FIRST && k >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || k < FAMILY_POOL_FIRST) return;
+    family_bond_add(a, 12);
+    CHECK(family_away_start(a));
+    n = family_save(section, sizeof section);
+    CHECK_EQ_U(n, FAMILY_SEC_HEAD + 16u);
+    CHECK_EQ(section[FAMILY_SEC_HEAD + 5], 1);
+    CHECK_EQ(section[FAMILY_SEC_HEAD + 13], 0);
+    n = life->write(wire, sizeof wire);
+    CHECK(n > 0);
+    life->reset();
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(life->read(wire, n, LIFE_CHUNK_VERSION));
+    CHECK_EQ(family_away_id(), a);
+    CHECK(family_bond(a) >= 5);
+    CHECK(!family_help_do(a));
+    CHECK(family_away_return());
+    CHECK(!family_away_return());
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(family_away_start(a));
+    CHECK(family_remove(a));
+    CHECK_EQ(family_away_id(), -1);
+    fresh_id = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 7u, "Rin", PRONOUN_THEY);
+    CHECK_EQ(fresh_id, a);
+    CHECK(!family_away_return());
+
+    /* A malformed optional trip marker must not discard the family. */
+    CHECK(family_load(section, FAMILY_SEC_HEAD + 16u));
+    CHECK_EQ(family_away_id(), a);
+    section[FAMILY_SEC_HEAD + 13] = 1;
+    CHECK(family_load(section, FAMILY_SEC_HEAD + 16u));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(family_count(), 2);
+    section[FAMILY_SEC_HEAD + 5] = 0;
+    CHECK(family_load(section, FAMILY_SEC_HEAD + 16u)); /* child cannot leave */
+    CHECK_EQ(family_away_id(), -1);
+    section[FAMILY_SEC_HEAD + 13] = 0;
+    CHECK(family_load(section, FAMILY_SEC_HEAD + 16u)); /* legacy zero bytes */
+    CHECK_EQ(family_away_id(), -1);
+}
+
 TEST(family_helpers_wait_for_the_story)
 {
     int a, i, n = 0;

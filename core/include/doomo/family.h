@@ -341,7 +341,7 @@ int  family_freewill_daily(void);
  * hits on you do family_grief_hurt_pct() percent (150 at first). Derived from
  * the memorials, so nothing new is saved. 100 = no effect. */
 #define FAMILY_GRIEF_DAYS 14
-/* ---- F9: household helpers (Phase 4, a bonus; nothing saved) ---------------------
+/* ---- F9: household helpers (Phase 4, a bonus) ---------------------
  * A member with bond 5+ (not the avatar, not a pet) may lend a hand for the day:
  * an adult, elder or teen brings home some Hell-Bucks, a younger child leaves a
  * small gift in your bag (cupcake, flowers or plushie); babies and toddlers only
@@ -354,7 +354,7 @@ int  family_help_do(int id);
 int  family_help_daily(void);
 /* Away helping (Phase 4): the daily pass sends an adult, elder or teen (bond 5+) out for a day;
  * the next town day they come home with H$ or a small find (flowers, scrap, gears, glitter, a
- * blood orange). One trip at a time, nothing saved (a load cancels it). Children, babies and
+ * blood orange). One trip at a time, saved in the existing reserved family byte. Children, babies and
  * toddlers never leave. family_away_id() = who is away, -1 = nobody. */
 int  family_away_id(void);
 int  family_away_start(int id);     /* 1 = they left */

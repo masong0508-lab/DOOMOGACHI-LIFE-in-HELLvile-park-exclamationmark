@@ -207,3 +207,7 @@ skipping `playas_avatar()`.
 
 - Shared eligibility for helper selection, direct rewards, departure and return excludes the active character, pets, the away helper, low bonds and invalid or possessed/deceased resident records. The existing living/ghost rule and age-based departure rules remain intact. Re-check before rewarding, including after an away trip. An empty eligible roster no longer draws RNG. No new save fields or persistent memory.
 - Isolated extracted C helper regression using minimal roster/relationship/inventory stand-ins: baseline 16 failures out of 26 checks; candidate 26/26 with UBSan. Native integration regression added; exact-head core/console CI pending. This does not yet persist away trips or limit all distinct legitimate helper events to one per day.
+
+## Preserve helping trips through saves (integration branch)
+
+The existing eight-byte family records now store a pending helping trip in the formerly zero reserved byte (one marker, no additional save space). Older records remain valid; old builds ignore this optional marker. Loading does not award any reward. A successful return consumes the trip; malformed or duplicate markers clear only the trip, and removing the member clears its marker before a pool ID can be reused. Existing age, role, active-avatar and availability checks still gate reward delivery. Isolated extracted codec regression: baseline 6 failures out of 53 checks; changed codec 53/53 under UBSan. Added LIFE-chunk integration tests for a pending trip and reused ID. Full console verification required.

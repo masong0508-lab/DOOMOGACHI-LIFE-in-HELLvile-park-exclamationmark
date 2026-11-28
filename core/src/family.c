@@ -29,7 +29,7 @@ static uint8_t sq_on_;
 static uint8_t dis_kind_;          /* F10 pending disaster (not saved) */
 static uint8_t dis_story_;         /* 1 = a story beat put it there (never random, Loss Off = rescue) */
 static uint16_t dis_id_;
-static uint8_t away_on_;           /* F9 a member is away helping until tomorrow (not saved) */
+static uint8_t away_on_;           /* F9 a member is away helping until tomorrow (saved in family record) */
 static uint16_t away_id_;
 #define BOND_DEFAULT 0x83u
 static uint8_t bond_[FAMILY_MAX];   /* F7/F8: low nibble bond, high nibble mood, parallel to fam_ */
@@ -294,6 +294,7 @@ int family_set_role(int id, int role)
     if (i < 0) return FAM_ERR_ID;
     if ((r = role_ok(id, stage_of(id, fam_[i].stage), role, i)) != 0) return r;
     fam_[i].role = (uint8_t)role;
+    if (role == FAMROLE_PET && away_on_ && away_id_ == id) away_on_ = 0;
     return 0;
 }
 
@@ -301,6 +302,7 @@ int family_remove(int id)
 {
     int i = find_slot(id);
     if (i < 0) return 0;
+    if (away_on_ && away_id_ == id) away_on_ = 0;  /* never transfer a trip to a reused pool ID */
 #ifdef DOOMO_HAS_TALK
     if (is_pool(id)) talk_forget_departed(id);
 #endif
@@ -565,7 +567,7 @@ uint32_t family_save(uint8_t *dst, uint32_t cap)
         dst[o + 2] = fam_[i].role;
         dst[o + 3] = fam_[i].stage;
         dst[o + 4] = fam_[i].flags;
-        dst[o + 5] = 0;
+        dst[o + 5] = (uint8_t)(away_on_ && fam_[i].id == away_id_);
         dst[o + 6] = (uint8_t)fam_[i].since;
         dst[o + 7] = (uint8_t)(fam_[i].since >> 8);
     }
@@ -580,7 +582,7 @@ uint32_t family_save(uint8_t *dst, uint32_t cap)
 int family_load(const uint8_t *src, uint32_t len)
 {
     FamilyMember tmp[FAMILY_MAX];
-    int n, i, j, partners = 0;
+    int n, i, j, partners = 0, trip = -1, trip_marks = 0;
     if (len < FAMILY_SEC_HEAD) return 0;
     n = src[0];
     if (n < 1 || n > FAMILY_MAX || len != FAMILY_SEC_HEAD + 8u * (uint32_t)n) return 0;
@@ -596,6 +598,11 @@ int family_load(const uint8_t *src, uint32_t len)
         if (tmp[i].role <= FAMROLE_NONE || tmp[i].role >= FAMROLE_COUNT) return 0;
         if (tmp[i].role == FAMROLE_PET && !is_pool(tmp[i].id)) return 0;
         if (tmp[i].role == FAMROLE_PARTNER && ++partners > 1) return 0;
+        if (p[5] == 1) {                 /* old saves used zero; ignore unknown reserved values */
+            trip_marks++;
+            if (tmp[i].role != FAMROLE_PET && (tmp[i].stage == LIFE_ADULT ||
+                tmp[i].stage == LIFE_ELDER || tmp[i].stage == LIFE_TEEN)) trip = i;
+        }
         for (j = 0; j < i; j++)
             if (tmp[j].id == tmp[i].id) return 0;
     }
@@ -606,12 +613,13 @@ int family_load(const uint8_t *src, uint32_t len)
     will_ = (uint8_t)((src[1] >= 1 && src[1] <= 5) ? src[1] - 1 : FAMILY_WILL_NORMAL);
     dis_kind_ = 0;
     dis_story_ = 0;
-    away_on_ = 0;
+    /* Drop ambiguous or inappropriate optional trip markers, not the household. */
+    away_on_ = (uint8_t)(trip_marks == 1 && trip >= 0);
+    away_id_ = away_on_ ? tmp[trip].id : 0;
     sq_on_ = 0;
     neglect_grace_ = 1;                 /* F6: a load never costs a day of care */
     return 1;
 }
-
 
 /* ---- the POOL section: [count u8][reserved u8], then per pool member in table
  * order [id u16][seed u32][name 12][pronoun u8][romance u8][0][0] ---------------- */
@@ -1330,7 +1338,7 @@ int family_help_do(int id)
 
 /* F9 "away helping": an adult, elder or teen with bond 5+ spends a day away and comes home the next
  * town day with something: H$ (two days in three) or a small find. Children and babies never leave
- * (they give their gift or smile at once). Nothing is saved: a load cancels the trip. */
+ * (they give their gift or smile at once). A saved trip resumes on load. */
 int family_away_id(void) { return away_on_ ? (int)away_id_ : -1; }
 
 static int away_can_(const FamilyMember *m)
