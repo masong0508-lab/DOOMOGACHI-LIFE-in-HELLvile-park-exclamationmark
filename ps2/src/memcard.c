@@ -8,6 +8,7 @@
  * is static and only used from the game's single-threaded save callbacks.
  */
 #include <stdint.h>
+#include <limits.h>
 #include <string.h>
 #include <stdio.h>
 /* Raw flag values for libmc RPC. Standard file I/O still uses Newlib. */
@@ -23,6 +24,11 @@
 #define MC_SLOT 0
 #define MC_DIR "/DOOMOGACHI"
 #define IO_SIZE 1024u
+/* MCMAN sceMcResNoEntry; other negative RPC results are NOT absence. */
+#define MC_NO_ENTRY (-4)
+#define MC_RPC_ERROR INT_MIN
+
+enum { BANK_IO_ERROR=-1, BANK_INVALID=0, BANK_VALID=1 };
 
 static uint8_t io[IO_SIZE] __attribute__((aligned(64)));
 static uint8_t mc_ready;
@@ -36,8 +42,10 @@ static const char *const bank_name[2][2] = {
 
 static int sync_result(void)
 {
-    int result = -1;
-    if(mcSync(0,NULL,&result)<0) return -1;
+    int result = MC_RPC_ERROR;
+    /* mcSync's return status is separate from the completed RPC result.
+     * A failed sync must never masquerade as MCMAN's changed-card (-1). */
+    if(mcSync(0,NULL,&result)!=1) return MC_RPC_ERROR;
     return result;
 }
 static int card_ready(void)
@@ -82,7 +90,7 @@ int ps2_memcard_init(void)
 static int open_bank(int slot,int bank,int flags)
 {
     if(mcOpen(MC_PORT,MC_SLOT,bank_name[slot][bank],flags)<0)
-        return -1;
+        return MC_RPC_ERROR;
     return sync_result();
 }
 static int seek_bank(int fd,int off,int origin)
@@ -135,19 +143,19 @@ static int read_bank(int slot,int bank,uint32_t *gen,
 {
     uint8_t h[PS2_SJ_HEADER];
     uint32_t len=0,crc=0,epoch=0,pos=0,calc=0xFFFFFFFFu;
-    int fd,filesize,ok=0;
+    int fd,filesize,status=BANK_IO_ERROR;
     uint8_t *dst=(uint8_t *)out;
     /* libmc sends IOP file flags verbatim. Newlib O_RDONLY is zero,
      * and O_WRONLY is the IOP's read-only value. */
     fd=open_bank(slot,bank,FIO_O_RDONLY);
-    if(fd<0)return 0;
+    if(fd==MC_NO_ENTRY)return BANK_INVALID;
+    if(fd<0)return BANK_IO_ERROR;
     filesize=seek_bank(fd,0,SEEK_END);
-    if(filesize<(int)PS2_SJ_HEADER || seek_bank(fd,0,SEEK_SET)!=0)
-        goto end;
-    if(!read_exact(fd,h,sizeof h) ||
-       !ps2_sj_decode(h,slot?DOOMO_SAVE_SLOT1_MAX:DOOMO_SAVE_SLOT0_MAX,&epoch,&len,&crc) ||
-       (uint32_t)filesize!=PS2_SJ_HEADER+len)
-        goto end;
+    if(filesize<0)goto end;
+    if(filesize<(int)PS2_SJ_HEADER){status=BANK_INVALID;goto end;}
+    if(seek_bank(fd,0,SEEK_SET)!=0 || !read_exact(fd,h,sizeof h))goto end;
+    if(!ps2_sj_decode(h,slot?DOOMO_SAVE_SLOT1_MAX:DOOMO_SAVE_SLOT0_MAX,&epoch,&len,&crc) ||
+       (uint32_t)filesize!=PS2_SJ_HEADER+len){status=BANK_INVALID;goto end;}
     if(dst && cap<len && cap!=DOOMO_SAVE_HEADER_SIZE)goto end;
     while(pos<len){
         uint32_t chunk=len-pos;
@@ -161,22 +169,27 @@ static int read_bank(int slot,int bank,uint32_t *gen,
         }
         pos+=chunk;
     }
-    if((calc^0xFFFFFFFFu)!=crc)goto end;
-    if(actual)*actual=dst && cap==DOOMO_SAVE_HEADER_SIZE ?
-                     DOOMO_SAVE_HEADER_SIZE : len;
-    if(gen)*gen=epoch;
-    ok=1;
+    if((calc^0xFFFFFFFFu)!=crc){status=BANK_INVALID;goto end;}
+    status=BANK_VALID;
 end:
-    if(!close_bank(fd))return 0;
-    return ok;
+    if(!close_bank(fd))return BANK_IO_ERROR;
+    if(status==BANK_VALID){
+        if(actual)*actual=dst && cap==DOOMO_SAVE_HEADER_SIZE ?
+                         DOOMO_SAVE_HEADER_SIZE : len;
+        if(gen)*gen=epoch;
+    }
+    return status;
 }
-static int latest_bank(int slot,uint32_t *generation)
+/* Read-only recovery may use a surviving bank. A destructive write must
+ * know both banks' states: an unreadable bank could be the last valid one. */
+static int latest_bank(int slot,uint32_t *generation,int strict)
 {
     uint32_t ga=0,gb=0;
     int a=read_bank(slot,0,&ga,NULL,0,NULL);
     int b=read_bank(slot,1,&gb,NULL,0,NULL);
-    if(!a && !b)return -1;
-    if(b && (!a || ps2_sj_newer(gb,ga))){
+    if(strict && (a==BANK_IO_ERROR || b==BANK_IO_ERROR))return -2;
+    if(a!=BANK_VALID && b!=BANK_VALID)return -1;
+    if(b==BANK_VALID && (a!=BANK_VALID || ps2_sj_newer(gb,ga))){
         if(generation)*generation=gb;
         return 1;
     }
@@ -189,13 +202,13 @@ int plat_save_read(int slot,void *data,uint32_t cap,uint32_t *size)
     int b;
     if(size)*size=0;
     if(slot<0 || slot>1 || !data || !size || !card_ready())return 0;
-    b=latest_bank(slot,NULL);
+    b=latest_bank(slot,NULL,0);
     if(b<0)return 0;
-    if(read_bank(slot,b,NULL,data,cap,size))return 1;
+    if(read_bank(slot,b,NULL,data,cap,size)==BANK_VALID)return 1;
     /* If the preferred bank changes or becomes corrupt between the
      * validity scan and its second read, the surviving bank can still
      * restore the player's island rather than losing a valid save. */
-    return read_bank(slot,1-b,NULL,data,cap,size);
+    return read_bank(slot,1-b,NULL,data,cap,size)==BANK_VALID;
 }
 int plat_save_write(int slot,const void *data,uint32_t size)
 {
@@ -206,7 +219,8 @@ int plat_save_write(int slot,const void *data,uint32_t size)
        size<DOOMO_SAVE_HEADER_SIZE ||
        size>(slot?DOOMO_SAVE_SLOT1_MAX:DOOMO_SAVE_SLOT0_MAX) ||
        !card_ready())return 0;
-    newest=latest_bank(slot,&generation);
+    newest=latest_bank(slot,&generation,1);
+    if(newest==-2)return 0;
     target=newest<0?0:1-newest;
     ps2_sj_header(h,generation+1u,size,ps2_sj_crc(data,size));
     /* Safe to try an existing folder; "already exists" is not a
@@ -220,15 +234,23 @@ int plat_save_write(int slot,const void *data,uint32_t size)
     if(!close_bank(fd))ok=0;
     /* Even after a successful RPC, require a full disk readback and CRC.
      * If verification fails, the untouched bank stays loadable. */
-    return ok && read_bank(slot,target,NULL,NULL,0,NULL);
+    return ok && read_bank(slot,target,NULL,NULL,0,NULL)==BANK_VALID;
 }
 int plat_save_erase(int slot)
 {
-    int b;
+    int b,r,fd,ok=1;
     if(slot<0 || slot>1 || !card_ready())return 0;
     for(b=0;b<2;b++){
-        if(mcDelete(MC_PORT,MC_SLOT,bank_name[slot][b])>=0)
-            (void)sync_result();
+        if(mcDelete(MC_PORT,MC_SLOT,bank_name[slot][b])<0){ok=0;continue;}
+        r=sync_result();
+        if(r!=0 && r!=MC_NO_ENTRY)ok=0;
     }
-    return latest_bank(slot,NULL)<0;
+    /* Invalid/corrupt is not the same as absent. Require both actual
+     * directory entries to be gone, including previously torn banks. */
+    for(b=0;b<2;b++){
+        fd=open_bank(slot,b,FIO_O_RDONLY);
+        if(fd>=0){(void)close_bank(fd);ok=0;}
+        else if(fd!=MC_NO_ENTRY)ok=0;
+    }
+    return ok && card_ready();
 }
