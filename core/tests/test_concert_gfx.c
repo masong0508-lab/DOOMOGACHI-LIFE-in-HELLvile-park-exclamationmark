@@ -319,7 +319,7 @@ TEST(concert_lite_flames_draw_fewer_bars)
 TEST(concert_choir_singers_drawn_smaller)
 {
     static ConcertCast cast;
-    static ChoirMini minis[CHOIR_MINI_N];
+    static ConcertPictures pictures;
     static uint8_t full[240 * 160], small[240 * 160];
     static const int pcts[4] = { 85, 75, 66, 50 };
     StageView v;
@@ -341,8 +341,8 @@ TEST(concert_choir_singers_drawn_smaller)
     memset(nat_fb, 0, sizeof(full));
     concert_draw_performers(&v, &L);
     CHECK(memcmp(full, nat_fb, sizeof(full)) == 0);
-    v.minis = minis;
-    memset(minis, 0, sizeof(minis));
+    v.pictures = &pictures;
+    memset(&pictures, 0, sizeof(pictures));
     for (k = 0; k < 4; k++) {
         int w = (16 * pcts[k] + 50) / 100, h = (24 * pcts[k] + 50) / 100;
         v.choir_pct = pcts[k];
@@ -353,10 +353,10 @@ TEST(concert_choir_singers_drawn_smaller)
         for (i = 0; i < cast.n; i++) {
             const DoomoImage *img = bodyspr_image(cast.ids[i], 0, 0);
             int x, y;
-            if (!img || minis[i].w != w || minis[i].h != h) { ok = 0; continue; }
+            if (!img || pictures.choir[i].w != w || pictures.choir[i].h != h) { ok = 0; continue; }
             for (y = 0; y < h; y++)
                 for (x = 0; x < w; x++)
-                    if (minis[i].pix[y * w + x] != img->pix[((2 * y + 1) * 24 / (2 * h)) * 16 + (2 * x + 1) * 16 / (2 * w)])
+                    if (pictures.choir[i].pix[y * w + x] != img->pix[((2 * y + 1) * 24 / (2 * h)) * 16 + (2 * x + 1) * 16 / (2 * w)])
                         ok = 0;
         }
         memset(nat_fb, 0, sizeof(full));                    /* again, from the kept copies */
@@ -373,7 +373,7 @@ TEST(concert_choir_singers_drawn_smaller)
 TEST(concert_lead_baked_with_shadow_equals_the_two_blits)
 {
     static ConcertCast cast;
-    static ChoirMini minis[CHOIR_MINI_N];
+    static ConcertPictures pictures;
     static uint8_t ref[240 * 160];
     StageView v;
     StageLayout L;
@@ -385,7 +385,7 @@ TEST(concert_lead_baked_with_shadow_equals_the_two_blits)
     concert_layout(&L);
     for (m = 0; m < 2; m++) {
         concert_cast_make(&cast, 3, m ? CMODE_BAND : CMODE_SOLO, 1, 0);
-        memset(minis, 0, sizeof(minis));
+        memset(&pictures, 0, sizeof(pictures));
         for (k = 0; k < 40; k++) {
             memset(&v, 0, sizeof(v));
             v.cast = &cast;
@@ -394,12 +394,12 @@ TEST(concert_lead_baked_with_shadow_equals_the_two_blits)
             v.stage = k % 5;
             v.lights = 16;
             v.lite = CLITE_LEAD;
-            v.minis = minis;
+            v.pictures = &pictures;
             memset(nat_fb, 0, sizeof(ref));
             concert_draw_performers(&v, &L);
             memcpy(ref, nat_fb, sizeof(ref));
-            if (((LeadBake *)minis)->key) baked++;
-            v.minis = NULL;                         /* no buffer: the two blits (CLITE_LEAD spells the GBA's shadow out) */
+            if (pictures.band.lead.key) baked++;
+            v.pictures = NULL;                         /* no buffer: the two blits (CLITE_LEAD spells the GBA's shadow out) */
             memset(nat_fb, 0, sizeof(ref));
             concert_draw_performers(&v, &L);
             if (memcmp(ref, nat_fb, sizeof(ref)) != 0) ok = 0;
@@ -407,6 +407,54 @@ TEST(concert_lead_baked_with_shadow_equals_the_two_blits)
     }
     CHECK(ok);
     CHECK(baked > 0);
+    portrait_cache_reset();
+}
+
+/* Isolate the instruments from the lead. Cover all kick, snare and strum
+ * combinations, key highlights, cache fills and hits, and every genre. */
+TEST(concert_band_keeps_the_instruments)
+{
+    static ConcertPictures pictures;
+    static uint8_t ref[240 * 160];
+    ConcertCast cast;
+    StageView v;
+    StageLayout L;
+    int genre, pose;
+    town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+    sim_init();
+    portrait_cache_reset();
+    nat_w = 240; nat_h = 160;
+    concert_layout(&L);
+    concert_cast_make(&cast, 12, CMODE_BAND, 5, 0);
+    CHECK(cast.band[BAND_GUITAR] != CONCERT_NOBODY && cast.band[BAND_BASS] != CONCERT_NOBODY);
+    cast.ids[0] = CONCERT_NOBODY;
+    CHECK(cast.band[BAND_DRUMS] != CONCERT_NOBODY && cast.band[BAND_KEYS] != CONCERT_NOBODY);
+    memset(&v, 0, sizeof(v));
+    memset(&pictures, 0, sizeof(pictures));
+    v.cast = &cast;
+    for (genre = 0; genre < MUSIC_COUNT; genre++) {
+        v.genre = genre;
+        for (pose = 0; pose < 32; pose++) {
+            uint32_t lines, images;
+            v.kick = (pose & 1) ? 5 : 0;
+            v.onset = (pose & 2) ? 5 : 0;
+            v.snare = (pose & 4) ? 5 : 0;
+            v.t = (uint32_t)pose * 4;
+            v.beat = pose % 3;
+            v.pictures = NULL;
+            memset(nat_fb, 0x7e, sizeof(ref));
+            concert_draw_performers(&v, &L);
+            memcpy(ref, nat_fb, sizeof(ref));
+            v.pictures = &pictures;
+            memset(nat_fb, 0x7e, sizeof(ref));
+            lines = nat_calls[NC_LINE];
+            images = nat_calls[NC_IMAGE];
+            concert_draw_performers(&v, &L);
+            CHECK_MSG(memcmp(ref, nat_fb, sizeof(ref)) == 0, "genre %d pose %d", genre, pose);
+            CHECK(nat_calls[NC_LINE] - lines == 4); /* live drumsticks and keyboard legs */
+            CHECK(nat_calls[NC_IMAGE] - images == 8); /* four players and four instruments */
+        }
+    }
     portrait_cache_reset();
 }
 

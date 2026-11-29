@@ -17,6 +17,7 @@
 #include "concert_int.h"
 #include "doomo/plat_ext.h"
 #include "doomo/backdrop.h"
+#include "ui_internal.h"
 
 const char *const concert_stage_names[STAGE_COUNT] = {
     "Sugar Bowl", "Disco Inferno", "Graveyard Bash", "Hellfire Pit", "Dreamland"
@@ -1152,51 +1153,137 @@ static void mic_stand(int x, int feet, int top, uint8_t c)
     plat_rect(x - 1, top, 3, 1, PAL_WHITE);
 }
 
-static void guitar(int x, int y, uint8_t body, int strum, int bass)
+#if CONCERT_INSTRUMENT_PICTURES
+#define instrument_rect ur_rect  /* also writes to ui_raster_target while making a pose */
+#else
+#define instrument_rect plat_rect
+#endif
+
+static void guitar_body(int x, int y, uint8_t body, int len, int strum)
 {
-    uint8_t d = ui_darker(body), neck = PAL_RAMP(RAMP_WOOD, 3);
-    int len = bass ? 18 : 14;
-    plat_line(x + 3, y - 1, x + 3 + len, y - 6 - strum, neck);
-    plat_line(x + 3, y, x + 3 + len, y - 5 - strum, neck);
-    plat_rect(x + 2 + len, y - 8 - strum, 4, 3, PAL_RAMP(RAMP_WOOD, 1));
+    uint8_t d = ui_darker(body);
+    instrument_rect(x + 2 + len, y - 8 - strum, 4, 3, PAL_RAMP(RAMP_WOOD, 1));
     ui_fill_ellipse(x - 3, y + 1, 6, 5, d);
     ui_fill_ellipse(x - 3, y, 5, 4, body);
     ui_fill_circle(x + 2, y - 1, 3, body);
-    plat_rect(x - 4, y - 1, 3, 3, d);
-    plat_rect(x - 6, y - 2, 2, 1, ui_lighter(body));
+    instrument_rect(x - 4, y - 1, 3, 3, d);
+    instrument_rect(x - 6, y - 2, 2, 1, ui_lighter(body));
 }
 
-static void drum_kit(int x, int feet, int scale, const StageView *v, uint8_t c)
+static void guitar(const StageView *v, int x, int y, uint8_t body, int strum, int bass)
 {
-    int r = 7 * scale, by = feet - r;
-    uint8_t d = ui_darker(c);
-    int crash = v->kick > 2 ? 1 : 0;
-    /* cymbals */
-    plat_rect(x - 12 * scale, feet - 20 * scale - crash, 9 * scale, 2, PAL_PAINT(PAINT_HONEY, 2));
-    plat_line(x - 8 * scale, feet - 20 * scale, x - 8 * scale, feet, PAL_RAMP(RAMP_STEEL, 4));
-    plat_rect(x + 4 * scale, feet - 17 * scale + (v->snare > 2), 8 * scale, 2, PAL_PAINT(PAINT_HONEY, 2));
-    plat_line(x + 8 * scale, feet - 17 * scale, x + 8 * scale, feet, PAL_RAMP(RAMP_STEEL, 4));
-    /* toms */
-    ui_fill_ellipse(x - 6 * scale, feet - 13 * scale, 4 * scale, 2 * scale, d);
-    ui_fill_ellipse(x + 6 * scale, feet - 13 * scale, 4 * scale, 2 * scale, d);
-    /* bass drum with a heart */
-    ui_fill_circle(x, by, r, d);
-    ui_fill_circle(x, by, r - 2, PAL_PAINT(PAINT_WHITE, 2));
-    ui_heart_flat(x, by + 1, 2 + scale + (v->kick > 2), c);
+    int len = bass ? 18 : 14;
+    uint8_t neck = PAL_RAMP(RAMP_WOOD, 3);
+#if CONCERT_INSTRUMENT_PICTURES
+    if (v->pictures) {
+        int w = len + 15;                   /* from x - 9 through x + len + 5 */
+        uint8_t *pix = v->pictures->band.guitar[bass][strum];
+        DoomoImage img = { (uint16_t)w, GUITAR_H, pix, 0 };
+        if (v->pictures->band.guitar_color[bass][strum] != body) {
+            int col, row = 8, error = len / 2;   /* top of the neck at (x + 3, y - 1) */
+            if (plat_draw_skipped()) return;
+            memset(pix, 0, (size_t)(w * GUITAR_H));
+            /* The two parallel Bresenham lines have the same run lengths. */
+            for (col = 0; col <= len; col++) {
+                pix[row * w + 12 + col] = neck;
+                pix[(row + 1) * w + 12 + col] = neck;
+                error += 5 + strum;
+                if (error >= len) { error -= len; row--; }
+            }
+            ui_raster_target(pix, x - 9, y - 9, w, GUITAR_H);
+            guitar_body(x, y, body, len, strum);
+            ui_raster_target_off();
+            v->pictures->band.guitar_color[bass][strum] = body;     /* PAL_PAINT(..., 1) is always nonzero */
+        }
+        plat_image(x - 9, y - 9, &img, 1, 0, 0);
+        return;
+    }
+#else
+    (void)v;
+#endif
+    plat_line(x + 3, y - 1, x + 3 + len, y - 6 - strum, neck);
+    plat_line(x + 3, y, x + 3 + len, y - 5 - strum, neck);
+    guitar_body(x, y, body, len, strum);
 }
 
-static void keyboard(int x, int y, int w, uint8_t c, uint32_t t)
+static void drum_paint(int x, int feet, int kick, int snare, uint8_t c)
+{
+    uint8_t d = ui_darker(c);
+    /* Cymbals and their vertical stands, then the toms, bass drum and heart. */
+    instrument_rect(x - 12, feet - 20 - kick, 9, 2, PAL_PAINT(PAINT_HONEY, 2));
+#if CONCERT_INSTRUMENT_PICTURES
+    instrument_rect(x - 8, feet - 20, 1, 21, PAL_RAMP(RAMP_STEEL, 4));
+#else
+    plat_line(x - 8, feet - 20, x - 8, feet, PAL_RAMP(RAMP_STEEL, 4));
+#endif
+    instrument_rect(x + 4, feet - 17 + snare, 8, 2, PAL_PAINT(PAINT_HONEY, 2));
+#if CONCERT_INSTRUMENT_PICTURES
+    instrument_rect(x + 8, feet - 17, 1, 18, PAL_RAMP(RAMP_STEEL, 4));
+#else
+    plat_line(x + 8, feet - 17, x + 8, feet, PAL_RAMP(RAMP_STEEL, 4));
+#endif
+    ui_fill_ellipse(x - 6, feet - 13, 4, 2, d);
+    ui_fill_ellipse(x + 6, feet - 13, 4, 2, d);
+    ui_fill_circle(x, feet - 7, 7, d);
+    ui_fill_circle(x, feet - 7, 5, PAL_PAINT(PAINT_WHITE, 2));
+    ui_heart_flat(x, feet - 6, 3 + kick, c);
+}
+
+static void drum_kit(int x, int feet, const StageView *v, uint8_t c)
+{
+    int kick = v->kick > 2, snare = v->snare > 2;
+#if CONCERT_INSTRUMENT_PICTURES
+    if (v->pictures) {
+        int pose = kick * 2 + snare;
+        uint8_t *pix = v->pictures->band.kit[pose];
+        DoomoImage img = { KIT_W, KIT_H, pix, 0 };
+        if (v->pictures->band.kit_color[pose] != c) {
+            if (plat_draw_skipped()) return;
+            memset(pix, 0, KIT_W * KIT_H);
+            ui_raster_target(pix, x - 12, feet - 21, KIT_W, KIT_H);
+            drum_paint(x, feet, kick, snare, c);
+            ui_raster_target_off();
+            v->pictures->band.kit_color[pose] = c;
+        }
+        plat_image(x - 12, feet - 21, &img, 1, 0, 0);
+        return;
+    }
+#endif
+    drum_paint(x, feet, kick, snare, c);
+}
+
+static void keys_paint(int x, int y, uint8_t c)
 {
     int k;
-    plat_rect(x - w / 2 - 1, y - 1, w + 2, 7, ui_darker(c));
-    plat_rect(x - w / 2, y + 1, w, 4, PAL_PAINT(PAINT_WHITE, 2));
-    for (k = 0; k < w; k += 3) {
-        plat_rect(x - w / 2 + k, y + 1, 1, 4, PAL_RAMP(RAMP_STONE, 3));
-        if ((k / 3) % 7 != 2 && (k / 3) % 7 != 6) plat_rect(x - w / 2 + k + 2, y + 1, 1, 2, PAL_BLACK);
+    instrument_rect(x - 14, y - 1, 28, 7, ui_darker(c));
+    instrument_rect(x - 13, y + 1, 26, 4, PAL_PAINT(PAINT_WHITE, 2));
+    for (k = 0; k < 26; k += 3) {
+        instrument_rect(x - 13 + k, y + 1, 1, 4, PAL_RAMP(RAMP_STONE, 3));
+        if ((k / 3) % 7 != 2 && (k / 3) % 7 != 6)
+            instrument_rect(x - 13 + k + 2, y + 1, 1, 2, PAL_BLACK);
     }
-    plat_rect(x - w / 2 + (int)((t / 4) % (uint32_t)w), y + 1, 2, 2, PAL_PAINT(PAINT_LEMON, 2));
-    plat_line(x - w / 2 + 2, y + 5, x - w / 2 - 2, y + 14, PAL_RAMP(RAMP_STEEL, 3));
-    plat_line(x + w / 2 - 2, y + 5, x + w / 2 + 2, y + 14, PAL_RAMP(RAMP_STEEL, 3));
+}
+
+static void keyboard(int x, int y, const StageView *v, uint8_t c)
+{
+#if CONCERT_INSTRUMENT_PICTURES
+    if (v->pictures) {
+        uint8_t *pix = v->pictures->band.keys;
+        DoomoImage img = { KEYS_W, KEYS_H, pix, 0 };
+        if (v->pictures->band.keys_color != c) {
+            if (plat_draw_skipped()) return;
+            ui_raster_target(pix, x - 14, y - 1, KEYS_W, KEYS_H);
+            keys_paint(x, y, c);             /* the casing fills the entire image */
+            ui_raster_target_off();
+            v->pictures->band.keys_color = c;
+        }
+        plat_image(x - 14, y - 1, &img, 1, 0, 0);
+    } else
+#endif
+        keys_paint(x, y, c);
+    plat_rect(x - 13 + (int)((v->t / 4) % 26u), y + 1, 2, 2, PAL_PAINT(PAINT_LEMON, 2));
+    plat_line(x - 11, y + 5, x - 15, y + 14, PAL_RAMP(RAMP_STEEL, 3));
+    plat_line(x + 11, y + 5, x + 15, y + 14, PAL_RAMP(RAMP_STEEL, 3));
 }
 
 static int bob_of(const StageView *v, int i, int amp)
@@ -1214,7 +1301,7 @@ static int cpct(int n, const ChoirDims *d) { return d->pct == 100 ? n * d->sc : 
 static void choir_dims(const StageView *v, const StageLayout *L, ChoirDims *d)
 {
     d->sc = L->big ? 2 : 1;
-    d->pct = !L->big && v->minis && v->choir_pct > 0 && v->choir_pct < 100 ? v->choir_pct : 100;
+    d->pct = !L->big && v->pictures && v->choir_pct > 0 && v->choir_pct < 100 ? v->choir_pct : 100;
     d->sw = cpct(16, d);
     d->sh = cpct(24, d);
     d->cw = d->sw + 2;
@@ -1231,7 +1318,7 @@ static const DoomoImage *choir_mini(const StageView *v, int i, const DoomoImage 
     uint32_t key;
     int x, y;
     if (i < 0 || i >= CHOIR_MINI_N || img->w != BODYSPR_W || img->h != BODYSPR_H) return img;
-    m = &v->minis[i];
+    m = &v->pictures->choir[i];
     key = img->uid ? img->uid : (uint32_t)(uintptr_t)img->pix;
     if (m->key != key || m->w != d->sw || m->h != d->sh) {
         for (y = 0; y < d->sh; y++) {
@@ -1341,10 +1428,9 @@ static void draw_risers(const StageView *v, const StageLayout *L, const ChoirDim
  * moved one right and one down, PAL_BLACK) under the figure, the same pixels the two blits leave. NULL: draw the
  * two blits (no buffer, or a figure of another size). */
 #if !defined(DOOMO_PLATFORM_PS1)          /* (the PS1 holds 30 as it is: no code resident there) */
-DOOMO_STATIC_ASSERT(sizeof(LeadBake) <= CHOIR_MINI_N * sizeof(ChoirMini), lead_bake_fits_the_minis);
 static const DoomoImage *lead_baked(const StageView *v, const DoomoImage *img, DoomoImage *out)
 {
-    LeadBake *m = (LeadBake *)v->minis;
+    LeadBake *m = v->pictures ? &v->pictures->band.lead : NULL;
     uint32_t key;
     int x, y, w, h;
     if (!(v->lite & CLITE_LEAD) || !m || img->w > FIGURE_W || img->h > FIGURE_H || !img->pix) return NULL;
@@ -1430,21 +1516,21 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
             chibi(c->band[BAND_DRUMS], dx, rf + bob_of(v, 1, 2), sc, 0, 0, 0);
             plat_line(dx - 6, rf - 20, dx - 12, rf - 26 + (hit ? 6 : 0), PAL_RAMP(RAMP_WOOD, 5));
             plat_line(dx + 6, rf - 20, dx + 12, rf - 26 + (v->snare > 2 ? 6 : 0), PAL_RAMP(RAMP_WOOD, 5));
-            drum_kit(dx, rf + 4, 1, v, PAL_PAINT(g->c0, 1));
+            drum_kit(dx, rf + 4, v, PAL_PAINT(g->c0, 1));
         }
         if (c->band[BAND_KEYS] != CONCERT_NOBODY) {
             chibi(c->band[BAND_KEYS], kx, rf + bob_of(v, 2, 1), sc, 0, 0, 0);
-            keyboard(kx, rf - 20, 26, PAL_PAINT(g->c2, 1), v->t);
+            keyboard(kx, rf - 20, v, PAL_PAINT(g->c2, 1));
         }
         if (c->band[BAND_GUITAR] != CONCERT_NOBODY) {
             int gx = L->w * 15 / 100, f = feet + bob_of(v, 3, 2);
             chibi(c->band[BAND_GUITAR], gx, f, sc, 0, 0, 0);
-            guitar(gx - 2, f - 18, PAL_PAINT(g->c1, 1), strum, 0);
+            guitar(v, gx - 2, f - 18, PAL_PAINT(g->c1, 1), strum, 0);
         }
         if (c->band[BAND_BASS] != CONCERT_NOBODY) {
             int bx = L->w * 85 / 100, f = feet + bob_of(v, 4, 2);
             chibi(c->band[BAND_BASS], bx, f, sc, 2, 0, 0);
-            guitar(bx - 2, f - 18, PAL_PAINT(g->c0, 1), v->kick > 2, 1);
+            guitar(v, bx - 2, f - 18, PAL_PAINT(g->c0, 1), v->kick > 2, 1);
         }
     }
     /* the lead singer: the big figure behind a mic stand */

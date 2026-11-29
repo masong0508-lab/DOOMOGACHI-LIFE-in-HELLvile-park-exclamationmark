@@ -233,7 +233,7 @@ typedef struct StageView {
     int ncrowd;
     int lite;                 /* (G2-CO) CLITE_* trades of the GBA, 0 elsewhere */
     int choir_pct;            /* (G2-CO) the choir's singers at this % of their size (0 / 100: full; 240x160) */
-    struct ChoirMini *minis;  /* (G2-CO) where the smaller singers are kept (NULL: full size) */
+    union ConcertPictures *pictures;  /* optional scene scratch for the current act */
     struct ConcertKeep *keep; /* (G2-CO, CLITE_HALF) the half-rate rows' state (NULL: none) */
     int beam_dt;              /* (G2-CO) the beams are drawn at tick t - beam_dt (0: t) */
 } StageView;
@@ -261,6 +261,27 @@ enum { CLITE_FLAMES = 1, CLITE_HALF = 2, CLITE_LEAD = 4 };
 #define LEAD_BAKE_W (FIGURE_W + 1)
 #define LEAD_BAKE_H (FIGURE_H + 1)
 typedef struct LeadBake { uint32_t key; uint8_t w, h, pad[2]; uint8_t pix[LEAD_BAKE_W * LEAD_BAKE_H]; } LeadBake;
+
+/* Only the GBA and its native pixel tests keep instrument images. The scene
+ * scratch belongs to one act at a time, including on transitions from a choir. */
+#if !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC) && !defined(DOOMO_PLATFORM_PS2)
+#define CONCERT_INSTRUMENT_PICTURES 1
+#else
+#define CONCERT_INSTRUMENT_PICTURES 0
+#endif
+enum { GUITAR_H = 16, BASS_W = 33, KIT_W = 24, KIT_H = 22, KEYS_W = 28, KEYS_H = 7 };
+typedef union ConcertPictures {
+    ChoirMini choir[CHOIR_MINI_N];
+    struct {
+        LeadBake lead;
+#if CONCERT_INSTRUMENT_PICTURES
+        uint8_t guitar_color[2][2], kit_color[4], keys_color;
+        uint8_t guitar[2][2][BASS_W * GUITAR_H];
+        uint8_t kit[4][KIT_W * KIT_H];
+        uint8_t keys[KEYS_W * KEYS_H];
+#endif
+    } band;
+} ConcertPictures;
 
 /* layout for this resolution */
 typedef struct StageLayout {

@@ -53,7 +53,7 @@ typedef struct ConcertState {
     uint32_t t;
     uint32_t setup_sig;         /* (G2-CO) what the setup's backdrop shows (setup_draw's hold) */
 #if !defined(DOOMO_PLATFORM_PS1)
-    ChoirMini minis[CHOIR_MINI_N];   /* (G2-CO) the choir's smaller singers (StageView.choir_pct) */
+    ConcertPictures pictures;        /* choir minis or the lead and the band's instruments */
     ConcertKeep keep;                /* (G2-CO) the stage's rows kept at half rate (CLITE_HALF) */
     uint8_t pre;                     /* (G2-CO land, GBA) the closed curtain's next chibi to draw ahead */
 #endif
@@ -225,7 +225,7 @@ static void view_trades(void)
     C.v.lite = concert_lite();
 #if !defined(DOOMO_PLATFORM_PS1) && defined(DOOMO_PLATFORM_GBA)
     C.v.choir_pct = C.cast.n > CONCERT_CHOIR_FULL_N ? CONCERT_CHOIR_PCT : 100;
-    C.v.minis = C.minis;
+    C.v.pictures = &C.pictures;
 #endif
 }
 
@@ -318,7 +318,7 @@ static void stage_begin(void)
 #if !defined(DOOMO_PLATFORM_PS1)
     C.pre = 0;
     memset(&C.keep, 0, sizeof(C.keep));
-    memset(C.minis, 0, sizeof C.minis);          /* a lead bake or choir minis never outlive a cast change */
+    memset(&C.pictures, 0, sizeof C.pictures);   /* a new act can use the other member of the union */
     if (C.v.lite & CLITE_HALF) C.v.keep = &C.keep;     /* the show's stage, not the setup's (that one is held) */
 #endif
     C.v.cast = &C.cast;

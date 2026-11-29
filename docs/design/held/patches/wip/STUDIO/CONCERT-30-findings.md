@@ -128,3 +128,39 @@ Concert solo in the CI speed tour: 29.7 fps, work avg 29.2 / max 43.7 ms; closed
 The band is not in the speed tour, so the band numbers above are still the latest. The whole CI table, the Music
 Studio tabs, the Hell Breach table and a PS1 margin drop to 76,640 B are in
 `../SPEED/CI-f3fcfb1-speed-report-2026-11-19.md`.
+
+## Kept instruments on the GBA (2026-11-29)
+
+The band keeps both guitar and bass strums, all four kick/snare poses of the drum kit, and the keybed in scene
+scratch. The keyboard highlight, legs and drumsticks are drawn over the same background as before. A change in
+paint remakes a pose the first time it is used. The lead shares the scratch with the instruments. A choir uses
+the same space for its singers. PS1, PS2 and Dreamcast use the direct painter.
+
+Measured against the previous concert code from `dd37a52b`. The two game ROMs used the same other ARM objects,
+Ubuntu 24.04's GCC 13.2.1, and libmGBA 0.10.5. Run the game ROM and harness from the repo root with
+`gba/build/harness ROM --script gba/harness/scripts/concert_profile.txt --shots DIR --quiet --no-fps-gates --worklog`.
+Timings are emulated GBA work on the normal ROM. The 30 fps target is still open.
+
+| Window | Drawn fps before / after | Average work ms before / after | Maximum work ms before / after |
+| --- | ---: | ---: | ---: |
+| Solo | 29.5 / 29.5 | 29.7 / 29.7 | 44.1 / 44.1 |
+| Band | 18.8 / 22.2 | 41.4 / 36.8 | 60.8 / 46.4 |
+| Choir of 12 | 30.0 / 30.0 | 30.7 / 30.9 | 34.9 / 35.0 |
+| Setup | 30.0 / 30.0 | 7.3 / 7.4 | 8.7 / 9.1 |
+
+The band presented 75 then 89 frames in the 120-tick window. The number taking four vblanks fell from 27 to 4.
+The normal band screenshots differed in 2,297 pixels and the following 30-frame hash changed from `704010fa` to
+`d6514763`. The saved screenshots and sequences for the other three windows matched. The different draw cadence
+also gives the portrait slicer different idle time in the normal band window.
+
+For the pixel comparison use two `make -C gba PSLICE_DET=1 rom` builds. On the same four-window script all four
+screenshots matched byte for byte and all 120 tick/frame hashes matched, including band ticks 750–779
+(`a138f27a`). The script `gba/harness/scripts/concert_band_parity.txt` presents every tick from show start.
+Both deterministic ROMs produced the same 265 frames at ticks 110–374 (`9eddb526`) and the same final screenshot.
+Compare the logs with `python3 gba/tools/speedtable.py --compare BEFORE AFTER`. Native tests compare every
+genre and pose against the direct painter, in addition to the 576 original stage frames.
+
+The normal ROM grew by 840 bytes. Both builds used 236,612 bytes of EWRAM and 25,668 bytes of IWRAM,
+leaving 6,332 bytes of main stack. The concert's use of the existing 12,288-byte scene scratch rose from
+7,328 to 9,468 bytes. The next band measurement should isolate the remaining peak frames using the work log.
+Dreamland, Disco and the choir peak still need their own 33 ms checks.

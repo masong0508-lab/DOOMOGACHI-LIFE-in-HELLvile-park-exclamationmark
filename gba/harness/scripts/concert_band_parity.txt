@@ -1,0 +1,19 @@
+# Compare PSLICE_DET=1 ROMs with the same draw history and portrait work.
+# Same band and setup keys as concert_profile.txt. Present every tick from
+# the start of the show so the kept LED wall has the same history too.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene CONCERT -6013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press DOWN
+press DOWN
+press RIGHT
+wait 4
+press A
+vhash-seq 265 concert band from start
+shot concert_band
