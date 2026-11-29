@@ -2,6 +2,26 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Talk, card recovery and household presence, 2026-11-29 (Chicago)
+
+GBA Talk now skips absent panel IDs during routing. The same normal-ROM
+dialogue window improves from 31.9 to 30.5 ms mean work and 27.8 to 28.0 drawn
+FPS; the menu stays at 30 FPS. All 523 deterministic replay frames match pixel
+for pixel, with unchanged RAM and stack reserves. The 90.8 ms startup peak and
+the remaining sustained-30-FPS gap are still open. [GBA evidence](docs/GBA.md#november-29-talk-panel-traversal)
+
+PS2 now recovers from a failed card-status sync on the next successful poll
+without requiring reinsertion. The failed operation still starts no write;
+actual removal/unformatted results still invalidate readiness. The 97-check
+libmc fixture and 4,002 journal checks pass. [Card transport](ps2/README.md#ps2-2-memory-card-persistence)
+
+Hoof has authorized, replay-safe departure and return commands. They preserve
+home membership, employment, needs, control and daily activity history while
+updating rehearsal availability and next-day household participation. The
+existing wire formats persist the change. All 15 native prototype suites pass
+41,458 checks; a playable console sequel remains a separate milestone.
+[Household commands](sequel/prototype/README.md#coherent-world-commands)
+
 ## Port parity and household recovery, 2026-11-29 (Chicago)
 
 Direct, verified updates to `main` continue. The PS1 combat collector rejects

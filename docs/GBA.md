@@ -1,4 +1,4 @@
-# BOREagotchi LIFE! on the Game Boy Advance
+# BOREagotchi TIME! in HELLVILE PARK... on the Game Boy Advance
 
 The `gba/` module is a real GBA ROM running the shared C99 core
 (`core/`). It implements every function of `core/include/doomo/platform.h`
@@ -12,6 +12,50 @@ the performance work.
 Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
+
+### November 29 Talk panel traversal
+
+The retained-panel router now visits only IDs present in its shown mask, in
+the same ascending order. Talk's people strip alone previously scanned 13 bit
+positions; it now visits one panel. The dialogue, text and people mask visits
+three panels instead of scanning 13 positions. A bounded 16-bit search avoids
+an ARM7 helper call and adds no runtime buffers or table fields.
+
+Measured against `9ebd18ab` with Ubuntu Noble ARM GCC 13.2.1, newlib 4.4 and
+mGBA 0.10.5. The locally rebuilt baseline ROM exactly matches the previously
+delivered GBA SHA-256. `make -C gba test-talk` uses the normal game ROM and the
+same seed, input sequence and windows on both revisions.
+
+| Normal game window | Drawn FPS before / after | Mean work before / after | Peak work before / after |
+| --- | ---: | ---: | ---: |
+| In-house menu, 90 ticks | 30.0 / 30.0 | 20.3 / 20.3 ms | 21.1 / 21.1 ms |
+| Reply startup, 19 ticks | 23.1 / 23.7 | 36.6 / 37.2 ms | 90.8 / 90.8 ms |
+| Dialogue, 90 ticks | 27.8 / 28.0 | 31.9 / 30.5 ms | 46.0 / 45.3 ms |
+
+The dialogue window does less work, but sustained 30 FPS remains open. The
+startup work peak is unchanged, and its mean is slightly higher. The separate
+8-million-instruction profiles report 18/37 to 13/40 slow reply frames and
+11/48 to 3/50 slow dialogue frames; these cover different frame counts and
+must not be treated as identical-duration samples.
+
+For image parity, build each revision with `PSLICE_DET=1` and run
+`gba/harness/scripts/talk_visit_parity.txt` against a fresh save. The script
+draws and hashes every tick from title setup through greeting, menu, the held
+and released reply press, and dialogue. All 523 frames in 30 windows match;
+decoded screenshot comparison verifies 20,083,200 identical pixels. An initial
+comparison omitted button-press ticks and differed on one portrait frame;
+including every input tick removes that timing-dependent gap in the test.
+Use the normal ROM for performance; deterministic slice scheduling and forced
+drawing are verification settings only.
+
+The new host fixture compiles actual `gba/src/panel.c` against two simulated
+VRAM pages. It checks all 65,535 nonzero masks, clipping, holes, spoil/restore,
+page flips, serial rollover, nesting and the special draw modes, including
+422,400 pixel comparisons under ASan/UBSan. The fixture is a required CI gate.
+IWRAM remains 25,668 bytes, EWRAM 236,612 bytes, main-stack reserve 6,332 bytes
+and observed Talk high-water 4,272 bytes. The 3D overlay still has 116 bytes
+free. Linked ROM size grows by 184 bytes; the distributed ROM remains 32 MiB.
+[Measurements and ROM hashes](benchmarks/gba-talk-panels-2026-11-29.json)
 
 ### November 29 four-port integration
 

@@ -90,6 +90,13 @@ jobs:
           sudo sysctl -w vm.mmap_rnd_bits=28
           make -C core test SAN=1 BUILD=build-san -j"$(nproc)"
 
+      - name: GBA retained-panel routing and page-copy parity on the host
+        run: |
+          gcc -std=c99 -O2 -Wall -Wextra -Werror \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Icore/include -Igba/src gba/tests/panel_route_test.c -o /tmp/gba-panel-test
+          /tmp/gba-panel-test
+
       - name: Cross-compile check (gcc + arm-none-eabi + mipsel + sh-elf, -Werror)
         env:
           PSN00BSDK_INCLUDE: ${{ github.workspace }}/.psn00bsdk-headers/libpsn00b/include

@@ -1,0 +1,62 @@
+# Compare old/new PSLICE_DET=1 ROMs with the same script and separate fresh saves.
+# vhash-seq draws every logic tick; normal ROMs remain the performance reference.
+# Draw/hash every tick after entering TITLE, including every held/released input.
+wait 30
+expect-log doomo: init
+seed 18
+sync on 61
+scene TITLE
+vhash-seq 10 setup_1
+push HOME 3
+vhash-seq 20 setup_2
+down B
+vhash-seq 2 input_3_held
+release B
+vhash-seq 2 input_3_released
+vhash-seq 20 setup_4
+expect-scene TITLE
+push HOME 3
+vhash-seq 60 setup_5
+down DOWN
+vhash-seq 24 move_6_held
+release DOWN
+vhash-seq 1 move_6_released
+down LEFT
+vhash-seq 14 move_7_held
+release LEFT
+vhash-seq 1 move_7_released
+down A
+vhash-seq 2 input_8_held
+release A
+vhash-seq 2 input_8_released
+vhash-seq 30 greeting_open
+expect-scene DIALOG
+down A
+vhash-seq 2 input_9_held
+release A
+vhash-seq 2 input_9_released
+vhash-seq 30 greeting_first
+down A
+vhash-seq 2 input_10_held
+release A
+vhash-seq 2 input_10_released
+vhash-seq 30 greeting_next
+down A
+vhash-seq 2 input_11_held
+release A
+vhash-seq 2 input_11_released
+vhash-seq 30 greeting_last
+down A
+vhash-seq 2 input_12_held
+release A
+vhash-seq 2 input_12_released
+vhash-seq 30 menu_enter
+expect-scene TALK
+vhash-seq 90 menu_steady
+down A
+vhash-seq 2 reply_pressed
+release A
+vhash-seq 2 reply_released
+vhash-seq 15 reply_startup
+expect-scene DIALOG
+vhash-seq 90 dialogue_steady

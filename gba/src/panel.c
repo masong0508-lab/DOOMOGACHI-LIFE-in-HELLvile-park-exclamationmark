@@ -72,6 +72,17 @@ int32_t pn_box[4];
 static int clipx(int v) { return v < 0 ? 0 : v > SCREEN_W ? SCREEN_W : v; }
 static int clipy(int v) { return v < 0 ? 0 : v > SCREEN_H ? SCREEN_H : v; }
 
+/* Lowest shown ID, for a nonzero 16-bit mask. ARM7 has no CTZ instruction:
+ * bound the search without a helper call, lookup table or runtime storage. */
+static inline unsigned first_shown(unsigned m)
+{
+    unsigned id = 0;
+    if (!(m & 255u)) { m >>= 8; id += 8; }
+    if (!(m & 15u)) { m >>= 4; id += 4; }
+    if (!(m & 3u)) { m >>= 2; id += 2; }
+    return id + ((m & 1u) == 0);
+}
+
 /* ---- the rect list ---------------------------------------------------- */
 /* drop panel i's rects from the pool (the panels after it move down) */
 static void pool_free(int id)
@@ -118,12 +129,12 @@ static void box_screen(void)
 /* the shown panels' bounding box (none: an empty box) */
 static void box_shown(void)
 {
-    int i, x0 = SCREEN_W, y0 = SCREEN_H, x1 = 0, y1 = 0;
+    int x0 = SCREEN_W, y0 = SCREEN_H, x1 = 0, y1 = 0;
     unsigned m;
-    /* (C3) only the shown panels' bits are walked: the loop stops after the highest */
-    for (i = 0, m = shown; m; i++, m >>= 1) {
-        const Pn *p = &pn[i];
-        if (!(m & 1u) || (p->flags & PN_SPOILED)) continue;
+    /* Visit shown panels in ascending order without scanning absent IDs. */
+    for (m = shown; m; m &= m - 1u) {
+        const Pn *p = &pn[first_shown(m)];
+        if (p->flags & PN_SPOILED) continue;
         x0 = DOOMO_MIN(x0, clipx(p->x)); y0 = DOOMO_MIN(y0, clipy(p->y));
         x1 = DOOMO_MAX(x1, clipx(p->x + p->w)); y1 = DOOMO_MAX(y1, clipy(p->y + p->h));
     }
@@ -143,10 +154,12 @@ void pn_route(int x0, int y0, int x1, int y1)
     int i, spoil = 0;
     unsigned m;
     if (x1 <= pn_box[0] || x0 >= pn_box[2] || y1 <= pn_box[1] || y0 >= pn_box[3]) return;
-    /* drawn over a panel shown earlier on this frame: not kept next frame (C3: only the shown bits are walked) */
-    for (i = 0, m = shown; m; i++, m >>= 1) {
+    /* Drawn over an earlier panel: not kept next frame. Sparse Talk masks
+     * must not scan every absent ID below the people/menu strips. */
+    for (m = shown; m; m &= m - 1u) {
+        i = (int)first_shown(m);
         Pn *p = &pn[i];
-        if (!(m & 1u) || i == cap || i == put || (p->flags & PN_SPOILED)) continue;
+        if (i == cap || i == put || (p->flags & PN_SPOILED)) continue;
         if (x1 <= p->x || x0 >= p->x + p->w || y1 <= p->y || y0 >= p->y + p->h) continue;
         if (x0 >= p->hx0 && x1 <= p->hx1 && y0 >= p->hy0 && y1 <= p->hy1) continue;
         p->flags |= PN_SPOILED;

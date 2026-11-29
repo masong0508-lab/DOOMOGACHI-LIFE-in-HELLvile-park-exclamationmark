@@ -1,0 +1,102 @@
+{
+  "baseline_commit": "9ebd18aba7bf783db8fe11dac1700c387d48d6d2",
+  "date": "2026-11-29",
+  "timezone": "America/Chicago",
+  "compiler": "GNU Arm Embedded 13.2.1 20231009 (Ubuntu Noble)",
+  "newlib": "4.4.0.20231231",
+  "emulator": "mGBA 0.10.5",
+  "commands": [
+    "make -C gba test-talk",
+    "make -C gba profile-talk"
+  ],
+  "normal_roms": {
+    "baseline": {
+      "bytes": 33554432,
+      "sha256": "192e3692e6b97640e02b17d2ac14128f881a304ef3a866dd53f12beb630b3239"
+    },
+    "candidate": {
+      "bytes": 33554432,
+      "sha256": "8182e72f406b746e7a14802dafabbb65089735cc68e380b2e8e65f5578049f0c"
+    }
+  },
+  "fixed_windows": {
+    "talk visit menu": {
+      "baseline": {
+        "logic_tps": 30.0,
+        "drawn_fps": 30.0,
+        "work_avg_ms": 20.3,
+        "work_max_ms": 21.1,
+        "logic_ticks": 90,
+        "video_frames": 180
+      },
+      "candidate": {
+        "logic_tps": 30.0,
+        "drawn_fps": 30.0,
+        "work_avg_ms": 20.3,
+        "work_max_ms": 21.1,
+        "logic_ticks": 90,
+        "video_frames": 180
+      }
+    },
+    "visit reply startup": {
+      "baseline": {
+        "logic_tps": 29.2,
+        "drawn_fps": 23.1,
+        "work_avg_ms": 36.6,
+        "work_max_ms": 90.8,
+        "logic_ticks": 19,
+        "video_frames": 39
+      },
+      "candidate": {
+        "logic_tps": 30.0,
+        "drawn_fps": 23.7,
+        "work_avg_ms": 37.2,
+        "work_max_ms": 90.8,
+        "logic_ticks": 19,
+        "video_frames": 38
+      }
+    },
+    "talk visit dialogue": {
+      "baseline": {
+        "logic_tps": 30.2,
+        "drawn_fps": 27.8,
+        "work_avg_ms": 31.9,
+        "work_max_ms": 46.0,
+        "logic_ticks": 90,
+        "video_frames": 179
+      },
+      "candidate": {
+        "logic_tps": 30.0,
+        "drawn_fps": 28.0,
+        "work_avg_ms": 30.5,
+        "work_max_ms": 45.3,
+        "logic_ticks": 90,
+        "video_frames": 180
+      }
+    }
+  },
+  "parity": {
+    "frames": 523,
+    "pixels": 20083200,
+    "different_frames": [],
+    "identical_sequences": true,
+    "sequences": 30,
+    "deterministic_rom": true,
+    "script": "gba/harness/scripts/talk_visit_parity.txt"
+  },
+  "unchanged_memory": {
+    "iwram_used": 25668,
+    "ewram_used": 236612,
+    "main_stack_reserve": 6332,
+    "main_stack_gate": 6144,
+    "main_stack_observed_high_water": 4272,
+    "overlay_slot": 10304,
+    "overlay_3d_free": 116
+  },
+  "limits": [
+    "The normal-ROM startup work peak remains 90.8 ms.",
+    "Dialogue remains below the sustained 30 FPS goal.",
+    "Eight-million-instruction profiles cover different frame counts and are not identical-duration windows.",
+    "PSLICE_DET=1 and forced drawing are only for parity; performance uses the normal game ROM."
+  ]
+}
