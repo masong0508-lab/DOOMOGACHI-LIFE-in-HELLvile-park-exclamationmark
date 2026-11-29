@@ -75,6 +75,7 @@ typedef union LibWingData {
         uint8_t  prev_song, playing, played_n, sfx_n;
         uint32_t played;                      /* songs played this session  */
         uint32_t sfx_played[2];
+        uint32_t favorite_ticks[SONG_BOOK_SIZE];
         uint16_t play_t;                      /* ticks since PLAY           */
         uint8_t  last_sfx;
         uint8_t  spin;

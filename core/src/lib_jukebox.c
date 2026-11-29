@@ -9,6 +9,7 @@
  * music that was playing comes back when you leave.
  */
 #include "lib_int.h"
+#include "doomo/song_ext.h"
 
 #define J (lib_w.juke)
 enum { TAB_SONGS, TAB_SFX, N_TABS };
@@ -59,11 +60,33 @@ int lib_jukebox_pct(void)
 
 static int sfx_tab(void) { return lib_b.tab == TAB_SFX; }
 
+/* Only an Advanced favorite needs this extra part of the scene arena.
+ * The player holds a pointer to the decoded page until playback stops. */
+typedef struct JukeboxScratch {
+    LibWingData wing;
+    SongExt arrangement;
+} JukeboxScratch;
+DOOMO_STATIC_ASSERT(sizeof(JukeboxScratch) <= DOOMO_SCENE_SCRATCH, jukebox_arrangement_fits);
+
+static const SongExt *load_arrangement(int slot)
+{
+    JukeboxScratch *scratch;
+    if (!songx_book_has(slot)) return NULL;
+    scratch = scene_scratch(LIB_SCRATCH_TAG, sizeof(JukeboxScratch));
+    if (!songx_book_get(slot, &doomo_song_book[slot], &scratch->arrangement)) return NULL;
+    return &scratch->arrangement;
+}
+
+static int is_favorite(int slot)
+{
+    return (doomo_song_book[slot].flags & (SONGF_VALID | SONGF_FAVORITE)) == (SONGF_VALID | SONGF_FAVORITE);
+}
+
 static int favorite_count(void)
 {
     int i, n = 0;
     for (i = 0; i < SONG_BOOK_SIZE; i++)
-        if ((doomo_song_book[i].flags & (SONGF_VALID | SONGF_FAVORITE)) == (SONGF_VALID | SONGF_FAVORITE)) n++;
+        if (is_favorite(i)) n++;
     return n;
 }
 
@@ -71,7 +94,7 @@ static int favorite_slot(int n)
 {
     int i;
     for (i = 0; i < SONG_BOOK_SIZE; i++)
-        if ((doomo_song_book[i].flags & (SONGF_VALID | SONGF_FAVORITE)) == (SONGF_VALID | SONGF_FAVORITE) && n-- == 0) return i;
+        if (is_favorite(i) && n-- == 0) return i;
     return -1;
 }
 
@@ -127,12 +150,21 @@ static uint8_t juke_pct;
 
 static void juke_enter(int arg)
 {
+    int i;
     lib_wing_enter(LIB_WING_JUKEBOX, arg);
     if (lib_b.tab >= N_TABS) lib_b.tab = 0;
     J.prev_song = (uint8_t)audio_music_current();
     J.playing = 0;
     J.wave_for = -1;
     juke_pct = (uint8_t)lib_jukebox_pct();
+    /* Browsing another page during playback must leave the sounding arrangement intact. */
+    for (i = 0; i < SONG_BOOK_SIZE; i++) {
+        const DoomoSong *s = &doomo_song_book[i];
+        if (is_favorite(i)) {
+            const SongExt *x = load_arrangement(i);
+            J.favorite_ticks[i] = x ? songx_ticks(s, x) : song_length_ticks(s);
+        }
+    }
     rebuild();
     /* start on the song that is playing */
     if (!sfx_tab() && J.prev_song > SONG_NONE && J.prev_song < SONG_COUNT) {
@@ -143,8 +175,8 @@ static void juke_enter(int arg)
 
 static void juke_leave(void)
 {
+    if (song_playing()) song_stop();
     if (scene_scratch_mine(LIB_SCRATCH_TAG)) {
-        if (song_playing()) song_stop();
         audio_music(J.prev_song);
     }
 }
@@ -171,7 +203,7 @@ static void play_selected(void)
         audio_music(SONG_NONE);
         if (slot < 0 || slot >= SONG_BOOK_SIZE || !(doomo_song_book[slot].flags & SONGF_VALID)) return;
         song_mixer_set(0, -1);
-        song_play(&doomo_song_book[slot], -1);
+        song_play_ext(&doomo_song_book[slot], load_arrangement(slot), -1);
     } else audio_music(e);
     J.playing = (uint8_t)e;
     J.play_t = 0;
@@ -349,7 +381,7 @@ static void song_panel(int x, int y, int w, int h)
                        st->accent, PAL_BLACK);
         ty += 11;
         if (ok) {
-            uint32_t len = custom ? song_length_ticks(custom) : audio_song_length(e);
+            uint32_t len = custom ? J.favorite_ticks[custom_slot(e)] : audio_song_length(e);
             uint32_t at = J.playing == e ? (custom ? song_pos_ticks() : audio_music_ticks()) % (len ? len : 1) : 0;
             doomo_snprintf(buf, sizeof(buf), "%d:%02d / %d:%02d", (int)(at / 30 / 60), (int)(at / 30 % 60),
                            (int)(len / 30 / 60), (int)(len / 30 % 60));

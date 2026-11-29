@@ -1,6 +1,7 @@
 /* test_library.c - the Grand Library (owner: library). */
 #include "test.h"
 #include "../src/lib_int.h"
+#include "doomo/song_ext.h"
 
 DOOMO_STATIC_ASSERT(sizeof(LibWingData) + sizeof(LibBrowse) <= 3072, library_bss_budget);
 
@@ -345,6 +346,44 @@ TEST(lib_jukebox_plays_and_restores_music)
     press(BTN_R);                                   /* sound effects */
     CHECK_EQ(lib_b.count, SFX_COUNT - 1);
     press(BTN_A);
+    press(BTN_B);
+    CHECK_EQ(audio_music_current(), SONG_SHOP);
+}
+
+TEST(lib_jukebox_plays_saved_arrangement_and_classic_favorites)
+{
+    DoomoSong *song = &doomo_song_book[0];
+    SongExt arrangement;
+    int i;
+    scene_set(&SCENE_LIBRARY, 0);
+    song_clear(song);
+    song->flags = SONGF_VALID | SONGF_FAVORITE;
+    song->bpm = 120;
+    song->order_len = 1;
+    song->order[0] = 0;
+    doomo_song_book[1] = *song;                   /* same classic order, no Advanced page */
+    songx_init(&arrangement, song);
+    arrangement.sect[0].npat = 2;
+    arrangement.sect[0].pat[0] = 2;
+    arrangement.sect[0].pat[1] = 3;
+    CHECK(songx_book_put(0, song, &arrangement));
+    audio_music(SONG_SHOP);
+    scene_push(&SCENE_LIB_JUKEBOX, 0);
+    tick(0);
+    CHECK_EQ(lib_w.juke.favorite_ticks[0], 240); /* eight seconds at 120 bpm */
+    CHECK_EQ(lib_w.juke.favorite_ticks[1], 120);
+    for (i = SONG_SHOP - 1; i < SONG_COUNT - 1; i++) press(BTN_DOWN);
+    press(BTN_A);
+    CHECK_EQ(song_pos_pattern(), 2);
+    press(BTN_DOWN);                             /* browsing the next song must leave this one playing */
+    for (i = 0; i < 120; i++) tick(0);
+    CHECK_EQ(song_pos_pattern(), 3);
+    for (i = 0; i < 120; i++) tick(0);
+    CHECK(!song_playing());
+    press(BTN_A);
+    CHECK_EQ(song_pos_pattern(), 0);
+    for (i = 0; i < 120; i++) tick(0);
+    CHECK(!song_playing());
     press(BTN_B);
     CHECK_EQ(audio_music_current(), SONG_SHOP);
 }
