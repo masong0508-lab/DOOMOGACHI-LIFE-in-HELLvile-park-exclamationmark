@@ -480,6 +480,16 @@ jobs:
             -Icore/include ps1/harness/memcard_erase_test.c -o /tmp/ps1-erase-host-test
           /tmp/ps1-erase-host-test
 
+      - name: PS1 combat collector boundaries, stable order, and discarded work
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
+            -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer \
+            -DDOOMO_PLATFORM_PS1=1 -Icore/include -Icore/src \
+            ps1/tests/combat_cull_test.c core/src/fixmath.c core/src/fixmath_table.c \
+            core/gen/map_bone_cathedral.c core/gen/map_graveyard_shift.c \
+            -Wl,--gc-sections -Wl,--wrap=fx_dist -o /tmp/ps1-combat-cull-test
+          /tmp/ps1-combat-cull-test
+
       - name: Build and check the full game disc (preset ps1, Talk included)
         working-directory: ps1
         run: |

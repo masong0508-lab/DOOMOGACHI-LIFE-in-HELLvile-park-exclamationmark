@@ -1348,6 +1348,32 @@ back, grow, second slot, erase: `memcard selftest: PASS`).
 
 ## 12. Performance
 
+### Conservative combat collection, November 29, 2026
+
+The PS1 collector now rejects an actor outside the existing 30-cell radius
+on either axis before projection and `fx_dist`. The exact radial test and
+stable insertion sort remain. Comparisons are strict: an actor at the radius,
+including `(radius, 1)` in raw fixed-point coordinates, can still survive the
+rounded distance test. No actor capacity, map, artwork or static buffer changes.
+
+The actual PS1-selected collector runs in `ps1/tests/combat_cull_test.c` with
+real fixed-point math. Its old/new renderer-input transcripts match across
+308 deterministic frames: axis and rounding boundaries, stable ties, missing
+images, the billboard cap, third-person bodies, flash/thermal flags, seeded
+layouts and two map-placement fixtures. The regression has 510 passing checks
+under ASan/UBSan. The unchanged source fails 12 discarded-work assertions.
+
+| Initial-placement host fixture | Previous distance calls | Current calls | Billboards, both versions |
+|---|---:|---:|---:|
+| Bone Cathedral | 79 | 52 | 43 |
+| Graveyard Shift | 80 | 48 | 41 |
+
+These fixtures use authored thing positions and the initial eye, with controlled
+image callbacks. They measure collection work, not live gameplay FPS. The
+existing console timing and 73,728-byte stack-headroom gates still apply.
+
+### Existing console measurements
+
 Measured in PCSX-Redux (interpreter-accurate timing that is roughly
 1.5-2x slower than a real console for CPU-bound code; GPU time is not the
 limit anywhere). 30 fps is the cap (30 Hz logic).

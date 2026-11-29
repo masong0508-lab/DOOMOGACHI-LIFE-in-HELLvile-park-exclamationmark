@@ -2023,6 +2023,10 @@ static void combat_view_sprites(DoomoView3D *v)
             fix16 rx, ry, depth, dd;
             if (!(a->flags & AF_USED)) continue;
             rx = a->x - ex; ry = a->y - ey;
+            /* An axis beyond the radius cannot pass the rounded radial test.
+             * Keep equality: (radius, 1) still rounds down to the radius. */
+            if (rx > INT2FIX(30 * CELLU) || rx < -INT2FIX(30 * CELLU) ||
+                ry > INT2FIX(30 * CELLU) || ry < -INT2FIX(30 * CELLU)) continue;
             depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
             if (depth < -INT2FIX(48)) continue;
             dd = fx_dist(rx, ry);
