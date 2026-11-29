@@ -33,7 +33,7 @@ int main(void)
         m->health = 100; m->energy = m->hunger = m->social = 80;
     }
     w.home.count = 5;
-    w.home.members[1].flags &= (uint8_t)~HOOF_HOME_PRESENT; /* Bass is away. */
+    CHECK(hoof_world_presence(&w, r, 5, 21, 1, 0, 1)); /* Bass departs. */
     CHECK(hoof_world_encode(&w, r, 5, wire, sizeof wire));
     CHECK(hoof_world_decode(&loaded, restored, 5, wire, sizeof wire));
     CHECK(hoof_home_rehearsal(&loaded, restored, 5, band, 5, 0x1f, &present) && present == 0x1b);
@@ -54,16 +54,16 @@ int main(void)
     CHECK(hoof_world_encode(&loaded, restored, 5, after, sizeof after) && !memcmp(wire, after, sizeof wire));
 
     /* Switching actors does not recast a saved line. Returning home completes the duet. */
-    CHECK(hoof_world_select(&loaded, restored, 5, 90000, 1, HOOF_HOUSEHOLD, 0, 80, 1));
-    loaded.home.members[1].flags |= HOOF_HOME_PRESENT;
+    CHECK(hoof_world_select(&loaded, restored, 5, 90000, 2, HOOF_HOUSEHOLD, 0, 80, 1));
+    CHECK(hoof_world_presence(&loaded, restored, 5, 21, 3, 1, 1));
     CHECK(hoof_home_rehearsal(&loaded, restored, 5, cast, SONG_SINGERS, assigned, &present) && present == 0x24);
     CHECK(hoof_home_rehearsal(&loaded, restored, 5, band, 5, 0x1f, &present) && present == 0x1f);
-    CHECK(hoof_world_death(&loaded, restored, 5, 70000, 2, 1));
+    CHECK(hoof_world_death(&loaded, restored, 5, 70000, 4, 1));
     CHECK(hoof_world_encode(&loaded, restored, 5, after, sizeof after));
     CHECK(hoof_world_decode(&w, r, 5, after, sizeof after));
     CHECK(hoof_home_rehearsal(&w, r, 5, cast, SONG_SINGERS, assigned, &present) && present == 0x04);
     CHECK(hoof_home_rehearsal(&w, r, 5, band, 5, 0x1f, &present) && present == 0x1d);
-    CHECK(w.campaign.life.left == 100 && w.campaign.life.actor == 90000 && w.campaign.serial == 2);
+    CHECK(w.campaign.life.left == 100 && w.campaign.life.actor == 90000 && w.campaign.serial == 4);
 
     cast[31] = 90000;
     CHECK(hoof_home_rehearsal(&w, r, 5, cast, 32, UINT32_C(1) << 31, &present) && present == UINT32_C(1) << 31);

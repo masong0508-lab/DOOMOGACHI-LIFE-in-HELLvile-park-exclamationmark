@@ -137,3 +137,20 @@ int hoof_world_move(HoofWorld *w, HoofResident *r, size_t cap,
     r[person - r] = target; w->home = home; w->campaign.serial = event;
     return 1;
 }
+
+int hoof_world_presence(HoofWorld *w, HoofResident *r, size_t cap,
+                        uint32_t id, uint32_t event, int present, int authorized)
+{
+    HoofHomeMember *member;
+    int index;
+    if ((present != 0 && present != 1) || !command(w, r, cap, event, authorized) ||
+        w->campaign.life.pending) return 0;
+    index = home_index(&w->home, id);
+    if (index < 0) return 0; /* World validation guarantees a living resident. */
+    member = &w->home.members[index];
+    if (((member->flags & HOOF_HOME_PRESENT) != 0) == present) return 0;
+    if (present) member->flags |= HOOF_HOME_PRESENT;
+    else member->flags &= (uint8_t)~HOOF_HOME_PRESENT;
+    w->campaign.serial = event;
+    return 1;
+}

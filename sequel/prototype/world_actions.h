@@ -23,4 +23,9 @@ HoofAgeResult hoof_world_year(HoofWorld *world, HoofResident *roster, size_t cap
 int hoof_world_move(HoofWorld *world, HoofResident *roster, size_t capacity,
                     uint32_t id, uint32_t household, uint32_t event,
                     unsigned flags, unsigned wage_skill, int authorized);
+/* Authorized departure/return of an existing living home member. present is
+ * exactly 0 or 1. Preserve residence, job, needs, control and the last daily
+ * action/peer; the next household day replaces that historical activity. */
+int hoof_world_presence(HoofWorld *world, HoofResident *roster, size_t capacity,
+                        uint32_t id, uint32_t event, int present, int authorized);
 #endif

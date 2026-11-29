@@ -121,6 +121,7 @@ static void mortality(void)
     before = w; memcpy(people, r, sizeof r);
     CHECK(!hoof_world_death(&w, r, CAP, 70000, 14, 1));
     CHECK(!hoof_world_move(&w, r, CAP, 70000, 9, 14, 0, 0, 1));
+    CHECK(!hoof_world_presence(&w, r, CAP, 70000, 14, 0, 1));
     CHECK(hoof_world_year(&w, r, CAP, 70000, 6, 14, 0, 0, 0, 1) == HOOF_AGE_REJECTED);
     unchanged(&w, r, &before, people);
     CHECK(hoof_world_select(&w, r, CAP, 70000, 14, HOOF_DESCENDANT, 50, 90, 1));
@@ -196,6 +197,67 @@ static void membership(void)
     checkpoint(&w, r);
 }
 
+static void presence(void)
+{
+    HoofWorld w, before, expected, loaded = {0};
+    HoofResident r[CAP], people[CAP], restored[CAP] = {0};
+    uint8_t wire[WIRE];
+    uint32_t present = 0;
+    const uint32_t cast[] = {0, 20, 70000};
+    fixture(&w, r); w.generation = 7;
+    before = w; memcpy(people, r, sizeof r);
+    CHECK(hoof_world_presence(&w, r, CAP, 20, 11, 0, 1));
+    expected = before;
+    expected.home.members[1].flags = HOOF_HOME_ADULT | HOOF_HOME_JOB;
+    expected.campaign.serial = 11;
+    unchanged(&w, r, &expected, people);
+    /* The completed social activity remains history, including both peers. */
+    CHECK(w.home.members[0].peer == 20 && w.home.members[1].peer == 0);
+    CHECK(w.home.members[1].action == HOOF_HOME_SOCIAL && r[1].household == 7);
+    CHECK(hoof_home_rehearsal(&w, r, CAP, cast, 3, 7, &present) && present == 5);
+    CHECK(hoof_world_encode(&w, r, CAP, wire, hoof_world_size(w.count)));
+    CHECK(hoof_world_decode(&loaded, restored, CAP, wire, hoof_world_size(w.count)));
+    CHECK(loaded.home.members[1].flags == (HOOF_HOME_ADULT | HOOF_HOME_JOB));
+    CHECK(loaded.campaign.serial == 11 && loaded.generation == 7);
+    CHECK(hoof_home_day(&loaded.home, &loaded.campaign, 7, HOOF_PROJECTS));
+    CHECK(loaded.home.members[1].action == HOOF_HOME_AWAY);
+    CHECK(loaded.home.members[1].hunger == 67 && loaded.home.members[1].energy == 58);
+    CHECK(loaded.home.members[1].social == 64 && loaded.home.members[1].health == 91);
+    CHECK(loaded.home.members[0].peer == HOOF_NONE && loaded.home.members[1].peer == HOOF_NONE);
+    CHECK(hoof_world_presence(&loaded, restored, CAP, 20, 12, 1, 1));
+    CHECK(loaded.home.members[1].action == HOOF_HOME_AWAY); /* Yesterday's history. */
+    CHECK(hoof_home_rehearsal(&loaded, restored, CAP, cast, 3, 7, &present) && present == 7);
+    CHECK(hoof_home_day(&loaded.home, &loaded.campaign, 8, HOOF_PROJECTS));
+    CHECK(loaded.home.members[1].action == HOOF_HOME_WORK);
+    CHECK(loaded.home.members[1].hunger == 55 && loaded.home.members[1].energy == 30);
+    CHECK(loaded.home.members[1].social == 56 && loaded.home.members[1].health == 91);
+    CHECK(loaded.home.members[1].wage_skill == 40 && restored[1].household == 7);
+    CHECK(loaded.campaign.life.actor == 0 && loaded.campaign.life.left == 100 && loaded.generation == 7);
+    checkpoint(&loaded, restored);
+
+    before = w; memcpy(people, r, sizeof r);
+    CHECK(!hoof_world_presence(&w, r, CAP, 20, 11, 1, 1)); /* Replayed event. */
+    CHECK(!hoof_world_presence(&w, r, CAP, 20, 12, 0, 1)); /* Already away. */
+    unchanged(&w, r, &before, people);
+    CHECK(hoof_world_presence(&w, r, CAP, 20, 12, 1, 1));
+    expected = before; expected.campaign.serial = 12;
+    expected.home.members[1].flags = HOOF_HOME_PRESENT | HOOF_HOME_ADULT | HOOF_HOME_JOB;
+    unchanged(&w, r, &expected, people);
+    checkpoint(&w, r);
+
+    /* Presence is not eligibility for player control: zero health is alive,
+     * and ID zero and a dependent still have ordinary authorized transitions. */
+    fixture(&w, r); w.home.members[0].health = 0;
+    w.home.members[0].flags = HOOF_HOME_PRESENT;
+    CHECK(hoof_world_presence(&w, r, CAP, 0, 11, 0, 1));
+    CHECK(hoof_world_presence(&w, r, CAP, 0, UINT32_MAX, 1, 1));
+    CHECK(w.home.members[0].flags == HOOF_HOME_PRESENT && w.home.members[0].health == 0);
+    before = w; memcpy(people, r, sizeof r);
+    CHECK(!hoof_world_presence(&w, r, CAP, 0, 0, 0, 1)); /* Serial cannot wrap. */
+    unchanged(&w, r, &before, people);
+    checkpoint(&w, r);
+}
+
 static void rejects(void)
 {
     HoofWorld w, before; HoofResident r[CAP], people[CAP];
@@ -218,6 +280,7 @@ static void rejects(void)
             CHECK(!hoof_world_select(&w, r, capacity, id, event, HOOF_HOUSEHOLD, 0, 90, allowed));
             CHECK(!hoof_world_death(&w, r, capacity, id, event, allowed));
             CHECK(!hoof_world_move(&w, r, capacity, id, 8, event, 0, 0, allowed));
+            CHECK(!hoof_world_presence(&w, r, capacity, id, event, 0, allowed));
             CHECK(hoof_world_year(&w, r, capacity, id, 6, event, 0, 0, 0, allowed) == HOOF_AGE_REJECTED);
         }
         unchanged(&w, r, &before, people);
@@ -239,6 +302,14 @@ static void rejects(void)
     CHECK(hoof_world_year(&w, r, CAP, 20, 6, 11, 0, 0, 2, 1) == HOOF_AGE_REJECTED);
     CHECK(!hoof_world_death(&w, r, CAP, HOOF_NONE, 11, 1));
     CHECK(!hoof_world_move(&w, r, CAP, 17, 7, 11, 0, 0, 1));
+    CHECK(!hoof_world_presence(NULL, r, CAP, 20, 11, 0, 1));
+    CHECK(!hoof_world_presence(&w, NULL, CAP, 20, 11, 0, 1));
+    CHECK(!hoof_world_presence(&w, r, CAP, 20, 11, -1, 1));
+    CHECK(!hoof_world_presence(&w, r, CAP, 20, 11, 2, 1));
+    CHECK(!hoof_world_presence(&w, r, CAP, 20, 11, 1, 1)); /* Already home. */
+    CHECK(!hoof_world_presence(&w, r, CAP, 90000, 11, 0, 1)); /* Other home. */
+    CHECK(!hoof_world_presence(&w, r, CAP, HOOF_NONE, 11, 0, 1));
+    CHECK(!hoof_world_presence(&w, r, CAP, 65556, 11, 0, 1)); /* Low bits match 20. */
     unchanged(&w, r, &before, people);
     while (w.home.count < HOOF_HOME_MAX) {
         uint32_t id = 100000 + w.home.count;
@@ -325,13 +396,14 @@ static void exhausted(void)
     CHECK(!hoof_world_select(&w, r, 100, 0, event, HOOF_CITIZEN, 0, 0, 1));
     CHECK(!hoof_world_death(&w, r, 100, 0, event, 1));
     CHECK(!hoof_world_move(&w, r, 100, 0, 0, event, 0, 0, 1));
+    CHECK(!hoof_world_presence(&w, r, 100, 0, event, 1, 1));
     CHECK(hoof_world_year(&w, r, 100, 0, 1, event, 0, 0, 0, 1) == HOOF_AGE_REJECTED);
     CHECK(!memcmp(&before, &w, sizeof w) && !memcmp(prior, r, sizeof r));
 }
 
 int main(void)
 {
-    selection(); mortality(); annual(); membership(); rejects(); recovery(); exhausted();
+    selection(); mortality(); annual(); membership(); presence(); rejects(); recovery(); exhausted();
     printf("World household commands: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

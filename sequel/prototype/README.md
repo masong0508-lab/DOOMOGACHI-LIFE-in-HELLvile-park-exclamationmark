@@ -170,9 +170,23 @@ references only, with `HOOF_NONE` meaning no assigned household. HFP1 does not
 store outside employment, so re-entry needs explicit current job settings.
 Moves do not transfer shared funds, food, materials, research or an estate.
 
+`hoof_world_presence` records an authorized departure or return for a living
+member of this home. It changes only the existing presence flag and campaign
+event serial. Membership, employment, personal needs, resources and player
+control remain intact. The last committed daily action and reciprocal social
+peer are history until the next household day replaces them. Away members keep
+their needs under the current scheduler; a return resumes their participation.
+Studio duet and Concert Hall band availability use the same presence state.
+Fresh events, strict boolean presence and actual changes are required; invalid,
+unauthorized, stale, repeated and pending-succession commands do not mutate state.
+The 844-check world-command suite covers departure, checkpoint reload, a day
+away, return to work, ID zero, incapacitated members and event overflow. The
+30-check rehearsal suite now uses public commands for both departure and return.
+All 15 strict C99/UBSan suites pass 41,458 checks. HFW1 and HFH1 are unchanged.
+
 All commands validate joins at event boundaries, stage a fixed amount of state,
 and leave the world and entire roster untouched on rejection. Pending succession
-blocks moves, additional deaths and annual work; only authorized successor
+blocks presence changes, moves, additional deaths and annual work; only authorized successor
 selection can resume it. `hoof_world_valid` accepts generation zero before the
 first save. Commands preserve generation; only a verified journal write advances
 it. HFW1 still requires a positive encoded generation. All buffers must be
