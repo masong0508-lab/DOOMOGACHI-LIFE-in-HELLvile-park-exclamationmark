@@ -4,10 +4,18 @@ on:
   push:
     paths:
       - 'sequel/prototype/**'
+      - 'core/include/**'
+      - 'core/src/song_player.c'
+      - 'core/src/song_ext.c'
+      - 'core/src/concert_int.h'
       - '.github/workflows/hoof-prototype.yml'
   pull_request:
     paths:
       - 'sequel/prototype/**'
+      - 'core/include/**'
+      - 'core/src/song_player.c'
+      - 'core/src/song_ext.c'
+      - 'core/src/concert_int.h'
       - '.github/workflows/hoof-prototype.yml'
   workflow_dispatch:
 permissions:
@@ -46,3 +54,5 @@ jobs:
           /tmp/hoof-world
           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_journal.c world.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world_journal.c -o /tmp/hoof-world-journal
           /tmp/hoof-world-journal
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -I../../core/include -I../../core/src rehearsal.c world.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c ../../core/src/song_player.c ../../core/src/song_ext.c test_rehearsal.c -o /tmp/hoof-rehearsal
+          /tmp/hoof-rehearsal

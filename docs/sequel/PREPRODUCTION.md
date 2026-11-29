@@ -210,6 +210,14 @@ Investigate anomalies through navigation puzzles, environmental restoration, soc
 ### Creation, construction and music
 Expand the citizen creator, household layouts, terrestrial settlement and landscaping first, then modular Parkship construction and landscaping as the campaign develops. Players can choose and decorate settlement plots, grow gardens and develop recreational facilities. Keep the Music Studio and jukebox; regional instruments and community performances can unlock new themes. Treat existing music and character assets as reusable only where provenance and rights permit.
 
+#### A household rehearsal on Earth
+
+The first game's Studio already sends an edited score to the Concert Hall and plays favorite songbook pages in the Library jukebox. A generated band has a lead plus guitar, bass, drums and keys. Studio choir lines address singer slots by bit, so a duet can use two nonadjacent slots. The original score stores 16-bit resident IDs and the sequel registry uses 32-bit person IDs. Keep that distinction when casting a score. [Studio plan](../design/STUDIO_PLAN.md) · [Song format](../../core/include/doomo/song.h) · [Concert casting](../../core/src/concert_song.c) · [Jukebox](../../core/src/lib_jukebox.c)
+
+The native rehearsal fixture checks which assigned parts can rehearse together at home. It uses the first game's Studio line mask, Concert band roles and an explicit cast of sequel person IDs. After reloading HFW1, an absent bassist still leaves the bass part open. A returning singer can join their original duet slot. Switching control keeps the same cast, and a deceased resident retains their identity without filling a part. This checks attendance. The score and cast are supplied by the fixture. [Rehearsal test](../../sequel/prototype/test_rehearsal.c)
+
+The first audible gate is one saved Studio score rehearsed at home, then performed at a community venue. Give its opening line to a soloist and the next line to a duet. Carry each assigned part, including empty slots, from the Studio preview to the concert and show who is singing as the line plays. Repeat with the band and check the four instruments against the same cast list. Save, change the active resident, restart and replay the same score from the jukebox. Before adding a music record to the journal, measure the space for the score, cast and any Advanced arrangement. A completed performance needs a stable event ID before it can award an unlock once across retries. The venue, playback, persistent score and event receipt are upcoming work.
+
 ## 5. Cross-port strategy
 
 Reuse first-game shared C99 systems and validated portability patterns as a starting point. Develop a distinct sequel project and content/save namespace when implementation is approved. Avoid copying unfinished platform-specific experiments indiscriminately.

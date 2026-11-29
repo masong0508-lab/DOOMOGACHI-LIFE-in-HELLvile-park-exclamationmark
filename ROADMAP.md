@@ -24,7 +24,7 @@ before redoing any of them; a zip without `.git` cannot tell.
 
 ### Done
 
-- **Sequel prototype (2026-11-29)** — The native world checkpoint restores one household, shared research, the life ledger and up to 1,000 resident records. Its two-bank host test recovers the earlier generation after an interrupted write. Console storage measurements are next. [Sequel milestone](docs/sequel/PREPRODUCTION.md#next-playable-milestone--bring-a-footprint-sample-home)
+- **Sequel prototype (2026-11-29)** — The native world checkpoint restores one household, shared research, the life ledger and up to 1,000 resident records. Its two-bank host test recovers the earlier generation after an interrupted write. A rehearsal test now resolves Studio choir lines and Concert Hall band parts against the restored household roster. Console storage measurements are next. [Sequel milestone](docs/sequel/PREPRODUCTION.md#next-playable-milestone--bring-a-footprint-sample-home)
 - **Return outings and shared performance (2026-11-23):** After a clear
   dated recall, Talk can open the invitation picker at the remembered
   venue. A resident can accept or decline through the usual dialogue.
