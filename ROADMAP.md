@@ -2,6 +2,16 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Household care and combat detours, 2026-11-28 (Chicago)
+
+The Family menu's **Spend time together** action now uses the same presence rule as group care. A member who is out, asleep or away helping, and the currently controlled avatar, receive a short explanation instead of unearned bond, social or disaster-care credit. At-home resident, ghost and pool-member care keep their existing feedback.
+
+Random disaster warnings skip the current away helper. A warned member stays available for care instead of leaving on a new helping trip; immediate help remains available. A trip already underway, including one restored from a save, still pays its normal reward if a story hook warns the helper before they return. Save fields, menu order and content remain unchanged.
+
+Chasing demons skip the target-angle calculation when their committed obstacle detour already supplies the movement heading. Across 24 native replays of the census movement inputs, each run advanced 130 live combat ticks on the expected map and camera. The change avoided 532 of 7,263 chase angle calls (7.3%), with matching frame and actor, AI, and RNG hashes. The crowded Mayhem input avoided 101 of 2,264 calls (4.5%). These are operation counts; the 30 fps goal and the measured console gaps remain open until fresh hardware/emulator measurements establish otherwise.
+
+[Design](docs/superpowers/specs/2026-11-28-family-care-combat-design.md) · [Implementation and verification](docs/superpowers/plans/2026-11-28-family-care-combat.md)
+
 ## Original game save and controller fixes, 2026-11-28 (Chicago)
 
 The owner has directed future verified updates straight to `main`. This integration retains the first-game history through `91bd4d6d` and the sequel history through `bec3930`, with the following original-game improvements:

@@ -5,6 +5,7 @@
 #include "doomo/doomo.h"
 #include "doomo/family.h"
 #include "doomo/items.h"
+#include "doomo/playas.h"
 #include "doomo/save.h"
 #include "doomo/scenes.h"
 #include "doomo/talk.h"
@@ -65,6 +66,142 @@ static void fam_frames(uint32_t b, int n)
 
 /* one press, then enough idle frames for a menu to finish opening or closing */
 static void fam_press(uint32_t b) { fam_frames(b, 1); fam_frames(0, 30); }
+
+static void spend_time_together(void)
+{
+    opt_set(OPT_TEXT_SPEED, 3);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_A);                    /* first household member */
+    fam_press(BTN_A);                    /* Spend time together */
+}
+
+static void expect_spend_time_refused(int id)
+{
+    const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? town_res(id) : NULL;
+    int bond = family_bond(id), social = r ? r->stat[STAT_SOCIAL] : 0;
+    int neglect = family_find(id)->flags & FAMILY_FL_NEGLECT;
+    UiDialogDebug dlg;
+    CHECK_EQ(family_find(id)->spare, 0);
+    spend_time_together();
+    CHECK_EQ(family_bond(id), bond);
+    if (r) CHECK_EQ(r->stat[STAT_SOCIAL], social);
+    CHECK_EQ(family_find(id)->flags & FAMILY_FL_NEGLECT, neglect);
+    CHECK_EQ(family_find(id)->spare, 0);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && dlg.text[0]);
+    CHECK_EQ(dlg.shown, strlen(dlg.text));  /* feedback fits on one page */
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_FAMILY);
+}
+
+static void check_spend_time_resident_unavailable(int activity, int avatar)
+{
+    const int id = 1;
+    test_reset();
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    if (avatar) {
+        playas_new_life_arm();
+        CHECK(playas_switch(id, PLAYAS_SWITCH_TAGIN));
+    }
+    town_res(id)->activity = activity;
+    town_res(id)->stat[STAT_SOCIAL] = 15;
+    expect_spend_time_refused(id);
+}
+
+static void check_spend_time_resident_refusal_sizes(int activity, int avatar)
+{
+    int w = nat_w, h = nat_h, wide;
+    for (wide = 0; wide < 2; wide++) {
+        nat_w = wide ? 320 : 240;
+        nat_h = wide ? 240 : 160;
+        check_spend_time_resident_unavailable(activity, avatar);
+    }
+    nat_w = w;
+    nat_h = h;
+}
+
+TEST(fp_family_spend_time_refuses_resident_at_beach)
+{
+    check_spend_time_resident_refusal_sizes(ACT_BEACH, 0);
+}
+
+TEST(fp_family_spend_time_refuses_sleeping_resident)
+{
+    check_spend_time_resident_refusal_sizes(ACT_SLEEPING, 0);
+}
+
+TEST(fp_family_spend_time_refuses_active_avatar)
+{
+    check_spend_time_resident_refusal_sizes(ACT_HOME, 1);
+}
+
+TEST(fp_family_spend_time_refuses_away_helper)
+{
+    int id;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Mochi", PRONOUN_THEY);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    family_bond_add(id, 2);
+    CHECK(family_away_start(id));
+    CHECK_EQ(family_loss_daily(), 0);
+    CHECK(family_find(id)->flags & FAMILY_FL_NEGLECT);
+    expect_spend_time_refused(id);
+}
+
+static void check_spend_time_resident_at_home(int status)
+{
+    const int id = 1;
+    int bond;
+    UiDialogDebug dlg;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(id)->status = status;
+    town_res(id)->activity = ACT_HOME;
+    town_res(id)->stat[STAT_SOCIAL] = 15;
+    bond = family_bond(id);
+    spend_time_together();
+    CHECK_EQ(family_bond(id), bond + 1);
+    CHECK_EQ(town_res(id)->stat[STAT_SOCIAL], 21);
+    CHECK_EQ(family_find(id)->spare, 1);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && dlg.text[0]);
+    if (status == RES_GHOST) CHECK(strstr(dlg.text, "Being dead is chill"));
+}
+
+TEST(fp_family_spend_time_cares_for_resident_at_home)
+{
+    check_spend_time_resident_at_home(RES_ALIVE);
+}
+
+TEST(fp_family_spend_time_cares_for_ghost_at_home)
+{
+    check_spend_time_resident_at_home(RES_GHOST);
+}
+
+TEST(fp_family_spend_time_cares_for_pool_member_at_home)
+{
+    int id, bond;
+    const char *toast;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Mochi", PRONOUN_THEY);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK_EQ(family_loss_daily(), 0);
+    CHECK(family_find(id)->flags & FAMILY_FL_NEGLECT);
+    bond = family_bond(id);
+    spend_time_together();
+    CHECK_EQ(family_bond(id), bond + 1);
+    CHECK_EQ(family_find(id)->flags & FAMILY_FL_NEGLECT, 0);
+    CHECK_EQ(family_find(id)->spare, 1);
+    toast = ui_toast_text(0);
+    CHECK(toast && strstr(toast, "A little love goes a long way."));
+}
 
 static void open_family_time(void)
 {

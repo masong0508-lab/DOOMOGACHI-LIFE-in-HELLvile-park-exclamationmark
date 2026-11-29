@@ -1213,9 +1213,10 @@ int family_disaster_daily(void)
         sim_news_push(msg);
         return 0;
     }
-    if (fam_n_ && sim_chance(4)) {                     /* a new one: never the avatar */
-        int cands[FAMILY_MAX], nc = 0;
-        for (i = 0; i < fam_n_; i++) if (fam_[i].id != playas_avatar()) cands[nc++] = i;
+    if (fam_n_ && sim_chance(4)) {
+        int cands[FAMILY_MAX], nc = 0, avatar = playas_avatar(), away = family_away_id();
+        for (i = 0; i < fam_n_; i++)
+            if (fam_[i].id != avatar && fam_[i].id != away) cands[nc++] = i;
         if (nc) family_disaster_start(FAMDIS_ILLNESS + sim_rand(FAMDIS_COUNT - 1), fam_[cands[sim_rand(nc)]].id);
     }
     return 0;
@@ -1347,11 +1348,17 @@ static int away_can_(const FamilyMember *m)
            (m->stage == LIFE_ADULT || m->stage == LIFE_ELDER || m->stage == LIFE_TEEN);
 }
 
+/* Keep a warned member home for care. A trip already underway can still return. */
+static int away_can_depart_(const FamilyMember *m)
+{
+    return m->id != family_disaster_target() && away_can_(m);
+}
+
 int family_away_start(int id)
 {
     int i = find_slot(id);
     char msg[NEWS_LEN];
-    if (away_on_ || !helper_ready_(i) || !away_can_(&fam_[i])) return 0;
+    if (away_on_ || !helper_ready_(i) || !away_can_depart_(&fam_[i])) return 0;
     away_on_ = 1;
     away_id_ = (uint16_t)id;
     if (will_ != FAMILY_WILL_SUBCONSCIOUS) {
@@ -1382,7 +1389,7 @@ int family_helper_count(int away)
 {
     int i, n = 0;
     for (i = 0; i < fam_n_; i++)
-        if (helper_ready_(i) && (!away || away_can_(&fam_[i]))) n++;
+        if (helper_ready_(i) && (!away || away_can_depart_(&fam_[i]))) n++;
     return n;
 }
 
@@ -1390,7 +1397,7 @@ int family_helper_pick(int away)
 {
     int cands[FAMILY_MAX], nc = 0, i;
     for (i = 0; i < fam_n_; i++)
-        if (helper_ready_(i) && (!away || away_can_(&fam_[i]))) cands[nc++] = i;
+        if (helper_ready_(i) && (!away || away_can_depart_(&fam_[i]))) cands[nc++] = i;
     return nc ? (int)fam_[cands[sim_rand(nc)]].id : -1;
 }
 
@@ -1398,7 +1405,7 @@ int family_help_call(int id)
 {
     int i = find_slot(id);
     if (!helper_ready_(i)) return 0;
-    if (away_can_(&fam_[i]) && !away_on_) return family_away_start(id);
+    if (!away_on_ && away_can_depart_(&fam_[i])) return family_away_start(id);
     return family_help_do(id) != 0;
 }
 
@@ -1414,7 +1421,7 @@ int family_help_daily(void)
         if (helper_ready_(i)) cands[nc++] = i;
     if (!nc || !sim_chance(pct[will_])) return 0;  /* no possible helper: no RNG draw */
     i = cands[sim_rand(nc)];
-    if (away_can_(&fam_[i])) { family_away_start(fam_[i].id); return 0; }   /* they come back tomorrow */
+    if (away_can_depart_(&fam_[i])) { family_away_start(fam_[i].id); return 0; }   /* they come back tomorrow */
     return family_help_do(fam_[i].id) != 0;
 }
 

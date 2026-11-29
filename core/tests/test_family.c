@@ -13,6 +13,7 @@
 #include "doomo/ui.h"
 #include "doomo/story.h"
 #include "doomo/ending.h"
+#include "../src/sim_int.h"
 #include "../src/story_int.h"
 
 static void fresh(void)
@@ -955,6 +956,127 @@ static void fresh_free_play(void)
     family_clear();
     family_loss_clear();
     family_loss_set(1);
+}
+
+static int add_adult_helper(void)
+{
+    int id = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    family_bond_add(id, 2);
+    return id;
+}
+
+TEST(family_random_disaster_skips_away_helper)
+{
+    int away, home;
+    fresh_free_play();
+    away = add_adult_helper();
+    CHECK(away >= FAMILY_POOL_FIRST);
+    CHECK(family_away_start(away));
+    sim_s.rng.s = 2;                         /* a warning roll, followed by candidate index zero */
+    CHECK_EQ(family_disaster_daily(), 0);
+    CHECK_EQ(family_disaster_pending(), FAMDIS_NONE);
+    home = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 6u, "Ben", PRONOUN_HE);
+    CHECK(home >= FAMILY_POOL_FIRST);
+    sim_s.rng.s = 2;
+    CHECK_EQ(family_disaster_daily(), 0);
+    CHECK_EQ(family_disaster_target(), home);
+    CHECK_EQ(family_away_id(), away);
+}
+
+TEST(family_warning_blocks_trip_until_rescued)
+{
+    int id;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_disaster_start(FAMDIS_ILLNESS, id));
+    CHECK(!family_away_start(id));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(!family_disaster_rescue(id + 1));
+    CHECK_EQ(family_disaster_target(), id);
+    CHECK(family_disaster_rescue(id));
+    CHECK_EQ(family_disaster_target(), -1);
+    CHECK(family_away_start(id));
+}
+
+TEST(family_warning_excludes_departures_from_helper_count)
+{
+    int id;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_disaster_start(FAMDIS_ILLNESS, id));
+    CHECK_EQ(family_helper_count(1), 0);
+    CHECK_EQ(family_helper_count(0), 1);
+}
+
+TEST(family_warning_excludes_departures_from_helper_pick)
+{
+    int id;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_disaster_start(FAMDIS_ILLNESS, id));
+    CHECK_EQ(family_helper_pick(1), -1);
+    CHECK_EQ(family_helper_pick(0), id);
+}
+
+TEST(family_warning_turns_called_trip_into_immediate_help)
+{
+    int id;
+    uint32_t money;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_story_danger(FAMDIS_ILLNESS, id));
+    money = doomo_town.money;
+    CHECK(family_help_call(id));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(doomo_town.money > money);
+    CHECK_EQ(family_disaster_target(), id);
+}
+
+TEST(family_warning_turns_daily_trip_into_immediate_help)
+{
+    int id;
+    uint32_t money;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_disaster_start(FAMDIS_ILLNESS, id));
+    sim_s.rng.s = 2;                         /* the daily help roll succeeds */
+    money = doomo_town.money;
+    CHECK(family_help_daily());
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(doomo_town.money > money);
+    CHECK_EQ(family_disaster_target(), id);
+}
+
+TEST(family_existing_trip_pays_out_with_story_warning)
+{
+    static uint8_t wire[SAVE_EXT_MAX_LIFE];
+    const DoomoSaveExt *life = doomo_save_ext_life;
+    uint32_t size, money;
+    int id;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(family_away_start(id));
+    size = life->write(wire, sizeof wire);
+    CHECK(size > 0);
+    life->reset();
+    CHECK(life->read(wire, size, LIFE_CHUNK_VERSION));
+    CHECK_EQ(family_away_id(), id);
+    CHECK(family_story_danger(FAMDIS_FIRE, id));
+    CHECK(family_disaster_is_story());
+    sim_s.rng.s = 12345;                     /* this return pays Hell-Bucks */
+    money = doomo_town.money;
+    CHECK(family_help_daily());
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(doomo_town.money > money);
+    CHECK_EQ(family_disaster_target(), id);
+    CHECK(!family_away_return());
+    CHECK(family_disaster_rescue(id));
 }
 
 TEST(family_closeness_uses_real_resident_relationships)

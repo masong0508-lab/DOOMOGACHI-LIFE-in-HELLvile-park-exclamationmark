@@ -237,8 +237,7 @@ static int days_uncared(int id)
     return (m->flags & FAMILY_FL_NEGLECT) >> FAMILY_NEGLECT_SHIFT;
 }
 
-/* Group care is an in-person activity, not remote care for an absent
- * resident. Keep the active character out of their own guest list. */
+/* Care is in person. Keep the active character out of their own guest list. */
 static int care_present(int id)
 {
     const DoomoResident *r;
@@ -587,6 +586,11 @@ static void member_act(int c)
     if (c < 0 || c > 5 || W.acts[c] < 0) return;
     switch (W.acts[c]) {
     case MA_CARE:
+        if (!care_present(W.target)) {
+            ui_say(-1, W.target == playas_avatar() ? "You're already playing as them." :
+                                                    "Try when they're home and ready.");
+            break;
+        }
         family_care(W.target);
         if (W.target < DOOMO_MAX_RESIDENTS && fp_alive(W.target)) ui_say(W.target, sim_talk(W.target));
         else { audio_sfx(SFX_SQUEAK); ui_toast(STR_ICON_HEART " A little love goes a long way."); }

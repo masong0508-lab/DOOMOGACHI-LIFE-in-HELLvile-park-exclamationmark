@@ -1212,7 +1212,8 @@ static void demon_think(int idx)
         /* movement */
         {
             int hold = in_melee && !(a->flags & AF_FLYING) && di->ai != AI_SNIPER;
-            int ang = hold ? 0 : fx_atan2(dy, dx);
+            /* demon_walk uses ai_dir instead while a detour is active. */
+            int ang = (hold || ai_move[idx]) ? 0 : fx_atan2(dy, dx);
             int want = ang;
             switch (di->ai) {
             case AI_SKIRMISH:
