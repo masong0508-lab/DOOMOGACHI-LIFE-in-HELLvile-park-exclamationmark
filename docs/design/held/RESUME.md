@@ -1,5 +1,7 @@
 # Resume guide (paused 2026-11-15 ~20:40 UTC: the weekly allowance hit 98%)
 
+For the current build, start with the [original plan reconciliation](../../../ROADMAP.md#original-plan-reconciliation). It records which November work reached the integration branch and which port or content gates still need work.
+
 Everything unlanded is in this repository. Nothing important lives only in a chat or on a machine.
 Each stream's status file (`status/<STREAM>.md`) says what landed and how that stream resumes; the saved
 work is in `patches/wip/<STREAM>/` (apply `*.patch` / `*.mbox` with `git am -3` in a fresh worktree off the
