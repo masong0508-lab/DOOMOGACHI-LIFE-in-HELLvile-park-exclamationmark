@@ -769,8 +769,9 @@ The MIPS release object dropped from 20,673 to 11,969 B of BSS. With
 the boot FMV and Talk included, the full disc at `427c7d91` has 82,768 B
 below the stack top, up from 74,144 B at `dd37a52b`. That leaves 9,040 B
 above the 73,728 B gate. Both discs passed the R3000 instruction check and
-`verify_game_disc --require-intro`. The PCSX-Redux `fair_cache` run still
-needs to confirm frame pacing during eviction.
+`verify_game_disc --require-intro`. On PCSX-Redux `ee9be68d` with OpenBIOS,
+`fair_cache` played all 149 intro frames and ran the Dodge title at 30.17 fps
+and gameplay at 30.12 fps after filling the cache. Both exceed its 29 fps gate.
 
 ### Frame pacing
 

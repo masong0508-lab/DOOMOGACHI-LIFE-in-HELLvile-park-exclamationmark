@@ -157,7 +157,11 @@ TEST(fixmath_dist_split_root_is_exact)
             fix16 rs[7];
             int j;
             st = st * 6364136223846793005ull + 1442695040888963407ull;
-            rs[0] = d; rs[1] = d - 1; rs[2] = d + 1; rs[3] = 0; rs[4] = -5; rs[5] = (fix16)(st >> 33); rs[6] = 0x7FFFFFFF;
+            rs[0] = d;
+            rs[1] = d - 1;
+            /* At saturation there is no larger radius. Exercise the opposite limit. */
+            rs[2] = d == INT32_MAX ? INT32_MIN : d + 1;
+            rs[3] = 0; rs[4] = -5; rs[5] = (fix16)(st >> 33); rs[6] = INT32_MAX;
             for (j = 0; j < 7; j++) {
                 r = rs[j];
                 if (fx_dist_lt(dx, dy, r) != (fx_dist(dx, dy) < r)) { CHECK_MSG(0, "lt(%d,%d,%d)", (int)dx, (int)dy, (int)r); break; }
