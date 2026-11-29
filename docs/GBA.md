@@ -13,6 +13,35 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### November 29 four-port integration
+
+The integrated game ROM at `427c7d91` was built with ARM GCC 13.2.1 and
+tested with mGBA 0.10.5. The 16 speed-tour scripts cover 277 named windows.
+245 averaged at least 29.5 drawn fps. Using the project's stricter verdict,
+219 kept both logic and drawing at or above 29.5 per second with every frame
+within two VBlanks, 21 kept those averages but had a longer frame, and 37
+missed at least one average. The normal save and load windows include time
+spent updating a progress card while simulation pauses.
+[All 277 windows](benchmarks/gba-speed-tour-2026-11-29.csv)
+
+| Player-visible window | Drawn fps | What to measure next |
+| --- | ---: | --- |
+| Mayhem combat | 12.3 | Trace the busiest fight in the action tour. It kept 29.8 simulation ticks per second. |
+| Home defense, wave three | 14.0 | Profile the third-wave enemies and room drawing in the separate game regression suite. |
+| Creating a new island and entering the hub | 16.1 | Separate island generation from the first interactive hub frame. |
+| Care reaction | 17.4 | Trace the reaction and its transition separately from the steady care screen. |
+| Exorcism result | 19.8 | Measure the result card independently of the prayer and verdict. |
+| Fishdex | 20.0 | Compare the book's idle page and page changes. |
+
+Each of the 24 first- and third-person movement windows passed its existing
+regression floor. Seven reached 22 drawn fps and none reached 29.5. The
+Cathedral measured 16.1 first person and 16.8 third person. Reproduce the
+two surveys with `make -C gba test-speed2` and `make -C gba test-3d-census`.
+The home-defense and exorcism readings come from `make -C gba test`.
+[All 24 movement windows](benchmarks/gba-3d-2026-11-29.csv)
+
+### Earlier measurements
+
 The all-screen tour at `49ca800f` reached **246/277** scripted windows near
 30 drawn FPS. Its GBA CI subset reached **79/94** at 29.5 FPS or higher.
 The more demanding 3D census is a separate set of 24 player-controlled
