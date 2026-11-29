@@ -18,7 +18,7 @@ an opaque gray rectangle. The real presenter passes 432 image cases and
 checks. The port remains experimental pending the full console walkthrough.
 
 The Hoof prototype can recover an empty pantry when all available adults are
-hungry. A capable adult shops only when no eligible well-fed shopper exists;
+hungry. A capable hungry adult shops only when no eligible well-fed shopper exists;
 shopping costs 12 funds for two servings and remains one daily action. Existing
 feeding priorities, physical eligibility and HFH1 saves are retained. This
 extends the native mechanics prototype; it does not add a playable console
