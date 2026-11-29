@@ -42,3 +42,7 @@ jobs:
           /tmp/hoof-resident
           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all control.c resident.c aging.c traits.c campaign.c life_ledger.c research.c successors.c test_control.c -o /tmp/hoof-control
           /tmp/hoof-control
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world.c -o /tmp/hoof-world
+          /tmp/hoof-world
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_journal.c world.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world_journal.c -o /tmp/hoof-world-journal
+          /tmp/hoof-world-journal

@@ -104,4 +104,20 @@ The new control module builds a candidate from the live resident rather than a c
 
 Local strict C99/UBSan using verified upstream component blobs: 87/87 control checks (initial no-op 44 failures), 1,319/1,319 resident checks and 3,279/3,279 traits checks. Exact-head dedicated CI will rerun all suites. The prior 0.15 dedicated workflow passed all ten suites; original-game Dreamcast screenshot parity is independent and still gated. This is not a playable sequel and the three-record in-memory commit is not durable disk persistence.
 
-Next: a bounded full-roster checkpoint with atomic load validation, then two-bank storage, estate and household membership reconciliation, and optional read-only original-game legacy import. Keep the 100-life rule hidden until 10 and preserve research and all prior content. Final game policy for eligibility, estate and household resources remains to be implemented, not supplied by this module.
+The world checkpoint below persists the handoff. Console storage, estate and household membership reconciliation, and optional read-only original-game legacy import remain open.
+
+
+## World checkpoint
+
+HFW1 saves one identified household and its campaign in the existing HFH1 record, followed by the full sorted registry, including deceased residents. The header contains the magic followed by three little-endian 32-bit fields for generation, household ID and resident count. The 252-byte HFH1 record and consecutive 80-byte HFP1 records follow. A final little-endian CRC32 covers all preceding bytes. A caller supplies a nonzero generation and exact-size buffer. The two-bank world journal below allocates consecutive generations.
+
+The household owns its listed residents’ hunger, energy, social and health values. The campaign owns its ledger actor’s four learned skills, including during pending succession. Encoding copies those values into the saved resident records without changing the running state. Other needs and skills come from the registry. Loading checks both copies, ancestry, and membership before replacing any live data. Every living resident assigned to this household must appear in its list, including away members. Permanent death uses the lifespan reserve. A living resident can have zero health. Before saving a death, the caller must remove that resident from the living household and clear any affected social pairing. The deceased resident retains their identity, household history and lineage in the registry.
+
+The caller supplies distinct, stable buffers for the wire image and roster. The decoder first validates the entire image, using the validated prefix to find parents by ID. Only then does it copy records into the destination. Scratch space stays constant as the roster grows. The 1,000-entry experiment cap bounds this format trial. At 500 and 1,000 entries the test writes and reloads 40,272 and 80,272 bytes. Host tests exercise a voluntary switch, a successor resuming survey work, the last life, an exhausted timeline, conflicting records and truncation at every byte of a three-resident snapshot. The HFJ1 journal continues to use its original fixed-size format.
+
+
+### Two-bank world recovery
+
+The world journal stores HFW1 directly in each bank. In an exclusive transaction it validates both registries, writes the next generation to the older or invalid bank, checks the exact stored length and compares the saved bytes in 128-byte chunks. Both bank formats share the same generation-selection rules. Identical copies of one generation can load. Divergent copies of one generation, unreadable storage, corrupt-only storage and generation overflow block saving. A write that reaches storage before reporting an error can appear on the next load.
+
+The caller supplies a wire buffer that can hold the largest record encountered, 80,272 bytes for the 1,000-resident fixture, plus the live roster. The host storage fixture cuts a 512-byte write at every byte boundary and tests six cuts while growing from 500 to 1,000 residents. It also exercises shorter replacement records, stale trailing bytes and valid but incorrect readback. The console adapters must distinguish missing banks from errors, provide stable range reads, isolate each bank and durably flush successful writes. Flash sectors, card blocks, icons, peak RAM and recovery on actual console media remain unmeasured.
