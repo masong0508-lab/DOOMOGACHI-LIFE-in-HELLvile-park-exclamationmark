@@ -452,13 +452,13 @@ static void build_menu(const Loc *L)
 /* callbacks                                                                */
 static void cb_title(int yes) { if (yes) scene_set(&SCENE_TITLE, 0); }
 
-/* U3c: START inside the START menu saves the island to its slot and closes the menu
- * (J7: START, START = 2 presses, was 7). No row moved, so every menu script still lines up. */
+/* U3c: quick save closes the START menu on success. J7 keeps its two presses
+ * when the island owns the slot or the player has erased it. */
 static void quick_save(void)
 {
     char buf[96];
     if (save_game(1)) {
-        fp_autosave_bind(1);
+        fp_autosave_bind();
         I.menu_open = 0;
         doomo_snprintf(buf, sizeof(buf), STR_ICON_HEART " Saved! (%u KB)", (unsigned)((save_last_size() + 1023) / 1024));
         ui_toast(buf);
@@ -471,6 +471,8 @@ static void quick_save(void)
         ui_say(-1, buf);
     }
 }
+
+static void cb_quick_save(int yes) { if (yes) quick_save(); }
 
 static void cb_name_island(int ok)
 {
@@ -1199,7 +1201,12 @@ static void menu_update(void)
     if (I.esel < I.etop) I.etop = I.esel;
     if (I.esel >= I.etop + vis) I.etop = I.esel - vis + 1;
     if (btn_pressed(BTN_A)) { run_entry(&isl()->ent[I.esel]); return; }
-    if (btn_pressed(BTN_START) && I.mloc == &menu_loc && fp_is_freeplay()) { quick_save(); return; }
+    if (btn_pressed(BTN_START) && I.mloc == &menu_loc && fp_is_freeplay()) {
+        if (fp_quick_save_needs_confirmation())
+            ui_confirm("Overwrite the save in this slot?", cb_quick_save);
+        else quick_save();
+        return;
+    }
     if (btn_pressed(BTN_B)) { I.menu_open = 0; audio_sfx(SFX_CANCEL); return; }
     /* Act on the row the player saw before refreshing the live guest list. */
     if ((I.menu_t & 31) == 0) { int s = I.esel; build_menu(I.mloc); I.esel = DOOMO_MIN(s, I.nent - 1); }

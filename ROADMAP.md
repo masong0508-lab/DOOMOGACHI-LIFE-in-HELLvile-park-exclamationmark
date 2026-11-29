@@ -2,9 +2,20 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Original game save and controller fixes, 2026-11-28 (Chicago)
+
+The owner has directed future verified updates straight to `main`. This integration retains the first-game history through `91bd4d6d` and the sequel history through `bec3930`, with the following original-game improvements:
+
+- Free Play quick save asks the default-No overwrite question when a new island does not own the existing save. A later failed read cannot bypass that remembered protection. Confirmed replacements keep the ordinary two-press shortcut. Explicit erase leaves autosave off until the player saves again; a failed erase or a still-visible old save keeps overwrite confirmation enabled.
+- GBA SELECT combinations consume the physical held buttons across scene changes, preventing a released SELECT from turning a held A/B into an unintended action. Fresh presses still work normally.
+- A stock Dreamcast controller can hold START and both triggers past halfway for the existing 45-tick emergency return. START+Y remains SELECT. Held controls, stick motion and trigger threshold rebounds are consumed until release.
+- PS1 requires the BIOS to acknowledge deletion of each observed memory-card save file. A new host regression exercises the public erase adapter and runs before the PS1 disc build in CI.
+
+All 14 open PRs were checked for content and review feedback before integration. The exact heads of #7–#15 and #17 are included in #18. The seven non-ancestor changes from #5 have retained or evolved implementations, and #6 is patch-equivalent to integrated `97c0826e`. The sequel prototype and its workflow remain byte-for-byte equal to `bec3930`; the first game's story, resident content, Studio, Concert and port optimizations are retained. [Design and limits](docs/superpowers/specs/2026-11-28-original-save-protection-design.md) · [Verification record](docs/superpowers/plans/2026-11-28-original-save-protection.md)
+
 ## Four-port integration, 2026-11-29
 
-The first-game integration branch is [draft PR #18](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/18). Its history includes PRs #1, #2, #7–#15 and #17. PR #5’s resident activity, portrait, Talk eligibility and Dreamcast texture changes were carried into later commits. PR #6’s PS2 card recovery is present at `97c0826e`. Sequel preproduction, host prototypes and their workflow live on [draft PR #16](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/16).
+The first-game work was collected in [PR #18](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/18). Its history includes PRs #1, #2, #7–#15 and #17. PR #5’s resident activity, portrait, Talk eligibility and Dreamcast texture changes were carried into later commits. PR #6’s PS2 card recovery is present at `97c0826e`. Sequel preproduction, host prototypes and their workflow are retained from [PR #16](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/16).
 
 Dreamcast Talk now reads immutable rows directly from the completed language bank. A host replay of the house visit counted 7,522 reads through the old platform callback (1,923,988 bytes copied) and zero through that callback with the mapped bank. Both packed and legacy discs use the same allocation. The screenshot reference now generates replies at the Dreamcast’s 40-column width. All 36 reference frames passed against the Flycast captures from run `46201824087`, including the post-compliment frame at 99.710% exact. These counts measure replay behavior. Console frame times come from a fresh Flycast run.
 
@@ -45,6 +56,16 @@ portrait; its island-population-once-per-frame part is already in this tree), `d
 before redoing any of them; a zip without `.git` cannot tell.
 
 ### Done
+
+- **Sequel household continuity (2026-11-28, Chicago)** — World commands now use
+  current household needs for selection and aging, reconcile death and social
+  partner cleanup, and move members while preserving personal needs and shared
+  resources. The unchanged world journal can save each result directly. All 15
+  native strict C99/UBSan prototype suites passed 41,283 checks, including 764
+  new command checks. Full estates, other household schedules, console storage,
+  persistent score playback and the rendered terrestrial survey remain open.
+  [World commands](sequel/prototype/README.md#coherent-world-commands)
+- **Sequel prototype (2026-11-29)** — The native world checkpoint restores one household, shared research, the life ledger and up to 1,000 resident records. Its two-bank host test recovers the earlier generation after an interrupted write. A rehearsal test now resolves Studio choir lines and Concert Hall band parts against the restored household roster. Console storage measurements are next. [Sequel milestone](docs/sequel/PREPRODUCTION.md#next-playable-milestone--bring-a-footprint-sample-home)
 - **Return outings and shared performance (2026-11-23):** After a clear
   dated recall, Talk can open the invitation picker at the remembered
   venue. A resident can accept or decline through the usual dialogue.

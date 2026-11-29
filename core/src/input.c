@@ -15,20 +15,27 @@
 #define REPEAT_DELAY 12
 #define REPEAT_RATE 3
 
-static uint32_t cur, prev;
-static uint32_t ignore;          /* held through input_eat(): wait for release */
+static uint16_t cur, prev;        /* logical buttons, after remapping */
+static uint16_t physical, ignore; /* pre-remap bits sampled / awaiting release */
 static uint32_t held[NBTN];
 static uint8_t  eaten;
-static uint8_t  synth_seen;
+static uint8_t  synth_seen;       /* C3: the last raw mask had DOOMO_INPUT_SYNTH_XY */
 static void     flick_update(void);
 static uint16_t fl_held;         /* ST1: ticks the right stick X has been past half */
 static int8_t   fl_dir, fl_wait; /* -1 / 0 / +1; 1 = wait for the stick to centre (input_eat) */
+
+static int a_present, a_lx, a_ly, a_rx, a_ry, feel_on, a_lt, a_rt;
+static unsigned a_caps;
+static uint32_t a_mask;
+#if DOOMO_TRIGGERS
+static uint8_t rescue_triggers;  /* suppress each trigger until it returns to rest */
+#endif
 
 /* btn_repeat()'s rhythm for a hold of h ticks */
 static int rep_tick(uint32_t h)
 {
     return h == 1 || (h > REPEAT_DELAY && (h - REPEAT_DELAY - 1) % REPEAT_RATE == 0);
-}      /* C3: the last raw mask had DOOMO_INPUT_SYNTH_XY */
+}
 static int8_t   pad_forced = -1; /* C3: input_set_pad() */
 
 #if DOOMO_POINTER                /* T9: the pointer (input.h) */
@@ -40,16 +47,26 @@ void input_update(uint32_t raw)
 {
     uint32_t b = raw & ((1u << NBTN) - 1);
     int i;
+    physical = b;
+#if DOOMO_TRIGGERS
+    /* DC reports SELECT alone. Remember its switches across input_eat()
+     * so releasing Y cannot expose a START still held since recovery. */
+    if (raw & DOOMO_INPUT_START_Y) physical |= BTN_START | BTN_Y;
+    if (raw & DOOMO_INPUT_RESCUE) rescue_triggers = BTN_L | BTN_R;
+    else if (rescue_triggers) rescue_triggers &= (a_lt ? BTN_L : 0) | (a_rt ? BTN_R : 0);
+    b &= ~rescue_triggers;       /* crossing the digital threshold again is not a new squeeze */
+#endif
+    ignore &= physical;
+    b &= ~ignore;
     synth_seen = (raw & DOOMO_INPUT_SYNTH_XY) != 0;
     if (raw & DOOMO_INPUT_SYNTH_XY) {
         b &= ~(uint32_t)(BTN_X | BTN_Y);
-        if (b & BTN_SELECT) {
+        /* Even a swallowed SELECT still modifies a freshly pressed face button. */
+        if (physical & BTN_SELECT) {
             if (b & BTN_A) { b &= ~(uint32_t)BTN_A; b |= BTN_X; }
             if (b & BTN_B) { b &= ~(uint32_t)BTN_B; b |= BTN_Y; }
         }
     }
-    ignore &= b;                 /* released buttons count again */
-    b &= ~ignore;
     prev = cur;
     cur = b;
     eaten = 0;
@@ -91,14 +108,10 @@ void input_eat(void)
 {
     eaten = 1;
     if (DOOMO_STICKS && fl_held) fl_wait = 1;   /* a held flick waits for the stick to centre */
-    ignore |= cur;               /* buttons held now must be released first */
+    ignore |= physical;          /* a held key may change logical names */
     cur = prev = 0;
     memset(held, 0, sizeof(held));
 }
-
-static int a_present, a_lx, a_ly, a_rx, a_ry, feel_on, a_lt, a_rt;
-static unsigned a_caps;
-static uint32_t a_mask;
 
 void input_set_analog(int present, int lx, int ly, int rx, int ry, uint32_t stick_mask)
 {
@@ -120,6 +133,10 @@ int input_triggers(int *l, int *r)
     int on = DOOMO_TRIGGERS && a_present && (a_caps & INPUT_CAP_TRIGGERS);
     *l = on ? a_lt : 0;
     *r = on ? a_rt : 0;
+#if DOOMO_TRIGGERS
+    if (rescue_triggers & BTN_L) *l = 0;
+    if (rescue_triggers & BTN_R) *r = 0;
+#endif
     return on;
 }
 
@@ -191,7 +208,10 @@ int  input_feel(void) { return feel_on; }
 /* For tests: forget all state. */
 void input_reset(void)
 {
-    cur = prev = ignore = 0;
+    cur = prev = physical = ignore = 0;
+#if DOOMO_TRIGGERS
+    rescue_triggers = 0;
+#endif
     eaten = 0;
     if (DOOMO_STICKS) { fl_held = 0; fl_dir = fl_wait = 0; }
     memset(held, 0, sizeof(held));

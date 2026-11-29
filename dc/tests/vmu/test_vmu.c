@@ -16,7 +16,7 @@
 #include "vmusave.h"
 #include "dcinput.h"
 #include "png.h"
-#include "doomo/input.h"
+#include "../../../core/native/native.h"
 #include "doomo/save.h"
 #include "doomo/pet.h"
 
@@ -482,7 +482,9 @@ static void test_pad(void)
     CHECK(o.btn == BTN_START);
     r.buttons = DCP_START | DCP_Y;                         /* SELECT, and neither of the two */
     dc_pad_map(&r, &o);
-    CHECK(o.btn == BTN_SELECT);
+    input_update(o.btn);
+    CHECK(btn_down(BTN_SELECT) && !btn_down(BTN_START | BTN_Y));
+    CHECK((o.btn & ~DOOMO_INPUT_START_Y) == BTN_SELECT);
     r.buttons = DCP_D | DCP_C | DCP_Z | DCP_LEFT2 | DCP_RIGHT2;
     dc_pad_map(&r, &o);
     CHECK(o.btn == (uint32_t)(BTN_SELECT | BTN_L | BTN_R | BTN_L2 | BTN_R2));
@@ -530,6 +532,112 @@ static void test_pad(void)
     CHECK(dc_kbd_text_char(-23) == 0xE9);                  /* e acute as a signed char */
 }
 
+/* Exercise the stock controller through the same handoff as dc/src/pad.c. */
+static void pad_frames(const DcPadRaw *r, int ticks)
+{
+    while (ticks-- > 0) {
+        DcPadOut o;
+        dc_pad_map(r, &o);
+        input_set_analog(o.analog, o.lx, o.ly, o.rx, o.ry, o.stick_mask);
+        input_set_caps(o.caps, o.ltrig, o.rtrig);
+        plat_begin_frame();
+        doomo_frame(o.btn);
+        plat_end_frame();
+    }
+}
+
+static void test_rescue_pad(const char *outdir)
+{
+    NatOptions native = { 240, 160, outdir, 1, 1, 0 };
+    DcPadRaw r = {0};
+    DcPadOut o;
+    int lt, rt;
+
+    r.analog = r.triggers = 1;
+    r.buttons = DCP_START;
+    r.ltrig = 127; r.rtrig = 128;
+    dc_pad_map(&r, &o);
+    CHECK(o.btn == (BTN_START | BTN_R));
+    r.ltrig = 128; r.rtrig = 127;
+    dc_pad_map(&r, &o);
+    CHECK(o.btn == (BTN_START | BTN_L));
+    r.rtrig = 128;
+    r.buttons = 0;
+    dc_pad_map(&r, &o);
+    CHECK(o.btn == (BTN_L | BTN_R));
+    r.buttons = DCP_START;
+    dc_pad_map(&r, &o);
+    CHECK(o.btn & DOOMO_INPUT_RESCUE);
+    r.joyx = 100;                                   /* active stick cannot steer during rescue */
+    dc_pad_map(&r, &o);
+    CHECK(o.lx == 0 && o.ly == 0);
+    r.joyx = 0;
+    r.triggers = 0;                                 /* unused pressure fields on other pads */
+    dc_pad_map(&r, &o);
+    CHECK(!(o.btn & DOOMO_INPUT_RESCUE));
+    r.triggers = 1;
+    r.buttons |= DCP_C | DCP_Z;
+    r.ltrig = r.rtrig = 0;                          /* arcade L/R aliases */
+    dc_pad_map(&r, &o);
+    CHECK(o.btn == (BTN_START | BTN_L | BTN_R));
+
+    nat_init(&native);
+    doomo_init();
+    scene_set(&SCENE_ISLAND, 0);
+    scene_push(&SCENE_STORY, STORY_ARG_VISIT_HILL_HOMES);
+    r.buttons = DCP_START;
+    r.ltrig = 128; r.rtrig = 255;                   /* unequal pressures can strafe */
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_STORY && scene_depth() == 2);
+    CHECK(!btn_down(0xffffu) && !btn_pressed(0xffffu));
+    CHECK(input_triggers(&lt, &rt) && lt == 0 && rt == 0);
+    pad_frames(&r, 43);
+    CHECK(scene_top() == &SCENE_STORY && scene_depth() == 2);
+    r.buttons = 0;                                  /* losing START breaks the hold */
+    pad_frames(&r, 1);
+    CHECK(!btn_down(BTN_L | BTN_R));
+    r.buttons = DCP_START;
+    pad_frames(&r, 44);
+    CHECK(scene_top() == &SCENE_STORY && scene_depth() == 2);
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_ISLAND && scene_depth() == 1);
+    pad_frames(&r, 60);
+    CHECK(scene_top() == &SCENE_ISLAND && scene_depth() == 1);
+    r.buttons |= DCP_Y;                             /* START now also means SELECT */
+    pad_frames(&r, 1);
+    r.ltrig = 127;                                  /* START, Y and R still held */
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_ISLAND && !btn_down(BTN_SELECT | BTN_R));
+    r.buttons &= ~DCP_Y;                            /* the same physical START remains */
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_ISLAND && !btn_down(BTN_START | BTN_R));
+    CHECK(input_triggers(&lt, &rt) && lt == 0 && rt == 0);
+    r.buttons = 0;
+    r.rtrig = 127;
+    pad_frames(&r, 1);
+    r.ltrig = r.rtrig = 128;                        /* bounce without reaching rest */
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_ISLAND && !btn_down(BTN_L | BTN_R));
+    CHECK(input_triggers(&lt, &rt) && lt == 0 && rt == 0);
+    r.ltrig = 0;                                    /* release and squeeze each independently */
+    pad_frames(&r, 1);
+    r.ltrig = 140;
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_NEWS);
+    scene_pop();
+    r.ltrig = r.rtrig = 0;
+    pad_frames(&r, 1);
+    r.rtrig = 140;
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_ROSTER);
+    scene_pop();
+    r.buttons = DCP_START; r.ltrig = 140;
+    pad_frames(&r, 44);
+    CHECK(scene_top() == &SCENE_ISLAND);
+    pad_frames(&r, 1);
+    CHECK(scene_top() == &SCENE_TITLE);
+}
+
 /* ---- a card image for vmu_check.py ---------------------------------------------------------- */
 static void write_card(const char *outdir)
 {
@@ -573,6 +681,7 @@ int main(int argc, char **argv)
     test_many();
     test_icons(out);
     test_pad();
+    test_rescue_pad(out);
     if (out) write_card(out);
     printf("test_vmu: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;

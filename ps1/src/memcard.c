@@ -24,11 +24,13 @@
  */
 #include <string.h>
 #include <stdio.h>
+#ifndef DOOMO_PS1_MEMCARD_HOST_TEST
 #include <psxapi.h>
 #include <psxetc.h>
 #include <psxgpu.h>
 #include <hwregs_c.h>
 #include "ps1.h"
+#endif
 #include "doomo/plat_ext.h"
 
 #define O_RDONLY_  0x0001
@@ -515,9 +517,10 @@ static int save_erase(int slot)
         slot_name(name, slot, k);
         if (file_size(name) >= 0) {
             existed = 1;
-            erase(name);
-            if (file_size(name) >= 0)
-                return 0;       /* still there: I/O error */
+            /* A failed directory lookup also looks like absence. Require
+             * the BIOS to acknowledge deletion of every observed copy. */
+            if (erase(name) != 1 || file_size(name) >= 0)
+                return 0;
         }
     }
     return existed;

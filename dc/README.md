@@ -20,6 +20,13 @@ translucent ghosts, a pulsing selection glow and the zoom; about 3 ms a
 tick instead of DC3's 28-50 ms through the 2D calls). DC6 (the
 first-person view) replaces the last placeholder in `src/plat_stub.c`.
 
+## Controller
+
+START+Y acts as SELECT. For an emergency return, hold START and squeeze
+both triggers past halfway for 1.5 seconds. This returns to the hub, or to
+the title screen if you are already at the hub. Release the chord before
+using it again.
+
 ## Build
 
 ```sh

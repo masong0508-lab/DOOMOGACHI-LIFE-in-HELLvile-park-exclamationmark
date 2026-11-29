@@ -77,6 +77,33 @@ TEST(input_eat_waits_for_release)
     CHECK(btn_pressed(BTN_A));
 }
 
+TEST(input_eat_tracks_physical_gba_face_buttons)
+{
+    const uint32_t gba = DOOMO_INPUT_SYNTH_XY;
+    const uint32_t faces[] = { BTN_A, BTN_B };
+    const uint32_t chords[] = { BTN_X, BTN_Y };
+    int i;
+    for (i = 0; i < 2; i++) {
+        uint32_t face = faces[i], chord = chords[i];
+        input_update(gba);
+        input_update(gba | BTN_SELECT | face);
+        input_eat();
+        input_update(gba | face);                    /* SELECT released first */
+        CHECK(!btn_down(face) && !btn_pressed(face) && !btn_repeat(face));
+        input_update(gba);
+        input_update(gba | face);
+        CHECK(btn_pressed(face));
+
+        input_eat();                                 /* SELECT added to an eaten face */
+        input_update(gba | BTN_SELECT | face);
+        CHECK(btn_pressed(BTN_SELECT) && !btn_down(chord));
+        input_eat();
+        input_update(gba | BTN_SELECT);              /* face released first */
+        input_update(gba | BTN_SELECT | face);
+        CHECK(btn_pressed(chord) && !btn_down(face) && !btn_down(BTN_SELECT));
+    }
+}
+
 static int enter_count, leave_count, last_arg;
 static void t_enter(int arg) { enter_count++; last_arg = arg; }
 static void t_leave(void) { leave_count++; }
@@ -353,6 +380,12 @@ TEST(city_visit_gba_select_b_synthetic_chord_recovers_hub)
     frames(DOOMO_INPUT_SYNTH_XY | BTN_SELECT | BTN_B, 1);
     CHECK(scene_top() == &SCENE_ISLAND);
     CHECK_EQ(scene_depth(), 1);
+    frames(DOOMO_INPUT_SYNTH_XY | BTN_B, 1);
+    CHECK(!btn_pressed(BTN_B) && !btn_down(BTN_B));
+    CHECK(scene_top() == &SCENE_ISLAND);
+    frames(DOOMO_INPUT_SYNTH_XY, 1);
+    frames(DOOMO_INPUT_SYNTH_XY | BTN_B, 1);
+    CHECK(btn_pressed(BTN_B));                        /* a deliberate new press */
 }
 
 

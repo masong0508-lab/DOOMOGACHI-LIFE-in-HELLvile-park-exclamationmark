@@ -200,7 +200,7 @@ static void continue_free(void)
     }
     audio_sfx(SFX_HAPPY);
     sim_init();
-    fp_autosave_bind(1);
+    fp_autosave_bind();
     fp_goto_island(FP_ISLAND_ARG_RETURN);
     ui_toast(STR_ICON_HEART " Welcome back!");
 }

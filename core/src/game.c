@@ -10,7 +10,7 @@
 
 static uint32_t frames;
 static uint8_t  inited;
-static uint8_t rescue_hold; /* START+SELECT emergency recovery, 45 ticks */
+static uint8_t rescue_hold; /* emergency recovery, 45 ticks */
 
 uint32_t doomo_image_new_uid(void)
 {
@@ -52,13 +52,15 @@ void doomo_init(void)
 
 void doomo_frame(uint32_t buttons)
 {
+    int dedicated = DOOMO_TRIGGERS && (buttons & DOOMO_INPUT_RESCUE);
     frames++;
     input_update(buttons);
-    /* START+SELECT for 1.5s always returns to the hub; from a hub it
-     * returns to title. Raw buttons still work under tips, 3D cameras,
+    /* START+SELECT or the dedicated chord for 1.5s returns to the hub,
+     * or from a hub to title. Raw buttons still work under tips, 3D cameras,
      * cutscenes and modal UI. Trigger once per hold (release to rearm).
      * One byte of persistent RAM; no per-frame graphics/heap. */
-    if ((buttons & (BTN_START | BTN_SELECT)) == (BTN_START | BTN_SELECT)) {
+    if (dedicated) input_eat();
+    if (dedicated || (buttons & (BTN_START | BTN_SELECT)) == (BTN_START | BTN_SELECT)) {
         if (rescue_hold < 46) rescue_hold++;
         if (rescue_hold == 45 && scene_recover_to_hub()) {
             input_eat();

@@ -1,0 +1,64 @@
+# A different island's save survives the quick-save shortcut's default No.
+# Capture the settled overwrite dialog at handheld and TV resolutions.
+scene NEW_ISLAND
+wait 10
+press A
+wait 20
+press A
+wait 2
+press A
+wait 10
+expect-scene ISLAND
+money 4321
+press START
+press START
+wait 5
+expect-save 1
+
+scene NEW_ISLAND
+wait 10
+press A
+wait 20
+press A
+wait 2
+press A
+wait 10
+expect-scene ISLAND
+money 123
+press START
+press START
+wait 12
+expect-scene CONFIRM
+shot overwrite_prompt
+press A
+expect-scene ISLAND
+load 1
+expect-money 4321
+shot previous_island_preserved
+
+# Explicitly replace it, then retain the ordinary bound-island shortcut.
+scene NEW_ISLAND
+wait 10
+press A
+wait 20
+press A
+wait 2
+press A
+wait 10
+money 8765
+press START
+press START
+expect-scene CONFIRM
+press LEFT
+press A
+wait 5
+expect-scene ISLAND
+load 1
+expect-money 8765
+money 9999
+press START
+press START
+expect-scene ISLAND
+load 1
+expect-money 9999
+shot replacement_saved

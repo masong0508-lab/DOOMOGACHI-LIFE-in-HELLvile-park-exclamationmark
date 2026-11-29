@@ -1,0 +1,34 @@
+#ifndef HOOF_HOUSEHOLD_H
+#define HOOF_HOUSEHOLD_H
+#include "campaign.h"
+#define HOOF_HOME_MAX 10u
+#define HOOF_HOME_WIRE 252u
+#define HOOF_HOME_FUNDS_MAX 1000000u
+#define HOOF_HOME_FOOD_MAX 99u
+#define HOOF_HOME_MATERIAL_MAX 4095u
+enum { HOOF_HOME_PRESENT=1, HOOF_HOME_ADULT=2, HOOF_HOME_JOB=4 };
+enum { HOOF_HOME_NONE, HOOF_HOME_AWAY, HOOF_HOME_EAT, HOOF_HOME_SHOP,
+       HOOF_HOME_REST, HOOF_HOME_SOCIAL, HOOF_HOME_WORK, HOOF_HOME_RESEARCH,
+       HOOF_HOME_WAIT_FOOD, HOOF_HOME_IDLE, HOOF_HOME_ACTIONS };
+typedef struct {
+    uint32_t id, peer;
+    uint8_t flags, hunger, energy, social, health, action, wage_skill, reserved;
+} HoofHomeMember;
+typedef struct {
+    uint32_t day, funds;
+    uint16_t food, materials;
+    uint8_t count;
+    HoofHomeMember members[HOOF_HOME_MAX];
+} HoofHome;
+/* One featured activity per present member per day. A requested project may
+ * use the active person's activity; HOOF_PROJECTS means no research request.
+ * The authoritative world must supply a valid living roster and authorize the
+ * request. Both snapshots change together or neither changes. */
+int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
+/* Explicit transfer from shared household materials to institutional stock. */
+int hoof_home_supply(HoofHome *h, HoofCampaign *c, uint32_t event, unsigned amount, int authorized);
+/* A compact experiment for storing one household and its campaign together;
+ * the actual console journal still needs to commit the record durably. */
+int hoof_home_encode(const HoofHome *h, const HoofCampaign *c, uint8_t *out, size_t n);
+int hoof_home_decode(HoofHome *h, HoofCampaign *c, const uint8_t *in, size_t n);
+#endif

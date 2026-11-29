@@ -20,6 +20,8 @@ enum {
     BTN_L3 = 1 << 14, BTN_R3 = 1 << 15   /* (ST1) stick clicks: PS1 DualShock only */
 };
 #define DOOMO_INPUT_SYNTH_XY (1u << 31)   /* flag OR-ed into the mask */
+#define DOOMO_INPUT_RESCUE   (1u << 30)   /* dedicated platform rescue chord held */
+#define DOOMO_INPUT_START_Y  (1u << 29)   /* DC SELECT comes from physical START+Y */
 
 void input_update(uint32_t raw);     /* called by doomo_frame()          */
 int  btn_down(uint32_t b);           /* any of b held                    */

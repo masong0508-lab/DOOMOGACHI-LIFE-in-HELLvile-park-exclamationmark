@@ -351,9 +351,14 @@ void fp_set_flowers(int id, int n)
 
 /* ====================================================================== */
 /* the living island                                                          */
-static uint8_t autosave_bound;          /* this island owns slot 1 */
+enum { SLOT_UNBOUND, SLOT_OWNED, SLOT_ERASED };
+static uint8_t autosave_slot;
 
-void fp_autosave_bind(int on) { autosave_bound = (uint8_t)on; }
+void fp_autosave_bind(void) { autosave_slot = SLOT_OWNED; }
+void fp_autosave_note_erase(int erased) { autosave_slot = erased ? SLOT_ERASED : SLOT_UNBOUND; }
+
+/* A failed read must never clear a known unbound slot. */
+int fp_quick_save_needs_confirmation(void) { return autosave_slot == SLOT_UNBOUND; }
 
 void fp_live(void)
 {
@@ -361,7 +366,7 @@ void fp_live(void)
         uint32_t day0 = doomo_town.day;
         int h0 = town_hour(), mode = opt_get(OPT_AUTOSAVE);
         sim_tick();
-        if (autosave_bound && mode &&
+        if (autosave_slot == SLOT_OWNED && mode &&
             (doomo_town.day != day0 || (mode == 2 && town_hour() != h0))) {
             /* CL1: saves and errors are SYSTEM toasts (ui.h): a scene change keeps them */
             if (save_game(1)) ui_toast_kind(STR_ICON_HEART " Autosaved!", UI_TOAST_SYSTEM);
@@ -377,7 +382,7 @@ void fp_new_island(int population, uint32_t seed)
     sim_init();
     fp_fx_clear();
     /* autosave only into an empty slot until the player saves by hand */
-    autosave_bound = (uint8_t)!save_exists(1);
+    autosave_slot = save_exists(1) ? SLOT_UNBOUND : SLOT_OWNED;
 }
 
 void fp_goto_island(int arg) { scene_set(&SCENE_ISLAND, arg); }

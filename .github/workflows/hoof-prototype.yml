@@ -1,0 +1,60 @@
+# Standalone sequel prototypes, not the first game's console executable.
+name: Hoof prototype CI
+on:
+  push:
+    paths:
+      - 'sequel/prototype/**'
+      - 'core/include/**'
+      - 'core/src/song_player.c'
+      - 'core/src/song_ext.c'
+      - 'core/src/concert_int.h'
+      - '.github/workflows/hoof-prototype.yml'
+  pull_request:
+    paths:
+      - 'sequel/prototype/**'
+      - 'core/include/**'
+      - 'core/src/song_player.c'
+      - 'core/src/song_ext.c'
+      - 'core/src/concert_int.h'
+      - '.github/workflows/hoof-prototype.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hoof-prototype-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C99 and undefined-behavior checks
+        working-directory: sequel/prototype
+        run: |
+          set -eu
+          for name in life_ledger successors vice traits; do
+            cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all "$name.c" "test_$name.c" -o "/tmp/hoof-$name"
+            "/tmp/hoof-$name"
+          done
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all research.c life_ledger.c test_research.c -o /tmp/hoof-research
+          /tmp/hoof-research
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all campaign.c life_ledger.c research.c successors.c test_campaign.c -o /tmp/hoof-campaign
+          /tmp/hoof-campaign
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all household.c campaign.c life_ledger.c research.c successors.c test_household.c -o /tmp/hoof-household
+          /tmp/hoof-household
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all journal.c household.c campaign.c life_ledger.c research.c successors.c test_journal.c -o /tmp/hoof-journal
+          /tmp/hoof-journal
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all aging.c campaign.c life_ledger.c research.c successors.c test_aging.c -o /tmp/hoof-aging
+          /tmp/hoof-aging
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all resident.c aging.c traits.c campaign.c life_ledger.c research.c successors.c test_resident.c -o /tmp/hoof-resident
+          /tmp/hoof-resident
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all control.c resident.c aging.c traits.c campaign.c life_ledger.c research.c successors.c test_control.c -o /tmp/hoof-control
+          /tmp/hoof-control
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_actions.c world.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world.c -o /tmp/hoof-world
+          /tmp/hoof-world
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_journal.c world.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world_journal.c -o /tmp/hoof-world-journal
+          /tmp/hoof-world-journal
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -I../../core/include -I../../core/src rehearsal.c world_actions.c world.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c ../../core/src/song_player.c ../../core/src/song_ext.c test_rehearsal.c -o /tmp/hoof-rehearsal
+          /tmp/hoof-rehearsal
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_actions.c world_journal.c world.c rehearsal.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world_actions.c -o /tmp/hoof-world-actions
+          /tmp/hoof-world-actions

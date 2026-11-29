@@ -40,6 +40,9 @@ const char *nat_stub_name(int i);
 extern int nat_save_stream;
 extern uint32_t nat_stream_writes, nat_stream_reads;
 extern int nat_stream_fail_at;          /* > 0: that stream write fails  */
+extern int nat_save_read_failures;      /* tests: fail this many plat_save_read calls */
+enum { NAT_ERASE_NORMAL, NAT_ERASE_FAIL, NAT_ERASE_FALSE_SUCCESS };
+extern int nat_save_erase_mode;         /* tests: forced results leave the save in place */
 /* audio call counters (tests) */
 extern uint32_t nat_tone_calls, nat_sample_calls;
 extern uint8_t nat_tone_vol[4];         /* the last tone volume per channel 0..3 */

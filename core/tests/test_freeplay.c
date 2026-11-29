@@ -550,6 +550,155 @@ TEST(freeplay_save_load_round_trip_through_ui)
     CHECK_EQ(town_count(-1), DOOMO_LIVE_RESIDENTS);
 }
 
+static int new_island_with_occupied_save(void)
+{
+    fp_new_island(TOWN_POP_EMPTY, 4242);
+    doomo_town.money = 4321;
+    if (!save_game(1)) return 0;
+    fp_new_island(TOWN_POP_EMPTY, 4243);
+    doomo_town.money = 123;
+    scene_set(&SCENE_ISLAND, FP_ISLAND_ARG_RETURN);
+    frames(0, 3);
+    return 1;
+}
+
+TEST(freeplay_quick_save_cancel_preserves_the_previous_island)
+{
+    DoomoSaveInfo info;
+    CHECK(new_island_with_occupied_save());
+    press(BTN_START);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    press(BTN_START);
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 4321);
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_A);                               /* default No */
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 4321);
+
+    press(BTN_START);                           /* cancelling kept this island unbound */
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_LEFT);                            /* B cancels even with Yes selected */
+    press(BTN_B);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 4321);
+    press(BTN_START);
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_B);
+    plat_save_erase(1);
+}
+
+TEST(freeplay_quick_save_transient_read_failure_keeps_confirmation)
+{
+    DoomoSaveInfo info;
+    CHECK(new_island_with_occupied_save());
+    press(BTN_START);
+    nat_save_read_failures = 2;                 /* header and full-image fallback */
+    press(BTN_START);
+    nat_save_read_failures = 0;
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 4321);
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_B);
+    plat_save_erase(1);
+}
+
+TEST(freeplay_quick_save_accept_binds_the_island)
+{
+    DoomoSaveInfo info;
+    CHECK(new_island_with_occupied_save());
+    press(BTN_START);
+    press(BTN_START);
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_LEFT);
+    press(BTN_A);
+    CHECK(top_is(&SCENE_ISLAND) && !fp_island_menu_open());
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 123);
+
+    doomo_town.money = 456;
+    press(BTN_START);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    press(BTN_START);
+    CHECK(top_is(&SCENE_ISLAND) && !fp_island_menu_open());
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 456);
+    plat_save_erase(1);
+}
+
+static int open_final_island_erase_confirmation(void)
+{
+    press(BTN_START);
+    press(BTN_DOWN); press(BTN_DOWN); press(BTN_DOWN);
+    press(BTN_A);                               /* Save / Load */
+    if (!top_is(&SCENE_SAVELOAD)) return 0;
+    press(BTN_RIGHT); press(BTN_RIGHT);          /* Erase */
+    press(BTN_A);
+    if (!top_is(&SCENE_CONFIRM)) return 0;
+    press(BTN_LEFT); press(BTN_A);
+    return top_is(&SCENE_CONFIRM);
+}
+
+TEST(freeplay_quick_save_keeps_the_shortcut_after_erasing_the_slot)
+{
+    DoomoSaveInfo info;
+    uint32_t day;
+    CHECK(new_island_with_occupied_save());
+    CHECK(open_final_island_erase_confirmation());
+    press(BTN_LEFT); press(BTN_A);
+    CHECK(top_is(&SCENE_SAVELOAD));
+    CHECK(!save_peek(1, &info));
+
+    opt_set(OPT_AUTOSAVE, 1);
+    day = doomo_town.day;
+    doomo_town.minute = 1439;
+    frames(0, 150);
+    CHECK_EQ_U(doomo_town.day, day + 1);
+    CHECK(!save_peek(1, &info));                 /* erase stays in effect through autosave time */
+
+    press(BTN_B);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    press(BTN_B);
+    press(BTN_START);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    press(BTN_START);
+    CHECK(top_is(&SCENE_ISLAND) && !fp_island_menu_open());
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 123);
+    plat_save_erase(1);
+}
+
+static void check_retained_erase_keeps_confirmation(int erase_mode)
+{
+    DoomoSaveInfo info;
+    CHECK(new_island_with_occupied_save());
+    CHECK(open_final_island_erase_confirmation());
+    nat_save_erase_mode = erase_mode;
+    press(BTN_LEFT); press(BTN_A);
+    nat_save_erase_mode = NAT_ERASE_NORMAL;
+    CHECK(top_is(&SCENE_SAVELOAD));
+    press(BTN_B);
+    CHECK(top_is(&SCENE_ISLAND) && fp_island_menu_open());
+    press(BTN_START);
+    CHECK(save_peek(1, &info));
+    CHECK_EQ_U(info.money, 4321);
+    CHECK(top_is(&SCENE_CONFIRM));
+    press(BTN_B);
+    plat_save_erase(1);
+}
+
+TEST(freeplay_quick_save_failed_erase_keeps_confirmation)
+{
+    check_retained_erase_keeps_confirmation(NAT_ERASE_FAIL);
+}
+
+TEST(freeplay_quick_save_false_success_erase_keeps_confirmation)
+{
+    check_retained_erase_keeps_confirmation(NAT_ERASE_FALSE_SUCCESS);
+}
+
 TEST(freeplay_save_too_big_keeps_old_save_and_explains)
 {
     int i;

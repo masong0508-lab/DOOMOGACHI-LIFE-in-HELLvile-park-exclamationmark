@@ -8,6 +8,8 @@
  *   L / R trigger          L / R when pressed past half way (> 127 of 255)
  *   START                  START; START+Y is SELECT (DECISIONS.md: the pad
  *                          has no SELECT), and then neither START nor Y
+ *   START + both triggers  hold both past half for 45 ticks to return to the hub
+ *                          (or from the hub to the title)
  *   C / Z (6-button pads,  L / R (they have no triggers)
  *   arcade sticks)
  *   D                      SELECT
@@ -48,7 +50,7 @@ typedef struct DcPadRaw {
 } DcPadRaw;
 
 typedef struct DcPadOut {
-    uint32_t btn;                /* BTN_* for doomo_frame                        */
+    uint32_t btn;                /* BTN_* and raw input flags for doomo_frame    */
     uint32_t stick_mask;         /* the BTN_ D-pad bits that came from the stick */
     int      analog;             /* input_set_analog(present, ...)               */
     int      lx, ly, rx, ry;

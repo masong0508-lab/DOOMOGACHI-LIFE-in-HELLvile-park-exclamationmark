@@ -188,7 +188,10 @@ void fp_sort_u16(uint16_t *a, int n, int (*cmp)(int a, int b));
 
 /* ---- shared scene entry helpers ---------------------------------------- */
 /* Autosave into slot 1 only once this island owns it (saved / loaded). */
-void fp_autosave_bind(int on);
+void fp_autosave_bind(void);
+/* Erase disables autosave. A successful erase allows quick save without a prompt. */
+void fp_autosave_note_erase(int erased);
+int  fp_quick_save_needs_confirmation(void);
 /* Start a fresh free play island (town_new + sim_init + chunk reset). */
 void fp_new_island(int population, uint32_t seed);
 /* Go to the hub (scene_set). */

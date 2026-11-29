@@ -474,6 +474,12 @@ jobs:
       - name: PS1 host test (the image cache's bordered tile rows, ps1/src/tilerow.h)
         run: cc -O2 -Wall -I ps1/src ps1/harness/tilerow_test.c -o /tmp/tilerow_test && /tmp/tilerow_test
 
+      - name: PS1 host test for memory-card erase acknowledgements
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections \
+            -Icore/include ps1/harness/memcard_erase_test.c -o /tmp/ps1-erase-host-test
+          /tmp/ps1-erase-host-test
+
       - name: Build and check the full game disc (preset ps1, Talk included)
         working-directory: ps1
         run: |

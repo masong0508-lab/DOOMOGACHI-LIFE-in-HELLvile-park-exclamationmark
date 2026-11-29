@@ -22,8 +22,11 @@ void dc_pad_map(const DcPadRaw *r, DcPadOut *o)
     if (k & DCP_RIGHT2) b |= BTN_R2;
     if (k & DCP_D)      b |= BTN_SELECT;
     /* the pad has no SELECT: START+Y is SELECT (DECISIONS.md) */
-    if ((k & DCP_START) && (k & DCP_Y)) b = (b & ~(uint32_t)BTN_Y) | BTN_SELECT;
+    if ((k & DCP_START) && (k & DCP_Y))
+        b = (b & ~(uint32_t)BTN_Y) | BTN_SELECT | DOOMO_INPUT_START_Y;
     else if (k & DCP_START) b |= BTN_START;
+    if ((k & DCP_START) && r->triggers && r->ltrig > DC_TRIGGER_ON && r->rtrig > DC_TRIGGER_ON)
+        b |= DOOMO_INPUT_RESCUE;
 
     o->analog = r->analog != 0;
     o->lx = o->ly = o->rx = o->ry = 0;
@@ -47,6 +50,8 @@ void dc_pad_map(const DcPadRaw *r, DcPadOut *o)
             o->rtrig = r->rtrig < 0 ? 0 : r->rtrig > 255 ? 255 : r->rtrig;
         }
     }
+    /* The shooter reads stick axes directly, in addition to the digital bits. */
+    if (b & DOOMO_INPUT_RESCUE) o->lx = o->ly = o->rx = o->ry = 0;
     o->stick_mask = s;
     o->btn = b | s;
 }

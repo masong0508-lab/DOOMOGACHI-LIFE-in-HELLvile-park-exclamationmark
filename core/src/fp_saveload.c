@@ -110,7 +110,7 @@ static void do_save(void)
 {
     char buf[96];
     if (save_game(L.slot)) {
-        if (L.slot == 1) fp_autosave_bind(1);
+        if (L.slot == 1) fp_autosave_bind();
         doomo_snprintf(buf, sizeof(buf), STR_ICON_HEART " Saved! (%u KB)", (unsigned)((save_last_size() + 1023) / 1024));
         say(buf, 0);
         audio_sfx(SFX_SPARKLE);
@@ -144,7 +144,7 @@ static void cb_load(int yes)
     if (doomo_town.mode == TOWN_STORY) {
         scene_set(&SCENE_STORY, STORY_ARG_CONTINUE);
     } else {
-        fp_autosave_bind(1);
+        fp_autosave_bind();
         fp_goto_island(FP_ISLAND_ARG_RETURN);
         ui_toast(STR_ICON_HEART " Loaded! Welcome back.");
     }
@@ -152,11 +152,15 @@ static void cb_load(int yes)
 
 static void cb_erase2(int yes)
 {
+    int erased;
     if (!yes) return;
-    if (plat_save_erase(L.slot)) { say("Slot erased.", 0); audio_sfx(SFX_SPLASH); }
-    else { say("Couldn't erase that slot.", 1); audio_sfx(SFX_ERROR); }
-    if (L.slot == 1) fp_autosave_bind(0);
+    erased = plat_save_erase(L.slot);
     refresh();
+    /* A save still visible after erase keeps the overwrite protection. */
+    erased = erased && !L.has[L.slot];
+    if (erased) { say("Slot erased.", 0); audio_sfx(SFX_SPLASH); }
+    else { say("Couldn't erase that slot.", 1); audio_sfx(SFX_ERROR); }
+    if (L.slot == 1) fp_autosave_note_erase(erased);
 }
 
 static void cb_erase1(int yes)

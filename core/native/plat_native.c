@@ -2,6 +2,7 @@
  * framebuffer of any size up to 640x480, 2D drawing, file-backed saves,
  * counted audio and logging (owner: foundation). The 3D views live in
  * raycast.c and overworld.c. */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -375,6 +376,9 @@ void plat_sample(int sfx_id, uint8_t vol)
 }
 
 /* ---- saves: one file per slot ---------------------------------------------- */
+int nat_save_read_failures;
+int nat_save_erase_mode;
+
 static void slot_path(int slot, char *buf, size_t cap)
 {
     snprintf(buf, cap, "%s/slot%d.sav", save_dir, slot);
@@ -402,6 +406,7 @@ int plat_save_read(int slot, void *data, uint32_t cap, uint32_t *size)
     size_t n;
     if (size) *size = 0;
     if (slot < 0 || slot > 1) return 0;
+    if (nat_save_read_failures > 0) { nat_save_read_failures--; return 0; }
     slot_path(slot, path, sizeof(path));
     f = fopen(path, "rb");
     if (!f) return 0;
@@ -491,9 +496,10 @@ int plat_save_erase(int slot)
 {
     char path[600];
     if (slot < 0 || slot > 1) return 0;
+    if (nat_save_erase_mode != NAT_ERASE_NORMAL)
+        return nat_save_erase_mode == NAT_ERASE_FALSE_SUCCESS;
     slot_path(slot, path, sizeof(path));
-    remove(path);
-    return 1;
+    return remove(path) == 0 || errno == ENOENT;
 }
 
 /* ---- misc ----------------------------------------------------------------- */

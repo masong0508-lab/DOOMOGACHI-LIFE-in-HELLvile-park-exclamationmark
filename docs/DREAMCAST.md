@@ -1142,6 +1142,7 @@ on-screen-keyboard rule).
 | L / R trigger | L / R when pressed past half (> 127 of 255) |
 | START | START |
 | START+Y | SELECT, and then neither START nor Y (DECISIONS.md: the pad has no SELECT) |
+| START + both triggers past half | Hold for 1.5 seconds to return to the hub, or to the title screen from the hub. Release the chord to use it again. |
 | C / Z (6-button pads, arcade sticks: no triggers) | L / R |
 | D | SELECT |
 | second D-pad left / right (twin stick) | L2 / R2 (a standard pad has none, as on the GBA) |
