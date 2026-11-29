@@ -420,19 +420,20 @@ static int find_lemma_weak(const PrsHdr *h, const char *w, PrsWord *out)
 static int find_fuzzy(const PrsHdr *h, const char *w, PrsWord *out)
 {
     char b[TALK_TOK_LEN + 2];
-    int n = (int)strlen(w), i, r;
+    size_t n = strlen(w), i;
+    int r;
     char c;
     if (n < 4 || n >= TALK_TOK_LEN - 1) return -1;
     for (i = 1; i + 1 < n; i++) {                              /* transposition */
-        strcpy(b, w); c = b[i]; b[i] = b[i + 1]; b[i + 1] = c;
+        memcpy(b, w, n + 1); c = b[i]; b[i] = b[i + 1]; b[i + 1] = c;
         if (b[i] != b[i + 1] && (r = prs_find(h, b, out)) >= 0 && out->nw == 1) return r;
     }
     for (i = 1; i < n; i++) {                                  /* deletion */
-        memcpy(b, w, (size_t)i); strcpy(b + i, w + i + 1);
+        memcpy(b, w, i); memcpy(b + i, w + i + 1, n - i);
         if ((r = prs_find(h, b, out)) >= 0 && out->nw == 1) return r;
     }
     for (i = 1; i < n; i++) {                                  /* substitution */
-        strcpy(b, w);
+        memcpy(b, w, n + 1);
         for (c = 'a'; c <= 'z'; c++) {
             if (c == w[i]) continue;
             b[i] = c;
@@ -440,7 +441,7 @@ static int find_fuzzy(const PrsHdr *h, const char *w, PrsWord *out)
         }
     }
     for (i = 1; i <= n; i++) {                                 /* insertion */
-        memcpy(b, w, (size_t)i); strcpy(b + i + 1, w + i);
+        memcpy(b, w, i); memcpy(b + i + 1, w + i, n - i + 1);
         for (c = 'a'; c <= 'z'; c++) {
             b[i] = c;
             if ((r = prs_find(h, b, out)) >= 0 && out->nw == 1) return r;
