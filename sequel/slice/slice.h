@@ -1,0 +1,39 @@
+#ifndef HOOF_SLICE_MODEL_H
+#define HOOF_SLICE_MODEL_H
+
+#include "../prototype/world.h"
+
+#define HOOF_SLICE_PEOPLE 2u
+#define HOOF_SLICE_WIRE 512u
+#define HOOF_SLICE_W 24u
+#define HOOF_SLICE_H 18u
+
+typedef enum { HOOF_ACT_KIT, HOOF_ACT_EDGE, HOOF_ACT_SOIL,
+    HOOF_ACT_COLLECT, HOOF_ACT_DELIVER, HOOF_ACT_COMPARE, HOOF_ACT_SEAL,
+    HOOF_ACT_REPORT, HOOF_ACT_SWITCH, HOOF_ACT_REST } HoofSliceAction;
+typedef enum { HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL,
+    HOOF_PLACE_SAMPLE, HOOF_PLACE_LAB, HOOF_PLACE_NONE } HoofSlicePlace;
+
+typedef struct {
+    HoofWorld world;
+    HoofResident people[HOOF_SLICE_PEOPLE];
+    uint16_t x, y;
+    /* First eight action enum values index the eight durable completion bits. */
+    uint8_t flags;
+    /* site is HOOF_PLACE_SAMPLE once collected. Absent IDs use HOOF_NONE. */
+    uint32_t site, collector, custodian, analyst;
+} HoofSlice;
+
+void hoof_slice_new(HoofSlice *s);
+int hoof_slice_valid(const HoofSlice *s);
+int hoof_slice_move(HoofSlice *s, int dx, int dy);
+int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
+HoofSlicePlace hoof_slice_near(const HoofSlice *s);
+char hoof_slice_tile(unsigned x, unsigned y);
+
+/* Exact size, non-overlapping buffers. Encoding does not advance live generation.
+ * Decoding commits only after verifying the complete envelope and its joins. */
+int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, size_t size);
+int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size);
+
+#endif

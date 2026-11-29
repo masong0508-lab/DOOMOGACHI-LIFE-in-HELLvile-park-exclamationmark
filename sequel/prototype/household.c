@@ -60,7 +60,7 @@ static void serve(HoofHome *h,const uint8_t *order)
 }
 int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
 {
-    HoofHome tmp; HoofCampaign world; uint8_t order[HOOF_HOME_MAX]; unsigned i,j;
+    HoofHome tmp; HoofCampaign world; uint8_t order[HOOF_HOME_MAX]={0}; unsigned i,j;
     if(!valid(h)||!campaign_valid(c)||c->life.pending||h->day==UINT32_MAX||
        day!=h->day+1u||project>HOOF_PROJECTS) return 0;
     tmp=*h; world=*c; tmp.day=day;

@@ -1,0 +1,355 @@
+#include "slice.h"
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+static unsigned checks, failures;
+#define CHECK(e) do { ++checks; if (!(e)) { ++failures; \
+    if (failures <= 20) fprintf(stderr, "line %d: %s\n", __LINE__, #e); } } while (0)
+
+static void opening(void)
+{
+    HoofSlice s = {0};
+    hoof_slice_new(&s);
+    CHECK(hoof_slice_valid(&s));
+    CHECK(s.world.home.materials == 20 && s.world.home.food == 6 && s.world.home.funds == 60);
+    CHECK(s.world.campaign.research.stock == 0 && s.world.generation == 0);
+    CHECK(s.x == 224 && s.y == 864 && hoof_slice_near(&s) == HOOF_PLACE_HOME);
+    CHECK(hoof_slice_act(&s, HOOF_ACT_KIT, 1));
+    CHECK(s.flags == 1 && s.world.home.materials == 6 && s.world.campaign.research.stock == 14);
+}
+
+static void reject_action(HoofSlice *s, HoofSliceAction action, uint32_t event)
+{
+    unsigned char before[sizeof *s];
+    memcpy(before, s, sizeof before);
+    CHECK(!hoof_slice_act(s, action, event));
+    CHECK(!memcmp(s, before, sizeof before));
+}
+
+static void reject_move(HoofSlice *s, int dx, int dy)
+{
+    unsigned char before[sizeof *s];
+    memcpy(before, s, sizeof before);
+    CHECK(!hoof_slice_move(s, dx, dy));
+    CHECK(!memcmp(s, before, sizeof before));
+}
+
+static void act(HoofSlice *s, HoofSliceAction action)
+{
+    uint32_t event = s->world.campaign.serial + 1;
+    uint32_t generation = s->world.generation;
+    CHECK(hoof_slice_act(s, action, event));
+    CHECK(s->world.campaign.serial == event && s->world.generation == generation);
+    CHECK(hoof_slice_valid(s));
+}
+
+/* Walk the real east road and field paths via public cardinal movement. */
+static void walk(HoofSlice *s, int x, int y)
+{
+    if (x != s->x && y != s->y) { CHECK(0); return; }
+    while (x != s->x || y != s->y) {
+        int dx = x - s->x, dy = y - s->y;
+        if (dx > 4) dx = 4;
+        if (dx < -4) dx = -4;
+        if (dy > 4) dy = 4;
+        if (dy < -4) dy = -4;
+        if (!hoof_slice_move(s, dx, dy)) { CHECK(0); return; }
+    }
+    CHECK(hoof_slice_valid(s));
+}
+
+static void progress(const HoofSlice *s, unsigned flags, unsigned survey, unsigned archive, unsigned stock)
+{
+    const HoofResearch *r = &s->world.campaign.research;
+    unsigned i;
+    CHECK(s->flags == flags);
+    CHECK(r->work[HOOF_SURVEY] == survey && r->work[HOOF_ARCHIVE] == archive && r->stock == stock);
+    for (i = HOOF_IMAGING; i < HOOF_PROJECTS; ++i) CHECK(r->work[i] == 0);
+    CHECK(s->world.campaign.life.left == 100 && hoof_visible(&s->world.campaign.life) == -1);
+}
+
+static void restart(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
+{
+    HoofSlice fresh = {0}, before;
+    uint8_t again[HOOF_SLICE_WIRE], inner[432];
+    uint32_t generation = s->world.generation + 1;
+    memcpy(&before, s, sizeof before);
+    CHECK(hoof_slice_encode(s, generation, wire, HOOF_SLICE_WIRE));
+    CHECK(!memcmp(s, &before, sizeof before));
+    before.world.generation = generation;
+    CHECK(hoof_world_encode(&before.world, before.people, 2, inner, sizeof inner));
+    CHECK(!memcmp(wire, "HFS1", 4) && !memcmp(wire + 4, inner, sizeof inner));
+    CHECK(hoof_slice_decode(&fresh, wire, HOOF_SLICE_WIRE));
+    CHECK(hoof_slice_encode(&fresh, generation, again, sizeof again) && !memcmp(again, wire, sizeof again));
+    CHECK(fresh.world.generation == generation && fresh.world.campaign.serial == s->world.campaign.serial);
+    CHECK(fresh.site == s->site && fresh.collector == s->collector && fresh.custodian == s->custodian);
+    CHECK(fresh.x == s->x && fresh.y == s->y && fresh.flags == s->flags && fresh.analyst == s->analyst);
+    *s = fresh;
+}
+
+static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id);
+static void journey(int switch_after_delivery)
+{
+    HoofSlice s;
+    uint8_t wire[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    progress(&s, 0, 0, 0, 0);
+    CHECK(s.site == HOOF_NONE && s.collector == HOOF_NONE && s.custodian == HOOF_NONE && s.analyst == HOOF_NONE);
+    reject_action(&s, HOOF_ACT_DELIVER, 4);
+    reject_action(&s, HOOF_ACT_KIT, 0);
+    act(&s, HOOF_ACT_KIT);
+    reject_action(&s, HOOF_ACT_KIT, 2);
+    act(&s, HOOF_ACT_REST);
+    CHECK(s.world.home.day == 1 && s.world.home.funds > 60 && s.world.home.materials == 6);
+    progress(&s, 1, 0, 0, 14);
+    walk(&s,1056,864);
+    CHECK(!(s.world.home.members[0].flags & HOOF_HOME_PRESENT));
+    CHECK(s.world.home.members[1].flags & HOOF_HOME_PRESENT);
+    reject_action(&s, HOOF_ACT_REST, 250);
+    walk(&s,1056,352);
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_EDGE);
+    if (switch_after_delivery) {
+        walk(&s,1184,352);
+        act(&s, HOOF_ACT_SOIL);
+        progress(&s, 5, 20, 0, 12);
+        walk(&s,1056,352);
+        act(&s, HOOF_ACT_EDGE);
+    } else {
+        act(&s, HOOF_ACT_EDGE);
+        progress(&s, 3, 20, 0, 12);
+        reject_action(&s, HOOF_ACT_EDGE, 250);
+        walk(&s,1056,416);
+        walk(&s,1120,416);
+        reject_action(&s, HOOF_ACT_COLLECT, 250);
+        walk(&s,1184,416);
+        walk(&s,1184,352);
+        act(&s, HOOF_ACT_SOIL);
+    }
+    progress(&s, 7, 40, 0, 10);
+    walk(&s,s.x,416);
+    walk(&s,1120,416);
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_SAMPLE);
+    act(&s, HOOF_ACT_COLLECT);
+    progress(&s, 15, 60, 0, 8);
+    CHECK(s.site == HOOF_PLACE_SAMPLE && s.collector == 0 && s.custodian == 0 && s.analyst == HOOF_NONE);
+    restart(&s, wire);
+    tamper_id(wire, 444, HOOF_PLACE_EDGE);
+    tamper_id(wire, 448, 1);
+    tamper_id(wire, 452, 1);
+    tamper_id(wire, 456, 0);
+    reject_action(&s, HOOF_ACT_COLLECT, 250);
+    walk(&s,1120,864);
+    walk(&s,224,864);
+    reject_action(&s, HOOF_ACT_SWITCH, 250);
+    walk(&s,1248,864);
+    reject_action(&s, HOOF_ACT_COMPARE, 250);
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_LAB);
+    act(&s, HOOF_ACT_DELIVER);
+    progress(&s, 31, 60, 20, 6);
+    CHECK(s.collector == 0 && s.custodian == HOOF_NONE && s.site == HOOF_PLACE_SAMPLE && s.analyst == HOOF_NONE);
+    restart(&s, wire);
+    tamper_id(wire, 452, 0);
+    reject_action(&s, HOOF_ACT_DELIVER, 250);
+    reject_action(&s, HOOF_ACT_SEAL, 250);
+    if (switch_after_delivery) {
+        reject_action(&s, HOOF_ACT_SWITCH, 250);
+        walk(&s,224,864);
+        act(&s, HOOF_ACT_SWITCH);
+        CHECK(s.world.campaign.life.actor == 1);
+        walk(&s,1248,864);
+    }
+    act(&s, HOOF_ACT_COMPARE);
+    progress(&s, 63, 60, 40, 4);
+    act(&s, HOOF_ACT_SEAL);
+    progress(&s, 127, 60, 60, 2);
+    act(&s, HOOF_ACT_REPORT);
+    progress(&s, 255, 60, 80, 0);
+    restart(&s, wire);
+    tamper_id(wire, 456, HOOF_NONE);
+    tamper_id(wire, 456, 2);
+    CHECK(s.site == HOOF_PLACE_SAMPLE && s.collector == 0 && s.analyst == (unsigned)switch_after_delivery);
+    reject_action(&s, HOOF_ACT_REPORT, UINT32_MAX);
+}
+
+static void boundaries(void)
+{
+    HoofSlice s;
+    uint32_t serial;
+    hoof_slice_new(&s);
+    act(&s, HOOF_ACT_SWITCH);
+    CHECK(s.world.campaign.life.actor == 1);
+    reject_action(&s, HOOF_ACT_SWITCH, s.world.campaign.serial);
+    reject_action(&s, (HoofSliceAction)-1, 2);
+    reject_action(&s, (HoofSliceAction)10, 2);
+    reject_move(&s,0,0); reject_move(&s,1,1); reject_move(&s,-5,0);
+    reject_move(&s,INT_MIN,0); reject_move(&s,0,INT_MAX);
+    serial = s.world.campaign.serial;
+    walk(&s,264,864);
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_HOME);
+    walk(&s,265,864);
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_NONE);
+    walk(&s,288,864);
+    CHECK(s.world.campaign.serial == serial);
+    walk(&s,289,864);
+    CHECK(s.world.campaign.serial == serial + 1 && !(s.world.home.members[1].flags & HOOF_HOME_PRESENT));
+    walk(&s,288,864);
+    CHECK(s.world.campaign.serial == serial + 2 && (s.world.home.members[1].flags & HOOF_HOME_PRESENT));
+    s.world.campaign.serial = UINT32_MAX;
+    reject_move(&s,1,0);
+    walk(&s,224,864);
+    reject_action(&s, HOOF_ACT_REST, 0);
+    reject_action(&s, HOOF_ACT_KIT, UINT32_MAX);
+    walk(&s,224,832);
+    reject_move(&s,0,-1);
+    CHECK(hoof_slice_tile(UINT_MAX,3) == '#' && hoof_slice_tile(2,HOOF_SLICE_H) == '#');
+    hoof_slice_new(&s);
+    s.world.home.materials = 13;
+    reject_action(&s, HOOF_ACT_KIT, 1);
+    hoof_slice_new(&s);
+    s.world.campaign.serial = s.world.campaign.research.event = 1;
+    s.world.campaign.research.stock = HOOF_RESEARCH_STOCK;
+    reject_action(&s, HOOF_ACT_KIT, 2);
+    hoof_slice_new(&s);
+    act(&s, HOOF_ACT_KIT);
+    walk(&s,1056,864); walk(&s,1056,352);
+    s.world.campaign.research.stock = 0;
+    reject_action(&s, HOOF_ACT_EDGE, 250);
+    CHECK(!hoof_slice_valid(NULL) && !hoof_slice_move(NULL,1,0));
+    CHECK(hoof_slice_near(NULL) == HOOF_PLACE_NONE && !hoof_slice_act(NULL, HOOF_ACT_KIT, 1));
+}
+static void put32(uint8_t *p, uint32_t v)
+{
+    unsigned i;
+    for (i = 0; i < 4; ++i) p[i] = (uint8_t)(v >> (8*i));
+}
+
+static void checksum(uint8_t *wire)
+{
+    size_t i;
+    unsigned bit;
+    uint32_t crc = UINT32_MAX;
+    for (i = 0; i < HOOF_SLICE_WIRE - 4; ++i) {
+        crc ^= wire[i];
+        for (bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1) ? UINT32_C(0xedb88320) : 0);
+    }
+    put32(wire + HOOF_SLICE_WIRE - 4, ~crc);
+}
+
+static void reject_decode(const uint8_t *wire, size_t size)
+{
+    HoofSlice live, before;
+    memset(&live, 0xa7, sizeof live);
+    memcpy(&before, &live, sizeof live);
+    CHECK(!hoof_slice_decode(&live, wire, size));
+    CHECK(!memcmp(&live, &before, sizeof live));
+}
+
+static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id)
+{
+    uint8_t bad[HOOF_SLICE_WIRE];
+    memcpy(bad, wire, sizeof bad);
+    put32(bad + offset, id);
+    checksum(bad);
+    reject_decode(bad, sizeof bad);
+}
+
+static void terrain(void)
+{
+    HoofSlice s;
+    hoof_slice_new(&s);
+    walk(&s, 480, 864);
+    walk(&s, 480, 959);
+    reject_move(&s, 0, 1); /* Pond at (7,15). */
+    CHECK(hoof_slice_tile(7,15) == '~');
+    s.x = 0; /* Invalid source cannot walk outside or back in from a wall. */
+    reject_move(&s, -1, 0);
+    s.x = 63;
+    s.y = 864;
+    reject_move(&s, 1, 0);
+}
+
+static void second_collector(void)
+{
+    HoofSlice s;
+    hoof_slice_new(&s);
+    act(&s, HOOF_ACT_SWITCH);
+    act(&s, HOOF_ACT_KIT);
+    walk(&s,1056,864); walk(&s,1056,352);
+    act(&s, HOOF_ACT_EDGE);
+    walk(&s,1184,352); act(&s, HOOF_ACT_SOIL);
+    walk(&s,1184,416); walk(&s,1120,416);
+    act(&s, HOOF_ACT_COLLECT);
+    CHECK(s.collector == 1 && s.custodian == 1);
+    walk(&s,1120,864); walk(&s,1248,864);
+    act(&s, HOOF_ACT_DELIVER); act(&s, HOOF_ACT_COMPARE);
+    CHECK(s.collector == 1 && s.analyst == 1);
+    walk(&s,224,864); act(&s, HOOF_ACT_SWITCH); walk(&s,1248,864);
+    act(&s, HOOF_ACT_SEAL); act(&s, HOOF_ACT_REPORT);
+    CHECK(s.collector == 1 && s.analyst == 0 && s.custodian == HOOF_NONE);
+}
+
+static void malformed(void)
+{
+    HoofSlice s, bad;
+    uint8_t wire[HOOF_SLICE_WIRE], edited[HOOF_SLICE_WIRE];
+    unsigned i, bit, which;
+    hoof_slice_new(&s);
+    act(&s, HOOF_ACT_KIT);
+    CHECK(hoof_slice_encode(&s, 19, wire, sizeof wire));
+    for (i = 0; i < sizeof wire; ++i) {
+        reject_decode(wire, i);
+        for (bit = 0; bit < 8; ++bit) {
+            wire[i] ^= (uint8_t)(1u << bit);
+            reject_decode(wire, sizeof wire);
+            wire[i] ^= (uint8_t)(1u << bit);
+        }
+    }
+    reject_decode(wire, sizeof wire + 1);
+    reject_decode(NULL, sizeof wire);
+    CHECK(!hoof_slice_decode(NULL, wire, sizeof wire));
+    /* Recompute the outer CRC to exercise the semantic checks themselves. */
+    for (which = 0; which < 14; ++which) {
+        memcpy(edited, wire, sizeof edited);
+        bad = s;
+        switch (which) {
+        case 0: edited[436] = edited[437] = 0xff; break; /* Out of district */
+        case 1: edited[436] = edited[437] = 0; break;    /* Wall */
+        case 2: edited[440] |= 8; break;                 /* Premature collection */
+        case 3: edited[440] |= 128; break;               /* Premature report */
+        case 4: edited[441] = 1; break;
+        case 5: edited[507] = 1; break;
+        case 6: put32(edited + 444, HOOF_PLACE_SAMPLE); break;
+        case 7: put32(edited + 448, 1000); break;
+        case 8: put32(edited + 452, 0); break;
+        case 9: put32(edited + 456, 0); break;
+        case 10: bad.world.campaign.research.work[HOOF_SURVEY] = 20; break;
+        case 11: bad.world.campaign.research.stock = 13; break;
+        case 12: bad.world.home.members[0].flags &= (uint8_t)~HOOF_HOME_PRESENT; break;
+        case 13: bad.world.home.members[1].flags &= (uint8_t)~HOOF_HOME_PRESENT; break;
+        }
+        if (which >= 10) {
+            bad.world.generation = 19;
+            CHECK(hoof_world_encode(&bad.world, bad.people, 2, edited + 4, 432));
+            CHECK(!hoof_slice_valid(&bad));
+        }
+        checksum(edited);
+        reject_decode(edited, sizeof edited);
+    }
+    memcpy(edited, wire, sizeof edited);
+    CHECK(!hoof_slice_encode(&s, 0, edited, sizeof edited));
+    CHECK(!hoof_slice_encode(&s, 19, edited, sizeof edited - 1));
+    CHECK(!hoof_slice_encode(NULL, 19, edited, sizeof edited));
+    CHECK(!hoof_slice_encode(&s, 19, NULL, sizeof edited));
+    s.site = 0;
+    CHECK(!hoof_slice_encode(&s, 19, edited, sizeof edited));
+    CHECK(!memcmp(edited, wire, sizeof edited));
+}
+
+int main(void)
+{
+    opening(); journey(0); journey(1); boundaries(); terrain(); second_collector(); malformed();
+    printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
+    return failures != 0;
+}

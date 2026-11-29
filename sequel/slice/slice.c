@@ -1,0 +1,272 @@
+#include "slice.h"
+#include "../prototype/world_actions.h"
+#include <string.h>
+
+enum { CELL = 64, KIT_STOCK = 14, WORK = 20 };
+static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
+    "########################",
+    "#...................~~~#",
+    "#~~~~...............~~~#",
+    "#~~~~..................#",
+    "#~~............,,,,,,..#",
+    "#~~....###.....,E,O,,..#",
+    "#......###.....,=S,,,..#",
+    "#..............,=,=,,..#",
+    "#...............=.=....#",
+    "#........##.....=.=....#",
+    "#........##.....=.=....#",
+    "#.###...........=.=###.#",
+    "#.###...........=.=###.#",
+    "#==H===============L===#",
+    "#......................#",
+    "#......~~~~............#",
+    "#......~~~~............#",
+    "########################"
+};
+static const uint16_t places[HOOF_PLACE_NONE][2] = {
+    {224, 864}, {1056, 352}, {1184, 352}, {1120, 416}, {1248, 864}
+};
+
+char hoof_slice_tile(unsigned x, unsigned y)
+{
+    if (x >= HOOF_SLICE_W || y >= HOOF_SLICE_H) return '#';
+    return district[y][x];
+}
+
+static int walkable(int x, int y)
+{
+    char t;
+    if (x < 0 || y < 0) return 0;
+    t = hoof_slice_tile((unsigned)x / CELL, (unsigned)y / CELL);
+    return t != '#' && t != '~';
+}
+
+static int distance(int x, int y, HoofSlicePlace place)
+{
+    int dx = x - places[place][0], dy = y - places[place][1];
+    return (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy);
+}
+
+HoofSlicePlace hoof_slice_near(const HoofSlice *s)
+{
+    HoofSlicePlace p;
+    if (s) for (p = HOOF_PLACE_HOME; p < HOOF_PLACE_NONE; ++p)
+        if (distance(s->x, s->y, p) <= 40) return p;
+    return HOOF_PLACE_NONE;
+}
+
+void hoof_slice_new(HoofSlice *s)
+{
+    unsigned i;
+    if (!s) return;
+    memset(s, 0, sizeof *s);
+    s->world.household_id = 1;
+    s->world.home.count = HOOF_SLICE_PEOPLE;
+    s->world.home.funds = 60;
+    s->world.home.food = 6;
+    s->world.home.materials = 20;
+    for (i = 0; i < HOOF_SLICE_PEOPLE; ++i) {
+        HoofResident *r = &s->people[i];
+        HoofHomeMember *m = &s->world.home.members[i];
+        (void)hoof_roster_add(s->people, &s->world.count, HOOF_SLICE_PEOPLE, i,
+                              1709u + i, 0, 32 + i, s->world.household_id,
+                              HOOF_NONE, HOOF_NONE, 1);
+        m->id = i;
+        m->peer = HOOF_NONE;
+        m->flags = HOOF_HOME_PRESENT | HOOF_HOME_ADULT | HOOF_HOME_JOB;
+        m->hunger = m->energy = m->social = m->health = 85;
+        r->hunger = r->energy = r->social = r->health = 85;
+        m->wage_skill = (uint8_t)(20 + 10 * i);
+    }
+    (void)hoof_campaign_new(&s->world.campaign, 0, &s->people[0].learned);
+    s->x = places[HOOF_PLACE_HOME][0];
+    s->y = places[HOOF_PLACE_HOME][1];
+    s->collector = s->custodian = s->site = s->analyst = HOOF_NONE;
+}
+
+/* Both observations are independent. Collection waits for both, then the
+ * institution keeps one ordered archive. Each bit stands for one transaction. */
+#define BIT(action) (1u << (action))
+static const uint8_t prerequisites[] = {
+    0, BIT(HOOF_ACT_KIT), BIT(HOOF_ACT_KIT),
+    BIT(HOOF_ACT_EDGE) | BIT(HOOF_ACT_SOIL), BIT(HOOF_ACT_COLLECT),
+    BIT(HOOF_ACT_DELIVER), BIT(HOOF_ACT_COMPARE), BIT(HOOF_ACT_SEAL)
+};
+static const HoofSlicePlace work_at[] = {
+    HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL, HOOF_PLACE_SAMPLE,
+    HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB
+};
+
+static int slice_links(const HoofSlice *s)
+{
+    const HoofCampaign *c = &s->world.campaign;
+    const HoofResearch *r = &c->research;
+    unsigned i, survey = 0, archive = 0;
+    int kit = (s->flags & BIT(HOOF_ACT_KIT)) != 0;
+    int collected = (s->flags & BIT(HOOF_ACT_COLLECT)) != 0;
+    int delivered = (s->flags & BIT(HOOF_ACT_DELIVER)) != 0;
+    int at_home = distance(s->x, s->y, HOOF_PLACE_HOME) <= 64;
+    if (s->world.count != HOOF_SLICE_PEOPLE || s->world.home.count != HOOF_SLICE_PEOPLE ||
+        c->life.actor >= HOOF_SLICE_PEOPLE || c->life.left != HOOF_LIVES ||
+        c->life.pending || c->life.event || !walkable(s->x, s->y)) return 0;
+    for (i = 0; i < HOOF_SLICE_PEOPLE; ++i) {
+        const HoofHomeMember *m = &s->world.home.members[i];
+        unsigned flags = HOOF_HOME_ADULT | HOOF_HOME_JOB;
+        if (i != c->life.actor || at_home) flags |= HOOF_HOME_PRESENT;
+        if (s->people[i].traits.id != i || m->id != i || m->flags != flags) return 0;
+    }
+    for (i = HOOF_ACT_EDGE; i <= HOOF_ACT_REPORT; ++i) {
+        if (!(s->flags & BIT(i))) continue;
+        if ((s->flags & prerequisites[i]) != prerequisites[i]) return 0;
+        if (i <= HOOF_ACT_COLLECT) ++survey;
+        else ++archive;
+    }
+    if (s->world.home.materials != (kit ? 6u : 20u) ||
+        r->work[HOOF_SURVEY] != survey * WORK || r->work[HOOF_ARCHIVE] != archive * WORK ||
+        r->stock != (kit ? KIT_STOCK : 0u) - 2u * (survey + archive) ||
+        (r->event != 0) != kit || r->event < (unsigned)kit + survey + archive ||
+        s->world.home.day > c->serial) return 0;
+    for (i = HOOF_IMAGING; i < HOOF_PROJECTS; ++i) if (r->work[i]) return 0;
+    if (collected) {
+        if (s->site != HOOF_PLACE_SAMPLE || s->collector >= HOOF_SLICE_PEOPLE) return 0;
+        if (!delivered && s->collector != c->life.actor) return 0;
+    } else if (s->site != HOOF_NONE || s->collector != HOOF_NONE) return 0;
+    if (s->custodian != (collected && !delivered ? s->collector : HOOF_NONE)) return 0;
+    return (s->flags & BIT(HOOF_ACT_COMPARE)) ? s->analyst < HOOF_SLICE_PEOPLE :
+                                                s->analyst == HOOF_NONE;
+}
+
+int hoof_slice_valid(const HoofSlice *s)
+{
+    return s && slice_links(s) && hoof_world_valid(&s->world, s->people, HOOF_SLICE_PEOPLE);
+}
+
+int hoof_slice_move(HoofSlice *s, int dx, int dy)
+{
+    int x, y, present;
+    if (!s || dx < -4 || dx > 4 || dy < -4 || dy > 4 ||
+        (dx == 0) == (dy == 0) || !slice_links(s)) return 0;
+    x = s->x + dx;
+    y = s->y + dy;
+    if (!walkable(x, y)) return 0;
+    /* Ordinary steps touch only position. Validate world commands on actual
+     * transitions, avoiding checkpoint serialization every rendered frame. */
+    present = distance(x, y, HOOF_PLACE_HOME) <= 64;
+    if (present != (distance(s->x, s->y, HOOF_PLACE_HOME) <= 64)) {
+        if (!hoof_world_presence(&s->world, s->people, HOOF_SLICE_PEOPLE,
+                s->world.campaign.life.actor, s->world.campaign.serial + 1u, present, 1)) return 0;
+    }
+    s->x = (uint16_t)x;
+    s->y = (uint16_t)y;
+    return 1;
+}
+
+int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
+{
+    HoofCampaign *c;
+    HoofHome *home;
+    HoofSlicePlace p;
+    if (!s || (unsigned)action > HOOF_ACT_REST || event <= s->world.campaign.serial ||
+        !hoof_slice_valid(s)) return 0;
+    p = hoof_slice_near(s);
+    c = &s->world.campaign;
+    home = &s->world.home;
+    if (action == HOOF_ACT_SWITCH) {
+        return p == HOOF_PLACE_HOME && s->custodian == HOOF_NONE &&
+            hoof_world_select(&s->world, s->people, HOOF_SLICE_PEOPLE, 1u - c->life.actor,
+                              event, HOOF_HOUSEHOLD, 0, 0, 1);
+    }
+    if (action == HOOF_ACT_REST) {
+        if (p != HOOF_PLACE_HOME || !hoof_home_day(home, c, home->day + 1u, HOOF_PROJECTS)) return 0;
+        c->serial = event;
+        return 1;
+    }
+    if (p != work_at[action] || (s->flags & BIT(action)) ||
+        (s->flags & prerequisites[action]) != prerequisites[action]) return 0;
+    if (action == HOOF_ACT_KIT) {
+        if (!hoof_home_supply(home, c, event, KIT_STOCK, 1)) return 0;
+    } else {
+        unsigned project = action <= HOOF_ACT_COLLECT ? HOOF_SURVEY : HOOF_ARCHIVE;
+        if (hoof_campaign_work(c, event, c->life.actor, project, WORK, 1) == HOOF_WORK_REJECTED) return 0;
+        if (action == HOOF_ACT_COLLECT) {
+            s->site = HOOF_PLACE_SAMPLE;
+            s->collector = s->custodian = c->life.actor;
+        } else if (action == HOOF_ACT_DELIVER) s->custodian = HOOF_NONE;
+        else if (action >= HOOF_ACT_COMPARE) s->analyst = c->life.actor;
+    }
+    s->flags |= (uint8_t)BIT(action);
+    return 1;
+}
+
+/* HFS1 | HFW1 | x,y (LE16) | flags | three zero bytes | four LE32 IDs |
+ * 48 reserved zero bytes | standard reflected IEEE CRC32 over bytes 0..507. */
+enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
+       Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
+       RESERVED_AT = IDS_AT + 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
+
+static uint32_t read_le(const uint8_t *p, unsigned n)
+{
+    uint32_t v = 0;
+    unsigned i;
+    for (i = 0; i < n; ++i) v |= (uint32_t)p[i] << (8u * i);
+    return v;
+}
+
+static void write_le(uint8_t *p, uint32_t v, unsigned n)
+{
+    unsigned i;
+    for (i = 0; i < n; ++i) p[i] = (uint8_t)(v >> (8u * i));
+}
+
+static uint32_t checksum(const uint8_t *p, size_t size)
+{
+    uint32_t v = UINT32_MAX;
+    unsigned i;
+    while (size--) {
+        v ^= *p++;
+        for (i = 0; i < 8; ++i) v = (v >> 1) ^ ((v & 1u) ? UINT32_C(0xedb88320) : 0);
+    }
+    return ~v;
+}
+
+int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, size_t size)
+{
+    HoofWorld w;
+    if (!s || !out || size != HOOF_SLICE_WIRE || !generation || !slice_links(s)) return 0;
+    w = s->world;
+    w.generation = generation;
+    if (!hoof_world_encode(&w, s->people, HOOF_SLICE_PEOPLE, out + WORLD_AT, WORLD_SIZE)) return 0;
+    memcpy(out, "HFS1", 4);
+    memset(out + X_AT, 0, CRC_AT - X_AT);
+    write_le(out + X_AT, s->x, 2);
+    write_le(out + Y_AT, s->y, 2);
+    out[FLAGS_AT] = s->flags;
+    write_le(out + IDS_AT, s->site, 4);
+    write_le(out + IDS_AT + 4, s->collector, 4);
+    write_le(out + IDS_AT + 8, s->custodian, 4);
+    write_le(out + IDS_AT + 12, s->analyst, 4);
+    write_le(out + CRC_AT, checksum(out, CRC_AT), 4);
+    return 1;
+}
+
+int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size)
+{
+    HoofSlice saved = {0};
+    size_t i;
+    if (!s || !in || size != HOOF_SLICE_WIRE || memcmp(in, "HFS1", 4) ||
+        read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return 0;
+    for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return 0;
+    for (i = RESERVED_AT; i < CRC_AT; ++i) if (in[i]) return 0;
+    if (!hoof_world_decode(&saved.world, saved.people, HOOF_SLICE_PEOPLE,
+                           in + WORLD_AT, WORLD_SIZE)) return 0;
+    saved.x = (uint16_t)read_le(in + X_AT, 2);
+    saved.y = (uint16_t)read_le(in + Y_AT, 2);
+    saved.flags = in[FLAGS_AT];
+    saved.site = read_le(in + IDS_AT, 4);
+    saved.collector = read_le(in + IDS_AT + 4, 4);
+    saved.custodian = read_le(in + IDS_AT + 8, 4);
+    saved.analyst = read_le(in + IDS_AT + 12, 4);
+    if (!slice_links(&saved)) return 0;
+    *s = saved;
+    return 1;
+}
