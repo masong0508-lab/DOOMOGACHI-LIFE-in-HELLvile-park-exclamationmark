@@ -80,13 +80,20 @@ int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
      * ties. One affordable shopping activity can provide two more servings. */
     serve(&tmp,order);
     if(!tmp.food && tmp.funds>=12) {
-        int hungry=0;
+        int hungry=0,shopper=-1;
         for(i=0;i<tmp.count;i++) if(ready(&tmp.members[i])&&tmp.members[i].hunger<45) hungry=1;
         if(hungry) for(i=0;i<tmp.count;i++) {
             HoofHomeMember *m=&tmp.members[order[i]];
-            if(!capable(m)||m->hunger<45) continue;
+            if(!capable(m)) continue;
+            /* Prefer the existing well-fed shopper. If everyone is hungry,
+             * a capable adult can still restock, using the same need order. */
+            if(shopper<0) shopper=order[i];
+            if(m->hunger>=45) { shopper=order[i]; break; }
+        }
+        if(shopper>=0) {
+            HoofHomeMember *m=&tmp.members[shopper];
             tmp.funds-=12; tmp.food=2; m->energy=sub(m->energy,5); m->action=HOOF_HOME_SHOP;
-            serve(&tmp,order); break;
+            serve(&tmp,order);
         }
     }
     for(i=0;i<tmp.count;i++) {

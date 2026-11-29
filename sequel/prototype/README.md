@@ -67,6 +67,21 @@ Local strict C99/UBSan, using exact upstream component blobs: 8,449 checkpoint c
 
 ## Resource-backed household checkpoint
 
+**November 29, 2026 — empty-pantry recovery:** When food is exhausted and a
+meal is needed, the scheduler still prefers a capable well-fed adult for the
+12-fund shopping activity. If none exists, the first capable hungry adult in
+the existing need/person-ID order can buy the two servings. Children, away
+members, members below 35 health after daily drain and members below 30 energy
+after daily drain cannot shop. Shopping remains the adult's one featured
+activity; other hungry members can eat immediately, while a solo shopper can
+eat the following day. Existing pantry food is served first.
+
+The 645-check household suite includes solo and dependent recovery, the
+well-fed preference, stable ties, exact funds/health/energy boundaries and
+save/reload between shopping and eating. The prior scheduler fails 26 of these
+assertions. All 15 strict C99/UBSan suites now pass 41,376 checks. HFH1 fields,
+record size and resource costs remain unchanged.
+
 HFH1 contains the existing campaign checkpoint plus one household of up to ten living roster entries, each with four needs, availability, employment, the last committed featured daily activity and its social partner (if any). A deterministic daily pass consumes actual pantry servings, can buy two servings with household money, prioritizes urgent meals and rest, records reciprocal social participation, earns bounded wages only for adults with employment, and permits requested active-character research only when needs and institutional supplies allow. An explicit material donation debits the household stock and credits campaign research stock together. The schedule rejects repeated/skipped dates and pauses for pending succession. Away residents are left for their own simulation; no automatic permanent death is modeled by this household layer. Day costs, wages and thresholds are prototype balance values, not final in-game economics. Stable person IDs, eligibility, living roster, authorized research access and actual resources must come from the world model; the test explicitly updates the household roster after succession. One featured daily activity is a simplified abstraction and not a final hourly schedule.
 
 The explicit little-endian 252-byte record binds both snapshots with an outer CRC and validates duplicate IDs, fields and reciprocal social records. Loading a malformed record does not mutate either snapshot. No heap allocation. This is a logical checkpoint, not an actual durable console save journal, multi-household world, real-time animation system or playable build. Local strict C99/UBSan using exact upstream campaign, life-ledger, research and successor components: 552 checks passed; the initial no-op scheduler failed 284 of the same 552 checks. Dedicated prototype CI now compiles and tests this combined module. Next: durable two-bank journal; authoritative person and relationship records, action queues and visible traversal, coarse inactive-household simulation, and a real opening-region vertical slice.

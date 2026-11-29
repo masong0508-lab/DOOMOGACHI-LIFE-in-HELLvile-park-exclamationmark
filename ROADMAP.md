@@ -2,6 +2,36 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Port parity and household recovery, 2026-11-29 (Chicago)
+
+Direct, verified updates to `main` continue. The PS1 combat collector rejects
+actors beyond the existing radius on either axis before doing projection and
+distance work, retaining the exact radial test, stable sprite ordering and
+third-person body. Renderer-input transcripts match across 308 host frames.
+Bone Cathedral and Graveyard Shift initial-placement fixtures avoid 27 and
+32 distance calls respectively, with unchanged billboard lists. These are
+work counts; no console FPS improvement is inferred.
+
+PS2 sprite shadows now use the background's level-5 palette shade instead of
+an opaque gray rectangle. The real presenter passes 432 image cases and
+33,177,600 pixel comparisons while retaining the 480i/480p viewport and upload
+checks. The port remains experimental pending the full console walkthrough.
+
+The Hoof prototype can recover an empty pantry when all available adults are
+hungry. A capable adult shops only when no eligible well-fed shopper exists;
+shopping costs 12 funds for two servings and remains one daily action. Existing
+feeding priorities, physical eligibility and HFH1 saves are retained. This
+extends the native mechanics prototype; it does not add a playable console
+sequel.
+
+All authored content, capacities, save layouts and recovered history are
+preserved. GBA's measured 3D and Mayhem performance gaps remain priorities.
+The next profiling work should attribute cycles within the same movement
+window as the timing census, without consuming the tight ROM stack margins.
+
+[Design](docs/superpowers/specs/2026-11-29-port-parity-household-design.md) ·
+[Implementation and verification](docs/superpowers/plans/2026-11-29-port-parity-household.md)
+
 ## Household care and combat detours, 2026-11-28 (Chicago)
 
 The Family menu's **Spend time together** action now uses the same presence rule as group care. A member who is out, asleep or away helping, and the currently controlled avatar, receive a short explanation instead of unearned bond, social or disaster-care credit. At-home resident, ghost and pool-member care keep their existing feedback.
