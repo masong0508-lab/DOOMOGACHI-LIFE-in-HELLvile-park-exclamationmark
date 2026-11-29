@@ -74,7 +74,7 @@ GBA performance documentation.
 ## Task 4: Review, publish and deliver
 
 - [x] Run the relevant native suites and generated-file check.
-- [ ] Request independent review of the complete diff and evidence.
+- [x] Request independent review of the complete diff and evidence.
 - [ ] Resolve material findings, check fresh remote main, publish without force.
 - [ ] Verify core/GBA/PS1, Dreamcast, PS2 and Hoof workflow outcomes.
 - [ ] Package verified game artifacts with exact source revisions and checksums.

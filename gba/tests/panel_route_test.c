@@ -16,6 +16,7 @@
 #define GBA_NODRAW_FIRST 4
 #define GBA_NODRAW_PANEL 5
 #define GBA_NODRAW_TRACK 6
+#define GBA_NODRAW_CLIP 7
 enum { PN_OP_OTHER, PN_OP_RECT, PN_OP_SHADE, PN_OP_TEXT };
 static uint16_t pages[2][SCREEN_W * SCREEN_H / 2];
 #define VRAM_PAGE0 pages[0]
@@ -41,11 +42,18 @@ static void stage_note(int x0, int y0, int x1, int y1)
 { (void)x0; (void)y0; (void)x1; (void)y1; ++tracks; }
 static int vid_route(int x0, int y0, int x1, int y1)
 {
-    if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;
-    if (gba_nodraw == GBA_NODRAW_MEASURE) cv_note(x0, y0, x1, y1);
-    if (gba_nodraw == GBA_NODRAW_TRACK) stage_note(x0, y0, x1, y1);
+    /* Same dispatch as canvas.c; ordinary/first draws must not conceal a
+     * panel registration bug by routing merely because pn_active() is true. */
+    switch (gba_nodraw) {
+    case 0: case GBA_NODRAW_CLIP: return 1;
+    case GBA_NODRAW_FIRST: gba_nodraw = 0; return 1;
+    case GBA_NODRAW_PANEL: pn_route(x0, y0, x1, y1); return 1;
+    case GBA_NODRAW_MEASURE: cv_note(x0, y0, x1, y1); break;
+    case GBA_NODRAW_TRACK: stage_note(x0, y0, x1, y1); break;
+    default: return 0; /* Skipped/tile draws do not touch these host pages. */
+    }
     if (pn_active()) pn_route(x0, y0, x1, y1);
-    return gba_nodraw != 1 && gba_nodraw != GBA_NODRAW_CANVAS;
+    return 1;
 }
 void pn_span(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1)
 {

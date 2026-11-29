@@ -12,7 +12,7 @@ the remaining sustained-30-FPS gap are still open. [GBA evidence](docs/GBA.md#no
 
 PS2 now recovers from a failed card-status sync on the next successful poll
 without requiring reinsertion. The failed operation still starts no write;
-actual removal/unformatted results still invalidate readiness. The 97-check
+actual removal/unformatted results still invalidate readiness. The 101-check
 libmc fixture and 4,002 journal checks pass. [Card transport](ps2/README.md#ps2-2-memory-card-persistence)
 
 Hoof has authorized, replay-safe departure and return commands. They preserve

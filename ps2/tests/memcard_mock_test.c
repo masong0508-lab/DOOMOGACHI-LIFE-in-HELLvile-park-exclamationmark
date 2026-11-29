@@ -272,6 +272,14 @@ int main(void)
     /* A completed missing-card poll must still invalidate readiness. */
     card_present=0;
     CHECK(!ps2_memcard_init());
+    /* Losing the replacement card's insertion notification must not revive
+     * the old card's cached readiness on a subsequent r=0/fmt=0 poll. */
+    card_present=1;fail_sync_once=1;writes=0;
+    CHECK(!ps2_memcard_init());
+    CHECK(!plat_save_write(1,a,sizeof a));
+    CHECK(writes==0);
+    card_present=0;
+    CHECK(!ps2_memcard_init());
     card_present=1;
     CHECK(ps2_memcard_init());
     CHECK(plat_save_read(1,out,sizeof out,&size));

@@ -175,7 +175,9 @@ An incomplete `mcSync` poll fails the current operation but preserves the last
 confirmed card state. This lets the next successful unchanged-card poll recover
 without reinserting the card. The host integration test reproduces that lost
 reply, verifies the prior save, then saves and reloads a new generation on the
-same inserted card: 97 checks pass. Completed missing or unformatted media
+same inserted card: 101 checks pass. The suite also rejects a write after a
+confirmed removal followed by a lost replacement-card insertion notification,
+until fresh insertion is confirmed. Completed missing or unformatted media
 results still invalidate readiness; the journal's 4,002 checks also pass.
 Story persistence, card removal during a write, and console playback
 remain part of the release walkthrough.

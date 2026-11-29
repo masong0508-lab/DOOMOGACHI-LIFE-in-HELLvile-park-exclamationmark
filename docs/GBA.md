@@ -43,8 +43,9 @@ For image parity, build each revision with `PSLICE_DET=1` and run
 draws and hashes every tick from title setup through greeting, menu, the held
 and released reply press, and dialogue. All 523 frames in 30 windows match;
 decoded screenshot comparison verifies 20,083,200 identical pixels. An initial
-comparison omitted button-press ticks and differed on one portrait frame;
-including every input tick removes that timing-dependent gap in the test.
+partial comparison differed on one portrait frame. The complete protocol both
+fixes the starting synchronization at tick 61 and draws every input tick; these
+runs do not isolate which protocol change removed the earlier discrepancy.
 Use the normal ROM for performance; deterministic slice scheduling and forced
 drawing are verification settings only.
 
