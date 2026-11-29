@@ -1104,6 +1104,11 @@ static void draw_backdrop(StRect r)
         ypos += dy;
         if (ypos >= span) ypos -= span;
         if (y + 8 <= 0 || y >= sh) continue;
+        /* On the split pages both panels share a height. Skip the wave lookup if
+         * the entire six-pixel-wide note stays behind either panel at every offset. */
+        if (n == 2 && y >= holes[1] && y + 8 <= holes[3] &&
+            ((x - 6 >= holes[0] && x + 12 <= holes[2]) ||
+             (x - 6 >= holes[4] && x + 12 <= holes[6]))) continue;
         x += ui_wave((int)t + i * 40, 90, 6);
         for (j = 0; j < n; j++) {
             const int *h = holes + 4 * j;

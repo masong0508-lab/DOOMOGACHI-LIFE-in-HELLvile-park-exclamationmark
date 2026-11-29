@@ -15,8 +15,9 @@ same saved Advanced arrangement as a Concert performance. The song panel
 shows its arranged duration. Classic favorites still play their original order.
 
 In mGBA, skipping the Studio backdrop hidden by opaque panels reduced
-peak frame work in Templates from 33.6 to 30.1 ms and during playback
-of a newly generated song from 33.9 to 33.0 ms (rounded to 0.1 ms).
+peak frame work in Templates from 33.6 to 30.13 ms and during playback
+of a newly generated song from 33.9 to 32.96 ms. All 46 measured
+windows kept peak CPU work below 33.00 ms.
 All 41 screenshots from the five Studio tours matched the earlier build.
 45 of the 46 measured windows averaged at least 30 drawn fps. The
 resident picker drew 90 frames in 181 VBlanks, or 29.8 fps.
