@@ -231,7 +231,10 @@ int vmu_file_blocks(const VmuVol *v, int idx)
     return idx < 0 ? 0 : get16(dirent_c(v, idx) + 0x18);
 }
 
-int vmu_read_range(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint32_t cap, int from, int to)
+/* During verification each read uses the same block of scratch. Normal loads
+ * put blocks at their offsets in the caller's file buffer. */
+static int read_range(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint32_t cap,
+                      int from, int to, const uint8_t *expected)
 {
     const uint8_t *e;
     int b, k, size;
@@ -239,18 +242,26 @@ int vmu_read_range(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint
     e = dirent_c(v, idx);
     size = get16(e + 0x18);
     if (to > size) to = size;
-    if ((uint32_t)to * VMU_BLOCK > cap) return VMU_ERR_ARG;
+    if ((expected ? VMU_BLOCK : (uint32_t)to * VMU_BLOCK) > cap) return VMU_ERR_ARG;
     b = get16(e + 0x02);
     for (k = 0; k < to; k++) {
         if (b >= v->user_blocks) return VMU_ERR_DAMAGED;
         if (k >= from) {
-            if (io->read(io->ctx, b, buf + (uint32_t)k * VMU_BLOCK)) return VMU_ERR_IO;
+            uint32_t offset = (uint32_t)k * VMU_BLOCK;
+            uint8_t *dest = expected ? buf : buf + offset;
+            if (io->read(io->ctx, b, dest)) return VMU_ERR_IO;
             if (io->progress) io->progress(io->ctx, k + 1, to);
+            if (expected && memcmp(dest, expected + offset, VMU_BLOCK)) return VMU_ERR_VERIFY;
         }
         b = v->fat[b];
         if (k + 1 < size && (b == VMU_FAT_FREE || b == VMU_FAT_END)) return VMU_ERR_DAMAGED;
     }
     return VMU_OK;
+}
+
+int vmu_read_range(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint32_t cap, int from, int to)
+{
+    return read_range(v, io, idx, buf, cap, from, to, NULL);
 }
 
 int vmu_read_blocks(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint32_t cap, int blocks)
@@ -368,13 +379,8 @@ int vmu_rename(VmuVol *v, const VmuIo *io, int idx, const char *name)
 static int verify(const VmuVol *v, const VmuIo *io, int idx, const uint8_t *file, int blocks,
                   uint8_t *check)
 {
-    int r;
     if (vmu_file_blocks(v, idx) != blocks) return VMU_ERR_VERIFY;
-    /* S2-10: the read-back reports its blocks like the write did (a second pass of the same progress: 0.3-0.7 s of
-     * a console's save, the screen stays live) */
-    r = vmu_read_blocks(v, io, idx, check, (uint32_t)blocks * VMU_BLOCK, blocks);
-    if (r != VMU_OK) return r;
-    return memcmp(check, file, (uint32_t)blocks * VMU_BLOCK) ? VMU_ERR_VERIFY : VMU_OK;
+    return read_range(v, io, idx, check, VMU_BLOCK, 0, blocks, file);
 }
 
 int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,

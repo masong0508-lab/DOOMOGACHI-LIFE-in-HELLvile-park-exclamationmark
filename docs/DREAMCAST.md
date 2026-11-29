@@ -1248,7 +1248,7 @@ play", "- settings"), application id `BOREAGOTCHI`, an animated 32x32
 save holds it (`save_icon.c`: the core's `pet_render`, the egg when there
 is no pet yet, the ghost for a departed one; idle, idle, happy at 12/30 s a
 frame; on the tamagotchi's green LCD with a pink rim), then the core's
-save. A VMU save of 72 KB (184 blocks) and a 40 KB story save (88 blocks)
+save. A maximum 88 KiB island payload (184 blocks with its VMS wrapper) and a 40 KiB story payload (88 blocks)
 together would not fit one VMU's 200 blocks; real saves are far smaller
 (above), and a save that does not fit fails cleanly.
 
@@ -1260,6 +1260,13 @@ allocates data files from the top block down, as the BIOS does. Every
 update writes the data blocks first, then the FAT, then the directory, so a
 card pulled out half way can leak free blocks (allocated, in no file) but
 never touches another file.
+
+The current port keeps one 94,208-byte VMS image and a 512-byte aligned
+readback buffer. Comparing each block as it arrives releases 93,696 bytes
+of static RAM compared with DC4's second full image. A successful save
+still reads every block and advances the progress display after each read.
+The host test corrupts the first, middle and final blocks in separate
+replacements and checks that the previous save still loads.
 
 **A save never leaves a slot half-valid.** `vmu_replace()` writes the new
 file as `DOOMOn.NEW`, reads it back and compares it, then removes the old

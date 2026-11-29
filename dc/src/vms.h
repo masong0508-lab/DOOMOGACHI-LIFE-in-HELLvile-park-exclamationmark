@@ -130,7 +130,7 @@ int vmu_delete(VmuVol *v, const VmuIo *io, int idx);     /* dir, then FAT  */
 int vmu_rename(VmuVol *v, const VmuIo *io, int idx, const char *name);
 
 /* The atomic save (see the top of this file). file: a whole VMS file of
- * `blocks` blocks; check: a buffer of at least blocks * 512 bytes for the
+ * `blocks` blocks; check: a separate buffer of at least VMU_BLOCK bytes for the
  * read-back. VMU_OK, VMU_REPLACED_IN_PLACE or an error. */
 int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,
                 const uint8_t *file, int blocks, const uint8_t *ts, uint8_t *check);

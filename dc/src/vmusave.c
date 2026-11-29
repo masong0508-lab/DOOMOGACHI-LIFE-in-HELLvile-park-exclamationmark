@@ -56,7 +56,7 @@
                     DOOMO_SAVE_SLOT1_MAX) + VMU_BLOCK - 1) / VMU_BLOCK * VMU_BLOCK)
 
 static uint8_t  s_file[FILE_MAX] __attribute__((aligned(32)));
-static uint8_t  s_check[FILE_MAX] __attribute__((aligned(32)));
+static uint8_t  s_check[VMU_BLOCK] __attribute__((aligned(32)));
 static uint8_t  save_scratch[DOOMO_SAVE_SCRATCH_MIN] __attribute__((aligned(32)));
 static VmuVol   s_vol;
 static uint16_t s_icon_pal[16], s_ec_pal[16];

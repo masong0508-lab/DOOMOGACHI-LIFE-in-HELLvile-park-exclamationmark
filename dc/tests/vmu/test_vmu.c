@@ -29,6 +29,7 @@ typedef struct Card {
     int writes, reads;           /* counters                                       */
     int pull_at;                 /* the card is pulled before this write (-1: never) */
     int pulled;
+    int data_reads, corrupt_data_read;
 } Card;
 
 static int c_read(void *ctx, int b, uint8_t *buf)
@@ -36,6 +37,7 @@ static int c_read(void *ctx, int b, uint8_t *buf)
     Card *c = ctx;
     if (c->pulled || b < 0 || b > 255) return 1;
     memcpy(buf, c->img + b * VMU_BLOCK, VMU_BLOCK);
+    if (b < 200 && ++c->data_reads == c->corrupt_data_read) buf[VMU_BLOCK - 1] ^= 1;
     c->reads++;
     return 0;
 }
@@ -206,6 +208,30 @@ static int save(Card *c, int slot, const uint8_t *data, uint32_t n)
 }
 
 static uint8_t old_data[DOOMO_SAVE_SLOT0_MAX], new_data[DOOMO_SAVE_SLOT0_MAX], got[DOOMO_SAVE_SLOT1_MAX];
+
+static void test_readback(void)
+{
+    const int blocks = 27;   /* the VMS wrapper and 10,000 payload bytes */
+    const int damaged[] = { 1, 14, 27 };
+    uint32_t len;
+    unsigned i;
+    card_new(&card);
+    fill(old_data, 10000, 1);
+    fill(new_data, 10000, 2);
+    memset(chk, 0xa5, sizeof(chk));
+    CHECK(save(&card, 0, old_data, 10000) == VMU_OK);
+    CHECK(card.data_reads == blocks);
+    CHECK(chk[VMU_BLOCK] == 0xa5 && chk[blocks * VMU_BLOCK - 1] == 0xa5);
+    for (i = 0; i < sizeof(damaged) / sizeof(damaged[0]); i++) {
+        card2 = card;
+        card2.data_reads = 0;
+        card2.corrupt_data_read = damaged[i];
+        CHECK(save(&card2, 0, new_data, 10000) == VMU_ERR_VERIFY);
+        CHECK(card2.data_reads == damaged[i]);
+        CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == 10000 && !memcmp(got, old_data, len));
+        CHECK(fsck(&card2) == 0);
+    }
+}
 
 static void test_fs(void)
 {
@@ -541,6 +567,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : NULL;
     test_vms();
     test_fs();
+    test_readback();
     test_pull();
     test_full();
     test_many();
