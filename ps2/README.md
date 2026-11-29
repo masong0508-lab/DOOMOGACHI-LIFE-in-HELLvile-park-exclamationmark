@@ -171,6 +171,12 @@ and rollback after corrupting the newest generation in a copy of the
 test card. The host `save_journal_test` checks CRC, torn-write fallback,
 bounds and generation rollover. PS2-6 tracks a formatted card across
 successive MCMAN `mcGetInfo` polls and resets the state on removal.
+An incomplete `mcSync` poll fails the current operation but preserves the last
+confirmed card state. This lets the next successful unchanged-card poll recover
+without reinserting the card. The host integration test reproduces that lost
+reply, verifies the prior save, then saves and reloads a new generation on the
+same inserted card: 97 checks pass. Completed missing or unformatted media
+results still invalidate readiness; the journal's 4,002 checks also pass.
 Story persistence, card removal during a write, and console playback
 remain part of the release walkthrough.
 

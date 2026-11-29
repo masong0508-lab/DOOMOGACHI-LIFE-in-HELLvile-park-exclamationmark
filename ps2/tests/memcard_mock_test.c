@@ -262,13 +262,20 @@ int main(void)
     fail_sync_once=1;writes=0;
     CHECK(!plat_save_write(1,c,sizeof c));
     CHECK(writes==0);
-    /* Reinsert media to produce the real changed-card status. */
+    /* The same formatted card is still inserted. Old MCMAN now reports
+     * unchanged (r=0, fmt=0); a lost reply must not make it unusable. */
+    CHECK(plat_save_read(1,out,sizeof out,&size));
+    CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+    CHECK(plat_save_write(1,c,sizeof c));
+    CHECK(plat_save_read(1,out,sizeof out,&size));
+    CHECK(size==sizeof c && memcmp(out,c,sizeof c)==0);
+    /* A completed missing-card poll must still invalidate readiness. */
     card_present=0;
     CHECK(!ps2_memcard_init());
     card_present=1;
     CHECK(ps2_memcard_init());
     CHECK(plat_save_read(1,out,sizeof out,&size));
-    CHECK(size==sizeof b && memcmp(out,b,sizeof b)==0);
+    CHECK(size==sizeof c && memcmp(out,c,sizeof c)==0);
     CHECK(plat_save_erase(1));
     CHECK(plat_save_erase(1)); /* already absent is idempotent */
     CHECK(!plat_save_read(1,out,sizeof out,&size) && size==0);

@@ -54,11 +54,15 @@ static int card_ready(void)
     if(!mc_ready || mcGetInfo(MC_PORT,MC_SLOT,&type,&free_space,&fmt)<0)
         return 0;
     r=sync_result();
+    /* An incomplete RPC cannot authorize this operation or prove that the
+     * previously confirmed card changed. Old MCMAN's next unchanged poll
+     * has fmt=0, so retain that confirmation until a completed media result. */
+    if(r==MC_RPC_ERROR) return 0;
     /* MCMAN/MCSERV always sets fmt=0, even on a formatted card.
      * -1 confirms a newly inserted formatted card; 0 is unchanged,
      * so preserve the last known status rather than rejecting every
      * subsequent save. XMCSERV may additionally provide fmt!=0.
-     * Removal/unformatted/error invalidates the remembered status. */
+     * Completed removal/unformatted/error results invalidate that status. */
     if(type!=2 || r < -1) {
         mc_formatted=0;
         return 0;
