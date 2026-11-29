@@ -17,6 +17,9 @@
 #include <stdarg.h>
 #include "gba_plat.h"
 #include "hcmd.h"
+#ifdef DOOMO_HOOF_SLICE
+#include "game.h"
+#endif
 #include "postfx.h"
 #include "canvas_int.h"
 #include "doomo/game.h"
@@ -282,7 +285,9 @@ void video_flip(void)
         need = 2u;
 #endif
         gba_view3d_frame = 0;
+#ifndef DOOMO_HOOF_SLICE
         gba_pslice_idle(last_flip_vbl + need);  /* SP2: portrait slices in the wait (pslice.c) */
+#endif
         while (gba_vblanks - last_flip_vbl < need) {
             vblank_intr_wait();
             waited = 1;
@@ -361,8 +366,12 @@ void plat_init_hw(void)
     flash_init();
     r3d_init();
     ow_init();
+#ifdef DOOMO_HOOF_SLICE
+    gba_logf("HOOF GBA: boot ok, flash=%dKB (%s)", flash_detected(), flash_chip_name());
+#else
     gba_logf("DOOMOGACHI GBA: boot ok, flash=%dKB (%s)", flash_detected(),
              flash_chip_name());
+#endif
 }
 
 void gba_pacing_reset(void)
@@ -381,6 +390,19 @@ int main(void)
     plat_init_hw();
 #ifdef ENGINE_TEST
     enginetest_main();
+#elif defined(DOOMO_HOOF_SLICE)
+    hoof_game_init();
+    gba_pacing_reset();
+    for (;;) {
+        uint32_t b;
+        /* Normal-input replay may stop the clock, but no first-game mailbox
+         * command can open a scene or touch this cartridge's flash. */
+        while (gba_mailbox.hold_at == gba_frames) { }
+        b = read_pad();
+        plat_begin_frame();
+        hoof_game_frame(b);
+        plat_end_frame();
+    }
 #else
     doomo_init();
     /* debug mode: hold SELECT while powering on -> cutscene viewer (cutview.c) */

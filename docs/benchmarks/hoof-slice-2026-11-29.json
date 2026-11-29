@@ -1,0 +1,814 @@
+{
+  "rom_sha256": "d884e3386d5fb7cfd6cd22d2126ce6e9e8731aea7bba97e9ec14096c2339ab31",
+  "processes": 15,
+  "payload_bytes": 512,
+  "physical_flash_bytes": 131072,
+  "completed_banks": [
+    {
+      "bank": 1,
+      "offset": 40960,
+      "generation": 2,
+      "sha256": "8a3aea47a9496f31c8ec23b464e67b9ea4c21de7be1ea642ee4318ca75f19d22"
+    },
+    {
+      "bank": 0,
+      "offset": 0,
+      "generation": 3,
+      "sha256": "a432cf57b3d556e0d9c985e4a5d83f91fe23182a1d28f19411d241b1ad5635dc"
+    }
+  ],
+  "runs": [
+    {
+      "name": "fresh-no-autosave",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+      "stack_bytes": [
+        1612
+      ],
+      "timing": []
+    },
+    {
+      "name": "collect",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1064,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 7,
+          "x": 1196,
+          "y": 352,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1132,
+          "y": 420,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1132,
+          "y": 420,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 15,
+          "x": 1132,
+          "y": 420,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "7ef179dc09cfade6c8ddbde878ff19b89e2618c9904f2a476d0e42ffc21bbcaa",
+      "stack_bytes": [
+        1612,
+        2856,
+        2856
+      ],
+      "timing": [
+        "harness: fps start: 27.4 logic ticks/s, 27.2 drawn frames/s, work avg 19.9 ms max 56.6 ms (130 ticks, 285 video frames)",
+        "harness: fps walk-east: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 22.2 ms max 38.1 ms (97 ticks, 194 video frames)",
+        "harness: fps walk-north: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 16.9 ms max 34.2 ms (129 ticks, 258 video frames)"
+      ]
+    },
+    {
+      "name": "restart-deliver",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 15,
+          "x": 1132,
+          "y": 420,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "3e8a4f1ecedba606d198ab118a7b764d84a21449cf9a2e01e7e28a4752483812",
+      "stack_bytes": [
+        1636,
+        2856,
+        2856
+      ],
+      "timing": []
+    },
+    {
+      "name": "restart-handoff-complete",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 31,
+          "x": 236,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 63,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 127,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 60,
+          "stock": 2,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "fe84388f1040dfb6ee2a24e19c6a1943dab828f215e138e52735f466f101ba05",
+      "stack_bytes": [
+        1644,
+        2856,
+        2856
+      ],
+      "timing": []
+    },
+    {
+      "name": "restart-complete",
+      "states": [
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "fe84388f1040dfb6ee2a24e19c6a1943dab828f215e138e52735f466f101ba05",
+      "stack_bytes": [
+        1644
+      ],
+      "timing": []
+    },
+    {
+      "name": "founder-complete",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1064,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 7,
+          "x": 1196,
+          "y": 352,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1132,
+          "y": 420,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 63,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 127,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 60,
+          "stock": 2,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "f3e4b029d33723f7586ad71c01d71d14f4e9c25864a043dfe8903f5f0d8deff5",
+      "stack_bytes": [
+        1612,
+        2856,
+        2856
+      ],
+      "timing": [
+        "harness: fps start: 27.4 logic ticks/s, 27.2 drawn frames/s, work avg 19.9 ms max 56.6 ms (130 ticks, 285 video frames)",
+        "harness: fps walk-east: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 22.2 ms max 38.1 ms (97 ticks, 194 video frames)",
+        "harness: fps walk-north: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 16.9 ms max 34.2 ms (129 ticks, 258 video frames)"
+      ]
+    },
+    {
+      "name": "founder-restart",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "f3e4b029d33723f7586ad71c01d71d14f4e9c25864a043dfe8903f5f0d8deff5",
+      "stack_bytes": [
+        1636
+      ],
+      "timing": []
+    },
+    {
+      "name": "recover-crc",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "196051859cc7640d3c687071d255ab0b36cf030d117e1b2407c17489cdb993c3",
+      "stack_bytes": [
+        1644
+      ],
+      "timing": []
+    },
+    {
+      "name": "recover-save",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "f3e867e7c85d03303a4e0d83aa17b1b8c819351ec38dfe99824e3408f7de8fff",
+      "stack_bytes": [
+        1644,
+        2856
+      ],
+      "timing": []
+    },
+    {
+      "name": "recover-trailer",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1264,
+          "y": 872,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "3858dd92490dc5287316d24d7cfa47f08b3e0c4522efae649ce2a36de404c1e0",
+      "stack_bytes": [
+        1644
+      ],
+      "timing": []
+    },
+    {
+      "name": "both-corrupt",
+      "states": [],
+      "flash_sha256": "048cf2deedb4151a3ddc4c5b2c69f2422455b02c654a1531aee5b21ad0f29f23",
+      "stack_bytes": [
+        1644,
+        1756,
+        1756
+      ],
+      "timing": []
+    },
+    {
+      "name": "first-write-torn",
+      "states": [],
+      "flash_sha256": "77ea46e92555221e91662fdba7ceb7b889766ccc563b227579d5fd66e2746068",
+      "stack_bytes": [
+        1612,
+        1724,
+        1724
+      ],
+      "timing": []
+    },
+    {
+      "name": "original-save-protected",
+      "states": [],
+      "flash_sha256": "d0dd2ed990f8837bef282aeb365352e6fec54c5faaa732b5a8a6941153be1759",
+      "stack_bytes": [
+        1604,
+        1716,
+        1716
+      ],
+      "timing": []
+    },
+    {
+      "name": "unknown-save-protected",
+      "states": [],
+      "flash_sha256": "e99e9f4b6a8817a9c421356a9accb3f559f53472b20f65e200a58c11bc3667dd",
+      "stack_bytes": [
+        1604,
+        1716,
+        1716
+      ],
+      "timing": []
+    },
+    {
+      "name": "mixed-save-protected",
+      "states": [],
+      "flash_sha256": "b78166067d98455e8e1d182baf2971f2ae98d7fdc0213a0f249fefb0c0f9ac2e",
+      "stack_bytes": [
+        1604,
+        1716,
+        1716
+      ],
+      "timing": []
+    }
+  ],
+  "date": "2026-11-29",
+  "timezone": "America/Chicago",
+  "baseline_commit": "5d63db1c2fc1147b0280802dea1caca5fa474c07",
+  "compiler": "GNU Arm Embedded 13.2.1 20231009 (Ubuntu Noble)",
+  "newlib": "4.4.0.20231231",
+  "emulator": "mGBA 0.10.5",
+  "commands": [
+    "make -C sequel/slice test",
+    "ASAN_OPTIONS=detect_leaks=0 make -C sequel/slice test SAN=address,undefined",
+    "make -C gba hoof harness",
+    "python3 sequel/slice/test_gba.py"
+  ],
+  "native_checks": {
+    "slice_model": 9768,
+    "slice_journal": 2612,
+    "existing_prototype_suites": 41458,
+    "sanitizers": [
+      "undefined",
+      "address,undefined"
+    ]
+  },
+  "linked_memory": {
+    "rom_active_bytes": 1124180,
+    "rom_padded_bytes": 33554432,
+    "ewram_used": 127452,
+    "iwram_used": 23536,
+    "main_stack_reserve": 8464,
+    "main_stack_observed": 2856
+  },
+  "flash": {
+    "bytes": 131072,
+    "payload_per_generation": 512,
+    "trailer_per_generation": 12,
+    "region_offsets": [
+      0,
+      40960
+    ],
+    "region_lengths": [
+      40960,
+      90112
+    ],
+    "erase_sector_bytes": 4096,
+    "sectors_per_write": 2,
+    "sectors_for_two_committed_banks": 4
+  },
+  "source_sha256": {
+    "sequel/slice/game.c": "d7187b5d88cbfa8df942f1f0aca562c1fd9e2668f4c7bb3d6a4646aa49f40ad2",
+    "sequel/slice/gba_save.c": "e934546a260d2ddc8f3be942d47206876c774698674e87ff70c209df14a9b673",
+    "sequel/slice/slice.c": "eb708892b9e9859c1be484586725bf09816fc770ae00f00a6182cfb797340fb7",
+    "sequel/slice/slice_save.c": "c12558dc0448390cdb80765b35f09313870628e3eac4229eedf3388ff73209d0",
+    "sequel/slice/test_slice.c": "2af88473fdb7ad8283cefadd0232ba7ad67d7136060568855c94bf796eb33f35",
+    "sequel/slice/test_slice_save.c": "c0838d29b4251f1f00b20e233211acbf855ef3c2abb5782b04005dfdaa979dc9"
+  },
+  "limits": [
+    "Short two-resident opening field study; not the full campaign or a 1000-resident console measurement.",
+    "Physical GBA and non-GBA sequel editions remain unverified.",
+    "Input scripts use only controller events; sync only waits at logic-tick boundaries.",
+    "Saving is synchronous and excluded from the two steady walking windows."
+  ],
+  "review_fix": "At normal-pad position (1084,376), HERE before correction became NW after deriving arrival from the interaction rule; all15processes reran successfully."
+}

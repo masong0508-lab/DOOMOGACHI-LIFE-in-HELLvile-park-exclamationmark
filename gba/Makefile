@@ -55,6 +55,9 @@ MPACK       := $(ROOT)/tools/mpack/mpack.py
 # font, fixmath) plus enginetest/standalone/ stand-ins for art and maps,
 # so the renderer can be developed while the core is still landing.
 NOCORE ?= 0
+HOOF_SLICE ?= 0
+ROM_TITLE := BOREAGOTCHI
+ROM_CODE  := BDME
 ifeq ($(ENGINE_TEST),1)
 ifeq ($(NOCORE),1)
 VARIANT := et-nocore
@@ -68,6 +71,11 @@ ifneq ($(MATURE_PACK),)
 VARIANT := mature
 ROM     := $(GBA)/build/doomogachi_mature.gba
 PACK_ABS := $(abspath $(MATURE_PACK))
+else ifeq ($(HOOF_SLICE),1)
+VARIANT := hoof
+ROM     := $(GBA)/build/hoof.gba
+ROM_TITLE := HOOF
+ROM_CODE  := BHFE
 else ifeq ($(PSLICE_DET),1)
 VARIANT := game-det
 ROM     := $(GBA)/build/doomogachi_det.gba
@@ -87,6 +95,10 @@ COMMON  := -std=c99 -O2 -g -Wall -Wextra -ffunction-sections -fdata-sections \
            -fno-strict-aliasing -fomit-frame-pointer -MMD -MP \
            -I$(CORE_INC) -I$(GBA)/src -I$(GBA)/enginetest
 DEFS    := -DDOOMO_PLATFORM_GBA=1
+ifeq ($(VARIANT),hoof)
+DEFS += -DDOOMO_HOOF_SLICE=1
+COMMON += -I$(ROOT)/sequel/slice
+endif
 ifeq ($(ENGINE_TEST),1)
 DEFS    += -DENGINE_TEST=1
 endif
@@ -135,6 +147,11 @@ LIBS    := -lc -lgcc
 # ---- sources -----------------------------------------------------------------
 GBA_SRCS  := $(sort $(wildcard $(GBA)/src/*.c))
 GBA_ASMS  := $(sort $(wildcard $(GBA)/src/*.s))
+ifeq ($(VARIANT),hoof)
+# The survey uses the terrain and resident art directly. Building it alongside
+# the original cartridge must not race that build's generated scene backdrops.
+GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,backdrop_blob.s cookpose_blob.s puff_blob.s),$(GBA_ASMS))
+endif
 ifeq ($(filter -DDOOMO_HAS_TALK=1,$(DEFS)),)
 GBA_ASMS  := $(filter-out $(GBA)/src/talk_blob.s,$(GBA_ASMS))
 endif
@@ -161,6 +178,12 @@ CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 # gba objects first: the engine test's weak fallbacks (enginetest/) must win
 # over the core's weak stubs, and the core's strong definitions win over both.
 ALL_OBJS  := $(GBA_OBJS) $(CORE_OBJS)
+ifeq ($(VARIANT),hoof)
+HOOF_SRCS := $(addprefix slice/,game.c slice.c slice_save.c gba_save.c) \
+             $(addprefix prototype/,aging.c campaign.c control.c household.c life_ledger.c \
+                       research.c resident.c successors.c traits.c vice.c world.c world_actions.c)
+ALL_OBJS += $(addprefix $(OBJ)/sequel/,$(HOOF_SRCS:.c=.o))
+endif
 
 .PHONY: all rom engine-test engine-test-nocore harness test test-et test-game test-save test-coresave test-oldsave test-cutsave test-cardgone test-home test-ow test-lang test-optvol test-exorcism test-speed test-life profile-title profile-pause profile-invaded profile-all test-talk profile-sung profile-play profile-creator test-creator test-creator-sliders test-speed2 test-breach2 test-3d-census profile-speed2 profile-concert profile-exorcism clean sizes
 .DEFAULT_GOAL := all
@@ -175,6 +198,13 @@ else
 ROM_PAD := --pad-to $(CART_BYTES)
 endif
 
+.PHONY: hoof test-hoof
+hoof:
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile HOOF_SLICE=1 ENGINE_TEST=0 MATURE_PACK= TALK=0 rom
+
+test-hoof: hoof harness
+	$(PYTHON) $(ROOT)/sequel/slice/test_gba.py
+
 all: rom
 rom: $(ROM)
 
@@ -186,7 +216,7 @@ engine-test-nocore:
 
 $(ROM): $(ELF) $(GBA)/tools/gbafix.py
 	$(OBJCOPY) -O binary $< $@
-	$(PYTHON) $(GBA)/tools/gbafix.py $@ --title BOREAGOTCHI --code BDME --maker DM $(ROM_PAD) || { rm -f $@; exit 1; }
+	$(PYTHON) $(GBA)/tools/gbafix.py $@ --title $(ROM_TITLE) --code $(ROM_CODE) --maker DM $(ROM_PAD) || { rm -f $@; exit 1; }
 	@$(PYTHON) $(GBA)/tools/memreport.py $(MAP) $(ELF)
 
 $(ELF): $(ALL_OBJS) $(GBA)/gba.ld
@@ -213,6 +243,10 @@ endif
 $(OBJ)/gba/%.o: $(GBA)/%.s
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) -c $< -o $@
+
+$(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(GBA_CFLAGS) -mthumb -c $< -o $@
 
 $(OBJ)/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(dir $@)

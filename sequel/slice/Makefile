@@ -1,0 +1,30 @@
+# Host-side opening journey and two-bank storage regressions.
+# make test                     strict C99 + UBSan
+# make test SAN=address,undefined   add ASan in a separate build directory
+SAN ?= undefined
+BUILD ?= build
+OUT := $(BUILD)/$(SAN)
+FLAGS := -std=c99 -O2 -g -Wall -Wextra -Werror -pedantic -fsanitize=$(SAN) -fno-sanitize-recover=all
+PROTO := aging campaign control household life_ledger research resident successors traits world world_actions
+MODEL := $(addprefix $(OUT)/,$(addsuffix .o,slice $(PROTO)))
+TESTS := $(OUT)/test_slice $(OUT)/test_slice_save
+
+.PHONY: test
+test: $(TESTS)
+	$(OUT)/test_slice
+	$(OUT)/test_slice_save
+
+$(OUT)/test_slice: $(MODEL) $(OUT)/test_slice.o
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+$(OUT)/test_slice_save: $(MODEL) $(OUT)/slice_save.o $(OUT)/test_slice_save.o
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+vpath %.c ../prototype
+$(OUT)/%.o: %.c Makefile | $(OUT)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(FLAGS) -MMD -MP -c $< -o $@
+
+$(OUT):
+	mkdir -p $@
+
+-include $(wildcard $(OUT)/*.d)

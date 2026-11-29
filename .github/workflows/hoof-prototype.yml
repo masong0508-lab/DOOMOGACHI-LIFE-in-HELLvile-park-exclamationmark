@@ -1,21 +1,27 @@
-# Standalone sequel prototypes, not the first game's console executable.
+# Hoof portable mechanics and the independent GBA cartridge.
 name: Hoof prototype CI
 on:
   push:
     paths:
       - 'sequel/prototype/**'
+      - 'sequel/slice/**'
       - 'core/include/**'
-      - 'core/src/song_player.c'
-      - 'core/src/song_ext.c'
-      - 'core/src/concert_int.h'
+      - 'core/src/**'
+      - 'core/gen/**'
+      - 'core/sources.mk'
+      - 'gba/**'
+      - 'tools/ci_apt.sh'
       - '.github/workflows/hoof-prototype.yml'
   pull_request:
     paths:
       - 'sequel/prototype/**'
+      - 'sequel/slice/**'
       - 'core/include/**'
-      - 'core/src/song_player.c'
-      - 'core/src/song_ext.c'
-      - 'core/src/concert_int.h'
+      - 'core/src/**'
+      - 'core/gen/**'
+      - 'core/sources.mk'
+      - 'gba/**'
+      - 'tools/ci_apt.sh'
       - '.github/workflows/hoof-prototype.yml'
   workflow_dispatch:
 permissions:
@@ -58,3 +64,50 @@ jobs:
           /tmp/hoof-rehearsal
           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all world_actions.c world_journal.c world.c rehearsal.c control.c resident.c aging.c traits.c household.c campaign.c life_ledger.c research.c successors.c test_world_actions.c -o /tmp/hoof-world-actions
           /tmp/hoof-world-actions
+      - name: Native footprint journey and flash journal
+        run: make -C sequel/slice -j"$(nproc)" test
+
+  gba:
+    name: Hoof GBA cartridge and restart journey
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache GBA toolchain packages
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-gba-${{ runner.os }}-noble-v1
+      - name: Install GBA compiler and headless emulator
+        timeout-minutes: 15
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: sh tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+      - name: Build Hoof and the mGBA harness
+        run: make -C gba -j"$(nproc)" hoof harness
+      - name: Play, restart and recover in mGBA
+        run: |
+          python3 sequel/slice/test_gba.py --rom gba/build/hoof.gba \
+            --harness gba/build/harness --out gba/build/hoof-journey
+      - name: Collect the verified cartridge
+        run: |
+          mkdir -p dist/hoof
+          cp gba/build/hoof.gba dist/hoof/
+          printf 'repository=%s\nbranch=%s\ncommit=%s\nrun_id=%s\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" \
+            > dist/hoof/BUILD_SOURCE.txt
+          (cd dist/hoof && sha256sum hoof.gba > SHA256SUMS.txt)
+      - name: Upload Hoof cartridge
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-gba
+          path: dist/hoof/
+          if-no-files-found: error
+      - name: Upload journey logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-gba-journey
+          path: gba/build/hoof-journey/
+          retention-days: 14
+          if-no-files-found: warn

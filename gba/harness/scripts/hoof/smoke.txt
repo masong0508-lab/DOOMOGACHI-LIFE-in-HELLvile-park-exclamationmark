@@ -1,0 +1,7 @@
+wait 3
+sync on
+wait 3
+expect-log Hoof: title
+press A
+wait 2
+expect-log Hoof: enter home

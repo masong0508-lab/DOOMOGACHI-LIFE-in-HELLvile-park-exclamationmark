@@ -1,0 +1,47 @@
+# BOREagotchi TIME! at the EDGE of the UNIVERSE'S HOOF...
+
+This GBA cartridge plays the opening field study in United Park. Walk from the household to a track pressed into the soil, record two observations and take a specimen to Park Lab. The founder can finish the report, or another household member can finish it using the same evidence.
+
+## Build and play
+
+Run these commands from the repository root. The ROM build needs Make, Python 3 and the ARM bare-metal GCC toolchain with newlib. The native tests use a host C compiler. The cartridge tests also need the libmGBA development files. [GBA build requirements](../../docs/GBA.md)
+
+| Command | Result |
+| --- | --- |
+| `make -C gba hoof` | Builds `gba/build/hoof.gba` with cartridge title `HOOF` and game code `BHFE`. Open this file in mGBA. |
+| `make -C sequel/slice test` | Runs the native mission-model and save-journal tests. |
+| `make -C gba test-hoof` | Builds the cartridge and harness, then drives the journey through controller inputs in mGBA. |
+
+At the title, press **A** or **START** to begin or continue. A new household starts with Riley and Jules, 60 funds, six servings of food and 20 materials.
+
+| Control | In the district |
+| --- | --- |
+| D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
+| A | Perform the activity shown at the station. Release and press again for a separate activity. |
+| B | Open or close the shared notebook anywhere. It shows specimen custody, credits, research totals, supplies and household resources. |
+| L | Switch between Riley and Jules at home. Deliver a carried specimen before switching. |
+| R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. |
+| START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
+
+## Follow the specimen
+
+1. **Prepare the kit at home.** Press A to move 14 household materials into institutional supplies. Six materials remain at home.
+2. **Find the impression.** Follow the main path east. At the first of the two northbound survey paths, turn north toward the sandy plot. The west rim and east soil pegs flank the two toes. Press A at each peg, in either order.
+3. **Collect at the south peg.** Step just south of the track and press A. The notebook now records the site and identifies the active resident as both collector and custodian. Each observation and collection earns 20 points, completing the 60-point survey.
+4. **Deliver to Park Lab.** Head south to the main path and east to the pale-roofed lab. Press A outside to transfer custody. The collector credit stays with the original resident. Delivery earns the first 20 archive points.
+5. **Choose who finishes.** Stay at the lab to continue as the collector. To hand off the work, walk west along the main path, press L at home and return east to the lab. Both residents can read the same notebook.
+6. **Finish the report.** Press A separately to compare grains, seal the specimen and file the report. Each stage earns 20 archive points, bringing the archive to 80. The last entry shows the analyst. Press START on the completion screen to save, or A/B to return to the field.
+
+Each of the seven research activities consumes two institutional supplies. The final balance is zero. Walking, resting, opening the notebook and restarting award no research.
+
+## Save and recovery
+
+Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
+
+On startup the game chooses the newest valid generation. If the newest write is damaged and the older generation is valid, it resumes the older record. Only two erased regions start a fresh household. Corrupt-only data, ambiguous generations, unreadable flash and foreign data keep the title in its protected state. A retries the load. The first game's `DMSV` trailer identifies its own save and blocks Hoof writes.
+
+## Scope
+
+The playable district is 24 by 18 cells. It contains two adult household members, five interaction sites and one field study. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash.
+
+The longer terrestrial campaign, neighboring regions, later instruments and PS1, Dreamcast and PS2 sequel editions remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)
