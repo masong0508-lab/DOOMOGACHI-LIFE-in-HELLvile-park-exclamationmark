@@ -19,6 +19,7 @@
  * Everything is integer, deterministic and a few hundred cycles a tick.
  */
 #include "concert_int.h"
+#include "voice_tuning.h"
 
 /* drum patterns: 16-step masks (bit i = step i) */
 enum { DRUMS_NONE, DRUMS_POP, DRUMS_LOFI, DRUMS_CITY, DRUMS_CHIP, DRUMS_JAZZ,
@@ -625,49 +626,33 @@ static int drum_at(const ConcertGenre *g, int sec, int bar, int st)
     return 0;
 }
 
-/* Tune a copy of a voice so its babble blip for `vowel` lands on the
- * melody note (in the octave nearest the singer's own pitch): the PITCH
- * slider is searched through audio_voice_freq, then ACCENT fine-tunes.
- * ~100 cheap calls, once per syllable. Intonation off: singers hold the
- * tune; `spread` detunes choir voices a hair so a crowd sounds like one. */
-static void tune_voice(uint8_t *v, int midi, char vowel, int spread)
+/* Generated concerts use every pitch step and the even accent steps. Preserve
+ * the lowest matching slider when adjacent settings sound the same. */
+void concert_tune_vowel(uint8_t *v, int midi, char vowel, int spread)
 {
-    int nat = 45 + v[VOICE_PITCH] * 36 / 31, target = midi, p, k, bp = 0, ba = 0, hz;
-    uint32_t best = 0xFFFFFFFFu;
-    while (target < nat - 6) target += 12;
-    while (target > nat + 6) target -= 12;
-    target = DOOMO_CLAMP(target, 45, 81);
-    hz = concert_note_hz(target);
+    int natural = 45 + v[VOICE_PITCH] * 36 / 31, target = midi;
+    int hz, pitch, accent;
+    uint32_t distance;
+    while (target < natural - 6) target += 12;
+    while (target > natural + 6) target -= 12;
+    hz = concert_note_hz(DOOMO_CLAMP(target, 45, 81));
     v[VOICE_INTONATION] = 0;
     v[VOICE_ACCENT] = 0;
-    for (p = 0; p < 32; p += 1) {
-        int f;
-        uint32_t d;
-        v[VOICE_PITCH] = (uint8_t)p;
-        f = audio_voice_freq(v, vowel);
-        d = (uint32_t)(f > hz ? f - hz : hz - f);
-        if (d < best) { best = d; bp = p; }
-    }
-    best = 0xFFFFFFFFu;
-    v[VOICE_PITCH] = (uint8_t)bp;
-    for (k = 0; k < 32; k += 2) {
-        int f;
-        uint32_t d;
-        v[VOICE_ACCENT] = (uint8_t)k;
-        f = audio_voice_freq(v, vowel);
-        d = (uint32_t)(f > hz ? f - hz : hz - f);
-        if (d < best) { best = d; ba = k; }
-    }
-    v[VOICE_ACCENT] = (uint8_t)DOOMO_CLAMP(ba + spread, 0, 31);
+    pitch = voice_nearest_slider(v, VOICE_PITCH, vowel, hz, 1, 1, &distance);
+    v[VOICE_PITCH] = (uint8_t)pitch;
+    /* The vowel shapes in audio.c fall for o/u and rise for a/e/i/y. */
+    accent = voice_nearest_slider(v, VOICE_ACCENT, vowel, hz, vowel == 'o' || vowel == 'u' ? -1 : 1,
+                       2, &distance);
+    v[VOICE_ACCENT] = (uint8_t)DOOMO_CLAMP(accent + spread, 0, 31);
 }
 
 /* the singer's voice for this syllable: rotate through the line's singers,
  * with a little pitch spread so a crowd of voices sounds like a crowd */
-static const uint8_t *syllable_voice(ConcertPlayer *p, uint32_t mask, uint8_t *tmp)
+static const uint8_t *syllable_voice(ConcertPlayer *p, uint32_t mask, int count, uint8_t *tmp)
 {
     const ConcertCast *c = p->cast;
     const DoomoResident *r;
-    int cnt = concert_mask_count(mask), pick, i, k = -1;
+    int pick, i, k = -1;
     if (!c || !mask) {
         r = town_res(p->song->singer);
         p->voice_k = 0;
@@ -675,7 +660,7 @@ static const uint8_t *syllable_voice(ConcertPlayer *p, uint32_t mask, uint8_t *t
         res_get_voice(r, tmp);
         return tmp;
     }
-    pick = (p->ticks / 3 + p->sung) % cnt;
+    pick = (p->ticks / 3 + p->sung) % count;
     for (i = 0; i < c->n; i++)
         if (mask & (1u << i)) { if (pick-- == 0) { k = i; break; } }
     if (k < 0) k = 0;
@@ -710,15 +695,16 @@ static int vowel_wave(int base, char v)
  * intonation, articulation from speed */
 static void lead_tick(ConcertPlayer *p, int fresh)
 {
-    const uint8_t *voice = lead_voice(p);
+    const uint8_t *voice;
     int wave = p->lead_wave, oct = 0, vib = 3, legato = 1, hz, vol;
+    if (!p->lead_note) { tone(0, 0, 0, wave); return; }
+    voice = lead_voice(p);
     if (voice) {
         int pi = voice[VOICE_PITCH];
         oct = pi >= 24 ? 12 : pi <= 5 ? -12 : 0;
         vib = 1 + voice[VOICE_INTONATION] / 6;
         legato = voice[VOICE_SPEED] < 22;
     }
-    if (!p->lead_note) { tone(0, 0, 0, wave); return; }
     if (fresh) { p->lead_age = 0; p->lead_vol = 13; }
     else if (p->lead_age < 255) p->lead_age++;
     vol = p->lead_vol;
@@ -816,7 +802,8 @@ static int step_event(ConcertPlayer *p)
                 p->sung = (uint8_t)(p->onsets ? ((on_idx + 1) * p->line_syl + p->onsets - 1) / p->onsets
                                               : p->line_syl);
                 if (p->sung > p->line_syl) p->sung = p->line_syl;
-                voice = syllable_voice(p, p->singing, vtmp);
+                int singers = concert_mask_count(p->singing);
+                voice = syllable_voice(p, p->singing, singers, vtmp);
                 /* the syllable's vowel colours the sung tone */
                 {
                     int base = g->lead_wave, j = p->syl_start[syl0];
@@ -832,13 +819,12 @@ static int step_event(ConcertPlayer *p)
                     p->lead_wave = (uint8_t)vowel_wave(base, vowel);
                     /* the citizen sings the tune with their own babble voice */
                     if (voice && opt_get(OPT_VOICE_BABBLE)) {
-                        int n = concert_mask_count(p->singing);
-                        tune_voice(vtmp, v, vowel, n > 1 ? (int)((p->ticks + (uint32_t)p->voice_k * 7) % 5) - 2 : 0);
+                        concert_tune_vowel(vtmp, v, vowel, singers > 1 ? (int)((p->ticks + (uint32_t)p->voice_k * 7) % 5) - 2 : 0);
                         audio_voice_char(vtmp, vowel);
                     }
                 }
                 /* choir harmony: a third below the tune */
-                if (concert_mask_count(p->singing) >= 2) {
+                if (singers >= 2) {
                     d = midi_deg(s, g->scale, v);
                     if (d > -99) p->harm_note = (uint8_t)deg_midi(s->key, g->scale, d - 2);
                 }

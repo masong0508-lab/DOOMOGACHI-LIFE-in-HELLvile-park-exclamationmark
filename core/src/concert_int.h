@@ -119,6 +119,8 @@ void concert_song_make(ConcertSong *s, int singer, int genre, int take);
 uint32_t concert_song_hash(const ConcertSong *s);
 /* Frequency in Hz of a MIDI note. */
 uint16_t concert_note_hz(int midi);
+/* Tune a generated lyric vowel (lowercase a/e/i/o/u/y) in the singer's register. */
+void concert_tune_vowel(uint8_t *voice, int midi, char vowel, int spread);
 
 /* ---- the act: solo, band or choir ------------------------------------------- */
 enum { CMODE_SOLO, CMODE_BAND, CMODE_CHOIR, CMODE_COUNT };

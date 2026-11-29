@@ -162,6 +162,124 @@ TEST(songx_extra_tracks_fold_onto_a_lane_and_say_so)
     song_stop();
 }
 
+TEST(song_ext_folded_backing_parts_play_their_saved_mix_on_the_shared_lane)
+{
+    int track;
+    opt_set(OPT_MUSIC_VOL, 7);
+    song_mixer_set(0, -1);
+    for (track = 4; track < SX_TRACKS; track++) {
+        DoomoSong s;
+        SongExt x, saved;
+        uint8_t page[SONGX_PAGE_BYTES];
+        uint32_t bytes, ticks = 0;
+        int lane = songx_lane_of(track), drums = lane == 3;
+        song_clear(&s);                                  /* 120 bpm, straight sixteenths */
+        s.vol[lane] = 15;
+        songx_from_order(&x, &s);
+        x.tracks = SX_TRACKS;
+        x.trk[lane].pan = 0;                            /* the main part plays left, long, straight */
+        x.trk[lane].env = 2;
+        x.trk[track].pan = 2;                           /* backing part plays right, plucked and swung */
+        x.trk[track].env = 3;
+        x.trk[track].swing = 8;
+        CHECK(songx_set_cell(&s, &x, 0, track, 1, drums ? SONG_DRUM_KICK : 55));
+        if (!drums) {
+            CHECK(songx_set_cell(&s, &x, 0, track, 2, SONG_HOLD));
+            CHECK(songx_set_cell(&s, &x, 0, track, 3, SONG_HOLD));
+            s.notes[0][lane][5] = SONG_HOLD;
+        }
+        CHECK(songx_set_cell(&s, &x, 0, track, 4, drums ? SONG_DRUM_KICK : 62));
+        s.notes[0][lane][4] = drums ? SONG_DRUM_SNARE : 60;  /* the main part wins the simultaneous onset */
+        bytes = songx_encode(&s, &x, page, sizeof(page));
+        CHECK(bytes && songx_decode(&s, &saved, page, bytes));
+        song_play_ext(&s, &saved, -1);
+        while (song_playing() && ticks < 121) {
+            song_tick();
+            ticks++;
+            if (ticks == 5) CHECK_EQ(nat_tone_vol[lane], 0);
+            if (ticks == 6) {
+                CHECK(nat_tone_vol[lane] > 0);
+                CHECK_EQ(nat_tone_pan[lane], 2);
+            }
+            if (ticks == 12 && !drums) CHECK_EQ(nat_tone_vol[lane], 12); /* pluck loses one level per two ticks */
+            if (ticks == 15) {
+                CHECK_EQ(nat_tone_pan[lane], 0);
+                CHECK(nat_tone_vol[lane] > 0);
+                if (!drums) CHECK_EQ(song_pos_note(lane), 60);
+            }
+            if (ticks == 21 && !drums) CHECK_EQ(nat_tone_vol[lane], 15);
+        }
+        CHECK_EQ(ticks, songx_ticks(&s, &saved));
+        CHECK_EQ(nat_tone_pan[lane], 1);
+        song_stop();
+    }
+}
+
+TEST(song_ext_two_backing_parts_can_trade_the_harmony_channel)
+{
+    DoomoSong s;
+    SongExt x;
+    int tick;
+    opt_set(OPT_MUSIC_VOL, 7);
+    song_mixer_set(0, -1);
+    song_clear(&s);
+    songx_from_order(&x, &s);
+    x.tracks = 6;
+    x.trk[4].pan = 0;
+    x.trk[5].pan = 2;
+    x.trk[5].swing = 8;
+    CHECK(songx_set_cell(&s, &x, 0, 4, 0, 55));
+    CHECK(songx_set_cell(&s, &x, 0, 5, 0, 62));  /* both backing tracks play: the first one wins */
+    CHECK(songx_set_cell(&s, &x, 0, 5, 1, 64));
+    CHECK(songx_set_cell(&s, &x, 0, 5, 2, SONG_HOLD));
+    song_play_ext(&s, &x, -1);
+    for (tick = 0; tick < 6; tick++) {
+        CHECK_EQ(song_pos_note(1), 55);            /* stays on the left during the second part's swing delay */
+        CHECK_EQ(nat_tone_pan[1], 0);
+        song_tick();
+    }
+    CHECK_EQ(song_pos_note(1), 64);
+    CHECK_EQ(nat_tone_pan[1], 2);
+    song_jam_on(&s, 1, 72);                       /* a live harmony pad uses the main lane's own center pan */
+    song_tick();
+    CHECK_EQ(nat_tone_pan[1], 1);
+    song_jam_off(1);
+    song_tick();
+    CHECK_EQ(nat_tone_pan[1], 2);
+    song_stop();
+}
+
+TEST(song_ext_a_sung_syllable_and_its_backing_part_share_the_harmony_channel)
+{
+    DoomoSong s;
+    SongExt x;
+    int tick;
+    audio_init();
+    opt_set(OPT_VOICE_BABBLE, 1);
+    opt_set(OPT_VOICE_VOL, 7);
+    opt_set(OPT_MUSIC_VOL, 7);
+    song_mixer_set(0, -1);
+    song_clear(&s);
+    s.singer[0] = 0;
+    strcpy(s.lyrics[0], "La");
+    s.notes[0][0][1] = 60;
+    songx_from_order(&x, &s);
+    x.tracks = 5;
+    x.trk[1].pan = 0;
+    x.trk[4].pan = 2;
+    CHECK(songx_set_cell(&s, &x, 0, 4, 0, 55));
+    CHECK(songx_set_cell(&s, &x, 0, 4, 1, SONG_HOLD));
+    song_play_ext(&s, &x, -1);
+    CHECK_EQ(nat_tone_pan[1], 2);
+    for (tick = 0; tick < 4; tick++) { audio_tick(); song_tick(); }
+    CHECK(audio_voice_busy());
+    CHECK_EQ(nat_tone_pan[1], 0);                   /* the new syllable has the choir's position */
+    for (tick = 0; audio_voice_busy() && tick < 3; tick++) { audio_tick(); song_tick(); }
+    CHECK(!audio_voice_busy());
+    CHECK_EQ(nat_tone_pan[1], 2);                   /* backing harmony resumes at its saved position */
+    song_stop();
+}
+
 TEST(songx_last_chorus_up_changes_only_the_last_chorus)
 {
     DoomoSong s;

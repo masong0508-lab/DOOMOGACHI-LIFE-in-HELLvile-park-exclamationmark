@@ -87,6 +87,40 @@ audio_tick (30 Hz) -> audio_seq_tick
   the arranger emits OFF/CUT per voice and `MARK END`, and `audio_seq`
   restarts the previous song.
 
+## Concert singers and Studio arrangements
+
+Concerts and Studio both tune each sung vowel to the resident's voice. They
+search the pitch and accent sliders in frequency order. Concerts use every
+pitch step and every second accent step, preserving the earliest match when
+two settings produce the same frequency. Silent lead notes skip the resident
+voice lookup.
+
+A deterministic native replay covered all 16 genres in solo, band and
+25-singer choir modes, using resident 12 in a Free Play town seeded with
+777. Across 65,163 ticks, the old and new tuners produced the same 211,484
+tone events at the same ticks. Frequency calls fell from 176,256 to 50,708,
+and resident voice reads fell from 72,459 to 59,463. The Concert unit test
+also compares 45,120 pitch, vowel and choir-spread combinations directly
+against the original slider search.
+
+Advanced Studio tracks 5 through 8 can fill empty cells on the four
+playback lanes. A backing note carries its saved pan, envelope, swing and
+velocity into playback, including after a delayed onset. If the primary
+track has a note on the same step, it takes priority. The native WAV
+recorder renders the resulting left and right channels in stereo.
+
+A saved 120 BPM Studio instrumental, *Copper Steps*, exercises two
+phrases on one physical harmony lane. Across eight seconds, the former
+player sent all 40 onsets to the left. The current player sends all 16
+main notes to the left and all 24 backing answers to the right. The first
+answer starts on tick 6, up from tick 4, and decays with the plucked
+envelope. In host replays of the console mixers, PS2's right channel
+contained 105,824 nonzero samples without clipping, and the Dreamcast
+mix favored the main speaker by more than two to one on every tick
+(96 left, 144 right). Dreamcast's reference runner forwards pan to
+both renderers. Resetting its mixer restores the default stereo position
+of each lane.
+
 ## The legacy bridge (tier `AT_BRIDGE`)
 
 Until a console backend lands (MU2 GBA at M2, MU3 PS1 at M3), the weak

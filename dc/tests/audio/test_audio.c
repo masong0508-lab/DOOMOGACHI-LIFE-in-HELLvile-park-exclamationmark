@@ -167,6 +167,36 @@ static int render_state(int ticks)
     return f;
 }
 
+static void test_studio_pan(void)
+{
+    static int16_t original[DCSND_PER_TICK * 2];
+    for (int ch = 0; ch < DCSND_TONES; ch++) {
+        dcsnd_reset();
+        dcsnd_tone_pan(ch, 1);
+        dcsnd_tone(ch, 330, 12, WAVE_PULSE50);
+        render_state(1);
+        memcpy(original, big, sizeof(original));
+        for (int pan = 0; pan <= 2; pan += 2) {
+            long left = 0, right = 0;
+            dcsnd_reset();
+            dcsnd_tone_pan(ch, pan);
+            dcsnd_tone(ch, 330, 12, WAVE_PULSE50);
+            render_state(1);
+            for (int i = 0; i < DCSND_PER_TICK; i++) {
+                left += abs(big[2 * i]);
+                right += abs(big[2 * i + 1]);
+            }
+            CHECK(pan == 0 ? left > 2 * right : right > 2 * left,
+                  "Studio pan %d on lane %d: levels %ld/%ld", pan, ch, left, right);
+            dcsnd_reset();
+            dcsnd_tone(ch, 330, 12, WAVE_PULSE50);
+            render_state(1);
+            CHECK(memcmp(original, big, sizeof(original)) == 0,
+                  "audio reset restores the default stereo position on lane %d", ch);
+        }
+    }
+}
+
 static void test_pitch(void)
 {
     static const uint16_t fq[3] = { 110, 440, 1760 };
@@ -540,6 +570,7 @@ int main(void)
     dc_sfx_init();
     test_determinism();
     test_pitch();
+    test_studio_pan();
     test_samples();
     test_smooth();
     test_voices();

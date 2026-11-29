@@ -144,6 +144,49 @@ TEST(concert_cast_on_a_lonely_island)
 }
 
 /* ---- the player ----------------------------------------------------------- */
+TEST(concert_vowels_match_the_original_pitch_and_accent)
+{
+    static const char vowels[] = "aeiouy";
+    int pitch, note, vi, spread;
+    for (pitch = 0; pitch < 32; pitch++) {
+        for (note = 40; note <= 86; note++) {
+            int target = note, natural = 45 + pitch * 36 / 31;
+            while (target < natural - 6) target += 12;
+            while (target > natural + 6) target -= 12;
+            int hz = concert_note_hz(DOOMO_CLAMP(target, 45, 81));
+            for (vi = 0; vowels[vi]; vi++) {
+                uint8_t ref[VOICE_COUNT] = {0};
+                int field, step;
+                ref[VOICE_SPEED] = 24;
+                ref[VOICE_QUALITY] = 7;
+                for (field = 0; field < 2; field++) {
+                    int which = field ? VOICE_ACCENT : VOICE_PITCH;
+                    int best = 0, nearest = INT32_MAX;
+                    for (step = 0; step < 32; step += field ? 2 : 1) {
+                        ref[which] = (uint8_t)step;
+                        int distance = abs((int)audio_voice_freq(ref, vowels[vi]) - hz);
+                        if (distance < nearest) { nearest = distance; best = step; }
+                    }
+                    ref[which] = (uint8_t)best;
+                }
+                for (spread = -2; spread <= 2; spread++) {
+                    uint8_t tuned[VOICE_COUNT];
+                    memcpy(tuned, ref, sizeof(tuned));
+                    tuned[VOICE_PITCH] = (uint8_t)pitch;
+                    tuned[VOICE_ACCENT] = 21;
+                    tuned[VOICE_INTONATION] = 13;
+                    concert_tune_vowel(tuned, note, vowels[vi], spread);
+                    CHECK_EQ(tuned[VOICE_PITCH], ref[VOICE_PITCH]);
+                    CHECK_EQ(tuned[VOICE_ACCENT], DOOMO_CLAMP(ref[VOICE_ACCENT] + spread, 0, 31));
+                    CHECK_EQ(tuned[VOICE_INTONATION], 0);
+                    CHECK_EQ(tuned[VOICE_SPEED], 24);
+                    CHECK_EQ(tuned[VOICE_QUALITY], 7);
+                }
+            }
+        }
+    }
+}
+
 TEST(concert_player_plays_and_sings)
 {
     static ConcertSong s;

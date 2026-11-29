@@ -28,6 +28,7 @@
 #include "doomo/doomo.h"
 #include "doomo/song_ext.h"
 #include "doomo/plat_ext.h"
+#include "voice_tuning.h"
 
 DOOMO_STATIC_ASSERT(SONG_WAVES == (int)WAVE_COUNT, song_waves_match);
 DOOMO_STATIC_ASSERT((int)SONG_KIT_CLASSIC == (int)WAVE_NOISE, kit_classic_is_noise);
@@ -548,6 +549,7 @@ static struct {
     uint8_t  harm;            /* choir doubling note on ch1 (0 = none)       */
     uint8_t  harm_vol;
     uint8_t  late[4], lv[4];  /* ST-ADV Mix view swing: a lane's off-beat note waits `late` ticks (value lv); 0 = nothing waiting */
+    uint8_t  source[4], late_source[4]; /* arrangement track owning the sounding and pending note on each lane */
     uint8_t  lvl[4];          /* ... and its velocity level (SX_VEL_*) */
     int8_t   pan[4];          /* ST-ADV Mix view: the pan last sent to the platform per channel (-1 left, 0 middle = the default, +1 right) */
     uint8_t  shape[3];        /* ST-ADV Mix view: the sound (0 soft = as always, 1 punchy, 2 long, 3 pluck) of each lane's note */
@@ -573,7 +575,12 @@ static void pan_reset(void)
     for (ch = 0; ch < 4; ch++) pan_set(ch, 0);
 }
 
-static void send(int ch, int freq, int vol, int wave)
+static void pan_for_track(int ch, int track)
+{
+    pan_set(ch, P.x && P.on ? DOOMO_MIN((int)P.x->trk[track].pan, 2) - 1 : 0);
+}
+
+static void send(int ch, int track, int freq, int vol, int wave)
 {
     Sent *c = &P.sent[ch];
     int mv = opt_get(OPT_MUSIC_VOL);
@@ -581,8 +588,7 @@ static void send(int ch, int freq, int vol, int wave)
     vol = DOOMO_CLAMP(vol, 0, 15);
     if (freq <= 0 || vol <= 0) { freq = 0; vol = 0; }
     freq = DOOMO_MIN(freq, 20000);
-    if (freq && ch < 4)
-        pan_set(ch, P.x && P.on ? DOOMO_MIN((int)P.x->trk[ch].pan, 2) - 1 : 0);
+    if (freq) pan_for_track(ch, track);
     if (c->valid && c->freq == freq && c->vol == vol && c->wave == wave) return;
     plat_tone(ch, (uint16_t)freq, (uint8_t)vol, (uint8_t)wave);
     c->freq = (uint16_t)freq;
@@ -608,7 +614,7 @@ static void silence_all(void)
     int ch;
     for (ch = 0; ch < 4; ch++) {
         P.sent[ch].valid = 0;
-        send(ch, 0, 0, ch == 3 ? WAVE_NOISE : WAVE_PULSE50);
+        send(ch, ch, 0, 0, ch == 3 ? WAVE_NOISE : WAVE_PULSE50);
     }
     pan_reset();
 }
@@ -632,16 +638,17 @@ static int order_len(void)
 
 /* ST-ADV: a cell of pattern p, track t (0..3 = a lane), step i. With an arrangement the extra tracks 5..8 are folded onto the
  * lane they are heard on, where that lane is empty at the step (a folded track never replaces a played note). */
-static int cell(int p, int t, int i)
+static int cell(int p, int t, int i, int *source)
 {
     int v, k;
+    *source = t;
     if (!P.x) return P.s->notes[p][t][i];
     v = songx_cell(P.s, P.x, p, t, i);
     if (v) return v;
     for (k = SONG_TRACKS; k < P.x->tracks && k < SX_TRACKS; k++)
         if (songx_lane_of(k) == t) {
             v = songx_cell(P.s, P.x, p, k, i);
-            if (v) return v;
+            if (v) { *source = k; return v; }
         }
     return 0;
 }
@@ -672,42 +679,6 @@ static uint32_t step_units(int step)
 }
 
 /* ---- singing ------------------------------------------------------------- */
-static uint32_t hz_diff(int a, int b) { return (uint32_t)(a > b ? a - b : b - a); }
-
-/* MS-PF7. The slider steps 0..31 of `field` (PITCH or ACCENT) of voice `t`, searched for the step whose
- * audio_voice_freq is nearest `hz`; the first one on a tie, like the plain loop it replaces. `dir` is +1 when the
- * frequency never falls as the step rises, -1 when it never rises. Returns the step, its distance in *dist. */
-static int tune_scan(uint8_t *t, int field, char vowel, int hz, int dir, uint32_t *dist)
-{
-    int lo = 0, hi = 32, s, win;
-    uint32_t dl, dh;
-    int fl = 0, fh = 0;
-    while (lo < hi) {                       /* first step at or past `hz` (past it in the direction of travel) */
-        int mid = (lo + hi) >> 1, f;
-        t[field] = (uint8_t)mid;
-        f = audio_voice_freq(t, vowel);
-        if (dir > 0 ? f >= hz : f <= hz) hi = mid; else lo = mid + 1;
-    }
-    /* candidates: the step before the crossing (still short of hz) and the crossing step itself */
-    win = lo;
-    dl = dh = 0xFFFFFFFFu;
-    if (lo > 0) { t[field] = (uint8_t)(lo - 1); fl = audio_voice_freq(t, vowel); dl = hz_diff(fl, hz); }
-    if (lo < 32) { t[field] = (uint8_t)lo; fh = audio_voice_freq(t, vowel); dh = hz_diff(fh, hz); }
-    if (lo > 0 && dl <= dh) {               /* the step before wins (a tie goes to the lower step) */
-        win = lo - 1;
-        for (s = win; s > 0; s--) {         /* walk down a flat stretch to its first step */
-            t[field] = (uint8_t)(s - 1);
-            if (audio_voice_freq(t, vowel) != fl) break;
-            win = s - 1;
-        }
-        *dist = dl;
-    } else {
-        *dist = dh;
-    }
-    t[field] = 0;
-    return win;
-}
-
 /* 36 * pitch / 31 for the 32 slider steps (no divide); other values keep the plain formula */
 static int tune_nat(int pitch)
 {
@@ -791,7 +762,7 @@ static void tune_voice(const uint8_t *v, int midi, char vowel, int spread, uint8
      * accent step of the first pitch step that reaches the smallest distance), found by bisection instead of
      * trying every step. audio_voice_freq never falls as PITCH rises, and for one vowel it moves one way
      * only as ACCENT rises, so the best step sits next to where the curve crosses `hz`. ~30 calls, not ~130. */
-    bp = tune_scan(t, VOICE_PITCH, vowel, hz, 1, &best);
+    bp = voice_nearest_slider(t, VOICE_PITCH, vowel, hz, 1, 1, &best);
     best = 0xFFFFFFFFu;
     for (p = DOOMO_MAX(bp - 1, 0), a = bp; p <= DOOMO_MIN(bp + 1, 31); p++) {
         int k, dir;
@@ -801,7 +772,7 @@ static void tune_voice(const uint8_t *v, int midi, char vowel, int spread, uint8
         t[VOICE_ACCENT] = 31;
         dir = audio_voice_freq(t, vowel) >= dir ? 1 : -1;
         t[VOICE_ACCENT] = 0;
-        k = tune_scan(t, VOICE_ACCENT, vowel, hz, dir, &d);
+        k = voice_nearest_slider(t, VOICE_ACCENT, vowel, hz, dir, 1, &d);
         if (d < best) { best = d; a = p; ba = k; }
     }
     if (vi >= 0) {
@@ -944,8 +915,9 @@ static void begin_line(void)
 }
 
 /* ---- steps ------------------------------------------------------------- */
-static void drum_on(int d)
+static void drum_on(int d, int source)
 {
+    P.source[3] = (uint8_t)source;
     P.drum = (uint8_t)d;
     P.dage = 0;
     P.dkit = (uint8_t)(P.s->wave[3] < SONG_KIT_COUNT ? P.s->wave[3] : SONG_KIT_CLASSIC);
@@ -966,23 +938,24 @@ static void sect_ctx(int *shift, int *bright, int *fade)
 }
 
 /* one lane's cell `v` (already shifted) sounds now */
-static void lane_on(int t, int v, int fade, int bright, int vel)
+static void lane_on(int t, int source, int v, int fade, int bright, int vel)
 {
     const DoomoSong *s = P.s;
     if (t == 3) {
-        if (v > 0 && v < SONG_DRUM_COUNT) drum_on(v);
+        if (v > 0 && v < SONG_DRUM_COUNT) drum_on(v, source);
         return;
     }
     if (v == SONG_REST) {
         P.note[t] = 0;
         if (t == 0) { P.singing = 0; P.harm = 0; }
     } else if (v >= 2) {
+        P.source[t] = (uint8_t)source;
         P.note[t] = (uint8_t)v;
         P.age[t] = 0;
         P.base[t] = (uint8_t)(fade < 256 ? DOOMO_MAX(1, s->vol[t] * fade / 256) : s->vol[t]);
         if (vel != SX_VEL_NORMAL) P.base[t] = (uint8_t)DOOMO_CLAMP(P.base[t] * songx_vel_pct(vel) / 100, 1, 15);   /* the velocity bar */
         P.wave[t] = (uint8_t)(s->wave[t] < SONG_WAVES ? s->wave[t] : WAVE_PULSE50);
-        P.shape[t] = P.x ? (uint8_t)(P.x->trk[t].env & 3) : 0;
+        P.shape[t] = P.x ? (uint8_t)(P.x->trk[source].env & 3) : 0;
         if (t == 0 && bright) P.wave[0] = (uint8_t)(bright == 1 ? WAVE_PULSE50 : bright == 2 ? WAVE_PULSE25 : WAVE_PULSE12);   /* the part's lead brightness */
         if (t == 0) {
             if (P.mask && P.over < 0) {
@@ -997,18 +970,6 @@ static void lane_on(int t, int v, int fade, int bright, int vel)
     }
 }
 
-/* the velocity (SX_VEL_*) of the note lane t sounds at step i: the arrangement's own layer, and for a lane that a folded track fills the
- * track the note came from (the same rule as cell()) */
-static int cell_vel(int p, int t, int i)
-{
-    int k;
-    if (!P.x || t > 2) return SX_VEL_NORMAL;
-    if (songx_cell(P.s, P.x, p, t, i)) return songx_vel(P.x, p, t, i);
-    for (k = SONG_TRACKS; k < P.x->tracks && k < SX_TRACKS; k++)
-        if (songx_lane_of(k) == t && songx_cell(P.s, P.x, p, k, i)) return songx_vel(P.x, p, k, i);
-    return SX_VEL_NORMAL;
-}
-
 /* units that one tick adds to the step clock (tempo of the part included) */
 static uint32_t tick_units(void)
 {
@@ -1021,11 +982,11 @@ static uint32_t tick_units(void)
 
 /* ST-ADV Mix swing: how many ticks lane t's note on an off-beat step waits beyond the song's own swing. A track's swing (1..8) is the
  * lateness it wants; the clock already gives the song's, so only a lateness above it shows, and it is as fine as a tick. */
-static int lane_wait(int t)
+static int lane_wait(int track)
 {
     uint32_t want, have;
-    if (!P.x || !(P.step & 1) || t < 0 || t > 3) return 0;
-    want = (uint32_t)DOOMO_MIN(P.x->trk[t].swing, 8) * 450u;
+    if (!P.x || !(P.step & 1)) return 0;
+    want = (uint32_t)DOOMO_MIN(P.x->trk[track].swing, 8) * 450u;
     have = (uint32_t)DOOMO_MIN(P.s->swing, 8) * 450u;
     if (want <= have) return 0;
     return (int)((want - have + tick_units() / 2) / tick_units());
@@ -1037,18 +998,23 @@ static void do_step(void)
     for (t = 0; t < 4; t++) if (P.late[t]) {                  /* a note still waiting sounds before the next step's work */
         P.late[t] = 0;
         sect_ctx(&shift, &bright, &fade);
-        lane_on(t, P.lv[t], fade, bright, P.lvl[t]);
+        lane_on(t, P.late_source[t], P.lv[t], fade, bright, P.lvl[t]);
     }
     sect_ctx(&shift, &bright, &fade);
     if (P.step == 0 && !P.blk) begin_line();                   /* a continuation block is the same pass: the same line */
     if ((P.step & 3) == 0) P.beat_age = 0;
     for (t = 0; t < 4; t++) {
-        int w;
-        v = cell(pat, t, P.step);
+        int source, vel, wait;
+        v = cell(pat, t, P.step, &source);
         if (t < 3 && v >= 2 && shift) v = DOOMO_CLAMP(v + shift, 2, 127);
-        w = v ? lane_wait(t) : 0;
-        if (w) { P.late[t] = (uint8_t)w; P.lv[t] = (uint8_t)v; P.lvl[t] = (uint8_t)cell_vel(pat, t, P.step); }
-        else lane_on(t, v, fade, bright, v >= 2 ? cell_vel(pat, t, P.step) : SX_VEL_NORMAL);
+        vel = P.x && t < 3 && v >= 2 ? songx_vel(P.x, pat, source, P.step) : SX_VEL_NORMAL;
+        wait = v ? lane_wait(source) : 0;
+        if (wait) {
+            P.late[t] = (uint8_t)wait;
+            P.late_source[t] = (uint8_t)source;
+            P.lv[t] = (uint8_t)v;
+            P.lvl[t] = (uint8_t)vel;
+        } else lane_on(t, source, v, fade, bright, vel);
     }
 }
 
@@ -1058,8 +1024,8 @@ static void seek_lyrics(void)
 {
     begin_line();
     if (P.line >= 0) {
-        int i, p = cur_pattern();
-        for (i = 0; i < P.step; i++) if (cell(p, 0, i) >= 2 && P.next < P.nsyl) P.next++;
+        int i, source, p = cur_pattern();
+        for (i = 0; i < P.step; i++) if (cell(p, 0, i, &source) >= 2 && P.next < P.nsyl) P.next++;
     }
 }
 
@@ -1103,7 +1069,7 @@ static void render_tones(void)
     int t;
     if (!mixer_ready) { P.solo_track = -1; mixer_ready = 1; }
     for (t = 0; t < 3; t++) {
-        int f = 0, v = 0, w = P.wave[t];
+        int f = 0, v = 0, w = P.wave[t], source = t;
         if (P.jam[t]) {
             f = song_note_hz(P.jam[t]);
             v = DOOMO_MAX(P.s->vol[t], 6);                       /* held at full level */
@@ -1116,6 +1082,7 @@ static void render_tones(void)
             v = env(P.harm_vol, P.age[0], 0);
             w = P.s->wave[1] < SONG_WAVES ? P.s->wave[1] : WAVE_PULSE25;
         } else if (P.note[t]) {
+            source = P.source[t];
             f = song_note_hz(P.note[t]);
             v = env(P.base[t], P.age[t], P.shape[t]);
             /* a sung note gets vibrato once it is held */
@@ -1124,11 +1091,15 @@ static void render_tones(void)
         }
         if (P.note[t] && P.age[t] < 255) P.age[t]++;
         if ((P.mute_mask & (1u << t)) || (P.solo_track >= 0 && P.solo_track != t)) f = v = 0;
-        if (t == 1 && audio_voice_busy()) { P.sent[1].valid = 0; continue; }
-        send(t, f, v, w);
+        if (t == 1 && audio_voice_busy()) {
+            pan_for_track(1, 1);             /* a singing voice borrows this lane between backing notes */
+            P.sent[1].valid = 0;
+            continue;
+        }
+        send(t, source, f, v, w);
     }
     if ((P.mute_mask & (1u << 3)) || (P.solo_track >= 0 && P.solo_track != 3)) {
-        send(3, 0, 0, WAVE_NOISE);
+        send(3, 3, 0, 0, WAVE_NOISE);
     } else if (P.drum) {
         const DrumDef *d = &kits[P.dkit][P.drum];
         int f = (P.dage >= d->sweep || !d->sweep) ? d->f1 :
@@ -1136,12 +1107,12 @@ static void render_tones(void)
         int v = (P.dlevel + 15) / 16;
         if (P.drum == SONG_DRUM_CLAP && P.dage == 2)
             P.dlevel = (int16_t)(d->vol * 14);      /* the second slap */
-        send(3, f, v, d->wave);
+        send(3, P.source[3], f, v, d->wave);
         P.dlevel = (int16_t)(P.dlevel - d->decay);
         P.dage++;
         if (P.dlevel <= 0) { P.drum = 0; P.dlevel = 0; }
     } else {
-        send(3, 0, 0, WAVE_NOISE);
+        send(3, 3, 0, 0, WAVE_NOISE);
     }
 }
 
@@ -1274,7 +1245,7 @@ void song_tick(void)
                 P.note[0] = P.note[1] = P.note[2] = 0;
                 P.drum = 0;
                 P.sent[P.pv_ch].valid = 0;
-                send(P.pv_ch, 0, 0, P.pv_ch == 3 ? WAVE_NOISE : WAVE_PULSE50);
+                send(P.pv_ch, P.pv_ch, 0, 0, P.pv_ch == 3 ? WAVE_NOISE : WAVE_PULSE50);
                 if (jam) render_tones();
             } else {
                 render_tones();
@@ -1289,7 +1260,7 @@ void song_tick(void)
         for (t = 0; t < 4; t++) if (P.late[t] && --P.late[t] == 0) {      /* a swung note's wait is over */
             int shift, bright, fade;
             sect_ctx(&shift, &bright, &fade);
-            lane_on(t, P.lv[t], fade, bright, P.lvl[t]);
+            lane_on(t, P.late_source[t], P.lv[t], fade, bright, P.lvl[t]);
         }
     }
     P.acc += tick_units();
@@ -1315,7 +1286,7 @@ void song_preview(const DoomoSong *s, int track, int cell)
     P.pv_ch = (uint8_t)track;
     P.pv_ticks = (uint8_t)(track == 3 ? 10 : 8);
     if (track == 3) {
-        if (cell > 0 && cell < SONG_DRUM_COUNT) drum_on(cell);
+        if (cell > 0 && cell < SONG_DRUM_COUNT) drum_on(cell, 3);
         else P.pv_ticks = 0;
     } else if (cell >= 2) {
         P.note[track] = (uint8_t)cell;
@@ -1345,7 +1316,7 @@ void song_jam_on(const DoomoSong *s, int ch, int cell)
     }
     if (ch == 3) {
         if (cell <= 0 || cell >= SONG_DRUM_COUNT) return;
-        drum_on(cell);
+        drum_on(cell, 3);
         if (!P.on) { P.pv_ch = 3; P.pv_ticks = 10; render_tones(); }
         return;
     }

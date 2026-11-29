@@ -4,9 +4,10 @@
  * `runner --wav FILE --script S` records what the game plays as a 22,050 Hz
  * 16-bit stereo WAV: the four plat_tone channels as the GBA's PSG would
  * voice them (12.5/25/50 % pulses, a 4-bit triangle and saw, a 15-bit LFSR
- * noise; channel 3's tonal waves as written) and plat_sample's PCM at its
- * own rate. It is the M1 listening reference ("ref" renders): on the weak
- * legacy bridge the engine drives exactly these calls, so the render IS
+ * noise; channel 3's tonal waves as written), routed by plat_tone_pan, and
+ * plat_sample's centered PCM at its own rate. It is the M1 listening
+ * reference ("ref" renders): on the weak legacy bridge the engine drives
+ * exactly these calls, so the render IS
  * the game's music. Host code (stdio, floats would be allowed here) but it
  * stays integer like the core.
  *
@@ -27,7 +28,7 @@ static uint32_t wav_samples;
 static struct { uint16_t freq; uint8_t vol, wave; uint32_t ph; uint16_t lfsr; } tch[4];
 static struct { const int8_t *pcm; uint32_t len, pos_q16, step_q16; uint8_t vol; } smp[4];
 static int smp_next;
-static int32_t dc_x, dc_y;
+static int32_t dc_x[2], dc_y[2];
 
 static void put16(uint8_t *p, unsigned v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 static void put32(uint8_t *p, uint32_t v) { put16(p, v & 0xFFFF); put16(p + 2, v >> 16); }
@@ -62,6 +63,9 @@ int nat_wav_open(const char *path)
     header(0);
     memset(tch, 0, sizeof(tch));
     memset(smp, 0, sizeof(smp));
+    memset(dc_x, 0, sizeof(dc_x));
+    memset(dc_y, 0, sizeof(dc_y));
+    smp_next = 0;
     for (c = 0; c < 4; c++) tch[c].lfsr = 0x7FFF;
     {
         static int registered;
@@ -129,21 +133,28 @@ void nat_wav_frame(void)
     int i, c;
     if (!wav) return;
     for (i = 0; i < WAV_PER_FRAME; i++) {
-        int32_t mix = 0;
-        for (c = 0; c < 4; c++) mix += tone_sample(c);
+        int32_t pcm = 0, mix[2] = { 0, 0 };
+        for (c = 0; c < 4; c++) {
+            int tone = tone_sample(c);             /* advance the oscillator only once */
+            if (nat_tone_pan[c] != 2) mix[0] += tone;
+            if (nat_tone_pan[c] != 0) mix[1] += tone;
+        }
         for (c = 0; c < 4; c++) {
             if (!smp[c].pcm) continue;
             if ((smp[c].pos_q16 >> 16) >= smp[c].len) { smp[c].pcm = NULL; continue; }
-            mix += smp[c].pcm[smp[c].pos_q16 >> 16] * smp[c].vol / 4;
+            pcm += smp[c].pcm[smp[c].pos_q16 >> 16] * smp[c].vol / 4;
             smp[c].pos_q16 += smp[c].step_q16;
         }
-        /* the DAC's DC block (a one-pole high-pass, about 20 Hz) */
-        dc_y = mix * 256 - dc_x + (dc_y * 255 >> 8);
-        dc_x = mix * 256;
-        mix = (dc_y >> 8) * 24;                    /* 4 loud channels ~ 0.7 full scale */
-        if (mix > 32767) mix = 32767;
-        if (mix < -32768) mix = -32768;
-        buf[i * 2] = buf[i * 2 + 1] = (int16_t)mix;
+        for (c = 0; c < 2; c++) {
+            int32_t in = (mix[c] + pcm) * 256;
+            /* Each speaker's DAC has its own ~20 Hz DC blocker. */
+            dc_y[c] = in - dc_x[c] + (dc_y[c] * 255 >> 8);
+            dc_x[c] = in;
+            int32_t out = (dc_y[c] >> 8) * 24;
+            if (out > 32767) out = 32767;
+            if (out < -32768) out = -32768;
+            buf[i * 2 + c] = (int16_t)out;
+        }
     }
     fwrite(buf, sizeof(int16_t), WAV_PER_FRAME * 2, wav);
     wav_samples += WAV_PER_FRAME;

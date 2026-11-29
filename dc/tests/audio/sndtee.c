@@ -26,6 +26,7 @@
 #include "audio_int.h"
 
 void ref_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave);
+void ref_tone_pan(int channel, int pan);
 void ref_sample(int sfx_id, uint8_t vol);
 void ref_end_frame(void);
 
@@ -102,6 +103,13 @@ void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave)
     init();
     ref_tone(channel, freq_hz, vol, wave);
     dcsnd_tone(channel, freq_hz, vol, wave);
+}
+
+void plat_tone_pan(int channel, int pan)
+{
+    init();
+    ref_tone_pan(channel, pan);
+    dcsnd_tone_pan(channel, pan);
 }
 
 void plat_sample(int sfx_id, uint8_t vol)

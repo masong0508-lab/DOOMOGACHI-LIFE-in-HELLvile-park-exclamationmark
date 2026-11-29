@@ -169,6 +169,7 @@ void dcsnd_reset(void)
     q_wr = q_rd = 0;
     stalled = 0;
     memset(tone, 0, sizeof(tone));
+    memcpy(tone_pan, tone_pan_mid, sizeof(tone_pan));
     for (c = 0; c < DCSND_TONES; c++) tone[c].lfsr = 0x7FFF;
     memset(voice, 0, sizeof(voice));
     age_ctr = 0;

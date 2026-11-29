@@ -55,7 +55,7 @@ SND_OBJS := $(BUILD)/mixer.o $(BUILD)/sfx.o
 TEE_OBJS := $(BUILD)/sndtee.o $(BUILD)/plat_native_ref.o $(BUILD)/runner_main.o
 
 # the native sound calls become the reference (ref_*); sndtee.c defines plat_*
-REN_NAT := -Dplat_tone=ref_tone -Dplat_sample=ref_sample -Dplat_end_frame=ref_end_frame
+REN_NAT := -Dplat_tone=ref_tone -Dplat_tone_pan=ref_tone_pan -Dplat_sample=ref_sample -Dplat_end_frame=ref_end_frame
 
 .PHONY: all test unit compare tier corelib clean
 all: $(BUILD)/test_audio $(BUILD)/dcsnd_runner $(BUILD)/dcsnd_runner_irq $(BUILD)/tier_irq $(BUILD)/tier_bridge
@@ -80,7 +80,7 @@ $(BUILD)/test_audio.o: $(HERE)/test_audio.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/plat_native_ref.o: $(CORE)/native/plat_native.c
+$(BUILD)/plat_native_ref.o: $(CORE)/native/plat_native.c $(HERE)/Makefile
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(REN_NAT) -c $< -o $@
 
