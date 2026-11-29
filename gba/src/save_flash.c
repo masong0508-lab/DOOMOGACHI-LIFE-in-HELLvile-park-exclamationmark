@@ -62,6 +62,15 @@ static void fl_ram_load(uint32_t *buf)
 #define SLOT1_OFF   0x0A000u
 #define SLOT1_LEN   0x16000u
 
+#ifdef DOOMO_HOOF_SLICE
+#include "../../sequel/slice/slice_save.h"
+#define SAVE_TAG0 'H'
+#define SAVE_TAG1 'F'
+#else
+#define SAVE_TAG0 'D'
+#define SAVE_TAG1 'M'
+#endif
+
 static uint16_t chip_id;
 static int chip_kb;            /* 0 = none */
 static int chip_macronix, chip_atmel;
@@ -180,7 +189,7 @@ static int read_trailer(uint32_t off, uint32_t len, uint32_t *size)
     uint8_t t[TRAILER];
     uint32_t s, ns;
     read_bytes(off + len - TRAILER, t, TRAILER);
-    if (t[0] != 'D' || t[1] != 'M' || t[2] != 'S' || t[3] != 'V') return 0;
+    if (t[0] != SAVE_TAG0 || t[1] != SAVE_TAG1 || t[2] != 'S' || t[3] != 'V') return 0;
     s = (uint32_t)t[4] | ((uint32_t)t[5] << 8) | ((uint32_t)t[6] << 16) | ((uint32_t)t[7] << 24);
     ns = (uint32_t)t[8] | ((uint32_t)t[9] << 8) | ((uint32_t)t[10] << 16) | ((uint32_t)t[11] << 24);
     if (s != ~ns || s == 0 || s > len - TRAILER) return 0;
@@ -211,7 +220,7 @@ static int save_write_body(int slot, const void *data, uint32_t size)
         plat_busy_step((int)done, (int)size);       /* S2-10: a picture when one is due, once per sector */
     }
     /* 3. commit: the trailer */
-    t[0] = 'D'; t[1] = 'M'; t[2] = 'S'; t[3] = 'V';
+    t[0] = SAVE_TAG0; t[1] = SAVE_TAG1; t[2] = 'S'; t[3] = 'V';
     t[4] = (uint8_t)size; t[5] = (uint8_t)(size >> 8);
     t[6] = (uint8_t)(size >> 16); t[7] = (uint8_t)(size >> 24);
     t[8] = (uint8_t)~size; t[9] = (uint8_t)(~size >> 8);
@@ -281,7 +290,7 @@ static int stream_end_body(int commit)
     int ok = ws.active && ws.ok && commit && ws.pos == ws.size;
     ws.active = 0;
     if (!ok) return 0;                   /* the trailer stays erased: no save */
-    t[0] = 'D'; t[1] = 'M'; t[2] = 'S'; t[3] = 'V';
+    t[0] = SAVE_TAG0; t[1] = SAVE_TAG1; t[2] = 'S'; t[3] = 'V';
     t[4] = (uint8_t)size; t[5] = (uint8_t)(size >> 8);
     t[6] = (uint8_t)(size >> 16); t[7] = (uint8_t)(size >> 24);
     t[8] = (uint8_t)~size; t[9] = (uint8_t)(~size >> 8);
@@ -336,3 +345,50 @@ int plat_save_stream_end(int commit) { FL_RUN(int, stream_end_body(commit)); }
 int plat_save_read_at(int slot, uint32_t offset, void *data, uint32_t n, uint32_t *size) { FL_RUN(int, read_at_body(slot, offset, data, n, size)); }
 int plat_save_read(int slot, void *data, uint32_t cap, uint32_t *size) { FL_RUN(int, read_body(slot, data, cap, size)); }
 int plat_save_erase(int slot) { FL_RUN(int, erase_body(slot)); }
+
+#ifdef DOOMO_HOOF_SLICE
+/* A failed ordinary read cannot distinguish fresh, foreign and interrupted
+ * storage. The sequel must make that distinction before creating a timeline
+ * or erasing either bank. Original game code does not compile this adapter. */
+static int hoof_read_body(unsigned slot,void *out,uint32_t capacity,uint32_t *size)
+{
+    uint32_t off,len,n=0,pos;
+    uint8_t trailer[TRAILER],header[4],chunk[128];
+    unsigned i;
+    int erased=1,partial=1,started=0,ended=0;
+    static const uint8_t marker[4]={'H','F','S','1'};
+    if(size) *size=0;
+    if(!size || !out || capacity<HOOF_SLICE_WIRE || slot>1 ||
+       !slot_region((int)slot,&off,&len)) return HOOF_SAVE_IO;
+    read_bytes(off+len-TRAILER,trailer,TRAILER);
+    read_bytes(off,header,sizeof header);
+    if(trailer[0]=='D' && trailer[1]=='M' && trailer[2]=='S' && trailer[3]=='V')
+        return HOOF_SAVE_FOREIGN;
+    if(trailer[0]=='H' && trailer[1]=='F' && trailer[2]=='S' && trailer[3]=='V') {
+        if(!read_trailer(off,len,&n) || n!=HOOF_SLICE_WIRE) return HOOF_SAVE_CORRUPT;
+        read_bytes(off,out,n); *size=n;
+        return HOOF_SAVE_LOADED;
+    }
+    /* An interrupted first program may contain only a prefix of HFS1. A
+     * complete HFS1 header also identifies a torn trailer. Neither is valid
+     * until the final trailer exists, but a different bank may recover it. */
+    for(i=0;i<4;++i) {
+        if(header[i]==255) ended=1;
+        else if(ended || header[i]!=marker[i]) partial=0;
+        else started=1;
+    }
+    if(partial && started) return HOOF_SAVE_CORRUPT;
+    /* Erased metadata alone is not evidence of an empty slot: scan its data
+     * as well, retaining any unrecognized source save without writing. */
+    for(pos=0;pos<len && erased;pos+=sizeof chunk) {
+        uint32_t k=len-pos<sizeof chunk?len-pos:(uint32_t)sizeof chunk;
+        read_bytes(off+pos,chunk,k);
+        for(i=0;i<k;++i) if(chunk[i]!=255) { erased=0; break; }
+    }
+    return erased?HOOF_SAVE_EMPTY:HOOF_SAVE_FOREIGN;
+}
+int hoof_flash_read(unsigned slot,void *out,uint32_t capacity,uint32_t *size)
+{
+    FL_RUN(int,hoof_read_body(slot,out,capacity,size));
+}
+#endif
