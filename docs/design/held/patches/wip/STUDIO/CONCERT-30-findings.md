@@ -164,3 +164,34 @@ The normal ROM grew by 840 bytes. Both builds used 236,612 bytes of EWRAM and 25
 leaving 6,332 bytes of main stack. The concert's use of the existing 12,288-byte scene scratch rose from
 7,328 to 9,468 bytes. The next band measurement should isolate the remaining peak frames using the work log.
 Dreamland, Disco and the choir peak still need their own 33 ms checks.
+
+## Unlocked GBA venues (2026-11-29)
+
+The normal integrated ROM on libmGBA 0.10.5 ran Rivet's Doom Metal band with the song “Doom Snack” on all three
+stages. The script peeks into Nana's dream to open Dreamland, plays two full solos, declines both encores and
+checks the results screens to open Disco Inferno. It saves that island once, reloads it before each band show
+and selects the stage in the Concert Hall. The harness checks both unlock announcements and each visible stage
+value. The setup screenshots show Dreamland at tick 6,440, Disco Infe.. at 6,727 and Sugar Bowl at 7,010.
+During the show, the Dreamland screenshot has drifting clouds and Disco Inferno has its mirror ball.
+
+Each window starts 110 ticks after starting the show and measures the next 120 ticks. All three ran at 30.0
+logic ticks/s. The matched Sugar Bowl control uses the same unlocked island as the other two venues.
+
+| Stage | Drawn fps | Average work ms | Maximum work ms | Longest gap between presented frames |
+| --- | ---: | ---: | ---: | ---: |
+| Sugar Bowl | 21.8 | 37.0 | 51.6 | 4 vblanks (67.0 ms) |
+| Dreamland | 19.8 | 40.3 | 58.8 | 5 vblanks (83.7 ms) |
+| Disco Inferno | 18.8 | 43.3 | 59.5 | 4 vblanks (67.0 ms) |
+
+Dreamland adds 3.3 ms of average work over this Sugar Bowl control, and Disco Inferno adds 6.3 ms. All three
+still exceed the 33 ms budget. A second fresh run reproduced the Dreamland and Disco timing windows exactly.
+
+From the repo root, use a fresh temporary directory for the test harness's save slot and screenshots.
+
+```sh
+venue_dir=$(mktemp -d)
+gba/build/harness gba/build/doomogachi.gba --script gba/harness/scripts/concert_venue_profile.txt \
+  --save "$venue_dir/venues.sav" --shots "$venue_dir/shots" --worklog --no-fps-gates > "$venue_dir/venues.log"
+```
+
+The measured ROM's SHA-256 was `48d5da04875e5affe16f07943e8e5947ade995d1cd3adee43ab7d642f31bfa6d`.

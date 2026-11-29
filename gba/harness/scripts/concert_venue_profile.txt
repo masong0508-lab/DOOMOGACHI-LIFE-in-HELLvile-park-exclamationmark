@@ -1,0 +1,98 @@
+# Rivet's Doom Metal band on three stages, on a fresh test cartridge.
+# Slot 0 holds the unlocked island during this run. Use an empty test save.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene DREAM -2
+wait 20
+expect-scene DREAM
+press A
+wait 60
+expect-log unlock news: Dreamland
+
+# Each solo plays to its encore prompt. Decline the encore and check the results.
+scene CONCERT -2
+wait 20
+press A
+wait 3000
+press B
+wait 100
+expect-text Again
+scene CONCERT -2
+wait 20
+press A
+wait 3000
+press B
+wait 100
+expect-text Again
+expect-log unlock news: Disco Inferno
+
+# Reload the same island for each show. Start on the Start row, then go
+# down to Act, Genre and Stage. Left from Auto selects Dreamland.
+save 0
+load 0
+seed 1
+scene CONCERT -6013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press DOWN
+press LEFT
+expect-text Dreamland
+shot dreamland_stage_selection
+press DOWN
+press RIGHT
+wait 4
+press A
+wait 110
+fps start
+wait 120
+fps Rivet band Dreamland
+shot dreamland_band
+
+# Disco is the second stage to the right. Its setup label reads Disco Infe..
+load 0
+seed 1
+scene CONCERT -6013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press DOWN
+press RIGHT
+press RIGHT
+expect-text Infe..
+shot disco_stage_selection
+press DOWN
+press RIGHT
+wait 4
+press A
+wait 110
+fps start
+wait 120
+fps Rivet band Disco Inferno
+shot disco_band
+
+# Sugar Bowl is the first stage to the right of Auto.
+load 0
+seed 1
+scene CONCERT -6013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press DOWN
+press RIGHT
+expect-text Sugar
+shot sugar_stage_selection
+press DOWN
+press RIGHT
+wait 4
+press A
+wait 110
+fps start
+wait 120
+fps Rivet band Sugar Bowl
+shot sugar_band
