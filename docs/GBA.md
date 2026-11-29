@@ -13,6 +13,57 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### November 29 Talk filter startup
+
+The next pass after `5d63db1c` rejects an impossible first character before
+decoding a preceding word boundary in the ordinary-word and exact-allow scans.
+Leading wildcards and empty rules retain the original path. This changes no
+rule, text, RNG call, buffer, save field or content capacity. The paired ROMs
+use ARM GCC 13.2.1, newlib 4.4 and mGBA 0.10.5.
+
+| Normal game window | Drawn FPS before / after | Mean work before / after | Peak work before / after |
+| --- | ---: | ---: | ---: |
+| In-house menu, 90 ticks | 30.0 / 30.0 | 20.3 / 20.3 ms | 21.1 / 21.1 ms |
+| Reply startup, 19 ticks | 23.7 / 23.1 | 37.2 / 36.1 ms | 90.8 / 77.6 ms |
+| Dialogue, 90 ticks | 28.0 / 27.8 | 30.5 / 31.6 ms | 45.3 / 45.6 ms |
+
+The startup peak falls by 13.2 ms (14.5%) and the longest gap falls from six to
+five VBlanks. Its drawn rate falls by 0.6 FPS in the fixed window; sustained
+dialogue uses 1.1 ms more mean work. This is a reduction in the startup spike,
+with sustained 30 FPS still open. A separate 700,000-instruction probe reproduces
+the tick-448 peak. All 523 decoded RGBA frames and 30 hash windows in the complete
+deterministic Talk visit replay match the baseline. Normal ROMs supply the timing.
+
+Static RAM sections and the 6,332-byte main-stack reserve are unchanged. The
+compiler adds 24 bytes to the filter's frame; measured Talk stack high-water
+rises from 4,272 to 4,296 bytes, leaving 2,036 observed bytes. The existing
+6,144-byte minimum reserve gate remains in force. [All windows, hashes and
+replay evidence](benchmarks/gba-talk-filter-2026-11-29.json)
+
+### Hoof opening field study
+
+`make -C gba hoof` builds the separate `hoof.gba` cartridge, title HOOF and code
+BHFE. `make -C gba test-hoof` drives its home/footprint/lab journey using normal
+pad inputs and fresh emulator processes. It tests both residents completing the
+report, exact pickup/delivery/completion restarts, older-bank recovery, recovery
+followed by another save, and protected corrupt/foreign flash. Its HFS1 payload
+and HFSV trailer are separate from the original game's DMSV format.
+
+The local 15-process run measured 30.0 logic and drawn Hz on both walking windows.
+The 512-byte payload occupies the start of one of two existing flash regions;
+its 12-byte commit trailer occupies the end. A save erases/programs the first
+and last 4 KiB sector of its target region. Two valid generations use four
+sectors of the emulated 128 KiB chip. The linked slice uses 127,452 bytes EWRAM
+and 23,536 bytes IWRAM, with an 8,464-byte main-stack reserve. Its largest
+observed stack paint mark after a verified save is 2,856 bytes. The 1,124,180-byte
+linked image is padded to the existing 32 MiB cartridge size.
+
+This is a two-person opening fixture. It preserves the prototype's 100-life
+ledger and 1,000-resident capacity; it does not measure a full-population console
+campaign. Flash and frame results here come from mGBA, with physical hardware
+validation still open. [Field guide](../sequel/slice/README.md) ·
+[Reproducible journey evidence](benchmarks/hoof-slice-2026-11-29.json)
+
 ### November 29 Talk panel traversal
 
 The retained-panel router now visits only IDs present in its shown mask, in

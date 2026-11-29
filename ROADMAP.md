@@ -2,6 +2,34 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Hoof's first playable investigation, 2026-11-29 (Chicago)
+
+Hoof now has a separate GBA cartridge: `make -C gba hoof` builds `hoof.gba`.
+Riley or Jules can walk the district, prepare a survey kit, examine the two
+footprint pegs, collect a specimen, deliver it to Park Lab and finish the shared
+report. The collector and analyst retain their own credits. Switching at home
+spends no life; the founder can also finish the whole study alone.
+
+The 512-byte HFS1 checkpoint retains the existing HFW1 world and adds position
+and specimen state. Two alternating flash generations recover a valid older
+checkpoint after CRC or trailer damage. Fifteen normal-controller emulator
+processes verify pickup, delivery, handoff, completion, restarts, recovery and
+foreign-save protection. The original game's complete 128 KiB save fixture
+remains byte-for-byte unchanged when opened in Hoof. Native slice and journal
+tests pass 12,380 checks under both ASan/UBSan and UBSan. The two measured walking
+windows sustain 30.0 logic/drawn Hz. [Play and build guide](sequel/slice/README.md)
+· [Measured evidence](docs/benchmarks/hoof-slice-2026-11-29.json)
+
+This is the opening field study. The 100-life ledger, 1,000-resident prototype
+capacity and planned 80–140 hours before the Parkship remain intact. Larger
+regions, the full campaign and sequel editions for other consoles remain open.
+
+The original game's Talk filter skips impossible first-character matches before
+decoding word boundaries. The measured reply startup peak drops from 90.8 to
+77.6 ms, while all 523 deterministic replay frames remain identical. Sustained
+dialogue still misses 30 FPS and this change slightly increases its measured
+mean work. [Current Talk measurements](docs/GBA.md#november-29-talk-filter-startup)
+
 ## Talk, card recovery and household presence, 2026-11-29 (Chicago)
 
 GBA Talk now skips absent panel IDs during routing. The same normal-ROM

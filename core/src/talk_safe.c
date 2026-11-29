@@ -416,9 +416,11 @@ static int match_body(const char *w, const char *t, int j)
  * one, a trailing * lets it run on; a hyphen between letters joins words */
 static int count_word(const char *w, int head, int tail, const char *v)
 {
+    char first = head ? 0 : *w;
     int i, n = 0;
     for (i = 0; v[i]; i++) {
         int j, e;
+        if (first && v[i] != first) continue;
         if (i > 0 && wordch_at(v, i - 1)) continue;
         for (j = i; v[j] && (j == i || wordch_at(v, j - 1)); j++) {
             e = match_body(w, v, j);
@@ -553,7 +555,8 @@ static int lint_core(const char *line, const TalkAudience *aud, int *swears, int
             /* blank the allowed phrase out of the text before the checks */
             int p, l = (int)strlen(w), blanked = 0;
             for (p = 0; l && v[p]; p++)
-                if ((p == 0 || !wordch_at(v, p - 1)) && strncmp(v + p, w, (size_t)l) == 0 && !wordch_at(v, p + l)) {
+                if (v[p] == w[0] && (p == 0 || !wordch_at(v, p - 1)) &&
+                    strncmp(v + p, w, (size_t)l) == 0 && !wordch_at(v, p + l)) {
                     memset(v + p, ' ', (size_t)l);
                     blanked = 1;
                 }

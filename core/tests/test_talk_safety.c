@@ -869,6 +869,68 @@ TEST(talk_safe_output_lint_units)
     CHECK_EQ(talk_safe_lint("Pie?", &adults, &sw), TL_NO_DB);
 }
 
+TEST(talk_safe_output_lint_boundaries)
+{
+    static const struct { const char *line; int want; } cases[] = {
+        { "A [R4]TUG/OF/WAR!", TL_OK },
+        { "TUG/OF/WAR, then war.", TL_FORBIDDEN },
+        { "Untug of war.", TL_FORBIDDEN },
+        { "Tug of  war.", TL_FORBIDDEN },
+        { "Damnation.", TL_OK },
+        { "Damn-good pie.", TL_OK },
+        { "Damn- good pie.", TL_REGISTER_KID },
+        { "Well-damn.", TL_OK },
+        { "Well- damn.", TL_REGISTER_KID },
+        { "What//  the   hell?", TL_REGISTER_KID },
+        { "Horseshit.", TL_FORBIDDEN },
+        { "Boozes.", TL_REGISTER_KID },
+        { "[R4]{.}", TL_OK },
+        { "", TL_OK },
+    };
+    const TalkAudience kids = { .any_minor = 1 };
+    unsigned i;
+    int got[DOOMO_COUNTOF(cases)];
+    CHECK(open_db());
+    for (i = 0; i < DOOMO_COUNTOF(cases); i++) got[i] = talk_safe_lint(cases[i].line, &kids, NULL);
+    talk_db_close();
+    for (i = 0; i < DOOMO_COUNTOF(cases); i++)
+        CHECK_MSG(got[i] == cases[i].want, "case %u (%s): got %d, want %d", i, cases[i].line, got[i], cases[i].want);
+}
+
+TEST(talk_safe_output_lint_empty_rule)
+{
+    extern const uint32_t doomo_talk_fixture_size;
+    extern const uint32_t doomo_talk_fixture[];
+    /* SAF1 with one ordinary strong rule whose string is empty. */
+    static const uint32_t safety[] = {
+        0x31464153u, 1, 48, 0, 0, 0, 56, 0, 56, 56, 1, 0,
+        0, TR_STRONG, 0
+    };
+    const TalkAudience kids = { .any_minor = 1 };
+    uint32_t off = (doomo_talk_fixture_size + TALK_ALIGN - 1) & ~(TALK_ALIGN - 1);
+    uint32_t image[(off + sizeof safety) / sizeof(uint32_t)];
+    uint32_t bank[] = { TB_SAFETY, off, sizeof safety, sizeof safety,
+                        talk_crc32(0, (const uint8_t *)safety, sizeof safety) };
+    uint32_t dir_end = TALK_HDR_SIZE + (doomo_talk_fixture[3] & 0xffffu) * TALK_DIR_ENTRY;
+    int punctuation, word, empty;
+    /* Append a bank using the directory padding before the first bank. */
+    CHECK(dir_end + sizeof bank <= doomo_talk_fixture[6]);
+    memset(image, 0, sizeof image);
+    memcpy(image, doomo_talk_fixture, doomo_talk_fixture_size);
+    memcpy((uint8_t *)image + dir_end, bank, sizeof bank);
+    memcpy((uint8_t *)image + off, safety, sizeof safety);
+    image[3]++;                         /* bank count in the low half */
+    image[4] = sizeof image;
+    CHECK_EQ(talk_db_open_mem((const uint8_t *)image, sizeof image), TALK_DB_OK);
+    punctuation = talk_safe_lint_probe("!", &kids, 0);
+    word = talk_safe_lint_probe("Pie", &kids, 0);
+    empty = talk_safe_lint_probe("", &kids, 0);
+    talk_db_close();
+    CHECK_EQ(punctuation, TL_REGISTER_KID);
+    CHECK_EQ(word, TL_OK);
+    CHECK_EQ(empty, TL_OK);
+}
+
 /* P1 / K-2 over the vocabulary: every concept form the generator may use in a
  * kids' room lints clean there, and every adults-only register word is
  * caught; nothing never-generated gets through anywhere */
