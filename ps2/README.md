@@ -10,6 +10,25 @@ It checks the ISO checksum, capture times and input schedule before comparing
 the frames. The full PCSX2 and physical-console walkthroughs remain open.
 [Play! controller evidence](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/44965048660)
 
+## Indexed sprite shadows, November 29, 2026
+
+`IMG_SHADOW` now shades the existing background through palette level 5,
+matching the native renderer, instead of painting an opaque dark-gray block.
+Black stays black and colored surfaces retain their palette shading. Transparent
+texels, scale clamping, horizontal flip, silhouette foregrounds, the shadow
+offset and foreground draw order are unchanged. The fix uses the existing
+clipped shade operation and adds no buffers or allocations.
+
+The real presenter host fixture checks hand-selected black/color samples and
+432 independent output-pixel cases: 33,177,600 comparisons covering scales
+1–4 plus clamping, all image flags, clipping and offscreen positions. Together
+with the retained 480i/480p viewport and upload checks, all 540 assertions pass
+under ASan/UBSan; the previous renderer fails 132 assertions. The adjacent
+1,000-case blit and 210,916-check upload-suppression fixtures also pass.
+These are host correctness checks. Full campaign, audio, persistent-save and
+physical-console verification remain separate open work for this experimental
+port.
+
 ## Build
 
 Install the [ps2dev toolchain](https://github.com/ps2dev/ps2dev)

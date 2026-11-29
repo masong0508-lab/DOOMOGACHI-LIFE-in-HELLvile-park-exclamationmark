@@ -111,7 +111,7 @@ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t co
         for(iy=0;iy<img->h;iy++)for(ix=0;ix<img->w;ix++){
             int sx=(flags&IMG_FLIPX)?img->w-1-ix:ix;
             if(img->pix[iy*img->w+sx])
-                plat_rect(x+ix*scale+scale,y+iy*scale+scale,scale,scale,PAL_GRAY_D);
+                plat_shade_rect(x+ix*scale+scale,y+iy*scale+scale,scale,scale,5);
         }
     }
     for(iy=0;iy<img->h;iy++)for(ix=0;ix<img->w;ix++){

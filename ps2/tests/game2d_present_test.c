@@ -1,15 +1,24 @@
 /* Run the real PS2 presenter against a recording GS command sink. */
 #include <stdio.h>
+#include <string.h>
 #include "game2d.h"
 #include "doomo/platform.h"
+#include "doomo/palette.h"
 
 const uint16_t doomo_palette[256] = { [11] = 0x221F };
+/* Deliberately distinct, hand-checked level-5 entries for the backgrounds
+ * below. Other levels remain zero so using the wrong shade cannot pass. */
+static const uint8_t test_colormap[DOOMO_LIGHT_LEVELS][256] = {
+    [5] = { [1] = 1, [2] = 138, [6] = 161, [8] = 193 }
+};
+const uint8_t (*doomo_colormap)[256] = test_colormap;
 
-static int failures, uploads, clears, fills, pictures;
+static int failures, checks, uploads, clears, fills, pictures;
+static unsigned image_cases, pixel_checks;
 static uint16_t uploaded;
 static struct { int x0, y0, x1, y1; u64 color; } rects[2], picture;
 
-#define CHECK(p) do { if (!(p)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #p); failures++; } } while (0)
+#define CHECK(p) do { ++checks; if (!(p)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #p); failures++; } } while (0)
 
 u32 gsKit_vram_alloc(GSGLOBAL *gs, u32 size, int type)
 {
@@ -115,10 +124,99 @@ static void test_mode(int height, int left, int right)
     CHECK(uploads == 2 && uploaded == 0x8000);
 }
 
+static const uint8_t sprite_pixels[] = { 6, 0, 8, 0, 2, 0 };
+static const DoomoImage sprite = { 3, 2, sprite_pixels, 1 };
+
+static void test_shadow_samples(void)
+{
+    static const uint8_t backgrounds[] = { 1, 2, 6, 8 };
+    static const uint8_t shaded[] = { 1, 138, 161, 193 };
+    unsigned i;
+    for (i = 0; i < sizeof backgrounds; ++i) {
+        const uint8_t *fb;
+        plat_clear(backgrounds[i]);
+        plat_image(10, 10, &sprite, 1, IMG_SHADOW, 0);
+        fb = ps2_indexed_fb;
+        CHECK(fb[10 * 320 + 10] == 6);                 /* Foreground. */
+        CHECK(fb[11 * 320 + 11] == 2);                 /* Foreground wins over shadow. */
+        CHECK(fb[11 * 320 + 13] == shaded[i]);         /* Shadow shades the background. */
+        CHECK(fb[12 * 320 + 12] == shaded[i]);
+        CHECK(fb[11 * 320 + 12] == backgrounds[i]);    /* Transparent shadow texel. */
+        CHECK(fb[12 * 320 + 11] == backgrounds[i]);
+        CHECK(fb[10 * 320 + 11] == backgrounds[i]);    /* Transparent foreground. */
+    }
+}
+
+/* Inverse sampling is independent of plat_image's forward source-pixel
+ * loops: each output pixel asks which (if any) texel covers it. */
+static uint8_t sample(int screen_x, int screen_y, int x, int y, int scale, int flip)
+{
+    int dx = screen_x - x, dy = screen_y - y, sx;
+    if (dx < 0 || dy < 0 || dx >= 3 * scale || dy >= 2 * scale) return 0;
+    sx = dx / scale;
+    return sprite_pixels[(dy / scale) * 3 + (flip ? 2 - sx : sx)];
+}
+
+static uint8_t background(int x, int y)
+{
+    static const uint8_t colors[] = { 1, 2, 6, 8 };
+    return colors[(x + y) % 4];
+}
+
+static uint8_t shade(uint8_t color)
+{
+    switch (color) {
+    case 1: return 1;
+    case 2: return 138;
+    case 6: return 161;
+    case 8: return 193;
+    default: return 0;
+    }
+}
+
+static void test_image_matrix(void)
+{
+    static const struct { int x, y; } positions[] = {
+        { 13, 21 }, { 0, 0 }, { -2, 17 }, { 12, -1 },
+        { 319, 239 }, { 315, 235 }, { -20, -20 }, { 320, 240 }, { -4, -4 }
+    };
+    int requested_scale, bits, x, y;
+    unsigned p;
+    for (requested_scale = 0; requested_scale <= 5; ++requested_scale)
+        for (bits = 0; bits < 8; ++bits) for (p = 0; p < sizeof positions / sizeof positions[0]; ++p) {
+            int scale = requested_scale < 1 ? 1 : requested_scale > 4 ? 4 : requested_scale;
+            int flags = (bits & 1 ? IMG_FLIPX : 0) | (bits & 2 ? IMG_SHADOW : 0) |
+                        (bits & 4 ? IMG_SILHOUETTE : 0);
+            int ok = 1;
+            uint8_t *fb = ps2_indexed_fb;
+            for (y = 0; y < 240; ++y) for (x = 0; x < 320; ++x)
+                fb[y * 320 + x] = background(x, y);
+            plat_image(positions[p].x, positions[p].y, &sprite, requested_scale, flags, 11);
+            for (y = 0; y < 240 && ok; ++y) for (x = 0; x < 320; ++x) {
+                uint8_t want = background(x, y);
+                uint8_t foreground = sample(x, y, positions[p].x, positions[p].y, scale, bits & 1);
+                if ((bits & 2) && sample(x, y, positions[p].x + scale,
+                                        positions[p].y + scale, scale, bits & 1)) want = shade(want);
+                if (foreground) want = bits & 4 ? 11 : foreground;
+                ++pixel_checks;
+                if (fb[y * 320 + x] != want) {
+                    fprintf(stderr, "image scale=%d flags=%d pos=%u pixel=%d,%d got=%u want=%u\n",
+                            requested_scale, flags, p, x, y, fb[y * 320 + x], want);
+                    ok = 0; break;
+                }
+            }
+            ++image_cases;
+            CHECK(ok);
+        }
+}
+
 int main(void)
 {
     test_mode(448, 22, 618);
     test_mode(480, 0, 640);
-    if (!failures) puts("PS2 480i and 480p viewport presentation passed");
+    test_shadow_samples();
+    test_image_matrix();
+    printf("PS2 presentation and images: %d checks, %u cases, %u pixels, %d failures\n",
+           checks, image_cases, pixel_checks, failures);
     return failures != 0;
 }
