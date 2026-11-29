@@ -2,9 +2,8 @@
  *
  * TALK_<code>.BIN (core/tools/talkc.py, "make -C core talk") sits on the disc root, one file per
  * language, named in capitals like every ISO 9660 name (TALK_EN.BIN). The whole file goes into the heap
- * (the English bank is about 0.9 MB; the Dreamcast has 16 MB and the heap is 5.8 MB above the image) and
- * plat_talk_read() is a bounds-checked memcpy out of it: Talk reads a row or a string at a time, so a
- * disc read per call would stall the frame.
+ * and becomes available through plat_talk_image() after the last sector. Grammar lookups borrow
+ * immutable rows directly. Callers of plat_talk_read() can still copy a bounded range.
  * New discs also carry TALK_<code>.LZB: a lossless sector-aligned TLZ1
  * stream (tools/talkpack.py), decoded directly into the same heap bank.
  * Only one sector of temporary storage is needed; raw BIN discs still work.
@@ -26,6 +25,7 @@
 #include <kos/fs.h>
 #include "dc_plat.h"
 #include "doomo/plat_ext.h"
+#include "doomo/talk.h"
 
 #define TALK_NAME_MAX 24
 #define TALK_SECTOR 2048u
@@ -61,6 +61,7 @@ static void talk_unload(void)
 {
     if (s_fd >= 0) fs_close(s_fd);
     s_fd = -1;
+    if (s_bank) talk_db_close();  /* release any borrowed rows before replacing the bank */
     free(s_bank);
     s_bank = NULL;
     s_size = s_got = s_sectors = 0;
@@ -227,6 +228,12 @@ uint32_t plat_talk_load(const char *code)
     if (code && (s_size || s_fd >= 0) && strcmp(code, s_code) == 0)     /* the one we have, or are reading */
         return s_fd >= 0 ? PLAT_TALK_LOADING : s_size;
     return talk_begin(code) ? PLAT_TALK_LOADING : 0;
+}
+
+/* Packed and legacy discs both finish in one immutable allocation. */
+const uint8_t *plat_talk_image(void)
+{
+    return s_fd < 0 && s_got == s_size ? s_bank : NULL;
 }
 
 uint32_t plat_talk_read(uint32_t off, void *dst, uint32_t len)

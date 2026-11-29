@@ -112,7 +112,7 @@ typedef struct TalkAudience {
 /* ---- limits ---------------------------------------------------------------- */
 #define TALK_PARTS_MAX     4      /* residents in a conversation (PS1: 3)          */
 #define TALK_PARTS_PS1     3      /* = HOME_HOUSEMATES                             */
-#ifdef DOOMO_PLATFORM_DC
+#if defined(DOOMO_PLATFORM_DC) || defined(DOOMO_TALK_DC_LAYOUT)
 #define TALK_BUBBLE_COLS   40     /* TD2: the Dreamcast's dialogue box holds 41 columns beside a portrait (250 px of 6 px) */
 #else
 #define TALK_BUBBLE_COLS   26     /* a bubble's columns at 320x240 (the census runs at this, the stricter value) */

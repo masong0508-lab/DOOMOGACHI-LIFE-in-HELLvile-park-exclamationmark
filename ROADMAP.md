@@ -2,6 +2,12 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## Four-port integration, 2026-11-29
+
+The first-game baseline is draft PR #18 at `bd112d5c`. Its history includes PRs #1, #2, #7–#15 and #17. PR #5’s resident activity, portrait, Talk eligibility and Dreamcast texture changes were carried into later commits. PR #6’s PS2 card recovery is present at `97c0826e`. PR #16 has the sequel plan, eleven host prototype suites and their CI workflow on its own branch.
+
+Dreamcast Talk now reads immutable rows directly from the completed language bank. A host replay of the house visit counted 7,522 reads through the old platform callback (1,923,988 bytes copied) and zero through that callback with the mapped bank. Both packed and legacy discs use the same allocation. The screenshot reference now generates replies at the Dreamcast’s 40-column width. All 36 reference frames passed against the Flycast captures from run `46201824087`, including the post-compliment frame at 99.710% exact. These counts measure replay behavior. Console frame times come from a fresh Flycast run.
+
 Last updated 2026-11-06 (full refresh of done / playable / to do just below; the older lines below keep their own dates and are history). The decisions behind this list (tone, PG-21 register,
 show canon, life-sim answers, 32 MB GBA cartridge) are summarised at the end.
 Package IDs match the planning files; each package is built in its own worktree,

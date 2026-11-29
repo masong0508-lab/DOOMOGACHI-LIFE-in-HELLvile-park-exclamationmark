@@ -354,9 +354,9 @@ check-talkdisc:
 # TD2: then the pad and keyboard scripts twice each, against the native runner's pictures (run_screens.sh)
 talk-test: $(CDI) $(BUILD)/doomogachi.nm
 	@if [ -z "$(FLYCAST)" ]; then echo "note: no Flycast core: talk-test skipped"; exit 0; fi; \
-	$(MAKE) --no-print-directory -C $(HARNESS) all && $(MAKE) --no-print-directory -C $(ROOT)/core runner && \
+	$(MAKE) --no-print-directory -C $(HARNESS) all && $(MAKE) --no-print-directory -C $(ROOT)/core runner-dc-talk && \
 	sh $(DC)/tests/talk/run_flycast.sh $(FLYCAST) $(DCRUN) $(CDI) $(BUILD)/doomogachi.nm $(SHOTS)/talk && \
-	sh $(DC)/tests/talk/run_screens.sh $(FLYCAST) $(DCRUN) $(CDI) $(BUILD)/doomogachi.nm $(RUNNER) $(SHOTS)/talk-screens
+	sh $(DC)/tests/talk/run_screens.sh $(FLYCAST) $(DCRUN) $(CDI) $(BUILD)/doomogachi.nm $(ROOT)/core/build/runner-dc-talk $(SHOTS)/talk-screens
 
 # DC3: the portable 2D layer against the native runner, on the host
 # (dc/tests/gfx2d: unit tests + the UI scripts through the software PVR);

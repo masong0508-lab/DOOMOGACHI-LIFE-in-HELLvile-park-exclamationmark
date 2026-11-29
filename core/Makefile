@@ -107,6 +107,20 @@ $(BUILD)/obj/tests/%.o: $(CORE)/tests/%.c
 $(BUILD)/runner: $(CORE_OBJS) $(PLAT_OBJS) $(MAIN_OBJ)
 	$(CC) $(LDFLAGS_SAN) -o $@ $^
 
+# A Dreamcast reply can fit 40 columns. Width changes which generated lines
+# are retried, so the screenshot reference must use the console's budget.
+DC_LAYOUT_OBJS := $(addprefix $(BUILD)/obj/src/,talk_gen.o talk_safe.o)
+DC_TALK_OBJS := $(patsubst $(BUILD)/obj/src/%,$(BUILD)/obj/dc-talk/%,$(DC_LAYOUT_OBJS))
+.PHONY: runner-dc-talk
+runner-dc-talk: $(BUILD)/runner-dc-talk
+
+$(BUILD)/obj/dc-talk/%.o: $(CORE)/src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CORE_CFLAGS) -DDOOMO_TALK_DC_LAYOUT -c $< -o $@
+
+$(BUILD)/runner-dc-talk: $(filter-out $(DC_LAYOUT_OBJS),$(CORE_OBJS)) $(DC_TALK_OBJS) $(PLAT_OBJS) $(MAIN_OBJ)
+	$(CC) $(LDFLAGS_SAN) -o $@ $^
+
 # --- LV1: the BFS test maps (core/tests/maps/*.txt, map format v2). mapc compiles them into the
 # test binary only: they are not in core/data/maps, so no game build ships them. ---
 TESTMAP_TXT  := $(sort $(wildcard $(CORE)/tests/maps/*.txt))

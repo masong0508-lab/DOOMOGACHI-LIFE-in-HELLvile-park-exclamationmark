@@ -27,6 +27,7 @@ int main(void)
     int ticks;
     int en = lang_find("en");
     CHECK(en >= 0);
+    CHECK(plat_talk_image() == NULL);
     if (getenv("TALK_PACKED_FILE")) {
         uint8_t expected[2048], actual[2048];
         uint32_t off = 0;
@@ -43,6 +44,7 @@ int main(void)
         CHECK(mock_opens == 1 && mock_maxread == 2048);
         CHECK(talk_db_open(en) == TALK_DB_OK);
         CHECK(talk_db_verify() == TALK_DB_OK);
+        CHECK(talk_db_record(TB_GRAMMAR, 0, NULL, 4) != NULL);
         /* Compare every decoded byte against the compiler's original bank,
          * including the header and directory, not merely the bank CRCs. */
         raw = fopen(getenv("TALK_FILE"), "rb");
@@ -51,6 +53,9 @@ int main(void)
             while ((n = fread(expected, 1, sizeof expected, raw)) != 0) {
                 uint32_t got = plat_talk_read(off, actual, (uint32_t)n);
                 CHECK(got == n && memcmp(expected, actual, n) == 0);
+                const uint8_t *image = plat_talk_image();
+                CHECK(image && !memcmp(image + off, expected, n));
+                if (!image) break;
                 off += (uint32_t)n;
                 if (got != n) break;
             }
@@ -77,6 +82,7 @@ int main(void)
     CHECK(mock_reads == 0);
     dc_talk_pump(20000);                                      /* the guess fits; each slice then takes 5000: 4 slices */
     CHECK(mock_reads == 4);
+    CHECK(plat_talk_image() == NULL);
     dc_talk_pump(4999);                                       /* the last slice took 5000 us: this slot is too short */
     CHECK(mock_reads == 4);
     dc_talk_pump(5000);
@@ -109,7 +115,10 @@ int main(void)
     CHECK(plat_talk_read(0xFFFFFFF0u, again, 32) == 0);       /* off + len must not wrap */
     r0 = mock_reads;
     CHECK(plat_talk_read(4, again, 8) == 8 && mock_reads == r0);   /* reads never touch the disc */
+    CHECK(talk_db_open(en) == TALK_DB_OK);
+    CHECK(talk_db_record(TB_GRAMMAR, 0, NULL, 4) != NULL);
     CHECK(plat_talk_load("fr") == 0 && plat_talk_read(0, head, 16) == 0);   /* another language replaces it */
+    CHECK(plat_talk_image() == NULL && !talk_db_is_open());
     /* the prefetch: a pump with no load asked for starts the English bank by itself after TALK_PREFETCH_TICKS */
     ticks = 0;
     while (plat_talk_read(0, head, 16) == 0 && ticks < 100000) { dc_talk_pump(5000); ticks++; }

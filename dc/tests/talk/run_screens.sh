@@ -7,8 +7,8 @@
 #   - twice in dcrun on the CDI, tick-exact from the native runner's start (--native-seed), with a Maple
 #     keyboard on port 2 (--device 2 keyboard; the pad on port 1 is the player): both runs must end with
 #     "0 failures", and every shot must be byte for byte the same in both;
-#   - once in the native runner at 320x240 (talk-key is played there as talk-type: same words), and
-#     compare.py checks each Dreamcast shot against the native one (exact >= 98 %: the Dreamcast has 40-column lines, so a list behind a box can differ a little).
+#   - once in the 40-column native Talk reference at 320x240 (talk-key is played there as talk-type: same words), and
+#     compare.py checks each Dreamcast shot against the native one (exact >= 98 % for each, including open dialogue boxes).
 # The game's frame time is gated: no logic tick over 33.3 ms in the Talk screen.
 # OUTDIR/<script>/{1,2,nat,diff}/ the shots, OUTDIR/summary.txt one line per script. Exit status 1 on any failure.
 set -u
@@ -65,7 +65,22 @@ for s in $SCRIPTS; do
     n=$OUT/$s/nat; rm -rf "$n" "$OUT/$s/diff"; mkdir -p "$n" "$OUT/$s/diff"
     wt=$(sed -n 's/^talk-ready: \([0-9]*\) ticks$/\1/p' "$OUT/$s/1/dcrun.log" | head -1)   # the ticks the disc took: the title art moves with them
     sed -e 's/^talk-key /talk-type /' -e "s/^talk-ready.*/wait ${wt:-0}/" "$here/$s.txt" > "$OUT/$s/native.txt"
-    "$RUNNER" --w 320 --h 240 --pad dc --script "$OUT/$s/native.txt" --shots "$n" --saves "$OUT/$s/saves" > "$OUT/$s/native.log" 2>&1 || { st=FAIL; echo "native runner failed: $s" >&2; }
+    "$RUNNER" --w 320 --h 240 --pad dc --script "$OUT/$s/native.txt" --shots "$n" --saves "$OUT/$s/saves" > "$OUT/$s/native.log" 2> "$OUT/$s/native.stderr" || {
+        st=FAIL
+        echo "native runner failed: $s" >&2
+        cat "$OUT/$s/native.stderr" >&2
+    }
+    # A different reply can occupy too few pixels to fail the visual comparison.
+    # Compare the guest mailbox words with the native runner's stdout at each scripted stop.
+    if grep -qx 'talk-trace' "$here/$s.txt"; then
+        if ! grep '^talk-trace: word\[' "$OUT/$s/1/dcrun.log" > "$OUT/$s/dc.trace" ||
+           ! grep '^talk-trace: word\[' "$OUT/$s/native.log" > "$OUT/$s/native.trace" ||
+           ! cmp -s "$OUT/$s/dc.trace" "$OUT/$s/native.trace"; then
+            st=FAIL
+            echo "Talk state differs: $s" >&2
+            diff -u "$OUT/$s/dc.trace" "$OUT/$s/native.trace" >&2 || :
+        fi
+    fi
     python3 -I "$root/dc/harness/compare.py" "$OUT/$s/1/dc" "$n" --diff "$OUT/$s/diff" --gate 98 --close-gate 98 > "$OUT/$s/compare.txt" 2>&1 || st=FAIL
     over=$(sed -n 's/^dcrun: work over [0-9]* us on \([0-9]*\) of \([0-9]*\) ticks; worst \([0-9]*\) us.*/\1 of \2 ticks over 33.3 ms, worst \3 us/p' "$OUT/$s/1/dcrun.log")
     case "$over" in 0\ of*) ;; *) st=FAIL ;; esac
