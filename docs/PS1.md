@@ -752,6 +752,22 @@ Every frame is **one** linked GPU display list in painter's order
   Cloud Dodge (frame 2671 of `speed2_fair`). `harness/scripts/fair_cache.txt`
   (in the harness target) plays that sequence and gates Dodge at 29 fps.
 
+### Image cache RAM
+
+The image cache rebuilds its 512-entry hash table in place. It starts after an
+empty bucket so a chain that wraps through bucket zero stays searchable when
+stale tiles and failed uploads are removed. Font, palette and shadow uploads
+borrow the same table during boot. The final synchronous upload finishes
+before the first image lookup.
+
+This removes the 8,192-byte rebuild copy and the 512-byte shadow staging
+buffer. The host object lost 8,704 bytes of BSS. The host regression runs
+35,000 mixed tile requests after the 384-entry pinned-page case. The old and
+new caches produced the same boot upload checksum and the same 20,984
+successful uploads. Run it with `python3 ps1/tools/test_tools.py VramCache`.
+The FMV disc link measures total stack headroom. The PCSX-Redux
+`fair_cache` script measures frame rate during the original eviction case.
+
 ### Frame pacing
 
 `plat_begin_frame()` starts a new prim buffer; `plat_end_frame()` waits for
@@ -2248,8 +2264,8 @@ until the frame's drawing starts), never from an interrupt.
 `gfx_upload_strided()` copied it into the frame's upload packets. `gfx_upload_tile()` writes the bordered rows
 straight into the packets (`tile_row()`: one transparent texel, the tile's texels, read backwards for a
 mirrored image, transparent up to the even width, one transparent row below). The same packets with the same
-bytes, one copy less per cache miss. The staging union is now only the hash table's rebuild copy (8,192 B),
-which the boot-time font / CLUT uploads also use. `harness/tilerow_test.c` compares the rows on the host with
+bytes, one copy less per cache miss. This step left an 8,192-byte rebuild copy for the hash table and boot uploads.
+The later in-place rebuild removed that copy (see “Image cache RAM”). `harness/tilerow_test.c` compares the rows on the host with
 the old staging code (full, narrow and short tiles, plain and mirrored).
 
 **Step 6: shared core files give their one-group parts to that group (`ovl_plan.py` `SHARED`).** A core file

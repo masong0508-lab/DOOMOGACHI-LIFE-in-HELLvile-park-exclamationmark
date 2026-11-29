@@ -10,7 +10,7 @@ of its own) on assembly text and on real compiles; ovl_plan.py on a
 made-up game of four scenes compiled with the MIPS compiler (which
 callbacks, strings and parts of shared files may leave resident RAM).
 Stdlib only; the tests that need the MIPS compiler are skipped without
-one.
+one. The VRAM cache test uses the host C compiler.
 """
 import contextlib
 import io
@@ -36,6 +36,29 @@ from pathlib import Path
 CROSS = next((p for p in ("mipsel-linux-gnu-", "mipsel-none-elf-") if shutil.which(p + "gcc")), None)
 CFLAGS = ["-O1", "-G8", "-march=r3000", "-mabi=32", "-msoft-float", "-mno-abicalls", "-fno-pic",
           "-ffreestanding", "-fno-builtin", "-nostdlib", "-ffunction-sections", "-fdata-sections"]
+
+
+class VramCache(unittest.TestCase):
+    def test_real_cache_under_page_and_hash_pressure(self):
+        root = Path(HERE).parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            # vram.c only needs the SDK's address encodings for this host test.
+            # Unused GPU paths drop out when linking the function sections.
+            sdk = Path(d)
+            (sdk / "psxgte.h").touch()
+            (sdk / "psxgpu.h").write_text(
+                "#define getTPage(tp, abr, x, y) "
+                "(((x) >> 6) | (((y) >> 8) << 4) | ((abr) << 5) | ((tp) << 7))\n"
+                "#define getClut(x, y) (((y) << 6) | ((x) >> 4))\n")
+            exe = sdk / "vram_cache_test"
+            subprocess.run(["cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                            "-Wno-pointer-to-int-cast", "-ffunction-sections", "-fdata-sections",
+                            "-Wl,--gc-sections", "-I", d, "-Icore/include", "-Icore/gen", "-Ips1/src",
+                            "ps1/src/vram.c", "ps1/harness/vram_cache_test.c", "-o", exe],
+                           cwd=root, check=True)
+            result = subprocess.check_output([exe], text=True)
+            # Captured with the original two-table rebuild on the same workload.
+            self.assertEqual(result.strip(), "vram_cache: boot c086c5be, 20984 uploads, 71 failed uploads")
 
 
 def tiny_elf(end):

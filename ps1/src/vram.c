@@ -130,15 +130,12 @@ typedef struct Entry {
 } Entry;
 
 static Page   s_page[IMG_PAGES];
-static Entry  s_hash[HASH_SIZE];
-static int    s_hash_used;
-/* the scratch copy for hash_rebuild() (and the boot uploads' staging, below).
- * (RAM headroom 2026-11-12) A tile is no longer staged here with its border
- * before it is uploaded (a 130 x 130 buffer, 16.9 KB): gfx_upload_tile()
- * writes the bordered rows straight into the upload packets. */
+/* The boot uploads finish synchronously before the first cached image. */
 static union {
-    Entry   tmp[HASH_SIZE];
-} s_scr;
+    Entry entries[HASH_SIZE];
+    uint16_t boot[16 * 256];  /* biggest request: font CLUTs */
+} s_images;
+static int s_hash_used;
 
 static uint32_t hash2(uint32_t a, uint32_t b)
 {
@@ -156,20 +153,31 @@ static void page_reset(Page *p)
 
 static void hash_rebuild(void)
 {
-    Entry *tmp = s_scr.tmp;
-    int i;
-    memcpy(tmp, s_hash, sizeof(s_hash));
-    memset(s_hash, 0, sizeof(s_hash));
+    unsigned first = 0, i;
+    /* The 3/4 load limit guarantees an empty bucket. Start after it so even
+     * a probe chain crossing bucket zero is visited from its beginning. */
+    while (s_images.entries[first].state)
+        first++;
     s_hash_used = 0;
-    for (i = 0; i < HASH_SIZE; i++) {
-        Entry *e = &tmp[i];
-        if (e->state == 1 && e->gen == s_page[e->page].gen) {
-            uint32_t h = hash2(e->k1, e->k2) & HASH_MASK;
-            while (s_hash[h].state)
-                h = (h + 1) & HASH_MASK;
-            s_hash[h] = *e;
-            s_hash_used++;
+    for (i = (first + 1) & HASH_MASK; i != first; i = (i + 1) & HASH_MASK) {
+        Entry *e = &s_images.entries[i];
+        if (!e->state)
+            continue;
+        if (e->state == 2 || e->gen != s_page[e->page].gen) {
+            e->state = 0;
+            continue;
         }
+        /* Its home bucket through i are all in this chain. Any hole we
+         * encounter there was already visited, so moving the entry back
+         * leaves the unvisited part of the table intact. */
+        unsigned h = hash2(e->k1, e->k2) & HASH_MASK;
+        while (h != i && s_images.entries[h].state)
+            h = (h + 1) & HASH_MASK;
+        if (h != i) {
+            s_images.entries[h] = *e;
+            e->state = 0;
+        }
+        s_hash_used++;
     }
 }
 
@@ -273,7 +281,7 @@ int vram_image(const DoomoImage *img, int tx, int ty, TexRef *out)
 probe:
     h = hash2(k1, k2) & HASH_MASK;
     for (;;) {
-        e = &s_hash[h];
+        e = &s_images.entries[h];
         if (e->state == 0)
             break;
         if (e->state == 1 && e->k1 == k1 && e->k2 == k2) {
@@ -422,15 +430,12 @@ void vram_frame(void)
 }
 
 /* ---- init -------------------------------------------------------------------- */
-/* Boot-time staging for the font / CLUT uploads: the image cache's
- * rebuild scratch (8 KB) is idle until the first frame, so these need
- * no RAM of their own (they were 12 KB of static buffers used once). */
-typedef char init_scratch_fits[sizeof(s_scr) >= 16 * 256 * 2 ? 1 : -1];   /* the biggest: the font CLUTs */
-
 static uint16_t *init_scratch(size_t bytes)
 {
-    memset(&s_scr, 0, sizeof(s_scr));
-    return bytes <= sizeof(s_scr) ? (uint16_t *)&s_scr : NULL;
+    if (bytes > sizeof(s_images.boot))
+        return NULL;
+    memset(s_images.boot, 0, bytes);
+    return s_images.boot;
 }
 
 static void upload_font(void)
@@ -518,7 +523,6 @@ static void upload_font(void)
         }
         gfx_upload_now(VR_FONTX_X, VR_FONTXD_Y, 16, 24, tex);
     }
-    memset(&s_scr, 0, sizeof(s_scr));
 }
 
 static void upload_cluts(void)
@@ -531,16 +535,14 @@ static void upload_cluts(void)
     for (c = 0; c < 256; c++)
         font_cluts[c >> 4][(c & 15) * 16 + 1] = g_pal15[c] ? g_pal15[c] : 0x8000;
     gfx_upload_now(0, VR_CLUT_FONT_Y, 256, 16, font_cluts);
-    memset(&s_scr, 0, sizeof(s_scr));
 }
 
 static void upload_blob(void)
 {
     /* 32x32 soft disc, 4bpp: value = darkness 0..15 */
-    static uint16_t tex[8 * 32];
+    uint16_t *tex = init_scratch(8 * 32 * sizeof(*tex));
     uint16_t clut[16];
     int x, y, i;
-    memset(tex, 0, sizeof(tex));
     for (y = 0; y < 32; y++)
         for (x = 0; x < 32; x++) {
             int dx = x * 2 - 31, dy = y * 2 - 31;
@@ -570,10 +572,11 @@ void vram_init(void)
         s_page[i].h = (uint16_t)(i < 5 ? 256 : VR_FONTD_Y - VR_IMG_Y);
         s_page[i].gen = 1;
     }
-    memset(s_hash, 0, sizeof(s_hash));
     for (i = 0; i < VR_CLUT_SIL_SLOTS; i++)
         s_sil[i].color = -1;
     upload_cluts();
     upload_font();
     upload_blob();
+    memset(s_images.entries, 0, sizeof(s_images.entries));
+    s_hash_used = 0;
 }
