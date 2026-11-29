@@ -195,3 +195,20 @@ gba/build/harness gba/build/doomogachi.gba --script gba/harness/scripts/concert_
 ```
 
 The measured ROM's SHA-256 was `48d5da04875e5affe16f07943e8e5947ade995d1cd3adee43ab7d642f31bfa6d`.
+
+## Band and choir setup (2026-11-29)
+
+The setup now pairs each instrument with its performer and shows the number of singers in each voice
+section. Select opens the lineup. The band page includes the lead and all four instruments. Choir pages
+list every singer in one section and identify the lead. Left and Right browse occupied sections,
+B returns to the selected setting, and A starts the show. On the Song row in setup, A generates a new take.
+
+`core/tests/scripts/concert_lineup.txt` follows both acts through setup, lineup and performance.
+At 240×160 and 320×240 the native framebuffer test checks the names and parts drawn for all five band
+members and all 25 choir singers. Matched native band and choir show captures were pixel-identical.
+Two fixed-budget libmGBA playback windows also matched every presented frame, 30 frames each.
+
+With the normal GBA scheduler, 90-tick setup windows retained 30.0 drawn fps. Average / peak work was
+7.8 / 9.5 ms for the band (the same before and after) and 7.9 / 9.2 ms for the full choir (previously
+7.9 / 9.4 ms). The lineup itself took 0.6 / 2.3 ms for the band and 0.7 / 2.1 ms for the choir.
+These libmGBA measurements cover the setup and lineup. The performance budget for a live band remains open.

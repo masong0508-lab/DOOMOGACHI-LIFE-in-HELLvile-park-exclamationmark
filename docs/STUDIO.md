@@ -2,11 +2,12 @@
 
 *"Make a way to edit lyrics and music in the game."*
 
-The Music Studio (`SCENE_STUDIO`) is where you write songs for the citizens of
-Hellvile Park to sing: the tune on a 4-track tracker, the words line by line,
-and a choir of up to **25 citizens** (host build; **16 on the GBA, 24 on the PS1**, set by `SONG_SINGERS` in `song.h`) who sing it on stage. Every song uses one
-shared format, `DoomoSong` (`core/include/doomo/song.h`), and one shared
-player, so the Concert Hall's generated songs and your own are the same thing.
+In the Music Studio (`SCENE_STUDIO`), players write a tune, assign lyrics
+and choose the residents who sing it. A Studio choir seats 16 on GBA,
+24 on PS1 and 25 on native, Dreamcast and PS2. Studio saves use
+`DoomoSong` with an optional Advanced arrangement. The Concert Hall can
+perform a saved Studio song or generate a new show with its own score
+and cast of up to 25.
 
 Planned work (fps, functionality, fun): [MUSIC_STUDIO_ROADMAP.md](MUSIC_STUDIO_ROADMAP.md).
 
@@ -14,7 +15,7 @@ On the November 29 integration build, a Library Jukebox favorite uses the
 same saved Advanced arrangement as a Concert performance. The song panel
 shows its arranged duration. Classic favorites still play their original order.
 
-In mGBA, skipping the Studio backdrop hidden by opaque panels reduced
+On the earlier `427c7d91` build, skipping the Studio backdrop hidden by opaque panels reduced
 peak frame work in Templates from 33.6 to 30.13 ms and during playback
 of a newly generated song from 33.9 to 32.96 ms. All 46 measured
 windows kept peak CPU work below 33.00 ms.
@@ -206,15 +207,9 @@ of that pass sings the next syllable.
   for me, clear the line, fit this line. START plays from the pass that sings the line.
 
 ### CHOIR
-Up to 25 citizens on a 9/8/8 grid, each tile tinted by voice section with an
-S/A/T/B badge. Sections are automatic from the voice pitch slider (>= 22
-soprano, >= 15 alto, >= 8 tenor, else bass) and editable (A on a singer, "Change section", cycles
-auto -> S -> A -> T -> B; START plays the song). A on a singer: hear their voice (they sing the first
-sung line alone), change singer (the citizen picker), change section, remove.
-SELECT **quick fills**: friends of the selected singer, a Hillvile choir, a
-Hellvile choir, both districts, random choir, share out parts, sort by section,
-clear. The top row picks the stage arrangement: risers, semicircle,
-sections, pyramid (unlockable).
+Each singer has a coloured tile and a voice badge (S, A, T or B). Move to an empty tile and press A to add a singer. Press A on an occupied tile to hear that singer perform the first sung line, change singer, choose **Voice part**, or remove the singer. The Voice part menu opens on the saved assignment. Choose **Automatic**, **Soprano**, **Alto**, **Tenor** or **Bass** with Up/Down and A. B dismisses the menu. Automatic follows the singer’s pitch slider (22 or higher for soprano, 15 for alto, 8 for tenor, otherwise bass).
+
+Tap SELECT for **Choir tools**. **Choose singers** fills the lineup with the selected singer’s friends, either district, both districts, or a random group. Its last item clears the lineup. **Share out lyrics** assigns lines to the choir, **Sort by voice part** reorders the tiles from high to low, and **Write harmony** adds thirds or fifths below the lead melody. START plays the song. The top row changes the stage arrangement between risers, semicircle, sections and the unlockable pyramid.
 
 ### PERFORM
 The poster shows the bill; A raises the curtain. The show is full screen:
@@ -293,7 +288,7 @@ bar under the cursor. "Mark the start" toggles the mark (a mint bar left of the 
 | Helper: Harmonize the lead | a line a third / fifth / octave below the lead, into the harmony track (all in the song's scale) | "Harmony: a third below"; "Write a lead melody first" when there is no lead | one step | `tools_harmonize_writes_a_scale_line_under_the_lead`, `tools_harmonize_without_a_lead_says_so_and_changes_nothing` |
 | Helper (and SONG tools): Balance the mix | track volumes by role: lead on top, then bass, drums, harmony; empty tracks keep theirs | "Mix balanced by role" / "Balanced: the lead is heard" / "The mix is already balanced" | one step | `tools_mix_helper_balances_by_role_and_flags_a_track_that_hides_the_lead`, `tools_balance_the_mix_from_the_song_tools_and_the_helper_menu` |
 | ARRANGE tools: Copy as new part / a step higher / other drums (section copier) | copies the selected pass's pattern into a free pattern (shifted a scale step, or with another groove) and adds a pass using it below | "Part C copied below"; the selection moves to the new pass; when all four parts are used the copy replaces the next one and says so | one step (the part and the pass together) | `tools_section_copier_copies_shifts_and_swaps_drums`, `tools_section_copier_in_arrange_adds_a_pass_with_a_free_part_in_one_undo_step` |
-| CHOIR quick fill: Harmony: thirds / fifths (choir auto-harmony) | writes the harmony line under the lead of every pattern the song plays | "Harmony: thirds under the lead" | one step | `tools_choir_auto_harmony_writes_thirds_for_every_used_pattern_in_one_step` |
+| CHOIR → Choir tools → Write harmony → Thirds / Fifths | writes the harmony line under the lead of every pattern the song plays | "Harmony: thirds under the lead" | one step | `tools_choir_auto_harmony_writes_thirds_for_every_used_pattern_in_one_step` |
 | WORDS tools: How does it fit? (syllable fitter report; "Fit this line" / "Auto-fit all lines" were there) | says how many words sit on how many notes: a fit / la la fills / too many | "2 words, 2 notes: a fit!" | a report: nothing changes | `tools_lyric_fit_report_says_words_against_notes`, `tools_fit_status_says_how_words_sit_on_the_notes` |
 
 A bug found on the way: on ARRANGE the A press that chose a menu item inserted a copy when it was released. Only a tap
@@ -459,13 +454,13 @@ The ORDER tab uses it on Advanced (see "ST-ADV screens" below).
 A `SongExt` rides beside the classic `DoomoSong`, which is not changed. A song with no `SongExt` is classic and plays as before
 (`song_play(s, singer)` is `song_play_ext(s, NULL, singer)`). A `SongExt` is 2,176 bytes in RAM.
 - **Sections:** up to 16. Each has a name (six defaults: intro, verse, pre-chorus, chorus, bridge, outro, or a custom id),
-  1..8 patterns, a key shift (-12..+12), a tempo (50..200 %), a fade (none / in / out) and a brightness (stored, not played yet).
+  1..8 patterns, a key shift (-12..+12), a tempo (50..200 %), a fade (none / in / out) and a brightness on the lead.
 - **Arrangement:** up to 64 section entries, so up to 512 passes of 2 bars. `songx_len`, `songx_at` and `songx_ticks` give the
   length, the pattern of a pass and the exact time (tempo per section).
 - **Patterns and cells:** up to 32 patterns, up to 8 tracks. Patterns 0..3 on tracks 0..3 are the classic song's own cells.
   Every other cell lives in a pool of 48 blocks of 32 steps; an empty cell costs nothing, a full pool refuses the edit.
 - **Folding:** a console plays `songx_tracks_max()` tracks (4 for now). Tracks 5 and 6 are mixed into the harmony lane, 7 into
-  the bass, 8 into the drums, only where that lane is empty at the step. `songx_folded()` gives the message for FILE.
+  the bass, 8 into the drums, only where that lane is empty at the step. If tracks 5 and 6 both play the same step, 5 has priority. Each note uses its source track’s swing and pan. Pitched notes also keep its sound envelope and the velocity saved on the note. A choir syllable may borrow the harmony channel, then the backing track resumes with its own pan. `songx_folded()` gives the message for FILE.
 - **Lyrics:** a section names the lyric line of each of its passes (`line[pass mod 4]`, 0xFF = instrumental). The lines and their
   singers are the classic song's (8 lines, `line_singers`).
 - **Save:** one encoded page per book slot (at most 1,536 bytes, run-length coded) is written as a tail of the `'SONG'` chunk
@@ -538,8 +533,7 @@ Code: `core/src/studio_adv.c`; helpers in `song_ext.c`; `song_play_ext_at()` in 
   `adv_box_copy_paste_moves_a_two_track_phrase_and_one_undo_step_takes_it_back`, `adv_box_cut_and_clear_take_the_ties_of_their_notes_and_undo_puts_them_back`,
   `adv_box_octave_moves_pitch_rows_only_and_refuses_out_of_range`, `adv_box_paste_refuses_drums_on_a_pitch_track_and_an_empty_clipboard`.
   Not run: GBA / PS1 / DC builds, GBA sizes (+259 B `.bss`) and the speed window of the box view. (Later: Louder / Softer in the box tools, see "Velocity bar".)
-- **Mix playback (2026-11-16):** the player now uses two Mix settings (`song_player.c`, only with an arrangement; a classic song plays bit-identically). **Sound** (per lane 1..3, track 1..3's
-  setting): soft = the classic fall (the default), punchy falls to half in about a third of a second, long rings on, pluck dies away fast; the choir doubling and jam pads keep the classic shape.
+- **Mix playback (2026-11-16):** the player now uses two Mix settings (`song_player.c`, only with an arrangement; a classic song plays bit-identically). **Sound** (the pitched note’s source track): soft = the classic fall (the default), punchy falls to half in about a third of a second, long rings on, pluck dies away fast; the choir doubling and jam pads keep the classic shape.
   **Brightness** (a part's lead): as set / 1 = 50 % pulse, 2 = 25 %, 3 = 12 % (thinner, brighter). Not played: pan (the players have no stereo for the PSG voices) and per-track swing
   (the step clock is shared; the song's swing still applies). The Mix screen footer now says so (\"Sound and light play. Pan, swing: saved.\"). Cost: +3 B in the player state, a few lines of code
   (PS1 resident share: re-measure). Test: `song_ext_sound_shapes_change_how_a_note_dies_away` (`test_song_ext.c`). Brightness has no test (the native platform does not record the wave).
@@ -554,12 +548,11 @@ Code: `core/src/studio_adv.c`; helpers in `song_ext.c`; `song_play_ext_at()` in 
   Not run: GBA / PS1 / DC builds, GBA sizes and the speed window of the new view (ROM only: no new `.bss`). Lines 9..16 were added afterwards (see "ST-ADV: Lyric lines 9..16"). Not built: naming a part's singers here.
 - **Swing playback (2026-11-16):** the Mix view's Swing is played (`song_player.c`, only with an arrangement). A track's swing 1..8 is the lateness it wants for its notes on the
   off-beat steps; the step clock already gives the song's own swing, so only what is above it shows (a track at or under the song's swing, or \"song\", plays as before). The wait is
-  whole ticks (30 Hz): at 120 bpm swing 1..2 rounds to nothing, 3..5 wait one tick, 6..8 two. Tracks 1..4 (lead, harmony, bass, drums); folded tracks 5..8 follow their lane's
-  clock. A waiting note sounds before the next step's work, so nothing is lost at fast tempos. Cost: +8 B of player state (`late[4]`, `lv[4]`; PS1 resident share: re-measure).
-  The Mix footer now reads \"Sound, light, swing play. Pan: saved.\" (the players have no stereo for the PSG voices). A classic song plays bit-identically (golden music and
+  whole ticks (30 Hz): at 120 bpm swing 1..2 rounds to nothing, 3..5 wait one tick, 6..8 two. Each track sets its own delay, including tracks 5–8 when they share a hardware channel. A waiting note sounds before the next step's work, so nothing is lost at fast tempos. Cost: +8 B of player state (`late[4]`, `lv[4]`; PS1 resident share: re-measure).
+  At the time of the original Swing release, the Mix footer read \"Sound, light, swing play. Pan: saved.\" Pan playback was added later (see below). A classic song plays bit-identically (golden music and
   concert tests pass). Test: `song_ext_track_swing_delays_an_off_beat_note_and_the_song_swing_comes_first`.
 - **Velocity bar (2026-11-16):** the per-note loudness of the Expert views. A pitch note has one of four levels: Soft (60 % of its track's volume), Normal (the default,
-  100 %), Loud (130 %) and Peak (160 %, never over 15). Code: `song_ext.c` (`songx_vel`, `songx_set_vel`, `songx_vel_pct`), `song_player.c` (`cell_vel`, `lane_on`),
+  100 %), Loud (130 %) and Peak (160 %, never over 15). Code: `song_ext.c` (`songx_vel`, `songx_set_vel`, `songx_vel_pct`), `song_player.c` (`do_step`, `lane_on`),
   `studio_adv.c` (Note grid and Box). Tests: `song_ext_velocity_*` (3, `test_song_ext.c`), `adv_velocity_*` (4, `test_studio_tools.c`).
   - **Format:** a cell's byte does not change, so the classic song and every old page stay valid. `SongExt` gets a last field `vel[32][8][8]` (2 bits a step, 2,048 B; zero = every note
     Normal; the code is stored as 0 = Normal so a fresh layer is all Normal). A saved page gets a tail only when some note is not Normal (`SX_FLAG_VEL` in the flags byte, then a u16 count and,
@@ -598,7 +591,7 @@ Code: `core/src/studio_adv.c`; helpers in `song_ext.c`; `song_play_ext_at()` in 
 Code: `plat_tone_pan` (`core/include/doomo/plat_ext.h`, weak default in `plat_weak_ext.c`), `pan_set` / `pan_reset` in `song_player.c`, `gba/src/audio.c`, `ps1/src/spu.c`,
 `dc/src/mixer.c` + `audio.c`, the native recorder `nat_tone_pan` (`plat_native.c`). Test: `song_ext_mix_pan_is_sent_to_the_platform_while_the_song_plays_and_reset_when_it_stops`.
 - **Contract:** `plat_tone_pan(channel 0..3, pan)`, pan 0 left, 1 middle (the port's own place for the channel), 2 right. Additive: a port that does not define it plays centre.
-- **Player:** when a note sounds on a lane the player sends that lane's Mix view pan (`SongExt.trk[lane].pan`) if it differs from what it sent last (a change made in the Mix view
+- **Player:** when a note sounds on a lane the player sends its source track’s Mix view pan (`SongExt.trk[source].pan`) if it differs from what it sent last (a change made in the Mix view
   while the song plays is heard on the next note); `silence_all` (song start, stop) sends the middle back for every lane that was panned. A classic song, a preview and a jam over
   no arrangement never send a pan call (test), so nothing else on the tone channels is moved.
 - **GBA:** the PSG has a left / right enable per channel, so the range is left / middle / right and nothing between: `REG_SNDDMGCNT` bits 12..15 (left) and 8..11 (right), the low

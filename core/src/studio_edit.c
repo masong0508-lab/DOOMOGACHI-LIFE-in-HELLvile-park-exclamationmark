@@ -70,9 +70,9 @@ int tab_prompts(int tab, UiPrompt *p)
         break;
     case STAB_CHOIR:
         PR(BTN_A, 0, "Pick");
+        PR(BTN_SELECT, 1, LCTX("choir", "Tools"));
         PR(BTN_START, 2, st_play_verb());
-        PR(BTN_SELECT, 3, "Quick fill");
-        PR(BTN_B, 1, "Back");
+        PR(BTN_B, 3, "Back");
         break;
     case STAB_STAGE:
         if (stage_fullscreen()) { PR(BTN_B, 0, "Stop the show"); break; }

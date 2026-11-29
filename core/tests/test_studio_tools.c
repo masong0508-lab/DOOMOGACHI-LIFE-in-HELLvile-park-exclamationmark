@@ -519,17 +519,17 @@ TEST(tools_choir_auto_harmony_writes_thirds_for_every_used_pattern_in_one_step)
     studio.song.notes[0][0][0] = 72; studio.song.notes[1][0][4] = 76;
     st_set_tab(STAB_CHOIR);
     frames(2, 0);
-    tools(8, -1);                                             /* Quick fill: Harmony: thirds */
+    tools(3, 0);                                             /* Write harmony > Thirds */
     CHECK_EQ(studio.song.notes[0][1][0], 69);
     CHECK_EQ(studio.song.notes[1][1][4], 72);
     CHECK_EQ(ed_undo_steps(), 1);
     CHECK_STR(studio.msg, "Harmony: thirds under the lead");
-    tools(8, -1);                                             /* again: nothing changes, no new step */
+    tools(3, 0);                                             /* again: nothing changes, no new step */
     CHECK_EQ(ed_undo_steps(), 1);
     CHECK(ed_undo());
     for (i = 0; i < SONG_STEPS; i++) CHECK_EQ(studio.song.notes[0][1][i], 0);
     studio.song.notes[0][0][0] = 0; studio.song.notes[1][0][4] = 0;
-    tools(8, -1);
+    tools(3, 0);
     CHECK_STR(studio.msg, "Write a lead melody first");
 }
 
@@ -723,11 +723,12 @@ TEST(tools_drum_toggle_replaces_the_drum_on_a_step_and_lane_clear_takes_one_drum
     CHECK_EQ(tl_drum_lane_clear(&s, 0, 0), 0);
 }
 
-static int sum_notes(void)
+static uint32_t sum_notes(void)
 {
-    int i, n = 0;
+    int i;
+    uint32_t n = 0;
     const uint8_t *b = (const uint8_t *)studio.song.notes;
-    for (i = 0; i < (int)sizeof(studio.song.notes); i++) n = n * 31 + b[i];
+    for (i = 0; i < (int)sizeof(studio.song.notes); i++) n = n * 31u + b[i];
     return n;
 }
 
@@ -747,7 +748,8 @@ TEST(tools_every_range_tool_on_every_track_is_one_undo_step_and_undoes_to_the_ex
     int item, trk;
     for (trk = 0; trk < 4; trk++)
         for (item = 1; item <= 9; item++) {
-            int before, steps;
+            int steps;
+            uint32_t before;
             open_notes();
             busy_pattern();
             studio.trk = (uint8_t)trk;
@@ -760,9 +762,9 @@ TEST(tools_every_range_tool_on_every_track_is_one_undo_step_and_undoes_to_the_ex
                 CHECK_EQ(steps, 1);
                 CHECK(ed_undo());
             } else {
-                CHECK_EQ(sum_notes(), before);                /* no step means nothing changed */
+                CHECK_EQ_U(sum_notes(), before);                /* no step means nothing changed */
             }
-            CHECK_EQ(sum_notes(), before);
+            CHECK_EQ_U(sum_notes(), before);
             CHECK(ed_redo() == (steps ? 1 : 0));
             if (steps) CHECK(sum_notes() != before);
         }
@@ -859,7 +861,14 @@ TEST(tools_every_menu_item_has_a_help_line_that_fits_the_card)
     press(BTN_B);
     st_set_tab(STAB_CHOIR); frames(2, 0);
     frames(1, BTN_SELECT); frames(1, 0);
-    menu_has_help_that_fits("Quick fill");
+    menu_has_help_that_fits("Choir tools");
+    CHECK_EQ(studio.pop_n, 4);
+    pick(0);
+    menu_has_help_that_fits("Choose singers");
+    CHECK_EQ(studio.pop_n, 6);
+    press(BTN_B);
+    tools(3, -1);
+    menu_has_help_that_fits("Write harmony");
     press(BTN_B);
 }
 

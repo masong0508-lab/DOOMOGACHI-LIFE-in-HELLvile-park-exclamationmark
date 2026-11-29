@@ -939,11 +939,13 @@ TEST(studio_editor_templates_inspire_and_stage)
         press(BTN_A);
         CHECK(!stage_fullscreen());
     }
-    /* CHOIR: quick fill both districts, a full choir */
+    /* CHOIR: choose singers from both districts for a full choir */
     st_set_tab(STAB_CHOIR);
     frames(1, BTN_SELECT);
     frames(1, 0);
     CHECK(st_popup_open());
+    press(BTN_A);
+    CHECK_STR(studio.pop_title, "Choose singers");
     press(BTN_DOWN); press(BTN_DOWN); press(BTN_DOWN);
     press(BTN_A);
     CHECK_EQ(song_singer_count(&studio.song), SONG_SINGERS);
@@ -958,6 +960,35 @@ static void open_blank_studio(void)
     town_new(TOWN_FREEPLAY, 1, TOWN_POP_PREMADE);
     scene_set(&base_scene, 0);
     scene_push(&SCENE_STUDIO, -2);
+}
+
+TEST(studio_choir_voice_part_picker_keeps_auto_cancel_and_undo)
+{
+    open_blank_studio();
+    studio.song.singer[0] = DOOMO_PLAYER_ID;
+    st_set_tab(STAB_CHOIR);
+    frames(2, 0);
+    press(BTN_A); press(BTN_DOWN); press(BTN_DOWN); press(BTN_A);
+    CHECK(st_popup_open());
+    CHECK_STR(studio.pop_title, "Voice part");
+    CHECK_EQ(studio.pop_sel, 0);
+    press(BTN_UP);                            /* wrap directly from Automatic to Bass */
+    CHECK_STR(studio.pop_items[studio.pop_sel], "Bass");
+    press(BTN_A);
+    CHECK_EQ(studio.song.section[0] & 15, 4);
+    CHECK_EQ(ed_undo_steps(), 1);
+    press(BTN_A); press(BTN_DOWN); press(BTN_DOWN); press(BTN_A);
+    CHECK_EQ(studio.pop_sel, 4);
+    press(BTN_UP); press(BTN_B);               /* leave the existing Bass assignment alone */
+    CHECK_EQ(studio.song.section[0] & 15, 4);
+    CHECK_EQ(ed_undo_steps(), 1);
+    press(BTN_A); press(BTN_DOWN); press(BTN_DOWN); press(BTN_A);
+    press(BTN_DOWN); press(BTN_A);             /* restore the singer's natural voice */
+    CHECK_EQ(studio.song.section[0] & 15, 0);
+    CHECK_EQ(ed_undo_steps(), 2);
+    CHECK(ed_undo());
+    CHECK_EQ(studio.song.section[0] & 15, 4);
+    test_reset();
 }
 
 TEST(studio_make_song_is_deterministic_and_obeys_the_picks)

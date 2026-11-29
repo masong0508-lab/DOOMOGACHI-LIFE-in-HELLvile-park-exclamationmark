@@ -22,7 +22,7 @@
 #include "doomo/plat_ext.h"
 #include "doomo/song_ext.h"
 
-enum { CS_SETUP, CS_INTRO, CS_SHOW, CS_ENCORE_ASK, CS_ENCORE, CS_BOW, CS_RESULTS, CS_PARADE };
+enum { CS_SETUP, CS_INTRO, CS_SHOW, CS_ENCORE_ASK, CS_ENCORE, CS_BOW, CS_RESULTS, CS_PARADE, CS_LINEUP };
 enum { ROW_ACT, ROW_GENRE, ROW_STAGE, ROW_SIZE, ROW_LAYOUT, ROW_TAKE, ROW_START, ROW_COUNT };
 enum { RES_SINGLE, RES_STUDIO, RES_AGAIN, RES_DONE, RES_COUNT };
 
@@ -37,6 +37,7 @@ typedef struct ConcertState {
     int state, st_t;
     int lead, mode, genre, take, stage_sel, stage, layout, choir_n;
     int row, res_sel, parade_sel, from_parade;
+    int lineup_section;
     int prev_song;
     int hype, combo, best_combo, perfects, stars, gain, encore_done, applied, saved, exported;
     int popup_t, popup_kind;
@@ -65,6 +66,9 @@ static ConcertState *cs;
 static const char *const mode_names[CMODE_COUNT] = { "Solo", "Band", "Choir" };
 static const char *const layout_names[CHOIR_LAYOUT_COUNT] = { "Risers", "Semicircle", "Sections",
                                                               "Pyramid" };
+
+static const char *const instruments[BAND_COUNT] = { "Guitar", "Bass", "Drums", "Keys" };
+static const char *const sections[SECTION_COUNT] = { "Soprano", "Alto", "Tenor", "Bass" };
 
 /* The Music Studio's song while it performs on our stage (it lives in the
  * studio's state, which stays put under us on the scene stack). */
@@ -468,10 +472,48 @@ static void save_single(void)
 
 /* ====================================================================== */
 /* update                                                                   */
+static int next_section(int section, int dir)
+{
+    int k, i;
+    for (k = 0; k < SECTION_COUNT; k++) {
+        section = (section + SECTION_COUNT + dir) % SECTION_COUNT;
+        for (i = 0; i < C.cast.n; i++)
+            if (C.cast.section[i] == section) return section;
+    }
+    return section;
+}
+
+static void lineup_update(void)
+{
+    if (btn_pressed(BTN_B) || btn_pressed(BTN_SELECT)) {
+        ui_modal_drop();
+        goto_state(CS_SETUP);
+        audio_sfx(SFX_CANCEL);
+    } else if (btn_pressed(BTN_A)) {
+        ui_modal_drop();
+        audio_sfx(SFX_SELECT);
+        start_show();
+    } else if (C.mode == CMODE_CHOIR && (btn_repeat(BTN_LEFT) || btn_repeat(BTN_RIGHT))) {
+        int section = next_section(C.lineup_section, btn_repeat(BTN_LEFT) ? -1 : 1);
+        if (section != C.lineup_section) {
+            C.lineup_section = section;
+            ui_modal_drop();
+            audio_sfx(SFX_CURSOR);
+        }
+    }
+}
+
 static void setup_update(void)
 {
     int dir = btn_repeat(BTN_RIGHT) ? 1 : btn_repeat(BTN_LEFT) ? -1 : 0;
     int r, tpb = 1800 / (C.song.bpm ? C.song.bpm : 120);
+    if (C.mode != CMODE_SOLO && btn_pressed(BTN_SELECT)) {
+        C.lineup_section = next_section(SECTION_COUNT - 1, 1);
+        ui_modal_drop();
+        goto_state(CS_LINEUP);
+        audio_sfx(SFX_SELECT);
+        return;
+    }
     /* the light show idles to the song's tempo */
     C.v.beat = (int)(C.t % (uint32_t)tpb);
     C.v.kick = C.v.beat < 5 ? 5 - C.v.beat : 0;
@@ -726,6 +768,7 @@ static void concert_update(void)
     C.st_t++;
     switch (C.state) {
     case CS_SETUP: setup_update(); break;
+    case CS_LINEUP: lineup_update(); break;
     case CS_INTRO:
         C.v.t = C.t;
         C.v.lights = C.st_t > 60 ? (C.st_t - 60) / 2 : 0;
@@ -788,17 +831,68 @@ static void concert_update(void)
 static int W(void) { return plat_screen_w(); }
 static int H(void) { return plat_screen_h(); }
 
-static void draw_lineup(int x0, int x1, int feet)
+/* Preview only the four roles. Every member has a named place in the lineup. */
+static void draw_lineup_strip(void)
 {
-    int i, n = C.cast.n, span = x1 - x0, step;
-    if (n <= 0) return;
-    step = n > 1 ? DOOMO_MIN(18, span / n) : 0;
-    for (i = n - 1; i >= 0; i--) {
-        const DoomoImage *img = bodyspr_image(C.cast.ids[i], 0, 0);
-        int x = x0 + (span - step * (n - 1)) / 2 + i * step;
-        int b = ((C.t / 6 + (uint32_t)i) % 8) == 0 ? -1 : 0;
-        if (img) plat_image(x - img->w / 2, feet - img->h + b, img, 1, IMG_SHADOW, 0);
+    int k, w = W() / 4, y = H() - (H() >= 200 ? 50 : 43);
+    const UiStyle *st = ui_style(WIN_CREAM);
+    uint8_t counts[SECTION_COUNT] = {0};
+    if (C.mode == CMODE_CHOIR)
+        for (k = 0; k < C.cast.n; k++) counts[C.cast.section[k]]++;
+    plat_rect(0, y, W(), 25, st->fill);
+    for (k = 0; k < 4; k++) {
+        int cx = w * k + w / 2, maxc = w / FONT_ADVANCE;
+        char value[DOOMO_NAME_LEN];
+        if (C.mode == CMODE_CHOIR) {
+            doomo_snprintf(value, sizeof(value), "%d", counts[k]);
+        } else {
+            int id = C.cast.band[k];
+            const char *name = id == CONCERT_NOBODY ? lang_tr(LCTX("lineup", "Open")) : concert_name(id);
+            doomo_snprintf(value, sizeof(value), "%s", name);
+            if ((int)strlen(value) > maxc && maxc >= 3) {
+                value[maxc - 2] = value[maxc - 1] = '.';
+                value[maxc] = 0;
+            }
+        }
+        ui_text_center(cx, y + 3, C.mode == CMODE_CHOIR ? sections[k] : instruments[k], st->text_dim);
+        ui_text_center(cx, y + 14, value, st->text);
     }
+}
+
+static void lineup_draw(void)
+{
+    static const UiPrompt prompts[] = {
+        { BTN_A, 0, "Start" }, { BTN_B, 0, "Back" }, { BTN_LEFT | BTN_RIGHT, 0, "Section" }
+    };
+    int choir = C.mode == CMODE_CHOIR, big = H() >= 200;
+    int style = lead_edgy() || concert_genres[C.genre].edgy ? WIN_HELL : WIN_CUTE;
+    const UiStyle *st = ui_style(WIN_CREAM);
+    int x = big ? 14 : 5, y = big ? 29 : 18, w = W() - 2 * x, h = H() - y - (big ? 27 : 18);
+    int top = y + (big ? 33 : 23), pitch = big ? 34 : 24;
+    int i, n = 0, ready = 1;
+    if (ui_modal_hold(sections, 1, 0, 0, 0, 0)) { ui_modal_hold_end(); return; }
+    plat_clear(PAL_RAMP(RAMP_STONE, 0));
+    ui_title(W() / 2, big ? 8 : 3, choir ? "Choir lineup" : "Band lineup", style);
+    ui_window(x, y, w, h, WIN_CREAM);
+    ui_text_center(W() / 2, y + 6, choir ? sections[C.lineup_section] : C.band, st->text);
+    for (i = 0; i < (choir ? C.cast.n : BAND_COUNT + 1); i++) {
+        int id, cx, cy;
+        const char *role;
+        const DoomoImage *img;
+        if (choir && C.cast.section[i] != C.lineup_section) continue;
+        id = choir ? (int)C.cast.ids[i] : i ? (int)C.cast.band[i - 1] : C.lead;
+        role = choir ? (id == C.lead ? "Lead" : NULL) : i ? instruments[i - 1] : "Lead vocals";
+        cx = x + 7 + (n % 2) * ((w - 12) / 2);
+        cy = top + (n / 2) * pitch;
+        img = id == CONCERT_NOBODY ? NULL : bodyspr_image(id, 0, 0);
+        if (img) plat_image(cx, cy, img, 1, 0, 0);
+        else if (id != CONCERT_NOBODY) ready = 0;
+        ui_text(cx + 19, cy + (role ? 2 : 8), id == CONCERT_NOBODY ? LCTX("lineup", "Open") : concert_name(id), st->text);
+        if (role) ui_text(cx + 19, cy + 13, role, st->text_dim);
+        n++;
+    }
+    ui_prompts(prompts, choir && next_section(C.lineup_section, 1) != C.lineup_section ? 3 : 2, style);
+    ui_modal_full(sections, ready);
 }
 
 /* the setup's menu window: the rows and the start button */
@@ -822,7 +916,7 @@ static void setup_menu(int mx, int my, int mw, int ch, int rowh, int style, cons
             val = C.stage_sel < 0 ? "Auto" : concert_stage_names[C.stage_sel];
             break;
         case ROW_SIZE:
-            if (C.mode == CMODE_CHOIR) { doomo_snprintf(buf, sizeof(buf), "%d voices", C.cast.n); val = buf; }
+            if (C.mode == CMODE_CHOIR) { doomo_snprintf(buf, sizeof(buf), "%d", C.cast.n); val = buf; }
             else val = C.band;
             break;
         case ROW_LAYOUT: val = layout_names[C.layout]; break;
@@ -837,9 +931,9 @@ static void setup_menu(int mx, int my, int mw, int ch, int rowh, int style, cons
                                                            "Layout", "Song", "" };
             const char *lab = labels[i];
             char vb[24];
-            int maxc = (mw - 18 - ui_text_width(lab) - 34) / FONT_ADVANCE;
-            if (i == ROW_SIZE && C.mode == CMODE_BAND) lab = "Band";
-            if (i == ROW_SIZE && C.mode == CMODE_CHOIR) lab = "Choir";
+            int maxc;
+            if (i == ROW_SIZE) lab = C.mode == CMODE_BAND ? "Name" : "Voices";
+            maxc = (mw - 18 - ui_text_width(lab) - 34) / FONT_ADVANCE;
             /* long band names / titles: clip with an ellipsis */
             if ((int)strlen(val) > maxc && maxc > 3 && maxc < (int)sizeof(vb)) {
                 memcpy(vb, val, (size_t)(maxc - 2));
@@ -865,6 +959,7 @@ static uint32_t setup_sig(void)
 {
     uint32_t a = (uint32_t)C.mode | (uint32_t)C.genre << 2 | (uint32_t)(C.stage_sel + 1) << 8 |
                  (uint32_t)C.layout << 12 | (uint32_t)C.take << 15 | (uint32_t)C.choir_n << 18;
+    a |= (uint32_t)(C.row == ROW_TAKE) << 24;  /* the A prompt changes on Song */
     return doomo_hash32(a ^ (uint32_t)C.lead * 2654435761u) ^ C.song.seed;
 }
 
@@ -923,12 +1018,21 @@ static void setup_draw(void)
         doomo_snprintf(buf, sizeof(buf), "  %s", C.song.lines[1]);
         ui_text(mx + 8, sy + 18, buf, ui_style(WIN_CREAM)->text_dim);
     }
-    /* tonight's line-up, standing on the stage */
-    {
-        int feet = H() - (big ? 22 : 16), x0 = big ? 20 : 8, x1 = W() - x0;
-        if (C.mode != CMODE_SOLO) draw_lineup(x0, x1, feet);
+    if (C.mode != CMODE_SOLO) {
+        UiPrompt prompts[] = {
+            { BTN_A, 0, C.row == ROW_TAKE ? "New take" : "Start" }, { BTN_B, 0, "Leave" },
+            { BTN_SELECT, 0, "Lineup" }, { BTN_LEFT | BTN_RIGHT, 1, "Change" }
+        };
+        draw_lineup_strip();
+        ui_prompts(prompts, 4, style);
+    } else if (C.row == ROW_TAKE) {
+        static const UiPrompt prompts[] = {
+            { BTN_A, 0, "New take" }, { BTN_B, 0, "Leave" }, { BTN_LEFT | BTN_RIGHT, 1, "Change" }
+        };
+        ui_prompts(prompts, 3, style);
+    } else {
+        ui_hint(STR_ICON_A " Start  " STR_ICON_B " Leave  " STR_ICON_ARROW_L STR_ICON_ARROW_R " Change", style);
     }
-    ui_hint(STR_ICON_A " Start  " STR_ICON_B " Leave  " STR_ICON_ARROW_L STR_ICON_ARROW_R " Change", style);
     ui_modal_full(&SCENE_CONCERT, ready);
 }
 
@@ -1281,12 +1385,13 @@ static void concert_draw(void)
     if (!scene_scratch_mine(CONCERT_SCRATCH_TAG)) { plat_clear(PAL_BLACK); return; }
     plat_ui_loops();                   /* SP6: a plain bitmap frame: the platform's faster 2D loops */
 #if defined(DOOMO_PLATFORM_GBA)
-    if (C.state != CS_SETUP && !intro_held()) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) a hold ends */
+    if (C.state != CS_SETUP && C.state != CS_LINEUP && !intro_held()) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) a hold ends */
 #else
-    if (C.state != CS_SETUP) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) the setup's hold ends */
+    if (C.state != CS_SETUP && C.state != CS_LINEUP) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) the setup's hold ends */
 #endif
     switch (C.state) {
     case CS_SETUP: setup_draw(); break;
+    case CS_LINEUP: lineup_draw(); break;
     case CS_PARADE: parade_draw(); break;
     default: stage_draw(); break;
     }

@@ -670,3 +670,90 @@ TEST(concert_confetti_equals_the_old_confetti)
                       (unsigned)t, n, fall);
         }
 }
+
+/* Check the names actually painted by the setup controls. Drawing the expected
+ * resident and role over the lineup must leave every framebuffer pixel alone. */
+static void lineup_frames(uint32_t buttons, int ticks)
+{
+    while (ticks-- > 0) {
+        plat_begin_frame();
+        doomo_frame(buttons);
+        plat_end_frame();
+    }
+}
+
+static void lineup_tap(uint32_t button)
+{
+    lineup_frames(button, 1);
+    lineup_frames(0, 2);
+}
+
+TEST(concert_lineup_lists_the_cast_and_voice_assignments)
+{
+    static uint8_t before[320 * 240];
+    static const char *const parts[] = { "Lead vocals", "Guitar", "Bass", "Drums", "Keys" };
+    static const char *const voices[] = { "Soprano", "Alto", "Tenor", "Bass" };
+    const UiStyle *st = ui_style(WIN_CREAM);
+    ConcertCast cast;
+    int res, choir, sec, i;
+    for (res = 0; res < 2; res++) {
+        int x = res ? 14 : 5, y = res ? 29 : 18, w, pitch = res ? 34 : 24;
+        nat_w = res ? 320 : 240;
+        nat_h = res ? 240 : 160;
+        w = nat_w - 2 * x;
+        town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+        sim_init();
+        for (choir = 0; choir < 2; choir++) {
+            int lead = choir ? 77 : 13, count = 0;
+            scene_set(&SCENE_CONCERT, (choir ? CONCERT_ARG_CHOIR : CONCERT_ARG_BAND) - lead);
+            lineup_frames(0, 20);
+            if (choir) {
+                for (i = 0; i < 3; i++) lineup_tap(BTN_UP);
+                lineup_frames(BTN_RIGHT, 100);
+                lineup_frames(0, 2);
+            }
+            concert_cast_make(&cast, lead, choir ? CMODE_CHOIR : CMODE_BAND, 25, CHOIR_RISERS);
+            lineup_tap(BTN_SELECT);
+            for (sec = 0; sec < (choir ? SECTION_COUNT : 1); sec++) {
+                int n = 0;
+                memcpy(before, nat_fb, (size_t)(nat_w * nat_h));
+                if (choir) ui_text_center(nat_w / 2, y + 6, voices[sec], st->text);
+                for (i = 0; i < (choir ? cast.n : BAND_COUNT + 1); i++) {
+                    int id, tx, ty;
+                    const char *role;
+                    if (choir && cast.section[i] != sec) continue;
+                    id = choir ? (int)cast.ids[i] : i == 0 ? lead : (int)cast.band[i - 1];
+                    role = choir ? (id == lead ? "Lead" : NULL) : parts[i];
+                    tx = x + 7 + (n % 2) * ((w - 12) / 2) + 19;
+                    ty = y + (res ? 33 : 23) + (n / 2) * pitch;
+                    ui_text(tx, ty + (role ? 2 : 8), concert_name(id), st->text);
+                    if (role) ui_text(tx, ty + 13, role, st->text_dim);
+                    n++;
+                }
+                CHECK_MSG(!memcmp(before, nat_fb, (size_t)(nat_w * nat_h)), "res %d choir %d section %d", res, choir, sec);
+                count += n;
+                if (choir) lineup_tap(BTN_RIGHT);
+            }
+            CHECK_EQ(count, choir ? 25 : 5);
+            lineup_tap(BTN_B);
+            if (choir) {
+                /* Both singers in a duet are sopranos. Browsing either way
+                 * must stay on that page, skipping all three empty sections. */
+                size_t page = (size_t)(y + 6) * nat_w;
+                size_t bytes = (size_t)(nat_w * nat_h) - page;
+                lineup_frames(BTN_LEFT, 150);
+                lineup_frames(0, 2);
+                lineup_tap(BTN_SELECT);
+                memcpy(before, nat_fb + page, bytes);
+                ui_text_center(nat_w / 2, y + 6, voices[0], st->text);
+                CHECK(!memcmp(before, nat_fb + page, bytes));
+                lineup_tap(BTN_RIGHT);
+                CHECK(!memcmp(before, nat_fb + page, bytes));
+                lineup_tap(BTN_LEFT);
+                CHECK(!memcmp(before, nat_fb + page, bytes));
+                lineup_tap(BTN_B);
+            }
+        }
+    }
+    nat_w = 240; nat_h = 160;
+}

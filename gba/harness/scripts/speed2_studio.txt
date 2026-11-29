@@ -33,8 +33,10 @@ release
 wait 30
 
 # ---- CHOIR: quick fill, a member, the citizen picker ----------------------------------
+# Choir tools > Choose singers. The press takes four ticks of the original 16-tick settle.
 press SELECT
-wait 16
+press A
+wait 12
 fps start
 wait 60
 expect-fps 28 studio: choir quick fill

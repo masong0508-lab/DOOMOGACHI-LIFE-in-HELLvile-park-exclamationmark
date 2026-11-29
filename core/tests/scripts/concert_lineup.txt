@@ -1,0 +1,41 @@
+# Cast browsing from setup, keeping the settings and allowing a show to start from the lineup.
+seed 1
+scene CONCERT -6013
+wait 20
+shot band_setup
+press SELECT
+wait 4
+shot band_lineup
+press B
+wait 4
+shot band_back
+press SELECT
+press A
+wait 180
+shot band_show
+scene CONCERT -7077
+wait 20
+press UP
+press UP
+press UP
+hold RIGHT 60
+wait 5
+shot choir_25
+press SELECT
+wait 4
+shot choir_soprano
+press RIGHT
+shot choir_alto
+press RIGHT
+shot choir_tenor
+press RIGHT
+shot choir_bass
+press RIGHT
+shot choir_wrap
+press LEFT
+press SELECT
+wait 4
+shot choir_back
+press A
+wait 180
+shot choir_show

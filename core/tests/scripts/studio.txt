@@ -53,6 +53,9 @@ wait 12
 shot choir
 press SELECT
 wait 16
+shot choir_tools
+press A
+wait 16
 shot choir_fill
 press B
 wait 4

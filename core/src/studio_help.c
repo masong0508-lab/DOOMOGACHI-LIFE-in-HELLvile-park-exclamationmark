@@ -118,7 +118,7 @@ static const UiPrompt card_lyrics[] = {
 static const UiPrompt card_choir[] = {
     { BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT, 0, "Move over the choir" },
     { BTN_A, 0, "Pick or edit a singer" },
-    { BTN_SELECT, 0, "Quick fill the choir" },
+    { BTN_SELECT, 0, "Choir tools" },
     { BTN_B, 0, "Back" },
 };
 static const UiPrompt card_stage[] = {

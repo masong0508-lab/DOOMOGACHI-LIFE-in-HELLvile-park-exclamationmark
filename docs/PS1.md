@@ -773,6 +773,15 @@ above the 73,728 B gate. Both discs passed the R3000 instruction check and
 `fair_cache` played all 149 intro frames and ran the Dodge title at 30.17 fps
 and gameplay at 30.12 fps after filling the cache. Both exceed its 29 fps gate.
 
+With the Studio choir tools and Concert lineups included, the verified
+FMV disc has 82,992 B below the stack top, 9,264 B above the gate. In
+PCSX-Redux the 1,372-frame tour reached the voice picker, all four choir
+sections and both live shows. Choir tools and voice selection averaged
+30.00 fps. Both lineup screens averaged 30.17 fps with a maximum
+33.3 ms between frames. The live band averaged 29.88 fps with two 50 ms
+gaps, and the live choir averaged 30.00 fps with one 50 ms gap.
+[Controller replay](../ps1/harness/scripts/studio_concert.txt)
+
 ### Frame pacing
 
 `plat_begin_frame()` starts a new prim buffer; `plat_end_frame()` waits for

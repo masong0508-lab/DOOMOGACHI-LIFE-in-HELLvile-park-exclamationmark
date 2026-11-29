@@ -1,0 +1,64 @@
+# Studio choir, its member card and its controller help.
+Choir tools	Menú del coro
+\x1Fchoir\x1FTools	Menú
+Choose singers	Elegir cantantes
+Share out lyrics	Repartir la letra
+Sort by voice part	Ordenar por voz
+Write harmony	Crear armonía
+Fill or clear the choir.	Llena o vacía el coro.
+Give each line to singers.	Reparte los versos.
+Order singers from high to low.	De voces agudas a graves.
+Add notes below the lead.	Añade notas bajo la melodía.
+Friends of this singer	Amigos del cantante
+Hillvile choir	Coro de Hillvile
+Hellvile choir	Coro de Hellvile
+Both districts!	¡Ambos distritos!
+Random choir	Coro al azar
+Clear the choir	Vaciar el coro
+Singers who are their friends.	Cantan sus amigos.
+Everyone from Hillvile.	Todo Hillvile.
+Everyone from Hellvile.	Todo Hellvile.
+Both districts sing!	¡Cantan los dos distritos!
+Pick singers by chance.	Elige cantantes al azar.
+Send everyone home.	Envía a todos a casa.
+Thirds	Terceras
+Fifths	Quintas
+A third under the lead.	Una tercera bajo la melodía.
+A fifth under the lead.	Una quinta bajo la melodía.
+Hear their voice	Oír su voz
+Change singer	Cambiar cantante
+Voice part	Registro vocal
+Remove	Quitar
+Automatic	Automático
+Soprano	Soprano
+Alto	Contralto
+Tenor	Tenor
+Bass	Bajo
+Follow the singer's natural pitch.	Usa su registro natural.
+Highest singing part.	La voz más aguda.
+Lower than soprano.	Más grave que la soprano.
+Higher than bass.	Más aguda que el bajo.
+Lowest singing part.	La voz más grave.
+Move over the choir	Recorrer el coro
+Pick or edit a singer	Elegir o editar cantante
+\x8B add a singer	\x8B añadir cantante
+Parts shared out	Versos repartidos
+Sorted: S A T B	Voces ordenadas
+The choir went home	El coro se fue a casa
+Harmony: thirds under the lead	Terceras bajo la melodía
+Harmony: fifths under the lead	Quintas bajo la melodía
+Write a lead melody first	Primero escribe la melodía
+
+# Concert Hall lineup and the role shown for each member.
+Band lineup	Músicos
+Choir lineup	Voces del coro
+Lineup	Reparto
+Voices	Voces
+Lead vocals	Voz principal
+Lead	Principal
+\x1Flineup\x1FOpen	Vacante
+Section	Sección
+New take	Otra toma
+Guitar	Guitarra
+Drums	Batería
+Keys	Teclas

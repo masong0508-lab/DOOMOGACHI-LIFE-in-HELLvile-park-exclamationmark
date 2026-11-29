@@ -549,16 +549,33 @@ static void remove_singer(int slot)
     ed_commit();
 }
 
-static void cycle_section(int slot)
+static int assigned_part(int slot)
 {
-    int v = (SS->section[slot >> 1] >> ((slot & 1) * 4)) & 15;   /* 0 auto, 1..4 */
+    /* Packed as 0 = Automatic, 1..4 = Soprano through Bass. */
+    return (SS->section[slot >> 1] >> ((slot & 1) * 4)) & 15;
+}
+
+static void voice_part_chosen(int part)
+{
+    int slot = studio.csel;
+    if (part < 0 || part == assigned_part(slot)) return;
     ed_touch(SS->section, (int)sizeof(SS->section));
-    v = (v + 1) % (SECTION_COUNT + 1);
-    song_set_section(SS, slot, v - 1);
+    song_set_section(SS, slot, part - 1);
     ed_commit();
-    st_msg("%s: %s%s", st_name(song_singer_id(SS, slot)),
-           doomo_section_names[song_singer_section(SS, slot)], v ? "" : " (auto)");
     audio_sfx(SFX_CURSOR);
+}
+
+static void choose_voice_part(int slot)
+{
+    int i;
+    const char *items[SECTION_COUNT + 1];
+    static const char *const help[] = { "Follow the singer's natural pitch.", "Highest singing part.",
+                                        "Lower than soprano.", "Higher than bass.", "Lowest singing part." };
+    items[0] = "Automatic";
+    for (i = 0; i < SECTION_COUNT; i++) items[i + 1] = doomo_section_names[i];
+    st_popup("Voice part", items, SECTION_COUNT + 1, 0, voice_part_chosen);
+    studio.pop_sel = (uint8_t)assigned_part(slot);
+    st_popup_help(help);
 }
 
 static void member_menu(int c)
@@ -567,7 +584,7 @@ static void member_menu(int c)
     switch (c) {
     case 0: preview_line(first_sung_pos(SS), id); break;
     case 1: st_pick_citizen("Who sings here?", id, pick_done); break;
-    case 2: cycle_section(slot); break;
+    case 2: choose_voice_part(slot); break;
     case 3: remove_singer(slot); st_msg("%s takes a bow", st_name(id)); break;
     default: break;
     }
@@ -611,19 +628,11 @@ static void fill_menu(int c)
                                       FILL_RANDOM };
     int n, anchor = studio.csel < SONG_SINGERS ? song_singer_id(SS, studio.csel) : -1;
     if (c < 0) return;
-    if (c == 5) { ed_touch(SS->line_singers, (int)sizeof(SS->line_singers)); st_xmasks(XM_TOUCH, 0, NULL); studio_auto_parts(SS); ed_commit(); st_msg("Parts shared out"); return; }
-    if (c == 6) { sort_by_section(); st_msg("Sorted: S A T B"); return; }
-    if (c == 8 || c == 9) {                      /* ST-TOOLS: auto-harmony from the lead */
-        int n = st_harmonize_song(c - 8);
-        if (n) { st_msg(c == 8 ? "Harmony: thirds under the lead" : "Harmony: fifths under the lead"); audio_sfx(SFX_SPARKLE); }
-        else { st_msg("Write a lead melody first"); audio_sfx(SFX_ERROR); }
-        return;
-    }
     ed_touch(SS->singer, (int)sizeof(SS->singer));
     ed_touch(SS->section, (int)sizeof(SS->section));
     ed_touch(SS->line_singers, (int)sizeof(SS->line_singers));
     st_xmasks(XM_TOUCH, 0, NULL);
-    if (c == 7) {
+    if (c == 5) {
         studio_choir_fill(SS, FILL_CLEAR, -1, 0);
         ed_commit();
         st_msg("The choir went home");
@@ -634,6 +643,52 @@ static void fill_menu(int c)
     ed_commit();
     st_msg("%d singers on the risers!", n);
     audio_sfx(SFX_SPARKLE);
+}
+
+static void harmony_chosen(int interval)
+{
+    if (interval < 0) return;
+    if (st_harmonize_song(interval)) {
+        st_msg(interval == 0 ? "Harmony: thirds under the lead" : "Harmony: fifths under the lead");
+        audio_sfx(SFX_SPARKLE);
+    } else {
+        st_msg("Write a lead melody first");
+        audio_sfx(SFX_ERROR);
+    }
+}
+
+static void choir_tools(int tool)
+{
+    switch (tool) {
+    case 0: {
+        static const char *const items[] = { "Friends of this singer", "Hillvile choir", "Hellvile choir",
+                                              "Both districts!", "Random choir", "Clear the choir" };
+        static const char *const help[] = { "Singers who are their friends.", "Everyone from Hillvile.",
+                                             "Everyone from Hellvile.", "Both districts sing!", "Pick singers by chance.",
+                                             "Send everyone home." };
+        st_popup("Choose singers", items, DOOMO_COUNTOF(items), 0, fill_menu);
+        st_popup_help(help);
+        break;
+    }
+    case 1:
+        ed_touch(SS->line_singers, (int)sizeof(SS->line_singers));
+        st_xmasks(XM_TOUCH, 0, NULL);
+        studio_auto_parts(SS);
+        ed_commit();
+        st_msg("Parts shared out");
+        break;
+    case 2:
+        sort_by_section();
+        st_msg("Sorted: S A T B");
+        break;
+    case 3: {
+        static const char *const items[] = { "Thirds", "Fifths" };
+        static const char *const help[] = { "A third under the lead.", "A fifth under the lead." };
+        st_popup("Write harmony", items, DOOMO_COUNTOF(items), 0, harmony_chosen);
+        st_popup_help(help);
+        break;
+    }
+    }
 }
 
 void tab_choir_update(void)
@@ -666,7 +721,7 @@ void tab_choir_update(void)
         if (btn_pressed(BTN_A)) {
             if (song_singer_id(SS, studio.csel) >= 0) {
                 static const char *const items[4] = { "Hear their voice", "Change singer",
-                                                      "Change section", "Remove" };
+                                                      "Voice part", "Remove" };
                 st_popup(st_name(song_singer_id(SS, studio.csel)), items, 4, 0, member_menu);
             } else {
                 st_pick_citizen("Who sings here?", DOOMO_PLAYER_ID, pick_done);
@@ -674,15 +729,10 @@ void tab_choir_update(void)
         }
     }
     if (studio_sel_tap) {
-        static const char *const items[10] = { "Friends of this singer", "Hillvile choir",
-                                               "Hellvile choir", "Both districts!", "Random choir",
-                                               "Share out parts", "Sort by section",
-                                               "Clear the choir", "Harmony: thirds", "Harmony: fifths" };
-        static const char *const help[10] = { "Singers who are their friends.", "Everyone from Hillvile.",
-                                              "Everyone from Hellvile.", "Both districts sing!", "Pick singers by chance.",
-                                              "Share the lines out.", "Order by voice part.", "Send everyone home.",
-                                              "A third under the lead.", "A fifth under the lead." };
-        st_popup("Quick fill", items, 10, 0, fill_menu);
+        static const char *const items[] = { "Choose singers", "Share out lyrics", "Sort by voice part", "Write harmony" };
+        static const char *const help[] = { "Fill or clear the choir.", "Give each line to singers.",
+                                             "Order singers from high to low.", "Add notes below the lead." };
+        st_popup("Choir tools", items, DOOMO_COUNTOF(items), 0, choir_tools);
         st_popup_help(help);
     }
 }
@@ -732,9 +782,8 @@ void tab_choir_draw(StRect r)
     char buf[48];
     st_panel(r.x, r.y, r.w, r.h, WIN_CREAM);
     /* stage row */
-    doomo_snprintf(buf, sizeof(buf), "%s%s", doomo_choir_layout_names[s->choir_layout % CHOIR_LAYOUT_COUNT],
-                   studio_layout_ok(CHOIR_PYRAMID) ? "" : "");
-    ui_value_row(r.x + 8, r.y + 4, wide ? 180 : 140, "Stage", buf, studio.csel == CHOIR_ROW);
+    ui_value_row(r.x + 8, r.y + 4, wide ? 180 : 140, "Stage",
+                 doomo_choir_layout_names[s->choir_layout % CHOIR_LAYOUT_COUNT], studio.csel == CHOIR_ROW);
     layout_icon(r.x + (wide ? 196 : 154), r.y + 5, s->choir_layout, PAL_PAINT(PAINT_GRAPE, 1));
     doomo_snprintf(buf, sizeof(buf), "%d/%d", n, SONG_SINGERS);
     ui_text(r.x + r.w - 6 - ui_text_width(buf), r.y + 5, buf, st->text_dim);
@@ -769,8 +818,8 @@ void tab_choir_draw(StRect r)
         if (id >= 0) {
             const DoomoResident *res = town_res(id);
             int sec = song_singer_section(s, studio.csel);
-            doomo_snprintf(buf, sizeof(buf), "%s  %s%s", st_name(id), doomo_section_names[sec],
-                           ((s->section[studio.csel >> 1] >> ((studio.csel & 1) * 4)) & 15) ? "" : " (auto)");
+            doomo_snprintf(buf, sizeof(buf), "%s  %s%s", st_name(id), lang_tr(doomo_section_names[sec]),
+                           assigned_part(studio.csel) ? "" : " (auto)");
             ui_text(r.x + 8, iy, buf, st->text);
             if (wide && res && iy + 30 < r.y + r.h) {
                 const DoomoImage *img = portrait_image_ui(id, (singing >> studio.csel) & 1 ? EXPR_TALK : EXPR_HAPPY);
@@ -783,7 +832,7 @@ void tab_choir_draw(StRect r)
                         : id == DOOMO_PLAYER_ID ? "That's you!" : "From Hillvile", st->text_dim);
             }
         } else if (studio.csel < SONG_SINGERS) {
-            ui_text(r.x + 8, iy, STR_ICON_A " add a singer   SELECT: quick fill", st->text_dim);
+            ui_text(r.x + 8, iy, STR_ICON_A " add a singer", st->text_dim);
         } else {
             ui_text(r.x + 8, iy, STR_ICON_ARROW_L STR_ICON_ARROW_R " how the choir stands on stage", st->text_dim);
         }
