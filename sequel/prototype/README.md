@@ -104,14 +104,14 @@ The new control module builds a candidate from the live resident rather than a c
 
 Local strict C99/UBSan using verified upstream component blobs: 87/87 control checks (initial no-op 44 failures), 1,319/1,319 resident checks and 3,279/3,279 traits checks. Exact-head dedicated CI will rerun all suites. The prior 0.15 dedicated workflow passed all ten suites; original-game Dreamcast screenshot parity is independent and still gated. This is not a playable sequel and the three-record in-memory commit is not durable disk persistence.
 
-The world checkpoint below persists the handoff. Console storage, estate and household membership reconciliation, and optional read-only original-game legacy import remain open.
+The world checkpoint below persists the handoff. The world commands below now reconcile selection, mortality and membership with this household. Console storage, estate transactions, multiple household schedules and optional read-only original-game legacy import remain open.
 
 
 ## World checkpoint
 
 HFW1 saves one identified household and its campaign in the existing HFH1 record, followed by the full sorted registry, including deceased residents. The header contains the magic followed by three little-endian 32-bit fields for generation, household ID and resident count. The 252-byte HFH1 record and consecutive 80-byte HFP1 records follow. A final little-endian CRC32 covers all preceding bytes. A caller supplies a nonzero generation and exact-size buffer. The two-bank world journal below allocates consecutive generations.
 
-The household owns its listed residents’ hunger, energy, social and health values. The campaign owns its ledger actor’s four learned skills, including during pending succession. Encoding copies those values into the saved resident records without changing the running state. Other needs and skills come from the registry. Loading checks both copies, ancestry, and membership before replacing any live data. Every living resident assigned to this household must appear in its list, including away members. Permanent death uses the lifespan reserve. A living resident can have zero health. Before saving a death, the caller must remove that resident from the living household and clear any affected social pairing. The deceased resident retains their identity, household history and lineage in the registry.
+The household owns its listed residents’ hunger, energy, social and health values. The campaign owns its ledger actor’s four learned skills, including during pending succession. Encoding copies those values into the saved resident records without changing the running state. Other needs and skills come from the registry. Loading checks both copies, ancestry, and membership before replacing any live data. Every living resident assigned to this household must appear in its list, including away members. Permanent death uses the lifespan reserve. A living resident can have zero health. Use the world commands below to remove a deceased member and reconcile social pairings in the same in-memory operation. Direct low-level control/aging calls still require caller-side household reconciliation. The deceased resident retains their identity, household history and lineage in the registry.
 
 The caller supplies distinct, stable buffers for the wire image and roster. The decoder first validates the entire image, using the validated prefix to find parents by ID. Only then does it copy records into the destination. Scratch space stays constant as the roster grows. The 1,000-entry experiment cap bounds this format trial. At 500 and 1,000 entries the test writes and reloads 40,272 and 80,272 bytes. Host tests exercise a voluntary switch, a successor resuming survey work, the last life, an exhausted timeline, conflicting records and truncation at every byte of a three-resident snapshot. The HFJ1 journal continues to use its original fixed-size format.
 
@@ -128,3 +128,48 @@ The caller supplies a wire buffer that can hold the largest record encountered, 
 A caller supplies a validated world, a cast of 32-bit person IDs in score order and a mask of assigned parts. The preview returns the subset whose living residents are present in the saved household. Empty, missing and away parts retain their positions. Opening the preview consumes no event serial and leaves the world unchanged. Attendance is one input to a rehearsal. The caller must check participation and content eligibility when it stages a performance.
 
 The native test links the original Studio lyric-mask code and uses Concert Hall instrument slots. It exercises the lead, guitar, bass, drums and keys, then a solo and a duet with a gap between the singers’ slots. The cast remains caller-owned. HFW1 restores resident identity and attendance. Saving a score with its cast, playing it and recording a completed show are the next steps. [Sequel music handoff](../../docs/sequel/PREPRODUCTION.md#a-household-rehearsal-on-earth)
+
+## Coherent world commands
+
+Use `world_actions.h` when a transition touches the represented household.
+`hoof_world_select` stages the source and target's current home-owned needs
+before checking eligibility and applying the existing switch/succession rules.
+Switching consumes no lives, transfers no learned skills, and does not change
+residence or presence. A home member with zero health remains alive if their
+lifespan reserve is positive, but is not eligible for selection.
+
+`hoof_world_death` and `hoof_world_year` join mortality to the household and
+campaign. Annual burden uses current household health even before a save/reload.
+A permanent death removes the living entry in stable order and clears a
+survivor's social peer/action to idle without reversing completed social gains.
+The dead registry entry keeps identity, lineage, needs history, learned skills
+and former household ID. Only the active person's permanent death spends a
+playable life. The resulting pending or exhausted world can be journaled
+immediately; no manual slot edits are needed.
+
+`hoof_world_move` preserves current personal needs while changing the household
+reference and this home's membership together. Entering this home requires
+freshly authorized flags and wage skill; needs come from the resident, not the
+caller. An away member still occupies a household slot. Other destinations are
+references only, with `HOOF_NONE` meaning no assigned household. HFP1 does not
+store outside employment, so re-entry needs explicit current job settings.
+Moves do not transfer shared funds, food, materials, research or an estate.
+
+All commands validate joins at event boundaries, stage a fixed amount of state,
+and leave the world and entire roster untouched on rejection. Pending succession
+blocks moves, additional deaths and annual work; only authorized successor
+selection can resume it. `hoof_world_valid` accepts generation zero before the
+first save. Commands preserve generation; only a verified journal write advances
+it. HFW1 still requires a positive encoded generation. All buffers must be
+distinct and stable for the exclusive operation. There is no heap allocation,
+roster-sized staging buffer or new wire format.
+
+The new strict C99/UBSan suite passed 764 checks, after 365 failures against the
+initial non-mutating stubs. It covers stale needs, incapacity, active/NPC death,
+social cleanup, moving out/back, full households, invalid inputs, 32-bit IDs,
+the complete 100-life sequence and interrupted saves after death. Existing
+world-checkpoint and rehearsal journeys now use these commands. All 15 prototype
+suites passed 41,283 checks locally. This is native prototype integration;
+console storage, complete estates, multiple household schedules, first-game
+import, persistent score/audio playback and the rendered survey route remain
+separate milestones.

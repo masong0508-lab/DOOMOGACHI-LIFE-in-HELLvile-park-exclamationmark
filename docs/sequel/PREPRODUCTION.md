@@ -329,6 +329,25 @@ The next slice starts in United Park. A resident leaves home with a survey kit, 
 
 The native HFW1 fixture now passes the first checkpoint gate. One generation includes the household ID, campaign and resident registry. The 500- and 1,000-resident fixtures occupy 40,272 and 80,272 bytes per copy, including the header and checksum. Two copies would occupy 80,544 and 160,544 bytes before platform overhead. The 160,544-byte pair already exceeds a standard PS1 card’s 15 data blocks of 8 KiB (122,880 bytes) and a standard Dreamcast VMU’s 200 data blocks of 512 bytes (102,400 bytes), before filesystem and icon overhead. The 80,544-byte pair is only a raw lower bound. Each port still needs its own slot, block or flash-sector accounting. Both sizes round-trip through two simulated banks on the host. An interrupted write during growth from 500 to 1,000 residents recovers the 500-resident generation. The next storage gate is a complete write and interrupted-write recovery on each console medium. The collectible sample, explorable route and console storage measurements remain upcoming work. [Checkpoint format and ownership rules](../../sequel/prototype/README.md#world-checkpoint)
 
+### Household continuity after the world checkpoint
+
+The world command layer now stages current household needs before selection
+and annual progression. Permanent death reconciles the living household and
+social partner records together with the resident and life ledger. NPC deaths
+do not spend playable lives; deceased identity and family ancestry remain.
+Moves preserve personal needs, use explicit current joining settings and leave
+shared resources in their existing ownership. Pending succession blocks other
+structural events. A command's output can be saved through HFW1 immediately,
+including the last playable death, without manual household-slot repair.
+
+The 764-check command suite covers those transitions and interrupted saves;
+all 15 native strict C99/UBSan suites passed 41,283 checks locally. The existing
+rehearsal test now uses the same world commands, keeping cast positions stable
+as membership changes. No checkpoint bytes or first-game runtime were added.
+External household employment, full estate transactions and multi-household
+scheduling remain open. The next playable survey milestone and the saved
+score/audible performance gate still require their documented integration.
+
 ### Initial acceptance gates
 
 - Adult fictional vice events must be authorized, seeded, bounded and replay-safe; under-21 fictional characters cannot enter these adult interactions. No compelled use, administration mechanic, dependency by victimization, or mandatory purchase for support. Confirm consequence propagation, alternative progression and correct per-person persistence. Keep all original-game content boundaries intact.

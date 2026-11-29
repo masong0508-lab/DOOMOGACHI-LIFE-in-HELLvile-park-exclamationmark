@@ -17,6 +17,11 @@ typedef struct {
 /* Zero means the requested population has no supported representation. */
 size_t hoof_world_size(size_t count);
 
+/* Check live joins without a wire buffer. Generation zero is an unsaved world.
+ * The home owns member needs and the campaign owns actor skills; resident
+ * copies may be stale until a world command or encode synchronizes them. */
+int hoof_world_valid(const HoofWorld *world, const HoofResident *roster, size_t capacity);
+
 /* Validate the complete image and return metadata without allocating a roster. */
 int hoof_world_inspect(HoofWorld *world, const uint8_t *in, size_t size);
 

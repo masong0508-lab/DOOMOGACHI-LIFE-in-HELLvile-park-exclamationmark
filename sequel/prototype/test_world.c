@@ -1,5 +1,6 @@
 #include "world.h"
 #include "control.h"
+#include "world_actions.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -54,16 +55,15 @@ static void handoffs(void)
     CHECK(saved[0].learned.skills[0] == 80 && loaded.campaign.research.work[HOOF_SURVEY] == 9);
     CHECK(saved[2].traits.parent[0] == 10 && saved[2].traits.parent[1] == 20 && saved[2].vice.last_event == 250);
     CHECK(hoof_world_encode(&loaded, saved, 3, again, sizeof again) && !memcmp(wire, again, sizeof wire));
-    CHECK(hoof_control_select(saved, 3, &loaded.campaign, 20, 3, HOOF_HOUSEHOLD, 80, 90, 1));
+    CHECK(hoof_world_select(&loaded, saved, 3, 20, 3, HOOF_HOUSEHOLD, 80, 90, 1));
     reload(&loaded, saved);
     CHECK(loaded.campaign.life.left == 100 && loaded.campaign.life.actor == 20 && saved[1].learned.skills[0] == 15);
-    CHECK(hoof_control_death(saved, 3, &loaded.campaign, 20, 4, 1));
-    --loaded.home.count; /* Caller removes deceased from the living household. */
+    CHECK(hoof_world_death(&loaded, saved, 3, 20, 4, 1));
     reload(&loaded, saved);
     CHECK(loaded.campaign.life.pending && loaded.campaign.life.left == 99 && !saved[1].age.reserve);
     CHECK(saved[2].traits.parent[1] == 20 && saved[1].household == 0);
     CHECK(!hoof_home_day(&loaded.home, &loaded.campaign, 2, HOOF_SURVEY));
-    CHECK(hoof_control_select(saved, 3, &loaded.campaign, 10, 5, HOOF_HOUSEHOLD, 80, 90, 1));
+    CHECK(hoof_world_select(&loaded, saved, 3, 10, 5, HOOF_HOUSEHOLD, 80, 90, 1));
     CHECK(hoof_home_day(&loaded.home, &loaded.campaign, 2, HOOF_SURVEY));
     reload(&loaded, saved);
     CHECK(loaded.campaign.life.actor == 10 && !loaded.campaign.life.pending && loaded.campaign.life.left == 99);
@@ -200,6 +200,7 @@ static void invalid(void)
     bad = w; bad.campaign.life.left = 99; bad.campaign.life.event = 1;
     bad_home(wire, &bad); /* No retained death to account for the spent life. */
 
+    /* Deliberately bypass world commands to prove malformed joins still reject. */
     bad = w; CHECK(hoof_control_death(r, 3, &bad.campaign, 20, 3, 1));
     rejected_save(&bad, r, 3, SMALL); /* NPC still appears in the living list. */
     --bad.home.count;
@@ -257,7 +258,8 @@ static void populations(void)
             CHECK(loaded.campaign.life.left == 99-i && loaded.campaign.life.pending == (i == 99));
         }
     }
-    CHECK(!hoof_control_select(restored, loaded.count, &loaded.campaign, 100, 201, HOOF_CITIZEN, 0, 50, 1));
+    /* A living eligible citizen cannot become a 101st playable life. */
+    CHECK(!hoof_world_select(&loaded, restored, loaded.count, 100, 201, HOOF_CITIZEN, 0, 50, 1));
 }
 int main(void)
 {

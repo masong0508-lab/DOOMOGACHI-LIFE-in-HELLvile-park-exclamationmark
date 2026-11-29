@@ -1,5 +1,5 @@
 #include "rehearsal.h"
-#include "control.h"
+#include "world_actions.h"
 #include "concert_int.h"
 #include <stdio.h>
 #include <string.h>
@@ -54,12 +54,11 @@ int main(void)
     CHECK(hoof_world_encode(&loaded, restored, 5, after, sizeof after) && !memcmp(wire, after, sizeof wire));
 
     /* Switching actors does not recast a saved line. Returning home completes the duet. */
-    CHECK(hoof_control_select(restored, 5, &loaded.campaign, 90000, 1, HOOF_HOUSEHOLD, 0, 80, 1));
+    CHECK(hoof_world_select(&loaded, restored, 5, 90000, 1, HOOF_HOUSEHOLD, 0, 80, 1));
     loaded.home.members[1].flags |= HOOF_HOME_PRESENT;
     CHECK(hoof_home_rehearsal(&loaded, restored, 5, cast, SONG_SINGERS, assigned, &present) && present == 0x24);
     CHECK(hoof_home_rehearsal(&loaded, restored, 5, band, 5, 0x1f, &present) && present == 0x1f);
-    CHECK(hoof_control_death(restored, 5, &loaded.campaign, 70000, 2, 1));
-    loaded.home.members[3] = loaded.home.members[4]; --loaded.home.count;
+    CHECK(hoof_world_death(&loaded, restored, 5, 70000, 2, 1));
     CHECK(hoof_world_encode(&loaded, restored, 5, after, sizeof after));
     CHECK(hoof_world_decode(&w, r, 5, after, sizeof after));
     CHECK(hoof_home_rehearsal(&w, r, 5, cast, SONG_SINGERS, assigned, &present) && present == 0x04);

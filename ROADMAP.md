@@ -24,6 +24,14 @@ before redoing any of them; a zip without `.git` cannot tell.
 
 ### Done
 
+- **Sequel household continuity (2026-11-28, Chicago)** — World commands now use
+  current household needs for selection and aging, reconcile death and social
+  partner cleanup, and move members while preserving personal needs and shared
+  resources. The unchanged world journal can save each result directly. All 15
+  native strict C99/UBSan prototype suites passed 41,283 checks, including 764
+  new command checks. Full estates, other household schedules, console storage,
+  persistent score playback and the rendered terrestrial survey remain open.
+  [World commands](sequel/prototype/README.md#coherent-world-commands)
 - **Sequel prototype (2026-11-29)** — The native world checkpoint restores one household, shared research, the life ledger and up to 1,000 resident records. Its two-bank host test recovers the earlier generation after an interrupted write. A rehearsal test now resolves Studio choir lines and Concert Hall band parts against the restored household roster. Console storage measurements are next. [Sequel milestone](docs/sequel/PREPRODUCTION.md#next-playable-milestone--bring-a-footprint-sample-home)
 - **Return outings and shared performance (2026-11-23):** After a clear
   dated recall, Talk can open the invitation picker at the remembered

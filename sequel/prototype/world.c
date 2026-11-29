@@ -71,6 +71,28 @@ static int complete(const HoofWorld *world, const WorldLinks *links)
            links->dead >= HOOF_LIVES - world->campaign.life.left;
 }
 
+static int validate(const HoofWorld *world, const HoofResident *roster, size_t capacity,
+                     uint8_t home[HOOF_HOME_WIRE])
+{
+    WorldLinks links = {0};
+    size_t i;
+    if (!world || !roster || world->count > capacity || !hoof_world_size(world->count) ||
+        world->household_id == HOOF_NONE ||
+        !hoof_home_encode(&world->home, &world->campaign, home, HOOF_HOME_WIRE) ||
+        !hoof_roster_valid(roster, world->count)) return 0;
+    for (i = 0; i < world->count; ++i) {
+        const HoofHomeMember *m = member(&world->home, roster[i].traits.id);
+        if (!check_links(world, &roster[i], m, &links)) return 0;
+    }
+    return complete(world, &links);
+}
+
+int hoof_world_valid(const HoofWorld *world, const HoofResident *roster, size_t capacity)
+{
+    uint8_t home[HOOF_HOME_WIRE];
+    return validate(world, roster, capacity, home);
+}
+
 static void apply_owners(const HoofWorld *world, HoofResident *r, const HoofHomeMember *m)
 {
     if (world->campaign.life.actor == r->traits.id) r->learned = world->campaign.skills;
@@ -86,17 +108,9 @@ int hoof_world_encode(const HoofWorld *world, const HoofResident *roster, size_t
                       uint8_t *out, size_t size)
 {
     uint8_t home[HOOF_HOME_WIRE];
-    WorldLinks links = {0};
     size_t i;
-    if (!world || !roster || !out || !size || world->count > capacity ||
-        size != hoof_world_size(world->count) || !world->generation || world->household_id == HOOF_NONE ||
-        !hoof_home_encode(&world->home, &world->campaign, home, sizeof home) ||
-        !hoof_roster_valid(roster, world->count)) return 0;
-    for (i = 0; i < world->count; ++i) {
-        const HoofHomeMember *m = member(&world->home, roster[i].traits.id);
-        if (!check_links(world, &roster[i], m, &links)) return 0;
-    }
-    if (!complete(world, &links)) return 0;
+    if (!world || !out || !size || size != hoof_world_size(world->count) ||
+        !world->generation || !validate(world, roster, capacity, home)) return 0;
 
     memcpy(out, "HFW1", 4);
     put32(out + 4, world->generation);
