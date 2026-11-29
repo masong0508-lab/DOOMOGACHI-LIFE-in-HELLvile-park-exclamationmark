@@ -14,7 +14,7 @@ Goal: a richer, performant, genuinely playable version of BOREagotchi LIFE! in H
 
 ## Talk / life simulation — deluxe targets
 
-- **192 remembered residents** on PS2 as a first proposed target (4 + 192 x 12 = **2308 bytes** for the existing memory entries), with optional expanded trait overrides and additional event journal stored in a separate *versioned* extension, not packed into the current 12-byte record.
+- The original target was **192 remembered residents**. The integrated PS2 build has detailed Talk memory for **1,021 identities** across 1,000 residents, the hero and 20 household IDs. Its independent lifetime ledger records completed sessions. The gameplay gate is remembering a real conversation or favor after a save and restart. [PS2 memory layout and migration](../../ps2/README.md#full-population-detailed-memory-next-candidate)
 - 1000 potential residents remain addressable; only active conversation histories are retained in the fixed LRU. Never confuse number of residents in the world with active-memory table size.
 - Active/ready favors must remain pinned; the UI should display a clear 'memory full / commitments preserved' message instead of pretending a new contact was remembered.
 - End-to-end invitation pipeline: offer -> contextual acceptance/refusal -> scheduled outing -> navigation/scene load -> activity -> relationship/mood effects -> durable event log. All visible choices must yield a verifiable action or a clear reason they cannot.
@@ -67,10 +67,8 @@ Goal: a richer, performant, genuinely playable version of BOREagotchi LIFE! in H
 ## Cross-port compatibility rules
 
 - GBA, PS1 and Dreamcast remain supported and independently benchmarked. Shared semantic behavior; different renderer, memory and text-input profiles.
-- Talk caps in current source are GBA 32, PS1 64, Dreamcast 128, and PS2
-  and native 48. The proposed PS2 cap of 192 requires a distinct platform
-  budget and save compatibility checks.
-- Save payload keeps current 12-byte per-resident format and version. Smaller ports may import a larger PS2 save only with a documented priority order: protect active favors first, then newest meaningful histories, then older casual chats; never silently truncate.
+- Detailed Talk capacities are GBA 32, PS1 64, Dreamcast 128, native 48 and PS2 1,021. [Per-platform definitions](../../core/include/doomo/talk.h)
+- PS2 reads older Talk formats and writes v6 with 14-byte rows and 32-bit dates. The other ports use 12-byte rows. Importing an expanded PS2 save on a smaller port would require an explicit migration that protects active favors and explains which histories fit.
 - Add explicit save-size/VMU and memory-card capacity assertions, endian/CRC tests and fuzzed load tests. Do not expand the existing GBA story save sectors or overrun PS1 memory cards to meet a marketing number.
 - Memory itself must be useful: measure number of distinct residents that can recall the player, fulfilled/failed promises remembered after reboot, no memory eviction while active, and per-turn CPU/IO overhead. Caps aren't performance results.
 

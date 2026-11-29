@@ -137,10 +137,13 @@ header followed by the **unchanged** checksummed DMOO save image.
 
 A new save writes only the older or invalid copy, flushes and closes the
 file, then reopens and verifies the entire content before returning success.
-A load validates both copies and chooses the newest fully valid generation.
-Incomplete/corrupt newer writes fall back to the previous complete copy;
-there is no new save data format for any other console. Card absence or an
-unformatted card is a real error, never a successful volatile save.
+A load reads both 16-byte journal headers to choose which generation to
+try first. It checks the entire selected payload against the stored CRC,
+even for a 48-byte save-menu preview. If that read or checksum fails,
+it tries the other generation. With two healthy 512 KiB island saves,
+the host libmc test counts 512 payload reads per preview or load, down
+from 1,536. Physical-card latency still needs measurement. Missing or
+unformatted cards return an error.
 
 The save code uses 1 KiB of aligned IOP transfer scratch, no heap and no
 extra framebuffer. No auto-format or deletion of unrelated card content.

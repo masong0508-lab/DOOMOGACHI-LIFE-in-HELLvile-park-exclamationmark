@@ -134,10 +134,8 @@ static int write_exact(int fd,const void *data,uint32_t n)
     }
     return 1;
 }
-/* Validate the entire journal bank, INCLUDING its streamed CRC. The
- * caller can request the whole image or only its 48-byte DMOO header.
- * Validating both banks before choosing guarantees a partial newer write
- * cannot hide the last valid save. */
+/* Verify the entire journal bank, including its streamed CRC, even when
+ * the caller only requests the 48-byte DMOO header for the save menu. */
 static int read_bank(int slot,int bank,uint32_t *gen,
                      void *out,uint32_t cap,uint32_t *actual)
 {
@@ -180,16 +178,36 @@ end:
     }
     return status;
 }
-/* Read-only recovery may use a surviving bank. A destructive write must
- * know both banks' states: an unreadable bank could be the last valid one. */
-static int latest_bank(int slot,uint32_t *generation,int strict)
+/* For a load the on-card generation is only a hint about which payload
+ * to try first. read_bank reopens it and verifies its length and CRC. */
+static int probe_generation(int slot,int bank,uint32_t *generation)
+{
+    uint8_t h[PS2_SJ_HEADER];
+    int fd=open_bank(slot,bank,FIO_O_RDONLY);
+    int ok;
+    if(fd<0)return 0;
+    ok=read_exact(fd,h,sizeof h) &&
+       ps2_sj_decode(h,slot?DOOMO_SAVE_SLOT1_MAX:DOOMO_SAVE_SLOT0_MAX,
+                     generation,NULL,NULL);
+    return close_bank(fd) && ok;
+}
+
+static int latest_bank(int slot,uint32_t *generation,int for_write)
 {
     uint32_t ga=0,gb=0;
-    int a=read_bank(slot,0,&ga,NULL,0,NULL);
-    int b=read_bank(slot,1,&gb,NULL,0,NULL);
-    if(strict && (a==BANK_IO_ERROR || b==BANK_IO_ERROR))return -2;
-    if(a!=BANK_VALID && b!=BANK_VALID)return -1;
-    if(b==BANK_VALID && (a!=BANK_VALID || ps2_sj_newer(gb,ga))){
+    int a,b;
+    if(for_write){
+        /* An unreadable bank could be the only intact save. Verify both
+         * payloads before selecting a file to truncate. */
+        a=read_bank(slot,0,&ga,NULL,0,NULL);
+        b=read_bank(slot,1,&gb,NULL,0,NULL);
+        if(a==BANK_IO_ERROR || b==BANK_IO_ERROR)return -2;
+    }else{
+        a=probe_generation(slot,0,&ga);
+        b=probe_generation(slot,1,&gb);
+    }
+    if(!a && !b)return -1;
+    if(b && (!a || ps2_sj_newer(gb,ga))){
         if(generation)*generation=gb;
         return 1;
     }
@@ -205,9 +223,8 @@ int plat_save_read(int slot,void *data,uint32_t cap,uint32_t *size)
     b=latest_bank(slot,NULL,0);
     if(b<0)return 0;
     if(read_bank(slot,b,NULL,data,cap,size)==BANK_VALID)return 1;
-    /* If the preferred bank changes or becomes corrupt between the
-     * validity scan and its second read, the surviving bank can still
-     * restore the player's island rather than losing a valid save. */
+    /* A torn, corrupt or unreadable newer bank must not hide the
+     * surviving generation, including during a save-menu preview. */
     return read_bank(slot,1-b,NULL,data,cap,size)==BANK_VALID;
 }
 int plat_save_write(int slot,const void *data,uint32_t size)

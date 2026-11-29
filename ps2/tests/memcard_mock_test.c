@@ -9,6 +9,7 @@
 #include "libmc.h"
 #include "loadfile.h"
 #include "doomo/save.h"
+#include "save_journal.h"
 
 enum { NBANK=4, MAX_FILE=DOOMO_SAVE_SLOT1_MAX+64u };
 typedef struct {
@@ -25,7 +26,8 @@ static Bank bank[NBANK] = {
 static int pending,open_id=-1,open_access,offset,card_present=1,card_formatted=1;
 static int card_seen; /* MCMAN's first poll returns -1, later 0. */
 static int writes,fail_write_after=-1;
-static int fail_read_bank=-1,fail_delete,fail_sync_once;
+static unsigned payload_reads, payload_bytes;
+static int fail_read_bank=-1,fail_read_offset,fail_delete,fail_sync_once;
 static int failures,checks;
 #define CHECK(x) do {checks++;if(!(x)){fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x);failures++;}}while(0)
 
@@ -94,9 +96,13 @@ int mcRead(int fd,void *data,int n)
 {
     Bank *b;
     if(open_id!=fd-1 || !card_present || !(open_access & FIO_O_RDONLY)){pending=-4;return 0;}
-    if(open_id==fail_read_bank){pending=-12;return 0;}
+    if(open_id==fail_read_bank && offset>=fail_read_offset){pending=-12;return 0;}
     b=&bank[open_id];
     if(n<0 || offset+n>b->size){pending=-4;return 0;}
+    if(offset >= (int)PS2_SJ_HEADER){
+        payload_reads++;
+        payload_bytes+=(unsigned)n;
+    }
     memcpy(data,b->data+offset,(size_t)n);
     offset+=n;pending=n;
     return 0;
@@ -278,6 +284,40 @@ int main(void)
         CHECK(size==DOOMO_SAVE_SLOT0_MAX && !memcmp(recovered,full,size));
         CHECK(plat_save_read(1,recovered,sizeof recovered,&size));
         CHECK(size==sizeof full && !memcmp(recovered,full,size));
+        /* With two healthy maximum-size generations, the newest payload
+         * should cross the IOP boundary once, including for slot previews. */
+        full[0]^=0xFFu;
+        CHECK(plat_save_write(1,full,sizeof full));
+        payload_reads=payload_bytes=0;
+        CHECK(plat_save_read(1,recovered,sizeof recovered,&size));
+        CHECK(size==sizeof full && !memcmp(recovered,full,size));
+        printf("Healthy island load: %u payload reads, %u bytes\n",
+               payload_reads,payload_bytes);
+        CHECK(payload_reads==sizeof full/1024u && payload_bytes==sizeof full);
+        payload_reads=payload_bytes=0;
+        CHECK(plat_save_read(1,recovered,DOOMO_SAVE_HEADER_SIZE,&size));
+        CHECK(size==DOOMO_SAVE_HEADER_SIZE && !memcmp(recovered,full,size));
+        printf("Healthy island preview: %u payload reads, %u bytes\n",
+               payload_reads,payload_bytes);
+        CHECK(payload_reads==sizeof full/1024u && payload_bytes==sizeof full);
+        /* Damage the last byte of newer B, well outside the preview. The
+         * menu must display older A, and all bytes of both were checked. */
+        bank[3].data[bank[3].size-1]^=1u;
+        payload_reads=payload_bytes=0;
+        CHECK(plat_save_read(1,recovered,DOOMO_SAVE_HEADER_SIZE,&size));
+        CHECK(size==DOOMO_SAVE_HEADER_SIZE && recovered[0]==(uint8_t)(full[0]^0xFFu));
+        CHECK(payload_bytes==2u*sizeof full);
+        bank[3].data[bank[3].size-1]^=1u;
+        /* Losing access to the newest payload after its readable journal
+         * header permits recovery reads but must block destructive writes. */
+        fail_read_bank=3; fail_read_offset=PS2_SJ_HEADER+1024;
+        CHECK(plat_save_read(1,recovered,sizeof recovered,&size));
+        full[0]^=0xFFu;
+        CHECK(size==sizeof full && !memcmp(recovered,full,size));
+        full[0]^=0xFFu;
+        writes=0;
+        CHECK(!plat_save_write(1,full,sizeof full) && writes==0);
+        fail_read_bank=-1; fail_read_offset=0;
         CHECK(!plat_save_write(0,full,DOOMO_SAVE_SLOT0_MAX+1u));
         CHECK(!plat_save_write(1,full,DOOMO_SAVE_SLOT1_MAX+1u));
         /* A torn large rewrite must retain the complete existing bank. */
