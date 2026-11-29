@@ -1061,35 +1061,55 @@ static void draw_tabs(void)
     }
 }
 
-/* The opaque window a tab draws first (ui_window's body covers its rect but for the 4-px corners and its drop
- * shadow, which lies outside it): the backdrop under it is never seen, so it is not drawn (MS-P2; same pixels).
- * SONG and FILE draw a left panel, LYRICS a top one, the other tabs the whole content area. Not the template
- * picker (FILE page 2), whose layout is its own. */
-static void backdrop_hole(StRect r, int *x0, int *y0, int *x1, int *y1)
+/* Only the insides of opaque panels are covered. Keep their corners and the gap
+ * between the list and preview on the SONG and Templates pages visible. */
+static int backdrop_holes(StRect r, int holes[8])
 {
-    int wx = r.x, wy = r.y, ww = r.w, wh = r.h;
-    *x0 = *y0 = *x1 = *y1 = 0;
+    int ww = r.w, wh = r.h, second = 0;
     switch (studio.tab) {
-    case STAB_SONG: ww = st_wide() ? 182 : 146; break;
+    case STAB_SONG:
+        ww = st_wide() ? 182 : 146;
+        second = !studio.card && r.w - ww - 4 >= 70;  /* tab_song_draw omits a too-narrow preview */
+        break;
     case STAB_LYRICS: wh = 8 * (st_wide() ? 13 : 10) + 8; break;
-    case STAB_FILE: if (studio.fmode == 1) return; break;
+    case STAB_FILE:
+        if (studio.fmode == 1) {
+            ww = st_wide() ? 170 : 128;
+            second = 1;
+        }
+        break;
     case STAB_NOTES: case STAB_PLAY: case STAB_ORDER: case STAB_CHOIR: case STAB_STAGE: break;
-    default: return;
+    default: return 0;
     }
-    *x0 = wx + 4; *y0 = wy + 4; *x1 = wx + ww - 4; *y1 = wy + wh - 4;
+    holes[0] = r.x + 4; holes[1] = r.y + 4; holes[2] = r.x + ww - 4; holes[3] = r.y + wh - 4;
+    if (!second) return 1;
+    /* Between the rounded corners the opaque body extends all the way to each vertical edge. */
+    holes[0] = r.x; holes[2] = r.x + ww;
+    holes[4] = r.x + ww + 4; holes[5] = holes[1]; holes[6] = r.x + r.w; holes[7] = holes[3];
+    return 2;
 }
 
 /* floating notes behind everything */
 static void draw_backdrop(StRect r)
 {
-    int sw = plat_screen_w(), sh = plat_screen_h(), i, hx0, hy0, hx1, hy1;
+    int sw = plat_screen_w(), sh = plat_screen_h(), i, holes[8], n = backdrop_holes(r, holes);
     uint32_t t = studio.t;
-    backdrop_hole(r, &hx0, &hy0, &hx1, &hy1);
-    ui_backdrop_hole(WIN_CUTE, t, hx0, hy0, hx1, hy1);
+    int span = sh + 20, xpos = 17 % sw, ypos = (int)((t / 2) % (uint32_t)span);
+    int dx = 53 % sw, dy = 37 % span;
+    ui_backdrop_holes(WIN_CUTE, t, holes, n);
     for (i = 0; i < 7; i++) {
-        int x = (int)((i * 53 + 17) % sw) + ui_wave((int)t + i * 40, 90, 6);
-        int y = sh - (int)((t / 2 + (uint32_t)i * 37) % (uint32_t)(sh + 20));
-        if (x - 2 >= hx0 && x + 10 <= hx1 && y - 2 >= hy0 && y + 12 <= hy1) continue;     /* under the window */
+        int y = sh - ypos, x = xpos, j;
+        xpos += dx;
+        if (xpos >= sw) xpos -= sw;
+        ypos += dy;
+        if (ypos >= span) ypos -= span;
+        if (y + 8 <= 0 || y >= sh) continue;
+        x += ui_wave((int)t + i * 40, 90, 6);
+        for (j = 0; j < n; j++) {
+            const int *h = holes + 4 * j;
+            if (x >= h[0] && x + 6 <= h[2] && y >= h[1] && y + 8 <= h[3]) break;
+        }
+        if (j < n) continue;
         st_note_glyph(x, y, PAL_PAINT(i & 1 ? PAINT_LAVENDER : PAINT_ROSE, 2));
     }
 }
