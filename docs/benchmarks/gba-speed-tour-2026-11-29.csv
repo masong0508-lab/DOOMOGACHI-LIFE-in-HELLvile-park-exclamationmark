@@ -23,18 +23,18 @@ action,action: weld intro card,30.0,30.0,24.5,25.6,2:90,0,0,34,56,ok
 action,action: welding,30.0,30.0,25.1,30.4,2:130,0,0,34,-,ok
 busy,busy: title -> new story (the build),15.0,29.0,68.7,1475.9,1:1 2:78 3:5 4:1,6,1,67,178,MISS
 busy,busy: new island -> hub (the build),13.5,16.2,95.4,1373.2,1:1 2:48 3:1 4:2 5:12 6:14 7:10 8:1,40,39,134,45,MISS
-busy,busy: save (Classic island),5.3,30.0,179.6,6896.8,1:1 2:247 3:1,1,0,50,44,MISS
+busy,busy: save (Classic island),5.3,30.0,183.1,6896.8,1:1 2:247 3:1,1,0,50,44,MISS
 busy,busy: load (Classic island),10.7,30.0,75.5,3904.5,1:1 2:177 3:1,1,0,50,-,MISS
 busy,busy: save (worst-case island),4.5,29.9,30.7,46.3,1:1 2:286 3:3,3,0,50,175,MISS
 busy,busy: load (worst-case island),9.5,30.1,16.4,138.8,2:200 3:2,2,0,50,-,MISS
 creator,creator: species and body tab,30.0,30.0,3.4,20.4,2:90,0,0,34,185,ok
-creator,creator: tab change to head and face,31.6,28.4,11.3,39.5,2:16 3:2,2,0,50,-,MISS
+creator,creator: tab change to head and face,31.6,28.4,11.4,39.5,2:16 3:2,2,0,50,-,MISS
 creator,creator: head and face tab,30.0,30.0,4.8,31.6,2:90,0,0,34,-,ok
 creator,creator: tab change to hair,30.8,29.2,7.4,39.7,2:16 3:3,3,0,50,-,MISS
 creator,creator: hair tab,30.0,30.0,3.4,23.0,2:90,0,0,34,-,ok
 creator,creator: tab change to supernatural,31.6,30.0,5.5,36.4,2:17 3:2,2,0,50,-,hitch
 creator,creator: supernatural tab,30.0,30.0,3.9,29.8,2:90,0,0,34,-,ok
-creator,creator: tab change to outfit,31.6,30.0,8.5,44.5,2:17 3:2,2,0,50,-,hitch
+creator,creator: tab change to outfit,31.6,30.0,9.9,44.5,2:17 3:2,2,0,50,-,hitch
 creator,creator: outfit tab,30.0,30.0,5.9,19.6,2:90,0,0,34,-,ok
 creator,creator: tab change to voice,31.6,30.0,10.0,37.0,2:17 3:2,2,0,50,-,hitch
 creator,creator: voice tab,30.0,30.0,3.4,20.0,2:90,0,0,34,-,ok
@@ -45,7 +45,7 @@ creator,creator: profile tab,30.0,30.0,3.5,14.3,2:90,0,0,34,-,ok
 creator,creator: tab change to home,30.0,30.0,26.5,35.0,2:19 3:1,1,0,50,-,hitch
 creator,creator: home tab,30.3,30.0,26.1,39.5,2:88 3:1,1,0,50,-,hitch
 creator,creator: grid (first row),30.0,30.0,2.9,4.3,2:90,0,0,34,-,ok
-creator,creator: grid cursor move,29.5,29.5,15.4,31.1,2:30,0,0,34,-,ok
+creator,creator: grid cursor move,29.5,29.5,15.0,31.1,2:30,0,0,34,-,ok
 creator,creator: hat grid (bust camera),30.0,30.0,20.0,35.2,2:90,0,0,34,-,ok
 creator,creator: hat grid try-on move,29.5,28.5,32.2,40.2,2:26 3:3,3,0,50,-,MISS
 creator,creator: hat grid filter chip,30.0,30.0,20.2,20.8,2:30,0,0,34,-,ok
@@ -53,7 +53,7 @@ creator,creator: colour swatches,30.0,30.0,20.2,21.5,2:90,0,0,34,-,ok
 creator,creator: swatch move,29.5,27.5,32.2,40.1,2:24 3:4,4,0,50,-,MISS
 creator,creator: start menu,30.0,30.0,10.0,11.1,2:90,0,0,34,-,ok
 dream,dream: bedroom,30.0,30.0,18.4,24.8,2:90,0,0,34,1229,ok
-dream,dream: thought bubble,30.0,30.0,16.6,30.0,2:40,0,0,34,-,ok
+dream,dream: thought bubble,30.0,30.0,16.5,30.0,2:40,0,0,34,-,ok
 dream,dream: vignette 1 cute,30.0,30.0,21.6,23.4,2:84,0,0,34,-,ok
 dream,dream: vignette 1 twist,30.2,30.2,23.0,24.6,2:86,0,0,34,-,ok
 dream,dream: vignette 2,30.0,30.0,26.6,29.5,2:168,0,0,34,-,ok
@@ -137,7 +137,7 @@ library,library: bestiary list,30.0,30.0,27.6,29.2,2:90,0,0,34,46,ok
 library,library: bestiary jar,30.0,30.0,18.0,19.9,2:90,0,0,34,-,ok
 library,library: almanac list,30.0,30.0,31.2,33.0,2:90,0,0,34,66,ok
 library,library: almanac list move,29.5,27.5,33.6,40.4,2:24 3:4,4,0,50,-,MISS
-library,library: almanac profile,30.0,30.0,24.7,35.9,2:90,0,0,34,-,ok
+library,library: almanac profile,30.0,30.0,24.8,35.9,2:90,0,0,34,-,ok
 library,library: almanac face,30.0,30.0,28.5,32.1,2:90,0,0,34,-,ok
 library,library: weapons frames,30.0,30.0,31.0,32.5,2:90,0,0,34,70,ok
 library,library: weapons plan,30.0,30.0,21.5,22.7,2:90,0,0,34,-,ok
@@ -154,7 +154,7 @@ library,library: field guide contents,30.0,30.0,25.2,26.6,2:90,0,0,34,47,ok
 library,library: field guide page,30.0,30.0,8.6,9.9,2:90,0,0,34,-,ok
 library,library: field guide page turn,30.8,30.8,10.5,18.8,2:20,0,0,34,-,ok
 library,library: field guide scroll,30.0,30.0,8.6,8.6,2:20,0,0,34,-,ok
-life,life: new island -> hub (the load),13.4,16.1,95.5,1401.3,1:1 2:48 3:1 4:1 5:13 6:14 7:9 8:2,40,39,134,45,MISS
+life,life: new island -> hub (the load),13.4,16.1,95.5,1401.4,1:1 2:48 3:1 4:1 5:13 6:14 7:9 8:2,40,39,134,45,MISS
 life,life: family dashboard,30.0,30.0,22.1,23.5,2:90,0,0,34,-,ok
 life,life: add member: kind,29.5,25.6,35.0,46.5,2:35 3:17,17,0,50,-,MISS
 life,life: add member: pick a resident,30.3,29.7,31.0,43.8,2:58 3:1,1,0,50,-,hitch
@@ -178,7 +178,7 @@ life,life: options page turn to accessibility,30.0,30.0,26.1,27.5,2:20,0,0,34,-,
 life,life: options accessibility,30.0,30.0,25.9,27.4,2:60,0,0,34,-,ok
 life,life: options page turn to cheats,30.0,30.0,24.9,25.2,2:20,0,0,34,-,ok
 life,life: options cheats,30.0,30.0,24.9,26.2,2:60,0,0,34,-,ok
-life,life: options page turn to game,30.0,30.0,23.8,24.5,2:20,0,0,34,-,ok
+life,life: options page turn to game,30.0,30.0,23.9,24.5,2:20,0,0,34,-,ok
 life,life: options game,30.0,30.0,23.8,25.0,2:60,0,0,34,-,ok
 life,life: options cursor move,30.0,30.0,24.0,25.2,2:30,0,0,34,-,ok
 life,life: save/load,30.0,30.0,23.5,25.0,2:90,0,0,34,41,ok
@@ -204,8 +204,8 @@ life,life: citizen picker,30.0,29.7,31.6,44.3,2:87 3:2,2,0,50,67,hitch
 life,life: citizen picker move,31.0,27.9,32.5,40.5,2:22 3:5,5,0,50,-,MISS
 sim,"sim: island hub, one interval",30.0,30.0,14.5,36.5,2:1200,0,0,34,45,ok
 sim,"sim: shop gifts tab, one interval",30.0,30.0,29.1,36.6,2:1200,0,0,34,51,ok
-sim,"sim: citizen picker, one interval",30.0,29.9,30.7,40.5,2:1185 3:10,10,0,50,61,hitch
-sim,"sim: pet main, one interval",30.0,29.8,30.1,51.6,2:1171 3:19,19,0,50,122,hitch
+sim,"sim: citizen picker, one interval",30.0,29.9,30.7,40.6,2:1182 3:12,12,0,50,61,hitch
+sim,"sim: pet main, one interval",30.0,29.8,30.1,51.9,2:1171 3:19,19,0,50,122,hitch
 story,story: first boot language picker,30.0,30.0,12.6,14.1,2:90,0,0,34,22,ok
 story,story: language picker move,30.0,30.0,12.5,13.3,2:30,0,0,34,-,ok
 story,story: first boot security code,30.0,30.0,14.3,16.4,2:90,0,0,34,14,ok
@@ -230,21 +230,21 @@ story,story: cutscene vapula vignette,30.2,29.8,31.1,37.2,2:88 3:1,1,0,50,50,hit
 story,story: cutscene after a press,30.0,30.0,24.5,34.2,2:60,0,0,34,-,ok
 story,story: credits,29.9,29.2,30.0,47.4,2:120 3:7,7,0,50,67,MISS
 story,story: credits parade,30.1,26.6,33.7,50.6,2:86 3:29,29,0,50,-,MISS
-studio,studio: choir quick fill,30.0,30.0,11.8,13.3,2:60,0,0,34,1156,ok
-studio,studio: choir member card,30.0,30.0,6.3,6.4,2:90,0,0,34,-,ok
-studio,studio: citizen picker,29.8,29.8,21.6,30.9,2:90,0,0,34,-,ok
-studio,studio: citizen picker move,30.0,30.0,22.6,30.8,2:30,0,0,34,-,ok
+studio,studio: choir quick fill,30.3,30.3,9.5,11.0,2:60,0,0,34,1156,ok
+studio,studio: choir member card,30.0,30.0,6.2,6.3,2:90,0,0,34,-,ok
+studio,studio: citizen picker,30.0,30.0,19.2,30.9,2:90,0,0,34,-,ok
+studio,studio: citizen picker move,30.0,30.0,22.2,30.7,2:30,0,0,34,-,ok
 studio,studio: stage tab,30.0,30.0,30.5,32.0,2:130,0,0,34,-,ok
 studio,studio: file tab,30.0,30.0,19.6,21.1,2:90,0,0,34,-,ok
 studio,studio: song book,30.0,30.0,4.1,5.5,2:90,0,0,34,-,ok
 studio,studio: templates,30.0,30.0,24.4,30.1,2:90,0,0,34,-,ok
 studio,studio: templates move,30.0,30.0,24.6,24.8,2:30,0,0,34,-,ok
 studio_adv,studio adv: arrangement idle,30.0,30.0,19.0,22.3,2:90,0,0,34,1156,ok
-studio_adv,studio adv: arrangement playing,30.0,30.0,18.8,21.7,2:90,0,0,34,-,ok
+studio_adv,studio adv: arrangement playing,30.0,30.0,18.8,21.6,2:90,0,0,34,-,ok
 studio_adv,studio adv: part view,30.0,30.0,20.0,21.7,2:90,0,0,34,-,ok
 studio_adv,studio adv: tools menu,30.0,30.0,19.6,22.6,2:60,0,0,34,-,ok
 studio_play,studio play: pads at rest,30.0,30.0,21.9,23.1,2:120,0,0,34,1156,ok
-studio_play,studio play: a held pad,30.0,30.0,21.6,23.1,2:90,0,0,34,-,ok
+studio_play,studio play: a held pad,30.0,30.0,21.6,23.0,2:90,0,0,34,-,ok
 studio_play,studio play: the loop,30.0,30.0,23.5,28.9,2:120,0,0,34,-,ok
 studio_play,studio play: count-in,30.0,30.0,24.4,29.4,2:60,0,0,34,-,ok
 studio_play,studio play: recording,30.0,30.0,22.5,24.7,2:168,0,0,34,-,ok
@@ -254,9 +254,9 @@ studio_tabs,studio tabs: song idle,30.0,30.0,25.3,26.6,2:90,0,0,34,1156,ok
 studio_tabs,studio tabs: song playing,30.0,30.0,26.0,27.8,2:90,0,0,34,-,ok
 studio_tabs,studio tabs: notes idle,30.0,30.0,25.8,27.2,2:90,0,0,34,-,ok
 studio_tabs,studio tabs: notes playing,30.0,30.0,26.9,30.2,2:90,0,0,34,-,ok
-studio_tabs,studio tabs: order,30.0,30.0,24.0,25.5,2:90,0,0,34,-,ok
+studio_tabs,studio tabs: order,30.0,30.0,23.9,25.5,2:90,0,0,34,-,ok
 studio_tabs,studio tabs: lyrics,30.0,30.0,30.1,31.7,2:90,0,0,34,-,ok
-studio_tabs,studio tabs: choir,30.0,30.0,28.7,30.0,2:90,0,0,34,-,ok
+studio_tabs,studio tabs: choir,30.0,30.0,28.7,29.9,2:90,0,0,34,-,ok
 studio_tabs,studio tabs: perform early,30.0,30.0,20.7,21.1,2:20,0,0,34,-,ok
 studio_tabs,studio tabs: perform later,30.2,30.2,21.6,31.2,2:90,0,0,34,-,ok
 studio_tabs,studio tabs: start card,30.0,30.0,20.0,21.1,2:90,0,0,34,45,ok

@@ -15,13 +15,19 @@ On the November 29 integration build, a Library Jukebox favorite uses the
 same saved Advanced arrangement as a Concert performance. The song panel
 shows its arranged duration. Classic favorites still play their original order.
 
-On the earlier `427c7d91` build, skipping the Studio backdrop hidden by opaque panels reduced
-peak frame work in Templates from 33.6 to 30.13 ms and during playback
-of a newly generated song from 33.9 to 32.96 ms. All 46 measured
-windows kept peak CPU work below 33.00 ms.
-All 41 screenshots from the five Studio tours matched the earlier build.
-45 of the 46 measured windows averaged at least 30 drawn fps. The
-resident picker drew 90 frames in 181 VBlanks, or 29.8 fps.
+The Choir tab's Select menu groups singer selection, lyric assignment,
+voice sorting and harmony writing. On a singer's card, Voice part opens
+directly on the saved assignment. The five choices are Automatic,
+Soprano, Alto, Tenor and Bass. English and Spanish have been checked at
+both viewport sizes.
+
+On the integrated GBA ROM at `a7c2d43a`, all 46 Studio tour windows
+averaged at least 30.0 drawn fps. The highest measured CPU work was
+32.96578 ms during generated-song playback. The Choir tools menu and
+voice picker also ran at 30.0 fps in separate 90-tick tests. Skipping
+backdrop drawing beneath opaque panels brought the earlier Templates
+peak down from 33.6 to 30.13 ms. Concert live shows have their own
+performance measurements.
 [Full GBA tour](GBA.md#november-29-four-port-integration)
 
 | File | What |

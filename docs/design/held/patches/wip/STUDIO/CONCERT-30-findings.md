@@ -212,3 +212,10 @@ With the normal GBA scheduler, 90-tick setup windows retained 30.0 drawn fps. Av
 7.8 / 9.5 ms for the band (the same before and after) and 7.9 / 9.2 ms for the full choir (previously
 7.9 / 9.4 ms). The lineup itself took 0.6 / 2.3 ms for the band and 0.7 / 2.1 ms for the choir.
 These libmGBA measurements cover the setup and lineup. The performance budget for a live band remains open.
+
+On the integrated Studio and Concert ROM at `a7c2d43a`, the regular
+performance replay drew 30.0 fps for solo, 21.9 for band and 30.0 for the
+12-singer choir. Peak work was 38.1, 56.8 and 34.9 ms respectively.
+On the same unlocked island the venue replay drew 21.8 fps on Sugar Bowl,
+20.5 on Dreamland and 19.2 on Disco Inferno. Each venue sustained 30.0
+logic ticks per second.

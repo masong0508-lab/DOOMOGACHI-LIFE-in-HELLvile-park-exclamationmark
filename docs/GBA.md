@@ -15,7 +15,7 @@ game ROM in headless mGBA.
 
 ### November 29 four-port integration
 
-The integrated game ROM at `427c7d91` was built with ARM GCC 13.2.1 and
+The integrated Studio and Concert game ROM at `a7c2d43a` was built with ARM GCC 13.2.1 and
 tested with mGBA 0.10.5. The 16 speed-tour scripts cover 277 named windows.
 245 averaged at least 29.5 drawn fps. Using the project's stricter verdict,
 219 kept both logic and drawing at or above 29.5 per second with every frame
@@ -35,7 +35,7 @@ spent updating a progress card while simulation pauses.
 
 Each of the 24 first- and third-person movement windows passed its existing
 regression floor. Seven reached 22 drawn fps and none reached 29.5. The
-Cathedral measured 16.1 first person and 16.8 third person. Reproduce the
+Cathedral measured 16.1 first person and 16.7 third person. Reproduce the
 two surveys with `make -C gba test-speed2` and `make -C gba test-3d-census`.
 The home-defense and exorcism readings come from `make -C gba test`.
 [All 24 movement windows](benchmarks/gba-3d-2026-11-29.csv)
