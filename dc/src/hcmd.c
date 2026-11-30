@@ -180,7 +180,16 @@ void dc_harness_hold(void)
     if (dc_mailbox.hold_at != dc_frames) return;
     dc_audio_stall(1);                  /* DC5: no records while held, on purpose */
     while (dc_mailbox.hold_at == dc_frames) {
+#ifdef DOOMO_HOOF_SLICE
+        /* Hoof uses Maple input and its own VMU format. First-game debug
+         * commands (including save/load) are unavailable on this disc. */
+        if (dc_mailbox.cmd) {
+            dc_mailbox.result = 0;
+            dc_mailbox.cmd = 0;
+        }
+#else
         if (dc_mailbox.cmd) dc_harness_cmd();
+#endif
     }
 }
 

@@ -20,6 +20,18 @@ translucent ghosts, a pulsing selection glow and the zoom; about 3 ms a
 tick instead of DC3's 28-50 ms through the 2D calls). DC6 (the
 first-person view) replaces the last placeholder in `src/plat_stub.c`.
 
+## Universe’s Hoof field study
+
+Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and self-booting disc use the separate paths `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
+
+Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. START+Y switches between the perspective park and its overhead map. At home, the left trigger switches resident and the right trigger rests.
+
+Checkpoints live on the first available VMU. The two alternating files, `HOOF0.VMS` and `HOOF1.VMS`, use three blocks each, and the first game keeps its own files. If the VMU is absent, insert one and press A to retry, or press B to start a guest session. A guest session keeps progress in memory even if a VMU is inserted later.
+
+Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study with mapped Dreamcast input, render the PVR frames and reload a VMU card image across fresh processes. Find the 640×480 captures and the card image in `dc/build/host/shots/hoof/`.
+
+With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. A third boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`. The two-boot route reached the report in 1,096 logic ticks on Flycast. Its busiest frame submitted 1,074 primitives (73,888 vertex bytes) with zero dropped. The two explicit VMU writes took 0.77 and 0.81 seconds and were the only measured ticks over the 33.3 ms budget.
+
 ## Controller
 
 START+Y acts as SELECT. For an emergency return, hold START and squeeze

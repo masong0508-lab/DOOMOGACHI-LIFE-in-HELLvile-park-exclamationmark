@@ -23,7 +23,7 @@ uint8_t ps2_indexed_fb[W*H];
 static u16 upload[W*H] __attribute__((aligned(64)));
 static u16 colors[256];
 static GSTEXTURE picture;
-static float picture_left, picture_right, picture_bottom;
+static float picture_left, picture_top, picture_right, picture_bottom;
 static uint32_t frame_ticks;
 static uint32_t gs_upload_count;
 static uint8_t drawing;
@@ -136,12 +136,16 @@ void plat_checker(int x,int y,int w,int h,uint8_t c)
 int ps2_game2d_init(GSGLOBAL *gs)
 {
     unsigned i;
-    /* Keep the source at 4:3. In 480p each texel covers 2x2 display
-     * pixels with nearest sampling. */
-    int width = ((gs->Height * W) / H) & ~1;
+    int height = gs->Height;
+    int width = (height * W / H) & ~1;
+    if (width > gs->Width) {
+        width = gs->Width;
+        height = (width * H / W) & ~1;
+    }
     picture_left = (float)(gs->Width - width) / 2.0f;
     picture_right = picture_left + (float)width;
-    picture_bottom = (float)gs->Height;
+    picture_top = (float)(gs->Height - height) / 2.0f;
+    picture_bottom = picture_top + (float)height;
     memset(&picture,0,sizeof picture);
     gs_upload_count=0;
     memset(upload,0,sizeof upload);
@@ -173,14 +177,16 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
         gsKit_texture_upload(gs,&picture);
         gs_upload_count++;
     }
-    /* The opaque texture replaces every pixel in its viewport. Repaint
-     * only the 480i side gutters so both back buffers keep the same matte. */
+    /* Both GS back buffers need a matte outside the fitted game surface. */
+    const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);
     if (picture_left > 0.0f) {
-        const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);
         gsKit_prim_sprite(gs,0.0f,0.0f,picture_left,picture_bottom,0,matte);
         gsKit_prim_sprite(gs,picture_right,0.0f,(float)gs->Width,picture_bottom,0,matte);
+    } else if (picture_top > 0.0f) {
+        gsKit_prim_sprite(gs,0.0f,0.0f,picture_right,picture_top,0,matte);
+        gsKit_prim_sprite(gs,0.0f,picture_bottom,picture_right,(float)gs->Height,0,matte);
     }
-    gsKit_prim_sprite_texture(gs,&picture,picture_left,0.0f,0.0f,0.0f,
+    gsKit_prim_sprite_texture(gs,&picture,picture_left,picture_top,0.0f,0.0f,
                               picture_right,picture_bottom,(float)W,(float)H,1,tint);
 }
 
@@ -211,3 +217,19 @@ uint32_t plat_entropy(void){return 0xCE11A17u;}
 uint32_t plat_ticks(void){return frame_ticks;}
 void plat_log(const char *s){if(s)printf("[PS2 core] %s\n",s);}
 const char *plat_name(void){return "PS2";}
+
+#ifdef DOOMO_HOOF_SLICE
+#include <stdarg.h>
+#include "../../sequel/slice/hoof_platform.h"
+
+uint32_t hoof_platform_ticks(void) { return plat_ticks(); }
+void hoof_platform_log(const char *message) { plat_log(message); }
+void hoof_platform_logf(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vprintf(format, args);
+    va_end(args);
+    putchar('\n');
+}
+#endif

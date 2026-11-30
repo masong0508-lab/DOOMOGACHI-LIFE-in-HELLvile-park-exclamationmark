@@ -13,6 +13,37 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### November 30 map entry and 3D movement
+
+On a new Classic island and on Story Continue, the outgoing loading card could
+leave the hardware fade at full black after the island was ready. The first
+completed island frame now appears at normal brightness when the card closes.
+The cartridge regression samples the first physical refresh after the window
+closes and checks the map for lit, varied pixels. A second emulator, VBA-M,
+reproduced eight fully blank refreshes when entering Classic from the title on
+the earlier ROM. Identical input on the updated ROM produced a visible map on
+the first refresh after the loading card. A separate engine test draws
+the bottom of the bitmap back page after using each tiled video mode.
+
+Matched runs of the shipping ROM in mGBA compare `3632d8c1` with `7b1662be`.
+Each setting has 24 movement windows covering 12 maps in both cameras.
+The table gives equal weight to each window.
+
+| GBA 3D setting | Mean drawn FPS before → after | Windows at 22 FPS before → after | Windows at 29.5 FPS before → after |
+| --- | ---: | ---: | ---: |
+| Balanced (adaptive detail) | 20.8 → 25.5 | 7 → 18 | 0 → 4 |
+| Smooth (fixed 120×80 world) | 15.2 → 20.2 | 0 → 4 | 0 → 2 |
+
+Both settings keep the HUD at 240×160. The narrowest Balanced view samples two
+wall texels per ray and presents a finished frame as soon as its display page
+is available. All 24 windows improved in each setting. Bone Cathedral and Bone
+Capital still take the longest in Balanced, at 19.6–20.3 drawn FPS. The
+first-person Cathedral P99 dropped from 59.8 to 51.7 ms. The third-person
+Capital P99 rose from 50.9 to 55.5 ms despite its improved average.
+The Vape Cellar now has an ammo overlook and Cloud Nine Spire has a lower
+crossing and stepped causeway. Run `make -C gba test-3d-census` for Balanced.
+[Paired FPS, logic rates and frame work for every window](benchmarks/gba-3d-2026-11-30.csv)
+
 ### November 29 Talk filter startup
 
 The next pass after `5d63db1c` rejects an impossible first character before

@@ -275,3 +275,59 @@ int plat_save_erase(int slot)
     }
     return ok && card_ready();
 }
+
+#ifdef DOOMO_HOOF_SLICE
+#include "../../sequel/slice/hoof_platform.h"
+
+/* Hoof owns these two records. The slice layer selects the inactive bank and
+ * verifies its complete contents after the card has flushed and closed it. */
+static const char *const hoof_banks[2] = { "/HOOF/FIELDA", "/HOOF/FIELDB" };
+
+static int hoof_read_bank(void *ctx, unsigned bank, uint8_t *out, size_t cap, size_t *size)
+{
+    int fd, length, status;
+    (void)ctx;
+    *size = 0;
+    if (bank >= 2 || cap < HOOF_SLICE_WIRE || !card_ready()) return HOOF_SAVE_IO;
+    if (mcOpen(MC_PORT, MC_SLOT, hoof_banks[bank], FIO_O_RDONLY) < 0) return HOOF_SAVE_IO;
+    fd = sync_result();
+    if (fd == MC_NO_ENTRY) return HOOF_SAVE_EMPTY;
+    if (fd < 0) return HOOF_SAVE_IO;
+    length = seek_bank(fd, 0, SEEK_END);
+    if (length < 0) status = HOOF_SAVE_IO;
+    /* A failed write can truncate the target before any data reaches it.
+     * Nonempty files need a complete owner signature before we reuse them. */
+    else if (!length) status = HOOF_SAVE_CORRUPT;
+    else if (length < 4 || (size_t)length > HOOF_SLICE_WIRE) status = HOOF_SAVE_FOREIGN;
+    else if (seek_bank(fd, 0, SEEK_SET) != 0 || !read_exact(fd, out, (uint32_t)length))
+        status = HOOF_SAVE_IO;
+    else if (memcmp(out, "HFS1", 4)) status = HOOF_SAVE_FOREIGN;
+    else if ((size_t)length < HOOF_SLICE_WIRE) status = HOOF_SAVE_CORRUPT;
+    else {
+        *size = (size_t)length;
+        status = HOOF_SAVE_LOADED;
+    }
+    return close_bank(fd) ? status : HOOF_SAVE_IO;
+}
+
+static int hoof_write_bank(void *ctx, unsigned bank, const uint8_t *data, size_t size)
+{
+    int fd, ok;
+    (void)ctx;
+    if (bank >= 2 || size != HOOF_SLICE_WIRE || !card_ready()) return 0;
+    if (mcMkDir(MC_PORT, MC_SLOT, "/HOOF") < 0) return 0;
+    /* An existing directory can return a completed MCMAN error. */
+    if (sync_result() == MC_RPC_ERROR) return 0;
+    if (mcOpen(MC_PORT, MC_SLOT, hoof_banks[bank], FIO_O_WRONLY | FIO_O_CREAT | FIO_O_TRUNC) < 0)
+        return 0;
+    fd = sync_result();
+    if (fd < 0) return 0;
+    ok = write_exact(fd, data, (uint32_t)size) && mcFlush(fd) >= 0 && sync_result() >= 0;
+    return close_bank(fd) && ok;
+}
+
+static const HoofSliceIO hoof_card = { NULL, hoof_read_bank, hoof_write_bank };
+
+int hoof_platform_load(HoofSlice *slice) { return hoof_slice_load(&hoof_card, slice); }
+int hoof_platform_save(HoofSlice *slice) { return hoof_slice_save(&hoof_card, slice); }
+#endif

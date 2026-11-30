@@ -1,0 +1,181 @@
+/* The study draws in its 240x160 logical viewport. Upload the committed
+ * CPU frame into the other VRAM page before exposing it to the display. */
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+#include <psxapi.h>
+#include <psxgpu.h>
+#include "doomo/font.h"
+#include "doomo/palette.h"
+#include "doomo/input.h"
+#include "doomo/ui.h"
+#include "../../slice/hoof_platform.h"
+#include "../../slice/game.h"
+
+enum { W = 240, H = 160 };
+/* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
+typedef uint32_t Pair __attribute__((may_alias));
+static uint16_t frame[H][W] __attribute__((aligned(4)));
+volatile uint32_t g_loop_frames;
+void pad_init(void);
+uint32_t pad_read(void);
+
+uint32_t hoof_platform_ticks(void) { return g_loop_frames; }
+int plat_draw_skipped(void) { return 0; }
+int plat_screen_w(void) { return W; }
+int plat_screen_h(void) { return H; }
+void hoof_platform_log(const char *s) { printf("%s\n",s); }
+void hoof_platform_logf(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap,fmt);
+    char buffer[256];
+    doomo_vsnprintf(buffer,sizeof(buffer),fmt,ap);
+    va_end(ap);
+    printf("%s\n",buffer);
+}
+
+/* The existing PS1 pad reports connection and analogue mode through dbg. */
+void dbg(const char *fmt,...)
+{
+    char buffer[128];
+    va_list ap;
+    va_start(ap,fmt);
+    doomo_vsnprintf(buffer,sizeof(buffer),fmt,ap);
+    va_end(ap);
+    printf("%s",buffer);
+}
+
+void plat_rect(int x,int y,int w,int h,uint8_t color)
+{
+    int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+    int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+    if (left>=right) return;
+    uint16_t rgb=doomo_palette[color];
+    Pair pair = rgb | ((Pair)rgb << 16);
+    for (int row = top; row < bottom; row++) {
+        uint16_t *p = frame[row] + left, *end = frame[row] + right;
+        if (left & 1) *p++ = rgb;
+        while (end - p >= 2) {
+            *(Pair *)p = pair;
+            p += 2;
+        }
+        if (p < end) *p = rgb;
+    }
+}
+
+void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
+
+void plat_text(int x,int y,const char *s,uint8_t color)
+{
+    for (;*s;s++,x+=FONT_ADVANCE) {
+        unsigned c=(unsigned char)*s;
+        if (c<FONT_FIRST || c>FONT_LAST) continue;
+        for (int col=0;col<5;col++) {
+            unsigned bits=doomo_font[c-FONT_FIRST][col];
+            for (int row=0;bits;row++,bits>>=1)
+                if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H)
+                    frame[y+row][x+col]=doomo_palette[color];
+        }
+    }
+}
+
+/* Most overview cells are complete opaque 16x16 tiles. Reuse the RGB555
+ * conversion across draws. Shared image UIDs change when pixels change. */
+typedef struct {
+    uint32_t uid;
+    int opaque;
+    uint16_t rgb[16][16];
+} Tile;
+static Tile tiles[32];
+
+static int blit_tile(int x, int y, const DoomoImage *im)
+{
+    if (im->w != 16 || im->h != 16 || !im->uid || (x & 1) ||
+        x < 0 || x > W - 16 || y < 0 || y > H - 16) return 0;
+    Tile *t = &tiles[im->uid % 32];
+    if (t->uid != im->uid) {
+        t->uid = im->uid;
+        t->opaque = 1;
+        for (int row = 0; row < 16; row++) {
+            for (int col = 0; col < 16; col++) {
+                uint8_t color = im->pix[row * 16 + col];
+                if (!color) t->opaque = 0;
+                t->rgb[row][col] = doomo_palette[color];
+            }
+        }
+    }
+    if (!t->opaque) return 0;
+    for (int row = 0; row < 16; row++) {
+        Pair *dst = (Pair *)&frame[y + row][x];
+        const Pair *src = (const Pair *)t->rgb[row];
+        for (int i = 0; i < 8; i++) dst[i] = src[i];
+    }
+    return 1;
+}
+
+void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t light)
+{
+    (void)light;
+    if (!image || !image->pix || scale<1) return;
+    if (scale == 1 && !(flags & IMG_FLIPX)) {
+        if (blit_tile(x, y, image)) return;
+        int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(image->w, W - x);
+        int top = DOOMO_MAX(0, -y), bottom = DOOMO_MIN(image->h, H - y);
+        if (left >= right) return;
+        for (int row = top; row < bottom; row++) {
+            const uint8_t *src = image->pix + row * image->w + left;
+            uint16_t *dst = frame[y + row] + (x + left);
+            for (int i = 0; i < right - left; i++) {
+                uint8_t color = src[i];
+                if (color) dst[i] = doomo_palette[color];
+            }
+        }
+        return;
+    }
+    for (int row=0;row<image->h;row++) {
+        int py=y+row*scale;
+        if (py+scale<=0 || py>=H) continue;
+        for (int col=0;col<image->w;col++) {
+            int px=x+col*scale;
+            int sx=(flags & IMG_FLIPX) ? image->w-1-col : col;
+            uint8_t color=image->pix[row*image->w+sx];
+            if (!color || px+scale<=0 || px>=W) continue;
+            if (scale==1) frame[py][px]=doomo_palette[color];
+            else plat_rect(px,py,scale,scale,color);
+        }
+    }
+}
+
+int main(void)
+{
+    DISPENV display[2];
+    unsigned page=0;
+    pad_init();
+    InitCARD(1);
+    StartPAD();
+    StartCARD();
+    ResetGraph(0);
+    SetVideoMode(MODE_NTSC);
+    for (int row=0;row<480;row+=16) {
+        RECT blank={0,row,320,16};
+        LoadImage(&blank,(const uint32_t *)frame);
+        DrawSync(0);
+    }
+    for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
+    PutDispEnv(&display[0]);
+    SetDispMask(1);
+    ChangeClearPAD(0);
+    _bu_init();
+    hoof_game_init();
+    for (;;) {
+        hoof_game_frame(pad_read());
+        page ^= 1;
+        RECT dst={40,40+240*page,W,H};
+        LoadImage(&dst,(const uint32_t *)frame);
+        DrawSync(0);
+        VSync(2);
+        PutDispEnv(&display[page]);
+        g_loop_frames++;
+    }
+}

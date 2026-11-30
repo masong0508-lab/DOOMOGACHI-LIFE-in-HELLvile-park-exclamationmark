@@ -11,7 +11,7 @@
 #include "doomo/save.h"
 #include "save_journal.h"
 
-enum { NBANK=4, MAX_FILE=DOOMO_SAVE_SLOT1_MAX+64u };
+enum { NBANK=6, MAX_FILE=DOOMO_SAVE_SLOT1_MAX+64u };
 typedef struct {
     const char *name;
     uint8_t data[MAX_FILE];
@@ -21,7 +21,9 @@ static Bank bank[NBANK] = {
     { .name="/DOOMOGACHI/STORYA" },
     { .name="/DOOMOGACHI/STORYB" },
     { .name="/DOOMOGACHI/ISLANDA" },
-    { .name="/DOOMOGACHI/ISLANDB" }
+    { .name="/DOOMOGACHI/ISLANDB" },
+    { .name="/HOOF/FIELDA" },
+    { .name="/HOOF/FIELDB" }
 };
 static int pending,open_id=-1,open_access,offset,card_present=1,card_formatted=1;
 static int card_seen; /* MCMAN's first poll returns -1, later 0. */
@@ -142,11 +144,78 @@ int plat_save_write(int slot,const void *data,uint32_t size);
 int plat_save_read(int slot,void *data,uint32_t cap,uint32_t *size);
 int plat_save_erase(int slot);
 
+#ifdef DOOMO_HOOF_SLICE
+#include "../../sequel/slice/hoof_platform.h"
+
+static void test_hoof_banks(void)
+{
+    HoofSlice live, loaded;
+    CHECK(ps2_memcard_init());
+    /* Existing first-game files must survive both Hoof writes and recovery. */
+    for (int i = 0; i < 4; ++i) {
+        bank[i].live = bank[i].size = 1;
+        bank[i].data[0] = (uint8_t)(0xa0 + i);
+    }
+    hoof_slice_new(&live);
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_EMPTY);
+    CHECK(hoof_platform_save(&live) && live.world.generation == 1);
+    /* A valid A alone never grants permission to truncate a foreign B. */
+    static const int foreign_sizes[] = { 3, 174, HOOF_SLICE_WIRE, HOOF_SLICE_WIRE + 1 };
+    uint8_t retained[HOOF_SLICE_WIRE + 1], prior[HOOF_SLICE_WIRE];
+    memset(retained, 0xa5, sizeof retained);
+    memcpy(prior, bank[4].data, sizeof prior);
+    for (unsigned i = 0; i < sizeof foreign_sizes / sizeof foreign_sizes[0]; ++i) {
+        int length = foreign_sizes[i], before = writes;
+        /* Even the HFS1 prefix cannot identify an oversized file as this format. */
+        if (length > (int)HOOF_SLICE_WIRE) memcpy(retained, "HFS1", 4);
+        bank[5].live = 1;
+        bank[5].size = length;
+        memcpy(bank[5].data, retained, (size_t)length);
+        CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_FOREIGN);
+        CHECK(!hoof_platform_save(&live) && writes == before && live.world.generation == 1);
+        CHECK(bank[5].size == length && !memcmp(bank[5].data, retained, (size_t)length));
+        CHECK(bank[4].size == HOOF_SLICE_WIRE && !memcmp(bank[4].data, prior, sizeof prior));
+    }
+    /* A short record that identifies itself as Hoof is recoverable from A. */
+    memcpy(bank[5].data, prior, 17);
+    bank[5].size = 17;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_LOADED && loaded.world.generation == 1);
+    CHECK(hoof_slice_act(&live, HOOF_ACT_KIT, live.world.campaign.serial + 1));
+    CHECK(hoof_platform_save(&live) && live.world.generation == 2);
+    CHECK(bank[4].size == HOOF_SLICE_WIRE && bank[5].size == HOOF_SLICE_WIRE);
+    bank[5].data[HOOF_SLICE_WIRE - 1] ^= 1;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_LOADED && loaded.world.generation == 1 && !loaded.flags);
+    bank[5].data[HOOF_SLICE_WIRE - 1] ^= 1;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_LOADED && loaded.flags == live.flags);
+    fail_write_after = writes + 1;
+    CHECK(!hoof_platform_save(&live) && live.world.generation == 2);
+    fail_write_after = -1;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_LOADED && loaded.world.generation == 2);
+    fail_read_bank = 5;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_IO);
+    CHECK(!hoof_platform_save(&live));
+    fail_read_bank = -1;
+    bank[5].data[HOOF_SLICE_WIRE - 1] ^= 1;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_CORRUPT);
+    card_present = 0;
+    CHECK(hoof_platform_load(&loaded) == HOOF_SAVE_IO);
+    card_present = 1;
+    CHECK(ps2_memcard_init());
+    for (int i = 0; i < 4; ++i) {
+        CHECK(bank[i].live && bank[i].size == 1 && bank[i].data[0] == 0xa0 + i);
+        bank[i].live = bank[i].size = 0;
+    }
+}
+#endif
+
 int main(void)
 {
     static uint8_t a[6000],b[6000],c[6000],out[6000];
     uint32_t size=0;
     int i;
+#ifdef DOOMO_HOOF_SLICE
+    test_hoof_banks();
+#endif
     for(i=0;i<6000;i++){
         a[i]=(uint8_t)(i*3+7);
         b[i]=(uint8_t)(i*5+11);

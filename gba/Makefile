@@ -179,7 +179,7 @@ CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 # over the core's weak stubs, and the core's strong definitions win over both.
 ALL_OBJS  := $(GBA_OBJS) $(CORE_OBJS)
 ifeq ($(VARIANT),hoof)
-HOOF_SRCS := $(addprefix slice/,game.c slice.c slice_save.c gba_save.c) \
+HOOF_SRCS := $(addprefix slice/,game.c park_view.c slice.c slice_save.c gba_save.c) \
              $(addprefix prototype/,aging.c campaign.c control.c household.c life_ledger.c \
                        research.c resident.c successors.c traits.c vice.c world.c world_actions.c)
 ALL_OBJS += $(addprefix $(OBJ)/sequel/,$(HOOF_SRCS:.c=.o))

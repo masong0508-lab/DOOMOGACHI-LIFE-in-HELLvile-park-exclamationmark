@@ -151,6 +151,30 @@ $(BUILD)/dcroom_test: corelib $(DC2D_OBJS) $(TEE_OBJS) $(BUILD)/test_dc_room.o
 $(BUILD)/dcv3d_test: corelib $(DC2D_OBJS) $(TEE_OBJS) $(BUILD)/test_dc_v3d.o
 	$(CC) $(LDFLAGS) -o $@ $(CORE_OBJS) $(NATIVE_OBJS) $(DC2D_OBJS) $(TEE_OBJS) $(BUILD)/test_dc_v3d.o -lm
 
+# The same Hoof gameplay, district, input map, frame presentation and VMS
+# adapter as the KOS disc. Each invocation below is a fresh process.
+include $(ROOT)/dc/hoof/sources.mk
+HOOF_PORT_SRCS := $(ROOT)/dc/hoof/card.c $(ROOT)/dc/hoof/frame.c $(ROOT)/dc/src/vms.c \
+                  $(ROOT)/dc/src/save_icon.c $(ROOT)/dc/src/padmap.c $(HERE)/test_hoof_dc.c
+HOOF_OBJS := $(patsubst $(ROOT)/%.c,$(BUILD)/hoof/%.o,$(HOOF_GAME_SRCS) $(HOOF_PORT_SRCS))
+$(BUILD)/hoof/%.o: $(ROOT)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(ROOT)/dc/hoof -I$(ROOT)/sequel/slice -c $< -o $@
+
+$(BUILD)/hoof_dc_test: corelib $(DC2D_OBJS) $(TEE_OBJS) $(HOOF_OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(CORE_OBJS) $(NATIVE_OBJS) $(DC2D_OBJS) $(TEE_OBJS) $(HOOF_OBJS) -lm
+
+.PHONY: hoof-test
+hoof-test: $(BUILD)/hoof_dc_test
+	@mkdir -p $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test guest $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test retry $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test collect $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test finish $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test verify $(BUILD)/shots/hoof
+
+-include $(HOOF_OBJS:.o=.d)
+
 v3d-test: $(BUILD)/dcv3d_test
 	$(BUILD)/dcv3d_test
 

@@ -1,0 +1,28 @@
+# A fresh Flycast process uses the first boot's VMU and district position.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: enter sample
+expect-log Hoof: state gen=1 actor=0 flags=0f
+press B
+expect-log Hoof: notebook
+shot resumed-notebook
+press B
+hold DOWN 112
+hold RIGHT 32
+press A
+expect-log Hoof: deliver ok
+hold LEFT 256
+press L
+expect-log Hoof: switch ok
+hold RIGHT 256
+press A
+expect-log Hoof: compare ok
+press A
+expect-log Hoof: seal ok
+press A
+expect-log Hoof: report ok
+shot completed-report
+press START
+expect-log Hoof: state gen=2 actor=1 flags=ff
+expect-log Hoof: record site=3 collector=0 custodian=4294967295 analyst=1

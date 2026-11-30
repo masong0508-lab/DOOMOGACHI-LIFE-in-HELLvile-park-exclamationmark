@@ -25,9 +25,8 @@ STATE = re.compile(
     r"x=(\d+) y=(\d+) survey=(\d+) archive=(\d+) stock=(\d+)")
 RECORD = re.compile(
     r"Hoof: record site=(\d+) collector=(\d+) custodian=(\d+) analyst=(\d+)")
-COLLECT = """press A
-expect-log Hoof: kit ok
-hold RIGHT 112
+PACK = "press A\nexpect-log Hoof: kit ok\n"
+AVENUE = """hold RIGHT 112
 shot avenue
 fps start
 hold RIGHT 96
@@ -37,7 +36,20 @@ fps start
 hold UP 128
 expect-fps 29 walk-north
 expect-logic 29
-shot rim
+"""
+GRAVEL = """hold RIGHT 48
+fps start
+hold UP 80
+expect-fps 29 gravel-north
+expect-logic 29
+shot gravel
+fps start
+hold RIGHT 160
+expect-fps 29 gravel-east
+expect-logic 29
+hold UP 48
+"""
+COLLECT = """shot rim
 press A
 expect-log Hoof: edge ok
 hold RIGHT 32
@@ -47,9 +59,11 @@ hold DOWN 16
 hold LEFT 16
 press A
 expect-log Hoof: collect ok
+shot sample
 """
 DELIVER = """hold DOWN 112
 hold RIGHT 32
+shot lab
 press A
 expect-log Hoof: deliver ok
 """
@@ -179,12 +193,22 @@ def main():
     path = journey.out / "journey.sav"
     erased = b"\xff" * FLASH_SIZE
     path.write_bytes(erased)
-    cold = journey.run("fresh-no-autosave", path, "shot home\npress B\nshot notebook\n", 0)
+    cold = journey.run("fresh-no-autosave", path,
+        "shot home\npress SELECT\nshot overview\npress B\npress B\n"
+        "press SELECT\nshot home-again\npress B\nshot notebook\n", 0)
+    require(len(cold) == 3 and cold[0] == cold[1] == cold[2],
+            "opening the overview and returning must preserve coordinates and fieldwork")
+    cold_shots = journey.out / "fresh-no-autosave"
+    start_frame = (cold_shots / "home.png").read_bytes()
+    require(start_frame == (cold_shots / "home-again.png").read_bytes(),
+            "returning from the overview must restore the same field view")
+    require(start_frame != (cold_shots / "overview.png").read_bytes(),
+            "SELECT must display the overview")
     expect(cold[-1], generation=0, actor=0, flags=0, survey=0, archive=0, stock=0,
            collector=NONE, custodian=NONE, analyst=NONE)
     require(path.read_bytes() == erased, "entering the game must not auto-write flash")
 
-    collected = journey.run("collect", path, "shot home\n" + COLLECT +
+    collected = journey.run("collect", path, "shot home\n" + PACK + AVENUE + COLLECT +
         "press A\nexpect-log Hoof: collect rejected\npress L\nexpect-log Hoof: switch rejected\n"
         "press B\nshot notebook\npress B\npress START\nexpect-log Hoof: save ok\n", 0)[-1]
     expect(collected, generation=1, actor=0, flags=0x0F, survey=60, archive=0, stock=8,
@@ -224,7 +248,7 @@ def main():
 
     founder_path = journey.out / "founder.sav"
     founder_path.write_bytes(erased)
-    founder = journey.run("founder-complete", founder_path, COLLECT + DELIVER + ANALYZE +
+    founder = journey.run("founder-complete", founder_path, PACK + GRAVEL + COLLECT + DELIVER + ANALYZE +
                           "press START\nexpect-log Hoof: save ok\n", 0)[-1]
     expect(founder, generation=1, actor=0, flags=0xFF, survey=60, archive=80, stock=0,
            site=3, collector=0, custodian=NONE, analyst=0)

@@ -38,7 +38,12 @@ addr=$(echo "$mb" | cut -d' ' -f1); msize=$(echo "$mb" | cut -d' ' -f2)
 alias=$(echo "$syms" | awk '$NF == "dc_mailbox" { print $1 }')
 [ "$alias" = "$addr" ] || fail "no dc_mailbox alias at 0x$addr (got '${alias}')"
 # DC5: the sound is the platform's own (audio.c), not the core's silent stubs
-for s in _main _doomo_init _doomo_frame _plat_init_hw _plat_tone _plat_sample _dc_audio_frame _dcsnd_render; do
+case ${3:-first} in
+    first) entry="_doomo_init _doomo_frame _plat_tone _plat_sample" ;;
+    hoof) entry="_dc_hoof_run _hoof_game_init _hoof_game_frame _hoof_park_view _dc_hoof_load _dc_hoof_save" ;;
+    *) fail "unknown game: $3" ;;
+esac
+for s in _main _plat_init_hw _dc_audio_frame _dcsnd_render $entry; do
     echo "$syms" | awk -v s=$s '$NF == s && ($3 == "T" || $(NF-1) == "T") { f = 1 } END { exit !f }' || fail "$s is not linked"
 done
 printf 'check-elf: ok: dc_mailbox at 0x%s (RAM offset 0x%06x, %d B)\n' "$addr" $((0x$addr & 0xFFFFFF)) $((0x$msize))

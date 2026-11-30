@@ -4,6 +4,7 @@
 #   make -C dc disc       build/doomogachi.cdi (self-booting disc image), plus
 #                         build/1ST_READ.BIN and build/IP.BIN
 #   make -C dc all-disc   both of the above
+#   make -C dc hoof       build/hoof/hoof.elf and its independent self-booting hoof.cdi
 #   make -C dc test       the ELF + disc, the symbol checks (check-elf), and
 #                         the Flycast harness scripts when dc/harness exists
 #   make -C dc check-elf  checks on the linked ELF only (no emulator)
@@ -143,6 +144,31 @@ DC_OBJS   := $(call dc_obj,$(DC_SRCS))
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 ALL_OBJS  := $(DC_OBJS) $(CORE_OBJS)
 
+# The sequel uses the same PVR and Maple drivers with its own main loop,
+# VMU files, boot metadata and output directory.
+ifeq ($(HOOF_SLICE),1)
+include $(DC)/hoof/sources.mk
+BUILD := $(DC)/build/hoof
+OBJ := $(BUILD)/obj
+ELF := $(BUILD)/hoof.elf
+MAP := $(BUILD)/hoof.map
+CDI := $(BUILD)/hoof.cdi
+CFLAGS := $(filter-out -DDOOMO_HAS_TALK=1 -DDOOMO_TALK_DEBUG=1,$(CFLAGS)) \
+          -DDOOMO_HOOF_SLICE=1 -I$(ROOT)/sequel/slice -I$(DC)/hoof
+LDFLAGS := -Wl,-Map,$(MAP)
+# Hoof has its own VMU access and never mounts the first game's files.
+DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
+CORE_OBJS := $(call core_obj,$(CORE_SRCS))
+ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
+$(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+endif
+
+.PHONY: hoof
+hoof:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 all-disc
+
 .PHONY: all elf disc all-disc test check-elf check-packdisc check-talkdisc talk-test talk-speed host-test harness-test ui-compare bone-test vmu-test disc-test audio-test ow-test room-test v3d-test family-test family-test2 sizes clean
 .DEFAULT_GOAL := all
 
@@ -210,16 +236,22 @@ $(INTRO_DMV): $(INTRO_SRC) $(DC)/tools/mkfmv.py
 	@mkdir -p $(BUILD)
 	$(PYTHON) -I $(DC)/tools/mkfmv.py $(INTRO_SRC) $@
 
+ifeq ($(HOOF_SLICE),1)
+$(CDI): $(ELF) $(DC)/hoof/ip.txt $(DC)/tools/mkcdi.sh
+	sh $(DC)/tools/mkcdi.sh $(ELF) $(DC)/hoof/ip.txt $(BUILD)/disc $(CDI)
+else
 $(CDI): $(ELF) $(DC)/ip.txt $(DC)/tools/mkcdi.sh $(DC)/tools/talkpack.py $(PACKSTAMP) $(INTRO_FILE) $(TALK_BIN)
 	@if [ -n "$(strip $(PACK))" ]; then $(PYTHON) -I $(ROOT)/tools/mpack/mpack.py validate "$(strip $(PACK))" --port dc || exit 1; fi
 	sh $(DC)/tools/mkcdi.sh $(ELF) $(DC)/ip.txt $(BUILD)/disc $(CDI) "$(strip $(PACK))" "$(INTRO_FILE)" $(TALK_DIR)
+
+endif
 
 # ---- checks ------------------------------------------------------------------------
 sizes: $(ELF)
 	@sh $(DC)/tools/elfsize.sh $(ELF) $(SIZE) $(NM)
 
 check-elf: $(ELF)
-	@sh $(DC)/tools/check_elf.sh $(ELF) $(NM)
+	@sh $(DC)/tools/check_elf.sh $(ELF) $(NM) $(if $(filter 1,$(HOOF_SLICE)),hoof,first)
 
 # The Flycast harness (DC1) lives in dc/harness. When its Makefile is in
 # the tree, harness-test runs its self-test (no emulator); when the Flycast
@@ -236,6 +268,27 @@ DCRUN   := $(HARNESS)/build/dcrun
 SHOTS   := $(BUILD)/shots
 ELF_RUN := $(BUILD)/doomogachi-nodebug.elf
 RUNNER  := $(ROOT)/core/build/runner
+.PHONY: hoof-flycast
+ifeq ($(HOOF_SLICE),1)
+$(BUILD)/hoof.nm: $(ELF)
+	$(NM) $(ELF) >$@
+
+hoof-flycast: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-flycast requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/field.txt --shots $(SHOTS) --timeout 300
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/continue.txt --shots $(SHOTS) --timeout 300
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
+	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
+	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300
+	$(PYTHON) $(DC)/hoof/check_flycast.py $(BUILD)
+else
+hoof-flycast:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 hoof-flycast
+endif
+
 harness-test: $(ELF) $(CDI) $(ELF_RUN)
 	@if [ ! -f $(HARNESS)/Makefile ]; then \
 	    echo "note: dc/harness (the Flycast harness, DC1) is not in this tree: boot scripts skipped"; exit 0; \

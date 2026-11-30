@@ -17,6 +17,9 @@
 #include "doomo/doomo.h"
 #include "padmap.h"
 #include "game2d.h"
+#ifdef DOOMO_HOOF_SLICE
+#include "../../sequel/slice/game.h"
+#endif
 #if defined(PS2_CADENCE)
 #include <timer.h>
 #include "cadence.h"
@@ -278,18 +281,28 @@ int main(void)
     if(!ps2_memcard_init())
         printf("PS2: no ready formatted memory card in slot 1; saves unavailable\n");
     show_boot_stage(gs,2);
+#ifndef DOOMO_HOOF_SLICE
     ps2_talk_disc_init();
     (void)ps2_audio_init();
+#endif
     pad_open=init_pad();
     show_boot_stage(gs,3);
     if(!ps2_game2d_init(gs)){printf("PS2 GS texture memory exhausted\n");return 2;}
+#ifdef DOOMO_HOOF_SLICE
+    hoof_game_init();
+#else
     doomo_init();
+#endif
     show_boot_stage(gs,4);
     /* PS2 follows the familiar Cross/Circle/Square/Triangle help
      * labels until a dedicated PS2 glyph-label profile is added. */
     input_set_pad(PAD_PS1);
     input_set_feel(1);
+#ifdef DOOMO_HOOF_SLICE
+    printf("PS2 Hoof: field study ready\n");
+#else
     printf("PS2 shared-core prototype: doomo_init complete, 30Hz logic\n");
+#endif
 #if defined(PS2_CADENCE)
     cadence_start();
 #endif
@@ -308,7 +321,11 @@ int main(void)
             buttons=read_pad();
 #endif
             plat_begin_frame();
+#ifdef DOOMO_HOOF_SLICE
+            hoof_game_frame(buttons);
+#else
             doomo_frame(buttons);
+#endif
 #if defined(PS2_SCRIPTED_STORY_PROBE)
             if(buttons){
                 const DoomoScene *s=scene_top();
@@ -319,7 +336,9 @@ int main(void)
 #endif
             plat_end_frame();
             CADENCE_MARK(PS2_CADENCE_AUDIO);
+#ifndef DOOMO_HOOF_SLICE
             ps2_audio_frame();
+#endif
             CADENCE_MARK(PS2_CADENCE_PREPARE);
             ps2_game2d_present(gs,1);
 #if !defined(PS2_CADENCE)

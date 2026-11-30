@@ -1,0 +1,39 @@
+# Hoof field study on PlayStation
+
+This standalone NTSC disc plays the two-resident field study in the shared sequel model. Walk from the house to the footprint, collect a specimen, deliver it to the lab and file the report as either resident. The 240×160 field and notebook are centered on a 320×240 display.
+
+| Controller | In the field |
+| --- | --- |
+| D-pad or left analog stick | Walk |
+| Cross (A) | Interact or confirm |
+| Circle (B) | Open or close the notebook |
+| Select | Toggle the perspective field and map overview |
+| L1 | Switch residents at home |
+| R1 | Rest at home |
+| Start | Save |
+
+The disc uses slot 1. Two alternating files, `BASLUS-HOOFA` and `BASLUS-HOOFB`, use one 8 KiB block each. Each file contains a BIOS title and icon, an ownership marker and a checksummed 512-byte field record. A save completes after the game reads it back. If the newest record fails its checksum, the next boot can use the older generation. An unreadable card offers Cross to retry or Circle to play in memory. Saves stay disabled for the whole guest session. Both corrupt records or a foreign file at either Hoof filename keep the title in recovery. The study uses its own slots and does not import a first-game household.
+
+## Build and check
+
+Use the PSn00bSDK install and MIPS cross compiler described in the [PS1 build instructions](../../../ps1/README.md). From the repository root run
+
+```sh
+cmake -S sequel/ports/ps1 -B sequel/ports/ps1/build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$PSN00BSDK_LIBS/cmake/sdk.cmake" \
+  -DPSN00BSDK_TARGET=mipsel-linux-gnu -DCMAKE_BUILD_TYPE=Release
+cmake --build sequel/ports/ps1/build --target hoof_disc
+python3 sequel/ports/ps1/check_disc.py sequel/ports/ps1/build
+```
+
+Open `hoof.cue` with its sibling `hoof.bin` in a PS1 emulator. The `hoof-field-study-ps1` CI artifact also includes the matching `hoof.exe`, symbol map and checksums. The linker checks static memory headroom and the instruction scanner checks the R3000 instruction set.
+
+With PCSX-Redux, OpenBIOS and Xvfb installed, the following command boots the disc with scripted controller input. It uses an empty output directory for its test-only card images and screenshots.
+
+```sh
+python3 sequel/ports/ps1/test_card.py \
+  --build sequel/ports/ps1/build --out /tmp/hoof-ps1-journey \
+  --emu /opt/ps1emu/pcsx-redux --bios /opt/ps1emu/openbios.bin
+```
+
+The journey follows the founder through collection and delivery, switches at home, files the report as the second resident, and compares live state across boots. It checks both card blocks, a damaged newest record, two interrupted bank-allocation boundaries, foreign file ownership, an unreadable directory with guest play, and preservation of a synthetic first-game slot. A physical console, physical card removal during a write and PAL timing remain unverified.

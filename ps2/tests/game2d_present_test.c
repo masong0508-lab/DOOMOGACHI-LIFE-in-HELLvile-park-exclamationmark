@@ -23,7 +23,7 @@ static struct { int x0, y0, x1, y1; u64 color; } rects[2], picture;
 u32 gsKit_vram_alloc(GSGLOBAL *gs, u32 size, int type)
 {
     (void)gs;
-    CHECK(size == 153600 && type == GSKIT_ALLOC_USERBUFFER);
+    CHECK(size == PS2_GAME_W * PS2_GAME_H * 2 && type == GSKIT_ALLOC_USERBUFFER);
     return 8192;
 }
 
@@ -74,7 +74,7 @@ void gsKit_prim_sprite_texture(GSGLOBAL *gs, GSTEXTURE *texture,
     (void)gs;
     (void)z;
     CHECK(texture->Filter == GS_FILTER_NEAREST);
-    CHECK(u0 == 0 && v0 == 0 && u1 == 320 && v1 == 240);
+    CHECK(u0 == 0 && v0 == 0 && u1 == PS2_GAME_W && v1 == PS2_GAME_H);
     picture.x0 = (int)x0;
     picture.y0 = (int)y0;
     picture.x1 = (int)x1;
@@ -83,14 +83,14 @@ void gsKit_prim_sprite_texture(GSGLOBAL *gs, GSTEXTURE *texture,
     pictures++;
 }
 
-static void present(GSGLOBAL *gs, int logic_frame, int left, int right)
+static void present(GSGLOBAL *gs, int logic_frame, int left, int right, int top)
 {
     const u64 matte = GS_SETREG_RGBAQ(12, 9, 20, 0x80, 0);
     clears = fills = pictures = 0;
     ps2_game2d_present(gs, logic_frame);
     CHECK(clears == 0);
     CHECK(pictures == 1 && picture.x0 == left && picture.x1 == right);
-    CHECK(picture.y0 == 0 && picture.y1 == gs->Height);
+    CHECK(picture.y0 == top && picture.y1 == gs->Height - top);
     CHECK(picture.color == GS_SETREG_RGBAQ(0x80, 0x80, 0x80, 0x80, 0));
     if (left > 0) {
         CHECK(fills == 2);
@@ -98,10 +98,16 @@ static void present(GSGLOBAL *gs, int logic_frame, int left, int right)
         CHECK(rects[1].x0 == right && rects[1].x1 == gs->Width);
         CHECK(rects[0].y0 == 0 && rects[0].y1 == gs->Height && rects[0].color == matte);
         CHECK(rects[1].y0 == 0 && rects[1].y1 == gs->Height && rects[1].color == matte);
+    } else if (top > 0) {
+        CHECK(fills == 2);
+        CHECK(rects[0].y0 == 0 && rects[0].y1 == top);
+        CHECK(rects[1].y0 == gs->Height - top && rects[1].y1 == gs->Height);
+        CHECK(rects[0].x0 == 0 && rects[0].x1 == gs->Width && rects[0].color == matte);
+        CHECK(rects[1].x0 == 0 && rects[1].x1 == gs->Width && rects[1].color == matte);
     } else CHECK(fills == 0);
 }
 
-static void test_mode(int height, int left, int right)
+static void test_mode(int height, int left, int right, int top)
 {
     GSGLOBAL gs = { 640, height };
     uploads = 0;
@@ -109,18 +115,18 @@ static void test_mode(int height, int left, int right)
     plat_begin_frame();
     plat_clear(11);
     plat_end_frame();
-    present(&gs, 1, left, right);
+    present(&gs, 1, left, right, top);
     CHECK(uploads == 1 && uploaded == 0xA21F);
 
-    present(&gs, 1, left, right);
+    present(&gs, 1, left, right, top);
     CHECK(uploads == 1);
 
     plat_clear(0);
     if (height == 448) {
-        present(&gs, 0, left, right);
+        present(&gs, 0, left, right, top);
         CHECK(uploads == 1 && uploaded == 0xA21F);
     }
-    present(&gs, 1, left, right);
+    present(&gs, 1, left, right, top);
     CHECK(uploads == 2 && uploaded == 0x8000);
 }
 
@@ -137,13 +143,13 @@ static void test_shadow_samples(void)
         plat_clear(backgrounds[i]);
         plat_image(10, 10, &sprite, 1, IMG_SHADOW, 0);
         fb = ps2_indexed_fb;
-        CHECK(fb[10 * 320 + 10] == 6);                 /* Foreground. */
-        CHECK(fb[11 * 320 + 11] == 2);                 /* Foreground wins over shadow. */
-        CHECK(fb[11 * 320 + 13] == shaded[i]);         /* Shadow shades the background. */
-        CHECK(fb[12 * 320 + 12] == shaded[i]);
-        CHECK(fb[11 * 320 + 12] == backgrounds[i]);    /* Transparent shadow texel. */
-        CHECK(fb[12 * 320 + 11] == backgrounds[i]);
-        CHECK(fb[10 * 320 + 11] == backgrounds[i]);    /* Transparent foreground. */
+        CHECK(fb[10 * PS2_GAME_W + 10] == 6);                 /* Foreground. */
+        CHECK(fb[11 * PS2_GAME_W + 11] == 2);                 /* Foreground wins over shadow. */
+        CHECK(fb[11 * PS2_GAME_W + 13] == shaded[i]);         /* Shadow shades the background. */
+        CHECK(fb[12 * PS2_GAME_W + 12] == shaded[i]);
+        CHECK(fb[11 * PS2_GAME_W + 12] == backgrounds[i]);    /* Transparent shadow texel. */
+        CHECK(fb[12 * PS2_GAME_W + 11] == backgrounds[i]);
+        CHECK(fb[10 * PS2_GAME_W + 11] == backgrounds[i]);    /* Transparent foreground. */
     }
 }
 
@@ -178,7 +184,7 @@ static void test_image_matrix(void)
 {
     static const struct { int x, y; } positions[] = {
         { 13, 21 }, { 0, 0 }, { -2, 17 }, { 12, -1 },
-        { 319, 239 }, { 315, 235 }, { -20, -20 }, { 320, 240 }, { -4, -4 }
+        { PS2_GAME_W - 1, PS2_GAME_H - 1 }, { PS2_GAME_W - 5, PS2_GAME_H - 5 }, { -20, -20 }, { PS2_GAME_W, PS2_GAME_H }, { -4, -4 }
     };
     int requested_scale, bits, x, y;
     unsigned p;
@@ -189,19 +195,19 @@ static void test_image_matrix(void)
                         (bits & 4 ? IMG_SILHOUETTE : 0);
             int ok = 1;
             uint8_t *fb = ps2_indexed_fb;
-            for (y = 0; y < 240; ++y) for (x = 0; x < 320; ++x)
-                fb[y * 320 + x] = background(x, y);
+            for (y = 0; y < PS2_GAME_H; ++y) for (x = 0; x < PS2_GAME_W; ++x)
+                fb[y * PS2_GAME_W + x] = background(x, y);
             plat_image(positions[p].x, positions[p].y, &sprite, requested_scale, flags, 11);
-            for (y = 0; y < 240 && ok; ++y) for (x = 0; x < 320; ++x) {
+            for (y = 0; y < PS2_GAME_H && ok; ++y) for (x = 0; x < PS2_GAME_W; ++x) {
                 uint8_t want = background(x, y);
                 uint8_t foreground = sample(x, y, positions[p].x, positions[p].y, scale, bits & 1);
                 if ((bits & 2) && sample(x, y, positions[p].x + scale,
                                         positions[p].y + scale, scale, bits & 1)) want = shade(want);
                 if (foreground) want = bits & 4 ? 11 : foreground;
                 ++pixel_checks;
-                if (fb[y * 320 + x] != want) {
+                if (fb[y * PS2_GAME_W + x] != want) {
                     fprintf(stderr, "image scale=%d flags=%d pos=%u pixel=%d,%d got=%u want=%u\n",
-                            requested_scale, flags, p, x, y, fb[y * 320 + x], want);
+                            requested_scale, flags, p, x, y, fb[y * PS2_GAME_W + x], want);
                     ok = 0; break;
                 }
             }
@@ -212,8 +218,13 @@ static void test_image_matrix(void)
 
 int main(void)
 {
-    test_mode(448, 22, 618);
-    test_mode(480, 0, 640);
+#ifdef DOOMO_HOOF_SLICE
+    test_mode(448, 0, 640, 11);
+    test_mode(480, 0, 640, 27);
+#else
+    test_mode(448, 22, 618, 0);
+    test_mode(480, 0, 640, 0);
+#endif
     test_shadow_samples();
     test_image_matrix();
     printf("PS2 presentation and images: %d checks, %u cases, %u pixels, %d failures\n",

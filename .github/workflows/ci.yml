@@ -506,6 +506,28 @@ jobs:
           awk '/^elf2exe: -?[0-9]+ B left below the stack top / { headroom = $2 }
             END { if (headroom < 73728) { print "PS1 full game needs 73728 B below the stack top"; exit 1 } }' build/disc.log
 
+      - name: Build and verify the standalone Hoof field study disc
+        run: |
+          cmake -S sequel/ports/ps1 -B sequel/ports/ps1/build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PSN00BSDK_LIBS/cmake/sdk.cmake" \
+            -DPSN00BSDK_TARGET=mipsel-linux-gnu -DCMAKE_BUILD_TYPE=Release
+          cmake --build sequel/ports/ps1/build --target hoof_disc
+          python3 sequel/ports/ps1/check_disc.py sequel/ports/ps1/build
+          cd sequel/ports/ps1/build
+          sha256sum hoof.bin hoof.cue hoof.exe hoof.map > SHA256SUMS.txt
+
+      - name: Upload the standalone Hoof PS1 disc
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-field-study-ps1
+          path: |
+            sequel/ports/ps1/build/hoof.bin
+            sequel/ports/ps1/build/hoof.cue
+            sequel/ports/ps1/build/hoof.exe
+            sequel/ports/ps1/build/hoof.map
+            sequel/ports/ps1/build/SHA256SUMS.txt
+          if-no-files-found: error
+
       # The margin below the stack top and where the 2 MB go, in the job summary (docs/PS1.md "RAM
       # headroom 2026-11-12"). elf2exe.py already printed a WARNING annotation under the 72 KB plan
       # gate and failed the build under 64 KB; this table says what to shrink.
@@ -574,6 +596,48 @@ jobs:
           if-no-files-found: error
 
   # --------------------------------------------------------------------------
+  hoof-ps1-journey:
+    name: Hoof PS1 disc controller and card journey
+    runs-on: ubuntu-24.04
+    needs: ps1
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hoof-field-study-ps1
+          path: sequel/ports/ps1/build
+      - name: Install emulator display dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update -q
+          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+            xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64
+      - name: Extract the pinned PCSX-Redux and OpenBIOS build
+        working-directory: ${{ runner.temp }}
+        run: |
+          # Official Linux build 516 matches the source pin in tools/dev_setup.sh.
+          curl --fail --location --retry 4 -o redux.zip \
+            https://distrib.app/storage/assets/256/558/d13/12a9a9eb558aa9c290143a8c01c1041f50b588dcf311d5557c03c7c/PCSX-Redux-ee9be68d-linux-x86_64.zip
+          echo '9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14  redux.zip' | sha256sum -c
+          unzip -q redux.zip
+          chmod +x PCSX-Redux-HEAD-x86_64.AppImage
+          ./PCSX-Redux-HEAD-x86_64.AppImage --appimage-extract >/dev/null
+          echo '{}' > squashfs-root/usr/bin/pcsx.json
+      - name: Boot the disc and verify controller input and both card banks
+        run: |
+          cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
+          emu="$RUNNER_TEMP/squashfs-root/usr"
+          python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
+            --out sequel/ports/ps1/build/journey --emu "$emu/bin/pcsx-redux" \
+            --bios "$emu/share/pcsx-redux/resources/openbios.bin"
+      - name: Upload controller scripts, card images and displayed frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-ps1-journey
+          path: sequel/ports/ps1/build/journey
+          if-no-files-found: ignore
+
   # The trailer only re-renders when something it is built from changed (or on
   # a manual run). Plain git, no third-party path-filter action.
   changes:

@@ -32,6 +32,9 @@
 #include "doomo/talk.h"
 #include "doomo/input.h"
 #include "doomo/palette.h"
+#ifdef DOOMO_HOOF_SLICE
+#include "hoof_dc.h"
+#endif
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 
@@ -103,7 +106,9 @@ void plat_end_frame(void)
     uint64_t next;
     dc_frames++;
     dc_mailbox.ticks = dc_frames;
+#ifndef DOOMO_HOOF_SLICE
     dc_busy_end();                      /* S2-10: a save / load / build card ends with its tick */
+#endif
     dc_audio_frame();                   /* DC5: this tick's sound, queued */
     if (scene_open) {
         uint32_t w;
@@ -146,10 +151,12 @@ void plat_end_frame(void)
     }
     /* wait for the next tick's slot; the vblank wait keeps the CPU idle */
     next = logic_base_us + (uint64_t)dc_frames * DC_TICK_US;
+#ifndef DOOMO_HOOF_SLICE
     {   /* TD1: one slice of the Talk bank's disc read, if the slot has the time (talkdisc.c) */
         uint64_t now = timer_us_gettime64();
         dc_talk_pump(now + 2000u < next ? (uint32_t)(next - now - 2000u) : 0u);
     }
+#endif
     while (timer_us_gettime64() + 2000u < next)
         vid_waitvbl();
     while (timer_us_gettime64() < next) {}
@@ -168,8 +175,12 @@ void plat_init_hw(void)
     vblank_handler_add(on_vblank, NULL);
     video_init();
     dc2d_init();                        /* palettes, font pages, texture cache */
+#ifdef DOOMO_HOOF_SLICE
+    dc_log("UNIVERSE'S HOOF DC: boot ok");
+#else
     dc2d_text_hd_fn(talk_text_hd);      /* DC10B: HD glyphs while the Talk screen is open */
     dc_log("DOOMOGACHI DC: boot ok");
+#endif
 }
 
 int main(int argc, char **argv)
@@ -177,6 +188,9 @@ int main(int argc, char **argv)
     (void)argc; (void)argv;
     boot_us = timer_us_gettime64();
     plat_init_hw();
+#ifdef DOOMO_HOOF_SLICE
+    dc_hoof_run();
+#else
     dc_boot_egg();                      /* X8: hold A+B+X+Y+START at power-on */
     dc_vmu_init();                      /* DC4: learn the VMU once (vmusave.c) */
     dc_audio_init();                    /* DC5: the AICA stream (audio.c) */
@@ -198,5 +212,6 @@ int main(int argc, char **argv)
         plat_end_frame();
         dc_vmu_poll();                  /* DC4: a changed config record, written behind */
     }
+#endif
     return 0;
 }

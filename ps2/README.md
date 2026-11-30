@@ -10,6 +10,23 @@ It checks the ISO checksum, capture times and input schedule before comparing
 the frames. The full PCSX2 and physical-console walkthroughs remain open.
 [Play! controller evidence](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/44965048660)
 
+## Hoof field study
+
+With PS2SDK and gsKit configured, `make -C ps2 hoof` builds
+`ps2/build/hoof_ps2.elf`. `make -C ps2 hoof-disc` packages the same
+program for disc boot as `ps2/build/hoof_ps2.iso` using xorriso.
+`make -C ps2 test-hoof` runs the host GS presentation and card
+transport tests with a native C compiler.
+
+Cross enters the district and performs the nearby activity. The D-pad or left
+stick walks, Select toggles the street view and overhead map, and Circle opens
+the notebook. At home, L1 switches resident and R1 rests. Start saves to the
+first memory card. The two 512-byte field records live in
+`mc0:/HOOF/FIELDA` and `mc0:/HOOF/FIELDB`. The GS displays the 240×160
+field viewport at its original aspect ratio. The Play! controller check boots
+the shipping ISO, walks out of the home station, checks the field image, then
+cold-boots the same card and recovers the position and kit.
+
 ## Indexed sprite shadows, November 29, 2026
 
 `IMG_SHADOW` now shades the existing background through palette level 5,

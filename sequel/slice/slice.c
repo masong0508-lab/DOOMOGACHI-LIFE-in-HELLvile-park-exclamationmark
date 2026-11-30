@@ -2,7 +2,7 @@
 #include "../prototype/world_actions.h"
 #include <string.h>
 
-enum { CELL = 64, KIT_STOCK = 14, WORK = 20 };
+enum { KIT_STOCK = 14, WORK = 20 };
 static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "########################",
     "#...................~~~#",
@@ -12,11 +12,11 @@ static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "#~~....###.....,E,O,,..#",
     "#......###.....,=S,,,..#",
     "#..............,=,=,,..#",
-    "#...............=.=....#",
-    "#........##.....=.=....#",
-    "#........##.....=.=....#",
-    "#.###...........=.=###.#",
-    "#.###...........=.=###.#",
+    "#.....::::::::::=.=....#",
+    "#.....:..##.....=.=....#",
+    "#.....:..##.....=.=....#",
+    "#.###.:.........=.=###.#",
+    "#.###.:.........=.=###.#",
     "#==H===============L===#",
     "#......................#",
     "#......~~~~............#",
@@ -33,11 +33,35 @@ char hoof_slice_tile(unsigned x, unsigned y)
     return district[y][x];
 }
 
+int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
+{
+    if ((unsigned)place >= HOOF_PLACE_NONE || !x || !y) return 0;
+    *x = places[place][0];
+    *y = places[place][1];
+    return 1;
+}
+
+/* The footprint lies 32 units below the road. A two-cell, one-in-four
+ * grade joins the level observation floor to each of the four approaches. */
+int hoof_slice_ground(int x, int y)
+{
+    const int west = 14 * HOOF_SLICE_CELL, east = 22 * HOOF_SLICE_CELL;
+    const int north = 3 * HOOF_SLICE_CELL, south = 10 * HOOF_SLICE_CELL;
+    int inset;
+    if (x <= west || x >= east || y <= north || y >= south) return 0;
+    inset = x - west;
+    if (east - x < inset) inset = east - x;
+    if (y - north < inset) inset = y - north;
+    if (south - y < inset) inset = south - y;
+    if (inset > 2 * HOOF_SLICE_CELL) inset = 2 * HOOF_SLICE_CELL;
+    return -(inset / 4);
+}
+
 static int walkable(int x, int y)
 {
     char t;
     if (x < 0 || y < 0) return 0;
-    t = hoof_slice_tile((unsigned)x / CELL, (unsigned)y / CELL);
+    t = hoof_slice_tile((unsigned)x / HOOF_SLICE_CELL, (unsigned)y / HOOF_SLICE_CELL);
     return t != '#' && t != '~';
 }
 

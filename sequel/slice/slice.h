@@ -7,6 +7,7 @@
 #define HOOF_SLICE_WIRE 512u
 #define HOOF_SLICE_W 24u
 #define HOOF_SLICE_H 18u
+#define HOOF_SLICE_CELL 64
 
 typedef enum { HOOF_ACT_KIT, HOOF_ACT_EDGE, HOOF_ACT_SOIL,
     HOOF_ACT_COLLECT, HOOF_ACT_DELIVER, HOOF_ACT_COMPARE, HOOF_ACT_SEAL,
@@ -30,6 +31,9 @@ int hoof_slice_move(HoofSlice *s, int dx, int dy);
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
 HoofSlicePlace hoof_slice_near(const HoofSlice *s);
 char hoof_slice_tile(unsigned x, unsigned y);
+/* Shared world coordinates for interaction sites and the field camera. */
+int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y);
+int hoof_slice_ground(int x, int y);
 
 /* Exact size, non-overlapping buffers. Encoding does not advance live generation.
  * Decoding commits only after verifying the complete envelope and its joins. */

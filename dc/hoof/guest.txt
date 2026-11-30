@@ -1,0 +1,11 @@
+# A Maple keyboard has no VMU slot. Z and X map to A and B, P to START.
+wait 2
+expect-log Hoof: title load=-2
+shot missing-vmu
+key "z"
+key "x"
+expect-log Hoof: guest fieldwork
+key "z"
+expect-log Hoof: kit ok
+key "p"
+expect-log Hoof: save rejected

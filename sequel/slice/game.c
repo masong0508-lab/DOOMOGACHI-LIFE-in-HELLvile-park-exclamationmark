@@ -2,8 +2,9 @@
  * model as a host journey, and the renderer consumes its collision map. */
 #include "game.h"
 #include "slice.h"
+#include "park_view.h"
 #include "slice_save.h"
-#include "gba_plat.h"
+#include "hoof_platform.h"
 #include "doomo/input.h"
 #include "doomo/palette.h"
 #include "doomo/portrait.h"
@@ -20,11 +21,13 @@ enum Page { TITLE, FIELD, NOTEBOOK, FINISHED };
 static enum Page page;
 static HoofSlice game;
 static uint32_t previous;
-static int load_status, facing, stride, body_key = -1;
+static int load_status, facing, stride;
 static const char *notice;
 static unsigned notice_ticks;
-static uint8_t body_pixels[BODYSPR_W * BODYSPR_H];
-static DoomoImage body = { BODYSPR_W, BODYSPR_H, body_pixels, 0 };
+/* The two named residents have fixed looks. Build their walk cycles at
+ * startup so even the first step in a new direction draws in one frame. */
+static uint8_t body_pixels[HOOF_SLICE_PEOPLE * 4 * 4][BODYSPR_W * BODYSPR_H];
+static DoomoImage bodies[HOOF_SLICE_PEOPLE * 4 * 4];
 static const DoomoMapDef district = {
     .name = "United Park", .w = HOOF_SLICE_W, .h = HOOF_SLICE_H,
     .kind = MAP_OVERWORLD, .sky = SKY_PASTEL_DAY, .ambient = 15,
@@ -44,7 +47,7 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-static const int anchors[][2] = { {224,864}, {1056,352}, {1184,352}, {1120,416}, {1248,864} };
+static int overview;
 
 static uint32_t actor(void) { return game.world.campaign.life.actor; }
 
@@ -56,10 +59,10 @@ static const char *resident(uint32_t id)
 static void log_state(void)
 {
     const HoofResearch *r = &game.world.campaign.research;
-    gba_logf("Hoof: state gen=%u actor=%u flags=%02x x=%u y=%u survey=%u archive=%u stock=%u",
+    hoof_platform_logf("Hoof: state gen=%u actor=%u flags=%02x x=%u y=%u survey=%u archive=%u stock=%u",
              game.world.generation, actor(), (unsigned)game.flags, (unsigned)game.x, (unsigned)game.y,
              (unsigned)r->work[HOOF_SURVEY], (unsigned)r->work[HOOF_ARCHIVE], (unsigned)r->stock);
-    gba_logf("Hoof: record site=%u collector=%u custodian=%u analyst=%u",
+    hoof_platform_logf("Hoof: record site=%u collector=%u custodian=%u analyst=%u",
              game.site, game.collector, game.custodian, game.analyst);
 }
 
@@ -80,8 +83,7 @@ static int next_action(void)
 static void make_district(void)
 {
     unsigned x, y;
-    /* Assemble the live map in its existing engine buffer. There are no movers
-     * and no second 24x18 cell array in RAM. */
+    /* Assemble the overview in its existing engine cell buffer. */
     doomo_map.def = &district;
     doomo_map.w = district.w;
     doomo_map.h = district.h;
@@ -104,6 +106,8 @@ static void make_district(void)
                 c.floor_tex = TEX_WATER; c.flags = CELL_WATER;
             } else if (tile == ',' || tile == 'E' || tile == 'O' || tile == 'S') {
                 c.floor_tex = TEX_SAND;
+            } else if (tile == ':') {
+                c.floor_tex = TEX_COBBLE;
             } else if (tile == '=' || tile == 'H' || tile == 'L') {
                 c.floor_tex = TEX_PATH;
             } else if ((x * 7 + y * 13) % 11 == 0) {
@@ -138,11 +142,8 @@ static const uint8_t imprint_pixels[15][26] = {
 };
 static const DoomoImage imprint = {26, 15, &imprint_pixels[0][0], 1};
 
-static void update_body(void)
+static void prepare_resident(int id)
 {
-    int phase = (stride / 8) & 3;
-    int key = ((int)actor() * 4 + facing) * 4 + phase;
-    if (body_key == key) return;
     DoomoLook look = {
         .species = SPECIES_FOXKIN, .height = 8, .build = 8, .head_size = 9, .eye_style = EYE_ROUND,
         .eye_size = 8, .eye_height = 8, .eye_spacing = 8, .eye_count = 2, .eye_color = PAINT_JET,
@@ -150,14 +151,18 @@ static void update_body(void)
         .ears = EARS_FOX, .tail = TAIL_FOX, .top = TOP_HOODIE, .top_color = PAINT_TEAL,
         .bottom = BOTTOM_PANTS, .bottom_color = PAINT_NAVY
     };
-    if (actor() == 1) {
+    if (id == 1) {
         look.species = SPECIES_BUNNYKIN; look.ears = EARS_BUNNY; look.tail = TAIL_BUNNY;
         look.skin = SKIN_BROWN; look.hair_style = HAIR_BOB; look.hair_color = PAINT_CHARCOAL;
         look.top_color = PAINT_TANGERINE;
     }
-    bodyspr_render(&look, RES_ALIVE, facing, phase, body_pixels);
-    body.uid = doomo_image_new_uid();
-    body_key = key;
+    for (int dir = 0; dir < 4; ++dir) {
+        for (int phase = 0; phase < 4; ++phase) {
+            int key = (id * 4 + dir) * 4 + phase;
+            bodyspr_render(&look, RES_ALIVE, dir, phase, body_pixels[key]);
+            bodies[key] = (DoomoImage){BODYSPR_W, BODYSPR_H, body_pixels[key], doomo_image_new_uid()};
+        }
+    }
 }
 
 static void number(int x, int y, unsigned n, uint8_t color)
@@ -200,7 +205,7 @@ static void cover(void)
         plat_text(12, 141, "A Field    B Field    START Save", MINT);
     } else if (load_status < 0) {
         plat_text(12, 119, load_error(), PAPER);
-        plat_text(12, 141, "Storage protected.  A Retry", MINT);
+        plat_text(12, 141, load_status == HOOF_SAVE_IO ? "A Retry  B Play without saving" : "Storage protected.  A Retry", MINT);
     } else {
         plat_text(12, 119, "A strange track in the park soil.", PAPER);
         plat_text(12, 141, load_status ? "A Continue fieldwork" : "A Begin fieldwork", MINT);
@@ -254,35 +259,48 @@ static const char *direction(int a)
         { "NW", "N", "NE" }, { "W", "HERE", "E" }, { "SW", "S", "SE" }
     };
     int p = a < HOOF_ACT_DELIVER ? a : HOOF_PLACE_LAB;
-    int dx = anchors[p][0] - game.x, dy = anchors[p][1] - game.y;
+    int x, y;
+    hoof_slice_anchor((HoofSlicePlace)p, &x, &y);
+    int dx = x - game.x, dy = y - game.y;
     if (hoof_slice_near(&game) == (HoofSlicePlace)p) return "HERE";
     return compass[1 + (dy > 0) - (dy < 0)][1 + (dx > 0) - (dx < 0)];
+}
+
+static void field_map(const DoomoImage *body)
+{
+    int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
+    int cy = DOOMO_CLAMP((int)game.y, 224, HOOF_SLICE_H * 64 - 224);
+    DoomoOverworldView view = {
+        .map = &doomo_map, .cx = cx * FIX_ONE, .cy = cy * FIX_ONE, .daylight = 15,
+        .time = (uint16_t)hoof_platform_ticks()
+    };
+    int scrollx = (cx / 4 - 120) & ~1, scrolly = cy / 4 - 80;
+    hoof_ground_draw(&view);
+    /* The track and its three survey pegs lie on the ground, always behind
+     * the walker. The rim / soil markers flank the toes; sample is downhill. */
+    int west, east, rim_y;
+    hoof_slice_anchor(HOOF_PLACE_EDGE, &west, &rim_y);
+    hoof_slice_anchor(HOOF_PLACE_SOIL, &east, &rim_y);
+    plat_image((west + east) / 8 - scrollx - 13, rim_y / 4 - scrolly - 8, &imprint, 1, 0, 0);
+    for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i) {
+        int x, y;
+        hoof_slice_anchor((HoofSlicePlace)i, &x, &y);
+        int px = x / 4 - scrollx, py = y / 4 - scrolly;
+        plat_rect(px - 1, py - 4, 2, 5, INK);
+        plat_rect(px, py - 5, 4, 3, i == HOOF_PLACE_SAMPLE ? MINT : GOLD);
+    }
+    int px = game.x / 4 - scrollx, py = game.y / 4 - scrolly;
+    plat_rect(px - 4, py - 1, 8, 2, PAL_RAMP(RAMP_GRASS, 1));
+    plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, body, 1, 0, 0);
 }
 
 static void field(void)
 {
     int action = next_action();
     HoofSlicePlace p = hoof_slice_near(&game);
-    int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
-    int cy = DOOMO_CLAMP((int)game.y, 224, HOOF_SLICE_H * 64 - 224);
-    DoomoOverworldView view = {
-        .map = &doomo_map, .cx = cx * FIX_ONE, .cy = cy * FIX_ONE, .daylight = 15,
-        .time = (uint16_t)gba_frames
-    };
-    int scrollx = (cx / 4 - 120) & ~1, scrolly = cy / 4 - 80;
-    plat_overworld(&view);
-    /* The track and its three survey pegs lie on the ground, always behind
-     * the walker. The rim / soil markers flank the toes; sample is downhill. */
-    plat_image(1120 / 4 - scrollx - 13, 352 / 4 - scrolly - 8, &imprint, 1, 0, 0);
-    for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i) {
-        int px = anchors[i][0] / 4 - scrollx, py = anchors[i][1] / 4 - scrolly;
-        plat_rect(px - 1, py - 4, 2, 5, INK);
-        plat_rect(px, py - 5, 4, 3, i == HOOF_PLACE_SAMPLE ? MINT : GOLD);
-    }
-    update_body();
-    int px = game.x / 4 - scrollx, py = game.y / 4 - scrolly;
-    plat_rect(px - 4, py - 1, 8, 2, PAL_RAMP(RAMP_GRASS, 1));
-    plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, &body, 1, 0, 0);
+    const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
+    if (overview) field_map(body);
+    else hoof_park_view(game.x, game.y, body);
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
@@ -304,7 +322,8 @@ static void field(void)
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
     }
-    plat_text(5, 151, p == HOOF_PLACE_HOME ? "L Switch   R Rest   START Save" : "START Save", PAPER);
+    plat_text(5, 151, p == HOOF_PLACE_HOME ? "L Switch  R Rest  START Save" : "START Save", PAPER);
+    plat_text(186, 151, overview ? "SEL 3D" : "SEL Map", MINT);
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -328,34 +347,34 @@ static void perform(int a, HoofSlicePlace p)
     if (a < 0) { tell("Walk up to a survey peg or station."); return; }
     if (!hoof_slice_act(&game, (HoofSliceAction)a, game.world.campaign.serial + 1)) {
         tell(rejection(a, p));
-        gba_logf("Hoof: %s rejected: %s", actions[a], notice);
+        hoof_platform_logf("Hoof: %s rejected: %s", actions[a], notice);
         return;
     }
     tell(outcome[a]);
-    gba_logf("Hoof: %s ok", actions[a]);
+    hoof_platform_logf("Hoof: %s ok", actions[a]);
     log_state();
     if (a == HOOF_ACT_REPORT) { page = FINISHED; notice_ticks = 0; }
 }
 
 static void save(void)
 {
-    if (load_status >= 0 && hoof_gba_save(&game)) {
+    if (load_status >= 0 && hoof_platform_save(&game)) {
         tell("Fieldwork saved.");
-        gba_log("Hoof: save ok");
+        hoof_platform_log("Hoof: save ok");
         log_state();
     } else {
         tell("Save failed. Progress is in memory.");
-        gba_log("Hoof: save rejected");
+        hoof_platform_log("Hoof: save rejected");
     }
-    gba_logf("Hoof: after save stack high-water %u bytes", gba_stack_used());
+    hoof_platform_stack("save");
 }
 
 static void load(void)
 {
-    load_status = hoof_gba_load(&game);
+    load_status = hoof_platform_load(&game);
     if (load_status == HOOF_SAVE_EMPTY) hoof_slice_new(&game);
-    gba_logf("Hoof: title load=%d", load_status);
-    gba_logf("Hoof: after load stack high-water %u bytes", gba_stack_used());
+    hoof_platform_logf("Hoof: title load=%d", load_status);
+    hoof_platform_stack("load");
 }
 
 void hoof_game_init(void)
@@ -363,6 +382,8 @@ void hoof_game_init(void)
     palette_init();
     textures_init();
     make_district();
+    for (unsigned i = 0; i < HOOF_SLICE_PEOPLE; ++i) prepare_resident(i);
+    hoof_park_prepare();
     load();
 }
 
@@ -386,9 +407,15 @@ void hoof_game_frame(uint32_t buttons)
         if (load_status < 0) {
             if (pressed & BTN_START) save();
             if (pressed & BTN_A) load();
+            else if (load_status == HOOF_SAVE_IO && (pressed & BTN_B)) {
+                hoof_slice_new(&game);
+                page = FIELD;
+                tell("Playing without saving.");
+                hoof_platform_log("Hoof: guest fieldwork");
+            }
         } else if (pressed & (BTN_START | BTN_A)) {
             page = FIELD;
-            gba_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
+            hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
     } else if (pressed & BTN_START) {
@@ -398,10 +425,11 @@ void hoof_game_frame(uint32_t buttons)
     } else if (pressed & BTN_B) {
         page = page == FIELD ? NOTEBOOK : FIELD;
         notice_ticks = 0;
-        if (page == NOTEBOOK) { gba_log("Hoof: notebook"); log_state(); }
+        if (page == NOTEBOOK) { hoof_platform_log("Hoof: notebook"); log_state(); }
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
-        if (pressed & BTN_A) perform(contextual(p), p);
+        if (pressed & BTN_SELECT) overview = !overview;
+        else if (pressed & BTN_A) perform(contextual(p), p);
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons);

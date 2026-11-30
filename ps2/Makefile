@@ -1,6 +1,9 @@
 # PS2SDK's native GNU Make route, deliberately not requiring CMake:
 #   make -C ps2
 # Uses installed ps2dev EE toolchain, gsKit/dmaKit and PADMAN.
+ifeq ($(MAKECMDGOALS),test-hoof)
+include tests/hoof.mk
+else
 ifndef PS2SDK
 $(error Set PS2SDK to your PS2SDK install directory)
 endif
@@ -173,6 +176,26 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 
+# The sequel shares the hardware entry, controller and GS staging code.
+# Its 240x160 surface, memory-card transport and game entry are separate objects.
+include tests/hoof.mk
+HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view ports/ground
+HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(HOOF_SRCS))) \
+             $(addprefix build/hoof/,game_main.o game2d.o memcard.o) build/padmap.o $(GAME_CORE_OBJS)
+HOOF_BIN := build/hoof_ps2.elf
+.PHONY: hoof
+hoof: $(HOOF_BIN)
+
+$(HOOF_BIN): $(HOOF_OBJS)
+	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $^ $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(EE_LIBS)
+build/hoof/sequel/%.o: ../sequel/%.c
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
+build/hoof/%.o: src/%.c
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
+-include $(HOOF_OBJS:.o=.d)
+
 # PS2-4 CD image for PCSX2 / PS2 homebrew disc launch. The English
 # language bank comes from the SAME generator as PS1 and Dreamcast, not
 # a new hand-maintained dialogue file. The audio modules come from PS2SDK.
@@ -186,6 +209,23 @@ DISC_ISO := build/doomogachi_ps2_game$(GAME_SUFFIX).iso
 PS2_ISO_PAD ?= 0
 ISO_PAD_OPT := $(if $(filter 1,$(PS2_ISO_PAD)),-pad,-no-pad)
 PS2_ZSTD_LEVEL ?= 15
+
+# Both discs may be built together. The BOOT2 filename follows SYSTEM.CNF
+# inside each ISO, while the volume, executable and card identities differ.
+HOOF_DISC_ROOT := build/hoof-disc
+HOOF_DISC_BIN := $(HOOF_DISC_ROOT)/DOOMOG.ELF
+HOOF_ISO := build/hoof_ps2.iso
+
+.PHONY: hoof-disc
+hoof-disc: $(HOOF_ISO)
+$(HOOF_DISC_BIN): $(HOOF_BIN) tools/check_disc_elf.py
+	@mkdir -p $(@D)
+	$(PS2_EE_STRIP) --strip-debug -o $@ $<
+	python3 tools/check_disc_elf.py $< $@
+$(HOOF_ISO): $(HOOF_DISC_BIN) SYSTEM.CNF
+	cp SYSTEM.CNF $(HOOF_DISC_ROOT)/SYSTEM.CNF
+	xorriso -as mkisofs -iso-level 1 $(ISO_PAD_OPT) -V UNIVERSES_HOOF -o $@ $(HOOF_DISC_ROOT)
+	python3 tools/check_ps2_boot.py --iso $@ --source SYSTEM.CNF
 
 .PHONY: talk-bank disc
 talk-bank:
@@ -225,3 +265,4 @@ compact: disc
 
 -include $(EE_OBJS:.o=.d) $(GAME_OBJS:.o=.d) $(STORY_PROBE_OBJS:.o=.d) $(STORY_IDLE_OBJS:.o=.d) \
 	build/gs_only.d build/gs_only_ct16.d build/gs_only_alpha.d build/gs_texture.d
+endif

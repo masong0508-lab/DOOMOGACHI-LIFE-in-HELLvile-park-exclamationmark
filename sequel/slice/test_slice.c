@@ -270,6 +270,39 @@ static void terrain(void)
     reject_move(&s, 1, 0);
 }
 
+static void survey_approach(void)
+{
+    static const char markers[] = "HEOSL";
+    HoofSlice s;
+    int x = 0, y = 0, prev, p;
+    hoof_slice_new(&s);
+    for (p = HOOF_PLACE_HOME; p < HOOF_PLACE_NONE; ++p) {
+        CHECK(hoof_slice_anchor((HoofSlicePlace)p, &x, &y));
+        CHECK(hoof_slice_tile((unsigned)x / HOOF_SLICE_CELL,
+                              (unsigned)y / HOOF_SLICE_CELL) == markers[p]);
+        CHECK(hoof_slice_ground(x, y) == ((p == HOOF_PLACE_HOME || p == HOOF_PLACE_LAB) ? 0 : -32));
+    }
+    CHECK(!hoof_slice_anchor(HOOF_PLACE_NONE, &x, &y));
+    CHECK(!hoof_slice_anchor(HOOF_PLACE_HOME, NULL, &y));
+    CHECK(hoof_slice_ground(INT_MIN, INT_MAX) == 0);
+    /* The gravel loop branches off the avenue and returns to the survey path. */
+    walk(&s, 416, 864);
+    walk(&s, 416, 544);
+    for (x = 6; x < 16; ++x) CHECK(hoof_slice_tile((unsigned)x, 8) == ':');
+    walk(&s, 1056, 544);
+    prev = hoof_slice_ground(s.x, s.y);
+    while (s.y > 352) {
+        CHECK(hoof_slice_move(&s, 0, -4));
+        y = hoof_slice_ground(s.x, s.y);
+        CHECK(y <= prev && y >= prev - 1);
+        prev = y;
+    }
+    CHECK(hoof_slice_near(&s) == HOOF_PLACE_EDGE && prev == -32);
+    walk(&s, 1056, 864);
+    walk(&s, 224, 864);
+    CHECK(hoof_slice_valid(&s));
+}
+
 static void second_collector(void)
 {
     HoofSlice s;
@@ -349,7 +382,7 @@ static void malformed(void)
 
 int main(void)
 {
-    opening(); journey(0); journey(1); boundaries(); terrain(); second_collector(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); survey_approach(); second_collector(); malformed();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

@@ -1,0 +1,31 @@
+# Boot the shipped CDI, collect the specimen, save and leave it on A1.
+wait 2
+expect-log UNIVERSE'S HOOF DC: boot ok
+expect-log Hoof: title load=0
+shot title
+press A
+expect-log Hoof: enter home
+shot park
+press SELECT
+shot overview
+press SELECT
+press A
+expect-log Hoof: kit ok
+hold RIGHT 208
+hold UP 128
+press A
+expect-log Hoof: edge ok
+hold RIGHT 32
+press A
+expect-log Hoof: soil ok
+hold DOWN 16
+hold LEFT 16
+press A
+expect-log Hoof: collect ok
+shot specimen
+press B
+expect-log Hoof: notebook
+shot notebook
+press START
+expect-log Hoof: save ok
+expect-log Hoof: state gen=1 actor=0 flags=0f

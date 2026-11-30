@@ -10,6 +10,7 @@ on:
     paths:
       - "dc/**"
       - "core/**"
+      - "sequel/**"
       - ".github/actions/setup-kos/**"
       - ".github/workflows/dreamcast.yml"
   # PRs need a real KOS/Flycast gate before their Talk or rendering
@@ -19,6 +20,7 @@ on:
     paths:
       - "dc/**"
       - "core/**"
+      - "sequel/**"
       - ".github/actions/setup-kos/**"
       - ".github/workflows/dreamcast.yml"
 
@@ -68,9 +70,19 @@ jobs:
           test -s dc/build/IP.BIN
           ls -lh dc/build/doomogachi.{cdi,elf} dc/build/{1ST_READ,IP}.BIN
 
+      - name: Build and verify the Universe’s Hoof disc and ELF
+        run: |
+          set -euo pipefail
+          make -C dc -j"$(nproc)" hoof
+          make -C dc HOOF_SLICE=1 check-elf
+          for file in hoof.cdi hoof.elf 1ST_READ.BIN IP.BIN; do
+            test -s "dc/build/hoof/$file"
+          done
+
       - name: Host-side PVR, VMU, audio and raycaster regressions
         run: |
           set -euo pipefail
+          make -C dc/tests/gfx2d hoof-test
           make -C dc host-test
           make -C dc v3d-test
           make -C dc check-packdisc check-talkdisc
@@ -91,6 +103,9 @@ jobs:
           # switch cameras and capture screenshots. Not just file-size
           # checks: startup, scene input and rendering must actually work.
           make -C dc bone-test
+
+      - name: Play the Hoof disc and reopen its field notebook on Flycast
+        run: make -C dc hoof-flycast
 
       # End-to-end scripted journeys include story/free-play and minigames.
       # Both test targets must pass; no silent "no emulator" fallback.
@@ -114,6 +129,11 @@ jobs:
               > dist/BUILD_SOURCE.txt
             (cd dist && sha256sum -- doomogachi.cdi > SHA256SUMS.txt)
           fi
+          if [ -s dc/build/hoof/hoof.cdi ]; then
+            mkdir -p dist/hoof
+            cp dc/build/hoof/{hoof.cdi,hoof.elf,1ST_READ.BIN,IP.BIN} dist/hoof/
+            (cd dist/hoof && sha256sum -- hoof.cdi > SHA256SUMS.txt)
+          fi
           ls -lh dist
 
       - name: Upload Dreamcast portable image and files
@@ -132,6 +152,8 @@ jobs:
           name: dreamcast-test-evidence
           path: |
             dc/build/shots/
+            dc/build/hoof/shots/
+            dc/build/host/shots/hoof/
             dc/harness/build/flycast_build.log
           retention-days: 14
           if-no-files-found: ignore
