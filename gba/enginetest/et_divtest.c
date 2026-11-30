@@ -61,6 +61,9 @@ static uint32_t pick(void)
     }
 }
 
+/* Same ARM routine used by the original game's billboard collector. */
+extern int32_t gba_bb_depth(int32_t rx, int32_t ry, int32_t fx, int32_t fy);
+
 void et_div_test(void)
 {
     volatile uint32_t a, b;
@@ -107,6 +110,46 @@ void et_div_test(void)
         }
         n++;
     }
+    /* Directed carry, sign and high-limb cases for the unrolled 64/32
+     * path. Include divisors on either side of 16-bit boundaries and
+     * above INT32_MAX; all signed inputs/quotients remain representable. */
+    {
+        static const uint32_t den[] = {
+            1u, 2u, 3u, 63u, 64u, 65535u, 65536u, 65537u,
+            0x7fffffffu, 0x80000000u, 0x80000001u, 0xffffffffu
+        };
+        for (i = 0; i < 192; ++i) {
+            int64_t sr, q;
+            uint64_t hi = (i & 4) ? 0x7fffffffu : 0u;
+            uint64_t lo = (i & 8) ? 0xffffffffu : next();
+            la = (int64_t)((hi << 32) | lo);
+            lb = (int64_t)den[(unsigned)i / 16u];
+            if (i & 1) la = -la;
+            if (i & 2) lb = -lb;
+            q = ref_sdiv64(la, lb, &sr);
+            if (la / lb != q || la % lb != sr) goto fail_l;
+            ++n;
+        }
+    }
+    /* Independent rounding is observable: two -1/65536 products must
+     * yield -2, not the -1 from shifting the sum of the products. */
+    if (gba_bb_depth(-1, -1, 1, 1) != -2) {
+        gba_logf("ET divtest FAIL billboard negative fraction");
+        return;
+    }
+    for (i = 0; i < 512; ++i) {
+        int32_t rx = (int32_t)(next() & 0x0fffffffu) - 0x08000000;
+        int32_t ry = (int32_t)(next() & 0x0fffffffu) - 0x08000000;
+        int32_t fx = (int32_t)(next() % 131073u) - 65536;
+        int32_t fy = (int32_t)(next() % 131073u) - 65536;
+        int32_t want = (int32_t)(((int64_t)rx * fx) >> 16) +
+                       (int32_t)(((int64_t)ry * fy) >> 16);
+        if (gba_bb_depth(rx, ry, fx, fy) != want) {
+            gba_logf("ET divtest FAIL billboard projection case %d", i);
+            return;
+        }
+    }
+    gba_logf("ET bb projection ok (513 cases)");
     /* division by zero must not hang or crash */
     a = 1234; b = 0;
     (void)(a / b);

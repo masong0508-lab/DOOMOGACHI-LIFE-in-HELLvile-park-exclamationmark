@@ -1878,6 +1878,7 @@ DOOMO_STATIC_ASSERT((((uint64_t)INT2FIX(3 * CELLU) * (uint64_t)INT2FIX(3 * CELLU
  * Host-side GBA harness and other console ports retain the old C path. */
 #if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
 extern uint64_t gba_bb_sq(fix16 rx, fix16 ry);
+extern fix16 gba_bb_depth(fix16 rx, fix16 ry, fix16 fx, fix16 fy);
 static uint64_t bb_sq(fix16 rx, fix16 ry)
 {
     return gba_bb_sq(rx, ry);
@@ -1950,7 +1951,11 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
             if (big + (small >> 1) > (uint32_t)INT2FIX(2147)) continue;
         }
 #endif
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+        depth = gba_bb_depth(rx, ry, fx, fy);
+#else
         depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
+#endif
         if (depth < near_depth) continue;
 #if defined(DOOMO_PLATFORM_GBA)
         /* Keep a unit of slack between the core projection and the

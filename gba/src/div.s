@@ -204,12 +204,17 @@ __aeabi_ldivmod:
     movlo   r5, r5, lsl #16
     movlo   r12, #16
     movhs   r12, #32
-5:  adds    r5, r5, r5              @ next numerator bit out of n_lo ...
+    @ Both paths have 16 or 32 quotient bits. Four identical carry
+    @ steps per iteration save 24/48 instruction slots, without changing
+    @ the quotient, remainder, overflow carry, sign, or zero-divisor path.
+5:  .rept 4
+    adds    r5, r5, r5              @ next numerator bit out of n_lo ...
     adcs    r1, r1, r1              @ ... into the remainder (33 bits: C)
     cmpcc   r1, r6                  @ carry already proves a subtract fits
     subcs   r1, r1, r6
     orrcs   r5, r5, #1              @ the quotient bit, where n_lo's left
-    subs    r12, r12, #1
+    .endr
+    subs    r12, r12, #4
     bne     5b
     mov     r0, r5                  @ q = r2 : r5, remainder r1
     mov     r5, r1
@@ -254,3 +259,21 @@ gba_bb_sq:
     adc     r1, r12, r3
     bx      lr
     .size   gba_bb_sq, . - gba_bb_sq
+
+@ ---------------------------------------------------------------------------
+@ Billboard collection's original separately rounded dot product.
+@ r0=rx, r1=ry, r2=fx, r3=fy: FIXMUL(rx,fx) + FIXMUL(ry,fy).
+@ This is NOT the renderer's single-rounded r3d_dot16. Preserve the
+@ independent >>16 truncations (notably for negative fractional terms).
+@ ARMv4 SMULL: RdLo, RdHi, Rm are distinct; only caller-saved registers.
+    .global gba_bb_depth
+    .type   gba_bb_depth, %function
+gba_bb_depth:
+    smull   r12, r2, r0, r2
+    mov     r12, r12, lsr #16
+    add     r12, r12, r2, lsl #16
+    smull   r0, r2, r1, r3
+    add     r0, r12, r0, lsr #16
+    add     r0, r0, r2, lsl #16
+    bx      lr
+    .size   gba_bb_depth, . - gba_bb_depth

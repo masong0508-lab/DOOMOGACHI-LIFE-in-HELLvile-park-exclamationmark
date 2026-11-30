@@ -262,6 +262,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 gba/tools/visual_clarity.py gba/build/shots/3d_census \
+            --runtime-log gba/build/gba3d_census.log \
             --out gba/build/visual_clarity.md | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect ROMs

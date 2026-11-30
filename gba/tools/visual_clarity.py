@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Identify GBA 3D image resolution from pixel-aligned emulator screenshots.
+"""Report actual GBA 3D window tiers alongside screenshot pixel patterns.
 
-Report only: no ROM runtime costs or third-party dependencies. Uniform 4x4
-blocks are an approximate blockiness indicator; horizontal colour-transition
-alignment also distinguishes the Bone-only 96x64 and 80x54 modes. Neither
-metric alone certifies artistic quality, view stability or actual drawn FPS.
+Report only: no ROM runtime costs or third-party dependencies. Independent
+wall/sprite samples can create finer horizontal edges even in half-size
+views. Screenshot alignment is NOT evidence of the internal resolution.
+The runtime census log is authoritative for the measured window.
 """
 import argparse
+import re
 from pathlib import Path
 import struct
 import sys
@@ -132,11 +133,30 @@ def ray_tier(path):
     return "mixed/unclassified", max(aligned.values()) / changes, changes
 
 
+def runtime_tiers(log):
+    """Map census screenshot stems to actual tiers seen in the window."""
+    if log is None:
+        return {}
+    observed = {}
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = re.search(r"harness: render tiers census (\S+) (first|third):\s*(.*)$", line)
+        if not match:
+            continue
+        level, camera, values = match.groups()
+        tiers = values.split()
+        allowed = {"60x40", "80x54", "96x64", "120x80", "160x108", "240x160"}
+        if tiers and all(tier in allowed for tier in tiers):
+            observed[level + "_" + camera] = ", ".join(dict.fromkeys(tiers))
+    return observed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("shots", type=Path, help="directory containing census_*.png")
     parser.add_argument("--out", type=Path, help="optional Markdown report file")
+    parser.add_argument("--runtime-log", type=Path, help="actual census renderer-tier log")
     args = parser.parse_args()
+    observed = runtime_tiers(args.runtime_log)
     images = sorted(args.shots.glob("census_*.png"))
     if not images:
         parser.error("no census screenshots to inspect")
@@ -144,18 +164,21 @@ def main():
         "### GBA screenshot blockiness census (report only)", "",
         "Fraction of uniform 4x4 blocks in top 108 rows; lower usually means finer detail.",
         "Compare identical scenes and ticks. This is not an artistic quality score.", "",
-        "Ray-tier inference uses horizontally aligned colour transitions in the",
-        "center of the 3D viewport. It is a heuristic, not a runtime flag.",
+        "Observed tiers are from the runtime measurement window, not inferred from",
+        "a screenshot. Independent wall samples make horizontal alignment ambiguous.",
+        "Missing runtime data is reported as not recorded, never guessed.",
         "",
-        "| Scene | Uniform 4x4 blocks | Ratio | Likely source tier | Edge alignment |",
+        "| Scene | Uniform 4x4 blocks | Ratio | Observed window tiers | Edge alignment |",
         "|---|---:|---:|---|---:|",
     ]
     for p in images:
         n, total = count_uniform_blocks(p)
-        tier, alignment, changes = ray_tier(p)
+        _, alignment, changes = ray_tier(p)
+        scene = p.stem.removeprefix("census_")
+        tiers = observed.get(scene, "not recorded")
         out.append(
-            f"| {p.stem.removeprefix('census_')} | {n}/{total} | "
-            f"{n / total:.1%} | {tier} | {alignment:.1%} ({changes} edges) |"
+            f"| {scene} | {n}/{total} | "
+            f"{n / total:.1%} | {tiers} | {alignment:.1%} ({changes} edges) |"
         )
     result = "\n".join(out) + "\n"
     print(result, end="")
