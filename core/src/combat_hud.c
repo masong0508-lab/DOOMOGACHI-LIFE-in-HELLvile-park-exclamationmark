@@ -650,7 +650,9 @@ static void boss_bar(void)
     b = &doomo_actors[combat_s.boss];
     if (!(b->flags & AF_BOSS) || b->state == AST_IDLE || b->state == AST_DORMANT) return;
     max = combat_s.boss_max > 0 ? combat_s.boss_max : 1;
-    name = combat_demon_name(b->type);
+    /* Gary is a Brute mechanically, but the bandstand story names him. */
+    name = b->type == THING_BRUTE && doomo_map.def == doomo_maps[MAPID_BONEYARD_BUFFET]
+         ? "Gravy Train Gary" : combat_demon_name(b->type);
     ui_text_outline(sw / 2 - ui_text_width(name) / 2, y - 10, name, PAL_RAMP(RAMP_BONE, 7), PAL_RAMP(RAMP_BLOOD, 0));
     ui_bar(x, y, w, 7, DOOMO_MAX(b->hp, 0), max, b->type == THING_LORD_VAPULA ? PAL_UI_PURPLE : PAL_UI_RED);
     if (b->type == THING_LORD_VAPULA) {

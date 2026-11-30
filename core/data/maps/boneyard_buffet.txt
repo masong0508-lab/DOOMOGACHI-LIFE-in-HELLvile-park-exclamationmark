@@ -1,7 +1,8 @@
 # Boneyard Buffet & Bandstand - Hell Breach 13 (owner: LEVELS-3; plan section 3, HB13).
 # The Walten Files parody: HaHaland's animatronic family restaurant, now a "historic site". Gift shop and lobby
 # -> ball pit and arcade -> dining hall -> kitchen and the walk-in (secret) -> backstage -> the stage: Gravy
-# Train Gary and the Buffet Boys. Showtime: each room's lights blaze for a few seconds every 10 s (zone `show`):
+# Train Gary and the Buffet Boys on a stepped wooden bandstand with a carpet apron and wooden canopy.
+# Showtime: each room's lights blaze for a few seconds every 10 s (zone `show`):
 # the animatronics freeze. Breaker boxes (A) deepen a room's dark; the three stage spotlights (A) keep Gary in it.
 # No decoding anywhere: every tape is a joke. The Party Pal base (LV6) is a BONE_JESTER here; Gary a BRUTE.
 # The thing indices of the usables are in the `on use` lines (index 0 is the start).
@@ -31,7 +32,9 @@ cell v floor=CARPET ceil=TECH_PANEL fh=0 ch=5 light=9
 cell s floor=TILE_FLOOR ceil=WALLPAPER_HEARTS fh=0 ch=12 flags=door
 cell D floor=CARPET ceil=DOOR_CUTE fh=0 ch=12 flags=door
 cell h floor=CARPET ceil=TECH_PANEL fh=3 ch=14 light=9
-cell g floor=WOOD_FLOOR ceil=TECH_PANEL fh=6 ch=18 light=12
+cell g floor=WOOD_FLOOR ceil=WOOD_FLOOR fh=6 ch=20 light=12
+cell F floor=CARPET ceil=WOOD_FLOOR fh=7 ch=20 light=13       # stage apron
+cell G floor=WOOD_FLOOR ceil=WOOD_FLOOR fh=8 ch=20 light=14   # raised performance deck
 cell b floor=WOOD_FLOOR ceil=TECH_PANEL fh=6 ch=18 light=9
 cell e floor=CARPET ceil=TECH_PANEL fh=6 ch=18 light=13
 cell Q floor=CARPET ceil=DOOR_HELL fh=6 ch=18 flags=door tag=20
@@ -41,12 +44,12 @@ grid
 ########################################
 #eeeggggggggggggggggg###bbbbbbbbbbbbbbb#
 #eXeQgggggggggggggggg###bbbbbbbbbbbbbbb#
-#eeeggggggggggggggggg###bbbbbbbbbbbbbbb#
-#gggggggggggggggggggg###bbbbbbbbbbbbbbb#
-#ggggggggggggggggggggD##bbbbbbbbbbbbbbb#
-#gggggggggggggggggggg###bbbbbbbbbbbbbbb#
-#gggggggggggggggggggg###bbbbbbbbbbbbbbb#
-#gggggggggggggggggggg###bbbbbbbbbbbbbbb#
+#eeegFFFFFFFFFFFFFggg###bbbbbbbbbbbbbbb#
+#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
+#ggggFGGGGGGGGGGGFgggD##bbbbbbbbbbbbbbb#
+#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
+#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
+#ggggFFFFFFFFFFFFFggg###bbbbbbbbbbbbbbb#
 #gggggggggggggggggggg###bbbbbbbbbbbbbbb#
 ##########h#######################h#####
 ##########h#######################h#####
@@ -80,12 +83,12 @@ floorh
 .
 .66666666666666666666...666666666666666
 .66666666666666666666...666666666666666
-.66666666666666666666...666666666666666
-.66666666666666666666...666666666666666
-.666666666666666666666..666666666666666
-.66666666666666666666...666666666666666
-.66666666666666666666...666666666666666
-.66666666666666666666...666666666666666
+.66667777777777777666...666666666666666
+.66667888888888887666...666666666666666
+.666678888888888876666..666666666666666
+.66667888888888887666...666666666666666
+.66667888888888887666...666666666666666
+.66667777777777777666...666666666666666
 .66666666666666666666...666666666666666
 ..........3.......................3
 .

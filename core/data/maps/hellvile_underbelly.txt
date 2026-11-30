@@ -5,7 +5,8 @@
 #   vape shop's back room behind its own shop front - secret) -> the stairs
 #   down into the Undercity Market (a cavern of stalls with light wells to
 #   the sky, crate steps to a hidden ledge - secret, and switch B) -> the
-#   Pipe Works over a lava canal (a one-cell beam to a lava island - secret)
+#   Pipe Works over a lava canal: two lit, crowned crossings flank the
+#   original one-cell beam to the secret lava island.
 #   -> the Piston Shaft: two lifts in a row climb to the Switch Room
 #   (switch A) and its drop back down -> two switch-locked blast doors ->
 #   the Gate Engine, a hall of gantries, lava gutters and the sealed hell
@@ -44,6 +45,8 @@ cell s floor=COBBLE ceil=HELL_ROCK fh=-12 ch=8 light=12 flags=trigger tag=23 # s
 cell g floor=GRATE ceil=RUST_METAL fh=-12 ch=4 light=10
 cell ~ floor=LAVA ceil=RUST_METAL fh=-15 ch=4 light=15 flags=lava
 cell b floor=GRATE ceil=RUST_METAL fh=-12 ch=4 light=12        # catwalks
+cell A floor=GRATE ceil=RUST_METAL fh=-11 ch=4 light=13        # outer bridge ramps
+cell B floor=METAL_FLOOR ceil=RUST_METAL fh=-10 ch=4 light=14  # solid crowned bridge deck
 cell i floor=METAL_FLOOR ceil=RUST_METAL fh=-12 ch=4 light=14 flags=secret # lava island
 cell h floor=GRATE ceil=RUST_METAL fh=-12 ch=14 light=10       # under the drop
 cell P floor=PENTAGRAM_FLOOR ceil=RUST_METAL fh=-12 ch=14 light=14 flags=lift tag=-4 # piston 1
@@ -93,9 +96,9 @@ grid
 #TnvvvvvvvvvvvvvvvxnT######gggTgggggTgggggggTgggggggggg#
 #TnnnnnnnnnnnnnnnnxnT######gggggggggggggggggggggggggggg#
 #TnnnnnnnnnnnnnnnnxnT######gggggggggggggggggggggggggggg#
-#TnnnnnnnnnnnnnnnnxnT######~~~~~bb~~~~~~b~~~~~~~bb~~~~~#
-#TnnnnnnnCnnnnnCnnxnT######~~~~~bb~~~~~iii~~~~~~bb~~~~~#
-#TnnnnnnnnnnnnnnnnnnTRRRRRR~~~~~bb~~~~~~~~~~~~~~bb~~~~~#
+#TnnnnnnnnnnnnnnnnxnT######~~~~~AA~~~~~~b~~~~~~~AA~~~~~#
+#TnnnnnnnCnnnnnCnnxnT######~~~~~BB~~~~~iii~~~~~~BB~~~~~#
+#TnnnnnnnnnnnnnnnnnnTRRRRRR~~~~~AA~~~~~~~~~~~~~~AA~~~~~#
 #TnnnnnnnnnnnnnnnnnjErrrrrDgggggggggggggggggggggggRRRRR#
 #HHHHHHHnnnnnnnnnnnjErrrrrDggggggggggggggggggggggggPeeR#
 #HqqqqqHnnnnnnnnnnnnTRRRRRRgggTgggggggTgggggTgggggRReeR#

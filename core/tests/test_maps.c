@@ -203,6 +203,39 @@ TEST(cloud_nine_causeway_has_a_dry_lower_west_crossing)
     CHECK(def_floor(d, 21, 48) < def_floor(d, 28, 48));
 }
 
+TEST(underbelly_pipe_works_retains_two_dry_raised_crossings)
+{
+    const DoomoMapDef *d = doomo_maps[MAPID_HELLVILE_UNDERBELLY];
+    const int columns[] = {32, 33, 48, 49};
+    unsigned i;
+    int x, y;
+    for (i = 0; i < sizeof(columns) / sizeof(columns[0]); ++i) {
+        x = columns[i];
+        for (y = 26; y < 30; ++y) {
+            standing_seam(d, x, y, x, y + 1);
+            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
+        }
+        CHECK_EQ(def_floor(d, x, 28) - def_floor(d, x, 26), 2 * DOOMO_HEIGHT_STEP);
+    }
+    CHECK(d->cells[28 * d->w + 40].flags & CELL_SECRET);
+    CHECK_EQ(def_floor(d, 40, 27), -12 * DOOMO_HEIGHT_STEP);
+    CHECK(d->cells[29 * d->w + 40].flags & CELL_LAVA);
+}
+
+TEST(buffet_bandstand_keeps_climbable_apron_and_boss_clearance)
+{
+    const DoomoMapDef *d = doomo_maps[MAPID_BONEYARD_BUFFET];
+    int x, y;
+    for (x = 6; x <= 16; ++x) {
+        for (y = 3; y < 9; ++y)
+            standing_seam(d, x, y, x, y + 1);
+        CHECK_EQ(def_floor(d, x, 6) - def_floor(d, x, 9), 2 * DOOMO_HEIGHT_STEP);
+    }
+    CHECK(ceil_open(d, 11, 6) - def_floor(d, 11, 6) >= 96);
+    CHECK_EQ(d->cells[2 * d->w + 4].tag, 20);
+    CHECK(d->cells[2 * d->w + 2].flags & CELL_EXIT);
+}
+
 TEST(bone_arches_keep_standing_clearance_under_a_stepped_crown)
 {
     int x;

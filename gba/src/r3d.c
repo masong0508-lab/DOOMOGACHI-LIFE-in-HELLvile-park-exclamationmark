@@ -74,6 +74,19 @@ static int bone_readability_map(const DoomoMapDef *def)
            def == doomo_maps[MAPID_BONE_CATHEDRAL];
 }
 
+/* Only the rejected Pipe Works and bandstand views get this additional
+ * Balanced readability floor. Do not inherit Bone-specific lighting,
+ * draw-distance or roof-rendering changes. Coordinates are camera cells. */
+static int late_breach_readability(const DoomoMapDef *def, int32_t x, int32_t y)
+{
+    int cx = x >> 22, cy = y >> 22;
+    if (def == doomo_maps[MAPID_HELLVILE_UNDERBELLY])
+        return cx >= 27 && cx <= 54 && cy >= 22 && cy <= 34;
+    if (def == doomo_maps[MAPID_BONEYARD_BUFFET])
+        return cx >= 1 && cx <= 21 && cy >= 1 && cy <= 16;
+    return 0;
+}
+
 static int room_quality(const DoomoView3D *v)
 {
     int cx = v->x >> 22, cy = v->y >> 22;
@@ -190,7 +203,9 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         }
         q->overruns = 0;
     }
-    if (!bone && m == OPT3D_BALANCED && frame == 5) {
+    if (!bone && m == OPT3D_BALANCED && frame == 5 &&
+        !(r3f.map && r3f.vw == 80 && r3f.vh == 54 &&
+          late_breach_readability(r3f.map->def, r3f.ex, r3f.ey))) {
         if (took > 2u) {
             if (++q->overruns >= 3u) {
                 q->detail = 2;
@@ -988,6 +1003,13 @@ void plat_view3d(const DoomoView3D *v)
      * Mode 4 page; the UI is rendered afterwards at its original size.
      * 4x is legal only with whole 4-pixel blocks and enough view area. */
 #if !defined(ENGINE_TEST)
+    /* On a full-screen view, recover from a quarter-size tier inherited
+     * from another room. 80x54 is the emergency floor in these two areas;
+     * Balanced still tries for 30 Hz, but may present slower under load. */
+    if (vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H &&
+        opt_get(OPT_3D_FAST) == OPT3D_BALANCED && q->detail == 2 &&
+        late_breach_readability(m->def, v->x, v->y))
+        q->detail = 4;
     if (!(vx & 3) && !(vw & 3) && !(vh & 1) && vw >= 32 && vh >= 32) {
         detail = view_half(q) ? 1 : 0;
         if (detail && q->detail == 2 && opt_get(OPT_3D_FAST) == OPT3D_BALANCED &&
