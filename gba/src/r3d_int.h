@@ -16,22 +16,14 @@
 #include "doomo/map.h"
 #include "doomo/platform.h"
 
-#define R3D_MAXCOLS   120          /* 2-pixel-wide columns              */
+#include "r3d_bounds.h"           /* clip layout and wall-bin bounds */
+
 #define R3D_MAXROWS   160
-#define R3D_MAXCP     14           /* sprite clip checkpoints / column  */
 #define R3D_KROWS     256          /* |row - horizon| range of rowK      */
 #define R3D_FADE_N    128          /* fade buckets of 32 world units     */
 #define R3D_MAXTEX    64
 #define R3D_MAXDIST   40           /* max ray length in cells            */
 #define R3D_MINDIST   8            /* shortest per-level view distance (LV4) */
-
-/* Window checkpoint: after the ray passed distance d8 (1/8 world units),
- * the still-open rows of the column were [top, bot). Sprites at depth d
- * are clipped by the last checkpoint with d8 <= d. */
-typedef struct R3DClip {
-    uint16_t d8;
-    uint8_t  top, bot;
-} R3DClip;
 
 typedef struct R3DFrame {
     /* camera (16.16 world units unless noted) */

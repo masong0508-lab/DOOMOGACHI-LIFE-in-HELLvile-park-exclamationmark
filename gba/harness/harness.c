@@ -264,6 +264,8 @@ static int worklog;             /* --worklog: one line per drawn frame (tick, CP
 static int sync_mode;
 static uint32_t sync_tick;      /* the tick boundary the ROM is held at */
 static int no_fps_gates;        /* --no-fps-gates: expect-fps only reports */
+static int require_3d_floor;
+static uint32_t floor_status_addr;
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
 /* mailbox command (game ROM, gba/src/hcmd.c): post, run frames until the
@@ -564,6 +566,8 @@ static void load_nm(const char *path)
         char t, name[128];
         if (sscanf(line, "%lx %c %127s", &a, &t, name) != 3) continue;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "ovl_cur")) ovl_cur_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_r3d_floor_status"))
+            floor_status_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
         syms = realloc(syms, sizeof(Sym) * (size_t)(nsyms + 1));
         syms[nsyms].addr = (uint32_t)a;
@@ -1432,6 +1436,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--quiet")) quiet = 1;
         else if (!strcmp(argv[i], "--worklog")) worklog = 1;
         else if (!strcmp(argv[i], "--no-fps-gates")) no_fps_gates = 1;          /* G1 */
+        else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
         else if (argv[i][0] != '-' && !rom) rom = argv[i];
@@ -1442,7 +1447,11 @@ int main(int argc, char **argv)
     if (!rom) {
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
-                "[--no-fps-gates]\n");
+                "[--no-fps-gates] [--require-3d-floor --nm FILE]\n");
+        return 2;
+    }
+    if (require_3d_floor && !floor_status_addr) {
+        fprintf(stderr, "harness: --require-3d-floor needs the matching ROM nm symbol\n");
         return 2;
     }
     mkdir(shots_dir, 0755);
@@ -1478,6 +1487,13 @@ int main(int argc, char **argv)
     for (i = 0; i < frames && !failed; i++) run_frame();
     if (!script && !frames) run_ticks(60);
 
+    if (require_3d_floor) {
+        unsigned status = core->busRead8(core, floor_status_addr);
+        if (status != 1u) {
+            fprintf(stderr, "harness: 3D readability floor FAIL (sticky status %u)\n", status);
+            failed = 1;
+        } else printf("harness: full-screen 3D floor >= 80x54, no violations\n");
+    }
     if (failed) rc = 1;
     if (!quiet) printf("harness: done after %u video frames, %u ticks: %s\n",
                        (unsigned)vframes(), (unsigned)ticks(), rc ? "FAIL" : "OK");
