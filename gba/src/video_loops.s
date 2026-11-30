@@ -399,6 +399,16 @@ r3d_up2:
     bxlt    lr
     push    {r4-r11, lr}
     mov     lr, #240
+    @ Calculate the bottom row ends just once. The loop leaves r4/r6
+    @ at the starts of those rows; subtract the unused row tail to
+    @ reach the preceding source/destination row ends.
+    mla     r4, r3, lr, r0
+    add     r6, r3, r3
+    mla     r6, lr, r6, r0              @ Rd != Rm (ARMv4)
+    add     r4, r4, r1, lsl #1
+    add     r6, r6, r1, lsl #2
+    sub     r0, lr, r1, lsl #1         @ source row tail: 240 - 2*hw
+    mov     lr, r0, lsl #1             @ output step: 480 - 4*hw
     ldr     pc, =r3d_up2_rows
     .ltorg
     .size   r3d_up2, . - r3d_up2
@@ -407,12 +417,7 @@ r3d_up2:
     .align 2
     .type   r3d_up2_rows, %function
 r3d_up2_rows:
-1:  mla     r4, r3, lr, r0              @ source row r
-    add     r6, r3, r3
-    mla     r6, lr, r6, r0              @ row 2r (Rd != Rm: ARMv4 MLA rule)
-    add     r4, r4, r1, lsl #1
-    add     r6, r6, r1, lsl #2
-    add     r7, r6, #240
+1:  add     r7, r6, #240
     ands    r12, r1, #3                 @ finish the partial four-halfword group
     beq     3f
 2:  ldrh    r8, [r4, #-2]!
@@ -435,6 +440,8 @@ r3d_up2_rows:
     subs    r12, r12, #1
     bne     4b
 5:  subs    r3, r3, #1
+    subge   r4, r4, r0
+    subge   r6, r6, lr
     bge     1b
     pop     {r4-r11, lr}
     bx      lr

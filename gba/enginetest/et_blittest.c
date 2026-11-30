@@ -560,6 +560,36 @@ void et_upscale_test(void)
                 }
             }
     }
+    /* The production half-detail path: the legacy quarter-scaler
+     * rectangles above cannot exercise a full 120x80 source. Test
+     * both unequal and equal lanes, every output halfword and guards. */
+    {
+        int x, y;
+        volatile uint16_t *page = PAGE_B;
+        page[LINE * 160] = 0xA5A5;
+        page[LINE * 160 + 1] = 0x5A5A;
+        for (y = 0; y < 80; y++)
+            for (x = 0; x < 60; x++) {
+                unsigned lo = scaler_pixel(x, y, 0);
+                unsigned hi = (x + y) % 3 ? scaler_pixel(x, y, 1) : lo;
+                page[y * LINE + x] = (uint16_t)(lo | (hi << 8));
+            }
+        r3d_up2(PAGE_B, 60, 80);
+        for (y = 0; y < 160; y++)
+            for (x = 0; x < LINE; x++) {
+                int sx = x >> 1, sy = y >> 1;
+                unsigned lane = (x & 1) && (sx + sy) % 3;
+                unsigned want = scaler_pixel(sx, sy, lane) * 257u;
+                if (page[y * LINE + x] != want) {
+                    gba_logf("ET upscale FAIL full half at %d,%d", x, y);
+                    return;
+                }
+            }
+        if (page[LINE * 160] != 0xA5A5 || page[LINE * 160 + 1] != 0x5A5A) {
+            gba_log("ET upscale FAIL full half exceeded the view");
+            return;
+        }
+    }
     {
         int x, y;
         volatile uint16_t *page = PAGE_B;

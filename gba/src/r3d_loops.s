@@ -182,9 +182,13 @@ r3d_fill_loop:
     sub     r2, r2, r1, lsl #2
     .endif
 \name\()_farpx:
+    @ Two identical rows per iteration; an odd final row stores once.
+    @ r1 may finish at -1, but the next group reloads it. r12 and kp
+    @ were advanced by the original exact group length above.
+    subs    r1, r1, #2
     strh    r3, [r0], #240
-    subs    r1, r1, #1
-    bne     \name\()_farpx
+    strgeh  r3, [r0], #240
+    bgt     \name\()_farpx
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done
@@ -949,12 +953,19 @@ ba_face:                              @ (named for the profiler)
     strh    r6, [r0], #240
     .endm
 .Lba_pair_pixels:
-    tst     r1, #1
-    addne   r1, r1, #1
-    bne     2f
+    @ Four exact paired samples per iteration. Enter part-way for
+    @ the first short group: PAIRPX is eight ARM instructions (32 B).
+    @ This preserves the two independent texels and the v step.
+    rsb     r6, r1, #0
+    and     r6, r6, #3
+    add     r1, r1, r6
+    add     pc, pc, r6, lsl #5
+    nop
 1:  PAIRPX
-2:  PAIRPX
-    subs    r1, r1, #2
+    PAIRPX
+    PAIRPX
+    PAIRPX
+    subs    r1, r1, #4
     bne     1b
     b       .Lba_pixels_done
 
