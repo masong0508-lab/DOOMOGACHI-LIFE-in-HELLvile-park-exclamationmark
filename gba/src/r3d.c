@@ -37,14 +37,15 @@ uint32_t r3d_dbg[4];
 extern const uint8_t gba_missing_tex[64 * 64];
 
 /* (G7) the frame's 3D view: 0 none, 1 full resolution, 2 half,
- * 3 retired quarter detail, 4 middle, 5 emergency, 6 high.
+ * 3/4/5 retired, 6 high.
  * The HUD always remains full-size.
  * (SP8, from G9) gba_view3d_pace is the pace video_flip
  * holds (vblanks a 3D frame, low 3 bits) and its count of frames that beat
  * it (the rest). Two bytes where G7's int was: no EWRAM. */
 uint8_t gba_view3d_frame, gba_view3d_pace;
 /* Sticky boot-to-exit test evidence: bit 0 full viewport seen, bit 1
- * a full viewport violated the 80x54 floor. Sampled by the emulator. */
+ * a full viewport violated the 120x80 floor; bits 2/3/4 record observed
+ * half/high/full tiers for each benchmark window. Sampled by the emulator. */
 volatile uint8_t gba_r3d_floor_status;
 
 /* ---- (SP8, G-C1) the resolution governor -------------------------------
@@ -53,26 +54,22 @@ volatile uint8_t gba_r3d_floor_status;
  * of the NEXT 3D view from how many vblanks the last ones took; nothing in
  * the game ever sees it.
  *   Smooth    half resolution always (G7's "Faster").
- *   Balanced  targets 30 fps (2 vblanks): full -> half -> 96x64 ->
- *             80x54 on every full-screen map; no quarter fallback.
- *             Bone maps retain their existing longer budgets.
- *             Partial views use full or half detail.
+ *   Balanced  targets 30 fps (2 vblanks): starts at half, permits high
+ *             or full only when measured headroom warrants it. No lower
+ *             full-screen tier exists. Partial views use full or half.
  *             Upscaling uses the existing Mode 4 page.
- *             Upgrade quality only after a cooldown and a CPU-budget
- *             estimate that accounts for the more detailed renderer.
  *   Max       full/high/half resolution with its original 15 fps budget.
  *   High      160x108 (80 rays), promoted only when estimated work fits. */
 typedef struct ViewQuality {
     uint32_t cost[6];              /* CPU cycles per quality tier */
-    uint8_t detail;               /* 0 full, 1 half, 2 retired, 3 96x64, 4 80x54, 5 160x108 */
+    uint8_t detail;               /* 0 full, 1 half, 2/3/4 retired, 5 high */
     uint8_t wait, backoff;
     uint8_t overruns;
 } ViewQuality;
 static ViewQuality view_quality[2] = { { .backoff = 16 }, { .detail = 1, .backoff = 16 } };
 static const DoomoMapDef *gov_mapdef; /* reset old scene timing on map changes */
 
-/* The Bone maps keep half detail while it fits three vblanks. A
- * middle tier can carry more of their long, intricate sightlines. */
+/* Keep the approved Bone map materials, lighting and view horizons. */
 static int bone_readability_map(const DoomoMapDef *def)
 {
     return def == doomo_maps[MAPID_BONE_CAPITAL] ||
@@ -94,14 +91,10 @@ static int room_quality(const DoomoView3D *v)
 
 uint32_t r3d_presentation_cap(int frame)
 {
-    /* The two lowest-detail tiers show every frame as soon as it fits
-     * the two-vblank minimum. */
-    if (frame == 6) return opt_get(OPT_3D_FAST) == OPT3D_MAX ? 4u : 2u;
-    if (frame >= 3) return 2;
-    /* Both 30 Hz presets can present a complete half-size frame on the
-     * next eligible VBlank, including after a slower frame. */
-    if (frame == 2 && opt_get(OPT_3D_FAST) != OPT3D_MAX) return 2;
-    return 4;
+    (void)frame;
+    /* Do not keep a delayed presentation cadence when a complete frame
+     * is ready on the next eligible VBlank. Max keeps its own pacing. */
+    return opt_get(OPT_3D_FAST) == OPT3D_MAX ? 4u : 2u;
 }
 
 #define VBL_CYC 280896u            /* cycles a vblank (16.78 MHz / 59.73 Hz)        */
@@ -117,7 +110,6 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
      * existing governor retains full detail when it fits and changes
      * neither buffers nor the separate Max-detail setting. */
     uint32_t limit = m == OPT3D_MAX ? 4u : 2u;
-    int bone = r3f.map && bone_readability_map(r3f.map->def);
     if (m == OPT3D_SMOOTH || !frame) return;
     if (frame == 1) {
         if (took > limit) {
@@ -157,73 +149,16 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         }
         return;
     }
-    /* The full-screen governor can reduce detail to 96x64, then 80x54.
-     * A partial view has no fractional scaler: keep half resolution. */
-    if (frame == 2 && m == OPT3D_BALANCED) {
-        if (took > (bone ? 3u : 2u)) {
-            if (bone && ++q->overruns < 2u) return;
-            q->overruns = 0;
-            q->detail = (r3f.vw == 120 && r3f.vh == 80) ? 3 : 1;
-            q->wait = 32;
-            return;
-        }
+    /* Half is the floor even when CPU work misses the 30 Hz budget.
+     * A missed frame postpones promotions; it cannot lower detail. */
+    if (frame != 2) { q->detail = 1; return; }
+    if (m == OPT3D_BALANCED && took > limit) {
+        q->detail = 1;
+        q->wait = 16;
         q->overruns = 0;
-    }
-    /* The new Bone middle tier casts 48 rays at 96x64 (rather than the
-     * emergency tier's 40 rays at 80x54). Keep it while a frame fits four
-     * vblanks; only retreat to the lower-detail image after five
-     * repeated slower frames. Screen size, view distance and FOV stay fixed. */
-    if (m == OPT3D_BALANCED && frame == 4) {
-        if (took > (bone ? 4u : 2u)) {
-            if (++q->overruns >= (bone ? 5u : 3u)) {
-                q->detail = 4;
-                q->wait = 32;
-                q->overruns = 0;
-            }
-            return;
-        }
-        q->overruns = 0;
-    }
-    /* An over-budget 80x54 frame is not a reason to degrade the image.
-     * Hold the floor and keep retrying upgrades when measured work fits. */
-    if (m == OPT3D_BALANCED && frame == 5 && took > (bone ? 4u : 2u)) {
-        if (q->wait) q->wait--;
         return;
     }
     if (q->wait) { q->wait--; return; }
-    if (frame == 5) {
-        /* A measured middle-tier cost is preferable; before its first
-         * visit estimate 1.4x the emergency renderer. Hysteresis avoids
-         * bouncing between resolutions in a demanding corridor. */
-        uint32_t middle = q->cost[3] ? q->cost[3] :
-                          q->cost[4] + q->cost[4] * 2u / 5u;
-        uint32_t extra = middle > q->cost[4] ? middle - q->cost[4] : 0;
-        if (work + extra + VBL_CYC / 4u <= (bone ? 4u : 2u) * VBL_CYC) {
-            q->detail = 3;
-            q->wait = 32;
-        } else {
-            q->wait = 8;
-        }
-        return;
-    }
-    if (frame == 4) {
-        /* Prefer 120x80 only when it should fit a three-vblank budget.
-         * A shallow arch needs more headroom: its visible street can
-         * change quickly as the camera crosses the threshold. */
-        uint32_t budget = !bone ? 2u * VBL_CYC :
-                          (r3f.indoors && !r3f.interior_quality) ?
-                          5u * VBL_CYC / 2u : 3u * VBL_CYC;
-        uint32_t half_cost = q->cost[1] ? q->cost[1] :
-                             q->cost[3] + q->cost[3] / 2u;
-        uint32_t extra = half_cost > q->cost[3] ? half_cost - q->cost[3] : 0;
-        uint32_t margin = r3f.interior_quality ? VBL_CYC / 8u : VBL_CYC / 4u;
-        if (work + extra + margin <= budget)
-            q->detail = 1;
-        q->wait = 16;
-        return;
-    }
-    /* No active renderer emits the reserved quarter-resolution ID. */
-    if (frame == 3) { q->detail = 1; return; }
     {
         /* Full resolution costs what the last full view measured (or an
          * estimate from half when the full view has not been seen). */
@@ -245,9 +180,7 @@ uint32_t r3d_last_frame;
 /* video_loops.s: the half-resolution view at base (vh2 rows of hw
  * halfwords) doubled in place to 2 hw x 2 vh2 */
 void r3d_up2(uint16_t *base, int hw, int vh2) IWRAM_CALL;
-void r3d_up3(uint16_t *base);
-void r3d_up5x2(uint16_t *base);
-void r3d_up3x2(uint16_t *base); /* 96x64 -> 240x160, direct 5/2 scaling */
+void r3d_up3x2(uint16_t *base); /* 160x108 -> 240x160 */
 
 static int cache_vw = -1, cache_vh = -1;
 static int cache_amb = -1;
@@ -537,14 +470,7 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
 
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
-    int start = DOOMO_MAX(0, (x0 - 1) >> 13);
-    int end = DOOMO_MIN(r3f.ncol, (x1 + 0x17FF) >> 13);
-    int b;
-    if (start >= end) return 0;
-    /* A drop shadow fits horizontally inside the sprite's projected span. */
-    for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; b++)
-        if (depth < bins[b]) return 0;
-    return 1;
+    return r3d_wall_span_hidden(bins, r3f.ncol, x0, x1, depth);
 }
 
 /* Resolve two sprite samples per geometry ray. They share the wall
@@ -602,9 +528,12 @@ void r3d_draw_sprite(const R3DSprite *s)
 {
     int r0 = DOOMO_MAX(0, (s->ytop12 + 0x800) >> 12);
     int r1 = DOOMO_MIN(r3f.vh, (s->ytop12 + s->h12 + 0x800) >> 12);
-    uint32_t v0 = (uint32_t)(((int64_t)(((r0 << 12) + 0x800) - s->ytop12) * s->step16) >> 12);
+    uint32_t v0;
+    if (r1 <= r0 && !(s->flags & BB_SHADOW)) return;
+    v0 = (uint32_t)(((int64_t)(((r0 << 12) + 0x800) - s->ytop12) * s->step16) >> 12);
     while (r1 > r0 && ((v0 + (uint32_t)(r1 - 1 - r0) * s->step16) >> 16) >= s->img->h)
         r1--;
+    if (r1 <= r0 && !(s->flags & BB_SHADOW)) return;
     r3d_render_sprite(s, r0, r1, (int32_t)v0);
 }
 
@@ -641,6 +570,17 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         /* Effects may shrink later. The unscaled bounds enclose their final span. */
         if (width < 0x400 || center + (width >> 1) <= 0 ||
             center - (width >> 1) >= (r3f.vw << 12)) continue;
+        /* Normal billboards never change their projected width in the
+         * drawing pass. Cull their fully occluded spans before sorting
+         * or doing further sprite setup. Effects may shrink later and
+         * retain the original late test. Match the old height/stat gate. */
+        if (bins && !(b->flags & BB_EFFECT) &&
+            behind_wall(bins, center - (width >> 1),
+                        center - (width >> 1) + width, (uint32_t)depth >> 13)) {
+            int32_t h12 = R3D_MULSHR((int32_t)(b->img->h * scale) << 8, k8, 12);
+            if (h12 >= 0x400) r3d_stats.occluded_sprites++;
+            continue;
+        }
         sprite_projection[i].depth = depth;
         sprite_projection[i].center = center;
         order[n++] = (uint8_t)i;
@@ -689,7 +629,7 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         if (w12 < 0x400 || h12 < 0x400) continue;                  /* < 1/4 px */
         if (small_effect && (sx12 + (w12 >> 1) <= 0 ||
                              sx12 - (w12 >> 1) >= (r3f.vw << 12))) continue;
-        if (bins && behind_wall(bins, sx12 - (w12 >> 1),
+        if ((b->flags & BB_EFFECT) && bins && behind_wall(bins, sx12 - (w12 >> 1),
                                       sx12 - (w12 >> 1) + w12, (uint32_t)depth >> 13)) {
             r3d_stats.occluded_sprites++;
             continue;
@@ -704,14 +644,6 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         {
             uint32_t den = scale * (uint32_t)k8;
             s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
-        }
-        /* Project the first visible texel in ROM, avoiding one ARM7 64-bit
-         * multiply PER sprite column inside the tightly budgeted IWRAM
-         * 3D overlay. The exact original integer truncation is retained. */
-        {
-            int c0 = (s.x0_12 - 1) >> 13;
-            if (c0 < 0) c0 = 0;
-            s.u16_start = r3d_sprite_u16(((c0 * 2 + 1) << 12) - s.x0_12, s.step16);
         }
         if (b->flags & BB_FULLBRIGHT) {
             level = 15;
@@ -740,6 +672,14 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         s.pairs = r3f.pair_wall && !s.trans &&
                   (b->flags & BB_DETAIL ? s.step16 >= 0x8000u :
                    (b->flags & BB_SHADOW) && s.step16 >= 0x10000u);
+        /* Paired sprites derive the first texel from the left lane in
+         * r3d_draw_sprite_pairs; they never use this centre-lane value. */
+        s.u16_start = 0;
+        if (!s.pairs) {
+            int c0 = (s.x0_12 - 1) >> 13;
+            if (c0 < 0) c0 = 0;
+            s.u16_start = r3d_sprite_u16(((c0 * 2 + 1) << 12) - s.x0_12, s.step16);
+        }
         s.shadow_y12 = 0;
         s.shadow_hh = 0;
         if (b->flags & BB_SHADOW) {
@@ -925,7 +865,12 @@ void plat_view3d(const DoomoView3D *v)
         gov_mapdef = m->def;
         memset(view_quality, 0, sizeof(view_quality));
         view_quality[0].backoff = view_quality[1].backoff = 16;
-        /* A new interior begins at 120x80, then follows the measured room cost. */
+        /* Balanced starts at the requested minimum instead of probing an
+         * expensive full-resolution frame on entering each map. */
+        if (opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
+            view_quality[0].detail = 1;
+            view_quality[0].wait = view_quality[1].wait = 16;
+        }
         view_quality[1].detail = 1;
     }
 
@@ -943,7 +888,7 @@ void plat_view3d(const DoomoView3D *v)
     r3d_last_x = (int16_t)vx; r3d_last_y = (int16_t)vy; r3d_last_w = (int16_t)vw; r3d_last_h = (int16_t)vh;
     r3d_last_frame = gba_frames;
     /* Choose only supported visual tiers; the whole-screen floor is
-     * 80x54, and the UI stays at its original resolution. */
+     * 120x80, and the UI stays at its original resolution. */
     {
         int full = vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H;
 #if !defined(ENGINE_TEST)
@@ -952,18 +897,15 @@ void plat_view3d(const DoomoView3D *v)
         detail = r3d_quality_tier(q->detail, mode == OPT3D_BALANCED,
                                   mode == OPT3D_SMOOTH, full, half);
         if (detail == 5) { vw = 160; vh = 108; }
-        else if (detail == 4) { vw = 80; vh = 54; }
-        else if (detail == 3) { vw = 96; vh = 64; }
         else if (detail == 1) { vw >>= 1; vh >>= 1; }
 #endif
-        if (full) {
-            gba_r3d_floor_status |= 1u;
-            if (vw < 80 || vh < 54) gba_r3d_floor_status |= 2u;
-        }
+        if (full) gba_r3d_floor_status |= (uint8_t)r3d_quality_observation(vw, vh);
     }
     gba_view3d_frame = (uint8_t)(detail + 1);
-    /* Keep both wall texels on each fractional-scale ray. */
-    r3f.pair_wall = bone || detail >= 2;
+    /* Balanced half-size renders both wall samples on each ray. Retain
+     * existing Bone and high-tier sampling and the manual Smooth mode. */
+    r3f.pair_wall = bone || detail == 5 ||
+                    (detail == 1 && opt_get(OPT_3D_FAST) == OPT3D_BALANCED);
     {
         int fov = opt_get(OPT_FOV);
         if (vw != cache_vw || vh != cache_vh || fov != cache_fov) setup_viewport(vw, vh, fov);
@@ -1020,17 +962,10 @@ void plat_view3d(const DoomoView3D *v)
          * No changes to AI, targeting, collisions, goals or map data. */
         if (bone) {
             int cathedral = m->def == doomo_maps[MAPID_BONE_CATHEDRAL];
-            /* The Cathedral alone still spends ~51-54ms per frame and
-             * falls into the 80x54 emergency scaler, blurring its skulls,
-             * arches and stained-glass silhouettes. Its 48x56 map has
-             * long decoration-only sightlines. Render the closest 14
-             * cells in Balanced/Smooth and 12 in emergency, but leave
-             * the actual 3D map, physics, AI, doors and exit untouched.
-             * This may help the governor reach the sharper 96x64 tier.
-             * Keep the Capital and manual Max quality budgets intact. */
+            /* Retain the existing non-emergency horizon: no shorter
+             * draw distance to pay for the higher minimum detail. */
             uint32_t cap = (opt_get(OPT_3D_FAST) == OPT3D_MAX) ? 26u :
-                           (cathedral ? (detail == 4 ? 12u : 14u) :
-                            (detail == 4 ? 16u : 20u));
+                           (cathedral ? 14u : 20u);
             if (vd > cap) vd = cap;
         }
         r3f.maxd = vd << 16;
@@ -1058,7 +993,7 @@ void plat_view3d(const DoomoView3D *v)
      * Full resolution, other levels and view distance stay untouched.
      * No extra rays, textures or allocations; reassess the extra floor
      * sampling in the GBA emulator census before increasing it further. */
-    FL.far = ((detail == 1 || detail == 3 || detail == 4) && bone &&
+    FL.far = (detail == 1 && bone &&
               opt_get(OPT_3D_FAST) == OPT3D_BALANCED ? 768u : 1400u) << 8;
     setup_ray_start(&start);
     r3d_columns(&start);
@@ -1098,10 +1033,6 @@ void plat_view3d(const DoomoView3D *v)
     }
     if (detail == 5) {
         r3d_up3x2(r3f.dst);
-    } else if (detail == 4) {
-        r3d_up3(r3f.dst);
-    } else if (detail == 3) {
-        r3d_up5x2(r3f.dst);
     } else if (detail == 1) {
         r3d_up2(r3f.dst, vw >> 1, vh);
     }

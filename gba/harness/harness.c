@@ -1126,6 +1126,18 @@ static int run_script(const char *path)
                        (unsigned)gap_worst_tick);
                 gap_last_ms = gap_worst * 1000.0 / 59.7275;
             }
+            if (require_3d_floor) {
+                unsigned status = core->busRead8(core, floor_status_addr);
+                if (v > v0 && strcmp(label, "start"))
+                    printf("harness: render tiers %s: %s%s%s%s\n", label,
+                           status & 4u ? "120x80 " : "",
+                           status & 8u ? "160x108 " : "",
+                           status & 16u ? "240x160 " : "",
+                           status & 28u ? "" : "(no full-screen 3D draw)");
+                /* Clear window-specific observations only; a violation
+                 * remains sticky until the end of the entire test run. */
+                core->busWrite8(core, floor_status_addr, (uint8_t)(status & 3u));
+            }
             gap_reset();
             t0 = t; v0 = v; d0 = d;
             core->busWrite32(core, MAILBOX_ADDR + 40, 0);
@@ -1489,10 +1501,10 @@ int main(int argc, char **argv)
 
     if (require_3d_floor) {
         unsigned status = core->busRead8(core, floor_status_addr);
-        if (status != 1u) {
+        if ((status & 3u) != 1u) {
             fprintf(stderr, "harness: 3D readability floor FAIL (sticky status %u)\n", status);
             failed = 1;
-        } else printf("harness: full-screen 3D floor >= 80x54, no violations\n");
+        } else printf("harness: full-screen 3D floor >= 120x80, no violations\n");
     }
     if (failed) rc = 1;
     if (!quiet) printf("harness: done after %u video frames, %u ticks: %s\n",

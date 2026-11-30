@@ -26,6 +26,19 @@ static unsigned oracle(const uint8_t *counts, R3DClip clips[][R3D_MAXCP], int nc
 }
 static uint32_t rng = 7;
 static uint32_t next(void) { rng = rng * UINT32_C(1664525) + UINT32_C(1013904223); return rng >> 8; }
+static int span_oracle(const uint16_t bins[WALL_BIN_N], int ncol,
+                       int32_t x0, int32_t x1, unsigned depth)
+{
+    int c, seen = 0;
+    int start = (x0 - 1) >> 13, end = (x1 + 0x17FF) >> 13;
+    /* Visit the individual rays instead of visiting each bin once. */
+    for (c = 0; c < ncol; ++c) {
+        if (c < start || c >= end) continue;
+        seen = 1;
+        if (depth < bins[c / (1 << WALL_BIN_SHIFT)]) return 0;
+    }
+    return seen;
+}
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -37,13 +50,19 @@ int main(void)
             int detail, expected;
             if (full && !half) continue; /* full GBA viewport is half-aligned */
             detail = r3d_quality_tier(q, mode == 0, mode == 1, full, half);
-            CHECK(detail != 2);
+            CHECK(detail == 0 || detail == 1 || detail == 5);
             if (mode == 1) expected = half ? 1 : 0;
             else if (full && q == 5) expected = 5;
-            else if (full && mode == 0 && q >= 2 && q <= 4) expected = q == 2 ? 4 : q;
             else expected = half && q ? 1 : 0;
             CHECK(detail == expected);
         }
+    CHECK(r3d_quality_observation(120,80) == 5u);
+    CHECK(r3d_quality_observation(160,108) == 9u);
+    CHECK(r3d_quality_observation(240,160) == 17u);
+    CHECK(r3d_quality_observation(96,64) == 3u);
+    CHECK(r3d_quality_observation(80,54) == 3u);
+    CHECK(r3d_quality_observation(60,40) == 3u);
+    CHECK(r3d_quality_observation(120,79) == 3u);
     for (i = 0; i < 20000; ++i) {
         int ncol = i % (R3D_MAXCOLS + 1);
         for (c = 0; c < ncol; ++c) {
@@ -58,7 +77,13 @@ int main(void)
         }
         CHECK(oracle(counts, clips, ncol, a) == r3d_wall_bounds(counts, (const R3DClip (*)[R3D_MAXCP])clips, ncol, b));
         CHECK(!memcmp(a, b, sizeof a));
+        {
+            int32_t x0 = ((int32_t)(next() % 3000u) - 1000) * 4096;
+            int32_t x1 = x0 + (int32_t)(next() % (2000u * 4096u));
+            unsigned depth = next() % 65536u;
+            CHECK(r3d_wall_span_hidden(b, ncol, x0, x1, depth) == span_oracle(a, ncol, x0, x1, depth));
+        }
     }
-    printf("3D quality and wall-bin parity: %u checks, %u failures\n",checks,fails);
+    printf("3D quality, wall-bin and span parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }

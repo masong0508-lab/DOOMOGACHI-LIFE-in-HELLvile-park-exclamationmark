@@ -34,4 +34,19 @@ static inline unsigned r3d_wall_bounds(const uint8_t *counts, const R3DClip clip
     }
     return far;
 }
+/* Identical to the original conservative sprite wall-bin test. It uses
+ * the unmodified projected horizontal extent, including the shadow. */
+static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], int ncol,
+                                       int32_t x0, int32_t x1, unsigned depth)
+{
+    int start = (x0 - 1) >> 13;
+    int end = (x1 + 0x17FF) >> 13;
+    int b;
+    if (start < 0) start = 0;
+    if (end > ncol) end = ncol;
+    if (start >= end) return 0;
+    for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; ++b)
+        if (depth < bins[b]) return 0;
+    return 1;
+}
 #endif
