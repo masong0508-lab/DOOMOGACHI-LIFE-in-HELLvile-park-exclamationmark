@@ -387,6 +387,16 @@ pn_span:
     orr     \dst, \dst, \dst, lsl #8
     .endm
 
+
+@ Fast expansion for a known zero-extended halfword (LDRH or LSR #16).
+@ OR spreads the high byte into lane 2; the mask removes both odd lanes,
+@ including the overlap in lane 1. Never use on a full packed word.
+    .macro DUP_PAIR16 dst
+    orr     \dst, \dst, \dst, lsl #8
+    and     \dst, \dst, r5
+    orr     \dst, \dst, \dst, lsl #8
+    .endm
+
 @ In-place 2x upscale. The source uses halfword pairs and 240-byte rows.
 @ Process bottom to top and right to left so the source stays readable.
     .section .text.r3d_up2, "ax", %progbits
@@ -409,6 +419,8 @@ r3d_up2:
     add     r6, r6, r1, lsl #2
     sub     r0, lr, r1, lsl #1         @ source row tail: 240 - 2*hw
     mov     lr, r0, lsl #1             @ output step: 480 - 4*hw
+    mov     r5, #0xFF
+    orr     r5, r5, r5, lsl #16        @ 0x00FF00FF for zero-extended pairs
     ldr     pc, =r3d_up2_rows
     .ltorg
     .size   r3d_up2, . - r3d_up2
@@ -421,7 +433,7 @@ r3d_up2_rows:
     ands    r12, r1, #3                 @ finish the partial four-halfword group
     beq     3f
 2:  ldrh    r8, [r4, #-2]!
-    DUP_PAIR r8, r8, r9
+    DUP_PAIR16 r8
     str     r8, [r6, #-4]!
     str     r8, [r7, #-4]!
     subs    r12, r12, #1
@@ -432,9 +444,9 @@ r3d_up2_rows:
     mov     r9, r8, lsr #16
     mov     r11, r10, lsr #16
     DUP_PAIR r8, r8, r2
-    DUP_PAIR r9, r9, r2
+    DUP_PAIR16 r9
     DUP_PAIR r10, r10, r2
-    DUP_PAIR r11, r11, r2
+    DUP_PAIR16 r11
     stmdb   r6!, {r8-r11}
     stmdb   r7!, {r8-r11}
     subs    r12, r12, #1
