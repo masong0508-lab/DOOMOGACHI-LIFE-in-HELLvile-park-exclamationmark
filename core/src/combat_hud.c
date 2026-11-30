@@ -117,6 +117,19 @@ static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
         int low = col == PAL_RAMP(RAMP_LAVA, 6);
         for (digit = buf; *digit; digit++, x += BONE_DIGIT_W) {
             glyph.pix = bone_digits[low][*digit - '0'];
+            /* The third digit reaches the pill's upper-right corner.
+             * Images add no body to a retained panel. Register only the
+             * opaque glyph pixels outside the rounded fill. */
+            if (digit == buf + 2) {
+                int row, col;
+                for (row = 0; row < 3; ++row) {
+                    int inset = ui_round_rect_inset(52, 30, 4, row + 1);
+                    for (col = BONE_DIGIT_W - inset; col < BONE_DIGIT_W; ++col) {
+                        uint8_t ink = glyph.pix[row * BONE_DIGIT_W + col];
+                        if (ink) plat_rect(x - 1 + col, y - 1 + row, 1, 1, ink);
+                    }
+                }
+            }
             plat_image(x - 1, y - 1, &glyph, 1, 0, 0);
         }
         return;
@@ -601,16 +614,19 @@ static void health_panel(int x, int y, const HudPal *p)
     /* Small two-tick heartbeat, not a large flashing heart and number.
      * The health panel remains legible and can be retained more often. */
     int hs = 5 + (low && beat < 2 ? 1 : 0);
+    int capture_w = 56;
     face_badge(x, y - 14, p);
 #if defined(DOOMO_PLATFORM_GBA)
-    /* Keep the health panel out of the face panel so both can be retained. */
+    /* The painted pill is 52 px. Four extra watched columns put the
+     * bottom-centre Breach clock inside its bounds every frame. */
+    capture_w = 52;
     if (is_bone_hud()) x += 3;
 #endif
     if (UI_PANELS) {                                      /* SP8 (see face_badge) */
         uint32_t key = ui_key_int(ui_panel_key(), (combat_s.hell >= 128) | (low ? hs << 1 : 0));
         key = ui_key_int(key, DOOMO_MAX(hp, 0));
         key = ui_key_int(key, doomo_player.armor);
-        if (!plat_panel_begin(PANEL_COMBAT_HEALTH, x + 50, y - 2, 56, 30, key)) { plat_panel_end(); return; }
+        if (!plat_panel_begin(PANEL_COMBAT_HEALTH, x + 50, y - 2, capture_w, 30, key)) { plat_panel_end(); return; }
     }
     panel(x + 50, y - 2, 52, 30, p);
     /* C10: health is a heart in every mode (the hell HUD drew a skull, which read as "demons") */

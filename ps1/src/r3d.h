@@ -111,7 +111,9 @@ void r3_billboard(const DoomoBillboard *b, int32_t bx, int32_t by, int32_t bz,
 void r3_shadow(int32_t bx, int32_t by, int32_t bz, int radius);
 
 /* Sky backdrop across the viewport (view3d). */
-void r3_sky(int sky_id, uint16_t time, int brightness);
+/* The first SKY_H - 8 rows cover sky_above_horizon screen pixels. Zero
+ * keeps square panorama texels for the tilted overworld camera. */
+void r3_sky(int sky_id, uint16_t time, int brightness, int sky_above_horizon);
 
 /* statistics for the current frame */
 void r3_stats_reset(void);

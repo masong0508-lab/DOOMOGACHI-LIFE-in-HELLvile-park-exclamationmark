@@ -1,7 +1,7 @@
 @ r3d_loops.s - the raycaster's pixel loops, hand-scheduled ARM in IWRAM
 @ (owner: gba). Mode 4 stores each ray's two pixels in one halfword.
-@ Bone wall faces can shade the two bytes independently. Both samples
-@ use the ray's visibility and lighting.
+@ Page 1 can overlap OBJ VRAM while the previous tile-mode display is live.
+@ Use halfword stores for both equal-colour rays and split wall samples.
 @ Section .iwram_3d: the IWRAM overlay's 3D group (G4, iwram_ovl.h),
 @ loaded by plat_view3d(); never call these from outside it.
 
@@ -42,36 +42,31 @@
     .endm
 
 @ void r3d_sky_loop(uint16_t *p, int n, const uint8_t *col, int32_t v16,
-@                   int32_t dv16, const uint8_t *cm)
+@                   int32_t dv16)
 @ Sky column: n > 0 rows from p. col = sky + u (row stride 256); sky row =
 @ v16 >> 16, v16 += dv16 per screen row (the caller keeps it inside the
-@ texture for all n rows). cm = 0: no colour mapping (untinted sky).
+@ texture for all n rows). The sky is untinted.
     .global r3d_sky_loop
     .type   r3d_sky_loop, %function
 r3d_sky_loop:
-    stmfd   sp!, {r4-r6}
-    ldr     r4, [sp, #12]               @ dv16
-    ldr     r6, [sp, #16]               @ cm (0 = none)
-    cmp     r6, #0
-    beq     5f
+    push    {r4, r5}
+    ldr     r4, [sp, #8]                @ dv16
+    tst     r1, #1
+    addne   r1, r1, #1
+    bne     2f
 1:  mov     r5, r3, lsr #16
     ldrb    r5, [r2, r5, lsl #8]
     add     r3, r3, r4
-    ldrb    r5, [r6, r5]
-    subs    r1, r1, #1
     orr     r5, r5, r5, lsl #8
     strh    r5, [r0], #240
-    bne     1b
-    ldmfd   sp!, {r4-r6}
-    bx      lr
-5:  mov     r5, r3, lsr #16
+2:  mov     r5, r3, lsr #16
     ldrb    r5, [r2, r5, lsl #8]
     add     r3, r3, r4
-    subs    r1, r1, #1
     orr     r5, r5, r5, lsl #8
     strh    r5, [r0], #240
-    bne     5b
-    ldmfd   sp!, {r4-r6}
+    subs    r1, r1, #2
+    bne     1b
+    pop     {r4, r5}
     bx      lr
     .size   r3d_sky_loop, . - r3d_sky_loop
 
@@ -104,7 +99,7 @@ r3d_fill_loop:
 @          52 far, 56 avg
 @ Registers: r0 p, r12 rows left, r2 kp (the current row), r4 u0, r5 v0,
 @ r6 A, r7 B, r8 tex, r11 lit colormap row, r3 / r10 u / v of the current
-@ row, r1 / r9 du / dv, lr scratch (FL reloaded at each light refresh).
+@ row, r1 / r9 four-row u / v deltas, lr scratch (FL reloaded at each light refresh).
 @ The K table has guard entries on both sides (one block may read up to
 @ 4 rows past the end of the run).
     .equ FLL_U0,    16
@@ -138,33 +133,31 @@ r3d_fill_loop:
     bhi     \name\()_far
     mla     r3, r10, r6, r4             @ exact u, v of the current row
     mla     r10, r7, r10, r5
-\name\()_single:
-    @ single rows until the count is a multiple of 4
     tst     r12, #3
     beq     \name\()_blk
+\name\()_single:
     and     lr, r10, #0xFC000000
     orr     lr, lr, r3, lsr #6
     ldrb    lr, [r8, lr, lsr #20]
-    ldr     r9, [r2, #\kstep]!
     ldrb    lr, [r11, lr]
-    mla     r3, r9, r6, r4
-    mla     r10, r9, r7, r5
     orr     lr, lr, lr, lsl #8
     strh    lr, [r0], #240
     subs    r12, r12, #1
     beq     .Lfl_done
+    ldr     r9, [r2, #\kstep]!
     tst     r12, #15
     beq     \name\()_group
-    b       \name\()_single
+    mla     r3, r9, r6, r4
+    mla     r10, r9, r7, r5
+    tst     r12, #3
+    bne     \name\()_single
 \name\()_blk:
     @ 4 rows: exact at both ends, linear in between
     ldr     r9, [r2, #4*\kstep]!
     mla     r1, r9, r6, r4
     mla     lr, r9, r7, r5
     sub     r1, r1, r3
-    mov     r1, r1, asr #2              @ du
     sub     r9, lr, r10
-    mov     r9, r9, asr #2              @ dv
     FLATPX
     FLATPX
     FLATPX
@@ -179,14 +172,22 @@ r3d_fill_loop:
     ldr     r3, [lr, #FLL_AVG]          @ average texel
     ldrb    r3, [r11, r3]
     orr     r3, r3, r3, lsl #8
+    sub     r1, r12, #1
+    and     r1, r1, #15
+    add     r1, r1, #1                  @ same colour until next group
+    sub     r12, r12, r1
+    .if     \kstep > 0
+    add     r2, r2, r1, lsl #2
+    .else
+    sub     r2, r2, r1, lsl #2
+    .endif
 \name\()_farpx:
     strh    r3, [r0], #240
-    add     r2, r2, #\kstep
-    subs    r12, r12, #1
-    beq     .Lfl_done
-    tst     r12, #15
+    subs    r1, r1, #1
     bne     \name\()_farpx
-    b       \name\()_group
+    cmp     r12, #0
+    bne     \name\()_group
+    b       .Lfl_done
     .endm
     @ one row: texel = tex[(v >> 26) * 64 + (u >> 26)], built as
     @ ((v & 0xFC000000) | (u >> 6)) >> 20 in the load's address
@@ -194,8 +195,8 @@ r3d_fill_loop:
     and     lr, r10, #0xFC000000
     orr     lr, lr, r3, lsr #6
     ldrb    lr, [r8, lr, lsr #20]
-    add     r3, r3, r1
-    add     r10, r10, r9
+    add     r3, r3, r1, asr #2          @ use the same signed quarter-steps
+    add     r10, r10, r9, asr #2
     ldrb    lr, [r11, lr]
     orr     lr, lr, lr, lsl #8
     strh    lr, [r0], #240
@@ -324,6 +325,8 @@ r3d_column_asm:
     @ ======== walk (r11 = s) ========
 .Lc_walk_s:
     ldmia   r11, {r0-r11}               @ sdx sdy ddx ddy cx cy idx8 ix8 iy8 cells c0 c1
+    mov     r11, r11, lsl #14
+    add     r6, r9, r6                  @ carry the cell pointer through the walk
 .Lw_loop:
     cmp     r0, r1
     bhs     .Lw_y
@@ -331,16 +334,11 @@ r3d_column_asm:
     subs    r4, r4, #1
     bmi     .Lw_out_x
     add     r6, r6, r7
-    add     r12, r9, r6
     add     r0, r0, r2
-    ldmia   r12, {r12, lr}
+    ldmia   r6, {r12, lr}
     cmp     r12, r10
-    bne     .Lw_diff_x
-    eor     r12, lr, r11
-    movs    r12, r12, lsl #14           @ ceil_h, light, door / lift flags
+    teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
     beq     .Lw_loop
-    mov     r12, r10
-.Lw_diff_x:
     sub     r10, r0, r2                 @ d = boundary distance
     mov     r11, #0
     b       .Lw_diff
@@ -348,19 +346,15 @@ r3d_column_asm:
     subs    r5, r5, #1
     bmi     .Lw_out_y
     add     r6, r6, r8
-    add     r12, r9, r6
     add     r1, r1, r3
-    ldmia   r12, {r12, lr}
+    ldmia   r6, {r12, lr}
     cmp     r12, r10
-    bne     .Lw_diff_y
-    eor     r12, lr, r11
-    movs    r12, r12, lsl #14
+    teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
     beq     .Lw_loop
-    mov     r12, r10
-.Lw_diff_y:
     sub     r10, r1, r3
     mov     r11, #1
 .Lw_diff:
+    sub     r6, r6, r9                  @ store the byte offset at the boundary
     @ the max distance is only checked here and at the map's edge: the
     @ identical cells walked past it change nothing
     ldr     r9, [sp, #16]
@@ -386,6 +380,7 @@ r3d_column_asm:
     mov     r10, r1
     mov     r11, #1
 .Lw_out:
+    sub     r6, r6, r9
     ldr     r9, [sp, #16]
     cmp     r10, r9
     bhs     .Lw_far
@@ -943,33 +938,34 @@ ba_face:                              @ (named for the profiler)
     add     r6, r6, r0, lsr #16
     b       .Lba_u_ready
 
-.Lba_pair_pixels:
+    .macro PAIRPX
     and     r12, r7, r3, lsr #10
     add     r3, r3, r4
     ldrb    r6, [r2, r12]
     ldrb    r12, [r8, r12]
     ldrb    r6, [r5, r6]
     ldrb    r12, [r5, r12]
-    subs    r1, r1, #1
     orr     r6, r6, r12, lsl #8
     strh    r6, [r0], #240
-    bne     .Lba_pair_pixels
+    .endm
+.Lba_pair_pixels:
+    tst     r1, #1
+    addne   r1, r1, #1
+    bne     2f
+1:  PAIRPX
+2:  PAIRPX
+    subs    r1, r1, #2
+    bne     1b
     b       .Lba_pixels_done
 
 @ ---- sky: rows [r0, r1) (keeps r4-r11)
 .Lba_sky:
 ba_sky:                              @ (named for the profiler)
-    stmfd   sp!, {r4, lr}
-    ldr     r12, [r11, #CS_CM]
-    str     r12, [sp, #-8]!             @ arg 5 (keeps sp 8-aligned)
     mov     r3, r1
     mov     r2, r0
     ldr     r0, [r11, #CS_COL]
     ldr     r1, [r11, #CS_C]
-    bl      r3d_draw_sky
-    add     sp, sp, #8
-    ldmfd   sp!, {r4, lr}
-    bx      lr
+    b       r3d_draw_sky
 
 @ r0 = texture id -> r0 = pixels (r3d_texc cache, else r3d_texture()).
 .Lba_texof:

@@ -1,7 +1,8 @@
 # The Vape Cellar - Hell Breach 1 (owner: action).
 # The tutorial dungeon under Cloud Nine Vapor: it starts in the cute
 # pastel back room of the shop, goes down the stairs into the cellar
-# (balcony ledge, low beams, crates, a secret door, a crawlspace), through
+# or across the loading gallery to the ammo balcony. Its open side looks
+# down into the lower stairwell. The cellar leads through
 # a door into the vape tank hall (lift up to the red key), past the red
 # door and down the flesh stairs into a lava cavern, and ends in the bone
 # arena of the mini-boss vape wraith. Killing its group opens the exit.
@@ -31,6 +32,8 @@ cell c floor=PASTEL_BRICK ceil=CANDY_STRIPE fh=3 ch=14 light=13
 # ---- cellar ----
 cell s floor=WOOD_FLOOR ceil=WOOD_WALL fh=0 ch=11 light=11
 cell , floor=COBBLE ceil=WOOD_FLOOR fh=-6 ch=10 light=10
+cell G floor=GRATE ceil=TECH_PANEL ch=15 light=13                # loading gallery, heights below
+cell i floor=WOOD_FLOOR ceil=TECH_PANEL fh=-3 ch=15 light=12     # stairwell below the open gallery
 cell b floor=WOOD_FLOOR ceil=WOOD_FLOOR fh=-1 ch=8 light=11
 cell k floor=WOOD_WALL ceil=WOOD_FLOOR fh=-4 ch=10 light=10
 cell ? floor=COBBLE ceil=WOOD_WALL fh=-6 ch=2 light=10 flags=door
@@ -63,11 +66,11 @@ cell e floor=TILE_FLOOR ceil=CLOUD_PUFF fh=-14 ch=-6 light=14 flags=exit
 grid
 #############RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 #####VVVV####RRRRWWWWWWWWWWWWWWVVVVVVVVVVTTTRR
-##..........#RRRRWbbbbbbbbbbbbWmmmmmmmmmmggTRR
-##.cc.......#RRRRWbbbbbbbbbbbbWmmmmmmmmmmggTRR
-##.c.rrrr...#BBBBB,,,,,,,,,,ssWmmmmmmmmmLggTRR
-##...rrrr...ssssss,,,,,,,W,,ssWmmmCCmmmmmggTRR
-##...rrrr...ssssss,,,,,,,W,,ssWmmmCCmmmmmggTRR
+##..........GGGGGGbbbbbbbbbbbbWmmmmmmmmmmggTRR
+##.cc...rrrrGGGGGGbbbbbbbbbbbbWmmmmmmmmmmggTRR
+##.c.rrrr...#BiiiB,,,,,,,,,,ssWmmmmmmmmmLggTRR
+##...rrrrrrrssssss,,,,,,,W,,ssWmmmCCmmmmmggTRR
+##...rrrrrrrssssss,,,,,,,W,,ssWmmmCCmmmmmggTRR
 ##........c.#BBBBB,,,,,,,,,,ssWmmmmmmmmmmggTRR
 ##........c.#RRRRW,,,kk,,,,,,,WmmmmmmmmmmggTRR
 ##..........#RRRRW,,,kk,,,,,,,DmmmmmmmmmmggTRR
@@ -107,9 +110,9 @@ end
 floorh
 .
 .
-.
-.
-............................BB
+............245531
+............245531
+..............CDE...........BB
 ............ABCDEF..........CC
 ............ABCDEF..........DD
 ..........6.................EE
@@ -154,8 +157,8 @@ ceilh
 .....cccc
 .....cccc
 ............................88
-............a98765..........88
-............a98765..........88
+............a9ddd5..........88
+............a9ddd5..........88
 ..................444444....88
 .
 .

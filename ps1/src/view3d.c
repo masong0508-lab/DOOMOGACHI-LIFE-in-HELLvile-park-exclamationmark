@@ -71,9 +71,6 @@ static uint8_t  s_stamp = 1;
 static uint8_t  s_vis[MAXCELLS];          /* == s_stamp: visible this frame */
 static uint16_t s_vlist[MAXCELLS];
 static int      s_nvis;
-static int      s_any_sky;
-static int      s_sky_seen;            /* this map showed sky cells (prefetch) */
-static const DoomoMapDef *s_map_def;
 static uint16_t s_time;
 static const TexRef *s_tref[64];
 static uint8_t  s_tstamp[64];
@@ -243,8 +240,6 @@ static void emit_cell(int cx, int cy)
     fz = world_floor(s_map, c, cx, cy);
     cz = world_ceil(s_map, c, cx, cy);
     sky = is_sky(c);
-    if (sky)
-        s_any_sky = 1;
     c00 = world_corner(cx, cy);
     c10 = world_corner(cx + 1, cy);
     c01 = world_corner(cx, cy + 1);
@@ -454,10 +449,6 @@ void plat_view3d(const DoomoView3D *v)
     uint32_t t0 = timer_us();
     if (!v || !v->map || !v->map->w || !v->map->h)
         return;
-    if (s_map != v->map || s_map_def != v->map->def) {
-        s_map_def = v->map->def;
-        s_sky_seen = 0;
-    }
     s_map = v->map;
     s_time = v->time;
     {
@@ -510,16 +501,6 @@ void plat_view3d(const DoomoView3D *v)
         g_r3_sub = 0;                 /* SP8 */
         return;
     }
-    /* The packed sky is decoded into this frame's display-list memory and
-     * uploaded from there (52 KB in all): that only fits while the list is
-     * still empty, so fetch it HERE, before the geometry. Done after the
-     * cells (where r3_sky draws it) the upload failed every frame and
-     * every outdoor view had a black sky. */
-    if (s_sky_seen) {
-        TexRef a, b;
-        vram_sky(s_map->sky, v->time, &a, &b);
-    }
-
     if (v->camera == CAM_THIRD_PERSON && v->player_sprite >= 0 &&
         v->player_sprite < v->sprite_count) {
         pfx = v->sprites[v->player_sprite].x;
@@ -536,7 +517,16 @@ void plat_view3d(const DoomoView3D *v)
     }
     visibility(ex, ey, v->angle, pitch_a, pfx, pfy, th, tv);
     g_r3stats.t_vis = timer_us() - t0;
-    s_any_sky = 0;
+    /* A packed panorama needs about 52 KB of free display-list memory to
+     * decode and upload. Submit it in the far OT bucket before geometry,
+     * including the first frame which sees outdoors. */
+    for (i = 0; i < s_nvis; i++) {
+        const DoomoCell *c = &s_map->cells[s_vlist[i]];
+        if (!c->wall && is_sky(c)) {
+            r3_sky(s_map->sky, v->time, 128, DOOMO_MAX(1, v->vh * 3 / 4));
+            break;
+        }
+    }
     {
         int w = s_map->w;
         for (i = 0; i < s_nvis; i++) {
@@ -545,10 +535,6 @@ void plat_view3d(const DoomoView3D *v)
         }
     }
     g_r3stats.t_cells = timer_us() - t0;
-    if (s_any_sky) {
-        s_sky_seen = 1;
-        r3_sky(s_map->sky, v->time, 128);
-    }
 
     /* billboards */
     for (i = 0; i < v->sprite_count; i++) {

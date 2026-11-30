@@ -389,39 +389,39 @@ pn_span:
 
 @ In-place 2x upscale. The source uses halfword pairs and 240-byte rows.
 @ Process bottom to top and right to left so the source stays readable.
-    .section .iwram_3d, "ax", %progbits     @ (SP8) the 3D overlay group: only plat_view3d calls it
+    .section .text.r3d_up2, "ax", %progbits
     .arm
     .align 2
     .global r3d_up2
     .type   r3d_up2, %function
 r3d_up2:
-    push    {r4-r11, lr}
     subs    r3, r2, #1                  @ r = vh2 - 1
-    blt     9f
+    bxlt    lr
+    push    {r4-r11, lr}
     mov     lr, #240
+    ldr     pc, =r3d_up2_rows
+    .ltorg
+    .size   r3d_up2, . - r3d_up2
+
+    .section .iwram_3d, "ax", %progbits
+    .align 2
+    .type   r3d_up2_rows, %function
+r3d_up2_rows:
 1:  mla     r4, r3, lr, r0              @ source row r
     add     r6, r3, r3
     mla     r6, lr, r6, r0              @ row 2r (Rd != Rm: ARMv4 MLA rule)
-    add     r7, r6, #240                @ row 2r + 1
-    add     r4, r4, r1, lsl #1          @ their ends
+    add     r4, r4, r1, lsl #1
     add     r6, r6, r1, lsl #2
-    add     r7, r7, r1, lsl #2
-    tst     r1, #1                      @ an odd last halfword
-    beq     2f
-    ldrh    r8, [r4, #-2]!
+    add     r7, r6, #240
+    ands    r12, r1, #3                 @ finish the partial four-halfword group
+    beq     3f
+2:  ldrh    r8, [r4, #-2]!
     DUP_PAIR r8, r8, r9
     str     r8, [r6, #-4]!
     str     r8, [r7, #-4]!
-2:  mov     r12, r1, lsr #1             @ whole words
-    tst     r12, #1                     @ an odd last word
-    beq     3f
-    ldr     r8, [r4, #-4]!
-    mov     r9, r8, lsr #16
-    DUP_PAIR r8, r8, r10
-    DUP_PAIR r9, r9, r10
-    stmdb   r6!, {r8, r9}
-    stmdb   r7!, {r8, r9}
-3:  movs    r12, r12, lsr #1            @ word pairs
+    subs    r12, r12, #1
+    bne     2b
+3:  movs    r12, r1, lsr #2
     beq     5f
 4:  ldmdb   r4!, {r8, r10}              @ "a a b b", "c c d d"
     mov     r9, r8, lsr #16
@@ -436,9 +436,9 @@ r3d_up2:
     bne     4b
 5:  subs    r3, r3, #1
     bge     1b
-9:  pop     {r4-r11, lr}
+    pop     {r4-r11, lr}
     bx      lr
-    .size   r3d_up2, . - r3d_up2
+    .size   r3d_up2_rows, . - r3d_up2_rows
 
 @ r3d_up4: exact direct quarter-resolution (4x horizontal and vertical)
 @ expansion. Previously 60x40 -> 120x80 -> 240x160 used two r3d_up2
@@ -450,9 +450,8 @@ r3d_up2:
 @ left exactly like r3d_up2. No extra RAM or intermediate framebuffers.
 @ Arguments: r0 base, r1 source halfwords/row, r2 source rows;
 @ stride is 240 bytes/row, as in r3d_up2.
-@ The 3D IWRAM overlay and 6 KB stack are already at their limits.
-@ Keep this new (optional) one-pass 4x loop in ARM ROM instead:
-@ it must never consume overlay bytes or reduce the protected stack.
+@ Row setup stays in ROM. Only the word loop uses the 3D overlay,
+@ sharing the existing scaler budget with the 2x row loop.
     .section .text.r3d_up4, "ax", %progbits
     .arm
     .align 2
@@ -462,11 +461,12 @@ r3d_up4:
     push    {r4-r11, lr}
     subs    r3, r2, #1
     blt     .Lup4_done
-    mov     lr, #240
+    mov     r2, #240
+    mla     r4, r3, r2, r0          @ first source row (bottom row of the view)
+    ldr     r0, =0x01010101         @ multiply one index into four identical bytes
 .Lup4_row:
-    mla     r4, r3, lr, r0           @ source row
-    mov     r5, r3, lsl #2           @ 4*row
-    mla     r5, lr, r5, r0           @ output row 4r
+    mov     r2, #720
+    mla     r5, r3, r2, r4          @ output row 4r = source row r + 720*r bytes
     add     r4, r4, r1, lsl #1       @ source end (2 bytes/halfword)
     add     r5, r5, r1, lsl #3       @ output end (8 bytes/halfword)
     add     r6, r5, #240            @ output row 4r+1
@@ -488,6 +488,22 @@ r3d_up4:
 .Lup4_words:
     movs    r2, r1, lsr #1          @ each word holds two halfwords
     beq     .Lup4_next
+    mov     lr, pc
+    ldr     pc, =r3d_up4_row
+.Lup4_next:
+    sub     r4, r4, #240            @ all reads ended at the source row start
+    subs    r3, r3, #1
+    bge     .Lup4_row
+.Lup4_done:
+    pop     {r4-r11, lr}
+    bx      lr
+    .ltorg
+    .size   r3d_up4, . - r3d_up4
+
+    .section .iwram_3d, "ax", %progbits
+    .align 2
+    .type   r3d_up4_row, %function
+r3d_up4_row:
 .Lup4_loop:
     ldr     r8, [r4, #-4]!          @ low halfword a, high halfword b
     mov     r11, r8, lsr #24
@@ -496,28 +512,18 @@ r3d_up4:
     mov     r9, r8, lsr #8
     and     r9, r9, #255
     and     r8, r8, #255
-    orr     r8, r8, r8, lsl #8
-    orr     r8, r8, r8, lsl #16
-    orr     r9, r9, r9, lsl #8
-    orr     r9, r9, r9, lsl #16
-    orr     r10, r10, r10, lsl #8
-    orr     r10, r10, r10, lsl #16
-    orr     r11, r11, r11, lsl #8
-    orr     r11, r11, r11, lsl #16
+    mul     r8, r0, r8
+    mul     r9, r0, r9
+    mul     r10, r0, r10
+    mul     r11, r0, r11
     stmdb   r5!, {r8-r11}           @ aaaa AAAA bbbb BBBB
     stmdb   r6!, {r8-r11}
     stmdb   r7!, {r8-r11}
     stmdb   r12!, {r8-r11}
     subs    r2, r2, #1
     bne     .Lup4_loop
-.Lup4_next:
-    subs    r3, r3, #1
-    bge     .Lup4_row
-.Lup4_done:
-    pop     {r4-r11, lr}
     bx      lr
-    .size   r3d_up4, . - r3d_up4
-
+    .size   r3d_up4_row, . - r3d_up4_row
 
 @ 96x64 -> 240x160 (5/2 in both axes). Expand each source pair's left
 @ sample twice and its right sample three times. Four input pairs give

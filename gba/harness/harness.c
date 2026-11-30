@@ -369,6 +369,36 @@ static void run_frame(void)
     drain_audio();
 }
 
+/* First complete scanout after the loading window is removed. The top of
+ * the district must already show scenery, even when logic takes several
+ * refreshes to finish its next frame. Sample above the card and dialogue. */
+static int map_revealed(void)
+{
+    int saw_card = 0, i, x, y;
+    for (i = 0; i < 900; ++i) {
+        run_frame();
+        if (core->busRead16(core, 0x04000000u) & 0x2000u) {
+            saw_card = 1;
+        } else if (saw_card) {
+            color_t first = video[32 * SCR_W + 16];
+            int varied = 0, lit = 0;
+            for (y = 32; y < 60; y += 2) {
+                for (x = 16; x < SCR_W - 16; x += 2) {
+                    uint32_t pixel = (uint32_t)video[y * SCR_W + x];
+                    varied |= pixel != first;
+                    /* The daylight island's rooftops have bright pixels. */
+                    lit |= (pixel & 0x00808080u) != 0;
+                }
+            }
+            if (varied && lit) return 1;
+            fprintf(stderr, "harness: playfield is blank or dark on first scanout after loading\n");
+            return 0;
+        }
+    }
+    fprintf(stderr, "harness: loading card did not appear and clear in 900 refreshes\n");
+    return 0;
+}
+
 /* one event slice (under a scanline) of CPU and video */
 /* --worklog: the ROM's per-frame CPU work (mailbox sum / count), so the spike frames behind the
  * "max" of an fps line can be found: "harness: work TICK MS" */
@@ -988,6 +1018,8 @@ static int run_script(const char *path)
                          : NULL;
         if (!strcmp(argv[0], "wait") && argc >= 2) {
             run_ticks((uint32_t)atoi(argv[1]));
+        } else if (!strcmp(argv[0], "expect-map-reveal")) {
+            if (sync_mode || !map_revealed()) failed = 1;
         } else if (!strcmp(argv[0], "frames") && argc >= 2) {
             int n = atoi(argv[1]);
             while (n-- > 0 && !failed) run_frame();

@@ -416,6 +416,7 @@ test-cutsave: harness
 test-cardgone: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
 	@$(GBA)/harness/cardgone.sh $(BUILD)/doomogachi.gba $(HARNESS) $(BUILD)/cardgone
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/map_reveal.txt --quiet
 
 # --- GBA-500: a flash file the GBA wrote with 1000 residents (harness/fixtures/gba500_old.flash,
 # made by scripts/oldsave_make.txt on the ROM before GBA-500) loads: 250 a side stay ---

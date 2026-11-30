@@ -356,6 +356,42 @@ static void load_own_map(void)
     core_map_idx = -1;
 }
 
+/* A ray view can be drawn before the display flips out of tile mode.
+ * On page 1 the tile-mode OBJ area begins at pixel (96, 102). */
+static void et_tile_ray_test(void)
+{
+    enum { FIRST_ROW = 102, STRIDE = SCREEN_W / 2 };
+    DoomoView3D v = {0};
+    uint16_t *saved_back = gba_back;
+    uint16_t saved_display = REG_DISPCNT;
+    int mode, i, bad = 0;
+    v.map = &doomo_map;
+    v.x = px; v.y = py; v.z = pz + eye_off;
+    v.angle = (int16_t)pangle;
+    v.vy = FIRST_ROW; v.vw = SCREEN_W; v.vh = SCREEN_H - FIRST_ROW;
+    v.player_sprite = -1;
+    REG_DISPCNT = DCNT_MODE4 | DCNT_BG2;
+    gba_back = (uint16_t *)VRAM_PAGE0;
+    for (i = FIRST_ROW * STRIDE; i < SCREEN_H * STRIDE; i++) VRAM_PAGE0[i] = 0x1234;
+    plat_view3d(&v);
+    for (mode = 0; mode <= 2 && !bad; mode++) {
+        REG_DISPCNT = (uint16_t)(mode | DCNT_BG2);
+        gba_back = (uint16_t *)VRAM_PAGE1;
+        for (i = FIRST_ROW * STRIDE; i < SCREEN_H * STRIDE; i++) VRAM_PAGE1[i] = 0xABCD;
+        plat_view3d(&v);
+        for (i = FIRST_ROW * STRIDE; i < SCREEN_H * STRIDE; i++)
+            if (VRAM_PAGE1[i] != VRAM_PAGE0[i]) {
+                gba_logf("ET tile ray FAIL mode %d pixel %d,%d got %x want %x", mode,
+                         (i % STRIDE) * 2, i / STRIDE, VRAM_PAGE1[i], VRAM_PAGE0[i]);
+                bad = 1;
+                break;
+            }
+    }
+    gba_back = saved_back;
+    REG_DISPCNT = saved_display;
+    if (!bad) gba_log("ET tile ray ok");
+}
+
 static int load_core_map(int id)
 {
     const DoomoMapDef *d = doomo_maps[id];
@@ -479,6 +515,7 @@ void enginetest_main(void)
     py = (int32_t)tour[0].y8 << 19;
     pz = (int32_t)floor_at(px, py) << 16;
     pangle = tour[0].angle & 4095;
+    et_tile_ray_test();
     set_phase(tour[0].phase);
     gba_pacing_reset();
     fps_vbl0 = gba_vblanks;

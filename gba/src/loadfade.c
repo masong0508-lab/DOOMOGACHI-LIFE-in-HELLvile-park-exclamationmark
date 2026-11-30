@@ -7,7 +7,7 @@
  * frame stays on screen, which reads as a hang. So from the call until the next flip, the VBlank IRQ watches the
  * clock: once LD_LATE vblanks (150 ms, more than the slowest normal frame: combat, 100-160 ms) have passed without a flip, it darkens the screen with the hardware fade
  * (BLDCNT brightness decrease on every layer, BLDY) by LD_STEP a vblank, to black in about 130 ms more. The flip
- * that ends the wait shows the new picture at that darkness and lifts it by LD_IN a flip (about 130 ms). A load
+ * that ends the wait lifts the fade by LD_IN before it presents the new picture. Subsequent flips finish the fade. A load
  * shorter than LD_LATE shows nothing at all. Registers only: no pixel of any page changes, logic and timing are
  * the same (the core does not know), and a frame with its own blend (postfx.c) keeps the darker of the two.
  *
@@ -210,14 +210,19 @@ void ld_flip(int *bldcnt, int *bldy)
 {
     gba_vbl_hook = 0;
     if (ld_card) {
+        /* The loading card is already the transition. Its outgoing screen
+         * may be pitch black. Reveal the completed world at its own light. */
+        if (ld_kind != PLAT_BUSY_SAVE) ld_level = 0;
         REG_DISPCNT = (uint16_t)(REG_DISPCNT & ~DCNT_WIN0);
         ld_card = 0;
     }
     ld_kind = 0;
+    /* The fully dark outgoing page belongs to the load. Start lifting the
+     * fade on the very first completed map, even if its next draw is slow. */
+    ld_level = ld_level > LD_IN ? (uint8_t)(ld_level - LD_IN) : 0;
     if (!ld_level) return;
     if ((*bldcnt & 0x00C0) != 0x00C0 || *bldy < ld_level) {   /* none, white, or lighter than ours: ours */
         *bldcnt = (int)LD_BLDCNT;
         *bldy = ld_level;
     }
-    ld_level = ld_level > LD_IN ? (uint8_t)(ld_level - LD_IN) : 0;
 }

@@ -322,7 +322,7 @@ void plat_overworld(const DoomoOverworldView *v)
     if (!r3_begin())
         return;
     /* backdrop: sky colour behind everything (tilted view: horizon at top) */
-    r3_sky(s_map->sky, v->time, 96 + (v->daylight * 32) / 15);
+    r3_sky(s_map->sky, v->time, 96 + (v->daylight * 32) / 15, 0);
 
     /* footprint: rows north of the focus widen with distance */
     {

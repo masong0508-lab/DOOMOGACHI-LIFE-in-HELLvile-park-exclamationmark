@@ -28,10 +28,10 @@ shot game05_menu
 # (H10) demo mode: the autopilot (core/src/combat_bot.c) plays the Vape
 # Cellar by itself. On the GBA its BFS's 4 KB work area is the raycaster's
 # clip checkpoints (gba/src/bigbuf.c gba_bot_work), not EWRAM .bss, so
-# this checks that it still finds its way through the level. With
-# plat_entropy pinned (seed) the smoother pursuit puts the clear card
-# on screen around tick 3,500. All 17 demons count toward the result.
-# The demo has handed back to the level select by tick 4,000.
+# this checks that it still finds its way through the level. With seed 7
+# the loading-gallery layout reaches the clear card 4,082 ticks after
+# entering the level. Check the actual results tally while it is visible.
+# The card dismisses itself 241 ticks after the clear.
 # Re-time the waits from a run with shots if the cellar or the bot change.
 seed 7
 scene TITLE
@@ -41,8 +41,9 @@ wait 40
 push BREACH 4096
 wait 1500
 shot game06_demo
-wait 2000
+wait 2650
+expect-text Demons
 expect-text 17/17
-wait 750
+wait 240
 shot game07_demo_done
 expect-scene LEVEL_SELECT

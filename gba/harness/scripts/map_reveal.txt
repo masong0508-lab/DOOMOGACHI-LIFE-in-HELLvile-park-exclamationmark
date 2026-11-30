@@ -1,0 +1,11 @@
+# Start a Classic island and inspect the physical display as the loading card clears.
+wait 40
+expect-log doomo: init
+seed 1
+tips on
+scene NEW_ISLAND
+wait 12
+down A
+frames 6
+release A
+expect-map-reveal

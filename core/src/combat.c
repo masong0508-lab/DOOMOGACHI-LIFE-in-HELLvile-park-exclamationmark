@@ -1202,8 +1202,8 @@ static void weapon_tick(const CombatCtl *c)
 /* ---- pickups ---------------------------------------------------------------------------- */
 static void pickups_tick(void)
 {
-    int i, pz = FIX2INT(doomo_player.z);
-    for (i = 0; i < ACTOR_MAX; i++) {
+    int i, limit = actor_slot_limit(), pz = FIX2INT(doomo_player.z);
+    for (i = 0; i < limit; i++) {
         DoomoActor *a = &doomo_actors[i];
         fix16 rr;
         int got = 1;
@@ -1262,8 +1262,15 @@ static int player_fits(fix16 x, fix16 y, int z, int h, int *fl, int *ce)
 {
     int step = DOOMO_STEP_UP, i;
     if (!cw_fits(x, y, PLAYER_RADIUS, z, h, step, fl, ce)) return 0;
+#if defined(DOOMO_PLATFORM_GBA)
+    uint8_t near[ACTOR_MAX];
+    int count = actor_solid_candidates(near, x, y, PLAYER_RADIUS, ACTOR_MAX);
+    for (i = 0; i < count; i++) {
+        const DoomoActor *o = &doomo_actors[near[i]];
+#else
     for (i = 0; i < ACTOR_MAX; i++) {
         const DoomoActor *o = &doomo_actors[i];
+#endif
         fix16 rr, ddx, ddy;
         if ((o->flags & (AF_USED | AF_SOLID)) != (AF_USED | AF_SOLID)) continue;
         rr = INT2FIX(o->radius + PLAYER_RADIUS - 2);
@@ -1712,8 +1719,8 @@ void combat_tick(void)
     /* the boss bar follows the current boss */
     if (combat_s.boss >= 0 && !(doomo_actors[combat_s.boss].flags & AF_BOSS)) combat_s.boss = -1;
     if (combat_s.boss < 0) {
-        int i;
-        for (i = 0; i < ACTOR_MAX; i++)
+        int i, limit = actor_slot_limit();
+        for (i = 0; i < limit; i++)
             if ((doomo_actors[i].flags & AF_BOSS) && doomo_actors[i].hp > 0 &&
                 doomo_actors[i].state != AST_DORMANT && doomo_actors[i].state != AST_IDLE) {
                 combat_s.boss = i;
@@ -1894,13 +1901,22 @@ static uint64_t bb_sq(fix16 rx, fix16 ry)
 
 #if defined(DOOMO_PLATFORM_GBA)
 static int combat_bb_sort_filtered(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
-                                  fix16 opaque_depth, unsigned *culled)
+                                  fix16 opaque_depth, unsigned *culled, int limit)
 #else
 int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key)
 #endif
 {
     int i, k, cnt = 0;
-    for (i = 0; i < ACTOR_MAX; i++) {
+#if defined(DOOMO_PLATFORM_GBA)
+    /* GBA discards sprites below four units of eye depth. A finite
+     * far limit means removing invisible entries cannot change the cap.
+     * Keep one world unit of slack for the renderer's dot rounding. */
+    const fix16 near_depth = opaque_depth == INT32_MAX ? -INT2FIX(48) : INT2FIX(3);
+#else
+    const fix16 near_depth = -INT2FIX(48);
+    const int limit = ACTOR_MAX;
+#endif
+    for (i = 0; i < limit; i++) {
         const DoomoActor *a = &doomo_actors[i];
         fix16 rx, ry, depth;
         uint64_t s, near1 = 0;            /* (d_new + 1)^2, once it is needed */
@@ -1935,7 +1951,7 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
         }
 #endif
         depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
-        if (depth < -INT2FIX(48)) continue;
+        if (depth < near_depth) continue;
 #if defined(DOOMO_PLATFORM_GBA)
         /* Keep a unit of slack between the core projection and the
          * renderer's independently rounded projection. */
@@ -1980,7 +1996,7 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
 #if defined(DOOMO_PLATFORM_GBA)
 int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key)
 {
-    return combat_bb_sort_filtered(ex, ey, fx, fy, order, key, INT32_MAX, NULL);
+    return combat_bb_sort_filtered(ex, ey, fx, fy, order, key, INT32_MAX, NULL, ACTOR_MAX);
 }
 #endif
 #endif
@@ -1999,10 +2015,11 @@ static void combat_view_sprites(DoomoView3D *v)
 #if defined(DOOMO_PLATFORM_GBA)
     unsigned culled = 0;
     int bone = combat_s.map_id == MAPID_BONE_CATHEDRAL || combat_s.map_id == MAPID_BONE_CAPITAL;
-    if (opaque_depth < INT32_MAX) {
+    int limit = actor_slot_limit();
+    if (opaque_depth < INT32_MAX && limit > BB_MAX - 2) {
         int i, used = 0;
         /* Preserve the original nearest-first cap in a crowded scene. */
-        for (i = 0; i < ACTOR_MAX; i++)
+        for (i = 0; i < limit; i++)
             if ((doomo_actors[i].flags & AF_USED) && ++used > BB_MAX - 2) {
                 opaque_depth = INT32_MAX;
                 break;
@@ -2040,7 +2057,7 @@ static void combat_view_sprites(DoomoView3D *v)
 #else
         static uint32_t key[ACTOR_MAX];
 #if defined(DOOMO_PLATFORM_GBA)
-        int cnt = combat_bb_sort_filtered(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key, opaque_depth, &culled), k;
+        int cnt = combat_bb_sort_filtered(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key, opaque_depth, &culled, limit), k;
 #else
         int cnt = combat_bb_sort(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key), k;
 #endif
@@ -2149,7 +2166,7 @@ void combat_build_view(DoomoView3D *v)
         v->sprite_count = 0;
     } else {
 #if defined(DOOMO_PLATFORM_GBA)
-        if (collect && doomo_view_under_roof(v)) v->collect_sprites = collect;
+        if (collect) v->collect_sprites = collect;
         else (void)combat_collect_sprites(v, INT32_MAX);
 #else
         combat_view_sprites(v);
@@ -2203,7 +2220,7 @@ void combat_build_view(DoomoView3D *v)
     combat_build_view_mode(v, NULL);
 }
 
-void combat_build_roof_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16))
+void combat_build_deferred_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16))
 {
     combat_build_view_mode(v, collect);
 }

@@ -93,11 +93,9 @@ uint32_t r3d_presentation_cap(int frame)
      * the two-vblank minimum. */
     if (frame == 6) return opt_get(OPT_3D_FAST) == OPT3D_MAX ? 4u : 2u;
     if (frame >= 3) return 2;
-    /* Let a completed 120x80 room frame use the first eligible VBlank.
-     * An arch with an exterior view still follows the street pacing. */
-    if (frame == 2 && r3f.map && bone_readability_map(r3f.map->def) &&
-        opt_get(OPT_3D_FAST) == OPT3D_BALANCED)
-        return r3f.interior_quality ? 2 : 3;
+    /* Both 30 Hz presets can present a complete half-size frame on the
+     * next eligible VBlank, including after a slower frame. */
+    if (frame == 2 && opt_get(OPT_3D_FAST) != OPT3D_MAX) return 2;
     return 4;
 }
 
@@ -550,9 +548,9 @@ static void setup_map(const DoomoMap *m)
 /* r3d.iwram.c (ARM 3D overlay): preserve the single final >>16
  * while computing both products in one call from THUMB sprite setup. */
 int32_t r3d_dot16(int32_t ax, int32_t bx, int32_t ay, int32_t by) IWRAM_CALL;
-typedef struct SprOrder { int32_t depth; int16_t idx; } SprOrder;
+typedef struct SpriteProjection { int32_t depth, center; } SpriteProjection;
 #define R3D_MAXSPR 128
-#define spr_order ((SprOrder *)(gba_r3d + GBA_BIG_SPR))
+#define sprite_projection ((SpriteProjection *)(gba_r3d + GBA_BIG_SPR))
 
 enum { WALL_BIN_SHIFT = 3, WALL_BIN_N = (R3D_MAXCOLS + 7) >> WALL_BIN_SHIFT };
 
@@ -654,6 +652,7 @@ void r3d_draw_sprite(const R3DSprite *s)
 
 static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, unsigned far)
 {
+    uint8_t order[R3D_MAXSPR];
     int i, n = 0, count = v->sprite_count;
     const int32_t smax = (int32_t)(r3f.maxd << 6);     /* (LV4) the level's view distance in 16.16 world units (64 a cell) */
     if (!v->sprites || count <= 0) return;
@@ -664,7 +663,8 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
      * with the ~50 billboards of a combat map) */
     for (i = count - 1; i >= 0; i--) {
         const DoomoBillboard *b = &v->sprites[i];
-        int32_t dx, dy, depth;
+        int32_t dx, dy, depth, k8, width, lat, center;
+        uint32_t scale;
         if (!b->img || !b->img->pix || !b->img->w || !b->img->h) continue;
         dx = b->x - r3f.ex;
         dy = b->y - r3f.ey;
@@ -675,34 +675,43 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
             r3d_stats.occluded_sprites++;
             continue;
         }
-        spr_order[n].depth = depth;
-        spr_order[n].idx = (int16_t)i;
-        n++;
+        k8 = r3d_k8((uint32_t)depth);
+        scale = b->scale ? b->scale : 256;
+        width = R3D_MULSHR((int32_t)(b->img->w * scale) << 8, k8, 12);
+        lat = r3d_dot16(dx, r3f.rx, dy, r3f.ry);
+        center = (r3f.halfw << 12) + R3D_MULSHR(lat, k8, 12);
+        /* Effects may shrink later. The unscaled bounds enclose their final span. */
+        if (width < 0x400 || center + (width >> 1) <= 0 ||
+            center - (width >> 1) >= (r3f.vw << 12)) continue;
+        sprite_projection[i].depth = depth;
+        sprite_projection[i].center = center;
+        order[n++] = (uint8_t)i;
     }
-    /* far to near, equal depths in list order (the order the stable sort
-     * of the list gave before: same frames) */
+    /* Projected depth orders the visible billboards from far to near.
+     * Equal depths keep the original submission order. */
     for (i = 1; i < n; i++) {
-        SprOrder k = spr_order[i];
-        int j = i - 1;
-        while (j >= 0 && (spr_order[j].depth < k.depth ||
-                          (spr_order[j].depth == k.depth && spr_order[j].idx > k.idx))) {
-            spr_order[j + 1] = spr_order[j];
-            j--;
+        int idx = order[i], previous = i - 1;
+        int32_t depth = sprite_projection[idx].depth;
+        while (previous >= 0) {
+            int other = order[previous];
+            if (sprite_projection[other].depth > depth ||
+                (sprite_projection[other].depth == depth && other < idx)) break;
+            order[previous + 1] = (uint8_t)other;
+            previous--;
         }
-        spr_order[j + 1] = k;
+        order[previous + 1] = (uint8_t)idx;
     }
     for (i = 0; i < n; i++) {
-        const DoomoBillboard *b = &v->sprites[spr_order[i].idx];
+        int idx = order[i];
+        const DoomoBillboard *b = &v->sprites[idx];
         const DoomoImage *img = b->img;
         R3DSprite s;
-        int32_t depth = spr_order[i].depth;
-        int32_t dx = b->x - r3f.ex, dy = b->y - r3f.ey;
-        int32_t lat = r3d_dot16(dx, r3f.rx, dy, r3f.ry);
+        int32_t depth = sprite_projection[idx].depth;
         int32_t k8 = r3d_k8((uint32_t)depth);
         uint32_t scale = b->scale ? b->scale : 256;
         int32_t ww16 = (int32_t)(img->w * scale) << 8;     /* world width 16.16 */
         int32_t wh16 = (int32_t)(img->h * scale) << 8;
-        int32_t sx12 = (r3f.halfw << 12) + R3D_MULSHR(lat, k8, 12);
+        int32_t sx12 = sprite_projection[idx].center;
         int32_t w12 = R3D_MULSHR(ww16, k8, 12);
         int32_t h12 = R3D_MULSHR(wh16, k8, 12);
         int32_t effect_center12 = 0;
@@ -720,7 +729,8 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
             small_effect = 1;
         }
         if (w12 < 0x400 || h12 < 0x400) continue;                  /* < 1/4 px */
-        if (sx12 + (w12 >> 1) <= 0 || sx12 - (w12 >> 1) >= (r3f.vw << 12)) continue;
+        if (small_effect && (sx12 + (w12 >> 1) <= 0 ||
+                             sx12 - (w12 >> 1) >= (r3f.vw << 12))) continue;
         if (bins && behind_wall(bins, sx12 - (w12 >> 1),
                                       sx12 - (w12 >> 1) + w12, (uint32_t)depth >> 13)) {
             r3d_stats.occluded_sprites++;
@@ -766,7 +776,7 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         s.level = (uint8_t)(level < 1 ? 1 : (level > 15 ? 15 : level));
         s.flags = b->flags;
         s.trans = (b->flags & BB_TRANSLUCENT) ||
-                  (i >= 0 && spr_order[i].idx == v->player_sprite && depth < (40 << 16));
+                  (idx == v->player_sprite && depth < (40 << 16));
         /* Keep the outline of small and mid-size combat sprites precise
          * even when Smooth turns their shadows off. Large sprites use runs. */
         s.pairs = r3f.pair_wall && !s.trans &&
@@ -811,7 +821,7 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
 DOOMO_STATIC_ASSERT(R3D_MAXCOLS * R3D_MAXCP * sizeof(R3DClip) <= GBA_BIG_ROOF - GBA_BIG_CLIPS,
                     clips_fit);
 DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H <= GBA_BIG_CMT - GBA_BIG_ROOF, roof_fits);
-DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SprOrder) <= GBA_BIG_R3D && GBA_BIG_SPR % 4 == 0, sprorder_fits);
+DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_BIG_R3D && GBA_BIG_SPR % 4 == 0, sprorder_fits);
 
 /* the shared buffer was used by the overworld or the save code: rebuild
  * what lives there */
@@ -930,6 +940,7 @@ void plat_view3d(const DoomoView3D *v)
     DoomoView3D resolved;
     RayStart start;
     uint16_t bins[WALL_BIN_N];
+    const uint16_t *opaque_bins = NULL;
     unsigned far = UINT16_MAX;
     int vx, vy, vw, vh, detail = 0;
     int a, bone;
@@ -947,7 +958,7 @@ void plat_view3d(const DoomoView3D *v)
     t0 = gba_cycles();
     m = v->map;
     bone = bone_readability_map(m->def);
-    r3f.indoors = (uint8_t)(bone && (v->collect_sprites || doomo_view_under_roof(v)));
+    r3f.indoors = (uint8_t)(bone && doomo_view_under_roof(v));
     r3f.interior_quality = (uint8_t)(r3f.indoors && room_quality(v));
     q = &view_quality[r3f.interior_quality];
     /* Scene changes invalidate cost estimates from the previous level:
@@ -997,9 +1008,9 @@ void plat_view3d(const DoomoView3D *v)
     } else if (detail) { vw >>= detail; vh >>= detail; }
 #endif
     gba_view3d_frame = (uint8_t)(detail + 1);
-    /* Intermediate full-screen geometry tiers carry independent surface
-     * samples. Keep the ordinary Smooth/Max and quarter-cost paths intact. */
-    r3f.pair_wall = (bone && detail != 2) || detail >= 3;
+    /* Keep both wall texels on each reduced-detail ray. At 60x40 they
+     * occupy four screen pixels each, including on the integer 4x scaler. */
+    r3f.pair_wall = bone || detail >= 2;
     {
         int fov = opt_get(OPT_FOV);
         if (vw != cache_vw || vh != cache_vh || fov != cache_fov) setup_viewport(vw, vh, fov);
@@ -1105,16 +1116,22 @@ void plat_view3d(const DoomoView3D *v)
     t1 = gba_cycles();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;
-    if (r3f.indoors) far = wall_depth_bounds(bins);
+    if (r3f.indoors || v->collect_sprites) {
+        far = wall_depth_bounds(bins);
+        opaque_bins = bins;
+    }
     if (v->collect_sprites) {
-        fix16 limit = far == UINT16_MAX ? INT32_MAX : (fix16)(far << 13) + INT2FIX(1);
+        /* The ray horizon in eighths of a world unit. One world unit
+         * covers the difference in rounding between camera projections. */
+        unsigned limit8 = DOOMO_MIN(far, r3f.maxd >> 7);
+        fix16 limit = (fix16)(limit8 << 13) + INT2FIX(1);
         uint32_t start = gba_cycles();
         resolved = *v;
         r3d_stats.occluded_sprites = (uint16_t)v->collect_sprites(&resolved, limit);
         collect_cycles = gba_cycles() - start;
         v = &resolved;
     }
-    draw_sprites(v, bone, r3f.indoors ? bins : NULL, far);
+    draw_sprites(v, bone, opaque_bins, far);
     if (v->tint > TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
         /* Unlike the old 4x4 per-pixel ordered dither, a subtle palette
          * lerp never paints isolated red/purple dots over stonework when

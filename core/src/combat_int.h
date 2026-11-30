@@ -177,9 +177,12 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
 
 /* ---- actors (actor.c) ---- */
 void actors_clear(void);
+int actor_slot_limit(void);     /* One past the last possibly occupied slot. */
 #if defined(DOOMO_PLATFORM_GBA)
 /* Notify the collision index when a solid changes position or radius outside actor.c. */
 void actor_solid_bounds_changed(const DoomoActor *a);
+/* Nearby solid slots in allocation order. Pass ACTOR_MAX to include all. */
+int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit);
 #endif
 int  actor_alloc(int effect);                    /* -1 if full */
 int  actor_spawn_thing(const DoomoThing *t, int appear);
@@ -226,7 +229,7 @@ void combat_hud_reset(void);
 int  combat_hud_style(void);                    /* 0 cute .. 256 hell */
 void combat_hud_set_view(const DoomoView3D *v);
 #if defined(DOOMO_PLATFORM_GBA)
-void combat_build_roof_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16));
+void combat_build_deferred_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16));
 unsigned combat_collect_sprites(DoomoView3D *v, fix16 opaque_depth);
 #endif
 /* clarity C10: the HUD's icons with their names on one line (the control card's last line) */

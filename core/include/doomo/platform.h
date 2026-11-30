@@ -179,8 +179,8 @@ typedef struct DoomoView3D {
                                    its range; the PS1 ignores it until the
                                    LEVELS share of PS1 RAM is released.     */
 #if defined(DOOMO_PLATFORM_GBA)
-    /* Live Bone views can collect billboards after world occlusion is known.
-     * The depth is a conservative 16.16 cap, or INT32_MAX for open views. */
+    /* Live Breach views can collect billboards after the raycaster knows
+     * their opaque wall depths and draw distance. The cap is in 16.16. */
     unsigned (*collect_sprites)(struct DoomoView3D *view, fix16 opaque_depth);
 #endif
 } DoomoView3D;

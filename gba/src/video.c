@@ -385,7 +385,10 @@ void plat_text_outline(int x, int y, const char *s, uint8_t color, uint8_t outli
         return;
     }
     if (gba_nodraw && !pn_clear_rows(y - 2, SCREEN_H)) {
-        int k = text_route(x, y, s, 2);
+        /* The dilated glyph starts exactly one pixel left of x. A second
+         * pixel of padding would overlap the Bone health badge even when
+         * the following clock paints entirely to its right. */
+        int k = text_route(x, y, s, gba_nodraw == GBA_NODRAW_PANEL ? 1 : 2);
         if (k == 2) { cv_text(x, y, s, outline, 1); cv_text(x, y, s, color, 0); }
         if (k != 1) return;
     }

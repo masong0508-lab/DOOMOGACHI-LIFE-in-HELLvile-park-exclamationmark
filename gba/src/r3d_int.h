@@ -136,8 +136,7 @@ int r3d_cell_floor(int cx, int cy, const DoomoCell *c) ROM_CALL;
 int r3d_cell_ceil(int cx, int cy, const DoomoCell *c) ROM_CALL;
 
 /* hand-written ARM pixel loops (r3d_loops.s, IWRAM; call from IWRAM only) */
-void r3d_sky_loop(uint16_t *p, int n, const uint8_t *col, int32_t v16, int32_t dv16,
-                  const uint8_t *cm);
+void r3d_sky_loop(uint16_t *p, int n, const uint8_t *col, int32_t v16, int32_t dv16);
 void r3d_fill_loop(uint16_t *p, int n, uint32_t c2, int stride_bytes);
 
 /* floor / ceiling column cast (layout fixed by r3d_loops.s) */
@@ -202,7 +201,7 @@ typedef struct ColState {
 int r3d_column_asm(ColState *s);
 void r3d_boundary_face(int y0, int y1, int tex, int light, ColState *s);
 /* sky background rows [y0, y1) of column c (r3d.iwram.c) */
-void r3d_draw_sky(uint16_t *p, int c, int y0, int y1, R3DRows cm);
+void r3d_draw_sky(uint16_t *p, int c, int y0, int y1);
 
 /* roof height (x 8 units) of each open roofed cell seen from the sky
  * (max explicit top of its solid neighbours), 127 = none (r3d.c) */

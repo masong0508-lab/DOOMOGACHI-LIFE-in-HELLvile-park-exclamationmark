@@ -536,9 +536,8 @@ static void br_draw(void)
         return;
     }
 #if defined(DOOMO_PLATFORM_GBA)
-    if (br.state == BR_PLAY && (doomo_map.def == doomo_maps[MAPID_BONE_CATHEDRAL] ||
-                                doomo_map.def == doomo_maps[MAPID_BONE_CAPITAL]))
-        combat_build_roof_view(&v, br_collect_view);
+    if (br.state == BR_PLAY)
+        combat_build_deferred_view(&v, br_collect_view);
     else
 #endif
         combat_build_view(&v);

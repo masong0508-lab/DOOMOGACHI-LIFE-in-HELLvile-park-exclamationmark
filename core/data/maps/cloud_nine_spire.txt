@@ -1,6 +1,7 @@
 # Cloud Nine Spire - Hell Breach 2 (owner: action).
 # Vex's vape tower, a ziggurat of rings that climb into the vape storm:
-#   cloud plaza (0) -> cloud bridge over the lava moat -> ring 1 terrace (2)
+#   cloud plaza (0) -> crowned causeway between storm pylons (6) or a
+#   lower west service bridge across the lava -> ring 1 terrace (2)
 #   (west: open ledge, east: a roofed tunnel with a crouch crawl) -> lift in
 #   the north tower wall -> ring 2 (10): cloud bridges over the west and east
 #   chasms, the blue key on a cloud island, the blue door -> the summit lift
@@ -24,6 +25,10 @@ cell X wall=EXIT_SIGN ch=30
 cell c floor=CLOUD_PUFF ceil=sky fh=0 light=13
 cell p floor=CLOUD_PUFF ceil=sky fh=2 light=14
 cell b floor=CLOUD_PUFF ceil=sky fh=0 light=14
+cell g floor=GRATE ceil=sky light=13                            # service bridge
+cell a floor=METAL_FLOOR ceil=sky light=13                      # causeway approach
+cell J wall=TECH_PANEL ch=13                                    # outer pylons
+cell I wall=VAPE_CLOUD_WALL ch=18                               # inner pylons
 cell ~ floor=LAVA ceil=sky fh=-3 light=15 flags=lava
 # ---- ring 1 ----
 cell w floor=COBBLE ceil=sky fh=2 light=12
@@ -91,12 +96,12 @@ Qcccccc~~~wwwwSSSSSSSSSSSSSSSSSSSSSSSSSSSSStttt~~~ccccccQ
 Qcccccc~~~wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwtttt~~~ccccccQ
 Qcccccc~~~wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww~~~ccccccQ
 Qcccccc~~~wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww~~~ccccccQ
-Qcccccc~~~wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww~~~ccccccQ
-Qcccccc~~~~~~~~~~~~~~~~~~~~bbb~~~~~~~~~~~~~~~~~~~~ccccccQ
-Qcccccc~~~~~~~~~~~~~~~~~~~~bbb~~~~~~~~~~~~~~~~~~~~ccccccQ
-Qccccppp~~~~~~~~~~~~~~~~~~~bbb~~~~~~~~~~~~~~~~~~~pppccccQ
-QccccpppcccccccccccccccccccccccccccccccccccccccccpppccccQ
-QccccpppcccccccccccccccccccccccccccccccccccccccccpppccccQ
+Qcccccc~~~wwwwwwwwwwwwwwwwIaaaIwwwwwwwwwwwwwwww~~~ccccccQ
+Qcccccc~~~~~~~~~~~~~~gg~~~~bbb~~~~~~~~~~~~~~~~~~~~ccccccQ
+Qcccccc~~~~~~~~~~~~~~ggggggbbb~~~~~~~~~~~~~~~~~~~~ccccccQ
+Qccccppp~~~~~~~~~~~~~ggggggbbb~~~~~~~~~~~~~~~~~~~pppccccQ
+QccccpppcccccccccccccccccJaaaaaJcccccccccccccccccpppccccQ
+QccccpppccccccccccccccccccaaaaaccccccccccccccccccpppccccQ
 QcccccccccccccccccccccccccccccccccccccccccccccccccccccccQ
 QcccccccccccccccccccccccccccccccccccccccccccccccccccccccQ
 QcccccccccccccccccccccccccccccccccccccccccccccccccccccccQ
@@ -152,12 +157,12 @@ floorh
 .
 .
 .
-.
-.
-.
-.
-......4...........................................4
-.
+...........................222
+...........................444
+.....................000246666
+.....................000246666
+......4...................44444...................4
+..........................22222
 .
 .
 .
@@ -276,8 +281,8 @@ light
 .......fff.....................................fff
 .......fff.....................................fff
 .......ffffffffffffffffffff...ffffffffffffffffffff
-.......ffffffffffffffffffff...ffffffffffffffffffff
-........fffffffffffffffffff...fffffffffffffffffff
+.......ffffffffffffffddddee...ffffffffffffffffffff
+........fffffffffffffddddee...fffffffffffffffffff
 .
 .
 .

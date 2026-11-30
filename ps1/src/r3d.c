@@ -802,13 +802,13 @@ static void sky_fill(int y0, int y1, uint8_t color, int bright)
     addPrim(g_cam.ot + OT_LEN - 1, t);
 }
 
-void r3_sky(int sky_id, uint16_t time, int bright)
+void r3_sky(int sky_id, uint16_t time, int bright, int sky_above_horizon)
 {
     R3Cam *c = &g_cam;
     TexRef half[2];
     const uint8_t *pix;
     int span, ucenter, y_bottom, y_top, sky_px_h, x, u, seg;
-    int view_bottom = c->vy + c->vh, visible;
+    int view_bottom = c->vy + c->vh, horizon, visible;
     uint32_t col;
     if (!c->ot)
         return;
@@ -820,10 +820,16 @@ void r3_sky(int sky_id, uint16_t time, int bright)
     if (span < 8) span = 8;
     if (span > 255) span = 255;
     ucenter = (c->ang * 256) >> 12;
-    /* vertical: horizon line from the pitch */
-    sky_px_h = (SKY_H * c->vw) / span;              /* square texels */
-    y_bottom = c->cy + (c->H * c->sp) / DOOMO_MAX(c->cp, 64) + c->vh / 10;
-    y_top = y_bottom - sky_px_h;
+    horizon = c->cy + (c->H * c->sp) / DOOMO_MAX(c->cp, 64);
+    if (sky_above_horizon) {
+        /* Breach panoramas put row SKY_H - 8 on the horizon at every FOV. */
+        y_top = horizon - sky_above_horizon;
+        y_bottom = horizon + (sky_above_horizon * 8 + (SKY_H - 8) / 2) / (SKY_H - 8);
+    } else {
+        sky_px_h = (SKY_H * c->vw) / span;
+        y_bottom = horizon + c->vh / 10;
+        y_top = y_bottom - sky_px_h;
+    }
     /* The tilted overworld often needs only the lower edge colour. */
     visible = y_top < view_bottom && y_bottom > c->vy;
     if (visible && !vram_sky(sky_id, time, &half[0], &half[1]))

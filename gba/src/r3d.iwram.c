@@ -8,7 +8,7 @@
  *   Cells identical to the region the ray is in cost a few cycles (raw
  *   8-byte compare). At every boundary where something changes it
  *     - closes the current floor / ceiling run (when height, texture or
- *       light change) by adding its rows to a visplane,
+ *       light change) by drawing its visible rows,
  *     - draws the step face between different floor heights (riser) and
  *       ceiling heights (upper face, lintels, doors),
  *     - draws solid walls; a solid cell whose ceil_h > floor_h is a block
@@ -19,10 +19,8 @@
  *   Sky is the background: it fills whatever rows are still open when
  *   the ray ends, and the opening above a sky cell where a roofed cell
  *   starts (skylights, doorways: up to the roof of the doorway).
- * Plane pass: each visplane becomes horizontal spans (Doom's
- *   R_MakeSpans). A span has a constant depth: one colormap (per-row
- *   distance light) and linear texture stepping with packed u/v. Far
- *   spans use the texture's average colour (no shimmer).
+ * Floor and ceiling pixels are cast down each column. Four-row groups
+ * interpolate texture coordinates. Distant rows use the average texel.
  * Sprites: drawn far to near, every column clipped by the checkpoint
  *   window at the sprite's depth, with transparency, dithered
  *   translucency, light and drop shadows.
@@ -89,11 +87,9 @@ static void fill_col(uint16_t *p, int y0, int y1, uint32_t c)
  * view height above it (row = 88 - (hor - y) * 88 / (vh * 3 / 4)),
  * clamped: higher rows repeat row 0, rows below the horizon row 95. The
  * sky is not colour-mapped (view tints are a pass of their own). */
-void r3d_draw_sky(uint16_t *p, int c, int y0, int y1, R3DRows cm)
+void r3d_draw_sky(uint16_t *p, int c, int y0, int y1)
 {
     const uint8_t *col;
-    const uint8_t *const map = 0;
-    (void)cm;
     int r, ya, yb;
     int32_t dv = r3f.sky_dv, v;
     if (y1 <= y0) return;
@@ -105,7 +101,7 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1, R3DRows cm)
     yb = r3f.sky_yb;            /* first row with row > 95  */
     if (r < ya) {
         int n = (ya < y1 ? ya : y1) - r;
-        uint32_t c0 = map ? map[col[0]] : col[0];
+        uint32_t c0 = col[0];
         r3d_fill_loop(p, n, c0 | (c0 << 8), LINE * 2);
         p += n * LINE;
         r += n;
@@ -114,12 +110,12 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1, R3DRows cm)
         int n = (yb < y1 ? yb : y1) - r;
         v = (88 << 16) - (r3f.hor - r) * dv;
         if (v < 0) v = 0;
-        r3d_sky_loop(p, n, col, v, dv, map);
+        r3d_sky_loop(p, n, col, v, dv);
         p += n * LINE;
         r += n;
     }
     if (r < y1) {
-        uint32_t c0 = map ? map[col[95 << 8]] : col[95 << 8];
+        uint32_t c0 = col[95 << 8];
         r3d_fill_loop(p, y1 - r, c0 | (c0 << 8), LINE * 2);
     }
 }
@@ -128,7 +124,7 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1, R3DRows cm)
 static void ray_end(uint16_t *p, int c, int y0, int y1, R3DRows cm, int sky)
 {
     if (y1 <= y0) return;
-    if (sky) r3d_draw_sky(p, c, y0, y1, cm);
+    if (sky) r3d_draw_sky(p, c, y0, y1);
     else {
         uint32_t k = PAL_RAMP(RAMP_STONE, 0);
         k = cm[15][k];
@@ -209,12 +205,9 @@ static inline int32_t mul16s(int32_t a, int32_t b)
 static inline uint32_t mul16u(uint32_t a, uint32_t b)
 {
     uint32_t lo, hi;
-    /* Old result: min(((uint64_t)a * b) >> 16, 0x40000000).
-     * UMULL gives the exact high/low words without 64-bit temporaries.
-     * A high word of 0x4000 already reaches the saturation threshold. */
+    /* a is a cell fraction in [0, 1] and b is capped at 0x40000000. */
     __asm__ volatile ("umull %0, %1, %2, %3"
-                      : "=&r"(lo), "=&r"(hi) : "r"(a), "r"(b));
-    if (hi >= 0x4000u) return 0x40000000u;
+                      : "=&r"(lo), "=&r"(hi) : "r"(b), "r"(a));
     return (hi << 16) | (lo >> 16);
 }
 
@@ -253,7 +246,7 @@ static inline void sky_to(ColState *s, int y)
 {
     if (y > s->ytop) {
         int bt = y < s->ybot ? y : s->ybot;
-        r3d_draw_sky(s->col, s->c, s->ytop, bt, s->cm);
+        r3d_draw_sky(s->col, s->c, s->ytop, bt);
         s->ytop = bt;
     }
 }

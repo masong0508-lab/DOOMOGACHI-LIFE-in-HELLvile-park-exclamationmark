@@ -64,7 +64,7 @@ static void solid_rebuild(void)
     solid_dirty = 0;
 }
 
-static int solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit)
+int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit)
 {
     /* Low-bit index via a multiply on ARM7TDMI, which has no CLZ. */
     static const uint8_t bit_index[32] = {
@@ -99,6 +99,8 @@ static int solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omi
 #endif
 
 #define GRAVITY_FX   ((fix16)75366)          /* 1.15 world units / tick^2 */
+
+int actor_slot_limit(void) { return actor_end; }
 
 /* ---- tables --------------------------------------------------------------- */
 const DemonInfo combat_demon_info[THING_LORD_VAPULA - THING_IMPLING + 1] = {
@@ -187,13 +189,16 @@ int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
     int x0 = (FIX2INT(x) - r) / CELLU, x1 = (FIX2INT(x) + r) / CELLU;
     int y0 = (FIX2INT(y) - r) / CELLU, y1 = (FIX2INT(y) + r) / CELLU;
     int cx, cy, maxf = -30000, minc = SKY_CEIL;
-    if (x < INT2FIX(r) || y < INT2FIX(r)) return 0;
+    const DoomoMap *map = &doomo_map;
+    /* Any out-of-map footprint cell is a solid wall. Check the rectangle
+     * once so the inner walk can read its cells directly. */
+    if (x < INT2FIX(r) || y < INT2FIX(r) || x1 >= map->w || y1 >= map->h) return 0;
     /* Most standing/walking actors fit inside one 64-unit tile.
      * Avoid loop setup, repeated min/max and per-cell branch work
      * for that common case. Dynamic doors/lifts use the same live
      * cell_floor/cell_ceil helpers as the general footprint scan. */
     if (x0 == x1 && y0 == y1) {
-        const DoomoCell *cell = map_cell_safe(&doomo_map, x0, y0);
+        const DoomoCell *cell = &map->cells[y0 * map->w + x0];
         int f, c;
         if (cell->wall) return 0;
         f = cell_floor(cell, x0, y0);
@@ -205,7 +210,7 @@ int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
     }
     for (cy = y0; cy <= y1; cy++)
         for (cx = x0; cx <= x1; cx++) {
-            const DoomoCell *cell = map_cell_safe(&doomo_map, cx, cy);
+            const DoomoCell *cell = &map->cells[cy * map->w + cx];
             int f, c;
             if (cell->wall) return 0;
             f = cell_floor(cell, cx, cy);
@@ -593,7 +598,7 @@ static int nearest_enemy_demon(int self)
     int i, best = -1;
     fix16 bd = INT2FIX(30000);
     const DoomoActor *s = &doomo_actors[self];
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < actor_end; i++) {
         const DoomoActor *o = &doomo_actors[i];
         fix16 d;
         if (i == self || !(o->flags & AF_USED) || !IS_DEMON(o->type) || o->hp <= 0) continue;
@@ -707,7 +712,7 @@ static int demon_try_move(int idx, fix16 dx, fix16 dy)
 #if defined(DOOMO_PLATFORM_GBA)
     uint8_t near[ACTOR_MAX];
     const DoomoActor *a = &doomo_actors[idx];
-    int count = solid_candidates(near, a->x + dx, a->y + dy, a->radius, idx);
+    int count = actor_solid_candidates(near, a->x + dx, a->y + dy, a->radius, idx);
     return demon_try_move_filtered(idx, dx, dy, near, count);
 #else
     return demon_try_move_filtered(idx, dx, dy, 0, 0);
@@ -736,7 +741,7 @@ static void demon_walk(int idx, int want_angle)
     }
     heading = walk_heading(a->angle, want_angle);
 #if defined(DOOMO_PLATFORM_GBA)
-    nnear = solid_candidates(near, a->x, a->y, a->radius + FIX2INT(step) + 1, idx);
+    nnear = actor_solid_candidates(near, a->x, a->y, a->radius + FIX2INT(step) + 1, idx);
     candidates = near;
 #endif
     for (k = 0; k < 6; k++) {
@@ -954,7 +959,7 @@ static void demon_wake(int idx)
 void actor_wake_all(int ncx, int ncy, int radius_cells)
 {
     int i;
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < actor_end; i++) {
         DoomoActor *a = &doomo_actors[i];
         int dx, dy;
         if (!(a->flags & AF_USED) || !IS_DEMON(a->type) || a->state != AST_IDLE) continue;
@@ -1066,7 +1071,7 @@ static void demon_think(int idx)
             corpse_count++;
             if (corpse_count > 28) {
                 int k;
-                for (k = 0; k < ACTOR_MAX; k++)
+                for (k = 0; k < actor_end; k++)
                     if (k != idx && (doomo_actors[k].flags & AF_CORPSE)) {
                         doomo_actors[k].flags = 0;
                         corpse_count--;
@@ -1298,7 +1303,7 @@ static void projectile_explode(int idx, int direct)
         if (a->aux == PK_BFG) {
             /* BFG tracers: hit every demon in sight nearby */
             int k;
-            for (k = 0; k < ACTOR_MAX; k++) {
+            for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
                 if (fx_dist_gt(o->x - a->x, o->y - a->y, INT2FIX(6 * CELLU))) continue;
@@ -1321,7 +1326,7 @@ static int projectile_hits_actor(int idx, fix16 nx, fix16 ny, int nz)
 {
     DoomoActor *p = &doomo_actors[idx];
     int k;
-    for (k = 0; k < ACTOR_MAX; k++) {
+    for (k = 0; k < actor_end; k++) {
         DoomoActor *o = &doomo_actors[k];
         fix16 rr, ddx, ddy;
         int oz;
@@ -1370,7 +1375,7 @@ static void projectile_tick(int idx)
             /* pick the nearest demon ahead */
             int k, best = -1;
             fix16 bd = INT2FIX(8 * CELLU);
-            for (k = 0; k < ACTOR_MAX; k++) {
+            for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
                 fix16 d;
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
@@ -1669,7 +1674,7 @@ void actor_splash(fix16 x, fix16 y, int z, int radius, int dmg, int src, int fx)
 {
     int k;
     if (radius <= 0) return;
-    for (k = 0; k < ACTOR_MAX; k++) {
+    for (k = 0; k < actor_end; k++) {
         DoomoActor *o = &doomo_actors[k];
         fix16 d;
         int dd;
@@ -1699,7 +1704,7 @@ void actor_splash(fix16 x, fix16 y, int z, int radius, int dmg, int src, int fx)
 void actor_event(int tag)
 {
     int i;
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < actor_end; i++) {
         DoomoActor *a = &doomo_actors[i];
         if (!(a->flags & AF_USED) || a->state != AST_DORMANT || a->arg != tag) continue;
         a->state = AST_APPEAR;
@@ -1713,7 +1718,7 @@ void actor_event(int tag)
 int actor_demons_alive(int limit)
 {
     int i, n = 0;
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < actor_end; i++) {
         const DoomoActor *a = &doomo_actors[i];
         /* appearing and phase-changing demons count; dormant ones wait */
         if ((a->flags & AF_USED) && IS_DEMON(a->type) && a->hp > 0 && a->state != AST_DYING &&
@@ -1726,7 +1731,7 @@ int actor_demons_alive(int limit)
 int actor_kill_group_alive(int arg)
 {
     int i, n = 0;
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < actor_end; i++) {
         const DoomoActor *a = &doomo_actors[i];
         if ((a->flags & AF_USED) && IS_DEMON(a->type) && (a->tflags & THF_KILL_EVENT) &&
             a->arg == arg && a->hp > 0 && a->state != AST_DYING && a->state != AST_DEAD)

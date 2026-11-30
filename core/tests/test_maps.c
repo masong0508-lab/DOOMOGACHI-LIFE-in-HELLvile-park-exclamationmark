@@ -151,6 +151,58 @@ static void check_map(int id, const DoomoMapDef *d)
     (void)def_floor;
 }
 
+/* The loading gallery and split causeway are two-way routes for a standing
+ * player. Check the higher floor against both ceilings at each seam. */
+static void standing_seam(const DoomoMapDef *d, int x, int y, int nx, int ny)
+{
+    int a = def_floor(d, x, y), b = def_floor(d, nx, ny);
+    CHECK_MSG(can_step(d, x, y, nx, ny, 0) && can_step(d, nx, ny, x, y, 0),
+              "%s: disconnected step (%d,%d) to (%d,%d)", d->name, x, y, nx, ny);
+    CHECK_MSG(DOOMO_MIN(ceil_open(d, x, y), ceil_open(d, nx, ny)) - DOOMO_MAX(a, b) >= DOOMO_PLAYER_HEIGHT,
+              "%s: low standing clearance at (%d,%d) to (%d,%d)", d->name, x, y, nx, ny);
+}
+
+TEST(vape_cellar_loading_gallery_rejoins_the_ammo_balcony)
+{
+    const DoomoMapDef *d = doomo_maps[MAPID_VAPE_CELLAR];
+    static uint8_t reach[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+    int x, y;
+    for (y = 2; y <= 3; y++)
+        for (x = 11; x < 19; x++)
+            standing_seam(d, x, y, x + 1, y);
+    CHECK(def_floor(d, 14, 3) - def_floor(d, 11, 3) >= DOOMO_STEP_UP);
+    CHECK(!d->cells[4 * d->w + 14].wall);
+    CHECK(def_floor(d, 14, 3) - def_floor(d, 14, 4) > DOOMO_STEP_UP); /* open edge above the stairwell */
+    standing_seam(d, 14, 4, 14, 5);
+    CHECK(bfs(d, 4, 7, 0, reach) & 1);
+    CHECK(!reach[24 * d->w + 36]); /* red door still guards the cavern */
+    bfs(d, 4, 7, 1, reach);
+    CHECK(reach[24 * d->w + 36]);
+}
+
+TEST(cloud_nine_causeway_has_a_dry_lower_west_crossing)
+{
+    const DoomoMapDef *d = doomo_maps[MAPID_CLOUD_NINE_SPIRE];
+    int x, y;
+    for (x = 27; x <= 29; x++)
+        for (y = 46; y < 52; y++) {
+            standing_seam(d, x, y, x, y + 1);
+            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
+        }
+    CHECK(def_floor(d, 28, 48) - def_floor(d, 28, 52) > DOOMO_STEP_UP);
+    for (y = 48; y <= 49; y++)
+        for (x = 21; x < 27; x++) {
+            standing_seam(d, x, y, x + 1, y);
+            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
+        }
+    for (x = 21; x <= 22; x++)
+        for (y = 46; y < 48; y++) {
+            standing_seam(d, x, y, x, y + 1);
+            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
+        }
+    CHECK(def_floor(d, 21, 48) < def_floor(d, 28, 48));
+}
+
 TEST(bone_arches_keep_standing_clearance_under_a_stepped_crown)
 {
     int x;
