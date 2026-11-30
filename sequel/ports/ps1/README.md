@@ -37,3 +37,5 @@ python3 sequel/ports/ps1/test_card.py \
 ```
 
 The journey follows the founder through collection and delivery, switches at home, files the report as the second resident, and compares live state across boots. It checks both card blocks, a damaged newest record, two interrupted bank-allocation boundaries, foreign file ownership, an unreadable directory with guest play, and preservation of a synthetic first-game slot. A physical console, physical card removal during a write and PAL timing remain unverified.
+
+PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, on the overview, walking east along the avenue, and in the notebook. Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.

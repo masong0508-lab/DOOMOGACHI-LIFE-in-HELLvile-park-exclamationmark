@@ -104,9 +104,10 @@ def main():
         return snapshots((folder / "tty.log").read_text(errors="replace"))
 
     save = "press START\nexpect-log Hoof: save ok\n"
-    s1 = boot("collect", "dshot home\nfps home\nwait 90\nfpsend home\n"
-              "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n" +
-              PACK + AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue") + COLLECT + save, 0)[-1]
+    walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
+    field = ("dshot home\nfps home\nwait 90\nfpsend home\n"
+             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n")
+    s1 = boot("collect", field + PACK + walk + COLLECT + save, 0)[-1]
     expect(s1, generation=1, flags=15, actor=0, survey=60, collector=0)
     assert set(records(card.read_bytes())) == {1}
     assert (out / "collect/home.png").read_bytes() != (out / "collect/overview.png").read_bytes()
