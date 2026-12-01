@@ -101,6 +101,71 @@ TEST(fixmath_atan2)
     }
 }
 
+/* Former full-width octant search and four-product rounding. Keep this
+ * independent from the bounded fast path and its summed coefficients. */
+static int ref_atan_oct(uint32_t num, uint32_t den)
+{
+    int lo = 0, hi = 512;
+    if (!den) return 0;
+    while (lo < hi) {
+        int mid = (lo + hi + 1) >> 1;
+        if ((uint64_t)doomo_sin_q[mid] * den <=
+            (uint64_t)doomo_sin_q[1024 - mid] * num) lo = mid;
+        else hi = mid - 1;
+    }
+    if (lo < 512) {
+        int64_t e0 = (int64_t)doomo_sin_q[1024-lo] * num -
+                     (int64_t)doomo_sin_q[lo] * den;
+        int64_t e1 = (int64_t)doomo_sin_q[lo+1] * den -
+                     (int64_t)doomo_sin_q[1023-lo] * num;
+        if (e1 < e0) lo++;
+    }
+    return lo;
+}
+static int ref_atan_angle(int32_t y, int32_t x)
+{
+    uint32_t ax = x < 0 ? 0u - (uint32_t)x : (uint32_t)x;
+    uint32_t ay = y < 0 ? 0u - (uint32_t)y : (uint32_t)y;
+    int a = ay <= ax ? ref_atan_oct(ay, ax) : 1024 - ref_atan_oct(ax, ay);
+    if (x < 0) a = y < 0 ? 2048 + a : 2048 - a;
+    else if (y < 0) a = 4096 - a;
+    return a & 4095;
+}
+
+TEST(fixmath_atan2_exact_rounding_boundaries)
+{
+    static const uint32_t ds[] = { 1, 255, 32767, 32768, 65535, 65536,
+        65537, 0x3ffff, 0x100000, 0xffffff, 0x1000000, 0x7fffffff };
+    static const int32_t edge[] = { INT32_MIN, INT32_MAX, -65536, -1, 0, 1, 65536 };
+    uint32_t state = 0x19722345u;
+    unsigned i, j;
+    for (i = 0; i < DOOMO_COUNTOF(edge); ++i)
+        for (j = 0; j < DOOMO_COUNTOF(edge); ++j)
+            CHECK_EQ(fx_atan2(edge[i], edge[j]), ref_atan_angle(edge[i], edge[j]));
+    for (i = 0; i < 16384; ++i) {
+        int32_t x, y;
+        state = state * 1664525u + 1013904223u;
+        x = (int32_t)state;
+        state = state * 1664525u + 1013904223u;
+        y = (int32_t)state;
+        CHECK_EQ(fx_atan2(y, x), ref_atan_angle(y, x));
+    }
+    for (i = 0; i < DOOMO_COUNTOF(ds); ++i) {
+        uint32_t d = ds[i];
+        for (j = 0; j < 512; ++j) {
+            uint64_t ss = (uint32_t)(doomo_sin_q[j] + doomo_sin_q[j+1]);
+            uint64_t cc = (uint32_t)(doomo_sin_q[1024-j] + doomo_sin_q[1023-j]);
+            int64_t n = (int64_t)(ss * d / cc);
+            int off;
+            for (off = -1; off <= 1; ++off) if (n + off >= 0 && n + off <= d) {
+                int32_t y = (int32_t)(n + off), x = (int32_t)d;
+                CHECK_EQ(fx_atan2(y, x), ref_atan_angle(y, x));
+                CHECK_EQ(fx_atan2(-x, y), ref_atan_angle(-x, y));
+            }
+        }
+    }
+}
+
 TEST(fixmath_isqrt_dist_recip)
 {
     uint32_t v;
@@ -170,6 +235,10 @@ TEST(fixmath_dist_split_root_is_exact)
         }
     }
     CHECK_EQ(fx_dist(0, 0), 0);
+    /* High word 0x80000000 reaches bit length 32; never shift by 32. */
+    CHECK_EQ(fx_dist(INT32_MIN, INT32_MIN), INT32_MAX);
+    CHECK(!fx_dist_lt(INT32_MIN, INT32_MIN, INT32_MAX));
+    CHECK(!fx_dist_gt(INT32_MIN, INT32_MIN, INT32_MAX));
     CHECK_EQ(fx_dist(INT2FIX(1), 0), INT2FIX(1));
     CHECK_EQ(fx_dist(INT2FIX(30000), INT2FIX(30000)), ref_dist(INT2FIX(30000), INT2FIX(30000)));
 }

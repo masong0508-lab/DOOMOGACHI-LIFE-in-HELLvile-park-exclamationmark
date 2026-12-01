@@ -259,6 +259,13 @@ static const CastLine cast_lines[] = {
     { ID_MAYOR, 5, "We're making a shared notice board. Two towns, one board, and a LOT of lost mittens." },
     { ID_LULLA, 5, "The children made paper lanterns together. We hung them wherever the old Wall cast a shadow." },
     { ID_STEAMY, 4, "A quiet bath, a clean towel, and a place to sit. That's my plan for the new neighbourhood." },
+    /* Optional route knowledge, using the existing authored level layouts. */
+    { ID_RIVET, 3, "At the Plushie Factory, the blue key is on the press. The stuffing piles are your way out of the pits." },
+    { ID_FUZZ, 3, "In Graveyard Shift, look behind the chapel altar. The trapdoor lift leads down into the crypts." },
+    { ID_NANA, 3, "The red key in the Sugar Rush Sewers is up on the Sluice House balcony. Watch the water below it." },
+    { ID_VEX, 4, "The Cloud Nine Spire has a northern lift to the upper ring. Look for the blue key on a cloud island." },
+    { ID_TALLYWORN, 4, "Under Hellvile, one switch is in the market and the other is above the piston lifts. You'll need both." },
+    { ID_ANVIL, 4, "In the Vape Cellar, take the lift in the tank hall for the red key. The loading gallery has extra ammo." },
 };
 
 const char *talk_cast_idle(int id)

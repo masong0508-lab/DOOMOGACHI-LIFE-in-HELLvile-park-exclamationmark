@@ -1,0 +1,16 @@
+# Exact GBA angle and distance pass — 2026-11-30
+
+Base `1f2116cab473f6ecbd350db1280731917ddfe440`; its CI was building/testing when this pass was prepared, not yet a verified FPS result. Last completed GBA job for def7964: [46566140636](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/46566140636). ARM ROM, 48 wall-face regression cases, flash save persisted gen=0 and wrote gen=1, census and 120x80 floor passed. Combat FPS gate still failed. Cathedral first/third 17.4/18.0, Capital 17.5/19.6; Cloud Nine first 21.6; 3/24 >=22, 1/24 >=29.5. Main stack 6244 (6144 minimum), overlay 10172/10304. Profile atan_oct ~1.9% in first-person Cathedral. Do not confuse this baseline with the new revision.
+
+## Changes
+- atan_oct: exact zero/diagonal fast paths; GBA groups the old normalization shifts; final rounding combines the four signed long products into two unsigned wide products. GBA first attempts conservative 32-bit bounds with sums <=131072 and normalized values <=32767. Strict ties round down; uncertain cases use full-width exact comparison. All ports keep the same sine table and angles.
+- GBA hardware distance and comparison fallbacks reuse the existing resident gba_bb_sq routine; GBA-mode host uses the previous split-square sum. No new IWRAM or RAM tables; small-radius shortcut and saturation unchanged.
+- Fix pre-existing undefined shift in isqrt64 when hi has bit 31 set (e.g. dx=dy=INT32_MIN): check n<32 before shifting.
+- Six additive contextual cast route hints for existing Cellar, Spire, Sewers, Factory, Graveyard and Underbelly levels, grounded in their checked-in map files. All 43 previous cast lines remain; no new actor, map geometry, textures, saved fields, rendering load, or additional playable level.
+- Add native exact old-form angle oracle and boundary/axis/extreme checks; signed-minimum distance regression; cast rotation tests.
+
+## Focused verification before push
+- Host JS arithmetic model using the actual checked-in 1025-entry sine table: 228474 old/new octant comparisons, including near rounding boundaries and maximum magnitudes, all equal. 100000 additional normalization pairs matched. Counted long products in final-round branch: 848668 -> 68856 (91.89% fewer for this synthetic fixture only); 169346 proved fast-round decisions and 34428 wide fallbacks. Not actual cycles, full native build, or FPS.
+- Clang ARM7TDMI Thumb isolated old/new rounding functions compiled; old contained four __aeabi_lmul call sites, new two on fallback. Actual focused C/UBSan red/green for high-word bit length: old guard raised shift exponent 32 and exit 1; reordered guard returned 32 and exit 0.
+- Source-data check confirms all 43 original cast rows and six reachable new rows. Added native tests not executed locally. The existing resident squared-distance routine has independent engine test coverage in parent 1f2116c, pending hosted run at review time.
+- Full checkout, complete ARM ROM, mGBA and independent reviewer unavailable locally. No actual FPS improvement or verified release claimed. Verify core native/sanitizers, all hardware ports, exact GBA engine markers/save, full census, sticky >=120x80, and existing FPS gates. No visual downgrade or gate relaxation.

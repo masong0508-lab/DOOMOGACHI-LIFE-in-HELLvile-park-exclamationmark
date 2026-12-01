@@ -22,7 +22,8 @@ fix16 fx_cos(int angle)
 static int atan_oct(uint32_t num, uint32_t den)
 {
     int lo = 0, hi = 512;
-    if (den == 0) return 0;
+    if (den == 0 || num == 0) return 0;
+    if (num == den) return 512;
 #if defined(DOOMO_PLATFORM_GBA)
     /* ARM7 THUMB has a cheap 32-bit MUL, but its 64-bit products are
      * library calls. Shift BOTH arguments down until <=65535 (the
@@ -30,12 +31,15 @@ static int atan_oct(uint32_t num, uint32_t den)
      * binary-search decisions use exact conservative 32-bit bounds.
      * A 64-bit comparison remains for near-ties, preserving EVERY angle. */
     uint32_t nn = num, dd = den;
-    uint32_t high = num > den ? num : den;
     int truncated = 0;
-    while (high > 65535u) {
-        high >>= 1;
-        nn >>= 1;
-        dd >>= 1;
+    /* num <= den by the octant contract. The same minimal shift as
+     * the former single-bit loop, in groups of 8, 4, 2, 1, 1. */
+    if (dd > 65535u) {
+        if (dd > 0xffffffu) { dd >>= 8; nn >>= 8; }
+        if (dd > 0xfffffu) { dd >>= 4; nn >>= 4; }
+        if (dd > 0x3ffffu) { dd >>= 2; nn >>= 2; }
+        if (dd > 0x1ffffu) { dd >>= 1; nn >>= 1; }
+        if (dd > 65535u) { dd >>= 1; nn >>= 1; }
         truncated = 1;
     }
 #endif
@@ -59,13 +63,25 @@ static int atan_oct(uint32_t num, uint32_t den)
         int64_t c = (int64_t)doomo_sin_q[1024 - mid] * num;
         if (s <= c) lo = mid; else hi = mid - 1;
     }
-    /* round: pick lo or lo+1, whichever tangent is closer */
+    /* e1 < e0 is exactly (s0+s1)*den < (c0+c1)*num.
+     * Preserve the strict comparison: an exact tie rounds down. */
     if (lo < 512) {
-        int64_t e0 = (int64_t)doomo_sin_q[1024 - lo] * num -
-                     (int64_t)doomo_sin_q[lo] * den;
-        int64_t e1 = (int64_t)doomo_sin_q[lo + 1] * den -
-                     (int64_t)doomo_sin_q[1023 - lo] * num;
-        if (e1 < e0) lo++;
+        uint32_t ss = (uint32_t)(doomo_sin_q[lo] + doomo_sin_q[lo + 1]);
+        uint32_t cc = (uint32_t)(doomo_sin_q[1024 - lo] + doomo_sin_q[1023 - lo]);
+#if defined(DOOMO_PLATFORM_GBA)
+        uint32_t sn, cs;
+        /* The summed factors are <= 131072. One further shift keeps
+         * both unsigned products in 32 bits. With discarded fractions,
+         * the true scaled difference is strictly between
+         * (cs-sn)-ss and (cs-sn)+cc. Prove the decision or fall back. */
+        if (dd > 32767u) { dd >>= 1; nn >>= 1; truncated = 1; }
+        sn = ss * dd;
+        cs = cc * nn;
+        if (!truncated) return lo + (sn < cs);
+        if (cs > sn && cs - sn >= ss) return lo + 1;
+        if (sn >= cs && sn - cs >= cc) return lo;
+#endif
+        if ((uint64_t)ss * den < (uint64_t)cc * num) lo++;
     }
     return lo;
 }
@@ -135,7 +151,7 @@ static uint32_t isqrt64(uint64_t v)
     uint64_t rem;
     int sh = 0, n = 0, m;
     if (!hi) return fx_isqrt((uint32_t)v);
-    while ((hi >> n) != 0 && n < 32) n++;      /* bit length of v is 32 + n */
+    while (n < 32 && (hi >> n) != 0) n++;      /* bit length of v is 32 + n */
     sh = n & 1 ? n + 1 : n;                    /* even shift: v >> sh fits 32 bits (32 + n - sh <= 32) */
     m = sh >> 1;
     q = fx_isqrt((uint32_t)(v >> sh));
@@ -160,6 +176,21 @@ static uint64_t fx_sq_gba(int32_t v)
     uint32_t hi = a >> 16, lo = a & 65535u;
     return ((uint64_t)(hi * hi) << 32) +
            ((uint64_t)(hi * lo) << 17) + (uint64_t)(lo * lo);
+}
+
+/* The game and engine ROM already link the exact resident ARM helper.
+ * Use it for the two-coordinate sum; keep the portable single square
+ * for the radius and the non-ARM GBA-mode host tests. */
+#if defined(__arm__)
+extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
+#endif
+static uint64_t fx_sq_pair_gba(fix16 dx, fix16 dy)
+{
+#if defined(__arm__)
+    return gba_bb_sq(dx, dy);
+#else
+    return fx_sq_gba(dx) + fx_sq_gba(dy);
+#endif
 }
 #endif
 
@@ -191,7 +222,7 @@ int fx_dist_lt(fix16 dx, fix16 dy, fix16 r)
                 (uy + 1u) * (uy + 1u) <= radius_sq) return 1;
         }
     }
-    s = fx_sq_gba(dx) + fx_sq_gba(dy);
+    s = fx_sq_pair_gba(dx, dy);
     return s < fx_sq_gba(r);
 #else
     s = (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
@@ -205,7 +236,7 @@ int fx_dist_gt(fix16 dx, fix16 dy, fix16 r)
     if (r < 0) return 1;
     if (r >= 0x7FFFFFFF) return 0;
 #if defined(DOOMO_PLATFORM_GBA)
-    s = fx_sq_gba(dx) + fx_sq_gba(dy);
+    s = fx_sq_pair_gba(dx, dy);
     t = fx_sq_gba(r + 1);
 #else
     s = (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
@@ -227,7 +258,7 @@ fix16 fx_dist(fix16 dx, fix16 dy)
         return (fix16)fx_isqrt(ux * ux + uy * uy);
     }
 #if defined(DOOMO_PLATFORM_GBA)
-    s = fx_sq_gba(dx) + fx_sq_gba(dy);
+    s = fx_sq_pair_gba(dx, dy);
 #else
     s = (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
 #endif

@@ -415,6 +415,27 @@ TEST(story_cast_chapter_rotation_and_bone_route_hints)
     CHECK(line && strstr(line, "second bath house"));
 }
 
+TEST(story_optional_breach_route_advice)
+{
+    const char *line;
+    town_new(TOWN_STORY, 12, TOWN_POP_PREMADE);
+    sim_init();
+    story_new_game();
+    story_debug_jump(STORY_CH3, BEAT_C3_NESTS);
+    CHECK_EQ(story_chapter(), STORY_CH3);
+    doomo_town.day = 0;
+    doomo_town.minute = 7;
+    line = talk_cast_idle(ID_RIVET);
+    CHECK(line && strstr(line, "blue key is on the press"));
+    line = talk_cast_idle(ID_FUZZ);
+    CHECK(line && strstr(line, "trapdoor lift"));
+    line = talk_cast_idle(ID_NANA);
+    CHECK(line && strstr(line, "Sluice House balcony"));
+    doomo_town.minute = 0;
+    line = talk_cast_idle(ID_RIVET);
+    CHECK(line && strstr(line, "Bring me scrap"));
+}
+
 TEST(story_flags_and_formatting)
 {
     char buf[120];
