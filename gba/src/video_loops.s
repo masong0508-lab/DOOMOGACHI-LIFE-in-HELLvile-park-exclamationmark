@@ -405,6 +405,8 @@ pn_span:
     .global r3d_up2
     .type   r3d_up2, %function
 r3d_up2:
+    cmp     r1, #0                     @ empty width has no writes
+    bxle    lr
     subs    r3, r2, #1                  @ r = vh2 - 1
     bxlt    lr
     push    {r4-r11, lr}
@@ -430,16 +432,9 @@ r3d_up2:
     .type   r3d_up2_rows, %function
 r3d_up2_rows:
 1:  add     r7, r6, #240
-    ands    r12, r1, #3                 @ finish the partial four-halfword group
-    beq     3f
-2:  ldrh    r8, [r4, #-2]!
-    DUP_PAIR16 r8
-    str     r8, [r6, #-4]!
-    str     r8, [r7, #-4]!
-    subs    r12, r12, #1
-    bne     2b
-3:  movs    r12, r1, lsr #2
-    beq     5f
+    ands    r12, r1, #3
+    bne     2f                         @ only partial widths take this branch
+    mov     r12, r1, lsr #2            @ aligned nonzero width: at least one group
 4:  ldmdb   r4!, {r8, r10}              @ "a a b b", "c c d d"
     mov     r9, r8, lsr #16
     mov     r11, r10, lsr #16
@@ -457,6 +452,15 @@ r3d_up2_rows:
     bge     1b
     pop     {r4-r11, lr}
     bx      lr
+2:  ldrh    r8, [r4, #-2]!
+    DUP_PAIR16 r8
+    str     r8, [r6, #-4]!
+    str     r8, [r7, #-4]!
+    subs    r12, r12, #1
+    bne     2b
+    movs    r12, r1, lsr #2
+    bne     4b
+    b       5b
     .size   r3d_up2_rows, . - r3d_up2_rows
 
 @ r3d_up4: exact direct quarter-resolution (4x horizontal and vertical)

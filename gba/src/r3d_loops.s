@@ -183,6 +183,9 @@ r3d_fill_loop:
     .else
     sub     r2, r2, r1, lsl #2
     .endif
+    @ ANDS above leaves Z set for a complete sixteen-row light group.
+    @ Full groups write four rows per branch; partial groups keep the old odd tail.
+    beq     \name\()_far16
 \name\()_farpx:
     @ Two identical rows per iteration; an odd final row stores once.
     @ r1 may finish at -1, but the next group reloads it. r12 and kp
@@ -191,9 +194,18 @@ r3d_fill_loop:
     strh    r3, [r0], #240
     strgeh  r3, [r0], #240
     bgt     \name\()_farpx
+\name\()_far_done:
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done
+\name\()_far16:
+    strh    r3, [r0], #240
+    strh    r3, [r0], #240
+    strh    r3, [r0], #240
+    strh    r3, [r0], #240
+    subs    r1, r1, #4
+    bne     \name\()_far16
+    b       \name\()_far_done
     .endm
     @ one row: texel = tex[(v >> 26) * 64 + (u >> 26)], built as
     @ ((v & 0xFC000000) | (u >> 6)) >> 20 in the load's address
@@ -498,14 +510,17 @@ r3d_column_asm:
     ldr     r3, [r11, #CS_YBOT]
     cmp     r2, r3
     bge     6f
-    mov     r0, r6
-    bl      .Lba_rowof                  @ yr
+    sub     r0, r8, r6
+    ldr     r12, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12             @ yr
     ldr     r2, [r11, #CS_YTOP]
     cmp     r0, r2
     movlt   r0, r2                      @ y0 = max(yr, ytop)
     mov     r9, r0
-    mov     r0, r7
-    bl      .Lba_rowof                  @ yf
+    sub     r0, r8, r7
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12             @ yf, same horizon
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yf, ybot)
@@ -538,7 +553,10 @@ r3d_column_asm:
     ldr     r1, [r11, #CS_CZ4]
     cmp     r0, r1
     bge     7f
-    bl      .Lba_rowof                  @ yu
+    sub     r0, r8, r0
+    ldr     r12, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12             @ yu
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yu, ybot)
@@ -594,14 +612,17 @@ ba_solid:                              @ (named for the profiler)
     movgt   r6, r1, lsl #7              @ explicit top
 1:  cmp     r6, r7
     ble     2f
-    mov     r0, r6
-    bl      .Lba_rowof                  @ yt
+    sub     r0, r8, r6
+    ldr     r12, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12             @ yt
     ldr     r2, [r11, #CS_YTOP]
     cmp     r0, r2
     movlt   r0, r2                      @ y0 = max(yt, ytop)
     mov     r1, r0
-    mov     r0, r7
-    bl      .Lba_rowof                  @ yf
+    sub     r0, r8, r7
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12             @ yf, same horizon
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yf, ybot)
@@ -698,15 +719,6 @@ ba_checkpoint:                              @ (named for the profiler)
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
 
-@ ---- r0 = z4 -> r0 = row edge (uses r8 = ez4, r10 = k8); keeps r1-r11
-.Lba_rowof:
-ba_rowof:                              @ (named for the profiler)
-    sub     r0, r8, r0
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12
-    bx      lr
-
 @ ---- close the region's floor run (keeps r4-r11)
 .Lba_close_floor:
 ba_close_floor:                              @ (named for the profiler)
@@ -783,10 +795,9 @@ ba_flat:                              @ (named for the profiler)
     subs    r5, r8, r0                  @ hd4 = ez4 - z4 (never 0 here)
     mov     r8, r6                      @ tex
     mov     r0, r2
-    suble   r4, r4, r3
-    suble   r4, r4, #1                  @ ceiling: m0 = hor - 1 - y0
+    sub     r4, r3, r4                  @ floor: m0 = y0 - hor
+    mvnle   r4, r4                      @ ceiling: m0 = hor - y0 - 1
     rsble   r5, r5, #0
-    subgt   r4, r3, r4                  @ floor: m0 = y0 - hor
     movle   r3, #1
     movgt   r3, #0
     cmp     r4, #0
@@ -866,20 +877,18 @@ ba_face:                              @ (named for the profiler)
 1:
     @ u = hit coordinate along the boundary
     ldr     r2, [r11, #CS_D16]
-    ldr     r3, [r11, #CS_SIDE]
-    cmp     r3, #0
-    ldreq   r0, [r11, #CS_RDY]
-    ldrne   r0, [r11, #CS_RDX]
-    smull   r12, r1, r2, r0           @ Rs = signed ray, usually narrower than d16
+    ldr     r3, [r11, #CS_SIDE]        @ 0 or 1 (DDA hit axis)
+    sub     r0, r11, r3, lsl #2
+    ldr     r1, [r0, #CS_EY]           @ EY for X side; EX for Y
+    ldr     r0, [r0, #CS_RDY]          @ RDY for X side; RDX for Y
+    smull   r12, lr, r2, r0            @ Rs = signed ray
     mov     r12, r12, lsr #16
-    orr     r12, r12, r1, lsl #16
-    ldreq   r1, [r11, #CS_EY]
-    ldrne   r1, [r11, #CS_EX]
+    orr     r12, r12, lr, lsl #16
     add     r12, r12, r1
-    ldreq   r1, [r11, #CS_STX]
-    ldrne   r1, [r11, #CS_STY]
-    rsbne   r1, r1, #0
-    eor     r12, r12, r1, asr #31      @ reverse u iff oriented step is negative
+    add     r0, r11, r3, lsl #2
+    ldr     r1, [r0, #CS_STX]          @ STX / STY are always +/-1
+    eor     r1, r1, r3, lsl #31        @ invert sign on Y side
+    eor     r12, r12, r1, asr #31
     bic     r12, r12, #0xFF000000
     bic     r12, r12, #0x00C00000
     ldr     r0, [r11, #CS_INVPROJ]

@@ -822,6 +822,31 @@ void et_upscale_test(void)
                 }
             }
     }
+    /* Exact row-entry boundaries, including empty dimensions and a
+     * partial width smaller than one packed group. Keep this fixture
+     * small so engine-ROM boot and flash tests retain their budget. */
+    {
+        int w, h, x, y;
+        volatile uint16_t *page = PAGE_B;
+        for (w = 0; w <= 9; w++) {
+            h = w == 9 ? 0 : 2;
+            for (y = 0; y < 5; y++)
+                for (x = 0; x < 20; x++) page[y * LINE + x] = 0xA5A5;
+            for (y = 0; y < h; y++)
+                for (x = 0; x < w; x++) page[y * LINE + x] = scaler_pair(x, y);
+            r3d_up2(PAGE_B, w, h);
+            for (y = 0; y < 5; y++)
+                for (x = 0; x < 20; x++) {
+                    uint16_t want = 0xA5A5;
+                    if (y < 2*h && x < 2*w)
+                        want = (uint16_t)(scaler_pixel(x/2, y/2, x&1) * 257u);
+                    if (page[y * LINE + x] != want) {
+                        gba_logf("ET upscale FAIL row entry width %d at %d,%d", w, x, y);
+                        return;
+                    }
+                }
+        }
+    }
     /* The production half-detail path: the legacy quarter-scaler
      * rectangles above cannot exercise a full 120x80 source. Test
      * both unequal and equal lanes, every output halfword and guards. */

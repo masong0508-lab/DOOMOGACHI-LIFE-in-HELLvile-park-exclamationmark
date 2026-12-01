@@ -191,9 +191,10 @@ static int ref_cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl,
 TEST(combat_collision_single_tile_parity)
 {
     static const uint8_t maps[] = { MAPID_VAPE_CELLAR, MAPID_CLOUD_NINE_SPIRE,
-        MAPID_PLUSHIE_FACTORY, MAPID_GRAVEYARD_SHIFT, MAPID_HELLVILE_UNDERBELLY };
+        MAPID_PLUSHIE_FACTORY, MAPID_GRAVEYARD_SHIFT, MAPID_HELLVILE_UNDERBELLY,
+        MAPID_SUGAR_RUSH_SEWERS, MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
     static const int8_t offsets[] = { 0, -22, 22, 31 };
-    static const uint8_t radii[] = { 4, 14, 28 };
+    static const uint8_t radii[] = { 0, 4, 14, 28, 36 };
     int m, cy, cx, oi, ri, checked = 0;
     for (m = 0; m < (int)(sizeof(maps) / sizeof(maps[0])); m++) {
         map_load_def(doomo_maps[maps[m]]);

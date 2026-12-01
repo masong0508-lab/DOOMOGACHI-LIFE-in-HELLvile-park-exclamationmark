@@ -215,13 +215,18 @@ static int walker_support_floor(int px, int py, int radius, int center_floor)
 
 int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
 {
-    int x0 = (FIX2INT(x) - r) / CELLU, x1 = (FIX2INT(x) + r) / CELLU;
-    int y0 = (FIX2INT(y) - r) / CELLU, y1 = (FIX2INT(y) + r) / CELLU;
+    int x0, x1, y0, y1, px, py, limit;
     int cx, cy, maxf = -30000, minc = SKY_CEIL;
     const DoomoMap *map = &doomo_map;
-    /* Any out-of-map footprint cell is a solid wall. Check the rectangle
-     * once so the inner walk can read its cells directly. */
-    if (x < INT2FIX(r) || y < INT2FIX(r) || x1 >= map->w || y1 >= map->h) return 0;
+    /* Radii are nonnegative. Reject the low edge before computing the
+     * footprint; all four division numerators are then unsigned.
+     * Preserve untouched outputs on rejection. */
+    if (x < INT2FIX(r) || y < INT2FIX(r)) return 0;
+    px = FIX2INT(x); py = FIX2INT(y);
+    x0 = (unsigned)(px - r) / CELLU; x1 = (unsigned)(px + r) / CELLU;
+    y0 = (unsigned)(py - r) / CELLU; y1 = (unsigned)(py + r) / CELLU;
+    if (x1 >= map->w || y1 >= map->h) return 0;
+    limit = z + step;
     /* Most standing/walking actors fit inside one 64-unit tile.
      * Avoid loop setup, repeated min/max and per-cell branch work
      * for that common case. Dynamic doors/lifts use the same live
@@ -231,23 +236,24 @@ int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
         int f, c;
         if (cell->wall) return 0;
         f = cell_floor(cell, x0, y0);
-        if (f > z + step) return 0;
+        if (f > limit) return 0;
         c = cell_ceil(cell, x0, y0);
         if (fl) *fl = f;
         if (ce) *ce = c;
         return c - DOOMO_MAX(f, z) >= h;
     }
-    for (cy = y0; cy <= y1; cy++)
-        for (cx = x0; cx <= x1; cx++) {
-            const DoomoCell *cell = &map->cells[cy * map->w + cx];
+    for (cy = y0; cy <= y1; cy++) {
+        const DoomoCell *cell = &map->cells[cy * map->w + x0];
+        for (cx = x0; cx <= x1; cx++, cell++) {
             int f, c;
             if (cell->wall) return 0;
             f = cell_floor(cell, cx, cy);
-            if (f > z + step) return 0;
+            if (f > limit) return 0;
             c = cell_ceil(cell, cx, cy);
             if (f > maxf) maxf = f;
             if (c < minc) minc = c;
         }
+    }
     if (fl) *fl = maxf;
     if (ce) *ce = minc;
     return minc - DOOMO_MAX(maxf, z) >= h;
@@ -268,6 +274,7 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
     const int trace_w = trace_map->w, trace_h = trace_map->h;
     int trace_index = cy * trace_w + cx;
     int stepx = dx < 0 ? -1 : 1, stepy = dy < 0 ? -1 : 1, i;
+    const int ystride = stepy * trace_w;
     int64_t adx = dx < 0 ? -(int64_t)dx : dx, ady = dy < 0 ? -(int64_t)dy : dy;
     int64_t ddx = adx ? (((int64_t)CELLU << 32) / adx) : ((int64_t)1 << 40);  /* fix16 dist per cell */
     int64_t ddy = ady ? (((int64_t)CELLU << 32) / ady) : ((int64_t)1 << 40);
@@ -330,7 +337,7 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
         } else {
             sy += ddy;
             cy += stepy;
-            trace_index += stepy * trace_w;
+            trace_index += ystride;
         }
         cell = ((unsigned)cx < (unsigned)trace_w &&
                 (unsigned)cy < (unsigned)trace_h)
