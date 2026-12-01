@@ -429,6 +429,10 @@ TEST(story_optional_breach_route_advice)
     CHECK(line && strstr(line, "blue key is on the press"));
     line = talk_cast_idle(ID_FUZZ);
     CHECK(line && strstr(line, "trapdoor lift"));
+    /* Nana has two earlier chapter-three lines; the route hint is third. */
+    line = talk_cast_idle(ID_NANA);
+    CHECK(line && strstr(line, "kettle on"));
+    doomo_town.minute = 14;
     line = talk_cast_idle(ID_NANA);
     CHECK(line && strstr(line, "Sluice House balcony"));
     doomo_town.minute = 0;

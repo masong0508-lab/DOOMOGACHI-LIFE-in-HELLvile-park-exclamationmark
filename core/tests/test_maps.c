@@ -295,6 +295,60 @@ TEST(bone_annexes_have_reversible_standing_routes_and_relics)
     }
 }
 
+/* New wings are reversible standing routes, with optional guards and a relic. */
+TEST(bone_cloister_and_reservoir_have_return_routes_and_treasures)
+{
+    static uint8_t reach[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    static const int pts[][8] = { {10,17,10,16,10,15,5,2}, {37,37,37,38,37,39,52,52} };
+    int i, x, y;
+    for (i = 0; i < 2; ++i) {
+        const DoomoMapDef *d = doomo_maps[ids[i]];
+        const int *p = pts[i];
+        const DoomoCell *door = &d->cells[p[3] * d->w + p[2]];
+        const DoomoCell *trigger = &d->cells[p[5] * d->w + p[4]];
+        const DoomoCell *secret = &d->cells[p[7] * d->w + p[6]];
+        int j, orb = 0, guards = 0;
+        CHECK(!door->wall && (door->flags & CELL_DOOR) && door->tag == 0);
+        CHECK(!trigger->wall && (trigger->flags & CELL_TRIGGER) && trigger->tag == 34);
+        CHECK(!secret->wall && (secret->flags & CELL_SECRET));
+        standing_seam(d, p[0], p[1], p[2], p[3]);
+        standing_seam(d, p[2], p[3], p[4], p[5]);
+        bfs(d, p[0], p[1], 0, reach);
+        CHECK(reach[p[7] * d->w + p[6]]);
+        for (j = 0; j < d->thing_count; ++j) {
+            const DoomoThing *t = &d->things[j];
+            if (t->type == THING_SOUL_ORB && t->x == p[6] && t->y == p[7]) orb++;
+            if (t->arg == 34 && (t->flags & THF_DORMANT)) {
+                CHECK(reach[t->y * d->w + t->x]);
+                guards++;
+            }
+        }
+        CHECK_EQ(orb, 1);
+        CHECK_EQ(guards, 2);
+        bfs(d, p[6], p[7], 0, reach);
+        CHECK(reach[p[1] * d->w + p[0]]);
+    }
+    {
+        const DoomoMapDef *d = doomo_maps[MAPID_BONE_CATHEDRAL];
+        for (x = 4; x <= 10; ++x) if (x == 4 || x == 5 || x == 9 || x == 10)
+            for (y = 6; y < 10; ++y) standing_seam(d, x, y, x, y + 1);
+        CHECK_EQ(def_floor(d, 4, 6) - def_floor(d, 4, 10), 6 * DOOMO_HEIGHT_STEP);
+    }
+    {
+        const DoomoMapDef *d = doomo_maps[MAPID_BONE_CAPITAL];
+        for (y = 45; y < 50; ++y) {
+            standing_seam(d, 40, y, 40, y + 1);
+            CHECK(!(d->cells[y * d->w + 40].flags & CELL_LAVA));
+        }
+        for (x = 38; x <= 42; ++x) if (x != 40)
+            for (y = 46; y <= 48; ++y) CHECK(d->cells[y * d->w + x].flags & CELL_LAVA);
+        standing_seam(d, 46, 47, 47, 47);
+        standing_seam(d, 47, 47, 48, 47);
+        for (y = 49; y < 52; ++y) standing_seam(d, 52, y, 52, y + 1);
+    }
+}
+
 TEST(maps_registered_and_valid)
 {
     int id, n = 0;

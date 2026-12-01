@@ -489,6 +489,56 @@ TEST(combat_doors_lifts_secrets_pickups)
     CHECK(doomo_player.hp < 100);
 }
 
+/* Actual cell triggers, the normal secret counter, and real pickups. */
+TEST(combat_bone_wing_encounters_and_relics)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    static const int pts[][5] = { {10,15,5,2,3072}, {37,39,52,52,1024} };
+    int i, j;
+    opt_set(OPT_DIFFICULTY, DIFF_NORMAL);
+    opt_set(OPT_DEMON_DENSITY, 1);
+    for (i = 0; i < 2; ++i) {
+        const int *p = pts[i];
+        int dormant = 0, awake = 0, idx[2];
+        DoomoView3D v;
+        combat_start_at(ids[i], CGOAL_EXIT, p[0], p[1], p[4]);
+        doomo_player.camera = CAM_FIRST_PERSON;
+        for (j = 0; j < ACTOR_MAX; ++j) {
+            const DoomoActor *a = &doomo_actors[j];
+            if ((a->flags & AF_USED) && IS_DEMON(a->type) && a->arg == 34) {
+                CHECK(a->state == AST_DORMANT);
+                if (dormant < 2) idx[dormant] = j;
+                dormant++;
+            }
+        }
+        CHECK_EQ(dormant, 2);
+        if (dormant != 2) return;
+        combat_build_view(&v);
+        for (j = 0; j < v.sprite_count; ++j) {
+            int k;
+            for (k = 0; k < 2; ++k) {
+                const DoomoActor *a = &doomo_actors[idx[k]];
+                CHECK(v.sprites[j].x != a->x || v.sprites[j].y != a->y);
+            }
+        }
+        tick(0);
+        CHECK(!(doomo_map.cells[p[1] * doomo_map.w + p[0]].flags & CELL_TRIGGER));
+        for (j = 0; j < 2; ++j) {
+            const DoomoActor *a = &doomo_actors[idx[j]];
+            if (a->state == AST_APPEAR || a->state == AST_CHASE) awake++;
+        }
+        CHECK_EQ(awake, 2);
+        combat_start_at(ids[i], CGOAL_EXIT, p[2], p[3], 0);
+        doomo_player.hp = 20;
+        tick(0); tick(0);
+        CHECK_EQ(combat_stats()->secrets, 1);
+        CHECK(combat_stats()->items >= 1);
+        CHECK(doomo_player.hp >= 70);
+        for (j = 0; j < 5; ++j) tick(0);
+        CHECK_EQ(combat_stats()->secrets, 1);
+    }
+}
+
 /* ---- the boss fight opens the way out ----------------------------------- */
 TEST(combat_vapula_phases_and_exit)
 {

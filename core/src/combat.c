@@ -1964,6 +1964,10 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
             if (culled) (*culled)++;
             continue;
         }
+        /* Dormant demons have no image. Only the collection path
+         * supplies culled, so keep the public sorting API and existing
+         * depth-cull counters unchanged. Awakened guards rejoin on draw. */
+        if (culled && IS_DEMON(a->type) && a->state == AST_DORMANT) continue;
 #endif
         s = bb_sq(rx, ry);
         if (s >= BB_CULL_S) continue;

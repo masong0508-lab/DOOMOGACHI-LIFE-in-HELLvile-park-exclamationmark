@@ -80,24 +80,33 @@ cell 4 like=t fh=12 ch=29 light=13 # choir gallery
 cell 5 like=4 flags=secret light=15 # hidden choir relic
 cell 0 like=e tag=0 light=13 # unlocked archive door
 
+# Bellkeepers' Cloister: two raised stairways, a guarded gallery and a reliquary
+cell f like=4 floor=CARPET fh=14 ch=30 light=13
+cell i like=4 fh=16 ch=32 light=12
+cell w like=4 floor=CARPET fh=18 ch=36 light=13
+cell 6 like=w flags=secret light=15
+cell 7 like=4 ceil=DOOR_HELL flags=door tag=0
+cell 8 like=4 flags=trigger tag=34 light=14
+cell 9 like=w ceil=DOOR_HELL flags=door tag=0
+
 grid
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FFFFFFFFFFFFFFFFFFFFFEEEFFFFFFFFFFFFFFFFFFFFFFFF
-FFFFFFFFFFFFoooooooooOOOoooooooooFFFFFFFFFFFFFFF
-FFFFFFFFFFFFopppppppppppppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFopppppppppppppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFoppppppkkkkkkkppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFoppppppkkkkkkkppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFopppppppppppppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFopppppppppppppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFopppppppppppppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFoppppppppjjjppppppppoFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFFFFFFFFFUUUFFFFFFFFFFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFGGGGvvvvaaavvvvGGGGFFFFFFFFFFFFFFFF
-FFFFFFFFFFFFFGGGGvqqqaaaqqqvGGGGFFFFFFFFFFFFFFFF
-FFFFFFFFFFFFSGGGIvvvvcccvvvvIGGGSFFFFFFFFFFFFFFF
-FFFFFFFFFFFFSGGGGvqqqcccqqqvGGGGSFFFFFFFFFFFFFFF
-FFFTTTTTTFFFFGGGGvvvvcccvvvvGGGGFFFFFFFFFFFFFFFF
+FFFF666FFFFFoooooooooOOOoooooooooFFFFFFFFFFFFFFF
+FFFwF9FwwwwFopppppppppppppppppppoFFFFFFFFFFFFFFF
+FFFwwwwwwwwFopppppppppppppppppppoFFFFFFFFFFFFFFF
+FFFwwwwwwwwFoppppppkkkkkkkppppppoFFFFFFFFFFFFFFF
+FFFwwwwwwwwFoppppppkkkkkkkppppppoFFFFFFFFFFFFFFF
+FFFFwwFFFwwFopppppppppppppppppppoFFFFFFFFFFFFFFF
+FFFFiiFFFiiFopppppppppppppppppppoFFFFFFFFFFFFFFF
+FFFFffFFFffFopppppppppppppppppppoFFFFFFFFFFFFFFF
+FFF444444444oppppppppjjjppppppppoFFFFFFFFFFFFFFF
+FFF444F44444FFFFFFFFFUUUFFFFFFFFFFFFFFFFFFFFFFFF
+FFF44444F444FGGGGvvvvaaavvvvGGGGFFFFFFFFFFFFFFFF
+FFF444444444FGGGGvqqqaaaqqqvGGGGFFFFFFFFFFFFFFFF
+FFFFFFFFF444SGGGIvvvvcccvvvvIGGGSFFFFFFFFFFFFFFF
+FFFFFFFFF888SGGGGvqqqcccqqqvGGGGSFFFFFFFFFFFFFFF
+FFFTTTTTTF7FFGGGGvvvvcccvvvvGGGGFFFFFFFFFFFFFFFF
 FFFTBBbbTtttFGGGGvvvvcccvvvvGGGGFttttttttFFFFFFF
 FFFTbbbbTttttXXXIxxxxxxxxxxxIXXXtttttttttFFFFFFF
 FFFTbbbbTttttXXXXxxlllllllxxXXXXttttttAAtFrrFFFF
@@ -288,3 +297,13 @@ thing 6 32 AMMO_SHELLS
 thing 6 36 BONE_JESTER angle=90 tflags=ambush,not_easy
 thing 3 37 SOUL_ORB
 thing 8 37 ARMOR
+
+# Bellkeepers' Cloister: optional encounter wakes only when the entrance is crossed
+thing 4 11 BONE_JESTER angle=0 arg=34 tflags=dormant
+thing 8 5 IMPLING angle=90 arg=34 tflags=dormant,not_easy
+thing 11 13 HEALTH_SMALL
+thing 3 12 AMMO_SHELLS
+thing 9 4 AMMO_ROCKETS
+thing 5 2 SOUL_ORB
+thing 6 2 ARMOR
+thing 11 10 PROP_TORCH
