@@ -573,6 +573,99 @@ static int et_dda_walk_test(void)
     return 1;
 }
 
+/* Linear K values make each interpolated four-row block exact at every
+ * row, independently of the ARM implementation. Exercise both walking
+ * directions, short and multi-group runs, signed UV slopes, wraparound,
+ * shade clamps, and textured/average-colour transitions. */
+static unsigned et_flat_texel(unsigned i)
+{
+    return (i * 37u + (i >> 6) * 13u) & 255u;
+}
+
+static int et_flat_group_test(void)
+{
+    void r3d_flat_loop(R3DFlat *) __attribute__((long_call));
+    void r3d_fill_loop(uint16_t *, int, uint32_t, int) __attribute__((long_call));
+    R3DFlat saved = FL;
+    int32_t k[96];
+    uint8_t fade[128];
+    const uint8_t *rows[16];
+    volatile uint16_t *page = PAGE_B;
+    unsigned i, j, t;
+    int ok = 1;
+    for (i = 0; i < 96; ++i) k[i] = (int32_t)((i + 1) * 0x8000u);
+    for (i = 0; i < 128; ++i) fade[i] = (uint8_t)(i / 8);
+    for (i = 0; i < 4096; i += 2)
+        ((vu16_t *)PAGE_A)[i / 2] = (uint16_t)(et_flat_texel(i) |
+                                                  (et_flat_texel(i + 1) << 8));
+    for (i = 0; i < 16; ++i) {
+        rows[i] = (const uint8_t *)PAGE_A + 4096 + i * 256;
+        for (j = 0; j < 256; j += 2) {
+            unsigned a = (j * 13u + i * 19u) & 255u;
+            unsigned b = ((j + 1) * 13u + i * 19u) & 255u;
+            ((vu16_t *)PAGE_A)[2048 + i * 128 + j / 2] = (uint16_t)(a | (b << 8));
+        }
+    }
+    for (t = 0; t < 96 && ok; ++t) {
+        int n = 1 + (int)((t * 17u) % 80u), step = (t & 1) ? -1 : 1;
+        int first = step < 0 ? 84 : 4, left = n, at = first, y = 0;
+        int level = 1 + (int)(t % 15u);
+        for (i = 0; i <= (unsigned)n; ++i)
+            for (j = 4; j <= 6; ++j) page[i * LINE + j] = 0xA5A5;
+        FL.p = PAGE_B + 5;
+        FL.n = n; FL.kp = &k[first]; FL.kdir = step * 4;
+        FL.u0 = 0xf1230000u; FL.v0 = 0x12340000u;
+        FL.A = (t & 2) ? -123 : 123;
+        FL.B = (t & 4) ? 75 : -75;
+        FL.tex = (const uint8_t *)PAGE_A;
+        FL.cm = rows; FL.L = level; FL.hd = 32 + (int)t * 7;
+        FL.fade = fade;
+        FL.far = t % 3 == 0 ? 0u : t % 3 == 1 ? 0xffffffffu : 0x100000u;
+        FL.avg = 17;
+        r3d_flat_loop(&FL);
+        while (left > 0 && ok) {
+            int count = (left - 1) % 16 + 1;
+            uint32_t d = ((uint32_t)k[at] >> 8) * (uint32_t)FL.hd;
+            unsigned bucket = d >> 13;
+            int lit;
+            if (bucket > 127) bucket = 127;
+            lit = level - (int)(bucket / 8);
+            if (lit < 1) lit = 1;
+            for (i = 0; i < (unsigned)count; ++i, ++y, at += step) {
+                uint32_t u = FL.u0 + (uint32_t)k[at] * (uint32_t)FL.A;
+                uint32_t v = FL.v0 + (uint32_t)k[at] * (uint32_t)FL.B;
+                unsigned raw = d > FL.far ? 17u : et_flat_texel((v >> 26) * 64u + (u >> 26));
+                uint16_t want = (uint16_t)(((raw * 13u + (unsigned)lit * 19u) & 255u) * 257u);
+                if (page[y * LINE + 5] != want ||
+                    page[y * LINE + 4] != 0xA5A5 || page[y * LINE + 6] != 0xA5A5) {
+                    gba_logf("ET flat group FAIL case %u row %d", t, y);
+                    ok = 0;
+                    break;
+                }
+            }
+            left -= count;
+        }
+        if (page[n * LINE + 5] != 0xA5A5) {
+            gba_logf("ET flat group FAIL guard %u", t);
+            ok = 0;
+        }
+    }
+    /* The solid-fill entry also supports non-column halfword strides. */
+    for (t = 1; t <= 80 && ok; ++t) {
+        for (i = 0; i < 2 * t + 2; ++i) page[i] = 0xA5A5;
+        r3d_fill_loop(PAGE_B, (int)t, 0x3C71u, 4);
+        for (i = 0; i < 2 * t + 2; ++i)
+            if (page[i] != (uint16_t)(i < 2 * t && !(i & 1) ? 0x3C71 : 0xA5A5)) {
+                gba_logf("ET flat group FAIL fill %u %u", t, i);
+                ok = 0;
+                break;
+            }
+    }
+    FL = saved;
+    if (ok) gba_log("ET flat group ok");
+    return ok;
+}
+
 /* Check whole pages, including pixels outside the viewport. Mixed
  * source pairs exercise independent wall texture samples. */
 void et_upscale_test(void)
@@ -585,7 +678,7 @@ void et_upscale_test(void)
     static const uint8_t rect[][4] = { { 0, 0, 30, 40 }, { 4, 7, 25, 35 }, { 20, 13, 3, 3 } };
     unsigned i;
     iwram_ovl_use(OVL_3D);
-    if (!et_dda_walk_test()) return;
+    if (!et_dda_walk_test() || !et_flat_group_test()) return;
     for (i = 0; i < sizeof(rect) / sizeof(rect[0]); i++) {
         int sx = rect[i][0], sy = rect[i][1], w = rect[i][2], h = rect[i][3];
         int x, y, p;

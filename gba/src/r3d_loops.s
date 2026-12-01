@@ -22,8 +22,7 @@
     strh    r6, [r0], #240
     .endm
     .macro FACEBODY
-    and     r12, r1, #7
-    rsb     r12, r12, #8
+    rsb     r12, r1, #0
     and     r12, r12, #7                @ pixels skipped in the first round
     add     r1, r1, r12
     add     r12, r12, r12, lsl #1
@@ -75,9 +74,12 @@ r3d_sky_loop:
     .global r3d_fill_loop
     .type   r3d_fill_loop, %function
 r3d_fill_loop:
-1:  strh    r2, [r0], r3
-    subs    r1, r1, #1
-    bne     1b
+    @ Two stores per branch; the signed condition skips an odd tail.
+    @ Callers supply n > 0 and a halfword-aligned stride.
+1:  subs    r1, r1, #2
+    strh    r2, [r0], r3
+    strgeh  r2, [r0], r3
+    bgt     1b
     bx      lr
     .size   r3d_fill_loop, . - r3d_fill_loop
 
@@ -112,25 +114,25 @@ r3d_fill_loop:
     .equ FLL_AVG,   56
     .macro FLATLOOP kstep, name
 \name\()_group:
-    @ distance light of the current row (and the far test)
-    ldr     lr, =FL
-    add     r1, lr, #FLL_L
-    ldmia   r1, {r1, r3, r11}           @ L, hd, fade
-    ldr     r10, [r2]                   @ K of the current row
-    mov     r9, r10, lsr #8
-    mul     r3, r9, r3                  @ D = (K >> 8) * hd, 8 frac bits
-    mov     r9, r3, lsr #13             @ 32-unit buckets
-    cmp     r9, #127
-    movhi   r9, #127
-    ldrb    r9, [r11, r9]
-    ldr     r11, [lr, #FLL_CM]
-    sub     r1, r1, r9
-    cmp     r1, #1
-    movlt   r1, #1
-    ldr     r11, [r11, r1, lsl #2]      @ lit colormap row
-    ldr     r1, [lr, #FLL_FAR]
-    cmp     r3, r1
+    @ Load the five consecutive flat parameters in one transfer.
+    @ r1=cm, r3=L, r9=hd, r10=fade, r11=far. Reload K only for
+    @ textured rows; the distant constant-colour path does not need it.
+    ldr     lr, =FL + FLL_CM
+    ldmia   lr, {r1, r3, r9, r10, r11}
+    ldr     lr, [r2]
+    mov     lr, lr, lsr #8
+    mul     r9, lr, r9
+    mov     lr, r9, lsr #13
+    cmp     lr, #127
+    movhi   lr, #127
+    ldrb    lr, [r10, lr]
+    sub     r3, r3, lr
+    cmp     r3, #1
+    movlt   r3, #1
+    cmp     r9, r11
+    ldr     r11, [r1, r3, lsl #2]
     bhi     \name\()_far
+    ldr     r10, [r2]
     mla     r3, r10, r6, r4             @ exact u, v of the current row
     mla     r10, r7, r10, r5
     tst     r12, #3
@@ -169,6 +171,7 @@ r3d_fill_loop:
     bne     \name\()_group
     b       .Lfl_done
 \name\()_far:
+    ldr     lr, =FL
     ldr     r3, [lr, #FLL_AVG]          @ average texel
     ldrb    r3, [r11, r3]
     orr     r3, r3, r3, lsl #8
@@ -708,9 +711,8 @@ ba_rowof:                              @ (named for the profiler)
 .Lba_close_floor:
 ba_close_floor:                              @ (named for the profiler)
     ldr     r0, [r11, #CS_FZ4]
-    cmp     r0, r8
-    bxge    lr                          @ eye at / below the floor: invisible
-    sub     r1, r8, r0
+    subs    r1, r8, r0
+    bxle    lr                          @ eye at / below the floor: invisible
     ldr     r2, [r11, #CS_HOR12R]
     ldr     r12, [r11, #CS_YBOT]
     mla     r3, r10, r1, r2
@@ -729,9 +731,8 @@ ba_close_floor:                              @ (named for the profiler)
 .Lba_close_ceil:
 ba_close_ceil:                              @ (named for the profiler)
     ldr     r0, [r11, #CS_CZ4]
-    cmp     r0, r8
-    bxle    lr
-    sub     r1, r8, r0
+    subs    r1, r8, r0
+    bxge    lr
     ldr     r2, [r11, #CS_HOR12R]
     ldr     r3, [r11, #CS_YTOP]
     mla     r12, r10, r1, r2
