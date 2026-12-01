@@ -306,6 +306,65 @@ TEST(combat_walker_support_floor_parity)
     CHECK(lift_checks > 0);
 }
 
+/* Native core is built with DOOMO_HITCHECK, which exposes the old wide
+ * ray implementation for exact comparisons against the GBA fast path. */
+extern fix16 cw_trace_reference(fix16 x0, fix16 y0, fix16 z0,
+    fix16 dx, fix16 dy, fix16 slope, fix16 maxd,
+    fix16 *hx, fix16 *hy, fix16 *hz);
+
+static uint32_t trace_test_next(uint32_t *s)
+{
+    *s ^= *s << 13;
+    *s ^= *s >> 17;
+    *s ^= *s << 5;
+    return *s;
+}
+
+TEST(combat_bounded_trace_matches_wide_on_priority_maps)
+{
+    static const int ids[] = { MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS,
+        MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    uint32_t seed = 0x57a31e29u;
+    unsigned m, i;
+    for (m = 0; m < sizeof(ids)/sizeof(ids[0]); ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        /* Include live movers, not just authored floor and ceiling values. */
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_LIFT | CELL_DOOR))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 4096; ++i) {
+            fix16 x, y, z, dx, dy, slope, limit;
+            fix16 a, b, ax, ay, az, bx, by, bz;
+            int fl;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            cx = (int)(trace_test_next(&seed) % doomo_map.w);
+            cy = (int)(trace_test_next(&seed) % doomo_map.h);
+            x = INT2FIX(cx * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            y = INT2FIX(cy * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            fl = cw_floor(cx, cy);
+            z = INT2FIX(fl + (int)(trace_test_next(&seed) % 97u) - 16);
+            dx = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            dy = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            slope = (fix16)(trace_test_next(&seed) % 65537u) - 32768;
+            limit = (fix16)(trace_test_next(&seed) % (40u * CELLU * 65536u + 1u));
+            if (i % 7u == 0) dx = 0;
+            if (i % 11u == 0) dy = 0;
+            if (i % 13u == 0) slope = 0;
+            if (i % 17u == 0) dx = (fix16)(trace_test_next(&seed) % 257u) - 128;
+            if (i % 19u == 0) dy = (fix16)(trace_test_next(&seed) % 257u) - 128;
+            if (i % 23u == 0) { x = INT2FIX(cx * CELLU); y = INT2FIX(cy * CELLU); }
+            if (i % 29u == 0) limit = 0;
+            a = cw_trace_reference(x,y,z,dx,dy,slope,limit,&ax,&ay,&az);
+            b = cw_trace(x,y,z,dx,dy,slope,limit,&bx,&by,&bz);
+            CHECK_MSG(a == b && ax == bx && ay == by && az == bz,
+                      "trace parity map %d case %u", ids[m], i);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
 TEST(combat_trace_reuses_exact_boundary_height)
 {
     fix16 x = INT2FIX(10 * CELLU + CELLU / 2);

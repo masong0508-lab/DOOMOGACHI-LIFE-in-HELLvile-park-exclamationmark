@@ -259,104 +259,94 @@ int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
     return minc - DOOMO_MAX(maxf, z) >= h;
 }
 
-/* Grid march along a 2D direction: calls back nothing, returns the world
- * hit distance (fix16) of a ray with slope (dz per unit of distance, fix16)
- * starting at z0 (fix16), stopping at maxd. */
+/* Exact bounded DDA for the GBA. The native hit-check build also
+ * compiles both variants so real-map tests can compare them. */
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+#define TRACE_LINKAGE static
+#define TRACE_NAME cw_trace_bounded
+#define TRACE_NARROW 1
+
+#define TRACE_AXIS_CAP 0x7fffffffu
+DOOMO_STATIC_ASSERT(CELLU == 64, trace_axis_span);
+
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+/* Call the resident signed long-divide helper explicitly. The positive
+ * operands also fit its optimized 64-by-32 path; avoid a compiler
+ * silently selecting the generic unsigned libgcc implementation. */
+extern int64_t trace_pos_div64(int64_t n, int64_t d) __asm__("__aeabi_ldivmod");
+#else
+static int64_t trace_pos_div64(int64_t n, int64_t d) { return n / d; }
+#endif
+
+static uint32_t trace_cap(int64_t n)
+{
+    return n >= TRACE_AXIS_CAP ? TRACE_AXIS_CAP : (uint32_t)n;
+}
+
+static void trace_axis32(int32_t origin, int32_t direction, uint32_t *delta, uint32_t *side)
+{
+    const uint32_t span = (uint32_t)CELLU << 16;
+    const uint32_t a = direction < 0 ? 0u - (uint32_t)direction : (uint32_t)direction;
+    uint32_t f = (uint32_t)origin & (span - 1u);
+    uint32_t q, s;
+    if (direction >= 0) f = span - f;
+    if (!a) { *delta = *side = TRACE_AXIS_CAP; return; }
+    if (a <= 128u) {
+        *delta = TRACE_AXIS_CAP;
+        *side = trace_cap(trace_pos_div64((int64_t)f << 16, a));
+        return;
+    }
+    /* q = floor((span << 16)/a). Since 0 <= f <= span,
+     * floor(f*q/span) underestimates floor((f << 16)/a) by at most
+     * one. Correct that one exactly: one division instead of two. */
+    q = (uint32_t)trace_pos_div64((int64_t)CELLU << 32, a);
+    s = (uint32_t)(((uint64_t)f * q) >> 22);
+    if ((uint64_t)(s + 1u) * a <= ((uint64_t)f << 16)) ++s;
+    *delta = q;
+    *side = s;
+}
+
+#include "actor_trace.inc"
+#undef TRACE_LINKAGE
+#undef TRACE_NAME
+#undef TRACE_NARROW
+#undef TRACE_AXIS_CAP
+
+/* Saturation proof: a selected axis is stepped only when dnext < maxd,
+ * with maxd <= INT32_MAX. Every delta is <= INT32_MAX; one addition
+ * therefore fits uint32_t. Anything truncated to INT32_MAX cannot be
+ * visited before the limit. Plane hits at or beyond the cutoff still
+ * clamp to maxd, so the result and all visited cells are unchanged. */
+#if defined(DOOMO_HITCHECK)
+#define TRACE_LINKAGE
+#else
+#define TRACE_LINKAGE static
+#endif
+#define TRACE_NAME cw_trace_reference
+#define TRACE_NARROW 0
+#include "actor_trace.inc"
+#undef TRACE_LINKAGE
+#undef TRACE_NAME
+#undef TRACE_NARROW
+
 fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
                fix16 maxd, fix16 *hx, fix16 *hy, fix16 *hz)
 {
-    int cx = FIX2INT(x0) / CELLU, cy = FIX2INT(y0) / CELLU;
-    /* The map is fixed for the duration of a trace. Keep its dimensions
-     * and a linear cell index across the DDA walk so normal in-map steps
-     * need neither a cross-file map_cell_safe() call nor cy*w multiply.
-     * Outside cells still use exactly the original solid sentinel. */
-    const DoomoMap *const trace_map = &doomo_map;
-    const int trace_w = trace_map->w, trace_h = trace_map->h;
-    int trace_index = cy * trace_w + cx;
-    int stepx = dx < 0 ? -1 : 1, stepy = dy < 0 ? -1 : 1, i;
-    const int ystride = stepy * trace_w;
-    int64_t adx = dx < 0 ? -(int64_t)dx : dx, ady = dy < 0 ? -(int64_t)dy : dy;
-    int64_t ddx = adx ? (((int64_t)CELLU << 32) / adx) : ((int64_t)1 << 40);  /* fix16 dist per cell */
-    int64_t ddy = ady ? (((int64_t)CELLU << 32) / ady) : ((int64_t)1 << 40);
-    int64_t sx, sy, d = 0, dhit = maxd;
-    const DoomoCell *cell = ((unsigned)cx < (unsigned)trace_w &&
-                             (unsigned)cy < (unsigned)trace_h)
-                                ? &trace_map->cells[trace_index]
-                                : map_cell_safe(trace_map, cx, cy);
-    int fl = cell_floor(cell, cx, cy), ce = cell_ceil(cell, cx, cy);
-    /* Many Hell Breach sight rays travel across dozens of equal-height
-     * tiles. A 64-bit division for every one of those tiles is especially
-     * costly on ARM7TDMI (the GBA has no hardware divide). The crossing
-     * depth depends only on the plane height and this ray, so reuse it
-     * while the floor/ceiling stays at the same height. No heap, tables,
-     * new persistent memory, or change in ray-hit results on any port. */
-    int last_floor = 0, last_ceil = 0;
-    int floor_valid = 0, ceil_valid = 0;
-    int64_t floor_cross = 0, ceil_cross = 0;
-    /* Reuse the exact height at this DDA boundary: the end of one
-     * iteration is the start of the next. Do not change the plane-hit
-     * division or the original open-sky/zero-slope branch. */
-    int64_t ray_z = z0;
-    int64_t cellx0 = (int64_t)cx * CELLU << 16, celly0 = (int64_t)cy * CELLU << 16;
-    if (dx < 0) sx = adx ? ((int64_t)(x0 - cellx0) << 16) / adx : ((int64_t)1 << 40);
-    else sx = adx ? (((cellx0 + ((int64_t)CELLU << 16)) - x0) << 16) / adx : ((int64_t)1 << 40);
-    if (dy < 0) sy = ady ? ((int64_t)(y0 - celly0) << 16) / ady : ((int64_t)1 << 40);
-    else sy = ady ? (((celly0 + ((int64_t)CELLU << 16)) - y0) << 16) / ady : ((int64_t)1 << 40);
-    for (i = 0; i < 160; i++) {
-        int64_t dnext = sx < sy ? sx : sy;
-        /* (integration) "* 65536" instead of "<< 16" on values that can be
-         * negative (UBSan: left shift of negative value); same code. */
-        int64_t zf = (int64_t)fl * 65536, zc = (int64_t)ce * 65536;
-        /* floor / ceiling planes inside this cell */
-        if (slope < 0) {
-            if (!floor_valid || fl != last_floor) {
-                floor_cross = ((zf - z0) * 65536) / slope; /* identical signed division */
-                last_floor = fl;
-                floor_valid = 1;
-            }
-            if (ray_z <= zf) { dhit = d; break; }
-            if (floor_cross >= d && floor_cross < dnext) { dhit = floor_cross; break; }
-        } else if (slope > 0 && ce < SKY_CEIL) {
-            if (!ceil_valid || ce != last_ceil) {
-                ceil_cross = ((zc - z0) * 65536) / slope;
-                last_ceil = ce;
-                ceil_valid = 1;
-            }
-            if (ray_z >= zc) { dhit = d; break; }
-            if (ceil_cross >= d && ceil_cross < dnext) { dhit = ceil_cross; break; }
-        } else {
-            int64_t zz = z0;
-            if (zz < zf || (ce < SKY_CEIL && zz > zc)) { dhit = d; break; }
-        }
-        if (dnext >= maxd) { dhit = maxd; break; }
-        d = dnext;
-        if (sx < sy) {
-            sx += ddx;
-            cx += stepx;
-            trace_index += stepx;
-        } else {
-            sy += ddy;
-            cy += stepy;
-            trace_index += ystride;
-        }
-        cell = ((unsigned)cx < (unsigned)trace_w &&
-                (unsigned)cy < (unsigned)trace_h)
-                   ? &trace_map->cells[trace_index]
-                   : map_cell_safe(trace_map, cx, cy);
-        if (cell->wall) { dhit = d; break; }
-        fl = cell_floor(cell, cx, cy);
-        ce = cell_ceil(cell, cx, cy);
-        if (slope) ray_z = z0 + ((slope * d) >> 16);
-        if (ray_z < ((int64_t)fl * 65536) ||
-            (ce < SKY_CEIL && ray_z > ((int64_t)ce * 65536))) { dhit = d; break; }
-    }
-    if (dhit > maxd) dhit = maxd;
-    if (dhit < 0) dhit = 0;
-    if (hx) *hx = x0 + (fix16)((dx * dhit) >> 16);
-    if (hy) *hy = y0 + (fix16)((dy * dhit) >> 16);
-    if (hz) *hz = z0 + (fix16)((slope * dhit) >> 16);
-    return (fix16)dhit;
+    if (x0 >= 0 && y0 >= 0 && maxd >= 0)
+        return cw_trace_bounded(x0, y0, z0, dx, dy, slope, maxd, hx, hy, hz);
+    return cw_trace_reference(x0, y0, z0, dx, dy, slope, maxd, hx, hy, hz);
 }
+#else
+/* Other production ports retain one wide implementation, not two
+ * copies or a new target-specific dependency. */
+#define TRACE_LINKAGE
+#define TRACE_NAME cw_trace
+#define TRACE_NARROW 0
+#include "actor_trace.inc"
+#undef TRACE_LINKAGE
+#undef TRACE_NAME
+#undef TRACE_NARROW
+#endif
 
 int cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
 {
