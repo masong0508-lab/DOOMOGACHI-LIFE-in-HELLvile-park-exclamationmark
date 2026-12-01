@@ -218,6 +218,93 @@ TEST(combat_collision_single_tile_parity)
     CHECK(checked > 1000);
 }
 
+/* Observe the actual actor update, but keep a dormant walker out of
+ * AI, movement and attacks. The reference is the former full fit
+ * query, including its untouched output on a wall or edge rejection. */
+static void check_walker_support_at(DoomoActor *a, fix16 x, fix16 y, int radius)
+{
+    int px = FIX2INT(x), py = FIX2INT(y);
+    int cx = px / CELLU, cy = py / CELLU, ce = 0;
+    int floor = cw_floor(cx, cy);
+    fix16 fz;
+    if (px < radius || py < radius ||
+        (px - radius) / CELLU != cx || (px + radius) / CELLU != cx ||
+        (py - radius) / CELLU != cy || (py + radius) / CELLU != cy)
+        ref_cw_fits(x, y, radius, 30000, 0, 30000, &floor, &ce);
+    fz = INT2FIX(floor);
+    a->x = x; a->y = y; a->radius = (uint8_t)radius;
+    a->vx = a->vy = 0;
+    a->state = AST_DORMANT;
+    a->anim = a->timer = 0;
+    a->z = fz - FIX_HALF;
+    a->vz = FIX_HALF;
+    actors_tick();
+    CHECK_EQ(a->z, fz);
+    CHECK_EQ(a->vz, 0);
+    CHECK_EQ(a->state, AST_DORMANT);
+    CHECK_EQ(a->anim, 1);
+    CHECK_EQ(a->timer, 1);
+    /* Still falling: keep the exact gravity step and don't snap early. */
+    a->anim = a->timer = 0;
+    a->z = fz + INT2FIX(8);
+    a->vz = 0;
+    actors_tick();
+    CHECK_EQ(a->z, fz + INT2FIX(8) - 75366);
+    CHECK_EQ(a->vz, -75366);
+}
+
+TEST(combat_walker_support_floor_parity)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+        MAPID_SUGAR_RUSH_SEWERS, MAPID_PLUSHIE_FACTORY, MAPID_GRAVEYARD_SHIFT };
+    static const int offsets[] = { 0, 15, 31, 63 };
+    static const int radii[] = { 0, 14, 28, 36 };
+    int m, cx, cy, o, r, checked = 0, lift_checks = 0;
+    for (m = 0; m < (int)(sizeof(ids) / sizeof(ids[0])); m++) {
+        DoomoActor *a;
+        int slot;
+        map_load_def(doomo_maps[ids[m]]);
+        actors_clear();
+        slot = actor_spawn_demon(THING_IMPLING, INT2FIX(CELLU), INT2FIX(CELLU),
+                                 0, THF_DORMANT, 99);
+        CHECK(slot >= 0);
+        if (slot < 0) return;
+        a = &doomo_actors[slot];
+        a->flags &= (uint8_t)~AF_FLYING;
+        for (cy = -1; cy <= doomo_map.h; cy += 5)
+            for (cx = -1; cx <= doomo_map.w; cx += 5)
+                for (o = 0; o < 4; o++)
+                    for (r = 0; r < 4; r++) {
+                        check_walker_support_at(a,
+                            INT2FIX(cx * CELLU + offsets[o]) + FIX_HALF,
+                            INT2FIX(cy * CELLU + 63 - offsets[o]),
+                            radii[r]);
+                        checked++;
+                    }
+        check_walker_support_at(a, INT2FIX(-1), INT2FIX(32), 14);
+        check_walker_support_at(a, INT2FIX(doomo_map.w * CELLU - 1), INT2FIX(32), 14);
+        check_walker_support_at(a, INT2FIX(32), INT2FIX(doomo_map.h * CELLU - 1), 14);
+        /* Exercise live floor heights after explicitly using each lift. */
+        for (cy = 0; cy < doomo_map.h; cy++)
+            for (cx = 0; cx < doomo_map.w; cx++) {
+                int lo, hi, j;
+                if (!map_lift_range(&doomo_map, cx, cy, &lo, &hi) || lo == hi) continue;
+                map_use(&doomo_map, cx, cy);
+                for (j = 0; j < 6; j++) {
+                    map_tick(&doomo_map);
+                    check_walker_support_at(a, INT2FIX(cx * CELLU + 32),
+                        INT2FIX(cy * CELLU + 32), 14);
+                    check_walker_support_at(a, INT2FIX(cx * CELLU + 60),
+                        INT2FIX(cy * CELLU + 32), 14);
+                    lift_checks += 2;
+                }
+            }
+    }
+    actors_clear();
+    CHECK(checked > 1000);
+    CHECK(lift_checks > 0);
+}
+
 TEST(combat_trace_reuses_exact_boundary_height)
 {
     fix16 x = INT2FIX(10 * CELLU + CELLU / 2);

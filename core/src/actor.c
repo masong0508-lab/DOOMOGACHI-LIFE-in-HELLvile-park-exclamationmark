@@ -184,6 +184,35 @@ static inline int cell_ceil(const DoomoCell *cell, int cx, int cy)
     return cell->ceil_h * DOOMO_HEIGHT_STEP;
 }
 
+/* Gravity-only counterpart to cw_fits. Its former caller used
+ * z=30000, step=30000, h=0, and discarded fit and ceiling. All cell
+ * floors (including moving lifts) are far below that step limit.
+ * Keep the center floor on any wall/out-of-map rejection, just as
+ * cw_fits left its output untouched. No headroom or door-ceiling
+ * queries are needed to determine support height.
+ * Called only with a nonnegative footprint and at a tile boundary. */
+static int walker_support_floor(int px, int py, int radius, int center_floor)
+{
+    const DoomoMap *map = &doomo_map;
+    unsigned x0 = (unsigned)(px - radius) / CELLU;
+    unsigned x1 = (unsigned)(px + radius) / CELLU;
+    unsigned y0 = (unsigned)(py - radius) / CELLU;
+    unsigned y1 = (unsigned)(py + radius) / CELLU;
+    unsigned cx, cy;
+    int maxf = -30000;
+    if (x1 >= (unsigned)map->w || y1 >= (unsigned)map->h) return center_floor;
+    for (cy = y0; cy <= y1; cy++) {
+        const DoomoCell *cell = &map->cells[cy * map->w + x0];
+        for (cx = x0; cx <= x1; cx++, cell++) {
+            int f;
+            if (cell->wall) return center_floor;
+            f = cell_floor(cell, (int)cx, (int)cy);
+            if (f > maxf) maxf = f;
+        }
+    }
+    return maxf;
+}
+
 int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
 {
     int x0 = (FIX2INT(x) - r) / CELLU, x1 = (FIX2INT(x) + r) / CELLU;
@@ -1043,18 +1072,21 @@ static void demon_think(int idx)
     /* gravity for walkers */
     if (!(a->flags & AF_FLYING) || a->state >= AST_DYING) {
         int px = FIX2INT(a->x), py = FIX2INT(a->y);
-        int cx = px / CELLU, cy = py / CELLU, ce;
-        const DoomoCell *cell = map_cell_safe(&doomo_map, cx, cy);
+        int cx = px / CELLU, cy = py / CELLU, radius = a->radius;
+        const DoomoMap *map = &doomo_map;
+        const DoomoCell *cell = (unsigned)cx < (unsigned)map->w &&
+                               (unsigned)cy < (unsigned)map->h
+                               ? &map->cells[cy * map->w + cx]
+                               : map_cell_safe(map, cx, cy);
         int fl = cell_floor(cell, cx, cy);
-        /* A demon fully inside one tile has exactly that tile's floor:
-         * no four-neighbour height scan is needed each logic tick.
-         * Preserve cw_fits for tile boundaries, lifts/steps nearby and
-         * positions against the world edge. The mover's live floor is
-         * still read through cell_floor above. */
-        if (px < a->radius || py < a->radius ||
-            (px - a->radius) / CELLU != cx || (px + a->radius) / CELLU != cx ||
-            (py - a->radius) / CELLU != cy || (py + a->radius) / CELLU != cy)
-            cw_fits(a->x, a->y, a->radius, 30000, 0, 30000, &fl, &ce);
+        /* With a nonnegative footprint, endpoints in the same 64-unit
+         * tile differ only in their low six bits. Skip the general
+         * collision/headroom test, and retain the original center
+         * fallback for a footprint extending past the map edge. */
+        if (px >= radius && py >= radius &&
+            (((unsigned)(px - radius) ^ (unsigned)(px + radius)) |
+             ((unsigned)(py - radius) ^ (unsigned)(py + radius))) >= CELLU)
+            fl = walker_support_floor(px, py, radius, fl);
         if (a->z > INT2FIX(fl)) {
             a->vz -= GRAVITY_FX;
             a->z += a->vz;
