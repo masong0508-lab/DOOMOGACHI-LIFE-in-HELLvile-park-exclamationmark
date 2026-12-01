@@ -63,6 +63,7 @@ static uint32_t pick(void)
 
 /* Same ARM routine used by the original game's billboard collector. */
 extern int32_t gba_bb_depth(int32_t rx, int32_t ry, int32_t fx, int32_t fy);
+extern uint64_t gba_bb_sq(int32_t dx, int32_t dy);
 
 void et_div_test(void)
 {
@@ -150,6 +151,23 @@ void et_div_test(void)
         }
     }
     gba_logf("ET bb projection ok (513 cases)");
+    /* The same routine is now used in demon AI range decisions. Compare
+     * to shift-and-add, including the unsigned sum at signed extremes. */
+    {
+        static const int32_t edge[] = { 0, 1, -1, 65535, -65535, 65536,
+                                       -65536, INT32_MAX, INT32_MIN };
+        for (i = 0; i < 209; ++i) {
+            int32_t x = i < 81 ? edge[i / 9] : (int32_t)next();
+            int32_t y = i < 81 ? edge[i % 9] : (int32_t)next();
+            uint64_t ux = (uint64_t)(int64_t)x, uy = (uint64_t)(int64_t)y;
+            uint64_t want = ref_mul64(ux, ux) + ref_mul64(uy, uy);
+            if (gba_bb_sq(x, y) != want) {
+                gba_logf("ET actor range square FAIL case %d", i);
+                return;
+            }
+        }
+    }
+    gba_log("ET actor range square ok (209 cases)");
     /* division by zero must not hang or crash */
     a = 1234; b = 0;
     (void)(a / b);

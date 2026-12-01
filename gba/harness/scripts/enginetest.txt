@@ -13,6 +13,7 @@ wait 21
 expect-log ENGINE TEST: boot
 expect-log ET divtest ok
 expect-log ET bb projection ok
+expect-log ET actor range square ok
 expect-log ET arena ok
 expect-log ET blittest ok
 expect-log ET blit2test ok

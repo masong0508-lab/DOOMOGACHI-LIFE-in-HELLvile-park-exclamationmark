@@ -383,6 +383,38 @@ TEST(story_small_talk_has_something_to_say)
     CHECK(talk_cast_idle(ID_NANA) != NULL);
 }
 
+TEST(story_cast_chapter_rotation_and_bone_route_hints)
+{
+    const char *line;
+    town_new(TOWN_STORY, 9, TOWN_POP_PREMADE);
+    sim_init();
+    story_new_game();
+    story_debug_jump(STORY_CH4, BEAT_C4_HELP);
+    CHECK_EQ(story_chapter(), STORY_CH4);
+    doomo_town.day = 0;
+    doomo_town.minute = 0;
+    line = talk_cast_idle(ID_FUZZ);
+    CHECK(line && strstr(line, "Every soul over the Wall"));
+    doomo_town.minute = 7;
+    line = talk_cast_idle(ID_FUZZ);
+    CHECK(line && strstr(line, "blue key is in the bell chamber"));
+    line = talk_cast_idle(ID_RIVET);
+    CHECK(line && strstr(line, "High Crown lift"));
+    doomo_town.minute = 14;
+    line = talk_cast_idle(ID_FUZZ);
+    CHECK(line && strstr(line, "Every soul over the Wall"));
+
+    /* New earlier-chapter entries must not displace a later chapter.
+     * A missing current chapter retains the original canonical fallback. */
+    story_debug_jump(STORY_CH_DONE, BEAT_DONE);
+    doomo_town.day = 0;
+    doomo_town.minute = 0;
+    line = talk_cast_idle(ID_MAYOR);
+    CHECK(line && strstr(line, "Together!"));
+    line = talk_cast_idle(ID_STEAMY);
+    CHECK(line && strstr(line, "second bath house"));
+}
+
 TEST(story_flags_and_formatting)
 {
     char buf[120];

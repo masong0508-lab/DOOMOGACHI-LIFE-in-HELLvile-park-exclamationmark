@@ -218,6 +218,46 @@ TEST(combat_collision_single_tile_parity)
     CHECK(checked > 1000);
 }
 
+TEST(combat_trace_reuses_exact_boundary_height)
+{
+    fix16 x = INT2FIX(10 * CELLU + CELLU / 2);
+    fix16 y = INT2FIX(10 * CELLU + CELLU / 2);
+    fix16 z = INT2FIX(5 * DOOMO_HEIGHT_STEP), hx, hy, hz, d;
+    int i;
+    open_combat_floor();
+    /* Downward floor hit after crossing a cell edge. */
+    d = cw_trace(x, y, z, INT2FIX(1), 0, -FIX_HALF,
+                 INT2FIX(4 * CELLU), &hx, &hy, &hz);
+    CHECK_EQ(d, INT2FIX(10 * DOOMO_HEIGHT_STEP));
+    CHECK_EQ(hx, x + d); CHECK_EQ(hy, y); CHECK_EQ(hz, 0);
+    /* The same cached boundary height for upward and reverse rays. */
+    for (i = 0; i < doomo_map.w * doomo_map.h; ++i) {
+        doomo_map.cells[i].ceil_tex = TEX_BONE_WALL;
+        doomo_map.cells[i].ceil_h = 8;
+    }
+    d = cw_trace(x, y, z, -INT2FIX(1), 0, FIX_HALF,
+                 INT2FIX(4 * CELLU), &hx, &hy, &hz);
+    CHECK_EQ(d, INT2FIX(6 * DOOMO_HEIGHT_STEP));
+    CHECK_EQ(hx, x - d); CHECK_EQ(hy, y);
+    CHECK_EQ(hz, INT2FIX(8 * DOOMO_HEIGHT_STEP));
+    /* A raised neighbouring floor blocks at the boundary, not inside it. */
+    doomo_map.cells[10 * doomo_map.w + 11].floor_h = 5;
+    d = cw_trace(x, y, z, INT2FIX(1), 0, -FIX_HALF,
+                 INT2FIX(4 * CELLU), &hx, &hy, &hz);
+    CHECK_EQ(d, INT2FIX(CELLU / 2));
+    CHECK_EQ(hx, x + d); CHECK_EQ(hz, z - d / 2);
+    /* Horizontal rays still hit a wall at the same boundary. */
+    doomo_map.cells[10 * doomo_map.w + 11].wall = TEX_BONE_WALL;
+    d = cw_trace(x, y, z, INT2FIX(1), 0, 0,
+                 INT2FIX(4 * CELLU), &hx, &hy, &hz);
+    CHECK_EQ(d, INT2FIX(CELLU / 2)); CHECK_EQ(hz, z);
+    /* A short maximum range still wins over an unobstructed plane. */
+    d = cw_trace(x, y, z, 0, INT2FIX(1), FIX_HALF,
+                 INT2FIX(8), &hx, &hy, &hz);
+    CHECK_EQ(d, INT2FIX(8)); CHECK_EQ(hx, x);
+    CHECK_EQ(hy, y + d); CHECK_EQ(hz, z + d / 2);
+}
+
 /* ---- the autopilot plays the tutorial dungeon -------------------------- */
 TEST(combat_bot_clears_vape_cellar)
 {

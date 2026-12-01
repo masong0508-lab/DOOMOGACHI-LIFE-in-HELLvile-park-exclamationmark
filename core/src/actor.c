@@ -257,6 +257,10 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
     int last_floor = 0, last_ceil = 0;
     int floor_valid = 0, ceil_valid = 0;
     int64_t floor_cross = 0, ceil_cross = 0;
+    /* Reuse the exact height at this DDA boundary: the end of one
+     * iteration is the start of the next. Do not change the plane-hit
+     * division or the original open-sky/zero-slope branch. */
+    int64_t ray_z = z0;
     int64_t cellx0 = (int64_t)cx * CELLU << 16, celly0 = (int64_t)cy * CELLU << 16;
     if (dx < 0) sx = adx ? ((int64_t)(x0 - cellx0) << 16) / adx : ((int64_t)1 << 40);
     else sx = adx ? (((cellx0 + ((int64_t)CELLU << 16)) - x0) << 16) / adx : ((int64_t)1 << 40);
@@ -274,7 +278,7 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
                 last_floor = fl;
                 floor_valid = 1;
             }
-            if (z0 + ((slope * d) >> 16) <= zf) { dhit = d; break; }
+            if (ray_z <= zf) { dhit = d; break; }
             if (floor_cross >= d && floor_cross < dnext) { dhit = floor_cross; break; }
         } else if (slope > 0 && ce < SKY_CEIL) {
             if (!ceil_valid || ce != last_ceil) {
@@ -282,7 +286,7 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
                 last_ceil = ce;
                 ceil_valid = 1;
             }
-            if (z0 + ((slope * d) >> 16) >= zc) { dhit = d; break; }
+            if (ray_z >= zc) { dhit = d; break; }
             if (ceil_cross >= d && ceil_cross < dnext) { dhit = ceil_cross; break; }
         } else {
             int64_t zz = z0;
@@ -306,10 +310,9 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
         if (cell->wall) { dhit = d; break; }
         fl = cell_floor(cell, cx, cy);
         ce = cell_ceil(cell, cx, cy);
-        {
-            int64_t z = z0 + ((slope * d) >> 16);
-            if (z < ((int64_t)fl * 65536) || (ce < SKY_CEIL && z > ((int64_t)ce * 65536))) { dhit = d; break; }
-        }
+        if (slope) ray_z = z0 + ((slope * d) >> 16);
+        if (ray_z < ((int64_t)fl * 65536) ||
+            (ce < SKY_CEIL && ray_z > ((int64_t)ce * 65536))) { dhit = d; break; }
     }
     if (dhit > maxd) dhit = maxd;
     if (dhit < 0) dhit = 0;
@@ -1002,6 +1005,21 @@ static int range_gt(uint64_t squared, unsigned units)
     return high > limit || (high == limit && (uint32_t)squared >= (units << 17) + 1);
 }
 
+/* Reuse the GBA's existing resident two-square ARM routine for AI
+ * range decisions as well as billboard sorting. No extra IWRAM or
+ * approximation, and keep the unsigned sum (even at INT32_MIN). */
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
+#endif
+static inline uint64_t actor_range_sq(fix16 dx, fix16 dy)
+{
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+    return gba_bb_sq(dx, dy);
+#else
+    return (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
+#endif
+}
+
 static void demon_think(int idx)
 {
     DoomoActor *a = &doomo_actors[idx];
@@ -1121,8 +1139,7 @@ static void demon_think(int idx)
     dy = ty - a->y;
     /* Windup and melee only need a heading. Charges and pursuit use
      * the squared range for attack decisions. */
-    distance_sq = (a->state == AST_WINDUP || a->state == AST_MELEE) ? 0 :
-                  (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
+    distance_sq = (a->state == AST_WINDUP || a->state == AST_MELEE) ? 0 : actor_range_sq(dx, dy);
 
     switch (a->state) {
     case AST_WINDUP:

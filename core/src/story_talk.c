@@ -81,7 +81,10 @@ static const char *const topic_life[] = {
     "If you ever need a {J}, you know where to find me!",
     "My dream? A big plate of {F} and a whole day of {H}.",
     "Have you met {E}? Your Boreagotchi is SO cute!",
-    "Being a {J} is hard work, but somebody has to do it. {C}"
+    "Being a {J} is hard work, but somebody has to do it. {C}",
+    "I put a little time aside for {H} every day. Even five minutes counts.",
+    "The park feels bigger when you know who's living next door.",
+    "I keep meaning to invite somebody over for {F}. Want to be first?",
 };
 
 static const char *const topic_weird[] = {
@@ -99,7 +102,10 @@ static const char *const topic_invaded[] = {
     "I'm hiding. You didn't see me. I'm a bush. Rustle rustle.",
     "Thank you for fighting for us, {P}! Go get 'em!",
     "My {H} stuff is all singed. But I'm alive! Yay?",
-    "I'm a {J}, not a demon hunter! Please hurry!"
+    "I'm a {J}, not a demon hunter! Please hurry!",
+    "We moved the spare blankets closer to the town hall. Nobody has to sleep alone.",
+    "The street is quiet, but I can still hear neighbours calling to each other.",
+    "I marked the safe way back with lanterns. Little lights make a big difference.",
 };
 
 static const char *const topic_hellvile[] = {
@@ -109,7 +115,10 @@ static const char *const topic_hellvile[] = {
     "We were never allowed near the Wall. Never. And now you just... walked through it.",
     "I've always wanted to try {F}. Real {F}, from the good side.",
     "Do Hillvile folks really like {H}? Me too! Can we be friends?",
-    "{C} ...That's how we say hello here. Sort of."
+    "{C} ...That's how we say hello here. Sort of.",
+    "The old gate workers are fixing up the market stalls. They get to keep what they make now.",
+    "I found an empty window box. I wonder what grows best in a little brimstone.",
+    "I used to know everybody by their shift number. Now I'm learning their names.",
 };
 
 static const char *const topic_softie[] = {
@@ -132,13 +141,19 @@ static const char *const topic_festival[] = {
     "Have you seen the fireworks? Hearts AND skulls! Together!",
     "{F} AND bone soup on one table! At last!",
     "My new best friend lives on the other side of the river. Isn't that wild?",
-    "I'm going to dance until my horns fall off. Figuratively. Mostly."
+    "I'm going to dance until my horns fall off. Figuratively. Mostly.",
+    "We traded recipes across the Wall. Turns out both sides put too much sugar in everything.",
+    "The band is taking requests from both towns. My vote is for {M}!",
+    "I saved a seat by the lanterns for a neighbour I haven't met yet.",
 };
 
 static const char *const topic_night[] = {
     "*yawn* It's late. Even the ducks are asleep.",
     "The stars are so pretty tonight. Hellvile's stars look the same, did you know?",
-    "Shouldn't you be in bed, {P}? {E} looks sleepy."
+    "Shouldn't you be in bed, {P}? {E} looks sleepy.",
+    "The lanterns look like tiny houses for stars. I count them on my walk home.",
+    "I'm heading home before {E} starts wondering where everybody went.",
+    "The park is so quiet I can hear the river. It's nice for a change.",
 };
 
 static const char *const topic_possessed[] = {
@@ -150,7 +165,10 @@ static const char *const topic_possessed[] = {
 
 static const char *const topic_ghost[] = {
     "Boo! ...Sorry. Old habit.", "Being a ghost is fine. I just float through my problems now.",
-    "I can see the graveyard from up here. They kept my flowers fresh."
+    "I can see the graveyard from up here. They kept my flowers fresh.",
+    "I still stop by my old street. The neighbours remember my favourite flowers.",
+    "Someone left a lantern at the cemetery. I followed its glow all the way home.",
+    "It's strange not needing sleep. I spend the extra time watching the stars.",
 };
 
 static const char *pick(const char *const *a, int n, uint32_t h) { return a[h % (uint32_t)n]; }
@@ -228,25 +246,46 @@ static const CastLine cast_lines[] = {
     { ID_LADY_SMOG, 4, "I'm taking up gardening. Real air for real plants. Smells divine." },
     { ID_HAZE, 4, "I hated that shop. I watered its plants every day so SOMETHING there was alive." },
     { ID_VAPULA, 5, "*tiny wheeze* I was a Duke. Now I'm a decorative cloud. It's... relaxing, honestly." },
+    /* New chapter-aware conversations; keep every original line. */
+    { ID_MAYOR, 3, "The town hall is a shelter now. Everyone gets a blanket, even the grumpy ones." },
+    { ID_NANA, 3, "I've put the kettle on for the people guarding the streets. A little warmth helps." },
+    { ID_FUZZ, 4, "The Cathedral's blue key is in the bell chamber. Find the tower lift before the organ." },
+    { ID_RIVET, 4, "Bone Capital's High Crown lift leads to the skybridge. Check the forge side passages." },
+    { ID_BLOOM, 4, "The new clinic is sharing supplies across the Wall. No one should have to choose a side for care." },
+    { ID_TALLYWORN, 4, "I still wake up expecting another gate shift. Today I walked to the market just because I could." },
+    { ID_MOTHER_NOX, 5, "I set a second table outside. If someone brings a friend, there's room for both." },
+    { ID_SOOTKIN, 4, "The flower boxes by the gate are getting bigger. I think the plants like having visitors." },
+    { ID_VEX, 5, "I put a bench outside the old shop. You don't need to buy anything to sit there." },
+    { ID_MAYOR, 5, "We're making a shared notice board. Two towns, one board, and a LOT of lost mittens." },
+    { ID_LULLA, 5, "The children made paper lanterns together. We hung them wherever the old Wall cast a shadow." },
+    { ID_STEAMY, 4, "A quiet bath, a clean towel, and a place to sit. That's my plan for the new neighbourhood." },
 };
 
 const char *talk_cast_idle(int id)
 {
-    int i, ch = story_chapter(), n = 0, pickn;
-    const char *found[8];
+    int i, ch = story_chapter(), n = 0, pickn, earlier_ch = 0;
+    const char *found[8], *earlier = NULL;
     static char idle[112];                             /* S2: Chapters 1-2 are pack text */
     if (ch == STORY_CH_DONE) ch = 5;
     if (story_map() == MAPID_PARK_UNITED) ch = 5;
     if (ch <= 2) return ch12_idle(id, ch, idle, (int)sizeof(idle)) ? idle : NULL;
-    for (i = 0; i < DOOMO_COUNTOF(cast_lines) && n < 8; i++)
-        if (cast_lines[i].id == id && cast_lines[i].ch == ch) found[n++] = cast_lines[i].text;
-    if (!n) {
-        /* nearest earlier chapter (S2: Chapters 1-2 from the packs) */
-        for (i = 0; i < DOOMO_COUNTOF(cast_lines) && n < 8; i++)
-            if (cast_lines[i].id == id && cast_lines[i].ch < ch) found[0] = cast_lines[i].text, n = 1;
-        if (!n) return (ch12_idle(id, 2, idle, (int)sizeof(idle)) || ch12_idle(id, 1, idle, (int)sizeof(idle))) ? idle : NULL;
+    /* Collect this chapter and its nearest earlier fallback in one pass.
+     * Earlier chapter content must not override a later chapter simply
+     * because a new line was appended. Keep the original first line as
+     * the canonical fallback when that chapter now has several lines. */
+    for (i = 0; i < DOOMO_COUNTOF(cast_lines) && n < 8; i++) {
+        const CastLine *line = &cast_lines[i];
+        if (line->id != id) continue;
+        if (line->ch == ch) found[n++] = line->text;
+        else if (line->ch < ch && line->ch > earlier_ch) {
+            earlier = line->text;
+            earlier_ch = line->ch;
+        }
     }
-    if (!n) return NULL;
+    if (!n) {
+        if (earlier) return earlier;
+        return (ch12_idle(id, 2, idle, (int)sizeof(idle)) || ch12_idle(id, 1, idle, (int)sizeof(idle))) ? idle : NULL;
+    }
     pickn = (int)((doomo_town.minute / 7 + doomo_town.day) % (uint32_t)n);
     return found[pickn];
 }
