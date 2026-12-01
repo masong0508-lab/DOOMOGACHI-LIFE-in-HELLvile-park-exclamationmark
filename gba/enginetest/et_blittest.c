@@ -582,6 +582,96 @@ static unsigned et_flat_texel(unsigned i)
     return (i * 37u + (i >> 6) * 13u) & 255u;
 }
 
+/* Reuse the flat fixture's independent texture and shade ramps.
+ * Test the real wall entry, including both sides and the split U clamp. */
+static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
+{
+    void r3d_boundary_face(int, int, int, int, ColState *) __attribute__((long_call));
+    const uint8_t *saved_tex = r3d_texc[1];
+    uint16_t saved_count = r3d_texpix[1];
+    uint8_t saved_fade[128];
+    volatile uint16_t *page = PAGE_B;
+    unsigned t;
+    int ok = 1;
+    memcpy(saved_fade, r3d_fade, sizeof(saved_fade));
+    memcpy(r3d_fade, fade, sizeof(saved_fade));
+    r3d_texc[1] = (const uint8_t *)PAGE_A;
+    for (t = 0; t < 48 && ok; ++t) {
+        ColState s;
+        unsigned n = 1 + (t * 17u) % 80u, y0 = 1 + (t % 7u), j;
+        unsigned u, lo, hi, dv, v, bucket;
+        int level, light = (int)(t % 18u);
+        int32_t ray, eye;
+        uint64_t spread;
+        memset(&s, 0, sizeof(s));
+        s.wk.side = (int)(t & 1u);
+        s.rdx = (t & 2u) ? -100003 : 98317;
+        s.rdy = (t & 4u) ? -65521 : 45103;
+        s.stx = (t & 8u) ? -1 : 1;
+        s.sty = (t & 16u) ? -1 : 1;
+        s.wk.ddx = t % 3u == 0 ? 0x40000000u : 0x00018000u;
+        s.wk.ddy = t % 3u == 1 ? 0x40000000u : 0x00014000u;
+        s.ex = (int32_t)(0x003f0000u + t * 0x19321u);
+        s.ey = -(int32_t)(0x00010000u + t * 0x18741u);
+        s.ez = 0x00123456;
+        s.hor = (t & 4u) ? 88 : -13;
+        s.invproj = 0xffffffffu / (16u + t * 3u);
+        s.d16 = (t % 6u == 0) ? 1u : 0x00081000u + t * 0x00300000u;
+        s.pair_wall = t % 5u != 0;
+        s.col = PAGE_B + 5;
+        s.cm = rows;
+        for (j = y0 - 1; j <= y0 + n; ++j) {
+            page[j * LINE + 4] = 0xA5A5;
+            page[j * LINE + 5] = 0xA5A5;
+            page[j * LINE + 6] = 0xA5A5;
+        }
+        r3d_texpix[1] = 0;
+        r3d_boundary_face((int)y0, (int)(y0+n), 1, light, &s);
+        ray = s.wk.side ? s.rdx : s.rdy;
+        eye = s.wk.side ? s.ex : s.ey;
+        u = (uint32_t)(((int64_t)ray * s.d16) >> 16) + (uint32_t)eye;
+        if (s.wk.side ? s.sty > 0 : s.stx < 0) u = ~u;
+        u &= 0x003fffffu;
+        dv = (uint32_t)(((uint64_t)s.d16 * s.invproj) >> 32);
+        lo = hi = u;
+        if (s.pair_wall) {
+            spread = ((uint64_t)(dv >> 1) *
+                      (s.wk.side ? s.wk.ddy : s.wk.ddx)) >> 16;
+            if (spread > 0x80000u) spread = 0x80000u;
+            lo = u < spread ? 0u : u - (unsigned)spread;
+            hi = u + (unsigned)spread;
+            if (hi >= 0x400000u) hi = 0x3f0000u;
+        }
+        bucket = s.d16 >> 21;
+        if (bucket > 127) bucket = 127;
+        level = light - s.wk.side - fade[bucket];
+        if (level < 1) level = 1;
+        if (level > 15) level = 15;
+        v = (uint32_t)(((int)y0 - s.hor) * 2 + 1) * (dv >> 1) - (uint32_t)s.ez;
+        for (j = y0; j < y0 + n; ++j, v += dv) {
+            unsigned row = ((v >> 16) & 63u) * 64u;
+            unsigned p = (et_flat_texel(row + (lo >> 16)) * 13u + (unsigned)level * 19u) & 255u;
+            unsigned q = (et_flat_texel(row + (hi >> 16)) * 13u + (unsigned)level * 19u) & 255u;
+            if (page[j * LINE + 5] != (uint16_t)(p | (q << 8)) ||
+                page[j * LINE + 4] != 0xA5A5 || page[j * LINE + 6] != 0xA5A5) {
+                gba_logf("ET wall face FAIL case %u row %u", t, j);
+                ok = 0;
+                break;
+            }
+        }
+        if (r3d_texpix[1] != n || page[(y0 - 1) * LINE + 5] != 0xA5A5 ||
+            page[(y0 + n) * LINE + 5] != 0xA5A5) {
+            gba_logf("ET wall face FAIL guard/count %u", t);
+            ok = 0;
+        }
+    }
+    r3d_texc[1] = saved_tex;
+    r3d_texpix[1] = saved_count;
+    memcpy(r3d_fade, saved_fade, sizeof(saved_fade));
+    if (ok) gba_log("ET wall face ok");
+    return ok;
+}
+
 static int et_flat_group_test(void)
 {
     void r3d_flat_loop(R3DFlat *) __attribute__((long_call));
@@ -663,6 +753,7 @@ static int et_flat_group_test(void)
     }
     FL = saved;
     if (ok) gba_log("ET flat group ok");
+    if (ok) ok = et_wall_face_test(rows, fade);
     return ok;
 }
 

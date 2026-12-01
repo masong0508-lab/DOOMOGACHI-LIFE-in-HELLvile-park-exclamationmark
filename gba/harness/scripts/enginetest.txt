@@ -18,6 +18,7 @@ expect-log ET blittest ok
 expect-log ET blit2test ok
 expect-log ET dda walk ok
 expect-log ET flat group ok
+expect-log ET wall face ok
 expect-log ET upscale ok
 expect-log ET sprite pairs ok
 expect-log ET tile ray ok

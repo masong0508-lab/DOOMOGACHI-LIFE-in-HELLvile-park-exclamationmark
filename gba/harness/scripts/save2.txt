@@ -3,6 +3,8 @@
 down SELECT
 frames 60
 release
-wait 10
-expect-log SAVETEST: persisted ok
-expect-log SAVETEST: write ok
+# Reading the prior save adds work before the first tick. No runtime
+# watchdog relaxation: the extended allowance applies only at tick zero.
+wait-boot 10 4200
+expect-log SAVETEST: persisted ok gen=0
+expect-log SAVETEST: write ok gen=1

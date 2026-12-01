@@ -16,6 +16,8 @@
  * harness reads the ROM's tick counter from the mailbox at 0x02000000, so
  * scripts behave the same however fast the ROM renders.
  *   wait N              run N ticks
+ *   wait-boot N MAX     run N ticks with an explicit 3600..7200-frame
+ *                       no-tick boot limit; normal runtime limit unchanged
  *   press BTN [BTN..]   press and release (held until the ROM sampled it)
  *   hold BTN [BTN..] N  hold for N ticks, then release
  *   down BTN [BTN..]    press and keep held       (GBA harness extension)
@@ -478,7 +480,7 @@ static void run_until_tick(uint32_t target)
 }
 
 /* run until the tick counter advanced by n (hang detection: 20 s) */
-static void run_ticks(uint32_t n)
+static void run_ticks_with_boot_limit(uint32_t n, uint32_t boot_limit)
 {
     uint32_t start = ticks(), guard = 0;
     if (sync_mode) {
@@ -489,9 +491,9 @@ static void run_ticks(uint32_t n)
         uint32_t before = ticks();
         run_frame();
         if (ticks() == before) {
-            if (++guard > (ticks() ? 1200u : 3600u)) {
-                fprintf(stderr, "harness: HANG - no logic tick for 20 s (60 s at boot) "
-                        "(tick %u)\n", (unsigned)ticks());
+            if (++guard > (ticks() ? 1200u : boot_limit)) {
+                fprintf(stderr, "harness: HANG - no logic tick for %u video frames "
+                        "(tick %u)\n", (unsigned)(ticks() ? 1200u : boot_limit), (unsigned)ticks());
                 failed = 1;
                 return;
             }
@@ -500,6 +502,11 @@ static void run_ticks(uint32_t n)
         }
         if (failed) return;
     }
+}
+
+static void run_ticks(uint32_t n)
+{
+    run_ticks_with_boot_limit(n, 3600u);
 }
 
 /* ---- profiler: "profile N" steps N instructions and charges the emulated
@@ -1022,6 +1029,21 @@ static int run_script(const char *path)
                          : NULL;
         if (!strcmp(argv[0], "wait") && argc >= 2) {
             run_ticks((uint32_t)atoi(argv[1]));
+        } else if (!strcmp(argv[0], "wait-boot")) {
+            char *end_n, *end_limit;
+            unsigned long n = 0, limit = 0;
+            if (argc == 3) {
+                n = strtoul(argv[1], &end_n, 10);
+                limit = strtoul(argv[2], &end_limit, 10);
+            }
+            if (argc != 3 || *end_n || *end_limit || !n || n > 120 ||
+                limit < 3600 || limit > 7200 || sync_mode) {
+                fprintf(stderr, "harness: %s:%d invalid wait-boot N MAX\n", path, lineno);
+                failed = 1;
+            } else {
+                printf("harness: bounded boot wait: %lu video frames; runtime limit unchanged\n", limit);
+                run_ticks_with_boot_limit((uint32_t)n, (uint32_t)limit);
+            }
         } else if (!strcmp(argv[0], "expect-map-reveal")) {
             if (sync_mode || !map_revealed()) failed = 1;
         } else if (!strcmp(argv[0], "frames") && argc >= 2) {

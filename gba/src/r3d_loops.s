@@ -870,7 +870,7 @@ ba_face:                              @ (named for the profiler)
     cmp     r3, #0
     ldreq   r0, [r11, #CS_RDY]
     ldrne   r0, [r11, #CS_RDX]
-    smull   r12, r1, r0, r2
+    smull   r12, r1, r2, r0           @ Rs = signed ray, usually narrower than d16
     mov     r12, r12, lsr #16
     orr     r12, r12, r1, lsl #16
     ldreq   r1, [r11, #CS_EY]
@@ -910,7 +910,7 @@ ba_face:                              @ (named for the profiler)
     mov     r2, r2, lsl #1
     add     r2, r2, #1
     mov     r1, r7, lsr #1
-    mul     r3, r2, r1
+    mul     r3, r1, r2                @ Rs = small signed row coefficient
     ldr     r2, [r11, #CS_EZ]
     sub     r3, r3, r2                  @ v
     ldr     r0, [r11, #CS_COL]

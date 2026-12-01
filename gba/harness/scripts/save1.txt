@@ -4,6 +4,8 @@
 down SELECT
 frames 60
 release
-wait 10
+# Full engine self-tests precede flash operations; bound this boot separately.
+wait-boot 10 4200
 expect-log SAVETEST: chip
-expect-log SAVETEST: write ok
+expect-log SAVETEST: no previous data
+expect-log SAVETEST: write ok gen=0
