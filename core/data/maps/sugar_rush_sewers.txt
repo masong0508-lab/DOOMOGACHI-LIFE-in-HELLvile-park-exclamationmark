@@ -58,6 +58,18 @@ cell x floor=METAL_FLOOR ceil=DOOR_HELL fh=-16 ch=-7 light=12 flags=door tag=20 
 cell r floor=PASTEL_BRICK ceil=CANDY_STRIPE fh=-16 ch=-7 light=13 # exit stairs (overlay heights)
 cell e floor=CLOUD_PUFF ceil=CLOUD_PUFF fh=-8 ch=2 light=15 flags=exit
 
+# Pumpworks: dry inspection walks around two settling basins.
+# Tag 34 wakes the guards; the west pressure plate (35) opens the east vault.
+cell 1 like=o ceil=DOOR_HELL flags=door tag=0 light=12
+cell 2 like=o ch=-6 flags=trigger tag=34 light=13
+cell 3 like=o ch=-6 light=11
+cell 4 like=n ch=-6 light=12
+cell 5 like=S ch=-6 light=10
+cell 6 like=4 floor=PENTAGRAM_FLOOR flags=trigger tag=35 light=15
+cell 7 like=m fh=-14 ch=0 light=13
+cell 8 like=7 ceil=DOOR_HELL ch=-4 flags=door tag=35
+cell 9 like=7 floor=CARPET fh=-12 flags=secret light=15
+
 grid
 ###################################TTTTTTTTTTTTT
 #HHHHHHHHHHHHHH#################BBBTuuuuuuuuuuuT
@@ -90,16 +102,16 @@ grid
 #Xkkkk~~~iii~~~kkkkX########FoooOoooooOoooooOooT
 #Xkkkk~~~iii~~~kkkkX########FooooooooooooooooooT
 #Xkkkk~~~~~~~~~kkkkX########FooooooooooooooooooT
-#Xkkkk~~~~~~~~~kkkkX########FFFFFFFFFFFFFFFFFFFT
-#Xkkkk~~~~~~~~~kkkkX###########################T
-#XkkXkkkkkkkkkkkXkkX###########################T
-#XkkkkkkkkkkkkkkkkkX###########################T
-#XkkkkkkkkkkkkkkkkkX###########################T
-#XkkkkkkkkkkkkkkkkkX###########################T
-#XkkkkkkkkkkkkkkkkkX###########################T
-#XXXXxxXXXXXXXXXXXXX###########################T
-#BBBBrrBBBBBB##################################T
-#BBBBrrBBBBBB##################################T
+#Xkkkk~~~~~~~~~kkkkX########FFFFFFFF1FFFFFFFFFFT
+#Xkkkk~~~~~~~~~kkkkX################2##########T
+#XkkXkkkkkkkkkkkXkkX##########3333333333333####T
+#XkkkkkkkkkkkkkkkkkX##########333#33333#333##99T
+#XkkkkkkkkkkkkkkkkkX##########33333333333337899T
+#XkkkkkkkkkkkkkkkkkX######444444444444444444#99T
+#XkkkkkkkkkkkkkkkkkX######445555554444455544###T
+#XXXXxxXXXXXXXXXXXXX######465555554444455544###T
+#BBBBrrBBBBBB#############445555554444455544###T
+#BBBBrrBBBBBB#############444444444444444444###T
 #BBBBrrBBBBBB##################################T
 #BBEeeeeEBBBB##################################T
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -272,3 +284,15 @@ thing 18 34 PROP_SKULLS
 thing 5 36 PROP_TORCH
 thing 6 36 PROP_TORCH
 thing 8 37 PROP_SIGN angle=90
+
+# Pumpworks encounters and supplies
+thing 31 34 IMPLING angle=0 arg=34 tflags=dormant
+thing 41 40 SLIME_BELCHER angle=270 arg=34 tflags=dormant,not_easy
+thing 30 35 HEALTH_SMALL
+thing 26 36 AMMO_SHELLS
+thing 35 39 AMMO_CELLS
+thing 42 37 CANDY
+thing 46 35 SOUL_ORB
+thing 46 36 ARMOR
+thing 45 34 SCRAP
+thing 42 33 PROP_TORCH

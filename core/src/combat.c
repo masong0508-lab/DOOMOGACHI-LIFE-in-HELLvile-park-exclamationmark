@@ -2018,6 +2018,9 @@ static void combat_view_sprites(DoomoView3D *v)
 {
     int n = 0;
     fix16 ex = v->x, ey = v->y;
+    /* A view is collected without changing the equipped weapon or zoom.
+     * Resolve thermal highlighting once, not once per visible actor. */
+    const int thermal = combat_px.zoom_t > 128 && combat_weapon()->sight == WSIGHT_THERMAL;
 #if defined(DOOMO_PLATFORM_PS1)
     int i;
 #endif
@@ -2090,7 +2093,7 @@ static void combat_view_sprites(DoomoView3D *v)
             bbs[n].light = 0;
             if (combat_px.flash && BB_IS_NEAR(k)) bbs[n].light = 4;
 #undef BB_IS_NEAR
-            if (combat_px.zoom_t > 128 && combat_weapon()->sight == WSIGHT_THERMAL && IS_DEMON(a->type))
+            if (thermal && IS_DEMON(a->type))
                 bbs[n].flags |= BB_FULLBRIGHT;
             n++;
         }

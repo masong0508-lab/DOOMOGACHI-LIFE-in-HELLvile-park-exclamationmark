@@ -62,6 +62,18 @@ cell a floor=METAL_FLOOR ceil=RUST_METAL fh=2 ch=22 light=12   # office stairs (
 cell K floor=METAL_FLOOR ceil=DOOR_HELL fh=0 ch=9 light=13 flags=door tag=20 # opens when the foreman falls
 cell E floor=CLOUD_PUFF ceil=CLOUD_PUFF fh=0 ch=9 light=15 flags=exit # shipping chute
 
+# Prototype Testing Lab: linked inspection galleries and glue-pit testing room.
+# The west pressure plate opens a prototype-parts vault past the lower loop.
+cell 1 like=Q tag=0
+cell 2 like=h flags=trigger tag=34 light=14
+cell 3 like=h ceil=TECH_PANEL light=12
+cell 4 like=g fh=2 light=13
+cell 5 like=3 floor=METAL_FLOOR fh=4 ch=18 light=14
+cell 6 like=3 floor=PENTAGRAM_FLOOR flags=trigger tag=35 light=15
+cell 7 like=~ fh=-1 light=15
+cell 8 like=5 ceil=DOOR_CUTE ch=15 flags=door tag=35
+cell 9 like=5 floor=CARPET flags=secret light=15
+
 grid
 PPPPPPPPPPPPPPF###################B###############
 PyyyyyyyyyyyyyFkkkkkkkkkkkkkkkkkkkBddddddoooooooY#
@@ -82,31 +94,31 @@ PycyyyyyyyyyyyFhhhhhhhhhhhhhhhhhhhBddTTTdooTTTooY#
 PyyyyyyyyyyyyyFhhhhhhhhhhhhhhhhhhhBddddddoooooooY#
 PPPPPPPPPPPPPPFMMMeeeeeeeeeeeeeehhBddddddoooooooY#
 ###############MMMeeeeeeeeeeeeeehhBddddddoooooooY#
-###############hhhhhhhhhhhhhhhhhhhBddddddoooooooY#
-#######################ggg########BYYYYYYUUYYYYYY#
-###############ggggggggtttggggggggBffffffffffffR##
-###############gggggggggggggggggggBffffffffffffR##
-###############ggvvvvg~~~~gvvvvgggBffffffffffffR##
-###############ggvvvvg~~~~gvvvvgggBffffffffffffR##
-###############ggvvvvg~~~~gvvvvgggBfffOOOOOOOOfR##
-###############gguvvvg~~~~guvvvgggBfffOnnnnnnOfR##
-###############gggggggggggggggggggBfffOnnnnnnOfR##
-###############gggggggggggggggggggBfffOnnnnnnOfR##
-###############gggggggggggggggggggBllblllbbllblR##
-###############gg~~~~gvvvvg~~~~gggBllblllbbllblR##
-###############gg~~~~gvvvvg~~~~gggBfffOnnnnnnOfR##
-###############gg~~~~gvvvvg~~~~gggBfffOnnnnnnOfR##
-###############gg~~~~guvvvg~~~~gggBfffOnnnnnnOfR##
-###############MMMggggggggggggggggBffffffaaffffR##
-###############ZZLgggggggggggppppMBffffqqqqqqffX##
-###############ZZMggggggggggpppppMBffffqqqqqqffKE#
-###############ZZMggggggggggpppppMBffffqqqqqqffKE#
-##################################BffffqqqqqqffX##
-##################################################
-##################################################
-##################################################
-##################################################
-##################################################
+###555555555###hhhhhhhhhhhhhhhhhhhBddddddoooooooY#
+###555555555###########ggg########BYYYYYYUUYYYYYY#
+###555#5#555###ggggggggtttggggggggBffffffffffffR##
+###555555555###gggggggggggggggggggBffffffffffffR##
+###555555555###ggvvvvg~~~~gvvvvgggBffffffffffffR##
+####44####44###ggvvvvg~~~~gvvvvgggBffffffffffffR##
+####33##33333##ggvvvvg~~~~gvvvvgggBfffOOOOOOOOfR##
+####33##33333##gguvvvg~~~~guvvvgggBfffOnnnnnnOfR##
+####63##33#33##gggggggggggggggggggBfffOnnnnnnOfR##
+####33##3333321gggggggggggggggggggBfffOnnnnnnOfR##
+####33##33333##gggggggggggggggggggBllblllbbllblR##
+####333333333##gg~~~~gvvvvg~~~~gggBllblllbbllblR##
+####333333333##gg~~~~gvvvvg~~~~gggBfffOnnnnnnOfR##
+####44####44###gg~~~~gvvvvg~~~~gggBfffOnnnnnnOfR##
+###4444444444##gg~~~~guvvvg~~~~gggBfffOnnnnnnOfR##
+###4447774444##MMMggggggggggggggggBffffffaaffffR##
+###4447774444##ZZLgggggggggggppppMBffffqqqqqqffX##
+###4447774444##ZZMggggggggggpppppMBffffqqqqqqffKE#
+###4444444444##ZZMggggggggggpppppMBffffqqqqqqffKE#
+#######8##########################BffffqqqqqqffX##
+######9999########################################
+######9999########################################
+######9999########################################
+######9999########################################
+######9999########################################
 ##################################################
 ##################################################
 end
@@ -226,3 +238,16 @@ thing 43 27 PROP_TORCH
 thing 40 32 PROP_TORCH
 thing 43 32 PROP_TORCH
 thing 46 35 PROP_SIGN angle=0
+
+# Prototype Testing Lab encounters and prototype-parts cache
+thing 9 20 CYBER_PIGGY angle=180 arg=34 tflags=dormant
+thing 10 35 HELLHOUND_PUP angle=270 arg=34 tflags=dormant,not_easy
+thing 3 20 AMMO_BULLETS
+thing 11 22 HEALTH_SMALL
+thing 5 29 AMMO_SHELLS
+thing 11 36 HEALTH_BIG
+thing 7 42 SOUL_ORB
+thing 9 43 ARMOR
+thing 6 40 SCRAP
+thing 8 41 SCRAP
+thing 8 19 PROP_BARREL

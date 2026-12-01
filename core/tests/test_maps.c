@@ -349,6 +349,73 @@ TEST(bone_cloister_and_reservoir_have_return_routes_and_treasures)
     }
 }
 
+TEST(sewer_pumpworks_and_factory_lab_routes)
+{
+    static uint8_t reach[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+    static const int ids[] = { MAPID_SUGAR_RUSH_SEWERS, MAPID_PLUSHIE_FACTORY };
+    static const int pts[][12] = {
+        {36,30,36,31,36,32,27,38,44,35,46,35},
+        {15,28,14,28,13,28,4,27,7,38,7,42}
+    };
+    int i, j;
+    for (i = 0; i < 2; ++i) {
+        const DoomoMapDef *d = doomo_maps[ids[i]];
+        const int *p = pts[i];
+        const DoomoCell *entry = &d->cells[p[3] * d->w + p[2]];
+        const DoomoCell *wake = &d->cells[p[5] * d->w + p[4]];
+        const DoomoCell *sw = &d->cells[p[7] * d->w + p[6]];
+        const DoomoCell *vault = &d->cells[p[9] * d->w + p[8]];
+        const DoomoCell *relic = &d->cells[p[11] * d->w + p[10]];
+        int orbs = 0, guards = 0;
+        CHECK(!entry->wall && (entry->flags & CELL_DOOR) && entry->tag == 0);
+        CHECK((wake->flags & CELL_TRIGGER) && wake->tag == 34);
+        CHECK((sw->flags & CELL_TRIGGER) && sw->tag == 35);
+        CHECK((vault->flags & CELL_DOOR) && vault->tag == 35);
+        CHECK(relic->flags & CELL_SECRET);
+        standing_seam(d, p[0], p[1], p[2], p[3]);
+        standing_seam(d, p[2], p[3], p[4], p[5]);
+        bfs(d, p[0], p[1], 0, reach);
+        CHECK(reach[p[7] * d->w + p[6]]);
+        CHECK(reach[p[11] * d->w + p[10]]);
+        for (j = 0; j < d->thing_count; ++j) {
+            const DoomoThing *t = &d->things[j];
+            if (t->arg == 34 && (t->flags & THF_DORMANT)) {
+                CHECK(reach[t->y * d->w + t->x]);
+                guards++;
+            }
+            if (t->type == THING_SOUL_ORB && t->x == p[10] && t->y == p[11]) orbs++;
+        }
+        CHECK_EQ(guards, 2);
+        CHECK_EQ(orbs, 1);
+        bfs(d, p[10], p[11], 0, reach);
+        CHECK(reach[p[1] * d->w + p[0]]);
+    }
+    {
+        const DoomoMapDef *d = doomo_maps[MAPID_SUGAR_RUSH_SEWERS];
+        int x, y;
+        for (y = 36; y <= 40; ++y)
+            for (x = 34; x <= 38; ++x) {
+                CHECK(!(d->cells[y*d->w+x].flags & CELL_WATER));
+                if (y < 40) standing_seam(d, x, y, x, y+1);
+            }
+        CHECK(d->cells[38*d->w+30].flags & CELL_WATER);
+        CHECK(d->cells[38*d->w+40].flags & CELL_WATER);
+    }
+    {
+        const DoomoMapDef *d = doomo_maps[MAPID_PLUSHIE_FACTORY];
+        int y;
+        for (y = 23; y < 26; ++y) {
+            standing_seam(d, 4, y, 4, y+1);
+            standing_seam(d, 10, y, 10, y+1);
+        }
+        for (y = 32; y < 37; ++y) {
+            standing_seam(d, 4, y, 4, y+1);
+            standing_seam(d, 10, y, 10, y+1);
+        }
+        CHECK(d->cells[35*d->w+7].flags & CELL_LAVA);
+    }
+}
+
 TEST(maps_registered_and_valid)
 {
     int id, n = 0;

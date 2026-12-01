@@ -539,6 +539,54 @@ TEST(combat_bone_wing_encounters_and_relics)
     }
 }
 
+/* Trigger the actual pressure plate through a normal combat tick.
+ * It must open its remote gate permanently, without opening by bump/key. */
+TEST(combat_new_workshops_switches_and_treasures)
+{
+    static const int ids[] = { MAPID_SUGAR_RUSH_SEWERS, MAPID_PLUSHIE_FACTORY };
+    static const int pts[][8] = {
+        {36,32,27,38,44,35,46,35},
+        {13,28,4,27,7,38,7,42}
+    };
+    int i, j;
+    opt_set(OPT_DIFFICULTY, DIFF_NORMAL);
+    opt_set(OPT_DEMON_DENSITY, 1);
+    for (i = 0; i < 2; ++i) {
+        const int *p = pts[i];
+        int dormant = 0, awake = 0;
+        combat_start_at(ids[i], CGOAL_EXIT, p[0], p[1], 0);
+        for (j = 0; j < ACTOR_MAX; ++j) {
+            const DoomoActor *a = &doomo_actors[j];
+            if ((a->flags & AF_USED) && IS_DEMON(a->type) && a->arg == 34 &&
+                a->state == AST_DORMANT) dormant++;
+        }
+        CHECK_EQ(dormant, 2);
+        tick(0);
+        for (j = 0; j < ACTOR_MAX; ++j) {
+            const DoomoActor *a = &doomo_actors[j];
+            if ((a->flags & AF_USED) && IS_DEMON(a->type) && a->arg == 34 &&
+                (a->state == AST_APPEAR || a->state == AST_CHASE)) awake++;
+        }
+        CHECK_EQ(awake, 2);
+        combat_start_at(ids[i], CGOAL_EXIT, p[2], p[3], 0);
+        CHECK_EQ(map_door_open(&doomo_map, p[4], p[5]), 0);
+        CHECK_EQ(map_door_bump(&doomo_map, p[4], p[5], 3), 0);
+        tick(0);
+        CHECK(!(doomo_map.cells[p[3] * doomo_map.w + p[2]].flags & CELL_TRIGGER));
+        for (j = 0; j < 240; ++j) map_tick(&doomo_map);
+        CHECK_EQ(map_door_open(&doomo_map, p[4], p[5]), 256);
+        CHECK_EQ(map_door_bump(&doomo_map, p[4], p[5], 0), 1);
+        combat_start_at(ids[i], CGOAL_EXIT, p[6], p[7], 0);
+        doomo_player.hp = 20;
+        tick(0); tick(0);
+        CHECK_EQ(combat_stats()->secrets, 1);
+        CHECK(combat_stats()->items >= 1);
+        CHECK(doomo_player.hp >= 70);
+        tick(0);
+        CHECK_EQ(combat_stats()->secrets, 1);
+    }
+}
+
 /* ---- the boss fight opens the way out ----------------------------------- */
 TEST(combat_vapula_phases_and_exit)
 {

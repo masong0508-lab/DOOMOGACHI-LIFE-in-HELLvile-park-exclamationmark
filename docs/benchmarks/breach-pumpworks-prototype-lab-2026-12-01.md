@@ -1,0 +1,13 @@
+# Pumpworks and Prototype Testing Lab — 2026-12-01
+
+Base 6ea17d8205070dff40b0475eea3038129d9eb55e. [Previous CI](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/46644142038): native unit tests/headless playthrough at 240x160 and 320x240 passed; sanitizers still running at inspection. PS1 build passed. GBA game/engine built, actor-square/flat/wall tests passed, full-screen 120x80 floor passed; combat FPS gate failed. Cathedral first/third 16.8/18.5, Capital 18.3/19.4; 3/24 >=22 and 1/24 >=29.5. Mixed FPS, not a uniform gain. Normal 3D overlay 10172/10304, main stack 6244.
+
+## Playable content
+- Sugar Rush Sewers: Pumpworks (entry from lower Gut Sewer). Two settling pools, dry inspection walks, a west pressure plate opening the east vault; two local dormant guards, secret soul orb, armor, ammo and scrap. 137 new cells and 10 objects.
+- Plushie Factory: Prototype Testing Lab (off stuffing hall). Upper inspection room, two connected stairways and a lower glue-testing loop with dry bypasses; west pressure plate opens prototype-parts vault; two guards, supplies, secret soul orb and welding scrap. 176 new cells and 11 objects.
+- Tag 34 wakes local guards, tag 35 opens only optional vaults. Remote gates remain open via existing mover rules. No new required campaign gate, actor kind, level/save ID, map dimensions, render targets or persistent RAM. All original map objects and non-wing cells remain unchanged.
+- Conservative initial actor+swarm bounds 99/97 of 128 before transient effects; movers 12/12 of 24.
+- Cache thermal weapon highlighting once per billboard collection (all ports), preserving the exact zoom threshold and demon-only flag. No rendering downgrade.
+
+## Evidence and limits
+Used actual source headers and a restricted v1 JS map compiler, reproducing both original checked-in generated C files byte-for-byte before generating the changes. No full checkout or Python mapc execution here; CI must confirm check-gen. New-wing checks failed on old maps and passed after additions; all 313 new cells have two-way standing paths, dry access to switches and dry return from vaults, closed gates block vault access, all pickups and original exits reachable with keys; every original object unchanged. Source geometry model checked mover and actor budgets. Synthetic thermal flag model matched 242601 cases; modeled weapon lookups 123216 -> 2053, not measured GBA cycles/FPS. Added native tests of routes, guard triggers, actual pressure plates/remote mover behavior and treasure collection; not executed locally. Full builds, map compiler, gameplay and new FPS verification pending. Keep 120x80 minimum and all existing performance gates.
