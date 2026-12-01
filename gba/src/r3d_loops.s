@@ -172,9 +172,8 @@ r3d_fill_loop:
     ldr     r3, [lr, #FLL_AVG]          @ average texel
     ldrb    r3, [r11, r3]
     orr     r3, r3, r3, lsl #8
-    sub     r1, r12, #1
-    and     r1, r1, #15
-    add     r1, r1, #1                  @ same colour until next group
+    ands    r1, r12, #15
+    moveq   r1, #16                     @ same colour until next group
     sub     r12, r12, r1
     .if     \kstep > 0
     add     r2, r2, r1, lsl #2
@@ -335,6 +334,7 @@ r3d_column_asm:
     cmp     r0, r1
     bhs     .Lw_y
     @ ---- x step
+.Lw_x:
     subs    r4, r4, #1
     bmi     .Lw_out_x
     add     r6, r6, r7
@@ -342,10 +342,11 @@ r3d_column_asm:
     ldmia   r6, {r12, lr}
     cmp     r12, r10
     teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
-    beq     .Lw_loop
-    sub     r10, r0, r2                 @ d = boundary distance
-    mov     r11, #0
-    b       .Lw_diff
+    @ On an unchanged cell, decide the next axis here rather than
+    @ taking a branch back to the common dispatch and another to Y.
+    bne     .Lw_x_diff
+    cmp     r0, r1
+    blo     .Lw_x
 .Lw_y:
     subs    r5, r5, #1
     bmi     .Lw_out_y
@@ -354,7 +355,15 @@ r3d_column_asm:
     ldmia   r6, {r12, lr}
     cmp     r12, r10
     teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
-    beq     .Lw_loop
+    bne     .Lw_y_diff
+    cmp     r0, r1
+    bhs     .Lw_y
+    b       .Lw_x
+.Lw_x_diff:
+    sub     r10, r0, r2                 @ d = boundary distance
+    mov     r11, #0
+    b       .Lw_diff
+.Lw_y_diff:
     sub     r10, r1, r3
     mov     r11, #1
 .Lw_diff:
@@ -544,22 +553,21 @@ r3d_column_asm:
     @ the next cell is the region now
     str     r6, [r11, #CS_FZ4]
     mov     r0, r5, lsl #24
-    mov     r0, r0, asr #17
-    str     r0, [r11, #CS_CZ4]
-    mov     r0, r4, lsr #8
-    and     r0, r0, #0xFF
-    str     r0, [r11, #CS_FTEX]
-    mov     r0, r4, lsr #16
-    and     r0, r0, #0xFF
-    str     r0, [r11, #CS_CTEX]
-    cmp     r0, #TEX_SKY
-    moveq   r0, #1
-    movne   r0, #0
-    str     r0, [r11, #CS_SKY]
-    mov     r0, r5, lsr #8
-    ands    r0, r0, #0xFF
-    ldreq   r0, [r11, #CS_AMB]
-    str     r0, [r11, #CS_LIGHT]
+    mov     r0, r0, asr #17             @ ceil height
+    mov     r1, r4, lsr #8
+    and     r1, r1, #0xFF               @ floor texture
+    mov     r2, r4, lsr #16
+    and     r2, r2, #0xFF               @ ceiling texture
+    cmp     r2, #TEX_SKY
+    moveq   r7, #1
+    movne   r7, #0                     @ sky
+    mov     r3, r5, lsr #8
+    ands    r3, r3, #0xFF
+    ldreq   r3, [r11, #CS_AMB]          @ light
+    @ Five consecutive words: cz4, ftex, ctex, light, sky.
+    @ r7 is dead at the checkpoint; the next walk reloads r0-r11.
+    add     r12, r11, #CS_CZ4
+    stmia   r12, {r0-r3, r7}
     str     r4, [r11, #CS_C0]
     str     r5, [r11, #CS_C1]
     b       .Lba_checkpoint
@@ -870,8 +878,7 @@ ba_face:                              @ (named for the profiler)
     ldreq   r1, [r11, #CS_STX]
     ldrne   r1, [r11, #CS_STY]
     rsbne   r1, r1, #0
-    cmp     r1, #0
-    mvnlt   r12, r12                   @ reverse the oriented 16.16 u
+    eor     r12, r12, r1, asr #31      @ reverse u iff oriented step is negative
     bic     r12, r12, #0xFF000000
     bic     r12, r12, #0x00C00000
     ldr     r0, [r11, #CS_INVPROJ]

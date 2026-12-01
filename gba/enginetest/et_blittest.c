@@ -496,6 +496,83 @@ static void et_sprite_pairs_test(void)
     gba_log(matched ? "ET sprite pairs ok" : "ET sprite pairs FAIL");
 }
 
+/* Exercise the production walker without invoking the drawing boundary:
+ * dynamic sentinel cells force the slow-path return, and the distance
+ * cutoff tests the same-region and map-edge exits. The oracle steps one
+ * cell at a time, independently of the ARM branch layout. */
+static int et_dda_walk_test(void)
+{
+    int r3d_column_asm(ColState *) __attribute__((long_call));
+    uint32_t cells[8 * 8 * 2];
+    unsigned k;
+    for (k = 0; k < 96; ++k) {
+        ColState s;
+        R3DWalk want;
+        unsigned x, y, mode = k % 5, i;
+        int sx = (k & 1) ? 1 : -1, sy = (k & 2) ? 1 : -1;
+        int result, got;
+        memset(&s, 0, sizeof(s));
+        for (i = 0; i < 64; ++i) {
+            unsigned ix = i & 7, iy = i >> 3;
+            int sentinel = mode != 0 &&
+                (ix == 0 || iy == 0 || ix == 7 || iy == 7 ||
+                 (mode == 4 && ix == 4 && iy == 4));
+            cells[i * 2] = 0x00010200u;
+            cells[i * 2 + 1] = 0x00000c00u | (i << 18) |
+                               (sentinel ? 0x10000u : 0u);
+        }
+        x = 1 + (k / 4) % 6; y = 1 + (k / 8) % 6;
+        s.wk.ddx = 0x10000u + ((k / 4) % 4) * 0x8000u;
+        s.wk.ddy = 0x10000u + ((k / 16) % 4) * 0x8000u;
+        s.wk.sdx = s.wk.ddx / 2;
+        s.wk.sdy = (k % 3 == 0) ? s.wk.sdx : s.wk.ddy / 2;
+        s.wk.cx = sx > 0 ? 7 - (int)x : (int)x;
+        s.wk.cy = sy > 0 ? 7 - (int)y : (int)y;
+        s.wk.idx8 = (int)(y * 8 + x) * 8;
+        s.wk.ix8 = sx * 8; s.wk.iy8 = sy * 64;
+        s.wk.cells = cells;
+        s.wk.c0 = 0x00010200u; s.wk.c1 = 0x00000c00u;
+        s.wk.maxd = mode == 0 ? 0u : (mode == 1 ? 0x18000u : 0x280000u);
+        want = s.wk;
+        for (;;) {
+            uint32_t d, a, b;
+            int side = want.sdx >= want.sdy, outside = 0;
+            if (side) {
+                d = want.sdy;
+                if (want.cy == 0) outside = 1;
+                else { --want.cy; want.idx8 += want.iy8; want.sdy += want.ddy; }
+            } else {
+                d = want.sdx;
+                if (want.cx == 0) outside = 1;
+                else { --want.cx; want.idx8 += want.ix8; want.sdx += want.ddx; }
+            }
+            if (outside) {
+                /* The all-identical map uses maxd=0; all other rays meet
+                 * a sentinel before the edge. Never enter the rasterizer. */
+                if (d < want.maxd) { gba_log("ET dda walk FAIL fixture"); return 0; }
+                result = 2;
+                break;
+            }
+            a = cells[want.idx8 / 4]; b = cells[want.idx8 / 4 + 1];
+            if (a == want.c0 && ((b ^ want.c1) & 0x3ffffu) == 0) continue;
+            if (d >= want.maxd) { result = 2; break; }
+            want.d = d; want.w0 = a; want.w1 = b; want.side = side;
+            result = 3;
+            break;
+        }
+        got = r3d_column_asm(&s);
+        if (got != result || s.wk.sdx != want.sdx || s.wk.sdy != want.sdy ||
+            s.wk.cx != want.cx || s.wk.cy != want.cy || s.wk.idx8 != want.idx8 ||
+            s.wk.d != want.d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
+            s.wk.side != want.side) {
+            gba_logf("ET dda walk FAIL case %u result %d want %d", k, got, result);
+            return 0;
+        }
+    }
+    gba_log("ET dda walk ok");
+    return 1;
+}
+
 /* Check whole pages, including pixels outside the viewport. Mixed
  * source pairs exercise independent wall texture samples. */
 void et_upscale_test(void)
@@ -508,6 +585,7 @@ void et_upscale_test(void)
     static const uint8_t rect[][4] = { { 0, 0, 30, 40 }, { 4, 7, 25, 35 }, { 20, 13, 3, 3 } };
     unsigned i;
     iwram_ovl_use(OVL_3D);
+    if (!et_dda_walk_test()) return;
     for (i = 0; i < sizeof(rect) / sizeof(rect[0]); i++) {
         int sx = rect[i][0], sy = rect[i][1], w = rect[i][2], h = rect[i][3];
         int x, y, p;
