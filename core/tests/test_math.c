@@ -203,6 +203,24 @@ static fix16 ref_dist(fix16 dx, fix16 dy)
     return (fix16)res;
 }
 
+TEST(fixmath_root_from_square_edges)
+{
+    uint32_t i;
+    /* Consecutive square boundaries include the final digit's carry
+     * and the saturated INT32_MAX boundary. */
+    for (i = 1; i <= 16384; ++i) {
+        uint32_t q = 0x7fffffffu - i;
+        uint64_t v = (uint64_t)q * q;
+        CHECK_EQ(fx_dist_from_sq(v - 1), (fix16)(q - 1));
+        CHECK_EQ(fx_dist_from_sq(v), (fix16)q);
+        CHECK_EQ(fx_dist_from_sq(v + 1), (fix16)q);
+    }
+    CHECK_EQ(fx_dist_from_sq(0), 0);
+    CHECK_EQ(fx_dist_from_sq(UINT64_C(0x3fffffff00000000)), INT32_MAX - 1);
+    CHECK_EQ(fx_dist_from_sq(UINT64_C(0x3fffffff00000001)), INT32_MAX);
+    CHECK_EQ(fx_dist_from_sq(UINT64_MAX), INT32_MAX);
+}
+
 TEST(fixmath_dist_split_root_is_exact)
 {
     uint64_t st = 0x9E3779B97F4A7C15ull;
@@ -216,6 +234,12 @@ TEST(fixmath_dist_split_root_is_exact)
         dy = (fix16)((int32_t)(st >> 8) >> (((st >> 60) * 2) > 31 ? 31 : (int)((st >> 60) * 2)));
         if (i < 4000) { dx = (fix16)(i * 1000003u); dy = (fix16)(i * 7919u); }
         if (fx_dist(dx, dy) != ref_dist(dx, dy)) { CHECK_MSG(0, "fx_dist(%d,%d) = %d, reference %d", (int)dx, (int)dy, (int)fx_dist(dx, dy), (int)ref_dist(dx, dy)); break; }
+        {
+            uint64_t square = (uint64_t)((int64_t)dx * dx) +
+                              (uint64_t)((int64_t)dy * dy);
+            CHECK_EQ(fx_dist_from_sq(square), ref_dist(dx, dy));
+            if (test_failed_now()) return;
+        }
         /* compare helpers equal the root compare, on radii around the true distance and some far ones */
         {
             fix16 d = ref_dist(dx, dy);

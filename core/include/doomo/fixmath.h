@@ -14,6 +14,8 @@ uint32_t fx_isqrt(uint32_t v);
 /* Approximate distance |(dx,dy)| for 16.16 inputs (result 16.16).
  * Must not overflow for |dx|,|dy| < 32768.0 */
 fix16 fx_dist(fix16 dx, fix16 dy);
+/* Exact saturating 16.16 root of an existing unsigned 32.32 square sum. */
+fix16 fx_dist_from_sq(uint64_t squared);
 /* The same comparisons as  fx_dist(dx,dy) < r  and  fx_dist(dx,dy) > r  (bit-exact), without the square root. */
 int fx_dist_lt(fix16 dx, fix16 dy, fix16 r);
 int fx_dist_gt(fix16 dx, fix16 dy, fix16 r);

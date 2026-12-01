@@ -145,6 +145,36 @@ uint32_t fx_isqrt(uint32_t v)
  * the 32-bit root of the top 32 bits of v; only the last m bits (m <= 16) are then found one bit pair at a time
  * (instead of 32 bit pairs in 64-bit arithmetic, which is slow on the GBA's 32-bit CPU). tests/test_fixmath checks it
  * against the plain bit-by-bit root. */
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* Saturating floor(sqrt(v)), without wide arithmetic in the digit loop.
+ * Once v < INT32_MAX^2, its high word's root is <= 32767. After
+ * fifteen appended bit pairs the remainder and trial both still fit
+ * uint32_t. Only the final pair can have a carry above bit 31; it
+ * proves the last comparison without a wide shift or subtraction. */
+fix16 fx_dist_from_sq(uint64_t v)
+{
+    uint32_t hi = (uint32_t)(v >> 32), lo = (uint32_t)v;
+    uint32_t q, rem, trial, carry;
+    int i;
+    if (v >= UINT64_C(0x3fffffff00000001)) return INT32_MAX;
+    if (!hi) return (fix16)fx_isqrt(lo);
+    q = fx_isqrt(hi);
+    rem = hi - q * q;
+    for (i = 0; i < 15; ++i) {
+        rem = (rem << 2) | (lo >> 30);
+        lo <<= 2;
+        trial = (q << 2) | 1u;
+        q <<= 1;
+        if (rem >= trial) { rem -= trial; q |= 1u; }
+    }
+    carry = rem >> 30;
+    rem = (rem << 2) | (lo >> 30);
+    trial = (q << 2) | 1u;
+    q <<= 1;
+    if (carry || rem >= trial) ++q;
+    return (fix16)q;
+}
+#else
 static uint32_t isqrt64(uint64_t v)
 {
     uint32_t hi = (uint32_t)(v >> 32), q;
@@ -164,6 +194,13 @@ static uint32_t isqrt64(uint64_t v)
     }
     return q;
 }
+
+fix16 fx_dist_from_sq(uint64_t squared)
+{
+    uint32_t r = isqrt64(squared);
+    return r > 0x7fffffffu ? INT32_MAX : (fix16)r;
+}
+#endif
 
 /* ARM7 THUMB: build the exact 64-bit signed-square value from three
  * 32-bit multiplications instead of a software 64-bit multiply. The
@@ -248,7 +285,6 @@ int fx_dist_gt(fix16 dx, fix16 dy, fix16 r)
 fix16 fx_dist(fix16 dx, fix16 dy)
 {
     uint64_t s;
-    uint32_t r;
     /* (perf) both under 46341: the sum fits 32 bits, so the 32-bit root
      * gives the same result in half the steps (and the GBA's THUMB code
      * avoids the 64-bit multiplies and shifts: the raycaster's actors call
@@ -262,9 +298,7 @@ fix16 fx_dist(fix16 dx, fix16 dy)
 #else
     s = (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
 #endif
-    r = isqrt64(s);
-    if (r > 0x7FFFFFFFu) r = 0x7FFFFFFFu;
-    return (fix16)r;
+    return fx_dist_from_sq(s);
 }
 
 fix16 fx_recip(fix16 x)

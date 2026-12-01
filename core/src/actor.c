@@ -348,17 +348,23 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
 #undef TRACE_NARROW
 #endif
 
-int cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
+/* The supplied distance is the same saturated floor root as fx_dist. */
+static int cw_los_dist(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
+                       int z1, fix16 dist)
 {
-    fix16 ddx = x1 - x0, ddy = y1 - y0;
-    fix16 dist = fx_dist(ddx, ddy), d;
-    fix16 dirx, diry, slope;
+    fix16 d, dirx, diry, slope;
     if (dist < INT2FIX(4)) return 1;
     dirx = FIXDIV(ddx, dist);
     diry = FIXDIV(ddy, dist);
     slope = FIXDIV(INT2FIX(z1 - z0), dist);
     d = cw_trace(x0, y0, INT2FIX(z0), dirx, diry, slope, dist, NULL, NULL, NULL);
     return d >= dist - INT2FIX(2);
+}
+
+int cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
+{
+    fix16 ddx = x1 - x0, ddy = y1 - y0;
+    return cw_los_dist(x0, y0, z0, ddx, ddy, z1, fx_dist(ddx, ddy));
 }
 
 /* ---- allocation --------------------------------------------------------------- */
@@ -944,6 +950,36 @@ static void boss_attack(int idx)
 }
 
 /* ---- demon thinking -------------------------------------------------------------- */
+/* Compare the same floored 16.16 distance as fx_dist(). The thresholds
+ * are whole world units, so a strict '<' needs only the high word. */
+static int range_lt(uint64_t squared, int units)
+{
+    return units > 0 && (squared >> 32) < (uint32_t)units * (uint32_t)units;
+}
+
+static int range_gt(uint64_t squared, unsigned units)
+{
+    uint32_t high = (uint32_t)(squared >> 32);
+    uint32_t limit = units * units;
+    /* First out-of-range fixed-point distance is (units * 65536 + 1). */
+    return high > limit || (high == limit && (uint32_t)squared >= (units << 17) + 1);
+}
+
+/* Reuse the GBA's existing resident two-square ARM routine for AI
+ * range decisions as well as billboard sorting. No extra IWRAM or
+ * approximation, and keep the unsigned sum (even at INT32_MIN). */
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
+#endif
+static inline uint64_t actor_range_sq(fix16 dx, fix16 dy)
+{
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+    return gba_bb_sq(dx, dy);
+#else
+    return (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
+#endif
+}
+
 static int can_see_target(int idx)
 {
     DoomoActor *a = &doomo_actors[idx];
@@ -959,20 +995,36 @@ static int looks_for_player(int idx)
     const DemonInfo *di = DEMON(a->type);
     fix16 px, py, dx, dy, reach;
     int pz, ang, diff;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    uint64_t square;
+#endif
     if (doomo_player.hp <= 0) return 0;
     combat_player_eye(&px, &py, &pz);
     dx = px - a->x;
     dy = py - a->y;
     reach = INT2FIX(di->sight * CELLU);
     if (dx > reach || dx < -reach || dy > reach || dy < -reach) return 0;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    square = actor_range_sq(dx, dy);
+    if (range_gt(square, (unsigned)(di->sight * CELLU))) return 0;
+#else
     if (fx_dist_gt(dx, dy, reach)) return 0;
+#endif
     if (a->tflags & THF_AMBUSH) {
         ang = fx_atan2(dy, dx);
         diff = ((ang - a->angle + 2048) & DOOMO_ANG_MASK) - 2048;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+        if ((diff < -1100 || diff > 1100) && range_gt(square, 96)) return 0;
+#else
         if ((diff < -1100 || diff > 1100) && fx_dist_gt(dx, dy, INT2FIX(96))) return 0;
+#endif
     }
-    if (!cw_los(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4, px, py, pz)) return 0;
-    return 1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    return cw_los_dist(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4,
+                       dx, dy, pz, fx_dist_from_sq(square));
+#else
+    return cw_los(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4, px, py, pz);
+#endif
 }
 
 static void demon_wake(int idx)
@@ -1014,36 +1066,6 @@ static void demon_status_tick(int idx)
         actor_fx(SPR_HEARTS, a->x, a->y, a->z + INT2FIX(a->height), 4);
     if ((a->status_fx & (ST_FROZEN | ST_DAZZLED)) && (a->anim % 20) == 0)
         actor_fx(SPR_SPARKLE, a->x, a->y, a->z + INT2FIX(a->height * 3 / 4), 3);
-}
-
-/* Compare the same floored 16.16 distance as fx_dist(). The thresholds
- * are whole world units, so a strict '<' needs only the high word. */
-static int range_lt(uint64_t squared, int units)
-{
-    return units > 0 && (squared >> 32) < (uint32_t)units * (uint32_t)units;
-}
-
-static int range_gt(uint64_t squared, unsigned units)
-{
-    uint32_t high = (uint32_t)(squared >> 32);
-    uint32_t limit = units * units;
-    /* First out-of-range fixed-point distance is (units * 65536 + 1). */
-    return high > limit || (high == limit && (uint32_t)squared >= (units << 17) + 1);
-}
-
-/* Reuse the GBA's existing resident two-square ARM routine for AI
- * range decisions as well as billboard sorting. No extra IWRAM or
- * approximation, and keep the unsigned sum (even at INT32_MIN). */
-#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
-#endif
-static inline uint64_t actor_range_sq(fix16 dx, fix16 dy)
-{
-#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-    return gba_bb_sq(dx, dy);
-#else
-    return (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
-#endif
 }
 
 static void demon_think(int idx)
@@ -1233,7 +1255,19 @@ static void demon_think(int idx)
         int frozen = (a->status_fx & (ST_FROZEN | ST_DAZZLED)) != 0;
         int in_melee = range_lt(distance_sq, di->melee_range + a->radius);
         int los;
-        if (think) ai_los[idx] = (uint8_t)can_see_target(idx);
+        if (think) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            /* The only mutation between target_pos above and here is
+             * this actor's altitude. A self-target needs the old fresh
+             * target query; all other targets retain the same xyz. */
+            if (a->target == idx) ai_los[idx] = (uint8_t)can_see_target(idx);
+            else ai_los[idx] = (uint8_t)cw_los_dist(
+                a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4,
+                dx, dy, tz, fx_dist_from_sq(distance_sq));
+#else
+            ai_los[idx] = (uint8_t)can_see_target(idx);
+#endif
+        }
         los = ai_los[idx];
         if (!frozen && a->cooldown == 0) {
             if (in_melee && di->melee_dmg && (range_lt(distance_sq, di->melee_range + a->radius - 4) || !di->pk)) {

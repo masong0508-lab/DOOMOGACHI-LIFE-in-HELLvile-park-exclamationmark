@@ -749,7 +749,70 @@ void r3d_init(void)
 static uint8_t vtex_id[VTEX_SLOTS];              /* texture id + 1, 0 = free */
 static const uint8_t *vtex_src[VTEX_SLOTS];
 
-static void vtex_update(void)
+/* Two additional read-only texture slots in EWRAM. Unlike the primary
+ * VRAM cache, admit only stable, nonanimated ROM sources used heavily
+ * in two consecutive frames. That amortizes the 4 KB DMA on turn/map
+ * changes and avoids extra animation copies. Keep the four existing
+ * VRAM slots and their ordering unchanged. */
+#define ETEX_SLOTS 2
+#define ETEX_MIN_PIXELS 1024
+static EWRAM_BSS uint8_t etex_pixels[ETEX_SLOTS][VTEX_SIZE]
+    __attribute__((aligned(4)));
+static const uint8_t *etex_src[ETEX_SLOTS];
+static uint8_t etex_last[ETEX_SLOTS];
+
+static void etex_update(void)
+{
+    int best[ETEX_SLOTS] = { -1, -1 };
+    const uint8_t *want[ETEX_SLOTS] = { NULL, NULL };
+    unsigned used = 0;
+    int i, k, slot;
+    for (i = 1; i < R3D_MAXTEX; ++i) {
+        unsigned px = r3d_texpix[i];
+        if (px < ETEX_MIN_PIXELS || r3d_texc[i]) continue;
+        if (best[1] >= 0 && px <= r3d_texpix[best[1]]) continue;
+        if (texture_is_animated(i)) continue;
+        if (best[0] < 0 || px > r3d_texpix[best[0]]) {
+            best[1] = best[0]; best[0] = i;
+        } else best[1] = i;
+    }
+    for (k = 0; k < ETEX_SLOTS; ++k) {
+        int id = best[k];
+        const uint8_t *src;
+        uintptr_t addr;
+        if (id < 0 || (etex_last[0] != id + 1 && etex_last[1] != id + 1)) continue;
+        src = view_texture_pixels(id);
+        addr = (uintptr_t)src;
+        /* Never retain a pointer into mutable RAM/texbank scratch. */
+        if (addr < 0x08000000u || addr > 0x0a000000u - VTEX_SIZE || (addr & 3u))
+            continue;
+        want[k] = src;
+        for (slot = 0; slot < ETEX_SLOTS; ++slot) {
+            if (etex_src[slot] != src) continue;
+            r3d_texc[id] = etex_pixels[slot];
+            used |= 1u << slot;
+            break;
+        }
+    }
+    /* Preserve existing hits even if the two textures swap rank. Fill
+     * only a slot that is not needed by the current frame. */
+    for (k = 0; k < ETEX_SLOTS; ++k) {
+        int id = best[k];
+        if (id >= 0 && want[k] && !r3d_texc[id]) {
+            for (slot = 0; slot < ETEX_SLOTS; ++slot) {
+                if (used & (1u << slot)) continue;
+                dma3_copy32(etex_pixels[slot], want[k], VTEX_SIZE / 4);
+                etex_src[slot] = want[k];
+                r3d_texc[id] = etex_pixels[slot];
+                used |= 1u << slot;
+                break;
+            }
+        }
+        etex_last[k] = (uint8_t)(id + 1);
+    }
+}
+
+static void vtex_update(uint16_t current_time)
 {
     int best[VTEX_SLOTS], i, k, n = 0;
     /* OBJ VRAM is shared with obj.c's squash OBJs (SPEC C7.4) */
@@ -798,6 +861,10 @@ static void vtex_update(void)
         }
         r3d_texc[id] = dst;
     }
+    /* Secondary cache sees exactly the texture a lazy lookup would
+     * resolve during this frame. Primary VRAM behavior is unchanged. */
+    r3f.time = current_time;
+    etex_update();
     memset(r3d_texpix, 0, sizeof(r3d_texpix));
 }
 
@@ -978,8 +1045,7 @@ void plat_view3d(const DoomoView3D *v)
     /* colormaps, textures, sky */
     setup_colormaps();
     memset(r3d_texc, 0, sizeof(r3d_texc));
-    vtex_update();
-    r3f.time = v->time;
+    vtex_update(v->time);
     r3f.sky = bone && m->sky == SKY_HELL ? bone_sky_pixels : sky_pixels(m->sky, v->time);
     if (!r3f.sky) r3f.sky = gba_missing_tex;
     r3f.skyang = a;
