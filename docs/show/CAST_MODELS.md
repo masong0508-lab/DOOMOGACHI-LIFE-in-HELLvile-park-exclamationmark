@@ -112,7 +112,11 @@ Notes for designers:
 
 * **The PS1's 3D model** reads the look's colours, hair cap, ears, horns, halo, tail and wings. It drops hats,
   accessories, markings, patterns, beards, species heads and expressions. It is the poorest picture of a design:
-  never take a design from it.
+  never take a design from it. It always holds a toy gun, and with no town loaded (the engine test) it shows Pip's
+  look (`ps1/src/model.c:46`): never use those frames for Pip, who is never armed.
+* **The game's heroes** are seed-made presets (`core/src/hero.c`): Sunny, a SILVER bunnykin in a TANGERINE dress
+  (she), and Marvin, a MINT foxkin (he); the co-op guests are Ember, Rook and Wick. Only Sunny is in the show, with
+  the show's own look (section 3.1).
 * **The sequel "Hoof"** draws two fixed residents as chibis (Riley, a foxkin; Jules, a bunnykin). Its art style is
   still open.
 * **The teaser trailer** has its own chibi painter and an older cast (the Mayor a cherub sheep, Nana a bunny, Pip a
@@ -144,7 +148,8 @@ Notes for designers:
   freckles, prints, the rosary's beads.
 
 Heights in the game, from the looks' own body type and sliders (Sunny = 1.00; "body" is legs and torso, the head is
-almost the same for all):
+almost the same for all; the figure formulas of `core/src/portrait_body.c` `pb_layout()`, at the saved sliders; the
+game's elder and child stages change them as the notes say, `core/src/portrait_age.c:73-119`):
 
 | character | body type | body | shoulders | note |
 |---|---|--:|--:|---|
@@ -153,14 +158,15 @@ almost the same for all):
 | Hattie Haha | average | 1.04 | 0.97 | a smaller head (size 10) on a taller body |
 | Kevin | average | 1.02 | 1.03 | the most ordinary shape |
 | Sunny | average | 1.00 | 1.00 | the reference |
-| Miss Lulla, Grampy Bean | average | 0.96 | 1.10 | |
+| Miss Lulla | average | 0.96 | 1.10 | |
+| Grampy Bean | average | 0.96 | 1.13 | an elder: the game draws him one step shorter (0.94) |
 | Bonejangles | average | 0.94 | 0.90 | |
 | Steamy | stocky | 0.86 | 1.24 | short legs, broad |
-| Mascotty | round | 0.86 | 1.26 | the biggest head (size 15) and the tallest ears |
+| Mascotty | round | 0.86 | 1.26 | head size 15, the top of the slider (Pip's is 15 too), and the tallest ears |
 | Father Fuzz | round | 0.84 | 1.29 | |
-| Nana Puddin | round | 0.80 | 1.26 | an elder: stands one step shorter in the game |
+| Nana Puddin | round | 0.80 | 1.26 | an elder: the game draws her one step shorter (0.78) |
 | Rivet | stocky | 0.76 | 1.34 | |
-| Pip | tiny | 0.61 | 0.82 | a child: the head is 1.04 of Sunny's |
+| Pip | tiny | 0.61 | 0.82 | a child: the head is 1.04 of Sunny's. The game's child stage draws Pip at height 3, not the saved 1: body 0.64 |
 
 ### 3.1 Sunny, the lead
 
@@ -170,15 +176,16 @@ preset Sunny is a different, seed-made design (section 6, question 1).
 * **Silhouette:** two tall upright bunny ears, a messy HONEY fringe between them, a hood at the back of the neck, a
   plain average body. The plainest shape in the cast, on purpose: Sunny is the one who notices.
 * **Proportions:** average body, height 8; the reference for everyone else. Ears one head tall.
-* **Colours:** fur HONEY, muzzle patch BONE, inner ears from the pastel pink ramp, tail WHITE. Eyes TEAL. Hoodie MINT
-  with a WHITE drawstring pair. Pants NAVY. Sneakers WHITE.
+* **Colours:** fur HONEY, muzzle patch BONE, inner ears from the pastel pink ramp, tail BONE (the game draws a
+  bunny tail in the second fur colour when the look has a fur marking, `core/src/portrait_body.c:1337-1338`). Eyes
+  TEAL. Hoodie MINT with a WHITE drawstring pair. Pants NAVY. Sneakers WHITE.
 * **Eyes and mouth:** round eyes with a TEAL iris and two highlights; thin brows; a black button nose; a closed
   flat mouth at rest; blush.
 * **Outfit:** the MINT travel hoodie, hood down; NAVY pants; WHITE sneakers.
 * **Identifier:** the MINT hoodie on HONEY fur. The packed suitcase is the prop.
 * **Pose and motion:** stands perfectly still, ears up, paws at the sides, suitcase in one paw. Acts with ears,
-  eyes, posture and timing. Plush squash up to 34%; the ears lag the head by 2 frames. "Opens their mouth over 8
-  frames, nothing comes, closes it over 13."
+  eyes, posture and timing. Plush squash up to 34%; the ears lag the head by 2 frames. At the freeze: "Sunny opens
+  their mouth. Nothing comes. ... Sunny closes it." (`docs/show/PILOT_BEATSHEET.md:622`; shot `a4s05`).
 
 **Never change.** HONEY fur, the MINT hoodie, TEAL eyes. Sunny never speaks and is never seen hurt. Sunny's silence
 is never a yes. No costume cue that would settle the pronoun question (section 6, question 2).
@@ -220,19 +227,21 @@ shell cap as a hatchling prop for episode 101; add Impkin's small devil tail wit
   tiny body; Mr. Flops under one arm.
 * **Proportions:** a child: about 1.8 heads tall. The head is as big as Sunny's; the body is 0.6 of Sunny's. Age
   reads from that shape, not from size alone.
-* **Colours:** fur WHITE, ear tips BUBBLEGUM. Eyes SKY, the biggest in the cast (size 14). Freckles and blush.
+* **Colours:** fur WHITE, ear tips BUBBLEGUM. Eyes SKY, size 14 (the biggest in the cast with Mascotty's costume
+  eyes, also 14). Freckles and blush.
   Overalls TANGERINE (the hi-vis patrol bib), cap TANGERINE, sneakers LEMON.
 * **Eyes and mouth:** anime eyes with a SKY iris and two big highlights; worried brows; a button nose; a pout at rest.
 * **Outfit:** TANGERINE overalls with the patrol badge on the bib; the cap; LEMON sneakers.
 * **Identifier:** the TANGERINE patrol cap.
 * **Mr. Flops:** a WHITE toy bunny, one ear up and one folded down, a BUBBLEGUM nose and inner ear, two JET dot eyes,
-  a stitched smile (`show/art/gen/props.py:401-420`). Pip carries him; he is never an accessory part.
-* **Pose and motion:** Mr. Flops held tight with both arms, chin up, brave. The floppiest character: 34% squash,
-  ears lag 2 frames, Mr. Flops 3. At the firework Pip stands three steps back, then one more for Mr. Flops.
+  no mouth (`show/art/gen/props.py:399-420`). Pip carries him; he is never an accessory part.
+* **Pose and motion:** Mr. Flops held tight with both arms, chin up, brave. Plush squash 34% (the top of the cast's
+  plush range, as for Sunny, Fuzz and Hattie), ears lag 2 frames, Mr. Flops 3. At the firework Pip stands three steps
+  back, then one more for Mr. Flops (`docs/show/PILOT_BEATSHEET.md:672`).
 
 **Never change.** Pip is a child in every scene. Friendship and courage only. Never in reach of the possessed,
 never armed, never in an innuendo or gore scene (the filter stays on). No adult parts: no makeup, no adult tops,
-heels, chains or masks (the show's `kid_problems()` list, `show/tools/showtk/art/cast/lookdata.py:640-673`).
+heels, chains or gas masks (the show's `kid_problems()` list, `show/tools/showtk/art/cast/lookdata.py:640-673`).
 Pronoun: they.
 
 **Fix in the rig** (`sk_pip` in `pilot_proof/rig.c`): outfit SKY to TANGERINE overalls; add the cap; the LEMON sash goes, and
@@ -265,18 +274,21 @@ CHOCOLATE; happy-arc eyes at rest; elder proportions and silver-white curls. Ret
 
 ### 3.5 Mayor Giggs
 
-**Game look.** Roster 0, a turkey (`core/data/roster/hillvile_000.txt:24-35`). The owner made the turkey canon in
+**Game look.** Roster 0, a turkey (`core/data/roster/hillvile_000.txt:25-36`). The owner made the turkey canon in
 the game too (`docs/design/held/OWNER_DECISIONS.md:17`). The show's own `look:mayor` is stale: it is an owlkin with
-a "turkey signature" that the game draws as a bearded owl. Use roster 0.
+a "turkey signature" that the game draws as a bearded owl, and it keeps older SILVER tufts and a GRAPE band
+(`show/series/looks/cast.shw:56-67`). Use roster 0.
 
 * **Silhouette:** a tall, crooked LAVENDER top hat on a long bare neck; WHITE feather tufts out at both sides; a
   feather fan behind; long legs on clawed feet. The tallest shape in town.
 * **Proportions:** lanky (body 1.32 of Sunny's), narrow shoulders, a long neck.
-* **Colours:** bare head and neck SKIN_PEACH; snood and wattle CHERRY; beak TANGERINE; eyes SKY; tufts WHITE. Top hat
-  LAVENDER with a MAGENTA band. Suit TEAL with lapels and tails; bow tie MAGENTA; pants CHARCOAL; feet TANGERINE. Fan
-  in bronze feather tones (CARAMEL, CHOCOLATE, RUST).
+* **Colours:** bare head and neck SKIN_PEACH; snood and wattle CHERRY; beak TANGERINE above and HONEY below; eyes SKY;
+  tufts WHITE. Top hat LAVENDER with a MAGENTA band. Suit TEAL with lapels and tails; bow tie MAGENTA; pants CHARCOAL;
+  feet TANGERINE. Fan feathers RUST and CHOCOLATE with BONE tips (`core/src/portrait_turkey.c:170-172`, 428-429; the
+  rig's fan adds CARAMEL).
 * **Eyes and mouth:** bulging round eyes with small pupils and a SKY iris; a goofy beak grin.
-* **Outfit:** the TEAL tail coat, the MAGENTA bow tie; the JUDGE rosette on the bow tie and the clipboard are props.
+* **Outfit:** the TEAL tail coat, the MAGENTA bow tie; the JUDGE rosette on his lapel and the clipboard are props
+  (`show/series/looks/cast.shw:43`).
 * **Identifier:** the crooked LAVENDER top hat.
 * **Pose and motion:** chest out, one arm up for a speech, clipboard to his chest; "Hee. Hee."; theatrical panic.
   The wattle, snood, tufts and fan wobble on their own clock; the hat lags 2 frames on takes; a freeze stops them.
@@ -405,7 +417,8 @@ teddy as a prop).
 
 **Game look.** `look:mascotty` = roster 106 wearing the town's mascot costume head.
 
-* **Silhouette:** the biggest head in town (size 15) with very tall PEACH ears, on a round body.
+* **Silhouette:** a huge head (size 15, the top of the slider; only Pip matches it in the cast) with very tall PEACH
+  ears, on a round body.
 * **Proportions:** her own: the head is a costume, so the body below is a normal round adult's.
 * **Colours:** costume PEACH; eyes COBALT (wide, felt); nose a big black button; cheek hearts LEMON; freckles;
   overalls ROSE with WHITE stripes; clogs WHITE.
@@ -415,7 +428,9 @@ teddy as a prop).
   very slowly (6-frame phases), only to someone who stood still. Lit by a cool light from nowhere. At most one
   Mascotty beat per act.
 
-**Never change.** She never takes the head off. She is a mystery, never a threat to a child.
+**Never change.** The head stays on until the canon finale beat at the end of season 3, where it comes off
+(`docs/show/PILOT_TREATMENT.md:230`, `docs/show/SERIES_OVERVIEW.md:668`). She is a mystery, never a threat to a
+child.
 
 **Fix in the rig** (`sk_mascotty` in `pilot_proof/rig.c`): WHITE plastic to a PEACH plush costume (soft shading, one seam);
 SKY suit to ROSE striped overalls; black eyes to COBALT felt eyes; add the cheek hearts and the button nose; keep
@@ -428,12 +443,15 @@ tribute to a death-obsessed artist. Silver skull casing on a steel frame, hinged
 and the ribcage is a six-bar xylophone." The owner made this canon (`OWNER_DECISIONS.md:17`). The prose that calls
 him a skeleton is older.
 
-* **Silhouette:** a SILVER skull head with a BRASS wind-up crank on one side; a bare ribcage of six bars; a bow tie;
-  pants and boots.
+* **Silhouette:** a SILVER skull head with a wind-up crank on one side (a steel shaft and a HONEY handle,
+  `core/src/portrait_head.c:593-603`); a bare ribcage of xylophone bars (six in the canon text); a bow tie; pants and
+  boots.
 * **Proportions:** average body, a little shorter than Sunny (0.94).
 * **Colours:** skull casing SILVER with steel bolts and a riveted forehead plate; eye-lights CHARTREUSE in hollow
-  sockets; piano-key teeth; lipstick and blush ROSE, a beauty mark. Ribs, top to bottom: ROSE, TANGERINE, LEMON,
-  MINT, SKY, LAVENDER. Bow tie ROSE. Pants HONEY. Boots WHITE.
+  sockets; piano-key teeth (`portrait_head.c:404-406`); lipstick CHERRY (`portrait_head.c:1650-1651`), blush from the
+  pastel pink ramp, a beauty mark, sparkles. Ribs, from the top, in the game's six paints: CHERRY, TANGERINE, LEMON,
+  LIME, SKY, GRAPE (`core/src/portrait_body.c:1081-1100`; the game draws five bars in the figure, CHERRY to SKY, four
+  in the bust and three in the chibi). Bow tie ROSE. Pants HONEY. Boots WHITE.
 * **Eyes and mouth:** small CHARTREUSE lights in dark sockets; a hinged jaw that clacks.
 * **Identifier:** the crank on the skull; the rib xylophone.
 * **Pose and motion:** mallets up, playing his own ribs: "Clack clack!". Hardware squash, 18%; the ribs clack on
@@ -441,15 +459,17 @@ him a skeleton is older.
 
 **Never change.** Possession is a state, never a different look. The host always comes home whole.
 
-**Fix in the rig** (`bones_draw`, `pilot_proof/cast.c:104`): keep the rib mechanics; BONE to SILVER plating with
-gloss; add the crank, the bolts, the jaw hinge and the CHARTREUSE eye-lights; remove the band top hat (not in the
-game); bow tie CHERRY to ROSE; add HONEY pants and WHITE boots; restyle him to the cast's outline and shading.
+**Fix in the rig** (`bones_draw`, `pilot_proof/cast.c:104`): keep the rib mechanics, but colour the bars in the
+game's paints (the rig's ROSE, TANGERINE, LEMON, MINT, SKY, LAVENDER become CHERRY, TANGERINE, LEMON, LIME, SKY,
+GRAPE); BONE to SILVER plating with gloss; add the crank, the bolts, the jaw hinge and the CHARTREUSE eye-lights;
+remove the band top hat (not in the game); bow tie CHERRY to ROSE; add HONEY pants and WHITE boots; restyle him to
+the cast's outline and shading.
 
 ### 3.14 The rest of episode 101
 
 | who | game model | design for the show | never change |
 |---|---|---|---|
-| Grampy Bean (`grampy`) | roster 88, a human ELDER | UMBER skin, a bald dome, ONE droopy CARAMEL eye, a SILVER full beard, a FOREST sweater vest with HONEY plaid, a BONE bow tie, BONE pants and slippers. Main-title pop-in only; no lines in 101 | one eye; the beard; an elder |
+| Grampy Bean (`grampy`) | roster 88, a human ELDER | UMBER skin, a bald dome, ONE droopy CARAMEL eye, a SILVER full beard, a FOREST sweater vest with HONEY plaid, a BONE bow tie, BONE pants and slippers. The main-title pop-in, and a background chibi in the stampede shot `a2_20` (`show/ep101/shots/a2.shw:250`); no lines in 101 | one eye; the beard; an elder |
 | Rivet (`rivet`, masked) | roster 13 with a welding helmet and gas mask | TANGERINE imp skin, a CHARCOAL welding helmet over a CHARCOAL gas mask, NAVY overalls, CHARCOAL combat boots, a devil tail, nub horns, sparks | her face is never shown before episode 108 |
 | Clinker (`clinker`) | roster 753, a skeleton gate labourer | heard, never seen in 101; on screen only "it" or "something" | not drawn in 101 |
 | GURGLE (`gurgle`) | a voice | Grumbleguts' belly, heard through the sealed gate; caption box only | not drawn |
@@ -474,7 +494,8 @@ Picture: `show/build/cast_models/gap/sheets/crowd_today_vs_roster.png`.
 ### 4.1 How a shot picks its crowd
 
 1. **The side of the Wall.** Hillvile crowds come from ids 0 to 499, Hellvile crowds from 500 to 999. The two sides
-   mix only when the story brings them together.
+   mix only when the story brings them together. In any shot that shows the Wall face-on, Hillvile is screen left and
+   Hellvile screen right (`docs/show/GAG_BIBLE.md:1013`, `docs/show/SERIES_OVERVIEW.md:166`).
 2. **The place.** Start from the place's pool: the roster's archetype groups (the `archetype` field of
    `show/build/cast_models/roster.json`; 193 groups). Examples:
    * the bake tent: bakery, cafe, candy, grannies, judges;
@@ -504,7 +525,8 @@ For a crowd of n people on screen at once:
   bunnies). The show's own `giggle_adults` set (40 people, 20 species) passes; the pilot's title crowd (40 people, 4
   kinds) does not.
 * **Life stages:** a grown-up crowd holds adults and elders only, with at least one elder in every ten. Families
-  follow section 4.4.
+  follow section 4.4. None of the show's five grown-up crowd sets holds an elder today (`giggle_adults` has 0 of 40):
+  add elders when they are next edited.
 * **Bodies:** at least three body types in any eight neighbours. Two neighbours never share both body type and
   height.
 * **Colours:** two neighbours never share a top colour or a fur colour. At most two of one hat in any eight
@@ -580,7 +602,8 @@ from the survey's chibi test), then reviewed by hand; every swap is listed in th
 | 477 Grizzle Gil | Human, elder | TAN skin; LEMON helmet, FOREST leather jacket, full beard | Retired Hero |
 | 483 Granny Purl | Bearkin, elder | MINT fur; LAVENDER sweater, glasses, butterfly wings | Retired Knitter |
 
-Hillvile: 19 species, 7 elders, 9 body types, 26 furs and skins, 7 of the 8 human skin tones.
+Hillvile: 19 species, 7 elders, 9 body types, 26 furs and skins. The seven humans wear 7 of the 8 natural skin tones,
+and the two cherubs the eighth (PEACH).
 
 **Hellvile (40)**
 
@@ -606,17 +629,17 @@ Hillvile: 19 species, 7 elders, 9 body types, 26 furs and skins, 7 of the 8 huma
 | 601 Nightwing | Batling | VAPE_PURPLE fur; JET headphones, MAGENTA crop top, sunglasses, bat wings | Club Promoter |
 | 602 Brutus | Hellhound | RUST fur; HELLFIRE skull cap, RUST leather jacket, chains | Hellhound Bouncer |
 | 616 Wormwood | Imp | ROSE skin; GRAPE party hat, SLIME t-shirt, nub horns, tiny bat wings | Worm Gummy Chef |
-| 635 Blazeguard | Hellhound | CHARCOAL fur; horned helmet, CHARCOAL plate armour, flame wings | Vapor Knight |
-| 637 Towzer | Imp | ROSE skin; TANGERINE traffic cone, TANGERINE leather jacket, sunglasses, bat wings | Tow Truck Imp |
+| 635 Blazeguard | Hellhound | CHARCOAL fur; CHARCOAL horned helmet, CHARCOAL plate armour, devil horns, flame wings | Vapor Knight |
+| 637 Towzer | Imp | ROSE skin; TANGERINE traffic cone, TANGERINE leather jacket, sunglasses, devil horns, bat wings, full beard | Tow Truck Imp |
 | 674 Grandmummy | Mummy, elder | WHITE wraps; WHITE witch hat, GRAPE cloak, bandages | Crypt Granny |
 | 721 Bonesworth | Skeleton, elder | WHITE; FOREST sweater | Retiree |
-| 737 Spoilio | Imp | HELLFIRE skin; WHITE top hat, NAVY cloak, monocle, tall devil horns, handlebar moustache | Spoiler |
+| 737 Spoilio | Imp | HELLFIRE skin; WHITE top hat, NAVY cloak, monocle, tall devil horns, tiny bat wings, handlebar moustache | Spoiler |
 | 742 Eyeballer | Cacoblob | TANGERINE; WHITE cap, ROSE suit, many horns | Cacoblob Bookie |
 | 750 Ramsey | Sheepkin | CHARCOAL wool; WHITE beanie, JET leather jacket, nose ring | Black Sheep |
 | 758 Crushbot | Robot | SILVER plating; JET horned helmet, devil horns, mech wings, full beard | Doom Bot |
 | 768 Barnaby | Raccoonkin | CARAMEL fur; BONE bandana, BLOOD t-shirt, earrings, moustache | Sulfur Pirate |
 | 776 Mother Rot | Ghoul, elder | MINT skin; FOREST sweater, glasses | Bone Soup Cook |
-| 797 Muzzle | Hellhound | CHOCOLATE fur; CHARCOAL skull cap, CHARCOAL leather jacket, chains, devil horns | Doorhound |
+| 797 Muzzle | Hellhound | CHOCOLATE fur; CHARCOAL skull cap, CHARCOAL leather jacket, chains, devil horns, tiny bat wings | Doorhound |
 | 848 Bloodbank | Batling | LAVENDER fur; JET lab coat, mask, goat horns, bat wings | Blood Bank Bat |
 | 884 Binbin | Raccoonkin | CHARCOAL fur; NAVY bandana, LEMON hoodie | Lookout |
 | 902 Nightshift | Owlkin | CHOCOLATE feathers; NAVY sweater, glasses | Night Shift Guard |
@@ -631,7 +654,10 @@ Hellvile: 20 species, 5 elders, 10 body types, 26 furs and skins.
 
 Kept out of random crowds, on purpose: 53 Pirouette and 54 Pomelina (Pip's household: only beside Pip, as family),
 150 Bixby Maple (the Deputy Mayor), 374 Dr. Hollow (the other ghoul doctor: never mistaken for Dr. Bloom), 999 Lord
-Vapula (a boss), Rivet's family (595, 596, 598), and every named and Season 1 character.
+Vapula (a boss), Rivet's family (595 Anvil, 596 Sprocket, 598 Nana Clank; her little sibling 597 Bolt is a child
+and is out by section 4.4), and every named and Season 1 character. The show's crowd sets do not follow this yet:
+`giggle_adults` holds 53 and 374 (`show/series/looks/crowds.shw:23-24`) and `plaza_dawn` holds 53 (`crowds.shw:30`).
+Swap them out when those sets are next edited.
 
 ### 4.4 Children in crowds
 
@@ -642,10 +668,13 @@ Vapula (a boss), Rivet's family (595, 596, 598), and every named and Season 1 ch
   Campfire, 174 Ringlet, 192 Cubby, 207 Puffling, 217 Peanut, 247 Badgeworth, 293 Smores, 301 Trail Mix, 326 Scamper,
   364 Pippa Pop, 400 Dandy Lion, 406 Tadpole, 433 Mimsy, 439 Bunbury Jr, 453 Knotty, 473 Puddlejump, 702
   Knucklehead, 765 Snitchet, 928 Sparky Jr, 945 Grrrtrude. The other 23 stay out until a show look fixes the part
-  that fails. The check is never relaxed.
+  that fails. The check is never relaxed. Of the 20 teens only 11 Freckles passes the same check: 4 fail on height or
+  body type alone (25, 40, 93, 262) and 15 wear an adult-coded part (eyeliner, chains, earrings, lipstick, lashes,
+  platforms). Under this rule a teen, like a child, needs a show look that passes before a crowd casts them.
 * **Where.** The daycare (the vetted set `lulla_kids`), and daytime family scenes at the fair, the park and the
-  parade, beside their own household's adults (the `household` field). Ready pairs: 207 Puffling with 204 Pa Puff
-  and 205 Ma Puff; 433 Mimsy with 435 Gingham and 434 Twopence; 18 Button Nose with 19 Tuck-In and 20 Hugsley; 192
+  parade, beside their own household's adults (the FAMILY lines of `core/data/roster/edges.txt`; the survey's
+  `household` field). Ready pairs: 207 Puffling with 204 Pa Puff and 205 Ma Puff (their other child, 206 Puff Jr,
+  fails the check and stays out); 433 Mimsy with 435 Gingham and 434 Twopence; 18 Button Nose with 19 Tuck-In and 20 Hugsley; 192
   Cubby with 193 Hammerbelle and 194 Kneady Paws; 364 Pippa Pop with 363 Frappella and 365 Matcha Mimi.
 * **The daycare shot.** Shot `a1_07a` makes its eleven daycare children with the random generator
   (`show/ep101/shots/a1.shw:268`). Cast them from `kset lulla_kids` instead.
@@ -653,7 +682,8 @@ Vapula (a boss), Rivet's family (595, 596, 598), and every named and Season 1 ch
   never in a possession or fog shot, never in the far-side silhouettes, never near an innuendo beat, and never a
   recurring face in a grown-up crowd. The filter stays on while a child is in frame.
 * **Teens** are minors too. In episode 101 they appear only with their families.
-* **Hellvile's children** (the imp brats and hellpups) are children too. Episode 101 does not show them.
+* **Hellvile's children** (the imp brats and hellpups) are children too. Episode 101 shows none of them; the six
+  storybook imps and the young imp are the flashback's own child looks, under the same rules.
 * **In the rig,** a child has child proportions (section 3.0) and child parts only.
 
 ### 4.5 Hellvile as people
