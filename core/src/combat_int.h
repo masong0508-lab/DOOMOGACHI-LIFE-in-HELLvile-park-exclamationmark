@@ -186,10 +186,11 @@ typedef struct ActorWalkFit {
     int floor[2];
     uint8_t fits[2], next;
 } ActorWalkFit;
-#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* Defined in the GBA and native hit-check core. Host test translation
+ * units use HOST_CFLAGS without DOOMO_HITCHECK, so expose the declaration
+ * here even though other production ports do not call it. */
 int actor_walk_fits(ActorWalkFit *cache, fix16 x, fix16 y, int r,
                     int z, int h, int step, int *fl);
-#endif
 /* Line of sight between two points (world fix16, z world units). */
 int  cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1);
 /* Trace a ray against the world only; returns the distance (fix16) and
