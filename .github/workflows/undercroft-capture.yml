@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - name: Check out the exact benchmarked game revision
+      - name: Check out the benchmarked game revision
         uses: actions/checkout@v4
         with:
           ref: ac485a3455bd9c1ad319f1637fa811f464e239f5
@@ -22,62 +22,187 @@ jobs:
         with:
           path: ~/apt-debs/*.deb
           key: apt-gba-${{ runner.os }}-noble-v1
-      - name: Install GBA toolchain and mGBA
+      - name: Install toolchain and emulator
         env:
           APT_DEBS: /home/runner/apt-debs
         run: |
           sh tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
           command -v ffmpeg >/dev/null || sh tools/ci_apt.sh ffmpeg
-      - name: Build actual game ROM and emulator harness
+      - name: Build the original game ROM
+        run: make -C gba -j"$(nproc)"
+      - name: Add capture-only telemetry and input steering to the host harness
         run: |
-          make -C gba -j"$(nproc)"
+          mkdir -p capture/manual capture/demo capture/out
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('gba/harness/harness.c')
+          s = p.read_text()
+          marker = '        } else if (!strcmp(argv[0], "frames") && argc >= 2) {'
+          assert s.count(marker) == 1
+          # This code runs only on the host. The game ROM and its renderer,
+          # enemy behaviour and health/ammo are not patched or written.
+          block = r'''
+                  } else if (!strcmp(argv[0], "captureact") && argc == 5) {
+                      unsigned n = (unsigned)strtoul(argv[1], NULL, 10);
+                      uint32_t player = (uint32_t)strtoul(argv[2], NULL, 0);
+                      uint32_t stats = (uint32_t)strtoul(argv[3], NULL, 0);
+                      int manual = atoi(argv[4]), phase = 0;
+                      unsigned i;
+                      for (i = 0; i < n && !failed; ++i) {
+                          if (manual) {
+                              int x = ((int32_t)core->busRead32(core, player)) >> 16;
+                              int y = ((int32_t)core->busRead32(core, player + 4)) >> 16;
+                              int a = core->busRead16(core, player + 16) & 4095;
+                              int err;
+                              keys = 0;
+                              if (phase == 0 && y >= 7 * 64 + 32) phase = 1;
+                              if (phase == 1 && x >= 7 * 64 + 32) phase = 2;
+                              if (phase < 2) {
+                                  int target = phase == 0 ? 1024 : 0;
+                                  err = ((target - a + 2048) & 4095) - 2048;
+                                  if (err > 40) keys |= button_bits("RIGHT");
+                                  else if (err < -40) keys |= button_bits("LEFT");
+                                  if (err > -100 && err < 100) keys |= button_bits("UP");
+                              } else {
+                                  /* Normal Classic controls: aim/lock with R,
+                                   * repeatedly press A, advance toward enemies.
+                                   * Pause movement periodically to let aim settle. */
+                                  keys = button_bits("R");
+                                  if (i % 24 < 12) keys |= button_bits("UP");
+                                  if (i % 12 < 6) keys |= button_bits("A");
+                              }
+                          }
+                          run_frame();
+                          {
+                              char name[32];
+                              snprintf(name, sizeof(name), "frame-%05u", i);
+                              shot(name);
+                          }
+                          /* DoomoCombatStats uses u16 counters and u32 ticks;
+                           * DoomoPlayerState begins with four fix16 values,
+                           * angle, pitch and hp. Only read emulated memory. */
+                          printf("CAP %u %u %u %u %u %d %u %d %d %u\n", i,
+                              core->busRead16(core, stats + 12),
+                              core->busRead16(core, stats + 14),
+                              core->busRead16(core, stats),
+                              core->busRead16(core, stats + 18),
+                              (int)(int16_t)core->busRead16(core, player + 20),
+                              core->busRead32(core, stats + 20),
+                              ((int32_t)core->busRead32(core, player)) >> 16,
+                              ((int32_t)core->busRead32(core, player + 4)) >> 16,
+                              core->busRead16(core, player + 16));
+                      }
+                      keys = 0;
+          '''
+          s = s.replace(marker, block + marker, 1)
+          p.write_text(s)
+          PY
           make -C gba harness
-      - name: Record consecutive emulator video refreshes
+          arm-none-eabi-nm -n gba/build/doomogachi.elf > capture/symbols.txt
+      - name: Record active combat in the actual Undercroft level
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p capture/frames capture/out
-          python3 - <<'PY'
-          from pathlib import Path
-          census = Path('gba/harness/scripts/3d_census.txt').read_text().splitlines()
-          starts = [i for i, line in enumerate(census) if line == 'push BREACH 8']
-          assert len(starts) == 2
-          for mode, start in enumerate(starts[:1]):
-              end = census.index('fps start', start)
-              # Use the original measured route's setup, seed and quality.
-              script = ['wait 40', 'expect-log doomo: init', 'sync on 61',
-                        'opt 63 0', 'seed 1', 'scene TITLE', 'wait 2']
-              script += census[start:end]
-              # Release the tick hold. Each shot below is after exactly one
-              # video refresh, including repeated frames from slower draws.
-              script += ['sync off', 'fps start']
-              n = mode * 420
-              for button, count in [('UP', 260), ('RIGHT', 60), ('UP', 100)]:
-                  script.append('down ' + button)
-                  for _ in range(count):
-                      script += ['frames 1', f'shot frame-{n:04d}']
-                      n += 1
-                  script.append('release ' + button)
-              script += ['fps capture']
-              Path(f'capture/camera-{mode}.txt').write_text('\n'.join(script) + '\n')
-          PY
-          for camera in 0; do
-            gba/build/harness gba/build/doomogachi.gba --script "capture/camera-$camera.txt" --shots "$PWD/capture/frames" --scale 1 --quiet | tee "capture/out/camera-$camera.log"
+          player=$(awk '$3=="doomo_player" {print "0x"$1}' capture/symbols.txt)
+          stats=$(awk '$3=="combat_st" {print "0x"$1}' capture/symbols.txt)
+          test -n "$player" && test -n "$stats"
+          # Reproduce the first-person opening from the successful capture.
+          cat > capture/manual.txt <<EOF
+          wait 40
+          expect-log doomo: init
+          sync on 61
+          opt 63 0
+          opt 12 0
+          opt 16 1
+          seed 1
+          scene TITLE
+          wait 2
+          push BREACH 8
+          wait 40
+          expect-scene BREACH
+          press A
+          wait 14
+          press A
+          wait 12
+          expect-text Find the exit!
+          sync off
+          fps start
+          captureact 1800 $player $stats 1
+          fps manual combat
+          EOF
+          # The built-in demo plays the unmodified game with the normal
+          # enemies, combat, movement and effects, but demo ammo.
+          cat > capture/demo.txt <<EOF
+          wait 40
+          expect-log doomo: init
+          sync on 61
+          opt 63 0
+          seed 1
+          scene TITLE
+          wait 2
+          push BREACH 4104
+          wait 100
+          expect-scene BREACH
+          sync off
+          fps start
+          captureact 2400 $player $stats 0
+          fps demo combat
+          EOF
+          for mode in manual demo; do
+            gba/build/harness gba/build/doomogachi.gba --script "capture/$mode.txt" --shots "$PWD/capture/$mode" --scale 1 --quiet > "capture/out/$mode.log" 2>&1 || echo "$mode route did not finish"
+            grep -E 'harness: (fps|command)|expected text|HANG' "capture/out/$mode.log" | tail -15 || true
           done
-          test "$(find capture/frames -name 'frame-*.png' | wc -l)" -eq 420
-          ffmpeg -hide_banner -loglevel error -y -framerate 16777216/280896 -start_number 0 -i capture/frames/frame-%04d.png -vf scale=720:480:flags=neighbor -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -movflags +faststart capture/out/Undercroft-GBA.mp4
-          ffprobe -v error -show_format -show_streams capture/out/Undercroft-GBA.mp4 > capture/out/video-metadata.txt
-          {
-            echo 'Actual mGBA output; first-person; Balanced mode.'
-            echo 'Video only (no audio); nearest-neighbor scale from 240x160.'
-            echo 'Source revision:'
-            git rev-parse HEAD
-            sha256sum gba/build/doomogachi.gba capture/out/Undercroft-GBA.mp4
-          } > capture/out/provenance.txt
-      - name: Upload gameplay clip and capture provenance
+          python3 - <<'PY'
+          import pathlib, json, subprocess
+          root = pathlib.Path('capture')
+          candidates = []
+          for mode in ('manual', 'demo'):
+              log = root / 'out' / (mode + '.log')
+              rows = [tuple(map(int, l.split()[1:])) for l in log.read_text().splitlines() if l.startswith('CAP ')]
+              if len(rows) < 240: continue
+              # Pick an uninterrupted, living 12-second window with real
+              # hits, preferring kills, then shots. Never label idle footage combat.
+              best = None
+              for length in (720, 600, 480, 360, 240):
+                  if len(rows) <= length: continue
+                  for i in range(0, len(rows)-length, 6):
+                      a,b = rows[i], rows[i+length-1]
+                      if a[5] <= 0 or b[5] <= 0 or b[6]-a[6] < length//4: continue
+                      if b[0]-a[0] != length-1: continue
+                      shots, hits, kills, damage = (b[k]-a[k] for k in range(1,5))
+                      if hits < 1 or shots < 1 or kills < 0 or damage < 0: continue
+                      score = kills*100 + hits*8 + min(shots,40) + min(damage,30)/10 + length/720
+                      c = (score, mode, i, length, shots, hits, kills, damage)
+                      if best is None or c[0] > best[0]: best = c
+                  if best is not None and best[6] >= 1: break
+              if best: candidates.append(best)
+          assert candidates, 'No actual enemy hits recorded; refusing to publish a walking-only clip.'
+          # Prefer real button-controlled play on a tie.
+          score, mode, i, length, shots, hits, kills, damage = max(candidates, key=lambda c:(c[0],c[1]=='manual'))
+          out = root / 'out' / 'Undercroft-combat-GBA.mp4'
+          subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate','16777216/280896',
+                          '-start_number',str(i),'-i',str(root/mode/'frame-%05d.png'),
+                          '-frames:v',str(length),'-vf','scale=720:480:flags=neighbor',
+                          '-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',str(out)],check=True)
+          info = {'route':mode,'start_frame':i,'frames':length,'shots':shots,'enemy_hits':hits,'kills':kills,'damage_taken':damage,'audio':'none','source':'ac485a3455bd9c1ad319f1637fa811f464e239f5','capture':'consecutive real mGBA frames, no game-state writes or interpolation'}
+          (root/'out'/'combat-evidence.json').write_text(json.dumps(info,indent=2)+'\n')
+          print(json.dumps(info,indent=2))
+          PY
+          ffprobe -v error -show_format -show_streams capture/out/Undercroft-combat-GBA.mp4 > capture/out/video-metadata.txt
+          sha256sum gba/build/doomogachi.gba capture/out/Undercroft-combat-GBA.mp4 > capture/out/sha256.txt
+      - name: Upload the combat video and verification
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: undercroft-gba-gameplay
+          name: undercroft-gba-combat
           path: capture/out/
           if-no-files-found: error
+          retention-days: 14
+      - name: Preserve the exact ROM for follow-up captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: undercroft-capture-rom
+          path: gba/build/doomogachi.gba
+          if-no-files-found: ignore
           retention-days: 14
