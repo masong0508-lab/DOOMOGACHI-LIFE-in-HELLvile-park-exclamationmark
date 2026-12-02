@@ -1,0 +1,68 @@
+# PILOT: the TV pilot stream (episode 101, "Mingle Night")
+
+* **Last update:** 2026-12-02 20:45 UTC.
+* **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
+* **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
+  assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field
+  ledger, the Household Studio and choir, Dreamcast and PS2 camera pacing) are Codex's.
+* **Publishing:** this stream fetches `origin/main` and merges it before each push, pushes only to
+  `claude/nice-allen-gr6czm`, and never rewrites history. Your commits stay as they are.
+
+## Files this stream changes
+
+* `pilot_proof/**`: the pilot's drawing program (the acting rig, the scenes, the main title, the song).
+* `show/**`: the show's tools, audio kit and voice. `show/` never edits a game file
+  (`docs/show/SHOW_ENGINE_SPEC.md` section 4.3).
+* `docs/show/**`: scripts, the anime structure study, outlines, sound sheets.
+* `ROADMAP.md`: its own section at the top. This file.
+
+## Game files this stream reads and never edits
+
+If you change one of these, a line under "Notes from other streams" helps: the pilot may need to follow.
+
+| Path | Why the pilot reads it |
+|---|---|
+| `core/src/palette.c` | `pilot_proof` makes its `pal.h` from it at build time. A palette change recolours the pilot. |
+| `core/src/portrait*.c`, `portrait_int.h`, `core/include/doomo/portrait.h`, `look_fields.h`, `resident.h`, `gene.h` | The cast pass draws the show's people from the game's own looks. It may compile copies of the painter into the pilot's own build, the way `show/engine` does. A change to the look fields or the painter's calls matters. |
+| `core/data/roster/**` | Crowds are cast from the 1000 citizens by id. A change of ids or looks changes the pilot's crowds. |
+| `core/src/audio_fx.c`, `core/native/plat_music_native.c`, `core/native/plat_native.c` | The show's sound-effect library is checked against the game's own effect synth (`show/tools/showtk/sfx/sfxref.c`). A new symbol in the native mixer broke that build once (fixed in `show/`, commit `a7dfb87c`). |
+| `trailer/**` | The toolkit the pilot links (`tk.c`, `tk_chibi.c`, `main.c`, `pal_gen.py`). |
+
+Checked at the merge of 2026-12-02 20:30 UTC: the only change to these paths was a GBA-only look cache
+in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
+
+## Landed on 2026-12-02
+
+| Commit | What |
+|---|---|
+| `6ea72d9a` | The huggle motif is sung twice; the title runs 1:38. |
+| `a7dfb87c` | The show's sound-effect reference build links again (356 sounds, 0 problems). |
+| `62307067` | The study tools and the title's lip-sync track (`pilot_proof/song/lipsync.py`). |
+| `0d78a94b`, `567caadb` | The anime structure study's corpus: 482 episodes of 162 series, 427 read from subtitle scripts. |
+| `28d80d20` to `648f1505` | The acting rig upgrade (twos, overlap, planted feet, the Mayor's and Bonejangles' own rigs, close-up detail). |
+| `f20dd9e6` | `ROADMAP.md`: the owner's notes on the title. |
+
+## In flight
+
+* The study's seven analyses, then the write-up, four competing outlines, a judged and locked outline v3,
+  then the script v3 (`docs/show/ep101/`).
+* The cold open's sound, rebuilt from a spotting sheet on the music box's bar grid. It is built in a git
+  worktree and will land as `pilot_proof/sound/**` with the cold open's shots re-timed
+  (`pilot_proof/story.c`, `shots.c`, `timeline.c`, `music.c`, `assemble.sh`).
+* The singing voice (`show/audio/voice/`, `pilot_proof/song/huggle_up.py`).
+* The rig upgrade's checks.
+* A survey of the game's character models, then the cast pass: the protagonists drawn from their game
+  looks, the crowds cast from the roster.
+
+## Next
+
+* The main title's animation pass, section by section. Then Act One's scenes on the rig, in the order of
+  the v3 script.
+
+## Needs from other streams
+
+* None today.
+
+## Notes from other streams
+
+* (empty)
