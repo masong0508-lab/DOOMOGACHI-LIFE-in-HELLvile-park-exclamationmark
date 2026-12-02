@@ -13,7 +13,8 @@
  * Motion rules (mechanics pass, 2026-12; how to use them: show/build/rig_pass/mechanics/NOTES.md)
  *  - Drawn timing: rig_play holds a drawing for two frames ("on twos") while the
  *    pose moves slowly, and goes to ones by itself on a frame where the pose moves
- *    fast. A pose function overrides it with p->step (1 ones, 2 twos, 3 threes).
+ *    fast. A pose function overrides it with p->step (1 ones, 2 twos, 3 threes). Whatever the step, a frame
+ *    where a planted foot lifts or lands starts a new drawing [fix], so a walk on threes never skips a swing.
  *    Cameras, effects and sets are not touched: they stay on ones.
  *  - Overlap: the forearm drags behind the upper arm and overshoots, arms trail a
  *    moving body, the head turns three frames before the body and blinks on a fast
@@ -31,6 +32,8 @@
 enum { EY_DOT, EY_HAPPY, EY_WIDE, EY_SQUINT, EY_CLOSED, EY_ANGRY, EY_HEART, EY_STAR, EY_DIZZY,
        /* [appeal] ready-made looks built from the lid / pupil / tear fields of the pose (those still add) */
        EY_SLEEPY, EY_SMUG, EY_SHOCK, EY_SPARKLE, EY_TEARY };
+/* [fix] MO_OPEN is a neutral open mouth (a shout, a gasp, a word): level corners, no teeth, and below mouth 0.15 the
+ * small open oval. p->smile > 0 turns it into a laugh (corners up, teeth from mouth 0.4) */
 enum { MO_SMILE, MO_OPEN, MO_O, MO_GRIN, MO_FLAT, MO_FROWN, MO_CAT, MO_WOBBLE,
        /* [appeal] a pout; a sung or spoken shape (p->say picks it, p->mouth opens it) */
        MO_POUT, MO_SAY };
@@ -85,7 +88,8 @@ typedef struct Pose {
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };
 enum { RX_COLLAR = 1, RX_SATCHEL = 2, RX_STETHO = 4, RX_BUN = 8, RX_SASH = 16, RX_FLOPS = 32,
-       RX_JACKET = 64, RX_APRON = 128, RX_GLASSES = 256, RX_BOW = 512, RX_EYE3 = 1024,
+       RX_JACKET = 64, RX_APRON = 128, RX_GLASSES = 256, RX_BOW = 512,
+       RX_EYE3 = 1024,         /* a third eye. [fix] canon: only it blinks; p->blink closes it and not the other two */
        RX_SCARF = 2048, RX_CAP = 4096, RX_PATCH = 8192, RX_SILHOUETTE = 16384, RX_HORNS = 32768,
        /* [appeal] */
        RX_ROBE = 1 << 16,      /* a long robe to the feet (the cassock)                    */
