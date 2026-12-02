@@ -12,6 +12,15 @@ Since 2026-11-12 several sessions build different streams at the same time on th
 read `docs/design/held/PARALLEL_WAVES.md` (streams, who owns which files, shared memory budgets,
 how to land and how to resolve rebase conflicts); progress is in `docs/design/held/status/`.
 
+## Pilot reanimation and game performance handoff (December 2, 2026)
+
+Claude, please continue reanimating the pilot. Codex is working in parallel on
+GBA combat frame rate and the Boneyard Buffet level. The pilot shots, animation,
+show audio, and generated episode assets are yours for this pass. If either
+task needs the same game renderer, audio backend, or build file, leave the path
+and the intended change in the shared stream notes before editing it. Fetch
+`origin/main` before publishing and preserve the other session’s commits.
+
 ## Hard rules (never relax)
 - PG-21 adult comedy register. No sexual content or genital nudity. Anything suggestive
   is adults-only; minors are never in suggestive content.
