@@ -213,20 +213,14 @@ static int walker_support_floor(int px, int py, int radius, int center_floor)
     return maxf;
 }
 
-int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
+/* The checked footprint is shared by the ordinary fit query and the
+ * one-walk retry cache. Keep wall, mover, floor and headroom semantics
+ * in one body, including the caller-visible floor/ceiling outputs. */
+static inline int cw_fit_tiles(int x0, int x1, int y0, int y1,
+                               int z, int h, int step, int *fl, int *ce)
 {
-    int x0, x1, y0, y1, px, py, limit;
-    int cx, cy, maxf = -30000, minc = SKY_CEIL;
+    int cx, cy, maxf = -30000, minc = SKY_CEIL, limit = z + step;
     const DoomoMap *map = &doomo_map;
-    /* Radii are nonnegative. Reject the low edge before computing the
-     * footprint; all four division numerators are then unsigned.
-     * Preserve untouched outputs on rejection. */
-    if (x < INT2FIX(r) || y < INT2FIX(r)) return 0;
-    px = FIX2INT(x); py = FIX2INT(y);
-    x0 = (unsigned)(px - r) / CELLU; x1 = (unsigned)(px + r) / CELLU;
-    y0 = (unsigned)(py - r) / CELLU; y1 = (unsigned)(py + r) / CELLU;
-    if (x1 >= map->w || y1 >= map->h) return 0;
-    limit = z + step;
     /* Most standing/walking actors fit inside one 64-unit tile.
      * Avoid loop setup, repeated min/max and per-cell branch work
      * for that common case. Dynamic doors/lifts use the same live
@@ -258,6 +252,56 @@ int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
     if (ce) *ce = minc;
     return minc - DOOMO_MAX(maxf, z) >= h;
 }
+
+int cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce)
+{
+    int x0, x1, y0, y1, px, py;
+    const DoomoMap *map = &doomo_map;
+    /* Radii are nonnegative. Reject low edges before unsigned shifts. */
+    if (x < INT2FIX(r) || y < INT2FIX(r)) return 0;
+    px = FIX2INT(x); py = FIX2INT(y);
+    x0 = (unsigned)(px - r) / CELLU; x1 = (unsigned)(px + r) / CELLU;
+    y0 = (unsigned)(py - r) / CELLU; y1 = (unsigned)(py + r) / CELLU;
+    if (x1 >= map->w || y1 >= map->h) return 0;
+    return cw_fit_tiles(x0, x1, y0, y1, z, h, step, fl, ce);
+}
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W <= 64 && DOOMO_MAP_MAX_H <= 64,
+                    walk_fit_key_span);
+
+/* Cache only during one demon_walk. Failed probes change neither the
+ * actor's altitude nor map geometry. The caller discards this cache on
+ * success or return; no reused state across actors, ticks, or movers.
+ * A failed probe's output is deliberately unused by movement. */
+int actor_walk_fits(ActorWalkFit *cache, fix16 x, fix16 y, int r,
+                    int z, int h, int step, int *fl)
+{
+    int x0, x1, y0, y1, px, py, slot, fit, floor = 0;
+    uint32_t key;
+    const DoomoMap *map = &doomo_map;
+    if (x < INT2FIX(r) || y < INT2FIX(r)) return 0;
+    px = FIX2INT(x); py = FIX2INT(y);
+    x0 = (unsigned)(px - r) / CELLU; x1 = (unsigned)(px + r) / CELLU;
+    y0 = (unsigned)(py - r) / CELLU; y1 = (unsigned)(py + r) / CELLU;
+    if (x1 >= map->w || y1 >= map->h) return 0;
+    if (!cache) return cw_fit_tiles(x0, x1, y0, y1, z, h, step, fl, NULL);
+    key = 1u + ((uint32_t)x0 | ((uint32_t)x1 << 6) |
+                ((uint32_t)y0 << 12) | ((uint32_t)y1 << 18));
+    if (cache->key[0] == key) slot = 0;
+    else if (cache->key[1] == key) slot = 1;
+    else {
+        slot = cache->next;
+        cache->next ^= 1u;
+        fit = cw_fit_tiles(x0, x1, y0, y1, z, h, step, &floor, NULL);
+        cache->key[slot] = key;
+        cache->fits[slot] = (uint8_t)fit;
+        cache->floor[slot] = floor;
+    }
+    if (cache->fits[slot] && fl) *fl = cache->floor[slot];
+    return cache->fits[slot];
+}
+#endif
 
 /* Exact bounded DDA for the GBA. The native hit-check build also
  * compiles both variants so real-map tests can compare them. */
@@ -658,11 +702,12 @@ static int demon_speed(const DoomoActor *a)
  * repeated failed directions. The exact overlap, z and map checks below
  * remain untouched; a null list retains the original all-actor search. */
 static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
-                                   const uint8_t *near, int nnear)
+                                   const uint8_t *near, int nnear,
+                                   ActorWalkFit *fit)
 {
     DoomoActor *a = &doomo_actors[idx];
     fix16 nx = a->x + dx, ny = a->y + dy;
-    int fl, ce, z = FIX2INT(a->z), i, j;
+    int fl, z = FIX2INT(a->z), i, j;
     int flying = (a->flags & AF_FLYING) != 0;
     /* Check nearby blocking bodies before scanning tile heights. A crowded
      * doorway rejects most candidate steps here, saving 1-4 collision
@@ -704,11 +749,17 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
                 fx_dist(o->x - a->x, o->y - a->y) >= fx_dist(ddx, ddy)) return 0;
         }
     }
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    if (!actor_walk_fits(fit, nx, ny, a->radius, z, a->height,
+                         flying ? 255 : DOOMO_STEP_UP, &fl)) return 0;
+#else
+    (void)fit;
+    if (!cw_fits(nx, ny, a->radius, z, a->height,
+                 flying ? 255 : DOOMO_STEP_UP, &fl, NULL)) return 0;
+#endif
     if (flying) {
-        if (!cw_fits(nx, ny, a->radius, z, a->height, 255, &fl, &ce)) return 0;
         if (z < fl) return 0;
     } else {
-        if (!cw_fits(nx, ny, a->radius, z, a->height, DOOMO_STEP_UP, &fl, &ce)) return 0;
         /* walkers avoid lava and big drops unless chasing hard */
         {
             const DoomoCell *c = map_cell_safe(&doomo_map, FIX2INT(nx) / CELLU, FIX2INT(ny) / CELLU);
@@ -748,9 +799,9 @@ static int demon_try_move(int idx, fix16 dx, fix16 dy)
     uint8_t near[ACTOR_MAX];
     const DoomoActor *a = &doomo_actors[idx];
     int count = actor_solid_candidates(near, a->x + dx, a->y + dy, a->radius, idx);
-    return demon_try_move_filtered(idx, dx, dy, near, count);
+    return demon_try_move_filtered(idx, dx, dy, near, count, NULL);
 #else
-    return demon_try_move_filtered(idx, dx, dy, 0, 0);
+    return demon_try_move_filtered(idx, dx, dy, 0, 0, NULL);
 #endif
 }
 
@@ -770,6 +821,12 @@ static void demon_walk(int idx, int want_angle)
     uint8_t near[ACTOR_MAX];
     const uint8_t *candidates = NULL;
     int nnear = 0, k, heading, side = a->strafe > 0 ? 1 : -1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    ActorWalkFit cache = {0};
+    ActorWalkFit *fit = &cache;
+#else
+    ActorWalkFit *fit = NULL;
+#endif
     if (ai_move[idx] > 0) {
         ai_move[idx]--;
         want_angle = ai_dir[idx];
@@ -787,7 +844,27 @@ static void demon_walk(int idx, int want_angle)
         fix16 dx = actor_stride_component(fx_cos(ang), sp, shift);
         fix16 dy = actor_stride_component(fx_sin(ang), sp, shift);
         int moved;
-#if !defined(DOOMO_PLATFORM_GBA)
+#if defined(DOOMO_PLATFORM_GBA)
+        if (k == 1 && nnear > 1) {
+            int j, keep = 0, wx = FIX2INT(a->x), wy = FIX2INT(a->y);
+            int z = FIX2INT(a->z), slack = FIX2INT(step) + 1;
+            /* All failed probes leave both bodies unchanged. The broad
+             * phase's 128-unit stripes can include distant or vertically
+             * disjoint actors. Trim once for the remaining directions;
+             * a whole-unit envelope with rounding slack is conservative. */
+            for (j = 0; j < nnear; ++j) {
+                const DoomoActor *o = &doomo_actors[near[j]];
+                int rr = o->radius + a->radius - 4 + slack;
+                int ox = FIX2INT(o->x) - wx, oy = FIX2INT(o->y) - wy;
+                int oz = FIX2INT(o->z);
+                if ((o->flags & (AF_USED | AF_SOLID)) != (AF_USED | AF_SOLID) ||
+                    rr < 0 || ox < -rr || ox > rr || oy < -rr || oy > rr ||
+                    oz >= z + a->height || oz + o->height <= z) continue;
+                near[keep++] = near[j];
+            }
+            nnear = keep;
+        }
+#else
         if (k == 1 && actor_end > 12) {
             int j;
             /* Allow a full world unit of rounding slack around the maximum
@@ -809,14 +886,14 @@ static void demon_walk(int idx, int want_angle)
             candidates = near;
         }
 #endif
-        moved = (dx || dy) && demon_try_move_filtered(idx, dx, dy, candidates, nnear);
+        moved = (dx || dy) && demon_try_move_filtered(idx, dx, dy, candidates, nnear, fit);
         if (!moved && k == 0 && dx && dy) {
             /* A slide keeps the unblocked component of the step. At
              * cardinal headings there is no distinct nonzero axis step. */
-            if (demon_try_move_filtered(idx, dx, 0, candidates, nnear)) {
+            if (demon_try_move_filtered(idx, dx, 0, candidates, nnear, fit)) {
                 ang = dx > 0 ? 0 : 2048;
                 moved = 1;
-            } else if (demon_try_move_filtered(idx, 0, dy, candidates, nnear)) {
+            } else if (demon_try_move_filtered(idx, 0, dy, candidates, nnear, fit)) {
                 ang = dy > 0 ? 1024 : 3072;
                 moved = 1;
             }

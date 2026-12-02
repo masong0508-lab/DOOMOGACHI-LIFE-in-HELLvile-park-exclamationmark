@@ -178,6 +178,18 @@ int  cw_solid(int cx, int cy);
 /* Is a body of radius r / height h with feet at z allowed at (x, y)?
  * step = how high it may step up. Returns the floor / ceiling it sees. */
 int  cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl, int *ce);
+/* A zero-initialized two-entry fit cache for a SINGLE movement attempt.
+ * Radius, z, height, step and map geometry must stay fixed until it is
+ * discarded. Only successful queries provide a usable floor output. */
+typedef struct ActorWalkFit {
+    uint32_t key[2];
+    int floor[2];
+    uint8_t fits[2], next;
+} ActorWalkFit;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+int actor_walk_fits(ActorWalkFit *cache, fix16 x, fix16 y, int r,
+                    int z, int h, int step, int *fl);
+#endif
 /* Line of sight between two points (world fix16, z world units). */
 int  cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1);
 /* Trace a ray against the world only; returns the distance (fix16) and

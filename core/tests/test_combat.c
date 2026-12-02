@@ -207,6 +207,56 @@ static int ref_cw_fits(fix16 x, fix16 y, int r, int z, int h, int step, int *fl,
     return minc - DOOMO_MAX(maxf, z) >= h;
 }
 
+/* Fixed parameters and live geometry during each retry sequence.
+ * The old full fit query is the oracle; moving doors/lifts update only
+ * between sequences, as they do between actual actor ticks. */
+TEST(combat_walk_retry_cache_matches_live_footprints)
+{
+    static const int ids[] = { MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS,
+        MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    uint32_t state = 0x892b413du;
+    unsigned m, i, hits = 0;
+    for (m = 0; m < sizeof(ids)/sizeof(ids[0]); ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_LIFT | CELL_DOOR))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 2048; ++i) {
+            ActorWalkFit cache = {0};
+            int px, py, radius, z, height, step, j;
+            state = state * 1664525u + 1013904223u;
+            px = (int)(state % (doomo_map.w * CELLU + 64u)) - 32;
+            state = state * 1664525u + 1013904223u;
+            py = (int)(state % (doomo_map.h * CELLU + 64u)) - 32;
+            radius = (int)(i % 37);
+            z = cw_floor(px / CELLU, py / CELLU) + (int)(i % 17) - 8;
+            height = 1 + (int)(i % 132);
+            step = i & 1 ? DOOMO_STEP_UP : 255;
+            if ((i & 15u) == 0) map_tick(&doomo_map);
+            for (j = 0; j < 8; ++j) {
+                fix16 x, y;
+                int f0 = -9999, c0 = -9999, f1 = -9999, a, b;
+                uint8_t next = cache.next;
+                state = state * 1664525u + 1013904223u;
+                x = INT2FIX(px + (int)(state % 13) - 6) + (fix16)(state & 65535u);
+                state = state * 1664525u + 1013904223u;
+                y = INT2FIX(py + (int)(state % 13) - 6) + (fix16)(state & 65535u);
+                a = ref_cw_fits(x, y, radius, z, height, step, &f0, &c0);
+                b = actor_walk_fits(&cache, x, y, radius, z, height, step, &f1);
+                CHECK_MSG(a == b && (!a || f0 == f1), "retry fit map %d seq %u probe %d", ids[m], i, j);
+                if (test_failed_now()) return;
+                if (j && next == cache.next && cache.key[0] &&
+                    x >= INT2FIX(radius) && y >= INT2FIX(radius) &&
+                    FIX2INT(x) + radius < doomo_map.w * CELLU &&
+                    FIX2INT(y) + radius < doomo_map.h * CELLU) hits++;
+            }
+        }
+    }
+    CHECK(hits > 10000);
+}
+
 TEST(combat_collision_single_tile_parity)
 {
     static const uint8_t maps[] = { MAPID_VAPE_CELLAR, MAPID_CLOUD_NINE_SPIRE,
