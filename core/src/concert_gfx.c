@@ -1294,7 +1294,10 @@ static int bob_of(const StageView *v, int i, int amp)
 
 /* (G2-CO) the choir's sizes: a singer's box, the column and row pitch, the songbook, the note and the glow, all at
  * the singers' size (StageView.choir_pct, 240x160 only; 100 = the full size, the same numbers as before) */
-typedef struct ChoirDims { int sc, pct, sw, sh, cw, rh, bx, by, bw, bh, nx, ny, gr; } ChoirDims;
+typedef struct ChoirDims {
+    int sc, pct, sw, sh, cw, rh, bx, by, bw, bh, nx, ny, gr;
+    uint8_t section_size[SECTION_COUNT], section_position[SONG_SINGERS], singing_sections;
+} ChoirDims;
 
 static int cpct(int n, const ChoirDims *d) { return d->pct == 100 ? n * d->sc : (n * d->sc * d->pct + 50) / 100; }
 
@@ -1308,6 +1311,16 @@ static void choir_dims(const StageView *v, const StageLayout *L, ChoirDims *d)
     d->rh = cpct(12, d);
     d->bx = cpct(3, d);  d->by = cpct(9, d);  d->bw = cpct(6, d);  d->bh = cpct(4, d);
     d->nx = cpct(4, d);  d->ny = cpct(26, d); d->gr = cpct(7, d);
+    if (v->cast->layout == CHOIR_SECTIONS) {
+        int i;
+        memset(d->section_size, 0, sizeof(d->section_size));
+        d->singing_sections = 0;
+        for (i = 0; i < v->cast->n; i++) {
+            int section = v->cast->section[i];
+            d->section_position[i] = d->section_size[section]++;
+            if (v->singing & (1u << i)) d->singing_sections |= (uint8_t)(1u << section);
+        }
+    }
 }
 
 /* the smaller copy of choir slot i's chibi (nearest neighbour; divisions only when it is made) */
@@ -1360,12 +1373,8 @@ static void choir_pos(const StageView *v, const StageLayout *L, const ChoirDims 
         return; }
     case CHOIR_SECTIONS: {
         /* four columns: S A T B, side by side */
-        int s = c->section[i], before = 0, cnt = 0, j;
-        for (j = 0; j < n; j++) {
-            if (c->section[j] == s) { if (j < i) before++; cnt++; }
-        }
-        k = (cnt + 2) / 3;                       /* columns inside a section */
-        if (k < 1) k = 1;
+        int s = c->section[i], before = d->section_position[i];
+        k = (d->section_size[s] + 2) / 3;        /* this singer's section has at least one */
         row = before / k;
         col = before % k;
         *scale = sc;
@@ -1494,8 +1503,8 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
             /* little signs on the stage lip: who sings which part */
             static const char *const sec_names[SECTION_COUNT] = { "Soprano", "Alto", "Tenor", "Bass" };
             for (i = 0; i < SECTION_COUNT; i++) {
-                int sx = L->w * (2 * i + 1) / 8, tw = ui_text_width(sec_names[i]), on = 0, j;
-                for (j = 0; j < c->n; j++) if (c->section[j] == i && ((v->singing >> j) & 1)) on = 1;
+                int sx = L->w * (2 * i + 1) / 8, tw = ui_text_width(sec_names[i]);
+                int on = d.singing_sections & (1u << i);
                 ui_round_rect(sx - tw / 2 - 3, L->floor_y + (L->big ? 9 : 6), tw + 6, 10, 4,
                               on ? PAL_PAINT(g->c1, 1) : PAL_RAMP(RAMP_STONE, 1));
                 ui_text(sx - tw / 2, L->floor_y + (L->big ? 10 : 7), sec_names[i],

@@ -279,7 +279,7 @@ static void start_show(void)
     if (C.song.singer != (uint16_t)C.lead || C.song.genre != (uint8_t)C.genre || C.song.take != (uint8_t)(C.take & 3) ||
         !C.song.title[0])
         recompose();
-    recast();
+    /* Start with the lineup and band name the player just approved. */
     stage_begin();
 }
 

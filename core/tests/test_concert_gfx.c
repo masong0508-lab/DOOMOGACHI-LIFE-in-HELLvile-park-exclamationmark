@@ -757,3 +757,25 @@ TEST(concert_lineup_lists_the_cast_and_voice_assignments)
     }
     nat_w = 240; nat_h = 160;
 }
+
+TEST(concert_band_name_choice_reaches_the_playbill)
+{
+    uint8_t lineup[240 * 8], bill[240 * 8];
+    int roll, i;
+    nat_w = 240; nat_h = 160;
+    for (roll = 0; roll < 2; roll++) {
+        town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+        sim_init();
+        scene_set(&SCENE_CONCERT, CONCERT_ARG_BAND - 42);
+        lineup_frames(0, 20);
+        /* From Start, move past Song to the band's Name row. */
+        for (i = 0; i < 2; i++) lineup_tap(BTN_UP);
+        lineup_tap(roll ? BTN_RIGHT : 0);
+        lineup_tap(BTN_SELECT);
+        if (!roll) memcpy(lineup, nat_fb + 24 * nat_w, sizeof(lineup));
+        else CHECK(memcmp(lineup, nat_fb + 24 * nat_w, sizeof(lineup)) != 0);
+        lineup_tap(BTN_A);
+        if (!roll) memcpy(bill, nat_fb + 71 * nat_w, sizeof(bill));
+        else CHECK(memcmp(bill, nat_fb + 71 * nat_w, sizeof(bill)) != 0);
+    }
+}
