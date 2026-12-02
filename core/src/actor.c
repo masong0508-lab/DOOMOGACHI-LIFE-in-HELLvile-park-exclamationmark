@@ -468,6 +468,29 @@ int cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
 #endif
 }
 
+/* The player visits a contiguous list of slot ids in the same order as the
+ * old full actor scan. Only spawns and removals move entries in the list. */
+ActorPickups actor_pickups;
+DOOMO_STATIC_ASSERT(ACTOR_MAX < 255, pickup_count_fits_byte);
+
+static int pickup_position(int slot)
+{
+    int pos = actor_pickups.count;
+    while (pos > 0 && actor_pickups.slots[pos - 1] >= slot) pos--;
+    return pos;
+}
+
+void actor_remove_pickup(int slot)
+{
+    int pos = pickup_position(slot);
+    if (pos < actor_pickups.count && actor_pickups.slots[pos] == slot) {
+        actor_pickups.count--;
+        memmove(&actor_pickups.slots[pos], &actor_pickups.slots[pos + 1], actor_pickups.count - pos);
+    }
+    doomo_actors[slot].flags = 0;
+    doomo_actors[slot].frame = 0;
+}
+
 /* ---- allocation --------------------------------------------------------------- */
 void actors_clear(void)
 {
@@ -477,6 +500,7 @@ void actors_clear(void)
     memset(ai_los, 0, sizeof(ai_los));
     corpse_count = 0;
     actor_end = 0;
+    actor_pickups.count = 0;
 #if defined(DOOMO_PLATFORM_GBA)
     solid_dirty = 1;
 #endif
@@ -487,6 +511,9 @@ int actor_alloc(int effect)
     int i, oldest = -1, oldest_t = -1;
     for (i = 0; i < ACTOR_MAX; i++)
         if (!(doomo_actors[i].flags & AF_USED)) {
+            /* A caller can retire a slot directly by clearing its flags. */
+            if (doomo_actors[i].type >= THING_HEALTH_SMALL && doomo_actors[i].type <= THING_CANDY &&
+                doomo_actors[i].frame) actor_remove_pickup(i);
             memset(&doomo_actors[i], 0, sizeof(DoomoActor));
             doomo_actors[i].flags = AF_USED;
             doomo_actors[i].target = NO_TARGET;
@@ -669,6 +696,7 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
     }
     spr = pickup_spr(t->type);
     if (spr) {
+        int pos;
         i = actor_alloc(0);
         if (i < 0) return -1;
         a = &doomo_actors[i];
@@ -681,6 +709,13 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
         a->arg = t->arg;
         a->radius = 16;
         a->anim = (uint16_t)(t->x * 7 + t->y * 13);
+        pos = pickup_position(i);
+        memmove(&actor_pickups.slots[pos + 1], &actor_pickups.slots[pos], actor_pickups.count - pos);
+        actor_pickups.slots[pos] = (uint8_t)i;
+        actor_pickups.count++;
+        a->frame = 1;  /* registered, including if a caller clears its flags directly */
+        combat_st.items_total++;
+        if (t->flags & THF_SECRET) combat_st.secrets_total++;
         return i;
     }
     spr = prop_spr(t->type, &solid, &radius);
@@ -703,6 +738,27 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
     if (t->type == THING_PROP_BARREL) { a->flags |= AF_SHOOTABLE; a->hp = 20; a->height = 32; }
     a->anim = (uint16_t)(t->x * 5 + t->y * 3);
     return i;
+}
+
+/* Restore each missing arena supply at its authored cell between waves. */
+void actor_resupply_pickups(void)
+{
+    const DoomoMapDef *d = doomo_map.def;
+    int i, k;
+    if (!d || !d->things) return;
+    for (i = 0; i < d->thing_count; i++) {
+        const DoomoThing *t = &d->things[i];
+        if (t->type < THING_HEALTH_SMALL || t->type > THING_CANDY) continue;
+        for (k = 0; k < actor_pickups.count; k++) {
+            const DoomoActor *a = &doomo_actors[actor_pickups.slots[k]];
+            if ((a->flags & AF_PICKUP) && a->type == t->type &&
+                FIX2INT(a->x) / CELLU == t->x && FIX2INT(a->y) / CELLU == t->y) break;
+        }
+        if (k < actor_pickups.count) continue;
+        k = actor_spawn_thing(t, 0);
+        if (k >= 0) actor_fx(SPR_SPARKLE, doomo_actors[k].x, doomo_actors[k].y,
+                             doomo_actors[k].z + INT2FIX(12), 3);
+    }
 }
 
 /* ---- helpers ------------------------------------------------------------------- */
@@ -1279,7 +1335,12 @@ static void demon_think(int idx)
     default:
         break;
     }
-    demon_status_tick(idx);
+    if (a->status_fx) {
+        demon_status_tick(idx);
+        /* Burn can kill during this tick. Leave the death animation and
+         * kill event intact instead of entering melee or a boss phase. */
+        if (a->state == AST_DYING) return;
+    }
     if (a->type == THING_LORD_VAPULA) boss_think(idx);
     if (a->cooldown) a->cooldown--;
     if (a->state == AST_IDLE) {
@@ -1368,7 +1429,9 @@ static void demon_think(int idx)
     /* ---- AST_CHASE ---- */
     if (a->flags & AF_FLYING) {
         /* hover around the target's eye height (divers stay high) */
-        int fl, ce, want = tz - a->height / 2;
+        /* A wall or map edge can reject the footprint before cw_fits
+         * returns heights. Hold the current altitude until it clears. */
+        int fl = z, ce = z + a->height, want = tz - a->height / 2;
         if (di->ai == AI_DIVER) want = tz + 40;
         if (a->type == THING_LORD_VAPULA) want = cw_floor(FIX2INT(a->x) / CELLU, FIX2INT(a->y) / CELLU) +
                                                  (a->owner >= 1 ? 32 + ui_wave(a->anim, 90, 12) : 4);

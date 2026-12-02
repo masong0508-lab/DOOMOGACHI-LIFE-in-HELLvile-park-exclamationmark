@@ -30,6 +30,9 @@ static struct {
     uint16_t t, pv_t, flash_t, msg_t;
     int16_t  slide;
     const char *msg;
+#if LV_HAS_NEW
+    char collection[32];
+#endif
 } ls;
 
 static int mode_open(int m)
@@ -82,6 +85,9 @@ static int pages_shown(void)
 static void load_preview(void)
 {
     map_load(lv_info[ls.sel].map);
+#if LV_HAS_NEW
+    lv_collect_preview(ls.sel, map_ext_of(doomo_map.def), ls.collection, sizeof(ls.collection));
+#endif
     ls.loaded = ls.sel;
     ls.pv_t = 0;
 }
@@ -372,6 +378,10 @@ static void ls_draw(void)
     int sw = plat_screen_w(), sh = plat_screen_h(), big = lvd_big(), style = theme_style();
     int px = big ? 12 : 10, py = big ? 22 : 19, pw = sw - px * 2, ph = big ? 108 : 54;
     int unl = lv_unlocked(ls.sel), shaded, ty, k;
+    int detail = L->boss != LB_NONE;
+#if LV_HAS_NEW
+    detail |= unl && ls.collection[0];
+#endif
     char buf[64], tb[12];
 #if defined(DOOMO_PLATFORM_GBA)
     /* The preview and its exposed slide margin cover this rectangle. */
@@ -463,7 +473,7 @@ static void ls_draw(void)
                        ls.mode == LVM_BRUTAL_ONLY ? STR_ICON_SKULL "brutal only" : "");
     }
     /* the numbers on a dark card in the theme's own outline colour */
-    ui_round_rect(4, ty - 2, sw - 8, L->boss != LB_NONE ? 22 : 12, 4, ui_style(style)->outline);
+    ui_round_rect(4, ty - 2, sw - 8, detail ? 22 : 12, 4, ui_style(style)->outline);
     plat_rect(8, ty - 2, sw - 16, 1, ui_lighter(ui_style(style)->outline));
     ui_text_outline(8, ty, buf, PAL_UI_GOLD, PAL_BLACK);
     if (L->boss != LB_NONE) {
@@ -472,6 +482,9 @@ static void ls_draw(void)
         ui_text_outline(8, ty + 10, buf, PAL_RAMP(RAMP_LAVA, 7), PAL_BLACK);
         if (big && unl) lvd_boss_figure(L->boss, sw - 34, sh - 18, ls.t, 1, 1);
     }
+#if LV_HAS_NEW
+    else if (detail) ui_text_outline(8, ty + 10, ls.collection, PAL_WHITE, PAL_BLACK);
+#endif
     if (ls.msg_t) {
         int w = ui_text_width(ls.msg) + 14, x = sw / 2 - w / 2, y = py + ph / 2 - 6;
         ui_round_rect(x, y + ui_wave(ls.msg_t, 20, 1), w, 13, 6, PAL_UI_GOLD);

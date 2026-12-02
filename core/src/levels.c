@@ -253,7 +253,12 @@ int lv_finish(int level, int mode, const DoomoCombatStats *s, LvScore *score, in
         }
         news |= LVR_GOLD;
     }
-    if (level >= LV_OLD_COUNT) lv_rec_set_cleared(level);
+    if (level >= LV_OLD_COUNT) {
+        lv_rec_set_cleared(level);
+#if LV_HAS_NEW
+        lv_rec_set_secrets(level, s->secrets);
+#endif
+    }
     if (mode == LVM_CUTE_ONLY) { news |= LVR_CHALLENGE; money += 150; unlock_grant(LVU_CUTE_CLEAR); }
     if (mode == LVM_BRUTAL_ONLY) { news |= LVR_CHALLENGE; money += 150; unlock_grant(LVU_BRUTAL_CLEAR); }
     for (i = 0; i < LV_OLD_COUNT; i++) {
@@ -267,6 +272,79 @@ int lv_finish(int level, int mode, const DoomoCombatStats *s, LvScore *score, in
     if (bonus) *bonus = money;
     return news;
 }
+
+#if LV_HAS_NEW
+static unsigned collection_set(const DoomoMapExt *ext)
+{
+    unsigned set = 0;
+    if (ext && ext->tflags2) {
+        int i;
+        for (i = 0; i < ext->def->thing_count; i++) {
+            const DoomoThing *t = &ext->def->things[i];
+            if ((ext->tflags2[i] & THF2_COLLECT) && t->arg >= 1 && t->arg <= 16)
+                set |= 1u << (t->arg - 1);
+        }
+    }
+    return set;
+}
+
+static void collection_text(int level, unsigned owned, unsigned set, char *dst, int cap)
+{
+    int found = 0, total = 0;
+    const char *name;
+    if (!set) { dst[0] = 0; return; }
+    for (; set; set >>= 1, owned >>= 1) {
+        found += (owned & set) & 1;
+        total += set & 1;
+    }
+    switch (level) {
+    case LV_HB8: name = "Rubber ducks"; break;
+    case LV_HB9: name = "Prayer cards"; break;
+    case LV_HB11: name = "Unsent letters"; break;
+    case LV_HB12: name = "Chalk tallies"; break;
+    case LV_HB13: name = "Bandstand tapes"; break;
+    default: name = "Collectibles"; break;
+    }
+    doomo_snprintf(dst, cap, "%s %d/%d", name, found, total);
+}
+
+/* The select reads its map once per preview change, including on return from a run. */
+void lv_collect_preview(int level, const DoomoMapExt *ext, char *dst, int cap)
+{
+    collection_text(level, lv_rec_collect(level), collection_set(ext), dst, cap);
+}
+
+/* Remove previously banked pieces after all actors are spawned, keeping
+ * the authored slot order and the replay's item denominator intact. */
+void lv_collect_begin(int map_id, const DoomoMapExt *ext)
+{
+    int level, k;
+    for (level = LV_OLD_COUNT; level < LV_TABLE_N; level++)
+        if (lv_info[level].map == map_id) break;
+    combat_s.collect_level = (uint8_t)level;
+    combat_s.collect_set = (uint16_t)collection_set(ext);
+    combat_s.collect_owned = (uint16_t)lv_rec_collect(level);
+    for (k = actor_pickups.count - 1; k >= 0; k--) {
+        int i = actor_pickups.slots[k];
+        const DoomoActor *a = &doomo_actors[i];
+        if (a->aux && (combat_s.collect_owned & (1u << (a->aux - 1)))) {
+            combat_st.items_total--;
+            if (a->tflags & THF_SECRET) combat_st.secrets_total--;
+            actor_remove_pickup(i);
+        }
+    }
+}
+
+const char *lv_collect_take(unsigned id)
+{
+    unsigned bit = 1u << (id - 1);
+    combat_s.collect_owned |= (uint16_t)bit;
+    if (!combat_s.collect_demo) lv_rec_add_collect(combat_s.collect_level, bit);
+    collection_text(combat_s.collect_level, combat_s.collect_owned, combat_s.collect_set,
+                    combat_s.collect_msg, sizeof(combat_s.collect_msg));
+    return combat_s.collect_msg;
+}
+#endif
 
 /* ======================================================================
  * the shared runtime: variants, mechanics, conveyors, music
@@ -500,8 +578,8 @@ static void conveyors(void)
     }
     /* the goodies ride the belts too (and pile up at the end) */
     if ((doomo_map.time & 1) == 0) return;
-    for (i = 0; i < ACTOR_MAX; i++) {
-        DoomoActor *a = &doomo_actors[i];
+    for (i = 0; i < actor_pickups.count; i++) {
+        DoomoActor *a = &doomo_actors[actor_pickups.slots[i]];
         int acx, acy, nx, ny;
         if (!(a->flags & AF_PICKUP)) continue;
         acx = FIX2INT(a->x) / CELLU;

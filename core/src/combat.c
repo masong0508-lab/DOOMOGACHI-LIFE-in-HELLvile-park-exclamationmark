@@ -8,7 +8,7 @@
  * lock-on, ADS zoom, pickups, keys, secrets, triggers, exits, death, and
  * the first- / third-person camera handed to plat_view3d().
  */
-#include "combat_int.h"
+#include "levels_int.h"
 #include "doomo/family.h"
 #include "doomo/ending.h"
 #include "doomo/story.h"
@@ -324,6 +324,9 @@ static int pick_resident(void)
 void combat_start_at(int map_id, int goal, int cx, int cy, int angle)
 {
     const DoomoMapDef *d;
+#if LV_HAS_NEW
+    const DoomoMapExt *ext;
+#endif
     int i, density, demons = 0, have_start = 0;
     map_load(map_id);
     actors_clear();
@@ -348,6 +351,9 @@ void combat_start_at(int map_id, int goal, int cx, int cy, int angle)
     doomo_player.shoulder = (uint8_t)opt_get(OPT_SHOULDER);
     doomo_player.resident_id = (int16_t)pick_resident();
     d = doomo_map.def;
+#if LV_HAS_NEW
+    ext = map_ext_of(d);
+#endif
     density = opt_get(OPT_DEMON_DENSITY);
     if (d && d->things) {
         for (i = 0; i < d->thing_count; i++) {
@@ -380,12 +386,18 @@ void combat_start_at(int map_id, int goal, int cx, int cy, int angle)
                         actor_spawn_demon(THING_IMPLING, sx, sy, 0, t->flags & (THF_DORMANT | THF_AMBUSH), t->arg);
                     }
                 }
-            } else if (doomo_actors[a].flags & AF_PICKUP) {
-                combat_st.items_total++;
-                if (t->flags & THF_SECRET) combat_st.secrets_total++;
             }
+#if LV_HAS_NEW
+            else if ((doomo_actors[a].flags & AF_PICKUP) && ext && ext->tflags2 &&
+                     (ext->tflags2[i] & THF2_COLLECT) && t->arg >= 1 && t->arg <= 16) {
+                doomo_actors[a].aux = t->arg;
+            }
+#endif
         }
     }
+#if LV_HAS_NEW
+    if (ext && ext->tflags2) lv_collect_begin(map_id, ext);
+#endif
     if (cx >= 0 && cy >= 0) {
         doomo_player.x = INT2FIX(cx * CELLU + CELLU / 2);
         doomo_player.y = INT2FIX(cy * CELLU + CELLU / 2);
@@ -1202,8 +1214,9 @@ static void weapon_tick(const CombatCtl *c)
 /* ---- pickups ---------------------------------------------------------------------------- */
 static void pickups_tick(void)
 {
-    int i, limit = actor_slot_limit(), pz = FIX2INT(doomo_player.z);
-    for (i = 0; i < limit; i++) {
+    int k, pz = FIX2INT(doomo_player.z);
+    for (k = 0; k < actor_pickups.count; k++) {
+        int i = actor_pickups.slots[k];
         DoomoActor *a = &doomo_actors[i];
         fix16 rr;
         int got = 1;
@@ -1213,6 +1226,10 @@ static void pickups_tick(void)
         if (a->x - doomo_player.x > rr || doomo_player.x - a->x > rr ||
             a->y - doomo_player.y > rr || doomo_player.y - a->y > rr) continue;
         if (FIX2INT(a->z) > pz + 40 || FIX2INT(a->z) < pz - 32) continue;
+#if LV_HAS_NEW
+        if (a->aux) msg = lv_collect_take(a->aux);
+        else
+#endif
         switch (a->type) {
         case THING_HEALTH_SMALL: if (doomo_player.hp >= 100) got = 0; else { heal(10, 100); msg = "Bandage +10"; } break;
         case THING_HEALTH_BIG: if (doomo_player.hp >= 100) got = 0; else { heal(25, 100); msg = "First aid kit +25"; } break;
@@ -1246,7 +1263,8 @@ static void pickups_tick(void)
             progress_add(PROG_SECRETS_FOUND, 1);
         }
         combat_st.items++;
-        a->flags = 0;
+        actor_remove_pickup(i);
+        k--;  /* the next pickup slid into this index */
         doomo_player.pickup_flash = (uint16_t)DOOMO_MAX(doomo_player.pickup_flash, 6);
         combat_px.face_expr = EXPR_HAPPY;
         combat_px.face_t = 20;

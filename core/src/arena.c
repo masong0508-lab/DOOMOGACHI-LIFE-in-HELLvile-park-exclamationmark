@@ -55,27 +55,6 @@ static int pick_type(int wave)
     return pool[k];
 }
 
-static void respawn_pickups(void)
-{
-    const DoomoMapDef *d = doomo_map.def;
-    int i, k;
-    if (!d || !d->things) return;
-    for (i = 0; i < d->thing_count; i++) {
-        const DoomoThing *t = &d->things[i];
-        int have = 0;
-        if (t->type < THING_HEALTH_SMALL || t->type > THING_CANDY) continue;
-        for (k = 0; k < ACTOR_MAX; k++) {
-            const DoomoActor *a = &doomo_actors[k];
-            if ((a->flags & AF_PICKUP) && a->type == t->type &&
-                FIX2INT(a->x) / CELLU == t->x && FIX2INT(a->y) / CELLU == t->y) { have = 1; break; }
-        }
-        if (!have) {
-            k = actor_spawn_thing(t, 0);
-            if (k >= 0) actor_fx(SPR_SPARKLE, doomo_actors[k].x, doomo_actors[k].y, doomo_actors[k].z + INT2FIX(12), 3);
-        }
-    }
-}
-
 static void start_wave(void)
 {
     ar_wave++;
@@ -199,7 +178,7 @@ static void ar_update(void)
             ar_t = 0;
             combat_st.score += (uint32_t)ar_wave * 100;
             progress_add(PROG_ARENA_WAVES, 0);
-            respawn_pickups();
+            actor_resupply_pickups();
             if (doomo_player.hp < 100) doomo_player.hp = (int16_t)DOOMO_MIN(doomo_player.hp + 20, 100);
             combat_toast("WAVE CLEARED! " STR_ICON_STAR);
             audio_sfx(SFX_EVOLVE);

@@ -257,6 +257,9 @@ void lv_size_cls_set(int a, int cls);
 #define LV_TAG_CONVEYOR_N 243
 
 #if LV_HAS_NEW
+void lv_collect_begin(int map_id, const DoomoMapExt *ext);
+void lv_collect_preview(int level, const DoomoMapExt *ext, char *dst, int cap);
+const char *lv_collect_take(unsigned id);
 /* Boneyard's controller-operated lighting circuits (levels_buffet.c). */
 void lv_buffet_begin(void);
 void lv_buffet_input(void);

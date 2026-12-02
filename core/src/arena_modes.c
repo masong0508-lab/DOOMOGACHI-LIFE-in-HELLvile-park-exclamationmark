@@ -87,25 +87,6 @@ static int far_spawn(void)
 
 static int coins(void) { return DOOMO_MAX(0, (int)combat_st.money - (int)am.spent); }
 
-static void respawn_pickups(void)
-{
-    const DoomoMapDef *d = doomo_map.def;
-    int i, k;
-    if (!d || !d->things) return;
-    for (i = 0; i < d->thing_count; i++) {
-        const DoomoThing *t = &d->things[i];
-        int have = 0;
-        if (t->type < THING_HEALTH_SMALL || t->type > THING_CANDY) continue;
-        for (k = 0; k < ACTOR_MAX && !have; k++) {
-            const DoomoActor *a = &doomo_actors[k];
-            have = (a->flags & AF_PICKUP) && a->type == t->type &&
-                   FIX2INT(a->x) / CELLU == t->x && FIX2INT(a->y) / CELLU == t->y;
-        }
-        if (!have && (k = actor_spawn_thing(t, 0)) >= 0)
-            actor_fx(SPR_SPARKLE, doomo_actors[k].x, doomo_actors[k].y, doomo_actors[k].z + INT2FIX(12), 3);
-    }
-}
-
 static int pick_type(int wave)
 {
     static const uint8_t pool[] = { THING_IMPLING, THING_HELLHOUND_PUP, THING_PUFF_DEMON, THING_SLIME_BELCHER,
@@ -291,7 +272,7 @@ static void horde_tick(void)
             if (am.wave >= 30) unlock_grant(LVU_HORDE30);
             combat_st.score += (uint32_t)am.wave * 100;
             heal(15);
-            respawn_pickups();
+            actor_resupply_pickups();
             combat_toast("WAVE CLEARED! " STR_ICON_STAR);
             audio_sfx(SFX_EVOLVE);
             am.state = (am.wave % 3 == 0) ? AMS_SHOP : AMS_BREAK;

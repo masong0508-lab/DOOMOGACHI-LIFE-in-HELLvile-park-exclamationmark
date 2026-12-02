@@ -181,7 +181,11 @@ typedef struct CombatSession {
     int   exit_t;            /* level-complete delay */
     int   hell;              /* 0..256 cute -> hell HUD blend */
     uint8_t fired[32];       /* event tags fired (bitset) */
-    uint8_t secret_cells[64];/* secret cells visited (bitset by index/64) */
+#if !defined(DOOMO_PLATFORM_PS1)
+    uint8_t collect_level, collect_demo;
+    uint16_t collect_set, collect_owned;
+    char collect_msg[32];    /* combat_toast retains its argument */
+#endif
 } CombatSession;
 
 extern CombatSession combat_s;
@@ -222,6 +226,14 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
 
 /* ---- actors (actor.c) ---- */
 void actors_clear(void);
+/* Dense, ascending actor slots. Removing one slides later entries left. */
+typedef struct ActorPickups {
+    uint8_t slots[ACTOR_MAX];
+    uint8_t count;
+} ActorPickups;
+extern ActorPickups actor_pickups;
+void actor_remove_pickup(int slot);
+void actor_resupply_pickups(void);
 int actor_slot_limit(void);     /* One past the last possibly occupied slot. */
 #if defined(DOOMO_PLATFORM_GBA)
 /* Notify the collision index when a solid or shootable body moves or resizes outside actor.c. */

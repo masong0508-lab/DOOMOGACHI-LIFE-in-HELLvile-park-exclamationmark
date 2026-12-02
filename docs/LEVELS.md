@@ -289,6 +289,20 @@ with `map = LV_NO_MAP` ("not built"), so it is not shown in the select and canno
   all 24 levels, 80 B on the GBA. A fresh island writes the empty chunk; a save without the chunk, an empty
   or a bad one loads as "nothing recorded". The old seven keep `PROG_BREACH_RANKS` and their gold unlock ids
   (no migration). `lv_rank`, `lv_set_rank` and `lv_gold` answer for all 31.
+* **Collectibles.** Steam Room Panic has 12 rubber ducks, the Undercroft has seven prayer cards,
+  the Glum Pipes has eight unsent letters, the Wall has ten chalk tallies, and Boneyard Buffet
+  has nine tapes. Each `tflags2=collect` pickup uses its authored `arg` from 1 to 16 as a stable
+  ID. A real pickup sets bit `arg - 1` in that level's existing `BRCH` record. It shows the set
+  name and total found, which also appear on the unlocked level's select card. Previously found
+  pieces are absent on replay. Watch Demo tracks its own pickups for the run. Clearing a level
+  also records its highest secret count. The GBA level select includes the ducks, cards and tapes.
+* **Pickup scan timing, December 2, 2026.** Combat, conveyors and arena resupply traverse live
+  pickups in actor-slot order. Across all 18 maps, four difficulties and three spawn densities,
+  the native startup census visited 4,488 pickup slots across 15,334 candidate slots in the former
+  full scan. A paired mGBA run timed pickup handling with hardware timers 2 and 3 over the first
+  96 play ticks, with seed 1, third-person camera and forward movement. Changing only the scan
+  reduced Graveyard Shift from 330,727 to 232,449 cycles (29.7%) and Sugar Rush Sewers from
+  380,352 to 325,146 cycles (14.5%). These timings cover the pickup routine.
 * **Select pages** (`levels_select.c`): the level select shows only levels the build lists and has a map
   for, in pages. LEFT / RIGHT walk the page (they wrap), UP / DOWN turn the page (to the first level on it
   that still needs you), the title is the page's name and the pips are the page's levels (15 fit at 240 wide).

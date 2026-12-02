@@ -35,6 +35,54 @@ static DoomoActor *pursuing_demon(int x, int y, int angle)
     return demon;
 }
 
+TEST(combat_fatal_burn_cannot_restart_a_melee_attack_or_a_boss_phase)
+{
+    const int types[] = { THING_BONE_JESTER, THING_LORD_VAPULA };
+    for (int n = 0; n < 2; n++) {
+        open_combat_floor();
+        int slot = combat_spawn(types[n], 10, 10, 0);
+        CHECK(slot >= 0);
+        DoomoActor *a = &doomo_actors[slot];
+        a->x = doomo_player.x;
+        a->y = doomo_player.y;
+        a->state = AST_CHASE;
+        a->target = TARGET_PLAYER;
+        a->hp = 1;
+        a->anim = 9;
+        a->aux = 8;
+        a->cooldown = 0;
+        a->status_fx = ST_BURN;
+        int health = doomo_player.hp;
+        actors_tick();
+        CHECK(a->hp <= 0);
+        CHECK_EQ(a->state, AST_DYING);
+        CHECK_EQ(a->flags & AF_SHOOTABLE, 0);
+        for (int t = 0; t < 24; t++) actors_tick();
+        CHECK_EQ(a->state, AST_DEAD);
+        CHECK_EQ(doomo_player.hp, health);
+    }
+}
+
+TEST(combat_wedged_flyer_holds_altitude_until_its_footprint_is_clear)
+{
+    open_combat_floor();
+    int slot = combat_spawn(THING_VAPE_WRAITH, 12, 10, 0);
+    CHECK(slot >= 0);
+    DoomoActor *a = &doomo_actors[slot];
+    a->state = AST_CHASE;
+    a->target = TARGET_PLAYER;
+    a->cooldown = 255;
+    a->x = INT2FIX(12 * CELLU + 1);
+    a->z = INT2FIX(96);
+    doomo_map.cells[10 * doomo_map.w + 11].wall = TEX_RUST_METAL;
+    actors_tick();
+    CHECK_EQ(a->z, INT2FIX(96));
+    doomo_map.cells[10 * doomo_map.w + 11].wall = 0;
+    a->x = INT2FIX(12 * CELLU + CELLU / 2);
+    actors_tick();
+    CHECK(a->z < INT2FIX(96));
+}
+
 TEST(combat_stride_components_match_fixed_multiply)
 {
     int speed, angle, sh;

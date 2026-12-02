@@ -101,6 +101,7 @@ static void br_start(void)
      * allotment inside combat_start(). */
     lv_runtime_begin(br.level);
 #if LV_HAS_NEW
+    combat_s.collect_demo = br.demo;
     if (br.level == LV_HB13) lv_buffet_begin();
 #endif
     setup_challenge();
