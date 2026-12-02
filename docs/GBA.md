@@ -13,9 +13,27 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### December 2 moving combat and Studio follow-up
+
+Across the same 24 moving views in mGBA, Balanced improved from **22.1 to 24.4 drawn FPS**. Eighteen views reached 22 FPS, up from ten. Three reached 29.5 FPS. Twenty-two views improved, third-person Undercroft held at 30.0, and first-person Cloud Nine went from 24.1 to 24.0. Logic ran at 29.7–30.1 ticks/s. Every view kept at least 120×80 world detail under the 240×160 HUD. Third-person Graveyard still has the largest gap to 30. [All 24 paired measurements](benchmarks/gba-3d-fps-followup-dec2.csv)
+
+| Route | Previous drawn FPS | Current drawn FPS |
+| --- | ---: | ---: |
+| Graveyard, third person | 15.9 | 18.5 |
+| Sewers, third person | 17.4 | 18.9 |
+| Bone Capital, first person | 21.3 | 24.7 |
+| Pipe Works crossing, G03 | 18.2 | 18.5 |
+| Gary’s bandstand, G04 | 18.0 | 19.2 |
+
+The first three rows use the 130-tick movement test. The final two use the 60-tick capture windows in `make -C gba capture-endgame`. The separate forward-input route measured 24.3 FPS in Cloud Nine, 26.3 in Plush Factory, 19.8 in Graveyard and 23.3 in Hellvile Underbelly. [Six endgame screenshots](media/endgame/fps-followup/overview.png)
+
+The chase camera skips a collision trace when every cell between the player and camera is open at the required height. The renderer reuses sprite clipping results, skips hidden wall work, and copies opaque HUD and weapon pixels in runs. For the image comparison, both builds used the deterministic portrait scheduler and drew every simulation tick, including the approach to each camera. Across four maps in both camera modes, all 632 moving and turning frames matched pixel for pixel in Balanced. Repeating in Smooth gave the same result. The FPS figures above use normal release scheduling.
+
+In Advanced Studio, the 506-pass arrangement stress test improved from **1.2 to 30.0 drawn FPS**. The 45-tick Lyrics window took 90 video frames, down from 2,160. Mean work fell from 802.6 to 29.3 ms. The fixture repeats an eight-pass introduction 63 times before two sung passes. Starting playback from the selected line reached passes 505 and 506. [Studio controls](STUDIO.md#lyrics)
+
 ### December 2 combat FPS and endgame captures
 
-The shipping ROM averaged 22.15 drawn FPS across 24 Balanced movement windows in mGBA, up from 20.16 on the preceding ROM. Twenty-three windows improved and one tied. Ten reached 22 FPS, up from four. The simulation ran at 29.9–30.2 ticks/s and every window kept a world image of at least 120×80 under the native 240×160 HUD. Third-person Graveyard remained the slowest route at 15.9 FPS. [Measurements for all 24 routes](benchmarks/gba-3d-fps-dec2.csv)
+The preceding ROM averaged 22.15 drawn FPS across 24 Balanced movement windows in mGBA, up from 20.16 on the preceding ROM. Twenty-three windows improved and one tied. Ten reached 22 FPS, up from four. The simulation ran at 29.9–30.2 ticks/s and every window kept a world image of at least 120×80 under the native 240×160 HUD. Third-person Graveyard remained the slowest route at 15.9 FPS. [Measurements for all 24 routes](benchmarks/gba-3d-fps-dec2.csv)
 
 | Test | Previous drawn FPS | New drawn FPS |
 | --- | ---: | ---: |
@@ -31,7 +49,7 @@ The first four figures use the shipping player test with its profiling steps on 
 
 The HUD reuses the paw image and precomputed glyph rows. The raycaster reuses directions while the player keeps the same heading and skips work for outdoor boundaries already clipped from view. Nearby shootable actors retain slot order for projectile hits. The engine suite also exercises the overlay loader's linked destination and compares the outlined glyphs against the original drawing method.
 
-Run `make -C gba test-breach-player`, `make -C gba test-3d`, and `make -C gba test-3d-census` for the controller routes and quality gates. Run `make -C gba capture-endgame` for the six critique frames. That script uses a synchronized in-ROM positioning command and writes the native images to `gba/build/shots/endgame/`. Its 60-tick timing windows measured 18.2 FPS at G03 and 18.0 at G04. [Current screenshot sheet](media/endgame/fps-pass/overview.png)
+Run `make -C gba test-breach-player`, `make -C gba test-3d`, and `make -C gba test-3d-census` for the controller routes and quality gates. Run `make -C gba capture-endgame` for the six critique frames. That script uses a synchronized in-ROM positioning command and writes the native images to `gba/build/shots/endgame/`. Its 60-tick timing windows measured 18.2 FPS at G03 and 18.0 at G04. [Screenshot sheet for this build](media/endgame/fps-pass/overview.png)
 
 ### December 2 late-level review
 

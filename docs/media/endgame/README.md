@@ -1,8 +1,12 @@
 # Endgame screenshot gallery
 
-## December 2 FPS build
+## December 2 combat follow-up
 
-The current sheet revisits all six marked angles. G04 shows the bandstand after the objective text clears. The original timed frame with the text is also available. Native images are 240×160 and the sheet uses exact 2× enlargement. The game ROM SHA-256 is `477a5ef100446f9b1ceadd52bb8d5002f4d870cf46c9e59d176360bcc5933c35`. [Six-frame sheet](fps-pass/overview.png) · [G03 crossing](fps-pass/G03.png) · [G04 at entry](fps-pass/G04.png) · [G04 after the message](fps-pass/bandstand-clear.png) · [FPS results](../../GBA.md#december-2-combat-fps-and-endgame-captures)
+The six captures come from the GBA release with SHA-256 `76acf700fcb637694dea5914074832f75ad0146c8614f069d5926dabdc67eaef`. They show the same map positions and camera modes used for the earlier critique. The sheet enlarges native 240×160 frames exactly 2×. G04 shows Gary on stage after the objective text clears. The timed entry frame is available separately. [Six-frame sheet](fps-followup/overview.png) · [G03 Pipe Works](fps-followup/G03.png) · [G04 at entry](fps-followup/G04.png) · [G04 after the message](fps-followup/bandstand-clear.png) · [FPS measurements](../../GBA.md#december-2-moving-combat-and-studio-follow-up)
+
+## Preceding December 2 FPS build
+
+This sheet revisits all six marked angles. G04 shows the bandstand after the objective text clears. The original timed frame with the text is also available. Native images are 240×160 and the sheet uses exact 2× enlargement. The game ROM SHA-256 is `477a5ef100446f9b1ceadd52bb8d5002f4d870cf46c9e59d176360bcc5933c35`. [Six-frame sheet](fps-pass/overview.png) · [G03 crossing](fps-pass/G03.png) · [G04 at entry](fps-pass/G04.png) · [G04 after the message](fps-pass/bandstand-clear.png) · [FPS results](../../GBA.md#december-2-combat-fps-and-endgame-captures)
 
 ## Earlier level-design review
 
