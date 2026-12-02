@@ -256,6 +256,14 @@ void lv_size_cls_set(int a, int cls);
 #define LV_TAG_CONVEYOR_E 240
 #define LV_TAG_CONVEYOR_N 243
 
+#if LV_HAS_NEW
+/* Boneyard's controller-operated lighting circuits (levels_buffet.c). */
+void lv_buffet_begin(void);
+void lv_buffet_input(void);
+void lv_buffet_tick(void);
+const char *lv_buffet_prompt(void);
+#endif
+
 /* ---- ranks & records (levels.c) ---------------------------------------------- */
 enum { RANK_NONE, RANK_C, RANK_B, RANK_A, RANK_S };
 extern const char *const lv_rank_names[5];       /* "-", "C", "B", "A", "S" */

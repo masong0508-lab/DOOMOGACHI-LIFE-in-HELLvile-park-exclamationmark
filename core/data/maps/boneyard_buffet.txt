@@ -1,8 +1,8 @@
 # Boneyard Buffet & Bandstand - Hell Breach 13 (owner: LEVELS-3; plan section 3, HB13).
 # The Walten Files parody: HaHaland's animatronic family restaurant, now a "historic site". Gift shop and lobby
 # -> ball pit and arcade -> dining hall -> kitchen and the walk-in (secret) -> backstage -> the stage: Gravy
-# Train Gary and the Buffet Boys on a wooden thrust stage. Showtime lasts a few seconds every 10 s (zone `show`):
-# the animatronics freeze. Breaker boxes (A) deepen a room's dark; the three stage spotlights (A) keep Gary in it.
+# Train Gary and the Buffet Boys on a wooden thrust stage. Breaker boxes (A) dim a room;
+# each stage spotlight (A) cuts one section of the bandstand. The band still guards the exit.
 # No decoding anywhere: every tape is a joke. The Party Pal base (LV6) is a BONE_JESTER here; Gary a BRUTE.
 # The thing indices of the usables are in the `on use` lines (index 0 is the start).
 format 2
@@ -85,14 +85,16 @@ wuuuuuuuunnnnnuuuuuuuw##bbbbbbbbbbbbbbb#
 ########################################
 end
 
-# showtime rooms (their light blazes every 10 s for 4 s and the animatronics freeze; dim between shows)
+# Lighting circuits. The three stage zones divide the bandstand into independently switched pools.
 zone 1 24 18 29 show arg=4
 zone 21 24 38 29 show arg=5
 zone 1 17 28 22 show arg=4
-zone 1 1 20 9 show arg=5
+zone 1 1 7 9 show arg=5
 zone 24 1 38 9 show arg=3
-# the lobby is a safe room
+# the lobby welcomes the player, then the middle and right stage circuits complete the bandstand
 zone 1 31 38 34 safe tag=5
+zone 8 1 14 9 show arg=5
+zone 15 1 20 9 show arg=5
 
 # things: x y TYPE [angle=deg] [arg=n] [tflags=...] [tflags2=...]
 thing 15 34 PROP_SIGN angle=90
@@ -155,9 +157,9 @@ on enter 5 do bark 1504
 on use 2 do zone 0 2 ; bark 1510
 on use 3 do zone 2 2 ; bark 1511
 on use 4 do zone 1 2 ; bark 1512
-on use 5 do add 0 1 ; bark 1520
-on use 6 do add 0 1 ; bark 1521
-on use 7 do add 0 1 ; bark 1522
+on use 5 do zone 3 2 ; add 0 1 ; bark 1520
+on use 6 do zone 6 2 ; add 0 1 ; bark 1521
+on use 7 do zone 7 2 ; add 0 1 ; bark 1522
 on var 0 3 do caption 1523 ; post 50
 on kill 20 do caption 1530
 on timer 2400 do bark 1540

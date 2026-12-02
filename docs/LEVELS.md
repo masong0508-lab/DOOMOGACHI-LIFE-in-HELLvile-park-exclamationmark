@@ -137,14 +137,17 @@ spent until a level starts a VM.
 * **Tests:** `core/tests/test_lv_script.c` (a test per action, per event, the budgets, the
   checker, and the compiled `core/tests/maps/t2_script.txt` run twice with equal hashes);
   `tools/tests/test_mapc.py` (`TestScripts`).
-* **Memory:** nothing in the game calls the VM yet, so `--gc-sections` drops it on the GBA,
-  PS1 and Dreamcast: GBA `make -C gba sizes` is unchanged, the PS1 EXE is identical. `lv_script`
-  is in the PS1 combat overlay group (`ps1/tools/ovl_plan.py`), so a level using it later adds
-  no resident byte there either.
-* **Not yet (follow-up, the first package that needs it):** calling the VM from
-  `lv_runtime_pre` / `lv_runtime_post` and the host function (needs `LvVm` somewhere: the
-  mechanic union of LV3-LV5, or a block of the combat overlay), a `LVE_USE` source (usables:
-  LV3), a `LVE_PHASE` source (boss phases), `levelcheck` counting the script bytes.
+* **Boneyard Buffet (HB13).** In a player-controlled Breach, face a breaker box or a stage
+  spotlight from within 48 world units and press A when the prompt appears. The three breaker
+  boxes cut the ball pit, dining hall and arcade lighting respectively. Each spotlight cuts one
+  section of the bandstand. The HUD counts distinct spotlights in any order. The band still
+  guards the exit. Replaying the level restores all six circuits.
+* **Runtime.** `levels_buffet.c` starts the authored script for HB13 on GBA, Dreamcast, PS2
+  and the host. A clear line of sight and a fresh A press dispatch `LVE_USE`, consuming A
+  until released. A fires normally elsewhere. Boneyard uses its scripted room lights.
+  The separate timed show and actor-freeze prototype remains in the environment kit.
+  The PS1 retains its seven ranked levels. General hosts for other maps and boss-phase
+  events remain future work.
 
 ## Mechanic kit A, movement (LV3 part 1, 2026-11-15)
 

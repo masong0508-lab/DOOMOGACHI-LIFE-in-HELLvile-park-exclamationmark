@@ -107,24 +107,27 @@ const DoomoMapDef map_def_boneyard_buffet = {
 
 /* ---- format v2: the side tables (map.h DoomoMapExt) ---- */
 /* {x0, y0, x1, y1, kind, arg, tag} */
-static const DoomoZone zones_boneyard_buffet[6] = {
+static const DoomoZone zones_boneyard_buffet[8] = {
     {1, 24, 18, 29, 14, 4, 0},   /* show */
     {21, 24, 38, 29, 14, 5, 0},   /* show */
     {1, 17, 28, 22, 14, 4, 0},   /* show */
-    {1, 1, 20, 9, 14, 5, 0},   /* show */
+    {1, 1, 7, 9, 14, 5, 0},   /* show */
     {24, 1, 38, 9, 14, 3, 0},   /* show */
     {1, 31, 38, 34, 10, 0, 5},   /* safe */
+    {8, 1, 14, 9, 14, 5, 0},   /* show */
+    {15, 1, 20, 9, 14, 5, 0},   /* show */
 };
 
-/* level script (lv_script.h): 11 handlers, 112 bytes */
-static const uint8_t script_boneyard_buffet[112] = {
+/* level script (lv_script.h): 11 handlers, 121 bytes */
+static const uint8_t script_boneyard_buffet[121] = {
     11,1,0,0,0,6,7,220,5,12,0,0,5,5,0,0,
     3,8,224,5,6,2,0,0,6,5,0,2,8,230,5,6,
     3,0,0,6,5,2,2,8,231,5,6,4,0,0,6,5,
-    1,2,8,232,5,6,5,0,0,6,13,0,1,8,240,5,
-    6,6,0,0,6,13,0,1,8,241,5,6,7,0,0,6,
-    13,0,1,8,242,5,7,0,3,0,5,7,243,5,20,50,
-    3,20,0,0,3,7,250,5,4,96,9,0,3,8,4,6,
+    1,2,8,232,5,6,5,0,0,9,5,3,2,13,0,1,
+    8,240,5,6,6,0,0,9,5,6,2,13,0,1,8,241,
+    5,6,7,0,0,9,5,7,2,13,0,1,8,242,5,7,
+    0,3,0,5,7,243,5,20,50,3,20,0,0,3,7,250,
+    5,4,96,9,0,3,8,4,6,
 };
 
 static const uint8_t tflags2_boneyard_buffet[54] = {
@@ -138,9 +141,9 @@ const DoomoMapExt map_ext_boneyard_buffet = {
     &map_def_boneyard_buffet,
     MAPX_GBA, 0, 12, 0, 0,   /* flags, fog, view, gravity, note */
     {3, 4, 6}, 0, 0,   /* detail, hero look, hero loadout */
-    6, 0, 0, 0,   /* zones, paths, swap sets, texbank */
+    8, 0, 0, 0,   /* zones, paths, swap sets, texbank */
     zones_boneyard_buffet, 0, 0,
     0, 0,
     0, tflags2_boneyard_buffet,
-    script_boneyard_buffet, 112   /* script, script bytes */
+    script_boneyard_buffet, 121   /* script, script bytes */
 };

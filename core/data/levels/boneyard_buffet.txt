@@ -6,21 +6,21 @@
 
 # the intro caption and the card line
 1500 | BONEYARD BUFFET & BANDSTAND\nDinner and a show!
-1599 | Lights on: they freeze, unhurt.\nLights off: they move.
+1599 | Face a light or breaker. Press A.
 
-# the lobby (the safe room: showtime is taught here)
+# the lobby introduces the three stage spotlights
 1501 | HISTORIC SITE. The incident was\nmostly a fridge.
 1502 | Gift shop: corkboard, $12.99.\nRed string, extra.
 1503 | EMPLOYEE ORIENTATION, TAPE 3 OF 9.\n(Tapes 4 to 9 are also 3.)
-1504 | SHOWTIME! Lights on: they freeze.\nLights off: they run.
+1504 | Find the three stage spotlights.
 
 # the breaker boxes and the spotlights, in the order the map's script uses them
 1510 | Breaker thrown. The ball pit gets\ndarker. So does the mood.
 1511 | Breaker thrown. The dining hall\ngoes dim. Romantic, almost.
 1512 | Breaker thrown. The arcade dims.\nThe cabinets whisper.
-1520 | A spotlight pops. Gary squints.
-1521 | A second spotlight pops. Gary\nsquints harder.
-1522 | The last spotlight pops.\nGary is in the dark.
+1520 | The left spotlight pops.\nGary squints.
+1521 | The center spotlight pops.\nGary squints at the front row.
+1522 | The right spotlight pops.\nGary blames the sound crew.
 1523 | All three spotlights are out.\nGary has nowhere to shine.
 
 # Gary (boss), the taunt and the ending

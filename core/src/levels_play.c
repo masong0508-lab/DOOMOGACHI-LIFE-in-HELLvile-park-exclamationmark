@@ -100,6 +100,9 @@ static void br_start(void)
      * for free on every Breach. A first-ever armory gets its starter
      * allotment inside combat_start(). */
     lv_runtime_begin(br.level);
+#if LV_HAS_NEW
+    if (br.level == LV_HB13) lv_buffet_begin();
+#endif
     setup_challenge();
     if (br.demo) {
         /* The demo needs munitions for its long scripted gauntlets;
@@ -160,8 +163,14 @@ static void play_tick(void)
      * regular levels only use their real carried ammo. */
     lv_runtime_pre();
     if (br_challenge()) enforce_challenge();
+#if LV_HAS_NEW
+    if (br.level == LV_HB13 && !combat_autopilot_on()) lv_buffet_input();
+#endif
     combat_tick();
     lv_runtime_post();
+#if LV_HAS_NEW
+    if (br.level == LV_HB13) lv_buffet_tick();
+#endif
     fin = combat_finished();
     if (fin == 1) {
         br.state = BR_DONE;
@@ -362,6 +371,12 @@ static void hud_extras(void)
     int sw = plat_screen_w(), sh = plat_screen_h();
     char buf[24];
     int secs = (int)(combat_stats()->ticks / DOOMO_TICK_HZ);
+#if LV_HAS_NEW
+    if (br.level == LV_HB13 && br.state == BR_PLAY && !combat_autopilot_on()) {
+        const char *hint = lv_buffet_prompt();
+        if (hint) ui_text_outline((sw - ui_text_width(hint)) / 2, sh / 2 + 12, hint, PAL_WHITE, PAL_BLACK);
+    }
+#endif
     if (br.mode == LVM_TIME_TRIAL) {
         const LevelInfo *L = &lv_info[br.level];
         int sc = 2, w;

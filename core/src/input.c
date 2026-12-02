@@ -104,6 +104,20 @@ uint32_t btn_held_ticks(uint32_t b)
     return 0;
 }
 
+void input_consume_press(uint32_t button)
+{
+    int i;
+    uint32_t key = button;
+    if (!btn_pressed(button)) return;
+    if (synth_seen && button == BTN_X) key = BTN_A;
+    if (synth_seen && button == BTN_Y) key = BTN_B;
+    ignore |= (uint16_t)(key & physical);
+    cur &= (uint16_t)~button;
+    prev &= (uint16_t)~button;
+    for (i = 0; i < NBTN; i++)
+        if (button == (1u << i)) { held[i] = 0; break; }
+}
+
 void input_eat(void)
 {
     eaten = 1;

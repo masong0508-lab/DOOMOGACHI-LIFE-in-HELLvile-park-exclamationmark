@@ -32,6 +32,8 @@ uint32_t btn_held_ticks(uint32_t b); /* how long the (first) button is held */
 /* Swallow all input this tick (e.g. after a scene change). Buttons still
  * held afterwards are ignored until they are released. */
 void input_eat(void);
+/* Consume one pressed logical button until its physical button is released. */
+void input_consume_press(uint32_t button);
 
 /* ---- analog sticks (PS1 DualShock) ----------------------------------------
  * Platforms with analog sticks call input_set_analog() before doomo_frame().
