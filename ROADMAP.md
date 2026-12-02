@@ -2,6 +2,38 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## TV pilot: the owner's notes on the title, 2026-12-02 (evening)
+
+Owner: "extend that moment with a repeat of the motif once more"; "singing quality could use a lot more
+improvement, especially with how abrupt and jarring the robotic still sounds"; "rewriting the whole pilot with
+the help of at least a few hundred anime script episodes for inspiration and its structure building"; "the
+calendar scene at the very beginning still has very out of place sound effects and mixed timing and audio";
+"start designing the thing like a show". Later: "improve and diversify all of the crowd castings and improve the
+design of the protagonists (also represent what model there is for all ports and games)".
+
+- **Done: the huggle motif twice.** The song and the title run 1:38 (2,940 frames). The second pass is "both
+  sides": the other side of the Wall joins in (commit `6ea72d9a`).
+- **Done: the acting rig upgrade** (`pilot_proof/rig.c`, `mayor.c`, `cast.c`). Drawings on twos with ones on
+  fast frames, snaps and moving holds, arm overlap, a head that leads the body, planted feet (the largest foot
+  slide measured is 0), smears, idle life, hops and heavy landings. The Mayor and Bonejangles get their own
+  follow-through. Eyes, mouths and paws get close-up detail. Model sheets: `scenes/rigsheet.c` and
+  `scenes/rigsheet2.c`. Twos are the default; build with `-DRIG_AUTO_STEP=1` for ones everywhere.
+- **Done: the anime structure study's corpus.** 482 episodes (episodes 1 to 3 of 162 series). 427 were read
+  from English subtitle scripts with timing (144,849 lines) and 54 from synopses. One structure card per
+  episode (`docs/show/study/cards/`), coded with a closed codebook of 18 questions
+  (`docs/show/study/codebook.py`); `docs/show/study/digest.py` remakes every number. No dialogue is copied;
+  the subtitle files were deleted after reading.
+- **Done: tools.** The show's sound-effect library builds again (356 sounds). A lip-sync track for the title is
+  made from the song's own notes (`pilot_proof/song/lipsync.py` writes `scenes/title_lip.h`).
+- **In progress:** the study's seven analyses, then the write-up (`docs/show/ANIME_STRUCTURE_STUDY.md`), four
+  competing outlines judged into `docs/show/ep101/PILOT_OUTLINE_v3.md`, then the script. The cold open's sound,
+  rebuilt from a spotting sheet on the music box's bar grid, with foley and a cue-sheet mixer. The singing
+  voice: a measuring harness exists, and it found 10 of 60 test notes mostly missing, which is the "abrupt"
+  sound. A survey of the game's character models (the 1000 citizens, the cast's looks, every port) for the
+  crowd and protagonist redesign. The rig upgrade's checks.
+- **Waiting on the owner:** the recorded Mayor hum (`co12_hum`) is not on this machine. The cold open uses a
+  synthesized stand-in until it is back.
+
 ## TV pilot: the new main title "Huggle Up!", 2026-12-02
 
 Owner: "start improving the pilot with the new writing and animation improvements; make sure the beats
@@ -13,7 +45,7 @@ huggle motif as the post-chorus before the ending bridge."
   `show/vault.lock` (all hashes match the October originals). The kit's smoke test passes (52 presets).
 - **Done: the song.** `pilot_proof/song/huggle_up.py` writes the 1:30 master: 180 BPM, E flat major, one clean
   form (intro, verse, pre-chorus, chorus, the huggle as the post-chorus, ending bridge, end pose), new lyrics,
-  sung by the Kokoro + WORLD singer, -14 LUFS. The huggle motif is the owner's `pad1.mid`, at pitch, in his
+  sung by the Kokoro + WORLD singer, -14 LUFS. The huggle motif is the owner's `pad1.mid`, at pitch, in the owner's
   rhythm, as a fast waltz. Plan, lyric and reasons: `docs/show/INTRO_REDO.md`.
 - **Done: the acting rig.** `pilot_proof/rig.c`: one jointed plush puppet for the critter cast (Sunny, Pip,
   Father Fuzz, Dr. Bloom, Nana, Steamy, Hattie, Kevin, Mascotty, citizens, Hellvile silhouettes). A shot gives
