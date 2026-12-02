@@ -1,0 +1,49 @@
+# assert-no-stubs
+# The same visit to Nana at Brimstone Bites, with each muffin choice.
+# Flags 1 and 2 record the key and egg handoff. Talking to Nana again
+# checks the follow-up specific to C1_HOME.
+scene STORY 102
+wait 60
+expect-flag 1 0
+expect-flag 2 0
+talk 1
+skip-to "opens the muffin"
+wait 120
+shot bakery_choice
+press A
+wait 120
+expect-text "little tooth marks"
+skip-to "Jam on the teeth."
+wait 120
+shot bakery_bite_one
+press A
+wait 60
+expect-text "An egg."
+skip-talk
+talk 1
+wait 20
+expect-text "Keep that egg"
+expect-flag 1
+expect-flag 2
+skip-talk
+
+scene STORY 102
+wait 60
+expect-flag 1 0
+expect-flag 2 0
+talk 1
+skip-to "opens the muffin"
+wait 120
+press DOWN
+press A
+wait 120
+expect-text "Muffin tin: empty."
+skip-to "my apron button."
+wait 120
+shot bakery_bite_all
+skip-talk
+talk 1
+wait 20
+expect-text "Keep that egg"
+expect-flag 1
+expect-flag 2

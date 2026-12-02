@@ -34,7 +34,7 @@ script e11_mayor
   say mayor SHOCK "Ooh, a new face! We never / get new faces. We had a / whole fence of them once."
   [R5]
   say mayor SHOCK "{..}Not a fence OF faces! / Faces AT a fence. / Hee. Hee."
-  say mayor HAPPY "That's Brimstone Bites, / Nana's bakery! The name is / ironic! Please laugh."
+  say mayor HAPPY "Brimstone Bites! Nana knew / we had a new neighbour. / She put a second cup out."
   [R21]
   cam CREEP 10
   say mayor HAPPY "The fountain! The flowers! / The hat shop! I own it. I'm / also its only customer!"
@@ -56,7 +56,7 @@ script e11_mayor
 menu:
   choice nar "What do you say?" { "Nice to meet you!" -> nice ; "What's on the other side?" -> other ; "Why is the mascot staring?" -> mascot }
 nice:
-  say mayor LOVE "Manners! Oh, I LOVE you. / Not like THAT. {.}Unless... / No. Not like that."
+  say mayor LOVE "Manners! I'll add you to / the sign. Where's my... / Pip's got my pencil again."
   [R13]
   jmp key
 other:

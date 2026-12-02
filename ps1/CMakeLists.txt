@@ -101,11 +101,12 @@ list(FILTER CORE_SRCS EXCLUDE REGEX "/core/gen/lang_tab_[a-z0-9_]+\\.c$")
 # (part_icons_data.c, GBA and native) never links here. ---
 list(FILTER CORE_SRCS EXCLUDE REGEX "/core/gen/part_icons_data\\.c$")
 file(GLOB_RECURSE DOOMO_DSC CONFIGURE_DEPENDS ${CORE_DIR}/data/story/*.dsc ${CORE_DIR}/data/story/*.txt)
+file(GLOB DOOMO_STORY_TRANSLATIONS CONFIGURE_DEPENDS ${CORE_DIR}/lang/story/*.tsv)
 add_custom_command(
 	OUTPUT  ${CMAKE_CURRENT_BINARY_DIR}/TEXT.BIN
 	COMMAND ${Python3_EXECUTABLE} ${CORE_DIR}/tools/textpack.py
 	        --out-root ${CMAKE_CURRENT_BINARY_DIR}/textpack --bin ${CMAKE_CURRENT_BINARY_DIR}/TEXT.BIN
-	DEPENDS ${DOOMO_DSC} ${CORE_DIR}/tools/textpack.py
+	DEPENDS ${DOOMO_DSC} ${DOOMO_STORY_TRANSLATIONS} ${CORE_DIR}/tools/textpack.py
 	COMMENT "Packing the story text (core/tools/textpack.py -> TEXT.BIN)"
 	VERBATIM)
 add_custom_target(textbin DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/TEXT.BIN)

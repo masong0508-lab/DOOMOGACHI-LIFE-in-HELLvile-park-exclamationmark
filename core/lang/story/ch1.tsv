@@ -1,17 +1,17 @@
 # English<TAB>Spanish<TAB># where. Keep {codes}, ' / ' line breaks, '//' page breaks.
-Say hi to Mayor Giggs by the fountain	Saluda al alcalde Giggs junto a la fuente	# core/data/story/ch1/common.dsc:11
-Your key is with Nana at Brimstone Bites	Tu llave está con Nana en Brimstone Bites	# core/data/story/ch1/common.dsc:12
-Go home: the pink door on Hillvile Lane (NW)	Ve a casa: la puerta rosa en Hillvile Lane (NO)	# core/data/story/ch1/common.dsc:13
-The egg is wobbling. Stay with it!	El huevo se bambolea. ¡Quédate con él!	# core/data/story/ch1/common.dsc:14
-Someone is crying at the playground (SW)	Alguien llora en el parque (SO)	# core/data/story/ch1/common.dsc:15
-Find Mr. Flops on the beach	Encuentra al Sr. Flops en la playa	# core/data/story/ch1/common.dsc:16
-Bring Mr. Flops back to Pip	Lleva al Sr. Flops con Pip	# core/data/story/ch1/common.dsc:17
-Meet Steamy, Hattie and Grampy (@0/3)	Conoce a Steamy, Hattie y Grampy (@0/3)	# core/data/story/ch1/common.dsc:18
-Nana texted: come get a cupcake!	Nana escribió: ¡ven por un cupcake!	# core/data/story/ch1/common.dsc:19
-Bring the cupcake to Miss Lulla (park)	Lleva el cupcake a la Srta. Lulla (parque)	# core/data/story/ch1/common.dsc:20
-Go home for six: it's your housewarming!	Ve a casa a las seis: ¡es tu fiesta de casa nueva!	# core/data/story/ch1/common.dsc:21
-Something is thumping at the Wall (E)	Algo golpetea en el Muro (E)	# core/data/story/ch1/common.dsc:22
-Go home. It's late. It's always late.	Ve a casa. Es tarde. Siempre es tarde.	# core/data/story/ch1/common.dsc:23
+Say hi to Mayor Giggs at the fountain (plaza)	Saluda a Giggs en la fuente de la plaza	# core/data/story/ch1/common.dsc:11
+Get your key from Nana at Brimstone Bites (NW)	Pide la llave a Nana en Brimstone Bites (NO)	# core/data/story/ch1/common.dsc:12
+Go home: the pink door, Hillvile Lane (NW)	Ve a la puerta rosa de Hillvile Lane (NO)	# core/data/story/ch1/common.dsc:13
+Stay with the egg. It's hatching! (home)	Quédate con el huevo. ¡Ya se abre! (casa)	# core/data/story/ch1/common.dsc:14
+Find the crying kid at the playground (SW)	Busca a quien llora en el parque infantil (SO)	# core/data/story/ch1/common.dsc:15
+Search the beach for Mr. Flops (S)	Busca al Sr. Flops en la playa (S)	# core/data/story/ch1/common.dsc:16
+Bring Mr. Flops back to Pip (SW)	Devuelve el Sr. Flops a Pip (SO)	# core/data/story/ch1/common.dsc:17
+Meet Steamy, Hattie and Grampy (park, S, @0/3)	Saluda a Steamy, Hattie y Grampy (parque, S, @0/3)	# core/data/story/ch1/common.dsc:18
+Get a cupcake at Brimstone Bites (NW)	Recoge un pastelito en Brimstone Bites (NO)	# core/data/story/ch1/common.dsc:19
+Take the cupcake to Miss Lulla (park, S)	Lleva el pastelito a Lulla (parque, S)	# core/data/story/ch1/common.dsc:20
+Be home (NW) by six. No reason. (Party.)	En casa (NO) a las seis. Porque sí. (Fiesta.)	# core/data/story/ch1/common.dsc:21
+Check the thumping at the Wall (E)	Investiga los golpes en el Muro (E)	# core/data/story/ch1/common.dsc:22
+Go home (NW). It's late. It's always late.	Vuelve a casa (NO). Ya es tarde. Como siempre.	# core/data/story/ch1/common.dsc:23
 Hee hee! Isn't HaHaland just / the HAPPIEST? Say yes. / Please say yes.	¡Jii jii! ¿A que HaHaland es el lugar más FELIZ? Di que sí. // Por favor di que sí.	# core/data/story/ch1/common.dsc:26
 I practise my speeches on / the ducks. They laugh at all / the right places.	Ensayo mis discursos con / los patos. Se ríen en los / momentos justos.	# core/data/story/ch1/common.dsc:27
 Fresh cinnamon swirls, sweet / pea! Well, fresh-ish. / Fresh in spirit.	¡Rollos de canela frescos, / corazón! Bueno, frescos-ish. / Frescos en espíritu.	# core/data/story/ch1/common.dsc:28

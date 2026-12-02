@@ -1,0 +1,46 @@
+# assert-no-stubs
+# The localized choice and each answer must reach the same warm egg handoff.
+lang es
+scene STORY 102
+wait 60
+expect-lang es
+talk 1
+skip-to "Nana abre la lata."
+wait 120
+shot bakery_choice_es
+press A
+wait 120
+expect-text "Dos marquitas"
+skip-to "Mermelada"
+wait 120
+shot bakery_bite_one_es
+press A
+wait 60
+expect-text "Un huevo."
+skip-talk
+expect-flag 1
+expect-flag 2
+talk 1
+wait 20
+expect-text "caliente ese"
+skip-talk
+
+scene STORY 102
+wait 60
+expect-lang es
+talk 1
+skip-to "Nana abre la lata."
+wait 120
+press DOWN
+press A
+wait 120
+expect-text "Tus mejillas"
+skip-to "de mi delantal."
+wait 120
+shot bakery_bite_all_es
+skip-talk
+expect-flag 1
+expect-flag 2
+talk 1
+wait 20
+expect-text "caliente ese"

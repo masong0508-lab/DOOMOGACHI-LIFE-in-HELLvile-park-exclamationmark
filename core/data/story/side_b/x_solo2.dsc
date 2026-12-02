@@ -203,7 +203,9 @@ script s192_keysie
 end
 
 script s192_mayor
-  say mayor NEUTRAL "My drawer? {.}String, string, / string... {..}Nana's recipe tin! / From the last Mingle."
+  say mayor NEUTRAL "My drawer? {.}String, string, / Nana's recipe tin! I was / keeping it safe for her."
+  say nar "(The pie sticker still / curls up at one corner.)"
+  say mayor SHOCK "Would you take it back? / She's started sending me / bills made of shortbread."
   verb deliver nana cell=25,17 then=s192_tin   # map=hill
 end
 

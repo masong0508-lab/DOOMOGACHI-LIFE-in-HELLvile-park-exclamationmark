@@ -33,7 +33,9 @@ Find ticket nine?	¿Buscar el boleto nueve?	# core/data/story/side_b/x_solo2.dsc
 I'll find it.	Lo encontraré.	# core/data/story/side_b/x_solo2.dsc:188
 (Keysie keeps everyone's spare / everything.)	(Keysie guarda los repuestos / de todos.)	# core/data/story/side_b/x_solo2.dsc:196
 Ticket nine? {.}Not in my / spares. {..}Try the Mayor's / drawer. He keeps strings.	¿Boleto nueve? {.}No está en mis repuestos. {..}Prueba en el cajón del Alcalde. Guarda // cuerdas.	# core/data/story/side_b/x_solo2.dsc:201
-My drawer? {.}String, string, / string... {..}Nana's recipe tin! / From the last Mingle.	¿Mi cajón? {.}Cuerda, cuerda, cuerda... {..}¡La lata de recetas // de Nana! Del último Mingle.	# core/data/story/side_b/x_solo2.dsc:206
+My drawer? {.}String, string, / Nana's recipe tin! I was / keeping it safe for her.	¿Mi cajón? {.}Cuerda, más / cuerda... ¡La lata de Nana! / Se la estaba cuidando.	# core/data/story/side_b/x_solo2.dsc:206
+(The pie sticker still / curls up at one corner.)	(La pegatina del pastel / sigue levantada por una / esquina.)	# core/data/story/side_b/x_solo2.dsc:207
+Would you take it back? / She's started sending me / bills made of shortbread.	¿Se la devuelves? Me está / mandando facturas hechas / de galleta.	# core/data/story/side_b/x_solo2.dsc:208
 (In Nana's recipe tin, under / the cupcakes: a ticket. / 'Charlotte's turn: #9'.)	(En la lata de recetas de Nana, bajo los cupcakes: un boleto. 'Turno de Charlotte: // #9'.)	# core/data/story/side_b/x_solo2.dsc:212
 Charlotte's. {..}From before the / Wall.	De Charlotte. {..}De antes del / Muro.	# core/data/story/side_b/x_solo2.dsc:214
 Bring her to the counter. {.}I'll / bake the bread.	Llévala al mostrador. {.}Yo / hornearé el pan.	# core/data/story/side_b/x_solo2.dsc:216

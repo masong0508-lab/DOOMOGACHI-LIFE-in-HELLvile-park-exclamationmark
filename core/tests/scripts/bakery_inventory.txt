@@ -1,0 +1,23 @@
+# The native runner can count the actual items in the bag on each route.
+# The story_bakery scripts also play both conversations on Dreamcast.
+scene STORY 102
+wait 60
+expect-item "House Key" 0
+expect-item "Boreagotchi Egg" 0
+talk 1
+skip-talk
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+
+scene STORY 102
+wait 60
+expect-item "House Key" 0
+expect-item "Boreagotchi Egg" 0
+talk 1
+skip-to "opens the muffin"
+wait 120
+press DOWN
+press A
+skip-talk
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1

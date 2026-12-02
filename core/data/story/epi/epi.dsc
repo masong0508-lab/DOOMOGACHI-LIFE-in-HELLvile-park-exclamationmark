@@ -95,6 +95,8 @@ script se_grumble
 end
 
 script se_mayor
+  say mayor NEUTRAL "I went to paint your name / on the sign. Pip had / beaten me to it. In pencil."
+  say mayor HAPPY "Lovely little plus sign. / I varnished it before / the rain came."
   say mayor HAPPY "Hee. Hee. {.}That one was / real. I've been practising / the real ones."
 end
 

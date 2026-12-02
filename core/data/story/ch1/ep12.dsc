@@ -24,13 +24,20 @@ end
 
 script e12_nana
   say nana HAPPY "You're the new one! You / look hungry. Everyone looks / hungry to me. It's a gift."
-  say nana "The key's in a muffin. / Don't ask which. I forgot. / I always forget."
-  say nana HAPPY "I bake two of everything. / Habit. {.}Have a nibble, / sweet pea."
+  say nana "Your house key's in here. / Hold the tin while I peel / back this pie sticker."
+  say nana HAPPY "I bake two of everything. / Keys, I've only got one. / Mind your teeth, sweet pea."
   [R13]
-  choice nar "A tray of muffins. One of them is a door key." { "Bite one" ; "Bite them ALL" }
-  say nar "Raisin. Raisin. {..}That's / a button."
+  choice nar "Nana opens the muffin tin." { "Bite one" -> one ; "Bite them ALL" -> all }
+one:
+  say nar "Two little tooth marks. / Brass shines through the / crumb. You pull it free."
+  say nana HAPPY "Jam on the teeth. / The key's, love. Yours / are fine."
+  jmp egg
+all:
+  say nar "Muffin tin: empty. / Your cheeks: full."
   runbeat b12_muffins
-  say nar "CRUNCH! A key! Your / dentist just bought / a boat."
+  say nana SHOCK "That's my apron button. / Try the other cheek."
+  say nar "She hands you the button. / Looks down at the key. / Quietly swaps them."
+egg:
   [R13]
   [R8]
   say nana SAD "{..}And this. An egg. It's / been waiting for someone."

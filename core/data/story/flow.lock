@@ -1298,8 +1298,9 @@ script e12_nana {
   DATA 2 65535
   DATA 3 T
   DATA 3 T
-  DATA 4 65535
-  DATA 4 65535
+  DATA 4 @7
+  DATA 4 @8
+  JMP 0 @9
   BEAT 0 beat:b12_muffins
   WAIT 13 0
   WAIT 8 0
