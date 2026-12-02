@@ -30,6 +30,8 @@ int hoof_slice_valid(const HoofSlice *s);
 int hoof_slice_move(HoofSlice *s, int dx, int dy);
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
 HoofSlicePlace hoof_slice_near(const HoofSlice *s);
+/* Eight-point compass bearing to a research activity, or HERE in station range. */
+const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action);
 char hoof_slice_tile(unsigned x, unsigned y);
 /* Shared world coordinates for interaction sites and the field camera. */
 int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y);

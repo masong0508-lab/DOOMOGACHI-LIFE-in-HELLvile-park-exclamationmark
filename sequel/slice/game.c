@@ -253,19 +253,6 @@ static int contextual(HoofSlicePlace p)
     return -1;
 }
 
-static const char *direction(int a)
-{
-    static const char *const compass[3][3] = {
-        { "NW", "N", "NE" }, { "W", "HERE", "E" }, { "SW", "S", "SE" }
-    };
-    int p = a < HOOF_ACT_DELIVER ? a : HOOF_PLACE_LAB;
-    int x, y;
-    hoof_slice_anchor((HoofSlicePlace)p, &x, &y);
-    int dx = x - game.x, dy = y - game.y;
-    if (hoof_slice_near(&game) == (HoofSlicePlace)p) return "HERE";
-    return compass[1 + (dy > 0) - (dy < 0)][1 + (dx > 0) - (dx < 0)];
-}
-
 static void field_map(const DoomoImage *body)
 {
     int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
@@ -310,7 +297,7 @@ static void field(void)
     if (action <= HOOF_ACT_REPORT) {
         plat_text(5, 129, "NEXT", GOLD);
         plat_text(35, 129, objectives[action], PAPER);
-        plat_text(208, 129, direction(action), MINT);
+        plat_text(208, 129, hoof_slice_bearing(&game, (HoofSliceAction)action), MINT);
     } else {
         plat_text(5, 129, "Report filed in the shared archive.", GOLD);
     }

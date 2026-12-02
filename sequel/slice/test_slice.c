@@ -270,6 +270,30 @@ static void terrain(void)
     reject_move(&s, 1, 0);
 }
 
+static void objective_bearings(void)
+{
+    static const struct { int dx, dy; const char *bearing; } cases[] = {
+        {120, 4, "E"}, {-120, -4, "W"}, {4, 120, "S"}, {-4, -120, "N"},
+        {100, 100, "SE"}, {-100, 100, "SW"}, {100, -100, "NE"}, {-100, -100, "NW"},
+        {100, 41, "E"}, {100, 42, "SE"}, {41, -100, "N"}, {42, -100, "NE"},
+        {24, -16, "HERE"}, {24, -17, "NE"}
+    };
+    HoofSlice s;
+    int x, y;
+    hoof_slice_new(&s);
+    CHECK(hoof_slice_anchor(HOOF_PLACE_EDGE, &x, &y));
+    for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        s.x = (uint16_t)(x - cases[i].dx);
+        s.y = (uint16_t)(y - cases[i].dy);
+        CHECK(!strcmp(hoof_slice_bearing(&s, HOOF_ACT_EDGE), cases[i].bearing));
+    }
+    CHECK(hoof_slice_anchor(HOOF_PLACE_LAB, &x, &y));
+    s.x = (uint16_t)x;
+    s.y = (uint16_t)y;
+    for (int a = HOOF_ACT_DELIVER; a <= HOOF_ACT_REPORT; ++a)
+        CHECK(!strcmp(hoof_slice_bearing(&s, (HoofSliceAction)a), "HERE"));
+}
+
 static void survey_approach(void)
 {
     static const char markers[] = "HEOSL";
@@ -382,7 +406,7 @@ static void malformed(void)
 
 int main(void)
 {
-    opening(); journey(0); journey(1); boundaries(); terrain(); survey_approach(); second_collector(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); malformed();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

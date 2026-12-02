@@ -2,7 +2,7 @@
 #include "../prototype/world_actions.h"
 #include <string.h>
 
-enum { KIT_STOCK = 14, WORK = 20 };
+enum { KIT_STOCK = 14, WORK = 20, STATION_REACH = 40 };
 static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "########################",
     "#...................~~~#",
@@ -75,7 +75,7 @@ HoofSlicePlace hoof_slice_near(const HoofSlice *s)
 {
     HoofSlicePlace p;
     if (s) for (p = HOOF_PLACE_HOME; p < HOOF_PLACE_NONE; ++p)
-        if (distance(s->x, s->y, p) <= 40) return p;
+        if (distance(s->x, s->y, p) <= STATION_REACH) return p;
     return HOOF_PLACE_NONE;
 }
 
@@ -120,6 +120,23 @@ static const HoofSlicePlace work_at[] = {
     HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL, HOOF_PLACE_SAMPLE,
     HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB
 };
+
+const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action)
+{
+    static const char *const compass[3][3] = {
+        {"NW", "N", "NE"}, {"W", "HERE", "E"}, {"SW", "S", "SE"}
+    };
+    if (!s || (unsigned)action > HOOF_ACT_REPORT) return "";
+    HoofSlicePlace p = work_at[action];
+    int dx = places[p][0] - s->x, dy = places[p][1] - s->y;
+    int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
+    if (ax + ay <= STATION_REACH) return "HERE";
+    /* The cardinal sectors extend 22.5 degrees either side of an axis.
+     * 53/128 approximates tan(22.5 degrees) without floating point. */
+    if (ay * 128 < ax * 53) dy = 0;
+    if (ax * 128 < ay * 53) dx = 0;
+    return compass[1 + (dy > 0) - (dy < 0)][1 + (dx > 0) - (dx < 0)];
+}
 
 static int slice_links(const HoofSlice *s)
 {
