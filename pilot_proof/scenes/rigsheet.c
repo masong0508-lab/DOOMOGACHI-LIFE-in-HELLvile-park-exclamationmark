@@ -6,11 +6,17 @@
  *   smear    a swipe, an ear whip and a dash, with the smear on (top row) and off (bottom row)
  *   idle     six characters standing: breath, weight shifts, eye darts, blinks; the feet do not move
  *   jump2    a jump, two hops and a heavy landing, frame by frame
- * The red dot under a character is filled on a frame where a new drawing starts (hollow = held). */
+ * The red dot under a character is filled on a frame where a new drawing starts (hollow = held).
+ * and the drawing pages of the appeal pass (a new page of six every 20 frames):
+ *   faces    frames 0.. eyes (lids, pupils, one brow), 20.. tears, anger, pout, 40.. the six spoken shapes,
+ *            60.. the same face at three sizes (what each level of detail adds) and three materials
+ *   paws     frames 0.. the mitten and the point, 20.. the spread and the fist, 40.. the hold round a stick, soles with pads
+ *   pet      the six moods; below: a hop with the loose shell cap, a walk, the chomp, the horns popping in
+ *   rim      a night page: the cast with a rim light from the right and from the left */
 #include "act4_common.h"
 #include "rig.h"
 #include <stdlib.h>
-#define SHOTS(X) X(cast, 2.0) X(jump, 2.0) X(run, 2.0) X(timing, 2.0) X(overlap, 2.0) X(walk, 3.0) X(smear, 2.0) X(idle, 4.0) X(jump2, 2.0)
+#define SHOTS(X) X(cast, 2.0) X(jump, 2.0) X(run, 2.0) X(timing, 2.0) X(overlap, 2.0) X(walk, 3.0) X(smear, 2.0) X(idle, 4.0) X(jump2, 2.0) X(faces, 2.7) X(paws, 2.0) X(pet, 3.0) X(rim, 1.0)
 #include "scene_tl.h"
 static void stand(float t, Pose *p, void *ctx) { float *xy = ctx; pose_rest(p, xy[0], xy[1]); p->blink = k_blink(t, xy[0]); act_bob(p, t / 10.0f, 1); }
 void scene_cast(int f, int n) {
@@ -188,4 +194,118 @@ void scene_jump2(int f, int n) {
     label(-44, -76, "JUMP"); label(0, -76, "HOP, HOP"); label(44, -76, "HEAVY LANDING");
 }
 void scene_jump2_audio(double a, double b) { (void)a; (void)b; }
+
+/* ================================================================ the drawing pages (appeal pass) */
+/* one face of a page: a head and shoulders at (x, y) with a label under it */
+typedef struct { Skin k; Pose p; const char *name; } Face;
+static Face face(Skin k, const char *name) { Face f; f.k = k; pose_rest(&f.p, 0, 0); f.p.mshape = MO_SMILE; f.name = name; return f; }
+static void faces_draw(Face *F, int n, float f) {
+    for (int i = 0; i < n; i++) {
+        float x = -20.5f + (i % 3) * 20.5f, y = i < 3 ? 2.5f : 23.0f;
+        F[i].p.x = x; F[i].p.y = y + 21.5f * F[i].k.s;
+        rig_draw(&F[i].k, &F[i].p, NULL, f);
+    }
+    for (int i = 0; i < n; i++) {                           /* the names last, each on a strip of paper under its face */
+        float x = -20.5f + (i % 3) * 20.5f, y = i < 3 ? 12.2f : 32.6f; int w = tk_text_w(F[i].name, 1);
+        tk_rect((int)(wd_sx(x) - w * 0.5f) - 2, (int)wd_sy(y) - 1, w + 4, 10, PAL_UI_CREAM);
+        label(x, y, F[i].name);
+    }
+}
+void scene_faces(int f, int n) {
+    (void)n; tk_clear(PAL_UI_CREAM); wd_cam(0, 14.3f, 3.9f); rig_shadow = 0;
+    int pg = (f / 20) % 4; float u = (f % 20) / 19.0f, sw = sinf(f * 0.33f);
+    Skin su = sk_sunny(), fz = sk_fuzz(); Face F[6];
+    if (pg == 0) {            /* eyes */
+        F[0] = face(su, "SLEEPY: LID 0.42"); F[0].p.lid = 0.42f; F[0].p.mshape = MO_FLAT;
+        F[1] = face(su, "SUSPICIOUS"); F[1].p.lid = 0.5f; F[1].p.lidlo = 0.2f; F[1].p.look_x = sw; F[1].p.mshape = MO_FLAT; F[1].p.browL = -0.6f; F[1].p.browR = 0.5f; F[1].p.eyes = EY_WIDE;
+        F[2] = face(su, "SMUG"); F[2].p.eyes = EY_SMUG; F[2].p.smile = 0.9f; F[2].p.browR = 0.7f; F[2].p.head_tilt = 0.1f;
+        F[3] = face(fz, "SHOCK: PUPIL -1"); F[3].p.eyes = EY_SHOCK; F[3].p.brow = 1; F[3].p.mshape = MO_O; F[3].p.mouth = 0.8f; F[3].p.look_x = sw; F[3].p.look_y = 0.3f * sw;
+        F[4] = face(fz, "DELIGHT: PUPIL +1"); F[4].p.eyes = EY_SPARKLE; F[4].p.pupil = 1; F[4].p.mshape = MO_OPEN; F[4].p.mouth = 0.8f; F[4].p.smile = 0.6f; F[4].p.blush = 1;
+        F[5] = face(fz, "ONE BROW UP"); F[5].p.browR = 1.0f; F[5].p.browL = -0.3f; F[5].p.lid = 0.22f; F[5].p.mshape = MO_FLAT; F[5].p.smile = -0.3f; F[5].p.look_x = 0.6f;
+    } else if (pg == 1) {     /* tears, anger, a pout */
+        F[0] = face(su, "WELLING UP"); act_cry(&F[0].p, 0.3f + 0.35f * u);
+        F[1] = face(su, "TEARS FALL"); act_cry(&F[1].p, 1);
+        F[2] = face(su, "POUT"); F[2].p.mshape = MO_POUT; F[2].p.scowl = 0.5f; F[2].p.lid = 0.2f; F[2].p.look_x = -0.7f; F[2].p.blush = 0.8f;
+        F[3] = face(fz, "SCOWL 1 + GRIMACE"); F[3].p.scowl = 1; F[3].p.mshape = MO_GRIN; F[3].p.smile = -1; F[3].p.mouth = 0.4f;
+        F[4] = face(fz, "MO_WOBBLE"); F[4].p.mshape = MO_WOBBLE; F[4].p.scowl = -0.8f; F[4].p.tears = 0.3f;
+        F[5] = face(fz, "A LID CLOSING"); F[5].p.lid = u; F[5].p.lidlo = 0.15f * u; F[5].p.smile = 0.5f;
+    } else if (pg == 2) {     /* the six shapes of act_say, opening and closing */
+        static const char *NM[6] = { "SAY_CLOSED", "SAY_SMALL", "SAY_WIDE", "SAY_ROUND", "SAY_EE", "SAY_F" };
+        for (int i = 0; i < 6; i++) { F[i] = face(i < 3 ? su : fz, NM[i]); act_say(&F[i].p, i, 0.35f + 0.65f * fabsf(sw)); }
+    } else {                  /* one face at three sizes; three materials */
+        Skin a = su, b = su; a.s = 0.36f; b.s = 0.6f;
+        F[0] = face(a, "1.4 PX: LOD 0"); F[1] = face(b, "2.3 PX: LOD 1"); F[2] = face(su, "3.5 PX: LOD 2");
+        for (int i = 0; i < 3; i++) { F[i].p.mshape = MO_OPEN; F[i].p.mouth = 0.7f; F[i].p.brow = 0.5f; F[i].p.lid = 0.25f; }
+        F[3] = face(sk_nana(), "KNIT, WOOL"); F[3].p.eyes = EY_HAPPY; F[3].p.mshape = MO_GRIN;
+        F[4] = face(sk_mascotty(), "PLASTIC"); F[5] = face(sk_hattie(), "PLUSH, PATCHED"); F[5].p.mshape = MO_OPEN; F[5].p.mouth = 0.5f;
+    }
+    faces_draw(F, 6, (float)f);
+}
+void scene_faces_audio(double a, double b) { (void)a; (void)b; }
+
+void scene_paws(int f, int n) {
+    (void)n; tk_clear(PAL_UI_CREAM); wd_cam(0, -13.5f, 3.9f); rig_shadow = PAL_PAINT(PAINT_BONE, 1);
+    wd_rect(-200, 0, 400, 40, PAL_PAINT(PAINT_BONE, 2), 0);
+    int pg = (f / 20) % 3; float sw = sinf(f * 0.33f);
+    static const char *NM[3][2] = { { "PW_MITT", "PW_POINT" }, { "PW_SPREAD", "PW_FIST" }, { "PW_HOLD + RIG_GRIP", "SOLES" } };
+    for (int i = 0; i < 2; i++) {
+        int w = pg * 2 + i; Skin k = w == 0 || w == 3 ? sk_fuzz() : w == 2 || w == 5 ? sk_kevin() : sk_sunny();
+        Pose p; pose_rest(&p, -15.0f + i * 30.0f, 0); Pose *q = &p;
+        if (w == 0) { q->armR = 2.2f + 0.2f * sw; q->elbR = 0.5f; q->armL = 1.3f; q->elbL = -0.5f; }
+        if (w == 1) { q->pawR = PW_POINT; q->armR = 1.75f; q->elbR = 0.15f; q->pawL = PW_POINT; q->armL = 2.7f; q->elbL = 0.2f; q->turn = 0.3f; q->look_x = 1; q->mshape = MO_OPEN; q->mouth = 0.5f; }
+        if (w == 2) { q->pawL = q->pawR = PW_SPREAD; q->armL = q->armR = 2.0f; q->elbL = q->elbR = 0.5f; q->eyes = EY_SHOCK; q->brow = 1; q->mshape = MO_O; q->mouth = 0.9f; q->sq = 1.05f; }
+        if (w == 3) { q->pawL = q->pawR = PW_FIST; q->armR = 2.4f; q->elbR = 1.0f; q->armL = 1.0f; q->elbL = -1.2f; q->scowl = 0.8f; q->mshape = MO_GRIN; q->smile = 0.4f; }
+        if (w == 4) { q->pawR = PW_HOLD; q->gripR = 1.4f; q->armR = 1.5f; q->elbR = 0.9f; q->eyes = EY_HAPPY; q->mshape = MO_SMILE; }
+        if (w == 5) { q->kneel = 0.3f; q->soleL = q->soleR = 1; q->footL = q->footR = 1.2f; q->lift = -1.2f; q->armL = q->armR = 0.9f; q->eyes = EY_CLOSED; q->mshape = MO_CAT; }
+        rig_draw(&k, q, NULL, (float)f);
+        if (w == 4) {                 /* a lollipop in the paw: the stick first, then the fingers close over it */
+            float a = -1.35f, hx = rig_hand_x[1], hy = rig_hand_y[1];
+            wd_line(hx - cosf(a) * 3.2f, hy - sinf(a) * 3.2f, hx + cosf(a) * 8.5f, hy + sinf(a) * 8.5f, 1.2f, PAL_WHITE);
+            wd_blob_ol(hx + cosf(a) * 10.5f, hy + sinf(a) * 10.5f, 3.4f, 3.4f, 0, PAL_PAINT(PAINT_BUBBLEGUM, 1), JET, WB_OUT | WB_SHADE);
+            rig_grip(1, a, 1.2f);
+        }
+        label(q->x, 5, NM[pg][i]);
+    }
+}
+void scene_paws_audio(double a, double b) { (void)a; (void)b; }
+
+/* ---- the pet. hopper: ctx = x. A pet pose function for rig_pet_play: the loose cap follows by itself */
+static void hopper(float t, Pet *p, void *ctx) {
+    float tt = fmodf(t, 45), up = tt >= 8 && tt < 22 ? (tt - 8) / 14 : -1;
+    rig_pet_rest(p, *(float *)ctx, 0, 1.6f, t); p->mood = 1;
+    p->sq = tt >= 3 && tt < 8 ? 1 - 0.22f * (tt - 3) / 5 : 1;
+    if (up >= 0) { p->y -= 11 * 4 * up * (1 - up); p->sq = 1 + 0.2f * fabsf(1 - 2 * up); }
+    if (tt >= 22) p->sq = 1 - 0.28f * expf(-(tt - 22) * 0.45f) * cosf((tt - 22) * 0.8f);
+}
+void scene_pet(int f, int n) {
+    (void)n; tk_clear(PAL_UI_CREAM); wd_cam(0, -14, 3.0f); rig_shadow = PAL_PAINT(PAINT_BONE, 1);
+    wd_rect(-200, -24, 400, 3, PAL_PAINT(PAINT_BONE, 2), 0); wd_rect(-200, 0, 400, 40, PAL_PAINT(PAINT_BONE, 2), 0);
+    static const char *MOOD[6] = { "CALM", "HAPPY", "BEEP", "GLARE", "CHOMP", "ASLEEP" };
+    for (int i = 0; i < 6; i++) {
+        Pet p; rig_pet_rest(&p, -32.5f + i * 13, -24, 1.3f, (float)f); p.mood = i; p.look_x = i == 3 ? 0.5f : 0;
+        if (i == 2) p.mouth = (f % 10) < 5;                       /* beep, beep */
+        if (i == 4) p.mouth = k_snap(fmodf((float)f, 30), 4, 3, 0.15f) - k_ease(fmodf((float)f, 30), 20, 26);
+        rig_pet_draw(&p); label(p.x, -22.5f, MOOD[i]);
+    }
+    float hx = -30; rig_pet_play(hopper, &hx, (float)f, NULL); label(hx, 2, "PET_PLAY");
+    Pet w; rig_pet_rest(&w, -10, 0, 1.6f, (float)f); w.walk = f / 12.0f; w.mood = 1; w.look_x = 1; rig_pet_draw(&w); label(w.x, 2, "WALK");
+    Pet h; rig_pet_rest(&h, 10, 0, 1.6f, (float)f); h.mood = 3; h.horn = k_back(fmodf((float)f, 40), 8, 15, 2.6f); h.sq = 1 - 0.12f * k_pulse(fmodf((float)f, 40), 8, 6); rig_pet_draw(&h); label(h.x, 2, "HORNS");
+    rig_pet(30, 0, 1.6f, (float)f, -0.5f, 1 - 0.1f * k_pulse(fmodf((float)f, 30), 0, 6), 2, 0.5f); label(30, 2, "OLD CALL");
+}
+void scene_pet_audio(double a, double b) { (void)a; (void)b; }
+
+/* ---- rim light: a colour and a side on the skin. Off (0) for every skin until a shot sets it */
+void scene_rim(int f, int n) {
+    (void)n; tk_clear(PAL_PAINT(PAINT_NAVY, 0)); wd_cam(0, -15, 3.0f); rig_shadow = 0;
+    wd_rect(-200, 0, 400, 40, PAL_PAINT(PAINT_NAVY, 1), 0);
+    Skin k[4] = { sk_fuzz(), sk_sunny(), sk_kevin(), sk_nana() };
+    for (int i = 0; i < 4; i++) {
+        Pose p; pose_rest(&p, -30 + i * 20, 0); p.mshape = MO_FLAT; p.look_x = i < 2 ? 0.8f : -0.8f;
+        if (i == 0) p.brow = -0.7f;
+        if (i != 1) { k[i].rim = i == 3 ? PAL_PAINT(PAINT_HELLFIRE, 2) : PAL_PAINT(PAINT_LAVENDER, 2); k[i].rim_side = i < 2 ? 1 : -1; }
+        rig_draw(&k[i], &p, NULL, (float)f);
+    }
+    tk_text(4, 4, "RIM: RIGHT, OFF, LEFT, LEFT (RED)", PAL_WHITE, 1);
+}
+void scene_rim_audio(double a, double b) { (void)a; (void)b; }
 void tk_music(void) {}

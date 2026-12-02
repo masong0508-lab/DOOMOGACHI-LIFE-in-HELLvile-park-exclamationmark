@@ -480,15 +480,17 @@ static void paw(float hx, float hy, float fa, float side, float s, uint8_t c, in
     float tq = mode == PW_MITT ? c01((0.85f - fy) / 0.6f) : 1;
     uint8_t ln = wd_dk(wd_dk(c));
 #define PP(a, b) hx + (fx * (a) + nx * (b)) * s, hy + (fy * (a) + ny * (b)) * s
+#define FING(a0, b0, a1, b1, r) bl(hx + (fx * ((a0) + (a1)) + nx * ((b0) + (b1))) * 0.5f * s, hy + (fy * ((a0) + (a1)) + ny * ((b0) + (b1))) * 0.5f * s, \
+        (0.5f * sqrtf(((a1) - (a0)) * ((a1) - (a0)) + ((b1) - (b0)) * ((b1) - (b0))) + 0.6f * (r)) * s, (r) * s, fa + atan2f(((b1) - (b0)) * (-side), (a1) - (a0)) * 1.0f, c, 0)   /* an outlined finger */
     if (g_sil) { bl(hx, hy, 2.5f * s, 2.4f * s, 0, c, 0); if (mode == PW_POINT) limb(PP(1.0f, 0), PP(4.6f, 0), 1.0f * s, c); return; }
     if (mode == PW_POINT) {
-        limb(PP(1.2f, -0.4f), PP(5.0f, -0.2f), 1.05f * s, c);                           /* the finger */
+        FING(1.2f, -0.4f, 5.0f, -0.3f, 1.05f);                                          /* the finger */
         if (g_lod >= 1) bl(PP(-0.2f, 2.0f), 1.3f * s, 1.05f * s, fa, c, 0);               /* the thumb  */
         bl(hx, hy, 2.4f * s, 2.3f * s, 0, c, WB_SHADE);
         if (g_lod >= 1) for (int q = 0; q < 2; q++) wd_line(PP(1.9f, 0.3f + q * 0.9f), PP(0.8f, 0.6f + q * 0.9f), 0.3f * s, ln);     /* the curled fingers */
     } else if (mode == PW_SPREAD) {
-        for (int q = -1; q <= 1; q++) { float a = fa + q * 0.6f, ca = cosf(a), sa = sinf(a); limb(hx + ca * 1.2f * s, hy + sa * 1.2f * s, hx + ca * 4.3f * s, hy + sa * 4.3f * s, 1.0f * s, c); }
-        limb(PP(0.2f, 1.2f), PP(1.3f, 3.8f), 1.0f * s, c);
+        for (int q = -1; q <= 1; q++) { float a = fa + q * 0.6f, ca = cosf(a), sa = sinf(a); bl(hx + ca * 2.75f * s, hy + sa * 2.75f * s, 2.1f * s, 0.95f * s, a, c, 0); }
+        FING(0.2f, 1.2f, 1.3f, 3.8f, 0.95f);
         bl(hx, hy, 2.3f * s, 2.2f * s, 0, c, WB_SHADE);
     } else if (mode == PW_FIST) {
         bl(hx, hy, 2.45f * s, 2.25f * s, fa, c, WB_SHADE);
@@ -500,6 +502,7 @@ static void paw(float hx, float hy, float fa, float side, float s, uint8_t c, in
     }
     if (flour && g_lod >= 1) pattern_in(ell_w(PP(0.8f, 0), 2.0f * s, 2.0f * s, 0), 0, PAL_WHITE, 1, 1);
 #undef PP
+#undef FING
 }
 void rig_grip(int hand, float prop_a, float width) {
     int i = hand ? 1 : 0; float s = g_hand_s[i];
@@ -774,8 +777,11 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     uint8_t facec = kind == SK_SHEEP ? PAL_SKIN(SKIN_PEACH, 2) : fur;
     /* [appeal] tufts of fur stand out from the cheeks (the head is drawn over their roots) */
     if (furry && lod >= 1 && !g_sil) for (int q = -1; q <= 1; q += 2) {
-        spike(HX(q * 9.0f, 1.8f), HY(q * 9.0f, 1.8f), HX(q * 8.6f, 4.2f), HY(q * 8.6f, 4.2f), HX(q * 10.5f, 4.5f), HY(q * 10.5f, 4.5f), fur);
-        spike(HX(q * 8.4f, 3.9f), HY(q * 8.4f, 3.9f), HX(q * 7.2f, 5.9f), HY(q * 7.2f, 5.9f), HX(q * 9.3f, 6.5f), HY(q * 9.3f, 6.5f), fur);
+        for (int j = 0; j < 3; j++) {                 /* three short locks along the edge of the cheek */
+            float a0 = 0.18f + j * 0.2f, a1 = a0 + 0.2f, am = a0 + 0.17f, rr = 10.9f - 0.25f * j;
+            spike(HX(q * 9.2f * cosf(a0), 8.3f * sinf(a0)), HY(q * 9.2f * cosf(a0), 8.3f * sinf(a0)), HX(q * 9.2f * cosf(a1), 8.3f * sinf(a1)), HY(q * 9.2f * cosf(a1), 8.3f * sinf(a1)),
+                  HX(q * rr * cosf(am), rr * 0.92f * sinf(am)), HY(q * rr * cosf(am), rr * 0.92f * sinf(am)), fur);
+        }
     }
     bl(hx, hy, hrx, hry, ha, facec, mascot && lod >= 1 ? 0 : WB_SHADE);
     if (g_sil) {   /* a silhouette keeps only its eyes */
@@ -981,7 +987,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     /* Mr. Flops, the toy bunny with one floppy ear. [appeal] he is tucked under the left arm: drawn before a
      * near arm, so the arm lies across him and the paw holds him */
     if (XF & RX_FLOPS) {
-        float fa_ = rig_hand_a[0], fx = (elx[0] + hax[0]) * 0.5f + cosf(fa_) * 0.6f * s - 1.5f * s, fyy = (ely[0] + hay[0]) * 0.5f - 0.6f * s;
+        float fa_ = rig_hand_a[0], fx = (elx[0] + hax[0]) * 0.5f + cosf(fa_) * 0.6f * s - 3.1f * s, fyy = (ely[0] + hay[0]) * 0.5f - 1.2f * s;
         uint8_t tc = PAL_PAINT(PAINT_ROSE, 2);
         limb(fx - 1 * s, fyy - 6 * s, fx - 1.5f * s + d->ear * 6 * s, fyy - 10.5f * s, 0.9f * s, tc);
         limb(fx + 1 * s, fyy - 6 * s, fx + 4 * s + d->ear * 4 * s, fyy - 5 * s + d->lift * 3 * s, 0.9f * s, tc);
