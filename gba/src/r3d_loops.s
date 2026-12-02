@@ -1001,8 +1001,8 @@ ba_face:                              @ (named for the profiler)
     ldrb    r6, [r2, r9]
     ldrb    r6, [r5, r6]
     cmp     r2, r8
-    ldrbne  r12, [r8, r9]
-    ldrbne  r12, [r5, r12]
+    ldrneb  r12, [r8, r9]
+    ldrneb  r12, [r5, r12]
     moveq   r12, r6
     orr     r6, r6, r12, lsl #8
 .Lba_mag_group:

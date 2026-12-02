@@ -146,7 +146,7 @@ jobs:
           sh tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
           arm-none-eabi-gcc --version | head -n 1
 
-      # Catch ARMv4T video scaler syntax/arch regressions *before* the
+      # Catch ARMv4T video scaler and raycaster syntax/arch regressions before the
       # expensive ROM asset bake and native preview generation begin.
       - name: GBA ARM7TDMI assembly preflight
         run: |
@@ -154,6 +154,9 @@ jobs:
           arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb-interwork \
             -g -x assembler-with-cpp -c gba/src/video_loops.s \
             -o gba/build/preflight/video_loops.o
+          arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb-interwork \
+            -g -c gba/src/r3d_loops.s \
+            -o gba/build/preflight/r3d_loops.o
 
       - name: Check GBA quality tiers and occlusion-bin parity on host
         run: |
