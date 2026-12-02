@@ -723,7 +723,8 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
         fix16 rr = INT2FIX(PLAYER_RADIUS + a->radius - 2);
         int pz = FIX2INT(doomo_player.z);
         if (doomo_player.hp > 0 && ddx < rr && ddx > -rr && ddy < rr && ddy > -rr &&
-            fx_dist_lt(ddx, ddy, rr) && !(pz >= z + a->height || pz + DOOMO_PLAYER_HEIGHT <= z))
+            !(pz >= z + a->height || pz + DOOMO_PLAYER_HEIGHT <= z) &&
+            fx_dist_lt(ddx, ddy, rr))
             return 0;
     }
     /* other solid bodies: compare in original slot order for parity. */
@@ -841,13 +842,15 @@ static void demon_walk(int idx, int want_angle)
         /* speed is in eighths of a world unit; the fallback stride
          * is half that. Cancel the fixed-point scaling exactly. */
         unsigned shift = k ? 4u : 3u;
-        fix16 dx = actor_stride_component(fx_cos(ang), sp, shift);
-        fix16 dy = actor_stride_component(fx_sin(ang), sp, shift);
+        fix16 dx, dy;
         int moved;
+        actor_stride_xy(ang, sp, shift, &dx, &dy);
 #if defined(DOOMO_PLATFORM_GBA)
         if (k == 1 && nnear > 1) {
             int j, keep = 0, wx = FIX2INT(a->x), wy = FIX2INT(a->y);
-            int z = FIX2INT(a->z), slack = FIX2INT(step) + 1;
+            /* Only the half-stride retries remain after the full-stride
+             * probe and its axis slides. One unit covers rounding. */
+            int z = FIX2INT(a->z), slack = FIX2INT(step / 2) + 1;
             /* All failed probes leave both bodies unchanged. The broad
              * phase's 128-unit stripes can include distant or vertically
              * disjoint actors. Trim once for the remaining directions;
@@ -1300,9 +1303,11 @@ static void demon_think(int idx)
             int want = tz - a->height / 2;
             if (z > want) a->z -= INT2FIX(3); else if (z < want) a->z += INT2FIX(2);
         }
-        if (!demon_try_move(idx, actor_stride_component(fx_cos(a->angle), sp, 2),
-                                 actor_stride_component(fx_sin(a->angle), sp, 2)))
-            hit = 1;
+        {
+            fix16 mx, my;
+            actor_stride_xy(a->angle, sp, 2, &mx, &my);
+            if (!demon_try_move(idx, mx, my)) hit = 1;
+        }
         if (range_lt(distance_sq, di->melee_range / 2 + a->radius + 8)) {
             demon_melee(idx);
             hit = 1;

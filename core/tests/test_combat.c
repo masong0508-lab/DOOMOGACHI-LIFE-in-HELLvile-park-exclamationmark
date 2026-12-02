@@ -46,10 +46,19 @@ TEST(combat_stride_components_match_fixed_multiply)
         for (angle = 0; angle < 4096; angle += step)
             for (sh = 2; sh <= 4; ++sh) {
                 fix16 stride = INT2FIX(speed) >> sh;
+                fix16 dx, dy;
+                actor_stride_xy(angle, speed, (unsigned)sh, &dx, &dy);
                 CHECK_EQ(actor_stride_component(fx_cos(angle), speed, (unsigned)sh),
                          FIXMUL(fx_cos(angle), stride));
                 CHECK_EQ(actor_stride_component(fx_sin(angle), speed, (unsigned)sh),
                          FIXMUL(fx_sin(angle), stride));
+                CHECK_EQ(dx, FIXMUL(fx_cos(angle), stride));
+                CHECK_EQ(dy, FIXMUL(fx_sin(angle), stride));
+                if (sh == 4) {
+                    int slack = (speed >> 4) + 1;
+                    CHECK(dx >= -INT2FIX(slack) && dx <= INT2FIX(slack));
+                    CHECK(dy >= -INT2FIX(slack) && dy <= INT2FIX(slack));
+                }
             }
     }
 }

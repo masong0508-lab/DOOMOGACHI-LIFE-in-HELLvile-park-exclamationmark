@@ -73,6 +73,26 @@ static inline fix16 actor_stride_component(fix16 trig, int speed, unsigned shift
     return (trig * speed) >> shift;
 }
 
+/* Decode both movement components from one quadrant lookup. This is
+ * exactly fx_cos/fx_sin with the same signed stride rounding, including
+ * cardinal angles. Keep the shared table; no extra RAM or IWRAM code. */
+static inline void actor_stride_xy(int angle, int speed, unsigned shift,
+                                   fix16 *dx, fix16 *dy)
+{
+    unsigned a = (unsigned)angle & DOOMO_ANG_MASK;
+    unsigned t = a & 1023u, q = a >> 10;
+    fix16 s = doomo_sin_q[t], c = doomo_sin_q[1024u - t];
+    if (q & 1u) {
+        fix16 tmp = s;
+        s = c;
+        c = tmp;
+    }
+    if (q & 2u) s = -s;
+    if ((q + 1u) & 2u) c = -c;
+    *dx = actor_stride_component(c, speed, shift);
+    *dy = actor_stride_component(s, speed, shift);
+}
+
 /* Per-projectile-kind look and physics (actor.c). */
 typedef struct ProjInfo {
     uint8_t spr;             /* SPR_* or ART_BASE + ART_* */
