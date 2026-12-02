@@ -781,8 +781,11 @@ static void demon_walk(int idx, int want_angle)
 #endif
     for (k = 0; k < 6; k++) {
         int ang = (heading + side * tries[k]) & DOOMO_ANG_MASK;
-        fix16 stride = k ? step / 2 : step;
-        fix16 dx = FIXMUL(fx_cos(ang), stride), dy = FIXMUL(fx_sin(ang), stride);
+        /* speed is in eighths of a world unit; the fallback stride
+         * is half that. Cancel the fixed-point scaling exactly. */
+        unsigned shift = k ? 4u : 3u;
+        fix16 dx = actor_stride_component(fx_cos(ang), sp, shift);
+        fix16 dy = actor_stride_component(fx_sin(ang), sp, shift);
         int moved;
 #if !defined(DOOMO_PLATFORM_GBA)
         if (k == 1 && actor_end > 12) {
@@ -1214,13 +1217,14 @@ static void demon_think(int idx)
         return;
     case AST_CHARGE: {
         /* lunge (pups) or dive (gargoyles) */
-        fix16 step = INT2FIX(demon_speed(a)) / 8 * 2;
+        int sp = demon_speed(a);
         int hit = 0;
         if (a->flags & AF_FLYING) {
             int want = tz - a->height / 2;
             if (z > want) a->z -= INT2FIX(3); else if (z < want) a->z += INT2FIX(2);
         }
-        if (!demon_try_move(idx, FIXMUL(fx_cos(a->angle), step), FIXMUL(fx_sin(a->angle), step)))
+        if (!demon_try_move(idx, actor_stride_component(fx_cos(a->angle), sp, 2),
+                                 actor_stride_component(fx_sin(a->angle), sp, 2)))
             hit = 1;
         if (range_lt(distance_sq, di->melee_range / 2 + a->radius + 8)) {
             demon_melee(idx);

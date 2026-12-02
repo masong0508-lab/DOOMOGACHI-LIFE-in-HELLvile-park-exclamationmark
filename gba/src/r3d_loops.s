@@ -183,9 +183,6 @@ r3d_fill_loop:
     .else
     sub     r2, r2, r1, lsl #2
     .endif
-    @ ANDS above leaves Z set for a complete sixteen-row light group.
-    @ Full groups write four rows per branch; partial groups keep the old odd tail.
-    beq     \name\()_far16
 \name\()_farpx:
     @ Two identical rows per iteration; an odd final row stores once.
     @ r1 may finish at -1, but the next group reloads it. r12 and kp
@@ -194,18 +191,9 @@ r3d_fill_loop:
     strh    r3, [r0], #240
     strgeh  r3, [r0], #240
     bgt     \name\()_farpx
-\name\()_far_done:
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done
-\name\()_far16:
-    strh    r3, [r0], #240
-    strh    r3, [r0], #240
-    strh    r3, [r0], #240
-    strh    r3, [r0], #240
-    subs    r1, r1, #4
-    bne     \name\()_far16
-    b       \name\()_far_done
     .endm
     @ one row: texel = tex[(v >> 26) * 64 + (u >> 26)], built as
     @ ((v & 0xFC000000) | (u >> 6)) >> 20 in the load's address
@@ -510,17 +498,14 @@ r3d_column_asm:
     ldr     r3, [r11, #CS_YBOT]
     cmp     r2, r3
     bge     6f
-    sub     r0, r8, r6
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12             @ yr
+    mov     r0, r6
+    bl      .Lba_rowof                  @ yr
     ldr     r2, [r11, #CS_YTOP]
     cmp     r0, r2
     movlt   r0, r2                      @ y0 = max(yr, ytop)
     mov     r9, r0
-    sub     r0, r8, r7
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12             @ yf, same horizon
+    mov     r0, r7
+    bl      .Lba_rowof                  @ yf
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yf, ybot)
@@ -553,10 +538,7 @@ r3d_column_asm:
     ldr     r1, [r11, #CS_CZ4]
     cmp     r0, r1
     bge     7f
-    sub     r0, r8, r0
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12             @ yu
+    bl      .Lba_rowof                  @ yu
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yu, ybot)
@@ -612,17 +594,14 @@ ba_solid:                              @ (named for the profiler)
     movgt   r6, r1, lsl #7              @ explicit top
 1:  cmp     r6, r7
     ble     2f
-    sub     r0, r8, r6
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12             @ yt
+    mov     r0, r6
+    bl      .Lba_rowof                  @ yt
     ldr     r2, [r11, #CS_YTOP]
     cmp     r0, r2
     movlt   r0, r2                      @ y0 = max(yt, ytop)
     mov     r1, r0
-    sub     r0, r8, r7
-    mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12             @ yf, same horizon
+    mov     r0, r7
+    bl      .Lba_rowof                  @ yf
     ldr     r3, [r11, #CS_YBOT]
     cmp     r0, r3
     movgt   r0, r3                      @ y1 = min(yf, ybot)
@@ -717,6 +696,15 @@ ba_checkpoint:                              @ (named for the profiler)
 .Lc_exit:
     add     sp, sp, #20
     ldmfd   sp!, {r4-r11, lr}
+    bx      lr
+
+@ ---- r0 = z4 -> r0 = row edge (uses r8 = ez4, r10 = k8); keeps r1-r11
+.Lba_rowof:
+ba_rowof:                              @ (named for the profiler)
+    sub     r0, r8, r0
+    ldr     r12, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, r12
+    mov     r0, r0, asr #12
     bx      lr
 
 @ ---- close the region's floor run (keeps r4-r11)
@@ -970,6 +958,14 @@ ba_face:                              @ (named for the profiler)
     strh    r6, [r0], #240
     .endm
 .Lba_pair_pixels:
+    @ Magnified, sufficiently long split-lane spans often use one
+    @ texture row for eight or more framebuffer rows. Reuse the exact
+    @ lit pair, rather than re-fetching and shading it each row.
+    cmp     r1, #8
+    blo     .Lba_pair_normal
+    cmp     r4, #0x2000
+    blo     .Lba_pair_mag
+.Lba_pair_normal:
     @ Four exact paired samples per iteration. Enter part-way for
     @ the first short group: PAIRPX is eight ARM instructions (32 B).
     @ This preserves the two independent texels and the v step.
@@ -985,6 +981,44 @@ ba_face:                              @ (named for the profiler)
     subs    r1, r1, #4
     bne     1b
     b       .Lba_pixels_done
+
+@ Magnified split wall: dv < 1/8 texel, n >= 8.
+@ r9 is the wrapped 64-byte row offset; r3/r4 hold the fractional
+@ coordinate/step in 0.32. Carry means the integer row advanced.
+@ A four-row burst is safe only when all four advances have no carry.
+@ On a boundary or short tail draw one row and advance exactly.
+.Lba_pair_mag:
+    and     r9, r7, r3, lsr #10
+    mov     r3, r3, lsl #16
+    mov     r4, r4, lsl #16
+.Lba_mag_load:
+    ldrb    r6, [r2, r9]
+    ldrb    r12, [r8, r9]
+    ldrb    r6, [r5, r6]
+    ldrb    r12, [r5, r12]
+    orr     r6, r6, r12, lsl #8
+.Lba_mag_group:
+    cmp     r1, #4
+    blo     .Lba_mag_single
+    adds    r12, r3, r4, lsl #2
+    bcs     .Lba_mag_single
+    strh    r6, [r0], #240
+    strh    r6, [r0], #240
+    strh    r6, [r0], #240
+    strh    r6, [r0], #240
+    mov     r3, r12
+    subs    r1, r1, #4
+    bne     .Lba_mag_group
+    b       .Lba_pixels_done
+.Lba_mag_single:
+    strh    r6, [r0], #240
+    subs    r1, r1, #1
+    beq     .Lba_pixels_done
+    adds    r3, r3, r4
+    bcc     .Lba_mag_group
+    add     r9, r9, #64
+    and     r9, r9, r7
+    b       .Lba_mag_load
 
 @ ---- sky: rows [r0, r1) (keeps r4-r11)
 .Lba_sky:

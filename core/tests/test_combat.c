@@ -35,6 +35,25 @@ static DoomoActor *pursuing_demon(int x, int y, int angle)
     return demon;
 }
 
+TEST(combat_stride_components_match_fixed_multiply)
+{
+    int speed, angle, sh;
+    /* All authored speeds fit 0..477 after difficulty/boss boosts.
+     * Exercise all angles at actual demon speed bounds and sample
+     * every supported speed, with all three movement magnitudes. */
+    for (speed = 0; speed <= 477; ++speed) {
+        int step = (speed == 0 || speed == 477 || speed == 44) ? 1 : 73;
+        for (angle = 0; angle < 4096; angle += step)
+            for (sh = 2; sh <= 4; ++sh) {
+                fix16 stride = INT2FIX(speed) >> sh;
+                CHECK_EQ(actor_stride_component(fx_cos(angle), speed, (unsigned)sh),
+                         FIXMUL(fx_cos(angle), stride));
+                CHECK_EQ(actor_stride_component(fx_sin(angle), speed, (unsigned)sh),
+                         FIXMUL(fx_sin(angle), stride));
+            }
+    }
+}
+
 TEST(combat_pursuit_turns_through_an_arc)
 {
     DoomoActor *demon;

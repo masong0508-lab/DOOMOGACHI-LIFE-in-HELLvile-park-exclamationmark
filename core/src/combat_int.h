@@ -63,6 +63,16 @@ extern const DemonInfo combat_demon_info[THING_LORD_VAPULA - THING_IMPLING + 1];
 #define IS_DEMON(t) ((t) >= THING_IMPLING && (t) <= THING_LORD_VAPULA)
 #define DEMON(t) (&combat_demon_info[(t) - THING_IMPLING])
 
+/* AI speeds are stored as uint8_t in eighths of a unit. Difficulty
+ * x5/4 and boss x3/2 bound speed at 477, so |trig * speed| fits int32_t.
+ * shift 2/3/4 is charge/full/half stride. Exactly the old FIXMUL
+ * with a whole speed multiple of 16384/8192/4096, including negative
+ * rounding. Avoid 64-bit multiplies and their Thumb library calls. */
+static inline fix16 actor_stride_component(fix16 trig, int speed, unsigned shift)
+{
+    return (trig * speed) >> shift;
+}
+
 /* Per-projectile-kind look and physics (actor.c). */
 typedef struct ProjInfo {
     uint8_t spr;             /* SPR_* or ART_BASE + ART_* */

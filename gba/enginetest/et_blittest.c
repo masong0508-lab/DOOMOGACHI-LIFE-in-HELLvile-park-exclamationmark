@@ -591,12 +591,12 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
     uint16_t saved_count = r3d_texpix[1];
     uint8_t saved_fade[128];
     volatile uint16_t *page = PAGE_B;
-    unsigned t;
+    unsigned t, magnified_pairs = 0;
     int ok = 1;
     memcpy(saved_fade, r3d_fade, sizeof(saved_fade));
     memcpy(r3d_fade, fade, sizeof(saved_fade));
     r3d_texc[1] = (const uint8_t *)PAGE_A;
-    for (t = 0; t < 48 && ok; ++t) {
+    for (t = 0; t < 96 && ok; ++t) {
         ColState s;
         unsigned n = 1 + (t * 17u) % 80u, y0 = 1 + (t % 7u), j;
         unsigned u, lo, hi, dv, v, bucket;
@@ -618,6 +618,18 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         s.invproj = 0xffffffffu / (16u + t * 3u);
         s.d16 = (t % 6u == 0) ? 1u : 0x00081000u + t * 0x00300000u;
         s.pair_wall = t % 5u != 0;
+        if (t >= 48) {
+            static const uint16_t steps[] = { 0, 2, 17, 127, 1024, 2048,
+                                              4095, 8191, 8192, 8193, 16384, 65535 };
+            /* invproj = 1/4; the high word of d16 * invproj is
+             * exactly the chosen step. Grazing samples ensure distinct U
+             * lanes, and varying ez exercises the fractional carry. */
+            s.d16 = (uint32_t)steps[(t - 48) % 12u] * 4u;
+            s.invproj = 0x40000000u;
+            s.wk.ddx = s.wk.ddy = 0x40000000u;
+            s.ez = (int32_t)(0x003f0000u + t * 0x19321u);
+            s.pair_wall = 1;
+        }
         s.col = PAGE_B + 5;
         s.cm = rows;
         for (j = y0 - 1; j <= y0 + n; ++j) {
@@ -642,6 +654,8 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
             hi = u + (unsigned)spread;
             if (hi >= 0x400000u) hi = 0x3f0000u;
         }
+        if (dv < 8192u && n >= 8 && (lo >> 16) != (hi >> 16))
+            magnified_pairs++;
         bucket = s.d16 >> 21;
         if (bucket > 127) bucket = 127;
         level = light - s.wk.side - fade[bucket];
@@ -668,7 +682,11 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
     r3d_texc[1] = saved_tex;
     r3d_texpix[1] = saved_count;
     memcpy(r3d_fade, saved_fade, sizeof(saved_fade));
-    if (ok) gba_log("ET wall face ok");
+    if (ok && !magnified_pairs) {
+        gba_log("ET wall face FAIL no magnified split cases");
+        ok = 0;
+    }
+    if (ok) gba_logf("ET wall face ok (%u magnified split spans)", magnified_pairs);
     return ok;
 }
 
