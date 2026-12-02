@@ -35,10 +35,10 @@
 
 **Premise.** Sunny arrives on a pink bus with one suitcase and nowhere they belong. The town gives them a cottage with a pink door, a key baked into a muffin, and an egg that hatches into a tiny creature whose whole vocabulary is "beep." Everyone is lovely. Everyone giggles. Nobody talks about the other side of the Wall. Then the fountain giggles half a second too late.
 
-Across three seasons the audience digs up the town's secret one clue at a time, exactly as the game's story does:
+Across its first three seasons the audience digs up the town's secret one clue at a time, exactly as the game's story does:
 
-* **The engine of the town is plumbing.** Ten years ago HaHaland learned to swallow its glums and flush them through the Giggling Fountain, under the Wall, into Hellvile. The "demons" that possess Sunny's friends are that breath, each one named after the Hellvile worker whose lungs it passed through. (Revealed at the series midpoint, S2E7.)
-* **The face under the twist is a pet.** The cloud that fed on all of it was Fluffy, a pet cloud that drifted away from a nine-year-old cherub one Mingle night and came home thirty years later, huge and purple and lonely, to a town too scared to recognise him. (Revealed in the series finale: "...Hi, Fluffy.")
+* **The engine of the town is plumbing.** Ten years ago HaHaland learned to swallow its glums and flush them through the Giggling Fountain, under the Wall, into Hellvile. The "demons" that possess Sunny's friends are that breath, each one named after the Hellvile worker whose lungs it passed through. (Revealed at the midpoint of the first-game story, S2E7.)
+* **The face under the twist is a pet.** The cloud that fed on all of it was Fluffy, a pet cloud that drifted away from a nine-year-old cherub one Mingle night and came home thirty years later, huge and purple and lonely, to a town too scared to recognise him. (Revealed in the Season 3 finale: "...Hi, Fluffy.")
 * **The cure is not a bigger gun.** The Wall falls when 1000 critter-folk each say the one thing they were scared to say.
 
 **What the show is about.** HaHaland's cure for everything is not saying it. Every episode, someone on this side says one thing out loud, and the town gets a little less happy and a lot more real.
@@ -125,7 +125,7 @@ Every episode is 22:00 for a 30-minute slot: 21:50 of programme and a 10 s post-
 
 Each segment stands alone for markets that schedule 11-minute blocks: A has a 30 s recap card and B opens on its segment card.
 
-**Why the format changes at 108.** Before "The Bottle" the audience must not see Hellvile's people, or the twist "the demons are people" is spent (judge 2). After 107 the twist is the point: the audience has just been told "That was a PERSON.", so from 108 the show goes and meets them. This gives buyers a format refresh inside Season 1, and the finale of the series closes the split screen for good when the Wall falls.
+**Why the format changes at 108.** Before "The Bottle" the audience must not see Hellvile's people, or the twist "the demons are people" is spent (judge 2). After 107 the twist is the point: the audience has just been told "That was a PERSON.", so from 108 the show goes and meets them. This gives buyers a format refresh inside Season 1, and the Season 3 finale closes the split screen for good when the Wall falls.
 
 **The one exception is Grumbleguts (from 102), and he is built not to spend it.** HaHaland files him under "weather" and under its bogeyman story; he only ever talks about himself, his gate, his appetite and his love life, never about the workers, the pumps, the clouds or why; the camera never goes past the gatehouse; and nobody else in Hellvile is seen (hands, voices and silhouettes only, plus Tallyworn's faceless back in 107's coda). When 107 says "That was a PERSON.", it lands on an audience that has been laughing at a demon behind a grille for five episodes.
 
@@ -139,7 +139,7 @@ Each segment stands alone for markets that schedule 11-minute blocks: A has a 30
 | **v2** | 105-113 | After Arc 1 closes on the glow blinking back (104), the far purple glow in the Wall shot **blinks back** at the camera. |
 | **v3** | S2E1-S2E7 | After 113, **the gate has a crack**, and Grumbleguts is in the plaza in the verse, not behind the gate. |
 | **v4** | S2E8-S3 | After the plumbing reveal (S2E7), **pipes show under the town** in the crane-up. |
-| **v5** | Series finale | **The pan has no Wall.** The split end pose becomes one frame. |
+| **v5** | Season 3 finale | **The pan has no Wall.** The split end pose becomes one frame. |
 
 The pre-chorus is the **mirrored knock**: both sides run at the Wall and knock on the same beat. The Hellvile side is drawn in silhouette only until each character's canon reveal, so the opening never spends a twist.
 
@@ -157,7 +157,7 @@ Built on the whiplash-insert rule (`GAG_BIBLE.md` §4.16).
 ### 3.4 Act cards, credits and post-credits
 
 * **Act cards are a piece of paper from the episode.** The pilot's are the Mayor's festival clipboard. Every episode has its own document (listed per episode in §5.3), drawn in the CREAM window skin, with the Hee-Hee bell on frame 0. This is cheap, it is diegetic text that localises from a string table, and it gives every episode a signature look.
-* **End credits** are crayon storybook stills of the episode (history is crayon in this show), over a music-box arrangement of the theme's hook. The Mingle tune stays unfinished until the series finale.
+* **End credits** are crayon storybook stills of the episode (history is crayon in this show), over a music-box arrangement of the theme's hook. The Mingle tune stays unfinished until the Season 3 finale.
 * **The post-credits button is the gag the story was not allowed to have.** The final sincere beat of an episode is never undercut; its button goes after the credits. One deliberate exception: 107's post-credits is a sincere coda, the hinge of the format change (§5.3).
 
 ### 3.5 The Wall grammar
@@ -166,7 +166,7 @@ Built on the whiplash-insert rule (`GAG_BIBLE.md` §4.16).
 * **Geography:** in every shot that shows the Wall face-on, Hillvile is screen-left and Hellvile screen-right, so a cut across the Wall always reads.
 * **The brick wipe:** every cut between the sides is a brick wipe along the Wall line (`GAG_BIBLE.md` §8.2 has the timing).
 * **The Split:** when something crosses (a name, a knock, a hand at the loose brick), the wipe stops halfway and holds as a split screen, at least 2 s. The left half often reuses the A-segment's footage, which is free.
-* **The split screen closes for good** when the Wall falls in the series finale.
+* **The split screen closes for good** when the Wall falls in the Season 3 finale.
 * **Season 1's Hellvile is shot tight:** interiors, back lanes, kitchens, the south face of the Wall. There is **no wide establishing shot of Hellvile until S3E1**, when Sunny crosses with a record scratch. This protects the game's Ch4 reveal and keeps the B-segments cheap. From 102 the gate's Hellvile face, the gatehouse and its keeper are in this set, shot tight.
 
 ---
@@ -221,7 +221,7 @@ The season's emotional ladder is the taboo breaking one voice at a time, buildin
 | 107 | Father Fuzz | The first name he says on purpose: at Mingle Night his mouth would not make one, and the pilot's win was Pip's lucky shout | He flinches. |
 | 109 | Nana | Ten years of Thursdays, said out loud at last | He looks away. |
 | 111 | Miss Lulla | She tells her kids monsters aren't real | His lips move with hers. No sound. |
-| S2-S3 | Others, then everyone | | The Mayor says one name, in the series finale: "...Hi, Fluffy." |
+| S2-S3 | Others, then everyone | | The Mayor says one name, in the Season 3 finale: "...Hi, Fluffy." |
 
 ### 4.4 The home spine and the little bed
 
@@ -259,7 +259,7 @@ Every episode plants exactly one **Later**: a prop, a line or a sighting that pa
 | **From 102:** Grumbleguts at the gate; the gate's Hellvile face (OPEN LATE), the gatehouse exterior, the bagel mountain and a forklift (its driver unseen); unseen adult voices (his visitors, his exes) | **Any Hellvile person other than Grumbleguts** before 108 (hands, voices and silhouettes only; Tallyworn's faceless back in 107's coda is the one exception); the gate's inside, the gatehouse interior and anything past it until 113 |
 | A person hearing their name across the Wall | Tallyworn's face (his back only, 107; face in S3E1) |
 | From 108: one Grumbleguts cameo and one distant GURGLE per B-segment that rattles the cups (nobody comments) | Grumbleguts on the Hillvile side of the gate (113's insert) |
-| The crowned cloud as a poster or as weather | Vapula as a speaking character (113), Fluffy's identity (series finale) |
+| The crowned cloud as a poster or as weather | Vapula as a speaking character (113), Fluffy's identity (Season 3 finale) |
 | Charlotte, Anvil, Sprocket, Bolt, Drudge, Sutura, Ploddy, Scorchmello, Pokefork | Wisp, Wisp's parents, Hell Pits apartment 13 (S2); Thumpkin and the source of the 3-then-1 thumps (S3); Mother Nox's face (hands and two bowls only, until S3); Lady Smog (her insert only); Signhere's contract (S3); Anvil's hammer mark (S2E7); Graveley (S3) |
 
 ---
@@ -521,13 +521,13 @@ The extra 5 s come out of Act Three's eruption, inside its unchanged 4:40.
 | "We don't talk about the other side." (use 1 of 3) | 101 | Use 2, the confession (S2E7); use 3, Hattie's festival opener (S3) |
 | "We don't ask where they come from." | 111B | S2E7's B-side: "...So that's where they come from." |
 | "You never asked where it went." (old draft, other handwriting) | 101 | F3 "The Plumber's Order" (S2E7) |
-| A cloud on a string that loved fireworks; "Not everybody went home." | 101 cold open | Series finale: "...Hi, Fluffy." |
+| A cloud on a string that loved fireworks; "Not everybody went home." | 101 cold open | Season 3 finale: "...Hi, Fluffy." |
 | Fluffy's grave; the wings that stop; "I'm inspecting the... gravel." | 101, 104 | S2: the fog pours out of the grave; "I had a cloud once." |
 | The crowned cloud (drawings, Employee of the Month, the rug, the cot drawing) | 101, 105, 106, 111 | 113 (Vapula speaks); S3 "Employee of the Month: Vex" |
-| The Mayor's hum stops one note short; one note further at the firework | 101 | Series finale: the Mingle tune in full, in F |
+| The Mayor's hum stops one note short; one note further at the firework | 101 | Season 3 finale: the Mingle tune in full, in F |
 | Paper boats, ARE YOU THERE, the candle, the little bed, "can i stay?" | 103, 104, 106, 113 | S2: "not in MY room."; S3: "That's MY house. You KEPT it?" |
 | The 3-then-1 thumps, Mascotty thumping back, Guest's 3-then-1 squeak | 101, 103 | S3: Thumpkin "for my sister"; the head comes off |
-| The scratched-out 1000; the "1" that crossed the Wall (and the burp); "...Five hundred and one." | 101, 102, 113 | Series finale: "Population: 1,001." |
+| The scratched-out 1000; the "1" that crossed the Wall (and the burp); "...Five hundred and one." | 101, 102, 113 | Season 3 finale: "Population: 1,001." |
 | The pink heart firework answered by a purple one; two bowls, a sooty hand | 101 | S3: Mother Nox sets two bowls every Mingle |
 | The Thursday brick, "Neither did I." on both sides | 102, 112 | S3: the two-sided recipe card; the Unity Loaf |
 | Rivet's prize case, "I was ten.", the fourth plate | 101, 108 | S2E7: "That's Mum's mark."; S3: "It's a REALLY good spoon." |
@@ -664,11 +664,14 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 
 | Season | Game chapters | Shape | Tentpoles | Ends on |
 |---|---|---|---|---|
-| **2, "Hell Invades"** (13) | Ch3, F2, F3, Interlude III | 2x11, A-segments in a red-tinted HaHaland-Invaded, B-segments from the other side (still tight, still locked to the Lock List minus what Ch3 reveals) | Wisp becomes visible ("you can SEE me??"); the four nests; full DOOM as the filter fails street by street (it still holds in every frame with a child); the church-window reprise of the bagel bend (the kids' BEEP its own scene); Fuzz Goes Dark ("What am I FOR?"); **S2E7 "Under the Fountain", the series midpoint**: the fountain cracks, "That's Mum's mark.", the theme line's second use, Bloom says it out loud; Hattie (HAZE) and Grampy (SOOTKIN); the Climb and the jar; the siege | The pet inhales the Mayor's fear and runs over the Wall; **Sunny's first spoken line is its name**; F2 "Close the park."; Interlude III "The Empty Room": seven knocks, the music back one instrument at a time, "I had a cloud once." |
+| **2, "Hell Invades"** (13) | Ch3, F2, F3, Interlude III | 2x11, A-segments in a red-tinted HaHaland-Invaded, B-segments from the other side (still tight, still locked to the Lock List minus what Ch3 reveals) | Wisp becomes visible ("you can SEE me??"); the four nests; full DOOM as the filter fails street by street (it still holds in every frame with a child); the church-window reprise of the bagel bend (the kids' BEEP its own scene); Fuzz Goes Dark ("What am I FOR?"); **S2E7 "Under the Fountain", the midpoint of the first-game story**: the fountain cracks, "That's Mum's mark.", the theme line's second use, Bloom says it out loud; Hattie (HAZE) and Grampy (SOOTKIN); the Climb and the jar; the siege | The pet inhales the Mayor's fear and runs over the Wall; **Sunny's first spoken line is its name**; F2 "Close the park."; Interlude III "The Empty Room": seven knocks, the music back one instrument at a time, "I had a cloud once." |
 | **3, "Hellvile Park"** (13) | Ch4, F4, D2, the epilogue | Opens with the first wide shot of Hellvile as Sunny crosses with a record scratch | Grumbleguts' toll ("The belly outranks me."); "Kept this gate ten years. Nobody came up to see it." (pays 102); the "Open Late" number; Shift Swap; Mother Nox's three favours (Sootkin, Lady Smog: "The hug was never for the demon."; Anvil and Rivet); Wisp's room (Sunny's second line); the Underbelly ("...Is there dessert?") | **"...Hi, Fluffy."**; Say It (Sunny's third line); the Wall falls and the split screen closes for good; Mascotty's head comes off; Hattie: "Because we're STANDING in it!"; "Population: 1,001."; the suitcase is unpacked |
 | **Special: "Mingle Night"** | Post-game (the Mingle, the Unity Loaf, Glowbug's constellation) | One 22, airing on Midsummer | The first real Mingle since the Wall, one year to the night after the pilot. Canon calls it "the first Mingle in eleven years"; on the show calendar the next Midsummer makes it twelve, and the bible re-derives the number the same way it re-derives Tallyworn's count (§5.1). The pilot was half a festival in half a park; this is the whole one. | The Mingle tune, finished |
 | **Special: "The Feast of Rebuilding"** (title card: "What an Ass") | Post-game S186, chain T | One event 22, after Season 3, airing on a Saturday | Grumbleguts' feast the length of the old Wall; one more exorcism; his butt as the visual thesis; both endings, through the show's REWIND (§6.1) | "From me. To me." |
-| **Optional Season 4, "Park Life"** | Post-game | 11-minute shorts, no split screen | The Two-Door Clinic, Mixed Bathing Fridays (adults only; no child in the scene), Feed the Gate as a cooking-and-friendship story, Vapula as a cupcake-sized cloud in a jar who rains on sunflowers on request | Population: 1000, and everyone in it |
+| **4, "Park Life"** | After the first game | Reunited-park stories, including the proposed 11-minute shorts | The Two-Door Clinic, Mixed Bathing Fridays (adults only; no child in the scene), Feed the Gate and Vapula watering sunflowers share the season with a slow, mysterious return of demons | The Hoof plays an active part in United Park before the season ends |
+| **5, final season** | Sequel-era television | One war across the entire season | The first episode opens with the second invasion already underway. The Hoof supports the townspeople through the war. | The final war ends in the series finale |
+
+The return in Season 4, the Hoof’s role across both seasons and the final season’s wartime span are owner direction. “Last One Over” and its follow-through are one proposed way to dramatize them. [Later United Park mystery and final-war treatment](../sequel/TV_CONTINUITY.md)
 
 ### 6.1 The Feast special: "The Feast of Rebuilding" (title card: "What an Ass")
 

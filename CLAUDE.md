@@ -23,6 +23,15 @@ task needs the same game renderer, audio backend, or build file, leave the path
 and the intended change in the shared stream notes before editing it. Fetch
 `origin/main` before publishing and preserve the other session’s commits.
 
+For the story pass, Nana's pie-sticker tin now turns up at the bakery and
+again in the game quest “Number Nine.” In Hoof, either resident can file
+the Parks order to preserve the survey site. The owner's TV direction
+puts the gradual demon return in Season 4, gives the Hoof a consequential
+role by that finale, and opens the fifth and final season during the new
+invasion. The [United Park treatment](docs/sequel/TV_CONTINUITY.md)
+records the proposed scenes. Check the current pilot story pass and the
+series overview when carrying a character or prop between them.
+
 ## Hard rules (never relax)
 - PG-21 adult comedy register. No sexual content or genital nudity. Anything suggestive
   is adults-only; minors are never in suggestive content.

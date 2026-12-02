@@ -1,5 +1,13 @@
 # BOREagotchi roadmap (what's left)
 
+**December 2 story pass.** Nana's muffin choice has two playable responses.
+The Mayor's pencil and Nana's recipe tin return later in the original game.
+In Hoof, the household investigates a Parks order to fill a supposed cart
+rut. Each observer signs what they saw. The TV plan follows the demons'
+gradual return in Season 4 and a final war already underway when Season 5
+opens. The Hoof first changes the outcome of events by the Season 4 finale
+and plays a supporting role throughout Season 5. [Later United Park mystery](docs/sequel/TV_CONTINUITY.md)
+
 **December 2 playtest update.** All 24 moving GBA Breach and arena routes clear 20 drawn FPS in Balanced. Smooth also clears 20 in all 24 firing-and-turning routes. Pipe Works and Gary’s bandstand reach 24.5 and 24.5 in stationary combat. Hoof now has an editable four-passage household score, solo and duet choir parts, a bandstand performance, jukebox replay and signed field collectibles. Its GBA field walks reach 30 FPS. Dreamcast and PS2 emulators present a new perspective image on nearly every 60 Hz refresh or field. Physical console tests and the extended sequel campaign remain open. [Original GBA measurements](docs/benchmarks/gba-3d-fps-20-dec2.csv) · [Hoof play guide](sequel/slice/README.md) · [Console measurements](docs/HOOF_CONSOLE_CADENCE.md)
 
 **December 2 follow-up.** Balanced GBA combat averages 24.4 drawn FPS across the 24 moving views. Third-person Graveyard rose to 18.5 and Sewers to 18.9. Hoof’s four GBA walks hold 30 FPS with 10–15% less work per frame. A 506-pass Advanced Studio song now holds 30 FPS in the Lyrics editor on GBA and PS1. Vocal auditions follow the chosen arrangement and include linked bars. [Combat measurements](docs/GBA.md#december-2-moving-combat-and-studio-follow-up) · [Endgame gallery](docs/media/endgame/fps-followup/overview.png) · [Hoof field measurements](docs/benchmarks/hoof-field-fps-dec2.json)

@@ -73,6 +73,10 @@ The first game's conclusion must not be invalidated. Treat returning characters 
 
 Suggested endings: a cooperative resolution, a protective retreat that leaves a mystery open, and an imperfect agreement requiring repairs in free play. No final narrative, villain or ending is locked yet.
 
+### Television continuity
+
+The show returns to United Park as demons begin to reappear in Season 4. The Hoof plays an active part by the end of that season and supports the townspeople through the second invasion and final war in Season 5. “Last One Over” pitches one river crossing where the physical footprint first changes a resident's decision. [Season 4 mystery and Season 5 treatment](TV_CONTINUITY.md)
+
 ## 4. Gameplay and systems
 
 ### Life simulation
