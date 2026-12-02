@@ -920,6 +920,12 @@ ba_face:                              @ (named for the profiler)
     mov     r7, #0xFC0
     cmp     r2, r8
     bne     .Lba_pair_pixels
+    @ Shared lanes: long spans below 1/8 texel per row reuse one shade.
+    cmp     r1, #8
+    blo     .Lba_single_normal
+    cmp     r4, #0x2000
+    blo     .Lba_pair_mag
+.Lba_single_normal:
     FACEBODY
 .Lba_pixels_done:
     ldmfd   sp!, {r4-r9, lr}
@@ -982,32 +988,45 @@ ba_face:                              @ (named for the profiler)
     bne     1b
     b       .Lba_pixels_done
 
-@ Magnified split wall: dv < 1/4 texel, n >= 8.
+@ Magnified wall: split lanes dv < 1/4 texel, shared lanes dv < 1/8.
 @ r9 is the wrapped 64-byte row offset; r3/r4 hold the fractional
 @ coordinate/step in 0.32. Carry means the integer row advanced.
-@ A four-row burst is safe only when all four advances have no carry.
-@ On a boundary or short tail draw one row and advance exactly.
+@ Four- or two-row bursts require every advance to stay in the texel.
+@ At a boundary draw and advance one row exactly.
 .Lba_pair_mag:
     and     r9, r7, r3, lsr #10
     mov     r3, r3, lsl #16
     mov     r4, r4, lsl #16
 .Lba_mag_load:
     ldrb    r6, [r2, r9]
-    ldrb    r12, [r8, r9]
     ldrb    r6, [r5, r6]
-    ldrb    r12, [r5, r12]
+    cmp     r2, r8
+    ldrbne  r12, [r8, r9]
+    ldrbne  r12, [r5, r12]
+    moveq   r12, r6
     orr     r6, r6, r12, lsl #8
 .Lba_mag_group:
     cmp     r1, #4
-    blo     .Lba_mag_single
+    blo     .Lba_mag_two
     adds    r12, r3, r4, lsl #2
-    bcs     .Lba_mag_single
+    bcs     .Lba_mag_two
     strh    r6, [r0], #240
     strh    r6, [r0], #240
     strh    r6, [r0], #240
     strh    r6, [r0], #240
     mov     r3, r12
     subs    r1, r1, #4
+    bne     .Lba_mag_group
+    b       .Lba_pixels_done
+.Lba_mag_two:
+    cmp     r1, #2
+    blo     .Lba_mag_single
+    adds    r12, r3, r4, lsl #1
+    bcs     .Lba_mag_single
+    strh    r6, [r0], #240
+    strh    r6, [r0], #240
+    mov     r3, r12
+    subs    r1, r1, #2
     bne     .Lba_mag_group
     b       .Lba_pixels_done
 .Lba_mag_single:

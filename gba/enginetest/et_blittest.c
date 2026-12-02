@@ -591,12 +591,12 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
     uint16_t saved_count = r3d_texpix[1];
     uint8_t saved_fade[128];
     volatile uint16_t *page = PAGE_B;
-    unsigned t, magnified_pairs = 0;
+    unsigned t, magnified_pairs = 0, magnified_shared = 0;
     int ok = 1;
     memcpy(saved_fade, r3d_fade, sizeof(saved_fade));
     memcpy(r3d_fade, fade, sizeof(saved_fade));
     r3d_texc[1] = (const uint8_t *)PAGE_A;
-    for (t = 0; t < 96 && ok; ++t) {
+    for (t = 0; t < 192 && ok; ++t) {
         ColState s;
         unsigned n = 1 + (t * 17u) % 80u, y0 = 1 + (t % 7u), j;
         unsigned u, lo, hi, dv, v, bucket;
@@ -621,14 +621,18 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         if (t >= 48) {
             static const uint16_t steps[] = { 0, 2, 17, 127, 1024, 2048,
                                               4095, 8191, 8192, 16383, 16384, 65535 };
-            /* invproj = 1/4; the high word of d16 * invproj is
-             * exactly the chosen step. Grazing samples ensure distinct U
-             * lanes, and varying ez exercises the fractional carry. */
-            s.d16 = (uint32_t)steps[(t - 48) % 12u] * 4u;
+            static const uint16_t phases[] = { 0, 1, 0x3fff, 0x7fff,
+                                                0xbfff, 0xffff };
+            unsigned test = t - 48, step = steps[test % 12u];
+            unsigned phase = phases[test / 24u];
+            /* Alternate split and shared lanes at each stride. Exercise
+             * carry at the 63 -> 0 wrap, with short and odd tails. */
+            s.d16 = (uint32_t)step * 4u;
             s.invproj = 0x40000000u;
             s.wk.ddx = s.wk.ddy = 0x40000000u;
-            s.ez = (int32_t)(0x003f0000u + t * 0x19321u);
-            s.pair_wall = 1;
+            s.ez = (int32_t)((uint32_t)(((int)y0 - s.hor) * 2 + 1) *
+                            (step >> 1) - (0x003f0000u | phase));
+            s.pair_wall = (test / 12u & 1u) == 0;
         }
         s.col = PAGE_B + 5;
         s.cm = rows;
@@ -656,6 +660,8 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         }
         if (dv < 16384u && n >= 8 && (lo >> 16) != (hi >> 16))
             magnified_pairs++;
+        if (dv < 8192u && n >= 8 && (lo >> 16) == (hi >> 16))
+            magnified_shared++;
         bucket = s.d16 >> 21;
         if (bucket > 127) bucket = 127;
         level = light - s.wk.side - fade[bucket];
@@ -682,11 +688,12 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
     r3d_texc[1] = saved_tex;
     r3d_texpix[1] = saved_count;
     memcpy(r3d_fade, saved_fade, sizeof(saved_fade));
-    if (ok && !magnified_pairs) {
-        gba_log("ET wall face FAIL no magnified split cases");
+    if (ok && (!magnified_pairs || !magnified_shared)) {
+        gba_log("ET wall face FAIL missing magnified lane cases");
         ok = 0;
     }
-    if (ok) gba_logf("ET wall face ok (%u magnified split spans)", magnified_pairs);
+    if (ok) gba_logf("ET wall face ok (%u magnified split spans, %u shared)",
+                      magnified_pairs, magnified_shared);
     return ok;
 }
 
