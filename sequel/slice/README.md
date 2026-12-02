@@ -1,6 +1,6 @@
 # BOREagotchi TIME! at the EDGE of the UNIVERSE'S HOOF...
 
-The GBA, PlayStation, Dreamcast and PlayStation 2 builds play the same opening field study in United Park. Walk through the district in a north-facing, third-person 3D view. Trace the impression in the survey basin, record two observations and take a specimen to Park Lab. The founder can finish the report, or another household member can finish it using the same evidence.
+The GBA, PlayStation, Dreamcast and PlayStation 2 builds play the same opening field study in United Park. Parks has sent a shovel to fill what the work order calls a cart rut. Before filling it, Riley and Jules can walk out to the survey basin, trace the impression and take a specimen to Park Lab. The founder can finish the report, or another household member can finish it using the same evidence.
 
 ## Build and play
 
@@ -30,7 +30,7 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
 | SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
 | A | Perform the activity shown at the station. Release and press again for a separate activity. |
-| B | Open or close the shared notebook anywhere. Press A inside the notebook to switch between the case file and the field collection. |
+| B | Open or close the shared notebook anywhere. Inside, A switches between the case file and the field collection. R opens the Parks work order, including each resident's observations. Press R again for the case file. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. |
 | START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
@@ -58,7 +58,7 @@ Walk east from home along the main avenue to the pink-roofed **MUSIC** bandstand
 3. **Collect at the south peg.** Step just south of the track and press A. The notebook now records the site and identifies the active resident as both collector and custodian. Its collection page lists all four field items, their stations and their contributors. Returning to a peg preserves the original entry. Each observation and collection earns 20 points, completing the 60-point survey.
 4. **Deliver to Park Lab.** Head south to the main path and east to the mint-colored lab with a rooftop skylight. Press A outside to transfer custody. The collector credit stays with the original resident. Delivery earns the first 20 archive points.
 5. **Choose who finishes.** Stay at the lab to continue as the collector. To hand off the work, walk west along the main path, press L at home and return east to the lab. Both residents can read the same notebook.
-6. **Finish the report.** Press A separately to compare grains, seal the specimen and file the report. Each stage earns 20 archive points, bringing the archive to 80. The last entry shows the analyst. Press START on the completion screen to save, or A/B to return to the field.
+6. **Finish the report.** Press A separately to compare the jar with the soil card, seal the specimen and reply to the fill order. Each stage earns 20 archive points, bringing the archive to 80. The report names the collector and records the filing analyst's decision. Press START on the completion screen to save, or A/B to return to the field. Read the filed order again with B, then R from the notebook's case file.
 
 Each of the seven research activities consumes two institutional supplies. The final balance is zero. Walking, resting, opening the notebook and restarting award no research.
 

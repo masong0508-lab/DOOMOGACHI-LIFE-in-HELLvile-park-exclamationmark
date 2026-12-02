@@ -263,19 +263,39 @@ def shared_collection(journey, erased):
     # Riley files just the soil card. Inspecting the sample now names the
     # missing rubbing. Jules takes over at home and completes the field kit.
     route = (PACK + "hold RIGHT 239\nhold UP 127\npress A\nexpect-log Hoof: soil ok\n"
+             "press B\npress R\nshot soil-only\npress R\npress B\n"
              "hold DOWN 15\nhold LEFT 15\npress A\n"
              "expect-log Hoof: collect rejected: Need the rubbing from the west rim.\n"
              "shot missing-rubbing\nhold DOWN 111\nhold LEFT 223\npress L\n"
              "expect-log Hoof: switch ok\nhold RIGHT 207\nhold UP 127\npress A\n"
              "press A\nexpect-log Hoof: edge rejected: Rim rubbing already filed.\n"
              "hold DOWN 15\nhold RIGHT 15\npress A\nexpect-log Hoof: collect ok\n"
-             "press B\npress A\nshot shared-collection\npress START\nexpect-log Hoof: save ok\n")
+             "press B\npress A\nshot shared-collection\npress R\nshot order\npress START\nexpect-log Hoof: save ok\n")
     state = journey.run("shared-collection", path, route, 0)
     expect(state[-1], actor=1, generation=1, collector=1, custodian=1, flags=15, stock=8)
     require(path.read_bytes()[464:467] == bytes([1,2,1]), "field credits must follow each resident")
     restored = journey.run("shared-collection-restart", path,
-                           "press B\npress A\nshot shared-collection\n")
+                           "press B\npress A\nshot shared-collection\npress R\nshot order\n")
     require(restored[0] == state[-1], "reloading must keep both signatures and the carrier")
+
+
+def west_first_handoff(journey, erased):
+    path = journey.out / "west-first.sav"
+    path.write_bytes(erased)
+    rim = journey.run("west-first", path, PACK + "hold RIGHT 207\nhold UP 127\npress A\n"
+                      "press B\npress R\nshot order\npress START\nexpect-log Hoof: save ok\n", 0)
+    expect(rim[-1], actor=0, flags=3, generation=1)
+    # After a cold boot Jules adds the east card, collects the specimen and
+    # compares it. Riley picks up the archive work with only sealing and filing left.
+    finish = journey.run("west-first-handoff", path,
+        "press B\npress R\nshot restored-rim\npress B\nhold DOWN 127\nhold LEFT 207\npress L\n"
+        "hold RIGHT 239\nhold UP 127\npress A\nexpect-log Hoof: soil ok\n"
+        "hold DOWN 15\nhold LEFT 15\npress A\nexpect-log Hoof: collect ok\n" + DELIVER +
+        "press A\nexpect-log Hoof: compare ok\npress B\nshot compared\npress B\n"
+        "hold LEFT 256\npress L\nhold RIGHT 256\npress A\nexpect-log Hoof: seal ok\n"
+        "press A\nexpect-log Hoof: report ok\nshot complete\npress A\npress B\nshot order\n")
+    require(finish[0] == rim[-1], "one observation must survive a cold boot")
+    expect(finish[-1], actor=0, flags=255, analyst=0, collector=1, archive=80, stock=0)
 
 
 def check_collection_screens(out):
@@ -308,6 +328,44 @@ def check_collection_screens(out):
             "deposition and reload must preserve the displayed field credits")
 
 
+def check_work_orders(out):
+    def entry(run, y, shot="order", x=8, end=232):
+        _, _, bpp, rows = read_rgb(out / run / (shot + ".png"))
+        return b"".join(row[x*bpp:end*bpp] for row in rows[y:y+8])
+
+    blank, solo, crew = "fresh-no-autosave", "collect", "shared-collection"
+    # A soil-first field visit cannot describe the rubbing before someone takes it.
+    require(entry(crew, 54, "soil-only") == entry(blank, 54) != entry(solo, 54)
+            and entry(crew, 80, "soil-only") == entry(solo, 80) != entry(blank, 80),
+            "only the examined peg should contribute an observation")
+    require(entry(crew, 54) != entry(solo, 54) and entry(crew, 80) == entry(solo, 80),
+            "Jules's rubbing and Riley's soil card must retain their own voices")
+    west, other = "west-first", "west-first-handoff"
+    require(entry(west, 54) == entry(other, 54, "restored-rim") == entry(solo, 54)
+            and entry(west, 80) == entry(other, 80, "restored-rim") == entry(blank, 80),
+            "a saved rubbing must not invent an east soil observation")
+    require(entry(other, 54) == entry(solo, 54)
+            and entry(other, 80) not in (entry(solo, 80), entry(blank, 80)),
+            "the second crew must show Riley's rubbing and Jules's soil observation")
+    require(entry("legacy-carried", 54) not in (entry(blank, 54), entry(crew, 54), entry(solo, 54)),
+            "an unsigned rubbing needs a neutral description")
+    for y in (43, 54, 69, 80, 95, 107):
+        require(entry(crew, y) == entry("shared-collection-restart", y),
+                "the field handoff must survive a cold boot")
+    filed, founder = "restart-complete", "founder-restart"
+    require(entry(filed, 107) == entry(founder, 107) != entry(solo, 107),
+            "filing either report must retain the lab finding")
+    require(entry(other, 107, "compared") == entry(filed, 107)
+            and entry(other, 120, "compared") == entry(blank, 120),
+            "comparing the grains reveals the match before a filing decision exists")
+    require(entry(filed, 120) != entry(founder, 120)
+            and entry(filed, 120) == entry(filed, 120, "order-as-riley"),
+            "the filed decision must follow the analyst even when another resident reads it")
+    require(entry(filed, 95, x=8, end=110) == entry(founder, 95, x=8, end=110)
+            and entry(filed, 95, x=115) != entry(founder, 95, x=115),
+            "the report must distinguish the sample collector from the lab analyst")
+
+
 def legacy_study(journey, erased):
     # This fixture is embedded by the native test and came from the previous
     # release's real encoder. Reproduce its single committed flash region.
@@ -320,7 +378,7 @@ def legacy_study(journey, erased):
     flash[BANKS[0][1]-12:BANKS[0][1]] = b"HFSV" + struct.pack("<II", 512, (~512) & NONE)
     path = journey.out / "legacy.sav"
     path.write_bytes(flash)
-    state = journey.run("legacy-carried", path, "press B\npress A\nshot unsigned-collection\n"
+    state = journey.run("legacy-carried", path, "press B\npress A\nshot unsigned-collection\npress R\nshot order\n"
                         "press B\n" + DELIVER + "press START\nexpect-log Hoof: save ok\n")
     expect(state[0], actor=0, generation=3, flags=15, custodian=0, collector=0)
     expect(state[-1], generation=4, flags=31, custodian=NONE, collector=0)
@@ -352,7 +410,8 @@ def main():
     path.write_bytes(erased)
     cold = journey.run("fresh-no-autosave", path,
         "shot home\npress SELECT\nshot overview\npress B\npress B\n"
-        "press SELECT\nshot home-again\npress B\nshot notebook\npress A\nshot empty-collection\n", 0)
+        "press SELECT\nshot home-again\npress B\nshot notebook\npress A\nshot empty-collection\n"
+        "press R\nshot order\n", 0)
     require(len(cold) == 3 and cold[0] == cold[1] == cold[2],
             "opening the overview and returning must preserve coordinates and fieldwork")
     cold_shots = journey.out / "fresh-no-autosave"
@@ -361,13 +420,15 @@ def main():
             "returning from the overview must restore the same field view")
     require(start_frame != (cold_shots / "overview.png").read_bytes(),
             "SELECT must display the overview")
+    require((cold_shots / "order.png").read_bytes() != (cold_shots / "empty-collection.png").read_bytes(),
+            "R must open the park work order in the notebook")
     expect(cold[-1], generation=0, actor=0, flags=0, survey=0, archive=0, stock=0,
            collector=NONE, custodian=NONE, analyst=NONE)
     require(path.read_bytes() == erased, "entering the game must not auto-write flash")
 
     collected = journey.run("collect", path, "shot home\n" + PACK + AVENUE + COLLECT +
         "press A\nexpect-log Hoof: collect rejected\npress L\nexpect-log Hoof: switch rejected\n"
-        "press B\nshot notebook\npress A\nshot carried-collection\npress B\npress START\nexpect-log Hoof: save ok\n", 0)[-1]
+        "press B\nshot notebook\npress A\nshot carried-collection\npress R\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n", 0)[-1]
     expect(collected, generation=1, actor=0, flags=0x0F, survey=60, archive=0, stock=8,
            site=3, collector=0, custodian=0, analyst=NONE)
     collect_image = path.read_bytes()
@@ -401,7 +462,8 @@ def main():
     require(completed_image[0xA000:] == delivered_image[0xA000:], "third save must preserve older bank")
     records = physical_records(completed_image)
     require([r["generation"] for r in records] == [2, 3], "alternating generations")
-    restart = journey.run("restart-complete", path, "press B\nshot notebook\n")
+    restart = journey.run("restart-complete", path, "press B\nshot notebook\npress R\nshot order\n"
+                          "press B\nhold LEFT 256\npress L\npress B\nshot order-as-riley\n")
     require(restart[0] == completed, "completion restart must preserve exact state and active resident")
     require(path.read_bytes() == completed_image, "read-only restart must not touch flash")
 
@@ -411,7 +473,7 @@ def main():
                           "press START\nexpect-log Hoof: save ok\n", 0)[-1]
     expect(founder, generation=1, actor=0, flags=0xFF, survey=60, archive=80, stock=0,
            site=3, collector=0, custodian=NONE, analyst=0)
-    founder_restart = journey.run("founder-restart", founder_path, "press B\nshot notebook\n")
+    founder_restart = journey.run("founder-restart", founder_path, "press B\nshot notebook\npress R\nshot order\n")
     require(founder_restart[0] == founder, "founder can finish without succession")
 
     newest, older = records[-1]["offset"], records[0]["offset"]
@@ -460,7 +522,9 @@ def main():
     music_study(journey, erased)
     district_walks(journey, erased)
     shared_collection(journey, erased)
+    west_first_handoff(journey, erased)
     check_collection_screens(journey.out)
+    check_work_orders(journey.out)
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

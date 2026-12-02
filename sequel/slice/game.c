@@ -49,13 +49,44 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-static int overview, evidence_page;
+enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER };
+static enum NotebookPage notebook_page;
+static int overview;
 
 static uint32_t actor(void) { return game.world.campaign.life.actor; }
 
 static const char *resident(uint32_t id)
 {
     return id < HOOF_SLICE_PEOPLE ? residents[id] : "--";
+}
+
+/* The same words go on the peg notice and in the household's work order.
+ * Older rubbings and cards have no byline, so describe the object itself. */
+static const char *peg_note(HoofSliceAction a)
+{
+    static const char *const rim[] = {
+        "Two dents. My cart would have to hop.",
+        "Two dents. Level soil between them.",
+        "Two dents with level soil between."
+    };
+    static const char *const soil[] = {
+        "I flipped my card. Gold grit hung on.",
+        "Sand slid off. The gold grit stayed.",
+        "Gold grit clings to the tilted card."
+    };
+    if (!DONE(a)) return a == HOOF_ACT_EDGE ? "Take a rubbing at the west peg." :
+                                              "Test the soil at the east peg.";
+    uint32_t author = hoof_slice_credit(&game, a);
+    const char *const *notes = a == HOOF_ACT_EDGE ? rim : soil;
+    return notes[author < HOOF_SLICE_PEOPLE ? author : HOOF_SLICE_PEOPLE];
+}
+
+static const char grain_match[] = "Jar and card hold the same gold grit.";
+
+static const char *filed_note(void)
+{
+    return game.analyst == 0 ? "Shovel's back on its hook. Pegs stay." :
+                               "Crossed out FILL. Left CAUSE blank.";
 }
 
 static void log_state(void)
@@ -195,21 +226,25 @@ static void cover(void)
     int done = page == FINISHED;
     plat_clear(INK);
     plat_rect(0, 0, 240, 5, MINT);
-    plat_text(12, 13, "UNITED PARK   /   FIELD STUDIES", MINT);
+    plat_text(12, 13, done ? "PARK LAB  /  PLAYABLE SLICE COMPLETE" :
+                             "UNITED PARK   /   FIELD STUDIES", MINT);
     plat_rect(8, 29, 224, 63, PAPER);
     plat_rect(13, 35, 2, 49, GOLD);
     title_text(21, 40, INK);
     plat_rect(151, 35, 74, 50, PAL_RAMP(RAMP_PEACH, 5));
     plat_image(161, 45, &imprint, 2, 0, 0);
-    plat_text(12, 103, done ? "PLAYABLE SLICE COMPLETE" : "PLAYABLE SLICE  /  FIRST IMPRESSION", GOLD);
+    plat_text(12, 103, done ? "FILL ORDER HELD   /   KEEP BOTH PEGS" : "PLAYABLE SLICE  /  FIRST IMPRESSION", GOLD);
     if (done) {
-        plat_text(12, 119, notice_ticks ? notice : "Report filed in the shared archive.", PAPER);
-        plat_text(12, 141, "A Field    B Field    START Save", MINT);
+        plat_text(12, 117, "Sample", MINT); plat_text(59, 117, resident(game.collector), PAPER);
+        plat_text(116, 117, "Analyst", MINT); plat_text(168, 117, resident(game.analyst), PAPER);
+        plat_text(8, 130, filed_note(), PAPER);
+        plat_text(12, 148, notice_ticks ? notice : "A/B Field    START Save", MINT);
     } else if (load_status < 0) {
         plat_text(12, 119, load_error(), PAPER);
         plat_text(12, 141, load_status == HOOF_SAVE_IO ? "A Retry  B Play without saving" : "Storage protected.  A Retry", MINT);
     } else {
-        plat_text(12, 119, "A strange track in the park soil.", PAPER);
+        plat_text(12, 119, DONE(HOOF_ACT_REPORT) ? "The fill order is on hold." :
+                                                  "Parks sent a shovel for a cart rut.", PAPER);
         plat_text(12, 141, load_status ? "A Continue fieldwork" : "A Begin fieldwork", MINT);
     }
 }
@@ -265,6 +300,31 @@ static void case_file(void)
     plat_text(150, 121, "Materials", INK); number(208, 121, game.world.home.materials, INK);
 }
 
+static void order_peg(int y, HoofSliceAction action, const char *place)
+{
+    uint32_t author = hoof_slice_credit(&game, action);
+    const char *byline = DONE(action) && author == HOOF_NONE ? "Unsigned" : resident(author);
+    plat_text(8, y, place, TEAL);
+    plat_text(174, y, byline, TEAL);
+    plat_text(8, y + 11, peg_note(action), INK);
+}
+
+static void work_order(void)
+{
+    plat_text(8, 28, DONE(HOOF_ACT_REPORT) ? "FILL ORDER HELD  /  KEEP BOTH PEGS" :
+                                            "JOB  /  FILL CART RUT IN SURVEY BASIN", INK);
+    order_peg(43, HOOF_ACT_EDGE, "WEST RIM");
+    order_peg(69, HOOF_ACT_SOIL, "EAST SOIL");
+    plat_rect(8, 91, 224, 1, TEAL);
+    plat_text(8, 95, "Sample", TEAL); plat_text(59, 95, resident(game.collector), INK);
+    plat_text(116, 95, "Analyst", TEAL); plat_text(168, 95, resident(game.analyst), INK);
+    if (DONE(HOOF_ACT_COMPARE)) plat_text(8, 107, grain_match, INK);
+    else if (DONE(HOOF_ACT_DELIVER)) plat_text(8, 107, "Jar at Park Lab. Compare to soil card.", INK);
+    else if (DONE(HOOF_ACT_COLLECT)) plat_text(8, 107, "Take the south-peg jar to Park Lab.", INK);
+    if (DONE(HOOF_ACT_REPORT)) plat_text(8, 120, filed_note(), INK);
+    else if (DONE(HOOF_ACT_SEAL)) plat_text(8, 120, "Sealed. The fill order needs a reply.", INK);
+}
+
 static const char *studio_destination(void)
 {
     static const char *const labels[] = {"Home studio", "Bandstand", "Jukebox"};
@@ -275,13 +335,16 @@ static void notebook(void)
 {
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
-    plat_text(8, 8, evidence_page ? "FIELD COLLECTION" : "SHARED FIELD NOTEBOOK", PAPER);
+    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER"};
+    plat_text(8, 8, titles[notebook_page], PAPER);
     plat_text(188, 8, resident(actor()), MINT);
-    if (evidence_page) field_collection();
+    if (notebook_page == WORK_ORDER) work_order();
+    else if (notebook_page == COLLECTION) field_collection();
     else case_file();
     plat_rect(0, 134, 240, 26, INK);
-    plat_text(8, 137, evidence_page ? "A Case file" : "A Collection", PAPER);
-    plat_text(120, 137, "L", MINT); plat_text(132, 137, studio_destination(), PAPER);
+    plat_text(8, 137, notebook_page == COLLECTION ? "A Case file" : "A Collection", PAPER);
+    plat_text(88, 137, notebook_page == WORK_ORDER ? "R Case" : "R Order", PAPER);
+    plat_text(148, 137, "L", MINT); plat_text(160, 137, studio_destination(), PAPER);
     plat_text(8, 149, notice_ticks ? notice : "B Close      START Save", PAPER);
 }
 
@@ -401,9 +464,9 @@ static const char *rejection(int a, HoofSlicePlace p)
 static void perform(int a, HoofSlicePlace p)
 {
     static const char *const outcome[] = {
-        "Kit packed. Follow the east path.", "West rim rubbing filed.", "East soil card filed.",
-        "Specimen secured in your kit.", "Lab custody recorded.", "Soil grains compared.",
-        "Specimen sealed.", "Report filed.", "Resident switched.", "One household day has passed."
+        "Leave the shovel. Check both pegs.", NULL, NULL,
+        "South-peg jar snug in the kit.", "Jar on the bench beside the soil card.", NULL,
+        "Jar sealed. Reply to the fill order.", "Report filed.", "Resident switched.", "One household day has passed."
     };
     if (a < 0) { tell("Walk up to a survey peg or station."); return; }
     if (!hoof_slice_act(&game, (HoofSliceAction)a, game.world.campaign.serial + 1)) {
@@ -411,7 +474,9 @@ static void perform(int a, HoofSlicePlace p)
         hoof_platform_logf("Hoof: %s rejected: %s", actions[a], notice);
         return;
     }
-    tell(outcome[a]);
+    if (a == HOOF_ACT_EDGE || a == HOOF_ACT_SOIL) tell(peg_note((HoofSliceAction)a));
+    else if (a == HOOF_ACT_COMPARE) tell(grain_match);
+    else tell(outcome[a]);
     hoof_platform_logf("Hoof: %s ok", actions[a]);
     log_state();
     if (a == HOOF_ACT_REPORT) { page = FINISHED; notice_ticks = 0; }
@@ -512,7 +577,10 @@ void hoof_game_tick(uint32_t buttons)
         page = STUDIO;
         notice_ticks = 0;
     } else if (page == NOTEBOOK && (pressed & BTN_A)) {
-        evidence_page = !evidence_page;
+        notebook_page = notebook_page == COLLECTION ? CASE_FILE : COLLECTION;
+        notice_ticks = 0;
+    } else if (page == NOTEBOOK && (pressed & BTN_R)) {
+        notebook_page = notebook_page == WORK_ORDER ? CASE_FILE : WORK_ORDER;
         notice_ticks = 0;
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
