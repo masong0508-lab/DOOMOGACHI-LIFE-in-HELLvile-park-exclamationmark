@@ -1,0 +1,1257 @@
+[
+ {
+  "series": "The Tatami Galaxy",
+  "episode": 1,
+  "title": "Tennis Circle 'Cupid'",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "surreal",
+   "college",
+   "romance",
+   "time loop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Tatami%20Galaxy/The%20Tatami%20Galaxy%20%5BBD%20720p%5D%20%5BOpportunity%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Starts at once on a fast first-person map of the Kyoto riverbank, a rumour gag and the narrator's regret; the opening song's place is not visible in the subtitles, so the length is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The narrator reels off a street-by-street map of the shrine area as a deadpan lecture, therefore the town and the voice that will carry every scene are set before any plot.",
+    "He admits he wasted two years of college, therefore the whole episode is told as an excuse and a trial of who is to blame.",
+    "A club-fair montage of absurd circles flashes by, therefore the premise (one choice of club decides a life) is shown as a wall of doors.",
+    "He picks the tennis circle that promises romance, but it is run by bullies and matchmaking cranks, therefore his wish for a girlfriend runs straight into a trap.",
+    "He meets Ozu, the friend who feeds on other people's bad luck, therefore every plan from now on has a second, hidden author."
+   ],
+   "midpoint_turn": "Ozu starts dangling 'chances' (a woman who might say yes) in front of the narrator, so the story stops being about the club and becomes about whom he will trust.",
+   "b_part": [
+    "He chases the chance Ozu offers and gets scolded and embarrassed, therefore his pride climbs while his results fall.",
+    "Cupid's tennis turns out to be sabotage of other couples, therefore he is complicit in the opposite of what he wanted.",
+    "A senior and the younger woman Akashi appear on the edge of the plot, therefore the real prize is shown but kept out of reach.",
+    "The schemes pile up and cross, therefore everything blows up in a chase across town."
+   ],
+   "climax": "He accuses Ozu of planning the whole mess and the two brawl and run, a chase that ends the club for good.",
+   "ending": "He ends bitter and alone, certain he chose the wrong circle, and wishes for another try.",
+   "c_part": null,
+   "next_hook": "The wish to do it again with another circle (the series' time-loop engine) leads into episode 2."
+  },
+  "protagonist": {
+   "who": "Unnamed third-year student who narrates in a rush",
+   "want": "A 'rose-colored campus life': a raven-haired girlfriend and a bright social life",
+   "obstacle": "His own vanity and snap decisions, plus Ozu, who treats his bad luck as entertainment",
+   "how_the_want_is_shown": "He walks the club fair hunting for a romantic door, then bolts into the first club that smells of dating."
+  },
+  "world_rule_exposition": "The rule (a club choice shapes your whole life) is never stated as a rule; the narrator's own fast monologue and the club-fair montage of absurd signs carry it, with Ozu as a grinning proof.",
+  "tone": {
+   "comedy_devices": [
+    "machine-gun first-person monologue over fast cuts",
+    "signs and on-screen text gags",
+    "grand language for small humiliations",
+    "friend who is obviously a trickster"
+   ],
+   "dark_or_horror_devices": [
+    "Ozu's bat-like grin",
+    "bleak voice that blames fate",
+    "bullying shown as a joke but left uncomfortable"
+   ],
+   "shift_technique": "Keeps the same mock-epic voice while the content turns cruel, so the cruelty lands as a punchline first and a wound second."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Narrator blames his club choice up front.",
+    "payoff": "The ending makes the wish to try another club, setting up the loop."
+   },
+   {
+    "setup": "The Kyoto map and neighbourhood lecture at the start.",
+    "payoff": "The same places become the chase route in the climax."
+   },
+   {
+    "setup": "Ozu is introduced as a friend who 'helps'.",
+    "payoff": "He is revealed as the hidden hand behind the mess."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle data shows a very dense line count (about 36 lines a minute) and almost no silence; the voice itself works as the score.",
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [],
+   "last_dialogue_s": 1182.6,
+   "n_lines": 709,
+   "lines_per_min": 36.0,
+   "longest_silence_s": 22.0,
+   "scene_count_est": 16,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; no song gap over 60 s exists in the subtitles, and about 4 min after the last line is unsubtitled (credits, songs or preview)"
+  },
+  "borrowable": [
+   "Open on a fast map-and-voice montage so the setting and the narrator's attitude are fixed in the first minute.",
+   "Let one narrator carry the exposition as a joke about himself, so no scene has to stop for rules.",
+   "End on a wish rather than a result, so the next episode has its engine ready."
+  ]
+ },
+ {
+  "series": "The Tatami Galaxy",
+  "episode": 2,
+  "title": "Movie Circle 'Misogi'",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "surreal",
+   "college",
+   "film club",
+   "time loop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Tatami%20Galaxy/The%20Tatami%20Galaxy%20%5BBD%20720p%5D%20%5BOpportunity%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 13,
+    "what_it_does": "Starts with a loud, boastful scrap of narration after a 13 s silence, then replays the same club-fair montage as episode 1 to say 'same day, new choice'."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "He replays the club fair and picks the film circle, therefore the loop is shown with the same shots and a different door.",
+    "He finds a rival director who rules the circle, therefore a clear opposition appears at once.",
+    "He is soon sucked into making a film for the circle, therefore his romantic wish becomes a job.",
+    "Ozu turns up again as the adviser, therefore the old trickster is in the new setting.",
+    "Akashi-san gives him his only honest criticism, therefore the one real person around him is marked early."
+   ],
+   "midpoint_turn": "The war between teacher and student directors turns the film into a weapon, so making the movie stops being about art and becomes a fight over control.",
+   "b_part": [
+    "Rival productions get sabotaged and he is shut out of the studio, therefore he must fight with tricks.",
+    "He gets a lead woman, a loner, for his film, therefore a love story seems close.",
+    "Filming mixes real life and scenes, therefore he cannot tell who is acting.",
+    "A promise made with her is broken by a small act (a squashed gift), therefore the closeness collapses.",
+    "Ozu's meddling is exposed in the aftermath, therefore it is all the same trap as before."
+   ],
+   "climax": "The finished film and the broken promise land together, and he is left with the loss rather than the premiere.",
+   "ending": "He imagines how it would go if he had picked another circle, such as the bird-flight club.",
+   "c_part": null,
+   "next_hook": "The 'what if' about another circle points to the next loop and the birdman contest of episode 3."
+  },
+  "protagonist": {
+   "who": "The same unnamed student, now in the film circle",
+   "want": "To be loved and to shine as a creative leader",
+   "obstacle": "Competing directors, Ozu's meddling and his own impulsive lies",
+   "how_the_want_is_shown": "He accepts a role on set, cuts a deal for a lead actress and keeps courting her at the shoot."
+  },
+  "world_rule_exposition": "The loop rule is taught by repetition: the same montage plays, a new door is picked, and the viewer feels the reset without being told. Ozu's return confirms what stays fixed.",
+  "tone": {
+   "comedy_devices": [
+    "rival directors as a mock war",
+    "film-within-film gags with clapboards and end cards",
+    "fast voice-over",
+    "sign and caption gags"
+   ],
+   "dark_or_horror_devices": [
+    "obsessive control of the set",
+    "an emotional rejection that is cruelly small",
+    "sudden silence after a bright gag"
+   ],
+   "shift_technique": "Switches from a loud montage to a quiet two-person scene without a cue, then back, so the pain is left to sit."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The loop is signalled by replaying the club-fair montage.",
+    "payoff": "Episode ends by naming another circle he might have joined."
+   },
+   {
+    "setup": "Akashi-san is the only honest critic.",
+    "payoff": "She is the one whose real opinion stays with him after the film collapses."
+   },
+   {
+    "setup": "A small promise is made on set.",
+    "payoff": "Its breaking is the emotional blow of the episode."
+   }
+  ],
+  "sound_and_music_notes": "Film-clapboard and end-card typography are on-screen text devices in the subtitle file; dialogue density is about 26 lines a minute.",
+  "timing": {
+   "first_dialogue_s": 13.2,
+   "song_gaps": [],
+   "last_dialogue_s": 1179.1,
+   "n_lines": 509,
+   "lines_per_min": 26.2,
+   "longest_silence_s": 12.6,
+   "scene_count_est": 21,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; no song gap over 60 s exists in the subtitles, and about 4 min after the last line is unsubtitled (credits, songs or preview)"
+  },
+  "borrowable": [
+   "Replay the first episode's opening shot-for-shot with one changed choice to teach a loop in seconds.",
+   "Put a film-within-a-film inside the episode so form can mirror the character's self-delusion.",
+   "Let a tiny broken promise, not a big event, deliver the emotional peak."
+  ]
+ },
+ {
+  "series": "The Tatami Galaxy",
+  "episode": 3,
+  "title": "Cycling Club 'Soleil'",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "surreal",
+   "college",
+   "cycling",
+   "time loop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Tatami%20Galaxy/The%20Tatami%20Galaxy%20%5BBD%20720p%5D%20%5BOpportunity%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Starts at 3 s in a mock TV-ad voice selling a bicycle, then hijacks the scene with a theft, a cheap way to introduce the new club's obsession."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A bicycle commercial voice opens the episode and his own bike is stolen, therefore the new club (cycling) is born from a loss.",
+    "He joins the cycling club 'Soleil', which polices parked bikes and sells a clean-living dream, therefore his romantic aim is hidden behind sporty rules.",
+    "He sinks money into gear and gets thin, therefore his wish for a better self makes him poorer and more bitter.",
+    "He misses the big race through a silly mistake, therefore the club ends without a win."
+   ],
+   "midpoint_turn": "He quits the club and returns to idle life, then Ozu drops by with an offer, so the plot swings from the cycling club to a new scheme.",
+   "b_part": [
+    "Akashi-san and an inventor pull him into the birdman (human-powered plane) contest, therefore the next adventure begins inside the old episode.",
+    "The pilot has to be as frail as possible, therefore his weak body is turned into the qualification he needs.",
+    "Ozu brings him debts to repay, therefore the pull is a trap he cannot refuse.",
+    "The plane's flaws and the rival team's treatment show up in the test, therefore the whole dream is at risk.",
+    "He ends up in the pilot seat with missing parts, therefore the final beat is a leap into absurdity."
+   ],
+   "climax": "He is strapped into the plane and the pedals are missing, so the launch becomes a joke played on him.",
+   "ending": "A voice-over about Icarus and trying too hard to fly closes the episode.",
+   "c_part": null,
+   "next_hook": "The leap into the birdman contest leads into the next loop with a new door."
+  },
+  "protagonist": {
+   "who": "The same unnamed student, now a cyclist",
+   "want": "Good looks, speed and a bright social life through a sporty club",
+   "obstacle": "Ozu's schemes and the thin line between devotion and money-wasting",
+   "how_the_want_is_shown": "He buys the lightest bicycle he can afford and starves himself of other life to ride."
+  },
+  "world_rule_exposition": "The loop is taken as understood now; the episode adds one rule per world instead: a club's dogma (bikes in the right place) is shown by its police-like enforcement.",
+  "tone": {
+   "comedy_devices": [
+    "fake commercial voice",
+    "magazine-spread inserts as text gags",
+    "gear obsession",
+    "a frail-pilot qualification joke"
+   ],
+   "dark_or_horror_devices": [
+    "fish-faced stranger in a nightmare",
+    "money and body decay",
+    "sleepless isolation"
+   ],
+   "shift_technique": "Dream-like inserts break a plain scene (the fish-faced figure) and then the dialogue picks up as if nothing happened."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A bicycle is stolen in the opening.",
+    "payoff": "The club he joins is built around bikes, and the ending is a pedal-less plane."
+   },
+   {
+    "setup": "Ozu appears as a harmless friend.",
+    "payoff": "He supplies the hook (debts) that drags him into the next scheme."
+   },
+   {
+    "setup": "His body is called weak early on.",
+    "payoff": "That weakness makes him the ideal pilot."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle data shows fewer lines a minute than episode 1 (about 22) and one long silence near the 15:47 mark that works as a breath before the last act.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [],
+   "last_dialogue_s": 1182.2,
+   "n_lines": 442,
+   "lines_per_min": 22.5,
+   "longest_silence_s": 25.2,
+   "scene_count_est": 10,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; no song gap over 60 s exists in the subtitles, and about 4 min after the last line is unsubtitled (credits, songs or preview)"
+  },
+  "borrowable": [
+   "Open on a fake advert voice to launch a gag and a plot at once.",
+   "Let a loss in the first scene define the whole episode's world.",
+   "Use a long quiet gap just before the last act so the final rush reads as a release."
+  ]
+ },
+ {
+  "series": "The Eccentric Family (Uchouten Kazoku)",
+  "episode": 1,
+  "title": "Goddess of the Noryoyuka",
+  "year": 2013,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "Kyoto",
+   "family",
+   "tanuki"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Uchouten%20Kazoku/%5BHorribleSubs%5D%20Uchouten%20Kazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 91,
+    "what_it_does": "A voice-over lays out the city's three kinds of beings (human, tengu, tanuki) in a witty cadence while the narrator introduces himself as a tanuki too proud to be only a tanuki."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yasaburo narrates the triangle of human, tengu and tanuki, therefore the world's pecking order and his place in it are known before the title.",
+    "After the song and title card he runs errands, takes a gift from his mother and teases his serious older brother in a stolen form, therefore the family's roles are shown as comic habits.",
+    "He goes to see Professor Akadama, a proud tengu who cannot fly now, therefore the sad grandeur of the old order is set up.",
+    "Akadama sends him to fetch the human woman Benten with a love letter, therefore the errand ties the tengu, the human and the Friday Fellows together.",
+    "Yasaburo accepts the mission with mock ceremony, therefore a light job starts the story."
+   ],
+   "midpoint_turn": "Yasaburo steps into the human world of the city's shops and arcades to find Benten, so the story moves from his family's home ground to the dangerous edge where the Friday Fellows live.",
+   "b_part": [
+    "He delivers the letter in his own way and finds Benten amused and sharp, therefore her charm and menace are shown in one conversation.",
+    "She states plainly that the Friday Fellows stew a tanuki at year's end, therefore the horror under the cosy tone is named.",
+    "They quarrel about the old Demon King cedar prank, therefore past shared guilt ties the three together.",
+    "Benten refuses to meet her teacher, therefore Akadama's wish is left unmet.",
+    "Later Akadama turns up drunk and in pain, and Benten comes for him, therefore the missing reunion happens by accident."
+   ],
+   "climax": "Akadama and Benten share a taxi ride in Gion, with Yasaburo watching, in a quiet reconciliation without a fight.",
+   "ending": "Narration that to live is to live an interesting life, over the image of the old tengu in the taxi.",
+   "c_part": "About 25 s of next-episode preview after the ending song, in which the tanuki brothers panic about a thunder god.",
+   "next_hook": "The preview promises that their mother will meet the thunder god, a storm she fears."
+  },
+  "protagonist": {
+   "who": "Yasaburo Shimogamo, the carefree third tanuki son",
+   "want": "To keep life fun and to keep his teacher and family from a bad end",
+   "obstacle": "His elders and betters (strict brother, grumpy teacher) and Benten's mischief",
+   "how_the_want_is_shown": "He shape-shifts for a joke, runs the errand with a flourish and keeps wandering toward trouble."
+  },
+  "world_rule_exposition": "One narrated opening (humans, tengu, tanuki) gives the hierarchy in about a minute; then gags show the rules: tanuki transform, a tengu can't fly when cranky, Benten threatens a stew.",
+  "tone": {
+   "comedy_devices": [
+    "narrator's mock-grand voice",
+    "transformation gags",
+    "old-man tantrums",
+    "family teasing"
+   ],
+   "dark_or_horror_devices": [
+    "the yearly tanuki stew",
+    "a lonely old power failing",
+    "Benten's casual cruelty"
+   ],
+   "shift_technique": "A cheery line states the horror as routine (a stew at year's end) in the same breath as a joke, so the audience laughs and then feels the edge."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akadama says he cannot fly and sulks.",
+    "payoff": "At the end a taxi stands in for flight and he accepts it."
+   },
+   {
+    "setup": "Benten is introduced as a human who drifts toward mischief and cruelty.",
+    "payoff": "She shows a soft side by fetching the drunk professor."
+   },
+   {
+    "setup": "The Friday Fellows' stew is mentioned lightly.",
+    "payoff": "It is repeated as the shadow under the whole cast's cheer."
+   }
+  ],
+  "sound_and_music_notes": "The opening song starts about 91 s in, after the voice-over, with a title card at about 3:02; the ending song begins about 21:42 and lasts about 110 s.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 91.4,
+     "length_s": 91.5
+    },
+    {
+     "start_s": 1302.4,
+     "length_s": 109.7
+    }
+   ],
+   "last_dialogue_s": 1420.0,
+   "n_lines": 264,
+   "lines_per_min": 13.0,
+   "longest_silence_s": 34.4,
+   "scene_count_est": 33,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Use a one-minute voice-over before the song to teach the whole world, then a title card after the song to start the story.",
+   "State the dark rule (the yearly stew) in a cheerful line early, so every later joke carries a shadow.",
+   "End the first episode on a quiet two-person image instead of a fight."
+  ]
+ },
+ {
+  "series": "The Eccentric Family (Uchouten Kazoku)",
+  "episode": 2,
+  "title": "Mom and Raijin, God of Thunder",
+  "year": 2013,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "Kyoto",
+   "family",
+   "tanuki"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Uchouten%20Kazoku/%5BHorribleSubs%5D%20Uchouten%20Kazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 139,
+    "what_it_does": "Begins at 28 s with an old tengu monologue (Akadama can't fly or raise a storm now) and then a wake-up scene, so the cold open is the loneliest comic bit rather than the plot."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Akadama sulks at his lost powers and the tanuki shrug it off, therefore the world's decline is reaffirmed as a running theme.",
+    "After the song and title card Yasaburo takes a guest to a bar and is warned that his quiet life is over, therefore the rival Ebisugawa tanuki are brought in as neighbours and foes.",
+    "He walks to see Yajiro the frog in the well, therefore the family's wise but stuck second brother is introduced.",
+    "Yajiro asks about their father's last words, therefore the family's old wound is touched.",
+    "The Ebisugawas hear gossip and press their luck, therefore the quarrel is raised."
+   ],
+   "midpoint_turn": "A rumour that the youngest brother Yashiro has fled the factory sets off a search, so the quiet family talk turns into a hunt across Kyoto.",
+   "b_part": [
+    "The Ebisugawa cousins demand the little brother as leverage, therefore the Shimogamos are put under pressure as a house.",
+    "Yaichiro is scolded for not hitting back, therefore the brothers' different ideas of honour are laid bare.",
+    "The brothers agree to call all the tanuki of Kyoto to a search, therefore the community gets drawn in.",
+    "Each brother takes a quarter of the city, therefore Yasaburo walks the river alone.",
+    "He finds Yashiro hiding under a bridge, therefore the great search ends in a small, silly discovery."
+   ],
+   "climax": "Yasaburo finds Yashiro under the bridge with the Ebisugawa pair still blustering above, and the cousins are told to leave.",
+   "ending": "Narration about how the family's father is remembered and how the children bear his name.",
+   "c_part": "About 25 s of preview after the ending song, in which Benten does something outrageous.",
+   "next_hook": "A line about Benten's act pulls the audience toward the next arc."
+  },
+  "protagonist": {
+   "who": "Yasaburo Shimogamo",
+   "want": "To protect his silly, anxious family from a rival clan's bullying",
+   "obstacle": "His brothers' pride and the Ebisugawa cousins' smugness",
+   "how_the_want_is_shown": "He walks the town visiting each brother and then runs the search himself."
+  },
+  "world_rule_exposition": "Frog-in-the-well Yajiro explains the clan's rank system and the family's history during a visit (an old brother giving advice), not a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "rival cousins as a pair of idiots",
+    "a frog in a well giving advice",
+    "brothers bickering",
+    "slapstick transformations"
+   ],
+   "dark_or_horror_devices": [
+    "the father who was eaten",
+    "a mother who cannot cope with thunder",
+    "clan rivalry that can turn deadly"
+   ],
+   "shift_technique": "A silly argument stops on a quiet question about the father, and the room goes still before a joke breaks it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The youngest brother's tail pops out when he is scared.",
+    "payoff": "He is found hiding under a bridge."
+   },
+   {
+    "setup": "Yajiro the frog asks about the father's last words.",
+    "payoff": "The family's shared grief returns in the closing narration."
+   },
+   {
+    "setup": "The Ebisugawas gloat over the Shimogamos' losses.",
+    "payoff": "They are told to go away at the end."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 2:19 to 3:50 after a 139 s cold open; ending song at about 22:00; a preview follows.",
+  "timing": {
+   "first_dialogue_s": 28.0,
+   "song_gaps": [
+    {
+     "start_s": 138.9,
+     "length_s": 91.1
+    },
+    {
+     "start_s": 1319.5,
+     "length_s": 91.9
+    }
+   ],
+   "last_dialogue_s": 1419.9,
+   "n_lines": 289,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 23.7,
+   "scene_count_est": 18,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Rotate through each sibling in a visit-by-visit structure, so one search shows the whole ensemble.",
+   "Hide the family's wound in a quiet question during a comic visit.",
+   "Use a title card after the song to restart the episode with a fresh tone."
+  ]
+ },
+ {
+  "series": "The Eccentric Family (Uchouten Kazoku)",
+  "episode": 3,
+  "title": "Yakushibo's Inner Parlor",
+  "year": 2013,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "Kyoto",
+   "family",
+   "tanuki",
+   "festival"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Uchouten%20Kazoku/%5BHorribleSubs%5D%20Uchouten%20Kazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 74,
+    "what_it_does": "Starts at 6 s with the brothers plotting a leisure cruiser (a sky-boat) for the festival and a sad note that the old boat is gone, so the cold open states the goal."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The brothers say the Obon festival needs a flying cruiser and the old boat is lost, therefore the family has a deadline and a need.",
+    "After the song and title card the family begs for a boat for the night, therefore the want becomes a task.",
+    "Yasaburo trades chatter with Benten and the family about their father, therefore the cause of the loss is revisited.",
+    "A tengu who is obsessed with cameras is mocked, therefore another old power is shown fallen.",
+    "The family learns the boat depends on a legendary folding fan and the 'inner parlor', therefore a quest for a rare object begins."
+   ],
+   "midpoint_turn": "A wordless, music-led stretch (about 97 s with no dialogue) carries the Fire Festival or the boat-building, so the middle becomes a visual set piece.",
+   "b_part": [
+    "The folding fan has been given away and has to be repaired, therefore the object hunt goes to a craftsman.",
+    "Kinkaku and Ginkaku ask to borrow the parlor for their own cruiser, therefore the rival is in the same race.",
+    "The Shimogamo youngest is told to grow a backbone and can't transform out of fear, therefore a family weakness comes up at the worst time.",
+    "Yasaburo is pressed to lend the inner parlor and weighs what he gets in return, therefore a bargain is put on the table.",
+    "The fan is mended, therefore the cruiser is ready."
+   ],
+   "climax": "The Gozan fire festival begins and the two cruisers meet in the sky as rivals, a quiet airborne fight.",
+   "ending": "The brothers cheer that they could take on a thousand foes, with the festival light behind.",
+   "c_part": "About 25 s of preview after the ending song, showing the cruisers' battle.",
+   "next_hook": "The preview promises a sky battle between the two cruisers."
+  },
+  "protagonist": {
+   "who": "Yasaburo Shimogamo",
+   "want": "To launch the family's festival boat and beat the rivals' boat",
+   "obstacle": "A lost fan, a spoiled parlor, family fear and the Ebisugawas",
+   "how_the_want_is_shown": "He tours the town begging, borrowing and trading to assemble the boat."
+  },
+  "world_rule_exposition": "The tradition of the festival boat is told in a brother's grumble and a craftsman's visit, not a speech.",
+  "tone": {
+   "comedy_devices": [
+    "brothers bickering over the boat",
+    "old-man vanity",
+    "rivals' bluster",
+    "family fear gags"
+   ],
+   "dark_or_horror_devices": [
+    "the father's loss in the background",
+    "a threatening gaze of the Friday Fellows"
+   ],
+   "shift_technique": "A comic fetch quest tips into a hushed, music-led stretch with no dialogue, then back to talk."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The old boat is gone in the first minute.",
+    "payoff": "A new boat sails in the climax."
+   },
+   {
+    "setup": "The fan is damaged.",
+    "payoff": "Its repair is the key to the launch."
+   },
+   {
+    "setup": "The youngest brother is scared to change.",
+    "payoff": "He still takes part in the finale."
+   }
+  ],
+  "sound_and_music_notes": "Three song-sized gaps: the opening song (about 74 s in), a long no-dialogue stretch near 13:09 (about 98 s) and the ending song (about 21:57). The longest quiet inside the story, about 56 s near 20:00, works as the launch.",
+  "timing": {
+   "first_dialogue_s": 6.2,
+   "song_gaps": [
+    {
+     "start_s": 73.6,
+     "length_s": 91.4
+    },
+    {
+     "start_s": 788.8,
+     "length_s": 97.6
+    },
+    {
+     "start_s": 1317.4,
+     "length_s": 93.7
+    }
+   ],
+   "last_dialogue_s": 1420.6,
+   "n_lines": 247,
+   "lines_per_min": 13.0,
+   "longest_silence_s": 55.8,
+   "scene_count_est": 18,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Put a long dialogue-free music passage in the middle for the spectacle, so talk resumes fresh.",
+   "State the goal and the deadline in the first 20 seconds of the cold open.",
+   "Pay off a lost object in the finale as the key to the set piece."
+  ]
+ },
+ {
+  "series": "Durarara!!",
+  "episode": 1,
+  "title": "(English title not in the sources; the next episode is billed as Between Truth And Lies)",
+  "year": 2010,
+  "genre_tags": [
+   "urban fantasy",
+   "ensemble",
+   "mystery",
+   "comedy",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Durarara/%5BAnCo%5E2%5D_Durarara_1-25%20%5BHDTV%20720p%5D.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue before 92 s; any opening song or pre-title material is not visible in the subtitles, so this is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Mikado narrates that he longs for something out of the ordinary and arrives at a station gate to meet his old friend Kida, therefore the want and the setting are fixed in one scene.",
+    "Kida gives a tour with a running guide patter, therefore the audience learns the map of the city through a friend's jokes.",
+    "Mikado logs into a chat room on his phone and its lines appear on screen, therefore the online world is introduced as a second location.",
+    "Kida warns him off a list of local dangers (a gang called the Dollars, a violent man, a scheming broker), therefore every later character is named before he appears.",
+    "A street-food mascot and a bar-clad strongman pass in the crowd, therefore the 'rules' are shown as walk-by gags."
+   ],
+   "midpoint_turn": "A rumour of a black motorbike with no lights and no sound moves the talk from gossip to threat, so the tone tilts from tour to tension.",
+   "b_part": [
+    "Kida and a friend trade the biker legend and a feud's news, therefore the audience's curiosity is aimed at a single image.",
+    "A chase and a crash on the street bring the legend near, therefore the myth is no longer talk.",
+    "Mikado sees a headless rider in black, therefore the supernatural turns real before the climax.",
+    "A chat user called Setton talks about the black bike as if she knew, therefore the online and street worlds meet."
+   ],
+   "climax": "The headless rider appears in the open street and Mikado sees the missing head with his own eyes.",
+   "ending": "Mikado's narration says the sight moved him, ",
+   "c_part": "About 10 s of narration after the ending song plus a next-time preview that names the next title.",
+   "next_hook": "The preview names the next episode's title and plays a sushi pitch gag."
+  },
+  "protagonist": {
+   "who": "Mikado Ryugamine, a shy teen who just moved to the city",
+   "want": "To meet something out of the ordinary and be part of it",
+   "obstacle": "He is an ordinary kid in a town of real dangers, and he knows nothing",
+   "how_the_want_is_shown": "He darts his eyes at crowds at the gate, follows Kida on a tour and is delighted by every odd detail."
+  },
+  "world_rule_exposition": "A newcomer-and-guide pair: Kida, the cheerful local, explains the gangs, the Dollars and the strong man by pointing at them on the street, so the rules arrive as a tour.",
+  "tone": {
+   "comedy_devices": [
+    "tour guide patter",
+    "phone chat windows on screen",
+    "street gags (a sushi mascot)",
+    "guide who over-explains"
+   ],
+   "dark_or_horror_devices": [
+    "a rider with no head",
+    "a violent man who throws signs",
+    "gang warnings"
+   ],
+   "shift_technique": "The tour keeps its jokey rhythm while the content turns to danger, and a rider's sound-free approach is the only cue for dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mikado says he wants something out of the ordinary.",
+    "payoff": "A headless rider is the first real thing he sees."
+   },
+   {
+    "setup": "Kida names the dangerous locals one by one.",
+    "payoff": "Each is seen later (episode 3 delivers the strongman and the broker in the same street)."
+   },
+   {
+    "setup": "A black bike is a rumour with no sound.",
+    "payoff": "It becomes the closing image."
+   }
+  ],
+  "sound_and_music_notes": "Chat lines are a visual text device (about 74 on-screen lines) and a silent, soundless bike is the dread cue; ending song begins about 22:46 and lasts about 90 s.",
+  "timing": {
+   "first_dialogue_s": 91.9,
+   "song_gaps": [
+    {
+     "start_s": 1365.8,
+     "length_s": 89.4
+    }
+   ],
+   "last_dialogue_s": 1469.5,
+   "n_lines": 361,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 22.2,
+   "scene_count_est": 17,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Use a newcomer and a local guide so the world's rules arrive as tour gags.",
+   "Show a chat room as on-screen text bubbles to carry a second location without scenes.",
+   "Name every danger in the first act, then pay them off one by one."
+  ]
+ },
+ {
+  "series": "Durarara!!",
+  "episode": 2,
+  "title": "Between Truth And Lies",
+  "year": 2010,
+  "genre_tags": [
+   "urban fantasy",
+   "ensemble",
+   "drama",
+   "suicide-prevention theme"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Durarara/%5BAnCo%5E2%5D_Durarara_1-25%20%5BHDTV%20720p%5D.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First dialogue at 68 s; nothing earlier is visible in the subtitles, so any pre-title material is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A school matriculation scene where a teacher gives the day's speech, therefore the same new-term day is the frame for a second angle on the city.",
+    "A girl in the class speaks of how she has quietly soured on her family after a parent's affair, therefore her low mood is explained by a concrete cause.",
+    "She meets someone online who shares a wish to die together, therefore a dangerous plan has a date.",
+    "She turns up at the meeting place with her eyes open and her doubt hidden, therefore the audience feels the risk."
+   ],
+   "midpoint_turn": "The silent black motorbike turns up at the site, so the plan collapses and the supernatural rider enters the girl's story.",
+   "b_part": [
+    "The rider's pursuit forces the girl away from the plan, therefore the choice is taken from her.",
+    "A smooth broker later says he arranged the rescue and wants to see her face, therefore a cool manipulator reframes the rescue as his own play.",
+    "He holds her over a drop and talks about people as tiny stains, therefore her despair is turned into a lesson.",
+    "She finds that her motive was weaker than she thought, therefore the 'truth or lie' of her wish is the theme."
+   ],
+   "climax": "On the high ledge the broker asks if he should let her go, and she finds she wants to be held.",
+   "ending": "Narration says the world may not be as terrible as she thought, a line that closes the girl's story.",
+   "c_part": "About 15 s of narration plus a next-time preview that names the next title.",
+   "next_hook": "The preview names the next title and repeats a sushi pitch for a laugh."
+  },
+  "protagonist": {
+   "who": "A new first-year girl in the same school as Mikado",
+   "want": "To make her parents feel her pain, by dying with a stranger",
+   "obstacle": "Her own despair and a broker who treats her as a toy",
+   "how_the_want_is_shown": "She goes to meet a stranger online and carries her plan out on schedule."
+  },
+  "world_rule_exposition": "The rider and the broker are shown through the girl's eyes without anyone naming them; the viewer already knows them from episode 1, so the episode adds only her angle.",
+  "tone": {
+   "comedy_devices": [
+    "school-day patter",
+    "a sudden sushi gag in the preview",
+    "a deadpan broker"
+   ],
+   "dark_or_horror_devices": [
+    "a suicide plan with a stranger",
+    "a ledge scene",
+    "a manipulator's cruelty"
+   ],
+   "shift_technique": "The episode starts with ordinary school talk and glides into the girl's inner voice, so the dark turn feels earned rather than sudden."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She says her parents' image matters more than she does.",
+    "payoff": "Her suicide plan is aimed to hurt them."
+   },
+   {
+    "setup": "The rider appears in episode 1 as a legend.",
+    "payoff": "Here the rider saves a stranger from a bad end."
+   },
+   {
+    "setup": "The broker is warned about in episode 1.",
+    "payoff": "Here he shows his method."
+   }
+  ],
+  "sound_and_music_notes": "The same scene (a meeting in the street) is replayed from a second side, so the audience hears repeated dialogue in a new context; ending song at about 22:36 for about 99 s; the story handles a suicide plan seriously.",
+  "timing": {
+   "first_dialogue_s": 67.9,
+   "song_gaps": [
+    {
+     "start_s": 1355.7,
+     "length_s": 99.4
+    }
+   ],
+   "last_dialogue_s": 1469.6,
+   "n_lines": 272,
+   "lines_per_min": 12.5,
+   "longest_silence_s": 50.4,
+   "scene_count_est": 19,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Retell a scene of the previous episode from a different character's side to give an ensemble depth.",
+   "Close a heavy story on one quiet line of narration, not a speech.",
+   "Let the preview be a silly gag even when the episode is grave."
+  ]
+ },
+ {
+  "series": "Durarara!!",
+  "episode": 3,
+  "title": "Running Rampant",
+  "year": 2010,
+  "genre_tags": [
+   "urban fantasy",
+   "ensemble",
+   "action",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Durarara/%5BAnCo%5E2%5D_Durarara_1-25%20%5BHDTV%20720p%5D.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Dialogue starts at 68 s, replaying a warning about the Dollars and a violent man in a street; nothing before it is visible in the subtitles."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Kida repeats his warnings about the Dollars and Shizuo and points out the sushi mascot, therefore a first pass of the city's types is refreshed for new viewers.",
+    "Mikado sees a girl he knew in elementary school, Sonohara, therefore a human anchor appears in the crowd.",
+    "Kida drags him on a pick-up run, therefore there is a comic cover for the walking tour.",
+    "A gang called the Yellow Scarves is described as colour gangs, therefore the dangers get a name and a sign.",
+    "Rumours of the Dollars mix with a sealed monster in a skyscraper basement, therefore the audience is told that rumours may be wrong."
+   ],
+   "midpoint_turn": "A bullying scene with a girl and a loud fake gang tips the pick-up tour into a rescue, so the boys have to choose between watching and acting.",
+   "b_part": [
+    "A fake gang member shouts that he is one of the Dollars and scares a girl, therefore the rumour is shown as a mask for bullies.",
+    "Kida and Mikado step in and flee, therefore the crowd scatters and the boys have a first small taste of danger.",
+    "The info broker Izaya greets Kida with a cold smile, and Mikado gives his name, therefore the two meet with a mutual note taken.",
+    "The strongman hurls a street sign and Izaya dodges, therefore the combat of the city's myth is shown.",
+    "A big sushi mascot or a third man stops the fight, therefore peace returns by an odd means."
+   ],
+   "climax": "The strongman and the broker fight in the street with a thrown sign and a knife, while Mikado watches in awe.",
+   "ending": "A narrator notes that the adventure he had longed for may now have begun.",
+   "c_part": "About 8 s of narration after the ending song and a next-time preview with a mock-threat.",
+   "next_hook": "The preview names the next episode's title and teases a story told in confidence."
+  },
+  "protagonist": {
+   "who": "Mikado Ryugamine",
+   "want": "To be part of the extraordinary city and not just watch",
+   "obstacle": "His fear and his plainness in a place of strong people",
+   "how_the_want_is_shown": "He follows the tour, then steps toward trouble to help a girl and introduces himself to a dangerous man."
+  },
+  "world_rule_exposition": "The guide Kida describes gangs and rumours as pickup-line chatter; the fight between the broker and the strongman later demonstrates the rule 'do not go near them'.",
+  "tone": {
+   "comedy_devices": [
+    "failed pick-up attempts",
+    "a sushi mascot",
+    "Izaya's teasing",
+    "fast patter"
+   ],
+   "dark_or_horror_devices": [
+    "a thrown sign as a weapon",
+    "a rumoured monster",
+    "gang bullying"
+   ],
+   "shift_technique": "A comedy hunt for girls is cut with a bullying incident, so the tone drops in one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kida says to stay away from the strong man and the broker.",
+    "payoff": "They fight in front of Mikado."
+   },
+   {
+    "setup": "Mikado dreams of adventure.",
+    "payoff": "He takes a first brave step."
+   },
+   {
+    "setup": "A gang is named early.",
+    "payoff": "Its members harass a girl in the street."
+   }
+  ],
+  "sound_and_music_notes": "The strongman-vs-broker fight is the loud peak; the ending song starts about 22:44 and runs about 91 s; each episode ends on a short narration plus next-time tease.",
+  "timing": {
+   "first_dialogue_s": 67.8,
+   "song_gaps": [
+    {
+     "start_s": 1364.1,
+     "length_s": 91.4
+    }
+   ],
+   "last_dialogue_s": 1469.6,
+   "n_lines": 348,
+   "lines_per_min": 15.9,
+   "longest_silence_s": 23.2,
+   "scene_count_est": 25,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Stage the two biggest threats as a fight the hero only watches, to show scale without touching the plot.",
+   "Pay off a first-act warning in the last act.",
+   "Close with a single line of voice-over that restates the hero's want."
+  ]
+ },
+ {
+  "series": "Baccano!",
+  "episode": 1,
+  "title": "The Vice President Doesn't Say Anything about the Possibility of Him Being the Main Character",
+  "year": 2007,
+  "genre_tags": [
+   "crime",
+   "ensemble",
+   "non-linear",
+   "comedy",
+   "gangster",
+   "immortality"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Baccano%21/%5BXPbI4%5D_Baccano%21_%5B1-11%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Baccano!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First dialogue at about 120 s with a newspaper vice-president and his assistant; the opening song's place is not visible, so any cold open is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In 1932 a newspaper vice-president and his assistant try to decide when the strange events began and which of twenty people is the lead, therefore the episode's puzzle is posed as a meta debate.",
+    "The story jumps back to a gang turf war between two mafia families, therefore the cast is introduced through an act of violence.",
+    "A man and his friend take hundreds of bullets and walk it off, therefore the immortality rule is shown as a shock gag.",
+    "The scene jumps to 1931 with the arrival of a famous express train and the cast gathering at the station, therefore a single location is chosen to host the ensemble.",
+    "Aftermath shots show blood by the tracks and a wounded killer whispering love, therefore the train's story is hinted before it begins."
+   ],
+   "midpoint_turn": "The story passes from the 1932 frame to the 1931 train and then to the 1930 gang war, so time jumps become the mode rather than the exception.",
+   "b_part": [
+    "Hired thugs are told to find a missing man, therefore a search line starts.",
+    "A man turned into a beehive by a trick shows that the odd rule applies to more than one person, therefore the wonder is repeated.",
+    "A pair of cheerful thieves and a boy on the same train appear, therefore the ensemble grows.",
+    "The FBI inspects the bodies and the survivors step off in New York, therefore the frame's answer (who survived) arrives early."
+   ],
+   "climax": "The train's arrival and the cast stepping off together, a show-and-tell of the whole ensemble.",
+   "ending": "A closing narration that an old woman's worry is the 'somewhere' they were all heading to, in the preview voice of the clowns.",
+   "c_part": "About 15 s of preview after the ending song, with the clown pair confusing a word for a joke.",
+   "next_hook": "The preview teases that the next episode starts on the train departing."
+  },
+  "protagonist": {
+   "who": "No single hero: a newspaper pair decide who the lead is",
+   "want": "To pick a start date and a lead for a tangle of events",
+   "obstacle": "Twenty candidates and three timelines",
+   "how_the_want_is_shown": "They pick through photographs and newspaper clippings as the story jumps."
+  },
+  "world_rule_exposition": "Immortality is shown, not told: a man takes hundreds of bullets and walks away, and the audience learns the rule from the shock, not from a line.",
+  "tone": {
+   "comedy_devices": [
+    "dumb-duo narrator gags",
+    "immortality as a slapstick rule",
+    "a preview in the voice of two idiots",
+    "title that makes fun of the ensemble"
+   ],
+   "dark_or_horror_devices": [
+    "mass shootings",
+    "blood on the tracks",
+    "a killer confessing love as a threat"
+   ],
+   "shift_technique": "A jumpy, jazz-driven montage cuts from a gag to a corpse with no pause, so the shock lands as a joke first."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The frame asks who the lead is.",
+    "payoff": "The cast gathers at the station as the answer, still unresolved."
+   },
+   {
+    "setup": "Two men survive hundreds of bullets.",
+    "payoff": "Other immortals are hinted at in the train arrival."
+   },
+   {
+    "setup": "Aftermath is shown first.",
+    "payoff": "Later episodes will show how it came about."
+   }
+  ],
+  "sound_and_music_notes": "The ending song starts at about 22:45 and lasts about 100 s; the preview is delivered by two characters as a silly Q&A, which is a running gag of the show.",
+  "timing": {
+   "first_dialogue_s": 120.5,
+   "song_gaps": [
+    {
+     "start_s": 1365.3,
+     "length_s": 99.9
+    }
+   ],
+   "last_dialogue_s": 1480.0,
+   "n_lines": 322,
+   "lines_per_min": 15.3,
+   "longest_silence_s": 27.6,
+   "scene_count_est": 18,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Open with the aftermath, then jump back to show how it happened.",
+   "Demonstrate a world rule with a shock gag rather than a line.",
+   "Let two silly characters read the next-time preview as a running joke."
+  ]
+ },
+ {
+  "series": "Baccano!",
+  "episode": 2,
+  "title": "Setting the Old Woman's Qualms Aside, the Flying Pussyfoot Departs",
+  "year": 2007,
+  "genre_tags": [
+   "crime",
+   "ensemble",
+   "train",
+   "comedy",
+   "horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Baccano%21/%5BXPbI4%5D_Baccano%21_%5B1-11%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Baccano!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First dialogue at 96 s; the opening song's place is not visible, so any cold open is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "An old woman predicts the train is cursed and the survivors will be lucky or not human, therefore a prophecy hangs over the trip.",
+    "Two silly thieves fail to find gold in California and decide to rob a train, therefore a comic crime is set up.",
+    "They accidentally steal money from mafia hitmen and board the train, therefore a joke becomes a danger.",
+    "The gang of young thieves, a murderer couple, a senator's wife and an orchestra all board, therefore the cast is gathered in one place.",
+    "A retiring conductor is killed and a man steals his uniform, therefore the crime has begun while the passengers eat."
+   ],
+   "midpoint_turn": "The pair tell a legend of a monster that eats train passengers, so a joke legend is turned into a mood piece.",
+   "b_part": [
+    "A scared boy runs off and bumps into the murderer who knows him, therefore a collision is set.",
+    "The bartender hints that the young conductor knows how to avoid the monster, therefore a clue about a rule is dropped.",
+    "A gang leader's group sets out to 'save' a teacher with a ritual on the train, therefore a second plot appears.",
+    "A conductor holds another conductor at gunpoint, therefore the crimes stack up.",
+    "A sweet wedding-party and a girl who loves everything are shown close to the bomb, therefore danger and cheer sit side by side."
+   ],
+   "climax": "The terrorist group declares its plan and the boy with the bomb hurries about, ending in a cluster of simultaneous threats.",
+   "ending": "A cheerful goodbye line from a pair of passengers while the plot runs on underneath.",
+   "c_part": "About 10 s of preview after the ending song with the clowns asking what a party is.",
+   "next_hook": "The preview names the party the next episode will start."
+  },
+  "protagonist": {
+   "who": "A pair of lovable thieves, Isaac and Miria, and a timid boy, Jacuzzi",
+   "want": "To get home to Manhattan and, for the boy, to stay safe",
+   "obstacle": "They have no money and the train is full of killers",
+   "how_the_want_is_shown": "They pick a ludicrous plan (rob a train) and then cheerfully board."
+  },
+  "world_rule_exposition": "The monster legend is told as a campfire story by the clowns in the dining car, so the rule (a creature eats passengers) is a spooky tale that may or may not be true.",
+  "tone": {
+   "comedy_devices": [
+    "two idiots narrating",
+    "silly plans",
+    "named-character caption gags",
+    "jazz stings"
+   ],
+   "dark_or_horror_devices": [
+    "a murdered conductor",
+    "a monster legend",
+    "a bomb",
+    "a ritual"
+   ],
+   "shift_technique": "A bright comedy beat ends on a hard sting of danger, then the next scene starts with a joke again."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "An old woman says some survivors will not be human.",
+    "payoff": "The cast is shown to include immortals."
+   },
+   {
+    "setup": "The thieves take money by accident.",
+    "payoff": "The boss they robbed is in the next episodes' chase."
+   },
+   {
+    "setup": "The monster legend is told in the dining car.",
+    "payoff": "The conductors' bodies appear in the next episode."
+   }
+  ],
+  "sound_and_music_notes": "The ending song starts about 22:50 and runs about 95 s; the preview is delivered by the clown pair.",
+  "timing": {
+   "first_dialogue_s": 96.0,
+   "song_gaps": [
+    {
+     "start_s": 1369.9,
+     "length_s": 95.0
+    }
+   ],
+   "last_dialogue_s": 1479.9,
+   "n_lines": 441,
+   "lines_per_min": 20.5,
+   "longest_silence_s": 13.8,
+   "scene_count_est": 8,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Gather the whole cast in one sealed location in the second episode.",
+   "Tell the monster legend as a joke early so it is ready to be real later.",
+   "Make the comic leads the ones who start the plot, by accident."
+  ]
+ },
+ {
+  "series": "Baccano!",
+  "episode": 3,
+  "title": "Randy and Pecho Are Busy Getting Ready for the Party",
+  "year": 2007,
+  "genre_tags": [
+   "crime",
+   "ensemble",
+   "non-linear",
+   "comedy",
+   "gangster",
+   "train"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Baccano%21/%5BXPbI4%5D_Baccano%21_%5B1-11%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Baccano!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First dialogue at 69 s with a mafia boss ordering a hit and a warning that a train carries someone's family; the opening song's place is not visible."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In 1932 a young woman watches men dredge a river, therefore a frame with a missing person is set.",
+    "In 1930 a thug beats a man and is stopped by a colleague, therefore the gang war is shown on a smaller scale.",
+    "On the train a killer tells his lover he will kill everyone and then her slowly, therefore the horror is stated as a love speech.",
+    "Two gang men set a warehouse on fire by mistake, therefore an old alchemist's elixir lab is revealed.",
+    "A young man chases a woman to give back a button, therefore he finds the alchemist under attack."
+   ],
+   "midpoint_turn": "A drunk thug steals two bottles of 'alcohol' that are the elixir of immortality, so the story's immortality rule is shown as a joke error.",
+   "b_part": [
+    "In 1931 the train's gang leader asks a man to look after the dining car and he reads it as hostage-taking, therefore a mistake begins the hijack.",
+    "The woman asks the info-broker newspaper for help and gets nothing, therefore her search is blocked.",
+    "A gang member alone with a knife finds the hijackers better armed and runs, therefore the first hijack falls apart.",
+    "A boy finds the conductors' mutilated bodies, therefore the train's horror is revealed.",
+    "The brother of a missing man confronts an old man for answers, therefore a family thread joins the train."
+   ],
+   "climax": "Armed men burst in and take the dining car, with a rising chaos in several places at once.",
+   "ending": "A gangster shouts a threat to raise both hands and a boy yells a rail legend's name.",
+   "c_part": "About 10 s of preview after the ending song with the clowns asking what a party's preparations are.",
+   "next_hook": "The preview teases a slaughter in the next episode (a clown mishears the word as a land of banknotes)."
+  },
+  "protagonist": {
+   "who": "Ensemble: Jacuzzi and the passengers, with Eve in the frame",
+   "want": "To survive the train and to find a missing man",
+   "obstacle": "A killer couple, a terror group and a gang",
+   "how_the_want_is_shown": "He runs to find a conductor and finds a pile of bodies."
+  },
+  "world_rule_exposition": "The elixir (immortality) is explained by a drunk thug's error: he mistakes the bottles for alcohol and drinks, so the rule is a comedy of misreading.",
+  "tone": {
+   "comedy_devices": [
+    "a killer's love speech",
+    "mistaken words",
+    "clown previews",
+    "miscommunication of orders"
+   ],
+   "dark_or_horror_devices": [
+    "mutilated conductors",
+    "a mass hijack",
+    "a drowned-body search"
+   ],
+   "shift_technique": "Date captions cut between three years in quick order so a gag in one year hits as a threat in the next."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A warehouse fire reveals an alchemist's lab in 1930.",
+    "payoff": "The elixir's thief explains why immortals walk the 1931 train."
+   },
+   {
+    "setup": "A gang member is told to look after the dining car.",
+    "payoff": "He takes it as holding it hostage and wrecks the plan."
+   },
+   {
+    "setup": "A young woman watches a river in 1932.",
+    "payoff": "The frame ties to the man missing from the train."
+   }
+  ],
+  "sound_and_music_notes": "Silence of about 54 s near 9:50 reflects a quiet mid-episode passage; the ending song starts about 22:51 and lasts about 95 s; the preview is the clowns' mishearing gag.",
+  "timing": {
+   "first_dialogue_s": 69.2,
+   "song_gaps": [
+    {
+     "start_s": 1371.0,
+     "length_s": 94.5
+    }
+   ],
+   "last_dialogue_s": 1480.0,
+   "n_lines": 309,
+   "lines_per_min": 14.0,
+   "longest_silence_s": 53.6,
+   "scene_count_est": 34,
+   "how_estimated": "Counted silences of 5 s or more between subtitle lines outside song gaps, plus one (rough proxy); last_dialogue_s includes any next-episode preview lines; song gaps are the stretches over 60 s with no lines"
+  },
+  "borrowable": [
+   "Cut between three years on caption cards so each cut changes both time and tone.",
+   "Stage the worst mistake as a miscommunication gag, then let it grow.",
+   "Play the preview as a naive comic misreading of the next episode's theme."
+  ]
+ }
+]

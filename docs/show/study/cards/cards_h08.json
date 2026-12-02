@@ -1,0 +1,1268 @@
+[
+ {
+  "series": "Mitsuboshi Colors",
+  "episode": 1,
+  "title": "(working title) The panda cat and the safe that would not open",
+  "year": 2013,
+  "genre_tags": [
+   "kids",
+   "slice of life",
+   "gag",
+   "neighborhood adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mitsuboshi%20Colors/%5Bdemi%5D%20Mitsuboshi%20Colors%20%5BBD%5D%5BReinforce%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open found in the subtitle track; the opening song and a title card run first (first spoken line at about 2 min)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Three kids who call themselves Colors find stuff taken in their hideout, so they decide a big case (a panda-like cat thief) is exactly what they have been waiting for.",
+    "The leader draws the monster and gives the go, but the police officer Saito warns them off, so the kids must do it alone and in secret.",
+    "They follow the thief to the market streets and the underground food area, therefore the tiny hunt turns into a tour of the town.",
+    "They corner the cat with a trap, but the catch is easy and the cat just takes to them, so the girls end up keeping it."
+   ],
+   "midpoint_turn": "Around the 8-9 minute mark the cat case closes early, and the kids say the town still needs peace, so the story swaps to a second target (the lie behind Pops' shop stock and a fake weapon).",
+   "b_part": [
+    "Saito shows up with his own plans and the kids' toy gear is revealed as fake, but they will not quit, so they call a strategy meeting in the street.",
+    "The new weapon recoils and they miss again, therefore they go back to Pops' shop for something better.",
+    "Pops hands over a safe nobody can open as the prize, so the kids chase the code: Saito tries every number from 1 up while the youngest guesses words.",
+    "A pun on the word for bread sends them to bakeries, then back, and the girl who reads letters instead of numbers cracks it."
+   ],
+   "climax": "The safe opens on a letters code, not a number code; inside is a note from Pops and a food dish, so the treasure the kids dreamed of is a joke on them.",
+   "ending": "Pops' note says to close the safe and say nothing; the kids go along with the gag with a happy line about a new dish.",
+   "c_part": "After the ending song the kids hold the Colors Evaluation Meeting and run out of time (about 15 s).",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Yui, the leader of the three-kid group Colors (with Sat-chan and Kotoha).",
+   "want": "A big, real case to solve, and to keep the peace of the town.",
+   "obstacle": "Kid-size tools, a cop who keeps taking the fun away, and a prize safe that will not open.",
+   "how_the_want_is_shown": "Drawing the monster for a briefing, calling a strategy meeting in the street, trying every code, running between shops."
+  },
+  "world_rule_exposition": "No lecture: the rules of the kids' game (Colors keep the peace, the leader gives the go, cheating means asking the police) come in the first 3 minutes through a briefing scene where the leader asks for a drawing and gives the go order.",
+  "tone": {
+   "comedy_devices": [
+    "kid logic taken at face value (a safe code solved by puns on a word)",
+    "running word-play chains",
+    "deadpan reaction from the quiet kid",
+    "adult authority outwitted by a kid mistake"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The safe that will not open is set up in the shop scene.",
+    "payoff": "It opens late on a letters-not-numbers code, which pays off the officer's number-by-number tries."
+   },
+   {
+    "setup": "The cat is introduced as a monster by drawing.",
+    "payoff": "The monster turns out to be a small cat the girls keep, which deflates the heroic frame."
+   },
+   {
+    "setup": "Pops sells them gear that is fake.",
+    "payoff": "The treasure in the safe is the same kind of Pops joke."
+   },
+   {
+    "setup": "The Evaluation Meeting is promised as a ritual.",
+    "payoff": "It lands after the ending song and gets cut off by time."
+   }
+  ],
+  "sound_and_music_notes": "Not enough in the subtitle file to say where music stops; the opening lyric lines and the ending are outside the dialogue track. The post-ending meeting is a repeating audio/format gag for the series.",
+  "timing": {
+   "first_dialogue_s": 129,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 129
+    },
+    {
+     "start_s": 1315,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1420,
+   "n_lines": 402,
+   "lines_per_min": 20.1,
+   "longest_silence_s": 30,
+   "scene_count_est": 14,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause. The opening song is not in the subtitle file, so it shows as the first gap."
+  },
+  "borrowable": [
+   "Run a short second case straight after the first one resolves early, so the episode never idles.",
+   "Put a tiny ritual (the Evaluation Meeting) after the ending song as a recurring payoff.",
+   "Give the final reveal a deflating, joke object instead of a prize."
+  ]
+ },
+ {
+  "series": "Mitsuboshi Colors",
+  "episode": 2,
+  "title": "(working title) Station quest, the roped-off alleys and the stinking pond",
+  "year": 2013,
+  "genre_tags": [
+   "kids",
+   "slice of life",
+   "gag",
+   "neighborhood adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mitsuboshi%20Colors/%5Bdemi%5D%20Mitsuboshi%20Colors%20%5BBD%5D%5BReinforce%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open found in the subtitle track; opening song first, then the story at about 90 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The kids learn a handheld game gives a bonus when you pass a stranger with the same game, so they go to the station to meet people.",
+    "They meet few players, therefore the leader proposes walking farther, to a plaza named after the game feature, and the pace becomes a walking tour with jokes at each stop.",
+    "At a big park they play tag, and the hide-and-seek joke turns into a lost-in-a-big-place moment, so Sat-chan is found only near five o'clock.",
+    "The man at the park thanks Colors for help with the town fair season, so they now have a task: something is off about the alleys."
+   ],
+   "midpoint_turn": "Around the 10-11 minute mark the game quest ends and the kids notice alleys that are roped off, so the plot switches from play to detective work.",
+   "b_part": [
+    "The kids go into the roped alleys against rules and argue why they are closed (gas, timing, poop from the sky), therefore every theory ends in a bad joke.",
+    "They work out who set the ropes and find it was a clean-up crew starting the town's Clean Up Project that day.",
+    "A mother gives them natto to clean the pond, so the story moves to the pond and the kids test the idea.",
+    "The natto idea seems to work but the pond still stinks, therefore the kids have to decide whether to give up."
+   ],
+   "climax": "The leader says she regrets promising to clean the pond, and the kids argue that giving up costs them the peace of the town; they accept the smell is part of the place.",
+   "ending": "The kids reach a soft, bittersweet joke about loving things that stink, like the pond.",
+   "c_part": "A word-chain game (moose / earthworm) runs under the final minutes, and the Evaluation Meeting takes place after the ending song.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "The Colors trio, led by Yui, with Sat-chan and Kotoha.",
+   "want": "To keep the town 'safe' and have a day out playing the game.",
+   "obstacle": "Distance, a huge park, rules that adults set (roped alleys) and a pond that smells.",
+   "how_the_want_is_shown": "Walking long distances for a game bonus, sneaking into roped alleys, spooning natto into a pond."
+  },
+  "world_rule_exposition": "The game rule (meeting a player with the same game gives a bonus) is explained by the leader at the start and then stretched into a destination, so the world rule becomes the reason to travel.",
+  "tone": {
+   "comedy_devices": [
+    "word-chain game as a running gag",
+    "kids taking a joke theory seriously",
+    "adult manners seen through kid eyes",
+    "short loud call-and-response lines"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The game bonus is named at the start.",
+    "payoff": "The kids end up at a plaza with the same name, a pun on the feature."
+   },
+   {
+    "setup": "The alleys are roped off and no one says why.",
+    "payoff": "The reveal is the clean-up crew."
+   },
+   {
+    "setup": "A mother gives them natto.",
+    "payoff": "They try it on the pond as a cleaning trick."
+   },
+   {
+    "setup": "The moose/earthworm word chain starts in the pond scene.",
+    "payoff": "It returns under the final stretch and the meeting."
+   }
+  ],
+  "sound_and_music_notes": "Running verbal chain gag across the pond scene and the end; opening and ending are outside the dialogue track.",
+  "timing": {
+   "first_dialogue_s": 90,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 90
+    },
+    {
+     "start_s": 1273,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1419,
+   "n_lines": 457,
+   "lines_per_min": 22.2,
+   "longest_silence_s": 32,
+   "scene_count_est": 12,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause. The opening song is not in the subtitle file, so it shows as the first gap."
+  },
+  "borrowable": [
+   "Use a game's own rule as the reason for the characters to travel, so the setup is also the plot.",
+   "A running word game that returns as the closing rhythm.",
+   "Turn a clue-hunt into a dumb-theory chain where each wrong guess is its own joke."
+  ]
+ },
+ {
+  "series": "Mitsuboshi Colors",
+  "episode": 3,
+  "title": "(working title) Bananas for sale and the bomb on Shopping Street",
+  "year": 2013,
+  "genre_tags": [
+   "kids",
+   "slice of life",
+   "gag",
+   "neighborhood adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mitsuboshi%20Colors/%5Bdemi%5D%20Mitsuboshi%20Colors%20%5BBD%5D%5BReinforce%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open found in the subtitle track; opening song first, then the story at about 90 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The mother calls the kids to an emergency: she bought far too many bananas, and a reward is offered if they get rid of them.",
+    "They accept (the reward chant), therefore the leader runs the sale and Sat-chan faces three meals of bananas as the cost of failure.",
+    "They sell to Pops and shop owners with a hard-sell pitch, but a street-corner game goes wrong (toy guns, sound effects), so the sale stalls with one last bunch.",
+    "The only buyer left is the officer, who refuses; they drive him into a curse joke and get the bananas sold anyway."
+   ],
+   "midpoint_turn": "About 11 minutes in the bananas are gone and a new problem arrives: Pops reports a bomb that will blow up the town.",
+   "b_part": [
+    "The kids get a bomb with colored wires, and the clue says to cut the wire that matches the letters in an eye sign, so they search Shopping Street for an eye shop.",
+    "They talk to shop owners and joke about poop, then to a girl, Nonoka, who calmly hints they are looking in the wrong direction (people see what they want to see).",
+    "They find the eye mark in the middle of the market street, so they climb up and see the red 'ey'.",
+    "The shop owner Pops turns out to be running the game, and the kids announce that they beat it."
+   ],
+   "climax": "The kids argue the poses of a 'stand' do not match the bomb clue, so the cut order is still in doubt right until the ending song.",
+   "ending": "The last pre-song image is the countdown with the kids arguing about the wire.",
+   "c_part": "After the ending song the blue-wire choice is resolved in 1 minute and the Evaluation Meeting follows, ending on a dance joke.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Yui, the leader of Colors, with Sat-chan and Kotoha.",
+   "want": "The banana reward first, then to defuse the bomb and keep the town safe.",
+   "obstacle": "Nobody wants bananas; the bomb clue is a riddle on a sign.",
+   "how_the_want_is_shown": "A shouted sales pitch, door-to-door selling, climbing a street sign."
+  },
+  "world_rule_exposition": "The sales rule and the bomb rule are both told as a challenge by an adult (mother, then Pops); the kids just accept the job and the audience learns the rules from their questions.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan pun on color words",
+    "street-level exaggeration of a small chore into a mission",
+    "non sequitur from a background character",
+    "bathroom humor"
+   ],
+   "dark_or_horror_devices": [
+    "a cartoon bomb countdown used as light peril"
+   ],
+   "shift_technique": "Moves from a food chore to a bomb with no beat of explanation; the escalation itself is the joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Sat-chan will have to eat only bananas.",
+    "payoff": "The banana sale is the stake that makes the first half a ticking clock."
+   },
+   {
+    "setup": "The bomb clue is a color-and-letters riddle.",
+    "payoff": "The red 'ey' sign on the street is the answer."
+   },
+   {
+    "setup": "A calm girl hints that people see what they want to see.",
+    "payoff": "The kids look up and find the sign."
+   },
+   {
+    "setup": "The meeting is announced.",
+    "payoff": "It lands after the ending song and drifts into a joke."
+   }
+  ],
+  "sound_and_music_notes": "The solution to the riddle is delivered after the ending song; the ending song splits the climax.",
+  "timing": {
+   "first_dialogue_s": 90,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 90
+    },
+    {
+     "start_s": 1246,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1420,
+   "n_lines": 427,
+   "lines_per_min": 20.7,
+   "longest_silence_s": 27,
+   "scene_count_est": 11,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause. The opening song is not in the subtitle file, so it shows as the first gap."
+  },
+  "borrowable": [
+   "Two jobs in series, with the first (cheap, domestic) resolved so a bigger one can be dropped in.",
+   "Split the climax by the ending song so the viewer has to stay for the answer.",
+   "A calm side character gives the hint in one line, then leaves."
+  ]
+ },
+ {
+  "series": "Strawberry Marshmallow",
+  "episode": 1,
+  "title": "(working title) Birthday",
+  "year": 2005,
+  "genre_tags": [
+   "slice of life",
+   "kids",
+   "gag",
+   "sisters"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ichigo%20Mashimaro%20TV/%5Bniizk%5D%20Strawberry%20Marshmallow%2000-12%2BFonts%20%28R1-edited%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The subtitle file puts the opening song first; the first spoken line is at about 90 s after a 'Birthday' title card."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The older sister Nobue introduces herself as an average 16-year-old, then her 6th-grade sister Chika and the neighbor Miu arrive and the house fills up.",
+    "Chika asks a question about something important the girls cannot remember, so they spend the next scenes failing to remember.",
+    "Matsuri visits and a cash joke (the wallet) sets the sisters' relationship, but nobody gets closer to the answer.",
+    "Someone asks if they know what day tomorrow is, which sends them to a gift idea."
+   ],
+   "midpoint_turn": "Around the middle the group realizes the day to remember is a birthday, so they decide to make a gift by hand.",
+   "b_part": [
+    "They plan a handmade present (clay, an ashtray) and gather at Chika's, so the plot moves to a work session.",
+    "The girls get distracted by food and play, therefore they make little progress and one of them falls asleep.",
+    "A sleep-fighting scheme with fans and punishments follows, but it only produces silly hits and one reflex lesson.",
+    "They decide to finish the gift whatever happens, and the work session ends with the item done but late."
+   ],
+   "climax": "The gift is done, and the gift scene's last beat is the birthday word shouted together.",
+   "ending": "The next morning they are late and the teacher does not laugh at the joke; a small last image of Chika's face.",
+   "c_part": "After the ending song a teaser says a new student is coming to the school and ends on a 'next' line.",
+   "next_hook": "A new student joins the school next episode."
+  },
+  "protagonist": {
+   "who": "Chika, the 6th-grade girl, with Miu, Matsuri and Nobue, the older sister.",
+   "want": "To remember what day it is and give a present.",
+   "obstacle": "Distraction, sleepiness and bad ideas for a present.",
+   "how_the_want_is_shown": "Plans a present from clay, tries to stay awake, is pulled into snacks and games."
+  },
+  "world_rule_exposition": "The cast and relations are told by Nobue's direct address to camera in the first minutes: she names herself, the sister, and the neighbor who enters by the roof.",
+  "tone": {
+   "comedy_devices": [
+    "narrator voice over the action",
+    "the older sister's flat insults",
+    "slapstick punishments (fan hits)",
+    "dead-air reaction shots"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The girls feel they have forgotten something.",
+    "payoff": "It is a birthday and the gift is what drives the second half."
+   },
+   {
+    "setup": "The sleep problem is named early (a girl falls asleep).",
+    "payoff": "The sleep-fight game with the fan fills the middle."
+   },
+   {
+    "setup": "The wallet joke.",
+    "payoff": "The older sister's money teasing returns in the gift scene."
+   },
+   {
+    "setup": "A teaser line is held for after the ending song.",
+    "payoff": "It introduces the new student next episode."
+   }
+  ],
+  "sound_and_music_notes": "The ending song carries lyric lines in the subtitle file; the teaser is after it.",
+  "timing": {
+   "first_dialogue_s": 90,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 90
+    },
+    {
+     "start_s": 1317,
+     "length_s": 103
+    }
+   ],
+   "last_dialogue_s": 1450,
+   "n_lines": 380,
+   "lines_per_min": 18.1,
+   "longest_silence_s": 23,
+   "scene_count_est": 22,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, plus place/title cards in the file make it run high; opening-song lyrics were filtered out, so the opening shows as the first gap."
+  },
+  "borrowable": [
+   "Open on a camera-facing self-intro by the point-of-view sister to cover the whole cast in one beat.",
+   "Build the whole episode on one forgotten-thing mystery.",
+   "Use the post-ending teaser to set a next-episode character."
+  ]
+ },
+ {
+  "series": "Strawberry Marshmallow",
+  "episode": 2,
+  "title": "(working title) The new student who hides her Japanese",
+  "year": 2005,
+  "genre_tags": [
+   "slice of life",
+   "kids",
+   "gag",
+   "sisters"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ichigo%20Mashimaro%20TV/%5Bniizk%5D%20Strawberry%20Marshmallow%2000-12%2BFonts%20%28R1-edited%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Opening song first, then the story at about 98 s with a family breakfast scene."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A girl, Ana, gets a family breakfast and tells the viewer (voice-over) that she has got used to life in Japan.",
+    "At school she hides that she speaks Japanese because she wants to stay English, so she pretends not to understand.",
+    "Matsuri speaks to her in English, therefore the class tries to speak English with her.",
+    "Ana is stuck in a lie she made, so each simple question becomes a trap."
+   ],
+   "midpoint_turn": "Around the middle the girls hear 'Hello' from her at the wrong moment and she nearly answers in Japanese, so the lie is at risk.",
+   "b_part": [
+    "Ana spends lunch hiding her Japanese and has a culture-clash meal moment.",
+    "She slips (she answers automatically) and is exposed to a friend, but the friend does not push.",
+    "She meets Chika's group at the house, where the older sister overreacts to her height and her accent.",
+    "The group asks for her surname."
+   ],
+   "climax": "Ana confesses her surname, Coppola, and the group repeats it until she shouts at them.",
+   "ending": "Matsuri notices Ana's tail-like hair and does a cat 'nya' joke.",
+   "c_part": "After the ending song a short tag has Matsuri greet with a cat sound and says to go to Ana's house.",
+   "next_hook": "Next scene: a visit to Ana's house."
+  },
+  "protagonist": {
+   "who": "Ana, a new student born in England who hides that she speaks Japanese.",
+   "want": "To keep her English image and not be found out.",
+   "obstacle": "Her own lie and a class that speaks to her all day.",
+   "how_the_want_is_shown": "Plays dumb, answers with the wrong word, flinches at a Japanese question."
+  },
+  "world_rule_exposition": "The premise (a foreign girl who is fluent in Japanese and hides it) is given by Ana's own voice-over in the first scene, so the audience is in on it and the fun is in dramatic irony.",
+  "tone": {
+   "comedy_devices": [
+    "dramatic irony",
+    "repetition gag (the surname chant)",
+    "food culture clash",
+    "voice-over confession"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ana's voice-over reveals the secret.",
+    "payoff": "Each scene tests it."
+   },
+   {
+    "setup": "She says she was born in a wall of corn.",
+    "payoff": "The English origin joke gets re-used at the end."
+   },
+   {
+    "setup": "The surname is held back.",
+    "payoff": "It is told and chanted."
+   },
+   {
+    "setup": "Cat-like voice by Matsuri.",
+    "payoff": "It returns as a tag after the ending song."
+   }
+  ],
+  "sound_and_music_notes": "Voice-over in the first minutes; the ending song then a tag.",
+  "timing": {
+   "first_dialogue_s": 98,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 98
+    },
+    {
+     "start_s": 1328,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1450,
+   "n_lines": 346,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 28,
+   "scene_count_est": 28,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, plus place/title cards in the file make it run high; opening-song lyrics were filtered out, so the opening shows as the first gap."
+  },
+  "borrowable": [
+   "Give the audience the secret in the first scene and play every later scene as a test.",
+   "Hold one small fact (the surname) as the last laugh.",
+   "End on a tag line that sends them to the next location."
+  ]
+ },
+ {
+  "series": "Strawberry Marshmallow",
+  "episode": 3,
+  "title": "(working title) House call",
+  "year": 2005,
+  "genre_tags": [
+   "slice of life",
+   "kids",
+   "gag",
+   "sisters"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ichigo%20Mashimaro%20TV/%5Bniizk%5D%20Strawberry%20Marshmallow%2000-12%2BFonts%20%28R1-edited%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Opening song first, then a shop scene at about 94 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Chika's group tries a shop and fails, so they decide to try it at someone's house instead.",
+    "A game of kidnapping with a ransom of 5 million yen goes strange when the 'victim' is dragged into the fun, therefore it spills into school-zone time.",
+    "Matsuri calls late from a corner and is told to say a cat 'nya' at the end of each sentence.",
+    "They find a big house; the visitor is Ana, and the mood is shy politeness."
+   ],
+   "midpoint_turn": "Midway they step into Ana's room and her home and learn her tastes (western music, bands), so the first half's play gives way to a quiet house visit.",
+   "b_part": [
+    "They chat about bands, then about names, and each guess leads to an embarrassing detail.",
+    "A chase in the garden (a pet or animal is named in the dialogue) breaks the visit with a short action beat.",
+    "Names come up: a Japanese name is invented for her and she hates it.",
+    "The group looks around the house and finds things they should not."
+   ],
+   "climax": "A small slip: the English note on a wall and a joke about a name.",
+   "ending": "The scene ends with the girls asking to be taught English.",
+   "c_part": "After the ending song one girl says what she saw and the group runs off to check it out.",
+   "next_hook": "Next: they go and check a sight."
+  },
+  "protagonist": {
+   "who": "Chika, Matsuri and Miu, visiting Ana.",
+   "want": "To see Ana's house and be friends.",
+   "obstacle": "Nervousness, a chase in the garden and cultural mismatch.",
+   "how_the_want_is_shown": "Tell a cat-voice lie on the phone, walk through a gate, ask about CDs."
+  },
+  "world_rule_exposition": "The visit teaches the rule of Ana's family through objects (room, computer, music), not talk.",
+  "tone": {
+   "comedy_devices": [
+    "voice with 'nya' as an order",
+    "game-as-cover",
+    "name gags",
+    "school-zone chatter"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A cat sound is forced on a phone call.",
+    "payoff": "It comes back at the house."
+   },
+   {
+    "setup": "Ana's name is held back as a joke.",
+    "payoff": "The group invents one and she objects."
+   },
+   {
+    "setup": "The shop fails.",
+    "payoff": "The house visit is the better plan."
+   },
+   {
+    "setup": "A thing seen at the end of the day.",
+    "payoff": "The teaser sends them to check it."
+   }
+  ],
+  "sound_and_music_notes": "The ending song sits at about 22 minutes; a teaser follows.",
+  "timing": {
+   "first_dialogue_s": 94,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 94
+    },
+    {
+     "start_s": 1330,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1450,
+   "n_lines": 421,
+   "lines_per_min": 20.0,
+   "longest_silence_s": 13,
+   "scene_count_est": 15,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, plus place/title cards in the file make it run high; opening-song lyrics were filtered out, so the opening shows as the first gap."
+  },
+  "borrowable": [
+   "A failed outing in the first minute that motivates a better location.",
+   "Trade a play game for a quiet visit around the midpoint to change the register.",
+   "Close on a teaser line that restarts the engine."
+  ]
+ },
+ {
+  "series": "Minami-ke",
+  "episode": 1,
+  "title": "(working title) Dinner, a kiss on TV and a letter",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "sisters",
+   "gag",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Minami-ke/%5BA-E%20%26%20Saizen%5D%20Minami-ke%2001-13%20%28BD%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 15,
+    "what_it_does": "A 15-second disclaimer card about the ordinary life of the sisters, then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Haruka cooks in the morning and Kana tries to nap; the youngest, Chiaki, comments flatly, so the sisters are set by who does what.",
+    "Haruka leaves and tells the others to cook dinner, but Kana wants to eat out and Chiaki mocks her cooking, so the two start a food fight of words.",
+    "Kana makes pancakes for dinner and gets praise from nobody, therefore she gets angry at the teacher on a TV show.",
+    "A TV show about a teacher kissing a student triggers Kana and Chiaki to ask Haruka about her experience."
+   ],
+   "midpoint_turn": "Midway the house scene ends and the morning starts again with Kana overslept and Chiaki pushing her to hurry, so the sketch switches to school.",
+   "b_part": [
+    "At school Kana gets a letter and reads it as a challenge; Chiaki and a classmate feed her the wrong reading.",
+    "A lower-grade friend says the letter has a 'sama' and the group argues if it is love or war.",
+    "Kana rehearses her answer to the letter and Haruka's name comes into it.",
+    "Kana goes to the meeting place ready to fight."
+   ],
+   "climax": "She finds the sender, Fujioka, and the misreading comes out in public.",
+   "ending": "A short last gag line closes the story before the ending song.",
+   "c_part": "A 15-second post-ending bit invites viewers to watch again.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kana, the middle sister, with Haruka (eldest) and Chiaki (youngest).",
+   "want": "To avoid chores and to win the argument of the moment.",
+   "obstacle": "Chiaki's cold logic, Haruka's calm and her own misreadings.",
+   "how_the_want_is_shown": "Naps at breakfast, orders delivery, cooks the wrong dish, goes to a duel instead of a date."
+  },
+  "world_rule_exposition": "The three-sister home and their roles are shown by the morning chores in the first 2 minutes: Haruka does, Kana dodges, Chiaki comments.",
+  "tone": {
+   "comedy_devices": [
+    "Chiaki's flat insult",
+    "a misreading that grows",
+    "TV-parody inserts",
+    "exaggerated reaction faces"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A letter arrives that Kana misreads.",
+    "payoff": "She prepares for a fight and the sender is a shy admirer."
+   },
+   {
+    "setup": "Kana wants delivery for dinner.",
+    "payoff": "She gets a pancake dinner and a bad mood."
+   },
+   {
+    "setup": "A TV kiss scene.",
+    "payoff": "It sparks a talk on Haruka's experience."
+   },
+   {
+    "setup": "Chiaki's quiet put-downs.",
+    "payoff": "They keep Kana off balance in every scene."
+   }
+  ],
+  "sound_and_music_notes": "Eyecatch or sign titles are in the subtitle file as on-screen text; the ending song sits at about 21.9 min and is followed by a short viewer tag.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 16,
+     "length_s": 110
+    },
+    {
+     "start_s": 1313,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1424,
+   "n_lines": 334,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 40,
+   "scene_count_est": 21,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause."
+  },
+  "borrowable": [
+   "Three sisters, three roles, shown in one chore scene.",
+   "A misreading that lasts a whole act (love letter or challenge).",
+   "A short tag after the ending as a sign-off."
+  ]
+ },
+ {
+  "series": "Minami-ke",
+  "episode": 2,
+  "title": "(working title) Quit school, loincloths and nicknames",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "sisters",
+   "gag",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Minami-ke/%5BA-E%20%26%20Saizen%5D%20Minami-ke%2001-13%20%28BD%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 15,
+    "what_it_does": "A 15-second disclaimer card about the ordinary life of the sisters before the opening."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Kana announces she will quit school, so Chiaki and Haruka ask why.",
+    "Her reason is the skirt uniform, therefore the sisters debate it with deadpan answers.",
+    "Chiaki, Kana and a friend end up at a news bit (a local loincloth contest) and a reporter's name pun, so the topic drifts.",
+    "Kana forgets what she wanted and the topic is dropped."
+   ],
+   "midpoint_turn": "Midway Kana and Chiaki go to a friend's house and the mood turns from argument to chatter.",
+   "b_part": [
+    "At the house the group plays with names; Chiaki gives teachers insulting names (lidless teapot, unopened umbrella).",
+    "Chiaki turns the nickname game on her friend and on Kana, so each one gets a name.",
+    "A friend does not fit a nickname and Chiaki stops, therefore the friend feels left out.",
+    "A late-night study scene makes Kana feel dumb in front of her younger sister."
+   ],
+   "climax": "Kana fails a test question about days of a month and is told off.",
+   "ending": "They cook curry udon and the group is back in a small peace.",
+   "c_part": "A short post-ending line on the 'miracle' of a thing that rarely happens.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kana, the middle sister who acts before she thinks.",
+   "want": "To quit school over a petty dislike.",
+   "obstacle": "Her sisters' logic and her own weak scores.",
+   "how_the_want_is_shown": "Declares she will quit, studies at night and gets the date question wrong."
+  },
+  "world_rule_exposition": "The world rule (Chiaki is smarter and meaner than Kana) is shown in how quickly she turns an argument.",
+  "tone": {
+   "comedy_devices": [
+    "nicknames for adults",
+    "an off-screen sound effect",
+    "Chiaki's cold logic",
+    "sudden topic drift"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kana says she will quit.",
+    "payoff": "It never happens; she is back for curry."
+   },
+   {
+    "setup": "The nickname game begins as a joke.",
+    "payoff": "It hurts a friend in the end."
+   },
+   {
+    "setup": "A reporter's name pun on TV.",
+    "payoff": "It comes back as a background joke."
+   },
+   {
+    "setup": "A math question about weeks.",
+    "payoff": "The late-night study payoff."
+   }
+  ],
+  "sound_and_music_notes": "Opening and ending are outside the dialogue track.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [
+    {
+     "start_s": 15,
+     "length_s": 105
+    },
+    {
+     "start_s": 1316,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1424,
+   "n_lines": 393,
+   "lines_per_min": 19.3,
+   "longest_silence_s": 20,
+   "scene_count_est": 16,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause."
+  },
+  "borrowable": [
+   "Start with a bold claim that dissolves.",
+   "A nickname game that is funny first and then stings.",
+   "End on food."
+  ]
+ },
+ {
+  "series": "Minami-ke",
+  "episode": 3,
+  "title": "(working title) Test scores and a mistaken confession",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "sisters",
+   "gag",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Minami-ke/%5BA-E%20%26%20Saizen%5D%20Minami-ke%2001-13%20%28BD%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 15,
+    "what_it_does": "A 15-second disclaimer card then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Kana and Chiaki compare test scores and Kana claims a win by one point.",
+    "Chiaki accepts the bet and turns it into a bigger one, so Kana is pressed.",
+    "Kana loses a later round and the sisters turn to dinner.",
+    "Haruka makes cream stew and a quiet moment passes."
+   ],
+   "midpoint_turn": "About 5 minutes in a long silent stretch (about 66 s with no dialogue) changes the pace before the story moves to school.",
+   "b_part": [
+    "At school someone says a boy told her he 'really likes' something, and Kana only half hears it.",
+    "She takes it for a confession, so she panics and asks for help.",
+    "The class leader and Kana's friend work out the real words; the likes were for something else.",
+    "Kana's mind goes to a boy named Ninomiya."
+   ],
+   "climax": "Kana learns she misheard, and the chain of errors is laid out for her.",
+   "ending": "The last story image is Kana shouting at the boy to get out.",
+   "c_part": "A short post-ending line praising Keiko, too serious even for previews.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kana, the middle sister.",
+   "want": "To beat Chiaki on test scores and to handle a boy's words.",
+   "obstacle": "A one-point lead that is not enough and a mishearing.",
+   "how_the_want_is_shown": "Announces her score, claims wins, reacts to a boy by shouting."
+  },
+  "world_rule_exposition": "The scoring contest explains the sisters' rivalry without a line of exposition.",
+  "tone": {
+   "comedy_devices": [
+    "score comparison",
+    "misheard confession",
+    "Chiaki's logic",
+    "shouted exit line"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kana says she was told 'I really like'.",
+    "payoff": "The real words were something else."
+   },
+   {
+    "setup": "The score bet.",
+    "payoff": "Kana's loss is the first act ending."
+   },
+   {
+    "setup": "The cream stew is planned.",
+    "payoff": "It arrives for a quiet scene."
+   },
+   {
+    "setup": "The preview line is held.",
+    "payoff": "A joke about the next episode."
+   }
+  ],
+  "sound_and_music_notes": "A long silent stretch after 5 minutes is not explained by the subtitle file; the ending song begins near 21.8 min.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [
+    {
+     "start_s": 15,
+     "length_s": 107
+    },
+    {
+     "start_s": 313,
+     "length_s": 66
+    },
+    {
+     "start_s": 1310,
+     "length_s": 101
+    }
+   ],
+   "last_dialogue_s": 1423,
+   "n_lines": 335,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 36,
+   "scene_count_est": 19,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs; undercounts hard cuts with no pause."
+  },
+  "borrowable": [
+   "Put a long quiet beat in the first act to reset the room.",
+   "Use a mishearing as the engine of a second sketch.",
+   "A shouted last line as the button."
+  ]
+ },
+ {
+  "series": "YuruYuri",
+  "episode": 1,
+  "title": "(working title) Akari starts middle school",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "school club",
+   "gag",
+   "yuri-tease"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/YuruYuri/%5BHorribleSubs%5D%20YuruYuri.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 84,
+    "what_it_does": "A cold open of about 84 s: Akari is late on her first day of middle school and the friends wait; it ends on a calling-name gag before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Akari runs late to her first day of middle school, so her friends Kyoko and Yui wait for her.",
+    "At the school Kyoko and Yui bring Akari to the Amusement Club room and give her the key, therefore she joins a club that is not a real club.",
+    "The club hunts for excitement and finds none, so Kyoko turns to her doujin about a magical girl.",
+    "A new girl, Chinatsu, comes to the room and loves the magical girl, so she is taken in."
+   ],
+   "midpoint_turn": "Around the middle the club is told it is disbanded and the Tea Club's room is free, so the group re-founds the Tea Club and moves in.",
+   "b_part": [
+    "Chinatsu is fascinated by Yui, who treats her kindly, so she starts to cling to Yui.",
+    "Akari is told she has no outstanding quality, so the group tries to invent one for her.",
+    "A first attempt fails and a second attempt gives a bad nickname.",
+    "Akari is hurt and decides to invent a new personality on her own."
+   ],
+   "climax": "Akari announces a self-made character, but a new person (Ayano) appears at the door.",
+   "ending": "Akari is reduced to a side joke; the last story beat is Ayano's entrance.",
+   "c_part": "After the ending song Akari narrates a preview, saying she plays a major role next episode and fretting about her presence.",
+   "next_hook": "Next: the student council vice president shows up."
+  },
+  "protagonist": {
+   "who": "Akari, the plain new first-year with no standout traits.",
+   "want": "To belong and have a personality that stands out.",
+   "obstacle": "She is ignored by her friends and her nickname fails.",
+   "how_the_want_is_shown": "Runs late, asks to be noticed, announces a strategy."
+  },
+  "world_rule_exposition": "The club rule (the Amusement Club does nothing in particular) is shown by the girls lounging while they say they need excitement.",
+  "tone": {
+   "comedy_devices": [
+    "Akari being ignored",
+    "Kyoko's doujin fantasy",
+    "exaggerated panic faces",
+    "narrator preview"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akari has no outstanding quality.",
+    "payoff": "She invents a new personality."
+   },
+   {
+    "setup": "The Tea Club's old things are in the room.",
+    "payoff": "They are used for the tea scene."
+   },
+   {
+    "setup": "Chinatsu loves a magical girl.",
+    "payoff": "Chinatsu's love sets up her bond with Yui."
+   },
+   {
+    "setup": "The preview says Akari plays a major role next time.",
+    "payoff": "She does not."
+   }
+  ],
+  "sound_and_music_notes": "A running audio gag is Akari's name called from outside; the opening is after the cold open.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [
+    {
+     "start_s": 84,
+     "length_s": 95
+    },
+    {
+     "start_s": 1329,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1435,
+   "n_lines": 385,
+   "lines_per_min": 18.6,
+   "longest_silence_s": 17,
+   "scene_count_est": 16,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, helped by on-screen time cards in the file; undercounts hard cuts."
+  },
+  "borrowable": [
+   "Put a late-for-school gag in the cold open so the first minute is movement.",
+   "Keep the leading character as the butt of the joke.",
+   "Close with a narrator preview that lies."
+  ]
+ },
+ {
+  "series": "YuruYuri",
+  "episode": 2,
+  "title": "(working title) Ayano vs Kyoko and the student council",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "school club",
+   "gag",
+   "yuri-tease"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/YuruYuri/%5BHorribleSubs%5D%20YuruYuri.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 36,
+    "what_it_does": "A 36-second cold open with Akari and a test-rank gag, then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ayano is always second to Kyoko in school tests and it eats her.",
+    "She challenges Kyoko to a contest, so the Amusement Club is pulled in.",
+    "Kyoko wins easily and Ayano fumes, therefore she resolves to take a different contest.",
+    "The next day Ayano goes to talk to Kyoko again but cannot say what she wants."
+   ],
+   "midpoint_turn": "After the opening Ayano is shown at the student council room with Chitose, and the Amusement Club joins to help with paperwork.",
+   "b_part": [
+    "The council has paperwork to organize, so Kyoko offers help and brings friends.",
+    "Himawari and Sakurako compete over everything, so the room turns into a fight.",
+    "Someone asks Ayano's friends to bring a paper to her, but she is not on the roof.",
+    "A small mishap around a pudding with a name on it follows."
+   ],
+   "climax": "The group finishes the paperwork, but Sakurako makes a wrong-size error and the work is wasted.",
+   "ending": "Days later Ayano has a cold and Chitose cares for her.",
+   "c_part": "After the ending song a preview says the next episode is coming, with Kyoko signing off as the protagonist.",
+   "next_hook": "Next: the next episode preview."
+  },
+  "protagonist": {
+   "who": "Ayano, a student council vice president who is obsessed with Kyoko.",
+   "want": "To beat Kyoko and to be noticed by her.",
+   "obstacle": "Kyoko is not trying and does not notice.",
+   "how_the_want_is_shown": "Challenges Kyoko, makes a pudding with Ayano on it, hides with a cold."
+  },
+  "world_rule_exposition": "The rule (Ayano's crush on Kyoko is plain to all but Kyoko) is given by Chitose's quiet comments.",
+  "tone": {
+   "comedy_devices": [
+    "a one-sided rivalry",
+    "Chitose's nosebleed gag",
+    "pudding as a stand-in",
+    "preview by the wrong 'protagonist'"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ayano always comes second.",
+    "payoff": "She still does at the end."
+   },
+   {
+    "setup": "Pudding with Ayano written on it.",
+    "payoff": "Used as the prize."
+   },
+   {
+    "setup": "Sakurako and Himawari fight.",
+    "payoff": "They fight again."
+   },
+   {
+    "setup": "Ayano catches a cold.",
+    "payoff": "Kyoko visits."
+   }
+  ],
+  "sound_and_music_notes": "Cold open then the opening song; the preview is after the ending.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [
+    {
+     "start_s": 36,
+     "length_s": 96
+    },
+    {
+     "start_s": 1329,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1435,
+   "n_lines": 421,
+   "lines_per_min": 20.3,
+   "longest_silence_s": 14,
+   "scene_count_est": 8,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, helped by on-screen time cards in the file; undercounts hard cuts."
+  },
+  "borrowable": [
+   "Give the secondary character a full rivalry story.",
+   "Let a one-sided crush drive every scene.",
+   "Use a mock 'protagonist' sign-off."
+  ]
+ },
+ {
+  "series": "YuruYuri",
+  "episode": 3,
+  "title": "(working title) Chinatsu and the sleepover",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "school club",
+   "gag",
+   "yuri-tease"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/YuruYuri/%5BHorribleSubs%5D%20YuruYuri.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "A cold open of about 100 s: a morning scene with Akari, forgetting items and a cabbage gag."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Akari tells herself she is an energetic girl and barely makes it to school.",
+    "A friend tries a trick to stop forgetting things, so the talk moves to Chinatsu.",
+    "Kyoko starts to imagine things and Yui cuts her off.",
+    "After school the club decides to look at an old arts center and make it a room."
+   ],
+   "midpoint_turn": "After the opening the group goes to the old arts center and explores it, so the setting switches to an adventure.",
+   "b_part": [
+    "They search the center and find an album, therefore a memory moment starts.",
+    "Yui cooks something simple and Chinatsu admires her.",
+    "Chinatsu ends up at Yui's place and is given pajamas, so the sleepover begins.",
+    "The two of them talk at night and play a game."
+   ],
+   "climax": "Yui is moved by Chinatsu's honesty and the lights go out.",
+   "ending": "The last scene is the morning and the others find out they forgot their homework.",
+   "c_part": "After the ending song a summary says that nothing special happened, with a joke.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Chinatsu and Yui; Akari frames the episode.",
+   "want": "Chinatsu wants to be close to Yui; Yui wants her to be safe.",
+   "obstacle": "Kyoko's interference and Chinatsu's shyness.",
+   "how_the_want_is_shown": "Chinatsu stays over and is given pajamas."
+  },
+  "world_rule_exposition": "The rule (Yui is the competent mother figure) is shown by who cooks and who forgets.",
+  "tone": {
+   "comedy_devices": [
+    "Kyoko's fantasy sequences",
+    "Chinatsu's cling",
+    "deadpan summary",
+    "cut to the morning"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Forgetting things in the first minute.",
+    "payoff": "The group forgets homework."
+   },
+   {
+    "setup": "The arts center idea.",
+    "payoff": "It is dropped for the sleepover."
+   },
+   {
+    "setup": "A pajama offer.",
+    "payoff": "Chinatsu is in them at night."
+   },
+   {
+    "setup": "The preview says nothing special happens.",
+    "payoff": "The episode confirms it."
+   }
+  ],
+  "sound_and_music_notes": "Cold open then the opening song; the summary after the ending.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [
+    {
+     "start_s": 100,
+     "length_s": 95
+    },
+    {
+     "start_s": 1329,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1435,
+   "n_lines": 393,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 24,
+   "scene_count_est": 25,
+   "how_estimated": "1 + count of silences of 6 s or more between subtitle lines outside the songs, helped by on-screen time cards in the file; undercounts hard cuts."
+  },
+  "borrowable": [
+   "Frame the episode in the cold open with a theme (forgetting) that returns in the last beat.",
+   "Lower the stakes on purpose and make the preview a joke.",
+   "Let a one-night event carry the second half."
+  ]
+ }
+]

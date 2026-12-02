@@ -1,0 +1,1268 @@
+[
+ {
+  "series": "Attack on Titan",
+  "episode": 1,
+  "title": "To You, in 2000 Years: The Fall of Shiganshina, Part 1",
+  "year": 2013,
+  "genre_tags": [
+   "dark fantasy",
+   "action",
+   "tragedy",
+   "survival horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Attack%20On%20Titan/Attack%20on%20Titan%20Complete%20Series%20Dub%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 121,
+    "what_it_does": "Narration about humanity as penned-in cattle over a hard cut to soldiers shouting orders at a monster: the show promises the end state of the world before it shows a single quiet moment. The narrator's key line returns at the very end of the episode."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Eren wakes from a dream with tears on his face, therefore the viewer meets the Eren/Mikasa/Armin trio at home before anything breaks.",
+    "Eren and Armin watch the lazy wall guards, therefore we learn the wall is treated as a joke and Eren is angry about it.",
+    "Eren sneers that guards do nothing, but a returning Scout unit comes back with most of its members dead, therefore the guard's laziness is contrasted with the real cost outside.",
+    "A bereaved mother is handed only a small remnant of her son, therefore the cost of the walls is made personal before any Titan is shown clearly.",
+    "Eren argues with his mother Carla about joining the Scouts, but she refuses, therefore the family bond that will be cut is set up."
+   ],
+   "midpoint_turn": "The scene moves from the town's peace to home and the argument about the Scouts, and later to the river-bank talk where Armin explains the outside world: a calm, warm, domestic stretch that sets the stakes right before the disaster.",
+   "b_part": [
+    "Eren fights with kids who bully Armin, therefore his loyalty and temper are shown by action.",
+    "A huge impact hits the wall district and the Colossal Titan's face appears over the wall, therefore the calm is broken without any build-up music cue we can read from the text.",
+    "The gate is kicked in and debris rains down, therefore Eren and Mikasa are separated from the street and rush home.",
+    "Carla is pinned under the collapsed house, but Eren cannot lift the beam, therefore Hannes must choose to carry the children away.",
+    "A Titan reaches the house and takes Carla, therefore Eren sees his mother die and the want of the whole series is born."
+   ],
+   "climax": "Hannes drags the children away while Carla is eaten in front of Eren; the child's helplessness and rage is the emotional peak.",
+   "ending": "The opening narration line about everything changing repeats as a bookend over the wreckage.",
+   "c_part": "Next-episode preview voice-over runs at the very end after the ending song.",
+   "next_hook": "The wall is breached and the town will fall; the preview names the collapse of Shiganshina."
+  },
+  "protagonist": {
+   "who": "Eren Yeager",
+   "want": "To leave the walls and join the Scouts; he refuses to live as livestock.",
+   "obstacle": "His mother forbids it, the town laughs at the idea, and he is physically too small to face what then arrives.",
+   "how_the_want_is_shown": "He argues with his mother, fights bullies, and jeers at the guards instead of merely saying so."
+  },
+  "world_rule_exposition": "The rule (walls, Titans eat people) is taught by contrast: guards slacking, then a returning scouting party in ruins, then the mother receiving a scrap; the narration in the cold open frames it before any rule is explained. Armin carries the history talk, but it is short and set at the river.",
+  "tone": {
+   "comedy_devices": [
+    "guards' laziness gags",
+    "kid bickering between the trio",
+    "Armin's bookishness"
+   ],
+   "dark_or_horror_devices": [
+    "the returning Scouts' grief",
+    "scale reveal of the Colossal Titan",
+    "a child watching a parent die",
+    "a calm scene broken without warning"
+   ],
+   "shift_technique": "Long ordinary stretches of town life make the abrupt break worse; the text shows a quiet 43 s stretch and slow talk right before the impact."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The guards are mocked as useless because the walls have held for a century.",
+    "payoff": "The wall is broken in one kick, and the guards are the only people between families and the Titans."
+   },
+   {
+    "setup": "Eren is told the outside world is dangerous and the Scouts die.",
+    "payoff": "His mother is killed and he turns the Scouts' goal into a personal vow."
+   },
+   {
+    "setup": "The opening narration about penned cattle.",
+    "payoff": "The same line is reused as a bookend at the end after the mother's death."
+   }
+  ],
+  "sound_and_music_notes": "The dub text shows the opening narration line repeated near minute 23 as a bookend; an ending song sits at about 1421-1526 s and the preview narration follows. No other music claims made. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 25,
+   "song_gaps": [
+    {
+     "start_s": 121,
+     "length_s": 126
+    },
+    {
+     "start_s": 1421,
+     "length_s": 105
+    }
+   ],
+   "last_dialogue_s": 1537,
+   "n_lines": 250,
+   "lines_per_min": 11.7,
+   "longest_silence_s": 43,
+   "scene_count_est": 18,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); the 126 s gap holds the opening song plus title card (inferred, no lyrics in subs); 1421 s gap is the ending song then preview"
+  },
+  "borrowable": [
+   "Bookend a narrator line in the avant and the last image so the whole episode reads as one sentence.",
+   "Spend the first 10 minutes on warm, specific domestic detail and the guards' jokes so the break lands as a betrayal of the viewer.",
+   "Show the world's cost with one small object (a scrap handed to a mother) instead of an explanation."
+  ]
+ },
+ {
+  "series": "Attack on Titan",
+  "episode": 2,
+  "title": "That Day: The Fall of Shiganshina, Part 2",
+  "year": 2013,
+  "genre_tags": [
+   "dark fantasy",
+   "survival horror",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Attack%20On%20Titan/Attack%20on%20Titan%20Complete%20Series%20Dub%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 42,
+    "what_it_does": "A short narrated recap of the Titans' arrival, therefore the viewer who skipped ep1 is caught up before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Hannes carries the children away from the broken town, but the fleeing crowd jams the way, therefore the escape is shown as chaos.",
+    "Hannes admits his own cowardice to Mikasa and Eren, therefore the soldier who was meant to protect them is shown as human.",
+    "Mikasa and Eren reach the evacuation boat, but another Titan approaches, therefore they must keep running.",
+    "The wall is breached more and the town's last gate falls, therefore the refugees are crushed onto the boats.",
+    "The boat leaves, but a second breach is reported, therefore even the boat's safety is false."
+   ],
+   "midpoint_turn": "After the boat, the story cuts to bad news arriving in the capital hours later, therefore the point of view shifts from the street to the council.",
+   "b_part": [
+    "The council debates giving up land or appealing to the government, but there is no food, therefore refugees are used as a political problem.",
+    "Eren has a nightmare and wakes crying, but Mikasa calms him, therefore the trio's emotional state is shown quietly.",
+    "A refugee row breaks out about food and who is a parasite, therefore the cost of surviving is shown through the camp's cruelty.",
+    "A time jump shows the state sending a large share of the refugees to retake the land, therefore the loss is shown as number and policy.",
+    "Eren decides to enlist, therefore the next training arc is justified."
+   ],
+   "climax": "The result of sending a fifth of the survivors out is stated in a flat voice, and Eren's response is to vow to join and kill every Titan.",
+   "ending": "Eren, Mikasa and Armin step into the military, with a hard vow said to the world.",
+   "c_part": "Next-episode preview narration at the very end.",
+   "next_hook": "The three arrive for military training."
+  },
+  "protagonist": {
+   "who": "Eren Yeager",
+   "want": "To kill every Titan after seeing his mother eaten.",
+   "obstacle": "He has no power, no rank and the state sees refugees as a cost.",
+   "how_the_want_is_shown": "He screams, has nightmares and finally walks into recruitment instead of staying with the refugees."
+  },
+  "world_rule_exposition": "A short narrated recap in the avant plus council scenes: officials state numbers and policy, so the world rule is spoken flatly by the powerful while the child lives it; the contrast does the teaching.",
+  "tone": {
+   "comedy_devices": [
+    "almost none; one dark refugee-camp gag from the food quarrel"
+   ],
+   "dark_or_horror_devices": [
+    "panicked crowd",
+    "soldier admitting he is a coward",
+    "nightmare",
+    "state sending refugees out to die as policy"
+   ],
+   "shift_technique": "Cuts from chase terror to a flat council room and back to a quiet nightmare with the near-silent beats the subs show (58 s longest silence)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hannes is the soldier who carries the kids and admits he failed.",
+    "payoff": "His guilt is remembered later as a motor for the plot (from memory)."
+   },
+   {
+    "setup": "The council's talk about extra mouths.",
+    "payoff": "The refugees are sent to retake the land and a fifth die."
+   },
+   {
+    "setup": "Eren's nightmare of the day.",
+    "payoff": "He enlists."
+   }
+  ],
+  "sound_and_music_notes": "The dub text suggests a long quiet beat (58 s) in the escape and the preview narrator after the ending song; no other audio claims. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 4,
+   "song_gaps": [
+    {
+     "start_s": 42,
+     "length_s": 112
+    },
+    {
+     "start_s": 1337,
+     "length_s": 99
+    }
+   ],
+   "last_dialogue_s": 1447,
+   "n_lines": 265,
+   "lines_per_min": 11.9,
+   "longest_silence_s": 58,
+   "scene_count_est": 23,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); ending song gap read by hand from the last lines"
+  },
+  "borrowable": [
+   "Use a 40-second recap avant only as a hard tuning fork, then start the new episode inside the action.",
+   "Make a villain-free institution (the council) the second antagonist: flat voices after chaos hurt more.",
+   "Close with the character choosing the next arc, so the next episode is a promise, not a cliffhanger."
+  ]
+ },
+ {
+  "series": "Attack on Titan",
+  "episode": 3,
+  "title": "A Dim Light Amid Despair: Humanity's Comeback, Part 1",
+  "year": 2013,
+  "genre_tags": [
+   "dark fantasy",
+   "military",
+   "coming-of-age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Attack%20On%20Titan/Attack%20on%20Titan%20Complete%20Series%20Dub%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue for the first 99 s: the opening song and title seem to run first; the first spoken line is a drill sergeant's shout. This is inferred from timing, not seen."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A drill sergeant screams at the new cadets one by one, therefore the audience meets the cast through the humiliation ritual.",
+    "Eren is singled out for his answer, but he does not back down, therefore his stubbornness is shown.",
+    "A cadet named for a potato gag is caught eating, therefore the humour runs inside the abuse.",
+    "Training starts with harsh drills, but several cadets drop out, therefore the cost of joining is set up.",
+    "Eren is tested on the balance harness and cannot stay upright, therefore a visible failure is set as the episode's problem."
+   ],
+   "midpoint_turn": "The camera leaves the sergeant and follows friends talking at night about why they enlisted and where they came from, therefore the tone softens and the cadets become people.",
+   "b_part": [
+    "Eren keeps failing the harness while the others hang upright, therefore humiliation grows.",
+    "Armin and Mikasa are shown to have natural gifts, but Eren is the weak one, therefore the lead is placed behind his friends.",
+    "Eren is told he will be sent home unless he fixes it, but he stays to practise, therefore the want is turned into action.",
+    "The sergeant tests Eren again, and the failure continues until the gear is checked, therefore the plot hinges on a hidden physical cause.",
+    "The faulty belt is found and replaced; Eren passes."
+   ],
+   "climax": "Eren hangs steady in the harness in front of the whole class after the gear fix.",
+   "ending": "Eren asks whether he has washed out and hears that he has not; the camera lets him breathe.",
+   "c_part": "Next-episode preview narration with a time skip to graduation.",
+   "next_hook": "The preview jumps to graduation day and the first Titan fight."
+  },
+  "protagonist": {
+   "who": "Eren Yeager",
+   "want": "To pass cadet training so he can fight Titans.",
+   "obstacle": "He fails the balance test while friends succeed, and the sergeant humiliates him.",
+   "how_the_want_is_shown": "He keeps trying the harness in front of everyone instead of quitting."
+  },
+  "world_rule_exposition": "The rule that gear and balance are the human weapon is taught as a test everyone watches: a harness, one boy hanging upside down, a drill sergeant naming each person's job; no lecture.",
+  "tone": {
+   "comedy_devices": [
+    "the potato gag",
+    "drill-sergeant insults",
+    "Eren's pride failing in public"
+   ],
+   "dark_or_horror_devices": [
+    "the cadets' memories of the fall mentioned between drills"
+   ],
+   "shift_technique": "Comedy for humiliation scenes, then the night conversation quietly returns to the loss, with no music cue readable from text."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The balance harness is shown and Eren fails.",
+    "payoff": "A faulty belt is discovered and replaced."
+   },
+   {
+    "setup": "Sergeant's insult to each recruit.",
+    "payoff": "The same sergeant quietly decides that Eren stays."
+   },
+   {
+    "setup": "The potato gag.",
+    "payoff": "Sasha returns as a comic running character (from memory)."
+   }
+  ],
+  "sound_and_music_notes": "Only dub subtitles; the ending song sits at about 1325-1436 s and the preview at the very end. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 99,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 99
+    },
+    {
+     "start_s": 1325,
+     "length_s": 111
+    }
+   ],
+   "last_dialogue_s": 1446,
+   "n_lines": 273,
+   "lines_per_min": 13.3,
+   "longest_silence_s": 20,
+   "scene_count_est": 14,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); first 99 s of silence in the text is read as the opening song (inferred)"
+  },
+  "borrowable": [
+   "Introduce a large cast through one shared humiliating ritual so each person shows their character in one line.",
+   "Give the lead a visible, physical, fixable failure (a harness) and a hidden cause the audience can learn at the same time as the character.",
+   "End on relief rather than a cliffhanger, then let the preview carry the jump."
+  ]
+ },
+ {
+  "series": "Fullmetal Alchemist: Brotherhood",
+  "episode": 1,
+  "title": "Fullmetal Alchemist",
+  "year": 2009,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "adventure",
+   "buddy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Alchemist%20-%20Brotherhood/01.%20Fullmetal%20Alchemist.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 59,
+    "what_it_does": "A short scene in which the Elric brothers are asked to hunt the rogue 'Freezing Alchemist' and Edward names himself with his title: the hook is the hero's name card, not an explanation."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The Elrics chase McDougal into an alley, therefore alchemy is shown in a fight (the freeze and boil trick) before it is named.",
+    "Edward catches him, but McDougal calls Edward short, therefore Ed loses his temper and McDougal slips away.",
+    "Hughes and Mustang's office banter gives backstory in jokes, therefore the audience learns who the adults are without a briefing.",
+    "A report says McDougal has broken into Central Prison, therefore the hunt becomes urgent and public.",
+    "Armstrong arrives with his shirt-off gag and joins, therefore a comic ally is added at the moment of escalation."
+   ],
+   "midpoint_turn": "McDougal turns the city's command centre into a trap with many circles at once, therefore the fight stops being a chase and becomes a siege.",
+   "b_part": [
+    "Edward and Alphonse fight in the freezing building, therefore the brothers' teamwork is staged.",
+    "McDougal knocks Al's armour down and the helmet falls, therefore the room learns Al is empty.",
+    "McDougal accuses Ed of human transmutation, therefore the taboo is named by the villain at the emotional peak.",
+    "Ed screams that Al is his little brother, therefore the hero's want is said out loud and McDougal is stunned.",
+    "Armstrong and Mustang help break the ice trap, therefore the team wins together."
+   ],
+   "climax": "Fuhrer Bradley arrives and cuts McDougal down in one move, undercutting the heroes' hard-won victory with quiet menace.",
+   "ending": "Off-site, Lust and Gluttony speak on the phone while Gluttony eats, therefore the audience learns the true shadow enemy.",
+   "c_part": "Preview narration after the ending song.",
+   "next_hook": "The shadow enemy (homunculi) exists and the Elrics' real search begins."
+  },
+  "protagonist": {
+   "who": "Edward Elric",
+   "want": "To get his and his brother's bodies back.",
+   "obstacle": "Everyone mocks his height, and the one thing he will not show (human transmutation) is exposed by the enemy.",
+   "how_the_want_is_shown": "He snaps at the height insult and at the moment Al's empty armour is revealed he screams that Al is all he has left."
+  },
+  "world_rule_exposition": "Alchemy is demonstrated in the chase ('water freezes, water boils') and the taboo is named by the villain at the reveal; Hughes and Armstrong give comic exposition instead of lectures.",
+  "tone": {
+   "comedy_devices": [
+    "height insult running gag",
+    "Armstrong's shirt",
+    "Hughes's family-photo bragging",
+    "Al's gentle correction"
+   ],
+   "dark_or_horror_devices": [
+    "empty armour reveal",
+    "a soldier from Ishval's war as villain",
+    "the Fuhrer's casual kill",
+    "Lust and Gluttony call at the end"
+   ],
+   "shift_technique": "Slapstick fight, then a stillness at the empty-armour reveal, then a cold, flat murder by the leader, then a phone call: the shift is carried by sudden quiet and by who speaks."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Edward's rage at being called small.",
+    "payoff": "It costs him the first capture, but the same temper lets him say the truth about Al."
+   },
+   {
+    "setup": "Al's armour is treated as a comic prop (he falls, he is big).",
+    "payoff": "The helmet comes off and the audience is told it is empty."
+   },
+   {
+    "setup": "Fuhrer Bradley praises the Elrics.",
+    "payoff": "He is the one who kills McDougal and is later a villain (series knowledge)."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle text shows a 94 s opening-song gap and the preview voice at the end; no other audio claims.",
+  "timing": {
+   "first_dialogue_s": 11,
+   "song_gaps": [
+    {
+     "start_s": 59,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1340,
+   "n_lines": 339,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 51,
+   "scene_count_est": 20,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts)"
+  },
+  "borrowable": [
+   "Name the hero and the premise inside the first 60 s with a flat title card moment, then put the song after it.",
+   "Let a villain say the hero's secret aloud at the emotional peak, so the viewer learns the rule through shock.",
+   "Place the real enemy in the last 15 seconds as a tag so the pilot's hook is a new face, not a cliffhanger fight."
+  ]
+ },
+ {
+  "series": "Fullmetal Alchemist: Brotherhood",
+  "episode": 2,
+  "title": "The First Day",
+  "year": 2009,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "flashback",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Alchemist%20-%20Brotherhood/02.%20The%20First%20Day.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 30,
+    "what_it_does": "A short voiced definition of alchemy over a train ride, therefore the rule is stated once, briefly, before the flashback."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The brothers are on a train to Liore, therefore the present-day story is pinned before the flashback.",
+    "They remember their childhood in their village, therefore the audience sees the home that was lost.",
+    "Their mother dies, therefore the boys decide to bring her back.",
+    "They read their father's books and prepare the circle, therefore a child's logic makes the forbidden act look reasonable.",
+    "The transmutation begins, but something feels wrong, therefore the scene turns into horror."
+   ],
+   "midpoint_turn": "The failed transmutation: Ed meets Truth and the 'Gate', and loses a leg, then an arm, therefore the safe flashback becomes a body-horror scene.",
+   "b_part": [
+    "Ed bonds Al's soul to the armour at the cost of his arm, therefore the premise of the series is set by a child's sacrifice.",
+    "Mustang and Hughes in the present look at paperwork on McDougal, therefore the story returns to the adult plot.",
+    "Mustang meets the boys at the end of the day and sees their will, therefore he suggests the state alchemist exam.",
+    "Ed trains and takes the exam, therefore a time skip is carried by one montage.",
+    "Ed passes and receives the title Fullmetal Alchemist, therefore the flashback ties back to the first episode's title card."
+   ],
+   "climax": "The failed human transmutation and Ed's choice to give up his arm for Al.",
+   "ending": "Ed receives his title and a name that will be his life; a quiet last line.",
+   "c_part": "Preview narration after the ending song.",
+   "next_hook": "Liore and the priest Cornello."
+  },
+  "protagonist": {
+   "who": "Edward Elric",
+   "want": "To bring his mother back, later to restore the boys' bodies.",
+   "obstacle": "The cost: the Gate takes their limbs and Al's body.",
+   "how_the_want_is_shown": "He and Al work in secret from their father's books and draw the circle themselves."
+  },
+  "world_rule_exposition": "The taboo is taught by playing it out: we watch the boys do it and then see the price; the voiced definition in the first 30 s is the only explanation.",
+  "tone": {
+   "comedy_devices": [
+    "childhood banter",
+    "Winry-and-grandmother warmth",
+    "Hughes jokes in the present"
+   ],
+   "dark_or_horror_devices": [
+    "shadowy hands",
+    "Truth in a white void",
+    "the missing body",
+    "a child bargaining away his arm"
+   ],
+   "shift_technique": "The flashback's warm village scenes (dinner, school) are played at length, so the horror lands as a violation of a safe place; light scenes are not shortened."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The childhood warm scenes with mother and Winry's family.",
+    "payoff": "The horror of the loss is felt because the viewer has met her."
+   },
+   {
+    "setup": "Hughes's paperwork on McDougal.",
+    "payoff": "A clue about alkahestry sets up later plot."
+   },
+   {
+    "setup": "Mustang's suggestion of the state exam.",
+    "payoff": "Ed returns with the title in the closing beat."
+   }
+  ],
+  "sound_and_music_notes": "The dialogue is thin during the circle scene (several 10 s silences), consistent with music or sound doing the work; the ending-song gap is at 1348-1431 s.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 30,
+     "length_s": 96
+    },
+    {
+     "start_s": 1348,
+     "length_s": 83
+    }
+   ],
+   "last_dialogue_s": 1437,
+   "n_lines": 325,
+   "lines_per_min": 15.5,
+   "longest_silence_s": 15,
+   "scene_count_est": 9,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts)"
+  },
+  "borrowable": [
+   "Do the backstory as a full-length flashback told by playing the event, not as an explanation, and give it a warm half before the horror half.",
+   "Return to the adult plot with one scene of paperwork so the flashback does not feel like a detour.",
+   "Close a flashback on the first episode's title card so the viewer feels the loop."
+  ]
+ },
+ {
+  "series": "Fullmetal Alchemist: Brotherhood",
+  "episode": 3,
+  "title": "City of Heresy",
+  "year": 2009,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "con-man plot",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Alchemist%20-%20Brotherhood/03.%20City%20Of%20Heresy.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 30,
+    "what_it_does": "Repeats the voiced definition and arrives at the town, so each episode starts with the same recap of alchemy as a ritual."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The brothers arrive in Liore and find a priest who preaches to a crowd, therefore a religion plot is set up.",
+    "The priest does a miracle with transmutation, therefore Ed suspects a Philosopher's Stone.",
+    "Rose pleads with them to see the priest, therefore a human face is put on the cult.",
+    "The priest's men send a chimera, therefore the fight begins.",
+    "In the fight Ed's automail shows, therefore the priest learns they did human transmutation."
+   ],
+   "midpoint_turn": "The priest learns the secret and threatens to use it, therefore the heroes move from observing to being hunted.",
+   "b_part": [
+    "Rose is told to shoot Ed as God's will, therefore the scene becomes a moral test.",
+    "Ed and Al escape with Rose and Al tells their story, therefore the exposition is given to a character who needs it.",
+    "The priest announces his true plan by microphone, therefore the whole town hears and the cult unravels.",
+    "The stone on the priest's ring is shown to be fake, therefore the heroes' suspicion is answered.",
+    "The priest runs and meets Lust and Gluttony, therefore he is killed offscreen."
+   ],
+   "climax": "Ed exposes the priest in front of the crowd and the stone shatters.",
+   "ending": "Ed tells Rose to find strength within herself instead of waiting for a miracle.",
+   "c_part": "Preview narration after the ending song.",
+   "next_hook": "The next city and the bioalchemy lead."
+  },
+  "protagonist": {
+   "who": "Edward Elric",
+   "want": "To find a Philosopher's Stone to restore the brothers' bodies.",
+   "obstacle": "The stone is a fake and the priest's cult is built on hope.",
+   "how_the_want_is_shown": "He challenges the miracle, tests it, and demands the truth about the stone from the priest."
+  },
+  "world_rule_exposition": "The stone is explained by a villain bragging in public, and the mic device carries it to the town: the villain explains the rule to the crowd while the hero hears it.",
+  "tone": {
+   "comedy_devices": [
+    "Ed's pants being shredded",
+    "Al's polite replies",
+    "the priest's pompous sermons"
+   ],
+   "dark_or_horror_devices": [
+    "chimera",
+    "a cult leader",
+    "Rose's near-murder",
+    "Lust and Gluttony's kill offscreen"
+   ],
+   "shift_technique": "A comic panic or injury beat is followed by a flat cut to the villain's cold line, so the pivots feel like drop-outs."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The priest's miracle with the stone.",
+    "payoff": "The stone shatters, proving it fake."
+   },
+   {
+    "setup": "Rose's faith and her gun.",
+    "payoff": "She asks for the stone and is told to find her own strength."
+   },
+   {
+    "setup": "Ed hides his automail.",
+    "payoff": "It is revealed in the fight and triggers the priest's blackmail."
+   }
+  ],
+  "sound_and_music_notes": "The microphone gag implies the priest's speech is amplified in-world; the ending-song gap is at 1344-1437 s.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 30,
+     "length_s": 91
+    },
+    {
+     "start_s": 1344,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1461,
+   "n_lines": 381,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 21,
+   "scene_count_est": 6,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts)"
+  },
+  "borrowable": [
+   "Use a one-off 'monster of the week' to carry a character beat for a guest (Rose), then end on a moral line to her.",
+   "Make the villain's speech public by a physical device (a microphone) so the plot turns by a prop and not by a hero's speech.",
+   "Kill the guest villain offscreen to the real villains, so the episode both finishes and adds to the long arc."
+  ]
+ },
+ {
+  "series": "Erased (Boku dake ga Inai Machi)",
+  "episode": 1,
+  "title": "Revival (title from memory)",
+  "year": 2016,
+  "genre_tags": [
+   "mystery",
+   "thriller",
+   "time-slip",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Boku%20dake%20ga%20Inai%20Machi/%5BKametsu%5D%20ERASED%20%28BD%201080p%20Hi10%20FLAC%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "There is no separate cold open before an opening song: the episode starts inside the first scene (a frightened narration, an editor's note on the hero's drawings, and a first mention of the time-slip). The opening song itself is held back and is played at the END of the episode."
+   },
+   "op_position": "at_end",
+   "a_part": [
+    "Satoru, a failing manga artist who delivers pizza, narrates that he sometimes gets pulled back minutes to prevent a disaster (named Revival), therefore the story's engine is introduced in his own voice.",
+    "His editor rejects his art, therefore his life is shown as a stalled one.",
+    "He is on a delivery run when a truck is about to run a child over, so he uses Revival to push the child away.",
+    "He ends up in hospital with a witness-like stranger, therefore the audience meets a helpful co-worker (Airi) and a quiet mother.",
+    "His mother Sachiko arrives and moves in, therefore a warm, funny domestic block is set up and her sharp eye is shown."
+   ],
+   "midpoint_turn": "News of a kidnapping and a classmate's old case wakes his memory of a childhood case: the focus moves from the daily gag-life to a cold case in his own past.",
+   "b_part": [
+    "Satoru remembers classmates who were kidnapped in 1988, therefore the past case is tied to him.",
+    "His mother names the old culprit, a man they once knew, therefore the audience gets a suspect.",
+    "He says the suspect cannot have done it, but is silenced, therefore doubt about the official story is planted.",
+    "His mother is found dead in his apartment, therefore the mystery becomes his own tragedy.",
+    "The police suspect him, but Revival pulls him backward over many years, therefore the story leaps into 1988."
+   ],
+   "climax": "Satoru finds his mother killed and is chased; the time-slip throws him back into his child body.",
+   "ending": "He asks himself aloud if it is 1988, and the song starts.",
+   "c_part": "None; the opening song plays across the last minute.",
+   "next_hook": "He is in 1988 at ten years old and must stop the kidnapper before the first victim."
+  },
+  "protagonist": {
+   "who": "Satoru Fujinuma (29)",
+   "want": "To avoid a regret-filled life and to stop deaths he can sense.",
+   "obstacle": "His power is blind and short, he is stuck in his career and the police suspect him.",
+   "how_the_want_is_shown": "He pushes a child out of a truck's path and later reads the clue for his mother's safety."
+  },
+  "world_rule_exposition": "The rule is spoken once in his narration, but then shown on a small stakes crisis (the truck), where it works on a stranger before it is used on someone he loves.",
+  "tone": {
+   "comedy_devices": [
+    "mother's warm teasing",
+    "pizza-shop banter",
+    "editor and Airi jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a frightened voice in the first seconds",
+    "a child's kidnapping story",
+    "the mother's murder",
+    "the police chase"
+   ],
+   "shift_technique": "Warm domestic jokes run for ten minutes and the dark news arrives in a TV report inside the same room, so light and dark share a scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "His mother's sharp eye and her sudden move-in.",
+    "payoff": "She is the one who names the old culprit and then dies for it."
+   },
+   {
+    "setup": "Revival used to save a child at the truck.",
+    "payoff": "It is used once more and takes him not minutes but 18 years back."
+   },
+   {
+    "setup": "The childhood case mentioned in the TV report.",
+    "payoff": "It becomes the reason he is sent to 1988."
+   }
+  ],
+  "sound_and_music_notes": "Style names in the subtitle file show the opening-song lyrics only at the end (about 1281-1352 s), so the opening song plays after the last line; a quiet 34 s stretch exists mid-episode. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 13,
+   "song_gaps": [
+    {
+     "start_s": 1281,
+     "length_s": 71
+    }
+   ],
+   "last_dialogue_s": 1276,
+   "n_lines": 339,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 34,
+   "scene_count_est": 19,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); the song window is read from karaoke-style lines in the subtitle file, not from a dialogue gap"
+  },
+  "borrowable": [
+   "Hold the opening song until the end of the pilot and let it start on the hook line.",
+   "State the engine in a short narration and prove it on a small stakes act before the big one.",
+   "Use a warm, funny domestic block as the ground that the dark twist cuts through."
+  ]
+ },
+ {
+  "series": "Erased (Boku dake ga Inai Machi)",
+  "episode": 2,
+  "title": "(title not verified) Satoru in 1988",
+  "year": 2016,
+  "genre_tags": [
+   "mystery",
+   "thriller",
+   "time-slip",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Boku%20dake%20ga%20Inai%20Machi/%5BKametsu%5D%20ERASED%20%28BD%201080p%20Hi10%20FLAC%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 38,
+    "what_it_does": "A short voice-over names the phenomenon and an adult hears his name in a child's body, therefore the viewer is reminded of the engine and thrown into 1988 in under a minute."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Satoru wakes as a child and tests the world, therefore the time-slip is confirmed by small details (a toy, a recorder).",
+    "He meets his mother and old friends, therefore the warm side of the past is set up.",
+    "He remembers the girl who will vanish, Kayo, therefore the target is named.",
+    "He watches Kayo in class and sees she is alone and bruised, therefore the abuse is hinted.",
+    "He tries to speak to her, but she is cold, therefore a first failure is set."
+   ],
+   "midpoint_turn": "He reads her class essay and decides it is a cry for help, therefore the plan moves from observing to acting.",
+   "b_part": [
+    "He tries to include her in games and she hesitates, therefore the friendship is slow.",
+    "He asks his friends to help, therefore a small team is formed from kids.",
+    "He realises he cannot save her with an adult's tools in a child's body, therefore the problem becomes how to build trust.",
+    "He decides not to lie to her, therefore a moral rule is set for himself.",
+    "He plans a birthday party idea, therefore a visible action is set."
+   ],
+   "climax": "He promises an adult's honesty and acts with a child's means in the last scene.",
+   "ending": "A small step forward with Kayo, with his adult self noting that he is 29 and must stop pretending.",
+   "c_part": "Next-episode preview after the ending song.",
+   "next_hook": "The party and the countdown to the day she vanishes."
+  },
+  "protagonist": {
+   "who": "Satoru Fujinuma, 29 in a child's body",
+   "want": "To save Kayo Hinazuki and stop the later murders.",
+   "obstacle": "Kayo's guarded and abusive home, his own child limits, and his adult impatience.",
+   "how_the_want_is_shown": "He approaches her again and again and recruits friends rather than waiting."
+  },
+  "world_rule_exposition": "The rule is a half-minute voice-over at the start; the rest is shown by small mismatches between his adult memory and the child world (the toy, the TV show).",
+  "tone": {
+   "comedy_devices": [
+    "adult-in-a-child's-body quips",
+    "kid games",
+    "his mother's cooking"
+   ],
+   "dark_or_horror_devices": [
+    "the vanishing girl's bruises",
+    "the countdown",
+    "the adult guilt narration"
+   ],
+   "shift_technique": "Playful 1988 childhood detail is held for long stretches and then the narration drops a cold adult line over the same image."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kayo's essay is a cry for help.",
+    "payoff": "He decides to act and plans the party."
+   },
+   {
+    "setup": "He promises to be honest with her.",
+    "payoff": "Later episodes pay the promise back (series knowledge)."
+   },
+   {
+    "setup": "The countdown to her disappearance.",
+    "payoff": "It sets the time limit for episode 3."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyric styles run 55-114 s; the ending lyrics run 1285-1366 s; the dialogue has no long songless gaps otherwise. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 38,
+     "length_s": 96
+    },
+    {
+     "start_s": 1285,
+     "length_s": 81
+    }
+   ],
+   "last_dialogue_s": 1277,
+   "n_lines": 371,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 26,
+   "scene_count_est": 10,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); ending song window read from karaoke-style lines"
+  },
+  "borrowable": [
+   "Start every episode with a 40 s voice-over hook before the song, then drop the viewer straight into the day's problem.",
+   "Give the lead a private rule (do not lie to her) that can be tested later.",
+   "Put the target character in a quiet scene where the lead does nothing but watch; it builds the stakes better than a talk."
+  ]
+ },
+ {
+  "series": "Erased (Boku dake ga Inai Machi)",
+  "episode": 3,
+  "title": "(title not verified) The birthday party",
+  "year": 2016,
+  "genre_tags": [
+   "mystery",
+   "thriller",
+   "time-slip",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Boku%20dake%20ga%20Inai%20Machi/%5BKametsu%5D%20ERASED%20%28BD%201080p%20Hi10%20FLAC%29.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 65,
+    "what_it_does": "A party plan and the countdown to the day Kayo vanishes, therefore the clock is the hook before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Satoru works out that the dangerous day is between the start of March and Kayo's birthday, therefore the ticking clock is set.",
+    "He and friends go out at school, and Kayo is bullied in a game, therefore her isolation is shown.",
+    "He takes her side, therefore a first small trust is built.",
+    "He asks her birthday and invites her to a party, but she does not answer, therefore a plan is formed.",
+    "He narrows down the day, therefore the clock is sharpened."
+   ],
+   "midpoint_turn": "He realises he knows the exact day and Kayo is not at school, therefore the clock suddenly starts.",
+   "b_part": [
+    "He races to her house, therefore the story becomes an action beat.",
+    "Her mother shouts at her in the yard, therefore the abuse is on screen.",
+    "A lunch-money theft is blamed on Kayo, therefore a second injustice is added.",
+    "The adult in him is furious, but a child's voice cannot be heard, therefore his limit is shown.",
+    "He stays at school to defend her, therefore the loyalty is visible."
+   ],
+   "climax": "The class turns on Kayo over the stolen money and Satoru speaks for her.",
+   "ending": "A quiet walk with Kayo with a small comic exchange about a Christmas tree in February.",
+   "c_part": "Preview after the ending song.",
+   "next_hook": "The day is close and the clock is running."
+  },
+  "protagonist": {
+   "who": "Satoru Fujinuma, 29 in a child's body",
+   "want": "To rescue Kayo before she vanishes.",
+   "obstacle": "She does not trust, adults and kids dismiss him, and the date is close.",
+   "how_the_want_is_shown": "He runs to her house, invites her to a party and speaks up in class."
+  },
+  "world_rule_exposition": "No new rule is explained; the episode uses the rule it already has and turns it into a deadline.",
+  "tone": {
+   "comedy_devices": [
+    "school-yard games",
+    "the Christmas-tree-in-February exchange",
+    "child banter"
+   ],
+   "dark_or_horror_devices": [
+    "Kayo's home",
+    "the false accusation",
+    "the day count"
+   ],
+   "shift_technique": "A bright child's scene is cut by a quiet look at the clock, so the dread comes from a date and not from music."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The countdown stated in the avant.",
+    "payoff": "The same date is reached at the end of the episode."
+   },
+   {
+    "setup": "The invite to the party.",
+    "payoff": "Her answer is held for the next episode."
+   },
+   {
+    "setup": "Her bruises.",
+    "payoff": "The mother's scene on screen."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyric styles run 80-138 s; ending 1285-1366 s; the dialogue has a 22 s quiet stretch. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 65,
+     "length_s": 95
+    },
+    {
+     "start_s": 1285,
+     "length_s": 81
+    }
+   ],
+   "last_dialogue_s": 1260,
+   "n_lines": 328,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 22,
+   "scene_count_est": 11,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); ending song window read from karaoke-style lines"
+  },
+  "borrowable": [
+   "Open an episode with the deadline, so every scene after the song is a scene under that clock.",
+   "Give the injustice scene to a minor (the lunch money) so the lead's limit is shown without stunts.",
+   "End a tense episode on a small, silly exchange and let the preview carry the dread."
+  ]
+ },
+ {
+  "series": "From the New World (Shinsekai Yori)",
+  "episode": 1,
+  "title": "(title not verified) Saki enters Sage Academy",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi",
+   "dystopia",
+   "coming-of-age",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinsekai%20Yori/Shinsekai%20Yori%20%28BD%201280x720%29%5BJacobSwaggedUp%5D.English.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 140,
+    "what_it_does": "Children play by a river and spot a strange creature; a calm, odd opening that sells wonder and a world slightly off; no song follows, only a title card."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The kids hunt a small creature at a river and pull back when it behaves oddly, therefore the setting's quirks are shown by play.",
+    "A priest holds a coming-of-age ritual, therefore the audience learns that children get power (Cantus) sealed or released.",
+    "Saki is told she is moving to Sage Academy, therefore the school block is set up.",
+    "A teacher introduces her as the new student to Group I, therefore the cast is given in one scene.",
+    "A lesson uses a fable about a demon, therefore the world's moral is delivered as a story."
+   ],
+   "midpoint_turn": "The class game and the group split show that one girl (Reiko) is the weak link, therefore a school-level conflict starts.",
+   "b_part": [
+    "Saki's group fights with Group V in a Cantus exercise, therefore the powers are shown in use.",
+    "Friends talk about a rumour that people who fail never graduate, therefore a threat is planted in gossip.",
+    "A teacher warns them quietly, therefore the adults' concern is felt.",
+    "Saki worries about the rumour, therefore the want is tied to fear.",
+    "A few days later Reiko vanishes, therefore the rumour is made real."
+   ],
+   "climax": "Reiko vanishes from the school without an explanation.",
+   "ending": "A quiet look at an empty seat, then the ending song.",
+   "c_part": "A short fable narration after the ending song.",
+   "next_hook": "A fable about a demon and a missing girl; the school is not safe."
+  },
+  "protagonist": {
+   "who": "Saki Watanabe",
+   "want": "To be accepted at Sage Academy and graduate with her friends.",
+   "obstacle": "Rumours of vanished children, and a power she barely controls.",
+   "how_the_want_is_shown": "She asks questions about the rumour and tries to keep her group together."
+  },
+  "world_rule_exposition": "A priest explains Cantus at a ritual in a short block; the rest is by a fable read in class (a demon story) and by gossip between kids.",
+  "tone": {
+   "comedy_devices": [
+    "kid group banter",
+    "the teacher's absurd rules",
+    "Satoru's teasing"
+   ],
+   "dark_or_horror_devices": [
+    "a ritual that seals a power",
+    "the rumour of a monster",
+    "a missing classmate"
+   ],
+   "shift_technique": "Pastoral school scenes cut to an unexplained disappearance; the text has a 50 s quiet stretch in the episode and a final narration over black."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The rumour that failing students never graduate.",
+    "payoff": "Reiko vanishes."
+   },
+   {
+    "setup": "The fable of the demon read in class.",
+    "payoff": "The ending narration returns to the same fable."
+   },
+   {
+    "setup": "The weak member of the group.",
+    "payoff": "She is the one who disappears."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has title cards at 143-180 s and ending-song lyrics at 1263-1333 s; no opening-song lyric styles appear, so it seems to have no opening song in this episode. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 24,
+   "song_gaps": [
+    {
+     "start_s": 1254,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1356,
+   "n_lines": 331,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 32,
+   "scene_count_est": 14,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); the 68 s gap at 140 s holds the title cards, not a song; only the ending-song gap is listed"
+  },
+  "borrowable": [
+   "Skip the opening song in the pilot and give the title a long, odd, quiet card.",
+   "Teach the world through a fable read to children in class, then let the plot echo the fable.",
+   "End the pilot on a character vanishing and a post-song narration tag."
+  ]
+ },
+ {
+  "series": "From the New World (Shinsekai Yori)",
+  "episode": 2,
+  "title": "(title not verified) The team ball tournament",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi",
+   "dystopia",
+   "school",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinsekai%20Yori/Shinsekai%20Yori%20%28BD%201280x720%29%5BJacobSwaggedUp%5D.English.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 210,
+    "what_it_does": "A long fable about an emperor who has people sacrificed if they stop applauding, read in class, followed by a roll-call of student names; the pilot tone (a cruel story told by a teacher) is carried into the school."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The fable ends with a demon realising it is harmful, therefore the audience is given the rule 'a demon is a person whose power ruins others'.",
+    "A month later a team ball tournament is announced, therefore the plot is changed to a game.",
+    "Group I enters a giant-ball contest, therefore the rules (pusher, attacker, protector) are taught by a commentator.",
+    "Group I wins the first round with a plan, therefore they gain a place in the next.",
+    "Another group claims the field was changed, therefore the match turns into a question of fair play."
+   ],
+   "midpoint_turn": "A hole is found in the field covered with soil, therefore the match is no longer simple.",
+   "b_part": [
+    "The children argue over whether the trick broke the rules, therefore the school's logic is shown.",
+    "The group's second win is questioned by others over a hidden hole, therefore the line between clever and unfair is argued.",
+    "Teachers say the schedule and reputation matter, therefore the adults' hidden rules show.",
+    "They find a pack of creatures (the mole-rat colony) working near the school, therefore a secret is discovered.",
+    "They agree to keep it secret, therefore a pact is made."
+   ],
+   "climax": "The children see the creatures working and decide to protect the secret.",
+   "ending": "The group's last line about forgetting the tournament's bitterness and a name of a student that is forgotten.",
+   "c_part": "A short doubtful line after the ending song.",
+   "next_hook": "A student's name is erased from records."
+  },
+  "protagonist": {
+   "who": "Saki Watanabe",
+   "want": "To be a good student and keep the group together.",
+   "obstacle": "The rules of the school are unfair and hidden.",
+   "how_the_want_is_shown": "She follows the group's plan and speaks up when they cross a line."
+  },
+  "world_rule_exposition": "A fable (the karma demon) at the start and a commentator explaining the game's rules at the match; the rule of the school is taught by a game.",
+  "tone": {
+   "comedy_devices": [
+    "commentary",
+    "group squabbles",
+    "Shun's dry comebacks"
+   ],
+   "dark_or_horror_devices": [
+    "the sacrifice fable",
+    "a forgotten classmate",
+    "the colony's secret"
+   ],
+   "shift_technique": "A bright tournament is cut by one cool line from an adult, then a quiet field scene, then a narrated loss of a name."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The fable about the demon who harms others.",
+    "payoff": "The ending narration mentions a student who is forgotten."
+   },
+   {
+    "setup": "The hidden hole in the field.",
+    "payoff": "The group learns that the creatures dug the hole."
+   },
+   {
+    "setup": "The vanished classmate from episode 1.",
+    "payoff": "Her name appears on the roll call (the name list scrolls)."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows title text at 89-95 s, no opening-song lyric styles, ending-song lyrics at 1264-1334 s and a short coda at about 1348 s. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 7,
+   "song_gaps": [
+    {
+     "start_s": 1250,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1356,
+   "n_lines": 307,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 31,
+   "scene_count_est": 19,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); no opening song gap; the avant block runs until the title text and then the plot goes on"
+  },
+  "borrowable": [
+   "Open an episode with a fable that will mirror the plot, and let it run for minutes.",
+   "Teach a made-up game's rules by a commentator in one run, then break one rule on screen.",
+   "Close the episode with a tag line that undoes the cheerful ending."
+  ]
+ },
+ {
+  "series": "From the New World (Shinsekai Yori)",
+  "episode": 3,
+  "title": "(title not verified) The river camp and the library robot",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi",
+   "dystopia",
+   "adventure",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinsekai%20Yori/Shinsekai%20Yori%20%28BD%201280x720%29%5BJacobSwaggedUp%5D.English.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "A fable fragment about a revolt and mercy, then a title card; the show's cold open is again a story told inside the story."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The children are rowing on a river on a school trip, therefore the story moves to an outing.",
+    "They argue about steering, therefore the group dynamic is shown.",
+    "They hear a rumour of a dangerous creature, therefore the goal is set.",
+    "A teacher warns them not to go far, but the group decides to go anyway, therefore the rule is broken.",
+    "They plan how to catch the creature, therefore the plan sets the structure."
+   ],
+   "midpoint_turn": "They find the creature and feed it, therefore the hunt becomes a chase.",
+   "b_part": [
+    "A flood of creatures eat anything, therefore the danger rises.",
+    "The kids run to an old temple, therefore a shelter is found.",
+    "A voice tells them they are damaging public property, therefore the creature is revealed to be a library machine.",
+    "They ask what it is, therefore it explains itself as an archive.",
+    "They ask about the fiend, therefore the machine's answer is the hook."
+   ],
+   "climax": "A machine voice speaks to the children and says it is a library.",
+   "ending": "A quiet question about the word 'fiend', then the ending song.",
+   "c_part": "A short coda about the word 'fiend' after the ending song.",
+   "next_hook": "The archive knows what the word 'fiend' means."
+  },
+  "protagonist": {
+   "who": "Saki Watanabe",
+   "want": "To catch a minoshiro and find out about the old world.",
+   "obstacle": "The teachers' ban, the creature's danger and her own fear.",
+   "how_the_want_is_shown": "She rows, plans and then follows the group into danger."
+  },
+  "world_rule_exposition": "A character recites the lore of the creature in a dry list, then a machine speaks to the children and gives the rule, so the rule is delivered by an object.",
+  "tone": {
+   "comedy_devices": [
+    "rowing quarrel",
+    "pet-like creature",
+    "the kids' bickering"
+   ],
+   "dark_or_horror_devices": [
+    "the revolt fable",
+    "the sudden chase",
+    "the machine speaking",
+    "the word 'fiend'"
+   ],
+   "shift_technique": "A summer outing turns with a single line of dry machine voice and no music cue that can be read from the text."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The old books have little on the creature.",
+    "payoff": "The machine becomes the source of knowledge."
+   },
+   {
+    "setup": "The teacher bans going far.",
+    "payoff": "They break the ban and meet the machine."
+   },
+   {
+    "setup": "The creature that eats anything.",
+    "payoff": "It eats the machine's cover."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows title text at 102-108 s, a quiet 61 s stretch at 205 s, no opening-song lyric styles, ending-song lyrics at 1263-1333 s and a short coda. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.",
+  "timing": {
+   "first_dialogue_s": 7,
+   "song_gaps": [
+    {
+     "start_s": 1250,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1355,
+   "n_lines": 304,
+   "lines_per_min": 15.3,
+   "longest_silence_s": 50,
+   "scene_count_est": 16,
+   "how_estimated": "1 + number of silences of 8 s or more between dialogue lines outside song gaps (rough; quiet action also counts); the 61 s gap at 205 s is read as a quiet scene, not a song"
+  },
+  "borrowable": [
+   "Let a machine or object deliver the rule at the end of a chase, so exposition arrives as plot.",
+   "Use a post-song tag of one dry sentence to turn the episode toward the next question.",
+   "Break a school rule as the episode's inciting act so every later scene carries guilt."
+  ]
+ }
+]

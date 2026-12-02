@@ -1,0 +1,1170 @@
+[
+ {
+  "series": "Ranma 1/2",
+  "year": 1989,
+  "genre_tags": [
+   "martial arts",
+   "romantic comedy",
+   "slapstick",
+   "gender-swap"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "Ranma arrives (English title not verified)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FRanma+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open seen: first dialogue comes about 121 s in, which fits an opening song first."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Akane is shown brushing off a boy who wants to date her, therefore her line that she hates boys is planted before any fiance exists.",
+    "Her father announces a fiance is coming from a family friend, therefore the house waits for a young man, but she is not interested.",
+    "A girl with red hair and a panda walk in, therefore the family assumes the girl is a guest and the panda a pet, which is the first gag on the hidden-identity rule.",
+    "Akane spars with the guest for fun and the guest wins easily, therefore Akane's pride is hurt and she starts to respect and resent her.",
+    "The guest is spotted in the family bath as a boy and Akane calls it a pervert, therefore the secret of the boy body is out before it is explained."
+   ],
+   "midpoint_turn": "After the bath scene the father steps in and Genma shows the water change on stage, which turns the confusion into the show's central rule.",
+   "b_part": [
+    "Genma tells the story of the training ground with a pool for each cursed form, told as a flashback gag with a nervous local guide, therefore the rule is explained as a joke not a lecture.",
+    "Ranma is doused with cold water and turns into a girl and the panda into a panda, therefore the rule is seen twice more in the flashback and in the room.",
+    "Hot water turns him back, therefore the audience learns the remedy and the weakness at once.",
+    "The fathers offer any of the three daughters as a fiancee, therefore Akane, as the one left, is pushed into the engagement she refused.",
+    "Akane objects to marrying a boy who saw her, therefore Ranma and Akane trade insults and the romance is set as a quarrel."
+   ],
+   "climax": "Akane and Ranma argue about the engagement and the bath, and the argument becomes a physical fight in the dojo.",
+   "ending": "The closing beat is a slapstick hit on Ranma after one more insult, and the family shrugs it off as normal.",
+   "c_part": null,
+   "next_hook": "The engagement is unsolved, so school and rivals can follow."
+  },
+  "protagonist": {
+   "who": "Ranma Saotome, a boy who becomes a girl in cold water",
+   "want": "To eat, rest and keep his training life going without the fuss of an arranged marriage",
+   "obstacle": "His father's promise, Akane's temper and his curse that exposes him",
+   "how_the_want_is_shown": "He bluffs, grumbles and does martial arts instead of talking, and tries to flee the engagement."
+  },
+  "world_rule_exposition": "Genma and a guide stage the rule as a told story with a flashback, then show it with a panda and a pool; the rule is explained by the one person who caused it and is shown on screen at once.",
+  "tone": {
+   "comedy_devices": [
+    "identity confusion",
+    "character gender-swap slapstick",
+    "father-as-panda sign-board gags",
+    "rapid insult duets"
+   ],
+   "dark_or_horror_devices": [
+    "the flashback guide describes cursed pools with deadpan tragedy"
+   ],
+   "shift_technique": "The curse is told with a tragic tone that is undercut by a visual gag in the next shot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akane says she hates boys",
+    "payoff": "She is engaged to one, and the bath scene gives the quarrel its fuel"
+   },
+   {
+    "setup": "The panda and the red-haired girl come in together",
+    "payoff": "Both turn out to be a father and son in cursed forms"
+   },
+   {
+    "setup": "A hot-water and cold-water rule is announced as danger",
+    "payoff": "It is used in the room as the cure and the gag"
+   }
+  ],
+  "sound_and_music_notes": "Not covered by the subtitles; an opening song first (first line at about 2 min) and the ending after the last line.",
+  "timing": {
+   "first_dialogue_s": 121.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1311.0,
+   "n_lines": 253,
+   "lines_per_min": 12.8,
+   "longest_silence_s": 44.0,
+   "scene_count_est": 9,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough. The 44 s quiet stretch is probably the eyecatch."
+  },
+  "borrowable": [
+   "Teach the world's rule through the person who caused it, in one flashback gag, then prove it on screen in the same room.",
+   "Plant the heroine's one rule (hates boys) in the first minute so the engagement is a joke the whole episode.",
+   "Let the midpoint be the moment the secret is shown, not told."
+  ]
+ },
+ {
+  "series": "Ranma 1/2",
+  "year": 1989,
+  "genre_tags": [
+   "martial arts",
+   "romantic comedy",
+   "slapstick",
+   "gender-swap"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Ranma and Dr. Tofu and Kuno (English title not verified)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FRanma+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None seen; first line about 130 s in."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The Tendo family bickers about Ranma and Akane in the morning, therefore the pair is set as a loud couple of rivals.",
+    "Ranma is sent to school with Akane, who orders him to act like strangers, therefore he is pushed away and gets angry.",
+    "Akane visits a local doctor and becomes a silly, shy girl around him, therefore she is shown as soft only where Ranma is not.",
+    "Ranma at school sees a long line of boys challenge Akane for a date, therefore a rival pool is introduced.",
+    "A kendo captain declares love for Akane at the gate, therefore Ranma is dragged into a fight he did not plan."
+   ],
+   "midpoint_turn": "The school gate fight begins and the captain learns Ranma lives in Akane's house.",
+   "b_part": [
+    "The captain challenges Ranma over Akane, therefore the fight is set as a school event.",
+    "Ranma insults Akane to win the argument and says she means nothing to him, therefore he hurts her without noticing.",
+    "Genma the panda knocks out the captain, therefore the winner is the worst possible person and Ranma's honor is empty.",
+    "Akane walks off angry and the captain vows revenge on the pigtailed boy, therefore the rivalry gets a name.",
+    "A teacher announces the engagement by mistake, therefore the whole class thinks they are a couple."
+   ],
+   "climax": "Ranma and the captain run through the building to settle it outside, and Ranma gets splashed by water on the way.",
+   "ending": "Ranma shouts in a rain of cold water on the last beat, so the viewer sees the curse come back.",
+   "c_part": null,
+   "next_hook": "Kuno has seen the water-changed Ranma, so next episode starts mid-chase."
+  },
+  "protagonist": {
+   "who": "Ranma",
+   "want": "To get through the day at school without a fight, then to keep his pride in one",
+   "obstacle": "Kuno's challenge, Akane's anger, his curse",
+   "how_the_want_is_shown": "He tries to leave the fight, is baited by an insult and answers with a boast."
+  },
+  "world_rule_exposition": "No new rule is taught; the episode adds two social rules (school dating gauntlet, Kuno's code) by showing a boy fight a line of boys at the gate.",
+  "tone": {
+   "comedy_devices": [
+    "comedic poetry from Kuno",
+    "misunderstood confession",
+    "panda slapstick",
+    "skeleton prop at the doctor"
+   ],
+   "dark_or_horror_devices": [
+    "bone-crushing violence played as comic"
+   ],
+   "shift_technique": "A romantic beat (the doctor) is cut with a violent gag in the next scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akane acts shy near the doctor",
+    "payoff": "She is made to look different at school where she fights the boys"
+   },
+   {
+    "setup": "Kuno declares his love by poem",
+    "payoff": "He is beaten by a panda, which is not the opponent he wanted"
+   },
+   {
+    "setup": "Ranma insults Akane to win a point",
+    "payoff": "Her anger drives the next scene and the cold shower ending"
+   }
+  ],
+  "sound_and_music_notes": "Not in the subtitles.",
+  "timing": {
+   "first_dialogue_s": 129.6,
+   "song_gaps": [],
+   "last_dialogue_s": 1310.8,
+   "n_lines": 242,
+   "lines_per_min": 12.3,
+   "longest_silence_s": 31.8,
+   "scene_count_est": 10,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "End the episode on the curse firing mid-chase, so the next one can open with the fallout.",
+   "Use a second adult (doctor) to show the heroine's soft side and make a later fight sting.",
+   "Let a rival's speech be the comic set piece, so the hero's reply can be a single blunt line."
+  ]
+ },
+ {
+  "series": "Ranma 1/2",
+  "year": 1989,
+  "genre_tags": [
+   "martial arts",
+   "romantic comedy",
+   "slapstick",
+   "gender-swap"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Ranma and the pigtailed girl (English title not verified)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FRanma+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; the first line at about 142 s continues the last scene of episode 2."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Kuno and Ranma continue the chase, therefore the episode opens mid-action as a continuation.",
+    "They crash into a pool and Ranma turns into a girl, therefore Kuno loses track of his rival.",
+    "Kuno sees the pigtailed girl and does not link her to Ranma, therefore he starts to chase a new love.",
+    "Ranma pours out hot water at the right moment to hide the secret, therefore the gag works as a close escape.",
+    "Kuno offers a date to the girl and Ranma refuses in a girl voice, therefore a triangle forms from a lie."
+   ],
+   "midpoint_turn": "Ranma goes home, where the family teases him about the day, so the plot moves from school to the house.",
+   "b_part": [
+    "Nabiki and the father tease the pair, therefore the engagement becomes a family joke.",
+    "The father and Ranma argue about the bath, therefore the house rules grow around the curse.",
+    "Ranma gets another taunt from Kuno and answers with a challenge, therefore a match is set.",
+    "At school the next day Ranma is told to treat it as training, therefore he takes it as a chance to win.",
+    "Kuno is announced as a rising fencing star and prepares his own wooden sword, therefore the finale has a deadline."
+   ],
+   "climax": "At the appointed hour Kuno arrives in full regalia and meets the pigtailed girl at the field.",
+   "ending": "Kuno tells the girl he loves her, which is the final line before the ending.",
+   "c_part": null,
+   "next_hook": "Kuno loves a girl who is the boy he hates."
+  },
+  "protagonist": {
+   "who": "Ranma",
+   "want": "To keep his curse secret and to beat Kuno",
+   "obstacle": "Water, Kuno's persistence, Akane's reproach",
+   "how_the_want_is_shown": "He hides in girl form and dodges, then bluffs a challenge."
+  },
+  "world_rule_exposition": "No exposition; the curse is used as a comedy device in a pool, and Kuno's blind spot is the new rule of the world.",
+  "tone": {
+   "comedy_devices": [
+    "dramatic irony (audience knows the girl is Ranma)",
+    "mock-heroic speeches",
+    "water gags"
+   ],
+   "dark_or_horror_devices": [
+    "none of note"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kuno cannot connect the boy and the girl",
+    "payoff": "He falls for the girl, so the final line is love for his rival"
+   },
+   {
+    "setup": "Ranma gets a time and place for the duel",
+    "payoff": "Kuno arrives with ceremony and the duel is a love scene"
+   },
+   {
+    "setup": "Hot water is a cure",
+    "payoff": "Ranma holds a kettle of it in a close escape"
+   }
+  ],
+  "sound_and_music_notes": "Not in the subtitles.",
+  "timing": {
+   "first_dialogue_s": 141.7,
+   "song_gaps": [],
+   "last_dialogue_s": 1304.9,
+   "n_lines": 179,
+   "lines_per_min": 9.2,
+   "longest_silence_s": 44.3,
+   "scene_count_est": 11,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough. This episode has fewer lines per minute and more physical business."
+  },
+  "borrowable": [
+   "Let dramatic irony carry a whole episode: the audience knows, one character does not, and the end is his declaration.",
+   "Open an episode in the exact place the last one ended so serial viewers get no recap.",
+   "Use a ticking clock (an appointed hour) to give a loose farce a spine."
+  ]
+ },
+ {
+  "series": "Dr. Slump & Arale-chan",
+  "year": 1981,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi",
+   "slice of life",
+   "parody"
+  ],
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "Arale-chan arrives (English title not verified)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDr.+Slump+%26+Arale-chan%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Only an episode title card, then about 71 s with no dialogue (probably the opening song)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Senbei the inventor builds a girl robot, starting with the head, which will not stop babbling, therefore the heroine is introduced as a gag object.",
+    "He tests faces and body, but she cannot fly and her eyes are bad, therefore he fixes her one fault at a time in a comic series.",
+    "He dresses her and shows her to the town, therefore he can get a bit of the neighbors' reaction and his own vanity.",
+    "A doctor friend and a cop meet her, therefore her missing details (no nostrils) are teased as a joke about robots.",
+    "She flips a car with no effort on the way home, therefore her strength is set before school."
+   ],
+   "midpoint_turn": "Morning comes and the plot moves from the workshop to her first day at school.",
+   "b_part": [
+    "She goes to the principal and is introduced to the class by a teacher who is made nervous by her, therefore the school is the new stage.",
+    "She greets everyone in her own odd way and takes lessons literally, therefore every class is a gag about her logic.",
+    "A classmate follows her out and the pair are found by a gang of bigger kids, therefore a friend is made and tested.",
+    "Arale shrugs off the gang by being stronger, therefore the town sees her power once more.",
+    "The police arrive and the inventor has to explain, therefore the episode ends in a chase."
+   ],
+   "climax": "The gang is sent flying and the police arrive at the wrong moment.",
+   "ending": "Senbei sees the trouble and calls for Arale as the story ends.",
+   "c_part": "After the ending song a short tag with Arale and the inventor, a closing sign-off.",
+   "next_hook": "Arale is out in the world and will cause more trouble."
+  },
+  "protagonist": {
+   "who": "Dr. Senbei Norimaki (the inventor) and his creation Arale",
+   "want": "Senbei wants a girl, a pretty one, and some glory; Arale wants to play",
+   "obstacle": "His inability to design to plan, her strength and naivety",
+   "how_the_want_is_shown": "He builds, tests and shows her off; she runs outside and plays."
+  },
+  "world_rule_exposition": "The rule (she is a robot in a town that ignores it) is shown by gags: no nostrils, no pain, casual car flipping, and the town's polite shock.",
+  "tone": {
+   "comedy_devices": [
+    "innocent literalism",
+    "bodily gags",
+    "parody (a hero-show reference)",
+    "catchphrase greeting"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She is built too strong",
+    "payoff": "She flips a car and beats a gang"
+   },
+   {
+    "setup": "She has odd details such as no nostrils",
+    "payoff": "They mark her as a robot to the doctor"
+   },
+   {
+    "setup": "Her first morning as a student",
+    "payoff": "Every class becomes a gag about her literal mind"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a catchphrase greeting and farewell used as bookends; the opening song comes first.",
+  "timing": {
+   "first_dialogue_s": 71.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 71
+    },
+    {
+     "start_s": 1303,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1415.2,
+   "n_lines": 321,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 22.5,
+   "scene_count_est": 12,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Introduce the lead by building her on screen, so each flaw is a gag and a rule.",
+   "Use a greeting and a farewell catchphrase as bookends.",
+   "End with a tag after the ending song so the last laugh is separate from the plot."
+  ]
+ },
+ {
+  "series": "Dr. Slump & Arale-chan",
+  "year": 1981,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi",
+   "slice of life",
+   "parody"
+  ],
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Clubs and the see-through glasses (English title not verified)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDr.+Slump+%26+Arale-chan%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; about 71 s without dialogue at the start (opening song)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Arale gets ready for school and is told to join a club, therefore the school club fair becomes the arena.",
+    "Each club presents itself, therefore a run of fast parody sketches shows different sports and hobbies.",
+    "Arale tries the track team and breaks the rules of physics, therefore the sports club panics.",
+    "She wins by doing something wrong in a literal way, therefore the club gag is a payoff for her logic.",
+    "She goes home and the story hands the plot to Senbei."
+   ],
+   "midpoint_turn": "The school segment ends and the inventor's own wish takes over at home.",
+   "b_part": [
+    "Senbei complains that no girl will let him see her, therefore he plans to cheat with science.",
+    "He builds a pair of glasses that see through clothes, therefore a fast comic gadget is born.",
+    "He and Arale go into town and watch a woman in secret, therefore the gag plays as a stakeout.",
+    "The woman notices and the plan fails, therefore he is caught.",
+    "He sees a tiny reveal only, a belly button, therefore the gag ends in a small payoff."
+   ],
+   "climax": "He is caught in the act by the woman and punished.",
+   "ending": "The last beat is a small embarrassed reaction about what he did see, then the ending song.",
+   "c_part": "A short next-episode preview after the ending song.",
+   "next_hook": "Next time: a time-travel adventure and a second tale about an egg."
+  },
+  "protagonist": {
+   "who": "Senbei Norimaki and Arale",
+   "want": "Senbei wants to see women; Arale wants a club to play in",
+   "obstacle": "Shame, rules, Arale's strength",
+   "how_the_want_is_shown": "Senbei builds a gadget and sneaks around; Arale runs the track."
+  },
+  "world_rule_exposition": "The school and the town accept anything as normal, which is the rule: absurd actions are met with plain replies.",
+  "tone": {
+   "comedy_devices": [
+    "fast sketch montage",
+    "literal reading",
+    "lecherous inventor gags (adults only)",
+    "title-card parody"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Arale must pick a club",
+    "payoff": "She wrecks the track team by being literal"
+   },
+   {
+    "setup": "Senbei says he lacks a girl's view",
+    "payoff": "He builds the glasses that cannot give it to him"
+   },
+   {
+    "setup": "A town stakeout begins",
+    "payoff": "It ends with a tiny reveal and a slap"
+   }
+  ],
+  "sound_and_music_notes": "The next-episode preview is spoken; subtitles show a narrator.",
+  "timing": {
+   "first_dialogue_s": 71.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 71
+    },
+    {
+     "start_s": 1312,
+     "length_s": 81
+    }
+   ],
+   "last_dialogue_s": 1416.9,
+   "n_lines": 290,
+   "lines_per_min": 13.8,
+   "longest_silence_s": 37.7,
+   "scene_count_est": 11,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Make an episode from two short gag stories joined by one turn at the eyecatch.",
+   "Parody the structure: a fast roll-call of clubs lets one punchline per club.",
+   "Keep the end preview as a tiny voiced sketch."
+  ]
+ },
+ {
+  "series": "Dr. Slump & Arale-chan",
+  "year": 1981,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi",
+   "slice of life",
+   "parody"
+  ],
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "The Time Slipper adventure / What Egg? (from the preview text)",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDr.+Slump+%26+Arale-chan%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "memory",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown; no source for this episode."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The episode is announced in the previous episode's preview as a time-travel tale with the inventor, therefore it starts from a gadget (unverified).",
+    "A gadget is shown and used by the inventor and Arale (unverified).",
+    "Something goes wrong with the trip, therefore they land somewhere comic (unverified)."
+   ],
+   "midpoint_turn": "Unknown; the preview shows two titled stories, so the turn is probably a second segment.",
+   "b_part": [
+    "A second short story about an egg begins (unverified).",
+    "Arale's literal logic breaks the story (unverified).",
+    "The town reacts with plain shock (unverified)."
+   ],
+   "climax": "Unknown.",
+   "ending": "Unknown.",
+   "c_part": "Unknown.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Senbei and Arale",
+   "want": "Unknown",
+   "obstacle": "Unknown",
+   "how_the_want_is_shown": "Unknown"
+  },
+  "world_rule_exposition": "Unknown; not checked. This card is a placeholder: the only grounded fact is the two story titles named in the preview that ends episode 2.",
+  "tone": {
+   "comedy_devices": [
+    "two short stories in one episode, as the preview lists"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file found for this episode and the encyclopedia API refused (429)."
+  },
+  "borrowable": [
+   "An episode can be two short titled stories, and the preview of the last episode names both."
+  ]
+ },
+ {
+  "series": "Slayers",
+  "year": 1995,
+  "genre_tags": [
+   "fantasy",
+   "comedy",
+   "adventure"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "Angry Lina's Furious Dragon Slave!",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSlayers%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 11,
+    "what_it_does": "A short voiced hook sets the heroine's tagline and style before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Lina has raided a bandit gang's loot and is followed by its members, therefore she meets them on the road.",
+    "She is faster and smarter than the gang and wins with magic, therefore her power is set up in one fight.",
+    "A swordsman offers to help a girl in danger, but she is the stronger one, therefore the comic duo is formed from a mistake.",
+    "A village mixes her up with a dragon-slayer and she haggles over the price, therefore money is her motive and a joke.",
+    "They learn the real danger is a pet dragon bought at a festival, therefore the threat is smaller and funnier than the fear."
+   ],
+   "midpoint_turn": "The villagers, not the dragon, are the problem: the fee and the target change.",
+   "b_part": [
+    "Lina decides to do the job anyway, therefore the fight is planned.",
+    "The swordsman takes the dragon's blows and is thrown around, therefore he gets a comic role.",
+    "Lina chants her big spell, therefore a dramatic and loud effect is saved for the end.",
+    "The spell lands and is far too big for the job, therefore it wrecks the surroundings.",
+    "The villagers refuse to pay for the damage, therefore Lina is cheated of the reward."
+   ],
+   "climax": "She casts the great spell and it does more harm than the dragon did.",
+   "ending": "Lina and the swordsman flee the angry villagers without payment.",
+   "c_part": "After the ending song a short address to the viewer by the heroine as a tag.",
+   "next_hook": "Lina has a new partner and no money."
+  },
+  "protagonist": {
+   "who": "Lina Inverse, a young sorceress",
+   "want": "Money and loot, and to be recognised as great",
+   "obstacle": "Her own overkill and a partner who is useless in chat",
+   "how_the_want_is_shown": "She haggles, steals from thieves and eats a huge meal."
+  },
+  "world_rule_exposition": "Magic is shown by chanting before use and by her loud name and titles; her partner asks naive questions that make other people explain.",
+  "tone": {
+   "comedy_devices": [
+    "greed gags",
+    "size mocking (her chest)",
+    "super-deformed reactions",
+    "overkill"
+   ],
+   "dark_or_horror_devices": [
+    "bandits are killed with a big spell",
+    "a black dragon in the rumour"
+   ],
+   "shift_technique": "The danger is built in rumour and then deflated into a pet-sized problem."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Lina boasts of her greatest spell",
+    "payoff": "It wrecks the village she is paid to save"
+   },
+   {
+    "setup": "The village talks of a black dragon",
+    "payoff": "The real dragon is a pet bought at a festival"
+   },
+   {
+    "setup": "She bargains for a fee",
+    "payoff": "She leaves unpaid"
+   }
+  ],
+  "sound_and_music_notes": "A spoken hook before the opening song; chanted spell text as a recurring sound; spoken tag after the ending.",
+  "timing": {
+   "first_dialogue_s": 2.1,
+   "song_gaps": [
+    {
+     "start_s": 13,
+     "length_s": 103
+    },
+    {
+     "start_s": 1242,
+     "length_s": 89
+    }
+   ],
+   "last_dialogue_s": 1344.0,
+   "n_lines": 281,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 36.0,
+   "scene_count_est": 9,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Use a 10-second avant that is only the heroine's voice and tagline, then cut to the opening song.",
+   "Let the big weapon be seen only in the last third, and make its result the joke.",
+   "Send the heroine out of the end with money unresolved so the next episode starts on need."
+  ]
+ },
+ {
+  "series": "Slayers",
+  "year": 1995,
+  "genre_tags": [
+   "fantasy",
+   "comedy",
+   "adventure"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Bad! Mummy Men Aren't My Type!",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSlayers%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 17,
+    "what_it_does": "A voiced recap of the last episode's ending and a tease of this one before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Lina reaches a town with a stolen magical item and decides to sell it, therefore she starts a business as a shop owner.",
+    "She casts to turn rough stones into charms, therefore the shop sells a fake bargain.",
+    "A strange bandaged man attacks, therefore the item is sought by someone strong.",
+    "He cannot be put down by normal strength, therefore the heroes have to use a trick.",
+    "She puts him to sleep with her own spell and the pair argue about the item, therefore they learn it is a key to something."
+   ],
+   "midpoint_turn": "The attacker is not the only one: the survivors of the gang also want her, so the item is the plot.",
+   "b_part": [
+    "The two travel to the next village and argue about what to do with the man, therefore the team's roles are set.",
+    "A nasty fight with the gang's survivors, therefore the item is again used as a lure.",
+    "She wins the fight with a small spell, therefore the next episode's villain becomes visible.",
+    "A third party asks for the item in a polite tone, therefore the threat is now a business offer.",
+    "She refuses, therefore the episode ends in a standoff."
+   ],
+   "climax": "A fast fight in the village where the bandaged men and the gang meet her.",
+   "ending": "A message that the item is wanted by someone else, then a title card saying to be continued.",
+   "c_part": "A short tag after the ending song where the heroine speaks to the viewer.",
+   "next_hook": "Who wants the item, and why?"
+  },
+  "protagonist": {
+   "who": "Lina",
+   "want": "A quick profit from a stolen item",
+   "obstacle": "Its owner sends hired men; her partner",
+   "how_the_want_is_shown": "She sets up a stall, talks up the price and casts a spell to improve the goods."
+  },
+  "world_rule_exposition": "The shop scene teaches magic's rules by use: Lina chants and ties spells to objects, and a partner asks what she is doing.",
+  "tone": {
+   "comedy_devices": [
+    "greed",
+    "fake sales talk",
+    "the bandaged men's slow walk",
+    "partner's stupidity"
+   ],
+   "dark_or_horror_devices": [
+    "mummy-like attackers who cannot feel pain"
+   ],
+   "shift_technique": "A comic shop scene is cut by an eerie, quiet attacker."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She steals from thieves and says it is fair",
+    "payoff": "The thieves and their boss come for it"
+   },
+   {
+    "setup": "The mummy man cannot be hurt",
+    "payoff": "A sleep spell solves it, not strength"
+   },
+   {
+    "setup": "The item is not explained",
+    "payoff": "The ending says it is a key"
+   }
+  ],
+  "sound_and_music_notes": "Chanted spell lines recur; the recap is voiced.",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 19,
+     "length_s": 81
+    },
+    {
+     "start_s": 1247,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1343.5,
+   "n_lines": 257,
+   "lines_per_min": 13.1,
+   "longest_silence_s": 31.5,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Open with a recap in the heroine's voice that doubles as a gag, so the avant earns its place.",
+   "Use a small business scene to show the magic system by action.",
+   "End on to-be-continued and a villain's message, not a fight."
+  ]
+ },
+ {
+  "series": "Slayers",
+  "year": 1995,
+  "genre_tags": [
+   "fantasy",
+   "comedy",
+   "adventure"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Crash! Red and White and Suspicious All Over!",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSlayers%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 11,
+    "what_it_does": "Another short voiced recap before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A polite stranger asks to buy the item rather than steal it, therefore the threat turns into negotiation.",
+    "Lina names an absurd price and the partner is surprised, therefore haggling becomes the scene.",
+    "The buyer's offer is half and she mocks him, therefore he leaves and warns of tomorrow.",
+    "The pair debate what the item is, therefore the key to something is stressed.",
+    "They guess it is also a beacon, therefore they need to leave at once."
+   ],
+   "midpoint_turn": "They are tracked and attacked at night by the buyer's men.",
+   "b_part": [
+    "The partner carries Lina when she is weak, therefore a comic carry gag sets the pair's bond.",
+    "A direct hit from her spell does little, therefore they run again.",
+    "A mysterious ally appears and fixes the fight, therefore they meet the Red Priest.",
+    "He says the buyer wants the key to revive something, therefore the stakes jump.",
+    "She decides to keep the key, therefore the villain's side will attack again."
+   ],
+   "climax": "The Red Priest's arrival turns the night skirmish.",
+   "ending": "Lina asks who the buyer really is.",
+   "c_part": "A short tag after the ending song where the heroine speaks to the viewer.",
+   "next_hook": "A named villain wants the key."
+  },
+  "protagonist": {
+   "who": "Lina",
+   "want": "To get paid well for the key or at least to keep it",
+   "obstacle": "Superior forces and her partner's lack of sense",
+   "how_the_want_is_shown": "Price haggling, then flight."
+  },
+  "world_rule_exposition": "A new character explains the lore as he saves the pair; the exposition is bought by his arrival, not by a stop.",
+  "tone": {
+   "comedy_devices": [
+    "price haggling",
+    "carry gag",
+    "a villain's polite manners"
+   ],
+   "dark_or_horror_devices": [
+    "night attack by hired men",
+    "reference to reviving something"
+   ],
+   "shift_technique": "A comic haggle becomes a night chase."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The key is wanted",
+    "payoff": "A named priest says why"
+   },
+   {
+    "setup": "Lina is sure her spell is enough",
+    "payoff": "It is not"
+   },
+   {
+    "setup": "The buyer promises to wait until morning",
+    "payoff": "His men attack in the night"
+   }
+  ],
+  "sound_and_music_notes": "Spoken recap; chanted spell.",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 13,
+     "length_s": 83
+    },
+    {
+     "start_s": 1251,
+     "length_s": 80
+    }
+   ],
+   "last_dialogue_s": 1344.0,
+   "n_lines": 321,
+   "lines_per_min": 16.3,
+   "longest_silence_s": 20.1,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Let the villain's first scene be a polite offer, so the comedy and the threat live in one conversation.",
+   "Reveal a helper with the lore in the middle of an escape instead of a pause.",
+   "End the episode on a question about who is behind it, not an answer."
+  ]
+ },
+ {
+  "series": "Trigun",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "action comedy",
+   "drama"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "The $$60,000,000,000 Man",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTrigun%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The first spoken line comes about 106 s in; the opening song probably fills the start. A silent cold open cannot be ruled out."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Two insurance clerks hear that a wanted man has wrecked a city, therefore they are sent to find him and limit the loss.",
+    "Townspeople describe him as a storm in human form, therefore his legend is built before he is seen.",
+    "They meet a goofy blond man at a stand and do not link him to the legend, therefore the audience sees the gap between rumour and the man.",
+    "A bounty hunter threatens a family and the goofy man tries to talk him down, therefore his kindness and his skill are both hinted at.",
+    "The clerks later see his face on a poster, therefore they realise the clown is the man they seek."
+   ],
+   "midpoint_turn": "The clerks learn the clown is the wanted man, therefore their job turns from a search into an escort.",
+   "b_part": [
+    "A sudden attack on the town rises and the whole place panics, therefore the legend becomes visible.",
+    "The man dodges and avoids killing, therefore he is shown as peaceful even when attacked.",
+    "The clerks look for a safe place and pay to rent a car, therefore the damage claim is the running joke.",
+    "A chase and an explosion bring the town to the edge, therefore the cost mounts.",
+    "A reveal that nobody was killed ends the chase, therefore the legend's cruelty is undone."
+   ],
+   "climax": "The man's trick-shot defeats the attackers without a death.",
+   "ending": "A tag from the townspeople that nobody died.",
+   "c_part": null,
+   "next_hook": "The clerks decide to follow him."
+  },
+  "protagonist": {
+   "who": "Vash the Stampede (seen first through two insurance clerks)",
+   "want": "To live quietly and eat donuts without killing anyone",
+   "obstacle": "His bounty and the world that believes the rumours",
+   "how_the_want_is_shown": "He begs for donuts, plays dumb and shoots to disarm."
+  },
+  "world_rule_exposition": "Rules about the bounty system and the damage insurance are shown by the clerks' job and their paperwork talk, not a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "slapstick",
+    "donut gag",
+    "wrong-man misidentification",
+    "insurance jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a town in panic",
+    "the weight of the 60-billion bounty"
+   ],
+   "shift_technique": "A goofy scene is cut by an exact, cold action beat and then back to the gag."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The legend is of a ruthless killer",
+    "payoff": "The goof is the killer by name and he never kills"
+   },
+   {
+    "setup": "The clerks say they come on business",
+    "payoff": "The business is claim limitation"
+   },
+   {
+    "setup": "Rumour says a city died",
+    "payoff": "Last line says nobody did"
+   }
+  ],
+  "sound_and_music_notes": "Not covered by the subtitles; the opening song comes first.",
+  "timing": {
+   "first_dialogue_s": 106.3,
+   "song_gaps": [],
+   "last_dialogue_s": 1345.7,
+   "n_lines": 289,
+   "lines_per_min": 14.0,
+   "longest_silence_s": 51.5,
+   "scene_count_est": 10,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough. The 51 s silence is likely the eyecatch or an action stretch."
+  },
+  "borrowable": [
+   "Show the legend through rumour for the first third, then reveal the real person as the opposite.",
+   "Turn the first reveal into the midpoint, so the second half is about what the clerks do now.",
+   "End on a plain fact that undoes the legend's worst claim."
+  ]
+ },
+ {
+  "series": "Trigun",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "action comedy",
+   "drama"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Truth of Mistake",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTrigun%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First line about 99 s in; the opening song probably before."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The clerks track Vash to a dried-up town, therefore the setting is a drought.",
+    "They learn a rich man has hired a bodyguard, therefore Vash may be hiding in plain sight.",
+    "A woman meets the clerks as a worried girl in a big house, therefore the new cast is a family.",
+    "The bodyguard turns out to be Vash, who is playing a clown, therefore the clerks watch him and he watches them.",
+    "They set up house to guard the family, therefore a household comedy begins."
+   ],
+   "midpoint_turn": "The bodyguard is accused of peeping at the daughter and the house turns on him.",
+   "b_part": [
+    "The daughter tells the clerks she longs to travel alone, therefore the real wish is shown.",
+    "A rumour that the bodyguard is Vash spreads, therefore an attack is likely.",
+    "A man arrives to attack, therefore the household must defend itself.",
+    "By a string of luck the dam overflows and the attackers are washed away, therefore the day is saved by accident.",
+    "The clerks say the bodyguard was just lucky, therefore his skill stays hidden."
+   ],
+   "climax": "The attack and the flood, which hits all at once by chance.",
+   "ending": "The clerk is told not to take it to heart, and Vash gets credit he does not want.",
+   "c_part": null,
+   "next_hook": "The clerks keep following Vash."
+  },
+  "protagonist": {
+   "who": "Vash",
+   "want": "To be left alone in a place with water and no killing",
+   "obstacle": "Bounty, rumour, his own clumsiness",
+   "how_the_want_is_shown": "He fakes bodyguard work with clown moves."
+  },
+  "world_rule_exposition": "The planet's lack of water is taught through the dry town and a rich man's use of a dam, not a talk.",
+  "tone": {
+   "comedy_devices": [
+    "fake bodyguard",
+    "slapstick luck",
+    "clerks' wrong guesses"
+   ],
+   "dark_or_horror_devices": [
+    "the drought",
+    "a bounty on a man's head"
+   ],
+   "shift_technique": "Daughter's quiet wish is placed between gags."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The rich man hires an ace bodyguard",
+    "payoff": "The ace is the most wanted man, and he saves them by luck"
+   },
+   {
+    "setup": "The daughter wants to travel",
+    "payoff": "She says she will someday, a seed for later"
+   },
+   {
+    "setup": "The dam is mentioned in passing",
+    "payoff": "It overflows in the climax"
+   }
+  ],
+  "sound_and_music_notes": "Not covered by the subtitles.",
+  "timing": {
+   "first_dialogue_s": 98.7,
+   "song_gaps": [],
+   "last_dialogue_s": 1350.9,
+   "n_lines": 316,
+   "lines_per_min": 15.1,
+   "longest_silence_s": 34.1,
+   "scene_count_est": 9,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Let the hero hide in the story as a role (bodyguard), so the gag and the plot are one.",
+   "Plant the natural disaster (dam) in dialogue and fire it in the climax.",
+   "Put one quiet wish scene in the middle of a farce to give the ending weight."
+  ]
+ },
+ {
+  "series": "Trigun",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "action comedy",
+   "drama"
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Peace Maker",
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTrigun%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First line at about 112 s; the opening song probably before."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A small-town bar talks about the outlaw, therefore the audience hears how people think of him.",
+    "The clerks find a lead and look into the bar, therefore they close in.",
+    "A gunman bullies a woman and Vash steps in with talk, therefore his creed is shown in action.",
+    "The clerks watch him calm the room, therefore they doubt the legend.",
+    "A night patrol and the story of a gunsmith, therefore the theme of guns is set."
+   ],
+   "midpoint_turn": "The story of a gunsmith who made guns and watched them used, which shifts the tone from comedy to weight.",
+   "b_part": [
+    "A hostage threat appears, therefore the trio must act.",
+    "The clerks try plans for hostage rescue and fail, therefore Vash must use his own.",
+    "He takes the place of the hostage, therefore he shows his creed again.",
+    "A close duel ends with a trick, therefore skill is shown.",
+    "The clerks write up the day and are left unsure what he is, therefore the theme closes."
+   ],
+   "climax": "Vash disarms the gunmen without killing.",
+   "ending": "The clerks drop their report and the town thanks Vash.",
+   "c_part": null,
+   "next_hook": "The clerks follow him again."
+  },
+  "protagonist": {
+   "who": "Vash",
+   "want": "To end a fight without killing",
+   "obstacle": "Armed men and a hostage",
+   "how_the_want_is_shown": "He trades himself for a hostage and shoots only the gun."
+  },
+  "world_rule_exposition": "The gun-culture of the world is told by a barman's story and a legend, then tested in a standoff.",
+  "tone": {
+   "comedy_devices": [
+    "clerks' plans",
+    "drunk bar scenes",
+    "donut jokes"
+   ],
+   "dark_or_horror_devices": [
+    "hostage",
+    "a gunsmith's regret"
+   ],
+   "shift_technique": "A long bar comedy leads into a quiet story that changes the tone for the last third."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Vash's creed is stated in a quiet moment",
+    "payoff": "He acts on it with a hostage"
+   },
+   {
+    "setup": "The clerks' checklist of plans",
+    "payoff": "None work; Vash improvises"
+   },
+   {
+    "setup": "A gunsmith legend",
+    "payoff": "Vash's own gun is read in its light"
+   }
+  ],
+  "sound_and_music_notes": "Not covered by the subtitles. This card is a partial read (about one fifth of the lines sampled).",
+  "timing": {
+   "first_dialogue_s": 112.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1342.7,
+   "n_lines": 290,
+   "lines_per_min": 14.1,
+   "longest_silence_s": 23.1,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue gaps over 12 s plus place changes read from the line content; rough."
+  },
+  "borrowable": [
+   "Put one still story in the middle of a comic episode to turn the last third.",
+   "Show a creed in a small deed before the big test.",
+   "Let comic plans fail so the hero's plan feels earned."
+  ]
+ }
+]

@@ -1,0 +1,1327 @@
+[
+ {
+  "series": "Mob Psycho 100",
+  "episode": 1,
+  "title": "Self-Proclaimed Psychic: Arataka Reigen ~And Mob~",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mob%20Psycho%20100/%5BSFEO-Raws%5D%20Mob%20Psycho%20100%20%28BD%201080P%20x264%20FLACx2%29.zip (episode 01 .ass, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Mob_Psycho_100_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 375,
+    "what_it_does": "Long cold open (first subtitle line at about 100 s, OP song at about 474 s): a fake exorcist sells tiered price packages to a client, his salt tricks fail on a real ghost, and only then does he phone his middle-school helper; a narrator caption names the boy as the story's lead."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song, the boss pays the boy and lectures him on controlling his power, therefore we learn the boy is the real power and the boss is the front.",
+    "A text counter shows the boy's Explosion progress at 22 percent, so the family-dinner and spoon-bending scenes carry a hidden clock.",
+    "At school the boy is ordinary and tuned out, but a phone call pulls him away, therefore the day job is the real life.",
+    "The boss briefs him on a famous haunted tunnel with a mass-death backstory, so the stakes rise from salt gags to real danger.",
+    "They enter the tunnel with the boss leading from behind the boy's shoulder."
+   ],
+   "midpoint_turn": "Around the tunnel entrance the show stops being a fraud comedy and becomes a haunted-place mission; the boss's patter now covers for a boy who senses things he cannot.",
+   "b_part": [
+    "The boy senses auras the boss cannot, they are surrounded, and the boss sends him against the small fry while claiming mastery.",
+    "A heel-wrestler-looking ghost, the gang boss, claims the tunnel, but the boss's salt punch fails and the ghost is almost pitiable, therefore the fight turns into listening.",
+    "The dead gang says a much bigger spirit sends them out to scare people, but the boss refuses to believe them.",
+    "The boy walks off alone toward the real danger while the boss calls after him in vain.",
+    "Dialogue stops for about half a minute while he is out of sight."
+   ],
+   "climax": "The boy handles the true spirit off-screen in a long dialogue-free stretch and walks back unharmed, telling the dead gang's boss that it was not very strong.",
+   "ending": "The gang cheers and departs for the next world, the boss avoids saying he did nothing, and the pair end at a ramen counter with the Explosion counter creeping from 25 to 27 percent.",
+   "c_part": "Short next-episode narration and title card over the last frames (about 1436 to 1448 s in the file).",
+   "next_hook": "A group of telepaths appears and the boy begins to wonder about his own youth."
+  },
+  "protagonist": {
+   "who": "Shigeo Kageyama, called Mob, a middle-schooler with overwhelming psychic power, with his con-man boss Reigen as co-lead.",
+   "want": "To do his part-time job well and stay calm and ordinary.",
+   "obstacle": "His power is tied to a bottled-up emotion meter, and his boss both uses him and takes the credit.",
+   "how_the_want_is_shown": "He answers every call at once, bends spoons without thinking, accepts a small pay, and the on-screen Explosion counter shows what he is holding in."
+  },
+  "world_rule_exposition": "Rules come from a fraud's sales patter (price tiers, special-move captions) while the true rule, that the boy's power is real and emotion-linked, is only shown by a counter and by what he does off-screen.",
+  "tone": {
+   "comedy_devices": [
+    "on-screen captions naming and pricing the boss's special moves",
+    "ghosts with silly or sad backstories (a banana peel)",
+    "the boss's overconfident patter against what happens",
+    "repeated bit of the client doubting the boss and his own failures"
+   ],
+   "dark_or_horror_devices": [
+    "a tunnel with a mass-death history",
+    "an unseen strong spirit",
+    "a rising Explosion percentage counter"
+   ],
+   "shift_technique": "Gag-heavy scene, then a sudden quiet stretch with almost no lines when the boy walks into the dark, then straight back to banter at the bus stop and ramen."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Boss says he will leave the small fry to the boy and claims he can handle the big ones.",
+    "payoff": "He does nothing in the tunnel and the boy handles the real spirit; the boss covers by recalling what he said."
+   },
+   {
+    "setup": "A tunnel briefing stresses a huge old accident and a powerful presence.",
+    "payoff": "The gang ghosts turn out to be victims of a banana peel, and the real threat is a separate older spirit."
+   },
+   {
+    "setup": "Explosion counter first appears at 22 percent.",
+    "payoff": "It ends the episode at 27 percent, so every day adds pressure."
+   },
+   {
+    "setup": "Salt is introduced as a joke weapon with a brand-name gag.",
+    "payoff": "Salt fails twice against real ghosts, so the boy must be called."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show a stretch of about 30 s with no dialogue at the climax and a 90 s opening-song gap around 8:00 of the file; captions carry the running gags.",
+  "timing": {
+   "first_dialogue_s": 100.3,
+   "song_gaps": [
+    {
+     "start_s": 474.1,
+     "length_s": 90.8
+    }
+   ],
+   "last_dialogue_s": 1430,
+   "n_lines": 437,
+   "lines_per_min": 21.2,
+   "longest_silence_s": 30,
+   "scene_count_est": 14,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Open on the fraud's comedy before the real power appears, and bring the true lead in with a single caption beat.",
+   "Put the real climax off-screen in a silent stretch and cut back to a mundane meal.",
+   "Use a visible counter (percent, price, meter) as a clock that crosses episodes."
+  ]
+ },
+ {
+  "series": "Mob Psycho 100",
+  "episode": 2,
+  "title": "Doubts about Youth ~The Telepathy Club Appears~",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural comedy",
+   "school",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mob%20Psycho%20100/%5BSFEO-Raws%5D%20Mob%20Psycho%20100%20%28BD%201080P%20x264%20FLACx2%29.zip (episode 02 .ass, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Mob_Psycho_100_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 60,
+    "what_it_does": "A narrator frames adolescence as the great spending of time, then shows the boy spending it on a paid job; the boss runs a curse-removal con that is really a massage, and the gag ends right before the OP."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The boss's shoulder-massage scam works, and the boy asks if a part-time job at this age is really right, therefore the theme of wanting something is put plainly.",
+    "The boss argues for the go-home club, then a failing Telepathy Club loses a member and the student council threatens to close it unless a new member arrives by Friday.",
+    "The club fails to recruit anyone, so a rejected-everywhere montage ends with their last hope: the boy.",
+    "They corner him, the boss and the club president argue over the boy by phone, and he says he will think it over.",
+    "He agrees to the boss's job first, therefore the boy is dragged between two adults."
+   ],
+   "midpoint_turn": "A cross-dressing infiltration of an all-girls school for the boss's job pushes the episode from school comedy into a ghost job.",
+   "b_part": [
+    "The boss is caught at the gate, so the boy goes on alone and meets two student clients.",
+    "He senses a poltergeist, traps it in the gym, and it takes a girl hostage.",
+    "He defeats it and the ghost, a lonely boy, asks if he lives each day fully, therefore the earlier question lands.",
+    "Back at school the student council vice-president arrives early to hand the room to a new club and quizzes him about why he would join.",
+    "The question makes him think about what he wants, and a flashback shows his first love and his rival."
+   ],
+   "climax": "The boy answers that he wants to live every day to the fullest and chooses a third option, the Body Improvement Club, over the Telepathy Club.",
+   "ending": "His club form is stamped, the counter reads 40 percent, and he looks small and determined.",
+   "c_part": null,
+   "next_hook": "Joining a club with the Telepathy Club in the same room, and the counter at 40 percent."
+  },
+  "protagonist": {
+   "who": "Shigeo Kageyama, Mob.",
+   "want": "To change himself and get close to his first love, though he cannot yet say it.",
+   "obstacle": "He is pulled by two adults and by a lack of any direction.",
+   "how_the_want_is_shown": "He keeps the promise to the boss, stays polite to the club, and silently hesitates over signing; a flashback of a boy who made frogs float for a girl shows the want."
+  },
+  "world_rule_exposition": "No new rule lessons; the episode reuses the first one (boy as real power, boss as front) and teaches the school's politics (club count, room, budget) through a deadline spoken by an antagonist.",
+  "tone": {
+   "comedy_devices": [
+    "a repeated rejection line in a recruiting montage",
+    "cross-dressing disguise",
+    "phone tug-of-war between the boss and a club girl",
+    "absurd ghost, a hostage taker who smells a girl's hair"
+   ],
+   "dark_or_horror_devices": [
+    "a lonely dead boy",
+    "the boy's bottled emotion counter"
+   ],
+   "shift_technique": "Comic bickering shifts to a sincere question from a ghost and then the vice-president, so the joke lands as theme."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Telepathy Club must find a fifth member by Friday.",
+    "payoff": "The vice-president arrives with a replacement club, and the boy picks another club entirely."
+   },
+   {
+    "setup": "The boss says the go-home club is the winning path.",
+    "payoff": "The boy hears that same question again and chooses to do something."
+   },
+   {
+    "setup": "The boy says he must keep his promise to the boss first.",
+    "payoff": "He leaves the club girls mid-sentence to go to the ghost job."
+   },
+   {
+    "setup": "The ghost asks if he lives each day to the fullest.",
+    "payoff": "He repeats the idea to the vice-president and signs up."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a short cold open (about 60 s) then a 90 s song gap; the on-screen counter runs through its own quick burst (30 to 35 percent) as a gag.",
+  "timing": {
+   "first_dialogue_s": 1.4,
+   "song_gaps": [
+    {
+     "start_s": 60.1,
+     "length_s": 90.9
+    }
+   ],
+   "last_dialogue_s": 1324,
+   "n_lines": 460,
+   "lines_per_min": 22.4,
+   "longest_silence_s": 22,
+   "scene_count_est": 16,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "End a comic episode on a decision the lead makes for a private reason, shown by a short flashback.",
+   "Use a ghost's single sincere question as the hinge of the theme.",
+   "Let two adults fight over the lead on the phone while he stands between them."
+  ]
+ },
+ {
+  "series": "Mob Psycho 100",
+  "episode": 3,
+  "title": "An Invitation to a Meeting ~Simply Put, I Just Want to be Popular~",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural comedy",
+   "cult satire",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mob%20Psycho%20100/%5BSFEO-Raws%5D%20Mob%20Psycho%20100%20%28BD%201080P%20x264%20FLACx2%29.zip (episode 03 .ass, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Mob_Psycho_100_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 40,
+    "what_it_does": "A chant-and-training gag: the boy trains with his new club, hits 0 percent stamina and collapses; title card at about 131 s after the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "In the club room the Telepathy Club president says her dream is alien contact, so the boy's power is brought up and the club's silly mission becomes personal.",
+    "He admits he wants to be popular but really wants to be near his crush, and the other club members tell him muscle will not do it.",
+    "A smiling-masked woman picks him out on his way home and offers a meeting that will make him popular.",
+    "He follows, only to find a masked cult called (LOL) led by a man who forces laughter.",
+    "A schoolmate reporter has snuck in and is cornered."
+   ],
+   "midpoint_turn": "The cult leader asks the boy to join the staring game and the story changes from satire of cult recruiting to a contest in which the boy must not laugh.",
+   "b_part": [
+    "The leader's dependants laugh nonstop and lose, the boy does not laugh, and the leader shifts from cheer to shouting.",
+    "The boy says honestly he cannot laugh on demand, and the cult leader mocks his lack of emotion.",
+    "The counter climbs from 58 to 92 percent, so the audience knows an outburst is near.",
+    "The leader reveals himself as an evil spirit and attacks, and a narrator explains the boy's suppressed emotions.",
+    "The boy unleashes them in a wall of colour and wins."
+   ],
+   "climax": "With the counter near full the boy releases his emotions in one blast and destroys the spirit while the cult members slump unconscious.",
+   "ending": "Back at the office the boss gives a short pep talk (you are the protagonist of your own life) and the counter resets to 0 percent as a new morning begins.",
+   "c_part": "Next-episode narration over the final frames.",
+   "next_hook": "He is dragged into an event for idiots, and a violent but likeable new character appears."
+  },
+  "protagonist": {
+   "who": "Shigeo Kageyama, Mob.",
+   "want": "To become popular, which is really to get close to the girl he likes.",
+   "obstacle": "He cannot fake feelings, and his emotions are capped and dangerous.",
+   "how_the_want_is_shown": "He joins a muscle club, asks if he can read minds, and follows a stranger who promises popularity."
+  },
+  "world_rule_exposition": "A neutral narrator voice steps in once, during the climax, to explain that the boy hides his power, how emotion feeds it and why the meter exists, while the visuals show it happening.",
+  "tone": {
+   "comedy_devices": [
+    "cult chant and smile masks",
+    "staring contest drinking milk",
+    "the lead's flat reactions to the cult's pushy cheerfulness",
+    "fast club-room banter"
+   ],
+   "dark_or_horror_devices": [
+    "forced laughter",
+    "a spirit that feeds on followers",
+    "an unseen emotion meter at 90 percent"
+   ],
+   "shift_technique": "Keeps the lead deadpan so the cult's hysteria reads as comic, then swaps to dread by letting the leader stop smiling and the counter pass 90."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boy's counter is shown at 58, 74, 88 and 92 percent through the contest.",
+    "payoff": "He releases it in the climax and the next morning shows 0 percent."
+   },
+   {
+    "setup": "Club members say muscle will not make him popular.",
+    "payoff": "He is lured by a promise of popularity, so the cult scene tests the theme."
+   },
+   {
+    "setup": "A schoolmate sneaks into the cult for a story.",
+    "payoff": "She is the first to be caught and her fear raises the stakes for the boy."
+   },
+   {
+    "setup": "A smiling woman cold-reads him with vague guesses (studies, family, health) until he is hooked.",
+    "payoff": "The boss later names it a standard crowd-psychology con that failed on a boy this dense."
+   }
+  ],
+  "sound_and_music_notes": "Cold open about 40 s then a 90 s song gap; the subtitles show the counter changing as repeated text lines, and a stretch of stillness near the climax; chant sound gags in the cult.",
+  "timing": {
+   "first_dialogue_s": 1.0,
+   "song_gaps": [
+    {
+     "start_s": 40.0,
+     "length_s": 90.7
+    }
+   ],
+   "last_dialogue_s": 1428,
+   "n_lines": 429,
+   "lines_per_min": 19.3,
+   "longest_silence_s": 14,
+   "scene_count_est": 12,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Show a creeping meter on screen during a quiet scene so the outburst feels earned.",
+   "Let a neutral narrator explain the lead's inner rule only at the climax.",
+   "Reset the meter to zero at the close to give a fresh slate each episode."
+  ]
+ },
+ {
+  "series": "Soul Eater",
+  "episode": 1,
+  "title": "Resonance of the Soul - Will Soul Eater Become a Death Scythe?",
+  "year": 2008,
+  "genre_tags": [
+   "dark fantasy",
+   "action comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Soul%20Eater/%5Bbonkai77%5D%20Soul%20Eater.zip (Soul Eater - S01E01.srt, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Soul_Eater_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 85,
+    "what_it_does": "A fixed recurring narrated opening (the show's proverb and a quick tour of the academy and its purpose) that repeats in every episode, about 85 s, then the OP song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A girl scythe-meister and her scythe partner finish off a mass murderer who has become a demon egg, so we see their method and that they are stuck at one soul short.",
+    "They tally 99 souls and need one witch soul to qualify for the top rank, therefore the goal is one number.",
+    "A phone call to the school head's hotline, with the girl's lecherous father cutting in, states the rule: 99 souls plus one witch soul, and a mistake loses them all.",
+    "A title card arrives after this setup, and the mission begins at a witch's house.",
+    "The partner is distracted by the witch's seduction and loses his nerve, so the plan on paper falls apart."
+   ],
+   "midpoint_turn": "The partner is seduced to the witch's side, therefore the partnership itself becomes the conflict, not the witch.",
+   "b_part": [
+    "Several days pass in a quick time-skip and the witch toys with the partner, and the girl accuses him of lust.",
+    "The father and the school head argue from the hotline while the girl is in trouble, so the adults are a comic distraction.",
+    "The partner chooses to side with the witch, the girl blows up, and they fight over loyalty and form.",
+    "The defection turns out to be a trick, the pair resonate on the point that form does not matter, only the soul, and the girl strikes.",
+    "They take the soul and he eats it, expecting the top rank."
+   ],
+   "climax": "He eats the 'witch's' soul and nothing happens: she was a cat who lost one of nine lives, so the whole quest has been spent on a wrong target.",
+   "ending": "By rule they lose all 99 souls and must start over, and the partner slumps; the show then introduces a second duo (an assassin and his chain-weapon partner) in a mini-prologue.",
+   "c_part": "After the ending song, the characters talk to the audience about how the series began and tease the next duo.",
+   "next_hook": "An assassin boy and a lone swordsman target an underworld boss."
+  },
+  "protagonist": {
+   "who": "Maka Albarn, a scythe-wielding meister with her weapon partner Soul.",
+   "want": "To turn Soul into a Death Scythe by collecting one more soul.",
+   "obstacle": "Her partner's lust and cool-guy vanity, plus the witch's seduction.",
+   "how_the_want_is_shown": "She counts souls aloud, reports on the hotline, and writes a battle strategy on a sheet of paper."
+  },
+  "world_rule_exposition": "The quest rule is told once, on a phone call with the school head and her father, as a checklist with a penalty clause that is repeated, so it feels like fine print the lead will ignore.",
+  "tone": {
+   "comedy_devices": [
+    "nosebleed and lust gags",
+    "a lecherous father with a Reaper Chop",
+    "a sung phone number",
+    "talking-down-to-the-viewer captions and time-skip cards"
+   ],
+   "dark_or_horror_devices": [
+    "a mass-murderer soul",
+    "a demon egg and soul-eating",
+    "a witch's pumpkin spell"
+   ],
+   "shift_technique": "A gothic action opener that flips into slapstick the moment the phone rings; the dread returns in the title-card fight and again in the short assassin prologue."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hotline says a mistake on the witch soul forfeits every earlier soul.",
+    "payoff": "The target is a cat, and all 99 souls are lost."
+   },
+   {
+    "setup": "The girl writes a plan on paper and states that the pair must work together.",
+    "payoff": "The plan is useless when the partner defects."
+   },
+   {
+    "setup": "The partner says a cool man is used to naked women.",
+    "payoff": "His nosebleeds break the plan."
+   },
+   {
+    "setup": "The partner reminds the team that form does not matter, only the soul.",
+    "payoff": "The cat says the same line back, then it is a cat."
+   }
+  ],
+  "sound_and_music_notes": "Same narrated recitation opens every episode; a phone number said aloud that also spells words; an ending song (about 1296 to 1367 s) and a short host-style chat after it.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [
+    {
+     "start_s": 86,
+     "length_s": 140
+    },
+    {
+     "start_s": 1289,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1286,
+   "n_lines": 278,
+   "lines_per_min": 14.6,
+   "longest_silence_s": 33,
+   "scene_count_est": 8,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Start with a recurring narrated rule recitation, so the premise never needs to be re-explained.",
+   "State the quest rule on a phone call with comic interference and attach a penalty clause for later.",
+   "End the episode with the quest reset to zero so the next one starts fresh."
+  ]
+ },
+ {
+  "series": "Soul Eater",
+  "episode": 2,
+  "title": "I Am the Star! The Big Man Is Showing Up Here?",
+  "year": 2008,
+  "genre_tags": [
+   "dark fantasy",
+   "action comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Soul%20Eater/%5Bbonkai77%5D%20Soul%20Eater.zip (Soul Eater - S01E02.srt, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Soul_Eater_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 85,
+    "what_it_does": "A fixed recurring narrated opening (the show's proverb and a quick tour of the academy and its purpose) that repeats in every episode, about 85 s, then the OP song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "An assassin boy and his chain-weapon partner try to kill a gang boss and his men, and the boy shouts his own name at the start, so the assassination is ruined.",
+    "The boy declares a flashy victory in a stage-show way, while the partner points out that no soul was collected.",
+    "Both are called to the school head's room and told that the gang is moving on a witch with a bodyguard.",
+    "The head hints that 99 gang souls plus one witch soul would give them a Death Scythe, so the goal is plain.",
+    "They need a real strategy, but the boy refuses one."
+   ],
+   "midpoint_turn": "They arrive at the witch's castle and the loud boy meets her bodyguard.",
+   "b_part": [
+    "The partner warns him again to mask his presence, and he promptly gives himself away.",
+    "The bodyguard beats him easily and calls him small, therefore his ego is the only stat that counts.",
+    "He accuses the bodyguard of trying to outshine him, and the three assassination rules are heard again.",
+    "With real silence he uses them and beats the bodyguard.",
+    "The witch is a child under protection."
+   ],
+   "climax": "He decides not to kill the bodyguard or the witch child, and does not take the gang's souls because he did not earn them.",
+   "ending": "He leaves with zero souls but undimmed ego, and a new prologue starts with the school head's perfectionist son.",
+   "c_part": "Host-style banter after the ending song and a tease of the next duo's episode.",
+   "next_hook": "The school head's son and his twin pistols."
+  },
+  "protagonist": {
+   "who": "Black Star, an assassin who wants to be the biggest star, with his weapon partner Tsubaki.",
+   "want": "To outshine everyone and become the biggest man.",
+   "obstacle": "His loud ego ruins his stealth, which is the whole job.",
+   "how_the_want_is_shown": "He announces himself, makes a stage show of every attack, and calls himself big."
+  },
+  "world_rule_exposition": "The assassination rules are recited three times as a recurring text bit, so the viewer learns them by rote and the final scene can play them straight.",
+  "tone": {
+   "comedy_devices": [
+    "rule recitation then immediate violation",
+    "puns and Yahoo gags",
+    "an enormous ego against a small result"
+   ],
+   "dark_or_horror_devices": [
+    "a gang with 99 souls",
+    "a swordsman's fight with a real edge",
+    "a young witch hidden away"
+   ],
+   "shift_technique": "The loud comic hero goes quiet for one real fight, so the same recited rules turn serious in the closing duel."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The three assassination rules are shown in comic form early.",
+    "payoff": "In the last fight they are used straight."
+   },
+   {
+    "setup": "The partner repeatedly urges him to mask his presence.",
+    "payoff": "He finally does it and wins."
+   },
+   {
+    "setup": "The boy needs 99 gang souls.",
+    "payoff": "He declines them because he did not defeat them."
+   },
+   {
+    "setup": "The bodyguard calls him small.",
+    "payoff": "He answers that he alone stands above heaven and earth."
+   }
+  ],
+  "sound_and_music_notes": "The same narrated opening; a gap of about 100 s for the OP and title card; the rule recitation is a recurring audio gag; ending song around 1330 s.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [
+    {
+     "start_s": 86,
+     "length_s": 126
+    },
+    {
+     "start_s": 1289,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1286,
+   "n_lines": 300,
+   "lines_per_min": 15.6,
+   "longest_silence_s": 31,
+   "scene_count_est": 9,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Recite a rule three times for comedy and then play it straight in the climax.",
+   "Make the hero's flaw the thing the plot must break, not an add-on.",
+   "Spare the enemy for a reason that costs the hero the reward."
+  ]
+ },
+ {
+  "series": "Soul Eater",
+  "episode": 3,
+  "title": "The Perfect Boy - Death the Kid's Magnificent Mission?",
+  "year": 2008,
+  "genre_tags": [
+   "dark fantasy",
+   "action comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Soul%20Eater/%5Bbonkai77%5D%20Soul%20Eater.zip (Soul Eater - S01E03.srt, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Soul_Eater_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 85,
+    "what_it_does": "A fixed recurring narrated opening (the show's proverb and a quick tour of the academy and its purpose) that repeats in every episode, about 85 s, then the OP song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A noble reaper's son chases a thief and spoils it by obsessing over his own symmetry, so we see his flaw in motion.",
+    "His two pistol-girl partners complain, and he spirals into self-hate over the stripes in his hair.",
+    "The school head sets a mission at an Egyptian pyramid with a necromancer witch.",
+    "The son likes the symmetry of the pyramid and goes at once.",
+    "Title card appears after the mission is set."
+   ],
+   "midpoint_turn": "Entering the pyramid, the horror setting replaces the comic one, but the son's fixation keeps pulling it back.",
+   "b_part": [
+    "The partners scream at the mummies while he frets about a crooked picture back home.",
+    "He leaves them to fight and goes home.",
+    "They collect souls alone and he returns to find a pharaoh.",
+    "The pharaoh sits in a perfectly symmetrical coffin, so he cannot strike it.",
+    "When the pharaoh steps out lopsided he flies into a rage."
+   ],
+   "climax": "Seeing the pharaoh uneven, he demolishes it and the entire pyramid with it.",
+   "ending": "Because he wrecked a historic site he forfeits every soul, and ends in a heap of self-loathing.",
+   "c_part": "A recap of the three duos and a mock-complaint about the next remedial pairing.",
+   "next_hook": "A remedial lesson pairs two students who dislike each other."
+  },
+  "protagonist": {
+   "who": "Death the Kid, son of the school head, with his two pistol-girl partners.",
+   "want": "A flawless, perfectly balanced mission.",
+   "obstacle": "His compulsion for symmetry stops him from fighting.",
+   "how_the_want_is_shown": "He straightens things, talks about symmetry before any fight, and spirals when a detail is off."
+  },
+  "world_rule_exposition": "Nothing new: the same quest loop is shown with a twist (two weapons need twice the souls), told by the school head in a cheerful voice; the earlier two episodes already taught the loop.",
+  "tone": {
+   "comedy_devices": [
+    "an obsessive character's spirals",
+    "sister banter",
+    "mummy licks and screams"
+   ],
+   "dark_or_horror_devices": [
+    "necromancy",
+    "mummies feeding on souls",
+    "a wrathful pharaoh"
+   ],
+   "shift_technique": "A symmetry gag sets up the finale: the same obsession that was funny now triggers a rampage."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The son rants about symmetry in the first minute.",
+    "payoff": "His rampage over an uneven pharaoh wrecks the pyramid."
+   },
+   {
+    "setup": "The partners ask him to focus.",
+    "payoff": "They finish the souls without him."
+   },
+   {
+    "setup": "A crooked frame at home bothers him.",
+    "payoff": "He leaves and misses the early fight."
+   },
+   {
+    "setup": "The head said the pyramid is a symmetry marvel.",
+    "payoff": "He destroys it."
+   }
+  ],
+  "sound_and_music_notes": "Same narrated opening; a text title at about 440 s after the first scene (so the first mission scene runs before the title); ending song starts about 1330 s with a character recap before it.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [
+    {
+     "start_s": 86,
+     "length_s": 132
+    },
+    {
+     "start_s": 1291,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1289,
+   "n_lines": 286,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 24,
+   "scene_count_est": 12,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Make the funny flaw also the engine of the climax.",
+   "Put the title card after a first scene so the premise is already moving.",
+   "End each episode with the reward lost, so the loop resets."
+  ]
+ },
+ {
+  "series": "Wonder Egg Priority",
+  "episode": 1,
+  "title": "The Domain of Children",
+  "year": 2021,
+  "genre_tags": [
+   "psychological fantasy",
+   "drama",
+   "coming-of-age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Wonder%20Egg%20Priority/%5BNyanpasu%5D%20Wonder%20Egg%20Priority%20%5Bbd%5D.zip (subs/ - 01.ass, English)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 129,
+    "what_it_does": "A night-time encounter: a stranger at a gacha machine offers the lead a free capsule that holds what she wants, and a title card lands at about 129 s; no OP song follows (the subtitle file has no lyric lines until the later episodes)."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The lead takes the Egg home and wonders whether to warm it, so she treats an object as a pet and the want is shown as care.",
+    "A teacher drops off printouts at her door, so she is a student who has stopped attending.",
+    "At school a bright speaker polls the class on how to treat a bullied classmate, and the approved answer is to look away.",
+    "She cracks the Egg in a bad place and enters a nightmare run from faceless school-uniformed things.",
+    "A delinquent girl explains the rules on the run."
+   ],
+   "midpoint_turn": "After the rules are laid out (about 570 s), the story shifts from 'what is this' to the lead's own reason: she has no friends, and she lost one.",
+   "b_part": [
+    "A flashback shows how the lost friend first appeared and why the lead hid a feeling.",
+    "The lead says she would like to be best friends but fears she betrayed the friend.",
+    "Back in the dream world she stops pretending not to see and protects a stranger girl.",
+    "The delinquent girl tells her she is a greedy fool for wanting to save many.",
+    "A mascot pair answers a question about the stranger girl with a refusal that they sing."
+   ],
+   "climax": "The lead protects the stranger girl in the dream world and learns the stranger already died in the real one, so the rescue is about the friend, not the girl.",
+   "ending": "Back home she asks how many rescues it takes to bring her friend back and is told that is not how it works; a coda shows she is not the only buyer.",
+   "c_part": "A coda around 1314 to 1354 s shows another girl at the vendor's place, then a next-time card.",
+   "next_hook": "Another buyer joins her, and what 'friendship' costs."
+  },
+  "protagonist": {
+   "who": "Ai Ooto, a withdrawn middle-schooler who bought an Egg.",
+   "want": "To bring her dead best friend back.",
+   "obstacle": "She is passive, guilty about a past betrayal, and the dream world's rules are hidden from her.",
+   "how_the_want_is_shown": "She keeps the Egg warm at home like a pet, then cracks it and walks back into the nightmare for the friend."
+  },
+  "world_rule_exposition": "A hard-run chase: the delinquent partner states the rules in short breathless exchanges while both run (the monsters target only her; the dreamer survives while eyes and heart are intact), and a mascot pair gives short, flippant answers with a catchy sung refusal.",
+  "tone": {
+   "comedy_devices": [
+    "bright mascot patter",
+    "a cheerful teacher's approved answer",
+    "a running joke about the first one being free"
+   ],
+   "dark_or_horror_devices": [
+    "faceless nightmare bullies",
+    "a loss of a friend to suicide treated with care",
+    "dream-world immortality rule"
+   ],
+   "shift_technique": "Pastel, cheery framing (mascots, polls, pop colours) is held against nightmare imagery, so cheerfulness itself reads as the threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The vendor says the first Egg costs nothing.",
+    "payoff": "The first rescue costs her the sense that rescuing is easy."
+   },
+   {
+    "setup": "The class poll teaches looking away.",
+    "payoff": "She declares she is done looking away."
+   },
+   {
+    "setup": "The delinquent says the enemies only chase her.",
+    "payoff": "They do not attack the lead, who realises she is protected."
+   },
+   {
+    "setup": "Mascots sing a refusal to answer.",
+    "payoff": "It returns as the ending question's non-answer."
+   }
+  ],
+  "sound_and_music_notes": "No OP lyrics appear in this episode's subtitle file; the later episodes have OP lyrics in the subtitle file near the start. The mascot's sung no-comment line is a musical gag near the ending.",
+  "timing": {
+   "first_dialogue_s": 61.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1354,
+   "n_lines": 265,
+   "lines_per_min": 12.3,
+   "longest_silence_s": 47,
+   "scene_count_est": 14,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Open on a stranger's offer at a machine, then title card, and skip the OP song for a premiere.",
+   "Deliver rules during a chase, in short breathless lines.",
+   "Let a cheerful mascot sing a refusal as a running gag."
+  ]
+ },
+ {
+  "series": "Wonder Egg Priority",
+  "episode": 2,
+  "title": "The Terms of Friendship",
+  "year": 2021,
+  "genre_tags": [
+   "psychological fantasy",
+   "drama",
+   "coming-of-age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Wonder%20Egg%20Priority/%5BNyanpasu%5D%20Wonder%20Egg%20Priority%20%5Bbd%5D.zip (subs/ - 02.ass, English)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 150,
+    "what_it_does": "A long conversation on a bench in which the delinquent partner challenges the lead's motive and the lead claims she fights only for her friend; the OP song starts at about 153 s and the title card comes at about 195 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The pair agree an odd-day and even-day Egg-buying schedule so they need never meet, which marks the partnership as incomplete.",
+    "The lead meets a gymnast she must protect, and the gymnast admits she envies her spirit.",
+    "The partner sets down the rule: to free the captured girl, beat the Egg's trauma made flesh.",
+    "The gymnast's coach appears as an authority who demeans her by day.",
+    "The lead sees the coach's punishments in the dream-world."
+   ],
+   "midpoint_turn": "The coach's cruelty is shown as a Wonder Killer in the dream world, so a human abuser becomes the monster to fight.",
+   "b_part": [
+    "The lead decides to stand and fight, not flee.",
+    "The lead refuses to leave the gymnast alone.",
+    "The partner's own motives are named by the mascots (a younger sister to save).",
+    "A fight with an obscuring spray and a punishing beast ends in a rescue.",
+    "The gymnast fades away asking to be remembered."
+   ],
+   "climax": "The lead and the partner beat the Wonder Killer and the gymnast is freed but disappears.",
+   "ending": "A quiet two-person image: they imagine going for burgers together as friends.",
+   "c_part": "The ED song, then a next-time card.",
+   "next_hook": "A sharper blade and the partner's wound."
+  },
+  "protagonist": {
+   "who": "Ai Ooto.",
+   "want": "To save her friend, and for now, to keep everyone at a distance.",
+   "obstacle": "Her partner doubts her motive, and she is unable to fight.",
+   "how_the_want_is_shown": "She accepts a schedule that keeps the partner away, then runs in to protect the gymnast anyway."
+  },
+  "world_rule_exposition": "One new rule only (a Wonder Killer is the trauma made into a body) is stated by a mascot in the middle of a chase, and every other rule is reused.",
+  "tone": {
+   "comedy_devices": [
+    "mascot banter",
+    "partner's sarcasm",
+    "odd-even schedule absurdity"
+   ],
+   "dark_or_horror_devices": [
+    "a coach's abuse transformed into a monster",
+    "a sprayed-blind fight",
+    "a rescued girl vanishing"
+   ],
+   "shift_technique": "An everyday sports club scene slides into a dream monster by letting the coach's words repeat on the monster."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The partner asks whom the lead fights for.",
+    "payoff": "The final image shows the two imagining a friendship."
+   },
+   {
+    "setup": "The schedule says they will not meet.",
+    "payoff": "They fight side by side."
+   },
+   {
+    "setup": "The gymnast envies the lead's spirit.",
+    "payoff": "She asks to be remembered."
+   },
+   {
+    "setup": "Mascots name the Wonder Killer as trauma.",
+    "payoff": "The coach's words are heard from the monster."
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics start at about 153 s and a title card comes after; the ED lyrics run about 1289 to 1362 s and show up in the subtitle file in Japanese, romaji and English; a long bench scene before the OP is mostly dialogue.",
+  "timing": {
+   "first_dialogue_s": 11.2,
+   "song_gaps": [
+    {
+     "start_s": 153,
+     "length_s": 57
+    },
+    {
+     "start_s": 1289,
+     "length_s": 78
+    }
+   ],
+   "last_dialogue_s": 1247,
+   "n_lines": 315,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 43,
+   "scene_count_est": 10,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Start with a calm two-hander, then play the OP, so the monster scene feels earned.",
+   "Make the trauma monster speak in the abuser's own cadence.",
+   "Close on a quiet imagined friendship, not the fight."
+  ]
+ },
+ {
+  "series": "Wonder Egg Priority",
+  "episode": 3,
+  "title": "A Bare Knife",
+  "year": 2021,
+  "genre_tags": [
+   "psychological fantasy",
+   "drama",
+   "coming-of-age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Wonder%20Egg%20Priority/%5BNyanpasu%5D%20Wonder%20Egg%20Priority%20%5Bbd%5D.zip (subs/ - 03.ass, English)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 106,
+    "what_it_does": "Comic-nasty dream-world banter between the partner, the lead and a new girl, with a monster taunt, then the OP starts at about 106 s and the title card at about 155 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The partner is bed-bound after the last fight, so the lead is alone.",
+    "A flashy new girl buys an Egg next to her, charms her for cash, and follows her home.",
+    "The new girl bluffs her way into the lead's house and flirts with the adults.",
+    "The lead sees scars and hears the new girl's reason: her wallet-friend died.",
+    "The new girl plays with identity, nicknames and a claim of former idol status."
+   ],
+   "midpoint_turn": "The new girl's casual contempt for her dead friend is shown to be hiding something.",
+   "b_part": [
+    "A sleepover shows scars and a promise to stop cutting.",
+    "In the dream-world they must protect two girls, fans of a singer who died, until sunset.",
+    "The new girl's story of her friend's devotion and her rejection comes out.",
+    "A fan-stalker enemy attacks.",
+    "The new girl swears to kill as many as it takes."
+   ],
+   "climax": "In the fight the new girl is hurt and cannot move, and the lead calls her name twice.",
+   "ending": "The episode stops on that fall before the ED song, with no reassurance.",
+   "c_part": "The ED song and next-time card.",
+   "next_hook": "Another girl and a colourful new episode."
+  },
+  "protagonist": {
+   "who": "Ai Ooto, with Rika Kawai as the episode's partner.",
+   "want": "To save her friend without being alone.",
+   "obstacle": "A cynical new partner who treats friends as property.",
+   "how_the_want_is_shown": "She lets Rika stay, lends clothes, and follows her into the dream-world."
+  },
+  "world_rule_exposition": "Rules are reused; the new rule is that dreamers sharing a bed can be pulled into one dream by whoever's feeling is stronger, said by a mascot in a single line.",
+  "tone": {
+   "comedy_devices": [
+    "the new girl's self-introduction and cash-borrowing",
+    "nicknames bit",
+    "mascot patter"
+   ],
+   "dark_or_horror_devices": [
+    "scars and a promise to stop cutting",
+    "fans who died for a singer",
+    "a stalker enemy"
+   ],
+   "shift_technique": "A fun new-friend scene runs long and light, then the sleepover scar reveal drops the tone."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The new girl keeps forgetting her wallet.",
+    "payoff": "It is revealed as a habit of using a friend as a wallet."
+   },
+   {
+    "setup": "The lead mentions that her own friend died.",
+    "payoff": "Both friend stories converge in the dream-world."
+   },
+   {
+    "setup": "The new girl claims she could be backup dancer material.",
+    "payoff": "The enemy mocks the idea of a promotion."
+   },
+   {
+    "setup": "The doctor warns the partner to rest.",
+    "payoff": "The partner is absent when the lead needs her."
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics from about 106 s, title card at about 155 s; ED about 1289 to 1362 s; the file has no lines between the final shot at about 1271 s and the ED.",
+  "timing": {
+   "first_dialogue_s": 4.8,
+   "song_gaps": [
+    {
+     "start_s": 106,
+     "length_s": 57
+    },
+    {
+     "start_s": 1289,
+     "length_s": 78
+    }
+   ],
+   "last_dialogue_s": 1271,
+   "n_lines": 334,
+   "lines_per_min": 16.6,
+   "longest_silence_s": 27,
+   "scene_count_est": 13,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Introduce a new foil as a funny nuisance and turn her into the emotional core.",
+   "Cut to the ED right after the cliff, with no recovery shot.",
+   "Use a repeated gag (the forgotten wallet) as the secret."
+  ]
+ },
+ {
+  "series": "Paranoia Agent",
+  "episode": 1,
+  "title": "Enter Lil' Slugger",
+  "year": 2004,
+  "genre_tags": [
+   "psychological thriller",
+   "mystery",
+   "satire"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Paranoia%20Agent/%5Ba4e%5D%5BToshY%5D%20Paranoia%20Agent.zip (episode 01 track3_eng.ass and chapters.xml, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Paranoia_Agent_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open: the OP song (a long montage of laughing faces) runs from the first frame to about 91 s; the chapter marks in the video file say Opening, then A Part."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A montage of strangers each phoning in an excuse sets the theme of dodging blame, therefore the viewer is primed before any story.",
+    "A shy character designer is told to follow her mascot hit with another miracle, so the pressure on her is spoken by cheerful colleagues.",
+    "She answers a producer's call with false confidence, then hugs her mascot and asks it for a miracle.",
+    "Cut to the aftermath of a street assault on her, and two detectives take her story: a child with a golden bat.",
+    "The older detective doubts her while the younger sympathises, so the case splits into two readings."
+   ],
+   "midpoint_turn": "After a short intermission card (about 698 s), a TV report says the attacker is an elementary school boy, and the rumour of Shonen Bat spreads.",
+   "b_part": [
+    "A cynical magazine writer, deep in debt, starts tailing the victim to sell a story, and his creditors circle.",
+    "Online message boards fill with both sympathy and cruelty, and a gentle voice tells her not to mind them.",
+    "Coworkers privately call her a drama queen, so the suspicion that she faked it grows.",
+    "A homeless woman who might have seen the attacker has vanished, and the detectives chase a trail of small clues.",
+    "The writer chases her down the street for a quote."
+   ],
+   "climax": "The writer who was hounding her is himself attacked in a second street assault.",
+   "ending": "The news ticker announces a second metal-bat assault with a male victim, and the song-like ending begins.",
+   "c_part": "A preview (about 1443 s) read as a surreal fable-poem over images, not as a scene recap.",
+   "next_hook": "Who is the boy with the golden bat, and why do the victims share a link?"
+  },
+  "protagonist": {
+   "who": "Tsukiko Sagi, a shy character designer who made a mascot hit.",
+   "want": "To produce another hit and to be left in peace.",
+   "obstacle": "Pressure from work and press, and her own habit of retreating into fantasy.",
+   "how_the_want_is_shown": "She talks to the mascot plush, answers phones brightly while collapsing, and clings to a red bag."
+  },
+  "world_rule_exposition": "No fantasy rule: the 'rule' is social, taught by the opening phone-excuse montage and by TV, message boards and gossip turning a rumour into a legend within minutes.",
+  "tone": {
+   "comedy_devices": [
+    "detective banter (a bet on whether the report is true)",
+    "cartoonish mascot",
+    "grotesque side characters like the debt-ridden writer"
+   ],
+   "dark_or_horror_devices": [
+    "a sudden attack seen only in aftermath",
+    "a child suspect",
+    "message-board cruelty"
+   ],
+   "shift_technique": "Cut from a light detective joke to a flat news broadcast, and let dread arrive through the media, not a monster."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She asks the mascot for a miracle.",
+    "payoff": "She is attacked and the pressure suddenly lifts."
+   },
+   {
+    "setup": "The writer is deep in debt and needs a story.",
+    "payoff": "He is attacked while chasing her."
+   },
+   {
+    "setup": "The detectives bet on whether her story is true.",
+    "payoff": "Two assaults make the second theory harder to hold."
+   },
+   {
+    "setup": "A homeless woman is seen near the scene.",
+    "payoff": "She vanishes, leaving a clue and a gap."
+   }
+  ],
+  "sound_and_music_notes": "OP and ED song gaps are visible in the file (about 0 to 91 s, and about 1350 to 1442 s); the video file's chapter list marks an intermission of about 10 s at 11:38 to 11:48 and a preview at 24:00.",
+  "timing": {
+   "first_dialogue_s": 107.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 91
+    },
+    {
+     "start_s": 1349.7,
+     "length_s": 92.4
+    }
+   ],
+   "last_dialogue_s": 1344,
+   "n_lines": 283,
+   "lines_per_min": 13.7,
+   "longest_silence_s": 49,
+   "scene_count_est": 20,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Open with a montage of unrelated voices all evading blame, to state the theme before the story.",
+   "Let news, forums and gossip carry the spread of a legend.",
+   "Use the eyecatch gap to cut from the victim story to the media reaction."
+  ]
+ },
+ {
+  "series": "Paranoia Agent",
+  "episode": 2,
+  "title": "The Golden Shoes",
+  "year": 2004,
+  "genre_tags": [
+   "psychological thriller",
+   "mystery",
+   "satire"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Paranoia%20Agent/%5Ba4e%5D%5BToshY%5D%20Paranoia%20Agent.zip (episode 02 track3_eng.ass and chapters.xml, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Paranoia_Agent_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open: the OP song (a long montage of laughing faces) runs from the first frame to about 91 s; the chapter marks in the video file say Opening, then A Part."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A self-satisfied sixth-grader introduces himself as the best in everything, so his fall has far to go.",
+    "On a normal morning he hears the second attacker has gold skates and a cap, which are exactly what he owns.",
+    "He is accused by classmates and suspects a chubby transfer student running for student president.",
+    "He gives a smiling election speech and a public competition scene sets up the rivalry.",
+    "The detectives question the first victim again, who is now a witness to two assaults."
+   ],
+   "midpoint_turn": "After the intermission card (about 712 s), the boy's accusation of the rival is photographed and texted to the class, which turns the school against him.",
+   "b_part": [
+    "The police question him and clear him as a suspect, so he feels relief and tries to turn the crisis into an advantage.",
+    "He imagines a birthday party where his friends apologise, but in fact only his mother and his tutor come.",
+    "The rival, kindly, tries to comfort him, which angers him more.",
+    "He says he wishes the rival would be hit by the bat.",
+    "Soon after, the rival is attacked."
+   ],
+   "climax": "The rival is attacked, the boy panics about suspicion and hallucinates the whole school chanting at him.",
+   "ending": "He runs, imagines a crowd calling him the bat boy, and is struck down by the real attacker himself.",
+   "c_part": "A surreal fable-poem preview (about 1444 s).",
+   "next_hook": "Another victim in the string, and the tutor who treated him."
+  },
+  "protagonist": {
+   "who": "Yuichi Taira, called Icchi, the school's golden boy.",
+   "want": "To stay admired and win the student presidency.",
+   "obstacle": "A rumour that he is the attacker and a rival who is genuinely kind.",
+   "how_the_want_is_shown": "He campaigns, polishes his image, and blames the rival by anonymous-letter reasoning."
+  },
+  "world_rule_exposition": "No supernatural rule: the episode teaches by contrast, since the boy's list of achievements in the opening monologue is undone one by one.",
+  "tone": {
+   "comedy_devices": [
+    "boastful narration against reality",
+    "a kid's mock-heroic voice",
+    "classmate chants"
+   ],
+   "dark_or_horror_devices": [
+    "peer bullying",
+    "a wish for harm that is granted",
+    "hallucination of a mob"
+   ],
+   "shift_technique": "Starts in a cheery, self-flattering voice, then lets the same voice crack as the rumour grows."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He lists his rank in every area.",
+    "payoff": "He is bullied, disowned and finally attacked."
+   },
+   {
+    "setup": "He suspects the rival and wants him gone.",
+    "payoff": "He wishes the rival hit, and the rival is."
+   },
+   {
+    "setup": "Police clear him and he feels free.",
+    "payoff": "The rival's attack makes him look guilty again."
+   },
+   {
+    "setup": "His tutor is the one adult he trusts.",
+    "payoff": "The next episode centres on her."
+   }
+  ],
+  "sound_and_music_notes": "Same OP and ED gaps as episode 1 (about 0 to 91 s and 1348 to 1443 s); a short intermission at about 12:00; the final minutes run as a chanting hallucination.",
+  "timing": {
+   "first_dialogue_s": 110.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 91
+    },
+    {
+     "start_s": 1347.7,
+     "length_s": 96.0
+    }
+   ],
+   "last_dialogue_s": 1346,
+   "n_lines": 334,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 40,
+   "scene_count_est": 22,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Narrate the lead's boasts early and then let every boast be undone.",
+   "Show the harm as a wish granted, so guilt becomes the story.",
+   "Use the final minutes for a hallucinated crowd to externalise panic."
+  ]
+ },
+ {
+  "series": "Paranoia Agent",
+  "episode": 3,
+  "title": "Double Lips",
+  "year": 2004,
+  "genre_tags": [
+   "psychological thriller",
+   "mystery",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Paranoia%20Agent/%5Ba4e%5D%5BToshY%5D%20Paranoia%20Agent.zip (episode 03 track3_eng.ass and chapters.xml, English)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&titles=List_of_Paranoia_Agent_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open: the OP song (a long montage of laughing faces) runs from the first frame to about 91 s; the chapter marks in the video file say Opening, then A Part."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A woman with two selves leaves voicemail messages for the other self, and the audience learns them from answering-machine playback.",
+    "One self is a respectable researcher and the other works in the night trade, and each resents the other.",
+    "News and the detectives list the four victims so far and look for a causal link.",
+    "A colleague asks the researcher to marry, and she says yes.",
+    "The two selves argue about her life through messages."
+   ],
+   "midpoint_turn": "After the intermission (about 11:49), the researcher tries to remove all traces of the other self.",
+   "b_part": [
+    "She throws out the other self's belongings, then the other self takes them back.",
+    "A wedding-photo studio scene shows her happy, a doctor warns her to tell her fiance, and she cannot.",
+    "Her student in hospital tells her she needs a doctor more than he does.",
+    "The two selves fight on the street, the other self calls her a fake.",
+    "The bat boy appears and both are hit."
+   ],
+   "climax": "The golden-bat boy strikes the researcher, and both selves go quiet.",
+   "ending": "On the news an off-duty police officer announces he caught the attacker, and a family at home is seen going about its day.",
+   "c_part": "A surreal fable-poem preview (about 1445 s).",
+   "next_hook": "The announced arrest, and whether the real attacker is caught."
+  },
+  "protagonist": {
+   "who": "Harumi Chono, a researcher and the tutor from the previous episode, with her other self Maria.",
+   "want": "To end the other self and marry.",
+   "obstacle": "The other self will not disappear.",
+   "how_the_want_is_shown": "She throws out clothes, deletes messages, and rehearses smiles in a wedding studio."
+  },
+  "world_rule_exposition": "The two-self rule is taught entirely through a recurring voicemail device (recorded messages from one self to another) so exposition is dramatised as a conflict.",
+  "tone": {
+   "comedy_devices": [
+    "answering-machine bickering",
+    "bureaucratic wedding-shop politeness"
+   ],
+   "dark_or_horror_devices": [
+    "a dissociative breakdown",
+    "a street fight with oneself",
+    "the attack itself"
+   ],
+   "shift_technique": "Mundane workplace and shop scenes are cut against raw argument, so the calm scenes carry dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "One self leaves messages for the other.",
+    "payoff": "Messages stop when the attack ends the split."
+   },
+   {
+    "setup": "She is engaged and tries to destroy the other self's belongings.",
+    "payoff": "The other self retrieves them and the struggle peaks on the street."
+   },
+   {
+    "setup": "Detectives look for a law of causality tying victims together.",
+    "payoff": "The ending shows a different set of victims and an announced arrest."
+   },
+   {
+    "setup": "Her student says she needs a doctor more than he does.",
+    "payoff": "The other self confronts her when the bat strikes."
+   }
+  ],
+  "sound_and_music_notes": "Voicemail playback runs as a repeated audio device; the OP and ED gaps (about 0 to 91 s and 1349 to 1444 s) are visible; the file's chapter list shows an intermission of about 11:49 to 11:59.",
+  "timing": {
+   "first_dialogue_s": 92.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 91
+    },
+    {
+     "start_s": 1349.1,
+     "length_s": 94.6
+    }
+   ],
+   "last_dialogue_s": 1348,
+   "n_lines": 310,
+   "lines_per_min": 14.8,
+   "longest_silence_s": 59,
+   "scene_count_est": 16,
+   "how_estimated": "Counted place and time jumps in the timed transcript (location cards, speaker-set changes, pauses over 10 s); a rough count. n_lines counts every timed subtitle line, including on-screen text lines in the .ass files; times were rounded to whole seconds."
+  },
+  "borrowable": [
+   "Dramatise an internal conflict through recorded messages the character leaves for herself.",
+   "Cut warm domestic scenes against raw arguments so calm carries dread.",
+   "End on a news report that offers a false resolution."
+  ]
+ }
+]

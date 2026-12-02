@@ -1,0 +1,1264 @@
+[
+ {
+  "series": "Haibane Renmei",
+  "episode": 1,
+  "title": "Cocoon / Dream of Falling from the Sky / Old Home",
+  "year": 2002,
+  "genre_tags": [
+   "fantasy",
+   "slice of life",
+   "melancholy",
+   "religious allegory"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaibane+Renmei%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Haibane_Renmei",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Haibane_Renmei_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open. The first 100 s is a credit sequence laid over the heroine's own falling-dream narration, so the opening doubles as the first story image."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The credits run over a girl falling through a soft sky and saying she is not afraid, so we start inside her dream before we know any rules.",
+    "Older girls with halos and small wings argue about whether to wait by a huge cocoon in a junk-filled room, therefore we meet the cast as bickering caretakers, not as lecturers.",
+    "The cocoon hatches while the girls half-shout and half-joke, so the arrival is staged as a noisy small event, not a miracle.",
+    "The newcomer sleeps a day, wakes in a room that smells of nuts, and is asked about her dream, therefore the naming rule is taught by an everyday question.",
+    "The group gives her a name from the dream (falling) and sets a halo on her head, so the rule (name equals dream, no past memory) is complete by about minute 13."
+   ],
+   "midpoint_turn": "After the naming ceremony and the first small laugh, the senior girl Reki is left alone with the newcomer and says outright that nobody remembers who they were and that they may not leave the town; the tone turns from warm to quiet and the wing pain begins.",
+   "b_part": [
+    "Reki explains the world's limits to the newcomer in a calm, flat voice, therefore the lesson lands as a worry, not as a joke.",
+    "Wings begin to grow out of the newcomer's back overnight, so she is hot, scared and pushing for answers she cannot get.",
+    "Reki stays up beside her, biting-cloth and fever care, therefore the bond between the two leads is built by one night of looking after.",
+    "Reki is revealed to have been cleaning the newcomer's wing feathers for hours, so a small physical act shows her character better than any speech.",
+    "The newcomer asks why anyone would want to forget, so the episode ends on the question that the whole series will chase."
+   ],
+   "climax": "The wing-growing night: fever, fear, and Reki holding on, ending in the newcomer's wings coming through and being called real.",
+   "ending": "Reki's quiet care and the heroine's thanks; the closing song comes in on a question about why we forget.",
+   "c_part": null,
+   "next_hook": "The newcomer has a name and wings but nothing else; the next step is seeing the town and its rules by daylight."
+  },
+  "protagonist": {
+   "who": "Rakka, a newly hatched girl with no memory",
+   "want": "To understand where she is and not to be alone with it.",
+   "obstacle": "She remembers nothing and everyone else seems to have accepted the same blank.",
+   "how_the_want_is_shown": "She keeps asking short questions of whoever is in the room and flinches when the answer is that nobody knows."
+  },
+  "world_rule_exposition": "Rules come out as the answers to questions asked in a sickroom: a senior girl names the dream-and-name custom while the group interrupts each other, then the limits (no leaving town, no past) are said once, plainly, in a quiet scene with one speaker.",
+  "tone": {
+   "comedy_devices": [
+    "overlapping chatter and bickering among the older girls",
+    "a joke that the watch for the cocoon is a pointless lottery",
+    "teasing about a curious gaggle of kids calling the cocoon a monster"
+   ],
+   "dark_or_horror_devices": [
+    "the heroine's cold-hearted fear stated against soft imagery",
+    "the flat statement that nobody knows why they are here",
+    "a fever night where pain is shown, not softened"
+   ],
+   "shift_technique": "The warm group scene ends with the group leaving, then one calm speaker is left alone with the heroine and the ambient noise drops; the dark idea is said in the quiet that follows the last laugh."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The heroine's falling dream is told over the credits.",
+    "payoff": "It becomes her name when the group asks about dreams in the naming scene."
+   },
+   {
+    "setup": "Reki is warned of as grouchy and a smoker, and lets others fuss.",
+    "payoff": "She is the one who stays all night and cleans the wing feathers."
+   },
+   {
+    "setup": "The older girl says wings will grow in a few days and it will hurt.",
+    "payoff": "The wings come in that same night, which turns the warning into a scene."
+   }
+  ],
+  "sound_and_music_notes": "No song in the story; the credits are the heroine's whispered dream narration over soft ambience. The closing song starts on a quiet beat after the thank-you. (From subtitles and general knowledge: gentle score, few music cues, long quiet pauses.)",
+  "timing": {
+   "first_dialogue_s": 3.4,
+   "song_gaps": [],
+   "last_dialogue_s": 1373.7,
+   "n_lines": 288,
+   "lines_per_min": 12.6,
+   "longest_silence_s": 35.7,
+   "scene_count_est": 10,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The credit-plus-narration block runs about 100 s before the story; the closing song lyrics are in the subtitle file so no 60 s gap shows."
+  },
+  "borrowable": [
+   "Let the credits sequence carry the heroine's first-person dream so the opening costs no extra time and sets the emotional key.",
+   "Teach the one big rule through a single plain question asked at a bedside, then keep the rest of the lesson for the quiet scene after the laughter stops.",
+   "Show a bond with a physical chore done in secret (cleaning someone's feathers all night), not with a speech."
+  ]
+ },
+ {
+  "series": "Haibane Renmei",
+  "episode": 2,
+  "title": "Town and Wall / Toga / Haibane Renmei",
+  "year": 2002,
+  "genre_tags": [
+   "fantasy",
+   "slice of life",
+   "melancholy",
+   "world-building tour"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaibane+Renmei%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Haibane_Renmei",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Haibane_Renmei_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; a short recap-like title block runs about 70 s before dialogue starts."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The heroine wakes with sore wings and a first fear of leaving the room, therefore the episode begins small and physical.",
+    "A neighbor brings her a work-dress to try on, so we meet the housemates as a morning household.",
+    "She learns that the old boarding house has many empty rooms and that humans only let the Haibane live here, so the social rule is told while she picks a room.",
+    "The group goes to a shop where she signs a notebook and is given a name tag, therefore the guild (the Haibane Renmei) is introduced as paperwork and a free gift.",
+    "Reki leads her to a place where the wall of the town can be seen, so the walk itself becomes the lesson."
+   ],
+   "midpoint_turn": "The heroine sees the Toga, the traders who may pass the town wall, and learns town people may not speak with them: the cute town tour pivots to a first look at a hard boundary.",
+   "b_part": [
+    "Reki explains the Toga and the wall in terse sentences while the heroine just watches the signs the keepers make with their hands, therefore the rule is shown through gesture, not talk.",
+    "Back at the house, a younger girl jokes about her scavenging, and a library-obsessed housemate reveals she has read every book without finding an answer, so the mystery is passed as a gag, then a worry.",
+    "The heroine is formally welcomed as a Haibane, and learns they knew her name only because she signed it at the shop, therefore a small spooky moment is turned into a joke.",
+    "After dinner she finds she cannot eat and is made to lie down, so the day's overload becomes physical."
+   ],
+   "climax": "The formal acceptance scene and the revelation that the name tag was just from her signature, followed by the heroine collapsing from too much feeling.",
+   "ending": "Reki and the heroine in the quiet room; tea is made and she is told to lie down; the ending song starts.",
+   "c_part": null,
+   "next_hook": "She has a place and a name tag but no work; the next day she will meet the one who sets her tasks."
+  },
+  "protagonist": {
+   "who": "Rakka",
+   "want": "To find her place in the household and to understand the town.",
+   "obstacle": "She has no memory, no work, and she is overwhelmed by new things.",
+   "how_the_want_is_shown": "She tags along, watches, and stares at the wall until someone explains it."
+  },
+  "world_rule_exposition": "A guided walk: the older girl leads, the heroine only asks one or two questions, and each rule (the guild, the Toga, the wall) is attached to a place or object she can see (notebook, name tag, hand signs of the keepers).",
+  "tone": {
+   "comedy_devices": [
+    "sibling-like teasing at the shop",
+    "the scavenger insult",
+    "a name that seems to be magic until it turns out to be the signature"
+   ],
+   "dark_or_horror_devices": [
+    "the wall and the silent keepers",
+    "the claim that humans only let them live here"
+   ],
+   "shift_technique": "A funny shop scene is followed by a long walk in near silence to the wall, so the change is made by cutting the dialogue density and widening the shot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The heroine signs the notebook at the clothes shop with a feather.",
+    "payoff": "The name tag later seems like magic, and the reveal is that the signature did it."
+   },
+   {
+    "setup": "A housemate says she has read every library book and found nothing.",
+    "payoff": "The wall and the Toga make clear why she is searching."
+   },
+   {
+    "setup": "Reki says the heroine will be like her.",
+    "payoff": "The final scene shows the same over-sensitivity in Rakka."
+   }
+  ],
+  "sound_and_music_notes": "Quiet score; the wall scene relies on silence; the keepers communicate by hand signs, so there is no voice from them (the subtitles show the heroine's guide stating this).",
+  "timing": {
+   "first_dialogue_s": 72.9,
+   "song_gaps": [],
+   "last_dialogue_s": 1374.0,
+   "n_lines": 328,
+   "lines_per_min": 15.2,
+   "longest_silence_s": 48.0,
+   "scene_count_est": 9,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3."
+  },
+  "borrowable": [
+   "Turn each rule into an object or place the heroine can see (notebook, tag, wall) so the explanation never leaves the scene.",
+   "Cut dialogue density sharply for the boundary scene: the most serious rule is delivered in the quietest minute.",
+   "Pay off a spooky beat with a mundane reason (the name came from her own signature) to keep wonder and comedy in the same joke."
+  ]
+ },
+ {
+  "series": "Haibane Renmei",
+  "episode": 3,
+  "title": "Temple / Communicator / Pancakes",
+  "year": 2002,
+  "genre_tags": [
+   "fantasy",
+   "slice of life",
+   "melancholy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaibane+Renmei%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Haibane_Renmei",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Haibane_Renmei_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; roughly 70 s of title block before the first line."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The heroine is startled in her room by a housemate who came in after hearing a crash, so the morning begins with a small slapstick accident.",
+    "The housemate says she was the missing one at the work meeting, therefore the day is pushed toward a duty.",
+    "The heroine is taken to a remote temple at the edge of town, so the walk gives a hint of something sacred and a little scary.",
+    "A masked Communicator receives her with a formal ritual and a hand-sign greeting, therefore the supernatural authority is shown by manner, not by explanation.",
+    "She is told to work to prove herself and to return here in trouble, so the day's real goal (find work) is set."
+   ],
+   "midpoint_turn": "She leaves the formal temple scene and is dropped into the housemates' world of work and the little kids' kitchen, so the tone goes from solemn to domestic chaos.",
+   "b_part": [
+    "The housemates struggle to get the younger group to eat carrots, therefore a household comedy of hiding the vegetable runs the middle.",
+    "The heroine is made a guest teacher for the kids, so she has her first role even though she has no skill.",
+    "The kids are promised pancakes, therefore the whole group goes on a small errand to the bakery where one friend works.",
+    "At the bakery the heroine meets the baker, so she sees that work is a place and a smell, not an idea.",
+    "They share the sweet at home and she is quietly pushed to confess she cannot eat carrots either, so the joke comes back at her."
+   ],
+   "climax": "The pancakes arrive and the carrots gag is turned back on the heroine and the older girl.",
+   "ending": "The heroine is tired and says sorry; the older girl tells her to forget it; the ending song starts on the question of why anyone would forget.",
+   "c_part": null,
+   "next_hook": "She still has no job; the Communicator told her to find one."
+  },
+  "protagonist": {
+   "who": "Rakka",
+   "want": "To prove she belongs by finding something useful to do.",
+   "obstacle": "She has no skill, no memory, and the town's workplaces are few.",
+   "how_the_want_is_shown": "She follows the others, accepts every task, and over-apologises."
+  },
+  "world_rule_exposition": "One formal scene: the Communicator speaks in set phrases and gestures, and the heroine only nods; the rest is shown by daily routine (kids, bakery, electric windmills) instead of explanation.",
+  "tone": {
+   "comedy_devices": [
+    "carrot-avoidance as a running gag with a final reversal",
+    "kids talking over their elders",
+    "a fake teacher-for-a-day setup"
+   ],
+   "dark_or_horror_devices": [
+    "the masked Communicator",
+    "the notion of a place where one goes when in trouble"
+   ],
+   "shift_technique": "A solemn, near-wordless temple sequence is followed immediately by a loud kitchen, so the contrast is made by the jump cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The kids refuse carrots and the older girl scolds them.",
+    "payoff": "At the end it is revealed that she and the heroine can't eat them either."
+   },
+   {
+    "setup": "The heroine hears of a bakery where a housemate works.",
+    "payoff": "The group goes there for the pancakes and she sees the work."
+   },
+   {
+    "setup": "The Communicator tells her to find work.",
+    "payoff": "The final scenes show only the small chores she can do."
+   }
+  ],
+  "sound_and_music_notes": "The temple scene is drawn with long silences and formal speech; the lyrics of the closing song start straight after the last line.",
+  "timing": {
+   "first_dialogue_s": 73.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1373.9,
+   "n_lines": 345,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 25.3,
+   "scene_count_est": 9,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3."
+  },
+  "borrowable": [
+   "Put the solemn institutional scene early and short, then pivot to a loud household scene so the contrast carries the world's strangeness.",
+   "Run one small kitchen gag across the whole second half and turn it on the lead in the last minute.",
+   "End on a flat apology and one line about forgetting, not a cliffhanger."
+  ]
+ },
+ {
+  "series": "Dennou Coil",
+  "episode": 1,
+  "title": "Episode 1 (title not verified; Yasako arrives in Daikoku City)",
+  "year": 2007,
+  "genre_tags": [
+   "sci-fi",
+   "children's adventure",
+   "augmented reality",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDennou+Coil%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Den-noh_Coil",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The opening song plays at the start; the first spoken line is a narrator quoting a children's rumor, which acts as a verbal cold open right after the song."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator gives a children's rumor, therefore the audience is told that the world's rules are playground lore, not technical law.",
+    "A girl arrives in town by taxi and the driver takes a wrong turn, so we see the glitchy city and the new girl at once.",
+    "She meets a local girl who sells services and calls out a strange object, therefore the new-girl and the local are paired.",
+    "They are hired to find a missing pet and learn it is a Kyuu-chan, so the case gives the tour a goal.",
+    "A client reports an illegal program, so the pet case becomes a possible danger."
+   ],
+   "midpoint_turn": "The two girls discover the lost thing is not a harmless pet but an illegal cyber-substance, so a chore becomes a chase.",
+   "b_part": [
+    "They open a hole in the air and look inside with their glasses, therefore the AR rule (glasses show a second layer) is demonstrated by action.",
+    "A grandfather-figure with a red gadget is pushed to help, so older people are shown as sources of tools and also as comic liabilities.",
+    "The pursuit goes deeper than planned and the local girl calls a retreat, therefore the stakes are shown as real.",
+    "A warning is given that an antivirus enforcer can break their glasses, so the threat has a face."
+   ],
+   "climax": "The pursuit into the cyber space hole and the forced retreat when an enforcer threat appears.",
+   "ending": "The girls withdraw with the problem unsolved and a new bond; the ending song starts.",
+   "c_part": "About six seconds of next-episode narration after the ending song.",
+   "next_hook": "The enforcer program and the illegal are both still out there."
+  },
+  "protagonist": {
+   "who": "Yasako, a new girl in Daikoku City",
+   "want": "To belong and to join the local detective crew.",
+   "obstacle": "She does not know the town or the technology and the locals treat her as a client.",
+   "how_the_want_is_shown": "She follows the local girl into a dangerous case rather than waiting at home."
+  },
+  "world_rule_exposition": "Told through gadgets and in-group jargon used by working kids (tags, holes, illegals) while they do a job, with the narrator giving the rumor-level version and the characters giving the practical one; nobody stops to lecture.",
+  "tone": {
+   "comedy_devices": [
+    "bargaining over price with the grandfather figure",
+    "kids using adult business language",
+    "a grumpy elderly helper"
+   ],
+   "dark_or_horror_devices": [
+    "a threat that shatters glasses",
+    "an illegal thing that could harm the user"
+   ],
+   "shift_technique": "The narrator speaks in rumor-voice, so the shift to danger is carried by the same voice turning from cute folklore to a warning."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The narrator says rumors tell of an antivirus that breaks glasses.",
+    "payoff": "The girls retreat in fear of being 'shot' by it."
+   },
+   {
+    "setup": "The local girl says her business is lost-pet search.",
+    "payoff": "The lost pet turns out to be an illegal."
+   },
+   {
+    "setup": "A grandfather's gift is shown early.",
+    "payoff": "It is the tool used to open the hole."
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. (From subtitles only; no reliable memory of the score.)",
+  "timing": {
+   "first_dialogue_s": 82.7,
+   "song_gaps": [
+    {
+     "start_s": 1402.5,
+     "length_s": 87.6
+    }
+   ],
+   "last_dialogue_s": 1496.1,
+   "n_lines": 316,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 37.8,
+   "scene_count_est": 10,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The 87.6 s gap is the ending song. The opening song is not in the subtitle file."
+  },
+  "borrowable": [
+   "Open with a narrator reciting a rumor, so the show's rules arrive as folklore in the voice of the kids.",
+   "Make the new-girl and the local-girl a service-job pair so every explanation is a client briefing.",
+   "Let a chore (find a pet) turn into a danger in the middle, and mark the turn with a change of the worker's tone, not a speech."
+  ]
+ },
+ {
+  "series": "Dennou Coil",
+  "episode": 2,
+  "title": "Episode 2 (title not verified; Satchii and the metabug)",
+  "year": 2007,
+  "genre_tags": [
+   "sci-fi",
+   "children's adventure",
+   "augmented reality",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDennou+Coil%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Den-noh_Coil",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Opening song at the start, then a narrator opens with a rumor, then a quick chase."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator gives a new rumor about the enforcer program, therefore the audience gets its rule: it hits glasses and cannot enter shrines, schools or homes.",
+    "The girls rescue the pet and discuss the enforcer's limits, so the rule is learned as a map of safe places.",
+    "They look for a place to hide it and are turned away by comic locals, therefore the town is shown as a place of eccentrics.",
+    "The pet is sick and needs a tag, so the stakes are narrowed to one body.",
+    "At dinner an older woman is shown kneading small bugs, so the cure is set up as cooking."
+   ],
+   "midpoint_turn": "A metabug is explained as the only fix and the girls learn that only one local old woman can make the antivirus, so the plot moves from hiding to curing.",
+   "b_part": [
+    "They stop the download the pet is running, so the first action step is to stop the harm.",
+    "A vaccination program is made and the pet recovers, therefore a small victory arrives.",
+    "The group puzzles over a number and a keyhole, so a new mystery begins.",
+    "A character reminisces about a childhood episode of getting lost, therefore a quiet, emotional beat opens the final stretch."
+   ],
+   "climax": "The numeric clue and the warning not to open a door, delivered in a charged quiet scene.",
+   "ending": "A wordless stretch of about 90 s with no subtitled dialogue, then the ending song.",
+   "c_part": "The 6-second next-episode narration after the ending song.",
+   "next_hook": "The door that must not be opened and the number puzzle."
+  },
+  "protagonist": {
+   "who": "Yasako",
+   "want": "To save the sick pet and to keep her new place in the group.",
+   "obstacle": "The enforcer program will break their glasses if it sees the pet; only one elderly woman can make the cure.",
+   "how_the_want_is_shown": "She carries the pet from house to house, trying to find a safe spot."
+  },
+  "world_rule_exposition": "One narrator rumor at the top, then the rule gets re-stated by a character just before it is used; the girls map the safe places by trying each and being refused.",
+  "tone": {
+   "comedy_devices": [
+    "an eccentric neighbour parade",
+    "a haggling grandparent",
+    "a naked-body gag in a flashback"
+   ],
+   "dark_or_horror_devices": [
+    "a keyhole and numbers puzzle",
+    "a warning not to open a door"
+   ],
+   "shift_technique": "A funny dinner scene is followed by a calm, near-whispered talk about a door, so the change is made by lower voices and fewer cuts."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The narrator says the enforcer cannot enter shrines, schools or houses.",
+    "payoff": "The girls use a house as the safe place."
+   },
+   {
+    "setup": "A tag is slapped on the pet early.",
+    "payoff": "It is referred to later as the key to making the cure."
+   },
+   {
+    "setup": "A numeric clue is spoken once.",
+    "payoff": "It returns as the question of the final minutes."
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. A second gap of about 90 s near 1295 s has no subtitled dialogue; this suggests a long wordless sequence, which I cannot confirm from the sources.",
+  "timing": {
+   "first_dialogue_s": 82.6,
+   "song_gaps": [
+    {
+     "start_s": 1295.0,
+     "length_s": 89.9
+    },
+    {
+     "start_s": 1403.2,
+     "length_s": 87.0
+    }
+   ],
+   "last_dialogue_s": 1496.4,
+   "n_lines": 392,
+   "lines_per_min": 19.0,
+   "longest_silence_s": 16.1,
+   "scene_count_est": 11,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The second gap (1295 s) is probably a wordless scene; the third (1403 s) is the ending song."
+  },
+  "borrowable": [
+   "Re-state the rule just before it is used, in the mouth of a different character, so it is heard twice without a lecture.",
+   "Test a safe-place rule by walking from house to house and being turned away, one comic neighbour at a time.",
+   "Hold a 90-second wordless stretch near the end so the last clue plays by picture alone."
+  ]
+ },
+ {
+  "series": "Dennou Coil",
+  "episode": 3,
+  "title": "Episode 3 (title not verified; metabug hunters and a new friend)",
+  "year": 2007,
+  "genre_tags": [
+   "sci-fi",
+   "children's adventure",
+   "augmented reality",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDennou+Coil%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Den-noh_Coil",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Song first, then a rumor-narration that introduces a new girl and a rival group."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator introduces a sixth-grade girl who is unlike other kids, therefore a new character is framed as a rumor.",
+    "A shop owner demands compensation and the girls bargain, so money and debt are in the air.",
+    "The girls are given a tool to annihilate the pests, so the plan is a hunt.",
+    "A group of encoders arrives to collect metabugs, therefore the antagonist is introduced as a rival gang.",
+    "A jammed transmission blocks their call, so they are cut off."
+   ],
+   "midpoint_turn": "The group is made to lead the enemy to a trap, which turns the hunt into a bait plan.",
+   "b_part": [
+    "They lead the pursuers toward a safe place, only to find the safe place is not what it seemed, so the rule is tested.",
+    "One of them takes ownership of a find by claiming it as hers, therefore the group's trust is strained.",
+    "A glyph is realized to have been the work of an unknown maker, so the mystery deepens.",
+    "They flee in panic, then discover that the encoded tag was ruined before it started, so the win is a loss."
+   ],
+   "climax": "The chase and the realization that the codified tag was destroyed.",
+   "ending": "The class teacher introduces a second new friend with the same first name as the heroine.",
+   "c_part": "Next-episode narration of a few seconds after the ending song.",
+   "next_hook": "A hackers' club in the next episode."
+  },
+  "protagonist": {
+   "who": "Yasako",
+   "want": "To collect the metabugs and get ahead of the rival encoders.",
+   "obstacle": "Their own tools fail at the key moment and a rival group knows more.",
+   "how_the_want_is_shown": "She chases and hides, using the tools she has, even when scared."
+  },
+  "world_rule_exposition": "The antivirus and the encoders are explained by the rival group's behaviour while they chase; the narrator frames what each side wants.",
+  "tone": {
+   "comedy_devices": [
+    "haggling over compensation",
+    "a mistaken 'this isn't a shrine' hide-out",
+    "name coincidence in the last scene"
+   ],
+   "dark_or_horror_devices": [
+    "the destroyed tag and the unknown glyph maker",
+    "panic flight"
+   ],
+   "shift_technique": "The class bell and the teacher's cheerful introduction cut off the chase, so the shift from danger to comedy is done by a hard cut to school."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The shopkeeper demands compensation.",
+    "payoff": "The final trade says the next job will be free."
+   },
+   {
+    "setup": "The narrator says encoders collect metabugs.",
+    "payoff": "They are the pursuers."
+   },
+   {
+    "setup": "The girls hear of the glyph maker.",
+    "payoff": "The destroyed tag shows who made them."
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. (Only the dialogue file was read.)",
+  "timing": {
+   "first_dialogue_s": 82.9,
+   "song_gaps": [
+    {
+     "start_s": 1402.1,
+     "length_s": 87.1
+    }
+   ],
+   "last_dialogue_s": 1495.6,
+   "n_lines": 258,
+   "lines_per_min": 11.7,
+   "longest_silence_s": 52.9,
+   "scene_count_est": 10,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The one 87 s gap is the ending song."
+  },
+  "borrowable": [
+   "End a chase with a hard cut to a classroom introduction so the stakes drop at once.",
+   "Introduce a rival by showing what he does to the heroes' plan before telling who he is.",
+   "Give two characters the same first name in the last minute to hook the next episode."
+  ]
+ },
+ {
+  "series": "Shiki",
+  "episode": 1,
+  "title": "Episode 1 (title not verified; the village search and the Kirishiki house)",
+  "year": 2010,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "rural village",
+   "vampire",
+   "ensemble"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShiki%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A night search party shouts the name of a girl in the dark, so the episode starts on someone missing and the whole village looking."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The search party calls out for the missing girl, so we begin in the middle of a crisis.",
+    "The scene jumps to a hot summer day in a village where old people are dying, therefore the cause of the search is delayed.",
+    "A young monk finds three elderly people dead in a remote house and the doctor says the cause is unclear, so the horror begins with an unexplained cluster.",
+    "Teenagers gossip about the strange family moving into the big European-style house, therefore the villagers' fear of outsiders is shown at the table.",
+    "The missing girl is shown at home hating the village and dreaming of the city, so we learn what she wants."
+   ],
+   "midpoint_turn": "The girl notices someone watching her on the way home and the cut returns to the search, so the earlier gossip about a new house becomes a threat.",
+   "b_part": [
+    "A shop-owner family worries when the girl has not come home, so the search becomes a community effort.",
+    "The village doctor takes blood from the girl in a clinic scene, therefore the medical angle (anemia) is planted.",
+    "The girl's friends talk about boys and the village's shape, so the village's gossip life is shown at ease.",
+    "The girl walks alone at night after being embarrassed, therefore she is isolated when the shadow arrives."
+   ],
+   "climax": "The girl's last evening and the ominous sense of a presence watching.",
+   "ending": "A line about being close to something yet unable to reach it, spoken in narration over the night.",
+   "c_part": null,
+   "next_hook": "The girl is found dead; the cause is unknown."
+  },
+  "protagonist": {
+   "who": "Megumi Shimizu, a teenager in a small village",
+   "want": "To escape the village and become someone in a big city.",
+   "obstacle": "Her age, her family and the village's closed society.",
+   "how_the_want_is_shown": "She practices walking like a model, rehearses leaving, and daydreams about a boy who looked at her."
+  },
+  "world_rule_exposition": "The village's dead and the unknown cause are told through gossip, a monk, and a doctor each giving a clue, so the audience learns the 'rule' by hearing what the locals do not understand.",
+  "tone": {
+   "comedy_devices": [
+    "teen gossip and crush talk",
+    "an overbearing grandmother type",
+    "summer-school complaints"
+   ],
+   "dark_or_horror_devices": [
+    "cold open of a night search",
+    "a cluster of unexplained elderly deaths",
+    "a feeling of being watched",
+    "a doctor who cannot find a cause"
+   ],
+   "shift_technique": "Bright summer teen chatter is cut against shots of the night search from the first minute, so the audience knows the cheer will end."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cold open has a night search for the girl.",
+    "payoff": "The whole episode is her last days leading to it."
+   },
+   {
+    "setup": "Gossip that strange people moved into the big house at night.",
+    "payoff": "She is watched on the road by something from that direction."
+   },
+   {
+    "setup": "The doctor draws her blood.",
+    "payoff": "Anemia is the diagnosis planted for the next episode's autopsy."
+   }
+  ],
+  "sound_and_music_notes": "The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song. Subtitles only; the score is not described.",
+  "timing": {
+   "first_dialogue_s": 0.3,
+   "song_gaps": [
+    {
+     "start_s": 35.4,
+     "length_s": 137.3
+    },
+    {
+     "start_s": 1257.0,
+     "length_s": 112.9
+    }
+   ],
+   "last_dialogue_s": 1400.9,
+   "n_lines": 328,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 32.9,
+   "scene_count_est": 12,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. Two song gaps over 60 s found in the subtitle timing."
+  },
+  "borrowable": [
+   "Open on the end of the story (a search at night) and spend the episode on the days that led to it.",
+   "Plant the horror as a gossip cluster in an ensemble scene, so the audience learns the setting before the threat.",
+   "Let the heroine's want (leave the village) be shown by her rehearsing a runway walk in the road."
+  ]
+ },
+ {
+  "series": "Shiki",
+  "episode": 2,
+  "title": "Episode 2 (title not verified; the funeral and the autopsy question)",
+  "year": 2010,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "rural village",
+   "medical thriller"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShiki%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 68,
+    "what_it_does": "The doctor and the girl's family face the death: why did she die, and the cause is given as acute heart failure."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The cold open asks why the girl died and offers the stock reason, so we begin with a doubt that the episode will use.",
+    "The village's population is summarised and the teens talk about names and futures, therefore the ordinary community is shown to be small.",
+    "A teen who just moved in is told sympathies at the girl's school, so a new character hears the village's grief and does not share it.",
+    "The doctor asks the family for an autopsy and is refused, therefore the village's custom blocks the cure.",
+    "A funeral keepsake is exchanged and the village is shown to be at ease with death."
+   ],
+   "midpoint_turn": "A second death is reported and the doctor's blood test confirms anemia that does not explain a fast death, so the mystery changes from one case to a pattern.",
+   "b_part": [
+    "The doctor lists the dead with dates on a wall, so the audience sees the cluster for the first time as a chart.",
+    "A patient with minor symptoms is sent home and warned to come back, therefore we meet the pattern of mild signs then a sudden end.",
+    "The doctor suspects an infectious route through a household, so the plot takes a medical-thriller turn.",
+    "He promises to find the cause quickly, and then begins closing his own blinds, therefore even the investigator is shown to be afraid."
+   ],
+   "climax": "The date list of the dead and the doctor's decision to find the cause himself.",
+   "ending": "The doctor's line about closing the blinds again and a narration that the town will perish.",
+   "c_part": null,
+   "next_hook": "A narrator says the village will perish."
+  },
+  "protagonist": {
+   "who": "Toshio Ozaki, the village doctor (with the teen Natsuno as a second lead)",
+   "want": "To find the cause of the deaths.",
+   "obstacle": "The villagers refuse autopsies and the symptoms look normal.",
+   "how_the_want_is_shown": "He draws blood, lists dates on a wall, and calls the family of each new patient."
+  },
+  "world_rule_exposition": "The medical clues (anemia, normal red cells, sudden heart failure) are spoken as a doctor's checklist to a colleague, so the rule is a case file.",
+  "tone": {
+   "comedy_devices": [
+    "a teen's complaints about his name",
+    "small-town habits and dry humour"
+   ],
+   "dark_or_horror_devices": [
+    "a list of dates of death",
+    "the refusal of an autopsy",
+    "the doctor closing the blinds"
+   ],
+   "shift_technique": "A clinical scene with numbers is followed by a human, trembling gesture, so the horror is carried by the doctor's behaviour."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cold open asks why the girl died.",
+    "payoff": "The final scenes treat it as an epidemic."
+   },
+   {
+    "setup": "Mild symptoms such as sleepiness and a daze.",
+    "payoff": "They are the same signs in the next patient."
+   },
+   {
+    "setup": "A teen says he can't accept her death.",
+    "payoff": "He is later the one who suspects the cause."
+   }
+  ],
+  "sound_and_music_notes": "The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 68.5,
+     "length_s": 118.4
+    },
+    {
+     "start_s": 1250.3,
+     "length_s": 119.7
+    }
+   ],
+   "last_dialogue_s": 1403.3,
+   "n_lines": 329,
+   "lines_per_min": 17.0,
+   "longest_silence_s": 26.6,
+   "scene_count_est": 10,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3."
+  },
+  "borrowable": [
+   "Turn the dates of the dead into a wall chart the doctor looks at, so the audience sees the pattern before it is explained.",
+   "Show the investigator's fear by a small private habit (closing the blinds) rather than a line.",
+   "Open with a short formal 'why did she die' question to restart the story after a death episode."
+  ]
+ },
+ {
+  "series": "Shiki",
+  "episode": 3,
+  "title": "Episode 3 (title not verified; the Kirishiki arrival and a fan meets his author)",
+  "year": 2010,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "rural village",
+   "vampire"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShiki%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 66,
+    "what_it_does": "A gothic narration about a desert and a dead one rising at night, read as if from a novel, so the genre is declared before the story."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The narration of a night-rising monster fades to a drive down a country road, so the horror is pulled down to the village.",
+    "Teens ride a bus and tease each other about licences and last names, therefore the cast bonds on a routine trip.",
+    "The doctor notes a new patient's blood test matches the dead girl's, so the mystery is shown to continue.",
+    "A mother and a young girl arrive at a party in the big house, therefore the strange family is shown to be social.",
+    "The family receives local contractors who are happy and curious, so the village welcome and the unease play together."
+   ],
+   "midpoint_turn": "The new family hosts the writer the villagers consider a recluse, and the girl says she has read everything he wrote, so the monster's family is shown to love human art.",
+   "b_part": [
+    "The young girl tells the writer how much she loves his stories, therefore a gentle bond hides a predator.",
+    "A villager says a dead girl's bequest should be refused, so village gossip again goes dark.",
+    "A grieving wife speaks of the dead in bitter terms, therefore the funeral culture is tested.",
+    "A local points out that the dead girl's grave may be disturbed, so the audience learns what the narrator meant."
+   ],
+   "climax": "The girl and the writer's meeting and the quiet line that she hoped he would have horns.",
+   "ending": "A last dinner-table exchange about the new house, with the narrator saying the dead walk and spread death.",
+   "c_part": null,
+   "next_hook": "Narration: the dead wander and spread death."
+  },
+  "protagonist": {
+   "who": "An ensemble: the teen Natsuno and the doctor Toshio, with the writer Muroi as the visitor the new family seeks out",
+   "want": "Natsuno wants to be left alone; the doctor wants to explain the deaths.",
+   "obstacle": "The village is closing ranks and the doctor lacks data.",
+   "how_the_want_is_shown": "Natsuno shrugs through a bus ride; the doctor repeats a blood test on a new patient."
+  },
+  "world_rule_exposition": "The gothic narration stays at the opening; the 'rule' (dead rise at night) is not spoken in the village, only in the narrator's tone, so the audience knows more than the cast.",
+  "tone": {
+   "comedy_devices": [
+    "teen insults on the bus",
+    "a mother-in-law complaint"
+   ],
+   "dark_or_horror_devices": [
+    "storybook narration of a risen dead",
+    "a polite girl who has read every book",
+    "a bequest dispute over a dead girl"
+   ],
+   "shift_technique": "A narrator's gothic voice is placed first, then plain teen talk, so the audience carries the horror into every ordinary scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cold-open narration of the night-rising monster.",
+    "payoff": "The final preview narration says the dead walk."
+   },
+   {
+    "setup": "The doctor's blood test shows a pattern.",
+    "payoff": "It matches the dead girl's."
+   },
+   {
+    "setup": "The village gossips about the new house.",
+    "payoff": "The family arrives in person."
+   }
+  ],
+  "sound_and_music_notes": "The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song. The cold open is narration in a storybook register.",
+  "timing": {
+   "first_dialogue_s": 12.7,
+   "song_gaps": [
+    {
+     "start_s": 66.1,
+     "length_s": 107.1
+    },
+    {
+     "start_s": 1272.4,
+     "length_s": 97.3
+    }
+   ],
+   "last_dialogue_s": 1402.1,
+   "n_lines": 372,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 20.5,
+   "scene_count_est": 9,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3."
+  },
+  "borrowable": [
+   "Put the genre statement in a read-aloud storybook narration in the cold open, then play the rest as ordinary village talk.",
+   "Let the monster family be gracious: a polite girl meeting her favourite writer is scarier than a lunge.",
+   "Close on narration that restates the premise, so the viewer hears the hook once more."
+  ]
+ },
+ {
+  "series": "Another",
+  "episode": 1,
+  "title": "Rough Sketch",
+  "year": 2012,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "school",
+   "slasher-like"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAnother%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Another_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "A narrated flash of a popular girl who died while her class kept saying she was alive, so the episode begins with the legend and its horror."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The narrator tells of a dead girl the class treated as alive, so we are given the horror premise in one minute.",
+    "A hospital scene shows the hero meeting a mysterious girl with an eyepatch in an elevator, therefore she is set up as a ghost-like mystery.",
+    "The hero leaves the hospital and starts at a new school, so he steps into the legend.",
+    "He meets friendly classmates and a teacher, but the classroom behaves oddly, therefore the audience feels the class is off.",
+    "He is told to stay away from the girl with the eyepatch and tries to speak to her anyway, so his curiosity drives the plot."
+   ],
+   "midpoint_turn": "The hero sees the eyepatch girl in a place she should not be, and learns that the class acts as if she is not there, so the main rule (ignore someone) is introduced by what the class does.",
+   "b_part": [
+    "He asks the other students about her and gets evasive answers, therefore the fear is shown by silence.",
+    "He meets her on the roof and asks about the elevator, so he follows the mystery instead of the warning.",
+    "She says he got off at the second basement floor holding a white doll, therefore the supernatural hint is made concrete.",
+    "A teacher or classmate warns him of class 3, so the 'curse' is named but not explained."
+   ],
+   "climax": "On the roof the girl tells him the class is close to death and that he should not talk to her anymore.",
+   "ending": "Her line telling him to stop talking to her, cut to the ending song.",
+   "c_part": null,
+   "next_hook": "The class is near death; the girl who is ignored is the clue."
+  },
+  "protagonist": {
+   "who": "Kouichi Sakakibara, a ninth-grade transfer student",
+   "want": "To fit in at the new school and understand the girl in the elevator.",
+   "obstacle": "The class refuses to talk about the girl and adults deflect his questions.",
+   "how_the_want_is_shown": "He keeps asking, climbs to the roof, and speaks to the one person everyone ignores."
+  },
+  "world_rule_exposition": "The curse is told in layers: first the legend in narration, then classmates' evasions, and last the eyepatch girl's single warning, so the audience learns the rule by watching people avoid it.",
+  "tone": {
+   "comedy_devices": [
+    "gentle school-introduction jokes",
+    "teacher quirks",
+    "small-town versus Tokyo banter"
+   ],
+   "dark_or_horror_devices": [
+    "a narrated legend of a dead girl",
+    "an elevator meeting",
+    "a class that looks through a person",
+    "a white doll"
+   ],
+   "shift_technique": "A warm, sunlit first-day scene is cut with small off-notes (a classmate's flinch, a quick change of subject), so the audience feels a cold under the cheer."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cold open says a dead girl was treated as alive.",
+    "payoff": "The class-ignores-a-person rule is introduced in the classroom."
+   },
+   {
+    "setup": "The elevator scene with a white doll.",
+    "payoff": "The roof scene says he got off at the second basement."
+   },
+   {
+    "setup": "A teacher or student says class 3 is different.",
+    "payoff": "The final line says the class is close to death."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. From the subtitle file only; no other cues are known.",
+  "timing": {
+   "first_dialogue_s": 6.9,
+   "song_gaps": [
+    {
+     "start_s": 100,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1372.5,
+   "n_lines": 382,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 31.8,
+   "scene_count_est": 9,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The song span is taken from the opening-song lyric lines, not from a gap; the ending song begins after the last line."
+  },
+  "borrowable": [
+   "Open on a narrated legend with its worst sentence last, so the rest of the episode is read through it.",
+   "Make the supernatural rule visible as behaviour (the whole class looks past one person) before it is named.",
+   "End on a character telling the hero to stop talking to her, so the hook is a request that he will break."
+  ]
+ },
+ {
+  "series": "Another",
+  "episode": 2,
+  "title": "Blueprint",
+  "year": 2012,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAnother%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Another_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 62,
+    "what_it_does": "A short scene with a quoted warning to be careful, which sets the mood before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The hero sits in class and a classmate is teased about a drawing, so the school life is shown.",
+    "The mysterious girl says the world is screaming, therefore she is characterised as an odd, observant person.",
+    "He asks about a teacher and the answer is cautious, so authority is made uneasy.",
+    "A classmate says something about the uneasy feeling at the start of ninth grade, therefore the class's rule is mentioned in vague terms.",
+    "The hero meets the girl while she is drawing and asks about her eye, so the eyepatch becomes the question."
+   ],
+   "midpoint_turn": "The hero goes to the hospital to ask whether a girl died there, so he moves from school to investigation.",
+   "b_part": [
+    "An older relative at the hospital agrees to look it up, therefore he is helped by an adult.",
+    "He learns he was born at the same hospital, so a personal link appears.",
+    "He visits a doll shop and the shop's name is read out, therefore the setting is given a poetic title.",
+    "A shopkeeper tells him about the dead girl's family second-hand, so he hears the rumor again."
+   ],
+   "climax": "He finds the eyepatch girl in the shop and asks about her eye.",
+   "ending": "The line asking what is under the eyepatch.",
+   "c_part": null,
+   "next_hook": "What is under the eyepatch."
+  },
+  "protagonist": {
+   "who": "Kouichi",
+   "want": "To find out if a girl died at the hospital and why the class avoids the eyepatch girl.",
+   "obstacle": "Everyone answers in half-sentences.",
+   "how_the_want_is_shown": "He goes in person to the hospital and the shop and asks again."
+  },
+  "world_rule_exposition": "Told through a detective walk: each place (art room, hospital, doll shop) gives one half of an answer from a different person.",
+  "tone": {
+   "comedy_devices": [
+    "art club banter",
+    "horror-lover jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a scream painting",
+    "hospital search for a dead girl",
+    "a doll shop with sunken-eyed dolls"
+   ],
+   "shift_technique": "A cheerful school scene is cut to a quiet location with a person speaking carefully, so the horror is a change of speech rate."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The girl says the world is screaming.",
+    "payoff": "The drawing is seen as a sign of her state."
+   },
+   {
+    "setup": "The hero says he was born in the town.",
+    "payoff": "The hospital link is used in the investigation."
+   },
+   {
+    "setup": "The shop name is read out.",
+    "payoff": "She is found there at the end."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. Subtitles only.",
+  "timing": {
+   "first_dialogue_s": 17.6,
+   "song_gaps": [
+    {
+     "start_s": 62,
+     "length_s": 90
+    },
+    {
+     "start_s": 930.3,
+     "length_s": 82.4
+    },
+    {
+     "start_s": 1162.5,
+     "length_s": 77.5
+    }
+   ],
+   "last_dialogue_s": 1367.5,
+   "n_lines": 337,
+   "lines_per_min": 17.0,
+   "longest_silence_s": 31.3,
+   "scene_count_est": 9,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The first entry is the opening song (from lyrics); the other two are quiet stretches without dialogue."
+  },
+  "borrowable": [
+   "Make each location give one half-answer from a different person so the investigation is a route, not a talk.",
+   "Hold two 80-second stretches without dialogue in the middle so the mood can build by picture alone.",
+   "End on the unanswered question about the eyepatch."
+  ]
+ },
+ {
+  "series": "Another",
+  "episode": 3,
+  "title": "Bone Work",
+  "year": 2012,
+  "genre_tags": [
+   "horror",
+   "mystery",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAnother%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Another_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 34,
+    "what_it_does": "A short bridge scene at the doll shop with quiet talk; the shop owner speaks about dolls being hollow."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "In the doll shop the hero asks about the maker, so we continue from last episode's cliff.",
+    "The eyepatch girl says dolls are hollow and wonders if the place draws something out, therefore a tone of dread is set.",
+    "She asks if he has sisters, so she tests him.",
+    "The hero listens to the story of a popular student who excelled and died, therefore the legend is retold from inside.",
+    "The class pretended she was alive and a photo shows her in a group, so the legend becomes visible."
+   ],
+   "midpoint_turn": "The hero returns to school and the friendly talk of exams and trips makes the class look normal, so the audience's fear turns into doubt.",
+   "b_part": [
+    "The hero talks about moving back to Tokyo with a friend, so a way out is offered.",
+    "He asks classmates about the dead girl and gets dodges, therefore the pattern repeats.",
+    "A guardian tells him the story has a continuation, so the curse is said to be ongoing.",
+    "A classmate says the dead girl is a relative of someone he knows."
+   ],
+   "climax": "Near the end a classmate gives the dead girl's full name and says she was his cousin, so the legend gets a real person.",
+   "ending": "The hero asks again about the thing he has wondered since he arrived, and the question is left hanging into the ending song.",
+   "c_part": null,
+   "next_hook": "The rule that the class has an extra student."
+  },
+  "protagonist": {
+   "who": "Kouichi",
+   "want": "To learn what the class is hiding.",
+   "obstacle": "Each person tells only part of the story.",
+   "how_the_want_is_shown": "He asks the same question in a new place."
+  },
+  "world_rule_exposition": "The legend is told by the doll shop owner as a story with a photo, so the rule has a prop.",
+  "tone": {
+   "comedy_devices": [
+    "friend banter about exams",
+    "grandma remarks"
+   ],
+   "dark_or_horror_devices": [
+    "hollow dolls",
+    "a photo with a dead girl in it",
+    "a half-remembered family tie"
+   ],
+   "shift_technique": "A cute school exam talk follows the shop's horror, so the audience lives in both at once."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dolls are said to be hollow.",
+    "payoff": "The class is shown to be like a hollow doll."
+   },
+   {
+    "setup": "The hero asks about the dead girl.",
+    "payoff": "Her name and relation are revealed."
+   },
+   {
+    "setup": "The hero mentions leaving for Tokyo.",
+    "payoff": "The final line shows he cannot leave without an answer."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. The shop scene has long quiet pauses.",
+  "timing": {
+   "first_dialogue_s": 3.9,
+   "song_gaps": [
+    {
+     "start_s": 34,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1332.1,
+   "n_lines": 327,
+   "lines_per_min": 14.8,
+   "longest_silence_s": 26.8,
+   "scene_count_est": 8,
+   "how_estimated": "Counted scene changes while reading the subtitle lines (place or time jumps) and checked them against pauses over 20 s; rough, plus or minus 3. The first entry is the opening song (from lyrics)."
+  },
+  "borrowable": [
+   "Tell the legend a second time from an insider with a photo so the rule has a prop.",
+   "Follow a horror scene directly with an exam-season talk so the audience sees the cheer as thin.",
+   "Use the shop's one object (a doll) as the metaphor for the class."
+  ]
+ }
+]

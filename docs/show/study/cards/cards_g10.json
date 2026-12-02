@@ -1,0 +1,1197 @@
+[
+ {
+  "series": "Zombie Land Saga",
+  "episode": 1,
+  "title": "Good Morning SAGA",
+  "year": 2018,
+  "genre_tags": [
+   "idol",
+   "horror-comedy",
+   "zombie",
+   "regional"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FZombie+Land+Saga%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Quiet, dialogue-free-ish opening: Sakura's narration of her klutzy dream of being an idol, a first hint of her tragic accident; the long wordless stretch (about 3.5 min with no lines) holds the crash and the song/credit material, so the audience feels the loss before any gag."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Sakura, an idol hopeful, is run down in a sudden accident, therefore the show opens by killing its lead.",
+    "She wakes in a ruined mansion with no memory of the years between, therefore the audience learns the world at the same speed she does.",
+    "A masked producer, Tatsumi, tells her she is Zombie 1 and must work with a team to save Saga prefecture, but she wants to know why she was revived.",
+    "She tries to flee and fails (a body-horror pratfall), therefore her dead state is shown by action, not by speech."
+   ],
+   "midpoint_turn": "The five other zombies are introduced as a row of 'legends' on caption cards, but they are all still asleep, so the reveal of the team lands as a joke on top of a mystery.",
+   "b_part": [
+    "Sakura is the only one awake, so she tries to rouse them, but nothing happens.",
+    "Tatsumi pushes the plan and pays no attention to her doubts, therefore she gets a role in a bigger scheme she did not choose.",
+    "Music is cued, so the sleeping zombies start moving in a broken-necked shuffle, which is both funny and creepy.",
+    "Sakura panics at the sight, therefore the horror and the comedy land in the same shot."
+   ],
+   "climax": "The whole row of dead girls wakes up at once to the music, and Sakura has to face the fact that these are her new bandmates.",
+   "ending": "Everyone is awake and Sakura hopes out loud that they can all get along: a last cute-awkward line over a group of zombies.",
+   "c_part": null,
+   "next_hook": "Preview card for episode 2 promises dance lessons: the team has to be trained into an idol group."
+  },
+  "protagonist": {
+   "who": "Sakura Minamoto, a dead girl who dreamed of being an idol",
+   "want": "To understand what happened to her and to get back to a normal life",
+   "obstacle": "She is a zombie, with no memory, under a producer who does not answer her questions",
+   "how_the_want_is_shown": "She keeps asking 'why' and runs for the exit at the first chance, while a flat voiced-over klutz persona shows her habit of failing."
+  },
+  "world_rule_exposition": "The mansion boss Tatsumi explains the rule in a rapid pitch (save Saga with an idol group) while Sakura reacts with questions; each 'legend' is presented by a caption card instead of a speech, so the cast is taught as a gag.",
+  "tone": {
+   "comedy_devices": [
+    "caption cards that glorify the girls as 'legends'",
+    "body-horror slapstick (head falls, broken-neck dance)",
+    "Tatsumi's overblown speech against Sakura's flat reaction"
+   ],
+   "dark_or_horror_devices": [
+    "the opening death of the lead",
+    "a mansion of dormant corpses",
+    "a long wordless stretch"
+   ],
+   "shift_technique": "The dark beat is played straight, then the next cut puts the same horror into a goofy pose, so the viewer is allowed to laugh at what was just scary."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Sakura says she is a klutz in the first lines",
+    "payoff": "Her clumsy escape attempt proves it and sets her as the human center of the group"
+   },
+   {
+    "setup": "Five 'legend' caption cards",
+    "payoff": "The same legends rise together as one team at the end"
+   },
+   {
+    "setup": "The other zombies are not awake",
+    "payoff": "They wake as a group when the music starts"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the longest wordless stretch of the three episodes (about 214 s with no dialogue, from about 1:14) and another wordless stretch of 60 s near 20:00; a music cue ('Music, come on!') triggers the zombie wake-up, so music is used as a plot switch. Title card comes at the end, just before the ending song.",
+  "timing": {
+   "first_dialogue_s": 8.9,
+   "song_gaps": [
+    {
+     "start_s": 74.2,
+     "length_s": 214.5
+    },
+    {
+     "start_s": 1197.0,
+     "length_s": 60.3
+    },
+    {
+     "start_s": 1309.2,
+     "length_s": 97.8
+    }
+   ],
+   "last_dialogue_s": 1419.0,
+   "n_lines": 255,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 45.8,
+   "scene_count_est": 29,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Hold a long wordless stretch after a short first line of narration so the dark fact (a death) is felt before the show starts joking.",
+   "Introduce a cast of six with caption cards that parody a TV introduction, so the ensemble is taught without a scene of talk.",
+   "Make a music cue the trigger for the group wake-up so the audio is a plot event, not a background."
+  ]
+ },
+ {
+  "series": "Zombie Land Saga",
+  "episode": 2,
+  "title": "I <3 HIP HOP SAGA",
+  "year": 2018,
+  "genre_tags": [
+   "idol",
+   "horror-comedy",
+   "zombie",
+   "regional"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FZombie+Land+Saga%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 88,
+    "what_it_does": "A recap with all six zombies on caption cards, then Tatsumi's flashy self-introduction: it gets any new viewer up to speed in a joke format, with the title card coming at about 1:38."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Tatsumi lectures on what an idol needs most, therefore the team starts a training montage under his orders.",
+    "The team practises dance in a highlight reel of five scenes, so the comedy comes from a quick montage format.",
+    "Sakura and the others see how far they are from real idols, but Saki quickly gets stubborn about the style.",
+    "Ai-chan wanders off, therefore the group has to chase her through town at risk of exposing their zombie state."
+   ],
+   "midpoint_turn": "A public concert (a school woodwind club's show) puts the team in a real audience's eye, so the training becomes a live test of whether the dead can pass as living.",
+   "b_part": [
+    "The girls are mistaken for guests, so they wait in the performers' room with other acts.",
+    "Tatsumi hands out nicknames, therefore the cast gets a tag for each person.",
+    "Saki's biker side leads to a confrontation with a rally of bikers, so her past is used as a skill.",
+    "A confident Saki beats the bikers, therefore the group begins to trust each other."
+   ],
+   "climax": "Saki faces the rival bikers on the road and wins by being a legend, not by being alive.",
+   "ending": "A quiet closing exchange after the fight, with the team half a step closer; Tatsumi's plan has a first small success.",
+   "c_part": null,
+   "next_hook": "Preview card names the next episode as a street-performance plan: the guerrilla show."
+  },
+  "protagonist": {
+   "who": "Sakura as the group's anchor, with Saki taking the episode's action",
+   "want": "To pass as a normal idol group in public",
+   "obstacle": "They are dead, uncoordinated, and Tatsumi's methods are chaotic",
+   "how_the_want_is_shown": "Dance practice, an attempt to blend in at a concert, and a bike fight where a zombie must act normal."
+  },
+  "world_rule_exposition": "Tatsumi states the marketing rule ('numbers for names') as a strategy lecture, and the girls' reactions (in speed-run montage) teach that they must hide that they are dead.",
+  "tone": {
+   "comedy_devices": [
+    "highlight-reel caption card montage",
+    "nicknames that insult",
+    "hip-hop style gag drivers in the title",
+    "speed lecture by Tatsumi"
+   ],
+   "dark_or_horror_devices": [
+    "zombie injuries glossed as slapstick",
+    "fear of being found out"
+   ],
+   "shift_technique": "The episode uses a comedy montage to carry the middle, then switches to a tough, tense bike confrontation, so the tone drops into 'hard' for one scene and then recovers."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Saki's biker legend is on the caption card in ep 1",
+    "payoff": "She wins a rally face-off in ep 2"
+   },
+   {
+    "setup": "Tatsumi says zombies can pull off being idols",
+    "payoff": "A doubting character voices the opposite and is proven wrong"
+   },
+   {
+    "setup": "Ai wanders off",
+    "payoff": "The group runs after her and learns she is the weak link"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show lines at about 18 per minute and the longest silence only about 21 s: a busy episode. A single OP gap (about 96 s from about 1:28) and an ending gap (about 93 s). Title card appears in the recap-to-OP join, in the same slot as ep 1's card.",
+  "timing": {
+   "first_dialogue_s": -0.1,
+   "song_gaps": [
+    {
+     "start_s": 98.6,
+     "length_s": 85.5
+    },
+    {
+     "start_s": 1313.4,
+     "length_s": 93.3
+    }
+   ],
+   "last_dialogue_s": 1418.3,
+   "n_lines": 374,
+   "lines_per_min": 18.1,
+   "longest_silence_s": 21.5,
+   "scene_count_est": 33,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Open each episode with a recap that is itself a joke (caption cards), so the 'last time' is part of the show's style.",
+   "Use one 'five-scene highlight reel' montage to cover training in seconds and keep the pace.",
+   "Give one team member a past skill (biker boss) that becomes the episode's action."
+  ]
+ },
+ {
+  "series": "Zombie Land Saga",
+  "episode": 3,
+  "title": "DEAD OR LIVE SAGA",
+  "year": 2018,
+  "genre_tags": [
+   "idol",
+   "horror-comedy",
+   "zombie",
+   "regional"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FZombie+Land+Saga%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 216,
+    "what_it_does": "A recap, then the first scene of the plan (the team is told a street show is planned for tomorrow), which sets the clock for the whole episode before the title card at about 3:36."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Tatsumi announces a guerrilla show for the next morning, therefore the whole episode runs on a deadline.",
+    "The group worries the police will come after them again, but Tatsumi insists they act like real idols.",
+    "The team needs a group name, so each member offers a bad name (a gag list of rejected names).",
+    "Lily names them Franchouchou, therefore the group gets its identity in a joke about food."
+   ],
+   "midpoint_turn": "With the name chosen, the group starts rehearsing the song, so the idea of a team turns into physical work.",
+   "b_part": [
+    "Rehearsals run through the night, so the group is tired and the dance is rough.",
+    "Sakura gets unsure, but Tae and the others push on, so they learn to lean on each other.",
+    "The show starts in the plaza and an insert song plays almost in full (about 3 min of lyrics), so the audience gets the group's first real number.",
+    "Things go wrong (a mishap on stage) and Sakura panics, so the worry about being found out returns."
+   ],
+   "climax": "Sakura, mid-song and in a panic, has to decide whether to continue, and the group covers for her.",
+   "ending": "After the show goes only half well, Sakura says she wants Franchouchou to be a real idol group, so the episode ends on commitment and not on triumph.",
+   "c_part": null,
+   "next_hook": "Preview card names episode 4 (a warming-up of the group) and promises a new test."
+  },
+  "protagonist": {
+   "who": "Sakura",
+   "want": "To make the first performance work and to make the group real",
+   "obstacle": "The group has no name, no confidence, and a risk of police at a public show",
+   "how_the_want_is_shown": "She steps up to the group's chosen name and keeps rehearsing even after failing; she speaks the goal aloud at the end."
+  },
+  "world_rule_exposition": "No new rule is taught here; the rule that zombies must not be exposed is reused as risk in a public place, and the naming scene exposes each character's taste in a gag.",
+  "tone": {
+   "comedy_devices": [
+    "a list of bad team names",
+    "Tatsumi's catchphrases and tantrums",
+    "food pun that becomes the final name"
+   ],
+   "dark_or_horror_devices": [
+    "the zombie body failing in public",
+    "fear of police and exposure"
+   ],
+   "shift_technique": "The insert song is played sincerely (real song, real emotion), so the cute and the dark sit side by side; the following small failure is again played as comedy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The group has no name and Tatsumi's names are bad",
+    "payoff": "Lily's name sticks"
+   },
+   {
+    "setup": "Deadline: show is tomorrow morning",
+    "payoff": "The show happens at the plaza as promised"
+   },
+   {
+    "setup": "Fear of police",
+    "payoff": "A panic during the show tests it"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle lyrics run for about 3 minutes in the show section (from about 16:20), so a full insert song is carried by subtitles; the ending gap is not listed in the subtitle gaps (the file shows one gap only, at about 3:50), so the ED seems to sit under a different style. Lines per minute about 17.",
+  "timing": {
+   "first_dialogue_s": 0.8,
+   "song_gaps": [
+    {
+     "start_s": 229.9,
+     "length_s": 71.6
+    }
+   ],
+   "last_dialogue_s": 1418.2,
+   "n_lines": 384,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 28.2,
+   "scene_count_est": 30,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Put a hard deadline in the first scene ('the show is tomorrow') so every later scene is a step to it.",
+   "Resolve a naming scene with a pun the audience can enjoy, and let a quiet character make the decisive suggestion.",
+   "Let the insert song play long and sincere, then undercut with a short failure afterwards."
+  ]
+ },
+ {
+  "series": "Dorohedoro",
+  "episode": 1,
+  "title": "Caiman",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "gore comedy",
+   "action",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDorohedoro+%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dorohedoro_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 126,
+    "what_it_does": "A running chase and kill: Caiman pushes a sorcerer's head into his mouth, a second man inside asks a question, and the sorcerer's partner is hurt: it states the hook (a man with a lizard head and a hidden man in his mouth) before any title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Caiman eats a sorcerer's head and hears a verdict from the man in his throat, therefore he kills the victim as a result of the words.",
+    "His friend Nikaido breaks the partner's finger and they go home, so we see a domestic bond right after violence.",
+    "He stops at the alley where he was found with a lizard head and no memory, therefore the goal (find who did it) is told by an image.",
+    "He hunts sorcerers each day, so the routine of killing is shown as a job."
+   ],
+   "midpoint_turn": "After a fast, comic day in Hole (the hospital job, a meal at the restaurant), a rookie sorcerer turns Nikaido into an insect, so the stakes become personal.",
+   "b_part": [
+    "Caiman kills the sorcerer and Nikaido is back to normal, therefore the rule 'kill the caster ends the spell' is demonstrated.",
+    "He and Nikaido take a photo of the inside of his mouth to find clues, so the mystery is handled with a comic procedure.",
+    "He grabs Ebisu from a magic door and loads her into his mouth, but Fujita pulls her out and tears her face off by accident.",
+    "Caiman has a nightmare of the man in his mouth, so the mystery resurfaces in a dream beat."
+   ],
+   "climax": "The face-tearing rescue and Caiman's nightmare at the end of the day push the mystery and the new threat into one image.",
+   "ending": "The last story image sits near the nightmare/aftermath of Ebisu's mutilation, followed by the ending song.",
+   "c_part": "A short end card (about 25 s after the ending song) lists 'what we learned from the first curse', a recurring mini-lesson gag.",
+   "next_hook": "The sorcerers are now hunting Caiman, and the mystery of the man in his mouth stays open."
+  },
+  "protagonist": {
+   "who": "Caiman, a man with a reptile head and no memory",
+   "want": "To find who turned him into a lizard head and to get his human face back",
+   "obstacle": "He can only learn the answer by killing sorcerers, and the man inside him only answers with 'not the one'",
+   "how_the_want_is_shown": "He eats the heads of sorcerers in front of us and checks a mouth photo for clues."
+  },
+  "world_rule_exposition": "The rule 'sorcerers use magic from a world next door; killing the caster ends the spell' is shown by an action: Nikaido is turned into an insect and returns to normal when Caiman kills the caster.",
+  "tone": {
+   "comedy_devices": [
+    "domestic routine against gore",
+    "restaurant gyoza and everyday banter",
+    "deadpan reactions from Nikaido"
+   ],
+   "dark_or_horror_devices": [
+    "heads in the mouth",
+    "severed hands",
+    "face torn off"
+   ],
+   "shift_technique": "The episode places a casual, cheerful line directly after a brutal action beat (and vice versa), with no mood music change to cue the audience."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The man in Caiman's throat says a verdict",
+    "payoff": "It repeats as a pattern in every kill and drives the hunt"
+   },
+   {
+    "setup": "Caiman's mouth photo",
+    "payoff": "It gives no clue, and a running joke is born"
+   },
+   {
+    "setup": "A sorcerer's rookie spell on Nikaido",
+    "payoff": "Caiman's kill reverses it, so the rule is learned"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a 128 s gap at about 2:06 (the OP) and a 93 s gap at about 21:54 (the ED), and a short end card text at 23:27-23:40 that frames each episode as a lesson about a curse.",
+  "timing": {
+   "first_dialogue_s": 6.2,
+   "song_gaps": [
+    {
+     "start_s": 125.8,
+     "length_s": 128.0
+    },
+    {
+     "start_s": 1314.2,
+     "length_s": 93.0
+    }
+   ],
+   "last_dialogue_s": 1421.0,
+   "n_lines": 274,
+   "lines_per_min": 13.8,
+   "longest_silence_s": 23.2,
+   "scene_count_est": 41,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Open on the hook image (a head in a mouth) and put the title after it, so the avant earns the opening song.",
+   "Show a rule by reversing a spell on a loved person, so the world logic and the stakes arrive in one beat.",
+   "Close with a mock-educational end card that gives a lesson and keeps a running gag."
+  ]
+ },
+ {
+  "series": "Dorohedoro",
+  "episode": 2,
+  "title": "In the Bag / At the Eating Contest",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "gore comedy",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDorohedoro+%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dorohedoro_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 68,
+    "what_it_does": "Fujita and Ebisu in a short exchange about the clean-up after the last incident; a sorcerer-side scene that sets up the second faction before the OP."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shin and Noi are called in by their boss En, so the villains' side is introduced through a meeting.",
+    "En has Noi heal Ebisu's face but her mind stays damaged, therefore the cost of last episode's accident is shown.",
+    "En orders the group to find and kill Caiman and Nikaido, so a hunt is declared.",
+    "Assassins attack the group and En turns them into mushrooms, therefore his power is shown in a single cheap gag."
+   ],
+   "midpoint_turn": "The episode switches to Hole: Caiman's boss tells him to burn a bag that contains a body that cannot die, so a short horror sketch interrupts the plot.",
+   "b_part": [
+    "Caiman burns the victim to end his suffering, therefore his own morals show.",
+    "Caiman and Nikaido visit a town in Hole to find a magical acupuncturist who might give him his human face.",
+    "Nikaido fights off attackers while shopping, so she is shown as stronger than she looks.",
+    "At a bar the acupuncturist tries to change his face, but he only sheds his skin, so the hope turns to gag."
+   ],
+   "climax": "The acupuncture attempt, which looks like it might work, ends with Caiman shedding skin without any change to his head.",
+   "ending": "A small joke result (he can shed), followed by the ending song and the end card.",
+   "c_part": "End card of about 10 s about a lesson of the curse (item 3: Caiman sheds).",
+   "next_hook": "En's hunters are still looking for them, so the two lines (hunters and hunted) are on collision course."
+  },
+  "protagonist": {
+   "who": "Caiman",
+   "want": "To get his human face back",
+   "obstacle": "A magic cure that does not work, and hunters who are looking for him",
+   "how_the_want_is_shown": "He lies down for a needle treatment at a bar and looks hopefully into a mirror."
+  },
+  "world_rule_exposition": "The 'fugue' of Ebisu and the 'cannot die' victim teach that magic leaves lasting states, with Noi healing flesh but not minds as an action explanation.",
+  "tone": {
+   "comedy_devices": [
+    "En's mushroom spell as a flat gag",
+    "bar and shopping scenes as everyday comedy",
+    "cheap, silly cures"
+   ],
+   "dark_or_horror_devices": [
+    "a living dismembered person in a bag",
+    "mind damage"
+   ],
+   "shift_technique": "Very dark (the bag) next to the light (the shopping trip) with a hard cut and no music cue; the humour comes from how calm everyone is."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ebisu's face torn off last time",
+    "payoff": "Healed on screen, but her mind is not"
+   },
+   {
+    "setup": "A man who cannot die in a bag",
+    "payoff": "Caiman uses an incinerator as an act of mercy"
+   },
+   {
+    "setup": "The hope of a human face",
+    "payoff": "The acupuncture sheds skin and nothing else"
+   }
+  ],
+  "sound_and_music_notes": "OP gap about 95 s starting at about 1:08; ED gap about 92 s at about 21:55; handwriting-styled titles are used for captions. Lines about 19 per minute.",
+  "timing": {
+   "first_dialogue_s": 14.2,
+   "song_gaps": [
+    {
+     "start_s": 67.6,
+     "length_s": 95.3
+    },
+    {
+     "start_s": 1314.7,
+     "length_s": 92.2
+    }
+   ],
+   "last_dialogue_s": 1421.0,
+   "n_lines": 390,
+   "lines_per_min": 19.2,
+   "longest_silence_s": 20.4,
+   "scene_count_est": 32,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Alternate a villains' meeting with the heroes' day so each half carries its own mini-story.",
+   "Give a dark sketch (the bag) the middle slot as a short story told through an everyday job.",
+   "Let a cure fail in a visual joke (shedding skin) instead of a plot reversal."
+  ]
+ },
+ {
+  "series": "Dorohedoro",
+  "episode": 3,
+  "title": "Night of the Living Dead / Duel! / At the Main Gate",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "gore comedy",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDorohedoro+%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dorohedoro_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 57,
+    "what_it_does": "A narrated set-up of the yearly 'night of horrors' in Hole, giving the festival rule before the OP."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Once a year the dead rise in Hole and priests bury them with tokens that can be exchanged for prizes, therefore the town turns it into a game.",
+    "Caiman, Nikaido and Vaux join the hunt, so the heroes are in the festival.",
+    "Nikaido wants a new meat grinder from the prize list, so a small goal drives the night.",
+    "Shin and Noi come into Hole to find them but get caught in the zombie flood."
+   ],
+   "midpoint_turn": "Ebisu is bitten by a zombie and turns feral, so the sorcerers' team is now in trouble too.",
+   "b_part": [
+    "Shin and Noi find Nikaido and seriously injure her, and they decapitate Caiman, so the cheerful night becomes a defeat.",
+    "Nikaido uses magic to make a door and escape with Caiman's body, so her secret is revealed.",
+    "Caiman recovers in a hospital, so a regrown head is shown without explanation.",
+    "Vaux tells Caiman that Nikaido is a sorcerer and he does not believe it, so the trust bond is tested."
+   ],
+   "climax": "The decapitation and Nikaido's door escape, which exposes that she is a sorcerer.",
+   "ending": "The head in a jar disappears in a blackout during a filmed dissection, leaving a shadow on the camera.",
+   "c_part": "A short end card about what the next curse teaches, after the ending song.",
+   "next_hook": "A mystery shadow takes the head, and Nikaido's secret is out for the audience but not for Caiman."
+  },
+  "protagonist": {
+   "who": "Caiman, with Nikaido as co-lead",
+   "want": "To enjoy the night and buy a meat grinder; later to know who he is",
+   "obstacle": "Sorcerer hunters and a secret that Nikaido hides",
+   "how_the_want_is_shown": "They hunt zombies for tokens and discuss the prize list."
+  },
+  "world_rule_exposition": "A narrator and a prize table explain the yearly zombie night by showing a cheerful festival, so the world's rule is taught as a game.",
+  "tone": {
+   "comedy_devices": [
+    "a festival with prizes for corpses",
+    "a priest doing a chant while shooting",
+    "meat grinder as a prize"
+   ],
+   "dark_or_horror_devices": [
+    "decapitation",
+    "a flood of zombies",
+    "a head in a jar"
+   ],
+   "shift_technique": "The festival tone stays cheerful until the decapitation, then the show cuts to a quiet hospital without comment, which makes the shift feel colder."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The night of horrors and tokens",
+    "payoff": "Characters play for prizes, then the night turns lethal"
+   },
+   {
+    "setup": "Nikaido hides her sorcery",
+    "payoff": "It is shown to the audience by the escape door"
+   },
+   {
+    "setup": "A dissection of the head by the camera",
+    "payoff": "The head vanishes with a shadow, a hook for the next episode"
+   }
+  ],
+  "sound_and_music_notes": "OP gap of about 100 s from about 0:57; ED gap about 93 s from about 21:54; lines about 18 per minute and the longest silence about 21 s.",
+  "timing": {
+   "first_dialogue_s": 3.6,
+   "song_gaps": [
+    {
+     "start_s": 57.4,
+     "length_s": 100.1
+    },
+    {
+     "start_s": 1313.8,
+     "length_s": 92.7
+    }
+   ],
+   "last_dialogue_s": 1420.8,
+   "n_lines": 368,
+   "lines_per_min": 18.0,
+   "longest_silence_s": 21.5,
+   "scene_count_est": 34,
+   "how_estimated": "count of dialogue gaps of 4 s or more outside the song gaps, plus one"
+  },
+  "borrowable": [
+   "Make the episode a yearly event with a simple prize rule so a whole episode of action has an easy frame.",
+   "Use a mid-episode defeat and a secret reveal as the same beat.",
+   "End on a camera-visible mystery (a shadow on a recording) as a clean hook."
+  ]
+ },
+ {
+  "series": "Chainsaw Man",
+  "episode": 1,
+  "title": "Dog & Chainsaw",
+  "year": 2022,
+  "genre_tags": [
+   "dark action",
+   "shonen",
+   "gore",
+   "devil hunters"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Unsourced in detail: the episode starts in Denji's debt and dog-and-chainsaw job, so the cold open is his poor life, not a hook of violence."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Denji is deep in debt left by his father, therefore he works as a devil hunter with Pochita, his chainsaw dog.",
+    "He tells Pochita his dream of a peaceful life and a partner, so his want is small and human.",
+    "A yakuza boss takes him to a warehouse, but it is a trap and Denji is killed by a Zombie Devil, therefore the dream is shut down.",
+    "His blood falls into Pochita's mouth and Pochita offers to become his heart in return for seeing the dream, so a deal is made."
+   ],
+   "midpoint_turn": "Denji comes back whole with a pull cord in his chest and the power to turn into a chainsaw hybrid.",
+   "b_part": [
+    "He confronts the Zombie Devil, so the new form is tested.",
+    "He pulls the cord and grows chainsaws from his head and arms, therefore he kills the devil and the zombie yakuza.",
+    "Public Safety hunters find the aftermath the next morning, so the world's authority shows up.",
+    "Their leader Makima asks him to hug her, which makes him revert to human, therefore she shows she can control him."
+   ],
+   "climax": "The chainsaw transformation and the slaughter of the Zombie Devil and the yakuza.",
+   "ending": "Makima offers to keep Denji alive as a human and to feed him, and he is delighted: a cheerful beat after the carnage.",
+   "c_part": null,
+   "next_hook": "Denji is now in Makima's hands, so the next step is his work for Public Safety."
+  },
+  "protagonist": {
+   "who": "Denji, a poor 16-year-old devil hunter",
+   "want": "A peaceful life with a partner and regular meals",
+   "obstacle": "A huge debt, a cruel boss, and a death",
+   "how_the_want_is_shown": "He tells his dog about jam on toast and a girlfriend, and takes any job for money."
+  },
+  "world_rule_exposition": "The world rule (devils, hunters, Pochita as a devil) is taught by Denji's job in the first scene and the hunter-and-boss trade, then the heart deal is shown as a vision, so the rules come with actions.",
+  "tone": {
+   "comedy_devices": [
+    "Denji's low dreams",
+    "the hug requirement",
+    "deadpan debt"
+   ],
+   "dark_or_horror_devices": [
+    "dismemberment",
+    "zombie yakuza",
+    "a father's suicide mentioned"
+   ],
+   "shift_technique": "A warm dog-and-man scene sets the want, then the betrayal removes it; the violent triumph is made to look joyful, so the tone moves by contrast."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Denji's small dream",
+    "payoff": "Makima's offer of food and shelter at the end"
+   },
+   {
+    "setup": "Pochita's pull cord",
+    "payoff": "The cord in his chest starts the transformation"
+   },
+   {
+    "setup": "The yakuza boss's job",
+    "payoff": "The same boss sets the trap"
+   }
+  ],
+  "sound_and_music_notes": "Per the synopsis source, the episode ends with an ending theme by Vaundy; unsourced detail on the OP (no OP appears to be listed for this episode, from memory).",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Establish a tiny, concrete want (food and a partner) in the first scene and then take it away in an act-one betrayal.",
+   "Use a vision scene for the magic deal so the world logic is delivered as an emotional contract.",
+   "End the bloodbath on a warm, ironic offer of food."
+  ]
+ },
+ {
+  "series": "Chainsaw Man",
+  "episode": 2,
+  "title": "Arrival in Tokyo",
+  "year": 2022,
+  "genre_tags": [
+   "dark action",
+   "shonen",
+   "gore",
+   "devil hunters"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not sourced; the synopsis starts with arrival at HQ."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Denji and Makima arrive at the Tokyo HQ, so the new setting is shown.",
+    "Denji wants to team up with Makima, but she hands him to Aki, therefore the real relationship is a clash.",
+    "On patrol Aki tells him to quit for his own safety, but Denji reads it as jealousy.",
+    "Makima orders them to work together, so the odd couple is locked in."
+   ],
+   "midpoint_turn": "Denji kills a Fiend with an axe and Aki rebukes him for treating the job casually, so he must find a goal.",
+   "b_part": [
+    "Denji picks a goal of a crude kind (touching breasts), so the comedic want is stated.",
+    "Makima introduces a new partner, Power, and warns she is a Fiend.",
+    "Makima explains Fiends and the soon-to-be-dissolved experimental team.",
+    "Power proves annoying and then kills a Sea Cucumber Devil with a blood hammer."
+   ],
+   "climax": "Power leaps from the building and kills the devil with a blood weapon.",
+   "ending": "She kills it with ease, which shows both a power and an unreliable ally.",
+   "c_part": null,
+   "next_hook": "The kill was on a civilian hunter's devil, so a conflict with Makima is coming."
+  },
+  "protagonist": {
+   "who": "Denji",
+   "want": "Something to live for (stated crudely as a goal)",
+   "obstacle": "Aki's distrust and a loud, selfish partner",
+   "how_the_want_is_shown": "He chooses his goal out loud in front of his superior and tries to impress Power."
+  },
+  "world_rule_exposition": "Makima explains Fiends and the team in a short office briefing as Denji reacts, so the rule is a conversation held by a person who controls the scene.",
+  "tone": {
+   "comedy_devices": [
+    "crude goal setting",
+    "Power's noise",
+    "Aki as a straight man"
+   ],
+   "dark_or_horror_devices": [
+    "Fiend kills",
+    "blood-based weapon"
+   ],
+   "shift_technique": "A brief serious chat is cut off by a vulgar thought, and the action beat that follows is played cool, so it moves back and forth quickly."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Aki's warning to quit",
+    "payoff": "Denji's reply sets the later rivalry"
+   },
+   {
+    "setup": "Makima's warning that Power is a Fiend",
+    "payoff": "Power's first kill proves it"
+   },
+   {
+    "setup": "A goal chosen as a joke",
+    "payoff": "It drives the next episode's deal with Power"
+   }
+  ],
+  "sound_and_music_notes": "Per the synopsis source, the ending theme is by Zutomayo; no more audio detail is sourced.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let a bluntly stated, silly want be the engine of a character who otherwise has no goal.",
+   "Introduce a new partner with a warning first, and prove the warning with a short action beat.",
+   "Use the superior as the exposition giver so the rules come with power in the room."
+  ]
+ },
+ {
+  "series": "Chainsaw Man",
+  "episode": 3,
+  "title": "Meowy's Whereabouts",
+  "year": 2022,
+  "genre_tags": [
+   "dark action",
+   "shonen",
+   "gore",
+   "devil hunters"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not sourced; the synopsis starts right after the last kill."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Makima arrives after the Sea Cucumber kill and says the devil belonged to a civilian hunter, so the kill was a mistake.",
+    "She questions whether Power fits the job and Power blames Denji, therefore the two start to fight.",
+    "Makima stops them and orders them to work together, so a forced team is made.",
+    "Denji wonders if he can touch Power's breasts and she picks up on it, therefore a trade is offered."
+   ],
+   "midpoint_turn": "Power offers the deal: kill the Bat Devil that took her cat, Meowy, and he may touch her, so the want and a goal combine.",
+   "b_part": [
+    "They get permission to leave for a few hours and go to an abandoned house.",
+    "Power knocks Denji out and plans to feed him to the injured Bat Devil, so the deal was a trick.",
+    "The Bat Devil drains blood from Denji, his arm regrows, but the blood tastes bad, so the devil swallows the cat and Power.",
+    "Denji grabs its leg and drops them into the city by turning into the chainsaw form."
+   ],
+   "climax": "A long and destructive fight in the city between chainsaw Denji and the Bat Devil.",
+   "ending": "Denji kills the Bat Devil.",
+   "c_part": null,
+   "next_hook": "Power and Denji's strange partnership is formed after the fight."
+  },
+  "protagonist": {
+   "who": "Denji",
+   "want": "To touch breasts (as his stated goal) and to prove himself",
+   "obstacle": "Power lies to him and the devil outclasses him",
+   "how_the_want_is_shown": "He takes a deal for a cat rescue and is willing to be led."
+  },
+  "world_rule_exposition": "The rule that devils can be bargained with and that blood is a weapon or food is shown through the trade and the trick, with no stop to explain.",
+  "tone": {
+   "comedy_devices": [
+    "the cat as the stake",
+    "Power's lies",
+    "Denji's single-minded want"
+   ],
+   "dark_or_horror_devices": [
+    "regrowing limbs",
+    "a devil that eats a cat and Power",
+    "city destruction"
+   ],
+   "shift_technique": "A sleazy deal is built up in a lazy tone, a betrayal cuts it, then the fight is played loud and joyful, so the cute and violent mix inside one scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Power's cat Meowy",
+    "payoff": "The cat is swallowed and later recovered"
+   },
+   {
+    "setup": "Denji's blood regrowing a limb",
+    "payoff": "The Bat Devil tastes it and rejects it"
+   },
+   {
+    "setup": "Denji's chainsaw form",
+    "payoff": "He uses it to drag the devil into the city"
+   }
+  ],
+  "sound_and_music_notes": "Per the synopsis source, the ending theme is by Maximum the Hormone. No more audio detail is sourced.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Start with the consequence of the previous action to avoid a second set-up scene.",
+   "Use a bribe (a cat for a body part) as the engine of a two-hander mission.",
+   "Reveal the betrayal at the half-way mark so the fight can fill the second half."
+  ]
+ },
+ {
+  "series": "Dandadan",
+  "episode": 1,
+  "title": "That's How Love Starts, Ya Know!",
+  "year": 2024,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "romance",
+   "occult"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dandadan_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not sourced."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Momo, fresh from a breakup, defends a loner at school, so a rescue sets up the pair.",
+    "They argue over an occult magazine: he believes in aliens and she believes in ghosts, therefore they make a bet.",
+    "Each goes to a place to prove the other wrong (a hospital and a tunnel), so the split is built into the plot.",
+    "Both are proven right at once: the loner is possessed by a spirit and Momo is taken by aliens."
+   ],
+   "midpoint_turn": "The aliens plan to use Momo in a mating experiment, and the boy and the spirit follow into the UFO through her dropped phone.",
+   "b_part": [
+    "Momo remembers her grandmother's words and gains psychokinetic powers.",
+    "The three join forces against the Serpoians.",
+    "They crash the UFO to the ground, so the first fight is a win.",
+    "The boy gives his name as Ken Takakura, the same as the actor Momo adores."
+   ],
+   "climax": "The team defeats the aliens and crashes the UFO.",
+   "ending": "Ken gives the name of Momo's idol and the UFO blows up behind her.",
+   "c_part": null,
+   "next_hook": "The curse is still on Ken and the pair now share a secret."
+  },
+  "protagonist": {
+   "who": "Momo Ayase, a girl who believes in ghosts",
+   "want": "To prove ghosts exist and win a bet",
+   "obstacle": "Aliens, a possessed boy, and no knowledge of her own power",
+   "how_the_want_is_shown": "She walks alone into a hospital ruin because of a wager."
+  },
+  "world_rule_exposition": "The two beliefs (aliens and ghosts) are presented by a quarrel, then proven true in a single scene, so the rule is learned by being proven.",
+  "tone": {
+   "comedy_devices": [
+    "an argument that becomes a bet",
+    "a spirit demanding a body part",
+    "name coincidence"
+   ],
+   "dark_or_horror_devices": [
+    "abduction",
+    "possession"
+   ],
+   "shift_technique": "The tone moves from school banter to horror and sci-fi in a cut, then returns to the romantic comedy with the name joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Momo's idol is Ken Takakura",
+    "payoff": "The boy has the same name at the end"
+   },
+   {
+    "setup": "Her grandmother's words",
+    "payoff": "They unlock her power"
+   },
+   {
+    "setup": "A dropped phone",
+    "payoff": "It is the route into the UFO"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Make each lead hold a belief and send them to prove it, so the 'two genres' arrive as a double fulfilment.",
+   "Use a dropped object as the portal between two plotlines.",
+   "End on a name coincidence so the final line is a romantic comic beat after action."
+  ]
+ },
+ {
+  "series": "Dandadan",
+  "episode": 2,
+  "title": "That's a Space Alien, Ain't It?!",
+  "year": 2024,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "romance",
+   "occult"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dandadan_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not sourced."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Momo and Ken go to Momo's grandmother's house to rest while she keeps his curse at bay.",
+    "A sumo-like monster attacks and traps them inside the property.",
+    "They think it is a spirit but find it is the Flatwoods monster, an alien, so the rule that both kinds exist is again used.",
+    "Okarun urges Momo to release her power so he can fight."
+   ],
+   "midpoint_turn": "Okarun becomes a yokai form that balances him and Turbo Granny, but the alien is only slightly hurt and wounds him.",
+   "b_part": [
+    "Okarun is wounded, so Momo must come up with a plan.",
+    "She lures the alien to the gate and lets herself be pushed out of the boundary.",
+    "She grabs Okarun and places a talisman at the gate, so the alien burns.",
+    "Momo passes out from exhaustion."
+   ],
+   "climax": "The alien is burned at the gate by the talisman.",
+   "ending": "Without Momo's power the curse is not held, so Turbo Granny fully possesses Okarun.",
+   "c_part": null,
+   "next_hook": "Okarun is fully possessed and Momo is out cold."
+  },
+  "protagonist": {
+   "who": "Momo",
+   "want": "To keep Okarun safe and win the fight",
+   "obstacle": "A monster that traps them and a curse that nears a full take-over",
+   "how_the_want_is_shown": "She runs to the gate and carries him out."
+  },
+  "world_rule_exposition": "The place-bound domain of the monster is taught by being trapped in it and escaping via the gate, so the boundary rule is the plan.",
+  "tone": {
+   "comedy_devices": [
+    "a sumo-shaped alien",
+    "Momo and Okarun's banter"
+   ],
+   "dark_or_horror_devices": [
+    "trapping",
+    "a curse that takes the body"
+   ],
+   "shift_technique": "Comic fear of the wrong monster type changes to real danger when Okarun is hurt."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The property's gate and boundary",
+    "payoff": "Momo uses it to escape and burn the alien"
+   },
+   {
+    "setup": "Momo holds his curse back by her power",
+    "payoff": "When she faints it breaks"
+   },
+   {
+    "setup": "Talisman",
+    "payoff": "Used on the gate"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Turn the setting's own boundary (a gate) into the solution.",
+   "Pay off an early rule (her power holds the curse) with a reversal at the end.",
+   "Finish on a worse state than the win so the cliffhanger comes from the cost of the win."
+  ]
+ },
+ {
+  "series": "Dandadan",
+  "episode": 3,
+  "title": "It's a Granny vs. Granny Clash!",
+  "year": 2024,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "romance",
+   "occult"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dandadan_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not sourced."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Momo's grandmother Seiko, a spirit medium, arrives and subdues the possessed Okarun.",
+    "Momo wakes and asks what happened, so the audience receives a recap through her worry.",
+    "Seiko points to the shrine where Okarun is kept safe.",
+    "Momo tells her about Okarun's situation and her new powers."
+   ],
+   "midpoint_turn": "Seiko explains Turbo Granny: she is fused with a stronger crab spirit tied to the tunnel, and warns Momo not to fight it.",
+   "b_part": [
+    "Momo wants to help anyway, so Seiko sets a training plan for the next day, based on Turbo Granny being weaker near the city.",
+    "Turbo Granny appears and demands a fight in the tunnel, threatening to use Okarun's curse to kill more people.",
+    "Left with no choice, Seiko blesses the pair.",
+    "Momo and Okarun head for the tunnel."
+   ],
+   "climax": "Seiko's blessing before the pair leave for the tunnel.",
+   "ending": "The two head to the tunnel for the fight.",
+   "c_part": null,
+   "next_hook": "The fight with Turbo Granny at the tunnel is next."
+  },
+  "protagonist": {
+   "who": "Momo",
+   "want": "To save Okarun",
+   "obstacle": "A stronger spirit fused with a place, and her grandmother's warning",
+   "how_the_want_is_shown": "She insists on helping against the advice of an expert."
+  },
+  "world_rule_exposition": "Seiko, a veteran, explains the spirit's fusion and place-binding at a shrine, giving a calm lecture that sets the terms of the next fight.",
+  "tone": {
+   "comedy_devices": [
+    "granny-versus-granny framing",
+    "Okarun's absurd state"
+   ],
+   "dark_or_horror_devices": [
+    "a threat to kill more people"
+   ],
+   "shift_technique": "A comic arrival is followed by a sober briefing and a threat, so the episode tightens from comic to ominous."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Turbo Granny weaker at the outskirts",
+    "payoff": "Becomes the plan of the next fight"
+   },
+   {
+    "setup": "Seiko's blessing",
+    "payoff": "Protects them at the tunnel"
+   },
+   {
+    "setup": "Her warning not to fight",
+    "payoff": "Momo ignores it and drives the next act"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Use a mid-series episode as a calm briefing plus training, ending with a march to the next fight.",
+   "Let a mentor state the rule, then watch the protagonist refuse to obey it.",
+   "Close on the walk to the arena, not on the fight."
+  ]
+ }
+]

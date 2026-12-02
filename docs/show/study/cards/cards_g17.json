@@ -1,0 +1,1268 @@
+[
+ {
+  "series": "Tamagotchi! (2009 anime)",
+  "episode": 1,
+  "title": "Get Ready! The Big Race on Tama Street / Heart Pounding! Who Will Lovelin Smile Upon?",
+  "year": 2009,
+  "genre_tags": [
+   "kids",
+   "slapstick",
+   "gag comedy",
+   "idol",
+   "pet-toy adaptation"
+  ],
+  "sources": [
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=List_of_Tamagotchi!_Episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=Tamagotchi!_(TV_series)",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=Get_Ready!_The_Big_Race_on_Tama_Street",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; the synopsis starts straight on Mametchi's rooftop invention."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Mametchi is busy with an invention, so his family guesses he overslept until it explodes, and that sets up him as the tinkerer.",
+    "A reminder alarm for his favorite hero show rings, therefore the show and its weapon become the thing he loves most.",
+    "His friends come to fetch him for the race, so the whole cast gathers at the start line and meets the host, the idol Lovelin.",
+    "The prize is a game console that looks like the hero's weapon, therefore Mametchi is fired up to win.",
+    "Rivals want in for their own reasons (the black twin because Mametchi does, the Spacey Brothers to take over the planet), but the first event is a burger-building contest, so the field is ready to run."
+   ],
+   "midpoint_turn": "During the obstacle events Kuchipatchi overeats on the course ingredients and swells into a rubber ball, so a side gag becomes a running danger that bounces over the rooftops while the two front-runners keep racing.",
+   "b_part": [
+    "Mametchi and his rival run almost even through pencil stacking and the obstacle course, so the race feels close.",
+    "Kuchipatchi bounces higher, but the racers do not see him, so the audience knows more than the heroes.",
+    "Mametchi suddenly drops the race and runs the other way, because he spots the falling friend.",
+    "The rival follows, then throws Mametchi across a row of giant pencils, therefore Mametchi can roll under Kuchipatchi in time."
+   ],
+   "climax": "Mametchi catches the falling Kuchipatchi, who deflates back to normal size, and the rival helps by the throw.",
+   "ending": "At home the family watches the news about the race while Mametchi has forgotten the prize; the Spacey Brothers rehearse a world-domination speech at the empty finish line, then the console is shown abandoned in the bushes.",
+   "c_part": "Japanese version continues with the friends holding Lovelin cards as a consolation prize (the English version trims it).",
+   "next_hook": "Lovelin is introduced as a celebrity, so her move to the town and school is the lead into the next episode."
+  },
+  "protagonist": {
+   "who": "Mametchi, a kind inventor kid",
+   "want": "Win a console that looks like his favorite hero's weapon.",
+   "obstacle": "A string of silly contests, a rival who matches him, and a friend who gets into trouble.",
+   "how_the_want_is_shown": "He lights up at the sight of the prize, races flat out, then drops the lead without a beat to save his friend."
+  },
+  "world_rule_exposition": "No rules lecture: the town's cast of named Tamagotchi is introduced by a race with a host, so each character gets one visible trait in a contest (eats everything, builds badly, rushes ahead), and the host's fame is taught by the crowd's reactions while Mametchi does not know who she is.",
+  "tone": {
+   "comedy_devices": [
+    "body-change gag (Kuchipatchi inflating into a ball)",
+    "villains who rehearse a speech for nobody",
+    "escalating obstacle course with absurd props (burgers, giant pencils)",
+    "hero ignorant of the celebrity everyone adores"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mametchi's rooftop invention explodes in the opening.",
+    "payoff": "He is the tinkerer who later improvises (in episode 2 a tracking device)."
+   },
+   {
+    "setup": "Kuchipatchi eats the ingredients instead of stacking them.",
+    "payoff": "He swells into a bouncing ball and the climax rescue."
+   },
+   {
+    "setup": "Spacey Brothers want to win to take over the planet.",
+    "payoff": "They arrive to an empty finish line and practice their speech to nobody."
+   },
+   {
+    "setup": "The prize console resembles the hero's weapon.",
+    "payoff": "Mametchi forgets it for his friend, and it ends abandoned in the bushes."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle or timed transcript was found; the card stands on synopsis text only."
+  },
+  "borrowable": [
+   "Make the first episode an event with a public goal (a race) so the whole cast is introduced through one set of contests.",
+   "Let a running side gag (the glutton who swells) become the climax danger, so the hero must leave his own goal for a friend.",
+   "End on the loser villains performing for an empty audience as a button gag."
+  ]
+ },
+ {
+  "series": "Tamagotchi! (2009 anime)",
+  "episode": 2,
+  "title": "Tamagotchi School's Transfer Student / Where is Lovelitchi's House?",
+  "year": 2009,
+  "genre_tags": [
+   "kids",
+   "school comedy",
+   "gag comedy",
+   "secret identity"
+  ],
+  "sources": [
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=List_of_Tamagotchi!_Episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=Tamagotchi!_(TV_series)",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=Tamagotchi_School's_Transfer_Student",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; the synopsis opens on a school morning."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The teacher announces a new classmate, so the class guesses who it will be, and the first arrival is one of the Spacey Brothers, a gag swap.",
+    "A late student crashes into him and sends him out the window, therefore the real new girl, Lovelitchi, takes the stage with her first line.",
+    "She sits down, shares a charm she wears, then slips out early for an important job, so she leaves the charm behind and the class wonders who she is.",
+    "A rumor-loving classmate suspects something, but the figure at the door is gone, therefore the secret stays safe for now.",
+    "Her idol life is shown on her bus (a packed schedule, a manager who guards her secret), so the audience knows what the class does not."
+   ],
+   "midpoint_turn": "School ends and Mametchi's friends realize Lovelitchi left before hearing the homework, so the episode turns into a hunt for her unknown home.",
+   "b_part": [
+    "Mametchi builds a device from the forgotten charm to track her, so the chase has a gadget.",
+    "A friend flies off with the device on her head and the group follows, so they cross town like a trail of stops.",
+    "The trail leads to the studio where she works, but a crew member stops them at a door, therefore they walk away believing she cannot be there.",
+    "They nearly give up, then follow the last pointer to a cafe at night and call the teacher, who says she already phoned the homework."
+   ],
+   "climax": "The device leads them to the cafe, and the teacher's call shows the whole hunt was unnecessary.",
+   "ending": "At home Mametchi's family watches the hero show and he sees Lovelin in it; the cut then shows that Lovelitchi lives in the cafe they just visited, her family watching the same show.",
+   "c_part": null,
+   "next_hook": "Her double life is known to the audience but not the class, so the next episode is a class trip to her TV studio."
+  },
+  "protagonist": {
+   "who": "Mametchi and friends (with Lovelitchi as the pivot)",
+   "want": "Return a charm and share the homework so a new friend is not left behind.",
+   "obstacle": "They do not know where she lives or that she is a star with a secret life.",
+   "how_the_want_is_shown": "He builds a tracking gadget and leads the group on a day-long chase through town."
+  },
+  "world_rule_exposition": "The class's welcome scene shows town customs by action (introductions, seat assignment, teacher announcements), while the idol's secret is taught by intercutting her bus ride with the class, so viewers see the rule (keep it hidden) from the side of the person who guards it.",
+  "tone": {
+   "comedy_devices": [
+    "window-flying entrance gag for the wrong newcomer",
+    "running gag of the brothers trying to blend in",
+    "gadget chase that ends in nothing",
+    "dramatic irony: viewer knows, class does not"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Lovelitchi leaves her charm behind at school.",
+    "payoff": "The charm powers the tracking device that drives the chase."
+   },
+   {
+    "setup": "A suspicious classmate nearly spots the idol figure at the door.",
+    "payoff": "The same classmate keeps probing the secret in later episodes."
+   },
+   {
+    "setup": "The tracker stops at a closed studio door.",
+    "payoff": "The viewer knows she was inside; the friends walk away unknowing."
+   },
+   {
+    "setup": "The brothers eye a shady cafe but cannot use a student discount.",
+    "payoff": "The place is established as a villains' hangout for later episodes."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle or timed transcript was found; the card stands on synopsis text only."
+  },
+  "borrowable": [
+   "Run an A story with a lost object (the charm) and let the gadget chase walk the cast through the whole setting.",
+   "Intercut a character's secret life with the people who do not know, so the comedy is the gap between them.",
+   "End on a reveal cut that shows the thing they searched for was one step from where they stood."
+  ]
+ },
+ {
+  "series": "Tamagotchi! (2009 anime)",
+  "episode": 3,
+  "title": "Go-Go! TAMAX-TV Tour / How Exciting! A Sudden Live Broadcast",
+  "year": 2009,
+  "genre_tags": [
+   "kids",
+   "workplace comedy",
+   "gag comedy",
+   "idol"
+  ],
+  "sources": [
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=List_of_Tamagotchi!_Episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=Tamagotchi!_(TV_series)",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://tamagotchi.fandom.com/api.php?action=parse&page=Go-Go!_TAMAX-TV_Tour",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; the synopsis opens at school talking about the hero show."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Friends chat about the hero show and note the idol classmate is absent again, so the suspicious classmate counts her absences aloud.",
+    "Cut to the idol on her bus with her manager reading a full schedule, therefore the audience sees why she is absent.",
+    "The class arrives at the TV studio for a field trip and watches shows, so the setting is a tour of different sets.",
+    "On the way the girls chase a pair of stars, and two boys pretend not to care, until the idol is mentioned, so each person has a small tell.",
+    "The villain brothers split from the group to tail a tough-looking stranger, so a second plot starts."
+   ],
+   "midpoint_turn": "The idol welcomes her class, but backstage she has been hiding that she is worn out, and in front of them on the stage her vision blurs and she faints.",
+   "b_part": [
+    "The director cannot find a replacement, so the class is asked to stand in for her.",
+    "Mametchi agrees to do it for her sake, therefore the class scrambles into a run of mini-shows.",
+    "Each pair gets its own gag (news with a gossip who goes off script, a cheer sketch that turns into a fight, a cooking show where the cook eats the food).",
+    "The brothers meanwhile follow the stranger who turns out to be an actor in a costume, so their menace deflates into a snack."
+   ],
+   "climax": "The class finishes the rush of live segments, ending with a song by three girls, and the idol's absence is covered.",
+   "ending": "The idol is at home recovering and promises her parents to take it easier, then the next day she does every show the class did, alone, and impresses the boy who saw what it took.",
+   "c_part": null,
+   "next_hook": "She is lovingly teased by a classmate who now knows her habits, so the secret-identity thread continues."
+  },
+  "protagonist": {
+   "who": "Mametchi and his class",
+   "want": "Help an exhausted friend by taking over her work.",
+   "obstacle": "They have no experience, the shows are live, and the idol's secret must not leak.",
+   "how_the_want_is_shown": "He says yes at once and the class jumps into a string of live segments."
+  },
+  "world_rule_exposition": "A field trip is the cover: the guide walks the class through the studio, so each set shows how the town's TV business works, and the idol's workload is taught when Mametchi reads her script and sees how much of it is hers alone.",
+  "tone": {
+   "comedy_devices": [
+    "parade of short parody shows, each with its own gag",
+    "villains tailing a harmless actor",
+    "gossip going off-script on air",
+    "someone eating the show's food"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A quiet beat (the idol faltering, then fainting) sits between gag scenes, so the comedy of the second half has a reason."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The idol is absent from school often and the gossip counts it.",
+    "payoff": "Her suspicion nearly catches her backstage and is turned aside by a friend's cover story."
+   },
+   {
+    "setup": "A worker notices the idol faltering after a take.",
+    "payoff": "She faints in front of her class."
+   },
+   {
+    "setup": "The brothers fear a tough-looking stranger is a rival conqueror.",
+    "payoff": "He is an actor in a costume who gives them bread."
+   },
+   {
+    "setup": "Mametchi reads how much of the show she carries alone.",
+    "payoff": "The next day he sees her do all of it and is impressed."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle or timed transcript was found; the card stands on synopsis text only."
+  },
+  "borrowable": [
+   "Use a tour or field trip as a frame so a cast can be walked through a setting while story seeds are planted.",
+   "Break the second half into short, differently flavored sketches that all pay the same emotional goal.",
+   "Give the deflating villain subplot its own small twist (the scary stranger is a nice actor) and cut to it between big scenes."
+  ]
+ },
+ {
+  "series": "Digimon Adventure (1999)",
+  "episode": 1,
+  "title": "Adrift? The Island of Adventure!",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "isekai-lite",
+   "monster partners",
+   "kids",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Digimon%20Adventure/%5BFullmetal%5D%20Digimon%20Adventure%201-54.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The first subtitled line is at about 99 s, which implies the opening song fills the start; no cold open is visible. The first spoken words are a narrator who lists the world's strange weather."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator lists global weather disasters and then names seven kids at summer camp, so the stakes are the world's trouble and these seven are the lens.",
+    "On-screen name and grade cards introduce each kid in turn, therefore the cast is listed in under 30 seconds.",
+    "A sudden snowstorm ends, the kids go out into snow in summer and see an aurora, so the weirdness is shown, not told.",
+    "A shape falls from the sky and each kid finds a small device, so the object that ties them together arrives.",
+    "Taichi wakes to a creature that knows his name, and a second kid finds his own; the world drops them on an island with a freeze-frame stat card for every creature."
+   ],
+   "midpoint_turn": "A giant insect-type Digimon appears and tries to kill them, so a safe discovery turns into a chase; the first saving move comes from a small partner, not from any adult.",
+   "b_part": [
+    "Taichi is saved by Koromon in a close call and scolds him for being reckless, so their bond starts with a quarrel.",
+    "The kids hide in a hologram tree and gather the rest of the cast with their baby-form partners, therefore the group and its pairs are assembled.",
+    "They discover one kid is missing, then the big insect returns, so the stakes jump while they are still counting heads.",
+    "Taichi runs toward the danger and some of the partners are hurt, so each kid feels they must do something.",
+    "The partners all rush ahead and call for the change."
+   ],
+   "climax": "All the partners evolve while the insert song plays; Koromon becomes Agumon and finishes the fight.",
+   "ending": "A narrator closes on the seven children starting their journey, then the ending song plays over a credit block.",
+   "c_part": "A next-episode preview (about 23:00 to 23:05 in the sub) shows a new shelled enemy and an explosive evolution.",
+   "next_hook": "The preview names the next monster and the next form (Greymon)."
+  },
+  "protagonist": {
+   "who": "Taichi Yagami, a rash fifth grader",
+   "want": "Protect his new partner and the group, and find the missing kid.",
+   "obstacle": "He does not understand the world, the monster is stronger than all of them, and his friends are scattered.",
+   "how_the_want_is_shown": "He runs toward the monster instead of away and later worries over the hurt partner."
+  },
+  "world_rule_exposition": "The partners explain themselves, and a stat card (level, type, special attack) freezes on screen when a new creature appears, so rules arrive as a gag-length caption while the action does not stop; the narrator frames the cast and the setting only in the first minutes.",
+  "tone": {
+   "comedy_devices": [
+    "partners who talk like eager pets",
+    "a kid with a laptop who analyzes everything",
+    "freeze-frame stat cards with deadpan labels"
+   ],
+   "dark_or_horror_devices": [
+    "a giant insect with blades that tears through trees",
+    "a partner left hurt and limp",
+    "kids alone with no adults"
+   ],
+   "shift_technique": "Funny partner banter fills the quiet beats, then the insect's entrance (a shadow, a roar) cuts the mood hard; a hurt partner makes the later song feel earned."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A lone device falls into each kid's hands with the aurora and snow.",
+    "payoff": "The devices call the partners and later glow at the evolution."
+   },
+   {
+    "setup": "Taichi scolds Koromon for being reckless.",
+    "payoff": "At the climax Koromon steps forward again and evolves."
+   },
+   {
+    "setup": "The tree is a hologram.",
+    "payoff": "It briefly hides them from the insect."
+   },
+   {
+    "setup": "One kid is missing from the headcount.",
+    "payoff": "It becomes the next episode's drive."
+   }
+  ],
+  "sound_and_music_notes": "The insert song (about 18:33 to 19:30 in the sub) plays under the climax with its lyrics shown in the sub; it is a recurring evolution song. The ending-song gap is about 74 s before the preview.",
+  "timing": {
+   "first_dialogue_s": 99,
+   "song_gaps": [
+    {
+     "start_s": 1284.0,
+     "length_s": 74.5
+    }
+   ],
+   "last_dialogue_s": 1254,
+   "n_lines": 291,
+   "lines_per_min": 15.1,
+   "longest_silence_s": 28.8,
+   "scene_count_est": 19,
+   "how_estimated": "Sub file has no OP lyrics (the OP is not subtitled, so it sits before the first line); the one gap over 60 s is the ending-song block before the next-episode preview, which runs to about 1385 s. n_lines is the story range with on-screen stat labels removed; last_dialogue_s is the last line before the ending song. scene_count_est = silences of 10 s or more plus 1, an upper bound."
+  },
+  "borrowable": [
+   "Put the whole cast's names on a single fast roll call (caption cards over a moving shot) instead of a dialogue scene.",
+   "Land the first transformation as an insert song after a staircase of failures, so the song is the payoff, not the filler.",
+   "Open on a narrator who sets the world, then cut to children inside it within a minute."
+  ]
+ },
+ {
+  "series": "Digimon Adventure (1999)",
+  "episode": 2,
+  "title": "Explosive Evolution! Greymon",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "monster partners",
+   "kids",
+   "action",
+   "survival comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Digimon%20Adventure/%5BFullmetal%5D%20Digimon%20Adventure%201-54.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The first line is at about 97 s and is a recap narration, which follows the opening song; there is no cold open."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A recap narration brings new viewers up to date, then a big evolved monster saves two kids from the last threat, so the story picks up in the middle of the action.",
+    "The kids regroup in a forest and one of them is rescued by a fish-controlling creature, so more partners appear.",
+    "The partners explain what evolution is and the kids test their own, so the world rule arrives as a show-and-tell.",
+    "The group argues over waiting for adults or exploring, and one kid wins the vote to move, so the plan is to find the sea.",
+    "On the beach a phone rings in a place where it should not, and a long gag runs: each kid tries to call home and gets a joke recording."
+   ],
+   "midpoint_turn": "The phone gag ends without help, so the kids check their packs for supplies and learn how little food there is.",
+   "b_part": [
+    "The group splits the emergency rations and the partners wait to be fed, therefore hunger becomes the stakes for the rest.",
+    "Only the one partner who ate can fight, so a rule is learned in the middle of a fight.",
+    "A shelled sea monster attacks and Taichi is in danger, so his partner must act.",
+    "The monster catches Taichi, so the partner's next attempt is the one that matters and the evolution song starts."
+   ],
+   "climax": "Agumon evolves into Greymon during the insert song and drives the sea monster off.",
+   "ending": "Greymon reverts, the kids admit the enemy is not fully beaten, and they head off to find the others together with the narrator's closing line.",
+   "c_part": "A next-episode preview (about 22:38 onward) shows a brother who will risk his life for his sibling, and the next monster.",
+   "next_hook": "The preview names a blue wolf and a sacrifice."
+  },
+  "protagonist": {
+   "who": "Taichi",
+   "want": "Get home and keep the group together.",
+   "obstacle": "No adults, no food, no signal, and a creature that attacks when they are weakest.",
+   "how_the_want_is_shown": "The group tries the phone first, he shares the food, then he puts his body between the monster and the group."
+  },
+  "world_rule_exposition": "Partners explain evolution in a conversation while the kids test it (flight, plant-whip, electricity), then the supply of food is checked with a pack inventory, so the rule (partners need food to fight) arrives as a joke and is tested at once in the fight.",
+  "tone": {
+   "comedy_devices": [
+    "phone booth gag with absurd recordings",
+    "kids' packs inventory with one boy carrying everything useful",
+    "partner who eats first and gets the power"
+   ],
+   "dark_or_horror_devices": [
+    "monster attack on a child",
+    "hunger and no adults",
+    "partner collapses when power runs out"
+   ],
+   "shift_technique": "A long comic scene (phones and packs) sits between the two attacks, so the next attack arrives after a laugh and the stakes of the lost food feel real."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Taichi's partner eats a snack from the rations.",
+    "payoff": "Only he can attack, which teaches the energy rule."
+   },
+   {
+    "setup": "The kids count 54 meals for seven people.",
+    "payoff": "They realize the food will not last, so the group must keep moving."
+   },
+   {
+    "setup": "The phones ring on a beach.",
+    "payoff": "A rule joke: the world is not Earth, though it looks like it."
+   },
+   {
+    "setup": "Evolution was only used under danger in the first episode.",
+    "payoff": "The shelled monster forces the second evolution to a higher form."
+   }
+  ],
+  "sound_and_music_notes": "The same evolution insert song returns (about 18:03 to 19:30 in the sub); a strong repeat of the music cue after a quiet comic scene is a running format.",
+  "timing": {
+   "first_dialogue_s": 97,
+   "song_gaps": [
+    {
+     "start_s": 1283.9,
+     "length_s": 74.5
+    }
+   ],
+   "last_dialogue_s": 1250,
+   "n_lines": 370,
+   "lines_per_min": 19.3,
+   "longest_silence_s": 31.0,
+   "scene_count_est": 10,
+   "how_estimated": "Sub file has no OP lyrics (the OP is not subtitled, so it sits before the first line); the one gap over 60 s is the ending-song block before the next-episode preview, which runs to about 1385 s. n_lines is the story range with on-screen stat labels removed; last_dialogue_s is the last line before the ending song. scene_count_est = silences of 10 s or more plus 1, an upper bound."
+  },
+  "borrowable": [
+   "Teach a rule by testing it in a joke first, then use it to raise the stakes in the fight a minute later.",
+   "Insert a long comic bit (the phones) between two attacks so the viewer relaxes before the second hit.",
+   "Reuse the transformation song as a format cue, with the transformation earned by a new problem each time."
+  ]
+ },
+ {
+  "series": "Digimon Adventure (1999)",
+  "episode": 3,
+  "title": "The Blue Wolf! Garurumon",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "monster partners",
+   "kids",
+   "brothers",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Digimon%20Adventure/%5BFullmetal%5D%20Digimon%20Adventure%201-54.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First subtitled line is a recap at about 96 s, so no cold open."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A recap names the group's discovery and the last evolution, then Taichi is puzzled that only his partner evolved, so the story question is why.",
+    "A big, normally gentle dinosaur reacts to being startled, so the kids run in a panic and one little kid falls behind.",
+    "The day ends and the group finds drinking water and a strange old trolley, therefore camp is set where the lights come on.",
+    "Dinner shows each kid's habits: one cooks fish, one picks fruit and the partners cause trouble, so the group's chemistry grows.",
+    "Under the night sky the laptop kid notices the stars are wrong, so the kids learn the world is not Earth by an image, not a lecture."
+   ],
+   "midpoint_turn": "The night scene reveals two kids are brothers with different surnames and a rift between them, so a small personal thread is planted just before the sleeping break.",
+   "b_part": [
+    "The older brother takes the night watch while the younger one stays close, so their bond is shown by actions.",
+    "At night an ember pops and the trolley starts to move: the island is a sea monster's back, therefore the camp is in danger.",
+    "Taichi's partner tries to evolve and fails, so his friends cannot rely on him.",
+    "The older brother dives in to save someone and is dragged away, so his partner must change."
+   ],
+   "climax": "Gabumon evolves into Garurumon during the insert song and beats the sea monster.",
+   "ending": "The younger brother thanks his older brother and the kids work out that evolution happens when someone they love is in danger.",
+   "c_part": "A next-episode preview (about 22:42 onward) shows a burning forest and a fire bird.",
+   "next_hook": "The preview names a red fire bird and a village in flames."
+  },
+  "protagonist": {
+   "who": "Yamato, a cool older brother, with Taichi as the point-of-view",
+   "want": "Keep his little brother safe without letting the kid get close.",
+   "obstacle": "He is too proud and distant, and the monster is bigger than he is.",
+   "how_the_want_is_shown": "He keeps watch alone, carries the child's pack, and dives into the sea to pull someone out."
+  },
+  "world_rule_exposition": "The rule 'evolution comes when someone you love is in danger' is guessed by the kids in conversation after the fight, so a line of group dialogue states the rule once the audience has already seen it; the world's nature (not Earth) is shown by the night sky.",
+  "tone": {
+   "comedy_devices": [
+    "partners causing trouble while the kids cook",
+    "a partner poking at another's fur suit while the kids bicker over who sleeps where",
+    "the genius kid who explains stars and is ignored"
+   ],
+   "dark_or_horror_devices": [
+    "the island that is a monster's back",
+    "a child almost lost at sea",
+    "a brother's near-sacrifice"
+   ],
+   "shift_technique": "The camp scenes are warm and funny, then quiet night talk, then the trolley's jolt and the monster's roar turns the warm place into the trap."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The older brother is cold toward the younger one.",
+    "payoff": "He dives to save him and the younger one thanks him at the end."
+   },
+   {
+    "setup": "The trolley's lights come on by themselves.",
+    "payoff": "The trolley is not a cozy shelter but part of the monster's back."
+   },
+   {
+    "setup": "Taichi's partner fails to evolve when asked.",
+    "payoff": "The failure teaches that evolution is not on command."
+   },
+   {
+    "setup": "The stars look wrong to the older kid.",
+    "payoff": "The group accepts that they are far from home."
+   }
+  ],
+  "sound_and_music_notes": "Insert song again at the evolution (about 16:35 to 18:03 in the sub). The sub has a quiet stretch of about 40 s ending near 12:25, which fits a night scene carried by music and ambience.",
+  "timing": {
+   "first_dialogue_s": 96,
+   "song_gaps": [
+    {
+     "start_s": 1283.9,
+     "length_s": 74.7
+    }
+   ],
+   "last_dialogue_s": 1234,
+   "n_lines": 319,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 40.4,
+   "scene_count_est": 12,
+   "how_estimated": "Sub file has no OP lyrics (the OP is not subtitled, so it sits before the first line); the one gap over 60 s is the ending-song block before the next-episode preview, which runs to about 1385 s. n_lines is the story range with on-screen stat labels removed; last_dialogue_s is the last line before the ending song. scene_count_est = silences of 10 s or more plus 1, an upper bound."
+  },
+  "borrowable": [
+   "Hide the danger inside the warm location (the cozy camp is a monster) so the turn has a physical surprise.",
+   "Use a quiet night scene between two characters to plant the emotional line the climax will pay off.",
+   "Let the group state the rule after the audience has seen it, not before."
+  ]
+ },
+ {
+  "series": "Pokemon (1997 original series)",
+  "episode": 1,
+  "title": "Pokemon! I Choose You!",
+  "year": 1997,
+  "genre_tags": [
+   "adventure",
+   "creature collecting",
+   "kids",
+   "buddy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pokemon/Pocket%20Monsters%201-82%20English%20Subs%20V3.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The opening song with lyric subs fills about 0 to 81 s; the story begins at about 110 s with a boy watching a league match on TV. No cold open is visible in the sub."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A boy watches a league match on TV late at night and sets the dream of being the best, therefore he stays up too late.",
+    "His mother scolds him for the hour and he cheers anyway, so the home, the age (ten) and the license rule are set in a few lines.",
+    "He oversleeps on the morning he is to get his first partner, so he runs to the professor's lab in his pajamas.",
+    "The three beginner partners are gone, because a rival took one earlier, so only a stubborn leftover is left.",
+    "The professor warns about it, then gives him the leftover electric mouse and a kit of tools, so the pair is bound by accident."
+   ],
+   "midpoint_turn": "The mouse refuses to obey and will not enter its ball, shocking him, so the hero has to prove himself without any control.",
+   "b_part": [
+    "He tries to catch a bird alone because his partner will not help, so he fails and gets thrown around.",
+    "A wild bird flock sees them, so a rash move makes the whole flock angry.",
+    "He grabs the mouse and runs, borrowing a stranger's bike on the way, so the chase is on wheels.",
+    "The partner takes a beating while shielding him, so he has to choose between saving it and the flock."
+   ],
+   "climax": "He stands up to the flock for his partner and the partner answers with one huge shock that scatters the flock; a rainbow and a large bird are seen.",
+   "ending": "The two, ragged and burned, walk off toward the city, with a narrator saying the story has barely begun.",
+   "c_part": "Ending song with lyrics (about 21:04 to 22:08 in the sub); no preview in the sub for episode 1.",
+   "next_hook": "A rainbow with a mystery bird in the sky and a hurt partner who needs a Pokemon Center."
+  },
+  "protagonist": {
+   "who": "Satoshi (Ash), a ten-year-old trainer",
+   "want": "Become a Pokemon Master, starting with a first partner.",
+   "obstacle": "He is late, so he gets the worst partner; the partner dislikes him; the world is wild.",
+   "how_the_want_is_shown": "He declares it aloud to the sky, then throws himself between his partner and a flock."
+  },
+  "world_rule_exposition": "The professor and a TV commentator explain with one line each while the hero is half-asleep or hurrying (license at ten, starter choices, ball use, the dex), so lectures are cut into the hero's panic; mom's gifts (gloves, string) are rule jokes.",
+  "tone": {
+   "comedy_devices": [
+    "hero in pajamas",
+    "partner that shocks him",
+    "rival who gloats and is outpaced",
+    "mother's practical gifts"
+   ],
+   "dark_or_horror_devices": [
+    "a flock attack on a child",
+    "partner badly hurt",
+    "the partner collapsing"
+   ],
+   "shift_technique": "Funny setup scenes in the lab give way to a flat wilderness chase; the shift happens when the partner takes the hit and the jokes stop."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He stays up late watching a match.",
+    "payoff": "He is late for the starter and gets the leftover partner."
+   },
+   {
+    "setup": "His mother packs rubber gloves for cooking.",
+    "payoff": "Rubber protects against the partner's shocks, so the gloves are used on the partner."
+   },
+   {
+    "setup": "The partner refuses its ball.",
+    "payoff": "The partner stays by choice at the end, with no ball needed."
+   },
+   {
+    "setup": "He declares he will be the best before the sky.",
+    "payoff": "A mystery bird flies over a rainbow as the flock breaks."
+   }
+  ],
+  "sound_and_music_notes": "Opening and ending songs carry lyrics in the sub; the long stretch of about 51 s near 19:06 to 19:57 has no lines, which matches a wordless climax with music and effects.",
+  "timing": {
+   "first_dialogue_s": 110,
+   "song_gaps": [
+    {
+     "start_s": 0.0,
+     "length_s": 81.0
+    },
+    {
+     "start_s": 1264.0,
+     "length_s": 67.0
+    }
+   ],
+   "last_dialogue_s": 1244,
+   "n_lines": 261,
+   "lines_per_min": 13.8,
+   "longest_silence_s": 50.8,
+   "scene_count_est": 15,
+   "how_estimated": "Subtitle file includes the OP and ED lyric lines, so no gap over 60 s shows; the OP song gap (0 to about 81 s) and ED (about 1264 s on) are read from the lyric lines. n_lines and lines_per_min cover the story range only (after the OP, before the ED). scene_count_est = silences of 10 s or more in that range plus 1, an upper-bound guess at cuts."
+  },
+  "borrowable": [
+   "Give the hero a flaw that starts the episode (oversleeping) and let the flaw hand him the wrong partner.",
+   "Run the climax with no spoken lines for about 50 seconds so image and music carry the bond.",
+   "Teach rules in one-line bursts while the hero is rushing, so exposition never stops motion."
+  ]
+ },
+ {
+  "series": "Pokemon (1997 original series)",
+  "episode": 2,
+  "title": "Confrontation! Pokemon Center!",
+  "year": 1997,
+  "genre_tags": [
+   "adventure",
+   "creature collecting",
+   "kids",
+   "comic villains"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pokemon/Pocket%20Monsters%201-82%20English%20Subs%20V3.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Opening song at the start (about 0 to 82 s); the sub then has a narrator recap at about 90 s. No cold open."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator recaps and the boy reaches the city with a hurt partner, so the urgency is clear.",
+    "At the Pokemon Center a clerk asks for ID, and the hero's dex works as a license, therefore the rule is shown by a small bureaucratic problem.",
+    "A nurse says the only thing he can do is wait, so the hero feels helpless.",
+    "A pair of comic thieves are introduced on the side, so the city's threat is a joke.",
+    "The hero calls home and the professor, so the supporting family gives rules and warmth."
+   ],
+   "midpoint_turn": "A girl finds the hero and demands payment for her bike that he borrowed last episode, so the cost of episode one's move arrives.",
+   "b_part": [
+    "She follows him to the Center, so the two stay together by debt.",
+    "The thief trio breaks in, cuts the power and demands the partner, so the city's safe place is under attack.",
+    "The hero and the girl scramble for balls and tools in the dark, so teamwork starts as a quarrel.",
+    "The partner, barely recovered, springs up when the thieves grab it."
+   ],
+   "climax": "The partner shocks the thieves and their machine, and the trio is blown away.",
+   "ending": "The two kids leave for the next city with the partner and a narrator asks if he will catch his first Pokemon.",
+   "c_part": "Ending song and a next-episode preview (about 22:22 to 22:48 in the sub).",
+   "next_hook": "A small bug Pokemon appears on the road and the narrator asks if he will finally catch one."
+  },
+  "protagonist": {
+   "who": "Satoshi",
+   "want": "Save his partner and get on with the journey.",
+   "obstacle": "He is a stranger in town, owes a girl a bike, and has no way to heal the partner himself.",
+   "how_the_want_is_shown": "He keeps asking staff for access to the partner and then stays up all night near it."
+  },
+  "world_rule_exposition": "A clerk and a nurse are the voices of the system: the clerk uses the dex as an ID, the nurse explains the center's job, the professor's phone call explains what to do next, so each rule is a person with a job doing it in front of the hero.",
+  "tone": {
+   "comedy_devices": [
+    "thieves with a stage speech",
+    "a girl who is furious about her ruined bike",
+    "the hero's mother phoning in",
+    "a pet that outsmarts the villains"
+   ],
+   "dark_or_horror_devices": [
+    "a hurt partner in a hospital bed",
+    "blackout and a raid on a safe place"
+   ],
+   "shift_technique": "The worry beat (the hospital, a long wait) is followed by a loud comic villain entrance that releases the tension."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He borrows a stranger's bike in episode 1.",
+    "payoff": "The owner finds him and joins his road."
+   },
+   {
+    "setup": "The dex is used as an ID.",
+    "payoff": "It also proves who he is when thieves are around."
+   },
+   {
+    "setup": "The partner is badly hurt at the start.",
+    "payoff": "Its shock ends the raid."
+   },
+   {
+    "setup": "The thieves boast about a plan.",
+    "payoff": "A mouse beats them, so the boast is a joke."
+   }
+  ],
+  "sound_and_music_notes": "Ending song lyrics occupy about 21:04 to 22:08; there is a preview after it. The sub's longest silence in the story range is about 35 s near 17:24 to 17:59, in the action climax.",
+  "timing": {
+   "first_dialogue_s": 91,
+   "song_gaps": [
+    {
+     "start_s": 0.0,
+     "length_s": 82.0
+    },
+    {
+     "start_s": 1264.0,
+     "length_s": 66.0
+    }
+   ],
+   "last_dialogue_s": 1243,
+   "n_lines": 321,
+   "lines_per_min": 16.7,
+   "longest_silence_s": 35.2,
+   "scene_count_est": 12,
+   "how_estimated": "Subtitle file includes the OP and ED lyric lines, so no gap over 60 s shows; the OP song gap (0 to about 81 s) and ED (about 1264 s on) are read from the lyric lines. n_lines and lines_per_min cover the story range only (after the OP, before the ED). scene_count_est = silences of 10 s or more in that range plus 1, an upper-bound guess at cuts."
+  },
+  "borrowable": [
+   "Use a bureaucratic obstacle (an ID check, a waiting room) to teach the world's rule while the hero's want stays urgent.",
+   "Bring back the previous episode's shortcut as a debt so each episode answers the last one.",
+   "Put a comic-villain raid inside the hero's safe place to release worry in a loud scene."
+  ]
+ },
+ {
+  "series": "Pokemon (1997 original series)",
+  "episode": 3,
+  "title": "Get Pokemon!",
+  "year": 1997,
+  "genre_tags": [
+   "adventure",
+   "creature collecting",
+   "kids",
+   "comic villains"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pokemon/Pocket%20Monsters%201-82%20English%20Subs%20V3.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Opening song at the start (about 0 to 82 s); story lines begin at about 90 s. No cold open."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator and the hero face a small bug Pokemon in the woods, so the episode opens on the goal he failed in the last one.",
+    "He throws a ball and catches it, so the first payoff is up front.",
+    "He shows the ball to the girl and she is disgusted by bugs, so the two argue.",
+    "The new Pokemon is left out of its ball but hides from the hero's other partner, so the hero must hold two friends in balance.",
+    "The girl demands he take responsibility for her bike, so the trio's quarrel continues into the night."
+   ],
+   "midpoint_turn": "About two minutes of the sub have no lines (night to morning), then the hero wakes to find his catch has been scared by the girl, so the rift turns into a moral fight.",
+   "b_part": [
+    "The hero defends his partner and says Pokemon can feel hurt, so the girl is stung.",
+    "A wild bird Pokemon is sighted, so the group has a new danger.",
+    "The bug is sent against the bird, is overmatched and is recalled, so its weakness is shown.",
+    "The comic thieves reappear and demand the electric partner, so the bug must fight again."
+   ],
+   "climax": "The bug stands against two enemy Pokemon and wins with a string attack after the hero asks for it.",
+   "ending": "The bug is covered in a hard shell as it begins to change and the girl admits the hero loves Pokemon.",
+   "c_part": "Ending song (about 21:06 onward) and a preview about a samurai boy (about 22:41 to 22:48).",
+   "next_hook": "The party is lost in a huge forest, and the preview names the next challenge."
+  },
+  "protagonist": {
+   "who": "Satoshi",
+   "want": "Get his first caught Pokemon and be a good trainer to it.",
+   "obstacle": "The girl hates bugs, his electric partner is jealous, and the bug is weak.",
+   "how_the_want_is_shown": "He puts himself between the girl's disgust and the bug and carries the bug in front of everyone."
+  },
+  "world_rule_exposition": "The girl lectures on catching rules and bug types, and the hero corrects her with love, so the world rules (weaken it first, type strengths) come from a quarrel; the bird is named in a short caption-like line.",
+  "tone": {
+   "comedy_devices": [
+    "girl's bug phobia",
+    "villains' motto speech",
+    "partner jealousy",
+    "a bike that never stops being owed"
+   ],
+   "dark_or_horror_devices": [
+    "a bird that grabs small animals",
+    "a small hurt creature held out against a bully"
+   ],
+   "shift_technique": "Comic quarrels lead to a serious moral line from the hero about hurting, then the villains' entrance lets the story go back to comedy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He catches the weakest-looking bug.",
+    "payoff": "It beats two stronger enemies at the end."
+   },
+   {
+    "setup": "The girl is disgusted by the bug.",
+    "payoff": "She is the one who says the boy truly loves Pokemon."
+   },
+   {
+    "setup": "The bike debt keeps being brought up.",
+    "payoff": "It stays a running gag with no payoff, which keeps the pair together."
+   },
+   {
+    "setup": "Bug type was named weak against the bird.",
+    "payoff": "A sticky attack stops the enemies."
+   }
+  ],
+  "sound_and_music_notes": "The sub has a gap of about 116 s (about 7:07 to 9:03) with no lines, which is long for a show with this much talk and fits an overnight scene; the sub cannot say what fills it. The ending song lyrics and a preview follow the story.",
+  "timing": {
+   "first_dialogue_s": 90,
+   "song_gaps": [
+    {
+     "start_s": 0.0,
+     "length_s": 82.0
+    },
+    {
+     "start_s": 427.0,
+     "length_s": 115.7
+    },
+    {
+     "start_s": 1266.0,
+     "length_s": 65.0
+    }
+   ],
+   "last_dialogue_s": 1254,
+   "n_lines": 250,
+   "lines_per_min": 12.9,
+   "longest_silence_s": 115.7,
+   "scene_count_est": 8,
+   "how_estimated": "Subtitle file includes the OP and ED lyric lines, so no gap over 60 s shows; the OP song gap (0 to about 81 s) and ED (about 1264 s on) are read from the lyric lines. n_lines and lines_per_min cover the story range only (after the OP, before the ED). scene_count_est = silences of 10 s or more in that range plus 1, an upper-bound guess at cuts. The gap at 427 s is a long dialogue-free night, not a song."
+  },
+  "borrowable": [
+   "Open on the payoff of the last episode's goal and spend the rest on what the goal costs.",
+   "Let a hated or weak character win by the one skill the audience was shown but not valued.",
+   "Cut a long overnight stretch with no speech so the mood resets before the morning conflict."
+  ]
+ },
+ {
+  "series": "Hamtaro",
+  "episode": 1,
+  "title": "Hamtaro (Hamtaro Appears!)",
+  "year": 2000,
+  "genre_tags": [
+   "kids",
+   "cute animals",
+   "slice of life",
+   "gentle comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://hamtaro.fandom.com/api.php?action=parse&page=Hamtaro_(episode)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; the synopsis opens at home with the family snacking."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A girl and her parents move into a new house with a dog and a pet hamster, so the home is a new place for everyone.",
+    "The hamster slips from his cage and out by the drainpipe, therefore the real story is outdoors.",
+    "He meets a neighbor hamster looking for a lost seed, so the hamster goal is small and concrete.",
+    "They find the seed and call each other friends, so the pair is bonded in one act."
+   ],
+   "midpoint_turn": "The two hamsters fall underground into another hamster's house, so the world below the town is shown for the first time.",
+   "b_part": [
+    "The host shows off his hideout and says he is stuck with a girl-hamster problem, so a favor is asked.",
+    "He takes them to meet the pretty hamster and tries to sing for her but can only roar, so the song fails.",
+    "The new hero steps in with a gentler song, so the girl is moved and winks at him instead.",
+    "The human girl meanwhile meets a school friend at a store and buys a journal, so the human side has its own small thread."
+   ],
+   "climax": "The hero saves the host's courtship with a quick song, and the girl hamster's wink shows a crush on him.",
+   "ending": "At night the girl tells the hamster about her day and writes in a diary, not knowing he has friends of his own.",
+   "c_part": null,
+   "next_hook": "The host will show the hero and friend more members of his group, and the girl starts school."
+  },
+  "protagonist": {
+   "who": "Hamtaro, a curious pet hamster",
+   "want": "Meet the neighbors and explore beyond his cage.",
+   "obstacle": "He is tiny, the town is huge, and the strangers do not know him.",
+   "how_the_want_is_shown": "He leaves the cage as soon as the humans are busy, and helps the first stranger he meets."
+  },
+  "world_rule_exposition": "The hidden hamster world is taught by the walk down the drainpipe and through the hole: each new character shows a rule (the host's gang, the underground house), and the humans never see it, so the rule is that animals have secret lives.",
+  "tone": {
+   "comedy_devices": [
+    "loud off-key song from a proud host",
+    "tiny animals' big problems",
+    "the hero solving a human-sized problem with a small trick"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hamster sneaks out when the family is busy.",
+    "payoff": "He returns by night and the girl never knows."
+   },
+   {
+    "setup": "The neighbor hamster searches for a lost seed.",
+    "payoff": "Finding it makes the first friendship."
+   },
+   {
+    "setup": "The host cannot sing to the girl he likes.",
+    "payoff": "The hero's gentle song saves it."
+   },
+   {
+    "setup": "The girl buys a journal.",
+    "payoff": "She writes about her day while he has a secret day of his own."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle or timed transcript was found for this episode; the card stands on a synopsis from a fan wiki."
+  },
+  "borrowable": [
+   "Run two parallel days (human and animal) that never meet and close on a night scene that shows the gap.",
+   "Make the first goal tiny and concrete (a lost seed) so the friendship is earned in one scene.",
+   "End the first episode with the human saying her day aloud to a pet who cannot follow, and the viewer knowing both sides."
+  ]
+ },
+ {
+  "series": "Hamtaro",
+  "episode": 2,
+  "title": "The Ham-Ham Clubhouse (Tottoko Tsukuru Yo! Underground House)",
+  "year": 2000,
+  "genre_tags": [
+   "kids",
+   "cute animals",
+   "slice of life",
+   "gentle comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://hamtaro.fandom.com/api.php?action=parse&page=The_Ham-Ham_Clubhouse_(episode)/Script",
+    "kind": "transcript"
+   },
+   {
+    "url": "https://hamtaro.fandom.com/api.php?action=parse&page=The_Ham-Ham_Clubhouse_(episode)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "transcript",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The timed English script starts at about 164 s, so what comes before (opening song, any teaser) is not in the source; the first scene is the girl dithering over her first-day outfit."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The girl cannot pick an outfit for her first day of school, therefore she runs late and the hamster is left behind with a plan to save her from loneliness and hunger.",
+    "The hamster sets off for the school but does not know the way, so he stops to ask directions.",
+    "The loud host drafts him and his neighbor into a marching drill, therefore the hero is swept along instead of arriving.",
+    "A pair of jokers and a girl hamster join, each with a comic tell (puns, poetry, a trade pitch), so the club's cast is introduced in one scene.",
+    "The girl is introduced in class at the same time, so the human and animal days run in parallel."
+   ],
+   "midpoint_turn": "A rainstorm sends them under a tree and a cat attacks the smallest hamster, so a light day becomes a danger.",
+   "b_part": [
+    "The hero dashes at the cat and leads it away, therefore the smallest is saved.",
+    "They return to the host's house and find a sleeping hamster in a sock, so a new character appears.",
+    "The group begins to clean the house and the host protests, so a family-like chaos forms.",
+    "The hero suggests turning it into a clubhouse and the group cheers, so the series' main location is born."
+   ],
+   "climax": "The hero outwits the cat to save the small one, and then proposes the clubhouse that the host accepts.",
+   "ending": "At night the girl tells her pet about the day and the pet thinks her words match his own friends.",
+   "c_part": "After the ending song (the script gap is about 84 s) the girl and the hamster give a short next-time preview (about 21:33 to 21:57).",
+   "next_hook": "A teaser about calling all the hamsters to the new clubhouse."
+  },
+  "protagonist": {
+   "who": "Hamtaro",
+   "want": "Go to school to look after his human and spare her from loneliness.",
+   "obstacle": "He does not know the way, and every friend he meets takes him somewhere else.",
+   "how_the_want_is_shown": "He sets off at once calling out his plan, then keeps trying to ask the way."
+  },
+  "world_rule_exposition": "Characters introduce themselves by a comic habit (puns, poetry, selling, sleeping) in one line each, and the clubhouse rule is built by action: they clean, the hero names it, everyone cheers. The human world only passes by in parallel scenes.",
+  "tone": {
+   "comedy_devices": [
+    "host bellows drill commands and runs the hero ragged",
+    "rival suitors trading insults",
+    "a joker who laughs at his own joke",
+    "hero's mispronounced word (dub-only)"
+   ],
+   "dark_or_horror_devices": [
+    "a hunting cat in the rain"
+   ],
+   "shift_technique": "A bright comic parade of introductions is cut by rain and a cat with fast music and short lines, then a return to the comic tone once the little one is safe."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hero set off to help the girl at school.",
+    "payoff": "He forgets while building the clubhouse, and remembers at the end."
+   },
+   {
+    "setup": "The host brags about his fitness.",
+    "payoff": "The group is exhausted by his drill and the cat chase shows his strength is real."
+   },
+   {
+    "setup": "The host's house is a messy secret.",
+    "payoff": "The mess becomes the clubhouse."
+   },
+   {
+    "setup": "The girl's new friends have hamsters.",
+    "payoff": "The hamsters turn out to be the hero's new friends."
+   }
+  ],
+  "sound_and_music_notes": "A kept sound gag in the script: the host's marching cadence is called out in call-and-response over many lines (about 4:45 to 5:30); the hamsters' squeaks are written as a character voice. The script's last story line is at about 20:07, with a quiet gap of about 84 s for the ending song and a short next-time bit after.",
+  "timing": {
+   "first_dialogue_s": 164.2,
+   "song_gaps": [
+    {
+     "start_s": 1207.0,
+     "length_s": 84.3
+    }
+   ],
+   "last_dialogue_s": 1317.4,
+   "n_lines": 282,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 17.0,
+   "scene_count_est": 19,
+   "how_estimated": "Timed English script (dub). First line at 164 s (anything before is unknown). One gap over 60 s (84 s near 1207 s) is read as the ending song; lines per minute excludes it; scene_count_est = silences of 6 s or more (18) plus 1."
+  },
+  "borrowable": [
+   "Introduce a whole ensemble in one scene by giving each a one-line habit and a rival.",
+   "Name the story's main location by an act of the cast (cleaning up a mess) so the setting is earned.",
+   "Run a parallel human day cut in short bits so each scene lands a button on the animal day."
+  ]
+ },
+ {
+  "series": "Hamtaro",
+  "episode": 3,
+  "title": "Calling all Ham-Hams! (Tottoko Atsumare! Hamuchanzu)",
+  "year": 2000,
+  "genre_tags": [
+   "kids",
+   "cute animals",
+   "slice of life",
+   "gentle comedy",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://hamtaro.fandom.com/api.php?action=parse&page=Calling_all_Ham-Hams!",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; the synopsis opens at the clubhouse after its opening."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Since the clubhouse opened the hero meets new hamsters every day, so the cast grows.",
+    "Two girls introduce their friends, and a hidden one pops out from under a saucepan, so each addition is a small gag.",
+    "The hamsters' personalities clash, so the clubhouse becomes noisy.",
+    "The host loses patience and kicks everyone out, so the clubhouse is lost."
+   ],
+   "midpoint_turn": "On the human side the girl gets a perfect score but her parents are too busy to hear it, so the second plot turns on someone not being listened to.",
+   "b_part": [
+    "A classmate suggests she tell the hamster, so she does and he is delighted.",
+    "She feels better and he feels better, therefore he finds the courage to go back and apologize.",
+    "At the clubhouse he finds the host stuck in a tree, so the apology needs an action first.",
+    "The group helps him down by working together."
+   ],
+   "climax": "The hamsters rescue the host and everyone makes up.",
+   "ending": "That night the girl's parents congratulate her, and the hamster understands that friends supporting each other makes things work.",
+   "c_part": null,
+   "next_hook": "Not known from the sources."
+  },
+  "protagonist": {
+   "who": "Hamtaro",
+   "want": "Keep the clubhouse together and apologize to the host.",
+   "obstacle": "He lacks courage after the host's anger, and the group is full of clashing types.",
+   "how_the_want_is_shown": "He lingers at the clubhouse door and leaves sadly, then comes back with his friends."
+  },
+  "world_rule_exposition": "The clubhouse rule (everyone is welcome but noise has a price) is taught by the host's outburst and by the human subplot's mirror (a parent does not listen), so the moral is told twice without a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "new hamsters each with a single trait",
+    "a hidden hamster that pops out of a saucepan",
+    "the host stuck in a tree"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A small sad beat (being kicked out, a parent not listening) between comic scenes, resolved by a comic rescue."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The host kicks everyone out.",
+    "payoff": "He needs them to get him out of the tree."
+   },
+   {
+    "setup": "The girl's parents are too busy to hear her score.",
+    "payoff": "They congratulate her that night."
+   },
+   {
+    "setup": "A new hamster hides under a saucepan.",
+    "payoff": "He joins the group as a new friend."
+   },
+   {
+    "setup": "The hero leaves sadly at the door.",
+    "payoff": "He returns with the courage the girl's support gave him."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle or timed transcript was found for this episode; the card stands on a synopsis from a fan wiki."
+  },
+  "borrowable": [
+   "Mirror the same emotional wound (not being heard) in the animal plot and the human plot, and resolve them by the same kind of support.",
+   "Make the comic rescue (the host stuck in a tree) the way an apology is delivered.",
+   "Add each new character with one gag and no backstory, so a big ensemble costs only seconds."
+  ]
+ }
+]

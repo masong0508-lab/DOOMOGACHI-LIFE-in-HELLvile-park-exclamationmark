@@ -1,0 +1,1280 @@
+[
+ {
+  "series": "Chainsaw Man",
+  "episode": 1,
+  "title": "Dog & Chainsaw",
+  "year": 2022,
+  "genre_tags": [
+   "dark fantasy",
+   "action",
+   "splatter comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Chainsaw%20Man/Chainsaw%20Man%20SRT.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Chainsaw_Man_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open and no opening song in this episode: the first line is at 53 s and the first image is Denji's grinding daily routine. The ending song carries the episode out instead."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Denji recites his organ sales and the debt he still owes, therefore the audience learns his situation as a running money gag instead of a lecture.",
+    "He and Pochita kill a devil in a long wordless fight (a 105 s dialogue gap), therefore their teamwork is shown before it is explained.",
+    "The yakuza boss pays him far less than the carcass is worth and cuts it down with fees, therefore Denji stays trapped and the boss looks both petty and cruel.",
+    "A short flashback shows how Denji and Pochita first made a deal over blood, therefore the bond is set up before it is threatened.",
+    "In the shed Denji says his smallest dream out loud (jam on bread, a girl, falling asleep hugging), therefore we know exactly what he wants."
+   ],
+   "midpoint_turn": "The boss's men give him a one-day deadline and a debt he cannot meet, then take him to a warehouse for a last job; the 'job' is a trap, so the dream scene turns into a countdown.",
+   "b_part": [
+    "The boss reveals the gang made a deal with the Zombie Devil, therefore Denji is the sacrifice, not the worker.",
+    "Denji is cut up and left for dead, therefore Pochita (the one thing he loves) is the only thing left to act.",
+    "Denji asks Pochita to take his body and live; Pochita instead offers to be his heart if Denji shows him his dream, therefore the sad goodbye flips into a rebirth.",
+    "Denji pulls the cord on his chest and becomes the chainsaw hybrid, therefore the victim becomes the monster for the first time.",
+    "He slaughters the zombies, enjoying it, and says out loud that once they are dead his debt is gone, therefore the violence is tied to his one concrete want."
+   ],
+   "climax": "Chainsaw-form Denji kills the Zombie Devil and the whole yakuza horde, in a messy, fast, close-up fight.",
+   "ending": "Makima, a government devil hunter, finds him, hugs him when he asks so he turns back to human, and offers to keep him and feed him; he asks what breakfast would be and the answer (bread, butter, jam) matches his dream. Cut to the ending song.",
+   "c_part": null,
+   "next_hook": "Denji has a new owner and a new job; the woman who offers him the dream breakfast is also the one who can kill him."
+  },
+  "protagonist": {
+   "who": "Denji, a poor teenager who sells his own body parts to pay his dead father's debt.",
+   "want": "A completely ordinary life: toast with jam, a girlfriend, a bed to sleep in.",
+   "obstacle": "A yakuza debt that grows after every job and a boss who gains from keeping him poor.",
+   "how_the_want_is_shown": "He says it aloud to a dog in a shed: he will put jam on bread, share it with Pochita, and fall asleep hugging a girl; later he asks Makima what breakfast would be."
+  },
+  "world_rule_exposition": "No sit-down lecture. The market for devil carcasses is taught by Denji doing sums with the payout; devil hunting rules by the boss's greed; the deal-with-a-devil rule is taught by the villain boasting while the hero is held down; the hybrid transformation is taught by one action (pulling a cord on his chest).",
+  "tone": {
+   "comedy_devices": [
+    "debt arithmetic as a deadpan list",
+    "paid to eat a cigarette like a dog",
+    "small-scale dream (jam) treated as a huge treasure",
+    "crude teen wants said sincerely"
+   ],
+   "dark_or_horror_devices": [
+    "selling organs",
+    "dismemberment played straight",
+    "zombie yakuza",
+    "a father's suicide mentioned in passing"
+   ],
+   "shift_technique": "Comedy and sweetness are given plenty of room, then the same sweet dream is the thing the villain mocks, so the mood turns on one line, not on a cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Denji tells Pochita his dream (jam on bread, a girl).",
+    "payoff": "Makima's breakfast offer in the last scene uses the same foods and he says yes."
+   },
+   {
+    "setup": "Pochita asks to be shown his dream.",
+    "payoff": "Pochita becomes his heart on the condition that he lives the dream."
+   },
+   {
+    "setup": "The debt total is counted out loud again and again.",
+    "payoff": "After the massacre he says he owes nothing."
+   },
+   {
+    "setup": "Denji is treated as a dog by the yakuza.",
+    "payoff": "Makima treats him as a dog as well, which opens episode 2."
+   }
+  ],
+  "sound_and_music_notes": "Per Wikipedia each episode has its own ending song and the shared opening song starts later; episode 1 has an ending song by Vaundy. The long wordless fight and the quiet flashbacks sit in the dialogue gaps of the subtitle file.",
+  "timing": {
+   "first_dialogue_s": 53.1,
+   "song_gaps": [
+    {
+     "start_s": 127,
+     "length_s": 105
+    }
+   ],
+   "last_dialogue_s": 1433.6,
+   "n_lines": 181,
+   "lines_per_min": 8.5,
+   "longest_silence_s": 46.6,
+   "scene_count_est": 38,
+   "how_estimated": "Counted pauses of 6 s or more between subtitle lines (rough); the single 105 s gap is a wordless fight, not a song, as the lines before and after it are a pre-fight and a post-fight remark."
+  },
+  "borrowable": [
+   "Let a hero's debt or lack be a running gag in the first minute so the world rule needs no lecture.",
+   "Let the mid-episode trap reverse the meaning of the sweet scene just before it.",
+   "End on a callback to the hero's smallest stated want, delivered by the person who will become the next problem."
+  ]
+ },
+ {
+  "series": "Chainsaw Man",
+  "episode": 2,
+  "title": "Arrival in Tokyo",
+  "year": 2022,
+  "genre_tags": [
+   "dark fantasy",
+   "action",
+   "splatter comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Chainsaw%20Man/Chainsaw%20Man%20SRT.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Chainsaw_Man_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 110,
+    "what_it_does": "Makima states her terms (yes or woof, no answer of no), then Denji privately decides he likes her anyway and the scene sets the series' power dynamic before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Makima feeds him at a rest stop and Denji falls for her on the spot because she is the first person to be kind, therefore his loyalty has a simple, silly cause.",
+    "A low-blood faint and a spoon-fed noodle gag make the date physical and funny, therefore the romance is shown as dependence.",
+    "He asks which type of man she likes and hears his own name, therefore he is hooked.",
+    "At headquarters she hands him to Aki Hayakawa, therefore Denji's wish to work with her is refused.",
+    "He pesters Aki about Makima, therefore the two fight on patrol."
+   ],
+   "midpoint_turn": "Aki beats him and tells him to quit; Denji decides Aki likes her too and answers with a dirty trick, so the fight is about a woman, not a job.",
+   "b_part": [
+    "Makima puts the two in one unit, therefore they have to work together while hating each other.",
+    "On a call-out they face a Fiend and Denji uses a human weapon, therefore Aki accuses him of not taking the job seriously.",
+    "Aki's speech about his dead family gives the job a cost, therefore Denji decides he needs a goal.",
+    "His goal is a joke (to touch breasts), therefore the serious speech and the dirty gag land together.",
+    "Makima pairs him with a new, loud, unstable partner, Power, who is a Fiend, therefore a new relationship is promised."
+   ],
+   "climax": "Power leaps off a building and kills a devil with a blood hammer, showing her strength while she is a nuisance.",
+   "ending": "Power is shown to be strong and stubborn, setting up the next episode's partnership.",
+   "c_part": null,
+   "next_hook": "Denji's goal is crude, his partner is a Fiend who cannot be controlled, and Makima is watching."
+  },
+  "protagonist": {
+   "who": "Denji.",
+   "want": "To be near Makima, who was kind to him, and now to get breasts as a serious goal.",
+   "obstacle": "Makima keeps him on a leash, Aki is hostile, and his new partner is dangerous.",
+   "how_the_want_is_shown": "He asks at once for the type of man she likes, begs to be on her team, and later declares a lewd goal as the only motivation he has."
+  },
+  "world_rule_exposition": "Rules are delivered in motion: the headquarters tour while walking, the Fiend rule by Denji asking a plain question and Aki answering with a short sentence, the 'devil hunters get paid' rule by the vending of rewards (rest stop meal).",
+  "tone": {
+   "comedy_devices": [
+    "dependence gag (spoon-fed noodles)",
+    "lewd goal as a mission statement",
+    "Aki's straight-man irritation",
+    "dog treatment"
+   ],
+   "dark_or_horror_devices": [
+    "Aki's murdered family",
+    "a Fiend wearing a corpse",
+    "Makima's calm threat about putting down dogs"
+   ],
+   "shift_technique": "A funny scene is followed by a speech that is serious in content but ends on a joke, so tone changes on the last beat of a conversation."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Makima says the dog that does not obey gets put down.",
+    "payoff": "Denji nonetheless obeys, and uses it as a joke in the next scene."
+   },
+   {
+    "setup": "Denji is told that Power is a Fiend.",
+    "payoff": "Power's violent entrance proves it by the end of the episode."
+   },
+   {
+    "setup": "Aki says you have to want something to survive the job.",
+    "payoff": "Denji picks the goal of the breasts."
+   }
+  ],
+  "sound_and_music_notes": "The 95 s dialogue gap right after the opening scene fits the shared opening song; the episode has its own ending song, a Zutomayo track per Wikipedia.",
+  "timing": {
+   "first_dialogue_s": 11.2,
+   "song_gaps": [
+    {
+     "start_s": 109,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1336.9,
+   "n_lines": 307,
+   "lines_per_min": 15.0,
+   "longest_silence_s": 25.9,
+   "scene_count_est": 20,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines; the 95 s gap is taken as the opening song (consistent with its length)."
+  },
+  "borrowable": [
+   "Cut the first scene short on a power-dynamic line, then run the opening song, so the song is a pause between two beats of the same conversation.",
+   "Put the hero's real want (a girl) and the supposed job in conflict in the same scene.",
+   "Let a serious speech end on a joke so the episode keeps its pace."
+  ]
+ },
+ {
+  "series": "Chainsaw Man",
+  "episode": 3,
+  "title": "Meowy's Whereabouts",
+  "year": 2022,
+  "genre_tags": [
+   "dark fantasy",
+   "action",
+   "buddy comedy",
+   "splatter comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Chainsaw%20Man/Chainsaw%20Man%20SRT.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Chainsaw_Man_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 275,
+    "what_it_does": "Makima scolds Power for killing a civilian's devil, Denji and Power bicker, and the two make a deal over a kidnapped cat; the hook (the cat is the stake) arrives before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Power has killed another hunter's devil and Public Safety is liable, therefore Makima orders the pair to work together.",
+    "Denji wants to touch Power's breasts and she notices, therefore she offers it for killing the Bat Devil that took her cat.",
+    "They get a few hours of leave, therefore the plan has a clock (back by five).",
+    "Makima and another officer discuss devil names and fear in a side scene, therefore the world's power rule is taught while the heroes walk.",
+    "They reach the haunted house, therefore the mission starts."
+   ],
+   "midpoint_turn": "Power knocks Denji out and offers him to the Bat Devil as food in exchange for her cat, so the deal turns out to be a trick.",
+   "b_part": [
+    "Denji's blood heals the Bat Devil's wound but tastes awful, therefore the devil refuses the swap and eats the cat and Power.",
+    "Denji holds the devil's leg and transforms, therefore they crash into the city and the fight becomes a street-scale spectacle.",
+    "Power, inside, bargains with the devil's pride, therefore she makes one last bad choice.",
+    "Denji argues that he cannot stand to see her eaten and is still furious that he has not been allowed a feel, therefore his selfishness reads as warmth.",
+    "He cuts through the devil's body, therefore the cat and Power are released."
+   ],
+   "climax": "A long, destructive chainsaw fight in the city that ends with the devil begging.",
+   "ending": "The devil, cut open, begs while Denji rages that he has still not got his reward.",
+   "c_part": null,
+   "next_hook": "Denji and Power now share a squad, a lie, and a debt; Makima's interest in Denji is stated out loud."
+  },
+  "protagonist": {
+   "who": "Denji, now partnered with Power.",
+   "want": "To be allowed to touch breasts, as his one goal.",
+   "obstacle": "Power lies and betrays him, and a devil wants to eat him.",
+   "how_the_want_is_shown": "He bargains for it aloud, then complains about not getting it in the middle of the climactic fight."
+  },
+  "world_rule_exposition": "A calm side scene between two officers explains that a devil's power follows how much people fear its name (coffee versus car), so the rule is learned while the leads are on their way to the fight and then paid off by what Denji is.",
+  "tone": {
+   "comedy_devices": [
+    "Power's lies with a straight face",
+    "the cat as a sacred object for a creature who hates humans",
+    "a sex-goal as a mission",
+    "bickering partners"
+   ],
+   "dark_or_horror_devices": [
+    "a devil eating people and talking about children as snacks",
+    "betrayal of the hero",
+    "blood-drinking"
+   ],
+   "shift_technique": "The betrayal is staged as a joke (Power's flat deadpan) and then the devil's casual cruelty makes it plain that the stakes are real."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Power says she hates humans and loves only cats.",
+    "payoff": "She risks herself for the cat at the end, so the hate is shown to be a pose."
+   },
+   {
+    "setup": "Denji's blood regrows an arm.",
+    "payoff": "Bat Devil's refusal to deal because the blood tastes bad turns the trick."
+   },
+   {
+    "setup": "Makima says Denji is interesting because of what he is (name and fear).",
+    "payoff": "His chainsaw form shows why."
+   }
+  ],
+  "sound_and_music_notes": "The 96 s dialogue gap after the avant fits the shared opening song; the ending song is a Maximum the Hormone track per Wikipedia.",
+  "timing": {
+   "first_dialogue_s": 19.4,
+   "song_gaps": [
+    {
+     "start_s": 275,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1295.6,
+   "n_lines": 207,
+   "lines_per_min": 10.5,
+   "longest_silence_s": 42.1,
+   "scene_count_est": 26,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines; the 96 s gap is read as the opening song because the lines on either side belong to one continuing storyline."
+  },
+  "borrowable": [
+   "Use a side scene with secondary characters to explain a world rule while the leads are in transit.",
+   "Stage a betrayal as a comedy beat that is revealed to be a real threat after the cut.",
+   "Let the climax reuse the transformation the hero has already used once and give it a new setting (the city)."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 1,
+  "title": "From Beyond the Twilight",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural",
+   "horror",
+   "anthology",
+   "revenge drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Shoujo/%5BOhys-Raws%5D%20Jigoku%20Shoujo%20S1%20(DVD%201024x576%20x264%20AAC).7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hell_Girl_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: a short spoken title narration (about 20 s, over the title card) states the series premise (fate, a midnight site, retribution) and then the story starts."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A middle-school girl, Mayumi, finds the class money missing from her bag, therefore she is blamed in front of the class.",
+    "The bully Aya keeps up the pressure and forces her into humiliating errands, therefore the victim has no safe place.",
+    "Classmates gossip about a site that avenges grudges at midnight and costs the user a place in Hell, therefore the rule is planted in a rumor.",
+    "Mayumi types her tormentor's name but does not press the button, therefore the audience sees the moral cost.",
+    "The bullying escalates after she is trapped, therefore she presses it."
+   ],
+   "midpoint_turn": "The site answers and Mayumi meets Ai Enma, who offers a red thread to untie; the turn is the offer, which hands the decision to the victim.",
+   "b_part": [
+    "Ai explains the covenant and the price (the user's soul will go to Hell after death), therefore the stakes are fixed.",
+    "A faked photo is mailed to the school and the teacher believes it, therefore Mayumi loses her last ally.",
+    "She unties the thread, therefore the world's rule is activated.",
+    "Aya is lured through the school into a nightmare version of the building and confronted, therefore the punishment is theatrical and tied to her bullying.",
+    "She is asked if she repents and refuses, therefore she is sent to Hell."
+   ],
+   "climax": "Aya is taken to Hell in a boat across a river while she still insists she did nothing wrong.",
+   "ending": "Mayumi is back at school, smiling, and a friend says she looks happy; the camera lingers on the mark that now sits on her body, and the final words about her soul going to Hell are heard before the ending song.",
+   "c_part": null,
+   "next_hook": "The final-seconds preview shows a new woman, a stalker victim, as the next client: the format will repeat."
+  },
+  "protagonist": {
+   "who": "Mayumi Hashimoto, the bullied girl (the series' true lead, Ai Enma, only appears in the middle).",
+   "want": "To have the bullying stop and to be believed.",
+   "obstacle": "A leader of the class who frames her, and teachers who believe the frame.",
+   "how_the_want_is_shown": "She searches her own bag for the missing money and later types a name into a form."
+  },
+  "world_rule_exposition": "Three delivery methods: (1) a rumor between classmates, (2) Ai's ritual speech (untie the thread, the target goes to Hell, you will follow after death), (3) the final repeated line about the soul. The repeated speech is the same each week, so only the first episode must explain.",
+  "tone": {
+   "comedy_devices": [
+    "almost none in the main story; small lightness in the school gossip scenes"
+   ],
+   "dark_or_horror_devices": [
+    "school bullying",
+    "a faked photo",
+    "a nightmare school where the bully is chased",
+    "the boat across the river",
+    "a price paid after death"
+   ],
+   "shift_technique": "Mood changes by cutting from a mundane school scene to a still, dream-like space with a different light and a spoken ritual, so horror arrives as a place, not a jump scare."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The rumor says the user ends up in Hell too.",
+    "payoff": "Mayumi's mark and the last line show the price being paid."
+   },
+   {
+    "setup": "The money is missing from Mayumi's bag.",
+    "payoff": "The punishment scene reveals who took it and makes Aya admit nothing."
+   },
+   {
+    "setup": "Mayumi hesitates at the Send button.",
+    "payoff": "The final shot shows she has chosen and lives with it."
+   }
+  ],
+  "sound_and_music_notes": "The ending song starts at about 23:14 (English lyric lines are in the subtitle file); the opening narration is spoken. Each episode closes on a fixed screen: the target's name and 'your grievance shall be avenged', repeated.",
+  "timing": {
+   "first_dialogue_s": 26.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1380.9,
+   "n_lines": 263,
+   "lines_per_min": 11.9,
+   "longest_silence_s": 53.4,
+   "scene_count_est": 39,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines in the story part only; the title narration (0-20 s) and the ending-song lyric lines (from about 1394 s) were removed from the counts, so no song gap shows."
+  },
+  "borrowable": [
+   "Teach the world's rule by repeating one fixed ritual speech every episode so only episode 1 needs to explain it.",
+   "End the story on a quiet image of the cost (the mark) instead of the villain's fall.",
+   "Make the horror a place the villain is brought to, with a different light and a stage-like trial."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 2,
+  "title": "The Possessed Girl",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural",
+   "horror",
+   "anthology",
+   "revenge drama",
+   "thriller"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Shoujo/%5BOhys-Raws%5D%20Jigoku%20Shoujo%20S1%20(DVD%201024x576%20x264%20AAC).7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hell_Girl_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: spoken title narration (20 s) then a full opening song with lyric lines in the subtitle file, then the story."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A stalker leaves messages that mix a children's rhyme with threats, therefore the girl, Ryoko, is frightened in her own home.",
+    "Her father shouts at the police, who say the suspect is a police officer from an influential family, therefore justice may be buried.",
+    "Ryoko sends the name to the site, therefore Ai Enma comes to her.",
+    "Ai gives the red-thread doll and tells her the price, therefore Ryoko must choose.",
+    "She does not choose yet, therefore the stalker keeps closing in."
+   ],
+   "midpoint_turn": "A friendly investigator offers to help her family; the audience learns he is the stalker, which turns the safe adult into the danger.",
+   "b_part": [
+    "The investigator wins the family's trust, therefore he has access to the house.",
+    "He kidnaps her and attacks her father, therefore the self-defense moment arrives.",
+    "Ryoko unties the thread, therefore Ai takes him to Hell.",
+    "In Hell he is asked if he will repent and blames Ryoko, therefore the punishment is justified.",
+    "The rhyme from the stalker's messages is turned against him in the final scene, therefore the motif closes."
+   ],
+   "climax": "The stalker is taken to Hell with the rhyme repeated; he is shown not to regret anything.",
+   "ending": "Ryoko is back among friends who are planning a haunted-building dare, and she is quietly aware of the mark she now carries.",
+   "c_part": null,
+   "next_hook": "Preview of the next client: a young man named Daisuke Iwashita who was used by a senior."
+  },
+  "protagonist": {
+   "who": "Ryoko Takamura, a stalked schoolgirl.",
+   "want": "To be safe and have the stalker caught.",
+   "obstacle": "The stalker is the police detective assigned to help.",
+   "how_the_want_is_shown": "She keeps her father close, ducks home after school, and types the stalker's name into the site."
+  },
+  "world_rule_exposition": "Ai repeats the same ritual words, so the audience hears the rule a second time as a formula; the new information is the price after death described as wandering forever.",
+  "tone": {
+   "comedy_devices": [
+    "none to speak of (a cute rhyme used as an ironic threat)"
+   ],
+   "dark_or_horror_devices": [
+    "stalker messages as a nursery rhyme",
+    "a corrupt police officer",
+    "a father hurt in front of the heroine",
+    "the hell trial"
+   ],
+   "shift_technique": "A children's rhyme sung in a sing-song voice carries the threat, so the menace is cute and horrible at the same time."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The stalker sends a nursery-rhyme message about a lost kitten.",
+    "payoff": "The rhyme is repeated at the moment he is sent to Hell."
+   },
+   {
+    "setup": "The police say the suspect has family influence.",
+    "payoff": "Only the supernatural court can punish him, so Hell Link is the only option."
+   },
+   {
+    "setup": "Ai gives Ryoko the doll with the thread.",
+    "payoff": "Pulling it is the climax."
+   }
+  ],
+  "sound_and_music_notes": "Opening song lyric lines appear in the subtitle file from about 23 s; the ending song starts at about 1394 s. The rhyme works as a recurring audio motif.",
+  "timing": {
+   "first_dialogue_s": 124.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1381.2,
+   "n_lines": 279,
+   "lines_per_min": 13.3,
+   "longest_silence_s": 51.4,
+   "scene_count_est": 25,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines in the story part (from 120 s to 1381 s); the opening song (about 20-120 s) and the ending song lyrics were removed before counting."
+  },
+  "borrowable": [
+   "Give the villain a signature children's rhyme and play it back at his punishment.",
+   "Make the trusted authority figure the hidden threat, revealed at the half.",
+   "Let the heroine delay the decision across the middle so the audience watches the danger come closer."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 3,
+  "title": "The Tarnished Mound",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural",
+   "horror",
+   "anthology",
+   "sports drama",
+   "revenge drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Shoujo/%5BOhys-Raws%5D%20Jigoku%20Shoujo%20S1%20(DVD%201024x576%20x264%20AAC).7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hell_Girl_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: spoken title narration then the opening song, then the story starts at about 2 minutes with a stadium crowd chanting the star pitcher's name."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A baseball team's star pitcher is cheered by pro scouts, therefore the team treats him as untouchable.",
+    "A younger player is hurt after being hit, and the others are told to say he fell, therefore a lie protects the team's tournament place.",
+    "The injured boy dies, therefore the lie is now a cover-up of a death.",
+    "The pitcher accuses Iwashita, who had walked the boy home, therefore the innocent one is framed.",
+    "Detectives question him with a coroner's report that does not match the story, therefore the town turns on Iwashita."
+   ],
+   "midpoint_turn": "Iwashita finds the Hell Link site and sends the pitcher's name, but takes a day before he decides.",
+   "b_part": [
+    "Ai appears and repeats the thread and price speech, therefore the rule is shown a third time as a ritual.",
+    "Iwashita gives the pitcher one chance to confess to the team, therefore the revenge is earned.",
+    "The pitcher laughs it off, therefore the thread is untied.",
+    "In Hell the pitcher is made to play a baseball game where each strike-out means death, therefore the punishment fits his sport.",
+    "He keeps denying guilt, therefore he is taken away."
+   ],
+   "climax": "The hell baseball game: the pitcher's own pitch is turned against him and his arm is lost.",
+   "ending": "A few weeks later a newspaper story and school gossip show Iwashita moving on and the town believing a lie that has become the official story, before the ending song.",
+   "c_part": null,
+   "next_hook": "Preview of the next client, a woman named Junko Kanno who trusted a veterinarian."
+  },
+  "protagonist": {
+   "who": "Daisuke Iwashita, a high-school baseball player framed for his friend's death.",
+   "want": "To clear his name and see his friend avenged.",
+   "obstacle": "The pitcher is a pro prospect everyone protects, and the coach wants the tournament more than the truth.",
+   "how_the_want_is_shown": "He pleads with the pitcher to confess to the team, and when refused takes the thread."
+  },
+  "world_rule_exposition": "By episode 3 the ritual is a familiar fixed speech; the episode spends the time instead on the specific cost (the town's shame and Iwashita's departure).",
+  "tone": {
+   "comedy_devices": [
+    "none"
+   ],
+   "dark_or_horror_devices": [
+    "a child dying",
+    "community cover-up",
+    "a nightmare ballgame as punishment",
+    "a chanting crowd turned into accusers"
+   ],
+   "shift_technique": "The crowd chant of the pitcher's name returns as a horror chorus in the Hell scene, so the same sound moves from cheering to accusation."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The crowd chants the pitcher's name in the opening scene.",
+    "payoff": "The chant returns as an accusing chorus in Hell."
+   },
+   {
+    "setup": "Pro scouts promise a huge contract.",
+    "payoff": "His arm is the thing that is lost."
+   },
+   {
+    "setup": "The team says a fall explains the injuries.",
+    "payoff": "The coroner's report disproves it and drives the frame."
+   }
+  ],
+  "sound_and_music_notes": "The chant is the main audio motif; the ending song begins at about 1394 s (lyric lines in the subtitle file).",
+  "timing": {
+   "first_dialogue_s": 120.7,
+   "song_gaps": [],
+   "last_dialogue_s": 1381.6,
+   "n_lines": 318,
+   "lines_per_min": 15.1,
+   "longest_silence_s": 32.5,
+   "scene_count_est": 19,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines in the story part only; opening narration/song and ending-song lyrics removed."
+  },
+  "borrowable": [
+   "Reuse a crowd sound from act one as the horror chorus of the punishment.",
+   "Let the punishment mimic the offender's own craft (a game, a stage) so it feels earned.",
+   "End on the town's version of the story to show the cost is not only the hero's."
+  ]
+ },
+ {
+  "series": "The Promised Neverland",
+  "episode": 1,
+  "title": "121045",
+  "year": 2019,
+  "genre_tags": [
+   "psychological thriller",
+   "dark fantasy",
+   "escape drama",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Promised%20Neverland/The%20Promised%20Neverland%20Subtitles%20(ASS).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=The_Promised_Neverland_season_1&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 60,
+    "what_it_does": "Three children stand in front of an iron gate and talk about the outside; it plants the forbidden gate and the idea of a world beyond before the opening song, with a calm voice and no warning of horror."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Emma wakes the orphanage and mothers the little ones, therefore the House is shown as a warm place with a kind caregiver (Mom).",
+    "Mom announces the daily test and the three best scorers (Emma, Norman, Ray) are named, therefore the audience learns who the smart ones are.",
+    "The kids play tag with Norman and he catches them by reading their habits, therefore his strategic gift and each child's weakness are set.",
+    "Ray points out that the 'dangerous' gate and low fence make no sense, therefore a small doubt about the rules is planted.",
+    "Conny, a small girl, is chosen for adoption that day and clutches a toy, therefore the stakes are a farewell, not a threat."
+   ],
+   "midpoint_turn": "Conny leaves and forgets her toy; Emma and Norman break the rule and run to the gate to return it, so the child's errand takes them out of the safe space.",
+   "b_part": [
+    "They find the gate open and a truck, therefore the forbidden outside is physically in front of them.",
+    "They see Conny's body in the truck, therefore the adoption is shown to be a lie.",
+    "Two demons talk about the children as meat for rich buyers, therefore the House is revealed as a farm.",
+    "The kids hide, flee, and return unseen, therefore they know the rule but must act as if they do not.",
+    "Emma and Norman agree on a plan to escape with every child, therefore the series premise is set."
+   ],
+   "climax": "Emma and Norman watch Mom hand over Conny's body and Emma nearly cries out, which would reveal them.",
+   "ending": "Back in the House, the two say they will escape together with everyone, comparing it to a game of tag, and Isabella finds the toy they left behind (this beat is silent).",
+   "c_part": null,
+   "next_hook": "Isabella knows someone was at the gate, and the plan to save 37 children must start."
+  },
+  "protagonist": {
+   "who": "Emma, an 11-year-old orphan who mothers the younger kids.",
+   "want": "To keep everyone safe and together in the House, then, after the reveal, to get all of them out.",
+   "obstacle": "The 'loving' caregiver is part of the farm, there are 37 other children, and the escape has tracking and walls.",
+   "how_the_want_is_shown": "She dresses the babies, tries to return a toy at night, and asks to take everyone out with her, refusing a plan that leaves anyone behind."
+  },
+  "world_rule_exposition": "Two stages: a long warm first half teaches the House's rules (tests, forbidden gate, adoption day) as daily routine; then the demons' own chat in the dark (they say 'valuable merchandise') teaches the real rule in one overheard scene, with the children hidden and silent.",
+  "tone": {
+   "comedy_devices": [
+    "games of tag",
+    "a child who grumbles about the tests",
+    "soft nursery warmth"
+   ],
+   "dark_or_horror_devices": [
+    "a child's body",
+    "demons discussing flesh as a luxury",
+    "Mom's smile as a mask"
+   ],
+   "shift_technique": "Warmth is held for most of the episode so the reveal lands as a total reversal; the same lullaby-and-toy imagery is used on both sides of the turn."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tag with Norman: Emma's weakness is that she is nice.",
+    "payoff": "The last scene recasts the escape as the same game, with Norman as planner."
+   },
+   {
+    "setup": "The gate and fence are 'dangerous', a rule repeated several times.",
+    "payoff": "The gate is the way to the slaughter; the rule was a cover for the farm."
+   },
+   {
+    "setup": "Conny's toy is forgotten.",
+    "payoff": "It is the thing that brings them to the gate and the thing Isabella finds afterwards."
+   },
+   {
+    "setup": "The top three test scores.",
+    "payoff": "Explained in episode 2: higher scores mean higher-quality meat."
+   }
+  ],
+  "sound_and_music_notes": "The opening song starts after a 60 s avant (the subtitle gap from about 56 to 171 s). The lullaby Mom sings in the middle is a mood-carrier that returns in the horror.",
+  "timing": {
+   "first_dialogue_s": 12.6,
+   "song_gaps": [
+    {
+     "start_s": 56,
+     "length_s": 115
+    }
+   ],
+   "last_dialogue_s": 1270.6,
+   "n_lines": 230,
+   "lines_per_min": 12.1,
+   "longest_silence_s": 59.8,
+   "scene_count_est": 24,
+   "how_estimated": "Pauses of 6 s or more between subtitle lines (the gap includes a short silent tail of the avant plus the opening song)."
+  },
+  "borrowable": [
+   "Put a calm, plot-relevant opening (the forbidden gate) before the song so the later reveal has a promise.",
+   "Hold the horror turn to the last third and let a sweet child's errand lead the heroes into it.",
+   "Frame the heroes' plan as a game they already play, so the audience believes they can pull it off."
+  ]
+ },
+ {
+  "series": "The Promised Neverland",
+  "episode": 2,
+  "title": "131045",
+  "year": 2019,
+  "genre_tags": [
+   "psychological thriller",
+   "dark fantasy",
+   "escape drama",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Promised%20Neverland/The%20Promised%20Neverland%20Subtitles%20(ASS).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=The_Promised_Neverland_season_1&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 8,
+    "what_it_does": "A single whispered name at the very top (the dead girl's), a few seconds, then straight to the opening song; it is a held breath."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Emma must act normal at breakfast while Mom smiles at her, therefore the House becomes a stage.",
+    "Norman lists rules for acting normal and the group decides they cannot save everyone by luck, therefore planning begins.",
+    "They work out that shipments are by age and test score, therefore their own scores are a danger.",
+    "They map the site and choose between gate and forest, therefore the heroes learn how little they know.",
+    "Norman faints from over-thinking, therefore the cost of this kind of war is shown."
+   ],
+   "midpoint_turn": "A child goes missing in the woods and Mom finds her at once; Emma concludes that Mom has some way to track them, so Mom is an enemy.",
+   "b_part": [
+    "Emma, who is pale after this, is asked by Mom if she is well and answers with a lie about homesickness, therefore the first lie to Mom is told.",
+    "They decide to use tablecloths as rope and are ready to look for other tools, therefore the plan has an object.",
+    "A wordless stretch of about a minute covers the night work (dialogue-free), therefore the tension builds without talk.",
+    "Ray works out something is wrong and confronts them, therefore the circle grows to three.",
+    "He believes them easily because he has been thinking the same, therefore he becomes the third planner."
+   ],
+   "climax": "Ray is told everything and agrees to join, with Norman persuading him.",
+   "ending": "Mom introduces a new baby, Carol, and an adult helper, Sister Krone; the trio looks at one another: another enemy.",
+   "c_part": null,
+   "next_hook": "A second adult in the House who will watch the three."
+  },
+  "protagonist": {
+   "who": "Emma.",
+   "want": "To get all the children out of the House without being caught.",
+   "obstacle": "Mom can find children anywhere, every action may be watched, and Emma is bad at lying.",
+   "how_the_want_is_shown": "She steps toward Mom to confess and stops; she asks the others to keep the plan to save everyone and refuses any plan that leaves a child."
+  },
+  "world_rule_exposition": "Norman states each rule as a deduction, one at a time, with the others asking follow-up questions: shipping by age, score-based quality, the House map, the walls. The next rule (tracking) is discovered by an event, not by speech.",
+  "tone": {
+   "comedy_devices": [
+    "a dim teammate's questions",
+    "an over-cheerful Emma",
+    "Ray's dry remarks"
+   ],
+   "dark_or_horror_devices": [
+    "the cheerful smiling Mom as enemy",
+    "a dead child's absence",
+    "the new adult's arrival"
+   ],
+   "shift_technique": "Everyday routines (breakfast, chores, a lullaby) are held at full warmth while the heroes' interior commentary speaks in a flat, cold voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mom always finds children who hide.",
+    "payoff": "When a child vanishes she finds her at once, which proves the tracking."
+   },
+   {
+    "setup": "Norman says they need rope.",
+    "payoff": "They take tablecloths."
+   },
+   {
+    "setup": "Emma asks Ray nothing and he notices she is pale.",
+    "payoff": "Ray confronts them and joins."
+   }
+  ],
+  "sound_and_music_notes": "A short avant is followed by a long opening song (gap 8 to 133 s); a silent 61 s stretch near 13:17 (no dialogue) works as a quiet transition. Mom's lullaby recurs as a motif.",
+  "timing": {
+   "first_dialogue_s": 7.3,
+   "song_gaps": [
+    {
+     "start_s": 8,
+     "length_s": 125
+    },
+    {
+     "start_s": 797,
+     "length_s": 61
+    }
+   ],
+   "last_dialogue_s": 1275.1,
+   "n_lines": 303,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 17.6,
+   "scene_count_est": 17,
+   "how_estimated": "Pauses of 6 s or more between lines; the second gap is a wordless stretch, not a song."
+  },
+  "borrowable": [
+   "Put a one-breath avant on the previous episode's wound, then cut to the song.",
+   "Prove a hidden rule by an event (the lost child found at once) instead of explaining it.",
+   "Introduce the next antagonist as a new face in the final seconds, in plain view."
+  ]
+ },
+ {
+  "series": "The Promised Neverland",
+  "episode": 3,
+  "title": "181045",
+  "year": 2019,
+  "genre_tags": [
+   "psychological thriller",
+   "dark fantasy",
+   "escape drama",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/The%20Promised%20Neverland/The%20Promised%20Neverland%20Subtitles%20(ASS).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=The_Promised_Neverland_season_1&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue before 96 s, so the opening song seems to run from the top with no cold open (inferred from the subtitle file, not checked on picture)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The newcomer Sister Krone is given a room in the middle of the children's rooms, therefore the heroes see she is placed to watch them.",
+    "Norman lists the two new adults as sources of information, therefore the trio turns the threat into a plan.",
+    "Isabella and Krone argue about who reports what to the boss, therefore a rivalry between the adults appears.",
+    "Isabella decides not to report and to handle it herself, therefore the heroes gain time.",
+    "Emma examines the new baby and finds a mark on the ear, therefore the tracking device's location is known."
+   ],
+   "midpoint_turn": "The heroes learn that the tracker is in the ear and that it was placed when blood was drawn; the mystery of the tracker is solved and the plan takes shape.",
+   "b_part": [
+    "The trio trains the children for escape without telling them, therefore the tag games become practice.",
+    "Krone proposes a tag game with a time limit, therefore she can test them.",
+    "She baits the little ones with fake notes and catches almost everyone, therefore the heroes see she is dangerous.",
+    "Emma, Norman and Ray escape across the field, therefore the test shows what they can do.",
+    "Time runs out and Krone does not catch them, therefore the heroes win this round but learn her limits."
+   ],
+   "climax": "The tag game ends in a draw-like win for the trio while Krone shows that she knows each child's weakness.",
+   "ending": "The children cheer and ask to eat; the three wonder why Mom has stopped suspecting them and whether a spy is among the kids.",
+   "c_part": null,
+   "next_hook": "A spy may be in the House and a hint that Mom is covering for them for her own reasons."
+  },
+  "protagonist": {
+   "who": "Emma, with Norman and Ray as co-planners.",
+   "want": "To find and disable the tracking device and train all the children to run.",
+   "obstacle": "Krone is new, clever and sets traps; the tracker is hidden.",
+   "how_the_want_is_shown": "Emma checks a baby's ear and asks about it; the group turns tag into an escape drill."
+  },
+  "world_rule_exposition": "The tag game is the lesson: each round teaches a different rule of the chase (wind, footprints, habits) in action; the tracker is taught by an object (the ear mark) and a short, flat explanation.",
+  "tone": {
+   "comedy_devices": [
+    "the kids' cheerful game",
+    "Ray's dry remarks",
+    "the sister's polite friendliness"
+   ],
+   "dark_or_horror_devices": [
+    "an adult enemy shown as a friendly big sister",
+    "the sound of the House's intercom reports",
+    "the hidden tracker"
+   ],
+   "shift_technique": "The tag game is filmed as a real chase with sports-style cuts, so a children's game becomes a hunt without a change of music."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ep 1: Norman caught everyone at tag by reading their habits.",
+    "payoff": "Krone as 'It' reads habits too and is faster, so the heroes meet a better player."
+   },
+   {
+    "setup": "Krone and Isabella argue about reporting.",
+    "payoff": "Isabella's silence buys time."
+   },
+   {
+    "setup": "Emma notes the ear mark on the baby.",
+    "payoff": "The group learns where the tracker is on every child."
+   }
+  ],
+  "sound_and_music_notes": "The opening song fills the first 96 s with no dialogue. A scheduled-radio check-in by an adult (voice report) works as a recurring audio gag across the episodes.",
+  "timing": {
+   "first_dialogue_s": 96.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1266.9,
+   "n_lines": 297,
+   "lines_per_min": 15.2,
+   "longest_silence_s": 21.4,
+   "scene_count_est": 22,
+   "how_estimated": "Pauses of 6 s or more between lines; the opening song is inferred from the first line at 96 s."
+  },
+  "borrowable": [
+   "Turn a game the audience has already seen (tag) into the episode's set piece against a new, stronger opponent.",
+   "Give every adult antagonist a visible rivalry so the heroes can use it.",
+   "Prove the hidden rule with a physical clue (the ear mark) found by the child who is not the planner."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "episode": 1,
+  "title": "Goodbye, Summer Days",
+  "year": 2022,
+  "genre_tags": [
+   "supernatural mystery",
+   "time loop",
+   "thriller",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Summertime%20Render/%5BSlyFox%5D%20Summertime%20Rendering%2001-12%20%5BBatch%5D_attachments.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Summer_Time_Rendering_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 288,
+    "what_it_does": "A long cold open: a dream of the dead friend telling him to protect her sister, an awkward, funny wake-up on the ferry, then arrival on the island and the funeral setting; it states the hero's situation and tone before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shinpei returns to the island for the funeral of his childhood friend Ushio, therefore he meets her sister Mio.",
+    "Mio hides her grief behind energy and cooking, therefore Shinpei decides to protect her as Ushio asked.",
+    "Sou and others tell him about the autopsy and marks on Ushio's neck, therefore the death is not an accident.",
+    "A girl named Shiori, whom Ushio died saving, stands silent at the funeral, therefore she is marked as a witness.",
+    "Mio is seen staring at her own house at night, therefore a second Mio appears."
+   ],
+   "midpoint_turn": "A policeman arrives while Mio stands blankly outside, and the eyecatch cuts on the unexplained image.",
+   "b_part": [
+    "Sou tells him about the neck marks and the family's trust, therefore the murder case begins.",
+    "Mio gives him Ushio's necklace and says Shiori claimed to have seen a copy of herself a week before Ushio died, therefore the supernatural theory enters.",
+    "A hunter calls it Shadow Sickness, a legend that a person's shadow comes alive and kills them and their kin, therefore the rule is stated by an old islander.",
+    "They go to the shrine to ask for a cleansing, therefore they walk to the place of the first death.",
+    "They see a figure that looks like Shiori, hear a gunshot, and find the woman from the ferry wounded, therefore the threat is physical."
+   ],
+   "climax": "A shadow wearing Mio's shape shoots the wounded woman, then shoots Mio and Shinpei, killing both.",
+   "ending": "Shinpei wakes on the ferry in the same position, falling again into the same woman, a reset that shows he has gone back in time.",
+   "c_part": null,
+   "next_hook": "He is back at the start and remembers everything: the loop begins."
+  },
+  "protagonist": {
+   "who": "Shinpei Ajiro, a 17-year-old who left the island two years ago and returns for a funeral.",
+   "want": "To protect Mio, as Ushio asked, and to learn who killed Ushio.",
+   "obstacle": "A supernatural killer that copies people, and an island that dismisses it as superstition.",
+   "how_the_want_is_shown": "He takes a step back to calm himself, then does the practical thing: stays near Mio, cooks curry with her, goes with her to the shrine."
+  },
+  "world_rule_exposition": "An old local legend is delivered in the middle by a hunter and by neighbors' gossip (the Shadow Sickness), as part of island talk and not as a lecture; the loop rule is taught by the ending image itself (he wakes at the start).",
+  "tone": {
+   "comedy_devices": [
+    "slapstick wake-up gag",
+    "island dialect",
+    "Mio's energy",
+    "Sou's jokes"
+   ],
+   "dark_or_horror_devices": [
+    "neck marks",
+    "figures that stare at houses",
+    "a gunshot in a shrine path",
+    "a copy of a living person"
+   ],
+   "shift_technique": "Long relaxed summer scenes with jokes are cut by a single wrong image (Mio staring), so the horror lands against a bright background."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ferry dream and the slapped face at the start.",
+    "payoff": "The same dream and slap return at the end, showing the loop."
+   },
+   {
+    "setup": "Mio staring at her house.",
+    "payoff": "Episode 2 shows what is really on the porch and who it is."
+   },
+   {
+    "setup": "Ushio's seashell necklace given to him by Mio.",
+    "payoff": "It appears again in each loop and becomes a clue."
+   },
+   {
+    "setup": "His catchphrase about taking a step back.",
+    "payoff": "He fails to do it and dies; in episode 2 he finally does."
+   }
+  ],
+  "sound_and_music_notes": "The chapter list of the file marks a 4 min 48 s cold open, then the opening song (4:48-6:18), part A to 10:29, part B to 23:26, ending song from 23:26 and a preview at 24:56. Island cicada sound (not in the subtitles) is the likely bed.",
+  "timing": {
+   "first_dialogue_s": 18.1,
+   "song_gaps": [
+    {
+     "start_s": 280,
+     "length_s": 103
+    }
+   ],
+   "last_dialogue_s": 1401.9,
+   "n_lines": 327,
+   "lines_per_min": 15.3,
+   "longest_silence_s": 26.7,
+   "scene_count_est": 21,
+   "how_estimated": "Pauses of 6 s or more between lines; part boundaries come from the chapter list in the subtitle archive."
+  },
+  "borrowable": [
+   "A cold open as long as one fifth of the episode can set tone and hero before the song if it carries its own small hook.",
+   "End on the loop reset repeating the first gag, so the opening joke becomes the sting.",
+   "Plant a catchphrase in the first minute and break it in the climax."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "episode": 2,
+  "title": "Shadows",
+  "year": 2022,
+  "genre_tags": [
+   "supernatural mystery",
+   "time loop",
+   "thriller"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Summertime%20Render/%5BSlyFox%5D%20Summertime%20Rendering%2001-12%20%5BBatch%5D_attachments.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Summer_Time_Rendering_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 189,
+    "what_it_does": "A flash of Ushio's emergency, the same slap on the ferry, and the same morning with a date caption: the loop is stated again quickly and the hero begins to act on it."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shinpei wakes on the ferry and treats it as a dream, therefore he walks into the same day.",
+    "The day plays out exactly as before, therefore he realises it is a loop.",
+    "He sees Mio stare at her house and a policeman arrive, therefore he knows the creature is a copy.",
+    "He tries to intervene and the shadow kills the policeman in front of him, therefore the danger is real and personal.",
+    "The shadow stabs him, therefore the cycle resets."
+   ],
+   "midpoint_turn": "He dies, then wakes at the dock instead of the ferry: the reset point has moved forward, and the eyecatch cuts at the wake-up.",
+   "b_part": [
+    "He now knows the order of events, therefore he saves Mio from the bike with a cut brake.",
+    "He files a false police report so the policeman is away, therefore the shadow cannot kill him.",
+    "He hides his phone to film the shadow's night stare, therefore he gets proof.",
+    "He sees that his own eye changed colour, therefore something has happened to him.",
+    "He shows Mio the video, therefore she believes him."
+   ],
+   "climax": "Mio watches the recording of her own copy and understands that her sister was killed by a shadow.",
+   "ending": "The last line says that Ushio was murdered by a shadow, said as a realisation just before the ending song.",
+   "c_part": null,
+   "next_hook": "Where is Shiori and where did the real Shiori go?"
+  },
+  "protagonist": {
+   "who": "Shinpei.",
+   "want": "To survive the day and protect Mio.",
+   "obstacle": "The shadows copy people, kill without trace, and each failure costs his life.",
+   "how_the_want_is_shown": "He changes one small detail each time: the brake, the false call, the recording."
+  },
+  "world_rule_exposition": "Shinpei learns by dying: each loop shows one more rule (the copy kills the original, the shutter sound is the body turning to dust), with a short ferry-woman scene giving a hint as an observer.",
+  "tone": {
+   "comedy_devices": [
+    "the same slapstick re-run",
+    "Mio's mistaken accusations",
+    "deadpan reaction"
+   ],
+   "dark_or_horror_devices": [
+    "a copy of a friend stabbing him",
+    "a body that turns to dust",
+    "a loop of deaths"
+   ],
+   "shift_technique": "Replaying the earlier jokes with new knowledge turns each gag into a dread, and the deadly beat is played with the same music as the funny version."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mio's bike brake was cut.",
+    "payoff": "He fixes it, which proves he knows more."
+   },
+   {
+    "setup": "He tells the policeman a false story.",
+    "payoff": "It keeps the policeman safe in the next loop and moves the plot."
+   },
+   {
+    "setup": "Camera shutter sounds are heard at the funeral.",
+    "payoff": "They are the shadows' dusting sound."
+   }
+  ],
+  "sound_and_music_notes": "The chapter list marks the avant to 3:09, the opening song 3:09-4:39, part A to 14:30, part B to 21:56, the ending song to 23:26, preview after. The eyecatch is placed at the moment of reset.",
+  "timing": {
+   "first_dialogue_s": 16.3,
+   "song_gaps": [
+    {
+     "start_s": 177,
+     "length_s": 116
+    }
+   ],
+   "last_dialogue_s": 1312.9,
+   "n_lines": 267,
+   "lines_per_min": 13.6,
+   "longest_silence_s": 48.8,
+   "scene_count_est": 22,
+   "how_estimated": "Pauses of 6 s or more between lines; chapters in the archive give the exact part boundaries."
+  },
+  "borrowable": [
+   "Put the eyecatch at the death-and-reset so the second half begins with a wake-up.",
+   "In the second loop, replay a scene with one change so the audience enjoys the difference.",
+   "Prove a supernatural rule to a skeptic with a recording the hero planned in advance."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "episode": 3,
+  "title": "Drifting Ashore",
+  "year": 2022,
+  "genre_tags": [
+   "supernatural mystery",
+   "time loop",
+   "thriller",
+   "romantic comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Summertime%20Render/%5BSlyFox%5D%20Summertime%20Rendering%2001-12%20%5BBatch%5D_attachments.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Summer_Time_Rendering_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 48,
+    "what_it_does": "A short recap-style scene in which Shinpei says what he saw (a shadow copying a human) and the plan is to warn Shiori; it ends on the decision to go to her house."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shinpei and Mio go to Shiori's house, therefore they find the shop closed and the TV left on.",
+    "They find black stains and dust on the floor where her parents were, therefore Shiori's family is dead.",
+    "He realises the Shiori at the funeral was a shadow, therefore a shadow has been among them from the first loop.",
+    "The ferry woman is traced and not found, therefore the lead is lost.",
+    "A policeman, away on the false report, stays alive and orders a mainland detective, therefore the investigation is real."
+   ],
+   "midpoint_turn": "The group learns the shadows show up on camera, which Sou realises means they have bodies and can be killed.",
+   "b_part": [
+    "Shinpei tells Sou everything, therefore he gains an ally.",
+    "Mio proposes asking the shrine priest, and Shinpei delays it because the shrine is where he was killed, therefore the day is spent on the festival.",
+    "At the festival Mio gives him the necklace again and the group jokes about who likes whom, therefore the comedy relaxes.",
+    "Shinpei tells her he thinks of her as a sister, and she looks sad, therefore a small romantic stake is added.",
+    "He sees a ghost-like Ushio and runs after her, therefore he is led away from the crowd."
+   ],
+   "climax": "On the beach he finds Ushio watching the fireworks and hears her ask him to find her.",
+   "ending": "Fireworks over a figure who looks like Ushio; he speaks her name and the episode cuts to the preview.",
+   "c_part": null,
+   "next_hook": "Is Ushio alive in some form, and what does she want him to find?"
+  },
+  "protagonist": {
+   "who": "Shinpei.",
+   "want": "To save Shiori and learn what the shadows are.",
+   "obstacle": "The shadows are ahead of him and he has only one day at a time.",
+   "how_the_want_is_shown": "He goes to her house first, then tells Sou everything, then avoids the shrine."
+  },
+  "world_rule_exposition": "Sou states a testable rule (if they show on camera they have bodies and can be killed) as a friend would, so the lead hero's guess becomes a plan.",
+  "tone": {
+   "comedy_devices": [
+    "a mistaken-lover argument",
+    "a butt-versus-breasts joke as a cover story",
+    "dialect jokes"
+   ],
+   "dark_or_horror_devices": [
+    "empty house with the TV on",
+    "dust stains on the floor",
+    "a ghost"
+   ],
+   "shift_technique": "A silly romantic misunderstanding scene is followed at once by a sighting of Ushio, so the festival's light mood turns on a single reaction shot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ushio's necklace.",
+    "payoff": "Mio gives it again, so the loop's small repeated gesture is shown."
+   },
+   {
+    "setup": "The false police report.",
+    "payoff": "The policeman survives and brings a detective."
+   },
+   {
+    "setup": "A funeral shadow whom Shinpei saw.",
+    "payoff": "The shadow is revealed as Shiori's copy."
+   }
+  ],
+  "sound_and_music_notes": "The chapter list shows only intro (0-0:48), opening song (0:48-2:18), part A to 11:40, part B to 23:26 and a preview; there is no ending-song chapter, so this episode seems to go straight from the fireworks to the preview.",
+  "timing": {
+   "first_dialogue_s": 6.3,
+   "song_gaps": [
+    {
+     "start_s": 47,
+     "length_s": 108
+    }
+   ],
+   "last_dialogue_s": 1387.3,
+   "n_lines": 344,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 24.5,
+   "scene_count_est": 18,
+   "how_estimated": "Pauses of 6 s or more between lines; chapter list from the archive."
+  },
+  "borrowable": [
+   "Use a festival as the relaxing middle of a dark story and end on one eerie image in the crowd.",
+   "Cut the ending song for an episode that ends on an emotional image.",
+   "Let a side character name the testable rule so the hero's plan is a team effort."
+  ]
+ }
+]

@@ -1,0 +1,1282 @@
+[
+ {
+  "series": "Toilet-Bound Hanako-kun",
+  "episode": 1,
+  "title": "Hanako-san of the Bathroom",
+  "year": 2020,
+  "genre_tags": [
+   "supernatural comedy",
+   "school horror",
+   "romance comedy",
+   "cute-horror"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Toilet-Bound_Hanako-kun_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Not verified. The synopsis starts with the school's Seven Mysteries and the best-known one, which suggests a short cold open that states the rumour before the title. This is my reading of the synopsis order, not a measured fact."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Yashiro goes to the third-floor girls' toilet to ask the famous ghost for a wish about her crush, therefore she finds that the ghost is a boy.",
+    "The ghost wants a price for the wish, so he and Yashiro try the tips in a self-help book, therefore every attempt at love fails.",
+    "She complains he has no magic items, therefore she finds a pair of mermaid scales in his things.",
+    "The scales are said to bind two people with a curse and a bond, therefore she swallows one at once without reading the cost."
+   ],
+   "midpoint_turn": "She overhears her crush saying he likes someone else, so there is no one to share the curse with and she turns into a fish.",
+   "b_part": [
+    "As a fish she is the servant of a monstrous mermaid, therefore she realises she had been fine with anyone, as long as she was loved.",
+    "She apologises for using the scale carelessly, therefore the story changes from comedy to a lesson about wanting love.",
+    "The mermaid arrives to collect its servant, therefore Hanako fights it and wins.",
+    "To reduce the curse, Hanako swallows the other scale, therefore she changes to a fish only on contact with water and he gains a body."
+   ],
+   "climax": "Hanako defeats the mermaid when it comes to claim Yashiro.",
+   "ending": "Yashiro and Hanako now share a bond, so two of her wishes (a bond and a friend) are fulfilled in an odd way.",
+   "c_part": null,
+   "next_hook": "Yashiro is bound to the ghost who runs the school's supernatural world."
+  },
+  "protagonist": {
+   "who": "Yashiro Nene, a first-year high-school girl",
+   "want": "To win her crush, Teru, by asking Hanako-san to grant a love wish.",
+   "obstacle": "The ghost is a boy and cannot grant it directly; the tips do not work; her own impatience leads to a curse.",
+   "how_the_want_is_shown": "She goes alone into the toilet stall, makes the wish aloud, tries the self-help tips, and swallows the scale."
+  },
+  "world_rule_exposition": "A rumour (the Seven Mysteries) is told first in a school-story voice, then shown as a rule by action: the wish has a price, the scale has a curse and a bond, and curses transfer on contact with water. The audience learns each rule by watching Yashiro break it.",
+  "tone": {
+   "comedy_devices": [
+    "a ghost who is a boy in a girls' toilet",
+    "failed self-help tips",
+    "a girl who swallows a cursed item at once"
+   ],
+   "dark_or_horror_devices": [
+    "a monstrous mermaid",
+    "a curse that turns her into a fish",
+    "Hanako as a ghost who can kill"
+   ],
+   "shift_technique": "Comedy of wrong tips leads to a single real act of foolishness, and the horror (a fish servant of a mermaid) is the cost of that act, so the dark turn is caused by the comic want."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yashiro swallows the scale for a love bond with her crush.",
+    "payoff": "The bond is shared with Hanako, not the crush."
+   },
+   {
+    "setup": "Yashiro complains that Hanako has no ghostly magic items.",
+    "payoff": "Hanako has two mermaid scales, which she finds."
+   },
+   {
+    "setup": "The tips from the self-help book fail each time.",
+    "payoff": "The real way out is not a tip but sharing the curse."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: toilet stall, tips, scales, overhearing, mermaid, bond."
+  },
+  "borrowable": [
+   "Let the cause of the dark turn be the heroine's funny want (a careless wish), so the horror feels earned.",
+   "Teach each supernatural rule as one broken rule with a visible cost.",
+   "End the pilot on a changed relationship (a shared bond) rather than on a fight."
+  ]
+ },
+ {
+  "series": "Toilet-Bound Hanako-kun",
+  "episode": 2,
+  "title": "The Faeries",
+  "year": 2020,
+  "genre_tags": [
+   "supernatural comedy",
+   "school horror",
+   "friendship",
+   "cute-horror"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Toilet-Bound_Hanako-kun_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified; the synopsis opens on Yashiro as assistant, which is probably the first scene."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Yashiro is now Hanako's human assistant and must clean toilets in the afternoons, therefore she has a daily job tied to him.",
+    "Things start vanishing in the school, even the locker doors, therefore a rumour about faeries who steal is told by her friend Aoi.",
+    "Aoi's warning is never to look the apparition in the eye, therefore Yashiro, following a trail of lost things, looks anyway.",
+    "She sees a many-eyed monstrous creature, therefore Hanako rescues her."
+   ],
+   "midpoint_turn": "The monster splits into small pink rabbit-like creatures, the Mokke, thieves who have lived peacefully with humans, so the horror turns into a cute creature that cannot help itself.",
+   "b_part": [
+    "Supernaturals cannot go against their rumours or they disappear, therefore Hanako asks Yashiro to change the Mokke's rumour.",
+    "She changes it, therefore she starts to call him with -kun as a mark of friendship.",
+    "A young exorcist, Kou, arrives on the rooftop to exorcise Hanako, therefore Yashiro defends him.",
+    "Kou says Hanako is a dangerous spirit who killed someone with a knife, therefore Yashiro is shaken.",
+    "Hanako beats Kou with ease and says he hopes for his future, therefore Yashiro asks if he is okay."
+   ],
+   "climax": "Hanako incapacitates Kou's lightning weapon and vows not to disappear, since he was given his role to atone.",
+   "ending": "Yashiro says she can still be his friend; Hanako cheerfully says that even a murderer can have a friend, and walks off.",
+   "c_part": null,
+   "next_hook": "She realises that she knows nothing about him."
+  },
+  "protagonist": {
+   "who": "Yashiro Nene",
+   "want": "To be useful to Hanako and keep friends at school.",
+   "obstacle": "She is human among supernaturals, and Hanako hides his past.",
+   "how_the_want_is_shown": "She cleans the toilets, follows the trail of stolen things, steps in front of Kou to defend Hanako, and begins to call him with -kun."
+  },
+  "world_rule_exposition": "Aoi tells a campus rumour in one line, and the rule that a supernatural must follow its rumour is stated by Hanako and used as the solution: change the rumour, change the monster.",
+  "tone": {
+   "comedy_devices": [
+    "toilet-cleaning drudgery",
+    "stolen locker doors",
+    "pink bunny creatures"
+   ],
+   "dark_or_horror_devices": [
+    "many-eyed monster",
+    "Hanako as killer",
+    "knife as weapon",
+    "lightning exorcism"
+   ],
+   "shift_technique": "A scary reveal is deflated into cute (monster to bunnies), and in the next scene a cute character is revealed to be deadly (Hanako is a killer), so the audience learns to distrust both cute and scary on sight."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Aoi warns never to look the apparition in the eye.",
+    "payoff": "Yashiro looks and sees the many-eyed creature."
+   },
+   {
+    "setup": "Supernaturals vanish if they go against their rumour.",
+    "payoff": "Yashiro rewrites the Mokke's rumour, and Hanako uses the same logic for himself."
+   },
+   {
+    "setup": "Yashiro calls him Hanako without a suffix.",
+    "payoff": "She adds -kun after the rumour fix as a sign of friendship."
+   },
+   {
+    "setup": "Kou calls Hanako a murderer.",
+    "payoff": "Hanako admits it with a smile; Yashiro realises she knows nothing."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: cleaning, locker rumour, trail, monster and Mokke, rooftop fight, ending."
+  },
+  "borrowable": [
+   "Reveal a monster as many small cute things, then show a cute lead as deadly in the next scene.",
+   "Solve a supernatural problem with the world's own rule (change the rumour).",
+   "End on a friendly line that means something dark, and let the heroine notice only at the last beat."
+  ]
+ },
+ {
+  "series": "Toilet-Bound Hanako-kun",
+  "episode": 3,
+  "title": "The Misaki Stairs Part 1",
+  "year": 2020,
+  "genre_tags": [
+   "supernatural comedy",
+   "school horror",
+   "mystery",
+   "two-parter"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Toilet-Bound_Hanako-kun_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified; the synopsis starts with Aoi telling the legend to cheer Yashiro up, which is likely the first scene."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "To cheer Yashiro up, Aoi tells her the legend of the Misaki Stairs, where the fourth step leads to the world of the dead, therefore the audience gets the rumour as a scary story.",
+    "The next day Aoi has vanished from everything: items and memories, therefore Yashiro is the only one who remembers her.",
+    "She goes to Hanako, therefore he explains that people can wander into boundaries on the Far Shore.",
+    "Kou reveals that his classmates are missing too, therefore the three decide to go in together."
+   ],
+   "midpoint_turn": "They enter the shrine-like boundary and are greeted by a phone call from the mystery herself, who sets the rules of a game.",
+   "b_part": [
+    "Misaki asks them to find her body parts, therefore each part opens one gate toward the top.",
+    "A time limit starts, therefore giant scissors and faceless dolls chase them if they fail.",
+    "Hanako proposes to break the mystery's treasured object, therefore she loses her boundary.",
+    "They reach the final gate, therefore Yashiro asks who is calling if the real Misaki's body is the thing they are collecting."
+   ],
+   "climax": "The chase by giant scissors and dolls while the group runs for the final gate.",
+   "ending": "Yashiro wonders who is making the phone calls, and the part ends on that question.",
+   "c_part": null,
+   "next_hook": "The caller on the phone is not Misaki, and Aoi is still missing."
+  },
+  "protagonist": {
+   "who": "Yashiro Nene",
+   "want": "To bring back Aoi, her best friend, whom everyone has forgotten.",
+   "obstacle": "A boundary with a time limit and a mystery that hides her real nature.",
+   "how_the_want_is_shown": "She goes to Hanako for help, enters the boundary with him and Kou, and notices the contradiction in the phone calls."
+  },
+  "world_rule_exposition": "A legend is told as a bedtime story, Hanako then gives the technical version (Far Shore, Near Shore, seven boundaries, a precious object powers each mystery), and the boundary itself acts as a game with rules over the phone.",
+  "tone": {
+   "comedy_devices": [
+    "a trio of mismatched allies",
+    "a phone call from a ghost teacher",
+    "bickering"
+   ],
+   "dark_or_horror_devices": [
+    "a friend erased from memory",
+    "the stairs where bodies are torn",
+    "giant scissors",
+    "faceless dolls"
+   ],
+   "shift_technique": "The funny trio walks into a horror game with rules, so each rule explanation is a joke and each time limit a chase; the dark tone is held by the erased friend."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Aoi tells the Misaki legend to cheer Yashiro up.",
+    "payoff": "Aoi is the first person to be lost to it."
+   },
+   {
+    "setup": "Misaki says she died here and needs her body parts.",
+    "payoff": "Yashiro doubts who is calling if the body is missing."
+   },
+   {
+    "setup": "The time limit with the scissors.",
+    "payoff": "The group runs for the last gate."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: legend, vanishing, explanation, boundary entry, phone game, final gate."
+  },
+  "borrowable": [
+   "Make the pilot's friend the first victim of the horror the friend herself described.",
+   "Turn a horror location into a game with a clock and visible rules so the scenes can run on rhythm.",
+   "End a part on a logic question the audience can solve."
+  ]
+ },
+ {
+  "series": "Kemono Friends",
+  "episode": 1,
+  "title": "Savanna Area",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "slice of life",
+   "cute",
+   "post-human mystery",
+   "episodic quest"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kemono%20Friends/%5BMoozzi2%5D%20Kemono%20Friends.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kemono_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue until 78 s and no song gap is visible in the subtitles, so the opening-song block most likely comes first and the story starts cold on a chase game. Not verified from picture."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Kaban wakes in an unknown park and is stalked by a cheerful stranger, Serval, therefore she begs not to be eaten and learns it was only a game of hunter and prey.",
+    "Serval cannot tell what animal Kaban is (no ears, no tail), therefore she names her after her bag and decides the library can answer.",
+    "Serval walks her across the savanna naming Friends as they pass, but Kaban tires and fails the sprint and the tree climb, therefore she calls herself pathetic.",
+    "A small Cerulean attacks and Serval kills it with her claws, therefore Kaban sees how weak she is and Serval has to console her that Friends are good at different things.",
+    "Serval notices that Kaban does not pant after the long walk, therefore she says she is starting to see Kaban's strong points."
+   ],
+   "midpoint_turn": "At the watering hole Hippo quizzes Kaban (swim, fly, run: no, no, no), states the park rule that you must protect yourself, and warns of a bigger Cerulean at the gate, so the question moves from where is the library to what can this girl actually do.",
+   "b_part": [
+    "On the walk to the gate Kaban produces a map from her bag, therefore Serval learns she can find the way and is delighted.",
+    "A scream from the gate is taken for a Cerulean eating someone, therefore they run to rescue and meet one with no stone where the stone should be.",
+    "Serval cannot find a weak point and freezes under its stare, therefore Kaban searches it and spots the stone on its back.",
+    "Kaban throws her paper airplane to pull its gaze, therefore Serval gets a clear strike, but it is still not enough and Hippo arrives to finish it.",
+    "Safe at last, Serval is amazed by the paper airplane, therefore she praises Kaban and the two say goodbye with a promise to drop the polite speech.",
+    "Kaban walks off alone but Serval soon follows, therefore the promise is kept at once and the night walk leads them to a talking robot, Boss."
+   ],
+   "climax": "The big Cerulean fight: Kaban's paper airplane distracts it from its blind angle, Serval strikes, and Hippo bails them out.",
+   "ending": "Serval introduces Boss, the robot says hello to Kaban, and Serval is shocked that it can talk at all.",
+   "c_part": "After the ending song, Raccoon and Fennec talk about chasing someone who threatens the park, then a short PPP preview skit for the next lesson.",
+   "next_hook": "The Boss only talks to Kaban, and two Friends are hunting a runaway through the park."
+  },
+  "protagonist": {
+   "who": "Kaban, an amnesiac human girl with a hat and a bag",
+   "want": "To learn what kind of animal she is, by getting to the library.",
+   "obstacle": "No memory, no obvious Friend skill, slow body, and dangerous Ceruleans on the way.",
+   "how_the_want_is_shown": "She asks every Friend she meets what animal she is, thanks Serval for the library plan, and keeps trying the tests (tree, running) and failing them politely."
+  },
+  "world_rule_exposition": "Serval is a chatty guide who names areas and Friends as they walk past, so the rules arrive as banter. Hippo then states the one hard rule (fend for yourself, aim for the stone) right before it is tested. Short real zoo-keeper interview clips about servals are laid over the walk as a flat, factual voice. Sandstar is explained in two lines by Serval as the sparkle that makes Friends.",
+  "tone": {
+   "comedy_devices": [
+    "Serval overconfident but clumsy, deflated by Hippo",
+    "running please-do not-eat-me line that is mirrored back later",
+    "Serval promises to handle everything and then freezes",
+    "Hippo as dry authority: you can do nothing at all, can you?"
+   ],
+   "dark_or_horror_devices": [
+    "amnesia and unknown origin",
+    "a scream heard off-screen taken for someone being eaten",
+    "a monster with its weak point in the wrong place"
+   ],
+   "shift_technique": "The danger is announced by an off-screen scream in the middle of a lazy sunny walk, then released the same minute by a character gag, so the scare never outlasts one scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hippo says to aim for the stone if you must fight.",
+    "payoff": "The big Cerulean has no stone in the usual place, and Kaban finds it on the back."
+   },
+   {
+    "setup": "Kaban's first words are a plea not to be eaten and Serval says she will not.",
+    "payoff": "At the reunion Kaban says it again, now as a joke, when Serval catches up."
+   },
+   {
+    "setup": "Serval says next time call me with -chan, no need to be polite.",
+    "payoff": "Serval cannot wait and claims the promise already counts, so the goodbye is cancelled."
+   },
+   {
+    "setup": "Kaban fails the tree, the sprint, and Hippo's quiz.",
+    "payoff": "Her bag gives the map and the paper airplane, the first proof of her skill."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show Serval's meow as attack chant, and the interview clips as a different, flat, documentary voice cutting across the scene. Music choices are not established by the sources.",
+  "timing": {
+   "first_dialogue_s": 78,
+   "song_gaps": [
+    {
+     "start_s": 1300,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1437,
+   "n_lines": 324,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 36,
+   "scene_count_est": 10,
+   "how_estimated": "Counted from the subtitle timeline: wake and chase, introductions, savanna walk, Cerulean, tree, watering hole, gate map, big fight, parting, night Boss scene. The opening song is inferred to sit before 78 s; no gap shows it. Last dialogue is the post-ending coda."
+  },
+  "borrowable": [
+   "Let a guide character name the world while walking so exposition never stops the action.",
+   "Have an authority character state the single rule just before the plot tests it.",
+   "Finish the story on a quiet comic reveal (the robot speaks) and keep the real hook for after the ending song."
+  ]
+ },
+ {
+  "series": "Kemono Friends",
+  "episode": 2,
+  "title": "Jungle Area",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "slice of life",
+   "cute",
+   "problem-solving",
+   "episodic quest"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kemono%20Friends/%5BMoozzi2%5D%20Kemono%20Friends.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kemono_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 111,
+    "what_it_does": "Continues straight from last week's last beat: Boss now talks to Kaban, starts a park lecture, then breaks off in a microphone test and falls asleep, so Serval and Kaban are left to marvel. It keeps the cliffhanger payoff before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Boss speaks to Kaban but not to Serval, who is shocked, therefore Boss begins to explain Japari Park.",
+    "The lecture stalls in a microphone test and Boss shuts down for the night, therefore the exposition is cut short and the pair simply bond.",
+    "Next morning Kaban repeats the same plea not to be eaten and Serval laughs, therefore the gag resets the mood before the work starts.",
+    "Boss plans a route through three Areas by Japari Bus, therefore the girls cheer and set out on a tour of the Jungle Area.",
+    "On the way they meet Friends one after another (ocelot, tapir, fossa, elephant, axis deer, peafowl), therefore the Jungle Area is established as a place of many small encounters."
+   ],
+   "midpoint_turn": "They reach a broken-down bus at a river: the driver seat is missing, so the sightseeing tour turns into a repair job that needs the other Friends.",
+   "b_part": [
+    "Otter and Jaguar know where the driver seat is, across the river, therefore the group must cross.",
+    "The seat is too heavy to swim across, therefore Jaguar and Serval try carrying it and fail.",
+    "Kaban asks for rope, a loop and a pole and assigns each Friend a small task, therefore a pulley-like crossing appears from what is on the shore.",
+    "They test it once, then run it for real, therefore the seat is dragged across and fitted to the bus.",
+    "Everyone cheers, but the bus does not start, therefore Boss diagnoses a dead battery."
+   ],
+   "climax": "The test and then the real run of Kaban's rope crossing, ending in everyone shouting together when the seat arrives.",
+   "ending": "Boss says the battery can only be charged at the Japari Cafe at the top of the mountain, and Kaban reacts with one word.",
+   "c_part": "After the ending song a zoo-keeper interview about jaguars and leopards, then a PPP preview skit built on a mishearing gag.",
+   "next_hook": "A mountain café with the only charger."
+  },
+  "protagonist": {
+   "who": "Kaban",
+   "want": "To reach the library and learn what animal she is, now by repairing the bus that will carry her there.",
+   "obstacle": "A missing driver seat, a river, Friends who are strong but have no plan, and a dead battery behind it.",
+   "how_the_want_is_shown": "She asks for the library route in the morning, then gives step-by-step instructions to Friends with ropes and poles."
+  },
+  "world_rule_exposition": "Boss's park lecture is deliberately cut off after two lines by a microphone test, so the show makes a gag of exposition. The real rules come later through a tour: Boss names each animal and climate while the girls walk, and each local Friend shows by behaviour what the Area is (otter rides the current, jaguar guards the river). Interview clips give the real animal facts.",
+  "tone": {
+   "comedy_devices": [
+    "Boss glitches and repeats searching in a loop",
+    "Serval wants to join every game the Friends play",
+    "otter delights in everything",
+    "Boss sleeping at the very moment he starts to explain"
+   ],
+   "dark_or_horror_devices": [
+    "none beyond the early plea not to be eaten and a river that changes shape"
+   ],
+   "shift_technique": "Almost none: the episode stays light and builds tension only from a physical puzzle (the river), solved by cooperation, so the shift is from play to work rather than from cute to dark."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Boss starts the park explanation and breaks into a microphone test.",
+    "payoff": "The route and the bus are explained properly the next morning in two short lines."
+   },
+   {
+    "setup": "Boss repeats a search for the driver seat in a loop.",
+    "payoff": "The Friends find the part; later the battery gag repeats the structure of diagnosis."
+   },
+   {
+    "setup": "Jaguar says the river changes shape, so the crossing is not fixed.",
+    "payoff": "A partial bridge works because the shore has what the rope needs."
+   },
+   {
+    "setup": "Serval and Jaguar try brute force first and fail.",
+    "payoff": "Kaban's step-by-step rope plan solves it, showing her strength is thinking."
+   }
+  ],
+  "sound_and_music_notes": "The microphone-test and the looped robot search are running audio gags visible in the subtitles. Insert songs or music are not established by the sources.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [
+    {
+     "start_s": 111,
+     "length_s": 95
+    },
+    {
+     "start_s": 1301,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1437,
+   "n_lines": 324,
+   "lines_per_min": 15.6,
+   "longest_silence_s": 23,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by hand from the subtitles: avant, morning plan, tour with encounters, bus find, otter and river, jaguar, rope crossing, battery. The song gaps (95 s and 91 s) are the opening and ending songs; the last lines are the post-ending PPP preview."
+  },
+  "borrowable": [
+   "Open the episode on last week's last gag, cut a lecture short by a joke, and put the real rule in the next scene when it is needed.",
+   "Make the heroine's strength a plan she speaks aloud step by step, so the audience sees the problem solved.",
+   "Run a walking tour of one-line encounters, then land on a single physical obstacle that gives the episode a goal."
+  ]
+ },
+ {
+  "series": "Kemono Friends",
+  "episode": 3,
+  "title": "Mountain",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "slice of life",
+   "cute",
+   "problem-solving",
+   "episodic quest"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kemono%20Friends/%5BMoozzi2%5D%20Kemono%20Friends.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kemono_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 159,
+    "what_it_does": "Takes the finished bus to the mountain, leaves it at a steep foot, meets Crested Ibis singing alone, and ends with the ibis leaving and the girls bumping on. Introduces the guest friend before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The bus cannot climb the mountain, therefore the girls look for another way up and find the road ends at a cliff.",
+    "Crested Ibis is singing alone and gets no audience, therefore Kaban praises her song and is carried up the mountain by her.",
+    "While flying, Boss's sound effects are mistaken for Kaban's voice, therefore the ibis blushes and Kaban keeps denying it.",
+    "Boss explains Sandstar and the changing weather of the park, therefore the world rule arrives while they fly.",
+    "Kaban gives the ibis a singing tip, therefore the ibis is thrilled and they arrive at the café."
+   ],
+   "midpoint_turn": "Real zoo-keeper interview clips on ibis and alpaca mark the break, and the story re-opens at the Japari Café, a lonely shop that has never had a customer.",
+   "b_part": [
+    "Alpaca welcomes them, but the café's lights go out because the bus battery is charging on the roof, therefore she apologises and the tea has to wait.",
+    "Kaban learns nobody finds the café, therefore she works out that it cannot be seen from the ground.",
+    "She has Alpaca pull grass so that a huge arrow is visible from the air, therefore the ibis flies up to check the shape.",
+    "Serval comes up for the tea and is the first customer, therefore Alpaca is thrilled and the ibis sings again, throat soothed by the new tea.",
+    "The battery is full, the bus is started, therefore the girls say goodbye and ride down."
+   ],
+   "climax": "The ibis flies up and sees the grass sign take shape from above.",
+   "ending": "Back with Otter and Jaguar, the bus rolls and the girls travel on, Kaban worried by something Serval saw on the way up.",
+   "c_part": "After the ending song Raccoon and Fennec ask where the girls went and get pointed in their direction by Hippo, then a PPP preview with a mishearing gag.",
+   "next_hook": "Raccoon and Fennec are right behind the girls."
+  },
+  "protagonist": {
+   "who": "Kaban",
+   "want": "To charge the bus battery and keep going toward the library.",
+   "obstacle": "The only charger is on a mountain with no road, and the café that holds it is lonely and unfindable.",
+   "how_the_want_is_shown": "She asks for a lift up, waits for the charge, and then fixes the café's problem so she can leave."
+  },
+  "world_rule_exposition": "Boss talks while the ibis carries Kaban through the air: Sandstar and the temperature rules arrive as a flight commentary. The ibis tells her where Serval is from and what she saw. Interview clips add real animal facts at the midpoint.",
+  "tone": {
+   "comedy_devices": [
+    "Boss makes noises that Kaban gets blamed for",
+    "the ibis keeps changing the subject to the Japari bun song",
+    "Serval arriving late and exhausted",
+    "the cafe that nobody visits"
+   ],
+   "dark_or_horror_devices": [
+    "the lonely Alpaca and the lonely ibis, both gently sad"
+   ],
+   "shift_technique": "No scare; the shift is cute to melancholy to relief, by giving each guest a loneliness (no audience, no customers) that Kaban cures with one idea."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ibis sings alone and complains her throat hurts.",
+    "payoff": "Alpaca's throat tea lets her sing better and she becomes a regular."
+   },
+   {
+    "setup": "Boss's noises are taken for Kaban's voice.",
+    "payoff": "Kaban finally gets credit for the ibis's new song and the gag turns fond."
+   },
+   {
+    "setup": "Alpaca says nobody comes to the café.",
+    "payoff": "Kaban makes the grass sign, and Serval is the first customer."
+   },
+   {
+    "setup": "The bus battery is dead (last episode).",
+    "payoff": "The battery is charged on the café roof and the bus is on its way."
+   }
+  ],
+  "sound_and_music_notes": "A sung motif of the ibis (searching for friends) recurs and is sung again with a better voice at the end; the throat gag pays off in sound. Other music is not established by the sources.",
+  "timing": {
+   "first_dialogue_s": 9,
+   "song_gaps": [
+    {
+     "start_s": 159,
+     "length_s": 92
+    },
+    {
+     "start_s": 1276,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1437,
+   "n_lines": 326,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 32,
+   "scene_count_est": 8,
+   "how_estimated": "Counted from the subtitles by place: foot of mountain, ibis, flight, interview break, cafe arrival, grass sign, tea and farewell, return. Song gaps are the opening and ending; the last lines are a post-ending coda."
+  },
+  "borrowable": [
+   "Give each guest character one loneliness, and let the heroine solve it with a visible action (the grass sign).",
+   "Pay off a gag in sound: a song that was bad at the start is sung well at the end.",
+   "Spend the two ends of the episode on the main thread (bus) and the middle on a self-contained guest story."
+  ]
+ },
+ {
+  "series": "Girls' Last Tour",
+  "episode": 1,
+  "title": "Starry Sky / War (first segment untitled in the subtitles)",
+  "year": 2017,
+  "genre_tags": [
+   "post-apocalyptic",
+   "slice of life",
+   "iyashikei",
+   "dark comedy",
+   "two-hander"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Shuumatsu%20Ryokou/%5BReinForce%5D%20Shoujo%20Shuumatsu%20Ryokou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Girls%27_Last_Tour",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 86,
+    "what_it_does": "No dialogue for the first 86 s, after which the series title card appears; the cold open is wordless, which sets a sound-led, empty world before the opening song. Picture content not verified."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The girls are lost in a pitch-dark cavern and low on food, therefore Chi forbids lighting the lantern and Yuu fills the dark with talk.",
+    "They bicker about whose idea it was to go underground, therefore the audience learns the two voices and the mood before anything happens.",
+    "Both fall asleep hungry and dream of soup, therefore their hunger is the real drive of the plot.",
+    "A faint breeze wakes them, therefore they follow the wind at each fork until a light shows.",
+    "They come out into a night that looks blinding after the cave, therefore they spend their last can of soup in celebration."
+   ],
+   "midpoint_turn": "A segment title card, Starry Sky, comes after a long stretch with no speech; a quiet wordless view of the night sky resets the tone, then a second title card for War starts a new place.",
+   "b_part": [
+    "In a huge field of old weapons Yuu shoots at targets while Chi refuses to carry a gun, therefore the talk turns to why they need weapons at all.",
+    "They look for food among machine guns, shells and a tank and joke about eating the tank, therefore they find a plane and talk about people who made it.",
+    "They ask what war is and reason that it starts when there is food for two and three people, therefore the idea of war is stated in terms of hunger.",
+    "They collect explosives as useful tools and find ration packs, therefore Chi's practical side and Yuu's wish to fly (a ramp ride) show up in one stretch.",
+    "They split a chocolate ration, then fight over the last piece, therefore the idea of war is acted out in miniature."
+   ],
+   "climax": "The fight over the last ration, with Yuu taking the last piece and Chi punishing her.",
+   "ending": "Both eat snow while Yuu says how bad war is, and Chi answers her at once with a dry remark.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Chito and Yuuri, two girls travelling together on a vehicle",
+   "want": "To find food and fuel, and to keep going up toward the higher levels of the ruined city.",
+   "obstacle": "Hunger, cold, darkness, and a world with no other people.",
+   "how_the_want_is_shown": "They count the last can, ration the lantern, check every wreck for food, and fight over the final ration pack."
+  },
+  "world_rule_exposition": "The girls do not know what weapons, planes, war or chocolate are. One half-guesses, the other asks a naive question, and the audience learns the past from their guesses (people long ago, food for two, three people). Nothing is stated by a narrator.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan bickering",
+    "Yuu repeating one line in different tones to fill the dark",
+    "literal-minded jokes (taste the tank)",
+    "tiny quarrels over food"
+   ],
+   "dark_or_horror_devices": [
+    "a weapon graveyard",
+    "casual talk of burning to death in the sunrise",
+    "war as lost food fights",
+    "the silence of an empty world"
+   ],
+   "shift_technique": "A heavy idea is said in the same plain voice as a joke and cut by a flat reply (a short shut-up). The theme then returns as a food quarrel so that the sad idea is carried by a funny scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "They eat the last can of soup.",
+    "payoff": "They find a ration pack, which becomes the thing they fight over."
+   },
+   {
+    "setup": "Chi says war starts when there is not enough food for everyone.",
+    "payoff": "The fight over the last ration shows the idea in small."
+   },
+   {
+    "setup": "Chi says she needs no weapon, and Yuu carries one.",
+    "payoff": "When Yuu takes the last piece, Chi says she should have carried one too."
+   },
+   {
+    "setup": "Yuu says she wants to fly at the plane.",
+    "payoff": "A ramp ride a few minutes later makes her shout that they flew."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show long no-speech stretches (58 s and 63 s) that must be carried by ambient sound and the vehicle; the sources do not describe them. The first title card sits after a wordless opening.",
+  "timing": {
+   "first_dialogue_s": 162,
+   "song_gaps": [
+    {
+     "start_s": 92,
+     "length_s": 71
+    },
+    {
+     "start_s": 673,
+     "length_s": 63
+    }
+   ],
+   "last_dialogue_s": 1333,
+   "n_lines": 181,
+   "lines_per_min": 9.8,
+   "longest_silence_s": 58,
+   "scene_count_est": 6,
+   "how_estimated": "Counted from subtitle gaps over 10 s and the two segment cards: cave, exit and soup, star sky, weapon field, plane, ration fight. The 71 s gap is the opening song; the 63 s gap is a silent segment, not a song. Title cards were removed from the line count."
+  },
+  "borrowable": [
+   "Open on a long wordless stretch so that a later line of dialogue lands harder.",
+   "Use a segment title card after silence to reset the tone.",
+   "Let a theme (war) be defined by two ignorant characters, then act it out as a food quarrel."
+  ]
+ },
+ {
+  "series": "Girls' Last Tour",
+  "episode": 2,
+  "title": "Bath / Journal / Laundry",
+  "year": 2017,
+  "genre_tags": [
+   "post-apocalyptic",
+   "slice of life",
+   "iyashikei",
+   "dark comedy",
+   "two-hander"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Shuumatsu%20Ryokou/%5BReinForce%5D%20Shoujo%20Shuumatsu%20Ryokou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Girls%27_Last_Tour",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 105,
+    "what_it_does": "The girls cross a white snowfield, joke that they may already be dead in an afterlife, and then the title card appears, so the dark theme is introduced as a joke before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "They are freezing and looking for shelter in the snow, therefore they stumble on an old power plant.",
+    "A pipe without snow on it means heat, therefore they shoot it and get a spray of hot water.",
+    "The water pools into a bath, therefore they get in and talk about how long it has been since a bath.",
+    "Paradise is mentioned as another word for the afterlife, therefore the avant's joke about being dead returns as a soft gag."
+   ],
+   "midpoint_turn": "A new title, Journal, opens a storm night in a shelter: from survival action to a talk about memory and books.",
+   "b_part": [
+    "Chi keeps a journal because memories fade, while Yuu says memories get in the way, therefore the argument is about two ways of living.",
+    "They count four books left, therefore fuel for the fire is the problem.",
+    "Yuu feeds the fire without looking and burns the Kappa book, therefore Chi blows up at her and goes to bed angry.",
+    "Next morning they ride out and Yuu keeps asking if Chi is still mad, therefore Chi says no in a tone that means yes.",
+    "Chi finds a drawing of her sleeping face in the journal with a misspelt word, therefore her anger melts and the repair is by the drawing, not by speech."
+   ],
+   "climax": "The fish: after a walk in a flooded drain the girls find a dead fish, learn what it is, and decide to roast it.",
+   "ending": "They finish the fish, clean their laundry, and look upstream: maybe there are many more, and if so, they will eat them.",
+   "c_part": "A two-line sign-off after the ending song (a farewell and a goodbye).",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Chito and Yuuri",
+   "want": "Shelter and warmth first, then drinking water, and to keep the journal as proof that they lived.",
+   "obstacle": "Snow and cold, scarce fuel, and Yuu's carelessness.",
+   "how_the_want_is_shown": "They hunt for a warm pipe, argue about which things to burn, and wash clothes and fetch water in a flooded drain."
+  },
+  "world_rule_exposition": "Questions out of ignorance: what paradise means, why the sky is blue, what a fish or an ocean is. Chi answers with old books or hearsay (people long ago), so the world's past comes out in one-line answers that are slightly wrong or incomplete.",
+  "tone": {
+   "comedy_devices": [
+    "Yuu's careless acts",
+    "Chi's mock-lecture voice",
+    "misspelt journal",
+    "snowballs and wet clothes"
+   ],
+   "dark_or_horror_devices": [
+    "jokes about already being dead in the afterlife",
+    "burning the last books",
+    "the surprise that fish used to live in the world"
+   ],
+   "shift_technique": "The joke about death comes in the first minute, comes back in a bath, and then gives way to a plain real wonder when they find a fish: dark idea, then cute use of it, then a quiet awe."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "In the snow Chi says maybe they are dead and this is the white afterlife.",
+    "payoff": "In the bath Yuu asks what paradise means and Chi says afterlife, which is unlucky."
+   },
+   {
+    "setup": "Chi explains that books matter and four are left.",
+    "payoff": "Yuu burns the Kappa book as fuel."
+   },
+   {
+    "setup": "Yuu draws in the journal and misspells a word.",
+    "payoff": "Chi's anger turns to a reluctant smile, and she says no more drawing, since paper is short."
+   },
+   {
+    "setup": "Yuu asks why the sky is blue and Chi says people thought it was the ocean.",
+    "payoff": "A dead fish in the flood asks what living things lived in water."
+   }
+  ],
+  "sound_and_music_notes": "A long storm night and a flooded drain give two large ambient stretches (longest silence about 55 s). Whether music drops out is not established.",
+  "timing": {
+   "first_dialogue_s": 15,
+   "song_gaps": [
+    {
+     "start_s": 109,
+     "length_s": 77
+    },
+    {
+     "start_s": 1308,
+     "length_s": 108
+    }
+   ],
+   "last_dialogue_s": 1419,
+   "n_lines": 245,
+   "lines_per_min": 12.3,
+   "longest_silence_s": 55,
+   "scene_count_est": 7,
+   "how_estimated": "Counted from the three segment cards in the subtitles (Bath, Journal, Laundry) plus the snow avant and the morning departure and drain. The two gaps are the opening and ending songs; the last line is the post-ending sign-off; title cards were removed from the line count."
+  },
+  "borrowable": [
+   "Start with a dark joke, bring it back once more in a safe place, and let a real wonder replace it.",
+   "Let a fight heal by an object (a funny drawing), not by an apology scene.",
+   "Chain naive questions (sky, ocean, fish) so that each answer opens the next discovery."
+  ]
+ },
+ {
+  "series": "Girls' Last Tour",
+  "episode": 3,
+  "title": "Meeting Kanazawa (segment titles not in the subtitles)",
+  "year": 2017,
+  "genre_tags": [
+   "post-apocalyptic",
+   "slice of life",
+   "iyashikei",
+   "dark comedy",
+   "guest character"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Shuumatsu%20Ryokou/%5BReinForce%5D%20Shoujo%20Shuumatsu%20Ryokou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Girls%27_Last_Tour",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 19,
+    "what_it_does": "A very short wordless opening before the title card at 19 s; the opening song follows almost at once."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The girls cannot cross a gorge and talk about the fish they found, therefore they scan the area for a bridge.",
+    "A building is burning on the far side, therefore Chi tells Yuu to load her gun.",
+    "A huge explosion topples a building across the gorge, therefore the girls are nearly killed and a stranger appears.",
+    "The stranger, Kanazawa, made the bridge on purpose and is making a map, therefore the girls are annoyed but now have a way across.",
+    "Kanazawa asks for a lift to the entrance of the higher level, therefore the three travel together."
+   ],
+   "midpoint_turn": "Introductions and refuelling at the connection tower to the upper level: the girls learn how the city was built in layers and Kanazawa shows his map.",
+   "b_part": [
+    "Yuu pretends to threaten the map and Chi warns of her book burning, therefore Kanazawa panics.",
+    "The joke leads to a real question: is the map what you live for, and he says that if he lost it he would probably die.",
+    "They ride a huge old lift to the upper level, therefore Chi's fear of heights shows and Kanazawa is excited.",
+    "The lift stops on the way up, therefore they all fear falling and need to fix the rail.",
+    "They fix it and rest, therefore Kanazawa gives them a fruit-flavoured snack and a photograph machine moment, and they part."
+   ],
+   "climax": "The stalled lift high above the city, with panic, a fix at the rail, and Kanazawa's calm.",
+   "ending": "The girls watch Kanazawa leave and say having three people was not bad, then ride on.",
+   "c_part": "A short coda after the ending song, with Kanazawa alone on foot with his map, wondering how far he can go.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Chito and Yuuri, plus the guest Kanazawa",
+   "want": "Chito and Yuuri want a way up to the higher level; Kanazawa wants to map the city to the top.",
+   "obstacle": "A gorge with no bridge, a broken vehicle, an old lift, and fear of heights.",
+   "how_the_want_is_shown": "The girls scan for a way across; Kanazawa makes a bridge by blowing up a building and keeps checking his map."
+  },
+  "world_rule_exposition": "Kanazawa says the city was built in layers with towers that connect levels, and that older lower levels were built by earlier people; the girls ask follow-up questions and he guesses. His map shows the shape of the city.",
+  "tone": {
+   "comedy_devices": [
+    "almost being killed by the bridge",
+    "Chi's fear of heights",
+    "Yuu pretending to threaten the map",
+    "the Devil joke from the panicked mapmaker"
+   ],
+   "dark_or_horror_devices": [
+    "near-death by a toppling building",
+    "a possible fall from the lift",
+    "if I lost this I would die"
+   ],
+   "shift_technique": "A prank (a threat to the map) is used to open a sincere talk about what a person lives for; then the lift crisis lets panic jokes return."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yuu wishes they could cross the gorge.",
+    "payoff": "A building falls across it and becomes the bridge."
+   },
+   {
+    "setup": "Kanazawa's own vehicle broke down.",
+    "payoff": "He rides with the girls to the entrance of the upper level."
+   },
+   {
+    "setup": "Chi says Yuu burns other people's books (callback to last episode).",
+    "payoff": "Kanazawa panics at the threat to his map, and that leads to the heart of the episode."
+   },
+   {
+    "setup": "Kanazawa is making a map as he goes.",
+    "payoff": "He leaves alone to map the upper level."
+   }
+  ],
+  "sound_and_music_notes": "A big explosion and a long stalled-lift silence are the loud and quiet extremes in the subtitles; the sources do not describe the sound. A post-ending coda gives the guest the last word.",
+  "timing": {
+   "first_dialogue_s": 96,
+   "song_gaps": [
+    {
+     "start_s": 23,
+     "length_s": 72
+    },
+    {
+     "start_s": 1324,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1419,
+   "n_lines": 254,
+   "lines_per_min": 12.4,
+   "longest_silence_s": 41,
+   "scene_count_est": 7,
+   "how_estimated": "Counted from subtitle gaps over 20 s and my reading of the lines: gorge, explosion, meeting, refuel, tower talk, lift, farewell. The first gap is the opening song after the title card; the last is the ending song, and the last line is the coda."
+  },
+  "borrowable": [
+   "Build a joke on a callback to last episode and let it open the sincere beat.",
+   "Bring in a guest with an object that matters to him and test it with a prank.",
+   "Give the guest the last image after the ending song."
+  ]
+ },
+ {
+  "series": "Shadows House",
+  "episode": 1,
+  "title": "The Shadow and Her Doll",
+  "year": 2021,
+  "genre_tags": [
+   "gothic mystery",
+   "fantasy",
+   "dark fairy tale",
+   "cute-horror"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shadows_House_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Not verified. The synopsis starts with children drinking coffee-coloured drinks and pledging servitude to Shadows House, which reads like a ceremony cold open before the day begins."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A Living Doll wakes to serve her Shadow mistress, Kate, therefore the day starts with cleaning the soot in the room.",
+    "Kate is quiet and poised and the Doll is bubbly and clumsy, therefore the first scene is a contrast pair.",
+    "Kate gives off soot when she worries or is angry, therefore the Doll learns to read her mood from the soot.",
+    "Kate shares bread with her Doll, therefore the first small warmth appears."
+   ],
+   "midpoint_turn": "After the bread, their relationship goes beyond master and servant: cards, letters, tea, so the mood turns from duty to friendship.",
+   "b_part": [
+    "They play a card game and read letters, therefore the Doll's curiosity and Kate's kindness grow.",
+    "Kate gives the Doll a makeover, therefore she can name her.",
+    "Kate names her Emilico, therefore she gets an identity.",
+    "Emilico looks out of the window, therefore she sees another Doll who glares at her when she waves."
+   ],
+   "climax": "The naming scene: Kate gives the nameless Doll the name Emilico.",
+   "ending": "Emilico waves from the window at a grouchy-looking Doll, who glares back.",
+   "c_part": null,
+   "next_hook": "There are other Dolls in the house, and one of them is hostile."
+  },
+  "protagonist": {
+   "who": "Emilico (the nameless Living Doll) with Kate Mirror as her mistress",
+   "want": "To serve her mistress well and be accepted by her.",
+   "obstacle": "Kate is reserved, Emilico is clumsy, and nobody explains the house.",
+   "how_the_want_is_shown": "She cleans soot, tries to read Kate's mood, and offers friendliness; Kate answers with bread and a name."
+  },
+  "world_rule_exposition": "Soot as emotion is shown, not told: Kate's body gives off soot when she is worried, and Emilico's job is to clean it. The roles (Shadow, Living Doll) are enacted by chores, and the ceremony cold open states the pledge once.",
+  "tone": {
+   "comedy_devices": [
+    "the Doll's clumsy bubbliness",
+    "contrast of the two characters",
+    "bread as the bond"
+   ],
+   "dark_or_horror_devices": [
+    "faceless soot-covered masters",
+    "a ceremony of servitude with a strange drink",
+    "a hostile Doll glaring from a window"
+   ],
+   "shift_technique": "A bright domestic day (cleaning, bread, cards) is shown with gothic design, and the one dark note is held to the last shot so the tone is cosy until the final glare."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kate's room is full of soot from her moods.",
+    "payoff": "At the end Emilico can read her moods and Kate smiles."
+   },
+   {
+    "setup": "The Doll has no name.",
+    "payoff": "Kate gives her the name Emilico after the makeover."
+   },
+   {
+    "setup": "Kate shares bread.",
+    "payoff": "Bread becomes Emilico's favourite and returns later as a symbol."
+   },
+   {
+    "setup": "The ceremony pledges servitude.",
+    "payoff": "The window shot shows other Dolls and hints at the house's real order."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: ceremony, waking and cleaning, bread, cards and letters, makeover and naming, window."
+  },
+  "borrowable": [
+   "Show a world rule through one character's body (soot as emotion) so it needs no lecture.",
+   "Make the bond scene a small object (bread) and put the naming as the climax.",
+   "Hold the single dark note for the very last shot."
+  ]
+ },
+ {
+  "series": "Shadows House",
+  "episode": 2,
+  "title": "Outside the Room",
+  "year": 2021,
+  "genre_tags": [
+   "gothic mystery",
+   "fantasy",
+   "dark fairy tale",
+   "workplace"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shadows_House_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified; the synopsis starts with Kate telling Emilico about the new cleaning job, probably the first scene."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Kate tells Emilico she will clean outside the bedroom, therefore Emilico meets other Living Dolls for the first time.",
+    "She is put in Cleaning Squad 10 with Lou, Mia and Rosemary for the great hall, therefore the world gets bigger.",
+    "Back in the room she soaks Kate's precious stuffed doll by accident, therefore Kate is furious.",
+    "While Kate bathes, Emilico tries to repair it, therefore she must use her own hands."
+   ],
+   "midpoint_turn": "Emilico sews a bird plush named Rolly after her love of bread and the two reconcile, so the quarrel becomes a stronger bond.",
+   "b_part": [
+    "Emilico falls from a windowsill into the courtyard while cleaning, therefore Kate hurries down to fetch her.",
+    "Kate bumps into Mia and her Shadow, Sarah, therefore Sarah scolds Emilico for being a failed Living Doll.",
+    "Mia perfectly mimics Sarah's face and gestures, therefore the audience sees what a good Doll is meant to be.",
+    "Kate sees Emilico tried to protect what she treasures, therefore she asks Emilico to take better care of herself."
+   ],
+   "climax": "Sarah's scolding and Mia's perfect mimicry in the courtyard, with Kate's defence of Emilico.",
+   "ending": "Before bed Emilico writes in her journal all the small worries she could have, and begins to ask what Shadows House really is.",
+   "c_part": null,
+   "next_hook": "Emilico begins to question the nature of the house."
+  },
+  "protagonist": {
+   "who": "Emilico",
+   "want": "To be a good Living Doll for Kate and to protect what Kate treasures.",
+   "obstacle": "Her clumsiness, the strict house standards, and a rival pair who mimic perfectly.",
+   "how_the_want_is_shown": "She repairs the plush, sews a new one, and takes a fall protecting what she holds dear."
+  },
+  "world_rule_exposition": "The world expands by assignment: a new job takes her outside the room and each new Doll she meets shows a rule (squads, numbers, mimicry). The idea that a Doll copies her Shadow is shown by Mia, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "Emilico's clumsiness",
+    "the soaked stuffed doll",
+    "bread-inspired plush"
+   ],
+   "dark_or_horror_devices": [
+    "Mia copying Sarah's face exactly",
+    "cold scolding of a failed doll",
+    "the house as a cage"
+   ],
+   "shift_technique": "A small domestic accident is resolved with a warm sewing scene, then the same warmth is set against a cold mirror-pair (Mia and Sarah), so the horror is a comparison, not a monster."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Emilico soaks Kate's stuffed doll.",
+    "payoff": "She mends it and sews Rolly, and both repair their bond."
+   },
+   {
+    "setup": "Mia is introduced as another Doll in the squad.",
+    "payoff": "She appears as a perfect mirror of Sarah in the courtyard."
+   },
+   {
+    "setup": "Emilico falls from the windowsill.",
+    "payoff": "Kate asks her to take better care of herself."
+   },
+   {
+    "setup": "Kate is quiet and hard to read.",
+    "payoff": "Her defence of Emilico shows warmth."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: assignment, squad, soaked doll, mending, courtyard fall, journal."
+  },
+  "borrowable": [
+   "Show the villain trait by mimicry (a servant who copies her master's face) instead of dialogue.",
+   "Make a quarrel and its repair one object scene (the stuffed doll).",
+   "End with a journal list of small worries that becomes a big question."
+  ]
+ },
+ {
+  "series": "Shadows House",
+  "episode": 3,
+  "title": "The Soot Sickness",
+  "year": 2021,
+  "genre_tags": [
+   "gothic mystery",
+   "fantasy",
+   "dark fairy tale",
+   "monster of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shadows_House_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified; the synopsis starts with Emilico reuniting with the squad, probably the first scene."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Emilico reunites with Lou, Mia and Rosemary and is given a tour of the rooms open to Dolls, therefore the house's map is learned.",
+    "She learns that Mia and Rosemary have had their big debut, a ceremony where Shadows and their Dolls are judged, therefore adulthood has a test.",
+    "An emergency bell rings for a Phantom, a creature made of uncleaned soot piles, therefore the Cleaning Squads are sent out.",
+    "Rosemary's head is engulfed by a Scorch, therefore Mia is attacked."
+   ],
+   "midpoint_turn": "The bell and the Phantom turn the tour into a crisis; the house's cleaning job is revealed as a defence against monsters.",
+   "b_part": [
+    "Lou sprays a cleaning fluid that makes the Scorch brittle, therefore the Scorch is partly broken.",
+    "Emilico throws water from a vase on Rosemary, therefore the Scorch disperses fully.",
+    "Rosemary falls ill with soot sickness and cannot speak or move well, therefore the first-aid team takes over.",
+    "In a bath Emilico learns that Mia was born able to read, therefore the Doll's nature is stranger than assumed.",
+    "That evening Kate finds she can move soot by thought, therefore they must keep it secret since nothing in the lore explains it."
+   ],
+   "climax": "Emilico's vase of water breaks the Scorch on Rosemary.",
+   "ending": "Kate discovers her telekinetic link to her own soot, and the two agree to keep it secret.",
+   "c_part": null,
+   "next_hook": "Kate's soot power has no known lore, and Mia was born literate."
+  },
+  "protagonist": {
+   "who": "Emilico",
+   "want": "To save Rosemary and to be useful to Kate.",
+   "obstacle": "A Phantom of soot, her small knowledge of the house, and the house's strict rules.",
+   "how_the_want_is_shown": "She acts by instinct, pouring water on a friend whose head is in the Scorch."
+  },
+  "world_rule_exposition": "A tour introduces the rooms, then the emergency bell and the Phantom show what soot is and why cleaning matters; the first-aid scene explains soot sickness by its symptoms. The big debut is stated in two lines by the squad.",
+  "tone": {
+   "comedy_devices": [
+    "bath talk",
+    "Emilico's instinctive water throw",
+    "squad banter on the tour"
+   ],
+   "dark_or_horror_devices": [
+    "a Phantom made of soot",
+    "a head engulfed",
+    "soot sickness stealing speech and movement",
+    "Mia born literate"
+   ],
+   "shift_technique": "A friendly tour is cut by an alarm bell into a monster attack, then the tone is brought back to a warm bath and a quiet bedroom, so the horror is a short burst inside a cosy episode."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The squad cleans soot as chores.",
+    "payoff": "Uncleaned soot becomes a Scorch and then a Phantom."
+   },
+   {
+    "setup": "Lou carries cleaning spray.",
+    "payoff": "The spray makes the Scorch brittle and Emilico finishes it."
+   },
+   {
+    "setup": "Kate emits soot when anxious.",
+    "payoff": "She finds she can control it by thought."
+   },
+   {
+    "setup": "Mia and Rosemary have had their big debut.",
+    "payoff": "Mia is the first to be attacked, as the Doll who is already established."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "No English subtitle file for this series was found on kitsunekko, so timing is null. Estimated from the synopsis: tour, debut talk, alarm and Phantom, Scorch fight, bath, bedroom."
+  },
+  "borrowable": [
+   "Turn the cosy chore (cleaning) into the defence against the monster so the world rule and the threat are one thing.",
+   "Use a simple instinctive act (a vase of water) as the solution, not a power.",
+   "Close on a secret the heroine and her mistress must keep."
+  ]
+ }
+]

@@ -1,0 +1,1279 @@
+[
+ {
+  "series": "One Piece",
+  "episode": 1,
+  "title": "I'm Gonna Be King of the Pirates!",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "comedy",
+   "pirates"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOne+Piece%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/One_Piece_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified. The subtitle file has no lines for the first 135 s, so any cold open and the opening song are hidden there; the first spoken beat is Luffy already inside a barrel on the open sea."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A pirate crew hits a cruise ship, therefore we meet Alvida as a vain tyrant whose crew must name her the most beautiful on the sea.",
+    "Koby, her cabin boy, is bullied into obeying, therefore the audience learns who has power on this ship before the hero appears.",
+    "A barrel is opened by a pirate, but a sleepy stranger comes out instead of treasure, therefore the crew's order breaks for the first time.",
+    "The stranger gives his name and goal to a stunned crowd, therefore Koby drags him below deck to hide him.",
+    "In the hold Luffy eats and chats, therefore Koby learns how a person with no fear lives and Luffy hears Koby's wish to join the navy."
+   ],
+   "midpoint_turn": "Around the middle Luffy states his dream aloud (be King of the Pirates) and gets mocked, and the shock line about the impossible dream is answered by a playful hit; the episode turns from 'who is this boy' to 'what will he do about Alvida'.",
+   "b_part": [
+    "Alvida's men report a monster in the barrel, therefore she goes looking and the hold is no longer safe.",
+    "Luffy insults her looks on purpose, therefore her rage is aimed at him and not at Koby.",
+    "Luffy shows his rubber body, therefore her mace and her crew stop being a threat to him in the eyes of the audience.",
+    "Koby, cornered, shouts his dream at her, therefore the cabin boy takes a first brave action and she goes for him.",
+    "Luffy flattens her with one stretched punch, therefore the crew is freed and Koby's courage is paid off."
+   ],
+   "climax": "Alvida swings her iron mace at Koby and is launched off the ship by a single stretched punch from Luffy.",
+   "ending": "Luffy and Koby sail off in a borrowed boat, free and laughing, while the navy ship appears behind them.",
+   "c_part": null,
+   "next_hook": "Koby mentions the feared bounty hunter held by the navy, and Luffy announces he wants him as the first crewmate, to Koby's horror."
+  },
+  "protagonist": {
+   "who": "Monkey D. Luffy, a cheerful boy in a straw hat with a rubber body.",
+   "want": "Food now, a boat soon, and in the long run a crew and the title of Pirate King.",
+   "obstacle": "A tyrant captain with an iron mace and a crew of cowards who sail a stolen ship; he has no boat and no allies.",
+   "how_the_want_is_shown": "He pops out of a barrel and demands food; he eats a stranger's meal in the hold; he says his dream in plain words and then clocks anyone who laughs."
+  },
+  "world_rule_exposition": "Koby explains the pirate world to Luffy in the hold while Luffy eats; the Devil Fruit rule is taught as a reaction gag: Luffy stretches, Koby is shocked, Luffy names the fruit in one line and moves on mid-fight.",
+  "tone": {
+   "comedy_devices": [
+    "hero hungry and carefree while others panic",
+    "the vain captain forcing flattery",
+    "a repeated no-reason hit as a catchphrase",
+    "rubber body stretch gags"
+   ],
+   "dark_or_horror_devices": [
+    "Koby kept as a slave for a long time",
+    "a ship raid and threats of drowning"
+   ],
+   "shift_technique": "Fear is built with Alvida's mace and her crew's trembling, then Luffy's calm eating in the hold punctures it, so each shift to danger is cut by a laugh."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Alvida forces the crew to name her the most beautiful on the sea.",
+    "payoff": "Luffy answers the same question with the opposite, which sets off her rage and Koby's stand."
+   },
+   {
+    "setup": "Koby's secret wish to join the navy, told over a stolen meal.",
+    "payoff": "He shouts it at Alvida's face, then is rewarded with a boat to leave in."
+   },
+   {
+    "setup": "Everyone warns that the mace is the most powerful on the sea.",
+    "payoff": "It does nothing to a rubber body and she loses to one punch."
+   },
+   {
+    "setup": "Koby says the dream is impossible and gets a no-reason hit.",
+    "payoff": "The same line and hit return near the end, now as a bonding joke."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles carry no music cues; the English file ends with Luffy's hit-and-no-reason gag, which suggests a running audio-visual gag used as a punctuation mark. Nothing else is reliable here.",
+  "timing": {
+   "first_dialogue_s": 136.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 136
+    }
+   ],
+   "last_dialogue_s": 1356.9,
+   "n_lines": 283,
+   "lines_per_min": 18.0,
+   "longest_silence_s": 37.2,
+   "scene_count_est": 20,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from a fan-ripped English DVD subtitle file; the file has no lines before the first dialogue time, so the opening song and any cold open sit in an unsubtitled lead-in whose split I could not verify. The ending song and next-episode preview are not subtitled either."
+  },
+  "borrowable": [
+   "Open the hero as an intruder in a crowded room (a pop-out gag) and let the villain's rules fail on him.",
+   "Teach the world through a shared meal: one talks, one eats, and facts arrive between bites.",
+   "Plant a vanity question early and pay it off with the reversed answer that flips the whole scene."
+  ]
+ },
+ {
+  "series": "One Piece",
+  "episode": 2,
+  "title": "Roronoa Zoro: Pirate Hunter",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "comedy",
+   "pirates"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOne+Piece%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/One_Piece_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified. The subtitle file starts at 114 s, so the opening song and any recap are in the unsubtitled lead-in; the first line already restarts the heroes' travel."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Luffy and Koby sail toward the navy town, therefore Luffy's plan to find the bounty hunter keeps moving the story.",
+    "They find the hunter tied to a pole in a navy yard, therefore he is introduced as a fearsome name who is helpless.",
+    "A little girl brings him rice balls and is thrown out by the captain's son, therefore the audience sees the abuse before they hear the rules.",
+    "Zoro eats the food and refuses Luffy's offer to join, therefore his code is set: he is proud and not for sale.",
+    "In town the girl tells the story behind the pole, therefore the audience learns the 30-day deal and why it will be broken."
+   ],
+   "midpoint_turn": "The captain's son says he will break the deal and execute Zoro anyway, Luffy punches him, and the 'wait and see' mood turns into an open attack on the navy.",
+   "b_part": [
+    "The son runs to his father, therefore the navy base is warned.",
+    "Luffy sneaks into the base for Zoro's swords while Koby tries to untie Zoro, therefore the two heroes split to double the tension.",
+    "The captain's name is made scarier by his orders (axe-hand tyrant, 'the law is me'), therefore his execution order feels deserved.",
+    "The soldiers raise their guns on Zoro and Koby, therefore the hanging end of the episode is set up as a shield dilemma."
+   ],
+   "climax": "The firing squad shoots; Luffy leaps from the base and uses his rubber body to catch the bullets for both prisoners.",
+   "ending": "Luffy bounces the bullets back as a block, ending on the single image of Luffy as a living shield.",
+   "c_part": null,
+   "next_hook": "Zoro's swords are in Luffy's hands and a trade is ready: join the crew, and the fight with the captain begins next week."
+  },
+  "protagonist": {
+   "who": "Luffy, with Koby tagging along and Zoro as a prisoner.",
+   "want": "To recruit the strongest swordsman as his first crewmate.",
+   "obstacle": "Zoro refuses, is tied and starving, and the base is run by a captain who breaks his word.",
+   "how_the_want_is_shown": "He walks straight to the prisoner and asks him to join, is refused, shrugs, and goes to fetch Zoro's swords to win the argument by action."
+  },
+  "world_rule_exposition": "The wrong done to Rika is shown first (rice balls, thrown out) and the 30-day deal is told by Rika herself in a restaurant afterwards, so rules arrive as grief, not lecture.",
+  "tone": {
+   "comedy_devices": [
+    "Luffy ignoring danger to ask for crew",
+    "Koby panicking in the background",
+    "Helmeppo's silly entrance as a spoiled son"
+   ],
+   "dark_or_horror_devices": [
+    "a starving prisoner",
+    "a girl thrown out for kindness",
+    "an execution order and a firing squad"
+   ],
+   "shift_technique": "Warm kindness (rice balls) is placed beside cruelty in one scene, so the audience hates the villain before any fight."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Rika's rice balls are refused by Zoro's captors.",
+    "payoff": "Zoro eats them anyway and sends back a thank-you through Luffy."
+   },
+   {
+    "setup": "The 30-day deal told in the restaurant.",
+    "payoff": "The captain's son breaks it, which makes Luffy punch him."
+   },
+   {
+    "setup": "Zoro's swords are held in the base.",
+    "payoff": "Luffy brings them as his bargaining chip next episode."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the subtitle file; no reliable music data.",
+  "timing": {
+   "first_dialogue_s": 113.8,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 114
+    }
+   ],
+   "last_dialogue_s": 1366.6,
+   "n_lines": 358,
+   "lines_per_min": 21.4,
+   "longest_silence_s": 32.9,
+   "scene_count_est": 8,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from a fan-ripped English DVD subtitle file; the file has no lines before the first dialogue time, so the opening song and any cold open sit in an unsubtitled lead-in whose split I could not verify. The ending song and next-episode preview are not subtitled either."
+  },
+  "borrowable": [
+   "Show the cruelty first through a small kindness being punished, then give the rule as a witness's story.",
+   "Cut the team in two near the end (one fetches, one frees) so the final image gets both lines of tension.",
+   "End on a physical, one-frame image of the hero taking the hit for others."
+  ]
+ },
+ {
+  "series": "One Piece",
+  "episode": 3,
+  "title": "An Unlikely Pair: The Pirate & the Pirate Hunter",
+  "year": 1999,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "comedy",
+   "pirates"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOne+Piece%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/One_Piece_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified. The subtitle file starts at 111 s; the file opens with a chapter-source caption and then Luffy and Zoro already mid-bargain."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Luffy offers Zoro his swords if he joins the crew, therefore Zoro must choose between pride and survival.",
+    "Zoro agrees only because of Luffy's talk of ambition, therefore the first team-up is a deal, not a friendship.",
+    "Luffy faces the captain, whose strikes all miss, therefore the audience sees the rubber hero is out of his league as a joke.",
+    "The captain's son grabs Koby as hostage, therefore the stakes jump from a duel to a person.",
+    "Koby declines to be a burden, therefore his courage hangs on a thin line."
+   ],
+   "midpoint_turn": "The hostage moment: Koby tells them to fight on, even if he dies, and Luffy's hit on the son ends the stand-off.",
+   "b_part": [
+    "Zoro cuts down the captain before he can strike, therefore the pair win together and the new crew is real.",
+    "The soldiers throw their weapons up in joy, therefore the fear of the town is shown ending in one action.",
+    "At the restaurant the navy orders pirates off the island, therefore the heroes are not welcome even though they saved the town.",
+    "Koby's slave past is revealed, therefore his dream of joining the navy is at risk.",
+    "Luffy beats Koby in front of the marines to make them think they are not friends, therefore Koby gets accepted."
+   ],
+   "climax": "Luffy hits Koby to hide their bond so the marines will accept him; the navy takes Koby while the pirates sail away.",
+   "ending": "The marines, Koby included, salute the departing pirates for saving the town.",
+   "c_part": null,
+   "next_hook": "Two pirates in a tiny boat with no flag, and Zoro warns that the Grand Line kills nearly everyone who enters."
+  },
+  "protagonist": {
+   "who": "Luffy, now with Zoro as a partner and Koby as a student.",
+   "want": "Crew size above one, a pirate flag, and a way to the Grand Line.",
+   "obstacle": "A corrupt captain, a hostage, and then a rule that keeps pirate and marine apart.",
+   "how_the_want_is_shown": "He trades swords for a promise, fights with a laugh, and makes the cruel choice to look like he hits Koby so Koby can have his own dream."
+  },
+  "world_rule_exposition": "The pirate-versus-marine split is taught by the marines' face-to-face order at the restaurant: pirates leave town, the marine's dream could be ruined by a pirate friend.",
+  "tone": {
+   "comedy_devices": [
+    "Luffy's cheerful strikes missing a boss",
+    "Zoro unamused beside Luffy",
+    "the pirate flag demand with a crew of two"
+   ],
+   "dark_or_horror_devices": [
+    "a hostage with a blade",
+    "a tyrant captain's execution threat"
+   ],
+   "shift_technique": "A hard hostage beat is cut by a victory and then a cheerful reward scene; the real emotion arrives as a quiet salute rather than a speech."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Zoro refused to join in episode two.",
+    "payoff": "He trades yes for his swords, which Luffy kept for just this."
+   },
+   {
+    "setup": "Koby fears being tied to pirates.",
+    "payoff": "Luffy's staged hit turns the fear into acceptance by the marines."
+   },
+   {
+    "setup": "The captain's son took advantage of Koby earlier.",
+    "payoff": "He is the one who ends up beaten by Luffy and ruined."
+   },
+   {
+    "setup": "The town was ruled by fear of the captain.",
+    "payoff": "The soldiers throw their weapons up when he falls."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the subtitle file.",
+  "timing": {
+   "first_dialogue_s": 111.2,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 111
+    }
+   ],
+   "last_dialogue_s": 1364.7,
+   "n_lines": 318,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 27.6,
+   "scene_count_est": 7,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from a fan-ripped English DVD subtitle file; the file has no lines before the first dialogue time, so the opening song and any cold open sit in an unsubtitled lead-in whose split I could not verify. The ending song and next-episode preview are not subtitled either."
+  },
+  "borrowable": [
+   "Win the fight in the middle and spend the last third on a social problem the win created.",
+   "Let a friend's goodbye be a cruel-looking act that is secretly kind, then pay it with a salute.",
+   "Make the hero's first partner join through a trade with an object planted one episode earlier."
+  ]
+ },
+ {
+  "series": "Dragon Ball",
+  "episode": 1,
+  "title": "Bulma and Son Goku",
+  "year": 1986,
+  "genre_tags": [
+   "adventure",
+   "comedy",
+   "martial arts",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDragon+Ball%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None found: the subtitle file opens straight into the sung opening lyrics at about 10 s, with story narration at about 111 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Narration places a lone boy on a remote mountain, therefore the audience meets Goku with no help in sight.",
+    "Goku hunts and cooks his own food, therefore his strength and routine are shown by chores, not speech.",
+    "A strange noise draws him to a car and he hits it as a monster, therefore the first meeting is a fight.",
+    "The driver is a girl, therefore Goku's world, which has only him and his grandfather in it, suddenly grows.",
+    "Bulma is amazed at his strength and sees his ball, therefore her plan for a bodyguard starts."
+   ],
+   "midpoint_turn": "Bulma's radar and her wish plan (seven balls, one wish) reveal that Goku's keepsake is the ball she needs, so the goal moves from a meeting to a quest.",
+   "b_part": [
+    "Goku refuses to give the ball but is lured by adventure, therefore he agrees to come along as a guard.",
+    "They set off by vehicle, therefore the road trip structure begins.",
+    "Bulma stops, therefore Goku is alone when a giant flying beast takes her.",
+    "Goku can not fly, therefore he has to climb and fight on foot to reach her.",
+    "He uses his staff to beat the beast, therefore the first rescue ends the premiere."
+   ],
+   "climax": "Goku extends his staff and beats the giant flying dinosaur that grabbed Bulma.",
+   "ending": "A narrator voices the journey ahead and a short gag line ends the story section before the ending song.",
+   "c_part": "A preview of the next episode follows the ending song.",
+   "next_hook": "The preview teases the next stop of the quest and a joke about how girls differ from boys."
+  },
+  "protagonist": {
+   "who": "Son Goku, a young boy with a tail, raised by his grandfather, now alone on a mountain.",
+   "want": "At first nothing but food and a keepsake; once he meets Bulma he wants to see the world and her adventure.",
+   "obstacle": "He has never met a person other than his grandfather; he does not know what a car, a girl or a deal is.",
+   "how_the_want_is_shown": "He fights the first machine he meets as a beast, then follows a stranger because a trip sounds fun."
+  },
+  "world_rule_exposition": "Bulma explains the Dragon Balls to an innocent who knows nothing, so every fact arrives as a patient answer to a naive question.",
+  "tone": {
+   "comedy_devices": [
+    "a child who has never met a girl or a car",
+    "Bulma's temper vs Goku's honesty",
+    "a toilet gag as a rescue lead-in",
+    "Goku's strength shrugging off a car hit"
+   ],
+   "dark_or_horror_devices": [
+    "a giant flying beast ready to eat Bulma"
+   ],
+   "shift_technique": "Slapstick sets a naive tone, so the monster's grab reads as an adventure cliff, not terror."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Grandpa's four-star ball is Goku's only memento.",
+    "payoff": "It is the key that brings Bulma into his life and sets up the quest."
+   },
+   {
+    "setup": "Goku mistakes a car for a beast.",
+    "payoff": "Later he rides it, cementing him as the one who learns."
+   },
+   {
+    "setup": "Bulma wanders off for a private moment.",
+    "payoff": "Goku has to rescue her alone; the gag buys the cliff."
+   },
+   {
+    "setup": "Goku's staff is shown in daily use.",
+    "payoff": "It wins the first fight and then grows with the story."
+   }
+  ],
+  "sound_and_music_notes": "The sung opening lyrics sit in the first 100 s of the file and the ending lyrics around 1365-1445 s; the file shows no cue stops inside the story.",
+  "timing": {
+   "first_dialogue_s": 111.0,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 101
+    },
+    {
+     "start_s": 1362,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1350.0,
+   "n_lines": 242,
+   "lines_per_min": 14.5,
+   "longest_silence_s": 59.4,
+   "scene_count_est": 20,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English OCR subtitle file whose lines include sung opening and ending lyrics and the preview; I removed the song windows (about 10-111 s and 1362 s to the end) by timestamp."
+  },
+  "borrowable": [
+   "Make the world rules a series of naive questions from an innocent so the exposition is a joke.",
+   "Give the hero a keepsake the quest needs, so the premise is one object.",
+   "Introduce the hero through chores and the second lead through a collision."
+  ]
+ },
+ {
+  "series": "Dragon Ball",
+  "episode": 2,
+  "title": "What the...?! No Balls!",
+  "year": 1986,
+  "genre_tags": [
+   "adventure",
+   "comedy",
+   "martial arts",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDragon+Ball%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None found: the file starts with the opening song at about 10 s and a narrator recap of the quest at about 121 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator recaps that the pair hunt seven balls, therefore the premise is restated in 15 seconds.",
+    "Bulma uses a capsule to build a house, therefore Goku gets a first taste of future tech.",
+    "Goku does not know what a bath is, therefore Bulma has to teach him the world and the gag shows his innocence.",
+    "Their talk turns to ages and where they came from, therefore the pair get a bit of character depth.",
+    "The scene ends at night with them in bed, therefore the first stop is also a warm moment."
+   ],
+   "midpoint_turn": "The camp is cut to the villain side: Emperor Pilaf and his two servants are also hunting the balls and send a flyer after a rumored location, which opens a second line of story.",
+   "b_part": [
+    "Mai and Shu scout in a plane while Goku spots it and thinks it is a bird, therefore the two lines cross by his misunderstanding.",
+    "Wolves attack the servants and Goku saves them with his staff, therefore the enemy owes him a favour without knowing him.",
+    "Next morning Goku meets a lost giant sea turtle, therefore a new errand appears with no money in it.",
+    "He carries the turtle on his back toward the sea, therefore the ending follows a good deed that will pay off next week."
+   ],
+   "climax": "Goku lifts the giant turtle and runs for the sea, with Bulma following by vehicle.",
+   "ending": "A quiet joke exchange between Goku and Bulma on the road to the sea.",
+   "c_part": "Next-episode preview after the ending song.",
+   "next_hook": "The turtle's owner, a Turtle Hermit, is set up for the next episode; Pilaf's team is still on the trail."
+  },
+  "protagonist": {
+   "who": "Goku, with Bulma as the guide.",
+   "want": "To follow Bulma's trip and help whoever needs help.",
+   "obstacle": "He does not know the modern world; the villains are hunting the same balls.",
+   "how_the_want_is_shown": "He helps strangers by instinct: wolves, a turtle, enemies he does not recognise as enemies."
+  },
+  "world_rule_exposition": "Capsule tech is shown by a house popping out of a pill, and a bath is explained to Goku like a toy; villain exposition is delivered by Pilaf to his servants in an order scene.",
+  "tone": {
+   "comedy_devices": [
+    "innocence gags about bath and bodies",
+    "Goku mistaking a plane for a bird",
+    "Pilaf's tiny tyrant bossing his servants"
+   ],
+   "dark_or_horror_devices": [
+    "a wolf pack at night"
+   ],
+   "shift_technique": "Menace appears only for a beat and is solved by Goku's kindness, so the tone never leaves the comfortable adventure."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Goku saves Mai and Shu from wolves.",
+    "payoff": "A debt to him that later softens the villains."
+   },
+   {
+    "setup": "The giant turtle wants the sea.",
+    "payoff": "Delivering him brings the Turtle Hermit next episode."
+   },
+   {
+    "setup": "Pilaf is hunting the same balls.",
+    "payoff": "A race that continues for the whole saga."
+   }
+  ],
+  "sound_and_music_notes": "No reliable music cue data beyond the opening and ending lyric windows in the subtitle file.",
+  "timing": {
+   "first_dialogue_s": 121.0,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 101
+    },
+    {
+     "start_s": 1362,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1348.1,
+   "n_lines": 282,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 29.4,
+   "scene_count_est": 14,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English OCR subtitle file whose lines include sung opening and ending lyrics and the preview; I removed the song windows (about 10-111 s and 1362 s to the end) by timestamp."
+  },
+  "borrowable": [
+   "Cut to the villain's table at the midpoint so the audience knows more than the heroes.",
+   "Let the hero's random kindness create the next episode's guest.",
+   "Spend a lull on a domestic scene to hold character before the next push."
+  ]
+ },
+ {
+  "series": "Dragon Ball",
+  "episode": 3,
+  "title": "The Turtle Hermit's Kinto-Un",
+  "year": 1986,
+  "genre_tags": [
+   "adventure",
+   "comedy",
+   "martial arts",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FDragon+Ball%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None found: the file starts with the opening lyrics at about 10 s and narration recapping the turtle rescue at about 113 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The pair are carrying a giant turtle, therefore the trip is slow and Bulma complains.",
+    "A big beast tries to eat the turtle, therefore Goku makes short work of it to show his strength again.",
+    "They reach the water and the turtle asks them to wait, therefore the audience expects a thank-you.",
+    "The turtle returns with a mysterious old man on his back, therefore a new teacher figure enters.",
+    "The hermit gives Goku a flying cloud, therefore a reward that only a pure heart can ride is set up."
+   ],
+   "midpoint_turn": "Bulma cannot ride the cloud and Goku can, and the old man trades the next Dragon Ball for a peek at her underwear; the plot moves from a favour to a ball in hand.",
+   "b_part": [
+    "Pilaf and his servants scout the hermit's island, therefore the villains arrive at the hermit's house.",
+    "The hermit tricks them with a hole in their boat, therefore the villains lose the ball without a fight.",
+    "Goku and Bulma leave with a new ball and the cloud, therefore the heroes gain a third star and a fast ride.",
+    "The villains give chase, therefore the end sets up the next episode."
+   ],
+   "climax": "Pilaf's boat sinks after the hermit's trick, leaving the villains stranded as the heroes ride away.",
+   "ending": "Goku and Bulma travel on the cloud and plane in a bantering finish.",
+   "c_part": "Next-episode preview after the ending song.",
+   "next_hook": "A new villain, a kidnapping monster, is teased in the preview."
+  },
+  "protagonist": {
+   "who": "Goku and Bulma as a duo, with the hermit as a gatekeeper.",
+   "want": "Goku: to help the turtle. Bulma: more balls.",
+   "obstacle": "Distance and a rival, plus the hermit's odd price.",
+   "how_the_want_is_shown": "Goku carries the turtle across the island on his back; Bulma bargains for a ball with a cheeky price."
+  },
+  "world_rule_exposition": "A magic rule is taught by one demonstration: the cloud carries only a pure heart, so Bulma slips off and Goku floats, and the audience learns the rule without a line of lecture.",
+  "tone": {
+   "comedy_devices": [
+    "a lecherous old master gag",
+    "Bulma's vanity",
+    "a villain's boat sinking by the old man's prank"
+   ],
+   "dark_or_horror_devices": [
+    "a beast trying to eat the turtle"
+   ],
+   "shift_technique": "Danger is cut by a mocking beat each time, so the beast is a joke and not a scare."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Goku carries the turtle for no reward.",
+    "payoff": "The master gives him the cloud and a ball."
+   },
+   {
+    "setup": "Only a pure-hearted person rides the cloud.",
+    "payoff": "Bulma cannot and Goku can, which marks him for later episodes."
+   },
+   {
+    "setup": "The villains seek the hermit's ball.",
+    "payoff": "His prank sinks their boat."
+   }
+  ],
+  "sound_and_music_notes": "No reliable music cue data beyond the song windows in the subtitle file.",
+  "timing": {
+   "first_dialogue_s": 113.0,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 101
+    },
+    {
+     "start_s": 1362,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1339.6,
+   "n_lines": 296,
+   "lines_per_min": 18.0,
+   "longest_silence_s": 31.4,
+   "scene_count_est": 13,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English OCR subtitle file whose lines include sung opening and ending lyrics and the preview; I removed the song windows (about 10-111 s and 1362 s to the end) by timestamp."
+  },
+  "borrowable": [
+   "Teach a magic rule with one trial that one character fails and the hero passes.",
+   "Bring in a mentor through a good deed from the previous episode.",
+   "Let the villains lose by a prank so the antagonist stays comic."
+  ]
+ },
+ {
+  "series": "Space Dandy",
+  "episode": 1,
+  "title": "Live with the Flow, Baby",
+  "year": 2014,
+  "genre_tags": [
+   "sci-fi comedy",
+   "adult comedy",
+   "anthology",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSpace+Dandy%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Space_Dandy_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 45,
+    "what_it_does": "A narrator states the premise (a hunter of rare aliens, a majestic tale) in a mock-epic tone before the sung opening, so the show's joke register is set in 20 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Dandy sits in a breastaurant lecturing his robot on his taste, therefore the show's brand of shallow-man comedy is the first thing established.",
+    "A meta joke about a missing intro and a flat-broke ship, therefore the goal (find a rare alien and get paid) is set by money trouble.",
+    "A waiter and QT talk about a customer by the window, therefore Dandy's eyes fall on a catlike creature.",
+    "The creature says he is a Betelgeusian, not a cat, therefore the new species hunt is a mistaken-identity gag.",
+    "A title card appears at the end of the first half, therefore the show treats the cold open as a prologue."
+   ],
+   "midpoint_turn": "The title sign appears around 11 minutes; right after, 'I forgot to mention' exposition describes a space empire war, and an alien registry that approves finds, therefore the second half has stakes beyond the gag.",
+   "b_part": [
+    "The empire's scientist hears of a rare find and sends a fleet, therefore the heroes are chased.",
+    "Dandy gives a lazy philosophy of floating along, therefore his flow motto is also the plot engine.",
+    "Meow presses the broken warp drive, therefore the ship lands in an unknown dimension.",
+    "Dandy tugs a cosmic string and lands on an alien planet by luck, therefore the ending jump is a pure accident.",
+    "Giant creatures chase them, therefore the crew is stuck."
+   ],
+   "climax": "Dandy orders a secret weapon that destroys the whole planet and the crew along with it.",
+   "ending": "A eulogy-style line thanks Dandy for his noble deeds, and a one-word answer undercuts it.",
+   "c_part": "The ending song plays and the preview jokes about the next episode being a ramen tale.",
+   "next_hook": "The preview announces a hunt for phantom space ramen, with Dandy and Meow joking over it."
+  },
+  "protagonist": {
+   "who": "Dandy, a vain alien hunter with a robot (QT) and a catlike creature (Meow).",
+   "want": "Money and a rare alien that counts as a new find.",
+   "obstacle": "He is broke, lazy and wrong about nearly everything, and an empire hunts him.",
+   "how_the_want_is_shown": "He hunts aliens at a breastaurant, grills a stranger about his species, and chases him in a ship with a broken drive."
+  },
+  "world_rule_exposition": "Rules are delivered by a narrator in mock-epic voice and by a sudden 'I forgot to mention' aside in the middle, a gag that makes the exposition itself the joke.",
+  "tone": {
+   "comedy_devices": [
+    "a vain hero with shallow priorities",
+    "a mock-epic narrator",
+    "meta jokes about the show's own intro",
+    "a flat-broke crew"
+   ],
+   "dark_or_horror_devices": [
+    "the whole crew dying in the last scene",
+    "a planet blown up as a punchline"
+   ],
+   "shift_technique": "The darkest beat, total destruction, is played as an offhand button, and then a solemn eulogy is deflated by a single word."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dandy tells QT floating with the flow is wise.",
+    "payoff": "The accident that finds the planet is exactly flow without planning."
+   },
+   {
+    "setup": "The warp drive is broken.",
+    "payoff": "Meow pressing it gets them into the unknown dimension."
+   },
+   {
+    "setup": "The registry only approves finds it has not seen.",
+    "payoff": "Used again in the later episodes as a recurring goal."
+   },
+   {
+    "setup": "The narrator promises a majestic tale.",
+    "payoff": "A pointless death-by-weapon ending flips the promise."
+   }
+  ],
+  "sound_and_music_notes": "The ending lyrics are about worlds that overlap, matching the show's idea that every episode is a different universe; the preview is a gag of its own. No reliable cue data beyond that.",
+  "timing": {
+   "first_dialogue_s": 8.9,
+   "song_gaps": [
+    {
+     "start_s": 50,
+     "length_s": 75
+    },
+    {
+     "start_s": 1351,
+     "length_s": 82
+    }
+   ],
+   "last_dialogue_s": 1343.5,
+   "n_lines": 306,
+   "lines_per_min": 15.9,
+   "longest_silence_s": 46.8,
+   "scene_count_est": 13,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English Blu-ray subtitle file with song lyrics and sign text; I removed duplicate sign lines and the song windows by timestamp."
+  },
+  "borrowable": [
+   "Open with a mock-epic narrator over a trivial hero so the cheap register is a promise.",
+   "Drop the exposition as an 'I forgot to mention' aside so it becomes a joke.",
+   "End the episode with the cast dead and treat it as a throwaway beat."
+  ]
+ },
+ {
+  "series": "Space Dandy",
+  "episode": 2,
+  "title": "The Search for the Phantom Space Ramen, Baby",
+  "year": 2014,
+  "genre_tags": [
+   "sci-fi comedy",
+   "anthology",
+   "food",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSpace+Dandy%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Space_Dandy_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "The same mock-epic narrator line precedes the opening song, which marks the show's fixed ritual before each separate story."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Meow tips Dandy about a phantom ramen made by an unknown species, therefore the quest is a food hunt and not a bounty.",
+    "The ship goes to a station full of ramen stalls, therefore the setting is a food map with a sign for each shop.",
+    "Meow posts each stop online, therefore he unknowingly leaves a trail for the villains.",
+    "A scientist of the empire sends forces after Dandy, therefore a chase is layered on the quest.",
+    "A receptionist shows up in a fight and wipes out the forces, therefore the chase is turned into a gag."
+   ],
+   "midpoint_turn": "Around the middle Dandy realises the phone is the leak and throws it out of the ship, so the chase resets and the hunt for the ramen resumes.",
+   "b_part": [
+    "They go from shop to shop and find nothing, therefore the hunt feels longer than it is.",
+    "They reach the right shop and a ramen machine pulls Dandy and Meow into a wormhole, therefore the story goes to a small place.",
+    "An old alien at a cart serves them the ramen, therefore the third act becomes a quiet scene.",
+    "He tells how he became a ramen seller, therefore the comedy turns to a gentle story.",
+    "They leap back to the shop where QT waits, therefore the episode ends where it started with a changed mood."
+   ],
+   "climax": "Dandy and Meow eat the old man's ramen and hear his story before leaping back through the wormhole.",
+   "ending": "Dandy takes the bowl back through the wormhole to QT.",
+   "c_part": null,
+   "next_hook": "The preview claims the next episode turns into a pretty-girl anime and jokes about a ratings stunt."
+  },
+  "protagonist": {
+   "who": "Dandy, with Meow as the leaker and QT as the grumpy partner.",
+   "want": "To taste the phantom ramen of a species no one has seen.",
+   "obstacle": "An empire is following the phone trail and stations are full of fake leads.",
+   "how_the_want_is_shown": "He picks a stall, sits down and orders; when it is a dead end he moves to the next sign."
+  },
+  "world_rule_exposition": "The station is explained by signs for each shop and Dandy's one-line asides, and the registry rule is delivered by Scarlet in a short, dry line.",
+  "tone": {
+   "comedy_devices": [
+    "a long run of ramen shop signs",
+    "a phone that leaks the plan",
+    "a deadpan receptionist who wins every fight",
+    "a name gag for ramen shops"
+   ],
+   "dark_or_horror_devices": [
+    "armed forces attacking a restaurant",
+    "a lonely old vendor's backstory"
+   ],
+   "shift_technique": "A chase comedy turns sincere in the last act when the old vendor's quiet story removes all the jokes for a minute."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Meow posts every stop.",
+    "payoff": "It brings the empire's forces; Dandy ejects the phone."
+   },
+   {
+    "setup": "The phantom ramen is a legend.",
+    "payoff": "It comes from an old man's cart reached by wormhole."
+   },
+   {
+    "setup": "QT stays behind with the ship.",
+    "payoff": "He is waiting when they leap back."
+   }
+  ],
+  "sound_and_music_notes": "The file has many sign lines for shop names that line up with a running visual gag; no reliable cue data beyond that.",
+  "timing": {
+   "first_dialogue_s": 8.7,
+   "song_gaps": [
+    {
+     "start_s": 41,
+     "length_s": 76
+    },
+    {
+     "start_s": 1351,
+     "length_s": 82
+    }
+   ],
+   "last_dialogue_s": 1345.0,
+   "n_lines": 303,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 34.4,
+   "scene_count_est": 12,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English Blu-ray subtitle file with song lyrics and sign text; I removed duplicate sign lines and the song windows by timestamp."
+  },
+  "borrowable": [
+   "Run a quest through a chain of one-sign gags and spend the last act on a quiet human story.",
+   "Let a character's careless habit (posting online) create the antagonist's trail.",
+   "Land a sincere minute at the very end and keep the closing lines light."
+  ]
+ },
+ {
+  "series": "Space Dandy",
+  "episode": 3,
+  "title": "Occasionally Even the Deceiver Is Deceived, Baby",
+  "year": 2014,
+  "genre_tags": [
+   "sci-fi comedy",
+   "anthology",
+   "parody",
+   "monster of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSpace+Dandy%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Space_Dandy_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 45,
+    "what_it_does": "The fixed mock-epic narrator line and a title beat run before the sung opening."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The crew is low on money and food, therefore Dandy points the ship to the nearest breastaurant to cash an expiring point card.",
+    "He abuses the warp drive to get there on time, therefore the ship crashes on a planet.",
+    "The locals are Ragians, therefore a new setting appears at once.",
+    "A young woman says she crashed too and offers parts, therefore a kind stranger is set up as the trap.",
+    "The locals warn she is the planet's most feared alien, therefore the audience must decide who to trust."
+   ],
+   "midpoint_turn": "The stranger reveals a monstrous form and swallows Meow whole, therefore the story turns from a repair job to a rescue and a monster fight.",
+   "b_part": [
+    "Dandy and QT pilot an escape pod that turns into a fighting robot, therefore the genre switches to mecha.",
+    "They find that bullets and force do not hurt the alien, therefore they need a plan.",
+    "Dandy remembers the rancid space food on board, therefore the old setup has a weapon use.",
+    "They force-feed the alien the expired food, therefore she is beaten by indigestion.",
+    "They carry her in a box to the registry, where the receptionist approves, therefore Dandy gets paid."
+   ],
+   "climax": "Dandy force-feeds the Deathgerian the expired space food until she collapses.",
+   "ending": "Dandy and QT celebrate the approval and then realise they forgot something, namely Meow inside the alien.",
+   "c_part": null,
+   "next_hook": "The preview is garbled on purpose and teases a story about dying."
+  },
+  "protagonist": {
+   "who": "Dandy, with QT as the straight man.",
+   "want": "To cash the expiring point card at a breastaurant, and later to be paid for a rare alien.",
+   "obstacle": "A trickster alien, an old warp drive and a card that expires in an hour.",
+   "how_the_want_is_shown": "He races the clock to the shop, then swings the point-card goal into a monster hunt."
+  },
+  "world_rule_exposition": "The registry and the Deathgerian are explained by a local in a tense scene right at the moment the stranger turns; the lesson comes in a warning, then a reveal.",
+  "tone": {
+   "comedy_devices": [
+    "a tiny reward goal causing galactic trouble",
+    "the 'sell by' vs 'consume by' bit",
+    "a pod that turns into a robot",
+    "forgetting a crew member"
+   ],
+   "dark_or_horror_devices": [
+    "an alien that devours entire planets",
+    "a crew member swallowed whole"
+   ],
+   "shift_technique": "A friendly-host scene turns to horror with one reveal, then goes back to slapstick as the weapon turns out to be rotten food."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Expired space food is a joke about 'sell by' versus 'consume by'.",
+    "payoff": "It is the weapon that defeats the monster."
+   },
+   {
+    "setup": "The point card expires in an hour.",
+    "payoff": "The registry approval beats the clock and pays out."
+   },
+   {
+    "setup": "The stranger is too helpful.",
+    "payoff": "The warning and the reveal prove the doubt right."
+   },
+   {
+    "setup": "Meow gets swallowed in the monster.",
+    "payoff": "The closing line shows Dandy forgot him."
+   }
+  ],
+  "sound_and_music_notes": "The next-episode preview uses slurred voices as a gag; no further reliable cues.",
+  "timing": {
+   "first_dialogue_s": 8.5,
+   "song_gaps": [
+    {
+     "start_s": 50,
+     "length_s": 76
+    },
+    {
+     "start_s": 1351,
+     "length_s": 82
+    }
+   ],
+   "last_dialogue_s": 1345.0,
+   "n_lines": 254,
+   "lines_per_min": 13.2,
+   "longest_silence_s": 43.2,
+   "scene_count_est": 17,
+   "how_estimated": "Silences of 9 s or more between subtitle lines (outside the song windows) counted as scene cuts, plus one; a rough proxy, not a shot count. Dialogue stats computed from an English Blu-ray subtitle file with song lyrics and sign text; I removed duplicate sign lines and the song windows by timestamp."
+  },
+  "borrowable": [
+   "Plant a throwaway prop (rotten food) in the first act and use it as the solution to the final monster.",
+   "Make the trap friendly: the stranger is kind until the reveal, with a warning ahead of time.",
+   "End on a character the plot left behind, as a last laugh."
+  ]
+ },
+ {
+  "series": "Zom 100: Bucket List of the Dead",
+  "episode": 1,
+  "title": "Akira of the Dead",
+  "year": 2023,
+  "genre_tags": [
+   "zombie comedy",
+   "adult comedy",
+   "workplace satire",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Zom_100:_Bucket_List_of_the_Dead",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not verified from the synopsis; the likely job of the first minutes is to show the office grind that makes the outbreak read as freedom."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Akira hates his exploitative office job after three years, therefore he is already numb when the premiere starts.",
+    "He only stays for a kind coworker he cannot confess to, therefore a personal reason ties him to the trap.",
+    "The coworker is secretly the boss's mistress, therefore his hope is already blocked.",
+    "A zombie outbreak hits Tokyo, therefore the world's disaster arrives as his release.",
+    "He greets it with joy, therefore the premise is a flip: disaster equals freedom."
+   ],
+   "midpoint_turn": "He rushes to the coworker's flat to save her, therefore the story turns from a joke about relief to a rescue attempt.",
+   "b_part": [
+    "He arrives too late; both she and the boss are zombies, therefore the rescue fails.",
+    "He quits to the boss's face and pushes him to his death, therefore the job grudge is paid in one act.",
+    "He tells the zombified coworker how he felt, therefore the love thread is resolved in a one-sided way.",
+    "He escapes, therefore the stakes of survival replace the stakes of romance.",
+    "He decides to write a list of things to do before he becomes one, therefore the series' engine is set."
+   ],
+   "climax": "Akira quits to the zombified boss, pushes him out, and confesses to the zombified coworker.",
+   "ending": "Akira starts the bucket list of 100 things to do before he turns.",
+   "c_part": null,
+   "next_hook": "A list of 100 wishes has just begun, so the next episode shows him ticking off the first ones."
+  },
+  "protagonist": {
+   "who": "Akira Tendo, a 24-year-old worn-out office worker.",
+   "want": "A life that feels like his own, first a way out of the job, then 100 things done before he turns.",
+   "obstacle": "A boss and a company that own his time, and then a zombie-filled city.",
+   "how_the_want_is_shown": "He runs toward the outbreak, quits aloud, and writes the list."
+  },
+  "world_rule_exposition": "The series' rule is stated through action: the outbreak is a prison break, the list is the engine, and a single 'before I become a zombie' deadline is the clock.",
+  "tone": {
+   "comedy_devices": [
+    "relief as the reaction to disaster",
+    "the worker's gleeful quitting",
+    "black-company satire"
+   ],
+   "dark_or_horror_devices": [
+    "a boss turned zombie and killed",
+    "a love interest zombified",
+    "a city in outbreak"
+   ],
+   "shift_technique": "The first act is a grim workplace montage and the outbreak is shown with joy, so horror reads as freedom; later heavy beats (the zombified love) are held with a brief sincere confession."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The grind of the company for three years.",
+    "payoff": "Quitting aloud to the boss's face at the climax."
+   },
+   {
+    "setup": "Akira's unspoken feelings for his coworker.",
+    "payoff": "He confesses to her when she is a zombie."
+   },
+   {
+    "setup": "A deadline: before he becomes a zombie.",
+    "payoff": "The bucket list starts at the end."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open the grind first so the disaster feels like release, and flip the audience's usual fear.",
+   "Settle the old grudge and the old crush inside the premiere, so the series can start on the list.",
+   "Make the premiere end on the engine of the show: a list the viewer can count down."
+  ]
+ },
+ {
+  "series": "Zom 100: Bucket List of the Dead",
+  "episode": 2,
+  "title": "Bucket List of the Dead",
+  "year": 2023,
+  "genre_tags": [
+   "zombie comedy",
+   "adult comedy",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Zom_100:_Bucket_List_of_the_Dead",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not verified from the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Akira celebrates freedom by drinking in the morning, therefore the new life is shown as small, silly pleasures.",
+    "He runs out of beer, therefore he must go out into the city.",
+    "He climbs down a pipe past zombies, therefore a fun errand is turned into a stunt.",
+    "He meets neighbours who despair and brightens when they see his cheer, therefore his joy is shown to spread to others.",
+    "He reaches the convenience store and meets another survivor, therefore a second lead appears."
+   ],
+   "midpoint_turn": "The survivor scolds him for taking only things she thinks do not matter and then saves his life before she vanishes, so he sees a different way of living the outbreak.",
+   "b_part": [
+    "His bike is destroyed, therefore he needs another way to escape.",
+    "He finds a motorcycle and rides off, therefore a new freedom is added.",
+    "He returns home and sees zombies have got into the neighbours' flat, therefore the cost of the outbreak is shown.",
+    "He retreats to his flat and reflects in silence, therefore the tone settles.",
+    "He writes the list of 100 things, therefore the title becomes the plan."
+   ],
+   "climax": "Akira sees the neighbours' flat overrun and falls back into his own with only his list as a response.",
+   "ending": "He sits alone and writes the bucket list.",
+   "c_part": "A flashback shows the girl was survival-obsessed before meeting him and now wonders about fun.",
+   "next_hook": "The flashback ties the girl to him, so he will meet her again."
+  },
+  "protagonist": {
+   "who": "Akira Tendo.",
+   "want": "To enjoy the first days of freedom, then to make the list his plan.",
+   "obstacle": "A supply run through zombies, and the guilt of seeing neighbours fall.",
+   "how_the_want_is_shown": "He drinks beer at dawn and goes for more beer at risk of his life."
+  },
+  "world_rule_exposition": "The new world's rules are shown by the survivor's lecture on what to loot, which is both a rule and a joke at his expense.",
+  "tone": {
+   "comedy_devices": [
+    "a beer run as a stunt",
+    "a scolding survivor judging his shopping",
+    "a neighbour smiling at his cheer"
+   ],
+   "dark_or_horror_devices": [
+    "neighbours lost to zombies",
+    "a destroyed bike",
+    "a quiet end of day"
+   ],
+   "shift_technique": "A silly supply run ends with the neighbours' loss, so the episode drops from comedy to quiet in the last minutes, then returns to a lighter note with the flashback."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akira runs out of beer.",
+    "payoff": "The run sets up meeting the survivor and the neighbours."
+   },
+   {
+    "setup": "The survivor scolds his shopping.",
+    "payoff": "The flashback shows he has changed her attitude."
+   },
+   {
+    "setup": "The neighbours take heart from his mood.",
+    "payoff": "Their loss at the end deepens his list."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Use a tiny errand (beer) to cross a dangerous map and meet three characters in one run.",
+   "Let a minor character's scolding define a world rule.",
+   "Close on a quiet writing beat and then an out-of-hero flashback for the second lead."
+  ]
+ },
+ {
+  "series": "Zom 100: Bucket List of the Dead",
+  "episode": 3,
+  "title": "Best Friend of the Dead",
+  "year": 2023,
+  "genre_tags": [
+   "zombie comedy",
+   "adult comedy",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Zom_100:_Bucket_List_of_the_Dead",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not verified; the synopsis starts on a cut to the friend's side at a club."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A group of survivors defends a club, therefore the episode begins in danger.",
+    "Akira crosses a small item off his list and vows to find his friend, therefore the list drives a human goal.",
+    "He sees unread messages on his phone, therefore the old friendship is brought back.",
+    "The friend is trapped in the club and gets a call, therefore the two lines meet.",
+    "Akira promises to come, therefore the trip across Shinjuku is set."
+   ],
+   "midpoint_turn": "On the way Akira recalls the friendship and his own jealousy, so the rescue also carries an apology.",
+   "b_part": [
+    "The zombies are about to kill the club boss when a noise distracts them, therefore the friend is saved by a small accident.",
+    "Akira and his friend reunite and Akira apologises for his jealousy, therefore the emotional debt is paid.",
+    "They are chased onto a roof, therefore the friendship is tested by a jump.",
+    "Akira jumps first and calls the friend to follow, therefore the friend is forced to confess.",
+    "The friend reveals that he hates his job and wants to be a stand-up comedian, therefore the dream is stated."
+   ],
+   "climax": "Encouraged by Akira, the friend makes the roof jump.",
+   "ending": "That night the two men sit and talk with no clothes on, free and open.",
+   "c_part": null,
+   "next_hook": "The friend's wish to be a comedian is the new list item and the duo is ready to go on."
+  },
+  "protagonist": {
+   "who": "Akira, with his friend Kencho as the second lead.",
+   "want": "To find his best friend and settle the old jealousy.",
+   "obstacle": "A city of zombies and his own shame.",
+   "how_the_want_is_shown": "He crosses off a list item, sets out through Shinjuku and says sorry on arrival."
+  },
+  "world_rule_exposition": "The rule of the show, that a dream matters more than safety, arrives by the friend's confession on the roof, not by narration.",
+  "tone": {
+   "comedy_devices": [
+    "a roof jump as an emotional test",
+    "a duo's banter",
+    "a naked closing talk played as freedom"
+   ],
+   "dark_or_horror_devices": [
+    "zombies about to kill a club boss",
+    "a chase across rooftops"
+   ],
+   "shift_technique": "An action chase hits a pause for a sincere confession, then returns to humour with the final scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Unread messages on the phone.",
+    "payoff": "The call connects the two lines of the plot."
+   },
+   {
+    "setup": "Akira's old jealousy.",
+    "payoff": "His apology on reunion."
+   },
+   {
+    "setup": "The friend hates his job.",
+    "payoff": "He names the real dream on the roof and makes the jump."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Put the dream confession on top of a physical risk (a jump) so the line has stakes.",
+   "Cut between two characters before they meet, then join them with a phone call.",
+   "End on a calm, comic scene after a high chase to release the tension."
+  ]
+ }
+]

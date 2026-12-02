@@ -1,0 +1,1270 @@
+[
+ {
+  "series": "Angel Beats!",
+  "episode": 1,
+  "title": "Departure",
+  "year": 2010,
+  "genre_tags": [
+   "afterlife",
+   "school",
+   "action comedy",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Angel%20Beats!/%5BMazui%5D%20Angel%20Beats.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=List_of_Angel_Beats!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No song before the story: the first spoken line is at about 10 s and the opening song is not in this episode at all; the whole episode works as one long cold open and ends with the ending song at 23:00."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Otonashi wakes with no memory in an unknown school, therefore the viewer knows exactly as little as he does.",
+    "He walks into a girl sniping at the student council president, therefore the war and its two sides are shown before they are explained.",
+    "He is offered a side by the sniper but goes and talks to the target instead, but the target tells him everyone here is dead.",
+    "He asks for proof, therefore she stabs him through and he survives, so the rule is shown on his own body.",
+    "A hothead cuts him a hundred times the next day as a test, therefore he wakes in the club room already convinced and meets the cast."
+   ],
+   "midpoint_turn": "After he joins, the leader gives the one rule that drives everything (nobody here can die, but a normal school life makes you vanish), and she sets the night mission, so the episode swings from questions to a plan.",
+   "b_part": [
+    "Night mission begins with a stealing run on the cafeteria, therefore the cast is shown working as a team.",
+    "The band performs in the cafeteria as a distraction, therefore the crowd looks away from the thieves.",
+    "Some members fight the president at the same time, therefore the action and the concert are cut together.",
+    "The raid works and the group retreats to spend the take, but the newcomer is still stuck on what all this means."
+   ],
+   "climax": "The band's insert song (about 1121 s to 1164 s) plays over the heist and the fight, so the biggest action beat is a music sequence.",
+   "ending": "The group eats together in the cafeteria while Otonashi tries to make sense of it all.",
+   "c_part": "Short next-episode preview after the ending song (dialogue resumes about 1451 s to 1468 s).",
+   "next_hook": "The preview shows the next mission and keeps the president as the enemy."
+  },
+  "protagonist": {
+   "who": "Yuzuru Otonashi, an amnesiac new arrival.",
+   "want": "To understand where he is and who he was.",
+   "obstacle": "No memory, disbelief, and a leader who wants him as a soldier before he has answers.",
+   "how_the_want_is_shown": "He asks questions, walks to the enemy to ask her directly, and demands proof."
+  },
+  "world_rule_exposition": "By demonstration on the hero: the enemy stabs him as proof, a hothead then kills him again and again as a gag, and only after he is convinced does the leader state the rule in a short briefing.",
+  "tone": {
+   "comedy_devices": [
+    "Death that does not stick, played as slapstick",
+    "Over-serious war-film posturing in a school",
+    "A hothead who answers every problem with violence"
+   ],
+   "dark_or_horror_devices": [
+    "A calm stabbing used as a proof",
+    "Everyone being dead as the first fact",
+    "Amnesia as an empty space the viewer waits to see filled"
+   ],
+   "shift_technique": "Violence is shown flat and calm, then the next shot is a joke or a plain meal, so the dark fact is never allowed to sit."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The sniper aims at the president in the first minutes.",
+    "payoff": "The hero walks up and speaks to her, which gives him the world's rule."
+   },
+   {
+    "setup": "The president says everyone is dead.",
+    "payoff": "She stabs him to prove it and he does not die."
+   },
+   {
+    "setup": "Meal tickets and the cafeteria are named as the target of the night.",
+    "payoff": "The heist ends with the whole group eating the take."
+   },
+   {
+    "setup": "The leader says a normal life makes you vanish.",
+    "payoff": "The closing meal is the only normal moment and he is left questioning it."
+   }
+  ],
+  "sound_and_music_notes": "Insert song during the heist at about 1121 s to 1164 s; ending song at 1379 s to 1451 s. No opening song in this episode (opening-song lines first appear in the episode 2 file).",
+  "timing": {
+   "first_dialogue_s": 9.8,
+   "song_gaps": [
+    {
+     "start_s": 1121,
+     "length_s": 43
+    },
+    {
+     "start_s": 1379,
+     "length_s": 72
+    }
+   ],
+   "last_dialogue_s": 1468.4,
+   "n_lines": 504,
+   "lines_per_min": 22.1,
+   "longest_silence_s": 29.8,
+   "scene_count_est": 7,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed. Pauses of 17 s to 30 s at the night mission fit the quiet beats around the heist."
+  },
+  "borrowable": [
+   "Teach the world rule by an act done to the hero (the stab) before any lecture.",
+   "Skip the opening song in a pilot and let the story run as one cold open, then end on the song.",
+   "Put the biggest music moment inside the action, so a set piece and a song are one sequence."
+  ]
+ },
+ {
+  "series": "Angel Beats!",
+  "episode": 2,
+  "title": "Guild",
+  "year": 2010,
+  "genre_tags": [
+   "afterlife",
+   "school",
+   "action comedy",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Angel%20Beats!/%5BMazui%5D%20Angel%20Beats.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=List_of_Angel_Beats!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 12,
+    "what_it_does": "Only a logo card at about 12 s to 20 s in the sign track, no dialogue; the opening song runs 20 s to 89 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The group is low on weapons and supplies, therefore the leader picks nine members and takes them down to the hidden guild that makes the arms.",
+    "The path is full of traps, therefore the trip is played as a gag gauntlet.",
+    "The traps have been switched on again because the enemy is approaching, but the group pushes on.",
+    "Member after member is knocked out, therefore only the leader and Otonashi are left."
+   ],
+   "midpoint_turn": "The gauntlet narrows ten people to two, and the tone drops from gag to a quiet talk between them.",
+   "b_part": [
+    "During a short rest the leader tells Otonashi about her three murdered younger siblings, therefore her fight against fate becomes personal.",
+    "They reach the guild members and meet the guild leader, but the president is almost at the entrance.",
+    "The leader orders the guild abandoned, therefore the guild leader chooses to destroy it himself."
+   ],
+   "climax": "Leader and Otonashi fight the president to buy time while the guild members set explosives and escape.",
+   "ending": "The leader organizes the guild's move and Otonashi sees her as a real leader.",
+   "c_part": "Short next-episode preview after the ending song (about 1456 s to 1469 s).",
+   "next_hook": "Preview only."
+  },
+  "protagonist": {
+   "who": "Yuri (leader), seen through Otonashi.",
+   "want": "To resupply the group and keep it fighting.",
+   "obstacle": "Traps, the approaching enemy, and her own grief.",
+   "how_the_want_is_shown": "She picks the team, leads the run, and chooses what to sacrifice."
+  },
+  "world_rule_exposition": "A place is shown by walking through it: the guild is learned as a set of traps and a crowd of workers, with no lecture.",
+  "tone": {
+   "comedy_devices": [
+    "Trap gauntlet with pile-ups",
+    "Team shrinks by gag exits"
+   ],
+   "dark_or_horror_devices": [
+    "Dead siblings told in a calm rest scene",
+    "A chosen destruction of a home"
+   ],
+   "shift_technique": "A comic run empties the room, and the silence after the last gag is where the sad fact is placed."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Supplies are low in the first minutes.",
+    "payoff": "The guild is reached and then destroyed, so the supply problem is traded for a bigger one."
+   },
+   {
+    "setup": "Ten set out together.",
+    "payoff": "Only two arrive, and that is what makes the private talk possible."
+   },
+   {
+    "setup": "Traps are shown as reactivated by the approaching enemy.",
+    "payoff": "The enemy arrives at the entrance as the leader finishes the rest."
+   }
+  ],
+  "sound_and_music_notes": "Opening song 20 s to 89 s; ending song about 1366 s to 1452 s. No insert song in the subtitle styles.",
+  "timing": {
+   "first_dialogue_s": 93.3,
+   "song_gaps": [
+    {
+     "start_s": 20,
+     "length_s": 69
+    },
+    {
+     "start_s": 1366,
+     "length_s": 86
+    }
+   ],
+   "last_dialogue_s": 1469.5,
+   "n_lines": 431,
+   "lines_per_min": 20.0,
+   "longest_silence_s": 21.3,
+   "scene_count_est": 7,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed."
+  },
+  "borrowable": [
+   "Use a trap gauntlet to remove the cast one by one so two people end up alone for the emotional scene.",
+   "Place the leader's backstory in the rest after the gag run, not before it."
+  ]
+ },
+ {
+  "series": "Angel Beats!",
+  "episode": 3,
+  "title": "My Song",
+  "year": 2010,
+  "genre_tags": [
+   "afterlife",
+   "school",
+   "music",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Angel%20Beats!/%5BMazui%5D%20Angel%20Beats.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=List_of_Angel_Beats!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 12,
+    "what_it_does": "Logo card only, then the opening song at 20 s to 89 s; the first real line is at about 92 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The band's singer brings a new ballad, but the leader asks what use it is to the war, therefore a music-versus-mission conflict is set.",
+    "The leader brings in a hacker, therefore the next operation is a break-in to the president's room.",
+    "The band is chosen to play a concert as a lure, therefore the music has a job.",
+    "Otonashi meets a fan-girl who wants into the band, but the singer is the one he talks to on the break."
+   ],
+   "midpoint_turn": "The break scene: the singer tells her story (a broken home, a music career, killed by her own father), so the concert stops being a trick and becomes her last chance.",
+   "b_part": [
+    "The band plays while the leader's team slips into the room, therefore two actions run side by side.",
+    "Teachers move in to stop the concert, but the singer breaks free of them.",
+    "She plays her own ballad anyway, therefore the song she was dismissed for becomes the climax."
+   ],
+   "climax": "The singer plays her ballad (the insert-song stretch runs about 902 s to 1224 s with the concert) and then vanishes from the afterlife.",
+   "ending": "The hacking is finished and the group learns how the president makes her weapons, but a member is gone.",
+   "c_part": "Short preview after the ending song (about 1457 s to 1469 s).",
+   "next_hook": "The hack gives the group a new fact about the enemy; preview only."
+  },
+  "protagonist": {
+   "who": "Iwasawa, the band's singer.",
+   "want": "To have her own song heard.",
+   "obstacle": "The leader's war needs, and the teachers' crackdown.",
+   "how_the_want_is_shown": "She argues for the song, tells her story, and plays it against the guards."
+  },
+  "world_rule_exposition": "The rule 'you vanish when you are at peace' is shown by someone doing it, so the audience learns it by its cost.",
+  "tone": {
+   "comedy_devices": [
+    "A hacker introduced as a gadget",
+    "Fan-girl comedy"
+   ],
+   "dark_or_horror_devices": [
+    "Death by a drunken parent, told on a break",
+    "A character who finishes her life by a song"
+   ],
+   "shift_technique": "A light band-practice scene is followed by a quiet one-to-one in the break, and then the same music returns as the farewell."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ballad is rejected as useless for the war.",
+    "payoff": "It is the only thing she plays when she is free."
+   },
+   {
+    "setup": "The concert is planned as a lure.",
+    "payoff": "It turns into the real purpose of the evening."
+   },
+   {
+    "setup": "The hacker is introduced for the break-in.",
+    "payoff": "The hack returns a fact about the enemy while the emotional scene is still fresh."
+   }
+  ],
+  "sound_and_music_notes": "Long insert-song stretch (the band's songs) in the sign track about 908 s to 1223 s, with thin dialogue; opening song 20 s to 89 s; ending song 1349 s to 1435 s.",
+  "timing": {
+   "first_dialogue_s": 92.2,
+   "song_gaps": [
+    {
+     "start_s": 20,
+     "length_s": 69
+    },
+    {
+     "start_s": 902,
+     "length_s": 322
+    },
+    {
+     "start_s": 1349,
+     "length_s": 86
+    }
+   ],
+   "last_dialogue_s": 1468.7,
+   "n_lines": 334,
+   "lines_per_min": 16.6,
+   "longest_silence_s": 22.9,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed. Pauses inside the concert stretch are left out."
+  },
+  "borrowable": [
+   "Make the song itself the emotional climax and cut the heist to it, not just the music behind it.",
+   "Let a character's dismissed idea be the last thing she does."
+  ]
+ },
+ {
+  "series": "Death Parade",
+  "episode": 1,
+  "title": "Death Seven Darts",
+  "year": 2015,
+  "genre_tags": [
+   "afterlife",
+   "psychological",
+   "game",
+   "drama",
+   "horror-lite"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Parade/%5BFFF%5D%20Death%20Parade%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Death_Parade",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 56,
+    "what_it_does": "About a minute before the opening song (OP gap starts at 56.5 s); the first line is at 16.6 s, so it sets the bar and the arriving guests before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A newly married couple appears in a bar with a polite bartender, therefore the story starts as a hosted game.",
+    "The host says they must stake their lives on darts, therefore a fun rule becomes a threat.",
+    "Each dart that lands hurts the partner more or less by where it lands, therefore every throw is a choice with a cost to someone you love.",
+    "As the game goes on memories come back, therefore the husband recalls suspecting an affair."
+   ],
+   "midpoint_turn": "Around the middle the cheerful game turns into an accusation: the husband's memory of suspicion starts to steer how he throws.",
+   "b_part": [
+    "He tries to bend the game in his favour, therefore his aim becomes a weapon against his wife.",
+    "He lands the winning hit, but the end of the game shows they both died in a crash caused by his jealousy.",
+    "The wife says she married him for money, therefore the husband attacks her and the host has to stop him."
+   ],
+   "climax": "The winning dart and the double reveal (their death, her statement) arrive together.",
+   "ending": "The host sends them to separate elevators: the husband to rebirth, the wife to the void.",
+   "c_part": "About 46 s of dialogue after the ending song (about 1337 s to 1383 s), probably the next-episode preview; not verified.",
+   "next_hook": "Likely a preview of the next guests; the verdict is left open to be questioned next episode."
+  },
+  "protagonist": {
+   "who": "Takashi (the guest) with Decim (the host and judge).",
+   "want": "Takashi wants to win the game and live.",
+   "obstacle": "His wife's hidden feelings, the pain rule, and his own memory.",
+   "how_the_want_is_shown": "He aims darts to hurt, and he cheats the game."
+  },
+  "world_rule_exposition": "The host reads out game rules like a game-show announcer, so the world rule is learned in the same breath as the game rule, and the biggest rule (they are dead) is saved as the last reveal.",
+  "tone": {
+   "comedy_devices": [
+    "Polite game-show host manner",
+    "Bickering newlyweds",
+    "Pain tied to a silly dart board"
+   ],
+   "dark_or_horror_devices": [
+    "Pain as the price of a throw",
+    "Jealousy and a crash as the cause of death",
+    "A judge sending a soul to the void"
+   ],
+   "shift_technique": "The staging stays bright and the host stays calm while the content gets worse, so the horror comes from the mismatch."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "They are told only that this is a game for their lives.",
+    "payoff": "The game is the judgment, and the end shows what it was judging."
+   },
+   {
+    "setup": "Each dart hurts the partner.",
+    "payoff": "The winning hit is the husband's last act of harm, showing who he is."
+   },
+   {
+    "setup": "Suspicion of an affair surfaces as the memory returns.",
+    "payoff": "It proves to be the cause of the crash."
+   },
+   {
+    "setup": "The host stays neutral throughout.",
+    "payoff": "He steps in only to stop the attack, then sends them to two destinations."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 72 s to 136 s; ending song about 1277 s to 1332 s. The sign track has special styles for the dart board and a title card.",
+  "timing": {
+   "first_dialogue_s": 16.6,
+   "song_gaps": [
+    {
+     "start_s": 56.5,
+     "length_s": 82.1
+    },
+    {
+     "start_s": 1246.5,
+     "length_s": 91.0
+    }
+   ],
+   "last_dialogue_s": 1383.3,
+   "n_lines": 326,
+   "lines_per_min": 16.3,
+   "longest_silence_s": 43.2,
+   "scene_count_est": 14,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed."
+  },
+  "borrowable": [
+   "Make a rule-bound game the engine that forces two people to reveal who they are.",
+   "Reveal that the characters are already dead in the last third, so the first act is read twice.",
+   "Keep the host calm and bright while the content turns, to get horror from tone mismatch."
+  ]
+ },
+ {
+  "series": "Death Parade",
+  "episode": 2,
+  "title": "Death Reverse",
+  "year": 2015,
+  "genre_tags": [
+   "afterlife",
+   "psychological",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Parade/%5BFFF%5D%20Death%20Parade%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Death_Parade",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 42,
+    "what_it_does": "First line about 24 s, opening song gap starts at 41.8 s: it introduces the nameless woman and her guide before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A woman with no name and no memory is brought to the bar by a guide, therefore the audience gets a newcomer as eyes.",
+    "She is given the job of the host's assistant, therefore she has a reason to stay and watch.",
+    "The guide takes her backstage to watch episode 1's dart game, therefore the earlier episode is replayed from behind the scenes.",
+    "While it plays the guide explains what the games are for, therefore the world rule is told over a scene we already know."
+   ],
+   "midpoint_turn": "The replay finishes and the newcomer is asked what she saw, so the episode turns from instruction to her own opinion.",
+   "b_part": [
+    "She reads the wife's behaviour as a single regretted fling and a lie told to save her husband's soul, therefore the first verdict looks wrong.",
+    "The host is shocked and apologizes for possibly being mistaken, therefore the judge's certainty cracks.",
+    "A guide is shown alone in another house reading a children's book, therefore a second mystery is left."
+   ],
+   "climax": "The newcomer's alternative reading and the host's reaction to it.",
+   "ending": "The guide alone with the children's book in a separate house.",
+   "c_part": "About 40 s of dialogue after the ending song (about 1344 s to 1384 s) with a 29 s silence at 1352 s; likely the end tag and a preview.",
+   "next_hook": "Whether the host's judgments are reliable, and who the nameless woman is."
+  },
+  "protagonist": {
+   "who": "The nameless woman.",
+   "want": "To learn who she is and what the place is.",
+   "obstacle": "No memory and no authority.",
+   "how_the_want_is_shown": "She follows, watches, and gives her own reading of what she saw."
+  },
+  "world_rule_exposition": "A new employee gets a backstage tour: a guide explains the games while the previous episode's game is shown again from behind the scenes.",
+  "tone": {
+   "comedy_devices": [
+    "The guide's bright teaching manner",
+    "Awkward first day at work"
+   ],
+   "dark_or_horror_devices": [
+    "The earlier episode's cruelty seen again",
+    "A judge who may be wrong"
+   ],
+   "shift_technique": "The same footage is re-seen with new commentary, so a cruel scene reads as a mistake."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Episode 1's wife was judged to be the guilty one.",
+    "payoff": "The newcomer says her lie may have been a sacrifice."
+   },
+   {
+    "setup": "The host is shown as the final word in episode 1.",
+    "payoff": "He doubts himself and apologizes."
+   },
+   {
+    "setup": "The guide appears with a children's book at the end.",
+    "payoff": "Left open for later episodes."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 57 s to 121 s (gap 41.8 s to 138 s); ending song about 1270 s to 1339 s.",
+  "timing": {
+   "first_dialogue_s": 23.7,
+   "song_gaps": [
+    {
+     "start_s": 41.8,
+     "length_s": 96.6
+    },
+    {
+     "start_s": 1262.9,
+     "length_s": 81.1
+    }
+   ],
+   "last_dialogue_s": 1383.7,
+   "n_lines": 324,
+   "lines_per_min": 16.4,
+   "longest_silence_s": 29.2,
+   "scene_count_est": 9,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed."
+  },
+  "borrowable": [
+   "Use episode 2 to re-stage episode 1 from a newcomer's seat, so exposition is a re-watch with a new reading.",
+   "Let the newcomer's opinion put a doubt on the previous verdict."
+  ]
+ },
+ {
+  "series": "Death Parade",
+  "episode": 3,
+  "title": "Rolling Ballade",
+  "year": 2015,
+  "genre_tags": [
+   "afterlife",
+   "psychological",
+   "romance-tragedy",
+   "game"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Parade/%5BFFF%5D%20Death%20Parade%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Death_Parade",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 13,
+    "what_it_does": "Very short: first line at 5.2 s, opening song gap begins at 12.8 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Two teenagers with no memory arrive at the bar, therefore a new pair is hosted.",
+    "The game is bowling, and the balls hold each other's hearts that pulse with feelings, therefore the game shows what they feel.",
+    "As they bowl they become friendly, therefore they begin to recall pieces of their lives.",
+    "The boy remembers he is a student and she is a childhood friend who moved away, therefore a sweet reunion forms."
+   ],
+   "midpoint_turn": "The boy recalls that both died on a bus together, so the sweet pairing is also a death scene.",
+   "b_part": [
+    "The girl remembers more about herself and does not say it, but the audience senses a gap.",
+    "He wins the match and asks her for a short date with the time they have left, therefore a gentle farewell is played.",
+    "They part at the elevators, happy."
+   ],
+   "climax": "The reveal that she is not the childhood friend she claims but a different girl who changed her face to catch his eye.",
+   "ending": "Both are sent to rebirth after a happy parting.",
+   "c_part": "About 47 s of dialogue after the ending song (about 1319 s to 1384 s), probably the preview.",
+   "next_hook": "Preview only."
+  },
+  "protagonist": {
+   "who": "The girl who plays a childhood friend, and the boy.",
+   "want": "She wants him to see her; he wants to remember.",
+   "obstacle": "Her hidden identity and his missing memory.",
+   "how_the_want_is_shown": "She plays the part of someone else all game, and he asks her out."
+  },
+  "world_rule_exposition": "The game is explained by its object: hearts in the balls pulse, so the rule is something you see and hear.",
+  "tone": {
+   "comedy_devices": [
+    "Teen awkwardness",
+    "A game that exposes feelings"
+   ],
+   "dark_or_horror_devices": [
+    "Both killed on a bus",
+    "A face changed to fit a story"
+   ],
+   "shift_technique": "A sweet first-date mood stays on through the death reveals, so the sad part lands as a late twist on a warm scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hearts pulse inside the bowling balls.",
+    "payoff": "Her pulse tells the truth she does not say."
+   },
+   {
+    "setup": "She says she is a childhood friend.",
+    "payoff": "She is a different childhood friend who changed her face."
+   },
+   {
+    "setup": "He asks for a short date.",
+    "payoff": "A happy parting even though the truth is hidden."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 14 s to 92 s; ending song about 1247 s to 1316 s; the sign track has styles for the bowling game.",
+  "timing": {
+   "first_dialogue_s": 5.2,
+   "song_gaps": [
+    {
+     "start_s": 12.8,
+     "length_s": 81.6
+    },
+    {
+     "start_s": 1229.2,
+     "length_s": 89.8
+    }
+   ],
+   "last_dialogue_s": 1384.3,
+   "n_lines": 324,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 32.8,
+   "scene_count_est": 11,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed."
+  },
+  "borrowable": [
+   "Give the game an object that shows feelings in view of the audience.",
+   "Keep a warm romantic tone through the reveal of death, and put the twist about identity last."
+  ]
+ },
+ {
+  "series": "Magical Girl Raising Project",
+  "episode": 1,
+  "title": "Episode 1 (title not checked)",
+  "year": 2016,
+  "genre_tags": [
+   "magical girl",
+   "death game",
+   "school",
+   "dark"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Ikusei%20Keikaku/%5BGJM%5D%20Mahou%20Shoujo%20Ikusei%20Keikaku%20-%2001-06%20%28BD%20720p%29%20attachments.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 52,
+    "what_it_does": "No dialogue in the subtitle track for the first 52 s before the opening song (52 s to 132 s); the first spoken line comes after the song at about 144 s. What the avant shows is not verified."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The heroine's friends talk about a blog of real magical girl sightings, therefore the idea is set in the real world as rumour.",
+    "She defends the idea, but they treat it as childish.",
+    "She plays a magical girl mobile game and the talk is about a few players in thousands who are picked for real, therefore the viewer is waiting for her to be picked.",
+    "At home a mascot appears in a flash event and says she has been chosen, therefore she becomes a magical girl."
+   ],
+   "midpoint_turn": "She transforms and the world is given its rules by the mascot in a tutorial: fifteen girls in the city, one power each, a goal of helping people, and people remember little.",
+   "b_part": [
+    "She goes out and meets a senior magical girl who becomes her trainer, therefore the cast of the city is introduced.",
+    "At a gathering she meets many of the others and learns about the point ranking, therefore a score is hung over everyone.",
+    "A hint that more girls were there earlier is dropped lightly, but it is not followed up.",
+    "A childhood friend turns out to be a magical girl in disguise."
+   ],
+   "climax": "She is paired with her friend, who swears to protect her.",
+   "ending": "The friends agree to work together as a pair.",
+   "c_part": "About 32 s after the ending song (1402 s to 1434 s): the mascot announces that the number of magical girls is to be halved to eight.",
+   "next_hook": "The halving announcement; episode 2 starts by repeating this scene."
+  },
+  "protagonist": {
+   "who": "Koyuki (becomes Snow White).",
+   "want": "To be a real magical girl who helps people.",
+   "obstacle": "Friends who call it childish, and a game she did not understand.",
+   "how_the_want_is_shown": "She defends magical girls to her friends, plays the game, and keeps a secret dream."
+  },
+  "world_rule_exposition": "The mascot gives the rules through a game tutorial in the style of a mobile-game popup, and a senior girl trains her, so the rules arrive as cute game help.",
+  "tone": {
+   "comedy_devices": [
+    "Mascot speech tic of doubled word stems",
+    "School banter",
+    "Her childhood friend's gender reveal"
+   ],
+   "dark_or_horror_devices": [
+    "Casual hint that members went missing",
+    "A ranking that can drop you out",
+    "Cheerful announcement of a cull"
+   ],
+   "shift_technique": "The same cute voice is used for the sweet welcome and for the mass cut, so the dread comes from the mascot's tone not changing."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The game page says only a few in thousands are chosen.",
+    "payoff": "The heroine is chosen."
+   },
+   {
+    "setup": "Girls mention that a few more were here earlier.",
+    "payoff": "The post-credit news halves the number."
+   },
+   {
+    "setup": "Rules say people forget details about magical girls.",
+    "payoff": "The childhood friend recognizes her anyway."
+   },
+   {
+    "setup": "A score ranking is shown in the tutorial.",
+    "payoff": "The cut will be decided by it in the next episode."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 52 s to 132 s; ending song about 1313 s to 1401 s; a post-ending tag follows.",
+  "timing": {
+   "first_dialogue_s": 144.5,
+   "song_gaps": [
+    {
+     "start_s": 52,
+     "length_s": 80
+    },
+    {
+     "start_s": 1313,
+     "length_s": 88
+    }
+   ],
+   "last_dialogue_s": 1433.9,
+   "n_lines": 310,
+   "lines_per_min": 15.5,
+   "longest_silence_s": 36.9,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed."
+  },
+  "borrowable": [
+   "End the pilot on a cheerful announcement of loss as a post-credit tag, so the sweet episode tilts into dread.",
+   "Deliver the rules as a mobile-game tutorial from a mascot, so the exposition is the genre's own device.",
+   "Repeat the post-credit tag as the first scene of the next episode."
+  ]
+ },
+ {
+  "series": "Magical Girl Raising Project",
+  "episode": 2,
+  "title": "Episode 2 (title not checked)",
+  "year": 2016,
+  "genre_tags": [
+   "magical girl",
+   "death game",
+   "dark"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Ikusei%20Keikaku/%5BGJM%5D%20Mahou%20Shoujo%20Ikusei%20Keikaku%20-%2001-06%20%28BD%20720p%29%20attachments.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 104,
+    "what_it_does": "Replays the previous post-credit announcement and the girls' protest; the opening song starts at about 104 s, so the avant is a long recap-and-escalate scene."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The mascot says the city cannot hold fifteen girls and another arrives next week, therefore the cull is explained as a balance problem.",
+    "The girls object, therefore a fair rule is made: points are earned by helping people and the lowest are dropped.",
+    "A new nuisance arrives and a rule is made, but the girls are told to compete.",
+    "The heroine works hardest and the others take note."
+   ],
+   "midpoint_turn": "After the opening song the episode goes from rules to practice: pairs patrol, and a rescue in a fire shows that magical girls can be hurt.",
+   "b_part": [
+    "A senior girl with throwing knives says the danger is real, therefore the tone about injury changes.",
+    "A rescue is done in a burning building, therefore the first big use of powers is shown as a mission.",
+    "A sleepy magical girl who works in the dream world gets less points, therefore she is the one at risk.",
+    "The ranking is announced and the lowest is told to say goodbye."
+   ],
+   "climax": "The weakest girl's turn: a last goodbye to a friend.",
+   "ending": "A friend cannot wake the sleeper; the girls call her name and the last word is a refusal.",
+   "c_part": null,
+   "next_hook": "The ending song starts right after the call, so the loss is carried by the song."
+  },
+  "protagonist": {
+   "who": "Snow White and a sleepy girl, Nemurin.",
+   "want": "Snow White wants to help everyone and keep all the girls; Nemurin wants to stay a magical girl.",
+   "obstacle": "The point ranking.",
+   "how_the_want_is_shown": "One works the hardest, the other tries in the dream world and apologizes for a low score."
+  },
+  "world_rule_exposition": "The mascot reads the rule change aloud as a notice, and the girls argue about it, so the rule is shown by their quarrel.",
+  "tone": {
+   "comedy_devices": [
+    "Mascot tic",
+    "Girls' squabbling"
+   ],
+   "dark_or_horror_devices": [
+    "A cull by points",
+    "A friend who does not wake"
+   ],
+   "shift_technique": "A warm rescue mission and a gentle bedside scene run right before the loss, so the loss hits harder."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Points are announced as the rule for dropping out.",
+    "payoff": "The lowest girl is the one lost."
+   },
+   {
+    "setup": "A dreamer is shown to be weak in points.",
+    "payoff": "She is lost in the final minute."
+   },
+   {
+    "setup": "A senior girl says magical girls can be hurt.",
+    "payoff": "The ending shows something worse than a wound."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 104 s to 184 s; ending song about 1345 s to 1434 s, starting right after the last line; no tag.",
+  "timing": {
+   "first_dialogue_s": 11.7,
+   "song_gaps": [
+    {
+     "start_s": 104,
+     "length_s": 80
+    },
+    {
+     "start_s": 1345,
+     "length_s": 89
+    }
+   ],
+   "last_dialogue_s": 1345.1,
+   "n_lines": 339,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 50.7,
+   "scene_count_est": 7,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed. The 50 s quiet at about 617 s is a long pause between scenes."
+  },
+  "borrowable": [
+   "Open the second episode with the previous tag, so the cliffhanger carries across.",
+   "End the episode on a name called twice and cut to the ending song, so the music takes the reaction."
+  ]
+ },
+ {
+  "series": "Magical Girl Raising Project",
+  "episode": 3,
+  "title": "Episode 3 (title not checked)",
+  "year": 2016,
+  "genre_tags": [
+   "magical girl",
+   "death game",
+   "dark",
+   "thriller"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Ikusei%20Keikaku/%5BGJM%5D%20Mahou%20Shoujo%20Ikusei%20Keikaku%20-%2001-06%20%28BD%20720p%29%20attachments.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 32,
+    "what_it_does": "First line at 7.3 s and the song gap starts at about 32 s: a short warning line and a request for help."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The heroine asks another girl for help, therefore the plan of the episode is set as a request.",
+    "Scenes of small groups share food and plan, therefore the trailing episode is a set of conversations.",
+    "A girl worries about points and a friend apologizes, but the numbers still go up.",
+    "A girl reports that she looked at what the dead girl had said and found something."
+   ],
+   "midpoint_turn": "About 16 min the group finds a record of a real person with the dead girl's name, age and job: dropping out means dying in real life.",
+   "b_part": [
+    "They find the real name and date, therefore the point game becomes a lethal one.",
+    "One says that if it means dying she will stop, but the rules say she cannot.",
+    "A version-update notice from the admins says points can be taken, therefore the girls are pushed to take from each other.",
+    "A leader tells her helpers to act on a plan, therefore a plot is shown."
+   ],
+   "climax": "The helpers listen to a cold plan and the last spoken line names the heroine as the one who will die.",
+   "ending": "A last line of the plan promises the heroine's death that night.",
+   "c_part": null,
+   "next_hook": "The heroine is made the target; the ending song follows."
+  },
+  "protagonist": {
+   "who": "Snow White and her friends.",
+   "want": "To keep everyone alive and honest.",
+   "obstacle": "The rules turn out to be lethal and the admins push competition.",
+   "how_the_want_is_shown": "She asks for help and refuses to give up; others decide whether to stay."
+  },
+  "world_rule_exposition": "The rule is revealed by a document: a real record of a dead person matching the girl's name, so the audience sees the rule as a fact in the world.",
+  "tone": {
+   "comedy_devices": [
+    "Food and pairs",
+    "A cheerful senior girl"
+   ],
+   "dark_or_horror_devices": [
+    "A real death record",
+    "An admin notice that pushes theft",
+    "A closing line that names a target"
+   ],
+   "shift_technique": "A long run of warm conversations is followed by a cold document and a cold plan, so the chill comes from where the camera goes next."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A girl is lost in the previous episode.",
+    "payoff": "Her real name and job are found."
+   },
+   {
+    "setup": "Points are the rule.",
+    "payoff": "The admin update turns points into a reason to attack."
+   },
+   {
+    "setup": "A leader who needs cheap helpers.",
+    "payoff": "She gives them the plan in the last scene."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 36 s to 116 s; ending song about 1345 s to 1434 s, right after the last line.",
+  "timing": {
+   "first_dialogue_s": 7.3,
+   "song_gaps": [
+    {
+     "start_s": 36,
+     "length_s": 80
+    },
+    {
+     "start_s": 1345,
+     "length_s": 89
+    }
+   ],
+   "last_dialogue_s": 1344.4,
+   "n_lines": 389,
+   "lines_per_min": 18.6,
+   "longest_silence_s": 18.4,
+   "scene_count_est": 8,
+   "how_estimated": "Count of dialogue pauses of 12 s or more outside song stretches, plus one; a lower bound, because quick scene changes with no pause are missed. With very few long pauses, this episode is a lower bound and likely has more scenes."
+  },
+  "borrowable": [
+   "Reveal the death rule by a document in the real world, not by a speech.",
+   "End on a calm line of a plan against the heroine and cut straight to the ending song."
+  ]
+ },
+ {
+  "series": "Yuki Yuna Is a Hero",
+  "episode": 1,
+  "title": "A Maiden's True Heart",
+  "year": 2014,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "drama",
+   "dark twist later"
+  ],
+  "sources": [
+   {
+    "url": "https://yuyuyu.fandom.com/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Yuuki_Yuuna_is_a_Hero_Episode_1|Yuuki_Yuuna_is_a_Hero_Episode_2|Yuuki_Yuuna_is_a_Hero_Episode_3",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuki%20Yuna%20is%20a%20Hero/%5BShir%CF%83%5D_Yuki_Yuna_is_a_Hero_%5BBlu-Ray%5D%5B1080p%5D%20-%20English%20Subs.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 160,
+    "what_it_does": "A long cold open of about 2:40 shows the club's everyday volunteer work before the title card (sign track title at 160 s)."
+   },
+   "op_position": "at_end",
+   "a_part": [
+    "Yuna and her friends are shown in a school club that helps anyone who asks, therefore the viewer learns the character's want before any fight.",
+    "The days are comic and cozy with a favorite udon shop, therefore a warm home is established.",
+    "A warning arrives on every phone at once, therefore time stops around them.",
+    "A rainbow light takes the four to a colourful forest."
+   ],
+   "midpoint_turn": "The forest: the club president says she asked them to install an app, and that the club was chosen to fight, so the cozy comedy turns into a war premise.",
+   "b_part": [
+    "The president explains the enemy and the world at stake, therefore the girls hear the danger.",
+    "An enemy appears and attacks, therefore the president tells the others to run.",
+    "The president and her sister transform to fight, but a friend cannot run.",
+    "The heroine decides to protect that friend and awakens."
+   ],
+   "climax": "The heroine transforms for the first time to protect her friend.",
+   "ending": "The episode ends on the first fight and the opening song plays as the ending song (about 1370 s to 1449 s).",
+   "c_part": "Short preview after the song (to about 1467 s).",
+   "next_hook": "The fight is not over and the president's secret."
+  },
+  "protagonist": {
+   "who": "Yuna Yuki.",
+   "want": "To help anyone who needs it.",
+   "obstacle": "She does not know she is a candidate for a war.",
+   "how_the_want_is_shown": "She joins a helper club and refuses to leave a friend behind."
+  },
+  "world_rule_exposition": "The club president says the rules in a short speech in the forest, right after an alarm and a strange place show them; the app on the phone is the device.",
+  "tone": {
+   "comedy_devices": [
+    "Everyday club slapstick",
+    "Udon shop scenes",
+    "Cute transformations"
+   ],
+   "dark_or_horror_devices": [
+    "Time stops",
+    "A war the girls did not choose"
+   ],
+   "shift_technique": "A bright, long cozy cold open is cut by a phone alarm, and a rainbow forest takes the same cast into a war."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The president told them to install an app when they joined.",
+    "payoff": "The app is the transformation device."
+   },
+   {
+    "setup": "The club's work is to help whoever asks.",
+    "payoff": "The heroine uses the same reflex to protect a friend in the first fight."
+   },
+   {
+    "setup": "A phone mail tone and a warning jingle are played in the cozy part.",
+    "payoff": "The same tones announce the forest."
+   }
+  ],
+  "sound_and_music_notes": "From a cue list (on a fan wiki, times differ by about 8 s): a comedy cue early, a nature-themed cue before the title, the udon shop's background music at about 5:49, a mail tone about 8:33 and the forest warning about 9:08, then a long fight cue about 15:31 to 17:29. The opening song is used as the closing song.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [
+    {
+     "start_s": 1370,
+     "length_s": 79
+    }
+   ],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 10,
+   "how_estimated": "Music cue changes in a fan-wiki cue list, about one per scene; a weak estimate. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null."
+  },
+  "borrowable": [
+   "Start the pilot with a long, warm cold open before the title so the first fight takes something from the audience.",
+   "Use a device sound (a phone tone) that is played in comedy and again at the moment the world flips.",
+   "Use the opening song as the closing song in the first episode to give the first transformation a theme."
+  ]
+ },
+ {
+  "series": "Yuki Yuna Is a Hero",
+  "episode": 2,
+  "title": "Noble Thoughts",
+  "year": 2014,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://yuyuyu.fandom.com/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Yuuki_Yuuna_is_a_Hero_Episode_1|Yuuki_Yuuna_is_a_Hero_Episode_2|Yuuki_Yuuna_is_a_Hero_Episode_3",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuki%20Yuna%20is%20a%20Hero/%5BShir%CF%83%5D_Yuki_Yuna_is_a_Hero_%5BBlu-Ray%5D%5B1080p%5D%20-%20English%20Subs.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 66,
+    "what_it_does": "Continues the fight from episode 1 for about a minute before the opening song (sign track song at 66 s)."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The enemy heals its wounds, therefore the president has the heroine and the younger sister perform a sealing ritual to show its core.",
+    "The president and the heroine break the core, therefore the first fight is won and all return to the real world.",
+    "Next day the president explains she was ordered by her organization to give candidates the power to fight twelve enemies, therefore the secret is out.",
+    "A friend is angry that she could not help and that she was kept in the dark."
+   ],
+   "midpoint_turn": "The heroine cheers the angry friend up a little, so the episode moves from the aftermath to a second battle.",
+   "b_part": [
+    "Three more enemies arrive and use combined attacks to stop the ritual, therefore the team cannot win by the same trick.",
+    "They attack the heroine, therefore the angry friend decides to protect her.",
+    "She awakens her own hero form and supports with ranged shots."
+   ],
+   "climax": "The friend's awakening and the team's win over three enemies together.",
+   "ending": "They win together and return, and the ending song plays.",
+   "c_part": "Short preview after the ending song (to about 1467 s).",
+   "next_hook": "Eleven more enemies are to come."
+  },
+  "protagonist": {
+   "who": "Yuna Yuki, with her friend Tougou.",
+   "want": "Yuna wants to keep her friends safe; Tougou wants to be useful in the fight.",
+   "obstacle": "A secret kept by the president, and the enemy's regeneration.",
+   "how_the_want_is_shown": "Tougou is angry that she could not help and then moves to a protective stance when the heroine is attacked."
+  },
+  "world_rule_exposition": "A ritual is shown first (seal the core), and then the president explains the organization behind it the next morning, so the rule is shown in action before a talk.",
+  "tone": {
+   "comedy_devices": [
+    "Club teasing",
+    "Slapstick between fights"
+   ],
+   "dark_or_horror_devices": [
+    "Enemies that regenerate",
+    "A secret organization",
+    "Twelve enemies promised"
+   ],
+   "shift_technique": "A cozy morning talk is used to deliver the dark fact (twelve enemies), then a battle follows without a change of mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A friend could not help in the first fight.",
+    "payoff": "She awakens her own hero form in the second."
+   },
+   {
+    "setup": "The president kept the secret.",
+    "payoff": "She explains the organization and the twelve enemies."
+   },
+   {
+    "setup": "The enemy regenerates.",
+    "payoff": "The sealing ritual is the answer and then fails against three enemies at once."
+   }
+  ],
+  "sound_and_music_notes": "From a fan-wiki cue list: the opening song at about 1:00 to 2:28, a ritual cue at about 3:08, the warning jingle again at about 13:29, then a long fight cue and the closing song at about 22:40. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [
+    {
+     "start_s": 66,
+     "length_s": 79
+    },
+    {
+     "start_s": 1373,
+     "length_s": 73
+    }
+   ],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 10,
+   "how_estimated": "Music cue changes in a fan-wiki cue list; weak estimate. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null."
+  },
+  "borrowable": [
+   "Show the world's trick (the ritual) in action first and explain its organization the next morning.",
+   "Repeat the same alarm tone from the first episode so it becomes a signal for the audience.",
+   "Let a side character's own awakening be the climax, so the heroine is not always the one who changes."
+  ]
+ },
+ {
+  "series": "Yuki Yuna Is a Hero",
+  "episode": 3,
+  "title": "Moral Poise",
+  "year": 2014,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "comedy",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://yuyuyu.fandom.com/api.php?action=query&prop=revisions&rvprop=content&redirects=1&format=json&titles=Yuuki_Yuuna_is_a_Hero_Episode_1|Yuuki_Yuuna_is_a_Hero_Episode_2|Yuuki_Yuuna_is_a_Hero_Episode_3",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuki%20Yuna%20is%20a%20Hero/%5BShir%CF%83%5D_Yuki_Yuna_is_a_Hero_%5BBlu-Ray%5D%5B1080p%5D%20-%20English%20Subs.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 163,
+    "what_it_does": "About 2:43 before the opening song: a month has passed, the team goes after the fifth enemy and a new hero arrives and beats it alone."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The girls prepare to fight the fifth enemy, but a new hero arrives and defeats it alone, therefore the team is shown as outclassed.",
+    "Next day she transfers into the class and says she is a trained hero sent to supervise, therefore a rival is placed in the heroine's daily life.",
+    "She joins the club unwillingly and refuses friendship, but the club keeps being friendly."
+   ],
+   "midpoint_turn": "The weekend plan: she skips it as a distraction from her duty, so the girls change their approach.",
+   "b_part": [
+    "The group plans a weekend meeting by phone messages (the sign track is full of on-screen text-message typesetting), therefore the comedy is shown on screen.",
+    "She stays away because duty comes first, therefore she is alone that evening.",
+    "The girls come to her flat that night for a surprise birthday party, therefore the club proves its care.",
+    "She begins to get along with them."
+   ],
+   "climax": "The surprise party at her flat.",
+   "ending": "By the end of the day she is starting to get along with the others.",
+   "c_part": "Short preview after the ending song (to about 1467 s).",
+   "next_hook": "The new hero is part of the club; preview only."
+  },
+  "protagonist": {
+   "who": "Karin Miyoshi, the new hero.",
+   "want": "To be a perfect, serious hero.",
+   "obstacle": "Her own stiffness and distrust of friendship.",
+   "how_the_want_is_shown": "She skips the weekend meeting because duty comes first."
+  },
+  "world_rule_exposition": "She lectures the newcomers in the style of a fierce instructor, so the training rules are delivered as a comic lecture (the cue list names a fierce-instructor cue and a tutorial cue around 10:54 to 12:53).",
+  "tone": {
+   "comedy_devices": [
+    "Fierce-instructor tutorial",
+    "Phone-message comedy on screen",
+    "Udon shop background music again"
+   ],
+   "dark_or_horror_devices": [
+    "Hero duty as loneliness",
+    "A solo fight as the opening"
+   ],
+   "shift_technique": "A comic lecture and a social meeting turn into a quiet warm scene at night, so the mood moves with the time of day."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She beats the enemy alone and says she is a trained hero.",
+    "payoff": "The girls treat her as a friend anyway."
+   },
+   {
+    "setup": "She skips the weekend meeting.",
+    "payoff": "The girls come to her flat that night."
+   },
+   {
+    "setup": "She refuses friendship.",
+    "payoff": "She begins to get along by the end."
+   }
+  ],
+  "sound_and_music_notes": "From a fan-wiki cue list: the udon shop's background music returns at about 8:25 (it was in episode 1 as well), a fierce-instructor cue and a tutorial cue at about 10:54 to 12:53, a gentle cue near 22:00, the closing song at about 22:42. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [
+    {
+     "start_s": 163,
+     "length_s": 79
+    },
+    {
+     "start_s": 1373,
+     "length_s": 72
+    }
+   ],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 9,
+   "how_estimated": "Music cue changes in a fan-wiki cue list; weak estimate. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null."
+  },
+  "borrowable": [
+   "Introduce a new character by a fight she wins alone, then place her in the main cast's classroom the next day.",
+   "Use a recurring location cue (the udon shop's background music) as a comfort sound across episodes.",
+   "Let the surprise party be a plan the audience is shown after the new member has skipped, so the care is a payoff."
+  ]
+ }
+]

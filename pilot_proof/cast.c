@@ -61,12 +61,54 @@ void sunny_draw(const Sunny *u) {
     }
 }
 
+/* ---------------------------------------------------------------- Bonejangles
+ * 2026-12: a lean from the pelvis, legs with knees, a loose skull, ribs and mallets that can rattle, close-up
+ * detail by zoom, and the acting layer (bones_play, bones_play_held, bones_act_*). A Bones whose new fields
+ * are all zero and who is drawn small is the old drawing (bones_lod = 0 switches the close-up detail off). */
+float bones_hand_x[2], bones_hand_y[2], bones_mallet_x[2], bones_mallet_y[2], bones_skull_x, bones_skull_y, bones_jaw_x, bones_jaw_y;
+float bones_clack_age = -1;
+#ifndef CAST_LOD_DEFAULT
+#define CAST_LOD_DEFAULT -1
+#endif
+int bones_lod = CAST_LOD_DEFAULT;
+#define BPI 3.14159265f
+static float bclamp(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
+static float bmix(float a, float b, float u) { return a + (b - a) * u; }
+
 void bones_default(Bones *b, float x, float y, float s, float t) {
     *b = (Bones){ .x = x, .y = y, .s = s, .t = t, .flip = 1, .squash = 1 };
 }
+
+/* the body above the pelvis leans as one piece; the skull sits loose on top of the spine */
+static float g_bx, g_by, g_cl, g_sl, g_py, g_hd, g_kx, g_ky, g_kc, g_ks, g_kpy;
+static int g_rot, g_krot;
+static float BX(float lx, float ly) { return g_rot ? g_bx + lx * g_cl - (ly - g_py) * g_sl : g_bx + lx; }
+static float BY(float lx, float ly) { return (g_rot ? g_by + g_py + lx * g_sl + (ly - g_py) * g_cl : g_by + ly) + g_hd; }
+static void SK(float lx, float ly, float *X, float *Y) {
+    if (g_krot) { float dx = lx, dy = ly - g_kpy; lx = dx * g_kc - dy * g_ks + g_kx; ly = g_kpy + dx * g_ks + dy * g_kc + g_ky; }
+    *X = BX(lx, ly); *Y = BY(lx, ly);
+}
+static void sk_blob(float lx, float ly, float rx, float ry, float rot, uint8_t c, uint8_t ol, int fl) {
+    float X, Y; SK(lx, ly, &X, &Y); wd_blob_ol(X, Y, rx, ry, rot, c, ol, fl);
+}
+static void sk_line(float ax, float ay, float bx, float by, float w, uint8_t c) {
+    float X0, Y0, X1, Y1; SK(ax, ay, &X0, &Y0); SK(bx, by, &X1, &Y1); wd_line(X0, Y0, X1, Y1, w, c);
+}
+static void sk_rect(float lx, float ly, float w, float h, uint8_t c, uint8_t ol) {
+    float X[4], Y[4];
+    if (!g_rot && !g_krot) { wd_rect(BX(lx, ly), BY(lx, ly), w, h, c, ol); return; }
+    SK(lx, ly, &X[0], &Y[0]); SK(lx + w, ly, &X[1], &Y[1]); SK(lx + w, ly + h, &X[2], &Y[2]); SK(lx, ly + h, &X[3], &Y[3]);
+    wd_quad(X[0], Y[0], X[1], Y[1], X[2], Y[2], X[3], Y[3], c, ol);
+}
+
 void bones_draw(const Bones *b) {
     float s = b->s, x = b->x, y = b->y, sq = b->squash;
+    float dir = b->flip >= 0 ? 1.0f : -1.0f;
     uint8_t bone = PAL_PAINT(PAINT_BONE, 2), boned = PAL_PAINT(PAINT_BONE, 0);
+    float dt = bones_lod == 0 ? 0 : bones_lod > 0 ? 1 : bclamp((s * wd_z - 2.6f) / 0.9f, 0, 1);   /* close-up detail 0..1 */
+    g_bx = x; g_by = y; g_hd = b->hip_dy * s; g_py = -15 * s * sq;
+    g_rot = b->lean != 0; g_cl = cosf(b->lean); g_sl = sinf(b->lean);
+    float ba = b->lean, ka = b->lean + b->skull_tilt;
     if (b->possess > 0) {   /* purple possession aura, flickering */
         for (int k = 0; k < 9; k++) {
             float a = k * 0.7f + b->t * 0.05f, r = (9 + 3 * sinf(b->t * 0.3f + k)) * s;
@@ -74,42 +116,268 @@ void bones_draw(const Bones *b) {
         }
     }
     /* legs */
+    int walking = b->legL != 0 || b->legR != 0 || b->footL != 0 || b->footR != 0 || b->hip_dy != 0;
     for (int k = -1; k <= 1; k += 2) {
-        wd_tube(x + k * 3 * s, y - 14 * s * sq, x + k * 3.5f * s, y - 1 * s, 1.1f * s, 1.0f * s, INK, boned, bone, PAL_WHITE);
-        wd_blob_ol(x + k * 3.5f * s + 1.5f * s, y - 0.5f * s, 2.6f * s, 1.2f * s, 0, PAL_PAINT(PAINT_JET, 2), INK, 0);
+        if (!walking) {     /* standing: the old leg */
+            wd_tube(x + k * 3 * s, y - 14 * s * sq, x + k * 3.5f * s, y - 1 * s, 1.1f * s, 1.0f * s, INK, boned, bone, PAL_WHITE);
+            wd_blob_ol(x + k * 3.5f * s + 1.5f * s * dir, y - 0.5f * s, 2.6f * s, 1.2f * s, 0, PAL_PAINT(PAINT_JET, 2), INK, 0);
+            if (dt > 0) {   /* close-up: a knee cap, a white spat on the shoe */
+                wd_blob_ol(x + k * 3.25f * s, y - 7.5f * s * sq, 1.25f * s * dt, 1.25f * s * dt, 0, bone, INK, WB_OUT);
+                if (dt > 0.4f) wd_line(x + k * 3.5f * s + 0.4f * s * dir, y - 1.4f * s, x + k * 3.5f * s + 2.6f * s * dir, y - 1.1f * s, 0.3f * s * dt, PAL_WHITE);
+            }
+            continue;
+        }
+        /* walking: the foot is where the gait put it; the knee bends toward the way he goes */
+        float lg = k < 0 ? b->legL : b->legR, ft = k < 0 ? b->footL : b->footR;
+        float hx = x + k * 3 * s, hy = y - 14 * s * sq + g_hd;
+        float ax = x + k * 3.5f * s + lg * dir * s, ay = y - 1 * s - ft * s;
+        float dx = ax - hx, dy = ay - hy, d = sqrtf(dx * dx + dy * dy), Lh = 6.52f * s;
+        float kx = (hx + ax) * 0.5f, ky = (hy + ay) * 0.5f;
+        if (d < 2 * Lh && d > 0.01f) { float bend = sqrtf(Lh * Lh - d * d * 0.25f); kx += dy / d * bend * dir; ky -= dx / d * bend * dir; }
+        wd_tube(hx, hy, kx, ky, 1.1f * s, 1.05f * s, INK, boned, bone, PAL_WHITE);
+        wd_tube(kx, ky, ax, ay, 1.05f * s, 1.0f * s, INK, boned, bone, PAL_WHITE);
+        wd_blob_ol(kx, ky, 1.25f * s, 1.25f * s, 0, bone, INK, WB_OUT);
+        wd_blob_ol(ax + 1.5f * s * dir, ay + 0.5f * s, 2.6f * s, 1.2f * s, bclamp(ft * 0.16f, 0, 0.7f) * dir, PAL_PAINT(PAINT_JET, 2), INK, 0);
+        if (dt > 0.4f) wd_line(ax + 0.4f * s * dir, ay - 0.4f * s, ax + 2.6f * s * dir, ay - 0.1f * s, 0.3f * s * dt, PAL_WHITE);
     }
-    wd_blob_ol(x, y - 15 * s * sq, 5 * s, 2.5f * s, 0, bone, INK, 0);           /* pelvis */
-    wd_tube(x, y - 15 * s * sq, x, y - 34 * s * sq, 1.0f * s, 1.0f * s, INK, boned, bone, bone);   /* spine */
+    wd_blob_ol(BX(0, -15 * s * sq), BY(0, -15 * s * sq), 5 * s, 2.5f * s, ba, bone, INK, 0);           /* pelvis */
+    if (dt > 0) for (int k = -1; k <= 1; k += 2) wd_blob_ol(BX(k * 2.1f * s, -15 * s * sq), BY(k * 2.1f * s, -15 * s * sq), 1.1f * s * dt, 0.8f * s * dt, ba, boned, boned, 0);
+    wd_tube(BX(0, -15 * s * sq), BY(0, -15 * s * sq), BX(0, -34 * s * sq), BY(0, -34 * s * sq), 1.0f * s, 1.0f * s, INK, boned, bone, bone);   /* spine */
+    if (dt > 0.3f) for (int k = 0; k < 6; k++) {   /* close-up: the vertebrae, between the ribs */
+        float vy = -(17.0f + k * 2.6f) * s * sq;
+        wd_line(BX(-1.0f * s, vy), BY(-1.0f * s, vy), BX(1.0f * s, vy), BY(1.0f * s, vy), 0.3f * s * dt, boned);
+    }
     /* the ribs: his xylophone, bars in rainbow order */
     static const uint8_t rc[6] = { PAL_PAINT(PAINT_ROSE, 2), PAL_PAINT(PAINT_TANGERINE, 2), PAL_PAINT(PAINT_LEMON, 2), PAL_PAINT(PAINT_MINT, 2), PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_LAVENDER, 2) };
+    int tgl = b->ribL ? b->ribL - 1 : 2, tgr = b->ribR ? b->ribR - 1 : 4;
+    float rib_y[6], rib_w[6];
     for (int k = 0; k < 6; k++) {
-        float ry = y - (31 - k * 2.6f) * s * sq, w = (6.5f - fabsf(k - 2.5f) * 0.6f) * s;
-        float hit = (k == 2 && b->hitL > 0.8f) || (k == 4 && b->hitR > 0.8f);
-        wd_tube(x - w, ry, x + w, ry, (hit ? 1.25f : 1.0f) * s, (hit ? 1.25f : 1.0f) * s, INK, bone, rc[k], PAL_WHITE);
+        float ring = bclamp(b->ring[k], 0, 1);
+        float ry = -(31 - (2.5f + (k - 2.5f) * (1 + b->rib_gap)) * 2.6f) * s * sq, w = (6.5f - fabsf(k - 2.5f) * 0.6f) * s;
+        float rdx = b->rib_dx * s * ((k & 1) ? 1.0f : -0.7f) + ring * 0.35f * s * sinf(b->t * 2.6f + k * 2.0f);
+        float rdy = ring * 0.3f * s * sinf(b->t * 3.1f + k);
+        int hit = (k == tgl && b->hitL > 0.8f) || (k == tgr && b->hitR > 0.8f);
+        float rr = (hit ? 1.25f : 1.0f) * s * (1 + 0.3f * ring);
+        rib_y[k] = ry; rib_w[k] = w;
+        wd_tube(BX(-w + rdx, ry + rdy), BY(-w + rdx, ry + rdy), BX(w + rdx, ry + rdy), BY(w + rdx, ry + rdy), rr, rr, INK, bone, ring > 0.55f ? PAL_WHITE : rc[k], PAL_WHITE);
+        if (dt > 0) for (int q = -1; q <= 1; q += 2)    /* close-up: a pin at each end of the bar */
+            wd_blob_ol(BX(q * (w - 0.9f * s) + rdx, ry + rdy), BY(q * (w - 0.9f * s) + rdx, ry + rdy), 0.4f * s * dt, 0.4f * s * dt, 0, PAL_GRAY, PAL_GRAY, 0);
+        if (ring > 0.3f) for (int q = -1; q <= 1; q += 2) {   /* it rings: two little marks off each end */
+            float mx = q * (w + 1.6f * s) + rdx;
+            wd_line(BX(mx, ry - 1.0f * s), BY(mx, ry - 1.0f * s), BX(mx + q * 1.2f * s * ring, ry - 1.5f * s), BY(mx + q * 1.2f * s * ring, ry - 1.5f * s), 0.35f * s, rc[k]);
+            wd_line(BX(mx, ry + 0.8f * s), BY(mx, ry + 0.8f * s), BX(mx + q * 1.2f * s * ring, ry + 1.2f * s), BY(mx + q * 1.2f * s * ring, ry + 1.2f * s), 0.35f * s, rc[k]);
+        }
     }
     /* sunglasses-cool skull, bow tie, band cap */
-    float hy = y - 41 * s * sq;
-    wd_blob_ol(x, y - 35 * s * sq, 2.4f * s, 1.3f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), INK, 0);
-    wd_blob_ol(x, hy + 4 * s + b->jaw * 2 * s, 4.2f * s, 2.2f * s, 0, bone, INK, 0);   /* jaw */
-    wd_blob_ol(x, hy, 6 * s, 5.5f * s, 0, bone, INK, WB_SHADE);
-    for (int k = -1; k <= 1; k += 2) wd_blob(x + k * 2.4f * s + b->look * 1.3f * s, hy + 0.5f * s, 1.7f * s, 1.9f * s, 0, INK, 0);
-    for (int k = -1; k <= 1; k += 2) wd_blob(x + k * 2.4f * s + 0.4f * s + b->look * 1.3f * s, hy, (0.5f + b->possess * 0.5f) * s, (0.5f + b->possess * 0.5f) * s, 0, b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE, 0);
-    for (int k = -2; k <= 2; k++) wd_line(x + k * 1.3f * s, hy + 3.2f * s, x + k * 1.3f * s, hy + 4.4f * s, 0.35f * s, INK);
-    wd_rect(x - 5 * s, hy - 7.5f * s, 10 * s, 3 * s, PAL_PAINT(PAINT_CHERRY, 1), INK);
-    wd_rect(x - 6.5f * s, hy - 4.8f * s, 13 * s, 1.2f * s, PAL_PAINT(PAINT_JET, 2), 0);
+    float hy = -41 * s * sq;
+    g_krot = b->skull_dx != 0 || b->skull_dy != 0 || b->skull_tilt != 0;
+    g_kx = b->skull_dx * s; g_ky = b->skull_dy * s; g_kc = cosf(b->skull_tilt); g_ks = sinf(b->skull_tilt); g_kpy = hy + 5.5f * s;
+    wd_blob_ol(BX(0, -35 * s * sq), BY(0, -35 * s * sq), 2.4f * s, 1.3f * s, ba, PAL_PAINT(PAINT_CHERRY, 1), INK, 0);
+    if (dt > 0) {   /* close-up: the knot and the folds of the bow tie */
+        if (dt > 0.5f) for (int k = -1; k <= 1; k += 2) wd_line(BX(k * 0.7f * s, -35 * s * sq), BY(k * 0.7f * s, -35 * s * sq), BX(k * 1.9f * s, -35.5f * s * sq), BY(k * 1.9f * s, -35.5f * s * sq), 0.25f * s * dt, PAL_PAINT(PAINT_CHERRY, 0));
+        wd_blob_ol(BX(0, -35 * s * sq), BY(0, -35 * s * sq), 0.7f * s * dt, 0.8f * s * dt, ba, PAL_PAINT(PAINT_CHERRY, 2), PAL_PAINT(PAINT_CHERRY, 0), WB_OUT);
+    }
+    sk_blob(b->jaw_dx * s, hy + 4 * s + b->jaw * 2 * s, 4.2f * s, 2.2f * s, ka, bone, INK, 0);   /* jaw */
+    SK(b->jaw_dx * s, hy + 4 * s + b->jaw * 2 * s, &bones_jaw_x, &bones_jaw_y);
+    if (dt > 0 && b->jaw > 0.25f) sk_blob(b->jaw_dx * s * 0.5f, hy + 4.4f * s + b->jaw * 1.0f * s, 2.6f * s, b->jaw * 0.9f * s * dt, ka, PAL_PAINT(PAINT_JET, 2), PAL_PAINT(PAINT_JET, 2), 0);   /* close-up: the dark of the open mouth */
+    sk_blob(0, hy, 6 * s, 5.5f * s, ka, bone, INK, WB_SHADE);
+    SK(0, hy, &bones_skull_x, &bones_skull_y);
+    for (int k = -1; k <= 1; k += 2) sk_blob(k * 2.4f * s + b->look * 1.3f * s, hy + 0.5f * s, 1.7f * s, 1.9f * s, ka, INK, wd_ol(INK), 0);
+    if (dt > 0) for (int k = -1; k <= 1; k += 2)        /* close-up: the sockets have depth */
+        sk_blob(k * 2.4f * s + b->look * 1.3f * s + 0.25f * s, hy + 0.9f * s, 1.1f * s * dt, 1.2f * s * dt, ka, b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_NAVY, 0), PAL_PAINT(PAINT_NAVY, 0), 0);
+    for (int k = -1; k <= 1; k += 2) sk_blob(k * 2.4f * s + 0.4f * s + b->look * 1.3f * s, hy, (0.5f + b->possess * 0.5f) * s, (0.5f + b->possess * 0.5f) * s, 0, b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE, wd_ol(b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE), 0);
+    if (dt > 0) {
+        for (int k = -1; k <= 1; k += 2) {              /* close-up: a second glint, cheekbones */
+            sk_blob(k * 2.4f * s - 0.35f * s + b->look * 1.3f * s, hy + 0.9f * s, 0.24f * s * dt, 0.24f * s * dt, 0, PAL_WHITE, PAL_WHITE, 0);
+            if (dt > 0.5f) sk_line(k * 4.6f * s, hy + 2.0f * s, k * 3.2f * s, hy + 3.3f * s, 0.3f * s * dt, boned);
+        }
+        float X[3], Y[3];                               /* close-up: the nose */
+        SK(-0.6f * s * dt, hy + 2.9f * s, &X[0], &Y[0]); SK(0.6f * s * dt, hy + 2.9f * s, &X[1], &Y[1]); SK(0, hy + (2.9f - 1.2f * dt) * s, &X[2], &Y[2]);
+        wd_tri(X[0], Y[0], X[1], Y[1], X[2], Y[2], INK);
+    }
+    for (int k = -2; k <= 2; k++) sk_line(k * 1.3f * s, hy + 3.2f * s, k * 1.3f * s, hy + 4.4f * s, 0.35f * s, INK);
+    if (dt > 0.6f) sk_line(-3.0f * s, hy + 3.2f * s, 3.0f * s, hy + 3.2f * s, 0.3f * s * dt, boned);   /* close-up: the gum line */
+    sk_rect(-5 * s, hy - 7.5f * s, 10 * s, 3 * s, PAL_PAINT(PAINT_CHERRY, 1), INK);
+    sk_rect(-6.5f * s, hy - 4.8f * s, 13 * s, 1.2f * s, PAL_PAINT(PAINT_JET, 2), 0);
+    if (dt > 0) {   /* close-up: a gold badge and piping on the cap, a shine on the peak */
+        if (dt > 0.35f) sk_line(-4.6f * s, hy - 5.1f * s, 4.6f * s, hy - 5.1f * s, 0.3f * s * dt, PAL_UI_GOLD);
+        sk_blob(0, hy - 6.3f * s, 1.0f * s * dt, 0.9f * s * dt, 0, PAL_UI_GOLD, PAL_PAINT(PAINT_CARAMEL, 0), WB_OUT);
+        if (dt > 0.7f) sk_line(-5.6f * s, hy - 4.4f * s, -1.5f * s, hy - 4.4f * s, 0.25f * s * dt, PAL_GRAY);
+    }
+    if (b->clack > 0.05f) for (int k = -1; k <= 1; k += 2) for (int q = -1; q <= 1; q++) {   /* the clack: marks fly off the jaw */
+        float a = q * 0.5f, r0 = 5.6f * s, r1 = (6.4f + 2.2f * b->clack) * s, jy = hy + 4.5f * s;
+        sk_line(k * cosf(a) * r0, jy + sinf(a) * r0, k * cosf(a) * r1, jy + sinf(a) * r1, 0.4f * s, INK);
+    }
     /* arms with mallets */
     for (int k = -1; k <= 1; k += 2) {
+        int i = k > 0;
         float hit = k < 0 ? b->hitL : b->hitR;
-        float shx = x + k * 6 * s, shy = y - 32 * s * sq;
+        int rib = k < 0 ? b->ribL : b->ribR;
+        float shx = k * 6 * s, shy = -32 * s * sq;
         float ex = shx + k * 4 * s, ey = shy + 7 * s;
-        float hx = x + k * (3 - hit * 1) * s, hy2 = shy + (2 + hit * 3) * s - (1 - hit) * 6 * s;
-        wd_tube(shx, shy, ex, ey, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE);
-        wd_tube(ex, ey, hx, hy2, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
+        float hx = k * (3 - hit * 1) * s, hy2 = shy + (2 + hit * 3) * s - (1 - hit) * 6 * s;
         float mx = hx - k * 2 * s, my = hy2 - 6 * s * (1 - hit) + 2 * s * hit;
-        wd_tube(hx, hy2, mx, my, 0.45f * s, 0.45f * s, INK, PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 2));
-        wd_blob_ol(mx, my, 1.7f * s, 1.7f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), INK, WB_SHADE);
-        wd_blob_ol(hx, hy2, 1.4f * s, 1.4f * s, 0, bone, INK, 0);
+        float op = bclamp(b->open, 0, 1);
+        if (rib >= 1 && rib <= 6) op = 1;
+        if (op > 0) {                   /* arms open: the hand beside the ribs, the mallet standing up from it, clear of the skull */
+            float ox = k * (9.0f - 1.5f * hit) * s, oy = shy + (-1.5f + 7.0f * hit) * s;
+            float omx = ox + k * (2.0f - 3.0f * hit) * s, omy = oy - (6.5f - 3.0f * hit) * s;
+            hx = bmix(hx, ox, op); hy2 = bmix(hy2, oy, op); mx = bmix(mx, omx, op); my = bmix(my, omy, op);
+        }
+        if (rib >= 1 && rib <= 6) {     /* a mallet with a rib to strike: it comes down on that bar */
+            float m1x = k * rib_w[rib - 1] * 0.5f, m1y = rib_y[rib - 1] - 1.9f * s, h1x = m1x + k * 2.8f * s, h1y = m1y - 2.6f * s;
+            float h0x = k * 9.0f * s, h0y = shy - 1.5f * s, m0x = h0x + k * 2.0f * s, m0y = h0y - 6.5f * s;
+            float e = hit > 1.15f ? 1.15f : hit;
+            hx = bmix(h0x, h1x, e); hy2 = bmix(h0y, h1y, e); mx = bmix(m0x, m1x, e) + k * 1.2f * s * sinf(BPI * bclamp(e, 0, 1)); my = bmix(m0y, m1y, e);
+        }
+        mx += b->mal_dx * s; my += b->mal_dy * s;
+        float SX = BX(shx, shy), SY = BY(shx, shy), EX = BX(ex, ey), EY = BY(ex, ey), HX = BX(hx, hy2), HY = BY(hx, hy2), MX = BX(mx, my), MY = BY(mx, my);
+        wd_tube(SX, SY, EX, EY, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE);
+        wd_tube(EX, EY, HX, HY, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
+        if (dt > 0) {   /* close-up: ball joints at the shoulder and the elbow */
+            wd_blob_ol(SX, SY, 1.2f * s * dt, 1.2f * s * dt, 0, bone, INK, WB_OUT);
+            wd_blob_ol(EX, EY, 1.05f * s * dt, 1.05f * s * dt, 0, bone, INK, WB_OUT);
+        }
+        wd_tube(HX, HY, MX, MY, 0.45f * s, 0.45f * s, INK, PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 2));
+        wd_blob_ol(MX, MY, 1.7f * s, 1.7f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), INK, WB_SHADE);
+        if (dt > 0) wd_blob_ol(MX - 0.5f * s, MY - 0.6f * s, 0.4f * s * dt, 0.4f * s * dt, 0, PAL_WHITE, PAL_WHITE, 0);
+        wd_blob_ol(HX, HY, 1.4f * s, 1.4f * s, 0, bone, INK, 0);
+        if (rib >= 1 && rib <= 6 && hit > 0.92f) for (int q = -1; q <= 1; q++)     /* the blow lands: three ticks */
+            wd_line(MX + q * 1.6f * s, MY - 2.2f * s, MX + q * 2.6f * s, MY - 3.6f * s, 0.35f * s, PAL_WHITE);
+        bones_hand_x[i] = HX; bones_hand_y[i] = HY; bones_mallet_x[i] = MX; bones_mallet_y[i] = MY;
     }
+}
+
+/* ---- the acting layer ---- */
+static void bspring(float *x, float *v, float target, float k, float damp) { *v += (target - *x) * k; *v *= damp; *x += *v; }
+void bones_solve(BonesFn fn, void *ctx, float t, Bones *out) {
+    enum { N = 26 };
+    Bones p, q;
+    float kx = 0, kxv = 0, ky = 0, kyv = 0, jw = 0, jwv = 0, jx = 0, jxv = 0, rx = 0, rxv = 0, rg = 0, rgv = 0,
+          mx = 0, mxv = 0, my = 0, myv = 0, bl = 0, blv = 0;
+    float pvx = 0, pvy = 0, ptvx = 0;
+    int clack_i = -1;
+    fn(t - N, &q, ctx);
+    p = q;
+    for (int i = N - 1; i >= 0; i--) {
+        fn(t - i, &p, ctx);
+        float s = p.s > 0.01f ? p.s : 0.01f;
+        float vx = bclamp((p.x - q.x) / s, -6, 6), vy = bclamp((p.y - q.y) / s + (p.hip_dy - q.hip_dy), -6, 6);
+        float tvx = bclamp(vx + 26 * (sinf(p.lean) - sinf(q.lean)), -6, 6);        /* the top of the spine */
+        float ay = bclamp(vy - pvy, -4, 4), tax = bclamp(tvx - ptvx, -4, 4);
+        bspring(&kx, &kxv, bclamp(-tvx * 0.15f - tax * 0.5f, -2.2f, 2.2f), 0.30f, 0.80f);   /* the skull lags, then nods back */
+        bspring(&ky, &kyv, bclamp(-ay * 0.45f, -1.8f, 1.8f), 0.32f, 0.78f);
+        bspring(&jw, &jwv, bclamp(-ay * 0.22f + fabsf(tax) * 0.1f, -0.2f, 1.0f), 0.35f, 0.80f);   /* the jaw drops and chatters */
+        bspring(&jx, &jxv, bclamp(-tax * 0.5f, -1.2f, 1.2f), 0.45f, 0.80f);
+        bspring(&rx, &rxv, bclamp(-tax * 0.5f - tvx * 0.05f, -1.6f, 1.6f), 0.42f, 0.87f);   /* the ribs: quick and long, the rattle */
+        bspring(&rg, &rgv, bclamp(ay * 0.05f, -0.22f, 0.22f), 0.40f, 0.82f);
+        bspring(&mx, &mxv, bclamp(-tvx * 0.3f - tax * 0.6f, -3, 3), 0.20f, 0.82f);          /* the mallet heads whip after the hands */
+        bspring(&my, &myv, bclamp(-vy * 0.25f - ay * 0.5f, -3, 3), 0.20f, 0.82f);
+        bspring(&bl, &blv, ay * 0.02f, 0.30f, 0.72f);
+        float sp = sqrtf(vx * vx + vy * vy), psp = sqrtf(pvx * pvx + pvy * pvy);
+        if (psp >= 1.1f && sp <= psp * 0.3f) clack_i = i;                                   /* a hard stop */
+        pvx = vx; pvy = vy; ptvx = tvx; q = p;
+    }
+    p.skull_dx += kx; p.skull_dy += ky; p.skull_tilt += kx * 0.07f;
+    p.jaw = bclamp(p.jaw + jw, 0, 1.3f); p.jaw_dx += jx;
+    p.rib_dx += rx; p.rib_gap += rg;
+    p.mal_dx += mx; p.mal_dy += my;
+    p.squash += bclamp(bl, -0.15f, 0.15f);
+    bones_clack_age = -1;
+    if (clack_i >= 0 && clack_i <= 7) {     /* the jaw falls open with the stop, then snaps shut: clack. It bounces once */
+        static const float JAW[8] = { 0.9f, 1.0f, -1.0f, 0.4f, -0.3f, 0.15f, 0, 0 }, NOD[8] = { 0.9f, 0.6f, -0.7f, 0.3f, -0.1f, 0, 0, 0 };
+        p.jaw = bclamp(p.jaw + JAW[clack_i], 0, 1.3f); p.skull_dy += NOD[clack_i];
+        if (clack_i >= 2 && clack_i <= 4) p.clack = 1.0f - (clack_i - 2) * 0.35f;
+        bones_clack_age = (float)(clack_i - 2);
+    }
+    *out = p;
+}
+void bones_play(BonesFn fn, void *ctx, float t, Bones *out) {
+    Bones b;
+    bones_solve(fn, ctx, t, &b);
+    bones_draw(&b);
+    if (out) *out = b;
+}
+static float bh01(uint32_t i) { return (tk_hash(i) % 10000) / 10000.0f; }
+void bones_act_twitch(Bones *b, float t, float amt) {
+    uint32_t f = (uint32_t)((int)floorf(t) + 100000);
+    /* on ones: every frame a different, small wrongness */
+    b->skull_tilt += amt * 0.07f * (bh01(f * 7 + 1) - 0.5f);
+    b->skull_dx += amt * 0.5f * (bh01(f * 13 + 5) - 0.5f);
+    b->jaw += amt * ((f & 1) ? 0.16f : 0.02f);
+    b->rib_dx += amt * 0.7f * (bh01(f * 29 + 11) - 0.5f);
+    b->mal_dx += amt * 1.0f * (bh01(f * 31 + 3) - 0.5f); b->mal_dy += amt * 1.0f * (bh01(f * 37 + 9) - 0.5f);
+    /* and now and then a snap: for two frames the skull is somewhere it should not be */
+    uint32_t win = f / 29, in = f % 29, off = tk_hash(win * 97 + 3) % 26;
+    if (in >= off && in < off + 2) {
+        float sg = (tk_hash(win * 5 + 1) & 1) ? 1.0f : -1.0f;
+        b->skull_tilt += amt * 0.5f * sg; b->skull_dx += amt * 1.5f * sg; b->skull_dy -= amt * 0.8f;
+        b->look = bclamp(b->look + sg * 0.9f, -1, 1); b->jaw += amt * 0.5f;
+    }
+    uint32_t win2 = (f + 11) / 23, in2 = (f + 11) % 23, off2 = tk_hash(win2 * 61 + 7) % 20;
+    if (in2 >= off2 && in2 < off2 + 2) { if (tk_hash(win2) & 1) b->hitL -= amt * 0.35f; else b->hitR -= amt * 0.35f; }   /* one arm jerks up */
+}
+void bones_play_held(BonesFn fn, void *ctx, float t, float hold, Bones *out) {
+    Bones b;
+    float h = hold >= 1 ? hold : 1, tq = floorf(t / h) * h;
+    fn(tq, &b, ctx);
+    b.t += t - tq;                          /* the aura keeps its own time */
+    bones_act_twitch(&b, t, 1);
+    bones_draw(&b);
+    if (out) *out = b;
+}
+void bones_act_ribs(Bones *b, float beat, float fpb, const char *pat) {
+    int n = 0, hand[64], rib[64], ord = 0;
+    while (pat[n] && n < 64) n++;
+    if (!n) return;
+    for (int i = 0; i < n; i++) {
+        char c = pat[i]; hand[i] = -1; rib[i] = 0;
+        if (c >= '1' && c <= '6') { hand[i] = ord++ & 1; rib[i] = c - '0'; }
+        else if (c == 'x' || c == 'X') { hand[i] = 2; ord += 2; }
+    }
+    float sp = beat * 2, fps = fpb * 0.5f;          /* one character = half a beat */
+    b->open = 1;
+    int i0 = (int)floorf(sp);
+    for (int h = 0; h < 2; h++) {
+        float since = 1e9f, until = 1e9f; int rl = 0, rn = 0;
+        for (int j = 0; j < n; j++) { int i = i0 - j, m = ((i % n) + n) % n; if (hand[m] == h || hand[m] == 2) { since = (sp - i) * fps; rl = hand[m] == 2 ? (h ? 5 : 2) : rib[m]; break; } }
+        for (int j = 1; j <= n; j++) { int i = i0 + j, m = ((i % n) + n) % n; if (hand[m] == h || hand[m] == 2) { until = (i - sp) * fps; rn = hand[m] == 2 ? (h ? 5 : 2) : rib[m]; break; } }
+        float hit = 0.12f, D = 4.0f, A = 3.0f; int r = 0;
+        if (since < 1e8f) {
+            hit = fmaxf(hit, expf(-since * 0.5f)); r = rl;                       /* the bounce off the bar */
+            float rg = expf(-since * 0.2f); if (rg > b->ring[rl - 1]) b->ring[rl - 1] = rg;
+            b->skull_dy += 0.6f * expf(-since * 0.45f); b->squash -= 0.02f * expf(-since * 0.5f);
+        }
+        if (until < 1e8f) {
+            if (until < D) { float v = 1 - until / D; if (v * v > hit) hit = v * v; r = rn; }       /* the blow: four frames, fastest at the end */
+            else if (until < D + A) { hit -= 0.3f * sinf(BPI * (until - D) / A); if (hit < 0.3f) r = rn; }   /* the lift before it */
+            else if (hit < 0.3f) r = rn;
+        }
+        if (h == 0) { b->hitL = hit; if (r) b->ribL = r; } else { b->hitR = hit; if (r) b->ribR = r; }
+    }
+}
+float bones_stride(const Bones *b) { return 7.5f * b->s; }
+void bones_act_walk(Bones *b, float dist, float total) {
+    Gait g;
+    gait_solve(dist, total, bones_stride(b), &g);
+    float dir = b->flip >= 0 ? 1.0f : -1.0f, s = b->s, env = g.env, d = dist > 0 ? dist : 0;
+    if (total > 0 && d > total) d = total;
+    b->x += d * dir;
+    int lead = dir > 0;                             /* the foot on the side he walks toward steps first */
+    float narrow = 3.5f * 0.6f, fl[2] = { g.fx[1] / s, g.fx[0] / s }, li[2] = { g.lift[1], g.lift[0] }, in[2] = { g.in[1], g.in[0] };
+    if (lead) { b->legR += fl[0] - narrow * dir * in[0]; b->legL += fl[1] + narrow * dir * in[1]; b->footR += 3.4f * li[0]; b->footL += 3.4f * li[1]; }
+    else      { b->legL += fl[0] + narrow * dir * in[0]; b->legR += fl[1] - narrow * dir * in[1]; b->footL += 3.4f * li[0]; b->footR += 3.4f * li[1]; }
+    float u = g.u, sw = cosf(BPI * u) * ((g.step & 1) ? 1.0f : -1.0f);
+    b->hip_dy += 1.2f * (0.5f - sinf(BPI * u)) * env + 0.5f * env;      /* he rides low, knees loose */
+    b->lean += 0.07f * dir * env;
+    b->look = bclamp(b->look + 0.7f * dir * env, -1, 1);
+    b->hitL = bmix(b->hitL, 0.45f + 0.3f * sw, env); b->hitR = bmix(b->hitR, 0.45f - 0.3f * sw, env);   /* the mallets pump like a drum major's */
+    if (b->open < env) b->open = env;
+}
+void bones_act_bob(Bones *b, float beat, float amt) {
+    float ph = beat - floorf(beat);
+    b->hip_dy += amt * (1.3f * expf(-ph * 6) - 0.4f * sinf(BPI * ph));
+    b->skull_dy += amt * 0.5f * expf(-ph * 5);
 }
 
 float nana_hand_x[2], nana_hand_y[2], nana_mouth_x, nana_mouth_y;

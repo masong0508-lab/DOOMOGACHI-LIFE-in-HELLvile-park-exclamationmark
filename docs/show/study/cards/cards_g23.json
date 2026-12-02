@@ -1,0 +1,1234 @@
+[
+ {
+  "series": "Steins;Gate",
+  "episode": 1,
+  "title": "Turning Point",
+  "year": 2011,
+  "genre_tags": [
+   "sci-fi",
+   "thriller",
+   "comedy",
+   "time travel"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Steins;Gate/%5BHorribleSubs%5D%20Steins;Gate.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Steins;Gate_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 643,
+    "what_it_does": "Very long cold open (about 10:45) in the Radio Building: the mad-scientist persona, a girl who claims to have met him already, a scream, a body, then a street emptied of people. It hooks with a murder and a wrongness before the show explains anything."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Okabe poses as a mad scientist and the avant ends on a stabbed girl and a vanished crowd, therefore the audience wants to know how any of this fits together.",
+    "After the opening song the show jumps to the lab and introduces the two lab members as a gag set, but the dead girl still hangs over the ordinary mood.",
+    "Okabe talks to a hidden enemy on a phone that is switched off, therefore his delusion is established as a running comic mask.",
+    "The lab's useless invention is a microwave that can be started from a phone, but nobody sees why it matters yet.",
+    "Daru and Mayuri keep joking over the strange news of the day, therefore the group dynamic is built while the plot waits."
+   ],
+   "midpoint_turn": "Around the middle the lab's phone-controlled microwave experiments start to produce odd results (a banana turned to gel), but the comedy stays on top and the stakes are only hinted.",
+   "b_part": [
+    "The lab members debate whether their experiments mean anything, therefore the gadget is framed as a joke that might not be one.",
+    "A date check and a mail record do not agree, but nobody understands why yet.",
+    "Okabe realizes a message he sent has gone backward in time, therefore the title promise (a time machine) lands as a small private shock."
+   ],
+   "climax": "A quiet, scientific reveal: the phone text arrived before it was sent. No fight, just evidence on a screen.",
+   "ending": "Okabe states, half to himself, that his text was sent into the past, and the story cuts to the ending song.",
+   "c_part": null,
+   "next_hook": "If texts go to the past, the girl he saw dead may be alive or may die again: the next episode puts her in the lab."
+  },
+  "protagonist": {
+   "who": "Rintaro Okabe, self-styled mad scientist (Hououin Kyouma)",
+   "want": "To be taken seriously as a mad scientist and to keep his tiny lab alive against a self-invented enemy, the Agency",
+   "obstacle": "Nobody takes him seriously; the world has just changed around him and only he seems to notice",
+   "how_the_want_is_shown": "He barks orders at an empty phone, makes his friends adopt codenames, and publicly ranks his lab members."
+  },
+  "world_rule_exposition": "Almost nothing is explained. The only rule shown is that the phone/microwave device does something odd; Kurisu's lecture is dramatized as a competition with Okabe instead of a lecture, and the real time-travel rule is withheld until the end.",
+  "tone": {
+   "comedy_devices": [
+    "chuunibyou monologues to a dead phone",
+    "codenames and ranked lab members",
+    "a running Dr Pepper gag",
+    "delusion confirmed by nothing"
+   ],
+   "dark_or_horror_devices": [
+    "a stabbing discovered by sound and then by a pool of blood",
+    "an entire street empty of people"
+   ],
+   "shift_technique": "The avant is the dark part, then the opening song resets mood; once the comedy runs the dead girl is never mentioned, so the viewer carries the dread by themselves."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Okabe says his phone can reach an Agency",
+    "payoff": "He turns out to be right in a way he did not intend: phone texts reaching the past"
+   },
+   {
+    "setup": "The avant shows Kurisu stabbed and a world that vanished",
+    "payoff": "Next episode: she is alive, which tells the viewer the date has been changed"
+   },
+   {
+    "setup": "The lab's pointless 'phone-microwave' invention",
+    "payoff": "The episode's last image proves it sends messages to the past"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening-song lyrics beginning only after about ten and a half minutes, then the ending song around 22:20; the avant's lack of music is the main contrast.",
+  "timing": {
+   "first_dialogue_s": 3.3,
+   "song_gaps": [
+    {
+     "start_s": 646,
+     "length_s": 89
+    },
+    {
+     "start_s": 1340,
+     "length_s": 73
+    }
+   ],
+   "last_dialogue_s": 1314.1,
+   "n_lines": 347,
+   "lines_per_min": 17.0,
+   "longest_silence_s": 19.3,
+   "scene_count_est": 16,
+   "how_estimated": "song lyrics are subtitled in this file, so song windows are measured; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Use a long (10 min) cold open that ends on an unexplained image (empty street) and then play the opening song as a reset.",
+   "Hide the real rule until the last 90 seconds; let the gag set (codenames, drinks) carry the middle.",
+   "End on a quiet, small piece of evidence rather than a battle."
+  ]
+ },
+ {
+  "series": "Steins;Gate",
+  "episode": 2,
+  "title": "Time Travel Paranoia",
+  "year": 2011,
+  "genre_tags": [
+   "sci-fi",
+   "thriller",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Steins;Gate/%5BHorribleSubs%5D%20Steins;Gate.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Steins;Gate_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 59,
+    "what_it_does": "A short flash with the touched-and-alive reaction to Kurisu, restating the cliffhanger so the new viewer can enter."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Okabe, still shaken to see Kurisu alive, goes to a press conference with her, therefore the two meet as rivals in public.",
+    "Kurisu humiliates his time-machine claims in a lecture, but he is too proud to give up.",
+    "He gets errands and snacks from Ruka and meets Suzuha, therefore the cast grows through everyday scenes.",
+    "A forum thread about a time traveler named Titor appears, therefore the show starts planting its conspiracy trail."
+   ],
+   "midpoint_turn": "Okabe checks the Titor claim and finds that old evidence of Titor has vanished, so the possibility that the world was edited becomes real.",
+   "b_part": [
+    "A strange woman asks about an old PC model, therefore a new quiet threat arrives.",
+    "Okabe sends a message and a banana disappears into the microwave and reappears elsewhere, but the lab can't explain it.",
+    "Kurisu walks into the lab as the experiment runs."
+   ],
+   "climax": "Kurisu stands in the lab just after the banana teleporter result, so the rival and the device are in one room.",
+   "ending": "Kurisu is named in the doorway: she is now part of the lab's story.",
+   "c_part": null,
+   "next_hook": "Kurisu now sees the device; next the show lets her inspect it."
+  },
+  "protagonist": {
+   "who": "Rintaro Okabe",
+   "want": "To confirm the world has changed around him (and keep his lab important)",
+   "obstacle": "Kurisu's science mocks him; his proofs vanish",
+   "how_the_want_is_shown": "He spends a night on Titor research, quizzes friends about what they remember, and photographs the girl without permission."
+  },
+  "world_rule_exposition": "A lecture and a forum thread: the rule 'world lines' is delivered by Okabe talking and by a rival's lecture, and by internet pages on screen. Jokes are layered over the info.",
+  "tone": {
+   "comedy_devices": [
+    "Kurisu humiliates Okabe in front of a crowd",
+    "Okabe's secret-agent speech vs. clerks",
+    "gel-banana experiment gags"
+   ],
+   "dark_or_horror_devices": [
+    "disappearing evidence that proves the past was edited",
+    "a woman asking questions with a veiled threat"
+   ],
+   "shift_technique": "Comic scenes run into one another, then a single quiet scene (the missing evidence) is inserted so the dread arrives between jokes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Titor claims a world line past",
+    "payoff": "The 2000 evidence has disappeared, so Titor is no longer a fake"
+   },
+   {
+    "setup": "Okabe ejects Kurisu's lecture",
+    "payoff": "She is in his lab by the last second"
+   },
+   {
+    "setup": "Gel banana",
+    "payoff": "Banana now appears elsewhere: teleporter hint"
+   }
+  ],
+  "sound_and_music_notes": "No lyrics for the opening or ending in this file; the dialogue is dense (about 20 lines a minute) so the music cannot be told apart.",
+  "timing": {
+   "first_dialogue_s": 12.2,
+   "song_gaps": [
+    {
+     "start_s": 71,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1328.9,
+   "n_lines": 423,
+   "lines_per_min": 20.7,
+   "longest_silence_s": 15.8,
+   "scene_count_est": 8,
+   "how_estimated": "count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Keep a short avant that only restates last week's hook so each episode can stand on its own.",
+   "Turn a lecture into a public duel so exposition has a winner and loser.",
+   "Plant the threat in one very quiet scene between jokes."
+  ]
+ },
+ {
+  "series": "Steins;Gate",
+  "episode": 3,
+  "title": "Parallel World Paranoia",
+  "year": 2011,
+  "genre_tags": [
+   "sci-fi",
+   "thriller",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Steins;Gate/%5BHorribleSubs%5D%20Steins;Gate.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Steins;Gate_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 96,
+    "what_it_does": "Lab banter picking up from the doorway scene; Kurisu enters and the group dynamic resets in a gag-heavy minute and a half."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Okabe invites Kurisu to examine the machine on the condition she joins the lab, therefore the genius is drafted.",
+    "They run the experiment again and Mayuri opens the machine at the wrong moment, therefore an electrical burst accompanies the result.",
+    "A second message gets to the past, therefore Okabe deduces it is a time machine.",
+    "Kurisu denies it and leaves, but cannot stop thinking about it."
+   ],
+   "midpoint_turn": "After Kurisu storms out in denial the topic shifts from the device to the people who would want it: a hacker idea and SERN.",
+   "b_part": [
+    "Okabe hears about the collider and micro black holes and asks Daru to hack the organisation.",
+    "Titor posts that SERN rules a dystopia in 2036, therefore the conspiracy now has an enemy and a deadline.",
+    "Daru gets into SERN's database and reads their reports."
+   ],
+   "climax": "Daru opens a report with the line that the experiment result is a dead human.",
+   "ending": "Silence, then someone says that someone died; cut.",
+   "c_part": null,
+   "next_hook": "A real conspiracy with a body count; the lab is now in danger."
+  },
+  "protagonist": {
+   "who": "Rintaro Okabe",
+   "want": "To understand what the PhoneWave is and who wants it",
+   "obstacle": "Kurisu's denial, his friends' jokes, and a hidden organisation",
+   "how_the_want_is_shown": "He tests the machine again with a controlled message and asks Daru to hack a server in the middle of a bedroom."
+  },
+  "world_rule_exposition": "Cause-and-effect experiments on screen: send message, wait, see it arrive early. The rule is shown by repeated tests and one gag diagram; the villain is introduced by a forum thread.",
+  "tone": {
+   "comedy_devices": [
+    "Kurisu vs Okabe name-calling",
+    "Daru's perverted banana line",
+    "Ruka/Mayuri gags"
+   ],
+   "dark_or_horror_devices": [
+    "a database that says a human died",
+    "a time-travel forum thread about a 2036 dystopia"
+   ],
+   "shift_technique": "The comedy is allowed to run all episode; the last 30 seconds of text on a monitor turns the same room into a threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The banana turns to gel last episode",
+    "payoff": "The experiment is repeated here and the result is explained"
+   },
+   {
+    "setup": "Titor says SERN is dangerous",
+    "payoff": "Daru finds SERN's own report with a death line"
+   },
+   {
+    "setup": "Kurisu leaving in denial",
+    "payoff": "She is still thinking about it: the later team forming"
+   }
+  ],
+  "sound_and_music_notes": "Dialogue is the densest of the three episodes (about 23 lines a minute); the ending is on a text report so audio is minimal.",
+  "timing": {
+   "first_dialogue_s": 0.8,
+   "song_gaps": [
+    {
+     "start_s": 97,
+     "length_s": 105
+    }
+   ],
+   "last_dialogue_s": 1327.7,
+   "n_lines": 468,
+   "lines_per_min": 22.9,
+   "longest_silence_s": 13.0,
+   "scene_count_est": 4,
+   "how_estimated": "count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "End on a document read aloud: a one-line piece of text that changes the story's danger level.",
+   "Prove the world rule by repeating an experiment with one change, which is visible and funny.",
+   "Let the comic cast stay comic until the final 30 seconds."
+  ]
+ },
+ {
+  "series": "Death Note",
+  "episode": 1,
+  "title": "Rebirth",
+  "year": 2006,
+  "genre_tags": [
+   "thriller",
+   "supernatural",
+   "psychological",
+   "crime"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Note/Death.Note.BD.EngSub.SRT.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Death_Note_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "There is no cold open; the opening song starts at the very top (lyrics subtitled from about 3 s), and the story begins with a title card for the Shinigami Realm."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "In the Shinigami Realm bored gods of death gamble and one drops a notebook to Earth, therefore a human will find it.",
+    "Light, a bored top student, hears news of crime and finds the notebook, therefore he reads its rules.",
+    "He thinks it is a prank and tests it on a criminal on TV, therefore a man dies exactly as written.",
+    "He tests it again with a cause of death, therefore the proof is stronger."
+   ],
+   "midpoint_turn": "After the notebook proves real, Light feels sick but refuses to stop; the tone of the episode flips from curiosity to dread.",
+   "b_part": [
+    "Light tries to get rid of it, but is pulled back, therefore he commits.",
+    "Ryuk appears and says the notebook is his; only Light can see him.",
+    "Ryuk explains the rules and says Light will not be punished.",
+    "Light explains his plan to create a new world with himself as the judge."
+   ],
+   "climax": "Light laughs and declares himself the god of a new world while Ryuk watches.",
+   "ending": "Ryuk says humans are interesting; a TO BE CONTINUED card then the ending song.",
+   "c_part": null,
+   "next_hook": "A second force: the world's police and a hidden detective will chase the killer."
+  },
+  "protagonist": {
+   "who": "Light Yagami, honor student",
+   "want": "To be needed: to use the notebook to rid the world of evil and become its god",
+   "obstacle": "Fear of being caught and of being a murderer; Ryuk's amused presence",
+   "how_the_want_is_shown": "He writes names on a notebook page, watches the TV for a result, and later explains his plan to a demon."
+  },
+  "world_rule_exposition": "Rules are printed in the notebook and read by Light; the show lets him test them on a TV broadcast, therefore the viewer learns by proof, not lecture. Ryuk then gives a few extra rules in a casual apple-eating scene.",
+  "tone": {
+   "comedy_devices": [
+    "Ryuk eating apples and bragging about it",
+    "Light's overreaction to an ordinary classroom"
+   ],
+   "dark_or_horror_devices": [
+    "a notebook that kills from a distance",
+    "a TV broadcast result that proves it",
+    "a shinigami with a smile in the corner of the room",
+    "Light's calm voice-over while he kills"
+   ],
+   "shift_technique": "Very still, deadpan staging with a cheerful monster; horror comes by Ryuk's casual manner and Light's calm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The notebook is called a prank and tested",
+    "payoff": "A man on TV dies on cue"
+   },
+   {
+    "setup": "Light says the cause can be written",
+    "payoff": "He later kills with specified time to show control"
+   },
+   {
+    "setup": "Ryuk drops the notebook for fun",
+    "payoff": "Ryuk watches Light's god speech and calls it interesting"
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays right at the top; the ending uses a slow track. Sound cues were not verified from sources; the subtitles show sparse dialogue with long silences (longest about 38 s).",
+  "timing": {
+   "first_dialogue_s": 116.1,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 113
+    },
+    {
+     "start_s": 1286,
+     "length_s": 85
+    }
+   ],
+   "last_dialogue_s": 1285.5,
+   "n_lines": 312,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 37.7,
+   "scene_count_est": 10,
+   "how_estimated": "opening song lyrics are subtitled in this file (about 3 s to the first story card at 116 s); ending song starts at 1286 s; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Prove the world rule by letting the lead run a test live and watch the result on a screen.",
+   "Give the supernatural creature the funniest lines and the calmest face.",
+   "End the episode on the lead stating a philosophy while the monster calls it interesting."
+  ]
+ },
+ {
+  "series": "Death Note",
+  "episode": 2,
+  "title": "Confrontation",
+  "year": 2006,
+  "genre_tags": [
+   "thriller",
+   "supernatural",
+   "psychological"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Note/Death.Note.BD.EngSub.SRT.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Death_Note_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No avant; the song begins at once, then a quick recap of the notebook rule and Light's declaration."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Light hides the notebook with a drawer trap, therefore nobody can steal it without a sign.",
+    "He kills criminals nightly while living a normal student life, therefore the media starts naming a killer.",
+    "Interpol meets and hears an unknown detective L will take the case, therefore a rival enters.",
+    "News shows L's name; Light is displeased because he wants the investigation to be small."
+   ],
+   "midpoint_turn": "L speaks to the police through a computer and calls the killer's bluff, so Light is not the only intelligent person any more.",
+   "b_part": [
+    "L stages a live TV broadcast with a decoy, therefore Light kills the decoy and reveals the killer can kill remotely.",
+    "L deduces from the time and location the killer is in the Kanto region, therefore a trap has worked.",
+    "Light is humiliated, therefore his goal changes from judge of crime to defeating L."
+   ],
+   "climax": "Light kills the man on TV and a second broadcast shows the killer lived nearby.",
+   "ending": "Light and L each accept the other's challenge and Ryuk says humans are interesting.",
+   "c_part": null,
+   "next_hook": "They know nothing of each other but both are hunting: a rivalry is born."
+  },
+  "protagonist": {
+   "who": "Light Yagami",
+   "want": "To hide the notebook and stay free while ruling crime",
+   "obstacle": "L, a detective who can match him",
+   "how_the_want_is_shown": "A false-bottom drawer, locking his door, and a fast reaction to the broadcast."
+  },
+  "world_rule_exposition": "L's TV trick: he sets a bait, Light acts, and the audience learns the new rule (an unnamed target, a time of day, a region) through the reveal rather than a speech.",
+  "tone": {
+   "comedy_devices": [
+    "Light's mother interrupting",
+    "Ryuk's apples and snack gags"
+   ],
+   "dark_or_horror_devices": [
+    "a live broadcast where a man dies",
+    "a computer voice of a hidden detective"
+   ],
+   "shift_technique": "Quiet scenes at home alternate with big-room Interpol scenes; the horror is the idea that someone is watching."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The drawer trap",
+    "payoff": "Used to protect the notebook in later episodes"
+   },
+   {
+    "setup": "L says he will find the killer",
+    "payoff": "He does so on TV the same episode (Kanto)"
+   },
+   {
+    "setup": "Light is a student who hides his habit",
+    "payoff": "L's trick turns that hiding into a clue"
+   }
+  ],
+  "sound_and_music_notes": "Quiet; the TV broadcast scene is a held-breath sequence with only a computer voice; the ending ties to the song.",
+  "timing": {
+   "first_dialogue_s": 86.5,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 83
+    },
+    {
+     "start_s": 1280,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1278.4,
+   "n_lines": 361,
+   "lines_per_min": 18.2,
+   "longest_silence_s": 15.3,
+   "scene_count_est": 6,
+   "how_estimated": "opening song lyrics subtitled (about 3 to 86 s); ending song from about 1280 s; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Introduce the antagonist through a screen and an artificial voice before showing a face.",
+   "Let the antagonist win the first exchange so the hero's want grows.",
+   "Turn a TV broadcast into a trap that reveals information to both sides."
+  ]
+ },
+ {
+  "series": "Death Note",
+  "episode": 3,
+  "title": "Dealings",
+  "year": 2006,
+  "genre_tags": [
+   "thriller",
+   "supernatural",
+   "psychological"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Death%20Note/Death.Note.BD.EngSub.SRT.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Death_Note_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No avant; song starts the episode, then L's voice addresses police."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "L addresses the police and asks about the time of the deaths, therefore he guesses the killer is a student.",
+    "Light, the police chief's son, learns this and decides to adapt, therefore he changes his habits.",
+    "Soichiro talks about the case at home, therefore Light has an inside source.",
+    "The police go to find the pattern in how victims were chosen."
+   ],
+   "midpoint_turn": "The police reveal that FBI agents have entered Japan to follow suspects; Light must now fear the agents and L's net.",
+   "b_part": [
+    "Light uses his father's access to read the agents' list, therefore he can plan a counter-move.",
+    "Ryuk warns that he is being followed.",
+    "Ryuk explains the shinigami eyes bargain: half his remaining life for the power to see names."
+   ],
+   "climax": "Ryuk makes the eyes offer; Light weighs it.",
+   "ending": "Light says he will not take the bargain but needs another way; cut to the ending song.",
+   "c_part": null,
+   "next_hook": "Light needs a way to find real names without the eyes and L's agents are closing."
+  },
+  "protagonist": {
+   "who": "Light Yagami",
+   "want": "Find out how much the police know and get ahead of them",
+   "obstacle": "L's logic and the arrival of FBI agents",
+   "how_the_want_is_shown": "He eavesdrops on his father, studies the case files and asks pointed questions in a calm voice."
+  },
+  "world_rule_exposition": "Ryuk explains a new rule (the eyes and lifespan) in a casual late-night scene while eating an apple, so the exposition is a bargain Light might accept.",
+  "tone": {
+   "comedy_devices": [
+    "Ryuk's snack-time rule lecture",
+    "Light's perfect-student mask at home"
+   ],
+   "dark_or_horror_devices": [
+    "a police briefing with a list of dead",
+    "a demon offering to cut his life in half"
+   ],
+   "shift_technique": "Domestic scenes (study, dinner) are cut against briefings so the viewer sees both sides of the war."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "L guesses a student",
+    "payoff": "Light changes his routine and L's list shrinks"
+   },
+   {
+    "setup": "Ryuk says the eyes cost half the lifespan",
+    "payoff": "Light's refusal sets up the later ability to track names"
+   },
+   {
+    "setup": "Light's father is the police chief",
+    "payoff": "Light uses his information"
+   }
+  ],
+  "sound_and_music_notes": "A slower episode; the longest silence is about 29 s; the ending song again follows a tense last line.",
+  "timing": {
+   "first_dialogue_s": 88.1,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 85
+    },
+    {
+     "start_s": 1280,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1277.7,
+   "n_lines": 323,
+   "lines_per_min": 16.3,
+   "longest_silence_s": 29.2,
+   "scene_count_est": 7,
+   "how_estimated": "opening song lyrics subtitled (about 3 to 88 s); ending from about 1280 s; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Make the lead's family the leak: the dinner table becomes a spy scene.",
+   "Teach a new rule as a bargain with a cost the lead must refuse or accept.",
+   "Alternate briefing rooms and homes so the audience tracks both sides."
+  ]
+ },
+ {
+  "series": "Cowboy Bebop",
+  "episode": 1,
+  "title": "Asteroid Blues",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "noir",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cowboy%20Bebop/Cowboy%20Bebop.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Cowboy_Bebop_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 50,
+    "what_it_does": "Title card then a kitchen scene on the ship with a fake-meat meal; it shows the team's poverty and rhythm before any plot. (The title card and the music window are uncertain in this subtitle timing.)"
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Spike and Jet are broke and eating a meal with no meat, therefore they chase a bounty.",
+    "They go to a colony where the target is wanted for stealing a combat drug, therefore the world is dangerous.",
+    "Asimov and his girlfriend are ambushed at a bar and he escapes by using the drug, therefore he is a threat.",
+    "Spike meets the girlfriend and tells her he is a bounty hunter, therefore the plan is exposed.",
+    "Asimov nearly kills Spike but the girlfriend stops him."
+   ],
+   "midpoint_turn": "Spike steals the drug vial, so he is now a player in the deal not only a hunter.",
+   "b_part": [
+    "Spike confronts Asimov with the vial at a staged deal, therefore the syndicate attacks.",
+    "Asimov and Katerina flee in a ship with Spike chasing.",
+    "Asimov takes more drugs, therefore he commits to a suicidal run at a police blockade.",
+    "Katerina shoots Asimov, therefore the chase ends with a death rather than a capture."
+   ],
+   "climax": "Asimov's ship is destroyed by police cruisers as Spike nears it.",
+   "ending": "Spike pulls away; a sudden quiet follows the explosion.",
+   "c_part": null,
+   "next_hook": "None: it is a stand-alone entry with the crew still broke."
+  },
+  "protagonist": {
+   "who": "Spike Spiegel, bounty hunter",
+   "want": "Money for food, then Asimov's bounty",
+   "obstacle": "A bounty who is stronger on drugs and a syndicate",
+   "how_the_want_is_shown": "Spike eats poorly, picks fights in a bar and steals the vial."
+  },
+  "world_rule_exposition": "The bounty system and the colony tolls are shown by ship-tollbooth lines and a bar, with no narrator; Jet explains the target's crime in a few lines over a meal.",
+  "tone": {
+   "comedy_devices": [
+    "a meat-less meal repeated at the end",
+    "tollbooth and bureaucratic gags",
+    "Spike's laid-back put-downs"
+   ],
+   "dark_or_horror_devices": [
+    "a drug that turns a man into a killer",
+    "a girlfriend who must shoot her lover",
+    "the quiet after the explosion"
+   ],
+   "shift_technique": "Dry food gags open and close the episode, so the middle's tragedy is framed by a joke the viewer notices only at the end."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The same meal is cooked at the start",
+    "payoff": "It returns at the end, so the death sits between two ordinary meals"
+   },
+   {
+    "setup": "Spike takes the vial",
+    "payoff": "It gives him leverage and later the chase"
+   },
+   {
+    "setup": "Asimov uses the drug to fight his way out of the bar",
+    "payoff": "He takes it again for the last run and Katerina ends him herself"
+   }
+  ],
+  "sound_and_music_notes": "Jazz and blues cues (reliable memory); the final shot is quiet after an explosion; subtitle timing here has no clear song window, so treat start as uncertain.",
+  "timing": {
+   "first_dialogue_s": 0.0,
+   "song_gaps": [
+    {
+     "start_s": 369,
+     "length_s": 65
+    }
+   ],
+   "last_dialogue_s": 1198.0,
+   "n_lines": 205,
+   "lines_per_min": 10.8,
+   "longest_silence_s": 45.4,
+   "scene_count_est": 32,
+   "how_estimated": "subtitle file starts with the title card at 0 s; one gap of 65 s at 369 s is not necessarily a song; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Open and close on the same small domestic gag so the tragedy in the middle is framed.",
+   "End a chase on an unresolved quiet shot instead of a victory.",
+   "Teach the world through a tollbooth gag, not a narrator."
+  ]
+ },
+ {
+  "series": "Cowboy Bebop",
+  "episode": 2,
+  "title": "Stray Dog Strut",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "comedy",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cowboy%20Bebop/Cowboy%20Bebop.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Cowboy_Bebop_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 26,
+    "what_it_does": "A very short chase in which Spike names the target (Hakim); gets the premise in 26 seconds."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Spike and Jet go to Mars after a bounty named Hakim, therefore the plot is a hunt.",
+    "Hakim has changed his face by surgery, therefore Spike must find the target by its stolen item.",
+    "Hakim's briefcase is stolen at a bar and Spike confronts the wrong man, therefore a mistaken identity gag opens.",
+    "The case contains a corgi, therefore the stakes are comically small."
+   ],
+   "midpoint_turn": "The dog escapes and everyone chases it, so the show shifts from a hunt for a man to a hunt for a dog.",
+   "b_part": [
+    "Jet puts a tracker on the dog, therefore Spike walks it as bait.",
+    "The scientists use a dog whistle and the dog runs, therefore all dogs in the city chase the truck.",
+    "Hakim steals a car and grabs the dog, therefore the chase goes onto the highway.",
+    "Spike lets Hakim go to save the dog."
+   ],
+   "climax": "A bridge crash that lands both pursuers on a police station roof, with the dog safe in Spike's ship.",
+   "ending": "Jet names the dog Ein and decides to keep it, over Spike's complaints.",
+   "c_part": null,
+   "next_hook": "A dog joins the crew (a permanent change)."
+  },
+  "protagonist": {
+   "who": "Spike Spiegel",
+   "want": "Collect Hakim's bounty",
+   "obstacle": "A dog, a disguise and angry scientists",
+   "how_the_want_is_shown": "He follows the briefcase, holds the wrong man at gunpoint and then reluctantly walks a dog."
+  },
+  "world_rule_exposition": "The Big Shot TV show opens and closes the episode: a host talks to bounty hunters and reads out the case, so the bounty system and the crowd of hunters are taught by a TV parody.",
+  "tone": {
+   "comedy_devices": [
+    "Spike holding a man at gunpoint over a corgi",
+    "all dogs in town chasing a truck",
+    "a TV host repeating the same address at both ends"
+   ],
+   "dark_or_horror_devices": [
+    "a genetic experiment on an animal",
+    "an illegal lab"
+   ],
+   "shift_technique": "The darkest idea (animal experimentation) is told as a joke about an overly smart dog."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Big Shot host says the system is a free-for-all",
+    "payoff": "The same address closes the episode with the bounty gone"
+   },
+   {
+    "setup": "Spike dislikes pets",
+    "payoff": "Jet keeps the dog"
+   },
+   {
+    "setup": "Tracking collar",
+    "payoff": "It is used for a chase that ends with the dog freed"
+   }
+  ],
+  "sound_and_music_notes": "Jazz action cue on the chase; a dog whistle is a running audio gag; a TV-host voice acts as bookend.",
+  "timing": {
+   "first_dialogue_s": 11.8,
+   "song_gaps": [
+    {
+     "start_s": 26,
+     "length_s": 89
+    }
+   ],
+   "last_dialogue_s": 1258.1,
+   "n_lines": 264,
+   "lines_per_min": 13.5,
+   "longest_silence_s": 48.9,
+   "scene_count_est": 23,
+   "how_estimated": "first 26 s is the avant, then a measured 89 s gap before the next line (song); scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Use a 26-second avant that only shows the premise's central image, then cut to the song.",
+   "Bookend with a fake TV show that repeats the same address to deliver the world rule twice.",
+   "Let the hero lose the bounty but gain a new crew member."
+  ]
+ },
+ {
+  "series": "Cowboy Bebop",
+  "episode": 3,
+  "title": "Honky Tonk Women",
+  "year": 1998,
+  "genre_tags": [
+   "space western",
+   "caper",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cowboy%20Bebop/Cowboy%20Bebop.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Cowboy_Bebop_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "First subtitle at 37 s; no clear song window in this timing, so the structure of the opening is unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The crew goes to a casino to make money, therefore Spike is told to stay quiet.",
+    "Spike mixes two chips by accident and one holds a hidden microchip, therefore the dealer targets him.",
+    "Faye, a fugitive in debt, is captured by Jet and Spike but escapes the dog's watch.",
+    "They lose a ship and the woman, therefore the bounty is gone."
+   ],
+   "midpoint_turn": "A double-cross at the casino table: the chip is a fake, so the plan to sell it fails.",
+   "b_part": [
+    "Jet takes Faye to the Bebop, therefore the team meets its third regular.",
+    "Faye argues she did not run and wants a hand untied.",
+    "The talk turns to a rumor about a program and its programmer, therefore Faye's past is hinted.",
+    "A cash stake is built up and then lost, therefore the crew ends with nothing."
+   ],
+   "climax": "A shutter-closing shootout in the casino ends with Faye escaping and the money gone.",
+   "ending": "The crew counts what is left and says they must build up again from square one.",
+   "c_part": null,
+   "next_hook": "Faye is out in the world, to return."
+  },
+  "protagonist": {
+   "who": "Faye Valentine (introduced) and Spike",
+   "want": "Money for Faye's debt, money for Spike and Jet",
+   "obstacle": "Casino rules, a double-cross and each other",
+   "how_the_want_is_shown": "Faye hustles a game of cards, Spike plays it cool at the table."
+  },
+  "world_rule_exposition": "Casino rules are taught by a dealer's patter and a rigged game; the bounty-to-cash exchange is taught by Jet scolding Spike.",
+  "tone": {
+   "comedy_devices": [
+    "tied-up Faye talking too much",
+    "Ein watching and failing",
+    "money gags: win then lose all"
+   ],
+   "dark_or_horror_devices": [
+    "a hidden killer at a table",
+    "a death threat in a casino"
+   ],
+   "shift_technique": "A comic caper that ends on a flat financial zero rather than a body count."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Spike must not win too much",
+    "payoff": "He wins and the room targets him"
+   },
+   {
+    "setup": "The chip that matters",
+    "payoff": "It is fake"
+   },
+   {
+    "setup": "Faye has debts",
+    "payoff": "She flees; the debt remains"
+   }
+  ],
+  "sound_and_music_notes": "Jazz and swing in casino; no reliable window for the songs in this file.",
+  "timing": {
+   "first_dialogue_s": 37.0,
+   "song_gaps": [],
+   "last_dialogue_s": 1254.2,
+   "n_lines": 221,
+   "lines_per_min": 10.6,
+   "longest_silence_s": 48.3,
+   "scene_count_est": 28,
+   "how_estimated": "no song gap above 60 s in this file; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Introduce a new regular as a chase target who escapes at the end, making her a returning wild card.",
+   "End on a financial reset to zero, so the episode's win/lose ledger is clear.",
+   "Use a rigged-game scene to teach the cast's skills in one setting."
+  ]
+ },
+ {
+  "series": "Samurai Champloo",
+  "episode": 1,
+  "title": "Tempestuous Temperaments",
+  "year": 2004,
+  "genre_tags": [
+   "period action",
+   "comedy",
+   "hip-hop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Samurai%20Champloo/01.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Samurai_Champloo_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The opening song takes the first ~100 s; the first line afterwards is an execution announcement for the two leads, which looks like a flash-forward teaser (inferred from the order of the lines and the summary)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A waitress spills tea on a magistrate's son, therefore he threatens her.",
+    "Mugen offers to kill the entourage for a meal, therefore the leads meet through a trade.",
+    "Jin kills guards who were executing a peasant, therefore a second swordsman is introduced as principled.",
+    "Mugen and Jin clash and wreck the teahouse, therefore Fuu loses her job."
+   ],
+   "midpoint_turn": "Fuu decides to quit and search for the sunflower samurai; Mugen and Jin are arrested, so the three are bound by a shared problem.",
+   "b_part": [
+    "The two are sentenced to death and chained.",
+    "Fuu saves them with fireworks, therefore she owes them nothing and they owe her.",
+    "They want to restart their duel.",
+    "Fuu stops them with a coin toss."
+   ],
+   "climax": "The coin lands on tails: they postpone the duel and help Fuu.",
+   "ending": "The guards chase them out of town; Fuu shouts a victory line.",
+   "c_part": null,
+   "next_hook": "The sunflower samurai search; Mugen and Jin must not kill each other."
+  },
+  "protagonist": {
+   "who": "Fuu, a teahouse girl",
+   "want": "Find a samurai who smells of sunflowers",
+   "obstacle": "She is a nobody with no protection",
+   "how_the_want_is_shown": "She quits her job, bombs a castle with fireworks and tosses a coin to bind two killers."
+  },
+  "world_rule_exposition": "No exposition: the class system (magistrate, guards, ronin) is shown by who gets executed; the leads' styles are shown by their first fights.",
+  "tone": {
+   "comedy_devices": [
+    "Mugen trades a kill for food",
+    "Fuu's shrill commands",
+    "the coin toss"
+   ],
+   "dark_or_horror_devices": [
+    "an execution announcement",
+    "a peasant killed"
+   ],
+   "shift_technique": "Quick tonal swerves in a single fight scene, with hip-hop cues and sudden still frames."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The teaser says the two will be executed",
+    "payoff": "They are sentenced in the middle, then rescued"
+   },
+   {
+    "setup": "Fuu has a quest",
+    "payoff": "She wins the coin toss to start it"
+   },
+   {
+    "setup": "Mugen and Jin want to duel",
+    "payoff": "The coin toss delays it"
+   }
+  ],
+  "sound_and_music_notes": "Hip-hop beats and scratching (reliable memory); opening song has no subtitled lyrics.",
+  "timing": {
+   "first_dialogue_s": 101.0,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 100
+    }
+   ],
+   "last_dialogue_s": 1284.3,
+   "n_lines": 282,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 32.5,
+   "scene_count_est": 19,
+   "how_estimated": "first ~100 s is the opening song; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Put a flash-forward of the worst moment right after the opening song, then rewind.",
+   "Let a coin toss decide the episode's central tension.",
+   "Introduce each hero by one fight that shows their style."
+  ]
+ },
+ {
+  "series": "Samurai Champloo",
+  "episode": 2,
+  "title": "Redeye Reprisal",
+  "year": 2004,
+  "genre_tags": [
+   "period action",
+   "comedy",
+   "hip-hop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Samurai%20Champloo/02.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Samurai_Champloo_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No avant; the song occupies about the first 108 s, then the leads arrive in a village."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The three are broke and hear of an ogre, therefore Mugen offers to kill it for a fee.",
+    "The innkeeper is killed by the 'ogre', therefore the trap is sprung.",
+    "Ryujiro, who lost an arm to Mugen, has set the trap, therefore the revenge plot is revealed.",
+    "Fuu is captured as bait."
+   ],
+   "midpoint_turn": "Mugen is poisoned by a seductive woman, so the hero is weak when the fight arrives.",
+   "b_part": [
+    "Fuu befriends Oniwakamaru in captivity, therefore he is a sympathetic monster.",
+    "He is baited into fighting Mugen anyway.",
+    "Ryujiro tries to kill Fuu and the ogre kills him out of gratitude.",
+    "Mugen kills Oniwakamaru despite Fuu's protest."
+   ],
+   "climax": "Mugen kills the ogre as Fuu shouts at him to stop.",
+   "ending": "A quiet farewell: the assassin leaves because his client died.",
+   "c_part": null,
+   "next_hook": "Fuu's anger at Mugen sets friction going."
+  },
+  "protagonist": {
+   "who": "Mugen",
+   "want": "Money for food and rooms",
+   "obstacle": "A trap by a past enemy and a poisoned body",
+   "how_the_want_is_shown": "He accepts a monster-slaying job for a meal and goes into a mountain pass alone."
+  },
+  "world_rule_exposition": "The village gossip and a rumor; no direct explanation. The ogre's appearance is its own explanation of how outcasts are treated.",
+  "tone": {
+   "comedy_devices": [
+    "Mugen's crude lines",
+    "Fuu's gift-wrapped complaints"
+   ],
+   "dark_or_horror_devices": [
+    "a monster who was abused all his life",
+    "a killing the audience regrets"
+   ],
+   "shift_technique": "A funny trap plot turns into a sad monster story, then a cold kill, with no music cue to soften it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ogre rumor",
+    "payoff": "It is a trap built by Ryujiro"
+   },
+   {
+    "setup": "Fuu befriends the ogre",
+    "payoff": "He kills his master for her"
+   },
+   {
+    "setup": "Mugen's poison",
+    "payoff": "He fights weakened and wins anyway"
+   }
+  ],
+  "sound_and_music_notes": "Hip-hop and lo-fi cues (memory); the death scene is quieter than the rest.",
+  "timing": {
+   "first_dialogue_s": 109.4,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 108
+    }
+   ],
+   "last_dialogue_s": 1240.5,
+   "n_lines": 210,
+   "lines_per_min": 11.1,
+   "longest_silence_s": 20.3,
+   "scene_count_est": 23,
+   "how_estimated": "song occupies about the first 108 s; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Make the monster the most sympathetic character and let the hero kill it anyway.",
+   "Put the hero's weakness (poison) in the second act so the fight has a cost.",
+   "End on an assassin leaving, not a victory."
+  ]
+ },
+ {
+  "series": "Samurai Champloo",
+  "episode": 3,
+  "title": "Hellhounds for Hire (Part 1)",
+  "year": 2004,
+  "genre_tags": [
+   "period action",
+   "comedy",
+   "hip-hop"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Samurai%20Champloo/03.srt",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Samurai_Champloo_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No avant; song ~96 s then a split-road scene where the heroes part."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Mugen and Jin abandon Fuu at a fork, therefore the party splits.",
+    "The three end up in the same town with two rival yakuza gangs, therefore they take opposite sides.",
+    "Mugen is hired as bodyguard to a boss and clashes with another bodyguard, therefore he gets a rival.",
+    "Jin becomes sword-for-hire to the other gang's heir."
+   ],
+   "midpoint_turn": "Fuu is captured and taken to a brothel to pay a debt, so the party's separation has a cost.",
+   "b_part": [
+    "Jin and Mugen meet again when each guards a different side.",
+    "A rescue plan into the other gang's territory is set up.",
+    "A fight begins, but Fuu interrupts it.",
+    "Jin and Sousuke escape with flash bombs."
+   ],
+   "climax": "Mugen and Jin face off for the first time as employees of opposed gangs, interrupted by Fuu.",
+   "ending": "Jin and Sousuke flee, Nagatomi declines to chase, and the story is left unresolved.",
+   "c_part": null,
+   "next_hook": "Part 2: the rescue of Osuzu and a gang war."
+  },
+  "protagonist": {
+   "who": "Mugen and Jin",
+   "want": "Money and independence",
+   "obstacle": "Each other and gang politics",
+   "how_the_want_is_shown": "They take rival jobs for pay."
+  },
+  "world_rule_exposition": "A gang-war map is explained by two talk scenes where a boss explains territory; the leads learn it as employees.",
+  "tone": {
+   "comedy_devices": [
+    "Mugen vs a rival bodyguard",
+    "a broken vase and bill gag"
+   ],
+   "dark_or_horror_devices": [
+    "a young woman held to pay her father's debt (kept off-screen)"
+   ],
+   "shift_technique": "A comic hiring montage becomes a scene about debt and coercion, and the show chooses to keep the harm unseen."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The party splits at the fork",
+    "payoff": "They end up in the same town on opposite sides"
+   },
+   {
+    "setup": "Fuu is captured",
+    "payoff": "Her capture connects both gangs"
+   },
+   {
+    "setup": "Mugen annoys the existing bodyguard",
+    "payoff": "That bodyguard later quits the boss"
+   }
+  ],
+  "sound_and_music_notes": "Hip-hop; the fight uses a held pause (memory).",
+  "timing": {
+   "first_dialogue_s": 96.9,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1289.1,
+   "n_lines": 315,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 20.8,
+   "scene_count_est": 12,
+   "how_estimated": "song ~96 s; scene count: count of silences of 8 s or more between consecutive subtitle lines inside the story windows, plus one per window; crude, because fast dialogue hides cuts"
+  },
+  "borrowable": [
+   "Split the leads in the first minute so the third act can pay it off with their reunion.",
+   "Use a two-parter: end Part 1 on an interrupted duel.",
+   "Keep abuse off-screen and show only its price (a debt)."
+  ]
+ }
+]

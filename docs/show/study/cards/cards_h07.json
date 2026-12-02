@@ -1,0 +1,1311 @@
+[
+ {
+  "series": "Land of the Lustrous",
+  "episode": 1,
+  "title": "(working label) Phosphophyllite gets a job",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "sci-fi",
+   "gem people",
+   "action",
+   "drama",
+   "dark comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Houseki%20no%20Kuni/%5BPAS%5D%20Houseki%20no%20Kuni%20%5BWEB%20720p%20E-AC-3%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=Land_of_the_Lustrous",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the first line is a morning chore at 23 s; the opening song is held back and plays AFTER the story."
+   },
+   "op_position": "at_end",
+   "a_part": [
+    "Phos hides from the Master's summons because every job he has tried was a failure, therefore a lookout pair tells him to go, and he arrives rehearsing a brave face.",
+    "The lookouts spot a Lunarian attack in the sky and brush it off as small, but the first volley does not stop it, therefore the Master is forced to defend the shore while Phos watches helplessly.",
+    "Phos asks to fight and is told he is too fragile to try, so the Master hands him a job he finds beneath him: write the encyclopedia of the land.",
+    "Phos stalls with a blank page and a sulk, therefore a friend reassembles a broken comrade in front of him, which teaches the audience that these bodies can be put back together and what breaking costs.",
+    "Phos tries to trade jobs with his only friend and the stunt backfires, therefore he is stuck with the book and goes looking for someone who knows things nobody uses."
+   ],
+   "midpoint_turn": "Everyone Phos asks points him at the lonely night watchman Cinnabar, and the doctor adds a warning that his poison erases what it touches. Phos turns the warning into a plan: use Cinnabar as a free assistant to win glory.",
+   "b_part": [
+    "Phos goes to the cliff at twilight and finds Cinnabar leaking poison and begging not to be seen, therefore the invisible threat turns into a person.",
+    "A Lunarian strikes and Phos is put at risk, but the watchman who is supposed to be feared is the one who saves him.",
+    "Phos is left with poisoned spots, therefore the doctor chips them away and he loses a little of himself, so the bill for the adventure is shown on his body.",
+    "The Master explains why Cinnabar is kept at night: his touch ruins everything, so the village could find no use for him.",
+    "Phos returns and wins a few real observations for the book, but Cinnabar refuses to follow him, so the first discovery comes with a rejection."
+   ],
+   "climax": "Cinnabar's poison and the Lunarian threat meet Phos in the dark, and the person everyone fears chooses to protect the weakest one.",
+   "ending": "Cinnabar alone with Phos's ugly handwritten notes, admitting under his breath that he wants Phos to stay.",
+   "c_part": "The opening song plays as a full 80 s sequence after the story (lyric styles run from about 1330 s to 1410 s); there is no ending song in these subtitles.",
+   "next_hook": "Phos and Cinnabar now share a secret, and a Lunarian threat has already been seen in the sky."
+  },
+  "protagonist": {
+   "who": "Phos, a brittle mint-green gem who is the weakest of 28",
+   "want": "to be given a cool fighting job and the respect that comes with it",
+   "obstacle": "hardness three and a half, clumsiness, and a Master who thinks he would shatter on the first hit",
+   "how_the_want_is_shown": "He grins into a mirror to prepare his first impression, begs to fight, then tries to swap the work onto a friend."
+  },
+  "world_rule_exposition": "The Master states the stakes in one plain speech (28 left, hunters from the moon, who fights and who watches); a friend then reassembles a broken comrade while explaining inclusions in two lines, so the rule is taught by a repair that happens on screen during an argument about something else.",
+  "tone": {
+   "comedy_devices": [
+    "vain protagonist undercut by every colleague",
+    "sarcastic nicknames (Master Scholar)",
+    "slapstick with fragile bodies",
+    "friends who refuse his help"
+   ],
+   "dark_or_horror_devices": [
+    "body breakage treated as routine",
+    "memory loss from chipping",
+    "a worker exiled to the night because his touch ruins things"
+   ],
+   "shift_technique": "A joke about a swapped job lands, then one flat line states a permanent loss (memories chipped, a friend isolated) and the scene is allowed to sit before the next joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The Master says only someone stronger than him could fight.",
+    "payoff": "Phos takes a non-fighting job to get to fighting, and the job is what leads him to the one person who fights for him."
+   },
+   {
+    "setup": "A doctor warns that poison erases memories and light.",
+    "payoff": "Phos is poisoned and chipped, and the cost is shown on his body."
+   },
+   {
+    "setup": "Phos asks again and again for a friend and is told no one likes him.",
+    "payoff": "Cinnabar, the person Phos treats as a tool, is the one who ends by saying he does not want him to go."
+   }
+  ],
+  "sound_and_music_notes": "The opening song is placed after the story rather than before it (subs show lyric lines at the very end); the episode runs with almost no gaps in dialogue (16 lines per minute) except a long wordless stretch around the poison fight.",
+  "timing": {
+   "first_dialogue_s": 23.3,
+   "song_gaps": [
+    {
+     "start_s": 1330,
+     "length_s": 80
+    }
+   ],
+   "last_dialogue_s": 1329.5,
+   "n_lines": 346,
+   "lines_per_min": 15.9,
+   "longest_silence_s": 57.2,
+   "scene_count_est": 14,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Hold the title song until after the first story so the pilot can start on the worldview and the character, not on branding.",
+   "Introduce the world rule through a repair that happens mid-argument, not a lecture.",
+   "Make the 'scary monster' a lonely worker, so the dread of the world becomes a person the hero can befriend in one scene."
+  ]
+ },
+ {
+  "series": "Land of the Lustrous",
+  "episode": 2,
+  "title": "(working label) Diamond and Bortz",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "sci-fi",
+   "gem people",
+   "drama",
+   "dark comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Houseki%20no%20Kuni/%5BPAS%5D%20Houseki%20no%20Kuni%20%5BWEB%20720p%20E-AC-3%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=Land_of_the_Lustrous",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 43,
+    "what_it_does": "A short narration of how the gem people came to be (six moons, life crushed in the sea and turned into crystal), told over images before any character speaks."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Phos has no idea for the encyclopedia and is told by the Master that patience is the only method, therefore he goes around begging others for ideas.",
+    "The Master tests Phos's hardness against a top-class stone to prove how low he ranks, so Phos leaves hurt and keeps asking.",
+    "Diamond tells him to try things he does not normally do, which Phos treats as useless, so Diamond blames himself and says he is not useful either.",
+    "Phos finds out Diamond's partner Bortz is missing, therefore he follows the trail to a training spot.",
+    "Bortz is seen fighting a creature while Diamond watches and is hurt, so the 'strongest pair' look has a crack."
+   ],
+   "midpoint_turn": "Diamond explains that Bortz is the one true diamond, a flawless crystal that cannot be chipped, and admits that he loves Bortz and wishes he did not exist. The episode turns from the encyclopedia to the two diamonds.",
+   "b_part": [
+    "Phos tries to turn their problem into book research and is scolded by Bortz, therefore the three are caught in a fight about who protects whom.",
+    "A giant object falls from the Lunarians and the fighters rush to cover, while Phos is told to stay behind and feels helpless.",
+    "The Master gives Phos a flattering errand to examine the object so that he will not be underfoot.",
+    "Phos obeys with a swagger, steps on the thing, and starts melting."
+   ],
+   "climax": "The object eats Phos's leg while everyone else is busy fighting elsewhere.",
+   "ending": "Phos trapped and dissolving, calling out for the watchman who always left him the night before.",
+   "c_part": "Ending song, about 88 s (lyric lines at 1331 s to 1419 s).",
+   "next_hook": "Phos is dissolving in an unknown creature, with nobody knowing where he is."
+  },
+  "protagonist": {
+   "who": "Phos",
+   "want": "a good idea for the encyclopedia that earns a fighter's job",
+   "obstacle": "no ideas, and the people he asks are tied up in their own problems",
+   "how_the_want_is_shown": "He walks the village asking for help, tests his own body, and pesters Diamond until Diamond opens up."
+  },
+  "world_rule_exposition": "Hardness is taught by a physical test (the Master taps two stones and the sound differs), then by an argument between two diamonds about who is truly diamond; the rule is shown as status and shame, not as a table.",
+  "tone": {
+   "comedy_devices": [
+    "Phos's brazen begging",
+    "Master's drily cruel hardness test",
+    "Diamond's polite self-deprecation"
+   ],
+   "dark_or_horror_devices": [
+    "two lovers trapped in unequal strength",
+    "an unknown organism that dissolves a leg",
+    "the Master asleep when it matters"
+   ],
+   "shift_technique": "A gentle conversation about a friendship slides into a confession of resentment, then a cut to a calm joke; the final threat arrives in the same calm voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Diamond says to try things you do not normally do.",
+    "payoff": "Phos does something he normally would not, volunteers for a scholar's job, and walks into the trap."
+   },
+   {
+    "setup": "The Master puts Phos at the bottom of a hardness test.",
+    "payoff": "Phos hears he is the weakest and chases a way to prove otherwise, which is why he steps forward."
+   },
+   {
+    "setup": "Master naps through the alarm.",
+    "payoff": "Nobody with authority is there when Phos dissolves."
+   }
+  ],
+  "sound_and_music_notes": "The avant is narration only; the opening song starts at 43 s and runs about 100 s. Dialogue density stays high (about 15 lines per minute).",
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [
+    {
+     "start_s": 42.8,
+     "length_s": 102.5
+    },
+    {
+     "start_s": 1331,
+     "length_s": 88
+    }
+   ],
+   "last_dialogue_s": 1298.9,
+   "n_lines": 306,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 58.4,
+   "scene_count_est": 12,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Spend the pre-title 40 seconds on a world-origin voiceover, then cut straight to a character problem after the song.",
+   "Let two secondary characters carry the emotional midpoint while the protagonist listens.",
+   "End the episode on the physical danger just starting, not finished."
+  ]
+ },
+ {
+  "series": "Land of the Lustrous",
+  "episode": 3,
+  "title": "(working label) The snail in the pond",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "sci-fi",
+   "gem people",
+   "dark comedy",
+   "body horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Houseki%20no%20Kuni/%5BPAS%5D%20Houseki%20no%20Kuni%20%5BWEB%20720p%20E-AC-3%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=Land_of_the_Lustrous",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 39,
+    "what_it_does": "Picks up straight after the last episode's cliffhanger: the others search the pond for Phos while someone calls him a brat, and a shout identifies the missing one."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The others search the pond for Phos and find only an empty shell, so they argue about what to do.",
+    "A diamond jokes that Phos was swallowed by a giant snail the Lunarians dropped, and the joke is literal, therefore nobody dares break the shell.",
+    "The doctor says animals rot when they break, so the rescue has to be gentle.",
+    "Dia insists he will fix this, therefore he starts nursing the shell and asking everyone for help.",
+    "The Master is still asleep, so the group must decide alone."
+   ],
+   "midpoint_turn": "The cast splits on whether to bring the snail's inhabitant back: several say the quiet version is better, so the title character's own friends say out loud that they would not miss him.",
+   "b_part": [
+    "Dia keeps insisting the shell be saved, therefore an argument breaks out about whether Phos is worth the trouble.",
+    "Someone points out that snails on this shore are white, so the mint-colored part must be Phos, and a plan to carve it out appears.",
+    "The cast hauls the shell up from the pond together.",
+    "The shell is opened and Phos is back, and the first thing he does is complain about being treated as food."
+   ],
+   "climax": "The shell is lifted out and opened, and Phos is restored.",
+   "ending": "Phos back at his old self, shouting about being treated as food, with the others rolling their eyes.",
+   "c_part": "Ending song (lyrics at 1331 s to 1419 s).",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Phos (mostly absent) and Dia, who keeps trying",
+   "want": "to turn Phos back to normal",
+   "obstacle": "everyone else would rather keep the quiet snail",
+   "how_the_want_is_shown": "Dia stays at the shell, pleads with the others, and carries the work of finding the cure."
+  },
+  "world_rule_exposition": "No new lecture: the rule that bodies can be put back together is reused as a puzzle, and the doctor states a related rule (animals rot when broken) in one line before the group tests it.",
+  "tone": {
+   "comedy_devices": [
+    "a protagonist literally replaced by a snail",
+    "deadpan chorus who prefers the silent one",
+    "bickering diamonds"
+   ],
+   "dark_or_horror_devices": [
+    "a person eaten and replaced",
+    "the whole community agreeing he is better gone"
+   ],
+   "shift_technique": "The comedy of 'a snail instead of Phos' is kept up until one character admits what she actually feels, then the tone drops and returns to jokes in the next line."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A diamond jokes Phos was swallowed by a snail.",
+    "payoff": "The joke is correct."
+   },
+   {
+    "setup": "Everyone says Phos is easier to bear when quiet.",
+    "payoff": "The restored Phos is as loud as ever and nobody seems to mind."
+   },
+   {
+    "setup": "Dia's earlier advice (try something you do not normally do) is named as the cause.",
+    "payoff": "Dia takes responsibility and drives the rescue."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts at 39 s (about 106 s). Dialogue is looser than ep 1 and 2 (about 14 lines per minute) with several 35 to 57 s quiet stretches around the shell.",
+  "timing": {
+   "first_dialogue_s": 21.3,
+   "song_gaps": [
+    {
+     "start_s": 37.0,
+     "length_s": 106.6
+    },
+    {
+     "start_s": 1331,
+     "length_s": 88
+    }
+   ],
+   "last_dialogue_s": 1325.2,
+   "n_lines": 277,
+   "lines_per_min": 13.9,
+   "longest_silence_s": 57.5,
+   "scene_count_est": 12,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Pick up the cliffhanger in the very first lines so the audience is not asked to remember.",
+   "Use a literal reading of a joke as the monster.",
+   "Make a rescue plot reveal how the cast feels about the lead."
+  ]
+ },
+ {
+  "series": "To Your Eternity",
+  "episode": 1,
+  "title": "The Last One",
+  "year": 2021,
+  "genre_tags": [
+   "fantasy",
+   "drama",
+   "survival",
+   "tragedy",
+   "immortal"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Fumetsu%20no%20Anata%20e/Fumetsu%20no%20Anata%20e%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=List_of_To_Your_Eternity_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 283,
+    "what_it_does": "A narrator explains in simple present-tense sentences how an orb became a rock, a plant, and then a wolf, so the premise (an object that copies what dies near it) is taught before any human appears."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The orb copies a dead wolf and the narration says it died six times, therefore the audience sees this thing can come back.",
+    "The wolf form walks to a house where a boy lives alone with only memories of a pack, and he takes it for his missing wolf.",
+    "The boy talks to the wolf as if it were Joaan and tells of the five years since the others left for a paradise, therefore the audience learns what he wants.",
+    "He decides to leave the house and bring the wolf, therefore the journey starts with a promise of fruit.",
+    "The two walk north through snow and the boy's cheer holds until a storm and a cut make food short."
+   ],
+   "midpoint_turn": "At about 16:00 the boy realises the wolf has never answered him and he has been talking to himself, so the cheerful trip becomes a funeral march (a title card falls at 4:43, at the end of the narrated avant).",
+   "b_part": [
+    "The boy apologises and says he wants to go home, but the road is too long.",
+    "The wolf, who cannot speak, stays beside him and tries to feed him, therefore the thing learns what a hungry person looks like.",
+    "The boy gives up his place in the snow and asks to be remembered, and dies.",
+    "The wolf takes his shape and the camera shows no ceremony, only the form changing.",
+    "Later, in the boy's body, it walks on and says things the boy would have said."
+   ],
+   "climax": "The boy dying in the snow asks the thing to remember him.",
+   "ending": "The thing standing up in the boy's body to continue toward paradise.",
+   "c_part": "Ending song from about 1377 s for about 93 s, then a 21 s next-episode preview (a girl named March in a forest).",
+   "next_hook": "Preview narration names a girl in a great forest whose dream of being a grown-up is about to come to an end."
+  },
+  "protagonist": {
+   "who": "the boy (human lead of this episode) and the orb that becomes the wolf",
+   "want": "to reach the paradise where the others went, and to keep his companion alive",
+   "obstacle": "snow, distance and a companion who cannot answer",
+   "how_the_want_is_shown": "He talks to the wolf constantly, packs, marches and stubbornly refuses to turn back even after being hurt."
+  },
+  "world_rule_exposition": "A calm narrator teaches the rule (the thing copies what it touches and returns after dying) in the first five minutes over plain visuals; the human parts then show the rule by action: it copies a wolf and then a boy.",
+  "tone": {
+   "comedy_devices": [
+    "the boy's chatter and bossy small jokes to the wolf",
+    "a cheerful one-sided conversation"
+   ],
+   "dark_or_horror_devices": [
+    "a protagonist who is talking to a corpse or a copy",
+    "cold and hunger",
+    "a death shown without music or comment"
+   ],
+   "shift_technique": "The tone moves by letting the boy's cheerful one-way chat continue unchanged while the facts around him get worse, then one line (he realises nobody is answering) breaks it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boy mentions the others who left for paradise five years ago.",
+    "payoff": "His whole trip is an attempt to join them, and it ends before he arrives."
+   },
+   {
+    "setup": "The narrator says the thing died six times and grew quicker each time.",
+    "payoff": "Its first successful action as a wolf is to stay and care for the boy."
+   },
+   {
+    "setup": "The boy keeps asking Joaan to answer.",
+    "payoff": "When he finally sees the wolf cannot, the silence is what hurts most."
+   }
+  ],
+  "sound_and_music_notes": "Opening song skipped: the episode shows a title card at 283 s and goes straight on. The ending song runs after the last line at 1377 s; the story spends long stretches (60 to 86 s) with no dialogue at 869 s and 1222 s, which are the death sequences.",
+  "timing": {
+   "first_dialogue_s": 5.8,
+   "song_gaps": [
+    {
+     "start_s": 869.2,
+     "length_s": 61.0
+    },
+    {
+     "start_s": 1222.3,
+     "length_s": 86.2
+    },
+    {
+     "start_s": 1377.0,
+     "length_s": 93.6
+    }
+   ],
+   "last_dialogue_s": 1493.4,
+   "n_lines": 236,
+   "lines_per_min": 11.4,
+   "longest_silence_s": 43.1,
+   "scene_count_est": 9,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Teach the premise in a calm narrated avant of under five minutes, then put the first human beat after the title card.",
+   "Use a one-sided cheerful conversation to carry 15 minutes, then break it with a single realisation.",
+   "Run long wordless stretches (60 to 90 s) for the most important deaths."
+  ]
+ },
+ {
+  "series": "To Your Eternity",
+  "episode": 2,
+  "title": "A Rambunctious Girl",
+  "year": 2021,
+  "genre_tags": [
+   "fantasy",
+   "drama",
+   "survival",
+   "tragedy",
+   "immortal"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Fumetsu%20no%20Anata%20e/Fumetsu%20no%20Anata%20e%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=List_of_To_Your_Eternity_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 122,
+    "what_it_does": "Narration recaps that the thing walks, dies and copies, and that each death teaches it more; then a short scene sets up that it must learn from people."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The boy-shaped thing is found by a village girl, March, who talks without waiting for answers.",
+    "March's family is cheerful and loud, therefore the audience sees what a home is like.",
+    "March asks her mother when she will be a grown-up and is told about bed-wetting, so the question has a funny answer that will matter later.",
+    "An official gathers the village children and picks March for a great honor.",
+    "The honor is to be a sacrifice to a bear god, therefore the cheer turns to dread."
+   ],
+   "midpoint_turn": "A title card arrives at 347 s, and the real turn is at 8:42 when the village announces March will be killed; her mother's smile freezes and her father says nothing.",
+   "b_part": [
+    "March shouts that she does not want to die and demands to grow up, therefore her parents have to give her a last meal and a charm.",
+    "The guard assigned to watch her promises that she will not run, and March slips away anyway.",
+    "She finds the immortal thing and takes it with her, saying it cannot die.",
+    "The guard tracks her and a deal is struck with a bribe of fruit.",
+    "March feeds and names the thing and shows it how to say thank you."
+   ],
+   "climax": "March runs and finds the stranger who cannot die, and she decides to bring him with her.",
+   "ending": "March asks the thing to be her protector while he trails after her.",
+   "c_part": "Ending song from about 1380 s for about 91 s, then a preview.",
+   "next_hook": "Preview says the two interact little by little and the guard pursues March."
+  },
+  "protagonist": {
+   "who": "March (a child) with the immortal thing as a silent partner",
+   "want": "to become a grown-up before she is sacrificed",
+   "obstacle": "the village's tradition and her own age",
+   "how_the_want_is_shown": "She keeps measuring herself against adult chores and refuses to be treated like a child."
+  },
+  "world_rule_exposition": "The village custom is spelled out in a public announcement where each child is called by name, so the rule arrives through a ceremony the audience watches with March.",
+  "tone": {
+   "comedy_devices": [
+    "a loud child",
+    "a family arguing about bed-wetting",
+    "a guard who will not be fooled"
+   ],
+   "dark_or_horror_devices": [
+    "a sacrificial rite stated plainly",
+    "parents who cannot stop it"
+   ],
+   "shift_technique": "The warm family comedy of the first half is the setup; the same family voices are used for the farewell, so the cheer becomes the hurt."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "March asks when she will be a grown-up and is told to stop wetting the bed.",
+    "payoff": "She later rejects the rule that makes her a sacrifice and insists on her own adulthood."
+   },
+   {
+    "setup": "The narrator says the thing is learning from people.",
+    "payoff": "It learns to say thank you from March."
+   },
+   {
+    "setup": "A fruit is offered to the thing as a reward.",
+    "payoff": "A fruit buys the guard's silence."
+   }
+  ],
+  "sound_and_music_notes": "Opening song begins about 122 s and runs about 93 s. A title card appears at about 347 s, after a long A-part.",
+  "timing": {
+   "first_dialogue_s": 6.3,
+   "song_gaps": [
+    {
+     "start_s": 122.4,
+     "length_s": 93.1
+    },
+    {
+     "start_s": 1099.6,
+     "length_s": 62.4
+    },
+    {
+     "start_s": 1379.7,
+     "length_s": 90.7
+    }
+   ],
+   "last_dialogue_s": 1493.8,
+   "n_lines": 250,
+   "lines_per_min": 12.1,
+   "longest_silence_s": 46.3,
+   "scene_count_est": 11,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Open the human story with a loud, cheerful family so the announcement of death hits harder.",
+   "Introduce the world's rule in a public ceremony the characters attend.",
+   "Hide the immortal lead behind a talkative partner so the lead can stay silent."
+  ]
+ },
+ {
+  "series": "To Your Eternity",
+  "episode": 3,
+  "title": "A Small Evolution",
+  "year": 2021,
+  "genre_tags": [
+   "fantasy",
+   "drama",
+   "survival",
+   "tragedy",
+   "immortal"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Fumetsu%20no%20Anata%20e/Fumetsu%20no%20Anata%20e%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=List_of_To_Your_Eternity_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 158,
+    "what_it_does": "Narration (the voice of an unseen creator) recaps light, sound and sadness as the things the thing has learned, then shows March's sacrifice and her lesson on saying thank you."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "March names the thing Fu and teaches it small habits, therefore a bond starts.",
+    "The guard Hayase is looking for March, so the pair keep moving.",
+    "They meet other people on the road who ask about the stranger, and March lies for him.",
+    "A threat appears and Fu protects March in a way a human could not.",
+    "March and her dog Parona are eventually caught by Hayase."
+   ],
+   "midpoint_turn": "Four on-screen title cards in about 90 seconds (about 794 s to 880 s) turn March's refusal to grow up into a stated choice, and the episode flips from escape to trial.",
+   "b_part": [
+    "March is told that the choice is hers.",
+    "The guards come back with a threat to everyone, therefore March offers herself.",
+    "Fu intervenes, and a bear-like creature appears, so the legend is real.",
+    "March says all of them should live."
+   ],
+   "climax": "March says they will all live, children, bear and all, in the face of the sacrifice.",
+   "ending": "The creature eating, with March calling out to it.",
+   "c_part": "Ending song from about 1379 s, then a preview naming a large vessel.",
+   "next_hook": "Preview: Parona and March escape death but are captured by Hayase, whose plan involves unravelling immortality."
+  },
+  "protagonist": {
+   "who": "March, with Fu (the immortal) as her silent companion",
+   "want": "to stay alive and choose when she grows up",
+   "obstacle": "Hayase, the village's law, and the bear god",
+   "how_the_want_is_shown": "She runs, refuses to give in, and speaks for everyone, including the creature."
+  },
+  "world_rule_exposition": "The village's law is repeated via the guard's rule (no men near her, her schedule) and the bear is shown to be real in a scene instead of a speech.",
+  "tone": {
+   "comedy_devices": [
+    "March's name-giving to the thing",
+    "family jokes",
+    "slapstick escapes"
+   ],
+   "dark_or_horror_devices": [
+    "a bear god",
+    "a death rite",
+    "a child ready to die"
+   ],
+   "shift_technique": "Four title cards in a row break the rhythm and turn the child's vow into an on-screen decision."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "March is told the choice of when to grow up is hers.",
+    "payoff": "At the climax she picks life."
+   },
+   {
+    "setup": "The thing learns to say thank you.",
+    "payoff": "Its first act of care is for March."
+   },
+   {
+    "setup": "The Oniguma is only a legend to some of the guards.",
+    "payoff": "It appears and eats."
+   }
+  ],
+  "sound_and_music_notes": "Songs: opening at about 158 s for 91 s; extra long wordless stretches at 341 s, 447 s and 791 s; ending from about 1379 s. The four stacked title cards read as one sung phrase.",
+  "timing": {
+   "first_dialogue_s": 8.4,
+   "song_gaps": [
+    {
+     "start_s": 157.7,
+     "length_s": 91.2
+    },
+    {
+     "start_s": 341.4,
+     "length_s": 62.7
+    },
+    {
+     "start_s": 447.8,
+     "length_s": 61.4
+    },
+    {
+     "start_s": 791.5,
+     "length_s": 97.6
+    },
+    {
+     "start_s": 1102.4,
+     "length_s": 108.4
+    },
+    {
+     "start_s": 1378.9,
+     "length_s": 91.6
+    }
+   ],
+   "last_dialogue_s": 1494.1,
+   "n_lines": 166,
+   "lines_per_min": 10.2,
+   "longest_silence_s": 51.7,
+   "scene_count_est": 12,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Stack several on-screen title cards in a row to make a vow feel like an event.",
+   "Let the antagonist be a law-follower who is polite and reasonable, so the threat is the rule, not the man.",
+   "Recap with narration in the avant, so the next story can start at full speed."
+  ]
+ },
+ {
+  "series": "Sonny Boy",
+  "episode": 1,
+  "title": "(working label) The drifting class",
+  "year": 2021,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "school",
+   "mystery",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sonny%20Boy/Sonny%20Boy%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The episode opens on a date card and a quiet conversation about a game that ran out of balls; there is no cold open before a title song (no song gap appears in the subtitles)."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Two students are playing in the dark and a girl asks whether the boy is bored, therefore the audience meets Nagara through his flat answers.",
+    "Someone says the powers will test them and a student tries to set up rules, therefore a school group chat called Drifting Class appears.",
+    "The class leader announces the new rules of 'This World' and a leader is appointed, so the authority is established as a joke.",
+    "Anyone who breaks a rule is given a penalty (a pi-calculating punishment is mentioned), therefore the rules start to bite.",
+    "Nagara refuses to read the chat and is told he will be penalized."
+   ],
+   "midpoint_turn": "A penalty is applied to a classmate who objects, which shows the rules are real; the tone moves from teen banter to a system that punishes.",
+   "b_part": [
+    "The group reviews the darkness and asks if the school is sinking, so the world is mapped by questions.",
+    "A third-year warns a student about the group's plan and a teacher suggests the student come and talk.",
+    "A student plays baseball against the rules and is shouted at, therefore the rule-making leader gets a no-confidence vote.",
+    "The leader is voted out by a majority, but still insists on his authority.",
+    "A voice tells them they can no longer go back to the world they came from."
+   ],
+   "climax": "The vote to remove the class leader and the line that nobody can return.",
+   "ending": "Nagara and a girl talk about flowers (a dandelion) while a bird is seen, then one of them asks what that girl is doing.",
+   "c_part": "Credits after the last line at about 1353 s (no song gap in the subs).",
+   "next_hook": "A girl is doing something unexplained at the end."
+  },
+  "protagonist": {
+   "who": "Nagara, a sleepy, detached high-school boy",
+   "want": "to be left alone and find out what is really going on, not to join the rule-making",
+   "obstacle": "classmates who turn the disaster into a school-club with a leader and penalties",
+   "how_the_want_is_shown": "He ignores the chat, walks off while the leader is talking, and asks the one question about the light in the sky."
+  },
+  "world_rule_exposition": "The rule that the school is adrift is stated in a group chat message read aloud, and each new rule is a joke on a school notice (penalty for breaking a school supply), so the world's logic arrives as bureaucracy.",
+  "tone": {
+   "comedy_devices": [
+    "school-club bureaucracy",
+    "penalty jokes",
+    "a group chat",
+    "deadpan one-liners"
+   ],
+   "dark_or_horror_devices": [
+    "a penalty that physically punishes",
+    "the loss of the real world",
+    "a blank dark void outside"
+   ],
+   "shift_technique": "The jokes are told in a school voice and the same voice delivers the penalty, so cute turns to threat without a change of music."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A group chat invitation says everyone is part of Drifting Class.",
+    "payoff": "The same chat is used to push penalties and later to vote the leader out."
+   },
+   {
+    "setup": "Nagara is asked repeatedly to read the chat.",
+    "payoff": "He is the first to be penalized for not doing so."
+   },
+   {
+    "setup": "A student says something shining in the sky is a sign.",
+    "payoff": "The class loses all connection with the old world."
+   }
+  ],
+  "sound_and_music_notes": "No song gap shows in the English subtitles (the first line is at 17 s and lines run at about 17 per minute to 1353 s), so the structure has no sung opening in this release. The longest quiet is about 31 s.",
+  "timing": {
+   "first_dialogue_s": 17.0,
+   "song_gaps": [],
+   "last_dialogue_s": 1353.3,
+   "n_lines": 395,
+   "lines_per_min": 17.7,
+   "longest_silence_s": 30.9,
+   "scene_count_est": 16,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Run a school bureaucracy joke (rules, penalties, votes) as the disaster's first symptom.",
+   "Keep dialogue dense (about 17 lines per minute) so a silent void feels bigger.",
+   "End on a small curious image, not on a plot answer."
+  ]
+ },
+ {
+  "series": "Sonny Boy",
+  "episode": 2,
+  "title": "(working label) Hateno Island",
+  "year": 2021,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "school",
+   "mystery",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sonny%20Boy/Sonny%20Boy%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 36,
+    "what_it_does": "A small scene of the two leads cooking a dinner caught on the island, with a joke about a body that heals, before any title."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The class has been on a new island for a month, sending an SOS that gets no answer, so they treat it as a survival project.",
+    "Nagara scouts the coast and finds only open ocean, therefore the group knows the island is closed.",
+    "A student theorises the school's gateways are the way back, so the hunt for gateways becomes the plan.",
+    "A student council election is held and the winner gets a large majority.",
+    "Things the class brings home keep burning, therefore the class starts to look for a culprit."
+   ],
+   "midpoint_turn": "A flyer claims the election was rigged and a girl, Mizuho, is blamed, so the show turns from survival to a hunt for a culprit.",
+   "b_part": [
+    "Mizuho is accused of leaving animals to die and given until noon to apologise.",
+    "Her cat Tora is found stuck in the woods, so the accusers lose their ground.",
+    "A classmate admits a toy was made with a power and is the source of one burn.",
+    "The group learns that anything taken from the island without payment burns up.",
+    "A classmate proposes an electronic cash system for the island."
+   ],
+   "climax": "The accusation collapses when the cat is found.",
+   "ending": "A girl states that her power is called Compass and that the way home is a far pinpoint.",
+   "c_part": "Credits after the last line at about 1387 s.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Nagara",
+   "want": "to find a way home",
+   "obstacle": "classmates who persecute a scapegoat and hide the clue",
+   "how_the_want_is_shown": "He scouts the coast, asks about the gateways, and questions the blame."
+  },
+  "world_rule_exposition": "A student explains the island's rule by a thought experiment (things from the island can be used but not brought back), so the rule is an argument.",
+  "tone": {
+   "comedy_devices": [
+    "mock election",
+    "student council speeches",
+    "a cat"
+   ],
+   "dark_or_horror_devices": [
+    "a witch hunt",
+    "an unseen fire",
+    "a child's power used to kill"
+   ],
+   "shift_technique": "Student-council comedy is allowed to run until an accusation turns it into a witch hunt."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Things keep burning.",
+    "payoff": "The cause is the island's rule that unpaid goods burn."
+   },
+   {
+    "setup": "Mizuho is the group's scapegoat.",
+    "payoff": "Her cat clears her."
+   },
+   {
+    "setup": "A light is seen far away.",
+    "payoff": "A girl's power called Compass is shown to point to it."
+   }
+  ],
+  "sound_and_music_notes": "No song gap in the subs; one 24 s quiet is the longest. The final line states the power's name.",
+  "timing": {
+   "first_dialogue_s": 35.9,
+   "song_gaps": [],
+   "last_dialogue_s": 1387.7,
+   "n_lines": 366,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 24.0,
+   "scene_count_est": 14,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Reveal the hero's power in the very last line.",
+   "Use a witch hunt to carry the world rule.",
+   "Start with a small domestic scene."
+  ]
+ },
+ {
+  "series": "Sonny Boy",
+  "episode": 3,
+  "title": "(working label) The power list",
+  "year": 2021,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "school",
+   "mystery",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sonny%20Boy/Sonny%20Boy%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 8,
+    "what_it_does": "Starts mid-action with a complaint about a place and a group; very short."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The class goes through a new portal and one group nearly dies, so the others praise Asakaze.",
+    "Nagara finds the day's gateway again, therefore the others call it coincidence.",
+    "The class cannot get nearer to the light the girl's Compass points at, so they doubt it exists.",
+    "A missing classmate returns changed, so the class fears a sickness.",
+    "The class lists everyone's powers, including joke and 'no power' entries."
+   ],
+   "midpoint_turn": "Someone is found playing a game alone and refuses to leave, so the class sees what a lonely power looks like.",
+   "b_part": [
+    "A group tries to coax out recluses and fails.",
+    "A girl's talk of money and favours suggests she is using the group.",
+    "A student is told his investigation is not working.",
+    "Nagara and the others compare notes and realise the gates share a pattern.",
+    "They find a Class Journal."
+   ],
+   "climax": "The group works out that the portals are the product of a single power: leaping into new worlds.",
+   "ending": "One student asks who the 'savior' could be.",
+   "c_part": "Credits after about 1387 s.",
+   "next_hook": "A savior may be among them."
+  },
+  "protagonist": {
+   "who": "Nagara",
+   "want": "to find the way out and understand how the gates work",
+   "obstacle": "the class's habit of shaming the quiet",
+   "how_the_want_is_shown": "He keeps finding the gates and asks questions nobody else does."
+  },
+  "world_rule_exposition": "A written list of powers gives the world's rules in a joke format.",
+  "tone": {
+   "comedy_devices": [
+    "power lists",
+    "absurd power names",
+    "deadpan"
+   ],
+   "dark_or_horror_devices": [
+    "a missing student who comes back like a zombie",
+    "isolation"
+   ],
+   "shift_technique": "A joke list turns into an indictment of who is on it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A missing student returns.",
+    "payoff": "He is shown as a symptom of the portals."
+   },
+   {
+    "setup": "A power list is begun.",
+    "payoff": "It reveals who is left out."
+   },
+   {
+    "setup": "A journal is mentioned.",
+    "payoff": "It is the source of the portals."
+   }
+  ],
+  "sound_and_music_notes": "No song gap in the subs; a 45 s quiet is the longest.",
+  "timing": {
+   "first_dialogue_s": 7.8,
+   "song_gaps": [],
+   "last_dialogue_s": 1386.6,
+   "n_lines": 387,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 44.5,
+   "scene_count_est": 14,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Make a funny list the vehicle for a character's loneliness.",
+   "End on a title-card document.",
+   "Use short avants of under ten seconds."
+  ]
+ },
+ {
+  "series": "Kaiba",
+  "episode": 1,
+  "title": "The Name Is Warp",
+  "year": 2008,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "adventure",
+   "dystopia",
+   "dark fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kaiba/%5BF-B_Ureshii%5D_Kaiba_%5B1-5%2C9%2C11-12%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 260,
+    "what_it_does": "A wordless first 150 s (the lead wakes in an unknown place with no memory and a hole in his chest) and then the first spoken scenes, so the audience learns the world by being as lost as he is."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The lead wakes with a hole in his chest and no memory, therefore he walks into an unfamiliar room where a stranger addresses him as brother.",
+    "He is a body that other people are using, so each person he meets seems to know him as someone else.",
+    "A family scene shows siblings quarrelling over a food roll, therefore the lead sees that bodies are shared among relatives.",
+    "A grandfather boasts of an old adventure and a bureaucrat explains that the system must delete a few people.",
+    "The lead sees that unclaimed memory chips cannot be erased, so the audience learns the world runs on memory chips."
+   ],
+   "midpoint_turn": "The opening song plays only after the lead has met several people (260 s to 337 s); the turn is at about 14:12, when someone explains that clouds separate the worlds and he must be hunted for his body.",
+   "b_part": [
+    "A collector hunts him for his body, therefore the lead runs.",
+    "A local called Popo-san helps him and brings him to a Papillon Master who explains the danger.",
+    "The lead is given a new name, Warp, and told he will be carried as luggage.",
+    "A guard at the gate is tricked.",
+    "The lead escapes across a barrier."
+   ],
+   "climax": "Warp is carried through the gate while the collector closes in.",
+   "ending": "Warp saying his name to a man who threatens him, and refusing to be messed with.",
+   "c_part": "Ending song from about 1345 s for about 90 s with a title card, then a short next-time card.",
+   "next_hook": "Next-time card names the next episode 'Stowaways'."
+  },
+  "protagonist": {
+   "who": "Kaiba, soon named Warp, a memoryless man in a borrowed body",
+   "want": "to find out who he was and stay alive",
+   "obstacle": "hunters who want his body and a world that treats bodies as property",
+   "how_the_want_is_shown": "He asks every stranger about the hole in his chest and runs from the first man who calls him prey."
+  },
+  "world_rule_exposition": "The rule (memories live in chips, bodies are bought and sold) is taught by a bureaucrat's speech about deleting people and a family argument over whose body is whose, so each rule is a scene in a house or an office, not a lecture to the hero.",
+  "tone": {
+   "comedy_devices": [
+    "family squabbles over a meat roll",
+    "a grandfather's boastful story",
+    "cartoon proportions"
+   ],
+   "dark_or_horror_devices": [
+    "bodies bought and sold",
+    "a hole through the lead's chest",
+    "a memory-erasing bureaucracy"
+   ],
+   "shift_technique": "A bright, rounded drawing style is kept on throughout, so dark facts arrive in the same cheerful voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The lead has a hole in his chest.",
+    "payoff": "It is noticed by strangers and later by the next episodes' friends."
+   },
+   {
+    "setup": "A bureaucrat says some people must be deleted.",
+    "payoff": "The lead is among the ones who cannot be deleted without his chip."
+   },
+   {
+    "setup": "A stranger names him Warp.",
+    "payoff": "He uses the name to refuse the collector at the end."
+   }
+  ],
+  "sound_and_music_notes": "Dialogue is sparse in the first 150 s (first line at 152 s); the opening song begins at about 260 s and lasts 77 s; ending song about 90 s from 1345 s.",
+  "timing": {
+   "first_dialogue_s": 151.8,
+   "song_gaps": [
+    {
+     "start_s": 260.2,
+     "length_s": 76.6
+    },
+    {
+     "start_s": 1344.9,
+     "length_s": 90.0
+    }
+   ],
+   "last_dialogue_s": 1439.9,
+   "n_lines": 247,
+   "lines_per_min": 13.2,
+   "longest_silence_s": 34.6,
+   "scene_count_est": 12,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Open with 2.5 minutes of no dialogue and let the lead's confusion be the hook.",
+   "Place the title song after the first scene so the audience has a reason to care before the credits.",
+   "Teach the rule in family and office scenes."
+  ]
+ },
+ {
+  "series": "Kaiba",
+  "episode": 2,
+  "title": "Stowaways",
+  "year": 2008,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "adventure",
+   "dystopia",
+   "dark fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kaiba/%5BF-B_Ureshii%5D_Kaiba_%5B1-5%2C9%2C11-12%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 29,
+    "what_it_does": "A caption restates the premise: in this world a body may die but the memory lives on, and the lead is travelling in another body with no memories."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The lead boards a ship in secret and meets a woman named Butter, therefore they have to share cover.",
+    "The stowaways cannot afford tickets and joke about it.",
+    "The group eats together and builds a bond.",
+    "A sheriff nearly catches them, therefore they hide.",
+    "A news item about protests against the government explains why the guards are nervous."
+   ],
+   "midpoint_turn": "A ship official finds the stowaways and says stowaways will be executed, so the voyage shifts from trick to trial.",
+   "b_part": [
+    "The official offers to spare just one person, so the group turns on each other.",
+    "Butter is threatened and the others argue over who should be shot instead.",
+    "A chip-less person is as good as dead, so treatment becomes the question.",
+    "A scene of bodies melting or dilating is shown.",
+    "A homicide is reported and the lead is blamed."
+   ],
+   "climax": "The official sentences the stowaways and the treatment scene runs at the same time.",
+   "ending": "The lead calls for Butter at the end and gets no answer.",
+   "c_part": "Ending song from about 1340 s for about 95 s; a title card 'Where's Butter?' and then next-time.",
+   "next_hook": "Next-time card names 'Chroniko's Boots'."
+  },
+  "protagonist": {
+   "who": "Kaiba (Warp)",
+   "want": "to find his memories",
+   "obstacle": "a ship that will execute stowaways",
+   "how_the_want_is_shown": "He keeps travelling and asks for help from strangers."
+  },
+  "world_rule_exposition": "The memory-chip rule is applied as a bureaucratic test (no chip, no treatment) at the climax.",
+  "tone": {
+   "comedy_devices": [
+    "a flirty stowaway",
+    "sing-song dialogue",
+    "absurd bath scenes"
+   ],
+   "dark_or_horror_devices": [
+    "execution",
+    "melting bodies",
+    "a chip-less death"
+   ],
+   "shift_technique": "A flirtatious warm scene is followed by a cut to the sentence of death."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A woman says do not fall in love with her.",
+    "payoff": "The group bond makes her loss land."
+   },
+   {
+    "setup": "A character says that without a chip you are as good as dead.",
+    "payoff": "The same rule is applied to her."
+   },
+   {
+    "setup": "Protest news is shown.",
+    "payoff": "The guard's nerves explain the harsh sentence."
+   }
+  ],
+  "sound_and_music_notes": "Opening song from about 29 s to 125 s; a 67 s wordless stretch at 1214 s; ending from 1340 s.",
+  "timing": {
+   "first_dialogue_s": 7.0,
+   "song_gaps": [
+    {
+     "start_s": 29.1,
+     "length_s": 95.5
+    },
+    {
+     "start_s": 1213.8,
+     "length_s": 66.8
+    },
+    {
+     "start_s": 1340.4,
+     "length_s": 94.5
+    }
+   ],
+   "last_dialogue_s": 1434.0,
+   "n_lines": 269,
+   "lines_per_min": 13.6,
+   "longest_silence_s": 54.3,
+   "scene_count_est": 10,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Introduce a guest character and kill the audience's trust in a safe ship in one act.",
+   "Open with a recap caption of one sentence.",
+   "End on a name call with no answer."
+  ]
+ },
+ {
+  "series": "Kaiba",
+  "episode": 3,
+  "title": "Chroniko's Boots",
+  "year": 2008,
+  "genre_tags": [
+   "sci-fi",
+   "surreal",
+   "adventure",
+   "dystopia",
+   "dark fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kaiba/%5BF-B_Ureshii%5D_Kaiba_%5B1-5%2C9%2C11-12%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 30,
+    "what_it_does": "A caption poses the questions (what are memories, souls) and restates that the lead travels in another body with no memories."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A security guard hunts stowaways and calls the lead's friend; the lead arrives at an airport.",
+    "A friendly stranger, Chroniko, sees the hole in the lead's chest and asks if it hurts.",
+    "Chroniko says it is the last day she will use her body and explains that she sells painful memories for money.",
+    "She says her brothers need money and will buy her body back later.",
+    "The lead is invited to stay and share a meal."
+   ],
+   "midpoint_turn": "A shop sells a pair of boots that Chroniko's family gave her; the sale is done and the lead realizes they were for her body, not for show.",
+   "b_part": [
+    "The family celebrates and eats well.",
+    "A reveal shows her memory has been edited so she will not feel loss.",
+    "A criminal tries to steal the product and attacks.",
+    "The lead is told people were after his body.",
+    "A neighbour offers to take him to another planet."
+   ],
+   "climax": "The thieves demand the product at Chroniko's house on the hill.",
+   "ending": "A cry of 'Sister!' as the family realises what has happened.",
+   "c_part": "Wordless coda and ending song (a 123 s gap from 1311 s), then next-time.",
+   "next_hook": "Next-time card names 'The Crone's Memory Room'."
+  },
+  "protagonist": {
+   "who": "Kaiba",
+   "want": "to understand how memory trade works and find a place to belong",
+   "obstacle": "a seller who gives up her memory willingly",
+   "how_the_want_is_shown": "He asks about the hole and listens."
+  },
+  "world_rule_exposition": "A character states her own deal in one friendly speech (sell memories, lose the body) while serving tea.",
+  "tone": {
+   "comedy_devices": [
+    "a children's-book family",
+    "food scenes",
+    "mild banter"
+   ],
+   "dark_or_horror_devices": [
+    "body sale",
+    "memory editing",
+    "a family that does not know what it lost"
+   ],
+   "shift_technique": "A warm kitchen scene is the framing for a horror (memory edit)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Chroniko says she will lose her body but not die.",
+    "payoff": "Her family sees it as an exchange and still lives with it."
+   },
+   {
+    "setup": "A pair of boots is shown as a gift.",
+    "payoff": "The boots are the product everyone wants."
+   },
+   {
+    "setup": "The hole in the lead's chest is asked about.",
+    "payoff": "A neighbour says his body was wanted."
+   }
+  ],
+  "sound_and_music_notes": "Opening song after about 30 s; wordless gaps at 783 s (65 s) and 1208 s (98 s); ending 1311 s to 1434 s.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 29.9,
+     "length_s": 104.2
+    },
+    {
+     "start_s": 782.8,
+     "length_s": 65.1
+    },
+    {
+     "start_s": 1207.7,
+     "length_s": 98.2
+    },
+    {
+     "start_s": 1311.4,
+     "length_s": 123.5
+    }
+   ],
+   "last_dialogue_s": 1434.0,
+   "n_lines": 184,
+   "lines_per_min": 10.5,
+   "longest_silence_s": 57.6,
+   "scene_count_est": 10,
+   "how_estimated": "counted jumps in the subtitle timeline where the speaker group and topic change (rough, +/-3); song gaps in this list are every dialogue gap over 60 s, songs plus wordless sequences Card note: beats are inferred from subtitles only (no picture), so plot attributions are approximate."
+  },
+  "borrowable": [
+   "Tell an episode about a single guest and keep the lead as a witness.",
+   "Use food scenes to anchor the rule.",
+   "End on an unfinished word."
+  ]
+ }
+]

@@ -1,0 +1,1220 @@
+[
+ {
+  "series": "Spy x Family",
+  "episode": 1,
+  "title": "Operation Strix",
+  "year": 2022,
+  "genre_tags": [
+   "spy",
+   "family comedy",
+   "action",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSPY+x+FAMILY+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 75,
+    "what_it_does": "A cold open of a finished spy mission (a diplomat saved, a bomb-rigged car, a fake-moustache gag) shows the hero is superb at his job and gives the world-rule narration in the first minute and a half."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Twilight finishes the mission, therefore the show has proved his skill before any family exists.",
+    "His handler gives a new job that needs a family within a week, therefore he must shop for a child and a wife.",
+    "He picks a clever-looking orphan (Anya) after she solves a crossword, but she is secretly a telepath who reads his mind and plays along.",
+    "He tries to be a father and fails at the basics (food, tears, rules), therefore he doubts the whole plan and nearly returns her.",
+    "Anya spies on him, finds the spy gear and uses her mind-reading to help, therefore she proves her value by accident."
+   ],
+   "midpoint_turn": "The ordinary-parent comedy turns into an action chase: terrorists take Anya by mistake and the father has to choose between mission and child.",
+   "b_part": [
+    "Anya leaves a trail for him by reading the kidnappers, therefore he can find the hideout.",
+    "He fights through the building while keeping her safe and hiding his power from her.",
+    "He is cornered, a trap pins him, and the girl he is trying to protect is in the room.",
+    "Anya pulls him through with a warning only a mind-reader could give, therefore the first real father-daughter beat lands."
+   ],
+   "climax": "The father defeats the enemy cell with the child watching, and she sees he came for her, not for the mission.",
+   "ending": "Father and daughter walk home; a small hand holds his, the quiet beat after the fight.",
+   "c_part": "After a short silent ending song, a mailed invitation to the school interview sets the next problem.",
+   "next_hook": "A letter arrives: the school wants a three-person interview, so he needs a mother."
+  },
+  "protagonist": {
+   "who": "Twilight (as Loid Forger), a master spy",
+   "want": "A made-up family fast, to reach a target at an elite school.",
+   "obstacle": "He cannot read children, and the daughter he picks reads him.",
+   "how_the_want_is_shown": "He shops an orphanage like a mission, signs paperwork, buys peanuts to stop a crying child, and plans interrogations."
+  },
+  "world_rule_exposition": "A deadpan narrator spells out the cold war and the mission in the cold open; the family rule (he must look normal) is then taught by gags where he stands out doing normal things.",
+  "tone": {
+   "comedy_devices": [
+    "dramatic irony (only the child hears his thoughts)",
+    "spy competence versus parenting incompetence",
+    "thought bubbles and big-face reaction shots",
+    "a running peanut gag"
+   ],
+   "dark_or_horror_devices": [
+    "a car bomb and a kidnap chase",
+    "a spy who has lost everyone and tells it flatly"
+   ],
+   "shift_technique": "The camera stays on the cute child while the adult plot goes dangerous, then the child's POV breaks the tension with a joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The child solves the crossword quickly.",
+    "payoff": "Her mind-reading is the real reason, and later it saves the father in the fight."
+   },
+   {
+    "setup": "The minister's wig gag in the cold open.",
+    "payoff": "The same wig drives the next mission and a laugh while the father is under pressure."
+   },
+   {
+    "setup": "He cannot turn himself into a child.",
+    "payoff": "He needs her and she needs him, so the fake family becomes real by the last scene."
+   },
+   {
+    "setup": "Peanuts bought to stop her crying.",
+    "payoff": "Peanuts are her ask as thanks and a running token of love."
+   }
+  ],
+  "sound_and_music_notes": "No opening song in this cut; the episode runs straight from the cold open and the subtitles show an ending-song silence of about 59 s plus a post-ending hook. Source supports only the placement; music details from knowledge are not used.",
+  "borrowable": [
+   "Open on a finished, impressive set-piece so the audience trusts the lead, then state the premise in the same minute as a narrated aside.",
+   "Let the comedy come from the contrast between what an expert is good at and what the new situation asks of him.",
+   "End the middle on the first moment the two leads act as one team, and put the next problem in a short stinger after the ending song."
+  ],
+  "timing": {
+   "first_dialogue_s": 4.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1451.7,
+   "n_lines": 425,
+   "lines_per_min": 17.6,
+   "longest_silence_s": 59.0,
+   "scene_count_est": 9,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. Opening song is not visible in the subtitle gaps (the aired episode appears to skip it); the ending song silence is 59 s, just under the 60 s cut."
+  }
+ },
+ {
+  "series": "Spy x Family",
+  "episode": 2,
+  "title": "Secure a Wife",
+  "year": 2022,
+  "genre_tags": [
+   "spy",
+   "family comedy",
+   "action",
+   "romantic comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSPY+x+FAMILY+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 4,
+    "what_it_does": "Only a credit card; the opening song starts at once."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Loid needs a mother for the school interview and the handler has no agent to play her, therefore he looks for a real woman.",
+    "At city hall coworkers tease Yor for being unmarried, therefore she is pushed to bring a date to a party.",
+    "Her brother Yuri asks if she is seeing anyone and she lies, therefore the lie has a deadline.",
+    "A night-time job shows she is an assassin, so the audience knows what neither lead knows.",
+    "Loid and Anya see her at city hall and Anya reads her mind, therefore the girl backs the idea."
+   ],
+   "midpoint_turn": "Loid spots Yor at city hall and sees she fits his need, and he learns she needs a partner for a party: the two plots meet and they agree to pose as a couple.",
+   "b_part": [
+    "They agree to a fake couple for Saturday's party, therefore each gets what he or she needs.",
+    "An assassination job the same evening makes her late, so she arrives at the party with a prop and a fib.",
+    "At the party coworkers sneer and Loid plays the perfect fiance, therefore her humiliation turns into pride.",
+    "Thugs attack on the ride home and each hides a skill from the other.",
+    "During the chase he proposes a real marriage and she accepts."
+   ],
+   "climax": "In the middle of a chase, he proposes and she accepts, each hiding what they are.",
+   "ending": "A marriage of two spies who do not know it, sealed with a shy smile.",
+   "c_part": null,
+   "next_hook": "Both fake relationships are in place, so the last member of the cast now has to meet the new mother."
+  },
+  "protagonist": {
+   "who": "Yor Forger (the episode is split between her and Loid)",
+   "want": "A believable partner so her brother stops worrying and her secret job is safe.",
+   "obstacle": "She lies badly and kills better than she socialises.",
+   "how_the_want_is_shown": "She rehearses lines, practises a smile in a mirror, and carries cake and a briefcase of tools."
+  },
+  "world_rule_exposition": "The audience learns the assassin rule through her late-night call and the cover-job gag: the code word, the target, the victim's last second; no one stops to explain.",
+  "tone": {
+   "comedy_devices": [
+    "mismatched deadpan",
+    "an assassin worrying about a party dress",
+    "jealous coworkers as villains of the plot",
+    "misheard words and unlucky timing"
+   ],
+   "dark_or_horror_devices": [
+    "a cheerful assassination shown in silhouette",
+    "a corpse treated as a bag of laundry"
+   ],
+   "shift_technique": "Cut from polite office chatter straight to a clean, quick kill, then back to her fretting about her outfit, so the dark moment becomes a gag."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yor lies to her brother that she has a boyfriend.",
+    "payoff": "He and the party are the reason she needs the fake relationship."
+   },
+   {
+    "setup": "A colleague teases her for being alone.",
+    "payoff": "The same colleague is stunned when she arrives with a handsome partner."
+   },
+   {
+    "setup": "The handler says the interview needs a mother.",
+    "payoff": "The new wife solves it in the last beat."
+   }
+  ],
+  "sound_and_music_notes": "Opening song runs about 93 s straight after the credit card; ending song gap near 1342 s. Details of the cues are not in the sources.",
+  "borrowable": [
+   "Introduce the second lead through her own want and a lie with a deadline, then cross the two plots at the midpoint.",
+   "Give the audience the secret first (her job) and let the dramatic irony do the comedy in every later scene.",
+   "A proposal in the middle of danger turns the plot beat into the joke."
+  ],
+  "timing": {
+   "first_dialogue_s": 2.6,
+   "song_gaps": [
+    {
+     "start_s": 3.8,
+     "length_s": 92.8
+    }
+   ],
+   "last_dialogue_s": 1451.6,
+   "n_lines": 397,
+   "lines_per_min": 17.6,
+   "longest_silence_s": 11.6,
+   "scene_count_est": 4,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. The first line is a credit card and the opening song starts at about 4 s."
+  }
+ },
+ {
+  "series": "Spy x Family",
+  "episode": 3,
+  "title": "Prepare for the Interview",
+  "year": 2022,
+  "genre_tags": [
+   "spy",
+   "family comedy",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSPY+x+FAMILY+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 80,
+    "what_it_does": "A narrator recaps the world (East and West, Operation Strix, a man of a hundred faces) so a new viewer can join."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The cold-open narrator sets the world and the family mission, therefore the new viewer is caught up.",
+    "Yor moves in and the three tour the flat, therefore each secret has its own joke.",
+    "A mock interview with wrong answers shows they are not ready.",
+    "The father sets a plan for outings to learn to act as a family."
+   ],
+   "midpoint_turn": "The training plan becomes an outing day, so the family learns by doing instead of drilling.",
+   "b_part": [
+    "The outings go on: a museum, an outfit fitting, a meal; each is a lesson in acting like a family.",
+    "Anya reads the minds of the others and uses spy-cartoon logic, therefore small jokes land in every scene.",
+    "At a restaurant Yor talks of her work, and the others learn she tries to help people.",
+    "An old woman's wallet is stolen, therefore Loid chases the thief while Yor looks after Anya.",
+    "Loid returns the wallet, and the old woman says they are a beautiful family."
+   ],
+   "climax": "Loid catches the thief, and a stranger names them a loving family.",
+   "ending": "They walk home as a tired family; the father says they finished only a sliver of the preparation.",
+   "c_part": null,
+   "next_hook": "The interview is near and the family is only a little more ready than before."
+  },
+  "protagonist": {
+   "who": "Loid Forger, with Anya and Yor as the other POVs",
+   "want": "To prepare the fake family for the school interview.",
+   "obstacle": "Each of the three is hiding a secret and none of them can act normal.",
+   "how_the_want_is_shown": "He turns the house into a drill: mock questions, lists of every possible interview question, outings as lessons."
+  },
+  "world_rule_exposition": "The cold-open narrator restates the premise for newcomers, and then each secret is shown by a gag (Anya reads minds, Yor cleans up, Loid plans) instead of speech.",
+  "tone": {
+   "comedy_devices": [
+    "mock interview with the wrong answers",
+    "a child's imagination (spy cartoons)",
+    "each secret kept from the others"
+   ],
+   "dark_or_horror_devices": [
+    "bone-breaking violence mentioned as a mother's answer",
+    "an assassin's hand grabs a thief"
+   ],
+   "shift_technique": "Dark facts are said in a cheerful, polite voice so the line is the joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The mock interview answers are alarming.",
+    "payoff": "By the end of the day they answer almost normally."
+   },
+   {
+    "setup": "The old woman's purse is stolen.",
+    "payoff": "Yor retrieves it unseen and the woman praises the family."
+   },
+   {
+    "setup": "Anya wants to go on an outing.",
+    "payoff": "The outing is the training the father could not plan."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts at about 84 s for 90 s, ending song starts near 1342 s for 106 s. Cue details are not in the source.",
+  "borrowable": [
+   "Use the cold open as a spoken recap for newcomers, kept short, so the story proper can start with a joke.",
+   "Make a training plan fail, then replace it with a shared outing, so the characters bond while the plot moves.",
+   "A small crime in public lets the secret skill be shown and unseen at once."
+  ],
+  "timing": {
+   "first_dialogue_s": 2.9,
+   "song_gaps": [
+    {
+     "start_s": 83.8,
+     "length_s": 89.9
+    },
+    {
+     "start_s": 1342.1,
+     "length_s": 105.9
+    }
+   ],
+   "last_dialogue_s": 1450.9,
+   "n_lines": 352,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 31.2,
+   "scene_count_est": 11,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "My Hero Academia",
+  "episode": 1,
+  "title": "Izuku Midoriya: Origin",
+  "year": 2016,
+  "genre_tags": [
+   "superhero",
+   "shonen",
+   "school",
+   "coming of age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBoku+no+Hero+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/My_Hero_Academia_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 82,
+    "what_it_does": "A child is told he will never have a power and a one-line world rule is set: most people have a power and he does not."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The world is explained fast: most people have powers and heroes are a job; Izuku has none, so he alone wants to be a hero.",
+    "At school a bully, Katsuki, mocks him and burns his notebook, therefore he is shown at the bottom.",
+    "A tired boy hears a teacher say the hero course is for the talented, so the audience sees his dream is shut.",
+    "Even his mother cannot say it will work, therefore his low point is at home."
+   ],
+   "midpoint_turn": "A sludge villain grabs him, so his dream is tested by a real danger and his idol arrives.",
+   "b_part": [
+    "His idol saves him and takes the villain, therefore the boy asks if a powerless person can be a hero.",
+    "The idol says no, therefore the dream seems closed.",
+    "The villain escapes in a crowd, and the boy runs in without a plan.",
+    "The hero arrives and saves everyone."
+   ],
+   "climax": "The boy clings to the hero's leg to ask his question in the sky, and the hero answers in the next episode.",
+   "ending": "Izuku asks if a person with no power can be a hero.",
+   "c_part": "A preview line from the narrator over ending song silence.",
+   "next_hook": "The hero's answer to a question the whole premise rests on."
+  },
+  "protagonist": {
+   "who": "Izuku Midoriya, a powerless boy",
+   "want": "To become a hero like his idol.",
+   "obstacle": "Society says only people with a power can, and his childhood friend crushes him.",
+   "how_the_want_is_shown": "He fills notebooks with notes on hero fights, runs toward a danger, and holds on to a flying hero."
+  },
+  "world_rule_exposition": "A narrated childhood video of the first power and a news clip of a fight teach the world; a teacher and a doctor repeat it as plain speech.",
+  "tone": {
+   "comedy_devices": [
+    "a muttering protagonist",
+    "comic hero fails on the street",
+    "big-face reactions"
+   ],
+   "dark_or_horror_devices": [
+    "a villain smothering a child",
+    "a quiet crying scene in a stairwell"
+   ],
+   "shift_technique": "The tone swings from jokes to a plain, quiet low point; humour is used to set up the stakes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He is told he should probably give up on the dream.",
+    "payoff": "The same line comes back from his idol in the next scene."
+   },
+   {
+    "setup": "The notebook of hero analysis.",
+    "payoff": "It is burned and then used to read the fight."
+   },
+   {
+    "setup": "A sludge villain is hidden in a bottle.",
+    "payoff": "He is caught but escapes at the climax."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts at about 82 s for 94 s; the ending song at about 1347 s for 94 s, then a preview. Cue details are not in the source.",
+  "borrowable": [
+   "Open on the lead being told the thing he wants is impossible; the whole show is the answer.",
+   "Repeat one line (give up the dream) three times in different mouths so it lands harder each time.",
+   "Close on a question, not an answer."
+  ],
+  "timing": {
+   "first_dialogue_s": 7.0,
+   "song_gaps": [
+    {
+     "start_s": 81.6,
+     "length_s": 94.0
+    },
+    {
+     "start_s": 1346.8,
+     "length_s": 94.5
+    }
+   ],
+   "last_dialogue_s": 1469.6,
+   "n_lines": 291,
+   "lines_per_min": 13.7,
+   "longest_silence_s": 28.7,
+   "scene_count_est": 20,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "My Hero Academia",
+  "episode": 2,
+  "title": "What It Takes to Be a Hero",
+  "year": 2016,
+  "genre_tags": [
+   "superhero",
+   "shonen",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBoku+no+Hero+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/My_Hero_Academia_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 143,
+    "what_it_does": "Replays the end of episode 1 and a flashback so the viewer is caught up before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The hero's answer is a refusal: he drops his powered form and shows a wound, therefore the boy learns the idol is hurt.",
+    "He tells the boy to give up and become a police officer, therefore the boy walks away deflated.",
+    "The bully's friends mention a place to hunt and he is mocked again.",
+    "A villain attacks the town and no hero can get through the crowd."
+   ],
+   "midpoint_turn": "The villain takes the bully hostage and the audience sees all the pros on the scene freeze.",
+   "b_part": [
+    "Izuku runs in without a plan and claws at the villain, therefore he is the first to act.",
+    "The hero at the scene is moved by the act and has to save them both.",
+    "The idol uses one huge punch and the weather changes.",
+    "The press surrounds the hero and the boy is told by the bully to stay out of it.",
+    "The hero seeks him out and says he has the heart."
+   ],
+   "climax": "A boy with no power is the first to move and gets the hero to act.",
+   "ending": "The hero tells Izuku he can become a hero and Izuku cries.",
+   "c_part": "A preview with the new offer: the hero asks if he wants his power.",
+   "next_hook": "The hero offers a power."
+  },
+  "protagonist": {
+   "who": "Izuku Midoriya",
+   "want": "To be a hero despite no power.",
+   "obstacle": "His idol says to quit and a villain stops all the pros.",
+   "how_the_want_is_shown": "He runs at a villain with no plan, with a notebook flying in the air."
+  },
+  "world_rule_exposition": "The hero's secret (a limit of hours a day) is shown by a visual cut from big body to thin body, then said in one short speech.",
+  "tone": {
+   "comedy_devices": [
+    "the hero's sudden shrinking",
+    "the bully's rage"
+   ],
+   "dark_or_horror_devices": [
+    "an adult hero exhausted and wounded",
+    "a child about to be killed by a villain"
+   ],
+   "shift_technique": "Strong music and slow motion mark the move into the serious beat; jokes stop for the whole climax."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hero says the boy should be a police officer.",
+    "payoff": "The boy shows the heart the hero asked about."
+   },
+   {
+    "setup": "Pros cannot get to the hostage.",
+    "payoff": "The boy is the one who does."
+   },
+   {
+    "setup": "The big smile of the hero.",
+    "payoff": "It returns at the end as the smile of a friend."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts around 143 s (94 s); ending song starts near 1347 s. Details of cues are not in the sources.",
+  "borrowable": [
+   "Have the mentor refuse in the first minutes so the audience needs the reversal.",
+   "Show the hero is hurt by a body transformation rather than a line.",
+   "Build the climax on an act of will, not a skill."
+  ],
+  "timing": {
+   "first_dialogue_s": 11.3,
+   "song_gaps": [
+    {
+     "start_s": 143.1,
+     "length_s": 111.1
+    },
+    {
+     "start_s": 1347.3,
+     "length_s": 94.1
+    }
+   ],
+   "last_dialogue_s": 1469.6,
+   "n_lines": 318,
+   "lines_per_min": 15.2,
+   "longest_silence_s": 35.4,
+   "scene_count_est": 17,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "My Hero Academia",
+  "episode": 3,
+  "title": "Roaring Muscles",
+  "year": 2016,
+  "genre_tags": [
+   "superhero",
+   "shonen",
+   "training"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBoku+no+Hero+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/My_Hero_Academia_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 66,
+    "what_it_does": "A short flashback to the hero's offer and a mention of a symbol of peace to re-hook viewers."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The hero says he can give Izuku his power, but the boy is not ready, therefore the plan is training.",
+    "He explains the power is passed on from one person to the next, therefore the boy must be worthy.",
+    "He gives a ten-month plan, and a beach covered in trash, therefore the first task is to clean it.",
+    "The boy starts alone in a cold, silent beach full of dumped garbage."
+   ],
+   "midpoint_turn": "A wordless training montage of about 90 s (a gap in the subtitles, not verified by sound) compresses the months into one movement.",
+   "b_part": [
+    "Three months before the exam he wants to push harder, and the hero tells him to rest.",
+    "The beach is clean to the horizon, more than perfect, so the hero calls him a worthy vessel.",
+    "The hero gives him a hair to eat, therefore the boy gets the power.",
+    "On exam day he meets the bully and a classmate who scolds him.",
+    "A pro hero's briefing lists the rules; he decides to give everything he has."
+   ],
+   "climax": "The beach is spotless and the mentor says he is a worthy vessel.",
+   "ending": "Before the exam briefing ends, Izuku decides to put the ten months into the test.",
+   "c_part": null,
+   "next_hook": "The entrance exam."
+  },
+  "protagonist": {
+   "who": "Izuku Midoriya",
+   "want": "To be ready to inherit the power in time for the exam.",
+   "obstacle": "His body is too weak and time is short.",
+   "how_the_want_is_shown": "He hauls fridges and trash from a beach until it is clean."
+  },
+  "world_rule_exposition": "The power-passing rule is told by the mentor in a long monologue on a rooftop and then shown by the hair eating gag.",
+  "tone": {
+   "comedy_devices": [
+    "absurd training tasks",
+    "the mentor's flailing shape",
+    "the boy's overreactions"
+   ],
+   "dark_or_horror_devices": [
+    "a mentor's wound",
+    "a lone figure in a dump"
+   ],
+   "shift_technique": "The tone slides from comic training to a quiet emotional peak, then back to a joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The beach is covered with trash.",
+    "payoff": "It is cleaned to the horizon and shows ten months of work."
+   },
+   {
+    "setup": "The boy is too weak for the power.",
+    "payoff": "He eats the hair and gets it."
+   },
+   {
+    "setup": "The bully hates him.",
+    "payoff": "They meet at the exam in a new light."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at about 66 s (97 s) and a wordless gap of about 90 s near 644 s, which is probably the montage (not verified by sound). Ending song after the final line.",
+  "borrowable": [
+   "Compress months of training into one wordless musical montage in the middle of the episode.",
+   "Hide the power-up's rule in a speech that is then paid off with a visual gag.",
+   "Use a visible task (clean a beach) as a measure of progress."
+  ],
+  "timing": {
+   "first_dialogue_s": 3.3,
+   "song_gaps": [
+    {
+     "start_s": 65.6,
+     "length_s": 97.5
+    },
+    {
+     "start_s": 643.5,
+     "length_s": 90.4
+    }
+   ],
+   "last_dialogue_s": 1345.8,
+   "n_lines": 320,
+   "lines_per_min": 16.6,
+   "longest_silence_s": 23.0,
+   "scene_count_est": 9,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "Haikyu!!",
+  "episode": 1,
+  "title": "The End and the Beginning",
+  "year": 2014,
+  "genre_tags": [
+   "sports",
+   "school",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaikyuu%21%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 45,
+    "what_it_does": "A first-person monologue about a wall and a view from the top sets the theme before any plot."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A tiny boy who loves a tall star player starts a team of amateurs, so the premise is a short boy in a tall man's game.",
+    "His team is weak but he insists they will win, so he goes to the tournament.",
+    "The other school's players are huge and the opposing setter is called a king, therefore the boy is frightened.",
+    "The match starts and his team gets few points, so the boy tries harder."
+   ],
+   "midpoint_turn": "After the opening song his team is beaten by the King's school, so the loss is the start.",
+   "b_part": [
+    "He is crushed and tells the setter he will get revenge.",
+    "He tells his teammates he will be the Little Giant.",
+    "Years later he rides to a new high school with the best team.",
+    "He tells the club to put him on the team."
+   ],
+   "climax": "Hinata walks into the gym and sees who is on the team.",
+   "ending": "Hinata shouts in shock at who is on the team.",
+   "c_part": "A 94 s ending song plus a preview.",
+   "next_hook": "Hinata and Kageyama are on the same team."
+  },
+  "protagonist": {
+   "who": "Shoyo Hinata, a short boy",
+   "want": "To play real volleyball and beat the best setter.",
+   "obstacle": "His small height and his weak team.",
+   "how_the_want_is_shown": "He jumps absurdly high in a net and trains alone."
+  },
+  "world_rule_exposition": "Positions and rules are told by commentary on the match and a captain's quick lines, and a gag question (what is a setter?).",
+  "tone": {
+   "comedy_devices": [
+    "chibi faces",
+    "overreaction",
+    "a tall rival's stare"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Humour sits next to sincere sports talk; the music rises on the climactic leap."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A view from the top that he cannot see alone.",
+    "payoff": "The ending gives him a partner."
+   },
+   {
+    "setup": "A defeat by the setter.",
+    "payoff": "The same setter is on his new team."
+   },
+   {
+    "setup": "He is short.",
+    "payoff": "He leaps high enough to block."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts at about 45 s for 93 s; ending song starts at about 1358 s for 94 s, then a preview.",
+  "borrowable": [
+   "Use the cold open as a one-minute thesis in the hero's voice, then run the story under it.",
+   "End with a reveal that pairs the two rivals.",
+   "Name the title card after the first act."
+  ],
+  "timing": {
+   "first_dialogue_s": 12.4,
+   "song_gaps": [
+    {
+     "start_s": 44.7,
+     "length_s": 92.8
+    },
+    {
+     "start_s": 1357.8,
+     "length_s": 94.2
+    }
+   ],
+   "last_dialogue_s": 1467.2,
+   "n_lines": 395,
+   "lines_per_min": 18.7,
+   "longest_silence_s": 45.8,
+   "scene_count_est": 17,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "Haikyu!!",
+  "episode": 2,
+  "title": "Karasuno High School Volleyball Club",
+  "year": 2014,
+  "genre_tags": [
+   "sports",
+   "school",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaikyuu%21%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 32,
+    "what_it_does": "A quick recap of the loss to the King of the Court and the last line of ep1."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The two rivals meet on the same team and argue about who plays what.",
+    "Hinata and Kageyama fight in the gym, and the captain asks them to stop.",
+    "A thrown ball knocks off the vice-principal's toupee, so the team must hide it.",
+    "The two are told they are out for the trouble they caused."
+   ],
+   "midpoint_turn": "Hinata begs to be let in, and the captain agrees to a match: if they win they join.",
+   "b_part": [
+    "They need a third player and have no team play.",
+    "The rivals argue about passing; the captain explains what a setter does.",
+    "They agree to practise before school without telling the captain.",
+    "They try a quick combination in practice and it fails."
+   ],
+   "climax": "The setter says he can set for the fast hitter, and the first try fails.",
+   "ending": "The two start morning practice, still squabbling.",
+   "c_part": null,
+   "next_hook": "The match, and the title card of the next episode."
+  },
+  "protagonist": {
+   "who": "Shoyo Hinata",
+   "want": "To join the volleyball club.",
+   "obstacle": "His rival is also on the team and the club has rules.",
+   "how_the_want_is_shown": "He bows and begs at the gym door, bringing a bag."
+  },
+  "world_rule_exposition": "The setter's role is explained as a captain's lecture, with a diagram, then shown on court.",
+  "tone": {
+   "comedy_devices": [
+    "a toupee reveal",
+    "Hinata's fast bowing",
+    "the captain's deadpan"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Gag beats between serious team talk."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The vice-principal's toupee falls off.",
+    "payoff": "The gag drives the ban and then the offer of a match."
+   },
+   {
+    "setup": "The captain says only the strong play.",
+    "payoff": "He lets them in on a challenge."
+   },
+   {
+    "setup": "Hinata wants to be the setter's equal.",
+    "payoff": "He learns the setter needs him to jump."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 32 s (92 s); ending song near 1361 s; preview at the end.",
+  "borrowable": [
+   "Turn the first rule lesson into a duel so the audience learns by watching a contest.",
+   "Use a recurring gag with an authority figure as a comic break.",
+   "End on a failed first try to promise the payoff."
+  ],
+  "timing": {
+   "first_dialogue_s": 6.0,
+   "song_gaps": [
+    {
+     "start_s": 32.2,
+     "length_s": 92.2
+    },
+    {
+     "start_s": 1361.3,
+     "length_s": 90.8
+    }
+   ],
+   "last_dialogue_s": 1466.5,
+   "n_lines": 415,
+   "lines_per_min": 19.5,
+   "longest_silence_s": 29.4,
+   "scene_count_est": 9,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "Haikyu!!",
+  "episode": 3,
+  "title": "A Formidable Ally",
+  "year": 2014,
+  "genre_tags": [
+   "sports",
+   "school",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHaikyuu%21%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 66,
+    "what_it_does": "A short fight between the two leads during practice puts the conflict first."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The two rivals quarrel in practice, therefore nobody can trust them to play a match.",
+    "A senior gives advice on how to work with Kageyama, so the setter's past comes up.",
+    "They are told the match is on Saturday and look for a place to practise.",
+    "The first-year opponent Tsukishima mocks the setter and the two nearly fight."
+   ],
+   "midpoint_turn": "After the mockery the two leads have to settle their own pride at night practice.",
+   "b_part": [
+    "Hinata keeps a ball in the air for fifteen minutes to prove his skill.",
+    "Kageyama says he will set for anyone essential to winning.",
+    "They rest before the match."
+   ],
+   "climax": "Kageyama agrees to set for Hinata.",
+   "ending": "On the morning of the match, Kageyama says they will win today.",
+   "c_part": null,
+   "next_hook": "A match against the second years."
+  },
+  "protagonist": {
+   "who": "Shoyo Hinata and Tobio Kageyama",
+   "want": "To beat the other side and play together.",
+   "obstacle": "Pride and no trust.",
+   "how_the_want_is_shown": "Night practice and a ball kept in the air."
+  },
+  "world_rule_exposition": "A teammate's plain advice gives the rule: a setter makes the hitter shine.",
+  "tone": {
+   "comedy_devices": [
+    "sibling-like squabbles",
+    "rival tallness jokes"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A soft backstory beat for the cold setter in the middle, then back to jokes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kageyama is called a king for being selfish.",
+    "payoff": "He sets for Hinata's level."
+   },
+   {
+    "setup": "Hinata jumps by instinct.",
+    "payoff": "The set arrives at the right height."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 72 s; a second wordless stretch near 1000 s; ending song at about 1359 s.",
+  "borrowable": [
+   "Hide a rival's soft backstory in a quiet beat midway.",
+   "Let a wordless sport sequence carry the payoff.",
+   "Start with the fight, then the song."
+  ],
+  "timing": {
+   "first_dialogue_s": 6.5,
+   "song_gaps": [
+    {
+     "start_s": 72.1,
+     "length_s": 92.4
+    },
+    {
+     "start_s": 1000.0,
+     "length_s": 94.8
+    },
+    {
+     "start_s": 1359.1,
+     "length_s": 92.8
+    }
+   ],
+   "last_dialogue_s": 1465.8,
+   "n_lines": 386,
+   "lines_per_min": 19.6,
+   "longest_silence_s": 22.0,
+   "scene_count_est": 10,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. The long silent stretch is only inferred from the subtitles."
+  }
+ },
+ {
+  "series": "Hunter x Hunter (2011)",
+  "episode": 1,
+  "title": "Departure x And x Friends",
+  "year": 2011,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHunter+x+Hunter+%282011%29+1-148%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "The song plays first; a narrator sets the theme straight after it."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A boy fishes for a legendary lake monster and learns his father is alive, therefore he wants to find him.",
+    "His aunt forbids the exam, so he has to prove himself by catching the monster.",
+    "He catches the beast, so the aunt lets him go.",
+    "He sets off on a boat and meets two odd fellow applicants."
+   ],
+   "midpoint_turn": "A storm threatens the ship and the three boys must choose to cooperate.",
+   "b_part": [
+    "A captain tests the applicants.",
+    "Kurapika says he wants revenge on a gang, and Leorio mocks it.",
+    "They quarrel, and a waterspout approaches.",
+    "They work together and save Gon."
+   ],
+   "climax": "A waterspout threatens the ship and Gon is nearly swept away; the two others hold his legs.",
+   "ending": "The new friends reach the port, like a pact.",
+   "c_part": "The ending song and a preview.",
+   "next_hook": "The first trial of the Hunter exam."
+  },
+  "protagonist": {
+   "who": "Gon Freecss, a boy",
+   "want": "To become a Hunter and find his father.",
+   "obstacle": "His aunt forbids it and the exam is dangerous.",
+   "how_the_want_is_shown": "He catches a giant fish with his bare hands."
+  },
+  "world_rule_exposition": "A narrator and a captain explain the Hunter exam in plain speech, with the test of the ship as the first trial.",
+  "tone": {
+   "comedy_devices": [
+    "a boy's innocence",
+    "quarrelling adults"
+   ],
+   "dark_or_horror_devices": [
+    "an adult's revenge story told flatly"
+   ],
+   "shift_technique": "Gentle opening and a sudden storm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The aunt asks him to catch the lord of the lake.",
+    "payoff": "He does it."
+   },
+   {
+    "setup": "A promise to come back safe.",
+    "payoff": "He survives a storm."
+   },
+   {
+    "setup": "The two quarrelsome applicants.",
+    "payoff": "They become a team."
+   }
+  ],
+  "sound_and_music_notes": "Song first (0-85 s), ending song from about 1319 s (91 s). Cue details not in the source.",
+  "borrowable": [
+   "Introduce a team by having one trait per character in the first trial.",
+   "Use a physical test to teach the world rule.",
+   "Open with the song as a promise of tone."
+  ],
+  "timing": {
+   "first_dialogue_s": 84.8,
+   "song_gaps": [
+    {
+     "start_s": 1319.2,
+     "length_s": 90.9
+    }
+   ],
+   "last_dialogue_s": 1413.7,
+   "n_lines": 295,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 36.4,
+   "scene_count_est": 21,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. Only one song gap is found by the script; the first is the start of the episode."
+  }
+ },
+ {
+  "series": "Hunter x Hunter (2011)",
+  "episode": 2,
+  "title": "Test x Of x Test",
+  "year": 2011,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHunter+x+Hunter+%282011%29+1-148%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A narrator recap in a fixed phrase about treasure and incredible people."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The three reach a harbour and a stranger sends them on to the exam site.",
+    "They find a false notice and a town of odd people.",
+    "An old woman asks a quiz question with no right answer.",
+    "Leorio fights the question and the others fail to find a way."
+   ],
+   "midpoint_turn": "The test turns out to be a trick: the right answer is silence.",
+   "b_part": [
+    "They are told to walk two hours with the old woman and her helpers as Navigators.",
+    "A fake couple and a Magical Beast show up on the trail.",
+    "Kurapika and Leorio spot a fake and fight.",
+    "The beast turns out to be a test too.",
+    "The testers reveal that all three passed."
+   ],
+   "climax": "The testers reveal the monster and the sick man were tests.",
+   "ending": "They are told they all passed.",
+   "c_part": null,
+   "next_hook": "A preview about rivals."
+  },
+  "protagonist": {
+   "who": "Gon, Kurapika and Leorio",
+   "want": "To pass the first screening to reach the exam.",
+   "obstacle": "The test hides itself as a trap.",
+   "how_the_want_is_shown": "They push on, ask questions and help strangers."
+  },
+  "world_rule_exposition": "The rule is hidden in the quiz, and a guide tells them at the end what the test was.",
+  "tone": {
+   "comedy_devices": [
+    "Leorio's anger",
+    "Gon's bluntness"
+   ],
+   "dark_or_horror_devices": [
+    "a fake monster and a fake wounded man"
+   ],
+   "shift_technique": "Light jokes then a sudden threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The old woman's no-answer quiz.",
+    "payoff": "Silence is the right answer."
+   },
+   {
+    "setup": "A monster warning sign.",
+    "payoff": "It is the second test."
+   },
+   {
+    "setup": "Gon's kindness.",
+    "payoff": "It passes him."
+   }
+  ],
+  "sound_and_music_notes": "Recap with a fixed narrator, opening song at about 35 s for 80 s, ending song near 1320 s.",
+  "borrowable": [
+   "Make the test a hidden moral test.",
+   "Use a narrator recap in the same words each time.",
+   "End with the reveal that all of them passed."
+  ],
+  "timing": {
+   "first_dialogue_s": 4.1,
+   "song_gaps": [
+    {
+     "start_s": 35.0,
+     "length_s": 80.4
+    },
+    {
+     "start_s": 1320.0,
+     "length_s": 90.4
+    }
+   ],
+   "last_dialogue_s": 1414.1,
+   "n_lines": 387,
+   "lines_per_min": 18.7,
+   "longest_silence_s": 22.0,
+   "scene_count_est": 13,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ },
+ {
+  "series": "Hunter x Hunter (2011)",
+  "episode": 3,
+  "title": "Rivals x For x Survival",
+  "year": 2011,
+  "genre_tags": [
+   "adventure",
+   "shonen",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHunter+x+Hunter+%282011%29+1-148%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "The same narrator recap and a short line on the rules of the exam."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The three have a meal in a shady city and meet a guide.",
+    "The guide tells them the exam is hidden in a restaurant.",
+    "They find the secret room and the elevator.",
+    "They reach a hall full of strange applicants."
+   ],
+   "midpoint_turn": "A veteran applicant offers a drink and Gon's group meets many rivals.",
+   "b_part": [
+    "The veteran introduces the rivals, one by one.",
+    "Tonpa offers a drink laced with a laxative.",
+    "Gon drinks and shrugs it off.",
+    "The other applicants watch the rookies.",
+    "A proctor starts the exam and the run begins."
+   ],
+   "climax": "The exam begins and the examiner leads them to run.",
+   "ending": "The run starts amid a mix of warriors and knaves.",
+   "c_part": null,
+   "next_hook": "The second phase is a long run."
+  },
+  "protagonist": {
+   "who": "Gon",
+   "want": "To find the exam site and begin.",
+   "obstacle": "Hidden clues and rival applicants.",
+   "how_the_want_is_shown": "He follows a trail and tests each person."
+  },
+  "world_rule_exposition": "A veteran gives a tour of the rivals with captions on screen.",
+  "tone": {
+   "comedy_devices": [
+    "screen-caption nicknames",
+    "a laxative drink gag"
+   ],
+   "dark_or_horror_devices": [
+    "a veteran who kills for sport"
+   ],
+   "shift_technique": "Comic intro of each rival, then a threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A veteran offers a drink.",
+    "payoff": "It is a laxative trap."
+   },
+   {
+    "setup": "A steak order in a secret restaurant.",
+    "payoff": "The code gets them to the exam."
+   },
+   {
+    "setup": "Rival introductions.",
+    "payoff": "They are the ones in the run."
+   }
+  ],
+  "sound_and_music_notes": "Recap, opening song at about 35 s for 82 s; ending song at about 1318 s for 91 s.",
+  "borrowable": [
+   "Meet the cast through a guide who lists the rivals with captions.",
+   "Hide the entrance in a mundane place.",
+   "End on the start of the next trial."
+  ],
+  "timing": {
+   "first_dialogue_s": 4.1,
+   "song_gaps": [
+    {
+     "start_s": 35.0,
+     "length_s": 82.2
+    },
+    {
+     "start_s": 1317.8,
+     "length_s": 91.4
+    }
+   ],
+   "last_dialogue_s": 1413.9,
+   "n_lines": 346,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 30.8,
+   "scene_count_est": 11,
+   "how_estimated": "count of pauses of 8 s or more between subtitle lines (outside song gaps) plus one, plus one per song gap; crude, wordless scenes and scenes with no pause are missed. "
+  }
+ }
+]

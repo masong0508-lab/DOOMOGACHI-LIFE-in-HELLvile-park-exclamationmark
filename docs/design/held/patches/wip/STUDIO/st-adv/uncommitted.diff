@@ -1,0 +1,1484 @@
+diff --git a/core/include/doomo/song.h b/core/include/doomo/song.h
+index 002dc71a..75228b1b 100644
+--- a/core/include/doomo/song.h
++++ b/core/include/doomo/song.h
+@@ -222,9 +222,12 @@ int  song_pass_pat(const DoomoSong *s, int pos);          /* its pattern 0..3 */
+ int  song_pass_line(const DoomoSong *s, int pos);         /* its lyric line 0..7 */
+ int  song_pass_sect(const DoomoSong *s, int pos, int *pass_in);   /* its section slot (-1 classic) and the pass inside it */
+ void song_ext_from_order(DoomoSong *s);                   /* a classic song as one section (the order list); no-op if already on */
++void song_ext_view(const DoomoSong *s, SongExt *out);     /* the sections of any song (a classic song: its order as one section) */
+ void song_ext_clear(DoomoSong *s);                        /* back to classic; the order list plays again */
+ int  song_sect_pat_get(const SongSection *c, int pass);
+ void song_sect_pat_set(SongSection *c, int pass, int pat);
++int  song_pass_slots(const DoomoSong *s, int pat, uint8_t *out, int max);   /* order positions that play pattern `pat`, first `max` of them (one walk, cheap) */
++int  song_line_first_pos(const DoomoSong *s, int line);                     /* first order position that sings lyric line `line`, -1 none */
+ int  song_arr_passes(const DoomoSong *s);                 /* passes the arrangement adds up to (before the cap) */
+ /* Exact ticks of one pass through the order list. */
+ uint32_t song_length_ticks(const DoomoSong *s);
+diff --git a/core/src/song_player.c b/core/src/song_player.c
+index abc273cc..76fc4868 100644
+--- a/core/src/song_player.c
++++ b/core/src/song_player.c
+@@ -291,19 +291,63 @@ int song_pass_line(const DoomoSong *s, int pos)
+     return SONG_LINE_OF(pos);
+ }
+ 
+-void song_ext_from_order(DoomoSong *s)
++int song_pass_slots(const DoomoSong *s, int pat, uint8_t *out, int max)
++{
++    int a, j, pos = 0, n = 0;
++    if (!song_ext_on(s)) {
++        int len = DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
++        for (pos = 0; pos < len && n < max; pos++) if (s->order[pos] % SONG_PATTERNS == pat) out[n++] = (uint8_t)pos;
++        return n;
++    }
++    for (a = 0; a < s->ext.alen && a < SONG_ARR_MAX && n < max; a++) {
++        const SongSection *c = &s->ext.sect[s->ext.arr[a] % SONG_SECT_MAX];
++        int np = sect_passes(c);
++        for (j = 0; j < np && n < max; j++, pos++)
++            if (pos < SONG_PASS_MAX && song_sect_pat_get(c, j) == pat) out[n++] = (uint8_t)pos;
++    }
++    return n;
++}
++
++int song_line_first_pos(const DoomoSong *s, int line)
++{
++    int a, pos = 0;
++    if (!song_ext_on(s)) {
++        int p, len = DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
++        for (p = 0; p < len; p++) if (SONG_LINE_OF(p) == line) return p;
++        return -1;
++    }
++    for (a = 0; a < s->ext.alen && a < SONG_ARR_MAX; a++) {
++        const SongSection *c = &s->ext.sect[s->ext.arr[a] % SONG_SECT_MAX];
++        int np = sect_passes(c), j;
++        if (c->lyric) j = ((line - (c->lyric - 1)) % SONG_LYRIC_LINES + SONG_LYRIC_LINES) % SONG_LYRIC_LINES;
++        else j = ((line - pos) % SONG_LYRIC_LINES + SONG_LYRIC_LINES) % SONG_LYRIC_LINES;
++        if (j < np && pos + j < SONG_PASS_MAX) return pos + j;
++        pos += np;
++    }
++    return -1;
++}
++
++void song_ext_view(const DoomoSong *s, SongExt *out)
+ {
+     int i, n;
+     SongSection *c;
+-    if (!s || song_ext_on(s)) return;
+-    memset(&s->ext, 0, sizeof(s->ext));
++    if (song_ext_on(s)) { *out = s->ext; return; }
++    memset(out, 0, sizeof(*out));
+     n = DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
+-    c = &s->ext.sect[0];
++    c = &out->sect[0];
+     c->kind = SECT_VERSE;
+     c->passes = (uint8_t)n;
+     for (i = 0; i < n; i++) song_sect_pat_set(c, i, s->order[i]);
+-    s->ext.nsect = 1;
+-    s->ext.alen = 1;
++    out->nsect = 1;
++    out->alen = 1;
++}
++
++void song_ext_from_order(DoomoSong *s)
++{
++    SongExt e;
++    if (!s || song_ext_on(s)) return;
++    song_ext_view(s, &e);
++    s->ext = e;
+ }
+ 
+ void song_ext_clear(DoomoSong *s)
+diff --git a/core/src/studio.c b/core/src/studio.c
+index fdadcb72..6c5dde99 100644
+--- a/core/src/studio.c
++++ b/core/src/studio.c
+@@ -98,6 +98,7 @@ void st_set_tab(int tab)
+     studio.tab_t = 0;
+     studio.a_edit = 0;
+     studio.sub = SUB_NONE;                      /* ST-TOOLS: a tab opens on its main screen */
++    studio.adv_d = 0;                           /* ST-ADV: the section list, not its details */
+     st_help_arm();
+     audio_sfx(SFX_CURSOR);
+ }
+diff --git a/core/src/studio_adv.c b/core/src/studio_adv.c
+new file mode 100644
+index 00000000..2db7468a
+--- /dev/null
++++ b/core/src/studio_adv.c
+@@ -0,0 +1,517 @@
++/* studio_adv.c - ST-ADV: the Advanced page of the ARRANGE tab, the song's sections (owner: studio).
++ *
++ * In Advanced (Studio level, FILE) - or for any song that already has sections - the ARRANGE tab lists the
++ * song's arrangement: one row per section in play order (a section can come back, e.g. the chorus). A classic song
++ * is shown as one section holding its order list; the first edit turns it into a SongExt (one undo step), a song
++ * that is only looked at stays classic.
++ *
++ *   list:    UP / DOWN pick, LEFT / RIGHT the section's length, A its details, hold A + UP / DOWN carries it,
++ *            SELECT the tools (add, repeat, copy, remove, move, "last chorus up a step", loop)
++ *   details: UP / DOWN pick a row, LEFT / RIGHT change it, B back; rows: name, length, pass, its pattern, key,
++ *            tempo, the four track volumes, the first lyric line
++ *
++ * Every change is one undo step (the same edit keeps coalescing), has a sound and shows on the row; a refused change
++ * (a limit) says why on the message strip with the error sound. START plays from the selected section.
++ * Limits: SONG_SECT_MAX sections, SONG_ARR_MAX entries, SONG_PASS_MAX passes (song.h).
++ */
++#include "studio_int.h"
++
++#define AKEY(slot, row) (8 * 256 + (slot) * 12 + (row))
++
++static const char *const kind_name[SECT_KINDS] = { "Intro", "Verse", "Pre-chorus", "Chorus", "Bridge", "Outro" };
++static const uint8_t next_kind[SECT_KINDS] = { SECT_VERSE, SECT_CHORUS, SECT_CHORUS, SECT_BRIDGE, SECT_CHORUS, SECT_OUTRO };
++static const char *const mix_name[SONG_TRACKS] = { "Lead volume", "Harmony volume", "Bass volume", "Drums volume" };
++
++enum { AR_NAME, AR_LEN, AR_PASS, AR_PAT, AR_KEY, AR_TEMPO, AR_V0, AR_V1, AR_V2, AR_V3, AR_LYRIC, AR_COUNT };
++
++int st_adv_page(void) { return st_level() || song_ext_on(SS); }
++int st_adv_detail(void) { return studio.adv_d; }
++
++/* "Verse", or "Verse 2" when the song has several sections of the kind (numbered in slot order) */
++static void sect_name(const SongExt *e, int slot, char *buf, int cap)
++{
++    int i, same = 0, before = 0, kind = e->sect[slot].kind % SECT_KINDS;
++    for (i = 0; i < e->nsect; i++)
++        if (e->sect[i].kind % SECT_KINDS == kind) { same++; if (i < slot) before++; }
++    if (same > 1) doomo_snprintf(buf, cap, "%s %d", kind_name[kind], before + 1);
++    else doomo_snprintf(buf, cap, "%s", kind_name[kind]);
++}
++
++/* the first order position of arrangement entry `a` */
++int st_adv_pos_of(int a)
++{
++    SongExt v;
++    int i, pos = 0;
++    song_ext_view(SS, &v);
++    for (i = 0; i < a && i < v.alen; i++) pos += DOOMO_CLAMP(v.sect[v.arr[i] % SONG_SECT_MAX].passes, 1, SONG_SECT_PASSES);
++    return DOOMO_MIN(pos, song_passes(SS) - 1);
++}
++int st_adv_pos(void) { return st_adv_pos_of(studio.osel); }
++
++static void refuse(const char *why)
++{
++    st_msg("%s", why);
++    audio_sfx(SFX_ERROR);
++}
++
++/* ---- structure: add, repeat, copy, remove, move --------------------------------------------------------- */
++/* 1 when one more entry of `passes` passes (and `slots` new sections) fits; says why not */
++static int room(const SongExt *v, int slots, int passes)
++{
++    if (v->nsect + slots > SONG_SECT_MAX) { refuse("10 sections is the most"); return 0; }
++    if (v->alen >= SONG_ARR_MAX) { refuse("20 in a row is the most"); return 0; }
++    if (song_arr_passes(SS) + passes > SONG_PASS_MAX) { refuse("The song is at its length limit"); return 0; }
++    return 1;
++}
++
++static SongExt *begin_edit(void)         /* one undo step over the sections; a classic song becomes sections here */
++{
++    ed_touch(&SS->ext, (int)sizeof(SongExt));
++    song_ext_from_order(SS);
++    return &SS->ext;
++}
++
++static void arr_insert(SongExt *e, int at, int slot)
++{
++    memmove(e->arr + at + 1, e->arr + at, (size_t)(e->alen - at));
++    e->arr[at] = (uint8_t)slot;
++    e->alen++;
++}
++
++static void say_name(const char *fmt, const SongExt *e, int slot)
++{
++    char nm[16];
++    sect_name(e, slot, nm, sizeof(nm));
++    st_msg(fmt, nm);
++}
++
++static void adv_add(void)
++{
++    SongExt v, *e;
++    int sel = studio.osel, slot, src, k;
++    SongSection *c;
++    song_ext_view(SS, &v);
++    if (!room(&v, 1, 2)) return;
++    sel = DOOMO_MIN(sel, v.alen - 1);
++    src = v.arr[sel];
++    e = begin_edit();
++    slot = e->nsect++;
++    c = &e->sect[slot];
++    memset(c, 0, sizeof(*c));
++    c->kind = next_kind[e->sect[src].kind % SECT_KINDS];
++    c->passes = 2;
++    for (k = 0; k < 2; k++) song_sect_pat_set(c, k, song_sect_pat_get(&e->sect[src], 0));
++    arr_insert(e, sel + 1, slot);
++    studio.osel = (uint8_t)(sel + 1);
++    ed_commit();
++    say_name("Added: %s", e, slot);
++    audio_sfx(SFX_SPARKLE);
++}
++
++static void adv_repeat(void)
++{
++    SongExt v, *e;
++    int sel, slot;
++    song_ext_view(SS, &v);
++    sel = DOOMO_MIN(studio.osel, v.alen - 1);
++    slot = v.arr[sel];
++    if (!room(&v, 0, v.sect[slot].passes)) return;
++    e = begin_edit();
++    arr_insert(e, sel + 1, slot);
++    studio.osel = (uint8_t)(sel + 1);
++    ed_commit();
++    say_name("%s plays again here", e, slot);
++    audio_sfx(SFX_SELECT);
++}
++
++static void adv_copy(void)
++{
++    SongExt v, *e;
++    int sel, slot, nw;
++    song_ext_view(SS, &v);
++    sel = DOOMO_MIN(studio.osel, v.alen - 1);
++    slot = v.arr[sel];
++    if (!room(&v, 1, v.sect[slot].passes)) return;
++    e = begin_edit();
++    nw = e->nsect++;
++    e->sect[nw] = e->sect[slot];
++    arr_insert(e, sel + 1, nw);
++    studio.osel = (uint8_t)(sel + 1);
++    ed_commit();
++    say_name("Copied as %s", e, nw);
++    audio_sfx(SFX_SPARKLE);
++}
++
++static void adv_remove(void)
++{
++    SongExt v, *e;
++    int sel, slot, k, used = 0;
++    song_ext_view(SS, &v);
++    if (v.alen <= 1) { refuse("A song needs one section"); return; }
++    sel = DOOMO_MIN(studio.osel, v.alen - 1);
++    slot = v.arr[sel];
++    e = begin_edit();
++    memmove(e->arr + sel, e->arr + sel + 1, (size_t)(e->alen - sel - 1));
++    e->alen--;
++    e->arr[e->alen] = 0;
++    for (k = 0; k < e->alen; k++) used |= e->arr[k] == slot;
++    if (!used) {                              /* nobody plays it any more: the slot goes, the later ones move down */
++        for (k = slot; k < e->nsect - 1; k++) e->sect[k] = e->sect[k + 1];
++        memset(&e->sect[e->nsect - 1], 0, sizeof(SongSection));
++        e->nsect--;
++        for (k = 0; k < e->alen; k++) if (e->arr[k] > slot) e->arr[k]--;
++    }
++    if (studio.osel >= e->alen) studio.osel = (uint8_t)(e->alen - 1);
++    ed_commit();
++    st_msg("Section taken out");
++    audio_sfx(SFX_CANCEL);
++}
++
++static void adv_move(int d)
++{
++    SongExt v, *e;
++    int a, b;
++    uint8_t tmp;
++    song_ext_view(SS, &v);
++    a = DOOMO_MIN(studio.osel, v.alen - 1);
++    b = a + d;
++    if (b < 0 || b >= v.alen) return;
++    e = begin_edit();
++    tmp = e->arr[a]; e->arr[a] = e->arr[b]; e->arr[b] = tmp;
++    ed_commit();
++    studio.osel = (uint8_t)b;
++    audio_sfx(SFX_CURSOR);
++}
++
++/* the quick tool: the last chorus one step (two semitones) higher. A chorus section that plays several times is
++ * copied first, so only the last time is lifted. */
++static void adv_lift_last_chorus(void)
++{
++    SongExt v, *e;
++    int a, last = -1, slot, shared = 0, k;
++    song_ext_view(SS, &v);
++    for (a = 0; a < v.alen; a++) if (v.sect[v.arr[a]].kind == SECT_CHORUS) last = a;
++    if (last < 0) { refuse("No chorus to lift yet"); return; }
++    slot = v.arr[last];
++    for (k = 0; k < v.alen; k++) shared += v.arr[k] == slot;
++    if (v.sect[slot].key + 2 > SONG_KEY_SHIFT) { refuse("The key cannot go higher"); return; }
++    if (shared > 1 && v.nsect >= SONG_SECT_MAX) { refuse("10 sections is the most"); return; }
++    e = begin_edit();
++    if (shared > 1) {
++        int nw = e->nsect++;
++        e->sect[nw] = e->sect[slot];
++        e->arr[last] = (uint8_t)nw;
++        slot = nw;
++    }
++    e->sect[slot].key = (int8_t)(e->sect[slot].key + 2);
++    studio.osel = (uint8_t)last;
++    ed_commit();
++    st_msg("Last chorus: key up a step");
++    audio_sfx(SFX_HAPPY);
++}
++
++static void adv_tools(int c)
++{
++    switch (c) {
++    case 0: adv_add(); break;
++    case 1: adv_repeat(); break;
++    case 2: adv_copy(); break;
++    case 3: adv_remove(); break;
++    case 4: adv_move(-1); break;
++    case 5: adv_move(1); break;
++    case 6: adv_lift_last_chorus(); break;
++    case 7:
++        ed_touch(&SS->flags, 1);
++        SS->flags ^= SONGF_LOOP;
++        ed_commit();
++        st_msg((SS->flags & SONGF_LOOP) ? "The song loops forever" : "The song plays once");
++        break;
++    default: break;
++    }
++}
++
++/* ---- details: one row's change ------------------------------------------------------------------------- */
++/* a value that changes by `dir`: the new value, or the old one when at the limit */
++static int step_val(int cur, int dir, int lo, int hi, int step)
++{
++    int nv = cur + dir * step;
++    return DOOMO_CLAMP(nv, lo, hi);
++}
++
++static void adv_row_change(int row, int dir)
++{
++    SongExt v;
++    int slot, pass, cur, nv = 0, conv;
++    const SongSection *c0;
++    SongSection *c;
++    song_ext_view(SS, &v);
++    slot = v.arr[DOOMO_MIN(studio.osel, v.alen - 1)];
++    c0 = &v.sect[slot];
++    pass = DOOMO_MIN(studio.adv_pass, c0->passes - 1);
++    switch (row) {
++    case AR_PASS:                          /* only the cursor moves */
++        studio.adv_pass = (uint8_t)((pass + dir + c0->passes) % c0->passes);
++        audio_sfx(SFX_CURSOR);
++        return;
++    case AR_NAME: cur = c0->kind; nv = (cur + dir + SECT_KINDS) % SECT_KINDS; break;
++    case AR_LEN:
++        cur = c0->passes; nv = step_val(cur, dir, 1, SONG_SECT_PASSES, 1);
++        if (nv > cur) {
++            int k, uses = 0;
++            for (k = 0; k < v.alen; k++) uses += v.arr[k] == slot;
++            if (song_arr_passes(SS) + uses > SONG_PASS_MAX) { refuse("The song is at its length limit"); return; }
++        }
++        break;
++    case AR_PAT: cur = song_sect_pat_get(c0, pass); nv = (cur + dir + SONG_PATTERNS) % SONG_PATTERNS; break;
++    case AR_KEY: cur = c0->key; nv = step_val(cur, dir, -SONG_KEY_SHIFT, SONG_KEY_SHIFT, 1); break;
++    case AR_TEMPO: cur = c0->tempo; nv = step_val(cur, dir, -SONG_TEMPO_DELTA, SONG_TEMPO_DELTA, 5); break;
++    case AR_LYRIC: cur = c0->lyric; nv = (cur + dir + SONG_LYRIC_LINES + 1) % (SONG_LYRIC_LINES + 1); break;
++    default:
++        cur = c0->mix[row - AR_V0];
++        nv = step_val(cur, dir, SONG_MIX_MIN, SONG_MIX_MAX, 1);
++        break;
++    }
++    if (nv == cur) { refuse("That is as far as it goes"); return; }
++    conv = !song_ext_on(SS);
++    if (conv) ed_touch(&SS->ext, (int)sizeof(SongExt));
++    else ed_touch_key(AKEY(slot, row), &SS->ext.sect[slot], (int)sizeof(SongSection));
++    if (conv) song_ext_from_order(SS);
++    c = &SS->ext.sect[slot];
++    switch (row) {
++    case AR_NAME: c->kind = (uint8_t)nv; break;
++    case AR_LEN: {
++        int k, last = song_sect_pat_get(c, c->passes - 1);
++        for (k = nv; k < SONG_SECT_PASSES; k++) song_sect_pat_set(c, k, 0);
++        for (k = c->passes; k < nv; k++) song_sect_pat_set(c, k, last);     /* new passes repeat the last one */
++        c->passes = (uint8_t)nv;
++        if (studio.adv_pass >= nv) studio.adv_pass = (uint8_t)(nv - 1);
++        break; }
++    case AR_PAT: song_sect_pat_set(c, pass, nv); break;
++    case AR_KEY: c->key = (int8_t)nv; break;
++    case AR_TEMPO: c->tempo = (int8_t)nv; break;
++    case AR_LYRIC: c->lyric = (uint8_t)nv; break;
++    default: c->mix[row - AR_V0] = (int8_t)nv; break;
++    }
++    if (conv) ed_commit(); else ed_commit_key(AKEY(slot, row));
++    audio_sfx(SFX_CURSOR);
++}
++
++/* ---- text of a row's value -------------------------------------------------------------------------- */
++static const char *sgn(int v) { return v > 0 ? "+" : ""; }      /* (doomo_snprintf has no %+d) */
++
++static void signed_text(char *buf, int cap, int v, const char *unit, const char *none)
++{
++    if (!v) doomo_snprintf(buf, cap, "%s", none);
++    else doomo_snprintf(buf, cap, "%s%d%s", sgn(v), v, unit);
++}
++
++static void row_text(const SongSection *c, int row, int pass, char *buf, int cap)
++{
++    switch (row) {
++    case AR_NAME: doomo_snprintf(buf, cap, "%s", kind_name[c->kind % SECT_KINDS]); break;
++    case AR_LEN: doomo_snprintf(buf, cap, "%d pass%s, %d bars", c->passes, c->passes == 1 ? "" : "es", c->passes * 2); break;
++    case AR_PASS: doomo_snprintf(buf, cap, "%d of %d", pass + 1, c->passes); break;
++    case AR_PAT: doomo_snprintf(buf, cap, "Part %c", 'A' + song_sect_pat_get(c, pass)); break;
++    case AR_KEY: signed_text(buf, cap, c->key, " semitones", "as the song"); break;
++    case AR_TEMPO: signed_text(buf, cap, c->tempo, "%", "as the song"); break;
++    case AR_LYRIC:
++        if (c->lyric) doomo_snprintf(buf, cap, "Line %d", c->lyric);
++        else doomo_snprintf(buf, cap, "as the song");
++        break;
++    default: signed_text(buf, cap, c->mix[row - AR_V0], "", "as the song"); break;
++    }
++}
++
++static const char *row_label(int row, char *buf, int cap)
++{
++    static const char *const lab[AR_V0] = { "Name", "Length", "Pass", "Pattern", "Key change", "Tempo change" };
++    if (row < AR_V0) return lab[row];
++    if (row < AR_LYRIC) return mix_name[row - AR_V0];
++    doomo_snprintf(buf, cap, "Lyrics start at");
++    return buf;
++}
++
++static const char *const row_help[AR_COUNT] = {
++    "Intro, verse, chorus...: its name.",
++    "How many passes (2 bars each) it lasts.",
++    "Pick a pass, then change its pattern.",
++    "The pattern this pass plays.",
++    "Raises or lowers the melody.",
++    "Faster or slower than the song.",
++    "Louder or softer in this section.",
++    "Louder or softer in this section.",
++    "Louder or softer in this section.",
++    "Louder or softer in this section.",
++    "First lyric line it sings.",
++};
++
++/* ---- the tab ---------------------------------------------------------------------------------------- */
++int adv_prompts(UiPrompt *p)
++{
++    int n = 0;
++#define PR(b, pr, v) do { p[n].btn = (uint16_t)(b); p[n].prio = (uint8_t)(pr); p[n].verb = (v); n++; } while (0)
++    if (studio.adv_d) {
++        PR(BTN_LEFT | BTN_RIGHT, 0, "Change");
++        PR(BTN_START, 1, st_play_verb());
++        PR(BTN_B, 2, "Back");
++        PR(BTN_UP | BTN_DOWN, 3, "Row");
++    } else {
++        PR(BTN_A, 0, "Details");
++        PR(BTN_LEFT | BTN_RIGHT, 1, "Length");
++        PR(BTN_START, 2, st_play_verb());
++        PR(BTN_SELECT, 3, "Tools");
++        PR(BTN_B, 4, "Exit");
++    }
++#undef PR
++    return n;
++}
++
++void adv_update(void)
++{
++    SongExt v;
++    int n, vis;
++    song_ext_view(SS, &v);
++    n = v.alen;
++    if (studio.osel >= n) studio.osel = (uint8_t)(n - 1);
++    if (studio.adv_d) {
++        if (btn_pressed(BTN_B)) { studio.adv_d = 0; audio_sfx(SFX_CANCEL); input_eat(); return; }
++        if (btn_repeat(BTN_UP)) { studio.adv_row = (uint8_t)((studio.adv_row + AR_COUNT - 1) % AR_COUNT); audio_sfx(SFX_CURSOR); }
++        if (btn_repeat(BTN_DOWN)) { studio.adv_row = (uint8_t)((studio.adv_row + 1) % AR_COUNT); audio_sfx(SFX_CURSOR); }
++        if (btn_repeat(BTN_LEFT)) adv_row_change(studio.adv_row, -1);
++        if (btn_repeat(BTN_RIGHT)) adv_row_change(studio.adv_row, 1);
++        vis = (st_content().h - 38) / (st_wide() ? 15 : 12);
++        if (vis < 3) vis = 3;
++        if (studio.adv_row < studio.adv_top) studio.adv_top = studio.adv_row;
++        if (studio.adv_row >= studio.adv_top + vis) studio.adv_top = (uint8_t)(studio.adv_row - vis + 1);
++        return;
++    }
++    vis = (st_content().h - 40) / (st_wide() ? 15 : 12);
++    if (btn_pressed(BTN_A)) { studio.a_edit = 0; studio.o_a = 1; }
++    if (btn_down(BTN_A)) {
++        if (btn_held_ticks(BTN_A) > 6) {                      /* hold A + up / down: carry the section */
++            if (btn_repeat(BTN_UP)) { adv_move(-1); studio.a_edit = 1; }
++            if (btn_repeat(BTN_DOWN)) { adv_move(1); studio.a_edit = 1; }
++        }
++    } else {
++        if (btn_repeat(BTN_UP)) { studio.osel = (uint8_t)((studio.osel + n - 1) % n); audio_sfx(SFX_CURSOR); }
++        if (btn_repeat(BTN_DOWN)) { studio.osel = (uint8_t)((studio.osel + 1) % n); audio_sfx(SFX_CURSOR); }
++    }
++    if (btn_released(BTN_A) && !studio.a_edit && studio.o_a) {
++        studio.adv_d = 1;                                     /* a tap opens the details */
++        studio.adv_row = 0;
++        studio.adv_top = 0;
++        studio.adv_pass = 0;
++        audio_sfx(SFX_SELECT);
++    }
++    if (btn_released(BTN_A)) { studio.a_edit = 0; studio.o_a = 0; }
++    if (btn_repeat(BTN_LEFT)) adv_row_change(AR_LEN, -1);
++    if (btn_repeat(BTN_RIGHT)) adv_row_change(AR_LEN, 1);
++    if (studio_sel_tap) {
++        static const char *const items[8] = { "Add a section", "Repeat this section", "Copy this section", "Take it out",
++                                              "Move up", "Move down", "Last chorus up a step", "Repeat on/off" };
++        static const char *const help[8] = { "A new section after this one.", "Play this section once more here.",
++                                             "A copy you can change alone.", "Take this section out of the song.",
++                                             "Swap it with the one above.", "Swap it with the one below.",
++                                             "A key change for the last chorus.", "Play once, or over and over." };
++        st_popup("Sections", items, 8, 0, adv_tools);
++        st_popup_help(help);
++    }
++    if (vis < 3) vis = 3;
++    if (studio.osel < studio.otop) studio.otop = studio.osel;
++    if (studio.osel >= studio.otop + vis) studio.otop = (uint8_t)(studio.osel - vis + 1);
++}
++
++static void draw_details(StRect r)
++{
++    const UiStyle *st = ui_style(WIN_CREAM);
++    SongExt v;
++    const SongSection *c;
++    int slot, rh = st_wide() ? 15 : 12, vis = (r.h - 38) / rh, i, pass, ky;
++    char nm[16], buf[40], lb[20];
++    song_ext_view(SS, &v);
++    slot = v.arr[DOOMO_MIN(studio.osel, v.alen - 1)];
++    c = &v.sect[slot];
++    pass = DOOMO_MIN(studio.adv_pass, c->passes - 1);
++    if (vis < 3) vis = 3;
++    sect_name(&v, slot, nm, sizeof(nm));
++    ui_round_rect(r.x + 5, r.y + 4, 8, 8, 2, st_track_color(c->kind % 5, 1));
++    ui_text(r.x + 17, r.y + 4, nm, st->text);
++    for (i = 0; i < vis && studio.adv_top + i < AR_COUNT; i++) {
++        int row = studio.adv_top + i, y = r.y + 17 + i * rh, sel = row == studio.adv_row, vw;
++        const char *lab = row_label(row, lb, sizeof(lb));
++        if (sel) {
++            ui_round_rect(r.x + 4, y - 1, r.w - 14, rh - 1, 4, st->accent);
++            ui_cursor(r.x + 5, y + 1);
++        }
++        row_text(c, row, pass, buf, sizeof(buf));
++        ui_text(r.x + 16, y + 1, lab, sel ? PAL_WHITE : st->text);
++        vw = ui_text_width(buf);
++        ui_text(r.x + r.w - 20 - vw, y + 1, buf, sel ? PAL_WHITE : st->text_dim);
++    }
++    ui_scroll_arrows(r.x + r.w - 10, r.y + 14, r.y + 17 + vis * rh - 6, studio.adv_top > 0, studio.adv_top + vis < AR_COUNT);
++    ky = r.y + r.h - 16;
++    ui_text(r.x + 6, ky, row_help[studio.adv_row % AR_COUNT], st->text_dim);
++}
++
++void adv_draw(StRect r)
++{
++    const UiStyle *st = ui_style(WIN_CREAM);
++    SongExt v;
++    int rh = st_wide() ? 15 : 12, vis = (r.h - 40) / rh, i, n, po = song_playing() ? song_pos_order() : -1, total, x0, tw;
++    char buf[48], nm[16];
++    uint32_t len = song_length_ticks(SS) / DOOMO_TICK_HZ;
++    st_panel(r.x, r.y, r.w, r.h, WIN_CREAM);
++    if (studio.adv_d) { draw_details(r); return; }
++    song_ext_view(SS, &v);
++    n = v.alen;
++    if (vis < 3) vis = 3;
++    for (i = 0; i < vis && studio.otop + i < n; i++) {
++        int a = studio.otop + i, slot = v.arr[a], y = r.y + 5 + i * rh + (rh - 12) / 2, sel = a == studio.osel, sw, first;
++        const SongSection *c = &v.sect[slot];
++        char sum[28];
++        int pos0 = st_adv_pos_of(a), active = po >= pos0 && po < pos0 + c->passes;
++        if (sel) {
++            ui_round_rect(r.x + 4, y - 1, r.w - 14, 12, 4, st->accent);
++            ui_cursor(r.x + 5, y + 1);
++        }
++        doomo_snprintf(buf, sizeof(buf), "%2d", a + 1);
++        ui_text(r.x + 16, y + 1, buf, sel ? PAL_WHITE : st->text_dim);
++        ui_round_rect(r.x + 32, y, 10, 10, 3, st_track_color(c->kind % 5, 0));
++        ui_round_rect(r.x + 33, y + 1, 8, 8, 2, st_track_color(c->kind % 5, active ? 2 : 1));
++        sect_name(&v, slot, nm, sizeof(nm));
++        ui_text(r.x + 46, y + 1, nm, sel ? PAL_WHITE : st->text);
++        first = r.x + 46 + ui_text_width(nm) + 4;
++        if (active) ui_heart(first + 3, y + 5, 3 + (song_beat_age() < 3), PAL_PAINT(PAINT_ROSE, 1));
++        /* the summary: length, then only what differs from the song */
++        doomo_snprintf(sum, sizeof(sum), "x%d", c->passes);
++        if (c->key) doomo_snprintf(sum + strlen(sum), sizeof(sum) - strlen(sum), " %s%d", sgn(c->key), c->key);
++        if (c->tempo) doomo_snprintf(sum + strlen(sum), sizeof(sum) - strlen(sum), " %s%d%%", sgn(c->tempo), c->tempo);
++        if (c->mix[0] | c->mix[1] | c->mix[2] | c->mix[3]) doomo_snprintf(sum + strlen(sum), sizeof(sum) - strlen(sum), " V");
++        if (c->lyric) doomo_snprintf(sum + strlen(sum), sizeof(sum) - strlen(sum), " L");
++        sw = ui_text_width(sum);
++        ui_text(r.x + r.w - 20 - sw, y + 1, sum, sel ? PAL_WHITE : st->text_dim);
++    }
++    ui_scroll_arrows(r.x + r.w - 10, r.y + 3, r.y + 5 + vis * rh - 6, studio.otop > 0, studio.otop + vis < n);
++    /* the timeline: one block per entry, as wide as its passes */
++    total = DOOMO_MAX(song_passes(SS), 1);
++    x0 = r.x + 8;
++    tw = r.w - 16;
++    {
++        int bh = st_wide() ? 16 : 10, ty = r.y + r.h - 20 - bh, x = x0, acc = 0;
++        for (i = 0; i < n; i++) {
++            const SongSection *c = &v.sect[v.arr[i]];
++            int np = DOOMO_CLAMP(c->passes, 1, SONG_SECT_PASSES), xa = x0 + tw * acc / total, xb = x0 + tw * (acc + np) / total;
++            int lift = (po >= acc && po < acc + np) ? 2 : 0;
++            ui_round_rect(xa, ty - lift, DOOMO_MAX(xb - xa - 1, 2), bh, 2, st_track_color(c->kind % 5, i == studio.osel ? 0 : 1));
++            acc += np;
++        }
++        (void)x;
++        if (po >= 0) {
++            int px = x0 + tw * po / total + (song_pos_step() * (tw / total)) / SONG_STEPS;
++            plat_rect(px, ty - 3, 1, bh + 5, PAL_PAINT(PAINT_ROSE, 0));
++        }
++        doomo_snprintf(buf, sizeof(buf), "%d sections  %d passes  %u:%02u%s", n, total, (unsigned)(len / 60), (unsigned)(len % 60),
++                       (SS->flags & SONGF_LOOP) ? " loop" : "");
++        ui_text(x0, ty + bh + 3, buf, st->text_dim);
++    }
++}
+diff --git a/core/src/studio_easy.c b/core/src/studio_easy.c
+index 2babdf8a..4eff0f7e 100644
+--- a/core/src/studio_easy.c
++++ b/core/src/studio_easy.c
+@@ -19,7 +19,7 @@ static int target(int *pos)
+     *pos = 0;
+     switch (studio.tab) {
+     case STAB_NOTES: return TG_PATTERN;
+-    case STAB_ORDER: *pos = studio.osel; return TG_ORDER;
++    case STAB_ORDER: *pos = st_adv_page() ? st_adv_pos() : studio.osel; return TG_ORDER;
+     case STAB_LYRICS: {
+         int p = studio_line_pos(SS, studio.lsel);
+         if (p >= 0) { *pos = p; return TG_ORDER; }
+diff --git a/core/src/studio_edit.c b/core/src/studio_edit.c
+index 55d9161a..0291f589 100644
+--- a/core/src/studio_edit.c
++++ b/core/src/studio_edit.c
+@@ -53,6 +53,7 @@ int tab_prompts(int tab, UiPrompt *p)
+         n = play_prompts(p);
+         break;
+     case STAB_ORDER:
++        if (st_adv_page()) return adv_prompts(p);
+         PR(BTN_LEFT | BTN_RIGHT, 1, "Pattern");
+         PR(BTN_A, 0, "Insert");
+         PR(BTN_START, 2, st_play_verb());
+@@ -222,7 +223,7 @@ int st_harmonize_song(int kind)
+     DoomoSong *s = SS;
+     uint8_t keep[SONG_PATTERNS][SONG_STEPS], used = 0;
+     int i, p, n = 0;
+-    for (i = 0; i < s->order_len; i++) used |= (uint8_t)(1u << (s->order[i] & 3));
++    for (i = 0; i < song_passes(s); i++) used |= (uint8_t)(1u << song_pass_pat(s, i));
+     for (p = 0; p < SONG_PATTERNS; p++) memcpy(keep[p], s->notes[p][1], SONG_STEPS);
+     for (p = 0; p < SONG_PATTERNS; p++) if (used & (1u << p)) n += tl_harmonize(s, p, kind);
+     if (!n) return 0;
+@@ -928,18 +929,18 @@ void tab_notes_draw(StRect r)
+         char *ord = ez ? ez->ord : buf;          /* the text lives in the cache when there is one (both 24 bytes) */
+         int k, n = 0, x = r.x + 84;
+         uint32_t key = 0x80000000u | (uint32_t)studio.pat;
+-        for (k = 0; k < s->order_len && n < 6; k++)
+-            if (s->order[k] == studio.pat) { key = key * 33u + (uint32_t)(k + 1); n++; }
++        uint8_t at[6];
++        n = song_pass_slots(s, studio.pat, at, 6);
++        for (k = 0; k < n; k++) key = key * 33u + (uint32_t)(at[k] + 1);
+         if (!ez || ez->ord_key != key) {
+             int m = 0;
+             ord[0] = 0;
+-            for (k = 0; k < s->order_len && m < 6; k++)
+-                if (s->order[k] == studio.pat) {
+-                    char one[5];
+-                    doomo_snprintf(one, sizeof(one), m ? ",%d" : "%d", k + 1);
+-                    if ((int)strlen(ord) + 4 < 24) memcpy(ord + strlen(ord), one, strlen(one) + 1);
+-                    m++;
+-                }
++            for (k = 0; k < n; k++) {
++                char one[5];
++                doomo_snprintf(one, sizeof(one), m ? ",%d" : "%d", at[k] + 1);
++                if ((int)strlen(ord) + 4 < 24) memcpy(ord + strlen(ord), one, strlen(one) + 1);
++                m++;
++            }
+             if (ez) ez->ord_key = key;
+         }
+         ui_text(x, r.y + 6, n ? "in Order" : "not in the song", st->text_dim);   /* C15: its slots in the ORDER tab */
+@@ -1106,6 +1107,7 @@ static void order_tools(int c)
+ void tab_order_update(void)
+ {
+     DoomoSong *s = SS;
++    if (st_adv_page()) { adv_update(); return; }          /* ST-ADV: sections */
+     int n = s->order_len, vis = (st_content().h - 40) / (st_wide() ? 15 : 12);
+     if (studio.osel >= n) studio.osel = (uint8_t)(n - 1);
+     if (btn_pressed(BTN_A)) { studio.a_edit = 0; studio.o_a = 1; }
+@@ -1150,6 +1152,7 @@ void tab_order_update(void)
+ 
+ void tab_order_draw(StRect r)
+ {
++    if (st_adv_page()) { adv_draw(r); return; }
+     const UiStyle *st = ui_style(WIN_CREAM);
+     const DoomoSong *s = SS;
+     int rh = st_wide() ? 15 : 12, vis = (r.h - 40) / rh, i, n = s->order_len, po = song_playing() ? song_pos_order() : -1;
+diff --git a/core/src/studio_gen.c b/core/src/studio_gen.c
+index 6c4344e6..78d6fc79 100644
+--- a/core/src/studio_gen.c
++++ b/core/src/studio_gen.c
+@@ -134,18 +134,16 @@ static int line_syls(const DoomoSong *s, int line)
+ 
+ int studio_line_pos(const DoomoSong *s, int line)
+ {
+-    int p;
+-    for (p = 0; p < s->order_len && p < SONG_ORDER_MAX; p++)
+-        if (SONG_LINE_OF(p) == line) return p;
+-    return -1;
++    return song_line_first_pos(s, line);
+ }
+ 
+ /* the most syllables of a lyric line sung over pattern `pat` (0 = none) */
+ static int pattern_words(const DoomoSong *s, int pat)
+ {
+-    int p, best = 0;
+-    for (p = 0; p < s->order_len && p < SONG_ORDER_MAX; p++)
+-        if (s->order[p] == pat) best = DOOMO_MAX(best, line_syls(s, SONG_LINE_OF(p)));
++    int i, n, best = 0;
++    uint8_t at[SONG_PASS_MAX];
++    n = song_pass_slots(s, pat, at, SONG_PASS_MAX);
++    for (i = 0; i < n; i++) best = DOOMO_MAX(best, line_syls(s, song_pass_line(s, at[i])));
+     return best;
+ }
+ 
+@@ -957,13 +955,13 @@ void studio_auto_parts(DoomoSong *s)
+     int n = valid_list(s, v), line, uses[SONG_PATTERNS] = { 0, 0, 0, 0 }, p, best = 0, k = 0;
+     memset(s->line_singers, 0, sizeof(s->line_singers));
+     if (n <= 1) return;
+-    for (p = 0; p < s->order_len && p < SONG_ORDER_MAX; p++)
+-        if (s->lyrics[SONG_LINE_OF(p)][0]) uses[s->order[p] & 3]++;
++    for (p = 0; p < song_passes(s); p++)
++        if (s->lyrics[song_pass_line(s, p)][0]) uses[song_pass_pat(s, p)]++;
+     for (p = 1; p < SONG_PATTERNS; p++) if (uses[p] > uses[best]) best = p;
+     for (line = 0; line < SONG_LYRIC_LINES; line++) {
+         int pos = studio_line_pos(s, line);
+         if (pos < 0 || !s->lyrics[line][0]) continue;
+-        if ((s->order[pos] & 3) == best && uses[best] >= 2) {
++        if (song_pass_pat(s, pos) == best && uses[best] >= 2) {
+             studio_set_part(s, line, PART_CHOIR, 0);
+         } else if (n >= 8) {
+             static const uint8_t secs[4] = { SECTION_SOPRANO, SECTION_BASS, SECTION_ALTO, SECTION_TENOR };
+@@ -990,7 +988,7 @@ int studio_autofit(DoomoSong *s, int line)
+     int pos = studio_line_pos(s, line), pat, m, n, changed = 0, guard;
+     char *t = s->lyrics[line];
+     if (pos < 0 || !t[0]) return 0;
+-    pat = s->order[pos] & 3;
++    pat = song_pass_pat(s, pos);
+     m = song_lead_onsets(s, pat);
+     n = song_syllables(t, NULL, 0);
+     /* too few words: la la la */
+@@ -1006,9 +1004,9 @@ int studio_autofit(DoomoSong *s, int line)
+      * other lyric line is sung on this pattern) */
+     {
+         int p2, shared = 0;
+-        for (p2 = 0; p2 < s->order_len && p2 < SONG_ORDER_MAX; p2++)
+-            if ((s->order[p2] & 3) == pat && SONG_LINE_OF(p2) != line &&
+-                s->lyrics[SONG_LINE_OF(p2)][0]) shared = 1;
++        for (p2 = 0; p2 < song_passes(s); p2++)
++            if (song_pass_pat(s, p2) == pat && song_pass_line(s, p2) != line &&
++                s->lyrics[song_pass_line(s, p2)][0]) shared = 1;
+         if (shared) guard = SONG_STEPS;
+         else guard = 0;
+     }
+diff --git a/core/src/studio_grid.c b/core/src/studio_grid.c
+index e61ac3cf..4b975d09 100644
+--- a/core/src/studio_grid.c
++++ b/core/src/studio_grid.c
+@@ -123,8 +123,8 @@ static void drum_draw(StRect r)
+     int gx = r.x + lw + 4, gy = r.y + 20, l, b, i, ps = song_pos_step(), here = 0;
+     char buf[40];
+     const uint8_t *row3 = s->notes[studio.pat & 3][3];
+-    if (song_playing() && song_pos_order() >= 0 && song_pos_order() < s->order_len)
+-        here = (s->order[song_pos_order()] & 3) == studio.pat;
++    if (song_playing() && song_pos_order() >= 0 && song_pos_order() < song_passes(s))
++        here = song_pass_pat(s, song_pos_order()) == studio.pat;
+     st_panel(r.x, r.y, r.w, r.h, WIN_CREAM);
+     st_pattern_pills(r.x + 6, r.y + 4);
+     ui_text(r.x + 84, r.y + 6, "Drum editor", st->text_dim);
+@@ -222,7 +222,7 @@ static void chord_draw(StRect r)
+     const UiStyle *st = ui_style(WIN_CREAM);
+     const DoomoSong *s = SS;
+     int wide = st_wide(), cw = (r.w - 38) / 4, ch = wide ? 22 : 16, gx = r.x + 30, gy = r.y + 30, p, h, ps = song_pos_step();
+-    int playing = song_playing() && song_pos_order() >= 0 && song_pos_order() < s->order_len ? s->order[song_pos_order()] & 3 : -1;
++    int playing = song_playing() && song_pos_order() >= 0 && song_pos_order() < song_passes(s) ? song_pass_pat(s, song_pos_order()) : -1;
+     char nm[6], buf[40];
+     st_panel(r.x, r.y, r.w, r.h, WIN_CREAM);
+     st_pattern_pills(r.x + 6, r.y + 4);
+diff --git a/core/src/studio_help.c b/core/src/studio_help.c
+index 77986883..e2da6396 100644
+--- a/core/src/studio_help.c
++++ b/core/src/studio_help.c
+@@ -7,7 +7,7 @@
+  *  - the control card ("?" = SELECT + UP): a popup that lists this tab's buttons by the pad's own names (the
+  *                     prompt bar's glyph builder, ui_prompts_text) and the buttons every tab shares
+  *  - st_level():      the Studio level, Easy / Advanced (FILE). In st_easy() and in bit 15 of studio_stats.lines.
+- *                     Advanced shows no extra tools yet (ST-ADV): the switch and its saved state are real.
++ *                     Advanced turns the ARRANGE tab into the section page (studio_adv.c, ST-ADV).
+  */
+ #include "studio_int.h"
+ 
+@@ -31,6 +31,7 @@ const char *st_tab_help(int tab)
+     if (tab == STAB_SONG && studio.card) return "Pick style and mood, then Make it!";
+     if (tab == STAB_NOTES && studio.sub == SUB_DRUMS) return "One drum a step; a new one replaces.";     /* ST-TOOLS */
+     if (tab == STAB_NOTES && studio.sub == SUB_CHORDS) return "Chords for each part's half bars.";
++    if (tab == STAB_ORDER && st_adv_page()) return studio.adv_d ? "Change a row with left and right." : "Sections: verse, chorus, bridge...";
+     return tab_help[(tab + STAB_COUNT) % STAB_COUNT];
+ }
+ 
+@@ -64,7 +65,7 @@ void st_level_set(int level)
+     if (ez) ez->level = (uint8_t)level;
+     if (level) studio_stats.lines |= STUDIO_LINES_LEVEL;
+     else studio_stats.lines &= (uint16_t)~STUDIO_LINES_LEVEL;
+-    st_msg(level ? "Advanced: more tools soon" : "Easy: the simple view");
++    st_msg(level ? "Advanced: song sections on" : "Easy: the simple view");
+     audio_sfx(SFX_SELECT);
+ }
+ 
+@@ -109,6 +110,18 @@ static const UiPrompt card_order[] = {
+     { BTN_A, 0, "Add a copy below" },
+     { BTN_SELECT, 0, "Order tools" },
+ };
++static const UiPrompt card_sect[] = {                   /* ST-ADV: the ARRANGE tab's section page */
++    { BTN_UP | BTN_DOWN, 0, "Pick a section" },
++    { BTN_LEFT | BTN_RIGHT, 0, "Its length" },
++    { BTN_A, 0, "Details: key, tempo, volume" },
++    { BTN_A, 0, "Hold, then Up / Down: move" },
++    { BTN_SELECT, 0, "Add, repeat, copy, remove" },
++};
++static const UiPrompt card_sect_d[] = {
++    { BTN_UP | BTN_DOWN, 0, "Pick a row" },
++    { BTN_LEFT | BTN_RIGHT, 0, "Change it" },
++    { BTN_B, 0, "Back to the sections" },
++};
+ static const UiPrompt card_lyrics[] = {
+     { BTN_UP | BTN_DOWN, 0, "Pick a line" },
+     { BTN_A, 0, "Write the line" },
+@@ -146,7 +159,12 @@ static int card_rows(UiPrompt *out)
+         else if (studio.sub == SUB_CHORDS) { t = card_chords; n = DOOMO_COUNTOF(card_chords); }
+         else { t = card_notes; n = DOOMO_COUNTOF(card_notes); }
+         break;
+-    case STAB_ORDER: t = card_order; n = DOOMO_COUNTOF(card_order); break;
++    case STAB_ORDER:
++        if (st_adv_page()) {
++            if (studio.adv_d) { t = card_sect_d; n = DOOMO_COUNTOF(card_sect_d); }
++            else { t = card_sect; n = DOOMO_COUNTOF(card_sect); }
++        } else { t = card_order; n = DOOMO_COUNTOF(card_order); }
++        break;
+     case STAB_LYRICS: t = card_lyrics; n = DOOMO_COUNTOF(card_lyrics); break;
+     case STAB_CHOIR: t = card_choir; n = DOOMO_COUNTOF(card_choir); break;
+     case STAB_STAGE: t = card_stage; n = DOOMO_COUNTOF(card_stage); break;
+diff --git a/core/src/studio_int.h b/core/src/studio_int.h
+index 5a0c7af4..a6571549 100644
+--- a/core/src/studio_int.h
++++ b/core/src/studio_int.h
+@@ -110,6 +110,7 @@ typedef struct Studio {
+     /* ORDER */
+     uint8_t  osel, otop;
+     uint8_t  o_a;               /* ORDER: the A press that may become a tap (not one that chose a menu item) */
++    uint8_t  adv_d, adv_row, adv_top, adv_pass;   /* ST-ADV: the section details open, their row, scroll and pass cursor */
+     /* LYRICS */
+     uint8_t  lsel, ltop;
+     int8_t   sing_pos;          /* previewing one line: its order position  */
+@@ -306,6 +307,15 @@ int  st_level(void);
+ void st_level_set(int level);
+ 
+ 
++/* ---- studio_adv.c (ST-ADV): the ARRANGE tab's section page, shown in Advanced or for a song that has sections ------- */
++int  st_adv_page(void);
++int  st_adv_detail(void);                        /* the details of one section are open (B closes them) */
++int  st_adv_pos(void);                           /* the first order position of the selected section */
++int  st_adv_pos_of(int entry);
++void adv_update(void);
++void adv_draw(StRect r);
++int  adv_prompts(UiPrompt *p);
++
+ /* ---- studio_grid.c (ST-TOOLS): the drum editor and the chord track, two screens of the NOTES tab ---------------- */
+ enum { SUB_NONE, SUB_DRUMS, SUB_CHORDS };
+ void st_sub_open(int sub);
+diff --git a/core/src/studio_play.c b/core/src/studio_play.c
+index da3d9fb1..152b57f7 100644
+--- a/core/src/studio_play.c
++++ b/core/src/studio_play.c
+@@ -107,8 +107,8 @@ void play_song_roots(const DoomoSong *s, int basic, uint8_t out[4])
+     static const uint8_t deg[4] = { 0, 3, 4, 5 };
+     int n = 0, i, o, b, k, j;
+     if (!basic)
+-        for (o = 0; o < s->order_len && n < 4; o++) {
+-            int p = s->order[o] % SONG_PATTERNS;
++        for (o = 0; o < song_passes(s) && n < 4; o++) {
++            int p = song_pass_pat(s, o);
+             for (b = 0; b < 2 && n < 4; b++)
+                 for (k = b * 16; k < b * 16 + 16; k++) {
+                     int v = s->notes[p][2][k], pc, dup = 0;
+diff --git a/core/src/studio_stage.c b/core/src/studio_stage.c
+index 692a489e..49d308c4 100644
+--- a/core/src/studio_stage.c
++++ b/core/src/studio_stage.c
+@@ -112,7 +112,7 @@ static int line_fits(int line)
+ {
+     int pos = studio_line_pos(SS, line);
+     if (pos < 0 || !SS->lyrics[line][0]) return 0;
+-    return song_syllables(SS->lyrics[line], NULL, 0) == song_lead_onsets(SS, SS->order[pos] & 3);
++    return song_syllables(SS->lyrics[line], NULL, 0) == song_lead_onsets(SS, song_pass_pat(SS, pos));
+ }
+ 
+ void tab_stage_update(void)
+diff --git a/core/src/studio_tools.c b/core/src/studio_tools.c
+index 7fe686c9..33615b4a 100644
+--- a/core/src/studio_tools.c
++++ b/core/src/studio_tools.c
+@@ -233,8 +233,8 @@ static const uint8_t next_of[7][4] = {
+ static int pattern_before(const DoomoSong *s, int p)
+ {
+     int i;
+-    for (i = 0; i < s->order_len; i++)
+-        if ((s->order[i] & 3) == (p & 3)) return i > 0 ? s->order[i - 1] & 3 : -1;
++    for (i = 0; i < song_passes(s); i++)
++        if (song_pass_pat(s, i) == (p & 3)) return i > 0 ? song_pass_pat(s, i - 1) : -1;
+     return (p + 3) & 3;
+ }
+ 
+@@ -413,7 +413,7 @@ int tl_free_pattern(const DoomoSong *s, int src)
+     int p, i;
+     for (p = 0; p < SONG_PATTERNS; p++) {
+         int used = 0;
+-        for (i = 0; i < s->order_len; i++) if (s->order[i] == p) used = 1;
++        for (i = 0; i < song_passes(s); i++) if (song_pass_pat(s, i) == p) used = 1;
+         if (!used && p != src) return p;
+     }
+     return (src + 1) & 3;
+@@ -470,7 +470,7 @@ int tl_fit_status(const DoomoSong *s, int line, int *words, int *notes)
+     int pos = studio_line_pos(s, line), w, n;
+     if (pos < 0 || !s->lyrics[line][0]) return -1;
+     w = song_syllables(s->lyrics[line], NULL, 0);
+-    n = song_lead_onsets(s, s->order[pos] & 3);
++    n = song_lead_onsets(s, song_pass_pat(s, pos));
+     if (words) *words = w;
+     if (notes) *notes = n;
+     return w == n ? 0 : (w < n ? 1 : 2);
+diff --git a/core/src/studio_words.c b/core/src/studio_words.c
+index 1ecbcfdd..7706f1f5 100644
+--- a/core/src/studio_words.c
++++ b/core/src/studio_words.c
+@@ -32,7 +32,7 @@ static void preview_watch(void)
+ static int first_sung_pos(const DoomoSong *s)
+ {
+     int p;
+-    for (p = 0; p < s->order_len; p++) if (s->lyrics[SONG_LINE_OF(p)][0]) return p;
++    for (p = 0; p < song_passes(s); p++) if (s->lyrics[song_pass_line(s, p)][0]) return p;
+     return 0;
+ }
+ 
+@@ -67,7 +67,7 @@ static int line_fit(const DoomoSong *s, int line, int *onsets, int *syls)
+ {
+     int pos = studio_line_pos(s, line);
+     *syls = song_syllables(s->lyrics[line], NULL, 0);
+-    *onsets = pos >= 0 ? song_lead_onsets(s, s->order[pos] & 3) : -1;
++    *onsets = pos >= 0 ? song_lead_onsets(s, song_pass_pat(s, pos)) : -1;
+     return pos >= 0;
+ }
+ 
+@@ -286,7 +286,7 @@ void tab_lyrics_draw(StRect r)
+         sy = song_syllables(s->lyrics[i], sts, SONG_LYRIC_LEN);   /* once a line a frame (it was 2-3 lookups) */
+         sung = pos >= 0;
+         if (sung) {
+-            int pt = s->order[pos] & 3;
++            int pt = song_pass_pat(s, pos);
+             if (onc[pt] < 0) onc[pt] = song_lead_onsets(s, pt);
+             on = onc[pt];
+         }
+@@ -298,8 +298,8 @@ void tab_lyrics_draw(StRect r)
+         buf[0] = (char)('1' + i); buf[1] = 0;                      /* lines 1..8: no snprintf */
+         ui_text(r.x + 13, y + (rowh - 9) / 2, buf, st->text_dim);
+         if (pos >= 0) {
+-            char pc[2] = { (char)('A' + (s->order[pos] & 3)), 0 };
+-            ui_round_rect(r.x + 21, y, 10, rowh - 2, 3, st_pattern_color(s->order[pos], 1));
++            char pc[2] = { (char)('A' + song_pass_pat(s, pos)), 0 };
++            ui_round_rect(r.x + 21, y, 10, rowh - 2, 3, st_pattern_color(song_pass_pat(s, pos), 1));
+             ui_text(r.x + 23, y + (rowh - 9) / 2, pc, PAL_WHITE);
+         }
+         if (s->lyrics[i][0]) {
+@@ -334,7 +334,7 @@ void tab_lyrics_draw(StRect r)
+         ui_text(gx + 12 + ui_text_width(buf), dy + 4, STR_ICON_ARROW_R, ui_style_text(WIN_MINT));
+         nsy = sel_n;
+         if (pos >= 0 && s->lyrics[line][0]) {
+-            const uint8_t *lead = s->notes[s->order[pos] & 3][0];
++            const uint8_t *lead = s->notes[song_pass_pat(s, pos)][0];
+             int sx = gw / SONG_STEPS, ky = dy + 17, syl = 0, lastx = -100;
+             for (k = 0; k < SONG_STEPS; k++) {
+                 int x = gx + k * sx;
+diff --git a/core/tests/scripts/studio_adv.txt b/core/tests/scripts/studio_adv.txt
+new file mode 100644
+index 00000000..f0cc58ef
+--- /dev/null
++++ b/core/tests/scripts/studio_adv.txt
+@@ -0,0 +1,102 @@
++# SCENE_STUDIO, ST-ADV (docs/design/STUDIO_PLAN.md 2.6): the Advanced switch (FILE), the ARRANGE tab as the section
++# list on a classic song, the tools menu (add, repeat, copy, last chorus up a step), the details of a section (key,
++# tempo, volume, length, name), START playing from the selected section. Shots at both sizes; --check-prompts
++# runs on every bar and help line.
++scene TITLE
++wait 2
++push STUDIO -2
++wait 20
++expect-scene STUDIO
++press B
++wait 10
++# the FILE tab is one SELECT + L from the first tab; the Studio level row is two UPs from the top
++down SELECT
++press L
++release
++wait 10
++press UP
++wait 4
++press UP
++wait 10
++shot level_easy
++press A
++wait 14
++shot level_advanced
++# the ARRANGE tab is four tabs back from FILE
++down SELECT
++press L
++release
++wait 4
++down SELECT
++press L
++release
++wait 4
++down SELECT
++press L
++release
++wait 4
++down SELECT
++press L
++release
++wait 30
++shot sections_classic
++# SELECT taps the tools menu: Add a section (the song becomes sections: one undo step)
++press SELECT
++wait 16
++shot sections_tools
++press A
++wait 20
++shot sections_added
++press SELECT
++wait 16
++press DOWN
++press A
++wait 20
++shot sections_repeated
++press SELECT
++wait 16
++press DOWN
++press DOWN
++press DOWN
++press DOWN
++press DOWN
++press DOWN
++press A
++wait 20
++shot sections_last_chorus
++# a tap on A opens the details
++press A
++wait 14
++shot details_name
++press DOWN
++press RIGHT
++wait 8
++shot details_length
++press DOWN
++press DOWN
++press DOWN
++press RIGHT
++press RIGHT
++press RIGHT
++wait 8
++shot details_key
++press DOWN
++press LEFT
++press LEFT
++wait 8
++shot details_tempo
++press DOWN
++press DOWN
++press LEFT
++wait 8
++shot details_volume
++press B
++wait 10
++shot sections_back
++press UP
++press UP
++press START
++wait 40
++shot sections_playing
++press START
++wait 10
+diff --git a/core/tests/test_studio_adv.c b/core/tests/test_studio_adv.c
+index 4d956816..870e4293 100644
+--- a/core/tests/test_studio_adv.c
++++ b/core/tests/test_studio_adv.c
+@@ -5,6 +5,19 @@
+ #include "../src/studio_int.h"
+ #include "../native/native.h"
+ 
++static void frames(int n, uint32_t b)
++{
++    while (n-- > 0) { plat_begin_frame(); doomo_frame(b); plat_end_frame(); }
++}
++
++static void press(uint32_t b)
++{
++    frames(1, b);
++    frames(1, 0);
++}
++
++static const DoomoScene base_scene = { "TESTBASE", NULL, NULL, NULL, NULL, 0 };
++
+ /* four patterns, each with a lead note on its own pitch on every beat, a bass and a kick */
+ static void pat_song(DoomoSong *s)
+ {
+@@ -325,3 +338,341 @@ TEST(adv_a_song_saved_before_sections_loads_as_a_classic_song)
+     CHECK(doomo_save_ext_studio->read(buf, n, 1));
+     CHECK_EQ(song_ext_on(&doomo_song_book[0]), 0);
+ }
++
++/* ====================================================================== */
++/* the Advanced page                                                        */
++static void open_adv(int level)
++{
++    int i;
++    test_reset();
++    scene_set(&base_scene, 0);
++    scene_push(&SCENE_STUDIO, -2);
++    for (i = 0; i < 12; i++) frames(1, 0);
++    pat_song(&studio.song);
++    studio.song.order_len = 4;
++    { static const uint8_t o[4] = { 3, 0, 1, 1 }; memcpy(studio.song.order, o, 4); }
++    ed_reset();
++    st_level_set(level);
++    st_set_tab(STAB_ORDER);
++    frames(2, 0);
++}
++
++static void tools_pick(int item)
++{
++    int i;
++    frames(1, BTN_SELECT);
++    frames(1, 0);
++    CHECK_EQ(st_popup_open(), 1);
++    for (i = 0; i < item; i++) press(BTN_DOWN);
++    press(BTN_A);
++    CHECK_EQ(st_popup_open(), 0);
++}
++
++static int snapshot_eq(const DoomoSong *a, const DoomoSong *b) { return !memcmp(a, b, sizeof(DoomoSong)); }
++
++TEST(adv_the_page_shows_only_in_advanced_or_for_a_song_with_sections)
++{
++    open_adv(0);
++    CHECK_EQ(st_adv_page(), 0);
++    st_level_set(1);
++    CHECK_EQ(st_adv_page(), 1);
++    CHECK_EQ(song_ext_on(&studio.song), 0);          /* looking at it changes nothing */
++    frames(30, 0);
++    CHECK_EQ(song_ext_on(&studio.song), 0);
++    st_level_set(0);
++    CHECK_EQ(st_adv_page(), 0);
++    song_ext_from_order(&studio.song);
++    CHECK_EQ(st_adv_page(), 1);                      /* a song that has sections keeps its page in Easy too */
++}
++
++TEST(adv_add_repeat_copy_remove_and_move_are_one_undo_step_each)
++{
++    static DoomoSong before;
++    int i;
++    open_adv(1);
++    before = studio.song;
++    tools_pick(0);                                   /* Add a section */
++    CHECK_EQ(song_ext_on(&studio.song), 1);
++    CHECK_EQ(studio.song.ext.alen, 2);
++    CHECK_EQ(studio.song.ext.nsect, 2);
++    CHECK_EQ(studio.osel, 1);
++    CHECK_EQ(studio.song.ext.sect[1].kind, SECT_CHORUS);     /* after a verse comes a chorus */
++    CHECK_EQ(song_passes(&studio.song), 4 + 2);
++    CHECK(ed_undo());                                /* the conversion and the add are one step */
++    CHECK(snapshot_eq(&before, &studio.song));
++    CHECK(ed_redo());
++    CHECK_EQ(studio.song.ext.alen, 2);
++    studio.osel = 1;
++    tools_pick(1);                                   /* Repeat this section */
++    CHECK_EQ(studio.song.ext.alen, 3);
++    CHECK_EQ(studio.song.ext.nsect, 2);
++    CHECK_EQ(studio.song.ext.arr[2], 1);
++    tools_pick(2);                                   /* Copy this section */
++    CHECK_EQ(studio.song.ext.alen, 4);
++    CHECK_EQ(studio.song.ext.nsect, 3);
++    CHECK_EQ(studio.song.ext.sect[2].kind, studio.song.ext.sect[1].kind);
++    CHECK_EQ(studio.song.ext.arr[3], 2);
++    CHECK_EQ(studio.osel, 3);
++    tools_pick(4);                                   /* Move up */
++    CHECK_EQ(studio.song.ext.arr[2], 2);
++    CHECK_EQ(studio.song.ext.arr[3], 1);
++    CHECK_EQ(studio.osel, 2);
++    tools_pick(5);                                   /* Move down */
++    CHECK_EQ(studio.song.ext.arr[2], 1);
++    tools_pick(3);                                   /* Take it out: the copy has no other entry, its slot goes */
++    CHECK_EQ(studio.song.ext.alen, 3);
++    for (i = 0; i < 3; i++) CHECK(studio.song.ext.arr[i] < studio.song.ext.nsect);
++    /* every step undoes: back to the plain song */
++    while (ed_undo()) {}
++    CHECK(snapshot_eq(&before, &studio.song));
++}
++
++TEST(adv_removing_a_repeated_section_keeps_the_section_and_the_last_one_cannot_go)
++{
++    open_adv(1);
++    tools_pick(0);
++    studio.osel = 1;
++    tools_pick(1);                                   /* chorus twice */
++    CHECK_EQ(studio.song.ext.nsect, 2);
++    CHECK_EQ(studio.song.ext.alen, 3);
++    tools_pick(3);                                   /* take one use out: the section stays */
++    CHECK_EQ(studio.song.ext.nsect, 2);
++    CHECK_EQ(studio.song.ext.alen, 2);
++    studio.osel = 0;
++    tools_pick(3);                                   /* the verse has one use: the slot goes, the chorus moves to 0 */
++    CHECK_EQ(studio.song.ext.nsect, 1);
++    CHECK_EQ(studio.song.ext.alen, 1);
++    CHECK_EQ(studio.song.ext.sect[0].kind, SECT_CHORUS);
++    CHECK_EQ(studio.song.ext.arr[0], 0);
++    {
++        DoomoSong keep = studio.song;
++        uint32_t errs = 0;
++        (void)errs;
++        tools_pick(3);                               /* the only section stays */
++        CHECK(snapshot_eq(&keep, &studio.song));
++    }
++}
++
++TEST(adv_limits_say_no_and_change_nothing)
++{
++    int i;
++    DoomoSong keep;
++    open_adv(1);
++    for (i = 0; i < 12; i++) { studio.osel = 0; tools_pick(2); }       /* copies: up to 10 sections */
++    CHECK_EQ(studio.song.ext.nsect, SONG_SECT_MAX);
++    keep = studio.song;
++    tools_pick(2);
++    tools_pick(0);
++    CHECK(snapshot_eq(&keep, &studio.song));
++    CHECK(studio.msg_t > 0);
++    /* the arrangement holds at most 20 entries */
++    for (i = 0; i < 30; i++) { studio.osel = 0; tools_pick(1); }
++    CHECK(studio.song.ext.alen <= SONG_ARR_MAX);
++    CHECK(song_passes(&studio.song) <= SONG_PASS_MAX);
++    CHECK_EQ(song_arr_passes(&studio.song), song_passes(&studio.song));
++}
++
++static void open_details(void)
++{
++    press(BTN_A);                                    /* a tap opens the details */
++    CHECK_EQ(st_adv_detail(), 1);
++}
++
++TEST(adv_details_change_length_key_tempo_volume_lyric_and_name_one_step_each)
++{
++    DoomoSong before;
++    SongSection *c;
++    open_adv(1);
++    before = studio.song;
++    open_details();
++    press(BTN_DOWN);                                 /* Length */
++    press(BTN_RIGHT); press(BTN_RIGHT);
++    c = &studio.song.ext.sect[0];
++    CHECK_EQ(c->passes, 6);
++    CHECK_EQ(song_sect_pat_get(c, 5), 1);            /* new passes repeat the last one */
++    CHECK_EQ(song_passes(&studio.song), 6);
++    press(BTN_LEFT);
++    CHECK_EQ(c->passes, 5);
++    CHECK_EQ(song_sect_pat_get(c, 5), 0);            /* the passes cut off are cleared */
++    press(BTN_DOWN);                                 /* Pass (cursor only) */
++    press(BTN_RIGHT);
++    CHECK_EQ(studio.song.ext.sect[0].passes, 5);
++    press(BTN_DOWN);                                 /* Pattern of pass 2 */
++    press(BTN_RIGHT);
++    CHECK_EQ(song_sect_pat_get(c, 1), 1);            /* it was A (pattern 0): now B */
++    press(BTN_DOWN);                                 /* Key */
++    press(BTN_RIGHT); press(BTN_RIGHT);
++    CHECK_EQ(c->key, 2);
++    press(BTN_DOWN);                                 /* Tempo */
++    press(BTN_LEFT);
++    CHECK_EQ(c->tempo, -5);
++    press(BTN_DOWN);                                 /* Lead volume */
++    press(BTN_LEFT);
++    CHECK_EQ(c->mix[0], -1);
++    press(BTN_DOWN); press(BTN_DOWN); press(BTN_DOWN); press(BTN_DOWN);   /* Lyrics start at (rows 7..9 skipped) */
++    press(BTN_RIGHT);
++    CHECK_EQ(c->lyric, 1);
++    /* B closes the details, it does not leave the studio */
++    press(BTN_B);
++    CHECK_EQ(st_adv_detail(), 0);
++    CHECK_EQ(scene_top(), &SCENE_STUDIO);
++    CHECK_EQ(studio.tab, STAB_ORDER);
++    /* every edit undoes, back to the song as it was */
++    {
++        int steps = 0;
++        while (ed_undo()) steps++;
++        CHECK(steps >= 5);
++        CHECK(snapshot_eq(&before, &studio.song));
++        CHECK_EQ(song_ext_on(&studio.song), 0);
++    }
++}
++
++TEST(adv_a_row_at_its_limit_refuses_with_a_message_and_changes_nothing)
++{
++    DoomoSong keep;
++    int i;
++    open_adv(1);
++    open_details();
++    for (i = 0; i < 4; i++) press(BTN_DOWN);         /* Key */
++    for (i = 0; i < 14; i++) press(BTN_RIGHT);
++    CHECK_EQ(studio.song.ext.sect[0].key, SONG_KEY_SHIFT);
++    keep = studio.song;
++    studio.msg_t = 0;
++    press(BTN_RIGHT);
++    CHECK(snapshot_eq(&keep, &studio.song));
++    CHECK(studio.msg_t > 0);
++    /* a classic song that is only browsed stays classic: no edit, no sections */
++    open_adv(1);
++    open_details();
++    press(BTN_DOWN); press(BTN_DOWN);
++    press(BTN_RIGHT);                                /* the Pass cursor moves, nothing is edited */
++    CHECK_EQ(song_ext_on(&studio.song), 0);
++    CHECK(!ed_undo_steps());
++}
++
++TEST(adv_the_last_chorus_goes_up_a_step_and_only_that_one)
++{
++    static const int p[1] = { 0 };
++    open_adv(1);
++    pat_song(&studio.song);
++    sect_set(&studio.song, 0, SECT_VERSE, 2, p);
++    sect_set(&studio.song, 1, SECT_CHORUS, 2, p);
++    studio.song.ext.alen = 4;
++    studio.song.ext.arr[0] = 0; studio.song.ext.arr[1] = 1; studio.song.ext.arr[2] = 0; studio.song.ext.arr[3] = 1;
++    ed_reset();
++    tools_pick(6);                                   /* Last chorus up a step */
++    CHECK_EQ(studio.song.ext.nsect, 3);              /* the chorus was shared: the last use got a copy */
++    CHECK_EQ(studio.song.ext.arr[3], 2);
++    CHECK_EQ(studio.song.ext.sect[2].key, 2);
++    CHECK_EQ(studio.song.ext.sect[1].key, 0);
++    CHECK_EQ(studio.osel, 3);
++    /* heard: the first chorus plays as written, the last one two semitones up */
++    song_play(&studio.song, -1);
++    while (song_playing() && song_pos_order() < 2) song_tick();
++    CHECK_EQ(song_pos_note(0), 60);                  /* the first chorus as written */
++    while (song_playing() && song_pos_order() < 6) song_tick();
++    CHECK_EQ(song_pos_order(), 6);
++    CHECK_EQ(song_pos_note(0), 62);
++    song_stop();
++    CHECK(ed_undo());
++    CHECK_EQ(studio.song.ext.nsect, 2);
++    CHECK_EQ(studio.song.ext.sect[1].key, 0);
++    /* a song without a chorus says so */
++    open_adv(1);
++    tools_pick(6);
++    CHECK_EQ(song_ext_on(&studio.song), 0);
++    CHECK(studio.msg_t > 0);
++}
++
++TEST(adv_start_plays_from_the_selected_section_and_the_bar_says_so)
++{
++    static const int p0[1] = { 0 }, p1[1] = { 1 };
++    open_adv(1);
++    pat_song(&studio.song);
++    sect_set(&studio.song, 0, SECT_VERSE, 3, p0);
++    sect_set(&studio.song, 1, SECT_CHORUS, 2, p1);
++    studio.song.ext.alen = 2; studio.song.ext.arr[0] = 0; studio.song.ext.arr[1] = 1;
++    studio.osel = 1;
++    CHECK_EQ(st_adv_pos(), 3);
++    CHECK_EQ(strcmp(st_play_verb(), "Play from here"), 0);
++    press(BTN_START);
++    CHECK(song_playing());
++    CHECK_EQ(song_pos_order(), 3);
++    CHECK_EQ(song_pos_note(0), 61);
++    press(BTN_START);
++    CHECK(!song_playing());
++}
++
++TEST(adv_a_section_song_saves_to_the_book_and_comes_back)
++{
++    static const int p0[1] = { 0 };
++    open_adv(1);
++    pat_song(&studio.song);
++    sect_set(&studio.song, 0, SECT_INTRO, 2, p0);
++    studio.song.ext.sect[0].key = -3;
++    studio.song.ext.alen = 1;
++    CHECK_EQ(song_book_store(&studio.song), 0);
++    CHECK_EQ(doomo_song_book[0].ext.sect[0].key, -3);
++    CHECK_EQ(song_passes(&doomo_song_book[0]), 2);
++    /* a fresh Start card song replaces the sections with the new arrangement */
++    {
++        StartPick sp = { 0, 0, 1, 1, 77 };
++        studio_make_song(&studio.song, &sp);
++        CHECK_EQ(song_ext_on(&studio.song), 0);
++    }
++}
++
++TEST(adv_every_row_and_item_has_a_help_line_and_the_prompt_bar_fits)
++{
++    UiPrompt pr[UI_PROMPTS_MAX];
++    int n;
++    open_adv(1);
++    n = tab_prompts(STAB_ORDER, pr);
++    CHECK(n >= 4);
++    CHECK(strlen(st_tab_help(STAB_ORDER)) <= 36);
++    open_details();
++    n = tab_prompts(STAB_ORDER, pr);
++    CHECK(n >= 3);
++    CHECK(strlen(st_tab_help(STAB_ORDER)) <= 36);
++}
++
++TEST(adv_the_words_tabs_helpers_agree_for_classic_and_section_songs)
++{
++    static DoomoSong s;
++    static const int pa[3] = { 0, 1, 2 }, pb[2] = { 3, 3 };
++    uint8_t at[16];
++    int line, pos, n;
++    test_reset();
++    pat_song(&s);
++    s.order_len = 10;
++    { static const uint8_t o[10] = { 3, 0, 0, 1, 0, 1, 2, 1, 3, 3 }; memcpy(s.order, o, 10); }
++    /* a classic song: line L is first sung over position L, and every line is sung (10 positions, 8 lines) */
++    for (line = 0; line < SONG_LYRIC_LINES; line++) CHECK_EQ(studio_line_pos(&s, line), line);
++    s.order_len = 5;
++    CHECK_EQ(studio_line_pos(&s, 4), 4);
++    CHECK_EQ(studio_line_pos(&s, 5), -1);
++    n = song_pass_slots(&s, 0, at, 16);
++    CHECK_EQ(n, 2);
++    CHECK_EQ(at[0], 1); CHECK_EQ(at[1], 2);
++    /* sections: intro 3 passes (lines follow the song), chorus 2 passes from line 6 (lines 6, 7), played twice */
++    song_clear(&s);
++    sect_set(&s, 0, SECT_INTRO, 3, pa);
++    sect_set(&s, 1, SECT_CHORUS, 2, pb);
++    s.ext.sect[1].lyric = 7;
++    s.ext.alen = 4; s.ext.arr[0] = 0; s.ext.arr[1] = 1; s.ext.arr[2] = 0; s.ext.arr[3] = 1;   /* 10 passes */
++    CHECK_EQ(song_passes(&s), 10);
++    CHECK_EQ(studio_line_pos(&s, 0), 0);
++    CHECK_EQ(studio_line_pos(&s, 2), 2);
++    CHECK_EQ(studio_line_pos(&s, 6), 3);             /* the first chorus pass */
++    CHECK_EQ(studio_line_pos(&s, 7), 4);
++    CHECK_EQ(studio_line_pos(&s, 3), 8);             /* only the second intro, at position 5..7, reaches line 3? */
++    /* each answer is a position that really sings the line */
++    for (line = 0; line < SONG_LYRIC_LINES; line++) {
++        pos = studio_line_pos(&s, line);
++        if (pos >= 0) CHECK_EQ(song_pass_line(&s, pos), line);
++    }
++    n = song_pass_slots(&s, 3, at, 16);
++    CHECK_EQ(n, 4);
++    CHECK_EQ(at[0], 3); CHECK_EQ(at[3], 9);
++    CHECK_EQ(song_pass_slots(&s, 3, at, 2), 2);
++}
+diff --git a/ps1/tools/ovl_plan.py b/ps1/tools/ovl_plan.py
+index d38eb283..21391939 100644
+--- a/ps1/tools/ovl_plan.py
++++ b/ps1/tools/ovl_plan.py
+@@ -261,6 +261,7 @@ MODAL_CALLBACKS = {
+     "studio": ("leave_choice",),
+     "studio_edit": ("notes_tools", "order_tools", "song_tools", "title_done", "range_tools", "helper_tools", "chord_pick",
+                     "chord_all_pick", "phrase_pick", "groove_pick", "groove_page2_pick", "harm_pick"),
++    "studio_adv": ("adv_tools",),
+     "studio_grid": ("drum_tools", "chord_tools"),
+     "studio_file": ("confirm_delete", "confirm_load", "confirm_overwrite", "do_new",
+                     "do_template", "slot_menu", "muse_done"),

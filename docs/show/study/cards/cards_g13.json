@@ -1,0 +1,1295 @@
+[
+ {
+  "series": "Natsume's Book of Friends",
+  "episode": 1,
+  "title": "The Cat and the Book of Friends",
+  "year": 2008,
+  "genre_tags": [
+   "supernatural slice of life",
+   "episodic",
+   "gentle drama",
+   "youkai"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNatsume+Yuujinchou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Natsume%27s_Book_of_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open. The song starts within about 5 s and runs to roughly 87 s, so the story proper begins only after it."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Classmates talk about summer jobs and note that the new boy Natsume is hard to talk to, therefore the audience meets him from the outside as an odd, jumpy loner.",
+    "He is chased by spirits who mistake him for his dead grandmother, and he narrates that he has always seen things, therefore the premise (he sees, nobody believes him) is given by his own running and flinching.",
+    "A flashback of his foster family not believing him sits next to the chase, therefore the cost of the gift is shown as loneliness before any rule is explained.",
+    "Running to a shrine he knocks over a sealed cat charm and breaks the seal, but the freed spirit turns out to be a lump of fat cat who wants the grandmother.",
+    "At home he lies to his kind foster mother about the dirt on his uniform, therefore we see he hides the supernatural to protect the people he lives with."
+   ],
+   "midpoint_turn": "The cat spirit moves in and explains the Book of Friends (a ledger of names that lets its holder command the spirits in it), turning a chase story into a story about a dangerous heirloom that every spirit now wants.",
+   "b_part": [
+    "The cat spirit offers to guard him in return for inheriting the book when he dies, therefore Natsume gets a bodyguard and a ticking-clock deal at once.",
+    "A first spirit arrives at the door demanding the book, but Natsume refuses to hand it over and says he wants to give the names back.",
+    "A flashback shows how the grandmother won the names by fighting spirits, therefore the book's origin is delivered as a story rather than a lecture.",
+    "An aggressive spirit attacks; Natsume follows the grandmother's method (a how-to voice supplies the steps), therefore the first name return is also the first lesson in how magic works here.",
+    "The returned name triggers a flashback of the grandmother and the spirit as friends, and the spirit realises she was not alone, therefore the villain becomes a moved, grateful visitor."
+   ],
+   "climax": "Natsume tears the contract open, puts the name in his mouth and claps, and the attacking spirit's name is freed; the memory of its friendship with his grandmother plays inside the act.",
+   "ending": "A quiet joke-beat: he buys sweet buns for the grumbling cat spirit and notes that every encounter, good or bad, is still an encounter.",
+   "c_part": "A next-episode preview of about 15 s after the ending song, set up in the spirit's own voice about a shrine and an old woman praying to it.",
+   "next_hook": "The preview promises the Dew God shrine story, a spirit who watches an old woman pray and cannot be heard."
+  },
+  "protagonist": {
+   "who": "Takashi Natsume, a teenage orphan who sees spirits",
+   "want": "To be left alone and not worry his foster parents, then, once the book arrives, to free the spirits whose names his grandmother took.",
+   "obstacle": "Nobody can see what he sees, and every spirit wants the book or wants him eaten.",
+   "how_the_want_is_shown": "He lies about the dirt on his clothes, whispers to the invisible cat in the kitchen, and kneels to return a name even though it exhausts him."
+  },
+  "world_rule_exposition": "The cat spirit does the talking, but only after it has been shown to be ridiculous (stuck in a charm, bossed around, bribed with food); the rule of the book is then told over a flashback of the grandmother winning names in fights, so the lecture is a picture, not a speech.",
+  "tone": {
+   "comedy_devices": [
+    "a fearsome demon who is really a plump cat figure",
+    "sweet-bun bribery",
+    "cat insisting he is not a cat",
+    "the boy talking to empty air in front of his foster mother"
+   ],
+   "dark_or_horror_devices": [
+    "a spirit with a hunt-the-grandmother grudge that threatens to rip a tongue out",
+    "isolation flashbacks of not being believed",
+    "a spirit crying out in pain when its name is used against it"
+   ],
+   "shift_technique": "Short gag or domestic beat is placed right after each threat and the flashback is cut in as a plain image, so the tone drops to melancholy for a moment and then returns to a food joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Natsume says he tells nobody about the spirits to protect his foster family.",
+    "payoff": "The cat at the table and the dirty uniform show it costs him every day, and the preview shows the next spirit already at the shrine."
+   },
+   {
+    "setup": "Cat charm is sealed at a small shrine.",
+    "payoff": "Breaking the seal creates the partner that lets the series run."
+   },
+   {
+    "setup": "The book is introduced as dangerous and powerful.",
+    "payoff": "The first returned name is a quiet act of mercy, which states the series' purpose."
+   },
+   {
+    "setup": "The sweet bun shop mentioned by the grandmother's old spirit friend.",
+    "payoff": "Natsume buys the same buns at the end, so the friendship carries on in a gesture."
+   }
+  ],
+  "sound_and_music_notes": "The song plays before the first scene instead of after a cold open. The subtitle file shows long quiet stretches between lines (up to about 19 s), which fits a gentle, piano-led pace; no other audio detail is supported.",
+  "timing": {
+   "first_dialogue_s": 83.4,
+   "song_gaps": [
+    {
+     "start_s": 1333.1,
+     "length_s": 91.8
+    }
+   ],
+   "last_dialogue_s": 1439.9,
+   "n_lines": 303,
+   "lines_per_min": 14.4,
+   "longest_silence_s": 19.2,
+   "scene_count_est": 13,
+   "how_estimated": "Estimated from the synopsis and subtitle clusters: about 13 locations (school, shrine, house, kitchen, flashbacks); gap-count alone gave only 3 so it is noted as unreliable. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Hold the song until the audience has met the lead's loneliness (here: the song first, then a school scene that shows him isolated) and make the first spirit the premise's demonstration.",
+   "Teach the magic rule inside a flashback of the previous owner, so the villain-turned-friend memory doubles as exposition and emotional payoff.",
+   "Finish with a small food gag after an emotional high, then use the short preview as a second hook in the first 10 s after the song."
+  ]
+ },
+ {
+  "series": "Natsume's Book of Friends",
+  "episode": 2,
+  "title": "The Dew God's Small Shrine",
+  "year": 2008,
+  "genre_tags": [
+   "supernatural slice of life",
+   "episodic",
+   "gentle drama",
+   "youkai"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNatsume+Yuujinchou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Natsume%27s_Book_of_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the song starts at once."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Classmates plan an event at an old school and Natsume rushes away after a spirit shows up, therefore the school beat shows his habit of leaving mid-conversation.",
+    "A small demon calls him by his grandmother's name and is chased off by the cat spirit, but the cat then demands sweet buns as payment.",
+    "Natsume explains in narration that spirits come in two kinds, ones who want the book and ones who want their names back, therefore the rule is spoken as the episode's frame.",
+    "A returning shrine god asks for his name, but the pages are stuck together and cannot be torn without hurting another spirit's name, therefore a small physical problem blocks the usual return.",
+    "The god has shrunk with fading faith, and the cat is startled by his size, therefore the problem and the stakes (fading) are set together."
+   ],
+   "midpoint_turn": "The god explains that only one old woman still comes to pray, and the glued pages can only be freed if the other spirit named on the page is found.",
+   "b_part": [
+    "The god draws a picture of the other spirit from memory, therefore the search starts with a funny, bad likeness.",
+    "Natsume and the cat search the mountain for days and see the old woman praying, therefore the old woman and the god are shown near each other without being able to meet.",
+    "The woman tells of the day she thought she saw the god and almost spoke, therefore her longing mirrors the god's loneliness.",
+    "They find the shadow spirit, who is a stubborn character, and set a light trap with the sun.",
+    "A flashback of the grandmother in a match with the shadow spirit shows why the pages stuck."
+   ],
+   "climax": "Natsume returns both names together, the two spirits' memories of the grandmother play through him, and the god, supported by the cat's quip, leaves a final word for the old woman.",
+   "ending": "The god fades because the woman has died and nobody is left to pray; Natsume leaves peaches and an offering at the shrine and chooses a caring heart over a clever answer.",
+   "c_part": "A short preview of about 15 s after the song.",
+   "next_hook": "A new spirit is hinted in the preview."
+  },
+  "protagonist": {
+   "who": "Natsume",
+   "want": "To free a fading god's name before the god vanishes.",
+   "obstacle": "The book's pages are physically stuck and the other name belongs to a hidden, hostile shadow spirit.",
+   "how_the_want_is_shown": "He walks the mountain for days, brings peaches to the shrine, and returns the names even though it leaves him drained."
+  },
+  "world_rule_exposition": "A narrated list of two kinds of visiting spirits plays over scenes of each; the glued-page rule is learned by the cat's pained reaction when the pages are pulled, so physical comedy carries the rule.",
+  "tone": {
+   "comedy_devices": [
+    "the fake-cat charm insulted for his form",
+    "cat bargaining for sweet buns",
+    "the god's bad drawing of the shadow spirit",
+    "spirit demanding the boy not laugh"
+   ],
+   "dark_or_horror_devices": [
+    "a god dying from being forgotten",
+    "an old woman's death implied off-screen",
+    "a lonely ghost who cannot be heard"
+   ],
+   "shift_technique": "A silly drawing gag is placed just before the emotional reveal about the praying woman, so laughter is turned into tenderness by one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "One old woman prays at the shrine every day.",
+    "payoff": "She dies, and the god's fading makes the loss visible."
+   },
+   {
+    "setup": "The glued pages cannot be pulled apart.",
+    "payoff": "Both names are returned at once, which is also the key to the double memory."
+   },
+   {
+    "setup": "The god's portrait of the shadow spirit is unrecognisable.",
+    "payoff": "The match is found by character and gesture, not by looks."
+   },
+   {
+    "setup": "The cat spirit's constant demand for sweet buns.",
+    "payoff": "Natsume gives food to the shrine instead of the cat, a small moral shift."
+   }
+  ],
+  "sound_and_music_notes": "Not supported beyond the pacing evidence: subtitles show spoken lines in rapid exchange then 15-20 s stretches of silence around the shrine scenes.",
+  "timing": {
+   "first_dialogue_s": 83.4,
+   "song_gaps": [
+    {
+     "start_s": 1334.3,
+     "length_s": 90.6
+    }
+   ],
+   "last_dialogue_s": 1439.8,
+   "n_lines": 317,
+   "lines_per_min": 15.0,
+   "longest_silence_s": 21.0,
+   "scene_count_est": 12,
+   "how_estimated": "Estimated from places in the synopsis and subtitles: school, mountain, shrine, house, flashbacks, search. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Give the quest a physical obstacle that is also a joke (glued pages), so exposition becomes slapstick.",
+   "Put the villain's backstory in a flashback played by the lead as he returns the object, so the emotional peak is a memory, not a fight.",
+   "Mirror two lonely characters (god and old woman) who cannot meet until the last minute."
+  ]
+ },
+ {
+  "series": "Natsume's Book of Friends",
+  "episode": 3,
+  "title": "The Mysterious Person at the Eight Fields",
+  "year": 2008,
+  "genre_tags": [
+   "supernatural slice of life",
+   "episodic",
+   "gentle drama",
+   "youkai"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNatsume+Yuujinchou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Natsume%27s_Book_of_Friends_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; song first."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A flashback of a child who sees spirits and a classmate asking about Natsume in school sets up the theme of being seen.",
+    "Natsume is tired from returning names and the cat steals his rest, therefore the cost of the job is on screen.",
+    "Lesser spirits come to ask him to drive out a human who is exorcising them at a village, therefore the premise of the episode is: a human threat to spirits.",
+    "The cat tries to sell Natsume on punishing humans, but Natsume refuses, therefore the lead chooses compassion over a fight.",
+    "Natsume still goes to look, escorted by spirits and curious about who it is."
+   ],
+   "midpoint_turn": "A rumour at school suggests the exorcist is the quiet boy Tanuma, who asked about Natsume, therefore the mystery becomes personal.",
+   "b_part": [
+    "Natsume walks the area and sees spirits flee a wave of cleansing power, therefore the threat is felt before it is seen.",
+    "A horse spirit and the cat both want to help, but Natsume wants to find the human first.",
+    "He recalls being alone as a child with the foster parents' reluctance and sees Tanuma as his first possible friend.",
+    "He finds the exorcist: not Tanuma but Tanuma's father, who has trained power but cannot see anything.",
+    "The father says he only wants to protect his son and Natsume hears he has a sensitive son."
+   ],
+   "climax": "Natsume confronts the exorcist and learns he is no villain; the spirits are chased out by a father's anxiety, not hatred.",
+   "ending": "Natsume and Tanuma stand in the courtyard, both unsure whether they sense the same shapes, and Natsume decides that touching hearts matters more than saying it all.",
+   "c_part": "A short preview of about 15 s.",
+   "next_hook": "None beyond the preview."
+  },
+  "protagonist": {
+   "who": "Natsume",
+   "want": "To protect the spirits from a human exorcist without a fight and to see if another person shares his sight.",
+   "obstacle": "He cannot tell who the human is and the spirits and cat want violence.",
+   "how_the_want_is_shown": "He refuses the cat's offer to punish a human, goes to the village himself, and quietly watches Tanuma at school."
+  },
+  "world_rule_exposition": "A rule is learned by the effect: lesser spirits tremble and flee a cleansing wave; the cat mentions power levels only as a quip.",
+  "tone": {
+   "comedy_devices": [
+    "spirits escorting him with solemn ceremony",
+    "the cat reacting to being a pet",
+    "spirits calling him Lord"
+   ],
+   "dark_or_horror_devices": [
+    "spirits trembling before an unseen purifier",
+    "memories of being unwanted"
+   ],
+   "shift_technique": "The villain reveal is delivered as warm deflation, a father worried about his sick child, so the threat dissolves into sympathy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The classmate asking about Natsume and a rumour about a quiet boy.",
+    "payoff": "That boy is the exorcist's son and a possible first friend."
+   },
+   {
+    "setup": "The spirits describe a powerful human exorcist.",
+    "payoff": "He turns out to be a normal man with training and no sight."
+   },
+   {
+    "setup": "The horse spirit wants its name back.",
+    "payoff": "It decides to trust Natsume."
+   }
+  ],
+  "sound_and_music_notes": "Not supported beyond the pace: the subtitle file shows more offscreen voice lines (about 80) than the earlier two episodes, so the school and phone-like voice layer is heavier.",
+  "timing": {
+   "first_dialogue_s": 83.4,
+   "song_gaps": [
+    {
+     "start_s": 1334.2,
+     "length_s": 90.7
+    }
+   ],
+   "last_dialogue_s": 1440.0,
+   "n_lines": 345,
+   "lines_per_min": 16.4,
+   "longest_silence_s": 24.1,
+   "scene_count_est": 12,
+   "how_estimated": "From the synopsis and subtitle clusters: school, home, village path, forest, courtyard, flashbacks. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Misdirect the audience about who the villain is using a rumour, then reveal an ordinary anxious person.",
+   "Let the lead choose not to fight when the cat suggests it, so the cat functions as a comic devil on the shoulder.",
+   "Plant a possible friendship by showing two outsiders next to each other in a closing quiet beat."
+  ]
+ },
+ {
+  "series": "Mushishi",
+  "episode": 1,
+  "title": "The Green Seat",
+  "year": 2005,
+  "genre_tags": [
+   "anthology",
+   "iyashikei",
+   "fantasy",
+   "folklore"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMushishi%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Mushishi_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 22,
+    "what_it_does": "A narrator names the mushi (strange life forms, not plants or animals) in the first seconds, before any character appears."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A narrator sets the premise, then the wandering mushi-shi Ginko is shown walking through a very green mountainside, therefore the episode's mood is nature, not threat.",
+    "Ginko meets a boy, Shinra, who draws and his drawings come alive when he uses his left hand, but his grandmother forbade it, therefore the boy's talent is a secret rule he keeps.",
+    "Ginko says he already read of the boy and visits to learn if he is a person with a mushi sight, therefore he is the curious outsider.",
+    "Shinra lives alone since his grandmother died four years ago, and has always seen creatures nobody else sees.",
+    "Ginko explains what a mushi is using his hand (fingers as animals and the wrist where life blurs), therefore the rule is taught by a gesture."
+   ],
+   "midpoint_turn": "A rival researcher breaks into the house and Ginko defends the boy, then Ginko reveals the boy's grandmother is half-mushi, left behind from an interrupted banquet.",
+   "b_part": [
+    "The researcher wants the boy as a specimen, and Ginko traps a smoke mushi and shows the grandmother's sake cup as evidence.",
+    "Ginko says a Mushi Banquet invites humans to drink and become part of the other world, but the banquet was interrupted and the grandmother left half of herself there.",
+    "The plan: use Shinra's left hand to draw the half of the cup that his grandmother received, so the two halves of the grandmother can join.",
+    "A flashback of the banquet shows the mushi's favour: watch over a grandson to come for life in return for power.",
+    "Shinra draws and the grandmother appears whole."
+   ],
+   "climax": "The whole grandmother appears as a full mushi and cannot stay long, and the cup gushes life-water; Shinra and the half-ghost share a last moment.",
+   "ending": "Ginko leaves; the researcher agrees the boy will not be lonely as his grandmother's other half will stay.",
+   "c_part": "A short preview of about 10 s after the ending.",
+   "next_hook": "The preview names the next story."
+  },
+  "protagonist": {
+   "who": "Ginko, a wandering mushi-shi, for the story; Shinra is the person with the problem",
+   "want": "Ginko wants to study the boy; Shinra wants to keep his grandmother's rule and to keep her near.",
+   "obstacle": "Shinra is hidden and fearful, his grandmother is half-mushi and invisible, and the researcher wants to take him.",
+   "how_the_want_is_shown": "Shinra keeps drawing only with his right hand and talks to an empty house; Ginko travels with a pack and carefully checks the boy's drawings."
+  },
+  "world_rule_exposition": "Ginko explains with his own fingers: a hand is life, the wrist is where plant and animal merge, and mushi live below that. It is told while sitting beside the boy over tea, so there is a physical diagram.",
+  "tone": {
+   "comedy_devices": [
+    "Ginko lightly teasing the stern researcher"
+   ],
+   "dark_or_horror_devices": [
+    "a boy living in a deserted house with his dead grandmother's half-presence",
+    "a banquet where sake makes you part of the other world"
+   ],
+   "shift_technique": "None needed: it stays in one calm register, with beauty and sorrow in the same colour, and the horror is told as natural law."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boy was told never to draw with his left hand.",
+    "payoff": "His left hand is the only way to draw the missing half of the cup."
+   },
+   {
+    "setup": "A broken half cup is on a shelf.",
+    "payoff": "It becomes the object that reunites the grandmother."
+   },
+   {
+    "setup": "The boy sees weird creatures when alone.",
+    "payoff": "The creature was his grandmother half the time."
+   },
+   {
+    "setup": "Ginko mentions the boy was talked about.",
+    "payoff": "The researcher who was watching him is dismissed."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles: the episode runs with the narrator at the start and a long silence of nearly 50 s in the middle of the banquet, which suggests sound-led storytelling; nothing else is supported.",
+  "timing": {
+   "first_dialogue_s": 4.3,
+   "song_gaps": [
+    {
+     "start_s": 1341.3,
+     "length_s": 72.7
+    }
+   ],
+   "last_dialogue_s": 1422.6,
+   "n_lines": 280,
+   "lines_per_min": 12.5,
+   "longest_silence_s": 49.3,
+   "scene_count_est": 10,
+   "how_estimated": "From the subtitles: gap count gave 9, plus the final scene. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Open with a 20 s narrator that states the world rule before the title, so the first scene can start in the middle of a mystery.",
+   "Teach the central rule with a hand gesture the audience can copy at home.",
+   "Make the creature of the week a person's relative, so the monster story is a family story."
+  ]
+ },
+ {
+  "series": "Mushishi",
+  "episode": 2,
+  "title": "The Light of the Eyelid",
+  "year": 2005,
+  "genre_tags": [
+   "anthology",
+   "iyashikei",
+   "fantasy",
+   "folklore"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMushishi%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Mushishi_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue in the first 71 s, so the song and title card occupy the start; the story is introduced after the shared narration."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A girl, Sui, lives in a dark storage shed because even a little light hurts her eyes, therefore the premise is a quiet, confined sickness.",
+    "Her cousin Biki brings her food and says she is abandoned, therefore the family guilt and love are set up in a few lines.",
+    "Sui tells Biki about a second eyelid behind the first, where a river of light flows and a man with one eye stands on the other bank.",
+    "Biki tries to help by cleaning, burning bandages and disinfecting, but fears he will catch the disease.",
+    "Ginko arrives on word of the girl in the shed."
+   ],
+   "midpoint_turn": "Ginko says the cause is the Manako Yami mushi and that Biki, who has spent too long in the dark with her, may be infected too.",
+   "b_part": [
+    "Ginko explains a river of light made from a different kind of life, and not to stare at it for long.",
+    "Biki is shown to have a newborn mushi, so the treatment must include him.",
+    "Ginko plans to lure the mushi with moonlight after the sun sets, and warns what happens if the second eyelid stays closed too long.",
+    "He injects a liquid mushi into a glass ball to make a glass eye.",
+    "The glass eye catches the mushi at night and Sui is treated."
+   ],
+   "climax": "At night, Ginko leads the treatment under the moon; Sui sees the river again as light rushes around, and the mushi enters the glass eye.",
+   "ending": "Sui looks at trees, flowers and light; Biki wonders if Ginko lost his own eye in the same river.",
+   "c_part": "A short preview of about 10 s.",
+   "next_hook": "The next episode is named in the preview."
+  },
+  "protagonist": {
+   "who": "Sui, with Ginko as the helper",
+   "want": "To live outside the shed and see the world.",
+   "obstacle": "A mushi in her eye makes light painful and her cousin may catch it.",
+   "how_the_want_is_shown": "She asks for the door left open and describes the river of light she sees in the dark."
+  },
+  "world_rule_exposition": "Ginko explains the second eyelid by asking the child to describe what she sees with her eyes shut; the audience gets the rule as a child's secret.",
+  "tone": {
+   "comedy_devices": [
+    "Ginko's dry advice to the over-careful cousin"
+   ],
+   "dark_or_horror_devices": [
+    "a girl locked in a shed",
+    "a man with one eye on the far bank",
+    "a mushi that eats the eye"
+   ],
+   "shift_technique": "A calm child voice describes the unreal sight, so the eerie image is delivered as wonder first and danger second."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Sui mentions a one-eyed man on the other bank of the river of light.",
+    "payoff": "Biki wonders at the end if that man was Ginko, who has a glass eye."
+   },
+   {
+    "setup": "Biki spends long hours with Sui in the dark.",
+    "payoff": "He is the second patient."
+   },
+   {
+    "setup": "The shed blocks all light.",
+    "payoff": "The treatment needs moonlight, so the walls open."
+   }
+  ],
+  "sound_and_music_notes": "Not supported beyond a 51 s silence in the subtitles, which fits a sound-sparse night treatment.",
+  "timing": {
+   "first_dialogue_s": 71.7,
+   "song_gaps": [
+    {
+     "start_s": 1289.5,
+     "length_s": 124.6
+    }
+   ],
+   "last_dialogue_s": 1422.6,
+   "n_lines": 189,
+   "lines_per_min": 9.2,
+   "longest_silence_s": 51.5,
+   "scene_count_est": 12,
+   "how_estimated": "Gap-count of 17 over 12 s was lowered to about 12 locations from the synopsis; the gap count is high because the episode is quiet. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Let a sick child describe the supernatural world in her own words before any expert explains it.",
+   "Make the cure a physical, visual ritual (a glass eye, moonlight) that stays on screen.",
+   "Close on a question about the helper's own past, so the helper is a story too."
+  ]
+ },
+ {
+  "series": "Mushishi",
+  "episode": 3,
+  "title": "Tender Horns",
+  "year": 2005,
+  "genre_tags": [
+   "anthology",
+   "iyashikei",
+   "fantasy",
+   "folklore"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMushishi%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Mushishi_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; first line at 73 s after the song and title."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A snowy-night narrator says sound can vanish in a snow-bound village, therefore the premise is silence and ears.",
+    "A village elder asks Ginko to deal with an ear disease, therefore the job is clear.",
+    "Ginko identifies the mushi Un that eat sound and treats the villagers with salt water.",
+    "One boy, Maho, is different: he grows horns and hears everything instead of nothing, therefore the second mushi (Ah) is a harder case.",
+    "His mother died of the same illness, therefore the stakes are personal and the clock is a year."
+   ],
+   "midpoint_turn": "Ginko says the Ah can't be removed by the Un cure and that Maho's horns are letting in noise from everywhere.",
+   "b_part": [
+    "Ginko explains the sound spectrum and how the murmurs of mushi can build into a roar, therefore he makes the world rule sensory.",
+    "Maho says the noise grew louder after Ginko came and goes out for a walk, therefore he is in danger and Ginko follows.",
+    "The father recalls the mother going quiet before she died, and Ginko wonders what she was listening to.",
+    "In a snowfall Ginko finds Maho and sees his own heartbeat as the only sound.",
+    "Ginko uses the coiled shells (one clockwise, one counterclockwise) on the ears as the mother did."
+   ],
+   "climax": "Ginko places the coils on Maho's ears and the noise falls to one low, steady sound like the rumble of the earth.",
+   "ending": "Maho listens and finds the sound pretty; spring is promised.",
+   "c_part": "A short preview of about 10 s.",
+   "next_hook": "The next episode is named."
+  },
+  "protagonist": {
+   "who": "Maho, the boy with horns, with Ginko leading",
+   "want": "To stop the noise and not die as his mother did.",
+   "obstacle": "The Ah mushi sits deep in his ears and the usual cure fails.",
+   "how_the_want_is_shown": "He covers his ears, leaves the house at night, and asks what his mother said."
+  },
+  "world_rule_exposition": "Ginko explains with a comparison to sounds animals make and with the shell on the ear, so he is showing a method instead of lecturing.",
+  "tone": {
+   "comedy_devices": [
+    "almost none; one gentle remark about the salt water"
+   ],
+   "dark_or_horror_devices": [
+    "a mother who died in silence",
+    "a boy with horns that drink in every noise",
+    "a snowfield at night"
+   ],
+   "shift_technique": "Dialogue falls silent in the finale, so the tone moves from explanation to feeling by removing sound."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The mother covered her ears at the end.",
+    "payoff": "Ginko decides she was listening, not blocking."
+   },
+   {
+    "setup": "Snow silence is introduced in the first lines.",
+    "payoff": "The cure is a quiet listening scene in the snow."
+   },
+   {
+    "setup": "A first, easy case is solved with salt water.",
+    "payoff": "It sets up the contrast for the hard case."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has a 50 s silence and an explicit sound theme, so sound design is central; no details beyond that are supported.",
+  "timing": {
+   "first_dialogue_s": 73.0,
+   "song_gaps": [
+    {
+     "start_s": 1342.2,
+     "length_s": 71.9
+    }
+   ],
+   "last_dialogue_s": 1417.7,
+   "n_lines": 248,
+   "lines_per_min": 11.7,
+   "longest_silence_s": 50.7,
+   "scene_count_est": 10,
+   "how_estimated": "Gap-count plus synopsis. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Use a first easy case to teach the rule before the hard case, and let both share a single image.",
+   "Make the cure a thing the dead parent did, so the solution is a memory.",
+   "Remove the sound in the climax to show the idea."
+  ]
+ },
+ {
+  "series": "xxxHolic",
+  "episode": 1,
+  "title": "The Inevitable (Hitsuzen)",
+  "year": 2006,
+  "genre_tags": [
+   "supernatural",
+   "comedy-drama",
+   "shop-of-wishes",
+   "CLAMP"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FxxxHOLiC%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/XxxHolic_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 23,
+    "what_it_does": "A narrator says that strange things exist only where people are involved, so the human is the strange part, therefore the show's theme is stated before the first scene."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Watanuki is shown being chased by spirits at school, with a running gag of him shouting at the things behind him, therefore the audience learns he sees them and is tired of it.",
+    "Running, he reaches a strange house and a woman, Yuuko, who says that coming here is not a coincidence.",
+    "Yuuko reads his name and birthday and says he is tied to the supernatural by his blood, therefore the rule is: names and birthdays give power over a person.",
+    "Watanuki asks to be rid of spirits and Yuuko says everything has a price, and takes his watch as a token.",
+    "She says the price for removing his sight is something he will not give, therefore Watanuki cannot buy his wish."
+   ],
+   "midpoint_turn": "Yuuko proposes that he work at the shop to pay, and the shop staff (two cheerful girls and a small mascot) take over, so the story turns from the wish into comedy.",
+   "b_part": [
+    "Watanuki is ordered to fetch alcohol and cook, and the mascot demands a party, therefore the shop's household is shown in action.",
+    "He is mocked as a servant, comedy with a stuffed-animal scheme.",
+    "A spirit episode shows how things attach to him; Yuuko says the other side depends on him.",
+    "A visitor with spirit trouble tells her story, and Watanuki understands the other side of his gift.",
+    "Yuuko says an encounter leaves a mark however small."
+   ],
+   "climax": "Watanuki realises he does not simply want the spirits gone but wants not to be controlled, and takes his job.",
+   "ending": "A quiet closing beat where he returns money that he was given, signalling he is now bound to the shop.",
+   "c_part": "A short next-episode preview of about 35 s with themed phrases.",
+   "next_hook": "The preview names the next client."
+  },
+  "protagonist": {
+   "who": "Kimihiro Watanuki, a teen who sees spirits",
+   "want": "To stop seeing spirits and be normal.",
+   "obstacle": "Yuuko will only grant a wish for a price he cannot pay, and his blood ties him to the supernatural.",
+   "how_the_want_is_shown": "He flees in panic, begs for help, and later says it would be better if he did not see them."
+  },
+  "world_rule_exposition": "Yuuko explains in a stylised, slow speech while serving drinks, so the rule (a name and a birthday give power; a wish costs an equal price) is a performance the lead can only react to.",
+  "tone": {
+   "comedy_devices": [
+    "panicked repeated shouting as a visual-text gag",
+    "a mascot demanding a party",
+    "servants repeating chores in unison",
+    "Yuuko's selfish demands"
+   ],
+   "dark_or_horror_devices": [
+    "spirits clinging",
+    "a price that can be a soul",
+    "a monster-chase at school"
+   ],
+   "shift_technique": "Fast comedic dialogue is stopped by one slow explanatory shot of Yuuko with a heavy line, then comedy returns."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Watanuki hands over his watch as a token.",
+    "payoff": "The final money-return shows the debt is real."
+   },
+   {
+    "setup": "Yuuko says coincidences do not exist.",
+    "payoff": "Each later event is made inevitable and framed as hitsuzen."
+   },
+   {
+    "setup": "The shop staff are introduced as silly.",
+    "payoff": "They become the comic engine for every later episode."
+   }
+  ],
+  "sound_and_music_notes": "Not supported beyond the observed text: the lines include a shout repeated many times as an on-screen text gag, which implies a looped audio gag.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 23.0,
+     "length_s": 91.0
+    },
+    {
+     "start_s": 1322.0,
+     "length_s": 98.9
+    }
+   ],
+   "last_dialogue_s": 1449.8,
+   "n_lines": 363,
+   "lines_per_min": 17.3,
+   "longest_silence_s": 38.0,
+   "scene_count_est": 12,
+   "how_estimated": "Gap-count (11) over 12 s plus the last. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Open with a thematic narration over a quiet image, then drop into a manic chase.",
+   "Let the exposition be a performance the lead reacts to, so he asks the audience's questions.",
+   "Use a repeated shouted line as both a gag and a rhythm marker."
+  ]
+ },
+ {
+  "series": "xxxHolic",
+  "episode": 2,
+  "title": "Falsehood (Kyogen)",
+  "year": 2006,
+  "genre_tags": [
+   "supernatural",
+   "comedy-drama",
+   "shop-of-wishes",
+   "CLAMP"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FxxxHOLiC%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/XxxHolic_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the song starts at once and ends at about 81 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Watanuki complains about his job and Yuuko's demands, therefore the comedy of the shop is restated.",
+    "A new client arrives, a young woman who walked into the shop by accident, with a little finger that has stopped moving.",
+    "Yuuko gives her a ring and warns about what a little finger stands for, therefore a small cure is a loaded gift.",
+    "At school Watanuki meets Himawari and Doumeki, therefore the cast is expanded.",
+    "Watanuki has a bad palm reading that blames Doumeki, therefore he gets a comic grudge."
+   ],
+   "midpoint_turn": "The client returns because the problem spreads to her whole arm and Yuuko tells her to find the cause herself.",
+   "b_part": [
+    "Yuuko sends Watanuki to follow the woman, therefore he finds out that she lies about having a boyfriend.",
+    "He talks to her friend, who says she has made up a series of boyfriends for years.",
+    "A survey leads her to show a ring from a doctor, therefore the lie grows bigger.",
+    "The ring looks dirtier each time, therefore the lie has a visible cost.",
+    "She goes to the hospital as her arm worsens."
+   ],
+   "climax": "The ring and the arm show the lie has taken its toll; Watanuki helps her to the hospital while Yuuko refuses to tell her the answer.",
+   "ending": "Yuuko says the world is not planned and a person must realise things in her own time; Watanuki gets a chore list and a new nickname, and a joke closes.",
+   "c_part": "A short preview of about 25 s.",
+   "next_hook": "The next client."
+  },
+  "protagonist": {
+   "who": "Watanuki, with the client as the problem owner",
+   "want": "To help the client without having to be told, and to talk to Himawari.",
+   "obstacle": "Yuuko will not tell the client the answer and the client lies to herself.",
+   "how_the_want_is_shown": "He follows the client, talks to her friend, and goes with her to the hospital."
+  },
+  "world_rule_exposition": "Yuuko speaks in riddles and then lets a cheap, physical object (a ring that gets dirtier) show the rule that lies cost.",
+  "tone": {
+   "comedy_devices": [
+    "Watanuki's crush gags",
+    "Yuuko's food demands",
+    "chore lists shouted in unison",
+    "mascots"
+   ],
+   "dark_or_horror_devices": [
+    "a client's arm freezing",
+    "a ring turning dirty",
+    "a lie that accumulates"
+   ],
+   "shift_technique": "The comic subplot at school sits next to the client story and is cut away at the moment of a quiet reveal."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ring is clean at first.",
+    "payoff": "It darkens as the lie grows."
+   },
+   {
+    "setup": "Yuuko will not tell the client the cause.",
+    "payoff": "The client has to see it herself."
+   },
+   {
+    "setup": "Himawari and Doumeki are introduced as casual school characters.",
+    "payoff": "They return as a standing pair in the next episode."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by sources.",
+  "timing": {
+   "first_dialogue_s": 104.9,
+   "song_gaps": [
+    {
+     "start_s": 1323.3,
+     "length_s": 98.4
+    }
+   ],
+   "last_dialogue_s": 1448.5,
+   "n_lines": 360,
+   "lines_per_min": 17.3,
+   "longest_silence_s": 36.5,
+   "scene_count_est": 10,
+   "how_estimated": "Estimated from the synopsis and subtitles: shop, school, street, hospital. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Make the problem of the week a symptom the audience can see (a stuck finger, a dirty ring) that matches a character flaw.",
+   "Let the guide refuse to explain, so the lead must find out and the audience is ahead.",
+   "Use a school B-story to introduce rivals in the same episode."
+  ]
+ },
+ {
+  "series": "xxxHolic",
+  "episode": 3,
+  "title": "Angel (Enzeru)",
+  "year": 2006,
+  "genre_tags": [
+   "supernatural",
+   "comedy-drama",
+   "shop-of-wishes",
+   "CLAMP"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FxxxHOLiC%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/XxxHolic_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the song runs to about 81 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Himawari visits the shop and asks Yuuko to solve incidents at the school linked to a game, therefore the case starts from a friend's wish.",
+    "Yuuko says the game is a Western version of a spirit board and accepts the wish, therefore Watanuki gets a job without being asked.",
+    "Watanuki hears that Doumeki must go with him, therefore he is paired with his rival.",
+    "Yuuko gives them an earpiece and a transceiver to talk through, therefore the rooftop infiltration will be a comedy of overheard voices.",
+    "The pair go to the school at night."
+   ],
+   "midpoint_turn": "A black mass is seen devouring the school, therefore the case becomes real.",
+   "b_part": [
+    "Watanuki and Doumeki go up through the school; spirits come, but not as usual because Doumeki is beside him.",
+    "The ghost game talks back with threats, therefore the fear is staged as a joke and a danger.",
+    "A spirit girl appears and is not human.",
+    "The black thing is a collection of students' wishes for a scary thing.",
+    "A snake is seen and goes."
+   ],
+   "climax": "On the roof Doumeki's power keeps the thing away while Watanuki is nearly taken; the black mass is driven off.",
+   "ending": "Back at the shop Yuuko explains why Doumeki was needed and everyone eats, with banter and Himawari in the mix.",
+   "c_part": "A short preview of about 25 s.",
+   "next_hook": "A new case."
+  },
+  "protagonist": {
+   "who": "Watanuki",
+   "want": "To help Himawari while avoiding Doumeki.",
+   "obstacle": "The thing in the school feeds on him and only Doumeki's presence keeps it away.",
+   "how_the_want_is_shown": "He argues about being paired, wears the ridiculous earpiece, and climbs anyway."
+  },
+  "world_rule_exposition": "Yuuko tells it afterwards as a short debrief in the shop, so the rules (collected wishes, innate abilities, spirit appetite) come after the action, and the rooftop is a test.",
+  "tone": {
+   "comedy_devices": [
+    "earpiece gag",
+    "rivalry with Doumeki",
+    "Yuuko's absent commands over the transceiver",
+    "chores as punishment"
+   ],
+   "dark_or_horror_devices": [
+    "a black mass devouring a school",
+    "a voice repeating a threat word by word",
+    "a spirit board answering with death"
+   ],
+   "shift_technique": "The voice-in-ear gag runs across scary scenes, so every frightening beat has a comic voice on top."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yuuko pairs Watanuki with Doumeki against his will.",
+    "payoff": "Doumeki's power is exactly what saves him."
+   },
+   {
+    "setup": "The earpiece device.",
+    "payoff": "It lets Yuuko comment from afar, so the debrief rests on it."
+   },
+   {
+    "setup": "The Angel game is a rumour among students.",
+    "payoff": "The black thing is made of those students' wishes."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by sources.",
+  "timing": {
+   "first_dialogue_s": 91.2,
+   "song_gaps": [
+    {
+     "start_s": 1329.0,
+     "length_s": 92.4
+    }
+   ],
+   "last_dialogue_s": 1449.8,
+   "n_lines": 354,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 41.5,
+   "scene_count_est": 10,
+   "how_estimated": "Synopsis and subtitles: shop, school corridors, rooftop, shop. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Pair the lead with the rival he dislikes by Yuuko's decree, then pay it off as the reason he survives.",
+   "Run a comic remote voice over a horror set piece.",
+   "Explain the rule after the set piece in a debrief, so the audience feels it first."
+  ]
+ },
+ {
+  "series": "Mononoke",
+  "episode": 1,
+  "title": "Zashiki-warashi, Part 1",
+  "year": 2007,
+  "genre_tags": [
+   "horror",
+   "period fantasy",
+   "avant-garde animation",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMononoke%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Mononoke_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 117,
+    "what_it_does": "The Medicine Seller is shown at the inn with a heavy-handed visual style and the first customers, therefore the long pre-song section sets up the inn, the weather and the pregnant woman before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A pregnant woman, Shino, arrives in the rain and the keeper of the inn says there is no room, therefore the central tension (a woman needing shelter) begins.",
+    "The innkeeper gives her the last room, the one nobody uses, therefore the audience wonders why.",
+    "An assassin follows her and the mononoke kills him, therefore the haunting is shown to protect her.",
+    "The Medicine Seller appears and asks questions with a polite, stern face, therefore he is the investigator.",
+    "Children's footsteps are heard in the empty corridors."
+   ],
+   "midpoint_turn": "The seller declares that mononoke exist and need Form, Truth and Regret to be cut, so the supernatural is made into a procedure.",
+   "b_part": [
+    "The seller sets a talisman on the woman, therefore the ghosts are warded off.",
+    "The inn staff argue about whether to throw her out.",
+    "The seller says the footsteps are not from the guests.",
+    "He finds the room's history from the staff.",
+    "He declares the Form is known but the Truth and Regret are missing."
+   ],
+   "climax": "The Medicine Seller names the spirit as a Zashiki-warashi and says the sword cannot be drawn until Truth and Regret are known.",
+   "ending": "A wordless closing shot of the haunted room, with a quiet line about treasuring memory.",
+   "c_part": null,
+   "next_hook": "Part 2: the Truth and Regret of the Zashiki-warashi are still unknown."
+  },
+  "protagonist": {
+   "who": "The Medicine Seller (investigator) with Shino as the person at risk",
+   "want": "The seller wants to learn the Form, Truth and Regret of the mononoke; Shino wants safe shelter to give birth.",
+   "obstacle": "The innkeeper hides the room's history and the spirits attack anyone who threatens Shino.",
+   "how_the_want_is_shown": "Shino insists on staying and protecting her belly; the seller questions the staff one by one."
+  },
+  "world_rule_exposition": "The seller states the rule in a short, formal speech and the sword reacts to confirm it, so the rule is both told and tested.",
+  "tone": {
+   "comedy_devices": [
+    "almost none; some dry irony from the staff"
+   ],
+   "dark_or_horror_devices": [
+    "an assassin killed off-screen",
+    "children's footsteps",
+    "paper-textured, flat colour, jarring angles"
+   ],
+   "shift_technique": "None needed; a stylised look (washi texture, flat colour) is the tone, with silence between sparse lines."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The innkeeper shows the strange room to Shino.",
+    "payoff": "Part 2 reveals the room's history."
+   },
+   {
+    "setup": "The assassin outside.",
+    "payoff": "His death proves the ghosts protect her."
+   },
+   {
+    "setup": "Form, Truth and Regret are named as needed.",
+    "payoff": "Only the Form is found in part 1, so the rest is left."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows long silences (up to about 54 s) between spoken lines; no other detail is supported by what I fetched.",
+  "timing": {
+   "first_dialogue_s": 48.3,
+   "song_gaps": [
+    {
+     "start_s": 88.9,
+     "length_s": 94.1
+    }
+   ],
+   "last_dialogue_s": 1256.7,
+   "n_lines": 226,
+   "lines_per_min": 12.2,
+   "longest_silence_s": 54.0,
+   "scene_count_est": 11,
+   "how_estimated": "Gap-count plus synopsis. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Run a long pre-song section so that the setting and the problem are in place before the credits.",
+   "Introduce the supernatural rule as a procedure the hero cannot skip, so the episode ends on missing steps.",
+   "Use quiet stretches as tension."
+  ]
+ },
+ {
+  "series": "Mononoke",
+  "episode": 2,
+  "title": "Zashiki-warashi, Part 2",
+  "year": 2007,
+  "genre_tags": [
+   "horror",
+   "period fantasy",
+   "avant-garde animation",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMononoke%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Mononoke_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 73,
+    "what_it_does": "A recap narration over stylised images of part 1 (a short refresher of about 40 s), then a quiet stretch before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The seller is questioned by Shino and the staff about the haunting.",
+    "The innkeeper dismisses him but the footsteps continue, therefore the staff will talk.",
+    "Tokuji, the helper, tells a part of the story and is silenced.",
+    "The seller presses until the innkeeper reveals the inn's past as a brothel.",
+    "The seller listens to the history of the rooms."
+   ],
+   "midpoint_turn": "The innkeeper reveals she forced women to abort children in this very room, which is the Truth.",
+   "b_part": [
+    "The seller says the children want to be born and chose Shino because she wants hers.",
+    "Shino says she will give birth to them, therefore she removes the talisman.",
+    "Shino's child begins to bleed under the weight of the spirits.",
+    "The Zashiki-warashi see the harm they cause and smile in grief.",
+    "The seller names the Regret."
+   ],
+   "climax": "With Form, Truth and Regret in place, the seller draws the sword and the Zashiki-warashi allow themselves to be cut.",
+   "ending": "A wordless coda over the ending song.",
+   "c_part": "A short epilogue of about 30 s after the main story.",
+   "next_hook": "A new mononoke."
+  },
+  "protagonist": {
+   "who": "The Medicine Seller; Shino is the person to be saved",
+   "want": "To get the Truth and Regret from the inn and to end the haunting.",
+   "obstacle": "The innkeeper and the helper hide the crime and Shino is willing to sacrifice herself.",
+   "how_the_want_is_shown": "He asks staff one by one, sits in silence, and then states the facts out loud."
+  },
+  "world_rule_exposition": "By part 2 the rule is a checklist; the three required items are checked off one by one in a courtroom-style questioning.",
+  "tone": {
+   "comedy_devices": [
+    "almost none"
+   ],
+   "dark_or_horror_devices": [
+    "forced abortions as the root crime",
+    "a child bleeding",
+    "spirits wanting to be born"
+   ],
+   "shift_technique": "None; the tone is steady dread, with a single turn to grief when the spirits understand the harm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Form, Truth and Regret are required.",
+    "payoff": "Each is revealed in turn, then the sword is drawn."
+   },
+   {
+    "setup": "The talisman on Shino's belly.",
+    "payoff": "She removes it by choice and the child is hurt."
+   },
+   {
+    "setup": "The room nobody uses.",
+    "payoff": "It is where the crime happened."
+   }
+  ],
+  "sound_and_music_notes": "Not supported beyond a 48 s silence in the subtitle file.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [
+    {
+     "start_s": 43.6,
+     "length_s": 94.4
+    },
+    {
+     "start_s": 1178.2,
+     "length_s": 128.5
+    }
+   ],
+   "last_dialogue_s": 1341.0,
+   "n_lines": 153,
+   "lines_per_min": 8.2,
+   "longest_silence_s": 43.5,
+   "scene_count_est": 19,
+   "how_estimated": "Gap-count gave 19, many being brief cuts. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Use a 40 s recap narration over stylised images so a two-part story can start without a cold scene.",
+   "Move the investigation as a series of single-question interviews, each answered with a new image.",
+   "Let the monster agree to be stopped, so the climax is mercy not victory."
+  ]
+ },
+ {
+  "series": "Mononoke",
+  "episode": 3,
+  "title": "Umibozu, Part 1",
+  "year": 2007,
+  "genre_tags": [
+   "horror",
+   "period fantasy",
+   "avant-garde animation",
+   "whodunit"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMononoke%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Mononoke_(TV_series)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 195,
+    "what_it_does": "A storyteller on a ship tells the legend of a ghost ship that demands a ladle; the passengers are introduced and the ship leaves, so the pre-song section sets the place."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The ship leaves harbour on a day the legend says not to leave, therefore the danger is set before anyone thinks of it.",
+    "Passengers introduce themselves one by one: a minstrel, a seamstress, a monk, a samurai servant, a merchant, and the Medicine Seller.",
+    "The minstrel tells a ghost-ship tale, and the seamstress adds her own ghost-cat history.",
+    "The Medicine Seller shows the sword that exorcises, therefore the passengers question him.",
+    "The ship drifts into an unlit sea; the sun does not appear."
+   ],
+   "midpoint_turn": "The ship is turned off course by a manipulated compass, therefore someone on board is the culprit.",
+   "b_part": [
+    "Drums are heard in the sea and the sea turns strange.",
+    "A sea creature arrives; the Form is visible and the seller says the Form is there.",
+    "Dead things around the ship want the passengers to join them.",
+    "A protective ash circle is made, but the ropes have been burned.",
+    "The seller asks the minstrel for an evil-warding prayer and the ayakashi hide the sky."
+   ],
+   "climax": "The passengers accuse each other of tampering with the compass and each says they have a motive; only the seller is above suspicion.",
+   "ending": "The accusation scene stands on a cliff with the ship surrounded and no culprit named.",
+   "c_part": null,
+   "next_hook": "Part 2: who turned the ship, and what are Truth and Regret?"
+  },
+  "protagonist": {
+   "who": "The Medicine Seller, as an observer of a group of suspects",
+   "want": "To find the Form, Truth and Regret of the sea ayakashi and stop it.",
+   "obstacle": "Every passenger lies and the monster feeds on fear.",
+   "how_the_want_is_shown": "He asks each passenger a pointed question and stays silent while they accuse each other."
+  },
+  "world_rule_exposition": "A short speech about the Sword of Exorcism is given when a passenger asks him to use it, so the rule is a reply to a challenge.",
+  "tone": {
+   "comedy_devices": [
+    "a minstrel's pompous storytelling",
+    "passengers' petty quarrels"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost ship legend",
+    "a sea without sun",
+    "drums at sea",
+    "a group in a confined space"
+   ],
+   "shift_technique": "A bright, brisk storytelling tone gives way to the black sea when the sun does not rise; the contrast comes from lighting."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The legend of the ladle given to the ghost.",
+    "payoff": "The ship carries ladles in case it returns."
+   },
+   {
+    "setup": "The compass points north.",
+    "payoff": "Someone tampered with it."
+   },
+   {
+    "setup": "The ropes seen on deck.",
+    "payoff": "They are burnt, and the protective plan fails."
+   },
+   {
+    "setup": "The monk's illness.",
+    "payoff": "His secret becomes the next part."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows a 96 s unsubtitled stretch from about 7:32, which suggests a long wordless or music-led sequence; I cannot confirm what it is.",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 195.5,
+     "length_s": 90.1
+    },
+    {
+     "start_s": 451.9,
+     "length_s": 95.9
+    }
+   ],
+   "last_dialogue_s": 1265.1,
+   "n_lines": 241,
+   "lines_per_min": 13.4,
+   "longest_silence_s": 29.8,
+   "scene_count_est": 10,
+   "how_estimated": "Gap-count plus synopsis. Count of subtitle gaps over 12 s between lines (outside the 60 s+ song gaps) plus one; the English fansub includes lyric and credit styles, which were excluded as song, so the count is a rough floor."
+  },
+  "borrowable": [
+   "Cast a closed group on one ship with each member hiding a motive, so the first part ends in an accusation.",
+   "Open with a legend told by a character, so the audience hears the rule as a story.",
+   "Use an ensemble introduction as a roll call that is also a joke."
+  ]
+ }
+]

@@ -25,9 +25,42 @@ typedef struct Bones {     /* Bonejangles: skeleton bandleader who plays his own
     float squash;
     float look;            /* skull turn -1..1 (eye sockets slide) */
     float possess;         /* 0..1 purple possession glow (dims as water lands) */
+    /* ---- added 2026-12: all zero = the old behaviour ---- */
+    float lean;            /* the spine leans from the pelvis, radians (+ = to screen right)    */
+    float hip_dy;          /* the pelvis sinks (+) over planted feet: the knees bend            */
+    float legL, legR;      /* screen-left / right foot, forward (+ = toward flip) of the hip    */
+    float footL, footR;    /* that foot lifted off the ground                                   */
+    float skull_dx, skull_dy, skull_tilt;   /* the skull, loose on top of the spine             */
+    float jaw_dx;          /* the jaw slides sideways (a rattle)                                */
+    float rib_dx, rib_gap; /* the ribs shake sideways (every other one the other way), spread   */
+    float mal_dx, mal_dy;  /* the mallet heads lag behind the hands                             */
+    int   ribL, ribR;      /* the rib each mallet strikes: 0 = the old ones, else 1 (top) .. 6  */
+    float ring[6];         /* 0..1 a struck rib rings: it swells, flashes and shakes            */
+    float clack;           /* 0..1 the impact marks of a jaw clack                              */
+    float open;            /* 0 = the old rest (mallets crossed in front of the skull) .. 1 = arms open, mallets up beside the ribs */
 } Bones;
 void bones_default(Bones *b, float x, float y, float s, float t);
 void bones_draw(const Bones *b);
+/* results of the last draw (world): [0] screen-left, [1] screen-right */
+extern float bones_hand_x[2], bones_hand_y[2], bones_mallet_x[2], bones_mallet_y[2], bones_skull_x, bones_skull_y, bones_jaw_x, bones_jaw_y;
+extern int bones_lod;            /* close-up detail: -1 by zoom (default), 0 never (exactly the old drawing), 1 always */
+/* the acting way (the same idea as mayor_play and rig_play): a pose function of time; the skull, jaw, ribs and
+ * mallets rattle and settle by themselves after a move, and a hard stop ends in a jaw clack */
+typedef void (*BonesFn)(float t, Bones *b, void *ctx);   /* must fill *b (start with bones_default) for ANY t, also t < 0 */
+void bones_solve(BonesFn fn, void *ctx, float t, Bones *out);
+void bones_play(BonesFn fn, void *ctx, float t, Bones *out);     /* out may be NULL */
+extern float bones_clack_age;    /* after bones_play / bones_solve: frames since the clack of a hard stop, -1 = none */
+/* possessed: the pose is HELD `hold` frames at a time (no springs, nothing eases), and a twitch runs on ones over it */
+void bones_play_held(BonesFn fn, void *ctx, float t, float hold, Bones *out);
+/* actions: they add to a pose */
+/* play the ribs on a pattern, looped: one character is half a beat; '1'..'6' strikes that rib (1 = the top one),
+ * '.' rests, 'x' is both mallets at once. The mallets alternate, left first: each lifts, hangs, comes down ON the
+ * beat and bounces off; the rib rings. beat = song position in beats, fpb = frames per beat. */
+void bones_act_ribs(Bones *b, float beat, float fpb, const char *pat);
+void bones_act_walk(Bones *b, float dist, float total);   /* planted feet, like mayor_act_walk; moves b->x toward b->flip */
+float bones_stride(const Bones *b);                        /* world units per step */
+void bones_act_bob(Bones *b, float beat, float amt);       /* knees dip on the beat */
+void bones_act_twitch(Bones *b, float t, float amt);       /* the on-ones twitch by itself */
 
 typedef struct Nana {      /* Nana Puddin: sheepkin head baker, all wool and flour */
     float x, y, s, t, flip;

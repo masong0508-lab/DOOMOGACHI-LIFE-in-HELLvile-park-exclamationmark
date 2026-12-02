@@ -1,0 +1,1089 @@
+[
+ {
+  "series": "GeGeGe no Kitaro (2018)",
+  "episode": 1,
+  "title": "The Day Yokai Awoke",
+  "year": 2018,
+  "genre_tags": [
+   "yokai",
+   "monster of the week",
+   "kids action horror",
+   "series premiere"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_GeGeGe_no_Kitar%C5%8D_(2018)_episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://ja.wikipedia.org/wiki/ゲゲゲの鬼太郎_(テレビアニメ第6シリーズ)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown. Sources give no timing. Premieres of this series usually start on the human world going wrong before the title (from memory, unverified)."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The only sourced facts are the two yokai the episode features: a vampire tree and a stretching yokai (nobiagari).",
+    "From memory (unverified): a modern schoolgirl meets signs of yokai, therefore she reaches out to Kitaro for help.",
+    "Kitaro and his father arrive and read the danger, therefore the audience learns who he is through action, not a lecture."
+   ],
+   "midpoint_turn": "Unverified. Likely the moment the tree's threat becomes personal to the girl, so the premiere's guide-character is dragged from observer to participant.",
+   "b_part": [
+    "The vampire tree is the main threat; Kitaro's family acts against it.",
+    "The nobiagari is a second, rule-based yokai in the same story, so the episode shows two kinds of threat in one half hour (from memory, unverified)."
+   ],
+   "climax": "Kitaro defeats the tree in a stylised yokai fight (from memory; not sourced).",
+   "ending": "Unverified.",
+   "c_part": null,
+   "next_hook": "Series-level: the preview format has Kitaro speaking to his father and a fixed tagline about the door to the unseen world opening (source: ja wiki)."
+  },
+  "protagonist": {
+   "who": "Kitaro, with a human girl as the audience's guide (from memory)",
+   "want": "Protect people from yokai that humans caused or provoked, without being seen as one of them.",
+   "obstacle": "Humans cannot see or believe in yokai.",
+   "how_the_want_is_shown": "He answers a request and steps between the monster and the person."
+  },
+  "world_rule_exposition": "Unverified. The series premise (yokai are real, hidden from adults) is taught by an outsider character asking and Kitaro's father explaining, a standard device for a premiere.",
+  "tone": {
+   "comedy_devices": [
+    "rat-man type cheat character (from memory)"
+   ],
+   "dark_or_horror_devices": [
+    "a plant that drains blood",
+    "a monster that grows taller the more you look at it"
+   ],
+   "shift_technique": "Unverified."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A modern child finds out yokai exist.",
+    "payoff": "She is shown that Kitaro's family is real and helpful (from memory)."
+   },
+   {
+    "setup": "Two monsters promised by the episode title and credit line.",
+    "payoff": "Both are defeated by the end (from memory)."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the ending song for episodes 1-13 (a girl-group song) and the next-episode preview format (Kitaro speaks to his father, closing tagline about the door to the unseen world opening). Anything else is not supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Use a rule-based creature (grows when stared at) in a premiere so the rule can be taught by one act of looking.",
+   "Let the premiere carry two monsters, one threat and one gag, so the episode has both a menace and a lighter beat."
+  ]
+ },
+ {
+  "series": "GeGeGe no Kitaro (2018)",
+  "episode": 2,
+  "title": "Terrifying! Miage-Nyudo",
+  "year": 2018,
+  "genre_tags": [
+   "yokai",
+   "monster of the week",
+   "kids horror"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_GeGeGe_no_Kitar%C5%8D_(2018)_episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://ja.wikipedia.org/wiki/ゲゲゲの鬼太郎_(テレビアニメ第6シリーズ)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The only sourced fact is the featured yokai: the look-up monk (miage-nyudo).",
+    "From folklore and memory (unverified for this episode): the monster grows taller when someone looks up at it, therefore the first victims are people who stare.",
+    "Kitaro's group is told, therefore they set out to the place."
+   ],
+   "midpoint_turn": "Unverified. Likely the point where the family learns the rule of the monster.",
+   "b_part": [
+    "The family tests the rule on the monster (folk rule: it shrinks if you look down on it).",
+    "The monster shrinks or is beaten by turning its own rule against it (from memory, unverified)."
+   ],
+   "climax": "Unverified. The folk rule is turned back on the monster.",
+   "ending": "Unverified.",
+   "c_part": null,
+   "next_hook": "Series-level preview tagline, as in episode 1 (source: ja wiki)."
+  },
+  "protagonist": {
+   "who": "Kitaro",
+   "want": "Stop a monster that harms people who look at it.",
+   "obstacle": "The monster gets stronger as it is noticed.",
+   "how_the_want_is_shown": "Unverified; the family acts against the monster in the field."
+  },
+  "world_rule_exposition": "The monster's folk rule is itself the exposition: a one-line rule that the characters then test (from folklore; the episode's exact staging is unverified).",
+  "tone": {
+   "comedy_devices": [
+    "family banter (from memory)"
+   ],
+   "dark_or_horror_devices": [
+    "a looming shape that grows over a street"
+   ],
+   "shift_technique": "Unverified."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Looking up makes it bigger.",
+    "payoff": "Looking down on it makes it small (folk rule; use in episode is unverified)."
+   },
+   {
+    "setup": "Title promises a terrifying figure.",
+    "payoff": "The figure is dealt with in a single episode."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the ending song for episodes 1-13 (a girl-group song) and the next-episode preview format (Kitaro speaks to his father, closing tagline about the door to the unseen world opening). Anything else is not supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Build a monster of the week from a one-line rule whose reversal is the win.",
+   "Put the monster's size in the title promise and let the picture pay it off in the first shot."
+  ]
+ },
+ {
+  "series": "GeGeGe no Kitaro (2018)",
+  "episode": 3,
+  "title": "Tantanbo's Yokai Castle",
+  "year": 2018,
+  "genre_tags": [
+   "yokai",
+   "monster of the week",
+   "kids horror"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_GeGeGe_no_Kitar%C5%8D_(2018)_episodes",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://ja.wikipedia.org/wiki/ゲゲゲの鬼太郎_(テレビアニメ第6シリーズ)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The only sourced facts: the featured yokai are a boy-shaped yokai (tantanbo), a weasel-whirlwind yokai and a two-mouthed woman.",
+    "From the title: a yokai castle is the setting, therefore the story moves into a location full of yokai.",
+    "Unverified: Kitaro's side enters the castle."
+   ],
+   "midpoint_turn": "Unverified.",
+   "b_part": [
+    "Three different yokai types are shown in one place, so the episode works as a tour of the yokai world (inferred from the credit line)."
+   ],
+   "climax": "Unverified.",
+   "ending": "Unverified.",
+   "c_part": null,
+   "next_hook": "Series-level preview tagline (source: ja wiki)."
+  },
+  "protagonist": {
+   "who": "Kitaro",
+   "want": "Unverified.",
+   "obstacle": "Unverified.",
+   "how_the_want_is_shown": "Unverified."
+  },
+  "world_rule_exposition": "Unverified. A castle full of named yokai suggests exposition by introducing each yokai as a different type of threat.",
+  "tone": {
+   "comedy_devices": [],
+   "dark_or_horror_devices": [
+    "a two-mouthed woman"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Title names a castle of yokai.",
+    "payoff": "The three listed yokai appear in it (inferred from the credit line)."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the ending song for episodes 1-13 (a girl-group song) and the next-episode preview format (Kitaro speaks to his father, closing tagline about the door to the unseen world opening). Anything else is not supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Use one location (a castle) as the episode's engine so the cast of monsters comes with the place."
+  ]
+ },
+ {
+  "series": "Yo-kai Watch",
+  "episode": 1,
+  "title": "Yo-kai Are Real / The Spooky Intersection",
+  "year": 2014,
+  "genre_tags": [
+   "kids comedy",
+   "yokai of the week",
+   "slice of life",
+   "premiere"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Yo-kai_Watch_(2014_TV_series)_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Nate frees a butler yokai, Whisper, from a capsule machine, therefore he gets the Yo-kai Watch that lets him see yokai.",
+    "Two yokai, Dismarelda and her husband Happierre, are upsetting Nate's parents at home, therefore the rule 'yokai cause everyday moods' is shown on people the hero loves.",
+    "Nate uses the new power just in time to fix the parents' marriage (the stakes are small and domestic)."
+   ],
+   "midpoint_turn": "The episode changes from the first segment's household problem to a second segment about a ghost cat at a street intersection, with Whisper explaining yokai more fully on the walk there (inferred from the two-part structure in the source).",
+   "b_part": [
+    "Whisper explains yokai to Nate while they go to the intersection.",
+    "They meet Jibanyan, a cat killed by a truck who haunts the spot and wants to prove himself to his former owner Amy.",
+    "Nate's kind words make Jibanyan believe in himself, therefore the monster of the week turns into a friend.",
+    "Jibanyan gives Nate his medal, the symbol of friendship."
+   ],
+   "climax": "Nate's kindness wins the cat over; the win is emotional, not a fight.",
+   "ending": "Nate holds the first friend medal, ready for the collecting loop.",
+   "c_part": null,
+   "next_hook": "The medal and the Watch set up the repeating game of befriending yokai."
+  },
+  "protagonist": {
+   "who": "Nate Adams, an ordinary schoolboy",
+   "want": "Keep his parents' home peaceful; then help a sad ghost cat.",
+   "obstacle": "He cannot see yokai without the Watch and does not know the rules.",
+   "how_the_want_is_shown": "He uses the Watch lens to see the yokai in his house, then walks to the intersection and talks to the ghost."
+  },
+  "world_rule_exposition": "Whisper, a polite guide yokai, explains the rules while the hero is already acting; the first segment shows the rule (yokai cause moods) and the second segment explains the rest on the way to a real case.",
+  "tone": {
+   "comedy_devices": [
+    "butler-style guide who is fussy and overconfident",
+    "yokai as a visible cause of ordinary moods"
+   ],
+   "dark_or_horror_devices": [
+    "a cat killed by a truck whose ghost haunts the road (kept gentle)"
+   ],
+   "shift_technique": "The darker backstory is delivered as one line and then answered with kindness, so the tone turns warm within the same scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The parents quarrel for no reason.",
+    "payoff": "A yokai pair is the cause; the Watch solves it."
+   },
+   {
+    "setup": "Jibanyan wants to prove himself to Amy.",
+    "payoff": "Nate's kindness gives him belief, and he becomes Nate's friend."
+   },
+   {
+    "setup": "Nate is given the Watch.",
+    "payoff": "Jibanyan's medal is the first thing the Watch earns."
+   }
+  ],
+  "sound_and_music_notes": "Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Show the world rule on the hero's own household first, so the audience sees the rule before it is explained.",
+   "Make the first monster friendly after one sincere line, so the premiere ends on a gift (the medal) and a repeatable reward."
+  ]
+ },
+ {
+  "series": "Yo-kai Watch",
+  "episode": 2,
+  "title": "The One in the Water / Why Did You Say That? / Katie's Secret",
+  "year": 2014,
+  "genre_tags": [
+   "kids comedy",
+   "yokai of the week",
+   "school",
+   "three-segment episode"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Yo-kai_Watch_(2014_TV_series)_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Nate tells Whisper that people are talking about a famous yokai, therefore Whisper names a kappa and they go looking for it.",
+    "The kappa-type yokai Walkappa keeps trying to get their attention, so the search is a gag about a hunted creature that wants to be found."
+   ],
+   "midpoint_turn": "The episode switches from the search story to a school story about Tattletell.",
+   "b_part": [
+    "Tattletell possesses Nate's childhood crush Katie, therefore she announces a personal secret at school, which embarrasses Nate.",
+    "Later Katie is down and will not say why, therefore Nate decides to use Tattletell on purpose to find out.",
+    "The third segment is about what Katie hides, so a gag yokai becomes a lever for a small emotional story."
+   ],
+   "climax": "Nate uses the secret-telling yokai to learn what Katie is hiding (the outcome is not in the sources).",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": "Not in the sources."
+  },
+  "protagonist": {
+   "who": "Nate",
+   "want": "Meet the famous yokai; then protect and understand Katie.",
+   "obstacle": "A yokai makes people say things they should not.",
+   "how_the_want_is_shown": "He chases the yokai through town, then uses Tattletell's power on purpose."
+  },
+  "world_rule_exposition": "Each segment shows one yokai power as a cause of a human problem; Whisper names the yokai and Nate's Watch lens finds it, so the rule is taught by repetition.",
+  "tone": {
+   "comedy_devices": [
+    "a yokai that wants attention and keeps being ignored",
+    "blurted secrets"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A gag yokai opens a real feeling (Katie's low mood) without changing the comedy frame."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tattletell exposes Katie's secret by accident.",
+    "payoff": "Nate later uses the same power on purpose."
+   },
+   {
+    "setup": "Walkappa tries to get seen.",
+    "payoff": "The kappa hunt ends with the yokai finally noticed (outcome not in the sources; inferred)."
+   }
+  ],
+  "sound_and_music_notes": "Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Reuse one yokai power twice: once as a mishap, once as a tool the hero chooses.",
+   "Chain short segments with a crush storyline so a gag creature carries real feeling."
+  ]
+ },
+ {
+  "series": "Yo-kai Watch",
+  "episode": 3,
+  "title": "The Rare One / Yo-kai Manjimutt / Here Comes Roughraff / Manjimutt Part 2",
+  "year": 2014,
+  "genre_tags": [
+   "kids comedy",
+   "yokai of the week",
+   "running gag",
+   "four-segment episode"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=List_of_Yo-kai_Watch_(2014_TV_series)_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Whisper talks about a rare yokai, Noko, and Nate sees it but Whisper does not, so the hero is briefly ahead of his guide.",
+    "Nate and Whisper meet Manjimutt, a man-faced dog yokai, who is arrested and gives Nate his medal on the way out."
+   ],
+   "midpoint_turn": "A running gag segment (Manjimutt) splits the episode; then a new problem begins with Eddie acting like a rebel.",
+   "b_part": [
+    "Eddie is acting like a rebel, therefore Nate and Whisper find that Roughraff is possessing him.",
+    "In prison, Manjimutt finds a want-ad for a barber job, therefore the gag is continued as a serial subplot across episodes."
+   ],
+   "climax": "Roughraff is identified as the cause of Eddie's rebellion.",
+   "ending": "Manjimutt gets a job lead, a small hook for the next episode's gag.",
+   "c_part": null,
+   "next_hook": "Manjimutt's job search continues in the next episode (source shows it runs over several episodes)."
+  },
+  "protagonist": {
+   "who": "Nate",
+   "want": "Find out why friends and strangers act strangely.",
+   "obstacle": "The cause is an unseen yokai.",
+   "how_the_want_is_shown": "He looks through the Watch lens and follows Whisper's identification."
+  },
+  "world_rule_exposition": "Whisper names each yokai like a dictionary entry, so the rule of the world is taught as a catalogue.",
+  "tone": {
+   "comedy_devices": [
+    "a serial gag: a man-faced dog yokai who fails every job and is arrested",
+    "personality-swapping possession"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Manjimutt is arrested after giving Nate a medal.",
+    "payoff": "He finds a barber ad in prison; later episodes continue the job gag."
+   },
+   {
+    "setup": "Eddie suddenly acts like a rebel.",
+    "payoff": "The cause is the yokai Roughraff."
+   }
+  ],
+  "sound_and_music_notes": "Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Run a serial B-gag (one character failing a new job each episode) across segments so the audience returns for a payoff.",
+   "Let the hero see something the guide cannot, as a small reversal of the usual guide-and-student roles."
+  ]
+ },
+ {
+  "series": "The Morose Mononokean",
+  "episode": 1,
+  "title": "The Beginning",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural",
+   "school",
+   "buddy comedy",
+   "yokai of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=The_Morose_Mononokean",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A small fuzzy yokai clings to Hanae Ashiya, therefore he runs out of energy all through his first week at high school.",
+    "In desperation he calls an exorcist number from a hidden flier, therefore he meets Haruitsuki Abeno.",
+    "Abeno is let down by how small the job is, therefore he does it without enthusiasm.",
+    "The yokai grows large, therefore Abeno takes it seriously."
+   ],
+   "midpoint_turn": "The yokai grows to a large size, so the comic job becomes a real threat and Abeno commits.",
+   "b_part": [
+    "Abeno uses a beach ball and tells Ashiya that the yokai only wanted attention and play.",
+    "Five hours of play later, the yokai is satisfied and leaves on its own."
+   ],
+   "climax": "The exorcism is solved by play, not force.",
+   "ending": "Abeno bills Ashiya and uses his lack of money to make him a paid assistant.",
+   "c_part": null,
+   "next_hook": "The next day in class Ashiya finds Abeno is his classmate, which sets up the school-plus-shop pairing."
+  },
+  "protagonist": {
+   "who": "Hanae Ashiya, a freshman who can suddenly see yokai",
+   "want": "Get rid of the yokai that drains him.",
+   "obstacle": "He has no knowledge or money, and the exorcist is a stranger.",
+   "how_the_want_is_shown": "He dials a number from a hidden flier."
+  },
+  "world_rule_exposition": "The expert (Abeno) explains by doing: a beach ball and play, so the rule 'yokai want something, not a fight' is taught by action.",
+  "tone": {
+   "comedy_devices": [
+    "a tiny clingy creature vs a huge one",
+    "debt used as blackmail",
+    "hidden-flier exorcist"
+   ],
+   "dark_or_horror_devices": [
+    "a yokai that drains life energy"
+   ],
+   "shift_technique": "The threat grows large, then is dissolved by a toy, so the scare is turned into comedy by a mismatch of scale and tool."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The fuzzy yokai clings and drains him.",
+    "payoff": "It is satisfied by five hours of play."
+   },
+   {
+    "setup": "Ashiya has no money.",
+    "payoff": "Abeno turns the debt into a job."
+   },
+   {
+    "setup": "A stranger from a flier.",
+    "payoff": "He is a classmate, so the two worlds overlap."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the opening and ending songs of the series. Nothing else is supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Solve the first monster with an emotional need and a silly tool, so the hero learns the world rule through play.",
+   "End a premiere with a debt that binds the pair, then a last-second reveal that they share a classroom."
+  ]
+ },
+ {
+  "series": "The Morose Mononokean",
+  "episode": 2,
+  "title": "The Ant",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural",
+   "school",
+   "buddy comedy",
+   "yokai of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=The_Morose_Mononokean",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Ashiya uses his new sight to remove a yokai from a classmate, therefore he finds it was a small part of a larger swarm.",
+    "The swarm chases him around the school, therefore the comedy escalates into a chase.",
+    "A small yokai overpowers him and takes him to the leader, Big Boss Scree."
+   ],
+   "midpoint_turn": "Ashiya is captured and brought to the swarm's leader, so the antagonist becomes a client.",
+   "b_part": [
+    "Abeno has been asked to open a portal to the underworld so the swarm can go home.",
+    "The leader cannot pass because of a parasite on him, therefore the job becomes a medical problem.",
+    "With Ashiya's encouragement the leader takes a pill that weakens the parasite and survives the pain."
+   ],
+   "climax": "The parasite is separated, and the leader fits through the doorway.",
+   "ending": "The portal is reopened and the whole swarm is sent home, a joke on the word exorcised.",
+   "c_part": null,
+   "next_hook": "Not in the sources."
+  },
+  "protagonist": {
+   "who": "Ashiya",
+   "want": "Help a classmate, then survive the swarm.",
+   "obstacle": "His new sight shows him a threat bigger than he can handle.",
+   "how_the_want_is_shown": "He removes the first yokai, then encourages the leader."
+  },
+  "world_rule_exposition": "The portal and the shop's job are shown by what Abeno is asked to do: the rule that the Mononokean is a gate to the underworld is taught by the task.",
+  "tone": {
+   "comedy_devices": [
+    "a swarm of tiny creatures chasing a boy",
+    "a boss with a parasite problem"
+   ],
+   "dark_or_horror_devices": [
+    "lethal-seeming pain"
+   ],
+   "shift_technique": "The chase turns into sympathy when the villain turns out to be a patient."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "One small yokai on a classmate.",
+    "payoff": "It is part of a swarm and the swarm's leader."
+   },
+   {
+    "setup": "The leader cannot fit through the door.",
+    "payoff": "After the pill he fits."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the opening and ending songs of the series. Nothing else is supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Reveal that a small problem is one piece of a larger group, so the second half widens the world.",
+   "Turn the monster into a patient and the hero into a nurse, which changes the tone without changing the cast."
+  ]
+ },
+ {
+  "series": "The Morose Mononokean",
+  "episode": 3,
+  "title": "Zenko",
+  "year": 2016,
+  "genre_tags": [
+   "supernatural",
+   "school",
+   "buddy comedy",
+   "family drama"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page=The_Morose_Mononokean",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not in the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Abeno gives Ashiya a solo task: bring back the laughing mask of Mitsuchigura from the human world.",
+    "Ashiya lands at a Buddhist shrine, where the priest cannot stop laughing while awake.",
+    "The priest's daughter Zenko is torn between nursing her father and resenting that he does not trust her with the shrine."
+   ],
+   "midpoint_turn": "Ashiya learns that the mask is the cause of the laughing, and that the family's tension is the real task.",
+   "b_part": [
+    "Ashiya helps Zenko tend the shrine garden, therefore he gets to know her.",
+    "He helps her see that her father is pushing her away so she can choose her own path.",
+    "Zenko cries at her father's bedside."
+   ],
+   "climax": "Zenko understands her father's intention.",
+   "ending": "Ashiya takes off the mask and completes the task.",
+   "c_part": null,
+   "next_hook": "Not in the sources."
+  },
+  "protagonist": {
+   "who": "Ashiya",
+   "want": "Complete Abeno's task alone.",
+   "obstacle": "The mask is bound up with a family's quarrel.",
+   "how_the_want_is_shown": "He lands in the shrine and works in the garden with Zenko."
+  },
+  "world_rule_exposition": "The cursed object's power (anyone laughs uncontrollably) is the rule, shown on one man; Abeno's absence forces the hero to learn it.",
+  "tone": {
+   "comedy_devices": [
+    "a priest who laughs in his sleep or when awake",
+    "solo errand"
+   ],
+   "dark_or_horror_devices": [
+    "a mask that robs a man of control"
+   ],
+   "shift_technique": "A silly curse (laughing) hides a sad family problem, and the two are resolved by the same act."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The priest cannot stop laughing.",
+    "payoff": "The mask is removed after Zenko understands him."
+   },
+   {
+    "setup": "Zenko feels distrusted.",
+    "payoff": "She learns the push was care."
+   }
+  ],
+  "sound_and_music_notes": "Sources only name the opening and ending songs of the series. Nothing else is supported.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Pair a comic curse with a sad human reason, then resolve the sadness first and the curse last.",
+   "Send the lead alone on an errand to make him the active one while the mentor is offstage."
+  ]
+ },
+ {
+  "series": "In/Spectre (Kyokou Suiri)",
+  "episode": 1,
+  "title": "One Eye, One Leg",
+  "year": 2020,
+  "genre_tags": [
+   "urban fantasy",
+   "mystery",
+   "romantic comedy",
+   "yokai"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyokou+Suiri%2F (English .ass subtitle track, episode 01)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 811,
+    "what_it_does": "A 13-minute cold open before the title card at about 811 s. It is a long talk scene at a hospital garden that sets up a love confession, a lie about a monster, and the heroine's claim that she is a god-like mediator; no song plays before it."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Kotoko, a high-school girl, confesses to Kuro, a college boy, therefore the comedy engine (she is direct, he is stuck on his breakup) starts at once.",
+    "He says a river monster made his girlfriend leave him, therefore Kotoko catches the lie and rebuilds what really happened.",
+    "She proves she knows more than humans do by naming yokai and saying they watch him and are afraid of him, therefore she reveals a world he cannot see.",
+    "She says yokai kidnapped her at age eleven and made her their wisdom-mediator, therefore she becomes the series' strange heroine.",
+    "A press-clipping claim (a missing girl, a lost eye and leg) is offered as proof, therefore the episode ends the talk with a dark hook and a train door announcement."
+   ],
+   "midpoint_turn": "The title card appears after the train announcement. The story moves from talk to action: yokai plead for help, therefore Kuro is pulled into a yokai problem at the library.",
+   "b_part": [
+    "Kotoko and Kuro are asked to remove a violent yokai in a library, therefore he is blackmailed into going.",
+    "She explains one-eyed and one-legged gods as mythic sacrifices, while a flashback shows her own injuries, therefore her power is tied to her wound.",
+    "A barrier breaks and a vengeful ghost-like yokai attacks, therefore the comedy of a hero carrying her gives way to danger.",
+    "Kuro stands against it and the yokai flees from him, therefore the audience sees that something about him scares them.",
+    "Kotoko asks who he is, therefore the final reveal becomes the hook."
+   ],
+   "climax": "Kuro, in danger, is shown to be unharmed by the yokai; Kotoko asks him what he really is.",
+   "ending": "Kuro answers that when he was eleven he ate the flesh of two kinds of yokai, as much as he could eat.",
+   "c_part": "A fifteen-second preview after the ending song for the next story: the serpent guardian of a swamp and a body found in it.",
+   "next_hook": "A swamp's guardian serpent calls on Kotoko about a body thrown into its swamp."
+  },
+  "protagonist": {
+   "who": "Kotoko Iwanaga, 17, a one-eyed, one-legged mediator for yokai",
+   "want": "Win Kuro as a boyfriend and keep him by her side.",
+   "obstacle": "He is stuck on his ex, thinks she is a child, and is hiding a secret.",
+   "how_the_want_is_shown": "She states it flat out at the bus stop and later carries it into a fight by being carried and teasing him."
+  },
+  "world_rule_exposition": "Kotoko explains yokai by arguing with Kuro's lie: she catches his false river-monster story and uses it to say what real yokai are; the rule is delivered as a debate, with a flashback and a news clipping as props.",
+  "tone": {
+   "comedy_devices": [
+    "a direct girl and a deadpan man in rapid back-and-forth",
+    "romance gags like being held as in a fairy tale in the middle of a fight",
+    "yokai that are polite and scared"
+   ],
+   "dark_or_horror_devices": [
+    "the heroine's missing eye and leg",
+    "a body found by a river",
+    "a vengeful ghost that attacks"
+   ],
+   "shift_technique": "Cute banter runs up to a line that turns grim (the missing-girl article) and the camera moves to a train announcement before the title card, so the shift is a hard cut with a mundane sound."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kuro says a river monster ruined his romance.",
+    "payoff": "Kotoko proves it was a lie and finds the true cause."
+   },
+   {
+    "setup": "The yokai fear Kuro.",
+    "payoff": "At the climax the ghost flees from him, and he explains he ate yokai flesh."
+   },
+   {
+    "setup": "Kotoko says she lost an eye and a leg.",
+    "payoff": "A flashback shows the doctors' report and the mythic reading of one-eyed gods."
+   },
+   {
+    "setup": "Kotoko hopes to be carried in the usual way.",
+    "payoff": "She is carried in an awkward way in the library chase."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a station announcement just before the title card; no opening song gap exists in this episode; an ending-song gap of about 94 s starts at 1332 s, and the preview follows. I cannot say from the subtitles where music stops.",
+  "timing": {
+   "first_dialogue_s": 10.9,
+   "song_gaps": [
+    {
+     "start_s": 1332.1,
+     "length_s": 93.9
+    }
+   ],
+   "last_dialogue_s": 1438.9,
+   "n_lines": 325,
+   "lines_per_min": 14.6,
+   "longest_silence_s": 33.9,
+   "scene_count_est": 15,
+   "how_estimated": "scenes counted as dialogue gaps of 8 s or more outside the song gaps, plus the song gaps as breaks; title cards and sign overlays excluded; rough"
+  },
+  "borrowable": [
+   "Spend the first half on one long two-person conversation that teaches the world by argument, then cut to the title with a mundane sound.",
+   "Put the genre reveal (yokai flesh eaten) in the last line before the ending song, so the audience carries a question into the credits.",
+   "Tie the heroine's power to a visible wound, shown first by a joke and later by a flashback."
+  ]
+ },
+ {
+  "series": "In/Spectre (Kyokou Suiri)",
+  "episode": 2,
+  "title": "What the Guardian Serpent Heard",
+  "year": 2020,
+  "genre_tags": [
+   "urban fantasy",
+   "mystery",
+   "romantic comedy",
+   "yokai",
+   "deduction"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyokou+Suiri%2F (English .ass subtitle track, episode 02)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 22,
+    "what_it_does": "A short bridge scene (about 22 s) about Kuro visiting a cousin at the hospital and Kotoko's appointment, before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the library fight, yokai fear Kuro, therefore Kotoko explains his regenerating body and the mermaid-flesh rule to the audience.",
+    "The guardian serpent of a swamp calls Kotoko about a body in its swamp, therefore she invites Kuro to come.",
+    "Kuro first says no, therefore a gag follows: he turns up anyway and the serpent knows he stayed home to cook.",
+    "At the swamp the serpent is shy and moody, therefore the first scene sets up a fussy, polite client."
+   ],
+   "midpoint_turn": "The title card appears at about 792 s. The serpent has laid out the police version (the suspect confessed); Kotoko now starts to show that the confession does not make sense.",
+   "b_part": [
+    "The suspect said she hoped the serpent would eat the body, therefore Kotoko says the confession is a cover.",
+    "Kotoko builds a past story of the suspect's boyfriend, a coworker's fraud and a staged double suicide, therefore a hidden motive appears.",
+    "She says the body was thrown in to wash away traces and to give the real killer an alibi, therefore the serpent hears a reason for the first two points.",
+    "She adds a third reason, to make the water god angry so it rains, therefore the serpent still finds a hole.",
+    "The serpent says the explanation is still lacking, therefore the story ends on a cliffhanger with a gag about the word boyfriend."
+   ],
+   "climax": "Kotoko delivers her three reasons; the serpent says it is not enough.",
+   "ending": "The serpent calls Kuro her boyfriend and he objects; Kotoko says they must first answer the serpent's remaining doubts. To be continued.",
+   "c_part": "A preview of the next story: a wave of incidents tied to a phantom killer, the Steel Lady.",
+   "next_hook": "The unanswered fourth reason for the body in the swamp, and then the Steel Lady rumor."
+  },
+  "protagonist": {
+   "who": "Kotoko",
+   "want": "Get the serpent to accept a satisfying account of the death, and keep Kuro near her.",
+   "obstacle": "The serpent is a stubborn god who rejects incomplete reasoning, and Kuro keeps refusing to be her boyfriend.",
+   "how_the_want_is_shown": "She argues out loud, clue by clue, and invites Kuro to every site."
+  },
+  "world_rule_exposition": "The yokai's rule is given as a social rule: a guardian is a local god who must be satisfied by an explanation, and Kotoko's job is to give one; the serpent explains its role while complaining, not as a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "a god who is hurt about being ignored",
+    "pork soup and his hiking jacket as a gag about the boyfriend",
+    "Kuro refusing the title"
+   ],
+   "dark_or_horror_devices": [
+    "a body in a swamp",
+    "a staged suicide and fraud",
+    "a villain's guilt"
+   ],
+   "shift_technique": "The comedy is kept in the framing (the serpent's manners) while the deduction is told in plain, sad detail; the cut back to the comedy line at the cliffhanger resets the tone."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The suspect's odd confession that she hoped the serpent would eat the body.",
+    "payoff": "Kotoko reads it as a plan to make the serpent find the body and go wild."
+   },
+   {
+    "setup": "Kuro declines the trip and stays home to cook.",
+    "payoff": "He appears anyway; the serpent teases him as the boyfriend."
+   },
+   {
+    "setup": "The serpent notes it was raining.",
+    "payoff": "Kotoko uses the rain as the third reason."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show an opening song gap of about 98 s starting at 22.5 s and an ending song gap of about 97 s starting at 1328 s; a preview follows.",
+  "timing": {
+   "first_dialogue_s": 7.0,
+   "song_gaps": [
+    {
+     "start_s": 22.5,
+     "length_s": 98.4
+    },
+    {
+     "start_s": 1328.4,
+     "length_s": 96.6
+    }
+   ],
+   "last_dialogue_s": 1438.8,
+   "n_lines": 364,
+   "lines_per_min": 17.7,
+   "longest_silence_s": 19.7,
+   "scene_count_est": 7,
+   "how_estimated": "scenes counted as dialogue gaps of 8 s or more outside the song gaps, plus the song gaps as breaks; title cards and sign overlays excluded; rough; the episode is mostly one long deduction at one location, so a low count is real"
+  },
+  "borrowable": [
+   "Run a mystery as a debate between a client and a detective, with the client's objections as the act breaks.",
+   "Let the cliffhanger be a new objection, not a danger, so a talk episode can still end on a hook.",
+   "Open with a very short bridge scene before the opening song, so the main title starts the first big scene."
+  ]
+ },
+ {
+  "series": "In/Spectre (Kyokou Suiri)",
+  "episode": 3,
+  "title": "The Rumors of the Steel Lady",
+  "year": 2020,
+  "genre_tags": [
+   "urban fantasy",
+   "mystery",
+   "romantic comedy",
+   "urban legend",
+   "ghost"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyokou+Suiri%2F (English .ass subtitle track, episode 03)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 62,
+    "what_it_does": "A 62-second continuation of the swamp deduction, so the previous cliffhanger is answered before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Kotoko says the suspect needed the police to search the swamp for something she had thrown in long ago, therefore the body was only a means to that end.",
+    "She says the lost item is a private loss tied to the suspect's dead boyfriend, therefore the serpent understands the true motive.",
+    "The serpent is satisfied, therefore Kuro asks if it was true.",
+    "Kotoko says she does not know; she built a story with no gaps so the serpent would be at peace, therefore the series states its theme: a coherent fiction can be better than a hard truth."
+   ],
+   "midpoint_turn": "The title card appears at about 520 s. The episode leaves the swamp and jumps to a new story (a caption reads two years later) about Saki, a traffic police officer, and the rumor of a faceless ghost, Steel Lady Nanase.",
+   "b_part": [
+    "Saki hears of a road accident whose first statement was changed, therefore she begins to doubt the official story.",
+    "She learns the rumor: a dead idol with a steel beam and no face, therefore the urban legend is given a face and a rule.",
+    "Her coworkers shrug off other cases, therefore she decides to look into it herself.",
+    "She suffers a fall and meets Kotoko, therefore the heroine arrives from the side.",
+    "Saki is tired of letting fear rule her life, therefore she confronts the ghost herself."
+   ],
+   "climax": "The Steel Lady appears; Saki faces it; Kotoko steps in and kicks it.",
+   "ending": "Kotoko introduces herself to Saki as Kuro's current girlfriend, a joke that ends the scene before the ending song.",
+   "c_part": "A preview of the next story where the Steel Lady strikes with violence and the group must think of a way to beat her.",
+   "next_hook": "How to defeat the Steel Lady, a ghost that brute force cannot beat."
+  },
+  "protagonist": {
+   "who": "Kotoko in the swamp half; Saki Yumihara in the second half",
+   "want": "Kotoko: give the serpent a satisfying explanation; Saki: stop living in fear of what she saw.",
+   "obstacle": "Kotoko: a story must contain no gap; Saki: coworkers who deny ghosts and a ghost that cannot be touched.",
+   "how_the_want_is_shown": "Kotoko lists contradictions and fills each; Saki visits the accident site and goes to face the ghost at night."
+  },
+  "world_rule_exposition": "Saki explains the ghost as a rumor: where it appears, what it wears and how it was said to die, so the legend's rules are given as a briefing to a coworker; Kotoko's rule (a story must hold) was given at the swamp.",
+  "tone": {
+   "comedy_devices": [
+    "a coworker's blunt jokes about the ghost's figure",
+    "Kotoko's declaration at the end",
+    "Kuro's reluctance"
+   ],
+   "dark_or_horror_devices": [
+    "a faceless ghost with a steel beam",
+    "a baby lost years ago in the serpent story",
+    "a death by falling steel"
+   ],
+   "shift_technique": "A title card separates a sad deduction from a jokey police-office story, so the tone is reset by a clean cut and a fresh set of characters."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kotoko says in ep. 2 that the serpent's explanation is lacking.",
+    "payoff": "Her fourth reason in the first minute makes the serpent accept the story."
+   },
+   {
+    "setup": "Saki says she has seen yokai before.",
+    "payoff": "She stands up to the ghost herself."
+   },
+   {
+    "setup": "A changed statement in the accident report.",
+    "payoff": "It leads Saki to the ghost rumor."
+   },
+   {
+    "setup": "Kotoko is unknown to Saki.",
+    "payoff": "She is introduced as Kuro's girlfriend, a callback to the series' romance gag."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show an opening song gap of about 90 s starting at 62 s and an ending song gap of about 94 s starting at 1331 s; a preview follows. Sign overlays show posters and news text.",
+  "timing": {
+   "first_dialogue_s": 0.8,
+   "song_gaps": [
+    {
+     "start_s": 62.0,
+     "length_s": 90.0
+    },
+    {
+     "start_s": 1331.5,
+     "length_s": 93.5
+    }
+   ],
+   "last_dialogue_s": 1439.5,
+   "n_lines": 366,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 27.9,
+   "scene_count_est": 12,
+   "how_estimated": "scenes counted as dialogue gaps of 8 s or more outside the song gaps, plus the song gaps as breaks; title cards and sign overlays excluded; rough"
+  },
+  "borrowable": [
+   "Finish the previous cliffhanger in the first minute, then run the opening song, so the song is a release and not an interruption.",
+   "Use a title card to split one episode into two stories with different sets of characters, keeping the heroine as the thread.",
+   "Let a character state the series' theme once, in plain talk, after the first case closes."
+  ]
+ }
+]

@@ -1,0 +1,1297 @@
+[
+ {
+  "series": "Ghost Stories (Gakkou no Kaidan, 2000)",
+  "episode": 1,
+  "title": "Tonight, the Spirits Will Be Resurrected!! Amanojaku",
+  "year": 2000,
+  "genre_tags": [
+   "kids ghost comedy",
+   "school horror",
+   "yokai",
+   "family"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20at%20School%20(Gakkou%20No%20Kaidan)/Ghost%20at%20%20School%20(2000).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 40,
+    "what_it_does": "A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Satsuki and her little brother arrive at a rural school with their father, and we learn their late mother and their grandmother both belong to this place, therefore the family has roots here the kids do not yet understand.",
+    "Hajime, a cocky local boy, bounces off Satsuki with a rude gag, therefore the new girl has a rival and a friend-to-be at once.",
+    "The brother's cat wanders into the old schoolhouse that is marked off limits, therefore Satsuki has to break the rule to get it back.",
+    "Inside they meet two local kids hunting a lost hat, therefore a small team forms and the old building turns into a parade of silly ghosts (a statue, a man-faced dog, a headless biker gang) that the kids mostly laugh off."
+   ],
+   "midpoint_turn": "Around the middle the door of the old schoolhouse seals shut and the parade of harmless gags stops: one ghost, Amanojaku, now speaks to Satsuki and offers friendship because it has sniffed out her loneliness.",
+   "b_part": [
+    "Satsuki refuses the offer, therefore the ghost turns on them and grows larger every time her little brother cries in fear.",
+    "The kids find a diary written by Satsuki's mother that lists the ghost's rule and a sleeping spell, therefore they have a plan.",
+    "Fire is needed for the spell but the fire will not catch, therefore they run to the science room to get a flame while the thing chases them.",
+    "They chant the sleeping spell together while Satsuki orders her brother to stop being afraid, therefore the ghost shrinks and falls asleep."
+   ],
+   "climax": "The kids chant the sleeping spell in unison with the fire lit while Satsuki forces her brother not to fear, and the ghost shrinks and goes under.",
+   "ending": "Outside, only twenty minutes have passed in the real world and the group is late for the school bell; the cat then speaks in the ghost's voice and swears revenge for two generations of grudges.",
+   "c_part": "A short teaser for the next episode (a toilet in the old schoolhouse and a teacher who fell victim), after the ending song.",
+   "next_hook": "The ghost is not gone: it is now living inside the family cat, and the mountain behind the school is being developed, which will wake more of them."
+  },
+  "protagonist": {
+   "who": "Satsuki Miyanoshita, new transfer girl, big sister to a small crybaby brother",
+   "want": "To keep her brother safe and not be alone in a new town.",
+   "obstacle": "The old schoolhouse ghosts, and a ghost that feeds on fear and on her own loneliness.",
+   "how_the_want_is_shown": "She shields and scolds her brother, follows the cat into a forbidden building, and answers the ghost's friendship offer with a flat no."
+  },
+  "world_rule_exposition": "The rule is never lectured. A friend who senses ghosts shrugs it off, the ghost visibly grows when the brother screams, and then the mother's diary is read aloud in the middle of the chase, so the rules (fear feeds it, a spell and fire put it to sleep) arrive as a how-to while running.",
+  "tone": {
+   "comedy_devices": [
+    "pervy rival boy running gag",
+    "cowardly sidekick overreactions",
+    "absurd ghost names and parade of low-threat ghosts",
+    "sibling bickering"
+   ],
+   "dark_or_horror_devices": [
+    "locked door in a forbidden building",
+    "a ghost that targets loneliness",
+    "a fear-fed monster that grows",
+    "dead-mother backstory that stays unspoken"
+   ],
+   "shift_technique": "Open with a procession of gag ghosts so the audience relaxes, then shut the door and let one ghost talk to the lead as a person; the comedy continues but now costs something."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The little brother is a crybaby and Satsuki keeps scolding him to be brave.",
+    "payoff": "His fear makes the ghost grow, so her scolding becomes the winning move."
+   },
+   {
+    "setup": "The old schoolhouse is marked No Trespassing and the cat slips in.",
+    "payoff": "The cat becomes the ghost's new body at the end."
+   },
+   {
+    "setup": "The family's grandmother was the principal and the mother attended this school.",
+    "payoff": "The mother's ghost diary supplies the spell that saves them."
+   },
+   {
+    "setup": "A big camphor tree behind the school is mentioned as the ghost's old home.",
+    "payoff": "The mountain is being developed, which is the engine of the whole series."
+   }
+  ],
+  "sound_and_music_notes": "Opening song lyrics run from about 0:48 to 2:15; the ending song with its English hook line is on screen at about 21:50 to 23:20 (from the subtitle file only). No audio gags are knowable from text.",
+  "timing": {
+   "first_dialogue_s": 4.8,
+   "song_gaps": [
+    {
+     "start_s": 41,
+     "length_s": 101
+    },
+    {
+     "start_s": 1311,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1415.1,
+   "n_lines": 414,
+   "lines_per_min": 20.4,
+   "longest_silence_s": 21.6,
+   "scene_count_est": 11,
+   "how_estimated": "Lines parsed from the .srt file with the sung lyric lines removed by hand (they would hide the song gap); the song gap therefore starts a few seconds before the first lyric; lines_per_min is outside the song gaps; scene_count_est = 1 + pauses of 8 s or more, a lower bound; the last lines are the teaser after the ending song."
+  },
+  "borrowable": [
+   "Teach the rule by a document found mid-chase: a diary read aloud during the run so exposition costs no screen time.",
+   "Make the monster size a direct readout of the sidekick's fear, so a comic trait becomes the lever of the climax.",
+   "Put the whole comic ghost parade in the first half and let the door slam be the act break."
+  ]
+ },
+ {
+  "series": "Ghost Stories (Gakkou no Kaidan, 2000)",
+  "episode": 2,
+  "title": "A Hand Reaches Out From the Toilet... Akagami Aogami",
+  "year": 2000,
+  "genre_tags": [
+   "kids ghost comedy",
+   "school horror",
+   "urban legend"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20at%20School%20(Gakkou%20No%20Kaidan)/Ghost%20at%20%20School%20(2000).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 60,
+    "what_it_does": "Construction workers in a safety-sign site argue about what to do with an old well that stands in the way of the monorail and are told to just fill it in; one of them feels a chill, then a voice in a toilet asks red paper or blue paper. It plants the cause (development wakes ghosts) and the legend in one minute."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "At home Satsuki has to live with the ghost that now sits in the family cat, therefore she wants it out and the household is a comic fight.",
+    "The ghost reluctantly admits it has no way to scare people from inside a cat, therefore it is pulled into school as a stowaway.",
+    "At school a teacher goes missing and the pipes break so pupils must use the toilets of the old schoolhouse, therefore the kids walk right into the legend from the opening.",
+    "A voice offers red or blue paper in the toilet and the school principal mocks the ghost story, therefore the principal is the next to vanish."
+   ],
+   "midpoint_turn": "After the principal disappears, Satsuki decides to go into the old building herself, partly to get the ghost out of the cat, so the school problem and the home problem merge.",
+   "b_part": [
+    "Hajime is attacked in the toilets, therefore the girls rush in expecting the famous toilet-girl ghost, but it is a different ghost.",
+    "The mother's diary says the wrong answer to the colour question has a horrible price and gives a method (priming water plus a chant), therefore they need a bottle and a source of water in a building with no plumbing.",
+    "A milk bottle on the sink gives them a container, but water is hard to find, therefore the chase tightens.",
+    "The chant is repeated until the toilet ghost backs off, therefore the pupils are freed."
+   ],
+   "climax": "The kids repeat the borrowed-restroom chant with the water ritual until the red-or-blue ghost loses its grip.",
+   "ending": "Satsuki asks the ghost in the cat to help send the rest of them to sleep, it refuses with contempt and swears a curse, so the odd-couple deal is still unsigned.",
+   "c_part": "A teaser for the next episode (a curse on the school art festival), after the ending song.",
+   "next_hook": "The next ghost threatens the school art festival."
+  },
+  "protagonist": {
+   "who": "Satsuki Miyanoshita",
+   "want": "To get the ghost out of her cat and to free the school from the new ghost.",
+   "obstacle": "The red-or-blue paper ghost, a hostile cat-ghost, and the fact that nobody older believes her.",
+   "how_the_want_is_shown": "She reads the diary aloud to her friends and walks into the girls' toilets of the haunted building herself."
+  },
+  "world_rule_exposition": "The diary pages are read out loud exactly when a solution is needed, so the legend (answer wrongly and you pay) is taught as the problem and its cure is taught in the same scene.",
+  "tone": {
+   "comedy_devices": [
+    "toilet jokes",
+    "household fight with a possessed cat",
+    "rival boy gags",
+    "a principal who mocks the ghosts and pays for it"
+   ],
+   "dark_or_horror_devices": [
+    "an urban legend that kills on a wrong answer",
+    "missing teacher",
+    "a disembodied voice in a stall"
+   ],
+   "shift_technique": "Run a loud domestic farce in the first minutes, then move the same cast to a dark stall with a voice and a two-option choice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Avant: the voice asks red or blue paper.",
+    "payoff": "The question returns as the central puzzle and the diary gives the trick answer."
+   },
+   {
+    "setup": "Avant: the old well is to be filled in for the monorail.",
+    "payoff": "A weak ghost's distress signal is read as a result of the building work."
+   },
+   {
+    "setup": "The teacher mocks ghost stories out loud.",
+    "payoff": "He is the first victim."
+   },
+   {
+    "setup": "The ghost in the cat refuses to be friends.",
+    "payoff": "He refuses again at the end, keeping the series' tension alive."
+   }
+  ],
+  "sound_and_music_notes": "Ending song lyrics from about 21:50 on; a refrain of two choices (red or blue) is repeated as a spoken sting. Text only.",
+  "timing": {
+   "first_dialogue_s": 7.1,
+   "song_gaps": [
+    {
+     "start_s": 59,
+     "length_s": 102
+    },
+    {
+     "start_s": 1310,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1415.2,
+   "n_lines": 372,
+   "lines_per_min": 18.4,
+   "longest_silence_s": 25.0,
+   "scene_count_est": 15,
+   "how_estimated": "Lines parsed from the .srt file with the sung lyric lines removed by hand (they would hide the song gap); the song gap therefore starts a few seconds before the first lyric; lines_per_min is outside the song gaps; scene_count_est = 1 + pauses of 8 s or more, a lower bound; the last lines are the teaser after the ending song."
+  },
+  "borrowable": [
+   "Open on a minute that is only the legend and the cause (a site crew, a voice), so the main cast never has to ask what is going on.",
+   "A two-choice riddle spoken in a flat voice is a cheap, repeatable scare that can be paid off with a trick answer.",
+   "Keep the odd-couple ghost unsolved at the end so the episode closes on a status quo that has friction."
+  ]
+ },
+ {
+  "series": "Ghost Stories (Gakkou no Kaidan, 2000)",
+  "episode": 3,
+  "title": "Art-festival curse episode (title unconfirmed)",
+  "year": 2000,
+  "genre_tags": [
+   "kids ghost comedy",
+   "school horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20at%20School%20(Gakkou%20No%20Kaidan)/Ghost%20at%20%20School%20(2000).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Probably another short ghost sting before the opening song, as in episodes 1 and 2; not verified."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The school is preparing its art festival, therefore the kids are busy with posters and paintings (inferred from the teaser at the end of episode 2).",
+    "Someone mentions that something they say comes true, therefore a rumor of a curse spreads (inferred from the same teaser).",
+    "A first incident happens around the festival works, therefore Satsuki and friends suspect a ghost."
+   ],
+   "midpoint_turn": "Unknown; the usual pattern is that the lead decides to act on the rumor herself.",
+   "b_part": [
+    "They consult the mother's diary for the matching ghost.",
+    "They stage a trap at the festival works.",
+    "The ghost reacts and the kids must avoid looking at it (teaser line)."
+   ],
+   "climax": "Not verified. The series pattern is a diary-given trick performed under time pressure.",
+   "ending": "Not verified.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Satsuki Miyanoshita",
+   "want": "To put the ghosts to sleep and turn the cat back.",
+   "obstacle": "A new ghost tied to the art festival and her own cat-ghost.",
+   "how_the_want_is_shown": "Same pattern as episode 2: she acts first and reads the diary on the run."
+  },
+  "world_rule_exposition": "Same method as episodes 1 and 2: a page of the mother's diary read aloud. Not verified for this episode.",
+  "tone": {
+   "comedy_devices": [
+    "rival boy gags",
+    "cat-ghost sniping"
+   ],
+   "dark_or_horror_devices": [
+    "a curse that comes true through words"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Teaser at the end of episode 2: you say it and it comes true, and do not look.",
+    "payoff": "This is the premise of episode 3, details unverified."
+   }
+  ],
+  "sound_and_music_notes": "No usable subtitle: the archive's file labelled 03 is a byte-for-byte copy of file 02. This card stands only on the teaser lines at the end of episode 2's subtitle and on general memory of the series' format, so it is a low-confidence card.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Close every episode with a 12-second teaser built from three clipped lines, so the next premise is a question, not a summary."
+  ]
+ },
+ {
+  "series": "Ghost Hunt",
+  "episode": 1,
+  "title": "File 1: Evil Spirits All Over!? Part 1",
+  "year": 2006,
+  "genre_tags": [
+   "paranormal investigation",
+   "teen mystery",
+   "debunking",
+   "comedy-horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20Hunt/Ghost%20Hunt%20%5B1-2%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Ghost_Hunt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 200,
+    "what_it_does": "A long cold open: Mai and friends trade ghost stories after school with a light going out after each one, a half-demolished old building is introduced by rumor, and a stranger (Naru) steps into the circle and asks to join. It states the theme (telling ghost stories) and the male lead in one scene."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The next day Mai sneaks into the old school building and finds a video camera and a strange young man's equipment, therefore her curiosity puts her where she should not be.",
+    "She touches or disturbs the set-up, and the assistant who tries to stop her is injured, therefore she owes Naru a camera and a body.",
+    "Naru offers a trade: she works as his temporary assistant, therefore she is attached to him and sees how he works.",
+    "He explains the job (a psychic research firm hired by the principal) and presents a pile of research that says every past accident has a plain cause, therefore the audience learns his method is debunking."
+   ],
+   "midpoint_turn": "After the eyecatch the cast widens: a monk, a shrine maiden, a young priest, and a famous medium arrive, each with a different diagnosis, so a two-person job turns into a crowd of rivals.",
+   "b_part": [
+    "Each expert insults the others and Naru insults all of them, therefore the group is a comic quarrel with Mai in the middle.",
+    "The medium senses an earth spirit while the monk and the miko claim their own, therefore there are now four theories.",
+    "Strange events begin and the shrine maiden is attacked, therefore the stakes rise from argument to injury.",
+    "Naru's camera data does not match the exorcists' feelings, therefore he does not accept their reading."
+   ],
+   "climax": "There is no true climax in part one of three; the peak is the attack on the shrine maiden and the dispute over whether a spirit exists.",
+   "ending": "Mai recalls a classmate's warning that low-level spirits gather when ghost stories are told and realizes their own storytelling may have caused all this.",
+   "c_part": null,
+   "next_hook": "Mai's guilt, plus the unresolved question of what attacked the shrine maiden."
+  },
+  "protagonist": {
+   "who": "Mai Taniyama, first-year high-school girl",
+   "want": "To get out of her debt cleanly and to understand the odd boy she met in the dark.",
+   "obstacle": "Naru's arrogance and her accidental responsibility for his injured assistant.",
+   "how_the_want_is_shown": "She keeps volunteering and apologizing, hauls equipment, and snaps back at being called weak."
+  },
+  "world_rule_exposition": "Rules come from argument, not lectures: a classmate who senses spirits says ghost stories attract them, Naru names his firm and his method when a stranger asks, and every expert states a different theory in front of the others, so the audience learns the categories (spirit, earth spirit, hoax) as competing claims.",
+  "tone": {
+   "comedy_devices": [
+    "teen romance flustering",
+    "mocking nicknames for the lead man",
+    "adult experts bickering like children",
+    "a self-confident genius with a rotten personality"
+   ],
+   "dark_or_horror_devices": [
+    "ghost stories told by dwindling light",
+    "a half-collapsed building with deaths in its history",
+    "sudden injuries"
+   ],
+   "shift_technique": "The long ghost-story opening is told almost straight, then daylight and banter take over, and horror comes back as an injury that cuts the banter."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A classmate warns that ghost stories gather low spirits.",
+    "payoff": "The last beat has Mai blaming her own story night."
+   },
+   {
+    "setup": "Mai disturbs the camera and the assistant is hurt.",
+    "payoff": "She becomes a temporary assistant and joins the cast."
+   },
+   {
+    "setup": "Naru shows that each past accident had a plain cause.",
+    "payoff": "He refuses the exorcists' interpretation of the new events."
+   },
+   {
+    "setup": "A teasing nickname for Naru is introduced as an insult.",
+    "payoff": "It becomes the standing joke of the series."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle text shows each story in the avant ending with a light going out; there is a roughly 100 s opening-song gap at about 3:22 and an ending gap at about 21:55, and the next-episode line after it. No audio detail beyond that.",
+  "timing": {
+   "first_dialogue_s": 10.7,
+   "song_gaps": [
+    {
+     "start_s": 202,
+     "length_s": 98
+    },
+    {
+     "start_s": 1315,
+     "length_s": 108
+    }
+   ],
+   "last_dialogue_s": 1427.9,
+   "n_lines": 463,
+   "lines_per_min": 22.9,
+   "longest_silence_s": 22.4,
+   "scene_count_est": 9,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song."
+  },
+  "borrowable": [
+   "Use a long avant that plays out a real in-world ritual (stories with lights going out) and ends on the lead's first meeting, so the theme and the hook arrive together.",
+   "Introduce the rule by a classmate who warns the lead, then let the final beat turn that warning into the lead's guilt.",
+   "Bring in rival experts one by one, each with a different theory, so the audience meets the world's categories without a lecture."
+  ]
+ },
+ {
+  "series": "Ghost Hunt",
+  "episode": 2,
+  "title": "File 1: Evil Spirits All Over!? Part 2",
+  "year": 2006,
+  "genre_tags": [
+   "paranormal investigation",
+   "teen mystery",
+   "debunking"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20Hunt/Ghost%20Hunt%20%5B1-2%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Ghost_Hunt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 62,
+    "what_it_does": "Mai narrates a quick recap in first person (who she is, the boy, the experts, the classmate who claims spirit powers), then the opening starts. The avant is a catch-up, not a scare."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The shrine maiden stages a loud Shinto ritual and declares the place purified, therefore the group relaxes and plans to celebrate.",
+    "Someone is injured right after the ritual, therefore the ritual is shown to have failed.",
+    "Naru reads the footage and shows that each strange event has a mundane cause, therefore he doubts there are spirits at all.",
+    "A chair appears in a classroom where there was none, therefore the classmate who claims powers gets to argue for a poltergeist."
+   ],
+   "midpoint_turn": "After the eyecatch the group lines up behind competing theories and each expert has a turn (the monk, the priest, the medium), so the case becomes a debate instead of a haunting.",
+   "b_part": [
+    "The priest recites scripture and water drips, therefore the team hears a sound, and a roof section drops.",
+    "Frightened, most of them leave for the night, therefore Naru is left to his own method.",
+    "Naru returns next morning with a seismograph and announces ground subsidence from an underground water layer, therefore the noises and the moving chair are explained.",
+    "The monk refuses and tries another exorcism and everyone hears knocking in the building, therefore the debunk is shaken."
+   ],
+   "climax": "A new exorcism attempt is followed by knocking, cracking and the sense of a crowd of presences, so the building seems to answer Naru's theory.",
+   "ending": "Mai narrates that she saw a whole herd of spirits and then lost consciousness.",
+   "c_part": null,
+   "next_hook": "Mai has fainted, Naru is missing, and two theories both have evidence."
+  },
+  "protagonist": {
+   "who": "Mai Taniyama",
+   "want": "To be useful and to find out whether the ghosts are real.",
+   "obstacle": "Experts who contradict each other and a boss who tells her nothing.",
+   "how_the_want_is_shown": "She asks questions, notices the chair that was not there before, and calls out a warning in time."
+  },
+  "world_rule_exposition": "A named checklist of criteria for a poltergeist is mentioned by the characters and ticked off one by one, so the rule of how to tell a real haunt from a hoax is taught as an investigation scoreboard.",
+  "tone": {
+   "comedy_devices": [
+    "expert vs expert vanity fights",
+    "the lead boy's deadpan put-downs",
+    "the monk teasing the lead"
+   ],
+   "dark_or_horror_devices": [
+    "a collapsing roof",
+    "knocking from inside walls",
+    "a presence that is felt but not shown"
+   ],
+   "shift_technique": "Every comic quarrel is interrupted by a physical event (a bang, a bleed, a falling roof) before anyone can finish the joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mai notices a chair that was not in the classroom earlier.",
+    "payoff": "It becomes the key physical evidence of the poltergeist argument and the final experiment."
+   },
+   {
+    "setup": "The old wall has a repaired crack on the east side.",
+    "payoff": "An injury is traced to a simple accident and used as a debunk."
+   },
+   {
+    "setup": "Naru says he has things to check and leaves overnight.",
+    "payoff": "He returns with a seismograph and a ground-subsidence explanation."
+   },
+   {
+    "setup": "Experts take turns saying a spirit is gone.",
+    "payoff": "Knocking and a crowd of presences contradict them at the end."
+   }
+  ],
+  "sound_and_music_notes": "Only text: a Latin-style prayer is recited at length (subtitle shows scripture read in the dark) and then drops out for the roof falling; opening gap at about 1:02 and ending gap at about 22:09.",
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [
+    {
+     "start_s": 62,
+     "length_s": 100
+    },
+    {
+     "start_s": 1329,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1428.1,
+   "n_lines": 384,
+   "lines_per_min": 18.7,
+   "longest_silence_s": 18.6,
+   "scene_count_est": 10,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song."
+  },
+  "borrowable": [
+   "Run the explanation of each event as a debunk beat, then end the act on the event the debunk cannot explain.",
+   "Use a gadget scene (a seismograph) as an exposition engine: the lead shows evidence while others argue.",
+   "Let the experts speak in turns so the structure of the episode is a courtroom without a courtroom."
+  ]
+ },
+ {
+  "series": "Ghost Hunt",
+  "episode": 3,
+  "title": "File 1: Evil Spirits All Over!? Part 3",
+  "year": 2006,
+  "genre_tags": [
+   "paranormal investigation",
+   "teen mystery",
+   "debunking"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Ghost%20Hunt/Ghost%20Hunt%20%5BExiled-Destiny%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Ghost_Hunt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 46,
+    "what_it_does": "A recap in Mai's voice of the exorcism that failed and the strange events that grew, plus the rule that objects a poltergeist moves are warm; a rule is parked here that the ending uses."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mai comes to after fainting and learns Naru has been missing since yesterday, therefore she worries and goes to find him.",
+    "A call summons all the people involved to the principal's office, therefore the cast is gathered in one room.",
+    "Naru runs a light-and-breathing session and plants a spoken suggestion in everyone about a chair moving at night, therefore the group has no idea they are the experiment.",
+    "Naru and Mai seal the room and board up the windows overnight, therefore the next morning's result can only come from a person."
+   ],
+   "midpoint_turn": "After the eyecatch the sealed room shows the chair moved, so the trap worked, and the story flips from a haunting to a detective reveal.",
+   "b_part": [
+    "Naru gives a speech that poltergeists are often unconscious acts by stressed young people, therefore the group turns toward the classmate who craves attention.",
+    "He walks through the earlier events and shows how her claims contradicted other evidence, therefore she is exposed.",
+    "He declines to accuse her harshly and tells the principal the monk exorcised the spirits, therefore everyone saves face.",
+    "Mai tries to say goodbye and is brushed off, therefore she plans to forget him."
+   ],
+   "climax": "The reveal speech: the sealed-room test proves someone unconsciously imitated a poltergeist, and a classmate is named as the likely source.",
+   "ending": "Mai takes the part-time job at Naru's office and closes with a narrated line saying that is how she came to work at the firm.",
+   "c_part": "A short teaser for the next case, the doll house, after the ending song.",
+   "next_hook": "The next case, File 2, starts a haunted house with a doll."
+  },
+  "protagonist": {
+   "who": "Mai Taniyama",
+   "want": "To keep Naru in her life without admitting it.",
+   "obstacle": "His coldness and the gap between his logic and her feelings.",
+   "how_the_want_is_shown": "She tries to say a friendly goodbye, pouts when it is refused, then accepts the job at once when offered."
+  },
+  "world_rule_exposition": "The rule of the show (most ghosts are people) is stated in the debunk speech while the sealed-room evidence is shown, so the rule is also the solution.",
+  "tone": {
+   "comedy_devices": [
+    "Naru's smug reveals",
+    "a hypnotized-group scene where everyone follows light pulses",
+    "Mai's tsundere goodbye"
+   ],
+   "dark_or_horror_devices": [
+    "a sealed room with a chair that moves",
+    "talk of unconscious psychic powers"
+   ],
+   "shift_technique": "A paranormal-looking test turns out to be a lab experiment; the horror is converted into a psychological explanation, which reads as a quiet chill."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Avant: a poltergeist-moved object is warm.",
+    "payoff": "The warm chair is part of the evidence that someone, not something, moved it."
+   },
+   {
+    "setup": "Naru vanishes for a night without explanation.",
+    "payoff": "He used it to plan the hypnosis test."
+   },
+   {
+    "setup": "Mai's friend says Naru seemed oddly nice and strange.",
+    "payoff": "It was a polite cover for the experiment he planned."
+   },
+   {
+    "setup": "Naru repeatedly says he will leave today.",
+    "payoff": "He instead offers Mai a job as he leaves."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has no sung lines in the body; there is a wordless stretch of about 70 s at about 19:30 to 20:40 (not verified what is on screen; probably music over images). Opening gap at 0:46 and ending gap at 22:08.",
+  "timing": {
+   "first_dialogue_s": 1.8,
+   "song_gaps": [
+    {
+     "start_s": 46,
+     "length_s": 106
+    },
+    {
+     "start_s": 1170,
+     "length_s": 71
+    },
+    {
+     "start_s": 1328,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1428.2,
+   "n_lines": 345,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 19.0,
+   "scene_count_est": 7,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song. A second gap of 71 s appears after about 19:30 and is listed because it is over 60 s."
+  },
+  "borrowable": [
+   "Run a hypnosis experiment at the start of the act and let the next morning's sealed-room result be the reveal, so the lead's speech shows the evidence instead of telling it.",
+   "Close a multi-part case with an emotional beat for the lead (a job offer) rather than a victory beat.",
+   "Use one long wordless stretch after the reveal to let the lead's mood land."
+  ]
+ },
+ {
+  "series": "Hell Teacher Nube (Jigoku Sensei Nube, 1996)",
+  "episode": 1,
+  "title": "A Terrifying New School Term! The Mysterious Demon Hand",
+  "year": 1996,
+  "genre_tags": [
+   "school yokai",
+   "shonen comedy-horror",
+   "exorcist teacher"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Sensei%20Nube/Hell_Teacher_Nube_TV%5BSaiei%26ARR%26surdumil%5Dv1.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Hell_Teacher_Nube_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 38,
+    "what_it_does": "A voiced prologue that states the series premise: demons are hiding among people and one man will be the emissary of justice who protects us. It is a mission statement over ominous images."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A fifth-grade boy, Hiroshi, wins a place in a soccer team but is benched by the coach, therefore he is anxious about being left out.",
+    "Hiroshi hears that the new homeroom teacher has powers like a demon slayer and wears a glove for a reason, therefore the new teacher becomes a mystery.",
+    "Nube enters the class with a theatrical chant at a stuck door and a speech, therefore he is shown as a ritual-driven oddball.",
+    "He tries an exorcism on a classmate's problem with a chant and the children call him a fake, therefore the class distrusts him."
+   ],
+   "midpoint_turn": "After the eyecatch the diagnosis arrives: Hiroshi's heart is the target of a demon that eats minds, and someone asks Nube to save him even though the boy is only good at football, so a joke teacher gets a real job.",
+   "b_part": [
+    "Hiroshi hides his condition and refuses help, therefore he plays a match while the demon works on him.",
+    "Nube pursues him and says he will save him even at the cost of his life, therefore the boy's wall cracks a little.",
+    "The demon is confronted and Nube chants, therefore it fights back and Nube is hurt.",
+    "Nube reveals he has a demon sealed inside his left hand, therefore he unleashes it, the hand attacks and the demon is destroyed."
+   ],
+   "climax": "Nube unseals the demon hand, tells the demon the hand is a demon like it, and destroys it before it takes Hiroshi's mind.",
+   "ending": "Hiroshi and the class see that Nube is not a fake and Hiroshi goes back to the team; Nube gets a final comic line about a student looking cuter.",
+   "c_part": "A teaser for the next episode (the toilet ghost Hanako) after the ending song.",
+   "next_hook": "Hanako of the toilet has appeared."
+  },
+  "protagonist": {
+   "who": "Meisuke Nueno (Nube), a clumsy teacher with a demon in his left hand, with Hiroshi as the boy he saves",
+   "want": "To protect a student and win the class's trust.",
+   "obstacle": "Nobody believes he is a real exorcist; the boy hides his plight.",
+   "how_the_want_is_shown": "He performs a ritual in front of the class, shrugs off insults, then chases the boy and promises to save him."
+  },
+  "world_rule_exposition": "A voiced prologue states the rule first (demons hide among us), then two kids gossip about the teacher's powers, then the demon is described aloud by Nube in one speech, and finally the demon hand shows the price of exorcism; the lore comes in short, comic-chatty pieces and is always tied to an action.",
+  "tone": {
+   "comedy_devices": [
+    "a teacher who flirts with every woman",
+    "a chant that is too long for a stuck door",
+    "kids' gossip about the teacher's glove",
+    "a fake-sounding exorcism that fails and embarrasses him"
+   ],
+   "dark_or_horror_devices": [
+    "a possession that eats a child's mind",
+    "the demon hand backstory (a sealed demon in his body)",
+    "a sports field that turns hostile"
+   ],
+   "shift_technique": "A silly entrance and a failed exorcism lower expectations, then a sudden serious scene about a child in danger changes the music and the teacher's face while the same comic character is kept."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kids ask why the teacher always wears a glove.",
+    "payoff": "The glove covers the demon hand, revealed in the climax."
+   },
+   {
+    "setup": "The class calls Nube a fake after his first exorcism.",
+    "payoff": "His last exorcism proves them wrong and wins them over."
+   },
+   {
+    "setup": "The coach benches Hiroshi.",
+    "payoff": "Saving him lets him return to the team."
+   },
+   {
+    "setup": "A prologue tells of an emissary of justice.",
+    "payoff": "Nube's sacrifice shows what that means."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitle: opening-song lyrics at about 0:53 to 1:52 and ending-song lyrics at about 21:07 to 22:11; there is a quiet space around 2:00 to 2:30. No more audio detail.",
+  "timing": {
+   "first_dialogue_s": 5.8,
+   "song_gaps": [
+    {
+     "start_s": 38,
+     "length_s": 93
+    },
+    {
+     "start_s": 1249,
+     "length_s": 97
+    }
+   ],
+   "last_dialogue_s": 1367.0,
+   "n_lines": 205,
+   "lines_per_min": 10.5,
+   "longest_silence_s": 31.2,
+   "scene_count_est": 25,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song."
+  },
+  "borrowable": [
+   "Put the premise in a 30-second voiced prologue, then let the opening song close it so the story proper starts clean.",
+   "Make the mentor look like a joke in the first act, then pay it off with one sincere sacrifice in the climax.",
+   "Hide the power in a visible prop (a glove) that the kids gossip about from minute one."
+  ]
+ },
+ {
+  "series": "Hell Teacher Nube (Jigoku Sensei Nube, 1996)",
+  "episode": 2,
+  "title": "Hanako of the Toilet Has Appeared!",
+  "year": 1996,
+  "genre_tags": [
+   "school yokai",
+   "shonen comedy-horror",
+   "urban legend",
+   "sad ghost"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Sensei%20Nube/Hell_Teacher_Nube_TV%5BSaiei%26ARR%26surdumil%5Dv1.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Hell_Teacher_Nube_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 84,
+    "what_it_does": "A narrated rule prologue again, then a short scare in a school toilet with a girl's voice that says she cannot open a door; the line repeats and becomes the episode's refrain."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Pupils report the toilet ghost for the third time this month, therefore the teachers have to react.",
+    "Nube first dismisses it as imagination, therefore the kids are annoyed at him.",
+    "He and the pupils make clay ghost detectors with a pencil, therefore the investigation becomes a craft scene.",
+    "He explains that a ghost tied to a place cannot move, but the school has no death in a toilet, therefore the kids have seen something else."
+   ],
+   "midpoint_turn": "After the eyecatch the ghost passes through a scared girl's body and moves toward the old school building, so the hunt leaves the safe modern building.",
+   "b_part": [
+    "The kids track the ghost to a locked room in the old building, therefore the refrain of a door that will not open becomes literal.",
+    "Nube uses his left hand to touch the ghost so that she can hear him, therefore he can ask what is wrong.",
+    "She turns out to be a girl who died in a fire and is still trying to flee it, therefore the horror becomes grief.",
+    "He guides her away and she rests, therefore the toilet legend is retired."
+   ],
+   "climax": "Nube takes her hand with the demon hand and leads her out of the burning place she is stuck in, so she can rest.",
+   "ending": "The class thinks Hanako is gone; the kids tease each other, and a last sting repeats the stuck-door refrain.",
+   "c_part": "A teaser for the next episode, a gossip-driven case, after the ending song.",
+   "next_hook": "The next episode is about rumors that cannot stop."
+  },
+  "protagonist": {
+   "who": "Nube, with Kyoko and Hiroshi as the pupils",
+   "want": "To find the truth behind the ghost story and to free the child.",
+   "obstacle": "The ghost cannot hear anyone and cannot leave; the kids' fear and pranks.",
+   "how_the_want_is_shown": "He holds a lesson on ghost types and then personally grips the ghost's hand."
+  },
+  "world_rule_exposition": "Teacher-as-lecturer is turned into a craft scene: pupils build clay detectors while Nube names a ghost class (earthbound ghosts), and the contradiction (no death recorded in the toilet) is delivered as a deduction the kids can follow.",
+  "tone": {
+   "comedy_devices": [
+    "boy's skirt-lifting prank gag",
+    "Nube's romance fixation",
+    "pupils' squabbles",
+    "the toilet setting itself"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost that repeats one sentence",
+    "a child who died in a fire",
+    "passing through a living girl"
+   ],
+   "shift_technique": "The funniest scene (a prank on a frightened girl) comes just before the ghost touches her, so the laugh sets up the chill, and the sad turn later is delivered by the same repeated line the avant used as a scare."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Avant: the voice says she cannot open the door.",
+    "payoff": "In the old building the same line turns out to be a child trapped in a fire."
+   },
+   {
+    "setup": "Nube explains that an earthbound ghost cannot move from its place.",
+    "payoff": "The ghost moves, which proves the first theory wrong and forces the hunt."
+   },
+   {
+    "setup": "Nube's demon hand is established as able to touch ghosts.",
+    "payoff": "It is the tool that lets the ghost hear and be led out."
+   },
+   {
+    "setup": "Hiroshi pranks Kyoko.",
+    "payoff": "His tease turns into a protective moment."
+   }
+  ],
+  "sound_and_music_notes": "Refrain line is repeated across the episode as a recurring audio sting, including after the story ends (text only). Opening gap at 1:24 to about 3:01 and ending gap at 20:54.",
+  "timing": {
+   "first_dialogue_s": 23.4,
+   "song_gaps": [
+    {
+     "start_s": 84,
+     "length_s": 97
+    },
+    {
+     "start_s": 1254,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1372.7,
+   "n_lines": 249,
+   "lines_per_min": 12.9,
+   "longest_silence_s": 36.9,
+   "scene_count_est": 18,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song."
+  },
+  "borrowable": [
+   "Use a single repeated line (a sentence the ghost cannot stop saying) as a scare in the avant and as the key to her tragedy in the climax.",
+   "Put the world's rule into a craft activity (making ghost detectors), so exposition is an action with props.",
+   "Set the prank gag directly before the supernatural touch so the laugh feeds the scare."
+  ]
+ },
+ {
+  "series": "Hell Teacher Nube (Jigoku Sensei Nube, 1996)",
+  "episode": 3,
+  "title": "Rumors Won't Stop! The Five-Tongued Chatty Demon",
+  "year": 1996,
+  "genre_tags": [
+   "school yokai",
+   "shonen comedy-horror",
+   "social horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jigoku%20Sensei%20Nube/Hell_Teacher_Nube_TV%5BSaiei%26ARR%26surdumil%5Dv1.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Hell_Teacher_Nube_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 68,
+    "what_it_does": "A narrated look at Nube's attempt to charm a female teacher followed by the voiced premise again; it is a character gag and a premise line, not a scare."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Nube invites Ritsuko to dinner at a place with tombs and begins with a remark about a ghost on her back, therefore she turns him down.",
+    "Pupils talk about the failed date in front of Nube, therefore rumors are shown as the way news moves in this class.",
+    "A chatty girl, Miki, spreads gossip about other mothers and classmates, therefore she is a talker the class likes less each day.",
+    "A voice says it will soon have her soul, therefore a gossip demon is introduced."
+   ],
+   "midpoint_turn": "After the eyecatch, a rumor goes around that Miki has told everyone's secrets, therefore the whole class turns on her, but she says someone is copying her.",
+   "b_part": [
+    "Miki is shunned, therefore she looks for proof of her innocence and is told by Nube that evidence matters.",
+    "A second Miki appears, therefore the class sees the double and Nube knows the cause is a youkai.",
+    "The demon admits it steals the shadows of talkative people, therefore it attacks the pupils.",
+    "Nube fights it, offering to talk first and then charging, therefore the demon is defeated."
+   ],
+   "climax": "Nube takes the demon's five tongues head on and beats the Shadow Mouth with his demon hand.",
+   "ending": "Nube tells the class to learn not to spread rumors, Miki says she cannot stop gossiping, and Ritsuko hears him mention the spirit on her and shouts at him.",
+   "c_part": "A teaser for the next episode (a playground bar and a dark shadow), after the ending song.",
+   "next_hook": "A horizontal-bar spirit in the next episode."
+  },
+  "protagonist": {
+   "who": "Nube with Miki as the girl whose reputation is attacked",
+   "want": "To clear Miki and punish the demon.",
+   "obstacle": "A class that believes rumor over proof and a demon that can copy a person.",
+   "how_the_want_is_shown": "He tells the class that rumors hurt people and then steps in front of the demon."
+  },
+  "world_rule_exposition": "The demon explains its own rule in its villain speech (it eats the shadows of talkers), and the class demonstrates the effect by being talked into hating Miki; the lesson is shown as a social experiment before the speech names it.",
+  "tone": {
+   "comedy_devices": [
+    "Nube's date disaster",
+    "gossip lists as list comedy",
+    "the teacher's bad pick-up lines",
+    "a kids' chorus of insults"
+   ],
+   "dark_or_horror_devices": [
+    "a shunned girl",
+    "a doppelganger",
+    "a demon with a mouth for a face"
+   ],
+   "shift_technique": "The gossip scenes are written as light comedy lists; the same tone turns cruel when the class applies the gossip to Miki."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Miki says she cannot stop gossiping because it makes her happy.",
+    "payoff": "The demon chooses her and the ending refuses to cure her, only to warn her."
+   },
+   {
+    "setup": "Nube's date fails because of the spirit remark.",
+    "payoff": "A repeat remark at the end makes Ritsuko shout again."
+   },
+   {
+    "setup": "Only Hiroshi and Kyoko know about the demon hand.",
+    "payoff": "The whole class sees it this episode."
+   },
+   {
+    "setup": "The class repeats rumors without evidence.",
+    "payoff": "They apologize after the double appears."
+   }
+  ],
+  "sound_and_music_notes": "Text only: opening gap at 1:08 to 2:52 and ending gap at 20:50; no audio gag is knowable.",
+  "timing": {
+   "first_dialogue_s": 4.1,
+   "song_gaps": [
+    {
+     "start_s": 68,
+     "length_s": 104
+    },
+    {
+     "start_s": 1250,
+     "length_s": 97
+    }
+   ],
+   "last_dialogue_s": 1367.2,
+   "n_lines": 260,
+   "lines_per_min": 13.4,
+   "longest_silence_s": 24.8,
+   "scene_count_est": 15,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song."
+  },
+  "borrowable": [
+   "Use a social lesson (gossip) as the monster's power and let the cast act out its harm before the monster appears.",
+   "Start with a character-comedy avant that is unrelated to the case and use it again in the last gag.",
+   "Give the demon an on-the-nose villain speech that doubles as the rule."
+  ]
+ },
+ {
+  "series": "Dusk Maiden of Amnesia (Tasogare Otome x Amnesia)",
+  "episode": 1,
+  "title": "Mystery One (title card not present in the subtitle file)",
+  "year": 2012,
+  "genre_tags": [
+   "school ghost comedy",
+   "mystery",
+   "romance",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tasogare%20Otome%20x%20Amnesia/Tasogare%20Otome%20x%20Amnesia%20(1-12).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "There is no cold open before a song: the file goes straight into a club-diary voiceover; the only song appears after the story."
+   },
+   "op_position": "at_end",
+   "a_part": [
+    "A girl reads out her club diary about daytime duty and lists ghost rumors at the school, therefore the premise (a Detective Club for paranormal cases) is framed as a log.",
+    "A doll falls over and she calls it a poltergeist while she admires the club's male member, Niiya, therefore comedy and crush are set up together.",
+    "Niiya acts calm, but she thinks he is hiding that he reads minds, therefore her crush turns into a comic panic.",
+    "The club president is never present and Niiya talks on the phone to cover for it, therefore the club has an unexplained boss.",
+    "The club picks the lunch-cart elevator rumor (it moves by itself) as the case, therefore the investigation target is chosen."
+   ],
+   "midpoint_turn": "Around the middle Niiya himself rides the cramped elevator and the show shifts from club comedy to a private two-person scene with a person nobody else can see.",
+   "b_part": [
+    "Inside the elevator he talks to an invisible girl, Yuuko, and touches her, therefore we learn only he can see and touch her.",
+    "She speaks of being a being nobody notices and says only he will ever touch her, therefore a lonely, sad beat lands inside a comic one.",
+    "The club comes to a new theory that Yuuko is buried on the hill under a marker with her name, therefore the club's story and the ghost's story meet.",
+    "A scared club member calls the school haunted, while Niiya leads the ghost away, therefore the secret holds."
+   ],
+   "climax": "The club finds the carved marker with the ghost's name and the girl who is secretly standing next to them gets to hear her own legend discussed.",
+   "ending": "Niiya's closing narration reveals that the Detective Club president is Yuuko, a ghost with amnesia, and that he is now stuck with her.",
+   "c_part": "After the song, a teaser for Mystery Two: The Maiden's Meeting.",
+   "next_hook": "Mystery Two shows how Teiichi first met Yuuko."
+  },
+  "protagonist": {
+   "who": "Teiichi Niiya, a calm boy who can see and touch the ghost Yuuko; the viewpoint of the episode is split with club member Okonogi",
+   "want": "To cover for his ghost friend and to solve the club's rumors without anyone learning about her.",
+   "obstacle": "His classmates' curiosity and his own habit of speaking to someone they cannot see.",
+   "how_the_want_is_shown": "He pretends to take phone calls from the absent club president whenever he talks to Yuuko."
+  },
+  "world_rule_exposition": "The audience is shown a visible-to-one rule in action first (he talks to air and takes cover in phone calls), then Okonogi's own ghost-hunting log and misreadings give the wrong theory, and the last narration states the rule in three plain lines.",
+  "tone": {
+   "comedy_devices": [
+    "a girl misreading her crush's calm as a mind-reading power",
+    "a boy talking to air with a fake phone call",
+    "cat-ears and antenna gags in the club",
+    "an elevator heaven-and-hell touch gag"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost lonely enough to say nobody thinks about her",
+    "a rumor that the girl is buried on the hill",
+    "the sense that the pretty ghost may be a corpse"
+   ],
+   "shift_technique": "Straight comic pacing carries through the whole episode and a single quiet exchange in the elevator drops the volume, so the sad beat arrives as a surprise between two gags."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The club president is always absent and never seen.",
+    "payoff": "The last line says the president is the ghost."
+   },
+   {
+    "setup": "Niiya pretends to take phone calls from the president.",
+    "payoff": "It is the cover for his real talks with Yuuko."
+   },
+   {
+    "setup": "The lunch-cart elevator moves on its own.",
+    "payoff": "The cause is the ghost riding it, found by Niiya inside it."
+   },
+   {
+    "setup": "A rumor says the ghost's name is carved on a marker.",
+    "payoff": "The club finds the marker and the case turns personal."
+   }
+  ],
+  "sound_and_music_notes": "The only song in the subtitle file is the opening song, which here plays after the story at about 21:53 to 23:26 (lyric style marked OP in the file); I have not verified from the picture. The late-episode comic score is not knowable from text.",
+  "timing": {
+   "first_dialogue_s": 27.0,
+   "song_gaps": [
+    {
+     "start_s": 1313,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1419.4,
+   "n_lines": 391,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "CAUTION: this subtitle file repeats its first 7.5 minutes a second time shifted by about 462 s (the same diary scene appears at 0:27 and at 8:09), so every timing number is unreliable: first_dialogue_s is the earlier copy, n_lines counts every unique-timed line in the file including the repeat, and lines_per_min, longest_silence_s and scene_count_est are left null. The only song in the file (lyric style marked OP) sits at 21:53 to 23:26, after the last story line."
+  },
+  "borrowable": [
+   "Show the premise through a character who misreads it first (the diary girl), and only state the real rule in the last 10 seconds.",
+   "Hide a second character from the others by a repeatable cover action (a fake phone call) that is itself a gag.",
+   "Put one still, lonely moment in a small space in the middle of a comedy so the sadness comes as a surprise."
+  ]
+ },
+ {
+  "series": "Dusk Maiden of Amnesia (Tasogare Otome x Amnesia)",
+  "episode": 2,
+  "title": "Mystery Two: The Maiden's Meeting",
+  "year": 2012,
+  "genre_tags": [
+   "school ghost comedy",
+   "mystery",
+   "romance",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tasogare%20Otome%20x%20Amnesia/Tasogare%20Otome%20x%20Amnesia%20(1-12).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 47,
+    "what_it_does": "A narration about the school's maze of expansions, forgotten stairs, and rumors of an old-building ghost; it places the setting and the rumor before any character appears."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Teiichi hears that a ghost lives in the old building and goes to see, therefore he walks into the mirror room.",
+    "A girl in the room says she is a ghost, and he refuses to believe it, therefore he tests it by touching her.",
+    "He accepts she is a ghost with amnesia, therefore she wants help finding her past.",
+    "A flirty scene turns on a pile of bones he sees and she takes offense, therefore she is established as both pretty and dead.",
+    "He decides to find out how she died, therefore the series' long arc starts."
+   ],
+   "midpoint_turn": "After the eyecatch a stranger asks the Detective Club for help, the first outside case, so the premise of a ghost-and-boy investigation team gets a client.",
+   "b_part": [
+    "The client says she tried a school ritual called hide the demon and now a doll is following her, therefore the case has a creepy object.",
+    "Teiichi and Yuuko go to check; Teiichi insists on a rational explanation and the client's fear rises, therefore the ritual's mechanism is shown (self-hypnosis in small spaces).",
+    "The doll shows up and the client panics, therefore they have to act in a hurry.",
+    "Yuuko plays the evil spirit and Teiichi performs a fake exorcism with a real-looking charm, therefore the client is calmed."
+   ],
+   "climax": "A staged exorcism: Teiichi chants over the doll, Yuuko plays the spirit being driven off, and the client believes it.",
+   "ending": "Teiichi walks away saying Yuuko's acting was good, and the client later thanks him and tells him he was cool.",
+   "c_part": "After the ending, a teaser for Mystery Three: Black Sunset Maiden.",
+   "next_hook": "Mystery Three: a ghost named the black dusk maiden."
+  },
+  "protagonist": {
+   "who": "Teiichi Niiya",
+   "want": "To help Yuuko recover her memory and to keep the club's clients safe.",
+   "obstacle": "A ghost that others cannot see, and a client who believes in a curse.",
+   "how_the_want_is_shown": "He says he will investigate her past and then acts out the case with her, voice and gesture."
+  },
+  "world_rule_exposition": "Two rules come by contrast: a ghost-touch test (he can touch her but others cannot see her) and the explanation of the ritual as a mind effect; the case-of-the-week is turned into a classroom for how fear makes ghosts.",
+  "tone": {
+   "comedy_devices": [
+    "a boy who runs from skeletons",
+    "flirty ghost teasing",
+    "awkward conversations with the invisible girl in public",
+    "an exorcism staged as theatre"
+   ],
+   "dark_or_horror_devices": [
+    "a ritual that wakes a presence",
+    "a mirror and a hidden skeleton",
+    "fear that builds into a visible creature"
+   ],
+   "shift_technique": "The case is played as horror with a plain mundane explanation in the third act, and the final tag admits the ghost was a performance."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The client's ritual of hiding a doll and abandoning it.",
+    "payoff": "The doll returns and is the monster."
+   },
+   {
+    "setup": "Teiichi says fear makes ghosts.",
+    "payoff": "Their staged ghost demonstrates it by working on belief alone."
+   },
+   {
+    "setup": "Yuuko says she is a being nobody can see.",
+    "payoff": "She is able to play a visible ghost in the client's mind."
+   },
+   {
+    "setup": "Teiichi wants to find the truth about Yuuko.",
+    "payoff": "The hunt continues into the next episode."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyrics about 0:50 to 2:09 and ending lyrics about 22:08 to 22:56 (file markings); text only otherwise.",
+  "timing": {
+   "first_dialogue_s": 1.9,
+   "song_gaps": [
+    {
+     "start_s": 47,
+     "length_s": 95
+    },
+    {
+     "start_s": 1315,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1419.1,
+   "n_lines": 375,
+   "lines_per_min": 18.3,
+   "longest_silence_s": 10.1,
+   "scene_count_est": 4,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song. Dialogue here is very dense, so 4 scenes is a strong underestimate."
+  },
+  "borrowable": [
+   "Use a flashback-style meeting as the first half of an episode and a case-of-the-week as the second so the series premise and a standalone story share 24 minutes.",
+   "Stage a fake exorcism in which the ghost is the actor, so the heroine and the lead cooperate in the climax.",
+   "State the rule that fear creates ghosts by letting the client's fear grow on screen before the lead explains."
+  ]
+ },
+ {
+  "series": "Dusk Maiden of Amnesia (Tasogare Otome x Amnesia)",
+  "episode": 3,
+  "title": "Mystery Three: Black Sunset Maiden",
+  "year": 2012,
+  "genre_tags": [
+   "school ghost comedy",
+   "mystery",
+   "romance",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tasogare%20Otome%20x%20Amnesia/Tasogare%20Otome%20x%20Amnesia%20(1-12).rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 53,
+    "what_it_does": "A flirty after-school scene with the ghost: she teases him to stay late and the camera lingers on their bond before the dread begins; it is the calm that the rest of the episode takes away."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A girl who can sense ghosts warns Teiichi about the girl behind him, therefore the audience learns someone else sees Yuuko.",
+    "She tells the Spirited Away story that the ghost is a murderous girl who takes souls, therefore the cute ghost is recast as a threat.",
+    "She says the rule: if you see a ghost, pretend you cannot, therefore her advice clashes with Teiichi's habit.",
+    "Teiichi refuses and keeps talking to Yuuko, therefore the girl decides to show him the true form."
+   ],
+   "midpoint_turn": "After the eyecatch Teiichi is forced to see Yuuko as a rotting, hair-tangled thing, so the romance comedy flips to body horror, but he refuses to accept it.",
+   "b_part": [
+    "The girl says Yuuko is her relative who died at fifteen and that she is taking Teiichi's life, therefore her anger is personal.",
+    "They go to the basement where Yuuko's body is said to lie, therefore the hunt for the corpse begins.",
+    "Yuuko's mood flips to hostile and she can no longer be heard, therefore the story seems true.",
+    "Teiichi recalls her as the gentle girl he first saw and sees her that way again, therefore the horror recedes."
+   ],
+   "climax": "Teiichi chooses to picture Yuuko the way he first met her and the monster form fades; the body hunt shows the legend was twisted.",
+   "ending": "A new insight: a ghost appears as people wish to see her, and people who do not notice her cannot see her; the girl joins the club; the mystery is not solved.",
+   "c_part": "After the ending, a teaser for Mystery Four: Dawn Maiden.",
+   "next_hook": "The mystery is unsolved and a fourth mystery follows."
+  },
+  "protagonist": {
+   "who": "Teiichi Niiya",
+   "want": "To keep seeing Yuuko as she is and to protect her.",
+   "obstacle": "A rival believer who has proof that Yuuko is dangerous and his own doubt.",
+   "how_the_want_is_shown": "He answers a warning by saying no, and in the dark he insists on looking at Yuuko more closely."
+  },
+  "world_rule_exposition": "The ghost rule is stated twice by two speakers with opposite attitudes (ghosts are dangerous resentment; ghosts appear as people wish) and the plot is the proof of the second one.",
+  "tone": {
+   "comedy_devices": [
+    "fanservice-style teasing in the avant",
+    "a boy who ignores warnings",
+    "a rival who is also embarrassed"
+   ],
+   "dark_or_horror_devices": [
+    "the true form scene with a stench and a scowl",
+    "a body in a basement",
+    "the loss of hearing someone you love"
+   ],
+   "shift_technique": "The avant is the warmest scene in the series so far and the act break is the ugliest image, so the contrast is the shift."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A story says Yuuko steals souls.",
+    "payoff": "Teiichi sees the monster form, then disproves it by his own view."
+   },
+   {
+    "setup": "Ep 2 says fear makes the ghost a demon.",
+    "payoff": "Here the girl's fear and the rumor make Yuuko look like a monster."
+   },
+   {
+    "setup": "The avant has Yuuko teasing him.",
+    "payoff": "He remembers her warm presence when he refuses the monster."
+   },
+   {
+    "setup": "The corpse is said to be in the basement.",
+    "payoff": "What they find shows the rumor was distorted."
+   }
+  ],
+  "sound_and_music_notes": "Opening-song lyrics about 0:56 to 2:15 and ending lyrics about 22:08 to 22:56 (file markings); a loud silence after the loss of hearing is possible but not verifiable from text.",
+  "timing": {
+   "first_dialogue_s": 2.2,
+   "song_gaps": [
+    {
+     "start_s": 53,
+     "length_s": 102
+    },
+    {
+     "start_s": 1313,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1419.7,
+   "n_lines": 344,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 12.0,
+   "scene_count_est": 9,
+   "how_estimated": "Lines parsed from the .ass file (karaoke, sign and title styles dropped, duplicates merged); lines_per_min is lines divided by minutes outside the song gaps; scene_count_est = 1 + number of pauses of 8 s or more between lines, a lower bound for dense talk; the last line is the next-episode teaser after the ending song. Dialogue here is very dense, so the scene count is a lower bound."
+  },
+  "borrowable": [
+   "Start the episode on its warmest beat so the horror takes something away from the audience.",
+   "Use two characters stating opposite rules about the same ghost and let the finale prove one by the lead's choice.",
+   "Have the lead lose a sense (he cannot hear her) to make the scare personal instead of loud."
+  ]
+ }
+]

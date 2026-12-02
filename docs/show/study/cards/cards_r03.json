@@ -1,0 +1,1373 @@
+[
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 1,
+  "title": "Bust Through the Heavens With Your Drill!",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action comedy",
+   "shonen",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tengen%20Toppa%20Gurren-Lagann/Gurren_Lagann_TV_2007_Eng.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 81,
+    "what_it_does": "A wordless-then-shouted far-future space battle (about 50 s of talk after 31 s of picture) promises the final scale and the hero's catchphrase, then a title card at 1:21 smash-cuts to two kids digging in a hole. The audience carries that promise through the quiet first minutes."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Simon digs tunnels for a village that rewards diggers with food, and the other kids mock him as filthy, therefore the loud Kamina (not his real brother) walks in, calls the drill around Simon's neck his soul and drafts him into Team Gurren.",
+    "Team Gurren drills toward the cave ceiling to prove a surface exists, but the village chief stops the march and sneers at Kamina's dead father, therefore both boys are locked up with no dinner.",
+    "A quake shakes the cell and Kamina refuses to run from it, but Simon, who lost his parents in a cave-in, quietly says the ceiling will fall one day anyway, therefore the scene gives his fear a reason before a lights-out gag deflates it.",
+    "Simon sneaks Kamina out at night to show the thing he dug up, but the chief catches them at the pit mouth, therefore the reveal is interrupted at its peak.",
+    "The ceiling splits and a giant mecha face drops into the village, but the chief who preaches duty is the first to run, therefore Kamina's claim that something exists above is proven true in front of everyone."
+   ],
+   "midpoint_turn": "Around 11 minutes the giant Gunmen crashes through the ceiling and the chief flees; the story stops being an argument about a rule and becomes a fight, and Yoko arrives with a rifle to start Act B.",
+   "b_part": [
+    "Kamina swaggers up to the invader and rants his own legend, but Yoko, a rifle-woman who came down from above, shoots it first and he scolds her for it, therefore he is introduced as vain and she as competent.",
+    "Yoko is led to the small face-mecha Simon dug up, and Kamina tells Simon to pilot it, but Simon says he cannot, therefore Kamina gives the speech about believing in Kamina who believes in Simon.",
+    "Simon gets it moving by sheer luck, but he only runs and dodges, therefore Kamina has to climb out onto the Gunmen's head and force the fight.",
+    "Pinned in a cramped cockpit and wishing for power, Simon sees a drill pop out of the machine's face, therefore his own object finally turns into the weapon he needs.",
+    "Kamina orders the drill into the enemy and then upward, therefore they punch through the Gunmen and the ceiling together."
+   ],
+   "climax": "The drill appears at Simon's moment of wanting more power and the pair bore through the Gunmen and then the village ceiling in one long shout-and-spin sequence that the whole episode was named after.",
+   "ending": "They break out under an open sky and Simon sees the real surface, then the thrusters cut out and they fall; the last image is a crash landing and a deadpan remark that things have got worse.",
+   "c_part": null,
+   "next_hook": "A next-time reel with the three leads shouting a chain of if-you-do-it-I-do-it lines, promising the fight to learn how to pilot."
+  },
+  "protagonist": {
+   "who": "Simon (with Kamina as the loud driver)",
+   "want": "To be allowed to belong somewhere and to show Kamina the machine he dug up.",
+   "obstacle": "Fear, learned in a cave-in, that the ceiling will fall, plus a village rule that forbids even looking up.",
+   "how_the_want_is_shown": "He sneaks out at night to show his find to the one person who is kind to him, and he keeps a drill on a cord around his neck."
+  },
+  "world_rule_exposition": "The rule (never go to the surface; the ceiling is fragile) is taught by an authority figure punishing the people who break it, and by a quake that interrupts an argument. The surface and the enemy are proved by an object falling into the village, not by anyone explaining; the one new word, Gunmen, is delivered by a woman with a gun as a one-line correction to Kamina's question.",
+  "tone": {
+   "comedy_devices": [
+    "Kamina's absurd self-introductions and self-naming",
+    "a hypocrite authority figure who runs the moment the threat is real",
+    "deadpan Simon undercutting shouted speeches",
+    "overconfident dialogue answered by a flat line from a bystander"
+   ],
+   "dark_or_horror_devices": [
+    "Simon's parents died in a cave-in and the fear is stated plainly",
+    "the dead father jeered at as a liar",
+    "a ceiling that could crush everyone"
+   ],
+   "shift_technique": "The sad line about the cave-in comes in a quiet one-on-one beat right after a loud argument and is immediately followed by a lights-out gag, so the grief is acknowledged but not sat in."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kamina says his father reached the surface and sky has no ceiling.",
+    "payoff": "A giant mecha falls through the ceiling and the bust-through ends under an open sky."
+   },
+   {
+    "setup": "Simon carries a drill on a cord and Kamina calls it his soul.",
+    "payoff": "A drill pops out of the mecha's face at the climax."
+   },
+   {
+    "setup": "Simon is terrified of quakes and of the ceiling.",
+    "payoff": "He pilots straight up through that ceiling."
+   },
+   {
+    "setup": "The chief's speech about duty to protect the village.",
+    "payoff": "He is the first to flee from the monster."
+   },
+   {
+    "setup": "Kamina tells Simon to believe in Kamina who believes in him.",
+    "payoff": "Simon starts the machine and later makes the drill appear."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows no opening song gap at all (no 60 s+ silence), so the TV print goes straight from title card into story. The hero catchphrase appears in the prologue and again as a spoken line near the end of the next episode. The next-time reel is subtitled from 22:30.",
+  "timing": {
+   "first_dialogue_s": 31.6,
+   "song_gaps": [],
+   "last_dialogue_s": 1344.3,
+   "n_lines": 313,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 46.6,
+   "scene_count_est": 18,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; coarse for a show where action beats are wordless."
+  },
+  "borrowable": [
+   "Open on the end-of-series scale image for under 90 seconds, then smash-cut to a tiny everyday job so the audience waits for the promise to be earned.",
+   "Let the loudest character state the world's rule as a belief, have the authority figure punish it, then let a physical event (something dropping in) prove him right without a lecture.",
+   "Make the hero's key object, shown early as a keepsake, become the weapon at the single moment he asks for power."
+  ]
+ },
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 2,
+  "title": "I Said I'm Gonna Pilot That Thing!!",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action comedy",
+   "shonen",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tengen%20Toppa%20Gurren-Lagann/Gurren_Lagann_TV_2007_Eng.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 38,
+    "what_it_does": "A narrated recap over clips of the first episode with the title card at 27 s, then straight into the story; it re-teaches the three-line premise (two diggers, a mecha, a woman with a gun)."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The two boys have just reached the surface and a Gunmen is on top of them, but Simon wins a lucky fight and wants to go back down, therefore Kamina shouts a speech at the enemy to keep both of them moving.",
+    "Simon freezes at the controls and the mecha begins to fall, therefore Yoko's rifle friends fire from the ground and the enemy pulls out at sunset.",
+    "That the enemies are animal-people hiding inside the Gunmen, who come by day and go away at dusk, is shown to Simon right as it happens, therefore he understands why the humans live this way.",
+    "At night Simon loses his nerve and Kamina refuses to agree he is useless, but a bookish man, Leeron, studies the small mecha and teaches them the names of the moon and stars, therefore the boys learn the surface is a place with a history.",
+    "They help bury a stranger killed by Gunmen and are told the village was once underground too, therefore Kamina decides this is his fight."
+   ],
+   "midpoint_turn": "Around 10 minutes Yoko tells them to come up and join when they are ready and the camp wakes to a violent shaking; the new rule they just heard becomes a problem the next morning.",
+   "b_part": [
+    "Morning brings a second attack, earlier than usual, and Simon hears the stomping rhythm and learns the quakes of his childhood were these machines, therefore his grief gets a target.",
+    "Kamina insists on piloting, not Simon, and Yoko's group has polished the small mecha for Simon, therefore the argument over who pilots is settled by who wants the fight.",
+    "They set a trap with cliff-top charges and the enemy shrugs it off, therefore Kamina grabs the enemy machine from above and tosses its pilot out of the cockpit.",
+    "Kamina ends up in the cockpit of a captured Gunmen and Simon takes the controls of the small one to help, therefore the two lock into a single plan.",
+    "They pull off a combined finishing move that looks like a miss and is not, therefore the last Gunmen in the raid goes down."
+   ],
+   "climax": "Kamina and Simon, one in a stolen Gunmen and one in the small mecha, throw a joint finishing move named for male souls; the enemy says it missed and the hit lands a beat later.",
+   "ending": "At dawn Kamina announces what he will call himself and his team, then sees something that stops him and finds his father's remains; the last image is him kneeling and calling for his dad.",
+   "c_part": null,
+   "next_hook": "A next-time reel with one title shouted twice, asking who they think they are."
+  },
+  "protagonist": {
+   "who": "Simon",
+   "want": "To quit and go home to the safe tunnels.",
+   "obstacle": "The enemy is stronger, and Simon cannot make himself act under pressure; then a stronger reason to fight lands.",
+   "how_the_want_is_shown": "He says out loud he is going back down, freezes at the controls, and tries to hand the pilot seat to Kamina."
+  },
+  "world_rule_exposition": "Three rules are handed over while something else is happening: the Beastmen live inside the Gunmen and leave at sunset (taught during a firefight as the sun goes down), the stars and moon have names (taught by a bookish man poking at the machine), and the quakes are footsteps (taught by a morning stomp the heroes feel while holding coffee). Each one is shown by a person doing a job, never by a recap.",
+  "tone": {
+   "comedy_devices": [
+    "Kamina's pose-and-shout speeches",
+    "the Gunmen drivers' face-rating gag",
+    "cheap bickering over who pilots",
+    "a surface-dweller serving coffee in the middle of the next attack"
+   ],
+   "dark_or_horror_devices": [
+    "a burial of a person killed by enemies on screen",
+    "Simon learning his parents' deaths were caused by these machines",
+    "the final discovery of the father's remains"
+   ],
+   "shift_technique": "A loud, jokey finishing move ends the fight, then the next scene is a quiet dawn and a single image of a father's grave replaces all jokes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The quake that killed Simon's parents in the first episode.",
+    "payoff": "The quakes are the enemy machines' footsteps, which gives Simon a reason to stay."
+   },
+   {
+    "setup": "Kamina says in ep 1 his father reached the surface.",
+    "payoff": "He finds his father's grave on the surface at the end."
+   },
+   {
+    "setup": "Simon keeps trying to leave the fight.",
+    "payoff": "He takes the controls of the small machine to help Kamina."
+   },
+   {
+    "setup": "The word for screwing the core in, delivered as a gag question.",
+    "payoff": "It becomes the moment the machine is started."
+   },
+   {
+    "setup": "Enemy retreats at sunset.",
+    "payoff": "The next attack comes in the morning and breaks the pattern."
+   }
+  ],
+  "sound_and_music_notes": "The enemy's marching chant, a repeated count, is subtitled before each quake, so it works as an audio warning cue. No opening-song gap exists in the file. The next-time reel is subtitled after the To Be Continued card at 20:52.",
+  "timing": {
+   "first_dialogue_s": 2.4,
+   "song_gaps": [],
+   "last_dialogue_s": 1262.5,
+   "n_lines": 312,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 35.8,
+   "scene_count_est": 17,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; coarse."
+  },
+  "borrowable": [
+   "Teach three rules in one episode by attaching each to an action in progress (a retreat at dusk, a book, a morning shake), never to a briefing scene.",
+   "Pay off an old setup (the childhood quake) by revealing its cause in the middle of the next episode, turning comic fear into a goal.",
+   "End a loud finishing-move climax with a silent dawn image of a single prop (a grave) so the comedy cannot follow it."
+  ]
+ },
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 3,
+  "title": "Who Do You Think You Are, Having Two Faces!!",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action comedy",
+   "shonen",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Tengen%20Toppa%20Gurren-Lagann/Gurren_Lagann_TV_2007_Eng.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 93,
+    "what_it_does": "A narrated recap of the last fight, then a quiet two-person talk in which Yoko explains to Simon why Kamina is hurt about his father; the title card is at 1:33. It plants the question the episode will answer: what does believing in a person mean."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Newly combined machines get a team logo and a plan to hunt food, therefore Simon is dragged on a hunting trip by Yoko.",
+    "Simon is shown shooting and hits a target by accident, therefore Yoko praises his aim and the mood relaxes.",
+    "A Beastman officer appears and states two rules (he is a commander and the prey is his dinner), therefore the group's hunting trip becomes a duel.",
+    "Kamina fights the officer on foot and is surprised by a sneak shot, therefore Yoko and Simon arrive and the officer takes his own Gunmen.",
+    "The humans answer with their own mecha, but the officer is stronger and mocks their faces, therefore the first round ends with them running away."
+   ],
+   "midpoint_turn": "Around 9 minutes the officer's stronger mecha forces the heroes to retreat and Simon, ashamed, digs a hole to hide in; the problem is no longer the officer but Simon.",
+   "b_part": [
+    "Simon confesses he is scared and wants to run, and Kamina tells him the drill is for breaking through, not for escaping, therefore the pair are split for the night.",
+    "Yoko argues to pilot in Simon's place, but Kamina says he believes in Simon with no reason, therefore the new rule of the show is the same as in ep 1.",
+    "The group sets up for the rematch and the officer returns, therefore Kamina is beaten repeatedly and refuses to stay down.",
+    "Simon watches Kamina getting up again and again and finally gets up himself, therefore he steps back into the machine.",
+    "Kamina announces they will combine, therefore the two machines join and the officer's own trick fails against the doubled face."
+   ],
+   "climax": "The small machine docks into the big one's head, the combined Gurren Lagann lands a cross counter and the officer retreats; the team names it aloud.",
+   "ending": "Simon apologizes to Yoko, a technician finds data in the wreckage that points to the enemy's base, and the last scene is the group leaving Littner Village with gifted gear and a plan to attack.",
+   "c_part": null,
+   "next_hook": "A next-time reel of faces, faces, faces; Kamina declares the next target is the enemy's house."
+  },
+  "protagonist": {
+   "who": "Simon",
+   "want": "To stop being afraid and to be worth the faith Kamina has in him.",
+   "obstacle": "His fear, which turns every fight into a flight; Kamina's belief gives him no technique to answer it.",
+   "how_the_want_is_shown": "He digs a hole in the ground to escape when the fight goes bad, and then climbs out of it to the machine."
+  },
+  "world_rule_exposition": "The combining rule is taught by doing: Kamina simply announces they will combine, three characters ask what that means, and the machine answers. The enemy structure (recall point, headquarters) is delivered as a find in the wreckage by a technician who loves data, with one line of explanation.",
+  "tone": {
+   "comedy_devices": [
+    "the officer's pomp met by Kamina's stubbornness",
+    "a long chain of three-way questions repeating the same word",
+    "deadpan technician delivering the exposition",
+    "face-based insults"
+   ],
+   "dark_or_horror_devices": [
+    "Simon's fear of dying in a way that is spoken plainly",
+    "a hero beaten and standing up over and over"
+   ],
+   "shift_technique": "The night talk between Simon and Kamina carries no jokes; the next fight resets to loud tone with comic lines that bring the audience back."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kamina tells Simon to believe in Kamina who believes in him (ep 1).",
+    "payoff": "Simon watches Kamina keep getting up and does the same."
+   },
+   {
+    "setup": "Simon digs a hole to hide, the drill meant for breaking through.",
+    "payoff": "He drills upward when the combined machine fights."
+   },
+   {
+    "setup": "The officer's boast that a small face can't win.",
+    "payoff": "The two faces together beat his single one."
+   },
+   {
+    "setup": "The avant talk about Kamina's father and his pain.",
+    "payoff": "The father's rules inform why Kamina will not run from a fight."
+   },
+   {
+    "setup": "Hidden recall-point data in the enemy machine.",
+    "payoff": "It sends the group toward the enemy base."
+   }
+  ],
+  "sound_and_music_notes": "The file shows no opening-song gap. The next-time reel is subtitled after the To Be Continued card at 20:40. The finishing-move name from episode 2 recurs as a spoken call.",
+  "timing": {
+   "first_dialogue_s": 2.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1259.1,
+   "n_lines": 323,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 19.7,
+   "scene_count_est": 12,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; coarse."
+  },
+  "borrowable": [
+   "Make the second-act low point a character's private flaw (Simon's fear), not a bigger enemy: the new enemy is only the thing that exposes it.",
+   "Let the hero's rival-friend show the answer by example (getting up repeatedly) rather than by speech, then give the decision to the follower.",
+   "Resolve the fight with a new capability unlocked by the emotional turn (combining) so the character beat and the action beat are the same moment."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 1,
+  "title": "Fooly Cooly",
+  "year": 2000,
+  "genre_tags": [
+   "surreal comedy",
+   "coming-of-age",
+   "mecha",
+   "OVA",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Furi%20Kuri/FLCL.srt+smi.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_FLCL_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 129,
+    "what_it_does": "A boy's flat voice-over and a small scene with his brother's ex-girlfriend, then a glitching title text at about 2:09; it sets up the rule that nothing amazing happens in this town just before something does."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Naota, twelve, narrates that only ordinary things happen in his town under a giant factory, but his brother's ex-girlfriend Mamimi bites his ear and says she has to or she will overflow, therefore a small wrongness is planted.",
+    "A scooter-riding woman, Haruko, runs him down with her bike and then takes a shot at mouth-to-mouth that makes him wake up, therefore his friends who saw it turn the kiss into school gossip.",
+    "The bump on his head swells and he hides it, therefore he tries to avoid school and the questions.",
+    "A nurse at the hospital (Haruko again) gives him a made-up diagnosis for the bump, therefore he realises she is following him and runs away.",
+    "Back home, his father has hired Haruko as a live-in housekeeper, therefore the invader is now inside the house."
+   ],
+   "midpoint_turn": "At about 11 minutes Haruko is introduced at dinner as the new housekeeper by his father and grandfather; the stranger moves from stalking to living in his closet.",
+   "b_part": [
+    "Naota confronts her in his room and she admits she is an alien, therefore his lie that nothing amazing happens is broken.",
+    "She claims the top bunk in his room as his brother's place and he learns his brother is abroad playing baseball, therefore the house's missing person is named.",
+    "Mamimi asks him how much he loves his brother and gives him a list of small pleasures, therefore the town's boredom is shown as a tender kind of loss.",
+    "Naota says the thing he has been holding back and Mamimi stops him mid-sentence; he starts to say he is overflowing, therefore the bump erupts.",
+    "A robot's head bursts out of his skull, therefore a rampage starts in the street."
+   ],
+   "climax": "The bump on Naota's head erupts into a machine, Haruko appears from nowhere, and she knocks it back with a guitar swung like a bat.",
+   "ending": "Next day the bakery reopens, his head is normal and the horn is gone; the last image is Mamimi handing him half a piece of gum and him saying he hates sour things, a repeat of the opening exchange.",
+   "c_part": null,
+   "next_hook": "A preview voice-over that jokes and then retracts its own lie, followed by the name of the next episode."
+  },
+  "protagonist": {
+   "who": "Naota",
+   "want": "To keep his life ordinary and to be seen as grown-up and cool.",
+   "obstacle": "A strange woman and a strange thing growing from his head; and his private grief about his brother's absence.",
+   "how_the_want_is_shown": "He does homework outdoors because doing it at home is uncool, tapes over the bump with a band-aid, and keeps repeating that nothing amazing happens."
+  },
+  "world_rule_exposition": "Almost none; the episode withholds rules on purpose. A hospital diagnosis delivered with a straight face (an invented syndrome) explains the bump as if it were medicine, and the alien admission is one shrugged line in a bedroom. The audience learns the rule by watching Haruko hit things.",
+  "tone": {
+   "comedy_devices": [
+    "slapstick injuries that do not heal on time",
+    "deadpan voice-over contradicted by the image",
+    "pun-heavy fake medical terms",
+    "rapid kid banter overlapping dialogue (about 18 lines a minute)"
+   ],
+   "dark_or_horror_devices": [
+    "a child panicking that he has killed a boy",
+    "a body part that grows and swells without explanation",
+    "an object erupting out of a head"
+   ],
+   "shift_technique": "The voice-over states a calm fact (nothing amazing ever happens) and the image or the next line immediately smashes it; the same device is used to cut from comedy to dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The opening gum swap in which Naota says he hates sour things.",
+    "payoff": "The same swap closes the episode."
+   },
+   {
+    "setup": "The voice-over says only ordinary things happen.",
+    "payoff": "The head erupts and the voice-over repeats the line, now as a lie."
+   },
+   {
+    "setup": "Mamimi bites his ear to avoid overflowing.",
+    "payoff": "Naota is the one who overflows."
+   },
+   {
+    "setup": "The bump and his band-aid cover.",
+    "payoff": "The horn disappears after the fight."
+   },
+   {
+    "setup": "A closed bakery sign.",
+    "payoff": "Reopening sign in the ending."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has no 60 s+ gap, so any opening song plays under dialogue or is not subtitled. Wikipedia says the first episode's theme is a rock song used in the body of the episode, not as a separate opening. The show ends with the ending song over credits from about 22:00, and the next-time preview runs from 24:13.",
+  "timing": {
+   "first_dialogue_s": 2.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1308.2,
+   "n_lines": 404,
+   "lines_per_min": 18.6,
+   "longest_silence_s": 44.5,
+   "scene_count_est": 20,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; fan credits and title-glitch lines were removed first."
+  },
+  "borrowable": [
+   "Start with a deadpan voice-over that declares a rule about the town, then break it in the next image; use the same device each time you need to shift tone.",
+   "Close the episode by repeating the opening exchange (here a piece of gum) with one meaning changed, so the circle shows the character's change without a speech.",
+   "Name the strange thing with a fake medical term said by a trusted authority, so the world rule is a joke and an explanation at once."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 2,
+  "title": "Fire Starter",
+  "year": 2000,
+  "genre_tags": [
+   "surreal comedy",
+   "coming-of-age",
+   "mecha",
+   "OVA",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Furi%20Kuri/FLCL.srt+smi.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_FLCL_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 105,
+    "what_it_does": "A short voice-over about a boy and a black-winged angel from childhood, then Naota's school day and a gag about the robot he now keeps; it re-states the premise and gives the new characters in flash."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Naota keeps the robot, Canti, hidden at home while his father and grandfather argue over what to do with it, therefore he moves it out of the house.",
+    "Naota's schoolmates tease him about his girlfriend and a lame band name, therefore it is clear he is the butt of the group.",
+    "Haruko and a police officer talk about fires set near the factory and a girl nobody knows; Naota is asked whether he saw anything, therefore Naota lies to the officer.",
+    "He follows a girl in a school uniform to a boathouse and learns it is Mamimi, therefore the quiet girl is shown to be the arsonist.",
+    "A long wordless sequence (about 63 s in the subtitle file) cuts the talk and builds mood, therefore the next section lands harder."
+   ],
+   "midpoint_turn": "Around 8 minutes the robot returns on its own to the house and the family finds it wrecked; the problem of hiding it becomes the problem of who sent it.",
+   "b_part": [
+    "Naota learns Mamimi's story about burning the school and the town and about his brother, therefore he sees her as a person.",
+    "She says she hates the town, wanted it gone, and now Endsville is on fire, therefore the stakes move from a game to a real fire.",
+    "She kisses the robot as a blessing and the robot reacts, therefore the first sign of a transformation appears.",
+    "The robot swallows Naota whole, therefore Haruko and Mamimi run.",
+    "The robot transforms and a fight erupts in which Haruko smacks it, therefore Naota is spat out dripping."
+   ],
+   "climax": "Canti swallows Naota and transforms, Haruko beats it down in the burning field, and Naota is released soaked and smelling of smoke.",
+   "ending": "Sirens approach while Naota and Mamimi stand dazed until someone shouts at them to move; the last words are Naota's voice-over saying he made up his mind then and there to stay with Mamimi and do what he can for her.",
+   "c_part": null,
+   "next_hook": "Not in the sources; the episode ends on a resolution line."
+  },
+  "protagonist": {
+   "who": "Naota",
+   "want": "To keep being taken seriously by Mamimi and not to lose the one other person who treats him as an equal.",
+   "obstacle": "Mamimi's attention is on the robot and her fires, and the adults around him keep treating him as a child.",
+   "how_the_want_is_shown": "He lies to a police officer to protect her, follows her to the boathouse, and ends with a vow to stay with her."
+  },
+  "world_rule_exposition": "An in-world handheld game (a fire-starting game about stopping a growing city) is described by a character, and its rules are used later as the real rules of the fires, so the exposition is a toy in a hand. The robot's origin is said in one line by a worker who calls it a company machine.",
+  "tone": {
+   "comedy_devices": [
+    "household gags about hiding a giant robot in the family",
+    "a grandfather and father bickering",
+    "a cop's deadpan interrogation",
+    "rapid overlapping banter"
+   ],
+   "dark_or_horror_devices": [
+    "arson and a burning school remembered by a child",
+    "a robot swallowing a boy",
+    "Mamimi's calm talk about wanting the town gone"
+   ],
+   "shift_technique": "Comedy about the robot runs for the first half, then a long wordless stretch and a quiet conversation about a past fire switch the tone to melancholy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A police officer asks about a fire and Naota says he saw nothing.",
+    "payoff": "He is later with the arsonist in the field."
+   },
+   {
+    "setup": "The handheld game is explained as stopping a town from growing.",
+    "payoff": "The town's real fire is a version of the game."
+   },
+   {
+    "setup": "Canti is described as an angel in a voice-over.",
+    "payoff": "Mamimi blesses him with a kiss and the angel becomes a machine."
+   },
+   {
+    "setup": "A school fire from the past in Mamimi's story.",
+    "payoff": "A new fire erupts in the present."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has one 63 s gap at 6:36 to 7:39 with no dialogue, which fits a song-driven sequence; Wikipedia lists an insert-style rock song for this episode, but the sources do not say when it plays.",
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [
+    {
+     "start_s": 396,
+     "length_s": 63
+    }
+   ],
+   "last_dialogue_s": 1240.6,
+   "n_lines": 278,
+   "lines_per_min": 14.2,
+   "longest_silence_s": 55.9,
+   "scene_count_est": 19,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; the SAMI subtitle file was converted to timed lines first."
+  },
+  "borrowable": [
+   "Place a wordless 60-second stretch mid-episode to reset tone; it makes the next conversation feel private.",
+   "Describe the world's rule through a toy in a character's hand (a game with the same rules as the town's real problem).",
+   "End on the hero's decision in voice-over rather than on the action, so the fight serves the choice."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 3,
+  "title": "Marquis de Carabas",
+  "year": 2000,
+  "genre_tags": [
+   "surreal comedy",
+   "coming-of-age",
+   "mecha",
+   "OVA",
+   "gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Furi%20Kuri/FLCL.srt+smi.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_FLCL_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 79,
+    "what_it_does": "A teacher tells a class the parents' divorce rumor is not a topic and Haruko goes through her chore list, then a title card; it introduces Ninamori, the class rep, and the school play as the episode's frame."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A teacher lectures about the class rep's family troubles while Haruko is ordered around as housekeeper, therefore the household and the school are set side by side.",
+    "The class votes Naota to play the cat in the school play of Puss in Boots, therefore he is late and in trouble for the first rehearsal.",
+    "Ninamori, the class rep and the mayor's daughter, confiscates a banned adult magazine from the class and declares them under strict rule, therefore the class turns on her.",
+    "Naota sees her alone and learns of her trouble at home (her father and his secretary), therefore he agrees to walk with her.",
+    "They share an evening that is half real and half pretending, including a bath hat and a talk about glasses, therefore Ninamori reveals her fake persona."
+   ],
+   "midpoint_turn": "At about 8 minutes Ninamori asks Naota to come with her as the family cat, and the episode turns from a school story into a night out; the play becomes a rehearsal for what she wants from him.",
+   "b_part": [
+    "Ninamori shows him an object he is told not to touch and he sees cat ears, therefore he now knows a secret about her.",
+    "She says she hates the secretary and asks him not to go home, therefore the line between friend and pretend is blurred.",
+    "A robot appears and someone is kissed, therefore Haruko is pulled into the scene.",
+    "Haruko takes Ninamori on a ride and the group chases, therefore the story gets physical.",
+    "The chase wrecks a car that belongs to a teacher, therefore the cost lands on someone innocent."
+   ],
+   "climax": "A kiss, a robot appearing and a chase leave the car wrecked, and Ninamori has to face the stage.",
+   "ending": "Opening night: Ninamori arrives in glasses and the play begins; the last words are an exchange in which Naota says she is wearing glasses and she says they are fake.",
+   "c_part": null,
+   "next_hook": "Not in the sources."
+  },
+  "protagonist": {
+   "who": "Ninamori (with Naota as the observer)",
+   "want": "To have people see her as a person and to get her parents' attention.",
+   "obstacle": "A public image as the mayor's perfect daughter and a father who is distracted.",
+   "how_the_want_is_shown": "She forces the whole class to rehearse, confiscates trash, and tries to take Naota home with her."
+  },
+  "world_rule_exposition": "No new rule is taught. The only exposition is a fairy tale used as the play (the poor cat who makes his master a lord), which the episode quietly uses as the structure for the heroine's fake-it-till-you-make-it lie.",
+  "tone": {
+   "comedy_devices": [
+    "Haruko flung into the household chores",
+    "class-wide gossip about the confiscated magazine",
+    "the cat costume",
+    "father's and grandfather's noises"
+   ],
+   "dark_or_horror_devices": [
+    "a girl's parents' marriage breaking",
+    "a car chase with no clear safety",
+    "a robot crashing in"
+   ],
+   "shift_technique": "A bedroom scene (a girl confessing her family trouble, with the show's usual banter dropped) is placed between two loud robot beats, so the shift is a hush and a joke at the same time."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ninamori hides her glasses.",
+    "payoff": "She wears them on stage."
+   },
+   {
+    "setup": "The mayor's secretary is hated by Ninamori.",
+    "payoff": "Her anger drives her request to leave home."
+   },
+   {
+    "setup": "Naota is cast as the cat.",
+    "payoff": "He acts as a loyal cat for her at night."
+   },
+   {
+    "setup": "The magazine confiscation shows her strict side.",
+    "payoff": "Her fall at the party shows the opposite."
+   }
+  ],
+  "sound_and_music_notes": "The file has no 60 s+ gap; the credit lists a song for episodes 2 and 3 in the style of an opening, but the subtitles do not show where it plays. The first line starts at 6 s.",
+  "timing": {
+   "first_dialogue_s": 6.2,
+   "song_gaps": [],
+   "last_dialogue_s": 1238.3,
+   "n_lines": 348,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 29.7,
+   "scene_count_est": 17,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one; SAMI subtitles converted first. Beat order from the subtitles is partial; the middle section is the least certain."
+  },
+  "borrowable": [
+   "Use a school play (a story inside the story) as the frame so every character's lie has a mirror and the finale is a performance.",
+   "Give the secondary girl the emotional spine and let the protagonist be the witness, so the episode feels different from the last.",
+   "End on a prop gag (the glasses are fake) that is also the character's confession."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 1,
+  "title": "The Strongest Man",
+  "year": 2015,
+  "genre_tags": [
+   "superhero parody",
+   "action comedy",
+   "shonen",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/One%20Punch%20Man/%5BSallySubs%5D%20One%20Punch%20Man%20%5BBD%20720p%20AAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_One-Punch_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 200,
+    "what_it_does": "A full self-contained fight (a pollution monster attacks a city, the Hero Association is told, Saitama walks up, the monster monologues, one punch ends it) before the opening song at 3:20. It teaches the show's joke and the hero's flat voice in the first three minutes."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Saitama, a jobless man between interviews, passes a monster who says he ate too much crab and wants to eat a kid, therefore Saitama is dragged into a fight he does not want.",
+    "The kid has drawn on a sleeping thing in the park and Saitama hesitates because it is none of his business, therefore the scene holds the hero back for several minutes.",
+    "The monster notes the kid looks like a villain and moves to attack him, therefore Saitama says he once wanted to be a hero who beats rotten villains with one punch and drops the job search.",
+    "He beats the monster and a flashback shows three years of training, therefore the audience learns why he is bald and bored.",
+    "At the shop he is short on change for the price, therefore the cosmic power is undercut by a cash problem."
+   ],
+   "midpoint_turn": "At about 10:40 a mad scientist and the brother he has just dosed with a strawberry-flavored steroid escalate the threat to a town-destroying giant; the stakes grow and Saitama is again out of frame, shopping.",
+   "b_part": [
+    "The scientist's steroid works too well and the new giant crushes towns, therefore the emergency alert starts.",
+    "Saitama meets the giant and ends it with a punch, therefore the monsters' boast about being the strongest man echoes against his own boredom.",
+    "In his own voice-over Saitama says that having overwhelming strength is boring and that fear, tension and joy have faded, therefore the tone dips from comedy to something close to sadness for a minute.",
+    "A custom-car enthusiast monster tries to intimidate him and Saitama kills it while thinking of dinner, therefore the contrast between the stakes and his mind is repeated.",
+    "A city of underground people attacks the surface, and their king announces he will erase it, therefore Saitama is forced into his own house's fight."
+   ],
+   "climax": "Saitama feels a throbbing thrill, as if a real fight had returned, while the Subterranean King announces the surface is his; the fight ends with Saitama's flat remark.",
+   "ending": "A flat, dry line that he has become too strong; no victory music is shown in the subtitles.",
+   "c_part": null,
+   "next_hook": "A preview voiced by a villain who complains there are no visuals and runs out of time."
+  },
+  "protagonist": {
+   "who": "Saitama",
+   "want": "To feel the thrill of a hard fight again and to find a job or a cheap dinner.",
+   "obstacle": "He is too strong; every opponent ends in one punch and he feels nothing.",
+   "how_the_want_is_shown": "He keeps his eyes dull, counts coins at a till, checks a job listing, and perks up visibly only when a real fight begins."
+  },
+  "world_rule_exposition": "The rule that heroes are ranked and called out by an association is delivered by a TV news voice during the avant, the backstory by a three-year training flashback played over his deadpan voice, and each monster explains its own origin in a pompous monologue that Saitama waits through with a bored look.",
+  "tone": {
+   "comedy_devices": [
+    "bathos: cosmic stakes cut to a cash register",
+    "villains' long origin speeches undercut by one-line replies",
+    "comic mismatch between art styles (detailed rage vs flat face)",
+    "hero's mundane concerns (a sale, eggs and rice) in the middle of a battle"
+   ],
+   "dark_or_horror_devices": [
+    "a monster hunting a child",
+    "a city being crushed by a giant",
+    "Saitama's emptiness and loss of fear and joy"
+   ],
+   "shift_technique": "A serious shonen fight sequence is stopped by a single flat reaction shot or a small domestic line; the same trick is used to dip into the hero's sadness for a beat and then back out."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Saitama's first line after the opening fight shows he is tired of winning in one hit.",
+    "payoff": "The ending line shows the same tiredness after the biggest fight."
+   },
+   {
+    "setup": "He is out of work and on a job hunt.",
+    "payoff": "He chooses to be a hero instead of finishing the interview."
+   },
+   {
+    "setup": "The kid who drew on a sleeping monster.",
+    "payoff": "Saitama saves the kid after hesitating."
+   },
+   {
+    "setup": "Strawberry-flavored steroid mentioned as a joke.",
+    "payoff": "A giant, a brother and a town fight result."
+   },
+   {
+    "setup": "His power's price: lost fear and joy.",
+    "payoff": "A fight finally gives him the throbbing feeling."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file includes the opening song lyrics from 3:20 to 4:39 and the ending song from 22:12 to 23:37, so the opening runs about 80 s and the ending about 85 s; the story's last line sits at 22:04 and the next-time preview begins at 24:02. The first 20 s of the avant carry no subtitles, so the avant opens on picture and sound.",
+  "timing": {
+   "first_dialogue_s": 20.5,
+   "song_gaps": [
+    {
+     "start_s": 191,
+     "length_s": 95
+    },
+    {
+     "start_s": 1325,
+     "length_s": 117
+    }
+   ],
+   "last_dialogue_s": 1324.8,
+   "n_lines": 241,
+   "lines_per_min": 12.0,
+   "longest_silence_s": 51.7,
+   "scene_count_est": 24,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one, song-lyric lines removed; coarse. Story n_lines counts dialogue before the ending song."
+  },
+  "borrowable": [
+   "Run a complete mini-episode before the opening song so the joke, the hero and the voice are all shown in three minutes.",
+   "Stack escalating villains whose speeches grow while the hero's answers get shorter, then cut to a mundane concern.",
+   "Place one quiet voice-over about the hero's emptiness in the middle of the comedy, as a short dip and not a scene."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 2,
+  "title": "The Lone Cyborg",
+  "year": 2015,
+  "genre_tags": [
+   "superhero parody",
+   "action comedy",
+   "shonen",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/One%20Punch%20Man/%5BSallySubs%5D%20One%20Punch%20Man%20%5BBD%20720p%20AAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_One-Punch_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 115,
+    "what_it_does": "A fake TV segment (an expert on mosquitoes is asked about a swarm and ushered out), then an emergency evacuation alert and a threat level named demon; it sets up a monster of the week and a target before the song at about 2:10."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A swarm of mosquitoes empties the city, so Saitama walks an empty street and feels the wind change, therefore the monster's first attack lands on him.",
+    "A cyborg arrives, says target acquired and fires, therefore the swarm leader is revealed as a woman who controls the insects.",
+    "She is cut down, loses a limb, and uses animals to bring her more blood, therefore she grows stronger and the cyborg starts to lose.",
+    "The cyborg's attacks fail and he is injured; a mosquito flies into Saitama's mouth and he chases after her, therefore the hero arrives for his own reasons.",
+    "The monster brags she no longer needs the little ones, therefore she is about to finish the cyborg."
+   ],
+   "midpoint_turn": "At about 10:50 the monster self-destructs after Saitama steps in and the cyborg asks to become his student; the monster plot is finished and the real story (master and disciple) begins.",
+   "b_part": [
+    "The cyborg turns up at Saitama's flat and calls him a master, therefore Saitama keeps asking him to stop.",
+    "The cyborg's body is mostly machine and can be rebuilt, therefore the cost of his earlier damage is cancelled with a line.",
+    "Scouts from the House of Evolution notice Saitama and plan to invite him in, therefore the third act is built.",
+    "A hit team breaks through the ceiling and Saitama is angrier about the roof than about them, therefore the cyborg fights while Saitama pays attention to the repair bill.",
+    "The Armored Gorilla and then the Beast King enter, therefore the fight escalates through ranked villains."
+   ],
+   "climax": "The Beast King, who threatens to gouge out Saitama's eyes, is beaten by a run of consecutive normal punches.",
+   "ending": "A surviving House of Evolution fighter who bragged about his rank is shown the beaten Beast King, drops the tough voice and offers to tell everything.",
+   "c_part": "A cutaway to the villains' base at 23:40: the hit team has been wiped out and a scientist demands the report be checked; this plants the next episode's villain.",
+   "next_hook": "A host voiced by Mosquito Girl promises that next week's story is about a scientist; the preview breaks off for time."
+  },
+  "protagonist": {
+   "who": "Genos (the cyborg) and Saitama",
+   "want": "Genos wants to learn how to become strong; Saitama wants to be left alone and to keep his ceiling intact.",
+   "obstacle": "Genos is outmatched until Saitama acts; Saitama refuses to take students.",
+   "how_the_want_is_shown": "Genos asks for the master's name, turns up at the flat and keeps bowing; Saitama keeps asking him to go home."
+  },
+  "world_rule_exposition": "The House of Evolution and its ranking of fighters is introduced by a villain who brags about his rank as a threat; the cyborg's repairable body is explained when he walks in whole after losing limbs.",
+  "tone": {
+   "comedy_devices": [
+    "the cyborg's polite requests against Saitama's repeated refusals",
+    "Saitama's anger at a hole in the roof",
+    "villains declaring their rank",
+    "a mosquito in the mouth"
+   ],
+   "dark_or_horror_devices": [
+    "a woman-shaped monster who drains blood",
+    "a cyborg losing limbs in a fight",
+    "a swarm emptying a city"
+   ],
+   "shift_technique": "The fight with the first monster is played with real threat and cyborg damage, then the second half moves to flat domestic comedy in the same flat, using a short beat of bathos each time the threat peaks."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A swarm empties the city in the avant.",
+    "payoff": "Saitama walks an empty street and meets the leader."
+   },
+   {
+    "setup": "The cyborg loses his legs in the first fight.",
+    "payoff": "He shows up whole at the flat, since his body is mostly machine."
+   },
+   {
+    "setup": "Saitama says he is not looking for students.",
+    "payoff": "Genos stays; the show now has a pair."
+   },
+   {
+    "setup": "A House of Evolution fighter boasts his rank.",
+    "payoff": "The Beast King falls to a run of ordinary punches and the boaster folds."
+   },
+   {
+    "setup": "The hit team's report fails.",
+    "payoff": "The c-part shows the base learning of it."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file includes the opening lyrics from 2:09 to 3:28 and the ending lyrics from 22:11 to 23:36, then the c-part at 23:40 and the preview at 24:00. The first line is at 1 s, so the avant starts on talk, not on picture.",
+  "timing": {
+   "first_dialogue_s": 1.0,
+   "song_gaps": [
+    {
+     "start_s": 115,
+     "length_s": 100
+    },
+    {
+     "start_s": 1327,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1327.5,
+   "n_lines": 289,
+   "lines_per_min": 14.1,
+   "longest_silence_s": 51.2,
+   "scene_count_est": 18,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one, song-lyric lines removed; coarse."
+  },
+  "borrowable": [
+   "Introduce the second lead by letting him fail in front of the hero, then make him ask to be taught: it sets the pair's dynamic in one scene.",
+   "Put the song after a self-contained opening piece, and put a short cutaway to the villains after the ending song as a post-credits hook.",
+   "Make the hero angry about a trivial cost (a broken ceiling) at the peak of the fight to cut the tension."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 3,
+  "title": "The Obsessive Scientist",
+  "year": 2015,
+  "genre_tags": [
+   "superhero parody",
+   "action comedy",
+   "shonen",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/One%20Punch%20Man/%5BSallySubs%5D%20One%20Punch%20Man%20%5BBD%20720p%20AAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_One-Punch_Man_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 147,
+    "what_it_does": "A narrated fairy-tale history of a genius scientist whom nobody believed: his dream of artificial evolution, his turn at 70 to cloning himself and founding a lab. It gives the villain a wound before the first fight."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The scientist's lab is explained to the heroes by his own staff (the boss wants Saitama's body for evolution research), therefore Saitama says he is not interested.",
+    "The cyborg says they must attack first and the pair plan the raid, therefore the base is under assault.",
+    "The scientist hears the elite force has fallen and decides to release his trump card, therefore his staff panic and object.",
+    "Saitama and Genos walk through the base, therefore a hidden basement door is found.",
+    "Inside is the strongest creation, Carnage Kabuto, who killed the staff who locked him up and is not satisfied, therefore he is the next opponent."
+   ],
+   "midpoint_turn": "At about 8 minutes Carnage Kabuto, locked up for being uncontrollable, kills the staff who raised him; the episode shifts from infiltration to a duel.",
+   "b_part": [
+    "Kabuto attacks and Genos is injured, therefore Saitama steps in.",
+    "The scientist speaks about his own plan for a world made of his clones, therefore his dream is seen as a villain's vision.",
+    "Kabuto backs off from attacking Saitama because his instincts warn him, therefore he asks what the secret of Saitama's power is.",
+    "Saitama tells him the secret, an ordinary routine of squats and push-ups, a banana in the morning and no air conditioning, therefore the secret is a joke on routines.",
+    "Kabuto goes into a rage mode that he says will last a week, therefore the stakes rise one more time."
+   ],
+   "climax": "Kabuto announces Carnage Mode after hearing the training secret and Saitama ends the fight; the subtitles show only the aftermath, Genos reciting the week-long rampage that never comes and Saitama hurrying for the shop.",
+   "ending": "Saitama and Genos rush to the store before it closes; the last line before the ending song is that he is done with evolution and the cyborg takes notes.",
+   "c_part": "At 23:32 an investigation team reports the site's devastation and points at the young cyborg as the culprit; a villain's call adds a comic explanation of the name Carnage Kabuto.",
+   "next_hook": "A preview in which the next episode's host is cut off for time."
+  },
+  "protagonist": {
+   "who": "Genos",
+   "want": "To learn the secret of Saitama's strength and win a rematch with a strong opponent.",
+   "obstacle": "The secret is ordinary and Genos cannot believe it; and a monster that is stronger than he is.",
+   "how_the_want_is_shown": "He follows Saitama everywhere and takes notes on his routines."
+  },
+  "world_rule_exposition": "The villain's world is delivered as a fairy-tale narration over still-like pictures during the avant; Saitama's training secret is delivered as a self-help list with the cyborg and the monster listening, so a villain and a hero listen together and the audience learns the show's one rule (training equals strength) as a joke.",
+  "tone": {
+   "comedy_devices": [
+    "a solemn fairy-tale narration followed by a mundane scene",
+    "a training regimen delivered by a monster as a morning routine",
+    "Saitama rushing to a shop that closes at ten",
+    "scientist and staff arguing"
+   ],
+   "dark_or_horror_devices": [
+    "clone laboratory and experiments",
+    "a monster that kills its jailers",
+    "a rage mode lasting a week"
+   ],
+   "shift_technique": "A very serious narration and a darkly lit base are cut by a mundane exchange (the supermarket hour) as soon as the threat peaks."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Genos asks for the secret of strength in ep 2.",
+    "payoff": "The secret is a banana and exercise."
+   },
+   {
+    "setup": "The scientist's trump card.",
+    "payoff": "Kabuto's rage mode ends in one punch."
+   },
+   {
+    "setup": "A shop closing time.",
+    "payoff": "The hero leaves a fight to be on time."
+   },
+   {
+    "setup": "Kabuto says nothing can stop him.",
+    "payoff": "Saitama does, and goes shopping."
+   },
+   {
+    "setup": "The staff's report of a wiped-out team.",
+    "payoff": "The final investigation blames Genos."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has the opening lyrics at 2:37 to 3:56 and the ending lyrics at 22:02 to 23:27; the c-part is at 23:32 and the preview at 24:20. The first line comes at 6 s.",
+  "timing": {
+   "first_dialogue_s": 5.8,
+   "song_gaps": [
+    {
+     "start_s": 147,
+     "length_s": 94
+    },
+    {
+     "start_s": 1316,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1316.2,
+   "n_lines": 288,
+   "lines_per_min": 14.2,
+   "longest_silence_s": 21.5,
+   "scene_count_est": 13,
+   "how_estimated": "Count of silences over 8 s between subtitle lines plus one, song-lyric lines removed; coarse."
+  },
+  "borrowable": [
+   "Give the villain a one-minute tragic fairy-tale backstory in the avant so his later violence has a shape and the hero's boredom has contrast.",
+   "Make the power secret a banal routine delivered earnestly by the strongest person to the strongest monster.",
+   "Cut from the end of the fight to a mundane deadline (a shop closing), and use a short after-credits tag to move the plot on."
+  ]
+ },
+ {
+  "series": "Gintama",
+  "episode": 1,
+  "title": "You Jerks! And You Claim to Have Gin Tama?!",
+  "year": 2006,
+  "genre_tags": [
+   "comedy",
+   "samurai parody",
+   "sci-fi",
+   "shonen",
+   "sunrise"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gintama/%5BYousei-raws%5D%20Gintama%20%5BDVDrip%20760x576%20x264%20FLAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gintama_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 216,
+    "what_it_does": "A chase (the odd-jobs crew hunting a runaway cat for a pet-shop client) in which each lead gets a caption freeze with a one-line comic profile, so the cast, the poverty and the tone are all established before the opening song at 3:36. The file is one hour-long special for episodes 1 and 2, so this card covers the first half (0:00 to about 24:00)."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A drifter with a wooden sword, Gintoki, and his two helpers are running after a fleeing cat, therefore the crew is shown to be doing humiliating odd jobs.",
+    "After the opening, Gintoki greets the audience, jokes about the show's title and promises an hour special, therefore the comedy is aware of its TV frame.",
+    "Narration sets the world: aliens (Amanto) took over, samurai fell into decline, and the Shinsengumi police are a small government force, therefore the audience learns the rule in a minute.",
+    "The Shinsengumi raid a meeting with an Amanto and a strange device; the deputy chief is nearly shot by his own subordinate as a joke, therefore the cops are introduced as capable and dysfunctional.",
+    "At the odd-jobs office, the crew reads a weekly manga and a client, Kato, begins a tragic story but is repeatedly cut off, therefore the story of the client is delayed on purpose."
+   ],
+   "midpoint_turn": "At about 16 minutes the loan shark's men are shown mocking Kato about the house he signed away; the odd job gets a motive and an opponent.",
+   "b_part": [
+    "The landlady Otose and a stalker-ninja girl (Sachan) turn the talk to quick money, therefore Kato's problem becomes the crew's job.",
+    "Gintoki meets a terrorist friend (Katsura) at an alien embassy and hears of an Amanto device, therefore the cop plot and the odd job are connected.",
+    "The Shinsengumi's commander and deputy discuss the device, therefore the third group is aware.",
+    "The crew, with Kagura as coach, trains Kato in boxing with a stack of parody sports lines, therefore Kato starts to stand up for himself.",
+    "Kato quits the training and walks off, therefore the half ends on a downbeat."
+   ],
+   "climax": "During a gag in which Gintoki ends up tied up, Kato says he gives up and walks away, so the half closes on the hero's failure.",
+   "ending": "A narrator on black asks what the stranger Shishimura's crime is, what the loan shark did and whether Kato truly gave up; this is a trailer-style teaser for the second half.",
+   "c_part": null,
+   "next_hook": "Continuation as an hour special: the second half begins with a flash-forward of a swordfight, then the story continues."
+  },
+  "protagonist": {
+   "who": "Gintoki Sakata",
+   "want": "To get the rent paid and the bills cleared by any job.",
+   "obstacle": "He has no clients, his client Kato is a weak man in debt, and the odd jobs are humiliating.",
+   "how_the_want_is_shown": "He hunts a cat for a few coins, reads a weekly manga at his desk, and talks to clients about money first."
+  },
+  "world_rule_exposition": "A narrator (the glasses boy Shinpachi) delivers the premise in one flat paragraph over illustrations (aliens landed, samurai banned from swords) while the visuals undercut it with jokes; characters are introduced by caption freeze frames that tell a trait and a gag in one line.",
+  "tone": {
+   "comedy_devices": [
+    "fourth-wall address to the audience",
+    "caption freezes with one-line profiles",
+    "parody of boxing and shonen techniques",
+    "double-act with a straight man who corrects everything",
+    "running gag about a mispronounced name"
+   ],
+   "dark_or_horror_devices": [
+    "a father who lost his family and house",
+    "a loan shark's contract",
+    "a device built by aliens to destroy houses"
+   ],
+   "shift_technique": "A long run of loud gags is interrupted by a single client story told plainly with no jokes, then a sharp gag undercuts it so the sadness is stated but not lingered on."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The avant shows the crew chasing a cat as a humiliating odd job.",
+    "payoff": "The same cat runs through the frame again at the end of the second half."
+   },
+   {
+    "setup": "Kato's tragic story starts and is cut off by interruptions.",
+    "payoff": "He tells it fully in a quiet bar in the second half."
+   },
+   {
+    "setup": "The Shinsengumi are shown hunting a device.",
+    "payoff": "The device surfaces beneath Kato's house."
+   },
+   {
+    "setup": "Kato is taught to keep his elbows in.",
+    "payoff": "A jab beats the loan shark."
+   },
+   {
+    "setup": "Gintoki jokes the show is a one-hour special.",
+    "payoff": "The story continues straight into the second half."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has the opening song gap at 3:36 to 5:08 (92 s) with the greeting directly after it, which shows the host line is placed as the first thing after the song. On-screen translation notes appear as bracketed text.",
+  "timing": {
+   "first_dialogue_s": 0.3,
+   "song_gaps": [
+    {
+     "start_s": 216,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1424.3,
+   "n_lines": 372,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 19.4,
+   "scene_count_est": 12,
+   "how_estimated": "Read of on-screen location cards and topic shifts; the file is a combined two-episode special and was split at about 24:04 where a stay-tuned line appears."
+  },
+  "borrowable": [
+   "Introduce the whole cast with caption freezes during a chase in the cold open, so the opening song is not needed to explain who they are.",
+   "Put the host or hero's direct address to the audience right after the opening song as a promise of what the hour will do.",
+   "Let a client's sad story be interrupted by jokes until the point it is told plainly, so the audience waits for the real scene."
+  ]
+ },
+ {
+  "series": "Gintama",
+  "episode": 2,
+  "title": "Second half of the one-hour premiere (title card not in the subtitle file)",
+  "year": 2006,
+  "genre_tags": [
+   "comedy",
+   "samurai parody",
+   "sci-fi",
+   "shonen",
+   "sunrise"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gintama/%5BYousei-raws%5D%20Gintama%20%5BDVDrip%20760x576%20x264%20FLAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gintama_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No avant; the half starts mid-story with a flash-forward fight and then joins the evening after Kato quit. All times in this card are measured from 24:04 of the combined file."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The crew return to the office and find Kato gone, therefore they shrug and talk about work that never comes.",
+    "Gintoki wanders to a bar and Kato tells him why he is useless: his family left, his daughter's letter said she wanted to come home, therefore the lesson is made personal.",
+    "Kato says he thought he would fix everything by getting rich first, therefore Gintoki tells him to go home with them to start again.",
+    "The crew promises to try and then get a hangover, therefore the heroic moment is delayed by a headache and a trip for water.",
+    "At the loan shark's hall Kato is made fun of by thugs who say a machine will flatten his street, therefore the three threads come together."
+   ],
+   "midpoint_turn": "At about 33 minutes (9 minutes into this half) the loan shark's men reveal the Amanto device is a house-flattening machine and Kato's street is its target, so the odd job becomes a rescue.",
+   "b_part": [
+    "Katsura and his duck-like companion Elizabeth appear and Gintoki works out why the thugs wanted Kato's house cleared, therefore he heads for the site.",
+    "The machine's countdown begins and the Shinsengumi break in to stop it, therefore the cops and the odd-jobbers fight on the same side by accident.",
+    "Gintoki arrives, the cops let Odd Jobs take over with a shouted catchphrase, therefore the raid has two leads.",
+    "Kato's house is reached by the machine and Kato is told to stand up; he remembers his daughter and says he will change, therefore he hits the loan shark with the jab he practised.",
+    "Kato presses buttons at random to stop the machine and the last one works, therefore the machine halts one beat before it flattens the street."
+   ],
+   "climax": "With fifty seconds left Kato presses buttons by trial and error until the right one stops the machine, and the loan shark goes down to a single hit.",
+   "ending": "Kato's house is gone, but he is told he has changed; the last story image is a letter on screen from Kato saying he has his family back.",
+   "c_part": null,
+   "next_hook": "A closing voice-over from the host about meeting the main character a year earlier and the next episode's title card."
+  },
+  "protagonist": {
+   "who": "Kato (the client), with Gintoki as helper",
+   "want": "To bring his wife and daughter back.",
+   "obstacle": "He thinks he must be rich first and he is a coward who runs; a loan shark and an alien machine are on his house.",
+   "how_the_want_is_shown": "He drinks alone, then goes home to defend his house, hits the villain with a jab, and presses the buttons."
+  },
+  "world_rule_exposition": "The machine's function is explained by the villains' own gloating as a countdown (ten minutes to reach the target), so the rule is a clock plus a line; the Shinsengumi's role is shown by their breaking in with a shouted name.",
+  "tone": {
+   "comedy_devices": [
+    "a hangover gag at the point the heroes should act",
+    "caption jokes",
+    "random-button defusal",
+    "the straight man's loud corrections",
+    "a running gag where the terrorist friend corrects the nickname"
+   ],
+   "dark_or_horror_devices": [
+    "a drunk man confessing his family left",
+    "a house about to be flattened",
+    "a loan shark's threat"
+   ],
+   "shift_technique": "A long, quiet monologue by a drunk man in a bar (the heart of the half) is flanked on both sides by loud gags; the comedy is not allowed into the monologue itself."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kato learned to keep his elbows in.",
+    "payoff": "A jab downs the loan shark."
+   },
+   {
+    "setup": "His daughter's letter asking to come home.",
+    "payoff": "A letter on screen at the end says he has his family back."
+   },
+   {
+    "setup": "The headache and the water.",
+    "payoff": "Gintoki is sleepy at the moment of the raid."
+   },
+   {
+    "setup": "The device is a rumor in part one.",
+    "payoff": "It drills under Kato's house."
+   },
+   {
+    "setup": "Kato ran away in part one.",
+    "payoff": "He stands up and does not run."
+   }
+  ],
+  "sound_and_music_notes": "The ending song gap in the file runs from 45:35 to 47:06 (91 s), which is 1291 s on this card's clock; the next-time voice-over follows at 47:05.",
+  "timing": {
+   "first_dialogue_s": 0.9,
+   "song_gaps": [
+    {
+     "start_s": 1291,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1290.8,
+   "n_lines": 385,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 18.5,
+   "scene_count_est": 12,
+   "how_estimated": "Read of on-screen location cards and topic shifts; times are rebased to the start of this half (24:04 of the combined file)."
+  },
+  "borrowable": [
+   "Let the weak client do the climax action himself with the one skill taught in part one; the heroes only buy him time.",
+   "Put the sincere story in the quiet bar scene and keep every joke out of it, then bounce back with a hangover gag.",
+   "Show the result in a letter on screen after the ending, so the family reunion needs no scene."
+  ]
+ },
+ {
+  "series": "Gintama",
+  "episode": 3,
+  "title": "Nobody With Naturally Wavy Hair Can Be That Bad",
+  "year": 2006,
+  "genre_tags": [
+   "comedy",
+   "samurai parody",
+   "sci-fi",
+   "shonen",
+   "sunrise"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gintama/%5BYousei-raws%5D%20Gintama%20%5BDVDrip%20760x576%20x264%20FLAC%5D.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Gintama_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 10,
+    "what_it_does": "A narrator's quick recap that the show has launched and a promise of what is next, then the opening song; a meta joke about the show's own premiere."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song the show admits it got carried away and starts with a father's lesson on what a sword is, therefore the sincere theme is stated first.",
+    "A boy, Shinpachi, whose father taught the sword, recalls his dojo and the world it left, therefore the audience sees what he is protecting.",
+    "Thugs in a diner shove a man with a wooden sword (Gintoki) and spill the single parfait his doctor allows him, therefore the first scuffle starts.",
+    "He deals with them in a sentence, and the title card appears at about 5:14, therefore the theme is stated: do not judge by hair.",
+    "Shinpachi's sister Otae turns up and the family's dojo debts are explained, therefore the plot is about money."
+   ],
+   "midpoint_turn": "At about 11 minutes the dojo is threatened by alien debt collectors, and Otae says she has found a job in a high-leg cabaret; the plot becomes a rescue.",
+   "b_part": [
+    "Otae takes a job on a cruise-ship cabaret and Shinpachi chases her, therefore Gintoki joins him.",
+    "The ship is about to leave on its first sailing, therefore the two have to get on board in a hurry.",
+    "Otae is coached on cleavage by the club's boss while the crew crashes in, therefore the infiltration turns into a farce.",
+    "A police car crashes into them and the crew answers the odd-jobs phone mid-rescue, therefore the farce peaks.",
+    "They fight through the ship to the engine room, therefore the final duel is at the heart of the machine."
+   ],
+   "climax": "Gintoki finishes the last duel in a dead-end engine room and the ship starts to fall.",
+   "ending": "The ship comes down over water and everyone survives; the police take credit for the arrest and the wrecked car is dismissed as borrowed; the last story image is the crew bickering about it.",
+   "c_part": "At 24:26 after the ending song Gintoki realizes he forgot the day's weekly magazine and runs for it; a closing joke leading into the next-episode title.",
+   "next_hook": "A next-time card about the weekly magazine's release day and a joke from the author."
+  },
+  "protagonist": {
+   "who": "Shinpachi Shimura",
+   "want": "To keep his dojo and his sister safe.",
+   "obstacle": "Debt, an alien-run city that has no use for samurai, and his own weakness.",
+   "how_the_want_is_shown": "He tries to stand up to thugs with a wooden sword and chases his sister onto a ship."
+  },
+  "world_rule_exposition": "The samurai theme is delivered through a flashback of Shinpachi's father with a quiet line about the sword being a spirit and not a tool; the world's decline is shown by a dojo with no students, and the Amanto presence by an alien thug in a diner.",
+  "tone": {
+   "comedy_devices": [
+    "Gintoki's diet-breaking parfait",
+    "the straight man's reactions",
+    "cabaret parody",
+    "fourth-wall jokes about the weekly magazine and the author",
+    "a crowd of gags on the ship"
+   ],
+   "dark_or_horror_devices": [
+    "a dead father",
+    "a dojo that cannot survive",
+    "a woman being sent to work to pay debts"
+   ],
+   "shift_technique": "The episode opens on a sincere father's lesson over slow images and then cuts to a diner comedy; the quiet flashback is revisited at the climax to pay it off."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The father's lesson about the sword as spirit.",
+    "payoff": "Gintoki defends the dojo family with a wooden sword."
+   },
+   {
+    "setup": "Otae says she took a job for the dojo.",
+    "payoff": "Shinpachi goes after her."
+   },
+   {
+    "setup": "The title card says natural curl hair is not bad.",
+    "payoff": "The wavy-haired Gintoki is the one who saves them."
+   },
+   {
+    "setup": "A police car crashes into the crew.",
+    "payoff": "The police take credit for the arrest."
+   },
+   {
+    "setup": "A weekly magazine joke at the start.",
+    "payoff": "The c-part ends on forgetting the magazine."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file has the opening song gap at 0:10 to 1:40 (90 s) with the story starting at 1:40; the ending gap is 22:51 to 24:26 (95 s), followed by a 28 s tag and the next-time card. A title card is displayed at 5:14, well after the opening.",
+  "timing": {
+   "first_dialogue_s": 1.4,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 90
+    },
+    {
+     "start_s": 1371,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1371.3,
+   "n_lines": 403,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 20.3,
+   "scene_count_est": 11,
+   "how_estimated": "Read of on-screen location cards and topic shifts; story n_lines counts dialogue before the ending song."
+  },
+  "borrowable": [
+   "Put a very short meta line before the opening song and the real story after it, so the song is a joke beat and not a wall.",
+   "Start the story with a quiet, sincere flashback line and then break it with a diner gag; pay the line off in the climax.",
+   "After the ending song, run a 30-second tag that moves the running joke forward and sets the next episode."
+  ]
+ }
+]

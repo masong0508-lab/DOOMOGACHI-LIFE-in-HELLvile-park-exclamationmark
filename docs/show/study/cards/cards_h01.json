@@ -1,0 +1,1279 @@
+[
+ {
+  "series": "Dropkick on My Devil! (Jashin-chan Dropkick)",
+  "episode": 1,
+  "title": "Hot pot night (working title, official title not fetched)",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "supernatural",
+   "gag",
+   "slice of life",
+   "gross-out"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jashin-chan%20Dropkick%20/Jashin-chan%20Dropkick%20-%2001.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 37,
+    "what_it_does": "A flat narrator states the summoning rule (summoner becomes master, devil stays bound to the human world), then a doorstep delivery gag shows the heroine's dead calm; the rule and the tone are set before any song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yurine hosts a hot pot with a treat of beef and the devil's own stock, therefore the whole cast is gathered at one table and introduced by their eating habits.",
+    "Pekola the starving angel is invited, but Jashin-chan makes her eat only vegetables, therefore the others sneak her meat and Jashin loses the table.",
+    "Jashin-chan eats all the meat in revenge, therefore everyone turns on her and the first dropkick attempt is launched.",
+    "The attempt is shut down at once and the show jokes that this first episode is also the finale and the rest will be highlights, therefore the audience is told the formula is a loop of schemes that fail."
+   ],
+   "midpoint_turn": "After the failed dropkick, Jashin-chan learns from the news that a crowbar is the favourite crime weapon, and Medusa buys one, so the episode turns from a table scene into a murder plot that is clearly doomed.",
+   "b_part": [
+    "Jashin-chan narrates her perfect crime out loud while Yurine watches a movie, therefore Yurine hears every word and stops her; the internal monologue becomes the gag.",
+    "She upgrades to a chainsaw dropkick and is minced instead, with a censor blur and a fake commercial break, therefore the show breaks its own fourth wall to cover gore.",
+    "She regenerates in secret and plans a surprise attack hidden inside Yurine's birthday, armed with a horoscope lucky item (a stun gun), therefore Medusa and Minos are drafted as unwilling helpers.",
+    "Medusa swaps the gift for a harmless item and Yurine reads Jashin's plan, therefore the attack falls flat."
+   ],
+   "climax": "Jashin-chan lunges with the stun gun at the birthday surprise and Yurine, who shares the horoscope sign, turns the plan against her; she ends paralysed.",
+   "ending": "Everyone shares the birthday dinner while Jashin-chan lies helpless, is fed by Yurine, and a group photo is taken with her still scheming.",
+   "c_part": "Short preview of the next episode (a snow-woman devil from hell), read by a narrator over cuts; no story.",
+   "next_hook": "A brutal ice devil arrives in the next episode."
+  },
+  "protagonist": {
+   "who": "Jashin-chan, a low-rank devil bound to Earth by her summoner Yurine",
+   "want": "Kill Yurine so she can leave Earth and go home to Hell.",
+   "obstacle": "Yurine is a calm, stronger human, and Jashin-chan's own friends spoil and distract her.",
+   "how_the_want_is_shown": "Each act is a new weapon and a new plan (dropkick, crowbar, chainsaw, stun gun) that she explains out loud and that fails in a visible, escalating pratfall."
+  },
+  "world_rule_exposition": "The opening narrator states the summoning rule flat over a mundane doorstep scene; later the table does the rest: Pekola's angel status, the regenerating devil body and Medusa's money are shown in gags during dinner, never in a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "running schemes with a loop of failure",
+    "talking the evil plan aloud so the target hears it",
+    "meta jokes (season finale, commercial break, sound engineer)",
+    "deadpan reaction cutaways",
+    "a friend who always sides with the winner"
+   ],
+   "dark_or_horror_devices": [
+    "murder-by-crowbar planning",
+    "chainsaw mincing hidden by a censor blur",
+    "regeneration used as a safety net so gore costs nothing"
+   ],
+   "shift_technique": "The violence is declared absurd up front by regeneration and censor blur, so the show can go from dinner to gore and back to dinner inside one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Vegetables only for Jashin-chan at the hot pot",
+    "payoff": "She eats all the meat out of spite, which starts the fight"
+   },
+   {
+    "setup": "Pekola the angel is shown to be a starving guest",
+    "payoff": "The group's soft spot for her is what turns the table against Jashin-chan"
+   },
+   {
+    "setup": "Horoscope says a stun gun is her lucky item",
+    "payoff": "The stun gun is used against her"
+   },
+   {
+    "setup": "Plan narrated aloud in her head",
+    "payoff": "Yurine answers the plan as if it were speech, twice"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show an on-screen sound-engineer joke and a fake commercial break; the OP lyric block starts at 37 s and the ED block near 22:30; the OP and ED lyrics are in the subtitle track, so song timing is solid, but cue-level audio detail is not known.",
+  "timing": {
+   "first_dialogue_s": 1.3,
+   "song_gaps": [
+    {
+     "start_s": 37.0,
+     "length_s": 85.8
+    },
+    {
+     "start_s": 1350.3,
+     "length_s": 67.8
+    }
+   ],
+   "last_dialogue_s": 1434.3,
+   "n_lines": 377,
+   "lines_per_min": 17.7,
+   "longest_silence_s": 20.3,
+   "scene_count_est": 7,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the lyric-line spans of the OP and ED (lyrics are in the subtitle file, so they were cut out by matching the lyric lines); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Open with a flat 30-second rule statement over an ordinary scene so the world rule is delivered before the song and the gag is the contrast.",
+   "Let a plan the character thinks quietly be heard by the target: one bit of staging turns a villain monologue into a recurring gag.",
+   "Put the gore behind an in-world cover (regeneration, censor bar, fake commercial) so violence stays a joke the viewer is told about first."
+  ]
+ },
+ {
+  "series": "Dropkick on My Devil! (Jashin-chan Dropkick)",
+  "episode": 2,
+  "title": "The ice devil and the hunger (working title, official title not fetched)",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "supernatural",
+   "gag",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jashin-chan%20Dropkick%20/Jashin-chan%20Dropkick%20-%2002.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The subtitle file starts the OP lyrics at about 1 s, so the OP opens the episode; about 20 s of picture without speech follows before the first line."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "It is a hot summer day and the flat has only a fan, therefore Jashin-chan wants a cooler room and decides to summon a helper.",
+    "She summons Kori-chan, a small ice devil, who cools the room and makes shaved ice from her own body, therefore the flat is comfortable and Jashin-chan feels safe to bully her.",
+    "Jashin-chan orders her around and humiliates her until the snow turns into a blizzard, therefore the flat freezes and she is the one hit by it.",
+    "Outside, starving Pekola is fed at a curry shop by Medusa and Minos, therefore the angel is forced to thank a witch and a devil."
+   ],
+   "midpoint_turn": "Yurine, Pekola and Medusa gather for the evening, but Jashin-chan has vanished, so the episode switches from Kori-chan's heat gag to a hide-and-seek ambush plot.",
+   "b_part": [
+    "Jashin-chan hides under the floor to test an ambush on Yurine, therefore the others have to guess where she is.",
+    "Her attacks (trident through the floor, tomahawk) are all seen coming, therefore each ends in her own pain.",
+    "Medusa, left alone with a guest, tells stories of Jashin-chan from Hell school, therefore the audience learns the two have a long codependent history.",
+    "Jashin-chan returns in tears begging for Medusa's help, therefore Medusa's soft heart is shown."
+   ],
+   "climax": "Jashin-chan gives Medusa a prize stuffed doll bought with Medusa's own money and tries to look generous; Medusa is moved and hugs her.",
+   "ending": "A happy-looking hug is undone by a tonal sting: the narrator warns it is all doomed, and the scene is cut to the ED.",
+   "c_part": "Preview of the next episode, read with cuts: a winter story and a poor girl with a cracked plate.",
+   "next_hook": "Winter story with a new ice-themed visitor."
+  },
+  "protagonist": {
+   "who": "Jashin-chan",
+   "want": "Be comfortable and have a free hand to ambush Yurine.",
+   "obstacle": "Her own cruelty to low-rank devils and Yurine's alertness; she ends up needing Medusa.",
+   "how_the_want_is_shown": "She orders the ice devil around until the flat freezes, then hides under the floor with a trident aimed up through it."
+  },
+  "world_rule_exposition": "The devil hierarchy (high-class bullies low-class; Hell elementary school) is taught by Jashin-chan's own behaviour to Kori-chan and then by Medusa's school anecdotes told while eating.",
+  "tone": {
+   "comedy_devices": [
+    "escalating punishment for the bully",
+    "a character who is a free appliance",
+    "cut to a different location with an eating gag",
+    "reveal that the 'hidden' ambush was visible the whole time"
+   ],
+   "dark_or_horror_devices": [
+    "blizzard as a minor bodily threat",
+    "a trident through the floor"
+   ],
+   "shift_technique": "Cruelty is staged for comedy and immediately paid back in kind (freezing), so mean beats never stay on screen."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kori-chan is introduced as a human-sized cooler",
+    "payoff": "She freezes the flat when Jashin-chan abuses her"
+   },
+   {
+    "setup": "Pekola starving on the street",
+    "payoff": "She is fed and forced to thank a witch"
+   },
+   {
+    "setup": "Medusa's money and affection are shown as exploitable",
+    "payoff": "The doll bought with her money wins her over again"
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics sit in the first 90 s and the ED lyrics from about 22:30; no other audio cues readable from the subtitles.",
+  "timing": {
+   "first_dialogue_s": 106.1,
+   "song_gaps": [
+    {
+     "start_s": 1.0,
+     "length_s": 85.8
+    },
+    {
+     "start_s": 1350.2,
+     "length_s": 67.8
+    }
+   ],
+   "last_dialogue_s": 1434.2,
+   "n_lines": 317,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 16.5,
+   "scene_count_est": 8,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the lyric-line spans of the OP and ED (lyrics are in the subtitle file, so they were cut out by matching the lyric lines); last_dialogue_s includes the next-episode preview lines. Here the OP opens the file, so first_dialogue_s is the first line after the OP."
+  },
+  "borrowable": [
+   "Start with the song and let the first lines come after it when the show's identity is its title sequence.",
+   "Give the bully a weak victim whose power is useful, and make the cruelty backfire in the same sequence.",
+   "End on a warm beat and let the narrator undercut it in one line before the credits."
+  ]
+ },
+ {
+  "series": "Dropkick on My Devil! (Jashin-chan Dropkick)",
+  "episode": 3,
+  "title": "A winter of three small stories (working title, official title not fetched)",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "supernatural",
+   "gag",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Jashin-chan%20Dropkick%20/Jashin-chan%20Dropkick%20-%2003.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 62,
+    "what_it_does": "A grilling-crayfish scene opens the episode in low-key gag mode, then Yurine's refusal to eat them leads into the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Minos grills crayfish she caught for Yurine and everyone politely declines, therefore the show opens with a small embarrassing misfire.",
+    "At Christmas Pekola has only bread, then hungrily smells Yurine's curry, therefore she steals the food.",
+    "She tries to steal the curry and milk, is caught and forgiven, and is fed chicken as an apology, therefore Yurine is shown as stubbornly kind.",
+    "Yurine tells her the colour of Santa's clothes is bloodstain, a single dark line, therefore the festive story ends on a dry horror sting."
+   ],
+   "midpoint_turn": "The season jumps from Christmas to deep autumn without notice and a polite visitor (Yusa, Kori-chan's mature sister) arrives, so the episode becomes a visit story.",
+   "b_part": [
+    "Yusa visits to thank Yurine, therefore Jashin-chan panics because Yusa is a high-class devil she once insulted.",
+    "Jashin-chan has teased Kori-chan with a trivial bread-price tag; when she insults the family she provokes Yusa's anger and the room freezes.",
+    "She tries a last-ditch attack and is stopped, therefore she is easily defeated and the sister leaves happy.",
+    "Medusa lends money again; Yurine confronts her for enabling a scumbag; Medusa cries and storms off; Jashin-chan spirals alone with strawberry juice, therefore she is forced to admit she needs her."
+   ],
+   "climax": "Drunk on juice, Jashin-chan breaks down and calls out for Medusa; Medusa returns and is greeted as an ATM; the reconciliation is a bait-and-switch sweet gag.",
+   "ending": "Medusa pays for the curry; the pair walk off happily, and the narrator calls Medusa a scumbag enabler.",
+   "c_part": "Preview of the next episode with a one-line narration about love and hate.",
+   "next_hook": "A woman who loves the devil to kill her is promised."
+  },
+  "protagonist": {
+   "who": "Jashin-chan (and Pekola in the Christmas piece)",
+   "want": "Keep her status above the low-class devils and still be loved and fed by Medusa.",
+   "obstacle": "Her own insults, a stronger sister, and Medusa finally refusing her.",
+   "how_the_want_is_shown": "She ambushes Yusa with a last-resort attack and then drinks to cope when Medusa leaves."
+  },
+  "world_rule_exposition": "Yusa explains that ice devils change shape as they grow and become full devils at about fifteen human years, told to the others by a guest at the table while serving tea; one line for a whole class system.",
+  "tone": {
+   "comedy_devices": [
+    "three-segment anthology episode",
+    "a Christmas parable with a grim sting",
+    "an ally and a victim reuniting in a rhythm gag",
+    "a guest who is calm and terrifying"
+   ],
+   "dark_or_horror_devices": [
+    "a Santa-in-blood line",
+    "a sister who can freeze the room"
+   ],
+   "shift_technique": "Sweet scenes end on one dark line from a deadpan speaker, never lingering."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Pekola's hunger and a stolen curry",
+    "payoff": "The apology chicken is delivered with a stern pardon"
+   },
+   {
+    "setup": "Jashin-chan's whistling bread-price tag against Kori-chan",
+    "payoff": "It is exactly what scares the sibling and angers Yusa"
+   },
+   {
+    "setup": "Medusa's endless money loans",
+    "payoff": "Yurine confronts her, Medusa fights, then returns because she is the enabler"
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics start at about 62 s and the ED lyrics at about 22:30; nothing further is readable from the subtitles.",
+  "timing": {
+   "first_dialogue_s": 5.9,
+   "song_gaps": [
+    {
+     "start_s": 62.0,
+     "length_s": 85.8
+    },
+    {
+     "start_s": 1350.2,
+     "length_s": 67.8
+    }
+   ],
+   "last_dialogue_s": 1434.5,
+   "n_lines": 333,
+   "lines_per_min": 15.7,
+   "longest_silence_s": 13.6,
+   "scene_count_est": 11,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the lyric-line spans of the OP and ED (lyrics are in the subtitle file, so they were cut out by matching the lyric lines); last_dialogue_s includes the next-episode preview lines. This episode is three small stories, which raises the scene count."
+  },
+  "borrowable": [
+   "An anthology structure (three mini-stories on one theme) lets a low-stakes show vary pace inside one episode.",
+   "Close a cosy scene with one cold line from a calm character instead of a reaction shot.",
+   "Make the ally the real emotional centre: the final beat is the enabler returning, played as a joke but landing as warmth."
+  ]
+ },
+ {
+  "series": "Mieruko-chan",
+  "episode": 1,
+  "title": "First episode: Miko starts to see them (end card reads: She Totally Sees Them)",
+  "year": 2021,
+  "genre_tags": [
+   "horror comedy",
+   "supernatural",
+   "slice of life",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mieruko-chan/Mieruko-chan%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 187,
+    "what_it_does": "Nearly a minute of near-silent TV horror, then a living-room talk-show scene shows Miko's rule (never react) and her family; the cold open is the longest of the three episodes."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Miko avoids a horror TV show with her siblings, therefore the viewer learns she is scared and will not look.",
+    "After the song she goes to school, therefore the friend Hana (food, bust jokes) is introduced.",
+    "Hana mentions her house acting hungry, therefore the audience is given a small unease before any ghost is shown.",
+    "On the way home she loses a keychain and is soaked in rain, therefore she is alone at a bus stop when the first apparition begins."
+   ],
+   "midpoint_turn": "At the bus stop the phone repeats the same message, then the first ghost appears, so the story changes from school routine to a living haunting.",
+   "b_part": [
+    "She sees a figure and decides to pretend she does not, therefore it stays and keeps asking whether she can see it.",
+    "At home she sees more things and tries salt, a ward list and prayer beads, therefore each shows how useless the remedies are.",
+    "A speck in her eye hurts and she hides under the sheets, therefore she cannot sleep.",
+    "At school next morning there are creatures in the classroom and she holds her face still, therefore the rule 'do not react' is set as her method."
+   ],
+   "climax": "She faces the classroom with monsters and says in her head that she totally sees them.",
+   "ending": "Last story image is Miko's frozen smile and the line that she sees them, cut straight to the ED.",
+   "c_part": "A narrated preview with title cards for the next episode.",
+   "next_hook": "Next episode title card and promise of more things she cannot stop seeing."
+  },
+  "protagonist": {
+   "who": "Miko Yotsuya, a high-school girl",
+   "want": "Live a normal school life as if the ghosts were not there.",
+   "obstacle": "She now sees monsters everywhere and cannot tell friends.",
+   "how_the_want_is_shown": "She keeps a fixed neutral face and invents small cover-up actions (looking at her phone, laughing at a joke) each time a thing appears."
+  },
+  "world_rule_exposition": "The rule is taught through the heroine's monologue as she tests remedies at home (salt, beads): the failures show that ghosts ignore standard fixes, so nothing is explained by a character.",
+  "tone": {
+   "comedy_devices": [
+    "friend's chatter against a hidden monster",
+    "the heroine's deadpan thoughts",
+    "an everyday object hits the horror (clogged drain)",
+    "food and bust gags"
+   ],
+   "dark_or_horror_devices": [
+    "near-silent single-voice scenes",
+    "a repeating phone message",
+    "a figure that persists",
+    "a creature visible only in the background"
+   ],
+   "shift_technique": "Bright, loud friend scenes are cut hard to silent sound beds for the ghost, and the camera shows the monster before the heroine, so the audience is scared first."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hana's house is hungry and her clock stops",
+    "payoff": "Later episodes use a hungry ghost; here it is only seeded"
+   },
+   {
+    "setup": "Miko says she would pretend not to see a ghost",
+    "payoff": "That is exactly what she does at school"
+   },
+   {
+    "setup": "Salt and beads are mentioned in the cold open",
+    "payoff": "She tries both and they fail"
+   }
+  ],
+  "sound_and_music_notes": "The first 64 s have no dialogue, the longest silence outside the songs is 59 s, and the OP sits at about 3:07; subtitles suggest sound beds, but exact music cues are unknown.",
+  "timing": {
+   "first_dialogue_s": 64.1,
+   "song_gaps": [
+    {
+     "start_s": 186.9,
+     "length_s": 97.6
+    },
+    {
+     "start_s": 1324.4,
+     "length_s": 90.5
+    }
+   ],
+   "last_dialogue_s": 1429.4,
+   "n_lines": 210,
+   "lines_per_min": 10.7,
+   "longest_silence_s": 59.4,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Make the cold open silent for a full minute before the first spoken line so the show's tone is a mood, not a joke.",
+   "Set the protagonist's rule (do not react) in the first episode as a visible habit that can be tested every scene.",
+   "Cut from a chatty friend scene to a silent shot of the monster so the horror lands through contrast."
+  ]
+ },
+ {
+  "series": "Mieruko-chan",
+  "episode": 2,
+  "title": "School episode: locker, nurse's office, kitten (end card reads: She Still Sees Them)",
+  "year": 2021,
+  "genre_tags": [
+   "horror comedy",
+   "supernatural",
+   "slice of life",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mieruko-chan/Mieruko-chan%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 86,
+    "what_it_does": "Picks up the last shot of episode one (the monsters in class), so the cold open is a continuation gag, then a short school scene about a horror show."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Hana talks about a TV severed head and asks Miko to open her locker, therefore Miko sees a monster at the locker and cannot react.",
+    "Miko then pretends she is faint, therefore Hana worries and the two go to the nurse's office to keep Hana away from the monster.",
+    "In the nurse's office a monster follows them, so Miko uses a stethoscope and alcohol on Hana's hands and sees the monster recoil, therefore she discovers it can be repelled.",
+    "A teacher breaks up the playful mess, therefore the scene ends with Hana puzzled and Miko drained."
+   ],
+   "midpoint_turn": "After the nurse scene the two go for half-price donuts and Miko discovers a prayer-bead donut, so the tone shifts from ghost control to errand comedy.",
+   "b_part": [
+    "They find an abandoned kitten, therefore the horror pauses for a sweet beat.",
+    "A stranger offers to adopt it and Miko balks at once, therefore Hana is baffled at her reaction.",
+    "Miko decides on closer look that appearances are not what they seem and lets him take the kitten, therefore the scene turns from suspicion to a small kindness.",
+    "She is left alone with the problem of a cat at home."
+   ],
+   "climax": "Miko hands the kitten over after hesitating; the stranger turns out kind.",
+   "ending": "The stranger walks off with the kitten and the ED lyric block starts.",
+   "c_part": "A coda at home: the family names the cat a few silly names, and the preview follows.",
+   "next_hook": "Preview promises a shopping trip."
+  },
+  "protagonist": {
+   "who": "Miko Yotsuya",
+   "want": "Keep Hana safe without admitting she sees monsters.",
+   "obstacle": "A monster keeps appearing next to her friend, and she must not show reaction.",
+   "how_the_want_is_shown": "She makes odd demands (an alcohol rinse, a trip to the nurse) that look weird to Hana but are tests of a repel idea."
+  },
+  "world_rule_exposition": "The new rule (alcohol seems to hurt the creature) is learned by the heroine's trial with a stethoscope and a bottle; the monster's thrashing is the answer, and nothing is told.",
+  "tone": {
+   "comedy_devices": [
+    "friend's silly misunderstanding",
+    "body-size gags",
+    "reactions held inside a smile",
+    "a cute animal"
+   ],
+   "dark_or_horror_devices": [
+    "a figure over the friend's shoulder",
+    "a thing that follows them down a corridor"
+   ],
+   "shift_technique": "The camera plays a creature next to a cheerful friend for a beat and then returns to the joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hana fears the TV severed-head scene",
+    "payoff": "She is the one who opens a locker and finds a real monster at her side"
+   },
+   {
+    "setup": "Miko learns alcohol bothers the monster",
+    "payoff": "She uses a second disinfect to help the friend later in the same scene"
+   },
+   {
+    "setup": "The kitten is a stray with no home",
+    "payoff": "She hands it to a stranger and gets a naming scene in the coda"
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics at about 86 s; ED lyric block from about 21:30; a short coda after the ED. Silent beats around the monster are likely but not readable from the subtitles.",
+  "timing": {
+   "first_dialogue_s": 18.5,
+   "song_gaps": [
+    {
+     "start_s": 86.0,
+     "length_s": 86.6
+    },
+    {
+     "start_s": 1290.3,
+     "length_s": 87.4
+    }
+   ],
+   "last_dialogue_s": 1429.6,
+   "n_lines": 317,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 18.9,
+   "scene_count_est": 6,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the lyric-line spans of the OP and ED (lyrics are in the subtitle file, so they were cut out by matching the lyric lines); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Use a friend's fear of a TV scene as the setup for the real thing next to her.",
+   "Teach a world rule by a failed or lucky test (alcohol and the creature), not by a character telling it.",
+   "Put a small warm coda after the end song so the episode leaves an affectionate image."
+  ]
+ },
+ {
+  "series": "Mieruko-chan",
+  "episode": 3,
+  "title": "Shopping episode: prayer beads (end card reads: Yep, She Sees Them)",
+  "year": 2021,
+  "genre_tags": [
+   "horror comedy",
+   "supernatural",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mieruko-chan/Mieruko-chan%20%5BSubsPlease%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 109,
+    "what_it_does": "Miko rushes for a bus and rides it; a short joke about a repeating passenger conversation seeds the gag and shows a thing in the crowd."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Miko wants prayer beads and takes a bus to meet Hana, therefore she sits among strangers with a thing she cannot look at.",
+    "A ghostly pair repeats the same phrase, so she misses her stop, therefore the meeting is delayed.",
+    "At the cafe a jealous ghost woman hunts her boyfriend, therefore Miko has to avoid its glare.",
+    "Miko pretends to watch a wrestling bout and the ghost fixes on the wrestler, therefore she is safe for now."
+   ],
+   "midpoint_turn": "Hana arrives and the two go to a discount shop, where Miko buys several bead sets and the creatures back off, so the story changes from hiding to a quest for protection.",
+   "b_part": [
+    "The beads seem to work, therefore Miko grows overconfident.",
+    "In an alley they break and a big creature blocks the way, therefore she must pass it without reacting.",
+    "A fortune-teller scammer tries to sell them real beads, therefore she realises Miko can see.",
+    "She gives them a strong set for free and quits scamming, therefore the episode ends on a quiet moral turn."
+   ],
+   "climax": "The scammer sees that the quiet girl is really in danger and hands over her best beads.",
+   "ending": "Miko and Hana both let the cheap beads fall off and decide to stop wearing them.",
+   "c_part": "A one-line coda where the scammer writes to her mother that she is changing, then the preview.",
+   "next_hook": "Preview says the next episode is about family at home."
+  },
+  "protagonist": {
+   "who": "Miko Yotsuya",
+   "want": "Find something that makes the ghosts go away.",
+   "obstacle": "Nothing she tries works for long, and she cannot explain why to Hana.",
+   "how_the_want_is_shown": "She buys four sets of prayer beads and wears them all, then tests them at the alley."
+  },
+  "world_rule_exposition": "Remedies are tested by a shopping trip with a friend who thinks the beads are a fashion; the failure (they snap) shows the rule without anyone explaining it.",
+  "tone": {
+   "comedy_devices": [
+    "the friend misreads every sign",
+    "the buy-more logic of a nervous person",
+    "a repeated line in the crowd",
+    "a scammer who is more afraid than the girl"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost couple in a bus seat",
+    "a jealous ghost woman",
+    "a big creature in a narrow alley"
+   ],
+   "shift_technique": "Pleasant shopping rhythm is broken by a held shot of a thing, and then returns to the same cheerful rhythm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Miko buys more beads than she can afford",
+    "payoff": "They break at the worst moment"
+   },
+   {
+    "setup": "The scammer is shown as a cheat with a debt",
+    "payoff": "She gives up the scam after seeing the girl really sees"
+   },
+   {
+    "setup": "A repeated couple on the bus",
+    "payoff": "It makes Miko miss her stop"
+   }
+  ],
+  "sound_and_music_notes": "OP lyrics at about 109 s and ED lyrics at about 21:50; the repeated crowd phrase is likely an audio gag but this is only inferred.",
+  "timing": {
+   "first_dialogue_s": 11.7,
+   "song_gaps": [
+    {
+     "start_s": 109.1,
+     "length_s": 86.6
+    },
+    {
+     "start_s": 1309.3,
+     "length_s": 87.4
+    }
+   ],
+   "last_dialogue_s": 1429.5,
+   "n_lines": 304,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 19.6,
+   "scene_count_est": 7,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the lyric-line spans of the OP and ED (lyrics are in the subtitle file, so they were cut out by matching the lyric lines); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Use a shopping errand to move the heroine through new spaces so each room can host a different ghost gag.",
+   "Let an antagonist (the scammer) become a reluctant helper at the climax so the episode ends with a human moment.",
+   "Repeat one cheerful crowd phrase until it turns eerie."
+  ]
+ },
+ {
+  "series": "Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun)",
+  "episode": 1,
+  "title": "Iruma-kun from Demon School",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "school",
+   "demons",
+   "adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mairimashita%21%20Iruma-kun/Mairimashita%21%20Iruma-kun%20Eng%20Sub.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 31,
+    "what_it_does": "A narrator states the world (the netherworld, an empty Demon King throne) in about 30 seconds before the song; this narration repeats every episode."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Iruma, a doormat teenager, is made to work on a tuna boat by his parents, therefore he cannot refuse when he is suddenly sold to a demon.",
+    "The demon Sullivan asks him to be his grandson and begs politely, therefore Iruma, who cannot refuse a please, accepts.",
+    "Sullivan enrols him at the demon school Babyls and gives him a perfume that hides his human smell, therefore the hidden-human secret is set.",
+    "Next morning he walks to school with the adoration of Opera and Sullivan, therefore he is in a place where one slip means being eaten."
+   ],
+   "midpoint_turn": "At the entrance ceremony Sullivan turns out to be the school's director and blows Iruma's cover as his grandson, so Iruma goes from hiding to being the centre of attention.",
+   "b_part": [
+    "Iruma is named to give the new-student greeting and reads a chant from his grandpa's letter, therefore he utters a forbidden spell.",
+    "The proud student Asmodeus challenges him for stealing the spotlight, therefore a duel starts.",
+    "Iruma dodges every fireball thanks to years of abuse (the 'evasion' skill), therefore the crowd thinks he is toying with Asmodeus.",
+    "He apologises to Asmodeus, who takes it as an insult, therefore the duel escalates until Iruma flips him by accident."
+   ],
+   "climax": "A panic-driven suplex defeats the school's top student in front of everyone.",
+   "ending": "Asmodeus kneels and swears loyalty as Iruma's servant, and the narrator tallies one more thing Iruma has acquired.",
+   "c_part": "A short coda with Eiko, a girl he saved, who wants to thank him and is scared off by Asmodeus.",
+   "next_hook": "Preview: a familiar-summoning ritual and Iruma, a human who cannot summon."
+  },
+  "protagonist": {
+   "who": "Suzuki Iruma, a human boy who is a doormat",
+   "want": "Stay unnoticed and avoid being eaten.",
+   "obstacle": "Everything he does is misread as brilliance, and the school wants to see his power.",
+   "how_the_want_is_shown": "He tries to blend into a crowd (air, air, air) and quietly accepts every request, which pulls him on stage."
+  },
+  "world_rule_exposition": "The narrator opens with a short fixed intro; the rest is taught by Sullivan's actions (a perfume so humans do not smell, a school where being strong is rank) and by cutaway narrators who describe Iruma's habits.",
+  "tone": {
+   "comedy_devices": [
+    "misunderstanding that raises the hero",
+    "the narrator's list of things Iruma cannot refuse",
+    "grandpa over-indulgence",
+    "crowd gossip commenting on every move"
+   ],
+   "dark_or_horror_devices": [
+    "threat of being eaten",
+    "forbidden spell that explodes the speaker",
+    "fireball duel"
+   ],
+   "shift_technique": "Threats are played as comedy by a narrator and a cute design, and the protagonist's fear is shown as straight face and sweat while the crowd cheers."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Iruma cannot refuse any request",
+    "payoff": "He cannot refuse a grandfather, a speech or the duel"
+   },
+   {
+    "setup": "His life of abuse is mentioned in the intro",
+    "payoff": "It gives him an evasion skill in the duel"
+   },
+   {
+    "setup": "Sullivan's letter gives a speech",
+    "payoff": "It is a forbidden spell that nobody else would dare say"
+   },
+   {
+    "setup": "Perfume hides his human smell",
+    "payoff": "He survives a crowd of demons"
+   }
+  ],
+  "sound_and_music_notes": "The same short narrated intro opens each episode; the ED lyric block starts at about 22:00; a short coda follows; an eyecatch gap is visible at about 12:28.",
+  "timing": {
+   "first_dialogue_s": 6.2,
+   "song_gaps": [
+    {
+     "start_s": 30.7,
+     "length_s": 93.3
+    },
+    {
+     "start_s": 1321.0,
+     "length_s": 91.0
+    }
+   ],
+   "last_dialogue_s": 1465.0,
+   "n_lines": 440,
+   "lines_per_min": 20.7,
+   "longest_silence_s": 25.2,
+   "scene_count_est": 11,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Use a fixed 30-second narrated world intro before the song in every episode so the rule never needs to be re-taught.",
+   "Give a passive hero one trait (cannot say no) and make every plot turn come from that single trait.",
+   "Let the hero's failure be read as success by the crowd, so the audience sees both views at once."
+  ]
+ },
+ {
+  "series": "Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun)",
+  "episode": 2,
+  "title": "Familiars Summoned!",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "school",
+   "demons"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mairimashita%21%20Iruma-kun/Mairimashita%21%20Iruma-kun%20Eng%20Sub.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 48,
+    "what_it_does": "Iruma dreams of being sold, a brief reminder of his flaw, and wakes to a grandfather, so the cold open resets the premise and then runs the narrator intro."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Iruma wakes in the demon house and is spoiled with breakfast and gifts, therefore he is treated as a grandson, not a prisoner.",
+    "He tries to tell Sullivan he does not want to go to school but says he wants to go instead, therefore his people-pleasing wins again.",
+    "Asmodeus meets him at the gate after waiting six hours and now serves him, therefore he gains a fan who treats him like a lord.",
+    "They go to the familiar-summoning ritual run by Kalego, the strict teacher he already angered, therefore the stakes rise."
+   ],
+   "midpoint_turn": "Kalego explains that failures are expelled and that any familiar is bound by a blood contract, so Iruma, who has no magic, realises he cannot summon anything.",
+   "b_part": [
+    "Asmodeus summons a powerful snake, therefore the bar for Iruma is set high.",
+    "Iruma smiles because he expects to be expelled and sent home, therefore the crowd reads it as confidence.",
+    "The parchment carries Kalego's own seal and Iruma is human, so the ritual reverses and Kalego is summoned as Iruma's familiar.",
+    "Kalego tries to cancel the contract and cannot because it locks for a year, therefore he is bound to a human."
+   ],
+   "climax": "The contract cannot be broken and the whole hall sees a teacher turned familiar.",
+   "ending": "Kalego collapses from shock and Iruma's notoriety grows, as does his wish to be unnoticed.",
+   "c_part": "A coda in which Clara, a strange girl, is introduced rolling through a door; a title card; a flash of Kalego's summoning moment.",
+   "next_hook": "Iruma meets Clara in the next episode."
+  },
+  "protagonist": {
+   "who": "Iruma",
+   "want": "Be expelled quietly (he is human and in danger) or at least not stand out.",
+   "obstacle": "He cannot refuse, and his luck makes every attempt to fail look like victory.",
+   "how_the_want_is_shown": "He smiles, expecting to be expelled, and fails to summon: the ritual summons the teacher."
+  },
+  "world_rule_exposition": "Kalego gives the rule of the ritual in a speech (rank by familiar, expulsion for failure, a blood pact that cannot be undone) and a comic list of steps; the cost of breaking it is stated before it is broken.",
+  "tone": {
+   "comedy_devices": [
+    "helicopter grandparent gifts",
+    "a servant who waits six hours",
+    "Kalego's rant against the hero",
+    "crowd misreading"
+   ],
+   "dark_or_horror_devices": [
+    "threat of expulsion and death by contract",
+    "a teacher in pain"
+   ],
+   "shift_technique": "A harsh teacher's speech is staged as a long list of rules, then the reversal turns that rule into the punchline."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kalego says he will expel any failure and will check parchment seals",
+    "payoff": "His own sealed parchment makes him the summoned"
+   },
+   {
+    "setup": "Kalego warns that disobedient familiars are punished",
+    "payoff": "He is punished when he tries to cancel"
+   },
+   {
+    "setup": "Iruma smiles about being expelled",
+    "payoff": "The crowd reads it as confidence"
+   },
+   {
+    "setup": "Iruma is human and cannot summon",
+    "payoff": "A human summon reverses the ritual"
+   }
+  ],
+  "sound_and_music_notes": "Same narrated intro and ED as episode 1; eyecatch gap at about 12:38.",
+  "timing": {
+   "first_dialogue_s": 11.9,
+   "song_gaps": [
+    {
+     "start_s": 47.9,
+     "length_s": 93.4
+    },
+    {
+     "start_s": 1319.0,
+     "length_s": 91.0
+    }
+   ],
+   "last_dialogue_s": 1465.0,
+   "n_lines": 404,
+   "lines_per_min": 19.1,
+   "longest_silence_s": 37.7,
+   "scene_count_est": 8,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "State a rule in a long speech by the antagonist, then turn it against him at the climax.",
+   "Let the protagonist's plan to fail be the cause of his success.",
+   "Cold open with a short dream to remind the audience of the flaw in under 40 seconds."
+  ]
+ },
+ {
+  "series": "Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun)",
+  "episode": 3,
+  "title": "Iruma and Clara, Demon Friends",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "school",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mairimashita%21%20Iruma-kun/Mairimashita%21%20Iruma-kun%20Eng%20Sub.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "Clara's playful chatter in a short monologue, then the narrator intro; it sets the new character's voice."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Clara drags Iruma and Asmodeus into a play session where each of them is a tree, a wind, a dog, therefore Iruma, who cannot refuse, is trapped.",
+    "Asmodeus tries to protect Iruma and ends up joining as a stand-in housewife, therefore the pair are pulled in.",
+    "Two hours later Clara gives them snacks and drinks and other students come to take them for free, therefore the audience sees she is used.",
+    "Iruma asks to play again, therefore Clara is happy."
+   ],
+   "midpoint_turn": "Iruma sees that other students use Clara's gift-giving power, so the story changes from silly play to a question of what a friend is.",
+   "b_part": [
+    "Clara overhears two students say Iruma is also using her, therefore she runs and offers more gifts.",
+    "Iruma explains he did not want things and that he enjoys playing with her, therefore she is shocked that someone wants her.",
+    "Asmodeus makes the bullies promise to stop (violently), therefore Clara is safe for the moment.",
+    "Iruma is called a friend of two and is confused, therefore Asmodeus asks what a friend is."
+   ],
+   "climax": "Iruma explains friendship; both rush to claim 'friend number one'.",
+   "ending": "Class assignments are announced, and the three are placed together in the Misfit Class.",
+   "c_part": "A short gag of a school-store thief and a creature summoned from a sticker.",
+   "next_hook": "Preview: the Misfit Class with plenty of new classmates."
+  },
+  "protagonist": {
+   "who": "Iruma",
+   "want": "Not hurt Clara and keep a normal life.",
+   "obstacle": "He cannot refuse any request, and Clara thinks only gifts make friends.",
+   "how_the_want_is_shown": "He accepts every game and every request in a row (tree, wind, dog) and finally says out loud he likes her."
+  },
+  "world_rule_exposition": "Clara's gift power and the cost of using it are shown by her handing out items at once; the lesson on friendship is delivered by Iruma's answer to a servant who does not know the word.",
+  "tone": {
+   "comedy_devices": [
+    "Iruma as a prop in play",
+    "a servant who cannot grasp friends",
+    "a refusal-proof pushover",
+    "school-store extremes"
+   ],
+   "dark_or_horror_devices": [
+    "a bloody doll house as a toy",
+    "a violent bargaining by Asmodeus"
+   ],
+   "shift_technique": "Gore-toned toys are described in a childish voice, and a moment of genuine loneliness for Clara is let play still before the gag resumes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Clara always gives gifts to be liked",
+    "payoff": "Iruma says he does not need them"
+   },
+   {
+    "setup": "Iruma cannot say no to please",
+    "payoff": "It makes him the tree but also her friend"
+   },
+   {
+    "setup": "Asmodeus asks what a friend is",
+    "payoff": "Iruma answers, and both want rank one"
+   },
+   {
+    "setup": "The school store is guarded",
+    "payoff": "Clara is chased for copying goods"
+   }
+  ],
+  "sound_and_music_notes": "Same intro/ED structure; the ED lyric block starts at about 21:55. Two eyecatch-like gaps are not seen in the data.",
+  "timing": {
+   "first_dialogue_s": 3.2,
+   "song_gaps": [
+    {
+     "start_s": 34.6,
+     "length_s": 94.0
+    },
+    {
+     "start_s": 1314.9,
+     "length_s": 93.9
+    }
+   ],
+   "last_dialogue_s": 1465.0,
+   "n_lines": 488,
+   "lines_per_min": 23.0,
+   "longest_silence_s": 21.9,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Make a new side character's flaw (buying love) the engine of the whole episode.",
+   "Close with a definition scene: a character who lacks the concept is taught it by the hero.",
+   "Let the strong servant misread friendship as a rank, for a running gag."
+  ]
+ },
+ {
+  "series": "The Demon Girl Next Door (Machikado Mazoku)",
+  "episode": 1,
+  "title": "Yuko awakens: for family reasons you must vanquish a magical girl",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "slice of life",
+   "magical girl parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Machikado%20Mazoku/Machikado%20Mazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 105,
+    "what_it_does": "Yuko dreams of an ancestor who orders her to kill a magical girl, wakes to horns, and the title card hits; the whole premise in under two minutes."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yuko wakes with horns and a tail, therefore her mother has to explain the family is a demon clan sealed by a light clan.",
+    "The seal is why the family is poor (a small monthly stipend), therefore breaking it by beating a magical girl will bring food and wealth.",
+    "The mother names her shadow mistress and gives a weak weapon, therefore Yuko sets out half serious.",
+    "She meets a girl who casually stops a runaway truck, therefore she finds her target."
+   ],
+   "midpoint_turn": "Yuko learns at school that the magical girl is Momo, a classmate who is known worldwide, so the quest turns from searching to a duel she cannot win.",
+   "b_part": [
+    "Yuko tries to look intimidating while introducing herself and keeps being interrupted, therefore the fight keeps resetting.",
+    "She finally attacks and flails without effect, therefore she is easily beaten.",
+    "Momo gives a pastry and punching tips, therefore the foe shows pity.",
+    "Yuko, insulted, takes the nickname Shamiko given to her, therefore she is set up for the next fight."
+   ],
+   "climax": "Yuko's all-out charge makes a soft bonk and Momo, without defending, ends the fight with a note on form.",
+   "ending": "At home the family eats mushrooms and a narrator frames it as the tale of a girl who got a quest, or something to that effect.",
+   "c_part": null,
+   "next_hook": "Preview: a sports test and a search for a weapon."
+  },
+  "protagonist": {
+   "who": "Yuko Yoshida (Shamiko), a 15-year-old girl who has awakened as a demon",
+   "want": "Defeat the magical girl to break her family's seal and end their poverty.",
+   "obstacle": "She is physically weak, bad at planning, and her enemy is kind and enormously strong.",
+   "how_the_want_is_shown": "She carries a handwritten plan, a rubber band gun and a snack, and rehearses her entrance speech."
+  },
+  "world_rule_exposition": "Her mother explains the clans in a living-room scene while playing with a kettle and a doorstop, so the rule is given in a joke about poverty; later narration repeats the premise at the end as a motif.",
+  "tone": {
+   "comedy_devices": [
+    "a very short heroine hits a very tall hero",
+    "over-the-top speech undone by interruption",
+    "poverty jokes",
+    "slice-of-life friends as comfort",
+    "narrator joke ending"
+   ],
+   "dark_or_horror_devices": [
+    "a dream of an ancestor's voice",
+    "talk of draining blood (soft)"
+   ],
+   "shift_technique": "The horror trappings are played as a family chore; the demon world never bites."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dream orders her to kill a magical girl",
+    "payoff": "She meets that girl by chance on the street"
+   },
+   {
+    "setup": "Mother says the seal weakens the family",
+    "payoff": "Yuko is too weak to fight"
+   },
+   {
+    "setup": "Momo gave her a pastry earlier",
+    "payoff": "She offers another when Yuko is crushed"
+   },
+   {
+    "setup": "Demon God statue is a doorstop",
+    "payoff": "It becomes a recurring prop"
+   }
+  ],
+  "sound_and_music_notes": "The ED lyric block starts at about 22:34; a narrator epilogue recurs at the end; the dream scene has an echoing voice.",
+  "timing": {
+   "first_dialogue_s": 7.1,
+   "song_gaps": [
+    {
+     "start_s": 104.6,
+     "length_s": 76.4
+    },
+    {
+     "start_s": 1354.0,
+     "length_s": 77.0
+    }
+   ],
+   "last_dialogue_s": 1446.1,
+   "n_lines": 532,
+   "lines_per_min": 24.8,
+   "longest_silence_s": 14.1,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Put the whole premise into a 90-second dream-and-title cold open before the OP.",
+   "Tell the world rule through a poverty gag so the exposition is the joke.",
+   "Repeat one short narrator epilogue each episode as the show's signature sign-off."
+  ]
+ },
+ {
+  "series": "The Demon Girl Next Door (Machikado Mazoku)",
+  "episode": 2,
+  "title": "How sporty are you? Everything for a weapon",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Machikado%20Mazoku/Machikado%20Mazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 85,
+    "what_it_does": "Recaps the defeat with a friend's version of events (a 'perspective' cutaway), ending in the narrator premise."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shamiko vows to train, therefore Momo appears and offers to train her.",
+    "Momo gives light dumbbells and sets a meet by the river, therefore a joke about duelling is delayed.",
+    "Warm-ups become a long run and Shamiko forgets her purpose, therefore the duel is postponed.",
+    "Momo gives a diluted sports drink and lends train fare, therefore Shamiko falls into debt."
+   ],
+   "midpoint_turn": "Her mother gives her a larger allowance and Momo returns the lent bottle, so Shamiko holds actual money and a debt to her enemy.",
+   "b_part": [
+    "Momo suggests paying back in instalments, therefore Shamiko is bound to her.",
+    "They go to a shop to choose a weapon with her limited money, therefore the weapons cost far more than she has.",
+    "In a food court Shamiko is drawn into buying udon and Momo trades food, therefore her budget is gone.",
+    "Anri and Ogura reveal they take her out to cheer her, therefore Shamiko learns about their kindness."
+   ],
+   "climax": "She drains water from a dispenser to avoid buying a drink and learns what her friends meant for her.",
+   "ending": "An ancestor voice promises to set her on the right path, a cliffhanger tease.",
+   "c_part": null,
+   "next_hook": "The ancestor appears in a dream next episode."
+  },
+  "protagonist": {
+   "who": "Shamiko (Yuko)",
+   "want": "Get strong enough to beat Momo and break the seal.",
+   "obstacle": "She is weak and easily bribed by food and small kindnesses.",
+   "how_the_want_is_shown": "She trains with 1-lb weights, plans a weapon budget and refuses candy, then breaks."
+  },
+  "world_rule_exposition": "Rules about the sealed clan are not repeated; instead the world is shown through the heroine's money: a small allowance, a debt to a magical girl and a promise of a larger stipend.",
+  "tone": {
+   "comedy_devices": [
+    "tiny weights as a training plan",
+    "a rival who is kind",
+    "food-court temptation",
+    "a debt gag"
+   ],
+   "dark_or_horror_devices": [
+    "a curse joke (haunted if the creditor dies)"
+   ],
+   "shift_technique": "The enemy turns every exchange into mundane kindness, so the threat never lasts."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Momo lends train fare and a drink",
+    "payoff": "Shamiko owes her and is bound to a payment plan"
+   },
+   {
+    "setup": "Shamiko vows to buy no candy",
+    "payoff": "She ends up spending on udon"
+   },
+   {
+    "setup": "Anri keeps taking her out",
+    "payoff": "Shamiko finally sees it as care"
+   }
+  ],
+  "sound_and_music_notes": "OP at about 85 s and ED at 22:34; a repeated catchphrase line ends several scenes.",
+  "timing": {
+   "first_dialogue_s": 8.8,
+   "song_gaps": [
+    {
+     "start_s": 84.5,
+     "length_s": 76.5
+    },
+    {
+     "start_s": 1354.1,
+     "length_s": 77.0
+    }
+   ],
+   "last_dialogue_s": 1446.0,
+   "n_lines": 397,
+   "lines_per_min": 18.6,
+   "longest_silence_s": 12.3,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Open with a friend's version of events shown in a 'perspective' cutaway to recap cheaply.",
+   "Turn the antagonist into a creditor: a money relationship gives the pair a reason to keep meeting.",
+   "Close with a tease line for the next character."
+  ]
+ },
+ {
+  "series": "The Demon Girl Next Door (Machikado Mazoku)",
+  "episode": 3,
+  "title": "Nightmare or forebear? The doorstop",
+  "year": 2019,
+  "genre_tags": [
+   "comedy",
+   "fantasy",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Machikado%20Mazoku/Machikado%20Mazoku.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 67,
+    "what_it_does": "The ancestor speaks to sleeping Shamiko, who cannot stay awake, and ends in the narrator premise."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The ancestor, a ghost in her dream, explains she is the clan founder and tells Shamiko to build an antenna so the signal can reach her, therefore the dream lecture needs a tool.",
+    "Shamiko's mother calls her to breakfast, interrupting the dream, therefore she forgets the lesson.",
+    "She writes notes on shopping paper by mistake, therefore the lesson is lost in a grocery list.",
+    "Shamiko washes her only uniform and borrows a spare from Momo, therefore her enemy is again helping."
+   ],
+   "midpoint_turn": "Her little brother Ryo suggests a ranged weapon, so the story goes from household chores to a weapon test with Momo.",
+   "b_part": [
+    "Momo takes Shamiko to a ruined factory she owns, therefore Shamiko fears a trap.",
+    "Momo picks a doorstop as a target, therefore the statue joke pays off.",
+    "Shamiko has no demon attack and shouts silly food words, therefore the wand shows nothing.",
+    "A final try yields a slow tiny shot that follows her, therefore she runs."
+   ],
+   "climax": "Shamiko's first projectile comes out as a tiny slow blob that chases her.",
+   "ending": "She runs with it still behind her while Momo cheers.",
+   "c_part": null,
+   "next_hook": "Preview: a health-supplement job and more debt."
+  },
+  "protagonist": {
+   "who": "Shamiko",
+   "want": "Find a ranged attack to beat Momo.",
+   "obstacle": "She cannot produce any power and Momo's kindness defuses her anger.",
+   "how_the_want_is_shown": "She tries to shout attack words that sound like snacks until a result appears."
+  },
+  "world_rule_exposition": "The ancestor drops the rule of dream contact in a dream lecture while Shamiko dozes; she hears it in pieces, so the exposition is a gag about missing information.",
+  "tone": {
+   "comedy_devices": [
+    "a lecture interrupted by pancakes",
+    "grocery list memory loss",
+    "a wand that responds to hunger",
+    "Momo's casual strength"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost voice in a dream",
+    "mention of being boiled alive"
+   ],
+   "shift_technique": "The dream-ghost is made domestic by comparing her to bread and pancakes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Demon god statue is a doorstop",
+    "payoff": "It is picked as a target and spared"
+   },
+   {
+    "setup": "Ancestor asks for offerings",
+    "payoff": "Pancakes are offered, but poorly"
+   },
+   {
+    "setup": "Momo's factory is mentioned as blown up",
+    "payoff": "They train there"
+   },
+   {
+    "setup": "Shamiko is hungry",
+    "payoff": "Hunger powers her first shot"
+   }
+  ],
+  "sound_and_music_notes": "OP at about 67 s; ED at 22:34; no other cues readable.",
+  "timing": {
+   "first_dialogue_s": 3.5,
+   "song_gaps": [
+    {
+     "start_s": 66.6,
+     "length_s": 76.4
+    },
+    {
+     "start_s": 1354.0,
+     "length_s": 77.0
+    }
+   ],
+   "last_dialogue_s": 1446.0,
+   "n_lines": 510,
+   "lines_per_min": 23.7,
+   "longest_silence_s": 10.9,
+   "scene_count_est": 10,
+   "how_estimated": "Counted by reading the timed subtitle flow: a new scene when place or time jumps. Song gaps are the silent gaps over 60 s between lines (OP and ED); last_dialogue_s includes the next-episode preview lines."
+  },
+  "borrowable": [
+   "Let an exposition lecture be interrupted by domestic noise so only part of it lands.",
+   "Use a recurring prop (the doorstop) for a callback payoff.",
+   "End on a slow comic chase of the heroine's own first attack."
+  ]
+ }
+]

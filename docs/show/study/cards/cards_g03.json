@@ -1,0 +1,1051 @@
+[
+ {
+  "series": "Hidamari Sketch",
+  "episode": 1,
+  "title": "January 11: Winter Collage",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "iyashikei",
+   "school",
+   "four-panel adaptation"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Hidamari_Sketch_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Yuno forgot her homework for the art teacher's class, therefore she must finish it in the lunch break instead of eating in peace.",
+    "Her neighbour Hiro gave her a rice ball for lunch, therefore Yuno owes her a thank-you (the one small debt that carries the day).",
+    "After school the snow is out, therefore Yuno and Miyako play in it before going home."
+   ],
+   "midpoint_turn": "The day turns from school errand to play: the snow takes over once classes end (the exact eyecatch position is not in the source).",
+   "b_part": [
+    "The two walk to the apartment building across the street, therefore the story moves from school to home.",
+    "They visit Hiro's room so Yuno can say thanks for the rice ball, therefore the opening favour is repaid.",
+    "The visit stays a small neighbours' chat; the source names no further event."
+   ],
+   "climax": "There is no real climax: the peak is the small act of thanking Hiro in her room.",
+   "ending": "The visit to Hiro's apartment closes the day (exact last image not in the source).",
+   "c_part": null,
+   "next_hook": "None: episodes are self-contained and are aired out of calendar order, each titled with a date."
+  },
+  "protagonist": {
+   "who": "Yuno, first-year art student living in the Hidamari apartments",
+   "want": "To get through the day without letting anyone down: finish homework, thank Hiro.",
+   "obstacle": "Her own forgetfulness and a lunch break she must spend working.",
+   "how_the_want_is_shown": "She writes at her desk during lunch; later she goes to Hiro's door with the rice ball thanks in mind."
+  },
+  "world_rule_exposition": "By being the first episode, it teaches the cast and layout by walking: school, snow, the apartment across the road, the neighbour's room. The date-title (a calendar day) is the rule: each episode is one day. The source does not describe an explainer character.",
+  "tone": {
+   "comedy_devices": [
+    "Small mishap (forgotten homework) as the whole conflict",
+    "Playful pairing of Yuno and Miyako in the snow"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hiro gives Yuno a rice ball for lunch.",
+    "payoff": "Yuno goes to Hiro's apartment after school to thank her."
+   },
+   {
+    "setup": "Homework forgotten for the teacher's class.",
+    "payoff": "It is finished during lunch, which is why she needs the lunch rice ball."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 3,
+   "how_estimated": "Counted the place or time changes in the synopsis (classroom at lunch, snow after school, Hiro's apartment). No subtitles."
+  },
+  "borrowable": [
+   "Make the whole episode a single small debt (a favour) that is set up in minute one and repaid in the last scene.",
+   "Title each episode with a calendar date so the world has a fixed small frame and episodes can be told in any order."
+  ]
+ },
+ {
+  "series": "Hidamari Sketch",
+  "episode": 2,
+  "title": "August 21: Japan's Summer",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "iyashikei",
+   "school",
+   "festival"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Hidamari_Sketch_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The girls are given the job of making a new sign for the apartment building, therefore they split the work equally between them.",
+    "The sign work is divided, but the split shows a gap: Miyako pays much less rent than the others, therefore the question of why comes up."
+   ],
+   "midpoint_turn": "The work task becomes an investigation: the rent difference sends Sae to find an answer (placement around the eyecatch is a guess).",
+   "b_part": [
+    "Sae goes to the landlord to ask why Miyako's rent is lower, therefore the group's quarrel becomes a visit with a clear question.",
+    "The landlord's answer is not in the source, but the matter closes and the day moves on to the evening.",
+    "That night the summer festival starts, therefore the group leaves the apartment and goes out together to have fun."
+   ],
+   "climax": "The festival night: the whole group goes out and plays (the real peak is a festival set piece, details not in the source).",
+   "ending": "The festival fun as the closing image (exact last beat not in the source).",
+   "c_part": null,
+   "next_hook": "None."
+  },
+  "protagonist": {
+   "who": "Yuno and her three neighbours as an ensemble",
+   "want": "To finish the sign fairly and then enjoy the festival.",
+   "obstacle": "An unfair detail (the rent gap) that tests the equal split.",
+   "how_the_want_is_shown": "They divide the sign job, Sae goes in person to the landlord, then all go to the festival."
+  },
+  "world_rule_exposition": "The rent gap teaches the apartment's economy by a small fairness question that a character walks to the landlord to ask, not by narration.",
+  "tone": {
+   "comedy_devices": [
+    "Mock-serious fairness dispute over rent",
+    "Ensemble division of labour"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Domestic dispute resolved, then a release into festival fun (a reward scene after the chore)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Work is divided equally for the sign.",
+    "payoff": "Unequal rent shows the group's equality was not total, and Sae acts on it."
+   },
+   {
+    "setup": "A day of chores and arguments.",
+    "payoff": "The summer festival gives the group its release."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 3,
+   "how_estimated": "Counted shifts in the synopsis: sign job, landlord visit, festival."
+  },
+  "borrowable": [
+   "Give a gentle chore plot (a sign to make) in act one, then pay it off with a fun set piece (festival) as the reward.",
+   "Let one small unfairness (the rent gap) turn a character into an investigator for a scene."
+  ]
+ },
+ {
+  "series": "Hidamari Sketch",
+  "episode": 3,
+  "title": "June 17: ...or an Indian",
+  "year": 2007,
+  "genre_tags": [
+   "slice of life",
+   "iyashikei",
+   "school",
+   "art-class comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Hidamari_Sketch_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The art teacher wants her students to sketch her in various outfits, therefore the class turns into a costume show.",
+    "The principal steps in, therefore the lesson is forced into something proper.",
+    "They settle on sketching a bust of Brutus, therefore the teacher's wish is replaced by a dull plaster head."
+   ],
+   "midpoint_turn": "Place changes from school to the home: the school day ends and the four girls gather (position of the eyecatch not in the source).",
+   "b_part": [
+    "The four main girls gather in Miyako's apartment, therefore the story is now a hangout.",
+    "Miyako's flat leaks, therefore the rainy day becomes the second joke engine of the episode."
+   ],
+   "climax": "The leaky-room hangout is the closing set piece (details not in the source).",
+   "ending": "Girls together in the leaky apartment (exact last image unknown).",
+   "c_part": null,
+   "next_hook": "None. The synopsis says it is one of the two episodes in calendar order."
+  },
+  "protagonist": {
+   "who": "The art teacher (class half) and the four girls (home half)",
+   "want": "Teacher: to sketch her own outfits. Girls: to spend the rainy day together.",
+   "obstacle": "The principal's intervention; a leaking roof.",
+   "how_the_want_is_shown": "The teacher poses; the girls cluster in Miyako's room while water leaks."
+  },
+  "world_rule_exposition": "The art school is shown by one lesson and the principal's authority; the apartment's state is shown by a leak. No lecture.",
+  "tone": {
+   "comedy_devices": [
+    "Authority figure with a silly wish",
+    "Dull object (a bust) as anticlimax",
+    "Environmental gag (leaking ceiling)"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Two-part cut: school gag then home gag, joined by the same day."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The teacher wants outfit sketches.",
+    "payoff": "The principal turns it into a plaster bust."
+   },
+   {
+    "setup": "Miyako's leaky flat.",
+    "payoff": "It is the gathering place where the four spend the afternoon."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 2,
+   "how_estimated": "Two places in the synopsis: classroom and Miyako's apartment."
+  },
+  "borrowable": [
+   "Build a gag as wish, authority blocks, lame substitute (outfits then a plaster bust).",
+   "Use a physical room fault (a leak) as a running background gag for a whole scene."
+  ]
+ },
+ {
+  "series": "Aria the Animation",
+  "episode": 1,
+  "title": "That Wonderful Miracle ...",
+  "year": 2005,
+  "genre_tags": [
+   "iyashikei",
+   "slice of life",
+   "sci-fi",
+   "gondolier",
+   "Neo-Venezia"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Aria_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A girl named Ai arrives and demands a gondola tour from Akari, therefore the story starts with a customer who is rude.",
+    "Akari is only a Single (journeyman) and may not guide customers alone, therefore Ai says to take her as a friend, and Akari gives in.",
+    "On the tour Ai complains about inconveniences, therefore Akari answers that the slow pace is what she loves, which is the first statement of the show's idea."
+   ],
+   "midpoint_turn": "They meet Aika for gondola practice and lunch, and learn why Ai dislikes the city: her sister gushed after her honeymoon tour from Alicia.",
+   "b_part": [
+    "Ai's grudge turns out to be borrowed envy, therefore the mood moves from conflict to understanding.",
+    "The company mascot cat falls overboard and drifts out into the bay, therefore Akari rows after him.",
+    "Alicia saves the cat instead, therefore Akari sees the gap between herself and her mentor.",
+    "By evening Ai likes the city and asks to be Akari's penpal, therefore the opening hostility is repaid."
+   ],
+   "climax": "The cat rescue: Akari chases, but her mentor Alicia is the one who saves him.",
+   "ending": "That evening Akari tells Alicia that to like something you disliked before is a miracle (the title line).",
+   "c_part": null,
+   "next_hook": "None beyond a mentor relationship to grow."
+  },
+  "protagonist": {
+   "who": "Akari, a young trainee gondolier",
+   "want": "To do her job kindly and show a skeptical visitor why she loves the city.",
+   "obstacle": "She is not allowed to guide customers alone, and Ai is hostile to the city.",
+   "how_the_want_is_shown": "She gives in to take Ai as a friend, rows her around and explains by example, then chases the cat."
+  },
+  "world_rule_exposition": "Ai is the audience stand-in: her complaints let Akari explain Neo-Venezia (slow, inconvenient, loved) while rowing. The Single rule is shown as a refusal at the door, then bent.",
+  "tone": {
+   "comedy_devices": [
+    "Cat mascot falling overboard",
+    "Rude child customer meeting a gentle host"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Starts with friction (demand, complaint) and relaxes by steps into warmth; there is no dark turn."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ai dislikes the city and wants an inconvenient-free tour.",
+    "payoff": "She ends up liking it and asks for a penpal."
+   },
+   {
+    "setup": "A Single cannot guide customers.",
+    "payoff": "Akari takes Ai as a friend instead; the rule bends without breaking."
+   },
+   {
+    "setup": "Ai's sister gushed about Alicia's honeymoon tour.",
+    "payoff": "Alicia is the one who rescues the cat, confirming her legend."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 5,
+   "how_estimated": "Counted places or events in the synopsis: office arrival, tour, practice and lunch, bay and cat, evening talk."
+  },
+  "borrowable": [
+   "Open with a hostile visitor who asks the questions the audience has, so the world is explained as an argument.",
+   "Close with a one-line moral said in a quiet scene between mentor and trainee."
+  ]
+ },
+ {
+  "series": "Aria the Animation",
+  "episode": 2,
+  "title": "On That Special Day ...",
+  "year": 2005,
+  "genre_tags": [
+   "iyashikei",
+   "slice of life",
+   "sci-fi",
+   "rivalry",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Aria_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "It is the flooding season (acqua alta), so the city halts and Akari is caught in the rain.",
+    "She shelters in Aika's room at Himeya, therefore she sees how the staff are deferential to Aika, the heir.",
+    "Aika's strict mentor Akira scolds her for slacking off, therefore they fight and Aika goes to spend the night at Aria Company."
+   ],
+   "midpoint_turn": "Aika is now the guest in Akari's house, and a flashback tells how Alicia inspired her to become an undine.",
+   "b_part": [
+    "The next morning Akira arrives to demand Aika come home, therefore the trainees learn their mentors are old friends and rivals.",
+    "Akira sets a gondola race to decide where Aika will stay, therefore the quarrel is turned into a game.",
+    "Partway through Aika scraps the race because she wants to return, since she admires Akira for standing up to everyone.",
+    "They return with Akira's favourite walnut bread as an apology."
+   ],
+   "climax": "The gondola race that Aika abandons by choice.",
+   "ending": "Akari sees that Aika and her mentor are good friends despite squabbling, and hopes she and Alicia will be the same.",
+   "c_part": null,
+   "next_hook": "None."
+  },
+  "protagonist": {
+   "who": "Aika (focus) and Akari (witness)",
+   "want": "Aika: to be treated as a trainee, not as the heir, and keep her mentor's respect.",
+   "obstacle": "Her family status and a strict mentor.",
+   "how_the_want_is_shown": "She leaves home in anger, tells the flashback, then abandons the race to go back."
+  },
+  "world_rule_exposition": "Rival companies and the mentor system are shown through a quarrel and a flashback, not a lecture; the flooding is a visible event that stops the city.",
+  "tone": {
+   "comedy_devices": [
+    "Mentor and trainee squabble",
+    "A bread apology"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Anger leads to a sleepover and flashback (soft) and then a race gag (light) before the apology."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Aika is shown as the heir and Akira is strict.",
+    "payoff": "She admires Akira for being the only one to confront her."
+   },
+   {
+    "setup": "A race decides where Aika will stay.",
+    "payoff": "Aika scraps it and goes home."
+   },
+   {
+    "setup": "A fight.",
+    "payoff": "Walnut bread as an apology."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 5,
+   "how_estimated": "Counted from the synopsis: flood and Himeya room, argument, night at Aria with flashback, morning race, apology."
+  },
+  "borrowable": [
+   "Use a flashback inside the sleepover to explain a character's motive just when the plot has paused.",
+   "Let a competition be abandoned as the climax: the choice matters more than the result."
+  ]
+ },
+ {
+  "series": "Aria the Animation",
+  "episode": 3,
+  "title": "With That Transparent Young Girl ...",
+  "year": 2005,
+  "genre_tags": [
+   "iyashikei",
+   "slice of life",
+   "sci-fi",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Aria_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Akari and Aika train in a difficult strait and see a younger girl, Alice, row with great skill.",
+    "They try to befriend her, but she bluntly refuses, though Akari's sincere smile troubles her.",
+    "The next day Alice turns down schoolmates' autograph requests, and a classmate says she should at least have smiled."
+   ],
+   "midpoint_turn": "Alice has now been told her coldness is a problem, and a new character, the apprentice weather controller Akatsuki, enters to ask Akari for a 'friend' tour.",
+   "b_part": [
+    "Akatsuki teases Akari, therefore Alice passing by reads it as harassment.",
+    "Akari explains and invites Alice along, therefore the three share a tour.",
+    "Alice is still fascinated by Akari's smile and finally smiles herself, therefore she says she understands the secret.",
+    "Akatsuki takes them to the floating weather station where he lives for the sunset."
+   ],
+   "climax": "Alice's first smile.",
+   "ending": "The two girls are impressed by the sunset view from the weather station.",
+   "c_part": null,
+   "next_hook": "Alice and Akatsuki join the circle, which the show keeps."
+  },
+  "protagonist": {
+   "who": "Alice, with Akari as the catalyst",
+   "want": "To be left to row well, alone.",
+   "obstacle": "Her own bluntness, and Akari's friendliness she can't resist.",
+   "how_the_want_is_shown": "She refuses friendship in the strait, refuses autographs, then misreads a tease and acts to protect."
+  },
+  "world_rule_exposition": "Jobs in the world (undine, salamander) are introduced by actual people doing them: rowing in a strait, a weather controller on his floating station.",
+  "tone": {
+   "comedy_devices": [
+    "Misread teasing as harassment",
+    "Blunt refusal"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A cool girl is warmed in steps; the sunset ends the episode in awe."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Alice refuses to smile or befriend.",
+    "payoff": "She smiles and says she gets Akari's secret."
+   },
+   {
+    "setup": "The classmate says she should at least smile.",
+    "payoff": "The smile comes from a person, not from advice."
+   },
+   {
+    "setup": "Akatsuki asks for a friend tour.",
+    "payoff": "He brings them to his weather station at sunset."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 5,
+   "how_estimated": "From the synopsis: strait, school, tour with Akatsuki, smile, weather station."
+  },
+  "borrowable": [
+   "Introduce a cold new cast member by skill (rowing) first, then crack her with something small (a smile).",
+   "End on a place of beauty (a sunset station) that rewards the new friends."
+  ]
+ },
+ {
+  "series": "Tamako Market",
+  "episode": 1,
+  "title": "That Girl is a Daughter of a Mochi Shop Owner",
+  "year": 2013,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "shopping street",
+   "talking-bird mascot"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Tamako_Market_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Tamako, daughter of a mochi shop, buys flowers at her local market and meets a strange talking bird, Dera, who follows her home.",
+    "Dera is kept in the house, therefore the baths trip that evening becomes a problem of how to bring him.",
+    "Dera has Tamako's childhood friend Mochizo take him to the baths, therefore he meets the neighbourhood."
+   ],
+   "midpoint_turn": "The bird is no longer a stranger: he is part of the household and the street (position of eyecatch not in the source).",
+   "b_part": [
+    "New Year's Eve arrives, therefore mochi is everywhere.",
+    "Dera grows fat on mochi because he loves it, therefore he almost chokes on one.",
+    "The neighbourhood rushes to help him, therefore the street shows how it acts together.",
+    "Everyone overlooks Tamako's birthday in the rush."
+   ],
+   "climax": "Dera chokes on mochi and the whole street rescues him.",
+   "ending": "The birthday that was overlooked in the confusion (the final image is not given in the source).",
+   "c_part": null,
+   "next_hook": "Dera is now a permanent resident."
+  },
+  "protagonist": {
+   "who": "Tamako, a cheerful mochi-shop daughter",
+   "want": "To live her ordinary day in the street; the source does not give a stated goal.",
+   "obstacle": "A strange new pet and a busy New Year season.",
+   "how_the_want_is_shown": "She buys flowers, goes to the baths, cares for Dera and bears an overlooked birthday."
+  },
+  "world_rule_exposition": "The shopping street is taught by a walking tour (market, baths, mochi shop). Dera, the talking bird, breaks the 'normal' rule of the world in the open and is accepted by everyone as plain fact.",
+  "tone": {
+   "comedy_devices": [
+    "Talking bird who is treated as normal",
+    "Greedy pet choking on food",
+    "Birthday forgotten in the chaos"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Comic panic (the choking) that is resolved by community warmth."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dera loves mochi and gains weight.",
+    "payoff": "He chokes on a mochi."
+   },
+   {
+    "setup": "Dera follows Tamako home.",
+    "payoff": "The neighbourhood helps him, accepting him."
+   },
+   {
+    "setup": "New Year's Eve and Tamako's birthday arrive together.",
+    "payoff": "The rescue overlooks her birthday (a gag at her expense)."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 4,
+   "how_estimated": "From the synopsis: market, baths, New Year mochi, rescue."
+  },
+  "borrowable": [
+   "Introduce the impossible element (a talking bird) as a mundane fact that nobody explains.",
+   "Have a bit of overeating set up in the middle and pay it off as a choking emergency the entire street must solve."
+  ]
+ },
+ {
+  "series": "Tamako Market",
+  "episode": 2,
+  "title": "The Love and Bloom of Valentines",
+  "year": 2013,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "shopping street",
+   "Valentine"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Tamako_Market_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Valentine's Day is near, so Tamako proposes a Valentine campaign for the shopping street.",
+    "Her father Mamedai opposes it as too modern, therefore the idea meets resistance from the old guard.",
+    "Tamako and Mochizo shoot a commercial for the street anyway."
+   ],
+   "midpoint_turn": "While the shoot goes on, Tamako's friend Midori feels conflicted by new feelings about Tamako, therefore a second, quieter story starts under the campaign.",
+   "b_part": [
+    "At the screening the projector is missing, therefore Dera stands in and projects the image through his eyes.",
+    "When the commercial ends Dera shows another video: a message from his home country, therefore the bird's mystery gets a clue.",
+    "Valentine's Day comes and Midori slightly comes to terms with her feelings."
+   ],
+   "climax": "The screening where Dera is the projector and then plays his own message.",
+   "ending": "Valentine's Day, with Midori calmer about her feelings.",
+   "c_part": null,
+   "next_hook": "Dera's home-country message is a long-running thread."
+  },
+  "protagonist": {
+   "who": "Tamako (surface), Midori (emotional line)",
+   "want": "Tamako: a Valentine campaign for the street. Midori: to understand her feelings for Tamako.",
+   "obstacle": "Tamako's father's resistance; Midori's inner conflict.",
+   "how_the_want_is_shown": "A commercial is filmed; Midori is shown conflicted while it happens."
+  },
+  "world_rule_exposition": "The talking bird's unusual powers (eye projector) are used as a plot tool without comment; the mercantile politics of the street (old vs new) is shown by Mamedai's resistance.",
+  "tone": {
+   "comedy_devices": [
+    "Bird as human projector",
+    "Father against a modern idea"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A comic campaign plot carries a tender second line (Midori) and a slight mystery (the video) without clashing."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A commercial is shot for the street.",
+    "payoff": "It is screened, with Dera as the projector."
+   },
+   {
+    "setup": "Midori feels conflicted.",
+    "payoff": "On Valentine's Day she partly accepts it."
+   },
+   {
+    "setup": "Dera's strange abilities.",
+    "payoff": "He plays a message from his homeland."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 4,
+   "how_estimated": "From the synopsis: planning, shoot, screening, Valentine's Day."
+  },
+  "borrowable": [
+   "Run a loud A-plot (campaign) and a quiet B-plot (Midori) in parallel and let them meet at one set piece (the screening).",
+   "Use the mascot's strange body as a prop that solves a staging problem."
+  ]
+ },
+ {
+  "series": "Tamako Market",
+  "episode": 3,
+  "title": "Hot Hot Hot Over That Cool Girl!",
+  "year": 2013,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "shopping street",
+   "school",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=List_of_Tamako_Market_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A new school year begins and Tamako and Kanna land in the same class as Shiori, a badminton club member.",
+    "That morning Dera runs into Shiori and falls in love, therefore he follows her.",
+    "Dera gets lost, therefore Shiori escorts him to Tamako's house, where Tamako tries to befriend her.",
+    "Family coincidences make Shiori stay for dinner and go to the baths with Tamako."
+   ],
+   "midpoint_turn": "The next day Shiori wants to thank Tamako but is too shy to say it.",
+   "b_part": [
+    "Shiori tries to work up the courage to speak, but her shyness blocks her.",
+    "She ends up helping her homeroom teacher to Tamako's house for a home visit, therefore she is back at the door.",
+    "Tamako takes her to a coffee shop, where Shiori finally says thanks.",
+    "Shiori thanks Dera and rejects his proposal of love."
+   ],
+   "climax": "Shiori finally says thank-you in the coffee shop.",
+   "ending": "Tamako hears from Midori how much courage it took Shiori to speak, a reflective image (as in the synopsis).",
+   "c_part": null,
+   "next_hook": "Shiori is now a friend."
+  },
+  "protagonist": {
+   "who": "Shiori, a shy cool girl, with Tamako as the open door",
+   "want": "To say thank-you.",
+   "obstacle": "Her shyness.",
+   "how_the_want_is_shown": "She tries, fails, then arrives at the house with the teacher and speaks in a cafe."
+  },
+  "world_rule_exposition": "The new school year is a frame; Dera's crush is a quick gag that moves the plot (he gets lost, so Shiori visits).",
+  "tone": {
+   "comedy_devices": [
+    "Bird in love at first sight",
+    "Bird proposes and is refused"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "The gag (the bird's crush) starts the event and a sincere beat (the thank-you) finishes it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dera falls for Shiori.",
+    "payoff": "His proposal is rejected."
+   },
+   {
+    "setup": "Shiori fails to thank Tamako.",
+    "payoff": "She manages it in the coffee shop."
+   },
+   {
+    "setup": "Dera gets lost.",
+    "payoff": "Shiori brings him to Tamako's, which starts the friendship."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 5,
+   "how_estimated": "From the synopsis: class, house and dinner, school attempt, home visit and cafe, closing talk with Midori."
+  },
+  "borrowable": [
+   "Let a mascot's silly crush cause the meeting that starts a real friendship.",
+   "Make the climax a single small spoken act (a thank-you) after two failed attempts."
+  ]
+ },
+ {
+  "series": "Barakamon",
+  "episode": 1,
+  "title": "Troublesome Kid",
+  "year": 2014,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "island village",
+   "calligraphy",
+   "fish-out-of-water"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=Barakamon",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory only (not in the source): I believe the exhibition scene opens the episode; the synopsis lists the punch first in order."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Handa punches an elderly curator who insulted his calligraphy, therefore he is sent to an island village to improve his craft.",
+    "He arrives in a village that is the opposite of Tokyo: strange accents, decades-old technology in the house.",
+    "A little girl, Naru, keeps pestering him, therefore his quiet-work plan is broken from the first day."
+   ],
+   "midpoint_turn": "The culture shock becomes a daily fight: Handa cannot get peace from Naru, even in his own house (eyecatch position not in the source).",
+   "b_part": [
+    "Handa struggles with the accents, the old house and Naru.",
+    "That evening the villagers help him move in the rest of his belongings, therefore the neighbours who annoyed him show real kindness."
+   ],
+   "climax": "There is no big climax; the peak is the villagers moving his things in.",
+   "ending": "The villagers helping him move in (from the synopsis); the exact last image is unknown.",
+   "c_part": null,
+   "next_hook": "Naru and the village are now permanent parts of his life."
+  },
+  "protagonist": {
+   "who": "Seishu Handa, a young calligrapher with a hot temper",
+   "want": "To improve his calligraphy in peace.",
+   "obstacle": "A noisy island village and a very persistent girl.",
+   "how_the_want_is_shown": "He is sent away after a fist fight; he tries to set up a work space and is bothered by Naru."
+  },
+  "world_rule_exposition": "The island is shown by Handa's reactions: accent, old house, the child. The audience learns what the village is through an outsider's shock.",
+  "tone": {
+   "comedy_devices": [
+    "City boy against rural customs",
+    "Child who will not leave him alone",
+    "Reaction comedy"
+   ],
+   "dark_or_horror_devices": [
+    "The curator punch starts the story as a fall-from-grace; it is not dark in tone."
+   ],
+   "shift_technique": "A fall (the punch, exile) becomes comedy by culture shock, and finishes with a warm group effort."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Handa is exiled for punching the curator.",
+    "payoff": "The island, not the gallery, becomes his place of growth."
+   },
+   {
+    "setup": "Naru keeps pestering him.",
+    "payoff": "She becomes the person who sees his effort in later episodes."
+   },
+   {
+    "setup": "He meets the villagers as outsiders.",
+    "payoff": "They help move his belongings in."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 4,
+   "how_estimated": "From the synopsis: exhibition, arrival, Naru, evening move-in."
+  },
+  "borrowable": [
+   "Start the pilot with a character's worst mistake, then use exile as the reason he meets the world.",
+   "Let the outsider's reactions explain the world: the audience learns the rules as he suffers them."
+  ]
+ },
+ {
+  "series": "Barakamon",
+  "episode": 2,
+  "title": "Annoying",
+  "year": 2014,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "island village",
+   "calligraphy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=Barakamon",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Seishu meets Naru's friends, the middle-schoolers Miwa and Tamako.",
+    "The village chief's son Hiroshi brings Seishu his mother's cooking and finds that Seishu has worked himself near death, therefore the outside sees the cost of his obsession.",
+    "Naru shows Hiroshi the effort Seishu puts into his work, therefore Hiroshi is inspired."
+   ],
+   "midpoint_turn": "Hiroshi's view of Seishu changes from stranger to inspiration; the village now sees the artist's work.",
+   "b_part": [
+    "The next day Naru finds Seishu collapsed from exhaustion, therefore he is rushed to hospital.",
+    "At the hospital the whole village visits, therefore he learns people care about him.",
+    "Seishu meets an elderly patient there."
+   ],
+   "climax": "The collapse and the hospital visits.",
+   "ending": "When discharged he is told he was the only patient, so the others wonder if he saw a ghost.",
+   "c_part": null,
+   "next_hook": "The ghost question is left open as a village joke."
+  },
+  "protagonist": {
+   "who": "Seishu Handa",
+   "want": "To work on his calligraphy without limit.",
+   "obstacle": "His own body, and a village that will not leave him alone.",
+   "how_the_want_is_shown": "He works himself nearly to death; Naru finds him on the floor."
+  },
+  "world_rule_exposition": "The village's habit of caring for others is shown in actions (food brought, the hospital visits) rather than by speech.",
+  "tone": {
+   "comedy_devices": [
+    "Hospital with everyone visiting",
+    "Ghost reveal as a final sting"
+   ],
+   "dark_or_horror_devices": [
+    "Collapse from exhaustion",
+    "Possible ghost in the hospital (a punchline, not a threat)"
+   ],
+   "shift_technique": "A serious scene (a collapse) is quickly softened by village noise, and a spooky gag (the ghost) caps the episode."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Seishu works himself near death.",
+    "payoff": "He collapses and is hospitalised."
+   },
+   {
+    "setup": "Naru shows Hiroshi his effort.",
+    "payoff": "Hiroshi is inspired."
+   },
+   {
+    "setup": "He meets an elderly patient.",
+    "payoff": "On discharge he is told he was the only patient (ghost gag)."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 4,
+   "how_estimated": "From the synopsis: meeting the friends, Hiroshi and cooking, collapse, hospital and ghost."
+  },
+  "borrowable": [
+   "End on a sting that reframes the previous scene (the only patient) with no comment from the narrator.",
+   "Make a protagonist's flaw (overwork) cause the physical crisis that brings the community in."
+  ]
+ },
+ {
+  "series": "Barakamon",
+  "episode": 3,
+  "title": "Mochi Thrown in Celebration",
+  "year": 2014,
+  "genre_tags": [
+   "slice of life",
+   "comedy",
+   "island village",
+   "calligraphy",
+   "festival custom"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&redirects=1&page=Barakamon",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown: the synopsis does not say whether there is a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Seishu meets Tamako at the general store and learns she has written a manga to submit to a shonen magazine.",
+    "He reads her draft and finds it exceedingly violent, therefore a quick comic contrast between her and the village."
+   ],
+   "midpoint_turn": "The next day he learns his calligraphy contest entry placed second behind a younger entrant, therefore he is depressed.",
+   "b_part": [
+    "Naru drags him to a mochi-catching contest to cheer him up.",
+    "Seishu cannot catch any mochi, therefore he fails again, at a small scale.",
+    "An old woman advises him to wait for the opportunities in front of him instead of fighting others."
+   ],
+   "climax": "The mochi-catching contest, where he fails but gets advice.",
+   "ending": "The old woman's advice (as in the synopsis) lands as the lesson of the episode.",
+   "c_part": null,
+   "next_hook": "The loss to a younger artist keeps working as a thread."
+  },
+  "protagonist": {
+   "who": "Seishu Handa",
+   "want": "To win recognition for his calligraphy.",
+   "obstacle": "A younger rival's win and his own grabbing temper.",
+   "how_the_want_is_shown": "He is crushed by the second place; at the contest he reaches for mochi and misses."
+  },
+  "world_rule_exposition": "The village mochi custom (thrown at celebrations) is shown live at a contest, and the lesson is told by an old woman with the custom as a metaphor.",
+  "tone": {
+   "comedy_devices": [
+    "Violent manga drawn by a sweet girl",
+    "Failure at a ritual game"
+   ],
+   "dark_or_horror_devices": [
+    "Violent manga content, played as a joke"
+   ],
+   "shift_technique": "A low point (placing second) is lifted by a silly contest and a small wise line, so the sadness is not stayed in."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Seishu fights to win in the contest.",
+    "payoff": "The old woman says wait for the opportunity in front of you, not fight others."
+   },
+   {
+    "setup": "Tamako's violent manga draft.",
+    "payoff": "It becomes a comic aside next to Seishu's own struggle."
+   },
+   {
+    "setup": "He cannot catch mochi.",
+    "payoff": "His failing is the lesson's demonstration."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the source.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 4,
+   "how_estimated": "From the synopsis: general store, contest result, mochi contest, advice."
+  },
+  "borrowable": [
+   "Show the lesson as a physical game the hero loses (catching thrown mochi) before anyone states the moral.",
+   "Pair the hero's low point with a comic side character (violent manga) so the dip is not heavy."
+  ]
+ }
+]

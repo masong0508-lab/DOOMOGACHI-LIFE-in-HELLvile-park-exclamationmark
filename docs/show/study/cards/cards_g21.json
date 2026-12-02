@@ -1,0 +1,1257 @@
+[
+ {
+  "series": "The Promised Neverland",
+  "year": 2019,
+  "genre_tags": [
+   "dark fantasy",
+   "thriller",
+   "escape",
+   "psychological"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FThe+Promised+Neverland%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=The_Promised_Neverland_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "episode": 1,
+  "title": "121045",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 51,
+    "what_it_does": "Short cold open of about 50 s (first spoken line at 8 s, long dialogue-free stretch from 51 s) that shows the cozy, orderly orphanage before the title; the safe look is what the later reveal breaks."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The orphanage 'House' is shown as a warm routine of games, lessons and tests with 38 children, so the audience trusts the place and learns the one rule: kids leave when adopted.",
+    "Six-year-old Conny is taken out for adoption at night by the caretaker Isabella, therefore the two top kids, Emma and Norman, run after her to return a toy she forgot.",
+    "The front gate is open, so they go further than any child has gone and find the truck that Conny is in."
+   ],
+   "midpoint_turn": "Around the break they find Conny dead in the truck and have to hide; the story flips from cozy to horror and the rule 'adoption' is shown to mean the opposite.",
+   "b_part": [
+    "Hidden, they watch Isabella hand the body over as meat to rich demons, therefore the audience gets the full world rule in one image rather than in a speech.",
+    "They realise the House is a farm that raises humans as food, so they run back before they are missed.",
+    "Emma and Norman decide to escape and take every child with them, giving the series its goal."
+   ],
+   "climax": "Watching Conny be traded to the demons from hiding, then the decision to escape.",
+   "ending": "Isabella finds the stuffed toy Emma dropped beside the truck, so she knows someone saw.",
+   "c_part": null,
+   "next_hook": "Isabella has the toy, which tells her someone was at the gate; the escape plan starts under watch."
+  },
+  "protagonist": {
+   "who": "Emma, with Norman as partner",
+   "want": "Return Conny's forgotten toy, then (after the reveal) get all the children out alive.",
+   "obstacle": "A friendly adult who runs the farm and has the children's trust, plus a wall, tracking and a two-month shipping clock.",
+   "how_the_want_is_shown": "Emma physically chases the departing truck with the toy in her hands, so the want is an action, not a line."
+  },
+  "world_rule_exposition": "The rule is never lectured: a ritual (adoption, farewell, waving) is shown first, then the children themselves peek behind it, so the rule is learned by the viewer at the same instant as the protagonists. The toy is the reason they go where the rule is visible.",
+  "tone": {
+   "comedy_devices": [
+    "children's play and chatter in the opening routine (light, brief)"
+   ],
+   "dark_or_horror_devices": [
+    "the safe place turns out to be a slaughterhouse supply chain",
+    "the dead child seen from a hiding spot, with the cute stuffed toy left in frame",
+    "a smiling caretaker who is the villain"
+   ],
+   "shift_technique": "Two-thirds of the episode establishes warmth and routine, then a single object (the toy) pulls the characters across the gate and the tone turns in one cut, with no music sting needed to say it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Conny forgets her stuffed toy.",
+    "payoff": "The toy gets Emma and Norman to the gate, and at the end it is the proof that tells Isabella someone saw."
+   },
+   {
+    "setup": "The adoption ritual is shown as joyful and the gate is forbidden.",
+    "payoff": "The open gate and the truck show what the ritual hides."
+   },
+   {
+    "setup": "Emma and Norman are the top scorers in the House tests.",
+    "payoff": "Their intelligence is what lets them decide to escape and makes them Isabella's targets."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by sources. Timing data shows the first speech at 8 s and a long non-speech stretch from 51 s that is consistent with the opening song and title; the opening song placement after a short cold open is my reading of the gap.",
+  "timing": {
+   "first_dialogue_s": 8.1,
+   "song_gaps": [
+    {
+     "start_s": 51.0,
+     "length_s": 115.1
+    }
+   ],
+   "last_dialogue_s": 1266.1,
+   "n_lines": 230,
+   "lines_per_min": 12.1,
+   "longest_silence_s": 59.8,
+   "scene_count_est": 19,
+   "how_estimated": "Timing parsed from the presentation timestamps of the image-based (PGS) English subtitle track, so line counts and gaps are real but there is no text; scenes estimated as breaks of 8 s or more between subtitle events, rough."
+  },
+  "borrowable": [
+   "Build the world rule as a single hidden image the characters cross a boundary to see, motivated by a small object (a toy) rather than curiosity.",
+   "Spend the first third making the place feel safe, so the reveal inverts something the viewer already loves.",
+   "Close on the antagonist finding the evidence, so the end of the episode is an adult's reaction shot, not the heroes' decision."
+  ]
+ },
+ {
+  "series": "The Promised Neverland",
+  "year": 2019,
+  "genre_tags": [
+   "dark fantasy",
+   "thriller",
+   "escape",
+   "psychological"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FThe+Promised+Neverland%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=The_Promised_Neverland_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "episode": 2,
+  "title": "131045",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 4,
+    "what_it_does": "Almost no cold open: about 4 s of speech, then a long non-speech stretch (about 2 min from 3.7 s) that fits a recap and the opening song; the episode continues straight from the cliffhanger."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Emma and Norman work out that children are shipped by age and test score, therefore the House has a deadline: the next shipment in two months.",
+    "They decide to escape before then and start scouting the forest, because the gate is the only exit they have seen.",
+    "They find a tall concrete wall and think rope can climb it, so they start collecting tablecloths."
+   ],
+   "midpoint_turn": "Around the break they learn that Isabella has tracking devices in every child, so the wall plan is dead before it starts.",
+   "b_part": [
+    "Ray, the third top child, shows up in the middle of the rope plan, therefore the secret is now shared with someone who may not be an ally.",
+    "Norman talks Ray into joining, so Ray reluctantly agrees to escape with all 37 children.",
+    "Isabella brings in a new infant, Carol, and a helper, Sister Krone, and the three conspirators read Krone as a second enemy."
+   ],
+   "climax": "Convincing Ray to join, at the cost of widening the circle of people who know.",
+   "ending": "The new adult, Krone, arrives, so the scale of the opposition doubles.",
+   "c_part": null,
+   "next_hook": "A second adult and a new infant, both of whom may carry the next problem (tracking and a possible spy)."
+  },
+  "protagonist": {
+   "who": "Emma and Norman (as a pair)",
+   "want": "Find a way out of the House before the next shipment in two months.",
+   "obstacle": "A wall, hidden tracking devices, a clock, and Ray, who may refuse or inform.",
+   "how_the_want_is_shown": "They collect tablecloths for rope and walk the forest edge at night: the plan is on screen as props and routes."
+  },
+  "world_rule_exposition": "A deadline and a rule are added in one conversation: the children draw the shipping logic out of what they saw last episode (age plus score equals value), so the audience gets 'the clock' from deduction, not narration.",
+  "tone": {
+   "comedy_devices": [
+    "small kid-scale details (tablecloths as rope, a cute infant)"
+   ],
+   "dark_or_horror_devices": [
+    "tracking devices in the body",
+    "a polite adult who is actually the enemy"
+   ],
+   "shift_technique": "Cheerful daily-life images are used as cover for the plan; the tone stays quietly tense instead of swinging, because the danger is that adults watch."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "They gather tablecloths as rope and find the wall.",
+    "payoff": "The tracking-device discovery makes the plan fail at the moment it is ready."
+   },
+   {
+    "setup": "Ray is a smart child who is not told.",
+    "payoff": "He confronts them, and Norman convinces him to join."
+   },
+   {
+    "setup": "A new infant and a new caretaker are introduced in the last minutes.",
+    "payoff": "Both become the next problems in episode 3 (the infant reveals where the trackers are; Krone is a second hunter)."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by sources; the long dialogue-free stretch at the start is probably the song and a recap, which I could not resolve from subtitle timing alone.",
+  "timing": {
+   "first_dialogue_s": 2.8,
+   "song_gaps": [
+    {
+     "start_s": 3.7,
+     "length_s": 125.4
+    },
+    {
+     "start_s": 792.6,
+     "length_s": 60.9
+    }
+   ],
+   "last_dialogue_s": 1270.6,
+   "n_lines": 303,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 17.6,
+   "scene_count_est": 10,
+   "how_estimated": "Timing parsed from the presentation timestamps of the image-based (PGS) English subtitle track, so line counts and gaps are real but there is no text; scenes estimated as breaks of 8 s or more between subtitle events, rough."
+  },
+  "borrowable": [
+   "Make episode two a 'plan meets obstacle' machine: each beat is plan, discovery, adjusted plan, with the obstacle taught by an object (the tracking devices).",
+   "Expand the cast by one ally and one enemy at the end, so the middle of the season has fuel.",
+   "Give the clock a number the viewer can count (two months) in the first five minutes."
+  ]
+ },
+ {
+  "series": "The Promised Neverland",
+  "year": 2019,
+  "genre_tags": [
+   "dark fantasy",
+   "thriller",
+   "escape",
+   "psychological"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FThe+Promised+Neverland%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=The_Promised_Neverland_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "episode": 3,
+  "title": "181045",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No spoken cold open in the subtitle timing: first speech at about 91 s, so the opening song and title seem to come first."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The trio re-evaluate: the tracking devices mean Isabella and Krone already suspect them, therefore plans have to be made as if watched.",
+    "The two adults are shown at odds, with Krone eager to take Isabella's place, so the children's enemy is divided.",
+    "Emma examines the new infant Carol and finds the trackers are in the ears of everyone, so they learn where the problem is."
+   ],
+   "midpoint_turn": "Around the break the children turn a game of tag into escape training, so cover and rehearsal become the same thing.",
+   "b_part": [
+    "They run tag as a drill for speed and teamwork, because the adults will see only play.",
+    "Krone joins the game and catches everyone except Norman and Ray, so the test shows how far the children still are from beating an adult.",
+    "That night the trio begin to suspect that one of the other children is Isabella's spy."
+   ],
+   "climax": "Krone catching almost all of the children in the tag game.",
+   "ending": "The trio's suspicion that a child among them is informing on them.",
+   "c_part": null,
+   "next_hook": "A spy among the children."
+  },
+  "protagonist": {
+   "who": "Emma, Norman and Ray as a trio",
+   "want": "Prepare an escape that works against an adult hunter and a body tracker.",
+   "obstacle": "Krone's hunting skill, the two adults' vigilance, and the trackers in the ears.",
+   "how_the_want_is_shown": "A staged game of tag: the training scene is the whole B-part, so the want is one extended set piece."
+  },
+  "world_rule_exposition": "The skill gap between adult and child is taught by playing the game once and losing: Krone's win shows the rules of the chase better than a speech about her ability.",
+  "tone": {
+   "comedy_devices": [
+    "the childish tone of tag as cover",
+    "Krone's over-eager play"
+   ],
+   "dark_or_horror_devices": [
+    "a friendly game used as a hunt",
+    "a possible traitor among the children"
+   ],
+   "shift_technique": "The game starts as a joke and ends as a demonstration of power: the same activity changes meaning once the adult joins."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Isabella and Krone suspect the trio.",
+    "payoff": "Krone enters the game to test them and catches nearly everyone."
+   },
+   {
+    "setup": "Emma examines the infant Carol.",
+    "payoff": "She finds the tracker is in the ear, which gives the escape a technical target."
+   },
+   {
+    "setup": "The tag drill is announced as training.",
+    "payoff": "It shows the children's weak point (only Norman and Ray escape Krone) and ends with the spy suspicion."
+   }
+  ],
+  "sound_and_music_notes": "Not supported by sources. Timing data shows the first speech at 91.5 s with no long gap afterwards, which suggests the opening song and title run first in this episode.",
+  "timing": {
+   "first_dialogue_s": 91.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1262.4,
+   "n_lines": 297,
+   "lines_per_min": 15.2,
+   "longest_silence_s": 21.4,
+   "scene_count_est": 17,
+   "how_estimated": "Timing parsed from the presentation timestamps of the image-based (PGS) English subtitle track, so line counts and gaps are real but there is no text; scenes estimated as breaks of 8 s or more between subtitle events, rough."
+  },
+  "borrowable": [
+   "Turn a sport into the rehearsal for the plot: a children's game doubles as a drill and as a test of the villain.",
+   "Keep both sides' intentions visible by splitting the enemy camp (rivalry between the two adults).",
+   "End an episode on a suspicion, not an event, so the next one starts with a question."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "year": 2022,
+  "genre_tags": [
+   "mystery",
+   "horror",
+   "time loop",
+   "island thriller",
+   "romance"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Summer_Time_Rendering_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "Goodbye, Summer Days",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Opens on a dream in which the dead friend Ushio asks Shinpei to protect her sister Mio, then he wakes on the ferry in a gag (he falls into a woman's chest); the first moments state the mission, then the comic accident sets the tone. Length unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Shinpei returns by ferry to the island for Ushio's funeral, so he meets the cast one by one: Sou, who tells him Ushio drowned saving a girl, Shiori.",
+    "Sou adds that marks on Ushio's neck suggest strangling, but witnesses saw her drown, so a murder question opens against a calm funeral.",
+    "At night Mio is seen staring blankly outside and the island's police officer Tetsu finds her, so we see a strange pre-event before we know what it means."
+   ],
+   "midpoint_turn": "Around the break the island hunter explains Shadow Sickness (a person's shadow comes alive, kills them and then their relatives), so the cute-mystery turns into a monster rule.",
+   "b_part": [
+    "Shiori's family has vanished overnight and Mio says Shiori had met her own double a week earlier, so the rule is matched with a case.",
+    "Mio says she and Ushio both saw a shadow of Ushio before she died, so Shinpei has a pattern.",
+    "They go to the shrine to cleanse the sickness, but find a shadow of Shiori, so the safe place is the dangerous one.",
+    "A gunshot leads them to the ferry woman, bleeding, and a shadow of Mio kills her, then Mio and Shinpei."
+   ],
+   "climax": "The shadow of Mio shoots the ferry woman, then Mio and Shinpei, at the shrine.",
+   "ending": "Shinpei wakes on the ferry again and falls into the same woman, a repeat of the opening gag, which tells us he is looping.",
+   "c_part": null,
+   "next_hook": "He wakes at the start with his memory of the day: the rest of the series is a time loop."
+  },
+  "protagonist": {
+   "who": "Shinpei",
+   "want": "Keep his promise to the dead Ushio to protect Mio, and find out how Ushio really died.",
+   "obstacle": "Shadows that copy people and kill, and a community that mourns and trusts them.",
+   "how_the_want_is_shown": "He follows Mio and the clues through a single day, then dies protecting her and wakes to try again."
+  },
+  "world_rule_exposition": "The rule arrives as local folklore from an island hunter, i.e. a character whose job explains it (a legend told as a diagnosis), and it is proven within minutes by the shadows' own appearance. Other characters hand out one clue each (marks, a double, a missing family).",
+  "tone": {
+   "comedy_devices": [
+    "the opening ferry-chest accident, reused as the loop reset",
+    "teasing between the childhood friends"
+   ],
+   "dark_or_horror_devices": [
+    "a funeral with a murder question",
+    "a blank-staring girl at night",
+    "a shadow double that shoots the heroes"
+   ],
+   "shift_technique": "Break a sunny summer island with one gag, then slide into funeral and murder talk; the same gag returns as a death-and-reset punchline, so the comic opening becomes the horror hinge."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Shinpei falls into the ferry woman at the opening.",
+    "payoff": "The same fall at the end tells the viewer he has looped."
+   },
+   {
+    "setup": "Ushio's neck marks and a drowning that does not fit.",
+    "payoff": "Later episodes reveal a shadow Ushio did it; in this episode the hint drives the shrine trip."
+   },
+   {
+    "setup": "Shiori claims to have seen a double of herself.",
+    "payoff": "A shadow Shiori is found at the shrine."
+   },
+   {
+    "setup": "Mio gives Shinpei Ushio's seashell necklace.",
+    "payoff": "She gives it again in the next loop, which marks time passing without a title card (episode 3 uses it)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 10,
+   "how_estimated": "Counted from the synopsis: ferry, harbor/funeral, evening street, hunter's explanation, shrine and shooting; no subtitle timing."
+  },
+  "borrowable": [
+   "Open with a gag and end on the same gag after a death: the loop is felt before it is explained.",
+   "Let a local character with a job (a hunter) deliver the monster rule as folk knowledge, then prove it with a shadow within the same act.",
+   "Give the hero a promise to the dead that can be stated in one line before the title."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "year": 2022,
+  "genre_tags": [
+   "mystery",
+   "horror",
+   "time loop",
+   "island thriller",
+   "romance"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Summer_Time_Rendering_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Shadows",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Starts from the loop reset of episode 1 with Shinpei trying to dismiss it as a nightmare; no separate cold open is known."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Shinpei tells himself it was a nightmare, but arrives on the island and finds the day repeating, so the loop is confirmed by repetition.",
+    "He notices a camera click at Ushio's funeral that nobody explains, so a small sound becomes a clue.",
+    "This time he is present when Mio stares at the house and sees her kill Tetsu, so he identifies her as Shadow Mio and learns the camera click is the sound of a victim being turned to dust."
+   ],
+   "midpoint_turn": "Shinpei is found and stabbed by Mio and dies, Ushio's spirit again asks him to save Mio, and he wakes at the dock; the loop is now a working tool, not just a trap.",
+   "b_part": [
+    "With better memory he stops Mio from falling off the dock due to a sabotaged bike brake, so the knowledge pays off at once.",
+    "The ferry woman is shown watching the island and filing a report to someone unknown, so there is a second player.",
+    "He files a fake police report to keep Tetsu away that night and hides a phone to record Shadow Mio staring blankly, so he builds proof instead of fighting.",
+    "He notices one of his eyes has changed color, a hint of side effects.",
+    "He shows Mio the recording, and she realises Ushio was killed by Shadow Ushio."
+   ],
+   "climax": "Showing Mio the recording as proof that her shadow means to kill her.",
+   "ending": "Mio understands that Ushio was murdered by Shadow Ushio, so the first mystery has an answer and a new fear.",
+   "c_part": null,
+   "next_hook": "Mio decides to act (episode 3 starts with saving Shiori)."
+  },
+  "protagonist": {
+   "who": "Shinpei",
+   "want": "Protect Mio and prove to her that shadows are real.",
+   "obstacle": "Shadows that replace victims, his own death, and having to convince someone who only sees a recording.",
+   "how_the_want_is_shown": "He repeats the day, changing small actions (a fake police report, a hidden phone), so each loop shows what he learned."
+  },
+  "world_rule_exposition": "The second episode adds mechanism by replaying the same events with a new observer: the camera click (a sound) is first heard as atmosphere and then explained as a shadow consuming the body, so a rule is delivered as a payoff of a repeated detail.",
+  "tone": {
+   "comedy_devices": [
+    "the repeated ferry bit is shortened",
+    "dry reactions in quick scenes"
+   ],
+   "dark_or_horror_devices": [
+    "witnessing a murder by someone with a friend's face",
+    "hero's death",
+    "a stalker-like observer on the ferry"
+   ],
+   "shift_technique": "Quiet summer images are held a beat too long, then a tiny sound (a shutter) cuts to a kill; the tone moves on a sound cue."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The camera click at the funeral.",
+    "payoff": "It is explained as the sound of a body turning to dust."
+   },
+   {
+    "setup": "Mio falls off the dock in loop one.",
+    "payoff": "Shinpei stops it in loop two and finds the bike brakes were sabotaged."
+   },
+   {
+    "setup": "Shinpei's fake police report and hidden phone.",
+    "payoff": "The video is used as proof for Mio at the end."
+   },
+   {
+    "setup": "A woman on the ferry who reports to someone.",
+    "payoff": "Marked as unfinished: a hidden organiser behind the shadows."
+   }
+  ],
+  "sound_and_music_notes": "The synopsis states the camera-shutter sound is the shadows' disintegration, so a recurring sound cue is part of the design.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 9,
+   "how_estimated": "Counted from the synopsis (ferry, funeral, house, shrine, dock, the recording scene); no subtitle timing. No subtitle text was found (the kitsunekko folder for this series held only a font attachment), so there is no timing data; scene count is from the synopsis."
+  },
+  "borrowable": [
+   "Reuse the same day with a new piece of knowledge: the second pass is shorter and shows only what changed.",
+   "Pick one sound (a shutter) as the audible sign of the monster so a scene can turn without any picture change.",
+   "Spend the loop on building proof the characters can show to others, not on fights."
+  ]
+ },
+ {
+  "series": "Summer Time Rendering",
+  "year": 2022,
+  "genre_tags": [
+   "mystery",
+   "horror",
+   "time loop",
+   "island thriller",
+   "romance"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Summer_Time_Rendering_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Drifting Ashore",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the synopsis; the episode begins with Mio deciding that they should save Shiori."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Mio decides they should save Shiori, so the goal changes from surviving to rescuing.",
+    "At Shiori's home Shinpei finds piles of dust that prove her parents were killed after the funeral, and that the Shiori at the funeral was a shadow, so Shiori had died earlier.",
+    "He tries to trace the ferry woman and fails, so the second player stays hidden.",
+    "Because Tetsu was kept away by the fake report, he is alive, so Shiori's disappearance is properly investigated and a detective is called in from the mainland."
+   ],
+   "midpoint_turn": "Tetsu gives Shinpei Ushio's phone, which she had left with him the day before she died, insisting Shinpei will know why; the dead girl's last message becomes the new mystery.",
+   "b_part": [
+    "Needing more help, Shinpei tells Sou everything, and Sou says that if shadows can be photographed they have bodies and can be killed, so there is a method.",
+    "Mio suggests asking the shrine priest Hiruko, but Shinpei delays since the shrine was where he died, so fear sets the schedule.",
+    "Mio gives him Ushio's necklace again and the festival day arrives, so a loop is marked by a repeated gift.",
+    "A comic beat: Shinpei realizes Sou has a crush on Mio, they have a silly confrontation, and Shinpei says he likes Mio only as a sister, which seems to disappoint her.",
+    "He sees what looks like Ushio's ghost and follows her to the beach where she watches the fireworks."
+   ],
+   "climax": "Following the figure of Ushio through the festival to the beach.",
+   "ending": "Ushio's figure watches the fireworks on the beach, so the episode ends on a quiet image and a question.",
+   "c_part": null,
+   "next_hook": "Who or what is the figure of Ushio, and what is on her phone."
+  },
+  "protagonist": {
+   "who": "Shinpei",
+   "want": "Save Shiori and the island from the shadows.",
+   "obstacle": "The dead can no longer be saved (Shiori is already replaced), the priest is at the dangerous shrine, and the hidden ferry woman.",
+   "how_the_want_is_shown": "He goes to the house to check, pursues the ferry woman's trail, then recruits Sou; each step is a trip to a place."
+  },
+  "world_rule_exposition": "Sou proposes a rule by a simple test question (can a shadow be photographed?) which gives the audience a way to read future scenes. Dust piles are the visual evidence of the rule.",
+  "tone": {
+   "comedy_devices": [
+    "love-triangle misunderstanding between the friends",
+    "festival silliness"
+   ],
+   "dark_or_horror_devices": [
+    "dust piles of dead parents",
+    "a replaced child who attended a funeral",
+    "a ghostly figure at the fireworks"
+   ],
+   "shift_technique": "A comedy beat (the crush) and a festival sit directly between a murder scene and a ghost image, so warmth is used as the contrast for the final unease."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The fake police report from episode 2 keeps Tetsu away.",
+    "payoff": "Tetsu lives and can start a real investigation."
+   },
+   {
+    "setup": "Ushio left her phone with Tetsu.",
+    "payoff": "Handing it to Shinpei opens a new line of mystery."
+   },
+   {
+    "setup": "Mio gives him the necklace in loop one.",
+    "payoff": "She gives it again in this loop as a sign the cycle repeats."
+   },
+   {
+    "setup": "Shinpei puts off the shrine visit.",
+    "payoff": "The delay places him at the festival where he sees the ghost."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 10,
+   "how_estimated": "Counted from the synopsis (Shiori's house, ferry trace, police, Sou, festival comedy, beach); no subtitle timing. No subtitle text was found (the kitsunekko folder for this series held only a font attachment), so there is no timing data; scene count is from the synopsis."
+  },
+  "borrowable": [
+   "After a high-intensity episode, use the next one to show consequences of the previous loop's small choices (a fake report keeps a man alive).",
+   "Slip a romantic-comedy misunderstanding into a horror run for one beat, then cut to a ghostly image for the ending contrast.",
+   "Give each loop a repeated object (the necklace) so the audience feels time without a recap."
+  ]
+ },
+ {
+  "series": "Odd Taxi",
+  "year": 2021,
+  "genre_tags": [
+   "mystery",
+   "dark comedy",
+   "slice of life",
+   "crime",
+   "dialogue-driven"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FODDTAXI+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "The Eccentric Driver",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No spoken cold open: the file shows about 1:53 without dialogue, then the title card lands inside a radio comedy segment at 2:23. The first minutes seem to be the opening song and visuals, but the subtitles cannot confirm that."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A radio comedy duo reads a rude fan letter and then a news item about a missing high-school girl, so the show states the case and the comic world on the same car radio.",
+    "The radio plays a debut song for a long stretch with no dialogue (about 78 s), so the viewer settles into the cab with the driver, Odokawa.",
+    "A passenger chases viral posts and asks him to take a selfie; the driver answers every line flatly, so the comedy of the ride is that he is rude and honest.",
+    "Police stop the cab and ask about someone, and Odokawa's passenger sees that the policeman and he know each other, so a hidden connection is planted."
+   ],
+   "midpoint_turn": "Around the middle, the radio reports the girl was seen entering a taxi and we cut to Odokawa at home speaking to someone we do not see; the comedy mood turns to suspicion.",
+   "b_part": [
+    "At the clinic his friend the doctor jokes about rakugo cassettes, the generation gap and marriage, then prescribes stronger medicine, so we learn the driver cannot sleep.",
+    "A police officer in the cab seizes the dash-cam data and hints at an armed wanted man, so the case reaches Odokawa.",
+    "At the bar the regulars gossip that police suspect Odokawa and that neighbours heard him talking to someone though he lives alone, so the audience can pick up the clue.",
+    "A call from the clinic says 6,000 pills are missing, so a second plot begins."
+   ],
+   "climax": "The call that thousands of psychotropic pills have disappeared from the clinic.",
+   "ending": "The last fare is a young nurse who recognises him, and he ends with a flat line that repeats the earlier generation-gap joke.",
+   "c_part": "A short next-time preview of about 15 s that is itself a taxi small-talk gag (a passenger asking if drivers meet many women).",
+   "next_hook": "Missing pills, a missing girl, a police seizure and the nurse passenger carry into episode 2."
+  },
+  "protagonist": {
+   "who": "Odokawa, a middle-aged taxi driver",
+   "want": "Get through the night shift and keep his private life private; secondarily to avoid being tied to the missing girl.",
+   "obstacle": "A police seizure, gangster interest, gossip among his few friends and his own insomnia.",
+   "how_the_want_is_shown": "He answers every personal question with the shortest reply, tells passengers to turn off the radio and is always back in the driver's seat."
+  },
+  "world_rule_exposition": "Nothing is explained to the audience: information arrives as passenger chatter, radio items and bar gossip, so the viewer assembles the case. The one procedural rule, how long a dash cam keeps footage, is given as two quick lines from a police officer, who then reveals it matters.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan duo banter",
+    "long comic tangents (viral posts, rakugo, a rock singer's name)",
+    "callback lines",
+    "tiny misunderstandings repeated"
+   ],
+   "dark_or_horror_devices": [
+    "missing-girl news read between jokes",
+    "neighbours hearing a voice in an empty flat",
+    "police taking footage with a veiled threat",
+    "drug theft"
+   ],
+   "shift_technique": "The same radio voice that does a joke reads the news item, so the cut from comic to dark is made by a change of topic, not a change of music; the tone stays flat while the content changes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He tells the viral-seeking passenger not to forget anything in the cab.",
+    "payoff": "About a minute later the passenger comes back for his phone, and reports the selfie went viral."
+   },
+   {
+    "setup": "The radio announces the missing girl.",
+    "payoff": "Police later seize the dash cam, tying the driver to the case."
+   },
+   {
+    "setup": "A generation-gap joke between the driver and the doctor.",
+    "payoff": "The driver repeats the same line with the nurse passenger at the end."
+   },
+   {
+    "setup": "The doctor tells him to find a partner.",
+    "payoff": "The last fare is a young woman who remembers him."
+   }
+  ],
+  "sound_and_music_notes": "A debut single plays over about 78 s of the cab ride and radio, so a diegetic song fills the gap; the radio is the main source of exposition and jokes. Subtitles show a short ending song of about 86 s, then the preview.",
+  "timing": {
+   "first_dialogue_s": 113.6,
+   "song_gaps": [
+    {
+     "start_s": 188.9,
+     "length_s": 78.1
+    },
+    {
+     "start_s": 1329.5,
+     "length_s": 86.2
+    }
+   ],
+   "last_dialogue_s": 1429.3,
+   "n_lines": 338,
+   "lines_per_min": 17.6,
+   "longest_silence_s": 29.5,
+   "scene_count_est": 13,
+   "how_estimated": "Timing from the English .ass file. Lines with sign, title and next-time styles were left out; the last line time includes the short next-time teaser. Scenes estimated as breaks of 8 s or more between subtitle events, then checked against the transcript. The file has no speaker names, so who says what is my reading."
+  },
+  "borrowable": [
+   "Use one in-world device (a radio) for comedy, plot news and a song, so the tone change is made by switching topic, not score.",
+   "Plant a rule of the world as a throwaway instruction (do not forget anything) and pay it off within a minute.",
+   "Make the lead's short replies the comedy engine, so a long conversation can still move fast."
+  ]
+ },
+ {
+  "series": "Odd Taxi",
+  "year": 2021,
+  "genre_tags": [
+   "mystery",
+   "dark comedy",
+   "slice of life",
+   "crime",
+   "dialogue-driven"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FODDTAXI+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "How To Spend a Long Night",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: first speech at about 95 s, after the title card at 90 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A friend learns that Odokawa swapped numbers with the nurse Shirakawa, so the question of love is the episode's first topic.",
+    "A long flashback of their earlier cab ride shows her asking about his sleep, family and past, and Odokawa answering shortly, so we see how they met.",
+    "She says there is someone she likes and shows him a photo, so the viewer wonders who it is."
+   ],
+   "midpoint_turn": "Back in the present the doctor and friend advise him on love, and the plot is parked while the mood goes to a sauna and a quiet check of his support group, so the love subplot becomes a way to learn his past.",
+   "b_part": [
+    "At an idol meet-and-greet the fan Imai waits in line for the band Mystery Kiss, so a new strand appears about the same idol group from episode 1.",
+    "The idol manager takes a call about a dash cam and says he will look for the driver, so the gangster thread reaches the idols.",
+    "Imai rides in Odokawa's cab and is broke, and he asks him for seven lucky numbers for the lottery, so the driver is treated as lucky.",
+    "A radio duo comedian takes the cab with his partner, they argue about talent and quitting, and the manager calls with a solo booking for one of them."
+   ],
+   "climax": "The comedians' quarrel peaks when the manager calls with a solo job for one of them.",
+   "ending": "Odokawa's attention goes toward the next destination and the scene cuts off mid-sentence before the ending song.",
+   "c_part": "Next-time preview of about 15 s with a small comic exchange between the driver and a passenger.",
+   "next_hook": "The idol manager's search for the dash cam and the idea of a solo job feed episode 3."
+  },
+  "protagonist": {
+   "who": "Odokawa",
+   "want": "Keep his night shift calm and avoid feelings for the nurse.",
+   "obstacle": "Friends who push him to flirt, a cab full of other people's problems, and the dash-cam hunt that the viewer hears about but he does not.",
+   "how_the_want_is_shown": "He cuts questions short and drives away, but accepts the nurse's number and asks about her photo."
+  },
+  "world_rule_exposition": "The flashback fills the world in: in a long cab conversation, the nurse asks leading questions (age, family, regrets) and he answers each, so his background is delivered by an interview-like scene instead of narration.",
+  "tone": {
+   "comedy_devices": [
+    "comedy duo bickering",
+    "a lottery-number request",
+    "misreading of love and measuring affection in odd units"
+   ],
+   "dark_or_horror_devices": [
+    "a manager who calls about the dash cam",
+    "quiet talk of lost parents",
+    "idol group conditions (masked members, bad sales)"
+   ],
+   "shift_technique": "Gaps in laughter are left; a joke ends flat and a darker thing (the dash-cam call, a quiet line about family) is placed in the same shot, so tone shift is a silence."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The nurse shows a photo of someone she likes.",
+    "payoff": "Left open at the episode's end but used for the later conversation with friends."
+   },
+   {
+    "setup": "The idol manager takes a call about a dash cam.",
+    "payoff": "Episode 3 shows who is looking for the cab's data and why."
+   },
+   {
+    "setup": "The comics' fan letter about their jokes appears in both episodes.",
+    "payoff": "The pair's argument over talent explodes in the cab."
+   },
+   {
+    "setup": "Imai asks for lucky numbers.",
+    "payoff": "He leaves to buy a ticket with the driver's picks; the result is left for later."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a long flashback sequence with no music data; an ending song of about 73 s starts after 22 min.",
+  "timing": {
+   "first_dialogue_s": 95.0,
+   "song_gaps": [
+    {
+     "start_s": 1342.2,
+     "length_s": 73.5
+    }
+   ],
+   "last_dialogue_s": 1429.9,
+   "n_lines": 411,
+   "lines_per_min": 19.5,
+   "longest_silence_s": 47.7,
+   "scene_count_est": 12,
+   "how_estimated": "Timing from the English .ass file. Lines with sign, title and next-time styles were left out; the last line time includes the short next-time teaser. Scenes estimated as breaks of 8 s or more between subtitle events, then checked against the transcript. The file has no speaker names, so who says what is my reading."
+  },
+  "borrowable": [
+   "Tell a backstory as a cab conversation with one question per line, so the exposition has a push and an answer.",
+   "Run three or four unrelated passenger threads in one night, each with a hook, and let one object (the dash cam) link them.",
+   "Cut the last scene off mid-sentence just before the ending song."
+  ]
+ },
+ {
+  "series": "Odd Taxi",
+  "year": 2021,
+  "genre_tags": [
+   "mystery",
+   "dark comedy",
+   "slice of life",
+   "crime",
+   "dialogue-driven"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FODDTAXI+%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Beware of Borrowed Plumes",
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: first speech at about 93 s, just after the title card at about 91 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A gangster in the back seat asks Odokawa about the dash cam and the missing girl, and says police suspect Odokawa, so the case turns into a direct conversation.",
+    "The gangster explains that his boss wants the girl found, and that a junior called Yano may be behind it, so we get a map of loyalties.",
+    "He asks Odokawa to hide the data and to tell him if anyone comes asking, and Odokawa refuses because he does not trust a criminal."
+   ],
+   "midpoint_turn": "The gangster pulls a gun and tells Odokawa to pull over, but Odokawa turns on the emergency light and provokes him in front of a patrol car; the passenger's threat is turned against him.",
+   "b_part": [
+    "After the police leave, the gangster threatens Odokawa's friends and finds his weak point, the nurse, so they make a deal.",
+    "Odokawa meets the nurse in a park, where they trade jokes about her martial-arts hobby and he drives her to work free of charge, so the plot rests while warmth builds.",
+    "At a diner he and Kakihana talk about love while a TV lunch segment is being shot, and Kakihana boasts about an online contact, so a comedy sequence holds the late middle.",
+    "A call says the doctor, Goriki, has gone missing, so a new problem opens."
+   ],
+   "climax": "The gun scene in the cab, ending with the deal that makes the nurse Odokawa's pressure point.",
+   "ending": "Kakihana meets the online contact and they go to a coffee shop.",
+   "c_part": "Next-time preview of about 15 s, a comic exchange about an interview.",
+   "next_hook": "The doctor Goriki has disappeared; the missing girl case and the gangster deal remain open."
+  },
+  "protagonist": {
+   "who": "Odokawa",
+   "want": "Keep out of the gangster's plan and keep the nurse safe.",
+   "obstacle": "A gun, a gangster who sees his weak point, and a friend who dives into a risky romance.",
+   "how_the_want_is_shown": "He tries the passive answer (refuse), then flips the situation with a physical trick (the emergency light) so a patrol sees the threat."
+  },
+  "world_rule_exposition": "The criminal side is a conversation in the back seat: the gangster lays out who is who (boss, junior, police brothers) like a hurried briefing, and the pressure is real because a gun is in the cab. The info is spoken, but the scene is a negotiation, so it has stakes.",
+  "tone": {
+   "comedy_devices": [
+    "a capoeira tangent",
+    "makeshift-nurse word play",
+    "a TV shoot in the background",
+    "Kakihana's lies on his profile"
+   ],
+   "dark_or_horror_devices": [
+    "a gun in a cab",
+    "threats to friends",
+    "a missing doctor",
+    "a lie that could be a trap"
+   ],
+   "shift_technique": "The tense cab scene is followed by a comic park scene with the same person who was the threat, so the viewer is allowed to relax and then is returned to danger by a phone call."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The gangster says he needs the dash-cam data kept secret.",
+    "payoff": "Odokawa uses the emergency light and the patrol car to break the threat."
+   },
+   {
+    "setup": "The gangster asks which friend is Odokawa's weak point.",
+    "payoff": "He picks the nurse and a deal follows."
+   },
+   {
+    "setup": "Kakihana says he has a young online contact.",
+    "payoff": "The date at the end of the episode."
+   },
+   {
+    "setup": "Odokawa says he will not run the meter for the nurse.",
+    "payoff": "The ride is a free gift, which marks his feeling."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show an ending song of about 72 s after the last scene; no other music data.",
+  "timing": {
+   "first_dialogue_s": 93.5,
+   "song_gaps": [
+    {
+     "start_s": 1344.1,
+     "length_s": 71.6
+    }
+   ],
+   "last_dialogue_s": 1429.9,
+   "n_lines": 361,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 37.6,
+   "scene_count_est": 12,
+   "how_estimated": "Timing from the English .ass file. Lines with sign, title and next-time styles were left out; the last line time includes the short next-time teaser. Scenes estimated as breaks of 8 s or more between subtitle events, then checked against the transcript. The file has no speaker names, so who says what is my reading."
+  },
+  "borrowable": [
+   "Stage a villain's briefing as a hostage-in-a-box scene (a cab) so the exposition is a negotiation with a gun.",
+   "Let the hero win a standoff with a prop that was visible earlier (the emergency light) rather than a speech.",
+   "Follow a tense peak with a pure comedy tangent featuring the same cast, then a short phone call to restore the dread."
+  ]
+ },
+ {
+  "series": "Kyousougiga",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy",
+   "family",
+   "comedy",
+   "mythic",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyousou+Giga%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Kyousougiga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.7,
+  "episode": 1,
+  "title": "A Family's Circumstances and its Background",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 358,
+    "what_it_does": "A long pre-title block of about 6 min with no opening song: a short poetic monologue and a gift scene (the teacher gives his student a weapon) for about 80 s, then a storybook narrator tells how a priest and a rabbit he drew became a family; the narration continues over the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A narrator tells of High Priest Myoue, who left the capital to paint in the mountains, so the story begins as a fable and not as a present-day plot.",
+    "A rabbit he drew falls in love with him, and a Buddha image lends her a body but warns that the love will bring calamity, so the happy family has a built-in cost.",
+    "The opening song plays under continuing narration, so the story does not stop while the title plays; the rabbit becomes human and a family of children grows (a human child and two made from drawings).",
+    "The capital's officials complain about the family and the chief priest orders them to deal with it, so the family decides to move into the Mirror Capital that Myoue made."
+   ],
+   "midpoint_turn": "Around the break the family moves to a mirror-image Kyoto where nobody dies and broken things heal, and the narrator makes the paradise feel wrong, because nothing changes.",
+   "b_part": [
+    "Koto reveals that the Buddha lent her the body only until her love for Myoue was complete, and that her visions of calamity are growing, so love becomes a countdown.",
+    "She and Myoue decide to leave the children and go together, so the parents leave and the children are left with the memory.",
+    "Jump to the present: the grown Yakushimaru, now the head monk with his siblings, skips meetings and leads a bored routine in the mirror city, so we see the cost of the farewell.",
+    "A storm and a light fall into the central shrine, and a girl called Koto and her brothers arrive from the other world looking for her guardian."
+   ],
+   "climax": "The parents' choice to leave their children together, followed by a light in the sky that suggests a return.",
+   "ending": "The visitor Koto, searching for her missing supervisor, asks where she is and is told she has come to the Capital Beyond the Looking-Glass.",
+   "c_part": "About 20 s after the ending song: a short voice-over about visiting a new place and remembering old ones, followed by the next-time preview.",
+   "next_hook": "Next episode follows the younger sister who has just arrived (Koto's own past with her teacher)."
+  },
+  "protagonist": {
+   "who": "Koto the rabbit (past), the grown Yakushimaru (present), and the newcomer Koto at the end",
+   "want": "Past: keep her family together as long as she can. Present: Yakushimaru wants to be free of the role of priest; Koto the newcomer wants to find her supervisor.",
+   "obstacle": "A bargain with a Buddha, officials who hate the family and a perfect city where nothing changes.",
+   "how_the_want_is_shown": "The rabbit chooses to stay human and keeps drawing the children close; the newcomer ends the episode asking strangers where her guardian is."
+  },
+  "world_rule_exposition": "A storybook narrator gives the history of the Mirror Capital and its rules (broken things restore, nobody dies or is born) as a told fable over drawn-style visuals, while the characters comment on the rule's oddness. The world is explained as a gift with a price.",
+  "tone": {
+   "comedy_devices": [
+    "child-like squabbling among siblings",
+    "exaggerated reactions and one-liners",
+    "mock-grand narration"
+   ],
+   "dark_or_horror_devices": [
+    "a bargain that must end in loss",
+    "visions of calamity",
+    "a city where nothing ever changes"
+   ],
+   "shift_technique": "A narrator's calm voice keeps the same storybook register for jokes and for a farewell, so a comic family scene and a parting scene sit in the same tone; the melancholy comes from the frame, not a music cue."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The opening gift scene: a teacher gives his student a weapon and speaks wistfully of a lost summer.",
+    "payoff": "The newcomer's arrival at the end shows the student has come looking for the teacher who vanished."
+   },
+   {
+    "setup": "The Buddha lends the rabbit a body with a condition.",
+    "payoff": "The condition is why Koto and Myoue leave the children."
+   },
+   {
+    "setup": "The mirror city has no change.",
+    "payoff": "The light and storm in the present break the stasis."
+   },
+   {
+    "setup": "Koto the rabbit promises to return.",
+    "payoff": "A girl named Koto appears in the present with a rabbit's red eyes."
+   }
+  ],
+  "sound_and_music_notes": "In the file the narration keeps running during the opening song (about 6:00 to 7:28), so the song works as a bed. An ending song starts at about 23:47. There is no spoken gap larger than 40 s.",
+  "timing": {
+   "first_dialogue_s": 5.3,
+   "song_gaps": [
+    {
+     "start_s": 1418.8,
+     "length_s": 93.1
+    }
+   ],
+   "last_dialogue_s": 1539.3,
+   "n_lines": 363,
+   "lines_per_min": 15.1,
+   "longest_silence_s": 40.1,
+   "scene_count_est": 15,
+   "how_estimated": "Timing from the fan English .ass file of the TV version (karaoke, sign and title styles removed). The file has no speaker names, so who says what is my reading, checked against the Wikipedia synopsis. The last line time includes the next-time preview. Scene count estimated as breaks of 8 s or more between subtitle events."
+  },
+  "borrowable": [
+   "Run the opening song under continuing narration, so the story keeps its momentum during the title.",
+   "Tell the world's rule as a fable with a price (a gift the heroine must give back), so a lore dump has an emotional clock.",
+   "Use a long fable flashback and then a very short present-day coda that shows the consequence."
+  ]
+ },
+ {
+  "series": "Kyousougiga",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy",
+   "family",
+   "comedy",
+   "mythic",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyousou+Giga%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Kyousougiga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.7,
+  "episode": 2,
+  "title": "What Came Was a Little Sister",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 14,
+    "what_it_does": "A 14 s recap line repeating the series' storybook preface (many worlds, the line between man and god blurred, a family's story of love), then the opening song; a standard short avant."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Koto recalls her childhood with her teacher Inari, who leaves her to train at the shrine, so the episode begins in the past.",
+    "He tells her to keep her chin up and count how many times she cries, so she is given a small test.",
+    "The shrine's staff mock the fox's adopted child, so the child is an outsider with a protector who is often away."
+   ],
+   "midpoint_turn": "Around the eyecatch she grows and starts fighting, skipping lessons and training by herself, so the sad child becomes a headstrong one.",
+   "b_part": [
+    "Staff complain about her fights and propose a sabbatical for Inari, so the adult's problem is shown through the child's behaviour.",
+    "In the main sequence she meets the shrine rival who keeps challenging her to duels and loses, so a recurring foil is set.",
+    "A long stretch of about five minutes (13 to 18 min in the file) has almost no dialogue in the main style, a wordless set piece before the night scene.",
+    "At night she finds a black rabbit in the house, follows it to a room with paintings and finds Inari crying in his sleep and calling a name, so she decides to keep it secret."
+   ],
+   "climax": "Seeing her teacher weep in his sleep over the rabbit's name.",
+   "ending": "Back in the present the Mirror Capital's three siblings meet, one sibling notes the girl has the same name and red eyes, and they swear an oath; the oldest ends with a voice-over about not crying when the parents left.",
+   "c_part": "About 18 s after the song, a monologue by the eldest sibling, then the next-time preview.",
+   "next_hook": "A girl with the same name and eyes as the missing mother has arrived, so the siblings see her as a clue (next: the eldest brother's turn)."
+  },
+  "protagonist": {
+   "who": "Koto the child and later the newcomer in the Mirror Capital",
+   "want": "Be strong enough to find her teacher's secret and not cry.",
+   "obstacle": "Staff who despise her as an adopted stray, an absent guardian and her own temper.",
+   "how_the_want_is_shown": "She punches and kicks in training, runs off, chases a black rabbit at night, and counts her tears when told to."
+  },
+  "world_rule_exposition": "The shrine's structure (the special division, the chief priest, supervisors and rivals) is learned through gossip and a duel: bureaucratic exposition is staged as quarrel and pecking order so characters supply the lore.",
+  "tone": {
+   "comedy_devices": [
+    "rival who always loses",
+    "quick fights",
+    "teacher's mask",
+    "name-based comedy"
+   ],
+   "dark_or_horror_devices": [
+    "a protector who weeps in his sleep",
+    "a bargain's long shadow",
+    "an orphan's insecurity"
+   ],
+   "shift_technique": "A childhood training montage with jokes is cut by a quiet night scene with no jokes; the single secret turns the whole flashback."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The teacher tells her to count her tears.",
+    "payoff": "She sees him crying and chooses to keep his secret."
+   },
+   {
+    "setup": "The black rabbit in the house.",
+    "payoff": "It leads to paintings of the Mirror Capital and the missing mother in rabbit form."
+   },
+   {
+    "setup": "The recap of the storybook preface at the start.",
+    "payoff": "The ending sibling oath restates it from inside the family."
+   },
+   {
+    "setup": "Staff mock the adopted child.",
+    "payoff": "The rival repeats the same label later, so she accepts it."
+   }
+  ],
+  "sound_and_music_notes": "The opening song runs from about 17.5 s to 107 s, right after the preface. An ending song starts at about 23:46. A silent stretch inside the main body (about 14:59 to 16:25) is a non-dialogue gap whose content I cannot read from the file.",
+  "timing": {
+   "first_dialogue_s": 1.6,
+   "song_gaps": [
+    {
+     "start_s": 14.4,
+     "length_s": 109.0
+    },
+    {
+     "start_s": 899.9,
+     "length_s": 86.8
+    },
+    {
+     "start_s": 1416.1,
+     "length_s": 96.9
+    }
+   ],
+   "last_dialogue_s": 1538.1,
+   "n_lines": 309,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 50.5,
+   "scene_count_est": 16,
+   "how_estimated": "Timing from the fan English .ass file of the TV version (karaoke, sign and title styles removed). The file has no speaker names, so who says what is my reading, checked against the Wikipedia synopsis. The last line time includes the next-time preview. Scene count estimated as breaks of 8 s or more between subtitle events. The middle gap of 87 s is not a song as far as the file shows; it is probably a wordless sequence."
+  },
+  "borrowable": [
+   "Open with a 14 s recap line then go straight to the song, so every episode begins in the same ritual.",
+   "Tell present events through a child-memory flashback, ending the flashback with a secret that changes how the present is read.",
+   "Place a long wordless set piece mid-episode so the dialogue-heavy halves feel lighter."
+  ]
+ },
+ {
+  "series": "Kyousougiga",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy",
+   "family",
+   "comedy",
+   "mythic",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKyousou+Giga%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=List_of_Kyousougiga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.7,
+  "episode": 3,
+  "title": "The Eldest and his Happy Science Team",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 14,
+    "what_it_does": "The same 14 s storybook preface as the other episodes, then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The three siblings hold a meeting and make new rules, so the first scene shows who runs the city.",
+    "Bickering shows the triumvirate is a farce and one sibling makes every decision, so the viewer sees a family under the title.",
+    "Koto and her companions tour the shrine's laboratory, where a professor's lost doll sparks a quarrel, so the science team is introduced through a comic conflict."
+   ],
+   "midpoint_turn": "Koto meets the chief priest and the siblings, who say she is their first visitor and that they all want to see the outside, so the setting's shared wish is stated.",
+   "b_part": [
+    "The eldest sibling, Kurama, tells his past: he wanted to see the capital's humans and was told it was forbidden, so the idea of leaving gets a face.",
+    "The professor Shouko loses the remote control of her giant robot, so a search plot starts that the audience can follow without lore.",
+    "Her team uses a GPS tracker they had warned her about, so the controller is found at a diner.",
+    "Shouko, drunk from a celebration, announces they will reach the outside world, and then finds three moons, so the end is a comic image."
+   ],
+   "climax": "The GPS tracker leading to the lost controller at the diner.",
+   "ending": "Kurama and a colleague discuss the Shrine's research and the chance that the girl is their parent's relative, and he says he has had enough of babysitting.",
+   "c_part": "About 18 s after the song, a comic line about a precious object that someone has destroyed, then the next-time preview.",
+   "next_hook": "The oldest siblings' wish to go outside; next episode follows the eldest daughter."
+  },
+  "protagonist": {
+   "who": "Kurama (the eldest) with Koto as the visitor",
+   "want": "Kurama wants to leave the Mirror Capital and prove his worth in the outside world; Shouko wants her controller back.",
+   "obstacle": "The father's rule against leaving, the chief priest's authority, and Shouko's carelessness.",
+   "how_the_want_is_shown": "Kurama's wish is spoken in a flashback and a conversation; Shouko's is a physical search across the city with a team."
+  },
+  "world_rule_exposition": "The city's government (the triumvirate and the shrine) is delivered in a tour and a meeting; the visitor gets a briefing from characters who disagree with each other, and the rule 'nobody leaves' is stated by those who want to break it.",
+  "tone": {
+   "comedy_devices": [
+    "a lost robot controller",
+    "a drunk scientist with a lisp",
+    "a doll quarrel",
+    "hero-style chants"
+   ],
+   "dark_or_horror_devices": [
+    "a wish to see the outside while trapped",
+    "the three-moon image",
+    "references to parents who left"
+   ],
+   "shift_technique": "A comic search plot fills the second half, then the last scene returns to the siblings' quiet wish for the outside world, so a light mystery is the shell and the sad wish is the core."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "An aide warns the professor to put a GPS tracker on her controller; she brushes it off.",
+    "payoff": "The GPS later gives left-turn directions to the diner where it is found."
+   },
+   {
+    "setup": "The eldest sibling says he wants to see the outside world.",
+    "payoff": "The drunk professor announces the outside in the finale as a joke."
+   },
+   {
+    "setup": "A doll is taken out of its box and nearly broken.",
+    "payoff": "It sets the professor's quick temper that makes the lost controller funny."
+   },
+   {
+    "setup": "Koto says she is looking for a black rabbit.",
+    "payoff": "Kurama quietly notes that the girl's eyes are like his mother's."
+   }
+  ],
+  "sound_and_music_notes": "The opening song runs from about 17.5 s to 107 s after a 14 s preface; an ending song starts at about 23:46. The file shows a long run of comic dialogue between and no insert-song data.",
+  "timing": {
+   "first_dialogue_s": 1.6,
+   "song_gaps": [
+    {
+     "start_s": 14.5,
+     "length_s": 99.7
+    },
+    {
+     "start_s": 1418.0,
+     "length_s": 94.3
+    }
+   ],
+   "last_dialogue_s": 1537.9,
+   "n_lines": 346,
+   "lines_per_min": 15.5,
+   "longest_silence_s": 50.6,
+   "scene_count_est": 14,
+   "how_estimated": "Timing from the fan English .ass file of the TV version (karaoke, sign and title styles removed). The file has no speaker names, so who says what is my reading, checked against the Wikipedia synopsis. The last line time includes the next-time preview. Scene count estimated as breaks of 8 s or more between subtitle events."
+  },
+  "borrowable": [
+   "Plant a small gadget warning early (the GPS) and pay it off as a mid-episode rescue, so a comic chase has a payoff that is also a character beat.",
+   "Introduce a cast with a meeting scene where they argue, so the relationships are shown before the lore.",
+   "Make the comic B-plot carry the exposition (a lab, a quirky professor) and cut back to the real wish in the last two minutes."
+  ]
+ }
+]

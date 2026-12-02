@@ -1,100 +1,77 @@
-/* title.c - SC07-SC13 MAIN TITLE "Doomtastic Times" (50.0 s; picture cut to
- * the theme master, mixed in by the episode cut). Crane over HaHaland; the
- * logo drops; the cast pops in one per beat (Mascotty already there, still);
- * the brick wipe and split; the drop at the gate; hellify (no child in those
- * shots) and the puff demon in the corridor; three candles; BOING; the split
- * logo; the roller over the drip, which bleeds back; 13 f of silence; beep. */
-#include "act4_common.h"
-#include "fp.h"
-#define SHOTS(X) X(main, 50.0)
+/* title.c - MAIN TITLE "Huggle Up!" (1:38.0 = 2,940 frames; song: pilot_proof/song/huggle_up.py).
+ *
+ * 180 BPM: a beat is 10 frames, a bar is 40. Every cut and every hit below sits on that grid.
+ *   intro 0 | verse 320 | pre-chorus 960 | chorus 1280 | THE HUGGLE 1920, and again 2160 | turnaround 2400 |
+ *   ending bridge 2480 | end pose 2800      (the F_* constants in title_kit.h; one file per section)
+ * The board, the lyric and the reasons are in docs/show/INTRO_REDO.md.
+ *
+ * Acting rules (rig.h): anticipation before a move, squash on a landing, overshoot and settle after;
+ * ears, tails and props follow through by themselves; feet stay planted; shadows stay on the ground.
+ * Standards: no child in a frame with the truth (red) in it; a hug toward a child is a plain hug
+ * the child may decline (Pip salutes instead); white flashes 3 frames at most, at a reduced level.
+ */
+#include "title_kit.h"
+#define SHOTS(X) X(main, 98.0)
 #include "scene_tl.h"
-#define BT (60.0f / 150.0f)
-static const char *LOGO = "BOREagotchi TIME!";
-static void pastel_sky(void) { static const uint8_t c[] = { PAL_PAINT(PAINT_SKY, 2), PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) }; tk_vgrad(0, 0, TW, TH, c, 3); }
-static void logo(float ta, float t0, int y, int hell) {
-    int n = (int)strlen(LOGO), w = n * 12;
-    for (int i = 0; i < n; i++) {
-        float at = t0 + i * 0.1f; if (ta < at) continue;
-        float d = seg(ta, at, at + 0.15f), sq = ta < at + 0.25f && ta >= at + 0.15f ? 2 : 0;
-        char ch[2] = { LOGO[i], 0 };
-        int x = (TW - w) / 2 + i * 12 - sq / 2, yy = (int)lerp(-30, y, d);
-        tk_text_outline(x, yy, ch, hell ? PAL_UI_RED : PAL_PAINT(PAINT_BUBBLEGUM, 1), PAL_PAINT(PAINT_MAGENTA, 0), 2);
-    }
-    if (ta >= t0 + 1.8f) tk_caption(y + 22, "in HELLVILE PARK...", hell ? PAL_PAINT(PAINT_CHERRY, 2) : PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE, 1);
-}
-static void popin(float ta) {   /* MT-2: the cast pops in, one per beat, with CUTE name plates */
-    static const char *N[11] = { "SUNNY", "THE PET", "MAYOR GIGGS", "NANA", "PIP & MR. FLOPS", "FATHER FUZZ", "DR. BLOOM", "STEAMY", "HATTIE", "BONEJANGLES", "RIVET" };
-    int k = (int)((ta - 6.0f) / (2 * BT)); if (k > 10) k = 10;
-    float a = (ta - 6.0f) - k * 2 * BT; float pop = 1 + 0.25f * expf(-a * 12) * sinf(a * 30);
-    pastel_sky(); wd_cam(0, -14, 3.2f * pop);
-    wd_rect(-200, 4, 400, 100, PAL_RAMP(RAMP_GRASS, 5), 0);
-    /* Mascotty in the verse shot, perfectly still, never named */
-    wd_rect(30, -8, 8, 12, PAL_PAINT(PAINT_SKY, 1), INK); wd_blob_ol(34, -14, 6, 6, 0, PAL_WHITE, INK, 0); wd_blob_ol(31.5f, -24, 1.6f, 5, 0, PAL_WHITE, INK, 0); wd_blob_ol(36.5f, -24, 1.6f, 5, 0, PAL_WHITE, INK, 0);
-    float t30 = ta * 30;
-    switch (k) {
-    case 0: { Sunny u; sunny_default(&u, 0, 4, 0.9f, t30); sunny_draw(&u); break; }
-    case 1: pet_draw(0, 0, 2.0f, t30, 0, 0); break;
-    case 2: { Mayor m; mayor_default(&m, 0, 6, 0.9f, t30); m.expr = MX_HAPPY; m.armL = m.armR = 2.6f; m.fan = 1; mayor_draw(&m); break; }
-    case 3: { Nana nn; nana_default(&nn, 0, 4, 1.0f, t30); nn.armR = 2.4f; nana_draw(&nn); break; }
-    case 4: { Critter c = cast_pip(0, 4, t30); c.s = 1.0f; c.armR = 2.9f; critter_draw(&c); break; }
-    case 5: { Critter c = cast_fuzz(0, 4, t30); c.armL = c.armR = 2.8f; critter_draw(&c); break; }
-    case 6: { Critter c = cast_bloom(0, 4, t30); c.armR = 2.0f; critter_draw(&c); break; }
-    case 7: { Critter c = cast_bloom(0, 4, t30); c.fur = c.furd = PAL_PAINT(PAINT_MINT, 1); c.extras = 0; c.outfit = PAL_PAINT(PAINT_SKY, 2); critter_draw(&c); break; }
-    case 8: { Critter c = cast_fuzz(0, 4, t30); c.fur = PAL_PAINT(PAINT_ROSE, 2); c.furd = PAL_PAINT(PAINT_ROSE, 1); c.extras = 0; c.outfit = PAL_PAINT(PAINT_GRAPE, 2); c.armR = 1.6f; critter_draw(&c); break; }
-    case 9: { Bones b; bones_default(&b, 0, 4, 0.7f, t30); b.hitL = fabsf(sinf(ta * 8)); b.hitR = 1 - b.hitL; bones_draw(&b); break; }
-    default: wd_rect(-8, -24, 16, 18, PAL_RAMP(RAMP_STEEL, 2), INK); wd_rect(-6, -18, 12, 3, PAL_PAINT(PAINT_NAVY, 0), 0); for (int s = 0; s < 6; s++) { uint32_t h = tk_hash(s + (int)(ta * 20)); tk_px((int)wd_sx(8) + h % 12, (int)wd_sy(-8) + (h >> 8) % 10, PAL_PAINT(PAINT_LEMON, 2)); } break;   /* a welding mask and sparks */
-    }
-    const char *nm = N[k]; int w = tk_text_w(nm, 1); tk_rect((TW - w) / 2 - 4, 130, w + 8, 13, PAL_UI_PINK); tk_frame((TW - w) / 2 - 4, 130, w + 8, 13, PAL_UI_PINK_D); tk_text((TW - w) / 2, 132, nm, PAL_WHITE, 1);
-}
+
+#include "title_1_intro.h"
+#include "title_2_verse.h"
+#include "title_3_pre.h"
+#include "title_4_chorus.h"
+#include "title_5_huggle.h"
+#include "title_6_bridge.h"
+#include "title_7_end.h"
+
+/* ============================================================== timeline */
+typedef void (*ShotFn)(float t, float len);
+typedef struct { int f0; ShotFn fn; } Shot;
+static const Shot CUT[] = {
+    { 0, s_wall }, { 80, s_mayor_sun }, { 160, s_land }, { 240, s_logo },
+    { 320, s_plaza }, { 380, s_fountain }, { 400, s_candy }, { 450, s_mascotty }, { 480, s_nana }, { 520, s_hugs },
+    { 560, s_paint }, { 610, s_balloon }, { 640, s_bus }, { 700, s_hello }, { 720, s_muffin }, { 800, s_egg_gift },
+    { 880, s_lean_in }, { 920, s_egg_knock },
+    { 960, s_knock_wall }, { 1000, s_nobody }, { 1040, s_knock_gate }, { 1080, s_weather },
+    { 1120, s_knock_egg }, { 1130, s_knock_egg }, { 1140, s_knock_egg }, { 1150, s_knock_egg }, { 1160, s_split_listen },
+    { 1200, s_oh_wait }, { 1210, s_oh_wait }, { 1220, s_oh_wait }, { 1230, s_oh_wait }, { 1240, s_crack },
+    { 1280, s_hatch }, { 1320, s_feed }, { 1330, s_feed }, { 1340, s_feed }, { 1360, s_run }, { 1400, s_two_halves },
+    { 1440, s_smile }, { 1450, s_smile }, { 1460, s_smile }, { 1475, s_corridor }, { 1520, s_lovely }, { 1560, s_peek },
+    { 1600, s_toy }, { 1640, s_clean }, { 1650, s_clean }, { 1660, s_clean }, { 1680, s_bubbles }, { 1720, s_bite },
+    { 1760, s_dusk }, { 1800, s_out }, { 1840, s_sleeves }, { 1880, s_arms },
+    { F_HUG, s_hug1 }, { F_HUG + 30, s_hug2 }, { F_HUG + 60, s_hug3 }, { F_HUG + 90, s_hug4 }, { F_HUG + 120, s_hug5 }, { F_HUG + 150, s_hug6 }, { F_HUG + 180, s_hug7 }, { F_HUG + 210, s_hug8 },
+    { F_HUG2, s_hugpair }, { F_HUG2 + 30, s_hugpair }, { F_HUG2 + 60, s_hugpair }, { F_HUG2 + 90, s_hugpair }, { F_HUG2 + 120, s_hug13 }, { F_HUG2 + 150, s_hug14 }, { F_HUG2 + 180, s_hug15 }, { F_HUG2 + 210, s_hug16 },
+    { F_TURN, s_brick },
+    { F_BRIDGE, s_alone }, { F_BRIDGE + 80, s_answer }, { F_BRIDGE + 160, s_place }, { F_BRIDGE + 200, s_table },
+    { F_FLASH, s_flash }, { F_FLASH + 10, s_flash }, { F_FLASH + 20, s_flash }, { F_FLASH + 30, s_flash }, { F_FLASH + 40, s_flash }, { F_FLASH + 50, s_flash }, { F_FLASH + 60, s_flash }, { F_FLASH + 70, s_flash },
+    { F_END, s_jump }, { F_POSE, s_pose },
+    { F_TOTAL, NULL },
+};
+#define NCUT ((int)(sizeof CUT / sizeof CUT[0]) - 1)
 void scene_main(int f, int n) {
-    float ta = f / 30.0f; (void)n;
-    if (ta < 6.0f) {   /* MT-1: the crane up over pastel HaHaland; the logo DROPs */
-        pastel_sky(); wd_cam(0, lerp(10, -30, seg(ta, 0, 6)), 1.0f);
-        wd_rect(-300, 0, 600, 100, PAL_RAMP(RAMP_GRASS, 5), 0);
-        for (int i = 0; i < 7; i++) fair_stall(-150 + i * 50, 40, i & 1 ? PAL_PAINT(PAINT_ROSE, 2) : PAL_PAINT(PAINT_MINT, 2), NULL, 0);
-        if (ta < 0.1f) tk_post_flash(PAL_WHITE, 6);
-        logo(ta, 1.4f, 40, 0); return;
-    }
-    if (ta < 19.0f) { popin(ta); return; }
-    if (ta < 26.0f) {   /* MT-2 end / MT-3: the Wall; the brick wipe and the mirrored split; two knocks */
-        float u = seg(ta, 19, 21);
-        wd_cam(0, -30, 1.6f); set_sky_dawn(ta * 30, 0.25f); set_wall(ta * 30);
-        if (ta >= 21) { for (int y = 0; y < TH; y++) for (int x = TW / 2; x < TW; x++) tk_fb[y][x] = (x + y) & 1 ? PAL_PAINT(PAINT_JET, 2) : PAL_PAINT(PAINT_CHERRY, 0);
-            tk_rect(TW / 2 - 3, 0, 6, TH, PAL_PAINT(PAINT_SILVER, 1));
-            float run = seg(ta, 21.5f, 24.4f); int lx = (int)lerp(10, 100, run), rx = TW - 1 - lx;
-            tk_circle(lx, 110, 8, PAL_PAINT(PAINT_BUBBLEGUM, 1)); tk_circle(rx, 110, 8, PAL_PAINT(PAINT_JET, 1));   /* silhouettes only on the Hellvile side */
-            if ((ta >= 24.5f && ta < 24.7f) || (ta >= 25.3f && ta < 25.5f)) tk_post_shake(2, 0); }
-        (void)u; return;
-    }
-    if (ta < 28.0f) {   /* MT-4: the drop: record scratch, near silence, the gate */
-        tk_clear(PAL_PAINT(PAINT_NAVY, 0)); wd_cam(0, -30, 2.4f);
-        wd_rect(-14, -60, 28, 60, PAL_PAINT(PAINT_CHARCOAL, 1), INK);
-        for (int k = 0; k < 7; k++) wd_blob_ol(-6 + (k % 2) * 12, -54 + k * 7, 2, 2.4f, 0, PAL_UI_GOLD, INK, 0);
-        wd_rect(-5, -26, 10, 7, PAL_PAINT(PAINT_JET, 2), PAL_GRAY);
-        tk_caption(20, "KEEP OUT. FOREVER.", PAL_WHITE, PAL_PAINT(PAINT_CHERRY, 0), 1); return;
-    }
-    if (ta < 41.0f) {   /* MT-5: chorus; hellify rots in; first-person corridor, a puff demon; the burst on "side!" */
-        float burst = 34.5f;
-        tk_clear(PAL_PAINT(PAINT_GRAPE, 0)); for (int k = 0; k < 8; k++) { int w = 240 - k * 26; tk_frame((TW - w) / 2, (TH - w * 2 / 3) / 2, w, w * 2 / 3, PAL_PAINT(PAINT_GRAPE, 1 + (k & 1))); }
-        wd_cam(0, 0, 1); float sz = lerp(1.0f, 7.0f, seg(ta, 28, burst));
-        if (ta < burst) puff_demon(0, 0, sz, ta * 30, 1);
-        else { if (ta < burst + 1.0f) tk_gibs(TW / 2, TH / 2, (int)((ta - burst) * 30), 7); if (ta < burst + 0.8f) fp_lens_blood((int)((ta - burst) * 30), 3); if (ta >= burst + 0.2f && ta < burst + 0.5f) tk_text(150, 30, "tink", PAL_WHITE, 1); }
-        for (int c = 0; c < 3; c++) { float out = 37.0f + c * 2 * BT; int x = 40 + c * 80; tk_rect(x - 2, 140, 4, 12, PAL_PAINT(PAINT_BONE, 2)); if (ta < out) tk_circle(x, 136, 2, PAL_PAINT(PAINT_LEMON, 2)); }
-        tk_post_hellify((int)(16 * seg(ta, 28.0f, 28.7f) * (ta < burst ? 1 : 0)));
-        if (ta >= 39.6f) { int b = ta < 39.67f ? 4 : 0; tk_ellipse(TW / 2, 60 - b, 40, 30, PAL_PAINT(PAINT_JET, 2)); tk_text(150, 20, "BOING", PAL_WHITE, 1); }
-        return;
-    }
-    if (ta < 47.0f) {   /* MT-6: split at the Wall; halves meet on the logo; the roller paints over the drip; it bleeds back */
-        for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++) tk_fb[y][x] = x < TW / 2 ? PAL_RAMP(RAMP_PASTEL_PINK, 6) : PAL_PAINT(PAINT_CHERRY, 0);
-        logo(41.0f + 3, 41.0f, 50, 0);
-        for (int y = 46; y < 70; y++) for (int x = TW / 2; x < TW; x++) if (tk_fb[y][x] == PAL_PAINT(PAINT_BUBBLEGUM, 1)) tk_fb[y][x] = PAL_UI_RED;
-        float drip = seg(ta, 41.5f, 42.5f) * 30, roll = seg(ta, 41.5f + 15 / 30.0f, 43.5f), back = seg(ta, 45.6f, 46.8f);
-        int dx = 150; if (roll < 1 || back > 0) tk_rect(dx, 68, 3, (int)(roll < 1 ? drip * (1 - roll) : back * 26), PAL_UI_RED);
-        if (roll > 0 && roll < 1) { int rx = (int)lerp(20, 220, roll); tk_rect(rx - 4, 50, 8, 26, PAL_PAINT(PAINT_BUBBLEGUM, 1)); tk_line(rx, 76, rx + 6, 100, PAL_PAINT(PAINT_HONEY, 1)); }
-        return;
-    }
-    tk_clear(PAL_PAINT(PAINT_JET, 2));   /* MT-7: 13 f of silence, then the smallest bubble in the show */
-    if (ta >= 47.5f) { bubble_side = 1; bubble("beep.", 5, 100, 80); bubble_side = 0; }
+    (void)n; int i = 0;
+    while (i + 1 < NCUT && f >= CUT[i + 1].f0) i++;
+    if (f >= CUT[NCUT].f0) { tk_clear(PAL_PAINT(PAINT_JET, 2)); return; }
+    G0 = (float)CUT[i].f0; rig_shadow = 0; bubble_side = 0;
+    CUT[i].fn((float)(f - CUT[i].f0), (float)(CUT[i + 1].f0 - CUT[i].f0));
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
-void tk_music(void) { line_at("mt7_pet_01", 47.5); }
+/* The song is mixed in by assemble_title.sh. These are only the picture's own sounds, each on its frame. */
+void tk_music(void) {
+    static const struct { int f, sfx; float vol; } FX[] = {
+        { 0, SFX_POP, 0.5f }, { 0, SFX_THUD, 0.5f },                                  /* the crack */
+        { 388, SFX_SPARKLE, 0.25f }, { 398, SFX_SPARKLE, 0.25f },                    /* the fountain, late */
+        { 579, SFX_SQUEAK, 0.4f }, { 628, SFX_POP, 0.3f },                           /* the roller, the balloon */
+        { 648, SFX_WHOOSH, 0.35f }, { 676, SFX_BOING, 0.45f },                       /* the bus, the suitcase */
+        { 754, SFX_THUD, 0.3f }, { 766, SFX_BLIP, 0.35f },                           /* the crunch, the x-ray */
+        { 940, SFX_THUD, 0.5f },
+        { 960, SFX_THUD, 0.55f }, { 970, SFX_THUD, 0.55f }, { 1040, SFX_THUD, 0.55f }, { 1050, SFX_THUD, 0.55f },
+        { 1090, SFX_WHOOSH, 0.35f }, { 1120, SFX_THUD, 0.4f }, { 1130, SFX_THUD, 0.45f }, { 1140, SFX_THUD, 0.5f }, { 1150, SFX_THUD, 0.55f },
+        { 1280, SFX_POP, 0.6f }, { 1280, SFX_SPARKLE, 0.4f }, { 1310, SFX_BEEP, 0.5f },
+        { 1326, SFX_POP, 0.4f }, { 1480, SFX_SPLAT, 0.55f }, { 1500, SFX_THUD, 0.6f }, { 1500, SFX_POP, 0.5f }, { 1510, SFX_SPARKLE, 0.3f },
+        { 1700, SFX_POP, 0.45f }, { 1710, SFX_POP, 0.45f }, { 1720, SFX_POP, 0.45f }, { 1750, SFX_THUD, 0.5f }, { 1756, SFX_POP, 0.35f },
+        { 1800, SFX_WHOOSH, 0.2f }, { 1810, SFX_WHOOSH, 0.2f }, { 1820, SFX_WHOOSH, 0.2f }, { 1830, SFX_WHOOSH, 0.2f },
+        { F_HUG + 20, SFX_SPARKLE, 0.3f }, { F_HUG + 158, SFX_BEEP, 0.45f }, { F_HUG + 220, SFX_SPARKLE, 0.3f },
+        { F_HUG2 + 158, SFX_BEEP, 0.45f }, { F_HUG2 + 160, SFX_BLIP, 0.3f }, { F_HUG2 + 217, SFX_SPARKLE, 0.3f },
+        { F_POSE, SFX_THUD, 0.6f }, { F_POSE + 22, SFX_SQUEAK, 0.4f }, { F_POSE + 50, SFX_BLIP, 0.35f },
+    };
+    for (unsigned i = 0; i < sizeof FX / sizeof FX[0]; i++) tk_sfx(FX[i].f / 30.0, FX[i].sfx, FX[i].vol);
+}

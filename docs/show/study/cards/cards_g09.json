@@ -1,0 +1,1265 @@
+[
+ {
+  "series": "Puella Magi Madoka Magica",
+  "episode": 1,
+  "title": "I Met Her in a Dream... or Something",
+  "year": 2011,
+  "genre_tags": [
+   "magical girl",
+   "dark fantasy",
+   "school",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Madoka%20Magica/%5BExiled-Destiny%5D%20Puella%20Magi%20Madoka%20Magica%2001-12%20%28R1-SRT%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 178,
+    "what_it_does": "A wordless-feeling dream: a wrecked city, a girl fighting alone, a white creature offering a deal, then Madoka wakes. It promises a dark story and plants the face of the girl who will show up at school, before any normal life is shown."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Madoka wakes from the dream into a sunny family breakfast, therefore the dread is covered by comedy and the family becomes what she stands to lose.",
+    "Her mother, a high-powered career woman, coaches a friend about love with the egg-frying lesson at school, therefore we get the show's tone of cute talk and a role model of competence.",
+    "A letter from a boy to a friend and gossip about a crush show the ordinary teen life, therefore the stakes of 'normal' are set up cheaply.",
+    "The new transfer student arrives and is the girl from the dream, but she looks at Madoka coldly, therefore the dream stops being a dream.",
+    "Homura asks the Nurse's Aide to take her to the nurse's office, and walks ahead without needing directions, therefore the audience sees she knows more than she should."
+   ],
+   "midpoint_turn": "On the walk Homura asks Madoka whether she treasures her life and family, then warns that she must stay as she is or lose it all; she turns from cold to threatening-gentle and the cheerful comedy of the first half is now read as a thing at risk.",
+   "b_part": [
+    "Homura then wows the whole class in gym and tests, therefore her mystery grows in an upbeat way while Madoka stays uneasy.",
+    "Friends joke that Madoka must have known her in a past life, therefore Madoka repeats the dream and no one explains it.",
+    "After school a voice calls for help in Madoka's head, therefore she and Sayaka go into a closed-off floor of the mall.",
+    "The mall turns into a shifting, hand-drawn maze with monsters, therefore the art itself flips from cute realism to collage horror.",
+    "Homura appears and tries to take the white creature, therefore Madoka protects it and an older girl, Mami, rescues all of them."
+   ],
+   "climax": "Mami transforms and destroys the maze's familiars in a stylish fight, rescuing Madoka and Sayaka; the creature, Kyubey, is revealed to have called Madoka and to be asking something of her.",
+   "ending": "Kyubey offers to grant any wish if Madoka makes a contract with him.",
+   "c_part": "Next-episode title card over the end of the ending song.",
+   "next_hook": "A girl has been offered a wish and it is not said what it costs."
+  },
+  "protagonist": {
+   "who": "Madoka Kaname, an ordinary middle schooler",
+   "want": "To feel useful and normal; she has no strong ambition and wants to keep her happy home.",
+   "obstacle": "A transfer student who warns her off, and a monster maze she cannot understand.",
+   "how_the_want_is_shown": "She wakes up to a full family breakfast, helps with her mother's life lessons, and drops everything to follow the voice asking her for help."
+  },
+  "world_rule_exposition": "The rule is not taught at all in this episode. Strangeness is shown (a labyrinth, a floor that closes, a witch) and only the first sentence of the deal (a wish for a contract) is given by a character; the talky explanation waits for episode 2.",
+  "tone": {
+   "comedy_devices": [
+    "family breakfast banter and a love-advice gag from the mother",
+    "teen gossip about letters and ribbons",
+    "Madoka's panicky reactions"
+   ],
+   "dark_or_horror_devices": [
+    "the dream avant with a ruined city",
+    "Homura's cold stare and warning",
+    "the collage maze",
+    "creatures that appear in a shopping mall"
+   ],
+   "shift_technique": "Fully sunlit domestic comedy for the first half, then a quiet, threatening walk in an empty school corridor, then a hard cut into the maze where the art style itself changes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The dream avant: a girl fights alone and a creature offers a contract.",
+    "payoff": "The creature turns up in the mall and repeats the offer at the end."
+   },
+   {
+    "setup": "Homura's strange behaviour toward Madoka (knows the way, warns her).",
+    "payoff": "Homura appears in the maze to stop the creature, showing she knew in advance."
+   },
+   {
+    "setup": "Madoka's mother lectures that a woman who never compromises about small things will do well.",
+    "payoff": "Madoka later compares herself with the older girl Mami's confident fighting, so the 'cool adult woman' ideal pays off."
+   }
+  ],
+  "sound_and_music_notes": "Dream opens quietly; the OP is placed right after the dream so the theme song lands as the exhale. Insert track appears at the fight (per sub clock: the lyric track has short song fragments at around 614 s and 1056 s).",
+  "timing": {
+   "first_dialogue_s": 90.1,
+   "song_gaps": [
+    {
+     "start_s": 178,
+     "length_s": 90
+    },
+    {
+     "start_s": 1437,
+     "length_s": 104
+    }
+   ],
+   "last_dialogue_s": 1435.1,
+   "n_lines": 297,
+   "lines_per_min": 14.2,
+   "longest_silence_s": 37.4,
+   "scene_count_est": 22,
+   "how_estimated": "Subtitle clock from the English dialogue track (OP/ED windows taken from the lyric track and excluded). Scenes = 1 + number of silences of 8 s or more outside the songs; undercounts scenes that cut on continuous talk. Caution: this file starts its first line at 90 s and the episode runs about 25:40 on this clock, so a 90 s lead-in before the dream may be padding in this release."
+  },
+  "borrowable": [
+   "Open with a dream avant that is a promise, not a plot: a few striking images with the stakes spoken once, then cut to a bright day so the audience carries the dread.",
+   "Introduce the odd character by having her act as if she already knows the world (walks the corridor without directions), which tells the viewer there is a hidden rule without an explanation.",
+   "Flip the art style at the entry to the monster space so the shift from cute to horror is visible without any dialogue."
+  ]
+ },
+ {
+  "series": "Puella Magi Madoka Magica",
+  "episode": 2,
+  "title": "That Would Be Truly Wonderful",
+  "year": 2011,
+  "genre_tags": [
+   "magical girl",
+   "dark fantasy",
+   "school",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Madoka%20Magica/%5BExiled-Destiny%5D%20Puella%20Magi%20Madoka%20Magica%2001-12%20%28R1-SRT%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 49,
+    "what_it_does": "Mami introduces herself and states what she is while still in the middle of the previous scene, so the episode carries on without a recap card."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mami takes the two girls to her flat for tea and cake, therefore the explanation of the contract comes as a friendly chat.",
+    "She explains Soul Gems, wishes, and the price, therefore Sayaka and Madoka begin to weigh the offer.",
+    "Madoka asks her mother a hypothetical about being offered a wish, therefore the home scene tests the idea in a funny way.",
+    "Mami explains witches (born from curses) and offers a tour of a hunt, therefore the plan to go sets the next act.",
+    "The next morning Kyubey talks through telepathy and the girls act oddly in class, therefore comedy about secrets runs against the dread."
+   ],
+   "midpoint_turn": "Homura appears at school and warns Madoka again, and Sayaka asks whether Homura is a rival who wants to stop them; the cute 'witch tutorial' becomes a story about people who might fight each other.",
+   "b_part": [
+    "After school the girls go on the hunt with Mami, with Sayaka carrying a bat, therefore a comic armed-student image is set against real danger.",
+    "Mami demonstrates how to follow a witch's trail and how a Soul Gem works, therefore the rules appear as practical actions.",
+    "They find a woman about to hurt herself and a labyrinth, therefore the danger is shown on a human, not just on monsters.",
+    "Mami fights the witch in a rhythmic gun sequence and gets a Grief Seed, therefore the reward and cost of the job are shown with an object.",
+    "Homura returns and Mami tells her to keep the seed for herself, therefore Mami is generous and the viewer likes her more."
+   ],
+   "climax": "Mami finishes the witch with a big finishing shot while Madoka and Sayaka watch; the fight is more thrilling than scary, so the girls are tempted.",
+   "ending": "Madoka, thinking about how Mami fought to save people, says that if someone like her could truly help people it would be truly wonderful.",
+   "c_part": "Next-episode title card over the end of the ending song.",
+   "next_hook": "Madoka is wavering over whether to make a wish."
+  },
+  "protagonist": {
+   "who": "Madoka Kaname",
+   "want": "To find something she is good at and be of use to others.",
+   "obstacle": "She has no wish she can name, and her friends and Homura pull her in different directions.",
+   "how_the_want_is_shown": "She asks her mother a pretend wish question, and she goes on the hunt with Mami with no weapon, only to watch."
+  },
+  "world_rule_exposition": "Mami delivers it, but in a flat with cake and tea; the Soul Gem is shown as an object and a price (the gem darkens and a Grief Seed cleanses it) is shown in the fight, so the explanation moves with demonstration.",
+  "tone": {
+   "comedy_devices": [
+    "Sayaka with a bat",
+    "gossip about the friends' odd behaviour",
+    "the mother answering the pretend wish with a plan to retire her boss",
+    "love-triangle misreading in class"
+   ],
+   "dark_or_horror_devices": [
+    "a woman under a witch's mark about to harm herself",
+    "the labyrinth",
+    "the price of the wish stated flatly"
+   ],
+   "shift_technique": "The cozy flat and school comedy sit directly next to the lesson on risking your life; the line on the price is said in a normal tone, so the contrast carries the horror."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mami says a Grief Seed cleans the Soul Gem.",
+    "payoff": "Mami offers it to Homura at the end, and shows she values her enemy's need."
+   },
+   {
+    "setup": "Sayaka says she is bad at deciding what to wish for.",
+    "payoff": "Madoka voices the same problem at the end, so the group's question carries to episode 3."
+   },
+   {
+    "setup": "Homura warns Madoka not to become a magical girl.",
+    "payoff": "Homura appears at the hunt to hint she tracks Madoka's choice."
+   }
+  ],
+  "sound_and_music_notes": "Per sub clock the ending song starts at 1436 s, after the closing line, so the last line is spoken in silence before the theme. Mami's finishing attack has a call-out (a shout in Italian) typical of the show.",
+  "timing": {
+   "first_dialogue_s": 9.0,
+   "song_gaps": [
+    {
+     "start_s": 49,
+     "length_s": 90
+    },
+    {
+     "start_s": 1436,
+     "length_s": 104
+    }
+   ],
+   "last_dialogue_s": 1433.0,
+   "n_lines": 361,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 43.0,
+   "scene_count_est": 18,
+   "how_estimated": "Subtitle clock from the English dialogue track (OP/ED windows taken from the lyric track and excluded). Scenes = 1 + number of silences of 8 s or more outside the songs; undercounts scenes that cut on continuous talk."
+  },
+  "borrowable": [
+   "Put the rules lesson in a social setting (tea, cake, jokes) and let the character's actions teach the next rule in the fight.",
+   "Keep one running comic thread (Sayaka's bat, a pretend wish asked of Mom) inside the grim lesson so every few minutes the mood resets.",
+   "End on a small spoken wish of the hero, not on a monster, so the hook is an inner choice."
+  ]
+ },
+ {
+  "series": "Puella Magi Madoka Magica",
+  "episode": 3,
+  "title": "I'm Not Afraid of Anything Anymore",
+  "year": 2011,
+  "genre_tags": [
+   "magical girl",
+   "dark fantasy",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mahou%20Shoujo%20Madoka%20Magica/%5BExiled-Destiny%5D%20Puella%20Magi%20Madoka%20Magica%2001-12%20%28R1-SRT%29.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 87,
+    "what_it_does": "Sayaka visits a hospital patient and gives him a gift, so the wish she may make later has a face and a bedside before the credits."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Sayaka's friend Kyosuke in hospital is established, therefore the wish she could make later has an object.",
+    "Mami's hunt continues and she is warm and joking with the girls, therefore the audience is given more reason to love her.",
+    "Sayaka suggests a wish about Kyosuke's hand, and Mami warns her to be certain, therefore Mami is both the mentor and the one who knows the cost.",
+    "Mami admits she once made a wish in a crisis and can't undo it, therefore her cheerfulness gets a hidden reason.",
+    "Homura confronts Kyubey in a quiet place, therefore a second threat line and Madoka's special danger are set."
+   ],
+   "midpoint_turn": "A witch's labyrinth opens near the hospital; Mami says a witch there is a bad place for her friends, so the day of learning turns into a mission.",
+   "b_part": [
+    "Mami takes the girls in as observers and sets up a barrier, therefore they are seen to be safe.",
+    "Mami confesses she is lonely and only pretends to be cool, therefore the viewer is shown the trap of an inspiring mentor.",
+    "Madoka and Sayaka say she is not alone, therefore Mami smiles and feels she can finally relax and says she is unafraid.",
+    "Mami makes a flashy shot, fights, and seems to win, therefore the show uses the viewer's relief to set up the fall.",
+    "The witch recovers and kills Mami in front of the girls, therefore the mentor figure is lost at the point of peak happiness."
+   ],
+   "climax": "The witch kills Mami; Madoka and Sayaka are shaken; Kyubey urges them to make a wish at once; Homura arrives and kills the witch.",
+   "ending": "Homura takes the witch's Grief Seed and Sayaka, in tears, demands she give it back as Mami's; Homura refuses, saying only magical girls may touch it.",
+   "c_part": "Next-episode title card over the end of the song.",
+   "next_hook": "A shaken Sayaka and Madoka, with Kyubey's offer still open and Homura against them."
+  },
+  "protagonist": {
+   "who": "Mami, as the episode's emotional centre; Madoka and Sayaka as the viewers inside",
+   "want": "Mami wants a friend she can stop pretending with.",
+   "obstacle": "Her role as the strong senior who may not show weakness, and the witch.",
+   "how_the_want_is_shown": "She breaks into a smile and speaks her loneliness out loud only after the girls say they will stay."
+  },
+  "world_rule_exposition": "No new lecture; the rule is acted on. The cost and the reason witches matter are shown by the one thing the audience believes cannot happen, the mentor's death.",
+  "tone": {
+   "comedy_devices": [
+    "the cake tease",
+    "Mami's cool-senior posing and Sayaka's praise",
+    "Kyubey being deadpan-cute"
+   ],
+   "dark_or_horror_devices": [
+    "the hospital location",
+    "Mami's loneliness",
+    "the sudden death",
+    "a hard cut in mood"
+   ],
+   "shift_technique": "The warmest scene of the series (Mami is happy for the first time) is placed just before the kill, so the cheerful key becomes the setup for the horror."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mami warns Sayaka to be sure about her wish.",
+    "payoff": "Mami's own unchangeable wish is shown to matter when she dies."
+   },
+   {
+    "setup": "Mami says she will finish the witch quickly because today is special.",
+    "payoff": "Her overconfident finish is what the witch exploits."
+   },
+   {
+    "setup": "Homura told Madoka not to become a magical girl.",
+    "payoff": "She saves them and makes it clear she is no friend of Kyubey."
+   }
+  ],
+  "sound_and_music_notes": "The lyric track shows the ending song starting at 1356 s, directly after the argument over the Grief Seed, so the last spoken beat in a dark scene is left hanging before the song; per the file the death scene itself is only a few seconds of dialogue.",
+  "timing": {
+   "first_dialogue_s": 6.3,
+   "song_gaps": [
+    {
+     "start_s": 87,
+     "length_s": 90
+    },
+    {
+     "start_s": 1356,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1331.8,
+   "n_lines": 303,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 50.6,
+   "scene_count_est": 17,
+   "how_estimated": "Subtitle clock from the English dialogue track (OP/ED windows taken from the lyric track and excluded). Scenes = 1 + number of silences of 8 s or more outside the songs; undercounts scenes that cut on continuous talk."
+  },
+  "borrowable": [
+   "Give the character the happiest scene right before the event that destroys her, so the audience's relief becomes the hit.",
+   "Kill the safe mentor in the third episode and use the mood of the music-less ending to carry the loss.",
+   "Plan the death as an overconfident finishing move with a stated reason, so it feels earned, not random."
+  ]
+ },
+ {
+  "series": "School-Live! (Gakkou Gurashi!)",
+  "episode": 1,
+  "title": "The Beginning",
+  "year": 2015,
+  "genre_tags": [
+   "slice of life",
+   "school",
+   "zombie apocalypse",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gakkou%20Gurashi%21/%5BVivid%5D%20Gakkou%20Gurashi%21%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "A cheerful girl wakes, runs to school with her dog and says she loves school life; the pure sunshine tone is set before any hint that something is wrong."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yuki rushes to school late with the dog and greets everyone at the club room, therefore the show begins as a cozy club comedy.",
+    "The School Life Club members tease and feed her, therefore four characters and their gags are given in one room.",
+    "A teacher marks her, then Yuki leaves the room to look for the dog, therefore the dog is the engine of the plot.",
+    "Another girl, Miki, is worried and anxious, therefore the audience reads her as the new one who is out of step.",
+    "Yuki reassures Miki with silly jokes in class, therefore the sweet bond is set."
+   ],
+   "midpoint_turn": "Taroumaru bolts, and the club sprints through the school after him, therefore a chase becomes the way to tour the building.",
+   "b_part": [
+    "The chase runs through the garden of the horticulture club and the classrooms, therefore the show tours the school and its oddly empty spaces.",
+    "They catch him and Yuki is told off for letting him loose, therefore the group's roles in the daily routine are clear.",
+    "Yuki and the others talk about who the dog is and what the club does, therefore a quick explanation of the club is given in the open.",
+    "Late in the day the club explains the dog and the new member Miki to a visitor, therefore the group and its rules are introduced as a friendly aside.",
+    "The group notices a small thing at the end of the day (a window), therefore a thread of unease is placed."
+   ],
+   "climax": "The dog gets out and is caught after a school-wide chase, then the group returns tired and laughing.",
+   "ending": "A small domestic beat ends on the open window and a normal line; the unease sits in what the scene did not say.",
+   "c_part": "Short post-song preview with the dog gags.",
+   "next_hook": "The preview promises that the dog can open doors and collars, a problem."
+  },
+  "protagonist": {
+   "who": "Yuki Takeya",
+   "want": "To keep her school life and her friends exactly as they are.",
+   "obstacle": "The world around the school, which the episode keeps off screen while Yuki's view is a sunny filter.",
+   "how_the_want_is_shown": "She greets everyone, refuses to worry, and runs after the dog with joy."
+  },
+  "world_rule_exposition": "None is spoken. The rule (the apocalypse) is only suggested by wrong details (barricades, odd rules, the school as the only place), so the exposition is delayed on purpose and the audience gets a puzzle.",
+  "tone": {
+   "comedy_devices": [
+    "dog chase",
+    "Rii's cooking and caring",
+    "Yuki's loud reactions",
+    "Miki's deadpan"
+   ],
+   "dark_or_horror_devices": [
+    "empty school spaces",
+    "locked doors",
+    "the unspoken world outside"
+   ],
+   "shift_technique": "Everything is shot as a candy-pastel school comedy so any dark detail reads as a mistake of the filter; the shift is withheld in the first episode."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yuki refuses to be anxious and tries to make Miki cheerful.",
+    "payoff": "The same line becomes tragic once the audience learns the cause of her cheer."
+   },
+   {
+    "setup": "The school is oddly empty and the group has its own garden.",
+    "payoff": "The garden is explained in later episodes as survival food."
+   },
+   {
+    "setup": "The dog runs and opens doors and collars.",
+    "payoff": "The dog gag in the preview becomes a danger in the next episode."
+   }
+  ],
+  "sound_and_music_notes": "The OP appears about 1:44, after a short avant; ending song at about 22:31 (subtitle clock). From reliable knowledge the show uses a bright, light score and the world sounds are muffled.",
+  "timing": {
+   "first_dialogue_s": 33.4,
+   "song_gaps": [
+    {
+     "start_s": 104,
+     "length_s": 84
+    },
+    {
+     "start_s": 1351,
+     "length_s": 87
+    }
+   ],
+   "last_dialogue_s": 1336.8,
+   "n_lines": 384,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 22.7,
+   "scene_count_est": 13,
+   "how_estimated": "Subtitle clock from the English dialogue file (Default, DefaultReal, DefaultTop, Italics and Capable styles; typeset signs and repeated sign lines removed, OP/ED windows excluded). Scenes = 1 + number of silences of 8 s or more outside songs."
+  },
+  "borrowable": [
+   "Play the pilot as the false genre (cozy school comedy) and put the real genre in details a second viewing reads.",
+   "Use a chase as a free tour of the setting while the characters are only trying to catch a dog.",
+   "Place the 'wrong' detail in the last beat, so the viewer leaves with a question, not a twist."
+  ]
+ },
+ {
+  "series": "School-Live! (Gakkou Gurashi!)",
+  "episode": 2,
+  "title": "Memories",
+  "year": 2015,
+  "genre_tags": [
+   "slice of life",
+   "school",
+   "zombie apocalypse",
+   "psychological horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gakkou%20Gurashi%21/%5BVivid%5D%20Gakkou%20Gurashi%21%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 53,
+    "what_it_does": "Yuki says she likes running and a short scene hints at something less innocent; the title waits until after the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yuki, Kurumi, Rii and Miki eat a big breakfast and plan the day, therefore the warm group routine is restored.",
+    "Yuki pretends to study and Megu keeps her in line, therefore a gentle routine with the teacher is shown.",
+    "The group talks about the power supply and the solar panels on the roof, therefore the survival setup is now stated as casual chores.",
+    "Someone is buried with a short farewell, therefore the grief is a ritual hidden inside the routine.",
+    "They decide on a night outing in the mall as a test of courage, therefore the story moves to an outside location."
+   ],
+   "midpoint_turn": "The group agrees to a test of courage in the mall, a joke framing for a supply run, therefore a safe-sounding event hides a deadly one.",
+   "b_part": [
+    "Yuki and Kurumi search the mall with torches and rules to be silent, therefore the horror is set up with a comic frame.",
+    "They pick up candy, books, a balloon pack, therefore the mall is a treasure box and a danger.",
+    "A sign reads 'Dead or Undead' and a shadow appears, therefore the tone drops.",
+    "Yuki stays still and quiet and is not noticed, therefore her odd naivete is also a survival skill.",
+    "Afterwards the girls talk with Megu about school and graduating, therefore the human stakes are voiced."
+   ],
+   "climax": "A close call with the infected in the dark mall, where Yuki stays still and quiet and Megu arrives and takes over.",
+   "ending": "The talk at night turns to graduation and future, with Kurumi's wish to go to a good university left unfinished.",
+   "c_part": "Short preview of the next episode.",
+   "next_hook": "The next episode goes back to the past, 'Back Then'."
+  },
+  "protagonist": {
+   "who": "Yuki Takeya, with Kurumi as the one who carries the risk",
+   "want": "Yuki wants a fun night out; Kurumi wants to keep the group safe and fit.",
+   "obstacle": "The dark mall and the infected, and Yuki's habit of not looking.",
+   "how_the_want_is_shown": "Yuki plans the courage test with glee; Kurumi covers her with a shovel."
+  },
+  "world_rule_exposition": "Characters now speak about it, but by treating it as a camp lesson: how power works on the roof, what is stored where, rules of silence in the dark, so the facts come as shopping and safety talk.",
+  "tone": {
+   "comedy_devices": [
+    "candy selection",
+    "balloon animals",
+    "the club's courage-test frame"
+   ],
+   "dark_or_horror_devices": [
+    "the infected in the mall",
+    "a hand-drawn warning sign",
+    "the burial"
+   ],
+   "shift_technique": "Bright shop shelves with a silent threat behind each aisle; the horror comes from the characters' cheerful rules."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The group says the point of the outing is a test of courage.",
+    "payoff": "A real danger appears and the frame becomes a truth."
+   },
+   {
+    "setup": "Kurumi says she wants to do all the things there are to do.",
+    "payoff": "The final quiet talk shows the wish is about the future."
+   },
+   {
+    "setup": "Yuki is told to stay still if separated.",
+    "payoff": "She stays still and lives."
+   }
+  ],
+  "sound_and_music_notes": "The OP lyric window is 102 to 186 s and the ending song begins about 1351 s per the subtitle clock; the 'Dead or Undead' sign is a typeset title card.",
+  "timing": {
+   "first_dialogue_s": 7.7,
+   "song_gaps": [
+    {
+     "start_s": 102,
+     "length_s": 84
+    },
+    {
+     "start_s": 1351,
+     "length_s": 87
+    }
+   ],
+   "last_dialogue_s": 1346.8,
+   "n_lines": 325,
+   "lines_per_min": 15.5,
+   "longest_silence_s": 35.1,
+   "scene_count_est": 18,
+   "how_estimated": "Subtitle clock from the English dialogue file (Default, DefaultReal, DefaultTop, Italics and Capable styles; typeset signs and repeated sign lines removed, OP/ED windows excluded). Scenes = 1 + number of silences of 8 s or more outside songs."
+  },
+  "borrowable": [
+   "Hide a supply mission inside a party game (the courage test) so the audience enjoys it before the danger is revealed.",
+   "Teach survival rules as shopping chores.",
+   "Keep a sentence of the friend's future plan for the end so the quiet scene is the emotional close."
+  ]
+ },
+ {
+  "series": "School-Live! (Gakkou Gurashi!)",
+  "episode": 3,
+  "title": "Back Then",
+  "year": 2015,
+  "genre_tags": [
+   "slice of life",
+   "school",
+   "zombie apocalypse",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Gakkou%20Gurashi%21/%5BVivid%5D%20Gakkou%20Gurashi%21%20%5BTV%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 65,
+    "what_it_does": "The teacher writes what she thinks may be her last words, so the viewer knows the episode is told in memory and that it is serious."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The teacher writes her thoughts in a notebook as if for the last time, therefore the flashback is framed as a record.",
+    "A normal school day begins and she gives back tests and talks with a student who confides in her, therefore the sunny key matches episode one and we see her role as a caring adult.",
+    "A flat announcement about an unknown cause and cut-off phone calls arrives, therefore the day's calm gets a first crack.",
+    "Students try to call home and cannot reach anyone, therefore the worry spreads while the teachers keep trying to act normal.",
+    "Someone hurt is carried in from outside and the doors are locked, therefore the outbreak arrives as an emergency inside the building."
+   ],
+   "midpoint_turn": "The injured arrive and the track-and-field club is said to be the first affected; phone lines are dead and the group is cut off, so a school day becomes a fort.",
+   "b_part": [
+    "Teachers and students rush to lock doors and push heavy furniture, therefore the barricade becomes the action scene.",
+    "A student they try to help turns and others are lost, therefore the cost is shown in a few lines of shocked dialogue.",
+    "The survivors realise they are the only ones left at the school, therefore the stakes of staying alive are put into one sentence.",
+    "The story cuts to the present: the club camps inside the school and the teacher mothers them while making night rounds, therefore the cozy tone returns with a new meaning.",
+    "The girls talk of graduating and leaving her behind, therefore the future they are afraid of is named."
+   ],
+   "climax": "The barricade holds and the survivors are left in the dark with the knowledge they are alone; the episode's emotional peak is the teacher's grief.",
+   "ending": "The girls say they love her and call her by her nickname, a running gag that now carries sadness.",
+   "c_part": "Short preview of the next episode.",
+   "next_hook": "A field trip."
+  },
+  "protagonist": {
+   "who": "Megu Sakura, the teacher",
+   "want": "To protect the last students and keep them in daily life.",
+   "obstacle": "The outbreak and her own fear, and the students' ignorance of how bad it is.",
+   "how_the_want_is_shown": "She locks the doors, helps push furniture and then tucks the girls in with jokes and night rounds."
+  },
+  "world_rule_exposition": "The flashback shows the first hours: an announcement, dead phones, an injured student carried in; the rule of the infected is taught by watching people change, not by a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "the surname-versus-nickname gag",
+    "camping in the school",
+    "the girls' love-story banter at night"
+   ],
+   "dark_or_horror_devices": [
+    "the narrated last words",
+    "the barricade scene",
+    "a student lost in front of the teacher"
+   ],
+   "shift_technique": "An ordinary school-day scene is intercut with a sudden hard turn; the recurring comic name gag returns after the horror, now with a sad edge."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The teacher insists on being called by her surname.",
+    "payoff": "At the close the girls call her by her first name and say they love her."
+   },
+   {
+    "setup": "The avant's last words in a notebook.",
+    "payoff": "The flashback shows the day she wrote them."
+   },
+   {
+    "setup": "Phones dead and a news line about an unknown cause.",
+    "payoff": "The barricade and the sealed school follow."
+   }
+  ],
+  "sound_and_music_notes": "The avant is spoken narration in the teacher's voice; the OP window is 71 to 155 s per the subtitle clock. The ending song begins around 1351 s.",
+  "timing": {
+   "first_dialogue_s": 2.8,
+   "song_gaps": [
+    {
+     "start_s": 71,
+     "length_s": 84
+    },
+    {
+     "start_s": 1351,
+     "length_s": 88
+    }
+   ],
+   "last_dialogue_s": 1343.0,
+   "n_lines": 311,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 50.9,
+   "scene_count_est": 19,
+   "how_estimated": "Subtitle clock from the English dialogue file (Default, DefaultReal, DefaultTop, Italics and Capable styles; typeset signs and repeated sign lines removed, OP/ED windows excluded). Scenes = 1 + number of silences of 8 s or more outside songs."
+  },
+  "borrowable": [
+   "Spend an early episode on the past to explain the world, with the avant as a promise ('last words').",
+   "Run the comic name gag again at the saddest moment, so it changes meaning.",
+   "Show the break from normal life as a rush of physical chores (doors, furniture) instead of dialogue."
+  ]
+ },
+ {
+  "series": "Higurashi: When They Cry (2006)",
+  "episode": 1,
+  "title": "The Spirited-Away-by-the-Demon Chapter, Part 1: Beginning",
+  "year": 2006,
+  "genre_tags": [
+   "psychological horror",
+   "mystery",
+   "rural school comedy",
+   "murder mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Higurashi%20no%20Naku%20Koro%20ni/%5BRipcrabbyanime%5D%20Higurashi-%20When%20They%20Cry%20-%20S01%20%5B1080p%5D%5BDual-Audio%5D%5BEng-Sub%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 66,
+    "what_it_does": "Only title and date cards (a month and year) and a stretch of quiet before the theme; no dialogue, so the audience is put in a place and time and nothing else."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Keiichi, the new boy, is met on the road to school by two cheerful girls, Rena and Mion, therefore the setting and the trio are given in a walk.",
+    "At school the class is shown as a small mixed-age group with two younger girls, Satoko and Rika, therefore the whole cast is placed in one room.",
+    "At lunch they spread a mat and eat in a yard with joking over who gets the best food, therefore the ordinary bliss is built on purpose.",
+    "After school Rena takes Keiichi to the junkyard to hunt cute things, therefore the first oddity (a girl who treasures garbage) is shown as funny.",
+    "Keiichi follows Rena's lead and finds a doll in the garbage, therefore the object (a Kenta doll) that is stuck becomes a thread for later."
+   ],
+   "midpoint_turn": "Rena says she does not know much about the old events when Keiichi asks about the place, and he is pulled into a club meeting, therefore the cute junkyard visit is followed by a pivot to games.",
+   "b_part": [
+    "Mion proposes making Keiichi a member of the club and they vote unanimously, therefore he is pulled into the group.",
+    "The club's game rules say only first place counts and the winner may order the loser, therefore the rules of a comic competition set up a stake.",
+    "Keiichi spots a scratched card and beats the others by reading the marks, therefore he proves he is smart and his friends are crooked, which is funny.",
+    "After the game Mion tells him about the dam construction site and a fight over it, therefore the village's past appears in a short backstory.",
+    "Later Keiichi is back at the junkyard, the doll is still stuck, and talk turns to a dam murder with a body part never found, therefore the real horror arrives in the last minutes."
+   ],
+   "climax": "Keiichi learns of the dam dismemberment case and that one arm was never found, and links it to the junkyard doll.",
+   "ending": "Keiichi realises there really was a murder and a missing limb, and the shot lingers on the doll in the junkyard.",
+   "c_part": "A short next-episode preview after the ending song, with the narrator's question about believing in what you see.",
+   "next_hook": "A murder case tied to the junkyard, and the question of whether to believe what you see."
+  },
+  "protagonist": {
+   "who": "Keiichi Maebara, a new boy in a village",
+   "want": "To fit in and have a fun village life after a troubled past in the city.",
+   "obstacle": "The village's unspoken history and his friends' secrets.",
+   "how_the_want_is_shown": "He accepts the girls' invitations, joins the club game and plays to win."
+  },
+  "world_rule_exposition": "No rule is taught. The village's secrets are introduced as a tourist guide would: a friend gives a short account of the dam and an old fight, with the viewer learning it as Keiichi does.",
+  "tone": {
+   "comedy_devices": [
+    "Rena's fits over cute things",
+    "club game cheating",
+    "school-lunch competition"
+   ],
+   "dark_or_horror_devices": [
+    "a junkyard",
+    "the missing body part",
+    "an old dam murder",
+    "the narrator's cold voice"
+   ],
+   "shift_technique": "Twenty minutes of friendly comedy are followed by a slow, quiet scene at the junkyard and a newspaper-style recounting that turns the earlier laughs backward."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The club rule that only first place counts and cheating is allowed.",
+    "payoff": "Keiichi wins by catching the marked card, showing he can see through his friends."
+   },
+   {
+    "setup": "The Kenta doll stuck in the junkyard.",
+    "payoff": "It is the hook of the end: the place where a missing body part may be."
+   },
+   {
+    "setup": "Rena's calm smile when asked about the dam.",
+    "payoff": "In episode 2 she is the one who disappears on the festival night."
+   }
+  ],
+  "sound_and_music_notes": "From reliable knowledge: constant cicada chorus in the day scenes, with sudden quiet at dark moments. The ending song starts at 1324 s per the subtitle clock; a preview follows at about 1396 s.",
+  "timing": {
+   "first_dialogue_s": 139.1,
+   "song_gaps": [
+    {
+     "start_s": 66,
+     "length_s": 62
+    },
+    {
+     "start_s": 1324,
+     "length_s": 70
+    }
+   ],
+   "last_dialogue_s": 1301.7,
+   "n_lines": 326,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 15.7,
+   "scene_count_est": 7,
+   "how_estimated": "Subtitle clock from the English dialogue file (typeset title and OP-style lyric lines removed; OP and the ending song excluded; the ending-song styles are mislabelled 'OP' in the file). Scenes = 1 + number of silences of 8 s or more outside songs; this undercounts, because the show cuts on continuous talk. The first dialogue is after the OP; the first minute is title cards."
+  },
+  "borrowable": [
+   "Spend the first two thirds of the pilot on friendship comedy so the late turn reads as a betrayal of the format.",
+   "Introduce a dark rule as a throwaway aside of a friend and let the cut to a quiet image do the work.",
+   "End on an object the audience has already laughed at (the doll), which now carries dread."
+  ]
+ },
+ {
+  "series": "Higurashi: When They Cry (2006)",
+  "episode": 2,
+  "title": "The Spirited-Away-by-the-Demon Chapter, Part 2: The Secret",
+  "year": 2006,
+  "genre_tags": [
+   "psychological horror",
+   "mystery",
+   "rural school comedy",
+   "murder mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Higurashi%20no%20Naku%20Koro%20ni/%5BRipcrabbyanime%5D%20Higurashi-%20When%20They%20Cry%20-%20S01%20%5B1080p%5D%5BDual-Audio%5D%5BEng-Sub%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 94,
+    "what_it_does": "It continues the previous junkyard scene with the doll still stuck, a brief joke, and then the OP, so no recap is needed."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Keiichi and Rena leave the junkyard with the doll still stuck, therefore the doll gag continues and the setting is stable.",
+    "The village prepares for the Cotton Drifting Festival with a contest of games, therefore a new cast of villagers and a seasonal event are shown.",
+    "Keiichi asks about the dam and the festival and gets the story of the yearly deaths, therefore Hinamizawa's 'curse' is explained through casual gossip.",
+    "Mion and the others laugh about a poison game at the festival contest, therefore the story's real dark theme is echoed as a joke.",
+    "A police detective, Ooishi, asks for Keiichi at the entrance, therefore the comedy stops with the arrival of a stranger."
+   ],
+   "midpoint_turn": "Ooishi shows a photo of a recent victim and tells Keiichi about the cases around the festival, asking him to keep it secret, therefore Keiichi is made a keeper of a secret from his friends.",
+   "b_part": [
+    "Keiichi returns to the festival and tries to act normally, therefore the cheer is now read as a mask.",
+    "A club meeting is cancelled in a hurry, therefore Keiichi sees his friends as having something to hide.",
+    "Keiichi asks about a boy who transferred away and gets odd answers, therefore the mystery widens.",
+    "Late at night Ooishi calls to ask if anything was different, therefore the pressure is on the hero.",
+    "Late at night a visitor knocks at Keiichi's door and a claim about where Rena was that evening cannot be checked, therefore his doubt grows."
+   ],
+   "climax": "Keiichi cannot confirm where Rena was that evening, and the answers he gets only deepen the doubt.",
+   "ending": "Keiichi lies awake as the narrator repeats a refrain about false whereabouts.",
+   "c_part": "Short next-episode preview.",
+   "next_hook": "Keiichi starts to suspect his friends."
+  },
+  "protagonist": {
+   "who": "Keiichi Maebara",
+   "want": "To keep the happy club and his place in it.",
+   "obstacle": "A secret from the police that makes the friends look like suspects.",
+   "how_the_want_is_shown": "He keeps the secret and acts cheerful with them while looking harder at everything they do."
+  },
+  "world_rule_exposition": "The curse legend is delivered in dialogue by the friends: one says what happened each year, and a club member asks leading questions, so the history is a conversation over snacks at the festival stalls.",
+  "tone": {
+   "comedy_devices": [
+    "the festival games",
+    "food contests",
+    "the poison game jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a detective's photo",
+    "the yearly deaths",
+    "the hero's paranoia",
+    "the narrator's refrain"
+   ],
+   "shift_technique": "A festival is the cover: the same people laugh in the sunlit stalls and later stand in the same space with new meaning after a detective's talk."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The club's 'weapon' game at the festival.",
+    "payoff": "In the next episode Keiichi reads the same word with dread."
+   },
+   {
+    "setup": "Rena's alibi at night.",
+    "payoff": "The next episode begins on a question about whether Rena was really there."
+   },
+   {
+    "setup": "The doll that is still stuck.",
+    "payoff": "It remains as the symbol of a secret."
+   }
+  ],
+  "sound_and_music_notes": "The OP is 56 s long on this clock after a 94 s avant; the ending song starts at 1324 s with a preview at about 1396 s.",
+  "timing": {
+   "first_dialogue_s": 2.5,
+   "song_gaps": [
+    {
+     "start_s": 94,
+     "length_s": 56
+    },
+    {
+     "start_s": 1324,
+     "length_s": 70
+    }
+   ],
+   "last_dialogue_s": 1298.7,
+   "n_lines": 331,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 28.5,
+   "scene_count_est": 6,
+   "how_estimated": "Subtitle clock from the English dialogue file (typeset title and OP-style lyric lines removed; OP and the ending song excluded; the ending-song styles are mislabelled 'OP' in the file). Scenes = 1 + number of silences of 8 s or more outside songs; this undercounts, because the show cuts on continuous talk."
+  },
+  "borrowable": [
+   "Put the lore in a casual chat at a festival so the exposition is also texture.",
+   "Turn the hero into the keeper of a secret so every later joke carries a second meaning.",
+   "Use a detective's visit as the hinge that splits the episode into two moods."
+  ]
+ },
+ {
+  "series": "Higurashi: When They Cry (2006)",
+  "episode": 3,
+  "title": "The Spirited-Away-by-the-Demon Chapter, Part 3: Suspicion",
+  "year": 2006,
+  "genre_tags": [
+   "psychological horror",
+   "mystery",
+   "paranoia"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Higurashi%20no%20Naku%20Koro%20ni/%5BRipcrabbyanime%5D%20Higurashi-%20When%20They%20Cry%20-%20S01%20%5B1080p%5D%5BDual-Audio%5D%5BEng-Sub%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 76,
+    "what_it_does": "It picks up directly from Rena's alibi, so the viewer re-enters Keiichi's fear without a recap, and then the OP."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Keiichi wakes with a fever and a mind full of doubts, therefore he goes to the clinic and meets the nurse.",
+    "A detective arranges to take him to the next town, therefore Keiichi learns more about the missing boy and about his friends.",
+    "The detective notes that Mion and Rena have connections to the previous cases, therefore Keiichi starts to see his friends as suspects.",
+    "Keiichi recalls their kindness and then reads it as surveillance, therefore the paranoia warps the earlier scenes.",
+    "The girls act normal and ask how he was, therefore he cannot tell lies from kindness."
+   ],
+   "midpoint_turn": "Keiichi decides that he will not be erased and chooses to protect himself, therefore the story moves from fear to preparing to act.",
+   "b_part": [
+    "He sleeps little and trains with a bat in the morning, therefore the audience sees the paranoia in a physical act.",
+    "At school he is jumpy and cuts the club short, therefore his friends try to ask why.",
+    "He learns a student has transferred away and that his own parents will be away, therefore he is isolated.",
+    "The detective calls with a new fact about a needle in food his friends gave him, therefore the dread is tied to a concrete object.",
+    "Keiichi is left alone with a half-formed plan and the question of whether to trust anyone, therefore the next step is open."
+   ],
+   "climax": "The detective reveals that a needle was found in sweets given by his friends, and Keiichi's reasoning turns fully to suspicion.",
+   "ending": "The narrator urges the viewer not to fear what lies beyond tomorrow, then the ending song.",
+   "c_part": "A short preview of the next part (Disturbance).",
+   "next_hook": "He may act on his suspicion."
+  },
+  "protagonist": {
+   "who": "Keiichi Maebara",
+   "want": "To protect himself from what he thinks is a plot.",
+   "obstacle": "His friends' warmth and his own inability to prove anything.",
+   "how_the_want_is_shown": "He grips a bat, watches every move his friends make and turns every kind gesture into a clue."
+  },
+  "world_rule_exposition": "No new rule is stated; the detective supplies facts as an outsider, and the hero's fear does the work of tying them into a pattern, so exposition is the mood.",
+  "tone": {
+   "comedy_devices": [
+    "the club's usual banter at the start",
+    "Mion's teasing",
+    "the bat-swing joke"
+   ],
+   "dark_or_horror_devices": [
+    "the hero's inner voice",
+    "a detective's calls",
+    "the needle",
+    "the friends' too-bright smiles"
+   ],
+   "shift_technique": "The same friendly dialogue is replayed with a menacing close-up and a quiet track, so the viewer is made to share the hero's misreading."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Rena says she was home the whole time.",
+    "payoff": "The episode opens by asking if she really was."
+   },
+   {
+    "setup": "The weapon game at the festival.",
+    "payoff": "A needle in food now reads as a weapon."
+   },
+   {
+    "setup": "The boy who transferred away.",
+    "payoff": "Another transfer is named, so the pattern of leaving is tied to a possible fate."
+   }
+  ],
+  "sound_and_music_notes": "After the OP the show uses long silences with only the cicadas and the hero's whispered monologue; ending song starts at 1324 s per the subtitle clock, with the next-episode card around 1396 s.",
+  "timing": {
+   "first_dialogue_s": 1.9,
+   "song_gaps": [
+    {
+     "start_s": 76,
+     "length_s": 59
+    },
+    {
+     "start_s": 1324,
+     "length_s": 70
+    }
+   ],
+   "last_dialogue_s": 1296.8,
+   "n_lines": 285,
+   "lines_per_min": 13.8,
+   "longest_silence_s": 29.7,
+   "scene_count_est": 13,
+   "how_estimated": "Subtitle clock from the English dialogue file (typeset title and OP-style lyric lines removed; OP and the ending song excluded; the ending-song styles are mislabelled 'OP' in the file). Scenes = 1 + number of silences of 8 s or more outside songs; this undercounts, because the show cuts on continuous talk."
+  },
+  "borrowable": [
+   "Re-run a kind scene in a threatening light to make the audience share the hero's paranoia.",
+   "Use a phone call as a recurring device that drips a new fact at the end of each act.",
+   "Close on a narrator's soft line that repeats the theme rather than a cliffhanger shot."
+  ]
+ },
+ {
+  "series": "Made in Abyss",
+  "episode": 1,
+  "title": "The City of the Great Pit",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "dark fantasy",
+   "coming of age",
+   "cute-horror"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Made%20In%20Abyss/Made%20In%20Abyss%20-%20English%20Subtitles%20by%20Animes75.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 395,
+    "what_it_does": "A long cold open: Riko raids the shallow cave with a friend, claims the big hauls are hers, finds the first danger and a mysterious object, so the world, the rule of whistles and the main promise (something is down there) are in before the theme."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Riko and Nat go raiding for Relics near the edge, therefore their friendship, the whistle ranks and the pride of the girl are shown at work.",
+    "Riko ventures down alone and meets a huge creature, therefore she gets in danger on her own choice.",
+    "She falls and is saved by something, therefore the first mystery (the rescuer) arrives.",
+    "She finds a strange boy-shaped machine, therefore she wants to bring him home and show off.",
+    "The OP plays after she picks the object up, therefore the discovery is the title card."
+   ],
+   "midpoint_turn": "Riko has smuggled the machine boy into the orphanage; the director scolds the group about lost equipment and whistles, therefore the discovery now has a secret to keep.",
+   "b_part": [
+    "Riko hides the secret from the director and gets help from Nat, therefore the friendship is a tool for the plot.",
+    "They try to wake the machine with electricity, therefore comedy and mild violence (a shock) come from the same action.",
+    "The boy wakes with no memory and a body that can do odd things, therefore the strangeness of the machine becomes a lovable trait.",
+    "A threatening creature or situation forces the boy to use his arm, therefore he proves useful and Riko decides to keep him.",
+    "Riko shows him the city of Orth and the Abyss in the middle, therefore the viewer receives a wide shot of the world."
+   ],
+   "climax": "The boy shows his extending arm and his strength to protect Riko; Riko says they are a pair.",
+   "ending": "A wide reveal of the town and the huge hole, with narration about the pull of the Abyss.",
+   "c_part": null,
+   "next_hook": "The Abyss, and a boy who says he came from its depths."
+  },
+  "protagonist": {
+   "who": "Riko, a young apprentice cave raider",
+   "want": "To go down into the Abyss like her missing mother and become a famous explorer.",
+   "obstacle": "She is a Red Whistle in a world where depth is gated by rank, and her find must be hidden from the director.",
+   "how_the_want_is_shown": "She goes below the safe depth on her own to find Relics and demands the top haul."
+  },
+  "world_rule_exposition": "Shown with objects: coloured whistles, a vertical rank system and the director's scolding. Nat explains a few things while they work, and the director lists rules in a briefing, but the facts come as arguments, not as a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "Nat's complaints",
+    "the electric shock awakening",
+    "the secret under the bed"
+   ],
+   "dark_or_horror_devices": [
+    "the huge creature near the edge",
+    "a body hurt on screen",
+    "the endless hole"
+   ],
+   "shift_technique": "Tone is tied to depth: bright cartoon bickering on the surface and a hush when the shot goes down, with no joke after a dangerous moment."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Riko says her haul must be the best of all the whistles.",
+    "payoff": "Her best find is a living boy, which she cannot show."
+   },
+   {
+    "setup": "Nat is worried that the area is oddly quiet.",
+    "payoff": "The creature appears out of place."
+   },
+   {
+    "setup": "Riko says only those with experience may go lower.",
+    "payoff": "She goes lower anyway and brings back what changes her life."
+   }
+  ],
+  "sound_and_music_notes": "The OP lands after about 6:35 of story, so the show spends a full 6 minutes before the title. The ending song carries no subtitles; the story's last lines are narration.",
+  "timing": {
+   "first_dialogue_s": 4.2,
+   "song_gaps": [
+    {
+     "start_s": 395,
+     "length_s": 109
+    }
+   ],
+   "last_dialogue_s": 1315.5,
+   "n_lines": 329,
+   "lines_per_min": 16.4,
+   "longest_silence_s": 38.7,
+   "scene_count_est": 15,
+   "how_estimated": "Subtitle clock from the English dialogue file. The OP window is the gap with no lines; the ending song carries no subtitles, so its start is inferred from the last line. Scenes = 1 + number of silences of 8 s or more outside songs; short cuts on continuous talk are missed."
+  },
+  "borrowable": [
+   "Give the cold open a full mini-story (want, risk, find) and place the title only after the discovery.",
+   "Teach the rank system with objects (coloured whistles) and a scolding, not a monologue.",
+   "Close the pilot on a wide establishing shot with a few lines of narration that restate the dare."
+  ]
+ },
+ {
+  "series": "Made in Abyss",
+  "episode": 2,
+  "title": "Resurrection Festival",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "dark fantasy",
+   "coming of age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Made%20In%20Abyss/Made%20In%20Abyss%20-%20English%20Subtitles%20by%20Animes75.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 36,
+    "what_it_does": "A short recap of the compass and the robot boy so the new viewer is caught up in one breath."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The boy is introduced to the class and takes the name Reg, therefore the orphanage becomes the stage for the rest of the world's rules.",
+    "A teacher explains the Abyss's first-layer curse (a sickness on the way up), therefore the world's danger is taught in class, with Reg as audience.",
+    "Riko shows off her finds and is told off, therefore the lesson is a comic one.",
+    "Reg learns that Riko's mother is the famous white-whistle legend, therefore the stakes shift from a game to a family.",
+    "Reg learns his strength and Habo's dream of being a top-rank whistle, therefore the supporting cast gains wants."
+   ],
+   "midpoint_turn": "Riko's mother's white whistle, thought to be lost, is shown and recognised, therefore the legend and Reg's origin start to tie together.",
+   "b_part": [
+    "The group goes to the Resurrection Festival with the whistles being remembered, therefore the legend gets a public stage.",
+    "The leader talks to Riko about her mother and what she did, therefore the secret of Riko's birth comes out.",
+    "Riko hears that she was born in the depths and was a curse-repelling vessel, therefore the friendly world has a hidden cost.",
+    "Riko resolves to go down with Reg and get ready, therefore the first step to the descent is taken.",
+    "They go on a field test with the leader watching, therefore the new skills of Reg and Riko are proved."
+   ],
+   "climax": "The leader tells Riko the truth about her mother and the vessel, and Riko chooses to accept it and keep her goal.",
+   "ending": "A message from Riko's mother is read: she will wait at the bottom of the Abyss.",
+   "c_part": null,
+   "next_hook": "Her mother's message from the bottom."
+  },
+  "protagonist": {
+   "who": "Riko",
+   "want": "To follow her mother into the Abyss and meet her.",
+   "obstacle": "She learns the Abyss is more than a place of adventure: her own birth was part of it.",
+   "how_the_want_is_shown": "She is thrilled by the legend, trains with Reg and says out loud that she will go down."
+  },
+  "world_rule_exposition": "The class is the delivery device: a teacher, a slide-like description of the ascent curse, and a student (Reg) who has to ask. The info comes as a lesson with jokes, followed by a festival that shows the legend.",
+  "tone": {
+   "comedy_devices": [
+    "Riko's showing-off",
+    "school lessons",
+    "the orphanage's hierarchy"
+   ],
+   "dark_or_horror_devices": [
+    "the curse that damages the body",
+    "Riko's birth in the depths as a vessel",
+    "the message from below"
+   ],
+   "shift_technique": "A bright festival turns into a quiet conversation with the leader, then the story ends on a message read in a slow voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Riko brags about her white-whistle mother.",
+    "payoff": "The leader reveals her mother's secret and role."
+   },
+   {
+    "setup": "Reg has unusual vision and strength.",
+    "payoff": "He is shown to be a useful companion in the field test."
+   },
+   {
+    "setup": "The curse on the ascent is taught in class.",
+    "payoff": "It is the reason the plan to go down is dangerous."
+   }
+  ],
+  "sound_and_music_notes": "The OP follows a very short recap (36 s); the file has no lyric lines, so only the timing is known.",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 36,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1317.8,
+   "n_lines": 347,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 41.2,
+   "scene_count_est": 8,
+   "how_estimated": "Subtitle clock from the English dialogue file. The OP window is the gap with no lines; the ending song carries no subtitles, so its start is inferred from the last line. Scenes = 1 + number of silences of 8 s or more outside songs; short cuts on continuous talk are missed."
+  },
+  "borrowable": [
+   "Use the school lesson to deliver the rules, with a newcomer asking the questions.",
+   "Put the emotional secret after the festival, so a public scene becomes a private one.",
+   "End the episode with a note from the missing parent to move the whole group toward the first big act."
+  ]
+ },
+ {
+  "series": "Made in Abyss",
+  "episode": 3,
+  "title": "The Edge of the Abyss",
+  "year": 2017,
+  "genre_tags": [
+   "adventure",
+   "dark fantasy",
+   "coming of age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Made%20In%20Abyss/Made%20In%20Abyss%20-%20English%20Subtitles%20by%20Animes75.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 101,
+    "what_it_does": "A recap line of the mother's message, then a fight: Riko and her friend Nat argue over her going, and the argument ends with tears, so the emotional price comes before the theme."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Riko explains that she will go down, therefore Nat opposes it and they fight.",
+    "They break apart in tears, therefore the tone for the rest is a farewell.",
+    "Riko reads her mother's research notes in a voice-over, therefore the weird life of the Abyss is shown in a gentle tone.",
+    "Reg joins her first cave raid and they find a Relic, therefore new world details come in action.",
+    "They talk about Relics and about being a Relic oneself, therefore Reg begins to worry about what he is."
+   ],
+   "midpoint_turn": "Reg asks whether he is just a Relic and Riko reassures him, therefore the pair bond and the story shifts from game to plan.",
+   "b_part": [
+    "A guide shows a map of the layers of the Abyss and the signal system, therefore the plan to go down is given a clear ladder.",
+    "The letter is checked and Riko decides it is real, therefore the doubt about the message is resolved.",
+    "Reg is asked what she should do and he says he will protect her, therefore his loyalty is stated.",
+    "Nat repents and helps in secret with a night plan to send a message, therefore the break is mended.",
+    "They leave at night with the letter in hand, therefore the departure is both sad and brave."
+   ],
+   "climax": "Nat and the group say goodbye and Reg and Riko set off for the Abyss with a promise to send letters.",
+   "ending": "Narration asks what the divers will choose at the end of their journeys.",
+   "c_part": null,
+   "next_hook": "They descend into the first layer."
+  },
+  "protagonist": {
+   "who": "Riko",
+   "want": "To reach the bottom and find her mother.",
+   "obstacle": "Her best friend does not want her to go, and Reg may himself be an object of the Abyss.",
+   "how_the_want_is_shown": "She packs in secret, argues with her friend, and goes."
+  },
+  "world_rule_exposition": "A guide describes the layers with a diagram and a few lines each (the forest, the cliff, the sea of corpses), so the exposition is a map scene with a narrator and gives the audience a numbered ladder of what is coming.",
+  "tone": {
+   "comedy_devices": [
+    "Nat's grumbling",
+    "Reg's slapstick strength",
+    "the girls' teasing"
+   ],
+   "dark_or_horror_devices": [
+    "field-note descriptions of creatures",
+    "the layers' death toll",
+    "the question of Reg's origin"
+   ],
+   "shift_technique": "Field-note voiceover in a gentle voice over strange creatures turns the horror into wonder, then a dry guide scene gives the dangers a numbered list."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Riko says she will never speak to Nat again.",
+    "payoff": "Nat helps her leave and asks Reg to look after her."
+   },
+   {
+    "setup": "The mother's message is doubted.",
+    "payoff": "The letter is checked and shown to be real."
+   },
+   {
+    "setup": "The layer map is shown to Reg.",
+    "payoff": "The departure frames the layers as the quest."
+   }
+  ],
+  "sound_and_music_notes": "The OP lyrics appear inside the dialogue file this time (about 101 to 172 s); no long silence. The story ends on a narrator reading a question rather than on a line from a character.",
+  "timing": {
+   "first_dialogue_s": 3.0,
+   "song_gaps": [
+    {
+     "start_s": 101,
+     "length_s": 71
+    }
+   ],
+   "last_dialogue_s": 1409.3,
+   "n_lines": 407,
+   "lines_per_min": 18.3,
+   "longest_silence_s": 16.0,
+   "scene_count_est": 10,
+   "how_estimated": "Subtitle clock from the English dialogue file. The OP window is the gap with no lines; the ending song carries no subtitles, so its start is inferred from the last line. Scenes = 1 + number of silences of 8 s or more outside songs; short cuts on continuous talk are missed. The ending song is not subtitled."
+  },
+  "borrowable": [
+   "Spend the cold open on the cost (the fight and tears), so the later adventure carries weight.",
+   "Use a single numbered ladder (layers) as the world map before the first step.",
+   "Let the antagonist friend become the helper in the last scene, so the goodbye is also a reconciliation."
+  ]
+ }
+]

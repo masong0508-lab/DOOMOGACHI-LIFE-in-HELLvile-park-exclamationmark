@@ -1,0 +1,1398 @@
+[
+ {
+  "series": "Full Metal Panic? Fumoffu",
+  "episode": 1,
+  "title": "The Man From the South",
+  "year": 2003,
+  "genre_tags": [
+   "school comedy",
+   "military parody",
+   "romcom",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Panic%20Fumoffu/%5BKAA%5D_Full_Metal_Panic_Fumoffu.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FFull+Metal+Panic+Fumoffu%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=Full_Metal_Panic%3F_Fumoffu",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 82,
+    "what_it_does": "Cold open at the principal's desk: a teacher presents a huge repair bill, the principal shrugs, then Sousuke reports by radio to his captain and states he will eliminate any threat near Chidori even on school grounds. It teaches the one rule of the show (a soldier lives at a normal school) in under 90 seconds, before the title card."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Sousuke finds a note in his shoe locker and treats it as a trap, therefore he blows up the locker (and two others) and 29 pairs of shoes.",
+    "Chidori objects, but the student council president defends the blast with calm pseudo-logic, therefore nobody official stops it and Chidori is alone in her outrage.",
+    "The note is read aloud in a ridiculous mistranslation as a death threat, but Chidori reads it plainly as a love letter, therefore Sousuke decides on a preemptive strike at the meeting place behind the gym.",
+    "The sender, a shy girl named Saeki, waits at the gym but Sousuke hides in ambush with a gun trained on her, therefore she gives up and leaves unaware.",
+    "On her way home Saeki is cornered by street thugs, but Sousuke (who was shadowing her) breaks them, therefore she is saved without ever learning the man she wanted is the man who watched her through a scope."
+   ],
+   "midpoint_turn": "After the first story closes on a thank-you gift signed with a joke nickname, a new title card at about 11:45 starts a second story that opens in an arcade and moves from misunderstanding comedy to a threat on Chidori.",
+   "b_part": [
+    "Sousuke's gunplay gets them thrown out of an arcade and he beats up some rival-school thugs, therefore their boss hears and calls in the whole gang to use Chidori against him.",
+    "A gang boss phones Sousuke and holds Chidori hostage, therefore he goes to the meeting place alone and gives up his weapons.",
+    "Sousuke has already taken the boss's small brother as a counter-hostage and hung him in view, therefore the boss has to choose between the boy and the gang.",
+    "Sousuke reads out the private details (addresses, pets, family routes) of every gang member, therefore their courage collapses without a fight.",
+    "Chidori is freed and the gang scatters, therefore the last beat is her reaction and a dinner bargain, not a victory pose."
+   ],
+   "climax": "Sousuke breaks the gang with recited personal details of their families and pets, a psychological strike played deadpan and with real menace, then walks away with Chidori.",
+   "ending": "A short afterbeat where the pair bargain over what to eat and the council president's advice is credited, so the episode ends on a normal school-day joke after the threat.",
+   "c_part": "A preview (about 25 s) after the ending song.",
+   "next_hook": "The preview names two stories for next time and has a talk-over gag about who will get to show off."
+  },
+  "protagonist": {
+   "who": "Sousuke Sagara, a teen soldier undercover as a student.",
+   "want": "Keep Chidori safe at every cost and stay obedient to his captain.",
+   "obstacle": "He has no sense of what normal people will accept, and he cannot separate a love letter from a threat.",
+   "how_the_want_is_shown": "He blows up a shoe locker, lies in wait with a rifle at a love-letter meeting, and reads out thugs' private data to scare them off."
+  },
+  "world_rule_exposition": "The first 80 seconds are a two-person radio exchange plus a teacher's bill, so the rule comes from a joke (repair costs) and a flat statement of duty, not a lecture. Later the council president explains why exploding a locker is correct, which teaches the audience that the whole school accepts the premise.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan literal reading of a mundane event as war",
+    "a straight-faced authority figure who endorses the absurd act",
+    "a mistranslated letter read aloud in a villain voice",
+    "exact damage counts as a punchline",
+    "a catchphrase-style reaction from Chidori as the audience stand-in"
+   ],
+   "dark_or_horror_devices": [
+    "the hostage story is played with real threat",
+    "recited family details land as quiet menace",
+    "a child used as a counter-hostage (the show keeps it comic, not violent)"
+   ],
+   "shift_technique": "Chidori's shocked face is the pivot: the comedy gets its laugh, then her reaction turns the next beat serious before the show returns to a light closing line."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The avant states Sousuke will remove any threat near Chidori even on school grounds.",
+    "payoff": "He treats a love letter as a threat, then dismantles a gang with the same logic in the second half."
+   },
+   {
+    "setup": "Saeki's note is read first in the wrong tone as a death threat.",
+    "payoff": "Chidori's plain reading turns it into a love story and the real shy girl turns up at the gym."
+   },
+   {
+    "setup": "The repair bill complaint in the first minute.",
+    "payoff": "Every explosion later is implicitly a new line on that bill, which keeps the bill joke alive without repeating it."
+   },
+   {
+    "setup": "The council president says to answer enemies with their own methods.",
+    "payoff": "Sousuke's recited-data attack on the gang is credited to the president at the end."
+   }
+  ],
+  "sound_and_music_notes": "No opening song in this episode (the title card sits between a cold open and the first story). An ending song runs at about 22:03 for about 63 seconds, then a short preview. Subtitles show many short exclamation lines during action beats, so the actions are likely played with sound effects, not talk.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 1323,
+     "length_s": 63
+    }
+   ],
+   "last_dialogue_s": 1416,
+   "n_lines": 526,
+   "lines_per_min": 23.3,
+   "longest_silence_s": 22.2,
+   "scene_count_est": 16,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file."
+  },
+  "borrowable": [
+   "Open on a 90-second cold open that states the one rule of the show as a bill plus a radio call, then cut to the title.",
+   "Let the straight-faced authority endorse the absurd act, so the audience learns that the world accepts it.",
+   "Use two short stories in one episode, with a card between, so a gag idea gets a full arc and does not outstay."
+  ]
+ },
+ {
+  "series": "Full Metal Panic? Fumoffu",
+  "episode": 2,
+  "title": "A Fruitless Lunchtime / Hostility Passing-By",
+  "year": 2003,
+  "genre_tags": [
+   "school comedy",
+   "military parody",
+   "slapstick"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Panic%20Fumoffu/%5BKAA%5D_Full_Metal_Panic_Fumoffu.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FFull+Metal+Panic+Fumoffu%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=Full_Metal_Panic%3F_Fumoffu",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue for about 90 s at the start, which most likely holds the opening song and title; the first spoken line is a teacher in class."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A teacher's dry lecture sets class, but the lunch bell triggers a riot for the sale of bread, therefore the injured bakers' strike forces the school to run its own counter.",
+    "The student council needs a manager, but a strict teacher volunteers and picks a fight with Sousuke, therefore Sousuke decides to guard the bread by force.",
+    "The teacher plans to taint the bread, therefore Sousuke sets a high-voltage trap meant for thieves and the teacher falls into it first.",
+    "The teacher tries again with tear gas and bug-laced bread, therefore Sousuke counters each new trick and the escalation turns into a war of gadgets.",
+    "After about ten days the old bakery returns and the teacher never shows at the counter again, therefore the war ends on a hollow joke and nobody wins."
+   ],
+   "midpoint_turn": "After a mock-funeral coda for the bread war (the teacher never returned), a class scene about a classics homework starts the second story: Sousuke cannot do it and Chidori lends him her notes.",
+   "b_part": [
+    "Sousuke needs a classics homework due the next day, therefore he borrows Chidori's notes.",
+    "He bursts into a neighbour's flat after a suspected burglar and the woman sprays him with bug spray, therefore the notes are left behind and the deadline becomes a race.",
+    "Chidori and Sousuke cross town by bike, on foot and by train, therefore the episode turns into a timed chase with obstacles.",
+    "They make the last train in the wrong direction (wrong schedule), therefore the whole sprint was for nothing.",
+    "Both arrive to find the strict teacher absent with a cold, therefore the deadline was moot and they end by laughing at the waste."
+   ],
+   "climax": "The wrong-direction train and the shared collapse in the station, the point where effort meets a flat, unfair joke.",
+   "ending": "Chidori and Sousuke are told the teacher fell ill, so the homework race was moot, and the last note is her half-annoyed, half-fond acceptance of him.",
+   "c_part": "A short preview after the ending song (about 25 s).",
+   "next_hook": "Preview of a summer story at a beach, with a line asking why the dog-like soldier polishes his gun on a peaceful beach, and a hint that someone is observing him."
+  },
+  "protagonist": {
+   "who": "Sousuke Sagara (story one: with Chidori as the observer; story two: Sousuke and Chidori together).",
+   "want": "Story one: keep the bread safe from thieves. Story two: hand in homework on time so he will not face a lecture.",
+   "obstacle": "A teacher who targets him; later, a lost set of notes and the train timetable.",
+   "how_the_want_is_shown": "He builds traps, then runs, jumps and uses his body as a tool across the city."
+  },
+  "world_rule_exposition": "The student council explains the bread strike in a speech that uses legal-sounding language and a flat voice, so the premise (school-run lunch counter, soldier on guard) is delivered while the plot moves, not before.",
+  "tone": {
+   "comedy_devices": [
+    "escalation in repeated rounds with a new gadget each time",
+    "the antagonist teacher is always caught by his own plan",
+    "a chant-gag where a line repeats until it becomes noise",
+    "deadpan declarations of intent",
+    "run-and-chase set pieces with a clock"
+   ],
+   "dark_or_horror_devices": [
+    "weaponised traps against a teacher, played as slapstick",
+    "Sousuke's fever in the last beats"
+   ],
+   "shift_technique": "A soft beat (a sick student, a kind line from Chidori) closes each story after the noise, so the final note of each story is warm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A rule is invented that the bread must be guarded by any means.",
+    "payoff": "Every escalation is the same rule applied in a bigger form, until the teacher himself is the victim."
+   },
+   {
+    "setup": "Chidori warns him to be careful with the borrowed notes.",
+    "payoff": "He loses them, and the whole second story is that setup paid in cash."
+   },
+   {
+    "setup": "Sousuke states the train plan in military precision.",
+    "payoff": "He read the weekend timetable on a weekday, so the plan fails in the funniest way."
+   },
+   {
+    "setup": "The strict teacher's rule about late homework.",
+    "payoff": "The teacher is absent, so the rule never mattered."
+   }
+  ],
+  "sound_and_music_notes": "Ending song at about 22:04 for about 62 s, then a preview. The long spell without dialogue (about 30 s) is the chase, so the action runs on sound and score.",
+  "timing": {
+   "first_dialogue_s": 93,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 90
+    },
+    {
+     "start_s": 1324,
+     "length_s": 62
+    }
+   ],
+   "last_dialogue_s": 1416,
+   "n_lines": 447,
+   "lines_per_min": 21.3,
+   "longest_silence_s": 32.1,
+   "scene_count_est": 24,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. The opening range is inferred from the first spoken line at 93 s."
+  },
+  "borrowable": [
+   "Use two short stories in one episode with a soft beat at the end of each, so the loud middle is bracketed by warmth.",
+   "Escalate a gag in rounds where each round changes the tool and keeps the rule, and end by turning the setup on its author.",
+   "Spend the chase on a clock and a map: the viewer knows the stakes without exposition."
+  ]
+ },
+ {
+  "series": "Full Metal Panic? Fumoffu",
+  "episode": 3,
+  "title": "Summer Illusion of Steel",
+  "year": 2003,
+  "genre_tags": [
+   "school comedy",
+   "beach episode",
+   "romcom",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Full%20Metal%20Panic%20Fumoffu/%5BKAA%5D_Full_Metal_Panic_Fumoffu.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FFull+Metal+Panic+Fumoffu%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=Full_Metal_Panic%3F_Fumoffu",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "About 100 s with no dialogue at the start, most likely the opening song and a title card; the first spoken lines already belong to the villain's point of view."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A rich boy on a seaside estate sees a girl on the beach (Chidori) and orders his staff to bring her, therefore the story starts from his wish, not from the heroes.",
+    "The class goes to the beach and Sousuke seems out of mood while the group plays games, therefore the group scatter and Chidori ends up alone.",
+    "Chidori is approached by the boy's servant, therefore she follows an invitation that she believes is harmless.",
+    "Sousuke hears she is gone and treats it as a kidnapping, therefore he begins a tracking operation across the cliffs.",
+    "Inside the mansion the boy hosts Chidori with tea, therefore the apparent hostage scene is calm and pleasant while Sousuke's rescue plan escalates outside."
+   ],
+   "midpoint_turn": "The boy tells Chidori his private pain (a cousin he loved who eloped), so the villain becomes the sympathetic party and the hero's rescue becomes the aggression.",
+   "b_part": [
+    "Three servants who are former soldiers guard the mansion (a cook, a gardener and a third retainer), therefore Sousuke has to fight through them one by one.",
+    "Meanwhile the boy tells Chidori that his illness is heartbreak: the older cousin he was promised to eloped, therefore the host who looked like a villain turns into a hurt kid.",
+    "A stray grenade round and Sousuke's arrival interrupt the talk, therefore the boy lashes out at Chidori as another person who tricked him.",
+    "Sousuke beats the last guard and stands between the boy and Chidori, therefore he has to deal with the boy's anger directly.",
+    "Sousuke lectures the boy on mastering his emotions and takes Chidori away, therefore the boy is left alone to think."
+   ],
+   "climax": "The boy's outburst at Chidori, a copy of the betrayal he suffered, meets Sousuke's blunt lecture in one room, then Sousuke carries her off.",
+   "ending": "The boy wonders if he was naive, and Chidori tells Sousuke she knows he came because he was worried about her.",
+   "c_part": "A short preview about two coming stories (about 25 s).",
+   "next_hook": "The preview teases that the next episode will reveal why the series is called Fumoffu."
+  },
+  "protagonist": {
+   "who": "Sousuke Sagara, with Chidori as the one pulled out of his plan.",
+   "want": "Retrieve Chidori from what he thinks is a kidnapping.",
+   "obstacle": "A mansion defended by three professional soldiers who like a challenge.",
+   "how_the_want_is_shown": "He tracks her by cliff, takes every guard in turn and ignores every sign that she is safe."
+  },
+  "world_rule_exposition": "No stop for rules: the three servants are introduced by the boy with a job and a quick line about their past (a cook, a gardener, a driver), so the premise that the mansion is guarded by old soldiers arrives in one introduction beat (the show only needs the joke that a cook and a gardener are warriors).",
+  "tone": {
+   "comedy_devices": [
+    "misreading of a polite invitation as a kidnapping",
+    "guards who treat a fight as sport",
+    "tea-time calm as counterpoint to rescue noise",
+    "a long melodramatic backstory told with a straight face",
+    "blindfold games on the beach as light opening"
+   ],
+   "dark_or_horror_devices": [
+    "armed guards at a mansion played as a joke with real stakes for a moment",
+    "the boy's loneliness as a quiet grief beat"
+   ],
+   "shift_technique": "The boy's confession scene runs on a calm voice and a slow beat while the rescue noise happens elsewhere, so the audience flips from laugh to sympathy without a cut to black."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Sousuke is quiet and distracted at the beach.",
+    "payoff": "His rescue is a way of showing he cares, which she names at the end."
+   },
+   {
+    "setup": "The boy says he wants to meet a girl and the staff are told to act.",
+    "payoff": "His staff do the invitation and the rescue plot is a direct result."
+   },
+   {
+    "setup": "Three servants are introduced by their old combat roles.",
+    "payoff": "Each guard is beaten in turn, with a different move."
+   },
+   {
+    "setup": "The boy says his illness is mental, not bodily.",
+    "payoff": "The cause is a cousin's elopement and the whole fuss is a broken heart."
+   }
+  ],
+  "sound_and_music_notes": "Ending song at about 22:02 for about 64 s then preview. The only dialogue-free stretch over 25 s is the cliff approach, so the score carries it.",
+  "timing": {
+   "first_dialogue_s": 103,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 100
+    },
+    {
+     "start_s": 1322,
+     "length_s": 64
+    }
+   ],
+   "last_dialogue_s": 1415,
+   "n_lines": 426,
+   "lines_per_min": 20.5,
+   "longest_silence_s": 25.8,
+   "scene_count_est": 20,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. The opening range is inferred from the first spoken line at 103 s."
+  },
+  "borrowable": [
+   "Start a story from the villain's want, so the heroes' action is a response and the audience knows more than the hero.",
+   "Put the emotional scene in a quiet room while the action goes on elsewhere, and cut between them.",
+   "Introduce a three-guard gauntlet by a name and a job each, then pay each off with one fight."
+  ]
+ },
+ {
+  "series": "Galaxy Angel",
+  "episode": 1,
+  "title": "Resort-Style Angel Preparation",
+  "year": 2001,
+  "genre_tags": [
+   "space comedy",
+   "gag",
+   "bishoujo",
+   "sci-fi parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Galaxy%20Angel/%5BLIME%5D%20Galaxy%20Angel.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGalaxy+Angel%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 13.4,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 95,
+    "what_it_does": "Two angels grumble about their jobs (dog walking, babysitting, now a lost cat) and a superior calls for a status, so the avant shows that this elite unit does low jobs and sets the cat-find mission."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Forte and Ranpha look for a rich owner's lost cat, but the case is dull to them, therefore they grab every cat they can find.",
+    "A kind girl named Milfeulle, who picked up a cat three days earlier, gets drawn into the search, therefore two cats seem to be in play.",
+    "The two angels return with about forty look-alike cats, therefore the problem is no longer a search but a sorting job.",
+    "The briefing names the target as Baron and the girl's cat as Goro, therefore the viewer thinks they are different animals.",
+    "Assassins attack the girl and the cats, therefore the angels have to choose between the job and her safety."
+   ],
+   "midpoint_turn": "The attackers try to take the cat, but Milfeulle's luck makes their bomb a dud, so the episode turns from a search comedy into a will-and-inheritance plot.",
+   "b_part": [
+    "The angels shelter Milfeulle and learn the attackers want her cat, therefore they decide to protect both until the case is closed (they cannot hand the cat over while on assignment).",
+    "The pursuit runs through chase and luck gags, therefore the angels discover that her luck is their best weapon.",
+    "The kitten twist is revealed: the cat they all guarded is a mother whose new litter changes who inherits a fortune, therefore the greedy heir loses.",
+    "The angels burst into the reading of the will with the news, therefore the plot ends with a legal and visual punchline.",
+    "Milfeulle's luck gets credit and the angels let her go, therefore the story closes with a hook for her to join."
+   ],
+   "climax": "The angels burst into the reading of the will with the litter, which makes the greedy heir the loser and the cat the winner.",
+   "ending": "Milfeulle prepares to leave and the angels warn her it is not safe for her alone, so the last beat is an invitation, not a farewell.",
+   "c_part": "A menu-style preview of the next episode runs just before the ending song (about 15 s).",
+   "next_hook": "Next episode's dish is named on a menu card and the angels are shown looking for each other, which sets a gambling story."
+  },
+  "protagonist": {
+   "who": "Forte Stollen and Ranpha Franboise, bored elite pilots on a dull job (Milfeulle as the lucky newcomer).",
+   "want": "Finish the cat job quickly so they can get better work.",
+   "obstacle": "Every cat looks alike, the owner is unclear and hired killers want the same cat.",
+   "how_the_want_is_shown": "They sweep up every cat in sight, and one tries to force a cat into a lap for a quick answer."
+  },
+  "world_rule_exposition": "The cold open is two people complaining about the last jobs; the rule of the show (elite unit, trash work) is delivered through the list of jobs, then a briefing by radio, so no one explains.",
+  "tone": {
+   "comedy_devices": [
+    "a list of ever-lowlier jobs as complaint gag",
+    "a pile of look-alike cats as visual gag",
+    "plain reply to a tragic line",
+    "a lucky character who survives with no skill",
+    "an overserious title menu with a food name"
+   ],
+   "dark_or_horror_devices": [
+    "hit men and a dead cat-owner offstage, played light",
+    "a bomb that fails by luck, so nothing is shown as harm"
+   ],
+   "shift_technique": "Danger is always deflated by a lucky accident one beat later, so the tone never leaves comedy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Forte and Ranpha grab every cat they find.",
+    "payoff": "The one cat that matters is already with the girl who found it by luck."
+   },
+   {
+    "setup": "Milfeulle says she is famous for her luck.",
+    "payoff": "The bomb is a dud and the case is solved by luck, not by the angels."
+   },
+   {
+    "setup": "The angels say they would hand over the cat if they had no job.",
+    "payoff": "Because they do have a job, they refuse and the plot goes on."
+   },
+   {
+    "setup": "The girl's cat is named something different from the client's cat.",
+    "payoff": "It turns out to be the same animal and she had it all along."
+   }
+  ],
+  "sound_and_music_notes": "The avant runs about 95 s, the opening song about 75 s with lyric subtitles, and the ending song about 70 s with lyrics. A title card with a menu-like dish name appears after the opening. Preview text sits over the last story beat.",
+  "timing": {
+   "first_dialogue_s": 14,
+   "song_gaps": [
+    {
+     "start_s": 97,
+     "length_s": 75
+    },
+    {
+     "start_s": 736,
+     "length_s": 69
+    }
+   ],
+   "last_dialogue_s": 721,
+   "n_lines": 182,
+   "lines_per_min": 17.3,
+   "longest_silence_s": 24.6,
+   "scene_count_est": 9,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. Credit lines from the subtitle group at 0:23-0:31 were removed."
+  },
+  "borrowable": [
+   "Make the cold open a complaint list that says what the job is and why it is beneath the heroes.",
+   "Let a lucky character defuse each danger one beat after it appears, so tension is a set-up for a laugh.",
+   "Use a menu-card title and a food-named next-episode preview as a repeated format that costs 15 seconds."
+  ]
+ },
+ {
+  "series": "Galaxy Angel",
+  "episode": 2,
+  "title": "Gamble Milfeulle Sauce",
+  "year": 2001,
+  "genre_tags": [
+   "space comedy",
+   "gag",
+   "bishoujo",
+   "sci-fi parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Galaxy%20Angel/%5BLIME%5D%20Galaxy%20Angel.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGalaxy+Angel%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 13.4,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 88,
+    "what_it_does": "Two teammates left at base worry about the two missing angels and an incoming new member, and decide to find them, so the avant gives the reason for the casino without saying so."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Forte and Ranpha are on a winning streak at a casino, therefore they dream of living on a resort planet.",
+    "The casino owner challenges them to a bigger wager, therefore they lose big.",
+    "The owner threatens to tell their superiors, therefore they agree to wrestle in the casino's ring to pay.",
+    "They win a match but still owe, therefore they need one more big win.",
+    "They run into a lucky girl by chance, therefore they put their last coin on her."
+   ],
+   "midpoint_turn": "They put their last coin on a stranger, so the plot turns from losing to winning and Milfeulle becomes the engine of the second half. A teammate (Mint) also turns up asking for a short talk about the new member.",
+   "b_part": [
+    "Milfeulle bets on a roulette number by her age and wins, therefore the angels follow her bets.",
+    "The owner raises the stakes to a single spin, therefore the debt and the girl's freedom are on one bet.",
+    "She picks her favourite colour, therefore the angels have to trust a pure whim.",
+    "The ball lands on red with a shooting star, therefore the owner's scheme fails.",
+    "The angels sort out the new member and confirm her place, therefore the plot ties into the team story."
+   ],
+   "climax": "A single roulette spin on a colour picked by taste, which pays off Milfeulle's luck and clears the debt.",
+   "ending": "The team learns the lucky girl is the new member, a top student at the academy, and welcomes her with grudging nods while she introduces herself.",
+   "c_part": "A menu-card preview for next episode runs just before the ending song (about 15 s).",
+   "next_hook": "The next menu card shows a dish named after a character, which promises a story about that character's habit."
+  },
+  "protagonist": {
+   "who": "Forte and Ranpha, with Milfeulle as the lucky newcomer.",
+   "want": "Get rich on the casino table and stay out of sight of their superiors.",
+   "obstacle": "A casino owner, a debt and a threat to report them.",
+   "how_the_want_is_shown": "They stack chips, wrestle in a ring for cash and hand the last coin to a stranger."
+  },
+  "world_rule_exposition": "The avant says a new member is coming and two are missing; the rule of the unit (rank, reports to superiors) comes out as the owner's threat in the casino, so it is shown as a lever, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "stakes grow by one bet at a time",
+    "a threat that is only a report to a superior",
+    "a lucky character who wins with no skill",
+    "wrestling gag as payment for debt",
+    "staged title card with a menu name"
+   ],
+   "dark_or_horror_devices": [
+    "none beyond the comic threat of ruin"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Milfeulle's luck is established at the first meeting.",
+    "payoff": "She wins every bet in the casino."
+   },
+   {
+    "setup": "The angels state they will not wrestle again.",
+    "payoff": "They go back to the ring when the debt is called."
+   },
+   {
+    "setup": "Forte and Ranpha are hiding the casino trip from their superiors.",
+    "payoff": "The owner uses that as leverage and the new girl's luck cancels the debt."
+   },
+   {
+    "setup": "The avant says a new member is coming.",
+    "payoff": "The new member is the stranger they bet on."
+   }
+  ],
+  "sound_and_music_notes": "Opening song starts at about 1:30 with lyric subtitles; ending song about 12:18 to the end. Nothing in the dialogue shows a music stop, but the roulette beats use short lines with long gaps (about 20 s).",
+  "timing": {
+   "first_dialogue_s": 3,
+   "song_gaps": [
+    {
+     "start_s": 90,
+     "length_s": 82
+    },
+    {
+     "start_s": 738,
+     "length_s": 67
+    }
+   ],
+   "last_dialogue_s": 720,
+   "n_lines": 177,
+   "lines_per_min": 16.7,
+   "longest_silence_s": 20.9,
+   "scene_count_est": 8,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file."
+  },
+  "borrowable": [
+   "Let the avant be a hunt for the missing, so the new character walks into the story as the solution.",
+   "Pay a luck gag with a single final bet, so the whole episode compresses into one spin.",
+   "Use a small leverage threat (a report to a superior) as the villain's whole menace."
+  ]
+ },
+ {
+  "series": "Galaxy Angel",
+  "episode": 3,
+  "title": "vanilla-Flavored Asteroid Trash Stir-Fry",
+  "year": 2001,
+  "genre_tags": [
+   "space comedy",
+   "gag",
+   "bishoujo",
+   "sci-fi parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Galaxy%20Angel/%5BLIME%5D%20Galaxy%20Angel.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGalaxy+Angel%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 13.4,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 62,
+    "what_it_does": "Three angels on trash duty argue and throw rubbish, so the avant says what rank they are at and sets a trash heap as the location."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The angels sort trash, therefore they discover a missile in the pile.",
+    "The missile speaks and gives its full serial number, therefore the angels do not know whether to treat it as a person or a danger.",
+    "The missile says it ran away from its duty because it does not want to explode, therefore the angels have to decide what to do with a deserter.",
+    "The missile begs for a purpose and uses a threat to self-destruct as a plea, therefore the angels split between pity and annoyance.",
+    "They decide to scrap it, therefore the moment of action is near."
+   ],
+   "midpoint_turn": "Milfeulle presses a button and the missile begins a one-minute self-destruct, so the episode shifts from conversation to a countdown.",
+   "b_part": [
+    "The angels find that cutting the right line stops the countdown, therefore the question is who will cut.",
+    "Each angel refuses to be the one, therefore the blame passes in a circle.",
+    "Milfeulle is pushed to choose, therefore her luck is the tool of last resort.",
+    "The countdown stops at the last second, therefore the danger resolves without skill.",
+    "The angels offer the missile a body, therefore he must choose his future."
+   ],
+   "climax": "Milfeulle's choice on the countdown, with every other angel giving advice in a chain, and the stop at the last second.",
+   "ending": "The missile, now with a choice of body, makes his affection clear for the quiet angel vanilla, so the last image is a love confession by a weapon.",
+   "c_part": "A menu-card preview for the next episode before the ending song.",
+   "next_hook": "Next menu card names a fruit dish and shows an angel announcing tea, with a gag about marrying rich."
+  },
+  "protagonist": {
+   "who": "The Angel Brigade as a group (Milfeulle in the key beat) and a missile who wants a purpose.",
+   "want": "Remove an unknown device from the base without harm.",
+   "obstacle": "A missile that talks, begs and threatens to explode.",
+   "how_the_want_is_shown": "They try to throw it out, try to scrap it, then argue over a wire in the countdown."
+  },
+  "world_rule_exposition": "The missile gives a recital of its own ID, and the angels cut it off each time, so we learn the unit's rule that anything can talk and gets treated as a nuisance, without a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "a character who repeats his full ID every time he speaks",
+    "a threat made as a pity play",
+    "blame passed in a circle during a countdown",
+    "a countdown with a fixed number each cut",
+    "a weapon that falls in love"
+   ],
+   "dark_or_horror_devices": [
+    "a one-minute countdown to explosion, played for suspense then released",
+    "a weapon's fear of its purpose (to die in a blast)"
+   ],
+   "shift_technique": "A real emotional line (the missile's wish to live) arrives in the middle, but the next line is a joke about the missile's pride, so sincerity is allowed but never lingered."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The missile keeps starting its long ID and is cut off.",
+    "payoff": "Every interruption becomes a running gag until the angels learn it."
+   },
+   {
+    "setup": "The missile says he might blow up.",
+    "payoff": "Milfeulle's press of the button makes the threat real, by accident."
+   },
+   {
+    "setup": "Milfeulle's luck is known from earlier episodes.",
+    "payoff": "The countdown ends in her favour."
+   },
+   {
+    "setup": "vanilla is the quiet one who barely speaks.",
+    "payoff": "The missile falls for her calm and says so at the end."
+   }
+  ],
+  "sound_and_music_notes": "Opening song from about 1:05 with lyrics, ending from about 12:15. The countdown scene uses repeated voice cues with numbers, so the timing is carried by an announcer line each 10 s.",
+  "timing": {
+   "first_dialogue_s": 4,
+   "song_gaps": [
+    {
+     "start_s": 64,
+     "length_s": 81
+    },
+    {
+     "start_s": 735,
+     "length_s": 70
+    }
+   ],
+   "last_dialogue_s": 721,
+   "n_lines": 220,
+   "lines_per_min": 20.8,
+   "longest_silence_s": 15.0,
+   "scene_count_est": 8,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file."
+  },
+  "borrowable": [
+   "Give a gadget a speech tic (full ID recited, interrupted) and cut it off every time until the audience waits for it.",
+   "Build the middle on a countdown whose only action is passing the blame.",
+   "End on a reversal of what the object wants: the weapon wants love, not a target."
+  ]
+ },
+ {
+  "series": "Bobobo-bo Bo-bobo",
+  "episode": 1,
+  "title": "Episode 1 (no title in subtitles)",
+  "year": 2003,
+  "genre_tags": [
+   "surreal gag comedy",
+   "shonen parody",
+   "nonsense"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bobobo-bo%20Bo-bobo/Bobobo-Bo%20Bo-Bobo%20%28en%29.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBobobo-bo+Bo-bobo%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&redirects=1&format=json&titles=Bobobo-bo_Bo-bobo",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.9,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "A fake recap of a previous episode that does not exist (an earthquake and a time slip), followed by narration that sets the year, the emperor and his hair-stealing army. It tells the audience the world is a joke and gives the villain, in 55 seconds."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A village is raided by Hair Hunters who take people's hair, therefore the town cowers and a deputy captain enjoys it.",
+    "A stranger arrives and beats the deputy with a nose-hair attack, therefore the village learns there is a fighter who defends hair.",
+    "The stranger gives his name, a girl named Beauty and a pickle character ask to join, therefore the cast of three forms around him.",
+    "He tells a tragic backstory in a mock theatre (the hero could hear hair speak, his father was a hair), which the others answer with groans and a confession that it was a lie, therefore the audience learns that stories here are jokes with a sob.",
+    "He announces he will destroy the nearest enemy base alone, therefore the plot has a target."
+   ],
+   "midpoint_turn": "A cut to the enemy headquarters: the captains meet and the supreme deputy commander is called to dinner by his mother, so the army is shown as petty and the villain side becomes a comic ensemble.",
+   "b_part": [
+    "The hero reaches the base of one captain, therefore the first boss fight begins as an insult contest.",
+    "The captain is a master of a nose-hair martial art, therefore the fight is a duel of absurd named techniques.",
+    "The techniques escalate through barrier, serpent and strangler forms, therefore each round raises the nonsense by one step.",
+    "The captain's nose hairs hold a lovers' quarrel and break up, therefore the weapon is deflated by melodrama.",
+    "The hero finishes with his own technique, therefore the base falls."
+   ],
+   "climax": "The hero beats the captain by turning the captain's own nose hairs against him, then wins with a final technique that has a grand name.",
+   "ending": "After the fight, Beauty and the pickle say they want to go along; the hero says yes, then bars the pickle, which closes the cast gag.",
+   "c_part": "About two minutes after the story: a narrator sums up the road ahead, then a new character (Don Patch) and his gang are introduced as a second joke, ending with a cliffhanger about his skills.",
+   "next_hook": "Will the new boss Don Patch ever show his comic skill: a cliffhanger delivered as a narrator question."
+  },
+  "protagonist": {
+   "who": "Bo-bobo, an afro-wearing fighter who defends the freedom of hair.",
+   "want": "Destroy the Hair Hunters and free the world's hair.",
+   "obstacle": "Block captains, each with a theme, and his own nonsense that distracts him.",
+   "how_the_want_is_shown": "He bursts into enemy bases, beats captains with nose hairs and insults, and announces he will clear every base."
+  },
+  "world_rule_exposition": "A narrator gives the year, the empire and the villain's goal in a flat voice over a map-like picture; later a captain meeting with an agenda and a call to dinner shows the army's structure as a joke. Nobody stops the action to explain.",
+  "tone": {
+   "comedy_devices": [
+    "non-sequitur lines and visual gags every few seconds",
+    "a running ban gag on the pickle",
+    "mock-tragic stories in a theatre frame that close on a title card",
+    "technique names that escalate in one fight",
+    "translator notes on screen",
+    "a sob line that is cancelled one line later",
+    "enemies with domestic lives (a mother calling them to eat)"
+   ],
+   "dark_or_horror_devices": [
+    "hair loss as a threat to civilians, presented as comedy",
+    "the empire's soldiers are menacing for a few seconds, then absurd"
+   ],
+   "shift_technique": "Every fake sad story is cancelled afterwards by a confession that it was a lie, so sincerity is used as a set-up and then broken."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The pickle is told he is not allowed to join.",
+    "payoff": "The ban recurs at the end when the others are accepted, so the gag becomes the episode's final beat."
+   },
+   {
+    "setup": "The hero says he can hear hair speak.",
+    "payoff": "The enemy captain's nose hairs speak, quarrel and break up in the fight."
+   },
+   {
+    "setup": "The hero tells his father's backstory as a sob story.",
+    "payoff": "He later says it was a lie, so the audience is trained not to trust any backstory."
+   },
+   {
+    "setup": "A narrator names the emperor and his army at the top.",
+    "payoff": "The captains meeting shows how small and silly the army is."
+   }
+  ],
+  "sound_and_music_notes": "Opening song about 0:55 for about 70 s, ending song about 24:03 for about 85 s, then a short preview. Gags are placed so that most lines are under three seconds, with a long silence only about 22 s.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [
+    {
+     "start_s": 55,
+     "length_s": 69
+    },
+    {
+     "start_s": 1443,
+     "length_s": 86
+    }
+   ],
+   "last_dialogue_s": 1551,
+   "n_lines": 375,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 22.4,
+   "scene_count_est": 14,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. The long ending-song gap sits at about 24:03; the sub file also holds a post-ending preview to about 25:50."
+  },
+  "borrowable": [
+   "Open on a fake recap of an episode that never existed, so the exposition itself is the first joke.",
+   "Build a villain army as a bureaucracy (meeting, agenda, a mother calling), so the threat is funny and the world is clear.",
+   "Escalate one fight by named techniques in the same mould, and end it with a weapon that quarrels with its owner."
+  ]
+ },
+ {
+  "series": "Bobobo-bo Bo-bobo",
+  "episode": 2,
+  "title": "Episode 2 (no title in subtitles)",
+  "year": 2003,
+  "genre_tags": [
+   "surreal gag comedy",
+   "shonen parody",
+   "nonsense"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bobobo-bo%20Bo-bobo/Bobobo-Bo%20Bo-Bobo%20%28en%29.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBobobo-bo+Bo-bobo%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&redirects=1&format=json&titles=Bobobo-bo_Bo-bobo",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.9,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 217,
+    "what_it_does": "A recap-narration, then a long cold open in which the second boss, Don Patch, and his gang are shown losing a hat and arguing, and a mock election, so the avant spends more than three minutes on a new character before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The new character's gang insists he is great at the comic art of hajike but he is never seen doing it, therefore the hero demands a demonstration.",
+    "The hero proposes a contest with a theme, therefore the two begin to run absurd short pieces on stage.",
+    "The newcomer tells a sentimental story about selling fish sticks that nobody buys, therefore the audience sees his kind of hajike.",
+    "The hero mocks and re-stages it, therefore the contest has two styles to compare.",
+    "The newcomer then attempts a finishing move and it fails to assemble, therefore the contest ends in a joke on him."
+   ],
+   "midpoint_turn": "A new villain, a deputy captain, arrives in the village and takes Beauty away, so the contest comedy ends and the story returns to the main goal.",
+   "b_part": [
+    "The newcomer's gang turns out to be part of the Hair Hunters, therefore the team splits.",
+    "Both heroes go to a base to rescue Beauty, therefore the next boss fight begins in the enemy's school-like base.",
+    "The base is run like a school and a nightclub, therefore the setting gets its own jokes.",
+    "The captain's petrifying gaze turns people into vegetables, therefore the heroes must survive by changing shape.",
+    "The captain misses his date and the heroes beat him at karaoke, therefore he loses the base."
+   ],
+   "climax": "The heroes defeat the captain in a karaoke bar with the nose-hair technique after he is distracted by his own dates.",
+   "ending": "The hero demands to know where Beauty is, and another villain (Tarashi) is shown about to cut her hair.",
+   "c_part": "After the ending song a short tease of a festival (about 20 s).",
+   "next_hook": "Who is the mysterious young man who saves Beauty in the nick of time."
+  },
+  "protagonist": {
+   "who": "Bo-bobo, now with Don Patch and the pickle as fellow travellers.",
+   "want": "Rescue Beauty and defeat the base's captain.",
+   "obstacle": "A captain who turns people to stone or vegetables and an ally who is not what he claims.",
+   "how_the_want_is_shown": "He leads an assault with insults, contests and a technique that ignores the logic of the fight."
+  },
+  "world_rule_exposition": "A narrator recaps in the first seconds; then the rules of the comic contest (a theme, go wild) are stated by a judge character, so each new rule is a joke that also tells us what the next scene is.",
+  "tone": {
+   "comedy_devices": [
+    "a contest with a stated theme and a judge",
+    "a mock-sentimental tale in a theatre frame",
+    "a finishing move with numbered parts that never combine",
+    "a boss who is the same as his own gag",
+    "a monster that transforms everyone into vegetables",
+    "a villain who has a date to keep"
+   ],
+   "dark_or_horror_devices": [
+    "a kidnapped girl and a hair-cutting threat",
+    "a petrifying villain used as a comic gimmick"
+   ],
+   "shift_technique": "The tone moves by cutting from the village to an enemy office scene, where the villain's call or date breaks the danger."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The gang says the boss has great hajike skill.",
+    "payoff": "He fails to hajike at the contest, and the failure is the joke."
+   },
+   {
+    "setup": "The expert rules state a theme for the contest.",
+    "payoff": "Each performance bends the theme, so the rule is a laugh engine."
+   },
+   {
+    "setup": "The villain captain is also a man with a date.",
+    "payoff": "He is distracted at the end and loses."
+   },
+   {
+    "setup": "The hero asks about a missing girl.",
+    "payoff": "The next beat shows her in danger and sets the cliffhanger."
+   }
+  ],
+  "sound_and_music_notes": "Avant about 3:37, opening song 61 s, ending song at 24:05 for about 84 s, with a short post-ending tease. Many lines are one or two words (chants).",
+  "timing": {
+   "first_dialogue_s": 5,
+   "song_gaps": [
+    {
+     "start_s": 217,
+     "length_s": 61
+    },
+    {
+     "start_s": 1445,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1553,
+   "n_lines": 412,
+   "lines_per_min": 17.6,
+   "longest_silence_s": 30.7,
+   "scene_count_est": 16,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. The long ending-song gap sits at about 24:03; the sub file also holds a post-ending preview to about 25:50."
+  },
+  "borrowable": [
+   "Run a contest with stated rules so each performance is a mini-scene and the rule gets a laugh each time.",
+   "Use a cold open of three minutes to introduce a new comic character, then start the song.",
+   "Let the villain's private life (a date, a phone call) end the boss fight in place of a punch."
+  ]
+ },
+ {
+  "series": "Bobobo-bo Bo-bobo",
+  "episode": 3,
+  "title": "Episode 3 (no title in subtitles)",
+  "year": 2003,
+  "genre_tags": [
+   "surreal gag comedy",
+   "shonen parody",
+   "nonsense"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bobobo-bo%20Bo-bobo/Bobobo-Bo%20Bo-Bobo%20%28en%29.7z",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBobobo-bo+Bo-bobo%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&redirects=1&format=json&titles=Bobobo-bo_Bo-bobo",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.9,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 90,
+    "what_it_does": "A recap of the last fight narrated over a re-enactment by the defeated captain and Don Patch's self-promoting retelling of his own moves, so the avant is a loop that jokes about recaps."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Beauty wonders about the mystery man who saved her, but Bo-bobo only wants a hamburger, therefore the trio wander on with hunger as the spine.",
+    "They reach a village festival where comic performers gather and the organisers worry it will flop, therefore the setting is a crowd of rivals.",
+    "A person-sized avocado burger befriends Bo-bobo, who then turns on him and declares that he must slay the townsfolk, therefore the festival tips into a brawl.",
+    "A run of unrelated gags (a promotion, a marriage proposal, a chase) fills the scramble, therefore no plot beat lasts longer than a few seconds.",
+    "A trio of dynamite-brother performers arrives with a stock-market stunt, therefore a second set piece starts."
+   ],
+   "midpoint_turn": "A band called Squash arrives and Bo-bobo is revealed as their producer on the hunt for the next star, so his odd mood all day gets an explanation and he leaves them with thanks.",
+   "b_part": [
+    "Bo-bobo leaves to find a convenience store for his meal, therefore Beauty and Don Patch lose him.",
+    "They search and fall into a dream sequence that ends on the line that it was a dream, therefore the episode jumps without warning.",
+    "Beauty is harassed by a man in a ridiculous uniform of underwear who belongs to the assassination brigade, therefore Bo-bobo comes back.",
+    "The assassin is angry at his uniform and Bo-bobo asks him what he is, therefore the fight turns into an identity quiz.",
+    "Bo-bobo tells him a fake family story and the assassin accepts it, therefore the assassin gives up his own identity."
+   ],
+   "climax": "Bo-bobo defeats the assassin by feeding him a fake life story until he accepts a new identity, with the nose-hair technique recalled afterward.",
+   "ending": "Bo-bobo still has no hamburger and says it will never happen, the narrator announces the win, and a giant nose hair in his nose is the last visual gag.",
+   "c_part": "After the ending song, a short preview of the next episode (about 20 s).",
+   "next_hook": "A narrator asks what destiny has in store for the hero, followed by a joke message to ten million fans."
+  },
+  "protagonist": {
+   "who": "Bo-bobo, a hungry fighter who cannot find his hamburger.",
+   "want": "Eat a hamburger (the stated daily want) while defending hair.",
+   "obstacle": "A festival that turns into a brawl, a series of rival performers and an assassin in a bizarre costume.",
+   "how_the_want_is_shown": "He states his hunger in a flat voice at the top, sets off for a shop in the middle and sighs about it at the end."
+  },
+  "world_rule_exposition": "A narrator gives the name and the premise of the village in one line (a festival where everyone is insane), and the rest is shown by the crowd. The assassination brigade is announced by the villain who walks in, not by a briefing.",
+  "tone": {
+   "comedy_devices": [
+    "a daily-want gag repeated at the top, middle and end",
+    "a fake family story told to confuse an enemy",
+    "a stock-market parody",
+    "a band-name gag with animal chants",
+    "a dream sequence with no warning",
+    "a character who learns he is underwear"
+   ],
+   "dark_or_horror_devices": [
+    "an assassin who attacks a girl, played as a fight gag",
+    "an identity crisis played for a laugh"
+   ],
+   "shift_technique": "Sincere advice is delivered with a straight face while its content is nonsense (a duck, a swan, underwear), so the form moves the audience and the content makes them laugh."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hero says he wants a hamburger at the top.",
+    "payoff": "He still has none at the end, so the want is the shape of the episode."
+   },
+   {
+    "setup": "The assassin is furious about his uniform.",
+    "payoff": "He ends by embracing it as his identity."
+   },
+   {
+    "setup": "The hero tells a fake father story in earlier episodes.",
+    "payoff": "He uses the same device to defeat the assassin."
+   },
+   {
+    "setup": "Beauty wonders who the mystery man was.",
+    "payoff": "The question is left open and becomes the next episode's hook."
+   }
+  ],
+  "sound_and_music_notes": "Avant about 1:30, opening song 69 s, ending song 24:05 for 84 s. Rhythmic chants and shouted lists replace a score; the longest silence is about 19 s.",
+  "timing": {
+   "first_dialogue_s": 5,
+   "song_gaps": [
+    {
+     "start_s": 90,
+     "length_s": 69
+    },
+    {
+     "start_s": 1445,
+     "length_s": 84
+    }
+   ],
+   "last_dialogue_s": 1552,
+   "n_lines": 377,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 18.7,
+   "scene_count_est": 17,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. The long ending-song gap sits at about 24:03; the sub file also holds a post-ending preview to about 25:50. The story beats are read from every second subtitle line, so some gag beats may be missing."
+  },
+  "borrowable": [
+   "Give the hero one trivial daily want, state it in the opening and the closing, and deny it, so the episode has a spine without a plot.",
+   "Defeat a villain with a sincere speech that changes who he thinks he is.",
+   "Cut to a dream or a stray gag with no set-up, then return with a one-line jump, so the audience stays awake."
+  ]
+ },
+ {
+  "series": "School Rumble",
+  "episode": 1,
+  "title": "Episode 1 (title not in subtitles)",
+  "year": 2004,
+  "genre_tags": [
+   "school romcom",
+   "love triangle comedy",
+   "slapstick"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/School%20Rumble/%5BExiled-Destiny%5D%5BToshY%5D%20School%20Rumble.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSchool+Rumble%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 26,
+    "what_it_does": "A voiced teaser about the show starting, then a sung opening with lyrics; the avant is a promotional tag, not a story scene."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "It is the first day of school and Tenma, who loves a quiet boy named Karasuma, hopes to be in his class, therefore she checks the class list with a superstition ritual.",
+    "Harima, a feared delinquent, wants to be in Tenma's class but cannot find his name, therefore the class list becomes a gag.",
+    "Karasuma is moving to a school in the US in two days, therefore Tenma has a deadline to confess.",
+    "She writes a love letter that grows into a scroll and forgets to sign, therefore he reads it and does not know who wrote it.",
+    "Karasuma postpones his transfer for a year, therefore the gap between wish and result is left open."
+   ],
+   "midpoint_turn": "After the transfer is postponed, Tenma studies a love-psychology book and a war book to learn him, and the story turns from a confession attempt into a campaign.",
+   "b_part": [
+    "Tenma asks Karasuma about the meaning of words as an excuse to talk, therefore each short exchange is a win for her.",
+    "Harima writes his own love letter to Tenma and sets a meeting behind the gym, therefore the second love line appears.",
+    "Tenma reads a poem-like letter and praises it without knowing who wrote it, therefore Harima confesses on the spot.",
+    "Tenma turns him down because she loves someone else, therefore the story states her want aloud.",
+    "She decides to bike to school with Karasuma, therefore Harima chases them by bike."
+   ],
+   "climax": "A chase on bicycles to school where Tenma chases Karasuma, Harima chases Tenma, and the class watches.",
+   "ending": "The chase ends with Tenma's hair a mess and her friends noting that someone else was running behind them, then the ending song.",
+   "c_part": "After the ending song a short preview of the next episode with character cards (about 20 s).",
+   "next_hook": "Next time: a test, a bathroom and a school physical, with cards that introduce two more girls."
+  },
+  "protagonist": {
+   "who": "Tenma Tsukamoto, a sixteen-year-old with a crush on Karasuma.",
+   "want": "Tell Karasuma she loves him and be near him.",
+   "obstacle": "Her own clumsiness, a boy who loves her (Harima) and Karasuma's blank calm.",
+   "how_the_want_is_shown": "She writes a scroll-length letter, studies books about love and war, and tries to bike beside him."
+  },
+  "world_rule_exposition": "On-screen cards give names, ages and a joking job label over a freeze-frame, and Tenma's narration states the rule (a crush chain) as she checks the class list. A bite-sized rule per character appears by card, not by lecture.",
+  "tone": {
+   "comedy_devices": [
+    "a thought-balloon list of numbered wishes",
+    "cards that name a character with a joking label",
+    "a letter that becomes a scroll",
+    "a love triangle with a missing sign",
+    "a chase as the final gag",
+    "narration that states a sweet thing and then a deflation"
+   ],
+   "dark_or_horror_devices": [
+    "a delinquent's violence is only implied and always deflated"
+   ],
+   "shift_technique": "Sweet monologue to pratfall: a line of sincere longing is followed by a physical or comic collapse within a few seconds."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tenma writes a long love letter and forgets to sign it.",
+    "payoff": "Karasuma reads it and has no idea who wrote it."
+   },
+   {
+    "setup": "Harima cannot find his name on the class list.",
+    "payoff": "His effort to be near her is a running gag in the next episodes."
+   },
+   {
+    "setup": "Karasuma will transfer to the US.",
+    "payoff": "He postpones, so the comedy can continue."
+   },
+   {
+    "setup": "She reads a book on love and one on war.",
+    "payoff": "Her plan is a campaign, and it fails in a small comic way."
+   }
+  ],
+  "sound_and_music_notes": "A short teaser at 0:00, a sung opening from about 0:26 for about 75 s, and a sung ending about 21:48 for about 75 s with a gentle lyric. Most of the show runs at about 14 lines per minute, the lowest of the twelve cards, so silent gags and music carry space. The longest silent stretch is about 43 s, probably the closing bicycle chase.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [
+    {
+     "start_s": 26,
+     "length_s": 74
+    },
+    {
+     "start_s": 1308,
+     "length_s": 75
+    }
+   ],
+   "last_dialogue_s": 1415,
+   "n_lines": 300,
+   "lines_per_min": 14.2,
+   "longest_silence_s": 43.1,
+   "scene_count_est": 22,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. Opening and ending lyric lines were removed by hand-picked ranges."
+  },
+  "borrowable": [
+   "Introduce each character by a freeze-frame card with a joke label, so no scene needs exposition.",
+   "Give the hero a deadline (a transfer in two days) in the first act and cancel it by a throwaway line, so the first-episode stakes reset for the series.",
+   "Close the episode on a chase with no dialogue for about 40 seconds, then cut to the ending song."
+  ]
+ },
+ {
+  "series": "School Rumble",
+  "episode": 2,
+  "title": "Tough Test! (first of three title cards)",
+  "year": 2004,
+  "genre_tags": [
+   "school romcom",
+   "love triangle comedy",
+   "slapstick"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/School%20Rumble/%5BExiled-Destiny%5D%5BToshY%5D%20School%20Rumble.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSchool+Rumble%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 176,
+    "what_it_does": "Harima fights a crowd of delinquents in the school grounds with a heroic voice-over about his pride and his love for Tenma, then the sung opening. It uses a fight as a cold open, so the show begins on its biggest gag."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "It is test day and Harima sits behind Tenma, therefore he sees she forgot to write her name.",
+    "He cannot tell her without being caught, therefore he tries mouthing the words, then a note, then a thrown paper.",
+    "He finally passes her a note, but it does not land as he wished, therefore the problem is more complicated.",
+    "He swaps names between their papers as a sacrifice, therefore he risks his grade.",
+    "Tenma gets Harima's zero, therefore his sacrifice backfires."
+   ],
+   "midpoint_turn": "The story moves from the classroom to the school toilets, where Tenma is trapped because Karasuma is talking outside the door.",
+   "b_part": [
+    "Tenma cannot leave the toilets because Karasuma stands talking outside, therefore she tries to wait him out.",
+    "He starts to read a book there, therefore the wait has no end.",
+    "She tries to escape by lowering herself through a window, therefore her pride is the next risk.",
+    "The next day is a physical, so Tenma starves to lose weight, therefore her sister warns her.",
+    "Tenma plans to enter the physical as a nurse's helper to read Karasuma's data and Harima turns up as a substitute doctor, therefore the scene ends with a false announcement."
+   ],
+   "climax": "The school-wide physical is cancelled by a loudspeaker announcement after Harima's substitute-doctor entrance.",
+   "ending": "A spoon-bending gag from Karasuma after the announcement, the last visual beat.",
+   "c_part": "A short preview of the next episode with character cards (about 25 s).",
+   "next_hook": "Next time: a sketch class, a letter on an arrow and a pajama party, with a card for a new character."
+  },
+  "protagonist": {
+   "who": "Harima, a delinquent who loves Tenma, and Tenma herself (who wants Karasuma).",
+   "want": "Harima: help Tenma without her knowing. Tenma: be close to Karasuma.",
+   "obstacle": "Teachers, his own appearance and her inability to read signs.",
+   "how_the_want_is_shown": "He mouths the answer, writes her name on his own paper and later poses as a doctor."
+  },
+  "world_rule_exposition": "The preview cards name each girl with a joking label (a rich girl, a thrifty girl); the rule of the class (everyone is in a one-sided crush) is shown by looks and lines, not by speeches.",
+  "tone": {
+   "comedy_devices": [
+    "miscommunication with an exact number of steps",
+    "a character whose goal is to stay out of notice",
+    "an inner monologue that contradicts the action",
+    "a physical comedy of a trapped body",
+    "a deadpan unaffected love target",
+    "a loudspeaker announcement as a closing hammer"
+   ],
+   "dark_or_horror_devices": [
+    "Harima's fight is violent but silly"
+   ],
+   "shift_technique": "A romantic or noble voice-over is set against an absurd picture, so the tone slides from sincere to funny in the same shot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tenma forgets to write her name on the test.",
+    "payoff": "Harima's sacrifice leaves her with a zero."
+   },
+   {
+    "setup": "Karasuma talks outside the toilet.",
+    "payoff": "Tenma is trapped for the sequence and her escape fails."
+   },
+   {
+    "setup": "Tenma dieting for the physical.",
+    "payoff": "Her sister warns her and the scene ends in a collapse gag."
+   },
+   {
+    "setup": "Harima asks for a way to get close to Karasuma.",
+    "payoff": "He turns up as a doctor and is cancelled by the loudspeaker."
+   }
+  ],
+  "sound_and_music_notes": "Sung opening about 2:56 for about 80 s; sung ending about 21:48 for about 77 s, then a preview. Dialogue is the thinnest of the three episodes (about 13 lines per minute), so the school bell and score do the pacing.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [
+    {
+     "start_s": 176,
+     "length_s": 80
+    },
+    {
+     "start_s": 1308,
+     "length_s": 77
+    }
+   ],
+   "last_dialogue_s": 1415,
+   "n_lines": 271,
+   "lines_per_min": 12.9,
+   "longest_silence_s": 17.8,
+   "scene_count_est": 22,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. Opening and ending lyric lines were removed by hand-picked ranges."
+  },
+  "borrowable": [
+   "Open with the biggest gag as a cold open, then run the song.",
+   "Build a gag on a trapped body and a talker outside the door, so the whole scene is a countdown without a clock.",
+   "End the episode on a cancellation announcement: the plan collapses by an external voice, so no one has to lose."
+  ]
+ },
+ {
+  "series": "School Rumble",
+  "episode": 3,
+  "title": "See and Sketch (first of three title cards)",
+  "year": 2004,
+  "genre_tags": [
+   "school romcom",
+   "love triangle comedy",
+   "slapstick"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/School%20Rumble/%5BExiled-Destiny%5D%5BToshY%5D%20School%20Rumble.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSchool+Rumble%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 21,
+    "what_it_does": "A voiced teaser promo, then a sung opening; it does not tell a story."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "In art class the students sketch each other and Tenma is paired with Karasuma, therefore she cannot look at him.",
+    "She overslept and fears her hair is a mess, therefore she cannot hold his gaze and shuts her eyes to draw him.",
+    "Karasuma draws her in a woodblock style and she is dying to see it, therefore the love letter plan becomes urgent.",
+    "She hunts for a dramatic way to deliver the letter and her samurai-film taste leads to an arrow, therefore the attempt turns into a mess with an archer.",
+    "Her sister senses a dilemma she will not share, therefore the attempt fails comically."
+   ],
+   "midpoint_turn": "After the arrow gag, the story moves to a pajama party at Tenma's house, where her friends trade confession advice.",
+   "b_part": [
+    "The friends bathe and eat tea and snacks, therefore the group scene gives each girl a trait.",
+    "Tenma asks for advice on behalf of a friend of a friend, therefore the answers are a menu of comic styles.",
+    "The girls name the suspension-bridge effect (fear mistaken for love), therefore a pop-psychology rule is shown.",
+    "Tenma tries to apply the advice by herself, therefore the advice contradicts itself.",
+    "Her friends' advice does not settle anything, therefore the ending song comes before the last beat."
+   ],
+   "climax": "After the ending song, Tenma takes a shortcut alone while dreaming of Karasuma saving her, and Harima in a police disguise kicks a real molester away.",
+   "ending": "Tenma thanks the officer without recognising Harima, who loves her.",
+   "c_part": "A long coda of about three minutes after the ending song (the shortcut and the false rescue), then a short preview of the next episode.",
+   "next_hook": "Next time: an aikido club, a school with animals, and a card line naming another boy who loves Yakumo."
+  },
+  "protagonist": {
+   "who": "Tenma Tsukamoto.",
+   "want": "Deliver a love letter to Karasuma and be seen well by him.",
+   "obstacle": "Her fear of his gaze, the lack of good advice and a bad plan.",
+   "how_the_want_is_shown": "She shuts her eyes in art class, tries to shoot a letter with an arrow, asks her friends how to confess and walks a risky shortcut."
+  },
+  "world_rule_exposition": "At the pajama party the group state their love records (one boy turned down, three confessed to) in a rapid-fire list, so the rule of the world (everyone has a love life) is a mini-game, not a speech.",
+  "tone": {
+   "comedy_devices": [
+    "a confession advice panel with contradictory answers",
+    "a rapid list of counts (three, five, eight) that grows",
+    "an inner voice that argues with itself",
+    "a samurai-film obsession for the heroine",
+    "a disguised suitor as the rescuer"
+   ],
+   "dark_or_horror_devices": [
+    "a pervert threat played as slapstick and revealed as a disguise"
+   ],
+   "shift_technique": "The ending song is placed before the last beat (the false rescue), so the tone is soft for a song and the last gag lands after a calm."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tenma wants a way to confess to Karasuma and asks her friends.",
+    "payoff": "The advice is a pile of contradicting rules and none is used."
+   },
+   {
+    "setup": "Yakumo warns her not to use the shortcut.",
+    "payoff": "Tenma uses it and is saved by a disguised Harima."
+   },
+   {
+    "setup": "Harima follows her at a distance in a police disguise.",
+    "payoff": "He saves her and she does not recognise him."
+   },
+   {
+    "setup": "Karasuma draws her in his own style.",
+    "payoff": "She is eager to see it and the drawing is held back."
+   }
+  ],
+  "sound_and_music_notes": "Short teaser then a sung opening from 0:21 for about 79 s. Unusually, the sung ending starts at about 18:35 (about 75 s) and a three-minute coda follows, then a preview. About 15 lines per minute, the highest of the three.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 21,
+     "length_s": 79
+    },
+    {
+     "start_s": 1115,
+     "length_s": 75
+    }
+   ],
+   "last_dialogue_s": 1415,
+   "n_lines": 313,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 19.3,
+   "scene_count_est": 20,
+   "how_estimated": "Counted by hand from the timestamped lines: one scene per change of place or time (sign cards, jumps of topic), plus or minus 3. Song ranges are inferred from the long runs without dialogue or from lyric lines in the file. Opening and ending lyric lines were removed by hand-picked ranges."
+  },
+  "borrowable": [
+   "Put the ending song before the last gag so that the final beat is a coda and the credits sound like a breath.",
+   "Use a girls' panel scene to state the world's love rules in a rapid list and play it as a game.",
+   "Let the rescuer be a disguised admirer the heroine does not recognise, so the audience knows more than she does."
+  ]
+ }
+]

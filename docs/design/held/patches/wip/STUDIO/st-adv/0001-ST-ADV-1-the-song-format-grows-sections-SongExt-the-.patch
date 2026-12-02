@@ -1,0 +1,802 @@
+From 88ec14a289c49e89cfad6e39966a5f510e73a601 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 16 Nov 2026 02:03:29 +0000
+Subject: [PATCH] ST-ADV 1: the song format grows sections (SongExt), the
+ player plays them, the save carries them
+
+DoomoSong ends in a 152 byte SongExt: sections (kind, passes, patterns, key, tempo, volume change,
+first lyric line) and an arrangement. All zero = a classic song, which plays and saves as before.
+Old chunks load as classic songs (test builds one by hand). 10 new tests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ core/include/doomo/song.h                     |  42 ++-
+ core/native/native.h                          |   2 +
+ core/native/plat_native.c                     |   3 +
+ core/src/song_book.c                          |  37 +-
+ core/src/song_player.c                        | 156 ++++++++-
+ core/src/studio_gen.c                         |   1 +
+ core/tests/test_studio_adv.c                  | 327 ++++++++++++++++++
+ .../patches/wip/STUDIO/ST-ADV-findings.md     |  21 ++
+ 8 files changed, 576 insertions(+), 13 deletions(-)
+ create mode 100644 core/tests/test_studio_adv.c
+ create mode 100644 docs/design/held/patches/wip/STUDIO/ST-ADV-findings.md
+
+diff --git a/core/include/doomo/song.h b/core/include/doomo/song.h
+index c16c861d..002dc71a 100644
+--- a/core/include/doomo/song.h
++++ b/core/include/doomo/song.h
+@@ -45,6 +45,33 @@ enum { SONG_SCALE_MAJOR, SONG_SCALE_MINOR, SONG_SCALE_PENTATONIC, SONG_SCALE_BLU
+ enum { SONGF_VALID = 1, SONGF_CUSTOM = 2, SONGF_LOOP = 4, SONGF_FAVORITE = 8,
+        SONGF_HELLISH = 16 };
+ 
++/* ST-ADV: sections (the Advanced studio). A section is a named run of 1..16 passes (a pass = one pattern, 2 bars);
++ * the arrangement lists sections in play order. nsect 0 = a classic song: the order list plays as before and
++ * every field below is zero. Fields are zero = "unchanged" so a fresh section needs no setup. */
++#define SONG_SECT_MAX     10          /* sections a song defines             */
++#define SONG_ARR_MAX      20          /* arrangement entries                 */
++#define SONG_SECT_PASSES  16          /* passes per section (= SONG_ORDER_MAX) */
++#define SONG_PASS_MAX     250         /* passes in the whole song (order position fits a byte) */
++#define SONG_KEY_SHIFT    12          /* section key change -12..+12 semitones */
++#define SONG_TEMPO_DELTA  50          /* section tempo change -50..+50 percent */
++#define SONG_MIX_MIN      (-8)        /* section volume change per track, in volume levels */
++#define SONG_MIX_MAX      7
++enum { SECT_INTRO, SECT_VERSE, SECT_PRECHORUS, SECT_CHORUS, SECT_BRIDGE, SECT_OUTRO, SECT_KINDS };
++typedef struct SongSection {
++    uint8_t kind;                       /* SECT_*                                   */
++    uint8_t passes;                     /* 1..SONG_SECT_PASSES                      */
++    uint8_t pats[SONG_SECT_PASSES / 4]; /* 2 bits per pass: the pattern 0..3        */
++    int8_t  key;                        /* semitones added to the melodic tracks    */
++    int8_t  tempo;                      /* percent added to the song's bpm          */
++    int8_t  mix[SONG_TRACKS];           /* volume levels added per track            */
++    uint8_t lyric;                      /* 0 = lines follow the song, else first line + 1: pass j sings line (first + j) % 8 */
++} SongSection;                          /* 13 bytes */
++typedef struct SongExt {
++    uint8_t nsect, alen;
++    uint8_t arr[SONG_ARR_MAX];          /* section slots, in play order             */
++    SongSection sect[SONG_SECT_MAX];
++} SongExt;                              /* 152 bytes */
++
+ typedef struct DoomoSong {
+     char     title[SONG_TITLE_LEN];
+     uint8_t  flags;                     /* SONGF_* */
+@@ -70,7 +97,8 @@ typedef struct DoomoSong {
+                                            section + 1 (SECTION_*), 0 = auto
+                                            (from the voice pitch); use
+                                            song_singer_section()          */
+-} DoomoSong;                            /* 892 bytes */
++    SongExt  ext;                       /* ST-ADV: sections; all zero = a classic song */
++} DoomoSong;                            /* 892 bytes classic + 152 */
+ 
+ /* Stage arrangements for the choir (risers, semicircle, ...). */
+ enum { CHOIR_RISERS, CHOIR_SEMICIRCLE, CHOIR_SECTIONS, CHOIR_PYRAMID,
+@@ -186,6 +214,18 @@ void song_set_section(DoomoSong *s, int i, int section);   /* -1 = auto */
+ int  song_section_of_voice(const uint8_t *voice);          /* SECTION_* */
+ /* Choir slot i's resident id, or -1 (empty slot / bad id). */
+ int  song_singer_id(const DoomoSong *s, int i);
++/* ST-ADV sections. A classic song (ext.nsect == 0) has song_passes() == order_len and the helpers read the order
++ * list, so every caller can use them for both kinds. A "pass" is one order position. */
++int  song_ext_on(const DoomoSong *s);                     /* 1 = the song plays its sections */
++int  song_passes(const DoomoSong *s);                     /* positions in the whole song (>= 1) */
++int  song_pass_pat(const DoomoSong *s, int pos);          /* its pattern 0..3 */
++int  song_pass_line(const DoomoSong *s, int pos);         /* its lyric line 0..7 */
++int  song_pass_sect(const DoomoSong *s, int pos, int *pass_in);   /* its section slot (-1 classic) and the pass inside it */
++void song_ext_from_order(DoomoSong *s);                   /* a classic song as one section (the order list); no-op if already on */
++void song_ext_clear(DoomoSong *s);                        /* back to classic; the order list plays again */
++int  song_sect_pat_get(const SongSection *c, int pass);
++void song_sect_pat_set(SongSection *c, int pass, int pat);
++int  song_arr_passes(const DoomoSong *s);                 /* passes the arrangement adds up to (before the cap) */
+ /* Exact ticks of one pass through the order list. */
+ uint32_t song_length_ticks(const DoomoSong *s);
+ /* "C#4" style name of a MIDI note (buf >= 5 bytes). */
+diff --git a/core/native/native.h b/core/native/native.h
+index 913cae4c..60288886 100644
+--- a/core/native/native.h
++++ b/core/native/native.h
+@@ -42,6 +42,8 @@ extern uint32_t nat_stream_writes, nat_stream_reads;
+ extern int nat_stream_fail_at;          /* > 0: that stream write fails  */
+ /* audio call counters (tests) */
+ extern uint32_t nat_tone_calls, nat_sample_calls;
++extern uint16_t nat_tone_hz[4];     /* the last plat_tone per channel (tests: what the player really sent) */
++extern uint8_t  nat_tone_vol[4];
+ extern int nat_last_sample;
+ 
+ /* draw-call counters (runner "stats"): calls since start, per primitive */
+diff --git a/core/native/plat_native.c b/core/native/plat_native.c
+index e59fa844..21e7fcd7 100644
+--- a/core/native/plat_native.c
++++ b/core/native/plat_native.c
+@@ -349,9 +349,12 @@ void plat_image(int x, int y, const DoomoImage *img, int scale, int flags,
+ }
+ 
+ /* ---- audio: counted, optionally logged ----------------------------------- */
++uint16_t nat_tone_hz[4];
++uint8_t  nat_tone_vol[4];
+ void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave)
+ {
+     nat_tone_calls++;
++    if (channel >= 0 && channel < 4) { nat_tone_hz[channel] = freq_hz; nat_tone_vol[channel] = vol; }
+     nat_wav_tone(channel, freq_hz, vol, wave);   /* --- music: musrender --- */
+     if (verbose) fprintf(stderr, "[tone] ch%d %uHz vol%u wave%u\n", channel, freq_hz, vol, wave);
+ }
+diff --git a/core/src/song_book.c b/core/src/song_book.c
+index 93f78c6d..7c3e1d4e 100644
+--- a/core/src/song_book.c
++++ b/core/src/song_book.c
+@@ -18,7 +18,10 @@
+  *     u32 choir slot mask, per slot: u16 resident id
+  *     u8 part mask, per line: u32 line_singers
+  *     u8 choir layout, u32 seed
+- *     u8 1 + 13 section bytes, or u8 0 (all automatic)
++ *     u8 flags: bit 0 = 13 voice section bytes follow (else all automatic),
++ *       bit 1 = ST-ADV sections follow: u8 nsect, u8 alen, alen arrangement bytes,
++ *       per section 13 bytes (kind, passes, 4 pattern bytes, key, tempo, 4 mix, lyric).
++ *       Old saves wrote 0 or 1 there and read as classic songs.
+  * A town that never used the studio writes 14 bytes. A full book of busy
+  * songs stays well under DOOMO_SAVE_EXT_MAX (worst case ~5.3 KB).
+  */
+@@ -154,8 +157,21 @@ static void put_song(SbOut *o, const DoomoSong *s)
+     ob(o, s->choir_layout);
+     o32(o, s->seed);
+     for (i = 0; i < (int)sizeof(s->section); i++) any |= s->section[i];
+-    ob(o, any ? 1 : 0);
++    ob(o, (any ? 1 : 0) | (song_ext_on(s) ? 2 : 0));
+     if (any) for (i = 0; i < (int)sizeof(s->section); i++) ob(o, s->section[i]);
++    if (song_ext_on(s)) {
++        const SongExt *e = &s->ext;
++        ob(o, e->nsect); ob(o, e->alen);
++        for (i = 0; i < e->alen; i++) ob(o, e->arr[i]);
++        for (i = 0; i < e->nsect; i++) {
++            const SongSection *c = &e->sect[i];
++            ob(o, c->kind); ob(o, c->passes);
++            for (t = 0; t < SONG_SECT_PASSES / 4; t++) ob(o, c->pats[t]);
++            ob(o, (uint8_t)c->key); ob(o, (uint8_t)c->tempo);
++            for (t = 0; t < SONG_TRACKS; t++) ob(o, (uint8_t)c->mix[t]);
++            ob(o, c->lyric);
++        }
++    }
+ }
+ 
+ static int get_song(SbIn *in, DoomoSong *s)
+@@ -188,7 +204,22 @@ static int get_song(SbIn *in, DoomoSong *s)
+     for (i = 0; i < SONG_LYRIC_LINES; i++) if (m & (1u << i)) s->line_singers[i] = i32(in);
+     s->choir_layout = (uint8_t)ib(in);
+     s->seed = i32(in);
+-    if (ib(in)) for (i = 0; i < (int)sizeof(s->section); i++) s->section[i] = (uint8_t)ib(in);
++    m = ib(in);
++    if (m & 1) for (i = 0; i < (int)sizeof(s->section); i++) s->section[i] = (uint8_t)ib(in);
++    if (m & 2) {
++        SongExt *e = &s->ext;
++        e->nsect = (uint8_t)ib(in); e->alen = (uint8_t)ib(in);
++        if (e->nsect > SONG_SECT_MAX || e->alen > SONG_ARR_MAX) return 0;
++        for (i = 0; i < e->alen; i++) e->arr[i] = (uint8_t)ib(in);
++        for (i = 0; i < e->nsect; i++) {
++            SongSection *c = &e->sect[i];
++            c->kind = (uint8_t)ib(in); c->passes = (uint8_t)ib(in);
++            for (t = 0; t < SONG_SECT_PASSES / 4; t++) c->pats[t] = (uint8_t)ib(in);
++            c->key = (int8_t)ib(in); c->tempo = (int8_t)ib(in);
++            for (t = 0; t < SONG_TRACKS; t++) c->mix[t] = (int8_t)ib(in);
++            c->lyric = (uint8_t)ib(in);
++        }
++    }
+     if (in->err) return 0;
+     song_sanitize(s);
+     return 1;
+diff --git a/core/src/song_player.c b/core/src/song_player.c
+index 056c9440..abc273cc 100644
+--- a/core/src/song_player.c
++++ b/core/src/song_player.c
+@@ -231,11 +231,100 @@ int song_lead_onsets(const DoomoSong *s, int pattern)
+     return n;
+ }
+ 
++/* ---- ST-ADV sections ------------------------------------------------------- */
++int song_ext_on(const DoomoSong *s) { return s && s->ext.nsect > 0 && s->ext.alen > 0; }
++
++int song_sect_pat_get(const SongSection *c, int pass)
++{
++    return (c->pats[(pass >> 2) & 3] >> ((pass & 3) * 2)) & 3;
++}
++
++void song_sect_pat_set(SongSection *c, int pass, int pat)
++{
++    int sh = (pass & 3) * 2;
++    c->pats[(pass >> 2) & 3] = (uint8_t)((c->pats[(pass >> 2) & 3] & ~(3 << sh)) | ((pat & 3) << sh));
++}
++
++static int sect_passes(const SongSection *c) { return DOOMO_CLAMP(c->passes, 1, SONG_SECT_PASSES); }
++
++int song_arr_passes(const DoomoSong *s)
++{
++    int a, n = 0;
++    if (!song_ext_on(s)) return DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
++    for (a = 0; a < s->ext.alen && a < SONG_ARR_MAX; a++)
++        n += sect_passes(&s->ext.sect[s->ext.arr[a] % SONG_SECT_MAX]);
++    return n;
++}
++
++int song_passes(const DoomoSong *s)
++{
++    return DOOMO_MIN(song_arr_passes(s), SONG_PASS_MAX);
++}
++
++int song_pass_sect(const DoomoSong *s, int pos, int *pass_in)
++{
++    int a;
++    if (!song_ext_on(s)) { if (pass_in) *pass_in = pos; return -1; }
++    for (a = 0; a < s->ext.alen && a < SONG_ARR_MAX; a++) {
++        int slot = s->ext.arr[a] % SONG_SECT_MAX, n = sect_passes(&s->ext.sect[slot]);
++        if (pos < n) { if (pass_in) *pass_in = pos; return slot; }
++        pos -= n;
++    }
++    if (pass_in) *pass_in = 0;
++    return -1;
++}
++
++int song_pass_pat(const DoomoSong *s, int pos)
++{
++    int pj, slot;
++    if (pos < 0) pos = 0;
++    if (!song_ext_on(s)) return s->order[DOOMO_MIN(pos, SONG_ORDER_MAX - 1)] % SONG_PATTERNS;
++    slot = song_pass_sect(s, pos, &pj);
++    return slot < 0 ? 0 : song_sect_pat_get(&s->ext.sect[slot], pj);
++}
++
++int song_pass_line(const DoomoSong *s, int pos)
++{
++    int pj, slot = song_pass_sect(s, pos, &pj);
++    if (slot >= 0 && s->ext.sect[slot].lyric)
++        return (s->ext.sect[slot].lyric - 1 + pj) % SONG_LYRIC_LINES;
++    return SONG_LINE_OF(pos);
++}
++
++void song_ext_from_order(DoomoSong *s)
++{
++    int i, n;
++    SongSection *c;
++    if (!s || song_ext_on(s)) return;
++    memset(&s->ext, 0, sizeof(s->ext));
++    n = DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
++    c = &s->ext.sect[0];
++    c->kind = SECT_VERSE;
++    c->passes = (uint8_t)n;
++    for (i = 0; i < n; i++) song_sect_pat_set(c, i, s->order[i]);
++    s->ext.nsect = 1;
++    s->ext.alen = 1;
++}
++
++void song_ext_clear(DoomoSong *s)
++{
++    if (s) memset(&s->ext, 0, sizeof(s->ext));
++}
++
+ uint32_t song_length_ticks(const DoomoSong *s)
+ {
+-    uint32_t bpm, n;
++    uint32_t bpm, n, units = 0;
+     if (!s) return 0;
+     bpm = DOOMO_CLAMP(s->bpm, 60, 220);
++    if (song_ext_on(s)) {
++        int pos, np = song_passes(s);
++        for (pos = 0; pos < np; pos++) {
++            int pj, slot = song_pass_sect(s, pos, &pj);
++            int pct = 100 + (slot >= 0 ? DOOMO_CLAMP(s->ext.sect[slot].tempo, -SONG_TEMPO_DELTA, SONG_TEMPO_DELTA) : 0);
++            units += 1440000u / (uint32_t)pct;
++        }
++        return (units + bpm - 1) / bpm;
++    }
+     n = DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX);
+     /* a pattern = 16 step pairs of 14400 units, 16 * bpm units per tick */
+     return (n * 14400u + bpm - 1) / bpm;
+@@ -257,6 +346,40 @@ static int fix_text(char *t, int cap)
+ 
+ #define FIX(cond, stmt) do { if (cond) { stmt; n++; } } while (0)
+ 
++/* the sections: out-of-range fields clamp; a shape that cannot play (no sections, no arrangement) is a classic song */
++static int ext_sanitize(SongExt *e)
++{
++    int n = 0, i, k, total = 0;
++    if (e->nsect == 0 || e->alen == 0 || e->nsect > SONG_SECT_MAX) {
++        if (e->nsect || e->alen) n++;
++        memset(e, 0, sizeof(*e));
++        return n;
++    }
++    FIX(e->alen > SONG_ARR_MAX, e->alen = SONG_ARR_MAX);
++    for (i = 0; i < SONG_ARR_MAX; i++) FIX(e->arr[i] >= e->nsect, e->arr[i] = 0);
++    for (i = 0; i < SONG_SECT_MAX; i++) {
++        SongSection *c = &e->sect[i];
++        FIX(c->kind >= SECT_KINDS, c->kind = SECT_VERSE);
++        FIX(c->passes < 1, c->passes = 1);
++        FIX(c->passes > SONG_SECT_PASSES, c->passes = SONG_SECT_PASSES);
++        FIX(c->key < -SONG_KEY_SHIFT, c->key = -SONG_KEY_SHIFT);
++        FIX(c->key > SONG_KEY_SHIFT, c->key = SONG_KEY_SHIFT);
++        FIX(c->tempo < -SONG_TEMPO_DELTA, c->tempo = -SONG_TEMPO_DELTA);
++        FIX(c->tempo > SONG_TEMPO_DELTA, c->tempo = SONG_TEMPO_DELTA);
++        for (k = 0; k < SONG_TRACKS; k++) {
++            FIX(c->mix[k] < SONG_MIX_MIN, c->mix[k] = SONG_MIX_MIN);
++            FIX(c->mix[k] > SONG_MIX_MAX, c->mix[k] = SONG_MIX_MAX);
++        }
++        FIX(c->lyric > SONG_LYRIC_LINES, c->lyric = 0);
++    }
++    /* the whole song stays within SONG_PASS_MAX passes: the arrangement is cut at the limit */
++    for (i = 0; i < e->alen; i++) {
++        total += e->sect[e->arr[i]].passes;
++        if (total > SONG_PASS_MAX) { e->alen = (uint8_t)(i > 0 ? i : 1); n++; break; }
++    }
++    return n;
++}
++
+ int song_sanitize(DoomoSong *s)
+ {
+     int n = 0, p, t, i;
+@@ -274,6 +397,7 @@ int song_sanitize(DoomoSong *s)
+     FIX(s->order_len < 1, s->order_len = 1);
+     FIX(s->order_len > SONG_ORDER_MAX, s->order_len = SONG_ORDER_MAX);
+     for (i = 0; i < SONG_ORDER_MAX; i++) FIX(s->order[i] >= SONG_PATTERNS, s->order[i] = 0);
++    n += ext_sanitize(&s->ext);
+     for (p = 0; p < SONG_PATTERNS; p++)
+         for (t = 0; t < SONG_TRACKS; t++)
+             for (i = 0; i < SONG_STEPS; i++) {
+@@ -517,6 +641,9 @@ static struct {
+     uint8_t  ord, step;
+     uint8_t  rfrom, rto;      /* range loop (song_play_range): steps rfrom..rto-1 of the solo pattern */
+     uint8_t  beat_age;
++    uint8_t  tpct;            /* ST-ADV: tempo of the pass in percent (100 = the song's bpm) */
++    int8_t   kshift;          /* ST-ADV: the pass's key change in semitones */
++    int8_t   mix[SONG_TRACKS]; /* ST-ADV: the pass's volume change per track */
+     uint32_t acc;             /* units into the current step                 */
+     uint32_t ticks;
+     /* tone channels 0..2: sounding note (0 = off), age, onset volume */
+@@ -585,18 +712,18 @@ static int cur_pattern(void)
+ {
+     const DoomoSong *s = P.s;
+     if (P.solo) return P.solo_pat;
+-    return s->order[DOOMO_MIN(P.ord, SONG_ORDER_MAX - 1)] % SONG_PATTERNS;
++    return song_pass_pat(s, P.ord);
+ }
+ 
+ static int order_len(void)
+ {
+-    return DOOMO_CLAMP(P.s->order_len, 1, SONG_ORDER_MAX);
++    return song_passes(P.s);
+ }
+ 
+ static uint32_t step_units(int step)
+ {
+-    uint32_t sw = (uint32_t)DOOMO_MIN(P.s->swing, 8) * 450u;
+-    return (step & 1) ? 7200u - sw : 7200u + sw;
++    uint32_t sw = (uint32_t)DOOMO_MIN(P.s->swing, 8) * 450u, u = (step & 1) ? 7200u - sw : 7200u + sw;
++    return P.tpct == 100 ? u : u * 100u / P.tpct;
+ }
+ 
+ /* ---- singing ------------------------------------------------------------- */
+@@ -767,9 +894,18 @@ static void begin_line(void)
+     int line = -1, k;
+     if (P.solo) {
+         for (k = 0; k < order_len(); k++)
+-            if (s->order[k] % SONG_PATTERNS == P.solo_pat) { line = SONG_LINE_OF(k); break; }
++            if (song_pass_pat(s, k) == P.solo_pat) { line = song_pass_line(s, k); break; }
++        P.tpct = 100; P.kshift = 0; memset(P.mix, 0, sizeof(P.mix));
+     } else {
+-        line = SONG_LINE_OF(P.ord);
++        int pj, slot = song_pass_sect(s, P.ord, &pj), t;
++        line = song_pass_line(s, P.ord);
++        P.tpct = 100; P.kshift = 0; memset(P.mix, 0, sizeof(P.mix));
++        if (slot >= 0) {
++            const SongSection *c = &s->ext.sect[slot];
++            P.tpct = (uint8_t)(100 + DOOMO_CLAMP(c->tempo, -SONG_TEMPO_DELTA, SONG_TEMPO_DELTA));
++            P.kshift = (int8_t)DOOMO_CLAMP(c->key, -SONG_KEY_SHIFT, SONG_KEY_SHIFT);
++            for (t = 0; t < SONG_TRACKS; t++) P.mix[t] = (int8_t)DOOMO_CLAMP(c->mix[t], SONG_MIX_MIN, SONG_MIX_MAX);
++        }
+     }
+     P.line = (int8_t)line;
+     P.syl = -1;
+@@ -792,7 +928,7 @@ static void drum_on(int d)
+     P.drum = (uint8_t)d;
+     P.dage = 0;
+     P.dkit = (uint8_t)(P.s->wave[3] < SONG_KIT_COUNT ? P.s->wave[3] : SONG_KIT_CLASSIC);
+-    P.dlevel = (int16_t)(kits[P.dkit][d].vol * 16 * DOOMO_MIN(P.s->vol[3] + 1, 16) / 16);
++    P.dlevel = (int16_t)(kits[P.dkit][d].vol * 16 * DOOMO_CLAMP(P.s->vol[3] + P.mix[3] + 1, 0, 16) / 16);
+     P.sent[3].valid = 0;               /* always restart the hit */
+ }
+ 
+@@ -804,13 +940,14 @@ static void do_step(void)
+     if ((P.step & 3) == 0) P.beat_age = 0;
+     for (t = 0; t < 3; t++) {
+         v = s->notes[pat][t][P.step];
++        if (v >= 2 && P.kshift) v = DOOMO_CLAMP(v + P.kshift, 2, 119);     /* ST-ADV: the section's key change */
+         if (v == SONG_REST) {
+             P.note[t] = 0;
+             if (t == 0) { P.singing = 0; P.harm = 0; }
+         } else if (v >= 2) {
+             P.note[t] = (uint8_t)v;
+             P.age[t] = 0;
+-            P.base[t] = s->vol[t];
++            P.base[t] = (uint8_t)DOOMO_CLAMP(s->vol[t] + P.mix[t], 0, 15);
+             P.wave[t] = (uint8_t)(s->wave[t] < SONG_WAVES ? s->wave[t] : WAVE_PULSE50);
+             if (t == 0) {
+                 if (P.mask && P.over < 0) {
+@@ -938,6 +1075,7 @@ static void start(const DoomoSong *s, int over, int solo, int pat, int ord, int
+     P.solo = (uint8_t)solo;
+     P.solo_pat = (uint8_t)(pat & (SONG_PATTERNS - 1));
+     P.on = 1;
++    P.tpct = 100; P.kshift = 0; memset(P.mix, 0, sizeof(P.mix));
+     P.pv_ticks = 0;
+     P.ticks = 0;
+     P.acc = 0;
+diff --git a/core/src/studio_gen.c b/core/src/studio_gen.c
+index 498dc4e8..6c4344e6 100644
+--- a/core/src/studio_gen.c
++++ b/core/src/studio_gen.c
+@@ -482,6 +482,7 @@ void studio_compose_scale(DoomoSong *s, int genre, uint32_t seed, int scale)
+     memcpy(s->vol, st->vol, sizeof(s->vol));
+     s->seed = seed ? seed : 1;
+     if (!keep_order) {
++        song_ext_clear(s);                    /* ST-ADV: a new arrangement replaces the sections */
+         static const uint8_t ord_std[8] = { 3, 0, 0, 1, 0, 1, 2, 1 };
+         memcpy(s->order, ord_std, sizeof(ord_std));
+         s->order_len = 8;
+diff --git a/core/tests/test_studio_adv.c b/core/tests/test_studio_adv.c
+new file mode 100644
+index 00000000..4d956816
+--- /dev/null
++++ b/core/tests/test_studio_adv.c
+@@ -0,0 +1,327 @@
++/* test_studio_adv.c - ST-ADV, the Advanced studio (owner: studio): the section format (SongExt) and its player, the
++ * save round trip, old songs loading as classic, then the Advanced page (sections: add, remove, move, copy, name,
++ * length, key and tempo change, volume change). */
++#include "test.h"
++#include "../src/studio_int.h"
++#include "../native/native.h"
++
++/* four patterns, each with a lead note on its own pitch on every beat, a bass and a kick */
++static void pat_song(DoomoSong *s)
++{
++    int p, i;
++    song_clear(s);
++    s->bpm = 120;
++    s->swing = 0;
++    for (p = 0; p < SONG_PATTERNS; p++)
++        for (i = 0; i < SONG_STEPS; i += 4) {
++            s->notes[p][0][i] = (uint8_t)(60 + p);
++            s->notes[p][2][i] = (uint8_t)(36 + p);
++            s->notes[p][3][i] = SONG_DRUM_KICK;
++        }
++}
++
++static void sect_set(DoomoSong *s, int slot, int kind, int n, const int *pats)
++{
++    int i;
++    SongSection *c = &s->ext.sect[slot];
++    memset(c, 0, sizeof(*c));
++    c->kind = (uint8_t)kind;
++    c->passes = (uint8_t)n;
++    for (i = 0; i < n; i++) song_sect_pat_set(c, i, pats[i]);
++    if (s->ext.nsect <= slot) s->ext.nsect = (uint8_t)(slot + 1);
++}
++
++/* play to the end (or `max` ticks); returns the ticks it took */
++static uint32_t play_out(const DoomoSong *s, uint32_t max)
++{
++    uint32_t t = 0;
++    song_play(s, -1);
++    while (song_playing() && t < max) { song_tick(); t++; }
++    return t;
++}
++
++TEST(adv_a_classic_song_has_no_sections_and_reads_its_order)
++{
++    static DoomoSong s;
++    test_reset();
++    pat_song(&s);
++    s.order_len = 4;
++    s.order[0] = 3; s.order[1] = 0; s.order[2] = 1; s.order[3] = 1;
++    CHECK_EQ(song_ext_on(&s), 0);
++    CHECK_EQ(song_passes(&s), 4);
++    CHECK_EQ(song_pass_pat(&s, 0), 3);
++    CHECK_EQ(song_pass_pat(&s, 3), 1);
++    CHECK_EQ(song_pass_sect(&s, 2, NULL), -1);
++    CHECK_EQ(song_pass_line(&s, 2), 2);
++    CHECK_EQ(sizeof(SongExt), 152);
++}
++
++TEST(adv_one_section_from_the_order_plays_exactly_like_the_classic_song)
++{
++    static DoomoSong a, b;
++    uint32_t t = 0;
++    test_reset();
++    pat_song(&a);
++    a.order_len = 6;
++    { static const uint8_t o[6] = { 3, 0, 0, 1, 2, 1 }; memcpy(a.order, o, 6); }
++    a.swing = 4;
++    b = a;
++    song_ext_from_order(&b);
++    CHECK_EQ(song_ext_on(&b), 1);
++    CHECK_EQ(b.ext.nsect, 1);
++    CHECK_EQ(song_passes(&b), 6);
++    CHECK_EQ(song_length_ticks(&a), song_length_ticks(&b));
++    while (t < 900) {
++        int ra, rb;
++        int na[3], nb[3], c;
++        song_play(&a, -1);
++        for (ra = 0; ra < (int)t; ra++) song_tick();
++        for (c = 0; c < 3; c++) na[c] = song_pos_note(c);
++        ra = song_pos_order() * SONG_STEPS + song_pos_step();
++        song_stop();
++        song_play(&b, -1);
++        for (rb = 0; rb < (int)t; rb++) song_tick();
++        for (c = 0; c < 3; c++) nb[c] = song_pos_note(c);
++        rb = song_pos_order() * SONG_STEPS + song_pos_step();
++        song_stop();
++        CHECK_MSG(ra == rb && !memcmp(na, nb, sizeof(na)), "tick %u: pos %d vs %d", t, ra, rb);
++        t += 37;
++    }
++}
++
++TEST(adv_the_arrangement_repeats_sections_in_order)
++{
++    static DoomoSong s;
++    static const int va[2] = { 0, 1 }, ch[1] = { 3 };
++    static const int want[5] = { 0, 1, 3, 0, 1 };
++    int i, pj;
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 2, va);
++    sect_set(&s, 1, SECT_CHORUS, 1, ch);
++    s.ext.alen = 4;
++    s.ext.arr[0] = 0; s.ext.arr[1] = 1; s.ext.arr[2] = 0; s.ext.arr[3] = 1;   /* verse chorus verse chorus: 6 passes */
++    CHECK_EQ(song_passes(&s), 6);
++    CHECK_EQ(song_pass_pat(&s, 2), 3);
++    for (i = 0; i < 5; i++) CHECK_EQ(song_pass_pat(&s, i), want[i]);
++    CHECK_EQ(song_pass_sect(&s, 3, &pj), 0);
++    CHECK_EQ(pj, 0);
++    CHECK_EQ(song_pass_sect(&s, 5, &pj), 1);
++    /* the player walks the same passes and stops after the sixth */
++    song_play(&s, -1);
++    {
++        int seen_max = 0;
++        uint32_t t = 0;
++        while (song_playing() && t < 4000) { song_tick(); t++; if (song_playing() && song_pos_order() > seen_max) seen_max = song_pos_order(); }
++        CHECK_EQ(seen_max, 5);
++        CHECK_EQ(t, song_length_ticks(&s));
++        CHECK_EQ(t, 6u * 14400u / 120u);
++    }
++}
++
++TEST(adv_a_key_change_moves_the_melody_not_the_drums_and_only_in_its_section)
++{
++    static DoomoSong s;
++    static const int p0[1] = { 0 };
++    int base, shifted;
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 1, p0);
++    sect_set(&s, 1, SECT_CHORUS, 1, p0);
++    s.ext.sect[1].key = 3;
++    s.ext.alen = 2; s.ext.arr[0] = 0; s.ext.arr[1] = 1;
++    song_play(&s, -1);
++    base = song_pos_note(0);
++    CHECK_EQ(base, 60);
++    CHECK_EQ(song_pos_note(2), 36);
++    while (song_playing() && song_pos_order() == 0) song_tick();
++    shifted = song_pos_note(0);
++    CHECK_EQ(shifted, 63);
++    CHECK_EQ(song_pos_note(2), 39);
++    CHECK_EQ(song_pos_step(), 0);
++    song_stop();
++    /* the key change is in the player only: the stored patterns do not change */
++    CHECK_EQ(s.notes[0][0][0], 60);
++}
++
++TEST(adv_a_tempo_change_shortens_its_section_and_the_song_length_agrees)
++{
++    static DoomoSong s;
++    static const int p0[1] = { 0 };
++    uint32_t t, plain;
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 2, p0);
++    s.ext.alen = 1; s.ext.arr[0] = 0;
++    plain = play_out(&s, 5000);
++    CHECK_EQ(plain, 2u * 14400u / 120u);
++    s.ext.sect[0].tempo = 50;                  /* 150 percent: two thirds of the time */
++    t = play_out(&s, 5000);
++    CHECK(t >= plain * 2 / 3 - 2 && t <= plain * 2 / 3 + 2);
++    CHECK(song_length_ticks(&s) >= t - 1 && song_length_ticks(&s) <= t + 1);
++    s.ext.sect[0].tempo = -50;                 /* 50 percent: twice the time */
++    t = play_out(&s, 5000);
++    CHECK(t >= plain * 2 - 3 && t <= plain * 2 + 3);
++    CHECK(song_length_ticks(&s) >= t - 2 && song_length_ticks(&s) <= t + 2);
++}
++
++TEST(adv_a_volume_change_is_heard_on_that_track_only)
++{
++    static DoomoSong s;
++    static const int p0[1] = { 0 };
++    int v_lead, v_bass;
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 1, p0);
++    s.ext.alen = 1;
++    song_play(&s, -1);
++    v_lead = nat_tone_vol[0]; v_bass = nat_tone_vol[2];
++    song_stop();
++    CHECK(v_lead > 0 && v_bass > 0);
++    s.ext.sect[0].mix[0] = -3;
++    song_play(&s, -1);
++    CHECK(nat_tone_vol[0] < v_lead);
++    CHECK_EQ(nat_tone_vol[2], v_bass);
++    song_stop();
++}
++
++TEST(adv_sanitize_clamps_the_sections_and_drops_a_shape_that_cannot_play)
++{
++    static DoomoSong s;
++    static const int p0[1] = { 0 };
++    int i;
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 1, p0);
++    s.ext.alen = 3;
++    s.ext.arr[0] = 0; s.ext.arr[1] = 9; s.ext.arr[2] = 0;
++    s.ext.sect[0].key = 40; s.ext.sect[0].tempo = -90; s.ext.sect[0].mix[1] = 100;
++    s.ext.sect[0].passes = 0; s.ext.sect[0].kind = 77; s.ext.sect[0].lyric = 200;
++    CHECK(song_sanitize(&s) > 0);
++    CHECK_EQ(s.ext.arr[1], 0);
++    CHECK_EQ(s.ext.sect[0].key, SONG_KEY_SHIFT);
++    CHECK_EQ(s.ext.sect[0].tempo, -SONG_TEMPO_DELTA);
++    CHECK_EQ(s.ext.sect[0].mix[1], SONG_MIX_MAX);
++    CHECK_EQ(s.ext.sect[0].passes, 1);
++    CHECK_EQ(s.ext.sect[0].kind, SECT_VERSE);
++    CHECK_EQ(s.ext.sect[0].lyric, 0);
++    /* sections without an arrangement play nothing: classic */
++    s.ext.alen = 0;
++    song_sanitize(&s);
++    CHECK_EQ(s.ext.nsect, 0);
++    CHECK_EQ(song_ext_on(&s), 0);
++    /* the whole song is cut at SONG_PASS_MAX passes */
++    pat_song(&s);
++    for (i = 0; i < SONG_SECT_MAX; i++) sect_set(&s, i, SECT_VERSE, 16, p0);
++    s.ext.alen = SONG_ARR_MAX;
++    for (i = 0; i < SONG_ARR_MAX; i++) s.ext.arr[i] = (uint8_t)(i % SONG_SECT_MAX);
++    CHECK_EQ(song_arr_passes(&s), 320);
++    song_sanitize(&s);
++    CHECK(song_passes(&s) <= SONG_PASS_MAX);
++    CHECK(s.ext.alen == 15);
++    CHECK_EQ(song_passes(&s), 240);
++}
++
++TEST(adv_a_section_lyric_line_follows_its_first_line)
++{
++    static DoomoSong s;
++    static const int p0[1] = { 0 };
++    test_reset();
++    pat_song(&s);
++    sect_set(&s, 0, SECT_VERSE, 4, p0);
++    sect_set(&s, 1, SECT_CHORUS, 2, p0);
++    s.ext.sect[0].lyric = 7;                    /* starts at line 6 and wraps: 6, 7, 0, 1 */
++    s.ext.alen = 2; s.ext.arr[0] = 0; s.ext.arr[1] = 1;
++    CHECK_EQ(song_pass_line(&s, 0), 6);
++    CHECK_EQ(song_pass_line(&s, 1), 7);
++    CHECK_EQ(song_pass_line(&s, 2), 0);
++    CHECK_EQ(song_pass_line(&s, 3), 1);
++    CHECK_EQ(song_pass_line(&s, 4), 4);         /* no lyric set: the classic rule, position % 8 */
++}
++
++/* ---- the save ---------------------------------------------------------------- */
++static uint8_t adv_image[24000], adv_old[24000];
++
++TEST(adv_sections_round_trip_through_the_save_and_a_classic_song_stays_byte_identical)
++{
++    static DoomoSong keep[SONG_BOOK_SIZE];
++    static const int pa[3] = { 0, 1, 2 }, pb[2] = { 3, 3 };
++    uint32_t n, classic_n;
++    int i;
++    test_reset();
++    town_new(TOWN_FREEPLAY, 7, TOWN_POP_PREMADE);
++    studio_template_load(&doomo_song_book[0], 7);
++    studio_template_load(&doomo_song_book[1], 8);
++    classic_n = save_serialize(adv_image, sizeof(adv_image));
++    CHECK(classic_n > 0);
++    /* a song that was Advanced but never edited there has no sections: it saves like a classic one */
++    song_ext_from_order(&doomo_song_book[1]);
++    CHECK_EQ(song_ext_on(&doomo_song_book[1]), 1);
++    song_ext_clear(&doomo_song_book[1]);
++    CHECK_EQ(save_serialize(adv_image, sizeof(adv_image)), classic_n);
++    /* now with sections everywhere */
++    sect_set(&doomo_song_book[1], 0, SECT_INTRO, 3, pa);
++    sect_set(&doomo_song_book[1], 1, SECT_CHORUS, 2, pb);
++    sect_set(&doomo_song_book[1], 2, SECT_BRIDGE, 16, pa);
++    doomo_song_book[1].ext.sect[1].key = -5;
++    doomo_song_book[1].ext.sect[1].tempo = 20;
++    doomo_song_book[1].ext.sect[1].mix[2] = -8;
++    doomo_song_book[1].ext.sect[1].lyric = 3;
++    doomo_song_book[1].ext.alen = 5;
++    for (i = 0; i < 5; i++) doomo_song_book[1].ext.arr[i] = (uint8_t)(i == 2 ? 2 : i % 2);
++    song_sanitize(&doomo_song_book[1]);
++    memcpy(keep, doomo_song_book, sizeof(keep));
++    n = save_serialize(adv_image, sizeof(adv_image));
++    CHECK(n > classic_n);
++    CHECK(doomo_save_ext_studio->size() <= DOOMO_SAVE_EXT_MAX);
++    town_new(TOWN_FREEPLAY, 9, TOWN_POP_EMPTY);
++    CHECK(save_deserialize(adv_image, n));
++    CHECK(!memcmp(keep, doomo_song_book, sizeof(keep)));
++    CHECK_EQ(doomo_song_book[1].ext.sect[1].key, -5);
++    CHECK_EQ(song_passes(&doomo_song_book[1]), 3 + 2 + 16 + 3 + 2);
++    CHECK_EQ(song_ext_on(&doomo_song_book[0]), 0);
++    (void)adv_old;
++}
++
++/* a song book chunk as the build before ST-ADV wrote it: the last byte of each song is the section flag, 0 or 1.
++ * It is hand-built from the format notes in song_book.c, so a change in the reader that broke old saves fails here. */
++TEST(adv_a_song_saved_before_sections_loads_as_a_classic_song)
++{
++    uint8_t buf[256];
++    uint32_t i, n = 0;
++    DoomoSong *s = &doomo_song_book[0];
++    test_reset();
++    buf[n++] = 13;                                  /* stats bytes */
++    for (i = 0; i < 13; i++) buf[n++] = 0;
++    buf[n++] = 1;                                   /* book mask: slot 0 */
++    buf[n++] = 3; buf[n++] = 'O'; buf[n++] = 'l'; buf[n++] = 'd';          /* title */
++    buf[n++] = SONGF_VALID | SONGF_CUSTOM; buf[n++] = 0; buf[n++] = 100;  /* flags genre bpm */
++    buf[n++] = 2; buf[n++] = 0; buf[n++] = 0;                              /* key scale swing */
++    for (i = 0; i < 4; i++) buf[n++] = (uint8_t)((9 << 4) | WAVE_PULSE50);
++    buf[n++] = 2; buf[n++] = 1; buf[n++] = 0;                              /* order: 1, 0 */
++    buf[n++] = 1;                                   /* pattern 0: lead used */
++    buf[n++] = 0x80 | 3; buf[n++] = 60; buf[n++] = 0x80 | 26;             /* 4 rests, C4, 27 rests = 32 */
++    for (i = 1; i < SONG_PATTERNS; i++) buf[n++] = 0;
++    buf[n++] = 0;                                   /* no lyrics */
++    buf[n++] = 0; buf[n++] = 0; buf[n++] = 0; buf[n++] = 0;   /* choir mask */
++    buf[n++] = 0;                                   /* line parts */
++    buf[n++] = 0;                                   /* layout */
++    buf[n++] = 0; buf[n++] = 0; buf[n++] = 0; buf[n++] = 0;   /* seed */
++    buf[n++] = 0;                                   /* section flag: automatic voices, no ST-ADV sections */
++    CHECK(doomo_save_ext_studio->read(buf, n, 1));
++    CHECK(s->flags & SONGF_VALID);
++    CHECK(!memcmp(s->title, "Old", 4));
++    CHECK_EQ(s->bpm, 100);
++    CHECK_EQ(s->order_len, 2);
++    CHECK_EQ(s->notes[0][0][4], 60);
++    CHECK_EQ(song_ext_on(s), 0);
++    CHECK_EQ(s->ext.nsect, 0);
++    CHECK_EQ(song_passes(s), 2);
++    /* it plays, and one pass of its order takes the classic time */
++    CHECK_EQ(play_out(s, 5000), 2u * 14400u / 100u);
++    /* the same song written with the flag 1 (voice sections follow) also loads */
++    buf[n - 1] = 1;
++    for (i = 0; i < 13; i++) buf[n++] = 0;
++    CHECK(doomo_save_ext_studio->read(buf, n, 1));
++    CHECK_EQ(song_ext_on(&doomo_song_book[0]), 0);
++}
+diff --git a/docs/design/held/patches/wip/STUDIO/ST-ADV-findings.md b/docs/design/held/patches/wip/STUDIO/ST-ADV-findings.md
+new file mode 100644
+index 00000000..2a753784
+--- /dev/null
++++ b/docs/design/held/patches/wip/STUDIO/ST-ADV-findings.md
+@@ -0,0 +1,21 @@
++# ST-ADV findings (kept with each step; done, measured, left)
++
++## Done
++1. **Format (commit "ST-ADV 1").** `DoomoSong` ends in a `SongExt` (152 B): up to 10 sections (kind, 1..16 passes of one
++   pattern each, key -12..+12, tempo -50..+50 %, volume change per track -8..+7, first lyric line) and an arrangement
++   of up to 20 entries; at most 250 passes in all (an order position is one byte). All zero = a classic song, which
++   plays, saves and loads exactly as before. The player (`song_player.c`) reads the song through `song_passes`,
++   `song_pass_pat`, `song_pass_line`, `song_pass_sect`; key, tempo and volume changes are applied per pass in
++   `begin_line`. Save: the song-book chunk's last flag byte gets bit 1 = sections follow (old saves have 0 / 1:
++   test `adv_a_song_saved_before_sections_loads_as_a_classic_song` builds an old chunk by hand). A song without
++   sections writes the same bytes as before (`adv_sections_round_trip...`). Tests: `core/tests/test_studio_adv.c`
++   (10). Host-only helper: `nat_tone_hz/vol` (what the player really sent).
++
++## Measured
++* core: 1583 -> 1593 passed.
++* Memory: DoomoSong 892 -> 1044 B. Copies: the book (6), the working song, the `before` image of the take undo:
++  8 x 152 = 1,216 B more `.bss` on GBA (inside STUDIO's 8 KB EWRAM share, see GBA numbers below), PS1 +1,216 B
++  resident: ASK (the plan said 0 until measured; the margin is checked at the end).
++
++## Left
++See the later sections.
+-- 
+2.43.0
+

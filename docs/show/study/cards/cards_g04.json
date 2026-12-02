@@ -1,0 +1,1045 @@
+[
+ {
+  "series": "Flying Witch",
+  "episode": 1,
+  "title": "(unverified) Makoto arrives in Hirosaki",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "iyashikei",
+   "witch"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Flying_Witch",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified. As remembered the episode opens straight on the arrival, no separate cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Makoto arrives at the relatives' farm house, therefore the viewer meets the household and sees how calmly they take a witch.",
+    "The younger cousin is wary of the stranger, but the adults and the black cat make magic look ordinary.",
+    "Small domestic magic is shown as chores and meals, therefore the world rule 'witches live among normal people' lands without a speech."
+   ],
+   "midpoint_turn": "Unverified. Around the middle the cousin's curiosity starts to outweigh her wariness.",
+   "b_part": [
+    "The cousin asks to see real magic, therefore Makoto offers a broom ride.",
+    "The flight is the one big spectacle of the episode, staged with wide sky and quiet music rather than action."
+   ],
+   "climax": "The first broom flight with the cousin, which turns suspicion into delight.",
+   "ending": "Unverified: the cousin is won over and the household settles into a new normal.",
+   "c_part": null,
+   "next_hook": "None known; the series is episodic and each episode ends at rest."
+  },
+  "protagonist": {
+   "who": "Makoto, a polite witch in training who gets lost easily",
+   "want": "To settle into a new home and carry on her training in peace",
+   "obstacle": "A cousin who finds her strange; her own vagueness",
+   "how_the_want_is_shown": "She does ordinary tasks politely and lets magic leak out as casual help."
+  },
+  "world_rule_exposition": "Memory: the world rule is shown by how little the locals react, not by explanation; the family treats magic as a normal trade.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan calm in front of the impossible",
+    "cat's dry remarks"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No dark shift in this episode as remembered; later episodes add eerie folklore moments."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cousin is wary of the newcomer",
+    "payoff": "She is delighted after the broom flight"
+   }
+  ],
+  "sound_and_music_notes": "Unverified. Memory: soft acoustic score, long quiet stretches; the flight is the music's peak.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. No subtitles on kitsunekko for this series; Wikipedia has no per-episode synopsis (series page only: Makoto, a witch in training, moves from Yokohama to Hirosaki to live with relatives). Beats below are low confidence and unverified."
+  },
+  "borrowable": [
+   "Let the other characters' calm reaction teach the world rule: the more normal they find the magic, the faster the viewer accepts it.",
+   "Give a quiet slice episode one visual spectacle (a flight) and hold everything else at low volume so it lands."
+  ]
+ },
+ {
+  "series": "Flying Witch",
+  "episode": 2,
+  "title": "(unverified) The mandrake episode",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "iyashikei",
+   "witch"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Flying_Witch",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Makoto and the cousins go about spring life in Aomori, therefore the town and the family get more detail.",
+    "A magical plant job comes up, but it is treated like gardening, therefore the comedy comes from the gap in tone.",
+    "Memory: a mandrake that screams when pulled gives the one loud gag, therefore the quiet mood is broken once and on purpose."
+   ],
+   "midpoint_turn": "Unverified. Memory: the harvest or the first strange creature arrives around the middle.",
+   "b_part": [
+    "The group handles the plant with ear protection and cheerful fuss.",
+    "Aftermath returns to a meal and a calm sunset, therefore the episode resets to rest."
+   ],
+   "climax": "The scream gag when the root comes out of the ground (memory, unverified).",
+   "ending": "Unverified: a peaceful evening beat.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Makoto",
+   "want": "To get her witch chores done and help the household",
+   "obstacle": "The chore is odd and a little dangerous; her relatives are not used to it",
+   "how_the_want_is_shown": "She carries out the job with gentle competence while others react."
+  },
+  "world_rule_exposition": "Memory: the rules of witchcraft come as a recipe-like procedure that a character performs, not a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "calm reaction to a screaming plant",
+    "cat commentary"
+   ],
+   "dark_or_horror_devices": [
+    "a mildly creepy plant, treated as cute"
+   ],
+   "shift_technique": "Horror material is defused at once by a practical, domestic reaction."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A warning about the plant's scream",
+    "payoff": "The scream arrives and the group is ready or not"
+   }
+  ],
+  "sound_and_music_notes": "Unverified. Memory: one loud sound gag against a mostly gentle score.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. No subtitles on kitsunekko for this series; Wikipedia has no per-episode synopsis (series page only: Makoto, a witch in training, moves from Yokohama to Hirosaki to live with relatives). Beats below are low confidence and unverified."
+  },
+  "borrowable": [
+   "Make a creepy object a chore: the horror is real, the response is practical, the laugh is the gap.",
+   "Spend the loud sound once per episode so it still shocks."
+  ]
+ },
+ {
+  "series": "Flying Witch",
+  "episode": 3,
+  "title": "(unverified) Early days in town",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "iyashikei",
+   "witch"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Flying_Witch",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Makoto meets more of her new neighbours, therefore the cast widens.",
+    "Everyday errands carry a thin layer of magic, therefore the town feels lived in.",
+    "A friend or relative reacts with open curiosity, therefore Makoto gets to show a little more."
+   ],
+   "midpoint_turn": "Unverified.",
+   "b_part": [
+    "A second light magical event is folded into daily routine.",
+    "The cast gathers for food or a walk, therefore the episode closes on warmth."
+   ],
+   "climax": "Unverified: a small magical reveal rather than a conflict.",
+   "ending": "Unverified: an evening at rest.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Makoto",
+   "want": "To fit in and keep learning",
+   "obstacle": "Mostly her own vagueness and the odd customs of witchcraft",
+   "how_the_want_is_shown": "She smiles, helps, and shows a bit of craft."
+  },
+  "world_rule_exposition": "Memory: rules appear as things that other characters ask about over a meal or a task.",
+  "tone": {
+   "comedy_devices": [
+    "understatement",
+    "the cat's dry asides"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A neighbour's curiosity about magic",
+    "payoff": "Makoto shows a small trick"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. No subtitles on kitsunekko for this series; Wikipedia has no per-episode synopsis (series page only: Makoto, a witch in training, moves from Yokohama to Hirosaki to live with relatives). Beats below are low confidence and unverified."
+  },
+  "borrowable": [
+   "Introduce new cast one at a time inside a chore, never in a line-up.",
+   "End each slice episode on a rest image so the next one can start fresh."
+  ]
+ },
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 1,
+  "title": "(unverified) Meeting the two friends",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "tiny people",
+   "iyashikei"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The two friends are shown at home in their stump house, therefore the viewer learns their routine and their differing natures.",
+    "A small errand takes them outdoors, therefore the forest's scale becomes visible.",
+    "They meet or use a neighbour's help, therefore the wider world is hinted at."
+   ],
+   "midpoint_turn": "Unverified.",
+   "b_part": [
+    "The errand is completed with some trouble.",
+    "They return home and prepare food together."
+   ],
+   "climax": "Unverified: a small success at the table.",
+   "ending": "Unverified: dusk, the shared meal.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hakumei, a small inventive tinkerer, and Mikochi, the careful cook and homebody",
+   "want": "A good meal, a finished small job, a pleasant day",
+   "obstacle": "The world is tiny and wild: weather, insects and distance are the antagonists",
+   "how_the_want_is_shown": "They plan, gather and build with their hands in long wordless stretches."
+  },
+  "world_rule_exposition": "Memory: scale is the whole rule; it is taught by showing ordinary objects used as big tools and food, with almost no explaining.",
+  "tone": {
+   "comedy_devices": [
+    "tiny scale used as a visual gag",
+    "gentle bickering between two friends"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Mood moves by weather and light, not by tone shifts."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A small need at the start (a meal, a tool, a trip)",
+    "payoff": "It is met at day's end with a shared table"
+   }
+  ],
+  "sound_and_music_notes": "Memory, unverified: light acoustic score; much of the show runs on environmental sound with little talk (the ep 4 subtitle file in the archive has about 13 lines per minute).",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. The kitsunekko archive for this series holds episodes 4 to 12 only; Wikipedia gave HTTP 429 and was not asked again. Beats are generic and unverified."
+  },
+  "borrowable": [
+   "Let hands and objects carry the story: long wordless task sequences make a small world feel real.",
+   "Frame every episode as a need at dawn and a meal at dusk, so the shape is felt even without plot."
+  ]
+ },
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 2,
+  "title": "(unverified) A second small errand",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "tiny people",
+   "iyashikei"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A new need sets the day's goal, therefore the pair set out.",
+    "Travel shows another corner of the forest, therefore the setting widens.",
+    "A minor obstacle appears, therefore the pair improvise."
+   ],
+   "midpoint_turn": "Unverified.",
+   "b_part": [
+    "They solve the obstacle with a handmade tool.",
+    "They go home pleased."
+   ],
+   "climax": "Unverified: modest payoff.",
+   "ending": "Unverified: quiet evening.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hakumei, a small inventive tinkerer, and Mikochi, the careful cook and homebody",
+   "want": "A good meal, a finished small job, a pleasant day",
+   "obstacle": "The world is tiny and wild: weather, insects and distance are the antagonists",
+   "how_the_want_is_shown": "They plan, gather and build with their hands in long wordless stretches."
+  },
+  "world_rule_exposition": "Memory: scale is the whole rule; it is taught by showing ordinary objects used as big tools and food, with almost no explaining.",
+  "tone": {
+   "comedy_devices": [
+    "tiny scale used as a visual gag",
+    "gentle bickering between two friends"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Mood moves by weather and light, not by tone shifts."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A small need at the start (a meal, a tool, a trip)",
+    "payoff": "It is met at day's end with a shared table"
+   }
+  ],
+  "sound_and_music_notes": "Memory, unverified: light acoustic score; much of the show runs on environmental sound with little talk (the ep 4 subtitle file in the archive has about 13 lines per minute).",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. The kitsunekko archive for this series holds episodes 4 to 12 only; Wikipedia gave HTTP 429 and was not asked again. Beats are generic and unverified."
+  },
+  "borrowable": [
+   "Let hands and objects carry the story: long wordless task sequences make a small world feel real.",
+   "Frame every episode as a need at dawn and a meal at dusk, so the shape is felt even without plot."
+  ]
+ },
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 3,
+  "title": "(unverified) Another day in the forest",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "tiny people",
+   "iyashikei"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unverified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The day begins with a plan, therefore the viewer follows a clear small goal.",
+    "A visitor or a change of weather intrudes, therefore the plan bends.",
+    "The pair adapt and press on."
+   ],
+   "midpoint_turn": "Unverified.",
+   "b_part": [
+    "The plan succeeds in a different form.",
+    "A shared meal closes the day."
+   ],
+   "climax": "Unverified: a warm gathering.",
+   "ending": "Unverified: calm closing image.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hakumei, a small inventive tinkerer, and Mikochi, the careful cook and homebody",
+   "want": "A good meal, a finished small job, a pleasant day",
+   "obstacle": "The world is tiny and wild: weather, insects and distance are the antagonists",
+   "how_the_want_is_shown": "They plan, gather and build with their hands in long wordless stretches."
+  },
+  "world_rule_exposition": "Memory: scale is the whole rule; it is taught by showing ordinary objects used as big tools and food, with almost no explaining.",
+  "tone": {
+   "comedy_devices": [
+    "tiny scale used as a visual gag",
+    "gentle bickering between two friends"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Mood moves by weather and light, not by tone shifts."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A small need at the start (a meal, a tool, a trip)",
+    "payoff": "It is met at day's end with a shared table"
+   }
+  ],
+  "sound_and_music_notes": "Memory, unverified: light acoustic score; much of the show runs on environmental sound with little talk (the ep 4 subtitle file in the archive has about 13 lines per minute).",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "MEMORY ONLY. The kitsunekko archive for this series holds episodes 4 to 12 only; Wikipedia gave HTTP 429 and was not asked again. Beats are generic and unverified."
+  },
+  "borrowable": [
+   "Let hands and objects carry the story: long wordless task sequences make a small world feel real.",
+   "Frame every episode as a need at dawn and a meal at dusk, so the shape is felt even without plot."
+  ]
+ },
+ {
+  "series": "Polar Bear Cafe (Shirokuma Cafe)",
+  "episode": 1,
+  "title": "Panda's Search for Employment",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "slice of life",
+   "anthropomorphic animals",
+   "wordplay"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirokuma%20Cafe/Shirokuma%20Cafe%20-%20English%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song runs from 0:00 to about 1:30 and the story starts straight after it."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Panda lounges at home, his mother nags him about a job, therefore he goes to a job board with only one criterion: be paid to do nothing.",
+    "Every job fails on his honest skills (eating bamboo, zoning out), therefore he drifts outside and follows a stray string.",
+    "The string leads to the cafe next door to his own house, which he never noticed; there he meets Polar Bear and a penguin customer who seems to live there.",
+    "Polar Bear's repeated pun chain (a word that sounds like another) establishes the show's talk game, therefore the audience learns the cafe's comic rhythm.",
+    "Polar Bear is hiring and Panda crashes the interview line, therefore a row of unfit animal applicants parades past."
+   ],
+   "midpoint_turn": "The interviews fail for everyone, but Panda's candid laziness is the funniest failure, then a title card marks a fresh segment: he phones the cafe, is refused, and the cafe regulars show him a different job.",
+   "b_part": [
+    "Panda is offered a part-time job as a panda at the zoo, therefore his one true skill (lying around) becomes paid work.",
+    "His first day: told to act naturally, he performs nature stiffly, then learns to just be himself.",
+    "Preschool visitors arrive and he does the minimum, therefore the zoo job proves to be absurdly easy.",
+    "He falls asleep for half the shift and feels proud, therefore the 'working' is a joke on his self-image.",
+    "He joins his fellow zoo animals back at the cafe."
+   ],
+   "climax": "Panda proudly 'worked hard' after sleeping through most of it, and the cafe crew sees through him but lets it stand.",
+   "ending": "Panda orders bamboo as usual, and Polar Bear answers with a final run of sound-alike puns that keeps Panda from ever getting his bamboo.",
+   "c_part": "A short fake-trailer for the next episode, in which the penguin and Panda bicker; the preview itself is a gag.",
+   "next_hook": "A fake 'last episode' preview that Panda interrupts with the real next title."
+  },
+  "protagonist": {
+   "who": "Panda, a lazy bear who lives at home with a nagging mother",
+   "want": "A job that pays him to do nothing",
+   "obstacle": "Every real job asks for effort or skills he does not have",
+   "how_the_want_is_shown": "He interviews with the plain truth about his talents and gets turned away, then lies down."
+  },
+  "world_rule_exposition": "The show's rule is that the cafe has been next door all along and that animals simply act like people; it is taught by Panda's own surprise and by the regulars' casual acceptance, with one running device: puns on a word Panda or the penguin says.",
+  "tone": {
+   "comedy_devices": [
+    "repeated pun chain from Polar Bear",
+    "straight-man question then absurd honest answer",
+    "parade of unfit applicants with one-line gags",
+    "fake trailer joke"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No dark shift; the mother's threat to 'suck him up' (a vacuum gag) is the only menace and it is used as a running cute-scary beat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Panda says he cannot hold any job that needs effort",
+    "payoff": "He gets the one job that is lying around: a panda at the zoo"
+   },
+   {
+    "setup": "His mother threatens to vacuum him up",
+    "payoff": "He keeps retreating to the cafe, so the cafe becomes his home base"
+   },
+   {
+    "setup": "He asks for bamboo and is told there is none",
+    "payoff": "He is still refused bamboo at the end of the episode"
+   }
+  ],
+  "sound_and_music_notes": "Unverified except by structure: opening song runs about 91 s, ending song about 94 s, then a 30 s preview. Dialogue gaps are long and quiet in the chase to the cafe (about 53 s with almost no talk).",
+  "timing": {
+   "first_dialogue_s": 91.2,
+   "song_gaps": [
+    {
+     "start_s": 1342.5,
+     "length_s": 93.9
+    }
+   ],
+   "last_dialogue_s": 1463.3,
+   "n_lines": 357,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 52.8,
+   "scene_count_est": 16,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "Use one repeatable verbal toy (the pun chain) so each segment ends on a known beat.",
+   "Set the protagonist's flaw as the thing that finally solves his problem (laziness gets him a panda job).",
+   " A 53-second wordless stretch can carry a transition between a talky scene and the destination."
+  ]
+ },
+ {
+  "series": "Polar Bear Cafe (Shirokuma Cafe)",
+  "episode": 2,
+  "title": "Cherry blossom viewing (title card list: luck, success)",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "slice of life",
+   "anthropomorphic animals",
+   "wordplay"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirokuma%20Cafe/Shirokuma%20Cafe%20-%20English%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song runs from 0:00 to about 1:30 and the story starts straight after it."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Morning tai chi in the household and breakfast set up the cast's routine, therefore the show's setting is quickly re-established.",
+    "Mr Penguin as usual asks Sasako for the usual, therefore the cafe's friendly banter resumes.",
+    "A game of mutual correction leads to a plan to open their own cafe, therefore each character pitches a cafe idea.",
+    "The ideas (bamboo, sushi, llama petting) all fail on a plain objection, therefore the plan is dropped.",
+    "A cafe invite for a cherry blossom viewing party follows, therefore the cast change venue."
+   ],
+   "midpoint_turn": "The group moves to the blossom party, which turns the episode from idea pitches to a drinking party.",
+   "b_part": [
+    "Mr Penguin drinks and becomes a cranky drunk, therefore the group watches him embarrass himself.",
+    "He recites a love poem for the female penguin, therefore his private feelings are exposed in public.",
+    "Mr Penguin loses nerve when she appears, therefore he runs off."
+   ],
+   "climax": "He wakes with a headache and others know every detail of his confession, which he cannot explain.",
+   "ending": "Mr Penguin learns that everyone knows what he said and that this happens every year.",
+   "c_part": "A preview game in which Mr Penguin and Panda ask odd 'why' questions.",
+   "next_hook": "Next-episode joke bits."
+  },
+  "protagonist": {
+   "who": "Mr Penguin, the cafe's regular customer",
+   "want": "To keep his dignity while chatting to the girl penguin he likes",
+   "obstacle": "His own shyness and then his drunken honesty",
+   "how_the_want_is_shown": "He stiffens near her, writes her a poem, and tries to ask her out."
+  },
+  "world_rule_exposition": "No new world rules; the cafe's social rules (who is who to whom) come from banter. The cherry blossom party shows annual traditions through action.",
+  "tone": {
+   "comedy_devices": [
+    "pun chain",
+    "ideas pitched and shot down",
+    "drunken honesty",
+    "everyone knows the secret"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No dark shift; embarrassment is the sharpest edge."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mr Penguin writes a poem and means to say it to her",
+    "payoff": "Everyone recites details of it the next morning"
+   },
+   {
+    "setup": "He is wary of drinking",
+    "payoff": "He drinks and turns cranky and loud"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle structure only: opening song about 92 s, ending song about 93 s; a title card named for a menu board with a repeated bamboo gag at about 6:00.",
+  "timing": {
+   "first_dialogue_s": 91.8,
+   "song_gaps": [
+    {
+     "start_s": 1343.6,
+     "length_s": 93.4
+    }
+   ],
+   "last_dialogue_s": 1463.1,
+   "n_lines": 359,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 33.6,
+   "scene_count_est": 18,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "Run a morning-after reveal as the final gag: the audience laughs at the cause and then at the effect.",
+   "Let a failed brainstorm produce the cast's personalities one pitch at a time."
+  ]
+ },
+ {
+  "series": "Polar Bear Cafe (Shirokuma Cafe)",
+  "episode": 3,
+  "title": "Polar Bear goes to the zoo",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "slice of life",
+   "anthropomorphic animals",
+   "wordplay"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirokuma%20Cafe/Shirokuma%20Cafe%20-%20English%20Subtitles.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song runs from 0:00 to about 1:30 and the story starts straight after it."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Panda calls Polar Bear to visit the zoo, therefore the two come as visitors.",
+    "At the zoo they are mistaken for exhibits, therefore the staff are confused over a polar bear visiting.",
+    "Mr Penguin is distracted by his daughter's school visit, therefore he arrives late.",
+    "They find Panda asleep and unimpressive, therefore the visitors are disappointed.",
+    "The whole friend group converges on the zoo's animals, therefore the cast meet each other's coworkers."
+   ],
+   "midpoint_turn": "After visiting the zoo they return to the cafe in the evening and open a chat about 'acting naturally'.",
+   "b_part": [
+    "Each animal confides an odd worry about being looked at.",
+    "They swear each other to secrecy.",
+    "Polar Bear says he has a problem too, then lies."
+   ],
+   "climax": "Panda has slept through the entire talk, which perfectly fits the 'act naturally' idea.",
+   "ending": "Everyone's complaint reveals that the animals are all unhappy with their public image, while Panda has been 'acting naturally' asleep.",
+   "c_part": "Another quiz-like preview where the penguin asks something odd.",
+   "next_hook": "Fake rumor joke."
+  },
+  "protagonist": {
+   "who": "Panda, working at the zoo",
+   "want": "For friends to see him at work and be impressed",
+   "obstacle": "He is asleep or unremarkable when they arrive",
+   "how_the_want_is_shown": "He invites them by phone and then naps in plain sight."
+  },
+  "world_rule_exposition": "Zoo rules (no-eat, exhibit signs) are on-screen signs that Polar Bear and Mr Penguin break or misread.",
+  "tone": {
+   "comedy_devices": [
+    "mistaken identity as exhibit",
+    "sign gags",
+    "everyone's secret worry"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "The night confessional gives a short soft shift from gags to sincere confession, and then drops back into jokes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Panda is asked to 'act naturally' at the zoo",
+    "payoff": "He is naturally asleep when his friends talk about what 'natural' means"
+   },
+   {
+    "setup": "Mr Penguin promises to visit",
+    "payoff": "He is late; they miss each other"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle structure: song gaps match episodes 1 and 2 (about 91 s opening and 95 s ending). Dialogue density is about 17.7 lines a minute.",
+  "timing": {
+   "first_dialogue_s": 91.4,
+   "song_gaps": [
+    {
+     "start_s": 1342.2,
+     "length_s": 95.4
+    }
+   ],
+   "last_dialogue_s": 1463.3,
+   "n_lines": 376,
+   "lines_per_min": 17.7,
+   "longest_silence_s": 17.3,
+   "scene_count_est": 14,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "A quiet group confession at night shows how a gag show can briefly turn sincere without breaking the form.",
+   "Plant the 'acting naturally' phrase early and pay it off with the character literally asleep."
+  ]
+ },
+ {
+  "series": "Daily Lives of High School Boys (Danshi Koukousei no Nichijou)",
+  "episode": 1,
+  "title": "Pilot: the boys and the trope games",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "sketch",
+   "school",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Danshi%20Koukousei%20no%20Nichijou/%5Bsage%5D_Daily_Lives_of_High_School_Boys.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 101,
+    "what_it_does": "The boys' voice-over states that the show is an ordinary life and runs a first sketch of a school-anime parody; then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A roleplay in an after-school classroom starts, therefore a female teacher and an unrelated sister are pulled in until the bit collapses.",
+    "A talk about skirts leads the boys to borrow one, therefore the sister gets angry.",
+    "A scary-story round: one boy makes up a story, therefore the others take it seriously and he cannot admit it.",
+    "A delinquent-style boy walks with a classmate, therefore comic distance is used for a one-image gag.",
+    "A solitary boy waits for a girl on a riverbank, therefore he rehearses a pick-up line."
+   ],
+   "midpoint_turn": "After the opening song, the sketch order moves from group roleplay to solo daydream: the sketches become more inward.",
+   "b_part": [
+    "A riverbank daydream is narrated with a bad inner voice, therefore the girl's reaction becomes a joke on his script.",
+    "The boys discuss a girl who has apparently wanted a story, therefore the narrator reveals the scene is a made-up fantasy.",
+    "A final line points to the lying story, therefore the closing sketch repeats the 'cannot admit it was made up' joke."
+   ],
+   "climax": "The riverbank fantasy collapses when the girl's reaction does not fit the script.",
+   "ending": "A mock apology card (the ending did not make it in time) over a silent placeholder instead of the end song; then the closing sponsor card.",
+   "c_part": "None; the title card joke stands alone.",
+   "next_hook": "A card promising the show again next week."
+  },
+  "protagonist": {
+   "who": "Tadakuni, Hidenori and Yoshitake, three high school boys",
+   "want": "To kill time and have fun, and to look cool to girls",
+   "obstacle": "Their own foolishness, plus a world that will not play along",
+   "how_the_want_is_shown": "They act out fantasies, play games and lie, and the plans backfire in plain view."
+  },
+  "world_rule_exposition": "The staging says 'you need not remember characters'; the show tells viewers this directly on a text card at about 7 minutes.",
+  "tone": {
+   "comedy_devices": [
+    "roleplay of tropes then collapse",
+    "narrator or inner-monologue commentary",
+    "sketch format with no continuity",
+    "lies that cannot be retracted"
+   ],
+   "dark_or_horror_devices": [
+    "scary-story contest in which the horror is a joke"
+   ],
+   "shift_technique": "Each sketch cuts at the punchline; mood shifts by cutting to a new location and a new gag."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A boy invents a scary story to win the round",
+    "payoff": "He cannot admit it, and the lie hangs over the later sketch"
+   },
+   {
+    "setup": "A solitary boy rehearses a pick-up line",
+    "payoff": "The scene collapses into a fantasy gag"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing: avant of 101 s then a 101 s opening song; a second no-dialogue gap of 83 s near the end is a placeholder for the ending (an on-screen card says it was not ready). Dialogue is dense, about 18 lines a minute.",
+  "timing": {
+   "first_dialogue_s": 9.4,
+   "song_gaps": [
+    {
+     "start_s": 101.0,
+     "length_s": 101.4
+    },
+    {
+     "start_s": 1352.4,
+     "length_s": 83.3
+    }
+   ],
+   "last_dialogue_s": 1448.7,
+   "n_lines": 384,
+   "lines_per_min": 18.4,
+   "longest_silence_s": 40.0,
+   "scene_count_est": 18,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "Use a mock-apology card to turn a missing element (the ending song) into a gag.",
+   "Tell the viewer on a card that they need not remember names; it lowers entry cost for a sketch show.",
+   "Give each sketch a location change as the only transition; no connecting plot is required."
+  ]
+ },
+ {
+  "series": "Daily Lives of High School Boys (Danshi Koukousei no Nichijou)",
+  "episode": 2,
+  "title": "The boys and the lie that cannot be taken back",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "sketch",
+   "school",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Danshi%20Koukousei%20no%20Nichijou/%5Bsage%5D_Daily_Lives_of_High_School_Boys.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 219,
+    "what_it_does": "A long cold open of one fantasy-quest roleplay that mocks games with the boys playing the heroes; it is the longest avant of the three episodes and is followed by the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The three boys play out a fantasy-quest game and collapse the premise by pointing out they have no equipment, therefore the roleplay becomes a joke at its own expense.",
+    "A boy asks a friend how to be liked, therefore a mirror gag about boys talking about themselves follows.",
+    "The underwear-taking bit repeats, therefore the sister's anger from episode 1 returns.",
+    "One boy decides to act as a good friend, therefore his sincere monologue is undercut by what he sees.",
+    "A school event briefing uses a reasonable-sounding rule, therefore the boys question it."
+   ],
+   "midpoint_turn": "A real school history lesson about a 70-hour fast is delivered straight, then the boys react as if it were a heroic legend.",
+   "b_part": [
+    "Siblings share an afternoon on a riverbank, therefore childhood memories appear.",
+    "A scary-story round returns with a boy lying again, therefore the show repeats its running gag.",
+    "A boy needs an excuse to skip school and asks the others, therefore the group offers worse and worse excuses."
+   ],
+   "climax": "The excuse brainstorm turns into naming a friend in each excuse, which the friend objects to.",
+   "ending": "The boys give up on thinking and the show cuts to the end card.",
+   "c_part": "After the ending a special chapter follows (the on-screen card promises it), with beach-planning and vacation setup.",
+   "next_hook": "A text card asks who will go to the beach with the boys over the summer."
+  },
+  "protagonist": {
+   "who": "Tadakuni, Hidenori and Yoshitake",
+   "want": "To keep up a lie or finish a bit",
+   "obstacle": "Their own foolishness",
+   "how_the_want_is_shown": "They act on impulse in public"
+  },
+  "world_rule_exposition": "The show says through a card that this is the real ending, with a bonus piece after it.",
+  "tone": {
+   "comedy_devices": [
+    "roleplay of tropes then collapse",
+    "narrator or inner-monologue commentary",
+    "sketch format with no continuity",
+    "lies that cannot be retracted"
+   ],
+   "dark_or_horror_devices": [
+    "scary-story contest in which the horror is a joke"
+   ],
+   "shift_technique": "Each sketch cuts at the punchline; mood shifts by cutting to a new location and a new gag."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boy lies about a scary story",
+    "payoff": "He cannot say he made it up, again"
+   },
+   {
+    "setup": "A card at 8 minutes says the real ending will play",
+    "payoff": "The real ending plays, then a bonus chapter follows"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing: 3.6 minutes of avant, then an opening song of about 110 s, then a real ending song of about 98 s at 19:34, and 2.9 minutes of bonus chapter after it. Dialogue density about 20.6 lines a minute, the densest of the three.",
+  "timing": {
+   "first_dialogue_s": 11.9,
+   "song_gaps": [
+    {
+     "start_s": 218.8,
+     "length_s": 110.3
+    },
+    {
+     "start_s": 1174.4,
+     "length_s": 98.4
+    }
+   ],
+   "last_dialogue_s": 1446.5,
+   "n_lines": 420,
+   "lines_per_min": 20.6,
+   "longest_silence_s": 26.4,
+   "scene_count_est": 20,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "Pay off a joke from the previous episode (the missing ending) as a promised gag in the next.",
+   "Hold the quest roleplay for 3 minutes before the opening so the show's voice is set before the song.",
+   "Use a bonus chapter after the ending to set up the next episode's premise."
+  ]
+ },
+ {
+  "series": "Daily Lives of High School Boys (Danshi Koukousei no Nichijou)",
+  "episode": 3,
+  "title": "The boys and the summer plan",
+  "year": 2012,
+  "genre_tags": [
+   "comedy",
+   "gag",
+   "sketch",
+   "school",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Danshi%20Koukousei%20no%20Nichijou/%5Bsage%5D_Daily_Lives_of_High_School_Boys.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 57,
+    "what_it_does": "The boys joke about why a school anime opens in summer, therefore the show comments on its own genre; then the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The boys lounge at a friend's house, therefore the show states its premise as a gag.",
+    "A meeting to plan summer sets the goal, therefore the beach is proposed.",
+    "A game with questions is set up, therefore the rules are exposed to be absurd.",
+    "Ideas for summer fail one by one, therefore the beach plan is hollowed out."
+   ],
+   "midpoint_turn": "A title card announces that the beach is expected, and then states the show will not deliver it, which turns into a beach-house sketch.",
+   "b_part": [
+    "A radio program parody is staged with a made-up host, therefore the sketch format is mocked.",
+    "A train sketch about a girl's mole hair becomes the biggest long-form joke, narrated like a drama.",
+    "The boys decide to do something, therefore they set up the closing skit."
+   ],
+   "climax": "The mole-hair sketch, narrated with deep seriousness about a trivial thing, is the biggest laugh.",
+   "ending": "A text card announces the end of the story of a foolish boy.",
+   "c_part": "After the ending song, a short skit has the school girls plan to dress as the boys, which flips the premise.",
+   "next_hook": "The girls' skit points to a swapped-clothes bit next episode."
+  },
+  "protagonist": {
+   "who": "Tadakuni, Hidenori and Yoshitake, three high school boys",
+   "want": "To kill time and have fun, and to look cool to girls",
+   "obstacle": "Their own foolishness, plus a world that will not play along",
+   "how_the_want_is_shown": "They act out fantasies, play games and lie, and the plans backfire in plain view."
+  },
+  "world_rule_exposition": "The show gives its premise in the opening minute (a card and a spoken joke) and tells the audience in the title cards what to expect; it plays against expectations on summer clichés.",
+  "tone": {
+   "comedy_devices": [
+    "roleplay of tropes then collapse",
+    "narrator or inner-monologue commentary",
+    "sketch format with no continuity",
+    "lies that cannot be retracted"
+   ],
+   "dark_or_horror_devices": [
+    "scary-story contest in which the horror is a joke"
+   ],
+   "shift_technique": "Each sketch cuts at the punchline; mood shifts by cutting to a new location and a new gag."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A card promises a beach, then denies it",
+    "payoff": "The boys stay at the beach house or at home, and the audience laughs at the denial"
+   },
+   {
+    "setup": "A narrator speaks with deep seriousness about a minor problem",
+    "payoff": "The problem is a mole hair"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing: avant 57 s, opening song 106 s; a second dialogue-free gap of 79 s at 13:45 (not identified: likely a visual or music piece); ending song about 111 s at 20:20; short girls' skit after it. Dialogue about 18 lines a minute.",
+  "timing": {
+   "first_dialogue_s": 7.4,
+   "song_gaps": [
+    {
+     "start_s": 56.6,
+     "length_s": 106.1
+    },
+    {
+     "start_s": 825.3,
+     "length_s": 78.6
+    },
+    {
+     "start_s": 1220.2,
+     "length_s": 110.7
+    }
+   ],
+   "last_dialogue_s": 1447.9,
+   "n_lines": 346,
+   "lines_per_min": 18.1,
+   "longest_silence_s": 25.2,
+   "scene_count_est": 18,
+   "how_estimated": "1 + number of dialogue-free gaps of 6 s or more outside the song gaps (heuristic; cuts without a pause are missed)"
+  },
+  "borrowable": [
+   "Announce a cliche on a card and refuse it; the refusal is the joke.",
+   "Narrate a tiny problem in the grave voice of a drama so the contrast does the work.",
+   "After the ending song, flip the cast (the girls) for a short skit, then stop."
+  ]
+ }
+]
