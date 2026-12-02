@@ -921,7 +921,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     }
     if (XF & RX_EYE3) {
         int shut3 = !(p->blink > 0.5f) && fmodf(t, 70) < 3;
-        if (lod >= 1) { EyeP E = { shut3 ? 1.0f : 0.0f, 0, 0, p->look_x, p->look_y, 0.6f, 0, PAL_WHITE, ac, lidc, 0, 2, 1 }; eye_px(HX(fxo * 0.6f, -4.6f), HY(fxo * 0.6f, -4.6f), 1.5f * hs, 1.9f * hs, ha, &E); }     /* [appeal] the third eye looks where the other two look */
+        if (lod >= 1) { EyeP E = { shut3 ? 1.0f : 0.0f, 0, 0, p->look_x, p->look_y, 0.6f, 0, PAL_WHITE, iris, lidc, 0, 2, 1 }; eye_px(HX(fxo * 0.6f, -4.6f), HY(fxo * 0.6f, -4.6f), 1.5f * hs, 1.9f * hs, ha, &E); }     /* [appeal] the third eye looks where the other two look */
         else wd_blob_ol(HX(fxo * 0.6f, -4.6f), HY(fxo * 0.6f, -4.6f), 1.5f * hs, shut3 ? 0.3f * hs : 1.7f * hs, 0, INK, INK, 0);
     }
     if (kind != SK_GHOUL && kind != SK_FROG && !mascot) { bn(HX(fxo, 1.4f), HY(fxo, 1.4f), 1.1f * hs, 0.8f * hs, 0, kind == SK_BUNNY || kind == SK_SHEEP ? PAL_PAINT(PAINT_ROSE, 1) : INK);
