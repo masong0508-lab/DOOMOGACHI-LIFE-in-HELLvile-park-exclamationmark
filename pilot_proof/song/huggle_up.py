@@ -870,11 +870,13 @@ def mix(s, stems, vox=None):
         mx.channel("vox_choir", vox["choir"], bus=V, gain_db=VOX_DB["choir"],
                    eq=[("hp", 90, 2), ("peak", 300, -1.5, 1.0), ("peak", 2500, 1.5, 0.9)],
                    comp=dict(thresh=-20, ratio=3, attack=8, release=120), sends={"hall": -3, "plate": -10}, width=1.4)
-        mx.bus(V, comp=dict(thresh=-18, ratio=2.5, attack=6, release=100), gain_db=4.0)   # after the compressors: the level that counts
+        mx.bus(V, comp=dict(thresh=-18, ratio=2.5, attack=6, release=100), gain_db=2.2)   # after the compressors: the level that counts
+        # (4.0 with the old singer; the new voice holds its vowels, so it is 1.8 LU louder at the same peak)
     return mx
 
 
-VOX_DB = {"lead": 8.5, "dbl": 0.0, "gang": -3.0, "choir": -1.0}     # measured: the voice sits 4-5 LU under the band
+VOX_DB = {"lead": 8.5, "dbl": 0.0, "gang": -3.0, "choir": -1.7}     # measured (vox_levels.json): the vocal bus sits
+# 3.5-4.5 LU under the band where the lead carries the line, 1-2 LU under in the huggle, where the whole town sings
 CHAIN = dict(eq=[("hp", 26.0, 2), ("lowshelf", 75.0, 1.0), ("peak", 320.0, -0.8, 0.8),
                  ("peak", 3200.0, -0.3, 0.7), ("highshelf", 11000.0, -0.5)])
 SECTIONS = [("intro", 0, 32), ("verse", 32, 96), ("pre-chorus", 96, 128), ("chorus", 128, 192),
