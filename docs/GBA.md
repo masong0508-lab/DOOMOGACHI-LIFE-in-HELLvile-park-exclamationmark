@@ -13,6 +13,10 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### December 2 late-level review
+
+At matching camera positions, Pipe Works measured 15.3 drawn FPS after its redesign, down from 17.5 on the previous map. The bandstand measured 17.4, up from 15.8. Both used the 120×80 world image in Balanced mode. The controller-run first-person Graveyard approach measured 14.7 against its 17.5 FPS gate, and the Balanced first-person Vape Cellar test measured 19.8 against 21. Both gates also failed at those speeds on the preceding gameplay build. [Camera comparisons, native screenshots and timing conditions](media/endgame/README.md).
+
 ### November 30 map entry and 3D movement
 
 On a new Classic island and on Story Continue, the outgoing loading card could

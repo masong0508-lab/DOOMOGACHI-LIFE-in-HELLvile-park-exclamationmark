@@ -130,6 +130,8 @@ comic-timing engine, dynamic chiptune music with record scratches).
 
 ## Screenshots (real builds)
 
+The endgame gallery shows the GBA canal crossing and bandstand from the original critique and the revised build. It also includes Bone Cathedral, Bone Capital, the story ending, and the sequel’s opening field study. [Open the screenshot gallery](docs/media/endgame/README.md).
+
 **Game Boy Advance**, 240×160, engine test in the mGBA headless harness: a
 path in the courtyard, the hall stairs, the third-person camera and the
 overworld.

@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 2 playtest.** Pipe Works has a two-lane service bridge and Gary’s bandstand has a raised deck and backstage access. The GBA gallery records the two marked views alongside frame timings. The Concert Hall keeps the selected band name on the playbill, sectioned choirs use one seating pass, and the Hoof field compass accounts for the angle to the survey peg. [Gameplay screenshots and measurements](docs/media/endgame/README.md).
+
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
 ## Hoof's first playable investigation, 2026-11-29 (Chicago)
