@@ -17,7 +17,7 @@ wait 7
 shot G03
 fps warmup
 wait 60
-fps pipe_works_first
+expect-fps 20 pipe_works_first
 expect-logic 29 Pipe Works
 seed 1
 scene TITLE
@@ -34,7 +34,7 @@ wait 14
 shot G04
 fps warmup
 wait 60
-fps stage_third
+expect-fps 20 stage_third
 expect-logic 29 bandstand
 # The stage objective appears on entry. Keep a second view once it clears.
 wait 36

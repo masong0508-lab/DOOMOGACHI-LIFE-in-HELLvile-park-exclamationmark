@@ -112,7 +112,11 @@ static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
     char buf[8];
     doomo_snprintf(buf, sizeof(buf), "%d", value);
 #if defined(DOOMO_PLATFORM_GBA)
-    if (is_bone_hud() && value >= 0 && value <= 999 && lang_tr(buf) == buf) {
+    /* All levels using the hell palette render these same lit glyphs.
+     * A changed health badge can reuse their baked edges on the hit frame. */
+    if (out == PAL_RAMP(RAMP_BLOOD, 0) &&
+        (col == PAL_RAMP(RAMP_BONE, 7) || col == PAL_RAMP(RAMP_LAVA, 6)) &&
+        value >= 0 && value <= 999 && lang_tr(buf) == buf) {
         DoomoImage glyph = { BONE_DIGIT_W, BONE_DIGIT_H, 0, 0 };
         const char *digit;
         int low = col == PAL_RAMP(RAMP_LAVA, 6);

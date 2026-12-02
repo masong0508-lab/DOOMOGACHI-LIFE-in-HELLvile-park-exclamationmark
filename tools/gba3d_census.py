@@ -3,7 +3,7 @@
 
 Usage: python3 tools/gba3d_census.py gba/build/gba3d_census.log
        [--csv gba/build/gba3d_census.csv] [--require-worklog]
-Logic >=29 TPS is gated by the harness. The whole-census 22/30 FPS goals
+The harness gates each moving route at 20 drawn FPS and 29 logic TPS. The whole-census 22/30 FPS goals
 and Bone Cathedral / Bone Capital 24 FPS interim goal remain report-only.
 Every mapped GBA Breach entry must have first- and third-person windows.
 

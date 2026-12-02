@@ -78,7 +78,7 @@ extern int32_t  r3d_rowk_buf[R3D_KROWS + 8];
 extern uint8_t  r3d_fade[R3D_FADE_N];
 extern int32_t  r3d_colt[R3D_MAXCOLS];     /* camera-plane t per column, 16.16 */
 extern int16_t  r3d_colang[R3D_MAXCOLS];   /* angle offset per column */
-extern uint8_t  r3d_dither[R3D_MAXCOLS];   /* 0..15 ordered dither by column */
+extern int16_t  r3d_ray_end[R3D_MAXCOLS];  /* final visited map cell per ray */
 extern const uint8_t *r3d_texc[R3D_MAXTEX]; /* per-frame texture cache (IWRAM) */
 extern uint16_t r3d_texpix[R3D_MAXTEX];      /* pixels drawn per texture this frame */
 extern uint8_t r3d_avgc[R3D_MAXTEX];        /* texture average colours (IWRAM) */
@@ -228,7 +228,6 @@ static inline uint32_t r3d_sprite_u16(int32_t offset12, uint32_t step16)
 
 void r3d_draw_sprite(const R3DSprite *s) ROM_CALL;
 void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0) IWRAM_CALL;
-void r3d_draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32_t vr0) ROM_CALL;
 void r3d_sprite_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
                      const uint8_t *cm, int stride, int iw) IWRAM_CALL;
 void r3d_sprite_pair_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,

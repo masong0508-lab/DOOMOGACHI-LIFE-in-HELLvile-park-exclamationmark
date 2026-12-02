@@ -69,6 +69,7 @@ uint32_t gba_big_epoch;                /* (SP5) bumps on every change of owner o
 
 void ow_invalidate(void);
 void r3d_invalidate(void);
+void r3d_drop_columns(void);
 
 void gba_big_claim(int who)
 {
@@ -94,6 +95,7 @@ int gba_big_fits(uint32_t bytes)
  * only */
 void gba_bot_claim(void)
 {
+    r3d_drop_columns();
     gba_big_claim(GBA_BIG_BY_R3D);
 }
 

@@ -311,11 +311,6 @@ static void setup_viewport(int vw, int vh, int fov)
     r3f.vh = vh;
     r3f.ncol = ncol;
     r3f.halfw = ncol;
-    for (c = 0; c < ncol; c++) {
-        /* 4-bit bit-reversed column index: a 1D ordered dither */
-        r3d_dither[c] = (uint8_t)(((c & 1) << 3) | ((c & 2) << 1) | ((c & 4) >> 1) |
-                                  ((c & 8) >> 3));
-    }
     for (m = 1; m <= 4; m++) {
         r3d_rowk[-m] = r3d_rowk[0];
         r3d_rowk[R3D_KROWS - 1 + m] = r3d_rowk[R3D_KROWS - 1];
@@ -471,54 +466,6 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
     return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0, x1, depth);
-}
-
-/* Resolve two sprite samples per geometry ray. They share the wall
- * checkpoint, but each lane has its own silhouette and transparency. */
-__attribute__((target("arm")))
-void r3d_draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32_t vr0)
-{
-    const DoomoImage *img = s->img;
-    const int iw = img->w;
-    const uint8_t *cm = r3d_cmrow[s->level];
-    const uint32_t depth8 = (uint32_t)s->depth16 >> 13;
-    const int32_t x0 = s->x0_12, x1 = x0 + s->w12;
-    int c = DOOMO_MAX(0, (x0 + 0x7FF) >> 13);
-    int end = DOOMO_MIN(r3f.ncol, (x1 + 0x17FF) >> 13);
-    int32_t left = (c << 13) + 0x800;
-    uint32_t step = s->step16;
-    uint32_t u = r3d_sprite_u16(left - x0, step);
-    for (; c < end; c++, left += 0x2000, u += step << 1) {
-        int top, bot, from, to, u0, u1;
-        uint32_t v;
-        volatile uint16_t *dst;
-        r3d_clip_at(c, depth8, &top, &bot);
-        from = DOOMO_MAX(r0, top);
-        to = DOOMO_MIN(r1, bot);
-        if (from >= to) continue;
-        u0 = left >= x0 && left < x1 ? DOOMO_CLAMP((int32_t)u >> 16, 0, iw - 1) : -1;
-        u1 = left + 0x1000 >= x0 && left + 0x1000 < x1 ?
-             DOOMO_CLAMP((int32_t)(u + step) >> 16, 0, iw - 1) : -1;
-        if (s->flags & BB_FLIPX) {
-            if (u0 >= 0) u0 = iw - 1 - u0;
-            if (u1 >= 0) u1 = iw - 1 - u1;
-        }
-        v = (uint32_t)vr0 + (uint32_t)(from - r0) * step;
-        dst = r3f.dst + from * (SCREEN_W / 2) + c;
-        if (u0 == u1) {
-            if (u0 >= 0)
-                r3d_sprite_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, SCREEN_W, iw);
-        } else if (u0 >= 0 && u1 >= 0) {
-            r3d_sprite_pair_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, iw, u1 - u0);
-        } else {
-            for (; from < to; from++, dst += SCREEN_W / 2, v += step) {
-                const uint8_t *row = img->pix + (v >> 16) * iw;
-                unsigned lo = u0 < 0 ? 0 : row[u0], hi = u1 < 0 ? 0 : row[u1];
-                if (lo) *dst = (uint16_t)((*dst & 0xFF00u) | cm[lo]);
-                else if (hi) *dst = (uint16_t)((*dst & 0xFFu) | (cm[hi] << 8));
-            }
-        }
-    }
 }
 
 /* Set up the texture rows once per billboard in ROM. The clipped
@@ -723,8 +670,11 @@ DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_B
 
 /* the shared buffer was used by the overworld or the save code: rebuild
  * what lives there */
+static int still_valid;
+
 void r3d_invalidate(void)
 {
+    still_valid = 0;
     cache_mapdef = 0;
     frame_no = 0;
     cm_sig = 0;          /* (HART) the house's roof tables borrow the VRAM gaps */
@@ -732,6 +682,7 @@ void r3d_invalidate(void)
 
 void r3d_init(void)
 {
+    still_valid = 0;
     memset(&r3f, 0, sizeof(r3f));
     memset(&r3d_stats, 0, sizeof(r3d_stats));
 }
@@ -756,8 +707,13 @@ static const uint8_t *vtex_src[VTEX_SLOTS];
  * VRAM slots and their ordering unchanged. */
 #define ETEX_SLOTS 2
 #define ETEX_MIN_PIXELS 1024
-static EWRAM_BSS uint8_t etex_pixels[ETEX_SLOTS][VTEX_SIZE]
-    __attribute__((aligned(4)));
+/* A retained world image and the secondary texture copies never coexist. */
+enum { STILL_W = 120, STILL_H = 80 };
+static EWRAM_BSS union {
+    uint8_t textures[ETEX_SLOTS][VTEX_SIZE];
+    uint16_t image[STILL_H][STILL_W / 2];
+} tex_store __attribute__((aligned(4)));
+#define etex_pixels tex_store.textures
 static const uint8_t *etex_src[ETEX_SLOTS];
 static uint8_t etex_last[ETEX_SLOTS];
 
@@ -868,9 +824,165 @@ static void vtex_update(uint16_t current_time)
     r3f.time = current_time;
     /* The primary scan already saw every 1,024-pixel candidate. If
      * all of them landed in VRAM, no EWRAM nomination can carry over. */
-    if (secondary) etex_update();
+    if (secondary && !still_valid) etex_update();
     else etex_last[0] = etex_last[1] = 0;
     memset(r3d_texpix, 0, sizeof(r3d_texpix));
+}
+
+/* Retain only world pixels for a stationary half-resolution view. The
+ * renderer still collects and draws the current sprites, shadows and HUD.
+ * DDA steps are monotone on both axes. The camera cell and every ray's
+ * final cell bound all live cells the previous world pass could read. */
+enum { STILL_CELLS = 512, STILL_MOVERS = 48 };
+typedef struct StillPose {
+    const DoomoMap *map;
+    const DoomoMapDef *def;
+    int32_t x, y, z, angle, horizon, proj, maxd, amb, far, pair, width, height;
+    uint32_t palette;
+} StillPose;
+static StillPose last_pose;
+static struct {
+    DoomoCell cells[STILL_CELLS] __attribute__((aligned(4)));
+    struct { uint8_t x, y; int16_t floor, ceil; } mover[STILL_MOVERS];
+    int x, y, w, h, movers;
+    const uint8_t *tex[R3D_MAXTEX], *sky;
+    uint16_t texels[R3D_MAXTEX], cp_over;
+    uint8_t clips[STILL_W / 2];
+} still;
+
+/* The bot can borrow the clip lists between any two draws. */
+void r3d_drop_columns(void)
+{
+    still_valid = 0;
+}
+
+static int still_capture_map(const RayStart *start)
+{
+    const DoomoMap *m = r3f.map;
+    int x0 = start->px >> 16, x1 = x0, y0 = start->py >> 16, y1 = y0;
+    int col, x, y;
+    for (col = 0; col < r3f.ncol; ++col) {
+        int idx = r3d_ray_end[col];
+        if ((unsigned)idx >= (unsigned)(m->w * m->h)) return 0;
+        y = idx / m->w;
+        x = idx - y * m->w;
+        if (x < x0) x0 = x;
+        if (y < y0) y0 = y;
+        if (x > x1) x1 = x;
+        if (y > y1) y1 = y;
+    }
+    still.x = x0;
+    still.y = y0;
+    still.w = x1 - x0 + 1;
+    still.h = y1 - y0 + 1;
+    if (still.w * still.h > STILL_CELLS) return 0;
+    still.movers = 0;
+    for (y = y0; y <= y1; ++y) {
+        const DoomoCell *row = &m->cells[y * m->w + x0];
+        memcpy(&still.cells[(y - y0) * still.w], row, still.w * sizeof(*row));
+        for (x = x0; x <= x1; ++x) {
+            if (row[x - x0].flags & (CELL_DOOR | CELL_LIFT)) {
+                int i = still.movers;
+                if (i == STILL_MOVERS) return 0;
+                still.mover[i].x = (uint8_t)x;
+                still.mover[i].y = (uint8_t)y;
+                still.mover[i].floor = (int16_t)map_floor_z(m, x, y);
+                still.mover[i].ceil = (int16_t)map_ceil_z(m, x, y);
+                ++still.movers;
+            }
+        }
+    }
+    return 1;
+}
+
+static int still_map_matches(void)
+{
+    const DoomoMap *m = r3f.map;
+    int i;
+    for (i = 0; i < still.h; ++i) {
+        const DoomoCell *row = &m->cells[(still.y + i) * m->w + still.x];
+        if (memcmp(&still.cells[i * still.w], row, still.w * sizeof(*row))) return 0;
+    }
+    /* A mover can change by several world units before its raw cell's
+     * eight-unit height step changes. Compare its effective heights too. */
+    for (i = 0; i < still.movers; ++i) {
+        int x = still.mover[i].x, y = still.mover[i].y;
+        if (still.mover[i].floor != map_floor_z(m, x, y) ||
+            still.mover[i].ceil != map_ceil_z(m, x, y)) return 0;
+    }
+    return 1;
+}
+
+/* The primary slots keep the frame they actually copied. A slot can
+ * have a different animation phase from a fresh lazy lookup at r3f.time. */
+static const uint8_t *still_texture_source(int id)
+{
+    const uint8_t *pixels = r3d_texc[id];
+    int slot;
+    if (!pixels) return view_texture_pixels(id);
+    for (slot = 0; slot < VTEX_SLOTS; ++slot)
+        if (pixels == VTEX_BASE + slot * VTEX_SIZE) return vtex_src[slot];
+    for (slot = 0; slot < ETEX_SLOTS; ++slot)
+        if (pixels == etex_pixels[slot]) return etex_src[slot];
+    return pixels;
+}
+
+static int still_textures(int record)
+{
+    int i;
+    /* A ROM pointer identifies immutable image bytes, including the
+     * current frame of each animation. RAM / cartridge scratch can mutate
+     * in place and must take the normal ray pass. */
+    if ((uintptr_t)r3f.sky < 0x08000000u || (uintptr_t)r3f.sky >= 0x0a000000u) return 0;
+    if (record) still.sky = r3f.sky;
+    else if (still.sky != r3f.sky) return 0;
+    for (i = 0; i < R3D_MAXTEX; ++i) {
+        if (record ? r3d_texpix[i] : still.texels[i]) {
+            const uint8_t *src = still_texture_source(i);
+            if ((uintptr_t)src < 0x08000000u || (uintptr_t)src >= 0x0a000000u) return 0;
+            if (record) still.tex[i] = src;
+            else if (still.tex[i] != src) return 0;
+        }
+    }
+    return 1;
+}
+
+static void still_image(int record)
+{
+    uint16_t *v = r3f.dst;
+    int row;
+    for (row = 0; row < STILL_H; ++row, v += SCREEN_W / 2) {
+        uint16_t *saved = tex_store.image[row];
+        if (record) dma3_copy32(saved, v, STILL_W / 4);
+        else dma3_copy32(v, saved, STILL_W / 4);
+    }
+}
+
+static void draw_columns(const RayStart *start, int detail)
+{
+    StillPose pose = { r3f.map, r3f.map->def, r3f.ex, r3f.ey, r3f.ez,
+                       r3f.skyang, r3f.hor, r3f.proj, (int32_t)r3f.maxd,
+                       r3f.amb, (int32_t)FL.far, r3f.pair_wall, r3f.mw, r3f.mh, cm_sig };
+    int hold = start->idx8 >= 0 && detail == 1 && r3f.vw == STILL_W && r3f.vh == STILL_H &&
+               memcmp(&last_pose, &pose, sizeof(pose)) == 0;
+    last_pose = pose;
+    if (hold && still_valid && still_textures(0) && still_map_matches()) {
+        still_image(0);
+        memcpy(r3d_nclips, still.clips, sizeof(still.clips));
+        memcpy(r3d_texpix, still.texels, sizeof(still.texels));
+        r3f.cp_over = still.cp_over;
+        return;
+    }
+    still_valid = 0;
+    r3d_columns(start);
+    if (hold && still_textures(1) && still_capture_map(start)) {
+        still_image(1);
+        memset(etex_src, 0, sizeof(etex_src));
+        memcpy(still.clips, r3d_nclips, sizeof(still.clips));
+        memcpy(still.texels, r3d_texpix, sizeof(still.texels));
+        still.cp_over = r3f.cp_over;
+        still_valid = 1;
+    }
 }
 
 /* Resolve the shared starting sector once in ROM. Door and lift cells
@@ -1040,6 +1152,14 @@ void plat_view3d(const DoomoView3D *v)
                            (cathedral ? 14u : 20u);
             if (vd > cap) vd = cap;
         }
+        /* Long views across the cemetery and along the sewer canals can
+         * consume four refreshes. Use one horizon for both cameras and
+         * all Balanced tiers, so a tier change cannot pop distant scenery.
+         * World geometry, sprites and shadow culling share that horizon. */
+        if (opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
+            if (m->def == doomo_maps[MAPID_GRAVEYARD_SHIFT] && vd > 23u) vd = 23u;
+            if (m->def == doomo_maps[MAPID_SUGAR_RUSH_SEWERS] && vd > 28u) vd = 28u;
+        }
         r3f.maxd = vd << 16;
     }
     if (m->def != cache_mapdef || m->w != cache_mw || m->h != cache_mh || frame_no == 0)
@@ -1067,7 +1187,7 @@ void plat_view3d(const DoomoView3D *v)
     FL.far = (detail == 1 && bone &&
               opt_get(OPT_3D_FAST) == OPT3D_BALANCED ? 768u : 1400u) << 8;
     setup_ray_start(&start);
-    r3d_columns(&start);
+    draw_columns(&start, detail);
     t1 = gba_cycles();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;

@@ -205,6 +205,13 @@ static void put_back(const Pn *p)
     const uint16_t *front = (const uint16_t *)((p->flags & PN_PAGE1) ? VRAM_PAGE1 : VRAM_PAGE0);
     const PnRect *r = pool + p->r0;
     int i;
+    /* Most HUD badges have no redraw hole. Copy their captured bands
+     * directly, with no rectangle intersections on that path. */
+    if (p->hx0 >= p->hx1 || p->hy0 >= p->hy1) {
+        for (i = 0; i < p->nr; i++, r++)
+            put_band(front, r->x0, r->y0, r->x1, r->y1);
+        return;
+    }
     for (i = 0; i < p->nr; i++, r++) {
         int left = DOOMO_MAX(r->x0, p->hx0), right = DOOMO_MIN(r->x1, p->hx1);
         int top = DOOMO_MAX(r->y0, p->hy0), bottom = DOOMO_MIN(r->y1, p->hy1);

@@ -32,9 +32,8 @@ R3DFrame r3f;
 const uint8_t *r3d_cmrow[16];
 int32_t  r3d_rowk_buf[R3D_KROWS + 8];
 uint8_t  r3d_fade[R3D_FADE_N];
-int32_t  r3d_colt[R3D_MAXCOLS];
-int16_t  r3d_colang[R3D_MAXCOLS];
-uint8_t  r3d_dither[R3D_MAXCOLS];
+EWRAM_BSS int32_t r3d_colt[R3D_MAXCOLS];
+EWRAM_BSS int16_t r3d_colang[R3D_MAXCOLS];
 const uint8_t *r3d_texc[R3D_MAXTEX];
 uint16_t r3d_texpix[R3D_MAXTEX];
 
@@ -55,7 +54,9 @@ int32_t r3d_dot16(int32_t ax, int32_t bx, int32_t ay, int32_t by)
 }
 uint8_t  r3d_avgc[R3D_MAXTEX];
 
-/* big per-frame buffers live in EWRAM */
+/* End cell of each ray bounds the part of the live map used by a still view. */
+EWRAM_BSS int16_t r3d_ray_end[R3D_MAXCOLS];
+
 uint8_t  r3d_nclips[R3D_MAXCOLS];
 
 #define LINE 120                         /* halfwords per screen row */
@@ -481,6 +482,7 @@ static void column(int c, const RayStart *start)
     /* whatever is still open shows the sky, or dark fog indoors */
     ray_end(s->col, c, s->ytop, s->ybot, s->cm, s->sky);
     r3d_nclips[c] = (uint8_t)s->ncp;
+    r3d_ray_end[c] = (int16_t)(s->wk.idx8 >> 3);
 }
 
 void r3d_columns(const RayStart *start)
@@ -525,6 +527,54 @@ void r3d_columns(const RayStart *start)
 
 /* ------------------------------------------------------------------------ */
 /* sprites                                                                    */
+
+/* Resolve two sprite samples per geometry ray. They share the wall
+ * checkpoint, but each lane has its own silhouette and transparency. */
+static void __attribute__((optimize("Os"), noinline)) draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32_t vr0)
+{
+    const DoomoImage *img = s->img;
+    const int iw = img->w;
+    const uint8_t *cm = r3d_cmrow[s->level];
+    const uint32_t depth8 = (uint32_t)s->depth16 >> 13;
+    const int32_t x0 = s->x0_12, x1 = x0 + s->w12;
+    int c = DOOMO_MAX(0, (x0 + 0x7FF) >> 13);
+    int end = DOOMO_MIN(r3f.ncol, (x1 + 0x17FF) >> 13);
+    int32_t left = (c << 13) + 0x800;
+    uint32_t step = s->step16;
+    uint32_t u = r3d_sprite_u16(left - x0, step);
+    for (; c < end; c++, left += 0x2000, u += step << 1) {
+        int top, bot, from, to, u0, u1;
+        uint32_t v;
+        volatile uint16_t *dst;
+        r3d_clip_at(c, depth8, &top, &bot);
+        from = DOOMO_MAX(r0, top);
+        to = DOOMO_MIN(r1, bot);
+        if (from >= to) continue;
+        u0 = left >= x0 && left < x1 ? DOOMO_CLAMP((int32_t)u >> 16, 0, iw - 1) : -1;
+        u1 = left + 0x1000 >= x0 && left + 0x1000 < x1 ?
+             DOOMO_CLAMP((int32_t)(u + step) >> 16, 0, iw - 1) : -1;
+        if (s->flags & BB_FLIPX) {
+            if (u0 >= 0) u0 = iw - 1 - u0;
+            if (u1 >= 0) u1 = iw - 1 - u1;
+        }
+        v = (uint32_t)vr0 + (uint32_t)(from - r0) * step;
+        dst = r3f.dst + from * (SCREEN_W / 2) + c;
+        if (u0 == u1) {
+            if (u0 >= 0)
+                r3d_sprite_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, SCREEN_W, iw);
+        } else if (u0 >= 0 && u1 >= 0) {
+            r3d_sprite_pair_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, iw, u1 - u0);
+        } else {
+            for (; from < to; from++, dst += SCREEN_W / 2, v += step) {
+                const uint8_t *row = img->pix + (v >> 16) * iw;
+                unsigned lo = u0 < 0 ? 0 : row[u0], hi = u1 < 0 ? 0 : row[u1];
+                if (lo) *dst = (uint16_t)((*dst & 0xFF00u) | cm[lo]);
+                else if (hi) *dst = (uint16_t)((*dst & 0xFFu) | (cm[hi] << 8));
+            }
+        }
+    }
+}
+
 
 /* The ray records clip checkpoints in increasing depth order. A sprite
  * needs the LAST checkpoint no farther than its depth, or the full view.
@@ -599,7 +649,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
     }
 
     if (s->pairs) {
-        r3d_draw_sprite_pairs(s, r0, r1, vr0);
+        draw_sprite_pairs(s, r0, r1, vr0);
         return;
     }
     {
