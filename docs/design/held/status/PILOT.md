@@ -1,6 +1,6 @@
 # PILOT: the TV pilot stream (episode 101, "Mingle Night")
 
-* **Last update:** 2026-12-02 22:05 UTC.
+* **Last update:** 2026-12-02 23:10 UTC.
 * **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
 * **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
   assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field
@@ -41,12 +41,14 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 | `0d78a94b`, `567caadb` | The anime structure study's corpus: 482 episodes of 162 series, 427 read from subtitle scripts. |
 | `28d80d20` to `648f1505` | The acting rig upgrade (twos, overlap, planted feet, the Mayor's and Bonejangles' own rigs, close-up detail). |
 | `f20dd9e6` | `ROADMAP.md`: the owner's notes on the title. |
+| `a2812a89`, `6aacef3a` | The character-model survey (`docs/show/CAST_MODELS.md`); the show's look checker reads the game's int8_t sliders again. |
+| `ceef0129` | Seven shots set their camera before drawing (stills and video match again). |
+| `204717f2` | The anime structure study, checked (`docs/show/ANIME_STRUCTURE_STUDY.md`). |
 
 ## In flight
 
-* The study: done (482 episodes, codes and a 48-card second coder in `docs/show/study/`, the seven
-  analyses in `docs/show/study/lens/`). Now: the write-up (`docs/show/ANIME_STRUCTURE_STUDY.md`) and four
-  competing outlines; then a judged and locked outline v3, then the script v3 (`docs/show/ep101/`).
+* The study is done (`docs/show/ANIME_STRUCTURE_STUDY.md`). Now: four competing outlines, then a judged and
+  locked outline v3, then the script v3 (`docs/show/ep101/`).
 * The main title's animation pass, sections 1 to 4, each in a private copy (lands as
   `pilot_proof/scenes/title_*.h`).
 * The owner's notes of 22:00 UTC: the song's ending is being rewritten (three competing endings, judged;

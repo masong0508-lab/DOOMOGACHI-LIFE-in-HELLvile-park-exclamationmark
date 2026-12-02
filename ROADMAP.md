@@ -39,10 +39,20 @@ design of the protagonists (also represent what model there is for all ports and
   episode (`docs/show/study/cards/`), coded with a closed codebook of 18 questions
   (`docs/show/study/codebook.py`); `docs/show/study/digest.py` remakes every number. No dialogue is copied;
   the subtitle files were deleted after reading.
+- **Done: the anime structure study** (`docs/show/ANIME_STRUCTURE_STUDY.md`). Episodes 1 to 3 of 162 series,
+  482 episodes, 427 of them read from subtitle scripts with timing; coded on 18 questions (a second coder agrees
+  79% of the time on a 48-card sample); seven analyses; 37 rules for episode 101, nine of them left as design
+  choices for the outline judges. Every number was rechecked from the data. Cards, codes, analyses and tools are
+  in `docs/show/study/`.
+- **Done: the acting rig's checks and fixes.** All 46 pilot binaries build; frames are the same in any order;
+  planted feet slide 0. Seven shots that drew before setting their camera are fixed (stills and video match).
+- **Done: the character-model survey** (`docs/show/CAST_MODELS.md`, `docs/show/cast_survey/`): what model the game
+  has on every port and game, the 1000 citizens, and what the pilot rig draws wrong.
 - **Done: tools.** The show's sound-effect library builds again (356 sounds). A lip-sync track for the title is
   made from the song's own notes (`pilot_proof/song/lipsync.py` writes `scenes/title_lip.h`).
-- **In progress:** the study's seven analyses, then the write-up (`docs/show/ANIME_STRUCTURE_STUDY.md`), four
-  competing outlines judged into `docs/show/ep101/PILOT_OUTLINE_v3.md`, then the script. The cold open's sound,
+- **In progress:** four competing outlines judged into `docs/show/ep101/PILOT_OUTLINE_v3.md`, then the script.
+  The song's ending rewritten (owner, late on 2 December) and the huggle sequence re-boarded for scope, with the Wall
+  in real perspective in its second pass. The cast pass (the pilot draws the game's people). The cold open's sound,
   rebuilt from a spotting sheet on the music box's bar grid, with foley and a cue-sheet mixer. The singing
   voice: a measuring harness exists, and it found 10 of 60 test notes mostly missing, which is the "abrupt"
   sound. A survey of the game's character models (the 1000 citizens, the cast's looks, every port) for the
