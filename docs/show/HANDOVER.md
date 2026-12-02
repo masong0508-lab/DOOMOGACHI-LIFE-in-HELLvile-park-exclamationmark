@@ -63,10 +63,10 @@ for frame (section 3).
 |---|---|---|---|
 | The rendered master `ep101_web_hd.mp4` (and its FFV1 per-shot masters and render cache) | **missing** | `show/build/ep101/` on the render machine of 2026-10-26 (gone) | Re-render from `b1528349` (section 3); compare with the manifest's hashes |
 | `vault-emu.tar.xz` (stripped PCSX-Redux, SDL3, BIOS, licences; 5,949,892 B) and `vault-sdk.tar.xz` (PSn00bSDK + mipsel toolchain; 36,037,332 B) | **missing** (never pushed: `show/DEFERRED.md` says the vault location was left for the creator to choose) | `<SHOW_SCRATCH>/vault/` on the render machine | Rebuild them: `sh tools/dev_setup.sh apt psn00bsdk redux` with PCSX-Redux at commit **`c45db3b5372edb4c4479ea17130cf0e6c33cecb3`** (the master's emulator; today's `dev_setup.sh` pins a newer `ee9be68`), then `show vault pack`; check the hashes in `show/vault.lock` |
-| TTS and ASR models (Kokoro ONNX + voices, Whisper small; about 1.2 GB) | **missing**, public | `<SHOW_SCRATCH>/theme/...` | Download the public packages named in `show/vault.lock` (`[models]`: kokoro-js voices, kokoro fp32 ONNX, whisper small) and check each SHA-256 there |
-| Soundfonts (FluidR3 Mono, GeneralUser GS, MuseScore General Lite) | **missing**, public | the show library on the render machine | Download the public files whose licences are in `show/lib/licences/` |
+| TTS models (Kokoro ONNX + voices) | **restored 2026-12-02**: `sh show/tools/fetch_audio_assets.sh` downloads them again and checks every SHA-256 in `show/vault.lock` (all match). Whisper small (QA only) is not in the script: `pip install faster-whisper` fetches it | `show/build/models/kokoro/` after the script | Run the script |
+| The audio kit's samples and SoundFonts (Sonic Pi set, VSCO-2 CE, Salamander piano, TR-808, FluidR3 Mono, GeneralUser GS, MuseScore General Lite; 168 MB) | **restored 2026-12-02** by the same script (the npm packages and versions of `show/audio/KIT.md`) | `show/build/kit_assets/` after the script | Run the script; the kit's smoke test (`show/audio/tests/smoke.py`) passes on all 52 presets |
 | The creator's own voice recordings (for example the hummed melody `co12_hum`) | **not used in the master** (it used TTS for all 142 lines); any recordings live only with the creator | the creator's machine | Drop WAVs into `show/ep101/vo/` as `show/ep101/vo/README.md` says |
-| A recorded theme-song master (vocals, stems) | **not found**; the main title in the master is engine-rendered | `<SHOW_SCRATCH>/theme/` (work files) | Use the bar maps and `docs/show/INTRO_REDO.md`; a new arrangement is planned there |
+| The October theme master "Doomtastic Times" (vocals, stems) | **not recoverable** (the work files were only on the render machine). **Replaced 2026-12-02** by the new title song "Huggle Up!", which rebuilds from git | `<SHOW_SCRATCH>/theme/` (gone) | `show/build/venv/bin/python pilot_proof/song/huggle_up.py` (see `docs/show/INTRO_REDO.md`) |
 
 ## 3. Reproduce the original master first
 
@@ -100,7 +100,7 @@ shot, which frame, which tool hash differs) instead of substituting anything.
 The direction already written down, which a new production should start from: `docs/show/ep101/REBUILD_PLAN.md`
 (the planned rebuild of the pilot), `docs/show/INTRO_REDO.md` (a new 1:30 anime-style opening with the
 huggle hook, one clean song form at 176 BPM), `docs/show/GAG_BIBLE.md` (comic timing rules in frames),
-`pilot_proof/` (the look target: crayon storybook and live-action proof), `show/DEFERRED.md`. The show's
+`pilot_proof/` (the look target: crayon storybook and live-action proof; since 2026-10-26 the whole pilot in that style, and since 2026-12-02 the acting rig and the new main title), `show/DEFERRED.md`. The show's
 content rules are the game's (CLAUDE.md): PG-21 adult comedy, no sexual content, nothing suggestive with
 minors, no harm shown to children, no real-world hate.
 

@@ -2,6 +2,28 @@
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.
 
+## TV pilot: the new main title "Huggle Up!", 2026-12-02
+
+Owner: "start improving the pilot with the new writing and animation improvements; make sure the beats
+aren't just random but like a show; use those videos as templates for the intro; rewrite the lyrics; the
+huggle motif as the post-chorus before the ending bridge."
+
+- **Done: the audio kit and the singing voice are back.** `sh show/tools/fetch_audio_assets.sh` downloads the
+  samples, SoundFonts and Kokoro models again from the public registries and checks them against
+  `show/vault.lock` (all hashes match the October originals). The kit's smoke test passes (52 presets).
+- **Done: the song.** `pilot_proof/song/huggle_up.py` writes the 1:30 master: 180 BPM, E flat major, one clean
+  form (intro, verse, pre-chorus, chorus, the huggle as the post-chorus, ending bridge, end pose), new lyrics,
+  sung by the Kokoro + WORLD singer, -14 LUFS. The huggle motif is the owner's `pad1.mid`, at pitch, in his
+  rhythm, as a fast waltz. Plan, lyric and reasons: `docs/show/INTRO_REDO.md`.
+- **Done: the acting rig.** `pilot_proof/rig.c`: one jointed plush puppet for the critter cast (Sunny, Pip,
+  Father Fuzz, Dr. Bloom, Nana, Steamy, Hattie, Kevin, Mascotty, citizens, Hellvile silhouettes). A shot gives
+  a pose function of time; the rig replays the last frames through springs, so ears, tails and bellies follow
+  through by themselves. Helpers for anticipation, jumps with a squat and a landing, runs, walks, hugs.
+- **Done: the title.** `pilot_proof/scenes/title.c`: 77 shots cut on the beat grid (a beat is 10 frames),
+  78 cuts, average 1.15 s; build with `pilot_proof/assemble_title.sh`.
+- **Next:** the owner's notes on the preview; the pilot's story pass (`docs/show/ep101/STORY_PASS.md`); the same
+  rig and motion rules applied to the pilot's scenes (SC14 on), one scene per session.
+
 ## Hoof's first playable investigation, 2026-11-29 (Chicago)
 
 Hoof now has a separate GBA cartridge: `make -C gba hoof` builds `hoof.gba`.
