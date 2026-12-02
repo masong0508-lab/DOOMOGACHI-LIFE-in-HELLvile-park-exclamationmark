@@ -70,6 +70,8 @@ def lead_lines(hu):
         ph = [x for x in hu.parse_phrase(start, text) if not x[5]]
         words, cur = [], ""
         for (t, d, p, syl, wend, mel) in ph:
+            if syl == "lup" and cur:                 # "Hug-gle-lup" is sung "huggle up": two words
+                words.append(cur); cur = ""
             cur += hu.SHOW_AS.get(syl, syl)
             if wend:
                 words.append(cur); cur = ""
@@ -85,13 +87,25 @@ def whisper_lines(hu, x, out, model="medium"):
     from faster_whisper import WhisperModel
     from scipy.signal import resample_poly
     m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=2)
-    x16 = resample_poly(x / max(1e-9, np.abs(x).max()) * 0.5, 1, 3).astype(np.float32)
+    lines = lead_lines(hu)
+    # the stem from 1 s before the first sung line to 1.5 s after the last (Whisper tends to drop the first
+    # line after the 10 s of silence the song starts with)
+    a0 = max(0.0, lines[0][0] - 1.0)
+    seg = x[int(a0 * SR):int((lines[-1][1] + 1.5) * SR)]
+    x16 = resample_poly(seg / max(1e-9, np.abs(seg).max()) * 0.5, 1, 3).astype(np.float32)
     segs, _ = m.transcribe(x16, language="en", beam_size=5, temperature=0.0, condition_on_previous_text=False,
                            vad_filter=False, word_timestamps=True)
-    words = [(w.start, w.end, w.word) for s in segs for w in (s.words or [])]
+    words = [(w.start + a0, w.end + a0, w.word) for s in segs for w in (s.words or [])]
+    # every heard word goes to ONE line: the one sung at its middle, else the nearest (within 1 s)
+    owner = []
+    for (a, b, w) in words:
+        c = 0.5 * (a + b)
+        dist = [0.0 if t0 - 0.1 <= c < t1 + 0.1 else min(abs(c - t0), abs(c - t1)) for (t0, t1, _) in lines]
+        k = int(np.argmin(dist))
+        owner.append(k if dist[k] <= 1.0 else -1)
     rows, errs, n_ref = [], 0, 0
-    for (t0, t1, lyric) in lead_lines(hu):
-        heard = " ".join(w for (a, b, w) in words if t0 - 0.35 <= 0.5 * (a + b) < t1 + 0.35).strip()
+    for li, (t0, t1, lyric) in enumerate(lines):
+        heard = " ".join(w.strip() for (a, b, w), o in zip(words, owner) if o == li).strip()
         ref = V.norm_words(lyric)
         hyp = V.align_compounds(ref, V.norm_words(heard))
         e = V.lev(ref, hyp)
@@ -100,6 +114,7 @@ def whisper_lines(hu, x, out, model="medium"):
         rows.append(dict(t=round(t0, 2), beat=round(t0 / hu.SPB, 1), lyric=lyric, heard=heard, word_errors=int(e),
                          words=len(ref)))
     res = dict(model=model, wer=round(errs / max(1, n_ref), 3), word_errors=int(errs), words=int(n_ref),
+               words_heard_outside_lines=int(sum(o < 0 for o in owner)),
                lines=len(rows), lines_wrong=sum(r["word_errors"] > 0 for r in rows), rows=rows,
                full_text=" ".join(w for (_, _, w) in words).strip())
     with open(os.path.join(out, "whisper_lines.json"), "w") as fh:
