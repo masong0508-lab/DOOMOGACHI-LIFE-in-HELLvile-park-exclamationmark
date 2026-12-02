@@ -48,6 +48,9 @@ static float WXK(float lx, float ly, float k) {   /* the same with part of the l
     return M->x + sx * M->flip * M->s;
 }
 static float WY(float lx, float ly) { (void)lx; return M->y + (ly + bdy) * sqy * M->s; }
+/* [fix] a point of a walking foot (the ankle, the toes): its height is not scaled by the squash, the way its place on
+ * the ground already was not, so a planted foot does not bob while the body breathes and squashes over it */
+static float WYG(float ly) { return M->y + ly * M->s; }
 static float WR(float r) { return r * M->s; }
 static void B(float lx, float ly, float rx, float ry, float rot, uint8_t c, int fl) {
     wd_blob(WX(lx, ly), WY(lx, ly), WR(rx) * sqx, WR(ry) * sqy, rot * M->flip, c, fl);
@@ -203,13 +206,13 @@ static void leg(int i) {
     float jx = (kx + ax) * 0.5f, jy = (ky + ay) * 0.5f;
     if (d < 2 * Lh && d > 0.01f) { float b = sqrtf(Lh * Lh - d * d * 0.25f); jx -= dy / d * b; jy += dx / d * b; }
     wd_tube(WX(kx, ky), WY(kx, ky), WXK(jx, jy, 0.5f), WY(jx, jy), WR(1.1f), WR(1.0f), ink, dk, BEAK, li);
-    wd_tube(WXK(jx, jy, 0.5f), WY(jx, jy), WXK(ax, ay, 0), WY(ax, ay), WR(1.0f), WR(0.9f), ink, dk, BEAK, li);
+    wd_tube(WXK(jx, jy, 0.5f), WY(jx, jy), WXK(ax, ay, 0), WYG(ay), WR(1.0f), WR(0.9f), ink, dk, BEAK, li);
     float q = c01((ft + (lift > 0 ? lift : 0)) / 2.6f);                 /* a lifted foot: the toes gather and hang */
     for (int k = -1; k <= 1; k++) {
         float tx = ax + (k * 2.4f + toe) * (1 - 0.55f * q) + 0.7f * q, ty = ay + 1.8f + 1.3f * q;
-        wd_tube(WXK(ax, ay + 0.5f, 0), WY(ax, ay + 0.5f), WXK(tx, ty, 0), WY(tx, ty), WR(0.75f), WR(0.55f), ink, dk, BEAK, BEAK);
+        wd_tube(WXK(ax, ay + 0.5f, 0), WYG(ay + 0.5f), WXK(tx, ty, 0), WYG(ty), WR(0.75f), WR(0.55f), ink, dk, BEAK, BEAK);
     }
-    mayor_foot_x[i] = WXK(ax, ay, 0); mayor_foot_y[i] = WY(ax, ay);
+    mayor_foot_x[i] = WXK(ax, ay, 0); mayor_foot_y[i] = WYG(ay);
     bdy = save;
     B(lx + lg / sqx * 0.12f, -9.5f + (ly - ft) * 0.25f, 3.4f, 3.6f, 0, PANTS, WB_ALL);
 }
@@ -575,7 +578,7 @@ void gait_solve(float dist, float total, float stride, Gait *g) {
     int sw = k & 1;                                     /* odd steps move foot 1 */
     g->fx[sw] = from + (to - from) * e - p;
     g->fx[!sw] = (k - 1) * S - p;                       /* the other foot stays where it landed */
-    g->lift[sw] = hgt * powf(sinf(PI * c01((u - 0.03f) / 0.9f)), 0.7f);
+    g->lift[sw] = hgt * powf(fmaxf(sinf(PI * c01((u - 0.03f) / 0.9f)), 0), 0.7f);   /* [fix] sinf(PI) is a hair below 0 in floats: powf of it was NaN, and the foot vanished after every walk */
     g->lift[!sw] = 0;
     /* the feet come in under the body for the walk and go back out for the stand, each during its own swing */
     float in_from = k > 2 ? 1.0f : 0.0f, in_to = (N && k >= N) ? 0.0f : 1.0f;

@@ -61,7 +61,8 @@ typedef struct Pose {
     float kneel;           /* 0 stands .. 1 kneels (the body sinks, feet stay)   */
     /* ---- mechanics: pose_rest leaves all of these 0 = the rig decides ---- */
     float step;            /* frames a drawing is held: 0 auto (twos, ones when fast), 1, 2, 3 */
-    float drag;            /* overlap in the body: 0 = on, < 0 = off, else its strength (1 = normal) */
+    float drag;            /* overlap in the body: 0 = on, < 0 = off, else its strength (1 = normal). Off also drops the
+                              automatic shoulder lift of a raised arm: step 1 + drag -1 = the old rig's arm and paw */
     float smear;           /* 0 off .. 1 full: smears on the frames of a fast move   */
     float hips;            /* hips pushed sideways over one foot, design units       */
     float twist;           /* shoulder line tipped, design units (+ = right one up)  */
@@ -78,7 +79,7 @@ typedef struct Pose {
     float smile;           /* the corners of the mouth: -1 pulled down (grimace) .. +1 pulled up     */
     int   say;             /* SAY_*: the shape MO_SAY shows                                          */
     int   pawL, pawR;      /* PW_*: 0 the mitten, point, hold, spread, fist                          */
-    float gripL, gripR;    /* PW_HOLD: width of the prop in that paw, design units (0 = 2)           */
+    float gripL, gripR;    /* PW_HOLD: width of the prop in that paw, design units (0 = 2); used by rig_grip(hand, a, 0) */
     float soleL, soleR;    /* 0..1: the sole of that foot faces the camera (pads)                    */
 } Pose;
 
@@ -136,12 +137,19 @@ extern float rig_hand_x[2], rig_hand_y[2], rig_head_x, rig_head_y, rig_top_y, ri
 extern float rig_foot_x[2], rig_foot_y[2];   /* centre of the left / right foot, world coordinates */
 extern uint8_t rig_shadow;   /* colour of the contact shadow, 0 = none */
 /* [appeal] close-up detail: -1 by zoom (default: 0 below about 2 px a design unit, 1 from 2, 2 from 3.4),
- * 0 never (the far drawing at any zoom), 1 or 2 always */
+ * 0 never (the far drawing at any zoom), 1 or 2 always (every character in the frame).
+ * [fix] By zoom, the level can change on one frame in the middle of a shot: a push-in that crosses 2.0 or 3.4 px,
+ * a zoom that overshoots, a pop-in cut. Such a shot chooses the level once, at its top: rig_lod_z = its largest
+ * settled zoom (each character then keeps the level that zoom gives its size), or rig_lod = 0..2 for all. The scene
+ * puts both back (rig_lod = -1, rig_lod_z = 0) at every cut, so nothing carries over. Mascotty is locked to 1 by her
+ * skin: she never moves, so nothing may pop on her */
 extern int rig_lod;
+extern float rig_lod_z;                  /* > 0: the zoom the detail is chosen from, instead of the camera's (0 = default) */
+int rig_lod_at(float zoom, float s);     /* the level a zoom (px per world unit) gives a character of scale s */
 /* [appeal] results of the last draw: the direction each forearm points, radians (screen), for a prop in the paw */
 extern float rig_hand_a[2];
 /* [appeal] PW_HOLD: call it AFTER the prop is drawn. Three fingers of that paw (0 left, 1 right) close over a
- * prop that lies at angle prop_a (radians, screen) and is `width` world units thick */
+ * prop that lies at angle prop_a (radians, screen) and is `width` world units thick (0 = the pose's gripL / gripR) */
 void rig_grip(int hand, float prop_a, float width);
 
 /* ---- drawn timing ---- */
@@ -149,8 +157,10 @@ void rig_grip(int hand, float prop_a, float width);
 void rig_play_on(const Skin *k, PoseFn fn, void *ctx, float t, Pose *out, float step);
 /* the frame whose drawing rig_play shows at t (t itself when a new drawing starts there) */
 float rig_time(const Skin *k, PoseFn fn, void *ctx, float t);
-/* first frame of the drawing on screen at t when every drawing is held n frames: use it to put a
- * camera, a prop or an old-rig character (the Mayor) on the same twos as a rig character */
+/* first frame of the drawing on screen at t when every drawing is held n frames: a FIXED grid, for a camera, a
+ * prop or an old-rig character (the Mayor) that should move on twos. It is not the clock of a rig character's
+ * drawing (auto timing goes to ones on its fast frames): anything that must stay with a character (a prop in
+ * its paw, a camera locked on it) uses rig_time(&skin, fn, ctx, t) of that character */
 float k_hold(float t, float n);
 
 /* ---- timing helpers (t and the marks in frames) ---- */
@@ -172,6 +182,8 @@ float k_drift(float t, float a, float len);
 float k_blinks(float t, float seed);
 /* ---- body actions: they ADD to a pose ---- */
 void act_jump(Pose *p, float t, float t0, float air, float h);  /* squat, launch, hang, land, settle */
+/* the old walkers: legs from a phase, so the feet skate. While amt > 0 they ask for ones (p->step = 1 unless
+ * the pose chose a step). For feet that stay put use act_stride or act_walk_to */
 void act_run(Pose *p, float phase, float amt);           /* phase in cycles                   */
 void act_walk(Pose *p, float phase, float amt);
 void act_bob(Pose *p, float beat, float amt);            /* on-the-beat bounce, feet planted   */
@@ -184,7 +196,8 @@ void act_land_heavy(Pose *p, float t, float t0, float amt);     /* a heavy landi
  * goes on creeping the way it already leans. seed = any number, a different one per character */
 void act_hold(Pose *p, float t, float a, float seed);
 /* idle life: call it last. Breath, a weight shift now and then, eye darts, blinks in clusters, an ear
- * flick. Never moves a foot. seed = a different number per character; amt 1 = normal */
+ * flick. Never moves a foot: it pins the feet (p->plant) unless the pose planted or stepped them itself.
+ * seed = a different number per character; amt 1 = normal */
 void act_idle(Pose *p, float t, float seed, float amt);
 /* planted feet from the distance walked. dist = how far the body has gone along the ground, world
  * units, signed along screen x (for a straight walk: p->x - x0). stride = one left + one right step,

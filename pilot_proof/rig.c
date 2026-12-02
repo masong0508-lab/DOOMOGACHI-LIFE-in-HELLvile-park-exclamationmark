@@ -104,7 +104,11 @@ void act_jump(Pose *p, float t, float t0, float air, float h) {
     float d = t - (t0 + air);                       /* the landing: squash, then settle */
     p->sq *= 1 - 0.26f * expf(-d * 0.5f) * cosf(d * 0.85f);
 }
+/* [fix] the old walkers drive the legs from a phase, so their feet skate; held on twos the skate comes in jumps
+ * twice as big. While they walk they ask for ones (unless the pose already chose a step). act_stride and
+ * act_walk_to plant the feet and do not need this */
 void act_run(Pose *p, float phase, float amt) {
+    if (amt > 0.01f && p->step == 0) p->step = 1;
     float a = phase * 2 * PI, dir = p->turn >= 0 ? 1.0f : -1.0f;
     p->legL += sinf(a) * 4.2f * amt;        p->legR += sinf(a + PI) * 4.2f * amt;
     p->footL += fmaxf(0, cosf(a)) * 2.6f * amt;  p->footR += fmaxf(0, cosf(a + PI)) * 2.6f * amt;
@@ -115,6 +119,7 @@ void act_run(Pose *p, float phase, float amt) {
     p->elbL = mixf(p->elbL, -1.0f, amt);    p->elbR = mixf(p->elbR, -1.0f, amt);
 }
 void act_walk(Pose *p, float phase, float amt) {
+    if (amt > 0.01f && p->step == 0) p->step = 1;                 /* [fix] see act_run */
     float a = phase * 2 * PI;
     p->legL += sinf(a) * 2.4f * amt;        p->legR += sinf(a + PI) * 2.4f * amt;
     p->footL += fmaxf(0, cosf(a)) * 1.3f * amt;  p->footR += fmaxf(0, cosf(a + PI)) * 1.3f * amt;
@@ -216,13 +221,16 @@ void act_idle(Pose *p, float t, float seed, float amt) {
         uint32_t h = tk_hash((uint32_t)slot * 2654435761u ^ (sd + 7u));
         if ((h & 3) == 0) p->ears -= 0.35f * amt * k_pulse(t, slot * 58.0f + (float)((h >> 2) % 50), 6);
     }
+    /* [fix] the feet are pinned to their places under the body, so the breath and the squash can not move them
+     * (a free foot is placed with the squash width). A pose that plants its own feet or steps a leg is left alone */
+    if (p->plant <= 0 && p->legL == 0 && p->legR == 0) { p->plant = 1; p->plantLx = p->plantRx = 0; }
 }
 /* one foot of a walk cycle: psi = where it is in its own cycle (0 = it lands), beta = the part of
  * the cycle it stands. Gives its place (in strides, + = ahead along x) and its height 0..1 */
 static void stride_foot(float psi, float beta, float *rel, float *up) {
     if (psi < beta) { *rel = beta * 0.5f - psi; *up = 0; return; }        /* standing: the body passes over it */
     float u = (psi - beta) / (1 - beta), e = u * u * (3 - 2 * u);
-    *rel = beta * 0.5f * (2 * e - 1); *up = powf(sinf(u * PI), 0.8f);       /* swinging: it is carried forward */
+    *rel = beta * 0.5f * (2 * e - 1); *up = powf(fmaxf(sinf(u * PI), 0), 0.8f);       /* swinging: it is carried forward */
 }
 void act_stride(Pose *p, float dist, float stride, float run) {
     if (stride < 1e-3f) return;
@@ -263,7 +271,7 @@ float act_walk_to(Pose *p, float t, float t0, float t1, float x0, float x1, int 
         float to = k >= n - 1 ? x1 : x0 + D * (float)(k + 1) / (float)(n - 1), *f = &foot[k & 1];
         if (a >= 1) { *f = to; down = fmaxf(down, 1 - (a - 1) * 0.8f / 0.35f); continue; }   /* it has landed: a dip, soon gone */
         float e = a * a * (3 - 2 * a);
-        *f += (to - *f) * e; up[k & 1] = powf(sinf(a * PI), 0.8f);
+        *f += (to - *f) * e; up[k & 1] = powf(fmaxf(sinf(a * PI), 0), 0.8f);
     }
     p->x = bx; p->plantLx = foot[0] - bx; p->plantRx = foot[1] - bx;
     p->footL += 1.9f * up[0]; p->footR += 1.9f * up[1];
@@ -288,9 +296,11 @@ int rig_lod = -1;
 #ifndef MASCOT_LOD
 #define MASCOT_LOD 1
 #endif
+int rig_lod_at(float zoom, float s) { float dz = zoom * s; return dz >= 3.4f ? 2 : dz >= 2.0f ? 1 : 0; }
+float rig_lod_z = 0;
 float rig_hand_a[2];
 static int g_lod;
-static float g_dz, g_rims, g_hand_s[2];
+static float g_dz, g_rims, g_hand_s[2], g_grip_w[2];
 static uint8_t g_rim, g_hand_c[2];
 static const uint8_t BAY4[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
 typedef struct { float x, y, rx, ry, cs, sn; } Ell;                 /* an ellipse on the screen, pixels */
@@ -520,6 +530,7 @@ static void paw(float hx, float hy, float fa, float side, float s, uint8_t c, in
 void rig_grip(int hand, float prop_a, float width) {
     int i = hand ? 1 : 0; float s = g_hand_s[i];
     if (s <= 0) return;
+    if (width <= 0) width = g_grip_w[i];                     /* [fix] 0 = the width the pose gave (p->gripL / p->gripR) */
     float ax = cosf(prop_a), ay = sinf(prop_a), hw = 0.5f * width + 0.9f * s;
     for (int q = -1; q <= 1; q++)
         wd_blob_ol(rig_hand_x[i] + ax * q * 1.3f * s, rig_hand_y[i] + ay * q * 1.3f * s, hw, 0.85f * s, prop_a + PI * 0.5f, g_hand_c[i], INK, WB_OUT);
@@ -547,7 +558,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float s = k->s, x = p->x, gy = p->y, fy0 = gy - p->lift;
     g_sil = (XF & RX_SILHOUETTE) != 0; g_silc = k->fur;
     /* [appeal] how close are we; is there a rim light */
-    g_dz = wd_z * s; g_lod = g_sil ? 0 : rig_lod >= 0 ? rig_lod : mascot ? MASCOT_LOD : g_dz >= 3.4f ? 2 : g_dz >= 2.0f ? 1 : 0;
+    g_dz = wd_z * s; g_lod = g_sil ? 0 : rig_lod >= 0 ? rig_lod : mascot ? MASCOT_LOD : rig_lod_at(rig_lod_z > 0 ? rig_lod_z : wd_z, s);
     g_rim = g_sil ? 0 : k->rim; g_rims = k->rim_side < 0 ? -1.0f : 1.0f;
     int lod = g_lod, furry = kind == SK_BUNNY || kind == SK_BEAR || kind == SK_CAT, body_done = 0;
     uint8_t fur = k->fur, furd = k->furd, of = k->outfit, ac = k->accent;
@@ -594,6 +605,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         /* [mechanics] start: shoulders. A raised arm lifts its shoulder and pulls it in; a shrug; the
          * shoulder line tips against the hips and stays a little behind them */
         { float up = c01((ang - 1.25f) / 1.5f); up = up * up * (3 - 2 * up);
+          up *= p->drag < 0 ? 0 : p->drag > 0 ? fminf(p->drag, 1) : 1;      /* [fix] part of the overlap: p->drag < 0 gives back the old arm */
           ly -= 1.25f * up + (i ? p->shrugR : p->shrugL) + side * p->twist; lx -= side * 0.5f * up + hips * 0.35f; }
         /* [mechanics] end */
         float a = PI * 0.5f - ang, a2 = a - elb;
@@ -604,6 +616,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         rig_hand_x[i] = hax[i]; rig_hand_y[i] = hay[i];
         aang[i] = ang; rig_hand_a[i] = atan2f(hay[i] - ely[i], hax[i] - elx[i]);                 /* [appeal] */
         g_hand_s[i] = s; g_hand_c[i] = C(mascot ? PAL_WHITE : fur);
+        { float gw = i ? p->gripR : p->gripL; g_grip_w[i] = (gw > 0 ? gw : 2.0f) * s; }      /* [fix] the prop's width the pose gave, for rig_grip(.., 0) */
         /* [mechanics] start: smear. If the paw is far from where it was on the drawing before, keep
          * up to three copies of the arm on the way between the two */
         if (d->sm > 0) {
@@ -667,8 +680,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         /* [fix] the hem is not rigid: each corner swings with the leg on its side and rises with that foot, so
          * a run or a jump still shows the legs working under the robe. Standing still it is the hem it was */
         float hem = -1.9f, hw = 7.9f * bw, lk = tdir * (0.35f + 0.65f * at);
-        float xL = -hw + 0.6f * p->legL * lk, xR = hw + 0.6f * p->legR * lk;
-        float yL = hem - 0.8f * fmaxf(p->footL, 0), yR = hem - 0.8f * fmaxf(p->footR, 0);
+        float xL = -hw + 0.75f * p->legL * lk, xR = hw + 0.75f * p->legR * lk;
+        float yL = hem - 1.0f * fmaxf(p->footL, 0), yR = hem - 1.0f * fmaxf(p->footR, 0);
         if (g_sil) wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(xR, yR), LY(xR, yR), LX(xL, yL), LY(xL, yL), g_silc, 0);
         else {
             wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(xR, yR), LY(xR, yR), LX(xL, yL), LY(xL, yL), of, 0);
@@ -1081,9 +1094,17 @@ static int fast_pose(const Skin *k, const Pose *a, const Pose *b) {        /* a 
     if (fabsf(a->head_tilt - b->head_tilt) > 0.09f || fabsf(a->head_dy - b->head_dy) > 1.2f || fabsf(a->head_dx - b->head_dx) > 1.2f) return 1;
     if (fabsf(a->legL - b->legL) > 1.6f || fabsf(a->legR - b->legR) > 1.6f || fabsf(a->footL - b->footL) > 1.2f || fabsf(a->footR - b->footR) > 1.2f) return 1;
     if (fabsf(a->kneel - b->kneel) > 0.25f || fabsf(a->ears - b->ears) > 0.3f) return 1;
+    if (a->plant > 0 && (fabsf(a->plantLx - b->plantLx) * is > 1.6f || fabsf(a->plantRx - b->plantRx) * is > 1.6f)) return 1;   /* [fix] a foot carried fast */
     if (a->eyes != b->eyes || a->mshape != b->mshape || (a->blink > 0.5f) != (b->blink > 0.5f)) return 1;   /* a new face is a new drawing */
     if (a->say != b->say || a->pawL != b->pawL || a->pawR != b->pawR || fabsf(a->lid - b->lid) > 0.3f || fabsf(a->pupil - b->pupil) > 0.5f) return 1;   /* [appeal] so is a new mouth shape, a new paw, a lid that drops */
     return 0;
+}
+/* [fix] a planted foot lifts off or lands between b (the frame before) and a. That frame is always a new drawing,
+ * also on forced twos or threes: else a fast walk on threes can show the foot on the ground in two drawings in a
+ * row, a whole stride apart, with no drawing of it in the air. Only for poses with planted feet (the walkers) */
+static int foot_event(const Pose *a, const Pose *b) {
+    if (a->plant <= 0 && b->plant <= 0) return 0;
+    return (a->footL > 1e-4f) != (b->footL > 1e-4f) || (a->footR > 1e-4f) != (b->footR > 1e-4f);
 }
 static float hold_time(const Skin *k, PoseFn fn, void *ctx, float t, float force) {
     Pose a, b;
@@ -1095,10 +1116,11 @@ static float hold_time(const Skin *k, PoseFn fn, void *ctx, float t, float force
     for (int j = 0; j < n; j++) {
         float c = f - j;
         if (fmodf(fmodf(c, (float)n) + (float)n, (float)n) < 0.5f) return j ? c : t;     /* on the grid */
-        if (force > 0) continue;
         if (j) fn(c, &a, ctx);
-        if (on_ones(a.step)) return j ? c : t;                                          /* the pose asked for ones here */
-        if (a.step < 0.5f) { fn(c - 1, &b, ctx); if (fast_pose(k, &a, &b)) return j ? c : t; }   /* auto: fast = ones */
+        if (force <= 0 && on_ones(a.step)) return j ? c : t;                            /* the pose asked for ones here */
+        fn(c - 1, &b, ctx);
+        if (foot_event(&a, &b)) return j ? c : t;                                       /* [fix] a foot lifts or lands */
+        if (force <= 0 && a.step < 0.5f && fast_pose(k, &a, &b)) return j ? c : t;      /* auto: fast = ones */
     }
     return f;
 }
@@ -1277,7 +1299,7 @@ Skin sk_shade(uint32_t i) {   /* the other side: silhouettes with small horns an
 void rig_pet_rest(Pet *p, float x, float y, float s, float t) { *p = (Pet){ .x = x, .y = y, .s = s, .t = t, .sq = 1, .mouth = 1, .breath = 1 }; }
 void rig_pet_draw(const Pet *pp) {
     Pet p = *pp;
-    float s = p.s, t = p.t, dz = wd_z * s;
+    float s = p.s, t = p.t, dz = (rig_lod_z > 0 ? rig_lod_z : wd_z) * s;     /* [fix] rig_lod_z: the shot's zoom for the detail */
     int lod = rig_lod >= 0 ? rig_lod : dz >= 5.0f ? 2 : dz >= 2.4f ? 1 : 0, mood = p.mood, keep_lod = g_lod;
     g_lod = lod;
     float br = p.breath * (mood == 5 ? 0.035f * sinf(t * 0.055f) : 0.016f * sinf(t * 0.1f));       /* breath: slow and deep asleep */
