@@ -17,7 +17,6 @@
  */
 #include "combat_int.h"
 
-#define BOT_DODGE_DIST INT2FIX(5 * CELLU)
 #define BOT_Q          768
 #define BOT_DIR_BYTES  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2)   /* nibble per cell */
 #define BOT_BITS_BYTES (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 8)   /* bit per cell    */
@@ -99,6 +98,75 @@ static int passable(int cx, int cy, int nx, int ny,
     return 1;
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+/* A complete lava-permitted flood encloses every route from any cell
+ * it reached. This remains true after live edits as long as none of the
+ * edges leading out of that set are passable. Store the outside cell and
+ * its four possible inside neighbours together in one 16-bit entry. */
+enum { BOT_FRINGE = 512 };
+DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H <= 4096, bot_fringe_cell_fits);
+static struct {
+    const DoomoMapDef *def;
+    int w, h, count, valid;
+    uint8_t bits[BOT_BITS_BYTES];
+    uint16_t fringe[BOT_FRINGE];
+} reach;
+static int use_reach, frontier_full;
+
+static int reached(int i)
+{
+    return (reach.bits[i >> 3] >> (i & 7)) & 1;
+}
+
+static void remember_reach(void)
+{
+    int w = doomo_map.w, h = doomo_map.h, i = 0, x, y, count = 0;
+    reach.valid = 0;
+    memcpy(reach.bits, BOT_BITS, (w * h + 7) / 8);
+    for (y = 0; y < h; ++y) {
+        for (x = 0; x < w; ++x, ++i) {
+            int inside = 0;
+            if (reached(i)) continue;
+            if (x && reached(i - 1)) inside |= 1;
+            if (y && reached(i - w)) inside |= 2;
+            if (x + 1 < w && reached(i + 1)) inside |= 4;
+            if (y + 1 < h && reached(i + w)) inside |= 8;
+            if (!inside) continue;
+            if (count == BOT_FRINGE) return;
+            reach.fringe[count++] = (uint16_t)(i | (inside << 12));
+        }
+    }
+    reach.count = count;
+    reach.w = w;
+    reach.h = h;
+    reach.def = doomo_map.def;
+    reach.valid = 1;
+}
+
+static int still_enclosed(int x, int y)
+{
+    int i, w = doomo_map.w;
+    if (!reach.valid || reach.def != doomo_map.def || reach.w != w || reach.h != doomo_map.h)
+        return 0;
+    if ((unsigned)x >= (unsigned)w || (unsigned)y >= (unsigned)reach.h || !reached(y * w + x))
+        return 0;
+    for (i = 0; i < reach.count; ++i) {
+        unsigned entry = reach.fringe[i];
+        int cell = entry & 4095;
+        const DoomoCell *to = &doomo_map.cells[cell];
+        int nx, ny;
+        if (to->wall) continue;
+        ny = cell / w;
+        nx = cell - ny * w;
+        if (((entry & 0x1000u) && passable(nx - 1, ny, nx, ny, to - 1, to, 1)) ||
+            ((entry & 0x2000u) && passable(nx, ny - 1, nx, ny, to - w, to, 1)) ||
+            ((entry & 0x4000u) && passable(nx + 1, ny, nx, ny, to + 1, to, 1)) ||
+            ((entry & 0x8000u) && passable(nx, ny + 1, nx, ny, to + w, to, 1))) return 0;
+    }
+    return 1;
+}
+#endif
+
 /* One prioritized BFS for ALL goals. Previously plan() ran a BFS for
  * health, exit, keys, demons, triggers and pickups separately (and retried
  * each across lava). A far-away or unreachable high-priority target thus
@@ -112,12 +180,16 @@ static int passable(int cx, int cy, int nx, int ny,
  * a second pass across lava is only needed if it can improve the priority.
  * This is *only* debug/demo autopilot routing, not enemy AI or the player's
  * collision/physics. The priority order and safe-before-lava preference
- * match the old planner. No heap, framebuffer, or extra static data. */
+ * match the old planner. The GBA also retains the last complete flood's
+ * boundary to check unreachable goals before the next search. */
 static void mark1(int cx, int cy, int priority, int *earliest_priority)
 {
     int i, old;
     if (cx < 0 || cy < 0 || cx >= doomo_map.w || cy >= doomo_map.h) return;
     i = cy * doomo_map.w + cx;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (use_reach && !(reach.bits[i >> 3] & (1u << (i & 7)))) return;
+#endif
     old = nib_get(i);
     if (!old || priority < old) nib_set(i, priority);
     if (priority < *earliest_priority) *earliest_priority = priority;
@@ -149,6 +221,9 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority)
     int px = FIX2INT(doomo_player.x) / CELLU, py = FIX2INT(doomo_player.y) / CELLU;
     int head = 0, tail = 0, start = py * w + px;
     int best_priority = 7, best_dir = -1;
+#if defined(DOOMO_PLATFORM_GBA)
+    frontier_full = 0;
+#endif
     memset(BOT_BITS, 0, BOT_BITS_BYTES);
     BOT_BITS[start >> 3] |= (uint8_t)(1u << (start & 7));
     BOT_QUEUE[tail++] = (uint16_t)(px | (py << 6));
@@ -171,7 +246,12 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority)
             if (BOT_BITS[ni >> 3] & (1u << (ni & 7))) continue;
             if (!passable(cx, cy, nx, ny, cur, &doomo_map.cells[ni], allow_lava)) continue;
             if (next == BOT_Q) next = 0;
-            if (next == head) continue;
+            if (next == head) {
+#if defined(DOOMO_PLATFORM_GBA)
+                frontier_full = 1;
+#endif
+                continue;
+            }
             BOT_BITS[ni >> 3] |= (uint8_t)(1u << (ni & 7));
             BOT_QUEUE[tail] = (uint16_t)(nx | (ny << 6) | ((c == start ? k : dir) << 12));
             tail = next;
@@ -186,7 +266,9 @@ static int plan(void)
     int i, x, y, safe_rank, lava_rank;
     int safe_dir, lava_dir, px, py, result_dir, earliest_priority = 7;
 #if defined(DOOMO_PLATFORM_GBA)
-    gba_bot_claim();   /* Same 4 KB borrowed scratch, zero persistent RAM. */
+    use_reach = still_enclosed(FIX2INT(doomo_player.x) / CELLU, FIX2INT(doomo_player.y) / CELLU);
+    if (!use_reach) reach.valid = 0;
+    gba_bot_claim();   /* BFS queue, priorities and visited bits borrow the clips. */
 #endif
     memset(BOT_DIR, 0, BOT_DIR_BYTES);
     /* Scan only once for stationary exits/triggers. Coordinates advance
@@ -223,6 +305,12 @@ static int plan(void)
     safe_rank = bfs_priority(0, &safe_dir, earliest_priority);
     if (safe_rank > earliest_priority) {
         lava_rank = bfs_priority(1, &lava_dir, earliest_priority);
+#if defined(DOOMO_PLATFORM_GBA)
+        /* A higher rank means the flood exhausted its queue without
+         * finding the earliest target. A full queue can omit neighbours. */
+        if (!use_reach && lava_rank > earliest_priority && !frontier_full)
+            remember_reach();
+#endif
         /* A higher-priority goal reachable through lava wins, as it did
          * when the original planner retried each category across lava. */
         if (lava_rank < safe_rank) {
@@ -318,23 +406,11 @@ static void bot_fill(CombatCtl *c)
     int foe;
     memset(c, 0, sizeof(*c));
     if (doomo_player.hp <= 0) return;
-#if defined(DOOMO_PLATFORM_GBA)
-    /* Combat steering below ignores the waypoint while dodging a nearby
-     * demon. Defer that grid search and borrow the ray clips only when
-     * navigation resumes, using the current cell, keys and goals. */
-    foe = visible_demon(&dd);
-    const int dodging = foe >= 0 && dd < BOT_DODGE_DIST;
-#else
-    const int dodging = 0;
-#endif
-    if (dodging) replan_t = 0;
-    else if (--replan_t <= 0 || cx != (int)(last_x >> 22) || way_x < 0) {
+    if (--replan_t <= 0 || cx != (int)(last_x >> 22) || way_x < 0) {
         if (!plan()) { way_x = -1; way_y = -1; }
         replan_t = 12;
     }
-#if !defined(DOOMO_PLATFORM_GBA)
     foe = visible_demon(&dd);
-#endif
     choose_weapon(c, foe, dd);
     if (foe >= 0) {
         const DoomoActor *a = &doomo_actors[foe];
@@ -351,7 +427,7 @@ static void bot_fill(CombatCtl *c)
         if ((combat_st.ticks % 28) == 0 || fx_dist_lt(doomo_player.x - last_x, doomo_player.y - last_y, FIX_ONE / 2))
             if ((combat_st.ticks & 3) == 0) strafe_dir = -strafe_dir;
         if (!safe_side(strafe_dir)) strafe_dir = -strafe_dir;
-        if (dd < BOT_DODGE_DIST) {
+        if (dd < INT2FIX(5 * CELLU)) {
             c->strafe = (int8_t)(safe_side(strafe_dir) ? strafe_dir : 0);
             if (dd < INT2FIX(2 * CELLU) + INT2FIX(a->radius)) c->move = -1;
             last_x = doomo_player.x;
@@ -407,6 +483,9 @@ static void bot_fill(CombatCtl *c)
 
 void combat_autopilot(int on)
 {
+#if defined(DOOMO_PLATFORM_GBA)
+    reach.valid = 0;
+#endif
     bot_on = on ? 1 : 0;
     combat_bot_fn = bot_on ? bot_fill : NULL;
     way_x = way_y = -1;

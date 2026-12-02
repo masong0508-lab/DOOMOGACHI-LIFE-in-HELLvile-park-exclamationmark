@@ -134,10 +134,13 @@ def main():
         if uninstrumented:
             print("3D census: missing worklog/gaps:", uninstrumented, file=sys.stderr)
             return 1
+    passed = sum(r["drawn_fps"] >= 20 and r["logic_tps"] >= 29 for r in ordered)
     n22 = sum(r["drawn_fps"] >= 22 for r in ordered)
     n30 = sum(r["drawn_fps"] >= 29.5 for r in ordered)
     print("Mapped GBA Breach levels: %d (legacy %d, pilots %d); plus arena; camera windows: %d" %
           (len(LEVELS) + len(GBA_3D_PILOTS), len(LEVELS), len(GBA_3D_PILOTS), len(ordered)))
+    print("Moving routes at 20 drawn FPS and 29 logic TPS or better: %d/%d" %
+          (passed, len(ordered)))
     print("Interim >=22 drawn FPS: %d/%d; final ~30 drawn FPS (>=29.5): %d/%d" %
           (n22, len(ordered), n30, len(ordered)))
     bone = [r for r in ordered if r["level"] in ("cathedral", "bone_capital")]
@@ -154,7 +157,6 @@ def main():
         print("| %s | %s | %.1f | %.1f | %.1f / %.1f | %.1f | %.1f |" %
               (r["level"], r["camera"], r["drawn_fps"], r["logic_tps"],
                r["work_avg_ms"], r["work_max_ms"], r["ms_to_30_work"], r["fps_to_30"]))
-    print("All-pass status: %s" % ("TARGET REACHED" if n30 == len(ordered) else "NOT YET"))
     print("Scope: every GBA-listed map including pilots, plus arena; unbuilt no-map levels excluded.")
     print("Other scripted 3D encounters and alternate detail modes retain separate tests.")
     if all("work_samples" in r and "gap_max_vblanks" in r for r in ordered):
