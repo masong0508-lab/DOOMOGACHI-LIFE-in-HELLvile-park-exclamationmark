@@ -104,6 +104,15 @@ huggle hook, one clean song form at 176 BPM), `docs/show/GAG_BIBLE.md` (comic ti
 content rules are the game's (CLAUDE.md): PG-21 adult comedy, no sexual content, nothing suggestive with
 minors, no harm shown to children, no real-world hate.
 
+### The pre-revision pilot, kept apart
+
+The last full pilot before the 2026-12 revisions is `pilot_proof/` at commit **`501a86bb`** (cold open, the
+0:50 title, SC14 to SC56, three eyecatch pairs, tag, credits, post-credits: 21:52 without recorded takes). It
+rebuilds from that commit alone: `make BUILD=dir dir/pilot`, then every `scenes/*.c` (the eyecatch three times,
+with `-DEC=1`, `2`, `3`), each rendered with `--raw` and `--wav`. A reference render was made on 2026-12-02
+(720x480, 202 MB, bubbles and babble for the dialogue) and sent to the owner; it is not in git. Revisions
+are made in new commits on top; the old scenes stay in history.
+
 ## 5. Access
 
 To let another assistant read and build this, share the repository with it the normal way (for example

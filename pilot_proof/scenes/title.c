@@ -516,18 +516,18 @@ static void p6_listen(float t, Pose *p, void *ctx) {
     p->eyes = EY_DOT; p->mshape = in < 0.3f ? MO_O : MO_FLAT; p->mouth = 0.5f; p->ears = 1; p->brow = 0.5f;
 }
 static void s_split_listen(float t, float len) {
-    /* right: HaHaland, round the egg's table, ears to the Wall */
-    sky_day(); wd_cam(-52, -26, 2.0f); ground(PAL_RAMP(RAMP_PEACH, 6), 0);
+    /* right: Hellvile, the same people-shaped shadows, the same move */
+    sky3(PAL_PAINT(PAINT_JET, 2), PAL_PAINT(PAINT_BLOOD, 0), PAL_PAINT(PAINT_CHERRY, 0)); wd_cam(-52, -26, 2.0f); ground(PAL_PAINT(PAINT_BLOOD, 0), 0);
+    for (uint32_t i = 0; i < 12; i++) { float y = fmodf(hashf(i) * 160 - t * (0.4f + hashf(i + 5)) + 1600, 160); tk_px(130 + (int)(hashf(i + 20) * 110), (int)y, PAL_PAINT(PAINT_HELLFIRE, 2)); }
+    rig_shadow = 0;
+    for (int i = 0; i < 3; i++) { Skin s = sk_shade(40 + i); s.s = i == 1 ? 1.0f : 0.9f; float cs[3] = { -30 + i * 25.0f, 6 + (i & 1) * 2, -1 }; rig_play(&s, p6_listen, cs, t, NULL); }
+    memcpy(g_half, tk_fb, sizeof g_half);
+    /* left: HaHaland, round the egg's table, ears to the Wall */
+    sky_day(); wd_cam(52, -26, 2.0f); ground(PAL_RAMP(RAMP_PEACH, 6), 0);
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     Skin a = sk_sunny(), b = sk_nana(), c = sk_fuzz();
-    float ca[3] = { -30, 6, -1 }, cb[3] = { -4, 4, -1 }, cc[3] = { 20, 8, -1 };
+    float ca[3] = { 30, 6, 1 }, cb[3] = { 4, 4, 1 }, cc[3] = { -20, 8, 1 };
     rig_play(&c, p6_listen, cc, t, NULL); rig_play(&b, p6_listen, cb, t, NULL); rig_play(&a, p6_listen, ca, t, NULL);
-    memcpy(g_half, tk_fb, sizeof g_half);
-    /* left: Hellvile, the same people-shaped shadows, the same move */
-    sky3(PAL_PAINT(PAINT_JET, 2), PAL_PAINT(PAINT_BLOOD, 0), PAL_PAINT(PAINT_CHERRY, 0)); wd_cam(52, -26, 2.0f); ground(PAL_PAINT(PAINT_JET, 1), 0);
-    for (uint32_t i = 0; i < 12; i++) { float y = fmodf(hashf(i) * 160 - t * (0.4f + hashf(i + 5)), 160); tk_px((int)(hashf(i + 20) * 110), (int)y, PAL_PAINT(PAINT_HELLFIRE, 2)); }
-    rig_shadow = 0;
-    for (int i = 0; i < 3; i++) { Skin s = sk_shade(40 + i); s.s = i == 1 ? 1.0f : 0.9f; float cs[3] = { 30 - i * 25.0f, 6 + (i & 1) * 2, 1 }; rig_play(&s, p6_listen, cs, t, NULL); }
     for (int y = 0; y < TH; y++) memcpy(&tk_fb[y][TW / 2], &g_half[y][TW / 2], TW / 2);
     brick_strip(k_out(t, -2, 6), 12);
     (void)len;
@@ -648,30 +648,31 @@ static void s_run(float t, float len) {
     if (t >= 30) tk_text_outline(170, 20, "HEY!", PAL_PAINT(PAINT_LEMON, 2), PAL_PAINT(PAINT_MAGENTA, 0), 2);
     (void)len;
 }
-/* C4 1400-1439: "Half the park and all the fun!" - crane up: a Wall, and the same run on the other side of it */
+/* C4 1400-1439: "Half the park and all the fun!" - crane up: a Wall, and the same run on the other side of it.
+ * Both sides run AT the Wall, toward each other. HaHaland is always screen left, Hellvile screen right. */
 static void c4_run(float t, Pose *p, void *ctx) {
     float *c = ctx; pose_rest(p, c[0] + c[2] * t * 1.3f, c[1]); p->turn = c[2]; act_run(p, (G0 + t) / 8.0f + c[3], 1); p->eyes = EY_HAPPY; p->mshape = MO_OPEN; p->mouth = 0.6f;
 }
 static void park_two_halves(float t, float cx, float cy, float z) {
     sky_day(); wd_cam(cx, cy, z);
-    wd_rect(-3000, -1000, 3000, 1400, PAL_PAINT(PAINT_JET, 2), 0);
-    wd_rect(-3000, -1000, 3000, 940, PAL_PAINT(PAINT_BLOOD, 0), 0); wd_dither(-3000, -420, 3000, 360, PAL_PAINT(PAINT_CHERRY, 0), 7);
-    for (int i = 0; i < 7; i++) { wd_rect(-60 - i * 54, -40 - (i * 13) % 26, 30, 46 + (i * 13) % 26, PAL_PAINT(PAINT_JET, 1), 0); wd_rect(-52 - i * 54, -30 - (i * 13) % 26, 4, 5, PAL_PAINT(PAINT_HELLFIRE, 2), 0); wd_tri(-60 - i * 54, -40 - (i * 13) % 26, -30 - i * 54, -40 - (i * 13) % 26, -45 - i * 54, -58 - (i * 13) % 26, PAL_PAINT(PAINT_JET, 1)); }
-    hills(30, 9, PAL_RAMP(RAMP_GRASS, 6), 56); town_row(40, 7, 1.0f);
-    wd_rect(0, 0, 3000, 400, PAL_RAMP(RAMP_PEACH, 6), 0); wd_rect(-3000, 0, 3000, 400, PAL_PAINT(PAINT_BLOOD, 0), 0); wd_dither(-3000, 0, 3000, 400, PAL_PAINT(PAINT_CHERRY, 0), 5);
-    lanterns(20, 190, -64, 8, 6, NULL, G0 + t);
+    wd_rect(0, -1000, 3000, 1400, PAL_PAINT(PAINT_JET, 2), 0);
+    wd_rect(0, -1000, 3000, 940, PAL_PAINT(PAINT_BLOOD, 0), 0); wd_dither(0, -420, 3000, 360, PAL_PAINT(PAINT_CHERRY, 0), 7);
+    for (int i = 0; i < 7; i++) { wd_rect(30 + i * 54, -40 - (i * 13) % 26, 30, 46 + (i * 13) % 26, PAL_PAINT(PAINT_JET, 1), 0); wd_rect(48 + i * 54, -30 - (i * 13) % 26, 4, 5, PAL_PAINT(PAINT_HELLFIRE, 2), 0); wd_tri(30 + i * 54, -40 - (i * 13) % 26, 60 + i * 54, -40 - (i * 13) % 26, 45 + i * 54, -58 - (i * 13) % 26, PAL_PAINT(PAINT_JET, 1)); }
+    hills(-770, 9, PAL_RAMP(RAMP_GRASS, 6), 56); town_row(-362, 7, 1.0f);
+    wd_rect(-3000, 0, 3000, 400, PAL_RAMP(RAMP_PEACH, 6), 0); wd_rect(0, 0, 3000, 400, PAL_PAINT(PAINT_BLOOD, 0), 0); wd_dither(0, 0, 3000, 400, PAL_PAINT(PAINT_CHERRY, 0), 5);
+    lanterns(-190, -20, -64, 8, 6, NULL, G0 + t);
     wd_rect(-11, -150, 22, 156, PAL_RAMP(RAMP_STONE, 4), PAL_RAMP(RAMP_STONE, 1));                             /* the Wall */
     for (int r = 0; r < 16; r++) { wd_line(-11, -150 + r * 9.6f, 11, -150 + r * 9.6f, 0.5f, PAL_RAMP(RAMP_STONE, 1)); wd_line((r & 1) ? -3.5f : 3.5f, -150 + r * 9.6f, (r & 1) ? -3.5f : 3.5f, -140.4f + r * 9.6f, 0.5f, PAL_RAMP(RAMP_STONE, 1)); }
     for (int c = 0; c < 3; c++) wd_tri(-11 + c * 7.3f, -150, -3.7f + c * 7.3f, -150, -7.3f + c * 7.3f, -158, PAL_RAMP(RAMP_STONE, 2));
 }
 static void s_two_halves(float t, float len) {
     float u = k_ease(t, 0, len - 6);
-    park_two_halves(t, lerp(84, 0, u), lerp(-24, -58, u), lerp(1.9f, 0.82f, u));
+    park_two_halves(t, lerp(-84, 0, u), lerp(-24, -58, u), lerp(1.9f, 0.82f, u));
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     Skin sk[5] = { sk_hattie(), sk_fuzz(), sk_nana(), sk_pip(), sk_sunny() }; sk[3].s = 0.7f;
-    for (int i = 0; i < 5; i++) { float c[4] = { 40 + i * 18.0f, 6 + (i & 1) * 4, 1, i * 0.23f }; rig_play(&sk[i], c4_run, c, t, NULL); }
+    for (int i = 0; i < 5; i++) { float c[4] = { -150 + i * 18.0f, 6 + (i & 1) * 4, 1, i * 0.23f }; rig_play(&sk[i], c4_run, c, t, NULL); }
     rig_shadow = 0;
-    for (int i = 0; i < 5; i++) { Skin s = sk_shade(60 + i); float c[4] = { -40 - i * 18.0f, 6 + (i & 1) * 4, -1, i * 0.23f }; rig_play(&s, c4_run, c, t, NULL); }
+    for (int i = 0; i < 5; i++) { Skin s = sk_shade(60 + i); float c[4] = { 150 - i * 18.0f, 6 + (i & 1) * 4, -1, i * 0.23f }; rig_play(&s, c4_run, c, t, NULL); }
 }
 /* C5-C7 1440-1474: "Smile, smile, smile!" - three faces smiling a little too hard */
 static void s_smile(float t, float len) {
@@ -1036,14 +1037,14 @@ static void h8_reach(float t, Pose *p, void *ctx) {
     p->turn = c[2]; p->lean = c[2] * 0.2f * r; p->armR = c[2] > 0 ? 0.4f + 1.25f * r : 0.5f; p->armL = c[2] < 0 ? 0.4f + 1.25f * r : 0.5f; p->eyes = EY_CLOSED; p->mshape = MO_SMILE; p->head_tilt = c[2] * 0.2f * r; p->ears = 0.8f;
 }
 static void s_hug8(float t, float len) {
-    hug_bg(t, 5); wd_cam(-36, -20, 1.9f); rig_shadow = 0;                      /* right half: our side */
-    pile(t, 0, 30);
-    { Skin s = sk_citizen(77); float c[3] = { -26, 14, -1 }; rig_play(&s, h8_reach, c, t, NULL); }
-    hug_top(t, 7, 0);
+    hell_side(t, -36, -20, 1.9f); rig_shadow = 0;                             /* right half: their side */
+    pile(t, 1, 30);
+    { Skin s = sk_shade(91); float c[3] = { -26, 14, -1 }; rig_play(&s, h8_reach, c, t, NULL); }
     memcpy(g_half, tk_fb, sizeof g_half);
-    hell_side(t, 36, -20, 1.9f);                                              /* left half: theirs */
-    pile(t, 1, -30);
-    { Skin s = sk_shade(91); float c[3] = { 26, 14, 1 }; rig_play(&s, h8_reach, c, t, NULL); }
+    hug_bg(t, 5); wd_cam(36, -20, 1.9f);                                      /* left half: ours */
+    pile(t, 0, -30);
+    { Skin s = sk_citizen(77); float c[3] = { 26, 14, 1 }; rig_play(&s, h8_reach, c, t, NULL); }
+    hug_top(t, 7, 0);
     for (int y = 0; y < TH; y++) memcpy(&tk_fb[y][TW / 2], &g_half[y][TW / 2], TW / 2);
     brick_strip(k_out(t, -3, 5), 12);
     int by = 86 + (t >= 20 && t < 23 ? -1 : 0);
@@ -1060,10 +1061,10 @@ static void s_brick(float t, float len) {
     wd_rect(-7.5f - bump * 0.4f, -34.2f - bump * 0.4f, 15 + bump * 0.8f, 8.5f + bump * 0.8f, PAL_RAMP(RAMP_STONE, 6), PAL_RAMP(RAMP_STONE, 1));
     wd_line(-7.5f, -34.5f, 7.5f, -34.5f, 0.3f, PAL_WHITE);
     float away = k_ease(t, 46, 72);                                            /* a plush paw, flat on it */
-    float px = 22 + 40 * away, py = -24 + 14 * away;
-    wd_plush(px + 22, py + 12, px, py, 5.5f, INK, PAL_PAINT(PAINT_TANGERINE, 1));
-    wd_blob_ol(px - 4 + 20 * away * 0, py - 2, 6.5f, 6.0f, 0, PAL_PAINT(PAINT_HONEY, 2), INK, WB_OUT | WB_SHADE);
-    for (int i = -1; i <= 1; i++) wd_blob_ol(px - 8.5f, py - 2 + i * 3.6f, 2.2f, 1.9f, 0, PAL_PAINT(PAINT_HONEY, 2), INK, WB_OUT);
+    float px = -22 - 40 * away, py = -24 + 14 * away;
+    wd_plush(px - 22, py + 12, px, py, 5.5f, INK, PAL_PAINT(PAINT_TANGERINE, 1));
+    wd_blob_ol(px + 4, py - 2, 6.5f, 6.0f, 0, PAL_PAINT(PAINT_HONEY, 2), INK, WB_OUT | WB_SHADE);
+    for (int i = -1; i <= 1; i++) wd_blob_ol(px + 8.5f, py - 2 + i * 3.6f, 2.2f, 1.9f, 0, PAL_PAINT(PAINT_HONEY, 2), INK, WB_OUT);
     if (t < 30) for (int i = 0; i < 2; i++) word("knock", wd_sx(-2), wd_sy(-46), t - i * 20, PAL_WHITE);
     tk_post_darken((int)lerp(15, 7, night));
 }
@@ -1187,9 +1188,9 @@ static void end_cast(float t, int with_mascot) {
     rig_shadow = PAL_RAMP(RAMP_PASTEL_PINK, 5);
     Mayor m; float ml = 2 + 24; giggs(&m, -94, 4, 0.9f, t, ml); m.flip = 1; m.expr = MX_HAPPY; m.fan = 1; m.armR = m.armL = 2.6f; m.mouth = 0.8f; m.squash = 1 - 0.2f * k_pulse(t, -5, 7) + 0.14f * k_pulse(t, 2, 24) - 0.2f * k_pulse(t, ml, 5);
     m.y -= 22 * (t >= 2 && t < ml ? 4 * ((t - 2) / 24) * (1 - (t - 2) / 24) : 0); mayor_draw(&m);
-    Bones b; bones_default(&b, 84, 6, 0.85f, G0 + t); b.jaw = 1; b.hitL = b.hitR = 0.2f + 0.8f * k_pulse(fmodf(t, 10), 0, 8); b.squash = 1 - 0.15f * k_pulse(t, -5, 7) - 0.15f * k_pulse(t, 28, 5);
+    Bones b; bones_default(&b, 100, 6, 0.85f, G0 + t); b.jaw = 1; b.hitL = b.hitR = 0.2f + 0.8f * k_pulse(fmodf(t, 10), 0, 8); b.squash = 1 - 0.15f * k_pulse(t, -5, 7) - 0.15f * k_pulse(t, 28, 5);
     b.y -= 20 * (t >= 2 && t < 28 ? 4 * ((t - 2) / 26) * (1 - (t - 2) / 26) : 0); bones_draw(&b);
-    if (with_mascot) mascotty(104, 14, 0.9f);
+    if (with_mascot) mascotty(72, 26, 0.9f);
     static const int ORD[8] = { 0, 7, 2, 6, 1, 3, 5, 4 };
     for (int q = 0; q < 8; q++) { int i = ORD[q]; float c[4] = { X[i], Y[i], AIR[i], (float)i }; rig_play(&sk[i], e_cast, c, t, NULL);
         if (i == 4) rig_pet(rig_head_x, rig_top_y + 1.5f, 1.1f, G0 + t, 0, 1 - 0.15f * k_pulse(t, 20, 5), 1, 1); }
@@ -1212,8 +1213,8 @@ static void s_pose(float t, float len) {
     wd_rect(-3000, 0, 6000, 300, PAL_RAMP(RAMP_PASTEL_PINK, 6), 0);
     end_cast(t + 40, 1);
     /* the Wall line: the left edge of the frame is the other side, and they are posing too */
-    for (int y = 0; y < TH; y++) for (int x = 0; x < 34; x++) { uint8_t c = tk_fb[y][x]; tk_fb[y][x] = (c == PAL_PAINT(PAINT_LEMON, 2)) ? PAL_PAINT(PAINT_BLOOD, 0) : (c == PAL_RAMP(RAMP_PASTEL_PINK, 6)) ? PAL_PAINT(PAINT_JET, 2) : PAL_PAINT(PAINT_JET, 1); }
-    tk_rect(34, 0, 5, TH, PAL_RAMP(RAMP_STONE, 4)); tk_rect(34, 0, 1, TH, PAL_RAMP(RAMP_STONE, 1)); for (int y = 0; y < TH; y += 9) tk_rect(34, y, 5, 1, PAL_RAMP(RAMP_STONE, 1));
+    for (int y = 0; y < TH; y++) for (int x = 206; x < TW; x++) { uint8_t c = tk_fb[y][x]; tk_fb[y][x] = (c == PAL_PAINT(PAINT_LEMON, 2)) ? PAL_PAINT(PAINT_BLOOD, 0) : (c == PAL_RAMP(RAMP_PASTEL_PINK, 6)) ? PAL_PAINT(PAINT_JET, 2) : PAL_PAINT(PAINT_JET, 1); }
+    tk_rect(201, 0, 5, TH, PAL_RAMP(RAMP_STONE, 4)); tk_rect(205, 0, 1, TH, PAL_RAMP(RAMP_STONE, 1)); for (int y = 0; y < TH; y += 9) tk_rect(201, y, 5, 1, PAL_RAMP(RAMP_STONE, 1));
     int ly = (int)(lerp(-34, 22, slam) - fabsf(bounce));
     logo(999, 1, ly, 0, 0);
     if (t >= 10) { const char *sub = "in HELLVILE PARK..."; char b[24]; int n = (int)((t - 10) * 1.2f); if (n > 19) n = 19; memcpy(b, sub, n); b[n] = 0; tk_text_outline((TW - tk_text_w(sub, 1)) / 2, ly + 24, b, PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE, 1); }

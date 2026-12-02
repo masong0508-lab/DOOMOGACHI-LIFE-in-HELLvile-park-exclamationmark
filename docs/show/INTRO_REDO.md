@@ -187,6 +187,12 @@ flashes at the end keep the same average brightness and never go above 3 changes
 * Feet stay planted unless a step is drawn. Nobody slides or floats.
 * The camera moves with a reason (to follow, to reveal, to push in on a joke). No idle zooms.
 
+### One geography
+
+HaHaland is always screen left, the Wall is in the middle or at the right edge, and Hellvile is screen
+right: in the wide shots, in every split screen and in the end pose. The cast looks and runs to the
+right to reach the Wall; the other side looks and runs to the left. A late sound comes from the right.
+
 ### Same fix in the trailer
 
 The trailer's title sting (`trailer/README.md` shot `s02_title`) still has the old break: the splat, 10
