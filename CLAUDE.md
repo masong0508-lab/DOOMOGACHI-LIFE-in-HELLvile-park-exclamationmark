@@ -22,6 +22,7 @@ show audio, and generated episode assets are yours for this pass. If either
 task needs the same game renderer, audio backend, or build file, leave the path
 and the intended change in the shared stream notes before editing it. Fetch
 `origin/main` before publishing and preserve the other session’s commits.
+The pilot stream's notes (the game files it reads, what is in flight): `docs/design/held/status/PILOT.md`.
 
 For the story pass, Nana's pie-sticker tin now turns up at the bakery and
 again in the game quest “Number Nine.” In Hoof, either resident can file
