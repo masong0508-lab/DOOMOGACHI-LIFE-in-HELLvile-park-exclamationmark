@@ -180,15 +180,16 @@ PHRASES = [
     (280, ALLV, "Eb5:2:next G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:6:time"),
 ]
 
-# voice name, octave shift, pan, (f0 range for the Kokoro stage or None), seed
+# voice name, octave shift, pan, (f0 range: the old singer only; the singing renderer reads each voice's
+# measured band from show/audio/voice/singing_voices.json), seed. Only voices marked "ok" there may sing.
+# The first cast's af_nova, af_sky, am_puck, am_fenrir and am_onyx are named like commercial TTS voices
+# and wait for the owner's decision; their parts are recast (docs/show/SINGING_VOICE.md).
 V_LEAD = [("af_heart", 0, 0.0, None, 1)]
-V_DBL = [("af_bella", 0, 0.0, None, 2)]
-V_GANG = [("af_nova", 0, -0.55, None, 3), ("bf_emma", 0, 0.55, None, 4), ("af_sky", 0, -0.25, None, 5),
-          ("am_puck", -12, 0.3, (95.0, 175.0), 6), ("am_michael", -12, -0.4, (90.0, 165.0), 7),
-          ("am_fenrir", -12, 0.45, (85.0, 160.0), 8)]
+V_DBL = [("af_heart", 0, 0.0, None, 1)]          # the lead's voice singing it again (TAKE["dbl"] = 1)
+V_GANG = [("af_river", 0, -0.55, None, 3), ("bf_emma", 0, 0.55, None, 4), ("af_jessica", 0, -0.25, None, 5),
+          ("am_eric", -12, 0.3, None, 6), ("am_michael", -12, -0.4, None, 7), ("bm_lewis", -12, 0.45, None, 8)]
 # the other side: three low voices, an octave under the tune, from screen right (where Hellvile is)
-V_SHADE = [("am_onyx", -12, 0.75, (80.0, 150.0), 9), ("am_adam", -12, 0.55, (85.0, 160.0), 10),
-           ("bm_daniel", -12, 0.9, (85.0, 160.0), 11)]
+V_SHADE = [("bm_george", -12, 0.75, None, 9), ("am_adam", -12, 0.55, None, 10), ("bm_daniel", -12, 0.9, None, 11)]
 WHO = {LEAD: [("lead", V_LEAD)], DBL: [("lead", V_LEAD), ("dbl", V_DBL)], GANG: [("gang", V_GANG)],
        CHOIR: [("choir", V_GANG + V_DBL)],
        ALLV: [("lead", V_LEAD), ("dbl", V_DBL), ("gang", V_GANG)],
@@ -255,64 +256,124 @@ def write_srt(path):
 
 
 # ------------------------------------------------------------------ the vocal
-def render_vocals(n_samples, cache_dir, log=print):
-    from singer import SNote, Singer
-    os.makedirs(cache_dir, exist_ok=True)
-    sg = None
-    stems = {k: np.zeros((n_samples, 2)) for k in ("lead", "dbl", "gang", "choir")}
-    t_all = time.time()
+# How the voice sings a syllable where that differs from SYL (captions and lip sync read SYL). Singers
+# keep a full vowel where speech reduces it. Measured: the reduced "to" (p147) came out whispered, no
+# pitch at all, and the second "the" in "and the padlocks" (p248) faded 58 cents flat; sung as "too" and
+# "thuh" both are within 35 cents of the note (docs/show/SINGING_VOICE.md).
+SUNG = {"to": "t|u|", "the": "ð|ʌ|", "The": "ð|ʌ|"}
+TAKE = {"dbl": 1}                 # the double is take 1 of the lead's performance: same decisions, other sizes
+VOX_KEY = "sing1"                 # bump to re-render every vocal
+
+
+def vocal_parts():
+    """{(stem, voice tuple): [(phrase index, start, who, text), ...]} in song order: one singer per part."""
+    parts = {}
     for pi, (start, who, text) in enumerate(PHRASES):
-        ph = parse_phrase(start, text)
         for stem, voices in WHO[who]:
-            for (voice, octv, pan, rng, seed) in voices:
-                key = hashlib.sha1(json.dumps([start, text, voice, octv, rng, seed, "v4"] + [SYL[x[3]] for x in ph if not x[5]]).encode()).hexdigest()[:16]
-                fn = os.path.join(cache_dir, f"{key}.npz")
-                if os.path.exists(fn):
-                    z = np.load(fn)
-                    y, t0 = z["y"], float(z["t0"])
-                else:
-                    if sg is None:
-                        sg = Singer()
-                    notes = []
-                    for i, (t, d, p, syl, wend, mel) in enumerate(ph):
-                        last = i == len(ph) - 1
-                        nxt_gap = last or abs(ph[i + 1][0] - (t + d)) > 1e-6
-                        gate = d if (last or nxt_gap) else d * 0.97
-                        if d >= 2.0:
-                            gate = d * 0.96
-                        t0s, t1s = t * SPB, (t + gate) * SPB
-                        if mel:
-                            notes.append(SNote(t0s, t1s, p + octv, "", "", "", "", melisma=True))
-                            continue
-                        on, nu, co = SYL[syl].split("|")
-                        notes.append(SNote(t0s, t1s, p + octv, syl, on, nu, co, word_end=wend,
-                                           vib=1.0 if d >= 1.5 else 0.3,
-                                           fall=0.8 if (last and d >= 2 and who != CHOIR) else 0.0))
-                    kw = {}
-                    if rng:
-                        kw = dict(f0_lo=rng[0], f0_hi=rng[1])
-                    t1 = time.time()
-                    y, t0, _ = sg.phrase(notes, voice=voice, seed=seed, leadf=20, **kw)
-                    y = np.asarray(y, dtype=np.float32)
-                    np.savez(fn, y=y, t0=t0)
-                    log(f"  vox {pi + 1}/{len(PHRASES)} {voice:11s} {text[:34]:34s} {time.time() - t1:5.1f}s")
-                # a gang is never perfectly together: a few ms of scatter, fixed per voice
-                jit = 0.0 if stem in ("lead", "dbl") else ((seed * 37) % 23 - 11) * 0.0012
-                i0 = int(round((t0 + jit) * SR))
-                y = np.asarray(y, dtype=np.float64)
-                pk = np.abs(y).max()
-                if pk > 0:
-                    y = y / pk * 0.5
-                fl = min(len(y) // 2, int(0.006 * SR))          # no click where a phrase starts or stops
-                if fl > 0:
-                    y[:fl] *= np.linspace(0, 1, fl); y[-fl:] *= np.linspace(1, 0, fl)
-                if i0 < 0:
-                    y, i0 = y[-i0:], 0
-                y = y[:max(0, n_samples - i0)]
-                th = (pan + 1) * np.pi / 4
-                stems[stem][i0:i0 + len(y), 0] += y * np.cos(th) * np.sqrt(2)
-                stems[stem][i0:i0 + len(y), 1] += y * np.sin(th) * np.sqrt(2)
-    log(f"vocals: {time.time() - t_all:.0f}s")
+            for vt in voices:
+                parts.setdefault((stem, vt), []).append((pi, start, who, text))
+    return parts
+
+
+def sung_notes(start, text, octv, SNote):
+    """The singer's notes for one phrase: WRITTEN lengths (the performance model sets the note ends)."""
+    notes = []
+    for (t, d, p, syl, wend, mel) in parse_phrase(start, text):
+        if mel:
+            notes.append(SNote(t * SPB, (t + d) * SPB, p + octv, "", "", "", "", melisma=True))
+            continue
+        on, nu, co = SUNG.get(syl, SYL[syl]).split("|")
+        notes.append(SNote(t * SPB, (t + d) * SPB, p + octv, syl, on, nu, co, word_end=wend, vib=1.0))
+    return notes
+
+
+def render_vocals(n_samples, cache_dir, log=print, gain=0.0, plan_out=None):
+    """Every vocal part, sung by show/audio/voice/sing_render.py (Kokoro + WORLD, driven by the performance
+    model perform.py). Per part (one voice in one stem) the phrases are grouped into breaths
+    (perform.plan_breaths: phrases less than half a beat apart are one breath, one render); each group
+    knows when the singer's previous group ended and the next starts, which decides the breath noise
+    before it (lead only) and a catch breath taken from a long last note. Paste as before: peak 0.5,
+    6 ms fades, sample 0 at the group's first note - 0.4 s, the part's pan. gain = strength of the
+    performance's level curve (0 = off; 0.5 is the A/B option, --vox-gain=0.5)."""
+    import sing_render as vox
+    from perform import perform, plan_breaths
+    os.makedirs(cache_dir, exist_ok=True)
+    vdir = os.path.join(SHOW, "audio", "voice")
+    code = hashlib.sha1(b"".join(open(os.path.join(vdir, f), "rb").read() for f in (
+        "perform.py", "sing_render.py", "singer.py", "kokoro_voice.py", "singing_voices.json"))).hexdigest()[:12]
+    kv = None
+    stems = {k: np.zeros((n_samples, 2)) for k in ("lead", "dbl", "gang", "choir")}
+    plan, t_all, n_new, sung_new = [], time.time(), 0, 0.0
+    for (stem, vt), plist in vocal_parts().items():
+        voice, octv, pan, _rng, seed = vt
+        take = TAKE.get(stem, 0)
+        vox.check_voice(voice)
+        rows, by_pi = [], {}
+        for pi, start, who, text in plist:
+            ph = parse_phrase(start, text)
+            by_pi[pi] = (start, text)
+            rows.append(dict(id=pi, who=stem, t0=ph[0][0] * SPB, t1=(ph[-1][0] + ph[-1][1]) * SPB,
+                             last_note_s=ph[-1][1] * SPB))
+        groups = plan_breaths(rows, BPM)
+        prev_end = None
+        for gi, g in enumerate(groups):
+            notes = []
+            for pi in g["ids"]:
+                notes += sung_notes(*by_pi[pi], octv, vox.SNote)
+            next_start = groups[gi + 1]["t0"] if gi + 1 < len(groups) else None
+            perf = perform(notes, bpm=BPM, seed=seed, take=take, prev_end=prev_end, next_start=next_start)
+            breath = stem == "lead"
+            key = hashlib.sha1(json.dumps([VOX_KEY, code, stem, voice, octv, seed, take, breath, gain,
+                                           [by_pi[pi] for pi in g["ids"]],
+                                           [n.onset + "|" + n.nucleus + "|" + n.coda for n in notes],
+                                           None if prev_end is None else round(prev_end, 4),
+                                           None if next_start is None else round(next_start, 4)],
+                                          ensure_ascii=False).encode()).hexdigest()[:16]
+            fn = os.path.join(cache_dir, f"{key}.npz")
+            if os.path.exists(fn):
+                z = np.load(fn)
+                y, t0, meta = z["y"], float(z["t0"]), json.loads(str(z["meta"]))
+            else:
+                if kv is None:
+                    from kokoro_voice import KokoroVoice
+                    kv = KokoroVoice()
+                t1 = time.time()
+                y, t0, info = vox.sing(notes, voice=voice, bpm=BPM, seed=seed, take=take, prev_end=prev_end,
+                                       next_start=next_start, breath=breath, gain=gain, kv=kv,
+                                       cache_dir=os.path.join(cache_dir, "kokoro"))
+                y = np.asarray(y, dtype=np.float32)
+                meta = dict(shift=info["shift"], offset=info["offset"], breath=info["breath"],
+                            capped=info["perf"].meta["capped"], vibrato_notes=info["perf"].meta["vibrato_notes"],
+                            seconds=round(time.time() - t1, 1))
+                np.savez(fn, y=y, t0=t0, meta=json.dumps(meta))
+                n_new += 1
+                sung_new += notes[-1].t1 - notes[0].t0
+                beats = "+".join(f"{by_pi[pi][0]:g}" for pi in g["ids"])
+                log(f"  vox {stem:5s} {voice:11s} {beats:14s} {meta['seconds']:5.1f}s")
+            plan.append(dict(stem=stem, voice=voice, octave=octv, seed=seed, take=take,
+                             beats=[by_pi[pi][0] for pi in g["ids"]], t0=round(notes[0].t0, 3),
+                             t1=round(notes[-1].t1, 3), breath_kind=g["breath"], **meta))
+            prev_end = perf.sound1
+            # a gang is never perfectly together: a few ms of scatter, fixed per voice
+            jit = 0.0 if stem in ("lead", "dbl") else ((seed * 37) % 23 - 11) * 0.0012
+            i0 = int(round((t0 + jit) * SR))
+            y = np.asarray(y, dtype=np.float64)
+            pk = np.abs(y).max()
+            if pk > 0:
+                y = y / pk * 0.5
+            fl = min(len(y) // 2, int(0.006 * SR))          # no click where a phrase starts or stops
+            if fl > 0:
+                y[:fl] *= np.linspace(0, 1, fl); y[-fl:] *= np.linspace(1, 0, fl)
+            if i0 < 0:
+                y, i0 = y[-i0:], 0
+            y = y[:max(0, n_samples - i0)]
+            th = (pan + 1) * np.pi / 4
+            stems[stem][i0:i0 + len(y), 0] += y * np.cos(th) * np.sqrt(2)
+            stems[stem][i0:i0 + len(y), 1] += y * np.sin(th) * np.sqrt(2)
+    if plan_out:
+        with open(plan_out, "w") as fh:
+            json.dump(dict(version=VOX_KEY, code=code, gain=gain, groups=plan), fh, indent=1, ensure_ascii=False)
+    log(f"vocals: {len(plan)} breath groups, {n_new} rendered ({sung_new:.0f} s of score) in {time.time() - t_all:.0f}s")
     return stems
 
 
@@ -808,11 +869,44 @@ def mix(s, stems, vox=None):
 VOX_DB = {"lead": 8.5, "dbl": 0.0, "gang": -3.0, "choir": -1.0}     # measured: the voice sits 4-5 LU under the band
 CHAIN = dict(eq=[("hp", 26.0, 2), ("lowshelf", 75.0, 1.0), ("peak", 320.0, -0.8, 0.8),
                  ("peak", 3200.0, -0.3, 0.7), ("highshelf", 11000.0, -0.5)])
+SECTIONS = [("intro", 0, 32), ("verse", 32, 96), ("pre-chorus", 96, 128), ("chorus", 128, 192),
+            ("huggle", 192, HUG2), ("huggle again", HUG2, TURN0), ("turnaround", TURN0, BR0), ("bridge", BR0, END0),
+            ("end", END0, BEATS)]
+
+
+def vox_levels(mx, n_end):
+    """Loudness (pyloudnorm, BS.1770) per section: the vocal bus, the lead vocal's channel and the band (every
+    other bus but the reverb returns, which carry voice and band together). Returns rows and a text table."""
+    import pyloudnorm as pyln
+    meter = pyln.Meter(SR)
+    band = sum(v[:n_end] for k, v in mx.bus_out.items() if k not in ("vox", "returns"))
+    srcs = dict(vox_bus=mx.bus_out.get("vox"), lead=mx.stems.get("vox_lead"), band=band)
+    rows = []
+    for name, b0, b1 in SECTIONS:
+        a, b = int(b0 * SPB * SR), min(int(b1 * SPB * SR), n_end)
+        r = dict(section=name, beats=f"{b0:g}-{b1:g}")
+        for k, x in srcs.items():
+            if x is None:
+                continue
+            seg = x[a:b]
+            L = meter.integrated_loudness(seg) if np.abs(seg).max() > 1e-6 else float("-inf")
+            r[k] = round(float(L), 1) if np.isfinite(L) else None
+        for k in ("vox_bus", "lead"):
+            if r.get(k) is not None and r.get("band") is not None:
+                r[k + "_under_band_lu"] = round(r["band"] - r[k], 1)
+        rows.append(r)
+    lines = [f"{'section':14s} {'beats':>8s} {'band':>7s} {'vox bus':>8s} {'under':>6s} {'lead':>7s} {'under':>6s}  (LUFS, LU)"]
+    for r in rows:
+        f = lambda v: "-" if v is None else f"{v:.1f}"  # noqa: E731
+        lines.append(f"{r['section']:14s} {r['beats']:>8s} {f(r.get('band')):>7s} {f(r.get('vox_bus')):>8s} "
+                     f"{f(r.get('vox_bus_under_band_lu')):>6s} {f(r.get('lead')):>7s} {f(r.get('lead_under_band_lu')):>6s}")
+    return rows, "\n".join(lines)
 
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = args[0] if args else os.path.join(BUILD, "huggle_up")
+    gain = float(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--vox-gain=")), "0"))
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
     with open(os.path.join(out, "lyrics.json"), "w") as fh:
@@ -823,7 +917,8 @@ def main():
         return
     n_total = int(round((BEATS + 6) * SPB * SR))
     if "--vox-only" in sys.argv:
-        vox = render_vocals(n_total, os.path.join(out, "vox_cache"))
+        vox = render_vocals(n_total, os.path.join(out, "vox_cache"), gain=gain,
+                            plan_out=os.path.join(out, "vox_plan.json"))
         y = sum(vox.values())
         kit.write_wav(os.path.join(out, "vox_raw.wav"), y / max(1e-9, np.abs(y).max()) * 0.7)
         for k, v in vox.items():
@@ -842,7 +937,8 @@ def main():
         stems = kit.render_score(s)
         np.savez(cache, **{k: v.astype(np.float32) for k, v in stems.items()})
     n = max(len(v) for v in stems.values())
-    vox = None if "--no-vox" in sys.argv else render_vocals(n, os.path.join(out, "vox_cache"))
+    vox = None if "--no-vox" in sys.argv else render_vocals(n, os.path.join(out, "vox_cache"), gain=gain,
+                                                             plan_out=os.path.join(out, "vox_plan.json"))
     mx = mix(s, stems, vox)
     pre = mx.render()
     if "--levels" in sys.argv:
@@ -855,6 +951,13 @@ def main():
     kit.write_wav(os.path.join(out, "huggle_up.wav"), y)
     for k, v in mx.bus_out.items():
         kit.write_wav(os.path.join(out, f"bus_{k}.wav"), v[:end] * 0.5)
+    if vox:
+        for k, v in vox.items():           # the dry vocal stems (pilot_proof/song/vox_check.py measures the lead)
+            kit.write_wav(os.path.join(out, f"vox_{k}.wav"), v[:end] / max(1e-9, np.abs(v).max()) * 0.7)
+        lv_rows, lv_txt = vox_levels(mx, end)
+        with open(os.path.join(out, "vox_levels.json"), "w") as fh:
+            json.dump(dict(vox_db=VOX_DB, sections=lv_rows), fh, indent=1)
+        print("vocal against the band, per section:\n" + lv_txt)
     rep = qa.report(y, stems={k: v for k, v in mx.stems.items()}, score=s,
                     path_wav=os.path.join(out, "huggle_up.wav"), png=os.path.join(out, "spectrogram.png"),
                     title="Huggle Up! - main title, 180 BPM, Eb major", ref="jpop")

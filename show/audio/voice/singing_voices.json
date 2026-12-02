@@ -1,0 +1,685 @@
+{
+ "_doc": "Who may sing in the show, and the two numbers the singing renderer needs per voice. status: ok = may sing; deny = a real person's voice (never); hold = named like a commercial TTS voice or a character, not cleared until the owner decides; unfit / unmeasured = not usable for singing. band_hz: where the voice follows a forced pitch within 35 cents, fully voiced, HNR >= 15 dB (measured on a held 'ma', 2-semitone staircase A2..G5; the renderer sits 4 semitones under the top). offset_s: where Kokoro's audio sits against its own 25 ms frames for this voice (negative = early), measured by calibrate_voice.py; a voice without it is refused. See docs/show/SINGING_VOICE.md.",
+ "voices": {
+  "af_alloy": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Alloy'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    349.2
+   ],
+   "hnr_in_band_db": 18.7,
+   "offset_s": null
+  },
+  "af_aoede": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (Google Gemini 'Aoede'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    392.0
+   ],
+   "hnr_in_band_db": 23.6,
+   "offset_s": null
+  },
+  "af_bella": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    220.0,
+    440.0
+   ],
+   "hnr_in_band_db": 19.3,
+   "offset_s": -0.057,
+   "offset_measured": {
+    "lead_s": -0.042,
+    "onset_ms": -47.0,
+    "end_ms": -37.0,
+    "onset_spread_ms": 65.8,
+    "end_spread_ms": 6.3,
+    "n": 7,
+    "pitch_hz": 246.9,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "af_heart": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 20.1,
+   "offset_s": -0.065,
+   "offset_measured": {
+    "lead_s": -0.05,
+    "onset_ms": -56.0,
+    "end_ms": -44.0,
+    "onset_spread_ms": 50.8,
+    "end_spread_ms": 4.5,
+    "n": 7,
+    "pitch_hz": 261.6,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "af_jessica": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    220.0,
+    440.0
+   ],
+   "hnr_in_band_db": 19.5,
+   "offset_s": -0.057,
+   "offset_measured": {
+    "lead_s": -0.042,
+    "onset_ms": -42.0,
+    "end_ms": -42.0,
+    "onset_spread_ms": 17.8,
+    "end_spread_ms": 6.8,
+    "n": 7,
+    "pitch_hz": 246.9,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "af_kore": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (Google Gemini 'Kore'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    392.0
+   ],
+   "hnr_in_band_db": 21.9,
+   "offset_s": null
+  },
+  "af_nicole": {
+   "status": "unfit",
+   "why": "measured: no band where it follows a forced pitch cleanly (a whispered voice)",
+   "offset_s": null
+  },
+  "af_nova": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Nova'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    174.6,
+    349.2
+   ],
+   "hnr_in_band_db": 21.8,
+   "offset_s": null
+  },
+  "af_river": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    196.0,
+    440.0
+   ],
+   "hnr_in_band_db": 20.1,
+   "offset_s": -0.061,
+   "offset_measured": {
+    "lead_s": -0.046,
+    "onset_ms": -48.0,
+    "end_ms": -44.0,
+    "onset_spread_ms": 17.4,
+    "end_spread_ms": 6.9,
+    "n": 7,
+    "pitch_hz": 233.1,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "af_sarah": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    174.6,
+    440.0
+   ],
+   "hnr_in_band_db": 18.7,
+   "offset_s": -0.062,
+   "offset_measured": {
+    "lead_s": -0.047,
+    "onset_ms": -54.0,
+    "end_ms": -40.0,
+    "onset_spread_ms": 50.4,
+    "end_spread_ms": 3.8,
+    "n": 7,
+    "pitch_hz": 220.0,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "af_sky": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Sky' (the ChatGPT voice OpenAI paused after an actress objected)); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    196.0,
+    311.1
+   ],
+   "hnr_in_band_db": 21.2,
+   "offset_s": null
+  },
+  "am_adam": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    246.9,
+    493.9
+   ],
+   "hnr_in_band_db": 13.0,
+   "offset_s": -0.066,
+   "offset_measured": {
+    "lead_s": -0.051,
+    "onset_ms": -54.0,
+    "end_ms": -48.0,
+    "onset_spread_ms": 13.0,
+    "end_spread_ms": 6.3,
+    "n": 7,
+    "pitch_hz": 277.2,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "am_echo": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Echo'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    277.2
+   ],
+   "hnr_in_band_db": 15.2,
+   "offset_s": null
+  },
+  "am_eric": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    110.0,
+    349.2
+   ],
+   "hnr_in_band_db": 17.2,
+   "offset_s": -0.055,
+   "offset_measured": {
+    "lead_s": -0.04,
+    "onset_ms": -38.0,
+    "end_ms": -42.0,
+    "onset_spread_ms": 11.6,
+    "end_spread_ms": 9.2,
+    "n": 7,
+    "pitch_hz": 155.6,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "am_fenrir": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (Google Gemini 'Fenrir'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    392.0
+   ],
+   "hnr_in_band_db": 15.9,
+   "offset_s": null
+  },
+  "am_liam": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    246.9,
+    349.2
+   ],
+   "hnr_in_band_db": 12.6,
+   "offset_s": -0.064,
+   "offset_measured": {
+    "lead_s": -0.049,
+    "onset_ms": -48.0,
+    "end_ms": -50.0,
+    "onset_spread_ms": 53.0,
+    "end_spread_ms": 61.5,
+    "n": 7,
+    "pitch_hz": 233.1,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "am_michael": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    220.0,
+    277.2
+   ],
+   "hnr_in_band_db": 11.5,
+   "offset_s": -0.07,
+   "offset_measured": {
+    "lead_s": -0.0545,
+    "onset_ms": -64.0,
+    "end_ms": -45.0,
+    "onset_spread_ms": 10.9,
+    "end_spread_ms": 3.5,
+    "n": 7,
+    "pitch_hz": 196.0,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "am_onyx": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Onyx'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    277.2
+   ],
+   "hnr_in_band_db": 12.1,
+   "offset_s": null
+  },
+  "am_puck": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (Google Gemini 'Puck'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    392.0
+   ],
+   "hnr_in_band_db": 15.2,
+   "offset_s": null
+  },
+  "am_santa": {
+   "status": "hold",
+   "why": "named after a character (Santa); house rule: no existing character's voice. Not cleared",
+   "band_hz": [
+    311.1,
+    440.0
+   ],
+   "hnr_in_band_db": 11.4,
+   "offset_s": null
+  },
+  "bf_alice": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    277.2,
+    493.9
+   ],
+   "hnr_in_band_db": 19.4,
+   "offset_s": -0.07,
+   "offset_measured": {
+    "lead_s": -0.0545,
+    "onset_ms": -66.0,
+    "end_ms": -43.0,
+    "onset_spread_ms": 19.1,
+    "end_spread_ms": 5.5,
+    "n": 7,
+    "pitch_hz": 293.7,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bf_emma": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    246.9,
+    349.2
+   ],
+   "hnr_in_band_db": 12.3,
+   "offset_s": -0.061,
+   "offset_measured": {
+    "lead_s": -0.0465,
+    "onset_ms": -48.0,
+    "end_ms": -45.0,
+    "onset_spread_ms": 16.6,
+    "end_spread_ms": 5.0,
+    "n": 7,
+    "pitch_hz": 233.1,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bf_isabella": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 12.5,
+   "offset_s": -0.061,
+   "offset_measured": {
+    "lead_s": -0.046,
+    "onset_ms": -50.0,
+    "end_ms": -42.0,
+    "onset_spread_ms": 51.6,
+    "end_spread_ms": 4.6,
+    "n": 7,
+    "pitch_hz": 261.6,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bf_lily": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    277.2,
+    440.0
+   ],
+   "hnr_in_band_db": 17.5,
+   "offset_s": -0.071,
+   "offset_measured": {
+    "lead_s": -0.056,
+    "onset_ms": -64.0,
+    "end_ms": -48.0,
+    "onset_spread_ms": 18.7,
+    "end_spread_ms": 5.7,
+    "n": 7,
+    "pitch_hz": 277.2,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bm_daniel": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    220.0,
+    349.2
+   ],
+   "hnr_in_band_db": 13.9,
+   "offset_s": -0.068,
+   "offset_measured": {
+    "lead_s": -0.0525,
+    "onset_ms": -50.0,
+    "end_ms": -55.0,
+    "onset_spread_ms": 15.9,
+    "end_spread_ms": 4.5,
+    "n": 7,
+    "pitch_hz": 220.0,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bm_fable": {
+   "status": "hold",
+   "why": "named like a commercial TTS voice (OpenAI 'Fable'); Kokoro's card says its data includes synthetic audio from closed TTS providers. Not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    277.2
+   ],
+   "hnr_in_band_db": 11.8,
+   "offset_s": null
+  },
+  "bm_george": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    110.0,
+    123.5
+   ],
+   "hnr_in_band_db": 19.6,
+   "offset_s": -0.071,
+   "offset_measured": {
+    "lead_s": -0.056,
+    "onset_ms": -63.0,
+    "end_ms": -49.0,
+    "onset_spread_ms": 69.8,
+    "end_spread_ms": 44.3,
+    "n": 7,
+    "pitch_hz": 92.5,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "bm_lewis": {
+   "status": "ok",
+   "why": "synthetic Kokoro voice (Apache-2.0), not flagged by the rights check",
+   "band_hz": [
+    220.0,
+    277.2
+   ],
+   "hnr_in_band_db": 12.4,
+   "offset_s": -0.064,
+   "offset_measured": {
+    "lead_s": -0.0485,
+    "onset_ms": -44.0,
+    "end_ms": -53.0,
+    "onset_spread_ms": 29.6,
+    "end_spread_ms": 7.9,
+    "n": 7,
+    "pitch_hz": 196.0,
+    "reference": "af_heart lead -0.05 s = -0.065 s"
+   }
+  },
+  "ef_dora": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 17.6,
+   "offset_s": null
+  },
+  "em_alex": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 11.6,
+   "offset_s": null
+  },
+  "em_santa": {
+   "status": "hold",
+   "why": "named after a character (Santa); house rule: no existing character's voice. Not cleared",
+   "offset_s": null
+  },
+  "ff_siwis": {
+   "status": "deny",
+   "why": "built from a real voice talent's recordings (SIWIS, CC BY 4.0, per Kokoro's VOICES.md); house rule: no real person's voice",
+   "band_hz": [
+    220.0,
+    349.2
+   ],
+   "hnr_in_band_db": 19.9,
+   "offset_s": null
+  },
+  "hf_alpha": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    174.6,
+    311.1
+   ],
+   "hnr_in_band_db": 19.0,
+   "offset_s": null
+  },
+  "hf_beta": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    246.9,
+    392.0
+   ],
+   "hnr_in_band_db": 15.5,
+   "offset_s": null
+  },
+  "hm_omega": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    155.6,
+    246.9
+   ],
+   "hnr_in_band_db": 16.8,
+   "offset_s": null
+  },
+  "hm_psi": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    123.5,
+    246.9
+   ],
+   "hnr_in_band_db": 16.4,
+   "offset_s": null
+  },
+  "if_sara": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    277.2,
+    392.0
+   ],
+   "hnr_in_band_db": 20.1,
+   "offset_s": null
+  },
+  "im_nicola": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "offset_s": null
+  },
+  "jf_alpha": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    220.0,
+    440.0
+   ],
+   "hnr_in_band_db": 20.6,
+   "offset_s": null
+  },
+  "jf_gongitsune": {
+   "status": "deny",
+   "why": "built from a real person's recordings (Koniwa tnc reader, CC BY 3.0, per Kokoro's VOICES.md); house rule: no real person's voice",
+   "band_hz": [
+    220.0,
+    392.0
+   ],
+   "hnr_in_band_db": 28.1,
+   "offset_s": null
+  },
+  "jf_nezumi": {
+   "status": "deny",
+   "why": "built from a real person's recordings (Koniwa tnc reader, CC BY 3.0, per Kokoro's VOICES.md); house rule: no real person's voice",
+   "band_hz": [
+    196.0,
+    440.0
+   ],
+   "hnr_in_band_db": 26.3,
+   "offset_s": null
+  },
+  "jf_tebukuro": {
+   "status": "deny",
+   "why": "built from a real person's recordings (Koniwa tnc reader, CC BY 3.0, per Kokoro's VOICES.md); house rule: no real person's voice",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 27.5,
+   "offset_s": null
+  },
+  "jm_kumo": {
+   "status": "deny",
+   "why": "built from a real person's recordings (Koniwa tnc reader, CC BY 3.0, per Kokoro's VOICES.md); house rule: no real person's voice",
+   "band_hz": [
+    138.6,
+    220.0
+   ],
+   "hnr_in_band_db": 15.8,
+   "offset_s": null
+  },
+  "pf_dora": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    277.2,
+    440.0
+   ],
+   "hnr_in_band_db": 17.3,
+   "offset_s": null
+  },
+  "pm_alex": {
+   "status": "unmeasured",
+   "why": "not English; not measured or cleared for singing",
+   "band_hz": [
+    277.2,
+    392.0
+   ],
+   "hnr_in_band_db": 12.1,
+   "offset_s": null
+  },
+  "pm_santa": {
+   "status": "hold",
+   "why": "named after a character (Santa); house rule: no existing character's voice. Not cleared",
+   "offset_s": null
+  },
+  "zf_xiaobei": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    174.6,
+    349.2
+   ],
+   "hnr_in_band_db": 21.0,
+   "offset_s": null
+  },
+  "zf_xiaoni": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    440.0
+   ],
+   "hnr_in_band_db": 16.1,
+   "offset_s": null
+  },
+  "zf_xiaoxiao": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    174.6,
+    349.2
+   ],
+   "hnr_in_band_db": 20.7,
+   "offset_s": null
+  },
+  "zf_xiaoyi": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    392.0
+   ],
+   "hnr_in_band_db": 16.7,
+   "offset_s": null
+  },
+  "zm_yunjian": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    246.9,
+    392.0
+   ],
+   "hnr_in_band_db": 17.4,
+   "offset_s": null
+  },
+  "zm_yunxi": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    392.0
+   ],
+   "hnr_in_band_db": 14.7,
+   "offset_s": null
+  },
+  "zm_yunxia": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    220.0,
+    440.0
+   ],
+   "hnr_in_band_db": 18.5,
+   "offset_s": null
+  },
+  "zm_yunyang": {
+   "status": "hold",
+   "why": "named like a Microsoft Azure zh-CN neural voice (our reading of the names); not cleared until the owner decides",
+   "band_hz": [
+    123.5,
+    349.2
+   ],
+   "hnr_in_band_db": 13.7,
+   "offset_s": null
+  }
+ }
+}
