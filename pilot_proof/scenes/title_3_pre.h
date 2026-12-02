@@ -143,6 +143,7 @@ static void p7_lift(float t, Pose *p, void *ctx) {
 }
 static void s_oh_wait(float t, float len) {
     int k = (int)((G0 - 1200) / 10 + 0.5f); float pop = k_back(t, 0, 5, 2.4f);
+    rig_lod_z = k == 1 ? 3.3f : k == 2 ? 3.0f : 0; if (k == 3) mayor_lod = 1;     /* the settled zoom of the pop-in, not its overshoot */
     burst(120, k == 0 ? 40 : -20, PAL_PAINT(PAINT_LEMON, 2), PAL_WHITE, t * 0.03f + k, 14);
     rig_shadow = 0;
     if (k == 0) {

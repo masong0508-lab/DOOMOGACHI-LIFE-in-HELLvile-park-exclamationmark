@@ -33,7 +33,7 @@ SHOT(b_eyes, { wd_cam(36, -30, 2.4f); stage(ta, 1);
     for (int i = 0; i < 4; i++) if (ta >= T_EYES + E[i]) { float x = 20 + i * 14, y = -16 - (i & 1) * 6; wd_blob(x, y, 1.2f, 1.2f, 0, PAL_PAINT(PAINT_CHERRY, 1), 0); wd_blob(x + 3, y, 1.2f, 1.2f, 0, PAL_PAINT(PAINT_CHERRY, 1), 0); }
     if (ta >= T_VOICE) tk_caption(130, "come and PLAY with us", PAL_PAINT(PAINT_LAVENDER, 2), PAL_PAINT(PAINT_GRAPE, 0), 1);
     if (ta >= T_VOICE + 1.5f) tk_caption(144, "...us", PAL_PAINT(PAINT_LAVENDER, 1), PAL_PAINT(PAINT_GRAPE, 0), 1); })
-SHOT(c_tent, { fair_backdrop(ta * 30, -80, 80); wd_cam(0, -24, 2.0f); tk_post_darken(6);
+SHOT(c_tent, { wd_cam(0, -24, 2.0f); fair_backdrop(ta * 30, -80, 80); tk_post_darken(6);
     fair_tent(0, 60, 50, PAL_PAINT(PAINT_LAVENDER, 1));
     wd_blob(0, -16, 6, 6, 0, PAL_PAINT(PAINT_LEMON, 2), 0);   /* its lantern still lit inside */
     float fx = lerp(-80, -36, seg(ta, 14, 16)) - (ta > 16.6f ? (ta - 16.6f) * 20 : 0);
@@ -43,7 +43,7 @@ SHOT(d_fuzz, { /* INSERT 4: sepia, the kids' tent eleven years ago; a cloud-shap
     tk_clear(PAL_PAINT(PAINT_CARAMEL, 2)); tk_rect(80, 30, 80, 110, PAL_PAINT(PAINT_CARAMEL, 0));
     tk_ellipse(120, 70, 24, 18, PAL_PAINT(PAINT_BONE, 2)); tk_rect(110, 64, 4, 3, PAL_UI_RED); tk_rect(126, 64, 4, 3, PAL_UI_RED);
     tk_ellipse(150, 60, 10, 8, PAL_PAINT(PAINT_CHOCOLATE, 0)); tk_tri(144, 52, 156, 52, 150, 44, PAL_PAINT(PAINT_CHOCOLATE, 0)); })
-SHOT(e_fuzz2, { fair_backdrop(ta * 30, -80, 80); wd_cam(0, -20, 3.0f); tk_post_darken(8);
+SHOT(e_fuzz2, { wd_cam(0, -20, 3.0f); fair_backdrop(ta * 30, -80, 80); tk_post_darken(8);
     wd_rect(-24, -20, 48, 20, PAL_PAINT(PAINT_ROSE, 2), INK); tk_text((int)wd_sx(-20), (int)wd_sy(-18), "FREE HUGS", PAL_PAINT(PAINT_MAGENTA, 0), 1);
     Critter fz = cast_fuzz(0, 10, T_FUZZ * 30); fz.armL = fz.armR = 1.5f; critter_draw(&fz);
     if (ta >= 18.0f) for (int s = 0; s < 2; s++) wd_blob_ol(critter_hand_x[s] + ((int)(ta * 30) & 1 ? 0.5f : -0.5f), critter_hand_y[s], 2, 2, 0, fz.fur, INK, 0); })

@@ -48,8 +48,8 @@ SHOT(a_string, {
 })
 SHOT(b_flap, {
     /* through the tent flap, across the fair: the vapor sign flickers; Mascotty stands perfectly still */
-    fair_backdrop(ta * 30, -80, 80);
     wd_cam(0, -24, 1.8f);
+    fair_backdrop(ta * 30, -80, 80);
     wd_rect(-40, -62, 46, 20, PAL_PAINT(PAINT_GRAPE, 0), INK);
     int lit = !((ta >= T_F1 && ta < T_F1 + 0.15f) || (ta >= T_F2 && ta < T_F2 + 0.15f));
     int sx = (int)wd_sx(-39), sy = (int)wd_sy(-60);

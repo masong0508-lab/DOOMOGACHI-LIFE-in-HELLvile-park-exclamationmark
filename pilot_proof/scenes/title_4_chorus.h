@@ -109,6 +109,7 @@ static void s_two_halves(float t, float len) {
 /* C5-C7 1440-1474: "Smile, smile, smile!" - three faces smiling a little too hard */
 static void s_smile(float t, float len) {
     int k = G0 < 1445 ? 0 : G0 < 1455 ? 1 : 2; float pop = k_back(t, 0, 5, 2.6f);
+    rig_lod_z = 4.2f; mayor_lod = 1;                   /* pop-in cuts: the settled zoom's detail from the first frame, not the overshoot's */
     static const uint8_t BG[3][2] = { { PAL_PAINT(PAINT_MINT, 2), PAL_WHITE }, { PAL_PAINT(PAINT_LEMON, 2), PAL_UI_CREAM }, { PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_WHITE } };
     burst(120, 80, BG[k][0], BG[k][1], k * 0.4f + t * 0.02f, 11);
     rig_shadow = 0;
@@ -240,7 +241,7 @@ static void c13_wand(float t, Pose *p, void *ctx) {
     p->eyes = EY_HAPPY; p->mshape = MO_OPEN; p->mouth = 0.7f; p->armL = 0.9f; p->elbL = -0.8f;
 }
 static void s_bubbles(float t, float len) {
-    fair_backdrop(G0 + t, -100, 100); wd_cam(0, -30, 2.0f + 0.1f * k_ease(t, 0, len));
+    wd_cam(0, -30, 2.0f + 0.1f * k_ease(t, 0, len)); fair_backdrop(G0 + t, -100, 100);
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     Skin s = sk_sunny(); rig_play(&s, c13_wand, NULL, t, NULL);
     float wx = rig_hand_x[1] + 6, wy = rig_hand_y[1] - 7;
@@ -340,6 +341,7 @@ static void s_arms(float t, float len) {
     float glow = k_ease(t, 8, 22), push = k_ease(t, 22, len);
     sky_night(G0 + t);
     if (glow > 0) burst(120, 76, PAL_PAINT(PAINT_NAVY, 1), PAL_PAINT(PAINT_LEMON, glow > 0.6f ? 2 : 1), t * 0.02f, 12);
+    rig_lod_z = 3.7f;                                  /* the push-in ends at 3.7: its detail from the start */
     wd_cam(0, -22, 2.5f + 1.2f * push * push);
     ground(PAL_RAMP(RAMP_PEACH, 3), 12);
     if (glow < 0.9f) { tk_post_darken((int)lerp(10, 15, glow)); fog(0.42f * (1 - glow), G0 + t, 0, glow < 0.5f ? 6 : 0); }

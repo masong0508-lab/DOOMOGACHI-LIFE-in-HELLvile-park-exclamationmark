@@ -51,6 +51,8 @@ void scene_main(int f, int n) {
     while (i + 1 < NCUT && f >= CUT[i + 1].f0) i++;
     if (f >= CUT[NCUT].f0) { tk_clear(PAL_PAINT(PAINT_JET, 2)); return; }
     G0 = (float)CUT[i].f0; rig_shadow = 0; bubble_side = 0;
+    wd_cam(0, 0, 1);                                   /* every frame starts from the same camera: a still and the video agree */
+    rig_lod = -1; rig_lod_z = 0; mayor_lod = -1; bones_lod = -1;   /* each shot chooses its own detail; nothing carries over a cut */
     CUT[i].fn((float)(f - CUT[i].f0), (float)(CUT[i + 1].f0 - CUT[i].f0));
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }

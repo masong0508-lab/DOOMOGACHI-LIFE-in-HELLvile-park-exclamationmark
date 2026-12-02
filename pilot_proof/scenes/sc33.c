@@ -113,7 +113,7 @@ SHOT(b_hatch, {
 })
 SHOT(c_ten, {
     /* far off on the bandstand, the skull rotates toward Sunny, stiff, no squash */
-    set_sky_dawn(ta * 30, 0.25f); wd_cam(-30, -36, 2.6f);
+    wd_cam(-30, -36, 2.6f); set_sky_dawn(ta * 30, 0.25f);
     Banner b = { 0 }; set_wall(ta * 30); set_bandstand(ta * 30, &b, 0); tk_post_darken(9);
     Bones bj; bones_default(&bj, -30, -10, 1.0f, ta * 30); bj.possess = 1;
     bj.look = lerp(-1, 1, seg(ta, T_SKULL, T_SKULL + 0.6f)); bj.hitL = bj.hitR = 0.2f;

@@ -89,6 +89,7 @@ static void s_flash(float t, float len) {
     burst(120, 80, PAL_PAINT(BG[k], 1), PAL_PAINT(BG[k], 2), k * 0.5f + t * 0.03f, 8);
     speedlines(PAL_WHITE, t * 2 + k * 7, (k & 1) ? 1 : -1, 6, 40 + k, 0, 160);
     rig_shadow = 0; float z = 0.8f + 0.2f * pop;
+    bones_lod = 0; mayor_lod = 0;                      /* flash cuts with an overshooting zoom: no detail that flickers in and out */
     switch (k) {
     case 0: { wd_cam(0, 0, 3.0f * z); wd_rect(-30, -14, 60, 28, PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_PAINT(PAINT_ROSE, 0)); wd_text(-9, -9, "N", 3.0f, PAL_UI_RED, PAL_PAINT(PAINT_CHERRY, 0)); wd_rect(2, 12, 2, 6 + t, PAL_UI_RED, 0); } break;   /* the N that bleeds back */
     case 1: { wd_cam(0, -10, 3.4f * z); wd_rect(-30, 0, 60, 4, PAL_RAMP(RAMP_WOOD, 4), INK); for (int i = 0; i < 3; i++) { wd_rect(-13 + i * 12, -12, 3, 12, PAL_PAINT(PAINT_BONE, 2), INK); if (i) wd_blob_ol(-11.5f + i * 12, -15 + 0.5f * sinf(t + i), 1.6f, 2.8f, 0, i == 2 ? PAL_PAINT(PAINT_SKY, 1) : PAL_PAINT(PAINT_LEMON, 2), INK, WB_OUT); else wd_line(-11.5f, -13, -10, -20 - t * 0.4f, 0.4f, PAL_GRAY_L); } } break;   /* three candles */

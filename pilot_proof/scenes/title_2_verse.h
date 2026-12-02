@@ -55,6 +55,7 @@ static void s_candy(float t, float len) {
 /* V4 450-479: the crowd bobs; Mascotty, in the middle of it, does not */
 static void s_mascotty(float t, float len) {
     float u = k_ease(t, 0, len);
+    rig_lod_z = 2.3f;                                  /* the detail of the closest moment, for the whole push-in */
     sky_day(); wd_cam(lerp(-6, 0, u), -24, lerp(1.9f, 2.3f, u));
     hills(-200, 8, PAL_RAMP(RAMP_GRASS, 6), 50); ground(PAL_RAMP(RAMP_PEACH, 6), 0);
     lanterns(-80, 80, -66, 8, 5, NULL, G0 + t);
@@ -78,7 +79,7 @@ static void v5_nana(float t, Pose *p, void *ctx) {
 }
 static void s_nana(float t, float len) {
     float u = k_ease(t, 0, len);
-    fair_backdrop(G0 + t, -100, 100); wd_cam(lerp(-4, 0, u), -30, lerp(2.0f, 2.2f, u));
+    wd_cam(lerp(-4, 0, u), -30, lerp(2.0f, 2.2f, u)); fair_backdrop(G0 + t, -100, 100);
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     fair_stall(0, 62, PAL_PAINT(PAINT_LAVENDER, 2), "NANA'S BAKES", 1);
     Skin n = sk_nana(); rig_play(&n, v5_nana, NULL, t, NULL);
@@ -109,7 +110,7 @@ static void v6_pip(float t, Pose *p, void *ctx) {
 }
 static void s_hugs(float t, float len) {
     float u = k_ease(t, 0, len);
-    fair_backdrop(G0 + t, -100, 100); wd_cam(lerp(-8, 4, u), -28, 2.1f);
+    wd_cam(lerp(-8, 4, u), -28, 2.1f); fair_backdrop(G0 + t, -100, 100);
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     fair_stall(22, 48, PAL_PAINT(PAINT_SKY, 2), "FREE HUGS", 1);
     Skin f = sk_fuzz(), p = sk_pip(); p.s = 0.62f;
@@ -140,6 +141,7 @@ static void s_paint(float t, float len) {
 }
 /* V8 610-639: the N comes back, red. A cupcake balloon goes over it. He checks whether we saw */
 static void s_balloon(float t, float len) {
+    mayor_lod = 0;                                     /* the push-in crosses the Mayor's detail zoom: no detail in this shot */
     wd_cam(-66, -61, 2.5f + 0.2f * k_ease(t, 0, len));
     Banner b = { 0 }; b.n_scale = 1.3f; b.n_amt = k_back(t, 0, 8, 2.2f); b.n_red = 1; b.drip = 7 * k_ease(t, 4, 14);
     banner_set(t, &b);
@@ -219,7 +221,7 @@ static void s_muffin(float t, float len) {
         wd_blob_ol(0, 0, 22, 19, 0, PAL_PAINT(PAINT_COBALT, 1), PAL_PAINT(PAINT_SKY, 2), WB_OUT); wd_blob_ol(0, 5, 10, 5, 0, PAL_PAINT(PAINT_NAVY, 1), PAL_PAINT(PAINT_SKY, 2), WB_OUT);
         key_w(-5, 5, 1.2f); tk_text(8, 8, "X-RAY", PAL_PAINT(PAINT_SKY, 2), 1); return; }
     float u = k_ease(t, 0, len);
-    fair_backdrop(G0 + t, -100, 100); wd_cam(0, -26, lerp(2.3f, 2.6f, u));
+    wd_cam(0, -26, lerp(2.3f, 2.6f, u)); fair_backdrop(G0 + t, -100, 100);
     rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     Skin n = sk_nana(), s = sk_sunny();
     rig_play(&n, v11_nana, NULL, t, NULL); float nx = rig_hand_x[1], ny = rig_hand_y[1];
@@ -265,6 +267,7 @@ static void leaners(float t, float knock) {
 }
 static void s_lean_in(float t, float len) {
     sky3(PAL_RAMP(RAMP_PEACH, 7), PAL_RAMP(RAMP_PEACH, 6), PAL_RAMP(RAMP_PASTEL_PINK, 6));
+    rig_lod_z = 2.05f;                                 /* the slow push-in crosses 2 px a unit: one level for the whole shot */
     wd_cam(0, -14, 1.9f + 0.15f * k_ease(t, 0, len));
     egg_table(t, 0.03f * sinf(t * 0.5f) * k_ease(t, 20, 40), 0, 17);
     leaners(t, 0);

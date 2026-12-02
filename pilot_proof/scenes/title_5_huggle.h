@@ -96,6 +96,7 @@ static void s_hug5(float t, float len) {
 /* H6 2070: "IN -" (three beats held) - the pet lands on top of the pile; the camera rises toward the top of the Wall */
 static void s_hug6(float t, float len) {
     float u = k_ease(t, 6, len);
+    rig_lod_z = 2.2f;                                  /* the crane-up: the pile keeps the detail it starts with */
     hug_bg(t, 5); wd_cam(0, lerp(-22, -46, u), lerp(2.2f, 1.5f, u)); rig_shadow = 0;
     pile(t, 0, 0);
     float land = k_out(t, 0, 6), hop = k_spring(t, 6, 5, 0.8f, 0.2f);
@@ -132,6 +133,7 @@ static void over_the_wall(float t, float cx, float cy, float z) {      /* the sk
 /* H7 2100: "No-bo-dy's" - up over the pile to the top of the Wall. Behind the spikes, eyes come up: a pair a beat */
 static void s_hug7(float t, float len) {
     float u = k_ease(t, -4, len);
+    rig_lod_z = 2.2f;                                  /* the camera closes in: the pile keeps one level of detail */
     over_the_wall(t, lerp(30, 182, u), lerp(-34, -120, u), lerp(1.7f, 2.2f, u)); rig_shadow = 0;
     for (int i = 0; i < 3; i++) { float a = t - i * 10; if (a >= 0) peeker(160 + i * 26, k_back(a, 0, 6, 1.8f), G0 + t, 0, i == 1 ? PAL_PAINT(PAINT_HELLFIRE, 2) : PAL_UI_RED); }
     set_wall(t);
@@ -218,6 +220,7 @@ static void s_hug13(float t, float len) { both_piles(t, 1.9f, 0); hug_top(t, 8, 
 /* H14 2310: "IN -" (three beats held) - a pet on top of each pile. Theirs says it a little lower */
 static void s_hug14(float t, float len) {
     float z = 1.9f + 0.15f * k_ease(t, 0, len), land = k_out(t, 0, 6), hop = fabsf(k_spring(t, 6, 5, 0.8f, 0.2f));
+    rig_lod_z = 2.05f;                                 /* the slow push-in crosses 2 px a unit: one level for the shot */
     hell_side(t, -36, -20, z); rig_shadow = 0; pile(t, 1, 30);
     puff_demon(46, lerp(-90, -30, land) - hop, 1.3f, G0 + t, -1);
     if (t >= 10) { bubble_side = -1; bubble("beep.", 5, (int)wd_sx(38), (int)wd_sy(-30)); bubble_side = 0; }
