@@ -1,0 +1,1297 @@
+[
+ {
+  "series": "Beastars",
+  "episode": 1,
+  "title": "The Moon and the Beast",
+  "year": 2019,
+  "genre_tags": [
+   "drama",
+   "animal society",
+   "thriller",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beastars/Beastars%20S1%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Beastars_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 135,
+    "what_it_does": "A short narrated teaser (the wolf recalls a sudden encounter with a small rabbit and his own instincts) then a heated stand-off where a herbivore calls carnivores monsters; it sells the central fear before the school and the cast are shown. Subtitles carry no opening-song lyrics, so where the song sits is not confirmed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Newsboys shout that a drama-club alpaca was eaten, therefore every herbivore student starts eyeing the carnivores in the same club.",
+    "The club gathers to rehearse anyway, but the president's calm announcement is turned by gossip into an accusation against the carnivores, therefore a quarrel breaks out and the wolf Legoshi is missing from it.",
+    "Legoshi is shown alone at night and a herbivore bolts from him, therefore the audience learns the shape of his daily life before he speaks.",
+    "He hands the dead boy's love letter to the girl it was meant for and shrugs off her apology, but the scene proves he is gentle, so we side with him before the plot turns on him."
+   ],
+   "midpoint_turn": "The story pivots from the whodunit mood to the stage-club power games: the lead actor Louis is introduced as star and boss, a second thread (the lonely dwarf rabbit Haru being bullied) starts, and the two threads are set to collide.",
+   "b_part": [
+    "Haru is shoved around by purebred rabbits and tries to hide her hurt, therefore she is marked as the one who will be alone when it matters.",
+    "Louis demotes a goat actor to backstage and puts a replacement in the dead boy's role, but the replacement cannot learn the lines, therefore pressure and bullying fill the club room.",
+    "Louis orders the crew to sneak into the empty theatre at night so the replacement can practice, therefore Legoshi is posted as lookout outside.",
+    "Legoshi meets Haru in the dark, his scent senses wake, and he finds himself hunting without meaning to."
+   ],
+   "climax": "In the dark grounds Legoshi gives chase and corners the small rabbit; she tells him he can have her, only asking him to understand that she can feel terror too.",
+   "ending": "Haru's plea to the wolf who has caught her, cut to the episode title as the last story image.",
+   "c_part": null,
+   "next_hook": "Did he eat her? The ending is a cliffhanger on a predator who has just caught prey he does not want to hurt."
+  },
+  "protagonist": {
+   "who": "Legoshi, a gray wolf in the backstage crew of a school drama club",
+   "want": "To be left alone and be treated as an ordinary gentle student, not a threat.",
+   "obstacle": "A murdered classmate, a campus that suspects every carnivore, and his own predator instinct.",
+   "how_the_want_is_shown": "He steps out of corridors for others, stays on the edge of group scenes, bows to apologize for nothing, and quietly returns a dead classmate's letter."
+  },
+  "world_rule_exposition": "The carnivore/herbivore split is carried by gossip, a news shout and one threat in a club argument (a carnivore hurting a herbivore means expulsion) rather than a lecture; species traits show up as bits of business, for example walnuts and who can crack them.",
+  "tone": {
+   "comedy_devices": [
+    "species-trait gags in the background",
+    "deadpan petty quarrels between club members",
+    "a faux-polite villainous lead actor"
+   ],
+   "dark_or_horror_devices": [
+    "a murder reported but never shown",
+    "night stalking with narration",
+    "a chase that ends mid-act"
+   ],
+   "shift_technique": "Light bickering and gossip scenes are cut hard against silent, dim night scenes with very little speech; the longest quiet in the whole episode sits right at the first night walk."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The teaser shows the wolf mid-conflict and a herbivore calling carnivores monsters",
+    "payoff": "The episode ends on the same relationship at its most extreme: predator and prey alone in the dark."
+   },
+   {
+    "setup": "The dead boy never gave the love letter to the girl",
+    "payoff": "Legoshi delivers it, which shows his kindness at the end of the first act."
+   },
+   {
+    "setup": "The replacement actor cannot remember his lines",
+    "payoff": "This is why the night rehearsal is needed and why Legoshi is on watch at the climax."
+   },
+   {
+    "setup": "The crossword about an outcast animal",
+    "payoff": "The answer (black sheep) names the two leads without a speech."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles give no music data. Narration is used as the voice of the wolf's inner life and the title card lands after the last line.",
+  "borrowable": [
+   "Open on a short teaser that states the central fear in one image, then let the episode earn it.",
+   "Hide the hero's kindness in a small action (a delivered letter) before the plot makes him dangerous.",
+   "Plant the collision between two lonely characters in separate scenes and let the night watch be what joins them."
+  ],
+  "timing": {
+   "first_dialogue_s": 15.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1265.3,
+   "n_lines": 251,
+   "lines_per_min": 12.0,
+   "longest_silence_s": 44.1,
+   "scene_count_est": 22,
+   "how_estimated": "Subtitle gaps over 8 s outside songs count as scene breaks (+1); the Signs track and title card were ignored. No opening-song lyrics in the file, so no song gap was found."
+  }
+ },
+ {
+  "series": "Beastars",
+  "episode": 2,
+  "title": "The Academy's Top Dogs",
+  "year": 2019,
+  "genre_tags": [
+   "drama",
+   "animal society",
+   "school",
+   "coming of age"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beastars/Beastars%20S1%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Beastars_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 54,
+    "what_it_does": "A morning-after beat: a sleepless Legoshi is bustled out of bed by his roommate, who senses something is off; it recaps the stakes without a recap."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Legoshi replays the night: his body tells him how warm the small rabbit is and an inner voice argues he is a predator, therefore the fight is staged as a conversation with himself.",
+    "He is saved from finishing the act when a fellow student calls him away for the injured actor Louis, but the rabbit is hurt in the arm and flees.",
+    "Louis, hurting, leans on Legoshi for a moment and orders him to keep it quiet, therefore a secret is shared.",
+    "Breakfast: carnivores eat a plant-based menu, a tiny gag explains why the school has no meat crime, but a food fight starts when a hungry carnivore snaps at a herbivore."
+   ],
+   "midpoint_turn": "After the cafeteria fight Louis steps in as the hero of the school and gives the speech about the Beastar, so the position that rules the school is named as the goal.",
+   "b_part": [
+    "Louis keeps rehearsing and hides a bad leg, therefore the stage plot now has a ticking time bomb.",
+    "The club needs roses for the set and sends the wolf to the gardening club, therefore the one person he must avoid becomes the person he must talk to.",
+    "He finds Haru there alone, arm wrapped, and she answers his fear with calm cheer, therefore his guilt cannot be spoken.",
+    "She asks him to carry a heavy pot and offers help in return, and he cannot choose between confessing and running."
+   ],
+   "climax": "Haru thanks him in the strangest way (she offers herself in a way that frightens him more than the attack did).",
+   "ending": "A comic beat of Legoshi standing mute and baffled, with Haru's puzzled face as the last image.",
+   "c_part": null,
+   "next_hook": "Haru's thank-you has gone somewhere the wolf cannot follow; what will he do?"
+  },
+  "protagonist": {
+   "who": "Legoshi, gray wolf",
+   "want": "To hide what he did to the rabbit and not be caught.",
+   "obstacle": "He keeps meeting the victim and she does not recognize him or blame him.",
+   "how_the_want_is_shown": "He nearly leaves a scene by lying that he forgot a task, stands stiffly when she is near and cannot hold her eyes."
+  },
+  "world_rule_exposition": "A voiced school notice over the cafeteria tray explains the meat ban and the nutrition plan while he eats; the Beastar title is explained by Louis himself in the middle of a fight scene.",
+  "tone": {
+   "comedy_devices": [
+    "comic cowardice when avoiding the rabbit",
+    "petty diner-style squabbles",
+    "size gags (a tall wolf and a tiny rabbit)"
+   ],
+   "dark_or_horror_devices": [
+    "the inner voice urging him to bite",
+    "injury kept as a secret"
+   ],
+   "shift_technique": "The first act is a dark inner monologue, then the cafeteria gag turns the tone to light comedy, and the closing beat returns to unease inside a bright garden."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Haru's arm is hurt in the cold open",
+    "payoff": "Legoshi asks about it in the garden and she dismisses it as a bad dream."
+   },
+   {
+    "setup": "Louis hides a bad leg",
+    "payoff": "His injury grows and becomes the problem of the third episode's performance."
+   },
+   {
+    "setup": "The club asks for roses",
+    "payoff": "This is the reason Legoshi has to walk into the garden and meet Haru."
+   },
+   {
+    "setup": "The Beastar position is explained mid-fight",
+    "payoff": "It is the thing Louis builds his image on for the rest of the arc."
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays after a 54 s teaser, with the lyric block sitting between 54 and 156 s.",
+  "borrowable": [
+   "Cover a recap with an action (morning rush), not a flashback summary.",
+   "Name the world's top prize in the middle of a conflict scene.",
+   "Make the next-episode hook an awkward comic beat that raises the moral stakes."
+  ],
+  "timing": {
+   "first_dialogue_s": 3.9,
+   "song_gaps": [
+    {
+     "start_s": 54,
+     "length_s": 102
+    }
+   ],
+   "last_dialogue_s": 1274.4,
+   "n_lines": 316,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 15.0,
+   "scene_count_est": 8,
+   "how_estimated": "Gap method as card 1; one song gap of 102 s found at 54 s (the opening). Wikipedia synopsis used to check the Legoshi-Haru thread."
+  }
+ },
+ {
+  "series": "Beastars",
+  "episode": 3,
+  "title": "A Wolf Is Born",
+  "year": 2019,
+  "genre_tags": [
+   "drama",
+   "animal society",
+   "school",
+   "romance (teen, handled as unease)"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beastars/Beastars%20S1%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Beastars_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No spoken avant; the first dialogue arrives after about 100 s and a title card sits at about 90 s, so the opening song likely starts the episode."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Legoshi leaves the rabbit's room before things go further, therefore gossip about her spreads among the herbivore students.",
+    "He tries to sort out what he feels as a wolf and as a male, but he is told only that she is not the type he can sum up in a word.",
+    "The school gives the drama club an award for friendship across species, therefore the club has a public face the pressure will be put on.",
+    "The club shows its odd members (each hides a flaw), so being a misfit is the entry fee."
+   ],
+   "midpoint_turn": "Louis shifts from rival to open provocation: he is irritated that Legoshi hides his strength and asks to be bitten, so the supporting thread overtakes the romance.",
+   "b_part": [
+    "Legoshi is told bluntly what Louis thinks of large carnivores, therefore he sees that his holding back is itself a kind of insult.",
+    "Rehearsal and lighting checks run, and Louis insists on the show, hiding how bad his leg is.",
+    "Legoshi enters a dark communal room, feels at ease and decides he wants to see Haru again, so his own want is named for the first time.",
+    "The play opens and the audience is gripped."
+   ],
+   "climax": "Louis performs the finale with a ruined leg and pulls it off to wide applause.",
+   "ending": "Louis stands on stage after the curtain, whispers that he did it, and is then shown as being unable to stand.",
+   "c_part": null,
+   "next_hook": "Louis collapses on stage after the curtain falls (confirmed by the synopsis)."
+  },
+  "protagonist": {
+   "who": "Legoshi, gray wolf (with Louis as the second lead)",
+   "want": "To understand what he feels for Haru and what kind of wolf he is.",
+   "obstacle": "He cannot tell instinct from wish, and Louis pushes him to bare his teeth.",
+   "how_the_want_is_shown": "He backs out of the room, keeps replaying her words while walking, and in the dark room says he wants to see her again."
+  },
+  "world_rule_exposition": "A school award speech about harmony between species and the club's own list of broken backgrounds play as a mock-solemn show; the point is made by contrast, not explanation.",
+  "tone": {
+   "comedy_devices": [
+    "a gossip scene that treats a wolf's chaste exit as the biggest news",
+    "a pushy newspaper club shouting about sales",
+    "the club's misfit list delivered as a cheerful tour"
+   ],
+   "dark_or_horror_devices": [
+    "a duel of wills ending in a request to be bitten",
+    "a hidden injury during a live show"
+   ],
+   "shift_technique": "Gossip comedy sets the tone, then the club's tour hands the story to a quiet two-hander in the dark, then the finale runs as a long uninterrupted performance."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Louis's leg is hurt and hidden in episode 2",
+    "payoff": "He collapses after the curtain."
+   },
+   {
+    "setup": "The newspaper club wants a photo of Louis",
+    "payoff": "They are in the audience and in the wings during the finale."
+   },
+   {
+    "setup": "Legoshi cannot sort out his feelings",
+    "payoff": "He names the wish to see her again in the dark room."
+   },
+   {
+    "setup": "The club award for harmony between species",
+    "payoff": "It is undercut by the open resentment inside the club."
+   }
+  ],
+  "sound_and_music_notes": "The finale plays with a hush and then applause lines; the subtitle track shows no sung lyrics.",
+  "borrowable": [
+   "Let the stage performance be the climax of a drama about something else, so each beat in the show pays off backstage tension.",
+   "Use a public award as irony before a private confrontation.",
+   "End on the cost of success, not the success."
+  ],
+  "timing": {
+   "first_dialogue_s": 100.3,
+   "song_gaps": [],
+   "last_dialogue_s": 1279.2,
+   "n_lines": 322,
+   "lines_per_min": 16.4,
+   "longest_silence_s": 16.7,
+   "scene_count_est": 7,
+   "how_estimated": "Gap method. No gap over 60 s was found; first line is at 100 s and an on-screen title at about 90 s, so the opening song is inferred, not measured."
+  }
+ },
+ {
+  "series": "BNA: Brand New Animal",
+  "episode": 1,
+  "title": "Runaway Raccoon",
+  "year": 2020,
+  "genre_tags": [
+   "fantasy",
+   "action",
+   "social allegory",
+   "comedy-drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Brand%20New%20Animal%20%28BNA%29/Brand%20New%20Animal%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=BNA:_Brand_New_Animal",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 76,
+    "what_it_does": "About 76 s pass with no dialogue (only an on-screen bank/ATM text at the end of it); the sound of the opening is not in the subtitles, so what it shows is not confirmed. A news line then sets the demonstration against beastmen."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Bus and news announcements report an anti-beastman rally ten years after the Beastmen District was created, therefore the city is framed as a refuge under pressure.",
+    "A beastman girl, Michiru, runs toward Anima-City through a checkpoint patrolled by hunters, therefore she is rescued by a mink, Marie, who calls herself a volunteer and bills for it.",
+    "Marie smuggles her by boat with a rule (once ashore they do not know each other), but Michiru's first sight of the city is a silent harbour.",
+    "The quiet lifts into a street festival for the city's tenth anniversary; Michiru is dazzled and relieved to stop running."
+   ],
+   "midpoint_turn": "The festival is shown from many points of view (the mayor's speech, a weeping wolf in the crowd, a pickpocketing mink), so the tone swings from relief to comic mishap and then to a blast.",
+   "b_part": [
+    "Marie robs Michiru's wallet, therefore Michiru chases her through the crowd.",
+    "A pillar explodes during the chase, and the weeping wolf Shirou accuses Michiru of ruining the festival, but he learns it was a bomb with no scent.",
+    "Shirou tracks the bombers by their smell of humans and finds they are beastmen hired by humans, therefore he beats them without mercy.",
+    "He moves to tear off a deer bomber's antlers and a bomber grabs a child, but Shirou brushes the threat aside."
+   ],
+   "climax": "Michiru throws herself between the wolf and the hired beastmen and shouts that humans are not all alike, then that she is a human herself.",
+   "ending": "Shirou answers with a dry look at her tanuki ears and tail, one flat line on how she looks.",
+   "c_part": null,
+   "next_hook": "A girl with a beastman's body claims to have been human: is she lying or sick?"
+  },
+  "protagonist": {
+   "who": "Michiru Kagemori, a teenage girl who is now a tanuki beastman",
+   "want": "To reach a safe city where she can stop running and feel normal.",
+   "obstacle": "Hunters on the road, a thief, a bomb and a wolf who punishes first; her secret (she was human until recently) is hers alone.",
+   "how_the_want_is_shown": "She hands over all her money without bargaining, gapes at the festival lights, laughs that she need not run any more and then runs after a wallet she cannot afford to lose."
+  },
+  "world_rule_exposition": "A newcomer and a guide: Michiru asks obvious questions on the boat and Marie answers with a price; the rest is posters, a bus announcement, a TV news ticker and the mayor's festival speech, so the setting is taught in transit.",
+  "tone": {
+   "comedy_devices": [
+    "Marie's cheerful extortion",
+    "a running mink/weasel mix-up",
+    "a man weeping at every parade float",
+    "slapstick chase through the festival"
+   ],
+   "dark_or_horror_devices": [
+    "hunters firing on escapees",
+    "an unscented bomb",
+    "a beating and a threat of antler removal"
+   ],
+   "shift_technique": "The festival is staged as pure joy (crowds, weeping, cheers) so the bomb lands harder, and the mood then flips again when the hero starts to brutalise the hired bombers."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Marie says they are strangers once ashore",
+    "payoff": "Marie robs Michiru in the very next scene and acts surprised."
+   },
+   {
+    "setup": "The wolf Shirou weeps for joy at the festival",
+    "payoff": "Michiru recognises him at once as the crying man when he blames her for the bomb."
+   },
+   {
+    "setup": "The bomb had no smell, so even beastmen could not catch it",
+    "payoff": "Ep 3 turns on tracing bomb scent."
+   },
+   {
+    "setup": "A drug company (Sylvasta) is shown early",
+    "payoff": "It becomes the target of the bombings in ep 3."
+   }
+  ],
+  "sound_and_music_notes": "A 63 s speech-free stretch around 490 s may be the opening song or the festival entry; the subtitles do not say. The festival crowd and mayor are the main audio events.",
+  "borrowable": [
+   "Make the arrival scene silent and wide before showing a crowd, so the festival feels earned.",
+   "Hand the hero a guide who is also a swindler, so exposition and conflict share one scene.",
+   "Stage a joyous event first so the first attack on it feels like a violation."
+  ],
+  "timing": {
+   "first_dialogue_s": 76.5,
+   "song_gaps": [
+    {
+     "start_s": 490,
+     "length_s": 63
+    }
+   ],
+   "last_dialogue_s": 1310.4,
+   "n_lines": 201,
+   "lines_per_min": 10.3,
+   "longest_silence_s": 42.0,
+   "scene_count_est": 27,
+   "how_estimated": "Gap method outside songs; one 63 s gap at 490 s noted; the count is high because the episode has long speech-free stretches."
+  }
+ },
+ {
+  "series": "BNA: Brand New Animal",
+  "episode": 2,
+  "title": "Rabbit Town",
+  "year": 2020,
+  "genre_tags": [
+   "fantasy",
+   "social allegory",
+   "comedy-drama",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Brand%20New%20Animal%20%28BNA%29/Brand%20New%20Animal%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=BNA:_Brand_New_Animal",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 34,
+    "what_it_does": "A direct continuation of the last scene: Shirou checks Michiru's tail for stripes and she insists she is human; it hands off the cliffhanger rather than recapping it."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Shirou does not believe her and takes her to an office for a species test, therefore she is routed into the beastman welfare system.",
+    "The test shows she is a raccoon dog, but she says it began only a few days ago, therefore the staff treat her as a patient or a liar.",
+    "She loses her student ID and the staff ask what she can do for money and shelter, but she has none.",
+    "Marie turns up and sends her to Rabbit Town to get her wallet back, therefore the plot moves to a new setting."
+   ],
+   "midpoint_turn": "Michiru enters Rabbit Town (a slum of orphans run by an old woman, Grand Grandma) and the tone changes from bureaucratic comedy to a small community drama.",
+   "b_part": [
+    "Michiru teaches the orphans to read and write as the price of the wallet, therefore she bonds with them.",
+    "Grand Grandma is pressured by a gang over her debt and plans to sell the children, but Michiru overhears it.",
+    "Michiru and the children try to escape and are trapped, therefore Michiru's arm stretches long and she hauls them to safety.",
+    "Shirou arrives late and arrests Grand Grandma, therefore Michiru turns on him for waiting."
+   ],
+   "climax": "Michiru's arm grows and frees the children; then she confronts Shirou for watching instead of acting.",
+   "ending": "She tells him she can read and write, waves her student ID and demands to be recognised as human.",
+   "c_part": null,
+   "next_hook": "Her ID is real, so the question is raised: what exactly happened to her?"
+  },
+  "protagonist": {
+   "who": "Michiru Kagemori",
+   "want": "To get her wallet and ID back and prove she is human.",
+   "obstacle": "Nobody believes her, she has no ID, and she cannot control her new body.",
+   "how_the_want_is_shown": "She follows Marie's errand with no thought for the risk, teaches the children one letter at a time, and clutches the card as proof at the end."
+  },
+  "world_rule_exposition": "The marker test, a form to fill in and a welfare office explain how species are registered; the orphan lesson shows beastman literacy as a class issue without a speech.",
+  "tone": {
+   "comedy_devices": [
+    "a bureaucratic test scene played deadpan",
+    "the mink/weasel gag again",
+    "kids' mispronunciations in the writing lesson"
+   ],
+   "dark_or_horror_devices": [
+    "children about to be sold",
+    "a debt-collector gang",
+    "a tangled rescue with no weapon"
+   ],
+   "shift_technique": "The warm literacy lesson runs long enough for the audience to love the children before the sale turns up, so the shift is built from the lesson's own warmth."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Michiru's student ID lists her as human",
+    "payoff": "She uses it as proof at the end."
+   },
+   {
+    "setup": "She teaches kids to write names",
+    "payoff": "It becomes her bargaining chip and the bond that makes the rescue matter."
+   },
+   {
+    "setup": "The wallet theft from ep 1",
+    "payoff": "It is the reason she goes to Rabbit Town."
+   },
+   {
+    "setup": "Shirou will not act early",
+    "payoff": "Michiru confronts him about it in the last scene."
+   }
+  ],
+  "sound_and_music_notes": "Opening song sits at about 34-99 s; a closing-song gap is at about 1307-1368 s, and a second silent beat occurs around 760 s.",
+  "borrowable": [
+   "Open the second episode on the exact image the first ended on, then cut to the opening song.",
+   "Teach a skill in a scene so the audience loves the people who learn it.",
+   "Let a rescue prove the hero's secret ability at the moment she is panicking, not in a training scene."
+  ],
+  "timing": {
+   "first_dialogue_s": 3.9,
+   "song_gaps": [
+    {
+     "start_s": 34,
+     "length_s": 65
+    }
+   ],
+   "last_dialogue_s": 1307.2,
+   "n_lines": 333,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 32.2,
+   "scene_count_est": 14,
+   "how_estimated": "Gap method; song gaps found at 34 s (65 s) and 1307 s (61 s)."
+  }
+ },
+ {
+  "series": "BNA: Brand New Animal",
+  "episode": 3,
+  "title": "Rhino Melancholy",
+  "year": 2020,
+  "genre_tags": [
+   "fantasy",
+   "action",
+   "mystery",
+   "social allegory"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Brand%20New%20Animal%20%28BNA%29/Brand%20New%20Animal%2001-12.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=BNA:_Brand_New_Animal",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The first spoken line arrives at 80 s, after a long silent stretch with the student ID on screen; it looks like the opening song sits at the start, but this is inferred."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Michiru writes a letter home and chats to Shirou on the roof, therefore her voice sets the daily mood.",
+    "The mayor tells Shirou that bombers are hitting the Medi-Cen, therefore he is hired as a consultant.",
+    "Michiru hears that the centre has the best equipment, therefore she asks to come to be treated.",
+    "Shirou refuses and threatens her, but Michiru reveals her case to the mayor, who agrees to let her come."
+   ],
+   "midpoint_turn": "The investigation moves to the Medi-Cen, and we learn it is part of a human pharma firm that funds the city, so the bombs are not what they look like.",
+   "b_part": [
+    "A suspicious doctor and gang members try to slip in, therefore Michiru and Shirou chase them.",
+    "A bomb goes off anyway, therefore Shirou follows the trail to a blind spot in the scent evidence.",
+    "He deduces that two staff set the bombs to hide embezzlement, but needs proof.",
+    "One of them grabs Michiru as a hostage and demands money and a helicopter."
+   ],
+   "climax": "Shirou breaks the hostage hold and saves Michiru, beating a doctor who can turn invisible.",
+   "ending": "Sylvasta's scientists are told their research is finished and are invited to see the beastman home with their own eyes, which turns the scene toward ep 4.",
+   "c_part": null,
+   "next_hook": "The city and Sylvasta are still entangled."
+  },
+  "protagonist": {
+   "who": "Michiru Kagemori",
+   "want": "To find a cure so she can become human again.",
+   "obstacle": "The one place that could help her is a target for bombs, and Shirou is hostile to her plan.",
+   "how_the_want_is_shown": "She writes to her parents, begs for access, and then walks straight into the unsafe building anyway."
+  },
+  "world_rule_exposition": "Scent is the city's detective sense: the police trace a bomb by smell and Shirou notes where the smell is missing, so the clue is a gap in a rule the audience already knows from ep 1.",
+  "tone": {
+   "comedy_devices": [
+    "a hostile-roommate banter between Michiru and Shirou",
+    "a phone gag when she gets a mobile after a long time"
+   ],
+   "dark_or_horror_devices": [
+    "bombings of a hospital",
+    "a hostage with a deal for a helicopter"
+   ],
+   "shift_technique": "Banter scenes sit next to bomb scenes with only a cut; the humour stops dead when the hostage is taken."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ep 1: the bomb had no scent",
+    "payoff": "The clue that the bomb is fake or planted is a missing smell."
+   },
+   {
+    "setup": "Sylvasta is shown early",
+    "payoff": "Its own staff are the bombers."
+   },
+   {
+    "setup": "Michiru's arms stretch when she panics (ep 2)",
+    "payoff": "They fail her when the doctor seizes her."
+   },
+   {
+    "setup": "Shirou promises to protect beastmen",
+    "payoff": "He saves her while stating the promise again."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show no song gap; a 59 s silent tail at about 1310 s suggests the closing song.",
+  "borrowable": [
+   "Use a letter-home voice-over to open the episode in the hero's own voice.",
+   "Make the clue a missing sense rather than a found object.",
+   "Reverse the previous episode's ability at the key moment so the hero has to rely on a friend."
+  ],
+  "timing": {
+   "first_dialogue_s": 80.8,
+   "song_gaps": [],
+   "last_dialogue_s": 1309.7,
+   "n_lines": 327,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 39.1,
+   "scene_count_est": 13,
+   "how_estimated": "Gap method; no gap above 60 s in the dialogue track; the tail after 1310 s is 59 s."
+  }
+ },
+ {
+  "series": "Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder)",
+  "episode": 1,
+  "title": "Lights! Camera! Action!",
+  "year": 2017,
+  "genre_tags": [
+   "urban fantasy",
+   "action",
+   "comedy",
+   "ensemble"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kekkai%20Sensen%20%26%20Beyond/%5BMoozzi2%5D%20Kekkai%20Sensen%20%26%20Beyond%20%28TimingIssues%29%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Blood_Blockade_Battlefront_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 341,
+    "what_it_does": "A self-contained 5.5 minute mission before the title song: hero Leo, in a silly costume, is on a deadline while Libra faces a swarm of fast-growing monsters; it recaps the cast's powers and the show's mood for newcomers, then ends on a calm narration to his sister."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A mad scientist's creatures swarm and Leo is made to bait them, therefore the team has six hours to stop them.",
+    "The team's leader is called on to use his blood-battle technique, therefore the cold open turns from slapstick to a clean display of the team's skills.",
+    "The song plays; the episode proper begins on Leo's rare day off and a game release he has waited years for.",
+    "A call from a severed head (an American envoy kept alive in a box) lands in his window, therefore the day off is over."
+   ],
+   "midpoint_turn": "After the song Leo learns the head must reach a ceremony by 7 pm, so the clock changes from a monster countdown to a delivery deadline.",
+   "b_part": [
+    "Leo has lost his phone and cannot call for help, therefore he and the box-bound head must move on foot while Libra works out who took the envoy.",
+    "A decapitation-minded duke posts a reward, therefore street gangs and a mutual-aid society of hired killers hunt the box.",
+    "Leo is pushed, grabbed and nearly dropped, but a friend with fists clears the way and Leo is told to stop whining and run.",
+    "The deadline closes to the last 800 metres, therefore Libra charges in."
+   ],
+   "climax": "Libra bursts in at the last stretch and Klaus overpowers the envoy's aide, who had set the ambush, with a lance technique.",
+   "ending": "Leo is told his home is no longer safe and he can sleep at the office; a replacement phone is already ordered, so the day off is lost.",
+   "c_part": "A short coda: a voice-over about the Great Collapse three years ago and the next-episode title.",
+   "next_hook": "The next title card announces the phantom hospital."
+  },
+  "protagonist": {
+   "who": "Leonardo Watch, a young Libra member with all-seeing eyes",
+   "want": "To spend one ordinary day off in peace (play the long-awaited game, drink, rest) and send his sister her allowance.",
+   "obstacle": "Everyone needs the one pair of eyes he owns.",
+   "how_the_want_is_shown": "He stacks drinks and snacks in the fridge, sighs through each call, and is dragged away from the screen again and again."
+  },
+  "world_rule_exposition": "Narration by Leo in a letter to his sister states the city's rule (an alterworld fused with New York); a news-radio parody and a bounty poster show the economy; a head in a box is the explanation device: something absurd is accepted at once.",
+  "tone": {
+   "comedy_devices": [
+    "Leo's name-calling and nicknames",
+    "a head in a box",
+    "a game-release obsession",
+    "a radio parody that returns as a catchphrase"
+   ],
+   "dark_or_horror_devices": [
+    "a creature swarm with a six-hour lifespan",
+    "a bounty hunt for a decapitated envoy"
+   ],
+   "shift_technique": "Everything is played at the same breathless pace, with jokes inside the danger, so the same line can be a gag and a threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Leo plans a free day and a game",
+    "payoff": "The day goes to the delivery job."
+   },
+   {
+    "setup": "A creature swarm is introduced in the cold open",
+    "payoff": "Klaus's technique closes it and the song starts."
+   },
+   {
+    "setup": "The head must arrive by seven",
+    "payoff": "Libra cuts through the last 800 metres."
+   },
+   {
+    "setup": "A radio catchphrase is repeated several times",
+    "payoff": "It is the closing gag."
+   }
+  ],
+  "sound_and_music_notes": "The opening song is subtitled with an English translation at about 348-447 s, followed by a short sung insert (about 448-470 s) with its own ♪ lines; a radio jingle returns as a running gag.",
+  "borrowable": [
+   "Use a six-hour monster clock for the cold open and a 7 pm clock for the main plot, each as a visible countdown.",
+   "Let a letter-home voice-over frame the episode's opening and closing.",
+   "Let one absurd object (a head in a box) justify a fast chase."
+  ],
+  "timing": {
+   "first_dialogue_s": 10.9,
+   "song_gaps": [
+    {
+     "start_s": 341,
+     "length_s": 107
+    }
+   ],
+   "last_dialogue_s": 1441.8,
+   "n_lines": 338,
+   "lines_per_min": 15.3,
+   "longest_silence_s": 34.9,
+   "scene_count_est": 18,
+   "how_estimated": "OP lyric lines (348-447 s) were removed by hand; scene count is gaps over 8 s plus one."
+  }
+ },
+ {
+  "series": "Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder)",
+  "episode": 2,
+  "title": "A Phantom Hospital Ward Rises",
+  "year": 2017,
+  "genre_tags": [
+   "urban fantasy",
+   "action",
+   "medical drama",
+   "flashback"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kekkai%20Sensen%20%26%20Beyond/%5BMoozzi2%5D%20Kekkai%20Sensen%20%26%20Beyond%20%28TimingIssues%29%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Blood_Blockade_Battlefront_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 52,
+    "what_it_does": "An ER emergency: a medic shouts vitals over a wounded Zapp while the narrator states the city's premise; it opens in mid-crisis so the hospital setting is the first image."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Leo carries Zapp through a foggy street, therefore they find a hospital that was not there fifteen minutes ago.",
+    "A child doctor receives them, therefore Leo is stunned by her age and by the fully staffed ward.",
+    "Klaus and Steven recognise the building, therefore they begin telling the story of the Great Collapse and the day it appeared.",
+    "The flashback starts with a seventeen-hour mist and a patrol that finds a child alone."
+   ],
+   "midpoint_turn": "The hospital's director appears in the story and the team learns the building holds patients caught in the collapse who cannot be moved.",
+   "b_part": [
+    "The director describes 247 patients kept in cocoons, therefore the team learns they must keep them alive.",
+    "A hostile group arrives for the patients, therefore Klaus and Steven fight inside the ward.",
+    "The doctors keep working through the fight, therefore the staff are shown as the real heroes of the flashback.",
+    "Klaus locks the main attacker away with his prison technique, and the hospital is never found again."
+   ],
+   "climax": "Klaus uses his prison technique to stop the attacker and save the ward.",
+   "ending": "Zapp wakes up furious and alive, and the closing narration states three rules for living in the city.",
+   "c_part": "Voice-over of Leo's house rules and the next-episode title.",
+   "next_hook": "The next title announces a day of small errands."
+  },
+  "protagonist": {
+   "who": "Leonardo Watch (with Klaus telling the story)",
+   "want": "To save a dying friend, Zapp.",
+   "obstacle": "A hospital that no map shows and a story he did not live through.",
+   "how_the_want_is_shown": "He runs with Zapp on his back and keeps demanding a doctor."
+  },
+  "world_rule_exposition": "The Great Collapse is taught by two characters telling a flashback while the ward is in front of Leo: story as exposition, with the present-day hospital as the picture.",
+  "tone": {
+   "comedy_devices": [
+    "a child-doctor reversal",
+    "Zapp's complaints from a stretcher",
+    "a doctor's dry understatement"
+   ],
+   "dark_or_horror_devices": [
+    "a hospital of people in cocoons",
+    "a fog that eats the city"
+   ],
+   "shift_technique": "The present-day frame is bright and talky, and the flashback is slower, darker and more silent."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A hospital appears where none stood",
+    "payoff": "Its history explains it."
+   },
+   {
+    "setup": "Leo carries an injured Zapp",
+    "payoff": "Zapp is healed at the end."
+   },
+   {
+    "setup": "A child doctor in charge",
+    "payoff": "She is the director of the ward in the flashback."
+   },
+   {
+    "setup": "Klaus's eternal prison technique",
+    "payoff": "It is used on the final attacker."
+   }
+  ],
+  "sound_and_music_notes": "Opening song lyrics occupy about 53-146 s, and the ending song about 1307-1411 s; after it a short coda and a title card.",
+  "borrowable": [
+   "Start at the emergency, not at the explanation.",
+   "Tell the world history as a flashback with the hero as the listener.",
+   "End a long flashback with a one-sentence present-day twist."
+  ],
+  "timing": {
+   "first_dialogue_s": 2.2,
+   "song_gaps": [
+    {
+     "start_s": 52,
+     "length_s": 94
+    },
+    {
+     "start_s": 1307,
+     "length_s": 105
+    }
+   ],
+   "last_dialogue_s": 1439.0,
+   "n_lines": 295,
+   "lines_per_min": 14.3,
+   "longest_silence_s": 54.4,
+   "scene_count_est": 18,
+   "how_estimated": "Opening lyrics removed by hand (53-146 s); ending gap found at 1307 s."
+  }
+ },
+ {
+  "series": "Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder)",
+  "episode": 3,
+  "title": "Day In Day Out",
+  "year": 2017,
+  "genre_tags": [
+   "urban fantasy",
+   "slice of life",
+   "action",
+   "ensemble comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kekkai%20Sensen%20%26%20Beyond/%5BMoozzi2%5D%20Kekkai%20Sensen%20%26%20Beyond%20%28TimingIssues%29%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&titles=List_of_Blood_Blockade_Battlefront_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 88,
+    "what_it_does": "A dream-like dramatic scene (a call for help from a sister, a choice and an offer of self-sacrifice) is cut to a loudspeaker announcing a giant monster, then a voice-over states the Libra premise; it is mood first, gag second."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A giant Count walks through the city, therefore tourists gawk and the story sets up an ordinary day.",
+    "Leo is cheated of the money meant for his sister, therefore he sets out to get it back.",
+    "Zapp's friend loses a cat, therefore Zapp is made to look for it with a bodily forfeit.",
+    "Steven prepares a house party, therefore guests with their own agenda are invited."
+   ],
+   "midpoint_turn": "After the song the three storylines (Leo, Zapp, Steven) all pick up pace on the same day.",
+   "b_part": [
+    "Leo faces the thugs and is stopped, so he uses his eyes only a little.",
+    "Zapp chases the cat and its owner's addiction story.",
+    "At the party the guests are not what they seem.",
+    "Steven calmly handles the intruders."
+   ],
+   "climax": "At the party the host drops the polite act and beats a monster who wanted his blood.",
+   "ending": "A quiet voice-over about regret and women, and the next title.",
+   "c_part": "Short voice-over and title card.",
+   "next_hook": "Title of the next mission."
+  },
+  "protagonist": {
+   "who": "Leonardo Watch (an ensemble lead with Zapp and Steven)",
+   "want": "To recover his sister's allowance without using his powers selfishly.",
+   "obstacle": "His own scruples and the thugs.",
+   "how_the_want_is_shown": "He pleads and bargains with thugs, then reluctantly uses his eyes."
+  },
+  "world_rule_exposition": "Everyday errands show how monsters live: a giant on parade, a cat addiction, a house party with unusual guests.",
+  "tone": {
+   "comedy_devices": [
+    "running gags about cats",
+    "host being too polite",
+    "a lot of cross-talk"
+   ],
+   "dark_or_horror_devices": [
+    "a poisoned party",
+    "a monster who wants blood"
+   ],
+   "shift_technique": "The same polite voice delivers both the joke and the threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A giant Count is on the move",
+    "payoff": "He is the day's background gag."
+   },
+   {
+    "setup": "Leo's lost allowance",
+    "payoff": "He wins it back."
+   },
+   {
+    "setup": "A party invitation",
+    "payoff": "The guests are the threat."
+   },
+   {
+    "setup": "Zapp's cat quest",
+    "payoff": "Resolved with an absurd twist."
+   }
+  ],
+  "sound_and_music_notes": "Opening lyrics fill about 90-188 s; the closing song gap is at about 1332-1426 s.",
+  "borrowable": [
+   "Tell an episode as three parallel errands that converge at one party.",
+   "Open with a loudspeaker announcement as a gag and a premise statement.",
+   "Use the host's politeness as the villain's trap."
+  ],
+  "timing": {
+   "first_dialogue_s": 2.6,
+   "song_gaps": [
+    {
+     "start_s": 90,
+     "length_s": 99
+    },
+    {
+     "start_s": 1332,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1441.6,
+   "n_lines": 317,
+   "lines_per_min": 15.3,
+   "longest_silence_s": 39.7,
+   "scene_count_est": 16,
+   "how_estimated": "Opening lyrics removed by hand (88-188 s); ending gap at 1332 s.  The beats are thinner than other cards because this is an anthology-style episode."
+  }
+ },
+ {
+  "series": "Blood Lad",
+  "episode": 1,
+  "title": "Title not confirmed (animated title card ends in the words 'turned into bones')",
+  "year": 2013,
+  "genre_tags": [
+   "supernatural comedy",
+   "otaku comedy",
+   "action",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Blood%20Lad/Blood%20Lad%2001-10.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Blood_Lad",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "Staz, a vampire boss, narrates what vampires are supposed to be (cloaks, blood, nights), then shows himself as a gamer in a messy bedroom; the gap between the title monster and the real man is the joke and the premise."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Staz is stuck in a game password puzzle in his mansion, therefore his minions interrupt to say a human girl has been seen in the territory.",
+    "The territory has a rule about trespassing outsiders, but he insists on seeing her in person, therefore Fuyumi is brought in.",
+    "Staz is overjoyed by an actual Japanese girl and shows off his collection, therefore the two bond over manga and music.",
+    "An enemy demon moves on his territory to challenge the boss, therefore Staz goes out to meet him."
+   ],
+   "midpoint_turn": "After the opening song the street scenes reveal that the boss's head is the prize in the territory's rules and that a rival is coming.",
+   "b_part": [
+    "A ghost-like Fuyumi is found, killed by a carnivorous plant, therefore Staz takes the blame and vows to bring her back.",
+    "He learns humans who die in the demon world turn into ghosts and fade, therefore a clock starts.",
+    "His minions argue about whether it can be done, so the search for a resurrection method begins.",
+    "They find the black curtain between worlds, therefore Staz decides to go to the human world with her."
+   ],
+   "climax": "Staz swears to resurrect Fuyumi and settles on a trip to the human world, with a minion that can copy people coming along.",
+   "ending": "A comic wrap: a party the heroine does not follow and a dried school uniform the next day, as the last image before the ending song.",
+   "c_part": "After the ending song there is a short coda of about 20 s (Fuyumi's request and the song title).",
+   "next_hook": "They are about to cross into the human world."
+  },
+  "protagonist": {
+   "who": "Staz, a vampire boss who is really an otaku",
+   "want": "To keep the first human fan of his hobbies as a friend and protect her.",
+   "obstacle": "Demon rules, rivals and the fact that humans do not survive in his world.",
+   "how_the_want_is_shown": "He cheers for her arrival, shows her his game collection, ignores duties to look after her and finally promises to bring her back."
+  },
+  "world_rule_exposition": "A rule-reciting minion (the territory's rule about trespassers), a boss speaking about the head-is-the-crown rule while smugly alone, and a ghost-girl drinking blood as a visible rule; each is delivered as a line followed by a visual proof.",
+  "tone": {
+   "comedy_devices": [
+    "the otaku boss versus the dark vampire image",
+    "rapid minion chatter",
+    "meta jokes about games and manga",
+    "size and costume gags"
+   ],
+   "dark_or_horror_devices": [
+    "a girl killed by a plant",
+    "a ghost fading away",
+    "territory fights"
+   ],
+   "shift_technique": "Fast comic chatter is cut by one sharp death beat, then the comedy resumes at the same speed but with a clock (she is fading)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Staz does not bite Fuyumi when she arrives",
+    "payoff": "He must give her his blood so she does not fade."
+   },
+   {
+    "setup": "The territory rule says outsiders are punished",
+    "payoff": "It is why the plant kills her."
+   },
+   {
+    "setup": "Staz's gamer cover story",
+    "payoff": "It lets him seem harmless to a human and to us."
+   },
+   {
+    "setup": "His familiar changes shape to be like people it admires",
+    "payoff": "It becomes a cover for the human trip."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at about 105-204 s (99 s) and ending song at about 1359-1453 s (94 s); the title text is animated at about 198 s; a short coda follows.",
+  "borrowable": [
+   "Open on the genre's cliche (the dark vampire) and undercut it within a minute.",
+   "Kill the heroine early so the whole series gets a goal and a clock.",
+   "Put the hero's soft spot (his hobby) in the same room as the villainous rules."
+  ],
+  "timing": {
+   "first_dialogue_s": 5.1,
+   "song_gaps": [
+    {
+     "start_s": 105,
+     "length_s": 99
+    },
+    {
+     "start_s": 1359,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1472.8,
+   "n_lines": 443,
+   "lines_per_min": 20.9,
+   "longest_silence_s": 18.0,
+   "scene_count_est": 12,
+   "how_estimated": "Only the main and italic dialogue styles were counted; the opening and ending song gaps were found by silence. Scene count is estimated by reading the topic shifts in the lines (about 12), not by the gap method."
+  }
+ },
+ {
+  "series": "Blood Lad",
+  "episode": 2,
+  "title": "Title not confirmed (no episode title found in the subtitle file)",
+  "year": 2013,
+  "genre_tags": [
+   "supernatural comedy",
+   "otaku comedy",
+   "action",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Blood%20Lad/Blood%20Lad%2001-10.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Blood_Lad",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 37,
+    "what_it_does": "The pair cross the Black Curtain; Staz is thrilled about the human world and Fuyumi reminds him of his promise; the cold open is a short hand-off from the last cliffhanger."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Staz arrives in the human world and Fuyumi takes him to her home, therefore a clean room and a family mean she is not welcome.",
+    "Fuyumi sees that someone is already living her life, therefore Staz learns the human world has filled in for her.",
+    "Staz meets sunlight for the first time and is weak, therefore Fuyumi has to look after the boss.",
+    "They are told a demon cannot stay long in the human world."
+   ],
+   "midpoint_turn": "The pair split goals: Staz wants to use the time to see Tokyo (Akihabara), while Fuyumi learns she must not be seen.",
+   "b_part": [
+    "The treasure hunter Bell takes them to a shop where information is sold, therefore they hear that the portal can be opened only by one person.",
+    "Bell asks for a fee of thirty million, therefore the pair must do a job.",
+    "They are sent to a basement to retrieve an item, but the store owner defends it with violence and a fight starts.",
+    "Staz wins by a punch and an item swap, therefore Bell tests him."
+   ],
+   "climax": "Staz is attacked in the basement and wins with a punch that a guard of 'filthy underwear' deserved, with comic fanfare.",
+   "ending": "A search for the Book of Resurrection ends in no result, and the name Wolf comes up: Staz's childhood friend and rival.",
+   "c_part": "After the ending song there is a short coda and next-episode preview.",
+   "next_hook": "A werewolf boy named Wolf is introduced as the next problem."
+  },
+  "protagonist": {
+   "who": "Staz",
+   "want": "To get Fuyumi back to life and see the human world.",
+   "obstacle": "He weakens in the sun and demons cannot stay long in the human world.",
+   "how_the_want_is_shown": "He rides the train with delight and loses his dignity at every new thing."
+  },
+  "world_rule_exposition": "The rule 'demons fade in the human world' is stated by the girl and then shown by Staz sweating in sunlight; the portal's ownership is explained by Bell while she sells the information.",
+  "tone": {
+   "comedy_devices": [
+    "fish-out-of-water jokes in a train",
+    "an underwear-shop guardian",
+    "fast comic chatter"
+   ],
+   "dark_or_horror_devices": [
+    "a replaced identity",
+    "a fading body"
+   ],
+   "shift_technique": "The tone goes from tourist farce to a quiet family beat when Fuyumi sees her replacement, then back to farce."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Fuyumi must drink Staz's blood to avoid fading (per the plot summary)",
+    "payoff": "It becomes a standing need through the trip."
+   },
+   {
+    "setup": "Bell's portal ability was stolen",
+    "payoff": "That is her fee and the reason for her mission."
+   },
+   {
+    "setup": "Staz's sunlight weakness",
+    "payoff": "It keeps the trip short."
+   },
+   {
+    "setup": "A werewolf boy named Wolf is mentioned",
+    "payoff": "He appears as the next episode's rival."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at about 37-134 s; a title card at about 133 s; ending song at about 1351-1441 s; a preview with a character voice follows.",
+  "borrowable": [
+   "Start the second episode already in the new location to skip travel.",
+   "Teach a world rule through a physical gag (a vampire in sunlight).",
+   "Put the next villain's name in the last 30 seconds."
+  ],
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [
+    {
+     "start_s": 37,
+     "length_s": 97
+    },
+    {
+     "start_s": 1351,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1473.3,
+   "n_lines": 406,
+   "lines_per_min": 19.0,
+   "longest_silence_s": 19.3,
+   "scene_count_est": 12,
+   "how_estimated": "Song gaps found by silence; scene count is estimated from topic shifts (about 12)."
+  }
+ },
+ {
+  "series": "Blood Lad",
+  "episode": 3,
+  "title": "Title not confirmed (no episode title found in the subtitle file)",
+  "year": 2013,
+  "genre_tags": [
+   "supernatural comedy",
+   "otaku comedy",
+   "action",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Blood%20Lad/Blood%20Lad%2001-10.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Blood_Lad",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 40,
+    "what_it_does": "A rival boss's men announce a takeover in the name of King Wolf, a short comic and menacing flash before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Staz is away and his minions are bored, therefore Wolf's men take his territory.",
+    "Staz hears about it, therefore he and Fuyumi must go to the West Demon World by carriage.",
+    "The trip is full of fan service and quibbles, therefore Fuyumi is given a role in the trip.",
+    "Wolf makes a deal: the Book of Human Resurrection for Fuyumi."
+   ],
+   "midpoint_turn": "Staz and Wolf agree to settle the Book question with a bet and a contest, so the negotiation becomes a duel.",
+   "b_part": [
+    "Staz demands the Book from his friend Wolf, who offers a trade involving the girl, therefore the two settle it with a bet and a contest.",
+    "A woman acting as the travel judge has turned a bowling match into a boxing match, therefore the two bosses fight in costume.",
+    "Staz keeps winning exchanges because he heals, but Wolf works out the trick and a lost tooth turns the fight.",
+    "The judge declares both men losers and ends the match."
+   ],
+   "climax": "The judge declares both bosses losers, then reveals she was the one who told each of them a different story, so they were played.",
+   "ending": "She gives away the Book of Human Resurrection free; its text reads like a root-vegetable recipe and is in fact a code that nobody present can decode without its author.",
+   "c_part": "After the ending song there is a short coda and preview.",
+   "next_hook": "The book needs its author or a decoder."
+  },
+  "protagonist": {
+   "who": "Staz",
+   "want": "To get the Book that can restore Fuyumi.",
+   "obstacle": "Wolf wants Fuyumi and the Book is not what it seems.",
+   "how_the_want_is_shown": "He refuses the deal for Fuyumi, fights, and asks everyone who might have the book."
+  },
+  "world_rule_exposition": "The demon world's boss rules (a boss is whoever holds the title, challengers fight in a ring) are taught through a bet and a ring match rather than a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "the recipe reveal",
+    "costume humiliation",
+    "over-the-top boss poses"
+   ],
+   "dark_or_horror_devices": [
+    "tooth-pulling fight",
+    "a threatened sale of a girl"
+   ],
+   "shift_technique": "A serious bargaining scene flips to a comic contest, then back to seriousness for the final choice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The Book is mentioned in ep 2",
+    "payoff": "It reads like a recipe and is in fact a cipher."
+   },
+   {
+    "setup": "Wolf's men announce a takeover",
+    "payoff": "The duel and the judge's twist answer it."
+   },
+   {
+    "setup": "Fuyumi is offered as a trade",
+    "payoff": "The deal is dropped when the judge ends the match."
+   },
+   {
+    "setup": "Staz's healing power",
+    "payoff": "It is how he wins and how Wolf gets hurt."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at about 44-144 s; ending song at about 1336-1431 s; a short coda follows.",
+  "borrowable": [
+   "Pay off a long quest object with a comic anti-climax (a recipe-like text) that also sets the next hook.",
+   "Turn a negotiation into a sport so the stakes stay light.",
+   "Open on a threat announcement, not a recap."
+  ],
+  "timing": {
+   "first_dialogue_s": 3.7,
+   "song_gaps": [
+    {
+     "start_s": 44,
+     "length_s": 100
+    },
+    {
+     "start_s": 1336,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1458.7,
+   "n_lines": 386,
+   "lines_per_min": 18.4,
+   "longest_silence_s": 12.1,
+   "scene_count_est": 10,
+   "how_estimated": "Song gaps found by silence; scene count estimated from topic shifts (about 10). Beats are less certain than the other cards because no synopsis for the episode was readable."
+  }
+ }
+]

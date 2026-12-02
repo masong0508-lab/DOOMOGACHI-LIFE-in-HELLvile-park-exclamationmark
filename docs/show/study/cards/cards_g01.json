@@ -1,0 +1,1295 @@
+[
+ {
+  "series": "Squid Girl (Shinryaku! Ika Musume)",
+  "episode": 1,
+  "title": "Aren't You Going to Invade? / Aren't You My Fellow Squid? / Aren't I the Squiddiest? (three segments)",
+  "year": 2010,
+  "genre_tags": [
+   "Squid Girl",
+   "comedy",
+   "slice of life",
+   "fantasy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinryaku!%20Ika%20Musume/%5BCoalgirls%5D%20Shinryaku!%20Ika%20Musume.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Squid_Girl_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 23,
+    "what_it_does": "A 23 s grim-voiced declaration of revenge on the polluted-sea surface world states the whole premise and promise (an invasion) before any joke lands; the next scene then shows how little anyone cares."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Squid Girl storms a beach diner and announces the invasion of the surface, but the customers and staff read a tiny girl in a hat as a cosplayer, so nobody is afraid.",
+    "She pleads her case at the counter and is mistaken for a waitress, therefore she is swept into taking orders by reflex while still insisting she is a conqueror.",
+    "Eiko, the manager, asks plain practical questions about how she would subdue billions of people, but Squid Girl has no real plan, so her confidence collapses into guesses.",
+    "Squid Girl swats at a mosquito with a tentacle and wrecks a wall of the shop, therefore Eiko puts her to work to pay the damage."
+   ],
+   "midpoint_turn": "Around the eyecatch the invader becomes an indentured worker: the broken wall converts her grand plan into a debt and a job, and the diner becomes the permanent set (estimated position, subtitles cannot show the eyecatch).",
+   "b_part": [
+    "Takeru, Eiko's little brother, treats her as a fellow squid-person and pretends to be one, therefore Squid Girl gets the first underling she always wanted.",
+    "Takeru plays along with squid games and calls her boss, but the family keeps treating her as a child, so her status stays a joke.",
+    "On a rainy slow day the shop is nearly empty, therefore Squid Girl sees her chance to take over and ensnares Eiko and Takeru with her tentacles.",
+    "Chizuru, the calm eldest sister, steps in smiling and overpowers her, so the take-over fails at once."
+   ],
+   "climax": "Chizuru turns Squid Girl's own body against her: the punishment is to make dishes with her own ink.",
+   "ending": "Squid-ink spaghetti becomes a hit with the beach crowd, so Squid Girl is ordered to squeeze out ink again and again; the last story image is the invader worn out and serving the people she wanted to rule.",
+   "c_part": "After the ending song a short in-character tag has Squid Girl introduce herself again and read out the puns that are the next episode's three segment titles.",
+   "next_hook": "The tag ends on the next episode's segment titles (celebration, play), a teaser pun rather than a cliffhanger."
+  },
+  "protagonist": {
+   "who": "Squid Girl, a small sea creature in human form",
+   "want": "To be feared and to subdue the human race, as revenge for the sea's pollution.",
+   "obstacle": "Nobody takes a small girl seriously, her plan has no content, and she now owes the shop for a broken wall.",
+   "how_the_want_is_shown": "She declares it aloud at every chance and acts it out with tentacle grabs, poses and threats, which the others answer with ordinary chores."
+  },
+  "world_rule_exposition": "The avant states the grievance once; after that the world's rule (a creature of the sea, tentacles, ink) is taught by gags: Eiko asks a deadpan practical question, Squid Girl answers with a wrong guess, and the tentacle wall-smash and the ink spaghetti show her powers by action, never by a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "squid puns as verbal tic",
+    "small stature against a huge stated goal",
+    "straight-man reply that deflates each threat",
+    "rule-of-three tentacle slapstick",
+    "status reversal from conqueror to waitress"
+   ],
+   "dark_or_horror_devices": [
+    "revenge-of-the-ocean motive stated gravely in the avant",
+    "Chizuru's calm menace as a looming figure",
+    "tentacle restraint and 'squid abuse' complaints played as mock horror"
+   ],
+   "shift_technique": "A grave, ominous declaration is followed by an immediate deadpan reaction shot, so the dark premise becomes the setup of a joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The avant promises a full invasion of the surface.",
+    "payoff": "The episode ends with her squeezing ink for the crowd, a comic reversal of the promise."
+   },
+   {
+    "setup": "A tentacle swat at a mosquito breaks the wall.",
+    "payoff": "The damage bill puts her to work and fixes her in the diner for the whole series."
+   },
+   {
+    "setup": "Takeru happily plays her underling.",
+    "payoff": "Her take-over attempt on the rainy day ends with Takeru tied up beside Eiko, then Chizuru reverses it."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the avant (0-23 s), the opening song (about 23-111 s), the ending song (1330-1409 s) and a spoken tag after it; I only have text, so I cannot report where music stops or any audio gag.",
+  "timing": {
+   "first_dialogue_s": 8.2,
+   "song_gaps": [
+    {
+     "start_s": 23,
+     "length_s": 88
+    },
+    {
+     "start_s": 1330,
+     "length_s": 79
+    }
+   ],
+   "last_dialogue_s": 1433.2,
+   "n_lines": 364,
+   "lines_per_min": 17.4,
+   "longest_silence_s": 23.3,
+   "scene_count_est": 26,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Put the premise in a 20-second avant told seriously, then spend the episode showing why it cannot work.",
+   "Make the protagonist's mistake cost her something small and permanent (a wall, a debt) so the world rule is a consequence, not exposition.",
+   "End on a comic reversal of the avant's promise, with a tag that re-introduces the lead and the next titles."
+  ]
+ },
+ {
+  "series": "Squid Girl (Shinryaku! Ika Musume)",
+  "episode": 2,
+  "title": "Aren't You My Companion? / Won't You Celebrate? / Won't You Come and Play? (three segments)",
+  "year": 2010,
+  "genre_tags": [
+   "Squid Girl",
+   "comedy",
+   "slice of life",
+   "fantasy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinryaku!%20Ika%20Musume/%5BCoalgirls%5D%20Shinryaku!%20Ika%20Musume.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Squid_Girl_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song starts within the first second."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Squid Girl meets lifeguard Goro Arashiyama and expects a guardian of the sea, but he is a nervous human who fears Chizuru, so she is disappointed and tests him.",
+    "Goro's job turns out to be reading tides and watching swimmers, but Squid Girl looks down on it, therefore she tries to keep him from his usual rescue.",
+    "A little girl is caught in a riptide and Goro is held back by Squid Girl, but she then saves the child herself, so her pride is beaten by her kindness.",
+    "The child thanks her, but she insists she did not do it for the child, so the scene ends on a tsundere denial."
+   ],
+   "midpoint_turn": "Midway the child's gratitude is followed by a birthday party seen on the beach, which gives Squid Girl a new want, a party of her own (estimated eyecatch position).",
+   "b_part": [
+    "Squid Girl demands a birthday, therefore Eiko and Chizuru set up a 'hatch party' with candles for every year and a squid-ink cake.",
+    "Her real age comes up and is dodged, and the party ends with sparklers and fireworks, so a want is granted in a way that fits her.",
+    "Eiko's friend Sanae enters, a dog-walking admirer with a creepy fondness for Squid Girl, therefore Sanae lures her into a cosplay photo session.",
+    "Squid Girl is soon cornered by the camera and flees, so the 'hunter becomes the hunted' gag reverses her usual role."
+   ],
+   "climax": "Squid Girl's fear-the-human posture breaks: the one who always threatens is the one chased and dressed up by Sanae.",
+   "ending": "The cosplay shoot ends with Squid Girl pinned between Sanae and the camera, a joke on being ruled instead of ruling; the last scene closes on the group still treating her as one of the family.",
+   "c_part": "After the ending song a short tag lists the next episode's titles with Squid Girl's own puns.",
+   "next_hook": "Titles of the next episode (fear, natural enemy, a new recruit) are teased as puns."
+  },
+  "protagonist": {
+   "who": "Squid Girl",
+   "want": "To be treated as the sea's authority, then to have a birthday party of her own.",
+   "obstacle": "Humans keep helping her, loving her or pitying her instead of fearing her.",
+   "how_the_want_is_shown": "She picks fights over rank (guardian of the sea), then asks aloud for a party the moment she sees one."
+  },
+  "world_rule_exposition": "Rules are taught by contrast: Goro is a human who knows the sea better in practice than she does, and the hatch party shows her biology (ink, age) through a prop, the cake.",
+  "tone": {
+   "comedy_devices": [
+    "tsundere denial after a good deed",
+    "cake and candle prop gag about her age",
+    "admirer who reverses the predator-prey roles",
+    "escalating cosplay requests"
+   ],
+   "dark_or_horror_devices": [
+    "Sanae's obsessive staring as mock-stalker horror",
+    "riptide rescue played with real peril"
+   ],
+   "shift_technique": "A real danger scene (the riptide) is played straight, then cut to Squid Girl's embarrassed denial."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Goro is introduced as a guardian of the sea.",
+    "payoff": "She ends up the true rescuer of the child, which undercuts her own contempt for him."
+   },
+   {
+    "setup": "She sees a human birthday and wants one.",
+    "payoff": "The hatch party gives it to her in her own terms, squid-ink cake included."
+   },
+   {
+    "setup": "Sanae shows up early as a quiet admirer.",
+    "payoff": "Her cosplay request becomes the final chase."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song at about 1-89 s and the ending song at 1330-1409 s; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 97.7,
+   "song_gaps": [
+    {
+     "start_s": 1,
+     "length_s": 88
+    },
+    {
+     "start_s": 1330,
+     "length_s": 79
+    }
+   ],
+   "last_dialogue_s": 1433.7,
+   "n_lines": 353,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 27.9,
+   "scene_count_est": 27,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Give the lead a new want from something she watches another character get (the party), then grant it in a twisted form.",
+   "Play the one real danger scene (rescue) straight, then let pride cut the relief with a denial.",
+   "Reverse the lead's usual role (hunter becomes hunted) in the last segment."
+  ]
+ },
+ {
+  "series": "Squid Girl (Shinryaku! Ika Musume)",
+  "episode": 3,
+  "title": "Aren't You Scared? / Aren't You My Natural Enemy? / Aren't You New? (three segments)",
+  "year": 2010,
+  "genre_tags": [
+   "Squid Girl",
+   "comedy",
+   "slice of life",
+   "fantasy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shinryaku!%20Ika%20Musume/%5BCoalgirls%5D%20Shinryaku!%20Ika%20Musume.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Squid_Girl_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song begins immediately and is the longest of the three episodes (about 114 s)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The group takes Squid Girl, who has never heard of ghosts, on a test of courage at the cemetery, but she waves it off because sharks and orcas are scarier.",
+    "She marches ahead as bodyguard, therefore her bioluminescence lights up on the dark path.",
+    "The others see a glowing shape and run, so Squid Girl scares them without trying.",
+    "She is left alone and lost, but finds that being feared is what she wanted all along."
+   ],
+   "midpoint_turn": "At the shift to the next segment, inflatable orcas and sharks appear on the beach, and the same creature who scared everyone becomes the one who screams (estimated position).",
+   "b_part": [
+    "Squid Girl freaks out at the floats (natural predators), therefore Takeru calms her and the roles flip.",
+    "Takeru nearly drowns, so he asks Goro to teach him to swim, and Squid Girl tries to upstage the lesson with squid methods unusable for humans.",
+    "Nagisa Saito, a surfer girl, joins the shop and is scared of Squid Girl, therefore Squid Girl is delighted to finally be feared.",
+    "The others do not understand why Nagisa fears her, so Nagisa grows confused about who is dangerous."
+   ],
+   "climax": "Squid Girl keeps feeding Nagisa's fear while the others explain it away, so the want (to be feared) is finally met by the one person who does not know the rule that she is harmless.",
+   "ending": "The last scene closes on the shop talking over a plan to cure the lead's fear of the floats, with Nagisa watching in confusion (estimated from the closing subtitles).",
+   "c_part": "After the ending song a short tag recaps with Squid Girl's catchphrase and a note to do the homework before watching the next episode.",
+   "next_hook": "A recap tag, not a story cliffhanger."
+  },
+  "protagonist": {
+   "who": "Squid Girl",
+   "want": "To be feared, and to be the best at the sea.",
+   "obstacle": "Her real fears (orcas, sharks) and the humans' habit of finding her cute.",
+   "how_the_want_is_shown": "She boasts, glows on purpose to scare, then runs in terror from a float."
+  },
+  "world_rule_exposition": "The rule that squid are prey for orcas and sharks is taught by a visual gag (inflatable orcas on a beach), not by dialogue; her glow is shown by action in a dark cemetery.",
+  "tone": {
+   "comedy_devices": [
+    "fear reversal: the scarer becomes the scared",
+    "visible biology as a prop (glow, floats)",
+    "humans failing to give her the fear she wants",
+    "teacher/student mismatch in the swim lesson"
+   ],
+   "dark_or_horror_devices": [
+    "cemetery test of courage with ghost-story setup",
+    "near-drowning of a child (played briefly)"
+   ],
+   "shift_technique": "Horror staging (dark path, a glowing figure) is chosen to scare the cast, then recast as a joke the moment the audience sees it is the lead."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ghost-story setup in the cemetery.",
+    "payoff": "The ghost turns out to be the lead's own glow."
+   },
+   {
+    "setup": "Squid Girl brags orcas are no threat.",
+    "payoff": "An inflatable orca makes her scream."
+   },
+   {
+    "setup": "Squid Girl hates being treated as harmless.",
+    "payoff": "Nagisa's fear is the first she ever gets, and she takes it gladly."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song at about 1-115 s and the ending song at 1330-1409 s; no audio data.",
+  "timing": {
+   "first_dialogue_s": 117.7,
+   "song_gaps": [
+    {
+     "start_s": 1,
+     "length_s": 114
+    },
+    {
+     "start_s": 1330,
+     "length_s": 79
+    }
+   ],
+   "last_dialogue_s": 1434.5,
+   "n_lines": 403,
+   "lines_per_min": 19.5,
+   "longest_silence_s": 9.1,
+   "scene_count_est": 26,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Stage a standard horror situation, then reveal the monster is the lead.",
+   "Teach a creature's weakness with a prop that is funny to look at.",
+   "Give the lead a want that is met in the wrong way by a third party."
+  ]
+ },
+ {
+  "series": "Azumanga Daioh",
+  "episode": 1,
+  "title": "Child High School Student / She's a Prodigy / Scary Maybe? / Wildcat Tomo-chan! / The Osakan Gal (five chapters)",
+  "year": 2002,
+  "genre_tags": [
+   "Azumanga Daioh",
+   "comedy",
+   "slice of life",
+   "school",
+   "4-koma adaptation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Azumanga%20Daiou/%5BKAA%5D_Azumanga_Daioh.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Azumanga_Daioh_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song starts at once and runs about 90-100 s; first dialogue about 95-102 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Yukari's bike breaks down on the first day and she is late, therefore she steals a male student's bike and rides to school.",
+    "She arrives and writes her name on the board in a big gesture, but she is introduced as an English teacher with a 'technically' tag, so the class judges her on sight.",
+    "Chiyo is introduced as a ten-year-old prodigy who makes her own lunch and stuffed toys, therefore the class gathers around her and compliments her.",
+    "Sakaki's chapter begins with a career questionnaire in which she dreams of something cute (flowers, stuffed toys), but everyone thinks she is scary, so her image and her heart clash."
+   ],
+   "midpoint_turn": "No single midpoint: chapter 3 (Sakaki) begins a second half that swaps the teacher's farce for a student's quiet sad joke; the break around the eyecatch is a chapter change.",
+   "b_part": [
+    "Sakaki is bitten by a stray cat twice, therefore she gives up on her wish to pet cats.",
+    "Tomo challenges Chiyo at academics and Sakaki at athletics, but loses both, so the chapter ends on Sakaki's win.",
+    "Osaka transfers in and is nicknamed after her hometown, but she is nothing like the stereotypes, therefore the class's guess is wrong again and again.",
+    "Osaka's chapter ends on how the nickname stuck."
+   ],
+   "climax": "Tomo's challenge to Sakaki ends with Sakaki winning without trying; the chapter's joke is the gap between Tomo's effort and the result.",
+   "ending": "The last story image is Osaka explaining how her nickname was fixed before she knew it, a slow, deadpan button before the ending song.",
+   "c_part": "After the ending song a short preview of the next episode, spoken in character voices with a little riddle exchange.",
+   "next_hook": "A character-voice preview; not a cliffhanger."
+  },
+  "protagonist": {
+   "who": "Ensemble, the lead changes per chapter: Yukari, Chiyo, Sakaki, Tomo, Osaka",
+   "want": "Each chapter has one small want: Yukari to get to school, Sakaki to pet a cat, Tomo to win, Osaka to fit in.",
+   "obstacle": "Each is blocked by a character trait (Yukari's laziness, Sakaki's scary face, Tomo's recklessness, Osaka's slow mind).",
+   "how_the_want_is_shown": "By one concrete action per chapter: a stolen bike, a bitten hand, a foot race, a nickname."
+  },
+  "world_rule_exposition": "No rule is explained: the cast is introduced one at a time, each with a visible trait (child prodigy, scary face, loud challenger, slow transfer), and the other characters' reactions tell the audience how to read them.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan reaction beats",
+    "mismatched trait versus label (a teacher who acts like a kid)",
+    "wordplay on names and nicknames",
+    "repeated misreadings of Sakaki"
+   ],
+   "dark_or_horror_devices": [
+    "none beyond a bitten hand and mild cruelty"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Sakaki is called scary.",
+    "payoff": "Her wish to pet a cat is shown, then spoiled by a bite."
+   },
+   {
+    "setup": "Tomo declares she will beat Chiyo and Sakaki.",
+    "payoff": "She loses to both and the chapter closes on Sakaki's win."
+   },
+   {
+    "setup": "Osaka is introduced as a stereotype.",
+    "payoff": "The chapter proves she is nothing like one."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song ends about 93 s in, the ending song runs about 1321-1424 s, and a spoken preview follows; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 95.2,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 93
+    },
+    {
+     "start_s": 1321,
+     "length_s": 103
+    }
+   ],
+   "last_dialogue_s": 1446.0,
+   "n_lines": 495,
+   "lines_per_min": 23.8,
+   "longest_silence_s": 36.5,
+   "scene_count_est": 35,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Use a chapter per character, each with a one-line want and a visible trait, so an ensemble is introduced without exposition.",
+   "Let a character's outward label be wrong in the first scene and show the inside in the second.",
+   "End each chapter on a quiet deadpan beat, not a punchline."
+  ]
+ },
+ {
+  "series": "Azumanga Daioh",
+  "episode": 2,
+  "title": "Osaka Today As Well / P.E., Volleyball / Hiccups / The Brain... / Brand New (five chapters)",
+  "year": 2002,
+  "genre_tags": [
+   "Azumanga Daioh",
+   "comedy",
+   "slice of life",
+   "school",
+   "4-koma adaptation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Azumanga%20Daiou/%5BKAA%5D_Azumanga_Daioh.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Azumanga_Daioh_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song starts at once and runs about 90-100 s; first dialogue about 95-102 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Osaka compares her old rural life with the city, therefore the class gets to know her slow pace of thought.",
+    "Yomi tells her that Chiyo is a prodigy, so Osaka looks at Chiyo with new eyes while ignoring a classroom cockroach panic.",
+    "Osaka is distracted by her eye floaters, but the rest of the room is in chaos, so the gap between her focus and the noise is the joke.",
+    "In P.E. she cannot sprint and cannot throw an overhand volleyball pass, therefore her lack of fitness is shown in two small trials."
+   ],
+   "midpoint_turn": "The break moves from Osaka's mind to her body: the P.E. chapter (athletics) is replaced by the food-and-hiccup chapter, a chain from one cause to the next.",
+   "b_part": [
+    "Osaka eats a very spicy croquette and gets hiccups, therefore Chiyo, Tomo, Yomi and Sakaki try folk cures.",
+    "The cures fail and Osaka transfers the hiccups to Chiyo, so the chain moves from one girl to another.",
+    "A proverb about grain and truth turns into a wordplay chapter ('The Brain'), so the humor shifts from physical to verbal.",
+    "In the last chapter Osaka daydreams in class about Chiyo's pigtails coming off, but Yukari catches her."
+   ],
+   "climax": "Osaka's daydream is cut short by Yukari, the teacher, so the school's hierarchy decides the end.",
+   "ending": "The story ends with Osaka falling asleep without noticing, a flat closing note.",
+   "c_part": "After the ending song a short spoken preview with a pair of characters arguing.",
+   "next_hook": "A preview with a quarrel between Yukari and Nyamo, hinting at the next episode's rivalry."
+  },
+  "protagonist": {
+   "who": "Osaka, with Chiyo and the girls around her",
+   "want": "To follow her own thoughts and to cure the hiccups.",
+   "obstacle": "Her slowness and the group's well-meant but foolish remedies.",
+   "how_the_want_is_shown": "She stares at an eye floater in a room full of chaos, and wanders into a daydream during class."
+  },
+  "world_rule_exposition": "Osaka's pace is the rule: she answers a scene a beat late, and the others treat it as normal, so the audience learns the character logic from the reactions.",
+  "tone": {
+   "comedy_devices": [
+    "chain of failed cures",
+    "verbal wordplay on idioms",
+    "slow, out-of-sync reactions",
+    "teacher catching a daydreamer"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The class panics about a cockroach.",
+    "payoff": "Osaka never notices because of her floaters."
+   },
+   {
+    "setup": "Osaka gets hiccups.",
+    "payoff": "She hands them to Chiyo, ending the chain."
+   },
+   {
+    "setup": "Osaka daydreams that Chiyo's pigtails come off.",
+    "payoff": "Yukari catches her in class."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song to about 100 s and the ending song 1320-1424 s; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 102.5,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 100
+    },
+    {
+     "start_s": 1320,
+     "length_s": 104
+    }
+   ],
+   "last_dialogue_s": 1448.4,
+   "n_lines": 338,
+   "lines_per_min": 16.3,
+   "longest_silence_s": 27.3,
+   "scene_count_est": 48,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Run a gag as a chain of attempts (cure after cure) and end by passing the problem to someone else.",
+   "Contrast one character's slow focus with the noisy room.",
+   "Use a chapter break to change the kind of humor (physical to verbal)."
+  ]
+ },
+ {
+  "series": "Azumanga Daioh",
+  "episode": 3,
+  "title": "Nyamo / Factional Rivalry / Yukari's Here / Not My Fault / Forever and Ever (five chapters)",
+  "year": 2002,
+  "genre_tags": [
+   "Azumanga Daioh",
+   "comedy",
+   "slice of life",
+   "school",
+   "4-koma adaptation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Azumanga%20Daiou/%5BKAA%5D_Azumanga_Daioh.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Azumanga_Daioh_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the opening song starts at once and runs about 90-100 s; first dialogue about 95-102 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Yukari invites Minamo 'Nyamo' Kurosawa to the bar after work, while Chiyo gets her swimsuit from Nyamo, so the two teachers' friendship is set up.",
+    "Chiyo tells Tomo, Yomi and Osaka that the two teachers were once students at the school, therefore the girls see them as old friends.",
+    "Yukari is jealous that Nyamo is more popular with students, so she gets her class to play basketball to boost her image.",
+    "Nyamo joins the game and beats her easily, so the students admire Nyamo more and Yukari's plan backfires."
+   ],
+   "midpoint_turn": "The break is the move from school to the teachers' private life: the basketball defeat sends Yukari to Nyamo's home.",
+   "b_part": [
+    "Yukari uses construction work at her place as an excuse to sleep at Nyamo's, therefore Nyamo's quiet evening is ruined.",
+    "A delivery from Nyamo's uncle is mistaken for food by Yukari, but it is a wooden bear carving, so the two quarrel and break it.",
+    "They meet an English-speaking foreigner and Yukari talks to him fluently, so her competence surprises us.",
+    "At the bar Nyamo teaches Yukari how to use chopsticks and shows her own skill, so Yukari is jealous again."
+   ],
+   "climax": "Yukari drinks herself drunk out of jealousy and falls asleep at the bar.",
+   "ending": "Nyamo carries Yukari home, so the last story image is the care under the rivalry.",
+   "c_part": "After the ending song a short spoken preview with the cast in character.",
+   "next_hook": "A character-voice preview of the next episode."
+  },
+  "protagonist": {
+   "who": "Yukari and Nyamo, two teachers who are old friends",
+   "want": "Yukari wants to be liked and to beat Nyamo; Nyamo wants a calm evening.",
+   "obstacle": "Yukari's jealousy and laziness, and Nyamo's calm superiority.",
+   "how_the_want_is_shown": "Yukari stages a basketball game to be popular, then drinks until she falls asleep."
+  },
+  "world_rule_exposition": "The teachers' history is told by one bridge line from Chiyo to three classmates (they were alumni), then trusted to scenes; no flashback is needed.",
+  "tone": {
+   "comedy_devices": [
+    "rivalry between friends",
+    "chopstick and bear-sculpture props",
+    "fluent English as a surprise reveal",
+    "drunk collapse as a button"
+   ],
+   "dark_or_horror_devices": [
+    "none, only mild embarrassment"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yukari is jealous of Nyamo's popularity.",
+    "payoff": "The basketball game proves Nyamo is better, so the jealousy returns at the bar."
+   },
+   {
+    "setup": "A parcel from Hokkaido arrives.",
+    "payoff": "It holds a wooden bear, which they break during their quarrel."
+   },
+   {
+    "setup": "Yukari seems to be hopeless.",
+    "payoff": "She speaks fluent English with a foreigner, a small reveal of competence."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song to about 90 s and the ending song 1320-1424 s; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 92.2,
+   "song_gaps": [
+    {
+     "start_s": 0,
+     "length_s": 90
+    },
+    {
+     "start_s": 1320,
+     "length_s": 104
+    }
+   ],
+   "last_dialogue_s": 1446.9,
+   "n_lines": 394,
+   "lines_per_min": 18.9,
+   "longest_silence_s": 24.0,
+   "scene_count_est": 29,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Give two adults a friendly rivalry and let each scene move one point of the score.",
+   "Reveal a hidden competence in the middle of a hopeless character's day.",
+   "Use a caring act (carrying her home) as the last beat of a quarrel."
+  ]
+ },
+ {
+  "series": "Nichijou - My Ordinary Life",
+  "episode": 1,
+  "title": "Nichijou Episode 1",
+  "year": 2011,
+  "genre_tags": [
+   "Nichijou",
+   "comedy",
+   "surreal",
+   "slice of life",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Nichijou/Nichijou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Nichijou_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 150,
+    "what_it_does": "A long cold open (about 2.5 min) opens on a pep-talk gag, then the Shinonome lab and a cat that steals Nano's grilled fish, ending in an explosion, so the show announces its tone (ordinary life, extreme means) before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yuko and Mio walk to school and Yuko is pelted by a kokeshi doll, a red cow and a salmon, therefore she debates whether she is lucky or unlucky.",
+    "Nano finds herself on a rooftop with her chopsticks, a slipper and a hand missing, so the lab storyline continues in the background.",
+    "At lunch Yuko tries to keep her sausage clean, but it flies through Nakanojo's mohawk, past Mai's glove and off the lockers, so a small mishap becomes a long slow-motion chain.",
+    "Yuko eats the sausage anyway, to Mio's disappointment."
+   ],
+   "midpoint_turn": "The eyecatch falls around the sausage chain: after it, the school's weirdness grows from a personal slip to a school-wide event (the assembly), estimated.",
+   "b_part": [
+    "At the assembly the principal tells dull jokes and Mai laughs hard at a tentacle on the back of Yuko's head, so a silent girl's laugh is the biggest laugh.",
+    "A teacher bans goats at school and Sasahara, from a farm family, objects and is reprimanded, so a throwaway rule becomes an incident.",
+    "A sub-chain with Sasahara and a goat plays out in the schoolyard, so the school's logic is shown to be absurd.",
+    "Nano wants to be normal and asks Hakase to remove her wind-up key, but Hakase refuses because it looks cute."
+   ],
+   "climax": "Hakase twists Nano's key and Nano's toe shoots out of a USB port, so the lab's extreme logic is shown as a sight gag.",
+   "ending": "The last story image is Nano, still keyed and unlucky, in the middle of a slapstick moment, while the ending song starts.",
+   "c_part": "After the ending song there is a short spoken preview of the next episode.",
+   "next_hook": "A preview of the next episode's gags."
+  },
+  "protagonist": {
+   "who": "Ensemble: Yuko, Mio and Mai at school; Nano, Hakase and Sakamoto at the lab",
+   "want": "Small wants: Yuko to keep her sausage; Nano to be a normal girl.",
+   "obstacle": "Absurd chance (flying objects, a goat rule) and Hakase's whim.",
+   "how_the_want_is_shown": "By slapstick and over-built chains: the sausage trip, the key and the USB toe."
+  },
+  "world_rule_exposition": "The android's nature is shown by a visible sight gag (a missing hand, a USB port in the toe, a wind-up key) and a tiny reaction; nothing is explained.",
+  "tone": {
+   "comedy_devices": [
+    "slow-motion chain reaction",
+    "contrast of high-budget animation and a trivial event",
+    "deadpan straight-man (Mio) narrating",
+    "abrupt non-sequiturs",
+    "running gags across segments"
+   ],
+   "dark_or_horror_devices": [
+    "explosions and falling objects played as normal",
+    "Nano's dismemberment treated as a minor inconvenience"
+   ],
+   "shift_technique": "Violence or spectacle is shot as if it were serious drama, then cut to a flat reaction line."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A kokeshi, a red cow and a salmon hit Yuko.",
+    "payoff": "She asks if she is lucky or unlucky, answered by a fourth hit."
+   },
+   {
+    "setup": "Yuko tries to protect her sausage.",
+    "payoff": "The sausage chain runs through four characters, then she eats it anyway."
+   },
+   {
+    "setup": "Nano asks to remove her wind-up key.",
+    "payoff": "Hakase refuses and spins it, so the USB toe flies off."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a long avant (0-~150 s), the opening song at about 152-227 s, the ending song at 1334-1413 s and a short preview; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 3.6,
+   "song_gaps": [
+    {
+     "start_s": 152,
+     "length_s": 75
+    },
+    {
+     "start_s": 1334,
+     "length_s": 79
+    }
+   ],
+   "last_dialogue_s": 1321.4,
+   "n_lines": 291,
+   "lines_per_min": 14.0,
+   "longest_silence_s": 37.5,
+   "scene_count_est": 37,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Open with a 2-minute cold open that sets the tone before the song, with its own mini-arc.",
+   "Build one gag as a slow, over-animated chain, then break it with a mundane ending.",
+   "Play spectacle with a straight face and cut to a flat reaction line."
+  ]
+ },
+ {
+  "series": "Nichijou - My Ordinary Life",
+  "episode": 2,
+  "title": "Nichijou Episode 2",
+  "year": 2011,
+  "genre_tags": [
+   "Nichijou",
+   "comedy",
+   "surreal",
+   "slice of life",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Nichijou/Nichijou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Nichijou_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 105,
+    "what_it_does": "About 105 s of cold open: the three girls in a word game with a made-up incantation, then a sudden break to a chase, so the episode opens on rules the audience must follow before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mio runs late for school and is chased by a student in a bear mask, so a prank becomes a sprint with sports-commentary voices.",
+    "The masked student is her older sister Yoshino, who was playing a prank, therefore the fear turns out to be a joke.",
+    "At the lab Nano returns with milk and is shocked when Hakase dispenses a roll cake from her forearm and a bun from her forehead, so the lab gains a new gag.",
+    "Hakase will not put the desserts in the fridge, so Nano pleads in vain."
+   ],
+   "midpoint_turn": "The eyecatch falls on the lab's food gags and returns to the school with Mio's notebook problem (estimated).",
+   "b_part": [
+    "Mio lends her math notebook to Yuko, but forgets an embarrassing sketch of a classmate inside, therefore she tries to get it back.",
+    "Her attempts at retrieval fail one after another, so a hallway chase begins.",
+    "Mio snatches it back after tripping, but then hands it to the math teacher anyway and realizes she forgot to erase the sketch.",
+    "Misako urges Sasahara to take the festival committee seriously, but he ignores her, even when she shoots at him."
+   ],
+   "climax": "Mio hands in the notebook with the sketch still in it; the chase was for nothing.",
+   "ending": "Misako, embarrassed, puts on a bear mask in the classroom, a callback to the bear mask of the first scene, so the ending closes the episode's loop.",
+   "c_part": "After the ending song, a short preview.",
+   "next_hook": "A preview of the next episode."
+  },
+  "protagonist": {
+   "who": "Mio, with the lab trio as a second thread",
+   "want": "Mio wants to get her notebook back before Yuko sees the sketch.",
+   "obstacle": "Yuko's carelessness and Mio's own absent-mindedness.",
+   "how_the_want_is_shown": "A chase in a hallway and repeated attempts to take the notebook."
+  },
+  "world_rule_exposition": "The lab's rule (Hakase can stash food in Nano's body) is shown by a single action: dispensing a cake from her arm; Nano's pleading explains the cost.",
+  "tone": {
+   "comedy_devices": [
+    "sports-commentary voice over a trivial chase",
+    "repeated failed retrieval",
+    "visual callback (the bear mask) as the final beat",
+    "sudden props (guns) in a school setting"
+   ],
+   "dark_or_horror_devices": [
+    "shooting at a classmate as a slapstick gag",
+    "a chase as horror shot with real tension"
+   ],
+   "shift_technique": "The camera and score treat a trivial chase as an action movie, then a flat reaction ends it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A bear-masked student chases Mio.",
+    "payoff": "The same bear mask comes back on Misako at the end."
+   },
+   {
+    "setup": "Mio forgets to erase the sketch.",
+    "payoff": "She hands the notebook to the teacher anyway."
+   },
+   {
+    "setup": "Hakase hides cakes in Nano's body.",
+    "payoff": "Nano begs her to use the fridge, which she refuses."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a cold open of about 105 s, the opening song at about 105-180 s and the ending song at 1326-1400 s; this episode has the longest silence of the three (about 51 s); no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 1.9,
+   "song_gaps": [
+    {
+     "start_s": 105,
+     "length_s": 75
+    },
+    {
+     "start_s": 1326,
+     "length_s": 74
+    }
+   ],
+   "last_dialogue_s": 1424.4,
+   "n_lines": 257,
+   "lines_per_min": 12.1,
+   "longest_silence_s": 51.2,
+   "scene_count_est": 43,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Close an episode by calling back an image from its first minute.",
+   "Treat a trivial chase with action-movie language, then deflate it.",
+   "Use a visual gag as the lab's rule, with a reaction line as the only explanation."
+  ]
+ },
+ {
+  "series": "Nichijou - My Ordinary Life",
+  "episode": 3,
+  "title": "Nichijou Episode 3",
+  "year": 2011,
+  "genre_tags": [
+   "Nichijou",
+   "comedy",
+   "surreal",
+   "slice of life",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Nichijou/Nichijou.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Nichijou_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "About 55 s with no subtitled dialogue before the opening song, so the avant is mainly a visual/mood setup (subtitle evidence only)."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "On the way to school Yuko is ignored by Mai, so she assumes it is a silent treatment and apologizes for eating Mai's food and destroying a Buddha statue.",
+    "Mai had earbuds in the whole time, therefore the guilt is for nothing.",
+    "In class Yuko forgot her math worksheet and begs to copy Mai's, so she receives two sheets with a comic about a boy named Masao.",
+    "Her worksheet and Mai's are different, so the copy plan fails."
+   ],
+   "midpoint_turn": "At the eyecatch Akagi starts a day-number lottery in class, so the story moves from a private misunderstanding to a public pressure scene.",
+   "b_part": [
+    "Akagi picks students by a date-based rule and calls Yuko, so she must solve the problem in front of the class.",
+    "Her stomach growls loudly, so classmates compare it to a phone vibrating.",
+    "In the lab thread, Nano meets a stray black cat and brings it home, so Hakase names it Sakamoto and makes a scarf that lets it speak.",
+    "Sakamoto speaks in a condescending tone but humbly apologizes when Nano threatens to throw him out."
+   ],
+   "climax": "Yuko and Mai arm wrestle for snacks and juice, with Mio as referee.",
+   "ending": "Yuko loses twenty-three times in a row, so the final image is her exhausted loss; the ending song follows.",
+   "c_part": "After the ending song, a short preview.",
+   "next_hook": "A preview of the next episode."
+  },
+  "protagonist": {
+   "who": "Yuko, with Nano and Hakase in a second thread",
+   "want": "Yuko wants to copy a worksheet and to win a snack; Nano wants to keep the cat.",
+   "obstacle": "Mai's mismatched worksheet, Akagi's rules, Hakase's whims.",
+   "how_the_want_is_shown": "By begging for the copy, an arm cramp and a stomach growl."
+  },
+  "world_rule_exposition": "Sakamoto's talking is taught by a gadget (a scarf) and one line: the rule is an object plus the cat's attitude; the rule of the teacher's lottery is explained in action by dates.",
+  "tone": {
+   "comedy_devices": [
+    "misunderstanding about a silent treatment",
+    "worksheet mismatch as a joke on parallel realities",
+    "talking cat with a haughty voice",
+    "escalating arm-wrestling losses"
+   ],
+   "dark_or_horror_devices": [
+    "the cat's threat of eviction played as a small power struggle"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yuko apologizes for a smashed Buddha statue.",
+    "payoff": "Mai never heard her because of her earbuds."
+   },
+   {
+    "setup": "Hakase makes a scarf for the cat.",
+    "payoff": "It lets Sakamoto speak, rudely."
+   },
+   {
+    "setup": "Yuko loses to Mai in arm wrestling.",
+    "payoff": "She loses twenty-three times, matching the day number from class."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show an avant of about 55 s without dialogue, the opening song at about 55-130 s and the ending song at 1293-1369 s; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 145.6,
+   "song_gaps": [
+    {
+     "start_s": 55,
+     "length_s": 75
+    },
+    {
+     "start_s": 1293,
+     "length_s": 76
+    }
+   ],
+   "last_dialogue_s": 1428.5,
+   "n_lines": 301,
+   "lines_per_min": 15.0,
+   "longest_silence_s": 31.0,
+   "scene_count_est": 34,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Start a segment with a misunderstanding that costs one character an apology the other never heard.",
+   "Introduce a new character (the cat) through a gadget that gives him a voice.",
+   "Use a number from an earlier scene (23) as the final loss count."
+  ]
+ },
+ {
+  "series": "Lucky Star",
+  "episode": 1,
+  "title": "(title not in sources; the next-episode card announces \"Effort and Results\" for episode 2)",
+  "year": 2007,
+  "genre_tags": [
+   "Lucky Star",
+   "comedy",
+   "slice of life",
+   "otaku culture",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Lucky%20Star/%5Ba.f.k.%5D_Lucky_Star_-_01-24_(Subripped).zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: a 6 s title, then the opening song (about 6-90 s) starts; first real dialogue about 91 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A footrace in P.E. shows Konata is athletic but skips clubs for anime, so her priorities are set.",
+    "Konata asks Tsukasa which end of a chocolate cornet is the head, therefore a small question opens a long talk on how to eat things.",
+    "The talk moves to cream puffs, strawberry shortcake, popsicles, rice, eggs and yakitori, so each food leads to the next by association.",
+    "Konata reads her midterm grades and muses about contacts versus glasses, so the topic moves from food to herself."
+   ],
+   "midpoint_turn": "No plot midpoint: around the middle the talk moves from food to illness (a cold versus the flu) and to Miyuki's visit to Konata's sickbed.",
+   "b_part": [
+    "Konata is sick and Miyuki and Kagami visit with flowers, fruit and homework, so the group is shown in a different setting.",
+    "Konata explains her online game and a friend she mentions, so her otaku side is placed next to the school scenes.",
+    "A baseball and extra-innings tangent returns to eating, so the first question comes back in disguise.",
+    "The group argues which end to start eating a skewered food, an echo of the cornet question."
+   ],
+   "climax": "The Lucky Channel segment (about 1181-1340 s) breaks the format: Akira and Minoru host a fake TV show, then a karaoke scene closes the day.",
+   "ending": "The last story image is the group at karaoke, with Konata choosing a song; the ending song follows.",
+   "c_part": "After the ending song Konata gives a short spoken preview of the next episode.",
+   "next_hook": "A preview of 'Effort and Results'."
+  },
+  "protagonist": {
+   "who": "Konata Izumi, with Kagami, Tsukasa and Miyuki",
+   "want": "To talk about trivia and keep her hobbies (anime, games).",
+   "obstacle": "No obstacle: the show has no conflict, only the friction between Konata's quirks and the others' habits.",
+   "how_the_want_is_shown": "By a stream of questions she asks the others (cornet, cream puff) and by her own otaku tangents."
+  },
+  "world_rule_exposition": "No world rule: the cast's personalities are shown by what each says on a food topic (Konata asks, Tsukasa agrees, Kagami corrects, Miyuki explains), so the quartet's roles are learned by pattern.",
+  "tone": {
+   "comedy_devices": [
+    "associative topic chain",
+    "Konata's otaku reference",
+    "Kagami as the straight-man with a tsundere rebuke",
+    "meta Lucky Channel segment",
+    "cut to a karaoke tag"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Konata asks which end of the cornet is its head.",
+    "payoff": "The yakitori talk near the end asks which end to start from."
+   },
+   {
+    "setup": "Konata says she skips clubs for anime.",
+    "payoff": "Her sick-day scenes show her at home with games."
+   },
+   {
+    "setup": "The Lucky Channel presenters are introduced in the middle.",
+    "payoff": "They return as the host of the show with a karaoke tag."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song at about 6-90 s, the ending song at about 1356-1397 s and a preview after it; the ep has the highest line rate of the three (about 26.5 lines a minute); no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 92.1,
+   "song_gaps": [
+    {
+     "start_s": 6,
+     "length_s": 84
+    },
+    {
+     "start_s": 1356,
+     "length_s": 41
+    }
+   ],
+   "last_dialogue_s": 1419.1,
+   "n_lines": 568,
+   "lines_per_min": 26.5,
+   "longest_silence_s": 16.0,
+   "scene_count_est": 9,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Use a small question as the spine of a plotless episode and bring a variant of it back at the end.",
+   "Chain scenes by topic association so the cut is invisible.",
+   "Put a different-format segment (a fake TV show) before the end to reset the audience's attention."
+  ]
+ },
+ {
+  "series": "Lucky Star",
+  "episode": 2,
+  "title": "Effort and Results",
+  "year": 2007,
+  "genre_tags": [
+   "Lucky Star",
+   "comedy",
+   "slice of life",
+   "otaku culture",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Lucky%20Star/%5Ba.f.k.%5D_Lucky_Star_-_01-24_(Subripped).zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: a 6 s title, then the opening song (about 6-90 s) starts; first real dialogue about 91 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The girls talk about the break (Golden Week) and homework, so Kagami's thirty pages of English set a gentle pressure.",
+    "Konata admits to winging things the night before, therefore Kagami scolds her and the two diverge.",
+    "Yutaka visits and is introduced as a cousin, so the family side of Konata is shown.",
+    "Konata argues that skills from games help in life, so her hobby is defended aloud."
+   ],
+   "midpoint_turn": "The middle shifts from homework to health: Miyuki sighs about dentists, so the talk moves to dental fears.",
+   "b_part": [
+    "The girls discuss the dentist, the drill and the idea of a female dentist who offers games, so a small phobia turns into a daydream.",
+    "Konata and Kagami debate voice acting in games and fantasy novels, so the otaku side leads the topic.",
+    "Konata's part-time work and a bookstore appear, so Konata is shown outside school.",
+    "Lucky Channel follows with Akira and Minoru talking about a voice role in the show itself, a meta joke."
+   ],
+   "climax": "The karaoke scene is a shared small-scale test: a character who tries a standing performance gets awkward.",
+   "ending": "The last story image is the karaoke room; the ending song follows.",
+   "c_part": "After the ending song Konata tells a small coin-change story (winner, loser) that doubles as a preview of 'All Kinds of People'.",
+   "next_hook": "A preview of 'All Kinds of People'."
+  },
+  "protagonist": {
+   "who": "Konata, with Kagami, Tsukasa, Miyuki",
+   "want": "To keep her hobbies and still pass homework.",
+   "obstacle": "Kagami's practical nagging and Miyuki's clinical details.",
+   "how_the_want_is_shown": "By arguing for the value of games and by turning a phobia into a joke."
+  },
+  "world_rule_exposition": "The meta world (voice actors who play the characters) is shown by Lucky Channel's hosts talking about the episode itself.",
+  "tone": {
+   "comedy_devices": [
+    "tangent chain",
+    "meta commentary on the voice cast",
+    "Miyuki's over-detailed explanations",
+    "small everyday observations as a button"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kagami has thirty pages of homework.",
+    "payoff": "Konata's late-night cramming is held up against it."
+   },
+   {
+    "setup": "The dentist talk starts with Miyuki's sigh.",
+    "payoff": "It ends in a daydream of a dentist with games."
+   },
+   {
+    "setup": "Lucky Channel mentions a voice role.",
+    "payoff": "The same actors appear at the end in a tag."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song at about 6-90 s, the ending song at about 1349-1390 s, and a spoken coin-change tag plus preview after it; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 91.3,
+   "song_gaps": [
+    {
+     "start_s": 6,
+     "length_s": 84
+    },
+    {
+     "start_s": 1349,
+     "length_s": 41
+    }
+   ],
+   "last_dialogue_s": 1419.8,
+   "n_lines": 590,
+   "lines_per_min": 27.5,
+   "longest_silence_s": 19.6,
+   "scene_count_est": 17,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "End with a small everyday observation told as a joke that also sets up the next-episode title.",
+   "Turn a small phobia into a long daydream.",
+   "Use a meta segment to break the pattern of four-person talk."
+  ]
+ },
+ {
+  "series": "Lucky Star",
+  "episode": 3,
+  "title": "All Kinds of People",
+  "year": 2007,
+  "genre_tags": [
+   "Lucky Star",
+   "comedy",
+   "slice of life",
+   "otaku culture",
+   "Kyoto Animation"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Lucky%20Star/%5Ba.f.k.%5D_Lucky_Star_-_01-24_(Subripped).zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: a 6 s title, then the opening song (about 6-90 s) starts; first real dialogue about 91 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "It is the day of the switch to summer uniforms, but Tsukasa forgot hers, so Kagami teases her and the talk turns to twins.",
+    "Kagami and Tsukasa, who are twins, are asked how alike they are, so the group dissects twin lore (telepathy, one-egg, two-egg).",
+    "June comes up and the talk goes to June brides and the goddess Hera, so a season word leads to myth.",
+    "Konata asks Kagami about games she borrowed and a quiz game, so Konata's hobby takes the next beat."
+   ],
+   "midpoint_turn": "The middle shifts to a long gag about wards against rage, so the talk moves from trivia to superstition.",
+   "b_part": [
+    "Konata, Kagami, Tsukasa and Miyuki discuss rage wards and whether to use them, so superstition is debated like a rule.",
+    "Miyuki knows many strange facts, so the group is impressed by her trivia.",
+    "A late segment explains why Miyuki is loved by maniacs, so the mild fan-culture joke turns on her.",
+    "Lucky Channel (about 1186-1310 s) turns to a meta recap of the show's turn of events."
+   ],
+   "climax": "The karaoke scene begins with Kagami looking for a song.",
+   "ending": "The last story image is the karaoke room, with Konata and Kagami choosing songs; the ending song follows.",
+   "c_part": "After the ending song Tsukasa gives a short spoken preview of 'Motivation Issues' with her usual opening catchphrase.",
+   "next_hook": "A preview of 'Motivation Issues'."
+  },
+  "protagonist": {
+   "who": "Konata, Kagami, Tsukasa and Miyuki, with Kagami and Tsukasa as twins",
+   "want": "To get through an ordinary day.",
+   "obstacle": "A forgotten summer uniform and the group's constant disagreements.",
+   "how_the_want_is_shown": "By trading trivia and teasing in a conversation that never stops."
+  },
+  "world_rule_exposition": "The sisters' bond is explained by the group questioning them about twin lore; the quiz format lets each trait appear as a fact.",
+  "tone": {
+   "comedy_devices": [
+    "quiz-style trivia",
+    "sibling teasing",
+    "myth and season references",
+    "Lucky Channel meta segment"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tsukasa forgot her summer uniform.",
+    "payoff": "Kagami teases her, then the twin talk follows."
+   },
+   {
+    "setup": "Rage wards are mentioned.",
+    "payoff": "Miyuki's trivia supplies the rule."
+   },
+   {
+    "setup": "Lucky Channel meets the cast in the middle.",
+    "payoff": "A karaoke tag closes the day."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening song at about 6-90 s, the ending song at about 1350-1405 s and a spoken preview after it; this episode has the lowest longest-silence (about 6.5 s) of the three; no audio analysis.",
+  "timing": {
+   "first_dialogue_s": 91.1,
+   "song_gaps": [
+    {
+     "start_s": 6,
+     "length_s": 84
+    },
+    {
+     "start_s": 1350,
+     "length_s": 55
+    }
+   ],
+   "last_dialogue_s": 1419.3,
+   "n_lines": 589,
+   "lines_per_min": 27.8,
+   "longest_silence_s": 6.5,
+   "scene_count_est": 10,
+   "how_estimated": "1 + count of gaps of 4 s or more between subtitle lines outside the songs (rough)"
+  },
+  "borrowable": [
+   "Use a recurring catchphrase as the bookend of an opening and a preview.",
+   "Make trivia scenes a quiz, so a fact is a beat.",
+   "Let a sibling relationship appear in a topic rather than in a plot."
+  ]
+ }
+]

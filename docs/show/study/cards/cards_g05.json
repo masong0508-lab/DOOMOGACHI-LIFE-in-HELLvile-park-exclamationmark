@@ -1,0 +1,1096 @@
+[
+ {
+  "series": "Gintama",
+  "episode": 1,
+  "title": "Gintama ep. 1 (Katoken and the Odd Jobs trio; official English title not fetched)",
+  "year": 2006,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi samurai",
+   "parody",
+   "shounen"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/918/Gintama/episode/1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified. The synopsis opens on a narrated world set-up (samurai lost to alien Amanto rule), which is the world pitch, but I cannot place it before or after the opening song."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A narrator sets the world: aliens landed, samurai lost their swords, so a former samurai now runs an odd-jobs shop.",
+    "A client with a huge money need walks in, therefore the shop gets its first job.",
+    "The client's long hard-luck story is told, therefore the trio feels bound to help despite the pay problem.",
+    "Cut away to an alien gang plotting to take over the city, therefore a second, larger threat is planted beside the small job."
+   ],
+   "midpoint_turn": "The small money job and the alien takeover plot are shown to be on a collision course (inferred from the synopsis; the exact eyecatch beat is not verified).",
+   "b_part": [
+    "The odd-jobs team moves on the client's goal, but the plan is still unfinished at the end (this is a two-part story: the next episode picks up mid-fight).",
+    "A sudden attack by a rival figure is set up so that ep. 2 can open on escaping it."
+   ],
+   "climax": "Not verified; the story is cut off mid-conflict and resolved in ep. 2.",
+   "ending": "Left open mid-story: a cliffhanger that hands over to episode 2, which aired the same night.",
+   "c_part": null,
+   "next_hook": "Episode 2 (aired the same evening) opens on the hero escaping the sudden attack."
+  },
+  "protagonist": {
+   "who": "Gintoki Sakata, a lazy former samurai who runs the odd-jobs shop",
+   "want": "Get paid for the job and get his rent-paying life back to normal, while hiding that he still has a samurai's pride",
+   "obstacle": "A client whose goal is huge and whose misfortune is endless, plus an alien gang that is about to seize the city",
+   "how_the_want_is_shown": "He takes a job with a very large fee for a loser client, and is first shown as a lazy odd-jobs man rather than a fighter."
+  },
+  "world_rule_exposition": "A narrator tells the rule up front in one block (aliens rule, swords are banned), then the show shows it through the ex-samurai's odd-jobs shop and an alien gang walking the streets. Rule first, then gag, then plot.",
+  "tone": {
+   "comedy_devices": [
+    "narrator dumping the premise in a flat voice",
+    "worthless hero in a heroic world",
+    "long client sob story used as a running joke (inferred)",
+    "shounen-action parody (inferred from reputation)"
+   ],
+   "dark_or_horror_devices": [
+    "a conquest plot by aliens as a quiet threat under the jokes"
+   ],
+   "shift_technique": "Gag mode and serious mode alternate; the plot is played straight while the characters keep joking (inferred from the series reputation, not verified for this episode)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A client needs a huge sum to get something back",
+    "payoff": "The reason is told in ep. 2 and turns out to be what drives the whole two-parter"
+   },
+   {
+    "setup": "An alien gang is shown planning a takeover",
+    "payoff": "The crew walks straight into the aliens' embassy in ep. 2"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open the series with a narrator who states the world rule in under a minute, then drop a deadbeat hero into it.",
+   "Run a small personal job and a big plot in parallel from minute one so they can collide in the next episode.",
+   "Cut a two-parter on a broken fight so the ep. 2 cold open can be a plain escape gag."
+  ]
+ },
+ {
+  "series": "Gintama",
+  "episode": 2,
+  "title": "Gintama ep. 2 (Katoken part 2; official English title not fetched)",
+  "year": 2006,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi samurai",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/918/Gintama/episode/2",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The hero escapes the sudden attack, therefore the trio regroups.",
+    "They learn that the client quit the training, therefore the job looks lost.",
+    "The hero finds the client drinking alone and joins him, therefore the hero gets to give his one piece of wisdom about not being able to forget the past.",
+    "The client then says why he wants to be strong, therefore the hero takes the job for real."
+   ],
+   "midpoint_turn": "The job changes from a paid favour to a personal one: the hero decides to help the client win back his most precious thing (the synopsis says this follows the drink).",
+   "b_part": [
+    "The trio marches on the aliens' embassy, therefore the stakes rise from comedy to a raid.",
+    "They are greeted by a mountain of food instead of guards, therefore a gag deflates the expected fight (the rest is not verified)."
+   ],
+   "climax": "Not verified. The synopsis ends at the mountain of food, so the fight and the return of the treasure come after it.",
+   "ending": "Not verified.",
+   "c_part": null,
+   "next_hook": "Ep. 3 starts a different story (the young swordsman's origin), so no hook is claimed."
+  },
+  "protagonist": {
+   "who": "Gintoki Sakata",
+   "want": "Get the pay and keep his dignity; later, help the client get his treasure back",
+   "obstacle": "A client who gives up, an enemy who strikes first, an embassy full of aliens",
+   "how_the_want_is_shown": "He walks out to find the quitter and sits down and drinks with him, which is the action that turns him from a hired hand to a friend."
+  },
+  "world_rule_exposition": "No new rule is taught: the episode spends its time on character. The only world detail is the alien embassy used as a location.",
+  "tone": {
+   "comedy_devices": [
+    "comic training failure",
+    "quiet drinking scene that is played straight",
+    "the guard-less embassy full of food (gag instead of a fight)"
+   ],
+   "dark_or_horror_devices": [
+    "a loss the client cannot forget"
+   ],
+   "shift_technique": "A real emotional moment in a bar between two jokes, then the stakes are punctured with a food gag (inferred)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The client is introduced with a vague need for a huge sum",
+    "payoff": "His reason is revealed in the bar"
+   },
+   {
+    "setup": "The embassy is shown as a threat in ep. 1",
+    "payoff": "The trio enters and is welcomed with food instead of guns"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Put the emotional reveal in a small two-person drinking scene before the raid so the raid is personal.",
+   "Break the expected set-piece (a guarded embassy) with an absurd image, a mountain of food, at the end of a build-up.",
+   "Have the hero give a single sentence of advice and then act on it, so the philosophy shows as a deed."
+  ]
+ },
+ {
+  "series": "Gintama",
+  "episode": 3,
+  "title": "Gintama ep. 3 (Shinpachi's dojo and the parfait; official English title not fetched)",
+  "year": 2006,
+  "genre_tags": [
+   "gag comedy",
+   "sci-fi samurai",
+   "origin story"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/918/Gintama/episode/3",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The aliens' arrival made the swordsmen drop their swords, but a dying father hands the samurai spirit to his two children.",
+    "The son is left with a dojo to protect, therefore he takes jobs he cannot do.",
+    "He is a boy who knows only the sword, therefore the world treats him badly at work."
+   ],
+   "midpoint_turn": "He is mocked by his boss and laughed at by aliens, which is the low point that brings the hero in.",
+   "b_part": [
+    "A stranger stands up to the boss, therefore the boy sees an honest samurai in him.",
+    "The stranger beats the boss, then wipes out the aliens, but his reason is that they ruined his chocolate parfait (not the boy's honor).",
+    "The boy learns the stranger is the odd-jobs man, therefore the first-episode trio is joined by this boy as a worker."
+   ],
+   "climax": "The hero smashes the aliens over a spoiled dessert.",
+   "ending": "The reveal of the hero's job and the sloppy hairstyle gag: the last samurai with wavy hair.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Shinpachi Shimura, a swordsman's son who sees the hero in a new light",
+   "want": "Keep his father's dojo alive and his honor intact",
+   "obstacle": "He can do only the sword in a world that banned the sword",
+   "how_the_want_is_shown": "He works jobs that humiliate him to pay for the dojo."
+  },
+  "world_rule_exposition": "The rule (the sword ban) is dramatized by one man's death and one son's grief: a dying father speaks, then the son visibly fails at jobs.",
+  "tone": {
+   "comedy_devices": [
+    "a noble speech undercut by the hero's silly motive (a dessert)",
+    "boss and aliens as flat comic bullies",
+    "reveal gag about the hero's identity"
+   ],
+   "dark_or_horror_devices": [
+    "a dying father and a boy under pressure to pay for a dojo"
+   ],
+   "shift_technique": "Plays a sincere origin straight, then breaks it with a trivial motive for the heroics."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The father's dying wish for his children",
+    "payoff": "The boy recognises a samurai spirit in a man who acts for a dessert"
+   },
+   {
+    "setup": "The boy is mocked while working",
+    "payoff": "The mockers are beaten up"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Pair a sincere motive in one character with a silly motive in another so the same act reads both ways.",
+   "Use a quick death and a duty handoff to give a new cast member a want in two beats.",
+   "End on an identity reveal that turns the hero's cool act into a gag."
+  ]
+ },
+ {
+  "series": "The Disastrous Life of Saiki K.",
+  "episode": 1,
+  "title": "Saiki K. TV ep. 1 (five-minute short; official English title not fetched)",
+  "year": 2016,
+  "genre_tags": [
+   "gag comedy",
+   "supernatural",
+   "school",
+   "short-form"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/33255/The_Disastrous_Life_of_Saiki_K/episode/1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified. The episode is a five-minute short, so it is a single run with no space for a cold open before a song (my reading, not a source fact)."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A narrator, who is the hero, says he was born with every power.",
+    "His easy-going parents helped him grow up normal, therefore the powers did not wreck his childhood.",
+    "But the powers turned out to be a burden, therefore he wants a plain life."
+   ],
+   "midpoint_turn": "There is no eyecatch in a five-minute short; the turn is the line that the powers are not as great as they sound.",
+   "b_part": [
+    "The short shows a few daily annoyances caused by the powers (from the synopsis and my memory of the series; details not verified).",
+    "It ends on the premise stated plainly: a boy who just wants to be left alone."
+   ],
+   "climax": "Not verified; a gag-set about the powers' downsides.",
+   "ending": "Not verified; the first short serves as the premise intro.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kusuo Saiki, a high schooler with every superpower",
+   "want": "A normal, quiet life",
+   "obstacle": "His own powers and the people around him",
+   "how_the_want_is_shown": "A deadpan narration over scenes in which he does the least possible."
+  },
+  "world_rule_exposition": "The hero narrates the rule in his own head in a flat voice, which is the show's only voice-over device; the audience gets the rule while the characters never learn it.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan inner monologue",
+    "contrast between god-like powers and wanting a plain life",
+    "a short length forcing one gag per beat"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He was born with powers",
+    "payoff": "The powers turn out to be a burden"
+   },
+   {
+    "setup": "Laid-back parents",
+    "payoff": "They are the reason he grew up normal"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let the lead state the world rule in a deadpan inner voice while other characters stay in the dark.",
+   "In a five-minute episode, give a want, a block and a gag in under a minute each and end on the premise."
+  ]
+ },
+ {
+  "series": "The Disastrous Life of Saiki K.",
+  "episode": 2,
+  "title": "Saiki K. TV ep. 2 (the parents' quarrel; official English title not fetched)",
+  "year": 2016,
+  "genre_tags": [
+   "gag comedy",
+   "supernatural",
+   "family",
+   "short-form"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/33255/The_Disastrous_Life_of_Saiki_K/episode/2",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The parents are in a quarrel, therefore the home is tense.",
+    "The hero can read their minds, but he decides it is their problem, therefore he chooses to stay out."
+   ],
+   "midpoint_turn": "Not verified; five-minute short.",
+   "b_part": [
+    "He goes through the day staying out of the fight (inferred).",
+    "The gag is that his non-involvement is harder than it sounds (inferred)."
+   ],
+   "climax": "Not verified.",
+   "ending": "Not verified.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kusuo Saiki",
+   "want": "To stay out of his parents' fight",
+   "obstacle": "Parents who fight in his space, and his own mind-reading, which tells him too much",
+   "how_the_want_is_shown": "He chooses not to act, which shows only as a decision in the narration."
+  },
+  "world_rule_exposition": "No new rule: the mind-reading from ep. 1 is reused as the tool that shows him what the parents really think.",
+  "tone": {
+   "comedy_devices": [
+    "a god-level hero who is passive",
+    "a small family spat treated as a big event"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The parents are fighting",
+    "payoff": "The hero's non-involvement is the joke"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Make the superpowered lead choose not to use his power in a small domestic conflict.",
+   "Take a tiny family problem and give it the weight of a big event."
+  ]
+ },
+ {
+  "series": "The Disastrous Life of Saiki K.",
+  "episode": 3,
+  "title": "Saiki K. TV ep. 3 (the one mind he cannot read; official English title not fetched)",
+  "year": 2016,
+  "genre_tags": [
+   "gag comedy",
+   "supernatural",
+   "school",
+   "short-form"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/33255/The_Disastrous_Life_of_Saiki_K/episode/3",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The hero can read every mind near him, therefore he knows everyone's thoughts at all times.",
+    "Except one person, therefore a rule has an exception the short can play with."
+   ],
+   "midpoint_turn": "Not verified; five-minute short.",
+   "b_part": [
+    "The hero is unsettled by a mind he cannot read (inferred).",
+    "The short plays the exception for gags (inferred)."
+   ],
+   "climax": "Not verified.",
+   "ending": "Not verified.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kusuo Saiki",
+   "want": "To keep his control of what he knows",
+   "obstacle": "One person whose thoughts he cannot read; I do not name them since the source does not",
+   "how_the_want_is_shown": "His narration reads out the other minds and then falls silent on the one he cannot."
+  },
+  "world_rule_exposition": "The rule is told and then broken in two sentences: first the power, then its single exception.",
+  "tone": {
+   "comedy_devices": [
+    "a power with a hole",
+    "narrated thought-reading"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mind-reading works on everyone",
+    "payoff": "One person is the exception"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "State your world's rule, then give it one exception in the same short to create a running source of tension.",
+   "Let a voice-over fall silent on the one thing it cannot see, so a missing narration becomes the gag."
+  ]
+ },
+ {
+  "series": "Mr. Osomatsu (Osomatsu-san)",
+  "episode": 1,
+  "title": "Osomatsu-san ep. 1 (the reboot that fails)",
+  "year": 2015,
+  "genre_tags": [
+   "gag comedy",
+   "parody",
+   "meta",
+   "sextuplets"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/31174/Osomatsu-san/episode/1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The six brothers hear that Osomatsu-kun is getting a new anime, but they doubt their old gags will work today.",
+    "Therefore they remake themselves as a colourful idol anime with handsome looks and each a type.",
+    "They show off by saving the Earth from a meteor and, by charm, killing a side character."
+   ],
+   "midpoint_turn": "The remake is too much for their old-fashioned bodies; the reboot starts to crack as a burden.",
+   "b_part": [
+    "More characters join in their reboot forms, therefore the series fills with parodies.",
+    "It collapses into copyright-infringing parody, therefore the creators have to go back to the drawing board.",
+    "The brothers spend ten years doing nothing."
+   ],
+   "climax": "The remake implodes into a mishmash of parodies.",
+   "ending": "A ten-year gap of doing nothing, after which the real anime starts (per the synopsis).",
+   "c_part": null,
+   "next_hook": "The 'real' series is the next episode: a return to the classic loser brothers."
+  },
+  "protagonist": {
+   "who": "The six Matsuno brothers, as one group (Osomatsu leads)",
+   "want": "To make the new anime succeed",
+   "obstacle": "Their own old-fashioned, low-brow humour and the modern demand for polish",
+   "how_the_want_is_shown": "They change their looks to pretty idols and do hero acts."
+  },
+  "world_rule_exposition": "The rule (a series about the cast of an old manga, remade) is taught by the characters themselves discussing the reboot and then acting it out; the characters know they are in an anime.",
+  "tone": {
+   "comedy_devices": [
+    "meta commentary by the cast",
+    "genre parodies at speed",
+    "a violent gag against a side character played as charm",
+    "a time-skip gag"
+   ],
+   "dark_or_horror_devices": [
+    "a death gag played as a joke (per the synopsis)"
+   ],
+   "shift_technique": "Starts as glossy idol anime, then lets it rot into parody chaos."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The brothers fear their gags are out of date",
+    "payoff": "The glossy reboot fails and they go back to what they were"
+   },
+   {
+    "setup": "They start the show as pretty heroes",
+    "payoff": "After ten idle years the real show begins as loser comedy"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open a show by faking a different, slicker show, then let it break so the real tone is a relief.",
+   "Have the cast discuss the show's format in-universe so the premise needs no exposition scene.",
+   "Use a time-skip gag as the 'start of the real series' marker."
+  ]
+ },
+ {
+  "series": "Mr. Osomatsu (Osomatsu-san)",
+  "episode": 2,
+  "title": "Osomatsu-san ep. 2 (Black Factory and the nuisance big brother)",
+  "year": 2015,
+  "genre_tags": [
+   "gag comedy",
+   "slice of life",
+   "satire"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/31174/Osomatsu-san/episode/2",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The brothers cannot find work.",
+    "Therefore they end up at a shady factory.",
+    "The factory is a joke on harsh bosses and long hours (inferred from the name given in the synopsis)."
+   ],
+   "midpoint_turn": "A second, separate story starts: the eldest brother tries to take part in his younger brothers' lives.",
+   "b_part": [
+    "The eldest picks each brother in turn, therefore each brother is shown in his own habits.",
+    "The eldest's care is a nuisance each time, therefore the chain of scenes escalates (inferred).",
+    "The segment ends with him having only annoyed each."
+   ],
+   "climax": "Not verified.",
+   "ending": "Not verified; the synopsis says he ends up as a nuisance to each.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Osomatsu, the eldest brother",
+   "want": "To feel like a good big brother and to have a job",
+   "obstacle": "He annoys everyone and no job will have the brothers",
+   "how_the_want_is_shown": "He pushes into each younger brother's life one by one."
+  },
+  "world_rule_exposition": "The rule that all six are jobless, adult sons is shown as fact; the factory is shown as a place, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "two-segment episode shape",
+    "one gag-set per brother",
+    "workplace satire"
+   ],
+   "dark_or_horror_devices": [
+    "exploitative job as a dark joke"
+   ],
+   "shift_technique": "The tone stays in pure gag; darkness is a joke setting, not a shift."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The brothers cannot find work",
+    "payoff": "They land the worst possible job"
+   },
+   {
+    "setup": "The eldest tries to help",
+    "payoff": "He annoys each brother in turn"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Split an ensemble episode into a group story, then a one-by-one round where the same protagonist trait hits each member.",
+   "Give each cast member one signature irritation so a 'visit each' chain writes itself."
+  ]
+ },
+ {
+  "series": "Mr. Osomatsu (Osomatsu-san)",
+  "episode": 3,
+  "title": "Osomatsu-san ep. 3 (random shorts and parodies)",
+  "year": 2015,
+  "genre_tags": [
+   "gag comedy",
+   "sketch",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://myanimelist.net/anime/31174/Osomatsu-san/episode/3",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A villain with a puppet face cannot work out which of the six brothers to take revenge on.",
+    "A side hero in a cape becomes a superhero, therefore he is jailed for indecency.",
+    "One brother tries to hide pachinko winnings from the others."
+   ],
+   "midpoint_turn": "No clear midpoint: the episode is a string of unrelated sketches.",
+   "b_part": [
+    "A brother cannot get a good night's sleep.",
+    "A side character gets tricked on a trick-or-treat night.",
+    "An inappropriate quiz show is held at the public bath, therefore the episode ends on the lowest-brow sketch."
+   ],
+   "climax": "The bathhouse quiz show.",
+   "ending": "Not verified; the last sketch is the quiz show per the synopsis.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "No single lead: each sketch has a different brother or side character",
+   "want": "Each sketch has a small private want (revenge, money, sleep)",
+   "obstacle": "Each sketch has its own absurd blocker",
+   "how_the_want_is_shown": "One visible goal per sketch: a villain choosing a victim, a brother hiding cash, a brother failing to sleep."
+  },
+  "world_rule_exposition": "No rule is taught: viewers already know the cast, and each sketch is self-explanatory in a line.",
+  "tone": {
+   "comedy_devices": [
+    "six sketches in an episode",
+    "parody of heroes and quiz shows",
+    "shock gags (public indecency)"
+   ],
+   "dark_or_horror_devices": [
+    "a revenge villain played as a joke"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The villain cannot pick a target",
+    "payoff": "Not verified from the synopsis"
+   },
+   {
+    "setup": "A brother hides his winnings",
+    "payoff": "Not verified from the synopsis"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Build an episode of self-contained sketches that each need only one line of set-up.",
+   "Put the lowest-brow sketch last so the episode ends on its loudest laugh."
+  ]
+ },
+ {
+  "series": "Pop Team Epic",
+  "episode": 1,
+  "title": "Pop Team Epic ep. 1",
+  "year": 2018,
+  "genre_tags": [
+   "gag comedy",
+   "absurdist",
+   "parody",
+   "sketch",
+   "meta"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pop%20Team%20Epic/%5BMoozzi2%5D%20Pop%20Team%20Epic%20%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://myanimelist.net/anime/35505/Pop_Team_Epic",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 31,
+    "what_it_does": "A fake anime, 'Hoshiiro Girldrop' (inside the episode), opens with a hero's calm morning set-up and a dull-sounding twist, so the real show can interrupt it."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The in-show school anime begins its first episode with a calm set-up, therefore it plays as the straight man.",
+    "The real stars hijack the title slot, therefore the premise (two girls wreck anything) is stated by action.",
+    "A series of short skits follows: a violent a repeated are-you-upset loop, a god-quiz, a parody of a late-for-school meeting, each with one escalation.",
+    "A faux distortion notice excuses a broken broadcast, therefore the show can be rude to its own format."
+   ],
+   "midpoint_turn": "Around 11-12 minutes the whole episode ends, a preview for the fake anime plays, and the show begins the same content again with a different cast. The repeat is the turn.",
+   "b_part": [
+    "The second half replays the same skits in the same order with a different pair of voices.",
+    "Slight differences (a change of line, a different voice) become the gag in themselves.",
+    "The recast keeps the same pace so the repeat feels like a glitch."
+   ],
+   "climax": "Not an arc: the peak is the fake anime's finale, where an in-show villain committee gloats about its plan for a four-panel manga adaptation.",
+   "ending": "A short preview of the fake anime's next episode ends each half; the episode itself closes with the same preview a second time.",
+   "c_part": null,
+   "next_hook": "The fake anime's next-episode teaser."
+  },
+  "protagonist": {
+   "who": "Popuko and Pipimi, two foul-tempered girls",
+   "want": "To take over whatever story they are in",
+   "obstacle": "The 'normal' anime that frames them, plus each other",
+   "how_the_want_is_shown": "They barge in, interrupt, break the format, and fight each other for the mic."
+  },
+  "world_rule_exposition": "No world; the rule is the format. The fake anime plays straight, and the intrusions of the pair teach the viewer that nothing here is stable. A caption-card announces the next sketch.",
+  "tone": {
+   "comedy_devices": [
+    "a normal anime used as a decoy",
+    "hard cuts between sketches with no link",
+    "a recast second half",
+    "a Q-and-A loop that repeats until it breaks",
+    "a line that calls the glitch part of the show"
+   ],
+   "dark_or_horror_devices": [
+    "threats of violence delivered as a joke",
+    "a villain committee in the fake anime"
+   ],
+   "shift_technique": "Cuts at the end of a loop with no warning, and the next skit starts at a different art style."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A calm fake anime opens the episode",
+    "payoff": "The pair hijack it and later its finale is the villain gag"
+   },
+   {
+    "setup": "An are-you-upset loop asked three times",
+    "payoff": "The same line is asked again after the recast, with the same answer"
+   },
+   {
+    "setup": "A choice dialogue box offers Yes and No",
+    "payoff": "The answer picked is the rude third option"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle file confirms signs for each sketch ('Space Cat Company' credit cards). Dialogue gaps of about 67 s at 31 s and 741 s hold the opening-title parody; the episode is two 11.8 min halves with the same content.",
+  "timing": {
+   "first_dialogue_s": 2.4,
+   "song_gaps": [
+    {
+     "start_s": 30.9,
+     "length_s": 67.4
+    },
+    {
+     "start_s": 741.2,
+     "length_s": 67.1
+    }
+   ],
+   "last_dialogue_s": 1422.1,
+   "n_lines": 218,
+   "lines_per_min": 10.2,
+   "longest_silence_s": 59.5,
+   "scene_count_est": 20,
+   "how_estimated": "About 10 sketches per half, counted by sign cards and dialogue breaks; the second half repeats the first."
+  },
+  "borrowable": [
+   "Use a straight in-universe show as a decoy and let the real show interrupt it in the first minute.",
+   "Repeat a whole block with a changed detail so the viewer notices the change as the joke.",
+   "Run a Q-and-A loop three times and break it on the fourth."
+  ]
+ },
+ {
+  "series": "Pop Team Epic",
+  "episode": 2,
+  "title": "Pop Team Epic ep. 2",
+  "year": 2018,
+  "genre_tags": [
+   "gag comedy",
+   "absurdist",
+   "parody",
+   "sketch",
+   "meta"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pop%20Team%20Epic/%5BMoozzi2%5D%20Pop%20Team%20Epic%20%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://myanimelist.net/anime/35505/Pop_Team_Epic",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No spoken cold open: the first line comes at 105 s, after about 90 s with a title segment (no dialogue)."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A fantasy-game parody segment (labelled #2) shows a hero party meeting a boss, therefore the spoof of voice acting begins.",
+    "The summoning fails and the actors break out of the scene, therefore the sketch turns into a recording-booth dispute.",
+    "A producer tells the voice actors off for improvising and asks for a rewrite, therefore the show mocks its own production.",
+    "A critic's insult about the series is read out, therefore the show is self-referential."
+   ],
+   "midpoint_turn": "At the 5-6 minute mark, short sketches start (zoo, smile contest) and the show moves from one long story to fast skits.",
+   "b_part": [
+    "A zoo skit lists animals and rates each as cute or already seen, therefore the gag is the list rhythm.",
+    "A pop song plays as an insert number of about 90 s.",
+    "A fortune-telling sketch with a sign gag repeats the same line three times.",
+    "A hide-and-seek skit ends with the seeker never finishing, and a round-singing sketch follows."
+   ],
+   "climax": "The song and fortune sketches are the peaks; there is no arc.",
+   "ending": "A short 'after-school' monologue sketch ends the first half, then a preview of the fake anime runs.",
+   "c_part": null,
+   "next_hook": "The preview for the in-show anime's episode 3."
+  },
+  "protagonist": {
+   "who": "Popuko and Pipimi, plus voice actors in the booth segment",
+   "want": "To get a laugh at the cost of the format",
+   "obstacle": "The producers' notes and the set's limits (a line says the set is not ordered for the beach)",
+   "how_the_want_is_shown": "They break the set's rules in plain sight."
+  },
+  "world_rule_exposition": "No rule; the show states its own limits through production jokes (budget, set, script quality).",
+  "tone": {
+   "comedy_devices": [
+    "production-side meta humour",
+    "list-rhythm gag in the zoo bit",
+    "a 90-second pop song as an insert",
+    "a repeated line three times",
+    "a pop-up reaction caption"
+   ],
+   "dark_or_horror_devices": [
+    "a line about dying on seeing a certain manga balloon, played as a joke"
+   ],
+   "shift_technique": "Hard cut between sketches; the music or an on-screen card marks the change."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The fantasy-game boss is introduced",
+    "payoff": "The actors drop character and are told off by the producer"
+   },
+   {
+    "setup": "A fortune slip with a deadly line",
+    "payoff": "The line repeats three times with a pop-up card each time"
+   },
+   {
+    "setup": "A hide-and-seek count",
+    "payoff": "The seeking never ends, and the sketch is cut"
+   }
+  ],
+  "sound_and_music_notes": "The insert song 'Love Me * Pop Team Epic' runs about 384 to 471 s in the first half (subtitles show a lyric block). The second half repeats the content from about 815 s; a 106 s gap near 710 s holds the preview and the second-half title.",
+  "timing": {
+   "first_dialogue_s": 105.3,
+   "song_gaps": [
+    {
+     "start_s": 615.7,
+     "length_s": 78.7
+    },
+    {
+     "start_s": 709.9,
+     "length_s": 105.6
+    },
+    {
+     "start_s": 1325.7,
+     "length_s": 78.2
+    }
+   ],
+   "last_dialogue_s": 1421.3,
+   "n_lines": 214,
+   "lines_per_min": 12.2,
+   "longest_silence_s": 30.3,
+   "scene_count_est": 20,
+   "how_estimated": "About 10 sketches per half, counted by sign cards and dialogue breaks."
+  },
+  "borrowable": [
+   "Break the fourth wall by letting the voice actors stop the scene and talk to the producer.",
+   "Use a rhythmic list (cute versus already seen) as a gag with only a few words.",
+   "Put a full-length insert song in the middle of a sketch show as a break."
+  ]
+ },
+ {
+  "series": "Pop Team Epic",
+  "episode": 3,
+  "title": "Pop Team Epic ep. 3",
+  "year": 2018,
+  "genre_tags": [
+   "gag comedy",
+   "absurdist",
+   "parody",
+   "sketch",
+   "meta"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Pop%20Team%20Epic/%5BMoozzi2%5D%20Pop%20Team%20Epic%20%5BHorribleSubs%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://myanimelist.net/anime/35505/Pop_Team_Epic",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 13,
+    "what_it_does": "A girl says goodbye to her blanket and goes to school, then dozes off, and the sound of classical morning music opens the next part."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The girl dozes after promising herself she will not, therefore the show cuts to a classical piece as the sleep ends.",
+    "A 'documentary' about an idol producer and her discovery begins, therefore the show switches to a deadpan documentary voice.",
+    "The talent is a rude cigarette-smoking idol with her rivals complaining, therefore the camera crew is shown for the gag.",
+    "The producer tries various partners for the lead idol and is not satisfied, therefore she adopts an extreme plan: cloning the lead idol."
+   ],
+   "midpoint_turn": "The cloning plan is put into action, which escalates the documentary from a profile to a disaster.",
+   "b_part": [
+    "The clones are made at speed in a factory, therefore the clones grow in number until humanity is at risk.",
+    "The interviewer asks whether this is the ideal world and gets a calm yes, therefore the answer is the punchline.",
+    "A short cutaway: a referee and a towel gag, then a talk about a car's colour and a side job.",
+    "New segments follow: a lesser-panda gag, a samba-and-mambo gag, a viewer's letter about the show's parodies."
+   ],
+   "climax": "The documentary's ending, a world full of clones and a calm end card.",
+   "ending": "A short death-threat gag card ends the half.",
+   "c_part": null,
+   "next_hook": "A preview of the in-show anime's fourth episode."
+  },
+  "protagonist": {
+   "who": "PipiP (the idol producer) in the documentary; Popuko and Pipimi elsewhere",
+   "want": "The producer wants the perfect idol",
+   "obstacle": "Her partner choices keep failing",
+   "how_the_want_is_shown": "She changes partners over and over, then clones the idol."
+  },
+  "world_rule_exposition": "The documentary form tells the whole premise in voice-over; the interview cuts give the facts and the escalation without a scene of exposition.",
+  "tone": {
+   "comedy_devices": [
+    "documentary mock-format with a deadpan narrator",
+    "escalation from a small plan to a world-ending plan",
+    "viewer-letter gag that the show answers",
+    "caption cards"
+   ],
+   "dark_or_horror_devices": [
+    "a cloning disaster told as a success story",
+    "a short death-threat gag, played as a joke"
+   ],
+   "shift_technique": "A calm narrator and slow music over a disaster; the cut to the next skit comes with no transition."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The producer asks a clip of partners to improve her idol",
+    "payoff": "None works, so she clones the idol"
+   },
+   {
+    "setup": "The documentary asks 'what is the plan?'",
+    "payoff": "The plan is shown in a factory montage"
+   },
+   {
+    "setup": "A viewer letter complains about parodies",
+    "payoff": "The next sketch is yet another parody"
+   }
+  ],
+  "sound_and_music_notes": "A classical piece starts at 119 s and works as the entry marker; the subtitle file shows a gap of 118 s at 12.8 s, then 64 s at 630 s, 109 s at 724 s, and 62 s near 1343 s.",
+  "timing": {
+   "first_dialogue_s": 4.4,
+   "song_gaps": [
+    {
+     "start_s": 12.8,
+     "length_s": 118.4
+    },
+    {
+     "start_s": 630.4,
+     "length_s": 64.4
+    },
+    {
+     "start_s": 723.8,
+     "length_s": 108.9
+    },
+    {
+     "start_s": 1342.9,
+     "length_s": 62.1
+    }
+   ],
+   "last_dialogue_s": 1419.7,
+   "n_lines": 177,
+   "lines_per_min": 10.0,
+   "longest_silence_s": 57.2,
+   "scene_count_est": 24,
+   "how_estimated": "About 12 sketches per half, counted by sign cards and dialogue breaks."
+  },
+  "borrowable": [
+   "Run one sketch as a fake documentary: a deadpan narrator reports a disaster as progress.",
+   "Escalate a small desire (a better partner) in three steps to a world-ending result.",
+   "Answer an audience complaint inside the show by making the next sketch exactly what was complained about."
+  ]
+ }
+]

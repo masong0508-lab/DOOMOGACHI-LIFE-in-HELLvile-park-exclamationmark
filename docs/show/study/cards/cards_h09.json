@@ -1,0 +1,1158 @@
+[
+ {
+  "series": "Miss Kobayashi's Dragon Maid",
+  "episode": 1,
+  "title": "Tohru arrives (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "slice of life",
+   "fantasy comedy",
+   "workplace"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKobayashi-san+Chi+no+Maid+Dragon%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 133,
+    "what_it_does": "A long, almost wordless morning of a hungover office worker, then the first hint of a dragon: sets the dull human baseline and plants the mystery of a night she cannot remember."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A hungover programmer shuffles through a dreary morning, therefore the audience reads her as an ordinary, tired adult before anything strange happens.",
+    "A dragon in a maid outfit appears at her door and claims Kobayashi invited her in the mountains, therefore the ordinary day tips into fantasy.",
+    "Kobayashi cannot remember the promise and says so, but Tohru is crushed and offers to leave, therefore guilt makes the human keep her.",
+    "Tohru starts as a live-in maid and fails at everything (cooking, tone), therefore each failure shows how far dragon habits sit from human ones.",
+    "Kobayashi teaches phone use and basic manners, therefore the rules of a human home are taught by chores, one gag each."
+   ],
+   "midpoint_turn": "After the eyecatch Tohru greets Kobayashi at the door with open loneliness and then meets a male co-worker, so the show moves from arrival to Tohru guarding her new owner.",
+   "b_part": [
+    "Tohru treats Kobayashi's co-worker as a threat and glares at him, therefore her possessiveness becomes the running joke.",
+    "Kobayashi's colleague and Tohru clash over the right way to be a maid, therefore a maid-culture rant is played as a duel.",
+    "Laundry done by mouth and \"from my scales\" clothes embarrass Kobayashi, therefore she buys Tohru ordinary clothes.",
+    "A fellow dragon visits to pressure Tohru to come home, but Kobayashi's calm refusal and Tohru's choice to stay show the bond.",
+    "Tohru offers a gift of her own tail flesh as a cooking surprise, therefore dragon love is shown as an alarming gesture."
+   ],
+   "climax": "Tohru is confronted about her place with humans and chooses Kobayashi, who in turn accepts her without a speech; the emotional answer is quiet and small.",
+   "ending": "A quiet domestic image of the two at home, the human saying that a maid like this is enough; the joke \"I'm all you need\" is turned softly.",
+   "c_part": "A very short wrap after the ending song (about 10 s) that restates the final gag.",
+   "next_hook": "The wanted dragon will not be the only one: the talk of other dragons at the door promises more arrivals."
+  },
+  "protagonist": {
+   "who": "Kobayashi, a tired office worker who prefers to be left alone",
+   "want": "to keep her small, quiet life and not hurt anyone's feelings",
+   "obstacle": "a dragon who will not leave and who does everything the dragon way",
+   "how_the_want_is_shown": "she keeps a tidy surface (outfit, rules like keep up appearances) and sighs, but gives in each time Tohru is sad"
+  },
+  "world_rule_exposition": "The world rule (dragons exist, they are strong and treat humans as lowborn) is delivered through Tohru's chores: the dragon tells the human what she is by doing something odd (licking laundry clean, offering poisonous food), and Kobayashi answers with a flat correction line.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan straight woman vs. earnest oddball",
+    "escalating misunderstanding of human customs",
+    "repetition of one catchphrase correction",
+    "drunken after-work banter",
+    "body-comedy of the maid's over-eager devotion"
+   ],
+   "dark_or_horror_devices": [
+    "dragon talk of cursing generations and killing thieves, said politely over breakfast",
+    "a hint of ancient violence in Tohru's past"
+   ],
+   "shift_technique": "A casual cute scene is cut by one cold line about curses or killing, then the next shot returns to housework; the violence is spoken, never shown."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tohru and Kobayashi are shown not remembering a night in the mountains",
+    "payoff": "the promise is the reason Tohru stays; the gap is answered by kindness, not by a flashback reveal"
+   },
+   {
+    "setup": "the instruction about picking up the phone",
+    "payoff": "a dragon relative calls and the phone rule makes the visit possible"
+   },
+   {
+    "setup": "tail-cooking is mentioned as a dragon gift",
+    "payoff": "it returns as the closing gag about what a maid can serve"
+   }
+  ],
+  "sound_and_music_notes": "Music mostly stays under dialogue; the ending song starts after the last hard cut. Typical for the show: a soft acoustic bed under chores, and a stinger when Tohru shows dragon power. Specific cues not verified.",
+  "timing": {
+   "first_dialogue_s": 46.5,
+   "song_gaps": [
+    {
+     "start_s": 133,
+     "length_s": 96
+    },
+    {
+     "start_s": 1403,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1508.9,
+   "n_lines": 416,
+   "lines_per_min": 19.6,
+   "longest_silence_s": 47.0,
+   "scene_count_est": 17,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Open with about 2 minutes of nearly wordless ordinary life so the first impossible thing hits harder.",
+   "Teach the world rule through one household chore per scene, each ending on a flat human correction.",
+   "Keep violence as a polite spoken line, then cut to housework."
+  ]
+ },
+ {
+  "series": "Miss Kobayashi's Dragon Maid",
+  "episode": 2,
+  "title": "Kanna arrives (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "slice of life",
+   "fantasy comedy",
+   "found family"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKobayashi-san+Chi+no+Maid+Dragon%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 33,
+    "what_it_does": "A short kitchen-table quarrel (stove vs. dragon fire) that re-states the two-hander dynamic and gets out before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Tohru walks to town with Kobayashi and is greeted by shopkeepers, therefore the neighbors accept her as a quirky foreigner.",
+    "A purse snatcher runs by and Tohru stops him with a casual feat, therefore the town cheers and Kobayashi stays worried about being found out.",
+    "A small stranger shows up at the door looking for Tohru and is treated as a rival for Kobayashi, therefore a classic misunderstanding runs.",
+    "The newcomer is revealed to be a young dragon exiled from her own world, therefore Tohru's anger shifts to protectiveness.",
+    "Kobayashi offers her a home with no trust test, therefore the child is taken in."
+   ],
+   "midpoint_turn": "Kanna goes from a stranger to a household member, and the second half turns from conflict to play.",
+   "b_part": [
+    "Kanna does not want exercise but is dragged into playing, therefore a game of tag shows dragon strength inside a human flat.",
+    "Kobayashi's back gives out from trying to keep up, therefore she sees the cost of joining a dragon game.",
+    "Tohru tries to teach Kanna the rules of society, therefore the lesson is a chain of wrong rules (traffic, licenses).",
+    "Kanna asks to see a human playground, therefore a normal park equipment turns into a dragon test.",
+    "Kanna reveals she wants to know what a human family is, therefore the quiet question lands."
+   ],
+   "climax": "Kanna accepts she can live with them; the emotional peak is a short, direct exchange where a child asks what a word means and is told to be careful.",
+   "ending": "A gentle wrap in the apartment with Kanna asking Tohru a simple question and the adult warning her kindly.",
+   "c_part": "A short coda after the ending song (about 10 s).",
+   "next_hook": "The household now has two dragons; more beings from the old world are implied."
+  },
+  "protagonist": {
+   "who": "Kanna, a small exiled dragon girl (with Kobayashi and Tohru as the carers)",
+   "want": "a place to stay and a reason to trust someone",
+   "obstacle": "she has no home and no trust in humans, plus a rival who guards the owner",
+   "how_the_want_is_shown": "she follows Kobayashi shyly, refuses to answer questions, then asks small questions at the end"
+  },
+  "world_rule_exposition": "Society rules are taught via a bad teacher: Tohru gives wrong or over-literal rules on traffic lights and licenses, and Kobayashi quietly fixes them; the rule of dragons in exile is dropped into one confession.",
+  "tone": {
+   "comedy_devices": [
+    "mistaken-identity romantic misunderstanding (the visitor treated as a rival)",
+    "over-literal lessons on human life",
+    "dragon strength vs. mundane objects (playground equipment)",
+    "siblings squabble"
+   ],
+   "dark_or_horror_devices": [
+    "Kanna's exile and the hint that she was thought dead",
+    "dragon power treated as dangerous to cities"
+   ],
+   "shift_technique": "The warm play is interrupted by a sober sentence about exile, said flatly, then the next beat returns to the game."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kobayashi says she does not trust easily",
+    "payoff": "she gives Kanna a home before knowing why"
+   },
+   {
+    "setup": "Tohru boasts of being great at lessons",
+    "payoff": "her lessons go wrong and Kobayashi has to fix them"
+   },
+   {
+    "setup": "Kobayashi's bad back",
+    "payoff": "she pays for chasing a dragon around the room"
+   }
+  ],
+  "sound_and_music_notes": "Not verified beyond the subtitles: dialogue-led comedy with a quiet bed; the opening song follows a short avant.",
+  "timing": {
+   "first_dialogue_s": 6.7,
+   "song_gaps": [
+    {
+     "start_s": 33,
+     "length_s": 93
+    },
+    {
+     "start_s": 1315,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1418.3,
+   "n_lines": 424,
+   "lines_per_min": 20.7,
+   "longest_silence_s": 30.9,
+   "scene_count_est": 22,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Turn a rival-misunderstanding gag into a rescue by revealing the stranger is a child in need.",
+   "Let the mundane (a swing, a ticket) double as a power gag.",
+   "End the scene on a short, sincere question, not a speech."
+  ]
+ },
+ {
+  "series": "Miss Kobayashi's Dragon Maid",
+  "episode": 3,
+  "title": "Moving to a bigger home (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "slice of life",
+   "fantasy comedy",
+   "domestic"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKobayashi-san+Chi+no+Maid+Dragon%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A tiny sketch (a small crisis over a bathroom and a drink) that sets the house is too small for three."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The flat is too crowded for Kobayashi, Tohru and Kanna, therefore they plan a move.",
+    "Packing exposes how each lives (Tohru cleans by magic, Kobayashi leaves cans around), therefore a quarrel about tidiness shows the humans-vs-dragons gap.",
+    "Kanna finds Tohru's secret hoard, therefore Tohru is embarrassed and promises to keep things clean.",
+    "They reach a bigger home, therefore the day begins with a house tour and the first night.",
+    "Noise complaints start from the neighbors, therefore the trio must learn community rules."
+   ],
+   "midpoint_turn": "After the eyecatch the main story is the neighborhood noise problem, and the human-vs-dragon rule gap is placed on the apartment wall.",
+   "b_part": [
+    "Each housemate hates a different noise (cooking, a drill), therefore a long argument about what counts as noise.",
+    "Kobayashi says that some things are worth the trouble, therefore Tohru feels like a burden.",
+    "Tohru asks if her presence is a bother, therefore Kobayashi says this life is not bad, a rare open line.",
+    "Tohru invites her own friends over for a drink, therefore two dragons arrive at the new home.",
+    "The visitors bring chaos (a mimic joke, a gaming session, drinking), therefore the episode ends in a loud party."
+   ],
+   "climax": "The two dragon guests meet and Tohru shows them off as friends of Kobayashi, who is nearly ignored in her own flat.",
+   "ending": "A gag about a game and a treasure chest (a mimic) the two dragons keep missing.",
+   "c_part": "A very short coda after the ending song.",
+   "next_hook": "More dragon relatives are now in play; the cast keeps growing."
+  },
+  "protagonist": {
+   "who": "Kobayashi, the human who has to decide how much of her life to give up",
+   "want": "a quiet, tidy home, and still to keep the strange people she has taken in",
+   "obstacle": "dragon habits, noise, and neighbors who complain",
+   "how_the_want_is_shown": "she arranges the move, grumbles about noise, and then lets her guard down when Tohru is sad"
+  },
+  "world_rule_exposition": "The rules of neighbors and community are taught through the noise complaint, and the dragons' own rules (hoard, nest) come out through the packing.",
+  "tone": {
+   "comedy_devices": [
+    "argument-as-escalation",
+    "the quiet one outnumbered",
+    "visual gags with props (the treasure chest)",
+    "running gag of a hidden dragon trait"
+   ],
+   "dark_or_horror_devices": [
+    "a line about a dragon who guards a treasure by curse",
+    "thin mention of past violence between dragons"
+   ],
+   "shift_technique": "Cute chores, then a heartfelt aside from the human, then back to noise; the aside is short and unscored."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tohru says the old flat is too small for everyone",
+    "payoff": "the bigger home is where the next two dragons can fit"
+   },
+   {
+    "setup": "Kanna finds the hoard",
+    "payoff": "the hoard returns when a guest is introduced as a treasure guard"
+   },
+   {
+    "setup": "the chest game appears early in the party",
+    "payoff": "it is the last gag before the ending song"
+   }
+  ],
+  "sound_and_music_notes": "Not verified beyond the subtitles: a lighter score, dialogue-led.",
+  "timing": {
+   "first_dialogue_s": 6.3,
+   "song_gaps": [
+    {
+     "start_s": 35,
+     "length_s": 93
+    },
+    {
+     "start_s": 1313,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1418.8,
+   "n_lines": 401,
+   "lines_per_min": 19.6,
+   "longest_silence_s": 29.6,
+   "scene_count_est": 19,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Make the move a structure device: a changing home resets the cast and brings in a new guest.",
+   "Let a single quiet admission land mid-episode, then undercut it with a gag.",
+   "Close with a party gag so the credits start on noise, not on a lesson."
+  ]
+ },
+ {
+  "series": "Gabriel DropOut",
+  "episode": 1,
+  "title": "Gabriel Tenma White falls (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "school comedy",
+   "angel and demon",
+   "gamer"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGabriel+DropOut%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "The opening minutes show the graduating top-class angel being sent to Earth with high hopes, so that her slide down is measured against it. The subtitle file has no clear song gap, so the opening song position is uncertain."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Gabriel graduates first in her angel class and is sent to a human school, therefore she begins with a huge ideal.",
+    "Helping humans makes her popular, therefore she gets a taste for approval.",
+    "Her healing magic runs out of power and she turns to an online game, therefore the hook of the game replaces the hook of virtue.",
+    "She stops going to school, therefore her angel friend Vignette confronts her.",
+    "Gabriel accepts she was a lazy angel all along, therefore the show states its premise: the top angel has fallen."
+   ],
+   "midpoint_turn": "Around the eyecatch the point of view widens from Gabriel's fall to a rival, Satania, and a cast of angels and demons at school.",
+   "b_part": [
+    "Satania declares Gabriel her rival and makes weak evil plans, therefore her failure is the joke.",
+    "Vignette visits Gabriel's room and finds it filthy, therefore she cleans it and sees Gabriel's habits.",
+    "A cockroach scare sends the angel in a panic, therefore the pure-angel image breaks again.",
+    "Satania tries to dominate a dog and is chased, therefore her bluster meets a real animal.",
+    "Vignette teases Gabriel about what she will do about Satania, therefore the next story is pre-seeded."
+   ],
+   "climax": "The cockroach and the dog chase scenes where all three leads lose composure at the same time.",
+   "ending": "Vignette gently pushes Gabriel to go talk to Satania, and Gabriel says she will think about it.",
+   "c_part": null,
+   "next_hook": "Gabriel and Satania are now linked; the school cast is ready for more."
+  },
+  "protagonist": {
+   "who": "Gabriel, a top-ranked angel on Earth",
+   "want": "to coast on her gift and play games without effort",
+   "obstacle": "school, the sense of duty of her friends, and her own boredom",
+   "how_the_want_is_shown": "she lies in a messy room with the game on, skips class, and tries a magic shortcut to teleport to the classroom"
+  },
+  "world_rule_exposition": "The world is taught through a gag tool: angels and demons use human-school life as the setting, and the premise (angels can fall, demons are bad at evil) is said by the characters as a joke about themselves.",
+  "tone": {
+   "comedy_devices": [
+    "fall-from-grace reversal",
+    "pure-looking character with ugly habits",
+    "a villain who is bad at villainy",
+    "visual gags like a game UI and pop-up ads over scenes",
+    "fast overlapping banter"
+   ],
+   "dark_or_horror_devices": [
+    "mock-religious language (apocalypse trumpets, repent)",
+    "demonic threats that never land"
+   ],
+   "shift_technique": "A holy line is delivered straight, then the next shot shows the angel on a game; the dark/hell language is always undercut by pettiness."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Gabriel is introduced as the perfect angel with a halo",
+    "payoff": "her halo and the \"can fall\" idea return when she accepts she is a bad angel"
+   },
+   {
+    "setup": "Satania's grand rival speech",
+    "payoff": "her plan ends with a chased-by-dog failure"
+   },
+   {
+    "setup": "the filthy room is mentioned",
+    "payoff": "Vignette cleans it and the cockroach appears"
+   }
+  ],
+  "sound_and_music_notes": "Interface-style graphics (game pop-ups, ads) are typeset on screen as visual gags; not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 1.3,
+   "song_gaps": [],
+   "last_dialogue_s": 1329.4,
+   "n_lines": 460,
+   "lines_per_min": 20.8,
+   "longest_silence_s": 24.4,
+   "scene_count_est": 12,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Start the lead at her peak so the fall lands as the premise in one beat.",
+   "Use on-screen UI/typography as a gag channel parallel to the dialogue.",
+   "Give the weak villain her own failed plan so each scene closes on a punch."
+  ]
+ },
+ {
+  "series": "Gabriel DropOut",
+  "episode": 2,
+  "title": "The cafeteria and the apprentice (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "school comedy",
+   "angel and demon"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGabriel+DropOut%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 57,
+    "what_it_does": "A short lunch-time scene (Gabriel and Vignette notice the crowd) before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Gabriel and Vignette want to eat but the cafeteria is crowded, therefore they look for another place.",
+    "They find Satania eating alone on the roof, therefore her pride is dented.",
+    "They invite her to eat with them, therefore she says no and then says yes.",
+    "At the ticket machine nobody knows how to buy a meal, therefore Satania pretends to know and fails.",
+    "The chopsticks and spice gags show Gabriel being weirdly good at human things, therefore Satania is jealous."
+   ],
+   "midpoint_turn": "After the eyecatch the lunch is over and a new task (a career-path survey) starts the next story.",
+   "b_part": [
+    "Gabriel has not turned in the survey and Vignette scolds her, therefore the class rep gets involved.",
+    "The idea of a future job scares the demons, therefore a pointless run of wrong jobs is used as a joke.",
+    "Satania cooks a miso fish dish in cooking class, therefore she is more serious than she looks.",
+    "A sad moment in cooking makes Vignette cry and Gabriel talk about a future, therefore each shows her heart.",
+    "Satania decides to be Gabriel's apprentice to win, therefore she follows her around."
+   ],
+   "climax": "Satania, bossed around by her \"master\", fails at the first errand and is sent away.",
+   "ending": "Gabriel and Satania share a single futon and Gabriel fires her apprentice.",
+   "c_part": null,
+   "next_hook": "Satania as apprentice is a long-term setup for later episodes."
+  },
+  "protagonist": {
+   "who": "Satania, the self-declared archdemon who wants to be a rival",
+   "want": "to be seen as a queen of Hell and also to have friends",
+   "obstacle": "she is bad at being evil and eats alone",
+   "how_the_want_is_shown": "she eats lunch on the roof alone and brags she wanted that, then joins the others and fakes knowing how things work"
+  },
+  "world_rule_exposition": "Human-school rules (ticket machine, surveys, home-ec class) are taught by the demon bluffing about them and failing, so the audience learns the rule from the error.",
+  "tone": {
+   "comedy_devices": [
+    "bluffing character caught out",
+    "rule-of-three repeats (menu items repeated on screen)",
+    "dry reaction from the sensible one",
+    "fast overlapping text gags on the ticket machine"
+   ],
+   "dark_or_horror_devices": [
+    "demonic threats used for lunch plans",
+    "mock-horror about a future job"
+   ],
+   "shift_technique": "Grand evil language rolls into a petty domestic task in one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Satania eats alone and claims it was on purpose",
+    "payoff": "she accepts the invite and later grips the group"
+   },
+   {
+    "setup": "the ticket machine is a mystery",
+    "payoff": "Gabriel solves it by accident"
+   },
+   {
+    "setup": "the survey is overdue",
+    "payoff": "it triggers the \"future\" talk and the cooking class story"
+   }
+  ],
+  "sound_and_music_notes": "Menu text on the ticket machine is used as a visual rhythm gag; not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 25.9,
+   "song_gaps": [
+    {
+     "start_s": 57,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1328.6,
+   "n_lines": 427,
+   "lines_per_min": 21.1,
+   "longest_silence_s": 16.5,
+   "scene_count_est": 16,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Stage a failed bluff to teach a rule instead of a character explaining it.",
+   "Use repeating on-screen text as a rhythm gag.",
+   "Close on a small domestic image (one bed) rather than a plot beat."
+  ]
+ },
+ {
+  "series": "Gabriel DropOut",
+  "episode": 3,
+  "title": "The coffee shop job (working title)",
+  "year": 2017,
+  "genre_tags": [
+   "school comedy",
+   "part-time job"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGabriel+DropOut%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 38,
+    "what_it_does": "A short narrated bit of the coffee shop master and his love of coffee, before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Gabriel takes a part-time job at a coffee shop, therefore she meets customers.",
+    "She struggles with the language of service, therefore a bit of broken Japanese covers for the angel who cannot do the job.",
+    "The master praises his house blend and hopes she will like it, therefore a gentle subplot about the coffee.",
+    "Vignette and a new friend walk home, therefore a character scene is placed between jobs.",
+    "A food game between friends gets very tense, therefore a tiny stake becomes a drama."
+   ],
+   "midpoint_turn": "The episode moves from friendship chatter to Satania showing up at the shop.",
+   "b_part": [
+    "Satania arrives to challenge Gabriel at work, therefore Gabriel serves her as a customer.",
+    "The arguments over coffee turn into small cruelty, therefore the master looks lost.",
+    "Satania admits the coffee was a means to see Gabriel, therefore the tone softens.",
+    "The master serves a customer who is delighted by the house blend, therefore his pride is rewarded.",
+    "A broken appliance triggers a scene with an angel and a demon, therefore the ending becomes a chase."
+   ],
+   "climax": "The master's coffee is enjoyed, and the demon and angel quarrel in the same shop.",
+   "ending": "A small bit where someone says they forgot something and the answer is that it was not important.",
+   "c_part": null,
+   "next_hook": "Gabriel now has a job that will bring in new people."
+  },
+  "protagonist": {
+   "who": "Gabriel, as a reluctant part-timer",
+   "want": "to earn money and still avoid hard work",
+   "obstacle": "customer talk she cannot fake and a boss who believes in her",
+   "how_the_want_is_shown": "she fakes a language problem and drifts through the shift, then half-tries when the boss is proud"
+  },
+  "world_rule_exposition": "The world is taught as a workplace: service etiquette is explained by the master, and the angel/demon rule is a gag in a shop.",
+  "tone": {
+   "comedy_devices": [
+    "faked incompetence",
+    "customer-service politeness vs. open hostility",
+    "a game with tiny stakes",
+    "cute-vs-sharp friend dialogue"
+   ],
+   "dark_or_horror_devices": [
+    "a line about a scary show and not being alone",
+    "mock threats of death over a drink"
+   ],
+   "shift_technique": "A heartfelt coffee speech is followed at once by a petty squabble."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "the master's house blend speech at the start",
+    "payoff": "the same speech returns when he finally gets a happy customer"
+   },
+   {
+    "setup": "Gabriel fakes a language issue",
+    "payoff": "it returns when a customer is confused"
+   },
+   {
+    "setup": "a friend walks home with Vignette",
+    "payoff": "the friendship becomes useful in the next story"
+   }
+  ],
+  "sound_and_music_notes": "Not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 3.2,
+   "song_gaps": [
+    {
+     "start_s": 38,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1322.4,
+   "n_lines": 432,
+   "lines_per_min": 21.1,
+   "longest_silence_s": 14.1,
+   "scene_count_est": 9,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Open with a narrator bit about someone's passion, then return to the same speech as a payoff.",
+   "Build one long scene around a single prop (the coffee).",
+   "Use a tiny-stakes game to produce real tension between friends."
+  ]
+ },
+ {
+  "series": "Binbougami ga!",
+  "episode": 1,
+  "title": "The god of misfortune arrives (working title)",
+  "year": 2012,
+  "genre_tags": [
+   "supernatural comedy",
+   "shonen parody",
+   "ecchi-adjacent"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBinbougami+ga%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 77,
+    "what_it_does": "The narrator explains the Gods of Misfortune and that Ichiko has too much fortune, then the show points at the target; a mock-voice sets the tone before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The target is Ichiko, a rich, lucky girl with admirers and enemies, therefore the audience sees the fortune that must be removed.",
+    "A god of misfortune, Momiji, shows up in her bathroom and says she must take the luck, therefore Ichiko fights back.",
+    "Momiji explains the fortune/misfortune balance and the future that follows if nothing is done, therefore the rule is spelled out.",
+    "She uses a tool to extract the fortune, therefore a physical comic fight begins.",
+    "Ichiko's maid-butler Suwano supports her, therefore the audience sees what she would lose."
+   ],
+   "midpoint_turn": "The story pivots from an assault on her to a birthday dinner where something goes wrong with Suwano.",
+   "b_part": [
+    "Momiji tries to ruin Ichiko's birthday party with a misfortune device, therefore the plan seems to work.",
+    "Suwano falls ill and is rushed to hospital, therefore Ichiko must choose between herself and him.",
+    "Ichiko asks Momiji for help and Momiji refuses at first, therefore the villain-god is tested.",
+    "Ichiko uses her fortune to save Suwano and Momiji helps, therefore their enmity gets a small crack.",
+    "Suwano recovers and the household moves on, therefore the stakes are resolved."
+   ],
+   "climax": "A rush to the operating room where Ichiko's luck and Momiji's willingness to bend the rules are both used.",
+   "ending": "Suwano announces he is moving on; Ichiko releases him and the two women return to bickering.",
+   "c_part": "A fake next-episode preview with gags and the show-host voice after the ending song.",
+   "next_hook": "Momiji is now a recurring houseguest."
+  },
+  "protagonist": {
+   "who": "Ichiko, a lucky, rich girl who is hated and loved",
+   "want": "to keep her luck and her easy life and stop the god who takes it",
+   "obstacle": "a god of misfortune who has the power to ruin her",
+   "how_the_want_is_shown": "she shouts back, boasts about her luck in public, and tries to fight Momiji"
+  },
+  "world_rule_exposition": "A god explains the rule directly in a quick lecture scene with a device that reads fortune; the rule is then tested on the heroine through gags in the bathroom and the party.",
+  "tone": {
+   "comedy_devices": [
+    "sharp insult-heavy dialogue",
+    "manga-style references and parody of shonen fights",
+    "visual gags with a teddy bear and gadgets",
+    "a host voice at the end"
+   ],
+   "dark_or_horror_devices": [
+    "a premonition of ruin and homelessness",
+    "a family member in danger in a hospital"
+   ],
+   "shift_technique": "A comic chase is cut to a genuine hospital emergency; the tone drops quickly and then is played straight for a short while before returning to insults."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "the gadget that measures fortune",
+    "payoff": "it is used again to see how much Ichiko has left after the rescue"
+   },
+   {
+    "setup": "Suwano is established as the butler who has been with her for years",
+    "payoff": "his emergency raises the stakes and ends with his release"
+   },
+   {
+    "setup": "Momiji says she is not a friend",
+    "payoff": "she helps in the crisis anyway"
+   }
+  ],
+  "sound_and_music_notes": "The preview voice-over at the end is a show-style closing gag; not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 1.1,
+   "song_gaps": [
+    {
+     "start_s": 77,
+     "length_s": 100
+    },
+    {
+     "start_s": 1297,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1429.6,
+   "n_lines": 389,
+   "lines_per_min": 18.8,
+   "longest_silence_s": 16.0,
+   "scene_count_est": 13,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Use a fake-host preview segment after the ending song to make the series voice.",
+   "Give a gag-heavy villain a real emergency to cross over to the lead.",
+   "Explain the fortune rule with a gadget and a quick lecture, then test it at once."
+  ]
+ },
+ {
+  "series": "Binbougami ga!",
+  "episode": 2,
+  "title": "The transfer student (working title)",
+  "year": 2012,
+  "genre_tags": [
+   "supernatural comedy",
+   "school",
+   "shonen parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBinbougami+ga%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 29,
+    "what_it_does": "A short morning-at-school scene with Ichiko in her usual position, so the next shot of Momiji at school is a shock."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Momiji agrees to pursue her goal quietly, therefore she enrols in Ichiko's class as a transfer student.",
+    "She introduces herself with a crude self-intro, therefore the class is confused and Ichiko is furious.",
+    "Momiji plays small pranks (a flame, a prank at the lab), therefore Ichiko is pushed to the edge.",
+    "Ichiko cracks in public, therefore the class begins to see her as odd.",
+    "A stranded foreign wanderer begs for shelter at Ichiko's home, therefore she is tricked into a house guest."
+   ],
+   "midpoint_turn": "At the eyecatch Momiji announces a battle between god and girl and the story shifts from schemes to a fight.",
+   "b_part": [
+    "A holy item is made so that Ichiko has to try costumes, therefore the fight is staged as a dress-up gag.",
+    "Ichiko chooses to join the newspaper club to avoid the plan, therefore the stage changes to a school activity.",
+    "A rival's exclusive photo goes wrong and she gets angry, therefore Momiji uses the anger.",
+    "Momiji summons her creatures of misfortune, therefore the fight moves outside.",
+    "Her minions ignore her orders and want to watch TV, therefore the attack collapses."
+   ],
+   "climax": "Ichiko lands the decisive blow and banishes the god, with a fake victory speech.",
+   "ending": "The god of misfortune returns and the two quarrel again, so the win is reversed.",
+   "c_part": "Fake preview and host banter after the ending song.",
+   "next_hook": "The meta-joke about a one-cour show promises that Momiji will keep trying."
+  },
+  "protagonist": {
+   "who": "Ichiko, the lucky student",
+   "want": "to stop the god without being seen as strange",
+   "obstacle": "the god in her class and her own temper",
+   "how_the_want_is_shown": "she tries to ignore the pranks, snaps, and then plots to remove Momiji"
+  },
+  "world_rule_exposition": "The rule (a god may act only if humans do not know who she is) is said at the start as a limit, then is tested by Momiji's disguises.",
+  "tone": {
+   "comedy_devices": [
+    "crude self-introduction for contrast with the school setting",
+    "meta jokes about the format (one-cour show)",
+    "parody of magical girl and action shows",
+    "broken-fourth-wall asides"
+   ],
+   "dark_or_horror_devices": [
+    "hints of a curse that can manifest",
+    "misfortune creatures shown as lazy monsters"
+   ],
+   "shift_technique": "A serious battle line is shown and then the monsters lose interest; the horror element is deflated by laziness."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Momiji must hide that she is a god",
+    "payoff": "her disguise as a classmate is the central joke"
+   },
+   {
+    "setup": "the notion of the \"gadget of misfortune\"",
+    "payoff": "it returns as a costume device"
+   },
+   {
+    "setup": "the creatures were born from her laziness",
+    "payoff": "they refuse to fight"
+   }
+  ],
+  "sound_and_music_notes": "Fake preview at the end; not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 6.7,
+   "song_gaps": [
+    {
+     "start_s": 29,
+     "length_s": 103
+    },
+    {
+     "start_s": 1222,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1429.6,
+   "n_lines": 356,
+   "lines_per_min": 17.4,
+   "longest_silence_s": 16.6,
+   "scene_count_est": 10,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Have the villain's monsters fail because of their own nature, not because of the hero.",
+   "Put the rule in the first act as a limit, then test it with a disguise.",
+   "Reverse a hard win in the last minute so the series premise resets."
+  ]
+ },
+ {
+  "series": "Binbougami ga!",
+  "episode": 3,
+  "title": "The poor family (working title)",
+  "year": 2012,
+  "genre_tags": [
+   "supernatural comedy",
+   "family",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FBinbougami+ga%21%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The subtitles start only at 1:31, so the opening song sits at the start; no cold open is subtitled."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Ichiko hears of Suwano's honeymoon and tries to hold on to her luck, therefore Momiji pushes harder.",
+    "Momiji tries a new device and traps her in a fight, therefore a near-death scene is staged and averted.",
+    "Ichiko says she does not need friends, therefore she is shown alone and a little lost.",
+    "She wants a boyfriend and a boy appears, therefore a crush becomes the new plot.",
+    "She follows the boy home, therefore she meets his many poor siblings."
+   ],
+   "midpoint_turn": "After the eyecatch Ichiko meets the family in a home where money is short and love is plenty.",
+   "b_part": [
+    "A strategy session about how to win the family and the boy, therefore a plan emerges.",
+    "The boy's family talks about their debts and part-time jobs, therefore Ichiko is moved.",
+    "Ichiko and the boy argue about money and happiness, therefore a clash of values.",
+    "A sibling finds a rare card, which Ichiko's luck made possible, therefore she is seen in a new light.",
+    "The boy risks danger for the card in a storm, therefore Ichiko is forced to act."
+   ],
+   "climax": "A storm rescue where Ichiko uses her luck to save a person she barely knows, urged by Momiji.",
+   "ending": "Suwano's absence is felt in a final quiet beat, then the comic fight starts again.",
+   "c_part": "A fake preview with host banter after the ending song.",
+   "next_hook": "The preview announces the next story and a new gag."
+  },
+  "protagonist": {
+   "who": "Ichiko, a girl with too much luck",
+   "want": "a boyfriend and a normal social life",
+   "obstacle": "her own pride, money, and the god who keeps ruining things",
+   "how_the_want_is_shown": "she scans for boys, stalks one home, and tries to buy his family's affection"
+  },
+  "world_rule_exposition": "The rule is shown as a use of the fortune: Ichiko's luck produces an object (the rare card) in front of children, so the rule has a face.",
+  "tone": {
+   "comedy_devices": [
+    "rude monologue",
+    "failed schemes",
+    "siblings who are more mature than her",
+    "fast cuts"
+   ],
+   "dark_or_horror_devices": [
+    "a storm and a near-fatal accident",
+    "a sense of lonely poverty"
+   ],
+   "shift_technique": "A silly crush plot is cut to a real rescue, then to a sincere thank-you before the gag resets."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ichiko claims money fixes everything",
+    "payoff": "she is shown money does not fix a family's pride"
+   },
+   {
+    "setup": "the rare card is found by luck",
+    "payoff": "it becomes the cause of a risk in the storm"
+   },
+   {
+    "setup": "Suwano is missing",
+    "payoff": "she says she would ask him, showing growth"
+   }
+  ],
+  "sound_and_music_notes": "Not verified beyond the subtitles.",
+  "timing": {
+   "first_dialogue_s": 90.9,
+   "song_gaps": [
+    {
+     "start_s": 1314,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1429.9,
+   "n_lines": 365,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 17.3,
+   "scene_count_est": 7,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Let the heroine's flaw (money-as-love) be tested by a poor but warm family.",
+   "Put a small child's joy as the emotional payoff of the luck rule.",
+   "Start with the opening song and go straight into a gag when the series is established."
+  ]
+ },
+ {
+  "series": "Cells at Work!",
+  "episode": 1,
+  "title": "Pneumococcus",
+  "year": 2018,
+  "genre_tags": [
+   "educational comedy",
+   "anthropomorphic biology",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHataraku+Saibou%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "The subtitles start at 1:31, so the opening song sits at the start; the first image is the narrator line about the inside of the body."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A new red blood cell tries to deliver oxygen but is lost in the body's maze, therefore she needs help.",
+    "A white blood cell appears and kills a germ with violence, therefore she sees the body's dark side.",
+    "The red blood cell asks him for directions and he helps, therefore they become a pair.",
+    "They learn that one germ survived the fight and may divide, therefore time pressure starts.",
+    "A narrator-like explanation of a disease the germ can cause (pneumococcal bacteremia) raises the stakes."
+   ],
+   "midpoint_turn": "After the eyecatch they head to the lungs and meet other cells; the story moves from a lost errand to a hunt.",
+   "b_part": [
+    "They go through the lymph vessels and meet the helper and killer T cells, therefore the immune structure is shown.",
+    "A group of T cells are mobilised, therefore the hunt gets muscle.",
+    "The red blood cell is separated and attacked in the alveoli, therefore the hero must act.",
+    "The germ shows its capsule shield that the white blood cell cannot break, therefore he is stuck.",
+    "The red blood cell has learned how to survive and helps him in the last moment."
+   ],
+   "climax": "A fight in the lungs where the white blood cell finally cuts through the capsule, with help from other cells.",
+   "ending": "A quiet image of the red blood cell back at work, ready to continue.",
+   "c_part": "A next-episode card (Episode 2: Scrape Wound) at the end of the credits.",
+   "next_hook": "The next episode is announced as a scrape wound."
+  },
+  "protagonist": {
+   "who": "AE3803, a clumsy red blood cell",
+   "want": "to deliver her oxygen to the right place on time",
+   "obstacle": "a confusing map of the body and a germ that attacks",
+   "how_the_want_is_shown": "she walks around with a package, checks signs, gets lost and asks cells for directions"
+  },
+  "world_rule_exposition": "The cell is a newcomer so everything is explained to her by the white blood cell and others; the information comes while a chase or fight is going on, and signs and labels double as a map joke.",
+  "tone": {
+   "comedy_devices": [
+    "newcomer asking the dumb question",
+    "on-screen labels and signs as jokes",
+    "cute cell side characters",
+    "action violence against germs treated like a game"
+   ],
+   "dark_or_horror_devices": [
+    "splatter on the white blood cell",
+    "capsule-wielding germs and mass killing",
+    "talk of disease that could end the body"
+   ],
+   "shift_technique": "A cute errand is cut by a sudden slaughter, then both are held by the same plain tone."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "the red blood cell gets lost twice early",
+    "payoff": "she uses what she learned to survive the alveolus"
+   },
+   {
+    "setup": "a survivor germ flees",
+    "payoff": "it is the target of the final fight"
+   },
+   {
+    "setup": "the capsule shield is mentioned",
+    "payoff": "it blocks the white blood cell until the end"
+   }
+  ],
+  "sound_and_music_notes": "Not verified beyond the subtitles: action cues and a tight rhythm; the show uses a strong song in the credits.",
+  "timing": {
+   "first_dialogue_s": 92.0,
+   "song_gaps": [
+    {
+     "start_s": 1314,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1419.6,
+   "n_lines": 458,
+   "lines_per_min": 22.2,
+   "longest_silence_s": 15.0,
+   "scene_count_est": 15,
+   "how_estimated": "count of silences of 6 s or more between lines (outside song gaps), plus one, plus the song gaps; rough"
+  },
+  "borrowable": [
+   "Pair a clumsy newcomer with a deadly expert so every question is also a chase.",
+   "Use signs and labels on screen as a map and as jokes.",
+   "Hand the hero a hint that pays off in the last minute when she saves the expert."
+  ]
+ },
+ {
+  "series": "Cells at Work!",
+  "episode": 2,
+  "title": "Scrape Wound",
+  "year": 2018,
+  "genre_tags": [
+   "educational comedy",
+   "anthropomorphic biology"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified; the series places the opening at the start."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The body gets a scrape on the skin, therefore cells rush to the site.",
+    "Platelets arrive as small worker kids and start repair work, therefore a cute task group is introduced.",
+    "Germs get in through the wound, therefore white blood cells are called."
+   ],
+   "midpoint_turn": "Not verified: after the eyecatch the repair and defence continue.",
+   "b_part": [
+    "Red blood cells and platelets try to hold the wound, therefore the scab forms.",
+    "Germs are fought at the wound, therefore action and cute work cross."
+   ],
+   "climax": "Not verified in detail: the wound is closed and the scab forms.",
+   "ending": "Not verified in detail.",
+   "c_part": null,
+   "next_hook": "The next episode is about an allergy to cedar pollen (from memory)."
+  },
+  "protagonist": {
+   "who": "AE3803, a red blood cell, with a white blood cell",
+   "want": "to keep the body safe and get the delivery done",
+   "obstacle": "an injury and a flood of germs",
+   "how_the_want_is_shown": "she keeps running her deliveries around the wound"
+  },
+  "world_rule_exposition": "Not verified in detail.",
+  "tone": {
+   "comedy_devices": [
+    "cute platelets as a work crew"
+   ],
+   "dark_or_horror_devices": [
+    "germs invading a wound"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [],
+  "sound_and_music_notes": "No sources fetched for this card: the subtitle search found only episode 1, and the Wikipedia API returned 429.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Introduce a group of tiny helpers with one repeated task as a cute counterweight to a violent fight."
+  ]
+ },
+ {
+  "series": "Cells at Work!",
+  "episode": 3,
+  "title": "Cedar Pollen Allergy",
+  "year": 2018,
+  "genre_tags": [
+   "educational comedy",
+   "anthropomorphic biology"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Pollen enters the body, therefore cells are on alert.",
+    "A defence cell treats it as an enemy and reacts hard, therefore the body shows an allergic reaction."
+   ],
+   "midpoint_turn": "Not verified.",
+   "b_part": [
+    "The over-reaction harms the body itself, therefore the main cells must handle the chaos."
+   ],
+   "climax": "Not verified in detail.",
+   "ending": "Not verified in detail.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "AE3803, a red blood cell, with white blood cell",
+   "want": "to keep delivering despite the chaos",
+   "obstacle": "the body's over-reaction to a harmless thing",
+   "how_the_want_is_shown": "she keeps trying to work in a flooded, noisy area"
+  },
+  "world_rule_exposition": "Not verified in detail.",
+  "tone": {
+   "comedy_devices": [
+    "an over-eager defence cell"
+   ],
+   "dark_or_horror_devices": [
+    "collateral damage"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [],
+  "sound_and_music_notes": "Not verified: no sources were fetched for this card.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let the \"monster\" be the hero's own side over-reacting."
+  ]
+ }
+]

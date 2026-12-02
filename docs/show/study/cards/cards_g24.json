@@ -1,0 +1,1169 @@
+[
+ {
+  "series": "Kill la Kill",
+  "episode": 1,
+  "title": "If Only I Had Thorns Like a Thistle...",
+  "year": 2013,
+  "genre_tags": [
+   "action",
+   "comedy",
+   "school",
+   "ecchi-satire",
+   "studio-trigger"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kill%20la%20Kill/%5BWatashi%5D%20Kill%20la%20Kill%20(HDTV).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/subtitles/Kill%20la%20Kill/%5BFFF%5D%20KILL%20la%20KILL%20-%2001%20%5BBD%5D%5B720p-AAC%5D%5B5C5598FB%5D.ass",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Kill_la_Kill_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No separate cold open. The story starts at second 1 inside a history class, and the episode has no opening song at the front: the opening song plays at the very end as the closing image."
+   },
+   "op_position": "at_end",
+   "a_part": [
+    "A teacher's history lesson is cut short by the student council arriving to publicly punish a one-star thief, therefore the school's rank-by-uniform caste is shown as a spectacle before anyone explains it.",
+    "Satsuki Kiryuin addresses the whole school like a general, therefore she is established as the untouchable top and the person Ryuko must reach.",
+    "Ryuko marches in with a giant scissor blade and demands answers about her father's killer, but a two-star boxing captain beats her easily, therefore the hero starts from a clear loss.",
+    "She goes home wounded and the teacher drops her through a trapdoor, therefore her blood can reach a living sailor uniform in the basement.",
+    "The uniform forces itself onto her, therefore she gains power she did not choose and cannot yet control."
+   ],
+   "midpoint_turn": "The uniform (Senketsu) bonds with her in pain and blood: the hero changes from a loser with a sword to a fighter in a living costume, and the next-day set-up (Mako threatened with execution) gives her a reason to use it.",
+   "b_part": [
+    "Next day the boxing captain sentences her friend Mako to death for treason, therefore Ryuko's personal stake moves from revenge to protecting someone.",
+    "Ryuko arrives to rescue Mako and fights the captain again, but the uniform drains her blood and she cannot control it, therefore the power costs her.",
+    "She finds her footing and beats him, therefore his two-star uniform is shredded in front of the school.",
+    "Satsuki watches and judges the power as something more than the blade, therefore the real antagonist notices Ryuko.",
+    "Ryuko again demands the name of the second blade's owner, therefore the first episode ends on the series' engine question."
+   ],
+   "climax": "Ryuko defeats the two-star boxing captain in the uniform's first full use and shreds his uniform.",
+   "ending": "Ryuko, facing Satsuki, vows to make her talk about her father's killer; the story image is the challenge, and then the opening song plays as the episode's finale.",
+   "c_part": "Short next-episode preview naming the next assassin from the student council (the tennis captain).",
+   "next_hook": "Satsuki has the other half of the blade and the answers; the council will keep sending uniformed club captains after Ryuko."
+  },
+  "protagonist": {
+   "who": "Ryuko Matoi, a new transfer student carrying half of a giant scissor blade.",
+   "want": "The name of whoever killed her father with the other half of the scissor blade.",
+   "obstacle": "Honnouji Academy, where uniform-granted power ranks every student and Satsuki Kiryuin sits at the top.",
+   "how_the_want_is_shown": "She walks into the school and demands the answer to the face of the council president while armed, instead of talking about her grief."
+  },
+  "world_rule_exposition": "The rule (more stars on the uniform = more power and rank) is taught by a public punishment shown in the first minute and then a cheerful friend (Mako) who chatters about ranks, plus Satsuki's broadcast speech; nothing stops for a lecture and the only stand-still moments are the teacher's history class that gets interrupted.",
+  "tone": {
+   "comedy_devices": [
+    "Mako as a cheerful, oblivious sidekick who treats danger as normal",
+    "shouted exaggerated line delivery",
+    "a caste system played as school-club bureaucracy",
+    "a teacher who deadpans over chaos"
+   ],
+   "dark_or_horror_devices": [
+    "a living uniform that pierces and drinks the hero's blood",
+    "a casual public execution threat against a student",
+    "a dead father as the driving wound"
+   ],
+   "shift_technique": "The violence and pain are played at full volume with the same bombastic voice as the jokes; the tone does not dip for the dark beat, it escalates the energy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The one-star thief is humiliated in the first minute",
+    "payoff": "The two-star captain is humiliated by the same system's weak link: Ryuko's uniform destroys his rank symbol."
+   },
+   {
+    "setup": "Ryuko loses to the boxing captain on the first attempt",
+    "payoff": "She beats him in the same set-up the next day, with the uniform."
+   },
+   {
+    "setup": "The scissor blade's missing half",
+    "payoff": "Ending question to Satsuki about who holds it."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show the opening song's lyrics placed at the end of the episode (about 1374 s to 1450 s) rather than at the start. Unverified from memory: music is loud brass-and-guitar with stings on each transformation.",
+  "timing": {
+   "first_dialogue_s": 1.0,
+   "song_gaps": [
+    {
+     "start_s": 1363,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1467.2,
+   "n_lines": 360,
+   "lines_per_min": 15.5,
+   "longest_silence_s": 18.7,
+   "scene_count_est": 15,
+   "how_estimated": "Count of silences of 9 s or more between subtitle lines outside the song gaps, read as scene breaks; fights and montages inside one scene are not split. Song gap start is read from the OP-styled lines (1375-1450 s) in the FFF file, widened to the last story line. Line count removes the song lyrics; the last lines are the next-episode preview."
+  },
+  "borrowable": [
+   "Put the world's rule on screen as a public event in the first minute (a punishment, a speech) instead of explaining it, and let a cheerful bystander comment on it.",
+   "Lose the first fight, then replay the same fight with the new power on the next day: the repeat is the payoff.",
+   "Hold the opening song until the end of the pilot so the song itself is the closing image."
+  ]
+ },
+ {
+  "series": "Kill la Kill",
+  "episode": 2,
+  "title": "So Sexy She Might Pass Out",
+  "year": 2013,
+  "genre_tags": [
+   "action",
+   "comedy",
+   "school",
+   "sports-parody",
+   "studio-trigger"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kill%20la%20Kill/%5BWatashi%5D%20Kill%20la%20Kill%20(HDTV).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://kitsunekko.net/subtitles/Kill%20la%20Kill/%5BFFF%5D%20KILL%20la%20KILL%20-%2002%20%5BBD%5D%5B720p-AAC%5D%5B58A88363%5D.ass",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Kill_la_Kill_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 83,
+    "what_it_does": "Picks up straight from the ending of episode 1: Ryuko demands answers from Satsuki, the council chases her, and she runs, so the cliffhanger question is answered with a partial reveal (Satsuki knew her father)."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ryuko collapses after the chase and is taken in by the loud Mankanshoku family, therefore the show gives her a warm home to contrast with the school.",
+    "She recalls how she got the uniform and names it Senketsu, therefore the backstory is delivered as a short flashback in the middle of rest.",
+    "She meets the tennis captain Omiko, who beats her because the uniform will not start without blood, therefore the power's cost is made into a rule.",
+    "Aikuro explains the uniform needs her blood and gives her a glove, therefore a fix for the problem is introduced as a prop.",
+    "He offers more information if she beats Omiko, therefore the episode gets a clear goal and prize."
+   ],
+   "midpoint_turn": "Ryuko agrees to the match (which becomes a tennis duel with Mako interfering), so the episode switches from set-up to a single long set piece.",
+   "b_part": [
+    "The match starts badly for Ryuko, therefore the stakes are raised before she wins.",
+    "Omiko cheats and dominates with her two-star power, therefore the audience wants the reversal.",
+    "Ryuko uses her scissor blade as a racket, therefore a scene rule (tennis) is bent by the hero's weapon.",
+    "A huge serve destroys Omiko's uniform and wins on a technicality, therefore the victory is comic and not clean.",
+    "Satsuki appears to challenge her, but Ryuko flees for lack of blood, therefore the episode ends on a cost and on the next threat."
+   ],
+   "climax": "The match ends with Omiko's uniform shredded and a win by technicality.",
+   "ending": "Ryuko flees from Satsuki and Satsuki demotes the tennis captain and states she will meet a God Suit wearer in earnest, before the ending song.",
+   "c_part": "Next-episode preview after the ending song (about 1452 s onward).",
+   "next_hook": "Satsuki is aware of Ryuko and wants her; Aikuro promises more answers; Ryuko is out of blood."
+  },
+  "protagonist": {
+   "who": "Ryuko Matoi",
+   "want": "To learn about her father's killer and the uniform Senketsu from Aikuro.",
+   "obstacle": "The uniform needs her blood, so she has a short time limit on every fight, and the council keeps sending captains.",
+   "how_the_want_is_shown": "She agrees to a sports duel against a stranger she does not care about, just to trade a win for information."
+  },
+  "world_rule_exposition": "A kindly teacher (Aikuro) explains the blood rule in one scene, but the rule is also shown first when the uniform fails and she loses; the glove (a prop) and a countdown (two minutes of blood) make the rule visible.",
+  "tone": {
+   "comedy_devices": [
+    "a full tennis anime parody with a fighting-game scoreboard",
+    "the Mankanshoku family's poverty comedy",
+    "cheating and fault calls in an absurd duel",
+    "shouted special-move names"
+   ],
+   "dark_or_horror_devices": [
+    "blood drain as a clock",
+    "the uniform that sucks blood",
+    "Satsuki's cold judgment (demoting a captain)"
+   ],
+   "shift_technique": "The tone moves from home comedy to a ruthless school hierarchy by cutting to Satsuki's calm voice, then back to slapstick on the court."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Senketsu will not activate without blood",
+    "payoff": "She gets a glove and a two-minute limit, and the match plays against this limit."
+   },
+   {
+    "setup": "Omiko cheats with her uniform",
+    "payoff": "Ryuko wins on a technicality that is also a joke at the rules."
+   },
+   {
+    "setup": "Aikuro trades information for a win",
+    "payoff": "The information is held back for the next episode."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show the opening song at about 96-171 s after a long wordless stretch, and the ending song at about 1377-1451 s. No other audio claims are made.",
+  "timing": {
+   "first_dialogue_s": 3.4,
+   "song_gaps": [
+    {
+     "start_s": 83.0,
+     "length_s": 99.0
+    },
+    {
+     "start_s": 1360.1,
+     "length_s": 91.8
+    }
+   ],
+   "last_dialogue_s": 1466.0,
+   "n_lines": 354,
+   "lines_per_min": 16.2,
+   "longest_silence_s": 26.3,
+   "scene_count_est": 10,
+   "how_estimated": "Count of silences of 9 s or more between subtitle lines outside the song gaps, read as scene breaks; fights and montages inside one scene are not split. The longest silence (about 1231 s) is the clothes-destroyed moment before the match is called."
+  },
+  "borrowable": [
+   "Spend the first minute on the last episode's cliffhanger, then cut to the opening song: the opening is the full stop.",
+   "Make a whole act one genre parody (here tennis) and let the hero's weapon break its rules.",
+   "Turn the hero's cost into a visible clock (two minutes of blood) so every fight has a timer."
+  ]
+ },
+ {
+  "series": "Kill la Kill",
+  "episode": 3,
+  "title": "Junketsu",
+  "year": 2013,
+  "genre_tags": [
+   "action",
+   "comedy",
+   "school",
+   "studio-trigger"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kill%20la%20Kill/%5BWatashi%5D%20Kill%20la%20Kill%20(HDTV).zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Kill_la_Kill_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 52,
+    "what_it_does": "Satsuki tells a child's-eye story in voice-over about being given a sealed 'wedding dress', Junketsu, so the villain gets her own wound before the hero fights her."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Aikuro explains the Life Fibers and what a Kamui is, therefore the show gets its rule in a calm talk scene right after the opening.",
+    "He says Ryuko's father left Senketsu to her, therefore her origin is tied to the world's rules.",
+    "Satsuki, angry that Ryuko wore a Kamui first, puts on the sealed Junketsu, therefore the antagonist gains a matching power.",
+    "She meets Ryuko in front of the school and overpowers her, therefore the hero is beaten again.",
+    "Ryuko's shame about the revealing uniform holds Senketsu back, therefore the flaw becomes the thing to solve."
+   ],
+   "midpoint_turn": "Satsuki wears Junketsu and takes the field: the episode turns from explanation into a duel that Ryuko cannot win as she is.",
+   "b_part": [
+    "Satsuki shows off Junketsu's power in a long wordless demonstration, therefore the audience feels the gap.",
+    "Ryuko tries a combat style and fails, therefore Mako's advice is needed.",
+    "Mako tells her to stop being embarrassed and go all in, therefore the comic sidekick gives the solution.",
+    "Ryuko lets Senketsu fully fuse with her, therefore she can fight Satsuki on equal terms.",
+    "Satsuki calls the fight to a halt and sets a new challenge, therefore the villain keeps control and the series gets a structure."
+   ],
+   "climax": "Ryuko stops resisting Senketsu and fights Satsuki as an equal in Bloodfury mode.",
+   "ending": "Satsuki says every club will come for Ryuko and she must defeat all of them to earn a duel; Ryuko accepts, and the ending song follows.",
+   "c_part": "Next-episode preview after the ending song.",
+   "next_hook": "A school-wide gauntlet of club captains with Satsuki as the final target."
+  },
+  "protagonist": {
+   "who": "Ryuko Matoi",
+   "want": "To beat Satsuki and get the truth about her father.",
+   "obstacle": "Her embarrassment holds her uniform back, and Satsuki now has a Kamui too.",
+   "how_the_want_is_shown": "She keeps running at Satsuki in the open street although Junketsu beats her again and again."
+  },
+  "world_rule_exposition": "Aikuro explains the rule (Life Fibers, Goku Uniforms vs Kamui) in a calm talk scene right after the opening; the rule is then immediately tested in the Satsuki fight, so the explanation is two minutes of talk followed by the demonstration.",
+  "tone": {
+   "comedy_devices": [
+    "Mako's blunt advice",
+    "exaggerated pose-heavy fights",
+    "speeches as shouts",
+    "Aikuro's flamboyant teacher persona"
+   ],
+   "dark_or_horror_devices": [
+    "Junketsu hurting Satsuki when she puts it on",
+    "the 'wedding dress' meaning in the avant",
+    "a villain who says she must not be beaten"
+   ],
+   "shift_technique": "The cold child's voice-over in the first minute puts the villain's pain in front of the jokes, and later beats borrow that seriousness against Ryuko's embarrassment."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The avant shows Junketsu as a sealed dress from childhood",
+    "payoff": "Satsuki wears it for the first time in this episode and it hurts her."
+   },
+   {
+    "setup": "Ryuko's embarrassment about the uniform",
+    "payoff": "She drops it after Mako's advice and gains full power."
+   },
+   {
+    "setup": "Satsuki says 'no one can beat me' in the avant",
+    "payoff": "The duel ends with her setting terms rather than winning outright."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show a quiet voice-over avant, the opening song at about 65-140 s, and the ending song at about 1377-1451 s. A 43 s wordless stretch around 791 s before Satsuki's first show of power suggests music or action carrying the scene.",
+  "timing": {
+   "first_dialogue_s": 9.2,
+   "song_gaps": [
+    {
+     "start_s": 52.1,
+     "length_s": 91.1
+    },
+    {
+     "start_s": 1361.7,
+     "length_s": 90.4
+    }
+   ],
+   "last_dialogue_s": 1467.1,
+   "n_lines": 309,
+   "lines_per_min": 14.2,
+   "longest_silence_s": 43.0,
+   "scene_count_est": 17,
+   "how_estimated": "Count of silences of 9 s or more between subtitle lines outside the song gaps, read as scene breaks; fights and montages inside one scene are not split."
+  },
+  "borrowable": [
+   "Give the villain a quiet, personal avant (a memory in voice-over) so the later fight carries a second emotion.",
+   "Put the rule explanation right after the opening and test it in the next scene so the talk has a payoff within minutes.",
+   "Let a long wordless stretch carry the villain's first demonstration of power."
+  ]
+ },
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 1,
+  "title": "Bust Through the Heavens with Your Drill!",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action",
+   "comedy",
+   "studio-gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown from the synopsis; no cold open is claimed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Simon digs for a living in an underground village where earthquakes are the only event, therefore the setting's ceiling is a physical limit and Simon's drill is his only tool.",
+    "Kamina drags Simon along on an attempt to reach the surface, which almost nobody does, therefore Kamina's want is shown as an action before it is stated.",
+    "A giant wolf-faced machine breaks through the ceiling into the village, therefore the outside arrives uninvited and answers the want with a threat.",
+    "A girl from a neighbouring village, Yoko, arrives chasing the machine, therefore a third lead with real combat skill joins and shows that a surface world exists."
+   ],
+   "midpoint_turn": "The machine crashes into the village: the set-up (earthquakes, the secret hole) turns into a chase where the only way out is up.",
+   "b_part": [
+    "Kamina and Simon find a small buried machine (the key), which Kamina names Lagann, therefore the tool Simon dug for is the weapon.",
+    "The trio use it against the intruder, therefore the heroes' first win comes from combining skill (Yoko), will (Kamina) and the key (Simon).",
+    "The fight leaves Giha village through the ceiling, therefore the first episode physically delivers the goal in the title."
+   ],
+   "climax": "The small machine Lagann defeats the giant intruder and the trio break out of the ceiling toward the surface.",
+   "ending": "Not stated in the synopsis; from memory the last image is the first sight of the sky (unverified).",
+   "c_part": null,
+   "next_hook": "The surface world, and Yoko's village, are open to them."
+  },
+  "protagonist": {
+   "who": "Simon, a shy digger, with Kamina as the loud driver of the plot.",
+   "want": "Kamina wants to reach the surface; Simon wants to stay safe and keep Kamina close.",
+   "obstacle": "A sealed underground village, a ceiling nobody breaks, and a giant intruder.",
+   "how_the_want_is_shown": "Kamina digs a hole with Simon's drill and climbs through it despite the rules."
+  },
+  "world_rule_exposition": "Per the synopsis, the world is taught by action: earthquakes, a secret hole, an invading machine and a rifle-carrying outsider. No lecture is mentioned.",
+  "tone": {
+   "comedy_devices": [
+    "Kamina's bravado against his low-level reality (from memory)",
+    "the mundane routine of village life"
+   ],
+   "dark_or_horror_devices": [
+    "the sudden destruction of the village by a giant machine"
+   ],
+   "shift_technique": "The synopsis supports a shift from routine to crisis by a single crash through the ceiling; further detail is not supported."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The village lives under a ceiling and earthquakes",
+    "payoff": "A machine breaks the ceiling and the heroes use the break to leave."
+   },
+   {
+    "setup": "Simon digs and finds a small buried machine",
+    "payoff": "The buried machine defeats the invader."
+   },
+   {
+    "setup": "The surface is 'almost unheard of'",
+    "payoff": "The trio go through the ceiling and into it."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let the hero's tool (the drill) be the plot key from the first scene so setup and payoff are the same object.",
+   "Give the boundary of the world a physical shape (a ceiling) and break it at the end of episode one.",
+   "Introduce three leads with three different tasks in one fight: will, skill, key."
+  ]
+ },
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 2,
+  "title": "I Said I'm Gonna Pilot That Thing!!",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action",
+   "comedy",
+   "studio-gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown; the synopsis does not describe one."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Kamina and Simon take Yoko and the small machine to her home village on the surface, therefore the setting moves from underground to a new community.",
+    "Surface life catches up with them: a new machine threat and the Beastmen who pilot them appear, therefore the heroes are drawn into defending a place that is not theirs.",
+    "Kamina is a passenger, not a fighter, but wants to fight, therefore his want to pilot drives the second half."
+   ],
+   "midpoint_turn": "The attack on Littner village turns the visit into a battle the heroes cannot avoid.",
+   "b_part": [
+    "The heroes help in the defence, therefore they earn standing.",
+    "Kamina forcibly ejects a Beastman from his machine, therefore the hero takes the villain's tool.",
+    "He takes control and names it Gurren, therefore Kamina finally has his own machine."
+   ],
+   "climax": "Kamina seizes a Beastman's machine and makes it his own.",
+   "ending": "Kamina in the cockpit of his new machine, named Gurren (as per the synopsis).",
+   "c_part": null,
+   "next_hook": "Two machines, Gurren and Lagann, for two partners."
+  },
+  "protagonist": {
+   "who": "Kamina",
+   "want": "To pilot a machine, as the title says.",
+   "obstacle": "He does not have one; the one he found needs Simon.",
+   "how_the_want_is_shown": "He ejects an enemy pilot and takes the machine by force."
+  },
+  "world_rule_exposition": "From the synopsis, the rule (Beastmen pilot machines called Gunmen) is shown when the enemies attack the village; nothing is said about a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "Kamina insisting on piloting (the title is an argument)"
+   ],
+   "dark_or_horror_devices": [
+    "an attack on a village"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kamina is left without a machine in episode one",
+    "payoff": "He steals one and names it."
+   },
+   {
+    "setup": "The Beastmen are the pilots of the enemy machines",
+    "payoff": "One is removed from his seat so the hero can sit there."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let the hero's wish be spoken in the title and answered in the last beat.",
+   "Pay off the want by taking the enemy's tool, not by receiving a gift.",
+   "Use a village under attack as the test of the new team rather than a duel."
+  ]
+ },
+ {
+  "series": "Tengen Toppa Gurren Lagann",
+  "episode": 3,
+  "title": "Who Do You Think You Are, Having Two Faces!?",
+  "year": 2007,
+  "genre_tags": [
+   "mecha",
+   "action",
+   "comedy",
+   "studio-gainax"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=List_of_Gurren_Lagann_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown; the synopsis describes none."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "After the last battle, the three go out to find food, therefore the episode starts at a quiet, practical level.",
+    "They meet a strong Beastman, Viral, and his powerful machine, therefore the first named rival is introduced."
+   ],
+   "midpoint_turn": "Viral's machine outclasses theirs, so the heroes are in danger and have to find a solution.",
+   "b_part": [
+    "Viral attacks with a better machine, therefore Gurren and Lagann are pressed.",
+    "The two machines combine into Gurren Lagann, therefore the title's two faces are explained by the climax."
+   ],
+   "climax": "Gurren and Lagann combine into a single, stronger machine to face Viral.",
+   "ending": "The new combined machine stands as the heroes' answer (the synopsis states only the combination).",
+   "c_part": null,
+   "next_hook": "Viral, now with a rematch reason."
+  },
+  "protagonist": {
+   "who": "Simon and Kamina as a pair",
+   "want": "To survive Viral and keep going.",
+   "obstacle": "A better pilot with a better machine.",
+   "how_the_want_is_shown": "They put their two machines together instead of retreating."
+  },
+  "world_rule_exposition": "The synopsis supports no lecture: the world's rule (combining) is introduced by being done in the climax.",
+  "tone": {
+   "comedy_devices": [
+    "the 'two faces' joke in the title"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Two separate machines in episode 2",
+    "payoff": "They combine in episode 3 and the title explains it."
+   },
+   {
+    "setup": "Viral appears as a stronger rival",
+    "payoff": "His strength is what forces the combination."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Let the villain's superior power be the reason the team has to invent something, not just a bigger fight.",
+   "Make the third episode the one where the team gets its final form, so a series' signature image arrives early.",
+   "Put the hook of the combo in the title and answer it in the last act."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 1,
+  "title": "Fooly Cooly",
+  "year": 2000,
+  "genre_tags": [
+   "ova",
+   "surreal",
+   "comedy",
+   "coming-of-age",
+   "gainax-production-ig"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=FLCL_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown. The synopsis starts with Naota's own description of his town as 'ordinary'; opening-song placement not supported."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Naota, bored in an ordinary town, is run over by a stranger on a scooter, therefore the 'nothing happens' voice-over is contradicted in the first scene.",
+    "She revives him with CPR and then hits him with a bass guitar, therefore he gets a horn-like bump and is marked as hers.",
+    "She stalks him until he learns of her; she becomes a live-in maid at his house, therefore the stranger moves into his home.",
+    "His father jokes about the CPR, therefore a family comedy line frames the weirdness."
+   ],
+   "midpoint_turn": "Haruko takes over his house and room: the intruder is inside the family.",
+   "b_part": [
+    "Naota tries to push her out, therefore the domestic fight carries the plot.",
+    "He meets Mamimi, his brother's girlfriend, and lies about having an American girlfriend, therefore the emotional line (jealous, small, a 12-year-old pretending) enters.",
+    "Mamimi collapses and a TV-headed robot and a giant robot hand burst from his bump and fight, therefore the weirdness turns to fighting.",
+    "Haruko ends the fight by hitting the robot with her guitar, therefore the hero is a bystander."
+   ],
+   "climax": "The TV-headed robot fights a giant robot hand from his head and Haruko smashes the robot with her guitar.",
+   "ending": "The damaged robot starts living in the Nandaba home (per the synopsis).",
+   "c_part": null,
+   "next_hook": "A robot in the house and a strange horn on his head."
+  },
+  "protagonist": {
+   "who": "Naota Nandaba, a 12-year-old boy.",
+   "want": "For something to happen (and not to be a child), while claiming nothing ever does.",
+   "obstacle": "His own pose of boredom; the invading woman and robot.",
+   "how_the_want_is_shown": "He lies to Mamimi about a girlfriend and fights Haruko over a bed."
+  },
+  "world_rule_exposition": "Almost none: the episode drops the viewer into odd events (CPR, guitar, robot from the head) and explains nothing; the rule (N.O. channel) comes in episode 2.",
+  "tone": {
+   "comedy_devices": [
+    "a deadpan boy next to extreme chaos",
+    "manga-style panel scenes (as per the synopsis)",
+    "a father with a dirty joke",
+    "slapstick with a bass guitar"
+   ],
+   "dark_or_horror_devices": [
+    "a car accident and a revival",
+    "a sad girl who says she is overflowing"
+   ],
+   "shift_technique": "The synopsis supports a cut from small domestic comedy to a sudden robot fight with no warning."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Naota says nothing happens in town",
+    "payoff": "A robot comes out of his head by the end."
+   },
+   {
+    "setup": "Haruko hits him with a guitar",
+    "payoff": "She hits the robot with it at the climax."
+   },
+   {
+    "setup": "Mamimi says she overflows",
+    "payoff": "She collapses and the robot fight starts."
+   }
+  ],
+  "sound_and_music_notes": "The Wikipedia page says one opening song, 'One Life', is used in episode 1 and one ending song, 'Ride on Shooting Star', in all episodes; placement in the episode is not stated.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open with a hero who states that nothing happens and break the statement in the first scene.",
+   "Use a household (father, bread, bed) as the arena for a surreal invasion so the weird has an ordinary stage.",
+   "Make the bizarre object (guitar) a recurring weapon, so the first use sets the gag."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 2,
+  "title": "Fire Starter",
+  "year": 2000,
+  "genre_tags": [
+   "ova",
+   "surreal",
+   "comedy",
+   "coming-of-age",
+   "gainax-production-ig"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=FLCL_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "X-rays show Naota's head is empty, therefore the robot and Haruko explain that something is wrong inside him.",
+    "Haruko introduces herself as Space Patrol and names Medical Mechanica, therefore the world's factory enemy is introduced as a short exposition.",
+    "She tries to break into the factory and fails, therefore the direct approach is shown not to work.",
+    "Mamimi names the robot 'Canti' after a game about arson, therefore the sub-plot of fire starts."
+   ],
+   "midpoint_turn": "A series of fires hits the city: the episode turns from space plot to a local mystery.",
+   "b_part": [
+    "Naota visits the burnt school and learns Mamimi is bullied, therefore the mystery points to a person.",
+    "He realises she is the arsonist, therefore the comedy becomes sad.",
+    "At a fire ritual she tells him she loved his brother, therefore the arson is a love story.",
+    "Another robot emerges from Naota's head and attacks, therefore the emotional scene is broken by combat."
+   ],
+   "climax": "Canti eats Naota and becomes a large weapon, and Haruko destroys the robot.",
+   "ending": "Naota wonders what he can do for Mamimi and promises to stay with her.",
+   "c_part": null,
+   "next_hook": "Naota is now tied to Mamimi and to the robot."
+  },
+  "protagonist": {
+   "who": "Naota",
+   "want": "To help Mamimi.",
+   "obstacle": "Her arson and the robot from his head.",
+   "how_the_want_is_shown": "He walks to her fire ritual and stays near her."
+  },
+  "world_rule_exposition": "Haruko says who she is and Medical Mechanica's role in short, quick statements; the N.O. portal is named; the rest is left for later.",
+  "tone": {
+   "comedy_devices": [
+    "a robot treated like a god by a lonely girl",
+    "a game about arson",
+    "comic failure of the factory break-in"
+   ],
+   "dark_or_horror_devices": [
+    "arson",
+    "school bullying",
+    "a girl performing a ritual for a fire god"
+   ],
+   "shift_technique": "The synopsis supports a move from a comic factory break-in to a sad arson investigation, ending with a combat spike."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The fire game and the fires",
+    "payoff": "Mamimi is the arsonist."
+   },
+   {
+    "setup": "Mamimi names the robot Canti",
+    "payoff": "Canti eats Naota and transforms, and saves him."
+   },
+   {
+    "setup": "Naota's brother is the reason she loved",
+    "payoff": "He promises to stay by her side."
+   }
+  ],
+  "sound_and_music_notes": "The Wikipedia page says the opening song for episodes 2 and 3 is 'Instant Music'; placement is not stated.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Hide a sad character reveal inside a mystery of small incidents (fires) and let the hero solve it.",
+   "Break a quiet emotional scene with a monster, then let the monster fight pay the emotion.",
+   "Give the monster a name by a lonely character so he becomes a character."
+  ]
+ },
+ {
+  "series": "FLCL",
+  "episode": 3,
+  "title": "Marquis de Carabas",
+  "year": 2000,
+  "genre_tags": [
+   "ova",
+   "surreal",
+   "comedy",
+   "coming-of-age",
+   "gainax-production-ig"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=FLCL_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The mayor, Ninamori's father, is in a scandal, therefore Ninamori is under pressure while she cares only about the school play.",
+    "Naota is voted to play the cat opposite her, therefore the school play becomes the episode's frame.",
+    "He skips rehearsal and grows cat ears, therefore the fairy tale becomes physical.",
+    "Ninamori flees the media at a train station; a scooter crash puts Naota's head against hers, therefore the N.O. channel reaches her."
+   ],
+   "midpoint_turn": "The crash connects their heads and she touches his N.O. manifestation, so the plot becomes about a girl with a robot problem.",
+   "b_part": [
+    "She stays at the Nandaba house, therefore she confides that she rigged the vote.",
+    "The next day they argue about the play and reveal each other's secrets, therefore a robot emerges from her head.",
+    "Haruko stops the robot by accidentally feeding it curry, therefore a comic act undoes the threat.",
+    "Canti destroys it, therefore the combat ends in a gag then a hit."
+   ],
+   "climax": "A Medical Mechanica robot emerges from Ninamori's head and is stopped by curry and destroyed by Canti.",
+   "ending": "The class performs the play and Ninamori's parents seem to call off their divorce.",
+   "c_part": null,
+   "next_hook": "Ninamori is now in the circle of people with N.O. exposure."
+  },
+  "protagonist": {
+   "who": "Naota, with Ninamori as the episode's emotional centre.",
+   "want": "Naota wants to avoid the play; Ninamori wants a perfect play so her parents will stay together.",
+   "obstacle": "The robot, the rumors, and the play itself.",
+   "how_the_want_is_shown": "Ninamori rigs the class vote so Naota is the cat, and Naota skips rehearsal."
+  },
+  "world_rule_exposition": "The rule (N.O. channel transfer) is shown when heads touch and a girl faints, then re-used when a robot comes out of her.",
+  "tone": {
+   "comedy_devices": [
+    "fairy tale parody (Puss in Boots)",
+    "cat ears growing",
+    "curry as a weapon",
+    "a class play as a stand-in for family"
+   ],
+   "dark_or_horror_devices": [
+    "a mayor scandal and a divorce",
+    "a robot taking over a girl's body"
+   ],
+   "shift_technique": "Domestic sadness (a failing marriage) is told through a school play so jokes and sorrow share one frame."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Naota is voted to play the cat",
+    "payoff": "She rigged it, and it is revealed in the fight."
+   },
+   {
+    "setup": "The play and the divorce",
+    "payoff": "The class performs and her parents appear to stay together."
+   },
+   {
+    "setup": "Cat ears",
+    "payoff": "The ears become the reveal that triggers the argument."
+   }
+  ],
+  "sound_and_music_notes": "Per the Wikipedia page, the opening song for this episode is 'Instant Music'; placement not stated.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Put a family problem in a school play so its comic and sad halves play at once.",
+   "Let an accidental gag (curry) decide the climax and then give the monster a clean end by a regular character.",
+   "Use a physical symptom (cat ears) to show a hidden secret in the story."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 1,
+  "title": "The Strongest Man",
+  "year": 2015,
+  "genre_tags": [
+   "superhero",
+   "action",
+   "comedy",
+   "parody",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=One-Punch_Man_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory (unverified), the opening fight between Saitama and a monster is placed before the opening song; the synopsis starts with it."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A monster, Vaccine Man, destroys a city and is about to kill a girl, therefore a hero steps in.",
+    "Saitama kills him with one punch, therefore the rule of the series (every fight ends in one punch) is delivered in the first scene.",
+    "A flashback shows him saving a boy from a crab monster three years earlier, therefore his origin is a simple, human act.",
+    "He trains until he is too strong and bored, therefore his want becomes a worthy opponent."
+   ],
+   "midpoint_turn": "Shift from monster fight to flashback and training: the hero's problem is that victory is easy.",
+   "b_part": [
+    "He defeats two brothers, one a giant, with ease, therefore the problem repeats.",
+    "He dreams of a subterranean race that is a real challenge, therefore his want is shown as a dream.",
+    "He wakes and finds the real race is weak, therefore the dream's promise is broken as a joke.",
+    "He kills their leader and the rest retreat, therefore the episode ends the way it began."
+   ],
+   "climax": "Saitama kills the leader of the Subterranean race with one hit.",
+   "ending": "The subterraneans retreat; the weak enemy is the last story image (per the synopsis).",
+   "c_part": null,
+   "next_hook": "A strong enemy is still missing."
+  },
+  "protagonist": {
+   "who": "Saitama, a bored, bald hero.",
+   "want": "A fight that matters, and to feel the old thrill.",
+   "obstacle": "He is already too strong.",
+   "how_the_want_is_shown": "He dreams about a strong enemy, and wakes to a weak one."
+  },
+  "world_rule_exposition": "The rule is demonstrated: a threat, one punch, no explanation; the flashback explains the cause in a dry, simple way.",
+  "tone": {
+   "comedy_devices": [
+    "the plain, bored hero against over-serious monsters",
+    "anti-climax of one-punch wins",
+    "a hope followed by a letdown"
+   ],
+   "dark_or_horror_devices": [
+    "a monster about to kill a girl",
+    "city destruction"
+   ],
+   "shift_technique": "The monster scenes are played with serious, high-effort animation, and the hero's casual face breaks the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The dream of a strong enemy",
+    "payoff": "The real enemy is weak."
+   },
+   {
+    "setup": "A monster is about to kill a girl",
+    "payoff": "One punch ends it without effort."
+   },
+   {
+    "setup": "Saitama's training",
+    "payoff": "It is the reason for his boredom."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Show the series' rule in the first minute and use the rest of the episode to show its cost.",
+   "Build up a dramatic threat (dream) and then break it with a weak real one for the gag.",
+   "Let a flashback give the hero a small, concrete origin instead of a grand one."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 2,
+  "title": "The Lone Cyborg",
+  "year": 2015,
+  "genre_tags": [
+   "superhero",
+   "action",
+   "comedy",
+   "parody",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=One-Punch_Man_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown; not described in the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The cyborg Genos hunts Mosquito Girl, who drains people in a swarm, therefore a second hero is introduced as the competent one.",
+    "Genos struggles and nearly self-destructs, therefore the stakes are raised.",
+    "Saitama stumbles in and beats her easily, therefore the reversal of the competent hero is a joke."
+   ],
+   "midpoint_turn": "Saitama beats her and Genos asks to be his apprentice, so the episode turns from fight to partnership.",
+   "b_part": [
+    "Genos tells a long, dull story of his family's death, therefore the sad backstory is a comic bore.",
+    "Saitama accepts him as a disciple, therefore a team is formed.",
+    "The House of Evolution's mutants try to capture Saitama, therefore the villain's group is introduced.",
+    "Only Armored Gorilla survives and agrees to answer questions, therefore the next episode's exposition is set up."
+   ],
+   "climax": "Saitama defeats Mosquito Girl and the next wave of mutants.",
+   "ending": "Armored Gorilla, the lone survivor, agrees to talk to the heroes.",
+   "c_part": null,
+   "next_hook": "The House of Evolution and its leader."
+  },
+  "protagonist": {
+   "who": "Genos, with Saitama as the comic centre.",
+   "want": "Genos wants Saitama's strength to avenge his family.",
+   "obstacle": "The mutant is too strong; Saitama is not interested.",
+   "how_the_want_is_shown": "Genos is ready to self-destruct and then begs to be his student."
+  },
+  "world_rule_exposition": "Genos's dull backstory is delivered as a bore and Saitama's reaction tells the audience how much to care; the House of Evolution is set up by a surviving enemy who will talk.",
+  "tone": {
+   "comedy_devices": [
+    "the effortless winner",
+    "a long and boring backstory",
+    "contrast of the serious cyborg and the casual hero"
+   ],
+   "dark_or_horror_devices": [
+    "a mosquito swarm that drains blood",
+    "a destroyed hometown backstory"
+   ],
+   "shift_technique": "Real tragedy is delivered and immediately deflated by the listener's lack of interest."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Genos nearly self-destructs",
+    "payoff": "Saitama arrives and ends it."
+   },
+   {
+    "setup": "Genos's long backstory",
+    "payoff": "Saitama accepts him as a disciple anyway."
+   },
+   {
+    "setup": "A surviving enemy",
+    "payoff": "He agrees to talk in the next episode."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Introduce the sidekick by letting him lose to an enemy the hero then beats casually.",
+   "Deflate a sad backstory by playing the listener as bored.",
+   "End by keeping one enemy alive to deliver the next episode's information."
+  ]
+ },
+ {
+  "series": "One-Punch Man",
+  "episode": 3,
+  "title": "The Obsessive Scientist",
+  "year": 2015,
+  "genre_tags": [
+   "superhero",
+   "action",
+   "comedy",
+   "parody",
+   "madhouse"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=One-Punch_Man_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Unknown; not described in the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Armored Gorilla tells the story of Doctor Genus, therefore the villain's motive (to study Saitama's power) is delivered in a character's voice.",
+    "Saitama and Genos reach the base, therefore the heroes go on the offensive.",
+    "Genus releases his strongest creation, Carnage Kabuto, therefore the boss fight is set."
+   ],
+   "midpoint_turn": "Kabuto beats Genos easily, so the hero's strong partner is out and the fight is Saitama's.",
+   "b_part": [
+    "Saitama wants to fight Kabuto, but Kabuto cowers when he senses Saitama's power, therefore the reversal is a joke on the boss.",
+    "Saitama explains his secret is a simple workout regimen, therefore the heroes and the scientist are astonished.",
+    "Kabuto goes berserk, therefore the fight escalates.",
+    "Kabuto is killed when Saitama realises he is missing a supermarket sale, therefore the stakes are comic."
+   ],
+   "climax": "Saitama kills the berserk Carnage Kabuto when the thought of a sale makes him strike.",
+   "ending": "Saitama and Genos rush to the sale while Genus abandons his research.",
+   "c_part": null,
+   "next_hook": "The loss of Genus's lab and the next threat."
+  },
+  "protagonist": {
+   "who": "Saitama",
+   "want": "A fight that matters; in the end, a discount.",
+   "obstacle": "The enemies are too weak, so the strongest creature runs away from him.",
+   "how_the_want_is_shown": "He is eager to fight Kabuto, then loses interest when the sale comes to mind."
+  },
+  "world_rule_exposition": "A surviving enemy narrates the villain's backstory and plan; Saitama's secret is then delivered as the deflation of the genre rule (training, not mystery).",
+  "tone": {
+   "comedy_devices": [
+    "a supermarket sale outranking a boss fight",
+    "a secret that is a plain workout",
+    "a boss who is afraid"
+   ],
+   "dark_or_horror_devices": [
+    "a mutant boss and his berserk form",
+    "a scientist who experiments on creatures"
+   ],
+   "shift_technique": "Serious boss build-up (backstory, base, monster) is released in one beat by an everyday thought."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The scientist wants to replicate Saitama's power",
+    "payoff": "Saitama says it is a workout routine and the scientist gives up."
+   },
+   {
+    "setup": "A supermarket sale",
+    "payoff": "The thought of it kills the boss."
+   },
+   {
+    "setup": "Genos is beaten",
+    "payoff": "Saitama needs only one hit."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Set up a big boss and kill it by a trivial everyday thought so the anti-climax is the gag.",
+   "Let the hero explain the 'secret' in a way that destroys the villain's plan.",
+   "Use a captured enemy as the narrator of the villain's backstory to avoid a flashback chapter."
+  ]
+ }
+]

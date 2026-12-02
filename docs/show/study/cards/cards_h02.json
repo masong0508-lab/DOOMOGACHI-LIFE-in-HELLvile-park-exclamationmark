@@ -1,0 +1,1285 @@
+[
+ {
+  "series": "Princess Tutu",
+  "episode": 1,
+  "title": "The Duck and the Prince (Ahiru to ouji-sama)",
+  "year": 2002,
+  "genre_tags": [
+   "magical girl",
+   "ballet",
+   "fairy tale",
+   "meta-fiction",
+   "comedy-drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Princess%20Tutu/%5BAhiru%5D_Princess_Tutu_01-26_%28R1-edited%29.rar (episode 1 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Princess_Tutu_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 56,
+    "what_it_does": "Storybook narration sets the myth: a dead author, an unfinished prince-and-raven story, a raven that escapes the book. It is the whole premise in under a minute, told as a fable, before any character speaks."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A duck dreams she is a duck watching a prince dance and wishing to dance with him, therefore the show opens on the want before the heroine is even human.",
+    "Ahiru wakes as a girl, bursts in on the prince Mytho dancing alone, babbles, and trips into him, so he is hurt.",
+    "His guardian Fakir arrives and drags Mytho away coldly, therefore we meet the obstacle and the prince's lonely side in one beat.",
+    "In ballet class the teacher is a cat and nobody but Ahiru notices, therefore the weirdness of the world is shown as normal to everyone else.",
+    "Rue, the star pupil, is Mytho's partner, but Ahiru is told to stay away, so she sulks and wants to apologise."
+   ],
+   "midpoint_turn": "After class Ahiru gathers courage to apologise to Mytho at his dorm but Fakir turns her away, so her small want (say sorry) is blocked and she is left with a wish to help the boy with the lonely eyes.",
+   "b_part": [
+    "That night she wishes aloud to help him, therefore the storyteller Drosselmeyer hears it and starts the story (the line about the water beginning to flow).",
+    "Next morning she tries again to apologise, but sees canary chicks learning to fly on the dorm roof, so the stakes jump from social to physical.",
+    "A raven attacks a hesitating chick, the chick falls, and Mytho leaps to save it and falls too, therefore Ahiru must act.",
+    "She is given a pendant and becomes Princess Tutu, dancing the Flower Waltz in the air to catch both, so the transformation is the payoff of her wish.",
+    "Drosselmeyer then reminds her she is only a duck, so the triumph carries a cost."
+   ],
+   "climax": "The airborne transformation and rescue dance set to a ballet piece, with no spoken lines for about 35 seconds.",
+   "ending": "Ahiru, the duck, with a lonely smile: story just begun, you are only a bird. Last image is the girl realising she was a duck all along.",
+   "c_part": "Next-episode preview in which Ahiru, now Tutu, asks Mytho to dance (about 27 s after the ending song).",
+   "next_hook": "The preview shows Tutu dancing with Mytho, hinting at the weekly job of returning pieces of his heart."
+  },
+  "protagonist": {
+   "who": "Ahiru, a clumsy girl who is secretly a duck.",
+   "want": "To make Mytho smile and to dance with him; first, simply to apologise.",
+   "obstacle": "Her own clumsiness, a cold guardian (Fakir), a rival (Rue) and the fact she is a duck.",
+   "how_the_want_is_shown": "She runs towards the dance room before school, blurts out apologies, repeatedly tries to reach the boys' dorm, and wishes aloud at night."
+  },
+  "world_rule_exposition": "The rule is taught by a narrator who is also a character: Drosselmeyer speaks as a storyteller over images, then a girl becomes Tutu in the middle of action. The world explains itself by ballet staging (storybook framing, the cat teacher everyone ignores) not by a lecture. The rule that Tutu is a duck-with-a-pendant arrives only at the last beat.",
+  "tone": {
+   "comedy_devices": [
+    "Ahiru's clumsiness and quacking as running slapstick",
+    "a cat for a ballet teacher that only the heroine finds odd",
+    "deadpan rival and over-the-top fairy-tale diction"
+   ],
+   "dark_or_horror_devices": [
+    "a raven attacking fledglings and a prince who may die",
+    "the storyteller Drosselmeyer treating the cast as material for a cruel story",
+    "hints that the heroine's power has a fatal price"
+   ],
+   "shift_technique": "A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Ahiru's dream of being a duck who cannot dance with the prince.",
+    "payoff": "She becomes Princess Tutu and dances with and for him, then learns she is a duck."
+   },
+   {
+    "setup": "The wish at night in the dorm (help his lonely eyes).",
+    "payoff": "Drosselmeyer answers it next morning and the raven attack gives her the means."
+   },
+   {
+    "setup": "Canary Mom and the chicks in the opening morning.",
+    "payoff": "The chicks' first flight and the raven are the trigger of the climax."
+   },
+   {
+    "setup": "The prologue's raven escaping the story.",
+    "payoff": "A raven appears in the real world and attacks the fledgling."
+   }
+  ],
+  "sound_and_music_notes": "Insert piece named in the subtitles as Flower Waltz at about 20:11 for the transformation; the music carries the climax and dialogue stops for about 35 s. The prologue is read in storyteller voice over still-like images. Ballet score is the show's identity (episode titles pair each with a ballet piece).",
+  "timing": {
+   "first_dialogue_s": 3.3,
+   "song_gaps": [
+    {
+     "start_s": 58,
+     "length_s": 128
+    },
+    {
+     "start_s": 1310,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1433.1,
+   "n_lines": 304,
+   "lines_per_min": 15.2,
+   "longest_silence_s": 35.3,
+   "scene_count_est": 19,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Open with a 55-second fable-narration prologue that tells the premise as a story, then cut to the hero waking up, so the premise and the heroine's want both land before the song.",
+   "Let the heroine's small concrete want (say sorry) be blocked at the midpoint and then be rescued by the big genre reveal, so the reveal answers a character beat not a plot demand.",
+   "Make the first transformation a near-wordless 35-second music set piece that pays off a wish spoken the night before."
+  ]
+ },
+ {
+  "series": "Princess Tutu",
+  "episode": 2,
+  "title": "Pieces of the Heart (Kokoro no kakera)",
+  "year": 2002,
+  "genre_tags": [
+   "magical girl",
+   "ballet",
+   "fairy tale",
+   "comedy-drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Princess%20Tutu/%5BAhiru%5D_Princess_Tutu_01-26_%28R1-edited%29.rar (episode 2 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Princess_Tutu_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 56,
+    "what_it_does": "Recap told as storybook narration: the shattered heart, the shards scattered through town. Every episode is re-framed as a chapter before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ahiru wakes in a dream-space where Drosselmeyer tells her she is Princess Tutu and the task is to return the shards of Mytho's heart, so the premise is stated as a job.",
+    "She accepts because she hopes to see Mytho smile, therefore the pendant is given back.",
+    "At school she is a duck again, and keeps tripping into awkward chats with Mytho, so every normal scene is a chance for him to feel something.",
+    "The cat teacher announces a pair performance and an anteater girl, bitter about Rue, targets Mytho as partner, therefore a competition is set up.",
+    "Ahiru ends up asked to be Rue's partner, so she must dance for real."
+   ],
+   "midpoint_turn": "Around the eyecatch the challenge becomes public: the anteater declares war on Rue and Rue picks Ahiru as her partner, so Ahiru is forced onto the floor.",
+   "b_part": [
+    "Ahiru dances badly but with heart and the pair wins, so she gets a small real victory.",
+    "She sees the anteater is driven by a glowing shard of Mytho's heart, bitterness, so the antagonist is revealed to be a lost feeling.",
+    "As Tutu she dances with the anteater and talks her out of it by saying her own dance is her own, so the villain is persuaded not fought.",
+    "The shard returns to Mytho, he feels something, and Fakir looks worried, so the weekly win seeds the next trouble."
+   ],
+   "climax": "Tutu dances with Anteaterina and the shard leaves her, with about 30 seconds of mostly wordless dance.",
+   "ending": "Mytho stirs and reacts to a new feeling; Ahiru, a duck again, gives a happy quack.",
+   "c_part": "Next-episode preview in which Ahiru wonders about Mytho being a prince out of a book (about 27 s after the ending song).",
+   "next_hook": "Ahiru wants to know who wrote the story Mytho came from."
+  },
+  "protagonist": {
+   "who": "Ahiru.",
+   "want": "To make Mytho smile by returning pieces of his heart.",
+   "obstacle": "Her own weak dancing, jealous rivals, and the fact that a shard's host does not know it is possessed.",
+   "how_the_want_is_shown": "She sits beside Mytho, asks him to be with her, quacks to cover for herself and accepts the pendant."
+  },
+  "world_rule_exposition": "One scene of Drosselmeyer in a dream-space gives the whole job description to a duck that keeps interrupting with quacks, so the gag undercuts the lecture. After that the rule is repeated only through action: a shard shows as a glow on the host.",
+  "tone": {
+   "comedy_devices": [
+    "Ahiru's clumsiness and quacking as running slapstick",
+    "a cat for a ballet teacher that only the heroine finds odd",
+    "deadpan rival and over-the-top fairy-tale diction"
+   ],
+   "dark_or_horror_devices": [
+    "a raven attacking fledglings and a prince who may die",
+    "the storyteller Drosselmeyer treating the cast as material for a cruel story",
+    "hints that the heroine's power has a fatal price"
+   ],
+   "shift_technique": "A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Pendant given back after Ahiru agrees.",
+    "payoff": "She uses it to become Tutu in the climax."
+   },
+   {
+    "setup": "Rue and the anteater as rivals in class.",
+    "payoff": "The shard behind the anteater's bitterness is revealed during the pair contest."
+   },
+   {
+    "setup": "Fakir watching Mytho.",
+    "payoff": "His worried look when Mytho feels something implies he wants the heart to stay missing."
+   }
+  ],
+  "sound_and_music_notes": "Ballet pieces carry both the contest dance and the climax; roughly 47 s of dialogue-free stretch around the climax. The title cites a Swan Lake piece.",
+  "timing": {
+   "first_dialogue_s": 2.7,
+   "song_gaps": [
+    {
+     "start_s": 56,
+     "length_s": 114
+    },
+    {
+     "start_s": 1313,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1433.4,
+   "n_lines": 339,
+   "lines_per_min": 16.7,
+   "longest_silence_s": 47.0,
+   "scene_count_est": 14,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Put the explanation of the job in a dream-space scene where the comic character keeps interrupting, so the lecture and the gag are the same beat.",
+   "Make the villain of the week a lost feeling that is talked out by an act (a dance), so each case is both a fight and a lesson.",
+   "End each case with a tiny visible change on the main character (he feels something), so the series arc advances 1 inch a week."
+  ]
+ },
+ {
+  "series": "Princess Tutu",
+  "episode": 3,
+  "title": "A Princess's Oath (Purinsesu no chikai)",
+  "year": 2002,
+  "genre_tags": [
+   "magical girl",
+   "ballet",
+   "fairy tale",
+   "comedy-drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Princess%20Tutu/%5BAhiru%5D_Princess_Tutu_01-26_%28R1-edited%29.rar (episode 3 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Princess_Tutu_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 37,
+    "what_it_does": "Short storybook recap: the story was interrupted and the shards scattered. It is shorter than in episode 2, so the format is already being compressed."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ahiru is scolded in class and wonders why the heroine of a story gets hurt, so she goes to the library.",
+    "She finds the book The Prince and the Raven and learns its author, Drosselmeyer, died long ago, therefore the narrator is a dead man writing the world.",
+    "She meets Mytho fetching water for Rue on a picnic and uses the water to clean a cut, so the errand has to be repeated.",
+    "Ahiru and Mytho search for water and stumble on a restaurant, so we move to a new, odd location."
+   ],
+   "midpoint_turn": "Inside the restaurant the owner, Ebine, serves only cold food, and Ahiru's pendant glows, so the place is revealed to hold a shard.",
+   "b_part": [
+    "Ebine will not let Mytho leave and keeps feeding him, so the shard is loneliness, shown as a woman who cannot stop serving.",
+    "Mytho eats because he does not understand hunger, so his lack of heart is dangerous in a new way.",
+    "Ahiru becomes Tutu and dances with Ebine, who talks about teasing customers who are gone, so the dance is a conversation.",
+    "The loneliness shard returns to Mytho and Ebine is left with her own shop."
+   ],
+   "climax": "Tutu dances with the lonely restaurant owner and the shard of loneliness leaves her.",
+   "ending": "After the oath scene, in which Rue and Fakir discuss Tutu and her fate, we learn that if Tutu confesses love to the Prince she turns into a speck of light.",
+   "c_part": "Short wrap: Ahiru's thought about restoring Mytho's heart, then a narrator preview (about 28 s).",
+   "next_hook": "The cost rule (confess and vanish) is the episode's last sting, so the series question becomes whether she can ever tell him."
+  },
+  "protagonist": {
+   "who": "Ahiru / Princess Tutu.",
+   "want": "To restore Mytho's heart and to be near him.",
+   "obstacle": "A host who will not release the shard, and Rue, who is Mytho's girlfriend.",
+   "how_the_want_is_shown": "She follows Mytho to fetch water, spends the water on his cut, and searches for more water."
+  },
+  "world_rule_exposition": "Rule 2 (the book exists and the author is dead) comes from a library scene where Ahiru reads, so the audience learns with her; rule 3 (the fatal price) comes from two other characters discussing her in the final minutes, so the audience knows more than the heroine.",
+  "tone": {
+   "comedy_devices": [
+    "Ahiru's clumsiness and quacking as running slapstick",
+    "a cat for a ballet teacher that only the heroine finds odd",
+    "deadpan rival and over-the-top fairy-tale diction"
+   ],
+   "dark_or_horror_devices": [
+    "a raven attacking fledglings and a prince who may die",
+    "the storyteller Drosselmeyer treating the cast as material for a cruel story",
+    "hints that the heroine's power has a fatal price"
+   ],
+   "shift_technique": "A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Cut on Mytho's hand and the need for water.",
+    "payoff": "The search for water leads to the restaurant and the shard."
+   },
+   {
+    "setup": "Cold dishes served in an empty restaurant.",
+    "payoff": "The coldness is loneliness; the shard leaves and the cooking is warm."
+   },
+   {
+    "setup": "The book and the dead author.",
+    "payoff": "Rue and Fakir use the book's story to explain Tutu's fate."
+   }
+  ],
+  "sound_and_music_notes": "Same ballet-piece structure; the episode has the densest dialogue of the three (413 lines) and the shortest silences (longest 17 s), as most of the case is talk in one location.",
+  "timing": {
+   "first_dialogue_s": 2.5,
+   "song_gaps": [
+    {
+     "start_s": 37,
+     "length_s": 109
+    },
+    {
+     "start_s": 1312,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1431.8,
+   "n_lines": 413,
+   "lines_per_min": 20.2,
+   "longest_silence_s": 17.4,
+   "scene_count_est": 7,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Move the case to one odd location (a restaurant) so a talky episode stays visually busy and the set itself carries the theme.",
+   "Reveal the cost of the hero's power in the final minute through other characters, so the audience carries dread into next week.",
+   "Use a mundane errand (get water) as the engine that drags two characters into the weekly case."
+  ]
+ },
+ {
+  "series": "Mawaru Penguindrum",
+  "episode": 1,
+  "title": "(title not verified; premise episode: Himari dies and is revived by a penguin hat)",
+  "year": 2011,
+  "genre_tags": [
+   "surreal drama",
+   "dark comedy",
+   "magical realism",
+   "family"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mawaru%20Penguindrum/%5Bgg%5D%20Mawaru%20Penguindrum.zip (episode 1 .ass)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 50,
+    "what_it_does": "Voiceover thesis about fate and who is born to what, over images, so the show's central question (is life set in stone) is posed before the first scene."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The brothers Kanba and Shoma make breakfast for sick sister Himari, and money is short, so we see the family's need and their love in one scene.",
+    "Kanba declares he will get the money at any cost, and a character says there is no God, so desperation is announced early.",
+    "Himari wants her Himari Day outing, so the plan is a trip to the aquarium with penguins, setting the show's animal motif.",
+    "At the aquarium Himari collapses, so the outing ends in an ambulance.",
+    "She is declared dead and the brothers are left with the paperwork and grief, so the episode kills its sweetest character at about the midpoint."
+   ],
+   "midpoint_turn": "A voice offers a deal: if you want the girl alive, a penguin hat appears and Himari revives, so the story flips from grief to a strange bargain.",
+   "b_part": [
+    "Himari returns to life but is changed, so normal life resumes with a new fear underneath.",
+    "A package of frozen penguins arrives and the brothers see penguin figures only they can see, so the supernatural rule is shown with a gag.",
+    "Daily errands (subway pass, locker) are jokes and show how the penguins interfere, so comedy keeps the mood light.",
+    "Himari becomes a stranger in the hat and a costumed transformation sequence plays (about 47 s without dialogue), so the genre is announced by a spectacle.",
+    "The new persona orders them to obtain the Penguin Drum and says her life is only on loan, so the weekly mission and the cost are stated together."
+   ],
+   "climax": "The transformation set piece and then the demand for the Penguin Drum, with the shock of a price attached to Himari's life.",
+   "ending": "Himari, changed by the hat, and the brothers staring at a stranger in the body of their sister; last emotional image is the question of whether she is still human.",
+   "c_part": "Post-song tag of about 10 s: a line about loving the word fate and a call to begin the Survival Strategy; the same tag form recurs in episode 2.",
+   "next_hook": "Himari's body now carries an agent who sends the brothers on a hunt for the Penguin Drum."
+  },
+  "protagonist": {
+   "who": "Shoma and Kanba Takakura (the younger brother is the viewpoint).",
+   "want": "Keep their sister Himari alive.",
+   "obstacle": "Poverty, her illness, and then a fate that sells her life back at a price.",
+   "how_the_want_is_shown": "Breakfast cooked to nurse her, a promise of money at any cost, a dash to the hospital, a fierce reaction to her death, and then accepting the hat's bargain."
+  },
+  "world_rule_exposition": "The rule is taught by a voice from a hat on Himari and then a stylised transformation, not by a lecture: the brothers ask the practical question (what will it cost?) and the answer is a price tag joke. Only the brothers see the penguins, so the rule is also shown by who can see what.",
+  "tone": {
+   "comedy_devices": [
+    "three-penguin sight gags and penguin-hat slapstick",
+    "brothers' bickering and absurd plans (tailing, hacking)",
+    "exaggerated cheap-price and rule jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a terminally ill sister who dies on screen",
+    "an unseen, cruel fate that sets a price on life",
+    "stalking and breaking into a house, shown with a straight face"
+   ],
+   "shift_technique": "A bright, jokey scene is followed by a cut to the sick girl or to the fate voice, and the rhythm is carried by a theatrical stock sequence that cuts between the jokes and the dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Himari asks for Himari Day and the aquarium.",
+    "payoff": "She collapses at the aquarium and the penguin hat is the answer."
+   },
+   {
+    "setup": "Kanba says he will get money at any cost.",
+    "payoff": "The cost becomes the Penguin Drum mission."
+   },
+   {
+    "setup": "Opening voiceover about fate.",
+    "payoff": "The final lines return to fate as the next job."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a recurring dialogue-free stretch of about 47 s near 18:32, consistent with the stock transformation sequence (my knowledge, not stated in subtitles). The ending song starts at about 21:49. Penguin-themed insert songs are signalled by the Insert style in later episodes' subtitles.",
+  "timing": {
+   "first_dialogue_s": 4.2,
+   "song_gaps": [
+    {
+     "start_s": 51,
+     "length_s": 99
+    },
+    {
+     "start_s": 1309,
+     "length_s": 97
+    }
+   ],
+   "last_dialogue_s": 1417.7,
+   "n_lines": 332,
+   "lines_per_min": 16.4,
+   "longest_silence_s": 46.7,
+   "scene_count_est": 9,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Kill the sweetest character at the midpoint of the pilot and then reverse it with a bargain, so the second half runs on the price.",
+   "Make the audience see the supernatural by having only the leads see the creatures, so the rule is a gag and a secret at once.",
+   "Use a fixed 45-second stock transformation as the show's visual signature, placed at the same point each week."
+  ]
+ },
+ {
+  "series": "Mawaru Penguindrum",
+  "episode": 2,
+  "title": "(title not verified; the brothers tail Ringo Oginome)",
+  "year": 2011,
+  "genre_tags": [
+   "surreal drama",
+   "dark comedy",
+   "magical realism",
+   "romance"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mawaru%20Penguindrum/%5Bgg%5D%20Mawaru%20Penguindrum.zip (episode 2 .ass)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 60,
+    "what_it_does": "A girl's voiceover about fated meetings and believing in fate, introducing Ringo as the second lead by her philosophy."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The brothers deal with the penguins at home and a dialogue-free stretch of about 48 s plays out, so the weekly ritual starts the episode.",
+    "The hat persona scolds them for failing and tells them where to find Ringo Oginome (the third car, second door) and that she has the Penguin Drum, so the target is a person with a time and place.",
+    "On the train and at her school they find her, with a shoe mishap and awkward contact, so first contact is a comedy of errors.",
+    "They hack information on her (Penguin #2 and #3 are with them) and plan to investigate a stranger, so desperation justifies a moral shortcut.",
+    "Himari's life is the stated deadline, so the brothers choose to do it."
+   ],
+   "midpoint_turn": "The brothers argue that it is a moral issue but there is no way she will hand it over if they just ask, so they commit to snooping.",
+   "b_part": [
+    "They search her bag and the places she goes and find nothing, so the Penguin Drum is not an obvious object.",
+    "They see Ringo herself tailing and photographing her teacher Tabuki, so the hunters find a stalker.",
+    "She shows Tabuki a swallow's nest and keeps a secret, so we meet her private desire.",
+    "The brothers piece together what Ringo is and what she believes, so the case turns to her faith in fate.",
+    "A call from home keeps Himari in the frame, so the stakes stay human."
+   ],
+   "climax": "The brothers connect Ringo to the Penguin Drum through her obsession and her faith that her future is written.",
+   "ending": "Ringo, alone, says that she believes in fate; that last line makes the theme the episode's image.",
+   "c_part": "Post-song tag of about 10 s: the brothers state they will do whatever it takes to save Himari and ask whether to start the Survival Strategy (same tag form as episode 1).",
+   "next_hook": "The brothers now know where the object might be and must get into Ringo's life."
+  },
+  "protagonist": {
+   "who": "Shoma Takakura (and Kanba).",
+   "want": "Get the Penguin Drum from Ringo to save Himari.",
+   "obstacle": "They do not know what it is, Ringo is a stalker with her own plan, and the fate voice sets a deadline.",
+   "how_the_want_is_shown": "They ride her train, skip school, hack data, and tail her in the open."
+  },
+  "world_rule_exposition": "The rule (find the object, life is on loan) is repeated by the hat's persona in a scolding scene, then the audience learns who Ringo is by watching her, so the second episode teaches a new character without a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "three-penguin sight gags and penguin-hat slapstick",
+    "brothers' bickering and absurd plans (tailing, hacking)",
+    "exaggerated cheap-price and rule jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a terminally ill sister who dies on screen",
+    "an unseen, cruel fate that sets a price on life",
+    "stalking and breaking into a house, shown with a straight face"
+   ],
+   "shift_technique": "A bright, jokey scene is followed by a cut to the sick girl or to the fate voice, and the rhythm is carried by a theatrical stock sequence that cuts between the jokes and the dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hat persona names Ringo and a train car.",
+    "payoff": "The brothers find her and then find she is stalking someone."
+   },
+   {
+    "setup": "Opening voiceover on fated meetings.",
+    "payoff": "Ringo's closing line about believing in fate."
+   },
+   {
+    "setup": "Himari as the deadline.",
+    "payoff": "The brothers' tag line at the end restates the cost."
+   }
+  ],
+  "sound_and_music_notes": "A dialogue-free stretch of about 48 s at 3:12 matches the transformation stock sequence seen in episode 1; the OP starts at about 1:00 and the ED at 21:48.",
+  "timing": {
+   "first_dialogue_s": 1.8,
+   "song_gaps": [
+    {
+     "start_s": 60,
+     "length_s": 93
+    },
+    {
+     "start_s": 1308,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1417.9,
+   "n_lines": 298,
+   "lines_per_min": 14.6,
+   "longest_silence_s": 47.6,
+   "scene_count_est": 17,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Introduce the second lead through a pre-song voiceover about her philosophy, so her theme is in the audience's head before she appears.",
+   "Make the hunters themselves the hunted by showing the target also follows someone, so the chase has a second layer.",
+   "Reuse the same fixed set piece at the same time in every episode, so the show gets a ritual beat for free."
+  ]
+ },
+ {
+  "series": "Mawaru Penguindrum",
+  "episode": 3,
+  "title": "(title not verified; curry and the break-in at Ringo's house)",
+  "year": 2011,
+  "genre_tags": [
+   "surreal drama",
+   "dark comedy",
+   "magical realism",
+   "romance"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Mawaru%20Penguindrum/%5Bgg%5D%20Mawaru%20Penguindrum.zip (episode 3 .ass)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "A warm family-meal memory in voiceover and short lines, so we feel what Ringo has lost before the plot starts."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ringo rushes about on a day that is, by her family rule, the day she makes curry, so her home life is introduced by a custom.",
+    "The brothers follow orders to find the Penguin Drum and say they will break in, so a crime is decided.",
+    "They sneak into her room and search, joking about the privacy of a girl's room, so moral discomfort is played as comedy.",
+    "Ringo comes home early and they must hide in the house, so the sequence turns into farce."
+   ],
+   "midpoint_turn": "Ringo starts cooking and talks about the history of curry and its spices while the brothers hide, so the search becomes a long comic stakeout with a wonderful speech.",
+   "b_part": [
+    "Ringo prepares curry for her teacher Tabuki and goes to his place, so the farce moves outdoors.",
+    "She is met by another woman and a showdown follows, so Ringo's dream is hurt.",
+    "A penguin (Penguin #3) steals and the brothers chase it, so slapstick continues while Ringo is sad.",
+    "The brothers admit they failed to follow Ringo and go home, so the hunt is over for the day.",
+    "At home Ringo's curry is shared with Himari and the brothers, so the closing scene is a meal."
+   ],
+   "climax": "The meal at the Takakura table, with Ringo and the siblings eating her curry together.",
+   "ending": "A letter-like voiceover to a mother about eating curry with family, so the last image is warmth.",
+   "c_part": "Post-song tag of about 10 s asking whether her fate is written here and what the brothers' mission means (same tag form as the earlier episodes).",
+   "next_hook": "A line asking whether her fate is written in this place, pointing to the next target."
+  },
+  "protagonist": {
+   "who": "Shoma and Kanba (with Ringo as co-lead).",
+   "want": "Find the Penguin Drum in Ringo's room.",
+   "obstacle": "Ringo's return, the cat, and their own shame.",
+   "how_the_want_is_shown": "They break in, search drawers, and hide, with Himari in the background."
+  },
+  "world_rule_exposition": "The rules are repeated in a few lines by the hat persona; the episode's main exposition is a comic curry speech by Ringo, which teaches the audience about her family and her theory of fate while the heroes hide, so the stakeout carries the lecture.",
+  "tone": {
+   "comedy_devices": [
+    "three-penguin sight gags and penguin-hat slapstick",
+    "brothers' bickering and absurd plans (tailing, hacking)",
+    "exaggerated cheap-price and rule jokes"
+   ],
+   "dark_or_horror_devices": [
+    "a terminally ill sister who dies on screen",
+    "an unseen, cruel fate that sets a price on life",
+    "stalking and breaking into a house, shown with a straight face"
+   ],
+   "shift_technique": "A bright, jokey scene is followed by a cut to the sick girl or to the fate voice, and the rhythm is carried by a theatrical stock sequence that cuts between the jokes and the dread."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The family rule that she makes curry on the 20th.",
+    "payoff": "She brings curry to Tabuki and then shares it at the Takakura table."
+   },
+   {
+    "setup": "The brothers hide in her house.",
+    "payoff": "Her speech about curry is given in their hearing, and the meal at the end gives them the dinner."
+   },
+   {
+    "setup": "Opening family-meal memory.",
+    "payoff": "The final meal restores that family shape."
+   }
+  ],
+  "sound_and_music_notes": "The same stock transformation stretch (about 48 s near 4:04) appears; the OP starts at about 0:55 and the ED at 21:49.",
+  "timing": {
+   "first_dialogue_s": 2.1,
+   "song_gaps": [
+    {
+     "start_s": 55,
+     "length_s": 103
+    },
+    {
+     "start_s": 1309,
+     "length_s": 97
+    }
+   ],
+   "last_dialogue_s": 1413.2,
+   "n_lines": 345,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 48.2,
+   "scene_count_est": 10,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Turn a break-in into a stakeout farce by having the target cook and give a long speech to the hidden thieves, so the exposition is also a joke.",
+   "Open and close with the same domestic image (a meal) so the episode has a visible arc.",
+   "Let the sympathetic target get hurt (rejection at the door) in the middle of the comedy, so the laugh and the pain share one scene."
+  ]
+ },
+ {
+  "series": "Sarazanmai",
+  "episode": 1,
+  "title": "(title not verified; becoming kappa and the box secret)",
+  "year": 2019,
+  "genre_tags": [
+   "magical boy",
+   "comedy",
+   "surreal drama",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sarazanmai/%5BAsenshi%5D%20Sarazanmai%20-%2001%20%5B9E2C2E1A%5D.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 100,
+    "what_it_does": "A monologue about connections that can vanish in an instant, plus a vow to protect one at all costs, so the theme is set as a promise before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song a morning-show routine shows the three life rules of a girl who carries a cardboard box and follows a lucky-selfie fortune, so a character is a ritual.",
+    "At school a classmate announces a new student, but it is a dream, so dream logic is signalled early.",
+    "Enta buys an odd object (a shirikodama) that makes a sound, so a curse is introduced as a purchase.",
+    "A frog-like Kappa ambushes them, erases memories, and demands help, and they refuse, so they are forced anyway.",
+    "A transformation sequence turns them into kappa (about 44 s without dialogue), so the genre arrives as spectacle."
+   ],
+   "midpoint_turn": "In the Desire Field the Kappa explains the rule: they are both alive and dead, kappa zombies steal desires, and the Dish of Hope is the prize, so the premise is delivered at about the midpoint.",
+   "b_part": [
+    "The box girl, now a kappa zombie, keeps her box away from the heroes, so a chase begins.",
+    "The heroes try to kapture her shirikodama in a fight, so we see the weekly mechanic.",
+    "A chant ritual leaks her secret to the heroes, replaying her morning self, so the secret is the real weapon.",
+    "The transfer also makes the three see each other's secrets, so the heroes' lies are exposed too.",
+    "Kazuki says nobody has the right to judge his connection with his friend Haruka even if he is deceiving himself, so the real plot (a lie inside the trio) starts."
+   ],
+   "climax": "The secret-leak ritual ending in desire digested, and the moment the box girl's secret is seen by everyone.",
+   "ending": "A hero texts good night to the idol Sara after confessing, with a hint he deceives himself; the last story image is a message sent to someone who may not exist.",
+   "c_part": "Otter police interrogation after the ending song (about 40 s) that previews the next episode's culprit.",
+   "next_hook": "The otters arrest a cat suspect in the preview and say desire extraction."
+  },
+  "protagonist": {
+   "who": "Kazuki, with Kuji and Enta as co-leads.",
+   "want": "Protect a precious connection (with Haruka, his younger brother) so he does not lose it.",
+   "obstacle": "The Kappa's rules, the exposure of secrets, and his own lie.",
+   "how_the_want_is_shown": "He keeps up a daily message ritual, argues that the connection is unbreakable, and says he will deceive himself to keep it."
+  },
+  "world_rule_exposition": "The rule is taught by the Kappa Keppi in one scene, over the heroes' refusals and jokes (they are told they can refuse, then are forced). The gag is the contrast: the mascot is bureaucratic and fussy while the heroes are rude, and the lesson reaches the audience through their questions.",
+  "tone": {
+   "comedy_devices": [
+    "pun-driven dialogue and wordplay on the episode's theme object (box, cat, kiss)",
+    "absurd mascot/otter-police interrogation scenes",
+    "a repeated chant and catchphrases"
+   ],
+   "dark_or_horror_devices": [
+    "a kappa zombie who steals a secret desire and leaks a secret on air",
+    "a hero's hidden obsession and self-deception played as sincere",
+    "a body found and a past crime hinted by the otter police"
+   ],
+   "shift_technique": "The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The box girl says she keeps her box with her at all times.",
+    "payoff": "The box's contents are the secret that leaks."
+   },
+   {
+    "setup": "The avant vow to protect a connection at all costs.",
+    "payoff": "The closing confession of lying to himself for a connection."
+   },
+   {
+    "setup": "The new student in a dream.",
+    "payoff": "The heroes later live a different new reality as kappa."
+   }
+  ],
+  "sound_and_music_notes": "The OP is flagged in the subtitles as a run of song lines from about 1:50 to 3:10; the Sara chant at about 16:46 and the ED at about 20:22; otter next-episode segment at 22:02. Pop-song ritual is the show's identity.",
+  "timing": {
+   "first_dialogue_s": 21.2,
+   "song_gaps": [
+    {
+     "start_s": 100,
+     "length_s": 92
+    },
+    {
+     "start_s": 1222,
+     "length_s": 101
+    }
+   ],
+   "last_dialogue_s": 1362.5,
+   "n_lines": 261,
+   "lines_per_min": 13.7,
+   "longest_silence_s": 44.1,
+   "scene_count_est": 15,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Make the weekly secret-leak a fixed musical ritual with a chant, so every episode lands the same emotional beat on a gag-friendly template.",
+   "Put the rules lecture inside a mascot who is fussy and bureaucratic so the heroes' rudeness gets the laughs.",
+   "Close the pilot on a small personal lie of a lead (a good-night text) so the series question is about the hero, not the monster."
+  ]
+ },
+ {
+  "series": "Sarazanmai",
+  "episode": 2,
+  "title": "(title not verified; cat jealousy and the Dish of Hope)",
+  "year": 2019,
+  "genre_tags": [
+   "magical boy",
+   "comedy",
+   "surreal drama",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sarazanmai/%5BAsenshi%5D%20Sarazanmai%20-%2002%20%5BB2467667%5D.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 132,
+    "what_it_does": "Continues straight from the last scene: Keppi explains the silver Dish of Hope and the heroes argue about what to wish for. It is a long cold open that plays as scene two of one story."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Keppi explains that the Dish of Hope grants wishes, and the heroes bargain about what to wish for, so each gets a reason to play.",
+    "Kazuki introduces his younger brother Haruka and sends a daily lucky-selfie message, so his motive is shown as a routine.",
+    "At school the trio are caught up in everyday life and talk of Kuji, so the world looks ordinary.",
+    "A news item says a man's body was found in the town, so a crime is hinted in the background."
+   ],
+   "midpoint_turn": "The family cat Nyantarou is snatched and Kazuki races after it through Asakusa, so the chase is both a gag and a personal stake.",
+   "b_part": [
+    "The otter police announce the week's culprit, a man who kidnaps and shaves pets, and a desire is extracted, so the villain is introduced by a gag.",
+    "The three kappa fight the cat zombie and a hand-holding rule is enforced as a gag, so the weekly mechanic repeats.",
+    "The Kappture chant leaks the zombie's secret, that he wanted to be a cat and be loved back, so his motive is human.",
+    "The leak also shows Kazuki's own act with the cat, so a lead's secret is exposed.",
+    "Kuji argues with Kazuki and the silver Dish of Hope turns out not to grant a wish, so the goal gets harder."
+   ],
+   "climax": "The Kappture chant and the leak of both the zombie's and Kazuki's secrets.",
+   "ending": "Kazuki resolves to go on for Haruka even so.",
+   "c_part": "About 10 s after the ending song: the Lucky Selfie Mission is complete and the cat is found safe, so a running gag pays off.",
+   "next_hook": "The silver Dish of Hope cannot grant a wish, so the quest stays open."
+  },
+  "protagonist": {
+   "who": "Kazuki.",
+   "want": "Win the Dish of Hope to help Haruka and keep the cat.",
+   "obstacle": "Kuji, the mascot's rules, and a hidden past.",
+   "how_the_want_is_shown": "He texts a morning message, chases the cat, and says he will go on for Haruka."
+  },
+  "world_rule_exposition": "The rules are restated quickly as an argument over wishes; new rules (silver dish) are added by a mascot line in the last minutes, so the exposition is a plot turn.",
+  "tone": {
+   "comedy_devices": [
+    "pun-driven dialogue and wordplay on the episode's theme object (box, cat, kiss)",
+    "absurd mascot/otter-police interrogation scenes",
+    "a repeated chant and catchphrases"
+   ],
+   "dark_or_horror_devices": [
+    "a kappa zombie who steals a secret desire and leaks a secret on air",
+    "a hero's hidden obsession and self-deception played as sincere",
+    "a body found and a past crime hinted by the otter police"
+   ],
+   "shift_technique": "The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Nyantarou the cat and the chase through Asakusa.",
+    "payoff": "The cat is found safe in the post-song tag."
+   },
+   {
+    "setup": "Daily lucky-selfie messages.",
+    "payoff": "The post-song tag says the mission is complete."
+   },
+   {
+    "setup": "The Dish of Hope as a prize.",
+    "payoff": "It turns out the silver dish cannot grant a wish."
+   }
+  ],
+  "sound_and_music_notes": "The OP is marked by song lines from about 2:23 and the ED at about 20:41; the Sara chant at about 17:47.",
+  "timing": {
+   "first_dialogue_s": 8.0,
+   "song_gaps": [
+    {
+     "start_s": 132,
+     "length_s": 92
+    },
+    {
+     "start_s": 1241,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1350.5,
+   "n_lines": 303,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 23.7,
+   "scene_count_est": 12,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Start episode two as a direct continuation of the last scene before the song, so the series reads as one flowing story.",
+   "Make the weekly villain a person whose secret is a bid for love, so the fight ends with sympathy.",
+   "Hold a one-line good news beat after the ending song to release tension."
+  ]
+ },
+ {
+  "series": "Sarazanmai",
+  "episode": 3,
+  "title": "(title not verified; kiss fish and the soccer wish)",
+  "year": 2019,
+  "genre_tags": [
+   "magical boy",
+   "comedy",
+   "surreal drama",
+   "mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sarazanmai/%5BAsenshi%5D%20Sarazanmai%20-%2003%20%5BD2D4DAF3%5D.ass",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.5,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 26,
+    "what_it_does": "Enta wakes and, in a short monologue, admits a love for Kazuki that cannot be said, so the heart of the episode is the cold open."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Breakfast is a pun on kiss fish, so the theme object arrives as a joke.",
+    "Enta wants to revive the golden combo with Kazuki and to see him play soccer again, so his wish is stated.",
+    "A schoolmate and former teammates talk about Kazuki having quit, so the cost of his choice is shown.",
+    "Enta's practice spot is claimed by others and a shout-match starts, so the conflict is about a place."
+   ],
+   "midpoint_turn": "The otter police announce the culprit, a kiss-fish shop owner, and desire extraction begins, so the villain arrives at about the midpoint.",
+   "b_part": [
+    "Women are kissed by flying kiss fish across Asakusa, so the town is disrupted by a gag.",
+    "The three become kappa and fight, so the weekly mechanic repeats.",
+    "The Kappture chant leaks the zombie's wish to be loved by every woman, so the secret is a joke that stings.",
+    "A flashback shows the kiss Enta gave Kazuki, so the heroes understand Enta's feeling.",
+    "An imperial transmission announces an interloper, so a larger plot hooks the end."
+   ],
+   "climax": "The chant leak with the flashback to Enta's kiss and his confession about a feeling.",
+   "ending": "Enta says playing soccer with Kazuki saved him and asks for a golden combo for life.",
+   "c_part": "About 70 s after the ending song: Haruka is handed Kazuki's discarded bracelet by a friend and then tells a space dream about a giant cat, so the episode closes on a gag.",
+   "next_hook": "Haruka's dream mentions a Star Prince, hinting at the next case."
+  },
+  "protagonist": {
+   "who": "Enta.",
+   "want": "To bring back the golden combo with Kazuki and see him play soccer again.",
+   "obstacle": "His own unsaid love, the kappa mechanic, and rivals who claim the practice field.",
+   "how_the_want_is_shown": "He guards the practice ground, prepares something to give Kazuki, and admits his feeling."
+  },
+  "world_rule_exposition": "By episode three the rules are shown by routine, so exposition is one line from an imperial transmission about an interloper; the audience learns the villains' structure by watching.",
+  "tone": {
+   "comedy_devices": [
+    "pun-driven dialogue and wordplay on the episode's theme object (box, cat, kiss)",
+    "absurd mascot/otter-police interrogation scenes",
+    "a repeated chant and catchphrases"
+   ],
+   "dark_or_horror_devices": [
+    "a kappa zombie who steals a secret desire and leaks a secret on air",
+    "a hero's hidden obsession and self-deception played as sincere",
+    "a body found and a past crime hinted by the otter police"
+   ],
+   "shift_technique": "The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The opening monologue of love unspoken.",
+    "payoff": "The ending states it to Kazuki as a request for the golden combo."
+   },
+   {
+    "setup": "Kiss fish at breakfast as a pun.",
+    "payoff": "Kiss fish fly in town and the zombie's desire is about kisses."
+   },
+   {
+    "setup": "Soccer as the wish.",
+    "payoff": "The practice field and the golden-combo line return at the close."
+   }
+  ],
+  "sound_and_music_notes": "The OP starts at about 0:26, the ED at about 19:58; the Sara chant at about 16:07; subtitles show a post-ED scene to 22:51.",
+  "timing": {
+   "first_dialogue_s": 12.8,
+   "song_gaps": [
+    {
+     "start_s": 26,
+     "length_s": 92
+    },
+    {
+     "start_s": 1198,
+     "length_s": 104
+    }
+   ],
+   "last_dialogue_s": 1371.0,
+   "n_lines": 298,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 18.7,
+   "scene_count_est": 14,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Keep the cold open to 26 seconds when the story needs the full time for the case, and vary its length by need.",
+   "Use a pun on the theme word to open every case so the audience gets the theme as a laugh.",
+   "End with a small sincere exchange between two leads after the monster is gone."
+  ]
+ },
+ {
+  "series": "Revolutionary Girl Utena",
+  "episode": 1,
+  "title": "The Rose Bride",
+  "year": 1997,
+  "genre_tags": [
+   "shoujo",
+   "surreal",
+   "fairy tale",
+   "school drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Kakumei%20Utena/Revolutionary_Girl_Utena_01-39_%28old_R1_styled%29.rar (Revolutionary Girl Utena - 01.English.ssa)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No separate cold open: the opening song comes first and the first line is about 92 s in; a short fairy-tale narration (the princess and the prince on a white horse) follows the song."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A fairy-tale narration says a girl wanted to become a prince herself, so the premise is a promise made in childhood.",
+    "Utena waits for her friend Wakaba, who ditched her to meet a boyfriend, so loyalty is shown by anger.",
+    "She is scolded for wearing a boy's uniform and replies that no rule forbids it, so her character is stated in a rule-breaking line.",
+    "She sees Saionji with the quiet girl Anthy, called the Bride, so the Bride concept is shown before it is explained.",
+    "Wakaba's love letter is pinned up and mocked, so the injustice that will drive the fight appears."
+   ],
+   "midpoint_turn": "Utena defends Wakaba and publicly challenges Saionji to a duel in the forest, so the hero chooses a fight for another girl.",
+   "b_part": [
+    "She goes to the forbidden forest and needs a key to enter, so the arena has an entrance rule.",
+    "A long dialogue-free stretch of about 83 s shows the arena rising in the sky, so the setting is a spectacle.",
+    "Saionji draws a real sword (the Sword of Dios) against her wooden one, so the odds are against her.",
+    "Narration recalls the childhood prince's words and Utena fights on, so the hero's memory is the weapon.",
+    "Utena wins and Saionji is stunned, so the first duel is a clean reversal."
+   ],
+   "climax": "Utena beats Saionji with a wooden sword against the Sword of Dios while the prince's words are recalled.",
+   "ending": "Anthy says she is the Rose Bride and now belongs to Utena, so the final image is a gift that is also a trap.",
+   "c_part": "About 90 s of ending song, then a short scene about a return duel and a next-time preview (about 28 s).",
+   "next_hook": "Utena must fight again, and the preview names the Absolute Destiny Apocalypse."
+  },
+  "protagonist": {
+   "who": "Utena Tenjou.",
+   "want": "To be a prince who protects people.",
+   "obstacle": "School rules, the council duelists and the mystery of the Bride.",
+   "how_the_want_is_shown": "She wears a boy's uniform, stands up for Wakaba, and walks into the forbidden forest."
+  },
+  "world_rule_exposition": "The Bride, the rose seal and the arena are not explained; they are shown through the duelists' lines and by Utena asking questions in the middle of the duel. The audience learns the rules by watching a person with a seal and a girl called the Bride.",
+  "tone": {
+   "comedy_devices": [
+    "Wakaba's sidekick banter and Chu-Chu the monkey",
+    "a vain student council and Nanami's tantrums",
+    "absurd stock rules (the dueling forest, the Bride)"
+   ],
+   "dark_or_horror_devices": [
+    "the duel arena as a dreamlike ritual with an impossible castle in the sky",
+    "a girl who is a possession called the Rose Bride",
+    "the swordplay of a prince who draws a sword from a girl's chest"
+   ],
+   "shift_technique": "A school-life comedy beat leads straight into a dialogue-free ritual (the stock arena ascent), so the tone shifts by changing the form (talk to ritual) rather than by changing the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The childhood prince and the ring.",
+    "payoff": "The ring and the prince's words are what Utena fights with in the climax."
+   },
+   {
+    "setup": "Wakaba's letter is humiliated.",
+    "payoff": "Utena fights Saionji for her."
+   },
+   {
+    "setup": "The Bride is introduced as a quiet girl.",
+    "payoff": "She is the prize who says she now belongs to Utena."
+   }
+  ],
+  "sound_and_music_notes": "The OP precedes the first line at about 92 s; the arena ascent (about 83 s from 14:32) is scored with choir and no dialogue; the ED starts at about 21:13; the preview ends with a tagline about the Absolute Destiny Apocalypse.",
+  "timing": {
+   "first_dialogue_s": 92.0,
+   "song_gaps": [
+    {
+     "start_s": 203,
+     "length_s": 72
+    },
+    {
+     "start_s": 872,
+     "length_s": 83
+    },
+    {
+     "start_s": 1273,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1390.4,
+   "n_lines": 244,
+   "lines_per_min": 13.9,
+   "longest_silence_s": 29.3,
+   "scene_count_est": 13,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Let the hero prove her rule by acting against the school rule in line three, so the character is defined by an act.",
+   "Show the weirdest world rule as a wordless ritual of 80+ seconds, so the weirdness is felt not explained.",
+   "End the pilot on a reversal that turns the prize into a bond (the Bride belongs to the winner)."
+  ]
+ },
+ {
+  "series": "Revolutionary Girl Utena",
+  "episode": 2,
+  "title": "For Whom the Rose Smiles",
+  "year": 1997,
+  "genre_tags": [
+   "shoujo",
+   "surreal",
+   "fairy tale",
+   "school drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Kakumei%20Utena/Revolutionary_Girl_Utena_01-39_%28old_R1_styled%29.rar (Revolutionary Girl Utena - 02.English.ssa)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the song comes first and the story starts with a morning scene at about 96 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Wakaba reads aloud from the love letter, so school life continues from the pilot.",
+    "The student council debate letters from a mysterious sender who calls for the world's revolution, so the council is a power structure.",
+    "Utena moves into the east dorm, so the setting changes.",
+    "She finds she shares a room with Anthy, so the Bride is now a roommate.",
+    "She asks Anthy questions and meets Chu-Chu, so the odd girl becomes warmer."
+   ],
+   "midpoint_turn": "Anthy refuses to go back to Saionji and says she is engaged to Utena, so the domestic calm turns into a threat.",
+   "b_part": [
+    "Saionji insists on a return match in the arena and threatens that those who defy the council vanish, so a duel is forced.",
+    "Utena says she fought for Wakaba, not the Bride, and then agrees because she would be expelled otherwise, so the choice is coerced.",
+    "She plans to lose on purpose, so the hero's plan is the opposite of a win.",
+    "A dialogue-free stretch of about 141 s shows the arena rise (the longest of the three), so ritual replaces talk.",
+    "In the duel something unexpected happens and Saionji asks if it was the Power of Dios, so Utena wins by accident of power."
+   ],
+   "climax": "The return duel, in which Utena does not lose on purpose and Saionji is stunned by a power he cannot name.",
+   "ending": "Utena tells Anthy she did it not for her but for Chu-Chu, because Saionji would tease him.",
+   "c_part": "After the ending song, a council scene about nominating her as a dance partner and a next-time tagline (about 20 s of dialogue).",
+   "next_hook": "Utena has been nominated for the ball dance."
+  },
+  "protagonist": {
+   "who": "Utena.",
+   "want": "To avoid fighting for a prize and still protect the people she cares about.",
+   "obstacle": "The rule that the winner owns the Bride, Saionji, and a council that threatens expulsion.",
+   "how_the_want_is_shown": "She says she will not fight for the Bride, plans to lose on purpose, and then wins anyway."
+  },
+  "world_rule_exposition": "The duel rules are told by Saionji and the council in a short conversation while Utena objects, so the exposition is a conflict of views.",
+  "tone": {
+   "comedy_devices": [
+    "Wakaba's sidekick banter and Chu-Chu the monkey",
+    "a vain student council and Nanami's tantrums",
+    "absurd stock rules (the dueling forest, the Bride)"
+   ],
+   "dark_or_horror_devices": [
+    "the duel arena as a dreamlike ritual with an impossible castle in the sky",
+    "a girl who is a possession called the Rose Bride",
+    "the swordplay of a prince who draws a sword from a girl's chest"
+   ],
+   "shift_technique": "A school-life comedy beat leads straight into a dialogue-free ritual (the stock arena ascent), so the tone shifts by changing the form (talk to ritual) rather than by changing the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Utena's plan to lose on purpose.",
+    "payoff": "She wins, and Anthy asks whether she really did not mean to lose."
+   },
+   {
+    "setup": "Anthy as a quiet roommate.",
+    "payoff": "She is now the prize in the arena."
+   },
+   {
+    "setup": "Chu-Chu in the dorm.",
+    "payoff": "Utena's final reason is Chu-Chu."
+   }
+  ],
+  "sound_and_music_notes": "The longest dialogue-free stretch (about 141 s from about 14:57) is the arena set piece with choir; the ED begins at about 21:05; a next-time tagline closes the episode.",
+  "timing": {
+   "first_dialogue_s": 96.1,
+   "song_gaps": [
+    {
+     "start_s": 897,
+     "length_s": 141
+    },
+    {
+     "start_s": 1265,
+     "length_s": 99
+    }
+   ],
+   "last_dialogue_s": 1389.6,
+   "n_lines": 212,
+   "lines_per_min": 12.1,
+   "longest_silence_s": 47.8,
+   "scene_count_est": 12,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Use a domestic roommate scene to teach a weird setting by questions, so the audience asks the same questions.",
+   "Repeat the wordless arena ritual each time but make it longer, so the repetition escalates.",
+   "End with a small personal reason rather than a big thesis."
+  ]
+ },
+ {
+  "series": "Revolutionary Girl Utena",
+  "episode": 3,
+  "title": "On the Night of the Ball",
+  "year": 1997,
+  "genre_tags": [
+   "shoujo",
+   "surreal",
+   "fairy tale",
+   "school drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shoujo%20Kakumei%20Utena/Revolutionary_Girl_Utena_01-39_%28old_R1_styled%29.rar (Revolutionary Girl Utena - 03.English.ssa)",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; after the song a short fairy-tale narration about the princess recaps the premise (about 91 s in)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The princess narration repeats and Utena looks at her ring, so the prince memory is the recurring motif.",
+    "She is greeted as a school star, so fame comes with a title.",
+    "Touga, the student council president, meets her and says he would like to know her better, so a charming rival appears.",
+    "She says she does not want a bride, so her want is restated.",
+    "Others talk of the coming dance, so the plot is the school ball."
+   ],
+   "midpoint_turn": "Utena is told she is nominated as a dance partner and dresses are delivered to her and Anthy, so the episode turns to her being pushed into a role.",
+   "b_part": [
+    "Nanami, Touga's sister, is jealous and plots to humiliate Utena through a special dress, so there is a comic villain.",
+    "Utena wears the dress and says it does not suit her, so the tension is about identity.",
+    "At the ball Nanami spills water on the dress, so the plan seems to work.",
+    "Anthy goes missing and Utena, out of the dress, finds her, so the loyalty to a friend replaces the vanity.",
+    "Utena asks Anthy to dance, so the ball ends with two girls dancing."
+   ],
+   "climax": "Utena, back in her boy's uniform, dances with Anthy while Nanami watches.",
+   "ending": "Touga says it is a shame she took off the dress he sent, and Nanami learns that her brother gave a dress to that girl.",
+   "c_part": "About 70 s after the ending song: a council scene with a line that wishes someone luck and a next-time tagline.",
+   "next_hook": "The council's interest in Utena and a wish of luck point to the next duel."
+  },
+  "protagonist": {
+   "who": "Utena.",
+   "want": "To keep being herself as a prince, not a girl in a dress.",
+   "obstacle": "Touga's charm, Nanami's trap, and the school's pressure.",
+   "how_the_want_is_shown": "She keeps the boy's uniform, says she does not want a bride, dislikes the dress, and takes it off."
+  },
+  "world_rule_exposition": "No new rule is taught; the episode relies on the prior two and uses the school's social pressure as a rule (the dance), so the exposition is a social one.",
+  "tone": {
+   "comedy_devices": [
+    "Wakaba's sidekick banter and Chu-Chu the monkey",
+    "a vain student council and Nanami's tantrums",
+    "absurd stock rules (the dueling forest, the Bride)"
+   ],
+   "dark_or_horror_devices": [
+    "the duel arena as a dreamlike ritual with an impossible castle in the sky",
+    "a girl who is a possession called the Rose Bride",
+    "the swordplay of a prince who draws a sword from a girl's chest"
+   ],
+   "shift_technique": "A school-life comedy beat leads straight into a dialogue-free ritual (the stock arena ascent), so the tone shifts by changing the form (talk to ritual) rather than by changing the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The nomination for the dance.",
+    "payoff": "Utena dances, but with Anthy and not as planned."
+   },
+   {
+    "setup": "Nanami's special dress and jealousy.",
+    "payoff": "Her prank soaks the dress and Utena sheds it, so the trap fails."
+   },
+   {
+    "setup": "Utena's ring.",
+    "payoff": "The ring is the object she looks at before the ball."
+   }
+  ],
+  "sound_and_music_notes": "No arena duel; the longest silence is about 54 s near 19:13 (the ball dance), standing in for the arena ritual; the ED begins at about 20:38; a council scene follows.",
+  "timing": {
+   "first_dialogue_s": 91.3,
+   "song_gaps": [
+    {
+     "start_s": 1238,
+     "length_s": 126
+    }
+   ],
+   "last_dialogue_s": 1390.5,
+   "n_lines": 241,
+   "lines_per_min": 12.3,
+   "longest_silence_s": 54.4,
+   "scene_count_est": 18,
+   "how_estimated": "Counted dialogue lines of the English subtitle file (songs and on-screen signs removed) and counted a scene break at each pause over 10 s between lines, plus one; this undercounts wordless scene changes. Gaps over 60 s are the song or ritual stretches. The longest silence excludes them."
+  },
+  "borrowable": [
+   "Swap the usual ritual for a different one (a ball dance) in the third episode so the format flexes without breaking.",
+   "Let the villain's prank fail because the hero drops the costume, so the reversal is also a character statement.",
+   "Reward the loyal friend with the last dance, so the climax is a choice of person over role."
+  ]
+ }
+]

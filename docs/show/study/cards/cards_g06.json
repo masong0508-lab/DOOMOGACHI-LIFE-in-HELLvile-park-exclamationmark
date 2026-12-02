@@ -1,0 +1,1074 @@
+[
+ {
+  "series": "Excel Saga",
+  "episode": 1,
+  "title": "The Koshi Rikdo Assassination Plot",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "workplace",
+   "sci-fi satire"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Excel_Saga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; treated as unknown rather than guessed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Ilpalazzo orders Excel to start wiping out the city's manga artists with one named target, therefore Excel marches off with total confidence and no plan.",
+    "A higher cosmic voice (the Great Will) and her own conscience get in the way, therefore the first attempt on the target fails.",
+    "She stops to talk with Pedro, the immigrant worker, and hunts for dinner, therefore the hunger and poverty of the cell become the real driver of the episode.",
+    "She hits the target a second time, therefore the story is framed as a repeated failed attempt rather than a single mission."
+   ],
+   "midpoint_turn": "The failed first attempt and the detour for food reset the plot: the mission is now secondary to survival, and a second try begins.",
+   "b_part": [
+    "Excel plans the second attempt, but hunger and distraction keep bending the plan away from the goal.",
+    "Each obstacle is a new genre or tonal swerve built on a tiny physical premise, therefore the scenes escalate in absurdity not in stakes.",
+    "The target keeps surviving by luck, therefore the villains look inept rather than menacing."
+   ],
+   "climax": "The second assassination try runs on the same pattern as the first and is undone by the world's own illogic, not by a clever defender (synopsis only says it is a second attempt).",
+   "ending": "Not established by the synopsis (it stops at the second attempt); expected to end on a failed-mission gag.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Excel, an overenthusiastic field agent of the ACROSS organisation",
+   "want": "To carry out the boss's order to kill a named manga artist and so advance the plan to rule the city.",
+   "obstacle": "Her own scatterbrain, hunger and poverty, plus the Great Will and her conscience.",
+   "how_the_want_is_shown": "She sets out on the first attempt at once, then makes a second attempt after eating, so the goal is shown by repeated action."
+  },
+  "world_rule_exposition": "The boss gives the order and the scale of the scheme in one stroke, then the world is shown by Excel's poverty and by the immigrant coworker, not by a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "extreme overconfidence against tiny means",
+    "interruptions by a cosmic voice",
+    "genre and format parody",
+    "food-and-poverty gags"
+   ],
+   "dark_or_horror_devices": [
+    "a murder order treated as a routine errand"
+   ],
+   "shift_technique": "Violence is played as a chore, so the dark premise never leaves the comic register (reading of the synopsis, not stated in it)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boss names the target and the plan",
+    "payoff": "The plan is tried twice and keeps failing"
+   },
+   {
+    "setup": "Excel's conscience and the Great Will interfere",
+    "payoff": "The first attempt is thwarted"
+   },
+   {
+    "setup": "Dinner is chased down",
+    "payoff": "Hunger sets up the second attempt"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Make the mission-of-the-week a plain order, then let the hero's own flaws and hunger knock it sideways so every scene earns a gag.",
+   "A second attempt after a failure is a cheap way to give the middle of a short episode a restart point."
+  ]
+ },
+ {
+  "series": "Excel Saga",
+  "episode": 2,
+  "title": "The Woman from Mars",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "workplace",
+   "sci-fi satire",
+   "sci-fi movie parody"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Excel_Saga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; treated as unknown rather than guessed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The episode is staged in the style of a sci-fi movie, therefore the genre dress tells the viewer the rules before any plot is stated.",
+    "Reinforcements from ACROSS turn out to be an invasion by the cute but tyrannical Puchuu Imperium, therefore the base is under threat from something adorable.",
+    "Excel launches a brave but misguided raid on their mothership, therefore her mission becomes the climax set-piece.",
+    "Nabeshin is aboard to free an old friend from the Puchuus, therefore a second line of action meets Excel's in the same place."
+   ],
+   "midpoint_turn": "The action moves from Earth to the alien mothership, and a second storyline (Nabeshin's rescue) joins the raid.",
+   "b_part": [
+    "Excel's raid and Nabeshin's rescue run in parallel on the ship, therefore both can be cut together for gags.",
+    "The aerial invasion force is destroyed, therefore the threat is removed by the end of the episode.",
+    "Excel ends as a prisoner of war, therefore she is set up for the next episode's situation."
+   ],
+   "climax": "The mothership raid and the destruction of the invasion force, with Excel's capture as the cost.",
+   "ending": "Excel is held as a prisoner of war, and Ilpalazzo admits Hyatt into ACROSS.",
+   "c_part": null,
+   "next_hook": "Excel is a prisoner of war (leads straight into the next episode's jungle prison)."
+  },
+  "protagonist": {
+   "who": "Excel, field agent of ACROSS",
+   "want": "To defeat the alien invasion by raiding its mothership.",
+   "obstacle": "The invaders are cute and tyrannical, and her own plan is misguided.",
+   "how_the_want_is_shown": "A direct solo raid on the mothership."
+  },
+  "world_rule_exposition": "The movie-genre costume is the exposition: a sci-fi film frame makes an invasion and a mothership instantly legible.",
+  "tone": {
+   "comedy_devices": [
+    "whole-episode genre parody",
+    "cute-but-tyrannical villains",
+    "a recurring author-avatar character (Nabeshin)"
+   ],
+   "dark_or_horror_devices": [
+    "tyranny and prisoner-of-war status behind a cute face"
+   ],
+   "shift_technique": "Menace is carried by the villains' cuteness, so horror and comedy share one image (reading of the synopsis)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Reinforcements are expected from headquarters",
+    "payoff": "They are the invasion"
+   },
+   {
+    "setup": "Hyatt is outside the organisation",
+    "payoff": "She is admitted to ACROSS at the end"
+   },
+   {
+    "setup": "Nabeshin comes to help an old friend",
+    "payoff": "The friend line pays off aboard the mothership"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Dress each episode in one named genre so the audience learns the grammar for free, then break it with a single absurd element.",
+   "Let a hostile force look adorable so the threat and the gag are the same image.",
+   "End the episode with a status change (prisoner, new member) that hands the next episode its premise."
+  ]
+ },
+ {
+  "series": "Excel Saga",
+  "episode": 3,
+  "title": "The Sacrificial Lamb of the Venomous Great Escape of Hell",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "workplace",
+   "sci-fi satire",
+   "action B-movie parody"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Excel_Saga_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; treated as unknown rather than guessed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The episode is staged as an action B-movie, including letterboxing, therefore the picture format itself is a gag and a rule.",
+    "Excel is trapped in the jungle after the mothership was destroyed, therefore she starts as a captive.",
+    "Hyatt is sent to find her and meets her neighbour on the way, therefore a rescue line runs beside the captive line.",
+    "Excel's captors are manly, gruesome troops with a soft spot for dogs, therefore their menace is undercut by tenderness."
+   ],
+   "midpoint_turn": "Nabeshin's unfinished business with the captors and the reveal of Excel's fellow prisoner change the story from rescue to a crossover reunion.",
+   "b_part": [
+    "Nabeshin faces the troops over old business, therefore the captors' threat gets a personal history.",
+    "The fellow prisoner is revealed to be Maetel from a famous sci-fi series, therefore a pop-culture cameo drives the reveal.",
+    "Hyatt wanders the jungle toward Excel, therefore the two lines converge."
+   ],
+   "climax": "The convergence of the captors, Nabeshin's old business and the famous prisoner's reveal (the synopsis does not state the outcome).",
+   "ending": "Not established by the synopsis.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Excel (captive) and Hyatt (searcher)",
+   "want": "Excel wants out of the jungle prison; Hyatt wants to find her.",
+   "obstacle": "Gruesome captors and a hostile jungle.",
+   "how_the_want_is_shown": "Hyatt is dispatched and travels; Excel is shown held."
+  },
+  "world_rule_exposition": "Format as exposition: the B-movie look and letterboxing say what kind of story it is before anyone speaks.",
+  "tone": {
+   "comedy_devices": [
+    "letterbox format gag",
+    "tough villains with a soft spot for dogs",
+    "cameo of another show's character"
+   ],
+   "dark_or_horror_devices": [
+    "gruesome captors, prisoner-of-war setting"
+   ],
+   "shift_technique": "Softening the brutes with a soft spot keeps the brutality funny."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Excel is a prisoner at the end of episode 2",
+    "payoff": "Episode 3 opens with her trapped in the jungle"
+   },
+   {
+    "setup": "Captors with a soft spot for dogs",
+    "payoff": "The soft spot undercuts their menace"
+   },
+   {
+    "setup": "An unnamed fellow prisoner",
+    "payoff": "Revealed as a famous guest character"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Open the next episode on the exact situation the last one ended with, then change the genre dress.",
+   "Give a brutal villain one ridiculous soft spot so the threat becomes a joke you can use later."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 1,
+  "title": "Excretion Without Honor and Humanity / Death Race 2010",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "action",
+   "gross-out",
+   "adult animation"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Panty_%26_Stocking_with_Garterbelt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; the episode holds two separate short stories, so each has its own opening."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: the sisters are sent to look into people eaten by toilets, therefore the case starts as a mystery with a gross monster behind it.",
+    "The cause is a Ghost bent on covering the city in feces, therefore the stakes are comic and filthy.",
+    "Segment 2: they chase a Ghost that can possess vehicles, therefore the plot becomes a road chase.",
+    "Panty's underwear (her weapon) gets stuck on the Ghost's head, therefore she cannot attack without risking it."
+   ],
+   "midpoint_turn": "The first segment ends and a second, unrelated Ghost story begins.",
+   "b_part": [
+    "The vehicle-possessing Ghost keeps the chase moving, therefore speed is the set-piece.",
+    "The weapon stuck on the Ghost's head turns the fight into a retrieval problem.",
+    "The sisters must get it back without damaging it, therefore the fight is bent by a petty rule."
+   ],
+   "climax": "Beating each segment's Ghost; for segment 2 the synopsis gives only the retrieval problem, not the result.",
+   "ending": "Not established by the synopsis.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Panty and Stocking, two angel sisters expelled from Heaven",
+   "want": "To earn Heaven Coins by defeating Ghosts so they can return to Heaven.",
+   "obstacle": "A disgusting, odd Ghost each segment; in segment 2 their weapon is stuck on the Ghost.",
+   "how_the_want_is_shown": "They are sent out and give chase."
+  },
+  "world_rule_exposition": "The premise (Ghosts, Heaven Coins, Daten City) is taught by repetition: each segment sends the sisters after one Ghost, so the rule is shown by the job, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "gross-out premises",
+    "parody of film titles (each title riffs on a film)",
+    "pettiness against a big threat"
+   ],
+   "dark_or_horror_devices": [
+    "people being eaten by a monster, played as farce"
+   ],
+   "shift_technique": "The monster is silly in cause (a toilet-themed Ghost), so danger never outweighs the joke (reading of the synopsis)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The weapon is Panty's underwear",
+    "payoff": "It gets stuck on the Ghost, which is the segment's problem"
+   },
+   {
+    "setup": "People are being eaten by toilets",
+    "payoff": "The cause is a feces-covering Ghost"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Pick a one-line absurd menace per segment and let the hero's own tool become the obstacle.",
+   "Run two short stories per episode with a clean hard cut so each can be a single idea."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 2,
+  "title": "The Turmoil of the Beehive / Sex and the Daten City",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "action",
+   "gross-out",
+   "adult animation"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Panty_%26_Stocking_with_Garterbelt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; the episode holds two separate short stories, so each has its own opening."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: the sisters look into disappearances at a high school, therefore they enter a teen social hierarchy.",
+    "They usurp the school queen bee, Barby, therefore they gain status and cover while investigating.",
+    "A teen occult geek and amateur Ghost hunter, Brief, helps them, therefore they find the culprit.",
+    "Barby is the Ghost behind the disappearances, therefore the rival from the status fight is the monster."
+   ],
+   "midpoint_turn": "The change between segments: the school story ends and the second segment's celebrity-scandal plot begins (adult content in this segment is outside our PG-21 use, so it is noted only as structure).",
+   "b_part": [
+    "Segment 2: Panty's old adult film leaks at the preview of the sisters' own film, therefore her celebrity lifestyle is at risk.",
+    "Panty travels the world with Stocking and destroys every copy but one, therefore a global chase replaces the premiere.",
+    "They keep the last copy, therefore the sisters share a secret.",
+    "Panty reveals she cut Stocking's scenes from their film, therefore Stocking gets revenge by uploading the last copy."
+   ],
+   "climax": "Stocking's revenge: the last copy is uploaded, which undoes all of Panty's cleanup.",
+   "ending": "The revenge upload closes the second segment on a betrayal punchline.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Panty and Stocking, two angel sisters expelled from Heaven",
+   "want": "To earn Heaven Coins by defeating Ghosts so they can return to Heaven.",
+   "obstacle": "In segment 1 the Ghost hides inside the school's social order; in segment 2 their own sisterly rivalry is the problem.",
+   "how_the_want_is_shown": "They enter the school and gain status; later they chase down copies of the tape."
+  },
+  "world_rule_exposition": "The premise (Ghosts, Heaven Coins, Daten City) is taught by repetition: each segment sends the sisters after one Ghost, so the rule is shown by the job, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "high-school genre parody",
+    "sibling rivalry that drives the plot",
+    "revenge reversal as final beat"
+   ],
+   "dark_or_horror_devices": [
+    "disappearances at a school (played comically)"
+   ],
+   "shift_technique": "The sisters' squabble undermines the high-stakes cleanup (reading of the synopsis)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Barby is a school queen bee",
+    "payoff": "She is the Ghost behind the disappearances"
+   },
+   {
+    "setup": "Panty cut Stocking's scenes",
+    "payoff": "Stocking takes revenge by uploading the last copy"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Make the villain an exaggeration of the status game the heroes are playing, so the investigation and the social plot are the same scene.",
+   "End a segment on the sibling betrayal, turning a team goal into a private grudge."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 3,
+  "title": "Catfight Club / Pulp Addiction",
+  "year": 2010,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "action",
+   "gross-out",
+   "adult animation"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Panty_%26_Stocking_with_Garterbelt_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis source; the episode holds two separate short stories, so each has its own opening."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: the sisters argue over a missing cup of pudding, therefore they split up.",
+    "Two Ghosts who work as a team appear, therefore the sisters need to fight together.",
+    "They put their differences aside to beat the paired Ghosts, therefore the quarrel is paid off by cooperation.",
+    "Segment 2: vengeful Ghosts cause a tissue paper shortage in the city, therefore men cannot clean up (crude by design; reduced to the structure here)."
+   ],
+   "midpoint_turn": "The first segment ends on the sisters teaming up; the second starts a new, citywide Ghost problem.",
+   "b_part": [
+    "The city-wide shortage is a ticking, silly crisis.",
+    "The sisters investigate its source, therefore they meet the Ghost type.",
+    "The Ghosts are defeated within the segment (assumed, not stated)."
+   ],
+   "climax": "In segment 1, the sisters unite against a Ghost team; in segment 2 the city crisis is resolved by the usual Ghost fight (not stated).",
+   "ending": "Not established by the synopsis.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Panty and Stocking, two angel sisters expelled from Heaven",
+   "want": "To earn Heaven Coins by defeating Ghosts so they can return to Heaven.",
+   "obstacle": "A petty fight over a pudding splits the team; a Ghost duo needs both of them.",
+   "how_the_want_is_shown": "They split up, then reunite to fight."
+  },
+  "world_rule_exposition": "The premise (Ghosts, Heaven Coins, Daten City) is taught by repetition: each segment sends the sisters after one Ghost, so the rule is shown by the job, not explained.",
+  "tone": {
+   "comedy_devices": [
+    "petty trigger for a big fight",
+    "parody of a famous film title",
+    "paired villains that mirror the heroes' conflict"
+   ],
+   "dark_or_horror_devices": [
+    "monster violence as slapstick"
+   ],
+   "shift_technique": "The pudding quarrel is the emotional engine and the Ghost fight is the proof of the reconcile (reading of the synopsis)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The sisters split up over pudding",
+    "payoff": "They must combine against paired Ghosts"
+   },
+   {
+    "setup": "Two Ghosts work as a team",
+    "payoff": "Their teamwork mirrors the sisters' need to team up"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Mirror the hero rift with a villain duo who need teamwork, so the fight forces the reconciliation.",
+   "Start a plot from the smallest trivial grievance and escalate it."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 1,
+  "title": "I Am Sergeant Keroro! (Meet the Sergeant!) / Sergeant Keroro Rising",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi",
+   "family",
+   "kids"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Sgt._Frog_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis; the episode is two roughly 11-minute segments."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: Keroro, an alien sent to invade Earth, is kept as a pet and made to do chores for the Hinata family, therefore the invasion has failed from the start.",
+    "The family is introduced as Fuyuki (a paranormal fan), Natsumi (his ill-tempered sister) and Aki (their manga-editor mother), therefore the cast is set by their relation to the alien.",
+    "Keroro gets his own basement room, which he turns into a base, therefore he has a secret HQ inside the enemy's house.",
+    "The room is haunted by a ghost he does not notice, therefore the comic irony of an unaware commander is set."
+   ],
+   "midpoint_turn": "Segment 2 is a prequel: it shows how the Hinatas first found Keroro, so the second half explains the first half's premise.",
+   "b_part": [
+    "Segment 2: the family finds and captures Keroro scouting in their house, therefore he becomes a captive.",
+    "Fuyuki takes the Keroball and fiddles with it, therefore he accidentally signals the invasion fleet.",
+    "The signal alerts the fleet of Keroro's capture, therefore the fleet could rescue him.",
+    "The fleet abandons him, therefore he is left doing household chores."
+   ],
+   "climax": "The fleet's abandonment of Keroro is the founding failure of the series: no rescue, only chores.",
+   "ending": "Keroro is left to perform chores around the Hinata household.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Sergeant Keroro, a frog-like alien invader",
+   "want": "To conquer Earth (Pekopon) as a soldier of Keron.",
+   "obstacle": "He is captured, abandoned by his fleet, and bossed by the family.",
+   "how_the_want_is_shown": "He builds a base in the basement room and later fails to be rescued."
+  },
+  "world_rule_exposition": "Rules arrive through the stranger's-eye situation: an alien who must live as a household pet shows by his chores and his room what the invasion means.",
+  "tone": {
+   "comedy_devices": [
+    "pomp-vs-failure (a commander doing chores)",
+    "prequel segment that explains the premise as a joke",
+    "unaware-protagonist irony (the haunted room)"
+   ],
+   "dark_or_horror_devices": [
+    "a haunted room played for comedy"
+   ],
+   "shift_technique": "The ghost is a background gag the hero ignores, keeping the supernatural cute."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The accidental signal sent via the Keroball",
+    "payoff": "The fleet abandons Keroro instead of rescuing him"
+   },
+   {
+    "setup": "Keroro furnishes a base in a haunted room",
+    "payoff": "He does not notice the ghost (a running gag)"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Use a prequel as the second segment of a pilot to explain the premise after hooking with it.",
+   "Let the hero's pride run into a domestic reality so the premise is a status joke."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 2,
+  "title": "Momoka & Tamama, Battle Begins! / Momoka & Tamama, Operation Overload the Hinatas",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi",
+   "family",
+   "kids"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Sgt._Frog_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis; the episode is two roughly 11-minute segments."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: Keroro goes to Fuyuki's school looking for his platoon, therefore the cast widens.",
+    "Momoka stalks Fuyuki and has met Private Tamama, therefore two romantic and alien lines cross.",
+    "She tries to confess, but Tamama farts from inside her schoolbag, therefore the confession is interrupted.",
+    "Momoka attacks Tamama and Keroro saves her, therefore the seemingly helpless Tamama snaps and counterattacks with laser breath."
+   ],
+   "midpoint_turn": "The first segment ends on the hidden alien's violent snap; the second begins at the Hinata house with Momoka as visitor.",
+   "b_part": [
+    "Segment 2: Momoka attends Fuyuki's paranormal club meeting to get closer, therefore Keroro and Tamama's antics keep interrupting her.",
+    "Keroro learns Tamama lives a pampered life at Momoka's mansion, therefore Keroro grows jealous.",
+    "The jealousy sets the two aliens in rivalry."
+   ],
+   "climax": "Keroro's jealousy of Tamama's pampered life, which turns the attention from the romance to the platoon's rivalry.",
+   "ending": "Not established by the synopsis.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Sergeant Keroro, a frog-like alien invader",
+   "want": "Keroro: to find his platoon. Momoka: to get close to Fuyuki.",
+   "obstacle": "Interruptions by the aliens (Tamama's gas, antics); Keroro's jealousy.",
+   "how_the_want_is_shown": "She stalks, confesses, joins the club meeting."
+  },
+  "world_rule_exposition": "Rules arrive through the stranger's-eye situation: an alien who must live as a household pet shows by his chores and his room what the invasion means.",
+  "tone": {
+   "comedy_devices": [
+    "bodily humour (the farce of the confession)",
+    "gap between cute and capable (Tamama's laser breath)",
+    "interrupted romance"
+   ],
+   "dark_or_horror_devices": [
+    "a hidden killer behind a cute face"
+   ],
+   "shift_technique": "A cute, helpless-looking character explodes into violence for one beat then returns to cute."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tamama hides in the schoolbag",
+    "payoff": "The fart ruins the confession"
+   },
+   {
+    "setup": "Tamama looks helpless",
+    "payoff": "He snaps and counterattacks"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Interrupt a sincere confession with a bodily gag to keep a romance line permanently comic.",
+   "Hide a cute character's lethal side until one beat so the reveal is a joke."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 3,
+  "title": "Keroro, Lethal Nervous Breakdown / Keroro, The Secret Mission Begins",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi",
+   "family",
+   "kids"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Sgt._Frog_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis; the episode is two roughly 11-minute segments."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Segment 1: Keroro feels trapped in the Hinatas' house and misses being outdoors, therefore he needs a way out.",
+    "Tamama and Fuyuki help brainstorm ways to leave unnoticed, therefore the team works on one goal.",
+    "Keroro finds his helmet badge makes him temporarily invisible, therefore the way out exists.",
+    "Segment 2: Natsumi suspects he will use the device to cause trouble, therefore she has hidden cameras installed."
+   ],
+   "midpoint_turn": "The first segment's solution (invisibility) becomes the second segment's problem (suspicion and surveillance).",
+   "b_part": [
+    "Natsumi finds binoculars outside and accuses Keroro of spying, therefore she blames him.",
+    "The family checks the footage and finds he did nothing odd, therefore he is cleared.",
+    "The real culprit is revealed as Giroro, another platoon member."
+   ],
+   "climax": "The reveal that Giroro is the culprit, which also introduces a new platoon member.",
+   "ending": "Giroro is revealed as the spy.",
+   "c_part": null,
+   "next_hook": "The next episode centres on Giroro (his name starts the next episode's lead segment)."
+  },
+  "protagonist": {
+   "who": "Sergeant Keroro, a frog-like alien invader",
+   "want": "To go outside without drawing attention.",
+   "obstacle": "He is an alien in a human house, watched by a suspicious Natsumi.",
+   "how_the_want_is_shown": "He brainstorms with allies, then tests the invisibility badge."
+  },
+  "world_rule_exposition": "Rules arrive through the stranger's-eye situation: an alien who must live as a household pet shows by his chores and his room what the invasion means.",
+  "tone": {
+   "comedy_devices": [
+    "problem and solution chained across two segments",
+    "false accusation cleared by footage"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Natsumi installs cameras",
+    "payoff": "The footage clears Keroro and exposes Giroro"
+   },
+   {
+    "setup": "The helmet badge gives invisibility",
+    "payoff": "It drives the next segment's suspicion"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Make the solution of segment one the problem of segment two so the short stories chain.",
+   "Prove a false accusation with evidence the accuser trusts, then reveal the real culprit last."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 1,
+  "title": "Arrival of the Psychokinetic Girl!",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "yakuza",
+   "slice of life",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hinamatsuri_(manga)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A mid-level yakuza relaxes at home when a metal pod drops on his head, therefore a naked girl emerges once he hits its switch.",
+    "She recalls nothing but her name, Hina, and uses psychokinesis to threaten him into buying clothes and toys, therefore he becomes her de facto guardian.",
+    "Hina asks to attend school, therefore Nitta says yes if she stops using her powers.",
+    "Her powers build up and explode in his apartment, therefore the rule of control is established."
+   ],
+   "midpoint_turn": "The story moves from the home to the yakuza job: Nitta uses her powers to clear land, and the boss orders revenge.",
+   "b_part": [
+    "Nitta uses her power to clear a plot for his company, therefore her ability is useful to his job.",
+    "His boss calls him to take revenge on a rival group, therefore the underworld plot calls.",
+    "He accidentally convinces Hina to do the job herself, therefore she wipes out the enemy office alone."
+   ],
+   "climax": "Hina wipes out the rival office single-handedly, so the cute girl is shown as lethal.",
+   "ending": "Hina has wiped out the whole enemy office.",
+   "c_part": null,
+   "next_hook": "A dangerous girl is now Nitta's responsibility; the pod and her origin remain a question."
+  },
+  "protagonist": {
+   "who": "Yoshifumi Nitta, a mid-level yakuza",
+   "want": "To live an ordinary, peaceful yakuza life.",
+   "obstacle": "A psychokinetic girl who threatens to destroy his furniture.",
+   "how_the_want_is_shown": "He buys her clothes and toys and enrols her in school, giving in to each demand."
+  },
+  "world_rule_exposition": "The rule (a psychic girl from the future, a pod, other such girls) is taught by action: the pod lands, a switch is hit, she demands clothes and toys and threatens furniture.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan crime world against a childlike alien",
+    "explosive power treated as a domestic accident",
+    "extreme understatement"
+   ],
+   "dark_or_horror_devices": [
+    "mass killing by a child, played as business"
+   ],
+   "shift_technique": "The yakuza office wipe-out is told as a job done, not as horror, keeping the tone dry."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The pod drops without explanation",
+    "payoff": "She stays and is enrolled in school"
+   },
+   {
+    "setup": "Her power builds up inside the flat",
+    "payoff": "It explodes in his apartment"
+   },
+   {
+    "setup": "Nitta lets her fight his battle by accident",
+    "payoff": "She wipes out the rival office"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Introduce a supernatural premise as a delivery, then spend the episode on a bill and a favour.",
+   "End on the cute character's lethal competence to promise the next gag.",
+   "Let the guardian stay by threat so his care starts as a deal."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 2,
+  "title": "This is How You Have a Superpower Battle!",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "yakuza",
+   "slice of life",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hinamatsuri_(manga)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A blonde girl emerges from a similar pod and takes down a street gang, therefore a second psychic exists.",
+    "Nitta meets her by chance at a ramen shop and finds she has the same powers, therefore he tracks her down with homeless contacts.",
+    "He uses Hina to subdue her, therefore the girl, Anzu, is stopped without further damage.",
+    "Hina offers to hang out with Anzu one last time before she returns to the future, therefore they sleep over at Nitta's flat."
+   ],
+   "midpoint_turn": "Anzu cannot return to her time; the story turns to a domestic comedy about the women who stop asking Nitta out because he has a daughter.",
+   "b_part": [
+    "Nitta's favourite women stop asking him out, therefore he goes out more and leaves Hina with canned mackerel.",
+    "Hina grows suspicious and asks classmate Hitomi to help find him, therefore Hitomi is pulled into a bar by a drunk and ends up working as a bartender.",
+    "Utako and Hina return and find Hitomi serving customers, including Nitta, therefore the group goes to a cabaret club and parties.",
+    "Nitta wakes to a large bill, therefore the night's fun has a price."
+   ],
+   "climax": "The party at the cabaret club, where all the lines meet.",
+   "ending": "Nitta wakes to a large invoice from the club.",
+   "c_part": null,
+   "next_hook": "Anzu is stuck in this time (her new life is the next episode's start)."
+  },
+  "protagonist": {
+   "who": "Yoshifumi Nitta, a mid-level yakuza",
+   "want": "To keep his old social life now that he has a daughter.",
+   "obstacle": "Hina's presence changes his image and his pay.",
+   "how_the_want_is_shown": "He goes out more and leaves her alone."
+  },
+  "world_rule_exposition": "The rule (a psychic girl from the future, a pod, other such girls) is taught by action: the pod lands, a switch is hit, she demands clothes and toys and threatens furniture.",
+  "tone": {
+   "comedy_devices": [
+    "superpower fight cut short",
+    "chain of small mix-ups that lead to a party",
+    "consequence gag (the bill)"
+   ],
+   "dark_or_horror_devices": [
+    "gang violence by a child, played lightly"
+   ],
+   "shift_technique": "The fight is quickly turned into an overnight stay, so the tone returns to comedy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Anzu says she will return to the future",
+    "payoff": "She cannot return"
+   },
+   {
+    "setup": "Nitta goes out more leaving Hina with a can",
+    "payoff": "Hina and Hitomi follow him to the bar"
+   },
+   {
+    "setup": "The party",
+    "payoff": "The invoice"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Chain unrelated characters into one night so a single party resolves several threads.",
+   "End the episode on a bill, the cheapest consequence gag."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 3,
+  "title": "Hobo Life 101",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "yakuza",
+   "slice of life",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hinamatsuri_(manga)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not established by the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Anzu is hunted by shopkeepers for shoplifting food, therefore a homeless man helps her escape.",
+    "He teaches her to live honestly at an encampment, therefore she begins collecting cans.",
+    "Nitta finds her and offers 40,000 yen, therefore she refuses and then accepts to help her fellow homeless.",
+    "Utako and the shopkeepers catch her and take most of the money for the stolen goods, therefore the windfall is cut."
+   ],
+   "midpoint_turn": "The story cuts to Hitomi secretly bartending after being blackmailed by Utako.",
+   "b_part": [
+    "The bar's patrons, including her homeroom teacher and the vice principal, take a liking to her drinks, therefore her secret job deepens.",
+    "Nitta remarks he would love Anzu and Hina to switch places, therefore he states the want that drives the next beat.",
+    "The next day Hina tries to clean the apartment to avoid her nightmare scenario, therefore her carelessness makes it worse."
+   ],
+   "climax": "Hina's cleaning disaster as Nitta's wish about switching is tested.",
+   "ending": "Hina's attempt to clean makes the flat worse.",
+   "c_part": null,
+   "next_hook": "The mess sets up the next episode: Nitta disowns Hina after finding the apartment trashed."
+  },
+  "protagonist": {
+   "who": "Anzu, a psychic girl who has fallen into homelessness",
+   "want": "To survive and help her fellow homeless.",
+   "obstacle": "Shopkeepers, her own money problems, and being caught with stolen food.",
+   "how_the_want_is_shown": "She collects cans and accepts the money for others' sake."
+  },
+  "world_rule_exposition": "Anzu's world is explained by a mentor: a homeless man teaches her the rules of living honestly by showing, not telling.",
+  "tone": {
+   "comedy_devices": [
+    "role reversal (homeless girl more responsible than the guardian)",
+    "secret-job comedy",
+    "mess as consequence"
+   ],
+   "dark_or_horror_devices": [
+    "poverty shown with warmth"
+   ],
+   "shift_technique": "Survival hardship is played with dry humour and a mentor's kindness."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Nitta wishes Anzu and Hina could switch",
+    "payoff": "Next episode Hina disrupts the flat so badly that he disowns her"
+   },
+   {
+    "setup": "Hitomi is blackmailed into bartending",
+    "payoff": "The patrons love her drinks"
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file reachable (kitsunekko.net blocked by the proxy); no timing data."
+  },
+  "borrowable": [
+   "Give a side character a full episode of her own struggle that cross-cuts with the lead's mess.",
+   "Plant a wish at the end of one beat that the next beat violates."
+  ]
+ }
+]

@@ -1,0 +1,1208 @@
+[
+ {
+  "series": "Shirobako",
+  "episode": 1,
+  "title": "Welcome to Musani! (title from memory, not in the subtitle file)",
+  "year": 2014,
+  "genre_tags": [
+   "workplace comedy",
+   "anime-about-anime",
+   "slice of life",
+   "ensemble"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirobako%20/Shirobako%20Horrible%20Subs%201-24%20%5B720p%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.7,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 339,
+    "what_it_does": "About 5.5 min before the first song-sized silence: five high-school animation-club girls rush to finish and screen their amateur film, fuelled by donuts, so the show's vow (make anime together) and its fuel motif are planted before any job exists. The sub timing shows a 57 s dialogue-free stretch at about 5:39, probably the opening song, shorter than usual, so op_position is inferred."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The club finishes its own film and screens it for a small audience, therefore the five friends are shown as a team with a shared dream.",
+    "Cut to the working present: Aoi is a production assistant at Musashino Animation, where their studio's TV series is about to air, therefore the dream has become a job with a schedule.",
+    "The first broadcast starts and the staff watch together, therefore we get a short win before the trouble.",
+    "Right after, the schedule reads out: cut dates, 3D check, dubbing for several episodes, therefore the audience learns that deadlines overlap."
+   ],
+   "midpoint_turn": "After the first-air celebration, the episode switches from party to firefighting: a key animator has not delivered the frames for episode four, and the cause is a quarrel between staff, so Aoi becomes the person who must carry paper between angry people.",
+   "b_part": [
+    "Aoi chases the missing frames, therefore she learns who is not speaking to whom.",
+    "The delay is explained as a domino effect on later episodes, therefore a small gap becomes a studio-wide threat.",
+    "Aoi has to move between a dubbing session, the studio and a phone, therefore her body is shown as the schedule's glue.",
+    "A colleague tells her to take a break and she answers with the donut motto, therefore the opening fuel gag returns as character."
+   ],
+   "climax": "The frame handoff and the argument behind it get patched just enough to keep episode four alive; no villain, only a fix held together by Aoi's legwork.",
+   "ending": "Aoi, on her way to dubbing, orders donuts in a small shop (plain, kinako, chocolate), the club's fuel motif closing the episode.",
+   "c_part": "After the ending song, a short coda at about 24:32 of a phone being answered with the studio's name; the same coda sits at the same time mark in episodes 2 and 3, so it is a running tag.",
+   "next_hook": "The episode-four problem is only patched, and the studio's next hard day is implied by the schedule lines."
+  },
+  "protagonist": {
+   "who": "Aoi Miyamori, production assistant",
+   "want": "Keep the schedule alive and be worthy of the animation-club promise",
+   "obstacle": "Too many people, too many overlapping deadlines, and no authority of her own",
+   "how_the_want_is_shown": "She is always moving: carrying frames, phoning, apologising, running between rooms, eating donuts on the go."
+  },
+  "world_rule_exposition": "The studio's rules (cut dates, retakes, who hands a cut to whom) come out as spoken task lists in rapid hallway and phone exchanges, each one ending with a person leaving the frame; Aoi is the newcomer who repeats the rule back to confirm it, so the audience hears it twice without a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "donut motto as running gag",
+    "deadline lists read at speed",
+    "coworkers talking at cross purposes",
+    "a show-within-show whose lines echo the real stress"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "The tone shifts by scene: warm club nostalgia, then a bright party, then a long unbroken run of problem dialogue; the shifts are cut hard, with no linking narration."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The club's donut habit in the opening film scenes",
+    "payoff": "Aoi's final donut order in the present"
+   },
+   {
+    "setup": "Roll call of overlapping deadlines early in the studio part",
+    "payoff": "The domino-effect warning that makes the episode-four fix matter"
+   },
+   {
+    "setup": "The show-within-show starts airing at the midpoint",
+    "payoff": "Later lines from that show comment on the staff's mood"
+   }
+  ],
+  "sound_and_music_notes": "From the sub timing: dialogue is wall-to-wall (about 19 lines a minute outside songs); a possible opening song at about 5:39 after a roughly 5.5 min avant; ending song starts about 22:48; a recurring phone-answer coda at about 24:32. Longest dialogue-free stretch is the 57 s song-like gap.",
+  "timing": {
+   "first_dialogue_s": 3.9,
+   "song_gaps": [
+    {
+     "start_s": 1368.0,
+     "length_s": 104.1
+    }
+   ],
+   "last_dialogue_s": 1481.0,
+   "n_lines": 442,
+   "lines_per_min": 19.3,
+   "longest_silence_s": 56.8,
+   "scene_count_est": 18,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Plant the show's fuel motif in a short opening scene and pay it off in the last shot of the episode.",
+   "Let the first win (the broadcast) arrive at the midpoint so the second half's crisis reads as a drop.",
+   "End every episode on the same small coda after the ending song so the audience learns to stay for it."
+  ]
+ },
+ {
+  "series": "Shirobako",
+  "episode": 2,
+  "title": "(title not in the subtitle file; from memory it is the Arupin episode)",
+  "year": 2014,
+  "genre_tags": [
+   "workplace comedy",
+   "anime-about-anime",
+   "slice of life"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirobako%20/Shirobako%20Horrible%20Subs%201-24%20%5B720p%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.7,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 58,
+    "what_it_does": "A short pre-song sequence tied to Shizuka's voice-acting audition (the file has audition and script signs in the first minute), so the episode's second thread starts before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The studio still lacks an animation supervisor for episode four, therefore Aoi has to phone people for help.",
+    "Aoi checks on Shizuka (the friend who wants to be a voice actor), therefore the club thread stays alive inside the work story.",
+    "The studio's recording session starts with the A part of the episode, therefore everyone is put in one room to listen to the lead voice.",
+    "The lead actor gives a read that does not match what some staff imagine, therefore a debate about the character begins."
+   ],
+   "midpoint_turn": "The recording room becomes a debate: the director, the sound staff and the animators each describe the lead character differently, so the problem switches from schedule to meaning.",
+   "b_part": [
+    "Staff argue over what the lead eats, how she reacts and how she cries, therefore a gag about a tiny taste detail carries a real question about character.",
+    "A staff member reveals a personal history that clashes with the character, therefore a laugh turns into a quiet beat.",
+    "The director states what the character needs to feel at a key plot point, therefore the room finally has a target.",
+    "Aoi stays out of the argument but has to turn the result into notes and a schedule, therefore the work falls back to her."
+   ],
+   "climax": "The character debate lands on one decision about how a key moment must feel, spoken as a single request to the whole room.",
+   "ending": "Late-evening small gesture of sharing home-made food (a takoyaki offer) with the group, closing on warmth after a long argument.",
+   "c_part": "The same phone-answer coda at about 24:32.",
+   "next_hook": "Episode four is still not drawn; the next episode picks up the retake crunch."
+  },
+  "protagonist": {
+   "who": "Aoi Miyamori",
+   "want": "Make the recording session produce what the production needs and keep her friend's dream in sight",
+   "obstacle": "Nobody agrees what the lead character is, and Aoi has no authority to decide",
+   "how_the_want_is_shown": "She sits in the room, takes notes, phones Shizuka, and carries the decisions to other departments."
+  },
+  "world_rule_exposition": "The rule 'a character is built by many hands' is shown by letting the director, writer-side staff and sound people talk past each other while a voice actor works through the same line again and again; the audience learns the recording workflow from the repeated take.",
+  "tone": {
+   "comedy_devices": [
+    "tiny taste-preference arguments about a fictional character",
+    "voice actors doing a line over and over",
+    "deadpan colleagues"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A funny argument is allowed to run until someone says something personal, then the room goes quiet for a beat, then the talk resumes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Shizuka's audition at the start",
+    "payoff": "She appears again as a voice on the phone during Aoi's day"
+   },
+   {
+    "setup": "Early request for an animation supervisor",
+    "payoff": "The question is still open at the end, handed to the next episode"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: opening song about 0:58 to 2:30 (about 92 s), ending song starts about 22:50 (about 102 s), phone coda at about 24:32. Dialogue density is the highest of the three (about 24 lines a minute), so most of the episode has almost no spoken silence.",
+  "timing": {
+   "first_dialogue_s": 5.8,
+   "song_gaps": [
+    {
+     "start_s": 57.6,
+     "length_s": 92.0
+    },
+    {
+     "start_s": 1369.5,
+     "length_s": 102.5
+    }
+   ],
+   "last_dialogue_s": 1481.4,
+   "n_lines": 509,
+   "lines_per_min": 23.8,
+   "longest_silence_s": 36.3,
+   "scene_count_est": 5,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Turn a creative argument into the main conflict and let the funniest detail be the one that matters most.",
+   "Open on a side-character's own mini-story before the song so the main thread arrives with a second one already running.",
+   "Close on shared food after a long fight so the ending feels earned without a speech."
+  ]
+ },
+ {
+  "series": "Shirobako",
+  "episode": 3,
+  "title": "(title not in the subtitle file; from memory unverified)",
+  "year": 2014,
+  "genre_tags": [
+   "workplace comedy",
+   "anime-about-anime",
+   "deadline thriller"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Shirobako%20/Shirobako%20Horrible%20Subs%201-24%20%5B720p%5D.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.7,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No spoken cold open: the first line is at 94.6 s, so the opening song seems to play first; the first dialogue then comes with an on-screen countdown (about four days until delivery) in the first minutes."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A caption sets a delivery countdown, therefore every conversation is now measured against it.",
+    "Aoi lists what still needs checking: cuts back from other departments, retakes, a cut-in date, therefore the audience has the full pile in one breath.",
+    "Staff say they are behind on episode four's retakes and cannot name a number, therefore Aoi has to count them herself.",
+    "Aoi pushes for hand-offs from several departments in one day, therefore she wins a promise for tomorrow noon.",
+    "A key animator's pace slows while a second one is late again, therefore the top two are overloaded."
+   ],
+   "midpoint_turn": "Around the middle, a hand-off that should have arrived has not, and Aoi finds the studio's own server and a coloring file are not where they should be, so the plan breaks.",
+   "b_part": [
+    "A search for the missing data leads to a staff member's local hard disk, therefore the fix needs a trip across town.",
+    "A friend from outside the studio helps with a favor, therefore Aoi's network is shown as a resource.",
+    "Aoi is told that anime is not made alone, therefore the theme is said once, aloud, at the lowest point.",
+    "The data arrives in time for the video edit, therefore the countdown stops at the last minute."
+   ],
+   "climax": "The last data package reaches the editor on time, and a client or colleague says they will wait for the broadcast.",
+   "ending": "A short, tired exchange between Aoi and a colleague about her having done well, with a hint that one night of rest is allowed.",
+   "c_part": "The same phone-answer coda at about 24:32.",
+   "next_hook": "The crisis is solved, but the staff problem behind it is not."
+  },
+  "protagonist": {
+   "who": "Aoi Miyamori",
+   "want": "Get the retake files to the editor before delivery",
+   "obstacle": "Data is in the wrong place and people who hold it are unreachable",
+   "how_the_want_is_shown": "She phones, runs, climbs stairs, counts cuts out loud and checks screens until the files are in her hands."
+  },
+  "world_rule_exposition": "The pipeline (cut, camera, retake, color data, edit) is taught by a countdown caption plus a character reading the list aloud while pointing at objects (screens, desks, boxes); each step becomes a place she must run to.",
+  "tone": {
+   "comedy_devices": [
+    "countdown caption",
+    "one-note colleagues with fixed tics",
+    "list dialogue at high speed",
+    "sugar as a coping gag"
+   ],
+   "dark_or_horror_devices": [
+    "exhaustion framing: lights left on, 'too many unread messages' caption"
+   ],
+   "shift_technique": "Clockwork pacing: stress escalates in steps with a short joke between each, and the joke is always about the same pressure."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The four-day delivery caption early on",
+    "payoff": "Data reaches the editor with no time left"
+   },
+   {
+    "setup": "The studio's hand-off chain is listed in the first half",
+    "payoff": "Each link in the chain is tested in the second half"
+   },
+   {
+    "setup": "Offers of sugar and rest",
+    "payoff": "The ending exchange grants a small rest"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: first line at 94.6 s so the opening song is placed first (inferred); ending song from about 23:00 (about 92 s); phone coda at about 24:32. Roughly 25 lines a minute with the longest quiet gap only 21 s.",
+  "timing": {
+   "first_dialogue_s": 94.6,
+   "song_gaps": [
+    {
+     "start_s": 0.0,
+     "length_s": 94.6
+    },
+    {
+     "start_s": 1380.2,
+     "length_s": 92.2
+    }
+   ],
+   "last_dialogue_s": 1481.0,
+   "n_lines": 531,
+   "lines_per_min": 24.6,
+   "longest_silence_s": 20.8,
+   "scene_count_est": 11,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "A visible countdown caption makes a pile of tasks readable at once.",
+   "Let a character read out the pile in one breath, then dramatize each item as a place she has to run to.",
+   "Say the theme once, aloud, at the lowest point, not before."
+  ]
+ },
+ {
+  "series": "Hyouka",
+  "episode": 1,
+  "title": "The Revival of the Classics Club and Its Traditions",
+  "year": 2012,
+  "genre_tags": [
+   "school mystery",
+   "slice of life",
+   "everyday mystery",
+   "romance undertone"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hyouka/%5BCoalgirls%5D_Hyouka.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 27.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 206,
+    "what_it_does": "Oreki's narrated energy-saving creed, his friend Satoshi teasing him about it, and a sister's request that sends him toward a club room; it sets the hero's flaw (do nothing) before anything asks him to act."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Oreki states his motto of saving energy, therefore a sister's order to revive a club is the exact thing he would avoid.",
+    "He goes to the club room to get it over with, therefore the first meeting happens in a room that is locked from the wrong side.",
+    "A girl, Chitanda, is already there and says she was locked in, therefore a closed-room puzzle appears in the first minutes of the episode.",
+    "Oreki idly works out who could have locked it and why, therefore his talent is shown before he admits to it."
+   ],
+   "midpoint_turn": "The title card comes at 5:55, after the song, and the puzzle is solved by reasoning in a room, so the episode proves the show's format (small question, clear logic) and Oreki is drawn into the club in spite of himself.",
+   "b_part": [
+    "Chitanda asks him to stay and be the club's brain, therefore Oreki joins with a sigh.",
+    "A school ghost story about a piano and a student circulates, therefore a second, smaller mystery sets up the next thing to solve.",
+    "Oreki reads old club traces and notes in an archive, therefore he is led to a past that seems to refer to him.",
+    "Satoshi and Chitanda press him for answers, therefore the last explanation comes with an audience."
+   ],
+   "climax": "Oreki solves the second puzzle by treating one mystery as an answer to another; the explanation is given as a quiet speech to the two friends.",
+   "ending": "A brief exchange where Chitanda thanks him and he declines to be thanked, closing on his reluctant willingness.",
+   "c_part": "After the ending song, a roughly 1 min next-episode preview ('next time' card with the title of the following episode).",
+   "next_hook": "The preview names the next episode's title; the real hook is that Oreki has now committed to a club."
+  },
+  "protagonist": {
+   "who": "Houtarou Oreki",
+   "want": "Do as little as possible",
+   "obstacle": "A club, a persistent girl, a sister's order and his own talent for noticing",
+   "how_the_want_is_shown": "He narrates his creed, slumps in chairs, answers in one word, then notices the one clue that changes the room."
+  },
+  "world_rule_exposition": "The show's rule (every puzzle has a mundane answer found by observation) is taught by doing: Oreki solves a locked-door question by listing who held which key and when, with the camera showing the doors; the audience learns the rule as a demonstration, not a statement.",
+  "tone": {
+   "comedy_devices": [
+    "Satoshi's teasing",
+    "Oreki's deadpan economy",
+    "Chitanda's curiosity ('I'm curious') used as a lever"
+   ],
+   "dark_or_horror_devices": [
+    "a ghost story told as a school rumor",
+    "a dead student in the rumor"
+   ],
+   "shift_technique": "Light banter is cut to a quiet pause at the moment a clue lands, with the camera dwelling on an object, then back to banter."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The locked door and who held the key",
+    "payoff": "Oreki's list of key-holders gives the answer"
+   },
+   {
+    "setup": "Oreki's do-nothing motto",
+    "payoff": "He is the one who keeps working the second puzzle after everyone else is done"
+   },
+   {
+    "setup": "The ghost story told at lunch",
+    "payoff": "It supplies the second mystery's key fact"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: dialogue at about 21 lines a minute; avant of 3.4 min; song block of 148 s (song plus title card) starts about 3:26; ending song at about 25:29; 'next time' at 27:06. Quiet gaps of 20 s at about 12:22 and 10 s at 13:55 are where the key logic is thought through (inferred).",
+  "timing": {
+   "first_dialogue_s": 7.4,
+   "song_gaps": [
+    {
+     "start_s": 205.6,
+     "length_s": 148.1
+    },
+    {
+     "start_s": 1529.4,
+     "length_s": 96.8
+    }
+   ],
+   "last_dialogue_s": 1629.5,
+   "n_lines": 473,
+   "lines_per_min": 20.6,
+   "longest_silence_s": 20.0,
+   "scene_count_est": 8,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Start with the hero's flaw as narration, then give him an obstacle that is the exact opposite.",
+   "Show the world's logic by demonstration: a small puzzle solved with objects on screen.",
+   "Hold a short wordless beat on an object when a clue lands, so the audience can solve it too."
+  ]
+ },
+ {
+  "series": "Hyouka",
+  "episode": 2,
+  "title": "The Activities of the Classics Club and Its Honor",
+  "year": 2012,
+  "genre_tags": [
+   "school mystery",
+   "slice of life",
+   "everyday mystery"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hyouka/%5BCoalgirls%5D_Hyouka.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25.6,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 78,
+    "what_it_does": "Oreki's sister's letter read aloud over images, therefore the first thing we hear is the voice that is pushing him; the letter ties the hero to the club."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A month has passed and the club is quiet, therefore the members decide to make an anthology for the school festival.",
+    "They learn that the festival has rules about food, therefore the plan has to be changed before it starts.",
+    "Chitanda hears about a library book that is borrowed every week and returned, therefore her curiosity targets it.",
+    "Oreki is pulled into checking the lending record, therefore the investigation begins as a favor he cannot refuse."
+   ],
+   "midpoint_turn": "Right after the title card at 2:51 and a stretch of club talk, the weekly-borrowing question becomes the main thread; the club leaves its room to go to the library, so the story moves to a new place.",
+   "b_part": [
+    "The record shows a list of names that are all girls, therefore a romance reading is tested and tossed out.",
+    "Oreki uses a coin to settle a yes-or-no argument, therefore his method is shown as play.",
+    "He asks one of the library staff about timing, therefore the pattern is found: the book moves with a school schedule.",
+    "He identifies the weekly cycle as a combined class and explains it step by step, therefore the answer is dull in a good way."
+   ],
+   "climax": "The explanation: the rotating class explains the weekly loan, and the book is used in an ordinary way, not a secret.",
+   "ending": "A girl who is unknown to the club asks to meet Oreki privately; the conversation ends with a joke that she might be about to confess, and he is stuck.",
+   "c_part": "About 1 min of 'next time' preview after the ending song.",
+   "next_hook": "The meeting with the unknown girl, hinted at by the preview title."
+  },
+  "protagonist": {
+   "who": "Houtarou Oreki",
+   "want": "Keep his energy-saving life and avoid extra tasks",
+   "obstacle": "Chitanda's curiosity and his own habit of finding answers",
+   "how_the_want_is_shown": "He slumps over the loan record and tosses a coin to avoid thinking, yet he is the one who spots the pattern."
+  },
+  "world_rule_exposition": "The school's rules (festival food ban, library lending, class schedule) arrive as small errands the club is given, each one a place they walk to; the pattern in the book record is shown by the camera reading the list, so the viewer sees the same data the hero sees.",
+  "tone": {
+   "comedy_devices": [
+    "coin toss as method",
+    "club members talking over each other",
+    "teasing about romance"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "None noted; the mood stays light, with a slight chill only in the last phone-call scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The club needs a project (an anthology)",
+    "payoff": "The library puzzle is the first thing they do with their free time and it leads to the next episode's request"
+   },
+   {
+    "setup": "A list of names that are all girls",
+    "payoff": "The names are explained by the class schedule, not by romance"
+   },
+   {
+    "setup": "The sister's letter in the opening",
+    "payoff": "A phone call from her appears near the end"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: letter narration starts at 25.6 s; song block starts about 1:18 for 93 s; title card at about 2:51; ending song at about 23:54; preview about 25:34. A 21 s quiet stretch near 3:19 and several 10 s stretches in the library middle are where silence is used to read the record (inferred).",
+  "timing": {
+   "first_dialogue_s": 25.6,
+   "song_gaps": [
+    {
+     "start_s": 77.8,
+     "length_s": 93.0
+    },
+    {
+     "start_s": 1434.0,
+     "length_s": 100.9
+    }
+   ],
+   "last_dialogue_s": 1538.5,
+   "n_lines": 434,
+   "lines_per_min": 19.7,
+   "longest_silence_s": 20.6,
+   "scene_count_est": 13,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Open with a letter read in a family voice, so the pressure on the hero arrives with a voice before a face.",
+   "Make the mystery a boring data set (a loan record) and show the data on screen.",
+   "End on a small dangling social question (a private meeting) that the preview card names."
+  ]
+ },
+ {
+  "series": "Hyouka",
+  "episode": 3,
+  "title": "A Descendant of the Classics Club and Her Reasons",
+  "year": 2012,
+  "genre_tags": [
+   "school mystery",
+   "slice of life",
+   "everyday mystery",
+   "nostalgia"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hyouka/%5BCoalgirls%5D_Hyouka.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 27.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 69,
+    "what_it_does": "Chitanda speaks to Oreki in a quiet request scene, therefore the episode's client and her need are placed before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Chitanda asks for help with a memory: a story her uncle told her years ago, which made her cry and which she can no longer recall, therefore the mystery is a missing memory.",
+    "She gives a deadline of sorts: she wants to remember before her uncle dies, therefore the stakes are personal and timed.",
+    "Oreki says he cannot promise, therefore his refusal sets up the reluctant yes.",
+    "The club decides to look for old club anthologies, because her uncle was a member, therefore the plan is to find his writing."
+   ],
+   "midpoint_turn": "After midterms the club begins to search for the old anthologies in rooms around the school, so the story moves from talk to a physical hunt.",
+   "b_part": [
+    "They visit rooms that used to be the club's, therefore each room is a small scene with a different clue.",
+    "A staff member and a sewing-club student give leads, therefore the search is built from borrowed memories.",
+    "They find a stack of boxes but not what they need, therefore the search returns to square one.",
+    "Oreki reasons from a locked door and a smell that the old members hid something, therefore he reads a past event from physical traces."
+   ],
+   "climax": "Oreki links the missing first issue of the anthology to a story the club has to forget, and explains it.",
+   "ending": "Chitanda reads the discovered story's sad answer and the group stands in quiet; she says it must be left as history.",
+   "c_part": "About 1 min next-time preview after the ending song.",
+   "next_hook": "The first anthology issue is missing, which the preview title also names (the club's antiquity)."
+  },
+  "protagonist": {
+   "who": "Chitanda (client) and Oreki (investigator)",
+   "want": "Chitanda wants to remember her uncle's words; Oreki wants to be left alone",
+   "obstacle": "The memory is gone and the only trace is old club writing in unknown rooms",
+   "how_the_want_is_shown": "Chitanda stands in front of him with an exact request; Oreki gives a bare nod; the club walks from room to room."
+  },
+  "world_rule_exposition": "Club history is taught by a physical search: each door they open belongs to a past club member, so the audience learns the school's past through rooms and objects while the club talks about what to look for.",
+  "tone": {
+   "comedy_devices": [
+    "Satoshi's data-gathering banter",
+    "Oreki's resistance",
+    "comic mis-hearing in a corridor"
+   ],
+   "dark_or_horror_devices": [
+    "a hint of old death and silence in the story the club has to forget"
+   ],
+   "shift_technique": "Banter is kept up until the final explanation, then the music drops and the camera holds on faces, so the lightness is withdrawn at the end."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Chitanda's request to recall her uncle's story",
+    "payoff": "The anthology search ends in an answer that is about silence"
+   },
+   {
+    "setup": "A smell and a locked door in an old room",
+    "payoff": "Oreki uses them to infer what was hidden"
+   },
+   {
+    "setup": "The Classics Club's old name and tradition",
+    "payoff": "The same tradition is why the story must be forgotten"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: first line at 18.9 s; song block from about 1:09 for 95 s; title card at about 2:42; ending song at about 25:27; preview at 27:06. Lowest dialogue density of the three (about 17 lines a minute), with ten pauses of 10 s or more, used for searching scenes.",
+  "timing": {
+   "first_dialogue_s": 18.9,
+   "song_gaps": [
+    {
+     "start_s": 68.7,
+     "length_s": 94.6
+    },
+    {
+     "start_s": 1527.4,
+     "length_s": 99.2
+    }
+   ],
+   "last_dialogue_s": 1629.7,
+   "n_lines": 402,
+   "lines_per_min": 17.0,
+   "longest_silence_s": 17.1,
+   "scene_count_est": 17,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Give the client a personal, timed request in the avant so the whole episode has a ticking clock.",
+   "Turn the search into a tour of rooms, one clue per room.",
+   "Pull the lightness out only at the answer."
+  ]
+ },
+ {
+  "series": "A Place Further than the Universe",
+  "episode": 1,
+  "title": "One Million Yen For Youth (title card text)",
+  "year": 2018,
+  "genre_tags": [
+   "adventure",
+   "teen drama",
+   "comedy",
+   "journey"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sora%20yori%20mo%20Tooi%20Basho/Yorimoi_2018_Eng.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.7,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 133,
+    "what_it_does": "Mari's morning and her list of things she wants to do in high school; it shows a girl who talks about adventure and never does it."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mari lists what she wants from high school and wastes a whole day, therefore she admits she wants something and cannot start.",
+    "A friend invites her to go somewhere on a whim, therefore she hesitates in public and stays put.",
+    "She picks up a dropped envelope with a huge amount of money in it, therefore the story's first real action is a moral test.",
+    "The owner is not found at once and a stranger is linked to the case, therefore Mari's wish for adventure meets a real chase."
+   ],
+   "midpoint_turn": "The title card (One Million Yen For Youth) appears at about 3:44; at the middle a girl with a purpose, Shirase, enters, so the plot moves from Mari's wish to Shirase's goal.",
+   "b_part": [
+    "Mari goes to find the owner and learns her story: a mother who went to Antarctica and did not come back, therefore the goal has a heart.",
+    "Other students gossip about the girl, therefore a social cost is shown.",
+    "Mari follows her to a shop and to a boat-hire place, therefore she is moving to someone else's destination.",
+    "Shirase says she will go to Antarctica and nobody takes her seriously, therefore the audience sees the goal and the doubt."
+   ],
+   "climax": "Mari, who has done nothing for a year, says out loud that she is going on a journey, in answer to the chance the other girl has offered.",
+   "ending": "A closing narration about doing something that may turn out pointless, said by Mari as a promise.",
+   "c_part": "After the ending song (and a short next-time block), about 2 min of story: the girls reach a large vessel or building and are surprised by its size, and there is a narrated closing line.",
+   "next_hook": "The two girls have a goal and need money and a team."
+  },
+  "protagonist": {
+   "who": "Mari Tamaki ('Kimari')",
+   "want": "To do something real in her youth",
+   "obstacle": "Fear of being laughed at and of starting",
+   "how_the_want_is_shown": "She writes a list, lies on a bed, walks to a station then turns back, and finally returns a lost envelope."
+  },
+  "world_rule_exposition": "The world's rule (Antarctica is a place a school girl cannot normally go) comes through a girl's stubborn plan and the gossip around her, not through a lecture; the audience sees the cost in money and in people's looks.",
+  "tone": {
+   "comedy_devices": [
+    "Mari's self-narration against her actions",
+    "comic panic over a huge sum of money",
+    "school-friend banter"
+   ],
+   "dark_or_horror_devices": [
+    "a lost mother in Antarctica as backstory",
+    "the town's gossip as quiet cruelty"
+   ],
+   "shift_technique": "Comedy about money and panic is cut to a quiet scene of the other girl's history, with narration returning to a plain tone."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mari's list of things to do in high school",
+    "payoff": "Her final promise to go on a journey"
+   },
+   {
+    "setup": "The found envelope of money",
+    "payoff": "It brings her to Shirase"
+   },
+   {
+    "setup": "Gossip about Shirase at school",
+    "payoff": "Mari's choice to stay beside her despite it"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: the lowest dialogue density of the 12 cards (about 14 lines a minute); several pauses of 25 to 45 s inside scenes (silent walking and travel); song block about 2:13 (97 s); a 137 s block at about 20:22 that holds the ending song and next-episode material; a coda follows.",
+  "timing": {
+   "first_dialogue_s": 11.2,
+   "song_gaps": [
+    {
+     "start_s": 133.3,
+     "length_s": 97.3
+    },
+    {
+     "start_s": 1222.0,
+     "length_s": 136.7
+    }
+   ],
+   "last_dialogue_s": 1422.0,
+   "n_lines": 275,
+   "lines_per_min": 14.0,
+   "longest_silence_s": 45.0,
+   "scene_count_est": 28,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Give the lead a want she cannot yet act on; make the inciting action a small found object.",
+   "Let long wordless stretches carry travel and mood in the pilot.",
+   "Put a short coda after the ending song that shows the destination as a surprise."
+  ]
+ },
+ {
+  "series": "A Place Further than the Universe",
+  "episode": 2,
+  "title": "Kabukicho Fremantle",
+  "year": 2018,
+  "genre_tags": [
+   "adventure",
+   "teen drama",
+   "comedy",
+   "journey"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sora%20yori%20mo%20Tooi%20Basho/Yorimoi_2018_Eng.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 98,
+    "what_it_does": "Narration of the expedition plan (ship leaves in mid-November, flights to Fremantle) over scenes of the two girls researching, therefore the goal is turned into a calendar and a route."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The plan shows the expedition rules: there are age limits and screening, therefore the girls must find a way in.",
+    "They find a job that is part of the plan but there is an age limit, therefore they must lie or look for another way.",
+    "Mari and Shirase look for money and meet a colleague who is told to show them what to do, therefore a new character joins their small circle.",
+    "They are told to go to a night-life district for work, therefore the title word 'Kabukicho' becomes the next set piece."
+   ],
+   "midpoint_turn": "After the title card at about 3:13, the girls move from planning on paper to the night-life district where the funding scheme turns out to be a trap or a mess.",
+   "b_part": [
+    "Everything is lit and loud and Mari panics, therefore comedy comes from the setting.",
+    "They are chased and run, therefore the middle of the episode is a physical comic sequence.",
+    "They hide and breathe together, therefore the chase turns into a bonding scene.",
+    "They talk about what they each want, therefore the chase has a feeling under it."
+   ],
+   "climax": "The three girls, still running, find out they will keep going as a team; one asks if they can do it.",
+   "ending": "A friend named at the end (Shiraishi) is mentioned or arrives, hooking the next episode.",
+   "c_part": null,
+   "next_hook": "The idol Yuzuki Shiraishi appears as the next piece of the puzzle."
+  },
+  "protagonist": {
+   "who": "Mari and Shirase (a duo)",
+   "want": "Raise money and get on the expedition",
+   "obstacle": "Age limits, lack of money and adults who say no",
+   "how_the_want_is_shown": "They look up rules on a phone, go to a busy district, and run when it goes wrong."
+  },
+  "world_rule_exposition": "The expedition's rules come from opening narration and an adult's explanation in a short scene, each followed by a character reacting in dismay.",
+  "tone": {
+   "comedy_devices": [
+    "neon-lit panic",
+    "running chase",
+    "friend dialogue that finishes each other's lines"
+   ],
+   "dark_or_horror_devices": [
+    "a sense of being preyed on in a night district"
+   ],
+   "shift_technique": "A slow breath in the middle of a chase, then back to speed."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The age and screening rules in the opening",
+    "payoff": "The district job fails on the same rule"
+   },
+   {
+    "setup": "Mari's wish to do something",
+    "payoff": "She runs towards it"
+   },
+   {
+    "setup": "A third friend's appearance",
+    "payoff": "She stays for the end"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: dialogue starts at 1.1 s; song block at about 1:38 for 102 s; no ending-song gap shows in the file because the last line is at 22:10 and the file ends there; the ending song is presumably after it.",
+  "timing": {
+   "first_dialogue_s": 1.1,
+   "song_gaps": [
+    {
+     "start_s": 97.9,
+     "length_s": 102.3
+    }
+   ],
+   "last_dialogue_s": 1330.5,
+   "n_lines": 394,
+   "lines_per_min": 19.3,
+   "longest_silence_s": 38.0,
+   "scene_count_est": 12,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Open with narration over a map or plan to turn a goal into a route.",
+   "Use a chase as the middle and let a talk in hiding be the heart.",
+   "End on the entrance of the next cast member."
+  ]
+ },
+ {
+  "series": "A Place Further than the Universe",
+  "episode": 3,
+  "title": "The Follow Backs Don't Stop! (title card text)",
+  "year": 2018,
+  "genre_tags": [
+   "adventure",
+   "teen drama",
+   "comedy",
+   "idol"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sora%20yori%20mo%20Tooi%20Basho/Yorimoi_2018_Eng.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.0,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 16,
+    "what_it_does": "A one-line shock cry from a new character, therefore the viewer starts in the middle of her trouble before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A voice-over or press note says high school students will go to Antarctica and an idol will accompany them, therefore the trip is public.",
+    "The girls learn that the celebrity is Yuzuki Shiraishi, therefore a star is attached to their plan.",
+    "Yuzuki is known for a pop song and feels embarrassed by it, therefore she has a public shame.",
+    "A staff member says she must perform and she refuses, therefore the first conflict is between the star and her job."
+   ],
+   "midpoint_turn": "After the song and the title card (at about 1:46), the girls try to convince Yuzuki; the key shift is that she is not a tool of the plan but a person with a different life.",
+   "b_part": [
+    "A shop-working friend is asked about the star's whereabouts, therefore the girls chase her through the day.",
+    "Yuzuki says she is tired and busy and does not want to go, therefore her refusal is shown by a plain tired voice.",
+    "They go to karaoke and talk, therefore the scene shows a small moment of simple fun.",
+    "A dream sequence recalls her past, therefore she faces what she wants."
+   ],
+   "climax": "Yuzuki says she will go if she can go together with the three of them.",
+   "ending": "The group stands near a dock or a building and the celebrity is introduced as part of the team.",
+   "c_part": null,
+   "next_hook": "A team of four now exists."
+  },
+  "protagonist": {
+   "who": "Yuzuki Shiraishi (idol) with Mari and Shirase as helpers",
+   "want": "Yuzuki wants a normal friendship and a reason to say yes",
+   "obstacle": "Her job, her fame and her fear",
+   "how_the_want_is_shown": "She turns up tired, argues, then goes to karaoke."
+  },
+  "world_rule_exposition": "The expedition's media angle is told by a press note and by other people's reactions to her fame rather than by a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "hyper-reactive teens",
+    "idol public image vs private fatigue"
+   ],
+   "dark_or_horror_devices": [
+    "a dream that turns lonely"
+   ],
+   "shift_technique": "A fast comic run into a quiet two-person scene, then a dream in a different register."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The press note about the idol at the start",
+    "payoff": "She becomes the fourth team member"
+   },
+   {
+    "setup": "Her embarrassed reaction to her own song",
+    "payoff": "She is found laughing at karaoke"
+   },
+   {
+    "setup": "The idea of a trip for four",
+    "payoff": "Her condition is to go with all three"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: first line at 13.5 s; song block starts at 16.0 s (only about 16 s after the first line, so the avant is very short) for 96.5 s; 12 s to 52 s pauses in the second half (a 52 s pause around 16:50 and a 48 s one around 17:43) are wordless sequences, probably the dream and a walk; no ending song shown in the file.",
+  "timing": {
+   "first_dialogue_s": 13.5,
+   "song_gaps": [
+    {
+     "start_s": 16.0,
+     "length_s": 96.5
+    }
+   ],
+   "last_dialogue_s": 1319.0,
+   "n_lines": 370,
+   "lines_per_min": 18.4,
+   "longest_silence_s": 52.2,
+   "scene_count_est": 18,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Use a 16 s cold open that is only a reaction line, then cut to the song.",
+   "Introduce a cast member through other people's gossip before she speaks.",
+   "Stage the emotional close as a condition said in one line."
+  ]
+ },
+ {
+  "series": "Usagi Drop",
+  "episode": 1,
+  "title": "Daikichi / Rin (episode title not in the subtitle file)",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "family drama",
+   "josei-style",
+   "fatherhood"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Usagi%20Drop/%5BHorribleSubs%5D%20Usagi%20Drop.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.8,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 111,
+    "what_it_does": "Daikichi's phone call and his return to the family home for a funeral; the avant tells us who died and that he is out of place, therefore the world is the family gathering."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Daikichi goes to the funeral of his grandfather, therefore all relatives are in one house and old family business is raised.",
+    "A small girl, Rin, is among them and no one says who she is, therefore the question of who she is runs under the ceremony.",
+    "The relatives find a maternity health record book naming her mother, therefore Rin is revealed as the grandfather's child.",
+    "The relatives argue over what to do with her, therefore the child is a problem to be solved."
+   ],
+   "midpoint_turn": "The cremation: a 78 s stretch with no dialogue at about 14:37 (after Rin asks whether grandfather will wake up), so the episode puts its largest silence at the hinge between the child's question and the adults' fight.",
+   "b_part": [
+    "The family searches for the mother, therefore her absence becomes the issue.",
+    "Relatives shout about their own sacrifices, therefore everyone says no in their own way.",
+    "A plan to send Rin to a facility is raised, therefore the clock is on.",
+    "Rin stands alone and the room goes silent, therefore Daikichi sees what the others do not."
+   ],
+   "climax": "Daikichi asks Rin if she wants to come home with him, an act done against the room's will.",
+   "ending": "Rin and Daikichi in a small, awkward first exchange (she is hungry and calls him old man) before the ending song.",
+   "c_part": "After the ending song, a roughly 46 s coda: Daikichi feeds Rin, and she offers food to the dead grandfather's photo.",
+   "next_hook": "Daikichi has taken on a child and has nothing ready."
+  },
+  "protagonist": {
+   "who": "Daikichi Kawachi, a 30-year-old bachelor",
+   "want": "Nothing in particular: a quiet funeral, then home",
+   "obstacle": "A room full of relatives who would rather not take a child",
+   "how_the_want_is_shown": "He stands at the back, answers phones, looks at Rin, and finally steps forward."
+  },
+  "world_rule_exposition": "Funeral customs (condolence money, priest fees, who stands where) are explained as little on-screen notes and relatives' practical questions, each in the middle of a crowd scene; the audience learns by watching people avoid duties.",
+  "tone": {
+   "comedy_devices": [
+    "relatives' petty money talk",
+    "Rin's blunt child remarks",
+    "Daikichi's awkward replies"
+   ],
+   "dark_or_horror_devices": [
+    "a funeral and a cremation",
+    "a child discussed as a burden in front of her"
+   ],
+   "shift_technique": "Dry family comedy continues up to the child's question about death, then is dropped for silence; the adults' shouting follows as the contrast."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The maternity health record book found at the funeral",
+    "payoff": "It reappears in episode three as Daikichi's own study of her mother"
+   },
+   {
+    "setup": "Rin's hunger at the end",
+    "payoff": "Feeding her is the first act of care in the coda"
+   },
+   {
+    "setup": "Daikichi at the back of the room",
+    "payoff": "He is the one who speaks at the climax"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: very sparse dialogue (about 11 lines a minute, the lowest of the Usagi set); song block at about 1:51 for 150 s (song plus title); a 78 s dialogue-free span at about 14:37 (the cremation, inferred); ending song at about 20:21 for 97 s; a coda of about 46 s after it.",
+  "timing": {
+   "first_dialogue_s": 25.1,
+   "song_gaps": [
+    {
+     "start_s": 111.0,
+     "length_s": 150.1
+    },
+    {
+     "start_s": 876.7,
+     "length_s": 78.3
+    },
+    {
+     "start_s": 1221.4,
+     "length_s": 96.7
+    }
+   ],
+   "last_dialogue_s": 1364.8,
+   "n_lines": 189,
+   "lines_per_min": 11.2,
+   "longest_silence_s": 48.3,
+   "scene_count_est": 27,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Put the longest silence at the hinge, between a child's question and the adults' argument.",
+   "Let the central decision be one small spoken invitation, with no music.",
+   "Use the coda after the ending song for the first gentle act of the new relationship."
+  ]
+ },
+ {
+  "series": "Usagi Drop",
+  "episode": 2,
+  "title": "Emergency Temporary Nursery School (caption text)",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "family drama",
+   "fatherhood",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Usagi%20Drop/%5BHorribleSubs%5D%20Usagi%20Drop.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.8,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 48,
+    "what_it_does": "Daikichi runs down a shopping list in his head for the child (futon, clothes, shoes, toothbrush), therefore the viewer sees a man who is not equipped and is trying."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Daikichi and Rin shop for clothes, therefore each purchase shows his lack of knowledge about girls' sizes.",
+    "Rin has strong views about colour and a short fuse, therefore their first quarrel is about blue.",
+    "He is told to find a nursery school for a work day, therefore the problem is real and has a deadline.",
+    "He calls and visits places and finds an emergency temporary nursery, therefore a solution is found for one day."
+   ],
+   "midpoint_turn": "The drop-off: Daikichi leaves Rin at the nursery with a promise to be back, and her reaction shows she thinks he will leave her like others did, so the practical problem becomes an emotional one.",
+   "b_part": [
+    "At work he is distracted and a colleague notices, therefore the job and the child collide.",
+    "He leaves early and goes to collect her, therefore his schedule changes in front of others.",
+    "A walk home on a long road sets a small tender scene, therefore the day ends in play.",
+    "Rin reveals a fear tied to the moon at night, therefore he learns one more fact about her."
+   ],
+   "climax": "Daikichi realises Rin was afraid he would not come back and holds the promise.",
+   "ending": "Daikichi helps with the night fear and the evening closes quietly.",
+   "c_part": "About 40 s coda after the ending song: a short exchange in which a tear is excused as sweat.",
+   "next_hook": "He has found a nursery for one day only; the daily problem is still not solved."
+  },
+  "protagonist": {
+   "who": "Daikichi Kawachi",
+   "want": "Handle one day of child care without failing",
+   "obstacle": "No experience, a work schedule and a child who is afraid of being left",
+   "how_the_want_is_shown": "He carries a list, asks strangers for help, picks her up and puts her on his shoulders."
+  },
+  "world_rule_exposition": "How parenting works is taught as errands: buy clothes, find nursery, drop-off, pick-up; each errand has an expert (clerk, nursery staff, colleague) who corrects him in one line.",
+  "tone": {
+   "comedy_devices": [
+    "child honesty",
+    "Daikichi's flustered answers",
+    "errand comedy"
+   ],
+   "dark_or_horror_devices": [
+    "abandonment fear shown by a child's hand tightening"
+   ],
+   "shift_technique": "A funny errand sequence ends on a close shot of the child's face when he says goodbye, then the comedy returns lighter."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "His shopping list in the avant",
+    "payoff": "He gets the items but not the clothes she wants"
+   },
+   {
+    "setup": "The promise to come back at the drop-off",
+    "payoff": "He keeps it and she notices"
+   },
+   {
+    "setup": "The coda gag of tears as sweat",
+    "payoff": "Quietly marks how much he has been moved"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: first line at 0.4 s so the avant starts with dialogue; song block 48 s for 106 s; ending song at about 20:31 for 99 s; coda after it. Several pauses of 30 to 41 s (at about 14:00, 15:45, 16:21 and 18:56) are quiet walks or work montage, inferred.",
+  "timing": {
+   "first_dialogue_s": 0.4,
+   "song_gaps": [
+    {
+     "start_s": 48.4,
+     "length_s": 106.1
+    },
+    {
+     "start_s": 1231.0,
+     "length_s": 99.0
+    }
+   ],
+   "last_dialogue_s": 1368.7,
+   "n_lines": 242,
+   "lines_per_min": 12.5,
+   "longest_silence_s": 41.2,
+   "scene_count_est": 32,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Open with a list the hero recites, so the audience sees his lack at once.",
+   "Let a practical errand produce an emotional reveal through a child's one gesture.",
+   "Use the post-song coda for a one-line gag that hides a feeling."
+  ]
+ },
+ {
+  "series": "Usagi Drop",
+  "episode": 3,
+  "title": "Mother-Child Health Record Book (caption text)",
+  "year": 2011,
+  "genre_tags": [
+   "slice of life",
+   "family drama",
+   "fatherhood"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Usagi%20Drop/%5BHorribleSubs%5D%20Usagi%20Drop.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.8,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 40,
+    "what_it_does": "Short domestic exchange about body type and age, therefore the show's warm child-and-adult banter is placed before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Rin starts a daily routine at nursery, therefore Daikichi learns how pick-up times shape his day.",
+    "Daikichi's mother phones with advice about dressing her warmly, therefore a parent figure gives the first rules of care.",
+    "Rin comes home and they have a small dispute about weather and clothes, therefore the house starts to feel lived in.",
+    "They read the mother-child health record book together, therefore Rin's origin story is held in a small object."
+   ],
+   "midpoint_turn": "A visit to someone from Daikichi's family or past (a place with a memory feel) in the middle, then a request to come back again, so the story shifts from rules to attachment.",
+   "b_part": [
+    "Daikichi's mother talks about her own hard early years raising a child, therefore he sees what he has taken on.",
+    "He reads a page of the record book with Rin's mother's name on it, therefore he starts to picture her.",
+    "A friend or relative says a child needs a mother, therefore a pressure is named.",
+    "He goes to his boss and says he cannot work late and raise a child, therefore he decides to change his job."
+   ],
+   "climax": "Daikichi asks his superior to move him off overtime, and the superior warns about trouble for the people below.",
+   "ending": "Daikichi apologises but does not retreat; the ending-song image is a decision.",
+   "c_part": "About 33 s coda after the ending song: a domestic joke about a hand towel and lunch, with a toilet break gag as the final beat.",
+   "next_hook": "His job change is now in motion."
+  },
+  "protagonist": {
+   "who": "Daikichi Kawachi",
+   "want": "To raise Rin properly",
+   "obstacle": "A job with heavy overtime and no help",
+   "how_the_want_is_shown": "He asks relatives for advice, reads the health record, and then speaks to his boss."
+  },
+  "world_rule_exposition": "Parenting knowledge arrives as phone calls from relatives and a printed record book; each source gives one rule and a small emotional jolt.",
+  "tone": {
+   "comedy_devices": [
+    "child remarks about adults",
+    "domestic mismatch"
+   ],
+   "dark_or_horror_devices": [
+    "a mention of a mother's depression and fear of death"
+   ],
+   "shift_technique": "A funny domestic scene is followed by a quiet reading of a page, then back to a lighter coda."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The record book found at the funeral (ep 1)",
+    "payoff": "He reads it for the first time here"
+   },
+   {
+    "setup": "His overtime-heavy job (ep 2)",
+    "payoff": "He asks to leave overtime"
+   },
+   {
+    "setup": "Rin's wish to come back to a place",
+    "payoff": "Daikichi's promise to take her again"
+   }
+  ],
+  "sound_and_music_notes": "Sub timing: first line at 1.2 s; song block 39.5 s for 95 s; ending song at about 20:42 for 92 s; coda of about 2 min 06 s after the song when counted from the end; dialogue is denser than the other two (about 18 lines a minute) with one 49 s gap at about 11:13 inferred as a quiet scene.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 39.5,
+     "length_s": 95.2
+    },
+    {
+     "start_s": 1242.5,
+     "length_s": 92.0
+    }
+   ],
+   "last_dialogue_s": 1368.8,
+   "n_lines": 354,
+   "lines_per_min": 18.0,
+   "longest_silence_s": 48.8,
+   "scene_count_est": 13,
+   "how_estimated": "1 plus the number of pauses of 6 s or more between subtitle lines outside song gaps; a dialogue-only proxy that undercounts scenes that run on without a pause and counts some long beats inside one scene"
+  },
+  "borrowable": [
+   "Pay off a prop from episode one in a later episode as a quiet reading scene.",
+   "Let the hero's key decision be a conversation with a boss, not an action beat.",
+   "End on a small body-function joke after the song."
+  ]
+ }
+]

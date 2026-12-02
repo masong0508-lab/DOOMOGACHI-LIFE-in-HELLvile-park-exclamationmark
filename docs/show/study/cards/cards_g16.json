@@ -1,0 +1,1212 @@
+[
+ {
+  "series": "Kamisama Kiss",
+  "episode": 1,
+  "title": "Nanami Becomes a God",
+  "year": 2012,
+  "genre_tags": [
+   "shojo",
+   "romcom",
+   "yokai",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kamisama%20Hajimemashita/[Anime-Koi] Kami-sama Hajimemashita - 01 [B06D1ECF]_track3_eng.ass",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kamisama_Kiss_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open. The OP song starts within 5 s of the file start; the story opens after it on a narrator who sums up the heroine's bad week."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator tells us the heroine's father gambled away the money and she is now evicted, and promises this is a romcom, so the misery is framed as a joke.",
+    "Alone in a park she chases a dog off a stranger and shares her story, therefore he hands her his home address and a kiss on the forehead.",
+    "The address is a ruined shrine where a fox demon is furious at the master who vanished 20 years ago, but the forehead mark makes her the new local god.",
+    "Tomoe the fox refuses to serve a human girl and storms out, therefore she has a roof but no ally and nobody who wants her."
+   ],
+   "midpoint_turn": "Overnight she wakes to a rundown house and two small shrine spirits who make the rules concrete as chores; she tries to quit and is told nobody else can guard the place.",
+   "b_part": [
+    "The two spirits show her the stack of prayers Tomoe has written down for 20 years, therefore she sees that his anger is loyalty, not contempt.",
+    "She asks to be taken to him; they lead her into the demon world, but he is drunk and says he does not care if the shrine falls, therefore she turns to leave.",
+    "On the way out demons smell a fresh god and chase her, so the spirits try to get her to make Tomoe her servant by contract.",
+    "A written charm she tries on the demons fails because it cannot be stronger than she is, therefore she is cornered with only one option left."
+   ],
+   "climax": "Tomoe turns up and tells her to beg; she refuses to grovel, stays stubborn, and ends the contract by kissing him instead, which binds him as her servant and he beats the demon.",
+   "ending": "Tomoe is annoyed and bound, she says thanks, and they walk back to the shrine together as master and servant.",
+   "c_part": "After the ED, a short next-episode preview: a celebrity transfer student arrives at her school and someone is after her.",
+   "next_hook": "A pop star has moved into her class and has a supernatural air; the preview says someone is after the new god."
+  },
+  "protagonist": {
+   "who": "Nanami Momozono, a broke teenager",
+   "want": "A place to sleep and someone who will not leave her, then (by the end) the fox's cooperation.",
+   "obstacle": "The only helper hates her, she has no powers, and demons want to eat the new god.",
+   "how_the_want_is_shown": "She sits on the street with her bags, then pulls the house address out of her pocket and walks to it; later she refuses to beg the fox and kisses him instead."
+  },
+  "world_rule_exposition": "Two pint-size shrine spirits and a narrator explain the rules while she does a task; the rule of 'god has duties' is taught by chores, the stack of prayers, and the demon world visit, not by lecture.",
+  "tone": {
+   "comedy_devices": [
+    "narrator promises a comedy while describing a tragedy",
+    "proud servants who over-bow and insult her",
+    "a fox who is a drunk when found",
+    "a cute spirit gets chewed"
+   ],
+   "dark_or_horror_devices": [
+    "demon world described as total darkness",
+    "hags and demons who want to eat her"
+   ],
+   "shift_technique": "Dark premise is announced as a joke by the narrator up front, then the chase turns it into real danger with comic servants at her side."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tomoe refuses to serve her and storms off.",
+    "payoff": "He answers her call at the last second and becomes bound to her."
+   },
+   {
+    "setup": "The prayer stack shows how neat his handwriting is.",
+    "payoff": "She understands his pride and refuses to bow to him even at the climax."
+   },
+   {
+    "setup": "The spirits say a charm can't be stronger than her.",
+    "payoff": "Her charm fails against the demon, which pushes her to the contract."
+   },
+   {
+    "setup": "Mikage's kiss on her forehead gives her the god mark.",
+    "payoff": "She repeats the gesture to bind Tomoe."
+   }
+  ],
+  "sound_and_music_notes": "OP plays right at the start before any dialogue; ED about 1360 s, followed by a short preview voice-over. Nothing else supported by the sources.",
+  "timing": {
+   "first_dialogue_s": 100.3,
+   "song_gaps": [
+    {
+     "start_s": 5,
+     "length_s": 82
+    },
+    {
+     "start_s": 1350.6,
+     "length_s": 80.1
+    }
+   ],
+   "last_dialogue_s": 1444.9,
+   "n_lines": 410,
+   "lines_per_min": 19.5,
+   "longest_silence_s": 15.2,
+   "scene_count_est": 11,
+   "how_estimated": "Dialogue style lines only (sign and song styles removed). Scenes counted by reading the line flow for location changes, because dialogue is dense and silence gaps hide cuts. Song windows from the OP/ED style lines in the file (OP about 5 s to 87 s, ED from about 1360 s); last_dialogue_s is the next-episode preview voice."
+  },
+  "borrowable": [
+   "Let a narrator announce the genre in the first minute so a grim setup reads as comedy.",
+   "Teach the world's rule through chores and a pile of old paperwork, one step at a time.",
+   "End the premise episode on the bond the series is about, made by an action the hero chose."
+  ]
+ },
+ {
+  "series": "Kamisama Kiss",
+  "episode": 2,
+  "title": "The God Becomes a Target",
+  "year": 2012,
+  "genre_tags": [
+   "shojo",
+   "romcom",
+   "yokai",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kamisama%20Hajimemashita/[Anime-Koi] Kami-sama Hajimemashita - 02 [C56E6397]_track3_eng.ass",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kamisama_Kiss_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; OP plays right away, then a narrator recaps the heroine's situation."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The narrator recaps last week, therefore a new viewer knows the setup in 20 seconds.",
+    "Tomoe has fixed up her room and cooked while she slept, so she finds out being served is odd and he wants to make her a worthy god.",
+    "She learns a god earns power by answering prayers; he says this temple is for marriage and she sends a charm to find out how strong she is.",
+    "A celebrity is coming to her school and she begs to go, but her mark shows to other spirits, therefore Tomoe only allows it with a hood that hides the forehead."
+   ],
+   "midpoint_turn": "At school the star turns out to be rude and she is framed for stealing his money; she is in tears until Tomoe arrives and clears her name in front of the class.",
+   "b_part": [
+    "The next day she skips the hood after his apology and goes to meet him on the roof.",
+    "He pushes his advances and she turns him down, therefore she walks away upset.",
+    "Tomoe works out the star is a crow tengu hunting for her power and attacks him.",
+    "The tengu is turned into an ostrich and chased through the halls."
+   ],
+   "climax": "She orders Tomoe to restore the tengu; the tengu is left with a cut on his face and she bandages it.",
+   "ending": "The tengu is cleaned up and Nanami gets a lecture about her own looks while he is treated; the divine servants note she is becoming a good god.",
+   "c_part": "After the ED, a short preview about a priestess arriving at the shrine and love between ghouls and humans.",
+   "next_hook": "A priestess visits the shrine; the question is whether love can bloom between demon and human."
+  },
+  "protagonist": {
+   "who": "Nanami, a teenager who still wants a normal school life",
+   "want": "To go to school, have friends and meet the celebrity.",
+   "obstacle": "Her god mark shows to spirits, so the servant forbids it; the star turns out to be a threat.",
+   "how_the_want_is_shown": "She sneaks out without the hood, jumps on every excuse to leave the shrine, and bargains with him for lunch."
+  },
+  "world_rule_exposition": "Tomoe is the teacher: he turns each rule into a prop or a condition (the hood, the money, the mark), so the audience learns the mark and the prayer-for-power rule while the plot moves.",
+  "tone": {
+   "comedy_devices": [
+    "servant makes a grand entrance at school",
+    "the demon is turned into an ostrich and chased",
+    "the heroine is lectured while the villain is nursed",
+    "the narrator's recap voice"
+   ],
+   "dark_or_horror_devices": [
+    "a hidden predator is introduced as the idol",
+    "the mark shown to other spirits as a bullseye"
+   ],
+   "shift_technique": "The threat is hidden inside a charming-looking guest, and the reveal flips straight into slapstick (the ostrich) so it never stays dark."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He gives her a hood that hides the forehead mark.",
+    "payoff": "She drops it and the star spots the mark, bringing the threat to her."
+   },
+   {
+    "setup": "He pins stolen money on her pocket.",
+    "payoff": "The servant arrives and proves her innocent in front of the class."
+   },
+   {
+    "setup": "He cracks the idol's face earlier in the chase.",
+    "payoff": "She treats the wound at the end, which turns the fight into a friendship beat."
+   }
+  ],
+  "sound_and_music_notes": "OP at 5-87 s; ED about 1360 s with a short preview voice after. A dramatic line is read over a comic reveal about 516 s, which is a running gag style (grand dark intro for a silly bit).",
+  "timing": {
+   "first_dialogue_s": 100.5,
+   "song_gaps": [
+    {
+     "start_s": 5,
+     "length_s": 82
+    },
+    {
+     "start_s": 1359.8,
+     "length_s": 71.2
+    }
+   ],
+   "last_dialogue_s": 1444.9,
+   "n_lines": 372,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 24.0,
+   "scene_count_est": 10,
+   "how_estimated": "Dialogue style lines only (sign and song styles removed). Scenes counted by reading the line flow for location changes, because dialogue is dense and silence gaps hide cuts. Song windows from the OP/ED style lines in the file (OP about 5 s to 87 s, ED from about 1360 s); last_dialogue_s is the next-episode preview voice."
+  },
+  "borrowable": [
+   "Make the world's rule a physical prop (a hood) the hero will break by the midpoint.",
+   "Put the villain inside a charming guest and flip the reveal into slapstick.",
+   "Clear the heroine in public with the servant's dramatic entrance, a rescue that is also a joke."
+  ]
+ },
+ {
+  "series": "Kamisama Kiss",
+  "episode": 3,
+  "title": "The God Makes a Match",
+  "year": 2012,
+  "genre_tags": [
+   "shojo",
+   "romcom",
+   "yokai",
+   "fantasy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kamisama%20Hajimemashita/[Anime-Koi] Kami-sama Hajimemashita - 03 [C68EB186]_track3_eng.ass",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kamisama_Kiss_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; OP then a narrator line about a hat-wearing sparrow that arrives with news."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A messenger sparrow announces a visiting priestess of a lake, therefore the shrine must receive a guest who knew the old god.",
+    "Tomoe tells her to stay out of it, so she hides, but the guest provokes him by insulting the new god.",
+    "The two servants and the guest's servant argue, therefore the heroine rushes out against the orders.",
+    "She uses a binding word that makes Tomoe obey, which stops the fight."
+   ],
+   "midpoint_turn": "The priestess gives up the insult and confesses she is in love with a human boy she met ten years ago, but love between demon and human is forbidden.",
+   "b_part": [
+    "The heroine takes her side, so she goes to town to find the boy; Tomoe grumbles that it breaks the rule.",
+    "She finds him at a restaurant and persuades him to meet.",
+    "Tomoe disguises the priestess as a student for the date; the date goes stiff and awkward.",
+    "Two bullies bother the priestess and the heroine sets a charm in a tree to give the boy courage."
+   ],
+   "climax": "The boy finds his nerve and stands up for the priestess in the park.",
+   "ending": "She hopes the nudge landed and the bond between the two will only grow.",
+   "c_part": "After the ED, a preview: a white snake falls for the heroine and the fox goes to school in disguise.",
+   "next_hook": "A snake that loves Nanami and Tomoe in a school uniform."
+  },
+  "protagonist": {
+   "who": "Nanami, new at being a god",
+   "want": "To be a god who answers a real prayer and keeps her servant on her side.",
+   "obstacle": "Tomoe says demon-human love is forbidden and the boy is shy.",
+   "how_the_want_is_shown": "She walks to town to find the boy against orders, then asks the boy to meet and fixes a time."
+  },
+  "world_rule_exposition": "A new rule (a servant's curse, the word binding) is taught by using it on Tomoe in the middle of a fight; the marriage rule comes as a visitor's request.",
+  "tone": {
+   "comedy_devices": [
+    "servant disguised as a catfish grilled in a pretend scene",
+    "the heroine uses a binding word on her own servant",
+    "awkward date with a cube"
+   ],
+   "dark_or_horror_devices": [
+    "the servant's curse forces obedience",
+    "a taboo rule that threatens the couple"
+   ],
+   "shift_technique": "A sharp fight at the start is defused by a comic order, then the episode slides into a sweet small-stakes errand."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She learns the word binding works on her servant.",
+    "payoff": "She uses it to stop the argument at the start."
+   },
+   {
+    "setup": "The boy loves a puzzle cube.",
+    "payoff": "It gives him a calm hobby that helps the date."
+   },
+   {
+    "setup": "Tomoe warns demon-human love is forbidden.",
+    "payoff": "She argues love can exist between both and acts on it."
+   }
+  ],
+  "sound_and_music_notes": "OP 5-87 s, ED about 1358 s then a preview voice. Nothing else supported.",
+  "timing": {
+   "first_dialogue_s": 102.7,
+   "song_gaps": [
+    {
+     "start_s": 5,
+     "length_s": 82
+    },
+    {
+     "start_s": 1357.8,
+     "length_s": 73.0
+    }
+   ],
+   "last_dialogue_s": 1445.0,
+   "n_lines": 386,
+   "lines_per_min": 18.2,
+   "longest_silence_s": 9.8,
+   "scene_count_est": 10,
+   "how_estimated": "Dialogue style lines only (sign and song styles removed). Scenes counted by reading the line flow for location changes, because dialogue is dense and silence gaps hide cuts. Song windows from the OP/ED style lines in the file (OP about 5 s to 87 s, ED from about 1360 s); last_dialogue_s is the next-episode preview voice."
+  },
+  "borrowable": [
+   "Use the first power trick on the lead's own helper so the audience sees the rule's price before the plot needs it.",
+   "Split the episode into a talk scene (A) and an errand (B) so the pace changes at the midpoint.",
+   "Give the side couple a prop (a puzzle cube) that carries the awkwardness."
+  ]
+ },
+ {
+  "series": "Demon Slayer: Kimetsu no Yaiba",
+  "episode": 1,
+  "title": "Cruelty",
+  "year": 2019,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "action",
+   "family"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kimetsu%20no%20yaiba/Demon Slayer  Kimetsu no Yaiba  Episode 1.srt",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 25,
+    "what_it_does": "A short wordless-to-sparse stretch before the first line sets a cry of 'save you no matter what' as the hero's promise; the full opening scene is the family at home."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Tanjiro hauls charcoal to town through snow, therefore we see a warm, loving poor family, then a villager keeps him for the night.",
+    "A friend warns that demons roam at night, so he must not walk home in the dark.",
+    "He goes home anyway and smells blood; his family is dead and only his sister is still warm.",
+    "He carries her through the snow, falls, and she wakes as a demon, therefore he must fight to keep her from him."
+   ],
+   "midpoint_turn": "A demon hunter appears and is about to kill the sister; the hero begs and puts his body between them.",
+   "b_part": [
+    "The hunter tells him that a demon cannot become human, therefore the hero's choice is protect or stand aside.",
+    "He is thrown around for showing his back, therefore the hunter lectures him that rage without a plan is weak.",
+    "He uses a rock throw and a feint, therefore the hunter is forced to admit he thinks like a fighter.",
+    "The sister is wounded but refuses to eat him, therefore the hunter lets them live."
+   ],
+   "climax": "The sister, a demon, stops herself from biting and shields him; the hunter spares her and gives him an address.",
+   "ending": "The two are sent off to find a trainer with a mask-like clue, and the title card appears.",
+   "c_part": null,
+   "next_hook": "The address of a man named Urokodaki and the instruction to hide her from the sun."
+  },
+  "protagonist": {
+   "who": "Tanjiro Kamado, a charcoal seller",
+   "want": "To save his sister and take care of his family.",
+   "obstacle": "She is now a demon and a hunter says she must die.",
+   "how_the_want_is_shown": "He carries her on his back, steps between her and the blade, and says he will hunt the one who killed them."
+  },
+  "world_rule_exposition": "A village friend and a hunter explain demons and hunters in two short lines each, one as folk warning and one as threat, then the hero tests the rule on his own sister.",
+  "tone": {
+   "comedy_devices": [
+    "almost none; small warm family jokes in the first act"
+   ],
+   "dark_or_horror_devices": [
+    "warm home scene followed by a bloody discovery",
+    "a sister who turns monstrous and drools"
+   ],
+   "shift_technique": "Spends a long time on warmth first so the contrast hurts; the shift is a smell line and a cut to silence."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The villager warns him not to walk at night.",
+    "payoff": "He walks home and his family dies."
+   },
+   {
+    "setup": "He says he has a good nose.",
+    "payoff": "He uses scent to find the hunter's trick and later traps."
+   },
+   {
+    "setup": "He promises to save his sister whatever it takes.",
+    "payoff": "He steps in front of the blade for her."
+   },
+   {
+    "setup": "The hunter tells him weak people have no choice.",
+    "payoff": "He fights back with a trick instead of begging."
+   }
+  ],
+  "sound_and_music_notes": "No OP in this file; the subtitles carry no song lyrics, and the title card is the last line at about 1266 s. Premiere may be longer than this file (not verified).",
+  "timing": {
+   "first_dialogue_s": 25.4,
+   "song_gaps": [],
+   "last_dialogue_s": 1270.0,
+   "n_lines": 304,
+   "lines_per_min": 14.7,
+   "longest_silence_s": 36.5,
+   "scene_count_est": 20,
+   "how_estimated": "SRT line gaps. Song gaps are silences over 60 s. Scene count is the number of silences over 8 s plus 1, so it is an upper bound that also counts fight pauses."
+  },
+  "borrowable": [
+   "Spend the first third on a happy home so the loss lands; cut by a smell line, not a scream.",
+   "Make the first fight a lesson: the opponent tells the hero what he is doing wrong.",
+   "Put the series title card at the end of the pilot, after the promise is made."
+  ]
+ },
+ {
+  "series": "Demon Slayer: Kimetsu no Yaiba",
+  "episode": 2,
+  "title": "Trainer Sakonji Urokodaki",
+  "year": 2019,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "action"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kimetsu%20no%20yaiba/Demon Slayer  Kimetsu no Yaiba  Episode 2.srt",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 53,
+    "what_it_does": "Before the OP the hero is still on the road: a kind stranger gives him money for a basket, and the sister is fitted in a bigger basket; it carries on directly from last week."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "On the road they quickly cope with the sister's new size, therefore small humor shows how they live now.",
+    "At sunset a scream in the woods sends him up the mountain, so we get a new demon near the road.",
+    "The new demon is quick and strong, and the sister is sent flying, therefore the hero has to go all out.",
+    "The demon is killed but the hero can't finish him."
+   ],
+   "midpoint_turn": "Mid-episode title card; the demon calls the sister and sun rises; the hero learns the head must be crushed and he's too kind to do it.",
+   "b_part": [
+    "The sun burns the demon away while the hero is passed out, so his mistake costs him nothing but a scolding.",
+    "A mask man says he waited too long and hit him hard, so the hero knows what failure looks like.",
+    "He is sent down a foggy mountain with his sister on his back, so the lesson is a physical test.",
+    "Traps hit him over and over until he follows his nose and learns each trap smells different."
+   ],
+   "climax": "He gets back to the mask man's house having beaten the traps, and the teacher takes him on as a student.",
+   "ending": "The teacher accepts him as a student.",
+   "c_part": "After the ED, a comic preview with the main character joking about the trainer's age.",
+   "next_hook": "Next episode is called Sabito and Makomo."
+  },
+  "protagonist": {
+   "who": "Tanjiro Kamado",
+   "want": "To find a way to turn his sister back into a human.",
+   "obstacle": "He is too kind to kill and too weak to win, and the trainer demands proof.",
+   "how_the_want_is_shown": "He carries the basket up a mountain, then takes his sister down a trapped path, repeating 'I'll make it back'."
+  },
+  "world_rule_exposition": "The trainer's lecture after the fight and the hero's own scent trick teach the rules; one rule is stated in the form of a scolding.",
+  "tone": {
+   "comedy_devices": [
+    "the sister fits in a basket that is too small",
+    "the chibi-style preview"
+   ],
+   "dark_or_horror_devices": [
+    "the demon's death by sunrise",
+    "the dead people buried by the hero"
+   ],
+   "shift_technique": "A comic basket gag, then a scream cut to a mountain fight, then a quiet burial; the mood changes at every cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The sister is too big for the basket.",
+    "payoff": "She grows smaller on command, a trick later used for her safety."
+   },
+   {
+    "setup": "He is too kind to finish the demon.",
+    "payoff": "The trainer's lecture turns that into the training goal."
+   },
+   {
+    "setup": "His sense of smell was set up in ep 1.",
+    "payoff": "It lets him pass the trap test."
+   }
+  ],
+  "sound_and_music_notes": "OP sits at about 53-148 s after a 53 s opening; the show title card at about 556 s marks the eyecatch; ED about 1285-1380 s; preview after.",
+  "timing": {
+   "first_dialogue_s": 6.4,
+   "song_gaps": [
+    {
+     "start_s": 53.0,
+     "length_s": 95.0
+    },
+    {
+     "start_s": 1285.4,
+     "length_s": 95.5
+    }
+   ],
+   "last_dialogue_s": 1420.0,
+   "n_lines": 262,
+   "lines_per_min": 12.9,
+   "longest_silence_s": 29.0,
+   "scene_count_est": 26,
+   "how_estimated": "SRT line gaps. Song gaps are silences over 60 s. Scene count is the number of silences over 8 s plus 1, so it is an upper bound that also counts fight pauses."
+  },
+  "borrowable": [
+   "Use the show-title card as the eyecatch at the midpoint with a cliffhanger just before it.",
+   "Run a test sequence with a repeating failure and a single insight that changes how the hero acts.",
+   "Open with an avant that continues the last scene, then drop the OP."
+  ]
+ },
+ {
+  "series": "Demon Slayer: Kimetsu no Yaiba",
+  "episode": 3,
+  "title": "Sabito and Makomo",
+  "year": 2019,
+  "genre_tags": [
+   "shonen",
+   "dark fantasy",
+   "training"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kimetsu%20no%20yaiba/Demon Slayer  Kimetsu no Yaiba  Episode 3.srt",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 30,
+    "what_it_does": "The hero reads from a training journal before the OP, setting the diary voice that runs the episode."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the OP the title card and a short lecture explain the demon-slayer corps, so the audience gets the institutional rules in one place.",
+    "The hero narrates repeated mountain descents, each with a worse trap, therefore time passes in a montage.",
+    "He swings the sword till his arms fail, so the narration shows tiny gains.",
+    "His sister has been asleep for six months and no doctor finds a fault, so his worry grows."
+   ],
+   "midpoint_turn": "A year in, the trainer says he has nothing more to teach and sets a boulder test; the mid-episode title card appears when a fox-masked boy attacks him.",
+   "b_part": [
+    "The masked boy beats him with a wooden sword and says he has learned nothing, so he is humbled.",
+    "A girl in a fox mask teaches him better habits and tells him about the boy and the trainer.",
+    "He keeps fighting for six months and loses every time.",
+    "The final day he sees the opening he practised."
+   ],
+   "climax": "He beats the boy in one stroke and wins the right to move on; the boulder he could not cut is cut.",
+   "ending": "He is alone and the boulder is split.",
+   "c_part": "After the ED, a comic preview that jokes about the hero's face and the trainer.",
+   "next_hook": "Preview promises another training or test."
+  },
+  "protagonist": {
+   "who": "Tanjiro",
+   "want": "To pass Final Selection so he can turn his sister back.",
+   "obstacle": "A boulder he can't cut and a masked opponent who is better than him.",
+   "how_the_want_is_shown": "A diary of day-by-day descents, sword swings and sleep-deprived runs; each day is a short beat."
+  },
+  "world_rule_exposition": "A voiced journal and a short lecture before the title card explain the corps; the breathing technique is taught by trainer and by repeating failure.",
+  "tone": {
+   "comedy_devices": [
+    "the hero's diary voice",
+    "preview gag about the trainer"
+   ],
+   "dark_or_horror_devices": [
+    "the sister's long sleep as a threat",
+    "the sense that every descent could be fatal"
+   ],
+   "shift_technique": "Montage keeps the tone light until the sister's sleep line brings fear, then back to training."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The trainer sets him a boulder test.",
+    "payoff": "He cuts it after beating the masked boy."
+   },
+   {
+    "setup": "The trainer says swords break easily.",
+    "payoff": "He learns to apply force along the blade."
+   },
+   {
+    "setup": "The masked boy beats him again and again.",
+    "payoff": "A single exchange finally lands for him."
+   }
+  ],
+  "sound_and_music_notes": "OP about 30-124 s (gap 93.6 s) after a 30 s diary avant; show title card at about 816 s as the eyecatch; ED about 1287-1380 s; PREVIEW after.",
+  "timing": {
+   "first_dialogue_s": 10.3,
+   "song_gaps": [
+    {
+     "start_s": 30.3,
+     "length_s": 93.6
+    },
+    {
+     "start_s": 1287.5,
+     "length_s": 93.4
+    }
+   ],
+   "last_dialogue_s": 1420.0,
+   "n_lines": 269,
+   "lines_per_min": 13.2,
+   "longest_silence_s": 26.4,
+   "scene_count_est": 23,
+   "how_estimated": "SRT line gaps. Song gaps are silences over 60 s. Scene count is the number of silences over 8 s plus 1, so it is an upper bound that also counts fight pauses."
+  },
+  "borrowable": [
+   "Compress a year of training into a diary voiceover montage with the date as the beat.",
+   "Stage the learning as one repeated fight that finally changes in a single move.",
+   "Plant the true reward of a test (the cut boulder) as an image the audience waits for."
+  ]
+ },
+ {
+  "series": "Bleach",
+  "episode": 1,
+  "title": "The Day I Became a Shinigami [title from memory, unverified]",
+  "year": 2004,
+  "genre_tags": [
+   "shonen",
+   "action",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bleach/Bleach%20english%20subtitles%20(1-366)%20complete.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; the OP song plays at the very start of the file (about 1-80 s) and a title card follows."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A boy who sees ghosts scares off a gang that smashed a flower memorial and lets a ghost girl rest, therefore we see that he is tough and kind.",
+    "At dinner his family treats him as a normal teenager with a loud father, so the home life is shown with jokes.",
+    "A truck crashes into the house and nobody is hurt, which hints at the supernatural.",
+    "He is woken at night by a strange girl in black who is a death god."
+   ],
+   "midpoint_turn": "She explains what she is and what a hollow is, and he learns the dead are sent to a better place.",
+   "b_part": [
+    "A hollow attacks and the girl is hurt, therefore he can sense it and cannot stay out.",
+    "His sisters are in danger because his spirit energy draws monsters, so he blames himself.",
+    "The hero challenges the hollow himself and is thrown, so he has no choice.",
+    "She tells him he must take her power to save them, therefore he takes her sword."
+   ],
+   "climax": "He takes her sword and gets the death god's power.",
+   "ending": "He stands transformed with a huge blade and attacks to protect his family.",
+   "c_part": "After the ED, a comic preview voiced by a plush toy mascot.",
+   "next_hook": "The next episode shows him as a death god in school."
+  },
+  "protagonist": {
+   "who": "Ichigo Kurosaki, 15-year-old high schooler",
+   "want": "To protect his family and be left alone by the ghosts.",
+   "obstacle": "A monster he can't see or fight is hunting his sisters.",
+   "how_the_want_is_shown": "He challenges the monster face to face and tells the girl to give him her sword."
+  },
+  "world_rule_exposition": "The death god explains while arguing with him: spirits, hollows, a sendoff ritual, spirit energy, as a Q&A between two people who disagree.",
+  "tone": {
+   "comedy_devices": [
+    "noisy family dinner",
+    "the father's physical attacks",
+    "plush mascot in the preview"
+   ],
+   "dark_or_horror_devices": [
+    "the hollow's cries only he can hear",
+    "a ghost hit by a car"
+   ],
+   "shift_technique": "A funny family dinner is followed by a quiet night scene and a crash; the comedy stops when the monster is heard."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He sees ghosts and nobody believes him.",
+    "payoff": "The death god finds him because he can see her."
+   },
+   {
+    "setup": "His sisters are small and vulnerable.",
+    "payoff": "He takes the sword to save them."
+   },
+   {
+    "setup": "The truck crash at home hints at a hollow.",
+    "payoff": "She says the hollow wanted him through his sister."
+   }
+  ],
+  "sound_and_music_notes": "The OP lyrics are subbed from about 1 s to 80 s; ED lyrics from about 1320 s; the preview voice follows at about 1363 s.",
+  "timing": {
+   "first_dialogue_s": 118.0,
+   "song_gaps": [
+    {
+     "start_s": 1.6,
+     "length_s": 80.0
+    },
+    {
+     "start_s": 1319.0,
+     "length_s": 44.0
+    }
+   ],
+   "last_dialogue_s": 1282.9,
+   "n_lines": 294,
+   "lines_per_min": 15.1,
+   "longest_silence_s": 26.8,
+   "scene_count_est": 17,
+   "how_estimated": "ASS lines. The file includes the OP and ED lyrics, so the window used is after the OP (about 80 s) to the ED start (about 1319 s); OP and ED windows are listed as song gaps by hand from the lyric lines. Scene count is silences over 8 s plus 1 inside that window, an upper bound."
+  },
+  "borrowable": [
+   "Start with a small act of kindness from the hero so the audience likes him before the plot starts.",
+   "Let the explanation be an argument, so the rules come with conflict.",
+   "End the pilot at the transformation, the image the series is about."
+  ]
+ },
+ {
+  "series": "Bleach",
+  "episode": 2,
+  "title": "A Shinigami's Work [title from memory, unverified]",
+  "year": 2004,
+  "genre_tags": [
+   "shonen",
+   "action",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bleach/Bleach%20english%20subtitles%20(1-366)%20complete.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; the OP plays at the start (about 1-80 s)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A truck crash at home is explained away and breakfast goes on, so the family treats it as a joke.",
+    "At school a new girl who is the death god sits beside him, so the supernatural arrives in his daily life.",
+    "She reveals she gave him most of her power and can't act, therefore he has to do the death god's work.",
+    "He refuses, so she makes him a body pop out and chases him."
+   ],
+   "midpoint_turn": "His body is left behind and a spirit is in danger; she makes it clear his duty is to save every spirit.",
+   "b_part": [
+    "He chases a hollow and swings the sword wildly, so it gets away.",
+    "She yells that waving a sword around is not fighting, therefore he must learn what the hollow was before it was a monster.",
+    "He learns that the hollow was a person who would have turned into a monster, so killing it is a sendoff.",
+    "He sees a girl he knows whose brother died, which sets up the next episode."
+   ],
+   "climax": "He makes his first sendoff of a hollow and she is satisfied.",
+   "ending": "He sets out with the death god, grumbling.",
+   "c_part": "After the ED, the plush mascot gives a comic preview.",
+   "next_hook": "A girl's lost brother, who may be a hollow."
+  },
+  "protagonist": {
+   "who": "Ichigo",
+   "want": "To get back to normal and get rid of the death god.",
+   "obstacle": "He now has her powers and she has none, so he is the only one who can fight.",
+   "how_the_want_is_shown": "He tries to refuse and shoves the problem away until a spirit is in danger."
+  },
+  "world_rule_exposition": "The death god explains by training him on a task: sendoff of spirits, hollows once humans; each piece arrives with a failure.",
+  "tone": {
+   "comedy_devices": [
+    "school gags with friends",
+    "the death god's odd manners",
+    "family jokes"
+   ],
+   "dark_or_horror_devices": [
+    "hollows were once people",
+    "a girl in mourning"
+   ],
+   "shift_technique": "The school scenes are light until a fight starts, then a short quiet scene explains what the hollow was."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She says most of her power is gone.",
+    "payoff": "He has to do the work."
+   },
+   {
+    "setup": "The truck crash at home.",
+    "payoff": "The hollow's source is linked to a girl's dead brother."
+   },
+   {
+    "setup": "He refuses the job.",
+    "payoff": "He saves a spirit despite himself."
+   }
+  ],
+  "sound_and_music_notes": "OP about 1-80 s, ED about 1319 s, preview after.",
+  "timing": {
+   "first_dialogue_s": 102.6,
+   "song_gaps": [
+    {
+     "start_s": 1.6,
+     "length_s": 80.0
+    },
+    {
+     "start_s": 1319.0,
+     "length_s": 44.0
+    }
+   ],
+   "last_dialogue_s": 1275.4,
+   "n_lines": 313,
+   "lines_per_min": 16.0,
+   "longest_silence_s": 41.5,
+   "scene_count_est": 16,
+   "how_estimated": "ASS lines. The file includes the OP and ED lyrics, so the window used is after the OP (about 80 s) to the ED start (about 1319 s); OP and ED windows are listed as song gaps by hand from the lyric lines. Scene count is silences over 8 s plus 1 inside that window, an upper bound."
+  },
+  "borrowable": [
+   "Bring the supernatural partner into the hero's school life so the cast meets.",
+   "Let the hero fail the first job so the explanation arrives as correction.",
+   "Close on a person from the cast whose loss sets up the next episode."
+  ]
+ },
+ {
+  "series": "Bleach",
+  "episode": 3,
+  "title": "[title not verified; Inoue's dead brother episode]",
+  "year": 2004,
+  "genre_tags": [
+   "shonen",
+   "action",
+   "supernatural",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Bleach/Bleach%20english%20subtitles%20(1-366)%20complete.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "None; the OP plays about 1-80 s and the story continues from last week's end."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A hollow attacks the hero, and its face looks like a friend's dead brother.",
+    "The death god explains that hollows go after the people they loved most, therefore the friend is its real target.",
+    "He rushes to the friend and finds her in a monster's chain.",
+    "The hollow, using her brother's voice, tries to take her and her friend."
+   ],
+   "midpoint_turn": "The friend sees the hero's spirit form; her brother's voice pleads, and she thinks he is real.",
+   "b_part": [
+    "The hero fights while the girl believes the monster is her brother, therefore she tries to stop him.",
+    "A flashback shows the brother's real feelings and the gift he gave.",
+    "She sees the monster for what it is when it hurts her, therefore she tells the hero to finish it.",
+    "The hero cuts it and the brother's soul is sent away."
+   ],
+   "climax": "The hero cuts the hollow and the brother's soul lets go; she says goodbye.",
+   "ending": "She says a gentle goodbye to him as he passes on.",
+   "c_part": "A joke preview in which the plush mascot's script goes wrong because the friend is in it.",
+   "next_hook": "Next-episode preview, unspecified."
+  },
+  "protagonist": {
+   "who": "Ichigo (with Orihime as the emotional center)",
+   "want": "To save the friend and stop the monster.",
+   "obstacle": "The monster wears the face and voice of someone she loves.",
+   "how_the_want_is_shown": "He shouts for her to look at what the monster is doing and cuts in between."
+  },
+  "world_rule_exposition": "The death god says what the hollow wants while they run toward it: no standing lecture.",
+  "tone": {
+   "comedy_devices": [
+    "the school and the mascot preview"
+   ],
+   "dark_or_horror_devices": [
+    "a hollow wearing a dead brother's face",
+    "a chain through a friend's chest"
+   ],
+   "shift_technique": "The episode stays sad and plays the comedy at the very end in the preview."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Last episode shows her brother's death.",
+    "payoff": "He returns as a hollow."
+   },
+   {
+    "setup": "A gift from the brother is worn every day.",
+    "payoff": "It is the proof he cared and lets her see the truth."
+   },
+   {
+    "setup": "The hero says he will protect strangers.",
+    "payoff": "He risks his life for her."
+   }
+  ],
+  "sound_and_music_notes": "OP about 1-80 s; ED about 1319 s; the preview voice breaks the tone with a gag at 1370 s.",
+  "timing": {
+   "first_dialogue_s": 94.4,
+   "song_gaps": [
+    {
+     "start_s": 1.6,
+     "length_s": 80.0
+    },
+    {
+     "start_s": 1319.0,
+     "length_s": 44.0
+    }
+   ],
+   "last_dialogue_s": 1295.2,
+   "n_lines": 241,
+   "lines_per_min": 12.0,
+   "longest_silence_s": 40.0,
+   "scene_count_est": 21,
+   "how_estimated": "ASS lines. The file includes the OP and ED lyrics, so the window used is after the OP (about 80 s) to the ED start (about 1319 s); OP and ED windows are listed as song gaps by hand from the lyric lines. Scene count is silences over 8 s plus 1 inside that window, an upper bound."
+  },
+  "borrowable": [
+   "Make the villain the face of someone the guest loves, so the fight is also a decision.",
+   "Use a worn object to carry the memory proof.",
+   "Put a goofy preview straight after a sad ending to reset the audience."
+  ]
+ },
+ {
+  "series": "YuYu Hakusho",
+  "episode": 1,
+  "title": "Yusuke's death [title from memory, unverified]",
+  "year": 1992,
+  "genre_tags": [
+   "shonen",
+   "supernatural",
+   "action",
+   "delinquent comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuu%20Yuu%20Hakusho/%5BYellow-Flash%5D_Yuu_Yuu_Hakusho_subs.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 40,
+    "what_it_does": "Cold open at a hospital: shouts for an ambulance and a doctor's pronouncement, then the hero as a ghost, unseen, in his own scene."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A boy is declared dead after a traffic accident, therefore we see him as a ghost trying to be seen.",
+    "He remembers his day: a class rep nags him, a teacher calls him in, and he leaves school in a bad mood.",
+    "A rival picks a fight and the hero wins easily, so we know he is a delinquent.",
+    "He spots a child in the road and pushes him out of the way, and is hit."
+   ],
+   "midpoint_turn": "A cheerful guide from the other world tells him he was not supposed to die and might come back.",
+   "b_part": [
+    "She says he must take a trial to return, but he thinks life is worthless and refuses.",
+    "He watches his own wake and sees people cry, therefore he starts to care.",
+    "His mother and the child visit and the kid says he was funny.",
+    "He decides to try and she leads him to the one who decides."
+   ],
+   "climax": "He agrees to take the trial.",
+   "ending": "He follows the guide toward the judge.",
+   "c_part": null,
+   "next_hook": "A trial to return to life, set by the ruler of the other world."
+  },
+  "protagonist": {
+   "who": "Yusuke Urameshi, 14, a school delinquent",
+   "want": "To be left alone; he does not care if he lives.",
+   "obstacle": "He is dead and the world he left still wants him.",
+   "how_the_want_is_shown": "He walks out of school, picks fights, and refuses the offer of a second chance."
+  },
+  "world_rule_exposition": "The guide explains the other world as a friendly bureaucracy while he mocks her; each answer is a gag about his rudeness.",
+  "tone": {
+   "comedy_devices": [
+    "he is a ghost nobody can hear",
+    "mocking the guide",
+    "his friends fight at his wake"
+   ],
+   "dark_or_horror_devices": [
+    "his own wake seen from outside",
+    "the child's mother's grief"
+   ],
+   "shift_technique": "He is crude and jokey until the wake, where the camera shows how he is loved; then he stops joking."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He is known as a no-good delinquent.",
+    "payoff": "People at his wake cry and defend him."
+   },
+   {
+    "setup": "He saves a child at random.",
+    "payoff": "The child visits his body and says he was funny."
+   },
+   {
+    "setup": "He says life has no point.",
+    "payoff": "He chooses to try the trial."
+   }
+  ],
+  "sound_and_music_notes": "The subtitle file shows no song lyrics; the OP and ED are likely not in this release. Not verified.",
+  "timing": {
+   "first_dialogue_s": 40.7,
+   "song_gaps": [],
+   "last_dialogue_s": 1211.9,
+   "n_lines": 256,
+   "lines_per_min": 13.1,
+   "longest_silence_s": 17.0,
+   "scene_count_est": 17,
+   "how_estimated": "ASS lines of the fansub. No song lyrics or song gap appears in the file, so the OP and ED are probably not in this release or not subbed; song_gaps is empty and runtime is the usual 24 min slot, not measured. Scene count is silences over 8 s plus 1, a rough lower-to-mid figure."
+  },
+  "borrowable": [
+   "Start with the hero's death seen from his point of view, a ghost nobody can hear.",
+   "Show the wake so the hero changes by seeing others, not by being told.",
+   "Use a flat-voiced guide against a rude hero so the exposition is also a comedy duo."
+  ]
+ },
+ {
+  "series": "YuYu Hakusho",
+  "episode": 2,
+  "title": "The trial and the possession [title from memory, unverified]",
+  "year": 1992,
+  "genre_tags": [
+   "shonen",
+   "supernatural",
+   "action",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuu%20Yuu%20Hakusho/%5BYellow-Flash%5D_Yuu_Yuu_Hakusho_subs.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 15,
+    "what_it_does": "A narrator recaps last week in a few seconds, then the guide leads him to the other world."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A guide takes him across a river to the ruler's office, where he expects a fight.",
+    "The ruler turns out to be a baby in a hurry, so the rules are explained as a joke.",
+    "He must hatch a creature egg to earn his life back, but if it fails his spirit will be eaten.",
+    "He has to appear to his friends in a dream so they can help, and a dream is not strong enough."
+   ],
+   "midpoint_turn": "Dreams fail, so the guide says he must possess someone with strong spiritual sensitivity, and the only choice is his rival.",
+   "b_part": [
+    "He possesses the rival and uses his body to find the girl who loves him.",
+    "The rival fights him from inside and the hero keeps losing time.",
+    "He goes to the girl and needs proof it's him; his punch lands harder than anyone's.",
+    "She believes him, and he asks her to look after his body."
+   ],
+   "climax": "He gets her to keep his body safe and its heart beats again.",
+   "ending": "He says what he did today was good, and the heart is beating.",
+   "c_part": null,
+   "next_hook": "Heart is beating, trial begins in earnest."
+  },
+  "protagonist": {
+   "who": "Yusuke",
+   "want": "To return to life.",
+   "obstacle": "He has no body and no one can hear him.",
+   "how_the_want_is_shown": "He possesses a friend and runs across town to reach the girl who needs to hear he is alive."
+  },
+  "world_rule_exposition": "A guide with a clipboard explains the rules; every rule has a time limit so the explanation also drives the clock.",
+  "tone": {
+   "comedy_devices": [
+    "a baby ruler",
+    "possessing the rival",
+    "the rival's body language"
+   ],
+   "dark_or_horror_devices": [
+    "a creature egg that will eat his spirit if he fails",
+    "a funeral in progress"
+   ],
+   "shift_technique": "Slapstick on the way to the girl, then an earnest scene where he says it is him."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The guide says the body decays over time.",
+    "payoff": "He must hurry and the girl is made to guard it."
+   },
+   {
+    "setup": "The rival has strong spiritual sensitivity.",
+    "payoff": "He is the only one who can be possessed."
+   },
+   {
+    "setup": "His punch is strongest.",
+    "payoff": "The girl recognises him by it."
+   }
+  ],
+  "sound_and_music_notes": "No song lyrics in file; likely trimmed. Not verified.",
+  "timing": {
+   "first_dialogue_s": 2.2,
+   "song_gaps": [],
+   "last_dialogue_s": 1207.5,
+   "n_lines": 276,
+   "lines_per_min": 13.7,
+   "longest_silence_s": 13.7,
+   "scene_count_est": 8,
+   "how_estimated": "ASS lines of the fansub. No song lyrics or song gap appears in the file, so the OP and ED are probably not in this release or not subbed; song_gaps is empty and runtime is the usual 24 min slot, not measured. Scene count is silences over 8 s plus 1, a rough lower-to-mid figure."
+  },
+  "borrowable": [
+   "Give the hero a deadline that is a physical object (a body that decays).",
+   "Let the person he must reach recognise him by a habit (the punch), not an explanation.",
+   "Make the rival the only vehicle so the two have to share a body."
+  ]
+ },
+ {
+  "series": "YuYu Hakusho",
+  "episode": 3,
+  "title": "Kuwabara In a Corner! A Man's Oath",
+  "year": 1992,
+  "genre_tags": [
+   "shonen",
+   "supernatural",
+   "action",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Yuu%20Yuu%20Hakusho/%5BYellow-Flash%5D_Yuu_Yuu_Hakusho_subs.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 25,
+    "what_it_does": "A narrator recaps the trial and the egg, then the title card for the episode appears at about 26 s."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "The hero is told to do good deeds to hatch the egg but has no idea what counts as one, and he watches Kuwabara stand up to bullies.",
+    "Kuwabara is hauled in by the teachers and banned from fighting for a week.",
+    "His sick mother's part-time work money matters to him, and a test score under 50 would end his job, so he must avoid fights and pass an exam.",
+    "He promises himself not to hit back and takes beatings from other schools' bullies without raising a hand."
+   ],
+   "midpoint_turn": "He studies at night and still takes a pounding; the hero says he is the one with the most backbone.",
+   "b_part": [
+    "The hero says he needs to appear in his dream to help him study.",
+    "The hero appears in his dream and tries to cram answers in, but the exam answers do not come out right.",
+    "A schoolmate tries to frame him as a fighter after the hero's possessed exam answers go wrong.",
+    "He keeps his hands down and still earns the score."
+   ],
+   "climax": "He scores above 50 and the frame falls apart.",
+   "ending": "The girl thanks him in the last scene and the hero admits the ghost helper is on the sidelines.",
+   "c_part": null,
+   "next_hook": "The egg keeps growing and the hero says he did a good thing."
+  },
+  "protagonist": {
+   "who": "Kuwabara (a rival) and Yusuke as helper",
+   "want": "To keep his job and his promise to not fight.",
+   "obstacle": "Bullies who want him to hit back, and exams.",
+   "how_the_want_is_shown": "He stands with his hands down and takes the beating; he studies at night."
+  },
+  "world_rule_exposition": "Told through the egg and the rule that good deeds hatch it; the hero is told a rule and then tests it.",
+  "tone": {
+   "comedy_devices": [
+    "the hero helps in an odd way",
+    "exam dream"
+   ],
+   "dark_or_horror_devices": [
+    "a beating that the hero can't stop"
+   ],
+   "shift_technique": "Low-key comedy, then a quiet moment where the hero says the rival is a good man."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "He must keep a week of no fights.",
+    "payoff": "He takes a beating and does not hit back."
+   },
+   {
+    "setup": "The hero tells him he must study.",
+    "payoff": "He passes with the hero's help."
+   },
+   {
+    "setup": "Good deeds hatch the egg.",
+    "payoff": "The deed is done and the egg moves."
+   }
+  ],
+  "sound_and_music_notes": "No song lyrics in file; the episode title card sits at about 26 s. Not verified.",
+  "timing": {
+   "first_dialogue_s": 2.5,
+   "song_gaps": [],
+   "last_dialogue_s": 1206.2,
+   "n_lines": 283,
+   "lines_per_min": 14.1,
+   "longest_silence_s": 28.0,
+   "scene_count_est": 12,
+   "how_estimated": "ASS lines of the fansub. No song lyrics or song gap appears in the file, so the OP and ED are probably not in this release or not subbed; song_gaps is empty and runtime is the usual 24 min slot, not measured. Scene count is silences over 8 s plus 1, a rough lower-to-mid figure."
+  },
+  "borrowable": [
+   "Use a recap voice and a title card in the first 30 seconds, then go straight into the story.",
+   "Give the side character a one-episode oath with a visible price.",
+   "Let the helper hero stay a ghost on the edge of the frame while the guest star does the real act."
+  ]
+ }
+]

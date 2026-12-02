@@ -1,0 +1,1252 @@
+[
+ {
+  "series": "Sailor Moon (1992)",
+  "episode": 1,
+  "title": "A Moon Star is Born (The Crybaby: Usagi's Beautiful Transformation)",
+  "year": 1992,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "monster of the week",
+   "romance seed"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSailor+Moon%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Sailor_Moon_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open in the subtitles: the first spoken line comes at about 99 s, after the opening song, which fills the first minute and a half. The first story image is the title card, then Usagi asleep and late."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Usagi is late again and fails a test, therefore she is scolded and cries, which tags her as a crybaby with no talent.",
+    "A classmate chatters about the TV heroine Sailor V, therefore the story sets up the kind of person Usagi wishes she were, without any speech about heroes.",
+    "Over in the villains' lair the queen orders the monster Morga to gather human energy, therefore Morga takes over Naru's mother's jewelry store and runs a sale.",
+    "Usagi and Naru visit the sale, Naru's mother pushes absurdly cheap gems on everyone, therefore the shoppers are hooked on the cursed stones.",
+    "Usagi bumps into a stranger who mocks her test, but she cannot afford the sale anyway, therefore she heads home sulking at the eyecatch."
+   ],
+   "midpoint_turn": "Around the eyecatch (about 10:15) the daydreaming Usagi goes home, where she is scolded about the test and loses her energy; the world is about to hand her a different life, in the next scene.",
+   "b_part": [
+    "Usagi lies about her grade, gets caught, and sulks, which is the lowest point of her normal life.",
+    "The cat she had helped earlier turns up, speaks, thanks her, and calls her the chosen warrior, therefore a joke-heavy rule scene happens with a talking cat who hands her a brooch.",
+    "Usagi hears Naru in danger, says the transformation words almost by accident, and finds herself in a costume, therefore the rule is demonstrated by action.",
+    "At the store she is attacked by the hypnotized buyers, panics and cries, and a masked stranger in a tuxedo distracts the enemy, therefore her crying loudly weakens Morga.",
+    "Luna shouts at her to fight, therefore she uses the tiara attack and destroys the monster."
+   ],
+   "climax": "The tiara attack on Morga, after Usagi's loud crying has stalled the monster and the masked stranger has bought her time.",
+   "ending": "Naru breathlessly tells Usagi about the new masked heroine in the news; Usagi is secretly proud, and the girl who started the episode as a crybaby has a secret to keep.",
+   "c_part": null,
+   "next_hook": "The next-episode title card shows a fortune-telling house with the shape of another monster plot (read from the subtitle at the very end)."
+  },
+  "protagonist": {
+   "who": "Usagi Tsukino, a clumsy, crying 14-year-old schoolgirl",
+   "want": "To get through the day without being yelled at, and to be loved or admired like the TV heroine; later, to save her friend Naru.",
+   "obstacle": "She is lazy, late, gets bad grades and cries; then she is thrown into a fight she did not choose.",
+   "how_the_want_is_shown": "Her classmates' praise of Sailor V gets a wistful reply from her; at home she tells a small lie about her test score and gets caught; when Naru is in danger she runs toward the sound of Naru's voice."
+  },
+  "world_rule_exposition": "A talking cat explains the rules in a hurry and hands over a brooch; the transformation is taught by doing it (Usagi says the words and finds herself changed), and the tiara finisher is shouted at her by Luna in the middle of the fight, so the audience learns the rules while the action keeps moving.",
+  "tone": {
+   "comedy_devices": [
+    "Usagi's crying as a running gag and as a weapon",
+    "a classroom of exaggerated scolding",
+    "a mother who is carried away by a sale",
+    "pranks and slapstick (a band-aid on the cat, a thrown test)",
+    "a heroine who loudly refuses her calling"
+   ],
+   "dark_or_horror_devices": [
+    "a monster in a parent's body",
+    "cursed jewelry that drains energy from its wearers",
+    "hypnotized crowd attacking the heroine",
+    "a darker dark-kingdom court scene between the cheerful ones"
+   ],
+   "shift_technique": "The villains' scenes are cut in as short, dark, orchestral interludes between the bright school scenes; the horror stays inside a fully bright slice-of-life setting (a shop, a sale), and the break comes when a friendly face (Naru's mother) turns out to be the monster."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Usagi is introduced as a crybaby who cries at every setback.",
+    "payoff": "Her wail is what weakens the monster and gives her the opening to attack."
+   },
+   {
+    "setup": "She helps a cat with a band-aid on its forehead early on and is thanked for it.",
+    "payoff": "The cat is Luna, who gives her the brooch and the whole calling."
+   },
+   {
+    "setup": "A classmate gushes about the heroine Sailor V on TV, and Usagi says she envies her.",
+    "payoff": "Usagi becomes a TV-news heroine herself, and Naru reports it to her at the end."
+   },
+   {
+    "setup": "A stranger she bumped into mocks her bad test score.",
+    "payoff": "A masked man in a tuxedo steps in as her helper in the fight, a seed of the romance."
+   }
+  ],
+  "sound_and_music_notes": "A classic structure: the theme song plays at the very start, the ending song at about 22:04 to 23:36, followed by a next-episode card. The subtitles carry a short title-card caption right after the opening. The eyecatch is a card with the series title (the caption reads as 'Brand New Sailor' a few times, about 10:25). Usagi's cries and the tiara call are repeated verbal hooks.",
+  "timing": {
+   "first_dialogue_s": 98.8,
+   "song_gaps": [
+    {
+     "start_s": 1324,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1444.9,
+   "n_lines": 271,
+   "lines_per_min": 13.0,
+   "longest_silence_s": 45.5,
+   "scene_count_est": 29,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Introduce the heroine through a failure scene, then make the same flaw (loud crying) the weapon in the climax.",
+   "Plant the rule-giver as a favor she did earlier (the cat she helped), so the exposition feels like a thank-you.",
+   "Cut a short dark villain interlude between bright scenes so the horror arrives without changing the show's look."
+  ]
+ },
+ {
+  "series": "Sailor Moon (1992)",
+  "episode": 2,
+  "title": "Punishment Awaits! The House of Fortune is the Monster Mansion",
+  "year": 1992,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "monster of the week",
+   "romance seed"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSailor+Moon%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Sailor_Moon_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 18,
+    "what_it_does": "About 18 s before the opening song: the heroine's catchphrase speech is delivered as a teaser (the same speech returns in the climax), so the show's promise is stated before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The villain reports a new plan to the queen: fortune telling, therefore a fortune-telling house opens near the school.",
+    "A shy classmate confesses to Naru that he wants a date with Usagi, therefore Naru suggests he consult a fortune teller, and he goes to the House of Fortune.",
+    "The cat tells Usagi to check a fortune to see whether the arcade clerk likes her, therefore she goes too, alongside many other students.",
+    "In between, Usagi tries an arcade game with the clerk she likes, which shows what she cares about and keeps the story light.",
+    "The students leave smiling, but the sign outside is the last shot before the break, therefore the audience knows something is wrong."
+   ],
+   "midpoint_turn": "Near the eyecatch (about 10:15) the cheerful fortune-telling craze turns into a threat: the hypnosis starts to show in the next scenes, when the students who visited are acting oddly at school.",
+   "b_part": [
+    "Hypnotized students cause trouble at school the next day and have no memory of it, therefore the cat and Usagi connect their visit to the house.",
+    "Usagi and the cat sneak into the house, where the fortune teller is a monster, therefore they are trapped.",
+    "The monster orders the hypnotized subjects to attack Usagi, who panics and fails to transform, therefore she is on the edge.",
+    "A masked man distracts the monster with a thrown rose and encourages her, therefore she transforms and takes the stage with the catchphrase speech.",
+    "The tiara attack ends the monster and the students are restored."
+   ],
+   "climax": "Sailor Moon repeats the catchphrase speech from the avant, now in action, and finishes the monster with the tiara, after the masked man has distracted it.",
+   "ending": "The students wake up confused about what they did; the closing gag is Usagi's friends teasing her about her taste for such things, and the story ends on a light, ordinary school note.",
+   "c_part": null,
+   "next_hook": "The final card announces a sleeping-sickness plot tied to love letters."
+  },
+  "protagonist": {
+   "who": "Usagi Tsukino, still a reluctant heroine",
+   "want": "To find out whether the arcade clerk likes her, and to avoid being punished at school.",
+   "obstacle": "She is an easy target for the fortune-telling trick because of her crush, and she is scared and clumsy.",
+   "how_the_want_is_shown": "She follows the cat's advice about the fortune with eagerness, plays an arcade game just to be near the clerk, and lines up at the House of Fortune with everyone else."
+  },
+  "world_rule_exposition": "No new rule is taught; the rules from ep. 1 are reused, and the new information is the pattern: the villain's mission is told in the first minutes, so the audience knows the trick before Usagi does (dramatic irony instead of explanation).",
+  "tone": {
+   "comedy_devices": [
+    "a boy's shy confession handled by a friend",
+    "Usagi's crush-driven errors",
+    "arcade slapstick with the clerk",
+    "a long hypnotized-students-at-school scene as a comedy of mass misbehavior"
+   ],
+   "dark_or_horror_devices": [
+    "hypnotic fortune telling",
+    "a monster disguised as a fortune teller",
+    "friends and classmates turned against the heroine"
+   ],
+   "shift_technique": "The house's exterior sign is shown several times in the second half as a cut-away, so the cute school jokes always return to a menacing place."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The catchphrase speech is spoken in the teaser before the opening.",
+    "payoff": "Sailor Moon delivers it in full in the final fight, so the teaser is the trailer for the climax."
+   },
+   {
+    "setup": "A shy boy confesses a crush and gets sent to the fortune teller.",
+    "payoff": "He is the first of the hypnotized students causing trouble at school."
+   },
+   {
+    "setup": "Usagi hesitates and panics in the house.",
+    "payoff": "The masked man's encouragement makes her stand up and fight."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at 0:18 to 1:54, ending song at about 22:00, with the classic card at the end announcing the next episode. A caption sign for the 'House of Fortune' recurs.",
+  "timing": {
+   "first_dialogue_s": 4.3,
+   "song_gaps": [
+    {
+     "start_s": 18,
+     "length_s": 96
+    },
+    {
+     "start_s": 1318,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1443.6,
+   "n_lines": 279,
+   "lines_per_min": 13.4,
+   "longest_silence_s": 44.1,
+   "scene_count_est": 32,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Open with an 18-second teaser that shows the signature line, then pay it off in full at the climax.",
+   "Tell the audience the villain's trick in the first scene so each later joke has dramatic irony.",
+   "Return to the same menacing location shot between comedy scenes to keep a threat alive under the jokes."
+  ]
+ },
+ {
+  "series": "Sailor Moon (1992)",
+  "episode": 3,
+  "title": "Talk Radio (The Mysterious Sleeping Sickness: Protect the Girls in Love)",
+  "year": 1992,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "monster of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSailor+Moon%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Sailor_Moon_(season_1)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 17,
+    "what_it_does": "A 17-second narrator-style teaser before the opening song: a line about the season (spring weather) sets the theme of the episode before the music starts."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The villain tells his queen that his new plan is a late-night radio show, therefore the show invites listeners to send love letters.",
+    "A teacher and Naru send letters, therefore each receives a flower brooch that drains the energy of those who wear it.",
+    "Usagi is told she has no time for late-night radio, which sets up her ignorance of the trick.",
+    "The next morning the teacher is missing and Naru acts oddly, therefore Usagi and the cat find out the pin is the cause.",
+    "The first half ends with Naru's letter read on the air and her falling asleep."
+   ],
+   "midpoint_turn": "Near the eyecatch (about 10:15) Naru's letter is read and the sleep begins; the stakes change from 'a weird radio' to 'my friend will not wake up'.",
+   "b_part": [
+    "Usagi takes the pin to the cat, who warns her not to touch brooches that arrive as gifts.",
+    "The cat gives her a new tool, a pen that lets her disguise herself as anyone, therefore she can sneak in without fighting first.",
+    "She turns herself into a newscaster and sneaks into the radio station, where she finds the monster and the villain.",
+    "She is discovered, transforms, and fights; the masked man appears at the right time.",
+    "The finishing attack defeats the monster and wakes the sleepers."
+   ],
+   "climax": "In the radio station Sailor Moon uses the tiara attack on the monster, then the villain tries to finish her until the masked man steps between them.",
+   "ending": "The teacher returns to school, thanks everyone, and says she is much better; Usagi and Naru react with a final gag, and the cat's last line closes on a scolding.",
+   "c_part": null,
+   "next_hook": "The next-episode card promises a slimming-club plot, titled around Usagi teaching how to be thin."
+  },
+  "protagonist": {
+   "who": "Usagi Tsukino",
+   "want": "To save her friend Naru and the teacher from the sleeping sickness, and to keep her new secret from her friends.",
+   "obstacle": "She is not clever, she is afraid, and she has a bad habit of laughing at her friends' problems at first.",
+   "how_the_want_is_shown": "She dismisses the radio, then sneaks into the station in disguise to help; she also hides the pin and the cat from everyone."
+  },
+  "world_rule_exposition": "The new rule (the disguise pen) is introduced by the cat in a single scene and used in the very next sequence, so the audience is taught by the immediate use; the pen is the episode's gadget, and the cat's line about brooches is the warning that sets the trap.",
+  "tone": {
+   "comedy_devices": [
+    "Usagi's reaction to the radio ('who listens to this')",
+    "a transformation gag (newscaster disguise)",
+    "a repeated 'that's my line' joke",
+    "a teacher with a love letter"
+   ],
+   "dark_or_horror_devices": [
+    "a victim who cannot wake up",
+    "a flower brooch that drains the dreams of love",
+    "a radio voice as a predator"
+   ],
+   "shift_technique": "The dark thing hides inside a cute object (a flower brooch given as a prize), so the comedy and the dread share the same prop."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cat warns that she must not touch a brooch that comes as a gift.",
+    "payoff": "The teacher and Naru wear the pin and fall asleep."
+   },
+   {
+    "setup": "Usagi is told she cannot spare time for late-night radio.",
+    "payoff": "She has to spend a night inside the radio station."
+   },
+   {
+    "setup": "The cat hands over a disguise pen.",
+    "payoff": "Usagi turns herself into a newscaster to get inside."
+   },
+   {
+    "setup": "The masked man shows up in every fight.",
+    "payoff": "He steps between her and the villain just in time again."
+   }
+  ],
+  "sound_and_music_notes": "Opening song at about 0:17 to 1:54, ending song at about 22:01, then the next-episode card. The radio show's voice is the episode's audio motif.",
+  "timing": {
+   "first_dialogue_s": 5.2,
+   "song_gaps": [
+    {
+     "start_s": 17,
+     "length_s": 97
+    },
+    {
+     "start_s": 1321,
+     "length_s": 94
+    }
+   ],
+   "last_dialogue_s": 1443.8,
+   "n_lines": 309,
+   "lines_per_min": 14.9,
+   "longest_silence_s": 33.5,
+   "scene_count_est": 23,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Hide the threat in a pretty prize object (a pin) so the cute and the dangerous are the same prop.",
+   "Hand over a gadget in one scene and use it in the next, so the rules are taught by use.",
+   "Let the audience hear the villain's plan before the hero does."
+  ]
+ },
+ {
+  "series": "Shugo Chara!",
+  "episode": 1,
+  "title": "A Guardian Character is Born!",
+  "year": 2007,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "shoujo",
+   "identity"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShugo+Chara%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shugo_Chara!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 97,
+    "what_it_does": "About 97 s of cold open before the opening song: a street scene where the heroine's cool and spicy outer image is shown in action and narrated, ending on the phrase about 'would-be selves', which names the show's idea before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Amu is known at school as a cool, tough girl, but she is actually timid, therefore the rumor about her is the first joke and the first lie.",
+    "She wishes at night to be a braver, truer self, therefore she wakes up with three colored eggs in her bed.",
+    "She hides the eggs in her bag, therefore the eggs and her secret travel to school with her.",
+    "At school a prince-like boy notices the eggs, which sets up a crush she cannot act on.",
+    "The student council holds a vote, therefore the assembly sets the stage for a public moment."
+   ],
+   "midpoint_turn": "At the eyecatch the heroine is a hidden timid girl with eggs; in the second half her outer cool personality is forced into a public confession that she did not choose.",
+   "b_part": [
+    "A stranger and his cat-eared creature try to steal the eggs, therefore the eggs become the center of the conflict.",
+    "Amu, in her cool persona, confesses to the prince in front of the whole school, and is rejected, therefore she is humiliated.",
+    "She flees and one egg hatches; the little creature Ran says she was born from Amu's wish.",
+    "The thief returns and the creature and Amu change into a transformed hero form (a cheerleader-like costume), therefore she gets her first win.",
+    "The prince and another boy rescue her friends; the thief leaves with a grin."
+   ],
+   "climax": "Amu transforms with Ran and uses a stolen magic lock to hold off the thief while others fall, ending the first fight.",
+   "ending": "Amu runs off complaining that she does not want any of it; the last story image before the song is her trying to deny it.",
+   "c_part": "A short tag after the ending song (about 24:01 to 24:29): Amu complains that today was the worst, a voice prods her about meeting someone, and a next-episode lead-in.",
+   "next_hook": "A mysterious boy still holds one of her items, and two more eggs have not hatched."
+  },
+  "protagonist": {
+   "who": "Amu Hinamori, a 10-year-old known as cool and spicy",
+   "want": "To become the braver, truer self she imagines, and to be liked by the school's prince.",
+   "obstacle": "She is shy and afraid, so the outer persona she plays is a mask that gets out of control.",
+   "how_the_want_is_shown": "She wishes on the night sky for courage, hides the eggs, and then blurts her love in front of everyone while in persona."
+  },
+  "world_rule_exposition": "A student-council prince and a rival each carry a small creature, so the rule (a guardian character is the self you wish to be; it hatches from an egg) is shown by the existence of the others first, and then explained by the hatching creature itself in a short line while the heroine is in trouble.",
+  "tone": {
+   "comedy_devices": [
+    "the gap between her cool image and her panic",
+    "public humiliation gag (the confession)",
+    "a crowd gasping over rumors",
+    "a cat-eared thief with a smirk"
+   ],
+   "dark_or_horror_devices": [
+    "a thief taking something precious",
+    "a girl nearly falling from a height"
+   ],
+   "shift_technique": "A sudden change of tone is made by a music cue and a close-up of the creature's face; the peril is always softened by a rescuer's arrival, so the show never leaves cute."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cold open establishes the cool-and-spicy image and the phrase about would-be selves.",
+    "payoff": "The whole plot makes the gap between image and self into a creature that hatches."
+   },
+   {
+    "setup": "Amu wishes for courage in a night scene.",
+    "payoff": "The eggs appear as the answer to the wish."
+   },
+   {
+    "setup": "A thief takes a magic lock early.",
+    "payoff": "The lock becomes part of her transformation in the climax."
+   },
+   {
+    "setup": "The prince rejects her in public.",
+    "payoff": "His later rescue and the fact that she is still drawn to him keep the crush alive."
+   }
+  ],
+  "sound_and_music_notes": "The song comes after a 97-second avant; the ending song starts at about 22:26 for about 95 s, and a small tag follows. Subtitles include a gag note about a sound-effect for a stare.",
+  "timing": {
+   "first_dialogue_s": 19.7,
+   "song_gaps": [
+    {
+     "start_s": 97,
+     "length_s": 107
+    },
+    {
+     "start_s": 1346,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1469.8,
+   "n_lines": 355,
+   "lines_per_min": 17.1,
+   "longest_silence_s": 28.5,
+   "scene_count_est": 24,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Use a long cold open to show the lie of the hero's public image before the title song.",
+   "Make the world rule a physical object that appears out of the hero's wish, so the plot starts by consequence.",
+   "Add a 30-second tag after the ending song for one more joke and the next-episode link."
+  ]
+ },
+ {
+  "series": "Shugo Chara!",
+  "episode": 2,
+  "title": "The Heart's Egg!",
+  "year": 2007,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "shoujo"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShugo+Chara%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shugo_Chara!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue before about 2:00; the opening song and a title run first, so there is no cold open with dialogue."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Amu replays yesterday's disaster and refuses to be seen again, therefore she is anxious when an upperclassman invites her to tea.",
+    "The tea invitation carries a message that the prince will tell her about the heart's egg, therefore she gets curious despite herself.",
+    "In gym class the second egg begins to hatch without her noticing, therefore the next creature appears in public.",
+    "The new creature sees Amu argue with her first one, and runs away, therefore the chase starts.",
+    "Amu and Ran find her; she warns that if Amu does not believe in them, they will disappear."
+   ],
+   "midpoint_turn": "The creature's warning at the break changes the stakes: the creatures are not toys, and Amu's disbelief could kill them.",
+   "b_part": [
+    "Amu goes to the Royal Garden, where the council tells her they too have creatures, therefore she is invited to join them.",
+    "She refuses and runs, because she does not want to be bound to them, therefore she is alone again.",
+    "A third-grade admirer of the cool Amu loses his dream, therefore a dark egg forms from his heart.",
+    "Amu recalls the warning, chooses to believe in herself, and transforms.",
+    "She purifies the dark egg and the boy is restored."
+   ],
+   "climax": "Amu transforms in front of the crying boy and cleans the dark egg after finally believing in her own heart.",
+   "ending": "Amu is still denying that she will join them; a final joke leaves the invitation open.",
+   "c_part": "Another short tag after the ending song (about 24:01), with Amu denying the day and a prod toward the next episode.",
+   "next_hook": "One egg remains unhatched, and the council invitation is unanswered."
+  },
+  "protagonist": {
+   "who": "Amu Hinamori",
+   "want": "To avoid being tied to the council and to keep her cool image.",
+   "obstacle": "Her creatures need her belief and her heart is split between embarrassment and need.",
+   "how_the_want_is_shown": "She dodges the tea invitation, tries to hide in the restroom, and runs from the council when asked to join."
+  },
+  "world_rule_exposition": "Exposition arrives in two forms: a tea-table scene where the council members explain through snacks and an old book (with a missing page as a mystery), and the creature's one-line warning about disappearing; the tea scene is staged as a social event, so the rules come out as small talk.",
+  "tone": {
+   "comedy_devices": [
+    "tea party manners",
+    "a creature sulking",
+    "a gym-class mishap",
+    "a fan boy who idolizes her"
+   ],
+   "dark_or_horror_devices": [
+    "a dark egg growing out of a crushed dream",
+    "a warning about disappearing creatures"
+   ],
+   "shift_technique": "Both modes are driven by feelings: embarrassment gags in the school, and a crushed child's dream in the same school hallway, so the tone shift is a change of lighting and music rather than a change of place."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Miki warns that disbelief makes the creatures vanish.",
+    "payoff": "Amu believes in herself in the climax and transforms."
+   },
+   {
+    "setup": "A book at the council has a torn page.",
+    "payoff": "A mystery thread for later episodes."
+   },
+   {
+    "setup": "A boy admires the cool Amu, and she dislikes the cool image.",
+    "payoff": "His dream is what gets crushed and forms the dark egg she must clean."
+   }
+  ],
+  "sound_and_music_notes": "Ending song at about 22:28 for about 92 s, then a short tag. No OP gap shows because the first dialogue arrives at about 2:00.",
+  "timing": {
+   "first_dialogue_s": 120.9,
+   "song_gaps": [
+    {
+     "start_s": 1348,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1469.0,
+   "n_lines": 361,
+   "lines_per_min": 17.2,
+   "longest_silence_s": 38.3,
+   "scene_count_est": 18,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Deliver the lore at a tea table as small talk, with one object (a book with a torn page) as a teaser.",
+   "Give each episode a villain made of an ordinary child's crushed wish, so the dark thing is a feeling.",
+   "Use a sulking character's one-line warning as the setup that the climax pays off."
+  ]
+ },
+ {
+  "series": "Shugo Chara!",
+  "episode": 3,
+  "title": "Flaky and Fluffy, Leave it to Su!",
+  "year": 2007,
+  "genre_tags": [
+   "magical girl",
+   "school comedy",
+   "shoujo",
+   "cooking"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FShugo+Chara%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Shugo_Chara!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 25,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No dialogue before about 2:00; the opening song runs first."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Nadeshiko tells Amu they should be friends, therefore Amu suspects a trick to recruit her.",
+    "Amu agrees to go to the prince's house with her, therefore they start by making snacks together.",
+    "Nadeshiko warns her never to say the word 'prince' in front of Tadase, therefore the audience is waiting for the word.",
+    "In the school kitchen they bake tarts and cookies, and the thief appears and tries to steal the last egg, therefore the egg hatches.",
+    "The third creature, Su, hatches and rescues the baking."
+   ],
+   "midpoint_turn": "Around the break, the plan to bring the sweets to the prince is thrown off: Nadeshiko cannot come, so Amu has to go alone.",
+   "b_part": [
+    "While Amu waits at a park, the prince himself arrives, therefore she panics and hands over the snacks with a love note inside.",
+    "She regrets it and tries to sneak into his house to retrieve the note.",
+    "There she hears the 'prince' word, and he changes into a world-domination persona.",
+    "The council meets and discusses her, and finds her better than they thought.",
+    "They announce Amu as a new member, the Joker."
+   ],
+   "climax": "Amu says the forbidden word in front of the prince, who flips into his alter ego, and she must handle him and the note.",
+   "ending": "The council announces Amu as the Joker, and she faces a new post she did not want.",
+   "c_part": "A short tag after the ending song (about 24:00) with a gag about a rhyme and a can, and the next-episode link.",
+   "next_hook": "Amu is made a council member against her will."
+  },
+  "protagonist": {
+   "who": "Amu Hinamori",
+   "want": "To retrieve her love note before the prince reads it, and to avoid joining the council.",
+   "obstacle": "The prince has a hidden alter ego triggered by one word, and her own mouth betrays her.",
+   "how_the_want_is_shown": "She sneaks into the prince's house and keeps stumbling over her words."
+  },
+  "world_rule_exposition": "The rule that the prince has a hidden persona is taught by a forbidden-word warning from a friend; the third creature's cooking skill is established by a short kitchen crisis where Su's 'flaky and fluffy' fix saves the tarts.",
+  "tone": {
+   "comedy_devices": [
+    "a forbidden word gag",
+    "a love note hidden in baked goods",
+    "a kitchen crisis",
+    "a polite boy who becomes a tyrant"
+   ],
+   "dark_or_horror_devices": [
+    "a thief on the prowl",
+    "the alter ego"
+   ],
+   "shift_technique": "The shift is played for laughs: the polite prince becomes a megalomaniac when the word is said, so the dark side is a comic escalation."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Nadeshiko warns not to say the word 'prince'.",
+    "payoff": "Amu says it and sets off the alter ego."
+   },
+   {
+    "setup": "The tarts and cookies are baked with a love note in the batch.",
+    "payoff": "The note becomes the object she must steal back."
+   },
+   {
+    "setup": "The third egg stays unhatched while Ikuto lurks.",
+    "payoff": "It hatches at the thief's touch and Su saves the baking."
+   }
+  ],
+  "sound_and_music_notes": "Ending song at about 22:28 for about 93 s, followed by a short tag with a rhyme gag.",
+  "timing": {
+   "first_dialogue_s": 119.0,
+   "song_gaps": [
+    {
+     "start_s": 1348,
+     "length_s": 93
+    }
+   ],
+   "last_dialogue_s": 1469.8,
+   "n_lines": 387,
+   "lines_per_min": 18.5,
+   "longest_silence_s": 30.7,
+   "scene_count_est": 15,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Give the audience a forbidden word early, then let the hero say it at the worst moment.",
+   "Resolve a small kitchen crisis with the newly hatched helper so the new character is shown in action.",
+   "End on an official title (Joker) that the heroine did not want."
+  ]
+ },
+ {
+  "series": "Rilakkuma and Kaoru",
+  "episode": 1,
+  "title": "Cherry Blossom (Hanami)",
+  "year": 2019,
+  "genre_tags": [
+   "stop-motion",
+   "slice of life",
+   "office worker",
+   "cute mascots"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Rilakkuma_and_Kaoru",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known: no subtitles or transcript were available, and my memory of the opening is not reliable enough to state one."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In April, Kaoru prepares a cherry-blossom picnic for her college friends, therefore she is invested in the day.",
+    "One by one her friends cancel, therefore the preparations are left with no guests.",
+    "The three bears at home (Rilakkuma, Korilakkuma, and the yellow bird) notice her mood, therefore they take an interest."
+   ],
+   "midpoint_turn": "The synopsis gives no break point; the turn is that the picnic fails and the bears step in.",
+   "b_part": [
+    "The bears take her out for a viewing at night, therefore a failed daytime party is replaced by a different, smaller one.",
+    "Under the night blossoms the group has its own hanami, therefore she is not alone."
+   ],
+   "climax": "The night blossom viewing with the bears, in place of the cancelled picnic.",
+   "ending": "Unknown from the sources; by the synopsis the episode closes on Kaoru and the bears at the night viewing.",
+   "c_part": null,
+   "next_hook": "The next episode is set in the following month (May), as the season runs by calendar month."
+  },
+  "protagonist": {
+   "who": "Kaoru, a young office worker living in an apartment with three stuffed animals",
+   "want": "To hold a spring picnic with friends.",
+   "obstacle": "Everyone cancels; she is lonely and proud.",
+   "how_the_want_is_shown": "She prepares the party in advance and sets out food, so the failure is visible in the preparations."
+  },
+  "world_rule_exposition": "By the synopsis there is no lesson to teach: the premise (a woman who lives with talking toy animals) is accepted from the start as normal, and the calendar month in the synopsis is the structural device, with each episode named after a seasonal event.",
+  "tone": {
+   "comedy_devices": [
+    "lazy animal housemates",
+    "mundane office-worker disappointment"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kaoru prepares a picnic and her friends cancel one by one.",
+    "payoff": "The bears take her out for a night viewing instead."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "no timestamps available"
+  },
+  "borrowable": [
+   "Build a pilot around one small, real disappointment (a cancelled party) that a gentle companion solves.",
+   "Name each episode after a seasonal event so the calendar is the spine.",
+   "Keep the premise (animals live with her) unexplained, as a given the show never discusses."
+  ]
+ },
+ {
+  "series": "Rilakkuma and Kaoru",
+  "episode": 2,
+  "title": "Kidnapped (Koinobori)",
+  "year": 2019,
+  "genre_tags": [
+   "stop-motion",
+   "slice of life",
+   "mystery",
+   "cute mascots"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Rilakkuma_and_Kaoru",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In May, Kaoru starts receiving anonymous messages, therefore she is harassed and uneasy.",
+    "Rilakkuma then goes missing, kidnapped, therefore she has to find him."
+   ],
+   "midpoint_turn": "The synopsis does not say; the likely hinge is the discovery of who is behind the messages.",
+   "b_part": [
+    "She searches and finds the culprit, a lonely boy living in the same apartment block, therefore the menace turns into pity.",
+    "Kaoru forgives him instead of punishing him, therefore the conflict ends on kindness.",
+    "She invites him to help put up the carp streamers, therefore he is included."
+   ],
+   "climax": "Kaoru identifies the culprit as a lonely boy and chooses to forgive him.",
+   "ending": "The boy helps raise the Children's Day carp streamers with Kaoru.",
+   "c_part": null,
+   "next_hook": "Tokio, the boy, is now part of the world (he returns in a later episode, per the season synopsis)."
+  },
+  "protagonist": {
+   "who": "Kaoru",
+   "want": "To make the messages stop and get Rilakkuma back.",
+   "obstacle": "An unknown culprit; her own shyness.",
+   "how_the_want_is_shown": "She reads the messages and searches the building for the missing bear."
+  },
+  "world_rule_exposition": "None: the story relies on the viewer's acceptance of the premise.",
+  "tone": {
+   "comedy_devices": [
+    "a mystery plot with a tiny stake",
+    "toys as victims"
+   ],
+   "dark_or_horror_devices": [
+    "anonymous messages and a kidnapping as a thriller frame"
+   ],
+   "shift_technique": "A thriller frame (harassment, kidnapping) is placed on a cute setting and then resolved by forgiveness, so the dark device is the setup for a gentle turn."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Anonymous messages and a missing bear create a thriller mood.",
+    "payoff": "The culprit is a lonely child, which deflates the threat into empathy."
+   },
+   {
+    "setup": "The Children's Day carp streamers are mentioned in the title.",
+    "payoff": "The boy helps put them up at the end."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "no timestamps available"
+  },
+  "borrowable": [
+   "Dress a small domestic problem as a thriller, then reveal a lonely culprit to turn dread into tenderness.",
+   "Resolve the menace with an invitation, not a punishment.",
+   "Tie the end to the seasonal ritual named in the title."
+  ]
+ },
+ {
+  "series": "Rilakkuma and Kaoru",
+  "episode": 3,
+  "title": "Rainy Season (Tsuyu)",
+  "year": 2019,
+  "genre_tags": [
+   "stop-motion",
+   "slice of life",
+   "workplace",
+   "cute mascots"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Rilakkuma_and_Kaoru",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In June, Kaoru overhears her co-workers saying she is too serious for a group date, therefore she is hurt.",
+    "She wants to change her personality, therefore she looks for a way to become looser."
+   ],
+   "midpoint_turn": "The synopsis does not say; the rain and the mushrooms are the turn into the strange.",
+   "b_part": [
+    "Heavy rain makes mushrooms grow in her house, therefore the room becomes a small odd forest.",
+    "She considers eating them to change her personality, therefore the question is whether to take the risk."
+   ],
+   "climax": "Kaoru weighs eating the mushrooms to become a different person.",
+   "ending": "Not stated in the synopsis.",
+   "c_part": null,
+   "next_hook": "The next episode is July's summer festival."
+  },
+  "protagonist": {
+   "who": "Kaoru",
+   "want": "To become less serious so she can fit in with her co-workers.",
+   "obstacle": "Her own serious nature, and the risk of an odd remedy.",
+   "how_the_want_is_shown": "She considers eating mushrooms that grew in her own room."
+  },
+  "world_rule_exposition": "None: the weather is the device, and the odd growth is treated as a plain event of the season.",
+  "tone": {
+   "comedy_devices": [
+    "a deadpan self-help scheme",
+    "mushrooms growing in a room"
+   ],
+   "dark_or_horror_devices": [
+    "a hint of toxic or psychedelic danger"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Co-workers call her too serious for a group date.",
+    "payoff": "She tries a risky remedy to be less serious."
+   },
+   {
+    "setup": "Rain keeps falling in the season.",
+    "payoff": "The rain grows the mushrooms."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "no timestamps available"
+  },
+  "borrowable": [
+   "Start from an overheard insult and give the heroine a physical, absurd means of self-change.",
+   "Let the weather make the weirdness, so no magic needs explaining.",
+   "Treat a small dark risk (eating odd mushrooms) as a plain choice in a bright room."
+  ]
+ },
+ {
+  "series": "Little Witch Academia (TV)",
+  "episode": 1,
+  "title": "Starting Over",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "school",
+   "comedy",
+   "adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FLittle+Witch+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Little_Witch_Academia_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 157,
+    "what_it_does": "About 2:37 of prologue: a show performed by the idol witch Shiny Chariot, her magic words and her line about a believing heart, then the title card. It plants the three magic words and the creed that return in the climax."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Years later, Akko arrives in the magic town to enroll in the witch school, therefore she searches for the bus stop with a vague map.",
+    "Nobody can tell her where it is, because it is a hidden ley line, therefore she meets Lotte by accident.",
+    "Some arriving students mock her for not being from a magic family, therefore her wish to be a witch is under attack.",
+    "Lotte gives her a lift on a broom through the line, but Akko's bag of salty pickled plums makes them fall out, therefore they land in the forbidden forest.",
+    "The eyecatch card bearing the show title appears right after the fall (about 11:34), so the break lands on the cliffhanger."
+   ],
+   "midpoint_turn": "The eyecatch at about 11:34 comes right after the fall: the girls are lost in a forbidden forest with a monster, and the story shifts from an arrival comedy to an adventure.",
+   "b_part": [
+    "Sucy lures a giant cockatrice to collect a feather, therefore the monster chases all three.",
+    "Akko's unshakeable faith summons the Shiny Rod, therefore she holds the staff of her idol.",
+    "She tries the magic words from the prologue, and they work only partly, until a teacher tells her to say the first word of the forest's name.",
+    "The staff opens a portal that drops them at the school, therefore they arrive for the opening ceremony in time.",
+    "They are scolded for their entrance and told they will share a room for three years."
+   ],
+   "climax": "Akko recites the three words from the prologue with the staff and opens the portal out of the forest.",
+   "ending": "The three girls meet as roommates, and Akko introduces herself and asks to be friends.",
+   "c_part": null,
+   "next_hook": "Akko still has the Shiny Rod and no idea how it works; the next episode begins with her puzzling over it."
+  },
+  "protagonist": {
+   "who": "Atsuko 'Akko' Kagari, an ordinary girl who wants to be a witch",
+   "want": "To become a great witch like Shiny Chariot and to enroll in her school.",
+   "obstacle": "She has no magic family, cannot fly, and understands little of the basics.",
+   "how_the_want_is_shown": "She runs from person to person asking for a bus stop, shouts her wish at the sky, and refuses to give up even when she is lost in a forbidden forest."
+  },
+  "world_rule_exposition": "Lotte explains the ley line, the school and the bloodline attitude in short asides while they travel; the spell is taught by a flashback show, not by a lecture; the staff is explained by the teacher in the forest as an instruction while the monster chases them.",
+  "tone": {
+   "comedy_devices": [
+    "the lost-in-town gag",
+    "pickled plums as the cause of a catastrophe",
+    "a girl who yells her dream",
+    "Sucy's deadpan"
+   ],
+   "dark_or_horror_devices": [
+    "a giant monster in a forbidden forest",
+    "a chase",
+    "threat of expulsion"
+   ],
+   "shift_technique": "The danger rises in steps inside the same cute look: the eyecatch at the midpoint marks the shift from town comedy to forest chase, and the final portal returns to comedy at the ceremony."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "In the prologue, the idol performs three magic words and says that a believing heart is magic.",
+    "payoff": "Akko says the same three words in the forest and opens the portal."
+   },
+   {
+    "setup": "Akko packs salty pickled plums.",
+    "payoff": "They cause the fall into the forbidden forest."
+   },
+   {
+    "setup": "Akko is mocked for not coming from a magic family.",
+    "payoff": "She summons the staff of the idol by faith, which the mockers could not."
+   },
+   {
+    "setup": "Akko cannot fly on a broom alone.",
+    "payoff": "This becomes the long-run problem the series builds toward, and the third episode builds a race around it."
+   }
+  ],
+  "sound_and_music_notes": "No opening song in this episode: the episode and show title card comes at the end of the prologue (2:37) and the eyecatch card falls about the middle. The ending song begins at about 22:43 and runs about 64 s of subtitled lyrics. The spoken spell is a motif of three words.",
+  "timing": {
+   "first_dialogue_s": 21.8,
+   "song_gaps": [
+    {
+     "start_s": 1364,
+     "length_s": 64
+    }
+   ],
+   "last_dialogue_s": 1337.1,
+   "n_lines": 266,
+   "lines_per_min": 12.8,
+   "longest_silence_s": 58.9,
+   "scene_count_est": 31,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Open with a prologue that shows the spell and the creed, then pay both off verbatim in the climax.",
+   "Skip the opening song in a pilot: use the prologue, a title card, and an eyecatch placed on the cliffhanger fall.",
+   "Make one silly prop (pickled plums) cause the main plot turn."
+  ]
+ },
+ {
+  "series": "Little Witch Academia (TV)",
+  "episode": 2,
+  "title": "Papiliodia",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "school",
+   "comedy",
+   "rivalry"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FLittle+Witch+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Little_Witch_Academia_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 214,
+    "what_it_does": "About 3:30 of cold open: Akko's morning with her new roommates, the Shiny Rod as an open question, Sucy's reason for coming (rare mushrooms) and the first class; the opening song starts at about 3:50."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Akko wakes thrilled, therefore her roommates are tired of her telling the story again and again.",
+    "Sucy reveals her reason for being at the school, therefore the roommates become more than a joke.",
+    "First period is magic linguistics, therefore the first lesson shows that school magic is not glamorous.",
+    "Akko clashes with the top student Diana over their views of Shiny Chariot, therefore a rivalry is born.",
+    "Diana's attempt to revive the memorial tree is shown as a seed of the plot."
+   ],
+   "midpoint_turn": "The lesson with the statue and the card spells (about 11:30 to 13:30): Akko discovers that the staff reacts to the spells written on her idol's trading cards, which opens the plot.",
+   "b_part": [
+    "Diana's restoration spell reveals parasitic growths on the roots of the tree, therefore the tree is in worse danger.",
+    "Akko recognizes the growths from her cards as rare butterfly pupae, therefore she stops Diana from destroying them.",
+    "Akko needs a spell from the card and pronunciation help, therefore she accepts help from Diana.",
+    "She uses the staff to hatch the butterflies, therefore the tree is revived.",
+    "The school credits Diana with the miracle."
+   ],
+   "climax": "Akko casts the card's spell with the staff and hatches the rare butterflies in front of Diana.",
+   "ending": "The teachers praise Diana for reviving the tree; Diana tries to say it was not her, and is not heard, so Akko's deed is unrecognized.",
+   "c_part": null,
+   "next_hook": "A bitter note: Akko did the work and Diana got the credit, so the rivalry has a reason to continue."
+  },
+  "protagonist": {
+   "who": "Akko Kagari",
+   "want": "To understand how the Shiny Rod works and to prove that her idol's magic is real.",
+   "obstacle": "She is untrained and mocked, and Diana is a perfect student who looks down on the idol.",
+   "how_the_want_is_shown": "She reads her idol's trading cards for spells and tries spells on the statue and tree."
+  },
+  "world_rule_exposition": "The cards are a clever device: Akko's collection of idol trading cards acts as a spellbook and a source of lore, so the rules appear as her fandom knowledge, not teacher speech.",
+  "tone": {
+   "comedy_devices": [
+    "roommate banter",
+    "a pompous teacher",
+    "fandom knowledge as a superpower",
+    "a girl and a rival at odds"
+   ],
+   "dark_or_horror_devices": [
+    "a dying sacred tree with parasites",
+    "a rare creature about to be destroyed"
+   ],
+   "shift_technique": "The cute fandom lessons continue until the tree reveals a quiet, sad problem, then the music and light shift for the discovery; the sad note is carried by the final unfair credit."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Akko collected idol trading cards as a child and was mocked for it.",
+    "payoff": "Card lore identifies the pupae and gives the spell that saves the tree."
+   },
+   {
+    "setup": "Diana tries to revive the tree and finds parasites.",
+    "payoff": "Akko saves them as the rare butterflies Diana would have destroyed."
+   },
+   {
+    "setup": "Diana corrects Akko's pronunciation.",
+    "payoff": "The correct pronunciation makes the spell work."
+   },
+   {
+    "setup": "The school treats Diana as its pride.",
+    "payoff": "She gets the credit, and the unfair result sets up the rivalry."
+   }
+  ],
+  "sound_and_music_notes": "The opening song with lyrics runs at about 3:50 to 4:53. The ending song begins at about 22:45. Spell chants and a repeated card text act as sound motifs.",
+  "timing": {
+   "first_dialogue_s": 0.9,
+   "song_gaps": [
+    {
+     "start_s": 231,
+     "length_s": 64
+    },
+    {
+     "start_s": 1365,
+     "length_s": 74
+    }
+   ],
+   "last_dialogue_s": 1318.1,
+   "n_lines": 269,
+   "lines_per_min": 13.7,
+   "longest_silence_s": 35.5,
+   "scene_count_est": 28,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Make the hero's embarrassing hobby (trading cards) the source of the solution.",
+   "End the episode on an unfair credit, to give the rivalry fuel.",
+   "Let the rival help in the climax, then take the credit by accident."
+  ]
+ },
+ {
+  "series": "Little Witch Academia (TV)",
+  "episode": 3,
+  "title": "Don't Stop Me Now",
+  "year": 2017,
+  "genre_tags": [
+   "fantasy",
+   "school",
+   "comedy",
+   "sports race"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FLittle+Witch+Academia%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Little_Witch_Academia_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 92,
+    "what_it_does": "About 1:30 before the opening song: Akko receives an official broom and wants to put her name on it, which states her goal for the episode."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A teacher hands Akko a broom, therefore she wants to fly with it and return the staff to her idol.",
+    "In flight class she cannot fly, therefore she is shown to be the worst.",
+    "She hears that her idol won the school's broom relay race, therefore she wants to enter.",
+    "The friends take her to a magic-item cafe and find a legendary, sealed broom known as the Shooting Star, therefore a dangerous object is planted.",
+    "Lotte and Sucy design training tactics for her, therefore she has a plan."
+   ],
+   "midpoint_turn": "The prize and training montage: the three friends decide to enter the race and begin to train, so the episode becomes a sports story.",
+   "b_part": [
+    "On race day Sucy's potions give the team an early start and Akko an alternate way to use her broom.",
+    "Another student steals the legendary broom and it runs wild, therefore it crashes into Akko.",
+    "Akko is dragged around the world and shaken off, therefore she seems out of the race.",
+    "She catches the broom again and flies after Diana, neck and neck.",
+    "The broom breaks its seal and flies away, so Akko falls and her team finishes second."
+   ],
+   "climax": "Akko, on the runaway broom, races Diana neck and neck in the final stretch.",
+   "ending": "The teachers discuss the result: Akko placed second; they note that she has passion, if nothing else, and add 'one day'.",
+   "c_part": null,
+   "next_hook": "The ending shows the teachers' faint hope, setting up Akko's long arc."
+  },
+  "protagonist": {
+   "who": "Akko Kagari",
+   "want": "To win the school's broom relay race, as her idol once did.",
+   "obstacle": "She cannot fly a broom, and a dangerous legendary broom is the only thing that can carry her.",
+   "how_the_want_is_shown": "She puts her name on her broom, trains in public, and at the end clings to a runaway broom."
+  },
+  "world_rule_exposition": "A school lesson (flight class) shows how brooms work and that she cannot do it; the cafe scene shows the legendary broom with a short explanation by a shopkeeper that it will fly to the ends of the Earth.",
+  "tone": {
+   "comedy_devices": [
+    "training montage gags",
+    "a race commentary voice with nicknames",
+    "a runaway broom dragging her around the world",
+    "Sucy's potions"
+   ],
+   "dark_or_horror_devices": [
+    "a sealed cursed broom",
+    "a fall from a great height"
+   ],
+   "shift_technique": "A rule introduced as a joke at the cafe (the broom is sealed for being too wild) becomes the danger in the race, so the comic prop turns dangerous without changing tone."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The cafe shows a sealed broom that flies to the ends of the earth.",
+    "payoff": "It breaks loose in the race and drags Akko around."
+   },
+   {
+    "setup": "Akko cannot fly in class.",
+    "payoff": "On the runaway broom she flies, though not by her own skill."
+   },
+   {
+    "setup": "Her idol won the relay race.",
+    "payoff": "Akko comes second, a near win, and the teachers say 'one day'."
+   },
+   {
+    "setup": "Akko wants her name on the broom.",
+    "payoff": "The race is run on a different broom, which hints that her own is not enough yet."
+   }
+  ],
+  "sound_and_music_notes": "The opening song plays at about 1:46 to 2:50; the ending song lyrics begin at about 22:44. A sports-announcer voice in the race scenes gives a running audio gag with nicknames.",
+  "timing": {
+   "first_dialogue_s": 4.9,
+   "song_gaps": [
+    {
+     "start_s": 107,
+     "length_s": 64
+    },
+    {
+     "start_s": 1365,
+     "length_s": 74
+    }
+   ],
+   "last_dialogue_s": 1348.3,
+   "n_lines": 324,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 34.7,
+   "scene_count_est": 22,
+   "how_estimated": "English subtitle file parsed with Python; song gaps from gaps over 60 s or from OP/ED-styled lines; scene count = number of silences of 6 s or more between lines plus one (rough, over-counts); lines exclude signs and song lyrics"
+  },
+  "borrowable": [
+   "Turn the hero's weakness (cannot fly) into a sports race with a rival on a clear finish line.",
+   "Plant a dangerous object in a shop scene and let it break loose in the climax.",
+   "End a near-win on adults quietly saying she has passion, if nothing else."
+  ]
+ }
+]

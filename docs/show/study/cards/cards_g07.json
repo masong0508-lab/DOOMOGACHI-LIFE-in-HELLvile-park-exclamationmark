@@ -1,0 +1,1226 @@
+[
+ {
+  "series": "KonoSuba: God's Blessing on This Wonderful World!",
+  "episode": 1,
+  "title": "This Self-Proclaimed Goddess and Reincarnation in Another World!",
+  "year": 2016,
+  "genre_tags": [
+   "isekai parody",
+   "fantasy comedy",
+   "anti-hero ensemble"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (KonoSuba S1 EP01-03, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FKono+Subarashii+Sekai+ni+Shukufuku+wo%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/KonoSuba_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 110,
+    "what_it_does": "A full mini-story before the opening song: Kazuma leaves home for a game, mistakes a tractor for a truck, shoves a girl aside and dies of fright, then wakes before a goddess who tells him he is dead. The OP starts on that reveal."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Aqua is smug about how Kazuma died (shock, not impact), therefore he is humiliated and the world's most famous trope is turned into a joke on him.",
+    "She pitches the isekai deal like a salesperson (heaven is boring, a threatened RPG world needs bodies, pick one gift), therefore Kazuma gets his wish-list moment.",
+    "Her rude hurry-up attitude annoys him, therefore he picks her as the gift.",
+    "The heavenly staff accepts it at once, but Aqua is dragged down screaming and cannot go home until the Devil King falls, therefore the odd couple is locked together.",
+    "They land in the new town broke and the goddess is useless at gathering facts, therefore the first real problem is money for a guild fee."
+   ],
+   "midpoint_turn": "Around the middle the duo is stuck at the guild desk with no registration fee; Aqua pushes her divine-status act on a priest of a rival goddess and, by accident, walks away with the money.",
+   "b_part": [
+    "The registration card is explained as a game screen (levels, skill points, job list), therefore the stat test works as a demo and a reveal.",
+    "Kazuma's stats are average (only luck stands out) and he must take the plain starter job, but Aqua's stats are off the chart, therefore the planned hero is the sidekick and the useless goddess is the real star.",
+    "Kazuma and Aqua fall into plain day labour for weeks, shown as a long dialogue-free montage, therefore the fantasy is punctured by rent and wages.",
+    "They remember the Devil King is the point, therefore Aqua insists they head out and Kazuma, who knows they are level one, goes along uneasily."
+   ],
+   "climax": "The class test: Aqua's numbers turn the desk staff into fans while Kazuma gets the weakest job, the one moment the chosen-one premise is reversed.",
+   "ending": "The two decide to leave town for a real quest, Aqua confident, Kazuma worried, and the narration says the adventure starts for real this time.",
+   "c_part": null,
+   "next_hook": "Level-one fighters with a useless goddess go out to hunt, so the first fight is bound to go wrong."
+  },
+  "protagonist": {
+   "who": "Kazuma Satou, a sleep-deprived shut-in who dies of fright",
+   "want": "A comfortable, easy second life in a game world with a cheat tool.",
+   "obstacle": "The only 'tool' he picked is a loud, useless goddess, and the world wants him broke and working.",
+   "how_the_want_is_shown": "He haggles for the best gift, mocks the goddess's pitch, then picks her out of spite, and is later seen avoiding the quest to take labour jobs."
+  },
+  "world_rule_exposition": "Aqua explains in the afterlife as a pushy sales pitch and Kazuma interrupts with gamer questions (language, side effects); the guild desk then explains levels and jobs through a procedure (hold your hand on the card, read your stats), so each rule arrives with a gag or a stat reveal.",
+  "tone": {
+   "comedy_devices": [
+    "trope inversion (the truck death becomes a fright death)",
+    "rude straight-man vs goddess",
+    "bait-and-switch choice (pick the goddess)",
+    "running label gag ('shut-in NEET')",
+    "stats as punchline"
+   ],
+   "dark_or_horror_devices": [
+    "death as a humiliation, his family laughing at the funeral",
+    "a side effect hidden in the contract"
+   ],
+   "shift_technique": "The dark facts are always told by a cheerful narrator-goddess, so death and danger arrive as a comic insult rather than a threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kazuma dies thinking a truck hit him.",
+    "payoff": "Aqua tells him it was a tractor that was going to stop and he died of fright, then mocks him with his family's reaction."
+   },
+   {
+    "setup": "Aqua hurries him and treats him as a loser.",
+    "payoff": "He picks her as the item; her job is taken over by a stranger and she is dragged away."
+   },
+   {
+    "setup": "Aqua announces that she is a goddess and nobody believes her.",
+    "payoff": "She lands money from a priest of another goddess; her stats then prove she is magic-heavy."
+   },
+   {
+    "setup": "Kazuma's stats are average with a big luck number.",
+    "payoff": "He gets the lowest job class while the useless goddess is the star, and the hero becomes the handler."
+   }
+  ],
+  "sound_and_music_notes": "From the file: the OP lyric track runs at roughly 1:51-3:11 after the avant, and the ED lyrics run after the last story line. A long dialogue gap of about 107 s near 19:53 is the labour montage, which I read as music-led; I cannot confirm the track from text.",
+  "timing": {
+   "first_dialogue_s": 7.4,
+   "song_gaps": [
+    {
+     "start_s": 108,
+     "length_s": 93
+    },
+    {
+     "start_s": 1193,
+     "length_s": 107
+    }
+   ],
+   "last_dialogue_s": 1410.5,
+   "n_lines": 356,
+   "lines_per_min": 17.8,
+   "longest_silence_s": 24.7,
+   "scene_count_est": 7,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between dialogue lines; a rough minimum, since the script has many cut-ins inside scenes. OP/ED positions read from the file's OP/ED lyric style timestamps; lines counted from Dialogue styles only (signs, lyrics and typesetting dropped)."
+  },
+  "borrowable": [
+   "Put a complete death or setup mini-story before the OP and end the avant on the reveal line.",
+   "Teach the rules through a sales pitch the hero keeps interrupting with what the audience is asking.",
+   "Give the cheat-tool choice a comic cost so the premise is reversed at once."
+  ]
+ },
+ {
+  "series": "KonoSuba: God's Blessing on This Wonderful World!",
+  "episode": 2,
+  "title": "An Explosion for This Chunibyo!",
+  "year": 2016,
+  "genre_tags": [
+   "isekai parody",
+   "fantasy comedy",
+   "party building"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (KonoSuba S1 EP01-03, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FKono+Subarashii+Sekai+ni+Shukufuku+wo%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/KonoSuba_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.3,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 116,
+    "what_it_does": "Kazuma narrates how poor the adventurer life is (sleeping in a stable), Aqua sleeps in, and the two are chased out and set off on a frog-killing quest."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The pair sleeps in a stable and Aqua oversleeps, therefore the quest starts late and with a bad mood.",
+    "Kazuma is swallowed by a giant frog while Aqua laughs, therefore he has to bargain with her to be saved.",
+    "Aqua is swallowed too and her loud 'goddess' counter-strike fails, therefore both see they cannot win with two.",
+    "Back at the guild they post an ad for strong party members only, therefore nobody applies and the day is wasted."
+   ],
+   "midpoint_turn": "A stranger finally answers the ad: the arch wizard Megumin, who arrives with a grand chuunibyo pose and then collapses from hunger.",
+   "b_part": [
+    "Kazuma feeds Megumin and learns that her only spell is Explosion, therefore the party gains a wonder weapon that works once.",
+    "Megumin blows up a frog with a chant, a huge blast, then falls flat while another frog closes in and is swallowed, therefore Kazuma has to dig her out.",
+    "Kazuma tells her to learn other spells; Megumin refuses on principle, therefore he decides to dump her.",
+    "Megumin clings to him in the guild and strangers think he is abusing a girl, therefore he keeps her to save his reputation.",
+    "The guild pays out but the share is tiny, therefore the whole risk looks worthless."
+   ],
+   "climax": "The long Explosion: a minute-long chant, a silence and then the blast, which is the biggest set piece and its own punchline because it leaves the wizard unable to move.",
+   "ending": "A second applicant, a tall female knight, arrives and starts a stammered request that is cut off on a blush.",
+   "c_part": null,
+   "next_hook": "The knight asks to join with a suspicious quirk, so the party gets a third odd member."
+  },
+  "protagonist": {
+   "who": "Kazuma Satou",
+   "want": "A working party so the first real quest pays.",
+   "obstacle": "Every ally he can get has one fatal flaw (Aqua is useless, Megumin is one shot only).",
+   "how_the_want_is_shown": "He writes the ad, feeds Megumin, tries to retrain her, and then tries to sack her."
+  },
+  "world_rule_exposition": "Rules are spoken by the person who suffers from them: Kazuma lists the frog facts in a deadpan lecture while he is being chewed, the guild clerk reads the pay rule, and Megumin explains what Explosion costs while lying face down.",
+  "tone": {
+   "comedy_devices": [
+    "escalating monster gags (swallowed one after another)",
+    "chuunibyo chant as a long build to a punchline",
+    "a power with a huge cost",
+    "public misunderstanding (he looks like a creep)",
+    "narration that undercuts bravado"
+   ],
+   "dark_or_horror_devices": [
+    "being eaten alive by frogs, treated as slapstick",
+    "hunger to the point of collapse"
+   ],
+   "shift_technique": "Threat is made trivial by the victim's complaints (the inside of a frog is described as warm and smelly), so danger lands as disgust instead of fear."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The ad demands only advanced-class applicants.",
+    "payoff": "The one who answers is a genius wizard with a crippling flaw."
+   },
+   {
+    "setup": "Megumin says her spell is the strongest and needs a long chant.",
+    "payoff": "The chant is played in full, the blast is huge, and then she cannot move and is swallowed."
+   },
+   {
+    "setup": "Aqua boasts of a goddess-only move.",
+    "payoff": "It fails and she ends up in a frog, undermining her claims again."
+   },
+   {
+    "setup": "Kazuma tries to dismiss Megumin.",
+    "payoff": "She clings to him in public and he is cornered by how it looks."
+   }
+  ],
+  "sound_and_music_notes": "The dialogue gap after the avant (about 105 s from 1:56) matches the OP lyric track (about 1:58-3:18). The ED follows the last line at roughly 22:07. I cannot read score or sound effects from text.",
+  "timing": {
+   "first_dialogue_s": 19.4,
+   "song_gaps": [
+    {
+     "start_s": 116,
+     "length_s": 105
+    }
+   ],
+   "last_dialogue_s": 1319.6,
+   "n_lines": 381,
+   "lines_per_min": 19.1,
+   "longest_silence_s": 23.0,
+   "scene_count_est": 4,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between dialogue lines; a rough minimum, since the script has many cut-ins inside scenes. OP/ED positions read from the file's OP/ED lyric style timestamps; lines counted from Dialogue styles only (signs, lyrics and typesetting dropped)."
+  },
+  "borrowable": [
+   "Give each new party member one big gift and one fatal cost in their first scene, then stage the gift as a long build and a short collapse.",
+   "Use the hero's public image as a trap (he cannot leave her without looking like a villain).",
+   "End on a new person starting an odd sentence, so the next episode opens on that sentence."
+  ]
+ },
+ {
+  "series": "KonoSuba: God's Blessing on This Wonderful World!",
+  "episode": 3,
+  "title": "A Panty Treasure in This Right Hand!",
+  "year": 2016,
+  "genre_tags": [
+   "isekai parody",
+   "fantasy comedy",
+   "ensemble comedy"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (KonoSuba S1 EP01-03, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FKono+Subarashii+Sekai+ni+Shukufuku+wo%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/KonoSuba_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.4,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 120,
+    "what_it_does": "Picks up on the stammered request from episode 2: the crusader Darkness joins the interview, Kazuma suspects her stare, and she admits her attacks never hit."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Darkness says she is a shield who cannot hit, therefore Kazuma wants to refuse her.",
+    "She does not take no for an answer and follows him, therefore the party now has to deal with her.",
+    "The thief Chris offers a skill lesson and he picks up the Steal skill, therefore he is shown how skill points work.",
+    "He tries it for the first time on Chris and takes her underwear instead, therefore a cheap shame gag starts the real conflict."
+   ],
+   "midpoint_turn": "Chris tells the whole tavern what he took, so Kazuma's reputation becomes the stakes for the second half.",
+   "b_part": [
+    "Kazuma tries to scare the other two members away by saying they must fight the Devil King, therefore Darkness gets excited by the danger.",
+    "A town-wide cabbage alarm sounds, therefore all adventurers must work together.",
+    "The party fights the flying cabbages: Darkness shields villagers (and flaunts), Aqua's water magic keeps the harvest fresh, Megumin blows up the whole swarm with one spell.",
+    "At the end of the fight the guild offers thanks, therefore the three members have proven useful and Kazuma can no longer escape them.",
+    "Darkness asks him to scold her harshly, which she clearly enjoys, therefore he sees the cost of this party."
+   ],
+   "climax": "The cabbage hunt: a sudden, absurd mass battle in which each party member's flaw becomes the weapon, ending with Megumin's explosion clearing the field.",
+   "ending": "Kazuma sees nothing but trouble ahead while Darkness quivers at the thought of being reprimanded.",
+   "c_part": null,
+   "next_hook": "The party is complete, so the next episode can move on to a quest with all three flawed members."
+  },
+  "protagonist": {
+   "who": "Kazuma Satou",
+   "want": "To stop collecting weirdos and keep his reputation.",
+   "obstacle": "A new member who wants to be abused and an old gag (stolen underwear) that follows him.",
+   "how_the_want_is_shown": "He tries to shake them off with a scare speech, then fights beside them in the cabbage hunt."
+  },
+  "world_rule_exposition": "Skill points are shown by demonstration: Chris performs Steal on him, then he buys it; the cabbage rule is spoken by an alarm and an official announcement that explains the harvest as a normal seasonal event.",
+  "tone": {
+   "comedy_devices": [
+    "accidental skill misuse",
+    "public shame",
+    "the absurd 'flying vegetables' rule delivered deadpan",
+    "a power that is pleasure for one member",
+    "each flaw turns into the solution"
+   ],
+   "dark_or_horror_devices": [
+    "the Devil King threat, undercut each time",
+    "mass-monster battle shown as farming"
+   ],
+   "shift_technique": "Big stakes (a danger alarm, an army) are announced seriously and then revealed as vegetables, so the tone falls from epic to silly in one cut."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Darkness says she never hits anything.",
+    "payoff": "She wins the day as a shield and lure for the cabbages."
+   },
+   {
+    "setup": "Megumin can only cast one explosion.",
+    "payoff": "One spell removes the whole cabbage swarm and she is carried home."
+   },
+   {
+    "setup": "Kazuma learns Steal from Chris.",
+    "payoff": "His first use takes her underwear in front of everyone, and she tells the tavern."
+   },
+   {
+    "setup": "Kazuma warns them that the Devil King is deadly.",
+    "payoff": "Darkness takes it as a perk and wants to join more."
+   }
+  ],
+  "sound_and_music_notes": "The 95 s gap from about 2:00 fits the OP; the ED lyric styles run from about 22:09. There is no dialogue gap in the middle, so no insert song is visible in the text.",
+  "timing": {
+   "first_dialogue_s": 3.8,
+   "song_gaps": [
+    {
+     "start_s": 120,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1321.3,
+   "n_lines": 405,
+   "lines_per_min": 19.9,
+   "longest_silence_s": 24.8,
+   "scene_count_est": 9,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between dialogue lines; a rough minimum, since the script has many cut-ins inside scenes. OP/ED positions read from the file's OP/ED lyric style timestamps; lines counted from Dialogue styles only (signs, lyrics and typesetting dropped)."
+  },
+  "borrowable": [
+   "Introduce a skill system by letting a secondary character demonstrate it, and make the hero's first use go wrong.",
+   "Use an alarm to cut the second half into one big group set piece where each flaw is a tool.",
+   "Announce the world's danger with a solemn voice and reveal it as something silly."
+  ]
+ },
+ {
+  "series": "Grand Blue Dreaming",
+  "episode": 1,
+  "title": "Deep Blue",
+  "year": 2018,
+  "genre_tags": [
+   "college comedy",
+   "gag manga adaptation",
+   "drinking comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Grand_Blue_Dreaming_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not established by the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Iori arrives at his uncle's dive shop for his new college life, therefore he walks into a room of rowdy drunk men in the nude.",
+    "He runs, but two club members chase and drag him back, therefore the relative's shop becomes a trap.",
+    "He looks for someone sane to take it seriously, but is pulled into the party and drinks until stripped to his shorts, therefore his first night is lost.",
+    "He and two older men wake outside the university on orientation morning, therefore he must cross campus nearly naked."
+   ],
+   "midpoint_turn": "The shift from the shop party to the campus: the same shame now plays in public on the morning of orientation.",
+   "b_part": [
+    "He tries to borrow clothes from a stranger (Kohei) and sounds like a pervert, therefore police chase him around campus.",
+    "He is finally caught by the same two club members, therefore he is signed into the 'Peek a Boo' diving club.",
+    "He tricks Kohei into joining too, therefore the shame is shared and both freshmen are made to drink in a contest (the 'water' is vodka)."
+   ],
+   "climax": "The forced drinking contest, where the freshmen are made to out-drink the club.",
+   "ending": "Iori has no say in the outcome: he is now in the club and the contest is on.",
+   "c_part": null,
+   "next_hook": "The freshmen are members of a club that is mostly a drinking society; the next episode must find some reason for the diving."
+  },
+  "protagonist": {
+   "who": "Iori Kitahara, a freshman who wants a normal campus life",
+   "want": "A calm college start with a clean image.",
+   "obstacle": "The older club members who treat clothes as optional and the police who treat him as a pervert.",
+   "how_the_want_is_shown": "He runs from the shop, searches for spare clothes and keeps trying to talk to normal people while half undressed."
+  },
+  "world_rule_exposition": "The rules of the club are learned by being dragged through them: the older members make the rules (drink, strip, compete) and Iori is told them as they are enforced on him; a clash over clothes is the quickest way to define the culture.",
+  "tone": {
+   "comedy_devices": [
+    "nudity as an escalating public embarrassment (shown with covers)",
+    "a chase",
+    "deadpan straight man",
+    "rule-by-force drinking contests",
+    "a trick on a friend to share the pain"
+   ],
+   "dark_or_horror_devices": [
+    "forced drinking",
+    "police pursuit as social horror"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Iori runs from the naked men in the shop.",
+    "payoff": "They catch him and he ends up the naked one in public."
+   },
+   {
+    "setup": "He cannot find anyone to give him clothes.",
+    "payoff": "The one person who helps is a club member and he is initiated."
+   },
+   {
+    "setup": "Iori is humiliated and wants company.",
+    "payoff": "He tricks Kohei into joining and they share the drinking contest."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file found (the Kitsunekko index has no Grand Blue folder); no timing data."
+  },
+  "borrowable": [
+   "Open with the hero's 'normal' hope walking into an absurd room, then escalate each location (shop, campus, club) by the same embarrassment.",
+   "Let the straight man try to find a serious adult three times and fail each time.",
+   "End the episode on a trick that pulls a second character into the trap."
+  ]
+ },
+ {
+  "series": "Grand Blue Dreaming",
+  "episode": 2,
+  "title": "Underwater",
+  "year": 2018,
+  "genre_tags": [
+   "college comedy",
+   "gag manga adaptation",
+   "diving club"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Grand_Blue_Dreaming_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not established by the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Iori finds he has not yet slept in his new room, therefore he must tidy it fast to show his cousin he is responsible.",
+    "The club is planning a mixer with a women's college and he wants to go, therefore he needs his cousin Nanaka's approval.",
+    "The older members decorate with lewd posters, therefore the room looks worse each time his cousin and Chisa come to check.",
+    "Nanaka makes him sleep in a shabby side room, therefore his plan to impress backfires."
+   ],
+   "midpoint_turn": "The set shifts from the room to the pool: the club tries to prepare him for the sea.",
+   "b_part": [
+    "Shinji and Ryujiro take him to a pool to get used to being underwater, therefore the scene becomes a stripping gag at Kohei's expense.",
+    "Iori sees Ryujiro rip off Kohei's trunks and decides to stay out of it, therefore he runs from the diving training.",
+    "That night Nanaka takes him to an aquarium at Chisa's request, therefore the first quiet beauty of the water reaches him.",
+    "The aquarium inspires him to try diving, therefore the club has found the hook to keep him."
+   ],
+   "climax": "The poster-and-visit sequence, where each visit makes it worse.",
+   "ending": "An aquarium night that turns the pool scare into curiosity about diving.",
+   "c_part": null,
+   "next_hook": "Iori is ready to try deep-sea diving for the first time."
+  },
+  "protagonist": {
+   "who": "Iori Kitahara",
+   "want": "To pass for a responsible student so he can go to the mixer.",
+   "obstacle": "Senior members who sabotage the room and a relative who judges him.",
+   "how_the_want_is_shown": "He cleans and arranges his room in a rush and keeps stalling the visitors."
+  },
+  "world_rule_exposition": "The comic rule is that the club sabotages Iori for fun; the second rule (diving is a real sport) arrives late and quietly at the aquarium after the loud gags.",
+  "tone": {
+   "comedy_devices": [
+    "escalation by repeated visits",
+    "sabotage by fake help",
+    "a stripping gag",
+    "a calm closing scene after loud ones"
+   ],
+   "dark_or_horror_devices": [
+    "peer pressure to the point of cruelty"
+   ],
+   "shift_technique": "The loud farce ends with a short, quiet aquarium scene that gives the dive its beauty."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Iori hurries to tidy the room.",
+    "payoff": "The seniors add lewd posters and his cousin finds them."
+   },
+   {
+    "setup": "Nanaka and Chisa come to inspect.",
+    "payoff": "Nanaka bans him to a worse room."
+   },
+   {
+    "setup": "Iori swears off the diving club after the pool.",
+    "payoff": "The aquarium visit brings him back to the idea of diving."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file found (the Kitsunekko index has no Grand Blue folder); no timing data."
+  },
+  "borrowable": [
+   "Run one gag as a series of inspections where each visit raises the stakes.",
+   "Let a sincere quiet scene close a loud episode so the show has a heart.",
+   "Plan the real-sport reveal for the end so the farce does not have to carry it."
+  ]
+ },
+ {
+  "series": "Grand Blue Dreaming",
+  "episode": 3,
+  "title": "A New World",
+  "year": 2018,
+  "genre_tags": [
+   "college comedy",
+   "gag manga adaptation",
+   "festival plot"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Grand_Blue_Dreaming_season_1",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not established by the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Shinji and Ryujiro sign Iori and Kohei into the Male Pageant at the spring festival to raise club money, therefore the freshmen object to their costumes.",
+    "Iori goes deep-sea diving for the first time with Ryujiro in a wetsuit, therefore the show gets its sincere set piece.",
+    "He tells Chisa his experience with excitement, therefore the diving finally means something to him.",
+    "He wakes next to a half-naked woman, Azusa, therefore the mood snaps back to farce."
+   ],
+   "midpoint_turn": "The sincere diving scene is cut by the morning-after gag with Azusa.",
+   "b_part": [
+    "Iori and Kohei practise okonomiyaki for the festival while trying to get Chisa drunk and into the Women's Pageant, therefore they would not have to enter the Male one if she wins.",
+    "All their attempts backfire, therefore Azusa sees through them and makes them admit their motives.",
+    "That night Azusa beats the men at strip rock-paper-scissors and talks Chisa into trying the pageant, therefore the plan half works.",
+    "The next morning Chisa enters the Women's Pageant on the condition that Iori and Kohei enter the Men's, therefore the trap they set closes on them."
+   ],
+   "climax": "The scheming night with strip rock-paper-scissors.",
+   "ending": "Chisa agrees to the pageant on a condition that sends the two schemers back into the Men's Pageant.",
+   "c_part": null,
+   "next_hook": "The spring festival and the Male Pageant are now in front of Iori and Kohei."
+  },
+  "protagonist": {
+   "who": "Iori Kitahara",
+   "want": "To avoid the Male Pageant by getting Chisa into the Women's one.",
+   "obstacle": "Chisa's reluctance and Azusa, who sees through the plot.",
+   "how_the_want_is_shown": "He and Kohei try to get Chisa drunk and plot behind her back."
+  },
+  "world_rule_exposition": "Festival duties are announced by the seniors as a done deal; the pageant rules are folded into the scheme (if she enters and wins, they are free).",
+  "tone": {
+   "comedy_devices": [
+    "a plan that backfires",
+    "a mock-tragic costume reveal",
+    "rock-paper-scissors stripping",
+    "a half-naked woman waking beside him"
+   ],
+   "dark_or_horror_devices": [
+    "a scheme to drink someone, played as farce (the target is an adult)"
+   ],
+   "shift_technique": "A sincere diving high is followed at once by a morning-after farce, so heart and gag trade places."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The freshmen object to being entered in the Male Pageant.",
+    "payoff": "Their plan to dodge it fails and Chisa makes the entry a condition."
+   },
+   {
+    "setup": "The two plot to get Chisa drunk.",
+    "payoff": "Azusa exposes them and beats them at a strip game."
+   },
+   {
+    "setup": "Iori's first dive.",
+    "payoff": "He tells Chisa of it, giving the club a real bond before the farce returns."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file found (the Kitsunekko index has no Grand Blue folder); no timing data."
+  },
+  "borrowable": [
+   "Place a sincere high point early in the episode and then deflate it with a morning-after gag.",
+   "Give the heroes a scheme whose success would cost them; let the fix backfire with a condition.",
+   "Introduce a new strong character by having her wake up in the hero's bed with a gag, then use her to break the plot."
+  ]
+ },
+ {
+  "series": "Asobi Asobase",
+  "episode": 1,
+  "title": "Equivalent Exchange / Cheap Thrills / Pleasure Seekers / The Kind Pervert",
+  "year": 2018,
+  "genre_tags": [
+   "school comedy",
+   "gag manga adaptation",
+   "club comedy",
+   "face-gag comedy"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (Asobi Asobase, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAsobi+Asobase+%28Asobi+Asobase%3A+Workshop+Of+Fun%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Asobi_Asobase",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.7,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open. The first on-screen title card appears at 1:30 and the first line at about 1:34, which I read as a 90 s opening song first."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Kasumi is bothered by two noisy classmates and shows them a quiet game, therefore the trio's rules are set by a game.",
+    "Kasumi is weak in English and learns that Olivia may know it, therefore she offers to trade lessons for Japanese pastimes.",
+    "Olivia is not a native speaker in practice, therefore Kasumi's trade is on shaky ground, which the show plays as a joke.",
+    "They agree to play for stakes, therefore each game scene escalates (the second part is built on it)."
+   ],
+   "midpoint_turn": "At the second part card (about 5:44) the show resets: a new mini-story starts on the same question (who owes what) with a higher stake.",
+   "b_part": [
+    "The girls argue the point of a pastime club and test it with thumb wrestling, therefore a win decides who names the club.",
+    "They set up the Pastimers Club and recruit the two classmates, therefore the series' team is formed.",
+    "The first club activity is playing in an inflatable pool, therefore the final part is a water gag.",
+    "The pool leaks and a teacher misreads the scene, therefore a classmate takes blame for something she did not do."
+   ],
+   "climax": "The pool: the teacher opens the door on the leak and the wrong girl is blamed.",
+   "ending": "A deadpan wrap-up before the final card: a villain-style line that men are gross.",
+   "c_part": "After the ending song, a short pastime card with a game explained, then a final gag line.",
+   "next_hook": "The club exists but has no official recognition or funds."
+  },
+  "protagonist": {
+   "who": "Kasumi Nomura, a transfer student who wants to learn English",
+   "want": "English lessons from Olivia, in exchange for pastimes.",
+   "obstacle": "Olivia cannot teach English and Hanako will not stay quiet.",
+   "how_the_want_is_shown": "She starts the club, plays the games and offers trades."
+  },
+  "world_rule_exposition": "The club rule is stated by Kasumi as a trade (games for English lessons), and each pastime's rules are explained on screen as a short game demo.",
+  "tone": {
+   "comedy_devices": [
+    "face gags (faces change to ugly or terrified)",
+    "faked intellect",
+    "stakes games",
+    "bait-and-switch of cute girls",
+    "deadpan narration over absurd action"
+   ],
+   "dark_or_horror_devices": [
+    "rage faces and shouted threats",
+    "implied bodily humiliation"
+   ],
+   "shift_technique": "The show moves from sweet school mood to gross-out in one cut and back, with a slow zoom on an ugly face as the pivot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kasumi wants English lessons.",
+    "payoff": "The lessons fail because Olivia cannot speak it, a gag that returns in episode 2."
+   },
+   {
+    "setup": "Hanako and Olivia are noisy.",
+    "payoff": "They become the club members and the show's engines."
+   },
+   {
+    "setup": "A flashback of Kasumi losing a game to her sister.",
+    "payoff": "She now wants to win every game."
+   }
+  ],
+  "sound_and_music_notes": "The file shows a 91 s dialogue gap from about 21:17 to 22:48, which fits an ending song in the middle of the half hour followed by a short coda; the opening gap is read as the first 90 s. Each part has a bold title card and an 'Asobi Asobase' eyecatch card.",
+  "timing": {
+   "first_dialogue_s": 108.1,
+   "song_gaps": [
+    {
+     "start_s": 1277,
+     "length_s": 91
+    }
+   ],
+   "last_dialogue_s": 1420.1,
+   "n_lines": 467,
+   "lines_per_min": 22.9,
+   "longest_silence_s": 16.8,
+   "scene_count_est": 4,
+   "how_estimated": "scenes counted from the on-screen part-title cards (the ASS file has a title card and eyecatch card at each part break); gaps of 8 to 60 s between lines gave only a rough minimum. OP read as 0-90 s because no lines exist before the first title card at 90 s (not confirmed by a lyric track in the file)."
+  },
+  "borrowable": [
+   "Cut the half hour into three or four short titled vignettes with eyecatch cards so each has its own setup, escalation and tag.",
+   "Close the episode after the ending song with a short deadpan coda.",
+   "Build every vignette around a rules-heavy game that is explained in one line."
+  ]
+ },
+ {
+  "series": "Asobi Asobase",
+  "episode": 2,
+  "title": "Killing Time / Friendship Game / The Witch Trials / Non-title Match",
+  "year": 2018,
+  "genre_tags": [
+   "school comedy",
+   "gag manga adaptation",
+   "club comedy"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (Asobi Asobase, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAsobi+Asobase+%28Asobi+Asobase%3A+Workshop+Of+Fun%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Asobi_Asobase",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23.7,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open; the opening song comes first (read from the first title card at 90 s)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The club asks the student council president to recognise it, therefore the president tests them with a game.",
+    "The president tells how she won her post by a game, therefore the girls realise she is better at them than they are.",
+    "The negotiation fails but the girls are in the council room, therefore the next part begins from that failure.",
+    "Kasumi asks Olivia about her English test, therefore she finds out Olivia cannot speak English."
+   ],
+   "midpoint_turn": "At the second part card the issue moves from the club's status to Kasumi's secret doubt about Olivia.",
+   "b_part": [
+    "Kasumi confronts Olivia, and asks whether they would still be friends, therefore a plain friendship beat sits in the middle of the farce.",
+    "Hanako wants to wear makeup that the school bans, therefore a mock trial is staged.",
+    "The trial is a game with a strict script, therefore it becomes a long gag about rules.",
+    "They challenge the soft tennis club with hagoita rackets, therefore the last part is a physical contest.",
+    "The match is absurd and heavily staged, therefore the club's stakes are lost in the spectacle."
+   ],
+   "climax": "The tennis match played with the wrong rackets.",
+   "ending": "The final match is lost or won in an exaggerated way, then the ending song.",
+   "c_part": "A deadpan 'pastime' card explaining a ring-toss game after the ending song.",
+   "next_hook": "The club still lacks recognition and a room, so episode 3 starts with a teacher and a rival club."
+  },
+  "protagonist": {
+   "who": "Kasumi Nomura",
+   "want": "Recognition for the club and an honest friendship with Olivia.",
+   "obstacle": "The president's authority and Olivia's lie about English.",
+   "how_the_want_is_shown": "She negotiates with the president, then asks Olivia directly about English."
+  },
+  "world_rule_exposition": "The council's rule (a club needs members and a purpose) is stated in negotiation and the girls answer it with games; each new game's rules are spelled out in a one-line caption.",
+  "tone": {
+   "comedy_devices": [
+    "a mock trial",
+    "face gags",
+    "self-serious voice over ridiculous acts",
+    "a straight friendship beat followed by a gag"
+   ],
+   "dark_or_horror_devices": [
+    "a rage face",
+    "social shame"
+   ],
+   "shift_technique": "A small sincere beat (is Olivia still a friend?) is placed in the middle of the farce so the sweet tone makes the next gag harder."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Olivia is asked about her English score.",
+    "payoff": "Kasumi learns that she cannot speak English and the friendship beat follows."
+   },
+   {
+    "setup": "Hanako wants to wear makeup.",
+    "payoff": "A mock trial decides it and the girls try makeup after a long speech."
+   },
+   {
+    "setup": "They challenge the soft tennis club.",
+    "payoff": "The match is played with hagoita rackets and ends in a mess."
+   }
+  ],
+  "sound_and_music_notes": "The file shows a 95 s gap from about 21:36 to 23:11, read as the ending song in the middle; part-title and eyecatch cards mark the four parts at 1:30, 7:22, 11:58 and 17:03.",
+  "timing": {
+   "first_dialogue_s": 94.0,
+   "song_gaps": [
+    {
+     "start_s": 1296,
+     "length_s": 95
+    }
+   ],
+   "last_dialogue_s": 1418.3,
+   "n_lines": 468,
+   "lines_per_min": 22.8,
+   "longest_silence_s": 13.4,
+   "scene_count_est": 4,
+   "how_estimated": "scenes counted from the on-screen part-title cards (the ASS file has a title card and eyecatch card at each part break); gaps of 8 to 60 s between lines gave only a rough minimum. OP read as 0-90 s because no lines exist before the first title card at 90 s (not confirmed by a lyric track in the file)."
+  },
+  "borrowable": [
+   "Put one sincere two-person beat in the middle of a farce so the show has stakes between gags.",
+   "Resolve a rule argument with a staged mock trial that has its own script.",
+   "Close on a rule-based coda that is purely informational."
+  ]
+ },
+ {
+  "series": "Asobi Asobase",
+  "episode": 3,
+  "title": "A Battle That Must Be Won / Puppets / Betting My Life",
+  "year": 2018,
+  "genre_tags": [
+   "school comedy",
+   "gag manga adaptation",
+   "club comedy"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English fan subtitle file (Asobi Asobase, .ass) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAsobi+Asobase+%28Asobi+Asobase%3A+Workshop+Of+Fun%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Asobi_Asobase",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.4,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No cold open; the opening song comes first (read from the first title card at 90 s)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "The girls play a penalty game in which the loser must smell the winner's armpits, therefore the first part is built on a gross stake.",
+    "Hanako is happy to take the penalty but Olivia's armpits are the problem, therefore the game turns deadly in a gag.",
+    "Kasumi tries to avoid the penalty with a rule trick, therefore the second part begins from her failed trick."
+   ],
+   "midpoint_turn": "At the second card a teacher, Chisato Higuchi, appears and the focus moves from the girls to an adult who wants love and is blackmailed.",
+   "b_part": [
+    "Chisato asks the girls for help finding a partner, therefore the girls use that to force her to be club advisor.",
+    "They make her a social-media profile and she is pushed into pretending, therefore the plan is a puppet show with her as the puppet.",
+    "The Pastimers Club asks for a room, therefore the Shogi Club challenges them for it.",
+    "The two clubs settle it with a game, therefore each side puts its pride on a silly contest.",
+    "The girls play with full commitment and lose control, therefore the contest ends in chaos."
+   ],
+   "climax": "The club-room contest.",
+   "ending": "A mock-solemn aftermath of the contest, then the ending song.",
+   "c_part": "A deadpan explainer card about hide and seek after the ending song.",
+   "next_hook": "The club has a teacher and a room, and the girls now need a new problem."
+  },
+  "protagonist": {
+   "who": "Kasumi Nomura (with Hanako and Olivia in a trio)",
+   "want": "To win each game and keep the club.",
+   "obstacle": "A rival club and a teacher who has her own demands.",
+   "how_the_want_is_shown": "She sets rules, takes risks and bargains with the teacher."
+  },
+  "world_rule_exposition": "The rule of the episode (every dispute is settled by a game) is established by the first game and repeated in each part; the club is the world.",
+  "tone": {
+   "comedy_devices": [
+    "gross-out stakes",
+    "an adult who is worse than the kids",
+    "face gags",
+    "a long run-up and a sudden collapse"
+   ],
+   "dark_or_horror_devices": [
+    "bodily horror played as comedy",
+    "blackmail of an adult"
+   ],
+   "shift_technique": "Pretty school visuals are pushed to extreme ugly face frames, so tone changes with a drawing style change, not with a music cue."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The girls play a game that ends in sniffing.",
+    "payoff": "Olivia's armpit is a running threat."
+   },
+   {
+    "setup": "The teacher asks for help finding love.",
+    "payoff": "She is blackmailed into being club advisor."
+   },
+   {
+    "setup": "The club needs a room.",
+    "payoff": "A rival club challenges them and a contest decides it."
+   }
+  ],
+  "sound_and_music_notes": "The file shows a 101 s gap from about 19:39, read as the ending song, followed by a final 'pastime' card and gag. There are text-message and social-media cards in the middle part.",
+  "timing": {
+   "first_dialogue_s": 95.0,
+   "song_gaps": [
+    {
+     "start_s": 1179,
+     "length_s": 101
+    }
+   ],
+   "last_dialogue_s": 1341.9,
+   "n_lines": 408,
+   "lines_per_min": 21.4,
+   "longest_silence_s": 11.5,
+   "scene_count_est": 3,
+   "how_estimated": "scenes counted from the on-screen part-title cards (the ASS file has a title card and eyecatch card at each part break); gaps of 8 to 60 s between lines gave only a rough minimum. OP read as 0-90 s because no lines exist before the first title card at 90 s (not confirmed by a lyric track in the file)."
+  },
+  "borrowable": [
+   "Give an adult a comic want of their own in the middle part and let the kids exploit it.",
+   "Use drawing-style swings, not music, to hit the gross-out beats.",
+   "Use a closing informational card to reset the tone after the ending song."
+  ]
+ },
+ {
+  "series": "Aggretsuko",
+  "episode": 1,
+  "title": "A Day in the Life of Retsuko",
+  "year": 2018,
+  "genre_tags": [
+   "office comedy",
+   "workplace satire",
+   "short-form Netflix series",
+   "rage release"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English subtitle file (Aggretsuko S1-S5 zip, S01E01-03 .srt) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAggretsuko%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Aggretsuko",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 14.9,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 96,
+    "what_it_does": "A bright company-entry speech and the heroine's hopes, then a title card jumps five years and the tone drops."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Retsuko has been at the firm for five years and rushes to work in a ritual (a countdown and a dance), therefore her routine is shown as a trap.",
+    "She arrives in the wrong shoes (sandals) and passes an annoying coworker, therefore her small errors are noticed.",
+    "A gossip colleague and the cool analyst, Fenneko, comment on social posts, therefore the office politics are shown in gags.",
+    "The boss, Director Ton, is introduced as a monster at the top of the food chain, therefore the real pressure arrives."
+   ],
+   "midpoint_turn": "A short fake job-ad bumper and then the boss gives her trivial chores (tea, a humidifier) and a countdown to the start of work.",
+   "b_part": [
+    "Her inner voice rants against him but she smiles outside, therefore the show makes her rage a private secret.",
+    "A coworker advises her to flatter the bosses, therefore office politics add a second source of stress.",
+    "The boss and a junior praise a golf talent and she plays along, therefore her stress grows.",
+    "A senior colleague piles on paperwork late in the day, therefore she is the last to go home."
+   ],
+   "climax": "The karaoke bar: she sings death metal at full volume, releasing the stress.",
+   "ending": "A short button line right after the song (a staff member at the door with an order she did not make; read from one subtitle line, not seen).",
+   "c_part": null,
+   "next_hook": "Her release is a secret, and the next episode shows who she is when she meets a free-spirited friend."
+  },
+  "protagonist": {
+   "who": "Retsuko, a polite red-panda office worker",
+   "want": "To get through her day without a fight and to be seen as a good employee.",
+   "obstacle": "A boss who treats her like staff and colleagues who add burdens.",
+   "how_the_want_is_shown": "She smiles, runs, apologises and does extra work, then sings death metal alone."
+  },
+  "world_rule_exposition": "The rule of the show (nice outside, scream inside) is shown by an action gag: she keeps a polite face while subtitles show an angry inner song, then the final karaoke scene shows the rule in full.",
+  "tone": {
+   "comedy_devices": [
+    "a countdown ritual",
+    "a fake commercial bumper (a job-change ad)",
+    "a polite mask vs inner rant",
+    "a fast gossip montage",
+    "a cute animal design placed in a bleak office"
+   ],
+   "dark_or_horror_devices": [
+    "office power abuse",
+    "exhaustion played straight",
+    "a screaming death metal burst"
+   ],
+   "shift_technique": "Cute animal-office comedy runs through the episode, and the death metal karaoke scene hard-cuts the visual and audio style to show the true feeling."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The five-years-ago speech about being a model employee.",
+    "payoff": "Five years later she is the model employee who is used up."
+   },
+   {
+    "setup": "Retsuko holds back all day.",
+    "payoff": "The karaoke scene lets all of it out as death metal."
+   },
+   {
+    "setup": "The boss's trivial chores.",
+    "payoff": "The same boss is the lyric target of the closing song."
+   }
+  ],
+  "sound_and_music_notes": "The file shows no opening or ending song in the dialogue (no gaps); the on-screen text includes a repeated job-change ad bumper and the karaoke lyrics as a subtitled song near the end (about 13:38-14:38). Where score is silent or loud cannot be read from text.",
+  "timing": {
+   "first_dialogue_s": 11.9,
+   "song_gaps": [],
+   "last_dialogue_s": 883.0,
+   "n_lines": 211,
+   "lines_per_min": 14.5,
+   "longest_silence_s": 38.8,
+   "scene_count_est": 16,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between subtitle lines, a rough count; sections inside scenes are not split."
+  },
+  "borrowable": [
+   "Keep the hero polite for almost the whole runtime, then break the mask in one short, loud release scene as the last act.",
+   "Use a time-jump title card after a cheerful intro to turn the tone.",
+   "Reuse a fake ad bumper as a recurring structural beat."
+  ]
+ },
+ {
+  "series": "Aggretsuko",
+  "episode": 2,
+  "title": "A Good, Hard-working Girl",
+  "year": 2018,
+  "genre_tags": [
+   "office comedy",
+   "workplace satire",
+   "short-form Netflix series"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English subtitle file (Aggretsuko S1-S5 zip, S01E01-03 .srt) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAggretsuko%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Aggretsuko",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 14.7,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 0,
+    "what_it_does": "No separate cold open: the first subtitle line (about 19 s) is already inside the shop scene where Retsuko meets Puko, and there is no title or song."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Retsuko shops and meets her free-spirited friend Puko, therefore a contrast between two lives is set.",
+    "Puko says Retsuko is responsible and a good girl, therefore the show sets up the good-girl label as a trap.",
+    "A fake job-change ad plays, therefore a pause marks the end of the first act.",
+    "The boss and a senior colleague flatter her to load her with work, therefore the same words are now a weapon."
+   ],
+   "midpoint_turn": "The boss praises her trustworthiness while giving her more work, so 'good girl' is shown to be a manipulation tool.",
+   "b_part": [
+    "She sees the boss and a junior chat about golf while she works, therefore the unfairness is visible.",
+    "She imagines hitting them in a game-like fantasy, therefore her anger gets a visual.",
+    "At dinner Puko tells her about an imported-goods shop and asks her to join, therefore a dream appears.",
+    "She says yes after a moment, therefore the plot has a goal.",
+    "Back at work, the boss polishes his golf clubs as she works, therefore she snaps inside."
+   ],
+   "climax": "Her decision to quit, said as a loud inner vow.",
+   "ending": "She vows to quit the job in an exaggerated way.",
+   "c_part": null,
+   "next_hook": "She wants to quit and is tied to a friend's plan that may not be real."
+  },
+  "protagonist": {
+   "who": "Retsuko",
+   "want": "To be seen as responsible, and then to escape.",
+   "obstacle": "A boss who uses her good-girl image and a friend whose plan is vague.",
+   "how_the_want_is_shown": "She takes extra work with a smile, then says yes to the shop plan."
+  },
+  "world_rule_exposition": "The good-girl rule is told through a friend's compliment, then shown through the boss's flattery and extra work, with no lecture.",
+  "tone": {
+   "comedy_devices": [
+    "a fake ad bumper",
+    "a fantasy golf game",
+    "contrast between friend and boss",
+    "a repeated busy-ness catchphrase",
+    "a smile used as a shield"
+   ],
+   "dark_or_horror_devices": [
+    "exploitation hidden by praise",
+    "exhaustion"
+   ],
+   "shift_technique": "The mood moves from a light shop scene to office pressure by recycling the same compliment as an insult."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Puko calls her a good, responsible girl.",
+    "payoff": "The boss uses the same label to give her more work."
+   },
+   {
+    "setup": "Puko mentions a shop plan.",
+    "payoff": "Retsuko agrees to join, which drives her decision to quit."
+   },
+   {
+    "setup": "The boss and junior talk golf while she works.",
+    "payoff": "She sees him polishing clubs and decides to leave."
+   }
+  ],
+  "sound_and_music_notes": "No song gaps in the file; the same job-change ad bumper is shown on screen near 4:08, and a short song-like lyric of rage plays in the middle (about 9:20-9:34).",
+  "timing": {
+   "first_dialogue_s": 18.9,
+   "song_gaps": [],
+   "last_dialogue_s": 876.3,
+   "n_lines": 239,
+   "lines_per_min": 16.7,
+   "longest_silence_s": 40.3,
+   "scene_count_est": 5,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between subtitle lines, a rough count; sections inside scenes are not split."
+  },
+  "borrowable": [
+   "Turn one compliment into a trap by repeating it from a friend and then from a boss.",
+   "Use a short fantasy sequence in game form to show the rage the hero hides.",
+   "End on a loud vow that sets up the next episode's obstacle."
+  ]
+ },
+ {
+  "series": "Aggretsuko",
+  "episode": 3,
+  "title": "Short-timer",
+  "year": 2018,
+  "genre_tags": [
+   "office comedy",
+   "workplace satire",
+   "short-form Netflix series"
+  ],
+  "sources": [
+   {
+    "url": "Kitsunekko English subtitle file (Aggretsuko S1-S5 zip, S01E01-03 .srt) https://kitsunekko.net/dirlist.php?dir=subtitles%2FAggretsuko%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Aggretsuko",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 14.7,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 60,
+    "what_it_does": "A street TV interview about annoying bosses, in which an unseen interviewee (Retsuko, face hidden) complains."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Retsuko hides her joy about the shop plan, therefore she acts in a strange way.",
+    "A nosy colleague, Mrs Kabae, reads her face and tells her that her TV interview has been noticed, therefore her secret is leaking.",
+    "The rumour spreads (a coworker confuses it with something else), therefore the office is now watching her.",
+    "She is called out by the boss for being sluggish, therefore she is in a face-off."
+   ],
+   "midpoint_turn": "She loses her patience and talks back to the boss, which feels triumphant.",
+   "b_part": [
+    "She tells Puko that she has done it, therefore she asks about the shop.",
+    "Puko admits there is no real shop yet, only web sales, therefore her escape plan collapses.",
+    "The pay and the rent are not workable, therefore she is trapped.",
+    "A coworker leaks that she may quit, therefore the boss hears of it.",
+    "The boss and junior find her job-site searches on a company device, therefore they mark her."
+   ],
+   "climax": "The boss confronts her with her search history and a click gag.",
+   "ending": "They nickname her 'Short-timer' and she is worse off than before.",
+   "c_part": null,
+   "next_hook": "Her plan has failed and the boss will make her pay for it."
+  },
+  "protagonist": {
+   "who": "Retsuko",
+   "want": "To quit quietly with a new job lined up.",
+   "obstacle": "A friend's plan that does not exist and a workplace where gossip travels.",
+   "how_the_want_is_shown": "She hides her smile, searches for job sites and snaps at the boss once."
+  },
+  "world_rule_exposition": "The rule that gossip spreads is shown by a chain of coworkers who each tell the next and by a coworker who reads her face; the rule about company devices is shown when the history is read out.",
+  "tone": {
+   "comedy_devices": [
+    "a mosaic-covered TV interview",
+    "a gossip chain",
+    "a nickname that ruins her",
+    "a fast montage of search history"
+   ],
+   "dark_or_horror_devices": [
+    "workplace surveillance",
+    "power abuse",
+    "a failing dream"
+   ],
+   "shift_technique": "The mood is light in the first half (a triumph) and then a reveal (no shop) drops it to dread, with the same smile used as a different expression."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Retsuko vents on TV.",
+    "payoff": "A coworker saw it and her secret spreads."
+   },
+   {
+    "setup": "Puko's shop plan.",
+    "payoff": "There is no shop, so her quitting plan fails."
+   },
+   {
+    "setup": "She searches for job sites at work.",
+    "payoff": "The boss reads her history and nicknames her."
+   }
+  ],
+  "sound_and_music_notes": "No song gaps in the file; a 57 s silence of dialogue near 1:06-2:03 follows the cold open and may hold a title or music beat I cannot identify.",
+  "timing": {
+   "first_dialogue_s": 13.0,
+   "song_gaps": [],
+   "last_dialogue_s": 883.1,
+   "n_lines": 223,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 47.5,
+   "scene_count_est": 6,
+   "how_estimated": "scenes = 1 + count of pauses of 8 to 60 s between subtitle lines, a rough count; sections inside scenes are not split."
+  },
+  "borrowable": [
+   "Open with a short faux-documentary interview that states the theme and the hero's secret.",
+   "Let a triumph in the middle turn into a loss with a reveal.",
+   "Hit the end with a mean nickname that closes the escape route."
+  ]
+ }
+]

@@ -1,0 +1,1296 @@
+[
+ {
+  "series": "Blue Exorcist",
+  "episode": 1,
+  "title": "The Devil Resides in Human Souls",
+  "year": 2011,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "action",
+   "family drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAo+no+Exorcist%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Blue_Exorcist_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 95,
+    "what_it_does": "Shows a robed choir under attack and blue fire, one man shrieking that a demon is here, then cuts to a boy muttering that he did it again. It promises the supernatural before the story shows an ordinary boy with a temper."
+   },
+   "op_position": "none",
+   "a_part": [
+    "Rin comes home bruised from another fight, so his guardian scolds him and tells him a job is coming whether he likes it or not.",
+    "His clever twin Yukio is leaving for a famous academy, so the contrast makes Rin feel like the failure of the family.",
+    "Yukio and the priests push him into a part-time interview, therefore Rin borrows a suit he cannot tie a tie for and goes.",
+    "The shop boss buries him in chores, but his cooking saves a stock of unsold food, so he is hired.",
+    "Rin happily runs home, but a monkey-faced thing snatches a girl's scarf, so he chases it through the shop and is fired."
+   ],
+   "midpoint_turn": "The firing is the low point: the thing only Rin and the little girl can see wrecks his one good news day, and no adult believes the girl, so the audience learns monsters are real while the family thinks Rin is just reckless.",
+   "b_part": [
+    "Rin is grounded and handed a bill for the damage, while Yukio leaves before dawn with only a note.",
+    "Rin sees small crawling bugs nobody else notices, so the world is shown to be wrong around him.",
+    "The same local punks tempt him out, but he walks away from their bribe, so they insult his brother's scholarship.",
+    "Rin hits one of them, therefore his body bursts into blue flame and the punks run.",
+    "A tall stranger names him Satan's son and offers to take him away, so the guardian arrives and exorcises the demon that wears the stranger."
+   ],
+   "climax": "The guardian, a priest of the old order, fights the demon with prayers while Rin watches blue fire come off his own hands.",
+   "ending": "Rin hears that he is the child of the demon god, a cliffhanger stated flatly right before the ending song.",
+   "c_part": "A short preview of the next episode, shown in lines of angry shouting between Rin and his father figure.",
+   "next_hook": "The guardian admits he knew, and Rin's reaction is rage, setting up the whole next episode as a fight over a secret."
+  },
+  "protagonist": {
+   "who": "Rin Okumura, a 15-year-old brawler",
+   "want": "To stop being the family failure and earn a job so he can stand next to his brother.",
+   "obstacle": "His temper, a clumsy body, and a family secret that makes him dangerous.",
+   "how_the_want_is_shown": "He accepts a suit and a map, practices ties badly, wolfs the job interview, then cooks a plate that saves the shop; every time he gets near success he trips."
+  },
+  "world_rule_exposition": "Delivered late, after the action: the priest who just fought the demon talks over a still image of dust-like soot creatures, using the real small demons around them as visual aids and a two-mirror-worlds diagram idea; the family lives show first, the rules come once, at the crisis.",
+  "tone": {
+   "comedy_devices": [
+    "Rin cannot tie a tie",
+    "tiny shop-boss tantrums",
+    "comic family bickering with a nagging twin",
+    "a cooking win in the middle of a failing day"
+   ],
+   "dark_or_horror_devices": [
+    "cold open of burning priests",
+    "demon bugs crawling in the background",
+    "blue flames bursting from a child",
+    "a demon wearing a human body"
+   ],
+   "shift_technique": "Spends 20 minutes on warm family and job comedy, then lets the dark intrude through a small, ordinary object (a stolen scarf, a bully's remark) so the shift is a surprise instead of a switch."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The tie Rin cannot knot and Yukio teaches him",
+    "payoff": "The family warmth of that tie lesson is the thing the later fire and the exorcist's arrival take away."
+   },
+   {
+    "setup": "Rin brags that he will prove he has grown up",
+    "payoff": "His grown-up proof is an act of violence that reveals his demon blood."
+   },
+   {
+    "setup": "Yukio's scholarship money and the bullies' mockery",
+    "payoff": "The mockery is the exact line that triggers Rin's flames."
+   },
+   {
+    "setup": "The cold open's cry of demon",
+    "payoff": "The reveal that Rin is a demon-god's son recasts the cold open as the same family secret."
+   }
+  ],
+  "sound_and_music_notes": "No opening song: episode runs the cold open, then a title card, straight to story; the ending song arrives after the cliffhanger line. Church chant plays under the exorcism.",
+  "timing": {
+   "first_dialogue_s": 11.3,
+   "song_gaps": [
+    {
+     "start_s": 1346.4,
+     "length_s": 95.2
+    }
+   ],
+   "last_dialogue_s": 1451.8,
+   "n_lines": 355,
+   "lines_per_min": 15.8,
+   "longest_silence_s": 30.7,
+   "scene_count_est": 16,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Skip the opening song on a pilot and use the saved minute and a half for story: a cold open, a title card, then character.",
+   "Use a long warm comedy stretch that builds the family, then break it with one small supernatural intrusion.",
+   "Put the rules lesson after the fight, so the audience asks the question before the answer arrives."
+  ]
+ },
+ {
+  "series": "Blue Exorcist",
+  "episode": 2,
+  "title": "Gehenna Gate",
+  "year": 2011,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "action",
+   "tragedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAo+no+Exorcist%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Blue_Exorcist_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 119,
+    "what_it_does": "Recaps through Rin's own cold, lonely memories (he was always the outcast), cuts to a prayer for protection and a night chase that continues the cliffhanger. It re-orients in under two minutes with no pause."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Rin and his father-figure run from demons, so they reach home and the first scene is a quiet explanation, not an action.",
+    "The bully who attacked earlier wakes up remembering nothing, therefore the school no longer treats the burning as a crime.",
+    "The father gives Rin the sealed sword and says it holds his demon power, so Rin learns the one rule that matters: do not draw it.",
+    "Rin rejects his guardian's concealment and storms off angry, so the argument is left open as the demons arrive."
+   ],
+   "midpoint_turn": "The attack on the monastery begins right after the argument, so the quiet family fight becomes a defense of the house and the argument has no time to be resolved.",
+   "b_part": [
+    "Priests fight outside with prayers, but they fall one by one, therefore the stakes rise from fear to loss.",
+    "The father locks Rin in the basement to keep him safe, so Rin believes he is again being put away.",
+    "Rin escapes and storms in, but Satan takes the father's body, so the enemy now has the face Rin loves.",
+    "Fujimoto resists long enough to take his own life in front of Rin, so Rin loses his only parent.",
+    "Rin draws the sword and blue fire floods the room, therefore the gate to the demon world is destroyed."
+   ],
+   "climax": "Rin pulls the blade and his flames destroy the demon world gate, at the cost of his guardian's life.",
+   "ending": "The father lies dying and Rin screams the word daddy, the first childlike word in two episodes.",
+   "c_part": "After the ending song, a quiet scene at the grave where a showy stranger from the Vatican branch appears and gives Rin a deal: join the order or be executed.",
+   "next_hook": "Rin chooses to become an exorcist, and the stranger accepts with a smirk, so the next episode starts at a new school."
+  },
+  "protagonist": {
+   "who": "Rin Okumura",
+   "want": "To be told the truth and to be treated as a son, not a problem.",
+   "obstacle": "The secret everyone around him kept, plus his own demon blood.",
+   "how_the_want_is_shown": "He shouts accusations, breaks the lock, runs into the fight with no weapon, and finally draws the sword rather than let anyone else die."
+  },
+  "world_rule_exposition": "One calm scene in the middle: the guardian hands over the sword and says it is the seal; after that the show tests the rule in front of us (do not draw it), and the climax is the rule broken on purpose.",
+  "tone": {
+   "comedy_devices": [
+    "the bully's comic memory loss and complaints about money he is owed",
+    "small bickering inside the church"
+   ],
+   "dark_or_horror_devices": [
+    "priests killed on screen",
+    "possession by the demon god",
+    "a loved face used against the hero",
+    "a suicide shown with care"
+   ],
+   "shift_technique": "Opens with a gag-sized scene of a bully who forgot everything, then slides in the dark through the one object the audience has already been told is dangerous."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Fujimoto's order never to draw the sword",
+    "payoff": "Rin draws it at the climax and the cost is immediate."
+   },
+   {
+    "setup": "Fujimoto's phone number for his best friend",
+    "payoff": "The call is the c-part: the friend is the stranger who arrives at the grave."
+   },
+   {
+    "setup": "Rin's line in ep 1 about proving he has grown up",
+    "payoff": "The guardian repeats his old words at the moment of death."
+   },
+   {
+    "setup": "Yukio leaves the farewell note and a cold goodbye in ep 1",
+    "payoff": "His wall of silence about the exorcist job is what Rin runs into at the start of ep 3."
+   }
+  ],
+  "sound_and_music_notes": "The OP song plays only after a two-minute recap-and-chase; the death scene is scored with chanting and silence; the title card for the episode name is held on screen. Ending song starts as the grave scene starts, then a longer post-ED scene continues.",
+  "timing": {
+   "first_dialogue_s": 2.2,
+   "song_gaps": [
+    {
+     "start_s": 118.9,
+     "length_s": 111.5
+    },
+    {
+     "start_s": 1183.7,
+     "length_s": 115.9
+    }
+   ],
+   "last_dialogue_s": 1488.9,
+   "n_lines": 273,
+   "lines_per_min": 13.0,
+   "longest_silence_s": 56.5,
+   "scene_count_est": 17,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Open each episode with a short recap told in the hero's emotional memory, not a narrator.",
+   "Put the biggest emotional loss in the second episode so the hero's reason to fight is paid for early.",
+   "Hide a hook scene after the ending song, a full 3 minutes with a new character, instead of only a preview."
+  ]
+ },
+ {
+  "series": "Blue Exorcist",
+  "episode": 3,
+  "title": "Brothers",
+  "year": 2011,
+  "genre_tags": [
+   "dark fantasy",
+   "school",
+   "comedy",
+   "sibling drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FAo+no+Exorcist%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Blue_Exorcist_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 87,
+    "what_it_does": "A warm flashback of the family at dinner, a boy asks about who is leaving, then ends with Rin alone waiting. It sets the loss as quiet and domestic before the comedy."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Rin waits for his ride and is nearly run over by a pink limousine driven by a flamboyant man, so the tone swings to comedy.",
+    "Yukio is in the car too, so Rin is surprised and the brothers ride in awkward silence.",
+    "The academy town is enormous and bright, therefore Rin's grief is set against a childlike wonder.",
+    "Yukio gives the welcome speech as top student while Rin gets lost, so the two lives look far apart.",
+    "A hidden door leads to the exorcist cram school, so Rin discovers his classes will be taught by someone he thought was a normal kid."
+   ],
+   "midpoint_turn": "The teacher at the front of the room is Yukio, so the comic fish-out-of-water turns into a confrontation; Rin learns his brother has been an exorcist for two years.",
+   "b_part": [
+    "Yukio starts class with a ceremony and Rin interrupts, so a classroom argument becomes a private one.",
+    "Yukio says Rin is dangerous and reveals that he can aim a gun at him, therefore the brothers' love becomes a threat.",
+    "Rin answers that he wants to be stronger so nobody dies because of him, so Yukio lowers his weapon.",
+    "A prank by the lesson's demon ritual goes wrong (a foul-smelling bottle meant to give pupils a mark is spilled), so the class erupts in chaos.",
+    "Rin's calm comic mistake ends the scene, so the class goes on with a homework joke."
+   ],
+   "climax": "Yukio and Rin point the question at each other; Rin's answer defuses the gun scene without fighting.",
+   "ending": "The teacher gives homework and Rin shrugs it off; a joke ends a serious scene.",
+   "c_part": "A short gag scene after the song: the teacher adjusts the next lesson for the slowest student.",
+   "next_hook": "A preview of a possession story, a mother crying, and the new line: they sneak through weak spots in hearts."
+  },
+  "protagonist": {
+   "who": "Rin Okumura",
+   "want": "To be a real exorcist and to stay close to his brother.",
+   "obstacle": "His brother sees him as a monster and a threat, and he has no schooling.",
+   "how_the_want_is_shown": "He asks the questions nobody else dares, he stands up to a loaded gun, and he laughs off a tough lesson."
+  },
+  "world_rule_exposition": "A classroom: the teacher explains by running a ritual in front of the students, and a rowdy student's questions force the answers; the school itself (doors that connect anywhere) is the exposition set.",
+  "tone": {
+   "comedy_devices": [
+    "pink limousine and a flamboyant mentor",
+    "school fish-out-of-water",
+    "a sitcom homework ending",
+    "a small mascot interlude"
+   ],
+   "dark_or_horror_devices": [
+    "a gun held on a sibling",
+    "a talk about a death",
+    "demon ritual with goblins in a room"
+   ],
+   "shift_technique": "Starts in a comic school, lets the argument escalate step by step until a gun is out, then returns to comedy through a tiny absurd accident."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yukio's secret job is hinted when he is absent at breakfast",
+    "payoff": "He walks in as the teacher."
+   },
+   {
+    "setup": "Rin's line that he wants to become strong",
+    "payoff": "Yukio lowers his weapon after hearing it."
+   },
+   {
+    "setup": "The warning that every exorcist will come for Rin",
+    "payoff": "The teacher tells Rin directly, and plans to be gentle in class."
+   },
+   {
+    "setup": "The goblin-filled classroom",
+    "payoff": "The ceremony goes wrong because the spilled bottle draws them."
+   }
+  ],
+  "sound_and_music_notes": "A comic mascot cartoon interlude appears in the middle (an eyecatch gag); the gun scene is nearly music-free; OP after the short flashback.",
+  "timing": {
+   "first_dialogue_s": 6.8,
+   "song_gaps": [
+    {
+     "start_s": 86.8,
+     "length_s": 83.0
+    },
+    {
+     "start_s": 1360.2,
+     "length_s": 94.9
+    }
+   ],
+   "last_dialogue_s": 1472.8,
+   "n_lines": 314,
+   "lines_per_min": 14.6,
+   "longest_silence_s": 20.5,
+   "scene_count_est": 12,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "End the grim sibling stand-off on a deflating joke, so the audience is allowed to breathe and still remembers the tension.",
+   "Use a magic school's physical set (doors that connect anywhere) as the exposition engine.",
+   "Use a surprise reveal of a known character in an unexpected role (the brother is the teacher) as the midpoint."
+  ]
+ },
+ {
+  "series": "Noragami",
+  "episode": 1,
+  "title": "A Housecat, a Stray God, and a Tail",
+  "year": 2014,
+  "genre_tags": [
+   "urban fantasy",
+   "action",
+   "comedy",
+   "shonen"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNoragami%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Noragami_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 202,
+    "what_it_does": "A long cold open: a lonely schoolgirl, then a god's chant slays a creature, then his own weapon walks out on him with an insult. It sets the hero as a broke god and gives the first gag and the first fight inside 3 minutes."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yato loses his only weapon, so he is an unarmed god with no followers and no money.",
+    "He and his cat-fetching job are shown in a comic street scene, so we see a god who works odd jobs for five yen.",
+    "A schoolgirl runs into the street in front of a bus, so she is hit and somehow walks away with scratches.",
+    "Her friends and parents fuss, but a strange sleepiness and a tail-like thing appears on her, so the audience learns something is off.",
+    "She is drawn into a chase after the lost cat and meets a frog-like creature, so the two plots meet."
+   ],
+   "midpoint_turn": "The girl's body comes apart from her spirit when she runs to the cat, so the comic errand becomes a chase with real danger and a visible supernatural rule.",
+   "b_part": [
+    "Hiyori and the cat are chased by many small monsters, therefore Yato must fight.",
+    "Yato calls his weapon in a hurry and finishes the big creature with a hard struggle, so the unarmed-god joke pays off in action.",
+    "The danger passes and the rule is explained in a comic exchange.",
+    "The god pitches Project: Make Yato a Major God and invents a chant for a portable shrine, so the final gag brings back the want from the start."
+   ],
+   "climax": "Yato cuts down the frog phantom while the half-spirit girl is nearby.",
+   "ending": "The cat is found, Yato explains what she has become, and the girl learns she is half ghost.",
+   "c_part": "After the ending song, a short comic scene: Yato's plan for a better chant (change the heave-ho call to ya-ho) and the preview.",
+   "next_hook": "The girl's body keeps leaving, and the next episode is titled with snow."
+  },
+  "protagonist": {
+   "who": "Yato, a poor stray god",
+   "want": "To be worshipped by millions and to build a shrine.",
+   "obstacle": "He has no money, no weapon and no followers, and a sacred weapon just quit on him.",
+   "how_the_want_is_shown": "He takes small odd jobs, brags about his future worshippers, and plans a portable shrine with a chant."
+  },
+  "world_rule_exposition": "Yato and a talkative ghostly spirit explain over a fight: monsters (phantoms) are named while one is being hit, and the girl's half-detached body is the example, so the rule appears as a visible effect and then a one-line label.",
+  "tone": {
+   "comedy_devices": [
+    "a god with a five-yen business",
+    "a sweaty-handed weapon complaining",
+    "running gags on his chant",
+    "cat chase"
+   ],
+   "dark_or_horror_devices": [
+    "a girl crying in a sickroom (a phantom's voice)",
+    "a swarm of small monsters",
+    "a frog creature hunting a tail"
+   ],
+   "shift_technique": "Cuts from a comic chase to the girl's quiet, frightened hospital moment with the same camera and music dropped to silence."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yato's weapon chant in the cold open",
+    "payoff": "Ends the episode as a joke chant for the portable shrines."
+   },
+   {
+    "setup": "The runaway weapon in the first minutes",
+    "payoff": "He needs a replacement at the climax, which motivates the next episode."
+   },
+   {
+    "setup": "The cat that the girl and Yato are both searching for",
+    "payoff": "The cat leads straight to the creature that attacks."
+   },
+   {
+    "setup": "The girl's sudden sleepiness",
+    "payoff": "Revealed as her soul slipping out of her body."
+   }
+  ],
+  "sound_and_music_notes": "The OP follows a 3-minute cold open; the c-part gag after the ending song is a short joke with a hard cut to the preview.",
+  "timing": {
+   "first_dialogue_s": 1.2,
+   "song_gaps": [
+    {
+     "start_s": 202.2,
+     "length_s": 95.4
+    },
+    {
+     "start_s": 1345.0,
+     "length_s": 93.5
+    }
+   ],
+   "last_dialogue_s": 1452.5,
+   "n_lines": 372,
+   "lines_per_min": 17.7,
+   "longest_silence_s": 21.2,
+   "scene_count_est": 15,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "A 3-minute cold open can finish a mini-story (setup, fight, rejection), so the opening song starts after the first laugh.",
+   "Make the want visible as an object the hero plans (a portable shrine and a chant) so it can be a gag and a goal.",
+   "Show the rule as an odd effect first (a body slipping) and label it one line later."
+  ]
+ },
+ {
+  "series": "Noragami",
+  "episode": 2,
+  "title": "Snow-like",
+  "year": 2014,
+  "genre_tags": [
+   "urban fantasy",
+   "action",
+   "drama",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNoragami%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Noragami_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 31,
+    "what_it_does": "The girl's narration says she has not been the same since meeting a god, and a tiny trick shows she can still touch things out of body. It is a thirty-second recap that frames the whole week."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Hiyori falls asleep in class, so the audience sees her body keeps slipping out.",
+    "A weather forecast of snow reminds her of the creature's call, therefore she goes to find Yato.",
+    "She demands that Yato fix her, but he stalls and she loses her body in public, so the problem becomes embarrassing.",
+    "Yato takes a new job that smells like a cleaning job, so the comic work turns into a real case.",
+    "Yato finds a stray spirit who has no place to belong, so the case becomes a recruitment."
+   ],
+   "midpoint_turn": "The 'job' turns out to be a boy-spirit who carries a contagious stain, so the cleaning-job comedy becomes a rescue.",
+   "b_part": [
+    "Yato says the boy has a blight that spreads and eats people, so the stakes rise.",
+    "He names the spirit Yukine and gives him a body as a weapon, so a person becomes a tool.",
+    "Yukine is turned into a blade and Yato cuts away the blight, so the monster dies while the boy is hurt.",
+    "The blade turns back into a boy and he is confused and cold, so the episode ends with a small human gesture."
+   ],
+   "climax": "Yato names the spirit, turns him into a blade, and cleanses the blight in one stroke.",
+   "ending": "The blade turns into a boy who is bewildered at his new master, and Yato introduces himself as the boss.",
+   "c_part": "After the song, a short comic scene: Yato offers Hiyori a scarf and she refuses politely, then the preview card.",
+   "next_hook": "The title of the next episode, 'Bidden Calamity', hints that a servant's loyalty will be tested."
+  },
+  "protagonist": {
+   "who": "Yato, with Hiyori as viewpoint",
+   "want": "To get a servant weapon and to gain worshippers; Hiyori wants her body fixed.",
+   "obstacle": "He is irresponsible and the blight is spreading.",
+   "how_the_want_is_shown": "Yato bargains with a spirit, acts out the naming ritual with a fixed gesture, and Hiyori chases him through the street."
+  },
+  "world_rule_exposition": "Rules are told by Yato in the middle of a chore: phantoms exist around everyone, only the young and the dead see them, naming is how a god gets a weapon; the naming ritual is performed on screen as the example.",
+  "tone": {
+   "comedy_devices": [
+    "a god who needs the heroine to bail him out",
+    "toilet-paper cleaning tips",
+    "deadbeat jokes between a girl and her mother's warnings"
+   ],
+   "dark_or_horror_devices": [
+    "an invisible stain that eats people",
+    "a boy with no place to go",
+    "blade-body transformation"
+   ],
+   "shift_technique": "The last comic scene before the hard part is a mild domestic joke, then a fast tone cut when the stain is first touched."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The recurring tail-like mark on Hiyori",
+    "payoff": "Yato says it is a life-line and not a tail."
+   },
+   {
+    "setup": "Yato's lack of a servant",
+    "payoff": "He gains Yukine as a Regalia."
+   },
+   {
+    "setup": "The snow forecast",
+    "payoff": "The scarf joke in the c-part."
+   },
+   {
+    "setup": "Yato's habit of avoiding her question about her body",
+    "payoff": "He finally brings her body back within the episode."
+   }
+  ],
+  "sound_and_music_notes": "The naming ritual is scored with a chant and then near silence.",
+  "timing": {
+   "first_dialogue_s": 1.9,
+   "song_gaps": [
+    {
+     "start_s": 30.8,
+     "length_s": 106.3
+    },
+    {
+     "start_s": 1340.4,
+     "length_s": 99.7
+    }
+   ],
+   "last_dialogue_s": 1451.9,
+   "n_lines": 349,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 25.4,
+   "scene_count_est": 18,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Open with a 30-second narrated recap and then straight into the title, so the second episode does not repeat the first.",
+   "Show a ritual on screen once with a fixed gesture so later episodes can shorten it.",
+   "Place the comic subplot's cleanup and the emotional rescue in the same set so the shift is a camera move."
+  ]
+ },
+ {
+  "series": "Noragami",
+  "episode": 3,
+  "title": "Bidden Calamity",
+  "year": 2014,
+  "genre_tags": [
+   "urban fantasy",
+   "action",
+   "drama",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FNoragami%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Noragami_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "Yato and Yukine bicker in a clothing shop, a gag about a servant's dignity, then the boy admits he still feels everything though he is dead. It frames the whole episode: a ghost child and a god."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yato feeds Yukine cheap lunch and lectures him on a servant's duty, so the boy resents him.",
+    "They visit a restaurant and Yato tests Yukine's ability to notice people, so the rule that gods blend into the background is shown with waitresses.",
+    "Hiyori meets them and explains her body problem, so the comic group is complete.",
+    "A god of learning, who guesses at once, asks Yato to deal with phantoms, therefore the job is on exam season.",
+    "A former servant of Yato's appears, so the audience sees what it costs to follow him."
+   ],
+   "midpoint_turn": "The old servant tells Hiyori that two people have already killed themselves at the site, so the comic job becomes a rescue of strangers.",
+   "b_part": [
+    "Yato says that souls willing to end their lives cannot be saved, so Hiyori is angry.",
+    "On a train platform a phantom whispers a pull toward the tracks, therefore the group sees a girl nearly walk in.",
+    "Yato fights while the phantom keeps whispering one word, so Yukine must keep hold of himself through the noise.",
+    "Yato reaches the girl in time and says he will not let anyone die in front of these two, so his earlier line is contradicted."
+   ],
+   "climax": "Yato destroys the phantom as the girl stands at the platform's edge, and shards injure Hiyori's eye.",
+   "ending": "Yato, now calm, stays by Hiyori while a stranger gives her a warm cloth, so the episode ends on care.",
+   "c_part": "After the song, a gag scene of a butter-versus-margarine riddle for Yukine and a joke preview.",
+   "next_hook": "A next-episode card promises Yukine's happiness and the god's obnoxiousness."
+  },
+  "protagonist": {
+   "who": "Yato, with Yukine and Hiyori",
+   "want": "To keep his servant and to help the human girl keep her body.",
+   "obstacle": "His old servants left him, his own words say suicidal people cannot be saved, and Yukine resents him.",
+   "how_the_want_is_shown": "He feeds Yukine, shields Hiyori, acts for strangers who want to die, and contradicts his own cold line."
+  },
+  "world_rule_exposition": "The rule that gods blend in is taught by a quick quiz on waitresses; the rule about a servant's role is taught by an argument at a table; the rule about suicidal victims is a character's cold claim that the plot then breaks.",
+  "tone": {
+   "comedy_devices": [
+    "food sulks",
+    "comic quiz about waitresses",
+    "lunch for a weapon",
+    "a margarine riddle"
+   ],
+   "dark_or_horror_devices": [
+    "a phantom drawing people to a platform",
+    "two earlier deaths",
+    "a girl at the platform edge",
+    "a repeating whisper"
+   ],
+   "shift_technique": "Holds a comic restaurant scene on a single lighthearted game, then a sudden unnerving station sequence with repeated whispered word as the sound bridge."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yato's remark that suicidal people cannot be saved",
+    "payoff": "He saves one, contradicting himself."
+   },
+   {
+    "setup": "The waitress quiz",
+    "payoff": "The group disappears into the background at the station until they step out."
+   },
+   {
+    "setup": "Yukine's resentment",
+    "payoff": "He holds the blade through the climax and the booth-side resentment softens."
+   },
+   {
+    "setup": "Hiyori's sleepy body",
+    "payoff": "Her eye injury and the end tenderness."
+   }
+  ],
+  "sound_and_music_notes": "A repeated whispered word becomes a musical motif through the station scene; the platform announcement is used as a running sound cue.",
+  "timing": {
+   "first_dialogue_s": 1.1,
+   "song_gaps": [
+    {
+     "start_s": 34.9,
+     "length_s": 90.8
+    },
+    {
+     "start_s": 1320.8,
+     "length_s": 117.9
+    }
+   ],
+   "last_dialogue_s": 1452.0,
+   "n_lines": 362,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 28.3,
+   "scene_count_est": 17,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Let a villain's single repeated word act as a sound motif that the hero must talk over.",
+   "Teach the 'invisible' rule by a quiz the audience fails along with the heroine.",
+   "Have the hero contradict his own cold line at the climax as the proof of character."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 1,
+  "title": "Ryomen Sukuna",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "action",
+   "supernatural school"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "Not checked in the source. Reading of the synopsis: the story opens on the hero's athletic gifts and his friends, so the audience meets a normal boy before the curse world."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Yuji is a freakishly strong high schooler who joins the Occult Research Club for fun, so the show begins with a comic misfit.",
+    "His dying grandfather tells him to help people, so the hero's goal is set as a promise, not a power.",
+    "A sorcerer arrives at the school to retrieve a cursed finger, so the audience is shown the curse world through an outsider.",
+    "The sorcerer tracks the object to the club, so Yuji's friends are in danger."
+   ],
+   "midpoint_turn": "Curses attack the club and a friend is caught, so the grandfather's rule must be used right away.",
+   "b_part": [
+    "Megumi fights the curses and Yuji joins him because he can see them, so the hero's talent is shown by action.",
+    "Yuji's friends are about to die, so he eats the cursed finger.",
+    "He becomes the host of the strongest curse, so the audience expects a loss of self.",
+    "Yuji takes back control from inside, so Megumi sees a host who can resist."
+   ],
+   "climax": "Yuji swallows the finger to save his friends and then overrides the curse that takes his body.",
+   "ending": "Megumi decides the boy is too dangerous to live and prepares to execute him, so the hero's victory is paired with a death sentence.",
+   "c_part": null,
+   "next_hook": "The execution is about to begin, and the next episode must free him."
+  },
+  "protagonist": {
+   "who": "Yuji Itadori, a kind boy with athletic gifts",
+   "want": "To keep a promise to his grandfather and to save people, even strangers.",
+   "obstacle": "He has no training, a curse that wants his body, and a sorcerer who sees him as a threat.",
+   "how_the_want_is_shown": "He runs into danger without hesitation and eats a cursed finger rather than see friends die."
+  },
+  "world_rule_exposition": "The synopsis shows the rule being taught by a trained sorcerer who is on a mission; the hero asks the audience's questions while the plot runs. (Not verified in dialogue.)",
+  "tone": {
+   "comedy_devices": [
+    "the occult club as a slacker hangout",
+    "hero's athletic absurdity"
+   ],
+   "dark_or_horror_devices": [
+    "cursed finger",
+    "host of an ancient curse",
+    "friends at risk"
+   ],
+   "shift_technique": "Begins in everyday school comedy, then uses a mundane object (a finger in a box) as the dark intrusion."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The grandfather's request to help people",
+    "payoff": "Yuji eats the finger to help his friends."
+   },
+   {
+    "setup": "Yuji's unusual strength in the first scenes",
+    "payoff": "It gives him the body that survives the curse."
+   },
+   {
+    "setup": "The Occult Club as a joke",
+    "payoff": "It becomes the target of the curse and the place where the hero joins the sorcerers."
+   },
+   {
+    "setup": "Megumi sent to retrieve an object",
+    "payoff": "He must decide to kill its new host."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open a pilot with the hero's promise to a dying elder, then pay it off in the first fight.",
+   "Let the hero break the rule of the world (eating the cursed object) at the end of act two for a cliffhanger.",
+   "Pair the victory with a death sentence so the next episode starts hot."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 2,
+  "title": "For Myself",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "action",
+   "supernatural school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FJujutsu+Kaisen%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 362,
+    "what_it_does": "A six-minute continuation of the last cliffhanger: the execution threat, a quick rescue, a fight with the host curse, and the teacher's arrival. It has two jokes in it, so the cold open is also the first act."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Megumi prepares to execute Yuji, but a teacher shows up and stops him, so the plot slides from threat to comedy.",
+    "The teacher buys a regional sweet and hands it over mid-crisis, so the audience learns he is a carefree powerhouse.",
+    "The teacher knocks out the cursed host with ease, so the power scale is stated by a casual act.",
+    "He tells Yuji the rule of the cursed fingers, so the choice is laid out (twenty fingers; eat them all).",
+    "The title card arrives at the hospital, so the second part moves to the human cost."
+   ],
+   "midpoint_turn": "After the song and title card, a hospital scene shows an injured friend and the human cost, so the tone moves from spectacle to grief.",
+   "b_part": [
+    "Yuji visits the hospital, so he sees the friend he tried to save and hears that death by curse is common.",
+    "The teacher offers him a path: eat all the fingers to destroy the curse, and die with it, so the stakes are placed on the hero's life.",
+    "Yuji eats a second finger in a gross comic moment, so the plan is acted out and not only stated.",
+    "The principal interviews him with a doll test, so the hero must say why he wants to fight.",
+    "Yuji answers about his grandfather's wish and the right to a good death, so the principal accepts him."
+   ],
+   "climax": "Yuji answers the principal's question about why he wants to live and fight, and the answer wins his entry.",
+   "ending": "Yuji is given a dorm room and the group tour begins, with the teacher announcing he is the third first-year.",
+   "c_part": "After the song, a preview of the next episode, with a clip of a new female student.",
+   "next_hook": "Episode 3 introduces the third first-year, a woman who announces herself loudly."
+  },
+  "protagonist": {
+   "who": "Yuji Itadori",
+   "want": "To live long enough to give people good deaths, and to keep a promise.",
+   "obstacle": "Sukuna lives in his body and the higher-ups want him dead.",
+   "how_the_want_is_shown": "He eats a second finger in front of the sorcerers and answers the principal's question about his reasons."
+  },
+  "world_rule_exposition": "One teacher explains in comic fashion, with jokes in the middle of the fact (twenty fingers, six held), then repeats the rule with a gross demonstration; the principal's interview then restates the stakes as a moral question.",
+  "tone": {
+   "comedy_devices": [
+    "a local sweet in the middle of a crisis",
+    "the teacher's offhand cheerfulness",
+    "a doll test with a comic twist",
+    "eating the finger is gross and funny"
+   ],
+   "dark_or_horror_devices": [
+    "a friend in a coma",
+    "an execution order",
+    "the host's voice in Yuji's mouth"
+   ],
+   "shift_technique": "Keeps a teacher's carefree voice over dark facts, then drops the jokes entirely for the hospital scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The sweet the teacher gives to Megumi",
+    "payoff": "Becomes a running joke across the dorm tour."
+   },
+   {
+    "setup": "Yuji's grandfather's wish",
+    "payoff": "It is his answer to the principal."
+   },
+   {
+    "setup": "Sukuna's voice popping up in Yuji's mouth",
+    "payoff": "Used at the end as a comic interruption."
+   },
+   {
+    "setup": "Twenty fingers, six held",
+    "payoff": "Yuji eats a second finger as proof of the plan."
+   }
+  ],
+  "sound_and_music_notes": "The opening song comes only at about six minutes, after the action stretch; the episode title card appears after it at the hospital scene.",
+  "timing": {
+   "first_dialogue_s": 1.7,
+   "song_gaps": [
+    {
+     "start_s": 362.0,
+     "length_s": 72.9
+    },
+    {
+     "start_s": 1333.8,
+     "length_s": 98.2
+    }
+   ],
+   "last_dialogue_s": 1434.9,
+   "n_lines": 365,
+   "lines_per_min": 17.4,
+   "longest_silence_s": 21.1,
+   "scene_count_est": 13,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Delay the opening song until the cliffhanger is resolved, so the first act has no tonal break.",
+   "Have the strongest character be casual, so the audience reads the danger through his jokes.",
+   "Give the hero an interview scene with a moral question to define his stakes."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 3,
+  "title": "Girl of Steel",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "action",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FJujutsu+Kaisen%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_1?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 191,
+    "what_it_does": "Continues the end of ep 2: the principal passes Yuji, the dorm tour, and meeting Megumi again, then the new student introduces herself loudly. It ends on a comic intro just before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Yuji settles into the school and meets the third first-year, so the team is formed in a comedy scene.",
+    "The three first-years are sent on a training job at an abandoned building, so the school becomes the mission.",
+    "The teacher explains that curses grow by place and crowd, so the city is framed as the harder case.",
+    "The new girl enters and finds a curse holding a child, so the lesson meets a real test.",
+    "She gives up to save the child, so her pride is tested."
+   ],
+   "midpoint_turn": "Yuji intervenes to give her an opening while she surrenders, so the team works for the first time.",
+   "b_part": [
+    "Nobara finishes the curse with her straw-doll technique, so the girl who said she is strong proves it.",
+    "A flashback explains her reason for leaving the country, so a personal motive is shown.",
+    "The trio goes out to eat, and the teacher forgets the coin-locker errand, so the comic tone returns.",
+    "A new mission at a detention center appears, so a dark hook ends the story."
+   ],
+   "climax": "Nobara frees the child by using her own blow, with a reason that comes from a past friendship.",
+   "ending": "Three first-years are dispatched to an emergency, and a voice adds that one died.",
+   "c_part": "After the song, a short comic piece with a rock-paper-scissors vote for lunch.",
+   "next_hook": "A dispatch to a detention center with a cursed womb; a narrator says one will die."
+  },
+  "protagonist": {
+   "who": "Nobara Kugisaki, a loud new first-year",
+   "want": "To prove she belongs in Tokyo and is better than the country she left.",
+   "obstacle": "She is untested, the curse holds a child, and the boys see her as a loud newcomer.",
+   "how_the_want_is_shown": "She announces herself, fights with a hammer and nails, and surrenders her pride to save a child."
+  },
+  "world_rule_exposition": "The teacher gives a short lecture on why Tokyo has stronger curses and graves attract them, while walking; Yuji asks the questions, so exposition is a conversation on the move.",
+  "tone": {
+   "comedy_devices": [
+    "the newcomer's introduction",
+    "the heroes' bickering over a lunch vote",
+    "Yuji's naivety",
+    "the teacher's blindfold gags"
+   ],
+   "dark_or_horror_devices": [
+    "a curse using a child hostage",
+    "a flashback of a friend driven out by neighbors",
+    "a closing line that someone dies"
+   ],
+   "shift_technique": "Ends the day on a comic lunch vote, then adds a grave narration line over a still shot so the audience is jolted from the joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Nobara's straw-doll tools are shown in the introduction",
+    "payoff": "She uses them to defeat the curse."
+   },
+   {
+    "setup": "The teacher said a test of Nobara",
+    "payoff": "She passes after surrender and a second chance."
+   },
+   {
+    "setup": "The flashback friend's promise of a bakery",
+    "payoff": "Nobara says she will go to Tokyo and meet her."
+   },
+   {
+    "setup": "The coin-locker errand",
+    "payoff": "It becomes the comic coda before the grave line."
+   }
+  ],
+  "sound_and_music_notes": "Cold open of three minutes, opening song, then a title card at about 4:40; c-part is a short comedy interlude after the ending song.",
+  "timing": {
+   "first_dialogue_s": 0.6,
+   "song_gaps": [
+    {
+     "start_s": 190.8,
+     "length_s": 91.5
+    },
+    {
+     "start_s": 1275.0,
+     "length_s": 90.0
+    }
+   ],
+   "last_dialogue_s": 1437.0,
+   "n_lines": 362,
+   "lines_per_min": 17.3,
+   "longest_silence_s": 21.6,
+   "scene_count_est": 13,
+   "how_estimated": "1 + number of pauses of 8 s or more between subtitle lines outside song gaps (rough)"
+  },
+  "borrowable": [
+   "Introduce a new teammate by a loud entrance, then prove her by a test with a hostage.",
+   "Use a flashback to a small private promise to explain her will, not a long backstory.",
+   "End on a joke and a grave line together so the cliffhanger is cheap and strong."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 1,
+  "title": "From Beyond the Twilight",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural horror",
+   "anthology",
+   "revenge",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Hell_Girl_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory of the format: a short prologue about the midnight website and a victim at a desk. Not verified in the source."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Mayumi is blackmailed by a classroom boss named Aya, so she has no safe place.",
+    "Aya frames her for stealing class money, so the pressure goes up.",
+    "Aya forces her into shameful acts, so Mayumi starts to look for a way out.",
+    "She overhears a rumor about a midnight site that sends your enemy to hell, so a door opens."
+   ],
+   "midpoint_turn": "Mayumi visits the site at midnight and learns that the price is her own soul, so the revenge option becomes a moral trap.",
+   "b_part": [
+    "She hesitates because of the price, so the audience is shown how bad the bullying has to be.",
+    "Aya's abuse worsens, so the price starts to look small.",
+    "In desperation she sends Aya to hell, so the hell girl's service is shown for the first time.",
+    "Aya disappears and the school is calm, so Mayumi appears to have won."
+   ],
+   "climax": "Mayumi chooses to send the bully to hell, accepting damnation for later.",
+   "ending": "She lives a peaceful life while a mark on her chest shows she will go to hell when she dies, so the victory is a cost.",
+   "c_part": null,
+   "next_hook": "Each new episode will bring a new victim to the same site."
+  },
+  "protagonist": {
+   "who": "Mayumi Hashimoto, a bullied junior high student",
+   "want": "To be free of the bully.",
+   "obstacle": "The bully's power over her and the price of the service.",
+   "how_the_want_is_shown": "She goes to a midnight site, then accepts the price."
+  },
+  "world_rule_exposition": "The rule (midnight, a name, a price of your own soul) appears as the plot: the girl follows it step by step, so the audience learns by watching the hero use the rule once.",
+  "tone": {
+   "comedy_devices": [],
+   "dark_or_horror_devices": [
+    "bullying",
+    "framing for theft",
+    "a midnight website",
+    "a mark on the chest"
+   ],
+   "shift_technique": "The episode is nearly all one dark register; the horror comes from the cost, not from a jump."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The rumor of a midnight site",
+    "payoff": "Mayumi uses it."
+   },
+   {
+    "setup": "The price of her soul",
+    "payoff": "The mark on her chest at the end."
+   },
+   {
+    "setup": "The bully's power over her",
+    "payoff": "Aya is sent to hell."
+   },
+   {
+    "setup": "Mayumi's hesitation",
+    "payoff": "Her final choice is a moral cost, not a triumph."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "A pilot can teach a world rule by one victim using it once, with the price made clear before she pays.",
+   "End with a mark or a cost, not a victory, so the audience feels the price.",
+   "Use the same fixed ritual every week so the story can start in the middle."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 2,
+  "title": "The Possessed Girl",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural horror",
+   "anthology",
+   "stalker thriller",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Hell_Girl_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory of the format: a victim in a dark room and the website; not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Ryoko has been stalked for a year, so the audience meets her at a low point.",
+    "Her family hires an investigator, so the audience hopes that help has arrived.",
+    "The investigator is the stalker, so the help is the threat."
+   ],
+   "midpoint_turn": "The hell girl gives Ryoko a doll with a red thread, so the revenge option is physical: pull the thread to seal the deal.",
+   "b_part": [
+    "The stalker uses his role to get close to the family, so the audience dreads each visit.",
+    "He kidnaps her and attacks her father, so the threat becomes violence.",
+    "Ryoko is cornered and holds the doll, so she must decide.",
+    "She pulls the thread and sends him to hell in self-defense, so the rule is applied."
+   ],
+   "climax": "Ryoko pulls the red thread while the stalker attacks her family.",
+   "ending": "The stalker is gone, and the girl keeps her new cost: a place in hell after death.",
+   "c_part": null,
+   "next_hook": "Another victim in the next episode."
+  },
+  "protagonist": {
+   "who": "Ryoko Takamura, a stalking victim",
+   "want": "To be safe.",
+   "obstacle": "The man who hurts her is the one her family trusts.",
+   "how_the_want_is_shown": "She endures, then takes a doll, then pulls the thread."
+  },
+  "world_rule_exposition": "The doll with the red thread shows the rule as an object: pull it, and the contract is sealed; the audience learns the mechanics through the prop.",
+  "tone": {
+   "comedy_devices": [],
+   "dark_or_horror_devices": [
+    "stalker disguised as help",
+    "kidnapping",
+    "a doll with a thread"
+   ],
+   "shift_technique": "Turns trust into dread by revealing the helper as the villain."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The investigator's friendly help",
+    "payoff": "He is the stalker."
+   },
+   {
+    "setup": "The doll and the red thread",
+    "payoff": "She pulls it."
+   },
+   {
+    "setup": "A year of stalking",
+    "payoff": "He is sent to hell."
+   },
+   {
+    "setup": "Her father is attacked",
+    "payoff": "It forces her choice."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Hide the villain in the role of the helper and reveal him early so the rest is dread, not mystery.",
+   "Give the world's rule a physical object the hero can hold and the audience can see.",
+   "Let the climax be one small gesture, such as a thread pull."
+  ]
+ },
+ {
+  "series": "Hell Girl",
+  "episode": 3,
+  "title": "The Tarnished Mound",
+  "year": 2005,
+  "genre_tags": [
+   "supernatural horror",
+   "anthology",
+   "school sports",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Hell_Girl_episodes?action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory of the format: a short prologue before the baseball story; not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Daisuke's friend Shinichi is bullied by the team's star pitcher, so the audience knows the setting by the second scene.",
+    "The bully injures Shinichi badly, so the friend dies.",
+    "Daisuke is framed for the death, so he loses his town.",
+    "The town turns on him, so he reaches for the last resort."
+   ],
+   "midpoint_turn": "Daisuke finds the Hell Link, so the story moves from injustice to revenge.",
+   "b_part": [
+    "Daisuke gives the pitcher a chance to confess, so the audience sees that the hero is not simply cruel.",
+    "The pitcher laughs at him, so the choice is made for him.",
+    "Daisuke sends him to hell, so the friend's death is avenged.",
+    "He moves to another town knowing his soul belongs to hell, so the cost is carried forward."
+   ],
+   "climax": "The pitcher laughs off the chance to confess and Daisuke sends him to hell.",
+   "ending": "Daisuke starts over in a new town, marked by his deal.",
+   "c_part": null,
+   "next_hook": "Another client in the next episode: a veterinarian's case."
+  },
+  "protagonist": {
+   "who": "Daisuke Iwashita, a high school player",
+   "want": "Justice for his dead friend and his own name cleared.",
+   "obstacle": "The pitcher is popular and the town believes him.",
+   "how_the_want_is_shown": "He gives the bully one chance to confess before he acts."
+  },
+  "world_rule_exposition": "By now the rule is assumed; the episode spends its time on the victim's story and shows the rule only through the choice.",
+  "tone": {
+   "comedy_devices": [],
+   "dark_or_horror_devices": [
+    "a friend's death",
+    "a false accusation",
+    "a town turned against the hero"
+   ],
+   "shift_technique": "Holds a sports-story warmth, then removes it with a death, so the horror is social before it is supernatural."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The pitcher's bullying",
+    "payoff": "It ends with Shinichi's death."
+   },
+   {
+    "setup": "The offered chance to confess",
+    "payoff": "The pitcher laughs at it."
+   },
+   {
+    "setup": "The town's accusation",
+    "payoff": "Daisuke has to move away."
+   },
+   {
+    "setup": "The Hell Link",
+    "payoff": "He uses it as the last choice."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Give the hero a last chance to forgive the villain so the revenge reads as earned.",
+   "Build the story in a normal setting (a team) so the supernatural arrives as a last resort.",
+   "Let the ending show the cost carried into a new place."
+  ]
+ }
+]

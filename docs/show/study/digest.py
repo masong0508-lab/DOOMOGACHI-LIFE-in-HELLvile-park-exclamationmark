@@ -23,18 +23,31 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 CARDS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "cards")
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "show", "build", "anime_study", "digest")
 
-# the series closest to this show (cute or comic surface over horror, death or a secret; small-town
-# ensembles with a rule nobody says aloud). Matched on the series name, lower case, as a substring.
+# The comps: series near this show. Matched on the series name, lower case, as a substring.
+# COMPS (broad) flags a card in the counts: a cute, comic or everyday surface over horror, death or a
+# secret; a small community with a rule nobody says aloud; a cute creature or invader in a town; dark or
+# supernatural comedy.
 COMPS = [
-    "dorohedoro", "zombie land saga", "dandadan", "chainsaw man", "paranoia agent", "mob psycho",
-    "soul eater", "wonder egg", "shadows house", "hanako", "girls' last tour", "kemono friends",
-    "made in abyss", "madoka", "higurashi", "school-live", "gakkou gurashi", "happy sugar life",
-    "magical girl raising", "promised neverland", "humanity has declined", "sayonara zetsubou",
-    "welcome to the n.h.k", "kyousougiga", "mononoke", "gegege", "hell girl", "xxxholic",
-    "natsume", "mushishi", "odd taxi", "sonny boy", "kaiba", "tatami galaxy", "summer time rendering",
-    "summertime render", "another", "shiki", "from the new world", "erased", "dennou coil",
-    "serial experiments", "haibane", "angel's egg", "land of the lustrous", "to your eternity",
-    "puella", "yuki yuna", "selector", "id: invaded", "boogiepop", "ghost stories", "gakkou no kaidan",
+    "madoka", "school-live", "gakkou gurashi", "higurashi", "made in abyss", "zombie land saga",
+    "dorohedoro", "dandadan", "chainsaw man", "paranoia agent", "mob psycho", "soul eater", "wonder egg",
+    "shadows house", "hanako", "girls' last tour", "kemono friends", "promised neverland",
+    "summer time rendering", "odd taxi", "kyousougiga", "natsume", "mushishi", "xxxholic", "mononoke",
+    "hell girl", "gegege", "yo-kai watch", "from the new world", "erased", "another", "shiki",
+    "dennou coil", "haibane", "ghost stories", "hell teacher", "dusk maiden", "ghost hunt",
+    "dropkick", "mieruko", "iruma", "demon girl next door", "princess tutu", "penguindrum",
+    "sarazanmai", "angel beats", "death parade", "magical girl raising", "yuki yuna",
+    "humanity has declined", "sayonara zetsubou", "welcome to the n.h.k", "arakawa under the bridge",
+    "land of the lustrous", "to your eternity", "kaiba", "sonny boy", "squid girl", "sgt. frog",
+    "onegai my melody", "kirby", "tamagotchi", "hozuki", "devil is a part-timer", "panty & stocking",
+    "gabriel dropout", "beelzebub", "nyaruko", "is this a zombie", "beastars", "flying witch",
+]
+# COMPS_DEEP: the two dozen closest, whose full cards go to the comps lens for close reading.
+COMPS_DEEP = [
+    "madoka", "school-live", "higurashi", "made in abyss", "zombie land saga", "dorohedoro",
+    "kemono friends", "shadows house", "hanako", "wonder egg", "promised neverland",
+    "summer time rendering", "another", "shiki", "from the new world", "dropkick", "mieruko",
+    "princess tutu", "squid girl", "onegai my melody", "kirby", "tamagotchi", "gegege", "hell teacher",
+    "humanity has declined",
 ]
 
 
@@ -277,15 +290,14 @@ def main():
     sizes["lens_techniques.jsonl"] = dump("lens_techniques.jsonl", [
         dict(head(c), borrowable=c.get("borrowable")) for c in cards])
     comp = [c for c in cards if any(k in c["series"].lower() for k in COMPS)]
-    for c in comp:
-        c2 = {k: v for k, v in c.items() if k not in ("sources", "_group")}
-        c.update(_slim=c2)
-    sizes["lens_comps.jsonl"] = dump("lens_comps.jsonl", [c["_slim"] for c in comp])
+    deep = [c for c in cards if any(k in c["series"].lower() for k in COMPS_DEEP)]
+    sizes["lens_comps.jsonl"] = dump("lens_comps.jsonl", [{k: v for k, v in c.items() if k not in ("sources", "_group")} for c in deep])
     stats["comps_series"] = sorted({c["series"] for c in comp})
+    stats["comps_deep_series"] = sorted({c["series"] for c in deep})
     stats["extract_bytes"] = sizes
     json.dump(stats, open(os.path.join(OUT, "stats.json"), "w"), indent=1)
     print(f"{len(cards)} cards, {len(series)} series, confidence {dict(conf)}, timed {len(timed)}")
-    print("comps:", len(stats["comps_series"]), "series,", len(comp), "cards")
+    print("comps:", len(stats["comps_series"]), "series,", len(comp), "cards; deep:", len(stats["comps_deep_series"]), "series,", len(deep), "cards")
     for k, v in sizes.items():
         print(f"  {k:26s} {v / 1024:7.0f} KB")
     if bad:

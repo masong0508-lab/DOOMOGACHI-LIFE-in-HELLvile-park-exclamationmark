@@ -1,0 +1,1331 @@
+[
+ {
+  "series": "Is This a Zombie?",
+  "episode": 1,
+  "title": "Yes, I'm a Magical Girl.",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action comedy",
+   "magical-girl parody",
+   "undead"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kore%20wa%20Zombie%20Desuka/%5BDoki%5D%20Kore%20wa%20Zombie%20Desu%20ka%2001-12%20%28TV%29.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Is_This_a_Zombie%3F_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.7,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 150,
+    "what_it_does": "Calm weather-report voice-over and school-day narration promise that nothing will ever change, then a stranger and a truck hit the hero and the reveal that he is a zombie lands in the first two and a half minutes."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ayumu, already dead and revived, serves his silent necromancer housemate Eu dinner; therefore the audience learns the premise through a domestic routine, not a lecture.",
+    "A school friend warns him about a serial killer in the neighbourhood, but that is the very person Ayumu secretly hunts every night, therefore the personal stake (his own murder) is on the table before any monster.",
+    "Ayumu walks to his favourite graveyard to feel at ease, but a chainsaw-wielding magical girl, Haruna, is fighting a giant bear monster there and cuts straight through him.",
+    "He survives because he is a zombie, but when she tries to wipe his memory his body drinks her magic, therefore her costume vanishes and she loses her powers.",
+    "Without powers she cannot go home, therefore she moves into his house and a third girl is now hidden from his school life."
+   ],
+   "midpoint_turn": "Around the 14 min mark a second monster (a lobster-like creature) turns up hunting the magic inside Ayumu, therefore the comic house-guest story becomes a fight he cannot avoid.",
+   "b_part": [
+    "The creature comes on to Ayumu, and the powerless Haruna is no help, therefore Ayumu has to fight with zombie strength alone.",
+    "He explains that zombies ignore the body's normal limit and pushes his muscles to 120 percent, but this breaks his own arm, therefore brute force is shown to be a dead end.",
+    "Haruna points out that he stole her magic, therefore he can transform into a magical girl himself, and he refuses because it would mean a girl's outfit.",
+    "He transforms anyway because nothing else works, therefore the monster is beaten with a comic version of her kick.",
+    "A classmate sees him in costume, therefore his private secret becomes a public humiliation."
+   ],
+   "climax": "Ayumu in a magical-girl costume defeats the monster; the climax is also the point of greatest embarrassment, with the classmate's face in the crowd.",
+   "ending": "Ayumu repeats his opening narration in reverse: the peaceful days were a lie, he is a zombie and now also a magical girl, delivered as a deadpan flat summary.",
+   "c_part": "A 15-second button after the ending song: the cast jokes about renaming Ayumu's undead status to something more insulting, then offers to make him a second magical girl.",
+   "next_hook": "None told as a cliff; the unsolved serial killer and Eu's silence are left open as background questions, and the button gag stands in for a hook."
+  },
+  "protagonist": {
+   "who": "Ayumu Aikawa, a high-school boy who was killed and revived as a zombie.",
+   "want": "To find and confront the person who killed him, while keeping his strange household secret from school.",
+   "obstacle": "Monsters keep arriving, his housemates are powerless or silent, and a classmate and friend must not find out.",
+   "how_the_want_is_shown": "He patrols the city and graveyard every night, serves dinner to the necromancer who saved him, and lies to friends about why he cannot go home with them."
+  },
+  "world_rule_exposition": "The rules are delivered by collision, not lecture: Haruna announces her monster class and how her grades depend on it while angry at the kill she lost; the zombie rule (no body limit, pain still felt, parts can be reattached) is shown when he is cut in half, then used as a weapon, then fails when his arm breaks.",
+  "tone": {
+   "comedy_devices": [
+    "Narration that confidently predicts calm and is contradicted by the next shot",
+    "Catchphrase attack announced then called out by the victim as not what it claims to be",
+    "Body-part slapstick that heals at once",
+    "Bureaucratic magical-girl naming (monster classes, attendance numbers) played deadpan",
+    "Embarrassment escalation: the secret is exposed to an onlooker at the peak of the fight"
+   ],
+   "dark_or_horror_devices": [
+    "A truck death in the cold open",
+    "A serial killer plot running in the news",
+    "The hero was murdered and is hunting the culprit",
+    "Dismemberment (played for laughs)"
+   ],
+   "shift_technique": "The bloody moments are cartoonish and always followed by a gag line from the same person, while the quiet Eu scenes and the serial-killer news are played straight with no joke, so the dark thread keeps its weight."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Weather report and narration promise endless peace",
+    "payoff": "The last narration lines say that peaceful days were a lie"
+   },
+   {
+    "setup": "Chanted transformation phrase fails when Haruna is powerless",
+    "payoff": "The same phrase succeeds with Ayumu, in a costume he did not want"
+   },
+   {
+    "setup": "Zombie ignores body limits (shown first as bragging)",
+    "payoff": "The arm breaks, proving the limit exists, so the transformation is needed"
+   },
+   {
+    "setup": "Serial killer news and Ayumu's nightly search",
+    "payoff": "Left open (not paid off in this episode)"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the transformation chant used twice with identical wording (a running audio gag) and an announced attack name repeated for the victim's complaint; a weather-report voice is the first sound of the episode. The ending song enters directly after a one-line gag.",
+  "timing": {
+   "first_dialogue_s": 11.2,
+   "song_gaps": [
+    {
+     "start_s": 150.0,
+     "length_s": 95.8
+    },
+    {
+     "start_s": 1374.8,
+     "length_s": 90.9
+    }
+   ],
+   "last_dialogue_s": 1484.2,
+   "n_lines": 345,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 21.9,
+   "scene_count_est": 26,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Put the premise-flip in the first 2 minutes by letting a calm voice-over claim the opposite of what the picture shows.",
+   "Run one ritual phrase twice, first failing then succeeding, so the payoff is a repeat of something the audience already knows.",
+   "Park a short gag after the ending song so the cast gets a last word about the premise."
+  ]
+ },
+ {
+  "series": "Is This a Zombie?",
+  "episode": 2,
+  "title": "No, It's a Vampire Ninja",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action comedy",
+   "magical-girl parody",
+   "undead"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kore%20wa%20Zombie%20Desuka/%5BDoki%5D%20Kore%20wa%20Zombie%20Desu%20ka%2001-12%20%28TV%29.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Is_This_a_Zombie%3F_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.8,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 68,
+    "what_it_does": "A 40-second recap in the hero's voice (murdered, met Eu, the magical-girl secret) before the song, so the new viewer is caught up with a gag, not a card."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song Ayumu says all damage was fixed with Haruna's memory magic and a week passed, therefore the episode begins in a settled domestic routine.",
+    "Haruna insists on cooking only fried eggs for his lunch, but classmates love it, therefore she gets a small win to protect.",
+    "At dinner a stranger appears sitting at the table: a vampire ninja, Seraphim, who has come for Eu and demands her help, therefore the calm household is invaded.",
+    "Eu refuses, so Seraphim decides to take Ayumu's place as servant and challenges him, therefore a duel is set.",
+    "Ayumu wins only because he cannot be killed, therefore Seraphim is defeated but, bound by her pride, moves in to stay near Eu."
+   ],
+   "midpoint_turn": "The duel ends and Seraphim moves in uninvited, therefore the story shifts from the new arrival to why Ayumu is Eu's servant.",
+   "b_part": [
+    "Seraphim demands Ayumu be a servant to her, so the household sorts out a new pecking order, therefore the audience gets a fresh comic group.",
+    "Seraphim notices that Eu keeps her heart closed, therefore Ayumu recalls the night they first met.",
+    "A long flashback shows his failed pickup line to Eu, then the night a killer stabbed him and Eu appeared and revived him, therefore the reason he serves her becomes clear.",
+    "Back in the present Haruna tells him to die in a squabble, and Eu slaps her for treating death lightly, therefore the silent Eu shows she values life."
+   ],
+   "climax": "Eu, who never speaks in the show's comic scenes, strikes Haruna for the careless line about dying, so the flashback pays off as a character beat.",
+   "ending": "Rain starts; the narrator reads it as the sky weeping for Eu; a flat line then breaks the mood just before the ending song.",
+   "c_part": "A 10-second ninja gag: Seraphim is teased about a Western name and the cast threatens to turn her into a vampire ninja, a button joke after the ending song.",
+   "next_hook": "No cliff; the serial killer in the flashback is the open thread."
+  },
+  "protagonist": {
+   "who": "Ayumu Aikawa, the zombie servant of a silent necromancer.",
+   "want": "For Eu to count him as more than a convenient servant, and to keep the house calm.",
+   "obstacle": "A rival servant who wants his job, a magical-girl houseguest with a temper, and Eu who never says what she feels.",
+   "how_the_want_is_shown": "He cooks for everyone, offers a title to the new arrival, and fights only to defend Eu's choices."
+  },
+  "world_rule_exposition": "A rival introduces her own rules (a village war, a family technique) in a deadpan self-introduction at the table, so the new world piece arrives through a comic list of hobbies rather than through the plot; the necromancer rule comes through the flashback after a character beat asks for it.",
+  "tone": {
+   "comedy_devices": [
+    "Intruder sits down at the dinner table without anyone noticing",
+    "A mini self-introduction that is the same line three times",
+    "Tsundere cooking gags",
+    "Master/servant negotiation with absurd demands (maid outfit, bath)",
+    "A mock-serious fight where the hero wins by being unkillable"
+   ],
+   "dark_or_horror_devices": [
+    "Flashback to the hero's murder in a house attacked by a serial killer",
+    "A death-themed slap scene",
+    "Sudden quiet on the hero's own death"
+   ],
+   "shift_technique": "The dark flashback is placed after a quiet low-comedy moment and starts with a failed pickup line, so the audience is already smiling when the murder begins; the return to the present is a slap, not a joke, then a deadpan line cuts the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Seraphim repeats one technique name as her speciality, hobby and goal",
+    "payoff": "It is the one move she keeps failing with in the duel and is named again as she is beaten"
+   },
+   {
+    "setup": "Haruna's fried-egg obsession",
+    "payoff": "It lands as the lunch box that wins the class, then the fight, then the slap"
+   },
+   {
+    "setup": "Eu closes her heart (Seraphim's line)",
+    "payoff": "The flashback shows how and why she saved him"
+   },
+   {
+    "setup": "Haruna says 'die' as a joke",
+    "payoff": "Eu slaps her; the careless joke becomes the character beat"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the vampire ninja's technique name used as the same line three times in a row and again in the duel. The rain moment before the song is flagged by the narrator, then undercut.",
+  "timing": {
+   "first_dialogue_s": 24.7,
+   "song_gaps": [
+    {
+     "start_s": 68.1,
+     "length_s": 103.0
+    },
+    {
+     "start_s": 1385.0,
+     "length_s": 91.1
+    }
+   ],
+   "last_dialogue_s": 1490.0,
+   "n_lines": 350,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 18.4,
+   "scene_count_est": 19,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Introduce a new character with a three-times-the-same-line self-introduction, then pay it off in the first fight.",
+   "Place the hero's origin flashback after the new arrival's demand, so the backstory is the answer to a question the group just raised.",
+   "Break an earnest moment with one deadpan line, then cut to the song."
+  ]
+ },
+ {
+  "series": "Is This a Zombie?",
+  "episode": 3,
+  "title": "Yes, Hair in Pigtails",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action comedy",
+   "school comedy",
+   "undead"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Kore%20wa%20Zombie%20Desuka/%5BDoki%5D%20Kore%20wa%20Zombie%20Desu%20ka%2001-12%20%28TV%29.rar",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Is_This_a_Zombie%3F_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.6,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 115,
+    "what_it_does": "A fast pudding monster fight: the heroine transforms, Ayumu's kick is mocked, and the monster turns out to be a dessert nobody can eat, then a morning narration restates that he is a magical girl too."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Breakfast shows the house's rules: the girls bicker over the last pudding while Ayumu leaves for school under an umbrella, therefore the hidden-household problem is set up in the first scene.",
+    "His friend Orito offers a pair of free tickets and says everyone else refused, therefore Ayumu agrees to go bowling.",
+    "Meanwhile the three girls at his house spend the day on games and hear that he is out, therefore they turn up at the same bowling alley.",
+    "Orito sees them greet Ayumu by name and learns they live with him, therefore he is shocked and demands a duel for the right to move in.",
+    "Ayumu wins the duel, therefore Orito sulks and instead takes him to visit a girl he treats as a little sister."
+   ],
+   "midpoint_turn": "Orito takes Ayumu to see a girl who survived the serial killer; her description of the attacker (silver hair, a gauntlet) matches Eu, therefore the plot moves from comic to dangerous.",
+   "b_part": [
+    "Orito brags that he looks at older women, but a hospital visit turns serious, therefore the tone narrows.",
+    "The girl explains she saw the attacker's face, therefore Ayumu realises she may be describing Eu.",
+    "Her wooden sword and fear show she believes the killer might return, therefore the threat is personal, not only a name in the news.",
+    "Ayumu suppresses his shock and asks questions, therefore the scene ends on his concealed fear."
+   ],
+   "climax": "The victim describes someone who looks exactly like Eu and Ayumu asks if the culprit was expressionless; the story's dark thread attaches to Eu.",
+   "ending": "Right after the dark question, a smash cut to a food-fight over the last pudding: Haruna and Seraphim fight for it.",
+   "c_part": "After the ending song, a 15-second button in which Orito delivers a loud confession about a type of girl while the hospital girl calls him gross.",
+   "next_hook": "The serial-killer description that matches Eu is the open thread, but it is covered by the pudding gag."
+  },
+  "protagonist": {
+   "who": "Ayumu Aikawa, a zombie hiding two girls at home.",
+   "want": "To keep his friend from finding out about his housemates and to find the killer.",
+   "obstacle": "The housemates appear in public, and the friend is nosy and loud.",
+   "how_the_want_is_shown": "He lies about the tickets, wears a mask, and pleads with the friend not to ask."
+  },
+  "world_rule_exposition": "Not much new rule: the 'zombie' and 'magical girl' rules are reused for gags (he outlasts the duel because he cannot be hurt). The new rule is social: the secret must be kept, delivered through Ayumu's own panic.",
+  "tone": {
+   "comedy_devices": [
+    "Sketch structure: pudding fight, bowling, hospital",
+    "Friend who speaks his sexual-fantasy opinions out loud on the street",
+    "Mask that hides identity but invites attention",
+    "Mock-epic dessert fight"
+   ],
+   "dark_or_horror_devices": [
+    "Serial-killer victim in hospital",
+    "Description that matches the person Ayumu lives with"
+   ],
+   "shift_technique": "The episode narrows from loud group comedy to a quiet hospital scene before the reveal, then a hard cut back to the pudding food-fight (smash cut) to avoid heavy mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Orito wants to see Ayumu's secret",
+    "payoff": "Orito sees the housemates and learns the secret in the bowling alley"
+   },
+   {
+    "setup": "A pudding that is a monster in the avant",
+    "payoff": "The same pudding returns as the last-image fight"
+   },
+   {
+    "setup": "Hospital girl: 'she was expressionless'",
+    "payoff": "Ayumu connects it to Eu; story thread attached"
+   },
+   {
+    "setup": "Free tickets are given as 'fate'",
+    "payoff": "Used to put the secret at risk"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show repeated recitation of the same transformation spell in the avant and the same technique name from Seraphim in the pudding fight at the end, so the episode opens and closes on the same fight. The ending song starts straight after the last pudding line.",
+  "timing": {
+   "first_dialogue_s": 0.0,
+   "song_gaps": [
+    {
+     "start_s": 115.2,
+     "length_s": 97.0
+    },
+    {
+     "start_s": 1367.8,
+     "length_s": 95.1
+    }
+   ],
+   "last_dialogue_s": 1477.3,
+   "n_lines": 373,
+   "lines_per_min": 17.4,
+   "longest_silence_s": 22.2,
+   "scene_count_est": 13,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Open and close on the same absurd fight, with the story's serious beat sandwiched between.",
+   "Hide a serious clue in a comic day by moving to a quiet room for one scene and then smash-cutting back to noise.",
+   "Make the secret-keeping stakes visible by having the friend nearly discover it in a public place."
+  ]
+ },
+ {
+  "series": "Sankarea",
+  "episode": 1,
+  "title": "If I... Became... A Zombie",
+  "year": 2012,
+  "genre_tags": [
+   "horror comedy",
+   "romance",
+   "zombie",
+   "ecchi"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sankarea/%5BCommie%5D_Sankarea_00-12.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "A short, almost wordless cold open (first speech at 47 s) ends on a cut-off cry before the song; the picture content is not in the subtitle source."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The hero Chihiro introduces himself as someone who loves zombies and dreams of a cute zombie girl, therefore the premise is a fetish told as a joke.",
+    "He argues with friends about whether killing a fictional zombie is fair, therefore the audience sees his obsession in public.",
+    "His family cat dies in a road accident and the temple cannot bury it, therefore he feels real grief for the first time.",
+    "He finds an old notebook describing resurrection magic and decides to try, therefore the zombie hobby becomes a project.",
+    "His friends talk about a famous rich girl at the neighbouring school, Rea, therefore the heroine is introduced as an offstage legend first."
+   ],
+   "midpoint_turn": "Chihiro meets Rea outside her usual place, and she is fleeing her sheltered life, therefore the two projects collide.",
+   "b_part": [
+    "Rea storms off after a quarrel with her father about being photographed, therefore she appears on screen as someone shut in.",
+    "Chihiro offers to make the potion with her help and she wants to join in, therefore they become partners in a secret test.",
+    "She promises to do anything, therefore he tests her by asking if she will be his guinea pig.",
+    "He admits he is only interested in zombie girls, therefore Rea faces whether she can love someone with that taste.",
+    "Rea asks whether he would keep his word if she became a zombie, therefore the episode closes on a question."
+   ],
+   "climax": "Rea's question about loving a zombie, at the moment Chihiro has just said he only likes zombie girls, is the moment the two plots join.",
+   "ending": "In the last scene Chihiro reacts with disbelief to a girl who appears to have become what he dreamed of (my reading of the subtitle lines), and the ending song enters.",
+   "c_part": "A 20-second post-song meta gag: the cast ask the 'writer' to let them skip the cliffhanger and give the next-episode title.",
+   "next_hook": "The next-episode title, 'I was successful', is spoken in the meta scene, so the hook is a promise the audience only half understands."
+  },
+  "protagonist": {
+   "who": "Chihiro Furuya, a first-year temple boy who loves fictional zombies.",
+   "want": "To resurrect his dead cat and, secretly, to meet a zombie girl.",
+   "obstacle": "The resurrection potion does not work and a rich girl with a strict father wanders into his project.",
+   "how_the_want_is_shown": "He studies a notebook, tests poison plants, and keeps a frozen cat in the ice box."
+  },
+  "world_rule_exposition": "The resurrection rule arrives in a quiet scene: Chihiro explains the notebook in monologue while sorting papers in his room, so the audience gets rules as hobbyist detail; Rea's social rules are shown by her tantrum and the father's photo habit.",
+  "tone": {
+   "comedy_devices": [
+    "Fetish told as a sincere hobby",
+    "Sibling teasing",
+    "Friend group banter about girls",
+    "A narrator who undercuts his own sadness",
+    "A meta preview that talks to the writer"
+   ],
+   "dark_or_horror_devices": [
+    "A pet's death, shown quietly",
+    "The resurrection potion made from poison plants",
+    "A father who photographs his daughter, hinted as controlling",
+    "A last scene with a possible resurrection"
+   ],
+   "shift_technique": "A long comic first act builds the hero's voice, then a real loss (the cat) is played straight, and the potion plot is allowed to be both silly and sincere; the heroine's darkness is shown by quiet, not by a joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Chihiro loves zombies and says it out loud at school",
+    "payoff": "He tells Rea she must be a zombie for him to be interested, and she answers by testing his promise"
+   },
+   {
+    "setup": "The cat's body in the ice box",
+    "payoff": "The potion experiments on poison plants lead to Rea"
+   },
+   {
+    "setup": "Rea is shown as an unreachable idol at the neighbouring school",
+    "payoff": "She appears in the woods, drained, and talks to him"
+   },
+   {
+    "setup": "Rea asks if he would keep his word if she were a zombie",
+    "payoff": "The final scene seems to answer it"
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show a nearly silent cold open, a meta scene before the credits where the cast address the writer, and a spoken next-episode title; the ending song enters after a quiet exchange.",
+  "timing": {
+   "first_dialogue_s": 47.4,
+   "song_gaps": [
+    {
+     "start_s": 55.5,
+     "length_s": 101.3
+    },
+    {
+     "start_s": 1324.9,
+     "length_s": 97.3
+    }
+   ],
+   "last_dialogue_s": 1449.4,
+   "n_lines": 309,
+   "lines_per_min": 15.4,
+   "longest_silence_s": 27.2,
+   "scene_count_est": 17,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Introduce the heroine through other people's talk before she appears, then give her a scene that contradicts the myth.",
+   "Let the hero's fetish be sincere, not a joke, so the later darker plot is credible.",
+   "Close on a question that links the two plots, then use the post-song gag for a meta preview."
+  ]
+ },
+ {
+  "series": "Sankarea",
+  "episode": 2,
+  "title": "I was... successful",
+  "year": 2012,
+  "genre_tags": [
+   "horror comedy",
+   "romance",
+   "zombie",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sankarea/%5BCommie%5D_Sankarea_00-12.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 26,
+    "what_it_does": "A 20-second narration in the hero's voice about hiding pain behind smiles, then the song, so the episode begins from feeling rather than from plot."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Chihiro and Rea watch a zombie film together and Rea is not scared, therefore the story starts as a date-like routine.",
+    "They continue testing poison plants for the potion and Chihiro jokes that she should taste one, therefore the test partnership is shown as dark humour.",
+    "Rea tells her backstory: her father keeps her under watch, takes yearly photographs and removes her friends, therefore the reasons for her secrecy appear.",
+    "A flashback with a childhood friend and a pet shows each loss under her father's control, therefore the audience understands why she stays quiet.",
+    "In the present Chihiro asks why she does not speak up, therefore Rea says that any attempt to resist is punished."
+   ],
+   "midpoint_turn": "The flashback ends with her father taking away a new friend, therefore the story returns to the present with a darker tone.",
+   "b_part": [
+    "Rea's father learns of the meetings and reacts; therefore she is shut in and the meetings stop.",
+    "Chihiro searches for a plant that is truly poisonous and Rea tells him the family crest flower is dangerous, therefore the potion becomes a way out.",
+    "They test it, which does not revive Babu, therefore the potion appears to fail.",
+    "Rea becomes silent about her plan and her father warns her, therefore the audience senses a different use for the poison."
+   ],
+   "climax": "Rea reveals that she took some of the potion herself, because she wanted everything to end, then the episode cuts to the ending song.",
+   "ending": "Rea speaks about the poison and about wishing to die; the ending song begins at once (self-harm is shown with care and as a serious matter, not as a joke).",
+   "c_part": "A 25-second meta gag after the song where Rea and Chihiro complain about being written into a risky plot and a next-episode title appears.",
+   "next_hook": "The next-episode title, 'Sanka... Rea', is the hook: the episode closes on a question about whether she lives."
+  },
+  "protagonist": {
+   "who": "Rea Sanka, a rich girl who is constantly watched by her father.",
+   "want": "A normal life, friends and the freedom to love who she wants.",
+   "obstacle": "A father who treats her as property and removes anyone who comes close.",
+   "how_the_want_is_shown": "She sneaks out at night, tests plants with Chihiro, and tells him details she has never told anyone."
+  },
+  "world_rule_exposition": "The resurrection rule is not taught; instead the episode teaches the world's emotional rule (the father's control) through a long flashback told as a calm account, which is how the show explains stakes.",
+  "tone": {
+   "comedy_devices": [
+    "Dry banter during the potion tests",
+    "A zombie film used as a date",
+    "A meta next-episode scene"
+   ],
+   "dark_or_horror_devices": [
+    "Controlling father who documents his daughter",
+    "A friend taken away",
+    "Poison plants",
+    "A desire to die expressed quietly"
+   ],
+   "shift_technique": "Warm banter and a quiet date open the episode, then the flashback gradually removes the jokes until the last scene is serious; the post-song meta gag then resets the mood."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The family crest flower mentioned by Rea in passing",
+    "payoff": "It is the poison she uses"
+   },
+   {
+    "setup": "Yearly photographs her father insists on",
+    "payoff": "It is the reason for her need to flee"
+   },
+   {
+    "setup": "Chihiro says she should taste a plant as a joke",
+    "payoff": "The real poisoning later turns the joke into a serious moment"
+   },
+   {
+    "setup": "The cat Babu waits in the freezer",
+    "payoff": "The failed revive pushes the plan to the heroine"
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing shows long quiet stretches inside the flashback (the longest silence in the episode is 25 s), so the music is likely sparse; the ending song enters directly after a serious line.",
+  "timing": {
+   "first_dialogue_s": 5.2,
+   "song_gaps": [
+    {
+     "start_s": 25.8,
+     "length_s": 102.0
+    },
+    {
+     "start_s": 1323.5,
+     "length_s": 98.5
+    }
+   ],
+   "last_dialogue_s": 1449.5,
+   "n_lines": 257,
+   "lines_per_min": 12.4,
+   "longest_silence_s": 25.1,
+   "scene_count_est": 29,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Tell a backstory as a flashback that gets quieter as it goes, then end on a hard cut to the song.",
+   "Seed a poison in a throwaway line early, then call it back in the last scene.",
+   "Use a meta post-song gag to give the audience room after a dark ending."
+  ]
+ },
+ {
+  "series": "Sankarea",
+  "episode": 3,
+  "title": "Sanka... Rea",
+  "year": 2012,
+  "genre_tags": [
+   "horror comedy",
+   "romance",
+   "zombie",
+   "drama"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Sankarea/%5BCommie%5D_Sankarea_00-12.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 78,
+    "what_it_does": "A narration about the previous night's regret opens before the song, from the hero's point of view, so the last episode's cliff is resolved by a memory."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Rea's father discovers the night walks and confronts her at home, therefore Rea is told she will be tutored at home.",
+    "At the temple Chihiro's sister doubts that the cat Babu is alive and suspects an impostor, therefore the audience gets a second view on the resurrection.",
+    "Chihiro's sister insists the cat acts differently from before, but Chihiro says it is the same Babu, therefore the doubt is planted.",
+    "A friend goes to Rea's school looking for Chihiro, and the school staff are guarded, therefore Rea's father is shown to be watching.",
+    "Rea tries to get free of her minder and heads for the old hotel ruins, therefore she is searched for."
+   ],
+   "midpoint_turn": "Rea's father finds her and the argument turns into a speech about what he calls love, therefore the antagonist's logic is spoken aloud.",
+   "b_part": [
+    "Rea answers that being his daughter does not give him ownership of her, therefore she defends herself in words.",
+    "Her father asks what freedom she wants and names the freedom to leave, to love someone, therefore the central conflict is finally spoken.",
+    "Rea asks if Chihiro finished the potion, therefore her real plan is hinted.",
+    "The father and his men turn to Chihiro as the cause, therefore the personal risk for him rises."
+   ],
+   "climax": "At the end Rea is alone and breaks down, then Chihiro arrives; she reminds him of his promise (reading from the subtitle lines), and he says he will keep it.",
+   "ending": "He answers yes to her reminder, and the ending song begins.",
+   "c_part": "A 15-second post-song meta gag where Rea reports giving the writer an earful and the next-episode title appears.",
+   "next_hook": "The next title, 'A normal... girl...', frames the next episode as a question about what normal means for a zombie girl."
+  },
+  "protagonist": {
+   "who": "Rea Sanka (in the second half; Chihiro in the first).",
+   "want": "To be free of her father and to be with Chihiro.",
+   "obstacle": "A father with money and men, plus Chihiro's sister who doubts the resurrection.",
+   "how_the_want_is_shown": "She sneaks out, runs to the hotel ruins, argues with her father in public."
+  },
+  "world_rule_exposition": "The resurrection rules are delivered as a family argument: Chihiro's sister states the zombie-movie rule (bites and attacking) and he rejects it as comic-book logic, so the world's 'rules' are tested by a sceptic.",
+  "tone": {
+   "comedy_devices": [
+    "Sibling sparring",
+    "Friend gags about school girls",
+    "Meta preview"
+   ],
+   "dark_or_horror_devices": [
+    "The father who confines his daughter",
+    "Possible impostor cat",
+    "A speech about freedom that sounds like control"
+   ],
+   "shift_technique": "The episode alternates between warm family comedy at Chihiro's temple and a cold, formal tone at Rea's home, so the two worlds are shown by the style of speech."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Chihiro's sister doubts Babu",
+    "payoff": "She notes he is less expressive, planting the zombie question"
+   },
+   {
+    "setup": "Rea's promise-based plan with Chihiro",
+    "payoff": "He says yes in the closing scene"
+   },
+   {
+    "setup": "The hotel ruins mention",
+    "payoff": "They become the setting of the father's confrontation"
+   },
+   {
+    "setup": "Rea says she is the father's daughter",
+    "payoff": "She turns the phrase into an argument about ownership"
+   }
+  ],
+  "sound_and_music_notes": "Long silences (one 41 s stretch, the longest in the sample) suggest wordless action or music-led passages; the subtitle track has no sung line. The ending song enters directly after the promise.",
+  "timing": {
+   "first_dialogue_s": 0.0,
+   "song_gaps": [
+    {
+     "start_s": 78.0,
+     "length_s": 96.5
+    },
+    {
+     "start_s": 1322.2,
+     "length_s": 104.2
+    }
+   ],
+   "last_dialogue_s": 1449.1,
+   "n_lines": 280,
+   "lines_per_min": 13.5,
+   "longest_silence_s": 41.1,
+   "scene_count_est": 31,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Contrast two homes by how people talk, so the audience feels the difference without any location caption.",
+   "Let the villain speak his logic in full once; the hero's answer then lands as a short line.",
+   "Use a sceptic character to test a magic rule that the hero has accepted."
+  ]
+ },
+ {
+  "series": "Beelzebub",
+  "episode": 1,
+  "title": "I Picked Up the Demon King",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "school delinquent comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beelzebub/Beelzebub%20%5B10bit%20BD1080p%5D%5BHEVC-x265%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Beelzebub_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 142,
+    "what_it_does": "A fairy-tale narration frames the hero as a heroic hero, then a fight scene shows he is a feared delinquent with a baby on his head, and a flat voice sums up the premise in one sentence before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Oga arrives at school with a baby on his head and tells a ridiculous tale of finding him in a river, therefore the audience sees the premise as an unbelievable story.",
+    "The baby's crying causes electric shocks and the delinquents flee, therefore the baby's power is shown before it is explained.",
+    "Oga and his friend Furuichi try toys, food and tricks to calm the baby, therefore their failed attempts become the main gags.",
+    "A demon maid, Hilda, arrives to reveal he is the son of the demon lord, therefore the premise is spoken by a character.",
+    "Oga refuses the job of raising him, but is told he has been chosen, therefore the conflict is set."
+   ],
+   "midpoint_turn": "Hilda calls up a dimension-hopping demon and a giant bird to force the matter, therefore the comic mood becomes an action chase.",
+   "b_part": [
+    "Oga fights the bird and wins, therefore his strength is established.",
+    "The Demon Lord's father is shown as a lazy parent with a long schedule of leisure activities, therefore the offstage father is a joke.",
+    "Furuichi suggests simply giving the baby back, therefore Oga must say why he cannot, and Hilda arrives to answer for him.",
+    "A pylon falls and Oga saves the baby, then gently tells him to stop crying, therefore the first sincere beat arrives.",
+    "He wakes and finds Hilda in his room, therefore he is now stuck."
+   ],
+   "climax": "Oga saves the baby from a collapsing steel tower and tells him not to cry, the first moment where the delinquent shows tenderness.",
+   "ending": "Oga wakes from a dream to find Hilda waiting; she says they have wasted two days and the work of raising a Demon Lord starts now.",
+   "c_part": "A fairy-tale epilogue after the ending song: the hero 'defeated the Demon Lord and everyone was happy' is contradicted by Furuichi and Oga; a next-episode title is spoken by the wrong character.",
+   "next_hook": "The next-episode title 'Say hi to the BoB Brawler' is announced in the post-credit gag; the baby is the hook."
+  },
+  "protagonist": {
+   "who": "Tatsumi Oga, the feared delinquent of Ishiyama High.",
+   "want": "To get rid of the baby and return to his normal life of fights and sleep.",
+   "obstacle": "The baby clings only to him, and Hilda insists the Demon Lord's chosen cannot refuse.",
+   "how_the_want_is_shown": "He keeps trying to hand the baby to anyone else, then runs when the baby cries."
+  },
+  "world_rule_exposition": "A demon maid delivers the whole premise in one speech and the hero says thanks for the exposition at the moment she finishes; the rule that the baby picks his guardian is shown by the baby crying for him and ignoring others.",
+  "tone": {
+   "comedy_devices": [
+    "Fairy-tale narration contradicting the picture",
+    "The tough guy with a baby on his head",
+    "Failed toy-soothing montage",
+    "Meta line thanking the exposition",
+    "Lazy cosmic ruler with a calendar of leisure"
+   ],
+   "dark_or_horror_devices": [
+    "A bearded man floating down a river and splitting in half",
+    "Electric shocks from crying",
+    "Demons threatening to destroy humanity"
+   ],
+   "shift_technique": "Violence and demons are always staged as slapstick, and a sincere beat (the saved baby) is placed once, near the end, so the sincerity reads as a surprise."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Baby's electricity is shown in the avant",
+    "payoff": "It is the thing that makes the guardian choice unavoidable"
+   },
+   {
+    "setup": "Oga says he would drop the baby",
+    "payoff": "He saves the baby from a falling tower"
+   },
+   {
+    "setup": "Hilda says the guardian cannot refuse",
+    "payoff": "In the last scene she is in his room, ready"
+   },
+   {
+    "setup": "Fairy-tale narration calls the hero kind",
+    "payoff": "The post-song epilogue repeats the tale and the hero denies it"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show a fairy-tale narrator voice used in the avant and again after the ending song, so the show brackets itself with it. The ending song enters after a dry line.",
+  "timing": {
+   "first_dialogue_s": 5.3,
+   "song_gaps": [
+    {
+     "start_s": 111.3,
+     "length_s": 115.7
+    },
+    {
+     "start_s": 1323.8,
+     "length_s": 97.9
+    }
+   ],
+   "last_dialogue_s": 1450.0,
+   "n_lines": 367,
+   "lines_per_min": 18.0,
+   "longest_silence_s": 23.6,
+   "scene_count_est": 20,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Bracket the episode with the same narrated joke before the song and after the credits.",
+   "Let a character say the exposition and a second character complain about it in the next line.",
+   "Place one sincere action by the 'bad' hero near the end so the comedy has a heart."
+  ]
+ },
+ {
+  "series": "Beelzebub",
+  "episode": 2,
+  "title": "I Became a Gang Leader with a Child",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "school delinquent comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beelzebub/Beelzebub%20%5B10bit%20BD1080p%5D%5BHEVC-x265%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Beelzebub_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 104,
+    "what_it_does": "The fairy-tale narration repeats, the baby is offered toys, and a short voice sums up that this is a story about a delinquent raising a child, so each episode restates the format."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Hilda arrives at Oga's home and introduces herself as the new daughter-in-law, therefore the family believes Oga has a child.",
+    "Oga's family are delighted and Oga's mother hears the whole story the wrong way, therefore a misunderstanding is the engine.",
+    "Hilda tells Oga the 15-metre rule: beyond that distance the baby cries and destroys the city, therefore Oga is tied to the baby.",
+    "At school the delinquents show fear but a dangerous gang challenges him, therefore the school world is shown.",
+    "At night the bath scene teaches the rule with a distance gag, therefore the premise is memorised."
+   ],
+   "midpoint_turn": "Oga decides to hand the baby to someone more ruthless, therefore the episode sets up an errand plot.",
+   "b_part": [
+    "Alaindelon reports distances, therefore the rule creates tension in every shot.",
+    "Hilda says the baby cares about strong and ruthless people, therefore the mission has criteria.",
+    "Oga searches the school for a stronger leader and hears about the principal, therefore the destination is set.",
+    "He rides with the baby and is nearly 15 metres away at times, therefore the rule bites.",
+    "Hilda teases about breastfeeding and the milk, therefore a joke about nursing sits beside the danger."
+   ],
+   "climax": "A near-failure of the 15-metre rule on a speeding vehicle where Oga could be killed by distance, then the plan to dump the baby on someone else.",
+   "ending": "Oga shouts that he will stick the baby on someone else; the ending song begins.",
+   "c_part": "A 12-second post-song gag in which Furuichi envies Oga's life with a pretty maid and Oga says swap with him, then a next-episode title spoken as a plea.",
+   "next_hook": "The next-episode title 'Aren't there any strong, ruthless bastards around?' is the hook."
+  },
+  "protagonist": {
+   "who": "Tatsumi Oga, a delinquent with a baby.",
+   "want": "To dump the baby on someone stronger than himself.",
+   "obstacle": "The baby cries when more than 15 metres apart and wrecks things; Hilda holds him to the job.",
+   "how_the_want_is_shown": "He seeks out the toughest delinquents and tests them with the baby."
+  },
+  "world_rule_exposition": "The 15-metre rule is taught with a bath gag: a demon reports the exact distance between bathroom and baby as Oga tries to relax, so the audience learns the rule while being amused by his lack of privacy.",
+  "tone": {
+   "comedy_devices": [
+    "Mistaken-identity family scene",
+    "A meter that reports distance",
+    "Over-the-top gang names",
+    "Bath scene with an absurd rule",
+    "Meta narration"
+   ],
+   "dark_or_horror_devices": [
+    "The baby's cries destroying a city",
+    "Demon Lord schemes",
+    "A fear of death by distance"
+   ],
+   "shift_technique": "The threat of destruction is always stated in a comic unit (meters), so the dark stakes are translated into a gag before they can feel heavy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hilda says the baby's cries can level the city",
+    "payoff": "The distance meter shows Oga staying within range"
+   },
+   {
+    "setup": "The baby only likes strong ruthless people",
+    "payoff": "Oga uses it as his search criterion"
+   },
+   {
+    "setup": "The family misreads Hilda as daughter",
+    "payoff": "The post-credit gag returns to the household"
+   },
+   {
+    "setup": "The fairy-tale narrator",
+    "payoff": "Returns in the epilogue"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the fairy-tale narration repeated verbatim from the previous episode before the song (a running audio gag), and a spoken next-episode title delivered as a plea.",
+  "timing": {
+   "first_dialogue_s": 0.7,
+   "song_gaps": [
+    {
+     "start_s": 103.9,
+     "length_s": 91.1
+    },
+    {
+     "start_s": 1326.2,
+     "length_s": 99.5
+    }
+   ],
+   "last_dialogue_s": 1450.0,
+   "n_lines": 375,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 28.6,
+   "scene_count_est": 24,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Make a world rule measurable in a unit (here metres) so every scene can threaten it.",
+   "Reuse the same opening narration each week with one changed line.",
+   "Let a household misunderstanding produce the hero's reason to find a new plan."
+  ]
+ },
+ {
+  "series": "Beelzebub",
+  "episode": 3,
+  "title": "Aren't There Any Strong, Ruthless Bastards Around?",
+  "year": 2011,
+  "genre_tags": [
+   "supernatural comedy",
+   "action",
+   "school delinquent comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Beelzebub/Beelzebub%20%5B10bit%20BD1080p%5D%5BHEVC-x265%5D.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Beelzebub_episodes (via api.php action=parse)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24.2,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 111,
+    "what_it_does": "Narration, then Hilda and Alaindelon beg Oga not to dump the baby, and a voice-over restates the format; the avant ends on his plan to hand the baby over."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Oga loses the powdered milk and the baby grows hungry, therefore he must find a replacement fast.",
+    "Alaindelon moves in with the family after being told he cannot leave, therefore the household grows.",
+    "Furuichi tries to be helpful with a trick that fails, therefore Oga turns to strong and ruthless people for help.",
+    "Oga buys out a vending machine of yogurt drinks and a gang leader's men notice, therefore he is called out.",
+    "He goes to meet the leader to say he wants to be his henchman, therefore the plan is to see if the baby takes to him."
+   ],
+   "midpoint_turn": "Oga defeats the leader's right-hand man, therefore the leader himself is brought out.",
+   "b_part": [
+    "Kanzaki asks Oga to throw Shiroyama out of the window, therefore the baby's reaction is the test.",
+    "The baby is unmoved; Oga decides Kanzaki is not suitable, therefore he strikes him instead.",
+    "Oga says aloud that this is one more failed attempt to dump the baby, therefore the episode closes as a reset, not a win.",
+    "Third-years respond, therefore the next step becomes a school-wide matter."
+   ],
+   "climax": "The test: Oga reads the baby's face as Kanzaki orders a man thrown, so the baby's reaction decides the fight.",
+   "ending": "He admits that another attempt to dump the baby has failed; the ending song begins.",
+   "c_part": "A 25-second epilogue after the song: a narrator with a random hill metaphor, then a joke about the baby wetting the bed, then a next-episode title that is a ridiculous long phrase.",
+   "next_hook": "The next-episode title, 'One second before the Demon Lord's floods burst', frames the next problem as a joke."
+  },
+  "protagonist": {
+   "who": "Tatsumi Oga, the delinquent father.",
+   "want": "To dump the baby on someone fitting enough that the baby will bond.",
+   "obstacle": "The baby will not bond to the strong; the guardians block him; he lacks milk.",
+   "how_the_want_is_shown": "He challenges strong students, one by one, with the baby as judge."
+  },
+  "world_rule_exposition": "The rule 'the baby chooses' is demonstrated through the baby's reaction, not stated: the test is whether the baby's face changes when the leader orders a man thrown out.",
+  "tone": {
+   "comedy_devices": [
+    "A tough-guy ladder with heavy labels",
+    "Henchman humiliation",
+    "Over-explained fight moves",
+    "Baby as comedic judge"
+   ],
+   "dark_or_horror_devices": [
+    "Threat of beating",
+    "A demon who clings",
+    "A dangerous baby"
+   ],
+   "shift_technique": "Fights are narrated by bystanders in loud labels so violence reads as sport; the baby's face is the only calm element."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The baby's reaction decides the fit",
+    "payoff": "Used as the judge at the climax"
+   },
+   {
+    "setup": "Milk runs out",
+    "payoff": "Yogurt buy-out begins the plot"
+   },
+   {
+    "setup": "Alaindelon says he must stay",
+    "payoff": "He moves into the house"
+   },
+   {
+    "setup": "A third-year boss looms",
+    "payoff": "Oga strikes first anyway"
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the fairy-tale narration before the song; the song gaps are about 91 s and 98 s; after the ending song there is a short narrated-hill gag and a spoken next-episode title.",
+  "timing": {
+   "first_dialogue_s": 2.0,
+   "song_gaps": [
+    {
+     "start_s": 110.9,
+     "length_s": 91.1
+    },
+    {
+     "start_s": 1324.9,
+     "length_s": 98.0
+    }
+   ],
+   "last_dialogue_s": 1450.0,
+   "n_lines": 373,
+   "lines_per_min": 17.8,
+   "longest_silence_s": 24.4,
+   "scene_count_est": 19,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Make the baby's reaction the judge of every fight, so the story is a loop of tests.",
+   "End the main story on a failed attempt, then add a short epilogue so the next episode's attempt feels new.",
+   "Seed a sidekick's arrival (the demon moving in) as a practical problem solved by an absurd rule."
+  ]
+ },
+ {
+  "series": "Nyaruko: Crawling with Love",
+  "episode": 1,
+  "title": "Like a Close Encounter of the Third Kind",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi comedy",
+   "Lovecraft parody",
+   "harem parody",
+   "action comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Haiyore%21%20Nyaruko-san/%5Bkuchikirukia%5D%5BToshY%5D%20Haiyore%21%20Nyaruko-san.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 21,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 120,
+    "what_it_does": "The subtitle track starts with Mahiro being chased by a monster at night and a silver-haired girl taking him away; no song gap is visible, so the cold open runs into the title card at about 2 min 20 s."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Mahiro wakes after a night chase and finds the stranger in his kitchen, therefore the monster was real.",
+    "She says she is the chaos that crawls up to you, a sci-fi form of a Lovecraft god, therefore the premise is a name parody.",
+    "He asks the dull sceptic questions and she answers cheerfully, therefore the exposition is a Q&A: she is an alien employee protecting him from space criminals.",
+    "He learns the criminals trade humans as slaves, therefore her protection is justified.",
+    "She says she will stay by him all day, therefore he turns red and sets rules."
+   ],
+   "midpoint_turn": "Around the middle the plot pivots to the real reason she wanted the job: Earth's pop culture, which she buys in bulk, therefore the heroic mission is undercut.",
+   "b_part": [
+    "She is delighted by Earth's entertainment goods and shows the shopping bag, therefore the heroic tone becomes a fan joke.",
+    "They go out as bait for the criminals and fight in a barrier arena, therefore the action scene is staged.",
+    "She lets a pet monster from a capsule (a bird) do the fighting while she bickers, therefore her pets become a second gag channel.",
+    "He thanks her with reluctance and she confesses her love, therefore the romance is set.",
+    "Next day she appears as a transfer student claiming to be his cousin, therefore the school scenes begin."
+   ],
+   "climax": "A second fight where her pet bird monster fights a rival monster and she loses her cool; the comic climax is the lunch-box scene before it.",
+   "ending": "Back at night Mahiro rests, then she sneaks in and proposes to become the first couple of a new generation; he throws her out.",
+   "c_part": "None visible in the track beyond the next-episode title spoken in the last seconds.",
+   "next_hook": "The next title, 'Goodbye, Nyaruko', is said by Nyaruko herself as a joke."
+  },
+  "protagonist": {
+   "who": "Mahiro Yasaka, a high-school boy whose parents are on honeymoon.",
+   "want": "A quiet, normal life.",
+   "obstacle": "A clingy alien who will not leave his side, and criminals after him.",
+   "how_the_want_is_shown": "He sets rules, tells her to stop, hides her in public, and kicks her out of the bedroom."
+  },
+  "world_rule_exposition": "A Q&A scene: Mahiro, who has read Lovecraft, asks the obvious questions in turn and she answers each in one line, with a joke at each; the exposition takes about three minutes but never stops moving, because each question reveals a new absurd fact (privacy laws, tentacles).",
+  "tone": {
+   "comedy_devices": [
+    "Parody references to tokusatsu and anime",
+    "Lovecraft names used as brand names",
+    "Tsukkomi hero who is the audience's sceptic",
+    "Heroine who is secretly a fan of Earth's goods",
+    "Mock-heroic fight naming"
+   ],
+   "dark_or_horror_devices": [
+    "Monster chasing a boy at night",
+    "Slave-trade plot named in one line",
+    "Sanity loss mentioned as a joke"
+   ],
+   "shift_technique": "The dark premise (slavery, monsters) is stated once, then rendered as a parody with a pop-culture sound-alike so the audience is never asked to feel it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "She says she can take a monstrous form but he would lose his mind",
+    "payoff": "She keeps a cute human form for the whole episode"
+   },
+   {
+    "setup": "She says it was love at first sight",
+    "payoff": "He confronts her about the shopping bags that show she came for pop culture"
+   },
+   {
+    "setup": "Space CQC is announced",
+    "payoff": "It is shown as a ridiculous fight"
+   },
+   {
+    "setup": "She promises to keep official and private duties separate",
+    "payoff": "She breaks it in the first night scene"
+   }
+  ],
+  "sound_and_music_notes": "No song gap is visible in the subtitle track; the sources show a typeset chant of a Lovecraft phrase in the first minutes and a spoken next-episode title. The end of the track is a bed scene followed by the spoken preview.",
+  "timing": {
+   "first_dialogue_s": 8.1,
+   "song_gaps": [],
+   "last_dialogue_s": 1255.0,
+   "n_lines": 362,
+   "lines_per_min": 17.4,
+   "longest_silence_s": 23.8,
+   "scene_count_est": 19,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Use a Q&A with the sceptic to deliver the world rule in one continuous scene, one fact per joke.",
+   "Undercut the hero's heroic reason with a mundane one (shopping) at the midpoint.",
+   "End on a cheap stunt (a bed proposal) and a title line spoken by a character."
+  ]
+ },
+ {
+  "series": "Nyaruko: Crawling with Love",
+  "episode": 2,
+  "title": "Good-bye, Nyaruko",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi comedy",
+   "Lovecraft parody",
+   "harem parody",
+   "action comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Haiyore%21%20Nyaruko-san/%5Bkuchikirukia%5D%5BToshY%5D%20Haiyore%21%20Nyaruko-san.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 21,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 160,
+    "what_it_does": "A recap in the hero's voice of the previous episode's premise, then a gag in the house, then a title card at 2 min 40 s."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Nyaruko tries a grenade-like Space CQC trick at home, therefore she is shown as a nuisance.",
+    "She tells Mahiro that enemies are always one step ahead, therefore a trip is justified.",
+    "She takes him to the sunken city on a water taxi, therefore the action scene moves to a theme park with Lovecraft names.",
+    "They enjoy rides while she talks about the real purpose (an auction of contraband), therefore the date is the cover for a raid.",
+    "A radar goes off and they enter a stronghold, therefore the date becomes a mission."
+   ],
+   "midpoint_turn": "At the stronghold an old rival of Nyaruko's kind appears and they fight in a pocket arena, therefore the comic date becomes a big battle.",
+   "b_part": [
+    "The rival's trap increases the opponent's strength, therefore Nyaruko pulls out every move.",
+    "She uses an absurd super-weapon and Mahiro scolds her, therefore the fight is comic.",
+    "They learn the villain's reason: a TV show about a pretty boy, auctioning the lead role, therefore the plot is revealed as a parody.",
+    "Nyaruko says she has dealt with every threat and has no reason to stay, therefore the title 'Good-bye' becomes real.",
+    "Mahiro watches her go quiet and speaks up, therefore the farewell is stopped."
+   ],
+   "climax": "Nyaruko says she is leaving because the threat is gone, and Mahiro, against his own wishes, hesitates; the ending is a reversal of the title.",
+   "ending": "He gives her a reason to stay with a joke about weekly manga being axed and she celebrates, therefore the last image is her at his side.",
+   "c_part": "None visible.",
+   "next_hook": "The title of the next episode is read aloud: 'Yasaka Mahiro just wants to live in peace.'"
+  },
+  "protagonist": {
+   "who": "Mahiro Yasaka.",
+   "want": "Peace and quiet at home.",
+   "obstacle": "Nyaruko's enthusiasm and the battle that follows her.",
+   "how_the_want_is_shown": "He argues, goes along reluctantly, and ends by asking her to stay."
+  },
+  "world_rule_exposition": "Little new rule; the episode explains the villains' scheme with a plain speech in the last third, delivered as a mock-serious reveal that is deliberately dull (a parody show plot), so the world is explained as a gag.",
+  "tone": {
+   "comedy_devices": [
+    "Theme park with Lovecraft names",
+    "Mock-serious villain monologue about a TV project",
+    "Cthulhu-themed rides",
+    "A super-weapon labelled as close-quarters",
+    "Fake farewell"
+   ],
+   "dark_or_horror_devices": [
+    "A sunken city",
+    "Contraband auction",
+    "A prison",
+    "Villain who traps the heroine"
+   ],
+   "shift_technique": "The farewell is played as a short, real quiet moment between two jokes, so the title joke becomes a small emotional beat before it is reversed."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The episode title says good-bye",
+    "payoff": "Nyaruko says she is leaving, then does not"
+   },
+   {
+    "setup": "Theme-park mascots and rides",
+    "payoff": "The stronghold is inside the same park"
+   },
+   {
+    "setup": "The villain's plan is secret",
+    "payoff": "It is revealed as a TV-show auction"
+   },
+   {
+    "setup": "She asserts that anything can be Space CQC",
+    "payoff": "The final battle makes fun of that claim"
+   }
+  ],
+  "sound_and_music_notes": "The subtitle track shows a recap voice, then continuous banter; the title card appears at 2 min 40 s and no song gap is visible in the data.",
+  "timing": {
+   "first_dialogue_s": 1.8,
+   "song_gaps": [],
+   "last_dialogue_s": 1255.0,
+   "n_lines": 337,
+   "lines_per_min": 16.1,
+   "longest_silence_s": 19.3,
+   "scene_count_est": 21,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Give an episode a title that promises a farewell and reverse it in the last two minutes.",
+   "Put the action on a theme-park date so the heroine's mission and the hero's discomfort share the same scene.",
+   "Reveal a villain's scheme as a banal parody to deflate the stakes."
+  ]
+ },
+ {
+  "series": "Nyaruko: Crawling with Love",
+  "episode": 3,
+  "title": "Yasaka Mahiro Just Wants to Live in Peace",
+  "year": 2012,
+  "genre_tags": [
+   "sci-fi comedy",
+   "Lovecraft parody",
+   "harem parody",
+   "action comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Haiyore%21%20Nyaruko-san/%5Bkuchikirukia%5D%5BToshY%5D%20Haiyore%21%20Nyaruko-san.zip",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 21,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 206,
+    "what_it_does": "A teasing scene where Nyaruko and a relative argue over who is Mahiro's sibling, a household gag, then a title card at 3 min 26 s."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In the first two minutes a girl calls Mahiro her older brother and Nyaruko teases about it (my reading of the subtitle lines), therefore the episode opens on a family-style gag.",
+    "Mahiro objects to the sister who mixes affection with stabbing, therefore the cast grows.",
+    "At school a new transfer student arrives, a red-haired twin-tailed girl, therefore a new person is added to the class.",
+    "She is Nyaruko's old rival and now a fellow worker at the Planetary Defense Organization, therefore she is both enemy and teammate.",
+    "She announces that they will use Mahiro's house as a base, therefore he loses his last private space."
+   ],
+   "midpoint_turn": "At school the new girl claims Nyaruko is her wife, and Nyaruko answers that they are officially married, therefore the romance becomes a three-way comic fight.",
+   "b_part": [
+    "Mahiro is trapped between two claims on his house and the school hears everything, therefore peace is lost.",
+    "A cake from a space bakery is used as a bribe, therefore the quarrel pauses.",
+    "A mission about murdered gods begins, therefore the plot is announced in one message.",
+    "They go to fight but a movie preview takes priority, therefore the mission is derailed by a hobby.",
+    "The mission ends without much effort, therefore Mahiro assumes peace returns."
+   ],
+   "climax": "The new girl and Nyaruko both say they will stay in his house, therefore the stakes are set for the next episode.",
+   "ending": "Mahiro takes a phone call from his mother who says she is coming back in 40 seconds, therefore the household must hide the aliens.",
+   "c_part": "None visible.",
+   "next_hook": "The title of the next episode is read aloud right after Mahiro's mother says she is coming home soon, so the hook is her arrival."
+  },
+  "protagonist": {
+   "who": "Mahiro Yasaka.",
+   "want": "To keep his home peaceful and his secret safe.",
+   "obstacle": "Two aliens who both claim him and a mission announcement.",
+   "how_the_want_is_shown": "He pleads, throws them out, and calls for help from his mother."
+  },
+  "world_rule_exposition": "The rules of the new character's status (rival and teammate) are delivered by Mahiro asking a question, then Nyaruko answering with a long bureaucratic phrase; the team structure comes through an offhand text message from the chief.",
+  "tone": {
+   "comedy_devices": [
+    "Wife-claim rivalry",
+    "Space bureaucracy and text messages",
+    "Pop-culture movie derailments",
+    "A NEET alien who is an expert in online games"
+   ],
+   "dark_or_horror_devices": [
+    "Murdered gods mission",
+    "A suspect description",
+    "A rival who tries to kill"
+   ],
+   "shift_technique": "The mission is announced in a dull workplace tone, so the dark premise is a to-do item; it is derailed by a hobby, so the darkness never lands."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The chief sends a text",
+    "payoff": "The mission is announced through it, not a scene"
+   },
+   {
+    "setup": "Mahiro's parents are on honeymoon",
+    "payoff": "The mother returns in the last scene"
+   },
+   {
+    "setup": "A cake bribe",
+    "payoff": "It is the object of the quarrel in the middle"
+   },
+   {
+    "setup": "The new girl calls Nyaruko wife",
+    "payoff": "Nyaruko answers that the marriage is registered"
+   }
+  ],
+  "sound_and_music_notes": "The subtitle track has the lowest longest-silence figure in my sample (9 s), with near-continuous dialogue; it ends on a phone call and a spoken next-episode title.",
+  "timing": {
+   "first_dialogue_s": 15.6,
+   "song_gaps": [],
+   "last_dialogue_s": 1254.9,
+   "n_lines": 340,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 9.4,
+   "scene_count_est": 11,
+   "how_estimated": "count of silences of 6 s or more between subtitle lines, plus one (rough: some scene changes are covered by lines, some pauses are within a scene)"
+  },
+  "borrowable": [
+   "Announce a plot mission as an office message so it can be derailed by a gag.",
+   "End the episode on a ticking clock (a parent arriving in 40 seconds) that was set up from the first episode.",
+   "Add a rival as a teammate so the cast stays in one set."
+  ]
+ }
+]

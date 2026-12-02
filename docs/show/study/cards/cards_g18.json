@@ -1,0 +1,1124 @@
+[
+ {
+  "series": "Onegai My Melody",
+  "episode": 1,
+  "title": "I Wish I Could Play the Violin!",
+  "year": 2005,
+  "genre_tags": [
+   "magical girl",
+   "cute comedy",
+   "wish-gone-wrong",
+   "Sanrio"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Onegai_My_Melody",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://myanimelist.net/anime/2489/Onegai_My_Melody/episode",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Uta or a classmate voices a wish (playing the violin), therefore the episode has a want to test.",
+    "Kuromi and Baku, who carry a key that grants wishes through darkness, use the wish, therefore it comes true in a twisted way (inferred from the premise).",
+    "The wisher enjoys or suffers the nightmare and gives off Black Notes, therefore the duo collects them while Baku eats them."
+   ],
+   "midpoint_turn": "Not known; in the format the wish's price shows up here (inferred).",
+   "b_part": [
+    "My Melody and Uta notice the magic and track it, therefore they try to undo it.",
+    "They face Kuromi's scheme, therefore a slapstick contest follows (inferred).",
+    "The wisher learns the want was better solved by effort or friends, therefore Pink Notes are earned (inferred from the premise: Melody collects Pink Notes)."
+   ],
+   "climax": "Not known; likely the undoing of the twisted wish (inferred).",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Uta Yumeno, a human girl, with My Melody as the magical partner",
+   "want": "The title gives it: playing the violin (the title is a wish).",
+   "obstacle": "A wish gone wrong through Kuromi's key (inferred).",
+   "how_the_want_is_shown": "The wish is spoken aloud as the title's wording, then acted out."
+  },
+  "world_rule_exposition": "From the premise: the key grants wishes with the power of darkness and enjoying the nightmare makes Black Notes; how the rule is told on screen is not known.",
+  "tone": {
+   "comedy_devices": [
+    "a villain duo that is incompetent",
+    "wishes that come true literally (inferred)"
+   ],
+   "dark_or_horror_devices": [
+    "nightmares from granted wishes",
+    "a looming Spirit of Dark Power (series level)"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A wish is spoken (playing the violin)",
+    "payoff": "It is granted with a twist and later resolved (inferred from the premise)."
+   },
+   {
+    "setup": "Black Notes are gathered by the villains",
+    "payoff": "Pink Notes are earned by the heroine side (series premise)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "Card stands on the series premise (Wikipedia) and the episode title and air date (MyAnimeList; no episode synopsis was found) with the show's repeated format inferred from the premise; episode-specific events are not confirmed. No subtitles were found for this series."
+  },
+  "borrowable": [
+   "Title each episode with the wish it tests, so the audience knows the want before the plot twists it.",
+   "Make the villain's tool a wish granter, so every wish is a trap and the monster is the wish itself.",
+   "Keep a running tally (notes to collect) so each small episode moves a series-wide counter."
+  ]
+ },
+ {
+  "series": "Onegai My Melody",
+  "episode": 2,
+  "title": "It would be nice to be able to study!",
+  "year": 2005,
+  "genre_tags": [
+   "magical girl",
+   "cute comedy",
+   "wish-gone-wrong",
+   "Sanrio"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Onegai_My_Melody",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://myanimelist.net/anime/2489/Onegai_My_Melody/episode",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Uta or a classmate voices a wish (being able to study easily), therefore the episode has a want to test.",
+    "Kuromi and Baku, who carry a key that grants wishes through darkness, use the wish, therefore it comes true in a twisted way (inferred from the premise).",
+    "The wisher enjoys or suffers the nightmare and gives off Black Notes, therefore the duo collects them while Baku eats them."
+   ],
+   "midpoint_turn": "Not known; in the format the wish's price shows up here (inferred).",
+   "b_part": [
+    "My Melody and Uta notice the magic and track it, therefore they try to undo it.",
+    "They face Kuromi's scheme, therefore a slapstick contest follows (inferred).",
+    "The wisher learns the want was better solved by effort or friends, therefore Pink Notes are earned (inferred from the premise: Melody collects Pink Notes)."
+   ],
+   "climax": "Not known; likely the undoing of the twisted wish (inferred).",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Uta Yumeno, a human girl, with My Melody as the magical partner",
+   "want": "The title gives it: being able to study easily (the title is a wish).",
+   "obstacle": "A wish gone wrong through Kuromi's key (inferred).",
+   "how_the_want_is_shown": "The wish is spoken aloud as the title's wording, then acted out."
+  },
+  "world_rule_exposition": "From the premise: the key grants wishes with the power of darkness and enjoying the nightmare makes Black Notes; how the rule is told on screen is not known.",
+  "tone": {
+   "comedy_devices": [
+    "a villain duo that is incompetent",
+    "wishes that come true literally (inferred)"
+   ],
+   "dark_or_horror_devices": [
+    "nightmares from granted wishes",
+    "a looming Spirit of Dark Power (series level)"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A wish is spoken (being able to study easily)",
+    "payoff": "It is granted with a twist and later resolved (inferred from the premise)."
+   },
+   {
+    "setup": "Black Notes are gathered by the villains",
+    "payoff": "Pink Notes are earned by the heroine side (series premise)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "Card stands on the series premise (Wikipedia) and the episode title and air date (MyAnimeList; no episode synopsis was found) with the show's repeated format inferred from the premise; episode-specific events are not confirmed. No subtitles were found for this series."
+  },
+  "borrowable": [
+   "Title each episode with the wish it tests, so the audience knows the want before the plot twists it.",
+   "Make the villain's tool a wish granter, so every wish is a trap and the monster is the wish itself.",
+   "Keep a running tally (notes to collect) so each small episode moves a series-wide counter."
+  ]
+ },
+ {
+  "series": "Onegai My Melody",
+  "episode": 3,
+  "title": "It would be nice to have so many friends!",
+  "year": 2005,
+  "genre_tags": [
+   "magical girl",
+   "cute comedy",
+   "wish-gone-wrong",
+   "Sanrio"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Onegai_My_Melody",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://myanimelist.net/anime/2489/Onegai_My_Melody/episode",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Uta or a classmate voices a wish (having a lot of friends), therefore the episode has a want to test.",
+    "Kuromi and Baku, who carry a key that grants wishes through darkness, use the wish, therefore it comes true in a twisted way (inferred from the premise).",
+    "The wisher enjoys or suffers the nightmare and gives off Black Notes, therefore the duo collects them while Baku eats them."
+   ],
+   "midpoint_turn": "Not known; in the format the wish's price shows up here (inferred).",
+   "b_part": [
+    "My Melody and Uta notice the magic and track it, therefore they try to undo it.",
+    "They face Kuromi's scheme, therefore a slapstick contest follows (inferred).",
+    "The wisher learns the want was better solved by effort or friends, therefore Pink Notes are earned (inferred from the premise: Melody collects Pink Notes)."
+   ],
+   "climax": "Not known; likely the undoing of the twisted wish (inferred).",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Uta Yumeno, a human girl, with My Melody as the magical partner",
+   "want": "The title gives it: having a lot of friends (the title is a wish).",
+   "obstacle": "A wish gone wrong through Kuromi's key (inferred).",
+   "how_the_want_is_shown": "The wish is spoken aloud as the title's wording, then acted out."
+  },
+  "world_rule_exposition": "From the premise: the key grants wishes with the power of darkness and enjoying the nightmare makes Black Notes; how the rule is told on screen is not known.",
+  "tone": {
+   "comedy_devices": [
+    "a villain duo that is incompetent",
+    "wishes that come true literally (inferred)"
+   ],
+   "dark_or_horror_devices": [
+    "nightmares from granted wishes",
+    "a looming Spirit of Dark Power (series level)"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A wish is spoken (having a lot of friends)",
+    "payoff": "It is granted with a twist and later resolved (inferred from the premise)."
+   },
+   {
+    "setup": "Black Notes are gathered by the villains",
+    "payoff": "Pink Notes are earned by the heroine side (series premise)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "Card stands on the series premise (Wikipedia) and the episode title and air date (MyAnimeList; no episode synopsis was found) with the show's repeated format inferred from the premise; episode-specific events are not confirmed. No subtitles were found for this series."
+  },
+  "borrowable": [
+   "Title each episode with the wish it tests, so the audience knows the want before the plot twists it.",
+   "Make the villain's tool a wish granter, so every wish is a trap and the monster is the wish itself.",
+   "Keep a running tally (notes to collect) so each small episode moves a series-wide counter."
+  ]
+ },
+ {
+  "series": "Kirby: Right Back at Ya!",
+  "episode": 1,
+  "title": "He's Here! The Pink Visitor (dub: Kirby Comes to Cappy Town)",
+  "year": 2001,
+  "genre_tags": [
+   "kids adventure",
+   "monster of the week",
+   "fantasy comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kirby:_Right_Back_at_Ya!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the synopsis; the card does not claim a cold open."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Livestock vanish in Cappy Town, therefore the villagers are frightened and go to the sage Kabu for advice.",
+    "Kabu tells of a prophecy of a warrior named Kirby who will save them, therefore the town has a name and a wish before the hero appears.",
+    "A pink starship crashes nearby and a small round pink traveler climbs out, therefore the prophecy seems to have arrived."
+   ],
+   "midpoint_turn": "The hero arrives but is not what they pictured (a harmless, childlike creature), so the town doubts him (from the synopsis; the midpoint position is not known).",
+   "b_part": [
+    "The residents are unsure he is the savior because of his looks and childish behavior, therefore Kirby must prove himself.",
+    "The sheep-eating monster Octacon, a giant fire-breathing octopus, is revealed as the culprit, therefore the fight is set.",
+    "Kirby defeats Octacon and gains his first copy ability (fire), therefore the doubt is answered."
+   ],
+   "climax": "Kirby beats the giant octopus Octacon, and the fight debuts the fire copy ability.",
+   "ending": "Not in the source; the synopsis ends on the town accepting that he is the hero (inference).",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kirby, a small pink Star Warrior who has just crashed on the planet",
+   "want": "Not stated in the synopsis; the show shows him wanting food and play (memory, used only to interpret).",
+   "obstacle": "The town does not believe a harmless-looking child is the prophesied warrior.",
+   "how_the_want_is_shown": "He proves himself by fighting the monster; he is shown by action, not by a speech."
+  },
+  "world_rule_exposition": "A sage (Kabu) recites a prophecy before the hero arrives, so the 'rule' (a chosen warrior) is told by an elder to a frightened crowd and then tested right away.",
+  "tone": {
+   "comedy_devices": [
+    "a hero who looks harmless",
+    "the mismatch between the grand prophecy and the child-like hero"
+   ],
+   "dark_or_horror_devices": [
+    "animals vanishing from the farms",
+    "a giant fire-breathing monster"
+   ],
+   "shift_technique": "Not known from the synopsis."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A prophecy of a warrior named Kirby",
+    "payoff": "A pink traveler lands and defeats the monster."
+   },
+   {
+    "setup": "Sheep and livestock disappear",
+    "payoff": "The culprit is revealed as Octacon and is beaten."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-paragraph Wikipedia synopsis, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Open on a small mystery (missing animals) that raises a need, then let the prophecy name a hero before he appears, so his arrival is a payoff.",
+   "Make the hero look wrong for the job and let the first fight answer the doubt.",
+   "Debut the hero's special power in the first monster fight so the audience learns the show's core gimmick by seeing it."
+  ]
+ },
+ {
+  "series": "Kirby: Right Back at Ya!",
+  "episode": 2,
+  "title": "Oh No! Finding a Home for the Warrior (dub: A Blockbuster Battle)",
+  "year": 2001,
+  "genre_tags": [
+   "kids adventure",
+   "monster of the week",
+   "slapstick"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kirby:_Right_Back_at_Ya!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Tiff and Tuff try to find Kirby a home in Cappy Town, therefore the episode has a small domestic goal.",
+    "King Dedede and his aide Escargoon try to foil them, therefore the villain has a petty reason to act.",
+    "The pair order a monster named Blocky from the company (the villain's source of monsters), therefore the home hunt becomes a fight."
+   ],
+   "midpoint_turn": "The petty rivalry escalates into a monster delivery, so the story shifts from home-finding to defense (inferred).",
+   "b_part": [
+    "Kirby is nearly defeated by Blocky, therefore the situation turns serious.",
+    "Tiff, Tuff and Meta Knight support him, therefore he gets help instead of winning alone.",
+    "Kirby takes the Stone ability (debut), therefore he can match the super-dense monster."
+   ],
+   "climax": "Kirby turns heavy with the Stone ability and, with his friends' support, sinks the super-dense Blocky to the bottom of the ocean.",
+   "ending": "Not in the source.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kirby (with Tiff and Tuff as the active planners)",
+   "want": "A place to live in Cappy Town (the kids' goal for him).",
+   "obstacle": "Dedede and Escargoon sabotage the kids, and then a monster nearly beats Kirby.",
+   "how_the_want_is_shown": "The kids go house-hunting for him; Kirby himself is carried along."
+  },
+  "world_rule_exposition": "No new rule is told; the ability Stone is shown by use, and the villain's habit of ordering monsters repeats from the first episode (inferred from the synopsis).",
+  "tone": {
+   "comedy_devices": [
+    "a petty king and his aide plotting against a house search",
+    "the mismatch of a domestic goal and a giant monster"
+   ],
+   "dark_or_horror_devices": [
+    "a monster that nearly defeats the hero"
+   ],
+   "shift_technique": "Not known."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Dedede wants to block the home search",
+    "payoff": "He orders Blocky, which is then sunk."
+   },
+   {
+    "setup": "Kirby is nearly defeated",
+    "payoff": "Friends' support and a new ability turn it around."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-paragraph Wikipedia synopsis, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Give the weekly monster a petty cause (the villain is annoyed by a small plan) so stakes feel comic first, then big.",
+   "Let the hero's near-loss be solved by friends plus a fresh ability, so the team shares the win.",
+   "Put a small domestic goal (find a home) under the monster plot as the B-story's emotional thread."
+  ]
+ },
+ {
+  "series": "Kirby: Right Back at Ya!",
+  "episode": 3,
+  "title": "What?! Battle with Sir Meta Knight? (dub: Kirby's Duel Role)",
+  "year": 2001,
+  "genre_tags": [
+   "kids adventure",
+   "mentor story",
+   "monster of the week"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Kirby:_Right_Back_at_Ya!_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the synopsis."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "King Dedede commands a hesitant Meta Knight to challenge Kirby to a duel, therefore a fight between two heroes is on the calendar.",
+    "Meta Knight is unwilling, but must obey the king (public order), therefore he must find a way to do both.",
+    "Meta Knight uses the duel in secret to teach Kirby swordsmanship, therefore the villain's order becomes training."
+   ],
+   "midpoint_turn": "The duel's meaning flips: it looks like a fight but is a lesson, and only Kirby and Meta Knight know (from the synopsis).",
+   "b_part": [
+    "Kirby learns to use a sword (debut ability), therefore he has a new tool.",
+    "Dedede's newest monster Bugzzy arrives, therefore the lesson is tested at once.",
+    "Kirby uses the sword to fight Bugzzy, therefore the secret lesson pays off."
+   ],
+   "climax": "Kirby uses his new swordsmanship to defeat Bugzzy.",
+   "ending": "Not in the source.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kirby, with Meta Knight as the secret teacher",
+   "want": "Not stated; the plot gives Kirby the need to learn a skill.",
+   "obstacle": "A forced duel with a trained knight, and then a monster.",
+   "how_the_want_is_shown": "Kirby learns by doing during the duel."
+  },
+  "world_rule_exposition": "A new ability (Sword) is shown in training before it is needed, so the viewer learns its look and its use in a safe fight.",
+  "tone": {
+   "comedy_devices": [
+    "a duel that is secretly a lesson",
+    "a villain whose order helps the hero"
+   ],
+   "dark_or_horror_devices": [
+    "a hero fighting a trained knight",
+    "a new monster attack"
+   ],
+   "shift_technique": "Not known."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Meta Knight secretly teaches Kirby swordsmanship in the duel",
+    "payoff": "Kirby uses the sword against Bugzzy."
+   },
+   {
+    "setup": "Dedede orders the duel to hurt Kirby",
+    "payoff": "It becomes the reason the hero gets stronger."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-paragraph Wikipedia synopsis, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Let the villain's order secretly serve the hero (a duel that is a lesson), so the antagonist's plan causes his own defeat.",
+   "Teach the hero's new power in a low-stakes scene, then spend it on the monster in the climax.",
+   "Use a reluctant ally with a double meaning for what he does, so a simple scene reads as a secret."
+  ]
+ },
+ {
+  "series": "Cardcaptor Sakura",
+  "episode": 1,
+  "title": "Sakura and the Strange Magical Book",
+  "year": 1998,
+  "genre_tags": [
+   "magical girl",
+   "family",
+   "school",
+   "adventure"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cardcaptor Sakura/Cardcaptor Sakura 01-70 Crunchyroll (NIS) Subs.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Cardcaptor_Sakura_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open. A title card and the opening song come first (song lyrics sit at about 17-67 s), then a short dream of a voice calling Sakura plants the mystery."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A dream of an unseen voice wakes Sakura, therefore the first minutes are a morning-routine tour where she introduces herself, her dad, her brother and the family rule that mom is gone.",
+    "Sakura walks to school, therefore we meet Yukito (her crush, via a gift of candy) and her brother's rivalry, and then Tomoyo (best friend, with a camcorder), each introduced by one quick gag.",
+    "Class and baton practice show she is sporty but a little odd, but Sakura keeps thinking about the dream, therefore the dream is tied to what comes next.",
+    "Home alone at night she hears a noise from her father's library, therefore she goes in scared with no one to call.",
+    "She finds a book with a sealed card, reads the card aloud, but the word is a spell and a gust blows the pages empty."
+   ],
+   "midpoint_turn": "The book's guardian Kero wakes up (about 13 min in, the middle of the body): the cute talking toy explains the cards, the world rule and the catastrophe, but he also admits he overslept for 30 years, so the plot becomes a job Sakura did not ask for.",
+   "b_part": [
+    "Kero explains the cards and that she must collect them, but Sakura refuses, therefore he tests her by giving her the key and staff, which she gets by saying the words.",
+    "A card (Fly) attacks outside, therefore Sakura runs out in pajamas with Kero to the chase.",
+    "She cannot catch it with the Windy card because it is too fast, but Kero says it is her job to find a way, therefore she improvises.",
+    "She uses Windy as binding chains to hold the card and seals it, therefore she gets her first card."
+   ],
+   "climax": "Sakura ties down the flying card with the wind card and seals it, working out the way herself after the first approach fails.",
+   "ending": "Sakura rides the Fly card in the night sky, happy; Kero says he is looking forward to more and she answers yes, then notices she never agreed to the job.",
+   "c_part": "After the ending song, a mascot segment (Kero hosts 'Leave It To Kero') explains one item of the show, here the school uniform, in about 60 s, then a next-episode preview.",
+   "next_hook": "Preview: the Clow Cards are not for the family to find out, and Tomoyo wants to show a video."
+  },
+  "protagonist": {
+   "who": "Sakura Kinomoto, a cheerful fourth grader",
+   "want": "A normal happy day: breakfast with her family, a glance from Yukito, and no trouble.",
+   "obstacle": "Her fear of the dark and the empty house, then a job (collecting cards) she does not want and cannot refuse.",
+   "how_the_want_is_shown": "She dashes through breakfast to be early, she holds the candy Yukito gave her with a dreamy face, and she runs from the dark library, before she is forced out in her pajamas."
+  },
+  "world_rule_exposition": "The talking toy Kero explains the cards and the rules while eating the dinner she brought up; he is a comic figure who overslept, so the lecture is a gag about his mistake and her protest, and then the rule is shown right away by the Fly card attacking.",
+  "tone": {
+   "comedy_devices": [
+    "sibling teasing",
+    "Tomoyo's camcorder obsession",
+    "Kero as a sulky stuffed animal who eats snacks",
+    "Sakura running in pajamas"
+   ],
+   "dark_or_horror_devices": [
+    "noise in an empty house at night",
+    "a voice from a dream",
+    "the 'catastrophe' line"
+   ],
+   "shift_technique": "The scare is built from quiet silence (a 45 s stretch with few lines in the library) and releases into a gag when the mystery voice turns out to be a snoring toy."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The dream of a voice and a book in the opening minutes",
+    "payoff": "She finds the book and the voice is Kero, which links the dream to the plot."
+   },
+   {
+    "setup": "She says she is no good at math but great at being cheerful, and runs in a wobbly way",
+    "payoff": "Her athletic body and nerve are what let her catch the card; she is not a fighter but is quick."
+   },
+   {
+    "setup": "Early baton lesson",
+    "payoff": "She uses the same flair to swing the staff and the wind card."
+   },
+   {
+    "setup": "Tomoyo says she wants to film Sakura",
+    "payoff": "Next episode Tomoyo shows the video and becomes the one who knows her secret."
+   }
+  ],
+  "sound_and_music_notes": "The dialogue is dense in the morning scenes and drops to near silence in the library hunt; the sealing chant is repeated word for word in later episodes as a recurring spell sequence.",
+  "timing": {
+   "first_dialogue_s": 96.9,
+   "song_gaps": [
+    {
+     "start_s": 16.9,
+     "length_s": 49.9
+    },
+    {
+     "start_s": 1343.2,
+     "length_s": 58.1
+    }
+   ],
+   "last_dialogue_s": 1328.7,
+   "n_lines": 267,
+   "lines_per_min": 12.6,
+   "longest_silence_s": 53.5,
+   "scene_count_est": 12,
+   "how_estimated": "Crunchyroll English .ass file, 24.9 min incl. recap-free Kero segment and next-episode preview. Song gaps are the spans of the Lyrics style lines (the file carries no dialogue there); lines counted from the Default style between OP end and ED start; scene count from silences of 8 s or more plus place changes read from the lines (rough)."
+  },
+  "borrowable": [
+   "Introduce the whole cast through one ordinary morning that doubles as a rhythm of quick gags, so the audience knows who to miss when it gets scary.",
+   "Stage the first scare as quiet with few lines, and release it with a cute reveal (the voice is a snoring toy).",
+   "Let the sidekick's lecture be interrupted by an attack, so the rule is learned by use."
+  ]
+ },
+ {
+  "series": "Cardcaptor Sakura",
+  "episode": 2,
+  "title": "Sakura's Wonderful Friend",
+  "year": 1998,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "friendship",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cardcaptor Sakura/Cardcaptor Sakura 01-70 Crunchyroll (NIS) Subs.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Cardcaptor_Sakura_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the opening song plays first, then the story opens on a short wake-up scene with Kero's voice."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Sakura wakes to a mystery voice that is Kero, therefore she briefs us (and herself) with a short recap in her own words of the book, the cards and the job.",
+    "Breakfast with Dad and Toya, but Kero must stay hidden, therefore she juggles lies about waking up early and a chore at school.",
+    "She stops at Yukito's on a detour, therefore he gives her flowers to carry to her class, which makes her day.",
+    "At school Tomoyo shows a video she shot of the Fly chase, but Sakura panics that her secret is out, therefore Tomoyo says she saw it all and not only accepts it but is delighted."
+   ],
+   "midpoint_turn": "Tomoyo, the one person who could expose her, becomes an ally and brings her own idea: the world of Cardcaptor needs a costume and a camera operator.",
+   "b_part": [
+    "The next morning the school is a mess and the class is cancelled, therefore the three guess it is a Clow Card.",
+    "Kero insists on a night hunt at school, but Sakura is scared, therefore Tomoyo says she will come too, which only makes it worse for Sakura.",
+    "Tomoyo reveals a handmade battle costume, therefore Sakura goes in an outfit she is shy about, and Kero gets a matching one.",
+    "They meet the Shadow card, which steals the students' shadows, therefore Sakura's wind and flight moves fail against the number of shadows."
+   ],
+   "climax": "Sakura cannot beat many shadows until Tomoyo lights the shadows away with a bright light, then Sakura binds the real form and seals it.",
+   "ending": "Next morning Sakura thanks Tomoyo with a gift and Tomoyo, glowing, asks to make all her costumes from now on.",
+   "c_part": "Leave It To Kero segment about the costume and Tomoyo, then the next-episode preview.",
+   "next_hook": "Preview: Sakura gets a date with Yukito at the aquarium, but a Clow Card tries to ruin it."
+  },
+  "protagonist": {
+   "who": "Sakura Kinomoto",
+   "want": "To keep her Cardcaptor job secret from her family and from her friend, and to dodge night duty.",
+   "obstacle": "Her fear of the dark school, and a friend who has already found out.",
+   "how_the_want_is_shown": "She hides Kero in her room, lies about why she is up early, and refuses the night hunt by pleading and hiding her face."
+  },
+  "world_rule_exposition": "Sakura retells the book story to Tomoyo (and to the audience), with Kero interrupting about his proper title; the retelling is also a comic scene because Tomoyo is delighted by the talking toy.",
+  "tone": {
+   "comedy_devices": [
+    "Tomoyo's costume obsession",
+    "Kero as a fussy mascot",
+    "bodyguards that appear on cue",
+    "the contradiction of a scared hero"
+   ],
+   "dark_or_horror_devices": [
+    "school at night",
+    "shadows without owners",
+    "floating objects"
+   ],
+   "shift_technique": "The ghost-school scene is played straight with long quiet beats, then a sound cue (sudden noise) hits and the next line is a funny one."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tomoyo films Sakura at every chance",
+    "payoff": "Her camera work and light let her win the night fight."
+   },
+   {
+    "setup": "Sakura is scared of school at night",
+    "payoff": "She does it anyway, and the fear is what makes the cheerful ending land."
+   },
+   {
+    "setup": "Kero says some cards are active only at night",
+    "payoff": "The Shadow card is the night card."
+   },
+   {
+    "setup": "Tomoyo's costume is shown in the day",
+    "payoff": "It is worn in the fight and discussed again in the Kero segment."
+   }
+  ],
+  "sound_and_music_notes": "Dialogue is lighter near the night hunt; the spell sequence (key, wind binding, seal) is repeated, and each run is shorter, so the audience feels a routine.",
+  "timing": {
+   "first_dialogue_s": 92.95,
+   "song_gaps": [
+    {
+     "start_s": 16.9,
+     "length_s": 49.9
+    },
+    {
+     "start_s": 1342.9,
+     "length_s": 58.1
+    }
+   ],
+   "last_dialogue_s": 1329.3,
+   "n_lines": 274,
+   "lines_per_min": 12.9,
+   "longest_silence_s": 28.4,
+   "scene_count_est": 14,
+   "how_estimated": "Crunchyroll English .ass file, 24.9 min incl. recap-free Kero segment and next-episode preview. Song gaps are the spans of the Lyrics style lines (the file carries no dialogue there); lines counted from the Default style between OP end and ED start; scene count from silences of 8 s or more plus place changes read from the lines (rough)."
+  },
+  "borrowable": [
+   "Turn the person who could expose the hero into the hero's first ally in the first act, so the secret is a source of comedy not worry.",
+   "Have the monster's rule be solved by a friend's skill (light) not the hero's power.",
+   "Reuse the same transformation or spell sequence, shorter each time, as a rhythm the audience can join."
+  ]
+ },
+ {
+  "series": "Cardcaptor Sakura",
+  "episode": 3,
+  "title": "Sakura's Breathtaking First Date",
+  "year": 1998,
+  "genre_tags": [
+   "magical girl",
+   "romance (school-age crush)",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Cardcaptor Sakura/Cardcaptor Sakura 01-70 Crunchyroll (NIS) Subs.zip",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/List_of_Cardcaptor_Sakura_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the opening song comes first, then the story starts at the aquarium on a class trip (first line at about 86 s), which sets the place of the whole episode."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "Sakura loves the aquarium trip and watches the penguin show, therefore she is the one who sees a penguin sucked into a whirlpool and jumps to save it.",
+    "She nearly drowns, therefore it becomes a mystery she tells Kero, who laughs it off, and she senses it was not a normal accident.",
+    "At home her brother Toya has a work shift at the aquarium and Yukito comes for a snack, therefore Sakura bakes pancakes to be nice to him.",
+    "Kero names the culprit as the Watery card, therefore he explains it is invisible in water, breaks into drops when taken out, and that her three cards are weak against it."
+   ],
+   "midpoint_turn": "Sakura is stuck with no way to catch the card, but Yukito invites her on a date to the aquarium (that is, to the crime scene), so her wish and her duty collide.",
+   "b_part": [
+    "Tomoyo brings new gadgets, but Sakura phones to boast of the date, therefore Tomoyo turns up in disguise to film it.",
+    "At the aquarium Toya's job has changed to shaved ice, therefore he shadows the date as an overprotective chaperone.",
+    "Watery strikes at the date, and Sakura is swept away, therefore the date ends before it started.",
+    "The shaved ice gives Sakura the idea: freeze the water, therefore she leads the card to a freezer Yukito mentioned."
+   ],
+   "climax": "Sakura uses a freezing trick in the cold storage to turn the Watery card into ice and then binds and seals it.",
+   "ending": "The freed Sakura goes dreamy over Yukito again and Kero jokes that she is frozen too, with a closing punchline.",
+   "c_part": "Kero segment about her costume, shot by Tomoyo, then a preview.",
+   "next_hook": "Preview: Sakura and Kero are cleaning at home when a jungle grows out of the basement."
+  },
+  "protagonist": {
+   "who": "Sakura Kinomoto",
+   "want": "To get close to Yukito, and to keep the penguin and the aquarium safe.",
+   "obstacle": "A card she cannot catch with her tools, and a brother who is always near Yukito.",
+   "how_the_want_is_shown": "She bakes pancakes for him, stands outside the door too nervous to knock, and arrives 15 minutes early for the date."
+  },
+  "world_rule_exposition": "Kero explains the four elements and why Watery is hard in one speech over pancakes; the info is given as a problem with a list of what she lacks, so the audience learns the limits to track the solution.",
+  "tone": {
+   "comedy_devices": [
+    "Toya's chaperone trick",
+    "Tomoyo's disguise",
+    "Kero's pancake demands",
+    "Sakura's love-struck stare"
+   ],
+   "dark_or_horror_devices": [
+    "a penguin in a whirlpool",
+    "water that cannot be seen",
+    "near-drowning"
+   ],
+   "shift_technique": "The near-drowning is cut with the happy ending of the scene (waking up) so the scare lasts seconds; romance beats sit directly beside the threat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yukito mentions a very cold freezer at Toya's old job",
+    "payoff": "The same freezer is where she freezes the card."
+   },
+   {
+    "setup": "Kero lists what Sakura's three cards cannot do",
+    "payoff": "Her solution uses none of them for the capture itself, only her wits."
+   },
+   {
+    "setup": "Shaved ice dessert at the date",
+    "payoff": "It gives her the freeze idea."
+   },
+   {
+    "setup": "She boasts of the date on Tomoyo's answering machine",
+    "payoff": "Tomoyo appears in disguise and helps at the finish."
+   }
+  ],
+  "sound_and_music_notes": "The sealing spell is repeated once more; the capture sequence runs without dialogue for stretches (the long silences near 1190-1240 s).",
+  "timing": {
+   "first_dialogue_s": 85.7,
+   "song_gaps": [
+    {
+     "start_s": 16.9,
+     "length_s": 49.9
+    },
+    {
+     "start_s": 1343.4,
+     "length_s": 58.1
+    }
+   ],
+   "last_dialogue_s": 1333.0,
+   "n_lines": 293,
+   "lines_per_min": 13.8,
+   "longest_silence_s": 46.2,
+   "scene_count_est": 16,
+   "how_estimated": "Crunchyroll English .ass file, 24.9 min incl. recap-free Kero segment and next-episode preview. Song gaps are the spans of the Lyrics style lines (the file carries no dialogue there); lines counted from the Default style between OP end and ED start; scene count from silences of 8 s or more plus place changes read from the lines (rough)."
+  },
+  "borrowable": [
+   "Plant the solution as an offhand fact (the freezer) early in a romance scene so the payoff feels earned.",
+   "Put the hero's wish and the plot problem in the same place (the date is at the crime scene).",
+   "List what the hero's tools cannot do before the climax, then solve it with something off the list."
+  ]
+ },
+ {
+  "series": "Ojamajo Doremi",
+  "episode": 1,
+  "title": "I'm Doremi! I'm a Witch Apprentice",
+  "year": 1999,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "slice of life",
+   "comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi_season_1",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known from the sources; no cold open is claimed."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Doremi, a third grader, finds a strange magic shop, therefore she meets its owner and notices something odd about her.",
+    "She calls the owner out as a witch, therefore the rule of the world kicks in at once: a witch revealed by a human is cursed.",
+    "The owner Majo Rika turns into a frog, therefore the comic image of a witch-frog is the first big gag and the first stake."
+   ],
+   "midpoint_turn": "The curse is the turning point: Rika can only be restored if Doremi becomes her witch apprentice, so a girl's blunder becomes a job (from the synopsis; the split between halves is not known).",
+   "b_part": [
+    "Rika makes Doremi her apprentice, therefore Doremi gets the power to cast magic.",
+    "Doremi must pass witch tests to turn Rika back, therefore the long goal of the series (nine exams) is stated.",
+    "Doremi must also keep her identity secret from other humans, therefore a second rule creates future trouble."
+   ],
+   "climax": "Not known in detail; the synopsis puts the turn at the moment Doremi accepts the apprentice role to undo the harm she caused.",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": "Ep 2 is a body or life swap with Hazuki, so the next plot is a friend story."
+  },
+  "protagonist": {
+   "who": "Doremi Harukaze, a third-grade girl in the town of Misora",
+   "want": "Not stated in the sources; the show opens on her wish for something exciting (memory, used only to interpret).",
+   "obstacle": "Her blunder caused Rika's curse, so she must fix it; she also has a secret to hide from other humans.",
+   "how_the_want_is_shown": "She runs to the shop and shouts the accusation: her curiosity is shown by an act that goes wrong."
+  },
+  "world_rule_exposition": "The rule (a witch exposed by a human is cursed into a frog) is taught by the act: Doremi calls the owner a witch and the curse hits at once, so the rule is delivered as a cause and effect gag.",
+  "tone": {
+   "comedy_devices": [
+    "a witch turned into a frog by an accusation",
+    "a clumsy child with a big task"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Doremi exposes a witch",
+    "payoff": "She must become the witch's apprentice to fix it."
+   },
+   {
+    "setup": "Rika is cursed into a frog",
+    "payoff": "Returning her to a human is the long goal of the nine exams."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-sentence Wikipedia synopsis plus the series-level plot, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Make the hero's one careless act cause the curse that defines the show, so the premise is a consequence and not a lecture.",
+   "State the long goal (nine exams) and the secret rule (hide your identity) in the first episode as two separate pressures.",
+   "Teach the world rule by one visual gag (witch becomes frog) rather than a speech."
+  ]
+ },
+ {
+  "series": "Ojamajo Doremi",
+  "episode": 2,
+  "title": "I, Become Hazuki-chan! (dub: Being Dorie, Being Reanne)",
+  "year": 1999,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "friendship",
+   "life-swap comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi_season_1",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Doremi and her best friend Hazuki each believe the other is luckier, therefore they wish to swap lives for a day.",
+    "They carry out the swap, therefore each gets a day in the other's family and habits (inferred from the title and synopsis)."
+   ],
+   "midpoint_turn": "Not known; the synopsis only says the swap 'leads to a few consequences'.",
+   "b_part": [
+    "The swap brings trouble that neither expected, therefore each has to cope with the other's life.",
+    "The girls see the other's burdens, therefore the envy turns into respect (inferred from the premise; not stated)."
+   ],
+   "climax": "Not stated in the synopsis.",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": "Ep 3: a new transfer student, Aiko, arrives."
+  },
+  "protagonist": {
+   "who": "Doremi Harukaze (with Hazuki Fujiwara as co-lead)",
+   "want": "To have the other girl's seemingly easier life for a day.",
+   "obstacle": "The swap has consequences neither predicted.",
+   "how_the_want_is_shown": "The wish itself drives the plot; they act on it by swapping."
+  },
+  "world_rule_exposition": "No new magic rule is listed in the synopsis; the episode is about the friendship rule 'the grass is greener' and uses magic as the means.",
+  "tone": {
+   "comedy_devices": [
+    "a swap of lives between two very different girls"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Each girl envies the other",
+    "payoff": "The swap shows what the other's life costs (inferred)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-sentence Wikipedia synopsis plus the series-level plot, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Give a small cast member's episode a symmetrical wish (two friends envy each other), so one swap gives two stories at once.",
+   "Use magic only as the device that tests a friendship, so the stakes are emotional not a fight.",
+   "Name the 'consequences' of a wish as the episode's engine."
+  ]
+ },
+ {
+  "series": "Ojamajo Doremi",
+  "episode": 3,
+  "title": "The Transfer Student from Naniwa! Aiko Debuts (dub: The Spit Curl Girl)",
+  "year": 1999,
+  "genre_tags": [
+   "magical girl",
+   "school",
+   "friendship"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi_season_1",
+    "kind": "synopsis"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Ojamajo_Doremi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 22,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not known."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "A new girl, Aiko Senoo, transfers in from Osaka, therefore the class has a newcomer with her own manner.",
+    "She unintentionally upsets Doremi and Hazuki at first, therefore a small conflict opens between the three."
+   ],
+   "midpoint_turn": "Doremi gets to know Aiko and befriends her, so the story changes from friction to a shared goal (from the synopsis).",
+   "b_part": [
+    "Parents' Day at school is coming, therefore Doremi looks for ways to cheer Aiko up (the synopsis implies Aiko's family situation is a sore point; not detailed).",
+    "Doremi tries to help with her new friend, therefore the third main girl joins the group by the end."
+   ],
+   "climax": "Not stated in detail; the synopsis puts the emotional peak around Parents' Day.",
+   "ending": "Not in the sources.",
+   "c_part": null,
+   "next_hook": "Ep 4: Hazuki and Aiko find out Doremi's secret and become witch apprentices too."
+  },
+  "protagonist": {
+   "who": "Doremi Harukaze",
+   "want": "To befriend the new girl and cheer her up.",
+   "obstacle": "A first clash with Aiko, and Aiko's trouble around Parents' Day.",
+   "how_the_want_is_shown": "Doremi tries different ways to cheer Aiko up (from the synopsis)."
+  },
+  "world_rule_exposition": "None stated; the episode adds a cast member and keeps the magic aside.",
+  "tone": {
+   "comedy_devices": [
+    "a loud Osaka-dialect newcomer clashing with the two friends"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Aiko upsets the two friends at first",
+    "payoff": "She becomes the third friend of the trio."
+   },
+   {
+    "setup": "Parents' Day is coming",
+    "payoff": "It is the occasion where the friendship shows (inferred)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitles found for this series (not on the subtitle site); card stands on a one-sentence Wikipedia synopsis plus the series-level plot, so unknown fields say so. No timing data."
+  },
+  "borrowable": [
+   "Introduce the third lead as a friction (a bad first impression) and turn it into friendship in one episode.",
+   "Pin the emotional beat to a dated school event (Parents' Day) so the episode has a deadline.",
+   "Keep the magic offstage in a cast-intro episode, so the new character gets the whole spotlight."
+  ]
+ }
+]

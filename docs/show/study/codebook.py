@@ -225,7 +225,15 @@ def cmd_shards(cards_dir, out_dir):
     for c in cards:
         by.setdefault(c["id"].rsplit("-", 1)[0], []).append(c)
     for g, cs in by.items():
-        json.dump(cs, open(os.path.join(out_dir, f"shard_{g}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        path = os.path.join(out_dir, f"shard_{g}.json")
+        text = json.dumps(cs, ensure_ascii=False, indent=1)
+        if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+            tmp = path + ".tmp"
+            open(tmp, "w", encoding="utf-8").write(text)
+            os.replace(tmp, path)          # never a moment without the file (coders may be reading)
+    for old in glob.glob(os.path.join(out_dir, "shard_*.json")):
+        if os.path.basename(old)[6:-5] not in by:
+            os.remove(old)                 # a group whose cards were all replaced by a re-read
     print(f"{len(cards)} cards -> {len(by)} shards in {out_dir}")
 
 

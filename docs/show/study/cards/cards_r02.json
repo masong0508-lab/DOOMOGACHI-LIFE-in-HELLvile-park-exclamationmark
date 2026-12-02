@@ -1,0 +1,1171 @@
+[
+ {
+  "series": "Excel Saga",
+  "episode": 1,
+  "title": "Premiere (title not verified)",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "satire",
+   "sci-fi spoof"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory: a short gag or narrator set piece before the credits that states the week's silly mission and sets the pace of the joke engine."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Excel declares her devotion to her leader and the plan to take over a city, so the premise is stated by a character who believes it completely.",
+    "Her plan runs into the plain fact that she has no money and no food, therefore the grand mission turns into a hunt for rent.",
+    "Hyatt appears, collapses and revives, therefore the audience learns the show's death-is-a-gag rule in one beat.",
+    "Excel's improvised scheme escalates a step further than any sensible person would, but the real world answers with a small humiliating failure."
+   ],
+   "midpoint_turn": "From memory only: the plan switches from the big mission to a smaller, absurder emergency, usually announced by a title or director interruption.",
+   "b_part": [
+    "The new emergency is attacked at full speed, therefore the supporting cast is introduced as fast victims or witnesses.",
+    "The solution grows more elaborate, but each step breaks the previous one.",
+    "The leader watches from the base and adds a pointless new order, so the plan swerves again."
+   ],
+   "climax": "The scheme collapses spectacularly, usually through Excel's own overreach.",
+   "ending": "A reset gag: everyone is fine, nothing is achieved, and the mission is formally postponed.",
+   "c_part": null,
+   "next_hook": "A mock next-episode tease that promises something different."
+  },
+  "protagonist": {
+   "who": "Excel, a hyper-energetic agent of a would-be world-conquest group, with her fragile flatmate Hyatt",
+   "want": "To serve her leader's plan to conquer the city.",
+   "obstacle": "Poverty, impulsiveness and Hyatt's frailty; the city simply does not care.",
+   "how_the_want_is_shown": "She sprints, shouts the plan aloud, and attacks the nearest obstacle without a second thought."
+  },
+  "world_rule_exposition": "A narrator or the leader states the premise as if it were serious politics; the rule is taught by Excel acting on it, not by a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "speed-talking deadpan against frantic action",
+    "fourth-wall interruptions by the director's cartoon stand-in",
+    "fake genre openings that the episode then abandons",
+    "running gag of a hungry pet and a flatmate who keeps collapsing"
+   ],
+   "dark_or_horror_devices": [
+    "cheerful casual death and revival of Hyatt",
+    "deadpan poverty and starvation played as a joke"
+   ],
+   "shift_technique": "Never shifts to sincere; every dark beat is delivered at the same cheerful speed so the cruelty stays funny."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hyatt's frailty is shown in the first minutes.",
+    "payoff": "It is cashed in again as a late-episode gag."
+   },
+   {
+    "setup": "The leader's grand order.",
+    "payoff": "It is undercut by the small outcome."
+   }
+  ],
+  "sound_and_music_notes": "UNVERIFIED MEMORY CARD: the only Excel Saga subtitle set on kitsunekko is image-based (sub+idx), Wikipedia returned 429 and the fan wiki 403, so nothing was fetched for this episode. Beats are a reconstruction of the series' engine, not verified episode content.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Introduce the world's absurd rule through a believer who acts on it at full speed, not through a briefing.",
+   "Let the cast's cruelty be played at the same cheerful speed as the jokes so the tone stays one thing.",
+   "Use a recurring body-gag (collapse and revive) as a one-second clock for the whole episode."
+  ]
+ },
+ {
+  "series": "Excel Saga",
+  "episode": 2,
+  "title": "Second episode (title not verified)",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "satire",
+   "sci-fi spoof"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory: a short gag or narrator set piece before the credits that states the week's silly mission and sets the pace of the joke engine."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The week's mission is announced in a mock-serious frame, therefore the audience reads the episode as a parody of a genre.",
+    "Excel starts the mission but is distracted by hunger, therefore a food gag and the pet enter the story.",
+    "A bystander is pulled in, but Excel's help ruins their day, so the b-plot is born.",
+    "The genre parody tightens, therefore costume and set-piece gags stack up."
+   ],
+   "midpoint_turn": "From memory only: the parody frame is dropped or flipped, so the second half re-sets expectation.",
+   "b_part": [
+    "Hyatt's condition and Excel's speed collide, therefore a slapstick crisis.",
+    "The leader changes the objective by radio, so Excel changes direction mid-run.",
+    "A new bizarre character from the city's cast turns up and complicates things."
+   ],
+   "climax": "The parody's big set piece finishes in over-the-top violence played as a joke.",
+   "ending": "A calm closing image that undoes everything.",
+   "c_part": null,
+   "next_hook": "Next-episode tease."
+  },
+  "protagonist": {
+   "who": "Excel, a hyper-energetic agent of a would-be world-conquest group, with her fragile flatmate Hyatt",
+   "want": "To complete the assigned mission and be praised by her leader.",
+   "obstacle": "Her appetite and impulsiveness; the world is also hostile.",
+   "how_the_want_is_shown": "She talks to herself aloud, assigns herself missions, and breaks into unsolicited action."
+  },
+  "world_rule_exposition": "The genre parody itself carries the rule: viewers who know the genre learn the world from what is being mocked.",
+  "tone": {
+   "comedy_devices": [
+    "speed-talking deadpan against frantic action",
+    "fourth-wall interruptions by the director's cartoon stand-in",
+    "fake genre openings that the episode then abandons",
+    "running gag of a hungry pet and a flatmate who keeps collapsing"
+   ],
+   "dark_or_horror_devices": [
+    "cheerful casual death and revival of Hyatt",
+    "deadpan poverty and starvation played as a joke"
+   ],
+   "shift_technique": "Never shifts to sincere; every dark beat is delivered at the same cheerful speed so the cruelty stays funny."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Excel's hunger is established early.",
+    "payoff": "Food comes back as the final gag."
+   },
+   {
+    "setup": "The mission order.",
+    "payoff": "It is reversed by the leader at the end."
+   }
+  ],
+  "sound_and_music_notes": "UNVERIFIED MEMORY CARD: the only Excel Saga subtitle set on kitsunekko is image-based (sub+idx), Wikipedia returned 429 and the fan wiki 403, so nothing was fetched for this episode. Beats are a reconstruction, not verified episode content.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Use a genre parody as the shape of the A-part and break it at the eyecatch.",
+   "Have the episode goal change by radio mid-chase so the plot keeps moving.",
+   "Let a basic need (hunger) pay off at the last beat."
+  ]
+ },
+ {
+  "series": "Excel Saga",
+  "episode": 3,
+  "title": "Third episode (title not verified)",
+  "year": 1999,
+  "genre_tags": [
+   "comedy",
+   "parody",
+   "satire",
+   "sci-fi spoof"
+  ],
+  "sources": [],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "From memory: a short gag or narrator set piece before the credits that states the week's silly mission and sets the pace of the joke engine."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A new parody frame is announced, therefore the cold open sets a new tone for the week.",
+    "Excel plunges into it with complete commitment, therefore she meets the week's guest cast.",
+    "The frame contains a trap she doesn't see, so the first complication arrives early.",
+    "The leader gives a contradictory order, therefore the plot splits."
+   ],
+   "midpoint_turn": "From memory only: the episode's frame breaks or is revealed to be a fake, around the eyecatch.",
+   "b_part": [
+    "Hyatt is pulled into the story and suffers, therefore the slapstick escalates.",
+    "The guest cast's own goals collide with Excel's, so the climax needs a crowd.",
+    "The director's stand-in interrupts to comment on the budget or schedule."
+   ],
+   "climax": "A big crowd set piece in which the frame collapses.",
+   "ending": "A deadpan morning-after reset.",
+   "c_part": null,
+   "next_hook": "A tease for the next parody."
+  },
+  "protagonist": {
+   "who": "Excel, a hyper-energetic agent of a would-be world-conquest group, with her fragile flatmate Hyatt",
+   "want": "To follow orders and win the week's challenge.",
+   "obstacle": "Her overreaction; resources run out; guests oppose her.",
+   "how_the_want_is_shown": "She reads the situation wrong at maximum volume and acts on it."
+  },
+  "world_rule_exposition": "The frame's genre rules are explained by a loud character who is wrong about them, therefore the viewer learns by correcting.",
+  "tone": {
+   "comedy_devices": [
+    "speed-talking deadpan against frantic action",
+    "fourth-wall interruptions by the director's cartoon stand-in",
+    "fake genre openings that the episode then abandons",
+    "running gag of a hungry pet and a flatmate who keeps collapsing"
+   ],
+   "dark_or_horror_devices": [
+    "cheerful casual death and revival of Hyatt",
+    "deadpan poverty and starvation played as a joke"
+   ],
+   "shift_technique": "Never shifts to sincere; every dark beat is delivered at the same cheerful speed so the cruelty stays funny."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The frame's ground rules.",
+    "payoff": "They are broken for the finale."
+   },
+   {
+    "setup": "A resource shortage.",
+    "payoff": "It pays off in the last gag."
+   }
+  ],
+  "sound_and_music_notes": "UNVERIFIED MEMORY CARD: the only Excel Saga subtitle set on kitsunekko is image-based (sub+idx), Wikipedia returned 429 and the fan wiki 403, so nothing was fetched for this episode. Beats are a reconstruction, not verified episode content.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": null
+  },
+  "borrowable": [
+   "Open every episode by announcing a different genre costume, then bend it.",
+   "Use an interrupting meta voice as a pressure valve for pacing.",
+   "Make the ending a reset instead of a lesson."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 1,
+  "title": "Excretion Without Honor and Humanity / Death Race 2010 (two halves)",
+  "year": 2010,
+  "genre_tags": [
+   "adult comedy",
+   "action",
+   "parody",
+   "supernatural",
+   "Western-cartoon style"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Panty%20and%20Stocking%20with%20Garterbelt/%5BHorribleSubs%5D_Panty_and_Stocking_with_Garterbelt_01-13.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the episode starts on the opening, and a narrator sets the city and the week's theme over it (staff credits at 0:35 sit inside this)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator states the city sits on the fault line between Heaven and Hell, therefore the premise arrives as a trailer voice-over in under a minute.",
+    "The angels are woken to be told of a new Ghost, but they are only interested in sweets and dates, therefore the priest has to bribe them with Heaven Coins and the rule that they must earn their way home.",
+    "A plumber-turned-spirit smells so bad that humans cannot approach, so the sisters are the only ones who can act.",
+    "Panty and Stocking only agree because a dessert is promised, therefore the stake is a cake, not the city.",
+    "They transform their underwear into weapons and finish the Ghost, but only after the monster makes a very loud mess."
+   ],
+   "midpoint_turn": "A title card for the second half; the A-story's cake bribe is paid and the show resets to a new Ghost.",
+   "b_part": [
+    "A driverless sports car tears through town, therefore a news bulletin voice carries the setup.",
+    "Panty abandons a date to chase it on her motorbike and Stocking turns up late with her own agenda, so the two want different things.",
+    "The car-and-train chase escalates by hardware: first bikes, then a train, then a speed-up that has to be stopped by technique.",
+    "A last-second skill beats raw speed, therefore the Ghost is defeated."
+   ],
+   "climax": "The sisters combine weapons and shoot the Ghost off the track at the end of the chase.",
+   "ending": "A short exchange in the aftermath (technique beats speed) leaves Stocking cold and Panty cheerful, then the opening narration is echoed as a closing narration about Heaven and Hell.",
+   "c_part": null,
+   "next_hook": "No plot hook; the closing narration repeats the fault-line phrase as a bumper."
+  },
+  "protagonist": {
+   "who": "Panty and Stocking, two fallen angels who work as Ghost-hunters",
+   "want": "A sweet or a thrill now, and eventually enough Heaven Coins to go home",
+   "obstacle": "Garterbelt's rules, their own laziness, and a Ghost that makes ordinary action impossible",
+   "how_the_want_is_shown": "Panty goes for fast cars and men; Stocking goes for dessert; they must be bribed or pulled away from them by name."
+  },
+  "world_rule_exposition": "A narrator and the priest tell the rule: Ghosts feed on the city, angels earn coins by killing them; the rule is also in the action (the sisters transform and fire immediately).",
+  "tone": {
+   "comedy_devices": [
+    "crude dialogue played in a cute-western cartoon style",
+    "a narrator voice that over-sells every trivial beat",
+    "fast-cut transformation parody",
+    "contrast between sweet-looking design and filthy talk"
+   ],
+   "dark_or_horror_devices": [
+    "a Ghost that smells so bad people cannot approach it",
+    "grotesque gore on Ghosts played as slapstick",
+    "a city-wide threat voiced as a news bulletin"
+   ],
+   "shift_technique": "The show never softens the camera: it plays gross and violent beats in the same bright, rounded cartoon style so cruelty and cuteness never need a transition."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Stocking's dessert order is established first.",
+    "payoff": "She demands it as payment before she will fight the first Ghost."
+   },
+   {
+    "setup": "The priest tells them to avoid being dropped by earning Heaven Coins.",
+    "payoff": "Coin pickup is the last action of both halves."
+   },
+   {
+    "setup": "Panty's date is interrupted by the Ghost call.",
+    "payoff": "The aftermath shows she got what she wanted anyway."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: no OP/ED text, so no song data. From reliable knowledge of the show: club-music scoring, a sped-up transformation sequence, a dedicated closing narration voice. The title card for the second half is on screen at 12:07.",
+  "timing": {
+   "first_dialogue_s": 30.9,
+   "song_gaps": [],
+   "last_dialogue_s": 1353.0,
+   "n_lines": 371,
+   "lines_per_min": 17.2,
+   "longest_silence_s": 33.8,
+   "scene_count_est": 21,
+   "how_estimated": "Counted gaps of 10 s or more between lines (20 found) plus one; the two halves split at the 12:07 title card."
+  },
+  "borrowable": [
+   "Cut the episode into two self-contained 11-minute stories with a title card between them; each has its own bribe, Ghost and payoff.",
+   "Bracket the episode with the same narrator speech at the start and end so the world rule is restated as a ritual.",
+   "Make the stake tiny and concrete (a promised dessert) so the monster's size stops mattering."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 2,
+  "title": "High-school infiltration / a film-set half (halves; titles not verified)",
+  "year": 2010,
+  "genre_tags": [
+   "adult comedy",
+   "action",
+   "parody",
+   "supernatural",
+   "Western-cartoon style"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Panty%20and%20Stocking%20with%20Garterbelt/%5BHorribleSubs%5D_Panty_and_Stocking_with_Garterbelt_01-13.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the episode starts on the opening, and a narrator sets the city and the week's theme over it (staff credits at 0:35 sit inside this)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator sets the week's theme and the priest tells them students are vanishing at a school, therefore the sisters have to go undercover.",
+    "They cannot pass as ordinary students, but they do not try, so the school's hierarchy reacts at once.",
+    "A queen-bee student rules the school and is insulted by them, therefore a school-politics conflict starts alongside the Ghost hunt.",
+    "The occult-club boy follows them, so a normal human enters the supernatural plot.",
+    "The school's Ghost shows up, therefore the queen-bee's rule is exposed as the real danger and ends."
+   ],
+   "midpoint_turn": "Title and credits card at about 11:28; the school story closes and a showbiz story begins.",
+   "b_part": [
+    "Panty is made a teen brand ambassador for a pink product line, so she is suddenly famous.",
+    "She wants to be taken seriously as an actor, but is offered a film role without checking the contract, therefore a scandal looms.",
+    "Stocking sees the reveal and sabotages her sister's chances, because their rivalry gets worse once there are cameras.",
+    "They fix it by collecting every copy and recovering the master tape, but the quest escalates into a series of increasingly bad finds."
+   ],
+   "climax": "A race to retrieve the last tape ends in a successful recovery, but at a price.",
+   "ending": "At the premiere the film is released with one of the sisters edited out of every frame, therefore the credit joke lands on her.",
+   "c_part": null,
+   "next_hook": "No hook; the closing joke is the last note."
+  },
+  "protagonist": {
+   "who": "Panty (and Stocking as foil), fallen angels",
+   "want": "Panty wants fame and adoration; Stocking wants to stay out of the spotlight and see her sister fall",
+   "obstacle": "A bad contract, a rival sister and a secret that could ruin the film",
+   "how_the_want_is_shown": "Panty goes for the cameras and compliments; Stocking offers a sarcastic comment each time Panty basks."
+  },
+  "world_rule_exposition": "The school's rules are shown by the sisters breaking them on arrival; the show's world is explained by a geek character with a gadget who uses it to read the Ghost.",
+  "tone": {
+   "comedy_devices": [
+    "status-fight comedy between rival sisters",
+    "fake product commercials and brand jingles",
+    "genre parody of a teen-drama school plot",
+    "a fast-talking voice over a trailer-style rundown"
+   ],
+   "dark_or_horror_devices": [
+    "a Ghost that attacks in swarms",
+    "a sudden bodily horror reveal of the Ghost's true form",
+    "an ordinary human drawn into danger"
+   ],
+   "shift_technique": "Mood changes in one cut: a bright school or showbiz scene cuts straight to a monster, and the sisters react in the same bored voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The queen-bee insists on being the school's ruler.",
+    "payoff": "The sisters take her crown and then she becomes the Ghost's victim."
+   },
+   {
+    "setup": "Panty is flattered by a talent scout and signs without reading.",
+    "payoff": "Every copy of the film must be recovered to save her career."
+   },
+   {
+    "setup": "Stocking keeps hinting she can destroy her sister's career.",
+    "payoff": "She acts on it and is cut from the film in the end."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: no song data. The dialogue density is high and the quiet spots are short; on-screen credits show at 0:35 and 11:28.",
+  "timing": {
+   "first_dialogue_s": 30.9,
+   "song_gaps": [],
+   "last_dialogue_s": 1342.5,
+   "n_lines": 416,
+   "lines_per_min": 19.5,
+   "longest_silence_s": 25.2,
+   "scene_count_est": 12,
+   "how_estimated": "Counted gaps of 10 s or more between lines (11 found) plus one."
+  },
+  "borrowable": [
+   "Give the supporting human a gadget that explains the monster in one line so the lead cast can stay lazy.",
+   "End the second half with a credit-joke twist that punishes one lead for her own scheme.",
+   "Open one half in a school and the other in a media setting so each half has its own set of jokes."
+  ]
+ },
+ {
+  "series": "Panty & Stocking with Garterbelt",
+  "episode": 3,
+  "title": "A sisters-quarrel half / a war-parody half (titles not verified)",
+  "year": 2010,
+  "genre_tags": [
+   "adult comedy",
+   "action",
+   "parody",
+   "supernatural",
+   "Western-cartoon style"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Panty%20and%20Stocking%20with%20Garterbelt/%5BHorribleSubs%5D_Panty_and_Stocking_with_Garterbelt_01-13.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 22.5,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open: the episode starts on the opening, and a narrator sets the city and the week's theme over it (staff credits at 0:35 sit inside this)."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator talks about siblings who are strangers and fight, therefore the theme is stated before the plot starts.",
+    "A prized dessert goes missing and Stocking says nothing, so the quarrel begins as a tiny crime.",
+    "A string of insults about each other's habits and boyfriends escalates, therefore they refuse to work together.",
+    "They split up and take separate paths to the same Ghost, so each faces it alone and loses.",
+    "Only once they stop fighting do they remember that their weapons are strongest as a pair, therefore the Ghost is beaten by the quarrel itself."
+   ],
+   "midpoint_turn": "A staff-credit card at about 11:45 closes the quarrel half and starts a military-parody half.",
+   "b_part": [
+    "An army of tiny soldiers on a doomed mission is introduced through a mock war-diary voice-over, so the setup is told from the enemy's side.",
+    "The angels have to protect a shortage-stricken paper plant, but the tiny army is sincere and heroic, therefore the fight becomes unequal and funny.",
+    "A priest delivers a sermon about the shortage and the sisters join because of the coins.",
+    "The tiny army's leader makes a last stand, but the sisters brush them aside with a joke weapon."
+   ],
+   "climax": "A one-sided assault by the angels ends the tiny army's mission in a single swing.",
+   "ending": "The same war-diary voice-over from the start is replayed with the last entry added.",
+   "c_part": null,
+   "next_hook": "No hook; the diary voice-over is the button."
+  },
+  "protagonist": {
+   "who": "Panty and Stocking",
+   "want": "Each wants to be right about who ate the dessert, and to be left alone by the other",
+   "obstacle": "Each other, and a Ghost that only loses to their combined weapons",
+   "how_the_want_is_shown": "They separate on purpose and go to different places to prove they don't need each other."
+  },
+  "world_rule_exposition": "A narrator gives the theme (siblings as strangers) and the Ghost's rule is shown when it exploits the quarrel; the priest and a gadget voice explain the rest in a single line.",
+  "tone": {
+   "comedy_devices": [
+    "sibling insult trading",
+    "mock-heroic war-diary narration",
+    "tiny-army parody of a war film",
+    "crude innuendo played as military talk"
+   ],
+   "dark_or_horror_devices": [
+    "a Ghost that exploits the feud",
+    "body-horror in a monstrous form",
+    "a battlefield tone used against tiny soldiers"
+   ],
+   "shift_technique": "A strict tonal hand-off: the quarrel half stays small and bitter, the war half uses a straight-faced war-film voice; the show relies on the contrast, not a transition."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The missing dessert.",
+    "payoff": "The reveal of who ate it closes the sisters' truce."
+   },
+   {
+    "setup": "The weapons are said to be strongest when combined.",
+    "payoff": "Only after the truce does the Ghost fall."
+   },
+   {
+    "setup": "The war-diary voice-over opens the half with a plan.",
+    "payoff": "The same text returns at the end with a last entry."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only. The longest silence (about 53 s) sits around 14:30 to 15:30 in the war-parody half and is a pure action sequence with no dialogue.",
+  "timing": {
+   "first_dialogue_s": 31.0,
+   "song_gaps": [],
+   "last_dialogue_s": 1347.6,
+   "n_lines": 428,
+   "lines_per_min": 19.9,
+   "longest_silence_s": 53.5,
+   "scene_count_est": 12,
+   "how_estimated": "Counted gaps of 10 s or more between lines (11 found) plus one."
+  },
+  "borrowable": [
+   "Let the Ghost's rule exploit the lead characters' flaw (quarrel) so the fix is character, not power.",
+   "Use a repeated voice-over text at the start and end of a half, with one new line added at the end.",
+   "Give a long wordless action stretch (about a minute) at the high point of the second half."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 1,
+  "title": "Keroro Gunso, debut episode (two shorts; titles on screen not confirmed)",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi parody",
+   "family comedy",
+   "otaku humor"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Keroro%20Gunsou/Keroro-Gunsou-English-Subs.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 50,
+    "what_it_does": "A grave narrator describes an alien invasion of Earth in the style of a disaster trailer, then the episode cuts to a small frog doing housework, so the first joke is the gap between the two."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The frog commander is shown not conquering anything but vacuuming the house, therefore the status quo is a joke before any plot starts.",
+    "He holds a weapon that could wreck a planet, but a small human gives him housework instead, so the weapon becomes a tool for chores.",
+    "The family mother offers him a private room, but warns him not to bring in anything weird, therefore he treats it as his base.",
+    "The room is said to be haunted, so the prize turns out to come with a ghost and the frog is the one scared."
+   ],
+   "midpoint_turn": "Cliffhanger at about 10:55 teases the second short with a promise of details, then a new title card for the second short ('Keroro Rising') at 11:07.",
+   "b_part": [
+    "The second short replays the opening invasion narration in the past tense, therefore the whole premise is retold as the origin.",
+    "The frog takes a boy hostage, but the boy's sister and mother appear, so the family is shown as a real threat to him.",
+    "The frog fears dissection, so he is trapped by the mother's offhand cooking remark.",
+    "His comrades' fleet announces it is leaving, therefore he is abandoned on Earth."
+   ],
+   "climax": "The frog's weapon backfires on the family and the mother adopts him as a model for her work.",
+   "ending": "The fleet retreats and the frog is formally attached to the household: the invasion's first leg begins.",
+   "c_part": "Short ending-song and a closing scene: a narrator reads the next-time card and the frog yelps.",
+   "next_hook": "Next-time card promises a rich girl and a second frog (Tamama)."
+  },
+  "protagonist": {
+   "who": "Sergeant Keroro, a lazy alien frog",
+   "want": "To be treated as a conqueror and to have a private space of his own",
+   "obstacle": "A family that treats him as a pet or helper, a mother he fears, and abandonment by his own army",
+   "how_the_want_is_shown": "He announces plans with a salute and a mock-heroic voice, then is sent to do chores."
+  },
+  "world_rule_exposition": "The rule (aliens hide among humans and are weak against the family) is given by a mock-serious narrator at the start, then by the mother's matter-of-fact behavior; the two flip the genre.",
+  "tone": {
+   "comedy_devices": [
+    "mock-epic narration undercut by chores",
+    "fan-service-free otaku references (models, anime parodies)",
+    "a confident announcement followed by failure",
+    "rapid cut to a deadpan family reaction"
+   ],
+   "dark_or_horror_devices": [
+    "a fake haunted-room legend told by the family",
+    "a repeated joke about dissection (offscreen, never shown)"
+   ],
+   "shift_technique": "A sudden fake horror tone for the haunted room is dissolved by a mundane reveal; the mock-epic voice then returns for the origin."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Opening narration of an invasion.",
+    "payoff": "The second short replays it as the origin."
+   },
+   {
+    "setup": "The mother's warning not to bring anything odd into his room.",
+    "payoff": "He brings in his own gadget and the room is rebuilt by it."
+   },
+   {
+    "setup": "His comrades are on the fleet.",
+    "payoff": "They leave him behind."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: a clearly marked fake opening narration, a mock-epic title card, a short 'in the second part' promise before the eyecatch, and a closing song window around 21:40 to 23:10.",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 52,
+     "length_s": 98
+    },
+    {
+     "start_s": 1302,
+     "length_s": 83
+    }
+   ],
+   "last_dialogue_s": 1413.6,
+   "n_lines": 373,
+   "lines_per_min": 18.2,
+   "longest_silence_s": 26.7,
+   "scene_count_est": 7,
+   "how_estimated": "Counted gaps of 10 s or more outside the song windows (6 found) plus one; two short stories add one more. Song windows are estimates: the Keroro fansub carries the opening and ending as garbled on-screen sign lines, not as clean silence, so gaps over 60 s do not show; windows come from where those sign lines cluster. "
+  },
+  "borrowable": [
+   "Open with a grave voice-over that sets up a grand story, then cut to the humblest chore to get a laugh and teach the real premise at once.",
+   "Make the second half retell the premise as an origin so a new viewer is caught up without exposition.",
+   "Use a spoken 'details follow in the second part' line as a hand-off bumper at the midpoint."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 2,
+  "title": "Occult club and the second frog's arrival (two shorts; titles not confirmed)",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi parody",
+   "family comedy",
+   "otaku humor"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Keroro%20Gunsou/Keroro-Gunsou-English-Subs.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Starts on a short gag with no narrator; the first sign text appears about 14 s in, so the opening starts almost at once."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The frog wants to leave the house and look for comrades, but the family forbids it, so he sneaks out.",
+    "He reaches the boy's school and hides, but meets the school's occult-club girl, therefore the school world opens up.",
+    "The girl tries to confess to the boy but is interrupted by the frog's smell-based weapon, therefore her romantic moment is ruined.",
+    "Another frog, small and furious, arrives with an angry second personality, so the cast grows by one."
+   ],
+   "midpoint_turn": "Title card at about 12:27 for the second short ('Operation' name) after the first story closes with the frog and his subordinate fighting.",
+   "b_part": [
+    "The girl visits the household because of the boy, so the two frogs infiltrate it as friends.",
+    "The rich girl's wealth is revealed through a hamburger chain inside her own house, therefore her world is a gag.",
+    "The household's mother and sister set rules while the girl tries to get closer to the boy, so the plot is about a crush and an accident.",
+    "Presenter-style jokes and a gift pizza go wrong; the subordinate is slightly poisoned by a space dish."
+   ],
+   "climax": "The rich girl finally says the boy's first name aloud after a series of sabotaged attempts, as the frogs squabble in the background.",
+   "ending": "The rich girl savors a small romantic victory while the frogs conclude the meeting achieved little.",
+   "c_part": "Ending song window, then a presenter-style closing address about the new school term and a next-time teaser.",
+   "next_hook": "Next-time teaser says 'Two stories!' and promises new trouble."
+  },
+  "protagonist": {
+   "who": "Keroro in the first short; Momoka (rich schoolgirl) in the second",
+   "want": "Keroro wants to find his comrades; Momoka wants to get closer to Fuyuki",
+   "obstacle": "A family rule and school, for Keroro; her own shyness and a frog's sabotage, for Momoka",
+   "how_the_want_is_shown": "Keroro sneaks out; Momoka rehearses the confession and fails at the moment it counts."
+  },
+  "world_rule_exposition": "Rules of the alien team are given when the second frog arrives: ranks, weapons and 'secret' traits are narrated as a data card by Keroro himself while the people around him react.",
+  "tone": {
+   "comedy_devices": [
+    "romance interrupted by a smell gag",
+    "rich-girl absurdity (a burger chain inside her house)",
+    "a subordinate with a rage switch",
+    "a frog who explains his own gear with pride"
+   ],
+   "dark_or_horror_devices": [
+    "a repeated fear of being dissected",
+    "a hidden second personality that erupts when the subordinate is angry"
+   ],
+   "shift_technique": "Soft school-romance moods are cut by a loud gag, then eased back into a gentle beat, so tone swings every minute but never leaves family-safe."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The girl rehearses how to confess.",
+    "payoff": "The confession is interrupted by the frog's weapon."
+   },
+   {
+    "setup": "A warning that the subordinate has a secret rage mode.",
+    "payoff": "It erupts when Keroro provokes him."
+   },
+   {
+    "setup": "The second short's title promises an operation.",
+    "payoff": "It is a harmless visit with a small victory."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: a sign-gag opening, an ending song window around 21:58 to 23:05 and a presenter address at the end.",
+  "timing": {
+   "first_dialogue_s": 5.6,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 82
+    },
+    {
+     "start_s": 1318,
+     "length_s": 67
+    }
+   ],
+   "last_dialogue_s": 1412.0,
+   "n_lines": 375,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 17.6,
+   "scene_count_est": 11,
+   "how_estimated": "Counted gaps of 10 s or more outside the song windows (5 found) plus one, doubled for two shorts. Song windows are estimates: the Keroro fansub carries the opening and ending as garbled on-screen sign lines, not as clean silence, so gaps over 60 s do not show; windows come from where those sign lines cluster. "
+  },
+  "borrowable": [
+   "Introduce a new character with a spoken data-card sheet that the character reads about himself so exposition becomes a joke.",
+   "Run a romance subplot in the second half where the lead frog is the obstacle but not the point of view.",
+   "End with a presenter-style address to the audience, then a 'two stories' tease as a quick button."
+  ]
+ },
+ {
+  "series": "Sgt. Frog (Keroro Gunso)",
+  "episode": 3,
+  "title": "Keroro stress and anti-barrier badge (two shorts; titles not confirmed)",
+  "year": 2004,
+  "genre_tags": [
+   "comedy",
+   "sci-fi parody",
+   "family comedy",
+   "otaku humor"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Keroro%20Gunsou/Keroro-Gunsou-English-Subs.rar",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Starts on a short narrator line about an organism and a smell, then straight into the title and opening."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Keroro is stressed from being locked at home, therefore he falls ill and the family has to act.",
+    "They discuss how to let him out without being found, so a list of numbered 'missions' follows.",
+    "Each disguise fails in a new way, therefore the escalating gags fill the middle.",
+    "He remembers a gadget that makes him invisible, so the problem is solved by a forgotten power."
+   ],
+   "midpoint_turn": "Closes at about 11:04 with a message to the viewer about batteries, then a title bumper.",
+   "b_part": [
+    "The boy's sister suspects the frog is plotting something, therefore she recruits the mother to watch him.",
+    "They watch hidden footage of his day, but he is simply reading and doing chores, so their suspicion is wrong.",
+    "They watch footage of his day for something sleazy, but find only reading, so their suspicion is the joke.",
+    "The family eats a rich dinner while the frog is cleared; a mock-ominous line then points to a stranger frog."
+   ],
+   "climax": "The surveillance footage shows only a bored frog reading, so the sister's case collapses.",
+   "ending": "A dinner scene shows peace restored, then the stranger-frog tease cuts in.",
+   "c_part": "Ending song window, then a closing address in a boy's voice and a next-time teaser.",
+   "next_hook": "Next-time teaser introduces the red frog with a title card (a 'Most Dangerous Man' billing)."
+  },
+  "protagonist": {
+   "who": "Keroro and, in the second short, Natsumi (suspicious sister)",
+   "want": "Keroro wants to go outside and be free; Natsumi wants to expose him",
+   "obstacle": "Family rules; the risk of discovery, and a gadget he forgot he had",
+   "how_the_want_is_shown": "Keroro tries on one disguise after another; Natsumi builds a surveillance plan."
+  },
+  "world_rule_exposition": "A deadpan character lists his own kit; the rule that humans must not see him is explained as a numbered mission series (numbered missions).",
+  "tone": {
+   "comedy_devices": [
+    "numbered mission gags",
+    "absurd disguises that fail in different ways",
+    "gadget forgetting joke",
+    "meta messages to the viewer"
+   ],
+   "dark_or_horror_devices": [
+    "a hint of a threatening new frog",
+    "a stinger of a 'dissection' joke"
+   ],
+   "shift_technique": "Little tonal shift: the episode stays light, with a one-line mock-ominous tease for the new character at the end."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Keroro's gadget has a badge that makes him invisible.",
+    "payoff": "It is revealed only after numerous failed disguises."
+   },
+   {
+    "setup": "Natsumi says he is up to something.",
+    "payoff": "The footage shows he is only reading and chores."
+   },
+   {
+    "setup": "A stranger frog is mentioned in passing.",
+    "payoff": "The ending teaser makes him the next episode's guest."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: a sign-gag song window at the start and ending song around 21:51 to 23:05; a mid-episode message to viewers about batteries.",
+  "timing": {
+   "first_dialogue_s": 5.6,
+   "song_gaps": [
+    {
+     "start_s": 10,
+     "length_s": 85
+    },
+    {
+     "start_s": 1311,
+     "length_s": 74
+    }
+   ],
+   "last_dialogue_s": 1413.7,
+   "n_lines": 378,
+   "lines_per_min": 18.2,
+   "longest_silence_s": 14.4,
+   "scene_count_est": 11,
+   "how_estimated": "Counted gaps of 10 s or more outside the song windows (3 found) plus one, doubled for two shorts. Song windows are estimates: the Keroro fansub carries the opening and ending as garbled on-screen sign lines, not as clean silence, so gaps over 60 s do not show; windows come from where those sign lines cluster. "
+  },
+  "borrowable": [
+   "Number the failed attempts on screen so the audience feels the pattern and the escape arrives as a relief.",
+   "Hide the simple answer in the hero's own gear so the solution is a reveal about the character, not the world.",
+   "Spend the second half on a surveillance gag where the audience sees the hero doing nothing and the suspicion itself is the joke."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 1,
+  "title": "Arrival of the Psychokinetic Girl!",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "slice of life",
+   "yakuza comedy",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hinamatsuri/Hinamatsuri%20%5BVivid%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 110,
+    "what_it_does": "Shows a rising yakuza proudly winning a rare vase, then a strange capsule appears and he pretends he did not see it; title card at about 1:55 so the strange thing arrives as the first story beat."
+   },
+   "op_position": "none",
+   "a_part": [
+    "A capsule is in the yakuza's flat and a girl with powers pops out, so a tidy collector's home is wrecked within minutes.",
+    "She breaks his prized collection with her powers, therefore he must teach her a household rule.",
+    "He takes her to a shop where she orders the priciest sushi, so the cost of keeping her is shown in one scene.",
+    "He sets one ground rule (no breaking things) in exchange for school, therefore the rule is the plot lever."
+   ],
+   "midpoint_turn": "A school sequence where a teacher gives her a name and she falls asleep in class; the cut from home to school resets the genre as slice of life.",
+   "b_part": [
+    "She uses her power in a rage over a promise and wrecks his vase, so the rule is tested at once.",
+    "He decides to channel her power into his work, therefore a demolition job at the yakuza's site goes perfectly.",
+    "A rival crew spots her and he has to protect her, so the yakuza plot arrives.",
+    "She is told to attack and does not, because she is happier being with him, therefore the emotional turn is that she is not a weapon to him."
+   ],
+   "climax": "She flattens a rival crew single-handed after one of them hurts him; the boss names him top soldier.",
+   "ending": "Dinner with a bowl of salmon roe and a rule about earning a reward, closing on a warm, funny note.",
+   "c_part": "After the ending song, a second capsule appears with a different person begging to be freed, with a title card for the next episode.",
+   "next_hook": "A second capsule with another girl stuck inside."
+  },
+  "protagonist": {
+   "who": "Nitta, a yakuza middle manager, who is stuck with a psychic girl",
+   "want": "Keep his career and collection safe",
+   "obstacle": "Hina's powers and her lack of manners",
+   "how_the_want_is_shown": "He sets rules, tries to keep her quiet, and is repeatedly forced to pay for her whims."
+  },
+  "world_rule_exposition": "The rule (Hina can move things with her mind) is shown first when she breaks a vase, then by her unthinking use; the household rule is set by the adult, who is the explainer.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan reaction shots from a gangster",
+    "an expensive meal as a running cost gag",
+    "a child who takes TV phrases literally",
+    "ritual dialogue ('Ow') for slapstick beats"
+   ],
+   "dark_or_horror_devices": [
+    "a yakuza underworld played for laughs",
+    "violence shown as comic beats against grown men"
+   ],
+   "shift_technique": "The gangster plot stays cheerful until the girl asks if she should kill someone; her disarming want to belong, not to fight, makes the gentle shift."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The yakuza's collection of vases is shown with pride.",
+    "payoff": "She breaks them and then he needs her for the demolition job."
+   },
+   {
+    "setup": "A ground rule is set so she can go to school.",
+    "payoff": "She keeps it when she doesn't fight at the key moment."
+   },
+   {
+    "setup": "Salmon roe is missing from the sushi dinner.",
+    "payoff": "It is served as the final reward."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: no OP sung text and no OP gap in this episode; the ending song sits at 20:24 to 22:05 and a post-ending scene follows to 23:34.",
+  "timing": {
+   "first_dialogue_s": 29.9,
+   "song_gaps": [
+    {
+     "start_s": 1224,
+     "length_s": 101
+    }
+   ],
+   "last_dialogue_s": 1419.2,
+   "n_lines": 460,
+   "lines_per_min": 21.4,
+   "longest_silence_s": 22.6,
+   "scene_count_est": 11,
+   "how_estimated": "Counted gaps of 10 s or more outside the ending song (10 found) plus one."
+  },
+  "borrowable": [
+   "Make the lead adult a worker with a clear rule list so every scene tests a rule the audience has heard.",
+   "Put the strangest event (a capsule with a girl) in the cold open and use a title card as the entry to the story.",
+   "Close the episode with a post-ending sting that introduces the next problem."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 2,
+  "title": "This Is How You Have a Superpower Battle!",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "slice of life",
+   "yakuza comedy",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hinamatsuri/Hinamatsuri%20%5BVivid%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 63,
+    "what_it_does": "Starts on a second psychic girl (naked and confused after her capsule) who steals clothes from a rival crew; it brings the new character into the world before the title song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The second girl searches for the first, so the hunt is set by a rival.",
+    "Nitta's crew hears that a gang was wiped out overnight, therefore he suspects Hina.",
+    "A homeless-looking girl is hostile to him, so the second girl is shown to be capable and wary.",
+    "She tells Hina she has been told to eliminate her, but Hina counters with a game, so the battle is deferred to a children's contest."
+   ],
+   "midpoint_turn": "A title card appears at 3:14; the A-part ends with the pair agreeing to a game of 'look that way'.",
+   "b_part": [
+    "They play with comic stakes (whoever turns the other's head wins), therefore the 'superpower battle' becomes slapstick.",
+    "Both sides are exhausted and impressed, so the enemy becomes a friend.",
+    "The second girl cannot return to her handlers and cannot return to Hina, therefore she stays between homes.",
+    "Meanwhile Nitta is courted by women who think he is a doting father, so the B-plot is a gag about a dad who gets popular."
+   ],
+   "climax": "Hina follows Nitta into a hostess bar with a friend, where she pours champagne by powers, then Nitta is caught.",
+   "ending": "A next-morning hangover scene with an invoice sums up the cost.",
+   "c_part": "Post-ending scene at 22:03 shows an unseen trouble and a next-time card ('Hobo Life 101').",
+   "next_hook": "The next-time card shows the second girl living rough."
+  },
+  "protagonist": {
+   "who": "Hina (psychic girl) and Anzu (a second psychic girl) in the A-part; Nitta in the B-part",
+   "want": "Anzu wants to finish her mission; Hina wants to stay with Nitta; Nitta wants to be left alone",
+   "obstacle": "Her handlers' orders, Hina's powers, and Nitta's confusion over his new popularity",
+   "how_the_want_is_shown": "Anzu attacks first and talks later; Hina proposes a game; Nitta dodges each woman's invitation."
+  },
+  "world_rule_exposition": "The 'rules of the battle' are spoken by the characters in the middle of the game, so the audience learns the stakes as they are said, and then those rules fail in slapstick.",
+  "tone": {
+   "comedy_devices": [
+    "a serious duel turned into a children's game",
+    "reaction-shot violence",
+    "a tough man shown caring for a child",
+    "literal-minded child talk"
+   ],
+   "dark_or_horror_devices": [
+    "a hit-order against a child that is shrugged off",
+    "gang violence reported as a news-style line"
+   ],
+   "shift_technique": "A tense fight is reframed by a rule that makes it a game, so the dark premise resolves into a friendship in a single beat."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The second girl is ordered to eliminate Hina.",
+    "payoff": "They end up as friends after the game."
+   },
+   {
+    "setup": "Nitta is now spending a lot on his 'daughter'.",
+    "payoff": "Women find him lovable and he gets invited out."
+   },
+   {
+    "setup": "Hina pours champagne with her powers in the bar.",
+    "payoff": "The bill arrives in the closing scene."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: OP window at 63 to 154 s, ending song at 1325 to 1415 s, next-time card at about 23:36.",
+  "timing": {
+   "first_dialogue_s": 15.3,
+   "song_gaps": [
+    {
+     "start_s": 63,
+     "length_s": 91
+    },
+    {
+     "start_s": 1325,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1419.4,
+   "n_lines": 478,
+   "lines_per_min": 23.4,
+   "longest_silence_s": 28.0,
+   "scene_count_est": 12,
+   "how_estimated": "Counted gaps of 10 s or more outside the song windows (11 found) plus one."
+  },
+  "borrowable": [
+   "Turn the expected fight into a rule-bound game so the 'duel' resolves as character comedy.",
+   "Run a parallel B-plot with an adult lead so the episode alternates between kids and parents.",
+   "Pay off the whole night with an invoice scene the next morning."
+  ]
+ },
+ {
+  "series": "Hinamatsuri",
+  "episode": 3,
+  "title": "Hobo Life 101",
+  "year": 2018,
+  "genre_tags": [
+   "comedy",
+   "slice of life",
+   "yakuza comedy",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/subtitles/Hinamatsuri/Hinamatsuri%20%5BVivid%5D.7z",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 59,
+    "what_it_does": "Opens in the middle of a chase: a shopping-street crew is hunting a thief, so the first joke is that a child has been stealing; the hook is who is being chased."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Anzu is chased by shopkeepers, but a friendly homeless man hides her, therefore the child is rescued by a stranger and given the show's rule: steal and you get caught.",
+    "He shows her how to collect cans and coins, so the lesson is delivered as a montage.",
+    "She sells the cans for a small sum, therefore she understands that money is hard and not a free thing.",
+    "The group gives her a welcome party and gets drunk, so the first community scene shows she can fit in."
+   ],
+   "midpoint_turn": "A title card for the school half at about 11:07; the focus switches to a middle-school girl who works a secret job.",
+   "b_part": [
+    "The girl's school life is set by a teacher; she hides a night-time bar job, so there is a secret.",
+    "Her boss is aggressive, but she turns the tables with a recorded conversation, therefore she gets the job on her terms.",
+    "Her teacher walks into the bar, so her secret is nearly exposed.",
+    "She bluffs a bartender's display of skill, therefore he leaves believing she is a pro."
+   ],
+   "climax": "The teacher is convinced by a flawless cocktail-shaking show and the secret is safe.",
+   "ending": "A final scene shows Nitta and Hina at home, with a salmon roe reward discussed.",
+   "c_part": "Post-ending scene at 22:02 where Hina returns home with next-time card (an episode about a disownment).",
+   "next_hook": "The next-time card announces an episode about a disownment."
+  },
+  "protagonist": {
+   "who": "Anzu in the first half, Hitomi (a school girl with a secret job) in the second",
+   "want": "Anzu wants to be self-reliant; Hitomi wants to keep her job secret",
+   "obstacle": "Her own pride and the realities of money, for Anzu; a teacher on the premises, for Hitomi",
+   "how_the_want_is_shown": "Anzu refuses a handout and bows in thanks; Hitomi puts on a mature voice and a uniform."
+  },
+  "world_rule_exposition": "A mentor teaches the rule step by step by doing it (check the coin returns, collect cans, take them to the shop), so the explanation is a montage and not a speech.",
+  "tone": {
+   "comedy_devices": [
+    "a competent homeless mentor",
+    "a child learning the price of things",
+    "a double life exposed by a teacher",
+    "a deadpan bar scene"
+   ],
+   "dark_or_horror_devices": [
+    "poverty in plain view",
+    "an employer's blackmail-style threat defused when the girl turns a recording on him"
+   ],
+   "shift_technique": "A warm homeless community scene is shifted by a quick comic prank; the poverty is never lectured on."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Anzu steals from shops and is chased.",
+    "payoff": "She learns to earn and pays the stores back."
+   },
+   {
+    "setup": "Hitomi hides her job from school.",
+    "payoff": "The teacher walks in and she survives it."
+   },
+   {
+    "setup": "Nitta mentions a salmon roe reward.",
+    "payoff": "It comes up again in the closing scene."
+   }
+  ],
+  "sound_and_music_notes": "From the subtitles only: OP window about 59 to 156 s, ED about 1325 to 1415 s.",
+  "timing": {
+   "first_dialogue_s": 1.1,
+   "song_gaps": [
+    {
+     "start_s": 59,
+     "length_s": 97
+    },
+    {
+     "start_s": 1325,
+     "length_s": 90
+    }
+   ],
+   "last_dialogue_s": 1419.5,
+   "n_lines": 433,
+   "lines_per_min": 21.1,
+   "longest_silence_s": 33.2,
+   "scene_count_est": 14,
+   "how_estimated": "Counted gaps of 10 s or more outside the song windows (13 found) plus one."
+  },
+  "borrowable": [
+   "Teach a world rule by following a mentor through a work montage so the viewer learns what to do rather than being told.",
+   "Split the episode into two characters' stories that share a theme (earning your place) and keep the same side cast.",
+   "Put a quiet payoff scene before the song and a one-beat sting after it."
+  ]
+ }
+]

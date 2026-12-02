@@ -1,0 +1,1258 @@
+[
+ {
+  "series": "Monthly Girls' Nozaki-kun",
+  "episode": 1,
+  "title": "This Love is Being Turned Into a Shojo Manga",
+  "year": 2014,
+  "genre_tags": [
+   "gag comedy",
+   "romcom",
+   "school",
+   "workplace comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGekkan+Shoujo+Nozaki-Kun%2F (Gekkan_Shoujo_Nozaki-kun_TV_2014_Eng.rar, Procrastinating BD .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Monthly_Girls%27_Nozaki-kun (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 138,
+    "what_it_does": "Sets the whole show's engine in one joke: Chiyo works up courage and confesses, and the boy hears it as fan mail and hands her an autograph. The cold open is a complete mini-story with its own setup and punchline, and it ends on the first 'misread' beat."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Chiyo tries to say she loves him, but the line comes out as 'I'm your fan', therefore Nozaki signs a book for her.",
+    "She panics and blurts that she wants to be with him always, but he takes it as a wish to help, therefore he invites her home.",
+    "In his flat she is handed inking work, therefore the date she imagined becomes unpaid labour.",
+    "She sees a signed volume, puts the pen name together with his desk, and learns he is the shojo manga author, therefore the boy with a fist-fight reputation is explained by deadlines.",
+    "He explains he cannot write a love scene he has never lived, but she is the only girl around, therefore he enlists her as research."
+   ],
+   "midpoint_turn": "The eyecatch lands right after the manga's title is read out in full; the show's name is spoken as a punchline, and the second half stops being why is she here and becomes what will they test next (the bicycle-ride love scene).",
+   "b_part": [
+    "Nozaki wants the two on a bike romance scene, but riding double is illegal, therefore he produces a four-wheel tandem.",
+    "Chiyo sits behind him, hits the guilt of not pedalling, and they argue steering, therefore romance dies on the road.",
+    "He rewrites the scene anyway; as a test he asks her to wrap her arms around him, she freezes, and he scores it as a failed beat.",
+    "Walking her home, he thanks her; she finally tries again to tell him she likes him, therefore he reads it as praise for the story.",
+    "Back home she keeps thinking about the fictional boy instead of the real one."
+   ],
+   "climax": "At the end of the walk Chiyo makes a second, clearer try at telling him how she feels, and he answers with another autograph.",
+   "ending": "She is left alone with her unsaid feeling and a new signature, the same joke as the cold open turned a half-step sadder.",
+   "c_part": "After the ending song a short tag (about 55 s) closes with Nozaki's reading of a fan comment and the next-episode teaser.",
+   "next_hook": "Teaser for the next story: another school character will be drafted into the manga."
+  },
+  "protagonist": {
+   "who": "Chiyo Sakura, 16, a girl with a big crush",
+   "want": "To make Nozaki understand she loves him.",
+   "obstacle": "Nozaki cannot hear romance, only literary material; every confession is converted into fan service or research.",
+   "how_the_want_is_shown": "She rehearses at a mirror, builds up to the line in the school corridor, stumbles over the words, and each time ends up holding a pen or a bike seat instead of his hand."
+  },
+  "world_rule_exposition": "The rule (Nozaki is the pen-named shojo artist, and he cannot read love) is taught by the heroine's own discovery: Chiyo reads the autograph, finds the magazine, and says the name aloud with growing shock, so the viewer learns it as she does. A running gag of repeated name-chanting takes the place of a briefing.",
+  "tone": {
+   "comedy_devices": [
+    "misheard confession (the central gag)",
+    "deadpan reaction to a ridiculous proposal",
+    "escalating prop (a four-wheel bicycle)",
+    "the flat statement of a monstrous plan as a plain fact",
+    "heroine's inner monologue contrasted with his calm"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No dark turn. Tone moves between brisk gags and a soft, sad-pretty beat at the confession, using a pause and a slow line rather than music change."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "In the cold open Chiyo's confession is heard as fan mail and answered with an autograph.",
+    "payoff": "The same exchange closes the episode: a new confession, another autograph."
+   },
+   {
+    "setup": "Nozaki shows signs of fights and bruises at school (the thug rumour).",
+    "payoff": "Chiyo learns it is deadline damage from a manga artist who does not sleep."
+   },
+   {
+    "setup": "Nozaki needs a believable bicycle romance scene.",
+    "payoff": "The four-wheel tandem test gives him a failed, unromantic result, and he writes the walk-home scene instead."
+   },
+   {
+    "setup": "Her fan status is stated aloud at the start.",
+    "payoff": "At the end she becomes the author's first real reader of his heroine's feelings and wonders why she thinks of the male lead."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing shows a quiet stretch before the first line and one long pause of about 40 s of dialogue silence later in the middle. The cold open runs about 2:18 before the opening song, and the ending song occupies about 98 s with a short tag afterwards. No other sound claims made.",
+  "timing": {
+   "first_dialogue_s": 30.6,
+   "song_gaps": [
+    {
+     "start_s": 138,
+     "length_s": 102
+    },
+    {
+     "start_s": 1278,
+     "length_s": 98
+    }
+   ],
+   "last_dialogue_s": 1436.0,
+   "n_lines": 331,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 39.6,
+   "scene_count_est": 8,
+   "how_estimated": "Topic and location shifts read from the dialogue, checked against dialogue pauses of 6 s or more (22 pauses)."
+  },
+  "borrowable": [
+   "Open with a complete 2 minute mini-story that states the show's single recurring misunderstanding and ends on its punchline, before any music.",
+   "Teach the world's secret by having the protagonist discover it on screen in a chain of small realisations, with the name said aloud like a spell.",
+   "Close by repeating the cold-open gag one notch sadder, so the episode is a loop with a changed emotion."
+  ]
+ },
+ {
+  "series": "Monthly Girls' Nozaki-kun",
+  "episode": 2,
+  "title": "Say Hello to the New Heroine",
+  "year": 2014,
+  "genre_tags": [
+   "gag comedy",
+   "romcom",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGekkan+Shoujo+Nozaki-Kun%2F (Gekkan_Shoujo_Nozaki-kun_TV_2014_Eng.rar, Procrastinating BD .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Monthly_Girls%27_Nozaki-kun (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 91,
+    "what_it_does": "A morning meeting: Nozaki introduces his new assistant Chiyo to his stylish friend Mikoshiba, who plays cool; the cold open shows Mikoshiba's cool front and ends with a sting before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mikoshiba acts aloof and bored in front of Chiyo, but secretly waits for her to ask him for help, therefore he drops hints and sulks when she does not.",
+    "Chiyo finally asks, he lights up, and shows he draws flowers and backgrounds with real skill, therefore she learns his flirtatious reputation is a front.",
+    "He is easily embarrassed and flustered by one question, therefore the gag turns on the gap between his image and his nerves.",
+    "A fan-girl scene around him shows he is popular, but he is shy to the point of panic, therefore the school's view of him is the joke.",
+    "Chiyo learns he is also the model for the heroine's poses in Nozaki's manga."
+   ],
+   "midpoint_turn": "The show uses the eyecatch to shift from the studio (his flat) to the school (clubs), and from Mikoshiba's embarrassment to a new character search.",
+   "b_part": [
+    "Nozaki wants to cast a girl who fits a shojo manga character and asks Chiyo whom she knows, therefore Chiyo thinks of her friend Seo.",
+    "Seo is shown helping every sports club, and is cheerfully tactless to everyone she meets, therefore the club-room scenes are a string of 'honest' insults.",
+    "She calls her best friend 'oblivious' in public, therefore the friend is stung but laughs it off.",
+    "Chiyo introduces her; Nozaki, amazed at the voice he hears in the choir room, studies her as a model.",
+    "He decides she will make a good character."
+   ],
+   "climax": "Seo turns out to have a lovely singing voice, which cancels her tactlessness in Nozaki's eyes and makes her a manga character.",
+   "ending": "Nozaki says another character will debut next week and the heroine's face gets a new model.",
+   "c_part": "After the ending song, a short tag of about 55 s with the next-episode teaser.",
+   "next_hook": "A character is promised for the manga; the viewer expects the next cast addition."
+  },
+  "protagonist": {
+   "who": "Chiyo, now a trainee assistant",
+   "want": "To stay near Nozaki by being useful in his work.",
+   "obstacle": "Every new person she brings in is also drawn into the manga, and she keeps meeting people with odder secrets than her own.",
+   "how_the_want_is_shown": "She turns up at the studio on time, takes the cleaning and tones jobs, and introduces her friend to him though she knows it costs her time with him."
+  },
+  "world_rule_exposition": "Each new character's hidden side is stated in a one-line label by another character (a nickname, a title) and then demonstrated by a short scene. The audience learns by watching the front and then the reveal.",
+  "tone": {
+   "comedy_devices": [
+    "front-versus-real self (the cool boy who is shy)",
+    "running nickname gag",
+    "tactless honesty as a character trait",
+    "the flat introduction line that reveals the flaw",
+    "straight-faced explanation of absurd tasks"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "None; the show uses a speed-up in rhythm and a held reaction shot to switch between two comic modes."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mikoshiba pretends to be aloof but keeps hinting he wants to be asked.",
+    "payoff": "When Chiyo asks, his joy breaks the pose."
+   },
+   {
+    "setup": "Nozaki asks if Chiyo has a friend who suits a shojo manga character.",
+    "payoff": "Seo is introduced as the model and the episode ends with that decision."
+   },
+   {
+    "setup": "Seo is introduced by her title as a tactless girl.",
+    "payoff": "She is shown to have a rare voice, so the audience sees a second side."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle timing: first line right at the start, so the show has no silent opening here. Nothing beyond timing claimed.",
+  "timing": {
+   "first_dialogue_s": 0.8,
+   "song_gaps": [
+    {
+     "start_s": 91,
+     "length_s": 102
+    },
+    {
+     "start_s": 1231,
+     "length_s": 96
+    }
+   ],
+   "last_dialogue_s": 1433.4,
+   "n_lines": 354,
+   "lines_per_min": 17.2,
+   "longest_silence_s": 52.9,
+   "scene_count_est": 10,
+   "how_estimated": "Location and topic changes in dialogue, checked against 20 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Introduce each new character as a 'front' stated in one label and then let one short scene crack it.",
+   "Use the first minute (before the song) to run a small complete gag that already carries the episode's new character.",
+   "Chain two mini-stories (new colleague, then new heroine) in one episode, with the second seeded in the first's last beat."
+  ]
+ },
+ {
+  "series": "Monthly Girls' Nozaki-kun",
+  "episode": 3,
+  "title": "Violence vs. the Prince",
+  "year": 2014,
+  "genre_tags": [
+   "gag comedy",
+   "romcom",
+   "school",
+   "theatre"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FGekkan+Shoujo+Nozaki-Kun%2F (Gekkan_Shoujo_Nozaki-kun_TV_2014_Eng.rar, Procrastinating BD .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Monthly_Girls%27_Nozaki-kun (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 85,
+    "what_it_does": "Mikoshiba presents a famous school figure as the Prince of the School, and the audience expects a male rival; the cold open sets up the false expectation."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Mikoshiba brings his friend Kashima, called the Prince, to the club room, therefore Chiyo expects a boy.",
+    "Kashima is a girl with an effortless charm that has other girls swooning, therefore Mikoshiba is shown to have lost to her again.",
+    "Her carefree attitude toward the drama club angers the club president Hori, therefore he scolds and hits her in the next scene.",
+    "Chiyo meets Hori and helps him paint theatre sets, therefore she sees the two of them argue at close range.",
+    "At the sets she finds that Hori is the one who draws backgrounds for Nozaki in return for scripts."
+   ],
+   "midpoint_turn": "The eyecatch turns the story from who is the Prince to who does the drawing and the writing, and the two lines of plot (drama club, manga) join.",
+   "b_part": [
+    "Nozaki cannot write a new script after meeting Kashima in person, therefore he asks Hori to do a read-through.",
+    "Hori and Chiyo read the script aloud as lovers; Hori shouts the love lines in a rage because he is angry at Kashima, therefore the scene plays as a fight.",
+    "Mikoshiba is dragged into the reading and plays the heroine's part, therefore the room laughs at how well it fits.",
+    "Nozaki watches their acting and gets his draft at last.",
+    "He realises he built the heroine on Mikoshiba again."
+   ],
+   "climax": "The read-through: Hori's anger gives the love scene real force and the script finally works.",
+   "ending": "Nozaki notes, with no shame, that the heroine in the script is Mikoshiba once more.",
+   "c_part": "Short tag after the ending song with the next-episode teaser (a title card about men who must fight).",
+   "next_hook": "Teaser title card for the next episode."
+  },
+  "protagonist": {
+   "who": "Chiyo (as witness and assistant) with Nozaki as the engine",
+   "want": "To keep Nozaki's studio running and to be near him.",
+   "obstacle": "Every day another person is pulled into the manga, so she is overwhelmed by new faces.",
+   "how_the_want_is_shown": "She follows the script work around the school and joins the rehearsals herself."
+  },
+  "world_rule_exposition": "The rule Hori draws backgrounds in exchange for scripts is shown by Chiyo painting walls next to him and seeing a drawing board, not by a speech; a bargain is stated plainly in one line by Hori.",
+  "tone": {
+   "comedy_devices": [
+    "false-expectation intro (prince is a girl)",
+    "violent slapstick treated as routine",
+    "wrong-reading of a rehearsal as a real fight",
+    "role reversal (boy plays the heroine)",
+    "deadpan self-discovery at the end"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No darkness; the rhythm alternates fast shouting scenes with long still two-shots."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mikoshiba announces a Prince of the School to Chiyo and Nozaki.",
+    "payoff": "The Prince turns out to be a girl, and he is still jealous of her popularity."
+   },
+   {
+    "setup": "Hori scolds and hits Kashima for skipping the drama club.",
+    "payoff": "His rage is what makes the read-through of the love scene work."
+   },
+   {
+    "setup": "Nozaki is blocked on a script.",
+    "payoff": "He writes the heroine as Mikoshiba again, a callback to the previous episode."
+   }
+  ],
+  "sound_and_music_notes": "Nothing beyond timing: dialogue-heavy, fastest line rate of the three (21.5 lines per minute).",
+  "timing": {
+   "first_dialogue_s": 2.3,
+   "song_gaps": [
+    {
+     "start_s": 85,
+     "length_s": 96
+    },
+    {
+     "start_s": 1240,
+     "length_s": 110
+    }
+   ],
+   "last_dialogue_s": 1436.0,
+   "n_lines": 439,
+   "lines_per_min": 21.5,
+   "longest_silence_s": 21.0,
+   "scene_count_est": 10,
+   "how_estimated": "Location and topic changes from dialogue, checked against 11 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Set a false expectation in the cold open (a 'prince' who is a girl) and pay it off within a minute of the main story.",
+   "Make a rehearsal the climax: people performing a scene show their real feelings under the cover of acting.",
+   "End on the author's own blind spot (he drew the same face again) as a callback gag."
+  ]
+ },
+ {
+  "series": "Ouran High School Host Club",
+  "episode": 1,
+  "title": "Starting Today, You Are a Host!",
+  "year": 2006,
+  "genre_tags": [
+   "romcom",
+   "reverse harem parody",
+   "school",
+   "gag comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOuran+Koukou+Host+Club%2F ([Exiled-Destiny]_Ouran_High_School_Host_Club.zip, Ep0N Track5 .srt)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_Ouran_High_School_Host_Club_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A short cold open of about 35 s sets the heroine's voice before the opening song; the subtitle track begins with the first line at about 9 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Haruhi, a scholarship girl with short hair, looks for a quiet library room to study, therefore she walks into the Host Club's room by accident.",
+    "The hosts mistake her for a boy, and she breaks a vase that costs 8 million yen, therefore she is made the club's errand boy.",
+    "She is sent to buy things in the rich students' world (instant coffee wonder, commoner supermarket), therefore the show's class jokes get a first airing.",
+    "The club sees she has a natural talent with guests, therefore they promote her to host-in-training with a customer quota.",
+    "They learn she is a girl, but keep it secret, therefore the club's central secret is set."
+   ],
+   "midpoint_turn": "At the break the debt is turned into a game: Haruhi must win 100 clients; the story passes from 'trapped' to 'working' as a host.",
+   "b_part": [
+    "Haruhi dresses and works the room on her first day, therefore Tamaki's jealous clients notice her.",
+    "One of Tamaki's regulars, Princess Ayanokoji, dislikes the newcomer, therefore she throws Haruhi's bag into the pond.",
+    "The hosts find out; Tamaki and the others confront Ayanokoji without shouting, therefore she is banned from the club.",
+    "Haruhi takes the ban in a calm way and says it is fine, therefore she irritates Tamaki's idea of a perfect host.",
+    "The club raises her debt as a result of the lost bag."
+   ],
+   "climax": "The reveal that Ayanokoji threw the bag in the pond, and the club's response in defence of its new member.",
+   "ending": "The quota goes from 100 to 1000 customers: the hosts raise the debt and Haruhi is stuck with the club.",
+   "c_part": "A short epilogue after the ending song (about a minute) is the next-episode teaser.",
+   "next_hook": "A spoken line promises that the club will be waiting next week."
+  },
+  "protagonist": {
+   "who": "Haruhi Fujioka, a scholarship student",
+   "want": "A quiet place to study and a clean exit from an impossible debt.",
+   "obstacle": "The hosts are rich, loud and in love with their own act, and she has no money and no way out.",
+   "how_the_want_is_shown": "She walks from room to room with a book, opens the wrong door, and then does every task given to her in a flat, practical way."
+  },
+  "world_rule_exposition": "Wealth is taught through objects and prices: a vase with a price tag, a 'commoner' coffee jar, an uniform price list, the debt counted in thousands of yen aloud. The hosts explain the club's rules in a performance, not a lecture.",
+  "tone": {
+   "comedy_devices": [
+    "class-gap jokes (commoner versus rich)",
+    "Tamaki's theatrical over-reaction",
+    "fantasy inserts and sparkle",
+    "the straight man's flat answers",
+    "price-tag counting"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Sincere beat (a pond, a lost bag) is inserted into the gag stream and then resolved at once by a joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Haruhi breaks a vase worth 8 million yen in the first minutes.",
+    "payoff": "The debt drives the whole plot, and at the end it is raised to 1000 customers."
+   },
+   {
+    "setup": "The hosts take her for a boy.",
+    "payoff": "They find out she is a girl and agree to hide it."
+   },
+   {
+    "setup": "A jealous customer glares at the newcomer.",
+    "payoff": "She throws the bag in the pond, which is both the climax and the new cost."
+   }
+  ],
+  "sound_and_music_notes": "The English subtitle track carries the opening and ending song lyrics as lines, so they show as dialogue in the data; the ending song's lyrics appear around the 22-minute mark.",
+  "timing": {
+   "first_dialogue_s": 9.4,
+   "song_gaps": [],
+   "last_dialogue_s": 1399.8,
+   "n_lines": 424,
+   "lines_per_min": 18.3,
+   "longest_silence_s": 13.7,
+   "scene_count_est": 12,
+   "how_estimated": "Topic and place changes in the dialogue plus 14 pauses of 6 s or more; the subtitle file includes song lyrics so no long gaps show."
+  },
+  "borrowable": [
+   "Tell the world's money rule by a single object with a price (a vase, 8 million yen) that also starts the plot.",
+   "End the episode by raising the stakes of the opening debt: the same number, multiplied by ten.",
+   "Use one sincere beat in the climax (a ruined bag) and resolve it in a joke inside the same scene."
+  ]
+ },
+ {
+  "series": "Ouran High School Host Club",
+  "episode": 2,
+  "title": "The Job of a High School Host!",
+  "year": 2006,
+  "genre_tags": [
+   "romcom",
+   "school",
+   "gag comedy",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOuran+Koukou+Host+Club%2F ([Exiled-Destiny]_Ouran_High_School_Host_Club.zip, Ep0N Track5 .srt)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_Ouran_High_School_Host_Club_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A short cold open; the first subtitle line appears at 9 s and the opening song lyrics start at about 44 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "A regular client, Kanako, is unhappy that her fiance plans to study abroad, therefore the hosts take her case.",
+    "Tamaki proposes a dance party to bring them together, therefore everyone is given a job.",
+    "Haruhi is told to dress as a girl and speak to the fiance as an admirer, therefore the 'test' is set.",
+    "The hosts rehearse and primp Haruhi, therefore she is shown to be adaptable to every role.",
+    "A week passes by caption, therefore the party becomes the next scene."
+   ],
+   "midpoint_turn": "The time jump (a caption for a week later) moves from planning to the party night.",
+   "b_part": [
+    "At the party Haruhi approaches the fiance, therefore he says he is flattered, but that he cares for someone else.",
+    "Kanako overhears the two together and flees in tears, therefore the plan looks like a failure.",
+    "The fiance runs after Kanako, therefore they reaffirm their love.",
+    "At the end of the dance, Kanako is chosen as queen and is to be kissed on the cheek by Haruhi.",
+    "Tamaki, aware it would be Haruhi's first kiss, runs in to stop it."
+   ],
+   "climax": "Tamaki trips and pushes Haruhi's face into Kanako's: an accidental kiss on the lips.",
+   "ending": "The consequence of the stunt is stated as Haruhi's first kiss going to a girl, in a deadpan voice-over.",
+   "c_part": "Short post-song tag with the next-episode teaser.",
+   "next_hook": "Haruhi's secret remains to be tested in the next episode."
+  },
+  "protagonist": {
+   "who": "Haruhi in service of a client (and Tamaki as the engine)",
+   "want": "To finish the job and be left alone.",
+   "obstacle": "Tamaki's grand plans and her own flat honesty.",
+   "how_the_want_is_shown": "She reads the plan, does the dress-up without complaint, and speaks in plain terms to the fiance."
+  },
+  "world_rule_exposition": "The club's service ('host' as a profession of romantic comfort for clients) is taught by a case file: the client's problem is stated, the plan is made on a whiteboard, the party is the proof.",
+  "tone": {
+   "comedy_devices": [
+    "over-engineered rescue plan",
+    "Tamaki's melodramatic soliloquies",
+    "week-later caption",
+    "accident-kiss slapstick",
+    "deadpan voice-over to close"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A real emotional exchange (the couple's reunion) is played straight and then undercut by a gag in the next shot."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kanako's fiance plans to leave for abroad.",
+    "payoff": "He confesses his feelings to her at the party."
+   },
+   {
+    "setup": "Haruhi is chosen to give the queen a kiss on the cheek.",
+    "payoff": "Tamaki's stumble turns it into a kiss on the lips."
+   },
+   {
+    "setup": "The hosts tell Haruhi she has a 20 minute window.",
+    "payoff": "The party's timeline runs to the last-second kiss gag."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle file contains song lyrics inside the dialogue track; the ending song appears near the 22-minute mark. No further sound claims.",
+  "timing": {
+   "first_dialogue_s": 9.4,
+   "song_gaps": [],
+   "last_dialogue_s": 1397.8,
+   "n_lines": 388,
+   "lines_per_min": 16.8,
+   "longest_silence_s": 20.0,
+   "scene_count_est": 10,
+   "how_estimated": "Place and topic shifts in dialogue plus 17 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Run an episode as a client case: problem, plan on a board, a timed event, and the plan breaking in the last beat.",
+   "Use a time-jump caption to skip the rehearsal and land on the event itself.",
+   "Resolve the real emotional thread (the couple) before the gag climax so the gag can be pure."
+  ]
+ },
+ {
+  "series": "Ouran High School Host Club",
+  "episode": 3,
+  "title": "Beware the Physical Exam!",
+  "year": 2006,
+  "genre_tags": [
+   "romcom",
+   "school",
+   "gag comedy",
+   "parody"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FOuran+Koukou+Host+Club%2F ([Exiled-Destiny]_Ouran_High_School_Host_Club.zip, Ep0N Track5 .srt)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_Ouran_High_School_Host_Club_episodes",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 35,
+    "what_it_does": "A short cold open; the first line is at about 9 s and the opening song starts at 43 s."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The annual physical exam is coming, therefore the club fears Haruhi's gender will be found.",
+    "Tamaki panics and presses the others for a plan, therefore the hosts give silly ideas in turn.",
+    "They run a named operation to pass her off as a boy, with absurd disguises, therefore every try fails.",
+    "The twins and the others add their own gags, therefore the pressure rises.",
+    "Haruhi herself is unbothered, therefore the panic is carried by the hosts, not her."
+   ],
+   "midpoint_turn": "At the break Kyoya steps in with a plan, a doctor who has sworn secrecy, and the club's failure turns into a solution.",
+   "b_part": [
+    "Haruhi attends the exam in a secret room with a hired doctor, therefore her secret is kept.",
+    "Meanwhile an older man in a white coat wanders the school looking for his daughter, therefore the students take him for a pervert.",
+    "He is accused of making a pass at a girl, therefore Tamaki and the hosts step in.",
+    "Kyoya reads the man's story of money trouble and guesses his daughter goes to the public high school, therefore Tamaki gives him directions.",
+    "Haruhi watches how the hosts help a stranger."
+   ],
+   "climax": "The hosts' quick reading and kindness to the stranger, which Haruhi sees at close range.",
+   "ending": "Haruhi decides to stay with the club after all, reasoning that these are decent people under the show.",
+   "c_part": "Short post-song tag with next-episode teaser.",
+   "next_hook": "Next-episode teaser."
+  },
+  "protagonist": {
+   "who": "Haruhi (the secret) and Tamaki (the panicker)",
+   "want": "Haruhi: to be left alone; Tamaki: to protect her secret.",
+   "obstacle": "A medical exam that cannot be avoided, plus an overbearing club.",
+   "how_the_want_is_shown": "Tamaki drags Haruhi through disguise attempts; Haruhi sits through each one with a flat face."
+  },
+  "world_rule_exposition": "Haruhi's secret is already known to the cast (episode 1), so the rule is shown as a deadline: a date on a calendar, a medical form, and an obvious absurd cost if it fails.",
+  "tone": {
+   "comedy_devices": [
+    "escalating failed schemes",
+    "over-planned operation with a pompous codename",
+    "mistaken identity (the doctor as pervert)",
+    "Kyoya's calm fix",
+    "twins' teasing"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "Slapstick middle, then a warm, sincere end beat as the hosts help a stranger."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The exam threatens to expose Haruhi.",
+    "payoff": "A sworn-secret doctor solves it."
+   },
+   {
+    "setup": "An unnamed man in a white coat appears searching for his daughter.",
+    "payoff": "He is the doctor-father from the public clinic, and the hosts' kindness makes Haruhi stay."
+   },
+   {
+    "setup": "Haruhi doubts she belongs with the rich club.",
+    "payoff": "She decides to stay after seeing the hosts' care."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle file includes song lyrics; nothing else claimed.",
+  "timing": {
+   "first_dialogue_s": 9.2,
+   "song_gaps": [],
+   "last_dialogue_s": 1399.4,
+   "n_lines": 406,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 11.4,
+   "scene_count_est": 11,
+   "how_estimated": "Place and topic shifts plus 14 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Put a calendar deadline over a secret and let a series of failed schemes carry the A part.",
+   "Run a B story (the lost father) alongside the A story and let it deliver the emotional turn.",
+   "Let the calm character fix the problem at the midpoint and the warm beat land after the slapstick."
+  ]
+ },
+ {
+  "series": "Tanaka-kun Is Always Listless",
+  "episode": 1,
+  "title": "Tanaka-kun and Ohta-kun",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "deadpan comedy",
+   "school",
+   "gag comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTanaka-kun+wa+Itsumo+Kedaruge%2F ([Moozzi2] Tanaka-kun wa Itsumo Kedaruge, sub.tar.xz, .ass episodes 01-03)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Tanaka-kun_Is_Always_Listless (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 144,
+    "what_it_does": "A long, slow cold open of about 2 min 24 s sets the show's world speed: Tanaka dozes and Ohta handles every movement; the first line arrives only at about 54 s, so the audience learns the tempo of the show by waiting."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Tanaka falls asleep wherever he stands, therefore his friend Ohta carries him from place to place.",
+    "In class and gym he runs on effort-saving habits (misjudging a distance, missing the shuttlecock), therefore the world sees him as lazy by philosophy.",
+    "Tanaka narrates that Ohta would make a perfect spouse, therefore the pair's relationship is set as a deadpan family.",
+    "Today is a double listless day, sleepier than usual, therefore he skips lunch even though he is hungry.",
+    "Ohta, with two classmates' help, reads the lost appetite as love sickness."
+   ],
+   "midpoint_turn": "At the eyecatch the problem moves from what is wrong with Tanaka (love theory by classmates) to a plan of action.",
+   "b_part": [
+    "Classmates present theories of what love does to people, therefore the scene becomes a comic round of wrong diagnoses.",
+    "Tanaka stays too tired to explain, therefore Ohta keeps guessing.",
+    "The truth is a toothache from a cavity, therefore Ohta carries him to the dentist.",
+    "Tanaka lays out a plan to avoid cavities forever so he never has to make the trip again, therefore his laziness is shown to be a system.",
+    "Ohta decides to support Tanaka's listless life for good."
+   ],
+   "climax": "The misread 'love' is replaced by a cavity: the dentist trip and Tanaka's plan to avoid going twice.",
+   "ending": "Ohta accepts Tanaka's way of living and keeps carrying him.",
+   "c_part": "After the ending song there is a short tag and next-episode teaser (about 15 s in the dialogue data).",
+   "next_hook": "Teaser for next episode with a character warning in the title card."
+  },
+  "protagonist": {
+   "who": "Tanaka Kyoji, a listless student (and Ohta as the active partner)",
+   "want": "To get through the day using the least possible effort.",
+   "obstacle": "His own body (hunger, a cavity) and other people's attempts to help or interpret him.",
+   "how_the_want_is_shown": "He sleeps standing, lets others carry him, misses the shuttlecock rather than swing, and skips lunch when eating costs too much effort."
+  },
+  "world_rule_exposition": "The rule 'Tanaka's laziness is a philosophy' is taught by Tanaka's own deadpan inner narration over the scene: a calm voice states a theory while the picture shows a person being carried.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan narration over action",
+    "the straight man who carries the lazy one",
+    "wrong diagnosis (love versus cavity)",
+    "extremely slow pacing as a gag",
+    "mock-serious philosophical claims about sleep"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "No dark shift. A near-silent first half minute and a few long pauses (up to about 36 s with no line) work as a gag by themselves."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tanaka skips lunch even though he is hungry on a double listless day.",
+    "payoff": "The reason is a cavity, not love."
+   },
+   {
+    "setup": "Ohta carries Tanaka everywhere.",
+    "payoff": "He carries him to the dentist and then decides to support Tanaka's lifestyle."
+   },
+   {
+    "setup": "Tanaka's inner narration praises Ohta's marriage potential.",
+    "payoff": "At the end Ohta chooses to look after him, so the joke becomes real in a small way."
+   }
+  ],
+  "sound_and_music_notes": "Long dialogue-free stretches (longest about 36 s) and a first spoken line at 54 s show the show leaves silence in place as a comic tool. Nothing further claimed.",
+  "timing": {
+   "first_dialogue_s": 54.5,
+   "song_gaps": [
+    {
+     "start_s": 144,
+     "length_s": 104
+    },
+    {
+     "start_s": 1325,
+     "length_s": 87
+    }
+   ],
+   "last_dialogue_s": 1426.3,
+   "n_lines": 329,
+   "lines_per_min": 16.7,
+   "longest_silence_s": 35.8,
+   "scene_count_est": 9,
+   "how_estimated": "Location and topic changes from dialogue (class, gym, cafeteria, music room, stairs, dentist) plus 17 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Use a long, near-silent cold open to set the show's speed before the first word.",
+   "Build the episode on a wrong explanation (love) replaced by a mundane true one (a cavity) at the three-quarter mark.",
+   "Let the lazy character's inner narration state a grand theory over a plain visual."
+  ]
+ },
+ {
+  "series": "Tanaka-kun Is Always Listless",
+  "episode": 2,
+  "title": "Apprenticeship Application",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "deadpan comedy",
+   "school",
+   "gag comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTanaka-kun+wa+Itsumo+Kedaruge%2F ([Moozzi2] Tanaka-kun wa Itsumo Kedaruge, sub.tar.xz, .ass episodes 01-03)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Tanaka-kun_Is_Always_Listless (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 101,
+    "what_it_does": "Ohta finds Tanaka praying at a shrine for an uneventful day, and Tanaka's threat to the local god (spread rumours about it, bribery) shows the philosophy in action before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Tanaka prays for peace at a shrine and warns the god he will make trouble if he is refused, therefore the day starts with a joke about his methods.",
+    "A tiny classmate, Miyano, asks to be his apprentice in listlessness, therefore his peace is under threat.",
+    "He accepts because refusing her again and again would cost more effort, therefore he becomes a master by laziness.",
+    "Miyano's energy fits badly with listlessness, therefore she fails each lesson.",
+    "She tries to study listlessness like a school subject, therefore Tanaka tells her hard work proves how unsuited she is."
+   ],
+   "midpoint_turn": "At the break Miyano seems to change: she becomes calm and quiet and begins to impress Tanaka himself.",
+   "b_part": [
+    "Miyano seems a perfect disciple, therefore Tanaka is for once impressed.",
+    "Ohta and others are worried because she seems unusually silent, therefore they look for a reason.",
+    "She snaps back to her normal self and admits she was frozen with fear of mascot costumes coming alive and taking over the world, therefore Tanaka is disappointed.",
+    "She realises how close she came to real listlessness and picks another worry to try again.",
+    "Tanaka returns to the shrine and threatens the local god again."
+   ],
+   "climax": "Miyano's calm is revealed as terror about mascots, not enlightenment.",
+   "ending": "Tanaka finds a letter of challenge in his shoe locker, ruining his peace again.",
+   "c_part": "Short tag and teaser after the ending song.",
+   "next_hook": "The challenge letter in the locker is the hook for the next episode."
+  },
+  "protagonist": {
+   "who": "Tanaka (passive centre) and Miyano (the active apprentice)",
+   "want": "Tanaka: a day without events. Miyano: to become a quiet, mature person.",
+   "obstacle": "Miyano's energy and Tanaka's refusal to put effort into saying no.",
+   "how_the_want_is_shown": "Miyano follows him with notes and attempts to copy his posture; Tanaka lets her tag along because arguing costs more."
+  },
+  "world_rule_exposition": "The listless master idea is taught by an apprentice's failed exercises: Miyano tries each lesson and fails, and Tanaka comments in flat voice-over.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan inner narration",
+    "the apprentice's failures",
+    "absurd fear (mascot revolt) as the real cause of calm",
+    "threats toward a god",
+    "a letter-of-challenge button at the end"
+   ],
+   "dark_or_horror_devices": [
+    "a mock-horror aside about mascot costumes becoming conscious and revolting"
+   ],
+   "shift_technique": "A calm, sincere-looking scene (Miyano's new quiet) is turned by a one-line reveal into an absurd fear."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Tanaka threatens the local god at the shrine in the cold open.",
+    "payoff": "He does it again near the end, as the show's ritual bookend."
+   },
+   {
+    "setup": "Miyano wants to be his apprentice and fails to be calm.",
+    "payoff": "Her one calm streak turns out to be fear of mascots."
+   },
+   {
+    "setup": "A peaceful day is prayed for.",
+    "payoff": "The episode ends with a duel letter in his locker."
+   }
+  ],
+  "sound_and_music_notes": "Dialogue data shows the cold open is only 101 s; nothing further claimed.",
+  "timing": {
+   "first_dialogue_s": 12.8,
+   "song_gaps": [
+    {
+     "start_s": 101,
+     "length_s": 106
+    },
+    {
+     "start_s": 1325,
+     "length_s": 87
+    }
+   ],
+   "last_dialogue_s": 1426.9,
+   "n_lines": 345,
+   "lines_per_min": 17.0,
+   "longest_silence_s": 40.5,
+   "scene_count_est": 9,
+   "how_estimated": "Location and topic changes (shrine, classroom, vending area, crossing, street) plus 20 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Bookend an episode with the same ritual gag at the start and end (the threat to the shrine's god).",
+   "Make an apparent character change (calm apprentice) the midpoint, and reveal the absurd cause in the last quarter.",
+   "End on a new problem arriving at the hero's locker so the next episode starts from a visible object."
+  ]
+ },
+ {
+  "series": "Tanaka-kun Is Always Listless",
+  "episode": 3,
+  "title": "Girl of Contrast, Echizen-san",
+  "year": 2016,
+  "genre_tags": [
+   "slice of life",
+   "deadpan comedy",
+   "school",
+   "gag comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTanaka-kun+wa+Itsumo+Kedaruge%2F ([Moozzi2] Tanaka-kun wa Itsumo Kedaruge, sub.tar.xz, .ass episodes 01-03)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Tanaka-kun_Is_Always_Listless (episode list section)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 267,
+    "what_it_does": "A long (about 4 min 27 s) cold open: a lunch scene about what food Tanaka will eat, then a rest scene and the locker letter; it covers a full mini-story before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Ohta learns Tanaka eats only food that costs no effort, therefore he helps him eat more than usual.",
+    "Tanaka grows sleepier than usual from the extra food, therefore he needs a rest.",
+    "The letter of challenge from the end of last episode leads to an angry girl, Echizen, who is Ohta's childhood friend, therefore she corners Tanaka.",
+    "She demands a duel and he refuses because he would lose, therefore competition is pointless to him.",
+    "She forces him to play a board game (Othello) instead."
+   ],
+   "midpoint_turn": "The song and eyecatch pass the story from she wants a duel to what does Miyano see in him.",
+   "b_part": [
+    "Echizen wins the game but is annoyed that Tanaka's pieces spell out a word, which suggests he could have won easily, therefore she is more angry.",
+    "She asks why her best friend Miyano is so taken with someone so listless, therefore Miyano appears.",
+    "In front of Miyano Echizen's real nature appears: she loves cute things, therefore the tough-girl image breaks.",
+    "Miyano's rabbit cookies are refused as too cute and go mouldy, therefore the two argue.",
+    "Tanaka suggests an apology note, but it reads as another challenge."
+   ],
+   "climax": "Echizen and Miyano reconcile: Miyano admits she admires Echizen, so her apprenticeship was an attempt to match someone she admired.",
+   "ending": "Miyano makes ugly sweets for Echizen to eat, and Tanaka looks forward to a peaceful future.",
+   "c_part": "A short tag after the ending song with the next-episode teaser.",
+   "next_hook": "Teaser for the next episode."
+  },
+  "protagonist": {
+   "who": "Tanaka (passive) with Echizen as the driving force",
+   "want": "Tanaka: peace. Echizen: a duel and an explanation.",
+   "obstacle": "Tanaka will not compete; Echizen cannot show her true cute taste.",
+   "how_the_want_is_shown": "Echizen waits at the locker and chases him; Tanaka lets himself be carried away from the fight."
+  },
+  "world_rule_exposition": "The rule 'contrast' (a tough girl who loves cute things) is shown through objects: a cookie shaped like a rabbit, a sweet that she cannot eat, followed by a one-line character label.",
+  "tone": {
+   "comedy_devices": [
+    "tough-girl with a hidden cute side",
+    "a board-game duel as a battle",
+    "an apology note that reads like a challenge",
+    "ugly sweets as the reconciliation gift",
+    "deadpan voice-over"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A sincere friendship scene is played straight and then undercut with a gag object (the ugly sweets)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A letter of challenge appears in the locker at the end of the previous episode and in the cold open.",
+    "payoff": "Echizen herself arrives to explain it."
+   },
+   {
+    "setup": "Echizen cannot eat cute sweets.",
+    "payoff": "Miyano makes ugly ones for her."
+   },
+   {
+    "setup": "Tanaka's apology note.",
+    "payoff": "It reads like another challenge, a repeat of the misunderstanding that began the story."
+   }
+  ],
+  "sound_and_music_notes": "Nothing beyond timing: the long avant (267 s) pushes the opening song to the 4:27 mark.",
+  "timing": {
+   "first_dialogue_s": 4.5,
+   "song_gaps": [
+    {
+     "start_s": 267,
+     "length_s": 103
+    },
+    {
+     "start_s": 1332,
+     "length_s": 83
+    }
+   ],
+   "last_dialogue_s": 1430.0,
+   "n_lines": 374,
+   "lines_per_min": 18.1,
+   "longest_silence_s": 19.9,
+   "scene_count_est": 9,
+   "how_estimated": "Location and topic changes (cafeteria, rest area, hall, game room, kitchen) plus 9 pauses of 6 s or more."
+  },
+  "borrowable": [
+   "Use a very long cold open when the show can carry a whole mini-story; it moves the opening song later without losing the audience.",
+   "Introduce an antagonist whose menace is a costume over a soft interest, and expose it through one object (a cookie).",
+   "Close the arc with a reversal of the opening gag object (cute sweets become ugly sweets)."
+  ]
+ },
+ {
+  "series": "My Neighbor Seki",
+  "episode": 1,
+  "title": "Domino",
+  "year": 2014,
+  "genre_tags": [
+   "short-form comedy",
+   "school",
+   "deadpan",
+   "one-gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTonari+no+Seki-kun%2F (Tonari no Seki-kun - EP01-21 ... Vivid and Kaitou .7z, E01-E03 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=My_Neighbor_Seki (series page: runtime and format; episode summaries not on this page)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 8,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the opening song starts almost at once (about 3 s) and lasts about 41 s, then the lesson begins."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A history lesson starts and the heroine Yokoi notices her neighbour Seki setting up dominos on his desk, therefore she cannot follow the lesson.",
+    "She whispers a warning that the strict history teacher will catch him, therefore Seki gives a 'be quiet, I'm concentrating' look that makes her the guilty one in her own head.",
+    "He builds more: a seesaw, ramps and a ladder, therefore her fear grows as the set gets bigger.",
+    "The teacher calls on Yokoi to read aloud, but she does not hear him because she is watching the dominos, therefore she is scolded."
+   ],
+   "midpoint_turn": "There is no eyecatch in the short form; the turn is the moment the teacher singles her out, after which her stakes go from worry for him to blame lands on me.",
+   "b_part": [
+    "She glances at Seki, who glares at her as if she is the one who is distracting him, therefore her resentment grows.",
+    "He pulls out bigger pieces (a cable car, a multi-level crossing) and she shouts silently at him to stop, therefore every new element raises the tension.",
+    "The chain reaches the grand fireworks finale and she braces for it, therefore the moment of collapse is the whole climax.",
+    "It turns out most of the contraption plays out in his head, not on the desk, therefore her panic was for an invisible thing."
+   ],
+   "climax": "The domino chain reaches the grand fireworks finale just as Yokoi, tensed up, expects an explosion.",
+   "ending": "The teacher turns on Yokoi again and she stammers that it was Seki's fault; a title card follows.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Yokoi Rumi, the girl who sits next to Seki",
+   "want": "To follow the lesson and not be blamed for his stunts.",
+   "obstacle": "Seki's escalating hobby right next to her, plus her own inability to look away.",
+   "how_the_want_is_shown": "She whispers warnings, glances sideways again and again, and her inner commentary breaks into the lesson whenever she looks."
+  },
+  "world_rule_exposition": "No exposition at all: the rule Seki does one elaborate silent thing each period is taught by the heroine's running commentary and a period-caption card (1st Period plus the project's name) that repeats in every episode.",
+  "tone": {
+   "comedy_devices": [
+    "the heroine's play-by-play of a silent act",
+    "escalation by size (each new piece is bigger)",
+    "a lesson droning behind the action",
+    "straight-faced glare at the wrong person",
+    "the heroine is blamed for his deed"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "None; mock-heroic narration is used instead of a tone shift."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The history teacher is introduced as scary when angry.",
+    "payoff": "He turns on Yokoi, not Seki, at the end."
+   },
+   {
+    "setup": "Seki builds pieces in a growing chain with each shot.",
+    "payoff": "The grand fireworks finale is the end of the chain."
+   },
+   {
+    "setup": "Yokoi warns Seki that he will be caught.",
+    "payoff": "She is the one caught."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.",
+  "timing": {
+   "first_dialogue_s": 45.7,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 41
+    }
+   ],
+   "last_dialogue_s": 413.0,
+   "n_lines": 54,
+   "lines_per_min": 8.8,
+   "longest_silence_s": 34.1,
+   "scene_count_est": 1,
+   "how_estimated": "One classroom, one lesson period, with period caption cards; no scene change. Numbers use only narration and teacher lines (song lyrics and typeset effect captions removed), so the line count is approximate."
+  },
+  "borrowable": [
+   "Run a whole episode as one location and one escalating silent action, narrated aloud by a witness.",
+   "Let the witness take the blame at the end for something the doer did, to close the loop on the 'don't get caught' fear.",
+   "Use a repeating caption card for each beat (period and project name) as a cheap running gag and chapter marker."
+  ]
+ },
+ {
+  "series": "My Neighbor Seki",
+  "episode": 2,
+  "title": "Shogi",
+  "year": 2014,
+  "genre_tags": [
+   "short-form comedy",
+   "school",
+   "deadpan",
+   "one-gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTonari+no+Seki-kun%2F (Tonari no Seki-kun - EP01-21 ... Vivid and Kaitou .7z, E01-E03 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=My_Neighbor_Seki (series page: runtime and format; episode summaries not on this page)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 8,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the opening song starts almost at once and runs about 41 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A lesson on early history begins and Yokoi notices Seki playing shogi by himself, therefore she tries to ignore it.",
+    "The 'Shogi' caption appears and she realises he is no longer following the rules, therefore she starts to narrate his moves like a war.",
+    "A gold general seems to betray the king and cut the king in half, therefore she reads it as a Warring States coup.",
+    "Seki taps and makes noise during his thinking, therefore she asks him to stop."
+   ],
+   "midpoint_turn": "The nearby pieces turn on the false king, which gives the game a second act and swaps her worry for excitement; she cheers a game she is supposed to disapprove of.",
+   "b_part": [
+    "The false king rules by fear, therefore the pieces are made to stand in line.",
+    "An enemy closes in while they quarrel, therefore the false king runs away.",
+    "Without a leader the pieces fall into chaos and the true king comes back to save them, therefore Yokoi is moved.",
+    "She calls the villain a scumbag aloud and is so absorbed that she forgets to be careful."
+   ],
+   "climax": "The true king returns, hurt, to rescue the pieces, and Yokoi shouts support aloud in class.",
+   "ending": "Yokoi, embarrassed that she was cheering, asks him to stop; a title card follows.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Yokoi Rumi",
+   "want": "To sit quietly through the lesson.",
+   "obstacle": "She cannot stop following Seki's invented story.",
+   "how_the_want_is_shown": "She starts out whispering warnings, then gives running commentary, then cheers out loud."
+  },
+  "world_rule_exposition": "None needed: viewers have already seen the format in episode 1; the narrator turns a plain shogi board into a war story with a few spoken lines.",
+  "tone": {
+   "comedy_devices": [
+    "mock-epic narration of a board game",
+    "a plain thing treated as a historical drama",
+    "the witness's investment grows against her will",
+    "tapping as an irritant"
+   ],
+   "dark_or_horror_devices": [
+    "mock-tyranny and betrayal in the story of the pieces"
+   ],
+   "shift_technique": "Narrator's tone flips from scolding to cheering, which is the entire joke."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The lesson is on a period of political betrayal and war.",
+    "payoff": "Seki's shogi game plays the same story with pieces."
+   },
+   {
+    "setup": "Yokoi tries to ignore him and tells him off.",
+    "payoff": "She is the one who gets caught up and cheers."
+   },
+   {
+    "setup": "The king is split in half early in the game.",
+    "payoff": "The true king returns at the climax."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.",
+  "timing": {
+   "first_dialogue_s": 45.6,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 41
+    }
+   ],
+   "last_dialogue_s": 413.9,
+   "n_lines": 63,
+   "lines_per_min": 10.3,
+   "longest_silence_s": 25.7,
+   "scene_count_est": 1,
+   "how_estimated": "One classroom and one lesson period; counts use narration and teacher lines only, so approximate."
+  },
+  "borrowable": [
+   "Give a plain game a three-act story by letting a narrator assign roles (traitor, false king, rescuer).",
+   "Flip the narrator's stance mid-episode (disapproval to cheering) as the engine of the joke.",
+   "Keep to a single location and let the lesson in the background mirror the subject of the stunt."
+  ]
+ },
+ {
+  "series": "My Neighbor Seki",
+  "episode": 3,
+  "title": "Desk Polishing",
+  "year": 2014,
+  "genre_tags": [
+   "short-form comedy",
+   "school",
+   "deadpan",
+   "one-gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FTonari+no+Seki-kun%2F (Tonari no Seki-kun - EP01-21 ... Vivid and Kaitou .7z, E01-E03 .ass)",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/api.php?action=parse&page=My_Neighbor_Seki (series page: runtime and format; episode summaries not on this page)",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 8,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "No cold open; the opening song starts almost at once and runs about 41 s."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "An English lesson starts and Yokoi sees Seki taking careful notes, therefore she is relieved for once.",
+    "It turns out the thing he is holding is a cloth, not a notebook, therefore the relief is cancelled.",
+    "He is wiping and then filling the scratches of his desk with professional materials (resin, hardening agent, distilled water), therefore the classroom becomes a workshop.",
+    "Shavings fly onto a classmate, therefore Yokoi worries about trouble after class."
+   ],
+   "midpoint_turn": "Seki finishes the sanding and the desk begins to shine like a mirror; at that point he starts looking at Yokoi's desk.",
+   "b_part": [
+    "He reaches for her desk to polish it, therefore she refuses firmly, even for a coin.",
+    "The teacher warns about next week's test, therefore Yokoi is pulled back to the lesson.",
+    "Her mood softens when she lends him her pencil board and he polishes it with care, therefore she sees a cute side.",
+    "The desk is complete and it is like a mirror, therefore she is startled by what the surface shows."
+   ],
+   "climax": "The finished desk is a perfect mirror, and its reveal turns her softened mood sour (the exact gag is not clear from the subtitles).",
+   "ending": "She says it is nothing; the narrator notes she vows never to be kind to Seki again; a title card follows.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Yokoi Rumi",
+   "want": "To keep Seki away from her desk and her peace.",
+   "obstacle": "His craft is so absorbing that she warms to it against her will.",
+   "how_the_want_is_shown": "She shouts a firm no, then lends him her board, then ends up sitting still when the mirror shows her something."
+  },
+  "world_rule_exposition": "None; the period caption plus the title of the project (Desk Polishing) frames the gag, and her narration explains the hobby as it develops.",
+  "tone": {
+   "comedy_devices": [
+    "false relief (a cloth mistaken for a notebook)",
+    "professional-level craft on a trivial object",
+    "the heroine softening against her will",
+    "mirror-surface reveal"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": "A warm moment (lending her pencil board) is placed right before the punchline to make the punchline sting."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Yokoi thinks he is taking notes for once.",
+    "payoff": "It is a cloth, a polishing job."
+   },
+   {
+    "setup": "He wants to polish her desk and she refuses.",
+    "payoff": "She lends her pencil board, a small gift that ends in a mirror finish."
+   },
+   {
+    "setup": "Mention of an English test next week.",
+    "payoff": "The lesson keeps pulling her back, so her attention is torn all the way to the end."
+   }
+  ],
+  "sound_and_music_notes": "Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.",
+  "timing": {
+   "first_dialogue_s": 48.0,
+   "song_gaps": [
+    {
+     "start_s": 3,
+     "length_s": 41
+    }
+   ],
+   "last_dialogue_s": 413.3,
+   "n_lines": 48,
+   "lines_per_min": 7.9,
+   "longest_silence_s": 35.1,
+   "scene_count_est": 1,
+   "how_estimated": "One classroom and one lesson period; counts use narration and teacher lines only, so approximate."
+  },
+  "borrowable": [
+   "Start with a false relief (the neighbour is working!) and cancel it within 10 seconds.",
+   "Place a small warm gesture right before the last beat so the closing joke has a contrast.",
+   "Finish on an object that reflects the character back at herself, to deliver the punchline without words."
+  ]
+ }
+]

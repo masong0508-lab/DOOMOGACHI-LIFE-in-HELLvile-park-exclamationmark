@@ -1,0 +1,1199 @@
+[
+ {
+  "series": "Cromartie High School",
+  "episode": 1,
+  "title": "I Used to be a Bad Boy Bragging Contest",
+  "year": 2003,
+  "genre_tags": [
+   "parody",
+   "school comedy",
+   "deadpan",
+   "delinquent satire"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSakigake%21%21+Cromartie+Koukou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Cromartie_High_School_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 19,
+    "what_it_does": "A mock safety warning card plays before the song: a fake public-service gag that sets the 'do not imitate' parody register with no story at all."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The one normal boy, Kamiyama, writes a letter home on his first day, therefore the viewer gets the premise (a school of legendary delinquents, one ordinary kid) as a voice-over he delivers in a polite tone.",
+    "His guide Hayashida shows him the school, but each pupil he meets has an absurd trait (one has a big hairdo, one eats something odd), therefore the tour is a parade of one-gag characters.",
+    "Kamiyama brags about his bad-boy junior high nickname, but the gang sneer that it proves nothing, therefore he is stuck in a bragging contest he cannot win because he never fought.",
+    "Hayashida teaches him fake 'lessons' on how to walk and look tough, but the lessons are plainly useless, therefore every tip lands as a deadpan non-sequitur."
+   ],
+   "midpoint_turn": "No clear eyecatch break in the subtitles; the shift is from the bragging contest to the tour of the three strangest students, where the gags stop being about Kamiyama's lie and start being about the school.",
+   "b_part": [
+    "Hayashida says the school's strongest man is unknown, therefore they go to find him and the plot becomes a hunt with no map.",
+    "They meet one monstrous student after another, but each is stranger than the last, therefore the escalation is 'each next student is less human'.",
+    "They reach the last of the three weirdest, Mechazawa, but nobody else reacts to what he is, therefore the joke is that only the two boys notice."
+   ],
+   "climax": "They face Mechazawa, who is plainly a robot, and Kamiyama and Hayashida are the only people who find this strange.",
+   "ending": "The boys, stunned, stare at the robot who passes as an ordinary student; a flat letter-home line closes it.",
+   "c_part": "A short next-episode preview (about 15 s) in the same letter voice.",
+   "next_hook": "The robot's secret: will anyone else notice?"
+  },
+  "protagonist": {
+   "who": "Takashi Kamiyama, the only normal first-year at a school of delinquents",
+   "want": "To live a plain healthy school life and not be beaten up",
+   "obstacle": "Every classmate expects him to be a famous tough, and his only weapon is a bad-boy nickname he cannot back up",
+   "how_the_want_is_shown": "He writes polite letters to his mother in a calm voice while the picture shows chaos, and he keeps raising a hand to ask the obvious question."
+  },
+  "world_rule_exposition": "The rule 'here, toughness is the only currency' is taught by a tour: guide Hayashida walks a newcomer past each student and the newcomer's astonishment does the explaining; the letter voice-over adds the dry commentary.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan straight man",
+    "escalating parade of one-gag characters",
+    "mock 'lessons' with numbered headings",
+    "voice-over that contradicts the image",
+    "the one running un-remarked absurdity (the robot) that everyone ignores"
+   ],
+   "dark_or_horror_devices": [
+    "none: violence is only threatened and played flat"
+   ],
+   "shift_technique": "No real dark shift; the comedy relies on keeping the same flat tone while the facts get stranger."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kamiyama brags about a nickname he earned without fighting",
+    "payoff": "Hayashida's lessons and the school's real toughs show how empty it is"
+   },
+   {
+    "setup": "Three weirdest students are promised",
+    "payoff": "The third is a robot that nobody mentions"
+   },
+   {
+    "setup": "The letters home open and close the episode",
+    "payoff": "The last letter line reframes the day in understatement"
+   }
+  ],
+  "sound_and_music_notes": "Opening lyrics are subtitled, a rock-style song; calm letter narration plays over a loud image; a next-episode preview follows the ending song.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [],
+   "last_dialogue_s": 710,
+   "n_lines": 275,
+   "lines_per_min": 23.2,
+   "longest_silence_s": 51.9,
+   "scene_count_est": 10,
+   "how_estimated": "timing from the English .srt (dialogue only); the gap detector found no gap over 60 s, but the opening lyrics are subtitled (about 19-90 s) and the 50 s gap before the end is the ending song, so the real song time is about 2.3 min; scene_count_est: counted the sketch changes (tour stops, lesson, bragging, hunt, reveal) in the subtitle timeline"
+  },
+  "borrowable": [
+   "Open each episode with a mock-notice card that sets the register in under 20 s before the song.",
+   "Let a calm voice-over narrate over wilder pictures, so the gap between the voice and the image is the joke.",
+   "Escalate a parade of one-gag characters and end on the weirdest one that only the leads notice."
+  ]
+ },
+ {
+  "series": "Cromartie High School",
+  "episode": 2,
+  "title": "Blade Runners High",
+  "year": 2003,
+  "genre_tags": [
+   "parody",
+   "school comedy",
+   "deadpan",
+   "delinquent satire"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSakigake%21%21+Cromartie+Koukou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Cromartie_High_School_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 19,
+    "what_it_does": "The same mock-warning card; a repeated format gag before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Kamiyama has a letter-home framing line about playing a role, therefore the show resets on its one premise (the robot nobody sees).",
+    "Hayashida talks him into watching Mechazawa, therefore the plot becomes a stake-out to see if anyone else notices he is a machine.",
+    "They test the class with small hints (a missing button, a broken CD player), but nobody reacts, therefore the 'nobody notices' joke gets one new proof each time.",
+    "Hayashida wants to confess a fear to Mechazawa and keeps stopping, therefore a false-tension beat plays on a punchline that is never allowed to land."
+   ],
+   "midpoint_turn": "After two near misses at the school the boys give up the stake-out and go out into the town after class.",
+   "b_part": [
+    "After school the boys see Mechazawa being beaten by rival-school thugs, therefore they follow him to learn how he copes.",
+    "The thugs stab him and the blade snaps on his body, but they are not alarmed, therefore the audience gets the physical proof while the characters stay blind.",
+    "Mechazawa speaks, and they hear a person talk in a plain machine voice, but the gang calls him an ordinary student, therefore the boys' disbelief is the gag.",
+    "Kamiyama begins to say the word that would name him, but breaks off, therefore the ending is a cut away on an unfinished word."
+   ],
+   "climax": "The thugs' weapon fails on the robot and Kamiyama nearly says out loud what he is, and is cut off before he can.",
+   "ending": "A cut on the unspoken word; the closing letter line stays flat.",
+   "c_part": "Preview card; the last card reads 'to be continued' as a joke on how little the story moves.",
+   "next_hook": "A direct 'to be continued' joke on the robot subplot."
+  },
+  "protagonist": {
+   "who": "Kamiyama (with Hayashida pushing)",
+   "want": "To get another human being to admit the obvious: the classmate is a robot",
+   "obstacle": "Nobody else sees it, and Kamiyama is too polite and scared to say it out loud",
+   "how_the_want_is_shown": "A stake-out: they follow Mechazawa, place small tests, and wait for a reaction that never comes."
+  },
+  "world_rule_exposition": "No new rule is taught; the episode re-states the rule of the world ('everyone accepts the absurd') by running experiments on it.",
+  "tone": {
+   "comedy_devices": [
+    "the 'obvious thing nobody notices' running gag",
+    "repeated tests with the same non-result",
+    "false-tension setups that deflate",
+    "straight-faced voice-over"
+   ],
+   "dark_or_horror_devices": [
+    "slapstick violence played flat (the blade breaks)"
+   ],
+   "shift_technique": "No shift; the register stays level and the gag logic tightens."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Small clues (missing button, a broken player) are planted in the school",
+    "payoff": "The street fight gives the physical proof that is also ignored"
+   },
+   {
+    "setup": "Hayashida's half-spoken confession",
+    "payoff": "It never arrives, and the delay is the joke"
+   },
+   {
+    "setup": "The first episode's 'nobody says anything'",
+    "payoff": "Here the boys try to make someone say something and fail"
+   }
+  ],
+  "sound_and_music_notes": "Letter narration is deadpan over action; the English subtitle shows a title-card format repeated each episode; ED silence of about 50 s at the end.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [],
+   "last_dialogue_s": 710,
+   "n_lines": 241,
+   "lines_per_min": 20.4,
+   "longest_silence_s": 50.0,
+   "scene_count_est": 9,
+   "how_estimated": "timing from the English .srt (dialogue only); the gap detector found no gap over 60 s, but the opening lyrics are subtitled (about 19-90 s) and the 50 s gap before the end is the ending song, so the real song time is about 2.3 min; scene_count_est: sketch changes in the subtitle timeline"
+  },
+  "borrowable": [
+   "Build a whole episode on one gag with a new proof each time, so the repetition is the escalation.",
+   "Withhold the payoff word and cut on it, then make the 'to be continued' a joke.",
+   "Keep one character who sees the absurdity and keeps failing to get a second witness."
+  ]
+ },
+ {
+  "series": "Cromartie High School",
+  "episode": 3,
+  "title": "Cromartie High (Co-Ed)",
+  "year": 2003,
+  "genre_tags": [
+   "parody",
+   "school comedy",
+   "deadpan"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FSakigake%21%21+Cromartie+Koukou%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Cromartie_High_School_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 12,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 19,
+    "what_it_does": "Same mock-warning card before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "Hayashida hears Mechazawa humming a tune in the toilets, therefore he cannot get it out of his head.",
+    "He asks Kamiyama what the song is, but neither can name it, therefore the question spreads as the tune does.",
+    "The whole class starts humming and trying to name it, therefore the episode becomes a single-gag group puzzle.",
+    "A long stretch with no dialogue shows the class singing together, therefore the joke becomes pure repetition."
+   ],
+   "midpoint_turn": "At the end of the day no one has the answer, so the group gives up (a long sung passage of about 80 s sits near the middle).",
+   "b_part": [
+    "Kamiyama hears Mechazawa humming it again on the way out, therefore the only person who knows the answer is the robot.",
+    "Kamiyama blurts that he knows the song, but he does not, therefore he cannot now ask without losing face.",
+    "He tries to sidle toward the answer, but each hint fails, therefore his pride is the obstacle in a very small stake.",
+    "The title is finally revealed to the viewer in the last beat, therefore a 60 s-long final gap holds the song and credits."
+   ],
+   "climax": "Kamiyama has to keep up a lie to avoid asking a simple question of a robot; the title is dropped as the closing gag.",
+   "ending": "The song is named (the synopsis gives its title) as a small anticlimax over the ending music.",
+   "c_part": "Preview card.",
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Kamiyama (and Hayashida as the first to get hooked)",
+   "want": "To learn the name of a song stuck in his head",
+   "obstacle": "His own pride: he said he already knew it, and the only person who knows is Mechazawa",
+   "how_the_want_is_shown": "He hums, asks around, then hovers near the robot without asking."
+  },
+  "world_rule_exposition": "None; the episode is a low-stakes puzzle that shows how a school of tough boys collapses over a small matter.",
+  "tone": {
+   "comedy_devices": [
+    "a tiny stake blown up to total commitment",
+    "long unbroken musical stretch as the gag",
+    "pride-trap (a lie that blocks the simple fix)",
+    "dead air"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": "None."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The tune is hummed by one character",
+    "payoff": "The whole school hums it and nobody can name it"
+   },
+   {
+    "setup": "Kamiyama says he already knows it",
+    "payoff": "He cannot ask the one who does"
+   }
+  ],
+  "sound_and_music_notes": "This episode is built on a song: two long dialogue-free passages (about 79 s and 61 s) where the music is the content; this is why the detector found gaps over 60 s that are not the opening or ending song.",
+  "timing": {
+   "first_dialogue_s": 0,
+   "song_gaps": [
+    {
+     "start_s": 449,
+     "length_s": 79
+    },
+    {
+     "start_s": 634,
+     "length_s": 61
+    }
+   ],
+   "last_dialogue_s": 710,
+   "n_lines": 117,
+   "lines_per_min": 12.3,
+   "longest_silence_s": 55.1,
+   "scene_count_est": 6,
+   "how_estimated": "timing from the English .srt; the 79 s gap near 449 s is a sung scene inside the story and the 61 s gap near 634 s is the ending song; lines_per_min is outside those gaps but the 55 s gap near 80 s (the opening song, partly un-subtitled) is still counted as silence; scene_count_est: counted topic changes in the timeline"
+  },
+  "borrowable": [
+   "Build a whole short episode around one tiny, relatable stake (a song title) and commit to it fully.",
+   "Let a long run of music with no dialogue be the joke, not a gap to fill.",
+   "Use a pride trap: the lead blocks his own simple fix with one bluff."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 1,
+  "title": "Making or Breaking Hell / The Discovery of Hell's Mysteries",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "supernatural",
+   "episodic"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hozuki%27s_Coolheadedness_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not known from the sources (the Wikipedia summary does not say); the format is two titled half-episodes."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Hozuki, the demon who manages Hell for King Enma, takes on the day's problems, therefore the show is set up as 'a competent manager meets a stream of odd cases'.",
+    "He meets Momotaro, a famed ogre-slayer who is now a problem man in Hell, therefore a clash between a legend and a flat bureaucrat is the first case.",
+    "Momotaro's fame is useless in Hell's office world, but Hozuki treats him like any worker, therefore the comedy is the gap between myth and paperwork."
+   ],
+   "midpoint_turn": "The episode is two titled halves; the second half switches from the 'problem to solve' format to a quieter character piece.",
+   "b_part": [
+    "Hozuki's odd hobby of growing goldfish plants is revealed, therefore the cold manager gets a soft, absurd side.",
+    "He and King Enma chat about animals of Australia and pets, therefore the boss/employee pair is shown in small talk instead of a plot.",
+    "They discuss the kind of person Hozuki likes, therefore the viewer is promised a running 'what does he like' joke."
+   ],
+   "climax": "The two halves are linked by Hozuki's flat manner, not by a plot; the 'climax' is the reveal of his hobby.",
+   "ending": "The synopsis ends on the discussion of Hozuki's tastes; the last image is a conversation rather than an incident.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hozuki, chief aide to King Enma in the Japanese Hell",
+   "want": "To keep Hell running and to solve each day's problem with the least fuss",
+   "obstacle": "Incompetent or eccentric colleagues and visitors, and a boss who shirks",
+   "how_the_want_is_shown": "He walks in, assesses, gives a blunt order, and the problem moves."
+  },
+  "world_rule_exposition": "By case and by tour: each new problem character shows a part of Hell (its jobs, its tortures, its staff), and Hozuki's blunt commentary is the guide.",
+  "tone": {
+   "comedy_devices": [
+    "bureaucratic deadpan applied to Hell",
+    "fairy-tale heroes turned into tired workers",
+    "manager who treats torture as logistics"
+   ],
+   "dark_or_horror_devices": [
+    "Hell's punishments played as routine work"
+   ],
+   "shift_technique": "The horror setting is made mundane by a calm voice; the dark is the subject, the tone stays flat and workplace-like."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Momotaro is introduced as a legendary ogre-slayer",
+    "payoff": "He is treated as one more problem hire"
+   },
+   {
+    "setup": "Hozuki seems purely cold and efficient",
+    "payoff": "His love of goldfish plants reveals a soft side"
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the sources; from reliable general knowledge: a cheerful, brassy opening song sung by the cast.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 2,
+   "how_estimated": "no timestamps (no subtitle file for season 1 found on kitsunekko; only a season 2 file exists); scene_count_est: two titled half-episodes per the Wikipedia list (NumParts = 2)"
+  },
+  "borrowable": [
+   "Make a place of horror feel like an office and let a calm manager's voice carry the dark.",
+   "Open on a legend or archetype and flatten him with ordinary procedure.",
+   "Use a two-part split: a problem-of-the-day half, then a quieter personality half."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 2,
+  "title": "Demons and Underwear and Crabs / The State of Hell, and This and That",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "supernatural",
+   "episodic"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hozuki%27s_Coolheadedness_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not known from the sources (the Wikipedia summary does not say); the format is two titled half-episodes."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Two young demon workers talk about the importance of underwear while cleaning the bank of the river of the dead, therefore the episode starts with a trivial, silly topic.",
+    "Hozuki goes to supervise them, therefore a serious authority walks into a silly talk.",
+    "While Hozuki and one of the workers are distracted by discussing things lying along the bank, the other sees a giant crab attacking people, therefore a small chat turns into a sudden crisis.",
+    "The crab attack is the case Hozuki now has to handle, therefore the problem arrives from nowhere."
+   ],
+   "midpoint_turn": "The first half's crab incident ends and the second, longer visit story begins with a foreign Satan arriving.",
+   "b_part": [
+    "Satan, the European King of Hell, visits Japanese Hell and secretly plans to spy and later take it over, therefore a foreign ruler with a hidden agenda enters.",
+    "On a tour with Hozuki he is frightened by how Hozuki treats Enma, therefore the real power in Hell is shown to be the manager.",
+    "He is shocked to have to eat goldfish plants but ends up liking them, therefore culture shock becomes a gag.",
+    "Spying in Hozuki's room he sees that Hozuki needs a 'Satan' to make a cure-all, and runs away, therefore his fear of being used drives him out."
+   ],
+   "climax": "Satan flees the Japanese Hell in fear after misreading a note in Hozuki's room.",
+   "ending": "When Satan leaves, Hozuki notices he spelled the word on his note wrong, so the whole panic was a misunderstanding.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hozuki",
+   "want": "To handle the day's crises and get on with his work",
+   "obstacle": "Silly staff, a monster crab, a foreign king who misreads everything",
+   "how_the_want_is_shown": "He arrives, issues blunt orders, and treats each emergency as a task."
+  },
+  "world_rule_exposition": "A foreign visitor is walked through Hell on a tour, so the rules and customs (staff, food, boss) are shown through his reactions.",
+  "tone": {
+   "comedy_devices": [
+    "mundane debate about underwear",
+    "giant monster treated as a work order",
+    "misread note payoff",
+    "foreign-visitor culture shock",
+    "a menacing visitor who is more scared than scary"
+   ],
+   "dark_or_horror_devices": [
+    "monster attack",
+    "hell as a workplace"
+   ],
+   "shift_technique": "Shifts from silly chat to attack with no change of voice."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Satan sees a note about needing a 'Satan' for a cure-all",
+    "payoff": "Hozuki spelled a different word; Satan fled for nothing"
+   },
+   {
+    "setup": "Satan comes to spy and dominate",
+    "payoff": "He is scared of the manager and likes the local food"
+   },
+   {
+    "setup": "Two workers chat about underwear",
+    "payoff": "A giant crab interrupts"
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the sources.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 2,
+   "how_estimated": "no timestamps (no subtitle file for season 1 found on kitsunekko; only a season 2 file exists); scene_count_est: two titled half-episodes per the Wikipedia list (NumParts = 2)"
+  },
+  "borrowable": [
+   "A sinister visitor with a plan is deflated by a clerical misunderstanding that is paid off in the last beat.",
+   "Start a half with a trivial chat, then hit it with a sudden monster, same flat voice.",
+   "Show the world's rules through a tour with an outsider whose reactions are the jokes."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 3,
+  "title": "Hakutaku / How Their Discord Came to Be",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "supernatural",
+   "episodic"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Hozuki%27s_Coolheadedness_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not known from the sources (the Wikipedia summary does not say); the format is two titled half-episodes."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Shiro, a dog worker, asks Hozuki's view on a wedding gift for his superior, therefore Hozuki is pulled in.",
+    "King Enma says Hozuki is asleep after two days of work and advises a peach of immortality from Shangri-La, therefore the quest sends Shiro to a shop.",
+    "At the shop he finds Momotaro working for Hakutaku, a medicine expert who is Hozuki's old enemy, therefore a second character is introduced as a rival.",
+    "Hakutaku is set up as the antagonist of the half, therefore the piece promises a grudge story."
+   ],
+   "midpoint_turn": "The second half goes back a thousand years: Momotaro compares the pair and enrages Hozuki, therefore Enma explains the origin of the feud.",
+   "b_part": [
+    "Enma tells how they were referees at a Japan-China good-will games, therefore the story becomes a flashback told by the boss.",
+    "They bet on the figure of the first woman to leave the privy, therefore a petty bet starts the feud.",
+    "The first person is uncertain (maybe a man) and the second is surely a woman, therefore the bet can never be decided.",
+    "Neither will concede, therefore the dispute has lasted ever since."
+   ],
+   "climax": "The undecidable bet is revealed as the whole root of a thousand-year feud.",
+   "ending": "The feud remains unresolved: the explanation ends on the impasse itself.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Shiro (half 1), Hozuki and Hakutaku (half 2)",
+   "want": "Shiro wants a good gift; Hozuki wants to win a bet he cannot settle",
+   "obstacle": "A gift that needs a trip to a rival's shop; a bet with no verifiable outcome",
+   "how_the_want_is_shown": "A quest to the shop; a flashback bet."
+  },
+  "world_rule_exposition": "A flashback told by King Enma explains the feud; a visit to a shop introduces the cast of the wider mythic world (China's Hell and its staff).",
+  "tone": {
+   "comedy_devices": [
+    "petty bet escalated into an eternal feud",
+    "legendary figures as grudge-holding co-workers",
+    "flashback told in a bored voice"
+   ],
+   "dark_or_horror_devices": [
+    "none notable in the summary"
+   ],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hakutaku is introduced as Hozuki's old enemy",
+    "payoff": "The flashback shows the reason is a silly bet"
+   },
+   {
+    "setup": "A bet that has no verifiable result",
+    "payoff": "The feud never ends"
+   }
+  ],
+  "sound_and_music_notes": "Not supported by the sources.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 2,
+   "how_estimated": "no timestamps (no subtitle file for season 1 found on kitsunekko; only a season 2 file exists); scene_count_est: two titled half-episodes per the Wikipedia list (NumParts = 2)"
+  },
+  "borrowable": [
+   "Introduce a rival, then pay off the grudge as a small, petty origin story told by a third person.",
+   "Use an unsettled bet as the engine of an eternal feud.",
+   "Let the boss narrate the flashback in the same flat voice."
+  ]
+ },
+ {
+  "series": "The Devil Is a Part-Timer!",
+  "episode": 1,
+  "title": "The Devil Becomes a Part-Timer (title from memory, not from the sources)",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy comedy",
+   "fish-out-of-water",
+   "workplace",
+   "isekai reversed"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHataraku+Maou-Sama%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_The_Devil_Is_a_Part-Timer!_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 255,
+    "what_it_does": "Narrated fantasy war: the Overlord, his four generals, the hero closing in; ends with the Overlord's escape through a gate. It sets the 'epic fantasy' tone that the next scene then punctures. No opening song follows in this release."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The hero beats the generals one by one, therefore the Overlord and his last aide flee through a gate.",
+    "They land in modern Tokyo, weak and without magic, therefore they cannot understand or fight the world and are stopped by police.",
+    "The aide learns the world's facts by hypnosis, therefore the rule 'no magic here, no way home' is delivered by one short scene.",
+    "Magic is draining, but they can only refill it by living as humans, therefore they must get papers, a flat and jobs.",
+    "They rent a cheap flat, but the money is short, therefore the Overlord has to take a job."
+   ],
+   "midpoint_turn": "The second half begins with the Overlord starting work at a fast-food shop and acting the part of a model employee, so the comedy moves from 'lost in a new world' to 'the world's smallest job'.",
+   "b_part": [
+    "The Overlord trains at the burger shop and learns to serve, therefore the evil lord is shown being polite to customers.",
+    "His aide takes care of the home budget and rent, therefore a demon general is a househusband.",
+    "Their magic seems to fail at a crucial moment and they must be careful about being seen, therefore each use is expensive.",
+    "A promo-sales week sets a goal for the shop, therefore the Overlord has a small, new stake.",
+    "A girl hero appears at the shop at the end, therefore the old enemy has followed them."
+   ],
+   "climax": "The hero walks into the shop, and the Overlord, in an apron, recognises her.",
+   "ending": "A one-word line of recognition as the hero stands before the counter.",
+   "c_part": "An ending song over credits (about 72 s of ED-styled subtitle lines after the last dialogue).",
+   "next_hook": "The hero has found them; what will she do now?"
+  },
+  "protagonist": {
+   "who": "Satan (now Sadao Maou), the Overlord forced to live as a human",
+   "want": "To restore his magic and get home, and for now to survive",
+   "obstacle": "He has no money, no papers and no magic; the world is a bill every day",
+   "how_the_want_is_shown": "He studies fast-food procedure and takes a shift seriously, in the same voice he used for conquest."
+  },
+  "world_rule_exposition": "An aide speaks the rules after learning them through a hypnosis shortcut, in a calm briefing scene; the setting (no magic, bills, papers) is taught mostly by action in a flat and a shop.",
+  "tone": {
+   "comedy_devices": [
+    "epic voice meets cheap flat",
+    "overlord as courteous clerk",
+    "status inversion (hero beats generals, then a job interview)",
+    "budgeting as battle",
+    "formal archaic address used for mundane things"
+   ],
+   "dark_or_horror_devices": [
+    "none; the war is a short opening, played as a legend"
+   ],
+   "shift_technique": "A hard cut from a heroic war to a plain Tokyo street: the contrast is itself the first joke, then the speech register stays archaic."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The Overlord is first shown as a symbol of fear",
+    "payoff": "He is shown learning to say a shop's welcome line"
+   },
+   {
+    "setup": "The hero is at the gates of his castle",
+    "payoff": "She arrives at his workplace"
+   },
+   {
+    "setup": "His magic runs low",
+    "payoff": "He must work to refill it"
+   },
+   {
+    "setup": "The aide is a general",
+    "payoff": "He worries about the rent"
+   }
+  ],
+  "sound_and_music_notes": "The subtitles carry a narrator for the avant; no opening song is placed; the ending song begins after the last line (~1323 s). A separate style for 'demonspeak' marks the original-world language heard only by a few characters.",
+  "timing": {
+   "first_dialogue_s": 7,
+   "song_gaps": [],
+   "last_dialogue_s": 1319,
+   "n_lines": 391,
+   "lines_per_min": 17.9,
+   "longest_silence_s": 35.8,
+   "scene_count_est": 8,
+   "how_estimated": "timing from the Commie English .ass (only dialogue styles counted; opening/ending-style lines used to place the songs); no gap over 60 s because there is no opening song; ED style lines span 1323-1395 s; scene_count_est: sets (battle, arrival, police, hypnosis, flat, shop x2, close)"
+  },
+  "borrowable": [
+   "Open with an epic prologue and cut hard to the mundane, so the genre mismatch is the premise.",
+   "Deliver a world rule in one calm briefing scene by a character who has just learned it.",
+   "Place the new threat in the last frame of episode one as a hook."
+  ]
+ },
+ {
+  "series": "The Devil Is a Part-Timer!",
+  "episode": 2,
+  "title": "The Hero Finds the Overlord (title from memory, not from the sources)",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy comedy",
+   "fish-out-of-water",
+   "workplace"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHataraku+Maou-Sama%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_The_Devil_Is_a_Part-Timer!_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": null,
+    "what_it_does": "The episode begins at 2 s with a short continuation of the previous hook: the hero follows the Overlord through the gate and tracks him. No opening song follows."
+   },
+   "op_position": "none",
+   "a_part": [
+    "The hero Emilia, now in the human world with little power, tracks the Overlord, therefore she finds him working at a burger shop.",
+    "She sees him serving customers, therefore she cannot believe he is a threat any more.",
+    "Her fellow worker, a high-school girl, adds a side line about crushes, therefore the human cast widens.",
+    "The aide and the Overlord argue over bills and croquettes, therefore the demon side shows the money problem again.",
+    "She decides to make him explain his plan, therefore the fight is delayed by a talk."
+   ],
+   "midpoint_turn": "The hero accepts that the Overlord is living quietly, and the two go out to talk, which is where the central comic idea (enemies forced to share a small world) starts.",
+   "b_part": [
+    "The hero demands to know his plan, but he says he is just trying to live, therefore her anger meets a flat answer.",
+    "She tries to make him give up and go home, but he cannot because he has no magic, therefore the talk stalls.",
+    "A strange magic attack hits the street (holes in a sign), therefore both must run to safety together.",
+    "They are hunted by a third party, therefore the old enemies become allies for one night.",
+    "The hero, unable to go home safely, ends up staying at his flat, therefore the last image is a hero in the Overlord's cramped room."
+   ],
+   "climax": "An unseen magic attack on the street forces the hero and the Overlord to run from the same enemy.",
+   "ending": "The hero stays the night in the Overlord's flat; the aide and the Overlord share a quiet line about how far they have fallen.",
+   "c_part": "Ending song after the last line.",
+   "next_hook": "Someone with strong magic is hunting them in Tokyo."
+  },
+  "protagonist": {
+   "who": "Emilia, the hero, who came to finish the Overlord",
+   "want": "To kill the Overlord and end the war",
+   "obstacle": "He is a poor clerk with no magic; she cannot hurt a man who is carrying groceries",
+   "how_the_want_is_shown": "She stalks him, watches him work, then confronts him but cannot strike."
+  },
+  "world_rule_exposition": "The rule that magic is scarce here and unknown powers are dangerous is shown when the third party fires and the old enemies flee, not told.",
+  "tone": {
+   "comedy_devices": [
+    "hero loses the moral high ground when she sees him at a till",
+    "bills and croquettes as the stakes",
+    "archaic speech over fast-food",
+    "the enemies sharing a flat"
+   ],
+   "dark_or_horror_devices": [
+    "a surprise magic attack"
+   ],
+   "shift_technique": "Plays a flat comic scene, then a sudden attack, then goes straight back to the comic flat; no soft transition."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The hero swore to finish the Overlord",
+    "payoff": "She stays a night in his flat"
+   },
+   {
+    "setup": "They are poor and cannot spend magic",
+    "payoff": "A magic attack forces a choice"
+   },
+   {
+    "setup": "The hero's hunt is first presented as grim",
+    "payoff": "She finds him selling burgers"
+   }
+  ],
+  "sound_and_music_notes": "No opening song; the ED style starts at about 1321 s.",
+  "timing": {
+   "first_dialogue_s": 2,
+   "song_gaps": [],
+   "last_dialogue_s": 1319,
+   "n_lines": 493,
+   "lines_per_min": 22.5,
+   "longest_silence_s": 29.3,
+   "scene_count_est": 8,
+   "how_estimated": "timing from the Commie English .ass (only dialogue styles counted; opening/ending-style lines used to place the songs); no gap over 60 s; ED runs from 1321 s to 1407 s; scene_count_est: location changes (shop, flat, street, bar of talk, attack, flat)"
+  },
+  "borrowable": [
+   "Pay off a cliffhanger by showing the 'threat' doing something humiliatingly small.",
+   "Force enemies together with a third-party attack so the emotional change is physical (shared flat).",
+   "Let the hero's goal collide with ordinary life instead of a fight."
+  ]
+ },
+ {
+  "series": "The Devil Is a Part-Timer!",
+  "episode": 3,
+  "title": "Date, rumours and earthquakes (descriptive label; official title not fetched)",
+  "year": 2013,
+  "genre_tags": [
+   "fantasy comedy",
+   "romance misunderstanding",
+   "workplace"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FHataraku+Maou-Sama%21%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_The_Devil_Is_a_Part-Timer!_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 43,
+    "what_it_does": "A short scene (about 43 s) in the flat after the hero's night stay; it carries the lingering state of the household before the opening song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the night there, the group deals with the awkward morning, therefore the new roommate-like arrangement is shown in one scene.",
+    "News of robberies in the area is mentioned, therefore a small background threat is planted.",
+    "A shop girl asks the Overlord for a favour, therefore a date set-up begins.",
+    "The hero hears about it, therefore she and the aide decide to watch.",
+    "A call about earthquakes reaches the hero, therefore a second line of mystery is introduced."
+   ],
+   "midpoint_turn": "The opening song (about 44-130 s) is followed by the date plan; after the mid-episode move the story leaves the flat for the streets.",
+   "b_part": [
+    "The date is under way and the aide and hero tail them, therefore the surveillance is the comedy.",
+    "The hero recognises a magic trace and moves to check it, therefore the date and the quest collide.",
+    "The date ends up in a crowd where a rumour about a 'big quake' is told, therefore the earthquake line is pushed into the foreground.",
+    "The Overlord and the hero speak openly about their past, therefore the final minutes are the first honest exchange.",
+    "The hero hints she will not stop searching, therefore the next episode is a chase."
+   ],
+   "climax": "The tail on the date ends in an exchange between the Overlord and the hero about who they are to each other.",
+   "ending": "The hero's closing line that she will keep looking; a quiet beat after the long run of talk.",
+   "c_part": "Ending song (about 75 s after the last line).",
+   "next_hook": "The earthquake rumour and the unseen magic user."
+  },
+  "protagonist": {
+   "who": "The hero (as a co-lead with the Overlord)",
+   "want": "To find the source of the strange magic and keep an eye on the Overlord",
+   "obstacle": "She cannot speak openly in a human world and the Overlord is always near",
+   "how_the_want_is_shown": "She tails the date and the group, and checks for magic traces."
+  },
+  "world_rule_exposition": "The earthquake rumour and the idea of a 'probe' that can detect them is explained in a short dialogue with a human-world cover story, therefore the rule is hidden in news-style talk.",
+  "tone": {
+   "comedy_devices": [
+    "surveillance of a date",
+    "romance misunderstanding",
+    "the formal voice of the demons in a normal street"
+   ],
+   "dark_or_horror_devices": [
+    "a hint of an unseen attacker"
+   ],
+   "shift_technique": "Uses the date as a light shell; the mystery lines slip in as news and rumour."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Robbery news at the start",
+    "payoff": "A threat line sits behind the date"
+   },
+   {
+    "setup": "The hero swears she is only watching",
+    "payoff": "She cannot help getting involved"
+   }
+  ],
+  "sound_and_music_notes": "Opening song 44-130 s (subtitle-style lines); ED 1320-1395 s; the gap of 102 s in dialogue is the opening song.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 43,
+     "length_s": 102
+    }
+   ],
+   "last_dialogue_s": 1318,
+   "n_lines": 459,
+   "lines_per_min": 22.7,
+   "longest_silence_s": 12.2,
+   "scene_count_est": 8,
+   "how_estimated": "timing from the Commie English .ass (only dialogue styles counted; opening/ending-style lines used to place the songs); opening-style lines 44-130 s explain the 102 s gap; ED 1320-1395 s; the plot beats here are lower-confidence because I only skimmed the dialogue at 20-25 s intervals; scene_count_est: location changes"
+  },
+  "borrowable": [
+   "Use a light plot (a date) as a shell for a darker thread that arrives as rumour.",
+   "Short pre-song scene (about 40 s) then the opening, so the song marks a gear change.",
+   "Put the open talk between the leads in the last third, then a quiet closing line."
+  ]
+ },
+ {
+  "series": "Kaguya-sama: Love Is War",
+  "year": 2019,
+  "genre_tags": [
+   "romantic comedy",
+   "battle of wits",
+   "school",
+   "narrated"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKaguya-sama+wa+Kokurasetai+%28Kaguya-sama+Love+Is+War%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Kaguya-sama:_Love_Is_War_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 1,
+  "title": "Kaguya Wants to Make Him Confess (label from memory; chapter titles not fetched)",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "A narrator states the premise as a war ('whoever confesses first loses') over big title cards; it is the whole rule of the show in under a minute, before the song."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The narrator introduces the two rivals, the rich vice-president Kaguya and the top-ranked president Shirogane, each secretly in love but too proud to confess, therefore the world rule is stated as a war.",
+    "A rumour says a couple who see a certain film together will become a couple, therefore each wants the other to be the one who asks.",
+    "Both set cunning traps in the student council room, therefore every tiny act is narrated as a strategic move.",
+    "A trivial game (who gets the last steamed bun) is built into a grand theory, therefore the narrator's epic voice contrasts with the tiny stake.",
+    "The scene ends in a 'WINNER' card, but the real result is that nothing happens, therefore the loop is kept."
+   ],
+   "midpoint_turn": "A love letter arrives for Kaguya; the war changes from 'who asks first' to 'will he stop her from replying'.",
+   "b_part": [
+    "Kaguya treats the letter as a tool: she will go, and he will beg her not to, therefore she sets a trap to make him confess.",
+    "Shirogane worries and plays the stern president to stop her without admitting why, therefore he mixes duty and jealousy.",
+    "A third student's remark sends the argument off course, therefore the duel is resolved by accident and the letter is a mistake.",
+    "The third chapter is a lunch battle: Kaguya sees Shirogane's homemade lunch and wants a bite without asking, therefore her pride and hunger fight.",
+    "Shirogane's own pride makes him give her octopus-shaped sausage 'out of charity', therefore a swap happens that each tells as a victory."
+   ],
+   "climax": "The lunch chapter ends with a shared bite that both tell as a win, with Kaguya fuming and Shirogane running away.",
+   "ending": "A 'today's battle result' card, then a final line of Kaguya doubting that he will ever confess.",
+   "c_part": "A final CONFESSION title card (about 1493 s); the ending song follows.",
+   "next_hook": "The war goes on; neither will confess."
+  },
+  "protagonist": {
+   "who": "Kaguya Shinomiya (and, in equal weight, Miyuki Shirogane)",
+   "want": "To make the other one confess first, without losing face",
+   "obstacle": "Her own pride, and an equally proud opponent who treats every move as a trap",
+   "how_the_want_is_shown": "She stages tiny traps (a movie, a lunch, a letter) and her inner monologue, read in an epic narrator voice, scores each move."
+  },
+  "world_rule_exposition": "A narrator (not a character) states the rule in the cold open, then the rule is demonstrated with tiny stakes, each shown as an epic 'battle'.",
+  "tone": {
+   "comedy_devices": [
+    "epic narrator on trivial stakes",
+    "big title cards for moves",
+    "inner monologues that say the opposite of the face",
+    "chapter cards (three mini-stories)",
+    "a nervous third character as comic relief"
+   ],
+   "dark_or_horror_devices": [
+    "none (the 'war' is a metaphor)"
+   ],
+   "shift_technique": "Cuts between a stately narrated war and a plain school reality; the narrator keeps the same tone even when the scene is silly."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Narrator says the first to confess loses",
+    "payoff": "Every chapter ends with neither confessing"
+   },
+   {
+    "setup": "A rumour about the film",
+    "payoff": "Each tries to make the other ask"
+   },
+   {
+    "setup": "Shirogane's homemade lunch is mocked",
+    "payoff": "Kaguya needs a bite of it"
+   },
+   {
+    "setup": "The episode opens with the word CONFESSION",
+    "payoff": "The last card repeats it as an unsatisfied promise"
+   }
+  ],
+  "sound_and_music_notes": "The English subtitles show on-screen title cards; the opening song runs about 55-147 s (92 s gap). Music from the show-level score is a comic-epic orchestra (from general knowledge).",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 55,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1499,
+   "n_lines": 480,
+   "lines_per_min": 20.5,
+   "longest_silence_s": 14.0,
+   "scene_count_est": 6,
+   "how_estimated": "timing from the HorribleSubs English .ass (Default style = dialogue; sign lines ignored); opening song = the 92 s gap; scene_count_est: three chapters (movie, love letter, lunch) plus avant, school intro and tag card"
+  },
+  "borrowable": [
+   "State the whole premise in a 55 s narrated cold open, then spend the rest of the episode on tiny stakes.",
+   "Give each mini-chapter a big text card and a fixed 'result' card so the loop of rule and outcome is readable.",
+   "Let an epic narrator describe a trivial act and let the image play it straight."
+  ]
+ },
+ {
+  "series": "Kaguya-sama: Love Is War",
+  "year": 2019,
+  "genre_tags": [
+   "romantic comedy",
+   "battle of wits",
+   "school",
+   "narrated"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKaguya-sama+wa+Kokurasetai+%28Kaguya-sama+Love+Is+War%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Kaguya-sama:_Love_Is_War_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 2,
+  "title": "Kaguya Wants to Exchange Contacts (label from memory; chapter titles not fetched)",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 55,
+    "what_it_does": "The same narrated premise and title cards as episode 1; a fixed format opener."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song a narrator repeats who the two are and what the school is, therefore any viewer can start here.",
+    "Shirogane wants Kaguya's phone number but cannot ask outright, therefore he plans a long chain of reasons to get it.",
+    "Kaguya wants his number too, but dares not ask, therefore both plan the exchange from opposite sides.",
+    "A third student offers to help, but her help makes the plan worse, therefore the exchange is delayed.",
+    "At the end of the long fight they do exchange contacts, therefore a 'they have exchanged' card closes the first chapter."
+   ],
+   "midpoint_turn": "With the numbers exchanged, the war moves to what to send: a second chapter about a swimming trip and a fear of bugs starts.",
+   "b_part": [
+    "Kaguya wants to look good in a swimsuit; Shirogane cannot swim, therefore a pool outing becomes a pride test.",
+    "A bug scare turns up in a plan for a mountain trip, therefore each tries to hide a weakness from the other.",
+    "The third student offers advice about love, therefore the confidant's bad advice drives the escalation.",
+    "Each ends up asking the other a personal question, therefore the sharing of info is the prize.",
+    "They both want the other to say something first, therefore the episode ends on a missed moment."
+   ],
+   "climax": "One of them nearly says the thing, and the other mishears or misses it.",
+   "ending": "A small, flat closing reaction, with the narrator reminding the audience that neither has confessed.",
+   "c_part": null,
+   "next_hook": "Next battle."
+  },
+  "protagonist": {
+   "who": "Kaguya and Shirogane, equal",
+   "want": "Shirogane: to get Kaguya's number without admitting he wants it; Kaguya: the same in reverse",
+   "obstacle": "Pride, and the other's equal cunning",
+   "how_the_want_is_shown": "A long planned conversation, rehearsed in monologue, then spoken as a casual aside."
+  },
+  "world_rule_exposition": "No new rule; the episode re-uses the premise in the first minute and then shows the 'war' framework again with a new target (a phone number).",
+  "tone": {
+   "comedy_devices": [
+    "mini-chapter structure",
+    "narrator as sports commentator",
+    "third-party confidant giving wrong advice",
+    "big card for the 'result'"
+   ],
+   "dark_or_horror_devices": [
+    "none"
+   ],
+   "shift_technique": "Keeps a constant comic-epic tone; the emotion leaks in through small human fears (water, bugs)."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Each wants the other's contact",
+    "payoff": "A card announces the swap, played as a victory for both"
+   },
+   {
+    "setup": "Kaguya wants to look good at the pool",
+    "payoff": "Shirogane cannot swim"
+   },
+   {
+    "setup": "A confidant's advice",
+    "payoff": "It makes the situation worse"
+   }
+  ],
+  "sound_and_music_notes": "Opening song 55-147 s; ED follows the last line at about 1350 s.",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 55,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1350,
+   "n_lines": 469,
+   "lines_per_min": 22.4,
+   "longest_silence_s": 8.8,
+   "scene_count_est": 6,
+   "how_estimated": "timing from the HorribleSubs English .ass (Default style = dialogue; sign lines ignored); opening song = the 92 s gap; scene_count_est: mini-chapters (contacts, swimsuit, mountains, advice) plus intro and tag"
+  },
+  "borrowable": [
+   "Reuse a fixed cold-open format each episode so new viewers get the rule in 55 s.",
+   "Give each chapter a tiny, concrete goal (a number, a swim) and let the 'war' framework add scale.",
+   "Use a bad-advice confidant as the engine that makes a plan worse."
+  ]
+ },
+ {
+  "series": "Kaguya-sama: Love Is War",
+  "year": 2019,
+  "genre_tags": [
+   "romantic comedy",
+   "battle of wits",
+   "school",
+   "narrated"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FKaguya-sama+wa+Kokurasetai+%28Kaguya-sama+Love+Is+War%29%2F",
+    "kind": "subtitles"
+   },
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Kaguya-sama:_Love_Is_War_episodes&action=raw",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "episode": 3,
+  "title": "Kaguya Wants to Be Figured Out (label from memory; chapter titles not fetched)",
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 28,
+    "what_it_does": "A short voice-over line about falling in love, about 28 s, replaces the longer narrated premise this time, so the avant is shorter and more thematic."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "After the song the pair are in the student council room, where Shirogane shows interest in a statistics idea, therefore a small intellectual game starts.",
+    "A remark that all the people drawn to a person are dangerous types makes Kaguya take a stand, therefore the talk becomes a defence.",
+    "A friend's careless remark makes the pair think about 'not right now', therefore their private reasons are teased.",
+    "A sudden clash over an innocent comment about weight, therefore Kaguya gets defensive.",
+    "The scene closes on a small insult-compliment, therefore the first chapter ends on a joke."
+   ],
+   "midpoint_turn": "The second chapter is a 'twenty questions' game in which Kaguya wants to be understood and the first to be unable to guess loses.",
+   "b_part": [
+    "Both set the rules: one thinks of a thing, the other may ask yes-or-no questions, therefore the rule of the game is stated in a clear short exchange.",
+    "Shirogane picks something connected to Kaguya; Kaguya answers with a mixed truth, therefore the game turns into a probe of feelings.",
+    "The question sequence narrows to a very personal answer, therefore the game ends with one of them saying out loud something they meant to hide.",
+    "The third chapter shows Kaguya's life: a car, a rule that she cannot go to school alone, therefore a fresh note of loneliness enters.",
+    "She wants to walk to school by herself, therefore she runs on her own under the sun and the episode ends with a quiet image."
+   ],
+   "climax": "The questions in the guessing game close in on a true answer that exposes how much each knows of the other.",
+   "ending": "A quiet shot of Kaguya, alone and out of breath, outdoors; a final soft line about wanting to go on.",
+   "c_part": null,
+   "next_hook": "Her wish to move on her own."
+  },
+  "protagonist": {
+   "who": "Kaguya Shinomiya",
+   "want": "To be understood by Shirogane without having to say it; later to move freely",
+   "obstacle": "Her family's control and her pride",
+   "how_the_want_is_shown": "She leads him through a guessing game, then runs on her own for the first time."
+  },
+  "world_rule_exposition": "The rules of the game are stated in a short two-line exchange before play; the wider rule about her family (she cannot go alone) is shown by a driver and a closed car.",
+  "tone": {
+   "comedy_devices": [
+    "a game with strict rules",
+    "wrong-footing remarks",
+    "narrator as referee",
+    "title cards"
+   ],
+   "dark_or_horror_devices": [
+    "a note of loneliness and control in the family chapter"
+   ],
+   "shift_technique": "The episode moves from comic game to a quiet, lonely last chapter with a longer pause and calmer pace; the tone shift happens at the chapter break, with the narrator softer."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kaguya wants to be figured out",
+    "payoff": "The questions reveal what he knows of her"
+   },
+   {
+    "setup": "A rule that she cannot go anywhere alone",
+    "payoff": "She runs to school herself"
+   },
+   {
+    "setup": "A short avant about love",
+    "payoff": "The last image is her first freedom"
+   }
+  ],
+  "sound_and_music_notes": "Opening song 28-118 s; ending song from about 1341 s (92 s). The final chapter uses less speech (longest silence 23 s).",
+  "timing": {
+   "first_dialogue_s": 1,
+   "song_gaps": [
+    {
+     "start_s": 28,
+     "length_s": 90
+    },
+    {
+     "start_s": 1341,
+     "length_s": 92
+    }
+   ],
+   "last_dialogue_s": 1433,
+   "n_lines": 405,
+   "lines_per_min": 19.4,
+   "longest_silence_s": 23.1,
+   "scene_count_est": 6,
+   "how_estimated": "timing from the HorribleSubs English .ass (Default style = dialogue; sign lines ignored); gaps are opening song (28 s) and ending song (1341 s); the final quiet chapter holds the longest silence; scene_count_est: three chapters plus intro and tag"
+  },
+  "borrowable": [
+   "Change the avant length to fit the episode's mood; a quiet episode gets a shorter, thematic opener.",
+   "Put the tonal shift at a chapter break and slow the speech rate (fewer lines per minute) to mark it.",
+   "State a game's rules in two lines, then let the reveal come from the questions, not from narration."
+  ]
+ }
+]
