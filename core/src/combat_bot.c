@@ -17,6 +17,7 @@
  */
 #include "combat_int.h"
 
+#define BOT_DODGE_DIST INT2FIX(5 * CELLU)
 #define BOT_Q          768
 #define BOT_DIR_BYTES  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2)   /* nibble per cell */
 #define BOT_BITS_BYTES (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 8)   /* bit per cell    */
@@ -317,11 +318,23 @@ static void bot_fill(CombatCtl *c)
     int foe;
     memset(c, 0, sizeof(*c));
     if (doomo_player.hp <= 0) return;
-    if (--replan_t <= 0 || cx != (int)(last_x >> 22) || way_x < 0) {
+#if defined(DOOMO_PLATFORM_GBA)
+    /* Combat steering below ignores the waypoint while dodging a nearby
+     * demon. Defer that grid search and borrow the ray clips only when
+     * navigation resumes, using the current cell, keys and goals. */
+    foe = visible_demon(&dd);
+    const int dodging = foe >= 0 && dd < BOT_DODGE_DIST;
+#else
+    const int dodging = 0;
+#endif
+    if (dodging) replan_t = 0;
+    else if (--replan_t <= 0 || cx != (int)(last_x >> 22) || way_x < 0) {
         if (!plan()) { way_x = -1; way_y = -1; }
         replan_t = 12;
     }
+#if !defined(DOOMO_PLATFORM_GBA)
     foe = visible_demon(&dd);
+#endif
     choose_weapon(c, foe, dd);
     if (foe >= 0) {
         const DoomoActor *a = &doomo_actors[foe];
@@ -338,7 +351,7 @@ static void bot_fill(CombatCtl *c)
         if ((combat_st.ticks % 28) == 0 || fx_dist_lt(doomo_player.x - last_x, doomo_player.y - last_y, FIX_ONE / 2))
             if ((combat_st.ticks & 3) == 0) strafe_dir = -strafe_dir;
         if (!safe_side(strafe_dir)) strafe_dir = -strafe_dir;
-        if (dd < INT2FIX(5 * CELLU)) {
+        if (dd < BOT_DODGE_DIST) {
             c->strafe = (int8_t)(safe_side(strafe_dir) ? strafe_dir : 0);
             if (dd < INT2FIX(2 * CELLU) + INT2FIX(a->radius)) c->move = -1;
             last_x = doomo_player.x;
