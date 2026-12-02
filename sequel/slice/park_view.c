@@ -106,6 +106,8 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 #ifdef DOOMO_PLATFORM_GBA
     volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
     uint32_t ink = color * 0x01010101u;
+#else
+    int span_left = 0, span_right = 0, span_top = y;
 #endif
     Edge a = {0, 0, y, first, 1}, b = {0, 0, y, first, -1};
     while (y < bottom) {
@@ -115,21 +117,28 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         do {
             int x0 = max(0, min(a.x, b.x) >> 8);
             int x1 = min(WIDTH, max(a.x, b.x) >> 8);
-            if (x1 > x0) {
 #ifdef DOOMO_PLATFORM_GBA
-                /* skyline's clear selected Mode 4, and both ends are clipped. */
-                fill_span(row, x0, x1, ink);
-#else
-                plat_rect(x0, y, x1 - x0, 1, color);
-#endif
-            }
-#ifdef DOOMO_PLATFORM_GBA
+            if (x1 > x0) fill_span(row, x0, x1, ink);
             row += WIDTH / 4;
+#else
+            /* Adjacent rows of one polygon can share a rectangle once
+             * their clipped edges round to the same two pixels. */
+            if (x0 != span_left || x1 != span_right) {
+                if (span_left < span_right)
+                    plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+                span_left = x0;
+                span_right = x1;
+                span_top = y;
+            }
 #endif
             a.x += a.step;
             b.x += b.step;
         } while (++y < end);
     }
+#ifndef DOOMO_PLATFORM_GBA
+    if (span_left < span_right)
+        plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+#endif
 }
 
 static void face(World a, World b, World c, World d, uint8_t color)
