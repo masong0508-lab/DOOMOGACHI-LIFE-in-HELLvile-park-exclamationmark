@@ -40,7 +40,7 @@ alias=$(echo "$syms" | awk '$NF == "dc_mailbox" { print $1 }')
 # DC5: the sound is the platform's own (audio.c), not the core's silent stubs
 case ${3:-first} in
     first) entry="_doomo_init _doomo_frame _plat_tone _plat_sample" ;;
-    hoof) entry="_dc_hoof_run _hoof_game_init _hoof_game_frame _hoof_park_view _dc_hoof_load _dc_hoof_save" ;;
+    hoof) entry="_dc_hoof_run _hoof_game_init _hoof_game_tick _hoof_game_draw _hoof_park_view _dc_hoof_load _dc_hoof_save" ;;
     *) fail "unknown game: $3" ;;
 esac
 for s in _main _plat_init_hw _dc_audio_frame _dcsnd_render $entry; do
