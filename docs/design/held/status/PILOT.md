@@ -1,6 +1,6 @@
 # PILOT: the TV pilot stream (episode 101, "Mingle Night")
 
-* **Last update:** 2026-12-02 21:00 UTC.
+* **Last update:** 2026-12-02 22:05 UTC.
 * **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
 * **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
   assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field
@@ -47,8 +47,16 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 * The study: done (482 episodes, codes and a 48-card second coder in `docs/show/study/`, the seven
   analyses in `docs/show/study/lens/`). Now: the write-up (`docs/show/ANIME_STRUCTURE_STUDY.md`) and four
   competing outlines; then a judged and locked outline v3, then the script v3 (`docs/show/ep101/`).
-* The main title's animation pass, all seven sections, each in a private copy (lands as
+* The main title's animation pass, sections 1 to 4, each in a private copy (lands as
   `pilot_proof/scenes/title_*.h`).
+* The owner's notes of 22:00 UTC: the song's ending is being rewritten (three competing endings, judged;
+  everything up to the second huggle stays), and the huggle sequence is re-boarded for scope, with the Wall
+  dividing the two sides shown in real perspective in its second pass (Lock List kept: the far side is
+  silhouettes, hands and lights). Sections 5 to 7 of the title follow the new ending.
+* The cast pass (survey done: `docs/show/CAST_MODELS.md`, `docs/show/cast_survey/`): the pilot learns to
+  draw the game's people. One option being tried compiles copies of the game's painter
+  (`core/src/portrait*.c`) into the pilot's own build, read-only, as `show/engine` does; no game file
+  changes.
 * The cold open's sound, rebuilt from a spotting sheet on the music box's bar grid. It is built in a git
   worktree and will land as `pilot_proof/sound/**` with the cold open's shots re-timed
   (`pilot_proof/story.c`, `shots.c`, `timeline.c`, `music.c`, `assemble.sh`).
