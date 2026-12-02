@@ -426,7 +426,7 @@ r3d_column_asm:
     and     r1, r4, #0xFF0000
     cmp     r1, #(TEX_SKY << 16)
     bne     .Lba_slow
-    mov     r9, #2                      @ open sky to open sky
+    b       .Lba_open_sky
 1:
     @ ---- scale at this boundary (r10 = d < maxd = 40 cells, so the
     @ table index d16 >> 13 is below 20480)
@@ -449,72 +449,54 @@ r3d_column_asm:
     mov     r6, r4, asr #24
     mov     r6, r6, lsl #7              @ r6 = nfz4
     ldr     r7, [r11, #CS_FZ4]          @ r7 = region fz4
-    cmp     r9, #2
-    beq     .Lba_open_sky
-    @ floor run closes when floor height, texture or light change
+    @ The open-to-open path here starts indoors. Resolve the incoming
+    @ light once for both planes and for the new sector state.
+    mov     r9, r5, lsr #8
+    ands    r9, r9, #255
+    ldreq   r9, [r11, #CS_AMB]
     cmp     r6, r7
     bne     2f
-    ldr     r0, [r11, #CS_FTEX]
-    mov     r1, r4, lsr #8
-    and     r1, r1, #0xFF
-    cmp     r0, r1
-    bne     2f
-    ldr     r0, [r11, #CS_LIGHT]
-    mov     r1, r5, lsr #8
-    ands    r1, r1, #0xFF
-    ldreq   r1, [r11, #CS_AMB]
-    cmp     r0, r1
+    ldr     r1, [r11, #CS_FTEX]
+    eor     r1, r4, r1, lsl #8
+    tst     r1, #0xFF00
+    ldreq   r0, [r11, #CS_LIGHT]
+    cmpeq   r0, r9
     beq     3f
 2:  bl      .Lba_close_floor
-3:
-    @ ceiling run (never under the sky)
-    ldr     r0, [r11, #CS_SKY]
-    cmp     r0, #0
-    bne     5f
-    mov     r1, r4, lsr #16
-    and     r1, r1, #0xFF               @ nctex
-    cmp     r1, #TEX_SKY
-    beq     4f
-    mov     r2, r5, lsl #24
-    mov     r2, r2, asr #17             @ ncz4 = (int8)ceil_h << 7
+3:  mov     r2, r5, lsl #24
+    mov     r2, r2, asr #17             @ incoming ceiling height
     ldr     r3, [r11, #CS_CZ4]
     cmp     r2, r3
     bne     4f
-    ldr     r3, [r11, #CS_CTEX]
-    cmp     r1, r3
-    bne     4f
-    ldr     r0, [r11, #CS_LIGHT]
-    mov     r1, r5, lsr #8
-    ands    r1, r1, #0xFF
-    ldreq   r1, [r11, #CS_AMB]
-    cmp     r0, r1
+    ldr     r1, [r11, #CS_CTEX]         @ old ceiling is not sky
+    eor     r1, r4, r1, lsl #16
+    tst     r1, #0xFF0000
+    ldreq   r0, [r11, #CS_LIGHT]
+    cmpeq   r0, r9
     beq     5f
 4:  bl      .Lba_close_ceil
 5:
     @ riser: the next floor is higher
     cmp     r6, r7
     ble     6f
-    ldr     r2, [r11, #CS_YTOP]
-    ldr     r3, [r11, #CS_YBOT]
+    ldr     r12, [r11, #CS_HOR12R]
+    sub     r0, r8, r6
+    mla     r0, r10, r0, r12
+    sub     r1, r8, r7
+    mla     r1, r10, r1, r12
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r2, r3}
+    cmp     r2, r0, asr #12
+    movlt   r2, r0, asr #12             @ clipped top of the step
     cmp     r2, r3
     bge     6f
-    mov     r0, r6
-    bl      .Lba_rowof                  @ yr
-    ldr     r2, [r11, #CS_YTOP]
-    cmp     r0, r2
-    movlt   r0, r2                      @ y0 = max(yr, ytop)
-    mov     r9, r0
-    mov     r0, r7
-    bl      .Lba_rowof                  @ yf
-    ldr     r3, [r11, #CS_YBOT]
+    str     r2, [r11, #CS_YBOT]
+    mov     r0, r2
+    cmp     r3, r1, asr #12
+    movgt   r3, r1, asr #12             @ clipped bottom
     cmp     r0, r3
-    movgt   r0, r3                      @ y1 = min(yf, ybot)
-    mov     r1, r0
-    mov     r0, r9
-    cmp     r0, r3
-    strlt   r0, [r11, #CS_YBOT]         @ if (y0 < ybot) ybot = y0
-    cmp     r0, r1
     bge     6f
+    mov     r1, r3
     mov     r2, r4, lsr #8
     and     r2, r2, #0xFF               @ next floor texture
     ldr     r3, [r11, #CS_LIGHT]
@@ -522,13 +504,6 @@ r3d_column_asm:
     bl      .Lba_face
 6:
     @ upper face: the next ceiling is lower (region not under the sky)
-    ldr     r0, [r11, #CS_SKY]
-    cmp     r0, #0
-    bne     7f
-    ldr     r2, [r11, #CS_YTOP]
-    ldr     r3, [r11, #CS_YBOT]
-    cmp     r2, r3
-    bge     7f
     mov     r0, r4, lsr #16
     and     r0, r0, #0xFF
     cmp     r0, #TEX_SKY                @ the ceiling opens to the sky: no face
@@ -565,9 +540,7 @@ r3d_column_asm:
     cmp     r2, #TEX_SKY
     moveq   r7, #1
     movne   r7, #0                     @ sky
-    mov     r3, r5, lsr #8
-    ands    r3, r3, #0xFF
-    ldreq   r3, [r11, #CS_AMB]          @ light
+    mov     r3, r9                      @ resolved incoming light
     @ Five consecutive words: cz4, ftex, ctex, light, sky.
     @ r7 is dead at the checkpoint; the next walk reloads r0-r11.
     add     r12, r11, #CS_CZ4
@@ -580,87 +553,119 @@ r3d_column_asm:
     @ narrow the clip window. Reuse the old projected edge for the
     @ flat and the riser and skip the indoor ceiling tests.
 .Lba_open_sky:
-    cmp     r6, r7
-    movge   r2, r6
-    movlt   r2, r7
-    sub     r2, r8, r2
-    ldr     r0, [r11, #CS_HOR12R]
-    mla     r2, r10, r2, r0
-    cmp     r1, r2, asr #12             @ ybot <= both projected floor edges
-    ble     .Lba_sky_hidden
-    sub     r1, r8, r7
-    ldr     r0, [r11, #CS_HOR12R]
-    mla     r9, r10, r1, r0
-    mov     r9, r9, asr #12             @ old floor edge at this boundary
-    cmp     r1, #0
-    ble     .Lba_sky_riser
-    ldr     r12, [r11, #CS_YBOT]
-    cmp     r9, r12
-    bge     .Lba_sky_riser
-    cmp     r6, r7
-    bne     .Lba_sky_close
+    @ Only the floor can change between outdoor sectors. Keep the open
+    @ bottom in r7 and write one new checkpoint if either floor closes it.
+    mov     r0, r10, lsl #6
+    str     r0, [r11, #CS_D16]
+    mov     r1, r0, lsr #13
+    ldr     r2, =gba_recip8
+    ldr     r1, [r2, r1, lsl #2]
+    ldr     r2, [r11, #CS_PROJ]
+    mul     r10, r1, r2
+    mov     r10, r10, lsr #15
+    mov     r6, r4, asr #24
+    mov     r6, r6, lsl #7               @ incoming floor
+    ldr     r0, [r11, #CS_FZ4]           @ outgoing floor
+    ldr     r8, [r11, #CS_EZ4]
+    ldr     r7, [r11, #CS_YBOT]
+    ldr     lr, [r11, #CS_HOR12R]
+    sub     r2, r8, r0
+    mla     r9, r10, r2, lr
+    mov     r9, r9, asr #12              @ outgoing edge
+    cmp     r6, r0
+    bgt     .Lba_sky_step
+    @ At equal or lower height no riser is possible.
+    cmp     r2, #0
+    cmpgt   r7, r9
+    ble     .Lba_sky_sector
+    @ Equal floor, material and light may span a change in ceiling height.
+    cmp     r6, r0
+    bne     .Lba_sky_drop
     ldr     r1, [r11, #CS_FTEX]
     eor     r1, r4, r1, lsl #8
     tst     r1, #0xff00
-    bne     .Lba_sky_close
+    bne     .Lba_sky_drop
     mov     r1, r5, lsr #8
     ands    r1, r1, #255
     ldreq   r1, [r11, #CS_AMB]
     ldr     r2, [r11, #CS_LIGHT]
     cmp     r1, r2
-    beq     .Lba_set_open
-.Lba_sky_close:
+    beq     .Lba_sky_sector
+.Lba_sky_drop:
     ldr     r3, [r11, #CS_YTOP]
     cmp     r3, r9
     movlt   r3, r9
-    str     r3, [r11, #CS_YBOT]
-    mov     r0, r7
+    mov     r12, r7
+    mov     r7, r3
     ldr     r1, [r11, #CS_FTEX]
     ldr     r2, [r11, #CS_LIGHT]
     bl      .Lba_flat
-.Lba_sky_riser:
-    cmp     r6, r7
-    ble     .Lba_set_open
-    ldr     r2, [r11, #CS_YTOP]
-    ldr     r3, [r11, #CS_YBOT]
-    sub     r0, r8, r6
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    cmp     r2, r0, asr #12
-    movlt   r2, r0, asr #12             @ max(ytop, new floor edge)
-    cmp     r2, r3
-    bge     .Lba_set_open
-    str     r2, [r11, #CS_YBOT]
-    mov     r0, r2
-    cmp     r9, r3
+    b       .Lba_sky_changed
+.Lba_sky_step:
+    @ The projected upper edge bounds both the floor and riser.
+    sub     r3, r8, r6
+    mla     r3, r10, r3, lr
+    cmp     r7, r3, asr #12
+    ble     .Lba_sky_sector
+    cmp     r2, #0
+    ble     .Lba_sky_side
+    cmp     r7, r9
+    ble     .Lba_sky_side
+    ldr     r3, [r11, #CS_YTOP]
+    cmp     r3, r9
     movlt   r3, r9
-    cmp     r0, r3
-    bge     .Lba_set_open
-    mov     r1, r3
+    mov     r12, r7
+    mov     r7, r3
+    ldr     r1, [r11, #CS_FTEX]
+    ldr     r2, [r11, #CS_LIGHT]
+    bl      .Lba_flat
+.Lba_sky_side:
+    ldr     r2, [r11, #CS_YTOP]
+    sub     r0, r8, r6
+    ldr     lr, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, lr
+    cmp     r2, r0, asr #12
+    movlt   r2, r0, asr #12
+    cmp     r7, r2
+    ble     .Lba_sky_changed
+    cmp     r7, r9
+    movlt   r9, r7
+    mov     r7, r2
+    mov     r0, r2
+    cmp     r0, r9
+    bge     .Lba_sky_changed
+    mov     r1, r9
     mov     r2, r4, lsr #8
     and     r2, r2, #255
     ldr     r3, [r11, #CS_LIGHT]
     sub     r3, r3, #1
     bl      .Lba_face
-    b       .Lba_set_open
-
-.Lba_sky_hidden:
-    @ Neither floor nor the step can reach the open rows. Advance the
-    @ sector and keep both clip edges for the sky-distance test.
+.Lba_sky_changed:
+    ldr     r3, [r11, #CS_YBOT]
+    cmp     r7, r3
+    beq     .Lba_sky_sector
+    mov     r3, r7
+    str     r3, [r11, #CS_YBOT]
+    ldr     r2, [r11, #CS_YTOP]
+    CPSTORE
+.Lba_sky_sector:
     add     r12, r11, #CS_C0
     stmia   r12, {r4, r5}
-    mov     r0, r5, lsl #24
-    mov     r0, r0, asr #17
-    mov     r1, r4, lsr #8
-    and     r1, r1, #255
-    mov     r2, #255
+    mov     r0, r6
+    mov     r1, r5, lsl #24
+    mov     r1, r1, asr #17
+    mov     r2, r4, lsr #8
+    and     r2, r2, #255
+    add     r12, r11, #CS_FZ4
+    stmia   r12, {r0-r2}
     mov     r3, r5, lsr #8
     ands    r3, r3, #255
     ldreq   r3, [r11, #CS_AMB]
-    str     r6, [r11, #CS_FZ4]
-    add     r12, r11, #CS_CZ4
-    stmia   r12, {r0-r3}
-    ldr     r3, [r11, #CS_YBOT]
+    str     r3, [r11, #CS_LIGHT]
+    mov     r3, r7
+    ldr     r2, [r11, #CS_YTOP]
+    cmp     r2, r3
+    bge     .Lba_done
     b       .Lba_sky_end_test
 
     @ ======== solid next cell (or outside) ========
@@ -682,24 +687,23 @@ ba_solid:                              @ (named for the profiler)
     movgt   r6, r1, lsl #7              @ explicit top
 1:  cmp     r6, r7
     ble     2f
-    mov     r0, r6
-    bl      .Lba_rowof                  @ yt
-    ldr     r2, [r11, #CS_YTOP]
-    cmp     r0, r2
-    movlt   r0, r2                      @ y0 = max(yt, ytop)
-    mov     r1, r0
-    mov     r0, r7
-    bl      .Lba_rowof                  @ yf
-    ldr     r3, [r11, #CS_YBOT]
-    cmp     r0, r3
-    movgt   r0, r3                      @ y1 = min(yf, ybot)
-    mov     r12, r0
-    mov     r0, r1
-    mov     r1, r12
-    cmp     r0, r3
-    strlt   r0, [r11, #CS_YBOT]
-    cmp     r0, r1
+    ldr     r12, [r11, #CS_HOR12R]
+    sub     r0, r8, r6
+    mla     r0, r10, r0, r12
+    sub     r1, r8, r7
+    mla     r1, r10, r1, r12
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r2, r3}
+    cmp     r2, r0, asr #12
+    movlt   r2, r0, asr #12
+    cmp     r2, r3
+    strlt   r2, [r11, #CS_YBOT]
+    cmp     r3, r1, asr #12
+    movgt   r3, r1, asr #12
+    cmp     r2, r3
     bge     2f
+    mov     r0, r2
+    mov     r1, r3
     and     r2, r4, #0xFF               @ wall texture
     ldr     r3, [r11, #CS_LIGHT]
     bl      .Lba_face

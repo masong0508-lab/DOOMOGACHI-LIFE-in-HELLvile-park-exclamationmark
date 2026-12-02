@@ -34,9 +34,11 @@ static inline unsigned r3d_wall_bounds(const uint8_t *counts, const R3DClip clip
     }
     return far;
 }
-/* Identical to the original conservative sprite wall-bin test. It uses
- * the unmodified projected horizontal extent, including the shadow. */
-static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], int ncol,
+/* Preserve the projected extent, including the shadow and edge lanes.
+ * On narrow sprites inspect the covered rays individually: an open ray
+ * elsewhere in their eight-ray bin need not keep a hidden sprite alive. */
+static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], const uint8_t *counts,
+                                       const R3DClip clips[][R3D_MAXCP], int ncol,
                                        int32_t x0, int32_t x1, unsigned depth)
 {
     int start = (x0 - 1) >> 13;
@@ -45,6 +47,17 @@ static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], int ncol
     if (start < 0) start = 0;
     if (end > ncol) end = ncol;
     if (start >= end) return 0;
+    if (end - start <= 4) {
+        int c;
+        for (c = start; c < end; ++c) {
+            int n = counts[c];
+            const R3DClip *last;
+            if (!n) return 0;
+            last = &clips[c][n - 1];
+            if (last->d8 > depth || last->top < last->bot) return 0;
+        }
+        return 1;
+    }
     for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; ++b)
         if (depth < bins[b]) return 0;
     return 1;

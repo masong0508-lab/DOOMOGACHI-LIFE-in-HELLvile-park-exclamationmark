@@ -26,18 +26,26 @@ static unsigned oracle(const uint8_t *counts, R3DClip clips[][R3D_MAXCP], int nc
 }
 static uint32_t rng = 7;
 static uint32_t next(void) { rng = rng * UINT32_C(1664525) + UINT32_C(1013904223); return rng >> 8; }
-static int span_oracle(const uint16_t bins[WALL_BIN_N], int ncol,
+static int span_oracle(const uint8_t *counts, R3DClip clips[][R3D_MAXCP],
+                       const uint16_t bins[WALL_BIN_N], int ncol,
                        int32_t x0, int32_t x1, unsigned depth)
 {
-    int c, seen = 0;
+    int c, seen = 0, hidden = 1;
     int start = (x0 - 1) >> 13, end = (x1 + 0x17FF) >> 13;
-    /* Visit the individual rays instead of visiting each bin once. */
+    /* Count the sampled rays directly. A short span can discard the
+     * sprite only when each ray closed at or before the sprite. */
     for (c = 0; c < ncol; ++c) {
         if (c < start || c >= end) continue;
-        seen = 1;
-        if (depth < bins[c / (1 << WALL_BIN_SHIFT)]) return 0;
+        int n = counts[c];
+        seen++;
+        if (!n || clips[c][n - 1].top < clips[c][n - 1].bot ||
+            clips[c][n - 1].d8 > depth)
+            hidden = 0;
     }
-    return seen;
+    if (seen <= 4) return seen && hidden;
+    for (c = 0; c < ncol; ++c)
+        if (c >= start && c < end && depth < bins[c / (1 << WALL_BIN_SHIFT)]) return 0;
+    return 1;
 }
 int main(void)
 {
@@ -63,6 +71,19 @@ int main(void)
     CHECK(r3d_quality_observation(80,54) == 3u);
     CHECK(r3d_quality_observation(60,40) == 3u);
     CHECK(r3d_quality_observation(120,79) == 3u);
+    {
+        /* Ray 3 is closed at depth 100. The rest of the same wall bin
+         * is open. Extending the sprite into ray 4 must keep it visible. */
+        int32_t x0 = (3 << 13) + 1, x1 = (4 << 13) - 0x17ff;
+        const R3DClip (*cp)[R3D_MAXCP] = (const R3DClip (*)[R3D_MAXCP])clips;
+        memset(counts, 0, sizeof counts);
+        counts[3] = 1;
+        clips[3][0] = (R3DClip){ 100, 50, 50 };
+        r3d_wall_bounds(counts, cp, 8, b);
+        CHECK(!r3d_wall_span_hidden(b, counts, cp, 8, x0, x1, 99));
+        CHECK(r3d_wall_span_hidden(b, counts, cp, 8, x0, x1, 100));
+        CHECK(!r3d_wall_span_hidden(b, counts, cp, 8, x0, x1 + (1 << 13), 100));
+    }
     for (i = 0; i < 20000; ++i) {
         int ncol = i % (R3D_MAXCOLS + 1);
         for (c = 0; c < ncol; ++c) {
@@ -81,7 +102,12 @@ int main(void)
             int32_t x0 = ((int32_t)(next() % 3000u) - 1000) * 4096;
             int32_t x1 = x0 + (int32_t)(next() % (2000u * 4096u));
             unsigned depth = next() % 65536u;
-            CHECK(r3d_wall_span_hidden(b, ncol, x0, x1, depth) == span_oracle(a, ncol, x0, x1, depth));
+            if (i & 1) {
+                x0 = ((int32_t)(next() % (R3D_MAXCOLS + 4)) - 2) * 8192;
+                x1 = x0 + (int32_t)(next() % (5u * 8192u));
+            }
+            CHECK(r3d_wall_span_hidden(b, counts, (const R3DClip (*)[R3D_MAXCP])clips,
+                                       ncol, x0, x1, depth) == span_oracle(counts, clips, a, ncol, x0, x1, depth));
         }
     }
     printf("3D quality, wall-bin and span parity: %u checks, %u failures\n",checks,fails);

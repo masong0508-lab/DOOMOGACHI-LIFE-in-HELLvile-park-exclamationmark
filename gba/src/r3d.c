@@ -470,7 +470,7 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
 
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
-    return r3d_wall_span_hidden(bins, r3f.ncol, x0, x1, depth);
+    return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0, x1, depth);
 }
 
 /* Resolve two sprite samples per geometry ray. They share the wall

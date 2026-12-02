@@ -452,6 +452,52 @@ static int reference_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
                >= dist - INT2FIX(2);
 }
 
+TEST(combat_open_camera_arms_match_full_trace)
+{
+    static const int maps[] = { MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS,
+                                MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL };
+    uint32_t seed = 0xfb831e5u;
+    for (unsigned m = 0; m < sizeof(maps)/sizeof(maps[0]); ++m) {
+        unsigned clear = 0;
+        map_load_def(doomo_maps[maps[m]]);
+        for (int i = 0; i < 8192; ++i) {
+            int cx = trace_test_next(&seed) % doomo_map.w, cy = trace_test_next(&seed) % doomo_map.h;
+            fix16 x = INT2FIX(cx * CELLU) + (fix16)(trace_test_next(&seed) % INT2FIX(CELLU));
+            fix16 y = INT2FIX(cy * CELLU) + (fix16)(trace_test_next(&seed) % INT2FIX(CELLU));
+            fix16 z = INT2FIX(cw_floor(cx, cy) + (int)(trace_test_next(&seed) % 96));
+            int angle = trace_test_next(&seed) & DOOMO_ANG_MASK;
+            int arm = 1 + (int)(trace_test_next(&seed) % 192);
+            fix16 dx = fx_cos(angle) * arm, dy = fx_sin(angle) * arm;
+            fix16 dz = INT2FIX((int)(trace_test_next(&seed) % 128) - 64) + 17;
+            if (!cw_camera_open_box(x, y, z, x+dx, y+dy, z+dz)) continue;
+            fix16 d = DOOMO_MAX(fx_dist(dx, dy), INT2FIX(1));
+            CHECK_EQ(cw_trace_reference(x, y, z, FIXDIV(dx,d), FIXDIV(dy,d),
+                                        FIXDIV(dz,d), d, NULL, NULL, NULL), d);
+            CHECK(cw_los(x,y,FIX2INT(z),x+dx,y+dy,FIX2INT(z+dz)));
+            ++clear;
+        }
+        CHECK(clear > 50);
+    }
+    /* A blocked or moving cell in the box always goes through the precise ray.
+     * A boundary touching the floor is also a possible first contact. */
+    {
+        fix16 x = INT2FIX(2 * CELLU + 24), y = INT2FIX(2 * CELLU + 24);
+        DoomoCell *cell = &doomo_map.cells[2 * doomo_map.w + 2];
+        DoomoCell original = *cell;
+        *cell = (DoomoCell){ .floor_h = -1, .ceil_h = 9 };
+        CHECK(cw_camera_open_box(x, y, 0, x + INT2FIX(8), y, INT2FIX(16)));
+        CHECK(!cw_camera_open_box(x, y, -INT2FIX(DOOMO_HEIGHT_STEP), x, y, 0));
+        cell->flags = CELL_LIFT;
+        CHECK(!cw_camera_open_box(x, y, 0, x, y, INT2FIX(16)));
+        cell->flags = CELL_DOOR;
+        CHECK(!cw_camera_open_box(x, y, 0, x, y, INT2FIX(16)));
+        cell->flags = 0;
+        cell->wall = 1;
+        CHECK(!cw_camera_open_box(x, y, 0, x, y, INT2FIX(16)));
+        *cell = original;
+    }
+}
+
 TEST(combat_sight_wall_samples_match_complete_ray)
 {
     static const int maps[] = { MAPID_VAPE_CELLAR, MAPID_GRAVEYARD_SHIFT, MAPID_HELLVILE_UNDERBELLY };

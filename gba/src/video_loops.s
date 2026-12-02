@@ -331,51 +331,55 @@ vid_rect_narrow:
     .size   vid_rect_narrow, . - vid_rect_narrow
     .ltorg
 
-@ void pn_span(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1)
-@ G7 (panel.c): pixels [x0, x1) of one row, from the front page's row s
-@ to the back page's row d. VRAM ignores byte stores: an odd first / last
-@ pixel is a halfword read-modify-write, the halfwords between are one
-@ 16-bit DMA (the CPU waits for it).
-    .section .iwram, "ax", %progbits
+@ void pn_rows(d, s, x0, x1, rows): copy a clipped rectangle between Mode 4
+@ pages. The DMA bounds and odd edge masks are invariant across its rows.
+    .section .iwram,"ax",%progbits
     .arm
     .align 2
-    .global pn_span
-    .type   pn_span, %function
-pn_span:
-    push    {r4-r6}
-    mov     r4, r2, asr #1              @ a = x0 / 2
-    mov     r5, r3, asr #1              @ b = x1 / 2
+    .global pn_rows
+    .type pn_rows,%function
+pn_rows:
+    push    {r4-r8, lr}
+    ldr     r4, [sp, #24]              @ nonzero row count
+    add     r5, r2, #1
+    bic     r5, r5, #1                  @ first whole pair
+    bic     r6, r3, #1                  @ end of whole pairs
+    sub     r6, r6, r5                  @ byte offset of the trailing edge
+    add     r0, r0, r5
+    add     r1, r1, r5
+    mov     r7, r6, asr #1
+    orr     r7, r7, #0x80000000        @ DMA_ENABLE, 16-bit
+    ldr     r8, =0x040000D4
+.Lpnrow:
     tst     r2, #1
-    beq     1f
-    mov     r6, r4, lsl #1              @ odd x0: the high byte of d[a]
-    ldrh    r12, [r1, r6]
-    ldrh    r2, [r0, r6]
-    and     r12, r12, #0xFF00
-    and     r2, r2, #0xFF
-    orr     r2, r2, r12
-    strh    r2, [r0, r6]
-    add     r4, r4, #1
-1:  subs    r6, r5, r4                  @ halfwords [a, b)
-    ble     2f
-    ldr     r12, =0x040000D4            @ DMA3SAD, DAD, CNT
-    add     r2, r1, r4, lsl #1
-    str     r2, [r12]
-    add     r2, r0, r4, lsl #1
-    str     r2, [r12, #4]
-    orr     r6, r6, #0x80000000         @ enable, 16-bit, immediate
-    str     r6, [r12, #8]
-2:  tst     r3, #1
-    beq     3f
-    mov     r6, r5, lsl #1              @ odd x1: the low byte of d[b]
-    ldrh    r12, [r1, r6]
-    ldrh    r2, [r0, r6]
-    and     r12, r12, #0xFF
-    and     r2, r2, #0xFF00
-    orr     r2, r2, r12
-    strh    r2, [r0, r6]
-3:  pop     {r4-r6}
+    beq     .Lpnmid
+    ldrh    lr, [r1, #-2]
+    ldrh    r12, [r0, #-2]
+    bic     lr, lr, #0xff
+    and     r12, r12, #0xff
+    orr     lr, lr, r12
+    strh    lr, [r0, #-2]
+.Lpnmid:
+    cmp     r6, #0
+    strgt   r1, [r8]
+    strgt   r0, [r8, #4]
+    strgt   r7, [r8, #8]
+    tst     r3, #1
+    beq     .Lpnnext
+    ldrh    lr, [r1, r6]
+    ldrh    r12, [r0, r6]
+    and     lr, lr, #0xff
+    bic     r12, r12, #0xff
+    orr     lr, lr, r12
+    strh    lr, [r0, r6]
+.Lpnnext:
+    add     r0, r0, #240
+    add     r1, r1, #240
+    subs    r4, r4, #1
+    bne     .Lpnrow
+    pop     {r4-r8, lr}
     bx      lr
-    .size   pn_span, . - pn_span
+    .size pn_rows,.-pn_rows
     .ltorg
 
 @ Expand each byte in a packed pair twice. Equal bytes naturally keep

@@ -1760,6 +1760,36 @@ void combat_tick(void)
 }
 
 /* ---- third-person camera ----------------------------------------------------------------- */
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* A short camera ray stays inside the rectangle spanned by its endpoints.
+ * Include one world unit on both axes for the fixed-point DDA rounding.
+ * Leave doors, lifts and boundary contacts to the full trace. */
+int cw_camera_open_box(fix16 x0, fix16 y0, fix16 z0, fix16 x1, fix16 y1, fix16 z1)
+{
+    int left = FIX2INT(DOOMO_MIN(x0, x1)) - 1;
+    int right = (FIX2INT(DOOMO_MAX(x0, x1)) + 1) / CELLU;
+    int top = FIX2INT(DOOMO_MIN(y0, y1)) - 1;
+    int bottom = (FIX2INT(DOOMO_MAX(y0, y1)) + 1) / CELLU;
+    int low = FIX2INT(DOOMO_MIN(z0, z1)) - 1;
+    int high = FIX2INT(DOOMO_MAX(z0, z1)) + 1;
+    if (left < 0 || top < 0 || right >= doomo_map.w || bottom >= doomo_map.h) return 0;
+    left /= CELLU;
+    top /= CELLU;
+    for (int y = top; y <= bottom; y++) {
+        const DoomoCell *cell = map_cell(&doomo_map, left, y);
+        for (int x = left; x <= right; x++, cell++) {
+            if (cell->wall || (cell->flags & (CELL_DOOR | CELL_LIFT)) ||
+                low <= cell->floor_h * DOOMO_HEIGHT_STEP ||
+                (cell->ceil_tex != DOOMO_TEX_SKY && high >= cell->ceil_h * DOOMO_HEIGHT_STEP)) return 0;
+        }
+    }
+    return 1;
+}
+
+#else
+#define cw_camera_open_box(x0, y0, z0, x1, y1, z1) 0
+#endif
+
 static void update_camera(void)
 {
     fix16 px = doomo_player.x, py = doomo_player.y;
@@ -1769,6 +1799,7 @@ static void update_camera(void)
     fix16 bx = -fx_cos(ang), by = -fx_sin(ang);           /* behind */
     fix16 rx = -fx_sin(ang) * side, ry = fx_cos(ang) * side;   /* right shoulder */
     fix16 dx, dy, d, want_x, want_y, want_z, len, dir_x, dir_y, slope;
+    int blocked = 0;
     if (combat_px.zoom_t > 128) dist = 56;
     if (input_feel()) {
         /* living camera: it trails back while you run forward, drops in
@@ -1792,20 +1823,23 @@ static void update_camera(void)
     want_x = px + FIXMUL(bx, INT2FIX(dist)) + FIXMUL(rx, INT2FIX(22));
     want_y = py + FIXMUL(by, INT2FIX(dist)) + FIXMUL(ry, INT2FIX(22));
     want_z = headz + INT2FIX(12) - FIXMUL(pitch_slope(doomo_player.pitch), INT2FIX(dist)) / 2;
-    dx = want_x - px; dy = want_y - py;
-    len = fx_dist(dx, dy);
-    if (len < INT2FIX(1)) len = INT2FIX(1);
-    dir_x = FIXDIV(dx, len);
-    dir_y = FIXDIV(dy, len);
-    slope = FIXDIV(want_z - headz, len);
-    d = cw_trace(px, py, headz, dir_x, dir_y, slope, len, NULL, NULL, NULL);
-    if (d < len) {
-        /* wall collision: pull the camera in front of the wall */
-        fix16 keep = d - INT2FIX(10);
-        if (keep < INT2FIX(6)) keep = INT2FIX(6);
-        want_x = px + FIXMUL(dir_x, keep);
-        want_y = py + FIXMUL(dir_y, keep);
-        want_z = headz + FIXMUL(slope, keep);
+    if (!cw_camera_open_box(px, py, headz, want_x, want_y, want_z)) {
+        dx = want_x - px; dy = want_y - py;
+        len = fx_dist(dx, dy);
+        if (len < INT2FIX(1)) len = INT2FIX(1);
+        dir_x = FIXDIV(dx, len);
+        dir_y = FIXDIV(dy, len);
+        slope = FIXDIV(want_z - headz, len);
+        d = cw_trace(px, py, headz, dir_x, dir_y, slope, len, NULL, NULL, NULL);
+        blocked = d < len;
+        if (blocked) {
+            /* wall collision: pull the camera in front of the wall */
+            fix16 keep = d - INT2FIX(10);
+            if (keep < INT2FIX(6)) keep = INT2FIX(6);
+            want_x = px + FIXMUL(dir_x, keep);
+            want_y = py + FIXMUL(dir_y, keep);
+            want_z = headz + FIXMUL(slope, keep);
+        }
     }
     if (!combat_px.cam_ok) {
         combat_px.cam_x = want_x; combat_px.cam_y = want_y; combat_px.cam_z = want_z;
@@ -1817,7 +1851,8 @@ static void update_camera(void)
         /* Check a different smoothed point before putting the camera
          * there. If it is already at the target, the fallback is identical. */
         if ((nx != want_x || ny != want_y || nz != want_z) &&
-            (d < len || !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz)))) {
+            (blocked || (!cw_camera_open_box(px, py, headz, nx, ny, nz) &&
+                         !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz))))) {
             nx = want_x; ny = want_y; nz = want_z;
         }
         combat_px.cam_x = nx; combat_px.cam_y = ny; combat_px.cam_z = nz;

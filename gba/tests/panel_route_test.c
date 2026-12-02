@@ -55,12 +55,14 @@ static int vid_route(int x0, int y0, int x1, int y1)
     if (pn_active()) pn_route(x0, y0, x1, y1);
     return 1;
 }
-void pn_span(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1)
+void pn_rows(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1, int rows)
 {
-    int x;
-    for (x = x0; x < x1; ++x) {
-        unsigned shift = (unsigned)(x & 1) * 8u, mask = 255u << shift;
-        d[x / 2] = (uint16_t)((d[x / 2] & ~mask) | (s[x / 2] & mask));
+    int row, x;
+    for (row = 0; row < rows; ++row, d += SCREEN_W / 2, s += SCREEN_W / 2) {
+        for (x = x0; x < x1; ++x) {
+            unsigned shift = (unsigned)(x & 1) * 8u, mask = 255u << shift;
+            d[x / 2] = (uint16_t)((d[x / 2] & ~mask) | (s[x / 2] & mask));
+        }
     }
 }
 
@@ -180,6 +182,27 @@ static void overlaps(void)
         paint(PN_OP_RECT, 3, 3, 18, 6, 40); plat_panel_end();
     }
 }
+static void covered_bands(void)
+{
+    Pn *p = &pn[PANEL_COMBAT_AMMO];
+    reset();
+    CHECK(plat_panel_begin(PANEL_COMBAT_AMMO, 0, 0, 20, 15, 42));
+    paint(PN_OP_RECT, 3, 2, 14, 3, 30);
+    paint(PN_OP_RECT, 1, 5, 18, 4, 31);
+    paint(PN_OP_RECT, 4, 4, 11, 3, 32);  /* both bands already cover it */
+    CHECK(p->nr == 2);
+    paint(PN_OP_RECT, 2, 4, 13, 3, 33);  /* one pixel outside the top band */
+    CHECK(p->nr == 3);
+    paint(PN_OP_RECT, 3, 10, 14, 2, 34);
+    paint(PN_OP_RECT, 4, 8, 11, 3, 35);  /* one row between the bands */
+    CHECK(p->nr == 5);
+    plat_panel_end(); pn_flipped(0); begin_frame(1, 7);
+    CHECK(!plat_panel_begin(PANEL_COMBAT_AMMO, 0, 0, 20, 15, 42));
+    plat_panel_end();
+    CHECK(((uint8_t *)gba_back)[4 * SCREEN_W + 1] == 7);
+    CHECK(((uint8_t *)gba_back)[4 * SCREEN_W + 2] == 33);
+    CHECK(((uint8_t *)gba_back)[9 * SCREEN_W + 4] == 35);
+}
 static void every_panel(void)
 {
     unsigned id;
@@ -253,7 +276,7 @@ static void clipping_and_modes(void)
 }
 int main(void)
 {
-    bit_order(); frame_lifecycle(); overlaps(); every_panel(); clipping_and_modes();
+    bit_order(); frame_lifecycle(); overlaps(); covered_bands(); every_panel(); clipping_and_modes();
     printf("GBA panels: %u checks, %u masks, %lu pixel comparisons, %u failures\n",
            checks, masks, pixels, failures);
     return failures != 0;

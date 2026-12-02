@@ -5,7 +5,7 @@
  * the last one. A panel the core draws with the same id, rect and key as
  * on the last frame is therefore still in the front page, pixel for
  * pixel: plat_panel_end() of a kept frame copies its body from the front
- * page into the back page (pn_span, ARM in IWRAM: a DMA per row), after
+ * page into the back page (pn_rows, ARM in IWRAM: a DMA per row), after
  * the core has drawn the panel's drop shadows over the new picture. Its
  * body is what the first frame it is drawn on filled with plat_rect and
  * straight plat_line: those rects are kept as a list (one that lies inside
@@ -29,7 +29,7 @@
  *
  * RAM: the panel table (PANEL_COUNT x 20 B; 12 since SP8: the combat HUD) and the 80-rect
  * pool (320 B) in EWRAM;
- * pn_span 116 B of resident IWRAM code.
+ * pn_rows copies each rectangular band with one entry to resident IWRAM.
  */
 #include "gba_plat.h"
 #include "canvas_int.h"
@@ -107,12 +107,21 @@ static void nokeep(void)
 static void add_rect(Pn *p, int x0, int y0, int x1, int y1)
 {
     PnRect *r;
-    int i;
+    int i, row = y0, end;
     if (!(p->flags & PN_KEEP)) return;
-    /* inside one rect already recorded (a fill inside its outline, a star
-     * on a pill): nothing new */
-    for (i = 0, r = pool + p->r0; i < p->nr; i++, r++)
-        if (r->x0 <= x0 && r->x1 >= x1 && r->y0 <= y0 && r->y1 >= y1) return;
+    /* The rounded outline is recorded as horizontal bands. An inset fill
+     * can straddle two or more of them and still add no body pixels. */
+    do {
+        end = row;
+        for (i = 0, r = pool + p->r0; i < p->nr; i++, r++) {
+            if (r->x0 <= x0 && r->x1 >= x1 && r->y0 <= row && r->y1 > end) {
+                end = r->y1;
+                if (end >= y1) return;
+            }
+        }
+        if (end == row) break;
+        row = end;
+    } while (row < y1);
     if (pool_n >= PN_POOL) { nokeep(); return; }
     r = &pool[pool_n++];
     r->x0 = (uint8_t)x0; r->y0 = (uint8_t)y0; r->x1 = (uint8_t)x1; r->y1 = (uint8_t)y1;
@@ -180,26 +189,32 @@ void pn_route(int x0, int y0, int x1, int y1)
 void pn_nokeep(void) { nokeep(); }
 
 /* ---- the copy of a kept panel: front page -> back page ------------------- */
-/* one row's span (video_loops.s, ARM in IWRAM: halfword edges, a DMA) */
-void pn_span(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1) IWRAM_CALL;
+/* Copy the same horizontal interval for a band of consecutive rows. */
+void pn_rows(volatile uint16_t *d, const volatile uint16_t *s,
+             int x0, int x1, int rows) IWRAM_CALL;
 
-/* the panel's rects, less its hole, from the front page to the back page */
+static void put_band(const uint16_t *front, int x0, int y0, int x1, int y1)
+{
+    int offset = y0 * (SCREEN_W / 2);
+    if (x0 < x1 && y0 < y1)
+        pn_rows(gba_back + offset, front + offset, x0, x1, y1 - y0);
+}
+
 static void put_back(const Pn *p)
 {
     const uint16_t *front = (const uint16_t *)((p->flags & PN_PAGE1) ? VRAM_PAGE1 : VRAM_PAGE0);
     const PnRect *r = pool + p->r0;
-    int i, y;
+    int i;
     for (i = 0; i < p->nr; i++, r++) {
-        uint16_t *d = gba_back + r->y0 * (SCREEN_W / 2);
-        const uint16_t *s = front + r->y0 * (SCREEN_W / 2);
-        int split = r->x0 < p->hx1 && r->x1 > p->hx0;
-        for (y = r->y0; y < r->y1; y++, d += SCREEN_W / 2, s += SCREEN_W / 2) {
-            if (split && y >= p->hy0 && y < p->hy1) {
-                if (r->x0 < p->hx0) pn_span(d, s, r->x0, p->hx0);
-                if (r->x1 > p->hx1) pn_span(d, s, p->hx1, r->x1);
-            } else {
-                pn_span(d, s, r->x0, r->x1);
-            }
+        int left = DOOMO_MAX(r->x0, p->hx0), right = DOOMO_MIN(r->x1, p->hx1);
+        int top = DOOMO_MAX(r->y0, p->hy0), bottom = DOOMO_MIN(r->y1, p->hy1);
+        if (left >= right || top >= bottom) {
+            put_band(front, r->x0, r->y0, r->x1, r->y1);
+        } else {
+            put_band(front, r->x0, r->y0, r->x1, top);
+            put_band(front, r->x0, top, left, bottom);
+            put_band(front, right, top, r->x1, bottom);
+            put_band(front, r->x0, bottom, r->x1, r->y1);
         }
     }
 }

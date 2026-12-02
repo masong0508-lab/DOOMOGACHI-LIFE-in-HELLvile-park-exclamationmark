@@ -17,6 +17,7 @@
 #include "doomo/font.h"
 #include "canvas_int.h"
 #include "iwram_ovl.h"
+#include "doomo/weld.h"
 
 uint16_t *gba_back = (uint16_t *)VRAM_PAGE1;
 /* the font, transposed: rows[ch][r] bit c = pixel (c, r) */
@@ -498,6 +499,117 @@ static int copy_rom_tile(int x, int y, const uint8_t *pixels)
             dma3_copy16(dst, src, (x1 - x0) / 2);
     }
     return 1;
+}
+
+/* Welded first-person weapons have long transparent stretches. Index the
+ * two active poses once. Mode 4 can DMA each opaque run between its two
+ * edge pixels; odd screen x needs an oppositely aligned source. */
+enum { WEAPON_RUNS = 128, WEAPON_SHIFT_BYTES = 1792 };
+typedef struct {
+    uint8_t left, end;
+    uint16_t shifted;
+} WeaponRun;
+typedef struct {
+    const uint8_t *pixels;
+    uint32_t uid;
+    uint16_t shifted_size;
+    uint8_t height, valid, row[WELD_VIEW_H + 1];
+    WeaponRun runs[WEAPON_RUNS];
+} WeaponRows;
+
+static void index_weapon(WeaponRows *w, const DoomoImage *img)
+{
+    int n = 0, offset = 0, y;
+    w->pixels = img->pix;
+    w->uid = img->uid;
+    w->height = (uint8_t)img->h;
+    w->valid = 0;
+    for (y = 0; y < img->h; y++) {
+        const uint8_t *line = img->pix + y * WELD_VIEW_W;
+        int x = 0;
+        w->row[y] = (uint8_t)n;
+        while (x < WELD_VIEW_W) {
+            int left;
+            while (x < WELD_VIEW_W && !line[x]) x++;
+            if (x == WELD_VIEW_W) break;
+            if (n == WEAPON_RUNS) return;
+            left = x++;
+            while (x < WELD_VIEW_W && line[x]) x++;
+            if ((offset & 1) == (left & 1)) offset++;
+            w->runs[n].left = (uint8_t)left;
+            w->runs[n].end = (uint8_t)x;
+            w->runs[n].shifted = (uint16_t)offset;
+            offset += x - left;
+            n++;
+        }
+    }
+    w->row[y] = (uint8_t)n;
+    w->shifted_size = (uint16_t)offset;
+    w->valid = 1;
+}
+
+static void shift_weapon(const WeaponRows *w, uint8_t *shifted)
+{
+    int y, i;
+    for (y = 0; y < w->height; y++) {
+        const uint8_t *line = w->pixels + y * WELD_VIEW_W;
+        for (i = w->row[y]; i < w->row[y + 1]; i++) {
+            const WeaponRun *r = &w->runs[i];
+            memcpy(shifted + r->shifted, line + r->left, r->end - r->left);
+        }
+    }
+}
+
+void gba_blit_weapon(int x, int y, const DoomoImage *img)
+{
+    static WeaponRows poses[2];
+    static uint8_t shifted[WEAPON_SHIFT_BYTES] ALIGN4, next;
+    static const WeaponRows *shifted_pose;
+    WeaponRows *w;
+    int slot, row, first, last;
+
+    if (gba_nodraw || x < 0 || x + img->w > SCREEN_W || img->w != WELD_VIEW_W ||
+        img->h > WELD_VIEW_H || ((uintptr_t)img->pix & 1)) goto generic;
+    for (slot = 0; slot < 2; slot++) {
+        w = &poses[slot];
+        if (w->uid == img->uid && w->pixels == img->pix && w->height == img->h) break;
+    }
+    if (slot == 2) {
+        w = &poses[next];
+        next ^= 1;
+        if (w == shifted_pose) shifted_pose = NULL;
+        index_weapon(w, img);
+    }
+    if (!w->valid) goto generic;
+    if ((x & 1) && w != shifted_pose) {
+        if (w->shifted_size > sizeof shifted) goto generic;
+        shift_weapon(w, shifted);
+        shifted_pose = w;
+    }
+    first = DOOMO_MAX(-y, 0);
+    last = DOOMO_MIN(SCREEN_H - y, img->h);
+    for (row = first; row < last; row++) {
+        uint16_t *dst = gba_back + (y + row) * (SCREEN_W / 2);
+        const uint8_t *line = img->pix + row * WELD_VIEW_W;
+        int i;
+        for (i = w->row[row]; i < w->row[row + 1]; i++) {
+            const WeaponRun *r = &w->runs[i];
+            const uint8_t *src = (x & 1) ? shifted + r->shifted : line + r->left;
+            int left = x + r->left, right = x + r->end;
+            if (left & 1) {
+                dst[left / 2] = (uint16_t)((dst[left / 2] & 255) | (*src++ << 8));
+                left++;
+            }
+            if (right & 1) {
+                right--;
+                dst[right / 2] = (uint16_t)((dst[right / 2] & 0xff00) | src[right - left]);
+            }
+            if (left < right) dma3_copy16(dst + left / 2, src, (right - left) / 2);
+        }
+    }
+    return;
+generic:
+    plat_image(x, y, img, 1, 0, 0);
 }
 
 /* 8bpp image, index 0 transparent, integer scale 1..4 */

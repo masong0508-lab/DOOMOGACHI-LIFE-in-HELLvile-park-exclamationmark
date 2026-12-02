@@ -460,6 +460,8 @@ static void muzzle_flash(int mx, int my, const DoomoWeapon *w)
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
+extern void gba_blit_weapon(int x, int y, const DoomoImage *img);
+
 static void draw_weapon_image(int x, int y, const DoomoImage *img)
 {
     /* Skip whole transparent rows of the weapon's 96x64 work image.
@@ -481,7 +483,7 @@ static void draw_weapon_image(int x, int y, const DoomoImage *img)
     view = *img;
     view.pix += crop[slot].top * img->w;
     view.h = (uint16_t)(crop[slot].end - crop[slot].top);
-    plat_image(x, y + crop[slot].top, &view, 1, 0, 0);
+    gba_blit_weapon(x, y + crop[slot].top, &view);
 }
 #endif
 
@@ -587,19 +589,16 @@ static const char *ammo_label(char *buf, int cap)
     return lang_tr(doomo_ammo_names[combat_ws.ammo_type]);
 }
 
-static int ammo_panel_w(void)
-{
-    char buf[24];
-    return DOOMO_MAX(70, 30 + ui_text_width(ammo_label(buf, (int)sizeof(buf))) + 5);
-}
-
-static void ammo_panel(int x, int y, const HudPal *p)
+static void ammo_panel(int right, int y, const HudPal *p)
 {
     const DoomoWeapon *w = combat_weapon();
     const DoomoImage *icon = weld_icon_image(w);
-    char buf[24];
+    char buf[24], label_buf[24];
+    const char *label = ammo_label(label_buf, sizeof(label_buf));
     int slot = doomo_player.weapon_slot;
-    int pw = ammo_panel_w();
+    int label_width = ui_text_width(label);
+    int pw = DOOMO_MAX(70, 35 + label_width);
+    int x = right - pw;
     /* (SP8, see face_badge) a panel: since C10 the pill is as wide as its label, so the text lies
      * on the panel's body; the key holds everything the label, the width and the big number show */
     if (UI_PANELS) {
@@ -632,7 +631,7 @@ static void ammo_panel(int x, int y, const HudPal *p)
         doomo_snprintf(buf, sizeof(buf), "%d", combat_ammo(combat_ws.ammo_type));
         ui_text_big(x + 30, y + 3, buf, 2, p->text, p->text_out);
     }
-    plat_text(x + 30, y + 20, ammo_label(buf, (int)sizeof(buf)), p->dim);
+    plat_text(x + 30, y + 20, label, p->dim);
     if (UI_PANELS) plat_panel_end();
 }
 
@@ -892,7 +891,7 @@ void combat_draw_hud(void)
         }
     } else if (layout == 0) {
         health_panel(3, sh - 30, &p);
-        ammo_panel(sw - ammo_panel_w() - 3, sh - 33, &p);
+        ammo_panel(sw - 3, sh - 33, &p);
         top_left(&p);
         top_right(&p);
     }

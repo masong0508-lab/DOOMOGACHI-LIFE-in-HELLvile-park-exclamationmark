@@ -17,6 +17,7 @@
 #include "doomo/parts.h"
 #if defined(DOOMO_PLATFORM_GBA)
 #include "doomo/scenes.h"
+#include "doomo/look_pool.h"
 #endif
 
 /* CR3: the _d calls take a resolved set. Without the gene's fields (the PS1, look_fields.h) they are
@@ -1377,11 +1378,53 @@ static CacheEnt *standin(int kind, int rid, uint32_t key, uint32_t base, uint32_
     return o;
 }
 
-/* d: the resolved set (look_resolve_mask of the resident, or the caller's own for a bare look) */
-static const DoomoImage *animated(int kind, int rid, const DoomoLook *l, const DoomoDeep *d, int status,
-                                  int expr)
+static inline int gene_same(const uint8_t *a, const uint8_t *b);
+
+/* Combat asks for the same resident's portrait and third-person fighter.
+ * Reuse the age-adjusted look, deep fields and hash while the packed
+ * look is unchanged. A custom deep run is resolved afresh. */
+#if defined(DOOMO_PLATFORM_GBA)
+static struct {
+    uint8_t gene[48], species, valid;
+    DoomoLook look;
+    DoomoDeep deep;
+    uint32_t hash;
+} last_look;
+#endif
+
+static uint32_t resident_look(const DoomoResident *r, int rid, DoomoLook *look, DoomoDeep *deep)
 {
-    uint32_t lh = look_hash(l) ^ deep_hash(d, 0), t = now(), base, key;
+    uint32_t hash;
+#if defined(DOOMO_PLATFORM_GBA)
+    int cacheable = look_pool_find(rid, RUN_DEEP, NULL) == NULL;
+    if (cacheable && last_look.valid && last_look.species == r->species &&
+        gene_same(last_look.gene, r->gene)) {
+        *look = last_look.look;
+        *deep = last_look.deep;
+        return last_look.hash;
+    }
+#endif
+    look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), look);
+    look_resolve_mask(r, rid, LV_ALL, deep);
+    hash = look_hash(look) ^ deep_hash(deep, 0);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (cacheable) {
+        memcpy(last_look.gene, r->gene, sizeof last_look.gene);
+        last_look.species = r->species;
+        last_look.look = *look;
+        last_look.deep = *deep;
+        last_look.hash = hash;
+        last_look.valid = 1;
+    }
+#endif
+    return hash;
+}
+
+/* d: the resolved set (look_resolve_mask of the resident, or the caller's own for a bare look) */
+static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLook *l, const DoomoDeep *d,
+                                  int status, int expr)
+{
+    uint32_t t = now(), base, key;
     int w = kind == CK_FIGURE ? FIGURE_W : PORTRAIT_W;
     int h = kind == CK_FIGURE ? FIGURE_H : PORTRAIT_H;
     int st = status == RES_EMPTY ? RES_ALIVE : status;
@@ -1547,15 +1590,15 @@ int figure_prefetch(const DoomoLook *l, int status, int expr)
 const DoomoImage *portrait_image(int resident_id, int expr)
 {
     int status;
+    uint32_t lh;
     const DoomoResident *r;
     DoomoLook al;
     DoomoDeep D;
     cache_init();
     r = res_of(resident_id, &status);
     if (expr < 0 || expr >= EXPR_COUNT) expr = EXPR_NEUTRAL;
-    look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &al);       /* F4: the face of their age */
-    look_resolve_mask(r, resident_id, LV_ALL, &D);              /* CR3: the gene's new fields + the run */
-    return animated(CK_PORTRAIT, resident_id, &al, &D, status, expr);
+    lh = resident_look(r, resident_id, &al, &D);
+    return animated(lh, CK_PORTRAIT, resident_id, &al, &D, status, expr);
 }
 
 /* The one selected face in the scrollable roster or resident page.
@@ -1579,7 +1622,8 @@ PD_STATIC const DoomoImage *portrait_image_look_d(const DoomoLook *l, const Doom
     if (!l) return NULL;
     if (expr < 0 || expr >= EXPR_COUNT) expr = EXPR_NEUTRAL;
     if (status < 0 || status > 15) status = RES_ALIVE;
-    return animated(CK_PORTRAIT, -1, l, d ? d : &doomo_deep_zero, status, expr);
+    d = d ? d : &doomo_deep_zero;
+    return animated(look_hash(l) ^ deep_hash(d, 0), CK_PORTRAIT, -1, l, d, status, expr);
 }
 
 const DoomoImage *portrait_image_look(const DoomoLook *l, int status, int expr)
@@ -1621,7 +1665,8 @@ PD_STATIC const DoomoImage *figure_image_d(const DoomoLook *l, const DoomoDeep *
     }
     if (expr < 0 || expr >= EXPR_COUNT) expr = EXPR_NEUTRAL;
     if (status < 0 || status > 15) status = RES_ALIVE;
-    return animated(CK_FIGURE, -1, l, d ? d : &doomo_deep_zero, status, expr);
+    d = d ? d : &doomo_deep_zero;
+    return animated(look_hash(l) ^ deep_hash(d, 0), CK_FIGURE, -1, l, d, status, expr);
 }
 
 /* B (docs/STUDIO_30FPS_PLAN.md): the 48-byte gene compare of the look-hash memo, word by word. DoomoResident has no
@@ -1665,6 +1710,9 @@ static BodyLH blh[BLH_N];
 void look_slider_range_changed(void)              /* CR-SLIDERX: the memoised hashes were of the old range's looks */
 {
     memset(blh, 0, sizeof blh);
+#if defined(DOOMO_PLATFORM_GBA)
+    last_look.valid = 0;
+#endif
 }
 
 /* V11 (docs/INVADED_SPEED.md): a body the cache does not have is ~20 ms of one frame on the GBA, and the invaded
@@ -1887,9 +1935,7 @@ const DoomoImage *fighter_image(int resident_id, int view, int anim, int weapon_
     view = DOOMO_CLAMP(view, 0, 4);
     anim = DOOMO_CLAMP(anim, 0, 6);
     if (weapon_frame < 0 || weapon_frame >= 64) weapon_frame = 0;
-    look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);        /* F4: the body of their age */
-    look_resolve_mask(r, resident_id, LV_ALL, &D);             /* CR3: the gene's new fields + the run */
-    lh = look_hash(&L) ^ deep_hash(&D, 0);
+    lh = resident_look(r, resident_id, &L, &D);
     key = (uint32_t)(view | (anim << 3) | (weapon_frame << 6)) | ((uint32_t)status << 12);
     e = cache_find(CK_FIGHTER, resident_id, key, lh, 0xFFFFFFFFu);
 #if defined(DOOMO_PLATFORM_GBA)
