@@ -268,7 +268,7 @@ void scene_paws(int f, int n) {
             float a = -1.35f, hx = rig_hand_x[1], hy = rig_hand_y[1];
             wd_line(hx - cosf(a) * 3.2f, hy - sinf(a) * 3.2f, hx + cosf(a) * 8.5f, hy + sinf(a) * 8.5f, 1.2f, PAL_WHITE);
             wd_blob_ol(hx + cosf(a) * 10.5f, hy + sinf(a) * 10.5f, 3.4f, 3.4f, 0, PAL_PAINT(PAINT_BUBBLEGUM, 1), JET, WB_OUT | WB_SHADE);
-            rig_grip(1, a, 1.2f);
+            rig_grip(1, a, 0);        /* [fix] 0 = the width the pose gave (q->gripR, design units) */
         }
         label(q->x, 5, NM[pg][i]);
     }
@@ -317,7 +317,7 @@ void scene_rim(int f, int n) {
 }
 void scene_rim_audio(double a, double b) { (void)a; (void)b; }
 
-/* ================================================================ the fix pass (show/build/rig_pass/fix/NOTES.md) */
+/* ================================================================ the fix pass: each repaired item at the size where it went wrong (the API notes are in rig.h) */
 /* Pip in her hug pose, Mr. Flops in the left paw. ctx = { x, y, turn } */
 static void fx_pip(float t, Pose *p, void *ctx) {
     float *c = ctx; pose_rest(p, c[0], c[1]); p->turn = c[2];
