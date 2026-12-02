@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 2 FPS pass.** The GBA cleared the Graveyard and Vape Cellar performance gates. Balanced averaged 22.15 drawn FPS over 24 moving views with a 120×80 minimum. Boneyard’s three breakers and three stage lights now respond to the action button. Hoof groups identical polygon scanlines on PS1, Dreamcast and PS2. Across 4,941 field views, the same pixels took 16.5% fewer rectangle submissions. [GBA timings](docs/GBA.md#december-2-combat-fps-and-endgame-captures) · [Endgame screenshots](docs/media/endgame/fps-pass/overview.png)
+
 **December 2 playtest.** Pipe Works has a two-lane service bridge and Gary’s bandstand has a raised deck and backstage access. The GBA gallery records the two marked views alongside frame timings. The Concert Hall keeps the selected band name on the playbill, sectioned choirs use one seating pass, and the Hoof field compass accounts for the angle to the survey peg. [Gameplay screenshots and measurements](docs/media/endgame/README.md).
 
 **2026-11-28 — Current title:** BOREagotchi TIME! in HELLVILE PARK... (all game ports and public materials). Preserve save formats, program IDs, boot filenames, GBA cartridge ID and repository/download paths. Earlier names in historical changelog entries are retained as history. Rebuild and recapture the title screens, trailer and release artifacts before publishing refreshed binaries.

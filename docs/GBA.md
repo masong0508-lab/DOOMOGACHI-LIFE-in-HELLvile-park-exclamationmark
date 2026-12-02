@@ -13,6 +13,26 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### December 2 combat FPS and endgame captures
+
+The shipping ROM averaged 22.15 drawn FPS across 24 Balanced movement windows in mGBA, up from 20.16 on the preceding ROM. Twenty-three windows improved and one tied. Ten reached 22 FPS, up from four. The simulation ran at 29.9–30.2 ticks/s and every window kept a world image of at least 120×80 under the native 240×160 HUD. Third-person Graveyard remained the slowest route at 15.9 FPS. [Measurements for all 24 routes](benchmarks/gba-3d-fps-dec2.csv)
+
+| Test | Previous drawn FPS | New drawn FPS |
+| --- | ---: | ---: |
+| Cloud Nine, moving forward | 21.3 | 23.0 |
+| Plush Factory, moving forward | 21.1 | 24.8 |
+| Graveyard, moving forward | 14.7 | 17.8 |
+| Hellvile Underbelly, moving forward | 19.1 | 20.7 |
+| Vape Cellar, Balanced first-person fight | 19.8 | 22.2 |
+| G03, Pipe Works crossing | 15.3 | 17.6 |
+| G04, Gary’s bandstand | 17.4 | 18.7 |
+
+The first four figures use the shipping player test with its profiling steps on both ROMs. The last two repeat the original gallery capture method at the same camera coordinates for 60 simulation ticks. Average work dropped from 53.8 to 46.3 ms at the crossing and from 49.6 to 47.8 ms at the bandstand. GBA hardware and Pizza Boy A were not measured in this pass.
+
+The HUD reuses the paw image and precomputed glyph rows. The raycaster reuses directions while the player keeps the same heading and skips work for outdoor boundaries already clipped from view. Nearby shootable actors retain slot order for projectile hits. The engine suite also exercises the overlay loader's linked destination and compares the outlined glyphs against the original drawing method.
+
+Run `make -C gba test-breach-player`, `make -C gba test-3d`, and `make -C gba test-3d-census` for the controller routes and quality gates. Run `make -C gba capture-endgame` for the six critique frames. That script uses a synchronized in-ROM positioning command and writes the native images to `gba/build/shots/endgame/`. Its 60-tick timing windows measured 18.2 FPS at G03 and 18.0 at G04. [Current screenshot sheet](media/endgame/fps-pass/overview.png)
+
 ### December 2 late-level review
 
 At matching camera positions, Pipe Works measured 15.3 drawn FPS after its redesign, down from 17.5 on the previous map. The bandstand measured 17.4, up from 15.8. Both used the 120×80 world image in Balanced mode. The controller-run first-person Graveyard approach measured 14.7 against its 17.5 FPS gate, and the Balanced first-person Vape Cellar test measured 19.8 against 21. Both gates also failed at those speeds on the preceding gameplay build. [Camera comparisons, native screenshots and timing conditions](media/endgame/README.md).

@@ -1,5 +1,11 @@
 # Endgame screenshot gallery
 
+## December 2 FPS build
+
+The current sheet revisits all six marked angles. G04 shows the bandstand after the objective text clears. The original timed frame with the text is also available. Native images are 240×160 and the sheet uses exact 2× enlargement. The game ROM SHA-256 is `477a5ef100446f9b1ceadd52bb8d5002f4d870cf46c9e59d176360bcc5933c35`. [Six-frame sheet](fps-pass/overview.png) · [G03 crossing](fps-pass/G03.png) · [G04 at entry](fps-pass/G04.png) · [G04 after the message](fps-pass/bandstand-clear.png) · [FPS results](../../GBA.md#december-2-combat-fps-and-endgame-captures)
+
+## Earlier level-design review
+
 ## The two marked views
 
 Both columns show the same map cell, player heading and camera mode. The left column comes from the cartridge behind the original critique (`7122083d`). The right column comes from the revised cartridge. G03 is the north approach to the lava canal. G04 looks from the audience toward Gravy Train Gary and the Buffet Boys.
