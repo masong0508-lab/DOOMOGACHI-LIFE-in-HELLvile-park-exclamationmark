@@ -538,7 +538,9 @@ For a crowd of n people on screen at once:
 * **Repeats:** a citizen appears once in a frame. A crowd bigger than its pool repeats a look only more than three
   places apart and never in the front row.
 * **Named characters:** never in a crowd. That covers the 14 named citizens of episode 101 (ids 0, 1, 2, 5, 13, 36,
-  42, 71, 77, 88, 106, 111, 729, 753) and the Season 1 list (`show/build/cast_models/01_look_model.md` section 3.4b).
+  42, 71, 77, 88, 106, 111, 729, 753), the Season 1 list (`docs/show/SERIES_OVERVIEW.md` Appendix B, line 813; with
+  roster records in `show/build/cast_models/01_look_model.md` section 3.4b), and the story roles of the Lock List and
+  the later specials (Lady Smog 502, Mr. Solemn 555, Honkers 501).
   The one exception is Mascotty, who stands in crowds by design.
 * **Motion:** crowds ripple, never switch: a 0 to 3 frame stagger by citizen id. Hillvile critter-folk squash like
   plush, up to 34%. In Hellvile the hell parts (horns, spikes, wings) never wobble; the soft parts squash.
@@ -546,12 +548,13 @@ For a crowd of n people on screen at once:
 ### 4.3 The recurring background people
 
 These are the pilot's regulars: 42 from Hillvile and 40 from Hellvile. They are adults and elders only. Their
-species follow each side's own mix. No hat is worn more than four times in a list. 22 of the Hillvile people and 10
+species follow each side's own mix. No hat is worn more than four times in a list. 22 of the Hillvile people and 9
 of the Hellvile people are already in the show's crowd sets.
 
 They were picked by `show/build/cast_models/gap/tools/select_recurring.py` (the rules above and a readability score
-from the survey's chibi test), then reviewed by hand; every swap is listed in that file. The game draws all 82 on
-`show/build/cast_models/gap/sheets/recurring_hill.png` and `recurring_hell.png`: use those as their model sheets.
+from the survey's chibi test), then reviewed by hand; every swap is listed in that file, except the two of the source
+check (below the Hellvile table). The game draws them on `show/build/cast_models/gap/sheets/recurring_hill.png` and
+`recurring_hell.png`: use those as their model sheets.
 
 "What reads" is what tells each one apart at crowd size: fur, hat, top, face pieces, horns and wings.
 
@@ -610,7 +613,6 @@ and the two cherubs the eighth (PEACH).
 | id and name | species | what reads | job |
 |---|---|---|---|
 | 500 Scallywag | Imp | CHERRY skin; LEMON bandana, BLOOD t-shirt, eyepatch, nub horns, full beard | Sulfur Pirate |
-| 502 Lady Smog | Cacoblob | MAGENTA; JET crown, VAPE_PURPLE cloak, cape | Cloud Courtier |
 | 503 Igorina | Human | PEACH skin; WHITE lab coat, gas mask | Lab Assistant |
 | 504 Femurfly | Skeleton | BONE; JET cap, BLOOD tank top | Bone Ball Player |
 | 505 Gutterworth | Ghoul | TEAL skin; CHARCOAL cloak, monocle, dragon wings | Ghoul Landlord |
@@ -620,9 +622,9 @@ and the two cherubs the eighth (PEACH).
 | 527 Cauldra | Batling | JET fur; JET witch hat, FOREST dress, bat wings | Potion Brewer |
 | 534 Gunkface | Frogling | FOREST skin; WHITE cap, NAVY overalls, devil horns | Pipe Fitter |
 | 543 Hexagonia | Imp | BLOOD skin; JET witch hat, FOREST dress, devil horns, tiny bat wings | Hex Witch |
+| 544 Seraphail | Human | FAIR skin; JET cloak, halo horns, bone wings, a broken halo | Fallen Angel |
 | 547 Mopsworth | Slime | CHARTREUSE goo; CHARCOAL cap, FOREST t-shirt | Sin Bin Janitor |
 | 551 Taxfang | Imp | CHERRY skin; CHARCOAL sweater vest, glasses, tall devil horns, tiny bat wings | Tax Imp |
-| 555 Mr. Solemn | Human | PORCELAIN skin; WHITE top hat, CHARCOAL suit, rosary, goat horns | Undertaker |
 | 575 Shriekie | Ghost | ECTOPLASM; a mask | Jump Scarer |
 | 588 Hexley Purr | Catfolk | JET fur; JET dress, chains | Bad Luck Charmer |
 | 600 Grimgramps | Skeleton, elder | BONE; CHARCOAL robe, monocle, wizard beard | Retired Reaper |
@@ -642,6 +644,7 @@ and the two cherubs the eighth (PEACH).
 | 797 Muzzle | Hellhound | CHOCOLATE fur; CHARCOAL skull cap, CHARCOAL leather jacket, chains, devil horns, tiny bat wings | Doorhound |
 | 848 Bloodbank | Batling | LAVENDER fur; JET lab coat, mask, goat horns, bat wings | Blood Bank Bat |
 | 884 Binbin | Raccoonkin | CHARCOAL fur; NAVY bandana, LEMON hoodie | Lookout |
+| 887 Loanie | Cacoblob | GRAPE; MAGENTA top hat, MAGENTA suit, sunglasses | Loan Shark |
 | 902 Nightshift | Owlkin | CHOCOLATE feathers; NAVY sweater, glasses | Night Shift Guard |
 | 903 Dreadie | Mothkin | PEACH; WHITE witch hat, JET cloak, skull necklace, antennae, butterfly wings | Gloom Merchant |
 | 905 Espressoul | Ghoul | LIME skin; JET apron dress | Cafe Inferno Cook |
@@ -650,7 +653,15 @@ and the two cherubs the eighth (PEACH).
 | 933 Funny Bone | Skeleton | BONE; BONE party hat, GRAPE t-shirt, bow tie, devil horns, mutton chops | Bone Jester |
 | 984 Shuffles | Foxkin | TANGERINE fur; RUST top hat, RUST suit, monocle | Card Sharp |
 
-Hellvile: 20 species, 5 elders, 10 body types, 26 furs and skins.
+Hellvile: 20 species, 5 elders, 10 body types, 25 furs and skins.
+
+Two swaps after the source check (2026-12-02): 544 Seraphail and 887 Loanie replace 502 Lady Smog and 555 Mr. Solemn.
+Lady Smog is a story character on the series bible's Lock List (her insert only in Season 1, a rite later:
+`docs/show/SERIES_OVERVIEW.md:204`, 263, 668), and Mr. Solemn is a guest with a clue in the Feast special
+(`SERIES_OVERVIEW.md:699`). Neither may stand in a crowd. The swap keeps two humans and two cacoblobs; the game draws
+the two new people on `show/build/cast_models/verify/recurring_hell_swaps.png` (`recurring_hell.png` still shows the
+old two). The show's `kset hellvile_silhouettes` also holds 502 (`show/series/looks/crowds.shw:54`): swap her out
+there too.
 
 Kept out of random crowds, on purpose: 53 Pirouette and 54 Pomelina (Pip's household: only beside Pip, as family),
 150 Bixby Maple (the Deputy Mayor), 374 Dr. Hollow (the other ghoul doctor: never mistaken for Dr. Bloom), 999 Lord
