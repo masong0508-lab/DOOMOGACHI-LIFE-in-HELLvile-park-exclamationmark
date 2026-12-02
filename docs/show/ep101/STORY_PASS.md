@@ -213,3 +213,13 @@ Order of work: 4-01 / 4-02 first (the climax is the biggest change for the fewes
 from 1-02, one scene a session, each one moved onto the acting rig (`pilot_proof/rig.h`) at the same
 time. The spoken lines above also go into `PILOT_SCRIPT_v2.md` and `show/ep101/lines.shw` when the
 owner has agreed to them.
+
+## 9. Status
+
+| Date | Done |
+|---|---|
+| 2026-12-02 | This pass written. The main title (F7) built: `pilot_proof/scenes/title.c`. |
+| 2026-12-02 | **F4 built:** `sc49.c` and `sc50.c` rewritten on the acting rig (`scenes/act4b_common.h`). Sunny's breath that comes to nothing, the walk up the steps, the take from Father Fuzz's frozen paw, the sheet held high; Pip's cry, the decision, the march with Mr. Flops dragged by one ear, three jabs at the sheet; the purple leaving as breath; the flame alone; the thaw in a ripple. Same lengths as before (20 s and 30 s), same line times. A before / after pair was sent to the owner. |
+
+Not yet in the screenplay files: the added lines of F1 and F2 wait for the owner's yes before they go into
+`PILOT_SCRIPT_v2.md`, `show/ep101/lines.shw` and the beat sheet.

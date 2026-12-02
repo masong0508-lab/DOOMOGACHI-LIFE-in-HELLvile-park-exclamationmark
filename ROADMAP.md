@@ -21,8 +21,14 @@ huggle motif as the post-chorus before the ending bridge."
   through by themselves. Helpers for anticipation, jumps with a squat and a landing, runs, walks, hugs.
 - **Done: the title.** `pilot_proof/scenes/title.c`: 77 shots cut on the beat grid (a beat is 10 frames),
   78 cuts, average 1.15 s; build with `pilot_proof/assemble_title.sh`.
-- **Next:** the owner's notes on the preview; the pilot's story pass (`docs/show/ep101/STORY_PASS.md`); the same
-  rig and motion rules applied to the pilot's scenes (SC14 on), one scene per session.
+- **Done: the story pass.** `docs/show/ep101/STORY_PASS.md`: where the pilot's beats are "and then" instead of
+  "therefore", and six small changes that fix it (Sunny wants to count; the sparkler in the Mayor's pocket; the
+  tin on Nana's stall; Sunny holds the sheet up and Pip reads the name; Act Four in four movements; the key).
+- **Done: the climax, rebuilt** (`pilot_proof/scenes/sc49.c`, `sc50.c`, `act4b_common.h`): the first two pilot
+  scenes on the acting rig, with the story change F4.
+- **Kept apart:** the pre-revision pilot is `pilot_proof` at commit `501a86bb` (`docs/show/HANDOVER.md`).
+- **Next:** the owner's notes on the title and on the story pass; then Act One from SC15, one scene a session,
+  each moved onto the rig with its story change (the table in STORY_PASS section 8).
 
 ## Hoof's first playable investigation, 2026-11-29 (Chicago)
 

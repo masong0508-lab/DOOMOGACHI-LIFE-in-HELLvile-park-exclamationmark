@@ -129,7 +129,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         float sh = clampf(p->lift / (s * 30), 0, 0.6f);
         wd_blob_ol(x, gy + 0.3f * s, (8.5f - 5 * sh) * s, (1.7f - sh) * s, 0, rig_shadow, rig_shadow, 0);
     }
-    float bodyy = -10.5f * sq, heady = -22.5f * sq + p->head_dy;
+    float bodyy = -10.5f * sq + 3.4f * p->kneel, heady = bodyy - 12.0f * sq + p->head_dy;
     float hsz = kind == SK_MASCOT ? 1.18f : kind == SK_BUNNY ? 1.04f : kind == SK_IMP ? 0.92f : 1.0f;
     /* tail, behind everything */
     if (at > 0.25f || kind == SK_IMP || kind == SK_CAT) {

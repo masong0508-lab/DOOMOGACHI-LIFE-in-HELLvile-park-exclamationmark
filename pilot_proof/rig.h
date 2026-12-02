@@ -38,6 +38,7 @@ typedef struct Pose {
     float ears;            /* long ears: 1 up .. 0 drooped                       */
     float blush;           /* 0..1 extra blush                                   */
     float sweat;           /* 0..1 a sweat drop                                  */
+    float kneel;           /* 0 stands .. 1 kneels (the body sinks, feet stay)   */
 } Pose;
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };
