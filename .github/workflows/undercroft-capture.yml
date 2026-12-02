@@ -1,0 +1,83 @@
+name: Undercroft gameplay capture
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/undercroft-capture.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out the exact benchmarked game revision
+        uses: actions/checkout@v4
+        with:
+          ref: ac485a3455bd9c1ad319f1637fa811f464e239f5
+      - uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-gba-${{ runner.os }}-noble-v1
+      - name: Install GBA toolchain and mGBA
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: |
+          sh tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+          command -v ffmpeg >/dev/null || sh tools/ci_apt.sh ffmpeg
+      - name: Build actual game ROM and emulator harness
+        run: |
+          make -C gba -j"$(nproc)"
+          make -C gba harness
+      - name: Record consecutive emulator video refreshes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p capture/frames capture/out
+          python3 - <<'PY'
+          from pathlib import Path
+          census = Path('gba/harness/scripts/3d_census.txt').read_text().splitlines()
+          starts = [i for i, line in enumerate(census) if line == 'push BREACH 8']
+          assert len(starts) == 2
+          for mode, start in enumerate(starts):
+              end = census.index('fps start', start)
+              # Use the original measured route's setup, seed and quality.
+              script = ['wait 40', 'expect-log doomo: init', 'sync on 61',
+                        'opt 63 0', 'seed 1', 'scene TITLE', 'wait 2']
+              script += census[start:end]
+              # Release the tick hold. Each shot below is after exactly one
+              # video refresh, including repeated frames from slower draws.
+              script += ['sync off', 'fps start']
+              n = mode * 420
+              for button, count in [('UP', 260), ('RIGHT', 60), ('UP', 100)]:
+                  script.append('down ' + button)
+                  for _ in range(count):
+                      script += ['frames 1', f'shot frame-{n:04d}']
+                      n += 1
+                  script.append('release ' + button)
+              script += ['fps capture']
+              Path(f'capture/camera-{mode}.txt').write_text('\n'.join(script) + '\n')
+          PY
+          for camera in 0 1; do
+            gba/build/harness gba/build/doomogachi.gba --script "capture/camera-$camera.txt" --shots "$PWD/capture/frames" --scale 1 --quiet | tee "capture/out/camera-$camera.log"
+          done
+          test "$(find capture/frames -name 'frame-*.png' | wc -l)" -eq 840
+          ffmpeg -hide_banner -loglevel error -y -framerate 16777216/280896 -start_number 0 -i capture/frames/frame-%04d.png -vf scale=720:480:flags=neighbor -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -movflags +faststart capture/out/Undercroft-GBA.mp4
+          ffprobe -v error -show_format -show_streams capture/out/Undercroft-GBA.mp4 > capture/out/video-metadata.txt
+          {
+            echo 'Actual mGBA output; first-person then third-person; Balanced mode.'
+            echo 'Video only (no audio); nearest-neighbor scale from 240x160.'
+            echo 'Source revision:'
+            git rev-parse HEAD
+            sha256sum gba/build/doomogachi.gba capture/out/Undercroft-GBA.mp4
+          } > capture/out/provenance.txt
+      - name: Upload gameplay clip and capture provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: undercroft-gba-gameplay
+          path: capture/out/
+          if-no-files-found: error
+          retention-days: 14
