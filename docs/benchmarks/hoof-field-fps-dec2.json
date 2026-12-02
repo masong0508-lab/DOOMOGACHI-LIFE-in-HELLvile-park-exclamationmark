@@ -1,0 +1,132 @@
+{
+  "before_commit": "315fc5bb",
+  "source": "sequel/slice/park_view.c",
+  "source_sha256": "2ae655a5de911439977e9ad6fc76287abf46bbfaa8470e85d427e98f93431905",
+  "rom_sha256": {
+    "before": "d8203e3b44687cecda7a272418f18d59b2f9a73026426a97dfbbd2a0b195b39e",
+    "after": "d4b0a46c3a9cf4c6ebe60b77dd028576cf60e6ddd484de1918bf3182127c6f9d"
+  },
+  "memory": {
+    "before": {
+      "rom_active_bytes": 1132296,
+      "ewram_bytes": 144788,
+      "iwram_bytes": 24624
+    },
+    "after": {
+      "rom_active_bytes": 1132968,
+      "ewram_bytes": 145684,
+      "iwram_bytes": 24844
+    }
+  },
+  "mgba_steady_and_opening": {
+    "collect-opening": {
+      "before": {
+        "logic_fps": 24.5,
+        "draw_fps": 24.3,
+        "mean_work_ms": 24.1,
+        "peak_work_ms": 36.3
+      },
+      "after": {
+        "logic_fps": 24.5,
+        "draw_fps": 24.3,
+        "mean_work_ms": 20.8,
+        "peak_work_ms": 33.2
+      }
+    },
+    "walk-east": {
+      "before": {
+        "logic_fps": 30.2,
+        "draw_fps": 30.2,
+        "mean_work_ms": 24.8,
+        "peak_work_ms": 25.8
+      },
+      "after": {
+        "logic_fps": 30.2,
+        "draw_fps": 30.2,
+        "mean_work_ms": 21.1,
+        "peak_work_ms": 22.0
+      }
+    },
+    "walk-north": {
+      "before": {
+        "logic_fps": 30.0,
+        "draw_fps": 30.0,
+        "mean_work_ms": 23.8,
+        "peak_work_ms": 27.3
+      },
+      "after": {
+        "logic_fps": 30.0,
+        "draw_fps": 30.0,
+        "mean_work_ms": 21.0,
+        "peak_work_ms": 24.0
+      }
+    },
+    "gravel-north": {
+      "before": {
+        "logic_fps": 30.0,
+        "draw_fps": 30.0,
+        "mean_work_ms": 23.0,
+        "peak_work_ms": 26.5
+      },
+      "after": {
+        "logic_fps": 30.0,
+        "draw_fps": 30.0,
+        "mean_work_ms": 20.1,
+        "peak_work_ms": 23.3
+      }
+    },
+    "gravel-east": {
+      "before": {
+        "logic_fps": 30.1,
+        "draw_fps": 30.1,
+        "mean_work_ms": 22.9,
+        "peak_work_ms": 24.9
+      },
+      "after": {
+        "logic_fps": 30.1,
+        "draw_fps": 30.1,
+        "mean_work_ms": 20.5,
+        "peak_work_ms": 22.4
+      }
+    }
+  },
+  "matching_moving_frames": 544,
+  "frame_sequences": {
+    "home-to-avenue": {
+      "frames": 208,
+      "digest": "bb605511"
+    },
+    "climbing-to-the-rim": {
+      "frames": 128,
+      "digest": "b5983acc"
+    },
+    "rim-to-soil": {
+      "frames": 32,
+      "digest": "bc031f3b"
+    },
+    "into-sample": {
+      "frames": 16,
+      "digest": "32bf5203"
+    },
+    "sample-approach": {
+      "frames": 16,
+      "digest": "61134e48"
+    },
+    "return-to-avenue": {
+      "frames": 112,
+      "digest": "48534bc0"
+    },
+    "lab-approach": {
+      "frames": 32,
+      "digest": "d39e1a64"
+    }
+  },
+  "matching_journey_artifacts": {
+    "png": 43,
+    "sav": 12
+  },
+  "journey_processes": 15,
+  "native_model_checks": 9919,
+  "native_journal_checks": 2612,
+  "matching_native_cameras_per_renderer": 36080
+}

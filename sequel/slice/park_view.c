@@ -24,11 +24,22 @@ static int camera_x, camera_y, camera_z;
 static uint16_t reciprocal[RECIP_SIZE], scale[RECIP_SIZE];
 static char tile[HOOF_SLICE_H][HOOF_SLICE_W];
 static int8_t height[HOOF_SLICE_H + 1][HOOF_SLICE_W + 1];
+/* Each link includes its own column when that cell has something to draw. */
+typedef struct { uint8_t surface, shrub; } Column;
+static Column next_column[HOOF_SLICE_H][HOOF_SLICE_W + 1];
 static int anchor[HOOF_PLACE_NONE][2];
 
 
 static int min(int a, int b) { return a < b ? a : b; }
 static int max(int a, int b) { return a > b ? a : b; }
+
+static int grass_tuft(int x, int y) { return (x * 11 + y * 7) % 5 == 0; }
+
+static int shrub(int col, int row)
+{
+    if (tile[row][col] != '#') return 0;
+    return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
+}
 
 void hoof_park_prepare(void)
 {
@@ -42,6 +53,22 @@ void hoof_park_prepare(void)
             if (x < (int)HOOF_SLICE_W && y < (int)HOOF_SLICE_H)
                 tile[y][x] = hoof_slice_tile(x, y);
         }
+    /* Flat, unmarked grass already has the background color. Index painted
+     * ground and hedge cells separately so both passes can skip directly
+     * to their next column while preserving the painter order. */
+    for (int y = 0; y < (int)HOOF_SLICE_H; ++y) {
+        Column next = {HOOF_SLICE_W, HOOF_SLICE_W};
+        next_column[y][HOOF_SLICE_W] = next;
+        for (int x = HOOF_SLICE_W - 1; x >= 0; --x) {
+            char t = tile[y][x];
+            int h = height[y][x];
+            if ((t != '.' && t != '#') || (t == '.' && grass_tuft(x, y)) ||
+                h != height[y][x+1] || h != height[y+1][x] || h != height[y+1][x+1])
+                next.surface = x;
+            if (shrub(x, y)) next.shrub = x;
+            next_column[y][x] = next;
+        }
+    }
     for (int i = 0; i < HOOF_PLACE_NONE; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
 }
@@ -86,13 +113,52 @@ fill_span(volatile uint32_t *row, int x0, int x1, uint32_t ink)
         return;
     }
     if (x0 & 3) { *p = (*p & ~first) | (ink & first); ++p; }
-    while (p < end) *p++ = ink;
-    if (last) *p = (*p & ~last) | (ink & last);
+    while (p < end) {
+        *p = ink;
+        ++p;
+    }
+    if (last) *end = (*end & ~last) | (ink & last);
+}
+
+static PARK_HOT void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t ink)
+{
+    volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
+    for (; y < end; ++y) {
+        int x0 = max(0, min(ax, bx) >> 8), x1 = min(WIDTH, max(ax, bx) >> 8);
+        if (x1 > x0) fill_span(row, x0, x1, ink);
+        ax += da;
+        bx += db;
+        row += WIDTH / 4;
+    }
+}
+
+/* A terrain band or roof with two horizontal edges has no intermediate
+ * vertices to walk. The bottom pair winds in the opposite direction to the
+ * top pair. Keep the half-pixel bias and reciprocal rounding of advance(). */
+static PARK_HOT void trapezoid(const Point *top, const Point *base, uint32_t ink)
+{
+    int y = max(TOP, top[0].y), end = min(BOTTOM, base[0].y);
+    if (y >= end || max(max(top[0].x, top[1].x), max(base[0].x, base[1].x)) <= 0 ||
+        min(min(top[0].x, top[1].x), min(base[0].x, base[1].x)) >= WIDTH) return;
+    int inv = reciprocal[base[0].y - top[0].y];
+    int da = ((base[1].x - top[0].x) * inv) >> 7;
+    int db = ((base[0].x - top[1].x) * inv) >> 7;
+    int ax = top[0].x * 256 + 128 + (y - top[0].y) * da;
+    int bx = top[1].x * 256 + 128 + (y - top[0].y) * db;
+    fill_band(y, end, ax, bx, da, db, ink);
 }
 #endif
 
 static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    uint32_t ink = color * 0x01010101u;
+    if (n == 4 && p[0].y == p[1].y && p[2].y == p[3].y) {
+        if (p[0].y <= p[3].y) trapezoid(p, p + 2, ink);
+        else trapezoid(p + 2, p, ink);
+        return;
+    }
+#endif
     int first = 0, bottom = p[0].y, left = p[0].x, right = left;
     for (int i = 1; i < n; ++i) {
         if (p[i].y < p[first].y) first = i;
@@ -103,10 +169,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
     int y = max(TOP, p[first].y);
     bottom = min(bottom, BOTTOM);
     if (y >= bottom || right <= 0 || left >= WIDTH) return;
-#ifdef DOOMO_PLATFORM_GBA
-    volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
-    uint32_t ink = color * 0x01010101u;
-#else
+#ifndef DOOMO_PLATFORM_GBA
     int span_left = 0, span_right = 0, span_top = y;
 #endif
     Edge a = {0, 0, y, first, 1}, b = {0, 0, y, first, -1};
@@ -114,13 +177,15 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         if (a.end <= y) advance(&a, p, n, y);
         if (b.end <= y) advance(&b, p, n, y);
         int end = min(bottom, min(a.end, b.end));
+#ifdef DOOMO_PLATFORM_GBA
+        fill_band(y, end, a.x, b.x, a.step, b.step, ink);
+        a.x += (end - y) * a.step;
+        b.x += (end - y) * b.step;
+        y = end;
+#else
         do {
             int x0 = max(0, min(a.x, b.x) >> 8);
             int x1 = min(WIDTH, max(a.x, b.x) >> 8);
-#ifdef DOOMO_PLATFORM_GBA
-            if (x1 > x0) fill_span(row, x0, x1, ink);
-            row += WIDTH / 4;
-#else
             /* Adjacent rows of one polygon can share a rectangle once
              * their clipped edges round to the same two pixels. */
             if (x0 != span_left || x1 != span_right) {
@@ -130,10 +195,10 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
                 span_right = x1;
                 span_top = y;
             }
-#endif
             a.x += a.step;
             b.x += b.step;
         } while (++y < end);
+#endif
     }
 #ifndef DOOMO_PLATFORM_GBA
     if (span_left < span_right)
@@ -208,7 +273,7 @@ static void terrain(int x, int y, int near_y)
     case '~': color = COL(SKY,4); break;
     default:
         if (a == b && a == c && a == d) {
-            if (t == '.' && camera_y-wy < 460 && ((x*11+y*7)%5)==0) {
+            if (t == '.' && camera_y-wy < 460 && grass_tuft(x, y)) {
                 Point pt = project(wx+28,wy+12,a);
                 int w = max(2,scale[camera_y-wy+12] >> 10);
                 if (pt.y >= TOP && pt.y < BOTTOM) {
@@ -310,12 +375,6 @@ static void tree(int x, int y, int z, int variation)
     polygon(light,5,variation & 1 ? COL(GRASS,3) : COL(MINT,3));
 }
 
-static int shrub(int col, int row)
-{
-    if (tile[row][col] != '#') return 0;
-    return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
-}
-
 /* A continuous clipped hedge makes impassable cells readable between the
  * trees. Skip the portion behind the resident when the chase arm crosses it. */
 static void hedge(int west, int east, int row, int player_y)
@@ -373,23 +432,27 @@ void hoof_park_view(int x, int y, const DoomoImage *resident)
         int spread = (camera_y-row*CELL)+CELL;
         int west = max(0,(x-spread)/CELL);
         int east = min(HOOF_SLICE_W-1,(x+spread)/CELL);
-        for (int col = west; col <= east; ++col) terrain(col,row,near_y);
+        if (west > east) continue;
+        for (int col = next_column[row][west].surface; col <= east;
+             col = next_column[row][col+1].surface)
+            terrain(col,row,near_y);
     }
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
         int spread = (camera_y-row*CELL)+CELL;
         int west = max(0,(x-spread)/CELL);
         int east = min(HOOF_SLICE_W-1,(x+spread)/CELL);
-        for (int col = west; col <= east; ++col) {
-            if (!shrub(col,row)) continue;
+        for (int col = west; col <= east;) {
+            col = next_column[row][col].shrub;
+            if (col > east) break;
             int end = col;
-            while (end < east && shrub(end+1,row)) ++end;
+            while (end < east && next_column[row][end+1].shrub == end+1) ++end;
             hedge(col,end,row,y);
             for (int t = col; t <= end; ++t) {
                 int wx = t*CELL+CELL/2;
                 tree(wx,wy,hoof_slice_ground(wx,wy),(t+row*3)&3);
             }
-            col = end;
+            col = end + 1;
         }
         if (row == 12) { building(0); building(1); }
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();

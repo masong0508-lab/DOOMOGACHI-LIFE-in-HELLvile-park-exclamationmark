@@ -35,6 +35,8 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. |
 | START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
 
+The four GBA field walking tests run at 30.0–30.2 FPS. Grouping shrubs and terrain by row and drawing trapezoids a span at a time brought mean frame work to 20.1–21.1 ms. All 544 frame comparisons across the kit, rim, specimen and lab route matched the previous release. [Field and save measurements](../../docs/benchmarks/hoof-field-fps-dec2.json)
+
 ## Follow the specimen
 
 1. **Prepare the kit at home.** Press A to move 14 household materials into institutional supplies. Six materials remain at home.
