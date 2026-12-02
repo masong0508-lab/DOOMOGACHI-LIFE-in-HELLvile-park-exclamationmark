@@ -146,8 +146,10 @@ SECTIONS
      * GNU ld otherwise moves the next IWRAM output section backwards. */
     __iwram_ovl_groups_end = .;
     .iwram_ovl_scratch (NOLOAD) : {
-        . += MAX(0, __iwram_ovl_start + SIZEOF(.ovl_2d) + 1712 -
-                     __iwram_ovl_groups_end);
+        /* Compare addresses before subtracting: ld treats a negative
+         * difference as unsigned when the 3D group already covers the tail. */
+        . += MAX(__iwram_ovl_start + SIZEOF(.ovl_2d) + 1712,
+                 __iwram_ovl_groups_end) - __iwram_ovl_groups_end;
         . = ALIGN(4);
     } > iwram
     __iwram_ovl_end = .;
