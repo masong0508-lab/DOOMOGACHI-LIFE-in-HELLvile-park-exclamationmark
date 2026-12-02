@@ -326,10 +326,10 @@ static void pattern_in(Ell e, uint8_t from, uint8_t to, int kind, float cell) {
         if (ell_d(&e, X, Y, -1.0f) > 1 || (from && tk_fb[y][x] != from)) continue;
         float dx = X - e.x, dy = Y - e.y, lx = dx * e.cs + dy * e.sn, ly = -dx * e.sn + dy * e.cs;
         int on;
-        if (kind == 0) { float u = lx / cell, v = ly / cell; u -= floorf(u); v -= floorf(v); on = fabsf(u - 0.5f) < 0.5f / cell + 0.02f || (g_lod >= 2 && fabsf(v - 2 * fabsf(u - 0.5f)) < 0.6f / cell); }
+        if (kind == 0) { float u = lx / cell, v = ly / cell; int row = (int)floorf(v * 2); u -= floorf(u); on = fabsf(u - 0.5f) < 0.5f / cell + 0.02f || (g_lod >= 2 && (row & 1) && fabsf(u - 0.5f) < 1.6f / cell && ((int)floorf(ly) & 1)); }
         else if (kind == 1) on = BAY4[y & 3][x & 3] < 7 && tk_fb[y][x] != INK;
         else { float u = lx / cell, v = ly / cell; u -= floorf(u); v -= floorf(v); on = u < 1.0f / cell || v < 1.0f / cell; }
-        if (on) tk_fb[y][x] = to;
+        if (on) tk_fb[y][x] = kind == 0 ? dk1(tk_fb[y][x]) : to;
     }
 }
 /* rim light: a band along the edge of a form on the side the light comes from */
@@ -378,7 +378,7 @@ static void eye_px(float wx, float wy, float rx, float ry, float rot, const EyeP
             float ir = e->ir * E.rx, ix = px_ - e->lx * fmaxf(E.rx - ir, 0) * 0.9f, iy = py_ - e->ly * fmaxf(E.ry - ir, 0) * 0.9f;
             float di = (ix * ix + iy * iy) / (ir * ir);
             if (di <= 1) col = di < 0.26f ? INK : ((di > 0.78f && g_lod >= 2) || iy < -0.3f * ir) ? wd_dk(e->iris) : e->iris;
-        } else if (g_lod >= 1 && e->iris && ny > 0.12f && nx * nx + (ny - 0.02f) * (ny - 0.02f) < 0.72f) col = e->iris;
+        } else if (g_lod >= 1 && e->iris && ny > 0.36f && nx * nx + (ny - 0.08f) * (ny - 0.08f) < 0.66f) col = e->iris;
         if (e->hl) {
             float r1 = fmaxf((e->hl >= 3 ? 0.42f : 0.33f) * E.rx, 0.8f), ax = px_ + 0.30f * E.rx, ay = py_ + 0.36f * E.ry;
             if (ax * ax + ay * ay <= r1 * r1) col = PAL_WHITE;
@@ -774,8 +774,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     uint8_t facec = kind == SK_SHEEP ? PAL_SKIN(SKIN_PEACH, 2) : fur;
     /* [appeal] tufts of fur stand out from the cheeks (the head is drawn over their roots) */
     if (furry && lod >= 1 && !g_sil) for (int q = -1; q <= 1; q += 2) {
-        spike(HX(q * 8.6f, 1.2f), HY(q * 8.6f, 1.2f), HX(q * 8.4f, 4.2f), HY(q * 8.4f, 4.2f), HX(q * 11.9f, 3.9f), HY(q * 11.9f, 3.9f), fur);
-        spike(HX(q * 8.0f, 3.6f), HY(q * 8.0f, 3.6f), HX(q * 6.8f, 6.2f), HY(q * 6.8f, 6.2f), HX(q * 10.6f, 6.6f), HY(q * 10.6f, 6.6f), fur);
+        spike(HX(q * 9.0f, 1.8f), HY(q * 9.0f, 1.8f), HX(q * 8.6f, 4.2f), HY(q * 8.6f, 4.2f), HX(q * 10.5f, 4.5f), HY(q * 10.5f, 4.5f), fur);
+        spike(HX(q * 8.4f, 3.9f), HY(q * 8.4f, 3.9f), HX(q * 7.2f, 5.9f), HY(q * 7.2f, 5.9f), HX(q * 9.3f, 6.5f), HY(q * 9.3f, 6.5f), fur);
     }
     bl(hx, hy, hrx, hry, ha, facec, mascot && lod >= 1 ? 0 : WB_SHADE);
     if (g_sil) {   /* a silhouette keeps only its eyes */
@@ -792,7 +792,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     }
     if (kind == SK_SHEEP) for (int q = 0; q < 7; q++) wd_blob_ol(HX(-6 + q * 2, -6 - (q % 2) * 1.2f), HY(-6 + q * 2, -6 - (q % 2) * 1.2f), 2.4f * hs, 2.2f * hs, 0, q & 1 ? PAL_PAINT(PAINT_BONE, 2) : PAL_WHITE, PAL_PAINT(PAINT_BONE, 0), WB_OUT);
     if (XF & RX_BUN) { bl(HX(0, -8.2f), HY(0, -8.2f), 3.2f * hs, 2.6f * hs, 0, ac, 0); bl(HX(0, -4.2f), HY(0, -4.2f), 7.8f * hs, 3.0f * hs, ha, ac, 0);
-        if (lod >= 1) { bn(HX(-1.0f, -9.0f), HY(-1.0f, -9.0f), 1.0f * hs, 0.7f * hs, 0, wd_lt(ac)); for (int q = -1; q <= 1; q++) wd_line(HX(q * 3.2f, -6.4f), HY(q * 3.2f, -6.4f), HX(q * 4.4f, -2.6f), HY(q * 4.4f, -2.6f), 0.3f * hs, wd_dk(ac)); } }   /* [appeal] a shine on the bun, strands in the hair */
+        if (lod >= 1) bn(HX(-1.0f, -9.0f), HY(-1.0f, -9.0f), 1.0f * hs, 0.7f * hs, 0, wd_lt(ac)); }   /* [appeal] a shine on the bun */
     if (XF & RX_CAP) { bl(HX(0, -7.0f), HY(0, -7.0f), 7.0f * hs, 3.4f * hs, ha, ac, WB_SHADE); wd_line(HX(2, -5.2f), HY(2, -5.2f), HX(10.5f * htdir, -4.6f), HY(10.5f * htdir, -4.6f), 1.5f * hs, wd_dk(ac)); }
     /* [appeal] start: what sits on a head */
     if (XF & RX_SPOTS) {
@@ -833,10 +833,11 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     if (eyes == EY_STAR) hl = 3;
     if (scowl > 0) slant = 0.9f * scowl; else if (scowl < 0) slant = 0.5f * scowl;
     /* a smiling mouth pushes the lower lids up (only where there are pixels to show it) */
-    if (lod >= 1 && !mascot) lidlo = fmaxf(lidlo, ms == MO_GRIN ? 0.26f : (ms == MO_SMILE && mo > 0.12f) || (ms == MO_OPEN && mo > 0.5f) ? 0.18f : sm > 0 ? 0.3f * sm : 0);
+    if (lod >= 1 && !mascot && eyes != EY_WIDE && scowl == 0)
+        lidlo = fmaxf(lidlo, sm > 0 ? 0.3f * sm : ms == MO_GRIN ? 0.24f : (ms == MO_SMILE && mo > 0.12f) ? 0.18f : (ms == MO_OPEN && mo > 0.5f && sm == 0 && p->brow >= 0) ? 0.12f : 0);
     int newface = lod >= 1 || lid > 0.02f || lidlo > 0.02f || pupil != 0 || tears > 0.02f || scowl != 0;
     uint8_t lidc = lod >= 1 ? wd_dk(facec) : 0;
-    uint8_t iris = k->iris ? k->iris : kind == SK_CAT ? PAL_PAINT(PAINT_TEAL, 0) : kind == SK_FROG ? PAL_PAINT(PAINT_TANGERINE, 0) : kind == SK_GHOUL ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_CHOCOLATE, 1);
+    uint8_t iris = k->iris ? k->iris : kind == SK_CAT ? PAL_PAINT(PAINT_TEAL, 0) : kind == SK_FROG ? PAL_PAINT(PAINT_LIME, 0) : kind == SK_GHOUL ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_CHOCOLATE, 1);
     /* [appeal] end */
     if (kind != SK_GHOUL && kind != SK_FROG && kind != SK_SHEEP && !mascot)
         bn(HX(fxo, 2.5f), HY(fxo, 2.5f), 3.1f * hs, 2.3f * hs, ha, (kind == SK_BUNNY || fur == PAL_WHITE) ? PAL_WHITE : PAL_PAINT(PAINT_BONE, 2));
@@ -931,7 +932,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         MouthP M = { 1.3f * mw, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         float myo = 0; int cat = 0;
         switch (ms) {
-        case MO_OPEN: M.w = (1.4f + 0.4f * mo) * mw; M.top = -0.3f - 0.45f * mo; M.bot = 0.35f + 2.3f * mo; M.corner = 0.15f + 0.3f * mo; M.teeth = mo > 0.4f; M.tongue = mo > 0.5f ? 0.9f : 0; break;
+        case MO_OPEN: M.w = (1.4f + 0.4f * mo) * mw; M.top = -0.3f - 0.45f * mo; M.bot = 0.35f + 2.3f * mo; M.corner = 0.15f + 0.3f * mo; M.teeth = mo > 0.4f && kind != SK_FROG; M.tongue = mo > 0.5f ? 0.9f : 0; break;
         case MO_O: M.round = 1; M.w = 0.8f + 0.3f * mo; M.top = 0.3f - (1.0f + 0.6f * mo); M.bot = 0.3f + 1.0f + 0.6f * mo; break;
         case MO_GRIN: M.w = (2.7f + 0.3f * mo) * (mascot ? 1.6f : mw); M.top = 0.2f - (0.9f + 0.7f * mo); M.bot = 0.2f + 0.9f + 0.7f * mo; M.teeth = 2; if (mascot) M.round = 1; else M.corner = 0.75f + 0.3f * mo; break;
         case MO_FLAT: break;
@@ -974,7 +975,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     if (mascot && lod >= 2) pattern_in(ell_w(MX, MY + 0.2f * hs, 4.3f * hs, 0.9f * hs, ha), PAL_WHITE, PAL_GRAY_L, 2, 3.0f);      /* [appeal] the mesh the wearer sees through */
     if (kind != SK_FROG) for (int q = -1; q <= 1; q += 2) {
         bn(HX(q * 5.2f + fxo * 0.5f, 2.1f), HY(q * 5.2f + fxo * 0.5f, 2.1f), (1.3f + 0.5f * p->blush) * hs, (0.8f + 0.3f * p->blush) * hs, 0, PAL_PAINT(PAINT_ROSE, p->blush > 0.5f ? 1 : 2));
-        if (lod >= 1 && p->blush > 0.5f && !mascot) for (int j = -1; j <= 1; j++) wd_line(HX(q * 5.2f + fxo * 0.5f + j * 0.8f + 0.25f, 1.6f), HY(q * 5.2f + fxo * 0.5f + j * 0.8f + 0.25f, 1.6f), HX(q * 5.2f + fxo * 0.5f + j * 0.8f - 0.25f, 2.6f), HY(q * 5.2f + fxo * 0.5f + j * 0.8f - 0.25f, 2.6f), 0.01f, PAL_PAINT(PAINT_CHERRY, 1));   /* [appeal] blush lines */
+        if (lod >= 1 && p->blush > 0.5f && !mascot) bn(HX(q * 5.2f + fxo * 0.5f - 0.5f, 1.75f), HY(q * 5.2f + fxo * 0.5f - 0.5f, 1.75f), 0.5f * hs, 0.3f * hs, ha, PAL_WHITE);   /* [appeal] a shine on a hot cheek */
     }
     if (p->sweat > 0.05f) { float dy = fmodf(t * 0.25f, 5.0f); bl(HX(8.2f, -5 + dy), HY(8.2f, -5 + dy), 1.0f * hs, 1.5f * hs, 0, PAL_PAINT(PAINT_SKY, 2), 0); if (lod >= 1) bn(HX(7.9f, -5.4f + dy), HY(7.9f, -5.4f + dy), 0.3f * hs, 0.4f * hs, 0, PAL_WHITE); }
     /* Mr. Flops, the toy bunny with one floppy ear. [appeal] he is tucked under the left arm: drawn before a
