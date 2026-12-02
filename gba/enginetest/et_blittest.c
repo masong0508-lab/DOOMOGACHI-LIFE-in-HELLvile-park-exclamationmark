@@ -620,7 +620,7 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         s.pair_wall = t % 5u != 0;
         if (t >= 48) {
             static const uint16_t steps[] = { 0, 2, 17, 127, 1024, 2048,
-                                              4095, 8191, 8192, 8193, 16384, 65535 };
+                                              4095, 8191, 8192, 16383, 16384, 65535 };
             /* invproj = 1/4; the high word of d16 * invproj is
              * exactly the chosen step. Grazing samples ensure distinct U
              * lanes, and varying ez exercises the fractional carry. */
@@ -654,7 +654,7 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
             hi = u + (unsigned)spread;
             if (hi >= 0x400000u) hi = 0x3f0000u;
         }
-        if (dv < 8192u && n >= 8 && (lo >> 16) != (hi >> 16))
+        if (dv < 16384u && n >= 8 && (lo >> 16) != (hi >> 16))
             magnified_pairs++;
         bucket = s.d16 >> 21;
         if (bucket > 127) bucket = 127;

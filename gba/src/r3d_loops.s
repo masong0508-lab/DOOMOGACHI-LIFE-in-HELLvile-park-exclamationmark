@@ -959,11 +959,11 @@ ba_face:                              @ (named for the profiler)
     .endm
 .Lba_pair_pixels:
     @ Magnified, sufficiently long split-lane spans often use one
-    @ texture row for eight or more framebuffer rows. Reuse the exact
+    @ texture row for several framebuffer rows. Reuse the exact
     @ lit pair, rather than re-fetching and shading it each row.
     cmp     r1, #8
     blo     .Lba_pair_normal
-    cmp     r4, #0x2000
+    cmp     r4, #0x4000
     blo     .Lba_pair_mag
 .Lba_pair_normal:
     @ Four exact paired samples per iteration. Enter part-way for
@@ -982,7 +982,7 @@ ba_face:                              @ (named for the profiler)
     bne     1b
     b       .Lba_pixels_done
 
-@ Magnified split wall: dv < 1/8 texel, n >= 8.
+@ Magnified split wall: dv < 1/4 texel, n >= 8.
 @ r9 is the wrapped 64-byte row offset; r3/r4 hold the fractional
 @ coordinate/step in 0.32. Carry means the integer row advanced.
 @ A four-row burst is safe only when all four advances have no carry.
