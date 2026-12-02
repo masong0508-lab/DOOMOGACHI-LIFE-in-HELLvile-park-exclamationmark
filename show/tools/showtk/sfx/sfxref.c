@@ -22,6 +22,7 @@
 #include "pitch_hz.inc"          /* static uint16_t pitch_hz(int32_t p16), from audio_seq.c */
 
 /* ---- what audio_fx.c needs from the rest of the game ----------------------- */
+uint8_t nat_tone_pan[4] = { 1, 1, 1, 1 };   /* plat_native.c's pan table (the game added panning): all middle */
 int opt_get(int opt) { (void)opt; return 10; }
 uint16_t audio_int_hz(int32_t p16) { return pitch_hz(p16); }
 void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave) { nat_wav_tone(channel, freq_hz, vol, wave); }
