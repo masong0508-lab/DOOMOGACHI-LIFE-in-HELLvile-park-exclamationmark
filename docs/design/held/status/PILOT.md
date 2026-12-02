@@ -1,6 +1,6 @@
 # PILOT: the TV pilot stream (episode 101, "Mingle Night")
 
-* **Last update:** 2026-12-02 23:10 UTC.
+* **Last update:** 2026-12-02 22:30 UTC.
 * **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
 * **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
   assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field

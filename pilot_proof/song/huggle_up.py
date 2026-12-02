@@ -11,13 +11,18 @@ bars and beats and needs no bar map.
     first time the town sings it, the second time the other side of the Wall joins in |
     ending bridge 63-70 | end pose 71-73.5
 
-Built with the show's audio kit (show/audio/kit) and the Kokoro + WORLD singer
-(show/audio/voice). Binaries: sh show/tools/fetch_audio_assets.sh
+Built with the show's audio kit (show/audio/kit) and the singing voice (show/audio/voice:
+perform.py, the performance model, drives sing_render.py, Kokoro-82M + WORLD; see
+docs/show/SINGING_VOICE.md). Binaries: sh show/tools/fetch_audio_assets.sh
 
-    show/build/venv/bin/python pilot_proof/song/huggle_up.py [OUT_DIR] [--vox-only] [--no-vox]
+    show/build/venv/bin/python pilot_proof/song/huggle_up.py [OUT_DIR] [--vox-only] [--no-vox] [--remix]
+        [--vox-gain=0.5] [--levels]
 
-Writes OUT_DIR/huggle_up.wav (master, 48 kHz), huggle_up_inst.wav, huggle_up_vox.wav,
-lyrics.json (every sung syllable with its time), midi/, qa.txt.
+Writes OUT_DIR/huggle_up.wav (master, 48 kHz), bus_*.wav, vox_*.wav (the dry vocal stems),
+vox_plan.json (every breath group the voices sing), vox_levels.json (the vocal against the band per
+section), lyrics.json (every sung syllable with its time), midi/, qa.txt. --remix reuses the band
+(raw_stems.npz); the vocals are cached by content in vox_cache/. --vox-gain=0.5 adds half of the
+performance's level curve (the A/B option; off by default). Measure the lead: pilot_proof/song/vox_check.py.
 """
 import hashlib
 import json
@@ -185,11 +190,13 @@ PHRASES = [
 # The first cast's af_nova, af_sky, am_puck, am_fenrir and am_onyx are named like commercial TTS voices
 # and wait for the owner's decision; their parts are recast (docs/show/SINGING_VOICE.md).
 V_LEAD = [("af_heart", 0, 0.0, None, 1)]
-V_DBL = [("af_heart", 0, 0.0, None, 1)]          # the lead's voice singing it again (TAKE["dbl"] = 1)
-V_GANG = [("af_river", 0, -0.55, None, 3), ("bf_emma", 0, 0.55, None, 4), ("af_jessica", 0, -0.25, None, 5),
-          ("am_eric", -12, 0.3, None, 6), ("am_michael", -12, -0.4, None, 7), ("bm_lewis", -12, 0.45, None, 8)]
+V_DBL = [("af_river", 0, 0.0, None, 1)]          # a second singer on the lead's performance (seed 1), take 1:
+# same decisions, other sizes and timing. Measured against af_heart singing it again: no copied hiss
+# (hiss correlation 0.0 against 0.56), hiss 7.8 dB under the vowels (2.2), 13.9 cents from the lead (median)
+V_GANG = [("bf_isabella", 0, -0.55, None, 3), ("bf_emma", 0, 0.55, None, 4), ("af_jessica", 0, -0.25, None, 5),
+          ("am_eric", -12, 0.3, None, 6), ("am_michael", -12, -0.4, None, 7), ("am_liam", -12, 0.45, None, 8)]
 # the other side: three low voices, an octave under the tune, from screen right (where Hellvile is)
-V_SHADE = [("bm_george", -12, 0.75, None, 9), ("am_adam", -12, 0.55, None, 10), ("bm_daniel", -12, 0.9, None, 11)]
+V_SHADE = [("bm_lewis", -12, 0.75, None, 9), ("am_adam", -12, 0.55, None, 10), ("bm_daniel", -12, 0.9, None, 11)]
 WHO = {LEAD: [("lead", V_LEAD)], DBL: [("lead", V_LEAD), ("dbl", V_DBL)], GANG: [("gang", V_GANG)],
        CHOIR: [("choir", V_GANG + V_DBL)],
        ALLV: [("lead", V_LEAD), ("dbl", V_DBL), ("gang", V_GANG)],
@@ -261,7 +268,7 @@ def write_srt(path):
 # pitch at all, and the second "the" in "and the padlocks" (p248) faded 58 cents flat; sung as "too" and
 # "thuh" both are within 35 cents of the note (docs/show/SINGING_VOICE.md).
 SUNG = {"to": "t|u|", "the": "ð|ʌ|", "The": "ð|ʌ|"}
-TAKE = {"dbl": 1}                 # the double is take 1 of the lead's performance: same decisions, other sizes
+TAKE = {"dbl": 1}                 # the double sings take 1 of the lead's performance: same decisions, other sizes
 VOX_KEY = "sing1"                 # bump to re-render every vocal
 
 
@@ -300,7 +307,7 @@ def render_vocals(n_samples, cache_dir, log=print, gain=0.0, plan_out=None):
     os.makedirs(cache_dir, exist_ok=True)
     vdir = os.path.join(SHOW, "audio", "voice")
     code = hashlib.sha1(b"".join(open(os.path.join(vdir, f), "rb").read() for f in (
-        "perform.py", "sing_render.py", "singer.py", "kokoro_voice.py", "singing_voices.json"))).hexdigest()[:12]
+        "perform.py", "sing_render.py", "singer.py", "kokoro_voice.py"))).hexdigest()[:12]
     kv = None
     stems = {k: np.zeros((n_samples, 2)) for k in ("lead", "dbl", "gang", "choir")}
     plan, t_all, n_new, sung_new = [], time.time(), 0, 0.0
@@ -323,7 +330,8 @@ def render_vocals(n_samples, cache_dir, log=print, gain=0.0, plan_out=None):
             next_start = groups[gi + 1]["t0"] if gi + 1 < len(groups) else None
             perf = perform(notes, bpm=BPM, seed=seed, take=take, prev_end=prev_end, next_start=next_start)
             breath = stem == "lead"
-            key = hashlib.sha1(json.dumps([VOX_KEY, code, stem, voice, octv, seed, take, breath, gain,
+            key = hashlib.sha1(json.dumps([VOX_KEY, code, vox.voice_table()[voice], stem, voice, octv, seed, take,
+                                           breath, gain,
                                            [by_pi[pi] for pi in g["ids"]],
                                            [n.onset + "|" + n.nucleus + "|" + n.coda for n in notes],
                                            None if prev_end is None else round(prev_end, 4),
