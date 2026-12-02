@@ -222,9 +222,9 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
 void actors_clear(void);
 int actor_slot_limit(void);     /* One past the last possibly occupied slot. */
 #if defined(DOOMO_PLATFORM_GBA)
-/* Notify the collision index when a solid changes position or radius outside actor.c. */
+/* Notify the collision index when a solid or shootable body moves or resizes outside actor.c. */
 void actor_solid_bounds_changed(const DoomoActor *a);
-/* Nearby solid slots in allocation order. Pass ACTOR_MAX to include all. */
+/* Nearby solid or shootable slots in allocation order. Pass ACTOR_MAX to include all. */
 int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit);
 #endif
 int  actor_alloc(int effect);                    /* -1 if full */

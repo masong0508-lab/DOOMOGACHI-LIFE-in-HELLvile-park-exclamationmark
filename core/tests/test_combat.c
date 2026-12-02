@@ -443,6 +443,49 @@ TEST(combat_bounded_trace_matches_wide_on_priority_maps)
     }
 }
 
+static int reference_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
+{
+    fix16 dx = x1 - x0, dy = y1 - y0, dist = fx_dist(dx, dy);
+    if (dist < INT2FIX(4)) return 1;
+    return cw_trace_reference(x0, y0, INT2FIX(z0), FIXDIV(dx, dist), FIXDIV(dy, dist),
+                              FIXDIV(INT2FIX(z1 - z0), dist), dist, NULL, NULL, NULL)
+               >= dist - INT2FIX(2);
+}
+
+TEST(combat_sight_wall_samples_match_complete_ray)
+{
+    static const int maps[] = { MAPID_VAPE_CELLAR, MAPID_GRAVEYARD_SHIFT, MAPID_HELLVILE_UNDERBELLY };
+    uint32_t seed = 0xda7a1051u;
+    unsigned m;
+    for (m = 0; m < sizeof(maps) / sizeof(maps[0]); m++) {
+        int i, visible = 0;
+        map_load_def(doomo_maps[maps[m]]);
+        for (i = 0; i < 8192; i++) {
+            fix16 x0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            fix16 x1 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y1 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            int z0 = (int)(trace_test_next(&seed) % 160u) - 16;
+            int z1 = (int)(trace_test_next(&seed) % 160u) - 16;
+            int want;
+            /* Graze a tile edge within a single 16.16 LSB in both directions. */
+            if ((i & 7) == 0) y0 = y1 = (y0 & -INT2FIX(CELLU)) + ((i & 8) ? 1 : -1);
+            if ((i & 7) == 1) x0 = x1 = (x0 & -INT2FIX(CELLU)) + ((i & 8) ? 1 : -1);
+            want = reference_los(x0, y0, z0, x1, y1, z1);
+            visible += want;
+            CHECK_MSG(cw_los(x0, y0, z0, x1, y1, z1) == want, "LOS map %d ray %d", maps[m], i);
+        }
+        CHECK(visible > 0 && visible < 8192);
+    }
+    /* The DDA starts inside a cell without checking its wall, and a hit
+     * within two units of the endpoint still has line of sight. */
+    open_combat_floor();
+    doomo_map.cells[doomo_map.w + 1].wall = 1;
+    CHECK(cw_los(INT2FIX(68), INT2FIX(96), 0, INT2FIX(118), INT2FIX(96), 0));
+    CHECK(cw_los(INT2FIX(59), INT2FIX(96), 0, INT2FIX(65), INT2FIX(96), 0));
+    CHECK(!cw_los(INT2FIX(59), INT2FIX(96), 0, INT2FIX(67), INT2FIX(96), 0));
+}
+
 TEST(combat_trace_reuses_exact_boundary_height)
 {
     fix16 x = INT2FIX(10 * CELLU + CELLU / 2);

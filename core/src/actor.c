@@ -29,7 +29,7 @@ static int16_t  corpse_count;
 static uint16_t actor_end;       /* one past the highest possibly used slot */
 
 #if defined(DOOMO_PLATFORM_GBA)
-/* One bit per solid slot in each of its world-space X and Y stripes.
+/* One bit per solid or shootable body in each of its X and Y stripes.
  * Intersect the candidate sets, then run the exact body and height
  * checks in original slot order. */
 #define SOLID_STRIPES 32
@@ -40,7 +40,7 @@ static uint8_t solid_dirty = 1;
 
 void actor_solid_bounds_changed(const DoomoActor *a)
 {
-    if ((a->flags & (AF_USED | AF_SOLID)) == (AF_USED | AF_SOLID))
+    if ((a->flags & AF_USED) && (a->flags & (AF_SOLID | AF_SHOOTABLE)))
         solid_dirty = 1;
 }
 
@@ -56,7 +56,7 @@ static void solid_rebuild(void)
     memset(solid_bits, 0, sizeof(solid_bits));
     for (i = 0; i < actor_end; i++) {
         const DoomoActor *a = &doomo_actors[i];
-        if ((a->flags & (AF_USED | AF_SOLID)) != (AF_USED | AF_SOLID)) continue;
+        if (!(a->flags & AF_USED) || !(a->flags & (AF_SOLID | AF_SHOOTABLE))) continue;
         solid_bits[0][solid_stripe(FIX2INT(a->x))][i >> 5] |= 1u << (i & 31);
         solid_bits[1][solid_stripe(FIX2INT(a->y))][i >> 5] |= 1u << (i & 31);
         if (a->radius > solid_radius) solid_radius = a->radius;
@@ -392,6 +392,21 @@ fix16 cw_trace(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy, fix16 slope,
 #undef TRACE_NARROW
 #endif
 
+/* Reuse the GBA's existing resident two-square ARM routine for AI
+ * range decisions as well as billboard sorting. No extra IWRAM or
+ * approximation, and keep the unsigned sum (even at INT32_MIN). */
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
+#endif
+static inline uint64_t actor_range_sq(fix16 dx, fix16 dy)
+{
+#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
+    return gba_bb_sq(dx, dy);
+#else
+    return (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
+#endif
+}
+
 /* The supplied distance is the same saturated floor root as fx_dist. */
 static int cw_los_dist(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
                        int z1, fix16 dist)
@@ -405,10 +420,52 @@ static int cw_los_dist(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
     return d >= dist - INT2FIX(2);
 }
 
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* A sample proves occlusion only inside a wall the DDA must enter.
+ * Normalizing the ray truncates each component by less than 1/65536.
+ * Before 6000 units this displaces either coordinate by < 0.1 units.
+ * Rounding the first crossing and every subsequent DDA step advances
+ * an axis by at most 160/65536 units of ray distance. One full world
+ * unit inside both tile edges covers both errors and sample rounding.
+ * The initial tile is special: cw_trace only checks walls on entry. */
+static int sight_sample_wall(fix16 x, fix16 y, unsigned start_x, unsigned start_y)
+{
+    unsigned wx = (unsigned)x >> 16, wy = (unsigned)y >> 16;
+    unsigned cx = wx / CELLU, cy = wy / CELLU;
+    if (cx >= doomo_map.w || cy >= doomo_map.h ||
+        (cx == start_x && cy == start_y)) return 0;
+    if (((wx - 1u) & (CELLU - 1)) >= CELLU - 2 ||
+        ((wy - 1u) & (CELLU - 1)) >= CELLU - 2)
+        return 0;
+    return doomo_map.cells[cy * doomo_map.w + cx].wall;
+}
+
+static int cw_los_squared(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
+                          int z1, uint64_t square)
+{
+    uint32_t range_sq = (uint32_t)(square >> 32);
+    /* Even the three-quarter sample is at least four units from the
+     * target. A wall there precedes the two-unit LOS tolerance. */
+    if (x0 >= 0 && y0 >= 0 && range_sq >= 16u * 16u && range_sq < 6000u * 6000u) {
+        unsigned sx = (unsigned)FIX2INT(x0) / CELLU, sy = (unsigned)FIX2INT(y0) / CELLU;
+        fix16 mx = x0 + (ddx >> 1), my = y0 + (ddy >> 1);
+        fix16 qx = ddx >> 2, qy = ddy >> 2;
+        if (sight_sample_wall(mx, my, sx, sy) ||
+            sight_sample_wall(x0 + qx, y0 + qy, sx, sy) ||
+            sight_sample_wall(mx + qx, my + qy, sx, sy)) return 0;
+    }
+    return cw_los_dist(x0, y0, z0, ddx, ddy, z1, fx_dist_from_sq(square));
+}
+#endif
+
 int cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
 {
     fix16 ddx = x1 - x0, ddy = y1 - y0;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    return cw_los_squared(x0, y0, z0, ddx, ddy, z1, actor_range_sq(ddx, ddy));
+#else
     return cw_los_dist(x0, y0, z0, ddx, ddy, z1, fx_dist(ddx, ddy));
+#endif
 }
 
 /* ---- allocation --------------------------------------------------------------- */
@@ -771,7 +828,7 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
         }
     }
 #if defined(DOOMO_PLATFORM_GBA)
-    if (!solid_dirty && (a->flags & AF_SOLID)) {
+    if (!solid_dirty && (a->flags & (AF_SOLID | AF_SHOOTABLE))) {
         int xfrom = solid_stripe(FIX2INT(a->x)), xto = solid_stripe(FIX2INT(nx));
         int yfrom = solid_stripe(FIX2INT(a->y)), yto = solid_stripe(FIX2INT(ny));
         uint32_t bit = 1u << (idx & 31);
@@ -1048,21 +1105,6 @@ static int range_gt(uint64_t squared, unsigned units)
     return high > limit || (high == limit && (uint32_t)squared >= (units << 17) + 1);
 }
 
-/* Reuse the GBA's existing resident two-square ARM routine for AI
- * range decisions as well as billboard sorting. No extra IWRAM or
- * approximation, and keep the unsigned sum (even at INT32_MIN). */
-#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-extern uint64_t gba_bb_sq(fix16 dx, fix16 dy);
-#endif
-static inline uint64_t actor_range_sq(fix16 dx, fix16 dy)
-{
-#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-    return gba_bb_sq(dx, dy);
-#else
-    return (uint64_t)((int64_t)dx * dx) + (uint64_t)((int64_t)dy * dy);
-#endif
-}
-
 static int can_see_target(int idx)
 {
     DoomoActor *a = &doomo_actors[idx];
@@ -1103,8 +1145,8 @@ static int looks_for_player(int idx)
 #endif
     }
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-    return cw_los_dist(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4,
-                       dx, dy, pz, fx_dist_from_sq(square));
+    return cw_los_squared(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4,
+                       dx, dy, pz, square);
 #else
     return cw_los(a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4, px, py, pz);
 #endif
@@ -1347,9 +1389,9 @@ static void demon_think(int idx)
              * this actor's altitude. A self-target needs the old fresh
              * target query; all other targets retain the same xyz. */
             if (a->target == idx) ai_los[idx] = (uint8_t)can_see_target(idx);
-            else ai_los[idx] = (uint8_t)cw_los_dist(
+            else ai_los[idx] = (uint8_t)cw_los_squared(
                 a->x, a->y, FIX2INT(a->z) + a->height * 3 / 4,
-                dx, dy, tz, fx_dist_from_sq(distance_sq));
+                dx, dy, tz, distance_sq);
 #else
             ai_los[idx] = (uint8_t)can_see_target(idx);
 #endif
@@ -1492,7 +1534,16 @@ static int projectile_hits_actor(int idx, fix16 nx, fix16 ny, int nz)
 {
     DoomoActor *p = &doomo_actors[idx];
     int k;
+#if defined(DOOMO_PLATFORM_GBA)
+    /* Check only nearby bodies, retaining slot order for piercing and
+     * same-tick impacts on overlapping actors. */
+    uint8_t near[ACTOR_MAX];
+    int j, count = actor_solid_candidates(near, nx, ny, p->radius, idx);
+    for (j = 0; j < count; j++) {
+        k = near[j];
+#else
     for (k = 0; k < actor_end; k++) {
+#endif
         DoomoActor *o = &doomo_actors[k];
         fix16 rr, ddx, ddy;
         int oz;
