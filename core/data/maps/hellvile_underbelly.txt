@@ -5,8 +5,8 @@
 #   vape shop's back room behind its own shop front - secret) -> the stairs
 #   down into the Undercity Market (a cavern of stalls with light wells to
 #   the sky, crate steps to a hidden ledge - secret, and switch B) -> the
-#   Pipe Works over a lava canal: two lit, crowned crossings flank the
-#   original one-cell beam to the secret lava island.
+#   Pipe Works over a lava canal: a service bridge leads to the furnace bay,
+#   a second bridge to the piston shaft. A narrow spur reaches the secret island.
 #   -> the Piston Shaft: two lifts in a row climb to the Switch Room
 #   (switch A) and its drop back down -> two switch-locked blast doors ->
 #   the Gate Engine, a hall of gantries, lava gutters and the sealed hell
@@ -42,12 +42,23 @@ cell w floor=COBBLE ceil=sky fh=-12 light=12                   # light wells
 cell c floor=WOOD_WALL ceil=HELL_ROCK fh=-10 ch=8 light=10     # crates (overlay)
 cell l floor=CANDY_STRIPE ceil=sky fh=-6 light=14 flags=secret # hidden ledge in a light well
 cell s floor=COBBLE ceil=HELL_ROCK fh=-12 ch=8 light=12 flags=trigger tag=23 # switch B
-cell g floor=GRATE ceil=RUST_METAL fh=-12 ch=4 light=10
-cell ~ floor=LAVA ceil=RUST_METAL fh=-15 ch=4 light=15 flags=lava
-cell b floor=GRATE ceil=RUST_METAL fh=-12 ch=4 light=12        # catwalks
-cell A floor=GRATE ceil=RUST_METAL fh=-11 ch=4 light=13        # outer bridge ramps
-cell B floor=METAL_FLOOR ceil=RUST_METAL fh=-10 ch=4 light=14  # solid crowned bridge deck
-cell i floor=METAL_FLOOR ceil=RUST_METAL fh=-12 ch=4 light=14 flags=secret # lava island
+cell g floor=METAL_FLOOR ceil=sky fh=-12 light=15              # exposed service banks
+cell ~ floor=LAVA ceil=sky fh=-15 light=15 flags=lava         # furnace trench
+cell b floor=GRATE ceil=sky fh=-12 light=15                   # beam to the island
+cell A floor=PLAYGROUND ceil=sky fh=-11 light=15              # park safety tiles on the bridge ramps
+cell B floor=METAL_FLOOR ceil=sky fh=-10 light=15             # raised steel tread plate
+cell W floor=GRATE ceil=sky fh=-11 light=15                    # east maintenance crossing
+cell U floor=METAL_FLOOR ceil=sky fh=-10 light=15              # crown of the east crossing
+cell i floor=METAL_FLOOR ceil=sky fh=-12 light=15 flags=secret # lava island
+cell + floor=PLAYGROUND ceil=sky fh=-12 light=15              # tiled ends of the service bridge
+cell M floor=METAL_FLOOR ceil=sky fh=-12 light=15             # service aisle to the piston
+cell F wall=BLOOD_BRICK ch=2                                  # low furnace retaining wall
+cell I wall=RUST_METAL ch=7 light=15                          # furnace and gantry piers
+cell L floor=TILE_FLOOR ceil=METAL_FLOOR fh=-12 ch=1 light=15 # service gallery
+cell _ floor=METAL_FLOOR ceil=RUST_METAL fh=-12 ch=4 light=10 # covered south bank
+cell | wall=RUST_METAL fh=-12 ch=-6 light=15                  # side pier of the service bridge
+cell S floor=RUST_METAL ceil=sky fh=-7 light=15               # landing bollards
+cell y floor=METAL_FLOOR ceil=TECH_PANEL fh=-12 ch=1 light=15 # gantry across the south service bay
 cell h floor=GRATE ceil=RUST_METAL fh=-12 ch=14 light=10       # under the drop
 cell P floor=PENTAGRAM_FLOOR ceil=RUST_METAL fh=-12 ch=14 light=14 flags=lift tag=-4 # piston 1
 cell e floor=METAL_FLOOR ceil=RUST_METAL fh=-4 ch=14 light=11
@@ -92,21 +103,21 @@ grid
 ###########################mmmJJmmmmJJmmmmJJmmmmmmmmmmm#
 #TTTTTTTTTTTTTTTTTTTT######RRRRRRRRRRRRRmmRRRRRRRRRRRRR#
 #TnnnnnnnnnnnnnnnnnnT######gggggggggggggggggggggggggggg#
-#TnvvvvvvvvvvvvvvvvnT######gggggggggggggggggggggggggggg#
+#TnvvvvvvvvvvvvvvvvnT######ggggggTggggggggggggggggggggg#
 #TnvvvvvvvvvvvvvvvxnT######gggTgggggTgggggggTgggggggggg#
-#TnnnnnnnnnnnnnnnnxnT######gggggggggggggggggggggggggggg#
-#TnnnnnnnnnnnnnnnnxnT######gggggggggggggggggggggggggggg#
-#TnnnnnnnnnnnnnnnnxnT######~~~~~AA~~~~~~b~~~~~~~AA~~~~~#
-#TnnnnnnnCnnnnnCnnxnT######~~~~~BB~~~~~iii~~~~~~BB~~~~~#
-#TnnnnnnnnnnnnnnnnnnTRRRRRR~~~~~AA~~~~~~~~~~~~~~AA~~~~~#
-#TnnnnnnnnnnnnnnnnnjErrrrrDgggggggggggggggggggggggRRRRR#
-#HHHHHHHnnnnnnnnnnnjErrrrrDggggggggggggggggggggggggPeeR#
-#HqqqqqHnnnnnnnnnnnnTRRRRRRgggTgggggggTgggggTgggggRReeR#
-#HGGGqqHnnnnnnnnnnnnT######ggggggggggggggggggghhggRRROR#
-#HGGGqqHnnnnnCnnnnnnT######ggggggggggggggggggghhggRRffR#
-#HGGGqqHnnnnnnnnnnnnT######################RRRffRRRRffRR
-#HGGGqqHnnnnnCnnnnnnT######################RfffffffffffR
-#HGGGqqHnnnnnnnnnnnnT######################RfffffffffffR
+#TnnnnnnnnnnnnnnnnxnT######gggggggggMMggggggggggggggggg#
+#TnnnnnnnnnnnnnnnnxnT######gggg~~~g~++~~g~~~~~~gggggggg#
+#TnnnnnnnnnnnnnnnnxnT######~~~~~~~~~AA|~b~~~~~~~WW~~~~~#
+#TnnnnnnnCnnnnnCnnxnT######~~~~~~~~~BB~iii~~~~~~UU~~~~~#
+#TnnnnnnnnnnnnnnnnnnTRRRRRR~~~~~~~~~AA~~~~~~~~~~WW~~~~~#
+#TnnnnnnnnnnnnnnnnnjErrrrrDgggg~~~~~++~~~~~~~~~~ggRRRRR#
+#HHHHHHHnnnnnnnnnnnjErrrrrDgggggggggMMMMMMMMMMMMMMMPeeR#
+#HqqqqqHnnnnnnnnnnnnTRRRRRRgggTggggSggSgggggTgggggRReeR#
+#HGGGqqHnnnnnnnnnnnnT######___________IyyyyI__hh__RRROR#
+#HGGGqqHnnnnnCnnnnnnT######___________________hh__RRffR#
+#HGGGqqHnnnnnnnnnnnnT######FFFFFFFFILLIFILLIRRffRRRRffRR
+#HGGGqqHnnnnnCnnnnnnT###############LLLLLLLRfffffffffffR
+#HGGGqqHnnnnnnnnnnnnT###############TFFTFFTRfffffffffffR
 #HqqqqqHnnnnnnnnnnnnT######################NkffffffffffR
 #HHHHHHHnnnnnnnnnnnnT######################RfffffffffffR
 #TnnnnnooonnoooonnnnT######################RfffffffffffR

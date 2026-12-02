@@ -714,6 +714,27 @@ TEST(combat_doors_lifts_secrets_pickups)
     CHECK(doomo_player.hp < 100);
 }
 
+TEST(combat_underbelly_bridge_and_secret_spur)
+{
+    int t;
+    opt_set(OPT_DIFFICULTY, DIFF_PLUSHIE);
+    combat_start_at(MAPID_HELLVILE_UNDERBELLY, CGOAL_EXIT, 36, 25, 1024);
+    for (t = 0; t < 180 && cell_of(doomo_player.y) < 31; t++) {
+        tick(BTN_UP);
+        CHECK(!(map_cell(&doomo_map, cell_of(doomo_player.x), cell_of(doomo_player.y))->flags & CELL_LAVA));
+        CHECK_EQ(doomo_player.crouch, 0);
+    }
+    CHECK_EQ(cell_of(doomo_player.y), 31);
+    for (t = 0; t < 180 && cell_of(doomo_player.y) > 25; t++) tick(BTN_DOWN);
+    CHECK_EQ(cell_of(doomo_player.y), 25);
+
+    combat_start_at(MAPID_HELLVILE_UNDERBELLY, CGOAL_EXIT, 40, 26, 1024);
+    for (t = 0; t < 90 && !doomo_player.armor; t++) tick(BTN_UP);
+    CHECK_EQ(cell_of(doomo_player.y), 28);
+    CHECK_EQ(combat_stats()->secrets, 1);
+    CHECK(doomo_player.armor > 0);
+}
+
 /* Actual cell triggers, the normal secret counter, and real pickups. */
 TEST(combat_bone_wing_encounters_and_relics)
 {

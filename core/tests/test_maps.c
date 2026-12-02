@@ -7,6 +7,7 @@
  * doors open and close, lifts travel and return, events open remote doors.
  * Preview renders of every map land in the test tmp dir. */
 #include "test.h"
+#include "doomo/lv_script.h"
 
 #define CELLW DOOMO_CELL_UNITS
 
@@ -203,37 +204,115 @@ TEST(cloud_nine_causeway_has_a_dry_lower_west_crossing)
     CHECK(def_floor(d, 21, 48) < def_floor(d, 28, 48));
 }
 
-TEST(underbelly_pipe_works_retains_two_dry_raised_crossings)
+/* A boss group opens its exit through a remote event. The live map also
+ * catches a room whose walls allow the player to walk around the door. */
+static void check_boss_exit(int id, int bx, int by, int dx, int dy, int ex, int ey)
 {
-    const DoomoMapDef *d = doomo_maps[MAPID_HELLVILE_UNDERBELLY];
-    const int columns[] = {32, 33, 48, 49};
-    unsigned i;
-    int x, y;
-    for (i = 0; i < sizeof(columns) / sizeof(columns[0]); ++i) {
-        x = columns[i];
-        for (y = 26; y < 30; ++y) {
-            standing_seam(d, x, y, x, y + 1);
-            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
-        }
-        CHECK_EQ(def_floor(d, x, 28) - def_floor(d, x, 26), 2 * DOOMO_HEIGHT_STEP);
+    const DoomoMapDef *d = doomo_maps[id];
+    static uint8_t reach[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+    DoomoMapDef live = *d;
+    int i, bosses = 0;
+    for (i = 0; i < d->thing_count; i++) {
+        const DoomoThing *t = &d->things[i];
+        if (!(t->flags & THF_BOSS)) continue;
+        CHECK(t->type == THING_BRUTE && t->x == bx && t->y == by);
+        CHECK((t->flags & THF_KILL_EVENT) && t->arg == 20);
+        bosses++;
     }
-    CHECK(d->cells[28 * d->w + 40].flags & CELL_SECRET);
-    CHECK_EQ(def_floor(d, 40, 27), -12 * DOOMO_HEIGHT_STEP);
-    CHECK(d->cells[29 * d->w + 40].flags & CELL_LAVA);
+    CHECK_EQ(bosses, 1);
+    CHECK(d->cells[ey * d->w + ex].flags & CELL_EXIT);
+    map_load(id);
+    CHECK_EQ(map_door_bump(&doomo_map, dx, dy, 3), 0);
+    live.cells = doomo_map.cells;
+    bfs(&live, bx, by, 0, reach);
+    CHECK_MSG(!reach[ey * d->w + ex], "%s: player can bypass the boss door", d->name);
+    CHECK(map_event(&doomo_map, 20) > 0);
+    for (i = 0; i < 60; i++) map_tick(&doomo_map);
+    CHECK_EQ(map_door_open(&doomo_map, dx, dy), 256);
+    bfs(&live, bx, by, 0, reach);
+    CHECK_MSG(reach[ey * d->w + ex], "%s: clearing the boss group leaves the exit blocked", d->name);
 }
 
-TEST(buffet_bandstand_keeps_climbable_apron_and_boss_clearance)
+TEST(underbelly_bridges_join_both_banks_and_the_piston_aisle)
+{
+    const DoomoMapDef *d = doomo_maps[MAPID_HELLVILE_UNDERBELLY];
+    const int lanes[] = {36, 37, 48, 49};
+    int i, x, y;
+    for (i = 0; i < 4; i++) {
+        x = lanes[i];
+        for (y = 25; y <= 30; y++) {
+            CHECK(!(d->cells[y * d->w + x].flags & CELL_LAVA));
+            standing_seam(d, x, y, x, y + 1);
+        }
+        CHECK(def_floor(d, x, 28) > def_floor(d, x, 25));
+        CHECK(def_floor(d, x, 28) > def_floor(d, x, 31));
+    }
+    for (y = 27; y <= 29; y++) {
+        CHECK(d->cells[y * d->w + 35].flags & CELL_LAVA);
+        standing_seam(d, 36, y, 37, y);
+    }
+    CHECK(d->cells[28 * d->w + 38].flags & CELL_LAVA); /* opposite the deck's crown */
+    for (x = 37; x < 51; x++) {
+        CHECK(!(d->cells[31 * d->w + x].flags & CELL_LAVA));
+        standing_seam(d, x, 31, x + 1, 31);
+    }
+    CHECK(d->cells[31 * d->w + 51].flags & CELL_LIFT);
+
+    /* The two mouths in the retaining wall rejoin behind the south bank. */
+    for (y = 31; y < 36; y++) {
+        standing_seam(d, 36, y, 36, y + 1);
+        standing_seam(d, 41, y, 41, y + 1);
+    }
+    for (x = 36; x < 41; x++) standing_seam(d, x, 36, x + 1, 36);
+    CHECK(d->cells[36 * d->w + 43].wall); /* keep the switch room behind the pistons */
+
+    standing_seam(d, 40, 26, 40, 27); /* optional spur from the north bank */
+    standing_seam(d, 40, 27, 40, 28);
+    standing_seam(d, 40, 28, 41, 28);
+    CHECK(!(d->cells[27 * d->w + 40].flags & CELL_LAVA));
+    CHECK(d->cells[28 * d->w + 40].flags & CELL_SECRET);
+    CHECK(d->cells[29 * d->w + 40].flags & CELL_LAVA);
+    check_boss_exit(MAPID_HELLVILE_UNDERBELLY, 10, 35, 10, 48, 10, 49);
+}
+
+TEST(buffet_bandstand_has_reversible_risers_and_usable_spotlights)
 {
     const DoomoMapDef *d = doomo_maps[MAPID_BONEYARD_BUFFET];
-    int x, y;
-    for (x = 6; x <= 16; ++x) {
-        for (y = 3; y < 9; ++y)
-            standing_seam(d, x, y, x, y + 1);
-        CHECK_EQ(def_floor(d, x, 6) - def_floor(d, x, 9), 2 * DOOMO_HEIGHT_STEP);
+    const DoomoMapExt *ext = map_ext_of(d);
+    const int aisles[] = {6, 11, 16};
+    LvVm vm;
+    int i, x, y, lamps = 0;
+    CHECK(ext != NULL);
+    standing_seam(d, 10, 10, 10, 9); /* entry from the dining hall */
+    for (x = 6; x < 16; x++) standing_seam(d, x, 9, x + 1, 9);
+    for (i = 0; i < 3; i++) {
+        x = aisles[i];
+        for (y = 9; y > 3; y--) standing_seam(d, x, y, x, y - 1);
+        CHECK(def_floor(d, x, 6) - def_floor(d, x, 9) >= 2 * DOOMO_STEP_UP);
     }
-    CHECK(ceil_open(d, 11, 6) - def_floor(d, 11, 6) >= 96);
-    CHECK_EQ(d->cells[2 * d->w + 4].tag, 20);
-    CHECK(d->cells[2 * d->w + 2].flags & CELL_EXIT);
+    for (x = 6; x < 16; x++) standing_seam(d, x, 5, x + 1, 5); /* across the band */
+    CHECK(ceil_open(d, 10, 5) - def_floor(d, 10, 5) >= 96);
+    for (x = 5; x < 17; x++) standing_seam(d, x, 3, x + 1, 3);
+    for (x = 16; x < 19; x++) standing_seam(d, x, 6, x + 1, 6);
+    standing_seam(d, 19, 6, 19, 5);
+    for (x = 19; x < 24; x++) standing_seam(d, x, 5, x + 1, 5); /* backstage door */
+
+    map_load(MAPID_BONEYARD_BUFFET);
+    CHECK_EQ(map_door_bump(&doomo_map, 21, 5, 0), 1);
+    CHECK_EQ(lv_vm_begin(&vm, &doomo_map, ext, NULL, NULL), LVERR_OK);
+    lv_vm_tick(&vm, 10, 9);
+    for (i = 0; i < d->thing_count; i++) {
+        const DoomoThing *t = &d->things[i];
+        if (t->type != THING_PROP_LAMP || t->arg < 11 || t->arg > 13) continue;
+        CHECK(t->x == 5 + 6 * (t->arg - 11) && t->y == 3);
+        CHECK(map_thing_flags2(ext, i) & THF2_USABLE);
+        lv_vm_event(&vm, LVE_USE, i);
+        lv_vm_tick(&vm, t->x, t->y);
+        lamps |= 1 << (t->arg - 11);
+    }
+    CHECK_EQ(lamps, 7);
+    CHECK_EQ(vm.var[0], 3); /* all three authored spotlight handlers incremented the counter */
+    check_boss_exit(MAPID_BONEYARD_BUFFET, 10, 5, 4, 2, 2, 2);
 }
 
 TEST(bone_arches_keep_standing_clearance_under_a_stepped_crown)

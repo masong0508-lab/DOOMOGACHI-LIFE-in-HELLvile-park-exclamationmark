@@ -1,8 +1,7 @@
 # Boneyard Buffet & Bandstand - Hell Breach 13 (owner: LEVELS-3; plan section 3, HB13).
 # The Walten Files parody: HaHaland's animatronic family restaurant, now a "historic site". Gift shop and lobby
 # -> ball pit and arcade -> dining hall -> kitchen and the walk-in (secret) -> backstage -> the stage: Gravy
-# Train Gary and the Buffet Boys on a stepped wooden bandstand with a carpet apron and wooden canopy.
-# Showtime: each room's lights blaze for a few seconds every 10 s (zone `show`):
+# Train Gary and the Buffet Boys on a wooden thrust stage. Showtime lasts a few seconds every 10 s (zone `show`):
 # the animatronics freeze. Breaker boxes (A) deepen a room's dark; the three stage spotlights (A) keep Gary in it.
 # No decoding anywhere: every tape is a joke. The Party Pal base (LV6) is a BONE_JESTER here; Gary a BRUTE.
 # The thing indices of the usables are in the `on use` lines (index 0 is the start).
@@ -32,25 +31,32 @@ cell v floor=CARPET ceil=TECH_PANEL fh=0 ch=5 light=9
 cell s floor=TILE_FLOOR ceil=WALLPAPER_HEARTS fh=0 ch=12 flags=door
 cell D floor=CARPET ceil=DOOR_CUTE fh=0 ch=12 flags=door
 cell h floor=CARPET ceil=TECH_PANEL fh=3 ch=14 light=9
-cell g floor=WOOD_FLOOR ceil=WOOD_FLOOR fh=6 ch=20 light=12
-cell F floor=CARPET ceil=WOOD_FLOOR fh=7 ch=20 light=13       # stage apron
-cell G floor=WOOD_FLOOR ceil=WOOD_FLOOR fh=8 ch=20 light=14   # raised performance deck
+# The dining-room ramp meets the audience floor at (10,9). The center steps
+# project one cell into the audience. Each rise is 24 units, including at the wings.
+cell u floor=OFFICE_CARPET ceil=RUST_METAL fh=3 ch=24 light=11
+cell n floor=CUBICLE_FABRIC ceil=RUST_METAL fh=6 ch=24 light=14
+cell J like=D fh=6 ch=24   # stage door to the east backstage room
+cell g floor=WOOD_FLOOR ceil=RUST_METAL fh=9 ch=24 light=15
+cell w wall=WOOD_WALL ch=24
+cell c wall=CANDY_STRIPE ch=24
+cell t wall=OFFICE_CARPET ch=24
+cell H like=g ch=22 ceil=WOOD_FLOOR
 cell b floor=WOOD_FLOOR ceil=TECH_PANEL fh=6 ch=18 light=9
 cell e floor=CARPET ceil=TECH_PANEL fh=6 ch=18 light=13
 cell Q floor=CARPET ceil=DOOR_HELL fh=6 ch=18 flags=door tag=20
 cell X floor=CARPET ceil=TECH_PANEL fh=6 ch=18 light=15 flags=exit
 
 grid
-########################################
-#eeeggggggggggggggggg###bbbbbbbbbbbbbbb#
-#eXeQgggggggggggggggg###bbbbbbbbbbbbbbb#
-#eeegFFFFFFFFFFFFFggg###bbbbbbbbbbbbbbb#
-#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
-#ggggFGGGGGGGGGGGFgggD##bbbbbbbbbbbbbbb#
-#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
-#ggggFGGGGGGGGGGGFggg###bbbbbbbbbbbbbbb#
-#ggggFFFFFFFFFFFFFggg###bbbbbbbbbbbbbbb#
-#gggggggggggggggggggg###bbbbbbbbbbbbbbb#
+#wwwwwwwwwwwwwwwwwwww###################
+#eeewwwcctttttttttccw###bbbbbbbbbbbbbbb#
+#eXeQgcggtttttttttccw###bbbbbbbbbbbbbbb#
+wwwwwHHHHHHHHHHHHHHHHw##bbbbbbbbbbbbbbb#
+wwwcggggggggggggggttcw##bbbbbbbbbbbbbbb#
+wwwcggggggggggggggtgnJnnbbbbbbbbbbbbbbb#
+wggggggggggggggggggggw##bbbbbbbbbbbbbbb#
+wnnnnnnnngggggnnnnnnnw##bbbbbbbbbbbbbbb#
+wuuuuuuuunnnnnuuuuuuuw##bbbbbbbbbbbbbbb#
+#uuuuuuuuuuuuuuuuuuuu###bbbbbbbbbbbbbbb#
 ##########h#######################h#####
 ##########h#######################h#####
 ##########h#######################h#####
@@ -77,39 +83,6 @@ grid
 #..............S....................p..#
 #......................................#
 ########################################
-end
-
-floorh
-.
-.66666666666666666666...666666666666666
-.66666666666666666666...666666666666666
-.66667777777777777666...666666666666666
-.66667888888888887666...666666666666666
-.666678888888888876666..666666666666666
-.66667888888888887666...666666666666666
-.66667888888888887666...666666666666666
-.66667777777777777666...666666666666666
-.66666666666666666666...666666666666666
-..........3.......................3
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.CCCCCCCCCCCCCCCCCC
-.CCCCCCCCCCCCCCCCCC
-.CCCCCCCCCCCCCCCCCC00
-.CCCCCCCCCCCCCCCCCC00
-.CCCCCCCCCCCCCCCCCC
-.000000000000000000
 end
 
 # showtime rooms (their light blazes every 10 s for 4 s and the animatronics freeze; dim between shows)
@@ -169,9 +142,9 @@ thing 28 4 BONE_JESTER angle=180
 thing 32 7 IMPLING angle=270
 thing 36 3 HEALTH_BIG
 thing 26 8 AMMO_ROCKETS
-thing 11 6 BRUTE angle=90 tflags=boss,kill_event arg=20
-thing 6 7 BONE_JESTER angle=90 tflags=kill_event arg=20
-thing 16 7 BONE_JESTER angle=90 tflags=kill_event arg=20
+thing 10 5 BRUTE angle=90 tflags=boss,kill_event arg=20
+thing 7 4 BONE_JESTER angle=90 tflags=kill_event arg=20
+thing 14 5 BONE_JESTER angle=90 tflags=kill_event arg=20
 thing 3 8 HEALTH_BIG
 thing 18 8 ARMOR
 thing 8 2 AMMO_SHELLS
