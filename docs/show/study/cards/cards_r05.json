@@ -1,0 +1,1200 @@
+[
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 1,
+  "title": "Yesterday's Dark Red / Marketplace Shanty",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "miniature world",
+   "iyashikei"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hakumei_and_Mikochi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified. The synopsis starts straight in the story; the episode is told as two short chapters."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Hakumei reads in the newspaper that a wish-granting red evening kite was seen in the mountains, so she decides to catch it.",
+    "Mikochi comes along, and the two ride beetles up the slope, so the trip itself is the fun.",
+    "On the way Mikochi tells about a white bird, Kafu, she once fed minestrone every morning, but it stopped coming one day.",
+    "They eat minestrone on the summit, so the story's object (soup) and the story's question (the lost bird) are in the same shot."
+   ],
+   "midpoint_turn": "The chapter ends and a second chapter starts: Mikochi shows the newcomer Hakumei the market and port town Arabi, so the viewer's guide to the world changes from a quest to a tour.",
+   "b_part": [
+    "A bird swoops down and steals their soup, but this is the reveal that Kafu and the red kite are one bird: white in dawn light, red at dusk.",
+    "Mikochi in town is known for her cooking skill, therefore she is greeted by everyone and the audience learns she is the local expert.",
+    "She introduces Hakumei to the master of the cafe-tavern Kobone, so the recurring place and the recurring friend are set up."
+   ],
+   "climax": "The soup-thieving bird turns out to be the lost pet and the wish-granting kite at once, a small gentle reveal with no danger.",
+   "ending": "The newcomer is now introduced to the market and the cafe master; the last image is the shared town, not a cliffhanger (per the synopsis).",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hakumei, a tiny newcomer who builds and repairs things, with Mikochi as the cook who knows the world.",
+   "want": "Hakumei wants to catch the wish-granting red kite; Mikochi wants, without saying so, to know why her pet bird left.",
+   "obstacle": "No real obstacle: distance, a steep climb, and the fact that the two facts about the bird are seen in different light.",
+   "how_the_want_is_shown": "Hakumei acts on a newspaper item; the beetle ride and the picnic soup are the visible actions."
+  },
+  "world_rule_exposition": "Mikochi does the telling, in an anecdote about her pet (a story inside the walk). The town is taught on a walking tour in the second chapter, so the rules of the little world arrive as gossip and shopping, not lectures.",
+  "tone": {
+   "comedy_devices": [
+    "thief steals the picnic",
+    "scale gag (riding beetles)",
+    "gentle misunderstanding between two views of one bird"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Mikochi's story of the white bird that stopped coming.",
+    "payoff": "The soup-snatching bird is the same bird, red at dusk."
+   },
+   {
+    "setup": "The newspaper's wish-granting kite.",
+    "payoff": "The wish is not magic: the pet is found again."
+   },
+   {
+    "setup": "Minestrone as the daily ritual.",
+    "payoff": "The bird recognises and steals it, which proves the bond."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 5,
+   "how_estimated": "From the synopsis: mountain trip, summit picnic, reveal, town tour, cafe. Raw subtitles were not available (the kitsunekko folder holds only a font/attachment archive), so this card stands on the short Wikipedia synopsis plus my interpretation of it; timing is null."
+  },
+  "borrowable": [
+   "Hide the reveal inside a small object: the same creature is described twice in two lights, and the audience puts the two together before the characters do.",
+   "Use a second short chapter in the same episode to change the guide to the world (quest to tour) so exposition rides on a walk.",
+   "Make the recurring ritual food (soup) the thing the payoff steals."
+  ]
+ },
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 2,
+  "title": "The Two Songstresses / The Glass Lamp / A Cup of Coffee",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "miniature world",
+   "tsukumogami"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hakumei_and_Mikochi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified. The episode is three short chapters."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "In town, Mikochi is voted first in a singing contest she did not enter, tied with the professional singer Konju, so a quiet rivalry starts.",
+    "Konju is at first sour about the tie, but next day Mikochi helps her sore throat with a household remedy, therefore the rivalry turns to friendship.",
+    "At the harvest festival the two sing together so well that the tsukumogami (old objects with spirits) dance in the street."
+   ],
+   "midpoint_turn": "Chapter two starts at night: Hakumei and Mikochi fish and get a fright from a glowing ghost fish, so the mood moves from warm festival to a small scare.",
+   "b_part": [
+    "The ghost fish is one of the animal bodies animated by the scientist Sen, who then explains her research, so fright turns into curiosity and a new recurring character.",
+    "Chapter three: Hakumei tries to fix the cafe master's old coffee grinder.",
+    "While Hakumei works, the master tells the grinder's history and her own, so repair becomes a memory story.",
+    "Hakumei fails to fix it, because the grinder (a tsukumogami) has decided it is time to retire."
+   ],
+   "climax": "The failed repair is explained: the tool chose to retire, and the master accepts it. The emotional peak is quiet.",
+   "ending": "A cup of coffee in the cafe after the grinder's retirement (per the chapter title and synopsis).",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Mikochi (chapter one) and Hakumei (chapter three), as a pair who help others.",
+   "want": "Hakumei wants to fix the grinder; Mikochi wants to be a good neighbour to Konju.",
+   "obstacle": "Rival pride; a ghost scare; a machine that does not want to be fixed.",
+   "how_the_want_is_shown": "Mikochi brings a remedy; Hakumei opens the grinder and works at it."
+  },
+  "world_rule_exposition": "Old things can have spirits (tsukumogami) and a scientist can animate carcasses. The rule is shown first as a festival image (objects dancing), then as a scare (glowing fish), then as a sad quiet fact (the grinder retires), so the same rule is met three ways in one episode.",
+  "tone": {
+   "comedy_devices": [
+    "contest that Mikochi won without entering",
+    "fright that is just a lab experiment",
+    "scientist explaining in earnest"
+   ],
+   "dark_or_horror_devices": [
+    "ghost fish in the dark (animated carcass)"
+   ],
+   "shift_technique": "Each chapter flips the same supernatural rule from joyful to spooky to melancholy; the spooky beat is defused by an explanation within the chapter."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Konju's sour reaction to the tie.",
+    "payoff": "Mikochi's remedy and the shared duet."
+   },
+   {
+    "setup": "Hakumei's repair attempt.",
+    "payoff": "The grinder's choice to retire, not a mechanical fault."
+   },
+   {
+    "setup": "The ghost fish scare.",
+    "payoff": "Sen explains it, and she becomes a returning character."
+   }
+  ],
+  "sound_and_music_notes": "Singing is the centre of chapter one (a duet), so music is a plot beat. Not verified beyond the synopsis.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 8,
+   "how_estimated": "From the synopsis: contest, next-day remedy, festival, night fishing, Sen's lab talk, cafe, repair, retirement. Raw subtitles were not available (the kitsunekko folder holds only a font/attachment archive), so this card stands on the short Wikipedia synopsis plus my interpretation of it; timing is null."
+  },
+  "borrowable": [
+   "Run one supernatural rule through three short chapters in three moods (joy, fright, loss) so the rule is taught without a lecture.",
+   "Turn a rivalry into friendship with one small kind act (a household remedy) rather than a fight.",
+   "Let an object's own choice, not a mechanical fault, be the reason a repair fails: a quiet ending with real weight."
+  ]
+ },
+ {
+  "series": "Hakumei and Mikochi",
+  "episode": 3,
+  "title": "Starlit Sky and Ponkan / Work Day",
+  "year": 2018,
+  "genre_tags": [
+   "slice of life",
+   "fantasy",
+   "miniature world",
+   "comedy of errors"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hakumei_and_Mikochi",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "synopsis",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified. Two chapters."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Hakumei tries to make fireworks, but she blows up the house by accident.",
+    "Sen animates carcasses to rebuild the house in her own style, so the home returns but looks odd.",
+    "While it is rebuilt, the two go camping under a ponkan (mandarin) tree, so the story moves outdoors."
+   ],
+   "midpoint_turn": "Under the tree they forget one danger, falling fruit (windfall), so the cosy camp turns into a hazard.",
+   "b_part": [
+    "The windfall hits them, because they did not think of it when they chose the spot.",
+    "Chapter two: Hakumei and Iwashi, a worker, repair a windmill together, so the episode ends on honest work, not on the accident."
+   ],
+   "climax": "The windfall at the camp, the pay-off of the 'not considered' danger (as per the synopsis).",
+   "ending": "The windmill repair as a calm workday close.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hakumei, the handy one whose projects go wrong.",
+   "want": "Hakumei wants to make fireworks, and later to do a good day's repair work.",
+   "obstacle": "Her own inventiveness has no safety check: the house explodes; the camp has a falling-fruit hazard.",
+   "how_the_want_is_shown": "She builds fireworks and then a windmill repair, with tools in hand."
+  },
+  "world_rule_exposition": "No new rule is taught. Sen's carcass-builders (set up in ep 2) are used as a tool to rebuild, so earlier rules are reused for a gag.",
+  "tone": {
+   "comedy_devices": [
+    "accidental explosion",
+    "house rebuilt in the wrong style",
+    "forgot the one obvious hazard"
+   ],
+   "dark_or_horror_devices": [],
+   "shift_technique": null
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Hakumei's firework attempt.",
+    "payoff": "The house is blown up, which causes the camping trip."
+   },
+   {
+    "setup": "Sen's animated carcasses (ep 2).",
+    "payoff": "They are used as builders for the new house."
+   },
+   {
+    "setup": "A cosy campsite under a fruit tree.",
+    "payoff": "Windfall is the danger nobody considered."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": 6,
+   "how_estimated": "From the synopsis: firework, rebuild, camp, windfall, windmill. Raw subtitles were not available (the kitsunekko folder holds only a font/attachment archive), so this card stands on the short Wikipedia synopsis plus my interpretation of it; timing is null."
+  },
+  "borrowable": [
+   "Use one disaster (the explosion) to move the cast to a new location and a new mood for the rest of the chapter.",
+   "Reuse a character or tool set up one episode ago as a punchline in the next.",
+   "End a comedy-of-errors chapter on a plain competent work scene so the show shows its characters have skill."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 1,
+  "title": "Season 1 episode 1 (title not verified)",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "folklore",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hozuki%27s_Coolheadedness",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Hozuki, the stern aide of King Enma, is shown at work in a Hell that runs like an office, so the premise is shown by one workday.",
+    "Enma slacks or fusses, and Hozuki corrects him bluntly, therefore the boss/aide duo is the show's engine.",
+    "A small problem in Hell lands on Hozuki's desk, so he must solve it with cold logic."
+   ],
+   "midpoint_turn": "The problem escalates beyond what the first solution can handle, or a folklore guest arrives (recalled, not verified).",
+   "b_part": [
+    "Hozuki's literal fix makes things worse in a funny way, because the damned and the staff do not behave like numbers.",
+    "A second chapter shows another corner of Hell and another colleague, so the world widens.",
+    "The episode closes on a small calm image tied to the special ending song (the fetched series page says episode 1 has its own ending song about a big goldfish tree)."
+   ],
+   "climax": "Not verified: a deadpan resolution that costs the boss.",
+   "ending": "A quiet, odd image rather than a plot cliff (the special ending song of episode 1 supports this).",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hozuki, a demon ogre and chief aide to King Enma in Japanese Hell.",
+   "want": "To keep Hell running smoothly and fix each problem that arrives.",
+   "obstacle": "Foolish bosses, eccentric colleagues and the chaos of the damned.",
+   "how_the_want_is_shown": "He walks the offices and torture grounds with a trident-like tool and solves things by blunt action."
+  },
+  "world_rule_exposition": "The pilot-style episode explains Hell as a workplace: the boss and the new viewer's stand-in ask, Hozuki answers flatly. No lecture; the rule is the office joke itself.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan straight man (Hozuki) against a dithering boss",
+    "literal Japanese-hell bureaucracy as the joke world",
+    "folklore characters acting like office staff"
+   ],
+   "dark_or_horror_devices": [
+    "torture of the dead as a background fact",
+    "Hozuki's quiet cruelty",
+    "sumi-e style landscapes of hell"
+   ],
+   "shift_technique": "The darkness is stated as routine office business at the same flat volume as the jokes, so the cute/funny frame never has to break."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The boss's laziness (recalled).",
+    "payoff": "Hozuki's blunt correction ends the chapter."
+   },
+   {
+    "setup": "A Hell-office problem placed early.",
+    "payoff": "Solved literally and with side damage."
+   }
+  ],
+  "sound_and_music_notes": "The fetched series page says episode 1 uses a different ending song (a choir piece about a large goldfish tree) than the rest of the season.",
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "CONFIDENCE IS LOW. The Wikipedia episode list could not be fetched (HTTP 429 after repeated tries) and the kitsunekko folder holds only a season 2 file. The only fetched source is the series page (premise, 13 episodes, a special ending song for episode 1). The beats below are from memory of the show's format and may be wrong in detail; timing is null."
+  },
+  "borrowable": [
+   "Teach a horror-comedy world by one working day of a bureaucrat, so the premise is staged, not told.",
+   "Keep the straight man at one flat volume whether the news is a joke or a torture, so the tone shift never needs a cue.",
+   "Give the first episode its own ending song to mark it as the pilot and to promise a different mood from the rest."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 2,
+  "title": "Season 1 episode 2 (title not verified)",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "folklore",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hozuki%27s_Coolheadedness",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Hozuki's duties bring a folklore guest or hire into Hell (recalled: fairy-tale heroes with animal companions appear in the early run), so a bright outsider meets a grim place.",
+    "The guest sees Hell as a tourist, and Hozuki as a guide, so exposition is by tour.",
+    "A rule of Hell is bent by the guest, so Hozuki must respond."
+   ],
+   "midpoint_turn": "A second chapter starts with a different problem and cast (the show is a set of independent gag chapters).",
+   "b_part": [
+    "Hozuki handles it by an extreme but logical measure.",
+    "Side characters (demons, the damned) add running gags.",
+    "The chapter ends on a deadpan reversal."
+   ],
+   "climax": "Not verified.",
+   "ending": "Not verified; the show's habit is a flat button line.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hozuki again; the folklore guest is the foil.",
+   "want": "Keep order in Hell while a bright outsider disrupts it.",
+   "obstacle": "The guest's cheer and the staff's slackness.",
+   "how_the_want_is_shown": "Hozuki steps in physically to fix or punish."
+  },
+  "world_rule_exposition": "Tour-guide device: a visitor asks, Hozuki shows the answer by pointing at a torture site or an office, so the rule is learned by looking.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan straight man (Hozuki) against a dithering boss",
+    "literal Japanese-hell bureaucracy as the joke world",
+    "folklore characters acting like office staff"
+   ],
+   "dark_or_horror_devices": [
+    "torture of the dead as a background fact",
+    "Hozuki's quiet cruelty",
+    "sumi-e style landscapes of hell"
+   ],
+   "shift_technique": "The darkness is stated as routine office business at the same flat volume as the jokes, so the cute/funny frame never has to break."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A cheerful outsider's naive request.",
+    "payoff": "Hell answers it literally."
+   },
+   {
+    "setup": "A running gag established in ep 1 (recalled).",
+    "payoff": "Repeated with a twist."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "CONFIDENCE IS LOW. The Wikipedia episode list could not be fetched (HTTP 429 after repeated tries) and the kitsunekko folder holds only a season 2 file. The only fetched source is the series page (premise, 13 episodes, a special ending song for episode 1). The beats below are from memory of the show's format and may be wrong in detail; timing is null."
+  },
+  "borrowable": [
+   "Bring a bright outsider into the dark world as the exposition vehicle: the guide answers flatly and the tour is the lesson.",
+   "Split the episode into independent short chapters that each end on a flat button line.",
+   "Let the cute guest be treated by the horror world with the same office courtesy as anyone else."
+  ]
+ },
+ {
+  "series": "Hozuki's Coolheadedness (Hozuki no Reitetsu)",
+  "episode": 3,
+  "title": "Season 1 episode 3 (title not verified)",
+  "year": 2014,
+  "genre_tags": [
+   "dark comedy",
+   "workplace comedy",
+   "folklore",
+   "supernatural"
+  ],
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hozuki%27s_Coolheadedness",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": null,
+    "what_it_does": "Not verified."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Another Hell-department problem is raised (recalled format: a staffing, pest or event issue).",
+    "Hozuki investigates by visiting the department, so the audience meets a new corner of Hell.",
+    "The department head's eccentric habit is the obstacle."
+   ],
+   "midpoint_turn": "The second chapter shifts to a different character or location.",
+   "b_part": [
+    "A running gag from earlier returns with a new twist.",
+    "Hozuki's deadpan verdict resolves the case.",
+    "A small cruelty is shown as normal."
+   ],
+   "climax": "Not verified.",
+   "ending": "Not verified.",
+   "c_part": null,
+   "next_hook": null
+  },
+  "protagonist": {
+   "who": "Hozuki.",
+   "want": "Resolve the department's problem efficiently.",
+   "obstacle": "Eccentric colleagues and the logic of Hell.",
+   "how_the_want_is_shown": "Walking inspection followed by a blunt decision."
+  },
+  "world_rule_exposition": "Each chapter visits a new department of Hell, so the world is built room by room, with the boss or a colleague naming the department's rule in one line.",
+  "tone": {
+   "comedy_devices": [
+    "deadpan straight man (Hozuki) against a dithering boss",
+    "literal Japanese-hell bureaucracy as the joke world",
+    "folklore characters acting like office staff"
+   ],
+   "dark_or_horror_devices": [
+    "torture of the dead as a background fact",
+    "Hozuki's quiet cruelty",
+    "sumi-e style landscapes of hell"
+   ],
+   "shift_technique": "The darkness is stated as routine office business at the same flat volume as the jokes, so the cute/funny frame never has to break."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "A department's odd habit.",
+    "payoff": "It is the cause of the day's problem."
+   },
+   {
+    "setup": "A gag from the first two episodes (recalled).",
+    "payoff": "Returns with a twist."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "CONFIDENCE IS LOW. The Wikipedia episode list could not be fetched (HTTP 429 after repeated tries) and the kitsunekko folder holds only a season 2 file. The only fetched source is the series page (premise, 13 episodes, a special ending song for episode 1). The beats below are from memory of the show's format and may be wrong in detail; timing is null."
+  },
+  "borrowable": [
+   "Build the world room by room: one department per chapter, one rule named in one line.",
+   "Return a gag from two episodes ago with a twist, so the audience feels a recurring show.",
+   "Keep Hozuki-style flatness as the tone anchor; cruelty and jokes share one voice."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 1,
+  "title": "Ryomen Sukuna",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "supernatural action",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FJujutsu+Kaisen%2F",
+    "kind": "synopsis"
+   }
+  ],
+  "confidence": "memory",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": null,
+    "length_s": null,
+    "what_it_does": "Not verified. From memory the episode begins on the hero's school life and a fast, athletic joke before the supernatural starts."
+   },
+   "op_position": "unknown",
+   "a_part": [
+    "Itadori, a strong boy who skips sports clubs for the occult club to be near his dying grandfather, is shown as kind and physically absurd, so the audience likes him first.",
+    "The grandfather's last request sets his values, therefore the hero has an inherited reason to help people.",
+    "Club seniors bring a sealed cursed object (a finger) to school, and the seal is broken, so curses are let in.",
+    "A curse attacks the school at night, so a fantasy world is revealed as a lethal one."
+   ],
+   "midpoint_turn": "A sorcerer student, Fushiguro, arrives to recover the object and explains that it draws curses, so the rule of the world is stated in the middle of a threat.",
+   "b_part": [
+    "Fushiguro is hurt and cornered, so Itadori acts.",
+    "Itadori eats the finger to gain power and save him, because it is the only way to survive.",
+    "He is possessed by the king of curses, but the personality that fights is his own as much as the curse's, so a split is shown.",
+    "Gojo arrives (from memory) and sentences him."
+   ],
+   "climax": "Itadori swallows the cursed finger and the curse takes over his body for the fight.",
+   "ending": "Not verified: Gojo's introduction and the death sentence (continued at the start of episode 2, which the subtitles confirm).",
+   "c_part": null,
+   "next_hook": "The hero is to be executed under the rules of the world (confirmed by episode 2's opening)."
+  },
+  "protagonist": {
+   "who": "Itadori Yuuji, a kind boy with unnatural strength.",
+   "want": "To save his club mates and Fushiguro (from memory).",
+   "obstacle": "A curse that outclasses him and a seal broken by his seniors.",
+   "how_the_want_is_shown": "He runs towards danger and eats the finger."
+  },
+  "world_rule_exposition": "Fushiguro, the knowledgeable student, tells the rules while a curse closes in: information under pressure (recalled).",
+  "tone": {
+   "comedy_devices": [
+    "Gojo's casual rudeness in a grim situation",
+    "running food gag (a regional sweet)",
+    "insult banter between the first-years",
+    "mock-serious announcer cuts"
+   ],
+   "dark_or_horror_devices": [
+    "a death sentence as the opening condition",
+    "casual statement of how bodies are found",
+    "cursed objects and curses that take hostages"
+   ],
+   "shift_technique": "A joker adult states the grim fact in a light voice, then the next shot plays it straight; the funny line comes right before or after the dark one, not instead of it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The sealed finger as an object in a school club room.",
+    "payoff": "It is eaten and makes him the vessel."
+   },
+   {
+    "setup": "The grandfather's last request.",
+    "payoff": "It is later attacked and re-owned by the hero (episode 2)."
+   }
+  ],
+  "sound_and_music_notes": null,
+  "timing": {
+   "first_dialogue_s": null,
+   "song_gaps": [],
+   "last_dialogue_s": null,
+   "n_lines": null,
+   "lines_per_min": null,
+   "longest_silence_s": null,
+   "scene_count_est": null,
+   "how_estimated": "No subtitle file for episode 1 exists in the kitsunekko folder and the Wikipedia API gave HTTP 429 for the episode list, so this card is from memory and is low confidence; timing is null."
+  },
+  "borrowable": [
+   "Open on a cheerful, physical comedy portrait of the hero, then break the world open at an object the hero's friends bring in.",
+   "Let the hero's one decision (eating the finger) be the climax and the sentence the hook.",
+   "Teach the world's rule during an attack, in the words of the person who most needs the hero to understand."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 2,
+  "title": "For Myself",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "supernatural action",
+   "school"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FJujutsu+Kaisen%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 344,
+    "what_it_does": "A long continuation of the last cliffhanger: Gojo arrives, learns the hero ate the finger, tests whether the hero can control Sukuna, then offers a deal (execution later, after finding all the fingers). It answers 'does he die?' and sets the whole premise before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The hero shows he can return from the curse in ten seconds, so Gojo now sees a usable vessel.",
+    "Gojo states the rule and the sentence, but he has bargained a delay, therefore the hero now holds a choice (die now, or collect all the fingers and die after).",
+    "A hospital scene shows what the curse did to a senior, so the hero's guilt gives the choice a face.",
+    "The funeral of the grandfather is mentioned and Gojo says it plainly: choose your hell, so the choice is made real.",
+    "The hero eats a second finger as a trial, and it is both gross and funny, so the audience learns he can take it."
+   ],
+   "midpoint_turn": "The hero decides not out of love of the job but because he cannot not act: he will eat every part of Sukuna. Gojo invites him to Tokyo and the school (this follows the title card at about 7:18).",
+   "b_part": [
+    "At the school Sukuna pops out of the hero's cheek to taunt Gojo, so exposition about Sukuna is given by the villain himself.",
+    "The principal tests the hero with cursed-corpse dolls and asks why he fights, so the hero's reason is attacked.",
+    "The principal calls the reason 'someone else's' wish, so the hero must find his own.",
+    "The hero's answer is that this is something only he can do and that he does not want to regret his life, so he passes.",
+    "Gojo explains why he is needed as a radar for the fingers and puts his room next to Fushiguro's, so the team forms."
+   ],
+   "climax": "The hero's answer to the principal under attack by the dolls: his own reason replaces the inherited one.",
+   "ending": "A tag gag: a girl on a train, far in the countryside, says she will soon say goodbye to the village and dreams of being scouted in Tokyo, so the third first-year is introduced as a joke.",
+   "c_part": null,
+   "next_hook": "Episode 3's title card and the promise of the third first-year, the girl on the train."
+  },
+  "protagonist": {
+   "who": "Itadori Yuuji, now a vessel with a death sentence.",
+   "want": "To keep others from dying because of the curse he carries, in his own name.",
+   "obstacle": "He has only borrowed motives (his grandfather's wish); the principal exposes it.",
+   "how_the_want_is_shown": "He chooses to eat the finger on camera, then takes the interview test and argues for himself under attack."
+  },
+  "world_rule_exposition": "Gojo explains in a light voice while joking and eating a regional sweet (twenty fingers, six held, cannot be destroyed). The villain Sukuna explains himself by popping out and bragging. The school is explained on a walk. The principal teaches by attacking, so every rule lesson sits on an action.",
+  "tone": {
+   "comedy_devices": [
+    "Gojo's casual rudeness in a grim situation",
+    "running food gag (a regional sweet)",
+    "insult banter between the first-years",
+    "mock-serious announcer cuts"
+   ],
+   "dark_or_horror_devices": [
+    "a death sentence as the opening condition",
+    "casual statement of how bodies are found",
+    "cursed objects and curses that take hostages"
+   ],
+   "shift_technique": "A joker adult states the grim fact in a light voice, then the next shot plays it straight; the funny line comes right before or after the dark one, not instead of it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Gojo gives a boxed regional sweet to Fushiguro and says he will eat it on the train.",
+    "payoff": "He then shows off in the fight while describing the sweet, and the box is a running gag through the avant."
+   },
+   {
+    "setup": "The hero is told to return to himself in ten seconds.",
+    "payoff": "He does, and the count-down becomes the proof of his talent."
+   },
+   {
+    "setup": "The grandfather's last wish carries the hero.",
+    "payoff": "The principal calls it someone else's wish and the hero finds his own reason."
+   },
+   {
+    "setup": "Gojo mentions the third first-year.",
+    "payoff": "A tag with the girl on the train, and the next episode's title."
+   },
+   {
+    "setup": "The principal's dolls look like toys (a gag).",
+    "payoff": "They are cursed corpses that attack."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show the title card after the song (about 438 s) and the ending song at about 1334 s lasting about 98 s. Audio detail is not in the sources.",
+  "timing": {
+   "first_dialogue_s": 1.7,
+   "song_gaps": [
+    {
+     "start_s": 344.1,
+     "length_s": 90.9
+    },
+    {
+     "start_s": 1333.8,
+     "length_s": 98.2
+    }
+   ],
+   "last_dialogue_s": 1332.0,
+   "n_lines": 362,
+   "lines_per_min": 17.5,
+   "longest_silence_s": 21.1,
+   "scene_count_est": 12,
+   "how_estimated": "Counted by location and time changes in the line list: confrontation, Gojo's offer, hospital, funeral talk, finger trial, travel, school grounds, principal interview, dorm, hero and Fushiguro corridor, train tag; the last two ripped lines (next episode title and a ripper credit) are excluded."
+  },
+  "borrowable": [
+   "Open with a long avant (almost six minutes) that finishes the previous cliffhanger and sets the premise before the title, then run the opening song only after the audience knows what the show is.",
+   "Let the villain deliver his own exposition in the hero's own face, so the lore comes with a threat and a gag.",
+   "Test the hero by attack and by argument at the same time; the speech is the climax and the action is its cover.",
+   "End on a comic tag that introduces next episode's character from a distance."
+  ]
+ },
+ {
+  "series": "Jujutsu Kaisen",
+  "episode": 3,
+  "title": "Girl of Steel",
+  "year": 2020,
+  "genre_tags": [
+   "dark fantasy",
+   "shonen",
+   "supernatural action",
+   "school",
+   "buddy comedy"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FJujutsu+Kaisen%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 24,
+  "structure": {
+   "avant": {
+    "present": true,
+    "length_s": 190,
+    "what_it_does": "A short bridge: it replays the last dorm scene of the last episode, goes to Tokyo, then cuts in parallel to the new girl arriving in the city; the third first-year meets the group through a street prank by Gojo before the title."
+   },
+   "op_position": "after_avant",
+   "a_part": [
+    "The girl, Nobara, arrives in Tokyo thrilled, so her want (the city) is shown in her first beat.",
+    "Gojo stages a meeting in Harajuku, so the crew first sees her as a stranger being pestered and not as a sorcerer.",
+    "At the title, the three first-years trade insults, so the banter shows the group dynamic.",
+    "Gojo promises a Tokyo tour and takes them to a haunted building near a cemetery, so the tour gag turns into a mission."
+   ],
+   "midpoint_turn": "Gojo reveals the hero has swallowed Sukuna and says the two should clear the building together as a field test; the city gag becomes a trial (about 6:50).",
+   "b_part": [
+    "Nobara and Itadori split floors, because she wants to finish fast and eat sushi.",
+    "Her curse fight shows her technique (hammer and nails), so her skill is shown by action.",
+    "A curse takes a child hostage and the curse is clever, so she must decide between risk to the child and the win.",
+    "Itadori arrives, hands over the curse's severed arm, and she finishes it with her resonance technique.",
+    "She tells him why she came: she hates the countryside, wants to live in Tokyo, and will risk her life for it, so the group bond forms."
+   ],
+   "climax": "The hostage fight: the clever curse holds a child and she hesitates, then uses the severed arm for the resonance technique.",
+   "ending": "The sushi plan is made and a coin-locker errand gag shows the group's bickering warmth; the final image is Fushiguro pouting that he did not get to join in.",
+   "c_part": "After the ending song, a comic omake (a short stroll scene, about 66 s) of the group arguing over revolving sushi.",
+   "next_hook": "Just before the ending song, a log in July 2018: a curse womb is seen above a juvenile detention centre; three first-years were sent and one died; the next title reads 'Curse Womb Must Die'."
+  },
+  "protagonist": {
+   "who": "Kugisaki Nobara (with Itadori as her partner).",
+   "want": "To live in Tokyo and be true to herself.",
+   "obstacle": "A clever hostage-taking curse and her own team's teasing.",
+   "how_the_want_is_shown": "She arrives with a heartbeat of joy, makes a sharp comment about the countryside, and later hammers a curse and risks death for 'living in Tokyo'."
+  },
+  "world_rule_exposition": "Gojo gives the rule in a cheerful voice: curses are born from fear, so they cluster near cemeteries and empty buildings and grow with the crowd. The rule is then said a second time inside the fight, so the audience recalls it at the point it matters; a failed hostage rescue then teaches 'level means cunning, not just power'.",
+  "tone": {
+   "comedy_devices": [
+    "Gojo's casual rudeness in a grim situation",
+    "running food gag (a regional sweet)",
+    "insult banter between the first-years",
+    "mock-serious announcer cuts"
+   ],
+   "dark_or_horror_devices": [
+    "a death sentence as the opening condition",
+    "casual statement of how bodies are found",
+    "cursed objects and curses that take hostages"
+   ],
+   "shift_technique": "A joker adult states the grim fact in a light voice, then the next shot plays it straight; the funny line comes right before or after the dark one, not instead of it."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Gojo ordered a custom uniform with a hood; the hero did not ask for it.",
+    "payoff": "A gag that shows Gojo's habit of orchestrating."
+   },
+   {
+    "setup": "Gojo warns the hero not to let Sukuna out because he would drag bystanders in.",
+    "payoff": "The hero keeps his promise in the hostage fight and uses the severed arm instead."
+   },
+   {
+    "setup": "Nobara's quiet mention of a childhood friend, a girl named Saori-chan.",
+    "payoff": "A flashback bridge shows why she came to Tokyo and a later line promises to meet her."
+   },
+   {
+    "setup": "Nobara says she hates high-and-mighty men.",
+    "payoff": "Fushiguro is the target of her insults and ends the episode pouting."
+   },
+   {
+    "setup": "A promise of sushi in Ginza.",
+    "payoff": "A post-song omake argues over revolving sushi."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show a sound-effect-like caption of staring at about 282 s just before the title card, and the title at 286 s; the ending song at about 1275 s lasts about 90 s and the omake comes after it. Audio detail is not in the sources.",
+  "timing": {
+   "first_dialogue_s": 0.6,
+   "song_gaps": [
+    {
+     "start_s": 190.8,
+     "length_s": 91.5
+    },
+    {
+     "start_s": 1275.0,
+     "length_s": 90.0
+    }
+   ],
+   "last_dialogue_s": 1421.0,
+   "n_lines": 351,
+   "lines_per_min": 16.9,
+   "longest_silence_s": 21.6,
+   "scene_count_est": 14,
+   "how_estimated": "Counted by location and mood changes in the line list: dorm, station, Harajuku, Tokyo tour, building briefing, split, floor fight, hostage fight, flashback bridge, bridge talk, locker gag, hook, omake; the next-episode title and ripper credit are excluded."
+  },
+  "borrowable": [
+   "Introduce the new character in a short pre-title scene as a joke staged by an adult, so the audience meets her before the show names her.",
+   "Say the world's key rule twice, once as a briefing and once inside the fight when it bites, so the lesson is remembered.",
+   "End the story with a warm bicker, then put the cliffhanger (a one-line log) right before the ending song and a comic omake after it.",
+   "Let the heroine's reason be small and selfish (living in the city), so the audience reads her as human, not a mouthpiece."
+  ]
+ },
+ {
+  "series": "Magical Circle Guru Guru (1994)",
+  "episode": 1,
+  "title": "The Journey Begins! Nike and Kukuri's Big Adventure!",
+  "year": 1994,
+  "genre_tags": [
+   "fantasy comedy",
+   "RPG parody",
+   "shonen",
+   "gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMahoujin+Guru+Guru%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 17,
+    "what_it_does": "The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue comes after the opening song (about 86 s); nothing before the song carries story in the subtitle file."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A narrator tells the legend of the mystical beast, the old witch tells the evil Giri story to village kids, and they mock her, so the audience gets the setting in a joke.",
+    "A royal notice calls for heroes, so the village father Bado seizes it and the hero-to-be hides.",
+    "The father reveals he has trained Nike for thirteen years to be a hero, and Nike refuses (he wants a carefree life), so the want is stated against the plot.",
+    "His parents drug him with a dart and trick him with a lunch shaped like a map, with game captions announced each time he eats the wrong thing, so he gives in."
+   ],
+   "midpoint_turn": "He agrees, leaves home, the father's helmet gift turns into a cracked-helmet gag and falls through, and a village child warns that a monster comes out of the witch's house, so his road leads to a haunted place (about 11 min).",
+   "b_part": [
+    "At the witch's house the door seals and the witch says heroes cannot flee, so the trap closes.",
+    "The witch tells of the secret magic, Guru Guru, and a flashback shows a dying survivor giving her a child twelve years ago, so the heroine's origin is told in a short flashback.",
+    "The girl Kukuri is brought out and Nike is relieved she is not a monster, but she refuses the proper staff because it is not cute, so she is stubborn and funny.",
+    "Kukuri demonstrates a fire circle and draws the symbol wrong, so a monster is summoned in the room."
+   ],
+   "climax": "The failed spell: the wrong symbol summons a monster, and the witch reveals the real horror of the magic, that failure draws on unknown energy.",
+   "ending": "The pair leave the village; the narrator asks whether these two can really beat Giri, with Nike thinking he will have trouble with this girl.",
+   "c_part": "After the ending song (about 18 s): they arrive at the castle full of strong men; Nike says again he does not want to be hero; the 'next time' card.",
+   "next_hook": "A castle battle to choose the new hero, announced by the next-time card."
+  },
+  "protagonist": {
+   "who": "Nike, a farm boy raised from birth to be the hero (plus Kukuri, the girl who casts magic).",
+   "want": "A carefree life with no heroism.",
+   "obstacle": "His parents, his village and a royal call; the witch who will not let him leave.",
+   "how_the_want_is_shown": "He hides, refuses out loud, and has to be tricked and drugged; after that he walks to the witch's house with a sulk."
+  },
+  "world_rule_exposition": "A narrator and a witch deliver the lore over flashbacks, but each lecture is interrupted by a gag (the kids mock her, the father's training montage, a taboo word the child misunderstood). The key magic rule (draw a symbol, and a wrong drawing summons a monster) is taught by a live demonstration that fails.",
+  "tone": {
+   "comedy_devices": [
+    "RPG parody: status captions announced by a narrator (hero is poisoned, confused)",
+    "parents who train the hero like a school subject",
+    "spell failures with a drawing-mistake explanation",
+    "straight-faced deadpan advice from adults who are irresponsible"
+   ],
+   "dark_or_horror_devices": [
+    "the witch's house as a 'monster house'",
+    "failed magic that summons horrible creatures"
+   ],
+   "shift_technique": "No real shift: the fear is a cartoon set-up for a joke (a monster is a girl, the horror is a bad drawing), so the dark beat is resolved in the same scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Nike's whole life was training to be a hero (told as a quick flashback).",
+    "payoff": "His parents use the training skills as traps to force him out."
+   },
+   {
+    "setup": "A village child mentions a monster leaving the witch's house.",
+    "payoff": "The monster is Kukuri's failed spell, and the witch confirms it happened the day before."
+   },
+   {
+    "setup": "Kukuri rejects the powerful staff as not cute.",
+    "payoff": "They take both staffs; it shows her as stubborn while the usable one is a worse one."
+   },
+   {
+    "setup": "The father tries to give a helmet that is cracked.",
+    "payoff": "Nike says it is better like that; a gag that closes the family scene."
+   },
+   {
+    "setup": "A fake story is told in the first minute.",
+    "payoff": "It turns out to be a true record of the world, so the witch is right."
+   }
+  ],
+  "sound_and_music_notes": "The subtitles show the opening karaoke from about 17 s to about 86 s and the ending karaoke from about 1255 s to about 1338 s; there is a short post-ending scene and a next-episode card at the end. Further audio detail is not in the sources.",
+  "timing": {
+   "first_dialogue_s": 86.3,
+   "song_gaps": [
+    {
+     "start_s": 17.0,
+     "length_s": 69.3
+    },
+    {
+     "start_s": 1255.1,
+     "length_s": 95.3
+    }
+   ],
+   "last_dialogue_s": 1375.6,
+   "n_lines": 370,
+   "lines_per_min": 18.6,
+   "longest_silence_s": 25.7,
+   "scene_count_est": 13,
+   "how_estimated": "Counted by location and time changes in the line list: legend telling, notice, home, training flashback, dart, lunch, helmet, road, witch's house, flashback, staff argument, spell, farewell, castle tag."
+  },
+  "borrowable": [
+   "Put the hero's refusal in the first act as a want that runs against the plot, and have the family force him with games, not threats.",
+   "Teach the magic rule by a failed demonstration so the audience learns the risk by watching it happen.",
+   "Use game-interface captions read aloud by a narrator as a recurring joke that also tells the audience what just happened."
+  ]
+ },
+ {
+  "series": "Magical Circle Guru Guru (1994)",
+  "episode": 2,
+  "title": "Who's the New Hero? The Kodai Castle Battle!",
+  "year": 1994,
+  "genre_tags": [
+   "fantasy comedy",
+   "RPG parody",
+   "shonen",
+   "gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMahoujin+Guru+Guru%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 17,
+    "what_it_does": "The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue starts after the opening song (about 89 s), with a short recap narration of the legend."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "At the huge castle Kukuri draws graffiti on the walls as a 'souvenir', so guards scold the pair and the world's etiquette is set up.",
+    "Other warriors have come for the hero position, so Nike is one of many and a rival, Gail, mocks him.",
+    "The King addresses the hall and explains the stakes (the balance between worlds), while Kukuri disrupts the speech, so exposition is interrupted by a gag.",
+    "A brawl breaks out and Nike beats Gail by accident, so he becomes a candidate."
+   ],
+   "midpoint_turn": "The King demands proof: a test with a magic item that makes a sword appear for the true hero; this is the real turn from fight to trial (around 8 min).",
+   "b_part": [
+    "Gail tries first and draws only a joke object (the 'ken' of rock-paper-scissors), so the rival is shamed.",
+    "Nike tries and a real sword appears, so the villagers cheer and he dances in disbelief.",
+    "A court advisor notes an unknown power inside the boy and decides on him, so the King names him hero and gives money in an oversized chest.",
+    "In the castle town Kukuri vanishes, sells their loot and buys cheap clothes, while Nike buys a sword, so the pair's habits are shown in shopping."
+   ],
+   "climax": "The sword test, where the hero is named in front of all the rivals.",
+   "ending": "A letter to the witch at the inn: we leave tomorrow, and everything has been peaceful since Kukuri left the village.",
+   "c_part": "After the ending song: at the base of Mount Saw a first monster appears, with the next-time card ('first battle with a strong monster').",
+   "next_hook": "Their first real battle, announced by the title card."
+  },
+  "protagonist": {
+   "who": "Nike.",
+   "want": "He still does not want to be the hero but must prove it (and wants to be correct about what is real).",
+   "obstacle": "A hall of professional warriors, a rival, a King's test, and Kukuri's behaviour.",
+   "how_the_want_is_shown": "He keeps trying to get out of it and is pushed on stage by Kukuri and the crowd; he draws the sword and then dances."
+  },
+  "world_rule_exposition": "The King's speech gives the quest and the world balance, but each paragraph is interrupted by Kukuri's gag. Money, shops and equipment are taught by the pair's mistakes in town (they do not know what money is).",
+  "tone": {
+   "comedy_devices": [
+    "RPG parody: status captions announced by a narrator (hero is poisoned, confused)",
+    "parents who train the hero like a school subject",
+    "spell failures with a drawing-mistake explanation",
+    "straight-faced deadpan advice from adults who are irresponsible"
+   ],
+   "dark_or_horror_devices": [
+    "the witch's house as a 'monster house'",
+    "failed magic that summons horrible creatures"
+   ],
+   "shift_technique": "No real shift: the fear is a cartoon set-up for a joke (a monster is a girl, the horror is a bad drawing), so the dark beat is resolved in the same scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "Kukuri draws graffiti on the castle wall.",
+    "payoff": "She is repeatedly scolded, and the drawing habit returns as a magic habit."
+   },
+   {
+    "setup": "A rival warrior mocks Nike and boasts.",
+    "payoff": "He is humbled at the sword test with a joke item."
+   },
+   {
+    "setup": "The King offers a small sum.",
+    "payoff": "It arrives in an oversized chest, and the shopping scene spends it."
+   },
+   {
+    "setup": "They have never used money.",
+    "payoff": "The shop scenes show them buying the wrong things."
+   },
+   {
+    "setup": "The witch told them to take care.",
+    "payoff": "A letter to the witch closes the town section."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening karaoke from about 17 s and the ending karaoke from about 1247 s to about 1338 s; the next-time card is at the end. No other audio detail in the sources.",
+  "timing": {
+   "first_dialogue_s": 88.6,
+   "song_gaps": [
+    {
+     "start_s": 17.0,
+     "length_s": 71.6
+    },
+    {
+     "start_s": 1246.5,
+     "length_s": 101.8
+    }
+   ],
+   "last_dialogue_s": 1372.1,
+   "n_lines": 324,
+   "lines_per_min": 16.5,
+   "longest_silence_s": 18.4,
+   "scene_count_est": 12,
+   "how_estimated": "Counted by location changes in the line list: castle gate, hall, King's speech, brawl, sword test, advisor, reward, walk, town streets, shops, inn letter, mountain tag."
+  },
+  "borrowable": [
+   "Stage the key world exposition (a King's speech) as a scene that the comic character keeps interrupting.",
+   "Use a trial with a rival so the audience gets a humiliation for the rival and a win for the hero in one beat.",
+   "Fill the quiet part of the episode with a shopping scene that shows who the characters are by what they buy, then close it with a letter."
+  ]
+ },
+ {
+  "series": "Magical Circle Guru Guru (1994)",
+  "episode": 3,
+  "title": "Our Fist Battle with a Really Strong Monster!",
+  "year": 1994,
+  "genre_tags": [
+   "fantasy comedy",
+   "RPG parody",
+   "shonen",
+   "gag"
+  ],
+  "sources": [
+   {
+    "url": "https://kitsunekko.net/dirlist.php?dir=subtitles%2FMahoujin+Guru+Guru%2F",
+    "kind": "subtitles"
+   }
+  ],
+  "confidence": "subtitles",
+  "runtime_min": 23,
+  "structure": {
+   "avant": {
+    "present": false,
+    "length_s": 17,
+    "what_it_does": "The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue starts after the opening song (about 88 s) with the same short recap narration."
+   },
+   "op_position": "at_start",
+   "a_part": [
+    "A priest blesses the pair at the castle, and Nike is confused about what he swore, so the journey begins with a joke about vows.",
+    "On the plain they dream out loud of travel, islands and battles; Kukuri's wishes are bigger than his, so the quest becomes a trip.",
+    "They eat strange fruit and Kukuri forgets the witch's warning, so they are poisoned by the taste (a trap that the witch had flagged).",
+    "A monster that ends each phrase with a tic appears, so the first battle begins."
+   ],
+   "midpoint_turn": "Nike loses the fight (a swordsman with no skill), the monster boasts and tells the Giri story to them, and Kukuri casts a fire spell that works at last, so the pair's roles turn from helper to saviour (about 9-12 min).",
+   "b_part": [
+    "They reach North Village, where the chief says monsters trouble the village and stardust mining, so a new quest begins immediately.",
+    "The village turns its festival into an over-rehearsed welcome for the hero, so the pair see how much the villagers expect.",
+    "Village children doubt the hero and want proof, so Kukuri casts a small spell in the night, which scorches Nike's back.",
+    "Meanwhile a monster near the village plots in an archaic style, so the next enemy is introduced.",
+    "Three village children join the party to go up the mountain, so the team grows."
+   ],
+   "climax": "The fire spell that kills the monster in the open plain: Kukuri's success after an apparent loss.",
+   "ending": "The children of the village join the party to fight the mountain monsters.",
+   "c_part": "After the ending song: the party of five heads to the mountain, and the next-time card says Kukuri is kidnapped.",
+   "next_hook": "A title card: 'Kukuri kidnapped'."
+  },
+  "protagonist": {
+   "who": "Nike, with Kukuri as the weapon.",
+   "want": "To get through the quest with as little danger as possible.",
+   "obstacle": "A first real monster; villagers who expect heroism; sloppy magic.",
+   "how_the_want_is_shown": "He hesitates, fights badly, and leaves the dangerous part to Kukuri, who cheers him on from behind."
+  },
+  "world_rule_exposition": "A monster with a verbal tic explains the Giri backstory and then gives up, as a joke about how villains monologue; the magic list is shown by captions that name each spell (a 'lizard's tail' fire spell, an underground viper spell), so each spell is a title card for the effect.",
+  "tone": {
+   "comedy_devices": [
+    "RPG parody: status captions announced by a narrator (hero is poisoned, confused)",
+    "parents who train the hero like a school subject",
+    "spell failures with a drawing-mistake explanation",
+    "straight-faced deadpan advice from adults who are irresponsible"
+   ],
+   "dark_or_horror_devices": [
+    "the witch's house as a 'monster house'",
+    "failed magic that summons horrible creatures"
+   ],
+   "shift_technique": "No real shift: the fear is a cartoon set-up for a joke (a monster is a girl, the horror is a bad drawing), so the dark beat is resolved in the same scene."
+  },
+  "setups_payoffs": [
+   {
+    "setup": "The witch warned about the fruit (Kukuri forgets).",
+    "payoff": "They eat it and suffer for it."
+   },
+   {
+    "setup": "Nike has no sword skill.",
+    "payoff": "He loses the first fight, so Kukuri's magic must win."
+   },
+   {
+    "setup": "Kukuri forgets symbols often.",
+    "payoff": "The first spell that works is shown with a title caption, then a later spell goes wrong again."
+   },
+   {
+    "setup": "The village children demand proof of the hero.",
+    "payoff": "A demonstration fireball scorches the hero's back."
+   },
+   {
+    "setup": "A monster with a verbal tic.",
+    "payoff": "A second monster speaks in archaic prose and mocks the first."
+   }
+  ],
+  "sound_and_music_notes": "Subtitles show the opening karaoke from about 17 s and the ending karaoke from about 1255 s to about 1338 s, then a short party tag and the next-time card. No other audio detail in the sources.",
+  "timing": {
+   "first_dialogue_s": 87.7,
+   "song_gaps": [
+    {
+     "start_s": 17.0,
+     "length_s": 70.7
+    },
+    {
+     "start_s": 1254.9,
+     "length_s": 94.4
+    }
+   ],
+   "last_dialogue_s": 1373.9,
+   "n_lines": 366,
+   "lines_per_min": 18.4,
+   "longest_silence_s": 16.8,
+   "scene_count_est": 13,
+   "how_estimated": "Counted by location and time changes in the line list: blessing, road, fruit picnic, monster fight, monster's story, spell, North Village arrival, feast, children, night spell, enemy plot, second spell, party tag."
+  },
+  "borrowable": [
+   "Let the fight be won by the support character, so the hero's weakness is the engine of the plot.",
+   "Name each spell with a caption, so the spells become a running collectible and the audience learns the rules by the cards.",
+   "End the story act with a team expansion (the children join), then use a mini-tag and a title card for the hook."
+  ]
+ }
+]

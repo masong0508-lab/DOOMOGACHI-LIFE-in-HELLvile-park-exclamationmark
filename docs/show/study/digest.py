@@ -67,6 +67,7 @@ def q(vals):
 
 
 dropped = []     # (series, episode) of cards left out because they stood on memory only
+GROUND = {"subtitles": 3, "transcript": 3, "synopsis": 2, "memory": 1}
 
 
 def load():
@@ -79,16 +80,20 @@ def load():
             continue
         for c in d:
             if isinstance(c, dict) and c.get("series"):
-                if c.get("confidence") == "memory":     # a card that stands on no fetched source is not evidence
-                    dropped.append((c["series"], c.get("episode")))
-                    continue
                 c["_group"] = os.path.basename(f)[6:-5]
                 cards.append(c)
-    # a later file replaces an earlier card of the same series and episode (cards_r*: re-read with subtitles)
-    last = {}
+    # one card per episode: the one on the strongest source wins (subtitles or transcript, then synopsis);
+    # between equals the later file wins (cards_r*: re-reads with subtitles)
+    best = {}
     for i, c in enumerate(cards):
-        last[(c["series"], c.get("episode"))] = i
-    cards = [c for i, c in enumerate(cards) if last[(c["series"], c.get("episode"))] == i]
+        k = (c["series"], c.get("episode"))
+        if k not in best or GROUND.get(c.get("confidence"), 0) >= GROUND.get(cards[best[k]].get("confidence"), 0):
+            best[k] = i
+    cards = [c for i, c in enumerate(cards) if best[(c["series"], c.get("episode"))] == i]
+    for c in cards:
+        if c.get("confidence") == "memory":         # a card that stands on no fetched source is not evidence
+            dropped.append((c["series"], c.get("episode")))
+    cards = [c for c in cards if c.get("confidence") != "memory"]
     return cards, bad
 
 

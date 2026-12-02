@@ -210,11 +210,14 @@ def load_cards(cards_dir):
                 c = {k: v for k, v in c.items() if k != "sources"}
                 c["id"] = f"{g}-{i + 1:02d}"
                 cards.append(c)
-    # a later file replaces an earlier card of the same series and episode (cards_r*: re-read with subtitles)
-    last = {}
+    # one card per episode: the strongest source wins; between equals the later file (digest.py does the same)
+    ground = {"subtitles": 3, "transcript": 3, "synopsis": 2, "memory": 1}
+    best = {}
     for i, c in enumerate(cards):
-        last[(c["series"], c.get("episode"))] = i
-    return [c for i, c in enumerate(cards) if last[(c["series"], c.get("episode"))] == i]
+        k = (c["series"], c.get("episode"))
+        if k not in best or ground.get(c.get("confidence"), 0) >= ground.get(cards[best[k]].get("confidence"), 0):
+            best[k] = i
+    return [c for i, c in enumerate(cards) if best[(c["series"], c.get("episode"))] == i]
 
 
 def cmd_shards(cards_dir, out_dir):
