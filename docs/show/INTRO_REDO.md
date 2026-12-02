@@ -104,12 +104,12 @@ Knock-knock-knock-knock!   (Who's there? Who's there?)
 Oh! Wait! It's just our -
 
 [CHORUS]
-BOREagotchi TIME! (hey!)   Feed it, hug it, watch it run!
-BOREagotchi TIME! (hey!)   Half the park and all the fun!
+BOREagotchi Life! (hey!)   Feed it, hug it, watch it run!
+BOREagotchi Life! (hey!)   Half the park and all the fun!
 Smile, smile, smile! There's nothing to see here!
 Lovely, lovely weather all year!
-BOREagotchi TIME! (hey!)   Clean it, love it, hold it tight!
-BOREagotchi TIME! (hey!)   It won't bite you! ...Well, it might!
+BOREagotchi Life! (hey!)   Clean it, love it, hold it tight!
+BOREagotchi Life! (hey!)   It won't bite you! ...Well, it might!
 When the lanterns all go out,
 here's what we do:
 
@@ -165,7 +165,7 @@ The score is `pilot_proof/song/huggle_up.py` (notes, chords, lyrics per syllable
 writes the master, the stems, a MIDI file, the bar map and the captions. The picture reads nothing at run
 time: 180 BPM is 40 frames a bar, so `pilot_proof/scenes/title.c` works in bars and beats.
 
-Motifs used: HOOK (the chorus: `G G Bb G Eb'` = "BORE-a-got-chi TIME"), RIFF (the intro's guitar, the HOOK
+Motifs used: HOOK (the chorus: `G G Bb G Eb'` = "BORE-a-got-chi LIFE"), RIFF (the intro's guitar, the HOOK
 turned dark), HUGGLE (post-chorus, and its head in the bridge), HEE_HEE (the choir and the gang echo).
 
 ## The board (shots cut on the grid)

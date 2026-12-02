@@ -73,7 +73,7 @@ void tk_music(void) {
         { 1800, SFX_WHOOSH, 0.2f }, { 1810, SFX_WHOOSH, 0.2f }, { 1820, SFX_WHOOSH, 0.2f }, { 1830, SFX_WHOOSH, 0.2f },
         { F_HUG + 20, SFX_SPARKLE, 0.3f }, { F_HUG + 158, SFX_BEEP, 0.45f }, { F_HUG + 220, SFX_SPARKLE, 0.3f },
         { F_HUG2 + 158, SFX_BEEP, 0.45f }, { F_HUG2 + 160, SFX_BLIP, 0.3f }, { F_HUG2 + 217, SFX_SPARKLE, 0.3f },
-        { F_POSE, SFX_THUD, 0.6f }, { F_POSE + 22, SFX_SQUEAK, 0.4f }, { F_POSE + 50, SFX_BLIP, 0.35f },
+        { F_POSE + 20, SFX_SQUEAK, 0.22f }, /* the score owns the TIME hit and final beep */
     };
     for (unsigned i = 0; i < sizeof FX / sizeof FX[0]; i++) tk_sfx(FX[i].f / 30.0, FX[i].sfx, FX[i].vol);
 }

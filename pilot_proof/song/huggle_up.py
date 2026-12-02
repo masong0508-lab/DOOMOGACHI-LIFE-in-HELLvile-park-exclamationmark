@@ -81,7 +81,7 @@ ALL_CHORDS = INTRO + VERSE + PRE + CHORUS + HUG + TURN + BRIDGE + END
 # the owner's motif (pad1.mid; core/music/common/motifs.dms MOTIF_HUGGLE), at pitch
 HUGGLE = "C5:1 Bb4:1 G4:1 C5:1 Bb4:1 G4:1 Bb4:1 Ab4:1 F4:1 Bb4:1 Ab4:1 F4:1 Ab4:1 G4:1 Eb4:1 C4:3 " \
          "C5:1 Bb4:1 Ab4:1 Eb4:2.25"
-HOOK = "G4:.5 G4:.5 Bb4:.5 G4:.5 Eb5:1"          # BORE-a-got-chi TIME
+HOOK = "G4:.5 G4:.5 Bb4:.5 G4:.5 Eb5:1"          # BORE-a-got-chi LIFE
 RIFF = "C3:.5 C3:.5 Eb3:.5 C3:.5 C3:1 Gb3:1"     # the HOOK turned dark (intro guitar)
 
 # ------------------------------------------------------------------ the lyric
@@ -103,7 +103,7 @@ SYL = {
     "Knock": "n|ˈɑ|k", "knock": "n|ˈɑ|k", "Who's": "h|ˈu|z", "there": "ð|ˈɛ|ɹ", "No": "n|ˈoʊ|",
     "Just": "ʤ|ˈʌ|st", "just": "ʤ|ʌ|st", "wea": "w|ˈɛ|", "ther": "ð|ɚ|", "Oh": "|ˈO|", "wait": "w|ˈA|t",
     "it's": "|ˈɪ|ts", "our": "|ˈW|ɹ",
-    "Bore": "b|ˈɔ|ɹ", "got": "ɡ|ˈɑ|", "chi": "ʧ|i|", "time": "t|ˈI|m",
+    "Bore": "b|ˈɔ|ɹ", "got": "ɡ|ˈɑ|", "chi": "ʧ|i|", "time": "t|ˈI|m", "Life": "l|ˈI|f",
     "Feed": "f|ˈi|d", "it": "|ɪ|t", "hug": "h|ˈʌ|ɡ", "watch": "w|ˈɑ|ʧ", "run": "ɹ|ˈʌ|n",
     "Half": "h|ˈæ|f", "park": "p|ˈɑ|ɹk", "all": "|ˈɔ|l", "fun": "f|ˈʌ|n",
     "Smile": "sm|ˈI|l", "smile": "sm|ˈI|l", "There's": "ð|ɛ|ɹz", "no": "n|ˈʌ|", "thing": "θ|ɪ|ŋ",
@@ -125,7 +125,7 @@ SYL = {
 SHOW_AS = {"ya": "you", "uh": "a", "ha": "Ha", "HA": "HA!", "LAND": "LAND!", "lup": "up"}
 
 LEAD, DBL, GANG, CHOIR, ALLV, BOTH = "lead", "lead+dbl", "gang", "choir", "all", "both sides"
-HOOKV = "G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:1:time"
+HOOKV = "G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:1:Life"
 
 # (start beat, who sings, "PITCH:BEATS:syllable ..."), a trailing - = the word goes on, ~ = same syllable
 PHRASES = [
@@ -153,7 +153,7 @@ PHRASES = [
     (112, LEAD, "Eb5:1:Knock Eb5:1:knock Eb5:1:knock Eb5:1:knock"),
     (116, GANG, "Bb4:1:Who's D5:1:there Bb4:1:Who's D5:1:there"),
     (120, LEAD, "C5:1:Oh C5:1:wait Eb5:1:it's Eb5:1:just D5:2.5:our"),
-    # ---- chorus
+    # ---- chorus: owner 2026-12-02, sing BOREagotchi Life on all four hooks.
     (128, DBL, HOOKV),
     (132, DBL, "C5:.5:Feed C5:.5:it Bb4:.5:hug G4:.5:it F4:.5:watch F4:.5:it G4:1:run"),
     (136, DBL, HOOKV),
@@ -503,9 +503,9 @@ def build():
     tomfill(BR0 + 31)
     cym.add(BR0, 4, 57, 0.6); cym.add(BR0 + 16, 4, 49, 0.85); cym.add(BR0 + 24, 4, 57, 0.9)
     # end pose
-    for t, v in ((END0, 1.0), (END0 + 2, 0.9), (END0 + 2.5, 0.9), (END0 + 3, 0.92), (END0 + 3.5, 0.95), (END0 + 4, 1.0)):
+    for t, v in ((END0, 0.52), (END0 + 2, 0.48), (END0 + 2.5, 0.57), (END0 + 3, 0.66), (END0 + 3.5, 0.78), (END0 + 4, 1.0)):
         kick.add(t, 0.5, 36, v); snare.add(t, 0.5, 38, v * 0.95)
-    cym.add(END0, 4, 49, 1.0); cym.add(END0, 4, 57, 0.8); cym.add(END0 + 4, 6, 49, 1.0); cym.add(END0 + 4, 6, 57, 0.9)
+    cym.add(END0, 2, 49, 0.35); cym.add(END0 + 4, 5, 49, 1.0); cym.add(END0 + 4, 5, 57, 0.9)
 
     # ---------------- timpani, bell (the solemn intro; the last chord) -----------
     timp = s.track("timpani", inst=kit.make("timpani"), role="bass", program=47)
@@ -513,7 +513,7 @@ def build():
         timp.add(t, 1.9, p, 0.85)
     for i in range(6):
         timp.add(13 + i * 0.5, 0.5, "Bb2", 0.5 + 0.08 * i)
-    timp.add(16, 2, "C2", 1.0); timp.add(END0 + 4, 4, "Eb2", 1.0); timp.add(END0, 2, "Eb2", 0.9)
+    timp.add(16, 2, "C2", 1.0); timp.add(END0 + 4, 4, "Eb2", 1.0); timp.add(END0, 2, "Eb2", 0.48)
     for k in range(8):                                     # the second time: a drum under every cell
         timp.add(HUG2 + 3 * k, 2.6, root(HUG8[k][1], 2), 0.8)
     bell = s.track("bell", inst=kit.make("tubular"), role="lead", program=14)
@@ -728,7 +728,7 @@ def build():
     for b0 in (128, 136, 160, 168):
         chip.seq(HOOK, start=b0, v=0.7, transpose=12, gate=0.9)
     mbox.seq("C6:1 Bb5:1 G5:1.6", start=BR0 + 13, v=0.85)     # somebody hums along, far away
-    mbox.seq("C6:1 Bb5:1 G5:1", start=END0 + 8.0, v=0.5)       # and once more under the last chord
+    mbox.seq("C6:.5 Bb5:.5 G5:.75", start=END0 + 7.5, v=0.35)  # resolve before the last beep
     beep = s.track("beep", inst=kit.make("chip_p12", gain=0.2), role="lead", program=80)
     beep.chromatic_ok = True
     beep.add(END0 + 10.0, 0.22, N("C7"), 0.9)                  # "beep."
@@ -758,7 +758,7 @@ def build():
     fx.add(TURN0 + 4, 4, 60, 0.5, fx="downlifter")
     fx.add(BR0 + 16, 16, 56, 0.6, fx="riser", pitched=N("Eb3"))
     fx.add(BR0 + 28, 4, 60, 0.65, fx="revcymbal")
-    fx.add(END0, 1, N("Eb1"), 0.85, fx="impact", seed=5)
+    fx.add(END0, 0.5, N("Eb1"), 0.35, fx="impact", seed=5)
     fx.add(END0 + 4, 1, N("Eb1"), 0.9, fx="impact", seed=6)
     hey = s.track("hey", inst=kit.make("fx"), role="fx")
     for t0 in (19, 23, 131, 139, 163, 171, 215, TURN0, TURN0 + 2):

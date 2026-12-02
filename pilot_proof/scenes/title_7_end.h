@@ -1,62 +1,124 @@
-/* title_7_end.h - main title "Huggle Up!": the end pose (bars 71-73.5). Included by title.c after title_kit.h and the sections before it.
- * Every shot is "static void s_NAME(float t, float len)": t = frames since the shot's first frame, len = its length. */
-/* ============================================================== END POSE (bars 65-67.5) */
-/* the whole cast, for the jump and for the pose: ctx = { x, y, jump air, seed, kind } */
+/* Title finale, frames 2800-2939. One continuous cast action across the
+ * two shots. The launch prepares the final hit; TIME lands on frame 2840;
+ * the pet's one word is on 2900. No new voices or score time. */
 static void e_cast(float t, Pose *p, void *ctx) {
-    float *c = ctx; pose_rest(p, c[0], c[1]); p->turn = c[0] < 0 ? 0.3f : -0.3f;
-    act_jump(p, t, 2, c[2], 20 + c[3] * 2);
-    float land = 2 + c[2], held = k_back(t, land, land + 7, 2.2f);
-    act_cheer(p, t < land ? k_ease(t, 0, 6) : 0.55f + 0.45f * held);
-    if (t >= land && ((int)c[3] & 1)) { p->armL = 0.9f; p->elbL = -1.6f; }            /* every other one: a paw on the hip */
-    p->eyes = t < land ? EY_STAR : EY_HAPPY; p->mshape = MO_OPEN; p->mouth = 0.9f; p->lean = (c[0] < 0 ? 1 : -1) * 0.06f * held; p->blush = 1;
+    float *c = ctx;
+    int i = (int)c[3], f = F_END + (int)t;
+    float land = 10 + c[2];
+    float settle = k_ease(t, land, land + 10);
+    float hit = k_pulse(t, 40, 6);
+    pose_rest(p, c[0], c[1]);
+    p->turn = c[0] < -18 ? 0.22f : -0.22f;
+    act_idle(p, t, i + 21, 0.45f);
+    act_jump(p, t, 10, c[2], 13 + (i % 3) * 3);
+    float cheer = 0.30f + 0.70f * k_ease(t, 7, 17) - 0.50f * settle + 0.3f * hit;
+    act_cheer(p, cheer);
+    if (t >= land && (i & 1)) {
+        p->armL = lerp(p->armL, 0.85f, settle);
+        p->elbL = lerp(p->elbL, -1.3f, settle);
+    }
+    p->eyes = t >= 10 && t < land ? EY_STAR : EY_HAPPY;
+    p->mshape = MO_SMILE; p->mouth = 0;
+    /* Sunny never speaks or sings. Other cast members follow the real
+     * choir's timing, then return to a closed smile during the ring-out. */
+    if (i != 4 && lip_singing(LIPV_ANY, f, 0))
+        act_lip(p, lip_shape(LIPV_ANY, f), lip_open(LIPO_ANY, f));
+    p->lean += (c[0] < -18 ? 1 : -1) * 0.045f * settle;
+    p->blush = 1;
+    p->sq *= 1 - 0.045f * hit;
+    if (t >= 7 && t < land + 5) p->step = 1;
 }
-static void end_cast(float t, int with_mascot) {
-    Skin sk[8] = { sk_kevin(), sk_steamy(), sk_fuzz(), sk_nana(), sk_sunny(), sk_pip(), sk_bloom(), sk_hattie() }; sk[5].s = 0.62f; for (int q = 0; q < 8; q++) sk[q].s *= 1.22f;
-    static const float X[8] = { -70, -52, -32, -14, 6, 26, 40, 60 }, Y[8] = { 0, 12, 0, 14, 20, 24, 2, 12 }, AIR[8] = { 30, 26, 22, 20, 18, 24, 28, 32 };
+/* The right-hand silhouettes are intentionally dark/neutral here: Pip
+ * is on our side. This is not a wide view of Hellvile. The Wall never opens. */
+static void end_wall(float t) {
+    tk_rect(199, 0, 41, TH, PAL_PAINT(PAINT_JET, 2));
+    tk_tri(209, 0, 240, 0, 240, 63, PAL_PAINT(PAINT_NAVY, 1));
+    tk_tri(209, 80, 240, 44, 240, 108, PAL_PAINT(PAINT_GRAPE, 0));
+    for (int i = 0; i < 3; ++i) {
+        int x = 216 + i * 10;
+        float jump = (t >= 10 && t < 34) ? sinf((t - 10) * PI / 24) * (7 + i) : 0;
+        int y = 132 - (int)jump;
+        tk_ellipse(x, y + 7 + (int)jump, 5, 2, PAL_BLACK);
+        tk_ellipse(x, y - 11, 6, 7, PAL_PAINT(PAINT_JET, 1));
+        tk_ellipse(x, y, 5, 9, PAL_PAINT(PAINT_JET, 1));
+        tk_line(x - 4, y - 5, x - 8, y - 12, PAL_PAINT(PAINT_JET, 1));
+        tk_line(x + 4, y - 5, x + 8, y - 12, PAL_PAINT(PAINT_JET, 1));
+        tk_rect(x - 2, y - 13, 1, 1, PAL_PAINT(PAINT_LAVENDER, 2));
+        tk_rect(x + 2, y - 13, 1, 1, PAL_PAINT(PAINT_LAVENDER, 2));
+    }
+    tk_rect(193, 0, 6, TH, PAL_RAMP(RAMP_STONE, 4));
+    tk_rect(198, 0, 1, TH, PAL_RAMP(RAMP_STONE, 1));
+    for (int y = 0; y < TH; y += 9) tk_rect(193, y, 6, 1, PAL_RAMP(RAMP_STONE, 1));
+}
+static void end_cast(float t) {
+    Skin sk[8] = { sk_kevin(), sk_steamy(), sk_fuzz(), sk_nana(), sk_sunny(), sk_pip(), sk_bloom(), sk_hattie() };
+    sk[5].s = 0.58f;
+    for (int i = 0; i < 8; ++i) sk[i].s *= 1.04f;
+    static const float X[8] = {-67,-50,-29,-10,12,34,52,71};
+    static const float Y[8] = {5,21,0,13,27,32,4,17};
+    static const float AIR[8] = {23,22,24,20,18,18,22,24};
+    static const int ORD[8] = {2,6,0,7,3,1,4,5};
+    float j = t >= 10 && t < 34 ? 4*((t-10)/24)*(1-(t-10)/24) : 0;
     rig_shadow = PAL_RAMP(RAMP_PASTEL_PINK, 5);
-    Mayor m; float ml = 2 + 24; giggs(&m, -94, 4, 0.9f, t, ml); m.flip = 1; m.expr = MX_HAPPY; m.fan = 1; m.armR = m.armL = 2.6f; m.mouth = 0.8f; m.squash = 1 - 0.2f * k_pulse(t, -5, 7) + 0.14f * k_pulse(t, 2, 24) - 0.2f * k_pulse(t, ml, 5);
-    m.y -= 22 * (t >= 2 && t < ml ? 4 * ((t - 2) / 24) * (1 - (t - 2) / 24) : 0); mayor_draw(&m);
-    Bones b; bones_default(&b, 100, 6, 0.85f, G0 + t); b.jaw = 1; b.hitL = b.hitR = 0.2f + 0.8f * k_pulse(fmodf(t, 10), 0, 8); b.squash = 1 - 0.15f * k_pulse(t, -5, 7) - 0.15f * k_pulse(t, 28, 5);
-    b.y -= 20 * (t >= 2 && t < 28 ? 4 * ((t - 2) / 26) * (1 - (t - 2) / 26) : 0); bones_draw(&b);
-    if (with_mascot) mascotty(72, 26, 0.9f);
-    static const int ORD[8] = { 0, 7, 2, 6, 1, 3, 5, 4 };
-    for (int q = 0; q < 8; q++) { int i = ORD[q]; float c[4] = { X[i], Y[i], AIR[i], (float)i }; rig_play(&sk[i], e_cast, c, t, NULL);
-        if (i == 4) rig_pet(rig_head_x, rig_top_y + 1.5f, 1.1f, G0 + t, 0, 1 - 0.15f * k_pulse(t, 20, 5), 1, 1); }
+    Mayor m; giggs(&m, -91, 3, 0.78f, t, 34);
+    m.flip=1; m.expr=MX_HAPPY; m.fan=0.7f; m.armL=m.armR=1.6f+0.7f*j;
+    m.mouth=lip_open(LIPO_ANY, F_END+(int)t)*0.8f;
+    m.squash=1-0.15f*k_pulse(t,6,8)-0.18f*k_pulse(t,34,5);
+    m.y -= 16*j; mayor_draw(&m);
+    Bones b; bones_default(&b,90,0,0.72f,F_END+t);
+    b.jaw=lip_open(LIPO_ANY,F_END+(int)t); b.hitL=b.hitR=0.2f+0.65f*k_pulse(t,40,6);
+    b.squash=1-0.12f*k_pulse(t,6,8)-0.16f*k_pulse(t,34,5); b.y-=14*j; bones_draw(&b);
+    mascotty(91,26,0.76f); /* no clock, no pose change */
+    for (int q=0;q<8;++q) {
+        int i=ORD[q]; float c[4]={X[i],Y[i],AIR[i],(float)i};
+        rig_play(&sk[i],e_cast,c,t,NULL);
+        if(i==4) {
+            float beep=k_pulse(t,100,6);
+            rig_pet(rig_head_x,rig_top_y+1.5f,1.0f,F_END+t,0,1-0.1f*beep,1,1);
+        }
+    }
 }
-/* E1 2560-2599: "NEXT!" - everybody jumps; they land one after another on "BORE-a-got-chi" */
-static void s_jump(float t, float len) {
-    burst(120, 100, PAL_PAINT(PAINT_LEMON, 2), PAL_RAMP(RAMP_PASTEL_PINK, 6), t * 0.02f, 14);
-    wd_cam(0, -30 - 6 * k_pulse(t, 0, 24), 1.25f);
-    wd_rect(-3000, 0, 6000, 300, PAL_RAMP(RAMP_PASTEL_PINK, 6), 0);
-    end_cast(t, 0);
-    if (t < 4) tk_post_flash(PAL_WHITE, (int)(8 - t * 2));
-    tk_confetti(60, 10, (int)t, 3); tk_confetti(180, 16, (int)t, 8);
+static void end_stage(float t) {
+    /* Build light toward the final chord, then keep the end card legible. */
+    burst(100,91,PAL_PAINT(PAINT_LEMON,2),PAL_RAMP(RAMP_PASTEL_PINK,6),0.14f+0.05f*k_ease(t,0,40),12);
+    wd_cam(20,-43,0.87f);
+    wd_rect(-3000,0,6000,300,PAL_RAMP(RAMP_PASTEL_PINK,6),0);
+    end_wall(t);
+    end_cast(t);
+}
+static void s_jump(float t,float len) {
+    end_stage(t);
+    /* This is the lift, not a second full-screen impact. */
+    if (t>=10 && t<34) speedlines(PAL_WHITE,t*0.4f,1,4,61,5,54);
+    if (t>=20) {
+        float u=k_ease(t,20,38);
+        tk_text_outline(21,(int)lerp(-18,25,u),"BOREagotchi",PAL_PAINT(PAINT_BUBBLEGUM,2),PAL_PAINT(PAINT_MAGENTA,0),2);
+    }
     (void)len;
 }
-/* E2 2600-2699: "TIME!" - the logo slams; the frame splits on the Wall; the roller covers the drip; the drip comes back; "beep." */
-static void s_pose(float t, float len) {
-    float slam = k_out(t, 0, 4), bounce = k_spring(t, 4, 5, 0.9f, 0.2f);
-    burst(120, 100, PAL_PAINT(PAINT_LEMON, 2), PAL_RAMP(RAMP_PASTEL_PINK, 6), (40 + t) * 0.02f, 14);
-    wd_cam(0, -30, 1.25f);
-    wd_rect(-3000, 0, 6000, 300, PAL_RAMP(RAMP_PASTEL_PINK, 6), 0);
-    end_cast(t + 40, 1);
-    /* the Wall line: the left edge of the frame is the other side, and they are posing too */
-    for (int y = 0; y < TH; y++) for (int x = 206; x < TW; x++) { uint8_t c = tk_fb[y][x]; tk_fb[y][x] = (c == PAL_PAINT(PAINT_LEMON, 2)) ? PAL_PAINT(PAINT_BLOOD, 0) : (c == PAL_RAMP(RAMP_PASTEL_PINK, 6)) ? PAL_PAINT(PAINT_JET, 2) : PAL_PAINT(PAINT_JET, 1); }
-    tk_rect(201, 0, 5, TH, PAL_RAMP(RAMP_STONE, 4)); tk_rect(205, 0, 1, TH, PAL_RAMP(RAMP_STONE, 1)); for (int y = 0; y < TH; y += 9) tk_rect(201, y, 5, 1, PAL_RAMP(RAMP_STONE, 1));
-    int ly = (int)(lerp(-34, 22, slam) - fabsf(bounce));
-    logo(999, 1, ly, 0, 0);
-    if (t >= 10) { const char *sub = "in HELLVILE PARK..."; char b[24]; int n = (int)((t - 10) * 1.2f); if (n > 19) n = 19; memcpy(b, sub, n); b[n] = 0; tk_text_outline((TW - tk_text_w(sub, 1)) / 2, ly + 24, b, PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE, 1); }
-    /* the drip under the logo, the pink roller over it, and the drip again */
-    float roll = c01((t - 20) / 26.0f), back = k_ease(t, 50, 62);
-    int dx = 152, d0 = ly + 17;
-    if (t >= 6 && roll < 0.56f) tk_rect(dx, d0, 3, (int)(10 * k_ease(t, 6, 16)), PAL_UI_RED);
-    if (back > 0) { tk_rect(dx, d0, 3, (int)(12 * back), PAL_UI_RED); tk_rect(dx - 1, d0 + (int)(12 * back), 5, 2, PAL_UI_RED); }
-    if (t >= 20 && roll < 1) { int rx = (int)lerp(-10, 250, roll); tk_rect(rx - 5, d0 - 3, 10, 18, PAL_PAINT(PAINT_BUBBLEGUM, 1)); tk_frame(rx - 5, d0 - 3, 10, 18, PAL_PAINT(PAINT_ROSE, 0)); tk_line(rx, d0 + 15, rx + 8, d0 + 40, PAL_PAINT(PAINT_HONEY, 1));
-        if (roll > 0.05f && roll < 0.5f) word("squeak", (float)rx, (float)d0 - 8, t - 22, PAL_PAINT(PAINT_MAGENTA, 0)); }
-    if (t < 3) tk_post_shake(0, (int)(3 - t));
-    if (t < 4) tk_post_flash(PAL_WHITE, (int)(6 - t * 2));
-    if (t < 20) tk_confetti(120, 30, (int)t, 6);
-    if (t >= 60) { bubble_side = 1; bubble("beep.", 5, 132, 96); bubble_side = 0; }
-    if (t >= 62 && t < 92) tk_star(196, (int)(60 + (t - 62) * 1.6f), 3, PAL_PAINT(PAINT_VAPE_PURPLE, 2));
-    if (t >= len - 6) tk_post_fade((int)((t - (len - 6)) * 2.7f));
+static void s_pose(float t,float len) {
+    end_stage(t+40);
+    /* The word TIME arrives ON the hit, then settles. The first word
+     * continues from the previous shot rather than falling a second time. */
+    int ly=25, ty=25-(int)(8*k_spring(t,0,1,0.8f,0.25f));
+    tk_text_outline(21,ly,"BOREagotchi",PAL_PAINT(PAINT_BUBBLEGUM,2),PAL_PAINT(PAINT_MAGENTA,0),2);
+    tk_text_outline(159,ty,"TIME!",PAL_PAINT(PAINT_LEMON,2),PAL_PAINT(PAINT_MAGENTA,0),2);
+    const char *sub="in HELLVILE PARK...";
+    if(t>=4) tk_text_outline((TW-tk_text_w(sub,1))/2,47,sub,PAL_PAINT(PAINT_TEAL,0),PAL_WHITE,1);
+    /* Roller gag remains, but the red drip becomes a magenta paint drip
+     * in this shared child-safe group shot. Motion is over before beep. */
+    int dx=120,d0=ly+15;
+    float roll=k_ease(t,20,40), back=k_ease(t,43,53);
+    if(t>=7 && roll<0.55f) tk_rect(dx,d0,2,(int)(7*k_ease(t,7,16)),PAL_PAINT(PAINT_MAGENTA,0));
+    if(t>=43) tk_rect(dx,d0,2,(int)(7*back),PAL_PAINT(PAINT_MAGENTA,0));
+    if(t>=20 && t<40) {
+        int rx=(int)lerp(65,175,roll);
+        tk_rect(rx-5,d0-2,10,10,PAL_PAINT(PAINT_BUBBLEGUM,1));
+        tk_frame(rx-5,d0-2,10,10,PAL_PAINT(PAINT_ROSE,0));
+        tk_line(rx,d0+8,rx+5,d0+20,PAL_PAINT(PAINT_HONEY,1));
+    }
+    if(t<3) { tk_post_shake(0,(int)(2-t)); tk_post_flash(PAL_WHITE,(int)(4-t)); }
+    if(t>=3 && t<22) { tk_confetti(55,52,(int)t,3); tk_confetti(145,54,(int)t,8); }
+    if(t>=60) { bubble_side=1; bubble("beep.",5,110,84); bubble_side=0; }
+    if(t>=len-6) tk_post_fade((int)((t-(len-6))*2.7f));
 }

@@ -58,8 +58,8 @@ static void t4_ride(const Skin *k, PoseFn fn, void *ctx, float t, float s, float
     rig_shadow = 0; rig_pet_play(t4_ride_fn, &r, t, out); rig_shadow = sh;   /* no ground shadow on a head */
 }
 
-/* C1 1280-1319: "BOREagotchi TIME! (hey!)" - the hatch, on the downbeat. Up out of the egg on the crash, down IN
- * its half-shell on "got", a look at the world, the stretch on "TIME", and one flat "beep." on the "hey!" */
+/* C1 1280-1319: "BOREagotchi Life! (hey!)" - the hatch, on the downbeat. Up out of the egg on the crash, down IN
+ * its half-shell on "got", a look at the world, the stretch on "Life", and one flat "beep." on the "hey!" */
 static void t4_shell_half(float x, float y, float w, float h) {          /* the egg's bottom half: drawn over the pet */
     uint8_t c = PAL_PAINT(PAINT_BONE, 2), cd = PAL_PAINT(PAINT_BONE, 1);
     float px = x + w, py = y;
@@ -201,7 +201,7 @@ static void s_feed(float t, float len) {
     }
     (void)len;
 }
-/* C3 1360-1399: "BOREagotchi TIME! (hey!)" - the hero run, on a treadmill: the world scrolls, every foot stays on it.
+/* C3 1360-1399: "BOREagotchi Life! (hey!)" - the hero run, on a treadmill: the world scrolls, every foot stays on it.
  * The cast catches up one a beat (each dash settles ON its beat), Sunny glances back at each arrival, the pet runs
  * ahead; everyone jumps on "hey!" at their own moment and size, and the pet hops back onto Sunny's head */
 #define T4_RUN_SP 2.6f                                         /* the ground's speed, world units a frame */
@@ -215,7 +215,7 @@ static void c3_run(float t, Pose *p, void *ctx) {
     switch (c->who) {                                          /* a style each: no conveyor belt */
     case 0: p->drag = 1.5f; break;                             /* Hattie: floppy plush arms */
     case 1: { float g = 2 * ph - floorf(2 * ph); p->sq *= 1 - 0.06f * (0.5f + 0.5f * cosf(g * 2 * PI)) * (g < 0.5f);   /* Fuzz: a dip on each landing */
-              float brake = k_pulse(tt, c->join - 2, 5); p->lean -= 0.2f * brake; p->sq *= 1 - 0.06f * brake; break; }   /* the brake ON "TIME" (1380) */
+              float brake = k_pulse(tt, c->join - 2, 5); p->lean -= 0.2f * brake; p->sq *= 1 - 0.06f * brake; break; }   /* the brake ON "Life" (1380) */
     case 2: p->hips = 1.5f * sinf(ph * 2 * PI); p->lean -= 0.05f; break;   /* Nana: a waddle, upright */
     case 3: p->lean += 0.1f; p->ears = 1 + 0.25f * sinf(ph * 4 * PI); break;   /* Pip: leaning in, ears flapping */
     default: p->ears = 0.7f; break;                            /* Sunny: ears streaming */
@@ -517,7 +517,7 @@ static void s_peek(float t, float len) {
         if (d <= 0 || y < wd_sy(-137) - 10) tk_text_outline((int)wd_sx(cx + 10), (int)y, "!", PAL_WHITE, PAL_PAINT(PAINT_JET, 1), 2); }   /* gone behind the spikes by 1598: a beat of empty Wall */
     (void)len;
 }
-/* C11 1600-1639: "BOREagotchi TIME! (hey!)" - the toy itself: it SLAMS in on the downbeat, squashes on the beats and hops
+/* C11 1600-1639: "BOREagotchi Life! (hey!)" - the toy itself: it SLAMS in on the downbeat, squashes on the beats and hops
  * with its pet on "hey!". The LCD keeps its own rules: one ink, its pictures change on a tick (5 frames: two a beat) */
 static void s_toy(float t, float len) {
     burst(120, 80, PAL_PAINT(PAINT_SKY, 2), PAL_WHITE, t * 0.015f, 12);
@@ -612,7 +612,7 @@ static void s_clean(float t, float len) {
     }
     (void)len;
 }
-/* C13 1680-1719: "BOREagotchi TIME! (hey!)" - the Bubble Wand. One big swing sends three bubbles off; Sunny conducts the
+/* C13 1680-1719: "BOREagotchi Life! (hey!)" - the Bubble Wand. One big swing sends three bubbles off; Sunny conducts the
  * pops with two flicks: ON 1700 and ON 1710. Each puff demon sees its bubble coming; the third one gets away (to s_bite) */
 static void c13_wand(float t, Pose *p, void *ctx) {
     (void)ctx; float tt = t < 0 ? 0 : t;

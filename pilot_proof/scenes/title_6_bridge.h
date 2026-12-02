@@ -10,9 +10,11 @@ static void night_wall(float t, float cx, float cy, float z, float dark) {
     tk_post_darken((int)dark);
 }
 static void s_alone(float t, float len) {
-    float u = k_ease(t, -10, len + 10);
-    night_wall(t, lerp(196, 106, u), -40, 1.7f, 10);
-    Mayor m; giggs(&m, 84, 10, 1.0f, t, -99); m.flip = 1; m.flutter = 0; m.fan = 0.05f; m.expr = MX_WORRY; m.look_y = 0.8f; m.look_x = 0.3f; m.head_dy = 1.2f; m.head_tilt = 0.08f; m.armR = 1.0f; m.blink = (t > 50 && t < 54);
+    float u = k_ease(t, 0, len);
+    night_wall(t, lerp(114, 148, u), -36, lerp(2.0f, 1.45f, u), 10);
+    /* The answer has already happened during the huggle. Now the Mayor
+     * looks at the shared brick and decides to make room. */
+    Mayor m; giggs(&m, 84, 10, 1.0f, t, -99); m.flip = 1; m.flutter = 0; m.fan = 0.05f; m.expr = u > 0.72f ? MX_NEUTRAL : MX_WORRY; m.look_y = lerp(0.6f, -0.3f, u); m.look_x = 0.8f; m.head_dy = 1.2f * (1-u); m.head_tilt = lerp(0.08f, -0.07f, u); m.armR = 1.0f; m.blink = (t > 50 && t < 54);
     m.squash = 1 + 0.012f * sinf(t * 0.12f);
     mayor_draw(&m);
     float hx = mayor_hand_x[1], hy = mayor_hand_y[1];                          /* a child's drawing: a cloud on a string */
@@ -25,7 +27,11 @@ static void s_alone(float t, float len) {
 /* B2 2320-2399: "somebody's humming along..." - held. A small purple firework answers from the other side; he hums one note */
 static void s_answer(float t, float len) {
     float u = k_ease(t, 0, len);
-    night_wall(t, lerp(118, 124, u), lerp(-84, -90, u), lerp(0.84f, 0.9f, u), 11);
+    night_wall(t, lerp(118, 140, u), lerp(-76, -87, u), lerp(0.96f, 0.88f, u), 11);
+    /* One answer lights a growing row on our side. Nothing beyond the
+     * sealed Wall is revealed: only a light rises above its crest. */
+    float lit[6] = {1, 1, 1, t >= 20, t >= 40, t >= 60};
+    lanterns(-10, 112, -72, 6, 6, lit, G0 + t);
     float rise = c01((t - 12) / 20.0f);
     if (t >= 12 && t < 32) { float y = lerp(-126, -168, k_out(t, 12, 32)); wd_line(188, y + 8, 188, y, 0.6f, PAL_PAINT(PAINT_VAPE_PURPLE, 2)); wd_blob_ol(188, y, 1.2f, 1.2f, 0, PAL_WHITE, PAL_WHITE, 0); }
     firework(188, -168, t - 32, 0, PAL_PAINT(PAINT_VAPE_PURPLE, 2), PAL_PAINT(PAINT_LAVENDER, 2), 15);
@@ -52,24 +58,34 @@ static void bowl(float x, float y, int kind, float sq) {
     else { wd_rect(x - 1.2f, y - 8 * sq, 2.4f, 8 * sq, PAL_PAINT(PAINT_BONE, 2), INK); wd_blob_ol(x, y - 10 * sq + 0.4f * sinf(x), 1.2f, 2.2f, 0, PAL_PAINT(PAINT_LEMON, 2), PAL_PAINT(PAINT_TANGERINE, 1), WB_OUT); }
 }
 static void b3_nana(float t, Pose *p, void *ctx) {
-    (void)ctx; pose_rest(p, -14, 6); p->turn = 0.5f; float put = k_antic(t, 2, 14, 0.3f), sm = k_ease(t, 20, 26);
-    p->armR = 1.6f - 0.5f * put + 0.2f * sm * sinf((t - 20) * 0.5f); p->elbR = -0.2f; p->armL = 0.9f; p->elbL = -0.9f; p->lean = 0.1f * put; p->sq = 1 - 0.05f * k_pulse(t, 12, 6);
+    (void)ctx; pose_rest(p, -14, 6); p->turn = 0.5f; float put = k_antic(t, -2, 10, 0.25f), sm = k_ease(t, 12, 26);
+    p->armR = 1.6f - 0.5f * put + 0.2f * sm * sinf((t - 20) * 0.5f); p->elbR = -0.2f; p->armL = 0.9f; p->elbL = -0.9f; p->lean = 0.1f * put; p->sq = 1 - 0.08f * k_pulse(t, 10, 6);
     p->eyes = sm > 0.5f ? EY_CLOSED : EY_DOT; p->look_x = 0.6f; p->look_y = 0.6f; p->mshape = MO_SMILE; p->blink = k_blink(G0 + t, 2);
 }
 static void s_place(float t, float len) {
     float lit[6] = { 1, 1, 1, 0, 0, 0 };
-    sky_night(G0 + t); wd_cam(4 + 6 * k_ease(t, 0, len), -24, 2.6f); ground(PAL_RAMP(RAMP_PEACH, 3), 0); tk_post_darken(12);
+    sky_night(G0 + t); wd_cam(4, -22, 2.45f); ground(PAL_RAMP(RAMP_PEACH, 3), 0); tk_post_darken(12);
     lanterns(-60, 70, -58, 6, 5, lit, G0 + t);
     rig_shadow = 0; Skin n = sk_nana(); rig_play(&n, b3_nana, NULL, t, NULL);
     long_table(-50, 90);
     bowl(-4, -14, 0, 1);
-    float d = k_out(t, 8, 14); bowl(16, -14 - 14 * (1 - d), 1, 1 - 0.3f * k_pulse(t, 14, 5));
-    word("x2", wd_sx(16), wd_sy(-32), t - 15, PAL_WHITE);
+    float d = k_ease(t, 0, 10), yy = -14 - 10 * (1 - d);
+    /* The hand carries the bowl into the set-down. On contact the bowl
+     * stops and the arm lifts away; no disconnected floating prop. */
+    float reach = 1 - k_ease(t, 10, 20), bx = lerp(3, 16, d);
+    if (reach > 0) {
+        wd_plush(bx + 13, yy - 17 - 12 * (1 - reach), bx + 3, yy - 1,
+                 3.2f, INK, PAL_PAINT(PAINT_ROSE, 1));
+        wd_blob_ol(bx + 3, yy - 1, 2.8f, 2.4f, 0,
+                   PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT | WB_SHADE);
+    }
+    bowl(bx, yy, 1, 1 - 0.2f * k_pulse(t, 10, 5));
+    word("tink", wd_sx(16), wd_sy(-31), t - 10, PAL_WHITE);
 }
 /* B4 2440-2479: "at the table" - down the table: one thing a beat, each set down by a different hand */
 static void s_table(float t, float len) {
     float lit[8] = { 1, 1, 1, 1, 0, 0, 0, 0 }; for (int i = 4; i < 8; i++) lit[i] = t >= (i - 4) * 10 + 2;
-    sky_night(G0 + t); wd_cam(lerp(-20, 60, t / len), -24, 2.3f); ground(PAL_RAMP(RAMP_PEACH, 3), 0); tk_post_darken(13);
+    sky_night(G0 + t); wd_cam(lerp(-20, 60, k_ease(t, 0, len)), -24, 2.3f); ground(PAL_RAMP(RAMP_PEACH, 3), 0); tk_post_darken(13);
     lanterns(-90, 150, -62, 8, 6, lit, G0 + t);
     long_table(-80, 160);
     bowl(-42, -14, 0, 1); bowl(-24, -14, 1, 1);
@@ -84,12 +100,12 @@ static void s_table(float t, float len) {
 }
 /* B5 2480-2559: "for whoever, whoever's" - eight flashes, a quarter bar each: the night this show is about */
 static void s_flash(float t, float len) {
-    int k = (int)((G0 - F_FLASH) / 10 + 0.5f); float pop = k_back(t, 0, 5, 2.2f);
+    int k = (int)((G0 - F_FLASH) / 10 + 0.5f);
     static const uint8_t BG[8] = { PAINT_ROSE, PAINT_GRAPE, PAINT_COBALT, PAINT_TEAL, PAINT_CHARCOAL, PAINT_TANGERINE, PAINT_NAVY, PAINT_ROSE };
     burst(120, 80, PAL_PAINT(BG[k], 1), PAL_PAINT(BG[k], 2), k * 0.5f + t * 0.03f, 8);
     speedlines(PAL_WHITE, t * 2 + k * 7, (k & 1) ? 1 : -1, 6, 40 + k, 0, 160);
-    rig_shadow = 0; float z = 0.8f + 0.2f * pop;
-    bones_lod = 0; mayor_lod = 0;                      /* flash cuts with an overshooting zoom: no detail that flickers in and out */
+    rig_shadow = 0; float z = 1.0f;
+    bones_lod = 0; mayor_lod = 0; /* cut on the beat; keep each insert at its own fixed framing */
     switch (k) {
     case 0: { wd_cam(0, 0, 3.0f * z); wd_rect(-30, -14, 60, 28, PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_PAINT(PAINT_ROSE, 0)); wd_text(-9, -9, "N", 3.0f, PAL_UI_RED, PAL_PAINT(PAINT_CHERRY, 0)); wd_rect(2, 12, 2, 6 + t, PAL_UI_RED, 0); } break;   /* the N that bleeds back */
     case 1: { wd_cam(0, -10, 3.4f * z); wd_rect(-30, 0, 60, 4, PAL_RAMP(RAMP_WOOD, 4), INK); for (int i = 0; i < 3; i++) { wd_rect(-13 + i * 12, -12, 3, 12, PAL_PAINT(PAINT_BONE, 2), INK); if (i) wd_blob_ol(-11.5f + i * 12, -15 + 0.5f * sinf(t + i), 1.6f, 2.8f, 0, i == 2 ? PAL_PAINT(PAINT_SKY, 1) : PAL_PAINT(PAINT_LEMON, 2), INK, WB_OUT); else wd_line(-11.5f, -13, -10, -20 - t * 0.4f, 0.4f, PAL_GRAY_L); } } break;   /* three candles */
@@ -99,7 +115,7 @@ static void s_flash(float t, float len) {
     case 5: { wd_cam(0, 0, 2.6f * z); wd_rect(-34, -14, 68, 28, PAL_WHITE, INK); for (int i = 0; i < 11; i++) wd_blob_ol(-30 + i * 6, -14, 3, 2.2f, 0, i & 1 ? PAL_WHITE : PAL_PAINT(PAINT_ROSE, 2), INK, WB_OUT); wd_text(-29, -5, "BAKE TEN", 1.25f, PAL_PAINT(PAINT_TEAL, 0), 0); wd_text(24 + t * 0.4f, 6 + 14 * k_out(t, 0, 7), "T", 1.25f, PAL_PAINT(PAINT_TEAL, 0), PAL_WHITE); } break;   /* BAKE TEN(T) */
     case 6: { wd_cam(0, -30, 1.9f * z); wd_rect(20, -80, 60, 120, PAL_RAMP(RAMP_STONE, 4), PAL_RAMP(RAMP_STONE, 1)); for (int r = 0; r < 12; r++) wd_line(20, -80 + r * 10, 80, -80 + r * 10, 0.4f, PAL_RAMP(RAMP_STONE, 1));
               float lx = -30 + t * 2.2f, ly = -52 - t * 1.4f; wd_blob_ol(lx, ly, 5.5f, 6.5f, 0.1f * sinf(t * 0.4f), PAL_PAINT(PAINT_LEMON, 2), INK, WB_OUT | WB_SHADE); wd_text(lx - 2, ly - 3.5f, "1", 0.9f, PAL_PAINT(PAINT_MAGENTA, 0), 0); wd_line(lx, ly + 6.5f, lx - 2, ly + 14, 0.4f, PAL_PAINT(PAINT_CHOCOLATE, 1)); } break;   /* Sunny's lost "1" */
-    default: { sky_night(G0 + t); wd_cam(0, -60, 1.5f); wd_rect(-12, -40, 24, 100, PAL_RAMP(RAMP_STONE, 4), PAL_RAMP(RAMP_STONE, 1)); firework(34, -78, t + 14, 1, PAL_UI_PINK, PAL_WHITE, 24); firework(-36, -70, t + 4, 0, PAL_PAINT(PAINT_VAPE_PURPLE, 2), PAL_PAINT(PAINT_LAVENDER, 2), 11); }   /* a pink heart, and a purple answer */
+    default: { sky_night(G0 + t); wd_cam(0, -60, 1.5f); wd_rect(-12, -40, 24, 100, PAL_RAMP(RAMP_STONE, 4), PAL_RAMP(RAMP_STONE, 1)); firework(-36, -78, t + 14, 1, PAL_UI_PINK, PAL_WHITE, 24); firework(34, -70, t + 4, 0, PAL_PAINT(PAINT_VAPE_PURPLE, 2), PAL_PAINT(PAINT_LAVENDER, 2), 11); }   /* a pink heart, and a purple answer */
     }
     (void)len;
 }
