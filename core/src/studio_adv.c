@@ -29,7 +29,6 @@
 static uint8_t mix_col;                 /* Mix view: 0 pan, 1 sound, 2 swing, 3 live state */
 static uint8_t g_pat, g_trk, g_stp, g_top;      /* the Note grid's cursor: pattern, track, step; g_top = the highest pitch on screen */
 static uint8_t g_note[SX_TRACKS];               /* each track's pitch cursor (a drum track: its drum 1..8); 0 = not set yet */
-static char pat_ch(int p) { return (char)(p < 26 ? 'A' + p : 'a' + p - 26); }     /* a pattern's letter: A..Z, then a..f (32 patterns) */
 static uint8_t g_box, g_ax, g_at;       /* the Note grid's box: on, and its anchor step / track (the other corner is the cursor) */
 static uint8_t g_clip[SX_TRACKS * SONG_STEPS];  /* the box clipboard, row by row: g_ch tracks of g_cw steps (256 B in .bss) */
 static uint8_t g_cw, g_ch, g_cdrum;     /* its size, and one bit per row: that row was a drum track */
@@ -114,29 +113,28 @@ void st_xmasks(int op, int slot, const uint8_t *map)
 
 int st_adv_line_pass(int line)
 {
-    int i, n, sec, pass;
-    if (!X->version) return -1;
-    n = songx_len(X);
-    for (i = 0; i < n; i++) {
-        songx_at(X, i, &sec, &pass);
-        if (X->sect[sec].line[pass % SX_LINES] == line) return i;
+    int entry, pos = 0;
+    unsigned seen = 0;
+    if (!X->version || line < 0 || line >= SX_LYRIC_LINES) return -1;
+    for (entry = 0; entry < X->arrange_len; entry++) {
+        int sec = X->arrange[entry] % SX_SECTIONS;
+        const SxSection *part = &X->sect[sec];
+        if (!(seen & (1u << sec))) {
+            int p;
+            for (p = 0; p < DOOMO_MIN(part->npat, SX_LINES); p++)
+                if (part->line[p] == line) return pos + p;
+            seen |= 1u << sec;
+        }
+        pos += part->npat;
     }
     return -1;
 }
 
 int st_adv_line_pattern(int line)
 {
-    int i, n, sec, pass, pat;
-    if (!X->version) {
-        int pos = studio_line_pos(SS, line);
-        return pos < 0 ? -1 : SS->order[pos] & 3;
-    }
-    n = songx_len(X);
-    for (i = 0; i < n; i++) {
-        pat = songx_at(X, i, &sec, &pass);
-        if (X->sect[sec].line[pass % SX_LINES] == line) return pat < SONG_PATTERNS ? pat : -1;
-    }
-    return -1;
+    int pos = studio_line_pos(SS, line);
+    if (pos < 0) return -1;
+    return X->version ? songx_at(X, pos, NULL, NULL) : SS->order[pos] & 3;
 }
 
 /* ---- one edit = one undo step ------------------------------------------------------------------------------------------ */

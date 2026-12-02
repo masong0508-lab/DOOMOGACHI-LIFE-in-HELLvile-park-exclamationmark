@@ -512,6 +512,7 @@ static const DrumDef kits[SONG_KIT_COUNT][SONG_DRUM_COUNT] = {
 /* ====================================================================== */
 /* player state                                                             */
 typedef struct { uint16_t freq; uint8_t vol, wave, valid; } Sent;
+enum { PLAY_ORDER, PLAY_PATTERN, PLAY_ONE_PASS, PLAY_ORDER_ONCE };
 
 /* (field order packs the struct: the GBA's EWRAM is full, ST-PLAY added the range and jam fields at no cost) */
 static struct {
@@ -519,7 +520,7 @@ static struct {
     const SongExt *x;         /* ST-ADV: the Advanced arrangement, NULL = the classic song */
     int16_t  over;            /* singer override (resident id) or -1        */
     int16_t  prev_music;      /* background song to restore                  */
-    uint8_t  on, solo, solo_pat;
+    uint8_t  on, mode, solo_pat;
     uint8_t  mute_mask;       /* live editor mixer: one bit per output lane */
     int8_t   solo_track;      /* -1 all lanes, else 0..3                    */
     uint8_t  blk;             /* ST-ADV: 1 = the continuation block of a 3 / 4 bar pattern is playing (same pass, same lyric line) */
@@ -622,7 +623,7 @@ static void silence_all(void)
 static int cur_pattern(void)
 {
     const DoomoSong *s = P.s;
-    if (P.solo) return P.solo_pat;
+    if (P.mode == PLAY_PATTERN) return P.solo_pat;
     if (P.x) {
         int head = songx_at(P.x, P.ord, 0, 0), c = P.blk ? songx_cont(P.x, head) : -1;
         return c >= 0 ? c : head;
@@ -889,7 +890,7 @@ static void begin_line(void)
 {
     const DoomoSong *s = P.s;
     int line = -1, k;
-    if (P.solo) {
+    if (P.mode == PLAY_PATTERN) {
         for (k = 0; k < DOOMO_CLAMP(s->order_len, 1, SONG_ORDER_MAX); k++)
             if (s->order[k] % SONG_PATTERNS == P.solo_pat) { line = SONG_LINE_OF(k); break; }
     } else if (P.x) {
@@ -1033,7 +1034,7 @@ static void seek_lyrics(void)
 static int advance(void)
 {
     P.step++;
-    if (P.solo) {
+    if (P.mode == PLAY_PATTERN) {
         if (P.step < P.rto) return 1;
         P.step = P.rfrom;
         if (P.rfrom) seek_lyrics();
@@ -1042,10 +1043,11 @@ static int advance(void)
     if (P.step < (P.x ? songx_plen(P.x, cur_pattern()) : SONG_STEPS)) return 1;      /* a one-bar pattern ends its block at step 16 */
     P.step = 0;
     if (P.x && !P.blk && songx_cont(P.x, songx_at(P.x, P.ord, 0, 0)) >= 0) { P.blk = 1; return 1; }   /* 3 / 4 bars: on into the next block */
+    if (P.mode == PLAY_ONE_PASS) return 0;
     P.blk = 0;
     P.ord++;
     if (P.ord < order_len()) return 1;
-    if (!(P.s->flags & SONGF_LOOP)) return 0;
+    if (P.mode == PLAY_ORDER_ONCE || !(P.s->flags & SONGF_LOOP)) return 0;
     P.ord = 0;
     return 1;
 }
@@ -1129,9 +1131,7 @@ static void sustain(void)
 
 /* ====================================================================== */
 /* public API                                                               */
-static const SongExt *next_x;          /* song_play_ext hands its arrangement to start() */
-
-static void start(const DoomoSong *s, int over, int solo, int pat, int ord, int step)
+static void start(const DoomoSong *s, const SongExt *x, int over, int mode, int pat, int ord, int step)
 {
     int keep_music = P.on;
     if (!s) return;
@@ -1143,10 +1143,9 @@ static void start(const DoomoSong *s, int over, int solo, int pat, int ord, int 
     memset(P.age, 0, sizeof(P.age));
     P.drum = 0;
     P.s = s;
-    P.x = next_x;
-    next_x = 0;
+    P.x = x;
     P.over = (int16_t)(over >= 0 && over <= DOOMO_PLAYER_ID ? over : -1);
-    P.solo = (uint8_t)solo;
+    P.mode = (uint8_t)mode;
     P.solo_pat = (uint8_t)(pat & (SONG_PATTERNS - 1));
     P.on = 1;
     P.pv_ticks = 0;
@@ -1156,7 +1155,7 @@ static void start(const DoomoSong *s, int over, int solo, int pat, int ord, int 
     P.rot = 0;
     P.lead = -1;
     P.beat_age = 0;
-    P.ord = (uint8_t)DOOMO_CLAMP(ord, 0, order_len() - 1);
+    P.ord = (uint16_t)DOOMO_CLAMP(ord, 0, order_len() - 1);
     P.blk = 0;
     P.step = (uint8_t)DOOMO_CLAMP(step, 0, SONG_STEPS - 1);
     silence_all();
@@ -1169,24 +1168,32 @@ static void start(const DoomoSong *s, int over, int solo, int pat, int ord, int 
 
 void song_play_at(const DoomoSong *s, int singer_override, int order_pos, int step)
 {
-    start(s, singer_override, 0, 0, order_pos, step);
+    start(s, NULL, singer_override, PLAY_ORDER, 0, order_pos, step);
 }
 
 void song_play_ext(const DoomoSong *s, const SongExt *x, int singer_override)
 {
-    next_x = x;
-    start(s, singer_override, 0, 0, 0, 0);
+    start(s, x, singer_override, PLAY_ORDER, 0, 0, 0);
 }
 
 void song_play_ext_at(const DoomoSong *s, const SongExt *x, int singer_override, int pos, int step)
 {
-    next_x = x;
-    start(s, singer_override, 0, 0, pos, step);
+    start(s, x, singer_override, PLAY_ORDER, 0, pos, step);
+}
+
+void song_play_once(const DoomoSong *s, const SongExt *x)
+{
+    start(s, x, -1, PLAY_ORDER_ONCE, 0, 0, 0);
+}
+
+void song_play_pass(const DoomoSong *s, const SongExt *x, int singer_override, int pos)
+{
+    start(s, x, singer_override, PLAY_ONE_PASS, 0, pos, 0);
 }
 
 void song_play(const DoomoSong *s, int singer_override)
 {
-    start(s, singer_override, 0, 0, 0, 0);
+    start(s, NULL, singer_override, PLAY_ORDER, 0, 0, 0);
 }
 
 void song_mixer_set(uint8_t mute_mask, int solo_track)
@@ -1202,14 +1209,14 @@ int song_mixer_solo(void) { return P.solo_track; }
 
 void song_play_pattern(const DoomoSong *s, int pattern, int step)
 {
-    start(s, -1, 1, pattern, 0, step);
+    start(s, NULL, -1, PLAY_PATTERN, pattern, 0, step);
 }
 
 void song_play_range(const DoomoSong *s, int pattern, int from, int to)
 {
     from = DOOMO_CLAMP(from, 0, SONG_STEPS - 1);
     to = DOOMO_CLAMP(to, from + 1, SONG_STEPS);
-    start(s, -1, 1, pattern, 0, from);
+    start(s, NULL, -1, PLAY_PATTERN, pattern, 0, from);
     P.rfrom = (uint8_t)from;
     P.rto = (uint8_t)to;
 }

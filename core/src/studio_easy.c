@@ -46,8 +46,7 @@ void st_start(void)
     }
     k = target(&pos);
     if (k == TG_PATTERN) song_play_pattern(SS, studio.pat, studio.stp);
-    else if (st_adv_on() && studio.tab != STAB_LYRICS) st_adv_play(pos, -1);   /* the arrangement plays, not the classic order */
-    else song_play_at(SS, -1, pos, 0);
+    else st_adv_play(pos, -1);
 }
 
 /* ---- the cursor's cell ----------------------------------------------------------------------------- */

@@ -1,5 +1,11 @@
 # Stream STUDIO: status
 
+- **December 2, 2026 · Studio vocals.** Lyrics START and both vocal auditions follow the Advanced arrangement. The Choir audition requires a syllable and an audible lead onset. One-pass previews include the linked bars and stop even if the song loops. The fitter counts played notes across both blocks, leaves shared notes intact when choosing whether to merge, and supports undo for lyric and lead edits. PERFORM scores the actual melody on each pass. Native control tests cover pass 505, the highest pattern f, linked one-bar cutoffs and repeated lyric assignments. The Studio, Easy and Play runner tours passed at 240×160 and 320×240.
+- **Re-compose and Undo.** Re-compose preserves handwritten Advanced lead blocks. Through the Song menu, one Undo restored the complete song and arrangement byte for byte on the final PS1 disc (5,400 bytes), Dreamcast and PS2 discs (5,408 bytes each). The preceding Dreamcast disc failed the same controller check. The native regression also covers a handwritten continuation after a generated pattern.
+- **Advanced Lyrics on PCSX-Redux.** With a 506-pass song assembled from repeated sections, a 45-frame idle Lyrics window went from 851 to 89 vblanks (3.17 to 30.34 measured fps). The slowest interval went from 20 vblanks to two. Each lookup now checks a distinct section’s lyric assignments once. Counts are rebuilt every displayed frame as the song changes.
+
+- **Advanced Lyrics on mGBA.** On the same 506-pass arrangement, the 45-tick Lyrics window took 90 video frames, down from 2,160. Drawn FPS rose from 1.2 to 30.0. Playback from the selected late line reached passes 505 and 506.
+
 Kept by the stream's lead (rules: ../PARALLEL_WAVES.md section 5). Update it with every landing.
 
 - **Last update:** 2026-11-15 (ST-PLAY land agent): ST-PLAY landed on top of ST-EASY (commit titles `STUDIO ST-PLAY: ...`). Rebased tree: core 1533 tests pass, SAN only the old reports, xcheck 434 files OK; PS1 margin 110,352 B below the stack top with the boot FMV (resident +256 B, all in `song_player.c`), PLAY windows 30.13-30.25 fps and the studio windows 30.0-30.5; GBA PLAY windows 30.0 (work 23.1-27.3 ms avg), the STAGE tab is still 22.5 fps (37 ms, S3-8's, not this package); `make -C dc` builds, `dc-host-test` passes.

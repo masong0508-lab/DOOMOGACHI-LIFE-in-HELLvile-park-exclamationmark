@@ -150,6 +150,34 @@ int studio_line_pat(const DoomoSong *s, int line)
     return pos < 0 ? -1 : s->order[pos] & 3;
 }
 
+/* Read the lead as it plays: a short block skips its stored second bar, and a
+ * linked block contributes its own notes to the same lyric line. */
+int studio_lead_pass(const DoomoSong *s, int pat, uint8_t *cells, int *steps)
+{
+    const SongExt *x = s == SS ? st_adv_ext() : NULL;
+    int block = pat, count = 0, total = 0, part;
+    if (steps) *steps = 0;
+    if (pat < 0 || pat >= (x ? SX_PATTERNS : SONG_PATTERNS)) return 0;
+    if (!x) {
+        if (cells) memcpy(cells, s->notes[pat][0], SONG_STEPS);
+        if (steps) *steps = SONG_STEPS;
+        return song_lead_onsets(s, pat);
+    }
+    for (part = 0; part < 2 && block >= 0; part++) {
+        int i, n = songx_plen(x, block);
+        const uint8_t *lead = block < SONG_PATTERNS ? s->notes[block][0] :
+                              x->map[block][0] ? x->pool[x->map[block][0] - 1] : NULL;
+        if (lead) {
+            for (i = 0; i < n; i++) if (lead[i] >= 2) count++;
+            if (cells) memcpy(cells + total, lead, (size_t)n);
+        } else if (cells) memset(cells + total, 0, (size_t)n);
+        total += n;
+        block = songx_cont(x, block);
+    }
+    if (steps) *steps = total;
+    return count;
+}
+
 /* the most syllables of a lyric line sung over pattern `pat` (0 = none) */
 static int pattern_words(const DoomoSong *s, int pat)
 {
@@ -475,6 +503,7 @@ void studio_style_bpm(int genre, int *lo, int *hi)
 void studio_compose_scale(DoomoSong *s, int genre, uint32_t seed, int scale)
 {
     const GenreStyle *st;
+    const SongExt *x = s == SS ? st_adv_ext() : NULL;
     DoomoRng r;
     const uint8_t *pa, *pb, *pc;
     Motif mv, mc;
@@ -536,8 +565,16 @@ void studio_compose_scale(DoomoSong *s, int genre, uint32_t seed, int scale)
     write_drums(s, 1, st->drums, 1);
     write_drums(s, 2, st->drums, 2);
     write_drums(s, 3, st->drums, 3);
-    /* the intro hook is the instrument's moment: thinner on lyrics */
-    for (i = 0; i < SONG_LYRIC_LINES; i++) studio_autofit(s, i);
+    /* Fit only the patterns this take generated. The player owns the words and
+     * melody of any pass that uses an Advanced block, including a linked tail. */
+    for (i = 0; i < SONG_LYRIC_LINES; i++) {
+        if (!s->lyrics[i][0]) continue;
+        if (x) {
+            int pat = studio_line_pat(s, i);
+            if (pat < 0 || pat >= SONG_PATTERNS || songx_cont(x, pat) >= SONG_PATTERNS) continue;
+        }
+        studio_autofit(s, i);
+    }
 }
 
 /* ====================================================================== */
@@ -1026,67 +1063,99 @@ void studio_auto_parts(DoomoSong *s)
 
 /* ====================================================================== */
 /* auto-fit + word filter                                                   */
-int studio_autofit(DoomoSong *s, int line)
+/* A sparse, silent lead has no editable notes. The fitter can extend an
+ * existing note but never needs to allocate a new pattern for it. */
+static uint8_t *fit_block(DoomoSong *s, int pat)
 {
-    int pos = studio_line_pos(s, line), pat, m, n, changed = 0, guard;
+    if (pat < SONG_PATTERNS) return s->notes[pat][0];
+#if STUDIO_ADV
+    if (s == SS && studio.xw.map[pat][0]) return studio.xw.pool[studio.xw.map[pat][0] - 1];
+#endif
+    return NULL;
+}
+
+/* A continuation can also appear as its own pass. Check every assignment
+ * before merging an onset that another line needs. */
+static int shared_lead(const DoomoSong *s, const SongExt *x, int line, int pat)
+{
+    int i, p;
+    if (x) {
+        unsigned seen = 0;
+        int tail = songx_cont(x, pat);
+        uint32_t blocks = 1u << pat;
+        if (tail >= 0) blocks |= 1u << tail;
+        for (i = 0; i < x->arrange_len; i++) {
+            int sec = x->arrange[i] % SX_SECTIONS;
+            const SxSection *part = &x->sect[sec];
+            if (seen & (1u << sec)) continue;
+            seen |= 1u << sec;
+            for (p = 0; p < part->npat; p++) {
+                int other = part->line[p % SX_LINES], head = part->pat[p], end;
+                if (other == line || !songx_line_text(s, x, other)[0]) continue;
+                end = songx_cont(x, head);
+                if ((blocks & (1u << head)) || (end >= 0 && (blocks & (1u << end)))) return 1;
+            }
+        }
+    } else {
+        for (p = 0; p < s->order_len && p < SONG_ORDER_MAX; p++)
+            if ((s->order[p] & 3) == pat && SONG_LINE_OF(p) != line && s->lyrics[SONG_LINE_OF(p)][0]) return 1;
+    }
+    return 0;
+}
+
+static int fit_line(DoomoSong *s, int line, int record)
+{
+    const SongExt *x = s == SS ? st_adv_ext() : NULL;
+    uint8_t cells[2 * SONG_STEPS];
+    int pat = studio_line_pat(s, line), next, head_steps, steps, m, n, changed = 0, guard;
     char *t = st_line_buf(s, line);
-    if (!t || pos < 0 || !t[0]) return 0;
-    pat = studio_line_pat(s, line);
-    if (pat < 0) return 0;
-    m = song_lead_onsets(s, pat);
+    if (!t || !t[0] || pat < 0) return 0;
+    m = studio_lead_pass(s, pat, cells, &steps);
+    next = songx_cont(x, pat);
+    head_steps = songx_plen(x, pat);
+    if (next >= 0 && !fit_block(s, next)) steps = head_steps;
     n = song_syllables(t, NULL, 0);
     /* too few words: la la la */
     for (guard = 0; n < m && guard < 16; guard++) {
         int len = (int)strlen(t);
         const char *add = (m - n == 1 && !changed) ? " oh" : " la";
         if (len + 3 > SONG_LYRIC_LEN - 1) break;
+        if (record && !changed) st_line_touch_text(s, line);
         memcpy(t + len, add, 4);
         n++;
         changed = 1;
     }
     /* still too few: merge the last notes into long ones (only when no
      * other lyric line is sung on this pattern) */
-    {
-        int p2, shared = 0;
-        for (p2 = 0; p2 < s->order_len && p2 < SONG_ORDER_MAX; p2++)
-            if ((s->order[p2] & 3) == pat && SONG_LINE_OF(p2) != line &&
-                s->lyrics[SONG_LINE_OF(p2)][0]) shared = 1;
-        if (s == &studio.song && st_adv_on())           /* the arrangement's own passes decide */
-            for (shared = 0, p2 = 0; p2 < st_line_count(s); p2++)
-                if (p2 != line && st_line_text(s, p2)[0] && studio_line_pat(s, p2) == pat) shared = 1;
-        if (shared) guard = SONG_STEPS;
-        else guard = 0;
-    }
-    for (; n < m && guard < SONG_STEPS; guard++) {
+    guard = n < m && shared_lead(s, x, line, pat) ? steps : 0;
+    for (; n < m && guard < steps; guard++) {
         int i;
-        uint8_t *c = s->notes[pat][0];
-        for (i = SONG_STEPS - 1; i > 0; i--) if (c[i] >= 2) break;
+        uint8_t *c = cells;
+        for (i = steps - 1; i > 0; i--) if (c[i] >= 2) break;
         if (i <= 0) break;
         c[i] = SONG_HOLD;
         m--;
         changed = 1;
     }
     /* too many words: split long notes */
-    for (guard = 0; n > m && guard < SONG_STEPS; guard++) {
-        uint8_t *c = s->notes[pat][0];
-        int i, best = -1, blen = 0, run = 0, note = 0, start = -1;
-        for (i = 0; i <= SONG_STEPS; i++) {
-            int v = i < SONG_STEPS ? c[i] : 0;
+    for (guard = 0; n > m && guard < steps; guard++) {
+        uint8_t *c = cells;
+        int i, best = -1, blen = 0, run = 0, start = -1;
+        for (i = 0; i <= steps; i++) {
+            int v = i < steps ? c[i] : 0;
             if (v == SONG_HOLD && start >= 0) { run++; continue; }
             if (start >= 0 && run > blen) { blen = run; best = start; }
             run = 0;
             start = v >= 2 ? i : -1;
-            if (v >= 2) note = v;
         }
-        (void)note;
         if (best < 0 || blen < 1) {
             /* no held notes left: turn a rest after a note into a note */
             int prev = 0;
-            for (i = 0; i < SONG_STEPS; i++) {
+            for (i = 0; i < steps; i++) {
                 if (c[i] >= 2) prev = c[i];
                 else if (c[i] == SONG_REST && prev) { c[i] = (uint8_t)prev; break; }
             }
-            if (i >= SONG_STEPS) break;
+            if (i >= steps) break;
         } else {
             int mid = best + (blen + 1) / 2;
             c[mid] = c[best];
@@ -1094,8 +1163,24 @@ int studio_autofit(DoomoSong *s, int line)
         m++;
         changed = 1;
     }
+    if (changed) {
+        int offset = 0, block = pat;
+        while (offset < steps) {
+            uint8_t *dest = fit_block(s, block);
+            int len = songx_plen(x, block);
+            if (dest && memcmp(dest, cells + offset, (size_t)len)) {
+                if (record) ed_touch(dest, len);
+                memcpy(dest, cells + offset, (size_t)len);
+            }
+            offset += len;
+            block = next;
+        }
+    }
     return changed;
 }
+
+int studio_autofit(DoomoSong *s, int line) { return fit_line(s, line, 0); }
+int st_fit_line(int line) { return fit_line(SS, line, 1); }
 
 /* rude words (ROT13, so this file stays polite) -> cute ones */
 static const char *const rude_rot[] = { "qnza", "fuvg", "shpx", "ovgpu", "penc", "cvff",

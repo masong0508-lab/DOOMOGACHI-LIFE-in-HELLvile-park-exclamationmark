@@ -82,7 +82,7 @@ void stage_start(void)
     studio.show_t = 0;
     studio.applause = 15;
     studio.sung_lines = studio.fit_lines = 0;
-    studio.last_line = 0xFF;
+    studio.last_pass = -1;
     studio.encore = 0;
     studio.happy_gain = 0;
     song_stop();
@@ -129,13 +129,6 @@ static void finish_show(void)
     audio_sfx(studio.encore ? SFX_CONFETTI : SFX_HAPPY);
 }
 
-static int line_fits(int line)
-{
-    int pat = st_adv_line_pattern(line);                 /* ST-ADV: the pattern the arrangement sings it over */
-    if (pat < 0 || !st_line_text(SS, line)[0]) return 0;
-    return song_syllables(st_line_text(SS, line), NULL, 0) == song_lead_onsets(SS, pat);
-}
-
 void tab_stage_update(void)
 {
     if (!studio.show) {
@@ -148,25 +141,24 @@ void tab_stage_update(void)
     }
     studio.show_t++;
     if (studio.show == 1) {
-        int pl;
-        if (studio.show_t == CURTAIN_T) st_adv_play(0, -1);      /* the arrangement when there is one */
+        int pass, line;
+        if (studio.show_t == CURTAIN_T) song_play_once(SS, st_adv_ext());
         if (btn_pressed(BTN_B)) { stage_leave(); st_msg("Show cancelled"); return; }
-        pl = song_pos_line();
-        if (song_playing() && pl >= 0 && pl != studio.last_line) {
-            int n = 0;
-            uint32_t m = st_line_mask(SS, pl);
-            while (m) { m &= m - 1; n++; }
-            studio.last_line = (uint8_t)pl;
-            studio.sung_lines++;
-            if (line_fits(pl)) studio.fit_lines++;
-            studio.applause = (uint8_t)DOOMO_MIN(100, studio.applause + 5 + 3 * line_fits(pl) + n / 5);
+        pass = song_pos_order();
+        line = song_pos_line();
+        if (pass >= 0 && pass != studio.last_pass) {
+            studio.last_pass = (int16_t)pass;
+            if (line >= 0) {
+                int n = 0, onsets = studio_lead_pass(SS, song_pos_pattern(), NULL, NULL);
+                int fits = song_syllables(st_line_text(SS, line), NULL, 0) == onsets;
+                uint32_t m = st_line_mask(SS, line);
+                while (m) { m &= m - 1; n++; }
+                studio.sung_lines++;
+                if (fits) studio.fit_lines++;
+                studio.applause = (uint8_t)DOOMO_MIN(100, studio.applause + 5 + 3 * fits + n / 5);
+            }
         }
-        if (!song_playing() && song_pos_line() < 0 && studio.last_line == 0xFF && studio.show_t > CURTAIN_T + 2)
-            studio.last_line = 0xFE;      /* an instrumental: keep going */
-        /* the end: a one-shot song stops by itself, a looping one after a pass */
-        if (studio.show_t > CURTAIN_T + 2 &&
-            (!song_playing() || song_pos_ticks() >= st_adv_ticks()))
-            finish_show();
+        if (studio.show_t > CURTAIN_T && !song_playing()) finish_show();
         return;
     }
     /* bows */

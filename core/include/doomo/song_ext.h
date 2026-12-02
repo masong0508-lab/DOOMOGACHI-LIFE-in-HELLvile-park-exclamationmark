@@ -153,6 +153,10 @@ int  songx_pattern_cost(const DoomoSong *s, const SongExt *x, int pat);  /* note
 int  songx_pattern_copy(DoomoSong *s, SongExt *x, int from);
 /* start playing the arrangement at pass `pos` (a flat pass number), `step` into it; x = NULL is song_play_at */
 void song_play_ext_at(const DoomoSong *s, const SongExt *x, int singer_override, int pos, int step);
+/* Stage performance: play the complete arrangement once, including a song saved on loop. */
+void song_play_once(const DoomoSong *s, const SongExt *x);
+/* Studio audition: play exactly one pass, including its continuation, even if the song loops. */
+void song_play_pass(const DoomoSong *s, const SongExt *x, int singer_override, int pos);
 /* serialization (one page): returns bytes, 0 when it does not fit in cap; songx_decode 1 = ok */
 uint32_t songx_encode(const DoomoSong *s, const SongExt *x, uint8_t *dst, uint32_t cap);
 int  songx_decode(const DoomoSong *s, SongExt *x, const uint8_t *src, uint32_t len);

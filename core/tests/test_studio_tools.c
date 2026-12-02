@@ -335,6 +335,25 @@ static void pick(int item)
     msg_fits();
 }
 
+TEST(studio_vocal_preview_ends_on_a_single_looping_pass)
+{
+    int i;
+    open_notes();
+    studio.song.flags |= SONGF_LOOP;
+    studio.song.singer[0] = DOOMO_PLAYER_ID;
+    studio.song.notes[0][0][0] = 60;
+    strcpy(studio.song.lyrics[0], "oh");
+    st_set_tab(STAB_CHOIR);
+    press(BTN_A); pick(0);
+    CHECK_EQ(song_pos_line(), 0);
+    CHECK_EQ(song_pos_note(0), 60);
+    for (i = 0; i < 130 && song_playing(); i++) song_tick();
+    CHECK(!song_playing());
+    studio.song.lyrics[0][0] = 0;
+    press(BTN_A); pick(0);
+    CHECK(!song_playing());
+}
+
 /* SELECT tap, then the items a, b (b < 0: only a) */
 static void tools(int a, int b)
 {
@@ -533,7 +552,7 @@ TEST(tools_choir_auto_harmony_writes_thirds_for_every_used_pattern_in_one_step)
     CHECK_STR(studio.msg, "Write a lead melody first");
 }
 
-TEST(tools_lyric_fit_report_says_words_against_notes)
+TEST(tools_lyric_fit_report_says_syllables_against_notes)
 {
     open_notes();
     studio.song.order_len = 1; studio.song.order[0] = 0;
@@ -543,13 +562,13 @@ TEST(tools_lyric_fit_report_says_words_against_notes)
     frames(2, 0);
     studio.lsel = 0;
     tools(6, -1);
-    CHECK_STR(studio.msg, "3 words, 2 notes: too many");
+    CHECK_STR(studio.msg, "3 syllables, 2 notes");
     strcpy(studio.song.lyrics[0], "la");
     tools(6, -1);
-    CHECK_STR(studio.msg, "1 word, 2 notes: la la fills");
+    CHECK_STR(studio.msg, "1 syllable, 2 notes");
     strcpy(studio.song.lyrics[0], "la la");
     tools(6, -1);
-    CHECK_STR(studio.msg, "2 words, 2 notes: a fit!");
+    CHECK_STR(studio.msg, "2 syllables, 2 notes: a fit!");
     CHECK_EQ(ed_undo_steps(), 0);                             /* a report changes nothing */
 }
 
@@ -1334,6 +1353,59 @@ static void open_adv(int order_len)
     studio.osel = 0;
 }
 
+TEST(adv_vocal_preview_and_lyrics_start_use_the_arranged_pass)
+{
+    SongExt *x = &studio.xw;
+    int i, tail = (SX_ARRANGE - 1) * SX_SECT_PATS;
+    open_adv(1);
+    studio.song.flags |= SONGF_LOOP;
+    studio.song.singer[0] = DOOMO_PLAYER_ID;
+    strcpy(studio.song.lyrics[0], "classic");             /* absent from the arrangement */
+    strcpy(x->lyr[0], "stay here");
+    x->sections = 2;
+    x->patterns = 6;
+    x->arrange_len = SX_ARRANGE;
+    memset(x->arrange, 0, sizeof(x->arrange));
+    x->arrange[SX_ARRANGE - 1] = 1;
+    x->sect[0].npat = x->sect[1].npat = SX_SECT_PATS;
+    memset(x->sect[0].line, SX_NO_LINE, SX_LINES);
+    memset(x->sect[1].line, SX_NO_LINE, SX_LINES);
+    x->sect[1].tempo = 100;
+    x->sect[1].line[0] = SONG_LYRIC_LINES;
+    x->sect[1].pat[0] = 4;
+    CHECK(songx_set_cell(SS, x, 4, 0, 0, 72));
+    CHECK(songx_set_cont(x, 4, 5));
+    CHECK(songx_set_cell(SS, x, 5, 0, 0, 74));
+
+    st_set_tab(STAB_LYRICS);
+    studio.lsel = SONG_LYRIC_LINES;
+    press(BTN_START);
+    CHECK_EQ(song_pos_order(), tail);
+    CHECK_EQ(song_pos_line(), SONG_LYRIC_LINES);
+    CHECK_EQ(song_pos_note(0), 72);
+    for (i = 0; i < 300 && song_pos_order() == tail; i++) song_tick();
+    CHECK_EQ(song_pos_order(), tail + 1);                 /* START keeps playing */
+    song_stop();
+
+    press(BTN_SELECT); pick(0);                           /* Sing this line */
+    CHECK_EQ(song_pos_order(), tail);
+    CHECK_EQ(song_pos_line(), SONG_LYRIC_LINES);
+    st_set_tab(STAB_SONG);                                /* changing tab must not extend the audition */
+    for (i = 0; i < 150 && song_pos_pattern() == 4; i++) song_tick();
+    CHECK_EQ(song_pos_pattern(), 5);                      /* hear the continuation before stopping */
+    CHECK_EQ(song_pos_note(0), 74);
+    for (i = 0; i < 150 && song_playing(); i++) song_tick();
+    CHECK(!song_playing());
+
+    st_set_tab(STAB_CHOIR);
+    press(BTN_A); pick(0);                                /* Hear their voice, past the instrumental intro */
+    CHECK_EQ(song_pos_order(), tail);
+    CHECK_EQ(song_pos_line(), SONG_LYRIC_LINES);
+    CHECK_EQ(song_pos_note(0), 72);
+    song_stop();
+    st_level_set(0);
+}
+
 TEST(adv_keys_insert_a_copy_unique_and_delete_are_undoable_steps)
 {
     int sec0;
@@ -1841,8 +1913,162 @@ TEST(adv_perform_line_fit_follows_the_arrangement)
     CHECK_EQ(st_adv_line_pattern(5), 3);
     studio.xw.sect[0].pat[1] = 9;                                      /* a pattern outside the classic four */
     studio.xw.sect[0].line[1] = 6;
-    CHECK_EQ(st_adv_line_pattern(6), -1);
+    CHECK_EQ(st_adv_line_pattern(6), 9);
     CHECK_EQ(st_adv_line_pattern(7), -1);                              /* never sung */
+    st_level_set(0);
+}
+
+TEST(adv_recompose_preserves_handwritten_leads_and_undo_restores_the_song)
+{
+    DoomoSong before;
+    SongExt arrangement;
+    int linked, i;
+    for (linked = 0; linked <= 1; linked++) {
+        open_adv(1);
+        studio.xw.patterns = 5;
+        studio.xw.sect[0].line[0] = 0;
+        studio.xw.sect[0].pat[0] = linked ? 0 : 4;
+        if (linked) CHECK(songx_set_cont(&studio.xw, 0, 4));
+        CHECK(songx_set_cell(SS, &studio.xw, 4, 0, 0, 72));
+        for (i = 1; i < SONG_STEPS; i++) CHECK(songx_set_cell(SS, &studio.xw, 4, 0, i, SONG_HOLD));
+        strcpy(SS->lyrics[0], "la la la la la la la la la la");
+        before = *SS;
+        arrangement = studio.xw;
+        st_set_tab(STAB_SONG);
+        st_card_close();
+        ed_reset();
+        tools(0, -1);
+        CHECK(memcmp(SS->notes, before.notes, sizeof(before.notes)) != 0);
+        CHECK(memcmp(&studio.xw, &arrangement, sizeof(arrangement)) == 0);
+        CHECK_STR(SS->lyrics[0], before.lyrics[0]);
+        CHECK(ed_undo());
+        CHECK(memcmp(SS, &before, sizeof(before)) == 0);
+        CHECK(memcmp(&studio.xw, &arrangement, sizeof(arrangement)) == 0);
+        st_level_set(0);
+    }
+}
+
+TEST(adv_lyric_fit_reads_the_played_lead_across_both_blocks)
+{
+    SongExt *x = &studio.xw;
+    int syllables, notes;
+    open_adv(1);
+    strcpy(x->lyr[0], "sunshine");                   /* one word, two syllables */
+    x->sect[0].line[0] = SONG_LYRIC_LINES;
+    x->sect[0].pat[0] = 31;
+    x->patterns = SX_PATTERNS;
+    CHECK(songx_set_cont(x, 31, 4));
+    CHECK(songx_set_plen(x, 4, 16));
+    CHECK(songx_set_cell(SS, x, 31, 0, 2, 67));
+    CHECK(songx_set_cell(SS, x, 4, 0, 8, 72));
+    CHECK(songx_set_cell(SS, x, 4, 0, 19, 76));       /* a stored note after the short block ends */
+    CHECK_EQ(tl_fit_status(SS, SONG_LYRIC_LINES, &syllables, &notes), 0);
+    CHECK_EQ(syllables, 2);
+    CHECK_EQ(notes, 2);
+    st_set_tab(STAB_LYRICS);
+    studio.lsel = SONG_LYRIC_LINES;
+    tools(6, -1);
+    CHECK_STR(studio.msg, "2 syllables, 2 notes: a fit!");
+    strcpy(x->lyr[0], "la la la");
+    CHECK(songx_set_cell(SS, x, 4, 0, 9, SONG_HOLD));
+    ed_reset();
+    tools(5, -1);
+    CHECK_EQ(songx_cell(SS, x, 4, 0, 9), 72);
+    CHECK_EQ(songx_cell(SS, x, 4, 0, 19), 76);
+    CHECK_EQ(tl_fit_status(SS, SONG_LYRIC_LINES, &syllables, &notes), 0);
+    CHECK_EQ(notes, 3);
+    CHECK(ed_undo());
+    CHECK_EQ(songx_cell(SS, x, 4, 0, 9), SONG_HOLD);
+    CHECK_EQ(tl_fit_status(SS, SONG_LYRIC_LINES, &syllables, &notes), 2);
+    st_level_set(0);
+}
+
+TEST(adv_choir_audition_skips_silent_words_and_finds_a_linked_melody)
+{
+    SongExt *x = &studio.xw;
+    int i;
+    open_adv(3);
+    SS->singer[0] = DOOMO_PLAYER_ID;
+    strcpy(SS->lyrics[0], "hush");
+    strcpy(SS->lyrics[1], "...");
+    strcpy(SS->lyrics[2], "sing");
+    x->patterns = 5;
+    for (i = 0; i < 3; i++) {
+        x->sect[0].pat[i] = (uint8_t)i;
+        x->sect[0].line[i] = (uint8_t)i;
+    }
+    SS->notes[1][0][0] = 60;                      /* punctuation has no syllables */
+    CHECK(songx_set_cont(x, 2, 4));
+    CHECK(songx_set_cell(SS, x, 4, 0, 0, 72));   /* the first audible lyric comes in on the continuation */
+    st_set_tab(STAB_CHOIR);
+    press(BTN_A); pick(0);
+    CHECK_EQ(song_pos_order(), 2);
+    CHECK_EQ(song_pos_line(), 2);
+    song_stop();
+    CHECK(songx_set_cell(SS, x, 4, 0, 0, SONG_REST));
+    press(BTN_A); pick(0);
+    CHECK(!song_playing());
+    CHECK_STR(studio.msg, "Need lyrics and a lead note");
+    st_level_set(0);
+}
+
+TEST(adv_lyric_fit_keeps_notes_that_another_lyric_uses_on_a_later_pass)
+{
+    SongExt *x = &studio.xw;
+    int i, used;
+    open_adv(3);
+    memset(SS->lyrics[0], 'a', SONG_LYRIC_LEN - 1);     /* one syllable, no space for " la" */
+    SS->lyrics[0][SONG_LYRIC_LEN - 1] = 0;
+    strcpy(SS->lyrics[1], "la la la");
+    x->patterns = 5;
+    x->sect[0].pat[0] = 0;
+    x->sect[0].pat[1] = 1;
+    x->sect[0].line[0] = 0;
+    x->sect[0].line[1] = x->sect[0].line[2] = 1;
+    SS->notes[0][0][0] = 60;
+    CHECK(songx_set_cont(x, 0, 4));
+    CHECK(songx_set_cell(SS, x, 4, 0, 4, 67));
+    CHECK(songx_set_cell(SS, x, 4, 0, 8, 69));
+    for (i = 0; i < 2; i++) {
+        used = i ? 4 : 0;                              /* later pass uses the head, or the continuation alone */
+        x->sect[0].pat[2] = (uint8_t)used;
+        CHECK(!st_fit_line(0));
+        CHECK_EQ(songx_cell(SS, x, 4, 0, 4), 67);
+        CHECK_EQ(songx_cell(SS, x, 4, 0, 8), 69);
+    }
+    st_level_set(0);
+}
+
+TEST(adv_perform_scores_each_arranged_pass_once_including_repeated_lyrics)
+{
+    SongExt *x = &studio.xw;
+    int i;
+    open_adv(4);
+    SS->flags |= SONGF_LOOP;
+    strcpy(SS->lyrics[0], "oh");
+    strcpy(SS->lyrics[1], "sunshine");
+    x->patterns = 5;
+    x->sect[0].npat = 4;
+    for (i = 0; i < 4; i++) {
+        x->sect[0].pat[i] = (uint8_t)i;
+        x->sect[0].line[i] = i == 1 ? 1 : 0;
+        SS->notes[i][0][0] = 64;
+    }
+    SS->notes[1][0][4] = 65;
+    SS->notes[2][0][4] = SS->notes[2][0][8] = 67;
+    CHECK(songx_set_cont(x, 3, 4));
+    CHECK(songx_set_cell(SS, x, 4, 0, 0, 69));
+    CHECK_EQ(tl_fit_status(SS, 0, NULL, NULL), 0);    /* editor uses the first assignment */
+    st_set_tab(STAB_STAGE);
+    stage_start();
+    for (i = 0; i < 700 && studio.show == 1; i++) {
+        song_tick();
+        tab_stage_update();
+    }
+    CHECK_EQ(studio.show, 2);
+    CHECK_EQ(studio.sung_lines, 4);
+    CHECK_EQ(studio.fit_lines, 2);                     /* A and B fit, C and the linked D do not */
+    CHECK(!song_playing());
     st_level_set(0);
 }
 

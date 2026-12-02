@@ -19,29 +19,44 @@ static const uint8_t section_paint[SECTION_COUNT] = { PAINT_ROSE, PAINT_PEACH, P
                                                       PAINT_SKY };
 static const char section_letter[SECTION_COUNT] = { 'S', 'A', 'T', 'B' };
 
-/* stop a one-line preview when its pass is over */
-static void preview_watch(void)
+static int singable_pass(const DoomoSong *s, const SongExt *x, int line, int pattern)
 {
-    if (studio.sing_pos < 0) return;
-    if (!song_playing() || song_pos_order() != studio.sing_pos) {
-        studio.sing_pos = -1;
-        if (song_playing()) song_stop();
-    }
+    const char *words = songx_line_text(s, x, line);
+    return words[0] && song_syllables(words, NULL, 0) > 0 && studio_lead_pass(s, pattern, NULL, NULL) > 0;
 }
 
 static int first_sung_pos(const DoomoSong *s)
 {
+    const SongExt *x = st_adv_ext();
     int p;
-    for (p = 0; p < s->order_len; p++) if (s->lyrics[SONG_LINE_OF(p)][0]) return p;
-    return 0;
+    if (x) {
+        unsigned seen = 0;
+        int entry, pos = 0;
+        for (entry = 0; entry < x->arrange_len; entry++) {
+            int sec = x->arrange[entry] % SX_SECTIONS;
+            const SxSection *part = &x->sect[sec];
+            if (!(seen & (1u << sec))) {
+                for (p = 0; p < part->npat; p++)
+                    if (singable_pass(s, x, part->line[p % SX_LINES], part->pat[p])) return pos + p;
+                seen |= 1u << sec;
+            }
+            pos += part->npat;
+        }
+    } else {
+        for (p = 0; p < s->order_len; p++)
+            if (singable_pass(s, NULL, SONG_LINE_OF(p), s->order[p])) return p;
+    }
+    return -1;
 }
 
 static void preview_line(int pos, int singer)
 {
     song_stop();
-    if (pos < 0) { st_msg("That line isn't in the song"); return; }
-    st_adv_play(pos, singer);
-    studio.sing_pos = (int8_t)pos;
+    if (pos < 0) {
+        st_msg(singer < 0 ? "That line isn't in the song" : "Need lyrics and a lead note");
+        return;
+    }
+    song_play_pass(SS, st_adv_ext(), singer, pos);
 }
 
 /* ====================================================================== */
@@ -59,16 +74,6 @@ static void lyric_done(int ok)
     if (line[0] && STUDIO_LINES(&studio_stats) < STUDIO_LINES_MASK) studio_stats.lines++;
     studio_check_unlocks();
     audio_sfx(SFX_HAPPY);
-}
-
-/* fit of a line: onsets - syllables (0 = fits); *sung = 0 if the line is
- * never sung */
-static int line_fit(const DoomoSong *s, int line, int *onsets, int *syls)
-{
-    int pos = studio_line_pos(s, line), pt = studio_line_pat(s, line);
-    *syls = song_syllables(st_line_text(s, line), NULL, 0);
-    *onsets = pos >= 0 && pt >= 0 ? song_lead_onsets(s, pt) : -1;
-    return pos >= 0;
 }
 
 /* all the (part, who) choices for the line part cycler */
@@ -143,19 +148,29 @@ static void rhyme_report(void)
     audio_sfx(rhymes ? SFX_SPARKLE : SFX_CURSOR);
 }
 
+static void fit_report(int line)
+{
+    int syllables = 0, notes = 0, fit = tl_fit_status(SS, line, &syllables, &notes);
+    if (fit < 0) st_msg(st_line_text(SS, line)[0] ? "This line is not sung yet" : "Write some words first");
+    else st_msg("%d syllable%s, %d note%s%s", syllables, syllables == 1 ? "" : "s", notes,
+                notes == 1 ? "" : "s", fit == 0 ? ": a fit!" : "");
+    audio_sfx(fit == 0 ? SFX_SPARKLE : SFX_CURSOR);
+}
+
 static void lyric_tools(int c)
 {
     int i, n = 0;
     switch (c) {
     case 0: preview_line(studio_line_pos(SS, studio.lsel), -1); break;
-    case 1:
-        ed_touch(SS->notes, (int)sizeof(SS->notes));
-        ed_touch(SS->lyrics, (int)sizeof(SS->lyrics));
-        for (i = SONG_LYRIC_LINES; i < st_line_count(SS); i++) st_line_touch_text(SS, i);
-        for (i = 0; i < st_line_count(SS); i++) n += studio_autofit(SS, i);
-        ed_commit();
-        st_msg(n ? "%d lines fitted" : "Everything fits!", n);
-        break;
+    case 1: {
+        int left = 0;
+        for (i = 0; i < st_line_count(SS); i++) n += st_fit_line(i);
+        for (i = 0; i < st_line_count(SS); i++)
+            if (tl_fit_status(SS, i, NULL, NULL) > 0) left++;
+        if (n) ed_commit();
+        if (left) st_msg("%d line%s still need%s edits", left, left == 1 ? "" : "s", left == 1 ? "s" : "");
+        else st_msg(n ? "%d lines fitted" : "Everything fits!", n);
+        break; }
     case 2:
         ed_touch(SS->line_singers, (int)sizeof(SS->line_singers));
         st_xmasks(XM_TOUCH, 0, NULL);
@@ -177,21 +192,11 @@ static void lyric_tools(int c)
         memset(st_line_buf(SS, studio.lsel), 0, SONG_LYRIC_LEN);
         ed_commit();
         break;
-    case 5:                                   /* was START (START plays now): fit one line to its notes */
-        ed_touch(SS->notes, (int)sizeof(SS->notes));
-        st_line_touch_text(SS, studio.lsel);
-        if (studio_autofit(SS, studio.lsel)) { st_msg("Line %d fits now!", studio.lsel + 1); audio_sfx(SFX_SPARKLE); }
-        else st_msg(st_line_text(SS, studio.lsel)[0] ? "Already a perfect fit" : "Write some words first");
-        ed_commit();
+    case 5:
+        if (st_fit_line(studio.lsel)) ed_commit();
+        fit_report(studio.lsel);
         break;
-    case 6: {                                   /* ST-TOOLS: the syllable fitter's report */
-        int w = 0, nn = 0, v = tl_fit_status(SS, studio.lsel, &w, &nn);
-        if (v < 0) st_msg(st_line_text(SS, studio.lsel)[0] ? "This line is not sung yet" : "Write some words first");
-        else if (v == 0) st_msg("%d word%s, %d note%s: a fit!", w, w == 1 ? "" : "s", nn, nn == 1 ? "" : "s");
-        else if (v == 1) st_msg("%d word%s, %d note%s: la la fills", w, w == 1 ? "" : "s", nn, nn == 1 ? "" : "s");
-        else st_msg("%d word%s, %d note%s: too many", w, w == 1 ? "" : "s", nn, nn == 1 ? "" : "s");
-        audio_sfx(v == 0 ? SFX_SPARKLE : SFX_CURSOR);
-        break; }
+    case 6: fit_report(studio.lsel); break;
     case 7: rhyme_report(); break;
     default: break;
     }
@@ -199,7 +204,6 @@ static void lyric_tools(int c)
 
 void tab_lyrics_update(void)
 {
-    preview_watch();
     {
         int nl = st_line_count(SS);                      /* 8 lines, or 16 in Advanced: the list scrolls (8 rows are shown) */
         if (studio.lsel >= nl) studio.lsel = 0;
@@ -213,8 +217,8 @@ void tab_lyrics_update(void)
     if (btn_repeat(BTN_RIGHT)) cycle_part(studio.lsel, 1);
     if (btn_pressed(BTN_A)) {
         char prompt[32];                     /* ui_text_entry copies it */
-        int on, sy;
-        line_fit(SS, studio.lsel, &on, &sy);
+        int pat = studio_line_pat(SS, studio.lsel);
+        int on = pat < 0 ? -1 : studio_lead_pass(SS, pat, NULL, NULL);
         if (on >= 0) doomo_snprintf(prompt, sizeof(prompt), "Line %d (%d notes)", studio.lsel + 1, on);
         else doomo_snprintf(prompt, sizeof(prompt), "Line %d", studio.lsel + 1);
         memcpy(studio.edit, st_line_text(SS, studio.lsel), SONG_LYRIC_LEN);
@@ -331,10 +335,10 @@ static void ly_strip_half(int x, int y, const int *a)
 }
 
 /* st[0] = states of steps 0..15, st[1] = steps 16..31; (gx, ky) = the strip's origin */
-static void ly_strip(int gx, int ky, int sx, const uint32_t st[2])
+static void ly_strip(int gx, int ky, int sx, const uint32_t *st, int bars)
 {
     int h;
-    for (h = 0; h < 2; h++) {
+    for (h = 0; h < bars; h++) {
         int a[2], ax = gx + h * (SONG_STEPS / 2) * sx;
         a[0] = sx; a[1] = (int)st[h];
 #if ST_BAKE
@@ -382,14 +386,16 @@ void tab_lyrics_draw(StRect r)
 {
     const UiStyle *st = ui_style(WIN_CREAM);
     const DoomoSong *s = SS;
+    const SongExt *arr = st_adv_ext();
     int wide = st_wide(), rowh = wide ? 13 : 10, i, top = r.y + 4;
     int dh = r.h - 8 * rowh - 10, maxch = (r.w - 64) / 6;
     int pl = song_playing() ? song_pos_line() : -1;
     char buf[40];
     st_panel(r.x, r.y, r.w, 8 * rowh + 8, WIN_CREAM);
-    int onc[SONG_PATTERNS] = { -1, -1, -1, -1 };      /* song_lead_onsets once a pattern a frame, not once a line */
+    int8_t onc[SX_PATTERNS];                        /* one count per distinct pattern on screen */
+    memset(onc, -1, sizeof(onc));
     uint8_t sel_st[SONG_LYRIC_LEN];                   /* the selected line's syllables, for the detail strip */
-    int sel_n = 0;
+    int sel_n = 0, sel_pat = -1;
     int nlines = st_line_count(s), first = nlines > 8 ? DOOMO_MIN((int)studio.ltop, nlines - 8) : 0;
     for (i = first; i < first + 8 && i < nlines; i++) {
         int y = top + (i - first) * rowh, sel = i == studio.lsel, on = -1, sy, sung, pat;
@@ -398,14 +404,14 @@ void tab_lyrics_draw(StRect r)
         uint8_t sts[SONG_LYRIC_LEN];
         sy = song_syllables(lw, sts, SONG_LYRIC_LEN);   /* once a line a frame (it was 2-3 lookups) */
         /* the pattern once a row (studio_line_pat scans the order again each call; same value) */
-        pat = pos < 0 ? -1 : (s == &studio.song && st_adv_on()) ? st_adv_line_pattern(i) : (s->order[pos] & 3);
+        pat = pos < 0 ? -1 : arr ? songx_at(arr, pos, NULL, NULL) : (s->order[pos] & 3);
         sung = pos >= 0 && pat >= 0;
         if (sung) {
             int pt = pat;
-            if (onc[pt] < 0) onc[pt] = song_lead_onsets(s, pt);
+            if (onc[pt] < 0) onc[pt] = (int8_t)(arr ? studio_lead_pass(s, pt, NULL, NULL) : song_lead_onsets(s, pt));
             on = onc[pt];
         }
-        if (sel) { memcpy(sel_st, sts, sizeof(sel_st)); sel_n = sy; }
+        if (sel) { memcpy(sel_st, sts, sizeof(sel_st)); sel_n = sy; sel_pat = pat; }
         if (sel) {
             ui_round_rect(r.x + 3, y - 1, r.w - 6, rowh, 3, st->fill_hi);
             ui_cursor(r.x + 3, y + (rowh - 8) / 2);
@@ -416,7 +422,7 @@ void tab_lyrics_draw(StRect r)
         else { buf[0] = (char)('0' + (i + 1) / 10); buf[1] = (char)('0' + (i + 1) % 10); buf[2] = 0; }
         ui_text(i < 9 ? r.x + 13 : r.x + 8, y + (rowh - 9) / 2, buf, st->text_dim);
         if (pos >= 0) {
-            char pc[2] = { (char)('A' + (pat & 3)), 0 };
+            char pc[2] = { pat_ch(pat), 0 };
             ly_chip(r.x + 21, y, rowh - 2, st_pattern_color(pat, 1));
             ui_text(r.x + 23, y + (rowh - 9) / 2, pc, PAL_WHITE);
         }
@@ -441,7 +447,7 @@ void tab_lyrics_draw(StRect r)
     }
     /* detail: syllables under the onsets, and who sings */
     if (dh >= 30) {
-        int dy = r.y + 8 * rowh + 10, line = studio.lsel, pos = studio_line_pos(s, line);
+        int dy = r.y + 8 * rowh + 10, line = studio.lsel;
         int gx = r.x + 6, gw = r.w - 12, k, nsy;
         const uint8_t *stt = sel_st;
         st_panel(r.x, dy, r.w, dh, WIN_MINT);
@@ -450,12 +456,18 @@ void tab_lyrics_draw(StRect r)
         ui_text(gx + 10, dy + 4, buf, ui_style_text(WIN_MINT));
         ui_text(gx + 12 + ui_text_width(buf), dy + 4, STR_ICON_ARROW_R, ui_style_text(WIN_MINT));
         nsy = sel_n;
-        if (pos >= 0 && st_line_text(s, line)[0]) {
+        if (sel_pat >= 0 && st_line_text(s, line)[0]) {
             const char *ltx = st_line_text(s, line);
-            const uint8_t *lead = s->notes[studio_line_pat(s, line) & 3][0];
-            int sx = gw / SONG_STEPS, ky = dy + 17, syl = 0, lastx = -100;
-            uint32_t sbits[2] = { 0, 0 };                       /* the strip's 2-bit step states (ly_strip_half) */
-            for (k = 0; k < SONG_STEPS; k++) {
+            uint8_t arranged[2 * SONG_STEPS];
+            const uint8_t *lead;
+            int steps = SONG_STEPS, sx, ky = dy + 17, syl = 0, lastx = -100;
+            uint32_t sbits[4] = { 0 };                       /* the strip's 2-bit step states (ly_strip_half) */
+            if (arr) {
+                studio_lead_pass(s, sel_pat, arranged, &steps);
+                lead = arranged;
+            } else lead = s->notes[sel_pat][0];
+            sx = gw / steps;
+            for (k = 0; k < steps; k++) {
                 int x = gx + k * sx;
                 if (lead[k] >= 2) {
                     int ok = syl < nsy;
@@ -475,7 +487,7 @@ void tab_lyrics_draw(StRect r)
                     sbits[k >> 4] |= 3u << (2 * (k & 15));
                 }
             }
-            ly_strip(gx, ky, sx, sbits);
+            ly_strip(gx, ky, sx, sbits, steps / 16);
             /* who sings it (room permitting) */
             if (dh >= 70) {
                 uint32_t m = st_line_mask(s, line), sing = song_pos_line() == line ? song_pos_singers() : 0;
@@ -492,7 +504,7 @@ void tab_lyrics_draw(StRect r)
                 ui_text(gx + gw - 14, dy + 4, buf, PAL_PAINT(PAINT_CHERRY, 0));
             }
         } else {
-            ui_text(gx + 2, dy + 18, pos < 0 ? "Add more passes in Order to sing this line"
+            ui_text(gx + 2, dy + 18, sel_pat < 0 ? "Add more passes in Order to sing this line"
                                              : "Write words to sing here", PAL_GRAY);
         }
     }
@@ -694,7 +706,6 @@ static void choir_tools(int tool)
 void tab_choir_update(void)
 {
     int s = studio.csel;
-    preview_watch();
     if (s == CHOIR_ROW) {
         if (btn_repeat(BTN_LEFT) || btn_repeat(BTN_RIGHT) || btn_pressed(BTN_A)) {
             int d = btn_repeat(BTN_LEFT) ? -1 : 1, k, l = SS->choir_layout;

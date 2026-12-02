@@ -1268,7 +1268,6 @@ static void studio_enter(int arg)
     studio.clip_pat = studio.clip_trk = -1;
     studio.rng_a = -1;
     studio.muse = -1;
-    studio.sing_pos = -1;
     studio.fmode = 0;
     if (arg != -1) {                       /* a new visit: the help line is back (not when a pushed scene returns) */
         StEasy *ez = st_easy();

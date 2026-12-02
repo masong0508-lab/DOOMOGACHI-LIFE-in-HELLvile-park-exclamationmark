@@ -467,10 +467,10 @@ int tl_mix_flags(const DoomoSong *s)
  * 0 = fits, 1 = spare notes (la la), 2 = spare words (they are dropped). -1 when the line is empty or not sung. */
 int tl_fit_status(const DoomoSong *s, int line, int *words, int *notes)
 {
-    int pos = studio_line_pos(s, line), w, n;
-    if (pos < 0 || !st_line_text(s, line)[0]) return -1;
+    int pat = studio_line_pat(s, line), w, n;
+    if (pat < 0 || !st_line_text(s, line)[0]) return -1;
     w = song_syllables(st_line_text(s, line), NULL, 0);
-    n = song_lead_onsets(s, studio_line_pat(s, line) & 3);
+    n = studio_lead_pass(s, pat, NULL, NULL);
     if (words) *words = w;
     if (notes) *notes = n;
     return w == n ? 0 : (w < n ? 1 : 2);

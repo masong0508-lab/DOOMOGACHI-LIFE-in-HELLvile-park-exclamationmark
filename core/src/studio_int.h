@@ -127,7 +127,6 @@ typedef struct Studio {
     uint8_t  o_a;               /* ORDER: the A press that may become a tap (not one that chose a menu item) */
     /* LYRICS */
     uint8_t  lsel, ltop;
-    int8_t   sing_pos;          /* previewing one line: its order position  */
     /* CHOIR */
     uint8_t  csel;              /* 0..SONG_SINGERS-1 singer slots, SONG_SINGERS = stage row */
     uint8_t  picking;
@@ -135,8 +134,10 @@ typedef struct Studio {
     /* PERFORM */
     uint8_t  show;              /* 0 poster, 1 show, 2 bows                  */
     uint8_t  applause;          /* 0..100                                    */
-    uint16_t show_t;
-    uint8_t  sung_lines, fit_lines, last_line, encore;
+    uint32_t show_t;
+    uint16_t sung_lines, fit_lines;
+    int16_t  last_pass;
+    uint8_t  encore;
     int16_t  conductor;
     int16_t  crowd[STUDIO_CROWD];
     uint8_t  happy_gain;
@@ -228,6 +229,7 @@ int  ed_redo_steps(void);
 void ed_reset(void);
 /* look */
 uint8_t st_track_color(int t, int shade);    /* shade 0 dark, 1 base, 2 light */
+static inline char pat_ch(int p) { return (char)(p < 26 ? 'A' + p : 'a' + p - 26); }
 uint8_t st_pattern_color(int p, int shade);
 void st_panel(int x, int y, int w, int h, int style);
 int st_bulbs(int rx, int ry, int rw, int rh, int phase);   /* the stage poster's marquee (studio_stage.c) */
@@ -360,7 +362,7 @@ enum { XM_TOUCH, XM_CLEAR, XM_DROP, XM_REMAP };
  * XM_REMAP moves singer bits by `map[slot]` (0xFF = gone). They do nothing for a classic song. */
 void st_xmasks(int op, int slot, const uint8_t *map);
 int  st_adv_line_pass(int line);       /* the flat pass the arrangement first sings lyric line `line` on, -1 = none or no arrangement */
-int  st_adv_line_pattern(int line);    /* the pattern (0..3) the song sings lyric line `line` over, -1 = never or not in the 4 classic ones */
+int  st_adv_line_pattern(int line);    /* the pattern the song sings lyric line `line` over, -1 = never */
 int  st_adv_epic(void);                /* Advanced, after a take: lay the made song out as a 64-bar arrangement (one undo step); 1 = did */
 int  st_adv_try_open(void);            /* the ORDER tab opened on Advanced: make the arrangement from the classic order; 1 = did */
 void tab_order_adv_update(void);
@@ -446,9 +448,11 @@ void studio_part_label(const DoomoSong *s, int line, char *buf, int cap);
 /* Swap rude words for cute ones; returns the number of swaps. */
 int  studio_clean_text(char *t, int cap);
 /* Auto-fit lyric line `line` to the lead notes of its pattern. 1 = changed. */
+int  st_fit_line(int line);                         /* edit the working song, recording changed lyrics and lead blocks for undo */
 int  studio_autofit(DoomoSong *s, int line);
 /* first order position singing `line`, -1 if none */
 int  studio_line_pos(const DoomoSong *s, int line);   /* the pass it is sung on (the arrangement's when `s` is the open song and has one) */
-int  studio_line_pat(const DoomoSong *s, int line);   /* the pattern 0..3 it is sung over, -1 = never */
+int  studio_lead_pass(const DoomoSong *s, int pat, uint8_t *cells, int *steps); /* onset count; optional cells[2 * SONG_STEPS] and played length */
+int  studio_line_pat(const DoomoSong *s, int line);   /* the first pattern it is sung over, -1 = never */
 
 #endif

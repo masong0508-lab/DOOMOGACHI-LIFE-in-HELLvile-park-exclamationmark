@@ -198,7 +198,7 @@ of that pass sings the next syllable.
 * The syllable split is shown live in alternating colours (vowel groups;
   silent final *e*, *-es*, *-ed*; sung *-le* / *-les*; vowel pairs sung apart
   like *pi-a-no*, *ne-on*; a `-` forces a split).
-* A fit badge compares syllables with the onsets of the line's pattern: a
+* A fit badge compares the line’s syllables with the lead notes in its first assigned pass. In Advanced it counts the played bars of patterns A–Z and a–f, including a linked continuation. Stored notes past a one-bar cutoff stay outside the count. The badge shows a
   heart when it fits, `+n` (red) when there are too many syllables, `-n`
   (blue) when notes would go unsung.
 * The detail strip lays the syllables under the pattern's onsets and shows who
@@ -207,13 +207,16 @@ of that pass sings the next syllable.
   (sopranos, altos, tenors, basses), a half of the choir (call and response)
   or the full choir - stored in `line_singers`.
 * **Fit this line** (SELECT tools; it was START until ST-EASY, START plays now) auto-fits the line: too few words
-  get "la"s (or an "oh"), and if there is no room left the last notes merge into long ones (only when no
-  other line uses the pattern); too many words split long notes into new
+  get "la"s (or an "oh"), and if there is no room left the last notes merge into long ones when other lines leave those blocks unused. Too many syllables split long notes into new
   onsets. SELECT: sing this line, auto-fit all, share out parts, write lyrics
-  for me, clear the line, fit this line. START plays from the pass that sings the line.
+  for me, clear the line, fit this line. **Sing this line** auditions one pass, including any linked bars. START begins on the same pass and keeps playing the arrangement. If the arrangement never uses that line, START plays from the beginning.
+
+**Re-compose music** on the Song tab writes new backing patterns A–D. If a line’s first assigned pass uses a pattern beyond D, either at its start or in its linked bars, Re-compose preserves that lyric and its handwritten Advanced notes. Use **Fit this line** to edit that pass explicitly.
+
+In PERFORM, applause uses the pattern played on each pass. A lyric repeated over a different melody gets a fresh score, and the show ends after one complete arrangement even when the song is set to loop.
 
 ### CHOIR
-Each singer has a coloured tile and a voice badge (S, A, T or B). Move to an empty tile and press A to add a singer. Press A on an occupied tile to hear that singer perform the first sung line, change singer, choose **Voice part**, or remove the singer. The Voice part menu opens on the saved assignment. Choose **Automatic**, **Soprano**, **Alto**, **Tenor** or **Bass** with Up/Down and A. B dismisses the menu. Automatic follows the singer’s pitch slider (22 or higher for soprano, 15 for alto, 8 for tenor, otherwise bass).
+Each singer has a coloured tile and a voice badge (S, A, T or B). Move to an empty tile and press A to add a singer. Press A on an occupied tile to audition, change, assign or remove the singer. **Hear their voice** auditions the first pass with both singable syllables and a lead note. The note may be in a linked bar, and the lyric may be one of Advanced lines 9–16. The audition stops after one pass even when the song loops. The Voice part menu opens on the saved assignment. Choose **Automatic**, **Soprano**, **Alto**, **Tenor** or **Bass** with Up/Down and A. B dismisses the menu. Automatic follows the singer’s pitch slider (22 or higher for soprano, 15 for alto, 8 for tenor, otherwise bass).
 
 Tap SELECT for **Choir tools**. **Choose singers** fills the lineup with the selected singer’s friends, either district, both districts, or a random group. Its last item clears the lineup. **Share out lyrics** assigns lines to the choir, **Sort by voice part** reorders the tiles from high to low, and **Write harmony** adds thirds or fifths below the lead melody. START plays the song. The top row changes the stage arrangement between risers, semicircle, sections and the unlockable pyramid.
 
@@ -295,7 +298,7 @@ bar under the cursor. "Mark the start" toggles the mark (a mint bar left of the 
 | Helper (and SONG tools): Balance the mix | track volumes by role: lead on top, then bass, drums, harmony; empty tracks keep theirs | "Mix balanced by role" / "Balanced: the lead is heard" / "The mix is already balanced" | one step | `tools_mix_helper_balances_by_role_and_flags_a_track_that_hides_the_lead`, `tools_balance_the_mix_from_the_song_tools_and_the_helper_menu` |
 | ARRANGE tools: Copy as new part / a step higher / other drums (section copier) | copies the selected pass's pattern into a free pattern (shifted a scale step, or with another groove) and adds a pass using it below | "Part C copied below"; the selection moves to the new pass; when all four parts are used the copy replaces the next one and says so | one step (the part and the pass together) | `tools_section_copier_copies_shifts_and_swaps_drums`, `tools_section_copier_in_arrange_adds_a_pass_with_a_free_part_in_one_undo_step` |
 | CHOIR → Choir tools → Write harmony → Thirds / Fifths | writes the harmony line under the lead of every pattern the song plays | "Harmony: thirds under the lead" | one step | `tools_choir_auto_harmony_writes_thirds_for_every_used_pattern_in_one_step` |
-| WORDS tools: How does it fit? (syllable fitter report; "Fit this line" / "Auto-fit all lines" were there) | says how many words sit on how many notes: a fit / la la fills / too many | "2 words, 2 notes: a fit!" | a report: nothing changes | `tools_lyric_fit_report_says_words_against_notes`, `tools_fit_status_says_how_words_sit_on_the_notes` |
+| WORDS tools: How does it fit? (syllable fitter report; "Fit this line" / "Auto-fit all lines" were there) | compares the syllable count with the lead notes of the first assigned pass | "2 syllables, 2 notes: a fit!" | a report: nothing changes | `tools_lyric_fit_report_says_syllables_against_notes`, `tools_fit_status_says_how_words_sit_on_the_notes` |
 
 A bug found on the way: on ARRANGE the A press that chose a menu item inserted a copy when it was released. Only a tap
 that began on the tab inserts now (`studio.o_a`); covered by the section copier test.
