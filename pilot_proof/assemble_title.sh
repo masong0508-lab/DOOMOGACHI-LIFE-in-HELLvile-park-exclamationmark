@@ -19,5 +19,5 @@ if [ -f "$song/lyrics.srt" ]; then subs=(-i "$song/lyrics.srt"); maps+=(-map 2:s
 "$bin" --raw | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -r 30 -i - -i "$tmp/mix.wav" "${subs[@]}" "${maps[@]}" \
   -vf "scale=1440:960:flags=neighbor,pad=1920:1080:240:60:black,format=yuv420p" \
   -c:v libx264 -crf 16 -preset medium -tune animation -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2 \
-  -t 90 -movflags +faststart "$out"
+  -t 98 -movflags +faststart "$out"
 echo "wrote $out"

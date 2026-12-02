@@ -24,5 +24,5 @@ sheet: $(BUILD)/pilot
 
 # --- per-scene binaries: scenes/<name>.c holds the shots + its own timeline
 SCENE_LIB := $(TR)/tk.c $(TR)/tk_chibi.c $(TR)/main.c wd.c mayor.c sets.c cast.c show.c fx.c fp.c rig.c
-$(BUILD)/%: scenes/%.c $(SCENE_LIB) wd.h mayor.h sets.h cast.h show.h fx.h fp.h scene_tl.h rig.h $(BUILD)/pal.h
+$(BUILD)/%: scenes/%.c $(SCENE_LIB) wd.h mayor.h sets.h cast.h show.h fx.h fp.h scene_tl.h rig.h $(wildcard scenes/*.h) $(BUILD)/pal.h
 	$(CC) $(CFLAGS) $(SCENE_LIB) $< -o $@ -lm

@@ -57,7 +57,9 @@ cheek comes from what happens on the beat, never from breaking the beat.
 * **180 BPM, E flat major.** One beat is exactly 10 frames at 30 fps, one bar is 40 frames, so every cut
   and every hit can sit on a frame. The huggle motif is quoted at its own pitch (C minor is the relative
   minor of E flat), in the owner's own rhythm.
-* **1:30.0 = 2,700 frames:** 64 bars of song and a 3.5-bar end pose.
+* **1:38.0 = 2,940 frames:** 70 bars of song and a 3.5-bar end pose. (The first cut was 1:30. The owner
+  asked on 2026-12-02 to "extend that moment with a repeat of the motif once more": the huggle is now sung
+  twice, which adds 8 seconds.)
 
 | Section | Bars | Frames | Time | Music | Picture |
 |---|---:|---|---|---|---|
@@ -65,12 +67,15 @@ cheek comes from what happens on the beat, never from breaking the beat.
 | Verse (A-melo) | 9-24 | 320-959 | 0:10.7 | The bounce. Eight sung lines of two bars; the second bar of a line leaves room for a gang echo | Comic holds of about 1.5 s. The town says hello, the newcomer arrives, Nana hands over the egg |
 | Pre-chorus (B-melo) | 25-32 | 960-1279 | 0:32.0 | Call and response: a knock-knock joke told three times, one step higher each time; snare roll in bar 32 | Knocks at the Wall ("Nobody!"), at the padlocked gate ("Just the weather!"), then from inside the egg. Shots shorten from one bar to a quarter bar |
 | Chorus (sabi) | 33-48 | 1280-1919 | 0:42.7 | The HOOK motif with the title on its top note. Royal-road middle. The last two bars turn to G7 to set up C minor | The hatch on the downbeat, the hero run, feed / hug / clean beats, the corridor and the sticker **on the lyric**, lovely weather, the lanterns go out |
-| Post-chorus: THE HUGGLE | 49-56 | 1920-2239 | 1:04.0 | The huggle motif, sung by everyone, as a fast fairground waltz: eight cells of three beats (24 beats = 6 bars), each cell exactly one second. Two bars of turnaround | One hug per cell. Every hug relights a lantern. The last two cells cross the Wall |
-| Ending bridge | 57-64 | 2240-2559 | 1:14.7 | Half-time for four bars (the music box answers with the motif's head from far away), then the build to the bVI-bVII-I cadence | Two long held shots (the calm), then the fastest cutting of the song |
-| End pose | 65-67.5 | 2560-2699 | 1:25.3 | "NEXT! BOREagotchi TIME!", final chord on bar 66, ring-out, "beep." | The jump, the group pose, the logo slam; the roller paints over the drip; the drip bleeds back; "beep." |
+| Post-chorus: THE HUGGLE, first time | 49-54 | 1920-2159 | 1:04.0 | The huggle motif, sung by the town, as a fast fairground waltz: eight cells of three beats (24 beats = 6 bars), each cell exactly one second | One hug per cell. Every hug relights a lantern. The last two cells rise to the top of the Wall: eyes behind the spikes, and a small red lantern goes up. They heard |
+| THE HUGGLE, second time | 55-60 | 2160-2399 | 1:12.0 | The motif again, bigger: the other side of the Wall sings it too (three low voices an octave under, from the right; their guitar plays the tune; a drum and bells under every cell) | A split screen, ours left and theirs right, the same hug mirrored; their lanterns light red one a cell; both piles; a pet on each; two paws on the two faces of one brick |
+| Turnaround | 61-62 | 2400-2479 | 1:20.0 | Two bars back in four | The push-in on that brick; night comes back; the paw lets go |
+| Ending bridge | 63-70 | 2480-2799 | 1:22.7 | Half-time for four bars (the music box answers with the motif's head from far away), then the build to the bVI-bVII-I cadence | Two long held shots (the calm), then the fastest cutting of the song |
+| End pose | 71-73.5 | 2800-2939 | 1:33.3 | "NEXT! BOREagotchi TIME!", final chord on bar 72, ring-out, "beep." | The jump, the group pose, the logo slam; the roller paints over the drip; the drip bleeds back; "beep." |
 
-The post-chorus is the only place the motif is sung in full. The bridge answers it with the head only, from
-the other side of the Wall. The episode's own rule still holds: the Mayor never finishes the tune.
+The post-chorus is the only place the motif is sung in full, and it is sung twice: the first time by the
+town, the second time by both sides at once. The bridge then answers with the head only, from far away.
+The episode's own rule still holds: the Mayor never finishes the tune.
 
 ### Lyrics (rewritten 2026-12-02)
 
@@ -108,7 +113,12 @@ BOREagotchi TIME! (hey!)   It won't bite you! ...Well, it might!
 When the lanterns all go out,
 here's what we do:
 
-[POST-CHORUS - the huggle motif]
+[POST-CHORUS - the huggle motif, twice]
+Huggle up!  Huggle up!
+Snuggle up!  Snuggle up!
+All of us IN -
+nobody's OUT!
+                    (and again, both sides of the Wall)
 Huggle up!  Huggle up!
 Snuggle up!  Snuggle up!
 All of us IN -

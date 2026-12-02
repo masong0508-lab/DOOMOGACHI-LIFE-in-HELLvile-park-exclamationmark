@@ -7,6 +7,9 @@
 #include <stdio.h>
 
 #define PI 3.14159265f
+/* first frame of every section (the song: pilot_proof/song/huggle_up.py; the huggle motif is sung twice) */
+enum { F_INTRO = 0, F_VERSE = 320, F_PRE = 960, F_CHORUS = 1280, F_HUG = 1920, F_HUG2 = 2160, F_TURN = 2400,
+       F_BRIDGE = 2480, F_FLASH = 2720, F_END = 2800, F_POSE = 2840, F_TOTAL = 2940 };
 static float G0;                                   /* first frame of the shot being drawn  */
 static float gbeat(float t) { return (G0 + t) / 10.0f; }   /* song beats at local frame t  */
 static float c01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }

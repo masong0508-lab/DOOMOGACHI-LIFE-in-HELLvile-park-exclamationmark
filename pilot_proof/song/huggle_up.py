@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Huggle Up! - the main title song of BOREagotchi TIME! in HELLVILE PARK... (ep101).
 
-180 BPM, E flat major, 64 bars + a 3.5-bar end pose = 270 beats = 2,700 frames = 1:30.0.
+180 BPM, E flat major, 70 bars + a 3.5-bar end pose = 294 beats = 2,940 frames = 1:38.0.
 One beat is 10 frames at 30 fps, so the picture (pilot_proof/scenes/title.c) counts in
 bars and beats and needs no bar map.
 
     intro 1-8 | verse 9-24 | pre-chorus 25-32 | chorus 33-48 |
-    post-chorus 49-56 = the HUGGLE motif (the owner's pad1.mid, C minor, as a waltz) |
-    ending bridge 57-64 | end pose 65-67.5
+    post-chorus 49-62 = the HUGGLE motif (the owner's pad1.mid, C minor, as a waltz), TWICE
+    (owner, 2026-12-02: "extend that moment with a repeat of the motif once more"): the
+    first time the town sings it, the second time the other side of the Wall joins in |
+    ending bridge 63-70 | end pose 71-73.5
 
 Built with the show's audio kit (show/audio/kit) and the Kokoro + WORLD singer
 (show/audio/voice). Binaries: sh show/tools/fetch_audio_assets.sh
@@ -45,7 +47,8 @@ from kit.core import note as N, stereo  # noqa: E402
 BPM = 180.0
 SPB = 60.0 / BPM
 SR = 48000
-BEATS = 270.0
+BEATS = 294.0
+HUG2, TURN0, BR0, END0 = 216.0, 240.0, 248.0, 280.0     # the motif again; the turnaround; the bridge; the end pose
 
 
 def prog(start, seq):
@@ -63,11 +66,11 @@ VERSE = prog(32, VERSE8 + VERSE8)
 PRE = prog(96, [(4, "Ab"), (4, "Bb"), (4, "Gm7"), (4, "Cm"), (4, "Fm7"), (4, "Gm7"), (4, "Ab"), (4, "Bb")])
 CHORUS = prog(128, CHO_A + [(4, "Ab"), (4, "Bb"), (4, "Gm7"), (4, "Cm")]
               + CHO_A + [(4, "Ab"), (4, "Bb"), (4, "G"), (4, "G7")])
-HUG = prog(192, [(3, "Cm"), (3, "Cm"), (3, "Fm7"), (3, "Bb7"), (3, "Abmaj7"), (3, "Ab"), (3, "Bb7sus4"),
-                 (3, "Eb")])
-TURN = prog(216, [(4, "Eb"), (4, "Eb7")])
-BRIDGE = prog(224, [(4, "Ab"), (4, "Bb"), (4, "Gm7"), (4, "Cm7"), (4, "Ab"), (4, "Bb"), (4, "Cb"), (4, "Db")])
-END = prog(256, [(4, "Eb"), (10, "Eb")])
+HUG8 = [(3, "Cm"), (3, "Cm"), (3, "Fm7"), (3, "Bb7"), (3, "Abmaj7"), (3, "Ab"), (3, "Bb7sus4"), (3, "Eb")]
+HUG = prog(192, HUG8 + HUG8)
+TURN = prog(TURN0, [(4, "Eb"), (4, "Eb7")])
+BRIDGE = prog(BR0, [(4, "Ab"), (4, "Bb"), (4, "Gm7"), (4, "Cm7"), (4, "Ab"), (4, "Bb"), (4, "Cb"), (4, "Db")])
+END = prog(END0, [(4, "Eb"), (10, "Eb")])
 ALL_CHORDS = INTRO + VERSE + PRE + CHORUS + HUG + TURN + BRIDGE + END
 
 # the owner's motif (pad1.mid; core/music/common/motifs.dms MOTIF_HUGGLE), at pitch
@@ -116,7 +119,7 @@ SYL = {
 # how a syllable is shown in the captions when it differs from its key
 SHOW_AS = {"ya": "you", "uh": "a", "ha": "Ha", "HA": "HA!", "LAND": "LAND!", "lup": "up"}
 
-LEAD, DBL, GANG, CHOIR, ALLV = "lead", "lead+dbl", "gang", "choir", "all"
+LEAD, DBL, GANG, CHOIR, ALLV, BOTH = "lead", "lead+dbl", "gang", "choir", "all", "both sides"
 HOOKV = "G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:1:time"
 
 # (start beat, who sings, "PITCH:BEATS:syllable ..."), a trailing - = the word goes on, ~ = same syllable
@@ -164,12 +167,17 @@ PHRASES = [
     (198, ALLV, "Bb4:1:Snug- Ab4:1:gle- F4:1:lup Bb4:1:Snug- Ab4:1:gle- F4:1:lup"),
     (204, ALLV, "Ab4:1:All G4:1:of Eb4:1:us C4:3:IN"),
     (210, ALLV, "C5:1:No- Bb4:1:bo- Ab4:1:dy's Eb4:2.25:OUT"),
+    # ---- and again: this time the other side of the Wall sings it too
+    (216, BOTH, "C5:1:Hug- Bb4:1:gle- G4:1:lup C5:1:Hug- Bb4:1:gle- G4:1:lup"),
+    (222, BOTH, "Bb4:1:Snug- Ab4:1:gle- F4:1:lup Bb4:1:Snug- Ab4:1:gle- F4:1:lup"),
+    (228, BOTH, "Ab4:1:All G4:1:of Eb4:1:us C4:3:IN"),
+    (234, BOTH, "C5:1:No- Bb4:1:bo- Ab4:1:dy's Eb4:2.25:OUT"),
     # ---- ending bridge
-    (224, LEAD, "C5:1:Some- C5:1:where Eb5:1:past D5:1:the D5:1:paint C5:.5:and Bb4:.5:the D5:1:pad- Bb4:1:locks"),
-    (232, LEAD, "Bb4:1:some- Bb4:.5:bo- Bb4:.5:dy's D5:1:hum- C5:1:ming Bb4:.5:uh- C5:2.5:long"),
-    (239.5, LEAD, "Ab4:.5:So C5:1:set C5:.5:one C5:.5:more Eb5:1:place D5:.5:at C5:.5:the D5:1:ta- Bb4:1:ble"),
-    (247, DBL, "Bb4:1:for Eb5:1:who- Eb5:1.5:ev- Eb5:1.5:er Db5:1:who- Db5:1:ev- Db5:2:er's"),
-    (256, ALLV, "Eb5:2:next G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:6:time"),
+    (248, LEAD, "C5:1:Some- C5:1:where Eb5:1:past D5:1:the D5:1:paint C5:.5:and Bb4:.5:the D5:1:pad- Bb4:1:locks"),
+    (256, LEAD, "Bb4:1:some- Bb4:.5:bo- Bb4:.5:dy's D5:1:hum- C5:1:ming Bb4:.5:uh- C5:2.5:long"),
+    (263.5, LEAD, "Ab4:.5:So C5:1:set C5:.5:one C5:.5:more Eb5:1:place D5:.5:at C5:.5:the D5:1:ta- Bb4:1:ble"),
+    (271, DBL, "Bb4:1:for Eb5:1:who- Eb5:1.5:ev- Eb5:1.5:er Db5:1:who- Db5:1:ev- Db5:2:er's"),
+    (280, ALLV, "Eb5:2:next G4:.5:Bore- G4:.5:a- Bb4:.5:got- G4:.5:chi Eb5:6:time"),
 ]
 
 # voice name, octave shift, pan, (f0 range for the Kokoro stage or None), seed
@@ -178,9 +186,13 @@ V_DBL = [("af_bella", 0, 0.0, None, 2)]
 V_GANG = [("af_nova", 0, -0.55, None, 3), ("bf_emma", 0, 0.55, None, 4), ("af_sky", 0, -0.25, None, 5),
           ("am_puck", -12, 0.3, (95.0, 175.0), 6), ("am_michael", -12, -0.4, (90.0, 165.0), 7),
           ("am_fenrir", -12, 0.45, (85.0, 160.0), 8)]
+# the other side: three low voices, an octave under the tune, from screen right (where Hellvile is)
+V_SHADE = [("am_onyx", -12, 0.75, (80.0, 150.0), 9), ("am_adam", -12, 0.55, (85.0, 160.0), 10),
+           ("bm_daniel", -12, 0.9, (85.0, 160.0), 11)]
 WHO = {LEAD: [("lead", V_LEAD)], DBL: [("lead", V_LEAD), ("dbl", V_DBL)], GANG: [("gang", V_GANG)],
        CHOIR: [("choir", V_GANG + V_DBL)],
-       ALLV: [("lead", V_LEAD), ("dbl", V_DBL), ("gang", V_GANG)]}
+       ALLV: [("lead", V_LEAD), ("dbl", V_DBL), ("gang", V_GANG)],
+       BOTH: [("lead", V_LEAD), ("dbl", V_DBL), ("gang", V_GANG), ("gang", V_SHADE)]}
 
 
 def parse_phrase(start, text):
@@ -224,6 +236,8 @@ def lyric_lines():
         line = " ".join(words)
         if who == GANG:
             line = "(" + line + ")"
+        if who == BOTH:
+            line = line + "  (both sides)"
         t0, t1 = ph[0][0] * SPB, (ph[-1][0] + ph[-1][1]) * SPB
         out.append((t0, max(t1, t0 + 0.6), line))
     return out
@@ -308,9 +322,9 @@ def root(sym, octave):
 
 
 def build():
-    s = kit.Score(bpm=BPM, key="Eb", mode="major", bars=68, title="Huggle Up!", tail_beats=6)
+    s = kit.Score(bpm=BPM, key="Eb", mode="major", bars=74, title="Huggle Up!", tail_beats=6)
     for name, bar, bars in (("intro", 0, 8), ("verse", 8, 16), ("pre-chorus", 24, 8), ("chorus", 32, 16),
-                            ("huggle", 48, 8), ("bridge", 56, 8), ("end", 64, 4)):
+                            ("huggle", 48, 14), ("bridge", 62, 8), ("end", 70, 4)):
         s.section(name, bar, bars)
     for c in ALL_CHORDS:
         s.chord_at(*c)
@@ -384,37 +398,45 @@ def build():
                     (160, 49, 0.95), (168, 57, 0.6), (176, 49, 0.9), (184, 57, 0.8)):
         cym.add(t, 4, k, v)
     # the huggle: a fast fairground waltz, eight cells of three beats
-    for k in range(8):
+    for k in range(16):
         c = 192 + 3 * k
+        again = k >= 8                                     # the second time round: bigger
         kick.add(c, 1, 36, 1.0)
+        if again:
+            kick.add(c + 2.5, 0.5, 36, 0.7)
         for b in (1, 2):
-            snare.add(c + b, 0.5, 38, 0.7); clap.add(c + b, 0.5, 39, 0.78)
-        for e in range(6):
-            perc.add(c + e * 0.5, 0.5, 54, 0.5 if e in (2, 4) else 0.32)
-    tomfill(209, (48, 47, 45, 43))
+            snare.add(c + b, 0.5, 38, 0.78 if again else 0.7); clap.add(c + b, 0.5, 39, 0.85 if again else 0.78)
+        for e in range(12 if again else 6):
+            st = 0.25 if again else 0.5
+            perc.add(c + e * st, st, 54, 0.5 if (e * st) in (1.0, 2.0) else (0.26 if again else 0.32))
+        if again:
+            cym.add(c, 3, 57 if k % 2 else 49, 0.7)
+    tomfill(209, (48, 47, 45, 43)); tomfill(233, (48, 47, 45, 43))
+    tomfill(214.5, (45, 45, 43, 43, 41, 41), v=0.8)       # into the second time
     cym.add(192, 4, 49, 1.0); cym.add(192, 4, 57, 0.8); cym.add(204, 4, 57, 0.85); cym.add(213, 4, 49, 0.9)
+    cym.add(HUG2, 4, 49, 1.0); cym.add(HUG2, 4, 57, 0.9)
     # turnaround
-    kick.pattern("x...x...x...x...", 36, start=216, bars=2, v=0.95)
-    snare.pattern("....x.......x...", 38, start=216, bars=1, v=0.92)
-    roll(220, 222, 0.7, 0.85, step=0.5)
-    tomfill(222, (50, 48, 48, 47, 47, 45, 43, 41))
-    cym.add(216, 4, 49, 0.9)
+    kick.pattern("x...x...x...x...", 36, start=TURN0, bars=2, v=0.95)
+    snare.pattern("....x.......x...", 38, start=TURN0, bars=1, v=0.92)
+    roll(TURN0 + 4, TURN0 + 6, 0.7, 0.85, step=0.5)
+    tomfill(TURN0 + 6, (50, 48, 48, 47, 47, 45, 43, 41))
+    cym.add(TURN0, 4, 49, 0.9)
     # ending bridge: half-time, then the build
-    kick.pattern("x.........x.....", 36, start=224, bars=4, v=0.85)
-    snare.pattern("........x.......", 38, start=224, bars=4, v=0.8)
-    hats.pattern("x...x...x...x...", 42, start=224, bars=4, v=0.4)
-    kick.pattern("x...x...x...x...", 36, start=240, bars=4, v=0.95)
-    snare.pattern("....x.......x...", 38, start=240, bars=2, v=0.9)
-    hats.pattern("x.x.x.x.x.x.x.x.", 42, start=240, bars=2, v=0.5)
-    snare.pattern("x...x...x...x...", 38, start=248, bars=1, v=0.88)
-    roll(252, 254, 0.7, 0.85, step=0.5)
-    roll(254, 255, 0.6, 0.95)
-    tomfill(255)
-    cym.add(224, 4, 57, 0.6); cym.add(240, 4, 49, 0.85); cym.add(248, 4, 57, 0.9)
+    kick.pattern("x.........x.....", 36, start=BR0, bars=4, v=0.85)
+    snare.pattern("........x.......", 38, start=BR0, bars=4, v=0.8)
+    hats.pattern("x...x...x...x...", 42, start=BR0, bars=4, v=0.4)
+    kick.pattern("x...x...x...x...", 36, start=BR0 + 16, bars=4, v=0.95)
+    snare.pattern("....x.......x...", 38, start=BR0 + 16, bars=2, v=0.9)
+    hats.pattern("x.x.x.x.x.x.x.x.", 42, start=BR0 + 16, bars=2, v=0.5)
+    snare.pattern("x...x...x...x...", 38, start=BR0 + 24, bars=1, v=0.88)
+    roll(BR0 + 28, BR0 + 30, 0.7, 0.85, step=0.5)
+    roll(BR0 + 30, BR0 + 31, 0.6, 0.95)
+    tomfill(BR0 + 31)
+    cym.add(BR0, 4, 57, 0.6); cym.add(BR0 + 16, 4, 49, 0.85); cym.add(BR0 + 24, 4, 57, 0.9)
     # end pose
-    for t, v in ((256, 1.0), (258, 0.9), (258.5, 0.9), (259, 0.92), (259.5, 0.95), (260, 1.0)):
+    for t, v in ((END0, 1.0), (END0 + 2, 0.9), (END0 + 2.5, 0.9), (END0 + 3, 0.92), (END0 + 3.5, 0.95), (END0 + 4, 1.0)):
         kick.add(t, 0.5, 36, v); snare.add(t, 0.5, 38, v * 0.95)
-    cym.add(256, 4, 49, 1.0); cym.add(256, 4, 57, 0.8); cym.add(260, 6, 49, 1.0); cym.add(260, 6, 57, 0.9)
+    cym.add(END0, 4, 49, 1.0); cym.add(END0, 4, 57, 0.8); cym.add(END0 + 4, 6, 49, 1.0); cym.add(END0 + 4, 6, 57, 0.9)
 
     # ---------------- timpani, bell (the solemn intro; the last chord) -----------
     timp = s.track("timpani", inst=kit.make("timpani"), role="bass", program=47)
@@ -422,11 +444,15 @@ def build():
         timp.add(t, 1.9, p, 0.85)
     for i in range(6):
         timp.add(13 + i * 0.5, 0.5, "Bb2", 0.5 + 0.08 * i)
-    timp.add(16, 2, "C2", 1.0); timp.add(260, 4, "Eb2", 1.0); timp.add(256, 2, "Eb2", 0.9)
+    timp.add(16, 2, "C2", 1.0); timp.add(END0 + 4, 4, "Eb2", 1.0); timp.add(END0, 2, "Eb2", 0.9)
+    for k in range(8):                                     # the second time: a drum under every cell
+        timp.add(HUG2 + 3 * k, 2.6, root(HUG8[k][1], 2), 0.8)
     bell = s.track("bell", inst=kit.make("tubular"), role="lead", program=14)
     for t, p in ((0, "C4"), (8, "Ab3")):
         bell.add(t, 6, p, 0.8)
-    bell.add(260, 6, "Eb4", 0.7)
+    bell.add(END0 + 4, 6, "Eb4", 0.7)
+    for k in (0, 2, 4, 6, 7):                              # and bells
+        bell.add(HUG2 + 3 * k, 3, root(HUG8[k][1], 3) + 12, 0.6)
 
     # ---------------- bass --------------------------------------------------------
     bass = s.track("bass", inst=kit.make("pick_bass", t60=2.0, bright=0.5), role="bass", program=33)
@@ -455,18 +481,18 @@ def build():
         bass.add(t, 1.3, R, 0.95)
         bass.add(t + 2, 0.9, R + 7, 0.78)
     for k in range(8):
-        bass.add(216 + k * 0.5, 0.45, N("Eb2"), 0.85)
+        bass.add(TURN0 + k * 0.5, 0.45, N("Eb2"), 0.85)
     for k, p in enumerate(("Eb2", "Eb2", "F2", "F2", "G2", "G2", "G2", "Ab2")):
-        bass.add(220 + k * 0.5, 0.45, p, 0.85)
+        bass.add(TURN0 + 4 + k * 0.5, 0.45, p, 0.85)
     for (t, d, c) in BRIDGE[:4]:
         bass.add(t, 3.7, root(c, 2), 0.8)
     for (t, d, c) in BRIDGE[4:]:
         R = root(c, 2)
         for k in range(8):
             bass.add(t + k * 0.5, 0.45, R, 0.85 + 0.01 * k)
-    bass.add(256, 1.8, "Eb2", 1.0)
-    bass.seq("G2:.5 G2:.5 Bb2:.5 G2:.5", start=258, v=0.95, gate=0.9)
-    bass.add(260, 6, "Eb2", 1.0); bass.add(260, 6, "Eb1", 0.8)
+    bass.add(END0, 1.8, "Eb2", 1.0)
+    bass.seq("G2:.5 G2:.5 Bb2:.5 G2:.5", start=END0 + 2, v=0.95, gate=0.9)
+    bass.add(END0 + 4, 6, "Eb2", 1.0); bass.add(END0 + 4, 6, "Eb1", 0.8)
 
     # ---------------- DOOM guitar (the Hellvile side of the band) -------------------
     gtr = s.track("guitar", inst=kit.make("doom_guitar", level=0.2), role="harmony", program=30)
@@ -494,18 +520,18 @@ def build():
             gtr.add(t + k * 0.5, 0.48 if art == "mute" else 0.95, gr(c), 0.85 if k % 2 == 0 else 0.72, art)
     for (t, d, c) in HUG:
         gtr.add(t, 2.7, gr(c), 0.92, "open")
-    gtr.add(216, 1.9, GR["Eb"], 0.95, "open"); gtr.add(218, 1.9, GR["Eb"], 0.9, "open")
+    gtr.add(TURN0, 1.9, GR["Eb"], 0.95, "open"); gtr.add(TURN0 + 2, 1.9, GR["Eb"], 0.9, "open")
     for k in range(8):
-        gtr.add(220 + k * 0.5, 0.48, GR["Eb"], 0.8, "mute")
+        gtr.add(TURN0 + 4 + k * 0.5, 0.48, GR["Eb"], 0.8, "mute")
     for (t, d, c) in BRIDGE[4:6]:
         for k in range(8):
             gtr.add(t + k * 0.5, 0.48, gr(c), 0.78 + 0.015 * k, "mute")
     for (t, d, c) in BRIDGE[6:]:
         gtr.add(t, 3.9, gr(c), 1.0, "open")
-    gtr.add(256, 1.9, N("Eb3"), 1.0, "open")
+    gtr.add(END0, 1.9, N("Eb3"), 1.0, "open")
     for k in range(4):
-        gtr.add(258 + k * 0.5, 0.48, N("Eb3"), 0.9, "mute")
-    gtr.add(260, 6, N("Eb3"), 1.0, "open")
+        gtr.add(END0 + 2 + k * 0.5, 0.48, N("Eb3"), 0.9, "mute")
+    gtr.add(END0 + 4, 6, N("Eb3"), 1.0, "open")
 
     # ---------------- keys, pads, strings, brass ------------------------------------
     organ = s.track("organ", inst=kit.make("organ"), role="harmony", program=16)
@@ -581,8 +607,8 @@ def build():
     for (t, d, c) in TURN:
         sawc.chord(t, d * 0.98, theory.voice(c, center=72, n=4), 0.7)
         strings(t, d, c, 0.7, hi=72)
-    brass.seq("C5:.5 Bb4:.5 G4:1", start=217, v=0.9)                          # the head, once more
-    brass.seq("C5:.5 Bb4:.5 G4:1", start=219, v=0.8, transpose=12)
+    brass.seq("C5:.5 Bb4:.5 G4:1", start=TURN0 + 1, v=0.9)                    # the head, once more
+    brass.seq("C5:.5 Bb4:.5 G4:1", start=TURN0 + 3, v=0.8, transpose=12)
     # bridge: the calm (pad, piano arpeggio), then the build
     for i, (t, d, c) in enumerate(BRIDGE):
         pad.chord(t, d, theory.voice(c, center=62, n=4), 0.6)
@@ -596,16 +622,16 @@ def build():
             for k in range(8):
                 piano.chord(t + k * 0.5, 0.42, v, 0.7 + 0.02 * (i - 4) if k % 2 == 0 else 0.56)
             sawc.chord(t, d * 0.98, theory.voice(c, center=72, n=4), 0.6 + 0.07 * (i - 4))
-    brass.chord(248, 3.8, theory.voice("Cb", center=70, n=3), 0.9)
-    brass.chord(252, 3.6, theory.voice("Db", center=72, n=3), 0.95)
+    brass.chord(BR0 + 24, 3.8, theory.voice("Cb", center=70, n=3), 0.9)
+    brass.chord(BR0 + 28, 3.6, theory.voice("Db", center=72, n=3), 0.95)
     # end pose
     for tr, ctr, n in ((piano, 67, 4), (sawc, 72, 4), (brass, 72, 3)):
-        tr.chord(256, 1.8, theory.voice("Eb", center=ctr, n=n), 0.95)
-        tr.chord(260, 5.5, theory.voice("Eb", center=ctr, n=n), 1.0)
-    strings(256, 1.8, "Eb", 0.85, hi=74); strings(260, 6, "Eb", 0.9, hi=75)
-    brass.seq("G4:.5 G4:.5 Bb4:.5 G4:.5", start=258, v=0.95, gate=0.85)
-    piano.seq("[G3,G4]:.5 [G3,G4]:.5 [Bb3,Bb4]:.5 [G3,G4]:.5", start=258, v=0.9, gate=0.85)
-    piano.chord(260, 6, [N("Eb2"), N("Eb3")], 0.9)
+        tr.chord(END0, 1.8, theory.voice("Eb", center=ctr, n=n), 0.95)
+        tr.chord(END0 + 4, 5.5, theory.voice("Eb", center=ctr, n=n), 1.0)
+    strings(END0, 1.8, "Eb", 0.85, hi=74); strings(END0 + 4, 6, "Eb", 0.9, hi=75)
+    brass.seq("G4:.5 G4:.5 Bb4:.5 G4:.5", start=END0 + 2, v=0.95, gate=0.85)
+    piano.seq("[G3,G4]:.5 [G3,G4]:.5 [Bb3,Bb4]:.5 [G3,G4]:.5", start=END0 + 2, v=0.9, gate=0.85)
+    piano.chord(END0 + 4, 6, [N("Eb2"), N("Eb3")], 0.9)
 
     # ---------------- the tune, doubled (it must read even on a phone) ----------------
     glock = s.track("glock", inst=kit.make("glock_real", gain=0.55), role="lead", program=9)
@@ -618,22 +644,25 @@ def build():
         if who in (GANG, CHOIR):
             continue
         for (t, d, p, syl, wend, mel) in parse_phrase(start, text):
-            if 128 <= t < 192 or t >= 256:
+            if 128 <= t < 192 or t >= END0:
                 glock.add(t, min(d, 1.0), p + 12, 0.6)
             elif 32 <= t < 96:
                 glock.add(t, min(d, 1.0), p + 12, 0.42)
-            if 192 <= t < 216:
+            if 192 <= t < TURN0:
                 glock.add(t, min(d, 1.5), p + 12, 0.7)
                 chip.add(t, d * 0.9, p + 12, 0.8)
                 calliope.add(t, d * 0.92, p + 12, 0.75)
                 calliope.add(t, d * 0.92, p, 0.6)
+                if t >= HUG2:                                  # the other side's band: the tune, low, on their guitar
+                    gtr.add(t, d * 0.95, p - 24, 0.9, "single open")
+                    chip.add(t, d * 0.9, p + 24, 0.5)
     for b0 in (128, 136, 160, 168):
         chip.seq(HOOK, start=b0, v=0.7, transpose=12, gate=0.9)
-    mbox.seq("C6:1 Bb5:1 G5:1.6", start=237, v=0.85)          # somebody hums along, far away
-    mbox.seq("C6:1 Bb5:1 G5:1", start=264.0, v=0.5)            # and once more under the last chord
+    mbox.seq("C6:1 Bb5:1 G5:1.6", start=BR0 + 13, v=0.85)     # somebody hums along, far away
+    mbox.seq("C6:1 Bb5:1 G5:1", start=END0 + 8.0, v=0.5)       # and once more under the last chord
     beep = s.track("beep", inst=kit.make("chip_p12", gain=0.2), role="lead", program=80)
     beep.chromatic_ok = True
-    beep.add(266.0, 0.22, N("C7"), 0.9)                        # "beep."
+    beep.add(END0 + 10.0, 0.22, N("C7"), 0.9)                  # "beep."
 
     # ---------------- GBA arps ----------------------------------------------------------
     arp = s.track("chip_arp", inst=kit.make("chip_p25", gain=0.06, env=(12, -1, 4)), role="harmony", program=80)
@@ -655,13 +684,15 @@ def build():
     fx.add(128, 1, N("Eb1"), 0.8, fx="impact", seed=3)
     fx.add(188, 4, 60, 0.5, fx="revcymbal")
     fx.add(192, 1, N("C1"), 0.7, fx="impact", seed=4)
-    fx.add(220, 4, 60, 0.5, fx="downlifter")
-    fx.add(240, 16, 56, 0.6, fx="riser", pitched=N("Eb3"))
-    fx.add(252, 4, 60, 0.65, fx="revcymbal")
-    fx.add(256, 1, N("Eb1"), 0.85, fx="impact", seed=5)
-    fx.add(260, 1, N("Eb1"), 0.9, fx="impact", seed=6)
+    fx.add(213, 3, 60, 0.5, fx="revcymbal")
+    fx.add(HUG2, 1, N("C1"), 0.85, fx="impact", seed=7)
+    fx.add(TURN0 + 4, 4, 60, 0.5, fx="downlifter")
+    fx.add(BR0 + 16, 16, 56, 0.6, fx="riser", pitched=N("Eb3"))
+    fx.add(BR0 + 28, 4, 60, 0.65, fx="revcymbal")
+    fx.add(END0, 1, N("Eb1"), 0.85, fx="impact", seed=5)
+    fx.add(END0 + 4, 1, N("Eb1"), 0.9, fx="impact", seed=6)
     hey = s.track("hey", inst=kit.make("fx"), role="fx")
-    for t0 in (19, 23, 131, 139, 163, 171, 216, 218):
+    for t0 in (19, 23, 131, 139, 163, 171, 215, TURN0, TURN0 + 2):
         hey.add(t0, 0.5, 60, 0.85, fx="hey", voices=12, seed=int(t0))
     return s
 
