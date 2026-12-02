@@ -2,6 +2,7 @@
 #define HOOF_SLICE_MODEL_H
 
 #include "../prototype/world.h"
+#include "score.h"
 
 #define HOOF_SLICE_PEOPLE 2u
 #define HOOF_SLICE_WIRE 512u
@@ -23,12 +24,21 @@ typedef struct {
     uint8_t flags;
     /* site is HOOF_PLACE_SAMPLE once collected. Absent IDs use HOOF_NONE. */
     uint32_t site, collector, custodian, analyst;
+    /* Kit, rubbing and soil card in action order. Zero denotes an unsigned
+     * entry, including evidence inherited from the original save format. */
+    uint8_t field_signatures[3];
+    HoofScore score;
 } HoofSlice;
 
 void hoof_slice_new(HoofSlice *s);
 int hoof_slice_valid(const HoofSlice *s);
 int hoof_slice_move(HoofSlice *s, int dx, int dy);
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
+/* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
+ * unknown credit. The completion flags determine whether the item exists. */
+uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action);
+/* Bits for direct prerequisites still missing from a research activity. */
+uint8_t hoof_slice_missing(const HoofSlice *s, HoofSliceAction action);
 HoofSlicePlace hoof_slice_near(const HoofSlice *s);
 /* Eight-point compass bearing to a research activity, or HERE in station range. */
 const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action);
@@ -41,5 +51,9 @@ int hoof_slice_ground(int x, int y);
  * Decoding commits only after verifying the complete envelope and its joins. */
 int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, size_t size);
 int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size);
+/* The bank journal protects an intact checkpoint written with an unknown
+ * format, even if the other bank has a supported generation. */
+typedef enum { HOOF_RECORD_DAMAGED, HOOF_RECORD_VALID, HOOF_RECORD_UNKNOWN } HoofRecordStatus;
+HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t size);
 
 #endif

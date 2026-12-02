@@ -84,6 +84,7 @@ void hoof_slice_new(HoofSlice *s)
     unsigned i;
     if (!s) return;
     memset(s, 0, sizeof *s);
+    hoof_score_new(&s->score);
     s->world.household_id = 1;
     s->world.home.count = HOOF_SLICE_PEOPLE;
     s->world.home.funds = 60;
@@ -121,6 +122,19 @@ static const HoofSlicePlace work_at[] = {
     HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB, HOOF_PLACE_LAB
 };
 
+uint8_t hoof_slice_missing(const HoofSlice *s, HoofSliceAction action)
+{
+    if (!s || (unsigned)action > HOOF_ACT_REPORT) return 0;
+    return (uint8_t)(prerequisites[action] & ~s->flags);
+}
+
+uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action)
+{
+    if (!s || (unsigned)action > HOOF_ACT_COLLECT || !(s->flags & BIT(action))) return HOOF_NONE;
+    if (action == HOOF_ACT_COLLECT) return s->collector;
+    return s->field_signatures[action] ? (uint32_t)s->field_signatures[action] - 1u : HOOF_NONE;
+}
+
 const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action)
 {
     static const char *const compass[3][3] = {
@@ -156,9 +170,13 @@ static int slice_links(const HoofSlice *s)
         if (i != c->life.actor || at_home) flags |= HOOF_HOME_PRESENT;
         if (s->people[i].traits.id != i || m->id != i || m->flags != flags) return 0;
     }
+    for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
+        if (s->field_signatures[i] > HOOF_SLICE_PEOPLE ||
+            (s->field_signatures[i] && !(s->flags & BIT(i)))) return 0;
+    }
     for (i = HOOF_ACT_EDGE; i <= HOOF_ACT_REPORT; ++i) {
         if (!(s->flags & BIT(i))) continue;
-        if ((s->flags & prerequisites[i]) != prerequisites[i]) return 0;
+        if (hoof_slice_missing(s, (HoofSliceAction)i)) return 0;
         if (i <= HOOF_ACT_COLLECT) ++survey;
         else ++archive;
     }
@@ -179,7 +197,7 @@ static int slice_links(const HoofSlice *s)
 
 int hoof_slice_valid(const HoofSlice *s)
 {
-    return s && slice_links(s) && hoof_world_valid(&s->world, s->people, HOOF_SLICE_PEOPLE);
+    return s && slice_links(s) && hoof_score_valid(&s->score) && hoof_world_valid(&s->world, s->people, HOOF_SLICE_PEOPLE);
 }
 
 int hoof_slice_move(HoofSlice *s, int dx, int dy)
@@ -223,7 +241,7 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         return 1;
     }
     if (p != work_at[action] || (s->flags & BIT(action)) ||
-        (s->flags & prerequisites[action]) != prerequisites[action]) return 0;
+        hoof_slice_missing(s, action)) return 0;
     if (action == HOOF_ACT_KIT) {
         if (!hoof_home_supply(home, c, event, KIT_STOCK, 1)) return 0;
     } else {
@@ -235,15 +253,21 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         } else if (action == HOOF_ACT_DELIVER) s->custodian = HOOF_NONE;
         else if (action >= HOOF_ACT_COMPARE) s->analyst = c->life.actor;
     }
+    if (action <= HOOF_ACT_SOIL) s->field_signatures[action] = (uint8_t)(c->life.actor + 1u);
     s->flags |= (uint8_t)BIT(action);
     return 1;
 }
 
 /* HFS1 | HFW1 | x,y (LE16) | flags | three zero bytes | four LE32 IDs |
- * 48 reserved zero bytes | standard reflected IEEE CRC32 over bytes 0..507. */
+ * 48-byte extension | standard reflected IEEE CRC32 over bytes 0..507.
+ * Original records have an all-zero extension. HFX1 records start with a
+ * four-byte tag, three field signatures, one zero byte and the 16-byte
+ * score. The final 24 bytes are reserved. */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
-       RESERVED_AT = IDS_AT + 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
+       EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
+       RESERVED_AT = SCORE_AT + 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
+typedef char score_wire_must_be_16_bytes[(sizeof(HoofScore) == 16) ? 1 : -1];
 
 static uint32_t read_le(const uint8_t *p, unsigned n)
 {
@@ -273,7 +297,8 @@ static uint32_t checksum(const uint8_t *p, size_t size)
 int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, size_t size)
 {
     HoofWorld w;
-    if (!s || !out || size != HOOF_SLICE_WIRE || !generation || !slice_links(s)) return 0;
+    if (!s || !out || size != HOOF_SLICE_WIRE || !generation ||
+        !slice_links(s) || !hoof_score_valid(&s->score)) return 0;
     w = s->world;
     w.generation = generation;
     if (!hoof_world_encode(&w, s->people, HOOF_SLICE_PEOPLE, out + WORLD_AT, WORLD_SIZE)) return 0;
@@ -286,20 +311,34 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
     write_le(out + IDS_AT + 4, s->collector, 4);
     write_le(out + IDS_AT + 8, s->custodian, 4);
     write_le(out + IDS_AT + 12, s->analyst, 4);
+    memcpy(out + EXT_AT, "HFX1", 4);
+    memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
+    memcpy(out + SCORE_AT, &s->score, sizeof s->score);
     write_le(out + CRC_AT, checksum(out, CRC_AT), 4);
     return 1;
 }
 
-int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size)
+HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t size)
 {
     HoofSlice saved = {0};
     size_t i;
-    if (!s || !in || size != HOOF_SLICE_WIRE || memcmp(in, "HFS1", 4) ||
-        read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return 0;
-    for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return 0;
-    for (i = RESERVED_AT; i < CRC_AT; ++i) if (in[i]) return 0;
-    if (!hoof_world_decode(&saved.world, saved.people, HOOF_SLICE_PEOPLE,
-                           in + WORLD_AT, WORLD_SIZE)) return 0;
+    if (!s || !in || size != HOOF_SLICE_WIRE ||
+        read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return HOOF_RECORD_DAMAGED;
+    if (memcmp(in, "HFS1", 4) || memcmp(in + WORLD_AT, "HFW1", 4)) return HOOF_RECORD_UNKNOWN;
+    for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
+    if (!memcmp(in + EXT_AT, "HFX1", 4)) {
+        if (in[SCORE_AT - 1]) return HOOF_RECORD_UNKNOWN;
+        memcpy(saved.field_signatures, in + SIGNATURES_AT, sizeof saved.field_signatures);
+        memcpy(&saved.score, in + SCORE_AT, sizeof saved.score);
+        i = RESERVED_AT;
+    } else {
+        hoof_score_new(&saved.score);
+        i = EXT_AT;
+    }
+    for (; i < CRC_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
+    if (!hoof_score_valid(&saved.score) ||
+        !hoof_world_decode(&saved.world, saved.people, HOOF_SLICE_PEOPLE,
+                           in + WORLD_AT, WORLD_SIZE)) return HOOF_RECORD_DAMAGED;
     saved.x = (uint16_t)read_le(in + X_AT, 2);
     saved.y = (uint16_t)read_le(in + Y_AT, 2);
     saved.flags = in[FLAGS_AT];
@@ -307,7 +346,12 @@ int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size)
     saved.collector = read_le(in + IDS_AT + 4, 4);
     saved.custodian = read_le(in + IDS_AT + 8, 4);
     saved.analyst = read_le(in + IDS_AT + 12, 4);
-    if (!slice_links(&saved)) return 0;
+    if (!slice_links(&saved)) return HOOF_RECORD_DAMAGED;
     *s = saved;
-    return 1;
+    return HOOF_RECORD_VALID;
+}
+
+int hoof_slice_decode(HoofSlice *s, const uint8_t *in, size_t size)
+{
+    return hoof_slice_read_record(s, in, size) == HOOF_RECORD_VALID;
 }

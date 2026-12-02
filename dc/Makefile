@@ -268,10 +268,17 @@ DCRUN   := $(HARNESS)/build/dcrun
 SHOTS   := $(BUILD)/shots
 ELF_RUN := $(BUILD)/doomogachi-nodebug.elf
 RUNNER  := $(ROOT)/core/build/runner
-.PHONY: hoof-flycast
+.PHONY: hoof-flycast hoof-cadence
 ifeq ($(HOOF_SLICE),1)
 $(BUILD)/hoof.nm: $(ELF)
 	$(NM) $(ELF) >$@
+
+hoof-cadence: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-cadence requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/cadence-run \
+	    --script $(DC)/hoof/cadence.txt --refresh-trace $(BUILD)/hoof-cadence.csv --timeout 300
+	$(PYTHON) $(DC)/hoof/check_cadence.py $(BUILD)/hoof-cadence.csv
 
 hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-flycast requires Flycast" >&2; exit 1; }
@@ -285,8 +292,8 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300
 	$(PYTHON) $(DC)/hoof/check_flycast.py $(BUILD)
 else
-hoof-flycast:
-	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 hoof-flycast
+hoof-flycast hoof-cadence:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 $@
 endif
 
 harness-test: $(ELF) $(CDI) $(ELF_RUN)

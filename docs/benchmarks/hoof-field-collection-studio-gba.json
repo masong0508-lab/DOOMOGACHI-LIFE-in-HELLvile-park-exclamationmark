@@ -1,0 +1,61 @@
+{
+  "scope": "GBA United Park third-person walking and household score, from normal controller inputs in libmGBA 0.10.5.",
+  "reproduce": "make -C gba test-hoof",
+  "evidence_directory": "gba/build/hoof-journey",
+  "rom_sha256": "51e44995e68c98fda6f05bbd4e249bc552249d3163611cb93997f32321aef0c8",
+  "legacy_checkpoint_sha256": "03c50fc20096f27b11fb454b3c30d6d161dbf4cbde733c45b3bd6fe981ed7270",
+  "separate_emulator_boots": 25,
+  "walk_columns": [
+    "journey",
+    "segment",
+    "logic_ticks",
+    "video_frames",
+    "logic_hz",
+    "draw_fps",
+    "mean_work_ms",
+    "peak_work_ms"
+  ],
+  "walk_windows": [
+    ["collect", "walk-east", 97, 193, 30.2, 30.2, 21.9, 22.6],
+    ["collect", "walk-north", 129, 258, 30.0, 30.0, 20.9, 24.1],
+    ["founder-complete", "gravel-north", 81, 162, 30.0, 30.0, 20.2, 23.3],
+    ["founder-complete", "gravel-east", 161, 321, 30.1, 30.1, 20.5, 22.6],
+    ["concert-handoff", "jules-home-stage", 136, 272, 30.0, 30.0, 21.5, 29.8],
+    ["concert-handoff", "jules-stage-lab", 120, 240, 30.0, 30.0, 22.0, 24.0],
+    ["riley-district-walk", "riley-home-stage", 136, 272, 30.0, 30.0, 21.4, 29.6],
+    ["riley-district-walk", "riley-stage-lab", 120, 240, 30.0, 30.0, 21.9, 23.9],
+    ["riley-district-walk", "riley-lab-path", 16, 32, 30.0, 30.0, 22.0, 22.3],
+    ["riley-district-walk", "riley-lab-soil", 128, 256, 30.0, 30.0, 21.7, 25.2],
+    ["riley-district-walk", "riley-soil-rim", 32, 64, 30.0, 30.0, 19.7, 19.5],
+    ["riley-district-walk", "riley-rim-south", 16, 32, 30.0, 30.0, 19.2, 19.8],
+    ["riley-district-walk", "riley-south-peg", 16, 32, 30.0, 30.0, 20.0, 20.3],
+    ["riley-district-walk", "riley-peg-avenue", 112, 224, 30.0, 30.0, 21.7, 24.4],
+    ["riley-district-walk", "riley-return-stage", 88, 176, 30.0, 30.0, 21.9, 24.1],
+    ["riley-district-walk", "riley-stage-home", 136, 272, 30.0, 30.0, 21.4, 29.6],
+    ["jules-district-walk", "jules-home-stage", 136, 272, 30.0, 30.0, 21.5, 29.8],
+    ["jules-district-walk", "jules-stage-lab", 120, 240, 30.0, 30.0, 21.9, 23.7],
+    ["jules-district-walk", "jules-lab-path", 16, 32, 30.0, 30.0, 22.0, 22.3],
+    ["jules-district-walk", "jules-lab-soil", 128, 256, 30.0, 30.0, 21.7, 25.2],
+    ["jules-district-walk", "jules-soil-rim", 32, 64, 30.0, 30.0, 19.1, 19.6],
+    ["jules-district-walk", "jules-rim-south", 16, 32, 30.0, 30.0, 19.2, 19.8],
+    ["jules-district-walk", "jules-south-peg", 16, 32, 30.0, 30.0, 20.1, 20.4],
+    ["jules-district-walk", "jules-peg-avenue", 112, 224, 30.0, 30.0, 21.7, 24.4],
+    ["jules-district-walk", "jules-return-stage", 88, 176, 30.0, 30.0, 21.9, 23.9],
+    ["jules-district-walk", "jules-stage-home", 136, 272, 30.0, 30.0, 21.4, 29.6]
+  ],
+  "observed_stack_high_water_bytes": 1728,
+  "audio_peak_to_peak": {
+    "edit-and-rehearse": 23856,
+    "concert-handoff": 27856,
+    "jukebox-restart": 28197
+  },
+  "screenshot_sha256": {
+    "collect/carried-collection.png": "a1cc8ec1b923514ec3970a29bdd532340b434608e1151aafa668e464fdc13988",
+    "shared-collection/shared-collection.png": "0866352f6fd7376e61389d5f9c85d5ea0da32e443ff2eb819d323f222349b127",
+    "legacy-carried/unsigned-collection.png": "b56afc933ce03fac1e0418f03ebb17280be62380ca342980f67a029c8fbdc220",
+    "edit-and-rehearse/edited-score.png": "7a9a06142925e086e93c68ba74ba087fdee64d8d6919a3517513e3784b91bb2b",
+    "concert-handoff/bandstand-field.png": "52169b1573c0fa813e250b93b2950bfffef0102970b055cd9ca07ab6042f8715",
+    "concert-handoff/concert-duet.png": "7d86a425e028629e60d727bd045b6a6a400974b8c8ff072565da0ee12dc438a2",
+    "jukebox-restart/jukebox-solo.png": "9633b4426b74934b0864744846ad2fd4f313cfa9b46581663c057728f636db7e"
+  }
+}

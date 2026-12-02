@@ -30,18 +30,32 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
 | SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
 | A | Perform the activity shown at the station. Release and press again for a separate activity. |
-| B | Open or close the shared notebook anywhere. It shows specimen custody, credits, research totals, supplies and household resources. |
+| B | Open or close the shared notebook anywhere. Press A inside the notebook to switch between the case file and the field collection. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. |
 | START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
 
-The four GBA field walking tests run at 30.0–30.2 FPS. Grouping shrubs and terrain by row and drawing trapezoids a span at a time brought mean frame work to 20.1–21.1 ms. All 544 frame comparisons across the kit, rim, specimen and lab route matched the previous release. [Field and save measurements](../../docs/benchmarks/hoof-field-fps-dec2.json)
+The GBA controller test measured 30.0–30.2 drawn frames per second across 26 third-person walking segments. Riley and Jules each walked from home past the bandstand to the lab, crossed the sloping basin, and returned through the park. Mean frame work ranged from 19.1 to 22.0 ms. The test also measures audible rehearsal, concert and jukebox playback and checks the displayed collection after restarting. [Route timings, audio and screenshot hashes](../../docs/benchmarks/hoof-field-collection-studio-gba.json)
+
+## Make a song in United Park
+
+At home, press **B** for the notebook, then **L** for the Household Studio. The first song starts with Riley singing “Meet at the gate,” followed by a duet. The editor, bandstand and portable jukebox all read the same household score.
+
+| Control in the Studio | Result |
+| --- | --- |
+| L / R | Choose one of four passages. |
+| Up / Down, then Left / Right | Choose a row, then change its value. Each passage has a root note, a four-word melodic phrase and a cast (rest, either singer or duet). Tempo, accompaniment and lead assignment apply across passages. |
+| A | Rehearse the entire score in a loop. Press A again to stop. Singers take a breath between words. The second singer harmonizes a third below the melody during a duet. |
+| START | Stop and save the score with the field study. |
+| B | Return to the notebook. Press B again to return to the district. |
+
+Walk east from home along the main avenue to the pink-roofed **MUSIC** bandstand, halfway to Park Lab. Open the notebook and press **L**, then **A** to perform once. Elsewhere in the district, notebook **L** opens the jukebox for continuous replay. A concert admits both living residents. At home the rehearsal checks their attendance. The jukebox follows the saved cast. Four accompaniment settings range from unaccompanied singing to harp and percussion. The words appear on the beat, and the two chip-synthesized voices use different timbres.
 
 ## Follow the specimen
 
 1. **Prepare the kit at home.** Press A to move 14 household materials into institutional supplies. Six materials remain at home.
-2. **Find the impression.** Follow the main path east. At the first of the two northbound survey paths, turn north toward the sandy plot. An alternate approach follows the gray gravel lane just east of home. Turn north onto it, follow its eastward bend and turn north again where it meets the survey path. Both approaches descend into the basin. The west rim and east soil pegs flank the two toes. Press A at each peg, in either order.
-3. **Collect at the south peg.** Step just south of the track and press A. The notebook now records the site and identifies the active resident as both collector and custodian. Each observation and collection earns 20 points, completing the 60-point survey.
+2. **Find the impression.** Follow the main path east. At the first of the two northbound survey paths, turn north toward the sandy plot. An alternate approach follows the gray gravel lane just east of home. Turn north onto it, follow its eastward bend and turn north again where it meets the survey path. Both approaches descend into the basin. The west rim and east soil pegs flank the two toes. Press A at each peg, in either order. The west rim yields a rubbing and the east soil yields a soil card. Each entry credits the resident who collected it.
+3. **Collect at the south peg.** Step just south of the track and press A. The notebook now records the site and identifies the active resident as both collector and custodian. Its collection page lists all four field items, their stations and their contributors. Returning to a peg preserves the original entry. Each observation and collection earns 20 points, completing the 60-point survey.
 4. **Deliver to Park Lab.** Head south to the main path and east to the mint-colored lab with a rooftop skylight. Press A outside to transfer custody. The collector credit stays with the original resident. Delivery earns the first 20 archive points.
 5. **Choose who finishes.** Stay at the lab to continue as the collector. To hand off the work, walk west along the main path, press L at home and return east to the lab. Both residents can read the same notebook.
 6. **Finish the report.** Press A separately to compare grains, seal the specimen and file the report. Each stage earns 20 archive points, bringing the archive to 80. The last entry shows the analyst. Press START on the completion screen to save, or A/B to return to the field.
@@ -50,12 +64,12 @@ Each of the seven research activities consumes two institutional supplies. The f
 
 ## GBA flash saves and recovery
 
-Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
+Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. A tagged `HFX1` extension uses 24 of the original 48 spare bytes for field credits and the household score. This version reads older checkpoints on all four consoles. The kit, rubbing and soil card retain their collected status and display as unsigned when the older checkpoint lacked a contributor. The recorded specimen collector keeps the credit. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
 
 On startup the game chooses the newest valid generation. If the newest write is damaged and the older generation is valid, it resumes the older record. Only two erased regions start a fresh household. Corrupt-only data, ambiguous generations and foreign data keep the title in its protected state. A retries the load. If storage is unavailable, B starts a new household in memory for that session. The first game's `DMSV` trailer identifies its own save and blocks Hoof writes.
 
 ## Scope
 
-The playable district is 24 by 18 cells. It contains two adult household members, five interaction sites and one field study. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach and the overview round-trip. Each route checks a minimum of 29 drawn frames and 29 logic ticks per second on its two measured stretches.
+The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations and a community bandstand. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
 
 The longer terrestrial campaign, neighboring regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

@@ -18,6 +18,7 @@ typedef uint32_t Pair __attribute__((may_alias));
 static uint16_t frame[H][W] __attribute__((aligned(4)));
 volatile uint32_t g_loop_frames;
 void pad_init(void);
+void audio_hw_init(void);
 uint32_t pad_read(void);
 
 uint32_t hoof_platform_ticks(void) { return g_loop_frames; }
@@ -167,6 +168,7 @@ int main(void)
     SetDispMask(1);
     ChangeClearPAD(0);
     _bu_init();
+    audio_hw_init();
     hoof_game_init();
     for (;;) {
         hoof_game_frame(pad_read());

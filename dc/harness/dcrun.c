@@ -715,7 +715,9 @@ static bool RETRO_CALLCONV environment(unsigned cmd, void *data)
 
 /* ---- mailbox -------------------------------------------------------------- */
 
-static uint32_t mb_addr;
+static uint32_t mb_addr, vblank_addr;
+static FILE *refresh_trace;
+static volatile uint32_t *guest_vblanks;
 static uint32_t mb_log_rd;
 static char mb_line[512];
 static size_t mb_line_len;
@@ -731,6 +733,12 @@ static void mb_attach(void)
     if ((mb_addr & 0xFFFFFFu) + sizeof(DcMailbox) > size)
         die(2, "mailbox 0x%08x is outside the %zu bytes of RAM", mb_addr, size);
     mb = (volatile DcMailbox *)(ram + (mb_addr & 0xFFFFFFu));
+    if (refresh_trace) {
+        uint32_t offset = vblank_addr & 0xFFFFFFu;
+        if (!vblank_addr || offset + 4 > size || (offset & 3))
+            die(2, "--refresh-trace requires matching dc_vblanks symbols");
+        guest_vblanks = (volatile uint32_t *)(ram + offset);
+    }
 }
 
 static void mb_poll(void)
@@ -762,18 +770,17 @@ static void mb_poll(void)
     }
 }
 
-static int find_mailbox_nm(FILE *f)
+static void find_mailbox_nm(FILE *f)
 {
     char line[512];
     while (fgets(line, sizeof line, f)) {
         unsigned long a;
         char t, name[256];
-        if (sscanf(line, "%lx %c %255s", &a, &t, name) == 3 && !strcmp(name, "dc_mailbox")) {
-            mb_addr = (uint32_t)a;
-            return 1;
-        }
+        if (sscanf(line, "%lx %c %255s", &a, &t, name) != 3) continue;
+        const char *symbol = name[0] == '_' ? name + 1 : name;
+        if (!strcmp(symbol, "dc_mailbox")) mb_addr = (uint32_t)a;
+        if (!strcmp(symbol, "dc_vblanks")) vblank_addr = (uint32_t)a;
     }
-    return 0;
 }
 
 static void locate_mailbox(const char *content, const char *nm_file)
@@ -883,12 +890,29 @@ static void gap_poll(void)
     gp_on = 1;
 }
 
+/* Flycast can return once per PVR scene while two video interrupts pass.
+ * Sample actual guest vblanks and the visible field between the HUD bars. */
+static void trace_refresh(void)
+{
+    uint32_t hash = 2166136261u;
+    if (!mb_up || !frame || !guest_vblanks) return;
+    for (unsigned y = frame_h / 6; y < frame_h * 17 / 24; y += 2) {
+        for (unsigned x = frame_w / 50; x < frame_w * 49 / 50; x += 2) {
+            const uint8_t *rgb = frame + ((size_t)y * frame_w + x) * 3;
+            for (int c = 0; c < 3; c++) hash = (hash ^ rgb[c]) * 16777619u;
+        }
+    }
+    fprintf(refresh_trace, "%u,%u,%u,%u,%08x\n",
+            *guest_vblanks, mb->ticks, mb->drawn, ports[0].buttons, hash);
+}
+
 static void run_frame(void)
 {
     core.run();
     frames_run++;
     for (int i = 0; i < 4; i++) ports[i].mdx = ports[i].mdy = 0;
     mb_poll();
+    if (refresh_trace) trace_refresh();
     work_poll();
     gap_poll();
     if ((frames_run & 63) == 0 && elapsed() > timeout_s) {
@@ -1866,7 +1890,7 @@ static void usage(void)
     fprintf(stderr,
         "usage: dcrun CORE.so CONTENT [--script FILE] [--shots DIR] [--run-dir DIR]\n"
         "             [--fresh] [--frames N] [--timeout SEC] [--mailbox ADDR | --nm FILE]\n"
-        "             [--wav FILE] [--rtc EPOCH|now] [--opt KEY=VALUE]... [--half] [--sync]\n"
+        "             [--refresh-trace CSV --nm FILE] [--wav FILE] [--rtc EPOCH|now] [--opt KEY=VALUE]... [--half] [--sync]\n"
         "             [--native-seed N] [--console] [--fmv] [--quiet]\n"
         "             [--device PORT pad|keyboard|mouse|none]... [--verbose]\n");
     exit(2);
@@ -1875,6 +1899,7 @@ static void usage(void)
 int main(int argc, char **argv)
 {
     const char *core_path, *content, *script = NULL, *nm_file = NULL, *wav_path = NULL;
+    const char *trace_path = NULL;
     unsigned long raw_frames = 0;
     int fresh = 0, sync_start = 0, native_seed_on = 0;
     uint32_t native_seed = 0;
@@ -1900,6 +1925,7 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--timeout")) timeout_s = atof(NEXT());
         else if (!strcmp(a, "--mailbox")) mb_addr = (uint32_t)strtoul(NEXT(), NULL, 16);
         else if (!strcmp(a, "--nm")) nm_file = NEXT();
+        else if (!strcmp(a, "--refresh-trace")) trace_path = NEXT();
         else if (!strcmp(a, "--wav")) wav_path = NEXT();
         else if (!strcmp(a, "--half")) half_shots = 1;
         else if (!strcmp(a, "--sync")) sync_start = 1;
@@ -1987,7 +2013,14 @@ int main(int argc, char **argv)
         if (!(wav = fopen(wav_path, "wb"))) die(2, "cannot write %s", wav_path);
         wav_header();
     }
+    if (trace_path) {
+        if (!nm_file || mb_addr) die(2, "--refresh-trace needs --nm FILE");
+        refresh_trace = fopen(trace_path, "w");
+        if (!refresh_trace) die(2, "cannot write %s", trace_path);
+        fputs("vblanks,ticks,draws,buttons,field_hash\n", refresh_trace);
+    }
     locate_mailbox(content, nm_file);
+    if (refresh_trace && !mb_addr) die(2, "no dc_mailbox symbol for --refresh-trace");
     mb_attach();
     if (!quiet)
         printf("dcrun: %s, %ux%u max, %.2f fps, %.0f Hz, %s, mailbox %s\n", content,
@@ -2017,6 +2050,7 @@ int main(int argc, char **argv)
     sync_off();
     if (mb && !mb_up) fail("the game never wrote the mailbox magic");
 
+    if (refresh_trace && fclose(refresh_trace)) fail("could not write refresh trace");
     if (wav) { wav_header(); fclose(wav); }
     printf("dcrun: %lu video frames, tick %lu, %.1f s, %d failure%s\n", frames_run,
            tick_now(), elapsed(), fails, fails == 1 ? "" : "s");

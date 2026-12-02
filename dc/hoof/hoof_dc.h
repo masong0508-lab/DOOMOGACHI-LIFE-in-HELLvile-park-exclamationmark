@@ -9,6 +9,8 @@
 int dc_hoof_load(const VmuIo *io, HoofSlice *slice);
 int dc_hoof_save(const VmuIo *io, HoofSlice *slice);
 void dc_hoof_run(void);
+extern int dc_hoof_two_fields;
+void dc_hoof_draw(int halfway);
 void dc_hoof_frame(uint32_t buttons);
 
 #endif

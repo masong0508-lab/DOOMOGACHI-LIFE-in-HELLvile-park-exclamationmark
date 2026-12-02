@@ -179,15 +179,15 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 # The sequel shares the hardware entry, controller and GS staging code.
 # Its 240x160 surface, memory-card transport and game entry are separate objects.
 include tests/hoof.mk
-HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view ports/ground
+HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/score slice/studio prototype/rehearsal ports/ground
 HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(HOOF_SRCS))) \
-             $(addprefix build/hoof/,game_main.o game2d.o memcard.o) build/padmap.o $(GAME_CORE_OBJS)
+             $(addprefix build/hoof/,game_main.o game2d.o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
 HOOF_BIN := build/hoof_ps2.elf
 .PHONY: hoof
 hoof: $(HOOF_BIN)
 
 $(HOOF_BIN): $(HOOF_OBJS)
-	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $^ $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(EE_LIBS)
+	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $^ $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
 build/hoof/sequel/%.o: ../sequel/%.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
@@ -222,7 +222,9 @@ $(HOOF_DISC_BIN): $(HOOF_BIN) tools/check_disc_elf.py
 	@mkdir -p $(@D)
 	$(PS2_EE_STRIP) --strip-debug -o $@ $<
 	python3 tools/check_disc_elf.py $< $@
-$(HOOF_ISO): $(HOOF_DISC_BIN) SYSTEM.CNF
+$(HOOF_ISO): $(HOOF_DISC_BIN) SYSTEM.CNF $(AUDSRV_IRX) $(FREESD_IRX)
+	cp $(AUDSRV_IRX) $(HOOF_DISC_ROOT)/AUDSRV.IRX
+	cp $(FREESD_IRX) $(HOOF_DISC_ROOT)/FREESD.IRX
 	cp SYSTEM.CNF $(HOOF_DISC_ROOT)/SYSTEM.CNF
 	xorriso -as mkisofs -iso-level 1 $(ISO_PAD_OPT) -V UNIVERSES_HOOF -o $@ $(HOOF_DISC_ROOT)
 	python3 tools/check_ps2_boot.py --iso $@ --source SYSTEM.CNF

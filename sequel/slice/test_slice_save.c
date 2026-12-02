@@ -1,4 +1,5 @@
 #include "slice_save.h"
+#include "test_slice_legacy.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -47,6 +48,66 @@ static void rejected_load(HoofSliceIO *io,HoofSlice *out,int want)
     CHECK(hoof_slice_load(io,out)==want);
     CHECK(!memcmp(out,&before,sizeof before));
 }
+/* Recreate the on-media checksum after an intentional format upgrade. */
+static void reseal(uint8_t wire[HOOF_SLICE_WIRE])
+{
+    uint32_t crc = UINT32_MAX;
+    for (unsigned i = 0; i < HOOF_SLICE_WIRE - 4; ++i) {
+        crc ^= wire[i];
+        for (unsigned bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1u) ? UINT32_C(0xedb88320) : 0);
+    }
+    for (unsigned i = 0; i < 4; ++i)
+        wire[HOOF_SLICE_WIRE - 4 + i] = (uint8_t)(~crc >> (8 * i));
+}
+
+static void upgrade(void)
+{
+    Disk disk, before;
+    HoofSlice loaded, live;
+    HoofScore original;
+    HoofSliceIO io = {&disk, read_bank, write_bank};
+    setup(&disk, &live);
+    hoof_score_new(&original);
+    memcpy(disk.bytes[0], legacy_carried, sizeof legacy_carried);
+    disk.len[0] = sizeof legacy_carried;
+    disk.status[0] = HOOF_SAVE_LOADED;
+    CHECK(hoof_slice_load(&io, &live) == HOOF_SAVE_LOADED);
+    CHECK(live.flags == 15 && live.custodian == 0 && !memcmp(&live.score, &original, sizeof original));
+    live.score.cast[0] = 1; live.score.cast[1] = 0;
+    live.score.root[1] = 6; live.score.singers[0] = 2;
+    CHECK(hoof_slice_save(&io, &live) == 1 && disk.target == 1);
+    CHECK(!memcmp(disk.bytes[0], legacy_carried, sizeof legacy_carried));
+    CHECK(!memcmp(disk.bytes[1] + 460, "HFX1", 4));
+    CHECK(hoof_slice_load(&io, &loaded) == HOOF_SAVE_LOADED);
+    CHECK(loaded.world.generation == 4 && loaded.custodian == 0 &&
+          !memcmp(&loaded.score, &live.score, sizeof live.score));
+    CHECK(hoof_slice_credit(&loaded, HOOF_ACT_EDGE) == HOOF_NONE);
+    /* A torn extension falls back to the original checkpoint. */
+    disk.bytes[1][464] ^= 1;
+    CHECK(hoof_slice_load(&io, &loaded) == HOOF_SAVE_LOADED && loaded.world.generation == 3);
+    CHECK(!memcmp(&loaded.score, &original, sizeof original));
+    disk.bytes[1][464] ^= 1;
+    /* A readable, oversized file may also be a newer checkpoint format. */
+    disk.len[1]++;
+    before = disk;
+    rejected_load(&io, &loaded, HOOF_SAVE_FOREIGN);
+    CHECK(!hoof_slice_save(&io, &loaded) && !memcmp(&before, &disk, sizeof disk));
+    disk.len[1]--;
+    /* Both orders of valid and unknown records protect the entire medium. */
+    for (unsigned bank = 0; bank < 2; ++bank) {
+        uint8_t snapshot[HOOF_SLICE_WIRE];
+        memcpy(snapshot, disk.bytes[bank], sizeof snapshot);
+        memcpy(disk.bytes[bank] + 460, "HFX2", 4);
+        reseal(disk.bytes[bank]);
+        before = disk;
+        rejected_load(&io, &loaded, HOOF_SAVE_FOREIGN);
+        CHECK(!hoof_slice_save(&io, &loaded));
+        CHECK(!memcmp(&before, &disk, sizeof disk));
+        memcpy(disk.bytes[bank], snapshot, sizeof snapshot);
+    }
+}
+
 int main(void)
 {
     Disk disk, saved;
@@ -128,6 +189,7 @@ int main(void)
     rejected_load(NULL,&out,HOOF_SAVE_IO);
     CHECK(!hoof_slice_save(NULL,&s) && !hoof_slice_save(&io,NULL));
     CHECK(hoof_slice_load(&io,NULL)==HOOF_SAVE_IO);
+    upgrade();
     printf("Hoof slice journal: %u checks, %u failures\n",checks,failures);
     return failures?1:0;
 }

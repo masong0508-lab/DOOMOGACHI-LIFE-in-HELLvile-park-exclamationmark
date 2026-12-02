@@ -16,6 +16,8 @@ import sys
 import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "gba/tools"))
+from visual_clarity import read_rgb
 FLASH_SIZE = 128 * 1024
 BANKS = ((0, 0xA000), (0xA000, 0x16000))
 NONE = 0xFFFFFFFF
@@ -166,7 +168,9 @@ class Journey:
             require(not states and "Hoof: enter" not in log, f"{name}: protected save entered play")
         run = {"name": name, "states": states, "flash_sha256": sha(save.read_bytes()),
                "stack_bytes": list(map(int, re.findall(r"stack high-water (\d+) bytes", log))),
-               "timing": [line for line in log.splitlines() if line.startswith("harness: fps ")]}
+               "timing": [line for line in log.splitlines() if line.startswith("harness: fps ")],
+               "audio": [line for line in log.splitlines() if line.startswith("harness: audio ")],
+               "shots": {p.name: sha(p.read_bytes()) for p in sorted(folder.glob("*.png"))}}
         self.runs.append(run)
         print(f"Hoof GBA: {name} PASS", flush=True)
         return states
@@ -177,6 +181,159 @@ class Journey:
         self.run(name, path, "press A\npress START\nexpect-log Hoof: save rejected\n"
                  "press L\npress R\npress B\nshot protected\n", status, False)
         require(path.read_bytes() == image, f"{name}: protected flash was changed")
+
+
+def timed_walk(direction, ticks, name):
+    # The release frame still consumes the last sampled direction.
+    return (f"fps start\nhold {direction} {ticks - 1}\nexpect-fps 29 {name}\n"
+            f"expect-logic 29 {name}\n")
+
+
+def music_study(journey, erased):
+    path = journey.out / "studio.sav"
+    path.write_bytes(erased)
+    # Edit the opening note and phrase, then swap Jules into the lead slot.
+    edit = ("press B\npress L\nexpect-log Hoof: music open HOUSEHOLD STUDIO\n"
+            "press RIGHT\npress DOWN\npress RIGHT\npress UP\npress UP\npress RIGHT\n"
+            "shot edited-score\naudio-reset\npress A\nwait 1\nshot rehearsal-solo\n"
+            "wait 60\nshot rehearsal-duet\nexpect-audio 100 rehearsal\npress A\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    result = journey.run("edit-and-rehearse", path, edit, 0)
+    expect(result[-1], actor=0, generation=1, flags=0)
+    score = bytes([1,3,4,0, 1,1,2,3, 1,3,2,3, 2,3,1,0])
+    require(path.read_bytes()[468:484] == score, "edited score must reach real flash")
+
+    # Walk from home to the concert as the other resident, then to the lab.
+    concert = ("press L\nexpect-log Hoof: switch ok\n" +
+               timed_walk("RIGHT", 136, "jules-home-stage") +
+               "shot bandstand-field\npress B\npress L\n"
+               "expect-log Hoof: music open PARK BANDSTAND\naudio-reset\npress A\n"
+               "wait 1\nshot concert-solo\nwait 60\nshot concert-duet\n"
+               "wait 185\nexpect-log Hoof: bandstand performance complete\n"
+               "expect-audio 100 concert\nshot concert-complete\npress B\npress B\n" +
+               timed_walk("RIGHT", 120, "jules-stage-lab") +
+               "press START\nexpect-log Hoof: save ok\n")
+    result = journey.run("concert-handoff", path, concert)
+    expect(result[-1], actor=1, generation=2, x=1248, y=864, flags=0)
+    require(path.read_bytes()[BANKS[1][0]+468:BANKS[1][0]+484] == score,
+            "resident handoff must preserve the complete score")
+    prior = path.read_bytes()
+    jukebox = ("press B\npress L\nexpect-log Hoof: music open PARK JUKEBOX\n"
+               "audio-reset\npress A\nwait 1\nshot jukebox-solo\nwait 60\nshot jukebox-duet\n"
+               "wait 190\nexpect-audio 100 jukebox\npress B\npress B\n")
+    result = journey.run("jukebox-restart", path, jukebox)
+    expect(result[0], actor=1, generation=2, x=1248, y=864)
+    require(prior == path.read_bytes(), "jukebox playback must leave both banks intact")
+    for name in ("edit-and-rehearse", "concert-handoff", "jukebox-restart"):
+        log = (journey.out / name / "run.log").read_text()
+        # Both singers' actual onsets are derived from the saved score and cast.
+        require("music line=1 singers=1 notes=345,0" in log and
+                "music line=2 singers=3 notes=436,347" in log,
+                f"{name}: missing edited Jules solo or Jules/Riley duet")
+    log = (journey.out / "jukebox-restart/run.log").read_text()
+    require(log.count("music line=1 singers=1") == 2, "the jukebox must loop")
+
+
+
+def district_walks(journey, erased):
+    # Independently time the return paths, using both bodies and the sloped basin.
+    for actor, name in enumerate(("riley", "jules")):
+        path = journey.out / (name + "-walk.sav")
+        path.write_bytes(erased)
+        route = "press L\n" if actor else ""
+        legs = (("RIGHT",136,"home-stage"), ("RIGHT",120,"stage-lab"),
+                ("LEFT",16,"lab-path"), ("UP",128,"lab-soil"),
+                ("LEFT",32,"soil-rim"), ("DOWN",16,"rim-south"),
+                ("RIGHT",16,"south-peg"), ("DOWN",112,"peg-avenue"),
+                ("LEFT",88,"return-stage"), ("LEFT",136,"stage-home"))
+        for direction, ticks, label in legs:
+            route += timed_walk(direction, ticks, name + "-" + label)
+            if label in ("stage-lab", "soil-rim", "south-peg", "return-stage"):
+                route += f"shot {label}\npress B\npress B\n"
+        result = journey.run(name + "-district-walk", path, route + "press B\n", 0)
+        positions = [(entry["x"], entry["y"]) for entry in result[-5:]]
+        require(positions == [(1248,864), (1056,352), (1120,416), (768,864), (224,864)],
+                f"{name} must actually reach each timed station, saw {positions}")
+        expect(result[-1], actor=actor, flags=0, stock=0)
+
+
+def shared_collection(journey, erased):
+    path = journey.out / "field-crew.sav"
+    path.write_bytes(erased)
+    # Riley files just the soil card. Inspecting the sample now names the
+    # missing rubbing. Jules takes over at home and completes the field kit.
+    route = (PACK + "hold RIGHT 239\nhold UP 127\npress A\nexpect-log Hoof: soil ok\n"
+             "hold DOWN 15\nhold LEFT 15\npress A\n"
+             "expect-log Hoof: collect rejected: Need the rubbing from the west rim.\n"
+             "shot missing-rubbing\nhold DOWN 111\nhold LEFT 223\npress L\n"
+             "expect-log Hoof: switch ok\nhold RIGHT 207\nhold UP 127\npress A\n"
+             "press A\nexpect-log Hoof: edge rejected: Rim rubbing already filed.\n"
+             "hold DOWN 15\nhold RIGHT 15\npress A\nexpect-log Hoof: collect ok\n"
+             "press B\npress A\nshot shared-collection\npress START\nexpect-log Hoof: save ok\n")
+    state = journey.run("shared-collection", path, route, 0)
+    expect(state[-1], actor=1, generation=1, collector=1, custodian=1, flags=15, stock=8)
+    require(path.read_bytes()[464:467] == bytes([1,2,1]), "field credits must follow each resident")
+    restored = journey.run("shared-collection-restart", path,
+                           "press B\npress A\nshot shared-collection\n")
+    require(restored[0] == state[-1], "reloading must keep both signatures and the carrier")
+
+
+def check_collection_screens(out):
+    def entries(relative, acquired):
+        w, h, bpp, rows = read_rgb(out / relative)
+        require((w, h) == (240, 160), "inspect the native GBA notebook")
+        signatures = []
+        for y in (44, 58, 72, 86):
+            outer = rows[y+1][8*bpp:9*bpp]
+            inner = rows[y+2][9*bpp:10*bpp]
+            paper = rows[y][4*bpp:5*bpp]
+            require(outer != paper and (inner == outer if acquired else inner == paper),
+                    f"{relative}: collection box at y={y} has the wrong state")
+            signatures.append(b"".join(row[174*bpp:228*bpp] for row in rows[y:y+8]))
+        return signatures
+    empty = entries("fresh-no-autosave/empty-collection.png", False)
+    carried = entries("collect/carried-collection.png", True)
+    legacy = entries("legacy-carried/unsigned-collection.png", True)
+    require(len(set(empty)) == len(set(carried)) == 1 and carried[0] != empty[0],
+            "the collector name must replace the empty credit on all four rows")
+    require(legacy[0] == legacy[1] == legacy[2] and legacy[3] == carried[3]
+            and legacy[0] not in (carried[0], empty[0]),
+            "unsigned historic entries must remain distinct from missing or signed items")
+    split = entries("shared-collection/shared-collection.png", True)
+    require(split[0] == split[2] == carried[0] and split[1] == split[3] != carried[0],
+            "the case must display Riley on the kit and soil card, Jules on the rubbing and specimen")
+    require(entries("shared-collection-restart/shared-collection.png", True) == split,
+            "the signed collection must reappear on a separate emulator boot")
+    require(legacy == entries("legacy-restart/deposited-collection.png", True),
+            "deposition and reload must preserve the displayed field credits")
+
+
+def legacy_study(journey, erased):
+    # This fixture is embedded by the native test and came from the previous
+    # release's real encoder. Reproduce its single committed flash region.
+    header = (ROOT / "sequel/slice/test_slice_legacy.h").read_text()
+    record = bytes(int(v, 16) for v in re.findall(r"0x([0-9a-f]{2})", header))
+    require(sha(record) == "03c50fc20096f27b11fb454b3c30d6d161dbf4cbde733c45b3bd6fe981ed7270",
+            "unexpected 66b0c904 fixture")
+    flash = bytearray(erased)
+    flash[:512] = record
+    flash[BANKS[0][1]-12:BANKS[0][1]] = b"HFSV" + struct.pack("<II", 512, (~512) & NONE)
+    path = journey.out / "legacy.sav"
+    path.write_bytes(flash)
+    state = journey.run("legacy-carried", path, "press B\npress A\nshot unsigned-collection\n"
+                        "press B\n" + DELIVER + "press START\nexpect-log Hoof: save ok\n")
+    expect(state[0], actor=0, generation=3, flags=15, custodian=0, collector=0)
+    expect(state[-1], generation=4, flags=31, custodian=NONE, collector=0)
+    upgraded = path.read_bytes()
+    require(upgraded[:BANKS[0][1]] == flash[:BANKS[0][1]], "legacy bank must stay intact")
+    at = BANKS[1][0]
+    require(upgraded[at+460:at+467] == b"HFX1\0\0\0", "original field entries stay unsigned")
+    state = journey.run("legacy-restart", path, "press B\npress A\nshot deposited-collection\n")
+    expect(state[0], generation=4, flags=31, collector=0)
+    foreign = bytearray(upgraded)
+    foreign[at+463] = ord("2")
+    struct.pack_into("<I", foreign, at+508, zlib.crc32(foreign[at:at+508]))
+    journey.protected("future-extension-protected", foreign, -3)
 
 
 def main():
@@ -195,7 +352,7 @@ def main():
     path.write_bytes(erased)
     cold = journey.run("fresh-no-autosave", path,
         "shot home\npress SELECT\nshot overview\npress B\npress B\n"
-        "press SELECT\nshot home-again\npress B\nshot notebook\n", 0)
+        "press SELECT\nshot home-again\npress B\nshot notebook\npress A\nshot empty-collection\n", 0)
     require(len(cold) == 3 and cold[0] == cold[1] == cold[2],
             "opening the overview and returning must preserve coordinates and fieldwork")
     cold_shots = journey.out / "fresh-no-autosave"
@@ -210,10 +367,12 @@ def main():
 
     collected = journey.run("collect", path, "shot home\n" + PACK + AVENUE + COLLECT +
         "press A\nexpect-log Hoof: collect rejected\npress L\nexpect-log Hoof: switch rejected\n"
-        "press B\nshot notebook\npress B\npress START\nexpect-log Hoof: save ok\n", 0)[-1]
+        "press B\nshot notebook\npress A\nshot carried-collection\npress B\npress START\nexpect-log Hoof: save ok\n", 0)[-1]
     expect(collected, generation=1, actor=0, flags=0x0F, survey=60, archive=0, stock=8,
            site=3, collector=0, custodian=0, analyst=NONE)
     collect_image = path.read_bytes()
+    require(collect_image[460:467] == b"HFX1\x01\x01\x01",
+            "kit, rim rubbing and soil card must carry Riley's signature")
     (journey.out / "collected.sav").write_bytes(collect_image)
     require([r["generation"] for r in physical_records(collect_image)] == [1], "first generation")
 
@@ -296,6 +455,12 @@ def main():
     mixed = bytearray(completed_image)
     mixed[newest + newest_length - 12:newest + newest_length - 8] = b"DMSV"
     journey.protected("mixed-save-protected", mixed, -3)
+
+    legacy_study(journey, erased)
+    music_study(journey, erased)
+    district_walks(journey, erased)
+    shared_collection(journey, erased)
+    check_collection_screens(journey.out)
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

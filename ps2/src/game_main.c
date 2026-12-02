@@ -283,8 +283,8 @@ int main(void)
     show_boot_stage(gs,2);
 #ifndef DOOMO_HOOF_SLICE
     ps2_talk_disc_init();
-    (void)ps2_audio_init();
 #endif
+    (void)ps2_audio_init();
     pad_open=init_pad();
     show_boot_stage(gs,3);
     if(!ps2_game2d_init(gs)){printf("PS2 GS texture memory exhausted\n");return 2;}
@@ -322,7 +322,8 @@ int main(void)
 #endif
             plat_begin_frame();
 #ifdef DOOMO_HOOF_SLICE
-            hoof_game_frame(buttons);
+            hoof_game_tick(buttons);
+            hoof_game_draw(1);
 #else
             doomo_frame(buttons);
 #endif
@@ -336,9 +337,7 @@ int main(void)
 #endif
             plat_end_frame();
             CADENCE_MARK(PS2_CADENCE_AUDIO);
-#ifndef DOOMO_HOOF_SLICE
             ps2_audio_frame();
-#endif
             CADENCE_MARK(PS2_CADENCE_PREPARE);
             ps2_game2d_present(gs,1);
 #if !defined(PS2_CADENCE)
@@ -354,7 +353,17 @@ int main(void)
             }
 #endif
         }else{
-#if defined(PS2_PROGRESSIVE)
+#ifdef DOOMO_HOOF_SLICE
+            /* Collision and button edges were committed on the previous
+             * field. Only a moving perspective camera needs new pixels. */
+            hoof_game_sample(read_pad());
+            if(hoof_game_camera_moved()){
+                hoof_game_draw(0);
+                ps2_game2d_present(gs,1);
+            }else{
+                ps2_game2d_present(gs,0);
+            }
+#elif defined(PS2_PROGRESSIVE)
             /* Progressive scanout keeps showing the completed front
              * buffer. Wait for this refresh without drawing a duplicate
              * into the back buffer or flipping it. */

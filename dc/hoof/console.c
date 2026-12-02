@@ -57,7 +57,8 @@ void dc_hoof_run(void)
         dc_harness_hold();
         uint32_t buttons = dc_read_pad();
         plat_begin_frame();
-        dc_hoof_frame(buttons);
+        hoof_game_tick(buttons);
+        dc_hoof_draw(dc_hoof_two_fields);
         plat_end_frame();
     }
 }

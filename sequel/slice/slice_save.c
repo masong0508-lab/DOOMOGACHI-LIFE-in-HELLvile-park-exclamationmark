@@ -15,9 +15,12 @@ static int scan(const HoofSliceIO *io,int *current,uint32_t *generation)
         size_t size=0;
         status[b]=io->read(io->ctx,b,records[b],HOOF_SLICE_WIRE,&size);
         if(status[b]==HOOF_SAVE_IO || status[b]==HOOF_SAVE_FOREIGN) return status[b];
-        if(status[b]==HOOF_SAVE_LOADED && size==HOOF_SLICE_WIRE &&
-           hoof_slice_decode(&decoded,records[b],size)) gen[b]=decoded.world.generation;
-        else if(status[b]!=HOOF_SAVE_EMPTY && status[b]!=HOOF_SAVE_LOADED &&
+        if(status[b]==HOOF_SAVE_LOADED && size>HOOF_SLICE_WIRE) return HOOF_SAVE_FOREIGN;
+        if(status[b]==HOOF_SAVE_LOADED && size==HOOF_SLICE_WIRE) {
+            HoofRecordStatus record=hoof_slice_read_record(&decoded,records[b],size);
+            if(record==HOOF_RECORD_UNKNOWN) return HOOF_SAVE_FOREIGN;
+            if(record==HOOF_RECORD_VALID) gen[b]=decoded.world.generation;
+        } else if(status[b]!=HOOF_SAVE_EMPTY && status[b]!=HOOF_SAVE_LOADED &&
                 status[b]!=HOOF_SAVE_CORRUPT) return HOOF_SAVE_IO;
     }
     if(!gen[0] && !gen[1]) {

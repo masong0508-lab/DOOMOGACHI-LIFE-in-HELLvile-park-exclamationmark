@@ -32,6 +32,8 @@ Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study wit
 
 With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. A third boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`. The two-boot route reached the report in 1,096 logic ticks on Flycast. Its busiest frame submitted 1,074 primitives (73,888 vertex bytes) with zero dropped. The two explicit VMU writes took 0.77 and 0.81 seconds and were the only measured ticks over the 33.3 ms budget.
 
+The Hoof perspective camera presents an intermediate position on 60 Hz Dreamcast outputs. The simulation, controls and AICA producer run at 30 ticks per second, with button edges also sampled on intermediate refreshes. PAL 50 Hz keeps the existing timer-paced loop. [Controller route and measured cadence](../docs/HOOF_CONSOLE_CADENCE.md)
+
 ## Controller
 
 START+Y acts as SELECT. For an emergency return, hold START and squeeze

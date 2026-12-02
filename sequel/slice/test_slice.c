@@ -1,4 +1,5 @@
 #include "slice.h"
+#include "test_slice_legacy.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -347,6 +348,46 @@ static void second_collector(void)
     CHECK(s.collector == 1 && s.analyst == 0 && s.custodian == HOOF_NONE);
 }
 
+static void evidence_credits(void)
+{
+    HoofSlice s;
+    uint8_t wire[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_KIT) == HOOF_NONE);
+    CHECK(hoof_slice_missing(&s, HOOF_ACT_EDGE) == 1);
+    CHECK(hoof_slice_missing(&s, HOOF_ACT_COLLECT) == 6);
+    act(&s, HOOF_ACT_KIT);
+    act(&s, HOOF_ACT_SWITCH);
+    walk(&s, 1056, 864); walk(&s, 1056, 352);
+    act(&s, HOOF_ACT_EDGE);
+    reject_action(&s, HOOF_ACT_EDGE, 250);
+    CHECK(hoof_slice_missing(&s, HOOF_ACT_COLLECT) == 4);
+    walk(&s, 1056, 864); walk(&s, 224, 864); act(&s, HOOF_ACT_SWITCH);
+    walk(&s, 1184, 864); walk(&s, 1184, 352); act(&s, HOOF_ACT_SOIL);
+    walk(&s, 1184, 416); walk(&s, 1120, 416); act(&s, HOOF_ACT_COLLECT);
+    restart(&s, wire);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_KIT) == 0);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_EDGE) == 1);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_SOIL) == 0);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_COLLECT) == 0);
+    progress(&s, 15, 60, 0, 8);
+
+    CHECK(hoof_slice_decode(&s, legacy_carried, sizeof legacy_carried));
+    HoofScore initial;
+    hoof_score_new(&initial);
+    CHECK(!memcmp(&s.score, &initial, sizeof initial));
+    CHECK(s.world.generation == 3 && s.custodian == 0 && s.site == HOOF_PLACE_SAMPLE);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_KIT) == HOOF_NONE);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_EDGE) == HOOF_NONE);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_SOIL) == HOOF_NONE);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_COLLECT) == 0);
+    reject_action(&s, HOOF_ACT_COLLECT, 250);
+    walk(&s, 1120, 864); walk(&s, 1248, 864); act(&s, HOOF_ACT_DELIVER);
+    restart(&s, wire);
+    progress(&s, 31, 60, 20, 6);
+    CHECK(hoof_slice_credit(&s, HOOF_ACT_EDGE) == HOOF_NONE && s.custodian == HOOF_NONE);
+}
+
 static void malformed(void)
 {
     HoofSlice s, bad;
@@ -394,6 +435,18 @@ static void malformed(void)
         checksum(edited);
         reject_decode(edited, sizeof edited);
     }
+    /* The extension cannot credit an absent rubbing or a third resident. */
+    memcpy(edited, wire, sizeof edited); edited[465] = 1; checksum(edited);
+    reject_decode(edited, sizeof edited);
+    memcpy(edited, wire, sizeof edited); edited[464] = 3; checksum(edited);
+    reject_decode(edited, sizeof edited);
+    /* Check the encoded score independently from the stored signatures. */
+    memcpy(edited, wire, sizeof edited); edited[468] = 7; checksum(edited);
+    reject_decode(edited, sizeof edited);
+    bad = s;
+    bad.score.lyric[0] = HOOF_PHRASES;
+    CHECK(!hoof_slice_valid(&bad));
+    CHECK(!hoof_slice_encode(&bad, 19, edited, sizeof edited));
     memcpy(edited, wire, sizeof edited);
     CHECK(!hoof_slice_encode(&s, 0, edited, sizeof edited));
     CHECK(!hoof_slice_encode(&s, 19, edited, sizeof edited - 1));
@@ -406,7 +459,7 @@ static void malformed(void)
 
 int main(void)
 {
-    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); malformed();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

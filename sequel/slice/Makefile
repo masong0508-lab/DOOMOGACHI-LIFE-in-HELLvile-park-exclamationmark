@@ -7,12 +7,17 @@ OUT := $(BUILD)/$(SAN)
 FLAGS := -std=c99 -O2 -g -Wall -Wextra -Werror -pedantic -fsanitize=$(SAN) -fno-sanitize-recover=all
 PROTO := aging campaign control household life_ledger research resident successors traits world world_actions
 MODEL := $(addprefix $(OUT)/,$(addsuffix .o,slice $(PROTO)))
-TESTS := $(OUT)/test_slice $(OUT)/test_slice_save
+TESTS := $(OUT)/test_slice $(OUT)/test_slice_save $(OUT)/test_score
 
 .PHONY: test
 test: $(TESTS)
 	$(OUT)/test_slice
 	$(OUT)/test_slice_save
+	$(OUT)/test_score
+
+$(OUT)/score.o $(OUT)/test_score.o: CPPFLAGS += -I../../core/include
+$(OUT)/test_score: $(OUT)/score.o $(OUT)/test_score.o
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(OUT)/test_slice: $(MODEL) $(OUT)/test_slice.o
 	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@

@@ -1,0 +1,24 @@
+wait 25
+press A
+expect-log Hoof: enter home
+wait 5
+press A
+expect-log Hoof: kit ok
+hold RIGHT 208
+hold UP 128
+press A
+expect-log Hoof: edge ok
+hold RIGHT 32
+press A
+expect-log Hoof: soil ok
+hold DOWN 16
+hold LEFT 16
+press A
+expect-log Hoof: collect ok
+hold DOWN 112
+hold RIGHT 32
+press A
+expect-log Hoof: deliver ok
+hold LEFT 256
+press L
+expect-log Hoof: switch ok

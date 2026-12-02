@@ -13,7 +13,8 @@ def setup_pad(config):
     profile = config / "Play Data Files/inputprofiles/default.xml"
     profile.parent.mkdir(parents=True)
     root = ET.Element("Config")
-    for button, key in {"cross": 90, "dpad_right": 0x01000014, "start": 0x01000004}.items():
+    for button, key in {"cross": 90, "dpad_right": 0x01000014, "dpad_left": 0x01000012,
+                        "dpad_up": 0x01000013, "dpad_down": 0x01000015, "start": 0x01000004}.items():
         for name, value in {"bindingtype": 1, "bindingtarget1.keyType": 0,
                             "bindingtarget1.providerId": int.from_bytes(b"QtKy", "big"),
                             "bindingtarget1.keyId": key}.items():

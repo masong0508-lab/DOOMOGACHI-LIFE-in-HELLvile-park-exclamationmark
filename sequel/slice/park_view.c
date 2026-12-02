@@ -353,6 +353,24 @@ static void building(int lab)
     }
 }
 
+/* A raised canopy faces the avenue between the field station and lab. */
+static void bandstand(void)
+{
+    int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
+    if (front > camera_y-NEAR_Z || front < camera_y-FAR_Z ||
+        x+48 < camera_x-(camera_y-back) || x-48 > camera_x+(camera_y-back)) return;
+    box(x-45,x+45,back,front,0,6,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+    facade(x-41,x-38,front,6,42,COL(MINT,2));
+    facade(x+38,x+41,front,6,42,COL(MINT,2));
+    box(x-47,x+47,back-2,front+2,40,45,COL(PASTEL_PINK,5),COL(PASTEL_PINK,3),COL(WOOD,3));
+    Point sign = project(x, front, 43);
+    if (camera_y-front < 300 && sign.x >= 20 && sign.x < WIDTH-20 &&
+        sign.y >= TOP && sign.y+9 < BOTTOM) {
+        plat_rect(sign.x-19,sign.y,38,9,COL(MINT,1));
+        plat_text(sign.x-17,sign.y,"MUSIC",PAL_UI_CREAM);
+    }
+}
+
 /* Layered conifers are rooted inside the impassable shrub cells. Their
  * world-space width and height determine the silhouette at every distance. */
 static void tree(int x, int y, int z, int variation)
@@ -454,7 +472,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident)
             }
             col = end + 1;
         }
-        if (row == 12) { building(0); building(1); }
+        if (row == 12) { building(0); bandstand(); building(1); }
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);

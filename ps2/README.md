@@ -27,6 +27,8 @@ field viewport at its original aspect ratio. The Play! controller check boots
 the shipping ISO, walks out of the home station, checks the field image, then
 cold-boots the same card and recovers the position and kit.
 
+During Hoof's perspective walk the GS displays a new camera position every NTSC field. Movement and audio update once per two fields. The map retains its pixel-grid movement. [Play! scanout measurements and regression](../docs/HOOF_CONSOLE_CADENCE.md)
+
 ## Indexed sprite shadows, November 29, 2026
 
 `IMG_SHADOW` now shades the existing background through palette level 5,

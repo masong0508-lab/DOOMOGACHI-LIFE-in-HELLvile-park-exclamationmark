@@ -34,6 +34,7 @@
 #include "doomo/palette.h"
 #ifdef DOOMO_HOOF_SLICE
 #include "hoof_dc.h"
+#include "game.h"
 #endif
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
@@ -49,6 +50,11 @@ static uint64_t logic_base_us;          /* timer at logic tick 0 */
 static uint64_t work_us0;               /* timer at plat_begin_frame */
 static int      skipped_in_row;
 static int      scene_open;             /* this tick draws (a PVR scene at its end) */
+
+#ifdef DOOMO_HOOF_SLICE
+static uint32_t hoof_field;
+int dc_hoof_two_fields;
+#endif
 
 uint32_t dc_us(void) { return (uint32_t)(timer_us_gettime64() - boot_us); }
 
@@ -73,6 +79,9 @@ void dc_pacing_reset(void)
 {
     logic_base_us = timer_us_gettime64() - (uint64_t)dc_frames * DC_TICK_US;
     skipped_in_row = 0;
+#ifdef DOOMO_HOOF_SLICE
+    hoof_field = dc_vblanks;
+#endif
 }
 
 /* DC6B: microseconds since this tick's plat_begin_frame (the view sizes itself by what is left of the tick) */
@@ -83,6 +92,18 @@ void plat_begin_frame(void)
     uint64_t now = timer_us_gettime64();
     uint32_t due = (uint32_t)((now - logic_base_us) / DC_TICK_US);
     work_us0 = now;
+#ifdef DOOMO_HOOF_SLICE
+    if (!(vid_mode->flags & VID_PAL)) {
+        /* Keep the audio producer and simulation at 30 Hz even when
+         * NTSC refresh is slightly slower than 60 Hz. Occasionally a
+         * tick owns one refresh and presents the accepted endpoint. */
+        if (dc_vblanks - hoof_field > 2 || due > dc_frames + 2)
+            dc_pacing_reset();
+        uint64_t next = logic_base_us + (uint64_t)(dc_frames + 1) * DC_TICK_US;
+        dc_hoof_two_fields = next > now + 25000u;
+        due = dc_frames;
+    }
+#endif
     if (due > dc_frames + 6) {          /* way behind (loading): forget the debt */
         dc_pacing_reset();
         due = dc_frames;
@@ -101,15 +122,8 @@ void plat_begin_frame(void)
 
 int plat_draw_skipped(void) { return dc_nodraw == 1; }
 
-void plat_end_frame(void)
+static void submit_frame(void)
 {
-    uint64_t next;
-    dc_frames++;
-    dc_mailbox.ticks = dc_frames;
-#ifndef DOOMO_HOOF_SLICE
-    dc_busy_end();                      /* S2-10: a save / load / build card ends with its tick */
-#endif
-    dc_audio_frame();                   /* DC5: this tick's sound, queued */
     if (scene_open) {
         uint32_t w;
         dc2d_end();                     /* submit the tick's prims to the PVR */
@@ -149,6 +163,42 @@ void plat_end_frame(void)
         dc_mailbox.room_decodes = dc_room_stats.decodes;
         dc_mailbox.room_prims_max = dc_room_stats.prims_max;
     }
+}
+
+#ifdef DOOMO_HOOF_SLICE
+static void wait_hoof_field(void)
+{
+    ++hoof_field;
+    while ((int32_t)(hoof_field - dc_vblanks) > 0) vid_waitvbl();
+}
+#endif
+
+void plat_end_frame(void)
+{
+    uint64_t next;
+    dc_frames++;
+    dc_mailbox.ticks = dc_frames;
+#ifndef DOOMO_HOOF_SLICE
+    dc_busy_end();                      /* S2-10: a save / load / build card ends with its tick */
+#endif
+    dc_audio_frame();                   /* DC5: this tick's sound, queued */
+    submit_frame();
+#ifdef DOOMO_HOOF_SLICE
+    if (!(vid_mode->flags & VID_PAL)) {
+        wait_hoof_field();
+        if (!dc_hoof_two_fields) return;
+        hoof_game_sample(dc_read_pad());
+        if (hoof_game_camera_moved()) {
+            work_us0 = timer_us_gettime64();
+            dc2d_begin(1);
+            scene_open = 1;
+            dc_hoof_draw(0);
+            submit_frame();
+        }
+        wait_hoof_field();
+        return;
+    }
+#endif
     /* wait for the next tick's slot; the vblank wait keeps the CPU idle */
     next = logic_base_us + (uint64_t)dc_frames * DC_TICK_US;
 #ifndef DOOMO_HOOF_SLICE

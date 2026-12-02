@@ -1,6 +1,7 @@
 /* Hoof's opening field study. Controller actions enter the same portable
  * model as a host journey, and the renderer consumes its collision map. */
 #include "game.h"
+#include "studio.h"
 #include "slice.h"
 #include "park_view.h"
 #include "slice_save.h"
@@ -17,11 +18,12 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO };
 static enum Page page;
 static HoofSlice game;
-static uint32_t previous;
+static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
+static int step_x, step_y;
 static const char *notice;
 static unsigned notice_ticks;
 /* The two named residents have fixed looks. Build their walk cycles at
@@ -47,7 +49,7 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-static int overview;
+static int overview, evidence_page;
 
 static uint32_t actor(void) { return game.world.campaign.life.actor; }
 
@@ -183,7 +185,7 @@ static void title_text(int x, int y, uint8_t color)
 
 static const char *load_error(void)
 {
-    if (load_status == HOOF_SAVE_FOREIGN) return "Different game's save found.";
+    if (load_status == HOOF_SAVE_FOREIGN) return "Unrecognized save format.";
     if (load_status == HOOF_SAVE_CORRUPT) return "No intact Hoof save bank.";
     return "Save storage unavailable.";
 }
@@ -212,15 +214,41 @@ static void cover(void)
     }
 }
 
-static void notebook(void)
+static void field_collection(void)
+{
+    static const char *const items[] = { "Survey kit", "Rim rubbing", "Soil card", "Specimen" };
+    static const char *const sites[] = { "Home", "West rim", "East soil", "South peg" };
+    unsigned found = 0;
+    plat_text(8, 30, "ITEM", TEAL);
+    plat_text(102, 30, "STATION", TEAL);
+    plat_text(174, 30, "CREDIT", TEAL);
+    for (int a = HOOF_ACT_KIT; a <= HOOF_ACT_COLLECT; ++a) {
+        int y = 44 + a * 14;
+        int present = DONE(a);
+        uint32_t signer = hoof_slice_credit(&game, (HoofSliceAction)a);
+        const char *credit = present && signer == HOOF_NONE ? "Unsigned" : resident(signer);
+        if (present) ++found;
+        plat_rect(8, y + 1, 5, 5, TEAL);
+        if (!present) plat_rect(9, y + 2, 3, 3, PAPER);
+        plat_text(18, y, items[a], INK);
+        plat_text(102, y, sites[a], INK);
+        plat_text(174, y, credit, INK);
+    }
+    plat_rect(8, 100, 224, 1, TEAL);
+    plat_text(8, 106, "Collected", TEAL);
+    number(74, 106, found, INK); plat_text(83, 106, "/4", INK);
+    if (DONE(HOOF_ACT_SEAL)) plat_text(8, 120, "Specimen sealed at Park Lab", INK);
+    else if (DONE(HOOF_ACT_DELIVER)) plat_text(8, 120, "Specimen deposited at Park Lab", INK);
+    else if (DONE(HOOF_ACT_COLLECT)) {
+        plat_text(8, 120, "Specimen carried by", INK);
+        plat_text(132, 120, resident(game.custodian), INK);
+    } else plat_text(8, 120, "Specimen still at the south peg", INK);
+}
+
+static void case_file(void)
 {
     const HoofResearch *r = &game.world.campaign.research;
-    int archived = DONE(HOOF_ACT_DELIVER);
-    const char *holder = archived ? "Park Lab" : resident(game.custodian);
-    plat_clear(PAPER);
-    plat_rect(0, 0, 240, 24, INK);
-    plat_text(8, 8, "SHARED FIELD NOTEBOOK", PAPER);
-    plat_text(188, 8, resident(actor()), MINT);
+    const char *holder = DONE(HOOF_ACT_DELIVER) ? "Park Lab" : resident(game.custodian);
     plat_text(8, 30, "SPECIMEN", TEAL);
     plat_text(8, 43, "Site", INK);
     plat_text(80, 43, game.site == HOOF_NONE ? "--" : "South peg / United Park", INK);
@@ -235,8 +263,26 @@ static void notebook(void)
     plat_text(8, 121, "Funds", INK); number(43, 121, game.world.home.funds, INK);
     plat_text(94, 121, "Food", INK); number(121, 121, game.world.home.food, INK);
     plat_text(150, 121, "Materials", INK); number(208, 121, game.world.home.materials, INK);
-    plat_rect(0, 139, 240, 21, INK);
-    plat_text(8, 146, notice_ticks ? notice : "B Close notebook       START Save", PAPER);
+}
+
+static const char *studio_destination(void)
+{
+    static const char *const labels[] = {"Home studio", "Bandstand", "Jukebox"};
+    return labels[hoof_music_place(&game)];
+}
+
+static void notebook(void)
+{
+    plat_clear(PAPER);
+    plat_rect(0, 0, 240, 24, INK);
+    plat_text(8, 8, evidence_page ? "FIELD COLLECTION" : "SHARED FIELD NOTEBOOK", PAPER);
+    plat_text(188, 8, resident(actor()), MINT);
+    if (evidence_page) field_collection();
+    else case_file();
+    plat_rect(0, 134, 240, 26, INK);
+    plat_text(8, 137, evidence_page ? "A Case file" : "A Collection", PAPER);
+    plat_text(120, 137, "L", MINT); plat_text(132, 137, studio_destination(), PAPER);
+    plat_text(8, 149, notice_ticks ? notice : "B Close      START Save", PAPER);
 }
 
 static int contextual(HoofSlicePlace p)
@@ -263,6 +309,11 @@ static void field_map(const DoomoImage *body)
     };
     int scrollx = (cx / 4 - 120) & ~1, scrolly = cy / 4 - 80;
     hoof_ground_draw(&view);
+    int sx = HOOF_BANDSTAND_X / 4 - scrollx, sy = HOOF_BANDSTAND_Y / 4 - scrolly;
+    plat_rect(sx-12,sy-16,24,9,PAL_RAMP(RAMP_WOOD,4));
+    plat_rect(sx-10,sy-15,2,7,MINT);
+    plat_rect(sx+8,sy-15,2,7,MINT);
+    plat_rect(sx-12,sy-18,24,3,PAL_RAMP(RAMP_PASTEL_PINK,4));
     /* The track and its three survey pegs lie on the ground, always behind
      * the walker. The rim / soil markers flank the toes; sample is downhill. */
     int west, east, rim_y;
@@ -281,15 +332,28 @@ static void field_map(const DoomoImage *body)
     plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, body, 1, 0, 0);
 }
 
-static void field(void)
+static const char *field_requirement(int action)
+{
+    uint8_t missing = hoof_slice_missing(&game, (HoofSliceAction)action);
+    if (!missing) return NULL;
+    if (!DONE(HOOF_ACT_KIT)) return "Pack the survey kit at home.";
+    if (action == HOOF_ACT_COLLECT) {
+        if (missing == (1u << HOOF_ACT_EDGE)) return "Need the rubbing from the west rim.";
+        if (missing == (1u << HOOF_ACT_SOIL)) return "Need the card from the east soil.";
+        return "Need the rim rubbing and soil card.";
+    }
+    return "Bring the south-peg specimen here.";
+}
+
+static void field(int x, int y)
 {
     int action = next_action();
     HoofSlicePlace p = hoof_slice_near(&game);
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
-    else hoof_park_view(game.x, game.y, body);
+    else hoof_park_view(x, y, body);
     plat_rect(0, 0, 240, 15, INK);
-    plat_text(6, 4, places[p], MINT);
+    plat_text(6, 4, hoof_music_place(&game) == HOOF_BANDSTAND ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
     plat_text(169, 4, "B Notebook", PAPER);
     plat_rect(0, 124, 240, 36, INK);
@@ -305,7 +369,12 @@ static void field(void)
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (context >= 0 && !DONE(context)) {
-        plat_text(5, 140, "A", MINT); plat_text(17, 140, activities[context], PAPER);
+        const char *required = field_requirement(context);
+        if (required) plat_text(5, 140, required, PAPER);
+        else {
+            plat_text(5, 140, "A", MINT);
+            plat_text(17, 140, activities[context], PAPER);
+        }
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
     }
@@ -317,17 +386,22 @@ static const char *rejection(int a, HoofSlicePlace p)
 {
     if (a == HOOF_ACT_SWITCH && game.custodian != HOOF_NONE) return "Deliver your sample before switching.";
     if ((a == HOOF_ACT_SWITCH || a == HOOF_ACT_REST) && p != HOOF_PLACE_HOME) return "Return home for this activity.";
-    if (a < HOOF_ACT_SWITCH && DONE(a)) return "Already entered in the notebook.";
-    if (!DONE(HOOF_ACT_KIT)) return a == HOOF_ACT_KIT ? "Kit needs 14 household materials." : "Prepare your survey kit at home.";
-    if (a == HOOF_ACT_COLLECT) return "Inspect both the rim and soil first.";
-    if (a == HOOF_ACT_DELIVER) return "Bring the specimen to this lab.";
+    if (a < HOOF_ACT_SWITCH && DONE(a)) {
+        static const char *const repeats[] = {
+            "Survey kit already packed.", "Rim rubbing already filed.",
+            "Soil card already filed.", "Specimen already collected."
+        };
+        return a <= HOOF_ACT_COLLECT ? repeats[a] : "Already entered in the notebook.";
+    }
+    const char *required = field_requirement(a);
+    if (required) return required;
     return "Activity unavailable. Check notebook.";
 }
 
 static void perform(int a, HoofSlicePlace p)
 {
     static const char *const outcome[] = {
-        "Kit ready. Follow the east path.", "Rim traced in the notebook.", "Soil layers noted.",
+        "Kit packed. Follow the east path.", "West rim rubbing filed.", "East soil card filed.",
         "Specimen secured in your kit.", "Lab custody recorded.", "Soil grains compared.",
         "Specimen sealed.", "Report filed.", "Resident switched.", "One household day has passed."
     };
@@ -381,14 +455,26 @@ static void walk(uint32_t pad)
     else if (pad & BTN_DOWN) { dy = 4; facing = 0; }
     else if (pad & BTN_LEFT) { dx = -4; facing = 1; }
     else if (pad & BTN_RIGHT) { dx = 4; facing = 2; }
-    if ((dx || dy) && hoof_slice_move(&game, dx, dy)) stride = (stride + 1) & 31;
-    else stride = 0;
+    int old_x = game.x, old_y = game.y;
+    if ((dx || dy) && hoof_slice_move(&game, dx, dy)) {
+        stride = (stride + 1) & 31;
+        step_x = game.x - old_x;
+        step_y = game.y - old_y;
+    } else stride = 0;
 }
 
-void hoof_game_frame(uint32_t buttons)
+void hoof_game_sample(uint32_t buttons)
 {
-    uint32_t pressed = buttons & ~previous;
+    pending_presses |= buttons & ~previous;
     previous = buttons;
+}
+
+void hoof_game_tick(uint32_t buttons)
+{
+    hoof_game_sample(buttons);
+    uint32_t pressed = pending_presses;
+    pending_presses = 0;
+    step_x = step_y = 0;
     if (notice_ticks) --notice_ticks;
     if (page == TITLE) {
         if (load_status < 0) {
@@ -405,6 +491,14 @@ void hoof_game_frame(uint32_t buttons)
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
+    } else if (page == STUDIO) {
+        if (pressed & BTN_START) {
+            hoof_studio_stop();
+            save();
+        } else if (!hoof_studio_input(&game, pressed)) {
+            page = NOTEBOOK;
+            notice_ticks = 0;
+        }
     } else if (pressed & BTN_START) {
         save();
     } else if (page == FINISHED) {
@@ -413,16 +507,46 @@ void hoof_game_frame(uint32_t buttons)
         page = page == FIELD ? NOTEBOOK : FIELD;
         notice_ticks = 0;
         if (page == NOTEBOOK) { hoof_platform_log("Hoof: notebook"); log_state(); }
+    } else if (page == NOTEBOOK && (pressed & BTN_L)) {
+        hoof_studio_open(&game);
+        page = STUDIO;
+        notice_ticks = 0;
+    } else if (page == NOTEBOOK && (pressed & BTN_A)) {
+        evidence_page = !evidence_page;
+        notice_ticks = 0;
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
         if (pressed & BTN_SELECT) overview = !overview;
         else if (pressed & BTN_A) perform(contextual(p), p);
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
-        else walk(buttons);
+        else walk(buttons | pressed);
     }
+}
+
+int hoof_game_camera_moved(void)
+{
+    return page == FIELD && !overview && (step_x || step_y);
+}
+
+void hoof_game_draw(int halfway)
+{
     if (plat_draw_skipped()) return;
-    if (page == FIELD) field();
+    if (page == FIELD) {
+        int x = game.x, y = game.y;
+        if (halfway) { x -= step_x / 2; y -= step_y / 2; }
+        field(x, y);
+    }
     else if (page == NOTEBOOK) notebook();
+    else if (page == STUDIO) {
+        const DoomoImage *portraits[] = {&bodies[0], &bodies[16]};
+        hoof_studio_draw(&game, portraits, notice_ticks ? notice : NULL);
+    }
     else cover();
+}
+
+void hoof_game_frame(uint32_t buttons)
+{
+    hoof_game_tick(buttons);
+    hoof_game_draw(0);
 }
