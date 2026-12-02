@@ -373,8 +373,25 @@ static int dil_whole(int x, int y, const char *s)
     return x - 1 + (n - 1) * FONT_ADVANCE + 7 <= SCREEN_W;
 }
 
+/* A whole line in a 3D view uses the font's ROM halfword stores. Each
+ * glyph includes the outline, foreground and drop shadow. Neighbours
+ * overlap only in their outline column, so the one-pass order is exact. */
+DOOMO_STATIC_ASSERT(SCREEN_W == 240 && FONT_ADVANCE == 6 && FONT_FIRST == 0x20 && FONT_LAST == 0xAF,
+                    combat_font_geometry);
+void vid_text_combat(int x, int y, const char *s, uint8_t color, uint8_t outline)
+{
+    unsigned phase = (x - 1) & 1;
+    volatile uint16_t *dst = gba_back + (y - 1) * (SCREEN_W / 2) + ((x - 1) >> 1);
+    for (; *s; ++s, dst += FONT_ADVANCE / 2) {
+        unsigned ch = (unsigned char)*s;
+        if (ch > FONT_FIRST && ch <= FONT_LAST)
+            vid_combat_glyph(dst, (ch - FONT_FIRST) * 2 + phase, color, outline);
+    }
+}
+
 void plat_text_outline(int x, int y, const char *s, uint8_t color, uint8_t outline)
 {
+    int overlay;
     if (gba_text_armed && s) gba_text_probe(s);   /* harness expect-text */
     if (gba_nodraw == 1 || !s) return;
     if (!color) color = PAL_BLACK;
@@ -392,7 +409,12 @@ void plat_text_outline(int x, int y, const char *s, uint8_t color, uint8_t outli
         if (k == 2) { cv_text(x, y, s, outline, 1); cv_text(x, y, s, color, 0); }
         if (k != 1) return;
     }
-    if (iwram_ovl_current() == OVL_UI && dil_whole(x, y, s)) vid_text_dil_ui(x, y, s, outline);   /* (S2-4d) */
+    overlay = iwram_ovl_current();
+    if (overlay == OVL_3D && dil_whole(x, y, s)) {
+        vid_text_combat(x, y, s, color, outline);
+        return;
+    }
+    if (overlay == OVL_UI && dil_whole(x, y, s)) vid_text_dil_ui(x, y, s, outline);   /* (S2-4d) */
     else vid_text_dil(x, y, s, outline);
     vid_text(x, y, s, color);
 }

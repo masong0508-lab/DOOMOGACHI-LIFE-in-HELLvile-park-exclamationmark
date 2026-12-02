@@ -383,6 +383,29 @@ void et_blit2_test(void)
                 }
         n++;
     }
+    /* Compare the ROM glyphs against the original two passes. Every font
+     * byte appears at both halfword alignments beside a second glyph, including
+     * the shared outline column. Rotate through all four screen edges. */
+    for (i = 0; i < 2 * (FONT_LAST - FONT_FIRST + 1) && !bad; ++i) {
+        char str[4] = { (char)(FONT_FIRST + i / 2), (char)(FONT_LAST - i / 2), '!', 0 };
+        int x = ((i & 2) ? 221 : 1) + (i & 1), y = (i & 4) ? 150 : 1, row, j;
+        uint8_t ink = (uint8_t)(1 + i % 254), outline = (uint8_t)(255 - ink);
+        gba_back = PAGE_A;
+        vid_text_combat(x, y, str, ink, outline);
+        gba_back = PAGE_B;
+        vid_text_dil(x, y, str, outline);
+        vid_text(x, y, str, ink);
+        for (row = y - 1; row <= y + 9 && !bad; ++row) {
+            for (j = 0; j < LINE; ++j) {
+                if (PAGE_A[row * LINE + j] == PAGE_B[row * LINE + j]) continue;
+                gba_logf("ET blit2test FAIL combat font byte %d x %d row %d pair %d",
+                         FONT_FIRST + i / 2, x, row, j);
+                bad = 1;
+                break;
+            }
+        }
+        ++n;
+    }
     /* (G2-CO) the same beams cut to rows [y0, y1) (plat_beam_rows) against the core's row-by-row cut of each band
      * (concert_gfx.c beam(): a cut band's rows one at a time, each with the parity of the band's first row) */
     for (i = 0; i < 200 && !bad; i++) {

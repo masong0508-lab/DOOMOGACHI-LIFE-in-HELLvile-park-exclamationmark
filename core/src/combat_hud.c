@@ -12,6 +12,7 @@
  * bob, sway, kick, reload dip, muzzle flash.
  */
 #include "combat_int.h"
+#include "ui_internal.h"
 #include "doomo/txt.h"      /* S3: the stashed story captions */
 
 static DoomoView3D hud_view;      /* camera of the last built view */
@@ -379,7 +380,7 @@ static void damage_direction(void)
 }
 
 /* ---- the welded weapon in your paws -------------------------------------------- */
-static void draw_paw(int cx, int cy, int r, const DoomoLook *l)
+static void paint_paw(int cx, int cy, int r, const DoomoLook *l)
 {
     uint8_t base = look_skin(l, 1), dark = look_skin(l, 0), light = look_skin(l, 2);
     uint8_t out = ui_darker(dark);
@@ -393,8 +394,36 @@ static void draw_paw(int cx, int cy, int r, const DoomoLook *l)
     ui_fill_circle(cx + 1, cy - r, 1, base);
     ui_fill_circle(cx + r / 2 + 2, cy - r + 1, 2, out);
     ui_fill_circle(cx + r / 2 + 2, cy - r + 1, 1, base);
-    plat_rect(cx - 2, cy + r - 2, 1, 2, dark);
-    plat_rect(cx + 2, cy + r - 2, 1, 2, dark);
+    ur_rect(cx - 2, cy + r - 2, 1, 2, dark);
+    ur_rect(cx + 2, cy + r - 2, 1, 2, dark);
+}
+
+static void draw_paw(int cx, int cy, int r, const DoomoResident *me)
+{
+#if defined(DOOMO_PLATFORM_GBA)
+    /* The two first-person paws keep their shape as the gun bobs or fires.
+     * Repaint each with the original primitives when the resident's skin changes. */
+    enum { PAW_W = 20, PAW_H = 19 };
+    static struct {
+        uint8_t pixels[PAW_W * PAW_H];
+        uint8_t skin, ready;
+    } paw[2];
+    int slot = r - 7;
+    uint8_t skin = RES_LOOK(me, GF_SKIN);
+    DoomoImage img = { PAW_W, PAW_H, paw[slot].pixels, 0 };
+    if (!paw[slot].ready || paw[slot].skin != skin) {
+        DoomoLook look = { .skin = skin };
+        memset(paw[slot].pixels, 0, sizeof(paw[slot].pixels));
+        ui_raster_target(paw[slot].pixels, 0, 0, PAW_W, PAW_H);
+        paint_paw(9, 10, r, &look);
+        ui_raster_target_off();
+        paw[slot].skin = skin;
+        paw[slot].ready = 1;
+    }
+    plat_image(cx - 9, cy - 10, &img, 1, 0, 0);
+#else
+    paint_paw(cx, cy, r, RES_LOOK_VIEW(me));
+#endif
 }
 
 static void muzzle_flash(int mx, int my, const DoomoWeapon *w)
@@ -505,7 +534,7 @@ static void weapon_view(void)
     }
     /* the off-paw behind, the gun, the trigger paw in front */
     if (me && w->frame != WFRAME_FISTS)
-        draw_paw(x + gx - 22, y + gy + 8, 7, RES_LOOK_VIEW(me));
+        draw_paw(x + gx - 22, y + gy + 8, 7, me);
     if (img) {
 #if defined(DOOMO_PLATFORM_GBA)
         draw_weapon_image(x, y, img);
@@ -514,7 +543,7 @@ static void weapon_view(void)
 #endif
     }
     if (me && w->frame != WFRAME_FISTS && w->frame != WFRAME_DUAL_PISTOLS)
-        draw_paw(x + gx, y + gy + 2, 8, RES_LOOK_VIEW(me));
+        draw_paw(x + gx, y + gy + 2, 8, me);
     if (combat_px.flash && combat_ws.behaviour != WB_MELEE)
         muzzle_flash(x + mx, y + my, w);
     if (w->frame == WFRAME_DUAL_PISTOLS && combat_px.flash)

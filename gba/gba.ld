@@ -109,7 +109,6 @@ SECTIONS
      * NOCROSSREFS: code in one group can never reference the other.
      * Data that must survive a swap (.data, .bss) never goes in here. */
     . = ALIGN(4);
-    __iwram_ovl_start = .;
     OVERLAY : NOCROSSREFS AT (__iwram_lma + SIZEOF(.iwram)) {
         .ovl_3d {
             *r3d.iwram.o(.text .text.* .rodata .rodata.*)
@@ -138,18 +137,21 @@ SECTIONS
             . = ALIGN(4);
         }
     } > iwram
+    /* OVERLAY can align its members past the preceding resident code.
+     * DMA must target their linked address. The room member is never empty. */
+    __iwram_ovl_start = ADDR(.ovl_room);
     /* The 2D billboard tables borrow 1,712 bytes AFTER the 2D code.
      * Shrinking unrelated 3D code must not shrink that live scratch.
      * Reserve actual NOLOAD address space so .iwram_bss cannot overlap
      * it; the overlay ROM copies retain their exact (unpadded) lengths.
      * The section, not an out-of-section assignment to '.', is vital:
      * GNU ld otherwise moves the next IWRAM output section backwards. */
-    __iwram_ovl_groups_end = .;
+    __iwram_ovl_code_size = MAX(MAX(SIZEOF(.ovl_3d), SIZEOF(.ovl_2d)),
+                                 MAX(SIZEOF(.ovl_room), SIZEOF(.ovl_ui)));
     .iwram_ovl_scratch (NOLOAD) : {
-        /* Compare addresses before subtracting: ld treats a negative
+        /* Compare sizes before subtracting: ld treats a negative
          * difference as unsigned when the 3D group already covers the tail. */
-        . += MAX(__iwram_ovl_start + SIZEOF(.ovl_2d) + 1712,
-                 __iwram_ovl_groups_end) - __iwram_ovl_groups_end;
+        . += MAX(SIZEOF(.ovl_2d) + 1712, __iwram_ovl_code_size) - __iwram_ovl_code_size;
         . = ALIGN(4);
     } > iwram
     __iwram_ovl_end = .;
@@ -226,6 +228,10 @@ SECTIONS
 
 ASSERT(__iwram_bss_end <= __iwram_stack_limit,
        "IWRAM overflow: code/data eat into the 6 KB main stack")
+ASSERT((__iwram_ovl_3d_size == 0 || ADDR(.ovl_3d) == __iwram_ovl_start) &&
+       (__iwram_ovl_2d_size == 0 || ADDR(.ovl_2d) == __iwram_ovl_start) &&
+       ADDR(.ovl_ui) == __iwram_ovl_start,
+       "IWRAM overlay: groups disagree on DMA destination")
 /* the slot holds the largest group (the stack check above sees it) */
 ASSERT(__iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_3d_size &&
        __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_2d_size &&

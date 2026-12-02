@@ -32,6 +32,9 @@ void vid_shade_words(uint32_t *p, int n, const uint8_t *lut) IWRAM_CALL;
 void vid_pixel(int x, int y, uint32_t color) IWRAM_CALL;
 /* unclipped (clips itself) */
 void vid_text(int x, int y, const char *s, uint32_t color) IWRAM_CALL;
+/* Whole single line, including its 7x11 glyph boxes, inside the Mode 4 page. */
+void vid_text_combat(int x, int y, const char *s, uint8_t color, uint8_t outline);
+void vid_combat_glyph(volatile uint16_t *dst, unsigned glyph, unsigned ink, unsigned outline);
 /* the outline pass of plat_text_outline (video.c, ROM) */
 void vid_text_dil(int x, int y, const char *s, uint32_t color);
 /* (S2-4d) the same in the UI group (blit2.c), for a line on the screen whole: only while iwram_ovl_current() ==

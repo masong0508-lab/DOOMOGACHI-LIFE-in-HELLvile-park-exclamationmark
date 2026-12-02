@@ -1,0 +1,91 @@
+# Endgame gallery, live combat in all six views. Time G03 and G04 before
+# capturing the four visual controls so their starting conditions stay fixed.
+wait 40
+expect-log doomo: init
+sync on 61
+opt 63 0
+seed 1
+scene TITLE
+wait 3
+push BREACH 6
+wait 45
+expect-scene BREACH
+press A
+wait 20
+breach-view 35 24 69
+wait 7
+shot G03
+fps warmup
+wait 60
+fps pipe_works_first
+expect-logic 29 Pipe Works
+seed 1
+scene TITLE
+wait 3
+push BREACH 12
+wait 45
+expect-scene BREACH
+press A
+wait 20
+breach-view 6 8 325
+wait 7
+press SELECT
+wait 14
+shot G04
+fps warmup
+wait 60
+fps stage_third
+expect-logic 29 bandstand
+# The stage objective appears on entry. Keep a second view once it clears.
+wait 36
+shot bandstand_clear
+
+seed 1
+scene TITLE
+wait 3
+push BREACH 5
+wait 45
+expect-scene BREACH
+press A
+wait 20
+breach-view 22 52 270
+wait 7
+shot G01
+
+seed 1
+scene TITLE
+wait 3
+push BREACH 5
+wait 45
+expect-scene BREACH
+press A
+wait 15
+breach-view 25 9 213
+wait 84
+press SELECT
+wait 12
+shot G02
+
+seed 1
+scene TITLE
+wait 3
+push BREACH 13
+wait 45
+expect-scene BREACH
+press A
+wait 20
+breach-view 38 16 223
+wait 7
+shot G05
+
+seed 1
+scene TITLE
+wait 3
+push BREACH 13
+wait 45
+expect-scene BREACH
+press A
+wait 20
+breach-view 33 13 275
+wait 7
+shot G06

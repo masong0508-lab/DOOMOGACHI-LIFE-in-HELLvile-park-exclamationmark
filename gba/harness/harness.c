@@ -22,6 +22,7 @@
  *   hold BTN [BTN..] N  hold for N ticks, then release
  *   down BTN [BTN..]    press and keep held       (GBA harness extension)
  *   release [BTN..]     release (all if no button given)
+ *   breach-view X Y DEG place the player in a Breach for a repeatable shot
  *   shot NAME           write SHOTS/NAME.png
  *   log TEXT            echo TEXT
  *   frames N            run N raw 60 Hz video frames  (extension)
@@ -291,6 +292,7 @@ static double last_lps;         /* (SP8) logic ticks/s of the last fps window (e
 #define HC_ROOM_TEST 15
 /* (SP8) "opt ID VALUE": opt_set(ID, VALUE) in the game ROM (hcmd.c) */
 #define HC_OPT 17
+#define HC_BREACH_VIEW 18
 static const char *golden_path;            /* --golden FILE (room-parity) */
 
 /* "N HASH" line N of the room_ref golden; 0 if missing */
@@ -1399,6 +1401,20 @@ static int run_script(const char *path)
             uint32_t r;
             if (!hcmd(HC_ROOM_TEST, (uint32_t)strtoul(argv[1], NULL, 0), &r)) failed = 1;
         /* --- end H2 --- */
+        } else if (!strcmp(argv[0], "breach-view")) {
+            unsigned bounds[] = {255, 255, 359};
+            uint32_t arg = 0, result;
+            int i;
+            for (i = 0; argc == 4 && i < 3; ++i) {
+                char *end;
+                unsigned long value = strtoul(argv[i + 1], &end, 10);
+                if (end == argv[i + 1] || *end || value > bounds[i]) break;
+                arg |= (uint32_t)value << (8 * i);
+            }
+            if (i != 3 || !hcmd(HC_BREACH_VIEW, arg, &result) || result != 1) {
+                fprintf(stderr, "harness: breach-view needs an open Breach cell and a heading in degrees\n");
+                failed = 1;
+            }
         } else if (!strcmp(argv[0], "opt") && argc >= 3) {          /* SP8 */
             uint32_t r, id = (uint32_t)strtoul(argv[1], NULL, 0), v = (uint32_t)strtoul(argv[2], NULL, 0);
             if (!hcmd(HC_OPT, (id & 0xFF) << 8 | (v & 0xFF), &r)) failed = 1;

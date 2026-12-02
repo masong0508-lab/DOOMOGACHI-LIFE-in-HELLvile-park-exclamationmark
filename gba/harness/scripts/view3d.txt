@@ -8,8 +8,8 @@
 #     the view draws;
 #   - Smooth draws the Vape Cellar at half resolution doubled by r3d_up2:
 #     every 2x2 block of the view above the HUD is one colour;
-#   - Balanced tries intermediate 96x64 and 80x54 full-screen geometry
-#     before resorting to 60x40. HUD is unchanged. Max retains full/half.
+#   - Balanced adapts the full-screen world down to 120x80 and draws
+#     the HUD at 240x160. test-3d-census checks the floor on every map.
 #   - The Balanced thresholds below guard against losing the measured
 #     >4 FPS gain (22.6 first-person, 22.2 third-person in mGBA).
 #     Smooth/Max floors retain the older conservative thresholds.

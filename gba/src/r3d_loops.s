@@ -378,10 +378,8 @@ r3d_column_asm:
     bhs     .Lw_far
     ldr     r9, [sp, #12]
     stmia   r9, {r0-r6}
-    add     r9, r9, #52
-    stmia   r9, {r10, r12, lr}          @ d, w0, w1
-    str     r11, [r9, #12]              @ side
-    sub     r11, r9, #52                @ r11 = s
+    str     r11, [r9, #CS_SIDE]         @ C-only boundary words saved on fallback
+    mov     r11, r9
     mov     r4, r12                     @ next cell
     mov     r5, lr
     mov     r9, #0                      @ res 0
@@ -402,7 +400,6 @@ r3d_column_asm:
     bhs     .Lw_far
     ldr     r9, [sp, #12]
     stmia   r9, {r0-r6}
-    str     r10, [r9, #52]
     str     r11, [r9, #64]
     mov     r11, r9
     mov     r4, #1                      @ outside the map: solid, texture 1
@@ -429,6 +426,7 @@ r3d_column_asm:
     and     r1, r4, #0xFF0000
     cmp     r1, #(TEX_SKY << 16)
     bne     .Lba_slow
+    mov     r9, #2                      @ open sky to open sky
 1:
     @ ---- scale at this boundary (r10 = d < maxd = 40 cells, so the
     @ table index d16 >> 13 is below 20480)
@@ -441,8 +439,8 @@ r3d_column_asm:
     mul     r10, r1, r2
     mov     r10, r10, lsr #15           @ r10 = k8
     ldr     r8, [r11, #CS_EZ4]          @ r8 = ez4
-    ldr     r0, [r11, #CS_YTOP]
-    ldr     r1, [r11, #CS_YBOT]
+    add     r2, r11, #CS_YTOP
+    ldmia   r2, {r0, r1}
     stmia   sp, {r0, r1}                @ the window before this boundary
     tst     r4, #0xFF
     bne     .Lba_solid
@@ -451,6 +449,8 @@ r3d_column_asm:
     mov     r6, r4, asr #24
     mov     r6, r6, lsl #7              @ r6 = nfz4
     ldr     r7, [r11, #CS_FZ4]          @ r7 = region fz4
+    cmp     r9, #2
+    beq     .Lba_open_sky
     @ floor run closes when floor height, texture or light change
     cmp     r6, r7
     bne     2f
@@ -553,6 +553,7 @@ r3d_column_asm:
     sub     r3, r3, #1
     bl      .Lba_face
 7:
+.Lba_set_open:
     @ the next cell is the region now
     str     r6, [r11, #CS_FZ4]
     mov     r0, r5, lsl #24
@@ -571,9 +572,96 @@ r3d_column_asm:
     @ r7 is dead at the checkpoint; the next walk reloads r0-r11.
     add     r12, r11, #CS_CZ4
     stmia   r12, {r0-r3, r7}
-    str     r4, [r11, #CS_C0]
-    str     r5, [r11, #CS_C1]
+    add     r12, r11, #CS_C0
+    stmia   r12, {r4, r5}
     b       .Lba_checkpoint
+
+    @ Two outdoor open sectors share their sky. Only their floor can
+    @ narrow the clip window. Reuse the old projected edge for the
+    @ flat and the riser and skip the indoor ceiling tests.
+.Lba_open_sky:
+    cmp     r6, r7
+    movge   r2, r6
+    movlt   r2, r7
+    sub     r2, r8, r2
+    ldr     r0, [r11, #CS_HOR12R]
+    mla     r2, r10, r2, r0
+    cmp     r1, r2, asr #12             @ ybot <= both projected floor edges
+    ble     .Lba_sky_hidden
+    sub     r1, r8, r7
+    ldr     r0, [r11, #CS_HOR12R]
+    mla     r9, r10, r1, r0
+    mov     r9, r9, asr #12             @ old floor edge at this boundary
+    cmp     r1, #0
+    ble     .Lba_sky_riser
+    ldr     r12, [r11, #CS_YBOT]
+    cmp     r9, r12
+    bge     .Lba_sky_riser
+    cmp     r6, r7
+    bne     .Lba_sky_close
+    ldr     r1, [r11, #CS_FTEX]
+    eor     r1, r4, r1, lsl #8
+    tst     r1, #0xff00
+    bne     .Lba_sky_close
+    mov     r1, r5, lsr #8
+    ands    r1, r1, #255
+    ldreq   r1, [r11, #CS_AMB]
+    ldr     r2, [r11, #CS_LIGHT]
+    cmp     r1, r2
+    beq     .Lba_set_open
+.Lba_sky_close:
+    ldr     r3, [r11, #CS_YTOP]
+    cmp     r3, r9
+    movlt   r3, r9
+    str     r3, [r11, #CS_YBOT]
+    mov     r0, r7
+    ldr     r1, [r11, #CS_FTEX]
+    ldr     r2, [r11, #CS_LIGHT]
+    bl      .Lba_flat
+.Lba_sky_riser:
+    cmp     r6, r7
+    ble     .Lba_set_open
+    ldr     r2, [r11, #CS_YTOP]
+    ldr     r3, [r11, #CS_YBOT]
+    sub     r0, r8, r6
+    ldr     r12, [r11, #CS_HOR12R]
+    mla     r0, r10, r0, r12
+    cmp     r2, r0, asr #12
+    movlt   r2, r0, asr #12             @ max(ytop, new floor edge)
+    cmp     r2, r3
+    bge     .Lba_set_open
+    str     r2, [r11, #CS_YBOT]
+    mov     r0, r2
+    cmp     r9, r3
+    movlt   r3, r9
+    cmp     r0, r3
+    bge     .Lba_set_open
+    mov     r1, r3
+    mov     r2, r4, lsr #8
+    and     r2, r2, #255
+    ldr     r3, [r11, #CS_LIGHT]
+    sub     r3, r3, #1
+    bl      .Lba_face
+    b       .Lba_set_open
+
+.Lba_sky_hidden:
+    @ Neither floor nor the step can reach the open rows. Advance the
+    @ sector and keep both clip edges for the sky-distance test.
+    add     r12, r11, #CS_C0
+    stmia   r12, {r4, r5}
+    mov     r0, r5, lsl #24
+    mov     r0, r0, asr #17
+    mov     r1, r4, lsr #8
+    and     r1, r1, #255
+    mov     r2, #255
+    mov     r3, r5, lsr #8
+    ands    r3, r3, #255
+    ldreq   r3, [r11, #CS_AMB]
+    str     r6, [r11, #CS_FZ4]
+    add     r12, r11, #CS_CZ4
+    stmia   r12, {r0-r3}
+    ldr     r3, [r11, #CS_YBOT]
+    b       .Lba_sky_end_test
 
     @ ======== solid next cell (or outside) ========
 .Lba_solid:
@@ -680,6 +768,7 @@ ba_checkpoint:                              @ (named for the profiler)
     ldr     r0, [r11, #CS_SKY]
     cmp     r0, #0
     beq     .Lc_walk_s
+.Lba_sky_end_test:
     ldr     r0, [r11, #CS_ETOP]
     cmp     r0, #0x80000000
     beq     .Lc_walk_s
@@ -692,6 +781,9 @@ ba_checkpoint:                              @ (named for the profiler)
     mov     r0, #1
     b       .Lc_exit
 .Lba_slow:
+    str     r10, [r11, #CS_D]
+    add     r0, r11, #CS_W0
+    stmia   r0, {r4, r5}
     add     r0, r9, #3                  @ 3 / 4: the C boundary, res 0 / 1
 .Lc_exit:
     add     sp, sp, #20

@@ -251,6 +251,56 @@ static inline void sky_to(ColState *s, int y)
     }
 }
 
+/* The assembly handles ordinary solid cells and map edges. A solid
+ * cell with mover flags can still reach the fallback. Keep its full
+ * roof, wall and checkpoint semantics without using the overlay. */
+static ROM_COLD int solid_boundary(ColState *s, int res, uint32_t w0, uint32_t w1,
+                                   uint32_t d16, int32_t k8, int lit)
+{
+    int done = 0;
+    int wtex = w0 & 0xFF;
+    int fh = (int8_t)(w0 >> 24), ch = (int8_t)(w1 & 0xFF);
+    int32_t top4;
+    close_floor(s, rowof(s->fz4, k8));
+    if (s->sky) {
+        /* under the sky: as tall as its ceil_h, else 256 units */
+        top4 = (res == 0 && ch > fh) ? (int32_t)ch << 7 : s->fz4 + (256 << 4);
+        if (top4 > s->fz4) {
+            int yt = rowof(top4, k8), yf = rowof(s->fz4, k8);
+            int y0 = yt > s->ytop ? yt : s->ytop;
+            int y1 = yf < s->ybot ? yf : s->ybot;
+            if (y0 < y1) face(s, y0, y1, wtex, lit, d16);
+            if (y0 < s->ybot) s->ybot = y0;
+        }
+        if (res) {
+            /* the map's edge: the sky above, column done */
+            sky_to(s, s->ybot);
+            done = 1;
+        } else {
+            /* walk across its roof */
+            int nl = (w1 >> 8) & 0xFF;
+            s->fz4 = top4;
+            s->ftex = ((w0 >> 8) & 0xFF) ? (int)((w0 >> 8) & 0xFF) : wtex;
+            s->light = nl ? nl : s->amb;
+            s->wk.c0 = w0;                   /* identical blocks walk fast */
+            s->wk.c1 = w1 & ~CW1_DYN;
+        }
+    } else {
+        /* under a roof: a wall up to the ceiling closes the column */
+        close_ceil(s, rowof(s->cz4, k8));
+        if (s->ytop < s->ybot) face(s, s->ytop, s->ybot, wtex, lit, d16);
+        s->ytop = s->ybot;
+        done = 1;
+    }
+    return done;
+}
+
+/* Adjacent rays often cross the same door. Heights can change between
+ * frames, but all columns of this pass see the same map state. */
+static struct {
+    int idx8, floor4, ceil4;
+} mover_height;
+
 /* One boundary where the next cell differs from the region (res 0) or
  * the map ends (res 1). Returns 1 when the column is finished. This is
  * the reference for r3d_column_asm() and also handles what the
@@ -274,12 +324,18 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
         int nl = (w1 >> 8) & 0xFF, nsky = nctex == DOOMO_TEX_SKY;
         if (!nl) nl = s->amb;
         if (w1 & CW1_DYN) {
-            int w = r3f.mw, h = r3f.mh;
-            int mx = s->stx > 0 ? w - 1 - s->wk.cx : s->wk.cx;
-            int my = s->sty > 0 ? h - 1 - s->wk.cy : s->wk.cy;
-            const DoomoCell *cl = (const DoomoCell *)((const uint8_t *)s->wk.cells + s->wk.idx8);
-            nfz4 = r3d_cell_floor(mx, my, cl) << 4;
-            ncz4 = r3d_cell_ceil(mx, my, cl) << 4;
+            if (mover_height.idx8 != s->wk.idx8) {
+                int mx = s->stx > 0 ? r3f.mw - 1 - s->wk.cx : s->wk.cx;
+                int my = s->sty > 0 ? r3f.mh - 1 - s->wk.cy : s->wk.cy;
+                const DoomoCell *cl = (const DoomoCell *)((const uint8_t *)s->wk.cells + s->wk.idx8);
+                mover_height.floor4 = (w1 & (CELL_LIFT << 16)) ?
+                    r3d_cell_floor(mx, my, cl) * 16 : (int32_t)cl->floor_h * 128;
+                mover_height.ceil4 = (w1 & (CELL_DOOR << 16)) ?
+                    r3d_cell_ceil(mx, my, cl) * 16 : (int32_t)cl->ceil_h * 128;
+                mover_height.idx8 = s->wk.idx8;
+            }
+            nfz4 = mover_height.floor4;
+            ncz4 = mover_height.ceil4;
             s->wk.c0 = 0xFFFFFFFFu;
         } else {
             nfz4 = ((int32_t)w0 >> 24) << 7;
@@ -328,41 +384,7 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
         /* a roofed region stays roofed until a sky cell is entered */
         s->sky = nsky;
     } else {
-        /* ---- solid cell (or outside the map) ---- */
-        int wtex = w0 & 0xFF;
-        int fh = (int8_t)(w0 >> 24), ch = (int8_t)(w1 & 0xFF);
-        int32_t top4;
-        close_floor(s, rowof(s->fz4, k8));
-        if (s->sky) {
-            /* under the sky: as tall as its ceil_h, else 256 units */
-            top4 = (res == 0 && ch > fh) ? (int32_t)ch << 7 : s->fz4 + (256 << 4);
-            if (top4 > s->fz4) {
-                int yt = rowof(top4, k8), yf = rowof(s->fz4, k8);
-                int y0 = yt > s->ytop ? yt : s->ytop;
-                int y1 = yf < s->ybot ? yf : s->ybot;
-                if (y0 < y1) face(s, y0, y1, wtex, lit, d16);
-                if (y0 < s->ybot) s->ybot = y0;
-            }
-            if (res) {
-                /* the map's edge: the sky above, column done */
-                sky_to(s, s->ybot);
-                done = 1;
-            } else {
-                /* walk across its roof */
-                int nl = (w1 >> 8) & 0xFF;
-                s->fz4 = top4;
-                s->ftex = ((w0 >> 8) & 0xFF) ? (int)((w0 >> 8) & 0xFF) : wtex;
-                s->light = nl ? nl : s->amb;
-                s->wk.c0 = w0;                   /* identical blocks walk fast */
-                s->wk.c1 = w1 & ~CW1_DYN;
-            }
-        } else {
-            /* under a roof: a wall up to the ceiling closes the column */
-            close_ceil(s, rowof(s->cz4, k8));
-            if (s->ytop < s->ybot) face(s, s->ytop, s->ybot, wtex, lit, d16);
-            s->ytop = s->ybot;
-            done = 1;
-        }
+        done = solid_boundary(s, res, w0, w1, d16, k8, lit);
     }
     if (s->ytop != otop || s->ybot != obot) {
         uint32_t d8 = d16 >> 13;
@@ -381,11 +403,40 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
     return 0;
 }
 
+/* Translation and head bob change the ray origin. The directions and
+ * their reciprocals depend only on the camera basis and projection.
+ * Store the four words per ray in EWRAM so the overlay can use them
+ * while the player walks. Rebuild them on turns and FOV/tier changes. */
+typedef struct RayDirection {
+    int32_t x, y;
+    uint32_t ddx, ddy;
+} RayDirection;
+
+static EWRAM_BSS RayDirection directions[R3D_MAXCOLS];
+static EWRAM_BSS struct {
+    int32_t fx, fy, proj, ncol;
+} direction_key;
+
+static ROM_COLD void update_directions(void)
+{
+    int c;
+    for (c = 0; c < r3f.ncol; ++c) {
+        int32_t t = r3d_colt[c];
+        int32_t x = r3f.fx + mul16s(r3f.rx, t);
+        int32_t y = r3f.fy + mul16s(r3f.ry, t);
+        directions[c] = (RayDirection){ x, y, dir_recip(x), dir_recip(y) };
+    }
+    direction_key.fx = r3f.fx;
+    direction_key.fy = r3f.fy;
+    direction_key.proj = r3f.proj;
+    direction_key.ncol = r3f.ncol;
+}
+
 static void column(int c, const RayStart *start)
 {
     R3DFrame *const f = &r3f;
     ColState *const s = &CS;
-    const int32_t t = r3d_colt[c];
+    const RayDirection *d = &directions[c];
     const int32_t px = start->px, py = start->py;
     const int w = f->mw, h = f->mh;
     int mx = px >> 16, my = py >> 16;
@@ -397,12 +448,12 @@ static void column(int c, const RayStart *start)
     s->ybot = f->vh;
     s->ncp = 0;
     s->cps = r3d_clips[c];
-    rdx = f->fx + mul16s(f->rx, t);
-    rdy = f->fy + mul16s(f->ry, t);
+    rdx = d->x;
+    rdy = d->y;
     s->rdx = rdx;
     s->rdy = rdy;
-    s->wk.ddx = dir_recip(rdx);
-    s->wk.ddy = dir_recip(rdy);
+    s->wk.ddx = d->ddx;
+    s->wk.ddy = d->ddy;
     if (rdx < 0) { s->stx = -1; s->wk.sdx = mul16u((uint32_t)px & 0xFFFF, s->wk.ddx); s->wk.cx = mx; }
     else { s->stx = 1; s->wk.sdx = mul16u(0x10000u - ((uint32_t)px & 0xFFFF), s->wk.ddx); s->wk.cx = w - 1 - mx; }
     if (rdy < 0) { s->sty = -1; s->wk.sdy = mul16u((uint32_t)py & 0xFFFF, s->wk.ddy); s->wk.cy = my; }
@@ -437,6 +488,7 @@ void r3d_columns(const RayStart *start)
     R3DFrame *const f = &r3f;
     ColState *const s = &CS;
     int c, n = f->ncol;
+    mover_height.idx8 = -1;
     f->dbg_steps = f->dbg_facepx = f->dbg_skypx = f->dbg_flatpx = 0;
     if (start->idx8 < 0) {
         for (c = 0; c < n; c++) {
@@ -445,6 +497,11 @@ void r3d_columns(const RayStart *start)
         }
         return;
     }
+    /* rx/ry are the perpendicular of fx/fy. Both viewport code paths
+     * construct colt[c] from the integer projection and column count. */
+    if (direction_key.fx != f->fx || direction_key.fy != f->fy ||
+        direction_key.proj != f->proj || direction_key.ncol != n)
+        update_directions();
     /* per-frame constants of the column state (read-only in the pass) */
     s->ez4 = f->ez4;
     s->hor12r = f->hor12 + 0x800;

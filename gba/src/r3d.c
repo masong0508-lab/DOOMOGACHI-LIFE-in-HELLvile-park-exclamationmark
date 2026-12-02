@@ -814,7 +814,7 @@ static void etex_update(void)
 
 static void vtex_update(uint16_t current_time)
 {
-    int best[VTEX_SLOTS], i, k, n = 0;
+    int best[VTEX_SLOTS], i, k, n = 0, secondary = 0;
     /* OBJ VRAM is shared with obj.c's squash OBJs (SPEC C7.4) */
     if (gba_objvram_claim(OBJV_R3D) != OBJV_R3D) memset(vtex_id, 0, sizeof(vtex_id));
     /* the most drawn textures of the last frame (at least 256 pixels) */
@@ -822,6 +822,7 @@ static void vtex_update(uint16_t current_time)
     for (i = 1; i < R3D_MAXTEX; i++) {
         uint32_t px = r3d_texpix[i];
         if (px < 256) continue;
+        if (px >= ETEX_MIN_PIXELS) ++secondary;
         for (k = 0; k < VTEX_SLOTS; k++) {
             if (best[k] < 0 || px > r3d_texpix[best[k]]) {
                 int j;
@@ -860,11 +861,15 @@ static void vtex_update(uint16_t current_time)
             vtex_src[i] = src;
         }
         r3d_texc[id] = dst;
+        if (r3d_texpix[id] >= ETEX_MIN_PIXELS) --secondary;
     }
     /* Secondary cache sees exactly the texture a lazy lookup would
      * resolve during this frame. Primary VRAM behavior is unchanged. */
     r3f.time = current_time;
-    etex_update();
+    /* The primary scan already saw every 1,024-pixel candidate. If
+     * all of them landed in VRAM, no EWRAM nomination can carry over. */
+    if (secondary) etex_update();
+    else etex_last[0] = etex_last[1] = 0;
     memset(r3d_texpix, 0, sizeof(r3d_texpix));
 }
 

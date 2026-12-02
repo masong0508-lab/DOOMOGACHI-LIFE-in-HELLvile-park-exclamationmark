@@ -302,6 +302,14 @@ $(OBJ)/gba/src/puff_blob.o: $(GBA)/src/puff_blob.s $(PUFFS)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_PUFFS_BIN="$(PUFFS)"' -c $< -o $@
 
+$(OBJ)/gen/combat_font.inc: $(GBA)/tools/mkcombatfont.py $(DOOMO_CORE)/src/font.c
+	@mkdir -p $(dir $@)
+	$(PYTHON) $^ $@
+
+$(OBJ)/gba/src/combat_font.o: $(GBA)/src/combat_font.s $(OBJ)/gen/combat_font.inc
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) -I$(OBJ)/gen -c $< -o $@
+
 $(GEN_TABLES): $(GBA)/tools/mktables.py
 	@mkdir -p $(dir $@)
 	$(PYTHON) $< $@
@@ -855,6 +863,14 @@ test-breach-player: harness
 	    > $(BUILD)/breach_player_four.log 2>&1 || { tail -n 40 $(BUILD)/breach_player_four.log; exit 1; }
 	@grep '^harness: fps player ' $(BUILD)/breach_player_four.log
 # --- end LV10 ---
+
+.PHONY: capture-endgame
+capture-endgame: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@mkdir -p $(SHOTS)/endgame
+	$(NM_SYMS)
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/endgame_review.txt \
+	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/endgame --require-3d-floor
 
 # --- Whole-game GBA 3D performance census. Legacy levels plus mapped
 # GBA-only pilot levels, both cameras and standalone free-play arena.

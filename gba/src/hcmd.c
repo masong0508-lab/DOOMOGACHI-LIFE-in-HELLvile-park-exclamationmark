@@ -261,6 +261,19 @@ void gba_harness_cmd(void)
         r = (uint32_t)opt_get((int)((arg >> 8) & 0xFF));
         gba_logf("hcmd: opt %u = %u", (unsigned)((arg >> 8) & 0xFF), (unsigned)r);
         break;
+    case GBA_HC_BREACH_VIEW: {
+        int x = arg & 255, y = (arg >> 8) & 255, degrees = arg >> 16;
+        if (scene_top() != &SCENE_BREACH || degrees >= 360 ||
+            x >= doomo_map.w || y >= doomo_map.h || map_cell(&doomo_map, x, y)->wall) break;
+        doomo_player.x = INT2FIX(x * DOOMO_CELL_UNITS + DOOMO_CELL_UNITS / 2);
+        doomo_player.y = INT2FIX(y * DOOMO_CELL_UNITS + DOOMO_CELL_UNITS / 2);
+        doomo_player.z = INT2FIX(map_floor_z(&doomo_map, x, y));
+        doomo_player.vz = 0;
+        doomo_player.angle = (int16_t)(degrees * 4096 / 360);
+        doomo_player.pitch = 0;
+        r = 1;
+        break;
+    }
     default:
         break;
     }
