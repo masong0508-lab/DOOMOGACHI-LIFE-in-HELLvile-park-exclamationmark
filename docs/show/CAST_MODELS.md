@@ -1,8 +1,9 @@
 # Cast models: the show's character design bible
 
-Status: first full version, 2026-12-02. It answers the owner's request: "also improve and diversify all of the
-crowd castings and improve the design of the protagonists (also try if you can to represent what model there is
-for all ports and games whenever may that be)".
+Status: first full version, 2026-12-02, then checked line by line against the sources the same day (the check and
+its list of changes: `show/build/cast_models/04_gap.md` section 7). It answers the owner's request: "also improve
+and diversify all of the crowd castings and improve the design of the protagonists (also try if you can to
+represent what model there is for all ports and games whenever may that be)".
 
 Evidence for every claim is in the cast models survey, `show/build/cast_models/`:
 `01_look_model.md` (the game's model, the 1000 citizens, the show's cast data), `02_reference_renders.md` (the
@@ -187,11 +188,13 @@ preset Sunny is a different, seed-made design (section 6, question 1).
   eyes, posture and timing. Plush squash up to 34%; the ears lag the head by 2 frames. At the freeze: "Sunny opens
   their mouth. Nothing comes. ... Sunny closes it." (`docs/show/PILOT_BEATSHEET.md:622`; shot `a4s05`).
 
-**Never change.** HONEY fur, the MINT hoodie, TEAL eyes. Sunny never speaks and is never seen hurt. Sunny's silence
+**Never change.** HONEY fur, the MINT hoodie, TEAL eyes. Sunny never speaks (the series gives Sunny three lines in
+all, the first in Season 2: `docs/show/SERIES_OVERVIEW.md:199`) and is never seen hurt. Sunny's silence
 is never a yes. No costume cue that would settle the pronoun question (section 6, question 2).
 
 **Fix in the rig** (`sk_sunny` in `pilot_proof/rig.c`): fur BONE to HONEY; the SKY lapelled jacket to a MINT
-hoodie (hood, pocket, drawstrings); iris to TEAL (it was SKY, and COBALT since the rig commit `1da7b464`), shown at medium size; add the BONE muzzle; NAVY pants and
+hoodie (hood, pocket, drawstrings); iris to TEAL (it was SKY, and COBALT since the rig commit `1da7b464`), shown
+at medium size; add the BONE muzzle; NAVY pants and
 WHITE sneakers (legs need their own colour); the fur tuft becomes a HONEY fringe of three or four locks. Retire
 `cast.c`'s `sunny_draw` (a fourth design, still in 26 scene files) as scenes move to the rig.
 
@@ -660,7 +663,7 @@ Lady Smog is a story character on the series bible's Lock List (her insert only 
 `docs/show/SERIES_OVERVIEW.md:204`, 263, 668), and Mr. Solemn is a guest with a clue in the Feast special
 (`SERIES_OVERVIEW.md:699`). Neither may stand in a crowd. The swap keeps two humans and two cacoblobs; the game draws
 the two new people on `show/build/cast_models/verify/recurring_hell_swaps.png` (`recurring_hell.png` still shows the
-old two). The show's `kset hellvile_silhouettes` also holds 502 (`show/series/looks/crowds.shw:54`): swap her out
+old two). The show's `kset hellvile_silhouettes` also holds 502 (`show/series/looks/crowds.shw:55`): swap her out
 there too.
 
 Kept out of random crowds, on purpose: 53 Pirouette and 54 Pomelina (Pip's household: only beside Pip, as family),
@@ -685,8 +688,9 @@ Swap them out when those sets are next edited.
 * **Where.** The daycare (the vetted set `lulla_kids`), and daytime family scenes at the fair, the park and the
   parade, beside their own household's adults (the FAMILY lines of `core/data/roster/edges.txt`; the survey's
   `household` field). Ready pairs: 207 Puffling with 204 Pa Puff and 205 Ma Puff (their other child, 206 Puff Jr,
-  fails the check and stays out); 433 Mimsy with 435 Gingham and 434 Twopence; 18 Button Nose with 19 Tuck-In and 20 Hugsley; 192
-  Cubby with 193 Hammerbelle and 194 Kneady Paws; 364 Pippa Pop with 363 Frappella and 365 Matcha Mimi.
+  fails the check and stays out); 433 Mimsy with 435 Gingham and 434 Twopence; 18 Button Nose with 19 Tuck-In and
+  20 Hugsley; 192 Cubby with 193 Hammerbelle and 194 Kneady Paws; 364 Pippa Pop with 363 Frappella and 365 Matcha
+  Mimi.
 * **The daycare shot.** Shot `a1_07a` makes its eleven daycare children with the random generator
   (`show/ep101/shots/a1.shw:268`). Cast them from `kset lulla_kids` instead.
 * **Never.** A child is never in a panic or danger crowd (children are led away first: three steps back, as Pip),
@@ -703,9 +707,12 @@ Swap them out when those sets are next edited.
   Hellvile citizen's figure and light its eyes in the citizen's own eye colour (LEMON, HELLFIRE, CHERRY, MAGENTA,
   VAPE_PURPLE, SLIME ...). Real outlines differ: witch hats, crowns, top hats, many horn shapes, bat ears, wings,
   bandanas. The same ids return in colour later, so the far side is already people.
-* **When the story lets the far side be seen** (the main title's second huggle pass, where "the other side joins",
-  the climax, the end), draw them in colour, as the game does: "demonic and edgy but still drawn cute"
-  (`docs/ROSTER.md:8`). Show them at work: Cafe Inferno cooks, gate labourers, bookies, hex witches, grannies.
+* **Before episode 108 a Hellvile person is hands, a voice or a silhouette only**, Grumbleguts excepted from 102
+  (the series bible's Lock List, `docs/show/SERIES_OVERVIEW.md:252-263`). That covers all of 101, its main title
+  included: the planned second huggle pass, where the other side joins, shows them as silhouettes.
+* **When the story lets the far side be seen** (from 108, by the Lock List), draw them in colour, as the game does:
+  "demonic and edgy but still drawn cute" (`docs/ROSTER.md:8`). Show them at work: Cafe Inferno cooks, gate
+  labourers, bookies, hex witches, grannies.
 * **Warm beats go first to SOFTIE citizens** ("secretly lovely"; 77 of them live in Hellvile).
 * **The same palette.** Hellvile adds JET, CHARCOAL, BLOOD and GRAPE to the shared pastels. It is not another
   world.
