@@ -283,6 +283,11 @@ float act_walk_to(Pose *p, float t, float t0, float t1, float x0, float x1, int 
  *   lod 2 (from 3.4 px):  teeth, finger and toe lines, pads, knit, stitches
  * Nothing here keeps anything from one frame to the next. */
 int rig_lod = -1;
+/* [fix] Mascotty's detail is locked by her skin, not chosen by the zoom: her gag is that she never moves, so
+ * nothing may pop on her in a push-in. rig_lod >= 0 still overrides it */
+#ifndef MASCOT_LOD
+#define MASCOT_LOD 1
+#endif
 float rig_hand_a[2];
 static int g_lod;
 static float g_dz, g_rims, g_hand_s[2];
@@ -378,7 +383,12 @@ static void eye_px(float wx, float wy, float rx, float ry, float rot, const EyeP
             float ir = e->ir * E.rx, ix = px_ - e->lx * fmaxf(E.rx - ir, 0) * 0.9f, iy = py_ - e->ly * fmaxf(E.ry - ir, 0) * 0.9f;
             float di = (ix * ix + iy * iy) / (ir * ir);
             if (di <= 1) col = di < 0.26f ? INK : ((di > 0.78f && g_lod >= 2) || iy < -0.3f * ir) ? wd_dk(e->iris) : e->iris;
-        } else if (g_lod >= 1 && e->iris && ny > 0.36f && nx * nx + (ny - 0.08f) * (ny - 0.08f) < 0.66f) col = e->iris;
+        } else if (g_lod >= 2 && e->iris && ny > 0.25f && fabsf(nx) < 0.8f) {
+            /* [fix] a bead eye stays solid black (a band of colour in it read as a heavy lid or a welling tear);
+             * only in a big close-up does a 1-px crescent of colour lie on its bottom rim */
+            float ix = px_ / fmaxf(E.rx - 1.0f, 0.5f), iy = py_ / fmaxf(E.ry - 1.0f, 0.5f);
+            if (ix * ix + iy * iy > 1) col = e->iris;
+        }
         if (e->hl) {
             float r1 = fmaxf((e->hl >= 3 ? 0.42f : 0.33f) * E.rx, 0.8f), ax = px_ + 0.30f * E.rx, ay = py_ + 0.36f * E.ry;
             if (ax * ax + ay * ay <= r1 * r1) col = PAL_WHITE;
@@ -417,8 +427,11 @@ static void mouth_px(float wx, float wy, float rot, float hs, const MouthP *m) {
         float dx = x + 0.5f - cx, dy = y + 0.5f - cy, lx = (dx * cs + dy * sn) * e, ly = (-dx * sn + dy * cs) * e;
         float u = lx / m->w, yt, yb;
         if (!is_open) {
+            /* [fix] a mouth too thin to open is one line through the middle of its lips (not along the upper
+             * lip, which read as a frown); the corners are where `corner` puts them, as on an open mouth */
             if (u < -1 || u > 1) continue;
-            float yy = m->top + (-m->corner - m->top) * u * u + m->wob * sinf(u * 5.5f + m->ph) * (1 - 0.6f * u * u);
+            float mid = 0.5f * (m->top + m->bot);
+            float yy = mid + (-m->corner - mid) * u * u + m->wob * sinf(u * 5.5f + m->ph) * (1 - 0.6f * u * u);
             if (fabsf(ly - yy) <= th * 0.5f) tk_fb[y][x] = INK;
             continue;
         }
@@ -511,6 +524,17 @@ void rig_grip(int hand, float prop_a, float width) {
     for (int q = -1; q <= 1; q++)
         wd_blob_ol(rig_hand_x[i] + ax * q * 1.3f * s, rig_hand_y[i] + ay * q * 1.3f * s, hw, 0.85f * s, prop_a + PI * 0.5f, g_hand_c[i], INK, WB_OUT);
 }
+/* [fix] Mr. Flops, Pip's toy bunny with one floppy ear: body at (fx, fyy), the ears long and on top. In a big
+ * close-up (lod 2) a muzzle and a patch; never at a distance, where they made him read as a gingerbread man */
+static void flops_draw(float fx, float fyy, float s, const Dyn *d, int lod) {
+    uint8_t tc = PAL_PAINT(PAINT_ROSE, 2);
+    bl(fx, fyy, 3.0f * s, 3.4f * s, 0, tc, 0); bl(fx, fyy - 4 * s, 2.6f * s, 2.4f * s, 0, tc, 0);
+    if (lod >= 2) wd_rect(fx - 1.6f * s, fyy - 0.6f * s, 1.6f * s, 1.5f * s, PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_SKY, 0));
+    limb(fx - 1 * s, fyy - 6 * s, fx - 1.5f * s + d->ear * 6 * s, fyy - 10.5f * s, 0.9f * s, tc);                      /* the long ear */
+    limb(fx + 1 * s, fyy - 6 * s, fx + 4 * s + d->ear * 4 * s, fyy - 5 * s + d->lift * 3 * s, 0.9f * s, tc);          /* the floppy one */
+    bn(fx - 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK); bn(fx + 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK);
+    if (lod >= 2) { bn(fx, fyy - 3.2f * s, 0.9f * s, 0.6f * s, 0, PAL_WHITE); wd_line(fx - 0.5f * s, fyy - 3.0f * s, fx + 0.5f * s, fyy - 3.0f * s, 0.01f, INK); }
+}
 /* [appeal] a small outlined spike of fur or cloth: base a-b, tip q */
 static void spike(float ax, float ay, float bx, float by, float qx, float qy, uint8_t c) {
     wd_tri(ax, ay, bx, by, qx, qy, c);
@@ -523,7 +547,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float s = k->s, x = p->x, gy = p->y, fy0 = gy - p->lift;
     g_sil = (XF & RX_SILHOUETTE) != 0; g_silc = k->fur;
     /* [appeal] how close are we; is there a rim light */
-    g_dz = wd_z * s; g_lod = g_sil ? 0 : rig_lod >= 0 ? rig_lod : g_dz >= 3.4f ? 2 : g_dz >= 2.0f ? 1 : 0;
+    g_dz = wd_z * s; g_lod = g_sil ? 0 : rig_lod >= 0 ? rig_lod : mascot ? MASCOT_LOD : g_dz >= 3.4f ? 2 : g_dz >= 2.0f ? 1 : 0;
     g_rim = g_sil ? 0 : k->rim; g_rims = k->rim_side < 0 ? -1.0f : 1.0f;
     int lod = g_lod, furry = kind == SK_BUNNY || kind == SK_BEAR || kind == SK_CAT, body_done = 0;
     uint8_t fur = k->fur, furd = k->furd, of = k->outfit, ac = k->accent;
@@ -640,14 +664,21 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
 #define BP(lx, ly) LX(lx, bodyy + (ly) * sq), LY(lx, bodyy + (ly) * sq)
     /* [appeal] a robe hangs from the body to just above the ground; the feet show under its hem */
     if (XF & RX_ROBE) {
-        float hem = -1.9f, hw = 7.9f * bw;
-        if (g_sil) wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(hw, hem), LY(hw, hem), LX(-hw, hem), LY(-hw, hem), g_silc, 0);
+        /* [fix] the hem is not rigid: each corner swings with the leg on its side and rises with that foot, so
+         * a run or a jump still shows the legs working under the robe. Standing still it is the hem it was */
+        float hem = -1.9f, hw = 7.9f * bw, lk = tdir * (0.35f + 0.65f * at);
+        float xL = -hw + 0.6f * p->legL * lk, xR = hw + 0.6f * p->legR * lk;
+        float yL = hem - 0.8f * fmaxf(p->footL, 0), yR = hem - 0.8f * fmaxf(p->footR, 0);
+        if (g_sil) wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(xR, yR), LY(xR, yR), LX(xL, yL), LY(xL, yL), g_silc, 0);
         else {
-            wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(hw, hem), LY(hw, hem), LX(-hw, hem), LY(-hw, hem), of, 0);
-            wd_line(BP(-6.9f * wdt * bw, 1.5f), LX(-hw, hem), LY(-hw, hem), 0.01f, INK); wd_line(BP(6.9f * wdt * bw, 1.5f), LX(hw, hem), LY(hw, hem), 0.01f, INK);
-            wd_line(LX(-hw, hem), LY(-hw, hem), LX(hw, hem), LY(hw, hem), 0.01f, INK);
-            wd_quad(BP(2.5f * wdt * bw, 2), BP(6.6f * wdt * bw, 2), LX(hw - 0.4f, hem - 0.3f), LY(hw - 0.4f, hem - 0.3f), LX(3.6f, hem - 0.3f), LY(3.6f, hem - 0.3f), wd_dk(of), 0);   /* the shaded side */
-            if (lod >= 1) for (int q = -1; q <= 1; q++) wd_line(BP(q * 2.6f, 5.5f), LX(q * 3.4f, hem - 0.4f), LY(q * 3.4f, hem - 0.4f), 0.3f * s, q > 0 ? INK : wd_dk(of));   /* folds */
+            wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(xR, yR), LY(xR, yR), LX(xL, yL), LY(xL, yL), of, 0);
+            wd_line(BP(-6.9f * wdt * bw, 1.5f), LX(xL, yL), LY(xL, yL), 0.01f, INK); wd_line(BP(6.9f * wdt * bw, 1.5f), LX(xR, yR), LY(xR, yR), 0.01f, INK);
+            wd_line(LX(xL, yL), LY(xL, yL), LX(xR, yR), LY(xR, yR), 0.01f, INK);
+            { float ax_, ay_, bx_, by_; ax_ = (xL + (xR - xL) * (hw - 0.4f + hw) / (2 * hw)); ay_ = (yL + (yR - yL) * (hw - 0.4f + hw) / (2 * hw)) - 0.3f;
+              bx_ = (xL + (xR - xL) * (3.6f + hw) / (2 * hw)); by_ = (yL + (yR - yL) * (3.6f + hw) / (2 * hw)) - 0.3f;
+              wd_quad(BP(2.5f * wdt * bw, 2), BP(6.6f * wdt * bw, 2), LX(ax_, ay_), LY(ax_, ay_), LX(bx_, by_), LY(bx_, by_), wd_dk(of), 0); }   /* the shaded side */
+            if (lod >= 1) for (int q = -1; q <= 1; q++) { float fx_ = (xL + (xR - xL) * (q * 3.4f + hw) / (2 * hw)), fy_ = (yL + (yR - yL) * (q * 3.4f + hw) / (2 * hw)) - 0.4f;
+                wd_line(BP(q * 2.6f, 5.5f), LX(fx_, fy_), LY(fx_, fy_), 0.3f * s, q > 0 ? INK : wd_dk(of)); }   /* folds */
         }
     }
     /* body */
@@ -674,9 +705,14 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         }
         if (XF & RX_APRON) {
             if (lod >= 1) for (int q = -1; q <= 1; q += 2) wd_line(BP(q * 4.6f * wdt, -1.6f), BP(q * 5.6f * wdt, -5.6f), 1.0f * s, PAL_WHITE);     /* [appeal] the straps */
+            /* [fix] the frill is a scalloped hem in one colour that peeks out from behind the apron's edge (outlined
+             * circles in front of it read as beads) */
+            if (lod >= 1) for (int q = -2; q <= 2; q++) bn(LX(q * 2.45f * wdt, bodyy + 6.9f * sq), LY(q * 2.45f * wdt, bodyy + 6.9f * sq), 1.35f * s, 1.05f * s, 0, PAL_PAINT(PAINT_ROSE, 2));
             wd_quad(BP(-5.2f * wdt, -2), BP(5.2f * wdt, -2), BP(6 * wdt, 7), BP(-6 * wdt, 7), PAL_WHITE, PAL_PAINT(PAINT_ROSE, 1)); bn(BP(0, 3), 2.2f * s, 1.5f * s, 0, PAL_PAINT(PAINT_ROSE, 2));
-            if (lod >= 1) { for (int q = -2; q <= 2; q++) wd_blob_ol(LX(q * 2.6f * wdt, bodyy + 7.2f * sq), LY(q * 2.6f * wdt, bodyy + 7.2f * sq), 1.4f * s, 1.0f * s, 0, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 1), WB_OUT);      /* a frill */
-                            pattern_in(ell_w(BP(-2.6f, 0.2f), 1.9f * s, 1.3f * s, 0.4f), PAL_WHITE, PAL_GRAY_L, 1, 1); }                                                    /* a floury paw print */
+            if (lod >= 2) {                                    /* [fix] a floury paw print, only where it can read as one: a pad and three toes */
+                bn(BP(-2.6f, 0.9f), 1.05f * s, 0.8f * s * sq, 0, PAL_GRAY_L);
+                for (int q = -1; q <= 1; q++) bn(BP(-2.6f + q * 1.05f, -0.45f + 0.25f * (q != 0)), 0.42f * s, 0.48f * s * sq, 0, PAL_GRAY_L);
+            }
         }
         if (XF & RX_COLLAR) {
             wd_rect(LX(-2 + turn, bodyy - 7.6f * sq) , LY(0, bodyy - 7.6f * sq), 4 * s, 2 * s, PAL_WHITE, INK); for (int q = 0; q < 3; q++) bn(BP(turn, -3 + q * 3), 0.6f * s, 0.6f * s, 0, ac);
@@ -703,7 +739,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         if (XF & RX_SCARF) { wd_line(BP(-5, -6.4f), BP(5, -6.4f), 2.2f * s, ac); limb(BP(3.5f, -6), BP(4.5f + d->tail * 4, -1), 1.2f * s, ac);
             if (lod >= 1) wd_line(BP(4.2f + d->tail * 3, -2.4f), BP(5.3f + d->tail * 4, -2.0f), 0.4f * s, wd_dk(ac)); }           /* [appeal] a stripe at its end */
         if (XF & RX_PATCH) { wd_rect(LX(1.5f, bodyy + 0.5f), LY(1.5f, bodyy + 0.5f), 3.4f * s, 3.2f * s, ac, wd_dk(ac));
-            if (lod >= 1) for (int q = 0; q < 4; q++) wd_line(LX(1.5f + q * 1.1f, bodyy + 0.1f), LY(1.5f + q * 1.1f, bodyy + 0.1f), LX(1.9f + q * 1.1f, bodyy - 0.5f), LY(1.9f + q * 1.1f, bodyy - 0.5f), 0.01f, INK); }   /* [appeal] stitches */
+            if (lod >= 2) for (int q = 0; q < 3; q++) wd_line(LX(2.1f + q * 1.1f, bodyy + 0.1f), LY(2.1f + q * 1.1f, bodyy + 0.1f), LX(2.1f + q * 1.1f, bodyy + 0.9f), LY(2.1f + q * 1.1f, bodyy + 0.9f), 0.01f, wd_dk(ac)); }   /* [fix] stitches: short ticks across the edge, in a big close-up only */
         if (mascot) {
             bn(BP(0, 0.5f), 3.6f * s, 3.6f * s, 0, PAL_WHITE); wd_text(LX(-2.5f, bodyy - 2.6f), LY(-2.5f, bodyy - 2.6f), "M", 0.95f * s, ac, 0);
             if (lod >= 1) { wd_line(BP(0, 4.3f), BP(0, 6.9f), 0.3f * s, wd_dk(of)); wd_rect(LX(-0.5f, bodyy + 4.3f * sq), LY(-0.5f, bodyy + 4.3f * sq), 1.0f * s, 1.3f * s, PAL_GRAY_L, PAL_GRAY_D); }   /* [appeal] the zip of the suit */
@@ -803,23 +839,38 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     /* [appeal] start: what sits on a head */
     if (XF & RX_SPOTS) {
         if (kind == SK_CAT) { if (lod >= 1) for (int q = -1; q <= 1; q++) wd_line(HX(q * 2.0f, -8.0f), HY(q * 2.0f, -8.0f), HX(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), HY(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), 0.7f * hs, furd); }     /* a tabby's stripes */
+        else if (kind == SK_FROG) {     /* [fix] a frog's eyes sit on top of his head: his spots go on the cheeks, off the face */
+            bn(HX(-7.3f, -1.6f), HY(-7.3f, -1.6f), 1.5f * hs, 1.15f * hs, ha, furd); bn(HX(7.5f, 0.6f), HY(7.5f, 0.6f), 1.05f * hs, 0.85f * hs, ha, furd);
+            if (lod >= 1) bn(HX(-6.1f, 2.9f), HY(-6.1f, 2.9f), 0.75f * hs, 0.55f * hs, ha, furd); }
         else { bn(HX(-5.2f, -5.0f), HY(-5.2f, -5.0f), 1.6f * hs, 1.2f * hs, ha, furd); bn(HX(5.6f, -3.6f), HY(5.6f, -3.6f), 1.1f * hs, 0.9f * hs, ha, furd); if (lod >= 1) bn(HX(-2.8f, -6.8f), HY(-2.8f, -6.8f), 0.8f * hs, 0.6f * hs, ha, furd); }
     }
     if (XF & RX_MASK) bn(HX(-3.8f + hturn * 1.5f, -0.8f), HY(-3.8f + hturn * 1.5f, -0.8f), 3.3f * hs, 3.4f * hs, ha, furd);
-    if (XF & RX_TOWEL) { bl(HX(0, -9.0f), HY(0, -9.0f), 4.4f * hs, 1.7f * hs, ha, PAL_WHITE, 0); wd_line(HX(-3.0f, -9.0f), HY(-3.0f, -9.0f), HX(3.0f, -9.0f), HY(3.0f, -9.0f), 0.5f * hs, ac); }
-    if (XF & RX_TUFT) for (int q = -1; q <= 1; q++) spike(HX(q * 1.5f - 1.1f, -8.3f), HY(q * 1.5f - 1.1f, -8.3f), HX(q * 1.5f + 1.1f, -8.3f), HY(q * 1.5f + 1.1f, -8.3f), HX(q * 2.4f + 0.6f, -11.2f + fabsf((float)q) * 1.0f), HY(q * 2.4f + 0.6f, -11.2f + fabsf((float)q) * 1.0f), fur);
+    if (XF & RX_TOWEL) {           /* [fix] small and high, in the dip between the eye bumps: clear of the eyes at every size */
+        bl(HX(0, -10.6f), HY(0, -10.6f), 2.6f * hs, 1.3f * hs, ha, PAL_WHITE, 0);
+        wd_line(HX(-1.6f, -10.6f), HY(-1.6f, -10.6f), HX(1.6f, -10.6f), HY(1.6f, -10.6f), 0.45f * hs, ac); }
+    if ((XF & RX_TUFT) && lod >= 1)    /* [fix] only where there are pixels for it: in fur colour, inked only in a big close-up (far away it read as a black scribble) */
+        for (int q = -1; q <= 1; q++) {
+            float ax_ = q * 1.5f - 1.1f, bx_ = q * 1.5f + 1.1f, tx_ = q * 2.4f + 0.6f, ty_ = -11.2f + fabsf((float)q) * 1.0f;
+            if (lod >= 2) spike(HX(ax_, -8.3f), HY(ax_, -8.3f), HX(bx_, -8.3f), HY(bx_, -8.3f), HX(tx_, ty_), HY(tx_, ty_), fur);
+            else wd_tri(HX(ax_, -8.3f), HY(ax_, -8.3f), HX(bx_, -8.3f), HY(bx_, -8.3f), HX(tx_, ty_), HY(tx_, ty_), fur);
+        }
     if (XF & RX_PARTYHAT) { spike(HX(-3.4f, -7.6f), HY(-3.4f, -7.6f), HX(3.0f, -8.2f), HY(3.0f, -8.2f), HX(1.2f, -15.5f), HY(1.2f, -15.5f), ac); bl(HX(1.2f, -15.5f), HY(1.2f, -15.5f), 1.1f * hs, 1.1f * hs, 0, PAL_WHITE, 0); if (lod >= 1) wd_line(HX(-1.8f, -10.4f), HY(-1.8f, -10.4f), HX(2.4f, -11.0f), HY(2.4f, -11.0f), 0.6f * hs, PAL_WHITE); }
     if (XF & RX_FLOWER) { for (int q = 0; q < 5; q++) bn(HX(5.6f + 1.5f * cosf(q * 1.257f), -7.0f + 1.5f * sinf(q * 1.257f)), HY(5.6f + 1.5f * cosf(q * 1.257f), -7.0f + 1.5f * sinf(q * 1.257f)), 1.1f * hs, 1.1f * hs, 0, ac); bn(HX(5.6f, -7.0f), HY(5.6f, -7.0f), 0.9f * hs, 0.9f * hs, 0, PAL_PAINT(PAINT_LEMON, 2)); }
     if (XF & RX_BERET) { bl(HX(-1.0f, -8.0f), HY(-1.0f, -8.0f), 6.6f * hs, 2.6f * hs, ha - 0.18f, ac, WB_SHADE); bl(HX(-0.6f, -10.6f), HY(-0.6f, -10.6f), 0.8f * hs, 0.8f * hs, 0, wd_dk(ac), 0); }
     /* [appeal] end */
     if (kind == SK_PLUSH) for (int q = 0; q < 5; q++) wd_line(HX(0.2f, -8.5f + q * 3.4f), HY(0.2f, -8.5f + q * 3.4f), HX(0.2f, -7.0f + q * 3.4f), HY(0.2f, -7.0f + q * 3.4f), 0.4f * hs, furd);
     if ((XF & RX_PATCH) && kind == SK_PLUSH) { wd_rect(HX(-8.5f, -6.5f), HY(-8.5f, -6.5f), 4.4f * hs, 4.0f * hs, ac, wd_dk(ac));
-        if (lod >= 1) for (int q = 0; q < 4; q++) { wd_line(HX(-8.3f + q * 1.3f, -2.2f), HY(-8.3f + q * 1.3f, -2.2f), HX(-7.9f + q * 1.3f, -1.5f), HY(-7.9f + q * 1.3f, -1.5f), 0.01f, INK); wd_line(HX(-3.9f, -6.2f + q * 1.2f), HY(-3.9f, -6.2f + q * 1.2f), HX(-3.2f, -5.9f + q * 1.2f), HY(-3.2f, -5.9f + q * 1.2f), 0.01f, INK); } }   /* [appeal] stitches round the patch */
+        if (lod >= 2) {                /* [fix] stitches: short ticks across the bottom and the inner edge, in the patch's own darker colour (ink ones read as eyelashes) */
+            for (int q = 0; q < 4; q++) wd_line(HX(-7.9f + q * 1.1f, -2.9f), HY(-7.9f + q * 1.1f, -2.9f), HX(-7.9f + q * 1.1f, -2.1f), HY(-7.9f + q * 1.1f, -2.1f), 0.01f, wd_dk(ac));
+            for (int q = 0; q < 3; q++) wd_line(HX(-4.5f, -5.9f + q * 1.1f), HY(-4.5f, -5.9f + q * 1.1f), HX(-3.7f, -5.9f + q * 1.1f), HY(-3.7f, -5.9f + q * 1.1f), 0.01f, wd_dk(ac)); } }
     /* face */
     float fxo = hturn * 1.9f;                                             /* [mechanics] the face goes with the head's turn */
     float eyy = kind == SK_FROG ? -7.4f : -0.6f, esp = kind == SK_FROG ? 4.6f : kind == SK_SHEEP ? 3.0f : 3.8f;
     float ebig = kind == SK_BUNNY ? 1.35f : kind == SK_FROG ? 1.15f : kind == SK_SHEEP ? 0.75f : 1.0f;
     int eyes = mascot ? EY_DOT : p->eyes;
+    /* [fix] canon: only Kevin's third eye blinks. With RX_EYE3 a blink (a shot's, act_idle's or the head-turn one)
+     * closes the third eye and leaves the other two open */
+    float blink2 = (XF & RX_EYE3) ? 0 : p->blink;
     float mo = c01(p->mouth);
     int ms = mascot ? MO_GRIN : p->mshape;
     /* [appeal] start: what the pose asks of the eyes, as numbers. The new looks are built from them */
@@ -839,8 +890,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     if (eyes == EY_STAR) hl = 3;
     if (scowl > 0) slant = 0.9f * scowl; else if (scowl < 0) slant = 0.5f * scowl;
     /* a smiling mouth pushes the lower lids up (only where there are pixels to show it) */
-    if (lod >= 1 && !mascot && eyes != EY_WIDE && scowl == 0)
-        lidlo = fmaxf(lidlo, sm > 0 ? 0.3f * sm : ms == MO_GRIN ? 0.24f : (ms == MO_SMILE && mo > 0.12f) ? 0.18f : (ms == MO_OPEN && mo > 0.5f && sm == 0 && p->brow >= 0) ? 0.12f : 0);
+    if (lod >= 1 && !mascot && eyes != EY_WIDE && scowl == 0)     /* [fix] MO_OPEN is a neutral open mouth (a shout, a gasp): it adds no smile to the eyes */
+        lidlo = fmaxf(lidlo, sm > 0 ? 0.3f * sm : ms == MO_GRIN ? 0.24f : (ms == MO_SMILE && mo > 0.12f) ? 0.18f : 0);
     int newface = lod >= 1 || lid > 0.02f || lidlo > 0.02f || pupil != 0 || tears > 0.02f || scowl != 0;
     uint8_t lidc = lod >= 1 ? wd_dk(facec) : 0;
     uint8_t iris = k->iris ? k->iris : kind == SK_CAT ? PAL_PAINT(PAINT_TEAL, 0) : kind == SK_FROG ? PAL_PAINT(PAINT_LIME, 0) : kind == SK_GHOUL ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_CHOCOLATE, 1);
@@ -860,7 +911,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         float bv = clampf(p->brow + (q < 0 ? p->browL : p->browR), -1.5f, 1.5f);
         int button = (XF & RX_BUTTON) && q < 0;
         float eyetop = eyes == EY_WIDE ? 2.7f * ebig : 1.85f * ebig;
-        if (!mascot && (p->blink > 0.5f || eyes == EY_SQUINT || lid > 0.94f)) {
+        if (!mascot && (blink2 > 0.5f || eyes == EY_SQUINT || lid > 0.94f)) {
             if (eyes == EY_SQUINT) { wd_line(HX(ex - q * 1.4f, ey - 1), HY(ex - q * 1.4f, ey - 1), HX(ex + q * 0.9f, ey), HY(ex + q * 0.9f, ey), 0.6f * hs, INK); wd_line(HX(ex + q * 0.9f, ey), HY(ex + q * 0.9f, ey), HX(ex - q * 1.4f, ey + 1), HY(ex - q * 1.4f, ey + 1), 0.6f * hs, INK); }
             else if (lod >= 1) arc3(HX(ex - 1.6f * ebig, ey + 0.1f), HY(ex - 1.6f * ebig, ey + 0.1f), HX(ex, ey + 0.9f), HY(ex, ey + 0.9f), HX(ex + 1.6f * ebig, ey + 0.1f), HY(ex + 1.6f * ebig, ey + 0.1f), 0.6f * hs, INK);     /* [appeal] a shut lid is a curve */
             else wd_line(HX(ex - 1.5f * ebig, ey), HY(ex - 1.5f * ebig, ey), HX(ex + 1.5f * ebig, ey), HY(ex + 1.5f * ebig, ey), 0.6f * hs, INK);
@@ -920,7 +971,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         }
     }
     if (XF & RX_EYE3) {
-        int shut3 = !(p->blink > 0.5f) && fmodf(t, 70) < 3;
+        int shut3 = p->blink > 0.5f || fmodf(t, 70) < 3;           /* [fix] every blink is the third eye's (it also blinks by itself) */
         if (lod >= 1) { EyeP E = { shut3 ? 1.0f : 0.0f, 0, 0, p->look_x, p->look_y, 0.6f, 0, PAL_WHITE, iris, lidc, 0, 2, 1 }; eye_px(HX(fxo * 0.6f, -4.6f), HY(fxo * 0.6f, -4.6f), 1.5f * hs, 1.9f * hs, ha, &E); }     /* [appeal] the third eye looks where the other two look */
         else wd_blob_ol(HX(fxo * 0.6f, -4.6f), HY(fxo * 0.6f, -4.6f), 1.5f * hs, shut3 ? 0.3f * hs : 1.7f * hs, 0, INK, INK, 0);
     }
@@ -933,12 +984,15 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     rig_mouth_x = MX; rig_mouth_y = MY;
     uint8_t mc = PAL_PAINT(PAINT_CHERRY, 0);
     float mw = kind == SK_FROG ? 1.9f : 1.0f;
-    if (lod >= 1 || ms >= MO_POUT || sm != 0) {
+    /* [fix] MO_OPEN barely open (below 0.15) stays the small open oval of the far drawing at every size */
+    if ((lod >= 1 || ms >= MO_POUT || sm != 0) && !(ms == MO_OPEN && mo < 0.15f && sm == 0)) {
         /* [appeal] the mouth as a shape: an inside, teeth, a tongue, corners that pull */
         MouthP M = { 1.3f * mw, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         float myo = 0; int cat = 0;
         switch (ms) {
-        case MO_OPEN: M.w = (1.4f + 0.4f * mo) * mw; M.top = -0.3f - 0.45f * mo; M.bot = 0.35f + 2.3f * mo; M.corner = 0.15f + 0.3f * mo; M.teeth = mo > 0.4f && kind != SK_FROG; M.tongue = mo > 0.5f ? 0.9f : 0; break;
+        /* [fix] a neutral open mouth: the corners stay level and there are no teeth, so a shout, a gasp or a
+         * word does not read as a laugh. A smile is opt-in: p->smile > 0 lifts the corners and shows the teeth */
+        case MO_OPEN: M.w = (1.4f + 0.4f * mo) * mw; M.top = -0.3f - 0.45f * mo; M.bot = 0.35f + 2.3f * mo; M.corner = 0; M.teeth = sm > 0 && mo > 0.4f && kind != SK_FROG; M.tongue = mo > 0.5f ? 0.9f : 0; break;
         case MO_O: M.round = 1; M.w = 0.8f + 0.3f * mo; M.top = 0.3f - (1.0f + 0.6f * mo); M.bot = 0.3f + 1.0f + 0.6f * mo; break;
         case MO_GRIN: M.w = (2.7f + 0.3f * mo) * (mascot ? 1.6f : mw); M.top = 0.2f - (0.9f + 0.7f * mo); M.bot = 0.2f + 0.9f + 0.7f * mo; M.teeth = 2; if (mascot) M.round = 1; else M.corner = 0.75f + 0.3f * mo; break;
         case MO_FLAT: break;
@@ -966,7 +1020,10 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         if (lod >= 1 && (ms == MO_POUT || ms == MO_WOBBLE)) arc3(HX(fxo - 0.9f, my + myo + 1.25f), HY(fxo - 0.9f, my + myo + 1.25f), HX(fxo, my + myo + 0.95f), HY(fxo, my + myo + 0.95f), HX(fxo + 0.9f, my + myo + 1.25f), HY(fxo + 0.9f, my + myo + 1.25f), 0.35f * hs, wd_dk(facec == PAL_WHITE ? PAL_PAINT(PAINT_BONE, 2) : facec));   /* the lower lip pushed up */
         if ((XF & RX_FANG) && !cat) wd_tri(HX(fxo - 1.0f, my + myo - 0.2f), HY(fxo - 1.0f, my + myo - 0.2f), HX(fxo - 0.2f, my + myo - 0.2f), HY(fxo - 0.2f, my + myo - 0.2f), HX(fxo - 0.6f, my + myo + 1.0f), HY(fxo - 0.6f, my + myo + 1.0f), PAL_WHITE);
     } else switch (ms) {
-    case MO_OPEN: bn(MX, MY + mo * 0.6f * hs, (1.4f + 0.4f * mo) * hs * mw, (0.35f + mo * 1.7f) * hs, 0, mc); if (mo > 0.5f) bn(MX, MY + (0.6f + mo * 1.1f) * hs, 0.9f * hs * mw, 0.6f * hs, 0, PAL_PAINT(PAINT_ROSE, 1)); break;
+    case MO_OPEN:
+        bn(MX, MY + mo * 0.6f * hs, (1.4f + 0.4f * mo) * hs * mw, (0.35f + mo * 1.7f) * hs, 0, mc);
+        if (mo > 0.5f) { bn(MX, MY + (0.6f + mo * 1.1f) * hs, 0.9f * hs * mw, 0.6f * hs, 0, PAL_PAINT(PAINT_ROSE, 1)); }
+        break;
     case MO_O: bn(MX, MY + 0.3f * hs, (0.8f + 0.3f * mo) * hs, (1.0f + 0.6f * mo) * hs, 0, mc); break;
     case MO_GRIN: wd_blob_ol(MX, MY + 0.2f * hs, (2.7f + 0.3f * mo) * hs * (mascot ? 1.6f : mw), (0.9f + 0.7f * mo) * hs, 0, PAL_WHITE, INK, WB_OUT);
                   wd_line(HX(fxo - 2.2f * mw, my + 0.2f), HY(fxo - 2.2f * mw, my + 0.2f), HX(fxo + 2.2f * mw, my + 0.2f), HY(fxo + 2.2f * mw, my + 0.2f), 0.3f * hs, PAL_GRAY); break;
@@ -984,21 +1041,17 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         if (lod >= 1 && p->blush > 0.5f && !mascot) bn(HX(q * 5.2f + fxo * 0.5f - 0.5f, 1.75f), HY(q * 5.2f + fxo * 0.5f - 0.5f, 1.75f), 0.5f * hs, 0.3f * hs, ha, PAL_WHITE);   /* [appeal] a shine on a hot cheek */
     }
     if (p->sweat > 0.05f) { float dy = fmodf(t * 0.25f, 5.0f); bl(HX(8.2f, -5 + dy), HY(8.2f, -5 + dy), 1.0f * hs, 1.5f * hs, 0, PAL_PAINT(PAINT_SKY, 2), 0); if (lod >= 1) bn(HX(7.9f, -5.4f + dy), HY(7.9f, -5.4f + dy), 0.3f * hs, 0.4f * hs, 0, PAL_WHITE); }
-    /* Mr. Flops, the toy bunny with one floppy ear. [appeal] he is tucked under the left arm: drawn before a
-     * near arm, so the arm lies across him and the paw holds him */
-    if (XF & RX_FLOPS) {
-        float fa_ = rig_hand_a[0], fx = (elx[0] + hax[0]) * 0.5f + cosf(fa_) * 0.6f * s - 3.1f * s, fyy = (ely[0] + hay[0]) * 0.5f - 1.2f * s;
-        uint8_t tc = PAL_PAINT(PAINT_ROSE, 2);
-        limb(fx - 1 * s, fyy - 6 * s, fx - 1.5f * s + d->ear * 6 * s, fyy - 10.5f * s, 0.9f * s, tc);
-        limb(fx + 1 * s, fyy - 6 * s, fx + 4 * s + d->ear * 4 * s, fyy - 5 * s + d->lift * 3 * s, 0.9f * s, tc);
-        for (int q = -1; q <= 1; q += 2) bl(fx + q * 1.6f * s, fyy + 3.3f * s, 1.1f * s, 1.5f * s, 0, tc, 0);                    /* his legs dangle */
-        bl(fx, fyy, 3.0f * s, 3.4f * s, 0, tc, 0); bl(fx, fyy - 4 * s, 2.6f * s, 2.4f * s, 0, tc, 0);
-        bn(fx - 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK); bn(fx + 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK);
-        if (lod >= 1) { bn(fx, fyy - 3.2f * s, 0.9f * s, 0.6f * s, 0, PAL_WHITE); wd_line(fx - 0.5f * s, fyy - 3.0f * s, fx + 0.5f * s, fyy - 3.0f * s, 0.01f, INK); wd_rect(fx - 1.6f * s, fyy - 0.6f * s, 1.6f * s, 1.5f * s, PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_SKY, 0)); }
-    }
+    /* [fix] RX_FLOPS_TUCK (opt-in): Mr. Flops tucked under the left forearm, drawn before the near arms (the appeal pass's place) */
+    if ((XF & RX_FLOPS) && (XF & RX_FLOPS_TUCK)) { float fa_ = rig_hand_a[0]; flops_draw((elx[0] + hax[0]) * 0.5f + cosf(fa_) * 0.6f * s - 3.1f * s, (ely[0] + hay[0]) * 0.5f - 1.2f * s, s, d, lod); }
     /* near arms last, so a raised paw is in front of the head */
     if (far_arm != 0) ARM(0);
     if (far_arm != 1) ARM(1);
+    /* [fix] Mr. Flops held in the left paw and pressed to the body, as the old rig held him: over the arms, then
+     * the paw that holds him once more over his middle, so he reads as held, also when that arm is the far one */
+    if ((XF & RX_FLOPS) && !(XF & RX_FLOPS_TUCK)) {
+        flops_draw(hax[0], hay[0] - 1.5f * s, s, d, lod);
+        paw(hax[0], hay[0], rig_hand_a[0], -1.0f, s, mascot ? PAL_WHITE : fur, p->pawL, floury);
+    }
 #undef LX
 #undef LY
 #undef HX
@@ -1173,7 +1226,7 @@ void act_cry(Pose *p, float amt) {
 /* ------------------------------------------------------------ the cast
  * [appeal] every one of them has two or three things that make it that character at a glance:
  *   Sunny     a tuft between the ears, the blue jacket with lapels and cuffs, big eyes with a blue iris
- *   Pip       a child's big head, the patrol sash with its badge, Mr. Flops under the left arm
+ *   Pip       a child's big head, the patrol sash with its badge, Mr. Flops held in the left paw
  *   Fuzz      the cassock to the ground, the white collar under the chin, the satchel
  *   Bloom     scrubs with a V neck and a pen, the bun, tired ghoul eyes and one small fang
  *   Nana      wool, round glasses with a bridge, a knitted cardigan, the frilled apron, floury paws
@@ -1181,7 +1234,7 @@ void act_cry(Pose *p, float amt) {
  *   Hattie    one button eye, the patches and their stitches, a bow tie under the chin
  *   Kevin     whiskers, tabby stripes, the third eye that looks and blinks by itself
  *   Mascotty  moulded plastic: flat, hard-edged, dead black eyes, a zip, a mesh in the grin. Never moves */
-Skin sk_sunny(void) { return (Skin){ SK_BUNNY, 0.9f, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_ROSE, 2), RX_JACKET | RX_TUFT, .iris = PAL_PAINT(PAINT_SKY, 0) }; }
+Skin sk_sunny(void) { return (Skin){ SK_BUNNY, 0.9f, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_ROSE, 2), RX_JACKET | RX_TUFT, .iris = PAL_PAINT(PAINT_COBALT, 1) }; }   /* [fix] cobalt, not the sky blue of tears */
 Skin sk_pip(void) { return (Skin){ SK_BUNNY, 0.55f, PAL_WHITE, PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_LEMON, 1), RX_SASH | RX_FLOPS, .headsz = 0.07f }; }
 Skin sk_fuzz(void) { return (Skin){ SK_BEAR, 1.0f, PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CHARCOAL, 1), PAL_PAINT(PAINT_CHARCOAL, 2), RX_COLLAR | RX_SATCHEL | RX_ROBE, .rim = 0 }; }
 Skin sk_bloom(void) { return (Skin){ SK_GHOUL, 0.95f, PAL_PAINT(PAINT_MINT, 2), PAL_PAINT(PAINT_MINT, 1), PAL_PAINT(PAINT_BUBBLEGUM, 2), PAL_PAINT(PAINT_GRAPE, 1), RX_STETHO | RX_BUN | RX_SCRUBS | RX_FANG, .rim = 0 }; }
@@ -1255,9 +1308,11 @@ void rig_pet_draw(const Pet *pp) {
     if (p.cap_lift > 0.25f && lod >= 1) wd_blob_ol(PX(0, cyl - 2.6f * sq), PY(0, cyl - 2.6f * sq), 3.6f * s * w, 0.8f * s, lean, PAL_PAINT(PAINT_MINT, 1), PAL_PAINT(PAINT_MINT, 1), 0);   /* the shadow under a raised cap */
     wd_quad(CX(-4 * w, 0), CY(-4 * w, 0), CX(4 * w, 0), CY(4 * w, 0), CX(2.5f * w, -3.4f * sq), CY(2.5f * w, -3.4f * sq), CX(-2.5f * w, -3.4f * sq), CY(-2.5f * w, -3.4f * sq), shell, INK);
     for (int q = 0; q < 3; q++) wd_tri(CX((q - 1.5f) * 2.6f * w, 0), CY((q - 1.5f) * 2.6f * w, 0), CX((q - 0.5f) * 2.6f * w, 0), CY((q - 0.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), shell);
-    if (lod >= 1) {                                                      /* the shell: a shaded side, a crack, the jagged edge inked */
+    if (lod >= 1) {                                                      /* the shell: a shaded side, a crack, the jagged edge */
         wd_quad(CX(2.4f * w, -0.2f), CY(2.4f * w, -0.2f), CX(3.7f * w, -0.2f), CY(3.7f * w, -0.2f), CX(2.35f * w, -3.2f * sq), CY(2.35f * w, -3.2f * sq), CX(1.5f * w, -3.2f * sq), CY(1.5f * w, -3.2f * sq), PAL_PAINT(PAINT_BONE, 1), 0);
-        for (int q = 0; q < 3; q++) { wd_line(CX((q - 1.5f) * 2.6f * w, 0), CY((q - 1.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, INK); wd_line(CX((q - 0.5f) * 2.6f * w, 0), CY((q - 0.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, INK); }
+        /* [fix] the jagged edge sits right over the eyes: inked, its V shapes read as angry brows. It is drawn in
+         * the shell's own dark tone, and only in a big close-up */
+        if (lod >= 2) for (int q = 0; q < 3; q++) { wd_line(CX((q - 1.5f) * 2.6f * w, 0), CY((q - 1.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX((q - 0.5f) * 2.6f * w, 0), CY((q - 0.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, PAL_PAINT(PAINT_BONE, 0)); }
         wd_line(CX(-0.8f * w, -3.3f * sq), CY(-0.8f * w, -3.3f * sq), CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0));
         if (lod >= 2) { wd_line(CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), CX(-1.1f * w, -0.9f * sq), CY(-1.1f * w, -0.9f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-2.6f * w, -2.9f * sq), CY(-2.6f * w, -2.9f * sq), CX(-1.6f * w, -2.9f * sq), CY(-1.6f * w, -2.9f * sq), 0.3f * s, PAL_WHITE); }
     }
@@ -1294,7 +1349,8 @@ void rig_pet_draw(const Pet *pp) {
         else wd_blob_ol(PX(mxl, cyl + 1.6f), PY(mxl, cyl + 1.6f), 0.9f * s, 0.5f * s, 0, PAL_PAINT(PAINT_CHERRY, 0), PAL_PAINT(PAINT_CHERRY, 0), 0);
     } else if (lod >= 1) {                                               /* calm, glare, asleep: far away they have no mouth; close up a small one */
         if (mood == 5) wd_blob_ol(PX(mxl, cyl + 1.6f), PY(mxl, cyl + 1.6f), 0.4f * s, (0.3f + 6.0f * fmaxf(br, 0)) * s, 0, PAL_PAINT(PAINT_CHERRY, 0), PAL_PAINT(PAINT_CHERRY, 0), 0);
-        else { MouthP M = { 0.6f, 0.15f, 0.15f, mood == 3 ? -0.3f : 0.2f, 0, 0, 0, 0, 0, 0 }; mouth_px(PX(mxl, cyl + 1.5f), PY(mxl, cyl + 1.5f), lean, s, &M); }
+        else if (mood == 3) { MouthP M = { 0.6f, 0.15f, 0.15f, -0.3f, 0, 0, 0, 0, 0, 0 }; mouth_px(PX(mxl, cyl + 1.5f), PY(mxl, cyl + 1.5f), lean, s, &M); }
+        else if (lod >= 2) { MouthP M = { 0.6f, 0.15f, 0.15f, -0.15f, 0, 0, 0, 0, 0, 0 }; mouth_px(PX(mxl, cyl + 1.5f), PY(mxl, cyl + 1.5f), lean, s, &M); }   /* [fix] calm: a flat line, and only in a big close-up. Its blank stare stays blank */
     }
     for (int q = -1; q <= 1; q += 2) wd_blob_ol(PX(q * 3.0f * w, cyl + 1.2f), PY(q * 3.0f * w, cyl + 1.2f), (0.8f + 0.3f * p.blush) * s, (0.5f + 0.2f * p.blush) * s, 0, PAL_PAINT(PAINT_ROSE, p.blush > 0.5f ? 1 : 2), PAL_PAINT(PAINT_ROSE, 2), 0);
 #undef PX
@@ -1320,6 +1376,7 @@ void rig_pet_play(PetFn fn, void *ctx, float t, Pet *out) {
         float vx = (p.x - q.x) / p.s, vy = ((p.y - 6.4f * p.s * p.sq) - (q.y - 6.4f * q.s * q.sq)) / p.s;       /* the top of the head, design units a frame */
         float ax = clampf(vx - pvx, -3, 3), ay = clampf(vy - pvy, -3, 3);
         tv += (-ax * 0.2f - vx * 0.04f - tilt) * 0.24f; tv *= 0.80f; tilt += tv;       /* it tips back when the body starts, forward when it stops */
+        if (pvy > 0.3f && ay < -0.4f) tv += (p.look_x < 0 ? -1.0f : 1.0f) * fminf(-ay, 3.0f) * 0.06f;   /* [fix] a landing knocks it: it tips toward where the pet looks and rocks back */
         lv += (clampf(ay * 1.1f, -0.3f, 2.2f) - lift) * 0.26f; lv *= 0.78f; lift += lv;   /* the head drops away under it: the cap hangs, then lands and bounces */
         pvx = vx; pvy = vy; q = p;
     }

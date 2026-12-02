@@ -98,7 +98,8 @@ enum { RX_COLLAR = 1, RX_SATCHEL = 2, RX_STETHO = 4, RX_BUN = 8, RX_SASH = 16, R
        RX_PARTYHAT = 1 << 24, RX_FLOWER = 1 << 25, RX_BERET = 1 << 26,
        RX_SPOTS = 1 << 27,     /* darker spots in the fur                                  */
        RX_MASK = 1 << 28,      /* a patch of darker fur round one eye                      */
-       RX_BIB = 1 << 29 };     /* a pale chest and belly                                   */
+       RX_BIB = 1 << 29,       /* a pale chest and belly                                   */
+       RX_FLOPS_TUCK = 1 << 30 };   /* [fix] with RX_FLOPS: Mr. Flops tucked under the left forearm instead of held in the paw */
 typedef struct Skin {
     int kind;
     float s;               /* world units per design unit */
