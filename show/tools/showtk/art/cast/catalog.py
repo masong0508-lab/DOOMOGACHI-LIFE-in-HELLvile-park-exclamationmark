@@ -124,7 +124,8 @@ class Catalog:
         with open(os.path.join(INC, "resident.h")) as f:
             src = _tp.strip_comments(f.read())
         m = re.search(r"typedef struct DoomoLook \{(.*?)\} DoomoLook;", src, flags=re.S)
-        return re.findall(r"uint8_t\s+(\w+)\s*;", m.group(1))
+        # every field is one byte; the sliders are int8_t since the game's gene work, the rest uint8_t
+        return re.findall(r"\bu?int8_t\s+(\w+)\s*;", m.group(1))
 
     def enum(self, prefix, count=None):
         """{FULL_NAME: value} for one list, without the *_COUNT terminator."""
