@@ -941,6 +941,20 @@ void weld_idle_run(uint32_t until)
     else job_slice(s, ws_units, 0);
 }
 
+#if defined(GBA_COMBAT_WEAPON_POSES)
+/* Same exact row primitives as workshop slices, finished in one pass for a
+ * custom weapon required now. Keep any workshop prefetch state independent. */
+void weld_compose_gba(uint8_t *pixels, const DoomoWeapon *weapon, int frame)
+{
+    Sl sl = {0};
+    int previous = gba_weld_rows_in();
+    sl.left = SL_ALL;
+    sl.row = SL_TOP;
+    compose(pixels, VW, VH, weapon, frame, 0, &sl);
+    gba_weld_rows_out(previous);
+}
+#endif
+
 void weld_slice_test(int mode, int units, int far)
 {
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_PLATFORM_PS1)

@@ -670,6 +670,11 @@ DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_B
 
 /* the shared buffer was used by the overworld or the save code: rebuild
  * what lives there */
+#ifdef R3D_STRIP_SKY
+extern const uint16_t gba_sky_strips[][SKY_W * R3D_SKY_ROWS], gba_bone_sky_strip[];
+const uint16_t *r3d_projected_sky;
+#endif
+
 static int still_valid;
 
 void r3d_invalidate(void)
@@ -1152,13 +1157,20 @@ void plat_view3d(const DoomoView3D *v)
                            (cathedral ? 14u : 20u);
             if (vd > cap) vd = cap;
         }
-        /* Long views across the cemetery and along the sewer canals can
-         * consume four refreshes. Use one horizon for both cameras and
-         * all Balanced tiers, so a tier change cannot pop distant scenery.
-         * World geometry, sprites and shadow culling share that horizon. */
-        if (opt_get(OPT_3D_FAST) == OPT3D_BALANCED) {
-            if (m->def == doomo_maps[MAPID_GRAVEYARD_SHIFT] && vd > 23u) vd = 23u;
-            if (m->def == doomo_maps[MAPID_SUGAR_RUSH_SEWERS] && vd > 28u) vd = 28u;
+        /* Keep the same horizon through both cameras and every tier of a
+         * quality setting. Smooth budgets for sustained turns and firing. */
+        if (!bone) {
+            int mode = opt_get(OPT_3D_FAST);
+            uint32_t cap = vd;
+            if (mode != OPT3D_MAX) {
+                if (m->def == doomo_maps[MAPID_GRAVEYARD_SHIFT])
+                    cap = mode == OPT3D_SMOOTH ? 17u : 23u;
+                else if (m->def == doomo_maps[MAPID_SUGAR_RUSH_SEWERS])
+                    cap = mode == OPT3D_SMOOTH ? 21u : 28u;
+                else if (mode == OPT3D_SMOOTH && m->def == doomo_maps[MAPID_CLOUD_NINE_SPIRE])
+                    cap = 24u;
+            }
+            if (vd > cap) vd = cap;
         }
         r3f.maxd = vd << 16;
     }
@@ -1172,6 +1184,17 @@ void plat_view3d(const DoomoView3D *v)
     memset(r3d_texc, 0, sizeof(r3d_texc));
     vtex_update(v->time);
     r3f.sky = bone && m->sky == SKY_HELL ? bone_sky_pixels : sky_pixels(m->sky, v->time);
+#ifdef R3D_STRIP_SKY
+    r3d_projected_sky = NULL;
+    if (vh == 80 && r3f.sky) {
+        if (r3f.sky == bone_sky_pixels) r3d_projected_sky = gba_bone_sky_strip;
+        else {
+            /* sky_pixels returns the start of a compiled 256 x 96 frame. */
+            size_t frame = ((uintptr_t)r3f.sky - (uintptr_t)doomo_art_sky_pix) / (SKY_W * SKY_H);
+            r3d_projected_sky = gba_sky_strips[frame];
+        }
+    }
+#endif
     if (!r3f.sky) r3f.sky = gba_missing_tex;
     r3f.skyang = a;
     r3f.frame = ++frame_no;

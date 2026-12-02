@@ -15,6 +15,9 @@ typedef uint8_t WeldViewPix[WELD_VIEW_W * WELD_VIEW_H];
  * weld_view_pix[i], (re)claimed by whoever finds it gone, which empties
  * every key. A slot's key is 0 while it holds no finished picture.
  * weld_gfx_gen counts weld_gfx_invalidate() calls. */
+#if defined(GBA_COMBAT_WEAPON_POSES)
+void weld_compose_gba(uint8_t *pixels, const DoomoWeapon *weapon, int frame);
+#endif
 #define WELD_VIEW_SLOTS 2
 extern WeldViewPix *weld_view_pix;
 extern DoomoImage   weld_view_img[WELD_VIEW_SLOTS];

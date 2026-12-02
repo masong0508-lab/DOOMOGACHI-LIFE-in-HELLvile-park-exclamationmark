@@ -1369,6 +1369,22 @@ static uint32_t weapon_key(const DoomoWeapon *w, int frame)
     return k | 1u;
 }
 
+#if defined(GBA_COMBAT_WEAPON_POSES) && !defined(WELD_SLICED)
+/* Each ROM record holds the part bytes followed by the idle, fire and reload
+ * poses. Paint, attachments and both story reward recipes come from the game
+ * itself. A modified weapon falls back to the exact ARM row compositor. */
+extern const uint8_t gba_weapon_poses[], gba_weapon_poses_end[];
+static const uint8_t *stock_pose(const DoomoWeapon *weapon, int frame)
+{
+    enum { PARTS = offsetof(DoomoWeapon, quality), POSE = VW * VH };
+    const uint8_t *record;
+    if (frame == 2) return NULL;       /* workshop smoke frame */
+    for (record = gba_weapon_poses; record < gba_weapon_poses_end; record += PARTS + 3 * POSE)
+        if (memcmp(record, weapon, PARTS) == 0) return record + PARTS + (frame == 3 ? 2 : frame) * POSE;
+    return NULL;
+}
+#endif
+
 #ifndef WELD_SLICED
 const DoomoImage *weld_view_image(const DoomoWeapon *w, int frame)
 {
@@ -1388,7 +1404,15 @@ const DoomoImage *weld_view_image(const DoomoWeapon *w, int frame)
     for (i = 0; i < VIEW_SLOTS; i++)
         if (weld_view_key[i] == key) { weld_view_used[i] = weld_view_clock; return &weld_view_img[i]; }
     for (i = 1; i < VIEW_SLOTS; i++) if (weld_view_used[i] < weld_view_used[slot]) slot = i;
+#if defined(GBA_COMBAT_WEAPON_POSES)
+    {
+        const uint8_t *pixels = stock_pose(w, frame);
+        if (pixels) memcpy(weld_view_pix[slot], pixels, VW * VH);
+        else weld_compose_gba(weld_view_pix[slot], w, frame);
+    }
+#else
     compose(weld_view_pix[slot], VW, VH, w, frame, 0);
+#endif
     weld_view_key[slot] = key;
     weld_view_used[slot] = weld_view_clock;
     weld_view_img[slot].w = VW;

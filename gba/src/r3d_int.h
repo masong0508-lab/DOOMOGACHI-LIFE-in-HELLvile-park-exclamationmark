@@ -192,6 +192,13 @@ typedef struct ColState {
 int r3d_column_asm(ColState *s);
 void r3d_boundary_face(int y0, int y1, int tex, int light, ColState *s);
 /* sky background rows [y0, y1) of column c (r3d.iwram.c) */
+#ifdef R3D_STRIP_SKY
+/* Row 88 falls on the horizon. At height 80, 66 rows lie between the
+ * clamped top and bottom bands. The ROM stores them in column order. */
+#define R3D_SKY_ROWS 66
+extern const uint16_t *r3d_projected_sky;
+void r3d_copy_sky(uint16_t *dst, int rows, const uint16_t *src);
+#endif
 void r3d_draw_sky(uint16_t *p, int c, int y0, int y1);
 
 /* roof height (x 8 units) of each open roofed cell seen from the sky

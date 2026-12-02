@@ -16,12 +16,18 @@
 #include "doomo/txt.h"      /* S3: the stashed story captions */
 
 static DoomoView3D hud_view;      /* camera of the last built view */
+#if defined(GBA_COMBAT_WEAPON_POSES)
+static int prepared_weapon = -1;
+#endif
 static int hud_t;
 static int obj_t;
 static DoomoImage face_img, bar_img;
 
 void combat_hud_reset(void)
 {
+#if defined(GBA_COMBAT_WEAPON_POSES)
+    prepared_weapon = -1;
+#endif
     hud_t = 0;
     obj_t = 150;
 }
@@ -464,9 +470,9 @@ static void muzzle_flash(int mx, int my, const DoomoWeapon *w)
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
-extern void gba_blit_weapon(int x, int y, const DoomoImage *img);
+extern void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only);
 
-static void draw_weapon_image(int x, int y, const DoomoImage *img)
+static void draw_weapon_image(int x, int y, const DoomoImage *img, int prepare_only)
 {
     /* Skip whole transparent rows of the weapon's 96x64 work image.
      * The two cached bounds cover the idle and firing images. */
@@ -487,7 +493,7 @@ static void draw_weapon_image(int x, int y, const DoomoImage *img)
     view = *img;
     view.pix += crop[slot].top * img->w;
     view.h = (uint16_t)(crop[slot].end - crop[slot].top);
-    gba_blit_weapon(x, y + crop[slot].top, &view);
+    gba_blit_weapon(x, y + crop[slot].top, &view, prepare_only);
 }
 #endif
 
@@ -543,7 +549,16 @@ static void weapon_view(void)
         draw_paw(x + gx - 22, y + gy + 8, 7, me);
     if (img) {
 #if defined(DOOMO_PLATFORM_GBA)
-        draw_weapon_image(x, y, img);
+#if defined(GBA_COMBAT_WEAPON_POSES)
+        if (prepared_weapon != doomo_player.weapon_slot) {
+            /* Build the shot pose and its row runs while the weapon is rising.
+             * A welded weapon uses exactly the same path as a starter here. */
+            const DoomoImage *firing = frame == 1 ? img : weld_view_image(w, 1);
+            draw_weapon_image(x, y, firing, 1);
+            prepared_weapon = doomo_player.weapon_slot;
+        }
+#endif
+        draw_weapon_image(x, y, img, 0);
 #else
         plat_image(x, y, img, 1, 0, 0);
 #endif

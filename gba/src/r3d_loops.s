@@ -1260,3 +1260,38 @@ r3d_sprite_pair_loop:
     pop     {r4-r9}
     bx      lr
     .size   r3d_sprite_pair_loop, . - r3d_sprite_pair_loop
+
+#ifdef R3D_STRIP_SKY
+    .section .iwram_3d,"ax",%progbits
+    .arm
+    .align 2
+@ Copy paired sky pixels down a screen column. Align the source once,
+@ then fetch four rows together from sequential cartridge addresses.
+    .global r3d_copy_sky
+    .type r3d_copy_sky,%function
+r3d_copy_sky:
+    tst r2, #2
+    ldrneh r3,[r2],#2
+    strneh r3,[r0],#240
+    subne r1,r1,#1
+    cmp r1,#4
+    blo 2f
+1:  ldmia r2!,{r3,r12}
+    strh r3,[r0],#240
+    mov r3,r3,lsr #16
+    strh r3,[r0],#240
+    strh r12,[r0],#240
+    mov r12,r12,lsr #16
+    strh r12,[r0],#240
+    sub r1,r1,#4
+    cmp r1,#4
+    bhs 1b
+2:  cmp r1,#0
+    bxeq lr
+3:  ldrh r3,[r2],#2
+    strh r3,[r0],#240
+    subs r1,r1,#1
+    bne 3b
+    bx lr
+    .size r3d_copy_sky,.-r3d_copy_sky
+#endif

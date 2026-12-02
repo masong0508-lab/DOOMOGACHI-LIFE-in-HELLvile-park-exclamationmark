@@ -155,6 +155,11 @@ endif
 ifeq ($(filter -DDOOMO_HAS_TALK=1,$(DEFS)),)
 GBA_ASMS  := $(filter-out $(GBA)/src/talk_blob.s,$(GBA_ASMS))
 endif
+ifeq ($(filter game game-det mature,$(VARIANT)),)
+GBA_ASMS := $(filter-out $(GBA)/src/weapon_pose_blob.s,$(GBA_ASMS))
+else
+$(addprefix $(OBJ)/core/src/,weld_gfx.o weld_slice.o combat_hud.o): CORE_CFLAGS += -DGBA_COMBAT_WEAPON_POSES
+endif
 ET_SRCS   :=
 ifeq ($(ENGINE_TEST),1)
 ET_SRCS   := $(sort $(wildcard $(GBA)/enginetest/*.c))
@@ -178,6 +183,11 @@ CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 # gba objects first: the engine test's weak fallbacks (enginetest/) must win
 # over the core's weak stubs, and the core's strong definitions win over both.
 ALL_OBJS  := $(GBA_OBJS) $(CORE_OBJS)
+ifneq ($(filter game game-det mature,$(VARIANT)),)
+ALL_OBJS += $(OBJ)/gen/sky_strips.o
+$(OBJ)/gba/src/r3d_loops.o: ASFLAGS += -DR3D_STRIP_SKY
+$(OBJ)/gba/src/r3d.o $(OBJ)/gba/src/r3d.iwram.o: GBA_CFLAGS += -DR3D_STRIP_SKY
+endif
 ifeq ($(VARIANT),hoof)
 HOOF_SRCS := $(addprefix slice/,game.c park_view.c score.c studio.c slice.c slice_save.c gba_save.c) \
              $(addprefix prototype/,aging.c campaign.c control.c household.c life_ledger.c rehearsal.c \
@@ -293,6 +303,15 @@ $(OBJ)/gba/src/cookpose_blob.o: $(GBA)/src/cookpose_blob.s $(POSES)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_POSES_BIN="$(POSES)"' -c $< -o $@
 
+WEAPON_POSES := $(OBJ)/gen/weapon_poses.bin
+$(WEAPON_POSES): backdrops-runner
+	@mkdir -p $(dir $@)
+	@$(NATIVE_BUILD)/runner --quiet --bake-weapon-poses $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+$(OBJ)/gba/src/weapon_pose_blob.o: $(GBA)/src/weapon_pose_blob.s $(WEAPON_POSES)
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) '-DGBA_WEAPON_POSES_BIN="$(WEAPON_POSES)"' -c $< -o $@
+
 PUFFS := $(BUILD)/gen/puffs.bin
 $(PUFFS): backdrops-runner
 	@mkdir -p $(dir $@)
@@ -317,6 +336,16 @@ $(GEN_TABLES): $(GBA)/tools/mktables.py
 $(OBJ)/gen/gba_tables.o: $(GEN_TABLES)
 	@mkdir -p $(dir $@)
 	$(CC) $(GBA_CFLAGS) -mthumb -c $< -o $@
+
+# Use the compiled art sections so the strip table follows the palette,
+# animation frames and Bone art actually linked into this cartridge.
+$(OBJ)/gen/sky_strips.s: $(GBA)/tools/project_skies.py $(OBJ)/core/gen/art_data.o $(OBJ)/gba/src/r3d.o
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< $(OBJCOPY) $(word 2,$^) $(word 3,$^) $@.tmp
+	@mv $@.tmp $@
+
+$(OBJ)/gen/sky_strips.o: $(OBJ)/gen/sky_strips.s
+	$(CC) $(ASFLAGS) -c $< -o $@
 
 # ---- headless harness (host, libmgba) ------------------------------------------
 HARNESS := $(BUILD)/harness
@@ -874,8 +903,8 @@ capture-endgame: harness
 
 # --- Whole-game GBA 3D performance census. Legacy levels plus mapped
 # GBA-only pilot levels, both cameras and standalone free-play arena.
-# Targets are reported separately from the Bone maps' current FPS
-# regression floors. Each window also guards >=29 logic ticks/s.
+# Balanced walking gates 20 drawn FPS and 29 logic TPS. The Smooth
+# combat tour gates the same 20 drawn FPS with turns and sustained fire.
 GBA3D_CENSUS_LOG ?= $(BUILD)/gba3d_census.log
 .PHONY: test-3d-census
 test-3d-census: harness
@@ -887,3 +916,11 @@ test-3d-census: harness
 	@$(PYTHON) $(ROOT)/tools/gba3d_census.py $(GBA3D_CENSUS_LOG) --csv $(BUILD)/gba3d_census.csv --require-worklog
 	@grep '^harness: render tiers census ' $(GBA3D_CENSUS_LOG)
 	@grep '^harness: full-screen 3D floor ' $(GBA3D_CENSUS_LOG)
+
+.PHONY: test-3d-fighting
+test-3d-fighting: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt \
+	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/gba3d_fighting.log 2>&1 || { tail -n 30 $(BUILD)/gba3d_fighting.log; exit 1; }
+	@grep '^harness: fps fighting ' $(BUILD)/gba3d_fighting.log

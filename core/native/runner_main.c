@@ -140,6 +140,8 @@
 #include <time.h>
 #include <sys/stat.h>
 #include "native.h"
+#include "../src/story_ch12.h"
+#include <stddef.h>
 #include "plat_music_native.h"            /* music: --wav (musrender) */
 #include "doomo/story_vm.h"           /* S2: story_fingerprint */
 #include "../src/story_int.h"
@@ -1224,7 +1226,43 @@ static void usage(void)
             "              [--saves DIR] [--seed N] [--zoom N] [--gba-input] [--save-stream N]\n"
             "              [--assert-no-stubs] [--check-prompts] [--pad host|gba|ps1|dc] [--quiet]\n"
             "              [--verbose] [--wav FILE] [--budgets FILE] [--frame-hash FILE]\n"
-            "              [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE]\n");
+            "              [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE] [--bake-weapon-poses FILE]\n");
+}
+
+/* Write the actual first-person poses used by the opening armory and both story
+ * rewards. Quality, experience and flags do not change the weapon artwork. */
+static int write_weapon_poses(FILE *file, const DoomoWeapon *weapon)
+{
+    static const int frames[] = {0, 1, 3};
+    size_t i, parts = offsetof(DoomoWeapon, quality);
+    if (fwrite(weapon, 1, parts, file) != parts) return 0;
+    for (i = 0; i < sizeof(frames) / sizeof(frames[0]); i++) {
+        const DoomoImage *img = weld_view_image(weapon, frames[i]);
+        size_t pixels = (size_t)img->w * img->h;
+        if (fwrite(img->pix, 1, pixels, file) != pixels) return 0;
+    }
+    return 1;
+}
+
+static int bake_weapon_poses(const char *path)
+{
+    FILE *file = fopen(path, "wb");
+    int i, j, ok, starters;
+    if (!file) return 0;
+    memset(doomo_town.weapons, 0, sizeof(doomo_town.weapons));
+    ok = write_weapon_poses(file, combat_weapon());  /* unarmed fallback */
+    starters = combat_give_starter_weapons();
+    ch12_give_weapon(0);
+    ch12_give_weapon(1);
+    for (i = 0; i < DOOMO_MAX_WEAPONS && ok; i++) {
+        const DoomoWeapon *w = &doomo_town.weapons[i];
+        if (!(w->flags & WF_VALID)) continue;
+        for (j = 0; j < i; j++)
+            if (!memcmp(w, &doomo_town.weapons[j], offsetof(DoomoWeapon, quality))) break;
+        if (j == i) ok = write_weapon_poses(file, w);
+    }
+    if (fclose(file) != 0) ok = 0;
+    return ok && starters > 0;
 }
 
 static int bake_cutscene_puffs(const char *path)
@@ -1247,7 +1285,7 @@ static int bake_cutscene_puffs(const char *path)
 int main(int argc, char **argv)
 {
     NatOptions o;
-    const char *script = NULL, *bake = NULL, *bake_poses = NULL, *bake_puffs = NULL;
+    const char *script = NULL, *bake = NULL, *bake_poses = NULL, *bake_puffs = NULL, *bake_weapons = NULL;
     int frames = -1, assert_no_stubs = 0, check_prompts = 0, pad = -1, i;
     memset(&o, 0, sizeof(o));
     o.w = 240; o.h = 160; o.seed = 0x5EED1234u; o.save_dir = ".";
@@ -1293,6 +1331,7 @@ int main(int argc, char **argv)
         /* --- SP7: every backdrop at --w x --h, for the GBA ROM (stage_native.c) --- */
         else if (strcmp(a, "--bake-backdrops") == 0 && val) { bake = val; i++; }
         else if (strcmp(a, "--bake-poses") == 0 && val) { bake_poses = val; i++; }    /* S2-4c */
+        else if (strcmp(a, "--bake-weapon-poses") == 0 && val) { bake_weapons = val; i++; }
         else if (strcmp(a, "--bake-puffs") == 0 && val) { bake_puffs = val; i++; }
         else if (strcmp(a, "--help") == 0 || strcmp(a, "-h") == 0) { usage(); return 0; }
         else { fprintf(stderr, "runner: unknown option %s\n", a); usage(); return 1; }
@@ -1306,6 +1345,7 @@ int main(int argc, char **argv)
     nat_init(&o);
     doomo_init();
     if (pad >= 0) input_set_pad(pad);
+    if (bake_weapons) return bake_weapon_poses(bake_weapons) ? 0 : 1;
     if (bake_puffs) return bake_cutscene_puffs(bake_puffs) ? 0 : 1;
     if (bake) {
         int n = nat_bake_backdrops(bake);

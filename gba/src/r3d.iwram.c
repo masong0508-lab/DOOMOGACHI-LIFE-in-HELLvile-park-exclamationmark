@@ -109,9 +109,17 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1)
     }
     if (r < y1 && r < yb) {
         int n = (yb < y1 ? yb : y1) - r;
-        v = (88 << 16) - (r3f.hor - r) * dv;
-        if (v < 0) v = 0;
-        r3d_sky_loop(p, n, col, v, dv);
+#ifdef R3D_STRIP_SKY
+        if (r3d_projected_sky) {
+            int x = (int)(col - r3f.sky);
+            r3d_copy_sky(p, n, r3d_projected_sky + x * R3D_SKY_ROWS + (r - ya));
+        } else
+#endif
+        {
+            v = (88 << 16) - (r3f.hor - r) * dv;
+            if (v < 0) v = 0;
+            r3d_sky_loop(p, n, col, v, dv);
+        }
         p += n * LINE;
         r += n;
     }

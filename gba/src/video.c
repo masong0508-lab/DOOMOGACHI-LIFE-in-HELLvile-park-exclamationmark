@@ -560,7 +560,7 @@ static void shift_weapon(const WeaponRows *w, uint8_t *shifted)
     }
 }
 
-void gba_blit_weapon(int x, int y, const DoomoImage *img)
+void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only)
 {
     static WeaponRows poses[2];
     static uint8_t shifted[WEAPON_SHIFT_BYTES] ALIGN4, next;
@@ -581,6 +581,7 @@ void gba_blit_weapon(int x, int y, const DoomoImage *img)
         index_weapon(w, img);
     }
     if (!w->valid) goto generic;
+    if (prepare_only) return;
     if ((x & 1) && w != shifted_pose) {
         if (w->shifted_size > sizeof shifted) goto generic;
         shift_weapon(w, shifted);
@@ -609,7 +610,7 @@ void gba_blit_weapon(int x, int y, const DoomoImage *img)
     }
     return;
 generic:
-    plat_image(x, y, img, 1, 0, 0);
+    if (!prepare_only) plat_image(x, y, img, 1, 0, 0);
 }
 
 /* 8bpp image, index 0 transparent, integer scale 1..4 */
