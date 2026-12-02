@@ -1,0 +1,478 @@
+=== g09-10 | Made in Abyss ep1 (2017) | The City of the Great Pit | conf=subtitles comp=1 | tags=dark fantasy, coming of age, cute-horror
+codes: avant=inciting_incident shape=single_story mid=location_change climax=fight_or_chase agency=helps end=quiet_image cpart=none dark=threat shift=music_change wrong=cold_open payoff=promise_kept_or_broken|line_returns music=op_withheld_or_moved
+timing: first=4.2 last=1315.5 lines=329 lpm=16.4 sil=38.7 scenes=15 gaps=[(395, 109)] | avant present=True len=395 | op=after_avant
+AVANT: A long cold open: Riko raids the shallow cave with a friend, claims the big hauls are hers, finds the first danger and a mysterious object, so the world, the rule of whistles and the main promise (something is down there) are in before the theme.
+A1: Riko and Nat go raiding for Relics near the edge, therefore their friendship, the whistle ranks and the pride of the girl are shown at work.
+A2: Riko ventures down alone and meets a huge creature, therefore she gets in danger on her own choice.
+A3: She falls and is saved by something, therefore the first mystery (the rescuer) arrives.
+A4: She finds a strange boy-shaped machine, therefore she wants to bring him home and show off.
+A5: The OP plays after she picks the object up, therefore the discovery is the title card.
+MID: Riko has smuggled the machine boy into the orphanage; the director scolds the group about lost equipment and whistles, therefore the discovery now has a secret to keep.
+B1: Riko hides the secret from the director and gets help from Nat, therefore the friendship is a tool for the plot.
+B2: They try to wake the machine with electricity, therefore comedy and mild violence (a shock) come from the same action.
+B3: The boy wakes with no memory and a body that can do odd things, therefore the strangeness of the machine becomes a lovable trait.
+B4: A threatening creature or situation forces the boy to use his arm, therefore he proves useful and Riko decides to keep him.
+B5: Riko shows him the city of Orth and the Abyss in the middle, therefore the viewer receives a wide shot of the world.
+CLIMAX: The boy shows his extending arm and his strength to protect Riko; Riko says they are a pair.
+ENDING: A wide reveal of the town and the huge hole, with narration about the pull of the Abyss.
+C-PART: None
+HOOK: The Abyss, and a boy who says he came from its depths.
+WANT: To go down into the Abyss like her missing mother and become a famous explorer. | SHOWN: She goes below the safe depth on her own to find Relics and demands the top haul.
+EXPO: Shown with objects: coloured whistles, a vertical rank system and the director's scolding. Nat explains a few things while they work, and the director lists rules in a briefing, but the facts come as arguments, not as a lecture.
+COMEDY: Nat's complaints; the electric shock awakening; the secret under the bed
+DARK: the huge creature near the edge; a body hurt on screen; the endless hole
+SHIFT: Tone is tied to depth: bright cartoon bickering on the surface and a hush when the shot goes down, with no joke after a dangerous moment.
+S/P: Riko says her haul must be the best of all the whistles. -> Her best find is a living boy, which she cannot show.
+S/P: Nat is worried that the area is oddly quiet. -> The creature appears out of place.
+S/P: Riko says only those with experience may go lower. -> She goes lower anyway and brings back what changes her life.
+SOUND: The OP lands after about 6:35 of story, so the show spends a full 6 minutes before the title. The ending song carries no subtitles; the story's last lines are narration.
+BORROW: Give the cold open a full mini-story (want, risk, find) and place the title only after the discovery.
+BORROW: Teach the rank system with objects (coloured whistles) and a scolding, not a monologue.
+BORROW: Close the pilot on a wide establishing shot with a few lines of narration that restate the dare.
+
+=== h05-01 | Haibane Renmei ep1 (2002) | Cocoon / Dream of Falling from the Sky / Old Home | conf=subtitles comp=1 | tags=slice of life, melancholy, religious allegory
+codes: avant=none shape=single_story mid=reveal climax=quiet_gesture agency=watches end=quiet_image cpart=none dark=hint shift=calm_reaction wrong=first_third payoff=line_returns|promise_kept_or_broken music=op_withheld_or_moved
+timing: first=3.4 last=1373.7 lines=288 lpm=12.6 sil=35.7 scenes=10 gaps=[] | avant present=False len=None | op=at_start
+AVANT: No cold open. The first 100 s is a credit sequence laid over the heroine's own falling-dream narration, so the opening doubles as the first story image.
+A1: The credits run over a girl falling through a soft sky and saying she is not afraid, so we start inside her dream before we know any rules.
+A2: Older girls with halos and small wings argue about whether to wait by a huge cocoon in a junk-filled room, therefore we meet the cast as bickering caretakers, not as lecturers.
+A3: The cocoon hatches while the girls half-shout and half-joke, so the arrival is staged as a noisy small event, not a miracle.
+A4: The newcomer sleeps a day, wakes in a room that smells of nuts, and is asked about her dream, therefore the naming rule is taught by an everyday question.
+A5: The group gives her a name from the dream (falling) and sets a halo on her head, so the rule (name equals dream, no past memory) is complete by about minute 13.
+MID: After the naming ceremony and the first small laugh, the senior girl Reki is left alone with the newcomer and says outright that nobody remembers who they were and that they may not leave the town; the tone turns from warm to quiet and the wing pain begins.
+B1: Reki explains the world's limits to the newcomer in a calm, flat voice, therefore the lesson lands as a worry, not as a joke.
+B2: Wings begin to grow out of the newcomer's back overnight, so she is hot, scared and pushing for answers she cannot get.
+B3: Reki stays up beside her, biting-cloth and fever care, therefore the bond between the two leads is built by one night of looking after.
+B4: Reki is revealed to have been cleaning the newcomer's wing feathers for hours, so a small physical act shows her character better than any speech.
+B5: The newcomer asks why anyone would want to forget, so the episode ends on the question that the whole series will chase.
+CLIMAX: The wing-growing night: fever, fear, and Reki holding on, ending in the newcomer's wings coming through and being called real.
+ENDING: Reki's quiet care and the heroine's thanks; the closing song comes in on a question about why we forget.
+C-PART: None
+HOOK: The newcomer has a name and wings but nothing else; the next step is seeing the town and its rules by daylight.
+WANT: To understand where she is and not to be alone with it. | SHOWN: She keeps asking short questions of whoever is in the room and flinches when the answer is that nobody knows.
+EXPO: Rules come out as the answers to questions asked in a sickroom: a senior girl names the dream-and-name custom while the group interrupts each other, then the limits (no leaving town, no past) are said once, plainly, in a quiet scene with one speaker.
+COMEDY: overlapping chatter and bickering among the older girls; a joke that the watch for the cocoon is a pointless lottery; teasing about a curious gaggle of kids calling the cocoon a monster
+DARK: the heroine's cold-hearted fear stated against soft imagery; the flat statement that nobody knows why they are here; a fever night where pain is shown, not softened
+SHIFT: The warm group scene ends with the group leaving, then one calm speaker is left alone with the heroine and the ambient noise drops; the dark idea is said in the quiet that follows the last laugh.
+S/P: The heroine's falling dream is told over the credits. -> It becomes her name when the group asks about dreams in the naming scene.
+S/P: Reki is warned of as grouchy and a smoker, and lets others fuss. -> She is the one who stays all night and cleans the wing feathers.
+S/P: The older girl says wings will grow in a few days and it will hurt. -> The wings come in that same night, which turns the warning into a scene.
+SOUND: No song in the story; the credits are the heroine's whispered dream narration over soft ambience. The closing song starts on a quiet beat after the thank-you. (From subtitles and general knowledge: gentle score, few music cues, long quiet pauses.)
+BORROW: Let the credits sequence carry the heroine's first-person dream so the opening costs no extra time and sets the emotional key.
+BORROW: Teach the one big rule through a single plain question asked at a bedside, then keep the rest of the lesson for the quiet scene after the laughter stops.
+BORROW: Show a bond with a physical chore done in secret (cleaning someone's feathers all night), not with a speech.
+
+=== h05-02 | Haibane Renmei ep2 (2002) | Town and Wall / Toga / Haibane Renmei | conf=subtitles comp=1 | tags=slice of life, melancholy, world-building tour
+codes: avant=none shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=quiet_image cpart=none dark=hint shift=calm_reaction|gag_undercuts_dark wrong=middle payoff=object_returns music=none_noted
+timing: first=72.9 last=1374.0 lines=328 lpm=15.2 sil=48.0 scenes=9 gaps=[] | avant present=False len=None | op=at_start
+AVANT: No cold open; a short recap-like title block runs about 70 s before dialogue starts.
+A1: The heroine wakes with sore wings and a first fear of leaving the room, therefore the episode begins small and physical.
+A2: A neighbor brings her a work-dress to try on, so we meet the housemates as a morning household.
+A3: She learns that the old boarding house has many empty rooms and that humans only let the Haibane live here, so the social rule is told while she picks a room.
+A4: The group goes to a shop where she signs a notebook and is given a name tag, therefore the guild (the Haibane Renmei) is introduced as paperwork and a free gift.
+A5: Reki leads her to a place where the wall of the town can be seen, so the walk itself becomes the lesson.
+MID: The heroine sees the Toga, the traders who may pass the town wall, and learns town people may not speak with them: the cute town tour pivots to a first look at a hard boundary.
+B1: Reki explains the Toga and the wall in terse sentences while the heroine just watches the signs the keepers make with their hands, therefore the rule is shown through gesture, not talk.
+B2: Back at the house, a younger girl jokes about her scavenging, and a library-obsessed housemate reveals she has read every book without finding an answer, so the mystery is passed as a gag, then a worry.
+B3: The heroine is formally welcomed as a Haibane, and learns they knew her name only because she signed it at the shop, therefore a small spooky moment is turned into a joke.
+B4: After dinner she finds she cannot eat and is made to lie down, so the day's overload becomes physical.
+CLIMAX: The formal acceptance scene and the revelation that the name tag was just from her signature, followed by the heroine collapsing from too much feeling.
+ENDING: Reki and the heroine in the quiet room; tea is made and she is told to lie down; the ending song starts.
+C-PART: None
+HOOK: She has a place and a name tag but no work; the next day she will meet the one who sets her tasks.
+WANT: To find her place in the household and to understand the town. | SHOWN: She tags along, watches, and stares at the wall until someone explains it.
+EXPO: A guided walk: the older girl leads, the heroine only asks one or two questions, and each rule (the guild, the Toga, the wall) is attached to a place or object she can see (notebook, name tag, hand signs of the keepers).
+COMEDY: sibling-like teasing at the shop; the scavenger insult; a name that seems to be magic until it turns out to be the signature
+DARK: the wall and the silent keepers; the claim that humans only let them live here
+SHIFT: A funny shop scene is followed by a long walk in near silence to the wall, so the change is made by cutting the dialogue density and widening the shot.
+S/P: The heroine signs the notebook at the clothes shop with a feather. -> The name tag later seems like magic, and the reveal is that the signature did it.
+S/P: A housemate says she has read every library book and found nothing. -> The wall and the Toga make clear why she is searching.
+S/P: Reki says the heroine will be like her. -> The final scene shows the same over-sensitivity in Rakka.
+SOUND: Quiet score; the wall scene relies on silence; the keepers communicate by hand signs, so there is no voice from them (the subtitles show the heroine's guide stating this).
+BORROW: Turn each rule into an object or place the heroine can see (notebook, tag, wall) so the explanation never leaves the scene.
+BORROW: Cut dialogue density sharply for the boundary scene: the most serious rule is delivered in the quietest minute.
+BORROW: Pay off a spooky beat with a mundane reason (the name came from her own signature) to keep wonder and comedy in the same joke.
+
+=== g12-07 | Girls' Last Tour ep1 (2017) | Starry Sky / War (first segment untitled in the subtitles) | conf=subtitles comp=1 | tags=slice of life, iyashikei, dark comedy, two-hander
+codes: avant=mood_or_scenery shape=two_or_three_segments mid=segment_break climax=gag_topper agency=na end=gag_button cpart=none dark=hint shift=calm_reaction|gag_undercuts_dark wrong=middle payoff=line_returns|object_returns music=none_noted
+timing: first=162 last=1333 lines=181 lpm=9.8 sil=58 scenes=6 gaps=[(92, 71), (673, 63)] | avant present=True len=86 | op=after_avant
+AVANT: No dialogue for the first 86 s, after which the series title card appears; the cold open is wordless, which sets a sound-led, empty world before the opening song. Picture content not verified.
+A1: The girls are lost in a pitch-dark cavern and low on food, therefore Chi forbids lighting the lantern and Yuu fills the dark with talk.
+A2: They bicker about whose idea it was to go underground, therefore the audience learns the two voices and the mood before anything happens.
+A3: Both fall asleep hungry and dream of soup, therefore their hunger is the real drive of the plot.
+A4: A faint breeze wakes them, therefore they follow the wind at each fork until a light shows.
+A5: They come out into a night that looks blinding after the cave, therefore they spend their last can of soup in celebration.
+MID: A segment title card, Starry Sky, comes after a long stretch with no speech; a quiet wordless view of the night sky resets the tone, then a second title card for War starts a new place.
+B1: In a huge field of old weapons Yuu shoots at targets while Chi refuses to carry a gun, therefore the talk turns to why they need weapons at all.
+B2: They look for food among machine guns, shells and a tank and joke about eating the tank, therefore they find a plane and talk about people who made it.
+B3: They ask what war is and reason that it starts when there is food for two and three people, therefore the idea of war is stated in terms of hunger.
+B4: They collect explosives as useful tools and find ration packs, therefore Chi's practical side and Yuu's wish to fly (a ramp ride) show up in one stretch.
+B5: They split a chocolate ration, then fight over the last piece, therefore the idea of war is acted out in miniature.
+CLIMAX: The fight over the last ration, with Yuu taking the last piece and Chi punishing her.
+ENDING: Both eat snow while Yuu says how bad war is, and Chi answers her at once with a dry remark.
+C-PART: None
+HOOK: None
+WANT: To find food and fuel, and to keep going up toward the higher levels of the ruined city. | SHOWN: They count the last can, ration the lantern, check every wreck for food, and fight over the final ration pack.
+EXPO: The girls do not know what weapons, planes, war or chocolate are. One half-guesses, the other asks a naive question, and the audience learns the past from their guesses (people long ago, food for two, three people). Nothing is stated by a narrator.
+COMEDY: deadpan bickering; Yuu repeating one line in different tones to fill the dark; literal-minded jokes (taste the tank); tiny quarrels over food
+DARK: a weapon graveyard; casual talk of burning to death in the sunrise; war as lost food fights; the silence of an empty world
+SHIFT: A heavy idea is said in the same plain voice as a joke and cut by a flat reply (a short shut-up). The theme then returns as a food quarrel so that the sad idea is carried by a funny scene.
+S/P: They eat the last can of soup. -> They find a ration pack, which becomes the thing they fight over.
+S/P: Chi says war starts when there is not enough food for everyone. -> The fight over the last ration shows the idea in small.
+S/P: Chi says she needs no weapon, and Yuu carries one. -> When Yuu takes the last piece, Chi says she should have carried one too.
+S/P: Yuu says she wants to fly at the plane. -> A ramp ride a few minutes later makes her shout that they flew.
+SOUND: The subtitles show long no-speech stretches (58 s and 63 s) that must be carried by ambient sound and the vehicle; the sources do not describe them. The first title card sits after a wordless opening.
+BORROW: Open on a long wordless stretch so that a later line of dialogue lands harder.
+BORROW: Use a segment title card after silence to reset the tone.
+BORROW: Let a theme (war) be defined by two ignorant characters, then act it out as a food quarrel.
+
+=== h07-10 | Kaiba ep1 (2008) | The Name Is Warp | conf=subtitles comp=1 | tags=surreal, adventure, dystopia, dark fantasy
+codes: avant=mystery_image shape=single_story mid=reveal climax=fight_or_chase agency=watches end=new_normal cpart=preview_only dark=death_or_gore shift=wrong_detail_in_cute_frame wrong=cold_open payoff=line_returns|object_returns music=op_withheld_or_moved
+timing: first=151.8 last=1439.9 lines=247 lpm=13.2 sil=34.6 scenes=12 gaps=[(260.2, 76.6), (1344.9, 90.0)] | avant present=True len=260 | op=after_avant
+AVANT: A wordless first 150 s (the lead wakes in an unknown place with no memory and a hole in his chest) and then the first spoken scenes, so the audience learns the world by being as lost as he is.
+A1: The lead wakes with a hole in his chest and no memory, therefore he walks into an unfamiliar room where a stranger addresses him as brother.
+A2: He is a body that other people are using, so each person he meets seems to know him as someone else.
+A3: A family scene shows siblings quarrelling over a food roll, therefore the lead sees that bodies are shared among relatives.
+A4: A grandfather boasts of an old adventure and a bureaucrat explains that the system must delete a few people.
+A5: The lead sees that unclaimed memory chips cannot be erased, so the audience learns the world runs on memory chips.
+MID: The opening song plays only after the lead has met several people (260 s to 337 s); the turn is at about 14:12, when someone explains that clouds separate the worlds and he must be hunted for his body.
+B1: A collector hunts him for his body, therefore the lead runs.
+B2: A local called Popo-san helps him and brings him to a Papillon Master who explains the danger.
+B3: The lead is given a new name, Warp, and told he will be carried as luggage.
+B4: A guard at the gate is tricked.
+B5: The lead escapes across a barrier.
+CLIMAX: Warp is carried through the gate while the collector closes in.
+ENDING: Warp saying his name to a man who threatens him, and refusing to be messed with.
+C-PART: Ending song from about 1345 s for about 90 s with a title card, then a short next-time card.
+HOOK: Next-time card names the next episode 'Stowaways'.
+WANT: to find out who he was and stay alive | SHOWN: He asks every stranger about the hole in his chest and runs from the first man who calls him prey.
+EXPO: The rule (memories live in chips, bodies are bought and sold) is taught by a bureaucrat's speech about deleting people and a family argument over whose body is whose, so each rule is a scene in a house or an office, not a lecture to the hero.
+COMEDY: family squabbles over a meat roll; a grandfather's boastful story; cartoon proportions
+DARK: bodies bought and sold; a hole through the lead's chest; a memory-erasing bureaucracy
+SHIFT: A bright, rounded drawing style is kept on throughout, so dark facts arrive in the same cheerful voice.
+S/P: The lead has a hole in his chest. -> It is noticed by strangers and later by the next episodes' friends.
+S/P: A bureaucrat says some people must be deleted. -> The lead is among the ones who cannot be deleted without his chip.
+S/P: A stranger names him Warp. -> He uses the name to refuse the collector at the end.
+SOUND: Dialogue is sparse in the first 150 s (first line at 152 s); the opening song begins at about 260 s and lasts 77 s; ending song about 90 s from 1345 s.
+BORROW: Open with 2.5 minutes of no dialogue and let the lead's confusion be the hook.
+BORROW: Place the title song after the first scene so the audience has a reason to care before the credits.
+BORROW: Teach the rule in family and office scenes.
+
+=== r04-01 | Chainsaw Man ep1 (2022) | Dog & Chainsaw | conf=subtitles comp=1 | tags=action, splatter comedy, shonen
+codes: avant=none shape=single_story mid=reversal climax=fight_or_chase agency=acts end=new_normal cpart=none dark=death_or_gore shift=dark_undercuts_gag|calm_reaction wrong=first_third payoff=line_returns|running_gag_tops music=op_withheld_or_moved
+timing: first=53.1 last=1433.6 lines=181 lpm=8.5 sil=46.6 scenes=38 gaps=[(127, 105)] | avant present=False len=None | op=none
+AVANT: No cold open and no opening song in this episode: the first line is at 53 s and the first image is Denji's grinding daily routine. The ending song carries the episode out instead.
+A1: Denji recites his organ sales and the debt he still owes, therefore the audience learns his situation as a running money gag instead of a lecture.
+A2: He and Pochita kill a devil in a long wordless fight (a 105 s dialogue gap), therefore their teamwork is shown before it is explained.
+A3: The yakuza boss pays him far less than the carcass is worth and cuts it down with fees, therefore Denji stays trapped and the boss looks both petty and cruel.
+A4: A short flashback shows how Denji and Pochita first made a deal over blood, therefore the bond is set up before it is threatened.
+A5: In the shed Denji says his smallest dream out loud (jam on bread, a girl, falling asleep hugging), therefore we know exactly what he wants.
+MID: The boss's men give him a one-day deadline and a debt he cannot meet, then take him to a warehouse for a last job; the 'job' is a trap, so the dream scene turns into a countdown.
+B1: The boss reveals the gang made a deal with the Zombie Devil, therefore Denji is the sacrifice, not the worker.
+B2: Denji is cut up and left for dead, therefore Pochita (the one thing he loves) is the only thing left to act.
+B3: Denji asks Pochita to take his body and live; Pochita instead offers to be his heart if Denji shows him his dream, therefore the sad goodbye flips into a rebirth.
+B4: Denji pulls the cord on his chest and becomes the chainsaw hybrid, therefore the victim becomes the monster for the first time.
+B5: He slaughters the zombies, enjoying it, and says out loud that once they are dead his debt is gone, therefore the violence is tied to his one concrete want.
+CLIMAX: Chainsaw-form Denji kills the Zombie Devil and the whole yakuza horde, in a messy, fast, close-up fight.
+ENDING: Makima, a government devil hunter, finds him, hugs him when he asks so he turns back to human, and offers to keep him and feed him; he asks what breakfast would be and the answer (bread, butter, jam) matches his dream. Cut to the ending song.
+C-PART: None
+HOOK: Denji has a new owner and a new job; the woman who offers him the dream breakfast is also the one who can kill him.
+WANT: A completely ordinary life: toast with jam, a girlfriend, a bed to sleep in. | SHOWN: He says it aloud to a dog in a shed: he will put jam on bread, share it with Pochita, and fall asleep hugging a girl; later he asks Makima what breakfast would be.
+EXPO: No sit-down lecture. The market for devil carcasses is taught by Denji doing sums with the payout; devil hunting rules by the boss's greed; the deal-with-a-devil rule is taught by the villain boasting while the hero is held down; the hybrid transformation is taught by one action (pulling a cord on his chest).
+COMEDY: debt arithmetic as a deadpan list; paid to eat a cigarette like a dog; small-scale dream (jam) treated as a huge treasure; crude teen wants said sincerely
+DARK: selling organs; dismemberment played straight; zombie yakuza; a father's suicide mentioned in passing
+SHIFT: Comedy and sweetness are given plenty of room, then the same sweet dream is the thing the villain mocks, so the mood turns on one line, not on a cut.
+S/P: Denji tells Pochita his dream (jam on bread, a girl). -> Makima's breakfast offer in the last scene uses the same foods and he says yes.
+S/P: Pochita asks to be shown his dream. -> Pochita becomes his heart on the condition that he lives the dream.
+S/P: The debt total is counted out loud again and again. -> After the massacre he says he owes nothing.
+S/P: Denji is treated as a dog by the yakuza. -> Makima treats him as a dog as well, which opens episode 2.
+SOUND: Per Wikipedia each episode has its own ending song and the shared opening song starts later; episode 1 has an ending song by Vaundy. The long wordless fight and the quiet flashbacks sit in the dialogue gaps of the subtitle file.
+BORROW: Let a hero's debt or lack be a running gag in the first minute so the world rule needs no lecture.
+BORROW: Let the mid-episode trap reverse the meaning of the sweet scene just before it.
+BORROW: End on a callback to the hero's smallest stated want, delivered by the person who will become the next problem.
+
+=== g09-07 | Higurashi: When They Cry (2006) ep1 (2006) | The Spirited-Away-by-the-Demon Chapter, Part 1: Beginning | conf=subtitles comp=1 | tags=mystery, rural school comedy, murder mystery
+codes: avant=mood_or_scenery shape=single_story mid=location_change climax=reveal_or_twist agency=watches end=ominous_hint cpart=preview_only dark=hint shift=slow_dread_build|wrong_detail_in_cute_frame wrong=last_third payoff=object_returns|skill_or_rule_used music=none_noted
+timing: first=139.1 last=1301.7 lines=326 lpm=16.8 sil=15.7 scenes=7 gaps=[(66, 62), (1324, 70)] | avant present=True len=66 | op=after_avant
+AVANT: Only title and date cards (a month and year) and a stretch of quiet before the theme; no dialogue, so the audience is put in a place and time and nothing else.
+A1: Keiichi, the new boy, is met on the road to school by two cheerful girls, Rena and Mion, therefore the setting and the trio are given in a walk.
+A2: At school the class is shown as a small mixed-age group with two younger girls, Satoko and Rika, therefore the whole cast is placed in one room.
+A3: At lunch they spread a mat and eat in a yard with joking over who gets the best food, therefore the ordinary bliss is built on purpose.
+A4: After school Rena takes Keiichi to the junkyard to hunt cute things, therefore the first oddity (a girl who treasures garbage) is shown as funny.
+A5: Keiichi follows Rena's lead and finds a doll in the garbage, therefore the object (a Kenta doll) that is stuck becomes a thread for later.
+MID: Rena says she does not know much about the old events when Keiichi asks about the place, and he is pulled into a club meeting, therefore the cute junkyard visit is followed by a pivot to games.
+B1: Mion proposes making Keiichi a member of the club and they vote unanimously, therefore he is pulled into the group.
+B2: The club's game rules say only first place counts and the winner may order the loser, therefore the rules of a comic competition set up a stake.
+B3: Keiichi spots a scratched card and beats the others by reading the marks, therefore he proves he is smart and his friends are crooked, which is funny.
+B4: After the game Mion tells him about the dam construction site and a fight over it, therefore the village's past appears in a short backstory.
+B5: Later Keiichi is back at the junkyard, the doll is still stuck, and talk turns to a dam murder with a body part never found, therefore the real horror arrives in the last minutes.
+CLIMAX: Keiichi learns of the dam dismemberment case and that one arm was never found, and links it to the junkyard doll.
+ENDING: Keiichi realises there really was a murder and a missing limb, and the shot lingers on the doll in the junkyard.
+C-PART: A short next-episode preview after the ending song, with the narrator's question about believing in what you see.
+HOOK: A murder case tied to the junkyard, and the question of whether to believe what you see.
+WANT: To fit in and have a fun village life after a troubled past in the city. | SHOWN: He accepts the girls' invitations, joins the club game and plays to win.
+EXPO: No rule is taught. The village's secrets are introduced as a tourist guide would: a friend gives a short account of the dam and an old fight, with the viewer learning it as Keiichi does.
+COMEDY: Rena's fits over cute things; club game cheating; school-lunch competition
+DARK: a junkyard; the missing body part; an old dam murder; the narrator's cold voice
+SHIFT: Twenty minutes of friendly comedy are followed by a slow, quiet scene at the junkyard and a newspaper-style recounting that turns the earlier laughs backward.
+S/P: The club rule that only first place counts and cheating is allowed. -> Keiichi wins by catching the marked card, showing he can see through his friends.
+S/P: The Kenta doll stuck in the junkyard. -> It is the hook of the end: the place where a missing body part may be.
+S/P: Rena's calm smile when asked about the dam. -> In episode 2 she is the one who disappears on the festival night.
+SOUND: From reliable knowledge: constant cicada chorus in the day scenes, with sudden quiet at dark moments. The ending song starts at 1324 s per the subtitle clock; a preview follows at about 1396 s.
+BORROW: Spend the first two thirds of the pilot on friendship comedy so the late turn reads as a betrayal of the format.
+BORROW: Introduce a dark rule as a throwaway aside of a friend and let the cut to a quiet image do the work.
+BORROW: End on an object the audience has already laughed at (the doll), which now carries dread.
+
+=== g21-10 | Kyousougiga ep1 (2013) | A Family's Circumstances and its Background | conf=subtitles comp=1 | tags=family, comedy, mythic, action
+codes: avant=world_narration shape=single_story mid=location_change climax=choice_or_confession agency=na end=quiet_image cpart=epilogue dark=hint shift=none wrong=first_third payoff=promise_kept_or_broken music=op_withheld_or_moved
+timing: first=5.3 last=1539.3 lines=363 lpm=15.1 sil=40.1 scenes=15 gaps=[(1418.8, 93.1)] | avant present=True len=358 | op=after_avant
+AVANT: A long pre-title block of about 6 min with no opening song: a short poetic monologue and a gift scene (the teacher gives his student a weapon) for about 80 s, then a storybook narrator tells how a priest and a rabbit he drew became a family; the narration continues over the opening song.
+A1: A narrator tells of High Priest Myoue, who left the capital to paint in the mountains, so the story begins as a fable and not as a present-day plot.
+A2: A rabbit he drew falls in love with him, and a Buddha image lends her a body but warns that the love will bring calamity, so the happy family has a built-in cost.
+A3: The opening song plays under continuing narration, so the story does not stop while the title plays; the rabbit becomes human and a family of children grows (a human child and two made from drawings).
+A4: The capital's officials complain about the family and the chief priest orders them to deal with it, so the family decides to move into the Mirror Capital that Myoue made.
+MID: Around the break the family moves to a mirror-image Kyoto where nobody dies and broken things heal, and the narrator makes the paradise feel wrong, because nothing changes.
+B1: Koto reveals that the Buddha lent her the body only until her love for Myoue was complete, and that her visions of calamity are growing, so love becomes a countdown.
+B2: She and Myoue decide to leave the children and go together, so the parents leave and the children are left with the memory.
+B3: Jump to the present: the grown Yakushimaru, now the head monk with his siblings, skips meetings and leads a bored routine in the mirror city, so we see the cost of the farewell.
+B4: A storm and a light fall into the central shrine, and a girl called Koto and her brothers arrive from the other world looking for her guardian.
+CLIMAX: The parents' choice to leave their children together, followed by a light in the sky that suggests a return.
+ENDING: The visitor Koto, searching for her missing supervisor, asks where she is and is told she has come to the Capital Beyond the Looking-Glass.
+C-PART: About 20 s after the ending song: a short voice-over about visiting a new place and remembering old ones, followed by the next-time preview.
+HOOK: Next episode follows the younger sister who has just arrived (Koto's own past with her teacher).
+WANT: Past: keep her family together as long as she can. Present: Yakushimaru wants to be free of the role of priest; Koto the newcomer wants to find her supervisor. | SHOWN: The rabbit chooses to stay human and keeps drawing the children close; the newcomer ends the episode asking strangers where her guardian is.
+EXPO: A storybook narrator gives the history of the Mirror Capital and its rules (broken things restore, nobody dies or is born) as a told fable over drawn-style visuals, while the characters comment on the rule's oddness. The world is explained as a gift with a price.
+COMEDY: child-like squabbling among siblings; exaggerated reactions and one-liners; mock-grand narration
+DARK: a bargain that must end in loss; visions of calamity; a city where nothing ever changes
+SHIFT: A narrator's calm voice keeps the same storybook register for jokes and for a farewell, so a comic family scene and a parting scene sit in the same tone; the melancholy comes from the frame, not a music cue.
+S/P: The opening gift scene: a teacher gives his student a weapon and speaks wistfully of a lost summer. -> The newcomer's arrival at the end shows the student has come looking for the teacher who vanished.
+S/P: The Buddha lends the rabbit a body with a condition. -> The condition is why Koto and Myoue leave the children.
+S/P: The mirror city has no change. -> The light and storm in the present break the stasis.
+S/P: Koto the rabbit promises to return. -> A girl named Koto appears in the present with a rabbit's red eyes.
+SOUND: In the file the narration keeps running during the opening song (about 6:00 to 7:28), so the song works as a bed. An ending song starts at about 23:47. There is no spoken gap larger than 40 s.
+BORROW: Run the opening song under continuing narration, so the story keeps its momentum during the title.
+BORROW: Tell the world's rule as a fable with a price (a gift the heroine must give back), so a lore dump has an emotional clock.
+BORROW: Use a long fable flashback and then a very short present-day coda that shows the consequence.
+
+=== h07-04 | To Your Eternity ep1 (2021) | The Last One | conf=subtitles comp=1 | tags=drama, survival, tragedy, immortal
+codes: avant=world_narration shape=single_story mid=reveal climax=choice_or_confession agency=fails end=quiet_image cpart=preview_only dark=death_or_gore shift=slow_dread_build wrong=cold_open payoff=promise_kept_or_broken|line_returns music=op_withheld_or_moved
+timing: first=5.8 last=1493.4 lines=236 lpm=11.4 sil=43.1 scenes=9 gaps=[(869.2, 61.0), (1222.3, 86.2), (1377.0, 93.6)] | avant present=True len=283 | op=none
+AVANT: A narrator explains in simple present-tense sentences how an orb became a rock, a plant, and then a wolf, so the premise (an object that copies what dies near it) is taught before any human appears.
+A1: The orb copies a dead wolf and the narration says it died six times, therefore the audience sees this thing can come back.
+A2: The wolf form walks to a house where a boy lives alone with only memories of a pack, and he takes it for his missing wolf.
+A3: The boy talks to the wolf as if it were Joaan and tells of the five years since the others left for a paradise, therefore the audience learns what he wants.
+A4: He decides to leave the house and bring the wolf, therefore the journey starts with a promise of fruit.
+A5: The two walk north through snow and the boy's cheer holds until a storm and a cut make food short.
+MID: At about 16:00 the boy realises the wolf has never answered him and he has been talking to himself, so the cheerful trip becomes a funeral march (a title card falls at 4:43, at the end of the narrated avant).
+B1: The boy apologises and says he wants to go home, but the road is too long.
+B2: The wolf, who cannot speak, stays beside him and tries to feed him, therefore the thing learns what a hungry person looks like.
+B3: The boy gives up his place in the snow and asks to be remembered, and dies.
+B4: The wolf takes his shape and the camera shows no ceremony, only the form changing.
+B5: Later, in the boy's body, it walks on and says things the boy would have said.
+CLIMAX: The boy dying in the snow asks the thing to remember him.
+ENDING: The thing standing up in the boy's body to continue toward paradise.
+C-PART: Ending song from about 1377 s for about 93 s, then a 21 s next-episode preview (a girl named March in a forest).
+HOOK: Preview narration names a girl in a great forest whose dream of being a grown-up is about to come to an end.
+WANT: to reach the paradise where the others went, and to keep his companion alive | SHOWN: He talks to the wolf constantly, packs, marches and stubbornly refuses to turn back even after being hurt.
+EXPO: A calm narrator teaches the rule (the thing copies what it touches and returns after dying) in the first five minutes over plain visuals; the human parts then show the rule by action: it copies a wolf and then a boy.
+COMEDY: the boy's chatter and bossy small jokes to the wolf; a cheerful one-sided conversation
+DARK: a protagonist who is talking to a corpse or a copy; cold and hunger; a death shown without music or comment
+SHIFT: The tone moves by letting the boy's cheerful one-way chat continue unchanged while the facts around him get worse, then one line (he realises nobody is answering) breaks it.
+S/P: The boy mentions the others who left for paradise five years ago. -> His whole trip is an attempt to join them, and it ends before he arrives.
+S/P: The narrator says the thing died six times and grew quicker each time. -> Its first successful action as a wolf is to stay and care for the boy.
+S/P: The boy keeps asking Joaan to answer. -> When he finally sees the wolf cannot, the silence is what hurts most.
+SOUND: Opening song skipped: the episode shows a title card at 283 s and goes straight on. The ending song runs after the last line at 1377 s; the story spends long stretches (60 to 86 s) with no dialogue at 869 s and 1222 s, which are the death sequences.
+BORROW: Teach the premise in a calm narrated avant of under five minutes, then put the first human beat after the title card.
+BORROW: Use a one-sided cheerful conversation to carry 15 minutes, then break it with a single realisation.
+BORROW: Run long wordless stretches (60 to 90 s) for the most important deaths.
+
+=== h06-01 | Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) | Tonight, the Spirits Will Be Resurrected!! Amanojaku | conf=subtitles comp=1 | tags=school horror, yokai, family
+codes: avant=mood_or_scenery shape=single_story mid=escalation climax=ritual_or_cure agency=acts end=ominous_hint cpart=preview_only dark=threat shift=mask_slip wrong=cold_open payoff=skill_or_rule_used|object_returns music=none_noted
+timing: first=4.8 last=1415.1 lines=414 lpm=20.4 sil=21.6 scenes=11 gaps=[(41, 101), (1311, 91)] | avant present=True len=40 | op=after_avant
+AVANT: A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met.
+A1: Satsuki and her little brother arrive at a rural school with their father, and we learn their late mother and their grandmother both belong to this place, therefore the family has roots here the kids do not yet understand.
+A2: Hajime, a cocky local boy, bounces off Satsuki with a rude gag, therefore the new girl has a rival and a friend-to-be at once.
+A3: The brother's cat wanders into the old schoolhouse that is marked off limits, therefore Satsuki has to break the rule to get it back.
+A4: Inside they meet two local kids hunting a lost hat, therefore a small team forms and the old building turns into a parade of silly ghosts (a statue, a man-faced dog, a headless biker gang) that the kids mostly laugh off.
+MID: Around the middle the door of the old schoolhouse seals shut and the parade of harmless gags stops: one ghost, Amanojaku, now speaks to Satsuki and offers friendship because it has sniffed out her loneliness.
+B1: Satsuki refuses the offer, therefore the ghost turns on them and grows larger every time her little brother cries in fear.
+B2: The kids find a diary written by Satsuki's mother that lists the ghost's rule and a sleeping spell, therefore they have a plan.
+B3: Fire is needed for the spell but the fire will not catch, therefore they run to the science room to get a flame while the thing chases them.
+B4: They chant the sleeping spell together while Satsuki orders her brother to stop being afraid, therefore the ghost shrinks and falls asleep.
+CLIMAX: The kids chant the sleeping spell in unison with the fire lit while Satsuki forces her brother not to fear, and the ghost shrinks and goes under.
+ENDING: Outside, only twenty minutes have passed in the real world and the group is late for the school bell; the cat then speaks in the ghost's voice and swears revenge for two generations of grudges.
+C-PART: A short teaser for the next episode (a toilet in the old schoolhouse and a teacher who fell victim), after the ending song.
+HOOK: The ghost is not gone: it is now living inside the family cat, and the mountain behind the school is being developed, which will wake more of them.
+WANT: To keep her brother safe and not be alone in a new town. | SHOWN: She shields and scolds her brother, follows the cat into a forbidden building, and answers the ghost's friendship offer with a flat no.
+EXPO: The rule is never lectured. A friend who senses ghosts shrugs it off, the ghost visibly grows when the brother screams, and then the mother's diary is read aloud in the middle of the chase, so the rules (fear feeds it, a spell and fire put it to sleep) arrive as a how-to while running.
+COMEDY: pervy rival boy running gag; cowardly sidekick overreactions; absurd ghost names and parade of low-threat ghosts; sibling bickering
+DARK: locked door in a forbidden building; a ghost that targets loneliness; a fear-fed monster that grows; dead-mother backstory that stays unspoken
+SHIFT: Open with a procession of gag ghosts so the audience relaxes, then shut the door and let one ghost talk to the lead as a person; the comedy continues but now costs something.
+S/P: The little brother is a crybaby and Satsuki keeps scolding him to be brave. -> His fear makes the ghost grow, so her scolding becomes the winning move.
+S/P: The old schoolhouse is marked No Trespassing and the cat slips in. -> The cat becomes the ghost's new body at the end.
+S/P: The family's grandmother was the principal and the mother attended this school. -> The mother's ghost diary supplies the spell that saves them.
+S/P: A big camphor tree behind the school is mentioned as the ghost's old home. -> The mountain is being developed, which is the engine of the whole series.
+SOUND: Opening song lyrics run from about 0:48 to 2:15; the ending song with its English hook line is on screen at about 21:50 to 23:20 (from the subtitle file only). No audio gags are knowable from text.
+BORROW: Teach the rule by a document found mid-chase: a diary read aloud during the run so exposition costs no screen time.
+BORROW: Make the monster size a direct readout of the sidekick's fear, so a comic trait becomes the lever of the climax.
+BORROW: Put the whole comic ghost parade in the first half and let the door slam be the act break.
+
+=== h06-07 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep1 (1996) | A Terrifying New School Term! The Mysterious Demon Hand | conf=subtitles comp=1 | tags=shonen comedy-horror, exorcist teacher
+codes: avant=world_narration shape=single_story mid=reveal climax=fight_or_chase agency=acts end=new_normal cpart=preview_only dark=threat shift=music_change|mask_slip wrong=cold_open payoff=object_returns|promise_kept_or_broken music=none_noted
+timing: first=5.8 last=1367.0 lines=205 lpm=10.5 sil=31.2 scenes=25 gaps=[(38, 93), (1249, 97)] | avant present=True len=38 | op=after_avant
+AVANT: A voiced prologue that states the series premise: demons are hiding among people and one man will be the emissary of justice who protects us. It is a mission statement over ominous images.
+A1: A fifth-grade boy, Hiroshi, wins a place in a soccer team but is benched by the coach, therefore he is anxious about being left out.
+A2: Hiroshi hears that the new homeroom teacher has powers like a demon slayer and wears a glove for a reason, therefore the new teacher becomes a mystery.
+A3: Nube enters the class with a theatrical chant at a stuck door and a speech, therefore he is shown as a ritual-driven oddball.
+A4: He tries an exorcism on a classmate's problem with a chant and the children call him a fake, therefore the class distrusts him.
+MID: After the eyecatch the diagnosis arrives: Hiroshi's heart is the target of a demon that eats minds, and someone asks Nube to save him even though the boy is only good at football, so a joke teacher gets a real job.
+B1: Hiroshi hides his condition and refuses help, therefore he plays a match while the demon works on him.
+B2: Nube pursues him and says he will save him even at the cost of his life, therefore the boy's wall cracks a little.
+B3: The demon is confronted and Nube chants, therefore it fights back and Nube is hurt.
+B4: Nube reveals he has a demon sealed inside his left hand, therefore he unleashes it, the hand attacks and the demon is destroyed.
+CLIMAX: Nube unseals the demon hand, tells the demon the hand is a demon like it, and destroys it before it takes Hiroshi's mind.
+ENDING: Hiroshi and the class see that Nube is not a fake and Hiroshi goes back to the team; Nube gets a final comic line about a student looking cuter.
+C-PART: A teaser for the next episode (the toilet ghost Hanako) after the ending song.
+HOOK: Hanako of the toilet has appeared.
+WANT: To protect a student and win the class's trust. | SHOWN: He performs a ritual in front of the class, shrugs off insults, then chases the boy and promises to save him.
+EXPO: A voiced prologue states the rule first (demons hide among us), then two kids gossip about the teacher's powers, then the demon is described aloud by Nube in one speech, and finally the demon hand shows the price of exorcism; the lore comes in short, comic-chatty pieces and is always tied to an action.
+COMEDY: a teacher who flirts with every woman; a chant that is too long for a stuck door; kids' gossip about the teacher's glove; a fake-sounding exorcism that fails and embarrasses him
+DARK: a possession that eats a child's mind; the demon hand backstory (a sealed demon in his body); a sports field that turns hostile
+SHIFT: A silly entrance and a failed exorcism lower expectations, then a sudden serious scene about a child in danger changes the music and the teacher's face while the same comic character is kept.
+S/P: Kids ask why the teacher always wears a glove. -> The glove covers the demon hand, revealed in the climax.
+S/P: The class calls Nube a fake after his first exorcism. -> His last exorcism proves them wrong and wins them over.
+S/P: The coach benches Hiroshi. -> Saving him lets him return to the team.
+S/P: A prologue tells of an emissary of justice. -> Nube's sacrifice shows what that means.
+SOUND: From the subtitle: opening-song lyrics at about 0:53 to 1:52 and ending-song lyrics at about 21:07 to 22:11; there is a quiet space around 2:00 to 2:30. No more audio detail.
+BORROW: Put the premise in a 30-second voiced prologue, then let the opening song close it so the story proper starts clean.
+BORROW: Make the mentor look like a joke in the first act, then pay it off with one sincere sacrifice in the climax.
+BORROW: Hide the power in a visible prop (a glove) that the kids gossip about from minute one.
+
+=== h01-01 | Dropkick on My Devil! (Jashin-chan Dropkick) ep1 (2018) | Hot pot night (working title, official title not fetched) | conf=subtitles comp=1 | tags=supernatural, gag, slice of life, gross-out
+codes: avant=world_narration shape=single_story mid=escalation climax=fight_or_chase agency=fails end=gag_button cpart=preview_only dark=death_or_gore shift=gag_undercuts_dark|calm_reaction wrong=first_third payoff=object_returns|running_gag_tops music=none_noted
+timing: first=1.3 last=1434.3 lines=377 lpm=17.7 sil=20.3 scenes=7 gaps=[(37.0, 85.8), (1350.3, 67.8)] | avant present=True len=37 | op=after_avant
+AVANT: A flat narrator states the summoning rule (summoner becomes master, devil stays bound to the human world), then a doorstep delivery gag shows the heroine's dead calm; the rule and the tone are set before any song.
+A1: Yurine hosts a hot pot with a treat of beef and the devil's own stock, therefore the whole cast is gathered at one table and introduced by their eating habits.
+A2: Pekola the starving angel is invited, but Jashin-chan makes her eat only vegetables, therefore the others sneak her meat and Jashin loses the table.
+A3: Jashin-chan eats all the meat in revenge, therefore everyone turns on her and the first dropkick attempt is launched.
+A4: The attempt is shut down at once and the show jokes that this first episode is also the finale and the rest will be highlights, therefore the audience is told the formula is a loop of schemes that fail.
+MID: After the failed dropkick, Jashin-chan learns from the news that a crowbar is the favourite crime weapon, and Medusa buys one, so the episode turns from a table scene into a murder plot that is clearly doomed.
+B1: Jashin-chan narrates her perfect crime out loud while Yurine watches a movie, therefore Yurine hears every word and stops her; the internal monologue becomes the gag.
+B2: She upgrades to a chainsaw dropkick and is minced instead, with a censor blur and a fake commercial break, therefore the show breaks its own fourth wall to cover gore.
+B3: She regenerates in secret and plans a surprise attack hidden inside Yurine's birthday, armed with a horoscope lucky item (a stun gun), therefore Medusa and Minos are drafted as unwilling helpers.
+B4: Medusa swaps the gift for a harmless item and Yurine reads Jashin's plan, therefore the attack falls flat.
+CLIMAX: Jashin-chan lunges with the stun gun at the birthday surprise and Yurine, who shares the horoscope sign, turns the plan against her; she ends paralysed.
+ENDING: Everyone shares the birthday dinner while Jashin-chan lies helpless, is fed by Yurine, and a group photo is taken with her still scheming.
+C-PART: Short preview of the next episode (a snow-woman devil from hell), read by a narrator over cuts; no story.
+HOOK: A brutal ice devil arrives in the next episode.
+WANT: Kill Yurine so she can leave Earth and go home to Hell. | SHOWN: Each act is a new weapon and a new plan (dropkick, crowbar, chainsaw, stun gun) that she explains out loud and that fails in a visible, escalating pratfall.
+EXPO: The opening narrator states the summoning rule flat over a mundane doorstep scene; later the table does the rest: Pekola's angel status, the regenerating devil body and Medusa's money are shown in gags during dinner, never in a lecture.
+COMEDY: running schemes with a loop of failure; talking the evil plan aloud so the target hears it; meta jokes (season finale, commercial break, sound engineer); deadpan reaction cutaways; a friend who always sides with the winner
+DARK: murder-by-crowbar planning; chainsaw mincing hidden by a censor blur; regeneration used as a safety net so gore costs nothing
+SHIFT: The violence is declared absurd up front by regeneration and censor blur, so the show can go from dinner to gore and back to dinner inside one cut.
+S/P: Vegetables only for Jashin-chan at the hot pot -> She eats all the meat out of spite, which starts the fight
+S/P: Pekola the angel is shown to be a starving guest -> The group's soft spot for her is what turns the table against Jashin-chan
+S/P: Horoscope says a stun gun is her lucky item -> The stun gun is used against her
+S/P: Plan narrated aloud in her head -> Yurine answers the plan as if it were speech, twice
+SOUND: Subtitles show an on-screen sound-engineer joke and a fake commercial break; the OP lyric block starts at 37 s and the ED block near 22:30; the OP and ED lyrics are in the subtitle track, so song timing is solid, but cue-level audio detail is not known.
+BORROW: Open with a flat 30-second rule statement over an ordinary scene so the world rule is delivered before the song and the gag is the contrast.
+BORROW: Let a plan the character thinks quietly be heard by the target: one bit of staging turns a villain monologue into a recurring gag.
+BORROW: Put the gore behind an in-world cover (regeneration, censor bar, fake commercial) so violence stays a joke the viewer is told about first.
+
+=== g12-06 | Kemono Friends ep3 (2017) | Mountain | conf=subtitles comp=1 | tags=slice of life, cute, problem-solving, episodic quest
+codes: avant=inciting_incident shape=single_story mid=location_change climax=quiet_gesture agency=acts end=ominous_hint cpart=sting_or_reveal dark=hint shift=none wrong=none payoff=object_returns|running_gag_tops music=diegetic_song_or_tune|leitmotif_noted
+timing: first=9 last=1437 lines=326 lpm=15.8 sil=32 scenes=8 gaps=[(159, 92), (1276, 95)] | avant present=True len=159 | op=after_avant
+AVANT: Takes the finished bus to the mountain, leaves it at a steep foot, meets Crested Ibis singing alone, and ends with the ibis leaving and the girls bumping on. Introduces the guest friend before the song.
+A1: The bus cannot climb the mountain, therefore the girls look for another way up and find the road ends at a cliff.
+A2: Crested Ibis is singing alone and gets no audience, therefore Kaban praises her song and is carried up the mountain by her.
+A3: While flying, Boss's sound effects are mistaken for Kaban's voice, therefore the ibis blushes and Kaban keeps denying it.
+A4: Boss explains Sandstar and the changing weather of the park, therefore the world rule arrives while they fly.
+A5: Kaban gives the ibis a singing tip, therefore the ibis is thrilled and they arrive at the café.
+MID: Real zoo-keeper interview clips on ibis and alpaca mark the break, and the story re-opens at the Japari Café, a lonely shop that has never had a customer.
+B1: Alpaca welcomes them, but the café's lights go out because the bus battery is charging on the roof, therefore she apologises and the tea has to wait.
+B2: Kaban learns nobody finds the café, therefore she works out that it cannot be seen from the ground.
+B3: She has Alpaca pull grass so that a huge arrow is visible from the air, therefore the ibis flies up to check the shape.
+B4: Serval comes up for the tea and is the first customer, therefore Alpaca is thrilled and the ibis sings again, throat soothed by the new tea.
+B5: The battery is full, the bus is started, therefore the girls say goodbye and ride down.
+CLIMAX: The ibis flies up and sees the grass sign take shape from above.
+ENDING: Back with Otter and Jaguar, the bus rolls and the girls travel on, Kaban worried by something Serval saw on the way up.
+C-PART: After the ending song Raccoon and Fennec ask where the girls went and get pointed in their direction by Hippo, then a PPP preview with a mishearing gag.
+HOOK: Raccoon and Fennec are right behind the girls.
+WANT: To charge the bus battery and keep going toward the library. | SHOWN: She asks for a lift up, waits for the charge, and then fixes the café's problem so she can leave.
+EXPO: Boss talks while the ibis carries Kaban through the air: Sandstar and the temperature rules arrive as a flight commentary. The ibis tells her where Serval is from and what she saw. Interview clips add real animal facts at the midpoint.
+COMEDY: Boss makes noises that Kaban gets blamed for; the ibis keeps changing the subject to the Japari bun song; Serval arriving late and exhausted; the cafe that nobody visits
+DARK: the lonely Alpaca and the lonely ibis, both gently sad
+SHIFT: No scare; the shift is cute to melancholy to relief, by giving each guest a loneliness (no audience, no customers) that Kaban cures with one idea.
+S/P: The ibis sings alone and complains her throat hurts. -> Alpaca's throat tea lets her sing better and she becomes a regular.
+S/P: Boss's noises are taken for Kaban's voice. -> Kaban finally gets credit for the ibis's new song and the gag turns fond.
+S/P: Alpaca says nobody comes to the café. -> Kaban makes the grass sign, and Serval is the first customer.
+S/P: The bus battery is dead (last episode). -> The battery is charged on the café roof and the bus is on its way.
+SOUND: A sung motif of the ibis (searching for friends) recurs and is sung again with a better voice at the end; the throat gag pays off in sound. Other music is not established by the sources.
+BORROW: Give each guest character one loneliness, and let the heroine solve it with a visible action (the grass sign).
+BORROW: Pay off a gag in sound: a song that was bad at the start is sung well at the end.
+BORROW: Spend the two ends of the episode on the main thread (bus) and the middle on a self-contained guest story.
+
+=== r04-05 | Hell Girl ep2 (2005) | The Possessed Girl | conf=subtitles comp=1 | tags=horror, anthology, revenge drama, thriller
+codes: avant=none shape=single_story mid=reveal climax=ritual_or_cure agency=acts end=ominous_hint cpart=none dark=threat shift=wrong_detail_in_cute_frame wrong=first_third payoff=line_returns|object_returns music=leitmotif_noted
+timing: first=124.1 last=1381.2 lines=279 lpm=13.3 sil=51.4 scenes=25 gaps=[] | avant present=False len=None | op=at_start
+AVANT: No cold open: spoken title narration (20 s) then a full opening song with lyric lines in the subtitle file, then the story.
+A1: A stalker leaves messages that mix a children's rhyme with threats, therefore the girl, Ryoko, is frightened in her own home.
+A2: Her father shouts at the police, who say the suspect is a police officer from an influential family, therefore justice may be buried.
+A3: Ryoko sends the name to the site, therefore Ai Enma comes to her.
+A4: Ai gives the red-thread doll and tells her the price, therefore Ryoko must choose.
+A5: She does not choose yet, therefore the stalker keeps closing in.
+MID: A friendly investigator offers to help her family; the audience learns he is the stalker, which turns the safe adult into the danger.
+B1: The investigator wins the family's trust, therefore he has access to the house.
+B2: He kidnaps her and attacks her father, therefore the self-defense moment arrives.
+B3: Ryoko unties the thread, therefore Ai takes him to Hell.
+B4: In Hell he is asked if he will repent and blames Ryoko, therefore the punishment is justified.
+B5: The rhyme from the stalker's messages is turned against him in the final scene, therefore the motif closes.
+CLIMAX: The stalker is taken to Hell with the rhyme repeated; he is shown not to regret anything.
+ENDING: Ryoko is back among friends who are planning a haunted-building dare, and she is quietly aware of the mark she now carries.
+C-PART: None
+HOOK: Preview of the next client: a young man named Daisuke Iwashita who was used by a senior.
+WANT: To be safe and have the stalker caught. | SHOWN: She keeps her father close, ducks home after school, and types the stalker's name into the site.
+EXPO: Ai repeats the same ritual words, so the audience hears the rule a second time as a formula; the new information is the price after death described as wandering forever.
+COMEDY: none to speak of (a cute rhyme used as an ironic threat)
+DARK: stalker messages as a nursery rhyme; a corrupt police officer; a father hurt in front of the heroine; the hell trial
+SHIFT: A children's rhyme sung in a sing-song voice carries the threat, so the menace is cute and horrible at the same time.
+S/P: The stalker sends a nursery-rhyme message about a lost kitten. -> The rhyme is repeated at the moment he is sent to Hell.
+S/P: The police say the suspect has family influence. -> Only the supernatural court can punish him, so Hell Link is the only option.
+S/P: Ai gives Ryoko the doll with the thread. -> Pulling it is the climax.
+SOUND: Opening song lyric lines appear in the subtitle file from about 23 s; the ending song starts at about 1394 s. The rhyme works as a recurring audio motif.
+BORROW: Give the villain a signature children's rhyme and play it back at his punishment.
+BORROW: Make the trusted authority figure the hidden threat, revealed at the half.
+BORROW: Let the heroine delay the decision across the middle so the audience watches the danger come closer.
+
+=== r04-06 | Hell Girl ep3 (2005) | The Tarnished Mound | conf=subtitles comp=1 | tags=horror, anthology, sports drama, revenge drama
+codes: avant=none shape=single_story mid=reversal climax=ritual_or_cure agency=acts end=quiet_image cpart=none dark=death_or_gore shift=slow_dread_build wrong=first_third payoff=line_returns|visual_echo music=diegetic_song_or_tune|leitmotif_noted
+timing: first=120.7 last=1381.6 lines=318 lpm=15.1 sil=32.5 scenes=19 gaps=[] | avant present=False len=None | op=at_start
+AVANT: No cold open: spoken title narration then the opening song, then the story starts at about 2 minutes with a stadium crowd chanting the star pitcher's name.
+A1: A baseball team's star pitcher is cheered by pro scouts, therefore the team treats him as untouchable.
+A2: A younger player is hurt after being hit, and the others are told to say he fell, therefore a lie protects the team's tournament place.
+A3: The injured boy dies, therefore the lie is now a cover-up of a death.
+A4: The pitcher accuses Iwashita, who had walked the boy home, therefore the innocent one is framed.
+A5: Detectives question him with a coroner's report that does not match the story, therefore the town turns on Iwashita.
+MID: Iwashita finds the Hell Link site and sends the pitcher's name, but takes a day before he decides.
+B1: Ai appears and repeats the thread and price speech, therefore the rule is shown a third time as a ritual.
+B2: Iwashita gives the pitcher one chance to confess to the team, therefore the revenge is earned.
+B3: The pitcher laughs it off, therefore the thread is untied.
+B4: In Hell the pitcher is made to play a baseball game where each strike-out means death, therefore the punishment fits his sport.
+B5: He keeps denying guilt, therefore he is taken away.
+CLIMAX: The hell baseball game: the pitcher's own pitch is turned against him and his arm is lost.
+ENDING: A few weeks later a newspaper story and school gossip show Iwashita moving on and the town believing a lie that has become the official story, before the ending song.
+C-PART: None
+HOOK: Preview of the next client, a woman named Junko Kanno who trusted a veterinarian.
+WANT: To clear his name and see his friend avenged. | SHOWN: He pleads with the pitcher to confess to the team, and when refused takes the thread.
+EXPO: By episode 3 the ritual is a familiar fixed speech; the episode spends the time instead on the specific cost (the town's shame and Iwashita's departure).
+COMEDY: none
+DARK: a child dying; community cover-up; a nightmare ballgame as punishment; a chanting crowd turned into accusers
+SHIFT: The crowd chant of the pitcher's name returns as a horror chorus in the Hell scene, so the same sound moves from cheering to accusation.
+S/P: The crowd chants the pitcher's name in the opening scene. -> The chant returns as an accusing chorus in Hell.
+S/P: Pro scouts promise a huge contract. -> His arm is the thing that is lost.
+S/P: The team says a fall explains the injuries. -> The coroner's report disproves it and drives the frame.
+SOUND: The chant is the main audio motif; the ending song begins at about 1394 s (lyric lines in the subtitle file).
+BORROW: Reuse a crowd sound from act one as the horror chorus of the punishment.
+BORROW: Let the punishment mimic the offender's own craft (a game, a stage) so it feels earned.
+BORROW: End on the town's version of the story to show the cost is not only the hero's.
+

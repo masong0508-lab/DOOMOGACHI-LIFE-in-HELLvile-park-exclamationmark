@@ -1,0 +1,379 @@
+=== g09-01 | Puella Magi Madoka Magica ep1 (2011) | I Met Her in a Dream... or Something | conf=subtitles comp=1 | tags=dark fantasy, school, psychological horror
+codes: avant=mystery_image shape=single_story mid=reveal climax=fight_or_chase agency=watches end=cliffhanger cpart=preview_only dark=threat shift=slow_dread_build|hard_cut_silence wrong=cold_open payoff=promise_kept_or_broken|visual_echo music=insert_song_at_climax
+timing: first=90.1 last=1435.1 lines=297 lpm=14.2 sil=37.4 scenes=22 gaps=[(178, 90), (1437, 104)] | avant present=True len=178 | op=after_avant
+AVANT: A wordless-feeling dream: a wrecked city, a girl fighting alone, a white creature offering a deal, then Madoka wakes. It promises a dark story and plants the face of the girl who will show up at school, before any normal life is shown.
+A1: Madoka wakes from the dream into a sunny family breakfast, therefore the dread is covered by comedy and the family becomes what she stands to lose.
+A2: Her mother, a high-powered career woman, coaches a friend about love with the egg-frying lesson at school, therefore we get the show's tone of cute talk and a role model of competence.
+A3: A letter from a boy to a friend and gossip about a crush show the ordinary teen life, therefore the stakes of 'normal' are set up cheaply.
+A4: The new transfer student arrives and is the girl from the dream, but she looks at Madoka coldly, therefore the dream stops being a dream.
+A5: Homura asks the Nurse's Aide to take her to the nurse's office, and walks ahead without needing directions, therefore the audience sees she knows more than she should.
+MID: On the walk Homura asks Madoka whether she treasures her life and family, then warns that she must stay as she is or lose it all; she turns from cold to threatening-gentle and the cheerful comedy of the first half is now read as a thing at risk.
+B1: Homura then wows the whole class in gym and tests, therefore her mystery grows in an upbeat way while Madoka stays uneasy.
+B2: Friends joke that Madoka must have known her in a past life, therefore Madoka repeats the dream and no one explains it.
+B3: After school a voice calls for help in Madoka's head, therefore she and Sayaka go into a closed-off floor of the mall.
+B4: The mall turns into a shifting, hand-drawn maze with monsters, therefore the art itself flips from cute realism to collage horror.
+B5: Homura appears and tries to take the white creature, therefore Madoka protects it and an older girl, Mami, rescues all of them.
+CLIMAX: Mami transforms and destroys the maze's familiars in a stylish fight, rescuing Madoka and Sayaka; the creature, Kyubey, is revealed to have called Madoka and to be asking something of her.
+ENDING: Kyubey offers to grant any wish if Madoka makes a contract with him.
+C-PART: Next-episode title card over the end of the ending song.
+HOOK: A girl has been offered a wish and it is not said what it costs.
+WANT: To feel useful and normal; she has no strong ambition and wants to keep her happy home. | SHOWN: She wakes up to a full family breakfast, helps with her mother's life lessons, and drops everything to follow the voice asking her for help.
+EXPO: The rule is not taught at all in this episode. Strangeness is shown (a labyrinth, a floor that closes, a witch) and only the first sentence of the deal (a wish for a contract) is given by a character; the talky explanation waits for episode 2.
+COMEDY: family breakfast banter and a love-advice gag from the mother; teen gossip about letters and ribbons; Madoka's panicky reactions
+DARK: the dream avant with a ruined city; Homura's cold stare and warning; the collage maze; creatures that appear in a shopping mall
+SHIFT: Fully sunlit domestic comedy for the first half, then a quiet, threatening walk in an empty school corridor, then a hard cut into the maze where the art style itself changes.
+S/P: The dream avant: a girl fights alone and a creature offers a contract. -> The creature turns up in the mall and repeats the offer at the end.
+S/P: Homura's strange behaviour toward Madoka (knows the way, warns her). -> Homura appears in the maze to stop the creature, showing she knew in advance.
+S/P: Madoka's mother lectures that a woman who never compromises about small things will do well. -> Madoka later compares herself with the older girl Mami's confident fighting, so the 'cool adult woman' ideal pays off.
+SOUND: Dream opens quietly; the OP is placed right after the dream so the theme song lands as the exhale. Insert track appears at the fight (per sub clock: the lyric track has short song fragments at around 614 s and 1056 s).
+BORROW: Open with a dream avant that is a promise, not a plot: a few striking images with the stakes spoken once, then cut to a bright day so the audience carries the dread.
+BORROW: Introduce the odd character by having her act as if she already knows the world (walks the corridor without directions), which tells the viewer there is a hidden rule without an explanation.
+BORROW: Flip the art style at the entry to the monster space so the shift from cute to horror is visible without any dialogue.
+
+=== g10-01 | Zombie Land Saga ep1 (2018) | Good Morning SAGA | conf=subtitles comp=1 | tags=horror-comedy, zombie, regional
+codes: avant=inciting_incident shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=gag_button cpart=none dark=death_or_gore shift=gag_undercuts_dark wrong=cold_open payoff=visual_echo music=diegetic_song_or_tune
+timing: first=8.9 last=1419.0 lines=255 lpm=14.7 sil=45.8 scenes=29 gaps=[(74.2, 214.5), (1197.0, 60.3), (1309.2, 97.8)] | avant present=True len=None | op=after_avant
+AVANT: Quiet, dialogue-free-ish opening: Sakura's narration of her klutzy dream of being an idol, a first hint of her tragic accident; the long wordless stretch (about 3.5 min with no lines) holds the crash and the song/credit material, so the audience feels the loss before any gag.
+A1: Sakura, an idol hopeful, is run down in a sudden accident, therefore the show opens by killing its lead.
+A2: She wakes in a ruined mansion with no memory of the years between, therefore the audience learns the world at the same speed she does.
+A3: A masked producer, Tatsumi, tells her she is Zombie 1 and must work with a team to save Saga prefecture, but she wants to know why she was revived.
+A4: She tries to flee and fails (a body-horror pratfall), therefore her dead state is shown by action, not by speech.
+MID: The five other zombies are introduced as a row of 'legends' on caption cards, but they are all still asleep, so the reveal of the team lands as a joke on top of a mystery.
+B1: Sakura is the only one awake, so she tries to rouse them, but nothing happens.
+B2: Tatsumi pushes the plan and pays no attention to her doubts, therefore she gets a role in a bigger scheme she did not choose.
+B3: Music is cued, so the sleeping zombies start moving in a broken-necked shuffle, which is both funny and creepy.
+B4: Sakura panics at the sight, therefore the horror and the comedy land in the same shot.
+CLIMAX: The whole row of dead girls wakes up at once to the music, and Sakura has to face the fact that these are her new bandmates.
+ENDING: Everyone is awake and Sakura hopes out loud that they can all get along: a last cute-awkward line over a group of zombies.
+C-PART: None
+HOOK: Preview card for episode 2 promises dance lessons: the team has to be trained into an idol group.
+WANT: To understand what happened to her and to get back to a normal life | SHOWN: She keeps asking 'why' and runs for the exit at the first chance, while a flat voiced-over klutz persona shows her habit of failing.
+EXPO: The mansion boss Tatsumi explains the rule in a rapid pitch (save Saga with an idol group) while Sakura reacts with questions; each 'legend' is presented by a caption card instead of a speech, so the cast is taught as a gag.
+COMEDY: caption cards that glorify the girls as 'legends'; body-horror slapstick (head falls, broken-neck dance); Tatsumi's overblown speech against Sakura's flat reaction
+DARK: the opening death of the lead; a mansion of dormant corpses; a long wordless stretch
+SHIFT: The dark beat is played straight, then the next cut puts the same horror into a goofy pose, so the viewer is allowed to laugh at what was just scary.
+S/P: Sakura says she is a klutz in the first lines -> Her clumsy escape attempt proves it and sets her as the human center of the group
+S/P: Five 'legend' caption cards -> The same legends rise together as one team at the end
+S/P: The other zombies are not awake -> They wake as a group when the music starts
+SOUND: Subtitles show the longest wordless stretch of the three episodes (about 214 s with no dialogue, from about 1:14) and another wordless stretch of 60 s near 20:00; a music cue ('Music, come on!') triggers the zombie wake-up, so music is used as a plot switch. Title card comes at the end, just before the ending song.
+BORROW: Hold a long wordless stretch after a short first line of narration so the dark fact (a death) is felt before the show starts joking.
+BORROW: Introduce a cast of six with caption cards that parody a TV introduction, so the ensemble is taught without a scene of talk.
+BORROW: Make a music cue the trigger for the group wake-up so the audio is a plot event, not a background.
+
+=== g11-07 | Wonder Egg Priority ep1 (2021) | The Domain of Children | conf=subtitles comp=1 | tags=drama, coming-of-age
+codes: avant=inciting_incident shape=single_story mid=reveal climax=fight_or_chase agency=acts end=ominous_hint cpart=sting_or_reveal dark=threat shift=wrong_detail_in_cute_frame wrong=first_third payoff=line_returns|promise_kept_or_broken music=diegetic_song_or_tune|op_withheld_or_moved
+timing: first=61.5 last=1354 lines=265 lpm=12.3 sil=47 scenes=14 gaps=[] | avant present=True len=129 | op=none
+AVANT: A night-time encounter: a stranger at a gacha machine offers the lead a free capsule that holds what she wants, and a title card lands at about 129 s; no OP song follows (the subtitle file has no lyric lines until the later episodes).
+A1: The lead takes the Egg home and wonders whether to warm it, so she treats an object as a pet and the want is shown as care.
+A2: A teacher drops off printouts at her door, so she is a student who has stopped attending.
+A3: At school a bright speaker polls the class on how to treat a bullied classmate, and the approved answer is to look away.
+A4: She cracks the Egg in a bad place and enters a nightmare run from faceless school-uniformed things.
+A5: A delinquent girl explains the rules on the run.
+MID: After the rules are laid out (about 570 s), the story shifts from 'what is this' to the lead's own reason: she has no friends, and she lost one.
+B1: A flashback shows how the lost friend first appeared and why the lead hid a feeling.
+B2: The lead says she would like to be best friends but fears she betrayed the friend.
+B3: Back in the dream world she stops pretending not to see and protects a stranger girl.
+B4: The delinquent girl tells her she is a greedy fool for wanting to save many.
+B5: A mascot pair answers a question about the stranger girl with a refusal that they sing.
+CLIMAX: The lead protects the stranger girl in the dream world and learns the stranger already died in the real one, so the rescue is about the friend, not the girl.
+ENDING: Back home she asks how many rescues it takes to bring her friend back and is told that is not how it works; a coda shows she is not the only buyer.
+C-PART: A coda around 1314 to 1354 s shows another girl at the vendor's place, then a next-time card.
+HOOK: Another buyer joins her, and what 'friendship' costs.
+WANT: To bring her dead best friend back. | SHOWN: She keeps the Egg warm at home like a pet, then cracks it and walks back into the nightmare for the friend.
+EXPO: A hard-run chase: the delinquent partner states the rules in short breathless exchanges while both run (the monsters target only her; the dreamer survives while eyes and heart are intact), and a mascot pair gives short, flippant answers with a catchy sung refusal.
+COMEDY: bright mascot patter; a cheerful teacher's approved answer; a running joke about the first one being free
+DARK: faceless nightmare bullies; a loss of a friend to suicide treated with care; dream-world immortality rule
+SHIFT: Pastel, cheery framing (mascots, polls, pop colours) is held against nightmare imagery, so cheerfulness itself reads as the threat.
+S/P: The vendor says the first Egg costs nothing. -> The first rescue costs her the sense that rescuing is easy.
+S/P: The class poll teaches looking away. -> She declares she is done looking away.
+S/P: The delinquent says the enemies only chase her. -> They do not attack the lead, who realises she is protected.
+S/P: Mascots sing a refusal to answer. -> It returns as the ending question's non-answer.
+SOUND: No OP lyrics appear in this episode's subtitle file; the later episodes have OP lyrics in the subtitle file near the start. The mascot's sung no-comment line is a musical gag near the ending.
+BORROW: Open on a stranger's offer at a machine, then title card, and skip the OP song for a premiere.
+BORROW: Deliver rules during a chase, in short breathless lines.
+BORROW: Let a cheerful mascot sing a refusal as a running gag.
+
+=== g11-04 | Soul Eater ep1 (2008) | Resonance of the Soul - Will Soul Eater Become a Death Scythe? | conf=subtitles comp=1 | tags=action comedy, shonen
+codes: avant=world_narration shape=single_story mid=reversal climax=reveal_or_twist agency=fails end=gag_button cpart=other dark=threat shift=gag_undercuts_dark wrong=first_third payoff=promise_kept_or_broken|line_returns music=diegetic_song_or_tune
+timing: first=3.0 last=1286 lines=278 lpm=14.6 sil=33 scenes=8 gaps=[(86, 140), (1289, 98)] | avant present=True len=85 | op=after_avant
+AVANT: A fixed recurring narrated opening (the show's proverb and a quick tour of the academy and its purpose) that repeats in every episode, about 85 s, then the OP song.
+A1: A girl scythe-meister and her scythe partner finish off a mass murderer who has become a demon egg, so we see their method and that they are stuck at one soul short.
+A2: They tally 99 souls and need one witch soul to qualify for the top rank, therefore the goal is one number.
+A3: A phone call to the school head's hotline, with the girl's lecherous father cutting in, states the rule: 99 souls plus one witch soul, and a mistake loses them all.
+A4: A title card arrives after this setup, and the mission begins at a witch's house.
+A5: The partner is distracted by the witch's seduction and loses his nerve, so the plan on paper falls apart.
+MID: The partner is seduced to the witch's side, therefore the partnership itself becomes the conflict, not the witch.
+B1: Several days pass in a quick time-skip and the witch toys with the partner, and the girl accuses him of lust.
+B2: The father and the school head argue from the hotline while the girl is in trouble, so the adults are a comic distraction.
+B3: The partner chooses to side with the witch, the girl blows up, and they fight over loyalty and form.
+B4: The defection turns out to be a trick, the pair resonate on the point that form does not matter, only the soul, and the girl strikes.
+B5: They take the soul and he eats it, expecting the top rank.
+CLIMAX: He eats the 'witch's' soul and nothing happens: she was a cat who lost one of nine lives, so the whole quest has been spent on a wrong target.
+ENDING: By rule they lose all 99 souls and must start over, and the partner slumps; the show then introduces a second duo (an assassin and his chain-weapon partner) in a mini-prologue.
+C-PART: After the ending song, the characters talk to the audience about how the series began and tease the next duo.
+HOOK: An assassin boy and a lone swordsman target an underworld boss.
+WANT: To turn Soul into a Death Scythe by collecting one more soul. | SHOWN: She counts souls aloud, reports on the hotline, and writes a battle strategy on a sheet of paper.
+EXPO: The quest rule is told once, on a phone call with the school head and her father, as a checklist with a penalty clause that is repeated, so it feels like fine print the lead will ignore.
+COMEDY: nosebleed and lust gags; a lecherous father with a Reaper Chop; a sung phone number; talking-down-to-the-viewer captions and time-skip cards
+DARK: a mass-murderer soul; a demon egg and soul-eating; a witch's pumpkin spell
+SHIFT: A gothic action opener that flips into slapstick the moment the phone rings; the dread returns in the title-card fight and again in the short assassin prologue.
+S/P: Hotline says a mistake on the witch soul forfeits every earlier soul. -> The target is a cat, and all 99 souls are lost.
+S/P: The girl writes a plan on paper and states that the pair must work together. -> The plan is useless when the partner defects.
+S/P: The partner says a cool man is used to naked women. -> His nosebleeds break the plan.
+S/P: The partner reminds the team that form does not matter, only the soul. -> The cat says the same line back, then it is a cat.
+SOUND: Same narrated recitation opens every episode; a phone number said aloud that also spells words; an ending song (about 1296 to 1367 s) and a short host-style chat after it.
+BORROW: Start with a recurring narrated rule recitation, so the premise never needs to be re-explained.
+BORROW: State the quest rule on a phone call with comic interference and attach a penalty clause for later.
+BORROW: End the episode with the quest reset to zero so the next one starts fresh.
+
+=== g21-07 | Odd Taxi ep1 (2021) | The Eccentric Driver | conf=subtitles comp=1 | tags=dark comedy, slice of life, crime, dialogue-driven
+codes: avant=none shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=gag_button cpart=gag_button dark=hint shift=calm_reaction wrong=first_third payoff=line_returns|object_returns music=diegetic_song_or_tune
+timing: first=113.6 last=1429.3 lines=338 lpm=17.6 sil=29.5 scenes=13 gaps=[(188.9, 78.1), (1329.5, 86.2)] | avant present=False len=None | op=at_start
+AVANT: No spoken cold open: the file shows about 1:53 without dialogue, then the title card lands inside a radio comedy segment at 2:23. The first minutes seem to be the opening song and visuals, but the subtitles cannot confirm that.
+A1: A radio comedy duo reads a rude fan letter and then a news item about a missing high-school girl, so the show states the case and the comic world on the same car radio.
+A2: The radio plays a debut song for a long stretch with no dialogue (about 78 s), so the viewer settles into the cab with the driver, Odokawa.
+A3: A passenger chases viral posts and asks him to take a selfie; the driver answers every line flatly, so the comedy of the ride is that he is rude and honest.
+A4: Police stop the cab and ask about someone, and Odokawa's passenger sees that the policeman and he know each other, so a hidden connection is planted.
+MID: Around the middle, the radio reports the girl was seen entering a taxi and we cut to Odokawa at home speaking to someone we do not see; the comedy mood turns to suspicion.
+B1: At the clinic his friend the doctor jokes about rakugo cassettes, the generation gap and marriage, then prescribes stronger medicine, so we learn the driver cannot sleep.
+B2: A police officer in the cab seizes the dash-cam data and hints at an armed wanted man, so the case reaches Odokawa.
+B3: At the bar the regulars gossip that police suspect Odokawa and that neighbours heard him talking to someone though he lives alone, so the audience can pick up the clue.
+B4: A call from the clinic says 6,000 pills are missing, so a second plot begins.
+CLIMAX: The call that thousands of psychotropic pills have disappeared from the clinic.
+ENDING: The last fare is a young nurse who recognises him, and he ends with a flat line that repeats the earlier generation-gap joke.
+C-PART: A short next-time preview of about 15 s that is itself a taxi small-talk gag (a passenger asking if drivers meet many women).
+HOOK: Missing pills, a missing girl, a police seizure and the nurse passenger carry into episode 2.
+WANT: Get through the night shift and keep his private life private; secondarily to avoid being tied to the missing girl. | SHOWN: He answers every personal question with the shortest reply, tells passengers to turn off the radio and is always back in the driver's seat.
+EXPO: Nothing is explained to the audience: information arrives as passenger chatter, radio items and bar gossip, so the viewer assembles the case. The one procedural rule, how long a dash cam keeps footage, is given as two quick lines from a police officer, who then reveals it matters.
+COMEDY: deadpan duo banter; long comic tangents (viral posts, rakugo, a rock singer's name); callback lines; tiny misunderstandings repeated
+DARK: missing-girl news read between jokes; neighbours hearing a voice in an empty flat; police taking footage with a veiled threat; drug theft
+SHIFT: The same radio voice that does a joke reads the news item, so the cut from comic to dark is made by a change of topic, not a change of music; the tone stays flat while the content changes.
+S/P: He tells the viral-seeking passenger not to forget anything in the cab. -> About a minute later the passenger comes back for his phone, and reports the selfie went viral.
+S/P: The radio announces the missing girl. -> Police later seize the dash cam, tying the driver to the case.
+S/P: A generation-gap joke between the driver and the doctor. -> The driver repeats the same line with the nurse passenger at the end.
+S/P: The doctor tells him to find a partner. -> The last fare is a young woman who remembers him.
+SOUND: A debut single plays over about 78 s of the cab ride and radio, so a diegetic song fills the gap; the radio is the main source of exposition and jokes. Subtitles show a short ending song of about 86 s, then the preview.
+BORROW: Use one in-world device (a radio) for comedy, plot news and a song, so the tone change is made by switching topic, not score.
+BORROW: Plant a rule of the world as a throwaway instruction (do not forget anything) and pay it off within a minute.
+BORROW: Make the lead's short replies the comedy engine, so a long conversation can still move fast.
+
+=== h02-07 | Sarazanmai ep1 (2019) | (title not verified; becoming kappa and the box secret) | conf=subtitles comp=1 | tags=comedy, surreal drama, mystery
+codes: avant=other shape=single_story mid=reveal climax=reveal_or_twist agency=helps end=ominous_hint cpart=preview_only dark=threat shift=music_change|mask_slip wrong=first_third payoff=object_returns|line_returns music=diegetic_song_or_tune
+timing: first=21.2 last=1362.5 lines=261 lpm=13.7 sil=44.1 scenes=15 gaps=[(100, 92), (1222, 101)] | avant present=True len=100 | op=after_avant
+AVANT: A monologue about connections that can vanish in an instant, plus a vow to protect one at all costs, so the theme is set as a promise before the song.
+A1: After the song a morning-show routine shows the three life rules of a girl who carries a cardboard box and follows a lucky-selfie fortune, so a character is a ritual.
+A2: At school a classmate announces a new student, but it is a dream, so dream logic is signalled early.
+A3: Enta buys an odd object (a shirikodama) that makes a sound, so a curse is introduced as a purchase.
+A4: A frog-like Kappa ambushes them, erases memories, and demands help, and they refuse, so they are forced anyway.
+A5: A transformation sequence turns them into kappa (about 44 s without dialogue), so the genre arrives as spectacle.
+MID: In the Desire Field the Kappa explains the rule: they are both alive and dead, kappa zombies steal desires, and the Dish of Hope is the prize, so the premise is delivered at about the midpoint.
+B1: The box girl, now a kappa zombie, keeps her box away from the heroes, so a chase begins.
+B2: The heroes try to kapture her shirikodama in a fight, so we see the weekly mechanic.
+B3: A chant ritual leaks her secret to the heroes, replaying her morning self, so the secret is the real weapon.
+B4: The transfer also makes the three see each other's secrets, so the heroes' lies are exposed too.
+B5: Kazuki says nobody has the right to judge his connection with his friend Haruka even if he is deceiving himself, so the real plot (a lie inside the trio) starts.
+CLIMAX: The secret-leak ritual ending in desire digested, and the moment the box girl's secret is seen by everyone.
+ENDING: A hero texts good night to the idol Sara after confessing, with a hint he deceives himself; the last story image is a message sent to someone who may not exist.
+C-PART: Otter police interrogation after the ending song (about 40 s) that previews the next episode's culprit.
+HOOK: The otters arrest a cat suspect in the preview and say desire extraction.
+WANT: Protect a precious connection (with Haruka, his younger brother) so he does not lose it. | SHOWN: He keeps up a daily message ritual, argues that the connection is unbreakable, and says he will deceive himself to keep it.
+EXPO: The rule is taught by the Kappa Keppi in one scene, over the heroes' refusals and jokes (they are told they can refuse, then are forced). The gag is the contrast: the mascot is bureaucratic and fussy while the heroes are rude, and the lesson reaches the audience through their questions.
+COMEDY: pun-driven dialogue and wordplay on the episode's theme object (box, cat, kiss); absurd mascot/otter-police interrogation scenes; a repeated chant and catchphrases
+DARK: a kappa zombie who steals a secret desire and leaks a secret on air; a hero's hidden obsession and self-deception played as sincere; a body found and a past crime hinted by the otter police
+SHIFT: The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+S/P: The box girl says she keeps her box with her at all times. -> The box's contents are the secret that leaks.
+S/P: The avant vow to protect a connection at all costs. -> The closing confession of lying to himself for a connection.
+S/P: The new student in a dream. -> The heroes later live a different new reality as kappa.
+SOUND: The OP is flagged in the subtitles as a run of song lines from about 1:50 to 3:10; the Sara chant at about 16:46 and the ED at about 20:22; otter next-episode segment at 22:02. Pop-song ritual is the show's identity.
+BORROW: Make the weekly secret-leak a fixed musical ritual with a chant, so every episode lands the same emotional beat on a gag-friendly template.
+BORROW: Put the rules lecture inside a mascot who is fussy and bureaucratic so the heroes' rudeness gets the laughs.
+BORROW: Close the pilot on a small personal lie of a lead (a good-night text) so the series question is about the hero, not the monster.
+
+=== h04-07 | Welcome to the N.H.K. ep1 (2006) | Welcome to the N.H.K. | conf=subtitles comp=1 | tags=psychological, slice of life, otaku, satire
+codes: avant=none shape=single_story mid=arrival climax=choice_or_confession agency=watches end=cliffhanger cpart=preview_only dark=hint shift=gag_undercuts_dark wrong=first_third payoff=object_returns|line_returns music=diegetic_song_or_tune|leitmotif_noted
+timing: first=102.6 last=1418.8 lines=269 lpm=13.2 sil=36.0 scenes=12 gaps=[(1319, 92)] | avant present=False len=None | op=at_start
+AVANT: No clear avant: the first dialogue is at about 103 s, so a song or title run sits at the start, and then the hero's conspiracy monologue begins the story.
+A1: The hero declares a vast conspiracy against him, therefore he explains his shut-in life and his theory in narration.
+A2: An anime song through the wall starts and keeps repeating, therefore his rage at the neighbour builds.
+A3: Flashbacks show how he first stopped going to school, therefore the audience learns why he hides.
+A4: A TV show convinces him that the conspiracy is real, therefore he tries a rash plan to go outside.
+MID: Around 10-12 min a young woman shows up at his door and says she can cure him, so the story changes from his private rants to a real person in his room.
+B1: He tries to prove he is not a shut-in, therefore he lies about his state.
+B2: She leads him to a park and tells him she knows him from before, therefore the story gets a mystery.
+B3: He goes to a part-time job interview and fumbles it, therefore he realises he is stuck.
+B4: He meets her again at the park and learns her name, therefore he is curious about her.
+CLIMAX: At the park she tells him she came to rescue him and invites him to a project, so his private conspiracy meets a real offer.
+ENDING: She welcomes him to the project, a cliffhanger line right before the ending song.
+C-PART: A short post-song preview of about 9 s with a fake-ad voice announcing the next episode title.
+HOOK: A project, a contract and a mystery about how she knows him.
+WANT: To explain his failure by a conspiracy and keep his room safe. | SHOWN: He rants in narration, stays in, fights a neighbour over a song, and hides from rent and fees.
+EXPO: The rule (a shut-in's inner logic) is taught by his own narration and flashback: he states the conspiracy, lists examples, and then the story shows how absurd they are.
+COMEDY: paranoid monologue; a repeating anime song through the wall as a running audio gag; overblown self-justification; fantasy cutaways in his mind
+DARK: hikikomori despair; flashbacks to school withdrawal; self-harm-adjacent mood that is only hinted
+SHIFT: Comedy rants shift to real pain through a flashback and a flat voice, then back to farce with the song gag.
+S/P: A neighbour plays a cute anime theme at night. -> It returns in later episodes as a mood gag and a character reveal.
+S/P: He gets ready with a beer bottle and first-aid kit. -> The visitor at the door is a girl, not an enemy, and he is injured by his own prep.
+S/P: The girl says she knows him from long ago. -> It becomes the hook for the next episode.
+SOUND: The anime-song gag is audible in subtitles at about 3:38, 7:04 and 11 min; it works as a running sound motif. The ending song gap is 1319-1411 s; the opening is at the start (not a gap in the data).
+BORROW: Use a recurring diegetic sound (a song through the wall) as a gag that comes back in every episode.
+BORROW: Open with the hero's own narration of a delusion, then let the plot test it.
+BORROW: End the main story on one offer line and put the preview after the song as a short sting.
+
+=== r04-07 | The Promised Neverland ep1 (2019) | 121045 | conf=subtitles comp=1 | tags=dark fantasy, escape drama, shonen
+codes: avant=mystery_image shape=single_story mid=location_change climax=reveal_or_twist agency=watches end=vow_or_setting_out cpart=none dark=death_or_gore shift=mask_slip|wrong_detail_in_cute_frame wrong=first_third payoff=object_returns|line_returns music=leitmotif_noted|diegetic_song_or_tune
+timing: first=12.6 last=1270.6 lines=230 lpm=12.1 sil=59.8 scenes=24 gaps=[(56, 115)] | avant present=True len=60 | op=after_avant
+AVANT: Three children stand in front of an iron gate and talk about the outside; it plants the forbidden gate and the idea of a world beyond before the opening song, with a calm voice and no warning of horror.
+A1: Emma wakes the orphanage and mothers the little ones, therefore the House is shown as a warm place with a kind caregiver (Mom).
+A2: Mom announces the daily test and the three best scorers (Emma, Norman, Ray) are named, therefore the audience learns who the smart ones are.
+A3: The kids play tag with Norman and he catches them by reading their habits, therefore his strategic gift and each child's weakness are set.
+A4: Ray points out that the 'dangerous' gate and low fence make no sense, therefore a small doubt about the rules is planted.
+A5: Conny, a small girl, is chosen for adoption that day and clutches a toy, therefore the stakes are a farewell, not a threat.
+MID: Conny leaves and forgets her toy; Emma and Norman break the rule and run to the gate to return it, so the child's errand takes them out of the safe space.
+B1: They find the gate open and a truck, therefore the forbidden outside is physically in front of them.
+B2: They see Conny's body in the truck, therefore the adoption is shown to be a lie.
+B3: Two demons talk about the children as meat for rich buyers, therefore the House is revealed as a farm.
+B4: The kids hide, flee, and return unseen, therefore they know the rule but must act as if they do not.
+B5: Emma and Norman agree on a plan to escape with every child, therefore the series premise is set.
+CLIMAX: Emma and Norman watch Mom hand over Conny's body and Emma nearly cries out, which would reveal them.
+ENDING: Back in the House, the two say they will escape together with everyone, comparing it to a game of tag, and Isabella finds the toy they left behind (this beat is silent).
+C-PART: None
+HOOK: Isabella knows someone was at the gate, and the plan to save 37 children must start.
+WANT: To keep everyone safe and together in the House, then, after the reveal, to get all of them out. | SHOWN: She dresses the babies, tries to return a toy at night, and asks to take everyone out with her, refusing a plan that leaves anyone behind.
+EXPO: Two stages: a long warm first half teaches the House's rules (tests, forbidden gate, adoption day) as daily routine; then the demons' own chat in the dark (they say 'valuable merchandise') teaches the real rule in one overheard scene, with the children hidden and silent.
+COMEDY: games of tag; a child who grumbles about the tests; soft nursery warmth
+DARK: a child's body; demons discussing flesh as a luxury; Mom's smile as a mask
+SHIFT: Warmth is held for most of the episode so the reveal lands as a total reversal; the same lullaby-and-toy imagery is used on both sides of the turn.
+S/P: Tag with Norman: Emma's weakness is that she is nice. -> The last scene recasts the escape as the same game, with Norman as planner.
+S/P: The gate and fence are 'dangerous', a rule repeated several times. -> The gate is the way to the slaughter; the rule was a cover for the farm.
+S/P: Conny's toy is forgotten. -> It is the thing that brings them to the gate and the thing Isabella finds afterwards.
+S/P: The top three test scores. -> Explained in episode 2: higher scores mean higher-quality meat.
+SOUND: The opening song starts after a 60 s avant (the subtitle gap from about 56 to 171 s). The lullaby Mom sings in the middle is a mood-carrier that returns in the horror.
+BORROW: Put a calm, plot-relevant opening (the forbidden gate) before the song so the later reveal has a promise.
+BORROW: Hold the horror turn to the last third and let a sweet child's errand lead the heroes into it.
+BORROW: Frame the heroes' plan as a game they already play, so the audience believes they can pull it off.
+
+=== h02-01 | Princess Tutu ep1 (2002) | The Duck and the Prince (Ahiru to ouji-sama) | conf=subtitles comp=1 | tags=ballet, fairy tale, meta-fiction, comedy-drama
+codes: avant=world_narration shape=single_story mid=reversal climax=fight_or_chase agency=acts end=ominous_hint cpart=preview_only dark=threat shift=wrong_detail_in_cute_frame wrong=cold_open payoff=promise_kept_or_broken|visual_echo music=insert_song_at_climax
+timing: first=3.3 last=1433.1 lines=304 lpm=15.2 sil=35.3 scenes=19 gaps=[(58, 128), (1310, 96)] | avant present=True len=56 | op=after_avant
+AVANT: Storybook narration sets the myth: a dead author, an unfinished prince-and-raven story, a raven that escapes the book. It is the whole premise in under a minute, told as a fable, before any character speaks.
+A1: A duck dreams she is a duck watching a prince dance and wishing to dance with him, therefore the show opens on the want before the heroine is even human.
+A2: Ahiru wakes as a girl, bursts in on the prince Mytho dancing alone, babbles, and trips into him, so he is hurt.
+A3: His guardian Fakir arrives and drags Mytho away coldly, therefore we meet the obstacle and the prince's lonely side in one beat.
+A4: In ballet class the teacher is a cat and nobody but Ahiru notices, therefore the weirdness of the world is shown as normal to everyone else.
+A5: Rue, the star pupil, is Mytho's partner, but Ahiru is told to stay away, so she sulks and wants to apologise.
+MID: After class Ahiru gathers courage to apologise to Mytho at his dorm but Fakir turns her away, so her small want (say sorry) is blocked and she is left with a wish to help the boy with the lonely eyes.
+B1: That night she wishes aloud to help him, therefore the storyteller Drosselmeyer hears it and starts the story (the line about the water beginning to flow).
+B2: Next morning she tries again to apologise, but sees canary chicks learning to fly on the dorm roof, so the stakes jump from social to physical.
+B3: A raven attacks a hesitating chick, the chick falls, and Mytho leaps to save it and falls too, therefore Ahiru must act.
+B4: She is given a pendant and becomes Princess Tutu, dancing the Flower Waltz in the air to catch both, so the transformation is the payoff of her wish.
+B5: Drosselmeyer then reminds her she is only a duck, so the triumph carries a cost.
+CLIMAX: The airborne transformation and rescue dance set to a ballet piece, with no spoken lines for about 35 seconds.
+ENDING: Ahiru, the duck, with a lonely smile: story just begun, you are only a bird. Last image is the girl realising she was a duck all along.
+C-PART: Next-episode preview in which Ahiru, now Tutu, asks Mytho to dance (about 27 s after the ending song).
+HOOK: The preview shows Tutu dancing with Mytho, hinting at the weekly job of returning pieces of his heart.
+WANT: To make Mytho smile and to dance with him; first, simply to apologise. | SHOWN: She runs towards the dance room before school, blurts out apologies, repeatedly tries to reach the boys' dorm, and wishes aloud at night.
+EXPO: The rule is taught by a narrator who is also a character: Drosselmeyer speaks as a storyteller over images, then a girl becomes Tutu in the middle of action. The world explains itself by ballet staging (storybook framing, the cat teacher everyone ignores) not by a lecture. The rule that Tutu is a duck-with-a-pendant arrives only at the last beat.
+COMEDY: Ahiru's clumsiness and quacking as running slapstick; a cat for a ballet teacher that only the heroine finds odd; deadpan rival and over-the-top fairy-tale diction
+DARK: a raven attacking fledglings and a prince who may die; the storyteller Drosselmeyer treating the cast as material for a cruel story; hints that the heroine's power has a fatal price
+SHIFT: A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut.
+S/P: Ahiru's dream of being a duck who cannot dance with the prince. -> She becomes Princess Tutu and dances with and for him, then learns she is a duck.
+S/P: The wish at night in the dorm (help his lonely eyes). -> Drosselmeyer answers it next morning and the raven attack gives her the means.
+S/P: Canary Mom and the chicks in the opening morning. -> The chicks' first flight and the raven are the trigger of the climax.
+S/P: The prologue's raven escaping the story. -> A raven appears in the real world and attacks the fledgling.
+SOUND: Insert piece named in the subtitles as Flower Waltz at about 20:11 for the transformation; the music carries the climax and dialogue stops for about 35 s. The prologue is read in storyteller voice over still-like images. Ballet score is the show's identity (episode titles pair each with a ballet piece).
+BORROW: Open with a 55-second fable-narration prologue that tells the premise as a story, then cut to the hero waking up, so the premise and the heroine's want both land before the song.
+BORROW: Let the heroine's small concrete want (say sorry) be blocked at the midpoint and then be rescued by the big genre reveal, so the reveal answers a character beat not a plot demand.
+BORROW: Make the first transformation a near-wordless 35-second music set piece that pays off a wish spoken the night before.
+
+=== h03-01 | Angel Beats! ep1 (2010) | Departure | conf=subtitles comp=1 | tags=school, action comedy, drama
+codes: avant=none shape=single_story mid=reveal climax=performance_or_event agency=watches end=new_normal cpart=preview_only dark=death_or_gore shift=calm_reaction|gag_undercuts_dark wrong=first_third payoff=promise_kept_or_broken music=insert_song_at_climax|op_withheld_or_moved
+timing: first=9.8 last=1468.4 lines=504 lpm=22.1 sil=29.8 scenes=7 gaps=[(1121, 43), (1379, 72)] | avant present=False len=None | op=none
+AVANT: No song before the story: the first spoken line is at about 10 s and the opening song is not in this episode at all; the whole episode works as one long cold open and ends with the ending song at 23:00.
+A1: Otonashi wakes with no memory in an unknown school, therefore the viewer knows exactly as little as he does.
+A2: He walks into a girl sniping at the student council president, therefore the war and its two sides are shown before they are explained.
+A3: He is offered a side by the sniper but goes and talks to the target instead, but the target tells him everyone here is dead.
+A4: He asks for proof, therefore she stabs him through and he survives, so the rule is shown on his own body.
+A5: A hothead cuts him a hundred times the next day as a test, therefore he wakes in the club room already convinced and meets the cast.
+MID: After he joins, the leader gives the one rule that drives everything (nobody here can die, but a normal school life makes you vanish), and she sets the night mission, so the episode swings from questions to a plan.
+B1: Night mission begins with a stealing run on the cafeteria, therefore the cast is shown working as a team.
+B2: The band performs in the cafeteria as a distraction, therefore the crowd looks away from the thieves.
+B3: Some members fight the president at the same time, therefore the action and the concert are cut together.
+B4: The raid works and the group retreats to spend the take, but the newcomer is still stuck on what all this means.
+CLIMAX: The band's insert song (about 1121 s to 1164 s) plays over the heist and the fight, so the biggest action beat is a music sequence.
+ENDING: The group eats together in the cafeteria while Otonashi tries to make sense of it all.
+C-PART: Short next-episode preview after the ending song (dialogue resumes about 1451 s to 1468 s).
+HOOK: The preview shows the next mission and keeps the president as the enemy.
+WANT: To understand where he is and who he was. | SHOWN: He asks questions, walks to the enemy to ask her directly, and demands proof.
+EXPO: By demonstration on the hero: the enemy stabs him as proof, a hothead then kills him again and again as a gag, and only after he is convinced does the leader state the rule in a short briefing.
+COMEDY: Death that does not stick, played as slapstick; Over-serious war-film posturing in a school; A hothead who answers every problem with violence
+DARK: A calm stabbing used as a proof; Everyone being dead as the first fact; Amnesia as an empty space the viewer waits to see filled
+SHIFT: Violence is shown flat and calm, then the next shot is a joke or a plain meal, so the dark fact is never allowed to sit.
+S/P: The sniper aims at the president in the first minutes. -> The hero walks up and speaks to her, which gives him the world's rule.
+S/P: The president says everyone is dead. -> She stabs him to prove it and he does not die.
+S/P: Meal tickets and the cafeteria are named as the target of the night. -> The heist ends with the whole group eating the take.
+S/P: The leader says a normal life makes you vanish. -> The closing meal is the only normal moment and he is left questioning it.
+SOUND: Insert song during the heist at about 1121 s to 1164 s; ending song at 1379 s to 1451 s. No opening song in this episode (opening-song lines first appear in the episode 2 file).
+BORROW: Teach the world rule by an act done to the hero (the stab) before any lecture.
+BORROW: Skip the opening song in a pilot and let the story run as one cold open, then end on the song.
+BORROW: Put the biggest music moment inside the action, so a set piece and a song are one sequence.
+
+=== h03-10 | Yuki Yuna Is a Hero ep1 (2014) | A Maiden's True Heart | conf=synopsis comp=1 | tags=school, drama, dark twist later
+codes: avant=everyday_intro shape=single_story mid=reveal climax=fight_or_chase agency=acts end=cliffhanger cpart=preview_only dark=threat shift=wrong_detail_in_cute_frame|music_change wrong=middle payoff=object_returns|line_returns music=op_withheld_or_moved|leitmotif_noted
+timing: first=None last=None lines=None lpm=None sil=None scenes=10 gaps=[(1370, 79)] | avant present=True len=160 | op=at_end
+AVANT: A long cold open of about 2:40 shows the club's everyday volunteer work before the title card (sign track title at 160 s).
+A1: Yuna and her friends are shown in a school club that helps anyone who asks, therefore the viewer learns the character's want before any fight.
+A2: The days are comic and cozy with a favorite udon shop, therefore a warm home is established.
+A3: A warning arrives on every phone at once, therefore time stops around them.
+A4: A rainbow light takes the four to a colourful forest.
+MID: The forest: the club president says she asked them to install an app, and that the club was chosen to fight, so the cozy comedy turns into a war premise.
+B1: The president explains the enemy and the world at stake, therefore the girls hear the danger.
+B2: An enemy appears and attacks, therefore the president tells the others to run.
+B3: The president and her sister transform to fight, but a friend cannot run.
+B4: The heroine decides to protect that friend and awakens.
+CLIMAX: The heroine transforms for the first time to protect her friend.
+ENDING: The episode ends on the first fight and the opening song plays as the ending song (about 1370 s to 1449 s).
+C-PART: Short preview after the song (to about 1467 s).
+HOOK: The fight is not over and the president's secret.
+WANT: To help anyone who needs it. | SHOWN: She joins a helper club and refuses to leave a friend behind.
+EXPO: The club president says the rules in a short speech in the forest, right after an alarm and a strange place show them; the app on the phone is the device.
+COMEDY: Everyday club slapstick; Udon shop scenes; Cute transformations
+DARK: Time stops; A war the girls did not choose
+SHIFT: A bright, long cozy cold open is cut by a phone alarm, and a rainbow forest takes the same cast into a war.
+S/P: The president told them to install an app when they joined. -> The app is the transformation device.
+S/P: The club's work is to help whoever asks. -> The heroine uses the same reflex to protect a friend in the first fight.
+S/P: A phone mail tone and a warning jingle are played in the cozy part. -> The same tones announce the forest.
+SOUND: From a cue list (on a fan wiki, times differ by about 8 s): a comedy cue early, a nature-themed cue before the title, the udon shop's background music at about 5:49, a mail tone about 8:33 and the forest warning about 9:08, then a long fight cue about 15:31 to 17:29. The opening song is used as the closing song.
+BORROW: Start the pilot with a long, warm cold open before the title so the first fight takes something from the audience.
+BORROW: Use a device sound (a phone tone) that is played in comedy and again at the moment the world flips.
+BORROW: Use the opening song as the closing song in the first episode to give the first transformation a theme.
+
+=== h01-04 | Mieruko-chan ep1 (2021) | First episode: Miko starts to see them (end card reads: She Totally Sees Them) | conf=subtitles comp=1 | tags=supernatural, slice of life, school
+codes: avant=everyday_intro shape=single_story mid=arrival climax=choice_or_confession agency=acts end=vow_or_setting_out cpart=preview_only dark=threat shift=hard_cut_silence|slow_dread_build wrong=cold_open payoff=promise_kept_or_broken|object_returns music=none_noted
+timing: first=64.1 last=1429.4 lines=210 lpm=10.7 sil=59.4 scenes=9 gaps=[(186.9, 97.6), (1324.4, 90.5)] | avant present=True len=187 | op=after_avant
+AVANT: Nearly a minute of near-silent TV horror, then a living-room talk-show scene shows Miko's rule (never react) and her family; the cold open is the longest of the three episodes.
+A1: Miko avoids a horror TV show with her siblings, therefore the viewer learns she is scared and will not look.
+A2: After the song she goes to school, therefore the friend Hana (food, bust jokes) is introduced.
+A3: Hana mentions her house acting hungry, therefore the audience is given a small unease before any ghost is shown.
+A4: On the way home she loses a keychain and is soaked in rain, therefore she is alone at a bus stop when the first apparition begins.
+MID: At the bus stop the phone repeats the same message, then the first ghost appears, so the story changes from school routine to a living haunting.
+B1: She sees a figure and decides to pretend she does not, therefore it stays and keeps asking whether she can see it.
+B2: At home she sees more things and tries salt, a ward list and prayer beads, therefore each shows how useless the remedies are.
+B3: A speck in her eye hurts and she hides under the sheets, therefore she cannot sleep.
+B4: At school next morning there are creatures in the classroom and she holds her face still, therefore the rule 'do not react' is set as her method.
+CLIMAX: She faces the classroom with monsters and says in her head that she totally sees them.
+ENDING: Last story image is Miko's frozen smile and the line that she sees them, cut straight to the ED.
+C-PART: A narrated preview with title cards for the next episode.
+HOOK: Next episode title card and promise of more things she cannot stop seeing.
+WANT: Live a normal school life as if the ghosts were not there. | SHOWN: She keeps a fixed neutral face and invents small cover-up actions (looking at her phone, laughing at a joke) each time a thing appears.
+EXPO: The rule is taught through the heroine's monologue as she tests remedies at home (salt, beads): the failures show that ghosts ignore standard fixes, so nothing is explained by a character.
+COMEDY: friend's chatter against a hidden monster; the heroine's deadpan thoughts; an everyday object hits the horror (clogged drain); food and bust gags
+DARK: near-silent single-voice scenes; a repeating phone message; a figure that persists; a creature visible only in the background
+SHIFT: Bright, loud friend scenes are cut hard to silent sound beds for the ghost, and the camera shows the monster before the heroine, so the audience is scared first.
+S/P: Hana's house is hungry and her clock stops -> Later episodes use a hungry ghost; here it is only seeded
+S/P: Miko says she would pretend not to see a ghost -> That is exactly what she does at school
+S/P: Salt and beads are mentioned in the cold open -> She tries both and they fail
+SOUND: The first 64 s have no dialogue, the longest silence outside the songs is 59 s, and the OP sits at about 3:07; subtitles suggest sound beds, but exact music cues are unknown.
+BORROW: Make the cold open silent for a full minute before the first spoken line so the show's tone is a mood, not a joke.
+BORROW: Set the protagonist's rule (do not react) in the first episode as a visible habit that can be tested every scene.
+BORROW: Cut from a chatty friend scene to a silent shot of the monster so the horror lands through contrast.
+

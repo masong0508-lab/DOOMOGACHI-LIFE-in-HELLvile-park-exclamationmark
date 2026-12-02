@@ -1,0 +1,20 @@
+cards read: 88 | comps 68 | synopsis-only 9
+cold opens with content read: 55
+jobs: {1: 39, 3: 5, 2: 11}
+  jobs=1 length {'n': 37, 'min': 22, 'q1': 46.0, 'median': 85.0, 'q3': 129.0, 'max': 283}
+  jobs=2 length {'n': 10, 'min': 37, 'q1': 100.0, 'median': 142.5, 'q3': 196.8, 'max': 375}
+  jobs=3 length {'n': 5, 'min': 142, 'q1': 202.0, 'median': 288.0, 'q3': 395.0, 'max': 811}
+hand-off: {'P': 21, 'Q': 13, 'T': 8, 'X': 7, 'J': 6}
+hand by avant_job: [(('everyday_intro', 'T'), 4), (('everyday_intro', 'P'), 1), (('everyday_intro', 'J'), 1), (('flashforward', 'X'), 2), (('gag_sketch', 'J'), 2), (('inciting_incident', 'Q'), 7), (('inciting_incident', 'P'), 4), (('inciting_incident', 'X'), 2), (('inciting_incident', 'J'), 2), (('inciting_incident', 'T'), 1), (('mood_or_scenery', 'T'), 3), (('mood_or_scenery', 'X'), 2), (('mystery_image', 'Q'), 5), (('other', 'P'), 1), (('world_narration', 'P'), 15), (('world_narration', 'J'), 1), (('world_narration', 'Q'), 1), (('world_narration', 'X'), 1)]
+after the song: {'C': 35, 'K': 18, 'U': 2}
+after by avant_job: [(('everyday_intro', 'C'), 6), (('flashforward', 'C'), 2), (('gag_sketch', 'C'), 1), (('gag_sketch', 'K'), 1), (('inciting_incident', 'C'), 15), (('inciting_incident', 'K'), 1), (('mood_or_scenery', 'C'), 1), (('mood_or_scenery', 'K'), 3), (('mood_or_scenery', 'U'), 1), (('mystery_image', 'C'), 3), (('mystery_image', 'K'), 2), (('other', 'K'), 1), (('world_narration', 'C'), 7), (('world_narration', 'K'), 10), (('world_narration', 'U'), 1)]
+long song (gap>=95) among read cold opens: 17 after: {'C': 10, 'K': 7} jobs: {3: 4, 1: 9, 2: 4}
+closing beats before ED (all read): {1: 80, 2: 7, 3: 1}
+story C-part among read: 17 of 88
+ending echoes the cold open (explicit in card): 9 of 55
+ep1 cards whose setup/payoff pairs name the cold open: 23 of 162 | among cold-open episodes: 23 of 106
+ep1 1990s: N=17 cold open present 4; op after_avant 2, at_start 10, none 0, at_end 0, unknown 5
+ep1 2000s: N=42 cold open present 26; op after_avant 23, at_start 12, none 2, at_end 0, unknown 5
+ep1 2010s: N=86 cold open present 64; op after_avant 50, at_start 9, none 8, at_end 5, unknown 14
+ep1 2020s: N=17 cold open present 12; op after_avant 4, at_start 1, none 6, at_end 0, unknown 6
+ep1 longest silence > 60 s: 2 of 138

@@ -1,0 +1,167 @@
+### g01-10 | Lucky Star ep1 (2007) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [climax] The Lucky Channel segment (about 1181-1340 s) breaks the format: Akira and Minoru host a fake TV show, then a karaoke scene closes the day.
+   [ending] The last story image is the group at karaoke, with Konata choosing a song; the ending song follows.
+   [comedy] cut to a karaoke tag
+   [payoff] They return as the host of the show with a karaoke tag.
+### g01-11 | Lucky Star ep2 (2007) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [climax] The karaoke scene is a shared small-scale test: a character who tries a standing performance gets awkward.
+   [ending] The last story image is the karaoke room; the ending song follows.
+### g01-12 | Lucky Star ep3 (2007) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [climax] The karaoke scene begins with Kagami looking for a song.
+   [ending] The last story image is the karaoke room, with Konata and Kagami choosing songs; the ending song follows.
+   [payoff] A karaoke tag closes the day.
+### g02-03 | K-On! ep3 (2009) S comp=0 msu=none_noted dark=none climax=other end=gag_button
+   [comedy] group texts as chorus
+### g02-04 | Non Non Biyori ep1 (2013) S comp=0 msu=none_noted dark=none climax=quiet_gesture end=gag_button
+   [setup] Renge shows the raccoon dog and says she will whistle for a trick.
+### g02-12 | Bocchi the Rock! ep3 (2022) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [a2] She spots the classmate (Kita) practising and singing, therefore she feels both envy and a recruiting urge.
+### g05-11 | Pop Team Epic ep2 (2018) S comp=0 msu=insert_song_at_climax dark=hint climax=gag_topper end=other
+   [b4] A hide-and-seek skit ends with the seeker never finishing, and a round-singing sketch follows.
+### g07-10 | Aggretsuko ep1 (2018) S comp=0 msu=diegetic_song_or_tune|op_withheld_or_moved dark=hint climax=performance_or_event end=gag_button
+   [climax] The karaoke bar: she sings death metal at full volume, releasing the stress.
+   [prot.how_the_want_is_shown] She smiles, runs, apologises and does extra work, then sings death metal alone.
+   [expo] The rule of the show (nice outside, scream inside) is shown by an action gag: she keeps a polite face while subtitles show an angry inner song, then the final karaoke scene shows the rule in full.
+   [shift] Cute animal-office comedy runs through the episode, and the death metal karaoke scene hard-cuts the visual and audio style to show the true feeling.
+   [payoff] The karaoke scene lets all of it out as death metal.
+### g08-03 | Cromartie High School ep3 (2003) S comp=0 msu=diegetic_song_or_tune dark=none climax=gag_topper end=gag_button
+   [a1] Hayashida hears Mechazawa humming a tune in the toilets, therefore he cannot get it out of his head.
+   [a2] He asks Kamiyama what the song is, but neither can name it, therefore the question spreads as the tune does.
+   [a3] The whole class starts humming and trying to name it, therefore the episode becomes a single-gag group puzzle.
+   [a4] A long stretch with no dialogue shows the class singing together, therefore the joke becomes pure repetition.
+   [mid] At the end of the day no one has the answer, so the group gives up (a long sung passage of about 80 s sits near the middle).
+   [b1] Kamiyama hears Mechazawa humming it again on the way out, therefore the only person who knows the answer is the robot.
+   [prot.how_the_want_is_shown] He hums, asks around, then hovers near the robot without asking.
+   [setup] The tune is hummed by one character
+   [payoff] The whole school hums it and nobody can name it
+### g09-10 | Made in Abyss ep1 (2017) S comp=1 msu=op_withheld_or_moved dark=threat climax=fight_or_chase end=quiet_image
+   [avant] A long cold open: Riko raids the shallow cave with a friend, claims the big hauls are hers, finds the first danger and a mysterious object, so the world, the rule of whistles and the main promise (something is down there) are in before the theme.
+   [a1] Riko and Nat go raiding for Relics near the edge, therefore their friendship, the whistle ranks and the pride of the girl are shown at work.
+   [mid] Riko has smuggled the machine boy into the orphanage; the director scolds the group about lost equipment and whistles, therefore the discovery now has a secret to keep.
+   [prot.obstacle] She is a Red Whistle in a world where depth is gated by rank, and her find must be hidden from the director.
+   [expo] Shown with objects: coloured whistles, a vertical rank system and the director's scolding. Nat explains a few things while they work, and the director lists rules in a briefing, but the facts come as arguments, not as a lecture.
+   [setup] Riko says her haul must be the best of all the whistles.
+   [borrow] Teach the rank system with objects (coloured whistles) and a scolding, not a monologue.
+### g09-11 | Made in Abyss ep2 (2017) S comp=1 msu=none_noted dark=hint climax=choice_or_confession end=other
+   [a4] Reg learns that Riko's mother is the famous white-whistle legend, therefore the stakes shift from a game to a family.
+   [a5] Reg learns his strength and Habo's dream of being a top-rank whistle, therefore the supporting cast gains wants.
+   [mid] Riko's mother's white whistle, thought to be lost, is shown and recognised, therefore the legend and Reg's origin start to tie together.
+   [b1] The group goes to the Resurrection Festival with the whistles being remembered, therefore the legend gets a public stage.
+   [setup] Riko brags about her white-whistle mother.
+### g11-04 | Soul Eater ep1 (2008) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=gag_button
+   [comedy] a sung phone number
+### g11-07 | Wonder Egg Priority ep1 (2021) S comp=1 msu=diegetic_song_or_tune|op_withheld_or_moved dark=threat climax=fight_or_chase end=ominous_hint
+   [b5] A mascot pair answers a question about the stranger girl with a refusal that they sing.
+   [expo] A hard-run chase: the delinquent partner states the rules in short breathless exchanges while both run (the monsters target only her; the dreamer survives while eyes and heart are intact), and a mascot pair gives short, flippant answers with a catchy sung refusal.
+   [setup] Mascots sing a refusal to answer.
+   [borrow] Let a cheerful mascot sing a refusal as a running gag.
+### g11-09 | Wonder Egg Priority ep3 (2021) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [b2] In the dream-world they must protect two girls, fans of a singer who died, until sunset.
+   [dark] fans who died for a singer
+### g12-06 | Kemono Friends ep3 (2017) S comp=1 msu=diegetic_song_or_tune|leitmotif_noted dark=hint climax=quiet_gesture end=ominous_hint
+   [avant] Takes the finished bus to the mountain, leaves it at a steep foot, meets Crested Ibis singing alone, and ends with the ibis leaving and the girls bumping on. Introduces the guest friend before the song.
+   [a2] Crested Ibis is singing alone and gets no audience, therefore Kaban praises her song and is carried up the mountain by her.
+   [a5] Kaban gives the ibis a singing tip, therefore the ibis is thrilled and they arrive at the café.
+   [b4] Serval comes up for the tea and is the first customer, therefore Alpaca is thrilled and the ibis sings again, throat soothed by the new tea.
+   [setup] The ibis sings alone and complains her throat hurts.
+   [payoff] Alpaca's throat tea lets her sing better and she becomes a regular.
+   [borrow] Pay off a gag in sound: a song that was bad at the start is sung well at the end.
+### g14-01 | Blue Exorcist ep1 (2011) S comp=0 msu=op_withheld_or_moved|diegetic_song_or_tune dark=threat climax=fight_or_chase end=cliffhanger
+   [avant] Shows a robed choir under attack and blue fire, one man shrieking that a demon is here, then cuts to a boy muttering that he did it again. It promises the supernatural before the story shows an ordinary boy with a temper.
+### g17-10 | Hamtaro ep1 (2000) S comp=0 msu=diegetic_song_or_tune dark=none climax=performance_or_event end=quiet_image
+   [b2] He takes them to meet the pretty hamster and tries to sing for her but can only roar, so the song fails.
+   [setup] The host cannot sing to the girl he likes.
+### g19-06 | Shugo Chara! ep3 (2007) S comp=0 msu=none_noted dark=hint climax=gag_topper end=new_normal
+   [c_part] A short tag after the ending song (about 24:00) with a gag about a rhyme and a can, and the next-episode link.
+### g21-07 | Odd Taxi ep1 (2021) S comp=1 msu=diegetic_song_or_tune dark=hint climax=reveal_or_twist end=gag_button
+   [comedy] long comic tangents (viral posts, rakugo, a rock singer's name)
+### g23-08 | Cowboy Bebop ep2 (1998) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=new_normal
+   [b2] The scientists use a dog whistle and the dog runs, therefore all dogs in the city chase the truck.
+### g26-04 | Dragon Ball ep1 (1986) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [avant] None found: the subtitle file opens straight into the sung opening lyrics at about 10 s, with story narration at about 111 s.
+### g26-07 | Space Dandy ep1 (2014) S comp=0 msu=none_noted dark=death_or_gore climax=gag_topper end=gag_button
+   [avant] A narrator states the premise (a hunter of rare aliens, a majestic tale) in a mock-epic tone before the sung opening, so the show's joke register is set in 20 s.
+### g26-09 | Space Dandy ep3 (2014) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [avant] The fixed mock-epic narrator line and a title beat run before the sung opening.
+### h01-03 | Dropkick on My Devil! (Jashin-chan Dropkick) ep3 (2018) S comp=1 msu=none_noted dark=hint climax=choice_or_confession end=gag_button
+   [setup] Jashin-chan's whistling bread-price tag against Kori-chan
+### h03-03 | Angel Beats! ep3 (2010) S comp=1 msu=diegetic_song_or_tune|insert_song_at_climax dark=hint climax=performance_or_event end=quiet_image
+   [a1] The band's singer brings a new ballad, but the leader asks what use it is to the war, therefore a music-versus-mission conflict is set.
+   [a4] Otonashi meets a fan-girl who wants into the band, but the singer is the one he talks to on the break.
+   [mid] The break scene: the singer tells her story (a broken home, a music career, killed by her own father), so the concert stops being a trick and becomes her last chance.
+   [b2] Teachers move in to stop the concert, but the singer breaks free of them.
+   [climax] The singer plays her ballad (the insert-song stretch runs about 902 s to 1224 s with the concert) and then vanishes from the afterlife.
+### h04-04 | Sayonara Zetsubou Sensei ep1 (2007) S comp=1 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [mid] Around the eyecatch (about 12 min) the tone moves from a two-person duet to a classroom ensemble where each student has a quirk, so the show shows it can grow into a cast comedy.
+   [borrow] Make the lead pair a fixed opposed duet (despair vs positivity) so every scene can flip in one line.
+### h04-11 | Arakawa Under the Bridge ep2 (2010) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=gag_button
+   [mid] Around 13 min he is taken to meet the other residents, so the story moves from a duet to an ensemble.
+   [b1] He meets the locals one by one, including a cook, a singer and a priest-like figure, therefore the community's roles are shown.
+### h04-12 | Arakawa Under the Bridge ep3 (2010) S comp=1 msu=none_noted dark=hint climax=quiet_gesture end=quiet_image
+   [borrow] Let the cast act as a chorus that interrogates the lead.
+### h06-09 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep3 (1996) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [comedy] a kids' chorus of insults
+### h07-03 | Land of the Lustrous ep3 (2017) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [comedy] deadpan chorus who prefers the silent one
+### h07-11 | Kaiba ep2 (2008) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=cliffhanger
+   [comedy] sing-song dialogue
+### h10-09 | A Place Further than the Universe ep3 (2018) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [b3] They go to karaoke and talk, therefore the scene shows a small moment of simple fun.
+   [prot.how_the_want_is_shown] She turns up tired, argues, then goes to karaoke.
+   [payoff] She is found laughing at karaoke
+### h13-03 | Full Metal Panic? Fumoffu ep3 (2003) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=quiet_image
+   [comedy] a long melodramatic backstory told with a straight face
+### h13-07 | Bobobo-bo Bo-bobo ep1 (2003) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=gag_button
+   [b4] The captain's nose hairs hold a lovers' quarrel and break up, therefore the weapon is deflated by melodrama.
+### h13-08 | Bobobo-bo Bo-bobo ep2 (2003) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=cliffhanger
+   [b5] The captain misses his date and the heroes beat him at karaoke, therefore he loses the base.
+   [climax] The heroes defeat the captain in a karaoke bar with the nose-hair technique after he is distracted by his own dates.
+### h13-10 | School Rumble ep1 (2004) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [avant] A voiced teaser about the show starting, then a sung opening with lyrics; the avant is a promotional tag, not a story scene.
+### h13-11 | School Rumble ep2 (2004) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [avant] Harima fights a crowd of delinquents in the school grounds with a heroic voice-over about his pride and his love for Tenma, then the sung opening. It uses a fight as a cold open, so the show begins on its biggest gag.
+### h13-12 | School Rumble ep3 (2004) S comp=0 msu=op_withheld_or_moved dark=hint climax=fight_or_chase end=other
+   [avant] A voiced teaser promo, then a sung opening; it does not tell a story.
+### h14-02 | Monthly Girls' Nozaki-kun ep2 (2014) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=other
+   [b4] Chiyo introduces her; Nozaki, amazed at the voice he hears in the choir room, studies her as a model.
+   [climax] Seo turns out to have a lovely singing voice, which cancels her tactlessness in Nozaki's eyes and makes her a manga character.
+### h14-05 | Ouran High School Host Club ep2 (2006) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [comedy] Tamaki's melodramatic soliloquies
+### r01-02 | Hidamari Sketch ep2 (2007) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=ominous_hint
+   [a3] A rumour grows that the room has a mystery (creaking sounds, singing in the night), therefore the group half-seriously suspects something odd.
+   [borrow] Build a spooky thread out of sounds only (a creak, a distant whistle) and answer it with something kind to keep the register cosy.
+### r01-03 | Hidamari Sketch ep3 (2007) S comp=0 msu=none_noted dark=hint climax=gag_topper end=gag_button
+   [c_part] Short next-episode preview and an invitation to a karaoke gathering (spoken as the narrator), no story.
+### r01-04 | Tamako Market ep1 (2013) S comp=0 msu=diegetic_song_or_tune dark=hint climax=gag_topper end=new_normal
+   [b3] Tamako confides to the bird that she is trying to find the rest of a song her mother used to sing, therefore her private want appears quietly.
+   [prot.want] to make mochi more loved (new ideas) and to find the song her late mother used to hum
+   [prot.how_the_want_is_shown] She pitches a mochi tree before the first minute is over, and later hums half a tune to people hoping they know the rest.
+   [setup] Tamako hums scraps of an unknown song
+### r04-05 | Hell Girl ep2 (2005) S comp=1 msu=leitmotif_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [a1] A stalker leaves messages that mix a children's rhyme with threats, therefore the girl, Ryoko, is frightened in her own home.
+   [b5] The rhyme from the stalker's messages is turned against him in the final scene, therefore the motif closes.
+   [climax] The stalker is taken to Hell with the rhyme repeated; he is shown not to regret anything.
+   [comedy] none to speak of (a cute rhyme used as an ironic threat)
+   [dark] stalker messages as a nursery rhyme
+   [shift] A children's rhyme sung in a sing-song voice carries the threat, so the menace is cute and horrible at the same time.
+   [setup] The stalker sends a nursery-rhyme message about a lost kitten.
+   [payoff] The rhyme is repeated at the moment he is sent to Hell.
+   [borrow] Give the villain a signature children's rhyme and play it back at his punishment.
+### r04-06 | Hell Girl ep3 (2005) S comp=1 msu=diegetic_song_or_tune|leitmotif_noted dark=death_or_gore climax=ritual_or_cure end=quiet_image
+   [shift] The crowd chant of the pitcher's name returns as a horror chorus in the Hell scene, so the same sound moves from cheering to accusation.
+   [payoff] The chant returns as an accusing chorus in Hell.
+   [borrow] Reuse a crowd sound from act one as the horror chorus of the punishment.
+### r04-07 | The Promised Neverland ep1 (2019) S comp=1 msu=leitmotif_noted|diegetic_song_or_tune dark=death_or_gore climax=reveal_or_twist end=vow_or_setting_out
+   [shift] Warmth is held for most of the episode so the reveal lands as a total reversal; the same lullaby-and-toy imagery is used on both sides of the turn.
+### r04-08 | The Promised Neverland ep2 (2019) S comp=1 msu=leitmotif_noted dark=threat climax=choice_or_confession end=ominous_hint
+   [shift] Everyday routines (breakfast, chores, a lullaby) are held at full warmth while the heroes' interior commentary speaks in a flat, cold voice.
+### r05-02 | Hakumei and Mikochi ep2 (2018) S comp=0 msu=diegetic_song_or_tune dark=hint climax=quiet_gesture end=quiet_image
+   [a1] In town, Mikochi is voted first in a singing contest she did not enter, tied with the professional singer Konju, so a quiet rivalry starts.
+   [a3] At the harvest festival the two sing together so well that the tsukumogami (old objects with spirits) dance in the street.
+   [payoff] Mikochi's remedy and the shared duet.
+### r05-10 | Magical Circle Guru Guru (1994) ep1 (1994) S comp=0 msu=none_noted dark=threat climax=reveal_or_twist end=vow_or_setting_out
+   [avant] The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue comes after the opening song (about 86 s); nothing before the song carries story in the subtitle file.
+### r05-11 | Magical Circle Guru Guru (1994) ep2 (1994) S comp=0 msu=none_noted dark=none climax=performance_or_event end=new_normal
+   [avant] The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue starts after the opening song (about 89 s), with a short recap narration of the legend.
+### r05-12 | Magical Circle Guru Guru (1994) ep3 (1994) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [avant] The subtitle file is the English release in the kitsunekko folder (45 episodes, karaoke opening). Its first episode matches the 1994 series (a plain village boy forced to be the hero, a witch and the girl Kukuri). The first dialogue starts after the opening song (about 88 s) with the same short recap narration.

@@ -1,0 +1,104 @@
+[g01-02] Squid Girl (Shinryaku! Ika Mus 2: Subtitles show the opening song at about 1-89 s and the ending song at 1330-1409 s; no audio analysis.
+[g01-03] Squid Girl (Shinryaku! Ika Mus 3: Subtitles show the opening song at about 1-115 s and the ending song at 1330-1409 s; no audio data.
+[g01-04] Azumanga Daioh 1: Subtitles show the opening song ends about 93 s in, the ending song runs about 1321-1424 s, and a spoken preview follows; no audio analysis.
+[g01-05] Azumanga Daioh 2: Subtitles show the opening song to about 100 s and the ending song 1320-1424 s; no audio analysis.
+[g01-06] Azumanga Daioh 3: Subtitles show the opening song to about 90 s and the ending song 1320-1424 s; no audio analysis.
+[g01-07] Nichijou - My Ordinary Life 1: Subtitles show a long avant (0-~150 s), the opening song at about 152-227 s, the ending song at 1334-1413 s and a short preview; no audio analysis.
+[g01-10] Lucky Star 1: Subtitles show the opening song at about 6-90 s, the ending song at about 1356-1397 s and a preview after it; the ep has the highest line rate of the three (about 26.5 lines a minute); no audio analysis.
+[g01-11] Lucky Star 2: Subtitles show the opening song at about 6-90 s, the ending song at about 1349-1390 s, and a spoken coin-change tag plus preview after it; no audio analysis.
+[g02-05] Non Non Biyori 2: Chapters: prologue 0:00-1:00, opening 1:00-2:30, Part A 2:30, Part B 4:58, Part C 11:21, Part D 21:28, ending 22:05, preview 23:34. The long Part C (about 10 minutes) is one continuous date scene.
+[g04-09] Polar Bear Cafe (Shirokuma Caf 3: Subtitle structure: song gaps match episodes 1 and 2 (about 91 s opening and 95 s ending). Dialogue density is about 17.7 lines a minute.
+[g04-10] Daily Lives of High School Boy 1: Subtitle timing: avant of 101 s then a 101 s opening song; a second no-dialogue gap of 83 s near the end is a placeholder for the ending (an on-screen card says it was not ready). Dialogue is dense, about 18 lines a minute.
+[g04-11] Daily Lives of High School Boy 2: Subtitle timing: 3.6 minutes of avant, then an opening song of about 110 s, then a real ending song of about 98 s at 19:34, and 2.9 minutes of bonus chapter after it. Dialogue density about 20.6 lines a minute, the densest of the three.
+[g05-10] Pop Team Epic 1: Subtitle file confirms signs for each sketch ('Space Cat Company' credit cards). Dialogue gaps of about 67 s at 31 s and 741 s hold the opening-title parody; the episode is two 11.8 min halves with the same content.
+[g05-12] Pop Team Epic 3: A classical piece starts at 119 s and works as the entry marker; the subtitle file shows a gap of 118 s at 12.8 s, then 64 s at 630 s, 109 s at 724 s, and 62 s near 1343 s.
+[g07-09] Asobi Asobase 3: The file shows a 101 s gap from about 19:39, read as the ending song, followed by a final 'pastime' card and gag. There are text-message and social-media cards in the middle part.
+[g08-05] Hozuki's Coolheadedness (Hozuk 2: Not supported by the sources.
+[g08-06] Hozuki's Coolheadedness (Hozuk 3: Not supported by the sources.
+[g08-08] The Devil Is a Part-Timer! 2: No opening song; the ED style starts at about 1321 s.
+[g08-09] The Devil Is a Part-Timer! 3: Opening song 44-130 s (subtitle-style lines); ED 1320-1395 s; the gap of 102 s in dialogue is the opening song.
+[g08-11] Kaguya-sama: Love Is War 2: Opening song 55-147 s; ED follows the last line at about 1350 s.
+[g09-11] Made in Abyss 2: The OP follows a very short recap (36 s); the file has no lyric lines, so only the timing is known.
+[g10-04] Dorohedoro 1: Subtitles show a 128 s gap at about 2:06 (the OP) and a 93 s gap at about 21:54 (the ED), and a short end card text at 23:27-23:40 that frames each episode as a lesson about a curse.
+[g10-05] Dorohedoro 2: OP gap about 95 s starting at about 1:08; ED gap about 92 s at about 21:55; handwriting-styled titles are used for captions. Lines about 19 per minute.
+[g11-02] Mob Psycho 100 2: Subtitles show a short cold open (about 60 s) then a 90 s song gap; the on-screen counter runs through its own quick burst (30 to 35 percent) as a gag.
+[g11-10] Paranoia Agent 1: OP and ED song gaps are visible in the file (about 0 to 91 s, and about 1350 to 1442 s); the video file's chapter list marks an intermission of about 10 s at 11:38 to 11:48 and a preview at 24:00.
+[g13-07] xxxHolic 1: Not supported beyond the observed text: the lines include a shout repeated many times as an on-screen text gag, which implies a looped audio gag.
+[g13-08] xxxHolic 2: Not supported by sources.
+[g13-09] xxxHolic 3: Not supported by sources.
+[g15-04] Yo-kai Watch 1: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-05] Yo-kai Watch 2: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-06] Yo-kai Watch 3: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-07] The Morose Mononokean 1: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-08] The Morose Mononokean 2: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-09] The Morose Mononokean 3: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-11] In/Spectre (Kyokou Suiri) 2: Subtitles show an opening song gap of about 98 s starting at 22.5 s and an ending song gap of about 97 s starting at 1328 s; a preview follows.
+[g15-12] In/Spectre (Kyokou Suiri) 3: Subtitles show an opening song gap of about 90 s starting at 62 s and an ending song gap of about 94 s starting at 1331 s; a preview follows. Sign overlays show posters and news text.
+[g16-08] Bleach 2: OP about 1-80 s, ED about 1319 s, preview after.
+[g16-10] YuYu Hakusho 1: The subtitle file shows no song lyrics; the OP and ED are likely not in this release. Not verified.
+[g16-11] YuYu Hakusho 2: No song lyrics in file; likely trimmed. Not verified.
+[g18-08] Cardcaptor Sakura 2: Dialogue is lighter near the night hunt; the spell sequence (key, wind binding, seal) is repeated, and each run is shorter, so the audience feels a routine.
+[g19-05] Shugo Chara! 2: Ending song at about 22:28 for about 92 s, then a short tag. No OP gap shows because the first dialogue arrives at about 2:00.
+[g20-03] Attack on Titan 3: Only dub subtitles; the ending song sits at about 1325-1436 s and the preview at the very end. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-06] Fullmetal Alchemist: Brotherho 3: The microphone gag implies the priest's speech is amplified in-world; the ending-song gap is at 1344-1437 s.
+[g20-08] Erased (Boku dake ga Inai Mach 2: Opening-song lyric styles run 55-114 s; the ending lyrics run 1285-1366 s; the dialogue has no long songless gaps otherwise. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-11] From the New World (Shinsekai  2: The subtitle file shows title text at 89-95 s, no opening-song lyric styles, ending-song lyrics at 1264-1334 s and a short coda at about 1348 s. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g22-02] The Tatami Galaxy 2: Film-clapboard and end-card typography are on-screen text devices in the subtitle file; dialogue density is about 26 lines a minute.
+[g22-08] Durarara!! 2: The same scene (a meeting in the street) is replayed from a second side, so the audience hears repeated dialogue in a new context; ending song at about 22:36 for about 99 s; the story handles a suicide plan seriously.
+[g22-10] Baccano! 1: The ending song starts at about 22:45 and lasts about 100 s; the preview is delivered by two characters as a silly Q&A, which is a running gag of the show.
+[g22-11] Baccano! 2: The ending song starts about 22:50 and runs about 95 s; the preview is delivered by the clown pair.
+[g23-03] Steins;Gate 3: Dialogue is the densest of the three episodes (about 23 lines a minute); the ending is on a text report so audio is minimal.
+[g25-07] Haikyu!! 1: Opening song starts at about 45 s for 93 s; ending song starts at about 1358 s for 94 s, then a preview.
+[g25-08] Haikyu!! 2: Opening song about 32 s (92 s); ending song near 1361 s; preview at the end.
+[g25-12] Hunter x Hunter (2011) 3: Recap, opening song at about 35 s for 82 s; ending song at about 1318 s for 91 s.
+[g26-03] One Piece 3: Not supported by the subtitle file.
+[h01-03] Dropkick on My Devil! (Jashin- 3: OP lyrics start at about 62 s and the ED lyrics at about 22:30; nothing further is readable from the subtitles.
+[h01-06] Mieruko-chan 3: OP lyrics at about 109 s and ED lyrics at about 21:50; the repeated crowd phrase is likely an audio gag but this is only inferred.
+[h03-05] Death Parade 2: Opening song about 57 s to 121 s (gap 41.8 s to 138 s); ending song about 1270 s to 1339 s.
+[h03-06] Death Parade 3: Opening song about 14 s to 92 s; ending song about 1247 s to 1316 s; the sign track has styles for the bowling game.
+[h03-07] Magical Girl Raising Project 1: Opening song about 52 s to 132 s; ending song about 1313 s to 1401 s; a post-ending tag follows.
+[h04-04] Sayonara Zetsubou Sensei 1: Subtitle styles show a chalkboard caption style for puns, a sign and note layer for on-screen text; much of the gag logic is read, not heard. Songs: opening gap 46-160 s, ending 1317-1413 s.
+[h04-06] Sayonara Zetsubou Sensei 3: Subtitle styles show several sign layers and news banner captions; songs: opening gap 47-154 s and ending 1289-1414 s.
+[h04-10] Arakawa Under the Bridge 1: Subtitles use numbered Part cards through the episode (about nine), a structural device; no gaps over 60 s are found, so song timing is not measurable from this file.
+[h05-08] Shiki 2: The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song.
+[h06-01] Ghost Stories (Gakkou no Kaida 1: Opening song lyrics run from about 0:48 to 2:15; the ending song with its English hook line is on screen at about 21:50 to 23:20 (from the subtitle file only). No audio gags are knowable from text.
+[h06-04] Ghost Hunt 1: Subtitle text shows each story in the avant ending with a light going out; there is a roughly 100 s opening-song gap at about 3:22 and an ending gap at about 21:55, and the next-episode line after it. No audio detail beyond that.
+[h06-05] Ghost Hunt 2: Only text: a Latin-style prayer is recited at length (subtitle shows scripture read in the dark) and then drops out for the roof falling; opening gap at about 1:02 and ending gap at about 22:09.
+[h06-09] Hell Teacher Nube (Jigoku Sens 3: Text only: opening gap at 1:08 to 2:52 and ending gap at 20:50; no audio gag is knowable.
+[h06-11] Dusk Maiden of Amnesia (Tasoga 2: Opening-song lyrics about 0:50 to 2:09 and ending lyrics about 22:08 to 22:56 (file markings); text only otherwise.
+[h07-10] Kaiba 1: Dialogue is sparse in the first 150 s (first line at 152 s); the opening song begins at about 260 s and lasts 77 s; ending song about 90 s from 1345 s.
+[h08-02] Mitsuboshi Colors 2: Running verbal chain gag across the pond scene and the end; opening and ending are outside the dialogue track.
+[h08-06] Strawberry Marshmallow 3: The ending song sits at about 22 minutes; a teaser follows.
+[h08-08] Minami-ke 2: Opening and ending are outside the dialogue track.
+[h08-10] YuruYuri 1: A running audio gag is Akari's name called from outside; the opening is after the cold open.
+[h08-11] YuruYuri 2: Cold open then the opening song; the preview is after the ending.
+[h08-12] YuruYuri 3: Cold open then the opening song; the summary after the ending.
+[h09-04] Gabriel DropOut 1: Interface-style graphics (game pop-ups, ads) are typeset on screen as visual gags; not verified beyond the subtitles.
+[h09-05] Gabriel DropOut 2: Menu text on the ticket machine is used as a visual rhythm gag; not verified beyond the subtitles.
+[h09-06] Gabriel DropOut 3: Not verified beyond the subtitles.
+[h09-08] Binbougami ga! 2: Fake preview at the end; not verified beyond the subtitles.
+[h09-09] Binbougami ga! 3: Not verified beyond the subtitles.
+[h11-04] BNA: Brand New Animal 1: A 63 s speech-free stretch around 490 s may be the opening song or the festival entry; the subtitles do not say. The festival crowd and mayor are the main audio events.
+[h11-10] Blood Lad 1: Opening song at about 105-204 s (99 s) and ending song at about 1359-1453 s (94 s); the title text is animated at about 198 s; a short coda follows.
+[h11-12] Blood Lad 3: Opening song at about 44-144 s; ending song at about 1336-1431 s; a short coda follows.
+[h12-02] Ranma 1/2 2: Not in the subtitles.
+[h12-03] Ranma 1/2 3: Not in the subtitles.
+[h12-10] Trigun 1: Not covered by the subtitles; the opening song comes first.
+[h12-11] Trigun 2: Not covered by the subtitles.
+[h12-12] Trigun 3: Not covered by the subtitles. This card is a partial read (about one fifth of the lines sampled).
+[h14-03] Monthly Girls' Nozaki-kun 3: Nothing beyond timing: dialogue-heavy, fastest line rate of the three (21.5 lines per minute).
+[h14-06] Ouran High School Host Club 3: Subtitle file includes song lyrics; nothing else claimed.
+[h14-08] Tanaka-kun Is Always Listless 2: Dialogue data shows the cold open is only 101 s; nothing further claimed.
+[h14-09] Tanaka-kun Is Always Listless 3: Nothing beyond timing: the long avant (267 s) pushes the opening song to the 4:27 mark.
+[r01-06] Tamako Market 3: Songs sit in a 91 s opening gap and a 92 s ending gap; the episode is dialogue-light compared with ep 1 (about 21 per min).
+[r01-10] Barakamon 1: Opening song in a 99 s gap from about 120 s; ending song in a 95 s gap from about 1263 s, then a post-ending tag. Dialogue is moderate (about 17 per min).
+[r01-12] Barakamon 3: About 20 lines per min, with dialect gags. Opening starts about 96 s, ending about 1232 s, then a tag of about 40 s.
+[r02-08] Sgt. Frog (Keroro Gunso) 2: From the subtitles only: a sign-gag opening, an ending song window around 21:58 to 23:05 and a presenter address at the end.
+[r02-09] Sgt. Frog (Keroro Gunso) 3: From the subtitles only: a sign-gag song window at the start and ending song around 21:51 to 23:05; a mid-episode message to viewers about batteries.
+[r02-11] Hinamatsuri 2: From the subtitles only: OP window at 63 to 154 s, ending song at 1325 to 1415 s, next-time card at about 23:36.
+[r02-12] Hinamatsuri 3: From the subtitles only: OP window about 59 to 156 s, ED about 1325 to 1415 s.
+[r03-03] Tengen Toppa Gurren Lagann 3: The file shows no opening-song gap. The next-time reel is subtitled after the To Be Continued card at 20:40. The finishing-move name from episode 2 recurs as a spoken call.
+[r03-06] FLCL 3: The file has no 60 s+ gap; the credit lists a song for episodes 2 and 3 in the style of an opening, but the subtitles do not show where it plays. The first line starts at 6 s.
+[r03-08] One-Punch Man 2: The subtitle file includes the opening lyrics from 2:09 to 3:28 and the ending lyrics from 22:11 to 23:36, then the c-part at 23:40 and the preview at 24:00. The first line is at 1 s, so the avant starts on talk, not on picture.
+[r03-09] One-Punch Man 3: The subtitle file has the opening lyrics at 2:37 to 3:56 and the ending lyrics at 22:02 to 23:27; the c-part is at 23:32 and the preview at 24:20. The first line comes at 6 s.
+[r04-12] Summer Time Rendering 3: The chapter list shows only intro (0-0:48), opening song (0:48-2:18), part A to 11:40, part B to 23:26 and a preview; there is no ending-song chapter, so this episode seems to go straight from the fireworks to the preview.

@@ -1,0 +1,964 @@
+[g01-01] Squid Girl (Shinryaku! Ika Musume) ep1 (2010) conf=S comp=1 msu=none_noted | lpm=17.4 sil=23.3 first=8.2
+  SOUND: Subtitles show the avant (0-23 s), the opening song (about 23-111 s), the ending song (1330-1409 s) and a spoken tag after it; I only have text, so I cannot report where music stops or any audio gag.
+[g01-02] Squid Girl (Shinryaku! Ika Musume) ep2 (2010) conf=S comp=1 msu=none_noted | lpm=16.9 sil=27.9 first=97.7
+  SOUND: Subtitles show the opening song at about 1-89 s and the ending song at 1330-1409 s; no audio analysis.
+[g01-03] Squid Girl (Shinryaku! Ika Musume) ep3 (2010) conf=S comp=1 msu=none_noted | lpm=19.5 sil=9.1 first=117.7
+  SOUND: Subtitles show the opening song at about 1-115 s and the ending song at 1330-1409 s; no audio data.
+[g01-04] Azumanga Daioh ep1 (2002) conf=S comp=0 msu=none_noted | lpm=23.8 sil=36.5 first=95.2
+  SOUND: Subtitles show the opening song ends about 93 s in, the ending song runs about 1321-1424 s, and a spoken preview follows; no audio analysis.
+[g01-05] Azumanga Daioh ep2 (2002) conf=S comp=0 msu=none_noted | lpm=16.3 sil=27.3 first=102.5
+  SOUND: Subtitles show the opening song to about 100 s and the ending song 1320-1424 s; no audio analysis.
+[g01-06] Azumanga Daioh ep3 (2002) conf=S comp=0 msu=none_noted | lpm=18.9 sil=24.0 first=92.2
+  SOUND: Subtitles show the opening song to about 90 s and the ending song 1320-1424 s; no audio analysis.
+[g01-07] Nichijou - My Ordinary Life ep1 (2011) conf=S comp=0 msu=none_noted | lpm=14.0 sil=37.5 first=3.6
+  SOUND: Subtitles show a long avant (0-~150 s), the opening song at about 152-227 s, the ending song at 1334-1413 s and a short preview; no audio analysis.
+[g01-08] Nichijou - My Ordinary Life ep2 (2011) conf=S comp=0 msu=none_noted | lpm=12.1 sil=51.2 first=1.9
+  SOUND: Subtitles show a cold open of about 105 s, the opening song at about 105-180 s and the ending song at 1326-1400 s; this episode has the longest silence of the three (about 51 s); no audio analysis.
+[g01-09] Nichijou - My Ordinary Life ep3 (2011) conf=S comp=0 msu=none_noted | lpm=15.0 sil=31.0 first=145.6
+  SOUND: Subtitles show an avant of about 55 s without dialogue, the opening song at about 55-130 s and the ending song at 1293-1369 s; no audio analysis.
+[g01-10] Lucky Star ep1 (2007) conf=S comp=0 msu=none_noted | lpm=26.5 sil=16.0 first=92.1
+  SOUND: Subtitles show the opening song at about 6-90 s, the ending song at about 1356-1397 s and a preview after it; the ep has the highest line rate of the three (about 26.5 lines a minute); no audio analysis.
+[g01-11] Lucky Star ep2 (2007) conf=S comp=0 msu=none_noted | lpm=27.5 sil=19.6 first=91.3
+  SOUND: Subtitles show the opening song at about 6-90 s, the ending song at about 1349-1390 s, and a spoken coin-change tag plus preview after it; no audio analysis.
+[g01-12] Lucky Star ep3 (2007) conf=S comp=0 msu=none_noted | lpm=27.8 sil=6.5 first=91.1
+  SOUND: Subtitles show the opening song at about 6-90 s, the ending song at about 1350-1405 s and a spoken preview after it; this episode has the lowest longest-silence (about 6.5 s) of the three; no audio analysis.
+[g02-01] K-On! ep1 (2009) conf=S comp=0 msu=diegetic_song_or_tune | lpm=18.1 sil=53.8 first=31.3
+  SOUND: Subtitles show the opening song at about 1:54, after a 2-minute cold open, and the ending song at about 22:20, then a next-episode preview. The band's performance scene has almost no spoken lines for about a minute, so music carries the emotional beat.
+[g02-02] K-On! ep2 (2009) conf=S comp=0 msu=none_noted | lpm=17.9 sil=18.8 first=3.2
+  SOUND: Opening song at about 0:52 after a very short cold open; ending song at about 22:15. The guitar's loud first play (volume gag) is the audio payoff of the episode.
+[g02-03] K-On! ep3 (2009) conf=S comp=0 msu=none_noted | lpm=16.5 sil=29.7 first=1.1
+  SOUND: Opening song around 0:51; ending around 22:19. Subtitles show a calm, mostly dialogue-driven middle with no performance scene.
+[g02-04] Non Non Biyori ep1 (2013) conf=S comp=0 msu=none_noted | lpm=13.6 sil=107.3 first=145.1
+  SOUND: Chapter marks in the release give: intro 0:00-2:57, opening 2:57-4:27, Part A, Part B at 11:35, Part C at 17:27, ending 22:05, preview 23:35. The 145 s of no speech at the start and the 107 s mid-Part-C stretch are scenery sequences.
+[g02-05] Non Non Biyori ep2 (2013) conf=S comp=0 msu=none_noted | lpm=17.5 sil=23.7 first=1.6
+  SOUND: Chapters: prologue 0:00-1:00, opening 1:00-2:30, Part A 2:30, Part B 4:58, Part C 11:21, Part D 21:28, ending 22:05, preview 23:34. The long Part C (about 10 minutes) is one continuous date scene.
+[g02-06] Non Non Biyori ep3 (2013) conf=S comp=0 msu=none_noted | lpm=17.2 sil=33.4 first=12.8
+  SOUND: Chapters: prologue 0:00-1:25, opening 1:25-2:55, Part A 2:55, B 8:41, C 16:58, D 21:00, ending 22:18, preview 23:34. About 14 s of silence closes the story before the ending song.
+[g02-07] Laid-Back Camp (Yuru Camp) ep1 (2018) conf=S comp=0 msu=ed_over_final_scene | lpm=9.1 sil=74.6 first=3.0
+  SOUND: Chapter marks in the release: avant 0:00-1:03, opening 1:03-2:33, Part A 2:33, Part B 13:07, ending section 22:40. The opening is followed by about 75 s with no speech (about 2:33 to 3:47), and two more silent stretches of roughly 66 s (about 5:45 and 10:42). The ending song lyrics sit over the last scene.
+[g02-08] Laid-Back Camp (Yuru Camp) ep2 (2018) conf=S comp=0 msu=none_noted | lpm=12.6 sil=64.4 first=7.2
+  SOUND: Chapters: opening 1:13-2:43, Part A 2:43, Part B 11:21, ending song 20:26-21:55, epilogue 21:55, preview 23:25. A 64 s silent stretch around 17:57 to 19:01 precedes the sunrise image.
+[g02-09] Laid-Back Camp (Yuru Camp) ep3 (2018) conf=S comp=0 msu=none_noted | lpm=12.0 sil=52.3 first=20.2
+  SOUND: Chapters: avant 0:00-3:37, opening 3:37-5:07, Part A 5:07, Part B 11:57, ending song 21:01-22:31, post-ending scene 22:31-23:25, preview 23:25. Very few spoken lines during the first 20 seconds (only a repeated searching sound line).
+[g02-10] Bocchi the Rock! ep1 (2022) conf=S comp=0 msu=diegetic_song_or_tune | lpm=26.2 sil=15.5 first=0.5
+  SOUND: The subtitle file includes the opening song's lyric lines (about 3:06 to 4:09) and a title card at 4:20 with the show logo. The ending song runs about 22:05 to 23:35 with no lyrics in the file. This is a dense script: about 500 lines in under 22 minutes of story, including on-screen text.
+[g02-11] Bocchi the Rock! ep2 (2022) conf=S comp=0 msu=none_noted | lpm=27.9 sil=12.6 first=27.4
+  SOUND: Title card (#02) at about 2:00 follows the opening song (about 0:30 to 2:00); ending song starts around 22:05 with its lyrics included in the subtitle file. The episode has about 530 lines, even denser than episode 1.
+[g02-12] Bocchi the Rock! ep3 (2022) conf=S comp=0 msu=none_noted | lpm=24.1 sil=20.7 first=1.8
+  SOUND: Title card (#3) at about 5:07 after the opening song (about 3:37 to 5:07); ending song from about 22:05 with lyrics in the subtitle file. Strongest dialogue density in the sample after episode 2.
+[g04-07] Polar Bear Cafe (Shirokuma Cafe) ep1 (2012) conf=S comp=0 msu=none_noted | lpm=16.8 sil=52.8 first=91.2
+  SOUND: Unverified except by structure: opening song runs about 91 s, ending song about 94 s, then a 30 s preview. Dialogue gaps are long and quiet in the chase to the cafe (about 53 s with almost no talk).
+[g04-08] Polar Bear Cafe (Shirokuma Cafe) ep2 (2012) conf=S comp=0 msu=none_noted | lpm=16.9 sil=33.6 first=91.8
+  SOUND: Subtitle structure only: opening song about 92 s, ending song about 93 s; a title card named for a menu board with a repeated bamboo gag at about 6:00.
+[g04-09] Polar Bear Cafe (Shirokuma Cafe) ep3 (2012) conf=S comp=0 msu=none_noted | lpm=17.7 sil=17.3 first=91.4
+  SOUND: Subtitle structure: song gaps match episodes 1 and 2 (about 91 s opening and 95 s ending). Dialogue density is about 17.7 lines a minute.
+[g04-10] Daily Lives of High School Boys (Danshi Koukousei no Nichijou) ep1 (2012) conf=S comp=0 msu=op_withheld_or_moved | lpm=18.4 sil=40.0 first=9.4
+  SOUND: Subtitle timing: avant of 101 s then a 101 s opening song; a second no-dialogue gap of 83 s near the end is a placeholder for the ending (an on-screen card says it was not ready). Dialogue is dense, about 18 lines a minute.
+[g04-11] Daily Lives of High School Boys (Danshi Koukousei no Nichijou) ep2 (2012) conf=S comp=0 msu=none_noted | lpm=20.6 sil=26.4 first=11.9
+  SOUND: Subtitle timing: 3.6 minutes of avant, then an opening song of about 110 s, then a real ending song of about 98 s at 19:34, and 2.9 minutes of bonus chapter after it. Dialogue density about 20.6 lines a minute, the densest of the three.
+[g04-12] Daily Lives of High School Boys (Danshi Koukousei no Nichijou) ep3 (2012) conf=S comp=0 msu=none_noted | lpm=18.1 sil=25.2 first=7.4
+  SOUND: Subtitle timing: avant 57 s, opening song 106 s; a second dialogue-free gap of 79 s at 13:45 (not identified: likely a visual or music piece); ending song about 111 s at 20:20; short girls' skit after it. Dialogue about 18 lines a minute.
+[g05-04] The Disastrous Life of Saiki K. ep1 (2016) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-05] The Disastrous Life of Saiki K. ep2 (2016) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-06] The Disastrous Life of Saiki K. ep3 (2016) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-07] Mr. Osomatsu (Osomatsu-san) ep1 (2015) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-08] Mr. Osomatsu (Osomatsu-san) ep2 (2015) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-09] Mr. Osomatsu (Osomatsu-san) ep3 (2015) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g05-10] Pop Team Epic ep1 (2018) conf=S comp=0 msu=none_noted | lpm=10.2 sil=59.5 first=2.4
+  SOUND: Subtitle file confirms signs for each sketch ('Space Cat Company' credit cards). Dialogue gaps of about 67 s at 31 s and 741 s hold the opening-title parody; the episode is two 11.8 min halves with the same content.
+[g05-11] Pop Team Epic ep2 (2018) conf=S comp=0 msu=insert_song_at_climax | lpm=12.2 sil=30.3 first=105.3
+  SOUND: The insert song 'Love Me * Pop Team Epic' runs about 384 to 471 s in the first half (subtitles show a lyric block). The second half repeats the content from about 815 s; a 106 s gap near 710 s holds the preview and the second-half title.
+[g05-12] Pop Team Epic ep3 (2018) conf=S comp=0 msu=none_noted | lpm=10.0 sil=57.2 first=4.4
+  SOUND: A classical piece starts at 119 s and works as the entry marker; the subtitle file shows a gap of 118 s at 12.8 s, then 64 s at 630 s, 109 s at 724 s, and 62 s near 1343 s.
+[g06-01] Excel Saga ep1 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g06-02] Excel Saga ep2 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g06-03] Excel Saga ep3 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g07-01] KonoSuba: God's Blessing on This Wonderful World! ep1 (2016) conf=S comp=0 msu=none_noted | lpm=17.8 sil=24.7 first=7.4
+  SOUND: From the file: the OP lyric track runs at roughly 1:51-3:11 after the avant, and the ED lyrics run after the last story line. A long dialogue gap of about 107 s near 19:53 is the labour montage, which I read as music-led; I cannot confirm the track from text.
+[g07-02] KonoSuba: God's Blessing on This Wonderful World! ep2 (2016) conf=S comp=0 msu=none_noted | lpm=19.1 sil=23.0 first=19.4
+  SOUND: The dialogue gap after the avant (about 105 s from 1:56) matches the OP lyric track (about 1:58-3:18). The ED follows the last line at roughly 22:07. I cannot read score or sound effects from text.
+[g07-03] KonoSuba: God's Blessing on This Wonderful World! ep3 (2016) conf=S comp=0 msu=none_noted | lpm=19.9 sil=24.8 first=3.8
+  SOUND: The 95 s gap from about 2:00 fits the OP; the ED lyric styles run from about 22:09. There is no dialogue gap in the middle, so no insert song is visible in the text.
+[g07-04] Grand Blue Dreaming ep1 (2018) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g07-05] Grand Blue Dreaming ep2 (2018) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g07-06] Grand Blue Dreaming ep3 (2018) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g07-07] Asobi Asobase ep1 (2018) conf=S comp=0 msu=op_withheld_or_moved | lpm=22.9 sil=16.8 first=108.1
+  SOUND: The file shows a 91 s dialogue gap from about 21:17 to 22:48, which fits an ending song in the middle of the half hour followed by a short coda; the opening gap is read as the first 90 s. Each part has a bold title card and an 'Asobi Asobase' eyecatch card.
+[g07-08] Asobi Asobase ep2 (2018) conf=S comp=0 msu=op_withheld_or_moved | lpm=22.8 sil=13.4 first=94.0
+  SOUND: The file shows a 95 s gap from about 21:36 to 23:11, read as the ending song in the middle; part-title and eyecatch cards mark the four parts at 1:30, 7:22, 11:58 and 17:03.
+[g07-09] Asobi Asobase ep3 (2018) conf=S comp=0 msu=op_withheld_or_moved | lpm=21.4 sil=11.5 first=95.0
+  SOUND: The file shows a 101 s gap from about 19:39, read as the ending song, followed by a final 'pastime' card and gag. There are text-message and social-media cards in the middle part.
+[g07-10] Aggretsuko ep1 (2018) conf=S comp=0 msu=diegetic_song_or_tune|op_withheld_or_moved | lpm=14.5 sil=38.8 first=11.9
+  SOUND: The file shows no opening or ending song in the dialogue (no gaps); the on-screen text includes a repeated job-change ad bumper and the karaoke lyrics as a subtitled song near the end (about 13:38-14:38). Where score is silent or loud cannot be read from text.
+[g07-11] Aggretsuko ep2 (2018) conf=S comp=0 msu=diegetic_song_or_tune | lpm=16.7 sil=40.3 first=18.9
+  SOUND: No song gaps in the file; the same job-change ad bumper is shown on screen near 4:08, and a short song-like lyric of rage plays in the middle (about 9:20-9:34).
+[g07-12] Aggretsuko ep3 (2018) conf=S comp=0 msu=none_noted | lpm=15.4 sil=47.5 first=13.0
+  SOUND: No song gaps in the file; a 57 s silence of dialogue near 1:06-2:03 follows the cold open and may hold a title or music beat I cannot identify.
+[g08-01] Cromartie High School ep1 (2003) conf=S comp=0 msu=none_noted | lpm=23.2 sil=51.9 first=0
+  SOUND: Opening lyrics are subtitled, a rock-style song; calm letter narration plays over a loud image; a next-episode preview follows the ending song.
+[g08-02] Cromartie High School ep2 (2003) conf=S comp=0 msu=none_noted | lpm=20.4 sil=50.0 first=0
+  SOUND: Letter narration is deadpan over action; the English subtitle shows a title-card format repeated each episode; ED silence of about 50 s at the end.
+[g08-03] Cromartie High School ep3 (2003) conf=S comp=0 msu=diegetic_song_or_tune | lpm=12.3 sil=55.1 first=0
+  SOUND: This episode is built on a song: two long dialogue-free passages (about 79 s and 61 s) where the music is the content; this is why the detector found gaps over 60 s that are not the opening or ending song.
+[g08-04] Hozuki's Coolheadedness (Hozuki no Reitetsu) ep1 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Not supported by the sources; from reliable general knowledge: a cheerful, brassy opening song sung by the cast.
+[g08-05] Hozuki's Coolheadedness (Hozuki no Reitetsu) ep2 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Not supported by the sources.
+[g08-06] Hozuki's Coolheadedness (Hozuki no Reitetsu) ep3 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Not supported by the sources.
+[g08-07] The Devil Is a Part-Timer! ep1 (2013) conf=S comp=1 msu=op_withheld_or_moved | lpm=17.9 sil=35.8 first=7
+  SOUND: The subtitles carry a narrator for the avant; no opening song is placed; the ending song begins after the last line (~1323 s). A separate style for 'demonspeak' marks the original-world language heard only by a few characters.
+[g08-08] The Devil Is a Part-Timer! ep2 (2013) conf=S comp=1 msu=op_withheld_or_moved | lpm=22.5 sil=29.3 first=2
+  SOUND: No opening song; the ED style starts at about 1321 s.
+[g08-09] The Devil Is a Part-Timer! ep3 (2013) conf=S comp=1 msu=none_noted | lpm=22.7 sil=12.2 first=1
+  SOUND: Opening song 44-130 s (subtitle-style lines); ED 1320-1395 s; the gap of 102 s in dialogue is the opening song.
+[g08-10] Kaguya-sama: Love Is War ep1 (2019) conf=S comp=0 msu=none_noted | lpm=20.5 sil=14.0 first=1
+  SOUND: The English subtitles show on-screen title cards; the opening song runs about 55-147 s (92 s gap). Music from the show-level score is a comic-epic orchestra (from general knowledge).
+[g08-11] Kaguya-sama: Love Is War ep2 (2019) conf=S comp=0 msu=none_noted | lpm=22.4 sil=8.8 first=1
+  SOUND: Opening song 55-147 s; ED follows the last line at about 1350 s.
+[g08-12] Kaguya-sama: Love Is War ep3 (2019) conf=S comp=0 msu=none_noted | lpm=19.4 sil=23.1 first=1
+  SOUND: Opening song 28-118 s; ending song from about 1341 s (92 s). The final chapter uses less speech (longest silence 23 s).
+[g09-01] Puella Magi Madoka Magica ep1 (2011) conf=S comp=1 msu=insert_song_at_climax | lpm=14.2 sil=37.4 first=90.1
+  SOUND: Dream opens quietly; the OP is placed right after the dream so the theme song lands as the exhale. Insert track appears at the fight (per sub clock: the lyric track has short song fragments at around 614 s and 1056 s).
+[g09-02] Puella Magi Madoka Magica ep2 (2011) conf=S comp=1 msu=none_noted | lpm=16.2 sil=43.0 first=9.0
+  SOUND: Per sub clock the ending song starts at 1436 s, after the closing line, so the last line is spoken in silence before the theme. Mami's finishing attack has a call-out (a shout in Italian) typical of the show.
+[g09-03] Puella Magi Madoka Magica ep3 (2011) conf=S comp=1 msu=none_noted | lpm=14.7 sil=50.6 first=6.3
+  SOUND: The lyric track shows the ending song starting at 1356 s, directly after the argument over the Grief Seed, so the last spoken beat in a dark scene is left hanging before the song; per the file the death scene itself is only a few seconds of dialogue.
+[g09-04] School-Live! (Gakkou Gurashi!) ep1 (2015) conf=S comp=1 msu=none_noted | lpm=18.9 sil=22.7 first=33.4
+  SOUND: The OP appears about 1:44, after a short avant; ending song at about 22:31 (subtitle clock). From reliable knowledge the show uses a bright, light score and the world sounds are muffled.
+[g09-05] School-Live! (Gakkou Gurashi!) ep2 (2015) conf=S comp=1 msu=none_noted | lpm=15.5 sil=35.1 first=7.7
+  SOUND: The OP lyric window is 102 to 186 s and the ending song begins about 1351 s per the subtitle clock; the 'Dead or Undead' sign is a typeset title card.
+[g09-06] School-Live! (Gakkou Gurashi!) ep3 (2015) conf=S comp=1 msu=none_noted | lpm=14.9 sil=50.9 first=2.8
+  SOUND: The avant is spoken narration in the teacher's voice; the OP window is 71 to 155 s per the subtitle clock. The ending song begins around 1351 s.
+[g09-07] Higurashi: When They Cry (2006) ep1 (2006) conf=S comp=1 msu=none_noted | lpm=16.8 sil=15.7 first=139.1
+  SOUND: From reliable knowledge: constant cicada chorus in the day scenes, with sudden quiet at dark moments. The ending song starts at 1324 s per the subtitle clock; a preview follows at about 1396 s.
+[g09-08] Higurashi: When They Cry (2006) ep2 (2006) conf=S comp=1 msu=none_noted | lpm=16.0 sil=28.5 first=2.5
+  SOUND: The OP is 56 s long on this clock after a 94 s avant; the ending song starts at 1324 s with a preview at about 1396 s.
+[g09-09] Higurashi: When They Cry (2006) ep3 (2006) conf=S comp=1 msu=none_noted | lpm=13.8 sil=29.7 first=1.9
+  SOUND: After the OP the show uses long silences with only the cicadas and the hero's whispered monologue; ending song starts at 1324 s per the subtitle clock, with the next-episode card around 1396 s.
+[g09-10] Made in Abyss ep1 (2017) conf=S comp=1 msu=op_withheld_or_moved | lpm=16.4 sil=38.7 first=4.2
+  SOUND: The OP lands after about 6:35 of story, so the show spends a full 6 minutes before the title. The ending song carries no subtitles; the story's last lines are narration.
+[g09-11] Made in Abyss ep2 (2017) conf=S comp=1 msu=none_noted | lpm=17.1 sil=41.2 first=2.3
+  SOUND: The OP follows a very short recap (36 s); the file has no lyric lines, so only the timing is known.
+[g09-12] Made in Abyss ep3 (2017) conf=S comp=1 msu=none_noted | lpm=18.3 sil=16.0 first=3.0
+  SOUND: The OP lyrics appear inside the dialogue file this time (about 101 to 172 s); no long silence. The story ends on a narrator reading a question rather than on a line from a character.
+[g10-01] Zombie Land Saga ep1 (2018) conf=S comp=1 msu=diegetic_song_or_tune | lpm=14.7 sil=45.8 first=8.9
+  SOUND: Subtitles show the longest wordless stretch of the three episodes (about 214 s with no dialogue, from about 1:14) and another wordless stretch of 60 s near 20:00; a music cue ('Music, come on!') triggers the zombie wake-up, so music is used as a plot switch. Title card comes at the end, just before the ending song.
+[g10-02] Zombie Land Saga ep2 (2018) conf=S comp=1 msu=none_noted | lpm=18.1 sil=21.5 first=-0.1
+  SOUND: Subtitles show lines at about 18 per minute and the longest silence only about 21 s: a busy episode. A single OP gap (about 96 s from about 1:28) and an ending gap (about 93 s). Title card appears in the recap-to-OP join, in the same slot as ep 1's card.
+[g10-03] Zombie Land Saga ep3 (2018) conf=S comp=1 msu=insert_song_at_climax|diegetic_song_or_tune | lpm=17.1 sil=28.2 first=0.8
+  SOUND: Subtitle lyrics run for about 3 minutes in the show section (from about 16:20), so a full insert song is carried by subtitles; the ending gap is not listed in the subtitle gaps (the file shows one gap only, at about 3:50), so the ED seems to sit under a different style. Lines per minute about 17.
+[g10-04] Dorohedoro ep1 (2020) conf=S comp=1 msu=none_noted | lpm=13.8 sil=23.2 first=6.2
+  SOUND: Subtitles show a 128 s gap at about 2:06 (the OP) and a 93 s gap at about 21:54 (the ED), and a short end card text at 23:27-23:40 that frames each episode as a lesson about a curse.
+[g10-05] Dorohedoro ep2 (2020) conf=S comp=1 msu=none_noted | lpm=19.2 sil=20.4 first=14.2
+  SOUND: OP gap about 95 s starting at about 1:08; ED gap about 92 s at about 21:55; handwriting-styled titles are used for captions. Lines about 19 per minute.
+[g10-06] Dorohedoro ep3 (2020) conf=S comp=1 msu=none_noted | lpm=18.0 sil=21.5 first=3.6
+  SOUND: OP gap of about 100 s from about 0:57; ED gap about 93 s from about 21:54; lines about 18 per minute and the longest silence about 21 s.
+[g10-10] Dandadan ep1 (2024) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g10-11] Dandadan ep2 (2024) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g10-12] Dandadan ep3 (2024) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g11-01] Mob Psycho 100 ep1 (2016) conf=S comp=1 msu=none_noted | lpm=21.2 sil=30 first=100.3
+  SOUND: The subtitles show a stretch of about 30 s with no dialogue at the climax and a 90 s opening-song gap around 8:00 of the file; captions carry the running gags.
+[g11-02] Mob Psycho 100 ep2 (2016) conf=S comp=1 msu=none_noted | lpm=22.4 sil=22 first=1.4
+  SOUND: Subtitles show a short cold open (about 60 s) then a 90 s song gap; the on-screen counter runs through its own quick burst (30 to 35 percent) as a gag.
+[g11-03] Mob Psycho 100 ep3 (2016) conf=S comp=1 msu=none_noted | lpm=19.3 sil=14 first=1.0
+  SOUND: Cold open about 40 s then a 90 s song gap; the subtitles show the counter changing as repeated text lines, and a stretch of stillness near the climax; chant sound gags in the cult.
+[g11-04] Soul Eater ep1 (2008) conf=S comp=1 msu=diegetic_song_or_tune | lpm=14.6 sil=33 first=3.0
+  SOUND: Same narrated recitation opens every episode; a phone number said aloud that also spells words; an ending song (about 1296 to 1367 s) and a short host-style chat after it.
+[g11-05] Soul Eater ep2 (2008) conf=S comp=1 msu=none_noted | lpm=15.6 sil=31 first=3.0
+  SOUND: The same narrated opening; a gap of about 100 s for the OP and title card; the rule recitation is a recurring audio gag; ending song around 1330 s.
+[g11-06] Soul Eater ep3 (2008) conf=S comp=1 msu=none_noted | lpm=14.9 sil=24 first=3.0
+  SOUND: Same narrated opening; a text title at about 440 s after the first scene (so the first mission scene runs before the title); ending song starts about 1330 s with a character recap before it.
+[g11-07] Wonder Egg Priority ep1 (2021) conf=S comp=1 msu=diegetic_song_or_tune|op_withheld_or_moved | lpm=12.3 sil=47 first=61.5
+  SOUND: No OP lyrics appear in this episode's subtitle file; the later episodes have OP lyrics in the subtitle file near the start. The mascot's sung no-comment line is a musical gag near the ending.
+[g11-08] Wonder Egg Priority ep2 (2021) conf=S comp=1 msu=none_noted | lpm=16.0 sil=43 first=11.2
+  SOUND: OP lyrics start at about 153 s and a title card comes after; the ED lyrics run about 1289 to 1362 s and show up in the subtitle file in Japanese, romaji and English; a long bench scene before the OP is mostly dialogue.
+[g11-09] Wonder Egg Priority ep3 (2021) conf=S comp=1 msu=none_noted | lpm=16.6 sil=27 first=4.8
+  SOUND: OP lyrics from about 106 s, title card at about 155 s; ED about 1289 to 1362 s; the file has no lines between the final shot at about 1271 s and the ED.
+[g11-10] Paranoia Agent ep1 (2004) conf=S comp=1 msu=none_noted | lpm=13.7 sil=49 first=107.0
+  SOUND: OP and ED song gaps are visible in the file (about 0 to 91 s, and about 1350 to 1442 s); the video file's chapter list marks an intermission of about 10 s at 11:38 to 11:48 and a preview at 24:00.
+[g11-11] Paranoia Agent ep2 (2004) conf=S comp=1 msu=none_noted | lpm=16.2 sil=40 first=110.0
+  SOUND: Same OP and ED gaps as episode 1 (about 0 to 91 s and 1348 to 1443 s); a short intermission at about 12:00; the final minutes run as a chanting hallucination.
+[g11-12] Paranoia Agent ep3 (2004) conf=S comp=1 msu=none_noted | lpm=14.8 sil=59 first=92.0
+  SOUND: Voicemail playback runs as a repeated audio device; the OP and ED gaps (about 0 to 91 s and 1349 to 1444 s) are visible; the file's chapter list shows an intermission of about 11:49 to 11:59.
+[g12-01] Toilet-Bound Hanako-kun ep1 (2020) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g12-02] Toilet-Bound Hanako-kun ep2 (2020) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g12-03] Toilet-Bound Hanako-kun ep3 (2020) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g12-04] Kemono Friends ep1 (2017) conf=S comp=1 msu=none_noted | lpm=15.4 sil=36 first=78
+  SOUND: Subtitles show Serval's meow as attack chant, and the interview clips as a different, flat, documentary voice cutting across the scene. Music choices are not established by the sources.
+[g12-05] Kemono Friends ep2 (2017) conf=S comp=1 msu=none_noted | lpm=15.6 sil=23 first=2
+  SOUND: The microphone-test and the looped robot search are running audio gags visible in the subtitles. Insert songs or music are not established by the sources.
+[g12-06] Kemono Friends ep3 (2017) conf=S comp=1 msu=diegetic_song_or_tune|leitmotif_noted | lpm=15.8 sil=32 first=9
+  SOUND: A sung motif of the ibis (searching for friends) recurs and is sung again with a better voice at the end; the throat gag pays off in sound. Other music is not established by the sources.
+[g12-07] Girls' Last Tour ep1 (2017) conf=S comp=1 msu=none_noted | lpm=9.8 sil=58 first=162
+  SOUND: The subtitles show long no-speech stretches (58 s and 63 s) that must be carried by ambient sound and the vehicle; the sources do not describe them. The first title card sits after a wordless opening.
+[g12-08] Girls' Last Tour ep2 (2017) conf=S comp=1 msu=none_noted | lpm=12.3 sil=55 first=15
+  SOUND: A long storm night and a flooded drain give two large ambient stretches (longest silence about 55 s). Whether music drops out is not established.
+[g12-09] Girls' Last Tour ep3 (2017) conf=S comp=1 msu=none_noted | lpm=12.4 sil=41 first=96
+  SOUND: A big explosion and a long stalled-lift silence are the loud and quiet extremes in the subtitles; the sources do not describe the sound. A post-ending coda gives the guest the last word.
+[g12-10] Shadows House ep1 (2021) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g12-11] Shadows House ep2 (2021) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g12-12] Shadows House ep3 (2021) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g13-01] Natsume's Book of Friends ep1 (2008) conf=S comp=1 msu=none_noted | lpm=14.4 sil=19.2 first=83.4
+  SOUND: The song plays before the first scene instead of after a cold open. The subtitle file shows long quiet stretches between lines (up to about 19 s), which fits a gentle, piano-led pace; no other audio detail is supported.
+[g13-02] Natsume's Book of Friends ep2 (2008) conf=S comp=1 msu=none_noted | lpm=15.0 sil=21.0 first=83.4
+  SOUND: Not supported beyond the pacing evidence: subtitles show spoken lines in rapid exchange then 15-20 s stretches of silence around the shrine scenes.
+[g13-03] Natsume's Book of Friends ep3 (2008) conf=S comp=1 msu=none_noted | lpm=16.4 sil=24.1 first=83.4
+  SOUND: Not supported beyond the pace: the subtitle file shows more offscreen voice lines (about 80) than the earlier two episodes, so the school and phone-like voice layer is heavier.
+[g13-04] Mushishi ep1 (2005) conf=S comp=1 msu=none_noted | lpm=12.5 sil=49.3 first=4.3
+  SOUND: From the subtitles: the episode runs with the narrator at the start and a long silence of nearly 50 s in the middle of the banquet, which suggests sound-led storytelling; nothing else is supported.
+[g13-05] Mushishi ep2 (2005) conf=S comp=1 msu=none_noted | lpm=9.2 sil=51.5 first=71.7
+  SOUND: Not supported beyond a 51 s silence in the subtitles, which fits a sound-sparse night treatment.
+[g13-06] Mushishi ep3 (2005) conf=S comp=1 msu=none_noted | lpm=11.7 sil=50.7 first=73.0
+  SOUND: The subtitle file has a 50 s silence and an explicit sound theme, so sound design is central; no details beyond that are supported.
+[g13-07] xxxHolic ep1 (2006) conf=S comp=1 msu=none_noted | lpm=17.3 sil=38.0 first=1.2
+  SOUND: Not supported beyond the observed text: the lines include a shout repeated many times as an on-screen text gag, which implies a looped audio gag.
+[g13-08] xxxHolic ep2 (2006) conf=S comp=1 msu=none_noted | lpm=17.3 sil=36.5 first=104.9
+  SOUND: Not supported by sources.
+[g13-09] xxxHolic ep3 (2006) conf=S comp=1 msu=none_noted | lpm=16.8 sil=41.5 first=91.2
+  SOUND: Not supported by sources.
+[g13-10] Mononoke ep1 (2007) conf=S comp=1 msu=none_noted | lpm=12.2 sil=54.0 first=48.3
+  SOUND: The subtitle file shows long silences (up to about 54 s) between spoken lines; no other detail is supported by what I fetched.
+[g13-11] Mononoke ep2 (2007) conf=S comp=1 msu=ed_over_final_scene | lpm=8.2 sil=43.5 first=3.0
+  SOUND: Not supported beyond a 48 s silence in the subtitle file.
+[g13-12] Mononoke ep3 (2007) conf=S comp=1 msu=none_noted | lpm=13.4 sil=29.8 first=2.3
+  SOUND: The subtitle file shows a 96 s unsubtitled stretch from about 7:32, which suggests a long wordless or music-led sequence; I cannot confirm what it is.
+[g14-01] Blue Exorcist ep1 (2011) conf=S comp=0 msu=op_withheld_or_moved|diegetic_song_or_tune | lpm=15.8 sil=30.7 first=11.3
+  SOUND: No opening song: episode runs the cold open, then a title card, straight to story; the ending song arrives after the cliffhanger line. Church chant plays under the exorcism.
+[g14-02] Blue Exorcist ep2 (2011) conf=S comp=0 msu=op_withheld_or_moved|music_stops_for_gag_or_scare | lpm=13.0 sil=56.5 first=2.2
+  SOUND: The OP song plays only after a two-minute recap-and-chase; the death scene is scored with chanting and silence; the title card for the episode name is held on screen. Ending song starts as the grave scene starts, then a longer post-ED scene continues.
+[g14-03] Blue Exorcist ep3 (2011) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=14.6 sil=20.5 first=6.8
+  SOUND: A comic mascot cartoon interlude appears in the middle (an eyecatch gag); the gun scene is nearly music-free; OP after the short flashback.
+[g14-04] Noragami ep1 (2014) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=17.7 sil=21.2 first=1.2
+  SOUND: The OP follows a 3-minute cold open; the c-part gag after the ending song is a short joke with a hard cut to the preview.
+[g14-05] Noragami ep2 (2014) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=16.8 sil=25.4 first=1.9
+  SOUND: The naming ritual is scored with a chant and then near silence.
+[g14-06] Noragami ep3 (2014) conf=S comp=0 msu=leitmotif_noted | lpm=17.5 sil=28.3 first=1.1
+  SOUND: A repeated whispered word becomes a musical motif through the station scene; the platform announcement is used as a running sound cue.
+[g14-07] Jujutsu Kaisen ep1 (2020) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g15-04] Yo-kai Watch ep1 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-05] Yo-kai Watch ep2 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-06] Yo-kai Watch ep3 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources do not say. From general knowledge of the series (unverified here): the ending is a dance song with a fixed routine, and each segment is a short self-contained story about one yokai.
+[g15-07] The Morose Mononokean ep1 (2016) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-08] The Morose Mononokean ep2 (2016) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-09] The Morose Mononokean ep3 (2016) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: Sources only name the opening and ending songs of the series. Nothing else is supported.
+[g15-10] In/Spectre (Kyokou Suiri) ep1 (2020) conf=S comp=0 msu=op_withheld_or_moved | lpm=14.6 sil=33.9 first=10.9
+  SOUND: Subtitles show a station announcement just before the title card; no opening song gap exists in this episode; an ending-song gap of about 94 s starts at 1332 s, and the preview follows. I cannot say from the subtitles where music stops.
+[g15-11] In/Spectre (Kyokou Suiri) ep2 (2020) conf=S comp=0 msu=none_noted | lpm=17.7 sil=19.7 first=7.0
+  SOUND: Subtitles show an opening song gap of about 98 s starting at 22.5 s and an ending song gap of about 97 s starting at 1328 s; a preview follows.
+[g15-12] In/Spectre (Kyokou Suiri) ep3 (2020) conf=S comp=0 msu=none_noted | lpm=17.5 sil=27.9 first=0.8
+  SOUND: Subtitles show an opening song gap of about 90 s starting at 62 s and an ending song gap of about 94 s starting at 1331 s; a preview follows. Sign overlays show posters and news text.
+[g16-01] Kamisama Kiss ep1 (2012) conf=S comp=0 msu=none_noted | lpm=19.5 sil=15.2 first=100.3
+  SOUND: OP plays right at the start before any dialogue; ED about 1360 s, followed by a short preview voice-over. Nothing else supported by the sources.
+[g16-02] Kamisama Kiss ep2 (2012) conf=S comp=0 msu=none_noted | lpm=17.5 sil=24.0 first=100.5
+  SOUND: OP at 5-87 s; ED about 1360 s with a short preview voice after. A dramatic line is read over a comic reveal about 516 s, which is a running gag style (grand dark intro for a silly bit).
+[g16-03] Kamisama Kiss ep3 (2012) conf=S comp=0 msu=none_noted | lpm=18.2 sil=9.8 first=102.7
+  SOUND: OP 5-87 s, ED about 1358 s then a preview voice. Nothing else supported.
+[g16-04] Demon Slayer: Kimetsu no Yaiba ep1 (2019) conf=S comp=0 msu=none_noted | lpm=14.7 sil=36.5 first=25.4
+  SOUND: No OP in this file; the subtitles carry no song lyrics, and the title card is the last line at about 1266 s. Premiere may be longer than this file (not verified).
+[g16-05] Demon Slayer: Kimetsu no Yaiba ep2 (2019) conf=S comp=0 msu=none_noted | lpm=12.9 sil=29.0 first=6.4
+  SOUND: OP sits at about 53-148 s after a 53 s opening; the show title card at about 556 s marks the eyecatch; ED about 1285-1380 s; preview after.
+[g16-06] Demon Slayer: Kimetsu no Yaiba ep3 (2019) conf=S comp=0 msu=none_noted | lpm=13.2 sil=26.4 first=10.3
+  SOUND: OP about 30-124 s (gap 93.6 s) after a 30 s diary avant; show title card at about 816 s as the eyecatch; ED about 1287-1380 s; PREVIEW after.
+[g16-07] Bleach ep1 (2004) conf=S comp=0 msu=none_noted | lpm=15.1 sil=26.8 first=118.0
+  SOUND: The OP lyrics are subbed from about 1 s to 80 s; ED lyrics from about 1320 s; the preview voice follows at about 1363 s.
+[g16-08] Bleach ep2 (2004) conf=S comp=0 msu=none_noted | lpm=16.0 sil=41.5 first=102.6
+  SOUND: OP about 1-80 s, ED about 1319 s, preview after.
+[g16-09] Bleach ep3 (2004) conf=S comp=0 msu=none_noted | lpm=12.0 sil=40.0 first=94.4
+  SOUND: OP about 1-80 s; ED about 1319 s; the preview voice breaks the tone with a gag at 1370 s.
+[g16-10] YuYu Hakusho ep1 (1992) conf=S comp=0 msu=none_noted | lpm=13.1 sil=17.0 first=40.7
+  SOUND: The subtitle file shows no song lyrics; the OP and ED are likely not in this release. Not verified.
+[g16-11] YuYu Hakusho ep2 (1992) conf=S comp=0 msu=none_noted | lpm=13.7 sil=13.7 first=2.2
+  SOUND: No song lyrics in file; likely trimmed. Not verified.
+[g16-12] YuYu Hakusho ep3 (1992) conf=S comp=0 msu=none_noted | lpm=14.1 sil=28.0 first=2.5
+  SOUND: No song lyrics in file; the episode title card sits at about 26 s. Not verified.
+[g17-01] Tamagotchi! (2009 anime) ep1 (2009) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g17-02] Tamagotchi! (2009 anime) ep2 (2009) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g17-03] Tamagotchi! (2009 anime) ep3 (2009) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g17-04] Digimon Adventure (1999) ep1 (1999) conf=S comp=0 msu=insert_song_at_climax | lpm=15.1 sil=28.8 first=99
+  SOUND: The insert song (about 18:33 to 19:30 in the sub) plays under the climax with its lyrics shown in the sub; it is a recurring evolution song. The ending-song gap is about 74 s before the preview.
+[g17-05] Digimon Adventure (1999) ep2 (1999) conf=S comp=0 msu=insert_song_at_climax | lpm=19.3 sil=31.0 first=97
+  SOUND: The same evolution insert song returns (about 18:03 to 19:30 in the sub); a strong repeat of the music cue after a quiet comic scene is a running format.
+[g17-06] Digimon Adventure (1999) ep3 (1999) conf=S comp=0 msu=insert_song_at_climax | lpm=16.8 sil=40.4 first=96
+  SOUND: Insert song again at the evolution (about 16:35 to 18:03 in the sub). The sub has a quiet stretch of about 40 s ending near 12:25, which fits a night scene carried by music and ambience.
+[g17-07] Pokemon (1997 original series) ep1 (1997) conf=S comp=0 msu=none_noted | lpm=13.8 sil=50.8 first=110
+  SOUND: Opening and ending songs carry lyrics in the sub; the long stretch of about 51 s near 19:06 to 19:57 has no lines, which matches a wordless climax with music and effects.
+[g17-08] Pokemon (1997 original series) ep2 (1997) conf=S comp=0 msu=none_noted | lpm=16.7 sil=35.2 first=91
+  SOUND: Ending song lyrics occupy about 21:04 to 22:08; there is a preview after it. The sub's longest silence in the story range is about 35 s near 17:24 to 17:59, in the action climax.
+[g17-09] Pokemon (1997 original series) ep3 (1997) conf=S comp=0 msu=none_noted | lpm=12.9 sil=115.7 first=90
+  SOUND: The sub has a gap of about 116 s (about 7:07 to 9:03) with no lines, which is long for a show with this much talk and fits an overnight scene; the sub cannot say what fills it. The ending song lyrics and a preview follow the story.
+[g17-10] Hamtaro ep1 (2000) conf=Y comp=0 msu=diegetic_song_or_tune | lpm=None sil=None first=None
+  SOUND: None
+[g17-11] Hamtaro ep2 (2000) conf=T comp=0 msu=diegetic_song_or_tune | lpm=15.8 sil=17.0 first=164.2
+  SOUND: A kept sound gag in the script: the host's marching cadence is called out in call-and-response over many lines (about 4:45 to 5:30); the hamsters' squeaks are written as a character voice. The script's last story line is at about 20:07, with a quiet gap of about 84 s for the ending song and a short next-time bit after.
+[g17-12] Hamtaro ep3 (2000) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-04] Kirby: Right Back at Ya! ep1 (2001) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-05] Kirby: Right Back at Ya! ep2 (2001) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-06] Kirby: Right Back at Ya! ep3 (2001) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-07] Cardcaptor Sakura ep1 (1998) conf=S comp=0 msu=none_noted | lpm=12.6 sil=53.5 first=96.9
+  SOUND: The dialogue is dense in the morning scenes and drops to near silence in the library hunt; the sealing chant is repeated word for word in later episodes as a recurring spell sequence.
+[g18-08] Cardcaptor Sakura ep2 (1998) conf=S comp=0 msu=none_noted | lpm=12.9 sil=28.4 first=92.95
+  SOUND: Dialogue is lighter near the night hunt; the spell sequence (key, wind binding, seal) is repeated, and each run is shorter, so the audience feels a routine.
+[g18-09] Cardcaptor Sakura ep3 (1998) conf=S comp=0 msu=none_noted | lpm=13.8 sil=46.2 first=85.7
+  SOUND: The sealing spell is repeated once more; the capture sequence runs without dialogue for stretches (the long silences near 1190-1240 s).
+[g18-10] Ojamajo Doremi ep1 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-11] Ojamajo Doremi ep2 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g18-12] Ojamajo Doremi ep3 (1999) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g19-01] Sailor Moon (1992) ep1 (1992) conf=S comp=0 msu=none_noted | lpm=13.0 sil=45.5 first=98.8
+  SOUND: A classic structure: the theme song plays at the very start, the ending song at about 22:04 to 23:36, followed by a next-episode card. The subtitles carry a short title-card caption right after the opening. The eyecatch is a card with the series title (the caption reads as 'Brand New Sailor' a few times, about 10:25). Usagi's cries and the tiara call are repeated verbal hooks.
+[g19-02] Sailor Moon (1992) ep2 (1992) conf=S comp=0 msu=none_noted | lpm=13.4 sil=44.1 first=4.3
+  SOUND: Opening song at 0:18 to 1:54, ending song at about 22:00, with the classic card at the end announcing the next episode. A caption sign for the 'House of Fortune' recurs.
+[g19-03] Sailor Moon (1992) ep3 (1992) conf=S comp=0 msu=leitmotif_noted | lpm=14.9 sil=33.5 first=5.2
+  SOUND: Opening song at about 0:17 to 1:54, ending song at about 22:01, then the next-episode card. The radio show's voice is the episode's audio motif.
+[g19-04] Shugo Chara! ep1 (2007) conf=S comp=0 msu=none_noted | lpm=17.1 sil=28.5 first=19.7
+  SOUND: The song comes after a 97-second avant; the ending song starts at about 22:26 for about 95 s, and a small tag follows. Subtitles include a gag note about a sound-effect for a stare.
+[g19-05] Shugo Chara! ep2 (2007) conf=S comp=0 msu=none_noted | lpm=17.2 sil=38.3 first=120.9
+  SOUND: Ending song at about 22:28 for about 92 s, then a short tag. No OP gap shows because the first dialogue arrives at about 2:00.
+[g19-06] Shugo Chara! ep3 (2007) conf=S comp=0 msu=none_noted | lpm=18.5 sil=30.7 first=119.0
+  SOUND: Ending song at about 22:28 for about 93 s, followed by a short tag with a rhyme gag.
+[g19-07] Rilakkuma and Kaoru ep1 (2019) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g19-08] Rilakkuma and Kaoru ep2 (2019) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g19-09] Rilakkuma and Kaoru ep3 (2019) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g19-10] Little Witch Academia (TV) ep1 (2017) conf=S comp=0 msu=leitmotif_noted|op_withheld_or_moved | lpm=12.8 sil=58.9 first=21.8
+  SOUND: No opening song in this episode: the episode and show title card comes at the end of the prologue (2:37) and the eyecatch card falls about the middle. The ending song begins at about 22:43 and runs about 64 s of subtitled lyrics. The spoken spell is a motif of three words.
+[g19-11] Little Witch Academia (TV) ep2 (2017) conf=S comp=0 msu=leitmotif_noted | lpm=13.7 sil=35.5 first=0.9
+  SOUND: The opening song with lyrics runs at about 3:50 to 4:53. The ending song begins at about 22:45. Spell chants and a repeated card text act as sound motifs.
+[g19-12] Little Witch Academia (TV) ep3 (2017) conf=S comp=0 msu=none_noted | lpm=16.1 sil=34.7 first=4.9
+  SOUND: The opening song plays at about 1:46 to 2:50; the ending song lyrics begin at about 22:44. A sports-announcer voice in the race scenes gives a running audio gag with nicknames.
+[g20-01] Attack on Titan ep1 (2013) conf=S comp=0 msu=none_noted | lpm=11.7 sil=43 first=25
+  SOUND: The dub text shows the opening narration line repeated near minute 23 as a bookend; an ending song sits at about 1421-1526 s and the preview narration follows. No other music claims made. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-02] Attack on Titan ep2 (2013) conf=S comp=0 msu=none_noted | lpm=11.9 sil=58 first=4
+  SOUND: The dub text suggests a long quiet beat (58 s) in the escape and the preview narrator after the ending song; no other audio claims. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-03] Attack on Titan ep3 (2013) conf=S comp=0 msu=none_noted | lpm=13.3 sil=20 first=99
+  SOUND: Only dub subtitles; the ending song sits at about 1325-1436 s and the preview at the very end. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-04] Fullmetal Alchemist: Brotherhood ep1 (2009) conf=S comp=0 msu=none_noted | lpm=16.5 sil=51 first=11
+  SOUND: Subtitle text shows a 94 s opening-song gap and the preview voice at the end; no other audio claims.
+[g20-05] Fullmetal Alchemist: Brotherhood ep2 (2009) conf=S comp=0 msu=none_noted | lpm=15.5 sil=15 first=1
+  SOUND: The dialogue is thin during the circle scene (several 10 s silences), consistent with music or sound doing the work; the ending-song gap is at 1348-1431 s.
+[g20-06] Fullmetal Alchemist: Brotherhood ep3 (2009) conf=S comp=0 msu=none_noted | lpm=17.9 sil=21 first=1
+  SOUND: The microphone gag implies the priest's speech is amplified in-world; the ending-song gap is at 1344-1437 s.
+[g20-07] Erased (Boku dake ga Inai Machi) ep1 (2016) conf=S comp=1 msu=op_withheld_or_moved | lpm=16.1 sil=34 first=13
+  SOUND: Style names in the subtitle file show the opening-song lyrics only at the end (about 1281-1352 s), so the opening song plays after the last line; a quiet 34 s stretch exists mid-episode. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-08] Erased (Boku dake ga Inai Machi) ep2 (2016) conf=S comp=1 msu=none_noted | lpm=18.9 sil=26 first=1
+  SOUND: Opening-song lyric styles run 55-114 s; the ending lyrics run 1285-1366 s; the dialogue has no long songless gaps otherwise. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-09] Erased (Boku dake ga Inai Machi) ep3 (2016) conf=S comp=1 msu=none_noted | lpm=16.9 sil=22 first=1
+  SOUND: Opening-song lyric styles run 80-138 s; ending 1285-1366 s; the dialogue has a 22 s quiet stretch. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-10] From the New World (Shinsekai Yori) ep1 (2012) conf=S comp=1 msu=op_withheld_or_moved | lpm=16.9 sil=32 first=24
+  SOUND: The subtitle file has title cards at 143-180 s and ending-song lyrics at 1263-1333 s; no opening-song lyric styles appear, so it seems to have no opening song in this episode. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-11] From the New World (Shinsekai Yori) ep2 (2012) conf=S comp=1 msu=op_withheld_or_moved | lpm=14.7 sil=31 first=7
+  SOUND: The subtitle file shows title text at 89-95 s, no opening-song lyric styles, ending-song lyrics at 1264-1334 s and a short coda at about 1348 s. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g20-12] From the New World (Shinsekai Yori) ep3 (2012) conf=S comp=1 msu=op_withheld_or_moved | lpm=15.3 sil=50 first=7
+  SOUND: The subtitle file shows title text at 102-108 s, a quiet 61 s stretch at 205 s, no opening-song lyric styles, ending-song lyrics at 1263-1333 s and a short coda. Beat order and names are interpreted from timed line fragments plus memory; treat as medium confidence.
+[g21-07] Odd Taxi ep1 (2021) conf=S comp=1 msu=diegetic_song_or_tune | lpm=17.6 sil=29.5 first=113.6
+  SOUND: A debut single plays over about 78 s of the cab ride and radio, so a diegetic song fills the gap; the radio is the main source of exposition and jokes. Subtitles show a short ending song of about 86 s, then the preview.
+[g21-08] Odd Taxi ep2 (2021) conf=S comp=1 msu=none_noted | lpm=19.5 sil=47.7 first=95.0
+  SOUND: Subtitles show a long flashback sequence with no music data; an ending song of about 73 s starts after 22 min.
+[g21-09] Odd Taxi ep3 (2021) conf=S comp=1 msu=none_noted | lpm=17.1 sil=37.6 first=93.5
+  SOUND: Subtitles show an ending song of about 72 s after the last scene; no other music data.
+[g21-10] Kyousougiga ep1 (2013) conf=S comp=1 msu=op_withheld_or_moved | lpm=15.1 sil=40.1 first=5.3
+  SOUND: In the file the narration keeps running during the opening song (about 6:00 to 7:28), so the song works as a bed. An ending song starts at about 23:47. There is no spoken gap larger than 40 s.
+[g21-11] Kyousougiga ep2 (2013) conf=S comp=1 msu=none_noted | lpm=14.9 sil=50.5 first=1.6
+  SOUND: The opening song runs from about 17.5 s to 107 s, right after the preface. An ending song starts at about 23:46. A silent stretch inside the main body (about 14:59 to 16:25) is a non-dialogue gap whose content I cannot read from the file.
+[g21-12] Kyousougiga ep3 (2013) conf=S comp=1 msu=none_noted | lpm=15.5 sil=50.6 first=1.6
+  SOUND: The opening song runs from about 17.5 s to 107 s after a 14 s preface; an ending song starts at about 23:46. The file shows a long run of comic dialogue between and no insert-song data.
+[g22-01] The Tatami Galaxy ep1 (2010) conf=S comp=0 msu=none_noted | lpm=36.0 sil=22.0 first=2.0
+  SOUND: Subtitle data shows a very dense line count (about 36 lines a minute) and almost no silence; the voice itself works as the score.
+[g22-02] The Tatami Galaxy ep2 (2010) conf=S comp=0 msu=none_noted | lpm=26.2 sil=12.6 first=13.2
+  SOUND: Film-clapboard and end-card typography are on-screen text devices in the subtitle file; dialogue density is about 26 lines a minute.
+[g22-03] The Tatami Galaxy ep3 (2010) conf=S comp=0 msu=none_noted | lpm=22.5 sil=25.2 first=3.0
+  SOUND: Subtitle data shows fewer lines a minute than episode 1 (about 22) and one long silence near the 15:47 mark that works as a breath before the last act.
+[g22-04] The Eccentric Family (Uchouten Kazoku) ep1 (2013) conf=S comp=0 msu=none_noted | lpm=13.0 sil=34.4 first=1.2
+  SOUND: The opening song starts about 91 s in, after the voice-over, with a title card at about 3:02; the ending song begins about 21:42 and lasts about 110 s.
+[g22-05] The Eccentric Family (Uchouten Kazoku) ep2 (2013) conf=S comp=0 msu=none_noted | lpm=14.3 sil=23.7 first=28.0
+  SOUND: Opening song about 2:19 to 3:50 after a 139 s cold open; ending song at about 22:00; a preview follows.
+[g22-06] The Eccentric Family (Uchouten Kazoku) ep3 (2013) conf=S comp=0 msu=none_noted | lpm=13.0 sil=55.8 first=6.2
+  SOUND: Three song-sized gaps: the opening song (about 74 s in), a long no-dialogue stretch near 13:09 (about 98 s) and the ending song (about 21:57). The longest quiet inside the story, about 56 s near 20:00, works as the launch.
+[g22-07] Durarara!! ep1 (2010) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=16.8 sil=22.2 first=91.9
+  SOUND: Chat lines are a visual text device (about 74 on-screen lines) and a silent, soundless bike is the dread cue; ending song begins about 22:46 and lasts about 90 s.
+[g22-08] Durarara!! ep2 (2010) conf=S comp=0 msu=none_noted | lpm=12.5 sil=50.4 first=67.9
+  SOUND: The same scene (a meeting in the street) is replayed from a second side, so the audience hears repeated dialogue in a new context; ending song at about 22:36 for about 99 s; the story handles a suicide plan seriously.
+[g22-09] Durarara!! ep3 (2010) conf=S comp=0 msu=none_noted | lpm=15.9 sil=23.2 first=67.8
+  SOUND: The strongman-vs-broker fight is the loud peak; the ending song starts about 22:44 and runs about 91 s; each episode ends on a short narration plus next-time tease.
+[g22-10] Baccano! ep1 (2007) conf=S comp=0 msu=none_noted | lpm=15.3 sil=27.6 first=120.5
+  SOUND: The ending song starts at about 22:45 and lasts about 100 s; the preview is delivered by two characters as a silly Q&A, which is a running gag of the show.
+[g22-11] Baccano! ep2 (2007) conf=S comp=0 msu=none_noted | lpm=20.5 sil=13.8 first=96.0
+  SOUND: The ending song starts about 22:50 and runs about 95 s; the preview is delivered by the clown pair.
+[g22-12] Baccano! ep3 (2007) conf=S comp=0 msu=none_noted | lpm=14.0 sil=53.6 first=69.2
+  SOUND: Silence of about 54 s near 9:50 reflects a quiet mid-episode passage; the ending song starts about 22:51 and lasts about 95 s; the preview is the clowns' mishearing gag.
+[g23-01] Steins;Gate ep1 (2011) conf=S comp=0 msu=op_withheld_or_moved | lpm=17.0 sil=19.3 first=3.3
+  SOUND: Subtitles show the opening-song lyrics beginning only after about ten and a half minutes, then the ending song around 22:20; the avant's lack of music is the main contrast.
+[g23-02] Steins;Gate ep2 (2011) conf=S comp=0 msu=none_noted | lpm=20.7 sil=15.8 first=12.2
+  SOUND: No lyrics for the opening or ending in this file; the dialogue is dense (about 20 lines a minute) so the music cannot be told apart.
+[g23-03] Steins;Gate ep3 (2011) conf=S comp=0 msu=none_noted | lpm=22.9 sil=13.0 first=0.8
+  SOUND: Dialogue is the densest of the three episodes (about 23 lines a minute); the ending is on a text report so audio is minimal.
+[g23-04] Death Note ep1 (2006) conf=S comp=0 msu=none_noted | lpm=16.0 sil=37.7 first=116.1
+  SOUND: The opening song plays right at the top; the ending uses a slow track. Sound cues were not verified from sources; the subtitles show sparse dialogue with long silences (longest about 38 s).
+[g23-05] Death Note ep2 (2006) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=18.2 sil=15.3 first=86.5
+  SOUND: Quiet; the TV broadcast scene is a held-breath sequence with only a computer voice; the ending ties to the song.
+[g23-06] Death Note ep3 (2006) conf=S comp=0 msu=none_noted | lpm=16.3 sil=29.2 first=88.1
+  SOUND: A slower episode; the longest silence is about 29 s; the ending song again follows a tense last line.
+[g23-07] Cowboy Bebop ep1 (1998) conf=S comp=0 msu=none_noted | lpm=10.8 sil=45.4 first=0.0
+  SOUND: Jazz and blues cues (reliable memory); the final shot is quiet after an explosion; subtitle timing here has no clear song window, so treat start as uncertain.
+[g23-08] Cowboy Bebop ep2 (1998) conf=S comp=0 msu=none_noted | lpm=13.5 sil=48.9 first=11.8
+  SOUND: Jazz action cue on the chase; a dog whistle is a running audio gag; a TV-host voice acts as bookend.
+[g23-09] Cowboy Bebop ep3 (1998) conf=S comp=0 msu=none_noted | lpm=10.6 sil=48.3 first=37.0
+  SOUND: Jazz and swing in casino; no reliable window for the songs in this file.
+[g23-10] Samurai Champloo ep1 (2004) conf=S comp=0 msu=none_noted | lpm=14.3 sil=32.5 first=101.0
+  SOUND: Hip-hop beats and scratching (reliable memory); opening song has no subtitled lyrics.
+[g23-11] Samurai Champloo ep2 (2004) conf=S comp=0 msu=music_stops_for_gag_or_scare | lpm=11.1 sil=20.3 first=109.4
+  SOUND: Hip-hop and lo-fi cues (memory); the death scene is quieter than the rest.
+[g23-12] Samurai Champloo ep3 (2004) conf=S comp=0 msu=none_noted | lpm=15.8 sil=20.8 first=96.9
+  SOUND: Hip-hop; the fight uses a held pause (memory).
+[g24-01] Kill la Kill ep1 (2013) conf=S comp=0 msu=op_withheld_or_moved | lpm=15.5 sil=18.7 first=1.0
+  SOUND: The subtitles show the opening song's lyrics placed at the end of the episode (about 1374 s to 1450 s) rather than at the start. Unverified from memory: music is loud brass-and-guitar with stings on each transformation.
+[g24-02] Kill la Kill ep2 (2013) conf=S comp=0 msu=none_noted | lpm=16.2 sil=26.3 first=3.4
+  SOUND: The subtitles show the opening song at about 96-171 s after a long wordless stretch, and the ending song at about 1377-1451 s. No other audio claims are made.
+[g24-03] Kill la Kill ep3 (2013) conf=S comp=0 msu=none_noted | lpm=14.2 sil=43.0 first=9.2
+  SOUND: The subtitles show a quiet voice-over avant, the opening song at about 65-140 s, and the ending song at about 1377-1451 s. A 43 s wordless stretch around 791 s before Satsuki's first show of power suggests music or action carrying the scene.
+[g25-01] Spy x Family ep1 (2022) conf=S comp=0 msu=op_withheld_or_moved | lpm=17.6 sil=59.0 first=4.5
+  SOUND: No opening song in this cut; the episode runs straight from the cold open and the subtitles show an ending-song silence of about 59 s plus a post-ending hook. Source supports only the placement; music details from knowledge are not used.
+[g25-02] Spy x Family ep2 (2022) conf=S comp=0 msu=none_noted | lpm=17.6 sil=11.6 first=2.6
+  SOUND: Opening song runs about 93 s straight after the credit card; ending song gap near 1342 s. Details of the cues are not in the sources.
+[g25-03] Spy x Family ep3 (2022) conf=S comp=0 msu=none_noted | lpm=16.9 sil=31.2 first=2.9
+  SOUND: Opening song starts at about 84 s for 90 s, ending song starts near 1342 s for 106 s. Cue details are not in the source.
+[g25-04] My Hero Academia ep1 (2016) conf=S comp=0 msu=none_noted | lpm=13.7 sil=28.7 first=7.0
+  SOUND: Opening song starts at about 82 s for 94 s; the ending song at about 1347 s for 94 s, then a preview. Cue details are not in the source.
+[g25-05] My Hero Academia ep2 (2016) conf=S comp=0 msu=none_noted | lpm=15.2 sil=35.4 first=11.3
+  SOUND: Opening song starts around 143 s (94 s); ending song starts near 1347 s. Details of cues are not in the sources.
+[g25-06] My Hero Academia ep3 (2016) conf=S comp=0 msu=none_noted | lpm=16.6 sil=23.0 first=3.3
+  SOUND: Opening song at about 66 s (97 s) and a wordless gap of about 90 s near 644 s, which is probably the montage (not verified by sound). Ending song after the final line.
+[g25-07] Haikyu!! ep1 (2014) conf=S comp=0 msu=none_noted | lpm=18.7 sil=45.8 first=12.4
+  SOUND: Opening song starts at about 45 s for 93 s; ending song starts at about 1358 s for 94 s, then a preview.
+[g25-08] Haikyu!! ep2 (2014) conf=S comp=0 msu=none_noted | lpm=19.5 sil=29.4 first=6.0
+  SOUND: Opening song about 32 s (92 s); ending song near 1361 s; preview at the end.
+[g25-09] Haikyu!! ep3 (2014) conf=S comp=0 msu=none_noted | lpm=19.6 sil=22.0 first=6.5
+  SOUND: Opening song about 72 s; a second wordless stretch near 1000 s; ending song at about 1359 s.
+[g25-10] Hunter x Hunter (2011) ep1 (2011) conf=S comp=0 msu=none_noted | lpm=14.3 sil=36.4 first=84.8
+  SOUND: Song first (0-85 s), ending song from about 1319 s (91 s). Cue details not in the source.
+[g25-11] Hunter x Hunter (2011) ep2 (2011) conf=S comp=0 msu=none_noted | lpm=18.7 sil=22.0 first=4.1
+  SOUND: Recap with a fixed narrator, opening song at about 35 s for 80 s, ending song near 1320 s.
+[g25-12] Hunter x Hunter (2011) ep3 (2011) conf=S comp=0 msu=none_noted | lpm=16.8 sil=30.8 first=4.1
+  SOUND: Recap, opening song at about 35 s for 82 s; ending song at about 1318 s for 91 s.
+[g26-01] One Piece ep1 (1999) conf=S comp=0 msu=none_noted | lpm=18.0 sil=37.2 first=136.0
+  SOUND: The subtitles carry no music cues; the English file ends with Luffy's hit-and-no-reason gag, which suggests a running audio-visual gag used as a punctuation mark. Nothing else is reliable here.
+[g26-02] One Piece ep2 (1999) conf=S comp=0 msu=none_noted | lpm=21.4 sil=32.9 first=113.8
+  SOUND: Not supported by the subtitle file; no reliable music data.
+[g26-03] One Piece ep3 (1999) conf=S comp=0 msu=none_noted | lpm=18.9 sil=27.6 first=111.2
+  SOUND: Not supported by the subtitle file.
+[g26-04] Dragon Ball ep1 (1986) conf=S comp=0 msu=none_noted | lpm=14.5 sil=59.4 first=111.0
+  SOUND: The sung opening lyrics sit in the first 100 s of the file and the ending lyrics around 1365-1445 s; the file shows no cue stops inside the story.
+[g26-05] Dragon Ball ep2 (1986) conf=S comp=0 msu=none_noted | lpm=17.1 sil=29.4 first=121.0
+  SOUND: No reliable music cue data beyond the opening and ending lyric windows in the subtitle file.
+[g26-06] Dragon Ball ep3 (1986) conf=S comp=0 msu=none_noted | lpm=18.0 sil=31.4 first=113.0
+  SOUND: No reliable music cue data beyond the song windows in the subtitle file.
+[g26-07] Space Dandy ep1 (2014) conf=S comp=0 msu=none_noted | lpm=15.9 sil=46.8 first=8.9
+  SOUND: The ending lyrics are about worlds that overlap, matching the show's idea that every episode is a different universe; the preview is a gag of its own. No reliable cue data beyond that.
+[g26-08] Space Dandy ep2 (2014) conf=S comp=0 msu=none_noted | lpm=15.8 sil=34.4 first=8.7
+  SOUND: The file has many sign lines for shop names that line up with a running visual gag; no reliable cue data beyond that.
+[g26-09] Space Dandy ep3 (2014) conf=S comp=0 msu=none_noted | lpm=13.2 sil=43.2 first=8.5
+  SOUND: The next-episode preview uses slurred voices as a gag; no further reliable cues.
+[g26-10] Zom 100: Bucket List of the Dead ep1 (2023) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g26-11] Zom 100: Bucket List of the Dead ep2 (2023) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[g26-12] Zom 100: Bucket List of the Dead ep3 (2023) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[h01-01] Dropkick on My Devil! (Jashin-chan Dropkick) ep1 (2018) conf=S comp=1 msu=none_noted | lpm=17.7 sil=20.3 first=1.3
+  SOUND: Subtitles show an on-screen sound-engineer joke and a fake commercial break; the OP lyric block starts at 37 s and the ED block near 22:30; the OP and ED lyrics are in the subtitle track, so song timing is solid, but cue-level audio detail is not known.
+[h01-02] Dropkick on My Devil! (Jashin-chan Dropkick) ep2 (2018) conf=S comp=1 msu=none_noted | lpm=16.2 sil=16.5 first=106.1
+  SOUND: OP lyrics sit in the first 90 s and the ED lyrics from about 22:30; no other audio cues readable from the subtitles.
+[h01-03] Dropkick on My Devil! (Jashin-chan Dropkick) ep3 (2018) conf=S comp=1 msu=none_noted | lpm=15.7 sil=13.6 first=5.9
+  SOUND: OP lyrics start at about 62 s and the ED lyrics at about 22:30; nothing further is readable from the subtitles.
+[h01-04] Mieruko-chan ep1 (2021) conf=S comp=1 msu=none_noted | lpm=10.7 sil=59.4 first=64.1
+  SOUND: The first 64 s have no dialogue, the longest silence outside the songs is 59 s, and the OP sits at about 3:07; subtitles suggest sound beds, but exact music cues are unknown.
+[h01-05] Mieruko-chan ep2 (2021) conf=S comp=1 msu=none_noted | lpm=15.4 sil=18.9 first=18.5
+  SOUND: OP lyrics at about 86 s; ED lyric block from about 21:30; a short coda after the ED. Silent beats around the monster are likely but not readable from the subtitles.
+[h01-06] Mieruko-chan ep3 (2021) conf=S comp=1 msu=none_noted | lpm=14.7 sil=19.6 first=11.7
+  SOUND: OP lyrics at about 109 s and ED lyrics at about 21:50; the repeated crowd phrase is likely an audio gag but this is only inferred.
+[h01-07] Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun) ep1 (2019) conf=S comp=1 msu=none_noted | lpm=20.7 sil=25.2 first=6.2
+  SOUND: The same short narrated intro opens each episode; the ED lyric block starts at about 22:00; a short coda follows; an eyecatch gap is visible at about 12:28.
+[h01-08] Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun) ep2 (2019) conf=S comp=1 msu=none_noted | lpm=19.1 sil=37.7 first=11.9
+  SOUND: Same narrated intro and ED as episode 1; eyecatch gap at about 12:38.
+[h01-09] Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun) ep3 (2019) conf=S comp=1 msu=none_noted | lpm=23.0 sil=21.9 first=3.2
+  SOUND: Same intro/ED structure; the ED lyric block starts at about 21:55. Two eyecatch-like gaps are not seen in the data.
+[h01-10] The Demon Girl Next Door (Machikado Mazoku) ep1 (2019) conf=S comp=1 msu=none_noted | lpm=24.8 sil=14.1 first=7.1
+  SOUND: The ED lyric block starts at about 22:34; a narrator epilogue recurs at the end; the dream scene has an echoing voice.
+[h01-11] The Demon Girl Next Door (Machikado Mazoku) ep2 (2019) conf=S comp=1 msu=none_noted | lpm=18.6 sil=12.3 first=8.8
+  SOUND: OP at about 85 s and ED at 22:34; a repeated catchphrase line ends several scenes.
+[h01-12] The Demon Girl Next Door (Machikado Mazoku) ep3 (2019) conf=S comp=1 msu=none_noted | lpm=23.7 sil=10.9 first=3.5
+  SOUND: OP at about 67 s; ED at 22:34; no other cues readable.
+[h02-01] Princess Tutu ep1 (2002) conf=S comp=1 msu=insert_song_at_climax | lpm=15.2 sil=35.3 first=3.3
+  SOUND: Insert piece named in the subtitles as Flower Waltz at about 20:11 for the transformation; the music carries the climax and dialogue stops for about 35 s. The prologue is read in storyteller voice over still-like images. Ballet score is the show's identity (episode titles pair each with a ballet piece).
+[h02-02] Princess Tutu ep2 (2002) conf=S comp=1 msu=insert_song_at_climax | lpm=16.7 sil=47.0 first=2.7
+  SOUND: Ballet pieces carry both the contest dance and the climax; roughly 47 s of dialogue-free stretch around the climax. The title cites a Swan Lake piece.
+[h02-03] Princess Tutu ep3 (2002) conf=S comp=1 msu=insert_song_at_climax | lpm=20.2 sil=17.4 first=2.5
+  SOUND: Same ballet-piece structure; the episode has the densest dialogue of the three (413 lines) and the shortest silences (longest 17 s), as most of the case is talk in one location.
+[h02-04] Mawaru Penguindrum ep1 (2011) conf=S comp=1 msu=none_noted | lpm=16.4 sil=46.7 first=4.2
+  SOUND: Subtitles show a recurring dialogue-free stretch of about 47 s near 18:32, consistent with the stock transformation sequence (my knowledge, not stated in subtitles). The ending song starts at about 21:49. Penguin-themed insert songs are signalled by the Insert style in later episodes' subtitles.
+[h02-05] Mawaru Penguindrum ep2 (2011) conf=S comp=1 msu=none_noted | lpm=14.6 sil=47.6 first=1.8
+  SOUND: A dialogue-free stretch of about 48 s at 3:12 matches the transformation stock sequence seen in episode 1; the OP starts at about 1:00 and the ED at 21:48.
+[h02-06] Mawaru Penguindrum ep3 (2011) conf=S comp=1 msu=none_noted | lpm=17.1 sil=48.2 first=2.1
+  SOUND: The same stock transformation stretch (about 48 s near 4:04) appears; the OP starts at about 0:55 and the ED at 21:49.
+[h02-07] Sarazanmai ep1 (2019) conf=S comp=1 msu=diegetic_song_or_tune | lpm=13.7 sil=44.1 first=21.2
+  SOUND: The OP is flagged in the subtitles as a run of song lines from about 1:50 to 3:10; the Sara chant at about 16:46 and the ED at about 20:22; otter next-episode segment at 22:02. Pop-song ritual is the show's identity.
+[h02-08] Sarazanmai ep2 (2019) conf=S comp=1 msu=diegetic_song_or_tune | lpm=15.8 sil=23.7 first=8.0
+  SOUND: The OP is marked by song lines from about 2:23 and the ED at about 20:41; the Sara chant at about 17:47.
+[h02-09] Sarazanmai ep3 (2019) conf=S comp=1 msu=diegetic_song_or_tune | lpm=15.4 sil=18.7 first=12.8
+  SOUND: The OP starts at about 0:26, the ED at about 19:58; the Sara chant at about 16:07; subtitles show a post-ED scene to 22:51.
+[h02-10] Revolutionary Girl Utena ep1 (1997) conf=S comp=0 msu=none_noted | lpm=13.9 sil=29.3 first=92.0
+  SOUND: The OP precedes the first line at about 92 s; the arena ascent (about 83 s from 14:32) is scored with choir and no dialogue; the ED starts at about 21:13; the preview ends with a tagline about the Absolute Destiny Apocalypse.
+[h02-11] Revolutionary Girl Utena ep2 (1997) conf=S comp=0 msu=none_noted | lpm=12.1 sil=47.8 first=96.1
+  SOUND: The longest dialogue-free stretch (about 141 s from about 14:57) is the arena set piece with choir; the ED begins at about 21:05; a next-time tagline closes the episode.
+[h02-12] Revolutionary Girl Utena ep3 (1997) conf=S comp=0 msu=none_noted | lpm=12.3 sil=54.4 first=91.3
+  SOUND: No arena duel; the longest silence is about 54 s near 19:13 (the ball dance), standing in for the arena ritual; the ED begins at about 20:38; a council scene follows.
+[h03-01] Angel Beats! ep1 (2010) conf=S comp=1 msu=insert_song_at_climax|op_withheld_or_moved | lpm=22.1 sil=29.8 first=9.8
+  SOUND: Insert song during the heist at about 1121 s to 1164 s; ending song at 1379 s to 1451 s. No opening song in this episode (opening-song lines first appear in the episode 2 file).
+[h03-02] Angel Beats! ep2 (2010) conf=S comp=1 msu=none_noted | lpm=20.0 sil=21.3 first=93.3
+  SOUND: Opening song 20 s to 89 s; ending song about 1366 s to 1452 s. No insert song in the subtitle styles.
+[h03-03] Angel Beats! ep3 (2010) conf=S comp=1 msu=diegetic_song_or_tune|insert_song_at_climax | lpm=16.6 sil=22.9 first=92.2
+  SOUND: Long insert-song stretch (the band's songs) in the sign track about 908 s to 1223 s, with thin dialogue; opening song 20 s to 89 s; ending song 1349 s to 1435 s.
+[h03-04] Death Parade ep1 (2015) conf=S comp=1 msu=none_noted | lpm=16.3 sil=43.2 first=16.6
+  SOUND: Opening song about 72 s to 136 s; ending song about 1277 s to 1332 s. The sign track has special styles for the dart board and a title card.
+[h03-05] Death Parade ep2 (2015) conf=S comp=1 msu=none_noted | lpm=16.4 sil=29.2 first=23.7
+  SOUND: Opening song about 57 s to 121 s (gap 41.8 s to 138 s); ending song about 1270 s to 1339 s.
+[h03-06] Death Parade ep3 (2015) conf=S comp=1 msu=none_noted | lpm=16.1 sil=32.8 first=5.2
+  SOUND: Opening song about 14 s to 92 s; ending song about 1247 s to 1316 s; the sign track has styles for the bowling game.
+[h03-07] Magical Girl Raising Project ep1 (2016) conf=S comp=1 msu=none_noted | lpm=15.5 sil=36.9 first=144.5
+  SOUND: Opening song about 52 s to 132 s; ending song about 1313 s to 1401 s; a post-ending tag follows.
+[h03-08] Magical Girl Raising Project ep2 (2016) conf=S comp=1 msu=ed_over_final_scene | lpm=17.5 sil=50.7 first=11.7
+  SOUND: Opening song about 104 s to 184 s; ending song about 1345 s to 1434 s, starting right after the last line; no tag.
+[h03-09] Magical Girl Raising Project ep3 (2016) conf=S comp=1 msu=ed_over_final_scene | lpm=18.6 sil=18.4 first=7.3
+  SOUND: Opening song about 36 s to 116 s; ending song about 1345 s to 1434 s, right after the last line.
+[h03-10] Yuki Yuna Is a Hero ep1 (2014) conf=Y comp=1 msu=op_withheld_or_moved|leitmotif_noted | lpm=None sil=None first=None
+  SOUND: From a cue list (on a fan wiki, times differ by about 8 s): a comedy cue early, a nature-themed cue before the title, the udon shop's background music at about 5:49, a mail tone about 8:33 and the forest warning about 9:08, then a long fight cue about 15:31 to 17:29. The opening song is used as the closing song.
+[h03-11] Yuki Yuna Is a Hero ep2 (2014) conf=Y comp=1 msu=none_noted | lpm=None sil=None first=None
+  SOUND: From a fan-wiki cue list: the opening song at about 1:00 to 2:28, a ritual cue at about 3:08, the warning jingle again at about 13:29, then a long fight cue and the closing song at about 22:40. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null.
+[h03-12] Yuki Yuna Is a Hero ep3 (2014) conf=Y comp=1 msu=leitmotif_noted | lpm=None sil=None first=None
+  SOUND: From a fan-wiki cue list: the udon shop's background music returns at about 8:25 (it was in episode 1 as well), a fierce-instructor cue and a tutorial cue at about 10:54 to 12:53, a gentle cue near 22:00, the closing song at about 22:42. OP/ED times come from the sign-track file, which has no dialogue lines, so first/last dialogue, line counts and silences are null.
+[h04-01] Humanity Has Declined ep1 (2012) conf=S comp=1 msu=none_noted | lpm=18.0 sil=9.9 first=14.9
+  SOUND: Subtitles show first-person narration lines over much of the run and scene-to-scene time cards (for example a six-hours-later card), which fits a storybook voice-over feel. Music cues are not in the subtitles; none noted.
+[h04-02] Humanity Has Declined ep2 (2012) conf=S comp=1 msu=none_noted | lpm=18.3 sil=25.6 first=7
+  SOUND: Subtitle data shows a nearly 66-second span without any lines at about 16 min (a chase or fall), a good example of a wordless set piece. The song gaps are the opening (17-107 s) and ending (about 1241-1334 s).
+[h04-03] Humanity Has Declined ep3 (2012) conf=S comp=1 msu=none_noted | lpm=17.0 sil=34.4 first=8.9
+  SOUND: Not supported by the subtitles beyond a title card around 2 min. Opening song gap 35-125 s; after it about 34 s with no lines, a long establishing hold.
+[h04-04] Sayonara Zetsubou Sensei ep1 (2007) conf=S comp=1 msu=none_noted | lpm=27.6 sil=34.5 first=41.4
+  SOUND: Subtitle styles show a chalkboard caption style for puns, a sign and note layer for on-screen text; much of the gag logic is read, not heard. Songs: opening gap 46-160 s, ending 1317-1413 s.
+[h04-05] Sayonara Zetsubou Sensei ep2 (2007) conf=S comp=1 msu=none_noted | lpm=22.5 sil=41.8 first=2.3
+  SOUND: Subtitles show many sign, note and keitai text-message styles, so text on screen carries part of the humour. Opening song gap 47-144 s; ending song not in the file (last line at 1310 s).
+[h04-06] Sayonara Zetsubou Sensei ep3 (2007) conf=S comp=1 msu=none_noted | lpm=25.8 sil=19.9 first=6.5
+  SOUND: Subtitle styles show several sign layers and news banner captions; songs: opening gap 47-154 s and ending 1289-1414 s.
+[h04-07] Welcome to the N.H.K. ep1 (2006) conf=S comp=1 msu=diegetic_song_or_tune|leitmotif_noted | lpm=13.2 sil=36.0 first=102.6
+  SOUND: The anime-song gag is audible in subtitles at about 3:38, 7:04 and 11 min; it works as a running sound motif. The ending song gap is 1319-1411 s; the opening is at the start (not a gap in the data).
+[h04-08] Welcome to the N.H.K. ep2 (2006) conf=S comp=1 msu=diegetic_song_or_tune|leitmotif_noted | lpm=15.8 sil=25.8 first=92.9
+  SOUND: The anime-song gag reappears at about 4:15 and 11:56. Ending song gap 1320-1411 s.
+[h04-09] Welcome to the N.H.K. ep3 (2006) conf=S comp=1 msu=none_noted | lpm=16.6 sil=20.2 first=92.8
+  SOUND: The song gag is not in this episode's sampled lines. Ending song gap 1318-1410 s.
+[h04-10] Arakawa Under the Bridge ep1 (2010) conf=S comp=1 msu=none_noted | lpm=19.8 sil=17.4 first=17
+  SOUND: Subtitles use numbered Part cards through the episode (about nine), a structural device; no gaps over 60 s are found, so song timing is not measurable from this file.
+[h04-11] Arakawa Under the Bridge ep2 (2010) conf=S comp=1 msu=none_noted | lpm=17.0 sil=16.9 first=1.4
+  SOUND: Opening song gap about 46-151 s; ending 1327-1421 s; the poetic monologue before the song is a distinct mood cue. Part cards are numbered 10 to 17.
+[h04-12] Arakawa Under the Bridge ep3 (2010) conf=S comp=1 msu=none_noted | lpm=17.6 sil=13.3 first=2.1
+  SOUND: The ending song starts at about 1206 s and runs about 99 s, then a long coda to 1433 s; part cards carry titles (Part 18 to 24). The opening gap is 42-147 s.
+[h05-01] Haibane Renmei ep1 (2002) conf=S comp=1 msu=op_withheld_or_moved | lpm=12.6 sil=35.7 first=3.4
+  SOUND: No song in the story; the credits are the heroine's whispered dream narration over soft ambience. The closing song starts on a quiet beat after the thank-you. (From subtitles and general knowledge: gentle score, few music cues, long quiet pauses.)
+[h05-02] Haibane Renmei ep2 (2002) conf=S comp=1 msu=none_noted | lpm=15.2 sil=48.0 first=72.9
+  SOUND: Quiet score; the wall scene relies on silence; the keepers communicate by hand signs, so there is no voice from them (the subtitles show the heroine's guide stating this).
+[h05-03] Haibane Renmei ep3 (2002) conf=S comp=1 msu=none_noted | lpm=16.0 sil=25.3 first=73.1
+  SOUND: The temple scene is drawn with long silences and formal speech; the lyrics of the closing song start straight after the last line.
+[h05-04] Dennou Coil ep1 (2007) conf=S comp=1 msu=none_noted | lpm=14.3 sil=37.8 first=82.7
+  SOUND: The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. (From subtitles only; no reliable memory of the score.)
+[h05-05] Dennou Coil ep2 (2007) conf=S comp=1 msu=none_noted | lpm=19.0 sil=16.1 first=82.6
+  SOUND: The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. A second gap of about 90 s near 1295 s has no subtitled dialogue; this suggests a long wordless sequence, which I cannot confirm from the sources.
+[h05-06] Dennou Coil ep3 (2007) conf=S comp=1 msu=none_noted | lpm=11.7 sil=52.9 first=82.9
+  SOUND: The opening song plays at the start (karaoke lines are not in the subtitle file); dialogue begins about 82 s in. The 87 s gap near 1402 s is the ending song; the last 6 s are the next-episode narration. (Only the dialogue file was read.)
+[h05-07] Shiki ep1 (2010) conf=S comp=1 msu=none_noted | lpm=17.1 sil=32.9 first=0.3
+  SOUND: The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song. Subtitles only; the score is not described.
+[h05-08] Shiki ep2 (2010) conf=S comp=1 msu=none_noted | lpm=17.0 sil=26.6 first=1.2
+  SOUND: The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song.
+[h05-09] Shiki ep3 (2010) conf=S comp=1 msu=none_noted | lpm=18.9 sil=20.5 first=12.7
+  SOUND: The first gap (35 to 172 s in ep1) is the opening song, the second (about 1257 s) is the ending song. The cold open is narration in a storybook register.
+[h05-10] Another ep1 (2012) conf=S comp=1 msu=none_noted | lpm=16.8 sil=31.8 first=6.9
+  SOUND: Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. From the subtitle file only; no other cues are known.
+[h05-11] Another ep2 (2012) conf=S comp=1 msu=none_noted | lpm=17.0 sil=31.3 first=17.6
+  SOUND: Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. Subtitles only.
+[h05-12] Another ep3 (2012) conf=S comp=1 msu=none_noted | lpm=14.8 sil=26.8 first=3.9
+  SOUND: Opening-song lyrics are in the subtitle file (romaji), starting at about 100 s in ep1, 62 s in ep2, 34 s in ep3 and lasting about 90 s. The shop scene has long quiet pauses.
+[h06-01] Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) conf=S comp=1 msu=none_noted | lpm=20.4 sil=21.6 first=4.8
+  SOUND: Opening song lyrics run from about 0:48 to 2:15; the ending song with its English hook line is on screen at about 21:50 to 23:20 (from the subtitle file only). No audio gags are knowable from text.
+[h06-02] Ghost Stories (Gakkou no Kaidan, 2000) ep2 (2000) conf=S comp=1 msu=none_noted | lpm=18.4 sil=25.0 first=7.1
+  SOUND: Ending song lyrics from about 21:50 on; a refrain of two choices (red or blue) is repeated as a spoken sting. Text only.
+[h06-04] Ghost Hunt ep1 (2006) conf=S comp=1 msu=none_noted | lpm=22.9 sil=22.4 first=10.7
+  SOUND: Subtitle text shows each story in the avant ending with a light going out; there is a roughly 100 s opening-song gap at about 3:22 and an ending gap at about 21:55, and the next-episode line after it. No audio detail beyond that.
+[h06-05] Ghost Hunt ep2 (2006) conf=S comp=1 msu=none_noted | lpm=18.7 sil=18.6 first=2.0
+  SOUND: Only text: a Latin-style prayer is recited at length (subtitle shows scripture read in the dark) and then drops out for the roof falling; opening gap at about 1:02 and ending gap at about 22:09.
+[h06-06] Ghost Hunt ep3 (2006) conf=S comp=1 msu=none_noted | lpm=17.9 sil=19.0 first=1.8
+  SOUND: The subtitle file has no sung lines in the body; there is a wordless stretch of about 70 s at about 19:30 to 20:40 (not verified what is on screen; probably music over images). Opening gap at 0:46 and ending gap at 22:08.
+[h06-07] Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep1 (1996) conf=S comp=1 msu=none_noted | lpm=10.5 sil=31.2 first=5.8
+  SOUND: From the subtitle: opening-song lyrics at about 0:53 to 1:52 and ending-song lyrics at about 21:07 to 22:11; there is a quiet space around 2:00 to 2:30. No more audio detail.
+[h06-08] Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep2 (1996) conf=S comp=1 msu=none_noted | lpm=12.9 sil=36.9 first=23.4
+  SOUND: Refrain line is repeated across the episode as a recurring audio sting, including after the story ends (text only). Opening gap at 1:24 to about 3:01 and ending gap at 20:54.
+[h06-09] Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep3 (1996) conf=S comp=1 msu=none_noted | lpm=13.4 sil=24.8 first=4.1
+  SOUND: Text only: opening gap at 1:08 to 2:52 and ending gap at 20:50; no audio gag is knowable.
+[h06-10] Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep1 (2012) conf=S comp=1 msu=op_withheld_or_moved | lpm=None sil=None first=27.0
+  SOUND: The only song in the subtitle file is the opening song, which here plays after the story at about 21:53 to 23:26 (lyric style marked OP in the file); I have not verified from the picture. The late-episode comic score is not knowable from text.
+[h06-11] Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep2 (2012) conf=S comp=1 msu=none_noted | lpm=18.3 sil=10.1 first=1.9
+  SOUND: Opening-song lyrics about 0:50 to 2:09 and ending lyrics about 22:08 to 22:56 (file markings); text only otherwise.
+[h06-12] Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep3 (2012) conf=S comp=1 msu=none_noted | lpm=16.9 sil=12.0 first=2.2
+  SOUND: Opening-song lyrics about 0:56 to 2:15 and ending lyrics about 22:08 to 22:56 (file markings); a loud silence after the loss of hearing is possible but not verifiable from text.
+[h07-01] Land of the Lustrous ep1 (2017) conf=S comp=1 msu=op_withheld_or_moved | lpm=15.9 sil=57.2 first=23.3
+  SOUND: The opening song is placed after the story rather than before it (subs show lyric lines at the very end); the episode runs with almost no gaps in dialogue (16 lines per minute) except a long wordless stretch around the poison fight.
+[h07-02] Land of the Lustrous ep2 (2017) conf=S comp=1 msu=none_noted | lpm=15.4 sil=58.4 first=2.0
+  SOUND: The avant is narration only; the opening song starts at 43 s and runs about 100 s. Dialogue density stays high (about 15 lines per minute).
+[h07-03] Land of the Lustrous ep3 (2017) conf=S comp=1 msu=none_noted | lpm=13.9 sil=57.5 first=21.3
+  SOUND: Opening song starts at 39 s (about 106 s). Dialogue is looser than ep 1 and 2 (about 14 lines per minute) with several 35 to 57 s quiet stretches around the shell.
+[h07-04] To Your Eternity ep1 (2021) conf=S comp=1 msu=op_withheld_or_moved | lpm=11.4 sil=43.1 first=5.8
+  SOUND: Opening song skipped: the episode shows a title card at 283 s and goes straight on. The ending song runs after the last line at 1377 s; the story spends long stretches (60 to 86 s) with no dialogue at 869 s and 1222 s, which are the death sequences.
+[h07-05] To Your Eternity ep2 (2021) conf=S comp=1 msu=none_noted | lpm=12.1 sil=46.3 first=6.3
+  SOUND: Opening song begins about 122 s and runs about 93 s. A title card appears at about 347 s, after a long A-part.
+[h07-06] To Your Eternity ep3 (2021) conf=S comp=1 msu=none_noted | lpm=10.2 sil=51.7 first=8.4
+  SOUND: Songs: opening at about 158 s for 91 s; extra long wordless stretches at 341 s, 447 s and 791 s; ending from about 1379 s. The four stacked title cards read as one sung phrase.
+[h07-07] Sonny Boy ep1 (2021) conf=S comp=1 msu=none_noted | lpm=17.7 sil=30.9 first=17.0
+  SOUND: No song gap shows in the English subtitles (the first line is at 17 s and lines run at about 17 per minute to 1353 s), so the structure has no sung opening in this release. The longest quiet is about 31 s.
+[h07-08] Sonny Boy ep2 (2021) conf=S comp=1 msu=none_noted | lpm=16.2 sil=24.0 first=35.9
+  SOUND: No song gap in the subs; one 24 s quiet is the longest. The final line states the power's name.
+[h07-09] Sonny Boy ep3 (2021) conf=S comp=1 msu=none_noted | lpm=16.8 sil=44.5 first=7.8
+  SOUND: No song gap in the subs; a 45 s quiet is the longest.
+[h07-10] Kaiba ep1 (2008) conf=S comp=1 msu=op_withheld_or_moved | lpm=13.2 sil=34.6 first=151.8
+  SOUND: Dialogue is sparse in the first 150 s (first line at 152 s); the opening song begins at about 260 s and lasts 77 s; ending song about 90 s from 1345 s.
+[h07-11] Kaiba ep2 (2008) conf=S comp=1 msu=none_noted | lpm=13.6 sil=54.3 first=7.0
+  SOUND: Opening song from about 29 s to 125 s; a 67 s wordless stretch at 1214 s; ending from 1340 s.
+[h07-12] Kaiba ep3 (2008) conf=S comp=1 msu=none_noted | lpm=10.5 sil=57.6 first=1.2
+  SOUND: Opening song after about 30 s; wordless gaps at 783 s (65 s) and 1208 s (98 s); ending 1311 s to 1434 s.
+[h08-01] Mitsuboshi Colors ep1 (2013) conf=S comp=0 msu=none_noted | lpm=20.1 sil=30 first=129
+  SOUND: Not enough in the subtitle file to say where music stops; the opening lyric lines and the ending are outside the dialogue track. The post-ending meeting is a repeating audio/format gag for the series.
+[h08-02] Mitsuboshi Colors ep2 (2013) conf=S comp=0 msu=none_noted | lpm=22.2 sil=32 first=90
+  SOUND: Running verbal chain gag across the pond scene and the end; opening and ending are outside the dialogue track.
+[h08-03] Mitsuboshi Colors ep3 (2013) conf=S comp=0 msu=none_noted | lpm=20.7 sil=27 first=90
+  SOUND: The solution to the riddle is delivered after the ending song; the ending song splits the climax.
+[h08-04] Strawberry Marshmallow ep1 (2005) conf=S comp=0 msu=none_noted | lpm=18.1 sil=23 first=90
+  SOUND: The ending song carries lyric lines in the subtitle file; the teaser is after it.
+[h08-05] Strawberry Marshmallow ep2 (2005) conf=S comp=0 msu=none_noted | lpm=16.5 sil=28 first=98
+  SOUND: Voice-over in the first minutes; the ending song then a tag.
+[h08-06] Strawberry Marshmallow ep3 (2005) conf=S comp=0 msu=none_noted | lpm=20.0 sil=13 first=94
+  SOUND: The ending song sits at about 22 minutes; a teaser follows.
+[h08-07] Minami-ke ep1 (2007) conf=S comp=0 msu=none_noted | lpm=16.5 sil=40 first=1
+  SOUND: Eyecatch or sign titles are in the subtitle file as on-screen text; the ending song sits at about 21.9 min and is followed by a short viewer tag.
+[h08-08] Minami-ke ep2 (2007) conf=S comp=0 msu=none_noted | lpm=19.3 sil=20 first=0
+  SOUND: Opening and ending are outside the dialogue track.
+[h08-09] Minami-ke ep3 (2007) conf=S comp=0 msu=none_noted | lpm=17.5 sil=36 first=0
+  SOUND: A long silent stretch after 5 minutes is not explained by the subtitle file; the ending song begins near 21.8 min.
+[h08-10] YuruYuri ep1 (2011) conf=S comp=0 msu=none_noted | lpm=18.6 sil=17 first=2
+  SOUND: A running audio gag is Akari's name called from outside; the opening is after the cold open.
+[h08-11] YuruYuri ep2 (2011) conf=S comp=0 msu=none_noted | lpm=20.3 sil=14 first=2
+  SOUND: Cold open then the opening song; the preview is after the ending.
+[h08-12] YuruYuri ep3 (2011) conf=S comp=0 msu=none_noted | lpm=18.9 sil=24 first=2
+  SOUND: Cold open then the opening song; the summary after the ending.
+[h09-01] Miss Kobayashi's Dragon Maid ep1 (2017) conf=S comp=0 msu=none_noted | lpm=19.6 sil=47.0 first=46.5
+  SOUND: Music mostly stays under dialogue; the ending song starts after the last hard cut. Typical for the show: a soft acoustic bed under chores, and a stinger when Tohru shows dragon power. Specific cues not verified.
+[h09-02] Miss Kobayashi's Dragon Maid ep2 (2017) conf=S comp=0 msu=none_noted | lpm=20.7 sil=30.9 first=6.7
+  SOUND: Not verified beyond the subtitles: dialogue-led comedy with a quiet bed; the opening song follows a short avant.
+[h09-03] Miss Kobayashi's Dragon Maid ep3 (2017) conf=S comp=0 msu=none_noted | lpm=19.6 sil=29.6 first=6.3
+  SOUND: Not verified beyond the subtitles: a lighter score, dialogue-led.
+[h09-04] Gabriel DropOut ep1 (2017) conf=S comp=1 msu=none_noted | lpm=20.8 sil=24.4 first=1.3
+  SOUND: Interface-style graphics (game pop-ups, ads) are typeset on screen as visual gags; not verified beyond the subtitles.
+[h09-05] Gabriel DropOut ep2 (2017) conf=S comp=1 msu=none_noted | lpm=21.1 sil=16.5 first=25.9
+  SOUND: Menu text on the ticket machine is used as a visual rhythm gag; not verified beyond the subtitles.
+[h09-06] Gabriel DropOut ep3 (2017) conf=S comp=1 msu=none_noted | lpm=21.1 sil=14.1 first=3.2
+  SOUND: Not verified beyond the subtitles.
+[h09-07] Binbougami ga! ep1 (2012) conf=S comp=0 msu=none_noted | lpm=18.8 sil=16.0 first=1.1
+  SOUND: The preview voice-over at the end is a show-style closing gag; not verified beyond the subtitles.
+[h09-08] Binbougami ga! ep2 (2012) conf=S comp=0 msu=none_noted | lpm=17.4 sil=16.6 first=6.7
+  SOUND: Fake preview at the end; not verified beyond the subtitles.
+[h09-09] Binbougami ga! ep3 (2012) conf=S comp=0 msu=none_noted | lpm=17.5 sil=17.3 first=90.9
+  SOUND: Not verified beyond the subtitles.
+[h09-10] Cells at Work! ep1 (2018) conf=S comp=0 msu=none_noted | lpm=22.2 sil=15.0 first=92.0
+  SOUND: Not verified beyond the subtitles: action cues and a tight rhythm; the show uses a strong song in the credits.
+[h10-01] Shirobako ep1 (2014) conf=S comp=0 msu=none_noted | lpm=19.3 sil=56.8 first=3.9
+  SOUND: From the sub timing: dialogue is wall-to-wall (about 19 lines a minute outside songs); a possible opening song at about 5:39 after a roughly 5.5 min avant; ending song starts about 22:48; a recurring phone-answer coda at about 24:32. Longest dialogue-free stretch is the 57 s song-like gap.
+[h10-02] Shirobako ep2 (2014) conf=S comp=0 msu=none_noted | lpm=23.8 sil=36.3 first=5.8
+  SOUND: Sub timing: opening song about 0:58 to 2:30 (about 92 s), ending song starts about 22:50 (about 102 s), phone coda at about 24:32. Dialogue density is the highest of the three (about 24 lines a minute), so most of the episode has almost no spoken silence.
+[h10-03] Shirobako ep3 (2014) conf=S comp=0 msu=none_noted | lpm=24.6 sil=20.8 first=94.6
+  SOUND: Sub timing: first line at 94.6 s so the opening song is placed first (inferred); ending song from about 23:00 (about 92 s); phone coda at about 24:32. Roughly 25 lines a minute with the longest quiet gap only 21 s.
+[h10-04] Hyouka ep1 (2012) conf=S comp=0 msu=none_noted | lpm=20.6 sil=20.0 first=7.4
+  SOUND: Sub timing: dialogue at about 21 lines a minute; avant of 3.4 min; song block of 148 s (song plus title card) starts about 3:26; ending song at about 25:29; 'next time' at 27:06. Quiet gaps of 20 s at about 12:22 and 10 s at 13:55 are where the key logic is thought through (inferred).
+[h10-05] Hyouka ep2 (2012) conf=S comp=0 msu=none_noted | lpm=19.7 sil=20.6 first=25.6
+  SOUND: Sub timing: letter narration starts at 25.6 s; song block starts about 1:18 for 93 s; title card at about 2:51; ending song at about 23:54; preview about 25:34. A 21 s quiet stretch near 3:19 and several 10 s stretches in the library middle are where silence is used to read the record (inferred).
+[h10-06] Hyouka ep3 (2012) conf=S comp=0 msu=none_noted | lpm=17.0 sil=17.1 first=18.9
+  SOUND: Sub timing: first line at 18.9 s; song block from about 1:09 for 95 s; title card at about 2:42; ending song at about 25:27; preview at 27:06. Lowest dialogue density of the three (about 17 lines a minute), with ten pauses of 10 s or more, used for searching scenes.
+[h10-07] A Place Further than the Universe ep1 (2018) conf=S comp=0 msu=none_noted | lpm=14.0 sil=45.0 first=11.2
+  SOUND: Sub timing: the lowest dialogue density of the 12 cards (about 14 lines a minute); several pauses of 25 to 45 s inside scenes (silent walking and travel); song block about 2:13 (97 s); a 137 s block at about 20:22 that holds the ending song and next-episode material; a coda follows.
+[h10-08] A Place Further than the Universe ep2 (2018) conf=S comp=0 msu=none_noted | lpm=19.3 sil=38.0 first=1.1
+  SOUND: Sub timing: dialogue starts at 1.1 s; song block at about 1:38 for 102 s; no ending-song gap shows in the file because the last line is at 22:10 and the file ends there; the ending song is presumably after it.
+[h10-09] A Place Further than the Universe ep3 (2018) conf=S comp=0 msu=none_noted | lpm=18.4 sil=52.2 first=13.5
+  SOUND: Sub timing: first line at 13.5 s; song block starts at 16.0 s (only about 16 s after the first line, so the avant is very short) for 96.5 s; 12 s to 52 s pauses in the second half (a 52 s pause around 16:50 and a 48 s one around 17:43) are wordless sequences, probably the dream and a walk; no ending song shown in the file.
+[h10-10] Usagi Drop ep1 (2011) conf=S comp=0 msu=none_noted | lpm=11.2 sil=48.3 first=25.1
+  SOUND: Sub timing: very sparse dialogue (about 11 lines a minute, the lowest of the Usagi set); song block at about 1:51 for 150 s (song plus title); a 78 s dialogue-free span at about 14:37 (the cremation, inferred); ending song at about 20:21 for 97 s; a coda of about 46 s after it.
+[h10-11] Usagi Drop ep2 (2011) conf=S comp=0 msu=none_noted | lpm=12.5 sil=41.2 first=0.4
+  SOUND: Sub timing: first line at 0.4 s so the avant starts with dialogue; song block 48 s for 106 s; ending song at about 20:31 for 99 s; coda after it. Several pauses of 30 to 41 s (at about 14:00, 15:45, 16:21 and 18:56) are quiet walks or work montage, inferred.
+[h10-12] Usagi Drop ep3 (2011) conf=S comp=0 msu=none_noted | lpm=18.0 sil=48.8 first=1.2
+  SOUND: Sub timing: first line at 1.2 s; song block 39.5 s for 95 s; ending song at about 20:42 for 92 s; coda of about 2 min 06 s after the song when counted from the end; dialogue is denser than the other two (about 18 lines a minute) with one 49 s gap at about 11:13 inferred as a quiet scene.
+[h11-01] Beastars ep1 (2019) conf=S comp=1 msu=none_noted | lpm=12.0 sil=44.1 first=15.1
+  SOUND: Subtitles give no music data. Narration is used as the voice of the wolf's inner life and the title card lands after the last line.
+[h11-02] Beastars ep2 (2019) conf=S comp=1 msu=none_noted | lpm=16.2 sil=15.0 first=3.9
+  SOUND: The opening song plays after a 54 s teaser, with the lyric block sitting between 54 and 156 s.
+[h11-03] Beastars ep3 (2019) conf=S comp=1 msu=none_noted | lpm=16.4 sil=16.7 first=100.3
+  SOUND: The finale plays with a hush and then applause lines; the subtitle track shows no sung lyrics.
+[h11-04] BNA: Brand New Animal ep1 (2020) conf=S comp=0 msu=none_noted | lpm=10.3 sil=42.0 first=76.5
+  SOUND: A 63 s speech-free stretch around 490 s may be the opening song or the festival entry; the subtitles do not say. The festival crowd and mayor are the main audio events.
+[h11-05] BNA: Brand New Animal ep2 (2020) conf=S comp=0 msu=none_noted | lpm=16.1 sil=32.2 first=3.9
+  SOUND: Opening song sits at about 34-99 s; a closing-song gap is at about 1307-1368 s, and a second silent beat occurs around 760 s.
+[h11-06] BNA: Brand New Animal ep3 (2020) conf=S comp=0 msu=none_noted | lpm=16.0 sil=39.1 first=80.8
+  SOUND: Subtitles show no song gap; a 59 s silent tail at about 1310 s suggests the closing song.
+[h11-07] Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) ep1 (2017) conf=S comp=0 msu=leitmotif_noted | lpm=15.3 sil=34.9 first=10.9
+  SOUND: The opening song is subtitled with an English translation at about 348-447 s, followed by a short sung insert (about 448-470 s) with its own ♪ lines; a radio jingle returns as a running gag.
+[h11-08] Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) ep2 (2017) conf=S comp=0 msu=none_noted | lpm=14.3 sil=54.4 first=2.2
+  SOUND: Opening song lyrics occupy about 53-146 s, and the ending song about 1307-1411 s; after it a short coda and a title card.
+[h11-09] Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) ep3 (2017) conf=S comp=0 msu=none_noted | lpm=15.3 sil=39.7 first=2.6
+  SOUND: Opening lyrics fill about 90-188 s; the closing song gap is at about 1332-1426 s.
+[h11-10] Blood Lad ep1 (2013) conf=S comp=0 msu=none_noted | lpm=20.9 sil=18.0 first=5.1
+  SOUND: Opening song at about 105-204 s (99 s) and ending song at about 1359-1453 s (94 s); the title text is animated at about 198 s; a short coda follows.
+[h11-11] Blood Lad ep2 (2013) conf=S comp=0 msu=none_noted | lpm=19.0 sil=19.3 first=2.0
+  SOUND: Opening song at about 37-134 s; a title card at about 133 s; ending song at about 1351-1441 s; a preview with a character voice follows.
+[h11-12] Blood Lad ep3 (2013) conf=S comp=0 msu=none_noted | lpm=18.4 sil=12.1 first=3.7
+  SOUND: Opening song at about 44-144 s; ending song at about 1336-1431 s; a short coda follows.
+[h12-01] Ranma 1/2 ep1 (1989) conf=S comp=0 msu=none_noted | lpm=12.8 sil=44.0 first=121.1
+  SOUND: Not covered by the subtitles; an opening song first (first line at about 2 min) and the ending after the last line.
+[h12-02] Ranma 1/2 ep2 (1989) conf=S comp=0 msu=none_noted | lpm=12.3 sil=31.8 first=129.6
+  SOUND: Not in the subtitles.
+[h12-03] Ranma 1/2 ep3 (1989) conf=S comp=0 msu=none_noted | lpm=9.2 sil=44.3 first=141.7
+  SOUND: Not in the subtitles.
+[h12-04] Dr. Slump & Arale-chan ep1 (1981) conf=S comp=0 msu=none_noted | lpm=15.4 sil=22.5 first=71.0
+  SOUND: Subtitles show a catchphrase greeting and farewell used as bookends; the opening song comes first.
+[h12-05] Dr. Slump & Arale-chan ep2 (1981) conf=S comp=0 msu=none_noted | lpm=13.8 sil=37.7 first=71.0
+  SOUND: The next-episode preview is spoken; subtitles show a narrator.
+[h12-07] Slayers ep1 (1995) conf=S comp=0 msu=leitmotif_noted | lpm=14.7 sil=36.0 first=2.1
+  SOUND: A spoken hook before the opening song; chanted spell text as a recurring sound; spoken tag after the ending.
+[h12-08] Slayers ep2 (1995) conf=S comp=0 msu=leitmotif_noted | lpm=13.1 sil=31.5 first=2.3
+  SOUND: Chanted spell lines recur; the recap is voiced.
+[h12-09] Slayers ep3 (1995) conf=S comp=0 msu=leitmotif_noted | lpm=16.3 sil=20.1 first=2.3
+  SOUND: Spoken recap; chanted spell.
+[h12-10] Trigun ep1 (1998) conf=S comp=0 msu=none_noted | lpm=14.0 sil=51.5 first=106.3
+  SOUND: Not covered by the subtitles; the opening song comes first.
+[h12-11] Trigun ep2 (1998) conf=S comp=0 msu=none_noted | lpm=15.1 sil=34.1 first=98.7
+  SOUND: Not covered by the subtitles.
+[h12-12] Trigun ep3 (1998) conf=S comp=0 msu=none_noted | lpm=14.1 sil=23.1 first=112.1
+  SOUND: Not covered by the subtitles. This card is a partial read (about one fifth of the lines sampled).
+[h13-01] Full Metal Panic? Fumoffu ep1 (2003) conf=S comp=0 msu=op_withheld_or_moved | lpm=23.3 sil=22.2 first=1
+  SOUND: No opening song in this episode (the title card sits between a cold open and the first story). An ending song runs at about 22:03 for about 63 seconds, then a short preview. Subtitles show many short exclamation lines during action beats, so the actions are likely played with sound effects, not talk.
+[h13-02] Full Metal Panic? Fumoffu ep2 (2003) conf=S comp=0 msu=none_noted | lpm=21.3 sil=32.1 first=93
+  SOUND: Ending song at about 22:04 for about 62 s, then a preview. The long spell without dialogue (about 30 s) is the chase, so the action runs on sound and score.
+[h13-03] Full Metal Panic? Fumoffu ep3 (2003) conf=S comp=0 msu=none_noted | lpm=20.5 sil=25.8 first=103
+  SOUND: Ending song at about 22:02 for about 64 s then preview. The only dialogue-free stretch over 25 s is the cliff approach, so the score carries it.
+[h13-04] Galaxy Angel ep1 (2001) conf=S comp=0 msu=none_noted | lpm=17.3 sil=24.6 first=14
+  SOUND: The avant runs about 95 s, the opening song about 75 s with lyric subtitles, and the ending song about 70 s with lyrics. A title card with a menu-like dish name appears after the opening. Preview text sits over the last story beat.
+[h13-05] Galaxy Angel ep2 (2001) conf=S comp=0 msu=none_noted | lpm=16.7 sil=20.9 first=3
+  SOUND: Opening song starts at about 1:30 with lyric subtitles; ending song about 12:18 to the end. Nothing in the dialogue shows a music stop, but the roulette beats use short lines with long gaps (about 20 s).
+[h13-06] Galaxy Angel ep3 (2001) conf=S comp=0 msu=none_noted | lpm=20.8 sil=15.0 first=4
+  SOUND: Opening song from about 1:05 with lyrics, ending from about 12:15. The countdown scene uses repeated voice cues with numbers, so the timing is carried by an announcer line each 10 s.
+[h13-07] Bobobo-bo Bo-bobo ep1 (2003) conf=S comp=0 msu=none_noted | lpm=16.1 sil=22.4 first=2
+  SOUND: Opening song about 0:55 for about 70 s, ending song about 24:03 for about 85 s, then a short preview. Gags are placed so that most lines are under three seconds, with a long silence only about 22 s.
+[h13-08] Bobobo-bo Bo-bobo ep2 (2003) conf=S comp=0 msu=none_noted | lpm=17.6 sil=30.7 first=5
+  SOUND: Avant about 3:37, opening song 61 s, ending song at 24:05 for about 84 s, with a short post-ending tease. Many lines are one or two words (chants).
+[h13-09] Bobobo-bo Bo-bobo ep3 (2003) conf=S comp=0 msu=none_noted | lpm=16.2 sil=18.7 first=5
+  SOUND: Avant about 1:30, opening song 69 s, ending song 24:05 for 84 s. Rhythmic chants and shouted lists replace a score; the longest silence is about 19 s.
+[h13-10] School Rumble ep1 (2004) conf=S comp=0 msu=none_noted | lpm=14.2 sil=43.1 first=0
+  SOUND: A short teaser at 0:00, a sung opening from about 0:26 for about 75 s, and a sung ending about 21:48 for about 75 s with a gentle lyric. Most of the show runs at about 14 lines per minute, the lowest of the twelve cards, so silent gags and music carry space. The longest silent stretch is about 43 s, probably the closing bicycle chase.
+[h13-11] School Rumble ep2 (2004) conf=S comp=0 msu=none_noted | lpm=12.9 sil=17.8 first=0
+  SOUND: Sung opening about 2:56 for about 80 s; sung ending about 21:48 for about 77 s, then a preview. Dialogue is the thinnest of the three episodes (about 13 lines per minute), so the school bell and score do the pacing.
+[h13-12] School Rumble ep3 (2004) conf=S comp=0 msu=op_withheld_or_moved | lpm=14.9 sil=19.3 first=1
+  SOUND: Short teaser then a sung opening from 0:21 for about 79 s. Unusually, the sung ending starts at about 18:35 (about 75 s) and a three-minute coda follows, then a preview. About 15 lines per minute, the highest of the three.
+[h14-01] Monthly Girls' Nozaki-kun ep1 (2014) conf=S comp=0 msu=none_noted | lpm=16.5 sil=39.6 first=30.6
+  SOUND: Subtitle timing shows a quiet stretch before the first line and one long pause of about 40 s of dialogue silence later in the middle. The cold open runs about 2:18 before the opening song, and the ending song occupies about 98 s with a short tag afterwards. No other sound claims made.
+[h14-02] Monthly Girls' Nozaki-kun ep2 (2014) conf=S comp=0 msu=none_noted | lpm=17.2 sil=52.9 first=0.8
+  SOUND: Subtitle timing: first line right at the start, so the show has no silent opening here. Nothing beyond timing claimed.
+[h14-03] Monthly Girls' Nozaki-kun ep3 (2014) conf=S comp=0 msu=none_noted | lpm=21.5 sil=21.0 first=2.3
+  SOUND: Nothing beyond timing: dialogue-heavy, fastest line rate of the three (21.5 lines per minute).
+[h14-04] Ouran High School Host Club ep1 (2006) conf=S comp=0 msu=none_noted | lpm=18.3 sil=13.7 first=9.4
+  SOUND: The English subtitle track carries the opening and ending song lyrics as lines, so they show as dialogue in the data; the ending song's lyrics appear around the 22-minute mark.
+[h14-05] Ouran High School Host Club ep2 (2006) conf=S comp=0 msu=none_noted | lpm=16.8 sil=20.0 first=9.4
+  SOUND: Subtitle file contains song lyrics inside the dialogue track; the ending song appears near the 22-minute mark. No further sound claims.
+[h14-06] Ouran High School Host Club ep3 (2006) conf=S comp=0 msu=none_noted | lpm=17.5 sil=11.4 first=9.2
+  SOUND: Subtitle file includes song lyrics; nothing else claimed.
+[h14-07] Tanaka-kun Is Always Listless ep1 (2016) conf=S comp=0 msu=none_noted | lpm=16.7 sil=35.8 first=54.5
+  SOUND: Long dialogue-free stretches (longest about 36 s) and a first spoken line at 54 s show the show leaves silence in place as a comic tool. Nothing further claimed.
+[h14-08] Tanaka-kun Is Always Listless ep2 (2016) conf=S comp=0 msu=none_noted | lpm=17.0 sil=40.5 first=12.8
+  SOUND: Dialogue data shows the cold open is only 101 s; nothing further claimed.
+[h14-09] Tanaka-kun Is Always Listless ep3 (2016) conf=S comp=0 msu=none_noted | lpm=18.1 sil=19.9 first=4.5
+  SOUND: Nothing beyond timing: the long avant (267 s) pushes the opening song to the 4:27 mark.
+[h14-10] My Neighbor Seki ep1 (2014) conf=S comp=0 msu=none_noted | lpm=8.8 sil=34.1 first=45.7
+  SOUND: Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.
+[h14-11] My Neighbor Seki ep2 (2014) conf=S comp=0 msu=none_noted | lpm=10.3 sil=25.7 first=45.6
+  SOUND: Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.
+[h14-12] My Neighbor Seki ep3 (2014) conf=S comp=0 msu=none_noted | lpm=7.9 sil=35.1 first=48.0
+  SOUND: Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.
+[h15-01] Is This a Zombie? ep1 (2011) conf=S comp=1 msu=none_noted | lpm=16.1 sil=21.9 first=11.2
+  SOUND: Subtitles show the transformation chant used twice with identical wording (a running audio gag) and an announced attack name repeated for the victim's complaint; a weather-report voice is the first sound of the episode. The ending song enters directly after a one-line gag.
+[h15-02] Is This a Zombie? ep2 (2011) conf=S comp=1 msu=none_noted | lpm=16.5 sil=18.4 first=24.7
+  SOUND: Subtitles show the vampire ninja's technique name used as the same line three times in a row and again in the duel. The rain moment before the song is flagged by the narrator, then undercut.
+[h15-03] Is This a Zombie? ep3 (2011) conf=S comp=1 msu=none_noted | lpm=17.4 sil=22.2 first=0.0
+  SOUND: Subtitles show repeated recitation of the same transformation spell in the avant and the same technique name from Seraphim in the pudding fight at the end, so the episode opens and closes on the same fight. The ending song starts straight after the last pudding line.
+[h15-04] Sankarea ep1 (2012) conf=S comp=0 msu=none_noted | lpm=15.4 sil=27.2 first=47.4
+  SOUND: The subtitles show a nearly silent cold open, a meta scene before the credits where the cast address the writer, and a spoken next-episode title; the ending song enters after a quiet exchange.
+[h15-05] Sankarea ep2 (2012) conf=S comp=0 msu=none_noted | lpm=12.4 sil=25.1 first=5.2
+  SOUND: Subtitle timing shows long quiet stretches inside the flashback (the longest silence in the episode is 25 s), so the music is likely sparse; the ending song enters directly after a serious line.
+[h15-06] Sankarea ep3 (2012) conf=S comp=0 msu=none_noted | lpm=13.5 sil=41.1 first=0.0
+  SOUND: Long silences (one 41 s stretch, the longest in the sample) suggest wordless action or music-led passages; the subtitle track has no sung line. The ending song enters directly after the promise.
+[h15-07] Beelzebub ep1 (2011) conf=S comp=1 msu=none_noted | lpm=18.0 sil=23.6 first=5.3
+  SOUND: Subtitles show a fairy-tale narrator voice used in the avant and again after the ending song, so the show brackets itself with it. The ending song enters after a dry line.
+[h15-08] Beelzebub ep2 (2011) conf=S comp=1 msu=none_noted | lpm=17.9 sil=28.6 first=0.7
+  SOUND: Subtitles show the fairy-tale narration repeated verbatim from the previous episode before the song (a running audio gag), and a spoken next-episode title delivered as a plea.
+[h15-09] Beelzebub ep3 (2011) conf=S comp=1 msu=none_noted | lpm=17.8 sil=24.4 first=2.0
+  SOUND: Subtitles show the fairy-tale narration before the song; the song gaps are about 91 s and 98 s; after the ending song there is a short narrated-hill gag and a spoken next-episode title.
+[h15-10] Nyaruko: Crawling with Love ep1 (2012) conf=S comp=1 msu=none_noted | lpm=17.4 sil=23.8 first=8.1
+  SOUND: No song gap is visible in the subtitle track; the sources show a typeset chant of a Lovecraft phrase in the first minutes and a spoken next-episode title. The end of the track is a bed scene followed by the spoken preview.
+[h15-11] Nyaruko: Crawling with Love ep2 (2012) conf=S comp=1 msu=none_noted | lpm=16.1 sil=19.3 first=1.8
+  SOUND: The subtitle track shows a recap voice, then continuous banter; the title card appears at 2 min 40 s and no song gap is visible in the data.
+[h15-12] Nyaruko: Crawling with Love ep3 (2012) conf=S comp=1 msu=none_noted | lpm=16.5 sil=9.4 first=15.6
+  SOUND: The subtitle track has the lowest longest-silence figure in my sample (9 s), with near-continuous dialogue; it ends on a phone call and a spoken next-episode title.
+[r01-01] Hidamari Sketch ep1 (2007) conf=S comp=0 msu=none_noted | lpm=15.6 sil=20.6 first=31.9
+  SOUND: Opening and ending songs each sit in a gap of about 95 to 103 s with no dialogue. Line density is low (about 16 per min) and lines are often broken by pauses of 10 to 20 s that carry quiet music or room sound.
+[r01-02] Hidamari Sketch ep2 (2007) conf=S comp=0 msu=none_noted | lpm=17.3 sil=48.9 first=7.5
+  SOUND: Sound carries the ghost thread: creaks, crossing bells, festival music and rocket whistles are the story clues. Longest quiet stretch is about 49 s, so the episode trusts ambient sound to carry a scene.
+[r01-03] Hidamari Sketch ep3 (2007) conf=S comp=0 msu=none_noted | lpm=16.1 sil=20.8 first=28.5
+  SOUND: Rain is an ambient layer that returns in each scene; the mid-episode downpour is the cue for the tonal move to the apartment. Songs sit in a 99 s opening gap and a 96 s ending gap.
+[r01-04] Tamako Market ep1 (2013) conf=S comp=0 msu=diegetic_song_or_tune | lpm=23.3 sil=13.4 first=2.5
+  SOUND: Opening 'Dramatic Market Ride' and ending 'Neguse' (both by Aya Suzaki, per the series page). Dialogue is dense (23 lines per min). The bird's voice-over in the cold open is the only non-diegetic speech.
+[r01-05] Tamako Market ep2 (2013) conf=S comp=0 msu=none_noted | lpm=21.9 sil=21.7 first=21.2
+  SOUND: Dense and warm; lines per min are about 22 with a 22 s pause being the longest silence. Songs sit in 92 s and 94 s gaps.
+[r01-06] Tamako Market ep3 (2013) conf=S comp=0 msu=none_noted | lpm=20.9 sil=16.6 first=1.0
+  SOUND: Songs sit in a 91 s opening gap and a 92 s ending gap; the episode is dialogue-light compared with ep 1 (about 21 per min).
+[r01-07] Aria the Animation ep1 (2005) conf=S comp=0 msu=none_noted | lpm=13.2 sil=49.9 first=2.4
+  SOUND: Opening song starts at about 94 s and runs about 82 s; ending song starts at about 1372 s. Long silences (up to 50 s) carry water, birds and gentle music. Lines per min about 13, the sparsest of this set.
+[r01-08] Aria the Animation ep2 (2005) conf=S comp=0 msu=none_noted | lpm=17.5 sil=28.4 first=3.3
+  SOUND: Heavy rain and canal water are a bed under quiet scenes; the quarrel is spoken in short, quick lines (about 17.5 per min), the highest of the Aria three. Narration is spoken even over the opening song.
+[r01-09] Aria the Animation ep3 (2005) conf=S comp=0 msu=none_noted | lpm=13.7 sil=51.7 first=2.9
+  SOUND: Opening window is early (44 s), so story narration plays over the song; ending song runs from 1372 s. About 14 lines per min and two silent stretches near 50 s.
+[r01-10] Barakamon ep1 (2014) conf=S comp=0 msu=none_noted | lpm=16.8 sil=34.5 first=36.0
+  SOUND: Opening song in a 99 s gap from about 120 s; ending song in a 95 s gap from about 1263 s, then a post-ending tag. Dialogue is moderate (about 17 per min).
+[r01-11] Barakamon ep2 (2014) conf=S comp=0 msu=none_noted | lpm=21.5 sil=15.4 first=1.1
+  SOUND: Moderate-to-dense dialogue (about 21 lines per min), with comic dialect lines; the music drops during the clinic. Opening song starts about 91 s and the ending about 1241 s, then a tag.
+[r01-12] Barakamon ep3 (2014) conf=S comp=0 msu=none_noted | lpm=20.5 sil=14.6 first=13.3
+  SOUND: About 20 lines per min, with dialect gags. Opening starts about 96 s, ending about 1232 s, then a tag of about 40 s.
+[r02-04] Panty & Stocking with Garterbelt ep1 (2010) conf=S comp=1 msu=none_noted | lpm=17.2 sil=33.8 first=30.9
+  SOUND: From the subtitles only: no OP/ED text, so no song data. From reliable knowledge of the show: club-music scoring, a sped-up transformation sequence, a dedicated closing narration voice. The title card for the second half is on screen at 12:07.
+[r02-05] Panty & Stocking with Garterbelt ep2 (2010) conf=S comp=1 msu=none_noted | lpm=19.5 sil=25.2 first=30.9
+  SOUND: From the subtitles only: no song data. The dialogue density is high and the quiet spots are short; on-screen credits show at 0:35 and 11:28.
+[r02-06] Panty & Stocking with Garterbelt ep3 (2010) conf=S comp=1 msu=none_noted | lpm=19.9 sil=53.5 first=31.0
+  SOUND: From the subtitles only. The longest silence (about 53 s) sits around 14:30 to 15:30 in the war-parody half and is a pure action sequence with no dialogue.
+[r02-07] Sgt. Frog (Keroro Gunso) ep1 (2004) conf=S comp=1 msu=none_noted | lpm=18.2 sil=26.7 first=2.3
+  SOUND: From the subtitles only: a clearly marked fake opening narration, a mock-epic title card, a short 'in the second part' promise before the eyecatch, and a closing song window around 21:40 to 23:10.
+[r02-08] Sgt. Frog (Keroro Gunso) ep2 (2004) conf=S comp=1 msu=none_noted | lpm=17.9 sil=17.6 first=5.6
+  SOUND: From the subtitles only: a sign-gag opening, an ending song window around 21:58 to 23:05 and a presenter address at the end.
+[r02-09] Sgt. Frog (Keroro Gunso) ep3 (2004) conf=S comp=1 msu=none_noted | lpm=18.2 sil=14.4 first=5.6
+  SOUND: From the subtitles only: a sign-gag song window at the start and ending song around 21:51 to 23:05; a mid-episode message to viewers about batteries.
+[r02-10] Hinamatsuri ep1 (2018) conf=S comp=0 msu=none_noted | lpm=21.4 sil=22.6 first=29.9
+  SOUND: From the subtitles only: no OP sung text and no OP gap in this episode; the ending song sits at 20:24 to 22:05 and a post-ending scene follows to 23:34.
+[r02-11] Hinamatsuri ep2 (2018) conf=S comp=0 msu=none_noted | lpm=23.4 sil=28.0 first=15.3
+  SOUND: From the subtitles only: OP window at 63 to 154 s, ending song at 1325 to 1415 s, next-time card at about 23:36.
+[r02-12] Hinamatsuri ep3 (2018) conf=S comp=0 msu=none_noted | lpm=21.1 sil=33.2 first=1.1
+  SOUND: From the subtitles only: OP window about 59 to 156 s, ED about 1325 to 1415 s.
+[r03-01] Tengen Toppa Gurren Lagann ep1 (2007) conf=S comp=0 msu=none_noted | lpm=14.3 sil=46.6 first=31.6
+  SOUND: The subtitle file shows no opening song gap at all (no 60 s+ silence), so the TV print goes straight from title card into story. The hero catchphrase appears in the prologue and again as a spoken line near the end of the next episode. The next-time reel is subtitled from 22:30.
+[r03-02] Tengen Toppa Gurren Lagann ep2 (2007) conf=S comp=0 msu=leitmotif_noted | lpm=14.9 sil=35.8 first=2.4
+  SOUND: The enemy's marching chant, a repeated count, is subtitled before each quake, so it works as an audio warning cue. No opening-song gap exists in the file. The next-time reel is subtitled after the To Be Continued card at 20:52.
+[r03-03] Tengen Toppa Gurren Lagann ep3 (2007) conf=S comp=0 msu=none_noted | lpm=15.4 sil=19.7 first=2.5
+  SOUND: The file shows no opening-song gap. The next-time reel is subtitled after the To Be Continued card at 20:40. The finishing-move name from episode 2 recurs as a spoken call.
+[r03-04] FLCL ep1 (2000) conf=S comp=0 msu=op_withheld_or_moved | lpm=18.6 sil=44.5 first=2.5
+  SOUND: The subtitle file has no 60 s+ gap, so any opening song plays under dialogue or is not subtitled. Wikipedia says the first episode's theme is a rock song used in the body of the episode, not as a separate opening. The show ends with the ending song over credits from about 22:00, and the next-time preview runs from 24:13.
+[r03-05] FLCL ep2 (2000) conf=S comp=0 msu=none_noted | lpm=14.2 sil=55.9 first=2.0
+  SOUND: The subtitle file has one 63 s gap at 6:36 to 7:39 with no dialogue, which fits a song-driven sequence; Wikipedia lists an insert-style rock song for this episode, but the sources do not say when it plays.
+[r03-06] FLCL ep3 (2000) conf=S comp=0 msu=none_noted | lpm=16.9 sil=29.7 first=6.2
+  SOUND: The file has no 60 s+ gap; the credit lists a song for episodes 2 and 3 in the style of an opening, but the subtitles do not show where it plays. The first line starts at 6 s.
+[r03-07] One-Punch Man ep1 (2015) conf=S comp=0 msu=none_noted | lpm=12.0 sil=51.7 first=20.5
+  SOUND: The subtitle file includes the opening song lyrics from 3:20 to 4:39 and the ending song from 22:12 to 23:37, so the opening runs about 80 s and the ending about 85 s; the story's last line sits at 22:04 and the next-time preview begins at 24:02. The first 20 s of the avant carry no subtitles, so the avant opens on picture and sound.
+[r03-08] One-Punch Man ep2 (2015) conf=S comp=0 msu=none_noted | lpm=14.1 sil=51.2 first=1.0
+  SOUND: The subtitle file includes the opening lyrics from 2:09 to 3:28 and the ending lyrics from 22:11 to 23:36, then the c-part at 23:40 and the preview at 24:00. The first line is at 1 s, so the avant starts on talk, not on picture.
+[r03-09] One-Punch Man ep3 (2015) conf=S comp=0 msu=none_noted | lpm=14.2 sil=21.5 first=5.8
+  SOUND: The subtitle file has the opening lyrics at 2:37 to 3:56 and the ending lyrics at 22:02 to 23:27; the c-part is at 23:32 and the preview at 24:20. The first line comes at 6 s.
+[r03-10] Gintama ep1 (2006) conf=S comp=0 msu=none_noted | lpm=16.8 sil=19.4 first=0.3
+  SOUND: The subtitle file has the opening song gap at 3:36 to 5:08 (92 s) with the greeting directly after it, which shows the host line is placed as the first thing after the song. On-screen translation notes appear as bracketed text.
+[r03-11] Gintama ep2 (2006) conf=S comp=0 msu=none_noted | lpm=17.9 sil=18.5 first=0.9
+  SOUND: The ending song gap in the file runs from 45:35 to 47:06 (91 s), which is 1291 s on this card's clock; the next-time voice-over follows at 47:05.
+[r03-12] Gintama ep3 (2006) conf=S comp=0 msu=none_noted | lpm=18.9 sil=20.3 first=1.4
+  SOUND: The subtitle file has the opening song gap at 0:10 to 1:40 (90 s) with the story starting at 1:40; the ending gap is 22:51 to 24:26 (95 s), followed by a 28 s tag and the next-time card. A title card is displayed at 5:14, well after the opening.
+[r04-01] Chainsaw Man ep1 (2022) conf=S comp=1 msu=op_withheld_or_moved | lpm=8.5 sil=46.6 first=53.1
+  SOUND: Per Wikipedia each episode has its own ending song and the shared opening song starts later; episode 1 has an ending song by Vaundy. The long wordless fight and the quiet flashbacks sit in the dialogue gaps of the subtitle file.
+[r04-02] Chainsaw Man ep2 (2022) conf=S comp=1 msu=none_noted | lpm=15.0 sil=25.9 first=11.2
+  SOUND: The 95 s dialogue gap right after the opening scene fits the shared opening song; the episode has its own ending song, a Zutomayo track per Wikipedia.
+[r04-03] Chainsaw Man ep3 (2022) conf=S comp=1 msu=none_noted | lpm=10.5 sil=42.1 first=19.4
+  SOUND: The 96 s dialogue gap after the avant fits the shared opening song; the ending song is a Maximum the Hormone track per Wikipedia.
+[r04-04] Hell Girl ep1 (2005) conf=S comp=1 msu=none_noted | lpm=11.9 sil=53.4 first=26.1
+  SOUND: The ending song starts at about 23:14 (English lyric lines are in the subtitle file); the opening narration is spoken. Each episode closes on a fixed screen: the target's name and 'your grievance shall be avenged', repeated.
+[r04-05] Hell Girl ep2 (2005) conf=S comp=1 msu=leitmotif_noted | lpm=13.3 sil=51.4 first=124.1
+  SOUND: Opening song lyric lines appear in the subtitle file from about 23 s; the ending song starts at about 1394 s. The rhyme works as a recurring audio motif.
+[r04-06] Hell Girl ep3 (2005) conf=S comp=1 msu=diegetic_song_or_tune|leitmotif_noted | lpm=15.1 sil=32.5 first=120.7
+  SOUND: The chant is the main audio motif; the ending song begins at about 1394 s (lyric lines in the subtitle file).
+[r04-07] The Promised Neverland ep1 (2019) conf=S comp=1 msu=leitmotif_noted|diegetic_song_or_tune | lpm=12.1 sil=59.8 first=12.6
+  SOUND: The opening song starts after a 60 s avant (the subtitle gap from about 56 to 171 s). The lullaby Mom sings in the middle is a mood-carrier that returns in the horror.
+[r04-08] The Promised Neverland ep2 (2019) conf=S comp=1 msu=leitmotif_noted | lpm=16.8 sil=17.6 first=7.3
+  SOUND: A short avant is followed by a long opening song (gap 8 to 133 s); a silent 61 s stretch near 13:17 (no dialogue) works as a quiet transition. Mom's lullaby recurs as a motif.
+[r04-09] The Promised Neverland ep3 (2019) conf=S comp=1 msu=none_noted | lpm=15.2 sil=21.4 first=96.0
+  SOUND: The opening song fills the first 96 s with no dialogue. A scheduled-radio check-in by an adult (voice report) works as a recurring audio gag across the episodes.
+[r04-10] Summer Time Rendering ep1 (2022) conf=S comp=1 msu=none_noted | lpm=15.3 sil=26.7 first=18.1
+  SOUND: The chapter list of the file marks a 4 min 48 s cold open, then the opening song (4:48-6:18), part A to 10:29, part B to 23:26, ending song from 23:26 and a preview at 24:56. Island cicada sound (not in the subtitles) is the likely bed.
+[r04-11] Summer Time Rendering ep2 (2022) conf=S comp=1 msu=none_noted | lpm=13.6 sil=48.8 first=16.3
+  SOUND: The chapter list marks the avant to 3:09, the opening song 3:09-4:39, part A to 14:30, part B to 21:56, the ending song to 23:26, preview after. The eyecatch is placed at the moment of reset.
+[r04-12] Summer Time Rendering ep3 (2022) conf=S comp=1 msu=op_withheld_or_moved | lpm=16.2 sil=24.5 first=6.3
+  SOUND: The chapter list shows only intro (0-0:48), opening song (0:48-2:18), part A to 11:40, part B to 23:26 and a preview; there is no ending-song chapter, so this episode seems to go straight from the fireworks to the preview.
+[r05-01] Hakumei and Mikochi ep1 (2018) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[r05-02] Hakumei and Mikochi ep2 (2018) conf=Y comp=0 msu=diegetic_song_or_tune | lpm=None sil=None first=None
+  SOUND: Singing is the centre of chapter one (a duet), so music is a plot beat. Not verified beyond the synopsis.
+[r05-03] Hakumei and Mikochi ep3 (2018) conf=Y comp=0 msu=none_noted | lpm=None sil=None first=None
+  SOUND: None
+[r05-08] Jujutsu Kaisen ep2 (2020) conf=S comp=0 msu=none_noted | lpm=17.5 sil=21.1 first=1.7
+  SOUND: The subtitles show the title card after the song (about 438 s) and the ending song at about 1334 s lasting about 98 s. Audio detail is not in the sources.
+[r05-09] Jujutsu Kaisen ep3 (2020) conf=S comp=0 msu=none_noted | lpm=16.9 sil=21.6 first=0.6
+  SOUND: The subtitles show a sound-effect-like caption of staring at about 282 s just before the title card, and the title at 286 s; the ending song at about 1275 s lasts about 90 s and the omake comes after it. Audio detail is not in the sources.
+[r05-10] Magical Circle Guru Guru (1994) ep1 (1994) conf=S comp=0 msu=none_noted | lpm=18.6 sil=25.7 first=86.3
+  SOUND: The subtitles show the opening karaoke from about 17 s to about 86 s and the ending karaoke from about 1255 s to about 1338 s; there is a short post-ending scene and a next-episode card at the end. Further audio detail is not in the sources.
+[r05-11] Magical Circle Guru Guru (1994) ep2 (1994) conf=S comp=0 msu=none_noted | lpm=16.5 sil=18.4 first=88.6
+  SOUND: Subtitles show the opening karaoke from about 17 s and the ending karaoke from about 1247 s to about 1338 s; the next-time card is at the end. No other audio detail in the sources.
+[r05-12] Magical Circle Guru Guru (1994) ep3 (1994) conf=S comp=0 msu=none_noted | lpm=18.4 sil=16.8 first=87.7
+  SOUND: Subtitles show the opening karaoke from about 17 s and the ending karaoke from about 1255 s to about 1338 s, then a short party tag and the next-time card. No other audio detail in the sources.

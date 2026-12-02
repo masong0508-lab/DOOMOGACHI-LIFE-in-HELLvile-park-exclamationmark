@@ -1,0 +1,22 @@
+read closely, full note: 103 | plus one-field reads: 40 | total 143
+  full reads: ep1 61 | comps 59 | comps ep1 39 | decades [(1980, 1), (1990, 3), (2000, 33), (2010, 52), (2020, 14)]
+  AUD (names something heard) among full reads: 57 of 103
+  tallies over all reads: [('AUD', 57), ('ED_CUT', 7), ('ED_OVER', 5), ('EYE', 14), ('HC_DARK', 12), ('MSTOP_DARK', 7), ('OP_BUTTON', 9), ('OP_EXHALE', 3), ('OP_MUNDANE', 1), ('OP_NARR', 14), ('SIGNAL', 13), ('SILENT_LEAD', 2), ('SIL_ACTION', 5), ('SIL_GRIEF', 4), ('SIL_MUSIC', 13), ('SIL_OPEN', 4), ('SIL_OTHER', 1), ('SIL_SCENERY', 7), ('SIL_THINK', 1), ('SIL_UNEXPL', 11), ('SWITCH', 1), ('TUNE_CHANGED', 6), ('TUNE_RET', 13), ('TUNE_THREAT', 5), ('TUNE_UNFIN', 1)]
+  long-silence cards read: 44, scene named in 33
+  TUNE_RET 13: Kemono Friends 3, Noragami 1, Noragami 3, Welcome to the N.H 1, Welcome to the N.H 2, Blood Blockade Bat 1, Slayers 1, Is This a Zombie? 1, Tengen Toppa Gurre 2, Hell Girl 2, Hell Girl 3, The Promised Never 1, The Promised Never 2
+  TUNE_CHANGED 6: Kemono Friends 3, Noragami 1, Hamtaro 1, Welcome to the N.H 2, Slayers 1, Hell Girl 2
+  TUNE_THREAT 5: Sailor Moon 3, Tengen Toppa Gurre 2, Hell Girl 2, Hell Girl 3, The Promised Never 1
+  ED_CUT 7: Puella Magi Madoka 2, Puella Magi Madoka 3, Wonder Egg Priorit 3, Blue Exorcist 1, Magical Girl Raisi 2, Welcome to the N.H 1, Is This a Zombie? 1
+  ED_OVER 5: Laid-Back Camp 1, Mononoke 2, Blue Exorcist 2, Haibane Renmei 1, The Promised Never 1
+  OP_BUTTON 9: Nichijou - My Ordi 1, Nichijou - My Ordi 2, Laid-Back Camp 3, Bocchi the Rock! 3, KonoSuba: God's Bl 1, Cromartie High Sch 1, Higurashi: When Th 2, Mob Psycho 100 2, Noragami 1
+  OP_NARR 14: Dorohedoro 3, Soul Eater 1, Mushishi 1, Sailor Moon 3, Kyousougiga 1, Kyousougiga 2, Welcome to Demon S 1, Princess Tutu 1, Haibane Renmei 1, Land of the Lustro 2, Slayers 1, Sgt. Frog 1, Hell Girl 2, Hell Girl 3
+  SIGNAL 13: Higurashi: When Th 1, Paranoia Agent 3, Kemono Friends 1, Noragami 3, In/Spectre 1, Sailor Moon 3, Odd Taxi 1, Durarara!! 1, Yuki Yuna Is a Her 1, Galaxy Angel 3, Is This a Zombie? 1, Tengen Toppa Gurre 2, Summer Time Render 1
+  HC_DARK 12: Puella Magi Madoka 1, Mob Psycho 100 1, Noragami 1, In/Spectre 1, Demon Slayer: Kime 1, The Tatami Galaxy 2, Steins;Gate 3, Samurai Champloo 2, Mieruko-chan 1, Angel Beats! 2, Beastars 1, FLCL 2
+  MSTOP_DARK 7: Blue Exorcist 2, Blue Exorcist 3, Noragami 1, Noragami 2, Durarara!! 1, Death Note 2, Samurai Champloo 2
+
+c_part_job ep1 (base 162): [('none', 67), ('preview_only', 55), ('gag_button', 22), ('sting_or_reveal', 8), ('other', 5), ('epilogue', 5)]
+c_part_job comps ep1 (base 68): [('none', 30), ('preview_only', 24), ('gag_button', 6), ('sting_or_reveal', 5), ('other', 2), ('epilogue', 1)]
+avant_job ep1 (base 162): [('none', 49), ('world_narration', 27), ('everyday_intro', 22), ('inciting_incident', 20), ('unknown', 11), ('gag_sketch', 9), ('mystery_image', 7), ('other', 7), ('mood_or_scenery', 6), ('flashforward', 4)]
+world_narration ep1 first line: n 25, within 7 s 21, within 10 s 23
+break position (s): n 25 median 700 q1 664 q3 727 min 556 max 870
+ending_kind ep1 (base 162): [('gag_button', 45), ('new_normal', 34), ('quiet_image', 24), ('cliffhanger', 19), ('vow_or_setting_out', 17), ('ominous_hint', 14), ('other', 9)]

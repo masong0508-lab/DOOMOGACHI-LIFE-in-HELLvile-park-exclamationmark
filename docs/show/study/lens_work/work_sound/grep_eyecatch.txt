@@ -1,0 +1,111 @@
+### g01-01 | Squid Girl (Shinryaku! Ika Musume) ep1 (2010) S comp=1 msu=none_noted dark=hint climax=gag_topper end=gag_button
+   [mid] Around the eyecatch the invader becomes an indentured worker: the broken wall converts her grand plan into a debt and a job, and the diner becomes the permanent set (estimated position, subtitles cannot show the eyecatch).
+### g01-02 | Squid Girl (Shinryaku! Ika Musume) ep2 (2010) S comp=1 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [mid] Midway the child's gratitude is followed by a birthday party seen on the beach, which gives Squid Girl a new want, a party of her own (estimated eyecatch position).
+### g01-04 | Azumanga Daioh ep1 (2002) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [mid] No single midpoint: chapter 3 (Sakaki) begins a second half that swaps the teacher's farce for a student's quiet sad joke; the break around the eyecatch is a chapter change.
+### g01-07 | Nichijou - My Ordinary Life ep1 (2011) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [mid] The eyecatch falls around the sausage chain: after it, the school's weirdness grows from a personal slip to a school-wide event (the assembly), estimated.
+### g01-08 | Nichijou - My Ordinary Life ep2 (2011) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [mid] The eyecatch falls on the lab's food gags and returns to the school with Mio's notebook problem (estimated).
+### g01-09 | Nichijou - My Ordinary Life ep3 (2011) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [mid] At the eyecatch Akagi starts a day-number lottery in class, so the story moves from a private misunderstanding to a public pressure scene.
+### g05-04 | The Disastrous Life of Saiki K. ep1 (2016) S comp=0 msu=none_noted dark=none climax=gag_topper end=other
+   [mid] There is no eyecatch in a five-minute short; the turn is the line that the powers are not as great as they sound.
+### g07-07 | Asobi Asobase ep1 (2018) S comp=0 msu=op_withheld_or_moved dark=none climax=gag_topper end=gag_button
+   [borrow] Cut the half hour into three or four short titled vignettes with eyecatch cards so each has its own setup, escalation and tag.
+### g07-10 | Aggretsuko ep1 (2018) S comp=0 msu=diegetic_song_or_tune|op_withheld_or_moved dark=hint climax=performance_or_event end=gag_button
+   [mid] A short fake job-ad bumper and then the boss gives her trivial chores (tea, a humidifier) and a countdown to the start of work.
+   [comedy] a fake commercial bumper (a job-change ad)
+   [borrow] Reuse a fake ad bumper as a recurring structural beat.
+### g07-11 | Aggretsuko ep2 (2018) S comp=0 msu=diegetic_song_or_tune dark=hint climax=choice_or_confession end=gag_button
+   [comedy] a fake ad bumper
+### g08-01 | Cromartie High School ep1 (2003) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=gag_button
+   [mid] No clear eyecatch break in the subtitles; the shift is from the bragging contest to the tour of the three strangest students, where the gags stop being about Kamiyama's lie and start being about the school.
+### g11-10 | Paranoia Agent ep1 (2004) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [mid] After a short intermission card (about 698 s), a TV report says the attacker is an elementary school boy, and the rumour of Shonen Bat spreads.
+   [borrow] Use the eyecatch gap to cut from the victim story to the media reaction.
+### g11-11 | Paranoia Agent ep2 (2004) S comp=1 msu=none_noted dark=threat climax=other end=cliffhanger
+   [mid] After the intermission card (about 712 s), the boy's accusation of the rival is photographed and texted to the class, which turns the school against him.
+### g11-12 | Paranoia Agent ep3 (2004) S comp=1 msu=none_noted dark=threat climax=other end=ominous_hint
+   [mid] After the intermission (about 11:49), the researcher tries to remove all traces of the other self.
+### g16-05 | Demon Slayer: Kimetsu no Yaiba ep2 (2019) S comp=0 msu=none_noted dark=death_or_gore climax=other end=new_normal
+   [borrow] Use the show-title card as the eyecatch at the midpoint with a cliffhanger just before it.
+### g19-01 | Sailor Moon (1992) ep1 (1992) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [a5] Usagi bumps into a stranger who mocks her test, but she cannot afford the sale anyway, therefore she heads home sulking at the eyecatch.
+   [mid] Around the eyecatch (about 10:15) the daydreaming Usagi goes home, where she is scolded about the test and loses her energy; the world is about to hand her a different life, in the next scene.
+### g19-02 | Sailor Moon (1992) ep2 (1992) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [mid] Near the eyecatch (about 10:15) the cheerful fortune-telling craze turns into a threat: the hypnosis starts to show in the next scenes, when the students who visited are acting oddly at school.
+### g19-03 | Sailor Moon (1992) ep3 (1992) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=gag_button
+   [mid] Near the eyecatch (about 10:15) Naru's letter is read and the sleep begins; the stakes change from 'a weird radio' to 'my friend will not wake up'.
+### g19-04 | Shugo Chara! ep1 (2007) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=other
+   [mid] At the eyecatch the heroine is a hidden timid girl with eggs; in the second half her outer cool personality is forced into a public confession that she did not choose.
+### g19-10 | Little Witch Academia (TV) ep1 (2017) S comp=0 msu=leitmotif_noted|op_withheld_or_moved dark=threat climax=fight_or_chase end=new_normal
+   [a5] The eyecatch card bearing the show title appears right after the fall (about 11:34), so the break lands on the cliffhanger.
+   [mid] The eyecatch at about 11:34 comes right after the fall: the girls are lost in a forbidden forest with a monster, and the story shifts from an arrival comedy to an adventure.
+   [shift] The danger rises in steps inside the same cute look: the eyecatch at the midpoint marks the shift from town comedy to forest chase, and the final portal returns to comedy at the ceremony.
+   [borrow] Skip the opening song in a pilot: use the prologue, a title card, and an eyecatch placed on the cliffhanger fall.
+### g21-11 | Kyousougiga ep2 (2013) S comp=1 msu=none_noted dark=hint climax=quiet_gesture end=vow_or_setting_out
+   [mid] Around the eyecatch she grows and starts fighting, skipping lessons and training by herself, so the sad child becomes a headstrong one.
+### h01-01 | Dropkick on My Devil! (Jashin-chan Dropkick) ep1 (2018) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [b2] She upgrades to a chainsaw dropkick and is minced instead, with a censor blur and a fake commercial break, therefore the show breaks its own fourth wall to cover gore.
+   [comedy] meta jokes (season finale, commercial break, sound engineer)
+### h02-02 | Princess Tutu ep2 (2002) S comp=1 msu=insert_song_at_climax dark=hint climax=ritual_or_cure end=quiet_image
+   [mid] Around the eyecatch the challenge becomes public: the anteater declares war on Rue and Rue picks Ahiru as her partner, so Ahiru is forced onto the floor.
+### h04-04 | Sayonara Zetsubou Sensei ep1 (2007) S comp=1 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [mid] Around the eyecatch (about 12 min) the tone moves from a two-person duet to a classroom ensemble where each student has a quirk, so the show shows it can grow into a cast comedy.
+### h06-04 | Ghost Hunt ep1 (2006) S comp=1 msu=none_noted dark=threat climax=other end=cliffhanger
+   [mid] After the eyecatch the cast widens: a monk, a shrine maiden, a young priest, and a famous medium arrive, each with a different diagnosis, so a two-person job turns into a crowd of rivals.
+### h06-05 | Ghost Hunt ep2 (2006) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [mid] After the eyecatch the group lines up behind competing theories and each expert has a turn (the monk, the priest, the medium), so the case becomes a debate instead of a haunting.
+### h06-06 | Ghost Hunt ep3 (2006) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=new_normal
+   [mid] After the eyecatch the sealed room shows the chair moved, so the trap worked, and the story flips from a haunting to a detective reveal.
+### h06-07 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep1 (1996) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [mid] After the eyecatch the diagnosis arrives: Hiroshi's heart is the target of a demon that eats minds, and someone asks Nube to save him even though the boy is only good at football, so a joke teacher gets a real job.
+### h06-08 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep2 (1996) S comp=1 msu=none_noted dark=threat climax=quiet_gesture end=ominous_hint
+   [mid] After the eyecatch the ghost passes through a scared girl's body and moves toward the old school building, so the hunt leaves the safe modern building.
+### h06-09 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep3 (1996) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [mid] After the eyecatch, a rumor goes around that Miki has told everyone's secrets, therefore the whole class turns on her, but she says someone is copying her.
+### h06-11 | Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep2 (2012) S comp=1 msu=none_noted dark=threat climax=performance_or_event end=new_normal
+   [mid] After the eyecatch a stranger asks the Detective Club for help, the first outside case, so the premise of a ghost-and-boy investigation team gets a client.
+### h06-12 | Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep3 (2012) S comp=1 msu=none_noted dark=death_or_gore climax=choice_or_confession end=new_normal
+   [mid] After the eyecatch Teiichi is forced to see Yuuko as a rotting, hair-tangled thing, so the romance comedy flips to body horror, but he refuses to accept it.
+### h09-01 | Miss Kobayashi's Dragon Maid ep1 (2017) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [mid] After the eyecatch Tohru greets Kobayashi at the door with open loneliness and then meets a male co-worker, so the show moves from arrival to Tohru guarding her new owner.
+### h09-03 | Miss Kobayashi's Dragon Maid ep3 (2017) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=gag_button
+   [mid] After the eyecatch the main story is the neighborhood noise problem, and the human-vs-dragon rule gap is placed on the apartment wall.
+### h09-04 | Gabriel DropOut ep1 (2017) S comp=1 msu=none_noted dark=none climax=fight_or_chase end=new_normal
+   [mid] Around the eyecatch the point of view widens from Gabriel's fall to a rival, Satania, and a cast of angels and demons at school.
+### h09-05 | Gabriel DropOut ep2 (2017) S comp=1 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [mid] After the eyecatch the lunch is over and a new task (a career-path survey) starts the next story.
+### h09-08 | Binbougami ga! ep2 (2012) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=gag_button
+   [mid] At the eyecatch Momiji announces a battle between god and girl and the story shifts from schemes to a fight.
+### h09-09 | Binbougami ga! ep3 (2012) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=quiet_image
+   [mid] After the eyecatch Ichiko meets the family in a home where money is short and love is plenty.
+### h09-10 | Cells at Work! ep1 (2018) S comp=0 msu=none_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [mid] After the eyecatch they head to the lungs and meet other cells; the story moves from a lost errand to a hunt.
+### h12-05 | Dr. Slump & Arale-chan ep2 (1981) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [borrow] Make an episode from two short gag stories joined by one turn at the eyecatch.
+### h14-01 | Monthly Girls' Nozaki-kun ep1 (2014) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=quiet_image
+   [mid] The eyecatch lands right after the manga's title is read out in full; the show's name is spoken as a punchline, and the second half stops being why is she here and becomes what will they test next (the bicycle-ride love scene).
+### h14-02 | Monthly Girls' Nozaki-kun ep2 (2014) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=other
+   [mid] The show uses the eyecatch to shift from the studio (his flat) to the school (clubs), and from Mikoshiba's embarrassment to a new character search.
+### h14-03 | Monthly Girls' Nozaki-kun ep3 (2014) S comp=0 msu=none_noted dark=none climax=performance_or_event end=gag_button
+   [mid] The eyecatch turns the story from who is the Prince to who does the drawing and the writing, and the two lines of plot (drama club, manga) join.
+### h14-07 | Tanaka-kun Is Always Listless ep1 (2016) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=new_normal
+   [mid] At the eyecatch the problem moves from what is wrong with Tanaka (love theory by classmates) to a plan of action.
+### h14-09 | Tanaka-kun Is Always Listless ep3 (2016) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=new_normal
+   [mid] The song and eyecatch pass the story from she wants a duel to what does Miyano see in him.
+### h14-10 | My Neighbor Seki ep1 (2014) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [mid] There is no eyecatch in the short form; the turn is the moment the teacher singles her out, after which her stakes go from worry for him to blame lands on me.
+### r02-04 | Panty & Stocking with Garterbelt ep1 (2010) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=other
+   [next_hook] No plot hook; the closing narration repeats the fault-line phrase as a bumper.
+### r02-07 | Sgt. Frog (Keroro Gunso) ep1 (2004) S comp=1 msu=none_noted dark=hint climax=gag_topper end=new_normal
+   [borrow] Use a spoken 'details follow in the second part' line as a hand-off bumper at the midpoint.
+### r02-09 | Sgt. Frog (Keroro Gunso) ep3 (2004) S comp=1 msu=none_noted dark=hint climax=gag_topper end=ominous_hint
+   [mid] Closes at about 11:04 with a message to the viewer about batteries, then a title bumper.
+### r04-10 | Summer Time Rendering ep1 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [mid] A policeman arrives while Mio stands blankly outside, and the eyecatch cuts on the unexplained image.
+### r04-11 | Summer Time Rendering ep2 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=cliffhanger
+   [mid] He dies, then wakes at the dock instead of the ferry: the reset point has moved forward, and the eyecatch cuts at the wake-up.
+   [borrow] Put the eyecatch at the death-and-reset so the second half begins with a wake-up.

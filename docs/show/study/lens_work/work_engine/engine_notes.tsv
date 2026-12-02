@@ -1,0 +1,85 @@
+idx	short	engine	family	unit_in_ep1	ep1_only	thread	end1
+0	Squid Girl	A would-be sea invader works off a debt at a beach diner; each segment she tries to be feared and is treated as cute.	HOUSEGUEST	FULL	origin of the debt; grave narration of her grievance	none	G
+19	Hozuki	Hell's cool manager handles the day's odd problem in two titled halves.	CASE	FULL	nothing special (synopsis card)	none	I
+20	Devil Part-Timer	A fled overlord flips burgers; the old war walks into his small life.	SERIAL	PART	origin war and flight told in the cold open; premise set only at the midpoint	open: an unseen magic user (ep2), not answered by ep3	T
+22	Madoka	A girl watches magical-girl hunts while a wish contract stays on offer; each episode adds one fact about the price.	SERIAL	PART	dream prologue; the offer itself	piece per episode: rules, then a death by ep3	T
+23	School-Live	A club turns each survival chore into a cheerful club day; the horror sits at the edge of the lead's filter.	COMMUNITY	FULL	the whole cozy day played straight; truth held back to one wrong detail	big piece by ep3: how it began, in flashback	H
+24	Higurashi	A newcomer's happy village club games; each episode one more fact about the unspoken deaths.	SERIAL	FULL	welcome walk of the newcomer; mood cold open	piece per episode: murder case, suspicion, the clinic	H
+25	Made in Abyss	A girl at the rim of a giant hole prepares to descend after her mother; the descent starts after ep3.	JOURNEY	NO	the find; wide reveal of the town and the hole	big piece: the mother's message (ep2)	I
+26	Zombie Land Saga	Dead girls are trained into an idol group; each episode one step toward a show.	GOAL	PART	the lead is killed in the cold open; the team wakes	open: why she died, nothing by ep3	G
+27	Dorohedoro	A lizard-headed man tests sorcerers' heads to find his curser; days of work and hunts in a lawless town.	CASE	FULL	nothing special	piece per episode: the man in his mouth stays open; a shadow takes a head in ep3	T
+28	Dandadan	Two teens fight one urban legend after another while a curse hangs on.	SERIAL	PART	the bet that pairs them	open: the curse carries on (synopsis card)	G
+29	Mob Psycho 100	A psychic boy does the con man's exorcism job of the week while an emotion meter climbs.	CASE	FULL	nothing special	meter: the counter rises each episode	G
+30	Soul Eater	Each of eps 1-3 shows one meister pair on a soul-collecting mission that fails on a flaw.	CASE	FULL	narrated rules of the school	none	G
+31	Wonder Egg Priority	Each night a grieving girl breaks an egg and protects one dead girl in a dream world, hoping it brings her friend back.	CASE	FULL	buying the egg and the rules (cold open)	piece per episode: how the rescues work, a partner, another girl	T
+32	Paranoia Agent	Each episode one person under pressure is struck by the bat boy; the police case runs underneath.	ANTHOLOGY	FULL	montage before any story	piece per episode: a false arrest by ep3	T
+33	Hanako-kun	A girl bound as a toilet ghost's assistant handles one school rumour each week.	CASE	FULL	the wish and the bond	open: the ghost's crime is hinted, not answered (synopsis card)	H
+34	Kemono Friends	A lost girl and an animal friend travel area to area toward the library; a new friend and a monster at each stop.	JOURNEY	FULL	waking in the park; the rule told by a local	piece per episode: the robot talks only to her; what she is stays open	G
+35	Girls' Last Tour	Two girls ride up through a dead city; each episode a few small stops for food and fuel.	JOURNEY	FULL	nothing special	none	G
+36	Shadows House	A doll servant learns her mansion's rules one room at a time.	SERIAL	PART	the naming of the doll; narrated rules	piece per episode: what the house is (synopsis card)	T
+37	Natsume	A boy returns one spirit's name from his grandmother's book each week.	CASE	FULL	the book and the cat arrive	none	G
+38	Mushishi	A wandering expert meets one village's spirit-creature problem each week.	CASE	FULL	narrated premise	none	H
+39	xxxHolic	A boy who sees spirits works off a wish at a witch's shop; one client a week.	CASE	FULL	the deal that binds him to the shop	none	H
+40	Mononoke	A medicine seller must learn a spirit's form, truth and regret before he can cut it; one two-part case at a time.	CASE	PART	nothing special	none	I
+44	Yo-kai Watch	A boy with a spirit-seeing watch befriends one yokai a week and collects its medal.	CASE	FULL	the watch and the butler spirit (origin)	none	E
+45	Morose Mononokean	A boy works as an exorcist's assistant, sending one stray spirit home a week.	CASE	FULL	the debt that hires him	none	H
+51	Tamagotchi!	In a cute town, each episode a town or school event (a race, a new classmate, a show) goes comically wrong.	EVENT	FULL	nothing special	open: a classmate's double life, from ep2 (synopsis card)	G
+55	Kirby	The king orders a monster to hurt the town each week and the small hero swallows it.	MONSTER	FULL	the hero arrives and the town doubts him	none (synopsis card)	H
+64	Erased	A man thrown back to 1988 races a countdown to stop a kidnapping.	SERIAL	PART	adult life, the mother's murder, the jump back	open: the killer; eps 2-3 add a deadline	T
+65	From the New World	Children in a calm village learn, one rule and one vanishing at a time, what the village hides.	SERIAL	PART	a violent mystery image before the song	piece per episode: a fable, an erased name, a forbidden word	I
+66	Odd Taxi	A night of fares; every passenger is a thread tied to a missing girl.	SERIAL	FULL	nothing special	piece per episode: pills, a dash cam, a doctor gone	G
+67	Kyousougiga	Each episode follows one member of a broken divine family in a mirror city.	SERIAL	NO	the whole episode is a prologue fable	piece per episode: the missing parents	I
+85	Dropkick on My Devil	A devil tries to kill her roommate each week to go home, and fails; a new demon visitor each week.	HOUSEGUEST	FULL	narrated premise	none	G
+86	Mieruko-chan	A girl who sees monsters pretends not to; each week a new everyday place holds one.	CASE	FULL	the first sighting and the choice to pretend	none	E
+87	Iruma-kun	A human boy at a demon school must not be found out; each week a school event he wins by accident.	NEWCOMER	FULL	he is sold to a demon; narration	none	H
+88	Demon Girl Next Door	A weak demon girl tries to beat the magical girl each week and is gently trained instead.	HOUSEGUEST	FULL	horns and the family tale	piece per episode: the seal, then the ancestor	G
+89	Princess Tutu	A duck who becomes a girl dances to return one shard of a prince's heart each week.	CASE	PART	the dream of the want; storybook narration	piece per episode: the job (ep2), the cost rule (ep3)	T
+90	Penguindrum	Brothers must find a magic object to keep their sister alive; each episode tracks a person who may hold it.	SERIAL	PART	the death and the bargain	piece per episode: the target's diary	T
+91	Sarazanmai	Three boys turned kappa fight a zombie made from a stolen desire; each fight leaks one boy's secret to the others.	CASE	FULL	the transformation and the rules	piece per episode: each boy's secret; the prize cannot grant the wish (ep2)	T
+93	Angel Beats!	An amnesiac joins an afterlife school's rebel front; one operation against the council president each episode.	SERIAL	FULL	waking with no memory; the one rule of the place	open: who he was; the vanishing rule given	H
+94	Death Parade	A bartender judges a new pair of dead guests each week through a game.	CASE	FULL	nothing special (the newcomer helper arrives only in ep2)	open: who the nameless woman is (ep2)	I
+95	Magical Girl Raising Project	A city's magical girls are culled one per week by a mascot's ranking.	SERIAL	PART	the tutorial of rules	piece per episode: one girl lost each week	H
+96	Yuki Yuna	A school helper club must fight a fixed count of giant enemies, one at a time.	MONSTER	PART	club life before the war; the first fight left unfinished	open: the president's secret (synopsis card)	T
+97	Humanity Has Declined	A deadpan mediator takes one job among fairies and strange machines per two-part story.	CASE	PART	arrival in the village	none	E
+98	Zetsubou Sensei	A despairing teacher meets one more despair and one more odd student each week.	SKETCH	FULL	the first meeting gag	none	G
+99	Welcome to the NHK	A shut-in is pulled into a girl's cure project and a game project, one step an episode.	SERIAL	PART	his conspiracy rant	open: how she knows him	T
+100	Arakawa	A rich heir lives among the oddballs under a bridge; each episode a new resident or custom.	COMMUNITY	FULL	the debt and the naming rite	none	H
+101	Haibane Renmei	A newcomer with new wings learns a walled town's rules one day at a time.	COMMUNITY	NO	birth from the cocoon, the wings	open: why they forget; the wall is not explained	I
+102	Dennou Coil	A newcomer child joins a crew chasing glitches and rumours in an augmented-reality town.	CASE	FULL	arrival in the town	piece per episode: the enforcer's rules, a door that must stay shut	H
+103	Shiki	Deaths spread through a remote village while it calls them illness.	SERIAL	PART	a flashforward to the search	piece per episode: the cause stays hidden; narration says the village will die	T
+104	Another	A transfer student learns, one question per episode, the rule of the cursed class he joined.	SERIAL	PART	narrated legend of a dead girl before the song	piece per episode: the ignored girl, the eyepatch, the extra student	T
+105	Ghost Stories	A newcomer girl seals one ghost a week with her dead mother's book; the first ghost now lives in the family cat.	MONSTER	FULL	arrival in the mother's town; the spell learned	piece per episode: building work on the mountain wakes more ghosts	T
+106	Ghost Hunt	A girl in debt works for a ghost-research team; each case runs over several episodes.	CASE	PART	how she comes to owe the team (closed in ep3)	none	T
+107	Hell Teacher Nube	A teacher with a demon hand saves one pupil from one ghost each week.	CASE	FULL	the class does not trust him yet; narrated premise	none	H
+108	Dusk Maiden	A school club solves one ghost rumour per episode; the club's president is herself the ghost.	CASE	FULL	the closing narration reveals the twist	piece per episode: how they met, then a girl who can see her	H
+109	Land of the Lustrous	A weak gem looks for a job while moon raiders hunt the gems.	SERIAL	PART	nothing special	open: the raiders and the lonely watchman	I
+110	To Your Eternity	An immortal orb takes the shape of those who die near it; one life story per arc.	JOURNEY	FULL	the whole episode is one complete life story	open: who made it, who hunts it	I
+111	Sonny Boy	A school class drifts between strange worlds; each episode a new island and its rule.	SERIAL	PART	nothing special	piece per episode: a compass power, a saviour	I
+112	Kaiba	A man with no memory moves from world to world, one place and one body per episode.	JOURNEY	FULL	a mystery image; the song held late	piece per episode: who he was	H
+118	Gabriel DropOut	A top angel turns into a lazy gamer at a human school; a new everyday mess each week.	HOUSEGUEST	FULL	her fall from the ideal	none	H
+125	Beastars	A gentle wolf at a school of herbivores fights his instincts while a murder goes unsolved.	SERIAL	PART	newsboys shout the murder (flashforward)	open: who ate the alpaca, nothing by ep3	T
+141	Is This a Zombie?	A zombie boy shares a house with magic girls and fights one monster a week in a magical-girl dress.	HOUSEGUEST	FULL	death and return, told at dinner	open: the killer who killed him, nothing by ep3	G
+143	Beelzebub	A delinquent must raise the demon king's baby; each week a fight and a failed try to hand the baby on.	HOUSEGUEST	FULL	the baby's arrival as a tall tale; narration	none	E
+144	Nyaruko	A cosmic alien guards a boy and moves in; each week a new space threat and a household gag.	HOUSEGUEST	FULL	the night chase before the song	none	G
+149	Panty & Stocking	Two fallen angels shoot one ghost a week in a city between Heaven and Hell, for coins to go home.	CASE	FULL	nothing special (the narration repeats every week)	none	G
+150	Sgt. Frog	An alien invader is stuck as a family's housekeeper; each week a plan fails at home and another frog turns up.	HOUSEGUEST	FULL	his capture and adoption by the family; narration	none	H
+156	Chainsaw Man	A boy who became a chainsaw devil hunts devils for a woman who feeds him.	SERIAL	PART	debt, death and rebirth; the job offered at the end	open: what the woman wants with him	H
+157	Hell Girl	A wronged person sends a tormentor to Hell and pays with their own soul; one client a week.	CASE	FULL	nothing special: the full procedure on day one	none	T
+158	Promised Neverland	Orphans who learned they are farmed plan an escape one step at a time under watch.	SERIAL	PART	the truth seen at the gate	piece per episode: a new watcher, a spy	E
+159	Summer Time Rendering	A young man back on his island for a funeral relives the same days to stop shadow doubles.	SERIAL	PART	the return home for the funeral	piece per episode: the shadows, the dead friend seen again	T
+146	Tamako Market	A mochi shop girl's shopping street lives through one street event or season each week, with a talking bird guest.	EVENT	FULL	the bird arrives	open: the bird's prince and his bride	H
+130	Dr. Slump	A super-strong robot girl loose in a small village; a new mess each week.	HOUSEGUEST	FULL	she is built	none	G
+58	Sailor Moon	A crybaby schoolgirl becomes a heroine; each week the villain hides a plot in a town business.	MONSTER	FULL	the cat and the brooch	open: the masked stranger	H
+53	Pokemon	A boy and his first partner walk from town to town toward being the best.	JOURNEY	PART	the bond with the partner; a mystery bird	open: the rainbow bird	E
+82	Dragon Ball	A boy and a girl hunt seven wish balls; each episode a new stop and a new character on the road.	JOURNEY	PART	the lone boy on the mountain; narrated journey ahead	goal: the wish	E
+129	Ranma 1/2	A cursed boy lodges with his fiancee's family; each week a new rival and a splash of water.	HOUSEGUEST	FULL	arrival and the water rule shown	none	G
+50	YuYu Hakusho	A dead delinquent must do good deeds to hatch an egg and come back to life.	SERIAL	PART	his death and the guide's offer	goal: the egg grows with each good deed	E
+74	Cowboy Bebop	Broke bounty hunters chase one bounty a week and end up broke again.	CASE	FULL	nothing special	none	I
+56	Cardcaptor Sakura	A girl seals one escaped magic card a week.	MONSTER	FULL	the book opens and its guardian wakes	none	G
+1	Azumanga Daioh	School-year chapters of small wants and deadpan jokes.	SKETCH	FULL	the first day of school	none	G
+155	Gintama	An odd-jobs crew takes one humiliating job at a time; the first story runs over two episodes.	CASE	PART	the first case is split across eps 1 and 2	none	T
+4	K-On!	A girl with no direction joins a light-music club; each episode one step toward playing.	GOAL	PART	she joins the club	none	H
+122	Hyouka	A lazy boy solves one small school mystery an episode for a curious girl.	CASE	FULL	his motto and the club revived	big piece by ep3: her uncle's story	H
+77	Spy x Family	A spy assembles a fake family for a school interview, one member and one step per episode.	GOAL	PART	a finished spy mission before the song	goal: the interview	I
+117	Kobayashi's Dragon Maid	A dragon moves in as a tired office worker's maid; more dragons follow.	HOUSEGUEST	FULL	the dragon arrives	none	H
+147	Aria	An apprentice gondolier meets one guest or one city custom per episode.	PLACE	FULL	nothing special	none	I

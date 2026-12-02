@@ -1,0 +1,393 @@
+=== g13-11 | Mononoke ep2 (2007) | Zashiki-warashi, Part 2 | conf=subtitles comp=1 | tags=period fantasy, avant-garde animation, mystery
+codes: avant=recap shape=single_story mid=reveal climax=fight_or_chase agency=acts end=quiet_image cpart=epilogue dark=death_or_gore shift=none wrong=first_third payoff=skill_or_rule_used|object_returns music=ed_over_final_scene
+timing: first=3.0 last=1341.0 lines=153 lpm=8.2 sil=43.5 scenes=19 gaps=[(43.6, 94.4), (1178.2, 128.5)] | avant present=True len=73 | op=after_avant
+AVANT: A recap narration over stylised images of part 1 (a short refresher of about 40 s), then a quiet stretch before the song.
+A1: The seller is questioned by Shino and the staff about the haunting.
+A2: The innkeeper dismisses him but the footsteps continue, therefore the staff will talk.
+A3: Tokuji, the helper, tells a part of the story and is silenced.
+A4: The seller presses until the innkeeper reveals the inn's past as a brothel.
+A5: The seller listens to the history of the rooms.
+MID: The innkeeper reveals she forced women to abort children in this very room, which is the Truth.
+B1: The seller says the children want to be born and chose Shino because she wants hers.
+B2: Shino says she will give birth to them, therefore she removes the talisman.
+B3: Shino's child begins to bleed under the weight of the spirits.
+B4: The Zashiki-warashi see the harm they cause and smile in grief.
+B5: The seller names the Regret.
+CLIMAX: With Form, Truth and Regret in place, the seller draws the sword and the Zashiki-warashi allow themselves to be cut.
+ENDING: A wordless coda over the ending song.
+C-PART: A short epilogue of about 30 s after the main story.
+COMEDY: almost none
+DARK: forced abortions as the root crime; a child bleeding; spirits wanting to be born
+SHIFT: None; the tone is steady dread, with a single turn to grief when the spirits understand the harm.
+S/P: Form, Truth and Regret are required. -> Each is revealed in turn, then the sword is drawn.
+S/P: The talisman on Shino's belly. -> She removes it by choice and the child is hurt.
+S/P: The room nobody uses. -> It is where the crime happened.
+SOUND: Not supported beyond a 48 s silence in the subtitle file.
+BORROW: Use a 40 s recap narration over stylised images so a two-part story can start without a cold scene.
+BORROW: Move the investigation as a series of single-question interviews, each answered with a new image.
+BORROW: Let the monster agree to be stopped, so the climax is mercy not victory.
+
+=== r04-12 | Summer Time Rendering ep3 (2022) | Drifting Ashore | conf=subtitles comp=1 | tags=time loop, thriller, romantic comedy
+codes: avant=recap shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=ominous_hint cpart=none dark=threat shift=dark_undercuts_gag wrong=first_third payoff=object_returns|promise_kept_or_broken music=op_withheld_or_moved
+timing: first=6.3 last=1387.3 lines=344 lpm=16.2 sil=24.5 scenes=18 gaps=[(47, 108)] | avant present=True len=48 | op=after_avant
+AVANT: A short recap-style scene in which Shinpei says what he saw (a shadow copying a human) and the plan is to warn Shiori; it ends on the decision to go to her house.
+A1: Shinpei and Mio go to Shiori's house, therefore they find the shop closed and the TV left on.
+A2: They find black stains and dust on the floor where her parents were, therefore Shiori's family is dead.
+A3: He realises the Shiori at the funeral was a shadow, therefore a shadow has been among them from the first loop.
+A4: The ferry woman is traced and not found, therefore the lead is lost.
+A5: A policeman, away on the false report, stays alive and orders a mainland detective, therefore the investigation is real.
+MID: The group learns the shadows show up on camera, which Sou realises means they have bodies and can be killed.
+B1: Shinpei tells Sou everything, therefore he gains an ally.
+B2: Mio proposes asking the shrine priest, and Shinpei delays it because the shrine is where he was killed, therefore the day is spent on the festival.
+B3: At the festival Mio gives him the necklace again and the group jokes about who likes whom, therefore the comedy relaxes.
+B4: Shinpei tells her he thinks of her as a sister, and she looks sad, therefore a small romantic stake is added.
+B5: He sees a ghost-like Ushio and runs after her, therefore he is led away from the crowd.
+CLIMAX: On the beach he finds Ushio watching the fireworks and hears her ask him to find her.
+ENDING: Fireworks over a figure who looks like Ushio; he speaks her name and the episode cuts to the preview.
+C-PART: None
+COMEDY: a mistaken-lover argument; a butt-versus-breasts joke as a cover story; dialect jokes
+DARK: empty house with the TV on; dust stains on the floor; a ghost
+SHIFT: A silly romantic misunderstanding scene is followed at once by a sighting of Ushio, so the festival's light mood turns on a single reaction shot.
+S/P: Ushio's necklace. -> Mio gives it again, so the loop's small repeated gesture is shown.
+S/P: The false police report. -> The policeman survives and brings a detective.
+S/P: A funeral shadow whom Shinpei saw. -> The shadow is revealed as Shiori's copy.
+SOUND: The chapter list shows only intro (0-0:48), opening song (0:48-2:18), part A to 11:40, part B to 23:26 and a preview; there is no ending-song chapter, so this episode seems to go straight from the fireworks to the preview.
+BORROW: Use a festival as the relaxing middle of a dark story and end on one eerie image in the crowd.
+BORROW: Cut the ending song for an episode that ends on an emotional image.
+BORROW: Let a side character name the testable rule so the hero's plan is a team effort.
+
+=== h06-05 | Ghost Hunt ep2 (2006) | File 1: Evil Spirits All Over!? Part 2 | conf=subtitles comp=1 | tags=teen mystery, debunking
+codes: avant=recap shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=cliffhanger cpart=none dark=threat shift=dark_undercuts_gag wrong=first_third payoff=object_returns|line_returns music=none_noted
+timing: first=2.0 last=1428.1 lines=384 lpm=18.7 sil=18.6 scenes=10 gaps=[(62, 100), (1329, 94)] | avant present=True len=62 | op=after_avant
+AVANT: Mai narrates a quick recap in first person (who she is, the boy, the experts, the classmate who claims spirit powers), then the opening starts. The avant is a catch-up, not a scare.
+A1: The shrine maiden stages a loud Shinto ritual and declares the place purified, therefore the group relaxes and plans to celebrate.
+A2: Someone is injured right after the ritual, therefore the ritual is shown to have failed.
+A3: Naru reads the footage and shows that each strange event has a mundane cause, therefore he doubts there are spirits at all.
+A4: A chair appears in a classroom where there was none, therefore the classmate who claims powers gets to argue for a poltergeist.
+MID: After the eyecatch the group lines up behind competing theories and each expert has a turn (the monk, the priest, the medium), so the case becomes a debate instead of a haunting.
+B1: The priest recites scripture and water drips, therefore the team hears a sound, and a roof section drops.
+B2: Frightened, most of them leave for the night, therefore Naru is left to his own method.
+B3: Naru returns next morning with a seismograph and announces ground subsidence from an underground water layer, therefore the noises and the moving chair are explained.
+B4: The monk refuses and tries another exorcism and everyone hears knocking in the building, therefore the debunk is shaken.
+CLIMAX: A new exorcism attempt is followed by knocking, cracking and the sense of a crowd of presences, so the building seems to answer Naru's theory.
+ENDING: Mai narrates that she saw a whole herd of spirits and then lost consciousness.
+C-PART: None
+COMEDY: expert vs expert vanity fights; the lead boy's deadpan put-downs; the monk teasing the lead
+DARK: a collapsing roof; knocking from inside walls; a presence that is felt but not shown
+SHIFT: Every comic quarrel is interrupted by a physical event (a bang, a bleed, a falling roof) before anyone can finish the joke.
+S/P: Mai notices a chair that was not in the classroom earlier. -> It becomes the key physical evidence of the poltergeist argument and the final experiment.
+S/P: The old wall has a repaired crack on the east side. -> An injury is traced to a simple accident and used as a debunk.
+S/P: Naru says he has things to check and leaves overnight. -> He returns with a seismograph and a ground-subsidence explanation.
+S/P: Experts take turns saying a spirit is gone. -> Knocking and a crowd of presences contradict them at the end.
+SOUND: Only text: a Latin-style prayer is recited at length (subtitle shows scripture read in the dark) and then drops out for the roof falling; opening gap at about 1:02 and ending gap at about 22:09.
+BORROW: Run the explanation of each event as a debunk beat, then end the act on the event the debunk cannot explain.
+BORROW: Use a gadget scene (a seismograph) as an exposition engine: the lead shows evidence while others argue.
+BORROW: Let the experts speak in turns so the structure of the episode is a courtroom without a courtroom.
+
+=== h03-08 | Magical Girl Raising Project ep2 (2016) | Episode 2 (title not checked) | conf=subtitles comp=1 | tags=death game, dark
+codes: avant=recap shape=single_story mid=escalation climax=quiet_gesture agency=fails end=cliffhanger cpart=none dark=death_or_gore shift=slow_dread_build wrong=cold_open payoff=promise_kept_or_broken music=ed_over_final_scene
+timing: first=11.7 last=1345.1 lines=339 lpm=17.5 sil=50.7 scenes=7 gaps=[(104, 80), (1345, 89)] | avant present=True len=104 | op=after_avant
+AVANT: Replays the previous post-credit announcement and the girls' protest; the opening song starts at about 104 s, so the avant is a long recap-and-escalate scene.
+A1: The mascot says the city cannot hold fifteen girls and another arrives next week, therefore the cull is explained as a balance problem.
+A2: The girls object, therefore a fair rule is made: points are earned by helping people and the lowest are dropped.
+A3: A new nuisance arrives and a rule is made, but the girls are told to compete.
+A4: The heroine works hardest and the others take note.
+MID: After the opening song the episode goes from rules to practice: pairs patrol, and a rescue in a fire shows that magical girls can be hurt.
+B1: A senior girl with throwing knives says the danger is real, therefore the tone about injury changes.
+B2: A rescue is done in a burning building, therefore the first big use of powers is shown as a mission.
+B3: A sleepy magical girl who works in the dream world gets less points, therefore she is the one at risk.
+B4: The ranking is announced and the lowest is told to say goodbye.
+CLIMAX: The weakest girl's turn: a last goodbye to a friend.
+ENDING: A friend cannot wake the sleeper; the girls call her name and the last word is a refusal.
+C-PART: None
+COMEDY: Mascot tic; Girls' squabbling
+DARK: A cull by points; A friend who does not wake
+SHIFT: A warm rescue mission and a gentle bedside scene run right before the loss, so the loss hits harder.
+S/P: Points are announced as the rule for dropping out. -> The lowest girl is the one lost.
+S/P: A dreamer is shown to be weak in points. -> She is lost in the final minute.
+S/P: A senior girl says magical girls can be hurt. -> The ending shows something worse than a wound.
+SOUND: Opening song about 104 s to 184 s; ending song about 1345 s to 1434 s, starting right after the last line; no tag.
+BORROW: Open the second episode with the previous tag, so the cliffhanger carries across.
+BORROW: End the episode on a name called twice and cut to the ending song, so the music takes the reaction.
+
+=== g12-12 | Shadows House ep3 (2021) | The Soot Sickness | conf=synopsis comp=1 | tags=fantasy, dark fairy tale, monster of the week
+codes: avant=none shape=single_story mid=reveal climax=fight_or_chase agency=acts end=ominous_hint cpart=none dark=threat shift=sudden_violence wrong=first_third payoff=object_returns|skill_or_rule_used music=none_noted
+timing: first=None last=None lines=None lpm=None sil=None scenes=6 gaps=[] | avant present=False len=None | op=unknown
+AVANT: Not verified; the synopsis starts with Emilico reuniting with the squad, probably the first scene.
+A1: Emilico reunites with Lou, Mia and Rosemary and is given a tour of the rooms open to Dolls, therefore the house's map is learned.
+A2: She learns that Mia and Rosemary have had their big debut, a ceremony where Shadows and their Dolls are judged, therefore adulthood has a test.
+A3: An emergency bell rings for a Phantom, a creature made of uncleaned soot piles, therefore the Cleaning Squads are sent out.
+A4: Rosemary's head is engulfed by a Scorch, therefore Mia is attacked.
+MID: The bell and the Phantom turn the tour into a crisis; the house's cleaning job is revealed as a defence against monsters.
+B1: Lou sprays a cleaning fluid that makes the Scorch brittle, therefore the Scorch is partly broken.
+B2: Emilico throws water from a vase on Rosemary, therefore the Scorch disperses fully.
+B3: Rosemary falls ill with soot sickness and cannot speak or move well, therefore the first-aid team takes over.
+B4: In a bath Emilico learns that Mia was born able to read, therefore the Doll's nature is stranger than assumed.
+B5: That evening Kate finds she can move soot by thought, therefore they must keep it secret since nothing in the lore explains it.
+CLIMAX: Emilico's vase of water breaks the Scorch on Rosemary.
+ENDING: Kate discovers her telekinetic link to her own soot, and the two agree to keep it secret.
+C-PART: None
+COMEDY: bath talk; Emilico's instinctive water throw; squad banter on the tour
+DARK: a Phantom made of soot; a head engulfed; soot sickness stealing speech and movement; Mia born literate
+SHIFT: A friendly tour is cut by an alarm bell into a monster attack, then the tone is brought back to a warm bath and a quiet bedroom, so the horror is a short burst inside a cosy episode.
+S/P: The squad cleans soot as chores. -> Uncleaned soot becomes a Scorch and then a Phantom.
+S/P: Lou carries cleaning spray. -> The spray makes the Scorch brittle and Emilico finishes it.
+S/P: Kate emits soot when anxious. -> She finds she can control it by thought.
+S/P: Mia and Rosemary have had their big debut. -> Mia is the first to be attacked, as the Doll who is already established.
+SOUND: None
+BORROW: Turn the cosy chore (cleaning) into the defence against the monster so the world rule and the threat are one thing.
+BORROW: Use a simple instinctive act (a vase of water) as the solution, not a power.
+BORROW: Close on a secret the heroine and her mistress must keep.
+
+=== h11-01 | Beastars ep1 (2019) | The Moon and the Beast | conf=subtitles comp=1 | tags=animal society, thriller, school
+codes: avant=flashforward shape=a_plot_b_plot mid=arrival climax=fight_or_chase agency=acts end=cliffhanger cpart=none dark=threat shift=hard_cut_silence|slow_dread_build wrong=cold_open payoff=object_returns|visual_echo music=none_noted
+timing: first=15.1 last=1265.3 lines=251 lpm=12.0 sil=44.1 scenes=22 gaps=[] | avant present=True len=135 | op=unknown
+AVANT: A short narrated teaser (the wolf recalls a sudden encounter with a small rabbit and his own instincts) then a heated stand-off where a herbivore calls carnivores monsters; it sells the central fear before the school and the cast are shown. Subtitles carry no opening-song lyrics, so where the song sits is not confirmed.
+A1: Newsboys shout that a drama-club alpaca was eaten, therefore every herbivore student starts eyeing the carnivores in the same club.
+A2: The club gathers to rehearse anyway, but the president's calm announcement is turned by gossip into an accusation against the carnivores, therefore a quarrel breaks out and the wolf Legoshi is missing from it.
+A3: Legoshi is shown alone at night and a herbivore bolts from him, therefore the audience learns the shape of his daily life before he speaks.
+A4: He hands the dead boy's love letter to the girl it was meant for and shrugs off her apology, but the scene proves he is gentle, so we side with him before the plot turns on him.
+MID: The story pivots from the whodunit mood to the stage-club power games: the lead actor Louis is introduced as star and boss, a second thread (the lonely dwarf rabbit Haru being bullied) starts, and the two threads are set to collide.
+B1: Haru is shoved around by purebred rabbits and tries to hide her hurt, therefore she is marked as the one who will be alone when it matters.
+B2: Louis demotes a goat actor to backstage and puts a replacement in the dead boy's role, but the replacement cannot learn the lines, therefore pressure and bullying fill the club room.
+B3: Louis orders the crew to sneak into the empty theatre at night so the replacement can practice, therefore Legoshi is posted as lookout outside.
+B4: Legoshi meets Haru in the dark, his scent senses wake, and he finds himself hunting without meaning to.
+CLIMAX: In the dark grounds Legoshi gives chase and corners the small rabbit; she tells him he can have her, only asking him to understand that she can feel terror too.
+ENDING: Haru's plea to the wolf who has caught her, cut to the episode title as the last story image.
+C-PART: None
+COMEDY: species-trait gags in the background; deadpan petty quarrels between club members; a faux-polite villainous lead actor
+DARK: a murder reported but never shown; night stalking with narration; a chase that ends mid-act
+SHIFT: Light bickering and gossip scenes are cut hard against silent, dim night scenes with very little speech; the longest quiet in the whole episode sits right at the first night walk.
+S/P: The teaser shows the wolf mid-conflict and a herbivore calling carnivores monsters -> The episode ends on the same relationship at its most extreme: predator and prey alone in the dark.
+S/P: The dead boy never gave the love letter to the girl -> Legoshi delivers it, which shows his kindness at the end of the first act.
+S/P: The replacement actor cannot remember his lines -> This is why the night rehearsal is needed and why Legoshi is on watch at the climax.
+S/P: The crossword about an outcast animal -> The answer (black sheep) names the two leads without a speech.
+SOUND: Subtitles give no music data. Narration is used as the voice of the wolf's inner life and the title card lands after the last line.
+BORROW: Open on a short teaser that states the central fear in one image, then let the episode earn it.
+BORROW: Hide the hero's kindness in a small action (a delivered letter) before the plot makes him dangerous.
+BORROW: Plant the collision between two lonely characters in separate scenes and let the night watch be what joins them.
+
+=== h04-01 | Humanity Has Declined ep1 (2012) | (title not confirmed) The Mediator, the escaped chickens and the FairyCo factory | conf=subtitles comp=1 | tags=post-apocalyptic, cute-horror, deadpan comedy, sci-fi
+codes: avant=inciting_incident shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=vow_or_setting_out cpart=none dark=death_or_gore shift=calm_reaction|wrong_detail_in_cute_frame wrong=middle payoff=object_returns|line_returns music=none_noted
+timing: first=14.9 last=1338.3 lines=368 lpm=18.0 sil=9.9 scenes=11 gaps=[(129, 100)] | avant present=True len=115 | op=after_avant
+AVANT: A long cold open (about 15 s to 129 s) with the heroine arriving in a hungry village, being greeted as a mediator and handed a first, impossible job. It sets the narrator voice, the world's food shortage and the first problem before any song.
+A1: A young UN mediator arrives in a village that expects miracles, therefore she is handed the chicken problem: the hens stopped laying and the village needs meat.
+A2: Nobody can bring themselves to kill the chickens, therefore the job falls to her, and she also refuses.
+A3: She delays, but the flock escapes in the confusion, therefore the village loses both eggs and meat and everyone looks for someone to blame.
+A4: The village has no sweets either, but the small fairies who live nearby give her tiny sweets, therefore she meets the fairies and their odd goods.
+A5: A search party of the whole village splits up again and again, but only produces a rift in the group, therefore the plan has visibly failed.
+MID: Around 12-15 min the search fails and she finds a skinned chicken, then covers up the failure with a lie, but the lie spreads through the whole village by evening; the story swings from village errand to the mystery of where all the fairy goods come from.
+B1: A photo of a brand mark leads her to the source of the goods, therefore she and her assistant follow an old road to a strange concrete plant.
+B2: The plant is called FairyCo, therefore she poses as an inspector and gets let in by a nervous young staffer.
+B3: The staffer shows a fast automatic production line with no humans, but the food it makes is bad, therefore the inspection becomes a quality joke.
+B4: A robot guide called Loaf explains bread cheerfully, but his explanation drifts into what the loaves are really made of.
+CLIMAX: The loaf robot offers himself to be eaten, bleeds, and says he is made of children's carrot-juice bread; the clean factory tour turns into body-horror in one beat.
+ENDING: She says she would rather leave without learning the answer, but as a mediator she must solve the mystery; the story stops on that flat, reluctant resolve.
+C-PART: None
+COMEDY: deadpan first-person narration that undercuts the heroine's own plans; committee scenes where meetings produce nothing; over-polite bureaucratese for a failed plan; the fairies as tiny, silent, absurdly cute reaction shots
+DARK: skinned chicken found in the grass played as a throwaway; the bleeding bread robot whose cheerful sales pitch reveals the horror; starvation and extinction treated as everyday talk
+SHIFT: The heroine's calm narration keeps the same flat register while the content flips from cute to horrific, so the shift lands through the contrast and not through a sting.
+S/P: The chickens escape and a skinned chicken is found in the grass. -> Chickens and skinning become the main threat in episode 2.
+S/P: She resolves to hide the failed plan from everyone. -> The whole village knows by evening, which is the central irony of the cover-up beat.
+S/P: The robot's boast that it knows everything about bread. -> It reveals the bleeding bread horror in the last minute.
+S/P: Fairies give sweets and unbranded goods with no origin. -> The brand photo leads straight to the FairyCo factory in the B part.
+SOUND: Subtitles show first-person narration lines over much of the run and scene-to-scene time cards (for example a six-hours-later card), which fits a storybook voice-over feel. Music cues are not in the subtitles; none noted.
+BORROW: Open with a long avant that already states the premise and gives the first problem, then place the song after it.
+BORROW: Let a deadpan narrator keep an even voice while the content turns grim, so the contrast does the scare.
+BORROW: Plant a throwaway horror detail early (the skinned chicken) and make it the next episode's villain.
+
+=== g18-04 | Kirby: Right Back at Ya! ep1 (2001) | He's Here! The Pink Visitor (dub: Kirby Comes to Cappy Town) | conf=synopsis comp=1 | tags=monster of the week, fantasy comedy
+codes: avant=none shape=single_story mid=arrival climax=fight_or_chase agency=acts end=new_normal cpart=none dark=threat shift=none wrong=first_third payoff=promise_kept_or_broken music=none_noted
+timing: first=None last=None lines=None lpm=None sil=None scenes=None gaps=[] | avant present=False len=None | op=unknown
+AVANT: Not known from the synopsis; the card does not claim a cold open.
+A1: Livestock vanish in Cappy Town, therefore the villagers are frightened and go to the sage Kabu for advice.
+A2: Kabu tells of a prophecy of a warrior named Kirby who will save them, therefore the town has a name and a wish before the hero appears.
+A3: A pink starship crashes nearby and a small round pink traveler climbs out, therefore the prophecy seems to have arrived.
+MID: The hero arrives but is not what they pictured (a harmless, childlike creature), so the town doubts him (from the synopsis; the midpoint position is not known).
+B1: The residents are unsure he is the savior because of his looks and childish behavior, therefore Kirby must prove himself.
+B2: The sheep-eating monster Octacon, a giant fire-breathing octopus, is revealed as the culprit, therefore the fight is set.
+B3: Kirby defeats Octacon and gains his first copy ability (fire), therefore the doubt is answered.
+CLIMAX: Kirby beats the giant octopus Octacon, and the fight debuts the fire copy ability.
+ENDING: Not in the source; the synopsis ends on the town accepting that he is the hero (inference).
+C-PART: None
+COMEDY: a hero who looks harmless; the mismatch between the grand prophecy and the child-like hero
+DARK: animals vanishing from the farms; a giant fire-breathing monster
+SHIFT: Not known from the synopsis.
+S/P: A prophecy of a warrior named Kirby -> A pink traveler lands and defeats the monster.
+S/P: Sheep and livestock disappear -> The culprit is revealed as Octacon and is beaten.
+SOUND: None
+BORROW: Open on a small mystery (missing animals) that raises a need, then let the prophecy name a hero before he appears, so his arrival is a payoff.
+BORROW: Make the hero look wrong for the job and let the first fight answer the doubt.
+BORROW: Debut the hero's special power in the first monster fight so the audience learns the show's core gimmick by seeing it.
+
+=== g17-01 | Tamagotchi! (2009 anime) ep1 (2009) | Get Ready! The Big Race on Tama Street / Heart Pounding! Who Will Lovelin Smile Upon? | conf=synopsis comp=1 | tags=slapstick, gag comedy, idol, pet-toy adaptation
+codes: avant=none shape=single_story mid=escalation climax=fight_or_chase agency=acts end=gag_button cpart=gag_button dark=none shift=none wrong=none payoff=object_returns|running_gag_tops music=none_noted
+timing: first=None last=None lines=None lpm=None sil=None scenes=None gaps=[] | avant present=False len=None | op=unknown
+AVANT: Not known from the sources; the synopsis starts straight on Mametchi's rooftop invention.
+A1: Mametchi is busy with an invention, so his family guesses he overslept until it explodes, and that sets up him as the tinkerer.
+A2: A reminder alarm for his favorite hero show rings, therefore the show and its weapon become the thing he loves most.
+A3: His friends come to fetch him for the race, so the whole cast gathers at the start line and meets the host, the idol Lovelin.
+A4: The prize is a game console that looks like the hero's weapon, therefore Mametchi is fired up to win.
+A5: Rivals want in for their own reasons (the black twin because Mametchi does, the Spacey Brothers to take over the planet), but the first event is a burger-building contest, so the field is ready to run.
+MID: During the obstacle events Kuchipatchi overeats on the course ingredients and swells into a rubber ball, so a side gag becomes a running danger that bounces over the rooftops while the two front-runners keep racing.
+B1: Mametchi and his rival run almost even through pencil stacking and the obstacle course, so the race feels close.
+B2: Kuchipatchi bounces higher, but the racers do not see him, so the audience knows more than the heroes.
+B3: Mametchi suddenly drops the race and runs the other way, because he spots the falling friend.
+B4: The rival follows, then throws Mametchi across a row of giant pencils, therefore Mametchi can roll under Kuchipatchi in time.
+CLIMAX: Mametchi catches the falling Kuchipatchi, who deflates back to normal size, and the rival helps by the throw.
+ENDING: At home the family watches the news about the race while Mametchi has forgotten the prize; the Spacey Brothers rehearse a world-domination speech at the empty finish line, then the console is shown abandoned in the bushes.
+C-PART: Japanese version continues with the friends holding Lovelin cards as a consolation prize (the English version trims it).
+COMEDY: body-change gag (Kuchipatchi inflating into a ball); villains who rehearse a speech for nobody; escalating obstacle course with absurd props (burgers, giant pencils); hero ignorant of the celebrity everyone adores
+DARK: 
+SHIFT: None
+S/P: Mametchi's rooftop invention explodes in the opening. -> He is the tinkerer who later improvises (in episode 2 a tracking device).
+S/P: Kuchipatchi eats the ingredients instead of stacking them. -> He swells into a bouncing ball and the climax rescue.
+S/P: Spacey Brothers want to win to take over the planet. -> They arrive to an empty finish line and practice their speech to nobody.
+S/P: The prize console resembles the hero's weapon. -> Mametchi forgets it for his friend, and it ends abandoned in the bushes.
+SOUND: None
+BORROW: Make the first episode an event with a public goal (a race) so the whole cast is introduced through one set of contests.
+BORROW: Let a running side gag (the glutton who swells) become the climax danger, so the hero must leave his own goal for a friend.
+BORROW: End on the loser villains performing for an empty audience as a button gag.
+
+=== g09-03 | Puella Magi Madoka Magica ep3 (2011) | I'm Not Afraid of Anything Anymore | conf=subtitles comp=1 | tags=dark fantasy, tragedy
+codes: avant=everyday_intro shape=single_story mid=escalation climax=fight_or_chase agency=fails end=cliffhanger cpart=preview_only dark=death_or_gore shift=sudden_violence|mask_slip wrong=first_third payoff=line_returns|promise_kept_or_broken music=none_noted
+timing: first=6.3 last=1331.8 lines=303 lpm=14.7 sil=50.6 scenes=17 gaps=[(87, 90), (1356, 95)] | avant present=True len=87 | op=after_avant
+AVANT: Sayaka visits a hospital patient and gives him a gift, so the wish she may make later has a face and a bedside before the credits.
+A1: Sayaka's friend Kyosuke in hospital is established, therefore the wish she could make later has an object.
+A2: Mami's hunt continues and she is warm and joking with the girls, therefore the audience is given more reason to love her.
+A3: Sayaka suggests a wish about Kyosuke's hand, and Mami warns her to be certain, therefore Mami is both the mentor and the one who knows the cost.
+A4: Mami admits she once made a wish in a crisis and can't undo it, therefore her cheerfulness gets a hidden reason.
+A5: Homura confronts Kyubey in a quiet place, therefore a second threat line and Madoka's special danger are set.
+MID: A witch's labyrinth opens near the hospital; Mami says a witch there is a bad place for her friends, so the day of learning turns into a mission.
+B1: Mami takes the girls in as observers and sets up a barrier, therefore they are seen to be safe.
+B2: Mami confesses she is lonely and only pretends to be cool, therefore the viewer is shown the trap of an inspiring mentor.
+B3: Madoka and Sayaka say she is not alone, therefore Mami smiles and feels she can finally relax and says she is unafraid.
+B4: Mami makes a flashy shot, fights, and seems to win, therefore the show uses the viewer's relief to set up the fall.
+B5: The witch recovers and kills Mami in front of the girls, therefore the mentor figure is lost at the point of peak happiness.
+CLIMAX: The witch kills Mami; Madoka and Sayaka are shaken; Kyubey urges them to make a wish at once; Homura arrives and kills the witch.
+ENDING: Homura takes the witch's Grief Seed and Sayaka, in tears, demands she give it back as Mami's; Homura refuses, saying only magical girls may touch it.
+C-PART: Next-episode title card over the end of the song.
+COMEDY: the cake tease; Mami's cool-senior posing and Sayaka's praise; Kyubey being deadpan-cute
+DARK: the hospital location; Mami's loneliness; the sudden death; a hard cut in mood
+SHIFT: The warmest scene of the series (Mami is happy for the first time) is placed just before the kill, so the cheerful key becomes the setup for the horror.
+S/P: Mami warns Sayaka to be sure about her wish. -> Mami's own unchangeable wish is shown to matter when she dies.
+S/P: Mami says she will finish the witch quickly because today is special. -> Her overconfident finish is what the witch exploits.
+S/P: Homura told Madoka not to become a magical girl. -> She saves them and makes it clear she is no friend of Kyubey.
+SOUND: The lyric track shows the ending song starting at 1356 s, directly after the argument over the Grief Seed, so the last spoken beat in a dark scene is left hanging before the song; per the file the death scene itself is only a few seconds of dialogue.
+BORROW: Give the character the happiest scene right before the event that destroys her, so the audience's relief becomes the hit.
+BORROW: Kill the safe mentor in the third episode and use the mood of the music-less ending to carry the loss.
+BORROW: Plan the death as an overconfident finishing move with a stated reason, so it feels earned, not random.
+
+=== g09-04 | School-Live! (Gakkou Gurashi!) ep1 (2015) | The Beginning | conf=subtitles comp=1 | tags=school, zombie apocalypse, psychological horror
+codes: avant=everyday_intro shape=single_story mid=escalation climax=fight_or_chase agency=acts end=ominous_hint cpart=preview_only dark=hint shift=wrong_detail_in_cute_frame wrong=middle payoff=line_returns|object_returns music=none_noted
+timing: first=33.4 last=1336.8 lines=384 lpm=18.9 sil=22.7 scenes=13 gaps=[(104, 84), (1351, 87)] | avant present=True len=100 | op=after_avant
+AVANT: A cheerful girl wakes, runs to school with her dog and says she loves school life; the pure sunshine tone is set before any hint that something is wrong.
+A1: Yuki rushes to school late with the dog and greets everyone at the club room, therefore the show begins as a cozy club comedy.
+A2: The School Life Club members tease and feed her, therefore four characters and their gags are given in one room.
+A3: A teacher marks her, then Yuki leaves the room to look for the dog, therefore the dog is the engine of the plot.
+A4: Another girl, Miki, is worried and anxious, therefore the audience reads her as the new one who is out of step.
+A5: Yuki reassures Miki with silly jokes in class, therefore the sweet bond is set.
+MID: Taroumaru bolts, and the club sprints through the school after him, therefore a chase becomes the way to tour the building.
+B1: The chase runs through the garden of the horticulture club and the classrooms, therefore the show tours the school and its oddly empty spaces.
+B2: They catch him and Yuki is told off for letting him loose, therefore the group's roles in the daily routine are clear.
+B3: Yuki and the others talk about who the dog is and what the club does, therefore a quick explanation of the club is given in the open.
+B4: Late in the day the club explains the dog and the new member Miki to a visitor, therefore the group and its rules are introduced as a friendly aside.
+B5: The group notices a small thing at the end of the day (a window), therefore a thread of unease is placed.
+CLIMAX: The dog gets out and is caught after a school-wide chase, then the group returns tired and laughing.
+ENDING: A small domestic beat ends on the open window and a normal line; the unease sits in what the scene did not say.
+C-PART: Short post-song preview with the dog gags.
+COMEDY: dog chase; Rii's cooking and caring; Yuki's loud reactions; Miki's deadpan
+DARK: empty school spaces; locked doors; the unspoken world outside
+SHIFT: Everything is shot as a candy-pastel school comedy so any dark detail reads as a mistake of the filter; the shift is withheld in the first episode.
+S/P: Yuki refuses to be anxious and tries to make Miki cheerful. -> The same line becomes tragic once the audience learns the cause of her cheer.
+S/P: The school is oddly empty and the group has its own garden. -> The garden is explained in later episodes as survival food.
+S/P: The dog runs and opens doors and collars. -> The dog gag in the preview becomes a danger in the next episode.
+SOUND: The OP appears about 1:44, after a short avant; ending song at about 22:31 (subtitle clock). From reliable knowledge the show uses a bright, light score and the world sounds are muffled.
+BORROW: Play the pilot as the false genre (cozy school comedy) and put the real genre in details a second viewing reads.
+BORROW: Use a chase as a free tour of the setting while the characters are only trying to catch a dog.
+BORROW: Place the 'wrong' detail in the last beat, so the viewer leaves with a question, not a twist.
+
+=== r02-07 | Sgt. Frog (Keroro Gunso) ep1 (2004) | Keroro Gunso, debut episode (two shorts; titles on screen not confirmed) | conf=subtitles comp=1 | tags=sci-fi parody, family comedy, otaku humor
+codes: avant=world_narration shape=two_or_three_segments mid=segment_break climax=gag_topper agency=fails end=new_normal cpart=preview_only dark=hint shift=gag_undercuts_dark wrong=first_third payoff=line_returns|promise_kept_or_broken music=none_noted
+timing: first=2.3 last=1413.6 lines=373 lpm=18.2 sil=26.7 scenes=7 gaps=[(52, 98), (1302, 83)] | avant present=True len=50 | op=after_avant
+AVANT: A grave narrator describes an alien invasion of Earth in the style of a disaster trailer, then the episode cuts to a small frog doing housework, so the first joke is the gap between the two.
+A1: The frog commander is shown not conquering anything but vacuuming the house, therefore the status quo is a joke before any plot starts.
+A2: He holds a weapon that could wreck a planet, but a small human gives him housework instead, so the weapon becomes a tool for chores.
+A3: The family mother offers him a private room, but warns him not to bring in anything weird, therefore he treats it as his base.
+A4: The room is said to be haunted, so the prize turns out to come with a ghost and the frog is the one scared.
+MID: Cliffhanger at about 10:55 teases the second short with a promise of details, then a new title card for the second short ('Keroro Rising') at 11:07.
+B1: The second short replays the opening invasion narration in the past tense, therefore the whole premise is retold as the origin.
+B2: The frog takes a boy hostage, but the boy's sister and mother appear, so the family is shown as a real threat to him.
+B3: The frog fears dissection, so he is trapped by the mother's offhand cooking remark.
+B4: His comrades' fleet announces it is leaving, therefore he is abandoned on Earth.
+CLIMAX: The frog's weapon backfires on the family and the mother adopts him as a model for her work.
+ENDING: The fleet retreats and the frog is formally attached to the household: the invasion's first leg begins.
+C-PART: Short ending-song and a closing scene: a narrator reads the next-time card and the frog yelps.
+COMEDY: mock-epic narration undercut by chores; fan-service-free otaku references (models, anime parodies); a confident announcement followed by failure; rapid cut to a deadpan family reaction
+DARK: a fake haunted-room legend told by the family; a repeated joke about dissection (offscreen, never shown)
+SHIFT: A sudden fake horror tone for the haunted room is dissolved by a mundane reveal; the mock-epic voice then returns for the origin.
+S/P: Opening narration of an invasion. -> The second short replays it as the origin.
+S/P: The mother's warning not to bring anything odd into his room. -> He brings in his own gadget and the room is rebuilt by it.
+S/P: His comrades are on the fleet. -> They leave him behind.
+SOUND: From the subtitles only: a clearly marked fake opening narration, a mock-epic title card, a short 'in the second part' promise before the eyecatch, and a closing song window around 21:40 to 23:10.
+BORROW: Open with a grave voice-over that sets up a grand story, then cut to the humblest chore to get a laugh and teach the real premise at once.
+BORROW: Make the second half retell the premise as an origin so a new viewer is caught up without exposition.
+BORROW: Use a spoken 'details follow in the second part' line as a hand-off bumper at the midpoint.
+
+=== h03-04 | Death Parade ep1 (2015) | Death Seven Darts | conf=subtitles comp=1 | tags=psychological, game, drama, horror-lite
+codes: avant=inciting_incident shape=single_story mid=escalation climax=reveal_or_twist agency=acts end=quiet_image cpart=preview_only dark=death_or_gore shift=calm_reaction|slow_dread_build wrong=first_third payoff=promise_kept_or_broken music=none_noted
+timing: first=16.6 last=1383.3 lines=326 lpm=16.3 sil=43.2 scenes=14 gaps=[(56.5, 82.1), (1246.5, 91.0)] | avant present=True len=56 | op=after_avant
+AVANT: About a minute before the opening song (OP gap starts at 56.5 s); the first line is at 16.6 s, so it sets the bar and the arriving guests before the title.
+A1: A newly married couple appears in a bar with a polite bartender, therefore the story starts as a hosted game.
+A2: The host says they must stake their lives on darts, therefore a fun rule becomes a threat.
+A3: Each dart that lands hurts the partner more or less by where it lands, therefore every throw is a choice with a cost to someone you love.
+A4: As the game goes on memories come back, therefore the husband recalls suspecting an affair.
+MID: Around the middle the cheerful game turns into an accusation: the husband's memory of suspicion starts to steer how he throws.
+B1: He tries to bend the game in his favour, therefore his aim becomes a weapon against his wife.
+B2: He lands the winning hit, but the end of the game shows they both died in a crash caused by his jealousy.
+B3: The wife says she married him for money, therefore the husband attacks her and the host has to stop him.
+CLIMAX: The winning dart and the double reveal (their death, her statement) arrive together.
+ENDING: The host sends them to separate elevators: the husband to rebirth, the wife to the void.
+C-PART: About 46 s of dialogue after the ending song (about 1337 s to 1383 s), probably the next-episode preview; not verified.
+COMEDY: Polite game-show host manner; Bickering newlyweds; Pain tied to a silly dart board
+DARK: Pain as the price of a throw; Jealousy and a crash as the cause of death; A judge sending a soul to the void
+SHIFT: The staging stays bright and the host stays calm while the content gets worse, so the horror comes from the mismatch.
+S/P: They are told only that this is a game for their lives. -> The game is the judgment, and the end shows what it was judging.
+S/P: Each dart hurts the partner. -> The winning hit is the husband's last act of harm, showing who he is.
+S/P: Suspicion of an affair surfaces as the memory returns. -> It proves to be the cause of the crash.
+S/P: The host stays neutral throughout. -> He steps in only to stop the attack, then sends them to two destinations.
+SOUND: Opening song about 72 s to 136 s; ending song about 1277 s to 1332 s. The sign track has special styles for the dart board and a title card.
+BORROW: Make a rule-bound game the engine that forces two people to reveal who they are.
+BORROW: Reveal that the characters are already dead in the last third, so the first act is read twice.
+BORROW: Keep the host calm and bright while the content turns, to get horror from tone mismatch.
+
+=== g11-10 | Paranoia Agent ep1 (2004) | Enter Lil' Slugger | conf=subtitles comp=1 | tags=mystery, satire
+codes: avant=none shape=single_story mid=reveal climax=reveal_or_twist agency=watches end=cliffhanger cpart=preview_only dark=threat shift=slow_dread_build|calm_reaction wrong=first_third payoff=promise_kept_or_broken|line_returns music=none_noted
+timing: first=107.0 last=1344 lines=283 lpm=13.7 sil=49 scenes=20 gaps=[(0, 91), (1349.7, 92.4)] | avant present=False len=0 | op=at_start
+AVANT: No cold open: the OP song (a long montage of laughing faces) runs from the first frame to about 91 s; the chapter marks in the video file say Opening, then A Part.
+A1: A montage of strangers each phoning in an excuse sets the theme of dodging blame, therefore the viewer is primed before any story.
+A2: A shy character designer is told to follow her mascot hit with another miracle, so the pressure on her is spoken by cheerful colleagues.
+A3: She answers a producer's call with false confidence, then hugs her mascot and asks it for a miracle.
+A4: Cut to the aftermath of a street assault on her, and two detectives take her story: a child with a golden bat.
+A5: The older detective doubts her while the younger sympathises, so the case splits into two readings.
+MID: After a short intermission card (about 698 s), a TV report says the attacker is an elementary school boy, and the rumour of Shonen Bat spreads.
+B1: A cynical magazine writer, deep in debt, starts tailing the victim to sell a story, and his creditors circle.
+B2: Online message boards fill with both sympathy and cruelty, and a gentle voice tells her not to mind them.
+B3: Coworkers privately call her a drama queen, so the suspicion that she faked it grows.
+B4: A homeless woman who might have seen the attacker has vanished, and the detectives chase a trail of small clues.
+B5: The writer chases her down the street for a quote.
+CLIMAX: The writer who was hounding her is himself attacked in a second street assault.
+ENDING: The news ticker announces a second metal-bat assault with a male victim, and the song-like ending begins.
+C-PART: A preview (about 1443 s) read as a surreal fable-poem over images, not as a scene recap.
+COMEDY: detective banter (a bet on whether the report is true); cartoonish mascot; grotesque side characters like the debt-ridden writer
+DARK: a sudden attack seen only in aftermath; a child suspect; message-board cruelty
+SHIFT: Cut from a light detective joke to a flat news broadcast, and let dread arrive through the media, not a monster.
+S/P: She asks the mascot for a miracle. -> She is attacked and the pressure suddenly lifts.
+S/P: The writer is deep in debt and needs a story. -> He is attacked while chasing her.
+S/P: The detectives bet on whether her story is true. -> Two assaults make the second theory harder to hold.
+S/P: A homeless woman is seen near the scene. -> She vanishes, leaving a clue and a gap.
+SOUND: OP and ED song gaps are visible in the file (about 0 to 91 s, and about 1350 to 1442 s); the video file's chapter list marks an intermission of about 10 s at 11:38 to 11:48 and a preview at 24:00.
+BORROW: Open with a montage of unrelated voices all evading blame, to state the theme before the story.
+BORROW: Let news, forums and gossip carry the spread of a legend.
+BORROW: Use the eyecatch gap to cut from the victim story to the media reaction.
+

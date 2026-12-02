@@ -1,0 +1,458 @@
+=== g08-03 | Cromartie High School ep3 (2003) | Cromartie High (Co-Ed) | conf=subtitles comp=0 | tags=school comedy, deadpan
+codes: avant=gag_sketch shape=single_story mid=none_clear climax=gag_topper agency=fails end=gag_button cpart=preview_only dark=none shift=none wrong=none payoff=running_gag_tops|line_returns music=diegetic_song_or_tune
+timing: first=0 last=710 lines=117 lpm=12.3 sil=55.1 scenes=6 gaps=[(449, 79), (634, 61)] | avant present=True len=19 | op=after_avant
+AVANT: Same mock-warning card before the opening song.
+A1: Hayashida hears Mechazawa humming a tune in the toilets, therefore he cannot get it out of his head.
+A2: He asks Kamiyama what the song is, but neither can name it, therefore the question spreads as the tune does.
+A3: The whole class starts humming and trying to name it, therefore the episode becomes a single-gag group puzzle.
+A4: A long stretch with no dialogue shows the class singing together, therefore the joke becomes pure repetition.
+MID: At the end of the day no one has the answer, so the group gives up (a long sung passage of about 80 s sits near the middle).
+B1: Kamiyama hears Mechazawa humming it again on the way out, therefore the only person who knows the answer is the robot.
+B2: Kamiyama blurts that he knows the song, but he does not, therefore he cannot now ask without losing face.
+B3: He tries to sidle toward the answer, but each hint fails, therefore his pride is the obstacle in a very small stake.
+B4: The title is finally revealed to the viewer in the last beat, therefore a 60 s-long final gap holds the song and credits.
+CLIMAX: Kamiyama has to keep up a lie to avoid asking a simple question of a robot; the title is dropped as the closing gag.
+ENDING: The song is named (the synopsis gives its title) as a small anticlimax over the ending music.
+C-PART: Preview card.
+COMEDY: a tiny stake blown up to total commitment; long unbroken musical stretch as the gag; pride-trap (a lie that blocks the simple fix); dead air
+DARK: none
+SHIFT: None.
+S/P: The tune is hummed by one character -> The whole school hums it and nobody can name it
+S/P: Kamiyama says he already knows it -> He cannot ask the one who does
+SOUND: This episode is built on a song: two long dialogue-free passages (about 79 s and 61 s) where the music is the content; this is why the detector found gaps over 60 s that are not the opening or ending song.
+BORROW: Build a whole short episode around one tiny, relatable stake (a song title) and commit to it fully.
+BORROW: Let a long run of music with no dialogue be the joke, not a gap to fill.
+BORROW: Use a pride trap: the lead blocks his own simple fix with one bluff.
+
+=== r01-04 | Tamako Market ep1 (2013) | That Girl is a Daughter of a Mochi Shop Owner | conf=subtitles comp=0 | tags=comedy, family, shopping street
+codes: avant=everyday_intro shape=single_story mid=reveal climax=gag_topper agency=watches end=new_normal cpart=other dark=hint shift=gag_undercuts_dark wrong=middle payoff=promise_kept_or_broken|object_returns music=diegetic_song_or_tune
+timing: first=2.5 last=1419.0 lines=472 lpm=23.3 sil=13.4 scenes=16 gaps=[(82.9, 106.8), (1312.0, 93.6)] | avant present=True len=100 | op=after_avant
+AVANT: Tamako chats with friends about a mochi 'Christmas tree' idea and then walks the market greeting each shopkeeper while an unseen voice describes a flight over blue sea and flowers that smelled sleepy; the market's warmth and a mystery arrive together.
+A1: Tamako brings home flowers from the market, therefore a talking bird hidden in the bouquet is found.
+A2: The bird mistakes Tamako's sneeze for a courting sign, therefore he starts to flatter her in courtly speech.
+A3: The neighbouring shop owner Mochizo and Tamako's father clash over a new modern shop sign, therefore the market's tradition-versus-change theme is shown in a loud shouting match.
+A4: The bird gives himself a grand name, therefore the family calls him Dera and starts to adopt him.
+A5: Mochizo hears the bird talk too, therefore the secret spreads to one more ally.
+MID: The bird is taken to the shop and the public baths, and Tamako reveals a half-remembered song of her late mother; the tone slides from slapstick to a small private ache.
+B1: The bird is punished for peeking at the women's bath and made to bunk with Mochizo, therefore he is moved out of Tamako's room.
+B2: Friends plan Tamako's birthday around the shop's busiest days, therefore the birthday is delayed behind the work.
+B3: Tamako confides to the bird that she is trying to find the rest of a song her mother used to sing, therefore her private want appears quietly.
+B4: On New Year's Eve the bird, who has grown fat on mochi, announces that he must leave, therefore a farewell scene starts.
+B5: He is given a last mochi and chokes on it, therefore the whole street rallies to save him and forgets the birthday.
+CLIMAX: A choking bird, a street full of shouting neighbours and a pile of unopened birthday gifts: slapstick rescue replaces the sweet moment that was planned.
+ENDING: Dera stays 'for a while' and eats soba on New Year's, and Tamako's gifts arrive too late and ring true as a small apology.
+C-PART: A short host segment: Tamako gives seasonal mochi trivia to camera, then asks what mochi she will eat next time.
+COMEDY: a stuffy aristocratic bird who misreads sneezes as courtship; rival shop owners shouting over a sign; crowd rescues; food-based deadpan
+DARK: an offhand mention of the mother's death, kept brief
+SHIFT: A gag is interrupted by a single quiet line (the lost mother's song) and then bounced back to slapstick by the bird, so the sad beat is never allowed to sit.
+S/P: A mochi 'Christmas tree' idea in the first minute -> Mochi is what nearly kills the bird and then saves the plot
+S/P: The bird plans to leave for his prince's bride -> He stays, and the mission is restated as unfinished
+S/P: Tamako says nobody ever gives her a birthday gift -> The gifts are prepared and nearly lost in the choking chaos
+S/P: Tamako hums scraps of an unknown song -> It stays open and returns later in the series
+SOUND: Opening 'Dramatic Market Ride' and ending 'Neguse' (both by Aya Suzaki, per the series page). Dialogue is dense (23 lines per min). The bird's voice-over in the cold open is the only non-diegetic speech.
+BORROW: Open with a walk through the whole set so that every stall teaches the location by habit before anything happens.
+BORROW: Let a mystery narrator (the bird) speak over the first minute, then pay it off visually in the first act break.
+BORROW: Interrupt a sad moment with a comic interruption, so the audience still feels it but the character keeps her pride.
+
+=== g02-01 | K-On! ep1 (2009) | Club Suspended! (fansub title; also rendered as Disband the Club!) | conf=subtitles comp=0 | tags=school, music, comedy, cute girls
+codes: avant=everyday_intro shape=single_story mid=arrival climax=performance_or_event agency=acts end=new_normal cpart=none dark=none shift=none wrong=none payoff=promise_kept_or_broken music=diegetic_song_or_tune
+timing: first=31.3 last=1317.7 lines=332 lpm=18.1 sil=53.8 scenes=14 gaps=[(114, 105), (1318, 113)] | avant present=True len=114 | op=after_avant
+AVANT: A 2-minute cold open: Yui oversleeps on a school morning and is hurried out by her younger sister, ending on her saying she is now a high school student. It shows who she is (sleepy, easygoing, helped by others) before any plot.
+A1: Two weeks into term Yui still has no club, and she drifts through the recruiting crowd, therefore the story has a gap for her to fill.
+A2: Ritsu and Mio go to the music room to join the light music club, but it was suspended because every member graduated, therefore the club must be rebuilt from nothing.
+A3: The teacher Sawako gives them the rule (enough members by the end of April or the club stays suspended) and Mio is dragged in against her shyness, therefore a deadline and a first member exist.
+A4: Mugi, who has always wanted to be asked to join something, is invited and says yes, therefore the club is at three with a week left.
+A5: The title card lands about 4:50, well after the opening song, so the first act is the recruit-the-club setup.
+MID: Around 11:30 the girls fear suspension, and Yui, still looking for something to do, hears light music and decides it must be easy, therefore the missing fourth member walks in by a misunderstanding.
+B1: Yui is welcomed as an expert guitarist because of a misunderstanding, but she cannot play and only owns a harmonica, therefore the club has to hide how thin it really is.
+B2: The club tries to keep her with tea, cake and promises of more snacks, therefore the group's real habit (tea time) is shown as the glue.
+B3: Yui is ready to leave out of honesty, but they ask her to at least hear a performance first, therefore a plain play the song scene becomes the test.
+B4: The band plays with the dialogue dropped out for about a minute, therefore the viewer is given the same moment of awe as Yui.
+B5: Yui says she wants to join and the group is delighted, therefore the fourth member is secured.
+CLIMAX: The first live performance for Yui (about 19:12 to 20:10) with no dialogue, then her short, direct decision to join.
+ENDING: Yui joins as a real member and is told she must buy a guitar; the last story line is a worried remark about whether the club will manage after recruiting her.
+C-PART: None
+COMEDY: misunderstanding of a word as the plot engine; deadpan reaction lines from Mio; tea-and-snack bribery; an obviously false flashback called out on screen; slow-burn character gags (harmonica, forgetfulness)
+DARK: 
+SHIFT: None
+S/P: The club needs four members by the end of April. -> Yui, the unqualified fourth, joins with days to spare.
+S/P: Yui says early she feels she should do something but has no idea what. -> She decides, in her own words, to join, after seeing the band play.
+S/P: Yui admits she cannot play guitar and only has a harmonica. -> Told she must buy a guitar, which becomes the next episode.
+S/P: Tea and cake are used as bait to stop her leaving. -> The club's identity as a tea-time club is confirmed when she stays after the music, not the snacks, moves her.
+SOUND: Subtitles show the opening song at about 1:54, after a 2-minute cold open, and the ending song at about 22:20, then a next-episode preview. The band's performance scene has almost no spoken lines for about a minute, so music carries the emotional beat.
+BORROW: Put the main emotional turn in a wordless performance: stop all dialogue for about 60 seconds and let the cast's faces carry it.
+BORROW: Run the story clock (a deadline of one week) as a recurring line so the stakes are cheap to repeat.
+BORROW: Let a comic misunderstanding (a word that means something else) force the protagonist into the story.
+
+=== g02-04 | Non Non Biyori ep1 (2013) | A New Transfer Student Came | conf=subtitles comp=0 | tags=rural, iyashikei, comedy
+codes: avant=mood_or_scenery shape=two_or_three_segments mid=location_change climax=quiet_gesture agency=na end=gag_button cpart=none dark=none shift=none wrong=none payoff=line_returns music=none_noted
+timing: first=145.1 last=1323.7 lines=260 lpm=13.6 sil=107.3 scenes=12 gaps=[(177, 90), (1325, 90)] | avant present=True len=177 | op=after_avant
+AVANT: A nearly 3-minute wordless arrival (about 145 s before the first spoken line): the newcomer travels to the village, a road sign gag, then one narration line that states the tone (laid-back and peaceful). It sells the pace and the setting with pictures.
+A1: Hotaru, a city girl, starts at a branch school with five students in one room, therefore everything she knows about school is reset.
+A2: She introduces herself and the others explain the one-room, mixed-grade routine, therefore the rules of this world are shown through her questions.
+A3: She sees odd local things (buckets set about the school, a warning about the floor, the house key left out because nobody locks doors), therefore the village is shown as safe and slightly absurd.
+A4: A chain of short answers about the school and village ends with her asking what she should lock, therefore the gag proves the point.
+A5: The first scene ends on the school day finishing, therefore the next location opens.
+MID: At 11:35 (the Part B break) the day moves out of school: Renge invites Hotaru to her house, therefore the episode swaps classroom for home and village.
+B1: Hotaru is shown the village on the way: mandarin trees, a co-op shop, a candy shop, a bookstore with delayed delivery, therefore the village is mapped through a walk.
+B2: Renge shows off a pet raccoon dog and its trick, therefore the kids' idea of normal is exposed.
+B3: The raccoon dog leads to a debate about whether the place counts as the sticks, therefore the kids' logic is played as a mock proof.
+B4: The debate ends with the group deciding they do not live in the sticks, therefore Hotaru is relieved and charmed.
+B5: Hotaru is told that tomorrow they will go to see the cherry blossoms, therefore the third part has a destination.
+CLIMAX: The sakura-mochi outing under a blooming tree, played with almost no speech for about 105 seconds (19:05 to 20:50).
+ENDING: The group misses the bus home (the last spoken line asks when the next one comes), therefore the village's slowness has the last word.
+C-PART: None
+COMEDY: deadpan understatement; kid logic arguments; a running contrast between Hotaru's city reflexes and locals' calm; the one-room school staging
+DARK: 
+SHIFT: Dense banter scenes alternate with long wordless scenery shots (the 145 s opening and a 107 s sequence in Part C), so the show breathes between jokes.
+S/P: The house key is left out where anyone can find it. -> Hotaru's question about what to lock lands a joke in the same scene.
+S/P: Renge shows the raccoon dog and says she will whistle for a trick. -> The animal's presence becomes the proof that the place is not the sticks.
+S/P: The class is told the sakura mochi should be saved for later. -> It is eaten under the tree.
+S/P: The bus line is mentioned early as a facts-of-life detail. -> They miss the bus at the end.
+SOUND: Chapter marks in the release give: intro 0:00-2:57, opening 2:57-4:27, Part A, Part B at 11:35, Part C at 17:27, ending 22:05, preview 23:35. The 145 s of no speech at the start and the 107 s mid-Part-C stretch are scenery sequences.
+BORROW: Open with a long wordless arrival, then deliver one narration line as the button before the song.
+BORROW: Teach the world by pairing every new rule with a one-line gag, in a single walk through the setting.
+BORROW: Schedule at least one 100-second no-dialogue sequence in the last act as a breather.
+
+=== g02-07 | Laid-Back Camp (Yuru Camp) ep1 (2018) | Mt Fuji and Curry Ramen | conf=subtitles comp=0 | tags=outdoors, iyashikei, comedy
+codes: avant=flashforward shape=single_story mid=escalation climax=quiet_gesture agency=acts end=new_normal cpart=preview_only dark=none shift=none wrong=none payoff=promise_kept_or_broken|object_returns music=ed_over_final_scene
+timing: first=3.0 last=1353.6 lines=193 lpm=9.1 sil=74.6 scenes=11 gaps=[(63, 90)] | avant present=True len=63 | op=after_avant
+AVANT: A one-minute flash-forward of the whole outdoor club camping together (marshmallows, a group photo), before we meet them; it tells the viewer what the show will become while the real story starts with a lone camper.
+A1: Rin arrives at a lakeside campground on a cloudy off-season day and the clouds hide Mount Fuji, therefore the view she came for is delayed.
+A2: She checks in, signs her name and is told about firewood, therefore the camp's rules appear as tasks.
+A3: She gathers pine cones and wood and lights a fire, with how-to lines over wordless action, therefore the viewer learns campfire basics by watching.
+A4: She settles into a quiet evening and a long stretch with almost no speech, therefore the show's calm is established.
+A5: She notices a girl who has been asleep nearby for hours, therefore a stranger enters the solitude.
+MID: At 13:07 (the chapter break) the sleeper wakes in the dark, finds she cannot go back by bike safely, and has a phone problem, therefore Rin has to decide whether to help.
+B1: Rin lends help and offers to boil instant curry ramen, therefore the two share a first meal.
+B2: The stranger, Nadeshiko, is delighted by the simple dish, therefore food is the bonding device.
+B3: Nadeshiko's sister is called and comes to pick her up, apologising to Rin, therefore the problem is solved by family.
+B4: Rin sits alone again, thinking the girl was odd but saving her number, therefore the new friendship is left as an open possibility.
+B5: Nadeshiko leaves in her sister's car and Rin is left alone with the memory, therefore the episode ends on her quiet reflection.
+CLIMAX: The curry ramen meal by lantern light, the first moment Rin enjoys camping with someone.
+ENDING: Rin saves Nadeshiko's number; the final spoken beats are the two exchanging contact details and wishing to camp for real next time.
+C-PART: The ending-song lyrics (21:14 to 22:17) overlap spoken lines, so the last scene plays under the song; after it comes a short club-room scene about cold-weather camping gear (22:42 to 23:25), most likely the next-episode preview.
+COMEDY: the sleeping stranger as a deadpan sight gag; food reactions; sister's blunt insult for comedy
+DARK: 
+SHIFT: The shift is between wordless nature scenes and short bursts of talk; the group flash-forward at the start is a bright mood contrast with the lonely camp.
+S/P: The cold open shows the whole club camping happily. -> Rin ends the episode with a number from the future club's newest member.
+S/P: Nadeshiko biked a long way to see Fuji and fell asleep until dark. -> She is stranded at night, which is what draws Rin in.
+S/P: A phone is low or hard to use for the stranded girl. -> Rin gives a way to call her sister and number exchange follows.
+S/P: Rin has an instant ramen and a plan to boil it. -> The ramen becomes the shared meal.
+SOUND: Chapter marks in the release: avant 0:00-1:03, opening 1:03-2:33, Part A 2:33, Part B 13:07, ending section 22:40. The opening is followed by about 75 s with no speech (about 2:33 to 3:47), and two more silent stretches of roughly 66 s (about 5:45 and 10:42). The ending song lyrics sit over the last scene.
+BORROW: Start with a flash-forward of the finished ensemble, then restart with one lonely character so the audience wants the group.
+BORROW: Teach a procedure (how to light a fire) as soft voice-over on top of silent action instead of a dialogue scene.
+BORROW: Let the ending song play over the last scene so the final scene stays in motion.
+
+=== h10-10 | Usagi Drop ep1 (2011) | Daikichi / Rin (episode title not in the subtitle file) | conf=subtitles comp=0 | tags=family drama, josei-style, fatherhood
+codes: avant=inciting_incident shape=single_story mid=escalation climax=choice_or_confession agency=acts end=new_normal cpart=epilogue dark=hint shift=dark_undercuts_gag wrong=cold_open payoff=object_returns|visual_echo music=none_noted
+timing: first=25.1 last=1364.8 lines=189 lpm=11.2 sil=48.3 scenes=27 gaps=[(111.0, 150.1), (876.7, 78.3), (1221.4, 96.7)] | avant present=True len=111 | op=after_avant
+AVANT: Daikichi's phone call and his return to the family home for a funeral; the avant tells us who died and that he is out of place, therefore the world is the family gathering.
+A1: Daikichi goes to the funeral of his grandfather, therefore all relatives are in one house and old family business is raised.
+A2: A small girl, Rin, is among them and no one says who she is, therefore the question of who she is runs under the ceremony.
+A3: The relatives find a maternity health record book naming her mother, therefore Rin is revealed as the grandfather's child.
+A4: The relatives argue over what to do with her, therefore the child is a problem to be solved.
+MID: The cremation: a 78 s stretch with no dialogue at about 14:37 (after Rin asks whether grandfather will wake up), so the episode puts its largest silence at the hinge between the child's question and the adults' fight.
+B1: The family searches for the mother, therefore her absence becomes the issue.
+B2: Relatives shout about their own sacrifices, therefore everyone says no in their own way.
+B3: A plan to send Rin to a facility is raised, therefore the clock is on.
+B4: Rin stands alone and the room goes silent, therefore Daikichi sees what the others do not.
+CLIMAX: Daikichi asks Rin if she wants to come home with him, an act done against the room's will.
+ENDING: Rin and Daikichi in a small, awkward first exchange (she is hungry and calls him old man) before the ending song.
+C-PART: After the ending song, a roughly 46 s coda: Daikichi feeds Rin, and she offers food to the dead grandfather's photo.
+COMEDY: relatives' petty money talk; Rin's blunt child remarks; Daikichi's awkward replies
+DARK: a funeral and a cremation; a child discussed as a burden in front of her
+SHIFT: Dry family comedy continues up to the child's question about death, then is dropped for silence; the adults' shouting follows as the contrast.
+S/P: The maternity health record book found at the funeral -> It reappears in episode three as Daikichi's own study of her mother
+S/P: Rin's hunger at the end -> Feeding her is the first act of care in the coda
+S/P: Daikichi at the back of the room -> He is the one who speaks at the climax
+SOUND: Sub timing: very sparse dialogue (about 11 lines a minute, the lowest of the Usagi set); song block at about 1:51 for 150 s (song plus title); a 78 s dialogue-free span at about 14:37 (the cremation, inferred); ending song at about 20:21 for 97 s; a coda of about 46 s after it.
+BORROW: Put the longest silence at the hinge, between a child's question and the adults' argument.
+BORROW: Let the central decision be one small spoken invitation, with no music.
+BORROW: Use the coda after the ending song for the first gentle act of the new relationship.
+
+=== h02-10 | Revolutionary Girl Utena ep1 (1997) | The Rose Bride | conf=subtitles comp=0 | tags=surreal, fairy tale, school drama
+codes: avant=none shape=single_story mid=escalation climax=fight_or_chase agency=acts end=ominous_hint cpart=preview_only dark=threat shift=music_change|wrong_detail_in_cute_frame wrong=first_third payoff=object_returns|line_returns music=none_noted
+timing: first=92.0 last=1390.4 lines=244 lpm=13.9 sil=29.3 scenes=13 gaps=[(203, 72), (872, 83), (1273, 91)] | avant present=False len=None | op=at_start
+AVANT: No separate cold open: the opening song comes first and the first line is about 92 s in; a short fairy-tale narration (the princess and the prince on a white horse) follows the song.
+A1: A fairy-tale narration says a girl wanted to become a prince herself, so the premise is a promise made in childhood.
+A2: Utena waits for her friend Wakaba, who ditched her to meet a boyfriend, so loyalty is shown by anger.
+A3: She is scolded for wearing a boy's uniform and replies that no rule forbids it, so her character is stated in a rule-breaking line.
+A4: She sees Saionji with the quiet girl Anthy, called the Bride, so the Bride concept is shown before it is explained.
+A5: Wakaba's love letter is pinned up and mocked, so the injustice that will drive the fight appears.
+MID: Utena defends Wakaba and publicly challenges Saionji to a duel in the forest, so the hero chooses a fight for another girl.
+B1: She goes to the forbidden forest and needs a key to enter, so the arena has an entrance rule.
+B2: A long dialogue-free stretch of about 83 s shows the arena rising in the sky, so the setting is a spectacle.
+B3: Saionji draws a real sword (the Sword of Dios) against her wooden one, so the odds are against her.
+B4: Narration recalls the childhood prince's words and Utena fights on, so the hero's memory is the weapon.
+B5: Utena wins and Saionji is stunned, so the first duel is a clean reversal.
+CLIMAX: Utena beats Saionji with a wooden sword against the Sword of Dios while the prince's words are recalled.
+ENDING: Anthy says she is the Rose Bride and now belongs to Utena, so the final image is a gift that is also a trap.
+C-PART: About 90 s of ending song, then a short scene about a return duel and a next-time preview (about 28 s).
+COMEDY: Wakaba's sidekick banter and Chu-Chu the monkey; a vain student council and Nanami's tantrums; absurd stock rules (the dueling forest, the Bride)
+DARK: the duel arena as a dreamlike ritual with an impossible castle in the sky; a girl who is a possession called the Rose Bride; the swordplay of a prince who draws a sword from a girl's chest
+SHIFT: A school-life comedy beat leads straight into a dialogue-free ritual (the stock arena ascent), so the tone shifts by changing the form (talk to ritual) rather than by changing the mood.
+S/P: The childhood prince and the ring. -> The ring and the prince's words are what Utena fights with in the climax.
+S/P: Wakaba's letter is humiliated. -> Utena fights Saionji for her.
+S/P: The Bride is introduced as a quiet girl. -> She is the prize who says she now belongs to Utena.
+SOUND: The OP precedes the first line at about 92 s; the arena ascent (about 83 s from 14:32) is scored with choir and no dialogue; the ED starts at about 21:13; the preview ends with a tagline about the Absolute Destiny Apocalypse.
+BORROW: Let the hero prove her rule by acting against the school rule in line three, so the character is defined by an act.
+BORROW: Show the weirdest world rule as a wordless ritual of 80+ seconds, so the weirdness is felt not explained.
+BORROW: End the pilot on a reversal that turns the prize into a bond (the Bride belongs to the winner).
+
+=== g17-07 | Pokemon (1997 original series) ep1 (1997) | Pokemon! I Choose You! | conf=subtitles comp=0 | tags=creature collecting, kids, buddy
+codes: avant=none shape=single_story mid=reversal climax=fight_or_chase agency=acts end=vow_or_setting_out cpart=none dark=threat shift=dark_undercuts_gag wrong=middle payoff=object_returns|promise_kept_or_broken music=none_noted
+timing: first=110 last=1244 lines=261 lpm=13.8 sil=50.8 scenes=15 gaps=[(0.0, 81.0), (1264.0, 67.0)] | avant present=False len=None | op=at_start
+AVANT: The opening song with lyric subs fills about 0 to 81 s; the story begins at about 110 s with a boy watching a league match on TV. No cold open is visible in the sub.
+A1: A boy watches a league match on TV late at night and sets the dream of being the best, therefore he stays up too late.
+A2: His mother scolds him for the hour and he cheers anyway, so the home, the age (ten) and the license rule are set in a few lines.
+A3: He oversleeps on the morning he is to get his first partner, so he runs to the professor's lab in his pajamas.
+A4: The three beginner partners are gone, because a rival took one earlier, so only a stubborn leftover is left.
+A5: The professor warns about it, then gives him the leftover electric mouse and a kit of tools, so the pair is bound by accident.
+MID: The mouse refuses to obey and will not enter its ball, shocking him, so the hero has to prove himself without any control.
+B1: He tries to catch a bird alone because his partner will not help, so he fails and gets thrown around.
+B2: A wild bird flock sees them, so a rash move makes the whole flock angry.
+B3: He grabs the mouse and runs, borrowing a stranger's bike on the way, so the chase is on wheels.
+B4: The partner takes a beating while shielding him, so he has to choose between saving it and the flock.
+CLIMAX: He stands up to the flock for his partner and the partner answers with one huge shock that scatters the flock; a rainbow and a large bird are seen.
+ENDING: The two, ragged and burned, walk off toward the city, with a narrator saying the story has barely begun.
+C-PART: Ending song with lyrics (about 21:04 to 22:08 in the sub); no preview in the sub for episode 1.
+COMEDY: hero in pajamas; partner that shocks him; rival who gloats and is outpaced; mother's practical gifts
+DARK: a flock attack on a child; partner badly hurt; the partner collapsing
+SHIFT: Funny setup scenes in the lab give way to a flat wilderness chase; the shift happens when the partner takes the hit and the jokes stop.
+S/P: He stays up late watching a match. -> He is late for the starter and gets the leftover partner.
+S/P: His mother packs rubber gloves for cooking. -> Rubber protects against the partner's shocks, so the gloves are used on the partner.
+S/P: The partner refuses its ball. -> The partner stays by choice at the end, with no ball needed.
+S/P: He declares he will be the best before the sky. -> A mystery bird flies over a rainbow as the flock breaks.
+SOUND: Opening and ending songs carry lyrics in the sub; the long stretch of about 51 s near 19:06 to 19:57 has no lines, which matches a wordless climax with music and effects.
+BORROW: Give the hero a flaw that starts the episode (oversleeping) and let the flaw hand him the wrong partner.
+BORROW: Run the climax with no spoken lines for about 50 seconds so image and music carry the bond.
+BORROW: Teach rules in one-line bursts while the hero is rushing, so exposition never stops motion.
+
+=== g17-04 | Digimon Adventure (1999) ep1 (1999) | Adrift? The Island of Adventure! | conf=subtitles comp=0 | tags=isekai-lite, monster partners, kids, action
+codes: avant=none shape=single_story mid=arrival climax=fight_or_chase agency=helps end=vow_or_setting_out cpart=preview_only dark=threat shift=sudden_violence wrong=first_third payoff=object_returns music=insert_song_at_climax
+timing: first=99 last=1254 lines=291 lpm=15.1 sil=28.8 scenes=19 gaps=[(1284.0, 74.5)] | avant present=False len=None | op=at_start
+AVANT: The first subtitled line is at about 99 s, which implies the opening song fills the start; no cold open is visible. The first spoken words are a narrator who lists the world's strange weather.
+A1: A narrator lists global weather disasters and then names seven kids at summer camp, so the stakes are the world's trouble and these seven are the lens.
+A2: On-screen name and grade cards introduce each kid in turn, therefore the cast is listed in under 30 seconds.
+A3: A sudden snowstorm ends, the kids go out into snow in summer and see an aurora, so the weirdness is shown, not told.
+A4: A shape falls from the sky and each kid finds a small device, so the object that ties them together arrives.
+A5: Taichi wakes to a creature that knows his name, and a second kid finds his own; the world drops them on an island with a freeze-frame stat card for every creature.
+MID: A giant insect-type Digimon appears and tries to kill them, so a safe discovery turns into a chase; the first saving move comes from a small partner, not from any adult.
+B1: Taichi is saved by Koromon in a close call and scolds him for being reckless, so their bond starts with a quarrel.
+B2: The kids hide in a hologram tree and gather the rest of the cast with their baby-form partners, therefore the group and its pairs are assembled.
+B3: They discover one kid is missing, then the big insect returns, so the stakes jump while they are still counting heads.
+B4: Taichi runs toward the danger and some of the partners are hurt, so each kid feels they must do something.
+B5: The partners all rush ahead and call for the change.
+CLIMAX: All the partners evolve while the insert song plays; Koromon becomes Agumon and finishes the fight.
+ENDING: A narrator closes on the seven children starting their journey, then the ending song plays over a credit block.
+C-PART: A next-episode preview (about 23:00 to 23:05 in the sub) shows a new shelled enemy and an explosive evolution.
+COMEDY: partners who talk like eager pets; a kid with a laptop who analyzes everything; freeze-frame stat cards with deadpan labels
+DARK: a giant insect with blades that tears through trees; a partner left hurt and limp; kids alone with no adults
+SHIFT: Funny partner banter fills the quiet beats, then the insect's entrance (a shadow, a roar) cuts the mood hard; a hurt partner makes the later song feel earned.
+S/P: A lone device falls into each kid's hands with the aurora and snow. -> The devices call the partners and later glow at the evolution.
+S/P: Taichi scolds Koromon for being reckless. -> At the climax Koromon steps forward again and evolves.
+S/P: The tree is a hologram. -> It briefly hides them from the insect.
+S/P: One kid is missing from the headcount. -> It becomes the next episode's drive.
+SOUND: The insert song (about 18:33 to 19:30 in the sub) plays under the climax with its lyrics shown in the sub; it is a recurring evolution song. The ending-song gap is about 74 s before the preview.
+BORROW: Put the whole cast's names on a single fast roll call (caption cards over a moving shot) instead of a dialogue scene.
+BORROW: Land the first transformation as an insert song after a staircase of failures, so the song is the payoff, not the filler.
+BORROW: Open on a narrator who sets the world, then cut to children inside it within a minute.
+
+=== g07-02 | KonoSuba: God's Blessing on This Wonderful World! ep2 (2016) | An Explosion for This Chunibyo! | conf=subtitles comp=0 | tags=fantasy comedy, party building
+codes: avant=everyday_intro shape=single_story mid=arrival climax=gag_topper agency=watches end=gag_button cpart=none dark=threat shift=gag_undercuts_dark wrong=first_third payoff=skill_or_rule_used|running_gag_tops music=none_noted
+timing: first=19.4 last=1319.6 lines=381 lpm=19.1 sil=23.0 scenes=4 gaps=[(116, 105)] | avant present=True len=116 | op=after_avant
+AVANT: Kazuma narrates how poor the adventurer life is (sleeping in a stable), Aqua sleeps in, and the two are chased out and set off on a frog-killing quest.
+A1: The pair sleeps in a stable and Aqua oversleeps, therefore the quest starts late and with a bad mood.
+A2: Kazuma is swallowed by a giant frog while Aqua laughs, therefore he has to bargain with her to be saved.
+A3: Aqua is swallowed too and her loud 'goddess' counter-strike fails, therefore both see they cannot win with two.
+A4: Back at the guild they post an ad for strong party members only, therefore nobody applies and the day is wasted.
+MID: A stranger finally answers the ad: the arch wizard Megumin, who arrives with a grand chuunibyo pose and then collapses from hunger.
+B1: Kazuma feeds Megumin and learns that her only spell is Explosion, therefore the party gains a wonder weapon that works once.
+B2: Megumin blows up a frog with a chant, a huge blast, then falls flat while another frog closes in and is swallowed, therefore Kazuma has to dig her out.
+B3: Kazuma tells her to learn other spells; Megumin refuses on principle, therefore he decides to dump her.
+B4: Megumin clings to him in the guild and strangers think he is abusing a girl, therefore he keeps her to save his reputation.
+B5: The guild pays out but the share is tiny, therefore the whole risk looks worthless.
+CLIMAX: The long Explosion: a minute-long chant, a silence and then the blast, which is the biggest set piece and its own punchline because it leaves the wizard unable to move.
+ENDING: A second applicant, a tall female knight, arrives and starts a stammered request that is cut off on a blush.
+C-PART: None
+COMEDY: escalating monster gags (swallowed one after another); chuunibyo chant as a long build to a punchline; a power with a huge cost; public misunderstanding (he looks like a creep); narration that undercuts bravado
+DARK: being eaten alive by frogs, treated as slapstick; hunger to the point of collapse
+SHIFT: Threat is made trivial by the victim's complaints (the inside of a frog is described as warm and smelly), so danger lands as disgust instead of fear.
+S/P: The ad demands only advanced-class applicants. -> The one who answers is a genius wizard with a crippling flaw.
+S/P: Megumin says her spell is the strongest and needs a long chant. -> The chant is played in full, the blast is huge, and then she cannot move and is swallowed.
+S/P: Aqua boasts of a goddess-only move. -> It fails and she ends up in a frog, undermining her claims again.
+S/P: Kazuma tries to dismiss Megumin. -> She clings to him in public and he is cornered by how it looks.
+SOUND: The dialogue gap after the avant (about 105 s from 1:56) matches the OP lyric track (about 1:58-3:18). The ED follows the last line at roughly 22:07. I cannot read score or sound effects from text.
+BORROW: Give each new party member one big gift and one fatal cost in their first scene, then stage the gift as a long build and a short collapse.
+BORROW: Use the hero's public image as a trap (he cannot leave her without looking like a villain).
+BORROW: End on a new person starting an odd sentence, so the next episode opens on that sentence.
+
+=== g14-04 | Noragami ep1 (2014) | A Housecat, a Stray God, and a Tail | conf=subtitles comp=0 | tags=action, comedy, shonen
+codes: avant=inciting_incident shape=single_story mid=escalation climax=fight_or_chase agency=acts end=other cpart=gag_button dark=threat shift=hard_cut_silence wrong=cold_open payoff=running_gag_tops|object_returns music=music_stops_for_gag_or_scare
+timing: first=1.2 last=1452.5 lines=372 lpm=17.7 sil=21.2 scenes=15 gaps=[(202.2, 95.4), (1345.0, 93.5)] | avant present=True len=202 | op=after_avant
+AVANT: A long cold open: a lonely schoolgirl, then a god's chant slays a creature, then his own weapon walks out on him with an insult. It sets the hero as a broke god and gives the first gag and the first fight inside 3 minutes.
+A1: Yato loses his only weapon, so he is an unarmed god with no followers and no money.
+A2: He and his cat-fetching job are shown in a comic street scene, so we see a god who works odd jobs for five yen.
+A3: A schoolgirl runs into the street in front of a bus, so she is hit and somehow walks away with scratches.
+A4: Her friends and parents fuss, but a strange sleepiness and a tail-like thing appears on her, so the audience learns something is off.
+A5: She is drawn into a chase after the lost cat and meets a frog-like creature, so the two plots meet.
+MID: The girl's body comes apart from her spirit when she runs to the cat, so the comic errand becomes a chase with real danger and a visible supernatural rule.
+B1: Hiyori and the cat are chased by many small monsters, therefore Yato must fight.
+B2: Yato calls his weapon in a hurry and finishes the big creature with a hard struggle, so the unarmed-god joke pays off in action.
+B3: The danger passes and the rule is explained in a comic exchange.
+B4: The god pitches Project: Make Yato a Major God and invents a chant for a portable shrine, so the final gag brings back the want from the start.
+CLIMAX: Yato cuts down the frog phantom while the half-spirit girl is nearby.
+ENDING: The cat is found, Yato explains what she has become, and the girl learns she is half ghost.
+C-PART: After the ending song, a short comic scene: Yato's plan for a better chant (change the heave-ho call to ya-ho) and the preview.
+COMEDY: a god with a five-yen business; a sweaty-handed weapon complaining; running gags on his chant; cat chase
+DARK: a girl crying in a sickroom (a phantom's voice); a swarm of small monsters; a frog creature hunting a tail
+SHIFT: Cuts from a comic chase to the girl's quiet, frightened hospital moment with the same camera and music dropped to silence.
+S/P: Yato's weapon chant in the cold open -> Ends the episode as a joke chant for the portable shrines.
+S/P: The runaway weapon in the first minutes -> He needs a replacement at the climax, which motivates the next episode.
+S/P: The cat that the girl and Yato are both searching for -> The cat leads straight to the creature that attacks.
+S/P: The girl's sudden sleepiness -> Revealed as her soul slipping out of her body.
+SOUND: The OP follows a 3-minute cold open; the c-part gag after the ending song is a short joke with a hard cut to the preview.
+BORROW: A 3-minute cold open can finish a mini-story (setup, fight, rejection), so the opening song starts after the first laugh.
+BORROW: Make the want visible as an object the hero plans (a portable shrine and a chant) so it can be a gag and a goal.
+BORROW: Show the rule as an odd effect first (a body slipping) and label it one line later.
+
+=== g14-05 | Noragami ep2 (2014) | Snow-like | conf=subtitles comp=0 | tags=action, drama, comedy
+codes: avant=recap shape=single_story mid=reveal climax=fight_or_chase agency=acts end=new_normal cpart=gag_button dark=threat shift=music_change wrong=first_third payoff=object_returns|line_returns music=music_stops_for_gag_or_scare
+timing: first=1.9 last=1451.9 lines=349 lpm=16.8 sil=25.4 scenes=18 gaps=[(30.8, 106.3), (1340.4, 99.7)] | avant present=True len=31 | op=after_avant
+AVANT: The girl's narration says she has not been the same since meeting a god, and a tiny trick shows she can still touch things out of body. It is a thirty-second recap that frames the whole week.
+A1: Hiyori falls asleep in class, so the audience sees her body keeps slipping out.
+A2: A weather forecast of snow reminds her of the creature's call, therefore she goes to find Yato.
+A3: She demands that Yato fix her, but he stalls and she loses her body in public, so the problem becomes embarrassing.
+A4: Yato takes a new job that smells like a cleaning job, so the comic work turns into a real case.
+A5: Yato finds a stray spirit who has no place to belong, so the case becomes a recruitment.
+MID: The 'job' turns out to be a boy-spirit who carries a contagious stain, so the cleaning-job comedy becomes a rescue.
+B1: Yato says the boy has a blight that spreads and eats people, so the stakes rise.
+B2: He names the spirit Yukine and gives him a body as a weapon, so a person becomes a tool.
+B3: Yukine is turned into a blade and Yato cuts away the blight, so the monster dies while the boy is hurt.
+B4: The blade turns back into a boy and he is confused and cold, so the episode ends with a small human gesture.
+CLIMAX: Yato names the spirit, turns him into a blade, and cleanses the blight in one stroke.
+ENDING: The blade turns into a boy who is bewildered at his new master, and Yato introduces himself as the boss.
+C-PART: After the song, a short comic scene: Yato offers Hiyori a scarf and she refuses politely, then the preview card.
+COMEDY: a god who needs the heroine to bail him out; toilet-paper cleaning tips; deadbeat jokes between a girl and her mother's warnings
+DARK: an invisible stain that eats people; a boy with no place to go; blade-body transformation
+SHIFT: The last comic scene before the hard part is a mild domestic joke, then a fast tone cut when the stain is first touched.
+S/P: The recurring tail-like mark on Hiyori -> Yato says it is a life-line and not a tail.
+S/P: Yato's lack of a servant -> He gains Yukine as a Regalia.
+S/P: The snow forecast -> The scarf joke in the c-part.
+S/P: Yato's habit of avoiding her question about her body -> He finally brings her body back within the episode.
+SOUND: The naming ritual is scored with a chant and then near silence.
+BORROW: Open with a 30-second narrated recap and then straight into the title, so the second episode does not repeat the first.
+BORROW: Show a ritual on screen once with a fixed gesture so later episodes can shorten it.
+BORROW: Place the comic subplot's cleanup and the emotional rescue in the same set so the shift is a camera move.
+
+=== g14-02 | Blue Exorcist ep2 (2011) | Gehenna Gate | conf=subtitles comp=0 | tags=shonen, action, tragedy
+codes: avant=continues_cliffhanger shape=single_story mid=escalation climax=fight_or_chase agency=acts end=quiet_image cpart=sting_or_reveal dark=death_or_gore shift=slow_dread_build|sudden_violence wrong=cold_open payoff=promise_kept_or_broken|line_returns music=op_withheld_or_moved|music_stops_for_gag_or_scare
+timing: first=2.2 last=1488.9 lines=273 lpm=13.0 sil=56.5 scenes=17 gaps=[(118.9, 111.5), (1183.7, 115.9)] | avant present=True len=119 | op=after_avant
+AVANT: Recaps through Rin's own cold, lonely memories (he was always the outcast), cuts to a prayer for protection and a night chase that continues the cliffhanger. It re-orients in under two minutes with no pause.
+A1: Rin and his father-figure run from demons, so they reach home and the first scene is a quiet explanation, not an action.
+A2: The bully who attacked earlier wakes up remembering nothing, therefore the school no longer treats the burning as a crime.
+A3: The father gives Rin the sealed sword and says it holds his demon power, so Rin learns the one rule that matters: do not draw it.
+A4: Rin rejects his guardian's concealment and storms off angry, so the argument is left open as the demons arrive.
+MID: The attack on the monastery begins right after the argument, so the quiet family fight becomes a defense of the house and the argument has no time to be resolved.
+B1: Priests fight outside with prayers, but they fall one by one, therefore the stakes rise from fear to loss.
+B2: The father locks Rin in the basement to keep him safe, so Rin believes he is again being put away.
+B3: Rin escapes and storms in, but Satan takes the father's body, so the enemy now has the face Rin loves.
+B4: Fujimoto resists long enough to take his own life in front of Rin, so Rin loses his only parent.
+B5: Rin draws the sword and blue fire floods the room, therefore the gate to the demon world is destroyed.
+CLIMAX: Rin pulls the blade and his flames destroy the demon world gate, at the cost of his guardian's life.
+ENDING: The father lies dying and Rin screams the word daddy, the first childlike word in two episodes.
+C-PART: After the ending song, a quiet scene at the grave where a showy stranger from the Vatican branch appears and gives Rin a deal: join the order or be executed.
+COMEDY: the bully's comic memory loss and complaints about money he is owed; small bickering inside the church
+DARK: priests killed on screen; possession by the demon god; a loved face used against the hero; a suicide shown with care
+SHIFT: Opens with a gag-sized scene of a bully who forgot everything, then slides in the dark through the one object the audience has already been told is dangerous.
+S/P: Fujimoto's order never to draw the sword -> Rin draws it at the climax and the cost is immediate.
+S/P: Fujimoto's phone number for his best friend -> The call is the c-part: the friend is the stranger who arrives at the grave.
+S/P: Rin's line in ep 1 about proving he has grown up -> The guardian repeats his old words at the moment of death.
+S/P: Yukio leaves the farewell note and a cold goodbye in ep 1 -> His wall of silence about the exorcist job is what Rin runs into at the start of ep 3.
+SOUND: The OP song plays only after a two-minute recap-and-chase; the death scene is scored with chanting and silence; the title card for the episode name is held on screen. Ending song starts as the grave scene starts, then a longer post-ED scene continues.
+BORROW: Open each episode with a short recap told in the hero's emotional memory, not a narrator.
+BORROW: Put the biggest emotional loss in the second episode so the hero's reason to fight is paid for early.
+BORROW: Hide a hook scene after the ending song, a full 3 minutes with a new character, instead of only a preview.
+
+=== g22-07 | Durarara!! ep1 (2010) | (English title not in the sources; the next episode is billed as Between Truth And Lies) | conf=subtitles comp=0 | tags=ensemble, mystery, comedy, action
+codes: avant=none shape=single_story mid=escalation climax=reveal_or_twist agency=watches end=quiet_image cpart=preview_only dark=threat shift=slow_dread_build wrong=middle payoff=promise_kept_or_broken|visual_echo music=music_stops_for_gag_or_scare
+timing: first=91.9 last=1469.5 lines=361 lpm=16.8 sil=22.2 scenes=17 gaps=[(1365.8, 89.4)] | avant present=False len=None | op=unknown
+AVANT: No dialogue before 92 s; any opening song or pre-title material is not visible in the subtitles, so this is unknown.
+A1: Mikado narrates that he longs for something out of the ordinary and arrives at a station gate to meet his old friend Kida, therefore the want and the setting are fixed in one scene.
+A2: Kida gives a tour with a running guide patter, therefore the audience learns the map of the city through a friend's jokes.
+A3: Mikado logs into a chat room on his phone and its lines appear on screen, therefore the online world is introduced as a second location.
+A4: Kida warns him off a list of local dangers (a gang called the Dollars, a violent man, a scheming broker), therefore every later character is named before he appears.
+A5: A street-food mascot and a bar-clad strongman pass in the crowd, therefore the 'rules' are shown as walk-by gags.
+MID: A rumour of a black motorbike with no lights and no sound moves the talk from gossip to threat, so the tone tilts from tour to tension.
+B1: Kida and a friend trade the biker legend and a feud's news, therefore the audience's curiosity is aimed at a single image.
+B2: A chase and a crash on the street bring the legend near, therefore the myth is no longer talk.
+B3: Mikado sees a headless rider in black, therefore the supernatural turns real before the climax.
+B4: A chat user called Setton talks about the black bike as if she knew, therefore the online and street worlds meet.
+CLIMAX: The headless rider appears in the open street and Mikado sees the missing head with his own eyes.
+ENDING: Mikado's narration says the sight moved him, 
+C-PART: About 10 s of narration after the ending song plus a next-time preview that names the next title.
+COMEDY: tour guide patter; phone chat windows on screen; street gags (a sushi mascot); guide who over-explains
+DARK: a rider with no head; a violent man who throws signs; gang warnings
+SHIFT: The tour keeps its jokey rhythm while the content turns to danger, and a rider's sound-free approach is the only cue for dread.
+S/P: Mikado says he wants something out of the ordinary. -> A headless rider is the first real thing he sees.
+S/P: Kida names the dangerous locals one by one. -> Each is seen later (episode 3 delivers the strongman and the broker in the same street).
+S/P: A black bike is a rumour with no sound. -> It becomes the closing image.
+SOUND: Chat lines are a visual text device (about 74 on-screen lines) and a silent, soundless bike is the dread cue; ending song begins about 22:46 and lasts about 90 s.
+BORROW: Use a newcomer and a local guide so the world's rules arrive as tour gags.
+BORROW: Show a chat room as on-screen text bubbles to carry a second location without scenes.
+BORROW: Name every danger in the first act, then pay them off one by one.
+
+=== g23-05 | Death Note ep2 (2006) | Confrontation | conf=subtitles comp=0 | tags=supernatural, psychological
+codes: avant=none shape=single_story mid=arrival climax=reveal_or_twist agency=fails end=vow_or_setting_out cpart=none dark=death_or_gore shift=calm_reaction wrong=first_third payoff=object_returns|promise_kept_or_broken music=music_stops_for_gag_or_scare
+timing: first=86.5 last=1278.4 lines=361 lpm=18.2 sil=15.3 scenes=6 gaps=[(3, 83), (1280, 92)] | avant present=False len=None | op=at_start
+AVANT: No avant; the song begins at once, then a quick recap of the notebook rule and Light's declaration.
+A1: Light hides the notebook with a drawer trap, therefore nobody can steal it without a sign.
+A2: He kills criminals nightly while living a normal student life, therefore the media starts naming a killer.
+A3: Interpol meets and hears an unknown detective L will take the case, therefore a rival enters.
+A4: News shows L's name; Light is displeased because he wants the investigation to be small.
+MID: L speaks to the police through a computer and calls the killer's bluff, so Light is not the only intelligent person any more.
+B1: L stages a live TV broadcast with a decoy, therefore Light kills the decoy and reveals the killer can kill remotely.
+B2: L deduces from the time and location the killer is in the Kanto region, therefore a trap has worked.
+B3: Light is humiliated, therefore his goal changes from judge of crime to defeating L.
+CLIMAX: Light kills the man on TV and a second broadcast shows the killer lived nearby.
+ENDING: Light and L each accept the other's challenge and Ryuk says humans are interesting.
+C-PART: None
+COMEDY: Light's mother interrupting; Ryuk's apples and snack gags
+DARK: a live broadcast where a man dies; a computer voice of a hidden detective
+SHIFT: Quiet scenes at home alternate with big-room Interpol scenes; the horror is the idea that someone is watching.
+S/P: The drawer trap -> Used to protect the notebook in later episodes
+S/P: L says he will find the killer -> He does so on TV the same episode (Kanto)
+S/P: Light is a student who hides his habit -> L's trick turns that hiding into a clue
+SOUND: Quiet; the TV broadcast scene is a held-breath sequence with only a computer voice; the ending ties to the song.
+BORROW: Introduce the antagonist through a screen and an artificial voice before showing a face.
+BORROW: Let the antagonist win the first exchange so the hero's want grows.
+BORROW: Turn a TV broadcast into a trap that reveals information to both sides.
+
+=== g23-11 | Samurai Champloo ep2 (2004) | Redeye Reprisal | conf=subtitles comp=0 | tags=comedy, hip-hop
+codes: avant=none shape=single_story mid=reversal climax=fight_or_chase agency=acts end=quiet_image cpart=none dark=death_or_gore shift=dark_undercuts_gag|hard_cut_silence wrong=first_third payoff=promise_kept_or_broken music=music_stops_for_gag_or_scare
+timing: first=109.4 last=1240.5 lines=210 lpm=11.1 sil=20.3 scenes=23 gaps=[(0, 108)] | avant present=False len=None | op=at_start
+AVANT: No avant; the song occupies about the first 108 s, then the leads arrive in a village.
+A1: The three are broke and hear of an ogre, therefore Mugen offers to kill it for a fee.
+A2: The innkeeper is killed by the 'ogre', therefore the trap is sprung.
+A3: Ryujiro, who lost an arm to Mugen, has set the trap, therefore the revenge plot is revealed.
+A4: Fuu is captured as bait.
+MID: Mugen is poisoned by a seductive woman, so the hero is weak when the fight arrives.
+B1: Fuu befriends Oniwakamaru in captivity, therefore he is a sympathetic monster.
+B2: He is baited into fighting Mugen anyway.
+B3: Ryujiro tries to kill Fuu and the ogre kills him out of gratitude.
+B4: Mugen kills Oniwakamaru despite Fuu's protest.
+CLIMAX: Mugen kills the ogre as Fuu shouts at him to stop.
+ENDING: A quiet farewell: the assassin leaves because his client died.
+C-PART: None
+COMEDY: Mugen's crude lines; Fuu's gift-wrapped complaints
+DARK: a monster who was abused all his life; a killing the audience regrets
+SHIFT: A funny trap plot turns into a sad monster story, then a cold kill, with no music cue to soften it.
+S/P: The ogre rumor -> It is a trap built by Ryujiro
+S/P: Fuu befriends the ogre -> He kills his master for her
+S/P: Mugen's poison -> He fights weakened and wins anyway
+SOUND: Hip-hop and lo-fi cues (memory); the death scene is quieter than the rest.
+BORROW: Make the monster the most sympathetic character and let the hero kill it anyway.
+BORROW: Put the hero's weakness (poison) in the second act so the fight has a cost.
+BORROW: End on an assassin leaving, not a victory.
+

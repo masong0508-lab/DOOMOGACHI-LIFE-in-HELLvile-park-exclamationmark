@@ -1,0 +1,180 @@
+### g01-02 | Squid Girl (Shinryaku! Ika Musume) ep2 (2010) S comp=1 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [b2] Her real age comes up and is dodged, and the party ends with sparklers and fireworks, so a want is granted in a way that fits her.
+### g02-01 | K-On! ep1 (2009) S comp=0 msu=diegetic_song_or_tune dark=none climax=performance_or_event end=new_normal
+   [expo] The one hard rule (a club needs enough members by a date or it is suspended) is told by a teacher as an offhand notice, then turned into a visible clock by the club members repeating how many days are left; the light music pun explains itself through Yui's wrong assumption.
+   [borrow] Run the story clock (a deadline of one week) as a recurring line so the stakes are cheap to repeat.
+### g06-01 | Excel Saga ep1 (1999) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [borrow] Make the mission-of-the-week a plain order, then let the hero's own flaws and hunger knock it sideways so every scene earns a gag.
+### g07-03 | KonoSuba: God's Blessing on This Wonderful World! ep3 (2016) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [b2] A town-wide cabbage alarm sounds, therefore all adventurers must work together.
+   [expo] Skill points are shown by demonstration: Chris performs Steal on him, then he buys it; the cabbage rule is spoken by an alarm and an official announcement that explains the harvest as a normal seasonal event.
+   [shift] Big stakes (a danger alarm, an army) are announced seriously and then revealed as vegetables, so the tone falls from epic to silly in one cut.
+   [borrow] Use an alarm to cut the second half into one big group set piece where each flaw is a tool.
+### g08-02 | Cromartie High School ep2 (2003) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [b2] The thugs stab him and the blade snaps on his body, but they are not alarmed, therefore the audience gets the physical proof while the characters stay blind.
+### g09-08 | Higurashi: When They Cry (2006) ep2 (2006) S comp=1 msu=none_noted dark=hint climax=other end=ominous_hint
+   [b5] Late at night a visitor knocks at Keiichi's door and a claim about where Rena was that evening cannot be checked, therefore his doubt grows.
+### g10-03 | Zombie Land Saga ep3 (2018) S comp=1 msu=insert_song_at_climax|diegetic_song_or_tune dark=hint climax=performance_or_event end=vow_or_setting_out
+   [avant] A recap, then the first scene of the plan (the team is told a street show is planned for tomorrow), which sets the clock for the whole episode before the title card at about 3:36.
+### g11-01 | Mob Psycho 100 ep1 (2016) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [a2] A text counter shows the boy's Explosion progress at 22 percent, so the family-dinner and spoon-bending scenes carry a hidden clock.
+   [borrow] Use a visible counter (percent, price, meter) as a clock that crosses episodes.
+### g11-04 | Soul Eater ep1 (2008) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=gag_button
+   [shift] A gothic action opener that flips into slapstick the moment the phone rings; the dread returns in the title-card fight and again in the short assassin prologue.
+### g12-03 | Toilet-Bound Hanako-kun ep3 (2020) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [borrow] Turn a horror location into a game with a clock and visible rules so the scenes can run on rhythm.
+### g12-06 | Kemono Friends ep3 (2017) S comp=1 msu=diegetic_song_or_tune|leitmotif_noted dark=hint climax=quiet_gesture end=ominous_hint
+   [a3] While flying, Boss's sound effects are mistaken for Kaban's voice, therefore the ibis blushes and Kaban keeps denying it.
+### g12-12 | Shadows House ep3 (2021) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=ominous_hint
+   [a3] An emergency bell rings for a Phantom, a creature made of uncleaned soot piles, therefore the Cleaning Squads are sent out.
+   [mid] The bell and the Phantom turn the tour into a crisis; the house's cleaning job is revealed as a defence against monsters.
+   [expo] A tour introduces the rooms, then the emergency bell and the Phantom show what soot is and why cleaning matters; the first-aid scene explains soot sickness by its symptoms. The big debut is stated in two lines by the squad.
+   [shift] A friendly tour is cut by an alarm bell into a monster attack, then the tone is brought back to a warm bath and a quiet bedroom, so the horror is a short burst inside a cosy episode.
+### g13-01 | Natsume's Book of Friends ep1 (2008) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [a4] Running to a shrine he knocks over a sealed cat charm and breaks the seal, but the freed spirit turns out to be a lump of fat cat who wants the grandmother.
+   [b1] The cat spirit offers to guard him in return for inheriting the book when he dies, therefore Natsume gets a bodyguard and a ticking-clock deal at once.
+### g13-06 | Mushishi ep3 (2005) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=quiet_image
+   [a5] His mother died of the same illness, therefore the stakes are personal and the clock is a year.
+   [b4] In a snowfall Ginko finds Maho and sees his own heartbeat as the only sound.
+### g13-10 | Mononoke ep1 (2007) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=quiet_image
+   [a5] Children's footsteps are heard in the empty corridors.
+   [b3] The seller says the footsteps are not from the guests.
+   [dark] children's footsteps
+### g13-11 | Mononoke ep2 (2007) S comp=1 msu=ed_over_final_scene dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [a2] The innkeeper dismisses him but the footsteps continue, therefore the staff will talk.
+### g16-11 | YuYu Hakusho ep2 (1992) S comp=0 msu=none_noted dark=hint climax=quiet_gesture end=quiet_image
+   [expo] A guide with a clipboard explains the rules; every rule has a time limit so the explanation also drives the clock.
+### g17-01 | Tamagotchi! (2009 anime) ep1 (2009) S comp=1 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [a2] A reminder alarm for his favorite hero show rings, therefore the show and its weapon become the thing he loves most.
+### g17-05 | Digimon Adventure (1999) ep2 (1999) S comp=0 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [a5] On the beach a phone rings in a place where it should not, and a long gag runs: each kid tries to call home and gets a joke recording.
+### g18-09 | Cardcaptor Sakura ep3 (1998) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [prot.how_the_want_is_shown] She bakes pancakes for him, stands outside the door too nervous to knock, and arrives 15 minutes early for the date.
+### g20-04 | Fullmetal Alchemist: Brotherhood ep1 (2009) S comp=0 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=ominous_hint
+   [b2] McDougal knocks Al's armour down and the helmet falls, therefore the room learns Al is empty.
+### g20-06 | Fullmetal Alchemist: Brotherhood ep3 (2009) S comp=0 msu=none_noted dark=threat climax=reveal_or_twist end=quiet_image
+   [a4] The priest's men send a chimera, therefore the fight begins.
+   [dark] chimera
+### g20-09 | Erased (Boku dake ga Inai Machi) ep3 (2016) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=quiet_image
+   [avant] A party plan and the countdown to the day Kayo vanishes, therefore the clock is the hook before the song.
+   [a1] Satoru works out that the dangerous day is between the start of March and Kayo's birthday, therefore the ticking clock is set.
+   [a5] He narrows down the day, therefore the clock is sharpened.
+   [mid] He realises he knows the exact day and Kayo is not at school, therefore the clock suddenly starts.
+   [next_hook] The day is close and the clock is running.
+   [shift] A bright child's scene is cut by a quiet look at the clock, so the dread comes from a date and not from music.
+   [borrow] Open an episode with the deadline, so every scene after the song is a scene under that clock.
+### g21-10 | Kyousougiga ep1 (2013) S comp=1 msu=op_withheld_or_moved dark=hint climax=choice_or_confession end=quiet_image
+   [borrow] Tell the world's rule as a fable with a price (a gift the heroine must give back), so a lore dump has an emotional clock.
+### g23-10 | Samurai Champloo ep1 (2004) S comp=0 msu=none_noted dark=death_or_gore climax=other end=new_normal
+   [b2] Fuu saves them with fireworks, therefore she owes them nothing and they owe her.
+   [prot.how_the_want_is_shown] She quits her job, bombs a castle with fireworks and tosses a coin to bind two killers.
+### g24-02 | Kill la Kill ep2 (2013) S comp=0 msu=none_noted dark=threat climax=performance_or_event end=cliffhanger
+   [dark] blood drain as a clock
+   [borrow] Turn the hero's cost into a visible clock (two minutes of blood) so every fight has a timer.
+### g25-03 | Spy x Family ep3 (2022) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=new_normal
+   [setup] The mock interview answers are alarming.
+### g25-08 | Haikyu!! ep2 (2014) S comp=0 msu=none_noted dark=none climax=other end=new_normal
+   [a3] A thrown ball knocks off the vice-principal's toupee, so the team must hide it.
+### g26-09 | Space Dandy ep3 (2014) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [prot.how_the_want_is_shown] He races the clock to the shop, then swings the point-card goal into a monster hunt.
+   [payoff] The registry approval beats the clock and pays out.
+### g26-10 | Zom 100: Bucket List of the Dead ep1 (2023) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=vow_or_setting_out
+   [next_hook] A list of 100 wishes has just begun, so the next episode shows him ticking off the first ones.
+   [expo] The series' rule is stated through action: the outbreak is a prison break, the list is the engine, and a single 'before I become a zombie' deadline is the clock.
+### h01-04 | Mieruko-chan ep1 (2021) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [setup] Hana's house is hungry and her clock stops
+### h03-02 | Angel Beats! ep2 (2010) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [a4] Member after member is knocked out, therefore only the leader and Otonashi are left.
+### h03-10 | Yuki Yuna Is a Hero ep1 (2014) S comp=1 msu=op_withheld_or_moved|leitmotif_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [expo] The club president says the rules in a short speech in the forest, right after an alarm and a strange place show them; the app on the phone is the device.
+   [shift] A bright, long cozy cold open is cut by a phone alarm, and a rainbow forest takes the same cast into a war.
+### h03-11 | Yuki Yuna Is a Hero ep2 (2014) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [borrow] Repeat the same alarm tone from the first episode so it becomes a signal for the audience.
+### h05-06 | Dennou Coil ep3 (2007) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [shift] The class bell and the teacher's cheerful introduction cut off the chase, so the shift from danger to comedy is done by a hard cut to school.
+### h06-01 | Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [ending] Outside, only twenty minutes have passed in the real world and the group is late for the school bell; the cat then speaks in the ghost's voice and swears revenge for two generations of grudges.
+### h06-05 | Ghost Hunt ep2 (2006) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b4] The monk refuses and tries another exorcism and everyone hears knocking in the building, therefore the debunk is shaken.
+   [climax] A new exorcism attempt is followed by knocking, cracking and the sense of a crowd of presences, so the building seems to answer Naru's theory.
+   [dark] knocking from inside walls
+   [payoff] Knocking and a crowd of presences contradict them at the end.
+### h07-02 | Land of the Lustrous ep2 (2017) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [setup] Master naps through the alarm.
+### h08-02 | Mitsuboshi Colors ep2 (2013) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=gag_button
+   [a3] At a big park they play tag, and the hide-and-seek joke turns into a lost-in-a-big-place moment, so Sat-chan is found only near five o'clock.
+### h08-03 | Mitsuboshi Colors ep3 (2013) S comp=0 msu=none_noted dark=hint climax=other end=cliffhanger
+   [a3] They sell to Pops and shop owners with a hard-sell pitch, but a street-corner game goes wrong (toy guns, sound effects), so the sale stalls with one last bunch.
+   [payoff] The banana sale is the stake that makes the first half a ticking clock.
+### h08-08 | Minami-ke ep2 (2007) S comp=0 msu=none_noted dark=none climax=gag_topper end=new_normal
+   [comedy] an off-screen sound effect
+### h09-01 | Miss Kobayashi's Dragon Maid ep1 (2017) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [b5] Tohru offers a gift of her own tail flesh as a cooking surprise, therefore dragon love is shown as an alarming gesture.
+### h10-06 | Hyouka ep3 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [borrow] Give the client a personal, timed request in the avant so the whole episode has a ticking clock.
+### h10-10 | Usagi Drop ep1 (2011) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [b3] A plan to send Rin to a facility is raised, therefore the clock is on.
+### h11-02 | Beastars ep2 (2019) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=gag_button
+   [b1] Louis keeps rehearsing and hides a bad leg, therefore the stage plot now has a ticking time bomb.
+### h11-07 | Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) ep1 (2017) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=gag_button
+   [mid] After the song Leo learns the head must reach a ceremony by 7 pm, so the clock changes from a monster countdown to a delivery deadline.
+   [borrow] Use a six-hour monster clock for the cold open and a 7 pm clock for the main plot, each as a visible countdown.
+### h11-10 | Blood Lad ep1 (2013) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=gag_button
+   [b2] He learns humans who die in the demon world turn into ghosts and fade, therefore a clock starts.
+   [shift] Fast comic chatter is cut by one sharp death beat, then the comedy resumes at the same speed but with a clock (she is fading).
+   [borrow] Kill the heroine early so the whole series gets a goal and a clock.
+### h11-11 | Blood Lad ep2 (2013) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=other
+   [b1] The treasure hunter Bell takes them to a shop where information is sold, therefore they hear that the portal can be opened only by one person.
+   [b2] Bell asks for a fee of thirty million, therefore the pair must do a job.
+   [b4] Staz wins by a punch and an item swap, therefore Bell tests him.
+   [expo] The rule 'demons fade in the human world' is stated by the girl and then shown by Staz sweating in sunlight; the portal's ownership is explained by Bell while she sells the information.
+   [setup] Bell's portal ability was stolen
+### h12-02 | Ranma 1/2 ep2 (1989) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [b3] Genma the panda knocks out the captain, therefore the winner is the worst possible person and Ranma's honor is empty.
+### h12-03 | Ranma 1/2 ep3 (1989) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=gag_button
+   [borrow] Use a ticking clock (an appointed hour) to give a loose farce a spine.
+### h13-02 | Full Metal Panic? Fumoffu ep2 (2003) S comp=0 msu=none_noted dark=none climax=gag_topper end=quiet_image
+   [a1] A teacher's dry lecture sets class, but the lunch bell triggers a riot for the sale of bread, therefore the injured bakers' strike forces the school to run its own counter.
+   [comedy] run-and-chase set pieces with a clock
+   [borrow] Spend the chase on a clock and a map: the viewer knows the stakes without exposition.
+### h13-11 | School Rumble ep2 (2004) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [borrow] Build a gag on a trapped body and a talker outside the door, so the whole scene is a countdown without a clock.
+### h14-10 | My Neighbor Seki ep1 (2014) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [b3] The chain reaches the grand fireworks finale and she braces for it, therefore the moment of collapse is the whole climax.
+   [climax] The domino chain reaches the grand fireworks finale just as Yokoi, tensed up, expects an explosion.
+   [payoff] The grand fireworks finale is the end of the chain.
+### h15-12 | Nyaruko: Crawling with Love ep3 (2012) S comp=1 msu=none_noted dark=hint climax=gag_topper end=cliffhanger
+   [borrow] End the episode on a ticking clock (a parent arriving in 40 seconds) that was set up from the first episode.
+### r01-01 | Hidamari Sketch ep1 (2007) S comp=0 msu=none_noted dark=none climax=gag_topper end=quiet_image
+   [a2] Yuno remembers the art assignment she forgot over the break, therefore she has a ticking problem for the day.
+   [prot.how_the_want_is_shown] She sits in a corridor during the lunch break drawing and gluing while her friends eat; the clock and her dwindling lunch are the visual pressure.
+   [borrow] Use a one-minute everyday cold open (a TV, a morning knock) so the world is set before any plot and the title can land on calm.
+### r01-02 | Hidamari Sketch ep2 (2007) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=ominous_hint
+   [a3] A rumour grows that the room has a mystery (creaking sounds, singing in the night), therefore the group half-seriously suspects something odd.
+   [b4] They stroll through the stalls, play games and watch small fireworks, therefore the festival fills the screen with calm sensory detail.
+   [climax] At the festival Miyako reacts to a sound the others cannot hear, and the fireworks are seen; the peak is a quiet visual wonder, not a conflict.
+   [dark] creaking floor sounds and a rumour of a haunted room
+   [setup] Miyako alone hears festival music and fireworks
+   [borrow] Build a spooky thread out of sounds only (a creak, a distant whistle) and answer it with something kind to keep the register cosy.
+### r03-02 | Tengen Toppa Gurren Lagann ep2 (2007) S comp=0 msu=leitmotif_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [expo] Three rules are handed over while something else is happening: the Beastmen live inside the Gunmen and leave at sunset (taught during a firefight as the sun goes down), the stars and moon have names (taught by a bookish man poking at the machine), and the quakes are footsteps (taught by a morning stomp the heroes feel while holding coffee). Each one is shown by a person doing a job, never by a recap.
+   [payoff] The quakes are the enemy machines' footsteps, which gives Simon a reason to stay.
+### r03-04 | FLCL ep1 (2000) S comp=0 msu=op_withheld_or_moved dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [climax] The bump on Naota's head erupts into a machine, Haruko appears from nowhere, and she knocks it back with a guitar swung like a bat.
+### r03-05 | FLCL ep2 (2000) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [ending] Sirens approach while Naota and Mamimi stand dazed until someone shouts at them to move; the last words are Naota's voice-over saying he made up his mind then and there to stay with Mamimi and do what he can for her.
+### r03-11 | Gintama ep2 (2006) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [expo] The machine's function is explained by the villains' own gloating as a countdown (ten minutes to reach the target), so the rule is a clock plus a line; the Shinsengumi's role is shown by their breaking in with a shouted name.
+### r04-03 | Chainsaw Man ep3 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [a3] They get a few hours of leave, therefore the plan has a clock (back by five).
+   [mid] Power knocks Denji out and offers him to the Bat Devil as food in exchange for her cat, so the deal turns out to be a trick.
+### r04-12 | Summer Time Rendering ep3 (2022) S comp=1 msu=op_withheld_or_moved dark=threat climax=reveal_or_twist end=ominous_hint
+   [climax] On the beach he finds Ushio watching the fireworks and hears her ask him to find her.
+   [ending] Fireworks over a figure who looks like Ushio; he speaks her name and the episode cuts to the preview.
+### r05-03 | Hakumei and Mikochi ep3 (2018) S comp=0 msu=none_noted dark=none climax=gag_topper end=quiet_image
+   [a1] Hakumei tries to make fireworks, but she blows up the house by accident.
+   [prot.want] Hakumei wants to make fireworks, and later to do a good day's repair work.
+   [prot.how_the_want_is_shown] She builds fireworks and then a windmill repair, with tools in hand.
+   [setup] Hakumei's firework attempt.
+### r05-09 | Jujutsu Kaisen ep3 (2020) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [prot.how_the_want_is_shown] She arrives with a heartbeat of joy, makes a sharp comment about the countryside, and later hammers a curse and risks death for 'living in Tokyo'.

@@ -1,0 +1,193 @@
+PATTERN 'three times|\\btwice\\b|third time|a third|the third|fourth|second time|three attempts|three tries|three failed|rule.of.three|\\bthree\\b.*(fail|attempt|tries|rounds|tests)': 80 cards of 482
+- g01-01 Squid Girl (Shinryaku! Ika Musume) e1 (2010, comp=1, sub) dark=hint shift=gag_undercuts_dark
+     [comedy] squid puns as verbal tic ; small stature against a huge stated goal ; straight-man reply that deflates each threat ; rule-of-three tentacle slapstick ; status reversal from conqueror to waitress
+- g01-03 Squid Girl (Shinryaku! Ika Musume) e3 (2010, comp=1, sub) dark=hint shift=gag_undercuts_dark
+     [borrow] Stage a standard horror situation, then reveal the monster is the lead. | Teach a creature's weakness with a prop that is funny to look at. | Give the lead a want that is met in the wrong way by a third party.
+- g01-04 Azumanga Daioh e1 (2002, comp=0, sub) dark=none shift=none
+     [B1] Sakaki is bitten by a stray cat twice, therefore she gives up on her wish to pet cats.
+- g01-07 Nichijou - My Ordinary Life e1 (2011, comp=0, sub) dark=threat shift=calm_reaction
+     [payoff] She asks if she is lucky or unlucky, answered by a fourth hit.
+- g01-09 Nichijou - My Ordinary Life e3 (2011, comp=0, sub) dark=none shift=none
+     [ending] Yuko loses twenty-three times in a row, so the final image is her exhausted loss; the ending song follows.
+     [payoff] She loses twenty-three times, matching the day number from class.
+- g02-01 K-On! e1 (2009, comp=0, sub) dark=none shift=none
+     [mid] Around 11:30 the girls fear suspension, and Yui, still looking for something to do, hears light music and decides it must be easy, therefore the missing fourth member walks in by a misunderstanding.
+     [B5] Yui says she wants to join and the group is delighted, therefore the fourth member is secured.
+     [payoff] Yui, the unqualified fourth, joins with days to spare.
+- g02-04 Non Non Biyori e1 (2013, comp=0, sub) dark=none shift=none
+     [B5] Hotaru is told that tomorrow they will go to see the cherry blossoms, therefore the third part has a destination.
+- g05-10 Pop Team Epic e1 (2018, comp=0, sub) dark=hint shift=none
+     [ending] A short preview of the fake anime's next episode ends each half; the episode itself closes with the same preview a second time.
+     [setup] An are-you-upset loop asked three times
+     [borrow] Use a straight in-universe show as a decoy and let the real show interrupt it in the first minute. | Repeat a whole block with a changed detail so the viewer notices the change as the joke. | Run a Q-and-A loop three times and break it on the fourth.
+- g05-11 Pop Team Epic e2 (2018, comp=0, sub) dark=hint shift=none
+     [B3] A fortune-telling sketch with a sign gag repeats the same line three times.
+     [comedy] production-side meta humour ; list-rhythm gag in the zoo bit ; a 90-second pop song as an insert ; a repeated line three times ; a pop-up reaction caption
+     [payoff] The line repeats three times with a pop-up card each time
+     [borrow] Break the fourth wall by letting the voice actors stop the scene and talk to the producer. | Use a rhythmic list (cute versus already seen) as a gag with only a few words. | Put a full-length insert song in the middle of a sketch show as a break.
+- g05-12 Pop Team Epic e3 (2018, comp=0, sub) dark=threat shift=calm_reaction
+     [next_hook] A preview of the in-show anime's fourth episode.
+- g06-01 Excel Saga e1 (1999, comp=0, syn) dark=threat shift=calm_reaction
+     [A4] She hits the target a second time, therefore the story is framed as a repeated failed attempt rather than a single mission.
+     [payoff] The plan is tried twice and keeps failing
+- g07-02 KonoSuba: God's Blessing on This Wonderful Wo e2 (2016, comp=0, sub) dark=threat shift=gag_undercuts_dark
+     [next_hook] The knight asks to join with a suspicious quirk, so the party gets a third odd member.
+- g07-04 Grand Blue Dreaming e1 (2018, comp=0, syn) dark=none shift=none
+     [borrow] Open with the hero's 'normal' hope walking into an absurd room, then escalate each location (shop, campus, club) by the same embarrassment. | Let the straight man try to find a serious adult three times and fail each time. | End the episode on a trick that pulls a second character into the trap.
+- g08-01 Cromartie High School e1 (2003, comp=0, sub) dark=none shift=none
+     [payoff] The third is a robot that nobody mentions
+- g08-06 Hozuki's Coolheadedness (Hozuki no Reitetsu) e3 (2014, comp=1, syn) dark=none shift=none
+     [borrow] Introduce a rival, then pay off the grudge as a small, petty origin story told by a third person. | Use an unsettled bet as the engine of an eternal feud. | Let the boss narrate the flashback in the same flat voice.
+- g08-08 The Devil Is a Part-Timer! e2 (2013, comp=1, sub) dark=threat shift=sudden_violence+gag_undercuts_dark
+     [B4] They are hunted by a third party, therefore the old enemies become allies for one night.
+     [borrow] Pay off a cliffhanger by showing the 'threat' doing something humiliatingly small. | Force enemies together with a third-party attack so the emotional change is physical (shared flat). | Let the hero's goal collide with ordinary life instead of a fight.
+     [rule] The rule that magic is scarce here and unknown powers are dangerous is shown when the third party fires and the old enemies flee, not told.
+- g08-10 Kaguya-sama: Love Is War e1 (2019, comp=0, sub) dark=none shift=none
+     [B3] A third student's remark sends the argument off course, therefore the duel is resolved by accident and the letter is a mistake.
+     [B4] The third chapter is a lunch battle: Kaguya sees Shirogane's homemade lunch and wants a bite without asking, therefore her pride and hunger fight.
+- g08-11 Kaguya-sama: Love Is War e2 (2019, comp=0, sub) dark=none shift=none
+     [A4] A third student offers to help, but her help makes the plan worse, therefore the exchange is delayed.
+     [B3] The third student offers advice about love, therefore the confidant's bad advice drives the escalation.
+- g08-12 Kaguya-sama: Love Is War e3 (2019, comp=0, sub) dark=hint shift=music_change
+     [B4] The third chapter shows Kaguya's life: a car, a rule that she cannot go to school alone, therefore a fresh note of loneliness enters.
+- g09-03 Puella Magi Madoka Magica e3 (2011, comp=1, sub) dark=death_or_gore shift=sudden_violence+mask_slip
+     [borrow] Give the character the happiest scene right before the event that destroys her, so the audience's relief becomes the hit. | Kill the safe mentor in the third episode and use the mood of the music-less ending to carry the loss. | Plan the death as an overconfident finishing move with a stated reason, so it feels earned, not rando
+- g11-01 Mob Psycho 100 e1 (2016, comp=1, sub) dark=threat shift=hard_cut_silence+gag_undercuts_dark
+     [payoff] Salt fails twice against real ghosts, so the boy must be called.
+- g11-02 Mob Psycho 100 e2 (2016, comp=1, sub) dark=hint shift=none
+     [climax] The boy answers that he wants to live every day to the fullest and chooses a third option, the Body Improvement Club, over the Telepathy Club.
+- g11-05 Soul Eater e2 (2008, comp=1, sub) dark=threat shift=none
+     [borrow] Recite a rule three times for comedy and then play it straight in the climax. | Make the hero's flaw the thing the plot must break, not an add-on. | Spare the enemy for a reason that costs the hero the reward.
+     [rule] The assassination rules are recited three times as a recurring text bit, so the viewer learns them by rote and the final scene can play them straight.
+- g11-06 Soul Eater e3 (2008, comp=1, sub) dark=threat shift=none
+     [rule] Nothing new: the same quest loop is shown with a twist (two weapons need twice the souls), told by the school head in a cheerful voice; the earlier two episodes already taught the loop.
+- g11-09 Wonder Egg Priority e3 (2021, comp=1, sub) dark=threat shift=mask_slip
+     [climax] In the fight the new girl is hurt and cannot move, and the lead calls her name twice.
+- g12-01 Toilet-Bound Hanako-kun e1 (2020, comp=1, syn) dark=threat shift=dark_undercuts_gag
+     [A1] Yashiro goes to the third-floor girls' toilet to ask the famous ghost for a wish about her crush, therefore she finds that the ghost is a boy.
+- g12-03 Toilet-Bound Hanako-kun e3 (2020, comp=1, syn) dark=threat shift=slow_dread_build+gag_undercuts_dark
+     [A1] To cheer Yashiro up, Aoi tells her the legend of the Misaki Stairs, where the fourth step leads to the world of the dead, therefore the audience gets the rumour as a scary story.
+- g15-05 Yo-kai Watch e2 (2014, comp=1, syn) dark=none shift=none
+     [B3] The third segment is about what Katie hides, so a gag yokai becomes a lever for a small emotional story.
+     [borrow] Reuse one yokai power twice: once as a mishap, once as a tool the hero chooses. | Chain short segments with a crush storyline so a gag creature carries real feeling.
+- g15-11 In/Spectre (Kyokou Suiri) e2 (2020, comp=0, sub) dark=hint shift=gag_undercuts_dark
+     [B4] She adds a third reason, to make the water god angry so it rains, therefore the serpent still finds a hole.
+     [next_hook] The unanswered fourth reason for the body in the swamp, and then the Steel Lady rumor.
+     [payoff] Kotoko uses the rain as the third reason.
+- g15-12 In/Spectre (Kyokou Suiri) e3 (2020, comp=0, sub) dark=threat shift=gag_undercuts_dark
+     [payoff] Her fourth reason in the first minute makes the serpent accept the story.
+- g17-12 Hamtaro e3 (2000, comp=0, syn) dark=hint shift=none
+     [rule] The clubhouse rule (everyone is welcome but noise has a price) is taught by the host's outburst and by the human subplot's mirror (a parent does not listen), so the moral is told twice without a lecture.
+- g18-10 Ojamajo Doremi e1 (1999, comp=0, syn) dark=none shift=none
+     [A1] Doremi, a third grader, finds a strange magic shop, therefore she meets its owner and notices something odd about her.
+- g18-12 Ojamajo Doremi e3 (1999, comp=0, syn) dark=none shift=none
+     [B2] Doremi tries to help with her new friend, therefore the third main girl joins the group by the end.
+     [payoff] She becomes the third friend of the trio.
+     [borrow] Introduce the third lead as a friction (a bad first impression) and turn it into friendship in one episode. | Pin the emotional beat to a dated school event (Parents' Day) so the episode has a deadline. | Keep the magic offstage in a cast-intro episode, so the new character gets the whole spotlight.
+- g19-05 Shugo Chara! e2 (2007, comp=0, sub) dark=hint shift=music_change
+     [B3] A third-grade admirer of the cool Amu loses his dream, therefore a dark egg forms from his heart.
+- g19-06 Shugo Chara! e3 (2007, comp=0, sub) dark=hint shift=mask_slip
+     [A5] The third creature, Su, hatches and rescues the baking.
+     [setup] The third egg stays unhatched while Ikuto lurks.
+     [rule] The rule that the prince has a hidden persona is taught by a forbidden-word warning from a friend; the third creature's cooking skill is established by a short kitchen crisis where Su's 'flaky and fluffy' fix saves the tarts.
+- g19-10 Little Witch Academia (TV) e1 (2017, comp=0, sub) dark=threat shift=none
+     [payoff] This becomes the long-run problem the series builds toward, and the third episode builds a race around it.
+- g22-09 Durarara!! e3 (2010, comp=0, sub) dark=threat shift=sudden_violence
+     [B5] A big sushi mascot or a third man stops the fight, therefore peace returns by an odd means.
+- g23-08 Cowboy Bebop e2 (1998, comp=0, sub) dark=hint shift=gag_undercuts_dark
+     [borrow] Use a 26-second avant that only shows the premise's central image, then cut to the song. | Bookend with a fake TV show that repeats the same address to deliver the world rule twice. | Let the hero lose the bounty but gain a new crew member.
+- g23-12 Samurai Champloo e3 (2004, comp=0, sub) dark=hint shift=dark_undercuts_gag
+     [borrow] Split the leads in the first minute so the third act can pay it off with their reunion. | Use a two-parter: end Part 1 on an interrupted duel. | Keep abuse off-screen and show only its price (a debt).
+- g25-04 My Hero Academia e1 (2016, comp=0, sub) dark=threat shift=none
+     [borrow] Open on the lead being told the thing he wants is impossible; the whole show is the answer. | Repeat one line (give up the dream) three times in different mouths so it lands harder each time. | Close on a question, not an answer.
+- g25-08 Haikyu!! e2 (2014, comp=0, sub) dark=none shift=none
+     [B1] They need a third player and have no team play.
+- g26-06 Dragon Ball e3 (1986, comp=0, sub) dark=threat shift=gag_undercuts_dark
+     [B3] Goku and Bulma leave with a new ball and the cloud, therefore the heroes gain a third star and a fast ride.
+- g26-08 Space Dandy e2 (2014, comp=0, sub) dark=threat shift=dark_undercuts_gag
+     [B3] An old alien at a cart serves them the ramen, therefore the third act becomes a quiet scene.
+- h01-01 Dropkick on My Devil! (Jashin-chan Dropkick) e1 (2018, comp=1, sub) dark=death_or_gore shift=gag_undercuts_dark+calm_reaction
+     [B2] She upgrades to a chainsaw dropkick and is minced instead, with a censor blur and a fake commercial break, therefore the show breaks its own fourth wall to cover gore.
+     [payoff] Yurine answers the plan as if it were speech, twice
+- h02-05 Mawaru Penguindrum e2 (2011, comp=1, sub) dark=hint shift=calm_reaction
+     [A2] The hat persona scolds them for failing and tells them where to find Ringo Oginome (the third car, second door) and that she has the Penguin Drum, so the target is a person with a time and place.
+- h02-12 Revolutionary Girl Utena e3 (1997, comp=0, sub) dark=none shift=none
+     [borrow] Swap the usual ritual for a different one (a ball dance) in the third episode so the format flexes without breaking. | Let the villain's prank fail because the hero drops the costume, so the reversal is also a character statement. | Reward the loyal friend with the last dance, so the climax is a choice of person over role.
+- h03-04 Death Parade e1 (2015, comp=1, sub) dark=death_or_gore shift=calm_reaction+slow_dread_build
+     [borrow] Make a rule-bound game the engine that forces two people to reveal who they are. | Reveal that the characters are already dead in the last third, so the first act is read twice. | Keep the host calm and bright while the content turns, to get horror from tone mismatch.
+- h03-08 Magical Girl Raising Project e2 (2016, comp=1, sub) dark=death_or_gore shift=slow_dread_build
+     [borrow] Open the second episode with the previous tag, so the cliffhanger carries across. | End the episode on a name called twice and cut to the ending song, so the music takes the reaction.
+- h05-05 Dennou Coil e2 (2007, comp=1, sub) dark=threat shift=slow_dread_build
+     [borrow] Re-state the rule just before it is used, in the mouth of a different character, so it is heard twice without a lecture. | Test a safe-place rule by walking from house to house and being turned away, one comic neighbour at a time. | Hold a 90-second wordless stretch near the end so the last clue plays by picture alone.
+- h05-12 Another e3 (2012, comp=1, sub) dark=hint shift=calm_reaction+gag_undercuts_dark
+     [borrow] Tell the legend a second time from an insider with a photo so the rule has a prop. | Follow a horror scene directly with an exam-season talk so the audience sees the cheer as thin. | Use the shop's one object (a doll) as the metaphor for the class.
+- h06-08 Hell Teacher Nube (Jigoku Sensei Nube, 1996) e2 (1996, comp=1, sub) dark=threat shift=dark_undercuts_gag
+     [A1] Pupils report the toilet ghost for the third time this month, therefore the teachers have to react.
+- h06-11 Dusk Maiden of Amnesia (Tasogare Otome x Amne e2 (2012, comp=1, sub) dark=threat shift=gag_undercuts_dark
+     [shift] The case is played as horror with a plain mundane explanation in the third act, and the final tag admits the ghost was a performance.
+- h06-12 Dusk Maiden of Amnesia (Tasogare Otome x Amne e3 (2012, comp=1, sub) dark=death_or_gore shift=mask_slip+slow_dread_build
+     [next_hook] The mystery is unsolved and a fourth mystery follows.
+     [rule] The ghost rule is stated twice by two speakers with opposite attitudes (ghosts are dangerous resentment; ghosts appear as people wish) and the plot is the proof of the second one.
+- h07-07 Sonny Boy e1 (2021, comp=1, sub) dark=threat shift=calm_reaction
+     [B2] A third-year warns a student about the group's plan and a teacher suggests the student come and talk.
+- h08-03 Mitsuboshi Colors e3 (2013, comp=0, sub) dark=hint shift=none
+     [A2] They accept (the reward chant), therefore the leader runs the sale and Sat-chan faces three meals of bananas as the cost of failure.
+- h09-05 Gabriel DropOut e2 (2017, comp=1, sub) dark=none shift=none
+     [comedy] bluffing character caught out ; rule-of-three repeats (menu items repeated on screen) ; dry reaction from the sensible one ; fast overlapping text gags on the ticket machine
+- h09-08 Binbougami ga! e2 (2012, comp=0, sub) dark=hint shift=gag_undercuts_dark
+     [comedy] crude self-introduction for contrast with the school setting ; meta jokes about the format (one-cour show) ; parody of magical girl and action shows ; broken-fourth-wall asides
+- h09-10 Cells at Work! e1 (2018, comp=0, sub) dark=death_or_gore shift=sudden_violence+calm_reaction
+     [setup] the red blood cell gets lost twice early
+- h10-01 Shirobako e1 (2014, comp=0, sub) dark=none shift=none
+     [rule] The studio's rules (cut dates, retakes, who hands a cut to whom) come out as spoken task lists in rapid hallway and phone exchanges, each one ending with a person leaving the frame; Aoi is the newcomer who repeats the rule back to confirm it, so the audience hears it twice without a lecture.
+- h10-08 A Place Further than the Universe e2 (2018, comp=0, sub) dark=hint shift=none
+     [setup] A third friend's appearance
+- h10-09 A Place Further than the Universe e3 (2018, comp=0, sub) dark=hint shift=none
+     [payoff] She becomes the fourth team member
+- h11-02 Beastars e2 (2019, comp=1, sub) dark=threat shift=gag_undercuts_dark
+     [payoff] His injury grows and becomes the problem of the third episode's performance.
+- h12-01 Ranma 1/2 e1 (1989, comp=0, sub) dark=none shift=gag_undercuts_dark
+     [B2] Ranma is doused with cold water and turns into a girl and the panda into a panda, therefore the rule is seen twice more in the flashback and in the room.
+- h12-08 Slayers e2 (1995, comp=0, sub) dark=threat shift=sudden_violence
+     [B4] A third party asks for the item in a polite tone, therefore the threat is now a business offer.
+- h13-03 Full Metal Panic? Fumoffu e3 (2003, comp=0, sub) dark=hint shift=calm_reaction
+     [B1] Three servants who are former soldiers guard the mansion (a cook, a gardener and a third retainer), therefore Sousuke has to fight through them one by one.
+- h14-07 Tanaka-kun Is Always Listless e1 (2016, comp=0, sub) dark=none shift=none
+     [climax] The misread 'love' is replaced by a cavity: the dentist trip and Tanaka's plan to avoid going twice.
+- h15-01 Is This a Zombie? e1 (2011, comp=1, sub) dark=death_or_gore shift=gag_undercuts_dark+calm_reaction
+     [A5] Without powers she cannot go home, therefore she moves into his house and a third girl is now hidden from his school life.
+     [sound] Subtitles show the transformation chant used twice with identical wording (a running audio gag) and an announced attack name repeated for the victim's complaint; a weather-report voice is the first sound of the episode. The ending song enters directly after a one-line gag.
+     [borrow] Put the premise-flip in the first 2 minutes by letting a calm voice-over claim the opposite of what the picture shows. | Run one ritual phrase twice, first failing then succeeding, so the payoff is a repeat of something the audience already knows. | Park a short gag after the ending song so the cast gets a last word about the pr
+- h15-02 Is This a Zombie? e2 (2011, comp=1, sub) dark=death_or_gore shift=dark_undercuts_gag+gag_undercuts_dark
+     [comedy] Intruder sits down at the dinner table without anyone noticing ; A mini self-introduction that is the same line three times ; Tsundere cooking gags ; Master/servant negotiation with absurd demands (maid outfit, bath) ; A mock-serious fight where the hero wins by being unkillable
+     [sound] Subtitles show the vampire ninja's technique name used as the same line three times in a row and again in the duel. The rain moment before the song is flagged by the narrator, then undercut.
+- h15-09 Beelzebub e3 (2011, comp=1, sub) dark=threat shift=gag_undercuts_dark
+     [setup] A third-year boss looms
+- r03-02 Tengen Toppa Gurren Lagann e2 (2007, comp=0, sub) dark=death_or_gore shift=dark_undercuts_gag
+     [next_hook] A next-time reel with one title shouted twice, asking who they think they are.
+- r03-08 One-Punch Man e2 (2015, comp=0, sub) dark=death_or_gore shift=gag_undercuts_dark
+     [B3] Scouts from the House of Evolution notice Saitama and plan to invite him in, therefore the third act is built.
+- r03-10 Gintama e1 (2006, comp=0, sub) dark=hint shift=gag_undercuts_dark
+     [B3] The Shinsengumi's commander and deputy discuss the device, therefore the third group is aware.
+     [comedy] fourth-wall address to the audience ; caption freezes with one-line profiles ; parody of boxing and shonen techniques ; double-act with a straight man who corrects everything ; running gag about a mispronounced name
+- r03-12 Gintama e3 (2006, comp=0, sub) dark=hint shift=gag_undercuts_dark
+     [comedy] Gintoki's diet-breaking parfait ; the straight man's reactions ; cabaret parody ; fourth-wall jokes about the weekly magazine and the author ; a crowd of gags on the ship
+- r04-05 Hell Girl e2 (2005, comp=1, sub) dark=threat shift=wrong_detail_in_cute_frame
+     [rule] Ai repeats the same ritual words, so the audience hears the rule a second time as a formula; the new information is the price after death described as wandering forever.
+- r04-06 Hell Girl e3 (2005, comp=1, sub) dark=death_or_gore shift=slow_dread_build
+     [B1] Ai appears and repeats the thread and price speech, therefore the rule is shown a third time as a ritual.
+- r04-08 The Promised Neverland e2 (2019, comp=1, sub) dark=threat shift=calm_reaction+wrong_detail_in_cute_frame
+     [B5] He believes them easily because he has been thinking the same, therefore he becomes the third planner.
+- r05-01 Hakumei and Mikochi e1 (2018, comp=0, syn) dark=none shift=none
+     [borrow] Hide the reveal inside a small object: the same creature is described twice in two lights, and the audience puts the two together before the characters do. | Use a second short chapter in the same episode to change the guide to the world (quest to tour) so exposition rides on a walk. | Make the recurring ritual food (soup) the t
+- r05-02 Hakumei and Mikochi e2 (2018, comp=0, syn) dark=hint shift=calm_reaction
+     [B2] Chapter three: Hakumei tries to fix the cafe master's old coffee grinder.
+     [borrow] Run one supernatural rule through three short chapters in three moods (joy, fright, loss) so the rule is taught without a lecture. | Turn a rivalry into friendship with one small kind act (a household remedy) rather than a fight. | Let an object's own choice, not a mechanical fault, be the reason a repair fails: a quiet ending w
+- r05-08 Jujutsu Kaisen e2 (2020, comp=0, sub) dark=threat shift=gag_undercuts_dark+calm_reaction
+     [ending] A tag gag: a girl on a train, far in the countryside, says she will soon say goodbye to the village and dreams of being scouted in Tokyo, so the third first-year is introduced as a joke.
+     [next_hook] Episode 3's title card and the promise of the third first-year, the girl on the train.
+     [setup] Gojo mentions the third first-year.
+- r05-09 Jujutsu Kaisen e3 (2020, comp=0, sub) dark=threat shift=gag_undercuts_dark+calm_reaction
+     [avant] A short bridge: it replays the last dorm scene of the last episode, goes to Tokyo, then cuts in parallel to the new girl arriving in the city; the third first-year meets the group through a street prank by Gojo before the title.
+     [borrow] Introduce the new character in a short pre-title scene as a joke staged by an adult, so the audience meets her before the show names her. | Say the world's key rule twice, once as a briefing and once inside the fight when it bites, so the lesson is remembered. | End the story with a warm bicker, then put the cliffhanger (a one-l
+     [rule] Gojo gives the rule in a cheerful voice: curses are born from fear, so they cluster near cemeteries and empty buildings and grow with the crowd. The rule is then said a second time inside the fight, so the audience recalls it at the point it matters; a failed hostage rescue then teaches 'level means cunning, not just power'.

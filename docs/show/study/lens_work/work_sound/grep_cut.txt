@@ -1,0 +1,42 @@
+### g05-10 | Pop Team Epic ep1 (2018) S comp=0 msu=none_noted dark=hint climax=gag_topper end=other
+   [comedy] hard cuts between sketches with no link
+### g05-11 | Pop Team Epic ep2 (2018) S comp=0 msu=insert_song_at_climax dark=hint climax=gag_topper end=other
+   [shift] Hard cut between sketches; the music or an on-screen card marks the change.
+### g08-07 | The Devil Is a Part-Timer! ep1 (2013) S comp=1 msu=op_withheld_or_moved dark=threat climax=reveal_or_twist end=cliffhanger
+   [shift] A hard cut from a heroic war to a plain Tokyo street: the contrast is itself the first joke, then the speech register stays archaic.
+### g09-01 | Puella Magi Madoka Magica ep1 (2011) S comp=1 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=cliffhanger
+   [shift] Fully sunlit domestic comedy for the first half, then a quiet, threatening walk in an empty school corridor, then a hard cut into the maze where the art style itself changes.
+### g09-03 | Puella Magi Madoka Magica ep3 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [dark] a hard cut in mood
+### g10-05 | Dorohedoro ep2 (2020) S comp=1 msu=none_noted dark=death_or_gore climax=gag_topper end=gag_button
+   [shift] Very dark (the bag) next to the light (the shopping trip) with a hard cut and no music cue; the humour comes from how calm everyone is.
+### g15-10 | In/Spectre (Kyokou Suiri) ep1 (2020) S comp=0 msu=op_withheld_or_moved dark=threat climax=reveal_or_twist end=cliffhanger
+   [shift] Cute banter runs up to a line that turns grim (the missing-girl article) and the camera moves to a train announcement before the title card, so the shift is a hard cut with a mundane sound.
+### g17-04 | Digimon Adventure (1999) ep1 (1999) S comp=0 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [a5] Taichi wakes to a creature that knows his name, and a second kid finds his own; the world drops them on an island with a freeze-frame stat card for every creature.
+   [comedy] freeze-frame stat cards with deadpan labels
+### g20-01 | Attack on Titan ep1 (2013) S comp=0 msu=none_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [avant] Narration about humanity as penned-in cattle over a hard cut to soldiers shouting orders at a monster: the show promises the end state of the world before it shows a single quiet moment. The narrator's key line returns at the very end of the episode.
+### g25-04 | My Hero Academia ep1 (2016) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=cliffhanger
+   [prot.how_the_want_is_shown] He fills notebooks with notes on hero fights, runs toward a danger, and holds on to a flying hero.
+### h01-06 | Mieruko-chan ep3 (2021) S comp=1 msu=none_noted dark=threat climax=quiet_gesture end=quiet_image
+   [shift] Pleasant shopping rhythm is broken by a held shot of a thing, and then returns to the same cheerful rhythm.
+### h04-09 | Welcome to the N.H.K. ep3 (2006) S comp=1 msu=none_noted dark=hint climax=gag_topper end=gag_button
+   [shift] Fantasy comedy cut with a flat realistic reaction, then a hard cut to the street.
+### h05-03 | Haibane Renmei ep3 (2002) S comp=1 msu=none_noted dark=hint climax=gag_topper end=quiet_image
+   [shift] A solemn, near-wordless temple sequence is followed immediately by a loud kitchen, so the contrast is made by the jump cut.
+### h05-06 | Dennou Coil ep3 (2007) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [shift] The class bell and the teacher's cheerful introduction cut off the chase, so the shift from danger to comedy is done by a hard cut to school.
+   [borrow] End a chase with a hard cut to a classroom introduction so the stakes drop at once.
+### h10-06 | Hyouka ep3 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [shift] Banter is kept up until the final explanation, then the music drops and the camera holds on faces, so the lightness is withdrawn at the end.
+### h13-03 | Full Metal Panic? Fumoffu ep3 (2003) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=quiet_image
+   [shift] The boy's confession scene runs on a calm voice and a slow beat while the rescue noise happens elsewhere, so the audience flips from laugh to sympathy without a cut to black.
+### h13-10 | School Rumble ep1 (2004) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [expo] On-screen cards give names, ages and a joking job label over a freeze-frame, and Tenma's narration states the rule (a crush chain) as she checks the class list. A bite-sized rule per character appears by card, not by lecture.
+   [borrow] Introduce each character by a freeze-frame card with a joke label, so no scene needs exposition.
+### h15-03 | Is This a Zombie? ep3 (2011) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=gag_button
+   [ending] Right after the dark question, a smash cut to a food-fight over the last pudding: Haruna and Seraphim fight for it.
+   [shift] The episode narrows from loud group comedy to a quiet hospital scene before the reveal, then a hard cut back to the pudding food-fight (smash cut) to avoid heavy mood.
+### h15-05 | Sankarea ep2 (2012) S comp=0 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [borrow] Tell a backstory as a flashback that gets quieter as it goes, then end on a hard cut to the song.

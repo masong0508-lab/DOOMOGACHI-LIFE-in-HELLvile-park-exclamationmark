@@ -1,0 +1,377 @@
+94
+== Dr. Slump & Arale-chan e1 (1981, sub) engine=character_gap+slapstick_or_visual dark=none shift=none first=none payoff=skill_or_rule_used end=gag_button cpart=gag_button
+   C: innocent literalism ; bodily gags ; parody (a hero-show reference) ; catchphrase greeting
+   D: none
+   SHIFT: None
+== Dragon Ball e1 (1986, sub) engine=character_gap+slapstick_or_visual dark=threat shift=gag_undercuts_dark first=middle payoff=object_returns end=gag_button cpart=preview_only
+   C: a child who has never met a girl or a car ; Bulma's temper vs Goku's honesty ; a toilet gag as a rescue lead-in ; Goku's strength shrugging off a car hit
+   D: a giant flying beast ready to eat Bulma
+   SHIFT: Slapstick sets a naive tone, so the monster's grab reads as an adventure cliff, not terror.
+== Ranma 1/2 e1 (1989, sub) engine=slapstick_or_visual+absurd_logic_played_straight dark=none shift=gag_undercuts_dark first=none payoff=skill_or_rule_used+line_returns end=gag_button cpart=none
+   C: identity confusion ; character gender-swap slapstick ; father-as-panda sign-board gags ; rapid insult duets
+   D: the flashback guide describes cursed pools with deadpan tragedy
+   SHIFT: The curse is told with a tragic tone that is undercut by a visual gag in the next shot.
+== YuYu Hakusho e1 (1992, sub) engine=straight_man_and_fool+slapstick_or_visual dark=death_or_gore shift=dark_undercuts_gag first=cold_open payoff=line_returns+promise_kept_or_broken end=vow_or_setting_out cpart=none
+   C: he is a ghost nobody can hear ; mocking the guide ; his friends fight at his wake
+   D: his own wake seen from outside ; the child's mother's grief
+   SHIFT: He is crude and jokey until the wake, where the camera shows how he is loved; then he stops joking.
+== Sailor Moon (1992) e1 (1992, sub) engine=running_gag_callback+slapstick_or_visual dark=threat shift=wrong_detail_in_cute_frame+mask_slip first=first_third payoff=running_gag_tops+object_returns end=new_normal cpart=none
+   C: Usagi's crying as a running gag and as a weapon ; a classroom of exaggerated scolding ; a mother who is carried away by a sale ; pranks and slapstick (a band-aid on the cat, a thrown test) ; a heroine who loudly refuses her calling
+   D: a monster in a parent's body ; cursed jewelry that drains energy from its wearers ; hypnotized crowd attacking the heroine ; a darker dark-kingdom court scene between the cheerful ones
+   SHIFT: The villains' scenes are cut in as short, dark, orchestral interludes between the bright school scenes; the horror stays inside a fully bright slice-of-life setting (a shop, a sale), and the break comes when a friendly face (Naru's mother) turns out to be the monster.
+== Magical Circle Guru Guru (1994) e1 (1994, sub) engine=parody_or_meta+straight_man_and_fool dark=threat shift=gag_undercuts_dark first=middle payoff=skill_or_rule_used+object_returns end=vow_or_setting_out cpart=gag_button
+   C: RPG parody: status captions announced by a narrator (hero is poisoned, confused) ; parents who train the hero like a school subject ; spell failures with a drawing-mistake explanation ; straight-faced deadpan advice from adults who are irresponsible
+   D: the witch's house as a 'monster house' ; failed magic that summons horrible creatures
+   SHIFT: No real shift: the fear is a cartoon set-up for a joke (a monster is a girl, the horror is a bad drawing), so the dark beat is resolved in the same scene.
+== Slayers e1 (1995, sub) engine=escalation_rule_of_three+slapstick_or_visual dark=threat shift=gag_undercuts_dark first=first_third payoff=promise_kept_or_broken end=gag_button cpart=other
+   C: greed gags ; size mocking (her chest) ; super-deformed reactions ; overkill
+   D: bandits are killed with a big spell ; a black dragon in the rumour
+   SHIFT: The danger is built in rumour and then deflated into a pet-sized problem.
+== Pokemon (1997 original series) e1 (1997, sub) engine=slapstick_or_visual dark=threat shift=dark_undercuts_gag first=middle payoff=object_returns+promise_kept_or_broken end=vow_or_setting_out cpart=none
+   C: hero in pajamas ; partner that shocks him ; rival who gloats and is outpaced ; mother's practical gifts
+   D: a flock attack on a child ; partner badly hurt ; the partner collapsing
+   SHIFT: Funny setup scenes in the lab give way to a flat wilderness chase; the shift happens when the partner takes the hit and the jokes stop.
+== Revolutionary Girl Utena e1 (1997, sub) engine=character_gap+absurd_logic_played_straight dark=threat shift=music_change+wrong_detail_in_cute_frame first=first_third payoff=object_returns+line_returns end=ominous_hint cpart=preview_only
+   C: Wakaba's sidekick banter and Chu-Chu the monkey ; a vain student council and Nanami's tantrums ; absurd stock rules (the dueling forest, the Bride)
+   D: the duel arena as a dreamlike ritual with an impossible castle in the sky ; a girl who is a possession called the Rose Bride ; the swordplay of a prince who draws a sword from a girl's chest
+   SHIFT: A school-life comedy beat leads straight into a dialogue-free ritual (the stock arena ascent), so the tone shifts by changing the form (talk to ritual) rather than by changing the mood.
+== Cardcaptor Sakura e1 (1998, sub) engine=character_gap+slapstick_or_visual dark=hint shift=slow_dread_build+gag_undercuts_dark first=first_third payoff=object_returns+skill_or_rule_used end=gag_button cpart=gag_button
+   C: sibling teasing ; Tomoyo's camcorder obsession ; Kero as a sulky stuffed animal who eats snacks ; Sakura running in pajamas
+   D: noise in an empty house at night ; a voice from a dream ; the 'catastrophe' line
+   SHIFT: The scare is built from quiet silence (a 45 s stretch with few lines in the library) and releases into a gag when the mystery voice turns out to be a snoring toy.
+== Cowboy Bebop e1 (1998, sub) engine=deadpan_understatement+running_gag_callback dark=death_or_gore shift=gag_undercuts_dark first=first_third payoff=visual_echo+object_returns end=quiet_image cpart=none
+   C: a meat-less meal repeated at the end ; tollbooth and bureaucratic gags ; Spike's laid-back put-downs
+   D: a drug that turns a man into a killer ; a girlfriend who must shoot her lover ; the quiet after the explosion
+   SHIFT: Dry food gags open and close the episode, so the middle's tragedy is framed by a joke the viewer notices only at the end.
+== Trigun e1 (1998, sub) engine=character_gap+slapstick_or_visual dark=threat shift=gag_undercuts_dark+mask_slip first=first_third payoff=line_returns+promise_kept_or_broken end=other cpart=none
+   C: slapstick ; donut gag ; wrong-man misidentification ; insurance jokes
+   D: a town in panic ; the weight of the 60-billion bounty
+   SHIFT: A goofy scene is cut by an exact, cold action beat and then back to the gag.
+== Excel Saga e1 (1999, syn) engine=absurd_logic_played_straight+escalation_rule_of_three dark=threat shift=calm_reaction first=first_third payoff=promise_kept_or_broken end=gag_button cpart=none
+   C: extreme overconfidence against tiny means ; interruptions by a cosmic voice ; genre and format parody ; food-and-poverty gags
+   D: a murder order treated as a routine errand
+   SHIFT: Violence is played as a chore, so the dark premise never leaves the comic register (reading of the synopsis, not stated in it).
+== Digimon Adventure (1999) e1 (1999, sub) engine=deadpan_understatement+character_gap dark=threat shift=sudden_violence first=first_third payoff=object_returns end=vow_or_setting_out cpart=preview_only
+   C: partners who talk like eager pets ; a kid with a laptop who analyzes everything ; freeze-frame stat cards with deadpan labels
+   D: a giant insect with blades that tears through trees ; a partner left hurt and limp ; kids alone with no adults
+   SHIFT: Funny partner banter fills the quiet beats, then the insect's entrance (a shadow, a roar) cuts the mood hard; a hurt partner makes the later song feel earned.
+== Ojamajo Doremi e1 (1999, syn) engine=slapstick_or_visual+absurd_logic_played_straight dark=none shift=none first=none payoff=promise_kept_or_broken end=other cpart=none
+   C: a witch turned into a frog by an accusation ; a clumsy child with a big task
+   D: 
+   SHIFT: None
+== One Piece e1 (1999, sub) engine=slapstick_or_visual+running_gag_callback dark=threat shift=gag_undercuts_dark first=first_third payoff=line_returns+skill_or_rule_used end=vow_or_setting_out cpart=none
+   C: hero hungry and carefree while others panic ; the vain captain forcing flattery ; a repeated no-reason hit as a catchphrase ; rubber body stretch gags
+   D: Koby kept as a slave for a long time ; a ship raid and threats of drowning
+   SHIFT: Fear is built with Alvida's mace and her crew's trembling, then Luffy's calm eating in the hold punctures it, so each shift to danger is cut by a laugh.
+== Hamtaro e1 (2000, syn) engine=character_gap+slapstick_or_visual dark=none shift=none first=none payoff=object_returns end=quiet_image cpart=none
+   C: loud off-key song from a proud host ; tiny animals' big problems ; the hero solving a human-sized problem with a small trick
+   D: 
+   SHIFT: None
+== FLCL e1 (2000, sub) engine=slapstick_or_visual+deadpan_understatement dark=death_or_gore shift=gag_undercuts_dark+calm_reaction first=first_third payoff=visual_echo+line_returns end=quiet_image cpart=none
+   C: slapstick injuries that do not heal on time ; deadpan voice-over contradicted by the image ; pun-heavy fake medical terms ; rapid kid banter overlapping dialogue (about 18 lines a minute)
+   D: a child panicking that he has killed a boy ; a body part that grows and swells without explanation ; an object erupting out of a head
+   SHIFT: The voice-over states a calm fact (nothing amazing ever happens) and the image or the next line immediately smashes it; the same device is used to cut from comedy to dread.
+== Galaxy Angel e1 (2001, sub) engine=slapstick_or_visual+deadpan_understatement dark=threat shift=gag_undercuts_dark first=middle payoff=skill_or_rule_used+line_returns end=new_normal cpart=preview_only
+   C: a list of ever-lowlier jobs as complaint gag ; a pile of look-alike cats as visual gag ; plain reply to a tragic line ; a lucky character who survives with no skill ; an overserious title menu with a food name
+   D: hit men and a dead cat-owner offstage, played light ; a bomb that fails by luck, so nothing is shown as harm
+   SHIFT: Danger is always deflated by a lucky accident one beat later, so the tone never leaves comedy.
+== Azumanga Daioh e1 (2002, sub) engine=deadpan_understatement+character_gap dark=none shift=none first=none payoff=promise_kept_or_broken end=gag_button cpart=preview_only
+   C: deadpan reaction beats ; mismatched trait versus label (a teacher who acts like a kid) ; wordplay on names and nicknames ; repeated misreadings of Sakaki
+   D: none beyond a bitten hand and mild cruelty
+   SHIFT: None
+== Cromartie High School e1 (2003, sub) engine=straight_man_and_fool+deadpan_understatement dark=none shift=none first=none payoff=running_gag_tops+line_returns end=gag_button cpart=preview_only
+   C: deadpan straight man ; escalating parade of one-gag characters ; mock 'lessons' with numbered headings ; voice-over that contradicts the image ; the one running un-remarked absurdity (the robot) that everyone ignores
+   D: none: violence is only threatened and played flat
+   SHIFT: No real dark shift; the comedy relies on keeping the same flat tone while the facts get stranger.
+== Full Metal Panic? Fumoffu e1 (2003, sub) engine=straight_man_and_fool+absurd_logic_played_straight dark=threat shift=calm_reaction+gag_undercuts_dark first=first_third payoff=line_returns+object_returns end=gag_button cpart=preview_only
+   C: deadpan literal reading of a mundane event as war ; a straight-faced authority figure who endorses the absurd act ; a mistranslated letter read aloud in a villain voice ; exact damage counts as a punchline ; a catchphrase-style reaction from Chidori as the audience stand-in
+   D: the hostage story is played with real threat ; recited family details land as quiet menace ; a child used as a counter-hostage (the show keeps it comic, not violent)
+   SHIFT: Chidori's shocked face is the pivot: the comedy gets its laugh, then her reaction turns the next beat serious before the show returns to a light closing line.
+== Bobobo-bo Bo-bobo e1 (2003, sub) engine=parody_or_meta+absurd_logic_played_straight dark=hint shift=gag_undercuts_dark first=cold_open payoff=running_gag_tops+line_returns end=gag_button cpart=sting_or_reveal
+   C: non-sequitur lines and visual gags every few seconds ; a running ban gag on the pickle ; mock-tragic stories in a theatre frame that close on a title card ; technique names that escalate in one fight ; translator notes on screen ; a sob line that is cancelled one line later ; enemies with domestic lives (a mother calling them to
+   D: hair loss as a threat to civilians, presented as comedy ; the empire's soldiers are menacing for a few seconds, then absurd
+   SHIFT: Every fake sad story is cancelled afterwards by a confession that it was a lie, so sincerity is used as a set-up and then broken.
+== Bleach e1 (2004, sub) engine=slapstick_or_visual+straight_man_and_fool dark=threat shift=slow_dread_build first=first_third payoff=promise_kept_or_broken+object_returns end=vow_or_setting_out cpart=preview_only
+   C: noisy family dinner ; the father's physical attacks ; plush mascot in the preview
+   D: the hollow's cries only he can hear ; a ghost hit by a car
+   SHIFT: A funny family dinner is followed by a quiet night scene and a crash; the comedy stops when the monster is heard.
+== Samurai Champloo e1 (2004, sub) engine=straight_man_and_fool+slapstick_or_visual dark=death_or_gore shift=sudden_violence+music_change first=first_third payoff=promise_kept_or_broken end=new_normal cpart=none
+   C: Mugen trades a kill for food ; Fuu's shrill commands ; the coin toss
+   D: an execution announcement ; a peasant killed
+   SHIFT: Quick tonal swerves in a single fight scene, with hip-hop cues and sudden still frames.
+== School Rumble e1 (2004, sub) engine=slapstick_or_visual+awkwardness dark=none shift=none first=none payoff=object_returns+promise_kept_or_broken end=gag_button cpart=preview_only
+   C: a thought-balloon list of numbered wishes ; cards that name a character with a joking label ; a letter that becomes a scroll ; a love triangle with a missing sign ; a chase as the final gag ; narration that states a sweet thing and then a deflation
+   D: a delinquent's violence is only implied and always deflated
+   SHIFT: Sweet monologue to pratfall: a line of sincere longing is followed by a physical or comic collapse within a few seconds.
+== Strawberry Marshmallow e1 (2005, sub) engine=slapstick_or_visual+deadpan_understatement dark=none shift=none first=none payoff=running_gag_tops+line_returns end=gag_button cpart=preview_only
+   C: narrator voice over the action ; the older sister's flat insults ; slapstick punishments (fan hits) ; dead-air reaction shots
+   D: 
+   SHIFT: None
+== Aria the Animation e1 (2005, sub) engine=deadpan_understatement+running_gag_callback dark=none shift=none first=none payoff=line_returns end=quiet_image cpart=none
+   C: Akari's sincerity and her tendency to row backwards ; a customer who only wants a famous name ; the company's cat president ; embarrassing-lines jokes
+   D: 
+   SHIFT: None
+== Death Note e1 (2006, sub) engine=character_gap dark=death_or_gore shift=calm_reaction first=first_third payoff=skill_or_rule_used+line_returns end=ominous_hint cpart=none
+   C: Ryuk eating apples and bragging about it ; Light's overreaction to an ordinary classroom
+   D: a notebook that kills from a distance ; a TV broadcast result that proves it ; a shinigami with a smile in the corner of the room ; Light's calm voice-over while he kills
+   SHIFT: Very still, deadpan staging with a cheerful monster; horror comes by Ryuk's casual manner and Light's calm.
+== Ouran High School Host Club e1 (2006, sub) engine=character_gap+straight_man_and_fool dark=none shift=gag_undercuts_dark first=none payoff=object_returns+running_gag_tops end=new_normal cpart=preview_only
+   C: class-gap jokes (commoner versus rich) ; Tamaki's theatrical over-reaction ; fantasy inserts and sparkle ; the straight man's flat answers ; price-tag counting
+   D: 
+   SHIFT: Sincere beat (a pond, a lost bag) is inserted into the gag stream and then resolved at once by a joke.
+== Gintama e1 (2006, sub) engine=straight_man_and_fool+parody_or_meta dark=hint shift=gag_undercuts_dark first=middle payoff=object_returns+promise_kept_or_broken end=cliffhanger cpart=none
+   C: fourth-wall address to the audience ; caption freezes with one-line profiles ; parody of boxing and shonen techniques ; double-act with a straight man who corrects everything ; running gag about a mispronounced name
+   D: a father who lost his family and house ; a loan shark's contract ; a device built by aliens to destroy houses
+   SHIFT: A long run of loud gags is interrupted by a single client story told plainly with no jokes, then a sharp gag undercuts it so the sadness is stated but not lingered on.
+== Lucky Star e1 (2007, sub) engine=straight_man_and_fool+parody_or_meta dark=none shift=none first=none payoff=line_returns end=quiet_image cpart=preview_only
+   C: associative topic chain ; Konata's otaku reference ; Kagami as the straight-man with a tsundere rebuke ; meta Lucky Channel segment ; cut to a karaoke tag
+   D: none
+   SHIFT: None
+== Shugo Chara! e1 (2007, sub) engine=character_gap+awkwardness dark=hint shift=music_change first=middle payoff=object_returns+line_returns end=other cpart=gag_button
+   C: the gap between her cool image and her panic ; public humiliation gag (the confession) ; a crowd gasping over rumors ; a cat-eared thief with a smirk
+   D: a thief taking something precious ; a girl nearly falling from a height
+   SHIFT: A sudden change of tone is made by a music cue and a close-up of the creature's face; the peril is always softened by a rescuer's arrival, so the show never leaves cute.
+== Baccano! e1 (2007, sub) engine=straight_man_and_fool+parody_or_meta dark=death_or_gore shift=sudden_violence first=first_third payoff=promise_kept_or_broken+visual_echo end=other cpart=preview_only
+   C: dumb-duo narrator gags ; immortality as a slapstick rule ; a preview in the voice of two idiots ; title that makes fun of the ensemble
+   D: mass shootings ; blood on the tracks ; a killer confessing love as a threat
+   SHIFT: A jumpy, jazz-driven montage cuts from a gag to a corpse with no pause, so the shock lands as a joke first.
+== Minami-ke e1 (2007, sub) engine=straight_man_and_fool+escalation_rule_of_three dark=none shift=none first=none payoff=object_returns+line_returns end=gag_button cpart=gag_button
+   C: Chiaki's flat insult ; a misreading that grows ; TV-parody inserts ; exaggerated reaction faces
+   D: 
+   SHIFT: None
+== Hidamari Sketch e1 (2007, sub) engine=running_gag_callback+deadpan_understatement dark=none shift=none first=none payoff=object_returns+running_gag_tops end=quiet_image cpart=preview_only
+   C: small-stakes deadline played as high drama ; one running habit per character (Miyako's cat-like heater hugging, Hiro's diet guilt) ; teacher who is quietly absurd ; deadpan voiceless reaction shots
+   D: 
+   SHIFT: None
+== Tengen Toppa Gurren Lagann e1 (2007, sub) engine=straight_man_and_fool+deadpan_understatement dark=threat shift=gag_undercuts_dark first=first_third payoff=object_returns+promise_kept_or_broken end=cliffhanger cpart=none
+   C: Kamina's absurd self-introductions and self-naming ; a hypocrite authority figure who runs the moment the threat is real ; deadpan Simon undercutting shouted speeches ; overconfident dialogue answered by a flat line from a bystander
+   D: Simon's parents died in a cave-in and the fear is stated plainly ; the dead father jeered at as a liar ; a ceiling that could crush everyone
+   SHIFT: The sad line about the cave-in comes in a quiet one-on-one beat right after a loud argument and is immediately followed by a lights-out gag, so the grief is acknowledged but not sat in.
+== K-On! e1 (2009, sub) engine=wordplay+straight_man_and_fool dark=none shift=none first=none payoff=promise_kept_or_broken end=new_normal cpart=none
+   C: misunderstanding of a word as the plot engine ; deadpan reaction lines from Mio ; tea-and-snack bribery ; an obviously false flashback called out on screen ; slow-burn character gags (harmonica, forgetfulness)
+   D: 
+   SHIFT: None
+== Fullmetal Alchemist: Brotherhood e1 (2009, sub) engine=straight_man_and_fool+running_gag_callback dark=death_or_gore shift=sudden_violence+dark_undercuts_gag first=middle payoff=running_gag_tops+object_returns end=ominous_hint cpart=preview_only
+   C: height insult running gag ; Armstrong's shirt ; Hughes's family-photo bragging ; Al's gentle correction
+   D: empty armour reveal ; a soldier from Ishval's war as villain ; the Fuhrer's casual kill ; Lust and Gluttony call at the end
+   SHIFT: Slapstick fight, then a stillness at the empty-armour reveal, then a cold, flat murder by the leader, then a phone call: the shift is carried by sudden quiet and by who speaks.
+== The Tatami Galaxy e1 (2010, sub) engine=absurd_logic_played_straight+slapstick_or_visual dark=hint shift=gag_undercuts_dark first=first_third payoff=promise_kept_or_broken+visual_echo end=vow_or_setting_out cpart=none
+   C: machine-gun first-person monologue over fast cuts ; signs and on-screen text gags ; grand language for small humiliations ; friend who is obviously a trickster
+   D: Ozu's bat-like grin ; bleak voice that blames fate ; bullying shown as a joke but left uncomfortable
+   SHIFT: Keeps the same mock-epic voice while the content turns cruel, so the cruelty lands as a punchline first and a wound second.
+== Durarara!! e1 (2010, sub) engine=straight_man_and_fool+slapstick_or_visual dark=threat shift=slow_dread_build first=middle payoff=promise_kept_or_broken+visual_echo end=quiet_image cpart=preview_only
+   C: tour guide patter ; phone chat windows on screen ; street gags (a sushi mascot) ; guide who over-explains
+   D: a rider with no head ; a violent man who throws signs ; gang warnings
+   SHIFT: The tour keeps its jokey rhythm while the content turns to danger, and a rider's sound-free approach is the only cue for dread.
+== Nichijou - My Ordinary Life e1 (2011, sub) engine=absurd_logic_played_straight+slapstick_or_visual dark=threat shift=calm_reaction first=cold_open payoff=running_gag_tops end=gag_button cpart=preview_only
+   C: slow-motion chain reaction ; contrast of high-budget animation and a trivial event ; deadpan straight-man (Mio) narrating ; abrupt non-sequiturs ; running gags across segments
+   D: explosions and falling objects played as normal ; Nano's dismemberment treated as a minor inconvenience
+   SHIFT: Violence or spectacle is shot as if it were serious drama, then cut to a flat reaction line.
+== Blue Exorcist e1 (2011, sub) engine=straight_man_and_fool+slapstick_or_visual dark=threat shift=wrong_detail_in_cute_frame first=cold_open payoff=line_returns+object_returns end=cliffhanger cpart=preview_only
+   C: Rin cannot tie a tie ; tiny shop-boss tantrums ; comic family bickering with a nagging twin ; a cooking win in the middle of a failing day
+   D: cold open of burning priests ; demon bugs crawling in the background ; blue flames bursting from a child ; a demon wearing a human body
+   SHIFT: Spends 20 minutes on warm family and job comedy, then lets the dark intrude through a small, ordinary object (a stolen scarf, a bully's remark) so the shift is a surprise instead of a switch.
+== Steins;Gate e1 (2011, sub) engine=character_gap+running_gag_callback dark=death_or_gore shift=music_change first=cold_open payoff=object_returns+line_returns end=cliffhanger cpart=none
+   C: chuunibyou monologues to a dead phone ; codenames and ranked lab members ; a running Dr Pepper gag ; delusion confirmed by nothing
+   D: a stabbing discovered by sound and then by a pool of blood ; an entire street empty of people
+   SHIFT: The avant is the dark part, then the opening song resets mood; once the comedy runs the dead girl is never mentioned, so the viewer carries the dread by themselves.
+== Hunter x Hunter (2011) e1 (2011, sub) engine=character_gap+straight_man_and_fool dark=threat shift=none first=middle payoff=promise_kept_or_broken end=new_normal cpart=preview_only
+   C: a boy's innocence ; quarrelling adults
+   D: an adult's revenge story told flatly
+   SHIFT: Gentle opening and a sudden storm.
+== YuruYuri e1 (2011, sub) engine=running_gag_callback+slapstick_or_visual dark=none shift=none first=none payoff=line_returns+running_gag_tops end=gag_button cpart=gag_button
+   C: Akari being ignored ; Kyoko's doujin fantasy ; exaggerated panic faces ; narrator preview
+   D: 
+   SHIFT: None
+== Usagi Drop e1 (2011, sub) engine=awkwardness+character_gap dark=hint shift=dark_undercuts_gag first=cold_open payoff=object_returns+visual_echo end=new_normal cpart=epilogue
+   C: relatives' petty money talk ; Rin's blunt child remarks ; Daikichi's awkward replies
+   D: a funeral and a cremation ; a child discussed as a burden in front of her
+   SHIFT: Dry family comedy continues up to the child's question about death, then is dropped for silence; the adults' shouting follows as the contrast.
+== Polar Bear Cafe (Shirokuma Cafe) e1 (2012, sub) engine=wordplay+straight_man_and_fool dark=none shift=none first=none payoff=running_gag_tops+line_returns end=gag_button cpart=gag_button
+   C: repeated pun chain from Polar Bear ; straight-man question then absurd honest answer ; parade of unfit applicants with one-line gags ; fake trailer joke
+   D: 
+   SHIFT: No dark shift; the mother's threat to 'suck him up' (a vacuum gag) is the only menace and it is used as a running cute-scary beat.
+== Daily Lives of High School Boys (Danshi Kouko e1 (2012, sub) engine=parody_or_meta+straight_man_and_fool dark=none shift=none first=none payoff=running_gag_tops end=gag_button cpart=none
+   C: roleplay of tropes then collapse ; narrator or inner-monologue commentary ; sketch format with no continuity ; lies that cannot be retracted
+   D: scary-story contest in which the horror is a joke
+   SHIFT: Each sketch cuts at the punchline; mood shifts by cutting to a new location and a new gag.
+== Kamisama Kiss e1 (2012, sub) engine=deadpan_understatement+straight_man_and_fool dark=threat shift=gag_undercuts_dark first=first_third payoff=promise_kept_or_broken+visual_echo end=new_normal cpart=preview_only
+   C: narrator promises a comedy while describing a tragedy ; proud servants who over-bow and insult her ; a fox who is a drunk when found ; a cute spirit gets chewed
+   D: demon world described as total darkness ; hags and demons who want to eat her
+   SHIFT: Dark premise is announced as a joke by the narrator up front, then the chase turns it into real danger with comic servants at her side.
+== Binbougami ga! e1 (2012, sub) engine=straight_man_and_fool+parody_or_meta dark=threat shift=dark_undercuts_gag first=middle payoff=object_returns+line_returns end=new_normal cpart=gag_button
+   C: sharp insult-heavy dialogue ; manga-style references and parody of shonen fights ; visual gags with a teddy bear and gadgets ; a host voice at the end
+   D: a premonition of ruin and homelessness ; a family member in danger in a hospital
+   SHIFT: A comic chase is cut to a genuine hospital emergency; the tone drops quickly and then is played straight for a short while before returning to insults.
+== Hyouka e1 (2012, sub) engine=deadpan_understatement+straight_man_and_fool dark=hint shift=none first=middle payoff=skill_or_rule_used+object_returns end=new_normal cpart=preview_only
+   C: Satoshi's teasing ; Oreki's deadpan economy ; Chitanda's curiosity ('I'm curious') used as a lever
+   D: a ghost story told as a school rumor ; a dead student in the rumor
+   SHIFT: Light banter is cut to a quiet pause at the moment a clue lands, with the camera dwelling on an object, then back to banter.
+== Sankarea e1 (2012, sub) engine=absurd_logic_played_straight+parody_or_meta dark=death_or_gore shift=gag_undercuts_dark+dark_undercuts_gag first=first_third payoff=line_returns+promise_kept_or_broken end=cliffhanger cpart=gag_button
+   C: Fetish told as a sincere hobby ; Sibling teasing ; Friend group banter about girls ; A narrator who undercuts his own sadness ; A meta preview that talks to the writer
+   D: A pet's death, shown quietly ; The resurrection potion made from poison plants ; A father who photographs his daughter, hinted as controlling ; A last scene with a possible resurrection
+   SHIFT: A long comic first act builds the hero's voice, then a real loss (the cat) is played straight, and the potion plot is allowed to be both silly and sincere; the heroine's darkness is shown by quiet, not by a joke.
+== Non Non Biyori e1 (2013, sub) engine=deadpan_understatement+character_gap dark=none shift=none first=none payoff=line_returns end=gag_button cpart=none
+   C: deadpan understatement ; kid logic arguments ; a running contrast between Hotaru's city reflexes and locals' calm ; the one-room school staging
+   D: 
+   SHIFT: Dense banter scenes alternate with long wordless scenery shots (the 145 s opening and a 107 s sequence in Part C), so the show breathes between jokes.
+== Attack on Titan e1 (2013, sub) engine=none dark=death_or_gore shift=sudden_violence first=cold_open payoff=line_returns end=quiet_image cpart=preview_only
+   C: guards' laziness gags ; kid bickering between the trio ; Armin's bookishness
+   D: the returning Scouts' grief ; scale reveal of the Colossal Titan ; a child watching a parent die ; a calm scene broken without warning
+   SHIFT: Long ordinary stretches of town life make the abrupt break worse; the text shows a quiet 43 s stretch and slow talk right before the impact.
+== The Eccentric Family (Uchouten Kazoku) e1 (2013, sub) engine=deadpan_understatement+character_gap dark=hint shift=calm_reaction first=middle payoff=visual_echo+line_returns end=quiet_image cpart=preview_only
+   C: narrator's mock-grand voice ; transformation gags ; old-man tantrums ; family teasing
+   D: the yearly tanuki stew ; a lonely old power failing ; Benten's casual cruelty
+   SHIFT: A cheery line states the horror as routine (a stew at year's end) in the same breath as a joke, so the audience laughs and then feels the edge.
+== Kill la Kill e1 (2013, sub) engine=deadpan_understatement+absurd_logic_played_straight dark=death_or_gore shift=calm_reaction first=first_third payoff=visual_echo+object_returns end=vow_or_setting_out cpart=preview_only
+   C: Mako as a cheerful, oblivious sidekick who treats danger as normal ; shouted exaggerated line delivery ; a caste system played as school-club bureaucracy ; a teacher who deadpans over chaos
+   D: a living uniform that pierces and drinks the hero's blood ; a casual public execution threat against a student ; a dead father as the driving wound
+   SHIFT: The violence and pain are played at full volume with the same bombastic voice as the jokes; the tone does not dip for the dark beat, it escalates the energy.
+== Mitsuboshi Colors e1 (2013, sub) engine=wordplay+deadpan_understatement dark=none shift=none first=none payoff=object_returns+running_gag_tops end=gag_button cpart=gag_button
+   C: kid logic taken at face value (a safe code solved by puns on a word) ; running word-play chains ; deadpan reaction from the quiet kid ; adult authority outwitted by a kid mistake
+   D: 
+   SHIFT: None
+== Blood Lad e1 (2013, sub) engine=character_gap+parody_or_meta dark=death_or_gore shift=sudden_violence+dark_undercuts_gag first=middle payoff=skill_or_rule_used+promise_kept_or_broken end=gag_button cpart=epilogue
+   C: the otaku boss versus the dark vampire image ; rapid minion chatter ; meta jokes about games and manga ; size and costume gags
+   D: a girl killed by a plant ; a ghost fading away ; territory fights
+   SHIFT: Fast comic chatter is cut by one sharp death beat, then the comedy resumes at the same speed but with a clock (she is fading).
+== Tamako Market e1 (2013, sub) engine=character_gap+slapstick_or_visual dark=hint shift=gag_undercuts_dark first=middle payoff=promise_kept_or_broken+object_returns end=new_normal cpart=other
+   C: a stuffy aristocratic bird who misreads sneezes as courtship ; rival shop owners shouting over a sign ; crowd rescues ; food-based deadpan
+   D: an offhand mention of the mother's death, kept brief
+   SHIFT: A gag is interrupted by a single quiet line (the lost mother's song) and then bounced back to slapstick by the bird, so the sad beat is never allowed to sit.
+== Noragami e1 (2014, sub) engine=character_gap+running_gag_callback dark=threat shift=hard_cut_silence first=cold_open payoff=running_gag_tops+object_returns end=other cpart=gag_button
+   C: a god with a five-yen business ; a sweaty-handed weapon complaining ; running gags on his chant ; cat chase
+   D: a girl crying in a sickroom (a phantom's voice) ; a swarm of small monsters ; a frog creature hunting a tail
+   SHIFT: Cuts from a comic chase to the girl's quiet, frightened hospital moment with the same camera and music dropped to silence.
+== Haikyu!! e1 (2014, sub) engine=slapstick_or_visual+character_gap dark=none shift=none first=none payoff=promise_kept_or_broken+visual_echo end=cliffhanger cpart=preview_only
+   C: chibi faces ; overreaction ; a tall rival's stare
+   D: 
+   SHIFT: Humour sits next to sincere sports talk; the music rises on the climactic leap.
+== Space Dandy e1 (2014, sub) engine=parody_or_meta+character_gap dark=death_or_gore shift=gag_undercuts_dark+calm_reaction first=last_third payoff=object_returns+line_returns end=gag_button cpart=preview_only
+   C: a vain hero with shallow priorities ; a mock-epic narrator ; meta jokes about the show's own intro ; a flat-broke crew
+   D: the whole crew dying in the last scene ; a planet blown up as a punchline
+   SHIFT: The darkest beat, total destruction, is played as an offhand button, and then a solemn eulogy is deflated by a single word.
+== Shirobako e1 (2014, sub) engine=running_gag_callback+escalation_rule_of_three dark=none shift=none first=none payoff=object_returns+running_gag_tops end=quiet_image cpart=other
+   C: donut motto as running gag ; deadline lists read at speed ; coworkers talking at cross purposes ; a show-within-show whose lines echo the real stress
+   D: 
+   SHIFT: The tone shifts by scene: warm club nostalgia, then a bright party, then a long unbroken run of problem dialogue; the shifts are cut hard, with no linking narration.
+== Monthly Girls' Nozaki-kun e1 (2014, sub) engine=straight_man_and_fool+running_gag_callback dark=none shift=none first=none payoff=running_gag_tops end=quiet_image cpart=gag_button
+   C: misheard confession (the central gag) ; deadpan reaction to a ridiculous proposal ; escalating prop (a four-wheel bicycle) ; the flat statement of a monstrous plan as a plain fact ; heroine's inner monologue contrasted with his calm
+   D: 
+   SHIFT: No dark turn. Tone moves between brisk gags and a soft, sad-pretty beat at the confession, using a pause and a slow line rather than music change.
+== My Neighbor Seki e1 (2014, sub) engine=escalation_rule_of_three+absurd_logic_played_straight dark=none shift=none first=none payoff=promise_kept_or_broken end=gag_button cpart=none
+   C: the heroine's play-by-play of a silent act ; escalation by size (each new piece is bigger) ; a lesson droning behind the action ; straight-faced glare at the wrong person ; the heroine is blamed for his deed
+   D: 
+   SHIFT: None; mock-heroic narration is used instead of a tone shift.
+== Barakamon e1 (2014, sub) engine=straight_man_and_fool+wordplay dark=none shift=none first=none payoff=line_returns+object_returns end=vow_or_setting_out cpart=gag_button
+   C: dialect and misreadings ; Naru's invasion of his space ; a city man's helplessness ; big-eyed deadpan reaction shots
+   D: 
+   SHIFT: A comic invasion scene is followed by a quiet one in which someone says a true thing; the music drops, and Handa's face does the turn.
+== Mr. Osomatsu (Osomatsu-san) e1 (2015, syn) engine=parody_or_meta+escalation_rule_of_three dark=death_or_gore shift=gag_undercuts_dark first=first_third payoff=promise_kept_or_broken end=gag_button cpart=none
+   C: meta commentary by the cast ; genre parodies at speed ; a violent gag against a side character played as charm ; a time-skip gag
+   D: a death gag played as a joke (per the synopsis)
+   SHIFT: Starts as glossy idol anime, then lets it rot into parody chaos.
+== One-Punch Man e1 (2015, sub) engine=deadpan_understatement+escalation_rule_of_three dark=threat shift=gag_undercuts_dark first=cold_open payoff=line_returns+promise_kept_or_broken end=gag_button cpart=none
+   C: bathos: cosmic stakes cut to a cash register ; villains' long origin speeches undercut by one-line replies ; comic mismatch between art styles (detailed rage vs flat face) ; hero's mundane concerns (a sale, eggs and rice) in the middle of a battle
+   D: a monster hunting a child ; a city being crushed by a giant ; Saitama's emptiness and loss of fear and joy
+   SHIFT: A serious shonen fight sequence is stopped by a single flat reaction shot or a small domestic line; the same trick is used to dip into the hero's sadness for a beat and then back out.
+== The Disastrous Life of Saiki K. e1 (2016, syn) engine=deadpan_understatement+character_gap dark=none shift=none first=none payoff=none end=other cpart=none
+   C: deadpan inner monologue ; contrast between god-like powers and wanting a plain life ; a short length forcing one gag per beat
+   D: 
+   SHIFT: None
+== KonoSuba: God's Blessing on This Wonderful Wo e1 (2016, sub) engine=straight_man_and_fool+parody_or_meta dark=death_or_gore shift=gag_undercuts_dark first=cold_open payoff=line_returns+running_gag_tops end=vow_or_setting_out cpart=none
+   C: trope inversion (the truck death becomes a fright death) ; rude straight-man vs goddess ; bait-and-switch choice (pick the goddess) ; running label gag ('shut-in NEET') ; stats as punchline
+   D: death as a humiliation, his family laughing at the funeral ; a side effect hidden in the contract
+   SHIFT: The dark facts are always told by a cheerful narrator-goddess, so death and danger arrive as a comic insult rather than a threat.
+== My Hero Academia e1 (2016, sub) engine=awkwardness+slapstick_or_visual dark=threat shift=none first=first_third payoff=line_returns+object_returns end=cliffhanger cpart=preview_only
+   C: a muttering protagonist ; comic hero fails on the street ; big-face reactions
+   D: a villain smothering a child ; a quiet crying scene in a stairwell
+   SHIFT: The tone swings from jokes to a plain, quiet low point; humour is used to set up the stakes.
+== Tanaka-kun Is Always Listless e1 (2016, sub) engine=deadpan_understatement+straight_man_and_fool dark=none shift=none first=none payoff=line_returns end=new_normal cpart=preview_only
+   C: deadpan narration over action ; the straight man who carries the lazy one ; wrong diagnosis (love versus cavity) ; extremely slow pacing as a gag ; mock-serious philosophical claims about sleep
+   D: 
+   SHIFT: No dark shift. A near-silent first half minute and a few long pauses (up to about 36 s with no line) work as a gag by themselves.
+== Little Witch Academia (TV) e1 (2017, sub) engine=slapstick_or_visual+deadpan_understatement dark=threat shift=none first=middle payoff=line_returns+object_returns end=new_normal cpart=none
+   C: the lost-in-town gag ; pickled plums as the cause of a catastrophe ; a girl who yells her dream ; Sucy's deadpan
+   D: a giant monster in a forbidden forest ; a chase ; threat of expulsion
+   SHIFT: The danger rises in steps inside the same cute look: the eyecatch at the midpoint marks the shift from town comedy to forest chase, and the final portal returns to comedy at the ceremony.
+== Miss Kobayashi's Dragon Maid e1 (2017, sub) engine=straight_man_and_fool+escalation_rule_of_three dark=hint shift=calm_reaction first=first_third payoff=skill_or_rule_used+running_gag_tops end=new_normal cpart=gag_button
+   C: deadpan straight woman vs. earnest oddball ; escalating misunderstanding of human customs ; repetition of one catchphrase correction ; drunken after-work banter ; body-comedy of the maid's over-eager devotion
+   D: dragon talk of cursing generations and killing thieves, said politely over breakfast ; a hint of ancient violence in Tohru's past
+   SHIFT: A casual cute scene is cut by one cold line about curses or killing, then the next shot returns to housework; the violence is spoken, never shown.
+== Blood Blockade Battlefront & Beyond (season 2 e1 (2017, sub) engine=absurd_logic_played_straight+running_gag_callback dark=threat shift=gag_undercuts_dark first=cold_open payoff=running_gag_tops+promise_kept_or_broken end=gag_button cpart=epilogue
+   C: Leo's name-calling and nicknames ; a head in a box ; a game-release obsession ; a radio parody that returns as a catchphrase
+   D: a creature swarm with a six-hour lifespan ; a bounty hunt for a decapitated envoy
+   SHIFT: Everything is played at the same breathless pace, with jokes inside the danger, so the same line can be a gag and a threat.
+== Laid-Back Camp (Yuru Camp) e1 (2018, sub) engine=deadpan_understatement+character_gap dark=none shift=none first=none payoff=promise_kept_or_broken+object_returns end=new_normal cpart=preview_only
+   C: the sleeping stranger as a deadpan sight gag ; food reactions ; sister's blunt insult for comedy
+   D: 
+   SHIFT: The shift is between wordless nature scenes and short bursts of talk; the group flash-forward at the start is a bright mood contrast with the lonely camp.
+== Pop Team Epic e1 (2018, sub) engine=parody_or_meta+running_gag_callback dark=hint shift=none first=none payoff=running_gag_tops+line_returns end=other cpart=none
+   C: a normal anime used as a decoy ; hard cuts between sketches with no link ; a recast second half ; a Q-and-A loop that repeats until it breaks ; a line that calls the glitch part of the show
+   D: threats of violence delivered as a joke ; a villain committee in the fake anime
+   SHIFT: Cuts at the end of a loop with no warning, and the next skit starts at a different art style.
+== Grand Blue Dreaming e1 (2018, syn) engine=straight_man_and_fool+escalation_rule_of_three dark=none shift=none first=none payoff=promise_kept_or_broken+running_gag_tops end=new_normal cpart=none
+   C: nudity as an escalating public embarrassment (shown with covers) ; a chase ; deadpan straight man ; rule-by-force drinking contests ; a trick on a friend to share the pain
+   D: forced drinking ; police pursuit as social horror
+   SHIFT: None
+== Asobi Asobase e1 (2018, sub) engine=character_gap+slapstick_or_visual dark=none shift=wrong_detail_in_cute_frame first=first_third payoff=running_gag_tops end=gag_button cpart=gag_button
+   C: face gags (faces change to ugly or terrified) ; faked intellect ; stakes games ; bait-and-switch of cute girls ; deadpan narration over absurd action
+   D: rage faces and shouted threats ; implied bodily humiliation
+   SHIFT: The show moves from sweet school mood to gross-out in one cut and back, with a slow zoom on an ugly face as the pivot.
+== Aggretsuko e1 (2018, sub) engine=character_gap+parody_or_meta dark=hint shift=music_change+wrong_detail_in_cute_frame first=cold_open payoff=line_returns+promise_kept_or_broken end=gag_button cpart=none
+   C: a countdown ritual ; a fake commercial bumper (a job-change ad) ; a polite mask vs inner rant ; a fast gossip montage ; a cute animal design placed in a bleak office
+   D: office power abuse ; exhaustion played straight ; a screaming death metal burst
+   SHIFT: Cute animal-office comedy runs through the episode, and the death metal karaoke scene hard-cuts the visual and audio style to show the true feeling.
+== Cells at Work! e1 (2018, sub) engine=straight_man_and_fool+absurd_logic_played_straight dark=death_or_gore shift=sudden_violence+calm_reaction first=first_third payoff=skill_or_rule_used+object_returns end=quiet_image cpart=preview_only
+   C: newcomer asking the dumb question ; on-screen labels and signs as jokes ; cute cell side characters ; action violence against germs treated like a game
+   D: splatter on the white blood cell ; capsule-wielding germs and mass killing ; talk of disease that could end the body
+   SHIFT: A cute errand is cut by a sudden slaughter, then both are held by the same plain tone.
+== A Place Further than the Universe e1 (2018, sub) engine=awkwardness+deadpan_understatement dark=hint shift=none first=middle payoff=object_returns+promise_kept_or_broken end=vow_or_setting_out cpart=epilogue
+   C: Mari's self-narration against her actions ; comic panic over a huge sum of money ; school-friend banter
+   D: a lost mother in Antarctica as backstory ; the town's gossip as quiet cruelty
+   SHIFT: Comedy about money and panic is cut to a quiet scene of the other girl's history, with narration returning to a plain tone.
+== Hinamatsuri e1 (2018, sub) engine=deadpan_understatement+running_gag_callback dark=threat shift=calm_reaction first=middle payoff=object_returns+promise_kept_or_broken end=new_normal cpart=sting_or_reveal
+   C: deadpan reaction shots from a gangster ; an expensive meal as a running cost gag ; a child who takes TV phrases literally ; ritual dialogue ('Ow') for slapstick beats
+   D: a yakuza underworld played for laughs ; violence shown as comic beats against grown men
+   SHIFT: The gangster plot stays cheerful until the girl asks if she should kill someone; her disarming want to belong, not to fight, makes the gentle shift.
+== Hakumei and Mikochi e1 (2018, syn) engine=slapstick_or_visual dark=none shift=none first=none payoff=visual_echo+object_returns end=new_normal cpart=none
+   C: thief steals the picnic ; scale gag (riding beetles) ; gentle misunderstanding between two views of one bird
+   D: 
+   SHIFT: None
+== Kaguya-sama: Love Is War e1 (2019, sub) engine=absurd_logic_played_straight+escalation_rule_of_three dark=none shift=none first=none payoff=line_returns+running_gag_tops end=gag_button cpart=gag_button
+   C: epic narrator on trivial stakes ; big title cards for moves ; inner monologues that say the opposite of the face ; chapter cards (three mini-stories) ; a nervous third character as comic relief
+   D: none (the 'war' is a metaphor)
+   SHIFT: Cuts between a stately narrated war and a plain school reality; the narrator keeps the same tone even when the scene is silly.
+== Demon Slayer: Kimetsu no Yaiba e1 (2019, sub) engine=none dark=death_or_gore shift=hard_cut_silence+slow_dread_build first=first_third payoff=promise_kept_or_broken+skill_or_rule_used end=vow_or_setting_out cpart=none
+   C: almost none; small warm family jokes in the first act
+   D: warm home scene followed by a bloody discovery ; a sister who turns monstrous and drools
+   SHIFT: Spends a long time on warmth first so the contrast hurts; the shift is a smell line and a cut to silence.
+== Rilakkuma and Kaoru e1 (2019, syn) engine=deadpan_understatement+character_gap dark=none shift=none first=none payoff=none end=quiet_image cpart=none
+   C: lazy animal housemates ; mundane office-worker disappointment
+   D: 
+   SHIFT: None
+== Jujutsu Kaisen e1 (2020, syn) engine=slapstick_or_visual dark=threat shift=wrong_detail_in_cute_frame first=first_third payoff=promise_kept_or_broken end=cliffhanger cpart=none
+   C: the occult club as a slacker hangout ; hero's athletic absurdity
+   D: cursed finger ; host of an ancient curse ; friends at risk
+   SHIFT: Begins in everyday school comedy, then uses a mundane object (a finger in a box) as the dark intrusion.
+== In/Spectre (Kyokou Suiri) e1 (2020, sub) engine=straight_man_and_fool+character_gap dark=threat shift=dark_undercuts_gag+hard_cut_silence first=cold_open payoff=line_returns+running_gag_tops end=cliffhanger cpart=preview_only
+   C: a direct girl and a deadpan man in rapid back-and-forth ; romance gags like being held as in a fairy tale in the middle of a fight ; yokai that are polite and scared
+   D: the heroine's missing eye and leg ; a body found by a river ; a vengeful ghost that attacks
+   SHIFT: Cute banter runs up to a line that turns grim (the missing-girl article) and the camera moves to a train announcement before the title card, so the shift is a hard cut with a mundane sound.
+== BNA: Brand New Animal e1 (2020, sub) engine=slapstick_or_visual+running_gag_callback dark=threat shift=sudden_violence first=first_third payoff=promise_kept_or_broken+line_returns end=gag_button cpart=none
+   C: Marie's cheerful extortion ; a running mink/weasel mix-up ; a man weeping at every parade float ; slapstick chase through the festival
+   D: hunters firing on escapees ; an unscented bomb ; a beating and a threat of antler removal
+   SHIFT: The festival is staged as pure joy (crowds, weeping, cheers) so the bomb lands harder, and the mood then flips again when the hero starts to brutalise the hired bombers.
+== Bocchi the Rock! e1 (2022, sub) engine=awkwardness+slapstick_or_visual dark=hint shift=gag_undercuts_dark first=first_third payoff=promise_kept_or_broken+line_returns end=gag_button cpart=none
+   C: self-deprecating inner narration ; on-screen text and app-interface gags ; sudden exaggerated reactions and art-style swaps ; running nicknames and labels for the lead
+   D: lead's fantasy of hiding in dark, cramped spaces ; body-horror-style melting and dead fish eyes used as comedy
+   SHIFT: A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+== Spy x Family e1 (2022, sub) engine=character_gap+deadpan_understatement dark=threat shift=gag_undercuts_dark first=cold_open payoff=object_returns+running_gag_tops end=quiet_image cpart=sting_or_reveal
+   C: dramatic irony (only the child hears his thoughts) ; spy competence versus parenting incompetence ; thought bubbles and big-face reaction shots ; a running peanut gag
+   D: a car bomb and a kidnap chase ; a spy who has lost everyone and tells it flatly
+   SHIFT: The camera stays on the cute child while the adult plot goes dangerous, then the child's POV breaks the tension with a joke.
+== Zom 100: Bucket List of the Dead e1 (2023, syn) engine=deadpan_understatement+absurd_logic_played_straight dark=death_or_gore shift=calm_reaction+gag_undercuts_dark first=first_third payoff=promise_kept_or_broken end=vow_or_setting_out cpart=none
+   C: relief as the reaction to disaster ; the worker's gleeful quitting ; black-company satire
+   D: a boss turned zombie and killed ; a love interest zombified ; a city in outbreak
+   SHIFT: The first act is a grim workplace montage and the outbreak is shown with joy, so horror reads as freedom; later heavy beats (the zombified love) are held with a brief sincere confession.

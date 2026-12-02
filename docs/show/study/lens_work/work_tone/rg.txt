@@ -1,0 +1,197 @@
+union 135 both 29 tops 89 callback 75
+union ep1 43 comp 46 comp1 13
+dark of union Counter({'none': 51, 'threat': 40, 'hint': 33, 'death_or_gore': 11})
+ending of union Counter({'gag_button': 67, 'new_normal': 20, 'quiet_image': 20, 'cliffhanger': 8, 'vow_or_setting_out': 7, 'ominous_hint': 7, 'other': 6})
+cpart of union Counter({'none': 42, 'preview_only': 41, 'gag_button': 34, 'sting_or_reveal': 10, 'other': 4, 'epilogue': 4})
+- g01-07 Nichijou - My Ordinary Life e1 (2011 c0 sub) dark=threat end=gag_button
+      S: A kokeshi, a red cow and a salmon hit Yuko. => P: She asks if she is lucky or unlucky, answered by a fourth hit.
+      S: Yuko tries to protect her sausage. => P: The sausage chain runs through four characters, then she eats it anyway.
+      CD: running gags across segments
+- g01-08 Nichijou - My Ordinary Life e2 (2011 c0 sub) dark=none end=gag_button
+      CD: repeated failed retrieval
+      CD: visual callback (the bear mask) as the final beat
+- g01-09 Nichijou - My Ordinary Life e3 (2011 c0 sub) dark=none end=gag_button
+      S: Yuko loses to Mai in arm wrestling. => P: She loses twenty-three times, matching the day number from class.
+- g02-02 K-On! e2 (2009 c0 sub) dark=none end=gag_button
+      S: The club says its dream is a big concert. => P: Said again as the closing line over a messy first play.
+      S: Yui's recurring sigh line appears early. => P: It returns mid-episode when the job plan swallows everyone.
+      CD: running line where Yui sighs happy but also sad
+- g04-07 Polar Bear Cafe (Shirokuma Cafe) e1 (2012 c0 sub) dark=none end=gag_button
+      CD: repeated pun chain from Polar Bear
+- g04-11 Daily Lives of High School Boys (Danshi Ko e2 (2012 c0 sub) dark=none end=gag_button
+      S: The boy lies about a scary story => P: He cannot say he made it up, again
+- g05-10 Pop Team Epic e1 (2018 c0 sub) dark=hint end=other
+      S: An are-you-upset loop asked three times => P: The same line is asked again after the recast, with the same answer
+      S: A choice dialogue box offers Yes and No => P: The answer picked is the rude third option
+      CD: a Q-and-A loop that repeats until it breaks
+- g05-11 Pop Team Epic e2 (2018 c0 sub) dark=hint end=other
+      S: A fortune slip with a deadly line => P: The line repeats three times with a pop-up card each time
+      CD: a repeated line three times
+- g07-01 KonoSuba: God's Blessing on This Wonderful e1 (2016 c0 sub) dark=death_or_gore end=vow_or_setting_out
+      CD: running label gag ('shut-in NEET')
+- g07-02 KonoSuba: God's Blessing on This Wonderful e2 (2016 c0 sub) dark=threat end=gag_button
+      S: Aqua boasts of a goddess-only move. => P: It fails and she ends up in a frog, undermining her claims again.
+- g07-05 Grand Blue Dreaming e2 (2018 c0 syn) dark=none end=quiet_image
+      CD: escalation by repeated visits
+- g07-09 Asobi Asobase e3 (2018 c0 sub) dark=none end=gag_button
+      S: The girls play a game that ends in sniffing. => P: Olivia's armpit is a running threat.
+- g07-11 Aggretsuko e2 (2018 c0 sub) dark=hint end=gag_button
+      CD: a repeated busy-ness catchphrase
+- g08-01 Cromartie High School e1 (2003 c0 sub) dark=none end=gag_button
+      S: Three weirdest students are promised => P: The third is a robot that nobody mentions
+      CD: the one running un-remarked absurdity (the robot) that everyone ignores
+- g08-02 Cromartie High School e2 (2003 c0 sub) dark=none end=gag_button
+      CD: the 'obvious thing nobody notices' running gag
+      CD: repeated tests with the same non-result
+- g08-10 Kaguya-sama: Love Is War e1 (2019 c0 sub) dark=none end=gag_button
+      S: The episode opens with the word CONFESSION => P: The last card repeats it as an unsatisfied promise
+      CD: chapter cards (three mini-stories)
+      CD: a nervous third character as comic relief
+- g08-11 Kaguya-sama: Love Is War e2 (2019 c0 sub) dark=none end=gag_button
+      CD: third-party confidant giving wrong advice
+- g11-01 Mob Psycho 100 e1 (2016 c1 sub) dark=threat end=gag_button
+      S: Salt is introduced as a joke weapon with a brand-name gag. => P: Salt fails twice against real ghosts, so the boy must be called.
+      CD: the boss's overconfident patter against what happens
+      CD: repeated bit of the client doubting the boss and his own failures
+- g11-07 Wonder Egg Priority e1 (2021 c1 sub) dark=threat end=ominous_hint
+      CD: a running joke about the first one being free
+- g12-04 Kemono Friends e1 (2017 c1 sub) dark=threat end=gag_button
+      S: Kaban's first words are a plea not to be eaten and Serval says she will not. => P: At the reunion Kaban says it again, now as a joke, when Serval catches up.
+      CD: running please-do not-eat-me line that is mirrored back later
+- g12-05 Kemono Friends e2 (2017 c1 sub) dark=none end=gag_button
+      S: Boss repeats a search for the driver seat in a loop. => P: The Friends find the part; later the battery gag repeats the structure of diagnosis.
+      CD: Boss glitches and repeats searching in a loop
+- g12-09 Girls' Last Tour e3 (2017 c1 sub) dark=threat end=new_normal
+      S: Chi says Yuu burns other people's books (callback to last episode). => P: Kanazawa panics at the threat to his map, and that leads to the heart of the episode.
+- g13-07 xxxHolic e1 (2006 c1 sub) dark=threat end=new_normal
+      CD: panicked repeated shouting as a visual-text gag
+      CD: servants repeating chores in unison
+- g13-09 xxxHolic e3 (2006 c1 sub) dark=threat end=gag_button
+      S: Yuuko pairs Watanuki with Doumeki against his will. => P: Doumeki's power is exactly what saves him.
+- g14-04 Noragami e1 (2014 c0 sub) dark=threat end=other
+      CD: running gags on his chant
+- g15-11 In/Spectre (Kyokou Suiri) e2 (2020 c0 sub) dark=hint end=cliffhanger
+      S: The serpent notes it was raining. => P: Kotoko uses the rain as the third reason.
+- g15-12 In/Spectre (Kyokou Suiri) e3 (2020 c0 sub) dark=threat end=gag_button
+      S: Kotoko says in ep. 2 that the serpent's explanation is lacking. => P: Her fourth reason in the first minute makes the serpent accept the story.
+      S: Kotoko is unknown to Saki. => P: She is introduced as Kuro's girlfriend, a callback to the series' romance gag.
+- g17-02 Tamagotchi! (2009 anime) e2 (2009 c1 syn) dark=none end=gag_button
+      CD: running gag of the brothers trying to blend in
+- g17-09 Pokemon (1997 original series) e3 (1997 c0 sub) dark=threat end=new_normal
+      S: The bike debt keeps being brought up. => P: It stays a running gag with no payoff, which keeps the pair together.
+      S: Bug type was named weak against the bird. => P: A sticky attack stops the enemies.
+- g18-08 Cardcaptor Sakura e2 (1998 c0 sub) dark=threat end=new_normal
+      S: Tomoyo's costume is shown in the day => P: It is worn in the fight and discussed again in the Kero segment.
+- g19-01 Sailor Moon (1992) e1 (1992 c0 sub) dark=threat end=new_normal
+      CD: Usagi's crying as a running gag and as a weapon
+- g19-03 Sailor Moon (1992) e3 (1992 c0 sub) dark=threat end=gag_button
+      S: The masked man shows up in every fight. => P: He steps between her and the villain just in time again.
+      CD: a repeated 'that's my line' joke
+- g20-03 Attack on Titan e3 (2013 c0 sub) dark=hint end=new_normal
+      S: The potato gag. => P: Sasha returns as a comic running character (from memory).
+- g20-04 Fullmetal Alchemist: Brotherhood e1 (2009 c0 sub) dark=death_or_gore end=ominous_hint
+      CD: height insult running gag
+- g21-07 Odd Taxi e1 (2021 c1 sub) dark=hint end=gag_button
+      S: A generation-gap joke between the driver and the doctor. => P: The driver repeats the same line with the nurse passenger at the end.
+      CD: callback lines
+      CD: tiny misunderstandings repeated
+- g21-11 Kyousougiga e2 (2013 c1 sub) dark=hint end=vow_or_setting_out
+      S: Staff mock the adopted child. => P: The rival repeats the same label later, so she accepts it.
+- g23-01 Steins;Gate e1 (2011 c0 sub) dark=death_or_gore end=cliffhanger
+      CD: a running Dr Pepper gag
+- g23-07 Cowboy Bebop e1 (1998 c0 sub) dark=death_or_gore end=quiet_image
+      S: Asimov uses the drug to fight his way out of the bar => P: He takes it again for the last run and Katerina ends him herself
+      CD: a meat-less meal repeated at the end
+- g25-01 Spy x Family e1 (2022 c0 sub) dark=threat end=quiet_image
+      S: Peanuts bought to stop her crying. => P: Peanuts are her ask as thanks and a running token of love.
+      CD: a running peanut gag
+- g26-01 One Piece e1 (1999 c0 sub) dark=threat end=vow_or_setting_out
+      CD: a repeated no-reason hit as a catchphrase
+- h01-01 Dropkick on My Devil! (Jashin-chan Dropkic e1 (2018 c1 sub) dark=death_or_gore end=gag_button
+      S: Pekola the angel is shown to be a starving guest => P: The group's soft spot for her is what turns the table against Jashin-chan
+      S: Horoscope says a stun gun is her lucky item => P: The stun gun is used against her
+      S: Plan narrated aloud in her head => P: Yurine answers the plan as if it were speech, twice
+      CD: running schemes with a loop of failure
+- h01-08 Welcome to Demon School! Iruma-kun (Mairim e2 (2019 c1 sub) dark=hint end=gag_button
+      CD: Kalego's rant against the hero
+- h02-08 Sarazanmai e2 (2019 c1 sub) dark=threat end=vow_or_setting_out
+      CD: a repeated chant and catchphrases
+- h04-04 Sayonara Zetsubou Sensei e1 (2007 c1 sub) dark=threat end=gag_button
+      CD: running class roster gags
+- h04-05 Sayonara Zetsubou Sensei e2 (2007 c1 sub) dark=hint end=gag_button
+      S: The teacher fears hidden fraud in everyday acts. => P: The same paranoia colours his running from the stalker.
+      CD: a recurring neat-freak gag
+- h04-06 Sayonara Zetsubou Sensei e3 (2007 c1 sub) dark=hint end=gag_button
+      S: The class chants a Japanese-only joke. => P: It is repeated in the courtroom bit.
+- h04-07 Welcome to the N.H.K. e1 (2006 c1 sub) dark=hint end=cliffhanger
+      CD: a repeating anime song through the wall as a running audio gag
+- h05-03 Haibane Renmei e3 (2002 c1 sub) dark=hint end=quiet_image
+      CD: carrot-avoidance as a running gag with a final reversal
+- h06-09 Hell Teacher Nube (Jigoku Sensei Nube, 199 e3 (1996 c1 sub) dark=threat end=gag_button
+      S: Nube's date fails because of the spirit remark. => P: A repeat remark at the end makes Ritsuko shout again.
+      S: The class repeats rumors without evidence. => P: They apologize after the double appears.
+- h08-01 Mitsuboshi Colors e1 (2013 c0 sub) dark=none end=gag_button
+      CD: running word-play chains
+- h08-02 Mitsuboshi Colors e2 (2013 c0 sub) dark=none end=gag_button
+      CD: word-chain game as a running gag
+- h08-11 YuruYuri e2 (2011 c0 sub) dark=none end=quiet_image
+      S: Sakurako and Himawari fight. => P: They fight again.
+- h09-03 Miss Kobayashi's Dragon Maid e3 (2017 c0 sub) dark=hint end=gag_button
+      CD: running gag of a hidden dragon trait
+- h09-05 Gabriel DropOut e2 (2017 c1 sub) dark=none end=gag_button
+      CD: rule-of-three repeats (menu items repeated on screen)
+- h10-01 Shirobako e1 (2014 c0 sub) dark=none end=quiet_image
+      S: Roll call of overlapping deadlines early in the studio part => P: The domino-effect warning that makes the episode-four fix matter
+      CD: donut motto as running gag
+- h10-03 Shirobako e3 (2014 c0 sub) dark=hint end=quiet_image
+      S: The four-day delivery caption early on => P: Data reaches the editor with no time left
+- h11-04 BNA: Brand New Animal e1 (2020 c0 sub) dark=threat end=gag_button
+      CD: a running mink/weasel mix-up
+- h11-05 BNA: Brand New Animal e2 (2020 c0 sub) dark=threat end=vow_or_setting_out
+      CD: the mink/weasel gag again
+- h11-07 Blood Blockade Battlefront & Beyond (seaso e1 (2017 c0 sub) dark=threat end=gag_button
+      S: A radio catchphrase is repeated several times => P: It is the closing gag.
+- h11-09 Blood Blockade Battlefront & Beyond (seaso e3 (2017 c0 sub) dark=threat end=quiet_image
+      CD: running gags about cats
+- h13-02 Full Metal Panic? Fumoffu e2 (2003 c0 sub) dark=none end=quiet_image
+      CD: escalation in repeated rounds with a new gadget each time
+      CD: a chant-gag where a line repeats until it becomes noise
+- h13-06 Galaxy Angel e3 (2001 c0 sub) dark=threat end=gag_button
+      S: The missile keeps starting its long ID and is cut off. => P: Every interruption becomes a running gag until the angels learn it.
+      CD: a character who repeats his full ID every time he speaks
+- h13-07 Bobobo-bo Bo-bobo e1 (2003 c0 sub) dark=hint end=gag_button
+      S: The pickle is told he is not allowed to join. => P: The ban recurs at the end when the others are accepted, so the gag becomes the episode's final beat.
+      CD: a running ban gag on the pickle
+- h13-09 Bobobo-bo Bo-bobo e3 (2003 c0 sub) dark=none end=gag_button
+      CD: a daily-want gag repeated at the top, middle and end
+- h14-01 Monthly Girls' Nozaki-kun e1 (2014 c0 sub) dark=none end=quiet_image
+      S: Nozaki needs a believable bicycle romance scene. => P: The four-wheel tandem test gives him a failed, unromantic result, and he writes the walk-home scene instead.
+      CD: escalating prop (a four-wheel bicycle)
+- h14-02 Monthly Girls' Nozaki-kun e2 (2014 c0 sub) dark=none end=other
+      CD: running nickname gag
+- h14-03 Monthly Girls' Nozaki-kun e3 (2014 c0 sub) dark=none end=gag_button
+      S: Nozaki is blocked on a script. => P: He writes the heroine as Mikoshiba again, a callback to the previous episode.
+- h14-08 Tanaka-kun Is Always Listless e2 (2016 c0 sub) dark=none end=gag_button
+      S: Tanaka threatens the local god at the shrine in the cold open. => P: He does it again near the end, as the show's ritual bookend.
+- h15-02 Is This a Zombie? e2 (2011 c1 sub) dark=death_or_gore end=gag_button
+      S: Seraphim repeats one technique name as her speciality, hobby and goal => P: It is the one move she keeps failing with in the duel and is named again as she is beaten
+      CD: A mini self-introduction that is the same line three times
+- r01-01 Hidamari Sketch e1 (2007 c0 sub) dark=none end=quiet_image
+      CD: one running habit per character (Miyako's cat-like heater hugging, Hiro's diet guilt)
+- r02-10 Hinamatsuri e1 (2018 c0 sub) dark=threat end=new_normal
+      CD: an expensive meal as a running cost gag
+- r03-03 Tengen Toppa Gurren Lagann e3 (2007 c0 sub) dark=threat end=vow_or_setting_out
+      CD: a long chain of three-way questions repeating the same word
+- r03-12 Gintama e3 (2006 c0 sub) dark=hint end=gag_button
+      CD: fourth-wall jokes about the weekly magazine and the author
+- r04-01 Chainsaw Man e1 (2022 c1 sub) dark=death_or_gore end=new_normal
+      S: The debt total is counted out loud again and again. => P: After the massacre he says he owes nothing.
+- r04-12 Summer Time Rendering e3 (2022 c1 sub) dark=threat end=ominous_hint
+      S: Ushio's necklace. => P: Mio gives it again, so the loop's small repeated gesture is shown.
+- r05-09 Jujutsu Kaisen e3 (2020 c0 sub) dark=threat end=new_normal
+      CD: running food gag (a regional sweet)
+- r05-11 Magical Circle Guru Guru (1994) e2 (1994 c0 sub) dark=none end=new_normal
+      S: Kukuri draws graffiti on the castle wall. => P: She is repeatedly scolded, and the drawing habit returns as a magic habit.
+- r05-12 Magical Circle Guru Guru (1994) e3 (1994 c0 sub) dark=threat end=new_normal
+      S: Kukuri forgets symbols often. => P: The first spell that works is shown with a title caption, then a later spell goes wrong again.
+78

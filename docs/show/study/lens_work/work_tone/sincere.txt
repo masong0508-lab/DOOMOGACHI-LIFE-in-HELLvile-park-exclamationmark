@@ -1,0 +1,177 @@
+- g01-07 Nichijou - My Ordinary Life e1 (2011 c0 sub) dark=threat shift=calm_reaction end=gag_button
+      Violence or spectacle is shot as if it were serious drama, then cut to a flat reaction line.
+- g02-09 Laid-Back Camp (Yuru Camp) e3 (2018 c0 sub) dark=none shift=none end=quiet_image
+      The cold open is brisk and physical, the middle is quiet and warm, and the epilogue is a social tease.
+- g02-10 Bocchi the Rock! e1 (2022 c0 sub) dark=hint shift=gag_undercuts_dark end=gag_button
+      A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g02-11 Bocchi the Rock! e2 (2022 c0 sub) dark=hint shift=gag_undercuts_dark end=new_normal
+      A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g02-12 Bocchi the Rock! e3 (2022 c0 sub) dark=hint shift=gag_undercuts_dark end=new_normal
+      A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g04-09 Polar Bear Cafe (Shirokuma Cafe) e3 (2012 c0 sub) dark=none shift=none end=gag_button
+      The night confessional gives a short soft shift from gags to sincere confession, and then drops back into jokes.
+- g07-02 KonoSuba: God's Blessing on This Wonde e2 (2016 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      Threat is made trivial by the victim's complaints (the inside of a frog is described as warm and smelly), so danger lands as disgust instead of fear.
+- g07-03 KonoSuba: God's Blessing on This Wonde e3 (2016 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      Big stakes (a danger alarm, an army) are announced seriously and then revealed as vegetables, so the tone falls from epic to silly in one cut.
+- g07-06 Grand Blue Dreaming e3 (2018 c0 syn) dark=none shift=none end=gag_button
+      A sincere diving high is followed at once by a morning-after farce, so heart and gag trade places.
+- g07-08 Asobi Asobase e2 (2018 c0 sub) dark=none shift=none end=gag_button
+      A small sincere beat (is Olivia still a friend?) is placed in the middle of the farce so the sweet tone makes the next gag harder.
+- g10-03 Zombie Land Saga e3 (2018 c1 sub) dark=hint shift=gag_undercuts_dark end=vow_or_setting_out
+      The insert song is played sincerely (real song, real emotion), so the cute and the dark sit side by side; the following small failure is again played as comedy.
+- g11-02 Mob Psycho 100 e2 (2016 c1 sub) dark=hint shift=none end=new_normal
+      Comic bickering shifts to a sincere question from a ghost and then the vice-president, so the joke lands as theme.
+- g11-05 Soul Eater e2 (2008 c1 sub) dark=threat shift=none end=gag_button
+      The loud comic hero goes quiet for one real fight, so the same recited rules turn serious in the closing duel.
+- g12-06 Kemono Friends e3 (2017 c1 sub) dark=hint shift=none end=ominous_hint
+      No scare; the shift is cute to melancholy to relief, by giving each guest a loneliness (no audience, no customers) that Kaban cures with one idea.
+- g12-07 Girls' Last Tour e1 (2017 c1 sub) dark=hint shift=calm_reaction+gag_undercuts_dark end=gag_button
+      A heavy idea is said in the same plain voice as a joke and cut by a flat reply (a short shut-up). The theme then returns as a food quarrel so that the sad idea is carried by a funny scene.
+- g12-09 Girls' Last Tour e3 (2017 c1 sub) dark=threat shift=gag_undercuts_dark+calm_reaction end=new_normal
+      A prank (a threat to the map) is used to open a sincere talk about what a person lives for; then the lift crisis lets panic jokes return.
+- g12-11 Shadows House e2 (2021 c1 syn) dark=hint shift=wrong_detail_in_cute_frame+mask_slip end=ominous_hint
+      A small domestic accident is resolved with a warm sewing scene, then the same warmth is set against a cold mirror-pair (Mia and Sarah), so the horror is a comparison, not a monster.
+- g12-12 Shadows House e3 (2021 c1 syn) dark=threat shift=sudden_violence end=ominous_hint
+      A friendly tour is cut by an alarm bell into a monster attack, then the tone is brought back to a warm bath and a quiet bedroom, so the horror is a short burst inside a cosy episode.
+- g13-01 Natsume's Book of Friends e1 (2008 c1 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      Short gag or domestic beat is placed right after each threat and the flashback is cut in as a plain image, so the tone drops to melancholy for a moment and then returns to a food joke.
+- g13-02 Natsume's Book of Friends e2 (2008 c1 sub) dark=hint shift=dark_undercuts_gag end=quiet_image
+      A silly drawing gag is placed just before the emotional reveal about the praying woman, so laughter is turned into tenderness by one cut.
+- g13-03 Natsume's Book of Friends e3 (2008 c1 sub) dark=hint shift=none end=quiet_image
+      The villain reveal is delivered as warm deflation, a father worried about his sick child, so the threat dissolves into sympathy.
+- g14-01 Blue Exorcist e1 (2011 c0 sub) dark=threat shift=wrong_detail_in_cute_frame end=cliffhanger
+      Spends 20 minutes on warm family and job comedy, then lets the dark intrude through a small, ordinary object (a stolen scarf, a bully's remark) so the shift is a surprise instead of a switch.
+- g15-04 Yo-kai Watch e1 (2014 c1 syn) dark=hint shift=calm_reaction end=new_normal
+      The darker backstory is delivered as one line and then answered with kindness, so the tone turns warm within the same scene.
+- g15-05 Yo-kai Watch e2 (2014 c1 syn) dark=none shift=none end=other
+      A gag yokai opens a real feeling (Katie's low mood) without changing the comedy frame.
+- g15-09 The Morose Mononokean e3 (2016 c1 syn) dark=hint shift=dark_undercuts_gag end=other
+      A silly curse (laughing) hides a sad family problem, and the two are resolved by the same act.
+- g15-11 In/Spectre (Kyokou Suiri) e2 (2020 c0 sub) dark=hint shift=gag_undercuts_dark end=cliffhanger
+      The comedy is kept in the framing (the serpent's manners) while the deduction is told in plain, sad detail; the cut back to the comedy line at the cliffhanger resets the tone.
+- g15-12 In/Spectre (Kyokou Suiri) e3 (2020 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      A title card separates a sad deduction from a jokey police-office story, so the tone is reset by a clean cut and a fresh set of characters.
+- g17-03 Tamagotchi! (2009 anime) e3 (2009 c1 syn) dark=hint shift=none end=new_normal
+      A quiet beat (the idol faltering, then fainting) sits between gag scenes, so the comedy of the second half has a reason.
+- g17-04 Digimon Adventure (1999) e1 (1999 c0 sub) dark=threat shift=sudden_violence end=vow_or_setting_out
+      Funny partner banter fills the quiet beats, then the insect's entrance (a shadow, a roar) cuts the mood hard; a hurt partner makes the later song feel earned.
+- g17-06 Digimon Adventure (1999) e3 (1999 c0 sub) dark=threat shift=wrong_detail_in_cute_frame end=new_normal
+      The camp scenes are warm and funny, then quiet night talk, then the trolley's jolt and the monster's roar turns the warm place into the trap.
+- g17-09 Pokemon (1997 original series) e3 (1997 c0 sub) dark=threat shift=gag_undercuts_dark end=new_normal
+      Comic quarrels lead to a serious moral line from the hero about hurting, then the villains' entrance lets the story go back to comedy.
+- g17-12 Hamtaro e3 (2000 c0 syn) dark=hint shift=none end=new_normal
+      A small sad beat (being kicked out, a parent not listening) between comic scenes, resolved by a comic rescue.
+- g18-08 Cardcaptor Sakura e2 (1998 c0 sub) dark=threat shift=slow_dread_build+gag_undercuts_dark end=new_normal
+      The ghost-school scene is played straight with long quiet beats, then a sound cue (sudden noise) hits and the next line is a funny one.
+- g19-11 Little Witch Academia (TV) e2 (2017 c0 sub) dark=hint shift=music_change end=other
+      The cute fandom lessons continue until the tree reveals a quiet, sad problem, then the music and light shift for the discovery; the sad note is carried by the final unfair credit.
+- g21-10 Kyousougiga e1 (2013 c1 sub) dark=hint shift=none end=quiet_image
+      A narrator's calm voice keeps the same storybook register for jokes and for a farewell, so a comic family scene and a parting scene sit in the same tone; the melancholy comes from the frame, not a music cue.
+- g21-12 Kyousougiga e3 (2013 c1 sub) dark=hint shift=none end=quiet_image
+      A comic search plot fills the second half, then the last scene returns to the siblings' quiet wish for the outside world, so a light mystery is the shell and the sad wish is the core.
+- g24-03 Kill la Kill e3 (2013 c0 sub) dark=threat shift=none end=vow_or_setting_out
+      The cold child's voice-over in the first minute puts the villain's pain in front of the jokes, and later beats borrow that seriousness against Ryuko's embarrassment.
+- g25-05 My Hero Academia e2 (2016 c0 sub) dark=threat shift=music_change end=quiet_image
+      Strong music and slow motion mark the move into the serious beat; jokes stop for the whole climax.
+- g25-07 Haikyu!! e1 (2014 c0 sub) dark=none shift=none end=cliffhanger
+      Humour sits next to sincere sports talk; the music rises on the climactic leap.
+- g25-08 Haikyu!! e2 (2014 c0 sub) dark=none shift=none end=new_normal
+      Gag beats between serious team talk.
+- g26-02 One Piece e2 (1999 c0 sub) dark=threat shift=gag_undercuts_dark end=cliffhanger
+      Warm kindness (rice balls) is placed beside cruelty in one scene, so the audience hates the villain before any fight.
+- g26-08 Space Dandy e2 (2014 c0 sub) dark=threat shift=dark_undercuts_gag end=quiet_image
+      A chase comedy turns sincere in the last act when the old vendor's quiet story removes all the jokes for a minute.
+- g26-12 Zom 100: Bucket List of the Dead e3 (2023 c0 syn) dark=threat shift=gag_undercuts_dark end=new_normal
+      An action chase hits a pause for a sincere confession, then returns to humour with the final scene.
+- h01-09 Welcome to Demon School! Iruma-kun (Ma e3 (2019 c1 sub) dark=hint shift=wrong_detail_in_cute_frame+gag_undercuts_dark end=new_normal
+      Gore-toned toys are described in a childish voice, and a moment of genuine loneliness for Clara is let play still before the gag resumes.
+- h03-02 Angel Beats! e2 (2010 c1 sub) dark=threat shift=hard_cut_silence end=new_normal
+      A comic run empties the room, and the silence after the last gag is where the sad fact is placed.
+- h03-12 Yuki Yuna Is a Hero e3 (2014 c1 syn) dark=hint shift=none end=new_normal
+      A comic lecture and a social meeting turn into a quiet warm scene at night, so the mood moves with the time of day.
+- h04-10 Arakawa Under the Bridge e1 (2010 c1 sub) dark=hint shift=gag_undercuts_dark end=new_normal
+      Poetic monologue and calm music are cut by the hero's panicked reaction, so sincere and silly alternate by scene.
+- h04-11 Arakawa Under the Bridge e2 (2010 c1 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      A sincere monologue or memory is followed at once by a hard comic reversal.
+- h05-01 Haibane Renmei e1 (2002 c1 sub) dark=hint shift=calm_reaction end=quiet_image
+      The warm group scene ends with the group leaving, then one calm speaker is left alone with the heroine and the ambient noise drops; the dark idea is said in the quiet that follows the last laugh.
+- h05-10 Another e1 (2012 c1 sub) dark=threat shift=wrong_detail_in_cute_frame end=cliffhanger
+      A warm, sunlit first-day scene is cut with small off-notes (a classmate's flinch, a quick change of subject), so the audience feels a cold under the cheer.
+- h06-07 Hell Teacher Nube (Jigoku Sensei Nube, e1 (1996 c1 sub) dark=threat shift=music_change+mask_slip end=new_normal
+      A silly entrance and a failed exorcism lower expectations, then a sudden serious scene about a child in danger changes the music and the teacher's face while the same comic character is kept.
+- h06-08 Hell Teacher Nube (Jigoku Sensei Nube, e2 (1996 c1 sub) dark=threat shift=dark_undercuts_gag end=ominous_hint
+      The funniest scene (a prank on a frightened girl) comes just before the ghost touches her, so the laugh sets up the chill, and the sad turn later is delivered by the same repeated line the avant used as a scare.
+- h06-10 Dusk Maiden of Amnesia (Tasogare Otome e1 (2012 c1 sub) dark=hint shift=dark_undercuts_gag end=other
+      Straight comic pacing carries through the whole episode and a single quiet exchange in the elevator drops the volume, so the sad beat arrives as a surprise between two gags.
+- h07-05 To Your Eternity e2 (2021 c1 sub) dark=threat shift=dark_undercuts_gag end=new_normal
+      The warm family comedy of the first half is the setup; the same family voices are used for the farewell, so the cheer becomes the hurt.
+- h09-02 Miss Kobayashi's Dragon Maid e2 (2017 c0 sub) dark=hint shift=calm_reaction end=new_normal
+      The warm play is interrupted by a sober sentence about exile, said flatly, then the next beat returns to the game.
+- h09-03 Miss Kobayashi's Dragon Maid e3 (2017 c0 sub) dark=hint shift=none end=gag_button
+      Cute chores, then a heartfelt aside from the human, then back to noise; the aside is short and unscored.
+- h09-06 Gabriel DropOut e3 (2017 c1 sub) dark=none shift=none end=gag_button
+      A heartfelt coffee speech is followed at once by a petty squabble.
+- h09-07 Binbougami ga! e1 (2012 c0 sub) dark=threat shift=dark_undercuts_gag end=new_normal
+      A comic chase is cut to a genuine hospital emergency; the tone drops quickly and then is played straight for a short while before returning to insults.
+- h09-08 Binbougami ga! e2 (2012 c0 sub) dark=hint shift=gag_undercuts_dark end=gag_button
+      A serious battle line is shown and then the monsters lose interest; the horror element is deflated by laziness.
+- h09-09 Binbougami ga! e3 (2012 c0 sub) dark=threat shift=dark_undercuts_gag end=quiet_image
+      A silly crush plot is cut to a real rescue, then to a sincere thank-you before the gag resets.
+- h10-01 Shirobako e1 (2014 c0 sub) dark=none shift=none end=quiet_image
+      The tone shifts by scene: warm club nostalgia, then a bright party, then a long unbroken run of problem dialogue; the shifts are cut hard, with no linking narration.
+- h11-05 BNA: Brand New Animal e2 (2020 c0 sub) dark=threat shift=slow_dread_build end=vow_or_setting_out
+      The warm literacy lesson runs long enough for the audience to love the children before the sale turns up, so the shift is built from the lesson's own warmth.
+- h11-12 Blood Lad e3 (2013 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      A serious bargaining scene flips to a comic contest, then back to seriousness for the final choice.
+- h13-01 Full Metal Panic? Fumoffu e1 (2003 c0 sub) dark=threat shift=calm_reaction+gag_undercuts_dark end=gag_button
+      Chidori's shocked face is the pivot: the comedy gets its laugh, then her reaction turns the next beat serious before the show returns to a light closing line.
+- h13-02 Full Metal Panic? Fumoffu e2 (2003 c0 sub) dark=none shift=none end=quiet_image
+      A soft beat (a sick student, a kind line from Chidori) closes each story after the noise, so the final note of each story is warm.
+- h13-06 Galaxy Angel e3 (2001 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      A real emotional line (the missile's wish to live) arrives in the middle, but the next line is a joke about the missile's pride, so sincerity is allowed but never lingered.
+- h13-07 Bobobo-bo Bo-bobo e1 (2003 c0 sub) dark=hint shift=gag_undercuts_dark end=gag_button
+      Every fake sad story is cancelled afterwards by a confession that it was a lie, so sincerity is used as a set-up and then broken.
+- h13-09 Bobobo-bo Bo-bobo e3 (2003 c0 sub) dark=none shift=none end=gag_button
+      Sincere advice is delivered with a straight face while its content is nonsense (a duck, a swan, underwear), so the form moves the audience and the content makes them laugh.
+- h13-10 School Rumble e1 (2004 c0 sub) dark=none shift=none end=gag_button
+      Sweet monologue to pratfall: a line of sincere longing is followed by a physical or comic collapse within a few seconds.
+- h13-11 School Rumble e2 (2004 c0 sub) dark=none shift=none end=gag_button
+      A romantic or noble voice-over is set against an absurd picture, so the tone slides from sincere to funny in the same shot.
+- h14-01 Monthly Girls' Nozaki-kun e1 (2014 c0 sub) dark=none shift=none end=quiet_image
+      No dark turn. Tone moves between brisk gags and a soft, sad-pretty beat at the confession, using a pause and a slow line rather than music change.
+- h14-04 Ouran High School Host Club e1 (2006 c0 sub) dark=none shift=gag_undercuts_dark end=new_normal
+      Sincere beat (a pond, a lost bag) is inserted into the gag stream and then resolved at once by a joke.
+- h14-06 Ouran High School Host Club e3 (2006 c0 sub) dark=none shift=none end=new_normal
+      Slapstick middle, then a warm, sincere end beat as the hosts help a stranger.
+- h14-08 Tanaka-kun Is Always Listless e2 (2016 c0 sub) dark=none shift=none end=gag_button
+      A calm, sincere-looking scene (Miyano's new quiet) is turned by a one-line reveal into an absurd fear.
+- h14-09 Tanaka-kun Is Always Listless e3 (2016 c0 sub) dark=none shift=gag_undercuts_dark end=new_normal
+      A sincere friendship scene is played straight and then undercut with a gag object (the ugly sweets).
+- h14-12 My Neighbor Seki e3 (2014 c0 sub) dark=none shift=none end=gag_button
+      A warm moment (lending her pencil board) is placed right before the punchline to make the punchline sting.
+- h15-05 Sankarea e2 (2012 c0 sub) dark=threat shift=slow_dread_build+gag_undercuts_dark end=cliffhanger
+      Warm banter and a quiet date open the episode, then the flashback gradually removes the jokes until the last scene is serious; the post-song meta gag then resets the mood.
+- h15-06 Sankarea e3 (2012 c0 sub) dark=hint shift=gag_undercuts_dark end=vow_or_setting_out
+      The episode alternates between warm family comedy at Chihiro's temple and a cold, formal tone at Rea's home, so the two worlds are shown by the style of speech.
+- r01-04 Tamako Market e1 (2013 c0 sub) dark=hint shift=gag_undercuts_dark end=new_normal
+      A gag is interrupted by a single quiet line (the lost mother's song) and then bounced back to slapstick by the bird, so the sad beat is never allowed to sit.
+- r01-08 Aria the Animation e2 (2005 c0 sub) dark=none shift=none end=quiet_image
+      A quarrel is raised to loud volume then dropped into a quiet flashback with soft music, so the audience trades annoyance for warmth in one cut.
+- r02-12 Hinamatsuri e3 (2018 c0 sub) dark=hint shift=gag_undercuts_dark end=quiet_image
+      A warm homeless community scene is shifted by a quick comic prank; the poverty is never lectured on.
+- r03-01 Tengen Toppa Gurren Lagann e1 (2007 c0 sub) dark=threat shift=gag_undercuts_dark end=cliffhanger
+      The sad line about the cave-in comes in a quiet one-on-one beat right after a loud argument and is immediately followed by a lights-out gag, so the grief is acknowledged but not sat in.
+- r03-05 FLCL e2 (2000 c0 sub) dark=threat shift=hard_cut_silence end=vow_or_setting_out
+      Comedy about the robot runs for the first half, then a long wordless stretch and a quiet conversation about a past fire switch the tone to melancholy.
+- r03-07 One-Punch Man e1 (2015 c0 sub) dark=threat shift=gag_undercuts_dark end=gag_button
+      A serious shonen fight sequence is stopped by a single flat reaction shot or a small domestic line; the same trick is used to dip into the hero's sadness for a beat and then back out.
+- r03-10 Gintama e1 (2006 c0 sub) dark=hint shift=gag_undercuts_dark end=cliffhanger
+      A long run of loud gags is interrupted by a single client story told plainly with no jokes, then a sharp gag undercuts it so the sadness is stated but not lingered on.
+- r03-12 Gintama e3 (2006 c0 sub) dark=hint shift=gag_undercuts_dark end=gag_button
+      The episode opens on a sincere father's lesson over slow images and then cuts to a diner comedy; the quiet flashback is revisited at the climax to pay it off.
+- r04-02 Chainsaw Man e2 (2022 c1 sub) dark=threat shift=gag_undercuts_dark end=new_normal
+      A funny scene is followed by a speech that is serious in content but ends on a joke, so tone changes on the last beat of a conversation.
+- r05-02 Hakumei and Mikochi e2 (2018 c0 syn) dark=hint shift=calm_reaction end=quiet_image
+      Each chapter flips the same supernatural rule from joyful to spooky to melancholy; the spooky beat is defused by an explanation within the chapter.
+88

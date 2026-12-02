@@ -1,0 +1,166 @@
+# id|want_beat|talk|first_obstacle|cast|tour|quiet|note
+# want_beat: AV, A1..A5, LATE (midpoint or after), NA.   talk (who carries the talk in the first half): L lead aloud, LV lead's inner voice or narration, P a paired talker (guide, partner, intruder, viewpoint character), M mentor or authority, G group, N outside narrator
+# first_obstacle: REFUSAL (someone says no, mocks, will not believe), LACK (lead's own lack: skill, money, knowledge, nerve), RULE (rule, debt, duty, deadline, order, coercion), INTRUDER (unwanted arrival), DANGER, MISHAP (accident, mix-up), SECRET (something withheld or avoided), RIVAL, NONE, NA
+# tour: N, GUIDE, ERRAND, ROUTINE, PARADE.   quiet: S near-silent lead, P very passive or withdrawn lead, N neither
+g01-01|AV|L|REFUSAL|4|N|N|
+g01-04|NA|G|NA|5|PARADE|N|cast one per chapter, one trait each
+g01-07|NA|G|NA|8|N|N|
+g01-10|NA|G|NA|6|N|N|
+g02-01|A1|G|LACK|5|N|P|drifting lead; the other three carry a deadline
+g02-04|A2|G|LACK|5|GUIDE|N|
+g02-07|A1|N|MISHAP|3|N|S|solo camper; how-to voice; chatty stranger arrives
+g02-10|AV|LV|LACK|3|N|S|cannot speak to people; inner voice; dragged by Nijika
+g04-07|A1|G|LACK|5|PARADE|N|
+g04-10|NA|G|NA|7|N|N|
+g05-04|A3|LV|LACK|3|N|S|speaks only in narration (synopsis)
+g05-07|A2|G|LACK|7|N|N|
+g05-10|A2|L|NA|3|N|N|
+g06-01|A1|L|MISHAP|5|N|N|
+g07-01|A2|P|REFUSAL|4|N|N|
+g07-04|A1|G|RULE|5|N|N|
+g07-07|A2|G|MISHAP|5|N|N|
+g07-10|A1|LV|RULE|6|N|P|polite outside, inner scream on screen
+g08-01|A1|LV|REFUSAL|5|GUIDE|N|guide Hayashida; hunt in B
+g08-04|A1|L|INTRUDER|4|GUIDE|N|
+g08-07|A1|P|LACK|4|N|N|
+g08-10|AV|N|LACK|3|N|N|
+g09-01|A1|G|SECRET|7|N|P|no ambition; watches; Homura and Mami act
+g09-04|AV|L|NONE|6|ERRAND|N|dog chase tours the school
+g09-07|A1|G|SECRET|5|GUIDE|N|
+g09-10|AV|L|DANGER|4|N|N|
+g10-01|A3|M|REFUSAL|2|PARADE|N|five bandmates parked asleep on caption cards
+g10-04|AV|L|SECRET|5|N|N|
+g10-10|A2|L|REFUSAL|3|N|N|
+g11-01|A1|P|DANGER|4|N|S|boss talks; counter on screen; climax off-screen
+g11-04|A1|L|LACK|5|N|N|
+g11-07|A1|P|DANGER|6|N|P|withdrawn; partner explains on the run
+g11-10|A3|G|RULE|6|N|P|shy; the world talks about her
+g12-01|A1|L|RULE|4|N|N|
+g12-04|A2|P|LACK|4|ERRAND|P|timid newcomer; chatty guide; library as goal
+g12-07|A1|G|LACK|2|N|N|
+g12-10|A1|L|SECRET|3|N|N|
+g13-01|A2|LV|DANGER|6|N|N|
+g13-04|A3|L|RULE|4|N|N|
+g13-07|A1|M|RULE|6|N|N|
+g13-10|A4|G|SECRET|5|N|N|client carries the want from A1
+g14-01|A3|G|LACK|6|N|N|
+g14-04|AV|L|LACK|4|N|N|
+g14-07|A2|M|DANGER|5|N|N|
+g15-04|A2|M|INTRUDER|6|N|N|
+g15-07|A2|M|INTRUDER|3|N|N|
+g15-10|A1|L|REFUSAL|3|N|N|
+g16-01|A2|N|REFUSAL|5|N|N|
+g16-04|A1|G|DANGER|4|N|N|silent sister decides the climax by a gesture
+g16-07|A1|L|DANGER|6|N|N|
+g16-10|A2|G|MISHAP|7|N|N|
+g17-01|A4|G|RIVAL|8|PARADE|N|cast shown by a race, one trait each
+g17-04|LATE|N|DANGER|15|PARADE|N|name and grade cards list seven kids
+g17-07|A1|L|MISHAP|6|N|N|
+g17-10|A2|G|NONE|7|ERRAND|N|
+g18-04|LATE|G|REFUSAL|3|N|S|town carries the want before the hero lands (synopsis)
+g18-07|A1|L|LACK|6|ROUTINE|N|
+g18-10|A1|L|MISHAP|2|N|N|
+g19-01|A1|L|LACK|9|N|N|
+g19-04|A2|LV|LACK|5|N|N|
+g19-07|A1|L|REFUSAL|4|N|N|silent bears act for her (synopsis)
+g19-10|A1|L|LACK|5|N|N|
+g20-01|A2|L|REFUSAL|6|N|N|
+g20-04|LATE|G|REFUSAL|7|N|N|a job drives the A-part; the deep want is said in B4
+g20-07|A3|LV|LACK|6|N|N|
+g20-10|A4|M|SECRET|6|N|N|
+g21-07|A3|G|INTRUDER|8|PARADE|S|shortest replies; passengers and radio talk
+g21-10|NA|N|RULE|9|N|N|
+g22-01|A3|LV|MISHAP|4|PARADE|N|
+g22-04|A2|LV|RULE|5|ERRAND|N|
+g22-07|A1|P|LACK|6|GUIDE|P|shy; guide patter; later cast named before seen
+g22-10|NA|G|NA|12|PARADE|N|
+g23-01|AV|L|REFUSAL|4|N|N|
+g23-04|A3|LV|LACK|3|N|N|
+g23-07|A1|G|DANGER|4|N|N|
+g23-10|LATE|G|DANGER|5|N|N|
+g24-01|A3|L|RIVAL|7|N|N|
+g25-01|A2|LV|LACK|4|N|N|
+g25-04|AV|LV|REFUSAL|6|N|N|
+g25-07|A1|L|RIVAL|4|N|N|
+g25-10|A1|G|REFUSAL|5|N|N|
+g26-01|A4|L|DANGER|4|N|N|world and victim shown before the hero appears
+g26-04|LATE|P|MISHAP|3|N|N|
+g26-07|A2|L|LACK|6|N|N|
+g26-10|A5|L|RULE|3|N|N|
+h01-01|A3|L|RIVAL|5|N|N|cast gathered at one table
+h01-04|AV|LV|DANGER|3|N|S|want shown by not reacting
+h01-07|A4|M|RULE|5|N|P|doormat; narrators describe him
+h01-10|A3|M|LACK|4|N|N|
+h02-01|A1|L|REFUSAL|6|N|N|
+h02-04|A1|G|LACK|5|N|N|
+h02-07|AV|LV|INTRUDER|7|N|N|
+h02-10|A1|L|RULE|5|N|N|
+h03-01|A3|P|LACK|5|N|N|
+h03-04|A2|M|RULE|3|N|N|
+h03-07|A2|G|REFUSAL|5|PARADE|N|
+h03-10|AV|G|SECRET|4|N|N|
+h04-01|A2|LV|REFUSAL|4|ERRAND|N|mute assistant beside a narrating lead
+h04-04|AV|P|INTRUDER|6|PARADE|N|
+h04-07|A1|LV|LACK|3|N|P|
+h04-10|A1|LV|REFUSAL|4|N|N|
+h05-01|A4|G|SECRET|6|N|P|older girls carry A2-A3 before she hatches
+h05-04|A4|P|LACK|5|ERRAND|P|follows the local girl; a case gives the tour a goal
+h05-07|A5|G|RULE|6|N|N|
+h05-10|A4|G|SECRET|5|N|N|
+h06-01|A3|L|RULE|7|ERRAND|N|
+h06-04|A3|M|MISHAP|8|PARADE|N|
+h06-07|A4|G|REFUSAL|5|N|N|the boy with the problem carries A1-A2
+h06-10|A4|P|INTRUDER|4|N|P|seen through another character's diary
+h07-01|A3|L|REFUSAL|7|ERRAND|N|
+h07-04|A3|P|DANGER|2|N|S|title lead cannot speak; the boy talks for two
+h07-07|A1|G|RULE|5|N|P|
+h07-10|A1|G|LACK|9|PARADE|P|wordless first 150 s; carried as luggage
+h08-01|A1|L|REFUSAL|6|ERRAND|N|
+h08-04|A2|G|LACK|4|N|N|
+h08-07|A1|G|REFUSAL|6|N|N|
+h08-10|A2|G|REFUSAL|5|N|P|
+h09-01|AV|P|INTRUDER|4|N|N|
+h09-04|A3|G|REFUSAL|4|N|N|
+h09-07|A2|M|INTRUDER|3|N|N|
+h09-10|A1|P|LACK|5|ERRAND|N|a delivery walks the body
+h10-01|AV|G|RULE|9|ERRAND|N|
+h10-04|AV|LV|RULE|3|N|P|one-word answers; the girl's curiosity is the want
+h10-07|AV|LV|LACK|3|N|N|
+h10-10|A1|G|SECRET|6|N|P|stands at the back; one act at the end; silent child
+h11-01|A3|G|REFUSAL|7|N|P|life shown before he speaks; acts by gesture
+h11-04|A2|P|DANGER|5|ERRAND|N|
+h11-07|A3|G|INTRUDER|8|ERRAND|N|
+h11-10|A2|L|RULE|5|N|N|
+h12-01|LATE|G|RULE|7|N|N|household carries A1-A2
+h12-04|A1|L|LACK|7|PARADE|N|
+h12-07|A1|L|RIVAL|4|N|N|
+h12-10|A3|P|RULE|5|N|N|seen through two talkative clerks
+h13-01|AV|L|LACK|8|N|N|
+h13-04|AV|G|MISHAP|5|N|N|
+h13-07|A2|L|RIVAL|6|N|N|
+h13-10|A1|LV|RULE|4|N|N|
+h14-01|AV|L|MISHAP|2|N|N|
+h14-04|A1|G|MISHAP|8|PARADE|P|
+h14-07|AV|P|LACK|5|N|S|carried by Ohta; others guess for him
+h14-10|A1|LV|INTRUDER|3|N|S|both silent in class; inner commentary
+h15-01|A2|LV|DANGER|6|N|N|silent housemate
+h15-04|A1|LV|LACK|5|N|N|
+h15-07|A3|L|INTRUDER|6|N|N|
+h15-10|A5|P|INTRUDER|3|N|N|
+r01-01|A2|G|RULE|5|N|P|
+r01-04|AV|G|INTRUDER|8|ROUTINE|N|one walk through the market, each stall one pitch
+r01-07|A3|L|RULE|5|GUIDE|N|a debate drives the tour
+r01-10|A4|P|INTRUDER|4|N|N|
+r02-04|A2|L|RULE|4|N|N|
+r02-07|A3|N|REFUSAL|5|N|N|
+r02-10|AV|L|INTRUDER|4|N|N|deadpan child intruder
+r03-01|A4|P|RULE|4|N|P|quiet digger; loud partner states the want
+r03-04|A1|LV|INTRUDER|6|N|P|
+r03-07|A3|G|NONE|7|PARADE|P|
+r03-10|AV|G|LACK|12|PARADE|N|caption freeze frames
+r04-01|A5|L|RULE|5|N|N|pet that says one sound decides the turn
+r04-04|A1|G|REFUSAL|5|N|P|
+r04-07|A1|G|SECRET|6|ROUTINE|N|
+r04-10|AV|G|SECRET|8|N|N|
+r05-01|A1|P|NONE|4|GUIDE|N|
+r05-10|A2|G|RULE|6|N|N|

@@ -1,0 +1,86 @@
+base all: 482 cards, 425 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                               110 of 425
+  quiet or silence (silence, quiet, hush, drops, no music)       111 of 425
+  music or sound changes                                          65 of 425
+  same voice / same tone kept (flat, calm, same register)         71 of 425
+  a face or look (face, stare, smile, eyes, glare)                25 of 425
+  a joke or gag right after                                      189 of 425
+  food or a meal                                                 130 of 425
+  told, heard or off-screen (not shown)                           38 of 425
+  a caption or on-screen text                                     20 of 425
+  one line or one image (a single beat)                           30 of 425
+base comps: 203 cards, 193 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                53 of 193
+  quiet or silence (silence, quiet, hush, drops, no music)        44 of 193
+  music or sound changes                                          27 of 193
+  same voice / same tone kept (flat, calm, same register)         41 of 193
+  a face or look (face, stare, smile, eyes, glare)                10 of 193
+  a joke or gag right after                                       76 of 193
+  food or a meal                                                  53 of 193
+  told, heard or off-screen (not shown)                           21 of 193
+  a caption or on-screen text                                     10 of 193
+  one line or one image (a single beat)                           11 of 193
+base gag_undercuts_dark: 129 cards, 129 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                32 of 129
+  quiet or silence (silence, quiet, hush, drops, no music)        26 of 129
+  music or sound changes                                          12 of 129
+  same voice / same tone kept (flat, calm, same register)         19 of 129
+  a face or look (face, stare, smile, eyes, glare)                 4 of 129
+  a joke or gag right after                                       74 of 129
+  food or a meal                                                  58 of 129
+  told, heard or off-screen (not shown)                           11 of 129
+  a caption or on-screen text                                      9 of 129
+  one line or one image (a single beat)                           12 of 129
+base calm_reaction: 64 cards, 64 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                23 of 64
+  quiet or silence (silence, quiet, hush, drops, no music)        13 of 64
+  music or sound changes                                           7 of 64
+  same voice / same tone kept (flat, calm, same register)         29 of 64
+  a face or look (face, stare, smile, eyes, glare)                 3 of 64
+  a joke or gag right after                                       21 of 64
+  food or a meal                                                  24 of 64
+  told, heard or off-screen (not shown)                            9 of 64
+  a caption or on-screen text                                      0 of 64
+  one line or one image (a single beat)                            5 of 64
+base wrong_detail_in_cute_frame: 46 cards, 46 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                14 of 46
+  quiet or silence (silence, quiet, hush, drops, no music)         5 of 46
+  music or sound changes                                           8 of 46
+  same voice / same tone kept (flat, calm, same register)          7 of 46
+  a face or look (face, stare, smile, eyes, glare)                 9 of 46
+  a joke or gag right after                                        7 of 46
+  food or a meal                                                  12 of 46
+  told, heard or off-screen (not shown)                            8 of 46
+  a caption or on-screen text                                      3 of 46
+  one line or one image (a single beat)                            3 of 46
+base slow_dread_build: 49 cards, 49 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                14 of 49
+  quiet or silence (silence, quiet, hush, drops, no music)        21 of 49
+  music or sound changes                                           7 of 49
+  same voice / same tone kept (flat, calm, same register)          7 of 49
+  a face or look (face, stare, smile, eyes, glare)                 1 of 49
+  a joke or gag right after                                       12 of 49
+  food or a meal                                                  10 of 49
+  told, heard or off-screen (not shown)                            7 of 49
+  a caption or on-screen text                                      1 of 49
+  one line or one image (a single beat)                            3 of 49
+base dark_undercuts_gag: 49 cards, 49 with a shift_technique text
+  a cut (hard cut / cut to / cuts)                                16 of 49
+  quiet or silence (silence, quiet, hush, drops, no music)        16 of 49
+  music or sound changes                                           4 of 49
+  same voice / same tone kept (flat, calm, same register)          7 of 49
+  a face or look (face, stare, smile, eyes, glare)                 2 of 49
+  a joke or gag right after                                       31 of 49
+  food or a meal                                                  12 of 49
+  told, heard or off-screen (not shown)                            4 of 49
+  a caption or on-screen text                                      2 of 49
+  one line or one image (a single beat)                            8 of 49
+| device named in the shift text | all (N=425) | comps (N=193) | gag_undercuts_dark (N=129) | calm_reaction (N=64) | wrong_detail_in_cute_frame (N=46) | slow_dread_build (N=49) | dark_undercuts_gag (N=49) |
+|---|---|---|---|---|---|---|---|
+| a cut | 110 (26%) | 53 (27%) | 32 (25%) | 23 (36%) | 14 (30%) | 14 (29%) | 16 (33%) |
+| quiet or silence | 97 (23%) | 40 (21%) | 25 (19%) | 12 (19%) | 4 (9%) | 20 (41%) | 11 (22%) |
+| music or sound changes | 58 (14%) | 25 (13%) | 11 (9%) | 6 (9%) | 7 (15%) | 7 (14%) | 4 (8%) |
+| same voice or register kept | 42 (10%) | 27 (14%) | 7 (5%) | 20 (31%) | 6 (13%) | 4 (8%) | 6 (12%) |
+| a face | 19 (4%) | 8 (4%) | 3 (2%) | 2 (3%) | 8 (17%) | 0 (0%) | 2 (4%) |
+| food or a meal | 18 (4%) | 10 (5%) | 10 (8%) | 5 (8%) | 2 (4%) | 4 (8%) | 0 (0%) |
+| off-screen, heard or told | 10 (2%) | 7 (4%) | 2 (2%) | 4 (6%) | 2 (4%) | 3 (6%) | 2 (4%) |

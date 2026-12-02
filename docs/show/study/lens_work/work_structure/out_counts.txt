@@ -1,0 +1,265 @@
+# 1 AVANT presence (card field avant.present) and length_s
+ep1: N=162 present 106 absent 52 unknown 4; length {'n': 98, 'min': 11, 'q1': 55.0, 'median': 100.0, 'q3': 143.5, 'max': 811}
+   bins: 0-30s 8, 31-60s 22, 61-100s 22, 101-150s 24, 151-200s 8, 201-9999s 14 of 98
+   <=100 s: 52 of 98; <=120 s: 62; >150 s: 22
+ep1_sub: N=143 present 102 absent 41 unknown 0; length {'n': 97, 'min': 11, 'q1': 55.0, 'median': 100.0, 'q3': 142.0, 'max': 811}
+ep1_comp: N=68 present 48 absent 18 unknown 2; length {'n': 42, 'min': 22, 'q1': 50.5, 'median': 102.5, 'q3': 157.5, 'max': 395}
+   bins: 0-30s 3, 31-60s 12, 61-100s 6, 101-150s 10, 151-200s 4, 201-9999s 7 of 42
+   <=100 s: 21 of 42; <=120 s: 25; >150 s: 11
+ep2: N=161 present 101 absent 56 unknown 4; length {'n': 100, 'min': 8, 'q1': 36.0, 'median': 60.0, 'q3': 95.0, 'max': 344}
+ep3: N=159 present 98 absent 57 unknown 4; length {'n': 97, 'min': 8, 'q1': 35.0, 'median': 62.0, 'q3': 92.0, 'max': 275}
+ep23: N=320 present 199 absent 113 unknown 8; length {'n': 197, 'min': 8, 'q1': 36.0, 'median': 60.0, 'q3': 93.0, 'max': 344}
+   bins: 0-30s 34, 31-60s 66, 61-100s 54, 101-150s 24, 151-200s 8, 201-9999s 11 of 197
+   <=100 s: 154 of 197; <=120 s: 171; >150 s: 19
+
+# 2 AVANT_JOB (codes)
+ep1: none 49, world_narration 27, everyday_intro 22, inciting_incident 20, unknown 11, gag_sketch 9, mystery_image 7, other 7, mood_or_scenery 6, flashforward 4  (N=162)
+ep1_comp: world_narration 18, none 17, inciting_incident 12, unknown 5, everyday_intro 5, mystery_image 4, mood_or_scenery 3, flashforward 2, other 1, gag_sketch 1  (N=68)
+ep23: none 103, gag_sketch 34, recap 34, everyday_intro 33, continues_cliffhanger 25, world_narration 24, unknown 20, other 18, inciting_incident 17, mood_or_scenery 8, mystery_image 4  (N=320)
+ep1_sub: none 41, world_narration 25, everyday_intro 21, inciting_incident 20, gag_sketch 9, mystery_image 7, other 7, mood_or_scenery 6, flashforward 4, unknown 3  (N=143)
+ep1 with a coded avant job (not none/unknown): 102: world_narration 27, everyday_intro 22, inciting_incident 20, gag_sketch 9, mystery_image 7, other 7, mood_or_scenery 6, flashforward 4  (N=102)
+ep1 avant length by job (cards with present and length):
+   world_narration: {'n': 23, 'min': 22, 'q1': 41.5, 'median': 56.0, 'q3': 95.5, 'max': 358}
+   gag_sketch: {'n': 9, 'min': 19, 'q1': 46.0, 'median': 100.0, 'q3': 138.0, 'max': 200}
+   everyday_intro: {'n': 22, 'min': 35, 'q1': 97.8, 'median': 131.5, 'q3': 182.8, 'max': 375}
+   mood_or_scenery: {'n': 6, 'min': 25, 'q1': 46.5, 'median': 76.0, 'q3': 92.0, 'max': 177}
+   flashforward: {'n': 4, 'min': 35, 'q1': 56.0, 'median': 72.0, 'q3': 94.5, 'max': 135}
+   inciting_incident: {'n': 18, 'min': 40, 'q1': 110.0, 'median': 118.5, 'q3': 144.8, 'max': 811}
+   mystery_image: {'n': 7, 'min': 55, 'q1': 77.5, 'median': 140.0, 'q3': 219.0, 'max': 643}
+   other: {'n': 7, 'min': 11, 'q1': 20.5, 'median': 45.0, 'q3': 128.5, 'max': 341}
+
+## ep1 avant_job x lead_type  rows=avant_job cols=lead_type  N=162
+| avant_job | newcomer | ordinary_to_chosen | resident | expert | resident_meets_newcomer | ensemble | other | total |
+| none | 16 | 14 | 6 | 3 | 5 | 5 | . | 49 |
+| world_narration | 7 | 6 | 3 | 6 | 2 | 2 | 1 | 27 |
+| everyday_intro | 6 | 3 | 4 | 3 | 6 | . | . | 22 |
+| inciting_incident | 6 | 6 | . | 5 | 3 | . | . | 20 |
+| unknown | 3 | 6 | 1 | 1 | . | . | . | 11 |
+| gag_sketch | 3 | . | . | 2 | 1 | 2 | 1 | 9 |
+| mystery_image | 2 | 2 | 2 | . | 1 | . | . | 7 |
+| other | 2 | 1 | 3 | 1 | . | . | . | 7 |
+| mood_or_scenery | 3 | 1 | . | . | 1 | 1 | . | 6 |
+| flashforward | . | 1 | 2 | . | 1 | . | . | 4 |
+
+## ep1 avant_job x dark_level  rows=avant_job cols=dark_level  N=162
+| avant_job | threat | death_or_gore | none | hint | total |
+| none | 19 | 11 | 14 | 5 | 49 |
+| world_narration | 11 | 6 | 1 | 9 | 27 |
+| everyday_intro | 4 | 3 | 6 | 9 | 22 |
+| inciting_incident | 7 | 9 | 2 | 2 | 20 |
+| unknown | 5 | 1 | 2 | 3 | 11 |
+| gag_sketch | 4 | 1 | 3 | 1 | 9 |
+| mystery_image | 2 | 4 | . | 1 | 7 |
+| other | 4 | . | 3 | . | 7 |
+| mood_or_scenery | 1 | 1 | 2 | 2 | 6 |
+| flashforward | 2 | 1 | 1 | . | 4 |
+
+## ep1 first_wrongness x dark_level  rows=first_wrongness cols=dark_level  N=162
+| first_wrongness | threat | death_or_gore | none | hint | total |
+| first_third | 28 | 22 | 1 | 12 | 63 |
+| cold_open | 20 | 11 | . | 7 | 38 |
+| none | . | . | 33 | 1 | 34 |
+| middle | 11 | 3 | . | 11 | 25 |
+| last_third | . | 1 | . | 1 | 2 |
+
+# 3 OP position (card field op) by episode, and music_story_use op_withheld_or_moved
+ep1: N=162 op: {'after_avant': 79, 'at_start': 32, 'unknown': 30, 'none': 16, 'at_end': 5}; op_withheld_or_moved 25
+ep1_sub: N=143 op: {'after_avant': 79, 'at_start': 32, 'none': 16, 'unknown': 12, 'at_end': 4}; op_withheld_or_moved 24
+ep1_comp: N=68 op: {'after_avant': 36, 'unknown': 12, 'at_start': 9, 'none': 7, 'at_end': 4}; op_withheld_or_moved 14
+ep2: N=161 op: {'after_avant': 94, 'at_start': 36, 'unknown': 25, 'none': 6}; op_withheld_or_moved 4
+ep3: N=159 op: {'after_avant': 91, 'at_start': 39, 'unknown': 25, 'none': 4}; op_withheld_or_moved 4
+ep23: N=320 op: {'after_avant': 185, 'at_start': 75, 'unknown': 50, 'none': 10}; op_withheld_or_moved 8
+   ep1 dark=none: N=34 withheld/moved 2; op none 0, at_end 0
+   ep1 dark=hint: N=32 withheld/moved 5; op none 2, at_end 1
+   ep1 dark=threat: N=59 withheld/moved 9; op none 10, at_end 1
+   ep1 dark=death_or_gore: N=37 withheld/moved 9; op none 4, at_end 3
+
+# 4 OP measured (full-length timed cards, songs() heuristic)
+ep1: timed full 139, OP found 87; start {'n': 87, 'min': 0, 'q1': 36.2, 'median': 84.0, 'q3': 131.2, 'max': 395}; gap length {'n': 87, 'min': 62, 'q1': 84.9, 'median': 94.1, 'q3': 102.5, 'max': 148.1}; song over at {'n': 87, 'min': 71, 'q1': 127.0, 'median': 179.0, 'q3': 231.3, 'max': 504}
+   OP starts at 0-10 s 13, 11-60 25, 61-120 21, 121-180 15, >180 13
+   song over by 2:30 33, by 3:00 44, by 3:20 52, by 4:00 67, later than 5:00 7 of 87
+   gap >= 95 s: 43; >= 98 s 35; 85-100 38; < 85 22 of 87
+   no OP gap found: 52; of those card op field: {'at_start': 16, 'none': 14, 'after_avant': 8, 'unknown': 10, 'at_end': 4}
+ep1_comp: timed full 59, OP found 35; start {'n': 35, 'min': 0, 'q1': 48.5, 'median': 88.9, 'q3': 128.0, 'max': 395}; gap length {'n': 35, 'min': 62, 'q1': 86.9, 'median': 94.1, 'q3': 104.0, 'max': 140}; song over at {'n': 35, 'min': 91, 'q1': 140.3, 'median': 183.0, 'q3': 238.9, 'max': 504}
+   OP starts at 0-10 s 1, 11-60 14, 61-120 9, 121-180 5, >180 6
+   song over by 2:30 12, by 3:00 16, by 3:20 22, by 4:00 26, later than 5:00 3 of 35
+   gap >= 95 s: 17; >= 98 s 15; 85-100 16; < 85 8 of 35
+   no OP gap found: 24; of those card op field: {'none': 6, 'after_avant': 4, 'at_start': 7, 'at_end': 3, 'unknown': 4}
+ep23: timed full 277, OP found 216; start {'n': 216, 'min': 0, 'q1': 20.8, 'median': 50.5, 'q3': 86.2, 'max': 396}; gap length {'n': 216, 'min': 56, 'q1': 85.7, 'median': 92.9, 'q3': 100.0, 'max': 132}; song over at {'n': 216, 'min': 71, 'q1': 115.8, 'median': 147.4, 'q3': 175.0, 'max': 459}
+   OP starts at 0-10 s 38, 11-60 89, 61-120 66, 121-180 11, >180 12
+   song over by 2:30 114, by 3:00 166, by 3:20 180, by 4:00 198, later than 5:00 8 of 216
+   gap >= 95 s: 93; >= 98 s 64; 85-100 113; < 85 51 of 216
+   no OP gap found: 61; of those card op field: {'at_start': 37, 'unknown': 14, 'none': 8, 'after_avant': 2}
+
+# 5 FIRST LINE (ep1, timed)
+ep1: {'n': 143, 'min': 0, 'q1': 4.7, 'median': 16.6, 'q3': 80.3, 'max': 162}; <=5 s 37, <=10 57, <=30 87, <=60 102, >90 31 of 143
+ep1_comp: {'n': 59, 'min': 0.3, 'q1': 5.8, 'median': 14.9, 'q3': 50.7, 'max': 162}; <=5 s 12, <=10 25, <=30 40, <=60 45, >90 9 of 59
+ep23: {'n': 285, 'min': -0.1, 'q1': 2.3, 'median': 7.3, 'q3': 80.8, 'max': 164.2}; <=5 s 114, <=10 159, <=30 199, <=60 205, >90 59 of 285
+   ep1 avant present: {'n': 102, 'min': 0, 'q1': 3.1, 'median': 8.9, 'q3': 24.8, 'max': 162}; <=10 s 54, <=30 80 of 102
+   ep1 no avant: {'n': 41, 'min': 1.0, 'q1': 71.0, 'median': 92.0, 'q3': 107.0, 'max': 136.0}; <=10 s 3, <=30 7 of 41
+   ep1 avant present: first line inside the avant 91 of 97; first line before 25% of avant 71
+
+# 6 EP_SHAPE and MIDPOINT
+ep1 ep_shape: single_story 137, two_or_three_segments 14, many_sketches 7, a_plot_b_plot 3, other 1  (N=162)
+ep1 midpoint: reveal 42, escalation 31, reversal 26, location_change 21, arrival 20, segment_break 14, none_clear 8  (N=162)
+ep1_comp ep_shape: single_story 60, two_or_three_segments 6, many_sketches 1, a_plot_b_plot 1  (N=68)
+ep1_comp midpoint: reveal 27, escalation 11, arrival 10, location_change 7, reversal 6, segment_break 6, none_clear 1  (N=68)
+ep23 ep_shape: single_story 241, two_or_three_segments 35, a_plot_b_plot 32, many_sketches 12  (N=320)
+ep23 midpoint: reveal 89, location_change 60, escalation 57, reversal 48, segment_break 27, arrival 24, none_clear 15  (N=320)
+
+## ALL midpoint_kind x ep_shape  rows=midpoint_kind cols=ep_shape  N=482
+| midpoint_kind | single_story | two_or_three_segments | a_plot_b_plot | many_sketches | other | total |
+| reveal | 122 | . | 9 | . | . | 131 |
+| escalation | 79 | 3 | 4 | 2 | . | 88 |
+| location_change | 59 | 11 | 10 | . | 1 | 81 |
+| reversal | 65 | 3 | 6 | . | . | 74 |
+| arrival | 36 | 3 | 4 | 1 | . | 44 |
+| segment_break | . | 29 | . | 12 | . | 41 |
+| none_clear | 17 | . | 2 | 4 | . | 23 |
+
+## EP1 midpoint_kind x ep_shape  rows=midpoint_kind cols=ep_shape  N=162
+| midpoint_kind | single_story | two_or_three_segments | many_sketches | a_plot_b_plot | other | total |
+| reveal | 42 | . | . | . | . | 42 |
+| escalation | 29 | 2 | . | . | . | 31 |
+| reversal | 23 | 2 | . | 1 | . | 26 |
+| location_change | 17 | 2 | . | 1 | 1 | 21 |
+| arrival | 19 | . | . | 1 | . | 20 |
+| segment_break | . | 8 | 6 | . | . | 14 |
+| none_clear | 7 | . | 1 | . | . | 8 |
+ep1 single_story+a_plot_b_plot midpoint: reveal 42, escalation 29, reversal 24, arrival 20, location_change 18, none_clear 7  (N=140)
+
+## EP1 one-story shows midpoint_kind x dark_level  rows=midpoint_kind cols=dark_level  N=140
+| midpoint_kind | threat | death_or_gore | hint | none | total |
+| reveal | 18 | 10 | 11 | 3 | 42 |
+| escalation | 13 | 8 | 4 | 4 | 29 |
+| reversal | 8 | 8 | 1 | 7 | 24 |
+| arrival | 9 | 6 | 3 | 2 | 20 |
+| location_change | 6 | 2 | 6 | 4 | 18 |
+| none_clear | 1 | 1 | 1 | 4 | 7 |
+
+## EP1 one-story shows midpoint_kind x lead_type  rows=midpoint_kind cols=lead_type  N=140
+| midpoint_kind | newcomer | ordinary_to_chosen | resident_meets_newcomer | resident | expert | ensemble | other | total |
+| reveal | 12 | 13 | 6 | 3 | 6 | 1 | 1 | 42 |
+| escalation | 8 | 5 | 2 | 7 | 7 | . | . | 29 |
+| reversal | 7 | 10 | 3 | 1 | 2 | 1 | . | 24 |
+| arrival | 5 | 9 | 5 | 1 | . | . | . | 20 |
+| location_change | 7 | 1 | 3 | 3 | 3 | 1 | . | 18 |
+| none_clear | 2 | 1 | 1 | 3 | . | . | . | 7 |
+
+# 7 CLIMAX, AGENCY, ENDING
+ep1 climax: fight_or_chase 61, reveal_or_twist 32, choice_or_confession 24, gag_topper 19, quiet_gesture 8, performance_or_event 7, other 6, ritual_or_cure 5  (N=162)
+ep1 ending: gag_button 45, new_normal 34, quiet_image 24, cliffhanger 19, vow_or_setting_out 17, ominous_hint 14, other 9  (N=162)
+ep1 lead_agency: acts 74, watches 41, fails 18, na 16, helps 13  (N=162)
+ep1_comp climax: fight_or_chase 30, reveal_or_twist 17, choice_or_confession 6, ritual_or_cure 5, gag_topper 4, quiet_gesture 3, other 2, performance_or_event 1  (N=68)
+ep1_comp ending: new_normal 16, gag_button 15, ominous_hint 11, quiet_image 10, cliffhanger 10, vow_or_setting_out 4, other 2  (N=68)
+ep1_comp lead_agency: acts 24, watches 21, fails 11, na 6, helps 6  (N=68)
+ep23 climax: fight_or_chase 88, gag_topper 51, reveal_or_twist 48, choice_or_confession 48, quiet_gesture 26, other 23, performance_or_event 23, ritual_or_cure 13  (N=320)
+ep23 ending: gag_button 94, quiet_image 68, new_normal 51, cliffhanger 30, other 28, ominous_hint 27, vow_or_setting_out 22  (N=320)
+ep23 lead_agency: acts 154, watches 69, fails 39, na 36, helps 22  (N=320)
+
+## EP1 climax_kind x ending_kind  rows=climax_kind cols=ending_kind  N=162
+| climax_kind | gag_button | new_normal | quiet_image | cliffhanger | vow_or_setting_out | ominous_hint | other | total |
+| fight_or_chase | 19 | 13 | 7 | 7 | 6 | 5 | 4 | 61 |
+| reveal_or_twist | 6 | 5 | 6 | 6 | 4 | 4 | 1 | 32 |
+| choice_or_confession | 2 | 5 | 4 | 5 | 6 | 1 | 1 | 24 |
+| gag_topper | 14 | 2 | 1 | . | . | . | 2 | 19 |
+| quiet_gesture | 2 | 3 | 2 | . | 1 | . | . | 8 |
+| performance_or_event | 2 | 3 | 2 | . | . | . | . | 7 |
+| other | . | 1 | 2 | 1 | . | 1 | 1 | 6 |
+| ritual_or_cure | . | 2 | . | . | . | 3 | . | 5 |
+
+## EP1 ending_kind x dark_level  rows=ending_kind cols=dark_level  N=162
+| ending_kind | threat | death_or_gore | none | hint | total |
+| gag_button | 15 | 6 | 16 | 8 | 45 |
+| new_normal | 14 | 4 | 7 | 9 | 34 |
+| quiet_image | 4 | 8 | 7 | 5 | 24 |
+| cliffhanger | 12 | 4 | 1 | 2 | 19 |
+| vow_or_setting_out | 6 | 8 | 1 | 2 | 17 |
+| ominous_hint | 6 | 5 | . | 3 | 14 |
+| other | 2 | 2 | 2 | 3 | 9 |
+
+## EP1 climax_kind x lead_agency  rows=climax_kind cols=lead_agency  N=162
+| climax_kind | acts | watches | fails | na | helps | total |
+| fight_or_chase | 39 | 9 | 6 | 1 | 6 | 61 |
+| reveal_or_twist | 6 | 21 | 1 | 2 | 2 | 32 |
+| choice_or_confession | 16 | 1 | 3 | 1 | 3 | 24 |
+| gag_topper | 3 | 3 | 5 | 8 | . | 19 |
+| quiet_gesture | 3 | 3 | . | 1 | 1 | 8 |
+| performance_or_event | 4 | 2 | 1 | . | . | 7 |
+| other | 2 | . | 1 | 3 | . | 6 |
+| ritual_or_cure | 1 | 2 | 1 | . | 1 | 5 |
+
+## EP1 COMPS climax_kind x ending_kind  rows=climax_kind cols=ending_kind  N=68
+| climax_kind | new_normal | gag_button | ominous_hint | quiet_image | cliffhanger | vow_or_setting_out | other | total |
+| fight_or_chase | 8 | 9 | 4 | 2 | 5 | 1 | 1 | 30 |
+| reveal_or_twist | . | 3 | 3 | 5 | 3 | 2 | 1 | 17 |
+| choice_or_confession | 2 | . | . | 2 | 1 | 1 | . | 6 |
+| ritual_or_cure | 2 | . | 3 | . | . | . | . | 5 |
+| gag_topper | 1 | 3 | . | . | . | . | . | 4 |
+| quiet_gesture | 2 | . | . | 1 | . | . | . | 3 |
+| other | . | . | 1 | . | 1 | . | . | 2 |
+| performance_or_event | 1 | . | . | . | . | . | . | 1 |
+
+# 8 C-PART
+ep1: {'none': 67, 'preview_only': 55, 'gag_button': 22, 'sting_or_reveal': 8, 'other': 5, 'epilogue': 5}; story scene after ED 40 of 162
+ep1_sub: {'preview_only': 54, 'none': 50, 'gag_button': 21, 'sting_or_reveal': 8, 'other': 5, 'epilogue': 5}; story scene after ED 39 of 143
+ep1_comp: {'none': 30, 'preview_only': 24, 'gag_button': 6, 'sting_or_reveal': 5, 'other': 2, 'epilogue': 1}; story scene after ED 14 of 68
+ep2: {'none': 66, 'preview_only': 54, 'gag_button': 21, 'other': 7, 'epilogue': 7, 'sting_or_reveal': 6}; story scene after ED 41 of 161
+ep3: {'none': 67, 'preview_only': 51, 'gag_button': 27, 'sting_or_reveal': 5, 'other': 5, 'epilogue': 4}; story scene after ED 41 of 159
+ep23: {'none': 133, 'preview_only': 105, 'gag_button': 48, 'other': 12, 'sting_or_reveal': 11, 'epilogue': 11}; story scene after ED 82 of 320
+
+## EP1 ending_kind x c_part_job  rows=ending_kind cols=c_part_job  N=162
+| ending_kind | none | preview_only | gag_button | sting_or_reveal | other | epilogue | total |
+| gag_button | 16 | 12 | 11 | 2 | 2 | 2 | 45 |
+| new_normal | 13 | 14 | 3 | 2 | 1 | 1 | 34 |
+| quiet_image | 10 | 8 | 1 | 2 | 2 | 1 | 24 |
+| cliffhanger | 10 | 8 | 1 | . | . | . | 19 |
+| vow_or_setting_out | 9 | 4 | 3 | . | . | 1 | 17 |
+| ominous_hint | 4 | 7 | 1 | 2 | . | . | 14 |
+| other | 5 | 2 | 2 | . | . | . | 9 |
+
+## EP1 dark_level x c_part_job  rows=dark_level cols=c_part_job  N=162
+| dark_level | none | preview_only | gag_button | sting_or_reveal | other | epilogue | total |
+| threat | 23 | 25 | 4 | 4 | 2 | 1 | 59 |
+| death_or_gore | 19 | 11 | 4 | 1 | 1 | 1 | 37 |
+| none | 13 | 10 | 10 | . | 1 | . | 34 |
+| hint | 12 | 9 | 4 | 3 | 1 | 3 | 32 |
+   ep1 after-ED dialogue span, job=gag_button: {'n': 19, 'min': 9.7, 'q1': 13.9, 'median': 21.2, 'q3': 28.5, 'max': 60.0}
+   ep1 after-ED dialogue span, job=sting_or_reveal: {'n': 6, 'min': 11, 'q1': 14.3, 'median': 27.5, 'q3': 39.7, 'max': 94.2}
+   ep1 after-ED dialogue span, job=epilogue: {'n': 4, 'min': 19.8, 'q1': 25.5, 'median': 37.0, 'q3': 50.8, 'max': 63.3}
+   ep1 after-ED dialogue span, job=other: {'n': 3, 'min': 8.9, 'q1': 11.0, 'median': 13.0, 'q3': 13.2, 'max': 13.4}
+   ep1 after-ED dialogue span, job=preview_only: {'n': 38, 'min': 3.3, 'q1': 13.0, 'median': 14.9, 'q3': 26.2, 'max': 45.8}
+   ep23 after-ED dialogue span, job=gag_button: {'n': 43, 'min': 11.5, 'q1': 14.2, 'median': 26.1, 'q3': 49.0, 'max': 128.2}
+   ep23 after-ED dialogue span, job=sting_or_reveal: {'n': 9, 'min': 8, 'q1': 23.8, 'median': 25.6, 'q3': 55.0, 'max': 189.3}
+   ep23 after-ED dialogue span, job=epilogue: {'n': 10, 'min': 3, 'q1': 18.0, 'median': 29.9, 'q3': 35.8, 'max': 87.7}
+   ep23 after-ED dialogue span, job=other: {'n': 11, 'min': 3, 'q1': 9.0, 'median': 12.1, 'q3': 12.9, 'max': 225}
+   ep23 after-ED dialogue span, job=preview_only: {'n': 74, 'min': 3.1, 'q1': 13.7, 'median': 18.9, 'q3': 26.9, 'max': 106.4}
+
+# 9 ED position, story time, scenes, pace (timed, full-length)
+ep1: N timed full 139; ED found 99 start {'n': 99, 'min': 1193, 'q1': 1305.5, 'median': 1324.0, 'q3': 1350.0, 'max': 1529.4}
+   body from OP end to ED start (s) {'n': 68, 'min': 991.4, 'q1': 1082.5, 'median': 1153.5, 'q3': 1186.2, 'max': 1319}; middle of body at (s) {'n': 68, 'min': 670.7, 'q1': 720.5, 'median': 745.2, 'q3': 780.8, 'max': 941.6}
+   scenes {'n': 138, 'min': 4, 'q1': 11.0, 'median': 15.0, 'q3': 20.0, 'max': 41}; <=10 31, 11-15 45, 16-20 35, >20 27 of 138
+   lines/min {'n': 138, 'min': 8.5, 'q1': 13.9, 'median': 16.1, 'q3': 18.1, 'max': 36.0}; <=8 0 of 138; longest silence {'n': 138, 'min': 9.9, 'q1': 23.1, 'median': 34.5, 'q3': 44.9, 'max': 107.3}
+ep1_comp: N timed full 59; ED found 40 start {'n': 40, 'min': 1222, 'q1': 1309.2, 'median': 1321.5, 'q3': 1346.1, 'max': 1437}
+   body from OP end to ED start (s) {'n': 27, 'min': 1008.1, 'q1': 1073.7, 'median': 1152.0, 'q3': 1177.0, 'max': 1258.7}; middle of body at (s) {'n': 27, 'min': 690.0, 'q1': 721.5, 'median': 736.5, 'q3': 779.7, 'max': 852.5}
+   scenes {'n': 58, 'min': 6, 'q1': 9.2, 'median': 13.0, 'q3': 19.0, 'max': 41}; <=10 19, 11-15 21, 16-20 6, >20 12 of 58
+   lines/min {'n': 58, 'min': 8.5, 'q1': 13.7, 'median': 16.1, 'q3': 17.7, 'max': 27.6}; <=8 0 of 58; longest silence {'n': 58, 'min': 9.9, 'q1': 24.6, 'median': 34.2, 'q3': 43.2, 'max': 59.8}
+ep23: N timed full 277; ED found 212 start {'n': 212, 'min': 1115, 'q1': 1289.4, 'median': 1324.0, 'q3': 1345.0, 'max': 1527.4}
+   body from OP end to ED start (s) {'n': 178, 'min': 845.3, 'q1': 1125.2, 'median': 1173.5, 'q3': 1212.6, 'max': 1364.1}; middle of body at (s) {'n': 178, 'min': 607.5, 'q1': 716.0, 'median': 734.0, 'q3': 752.9, 'max': 884.4}
+   scenes {'n': 277, 'min': 3, 'q1': 10.0, 'median': 12.0, 'q3': 18.0, 'max': 48}; <=10 95, 11-15 84, 16-20 58, >20 40 of 277
+   lines/min {'n': 277, 'min': 8.2, 'q1': 14.9, 'median': 16.8, 'q3': 18.6, 'max': 27.9}; <=8 0 of 277; longest silence {'n': 277, 'min': 6.5, 'q1': 20.0, 'median': 27.0, 'q3': 39.1, 'max': 115.7}
+   scene method gap_rule: n=230 scenes {'n': 230, 'min': 3, 'q1': 10.0, 'median': 14.0, 'q3': 19.0, 'max': 48}
+   scene method reading: n=134 scenes {'n': 134, 'min': 4, 'q1': 10.0, 'median': 12.0, 'q3': 16.0, 'max': 31}
+   scene method other: n=52 scenes {'n': 51, 'min': 4, 'q1': 12.0, 'median': 16.0, 'q3': 19.0, 'max': 25}
+   ep1 shape single_story: scenes {'n': 117, 'min': 7, 'q1': 11.0, 'median': 14.0, 'q3': 19.0, 'max': 41}
+   ep1 shape a_plot_b_plot: scenes {'n': 2, 'min': 22, 'q1': 22.0, 'median': 22.0, 'q3': 22.0, 'max': 22}
+   ep1 shape two_or_three_segments: scenes {'n': 11, 'min': 6, 'q1': 9.5, 'median': 16.0, 'q3': 19.5, 'max': 26}
+   ep1 shape many_sketches: scenes {'n': 7, 'min': 4, 'q1': 11.5, 'median': 18.0, 'q3': 27.5, 'max': 37}
+   ep1 shape other: scenes {'n': 1, 'min': 18, 'q1': 18, 'median': 18, 'q3': 18, 'max': 18}
+
+# 10 relation_to_ep1 (ep2-3)
+same_format_new_case 132, continues_serial 93, new_cast_member_focus 63, expands_world 32  (N=320)
+same_format_new_case 64, continues_serial 52, new_cast_member_focus 29, expands_world 16  (N=161)
+same_format_new_case 68, continues_serial 41, new_cast_member_focus 34, expands_world 16  (N=159)
+lead_type ep1: newcomer 48, ordinary_to_chosen 40, resident 21, expert 21, resident_meets_newcomer 20, ensemble 10, other 2  (N=162)
+lead_type ep1 comps: newcomer 23, ordinary_to_chosen 21, expert 9, resident 8, resident_meets_newcomer 4, ensemble 2, other 1  (N=68)

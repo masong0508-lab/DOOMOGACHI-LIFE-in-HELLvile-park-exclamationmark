@@ -1,0 +1,147 @@
+avant_job  (exactly one code): What job does the scene BEFORE the opening song do?
+    none: there is no scene before the opening song (or the episode has no cold open)
+    flashforward: it starts inside a later moment of this story (often the climax) and then goes back
+    mystery_image: an unexplained scene from the past or from elsewhere that the episode or series will explain
+    world_narration: a narrator, text, legend or storybook states the rule or history of the world
+    everyday_intro: the lead's ordinary life or routine before anything changes
+    inciting_incident: the event that starts the story happens before the song
+    gag_sketch: a short joke or sketch that stands on its own
+    recap: a recap of earlier episodes
+    continues_cliffhanger: it picks up straight from the last episode's final beat (episodes 2 and later)
+    mood_or_scenery: a wordless or atmospheric opening: place and tone, no story event yet
+    other: something else
+    unknown: the card does not say
+ep_shape  (exactly one code): What is the shape of the whole episode?
+    single_story: one continuous story with one main line
+    a_plot_b_plot: two lines that run side by side and meet or echo
+    two_or_three_segments: two or three separate stories, often with their own titles
+    many_sketches: four or more short sketches
+    other: something else
+midpoint_kind  (exactly one code): What happens at the middle (around the eyecatch)?
+    reveal: new information changes what the problem is
+    arrival: a new character or threat arrives
+    escalation: the same problem gets worse or bigger
+    reversal: a win turns into a loss, or a loss into a chance
+    location_change: the story moves to a new place or a new phase of the day
+    segment_break: only a break between unrelated segments
+    none_clear: no clear turn
+climax_kind  (exactly one code): What kind of scene is the climax?
+    fight_or_chase: a fight, a chase, a rescue under danger
+    choice_or_confession: the lead says or chooses something hard
+    performance_or_event: a concert, a festival, a game, a contest, a meal: a public event
+    reveal_or_twist: the truth comes out, or the ground shifts
+    gag_topper: the biggest joke of the episode
+    quiet_gesture: a small kind act or a shared quiet moment
+    ritual_or_cure: a calm procedure decides it: a cure, a rite, an exorcism, a naming, a rule carried out
+    other: something else
+lead_agency  (exactly one code): At the climax, what does the lead do?
+    acts: the lead's own choice or action decides it
+    helps: the lead makes it possible and someone else finishes it
+    watches: others or luck decide it; the lead looks on
+    fails: the lead tries and fails, or is cut off (cliffhanger)
+    na: no single lead, or cannot tell
+ending_kind  (exactly one code): What is the last story beat before the ending song?
+    cliffhanger: open danger or an unanswered shock
+    ominous_hint: calm on top, with one detail that is wrong or a threat only we see
+    new_normal: settled: the lead now has a place, a friend, a job or a promise
+    gag_button: a last joke
+    quiet_image: a held image or small gesture, neither joke nor threat
+    vow_or_setting_out: the lead states a goal, takes up a challenge or sets out: the engine starts
+    other: something else
+c_part_job  (exactly one code): What does the scene AFTER the ending song do?
+    none: there is none
+    gag_button: one more joke
+    sting_or_reveal: a new threat, twist or mystery
+    epilogue: an emotional close or a look at what came of it
+    preview_only: only a next-episode preview
+    other: something else
+want_kind  (exactly one code): What does the lead want in this episode?
+    join_or_belong: to be accepted, make a friend, find a home or a place in a group
+    get_object_or_place: to get or reach a concrete thing or place
+    protect_or_save: to protect or save someone
+    win_or_prove: to win, to be the best, to prove something
+    solve_or_find_out: to solve a mystery or learn a truth
+    escape_or_survive: to get away or stay alive
+    keep_things_as_they_are: to keep a quiet life; the lead resists the plot
+    do_a_job_or_mission: to carry out a task, an order or a duty given by someone else
+    none_clear: no clear want
+want_shown_by  (exactly one code): How do we learn the want?
+    action: we see the lead reach for it or work at it
+    spoken: the lead says it
+    others_tell: someone else says it about the lead
+    narration: a narrator or inner voice says it
+    not_shown: it is not shown
+lead_type  (exactly one code): Who is the lead, relative to the world of the show?
+    newcomer: the lead arrives in a new place or group and learns it with us
+    resident_meets_newcomer: the lead is at home and a stranger or strange thing arrives
+    ordinary_to_chosen: an ordinary person gets a power, a contract or a mission
+    expert: the lead already knows the job and we catch up
+    resident: the lead simply lives in this world; nobody new arrives (everyday shows, and later episodes of any show)
+    ensemble: a group with no single lead
+    other: something else
+exposition  (one or two codes, as a list): How is the world's rule taught? (up to two)
+    newcomer_asks: someone new asks, or is told, on our behalf
+    shown_by_breaking: someone breaks the rule and we see the cost
+    mentor_explains: a guide or expert explains
+    narrator_or_text: a narrator, a caption, a sign, a book
+    gag_demonstrates: a joke shows the rule
+    discovered_by_lead: the lead finds it out alone from what they see
+    withheld: it is kept as a mystery on purpose
+    none_needed: the world needs no special rule
+comedy_engine  (one or two codes, as a list): What makes it funny? (up to two)
+    straight_man_and_fool: one says or does the absurd thing, one reacts (boke and tsukkomi)
+    deadpan_understatement: calm or flat reactions to big things
+    escalation_rule_of_three: a thing repeats and grows, often three times
+    running_gag_callback: a joke returns later, changed
+    absurd_logic_played_straight: a strange premise followed with full seriousness
+    slapstick_or_visual: bodies, falls, faces, visual gags
+    parody_or_meta: jokes about other works or about being a show
+    character_gap: the gap between how someone looks and what they are
+    awkwardness: shyness, embarrassment, social pain
+    wordplay: puns and misheard words
+    none: it is not a funny episode
+dark_level  (exactly one code): How dark does the episode get?
+    none: nothing dark
+    hint: unease only: a wrong detail, a sad shadow
+    threat: real danger or a monster is shown
+    death_or_gore: death, blood or body horror on screen
+shift  (one or two codes, as a list): How does it move between light and dark? (up to two)
+    none: it does not move between them
+    hard_cut_silence: a hard cut, and the music stops
+    wrong_detail_in_cute_frame: a cute picture with one thing wrong in it
+    calm_reaction: people treat the horror as normal; the calm is the joke or the chill
+    slow_dread_build: unease grows step by step
+    sudden_violence: violence arrives with no warning
+    gag_undercuts_dark: a joke lands right after or inside the dark moment
+    dark_undercuts_gag: a joke turns real: someone is really hurt, really gone
+    music_change: the score changes key, tempo or instrument to turn the mood
+    mask_slip: a kind or cute character shows another face for a moment
+first_wrongness  (exactly one code): Where does the first dark or wrong signal appear?
+    none: nowhere
+    cold_open: before the opening song
+    first_third: in the first third of the story
+    middle: around the middle
+    last_third: in the last third
+    final_minute: only in the last minute or after the credits
+payoff_style  (one or two codes, as a list): What kind of setups and pay-offs does it use? (up to two)
+    object_returns: a thing seen early matters later
+    line_returns: a line or word comes back with a new meaning
+    running_gag_tops: a repeated joke gets a final, bigger turn
+    skill_or_rule_used: a rule or skill explained early is used to win
+    promise_kept_or_broken: a promise, plan or fear from early comes true
+    visual_echo: an early image returns, changed
+    none: none worth naming
+music_story_use  (one or two codes, as a list): What does music do inside the story? (up to two; only what the card says)
+    none_noted: the card notes nothing
+    diegetic_song_or_tune: characters sing, play or hum in the story
+    music_stops_for_gag_or_scare: the score stops to make a joke or a scare land
+    insert_song_at_climax: a song plays over the climax
+    ed_over_final_scene: the ending song starts over the last scene
+    op_withheld_or_moved: the opening song is missing, late or played at the end
+    leitmotif_noted: a repeated theme tied to a person or idea
+relation_to_ep1  (exactly one code): For episodes 2 and 3: how does the episode relate to episode 1?
+    na_ep1: this IS episode 1
+    same_format_new_case: the same engine again with a new case, guest or gag
+    continues_serial: it carries straight on from the last episode's events
+    new_cast_member_focus: it brings in or centres on a new main character
+    expands_world: it opens a new part of the world or a new rule

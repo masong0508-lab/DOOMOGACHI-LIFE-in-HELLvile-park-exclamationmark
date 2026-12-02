@@ -1,0 +1,354 @@
+### g01-06 | Azumanga Daioh ep3 (2002) S comp=0 msu=none_noted dark=none climax=gag_topper end=quiet_image
+   [borrow] Give two adults a friendly rivalry and let each scene move one point of the score.
+### g01-08 | Nichijou - My Ordinary Life ep2 (2011) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [shift] The camera and score treat a trivial chase as an action movie, then a flat reaction ends it.
+### g02-01 | K-On! ep1 (2009) S comp=0 msu=diegetic_song_or_tune dark=none climax=performance_or_event end=new_normal
+   [a2] Ritsu and Mio go to the music room to join the light music club, but it was suspended because every member graduated, therefore the club must be rebuilt from nothing.
+   [mid] Around 11:30 the girls fear suspension, and Yui, still looking for something to do, hears light music and decides it must be easy, therefore the missing fourth member walks in by a misunderstanding.
+   [b1] Yui is welcomed as an expert guitarist because of a misunderstanding, but she cannot play and only owns a harmonica, therefore the club has to hide how thin it really is.
+   [b4] The band plays with the dialogue dropped out for about a minute, therefore the viewer is given the same moment of awe as Yui.
+   [ending] Yui joins as a real member and is told she must buy a guitar; the last story line is a worried remark about whether the club will manage after recruiting her.
+   [next_hook] The preview shows the next episode, titled Instrument!, so the open problem is the guitar she does not have.
+   [prot.how_the_want_is_shown] She wanders through recruiting booths, tries to sign up for several unrelated clubs, hesitates, and finally walks into the music room by misreading the club's name.
+   [expo] The one hard rule (a club needs enough members by a date or it is suspended) is told by a teacher as an offhand notice, then turned into a visible clock by the club members repeating how many days are left; the light music pun explains itself through Yui's wrong assumption.
+   [payoff] She decides, in her own words, to join, after seeing the band play.
+   [setup] Yui admits she cannot play guitar and only has a harmonica.
+   [payoff] Told she must buy a guitar, which becomes the next episode.
+   [payoff] The club's identity as a tea-time club is confirmed when she stays after the music, not the snacks, moves her.
+### g02-02 | K-On! ep2 (2009) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=gag_button
+   [a2] The club teases that she has not bought a guitar, therefore a goal (buy an instrument) is set.
+   [a5] She falls for an expensive guitar and cannot let go, therefore the obstacle is her taste, not just her money.
+   [b2] After two days the pile of money is still short, therefore Yui considers a cheaper guitar.
+   [b5] Yui sleeps with the guitar and plays it, therefore the instrument of the title finally exists.
+   [ending] Yui and the club try to make the guitar sound the way it does at concerts; she can only play a little, and the volume mistake is a small gag.
+   [prot.want] To own a guitar so she can be a real member of the club.
+   [prot.how_the_want_is_shown] She visits the shop, hugs and refuses to put down the expensive guitar, takes a cash advance, and works jobs with her friends.
+   [setup] Yui falls for an expensive guitar.
+   [setup] The club says its dream is a big concert.
+### g02-03 | K-On! ep3 (2009) S comp=0 msu=none_noted dark=none climax=other end=gag_button
+   [avant] About 50 seconds of Yui and her friends on the fear of guitar strings (sore fingertips) before the song; it states the practice problem in a joke.
+   [a1] Yui admits she does not know how to read chord sheets and asks Mio to teach her, therefore guitar practice starts.
+   [next_hook] The preview names a training camp for the band as the next episode.
+### g02-10 | Bocchi the Rock! ep1 (2022) S comp=0 msu=diegetic_song_or_tune dark=hint climax=performance_or_event end=gag_button
+   [avant] A ~3-minute cold open that gives the whole premise: a narrated series of images of the lead as the girl who is always left out, her guitar dream, and six hours of daily practice, ending on the timeskip that nothing came of it (3 Years Later). The opening song starts straight after.
+   [a1] Hitori is in high school a month with no friends but a hidden online guitar persona with 30,000 subscribers, therefore she thinks the internet is her safe place.
+   [a2] She keeps trying to show off at school and fails (CDs, band merch, a song request), therefore the loneliness is shown as repeated failed tries.
+   [a3] Later, away from school, she is spotted with a guitar case by Nijika, whose band has just lost its guitarist, therefore a door opens by chance.
+   [a4] Nijika asks her to join for tonight's concert and she cannot say no, therefore she is dragged along.
+   [mid] Around 12:00 she arrives at the live house (Starry) and meets Ryo, therefore the real band world replaces her daydream.
+   [b1] In the rehearsal studio she plays far worse than her online videos, therefore the gap between solo skill and band skill is shown.
+   [b3] Nijika says the band's problem is not skill but willingness to be on stage, therefore Hitori is moved to stay.
+   [b4] They give her a nickname and name the band, therefore she gets her first friend-like labels.
+   [climax] The concert (about 20:10 to 21:00), which she plays poorly but feels the joy of playing with others.
+   [next_hook] The preview card is the next title, See You Tomorrow, therefore the hook is her next day with the band.
+   [prot.want] To be in a band and be seen as cool.
+   [prot.how_the_want_is_shown] She carries her guitar to school, uploads covers under an alias, and fantasises about stardom.
+   [expo] The only rule taught is how a band show works: the world is shown through Nijika's hurried instructions and Bocchi's panicked internal commentary, and each rule (a set list, a studio, a live house) is introduced just before it is needed.
+   [payoff] Her skill is real but unusable in a band; it is shown in rehearsal.
+   [setup] She wants a band and friends.
+   [payoff] She gets a nickname and a band name.
+### g02-11 | Bocchi the Rock! ep2 (2022) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [a1] After the title card a flashback (Several Days Earlier) shows Nijika's message asking Bocchi to come to a band meeting, therefore the episode has a goal.
+   [a4] The meeting covers a vocalist, then ticket quotas and the cost of being in the band, therefore the money problem emerges.
+   [b4] A rival band's gig is seen from behind the bar, therefore her fear of performing is set against skilled performers.
+   [ending] She says see you tomorrow and goes home with a fever; the last story beat is the band texting her, therefore she is accepted as a member.
+   [prot.want] To survive her first part-time shift and be accepted by the band.
+   [expo] The venue's rules (ticket quotas, booked live costs, drink tickets) are taught as band meeting jokes and then re-enacted in a work scene where Bocchi has to apply them.
+   [setup] Ticket quotas and the cost of being in a booked live show are explained in a band meeting.
+   [payoff] The ending text from the band uses the same phrase.
+### g02-12 | Bocchi the Rock! ep3 (2022) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [avant] A 3.6-minute cold open of Bocchi's Monday at school, carrying her guitar again; she notices a popular, athletic classmate who also plays guitar and her own identity crumbles, then a cut to the song.
+   [a1] Bocchi tries to be noticed with her guitar and is ignored, therefore she retreats to a quiet corner.
+   [a3] A notice at the venue and her own plan to find a guitarist-vocalist give her a mission, therefore she decides to recruit someone.
+   [a4] Kita approaches Bocchi and praises her guitar, therefore a possible friendship appears.
+   [a5] Bocchi tries to invite her but Kita confesses she cannot actually play and ran away from the band, therefore the premise is flipped.
+   [b1] Bocchi panics about the secret and messages the band to make the venue look lively, therefore her anxiety drives a comic plan.
+   [b2] At the venue Kita is revealed to be the band's runaway guitarist and the band answers with relief, not anger, therefore the problem is smaller than Bocchi feared.
+   [b3] Kita is put to work in a staff outfit and the band performs, therefore the story shows the band's daily life.
+   [b4] Kita explains she joined out of admiration for Ryo and feels she does not deserve to be in the band, therefore a funny motive hides a real insecurity.
+   [climax] Bocchi persuades Kita that she can be in the band even without skill (about 17:00 to 19:00).
+   [prot.want] To keep her place as the band's guitarist while recruiting a new member.
+   [prot.how_the_want_is_shown] She carries her guitar to school, watches Kita, and rehearses an invitation she cannot deliver.
+   [expo] No new rule is introduced; the episode uses a staff notice and a guitar lesson to recap the band's needs.
+   [setup] The band lost a guitarist who ran away.
+   [payoff] Kita is that guitarist.
+   [setup] Kita cannot play guitar.
+### g05-11 | Pop Team Epic ep2 (2018) S comp=0 msu=insert_song_at_climax dark=hint climax=gag_topper end=other
+   [b2] A pop song plays as an insert number of about 90 s.
+   [comedy] a 90-second pop song as an insert
+   [shift] Hard cut between sketches; the music or an on-screen card marks the change.
+   [borrow] Put a full-length insert song in the middle of a sketch show as a break.
+### g05-12 | Pop Team Epic ep3 (2018) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [avant] A girl says goodbye to her blanket and goes to school, then dozes off, and the sound of classical morning music opens the next part.
+   [shift] A calm narrator and slow music over a disaster; the cut to the next skit comes with no transition.
+### g07-08 | Asobi Asobase ep2 (2018) S comp=0 msu=op_withheld_or_moved dark=none climax=gag_topper end=gag_button
+   [setup] Olivia is asked about her English score.
+### g07-09 | Asobi Asobase ep3 (2018) S comp=0 msu=op_withheld_or_moved dark=none climax=performance_or_event end=gag_button
+   [shift] Pretty school visuals are pushed to extreme ugly face frames, so tone changes with a drawing style change, not with a music cue.
+   [borrow] Use drawing-style swings, not music, to hit the gross-out beats.
+### g08-03 | Cromartie High School ep3 (2003) S comp=0 msu=diegetic_song_or_tune dark=none climax=gag_topper end=gag_button
+   [ending] The song is named (the synopsis gives its title) as a small anticlimax over the ending music.
+   [comedy] long unbroken musical stretch as the gag
+   [borrow] Let a long run of music with no dialogue be the joke, not a gap to fill.
+### g08-10 | Kaguya-sama: Love Is War ep1 (2019) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [prot.how_the_want_is_shown] She stages tiny traps (a movie, a lunch, a letter) and her inner monologue, read in an epic narrator voice, scores each move.
+### g09-03 | Puella Magi Madoka Magica ep3 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [borrow] Kill the safe mentor in the third episode and use the mood of the music-less ending to carry the loss.
+### g10-01 | Zombie Land Saga ep1 (2018) S comp=1 msu=diegetic_song_or_tune dark=death_or_gore climax=reveal_or_twist end=gag_button
+   [b3] Music is cued, so the sleeping zombies start moving in a broken-necked shuffle, which is both funny and creepy.
+   [climax] The whole row of dead girls wakes up at once to the music, and Sakura has to face the fact that these are her new bandmates.
+   [payoff] They wake as a group when the music starts
+   [borrow] Make a music cue the trigger for the group wake-up so the audio is a plot event, not a background.
+### g10-02 | Zombie Land Saga ep2 (2018) S comp=1 msu=none_noted dark=hint climax=fight_or_chase end=new_normal
+   [mid] A public concert (a school woodwind club's show) puts the team in a real audience's eye, so the training becomes a live test of whether the dead can pass as living.
+   [prot.how_the_want_is_shown] Dance practice, an attempt to blend in at a concert, and a bike fight where a zombie must act normal.
+### g10-03 | Zombie Land Saga ep3 (2018) S comp=1 msu=insert_song_at_climax|diegetic_song_or_tune dark=hint climax=performance_or_event end=vow_or_setting_out
+   [b3] The show starts in the plaza and an insert song plays almost in full (about 3 min of lyrics), so the audience gets the group's first real number.
+   [shift] The insert song is played sincerely (real song, real emotion), so the cute and the dark sit side by side; the following small failure is again played as comedy.
+   [borrow] Let the insert song play long and sincere, then undercut with a short failure afterwards.
+### g10-04 | Dorohedoro ep1 (2020) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=ominous_hint
+   [shift] The episode places a casual, cheerful line directly after a brutal action beat (and vice versa), with no mood music change to cue the audience.
+### g10-05 | Dorohedoro ep2 (2020) S comp=1 msu=none_noted dark=death_or_gore climax=gag_topper end=gag_button
+   [shift] Very dark (the bag) next to the light (the shopping trip) with a hard cut and no music cue; the humour comes from how calm everyone is.
+### g13-12 | Mononoke ep3 (2007) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b1] Drums are heard in the sea and the sea turns strange.
+   [dark] drums at sea
+### g14-04 | Noragami ep1 (2014) S comp=0 msu=music_stops_for_gag_or_scare dark=threat climax=fight_or_chase end=other
+   [shift] Cuts from a comic chase to the girl's quiet, frightened hospital moment with the same camera and music dropped to silence.
+### g14-06 | Noragami ep3 (2014) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=quiet_image
+   [borrow] Let a villain's single repeated word act as a sound motif that the hero must talk over.
+### g16-12 | YuYu Hakusho ep3 (1992) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=new_normal
+   [a3] His sick mother's part-time work money matters to him, and a test score under 50 would end his job, so he must avoid fights and pass an exam.
+   [b4] He keeps his hands down and still earns the score.
+### g17-04 | Digimon Adventure (1999) ep1 (1999) S comp=0 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [climax] All the partners evolve while the insert song plays; Koromon becomes Agumon and finishes the fight.
+   [borrow] Land the first transformation as an insert song after a staircase of failures, so the song is the payoff, not the filler.
+### g17-05 | Digimon Adventure (1999) ep2 (1999) S comp=0 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [climax] Agumon evolves into Greymon during the insert song and drives the sea monster off.
+### g17-06 | Digimon Adventure (1999) ep3 (1999) S comp=0 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=new_normal
+   [climax] Gabumon evolves into Garurumon during the insert song and beats the sea monster.
+### g17-07 | Pokemon (1997 original series) ep1 (1997) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [borrow] Run the climax with no spoken lines for about 50 seconds so image and music carry the bond.
+### g17-11 | Hamtaro ep2 (2000) T comp=0 msu=diegetic_song_or_tune dark=threat climax=fight_or_chase end=new_normal
+   [shift] A bright comic parade of introductions is cut by rain and a cat with fast music and short lines, then a return to the comic tone once the little one is safe.
+### g17-12 | Hamtaro ep3 (2000) S comp=0 msu=none_noted dark=hint climax=quiet_gesture end=new_normal
+   [mid] On the human side the girl gets a perfect score but her parents are too busy to hear it, so the second plot turns on someone not being listened to.
+   [setup] The girl's parents are too busy to hear her score.
+### g19-01 | Sailor Moon (1992) ep1 (1992) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [comedy] pranks and slapstick (a band-aid on the cat, a thrown test)
+   [shift] The villains' scenes are cut in as short, dark, orchestral interludes between the bright school scenes; the horror stays inside a fully bright slice-of-life setting (a shop, a sale), and the break comes when a friendly face (Naru's mother) turns out to be the monster.
+   [setup] She helps a cat with a band-aid on its forehead early on and is thanked for it.
+   [setup] A stranger she bumped into mocks her bad test score.
+### g19-03 | Sailor Moon (1992) ep3 (1992) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=gag_button
+   [avant] A 17-second narrator-style teaser before the opening song: a line about the season (spring weather) sets the theme of the episode before the music starts.
+### g19-04 | Shugo Chara! ep1 (2007) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=other
+   [shift] A sudden change of tone is made by a music cue and a close-up of the creature's face; the peril is always softened by a rescuer's arrival, so the show never leaves cute.
+### g19-05 | Shugo Chara! ep2 (2007) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=gag_button
+   [shift] Both modes are driven by feelings: embarrassment gags in the school, and a crushed child's dream in the same school hallway, so the tone shift is a change of lighting and music rather than a change of place.
+### g19-11 | Little Witch Academia (TV) ep2 (2017) S comp=0 msu=leitmotif_noted dark=hint climax=ritual_or_cure end=other
+   [shift] The cute fandom lessons continue until the tree reveals a quiet, sad problem, then the music and light shift for the discovery; the sad note is carried by the final unfair credit.
+### g20-01 | Attack on Titan ep1 (2013) S comp=0 msu=none_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [b2] A huge impact hits the wall district and the Colossal Titan's face appears over the wall, therefore the calm is broken without any build-up music cue we can read from the text.
+### g20-03 | Attack on Titan ep3 (2013) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=new_normal
+   [shift] Comedy for humiliation scenes, then the night conversation quietly returns to the loss, with no music cue readable from text.
+### g20-09 | Erased (Boku dake ga Inai Machi) ep3 (2016) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=quiet_image
+   [shift] A bright child's scene is cut by a quiet look at the clock, so the dread comes from a date and not from music.
+### g20-12 | From the New World (Shinsekai Yori) ep3 (2012) S comp=1 msu=op_withheld_or_moved dark=threat climax=reveal_or_twist end=ominous_hint
+   [shift] A summer outing turns with a single line of dry machine voice and no music cue that can be read from the text.
+### g21-07 | Odd Taxi ep1 (2021) S comp=1 msu=diegetic_song_or_tune dark=hint climax=reveal_or_twist end=gag_button
+   [shift] The same radio voice that does a joke reads the news item, so the cut from comic to dark is made by a change of topic, not a change of music; the tone stays flat while the content changes.
+   [borrow] Use one in-world device (a radio) for comedy, plot news and a song, so the tone change is made by switching topic, not score.
+### g21-08 | Odd Taxi ep2 (2021) S comp=1 msu=none_noted dark=hint climax=gag_topper end=other
+   [b1] At an idol meet-and-greet the fan Imai waits in line for the band Mystery Kiss, so a new strand appears about the same idol group from episode 1.
+### g21-10 | Kyousougiga ep1 (2013) S comp=1 msu=op_withheld_or_moved dark=hint climax=choice_or_confession end=quiet_image
+   [shift] A narrator's calm voice keeps the same storybook register for jokes and for a farewell, so a comic family scene and a parting scene sit in the same tone; the melancholy comes from the frame, not a music cue.
+### g22-06 | The Eccentric Family (Uchouten Kazoku) ep3 (2013) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=vow_or_setting_out
+   [mid] A wordless, music-led stretch (about 97 s with no dialogue) carries the Fire Festival or the boat-building, so the middle becomes a visual set piece.
+   [shift] A comic fetch quest tips into a hushed, music-led stretch with no dialogue, then back to talk.
+   [borrow] Put a long dialogue-free music passage in the middle for the spectacle, so talk resumes fresh.
+### g22-10 | Baccano! ep1 (2007) S comp=0 msu=none_noted dark=death_or_gore climax=other end=other
+   [shift] A jumpy, jazz-driven montage cuts from a gag to a corpse with no pause, so the shock lands as a joke first.
+### g22-11 | Baccano! ep2 (2007) S comp=0 msu=none_noted dark=death_or_gore climax=other end=ominous_hint
+   [a4] The gang of young thieves, a murderer couple, a senator's wife and an orchestra all board, therefore the cast is gathered in one place.
+   [comedy] jazz stings
+   [shift] A bright comedy beat ends on a hard sting of danger, then the next scene starts with a joke again.
+### g23-07 | Cowboy Bebop ep1 (1998) S comp=0 msu=none_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [avant] Title card then a kitchen scene on the ship with a fake-meat meal; it shows the team's poverty and rhythm before any plot. (The title card and the music window are uncertain in this subtitle timing.)
+### g23-11 | Samurai Champloo ep2 (2004) S comp=0 msu=music_stops_for_gag_or_scare dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [shift] A funny trap plot turns into a sad monster story, then a cold kill, with no music cue to soften it.
+### g25-01 | Spy x Family ep1 (2022) S comp=0 msu=op_withheld_or_moved dark=threat climax=fight_or_chase end=quiet_image
+   [borrow] End the middle on the first moment the two leads act as one team, and put the next problem in a short stinger after the ending song.
+### g25-05 | My Hero Academia ep2 (2016) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=quiet_image
+   [shift] Strong music and slow motion mark the move into the serious beat; jokes stop for the whole climax.
+### g25-06 | My Hero Academia ep3 (2016) S comp=0 msu=none_noted dark=hint climax=ritual_or_cure end=vow_or_setting_out
+   [borrow] Compress months of training into one wordless musical montage in the middle of the episode.
+### g25-07 | Haikyu!! ep1 (2014) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=cliffhanger
+   [shift] Humour sits next to sincere sports talk; the music rises on the climactic leap.
+### h01-02 | Dropkick on My Devil! (Jashin-chan Dropkick) ep2 (2018) S comp=1 msu=none_noted dark=hint climax=quiet_gesture end=ominous_hint
+   [ending] A happy-looking hug is undone by a tonal sting: the narrator warns it is all doomed, and the scene is cut to the ED.
+### h01-03 | Dropkick on My Devil! (Jashin-chan Dropkick) ep3 (2018) S comp=1 msu=none_noted dark=hint climax=choice_or_confession end=gag_button
+   [a4] Yurine tells her the colour of Santa's clothes is bloodstain, a single dark line, therefore the festive story ends on a dry horror sting.
+   [comedy] a Christmas parable with a grim sting
+### h01-10 | The Demon Girl Next Door (Machikado Mazoku) ep1 (2019) S comp=1 msu=none_noted dark=hint climax=fight_or_chase end=gag_button
+   [prot.how_the_want_is_shown] She carries a handwritten plan, a rubber band gun and a snack, and rehearses her entrance speech.
+   [expo] Her mother explains the clans in a living-room scene while playing with a kettle and a doorstop, so the rule is given in a joke about poverty; later narration repeats the premise at the end as a motif.
+### h02-01 | Princess Tutu ep1 (2002) S comp=1 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=ominous_hint
+   [a4] In ballet class the teacher is a cat and nobody but Ahiru notices, therefore the weirdness of the world is shown as normal to everyone else.
+   [b4] She is given a pendant and becomes Princess Tutu, dancing the Flower Waltz in the air to catch both, so the transformation is the payoff of her wish.
+   [climax] The airborne transformation and rescue dance set to a ballet piece, with no spoken lines for about 35 seconds.
+   [expo] The rule is taught by a narrator who is also a character: Drosselmeyer speaks as a storyteller over images, then a girl becomes Tutu in the middle of action. The world explains itself by ballet staging (storybook framing, the cat teacher everyone ignores) not by a lecture. The rule that Tutu is a duck-with-a-pendant arrives only at the last beat.
+   [comedy] a cat for a ballet teacher that only the heroine finds odd
+   [borrow] Make the first transformation a near-wordless 35-second music set piece that pays off a wish spoken the night before.
+### h02-02 | Princess Tutu ep2 (2002) S comp=1 msu=insert_song_at_climax dark=hint climax=ritual_or_cure end=quiet_image
+   [comedy] a cat for a ballet teacher that only the heroine finds odd
+### h02-03 | Princess Tutu ep3 (2002) S comp=1 msu=insert_song_at_climax dark=hint climax=ritual_or_cure end=ominous_hint
+   [next_hook] The cost rule (confess and vanish) is the episode's last sting, so the series question becomes whether she can ever tell him.
+   [comedy] a cat for a ballet teacher that only the heroine finds odd
+### h02-04 | Mawaru Penguindrum ep1 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=ominous_hint
+   [a3] Himari wants her Himari Day outing, so the plan is a trip to the aquarium with penguins, setting the show's animal motif.
+   [b5] The new persona orders them to obtain the Penguin Drum and says her life is only on loan, so the weekly mission and the cost are stated together.
+   [climax] The transformation set piece and then the demand for the Penguin Drum, with the shock of a price attached to Himari's life.
+   [next_hook] Himari's body now carries an agent who sends the brothers on a hunt for the Penguin Drum.
+   [payoff] The cost becomes the Penguin Drum mission.
+### h02-05 | Mawaru Penguindrum ep2 (2011) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [a2] The hat persona scolds them for failing and tells them where to find Ringo Oginome (the third car, second door) and that she has the Penguin Drum, so the target is a person with a time and place.
+   [b1] They search her bag and the places she goes and find nothing, so the Penguin Drum is not an obvious object.
+   [climax] The brothers connect Ringo to the Penguin Drum through her obsession and her faith that her future is written.
+   [prot.want] Get the Penguin Drum from Ringo to save Himari.
+### h02-06 | Mawaru Penguindrum ep3 (2011) S comp=1 msu=none_noted dark=hint climax=quiet_gesture end=quiet_image
+   [a2] The brothers follow orders to find the Penguin Drum and say they will break in, so a crime is decided.
+   [prot.want] Find the Penguin Drum in Ringo's room.
+### h02-07 | Sarazanmai ep1 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=ominous_hint
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+   [borrow] Make the weekly secret-leak a fixed musical ritual with a chant, so every episode lands the same emotional beat on a gag-friendly template.
+### h02-08 | Sarazanmai ep2 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=vow_or_setting_out
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+### h02-09 | Sarazanmai ep3 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [b3] The Kappture chant leaks the zombie's wish to be loved by every woman, so the secret is a joke that stings.
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+### h02-12 | Revolutionary Girl Utena ep3 (1997) S comp=0 msu=none_noted dark=none climax=performance_or_event end=ominous_hint
+   [a1] The princess narration repeats and Utena looks at her ring, so the prince memory is the recurring motif.
+### h03-01 | Angel Beats! ep1 (2010) S comp=1 msu=insert_song_at_climax|op_withheld_or_moved dark=death_or_gore climax=performance_or_event end=new_normal
+   [b2] The band performs in the cafeteria as a distraction, therefore the crowd looks away from the thieves.
+   [b3] Some members fight the president at the same time, therefore the action and the concert are cut together.
+   [climax] The band's insert song (about 1121 s to 1164 s) plays over the heist and the fight, so the biggest action beat is a music sequence.
+   [borrow] Put the biggest music moment inside the action, so a set piece and a song are one sequence.
+### h03-03 | Angel Beats! ep3 (2010) S comp=1 msu=diegetic_song_or_tune|insert_song_at_climax dark=hint climax=performance_or_event end=quiet_image
+   [a1] The band's singer brings a new ballad, but the leader asks what use it is to the war, therefore a music-versus-mission conflict is set.
+   [a3] The band is chosen to play a concert as a lure, therefore the music has a job.
+   [a4] Otonashi meets a fan-girl who wants into the band, but the singer is the one he talks to on the break.
+   [mid] The break scene: the singer tells her story (a broken home, a music career, killed by her own father), so the concert stops being a trick and becomes her last chance.
+   [b1] The band plays while the leader's team slips into the room, therefore two actions run side by side.
+   [b2] Teachers move in to stop the concert, but the singer breaks free of them.
+   [climax] The singer plays her ballad (the insert-song stretch runs about 902 s to 1224 s with the concert) and then vanishes from the afterlife.
+   [shift] A light band-practice scene is followed by a quiet one-to-one in the break, and then the same music returns as the farewell.
+   [setup] The concert is planned as a lure.
+   [borrow] Make the song itself the emotional climax and cut the heist to it, not just the music behind it.
+### h03-07 | Magical Girl Raising Project ep1 (2016) S comp=1 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [b2] At a gathering she meets many of the others and learns about the point ranking, therefore a score is hung over everyone.
+   [setup] A score ranking is shown in the tutorial.
+### h03-08 | Magical Girl Raising Project ep2 (2016) S comp=1 msu=ed_over_final_scene dark=death_or_gore climax=quiet_gesture end=cliffhanger
+   [prot.how_the_want_is_shown] One works the hardest, the other tries in the dream world and apologizes for a low score.
+   [borrow] End the episode on a name called twice and cut to the ending song, so the music takes the reaction.
+### h03-10 | Yuki Yuna Is a Hero ep1 (2014) S comp=1 msu=op_withheld_or_moved|leitmotif_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [setup] A phone mail tone and a warning jingle are played in the cozy part.
+### h03-12 | Yuki Yuna Is a Hero ep3 (2014) S comp=1 msu=leitmotif_noted dark=hint climax=quiet_gesture end=new_normal
+   [comedy] Udon shop background music again
+   [borrow] Use a recurring location cue (the udon shop's background music) as a comfort sound across episodes.
+### h04-01 | Humanity Has Declined ep1 (2012) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=vow_or_setting_out
+   [shift] The heroine's calm narration keeps the same flat register while the content flips from cute to horrific, so the shift lands through the contrast and not through a sting.
+### h04-07 | Welcome to the N.H.K. ep1 (2006) S comp=1 msu=diegetic_song_or_tune|leitmotif_noted dark=hint climax=choice_or_confession end=cliffhanger
+   [borrow] End the main story on one offer line and put the preview after the song as a short sting.
+### h04-10 | Arakawa Under the Bridge ep1 (2010) S comp=1 msu=none_noted dark=hint climax=ritual_or_cure end=new_normal
+   [shift] Poetic monologue and calm music are cut by the hero's panicked reaction, so sincere and silly alternate by scene.
+### h06-01 | Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [avant] A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met.
+### h06-07 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep1 (1996) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [shift] A silly entrance and a failed exorcism lower expectations, then a sudden serious scene about a child in danger changes the music and the teacher's face while the same comic character is kept.
+### h06-08 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep2 (1996) S comp=1 msu=none_noted dark=threat climax=quiet_gesture end=ominous_hint
+   [ending] The class thinks Hanako is gone; the kids tease each other, and a last sting repeats the stuck-door refrain.
+### h07-04 | To Your Eternity ep1 (2021) S comp=1 msu=op_withheld_or_moved dark=death_or_gore climax=choice_or_confession end=quiet_image
+   [dark] a death shown without music or comment
+### h07-07 | Sonny Boy ep1 (2021) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=quiet_image
+   [shift] The jokes are told in a school voice and the same voice delivers the penalty, so cute turns to threat without a change of music.
+### h08-06 | Strawberry Marshmallow ep3 (2005) S comp=0 msu=none_noted dark=none climax=gag_topper end=new_normal
+   [mid] Midway they step into Ana's room and her home and learn her tastes (western music, bands), so the first half's play gives way to a quiet house visit.
+   [expo] The visit teaches the rule of Ana's family through objects (room, computer, music), not talk.
+### h08-08 | Minami-ke ep2 (2007) S comp=0 msu=none_noted dark=none climax=gag_topper end=new_normal
+   [prot.obstacle] Her sisters' logic and her own weak scores.
+   [borrow] A nickname game that is funny first and then stings.
+### h08-09 | Minami-ke ep3 (2007) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=gag_button
+   [prot.how_the_want_is_shown] Announces her score, claims wins, reacts to a boy by shouting.
+   [comedy] score comparison
+   [setup] The score bet.
+### h09-04 | Gabriel DropOut ep1 (2017) S comp=1 msu=none_noted dark=none climax=fight_or_chase end=new_normal
+   [dark] mock-religious language (apocalypse trumpets, repent)
+### h10-01 | Shirobako ep1 (2014) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [avant] About 5.5 min before the first song-sized silence: five high-school animation-club girls rush to finish and screen their amateur film, fuelled by donuts, so the show's vow (make anime together) and its fuel motif are planted before any job exists. The sub timing shows a 57 s dialogue-free stretch at about 5:39, probably the opening song, shorter than usual, so op_position is inferred.
+   [ending] Aoi, on her way to dubbing, orders donuts in a small shop (plain, kinako, chocolate), the club's fuel motif closing the episode.
+   [borrow] Plant the show's fuel motif in a short opening scene and pay it off in the last shot of the episode.
+### h10-04 | Hyouka ep1 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=new_normal
+   [b2] A school ghost story about a piano and a student circulates, therefore a second, smaller mystery sets up the next thing to solve.
+### h10-06 | Hyouka ep3 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [shift] Banter is kept up until the final explanation, then the music drops and the camera holds on faces, so the lightness is withdrawn at the end.
+### h10-09 | A Place Further than the Universe ep3 (2018) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [a3] Yuzuki is known for a pop song and feels embarrassed by it, therefore she has a public shame.
+### h10-10 | Usagi Drop ep1 (2011) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [borrow] Let the central decision be one small spoken invitation, with no music.
+### h11-10 | Blood Lad ep1 (2013) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=gag_button
+   [a3] Staz is overjoyed by an actual Japanese girl and shows off his collection, therefore the two bond over manga and music.
+### h11-11 | Blood Lad ep2 (2013) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=other
+   [climax] Staz is attacked in the basement and wins with a punch that a guard of 'filthy underwear' deserved, with comic fanfare.
+### h12-02 | Ranma 1/2 ep2 (1989) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [borrow] Use a second adult (doctor) to show the heroine's soft side and make a later fight sting.
+### h13-09 | Bobobo-bo Bo-bobo ep3 (2003) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [mid] A band called Squash arrives and Bo-bobo is revealed as their producer on the hunt for the next star, so his odd mood all day gets an explanation and he leaves them with thanks.
+   [comedy] a band-name gag with animal chants
+### h14-01 | Monthly Girls' Nozaki-kun ep1 (2014) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=quiet_image
+   [b3] He rewrites the scene anyway; as a test he asks her to wrap her arms around him, she freezes, and he scores it as a failed beat.
+   [shift] No dark turn. Tone moves between brisk gags and a soft, sad-pretty beat at the confession, using a pause and a slow line rather than music change.
+   [borrow] Open with a complete 2 minute mini-story that states the show's single recurring misunderstanding and ends on its punchline, before any music.
+### h14-02 | Monthly Girls' Nozaki-kun ep2 (2014) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=other
+   [avant] A morning meeting: Nozaki introduces his new assistant Chiyo to his stylish friend Mikoshiba, who plays cool; the cold open shows Mikoshiba's cool front and ends with a sting before the song.
+### h14-12 | My Neighbor Seki ep3 (2014) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [shift] A warm moment (lending her pencil board) is placed right before the punchline to make the punchline sting.
+### r01-02 | Hidamari Sketch ep2 (2007) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=ominous_hint
+   [setup] Miyako alone hears festival music and fireworks
+### r01-08 | Aria the Animation ep2 (2005) S comp=0 msu=none_noted dark=none climax=performance_or_event end=quiet_image
+   [shift] A quarrel is raised to loud volume then dropped into a quiet flashback with soft music, so the audience trades annoyance for warmth in one cut.
+### r01-10 | Barakamon ep1 (2014) S comp=0 msu=none_noted dark=none climax=quiet_gesture end=vow_or_setting_out
+   [shift] A comic invasion scene is followed by a quiet one in which someone says a true thing; the music drops, and Handa's face does the turn.
+### r01-12 | Barakamon ep3 (2014) S comp=0 msu=none_noted dark=none climax=performance_or_event end=quiet_image
+   [shift] A pure comic panic is followed by a result letter and the music falls away, so the audience moves from laughter to sympathy in one cut.
+### r02-05 | Panty & Stocking with Garterbelt ep2 (2010) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [comedy] fake product commercials and brand jingles
+### r02-09 | Sgt. Frog (Keroro Gunso) ep3 (2004) S comp=1 msu=none_noted dark=hint climax=gag_topper end=ominous_hint
+   [dark] a stinger of a 'dissection' joke
+### r02-10 | Hinamatsuri ep1 (2018) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [borrow] Close the episode with a post-ending sting that introduces the next problem.
+### r02-12 | Hinamatsuri ep3 (2018) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=quiet_image
+   [borrow] Put a quiet payoff scene before the song and a one-beat sting after it.
+### r03-04 | FLCL ep1 (2000) S comp=0 msu=op_withheld_or_moved dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [climax] The bump on Naota's head erupts into a machine, Haruko appears from nowhere, and she knocks it back with a guitar swung like a bat.
+   [prot.how_the_want_is_shown] He does homework outdoors because doing it at home is uncool, tapes over the bump with a band-aid, and keeps repeating that nothing amazing happens.
+   [setup] The bump and his band-aid cover.
+### r03-05 | FLCL ep2 (2000) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [a2] Naota's schoolmates tease him about his girlfriend and a lame band name, therefore it is clear he is the butt of the group.
+### r03-07 | One-Punch Man ep1 (2015) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [ending] A flat, dry line that he has become too strong; no victory music is shown in the subtitles.
+### r04-05 | Hell Girl ep2 (2005) S comp=1 msu=leitmotif_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [b5] The rhyme from the stalker's messages is turned against him in the final scene, therefore the motif closes.
+### r04-07 | The Promised Neverland ep1 (2019) S comp=1 msu=leitmotif_noted|diegetic_song_or_tune dark=death_or_gore climax=reveal_or_twist end=vow_or_setting_out
+   [setup] The top three test scores.
+   [payoff] Explained in episode 2: higher scores mean higher-quality meat.
+### r04-08 | The Promised Neverland ep2 (2019) S comp=1 msu=leitmotif_noted dark=threat climax=choice_or_confession end=ominous_hint
+   [a3] They work out that shipments are by age and test score, therefore their own scores are a danger.
+   [expo] Norman states each rule as a deduction, one at a time, with the others asking follow-up questions: shipping by age, score-based quality, the House map, the walls. The next rule (tracking) is discovered by an event, not by speech.
+### r04-09 | The Promised Neverland ep3 (2019) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=ominous_hint
+   [shift] The tag game is filmed as a real chase with sports-style cuts, so a children's game becomes a hunt without a change of music.
+### r04-10 | Summer Time Rendering ep1 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [borrow] End on the loop reset repeating the first gag, so the opening joke becomes the sting.
+### r04-11 | Summer Time Rendering ep2 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=cliffhanger
+   [shift] Replaying the earlier jokes with new knowledge turns each gag into a dread, and the deadly beat is played with the same music as the funny version.
+### r05-09 | Jujutsu Kaisen ep3 (2020) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [payoff] A gag that shows Gojo's habit of orchestrating.

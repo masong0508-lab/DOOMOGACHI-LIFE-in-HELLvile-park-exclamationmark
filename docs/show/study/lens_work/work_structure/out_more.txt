@@ -1,0 +1,128 @@
+# runtime of ep1 cards: {'full>=21': 156, 'short': 6} | all: {'full': 464, 'short': 18}
+
+# A seconds per scene (story seconds outside OP/ED / scene estimate), full-length timed
+ep1: story s {'n': 139, 'min': 1133.0, 'q1': 1232.3, 'median': 1268.1, 'q3': 1333.5, 'max': 1451.7}; s/scene {'n': 138, 'min': 29.3, 'q1': 64.1, 'median': 86.2, 'q3': 116.0, 'max': 332.3}; scenes under 45 s avg 9, under 60 23 of 138
+ep1 comps: story s {'n': 59, 'min': 1146, 'q1': 1234.5, 'median': 1273.3, 'q3': 1335.8, 'max': 1446.2}; s/scene {'n': 58, 'min': 29.3, 'q1': 64.8, 'median': 99.7, 'q3': 137.0, 'max': 210.3}; scenes under 45 s avg 3, under 60 9 of 58
+ep2-3: story s {'n': 277, 'min': 1118.1, 'q1': 1226.9, 'median': 1248.3, 'q3': 1286.3, 'max': 1435.9}; s/scene {'n': 277, 'min': 25.9, 'q1': 72.6, 'median': 101.6, 'q3': 132.9, 'max': 413.6}; scenes under 45 s avg 16, under 60 41 of 277
+
+# B ep1 OP gap >= 95 s: what comes before (avant job, length) and op field
+n=43; avant job: {'everyday_intro': 11, 'inciting_incident': 7, 'world_narration': 7, 'gag_sketch': 5, 'none': 5, 'other': 3, 'mystery_image': 2, 'unknown': 1, 'flashforward': 1, 'mood_or_scenery': 1}
+   op field: {'after_avant': 37, 'at_start': 4, 'unknown': 1, 'none': 1}; OP start {'n': 43, 'min': 0, 'q1': 51.5, 'median': 105.0, 'q3': 135.7, 'max': 395}
+ep1 OP gap < 95 s: n=44; OP start {'n': 44, 'min': 0, 'q1': 25.2, 'median': 57.8, 'q3': 104.2, 'max': 369}
+
+# C climax x agency, comps ep1; ritual_or_cure everywhere; newcomer agency
+comps ep1: [(('fight_or_chase', 'acts'), 17), (('reveal_or_twist', 'watches'), 11), (('fight_or_chase', 'watches'), 5), (('fight_or_chase', 'fails'), 5), (('reveal_or_twist', 'acts'), 3), (('gag_topper', 'fails'), 2), (('fight_or_chase', 'helps'), 2), (('gag_topper', 'na'), 2), (('ritual_or_cure', 'watches'), 2), (('choice_or_confession', 'acts'), 2), (('reveal_or_twist', 'na'), 1), (('reveal_or_twist', 'fails'), 1), (('quiet_gesture', 'helps'), 1), (('quiet_gesture', 'acts'), 1), (('choice_or_confession', 'na'), 1), (('reveal_or_twist', 'helps'), 1), (('performance_or_event', 'watches'), 1), (('choice_or_confession', 'helps'), 1), (('choice_or_confession', 'watches'), 1), (('ritual_or_cure', 'fails'), 1), (('quiet_gesture', 'watches'), 1), (('other', 'fails'), 1), (('ritual_or_cure', 'acts'), 1), (('other', 'na'), 1), (('choice_or_confession', 'fails'), 1), (('fight_or_chase', 'na'), 1), (('ritual_or_cure', 'helps'), 1)]
+ep1 lead_agency by lead_type:
+   newcomer: {'watches': 18, 'acts': 15, 'fails': 9, 'na': 4, 'helps': 2} (N=48)
+   ordinary_to_chosen: {'acts': 27, 'watches': 6, 'helps': 5, 'fails': 2} (N=40)
+   resident_meets_newcomer: {'acts': 11, 'watches': 5, 'helps': 3, 'fails': 1} (N=20)
+   expert: {'acts': 12, 'watches': 4, 'fails': 3, 'na': 1, 'helps': 1} (N=21)
+   resident: {'watches': 8, 'acts': 7, 'na': 2, 'fails': 2, 'helps': 2} (N=21)
+   ensemble: {'na': 8, 'acts': 2} (N=10)
+ep1 lead_agency by dark_level:
+   none: {'acts': 12, 'watches': 9, 'na': 7, 'fails': 4, 'helps': 2} (N=34)
+   hint: {'acts': 12, 'watches': 9, 'fails': 5, 'na': 4, 'helps': 2} (N=32)
+   threat: {'acts': 33, 'watches': 13, 'helps': 7, 'na': 3, 'fails': 3} (N=59)
+   death_or_gore: {'acts': 17, 'watches': 10, 'fails': 6, 'na': 2, 'helps': 2} (N=37)
+ritual_or_cure climaxes, all episodes:
+   Shadows House ep1 comp=1 agency=watches ending=ominous_hint c_part=none dark=hint
+   Natsume's Book of Friends ep2 comp=1 agency=acts ending=quiet_image c_part=preview_only dark=hint
+   Mushishi ep2 comp=1 agency=watches ending=quiet_image c_part=preview_only dark=threat
+   Mushishi ep3 comp=1 agency=watches ending=quiet_image c_part=preview_only dark=threat
+   The Morose Mononokean ep1 comp=1 agency=watches ending=new_normal c_part=none dark=threat
+   The Morose Mononokean ep2 comp=1 agency=helps ending=gag_button c_part=none dark=hint
+   Bleach ep2 comp=0 agency=acts ending=vow_or_setting_out c_part=preview_only dark=threat
+   Bleach ep3 comp=0 agency=acts ending=quiet_image c_part=preview_only dark=death_or_gore
+   Little Witch Academia (TV) ep2 comp=0 agency=acts ending=other c_part=none dark=hint
+   My Hero Academia ep3 comp=0 agency=acts ending=vow_or_setting_out c_part=none dark=hint
+   Princess Tutu ep2 comp=1 agency=acts ending=quiet_image c_part=preview_only dark=hint
+   Princess Tutu ep3 comp=1 agency=acts ending=ominous_hint c_part=preview_only dark=hint
+   Arakawa Under the Bridge ep1 comp=1 agency=fails ending=new_normal c_part=none dark=hint
+   Ghost Stories (Gakkou no Kaidan, 2000) ep1 comp=1 agency=acts ending=ominous_hint c_part=preview_only dark=threat
+   Ghost Stories (Gakkou no Kaidan, 2000) ep2 comp=1 agency=acts ending=other c_part=preview_only dark=threat
+   Hell Girl ep1 comp=1 agency=helps ending=ominous_hint c_part=none dark=threat
+   Hell Girl ep2 comp=1 agency=acts ending=ominous_hint c_part=none dark=threat
+   Hell Girl ep3 comp=1 agency=acts ending=quiet_image c_part=none dark=death_or_gore
+
+# D midpoint time stated in the midpoint text (subtitle cards, full-length)
+cards with a plausible stated time (5:00-18:20): 52 of 416; {'n': 52, 'min': 344, 'q1': 615.0, 'median': 674.0, 'q3': 714.0, 'max': 960.0}
+   ep1: {'n': 22, 'min': 344, 'q1': 656.2, 'median': 694.5, 'q3': 765.0, 'max': 960.0}; 10:00-14:00 15 of 22
+   ep2-3: {'n': 30, 'min': 410, 'q1': 521.2, 'median': 662.0, 'q3': 701.2, 'max': 794}; 10:00-14:00 21 of 30
+ep1 midpoint texts that name the eyecatch: 18 of 162
+
+# E bookends and the avant-to-ending link (ep1)
+ep1 avant present 106: story c-part 30; no avant 52: story c-part 10
+ep1 first_wrongness=cold_open by avant_job: {'inciting_incident': 12, 'world_narration': 11, 'mystery_image': 5, 'gag_sketch': 3, 'everyday_intro': 3, 'flashforward': 2, 'mood_or_scenery': 1, 'other': 1}
+ep1 payoff visual_echo 17, object_returns 74, line_returns 76 of 162
+ep1 music: {'none_noted': 119, 'op_withheld_or_moved': 25, 'diegetic_song_or_tune': 13, 'leitmotif_noted': 6, 'insert_song_at_climax': 4, 'music_stops_for_gag_or_scare': 2, 'ed_over_final_scene': 1}
+ep1 comps music: {'none_noted': 46, 'op_withheld_or_moved': 14, 'diegetic_song_or_tune': 7, 'insert_song_at_climax': 3, 'leitmotif_noted': 3}
+
+# F ep1 comps list for reading (id, series, avant s, job, op)
+   g01-01 Squid Girl (Shinryaku! Ika Musume) (2010,S) av=23 world_narration op=after_avant mid=reversal cl=gag_topper end=gag_button cp=preview_only
+   g08-04 Hozuki's Coolheadedness (Hozuki no (2014,Y) av=- unknown op=unknown mid=segment_break cl=reveal_or_twist end=quiet_image cp=none
+   g08-07 The Devil Is a Part-Timer! (2013,S) av=255 world_narration op=none mid=location_change cl=reveal_or_twist end=cliffhanger cp=none
+   g09-01 Puella Magi Madoka Magica (2011,S) av=178 mystery_image op=after_avant mid=reveal cl=fight_or_chase end=cliffhanger cp=preview_only
+   g09-04 School-Live! (Gakkou Gurashi!) (2015,S) av=100 everyday_intro op=after_avant mid=escalation cl=fight_or_chase end=ominous_hint cp=preview_only
+   g09-07 Higurashi: When They Cry (2006) (2006,S) av=66 mood_or_scenery op=after_avant mid=location_change cl=reveal_or_twist end=ominous_hint cp=preview_only
+   g09-10 Made in Abyss (2017,S) av=395 inciting_incident op=after_avant mid=location_change cl=fight_or_chase end=quiet_image cp=none
+   g10-01 Zombie Land Saga (2018,S) av=None inciting_incident op=after_avant mid=reveal cl=reveal_or_twist end=gag_button cp=none
+   g10-04 Dorohedoro (2020,S) av=126 inciting_incident op=after_avant mid=escalation cl=fight_or_chase end=ominous_hint cp=gag_button
+   g10-10 Dandadan (2024,Y) av=- unknown op=unknown mid=reveal cl=fight_or_chase end=gag_button cp=none
+   g11-01 Mob Psycho 100 (2016,S) av=375 everyday_intro op=after_avant mid=location_change cl=fight_or_chase end=gag_button cp=preview_only
+   g11-04 Soul Eater (2008,S) av=85 world_narration op=after_avant mid=reversal cl=reveal_or_twist end=gag_button cp=other
+   g11-07 Wonder Egg Priority (2021,S) av=129 inciting_incident op=none mid=reveal cl=fight_or_chase end=ominous_hint cp=sting_or_reveal
+   g11-10 Paranoia Agent (2004,S) av=- none op=at_start mid=reveal cl=reveal_or_twist end=cliffhanger cp=preview_only
+   g12-01 Toilet-Bound Hanako-kun (2020,Y) av=None world_narration op=unknown mid=reversal cl=fight_or_chase end=new_normal cp=none
+   g12-04 Kemono Friends (2017,S) av=- none op=at_start mid=escalation cl=fight_or_chase end=gag_button cp=sting_or_reveal
+   g12-07 Girls' Last Tour (2017,S) av=86 mood_or_scenery op=after_avant mid=segment_break cl=gag_topper end=gag_button cp=none
+   g12-10 Shadows House (2021,Y) av=None world_narration op=unknown mid=none_clear cl=ritual_or_cure end=ominous_hint cp=none
+   g13-01 Natsume's Book of Friends (2008,S) av=- none op=at_start mid=reveal cl=fight_or_chase end=gag_button cp=preview_only
+   g13-04 Mushishi (2005,S) av=22 world_narration op=after_avant mid=reveal cl=quiet_gesture end=new_normal cp=preview_only
+   g13-07 xxxHolic (2006,S) av=23 world_narration op=after_avant mid=arrival cl=choice_or_confession end=new_normal cp=preview_only
+   g13-10 Mononoke (2007,S) av=117 inciting_incident op=after_avant mid=reveal cl=reveal_or_twist end=quiet_image cp=none
+   g15-04 Yo-kai Watch (2014,Y) av=- unknown op=unknown mid=segment_break cl=quiet_gesture end=new_normal cp=none
+   g15-07 The Morose Mononokean (2016,Y) av=- unknown op=unknown mid=escalation cl=ritual_or_cure end=new_normal cp=none
+   g17-01 Tamagotchi! (2009 anime) (2009,Y) av=- none op=unknown mid=escalation cl=fight_or_chase end=gag_button cp=gag_button
+   g18-04 Kirby: Right Back at Ya! (2001,Y) av=- none op=unknown mid=arrival cl=fight_or_chase end=new_normal cp=none
+   g20-07 Erased (Boku dake ga Inai Machi) (2016,S) av=None none op=at_end mid=reveal cl=fight_or_chase end=cliffhanger cp=none
+   g20-10 From the New World (Shinsekai Yori (2012,S) av=140 mystery_image op=none mid=escalation cl=reveal_or_twist end=quiet_image cp=sting_or_reveal
+   g21-07 Odd Taxi (2021,S) av=- none op=at_start mid=reveal cl=reveal_or_twist end=gag_button cp=gag_button
+   g21-10 Kyousougiga (2013,S) av=358 world_narration op=after_avant mid=location_change cl=choice_or_confession end=quiet_image cp=epilogue
+   h01-01 Dropkick on My Devil! (Jashin-chan (2018,S) av=37 world_narration op=after_avant mid=escalation cl=fight_or_chase end=gag_button cp=preview_only
+   h01-04 Mieruko-chan (2021,S) av=187 everyday_intro op=after_avant mid=arrival cl=choice_or_confession end=vow_or_setting_out cp=preview_only
+   h01-07 Welcome to Demon School! Iruma-kun (2019,S) av=31 world_narration op=after_avant mid=reveal cl=fight_or_chase end=new_normal cp=gag_button
+   h01-10 The Demon Girl Next Door (Machikad (2019,S) av=105 inciting_incident op=after_avant mid=reveal cl=fight_or_chase end=gag_button cp=none
+   h02-01 Princess Tutu (2002,S) av=56 world_narration op=after_avant mid=reversal cl=fight_or_chase end=ominous_hint cp=preview_only
+   h02-04 Mawaru Penguindrum (2011,S) av=50 world_narration op=after_avant mid=reversal cl=reveal_or_twist end=ominous_hint cp=sting_or_reveal
+   h02-07 Sarazanmai (2019,S) av=100 other op=after_avant mid=reveal cl=reveal_or_twist end=ominous_hint cp=preview_only
+   h03-01 Angel Beats! (2010,S) av=- none op=none mid=reveal cl=performance_or_event end=new_normal cp=preview_only
+   h03-04 Death Parade (2015,S) av=56 inciting_incident op=after_avant mid=escalation cl=reveal_or_twist end=quiet_image cp=preview_only
+   h03-07 Magical Girl Raising Project (2016,S) av=52 unknown op=after_avant mid=reveal cl=choice_or_confession end=new_normal cp=sting_or_reveal
+   h03-10 Yuki Yuna Is a Hero (2014,Y) av=160 everyday_intro op=at_end mid=reveal cl=fight_or_chase end=cliffhanger cp=preview_only
+   h04-01 Humanity Has Declined (2012,S) av=115 inciting_incident op=after_avant mid=reveal cl=reveal_or_twist end=vow_or_setting_out cp=none
+   h04-04 Sayonara Zetsubou Sensei (2007,S) av=46 gag_sketch op=after_avant mid=segment_break cl=gag_topper end=gag_button cp=none
+   h04-07 Welcome to the N.H.K. (2006,S) av=- none op=at_start mid=arrival cl=choice_or_confession end=cliffhanger cp=preview_only
+   h04-10 Arakawa Under the Bridge (2010,S) av=None world_narration op=unknown mid=location_change cl=ritual_or_cure end=new_normal cp=none
+   h05-01 Haibane Renmei (2002,S) av=- none op=at_start mid=reveal cl=quiet_gesture end=quiet_image cp=none
+   h05-04 Dennou Coil (2007,S) av=- none op=at_start mid=reveal cl=fight_or_chase end=new_normal cp=preview_only
+   h05-07 Shiki (2010,S) av=35 flashforward op=after_avant mid=escalation cl=other end=ominous_hint cp=none
+   h05-10 Another (2012,S) av=100 world_narration op=after_avant mid=reveal cl=reveal_or_twist end=cliffhanger cp=none
+   h06-01 Ghost Stories (Gakkou no Kaidan, 2 (2000,S) av=40 mood_or_scenery op=after_avant mid=escalation cl=ritual_or_cure end=ominous_hint cp=preview_only
+   h06-04 Ghost Hunt (2006,S) av=200 inciting_incident op=after_avant mid=arrival cl=other end=cliffhanger cp=none
+   h06-07 Hell Teacher Nube (Jigoku Sensei N (1996,S) av=38 world_narration op=after_avant mid=reveal cl=fight_or_chase end=new_normal cp=preview_only
+   h06-10 Dusk Maiden of Amnesia (Tasogare O (2012,S) av=- none op=at_end mid=reveal cl=reveal_or_twist end=other cp=preview_only
+   h07-01 Land of the Lustrous (2017,S) av=- none op=at_end mid=reveal cl=fight_or_chase end=quiet_image cp=other
+   h07-04 To Your Eternity (2021,S) av=283 world_narration op=none mid=reveal cl=choice_or_confession end=quiet_image cp=preview_only
+   h07-07 Sonny Boy (2021,S) av=- none op=none mid=reveal cl=reveal_or_twist end=quiet_image cp=none
+   h07-10 Kaiba (2008,S) av=260 mystery_image op=after_avant mid=reveal cl=fight_or_chase end=new_normal cp=preview_only
+   h09-04 Gabriel DropOut (2017,S) av=None inciting_incident op=unknown mid=arrival cl=fight_or_chase end=new_normal cp=none
+   h11-01 Beastars (2019,S) av=135 flashforward op=unknown mid=arrival cl=fight_or_chase end=cliffhanger cp=none
+   h15-01 Is This a Zombie? (2011,S) av=150 inciting_incident op=after_avant mid=arrival cl=fight_or_chase end=gag_button cp=gag_button
+   h15-07 Beelzebub (2011,S) av=142 world_narration op=after_avant mid=escalation cl=fight_or_chase end=vow_or_setting_out cp=gag_button
+   h15-10 Nyaruko: Crawling with Love (2012,S) av=120 inciting_incident op=unknown mid=reveal cl=fight_or_chase end=gag_button cp=none
+   r02-04 Panty & Stocking with Garterbelt (2010,S) av=- none op=at_start mid=segment_break cl=fight_or_chase end=other cp=none
+   r02-07 Sgt. Frog (Keroro Gunso) (2004,S) av=50 world_narration op=after_avant mid=segment_break cl=gag_topper end=new_normal cp=preview_only
+   r04-01 Chainsaw Man (2022,S) av=- none op=none mid=reversal cl=fight_or_chase end=new_normal cp=none
+   r04-04 Hell Girl (2005,S) av=- none op=at_start mid=arrival cl=ritual_or_cure end=ominous_hint cp=none
+   r04-07 The Promised Neverland (2019,S) av=60 mystery_image op=after_avant mid=location_change cl=reveal_or_twist end=vow_or_setting_out cp=none
+   r04-10 Summer Time Rendering (2022,S) av=288 everyday_intro op=after_avant mid=arrival cl=fight_or_chase end=cliffhanger cp=none

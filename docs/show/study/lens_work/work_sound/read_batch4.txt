@@ -1,0 +1,374 @@
+=== g07-10 | Aggretsuko ep1 (2018) | A Day in the Life of Retsuko | conf=subtitles comp=0 | tags=workplace satire, short-form Netflix series, rage release
+codes: avant=everyday_intro shape=single_story mid=escalation climax=performance_or_event agency=acts end=gag_button cpart=none dark=hint shift=music_change|wrong_detail_in_cute_frame wrong=cold_open payoff=line_returns|promise_kept_or_broken music=diegetic_song_or_tune|op_withheld_or_moved
+timing: first=11.9 last=883.0 lines=211 lpm=14.5 sil=38.8 scenes=16 gaps=[] | avant present=True len=96 | op=none
+AVANT: A bright company-entry speech and the heroine's hopes, then a title card jumps five years and the tone drops.
+A1: Retsuko has been at the firm for five years and rushes to work in a ritual (a countdown and a dance), therefore her routine is shown as a trap.
+A2: She arrives in the wrong shoes (sandals) and passes an annoying coworker, therefore her small errors are noticed.
+A3: A gossip colleague and the cool analyst, Fenneko, comment on social posts, therefore the office politics are shown in gags.
+A4: The boss, Director Ton, is introduced as a monster at the top of the food chain, therefore the real pressure arrives.
+MID: A short fake job-ad bumper and then the boss gives her trivial chores (tea, a humidifier) and a countdown to the start of work.
+B1: Her inner voice rants against him but she smiles outside, therefore the show makes her rage a private secret.
+B2: A coworker advises her to flatter the bosses, therefore office politics add a second source of stress.
+B3: The boss and a junior praise a golf talent and she plays along, therefore her stress grows.
+B4: A senior colleague piles on paperwork late in the day, therefore she is the last to go home.
+CLIMAX: The karaoke bar: she sings death metal at full volume, releasing the stress.
+ENDING: A short button line right after the song (a staff member at the door with an order she did not make; read from one subtitle line, not seen).
+C-PART: None
+COMEDY: a countdown ritual; a fake commercial bumper (a job-change ad); a polite mask vs inner rant; a fast gossip montage; a cute animal design placed in a bleak office
+DARK: office power abuse; exhaustion played straight; a screaming death metal burst
+SHIFT: Cute animal-office comedy runs through the episode, and the death metal karaoke scene hard-cuts the visual and audio style to show the true feeling.
+S/P: The five-years-ago speech about being a model employee. -> Five years later she is the model employee who is used up.
+S/P: Retsuko holds back all day. -> The karaoke scene lets all of it out as death metal.
+S/P: The boss's trivial chores. -> The same boss is the lyric target of the closing song.
+SOUND: The file shows no opening or ending song in the dialogue (no gaps); the on-screen text includes a repeated job-change ad bumper and the karaoke lyrics as a subtitled song near the end (about 13:38-14:38). Where score is silent or loud cannot be read from text.
+BORROW: Keep the hero polite for almost the whole runtime, then break the mask in one short, loud release scene as the last act.
+BORROW: Use a time-jump title card after a cheerful intro to turn the tone.
+BORROW: Reuse a fake ad bumper as a recurring structural beat.
+
+=== g19-10 | Little Witch Academia (TV) ep1 (2017) | Starting Over | conf=subtitles comp=0 | tags=school, comedy, adventure
+codes: avant=other shape=single_story mid=escalation climax=fight_or_chase agency=acts end=new_normal cpart=none dark=threat shift=none wrong=middle payoff=line_returns|object_returns music=leitmotif_noted|op_withheld_or_moved
+timing: first=21.8 last=1337.1 lines=266 lpm=12.8 sil=58.9 scenes=31 gaps=[(1364, 64)] | avant present=True len=157 | op=none
+AVANT: About 2:37 of prologue: a show performed by the idol witch Shiny Chariot, her magic words and her line about a believing heart, then the title card. It plants the three magic words and the creed that return in the climax.
+A1: Years later, Akko arrives in the magic town to enroll in the witch school, therefore she searches for the bus stop with a vague map.
+A2: Nobody can tell her where it is, because it is a hidden ley line, therefore she meets Lotte by accident.
+A3: Some arriving students mock her for not being from a magic family, therefore her wish to be a witch is under attack.
+A4: Lotte gives her a lift on a broom through the line, but Akko's bag of salty pickled plums makes them fall out, therefore they land in the forbidden forest.
+A5: The eyecatch card bearing the show title appears right after the fall (about 11:34), so the break lands on the cliffhanger.
+MID: The eyecatch at about 11:34 comes right after the fall: the girls are lost in a forbidden forest with a monster, and the story shifts from an arrival comedy to an adventure.
+B1: Sucy lures a giant cockatrice to collect a feather, therefore the monster chases all three.
+B2: Akko's unshakeable faith summons the Shiny Rod, therefore she holds the staff of her idol.
+B3: She tries the magic words from the prologue, and they work only partly, until a teacher tells her to say the first word of the forest's name.
+B4: The staff opens a portal that drops them at the school, therefore they arrive for the opening ceremony in time.
+B5: They are scolded for their entrance and told they will share a room for three years.
+CLIMAX: Akko recites the three words from the prologue with the staff and opens the portal out of the forest.
+ENDING: The three girls meet as roommates, and Akko introduces herself and asks to be friends.
+C-PART: None
+COMEDY: the lost-in-town gag; pickled plums as the cause of a catastrophe; a girl who yells her dream; Sucy's deadpan
+DARK: a giant monster in a forbidden forest; a chase; threat of expulsion
+SHIFT: The danger rises in steps inside the same cute look: the eyecatch at the midpoint marks the shift from town comedy to forest chase, and the final portal returns to comedy at the ceremony.
+S/P: In the prologue, the idol performs three magic words and says that a believing heart is magic. -> Akko says the same three words in the forest and opens the portal.
+S/P: Akko packs salty pickled plums. -> They cause the fall into the forbidden forest.
+S/P: Akko is mocked for not coming from a magic family. -> She summons the staff of the idol by faith, which the mockers could not.
+S/P: Akko cannot fly on a broom alone. -> This becomes the long-run problem the series builds toward, and the third episode builds a race around it.
+SOUND: No opening song in this episode: the episode and show title card comes at the end of the prologue (2:37) and the eyecatch card falls about the middle. The ending song begins at about 22:43 and runs about 64 s of subtitled lyrics. The spoken spell is a motif of three words.
+BORROW: Open with a prologue that shows the spell and the creed, then pay both off verbatim in the climax.
+BORROW: Skip the opening song in a pilot: use the prologue, a title card, and an eyecatch placed on the cliffhanger fall.
+BORROW: Make one silly prop (pickled plums) cause the main plot turn.
+
+=== g19-01 | Sailor Moon (1992) ep1 (1992) | A Moon Star is Born (The Crybaby: Usagi's Beautiful Transformation) | conf=subtitles comp=0 | tags=school comedy, monster of the week, romance seed
+codes: avant=none shape=single_story mid=none_clear climax=fight_or_chase agency=acts end=new_normal cpart=none dark=threat shift=wrong_detail_in_cute_frame|mask_slip wrong=first_third payoff=running_gag_tops|object_returns music=none_noted
+timing: first=98.8 last=1444.9 lines=271 lpm=13.0 sil=45.5 scenes=29 gaps=[(1324, 92)] | avant present=False len=None | op=at_start
+AVANT: No cold open in the subtitles: the first spoken line comes at about 99 s, after the opening song, which fills the first minute and a half. The first story image is the title card, then Usagi asleep and late.
+A1: Usagi is late again and fails a test, therefore she is scolded and cries, which tags her as a crybaby with no talent.
+A2: A classmate chatters about the TV heroine Sailor V, therefore the story sets up the kind of person Usagi wishes she were, without any speech about heroes.
+A3: Over in the villains' lair the queen orders the monster Morga to gather human energy, therefore Morga takes over Naru's mother's jewelry store and runs a sale.
+A4: Usagi and Naru visit the sale, Naru's mother pushes absurdly cheap gems on everyone, therefore the shoppers are hooked on the cursed stones.
+A5: Usagi bumps into a stranger who mocks her test, but she cannot afford the sale anyway, therefore she heads home sulking at the eyecatch.
+MID: Around the eyecatch (about 10:15) the daydreaming Usagi goes home, where she is scolded about the test and loses her energy; the world is about to hand her a different life, in the next scene.
+B1: Usagi lies about her grade, gets caught, and sulks, which is the lowest point of her normal life.
+B2: The cat she had helped earlier turns up, speaks, thanks her, and calls her the chosen warrior, therefore a joke-heavy rule scene happens with a talking cat who hands her a brooch.
+B3: Usagi hears Naru in danger, says the transformation words almost by accident, and finds herself in a costume, therefore the rule is demonstrated by action.
+B4: At the store she is attacked by the hypnotized buyers, panics and cries, and a masked stranger in a tuxedo distracts the enemy, therefore her crying loudly weakens Morga.
+B5: Luna shouts at her to fight, therefore she uses the tiara attack and destroys the monster.
+CLIMAX: The tiara attack on Morga, after Usagi's loud crying has stalled the monster and the masked stranger has bought her time.
+ENDING: Naru breathlessly tells Usagi about the new masked heroine in the news; Usagi is secretly proud, and the girl who started the episode as a crybaby has a secret to keep.
+C-PART: None
+COMEDY: Usagi's crying as a running gag and as a weapon; a classroom of exaggerated scolding; a mother who is carried away by a sale; pranks and slapstick (a band-aid on the cat, a thrown test); a heroine who loudly refuses her calling
+DARK: a monster in a parent's body; cursed jewelry that drains energy from its wearers; hypnotized crowd attacking the heroine; a darker dark-kingdom court scene between the cheerful ones
+SHIFT: The villains' scenes are cut in as short, dark, orchestral interludes between the bright school scenes; the horror stays inside a fully bright slice-of-life setting (a shop, a sale), and the break comes when a friendly face (Naru's mother) turns out to be the monster.
+S/P: Usagi is introduced as a crybaby who cries at every setback. -> Her wail is what weakens the monster and gives her the opening to attack.
+S/P: She helps a cat with a band-aid on its forehead early on and is thanked for it. -> The cat is Luna, who gives her the brooch and the whole calling.
+S/P: A classmate gushes about the heroine Sailor V on TV, and Usagi says she envies her. -> Usagi becomes a TV-news heroine herself, and Naru reports it to her at the end.
+S/P: A stranger she bumped into mocks her bad test score. -> A masked man in a tuxedo steps in as her helper in the fight, a seed of the romance.
+SOUND: A classic structure: the theme song plays at the very start, the ending song at about 22:04 to 23:36, followed by a next-episode card. The subtitles carry a short title-card caption right after the opening. The eyecatch is a card with the series title (the caption reads as 'Brand New Sailor' a few times, about 10:25). Usagi's cries and the tiara call are repeated verbal hooks.
+BORROW: Introduce the heroine through a failure scene, then make the same flaw (loud crying) the weapon in the climax.
+BORROW: Plant the rule-giver as a favor she did earlier (the cat she helped), so the exposition feels like a thank-you.
+BORROW: Cut a short dark villain interlude between bright scenes so the horror arrives without changing the show's look.
+
+=== g26-04 | Dragon Ball ep1 (1986) | Bulma and Son Goku | conf=subtitles comp=0 | tags=comedy, martial arts, shonen
+codes: avant=none shape=single_story mid=reveal climax=fight_or_chase agency=acts end=gag_button cpart=preview_only dark=threat shift=gag_undercuts_dark wrong=middle payoff=object_returns music=none_noted
+timing: first=111.0 last=1350.0 lines=242 lpm=14.5 sil=59.4 scenes=20 gaps=[(10, 101), (1362, 84)] | avant present=False len=None | op=at_start
+AVANT: None found: the subtitle file opens straight into the sung opening lyrics at about 10 s, with story narration at about 111 s.
+A1: Narration places a lone boy on a remote mountain, therefore the audience meets Goku with no help in sight.
+A2: Goku hunts and cooks his own food, therefore his strength and routine are shown by chores, not speech.
+A3: A strange noise draws him to a car and he hits it as a monster, therefore the first meeting is a fight.
+A4: The driver is a girl, therefore Goku's world, which has only him and his grandfather in it, suddenly grows.
+A5: Bulma is amazed at his strength and sees his ball, therefore her plan for a bodyguard starts.
+MID: Bulma's radar and her wish plan (seven balls, one wish) reveal that Goku's keepsake is the ball she needs, so the goal moves from a meeting to a quest.
+B1: Goku refuses to give the ball but is lured by adventure, therefore he agrees to come along as a guard.
+B2: They set off by vehicle, therefore the road trip structure begins.
+B3: Bulma stops, therefore Goku is alone when a giant flying beast takes her.
+B4: Goku can not fly, therefore he has to climb and fight on foot to reach her.
+B5: He uses his staff to beat the beast, therefore the first rescue ends the premiere.
+CLIMAX: Goku extends his staff and beats the giant flying dinosaur that grabbed Bulma.
+ENDING: A narrator voices the journey ahead and a short gag line ends the story section before the ending song.
+C-PART: A preview of the next episode follows the ending song.
+COMEDY: a child who has never met a girl or a car; Bulma's temper vs Goku's honesty; a toilet gag as a rescue lead-in; Goku's strength shrugging off a car hit
+DARK: a giant flying beast ready to eat Bulma
+SHIFT: Slapstick sets a naive tone, so the monster's grab reads as an adventure cliff, not terror.
+S/P: Grandpa's four-star ball is Goku's only memento. -> It is the key that brings Bulma into his life and sets up the quest.
+S/P: Goku mistakes a car for a beast. -> Later he rides it, cementing him as the one who learns.
+S/P: Bulma wanders off for a private moment. -> Goku has to rescue her alone; the gag buys the cliff.
+S/P: Goku's staff is shown in daily use. -> It wins the first fight and then grows with the story.
+SOUND: The sung opening lyrics sit in the first 100 s of the file and the ending lyrics around 1365-1445 s; the file shows no cue stops inside the story.
+BORROW: Make the world rules a series of naive questions from an innocent so the exposition is a joke.
+BORROW: Give the hero a keepsake the quest needs, so the premise is one object.
+BORROW: Introduce the hero through chores and the second lead through a collision.
+
+=== h12-04 | Dr. Slump & Arale-chan ep1 (1981) | Arale-chan arrives (English title not verified) | conf=subtitles comp=0 | tags=sci-fi, slice of life, parody
+codes: avant=none shape=single_story mid=location_change climax=fight_or_chase agency=acts end=gag_button cpart=gag_button dark=none shift=none wrong=none payoff=skill_or_rule_used music=none_noted
+timing: first=71.0 last=1415.2 lines=321 lpm=15.4 sil=22.5 scenes=12 gaps=[(0, 71), (1303, 91)] | avant present=False len=None | op=at_start
+AVANT: Only an episode title card, then about 71 s with no dialogue (probably the opening song).
+A1: Senbei the inventor builds a girl robot, starting with the head, which will not stop babbling, therefore the heroine is introduced as a gag object.
+A2: He tests faces and body, but she cannot fly and her eyes are bad, therefore he fixes her one fault at a time in a comic series.
+A3: He dresses her and shows her to the town, therefore he can get a bit of the neighbors' reaction and his own vanity.
+A4: A doctor friend and a cop meet her, therefore her missing details (no nostrils) are teased as a joke about robots.
+A5: She flips a car with no effort on the way home, therefore her strength is set before school.
+MID: Morning comes and the plot moves from the workshop to her first day at school.
+B1: She goes to the principal and is introduced to the class by a teacher who is made nervous by her, therefore the school is the new stage.
+B2: She greets everyone in her own odd way and takes lessons literally, therefore every class is a gag about her logic.
+B3: A classmate follows her out and the pair are found by a gang of bigger kids, therefore a friend is made and tested.
+B4: Arale shrugs off the gang by being stronger, therefore the town sees her power once more.
+B5: The police arrive and the inventor has to explain, therefore the episode ends in a chase.
+CLIMAX: The gang is sent flying and the police arrive at the wrong moment.
+ENDING: Senbei sees the trouble and calls for Arale as the story ends.
+C-PART: After the ending song a short tag with Arale and the inventor, a closing sign-off.
+COMEDY: innocent literalism; bodily gags; parody (a hero-show reference); catchphrase greeting
+DARK: none
+SHIFT: None
+S/P: She is built too strong -> She flips a car and beats a gang
+S/P: She has odd details such as no nostrils -> They mark her as a robot to the doctor
+S/P: Her first morning as a student -> Every class becomes a gag about her literal mind
+SOUND: Subtitles show a catchphrase greeting and farewell used as bookends; the opening song comes first.
+BORROW: Introduce the lead by building her on screen, so each flaw is a gag and a rule.
+BORROW: Use a greeting and a farewell catchphrase as bookends.
+BORROW: End with a tag after the ending song so the last laugh is separate from the plot.
+
+=== h12-07 | Slayers ep1 (1995) | Angry Lina's Furious Dragon Slave! | conf=subtitles comp=0 | tags=comedy, adventure
+codes: avant=other shape=single_story mid=reversal climax=fight_or_chase agency=acts end=gag_button cpart=other dark=threat shift=gag_undercuts_dark wrong=first_third payoff=promise_kept_or_broken music=leitmotif_noted
+timing: first=2.1 last=1344.0 lines=281 lpm=14.7 sil=36.0 scenes=9 gaps=[(13, 103), (1242, 89)] | avant present=True len=11 | op=after_avant
+AVANT: A short voiced hook sets the heroine's tagline and style before the opening song.
+A1: Lina has raided a bandit gang's loot and is followed by its members, therefore she meets them on the road.
+A2: She is faster and smarter than the gang and wins with magic, therefore her power is set up in one fight.
+A3: A swordsman offers to help a girl in danger, but she is the stronger one, therefore the comic duo is formed from a mistake.
+A4: A village mixes her up with a dragon-slayer and she haggles over the price, therefore money is her motive and a joke.
+A5: They learn the real danger is a pet dragon bought at a festival, therefore the threat is smaller and funnier than the fear.
+MID: The villagers, not the dragon, are the problem: the fee and the target change.
+B1: Lina decides to do the job anyway, therefore the fight is planned.
+B2: The swordsman takes the dragon's blows and is thrown around, therefore he gets a comic role.
+B3: Lina chants her big spell, therefore a dramatic and loud effect is saved for the end.
+B4: The spell lands and is far too big for the job, therefore it wrecks the surroundings.
+B5: The villagers refuse to pay for the damage, therefore Lina is cheated of the reward.
+CLIMAX: She casts the great spell and it does more harm than the dragon did.
+ENDING: Lina and the swordsman flee the angry villagers without payment.
+C-PART: After the ending song a short address to the viewer by the heroine as a tag.
+COMEDY: greed gags; size mocking (her chest); super-deformed reactions; overkill
+DARK: bandits are killed with a big spell; a black dragon in the rumour
+SHIFT: The danger is built in rumour and then deflated into a pet-sized problem.
+S/P: Lina boasts of her greatest spell -> It wrecks the village she is paid to save
+S/P: The village talks of a black dragon -> The real dragon is a pet bought at a festival
+S/P: She bargains for a fee -> She leaves unpaid
+SOUND: A spoken hook before the opening song; chanted spell text as a recurring sound; spoken tag after the ending.
+BORROW: Use a 10-second avant that is only the heroine's voice and tagline, then cut to the opening song.
+BORROW: Let the big weapon be seen only in the last third, and make its result the joke.
+BORROW: Send the heroine out of the end with money unresolved so the next episode starts on need.
+
+=== g17-11 | Hamtaro ep2 (2000) | The Ham-Ham Clubhouse (Tottoko Tsukuru Yo! Underground House) | conf=transcript comp=0 | tags=cute animals, slice of life, gentle comedy
+codes: avant=unknown shape=a_plot_b_plot mid=arrival climax=fight_or_chase agency=acts end=new_normal cpart=preview_only dark=threat shift=music_change wrong=middle payoff=promise_kept_or_broken music=diegetic_song_or_tune
+timing: first=164.2 last=1317.4 lines=282 lpm=15.8 sil=17.0 scenes=19 gaps=[(1207.0, 84.3)] | avant present=False len=None | op=unknown
+AVANT: The timed English script starts at about 164 s, so what comes before (opening song, any teaser) is not in the source; the first scene is the girl dithering over her first-day outfit.
+A1: The girl cannot pick an outfit for her first day of school, therefore she runs late and the hamster is left behind with a plan to save her from loneliness and hunger.
+A2: The hamster sets off for the school but does not know the way, so he stops to ask directions.
+A3: The loud host drafts him and his neighbor into a marching drill, therefore the hero is swept along instead of arriving.
+A4: A pair of jokers and a girl hamster join, each with a comic tell (puns, poetry, a trade pitch), so the club's cast is introduced in one scene.
+A5: The girl is introduced in class at the same time, so the human and animal days run in parallel.
+MID: A rainstorm sends them under a tree and a cat attacks the smallest hamster, so a light day becomes a danger.
+B1: The hero dashes at the cat and leads it away, therefore the smallest is saved.
+B2: They return to the host's house and find a sleeping hamster in a sock, so a new character appears.
+B3: The group begins to clean the house and the host protests, so a family-like chaos forms.
+B4: The hero suggests turning it into a clubhouse and the group cheers, so the series' main location is born.
+CLIMAX: The hero outwits the cat to save the small one, and then proposes the clubhouse that the host accepts.
+ENDING: At night the girl tells her pet about the day and the pet thinks her words match his own friends.
+C-PART: After the ending song (the script gap is about 84 s) the girl and the hamster give a short next-time preview (about 21:33 to 21:57).
+COMEDY: host bellows drill commands and runs the hero ragged; rival suitors trading insults; a joker who laughs at his own joke; hero's mispronounced word (dub-only)
+DARK: a hunting cat in the rain
+SHIFT: A bright comic parade of introductions is cut by rain and a cat with fast music and short lines, then a return to the comic tone once the little one is safe.
+S/P: The hero set off to help the girl at school. -> He forgets while building the clubhouse, and remembers at the end.
+S/P: The host brags about his fitness. -> The group is exhausted by his drill and the cat chase shows his strength is real.
+S/P: The host's house is a messy secret. -> The mess becomes the clubhouse.
+S/P: The girl's new friends have hamsters. -> The hamsters turn out to be the hero's new friends.
+SOUND: A kept sound gag in the script: the host's marching cadence is called out in call-and-response over many lines (about 4:45 to 5:30); the hamsters' squeaks are written as a character voice. The script's last story line is at about 20:07, with a quiet gap of about 84 s for the ending song and a short next-time bit after.
+BORROW: Introduce a whole ensemble in one scene by giving each a one-line habit and a rival.
+BORROW: Name the story's main location by an act of the cast (cleaning up a mess) so the setting is earned.
+BORROW: Run a parallel human day cut in short bits so each scene lands a button on the animal day.
+
+=== r01-02 | Hidamari Sketch ep2 (2007) | August 21: Japan's Summer | conf=subtitles comp=0 | tags=comedy, school, mild supernatural
+codes: avant=everyday_intro shape=single_story mid=reveal climax=performance_or_event agency=watches end=ominous_hint cpart=preview_only dark=hint shift=wrong_detail_in_cute_frame wrong=first_third payoff=visual_echo music=none_noted
+timing: first=7.5 last=1448.4 lines=357 lpm=17.3 sil=48.9 scenes=12 gaps=[(78.2, 104.2), (1323.1, 99.1)] | avant present=True len=80 | op=after_avant
+AVANT: Yuno wakes early on a summer morning and talks to herself while getting ready; it sets season and mood in her voice.
+A1: The girls are asked to make a new name board for their apartment building, therefore they gather in Miyako's room to sand and letter it.
+A2: Miyako's room is unexpectedly tidy, therefore Yuno and the others learn her rent is lower than theirs.
+A3: A rumour grows that the room has a mystery (creaking sounds, singing in the night), therefore the group half-seriously suspects something odd.
+A4: They split the letters of the new name among themselves, therefore each girl's personality ends up on the board.
+A5: Sae learns the building has a sudden floor problem and decides to ask the owner, therefore the plot moves outside the apartment.
+MID: Sae visits the landlord to ask about Miyako's cheap room; the mystery is answered with a plain kind reason, and the tone relaxes into evening.
+B1: Sae returns with the answer that the owner herself renovated Miyako's room, therefore the spooky theory collapses.
+B2: The owner sends a note that the summer festival is for yukata only, therefore the girls dress up.
+B3: Hiro and Miyako compare yukata, therefore a pattern joke and a hint of body-image worry appear.
+B4: They stroll through the stalls, play games and watch small fireworks, therefore the festival fills the screen with calm sensory detail.
+B5: Only Miyako seems to hear the sound of skyrockets, therefore the ghost thread returns with a light supernatural wink.
+CLIMAX: At the festival Miyako reacts to a sound the others cannot hear, and the fireworks are seen; the peak is a quiet visual wonder, not a conflict.
+ENDING: The girls speculate gently that Miyako was playfully 'possessed' by a fox spirit, and the matter is left unresolved.
+C-PART: Short next-episode preview over a date title card.
+COMEDY: wordplay on the apartment's name (fan-sub notes explain it); Miyako's blunt appetite jokes; the teacher's cameo; ghost rumours played with lightness
+DARK: creaking floor sounds and a rumour of a haunted room; a spooky sound only one girl hears
+SHIFT: Fear is kept to rumours and sounds, then resolved with a kind owner's note and a festival; the audience is teased but never scared.
+S/P: Miyako's room is cheaper and renovated -> The owner did the work herself so no kid would be uneasy
+S/P: A new name board is to be made -> They hang it, each letter by a different hand
+S/P: Miyako alone hears festival music and fireworks -> A fox-spirit explanation is offered and left open
+SOUND: Sound carries the ghost thread: creaks, crossing bells, festival music and rocket whistles are the story clues. Longest quiet stretch is about 49 s, so the episode trusts ambient sound to carry a scene.
+BORROW: Build a spooky thread out of sounds only (a creak, a distant whistle) and answer it with something kind to keep the register cosy.
+BORROW: Give a group a shared craft task so the exposition about the place comes out of their hands and talk.
+BORROW: Put one quiet, almost wordless set piece (a festival walk) late so the ending is a mood and not a punchline.
+
+=== r01-10 | Barakamon ep1 (2014) | Troublesome Kid | conf=subtitles comp=0 | tags=comedy, rural, calligraphy
+codes: avant=inciting_incident shape=single_story mid=reveal climax=quiet_gesture agency=watches end=vow_or_setting_out cpart=gag_button dark=none shift=none wrong=none payoff=line_returns|object_returns music=none_noted
+timing: first=36.0 last=1368.0 lines=319 lpm=16.8 sil=34.5 scenes=14 gaps=[(120.3, 99.3), (1263.0, 95.3)] | avant present=True len=120 | op=after_avant
+AVANT: Seishu Handa, a young calligrapher, is told at an exhibition that his work is textbook-perfect and has no spark; he loses his temper at the curator, which shows his talent and his pride in two minutes.
+A1: Handa punches the curator, therefore he is sent to a remote island to cool off.
+A2: Handa arrives with a city mind and nothing is where he expects, therefore culture shock is played for jokes.
+A3: A little girl, Naru, enters his house and treats it as her playground, therefore he cannot work.
+A4: He tries to write but Naru calls his lines textbook-like, therefore his sore spot is hit again.
+A5: He shouts at her, therefore he is left with guilt.
+MID: Handa learns that apologising is scarier than he thought and a phone call tells him he must look inside himself; the episode turns from comic outsider to character guilt.
+B1: Naru finds his many practice sheets and says how hard he must have tried, therefore his work gains a witness.
+B2: Handa follows Naru to the sea and nearly gets pulled in, therefore a physical trial shows the island's logic.
+B3: Naru takes him up a sea wall to a view only she knows, therefore the island rewards him for climbing.
+B4: The villagers arrive in numbers to help him move the rest of his belongings, therefore the community absorbs him.
+B5: He promises himself to write something good, therefore a goal is set.
+CLIMAX: Seeing the sea view from the top of the wall that Naru insisted he climb.
+ENDING: Handa tells himself he will write something worth sharing, while the villagers hurry about him.
+C-PART: A short tag after the ending song with a village meal gift (noodles brought to the house), played as a gag.
+COMEDY: dialect and misreadings; Naru's invasion of his space; a city man's helplessness; big-eyed deadpan reaction shots
+DARK: 
+SHIFT: A comic invasion scene is followed by a quiet one in which someone says a true thing; the music drops, and Handa's face does the turn.
+S/P: The curator says his work is standard and empty -> Naru uses the same word, which hurts
+S/P: Handa hides his practice sheets -> Naru finds them and shows respect for his labour
+S/P: Naru says she will show him something good -> The sea-wall view
+S/P: The villagers say they will help move his things -> They arrive in force
+SOUND: Opening song in a 99 s gap from about 120 s; ending song in a 95 s gap from about 1263 s, then a post-ending tag. Dialogue is moderate (about 17 per min).
+BORROW: Open the pilot with the protagonist's flaw in action (a punch) so that the exile is cause and effect.
+BORROW: Use a child's blunt line as the emotional trigger, then reward it with a shared place (the sea wall).
+BORROW: Finish on an unexpected gift at the door as a tag after the song, so the comedy has the last word.
+
+=== h10-06 | Hyouka ep3 (2012) | A Descendant of the Classics Club and Her Reasons | conf=subtitles comp=0 | tags=slice of life, everyday mystery, nostalgia
+codes: avant=inciting_incident shape=single_story mid=location_change climax=reveal_or_twist agency=acts end=quiet_image cpart=preview_only dark=hint shift=music_change wrong=last_third payoff=object_returns|line_returns music=none_noted
+timing: first=18.9 last=1629.7 lines=402 lpm=17.0 sil=17.1 scenes=17 gaps=[(68.7, 94.6), (1527.4, 99.2)] | avant present=True len=69 | op=after_avant
+AVANT: Chitanda speaks to Oreki in a quiet request scene, therefore the episode's client and her need are placed before the song.
+A1: Chitanda asks for help with a memory: a story her uncle told her years ago, which made her cry and which she can no longer recall, therefore the mystery is a missing memory.
+A2: She gives a deadline of sorts: she wants to remember before her uncle dies, therefore the stakes are personal and timed.
+A3: Oreki says he cannot promise, therefore his refusal sets up the reluctant yes.
+A4: The club decides to look for old club anthologies, because her uncle was a member, therefore the plan is to find his writing.
+MID: After midterms the club begins to search for the old anthologies in rooms around the school, so the story moves from talk to a physical hunt.
+B1: They visit rooms that used to be the club's, therefore each room is a small scene with a different clue.
+B2: A staff member and a sewing-club student give leads, therefore the search is built from borrowed memories.
+B3: They find a stack of boxes but not what they need, therefore the search returns to square one.
+B4: Oreki reasons from a locked door and a smell that the old members hid something, therefore he reads a past event from physical traces.
+CLIMAX: Oreki links the missing first issue of the anthology to a story the club has to forget, and explains it.
+ENDING: Chitanda reads the discovered story's sad answer and the group stands in quiet; she says it must be left as history.
+C-PART: About 1 min next-time preview after the ending song.
+COMEDY: Satoshi's data-gathering banter; Oreki's resistance; comic mis-hearing in a corridor
+DARK: a hint of old death and silence in the story the club has to forget
+SHIFT: Banter is kept up until the final explanation, then the music drops and the camera holds on faces, so the lightness is withdrawn at the end.
+S/P: Chitanda's request to recall her uncle's story -> The anthology search ends in an answer that is about silence
+S/P: A smell and a locked door in an old room -> Oreki uses them to infer what was hidden
+S/P: The Classics Club's old name and tradition -> The same tradition is why the story must be forgotten
+SOUND: Sub timing: first line at 18.9 s; song block from about 1:09 for 95 s; title card at about 2:42; ending song at about 25:27; preview at 27:06. Lowest dialogue density of the three (about 17 lines a minute), with ten pauses of 10 s or more, used for searching scenes.
+BORROW: Give the client a personal, timed request in the avant so the whole episode has a ticking clock.
+BORROW: Turn the search into a tour of rooms, one clue per room.
+BORROW: Pull the lightness out only at the answer.
+
+=== g22-01 | The Tatami Galaxy ep1 (2010) | Tennis Circle 'Cupid' | conf=subtitles comp=0 | tags=surreal, college, romance, time loop
+codes: avant=world_narration shape=single_story mid=reveal climax=fight_or_chase agency=acts end=vow_or_setting_out cpart=none dark=hint shift=gag_undercuts_dark wrong=first_third payoff=promise_kept_or_broken|visual_echo music=none_noted
+timing: first=2.0 last=1182.6 lines=709 lpm=36.0 sil=22.0 scenes=16 gaps=[] | avant present=True len=None | op=unknown
+AVANT: Starts at once on a fast first-person map of the Kyoto riverbank, a rumour gag and the narrator's regret; the opening song's place is not visible in the subtitles, so the length is unknown.
+A1: The narrator reels off a street-by-street map of the shrine area as a deadpan lecture, therefore the town and the voice that will carry every scene are set before any plot.
+A2: He admits he wasted two years of college, therefore the whole episode is told as an excuse and a trial of who is to blame.
+A3: A club-fair montage of absurd circles flashes by, therefore the premise (one choice of club decides a life) is shown as a wall of doors.
+A4: He picks the tennis circle that promises romance, but it is run by bullies and matchmaking cranks, therefore his wish for a girlfriend runs straight into a trap.
+A5: He meets Ozu, the friend who feeds on other people's bad luck, therefore every plan from now on has a second, hidden author.
+MID: Ozu starts dangling 'chances' (a woman who might say yes) in front of the narrator, so the story stops being about the club and becomes about whom he will trust.
+B1: He chases the chance Ozu offers and gets scolded and embarrassed, therefore his pride climbs while his results fall.
+B2: Cupid's tennis turns out to be sabotage of other couples, therefore he is complicit in the opposite of what he wanted.
+B3: A senior and the younger woman Akashi appear on the edge of the plot, therefore the real prize is shown but kept out of reach.
+B4: The schemes pile up and cross, therefore everything blows up in a chase across town.
+CLIMAX: He accuses Ozu of planning the whole mess and the two brawl and run, a chase that ends the club for good.
+ENDING: He ends bitter and alone, certain he chose the wrong circle, and wishes for another try.
+C-PART: None
+COMEDY: machine-gun first-person monologue over fast cuts; signs and on-screen text gags; grand language for small humiliations; friend who is obviously a trickster
+DARK: Ozu's bat-like grin; bleak voice that blames fate; bullying shown as a joke but left uncomfortable
+SHIFT: Keeps the same mock-epic voice while the content turns cruel, so the cruelty lands as a punchline first and a wound second.
+S/P: Narrator blames his club choice up front. -> The ending makes the wish to try another club, setting up the loop.
+S/P: The Kyoto map and neighbourhood lecture at the start. -> The same places become the chase route in the climax.
+S/P: Ozu is introduced as a friend who 'helps'. -> He is revealed as the hidden hand behind the mess.
+SOUND: Subtitle data shows a very dense line count (about 36 lines a minute) and almost no silence; the voice itself works as the score.
+BORROW: Open on a fast map-and-voice montage so the setting and the narrator's attitude are fixed in the first minute.
+BORROW: Let one narrator carry the exposition as a joke about himself, so no scene has to stop for rules.
+BORROW: End on a wish rather than a result, so the next episode has its engine ready.
+
+=== h14-10 | My Neighbor Seki ep1 (2014) | Domino | conf=subtitles comp=0 | tags=school, deadpan, one-gag
+codes: avant=none shape=single_story mid=escalation climax=gag_topper agency=watches end=gag_button cpart=none dark=none shift=none wrong=none payoff=promise_kept_or_broken music=none_noted
+timing: first=45.7 last=413.0 lines=54 lpm=8.8 sil=34.1 scenes=1 gaps=[(3, 41)] | avant present=False len=None | op=at_start
+AVANT: No cold open; the opening song starts almost at once (about 3 s) and lasts about 41 s, then the lesson begins.
+A1: A history lesson starts and the heroine Yokoi notices her neighbour Seki setting up dominos on his desk, therefore she cannot follow the lesson.
+A2: She whispers a warning that the strict history teacher will catch him, therefore Seki gives a 'be quiet, I'm concentrating' look that makes her the guilty one in her own head.
+A3: He builds more: a seesaw, ramps and a ladder, therefore her fear grows as the set gets bigger.
+A4: The teacher calls on Yokoi to read aloud, but she does not hear him because she is watching the dominos, therefore she is scolded.
+MID: There is no eyecatch in the short form; the turn is the moment the teacher singles her out, after which her stakes go from worry for him to blame lands on me.
+B1: She glances at Seki, who glares at her as if she is the one who is distracting him, therefore her resentment grows.
+B2: He pulls out bigger pieces (a cable car, a multi-level crossing) and she shouts silently at him to stop, therefore every new element raises the tension.
+B3: The chain reaches the grand fireworks finale and she braces for it, therefore the moment of collapse is the whole climax.
+B4: It turns out most of the contraption plays out in his head, not on the desk, therefore her panic was for an invisible thing.
+CLIMAX: The domino chain reaches the grand fireworks finale just as Yokoi, tensed up, expects an explosion.
+ENDING: The teacher turns on Yokoi again and she stammers that it was Seki's fault; a title card follows.
+C-PART: None
+COMEDY: the heroine's play-by-play of a silent act; escalation by size (each new piece is bigger); a lesson droning behind the action; straight-faced glare at the wrong person; the heroine is blamed for his deed
+DARK: 
+SHIFT: None; mock-heroic narration is used instead of a tone shift.
+S/P: The history teacher is introduced as scary when angry. -> He turns on Yokoi, not Seki, at the end.
+S/P: Seki builds pieces in a growing chain with each shot. -> The grand fireworks finale is the end of the chain.
+S/P: Yokoi warns Seki that he will be caught. -> She is the one caught.
+SOUND: Subtitle styles show that the opening song lyrics run from about 3 s to 44 s, the lesson starts at about 45 s, and a title card is the last thing in the file (about 6:51). The show's comedy is run by the heroine's spoken-aloud play-by-play over a man doing something silent, so the 'sound' is the narrator's rhythm against a quiet classroom. No other sound claims.
+BORROW: Run a whole episode as one location and one escalating silent action, narrated aloud by a witness.
+BORROW: Let the witness take the blame at the end for something the doer did, to close the loop on the 'don't get caught' fear.
+BORROW: Use a repeating caption card for each beat (period and project name) as a cheap running gag and chapter marker.
+
+=== g13-06 | Mushishi ep3 (2005) | Tender Horns | conf=subtitles comp=1 | tags=iyashikei, fantasy, folklore
+codes: avant=none shape=single_story mid=reveal climax=ritual_or_cure agency=watches end=quiet_image cpart=preview_only dark=threat shift=hard_cut_silence wrong=first_third payoff=visual_echo|skill_or_rule_used music=none_noted
+timing: first=73.0 last=1417.7 lines=248 lpm=11.7 sil=50.7 scenes=10 gaps=[(1342.2, 71.9)] | avant present=False len=None | op=at_start
+AVANT: None; first line at 73 s after the song and title.
+A1: A snowy-night narrator says sound can vanish in a snow-bound village, therefore the premise is silence and ears.
+A2: A village elder asks Ginko to deal with an ear disease, therefore the job is clear.
+A3: Ginko identifies the mushi Un that eat sound and treats the villagers with salt water.
+A4: One boy, Maho, is different: he grows horns and hears everything instead of nothing, therefore the second mushi (Ah) is a harder case.
+A5: His mother died of the same illness, therefore the stakes are personal and the clock is a year.
+MID: Ginko says the Ah can't be removed by the Un cure and that Maho's horns are letting in noise from everywhere.
+B1: Ginko explains the sound spectrum and how the murmurs of mushi can build into a roar, therefore he makes the world rule sensory.
+B2: Maho says the noise grew louder after Ginko came and goes out for a walk, therefore he is in danger and Ginko follows.
+B3: The father recalls the mother going quiet before she died, and Ginko wonders what she was listening to.
+B4: In a snowfall Ginko finds Maho and sees his own heartbeat as the only sound.
+B5: Ginko uses the coiled shells (one clockwise, one counterclockwise) on the ears as the mother did.
+CLIMAX: Ginko places the coils on Maho's ears and the noise falls to one low, steady sound like the rumble of the earth.
+ENDING: Maho listens and finds the sound pretty; spring is promised.
+C-PART: A short preview of about 10 s.
+COMEDY: almost none; one gentle remark about the salt water
+DARK: a mother who died in silence; a boy with horns that drink in every noise; a snowfield at night
+SHIFT: Dialogue falls silent in the finale, so the tone moves from explanation to feeling by removing sound.
+S/P: The mother covered her ears at the end. -> Ginko decides she was listening, not blocking.
+S/P: Snow silence is introduced in the first lines. -> The cure is a quiet listening scene in the snow.
+S/P: A first, easy case is solved with salt water. -> It sets up the contrast for the hard case.
+SOUND: The subtitle file has a 50 s silence and an explicit sound theme, so sound design is central; no details beyond that are supported.
+BORROW: Use a first easy case to teach the rule before the hard case, and let both share a single image.
+BORROW: Make the cure a thing the dead parent did, so the solution is a memory.
+BORROW: Remove the sound in the climax to show the idea.
+

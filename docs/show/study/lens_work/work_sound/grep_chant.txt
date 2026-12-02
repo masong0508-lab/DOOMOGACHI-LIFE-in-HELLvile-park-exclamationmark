@@ -1,0 +1,146 @@
+### g01-08 | Nichijou - My Ordinary Life ep2 (2011) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [avant] About 105 s of cold open: the three girls in a word game with a made-up incantation, then a sudden break to a chase, so the episode opens on rules the audience must follow before the song.
+### g02-03 | K-On! ep3 (2009) S comp=0 msu=none_noted dark=none climax=other end=gag_button
+   [payoff] At the end she cannot play them but can still recite the formulas.
+### g04-08 | Polar Bear Cafe (Shirokuma Cafe) ep2 (2012) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [b2] He recites a love poem for the female penguin, therefore his private feelings are exposed in public.
+   [payoff] Everyone recites details of it the next morning
+### g07-02 | KonoSuba: God's Blessing on This Wonderful World! ep2 (2016) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [b2] Megumin blows up a frog with a chant, a huge blast, then falls flat while another frog closes in and is swallowed, therefore Kazuma has to dig her out.
+   [climax] The long Explosion: a minute-long chant, a silence and then the blast, which is the biggest set piece and its own punchline because it leaves the wizard unable to move.
+   [comedy] chuunibyo chant as a long build to a punchline
+   [setup] Megumin says her spell is the strongest and needs a long chant.
+   [payoff] The chant is played in full, the blast is huge, and then she cannot move and is swallowed.
+### g10-06 | Dorohedoro ep3 (2020) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [comedy] a priest doing a chant while shooting
+### g11-03 | Mob Psycho 100 ep3 (2016) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [avant] A chant-and-training gag: the boy trains with his new club, hits 0 percent stamina and collapses; title card at about 131 s after the song.
+   [comedy] cult chant and smile masks
+### g11-04 | Soul Eater ep1 (2008) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=gag_button
+   [borrow] Start with a recurring narrated rule recitation, so the premise never needs to be re-explained.
+### g11-05 | Soul Eater ep2 (2008) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=gag_button
+   [expo] The assassination rules are recited three times as a recurring text bit, so the viewer learns them by rote and the final scene can play them straight.
+   [comedy] rule recitation then immediate violation
+   [shift] The loud comic hero goes quiet for one real fight, so the same recited rules turn serious in the closing duel.
+   [borrow] Recite a rule three times for comedy and then play it straight in the climax.
+### g11-11 | Paranoia Agent ep2 (2004) S comp=1 msu=none_noted dark=threat climax=other end=cliffhanger
+   [climax] The rival is attacked, the boy panics about suspicion and hallucinates the whole school chanting at him.
+   [comedy] classmate chants
+### g13-12 | Mononoke ep3 (2007) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b5] The seller asks the minstrel for an evil-warding prayer and the ayakashi hide the sky.
+### g14-01 | Blue Exorcist ep1 (2011) S comp=0 msu=op_withheld_or_moved|diegetic_song_or_tune dark=threat climax=fight_or_chase end=cliffhanger
+   [climax] The guardian, a priest of the old order, fights the demon with prayers while Rin watches blue fire come off his own hands.
+### g14-02 | Blue Exorcist ep2 (2011) S comp=0 msu=op_withheld_or_moved|music_stops_for_gag_or_scare dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [avant] Recaps through Rin's own cold, lonely memories (he was always the outcast), cuts to a prayer for protection and a night chase that continues the cliffhanger. It re-orients in under two minutes with no pause.
+   [b1] Priests fight outside with prayers, but they fall one by one, therefore the stakes rise from fear to loss.
+### g14-04 | Noragami ep1 (2014) S comp=0 msu=music_stops_for_gag_or_scare dark=threat climax=fight_or_chase end=other
+   [avant] A long cold open: a lonely schoolgirl, then a god's chant slays a creature, then his own weapon walks out on him with an insult. It sets the hero as a broke god and gives the first gag and the first fight inside 3 minutes.
+   [b4] The god pitches Project: Make Yato a Major God and invents a chant for a portable shrine, so the final gag brings back the want from the start.
+   [c_part] After the ending song, a short comic scene: Yato's plan for a better chant (change the heave-ho call to ya-ho) and the preview.
+   [prot.how_the_want_is_shown] He takes small odd jobs, brags about his future worshippers, and plans a portable shrine with a chant.
+   [comedy] running gags on his chant
+   [setup] Yato's weapon chant in the cold open
+   [payoff] Ends the episode as a joke chant for the portable shrines.
+   [borrow] Make the want visible as an object the hero plans (a portable shrine and a chant) so it can be a gag and a goal.
+### g16-01 | Kamisama Kiss ep1 (2012) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=new_normal
+   [b1] The two spirits show her the stack of prayers Tomoe has written down for 20 years, therefore she sees that his anger is loyalty, not contempt.
+   [expo] Two pint-size shrine spirits and a narrator explain the rules while she does a task; the rule of 'god has duties' is taught by chores, the stack of prayers, and the demon world visit, not by lecture.
+   [setup] The prayer stack shows how neat his handwriting is.
+### g16-02 | Kamisama Kiss ep2 (2012) S comp=0 msu=none_noted dark=threat climax=quiet_gesture end=new_normal
+   [a3] She learns a god earns power by answering prayers; he says this temple is for marriage and she sends a charm to find out how strong she is.
+   [expo] Tomoe is the teacher: he turns each rule into a prop or a condition (the hood, the money, the mark), so the audience learns the mark and the prayer-for-power rule while the plot moves.
+### g16-03 | Kamisama Kiss ep3 (2012) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=quiet_image
+   [prot.want] To be a god who answers a real prayer and keeps her servant on her side.
+### g18-04 | Kirby: Right Back at Ya! ep1 (2001) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [expo] A sage (Kabu) recites a prophecy before the hero arrives, so the 'rule' (a chosen warrior) is told by an elder to a frightened crowd and then tested right away.
+### g19-10 | Little Witch Academia (TV) ep1 (2017) S comp=0 msu=leitmotif_noted|op_withheld_or_moved dark=threat climax=fight_or_chase end=new_normal
+   [climax] Akko recites the three words from the prologue with the staff and opens the portal out of the forest.
+### g20-12 | From the New World (Shinsekai Yori) ep3 (2012) S comp=1 msu=op_withheld_or_moved dark=threat climax=reveal_or_twist end=ominous_hint
+   [expo] A character recites the lore of the creature in a dry list, then a machine speaks to the children and gives the rule, so the rule is delivered by an object.
+### g21-12 | Kyousougiga ep3 (2013) S comp=1 msu=none_noted dark=hint climax=gag_topper end=quiet_image
+   [comedy] hero-style chants
+### h01-04 | Mieruko-chan ep1 (2021) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [b2] At home she sees more things and tries salt, a ward list and prayer beads, therefore each shows how useless the remedies are.
+### h01-05 | Mieruko-chan ep2 (2021) S comp=1 msu=none_noted dark=threat climax=quiet_gesture end=quiet_image
+   [mid] After the nurse scene the two go for half-price donuts and Miko discovers a prayer-bead donut, so the tone shifts from ghost control to errand comedy.
+### h01-06 | Mieruko-chan ep3 (2021) S comp=1 msu=none_noted dark=threat climax=quiet_gesture end=quiet_image
+   [a1] Miko wants prayer beads and takes a bus to meet Hana, therefore she sits among strangers with a thing she cannot look at.
+   [prot.how_the_want_is_shown] She buys four sets of prayer beads and wears them all, then tests them at the alley.
+### h01-07 | Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun) ep1 (2019) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [b1] Iruma is named to give the new-student greeting and reads a chant from his grandpa's letter, therefore he utters a forbidden spell.
+### h02-07 | Sarazanmai ep1 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=ominous_hint
+   [b3] A chant ritual leaks her secret to the heroes, replaying her morning self, so the secret is the real weapon.
+   [comedy] a repeated chant and catchphrases
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+   [borrow] Make the weekly secret-leak a fixed musical ritual with a chant, so every episode lands the same emotional beat on a gag-friendly template.
+### h02-08 | Sarazanmai ep2 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=reveal_or_twist end=vow_or_setting_out
+   [b3] The Kappture chant leaks the zombie's secret, that he wanted to be a cat and be loved back, so his motive is human.
+   [climax] The Kappture chant and the leak of both the zombie's and Kazuki's secrets.
+   [comedy] a repeated chant and catchphrases
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+### h02-09 | Sarazanmai ep3 (2019) S comp=1 msu=diegetic_song_or_tune dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [b3] The Kappture chant leaks the zombie's wish to be loved by every woman, so the secret is a joke that stings.
+   [climax] The chant leak with the flashback to Enta's kiss and his confession about a feeling.
+   [comedy] a repeated chant and catchphrases
+   [shift] The same musical ritual (the Kappture chant, then the secret leaks, then desire digested) turns every silly gag into a confession, so tone flips from farce to raw feeling inside one fixed template.
+### h04-04 | Sayonara Zetsubou Sensei ep1 (2007) S comp=1 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [b2] A student recites a pun-heavy list while the teacher misreads her, therefore the nickname joke returns.
+### h04-06 | Sayonara Zetsubou Sensei ep3 (2007) S comp=1 msu=none_noted dark=hint climax=other end=gag_button
+   [setup] The class chants a Japanese-only joke.
+### h05-04 | Dennou Coil ep1 (2007) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [borrow] Open with a narrator reciting a rumor, so the show's rules arrive as folklore in the voice of the kids.
+### h06-01 | Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [b4] They chant the sleeping spell together while Satsuki orders her brother to stop being afraid, therefore the ghost shrinks and falls asleep.
+   [climax] The kids chant the sleeping spell in unison with the fire lit while Satsuki forces her brother not to fear, and the ghost shrinks and goes under.
+### h06-02 | Ghost Stories (Gakkou no Kaidan, 2000) ep2 (2000) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=other
+   [b2] The mother's diary says the wrong answer to the colour question has a horrible price and gives a method (priming water plus a chant), therefore they need a bottle and a source of water in a building with no plumbing.
+   [b4] The chant is repeated until the toilet ghost backs off, therefore the pupils are freed.
+   [climax] The kids repeat the borrowed-restroom chant with the water ritual until the red-or-blue ghost loses its grip.
+### h06-05 | Ghost Hunt ep2 (2006) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b1] The priest recites scripture and water drips, therefore the team hears a sound, and a roof section drops.
+### h06-07 | Hell Teacher Nube (Jigoku Sensei Nube, 1996) ep1 (1996) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [a3] Nube enters the class with a theatrical chant at a stuck door and a speech, therefore he is shown as a ritual-driven oddball.
+   [a4] He tries an exorcism on a classmate's problem with a chant and the children call him a fake, therefore the class distrusts him.
+   [b3] The demon is confronted and Nube chants, therefore it fights back and Nube is hurt.
+   [comedy] a chant that is too long for a stuck door
+### h06-11 | Dusk Maiden of Amnesia (Tasogare Otome x Amnesia) ep2 (2012) S comp=1 msu=none_noted dark=threat climax=performance_or_event end=new_normal
+   [climax] A staged exorcism: Teiichi chants over the doll, Yuuko plays the spirit being driven off, and the client believes it.
+### h08-03 | Mitsuboshi Colors ep3 (2013) S comp=0 msu=none_noted dark=hint climax=other end=cliffhanger
+   [a2] They accept (the reward chant), therefore the leader runs the sale and Sat-chan faces three meals of bananas as the cost of failure.
+### h08-05 | Strawberry Marshmallow ep2 (2005) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=gag_button
+   [comedy] repetition gag (the surname chant)
+   [payoff] It is told and chanted.
+### h10-11 | Usagi Drop ep2 (2011) S comp=0 msu=none_noted dark=hint climax=quiet_gesture end=quiet_image
+   [borrow] Open with a list the hero recites, so the audience sees his lack at once.
+### h11-10 | Blood Lad ep1 (2013) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=gag_button
+   [expo] A rule-reciting minion (the territory's rule about trespassers), a boss speaking about the head-is-the-crown rule while smugly alone, and a ghost-girl drinking blood as a visible rule; each is delivered as a line followed by a visual proof.
+### h12-07 | Slayers ep1 (1995) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=gag_button
+   [b3] Lina chants her big spell, therefore a dramatic and loud effect is saved for the end.
+   [expo] Magic is shown by chanting before use and by her loud name and titles; her partner asks naive questions that make other people explain.
+### h12-08 | Slayers ep2 (1995) S comp=0 msu=leitmotif_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [expo] The shop scene teaches magic's rules by use: Lina chants and ties spells to objects, and a partner asks what she is doing.
+### h13-01 | Full Metal Panic? Fumoffu ep1 (2003) S comp=0 msu=op_withheld_or_moved dark=threat climax=fight_or_chase end=gag_button
+   [climax] Sousuke breaks the gang with recited personal details of their families and pets, a psychological strike played deadpan and with real menace, then walks away with Chidori.
+   [dark] recited family details land as quiet menace
+   [payoff] Sousuke's recited-data attack on the gang is credited to the president at the end.
+### h13-02 | Full Metal Panic? Fumoffu ep2 (2003) S comp=0 msu=none_noted dark=none climax=gag_topper end=quiet_image
+   [comedy] a chant-gag where a line repeats until it becomes noise
+### h13-06 | Galaxy Angel ep3 (2001) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=gag_button
+   [expo] The missile gives a recital of its own ID, and the angels cut it off each time, so we learn the unit's rule that anything can talk and gets treated as a nuisance, without a lecture.
+   [borrow] Give a gadget a speech tic (full ID recited, interrupted) and cut it off every time until the audience waits for it.
+### h13-09 | Bobobo-bo Bo-bobo ep3 (2003) S comp=0 msu=none_noted dark=none climax=fight_or_chase end=gag_button
+   [comedy] a band-name gag with animal chants
+### h14-01 | Monthly Girls' Nozaki-kun ep1 (2014) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=quiet_image
+   [expo] The rule (Nozaki is the pen-named shojo artist, and he cannot read love) is taught by the heroine's own discovery: Chiyo reads the autograph, finds the magazine, and says the name aloud with growing shock, so the viewer learns it as she does. A running gag of repeated name-chanting takes the place of a briefing.
+### h15-01 | Is This a Zombie? ep1 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [setup] Chanted transformation phrase fails when Haruna is powerless
+### r03-09 | One-Punch Man ep3 (2015) S comp=0 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [climax] Kabuto announces Carnage Mode after hearing the training secret and Saitama ends the fight; the subtitles show only the aftermath, Genos reciting the week-long rampage that never comes and Saitama hurrying for the shop.
+### r04-01 | Chainsaw Man ep1 (2022) S comp=1 msu=op_withheld_or_moved dark=death_or_gore climax=fight_or_chase end=new_normal
+   [a1] Denji recites his organ sales and the debt he still owes, therefore the audience learns his situation as a running money gag instead of a lecture.
+### r04-06 | Hell Girl ep3 (2005) S comp=1 msu=diegetic_song_or_tune|leitmotif_noted dark=death_or_gore climax=ritual_or_cure end=quiet_image
+   [avant] No cold open: spoken title narration then the opening song, then the story starts at about 2 minutes with a stadium crowd chanting the star pitcher's name.
+   [dark] a chanting crowd turned into accusers
+   [shift] The crowd chant of the pitcher's name returns as a horror chorus in the Hell scene, so the same sound moves from cheering to accusation.
+   [setup] The crowd chants the pitcher's name in the opening scene.
+   [payoff] The chant returns as an accusing chorus in Hell.

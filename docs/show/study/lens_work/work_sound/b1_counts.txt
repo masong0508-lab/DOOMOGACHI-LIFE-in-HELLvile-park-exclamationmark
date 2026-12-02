@@ -1,0 +1,177 @@
+joined 482 missing 0 of extract 482 | codes rows 482
+timed (lines_per_min numeric): 427 | by conf Counter({'subtitles': 426, 'transcript': 1})
+
+## A1 lines per minute, overlapping families (digest regex)
+  all timed                          n=427 med 16.6 (q1 14.3, q3 18.4) min 7.9 max 36.0
+  comedy/slice (overlap)             n=349 med 16.8 (q1 14.7, q3 18.9) min 7.9 max 36.0
+  horror/dark (overlap)              n=136 med 15.9 (q1 13.8, q3 17.1) min 8.2 max 24.6
+  action/adv (overlap)               n=203 med 16.1 (q1 14.1, q3 18.1) min 8.2 max 24.8
+
+## A2 lines per minute, exclusive split
+  comedy, not dark                   n=270 med 17.1 (q1 14.9, q3 19.4) min 7.9 max 36.0
+  dark+comedy                        n=79 med 16.0 (q1 14.6, q3 17.6) min 8.5 max 24.6
+  dark, no comedy                    n=57 med 15.8 (q1 13.3, q3 16.9) min 8.2 max 19.0
+  neither                            n=21 med 15.1 (q1 12.5, q3 16.8) min 10.2 max 19.5
+
+## A3 lines per minute by ep_shape
+  a_plot_b_plot                      n=27 med 17.2 (q1 15.1, q3 20.0) min 12.0 max 23.8
+  many_sketches                      n=18 med 19.5 (q1 14.2, q3 23.6) min 10.0 max 27.8
+  other                              n=1 med 15.3
+  single_story                       n=342 med 16.3 (q1 14.2, q3 18.0) min 7.9 max 36.0
+  two_or_three_segments              n=39 med 18.2 (q1 16.6, q3 20.3) min 9.8 max 23.3
+
+## A4 lines per minute by episode
+  ep 1                               n=142 med 16.1 (q1 13.9, q3 18.1) min 8.5 max 36.0
+  ep 2                               n=144 med 16.8 (q1 14.9, q3 18.8) min 8.2 max 27.9
+  ep 3                               n=141 med 16.8 (q1 14.8, q3 18.4) min 7.9 max 27.8
+
+## A5 lines per minute by dark_level
+  none                               n=83 med 17.7 (q1 15.6, q3 20.4) min 7.9 max 27.8
+  hint                               n=126 med 17.1 (q1 15.2, q3 19.0) min 9.8 max 36.0
+  threat                             n=154 med 15.9 (q1 14.0, q3 17.7) min 9.2 max 27.6
+  death_or_gore                      n=64 med 15.5 (q1 13.8, q3 17.3) min 8.2 max 22.2
+
+## A6 lines per minute, comps
+  comps                              n=175 med 16.4 (q1 14.8, q3 17.9) min 8.2 max 27.6
+  comps ep1                          n=58 med 16.1 (q1 13.7, q3 17.7) min 8.5 max 27.6
+  non-comps                          n=252 med 16.8 (q1 14.2, q3 18.9) min 7.9 max 36.0
+
+## A7 lines per minute by decade
+  1980                               n=8 med 14.2 (q1 12.7, q3 15.8) min 9.2 max 18.0
+  1990                               n=36 med 13.9 (q1 13.0, q3 16.4) min 10.5 max 21.4
+  2000                               n=117 med 16.5 (q1 14.6, q3 18.2) min 8.2 max 27.8
+  2010                               n=228 med 17.0 (q1 15.2, q3 19.3) min 7.9 max 36.0
+  2020                               n=38 med 16.2 (q1 14.0, q3 17.6) min 8.5 max 27.9
+
+## A8 low-density counts (base: 427 timed cards)
+  below 8 lines/min: 1
+  below 10 lines/min: 8
+  below 12 lines/min: 27
+  below 14 lines/min: 91
+  lowest 8: My Neighbor Seki 3 (7.9, comedy, not dark); Mononoke 2 (8.2, dark, no comedy); Chainsaw Man 1 (8.5, dark+comedy); My Neighbor Seki 1 (8.8, comedy, not dark); Laid-Back Camp 1 (9.1, comedy, not dark); Mushishi 2 (9.2, comedy, not dark); Ranma 1/2 3 (9.2, comedy, not dark); Girls' Last Tour 1 (9.8, dark+comedy)
+  highest 5: The Tatami Galaxy 1 (36.0); Bocchi the Rock! 2 (27.9); Lucky Star 3 (27.8); Sayonara Zetsubou Sensei 1 (27.6); Lucky Star 2 (27.5)
+
+## B1 longest silence (s), overlapping families
+  all timed                          n=427 med 29.4 (q1 20.8, q3 41.5) min 6.5 max 115.7
+  comedy/slice (overlap)             n=349 med 28.0 (q1 20.3, q3 39.6) min 6.5 max 107.3
+  horror/dark (overlap)              n=136 med 30.8 (q1 21.6, q3 43.0) min 9.9 max 59.8
+  action/adv (overlap)               n=203 med 29.8 (q1 21.9, q3 42.5) min 8.8 max 115.7
+
+## B2 longest silence (s), exclusive split
+  comedy, not dark                   n=270 med 28.4 (q1 20.0, q3 39.7) min 6.5 max 107.3
+  dark+comedy                        n=79 med 26.8 (q1 21.3, q3 37.5) min 9.9 max 59.4
+  dark, no comedy                    n=57 med 34.6 (q1 26.4, q3 49.0) min 15.0 max 59.8
+  neither                            n=21 med 40.0 (q1 26.8, q3 46.3) min 9.8 max 115.7
+
+## B3 longest silence by dark_level
+  none                               n=83 med 28.0 (q1 19.2, q3 40.0) min 6.5 max 107.3
+  hint                               n=126 med 26.5 (q1 19.9, q3 37.9) min 9.1 max 59.5
+  threat                             n=154 med 30.8 (q1 23.0, q3 41.5) min 10.1 max 115.7
+  death_or_gore                      n=64 med 33.3 (q1 21.5, q3 46.6) min 9.9 max 59.8
+
+## B4 longest silence by ep_shape
+  a_plot_b_plot                      n=27 med 29.4 (q1 16.9, q3 43.6) min 11.4 max 64.4
+  many_sketches                      n=18 med 28.8 (q1 17.5, q3 37.2) min 6.5 max 59.5
+  other                              n=1 med 27.6
+  single_story                       n=342 med 29.7 (q1 21.3, q3 43.0) min 9.4 max 115.7
+  two_or_three_segments              n=39 med 26.7 (q1 19.1, q3 34.3) min 8.8 max 107.3
+
+## B5 longest silence by episode
+  ep 1                               n=142 med 34.5 (q1 23.2, q3 44.9) min 9.9 max 107.3
+  ep 2                               n=144 med 28.4 (q1 20.2, q3 40.1) min 8.8 max 64.4
+  ep 3                               n=141 med 25.2 (q1 19.9, q3 39.7) min 6.5 max 115.7
+
+## B6 longest silence comps
+  comps                              n=175 med 29.7 (q1 21.5, q3 43.0) min 9.1 max 59.8
+  comps ep1                          n=58 med 34.2 (q1 24.6, q3 43.2) min 9.9 max 59.8
+
+## B7 longest-silence bins (base 427)
+    0- 15 s: 33
+   15- 30 s: 189
+   30- 45 s: 118
+   45- 60 s: 83
+   60- 90 s: 2
+   90-999 s: 2
+  cross: dark_level x silence>=45s: {'none': '16 of 83', 'hint': '22 of 126', 'threat': '30 of 154', 'death_or_gore': '19 of 64'}
+  top 24 silences: g17-09 Pokemon 3 116s lpm12.9 | g02-04 Non Non Biyori 1 107s lpm13.6 | g02-07 Laid-Back Camp 1 75s lpm9.1 | g02-08 Laid-Back Camp 2 64s lpm12.6 | r04-07 The Promised Neverland 1 60s lpm12.1 | g05-10 Pop Team Epic 1 60s lpm10.2 | g26-04 Dragon Ball 1 59s lpm14.5 | h01-04 Mieruko-chan 1 59s lpm10.7 | g11-12 Paranoia Agent 3 59s lpm14.8 | g25-01 Spy x Family 1 59s lpm17.6 | g19-10 Little Witch Academia 1 59s lpm12.8 | h07-02 Land of the Lustrous 2 58s lpm15.4 | g12-07 Girls' Last Tour 1 58s lpm9.8 | g20-02 Attack on Titan 2 58s lpm11.9 | h07-12 Kaiba 3 58s lpm10.5 | h07-03 Land of the Lustrous 3 58s lpm13.9 | g05-12 Pop Team Epic 3 57s lpm10.0 | h07-01 Land of the Lustrous 1 57s lpm15.9 | h10-01 Shirobako 1 57s lpm19.3 | g14-02 Blue Exorcist 2 56s lpm13.0 | r03-05 FLCL 2 56s lpm14.2 | g22-06 The Eccentric Family 3 56s lpm13.0 | g08-03 Cromartie High School 3 55s lpm12.3 | g12-08 Girls' Last Tour 2 55s lpm12.3
+
+## C1 first line ep1 (subtitle-timed, base 142) n=142 med 15.9 (q1 4.6, q3 81.5) min 0.0 max 162.0
+    0-  5 s: 37
+    5- 15 s: 33
+   15- 30 s: 16
+   30- 60 s: 15
+   60-120 s: 32
+  120-999 s: 9
+  by op_position:
+    after_avant  n=79 med 7.4 (q1 3.0, q3 23.1) min 0.0 max 162.0
+    at_end       n=3 med 13.0 (q1 7.0, q3 18.1) min 1.0 max 23.3
+    at_start     n=32 med 96.1 (q1 84.4, q3 107.3) min 3.4 max 129.0
+    none         n=16 med 14.4 (q1 9.1, q3 26.5) min 1.0 max 61.5
+    unknown      n=12 med 16.1 (q1 2.4, q3 80.3) min 0.0 max 136.0
+  by avant_job (ep1, timed):
+    none                   n=40 med 92.0 (q1 66.5, q3 106.5) min 1.0 max 129.0 | first line >=30s: 33
+    world_narration        n=25 med 4.5 (q1 2.0, q3 6.9) min 1.0 max 25.0 | first line >=30s: 0
+    everyday_intro         n=21 med 11.9 (q1 2.5, q3 31.9) min 0.0 max 100.3 | first line >=30s: 7
+    inciting_incident      n=20 med 10.9 (q1 7.3, q3 26.3) min 1.2 max 61.5 | first line >=30s: 4
+    gag_sketch             n=9 med 5.1 (q1 2.4, q3 20.5) min 0.0 max 41.4 | first line >=30s: 2
+    mystery_image          n=7 med 24.0 (q1 11.9, q3 68.8) min 3.3 max 151.8 | first line >=30s: 3
+    other                  n=7 med 10.9 (q1 1.6, q3 16.8) min 0.0 max 21.8 | first line >=30s: 0
+    mood_or_scenery        n=6 med 82.2 (q1 9.9, q3 143.6) min 2.4 max 162.0 | first line >=30s: 3
+    flashforward           n=4 med 9.1 (q1 2.3, q3 19.2) min 0.3 max 31.6 | first line >=30s: 1
+    unknown                n=3 med 136.0 (q1 106.2, q3 140.2) min 76.5 max 144.5 | first line >=30s: 3
+  first line >=60s ep1: 41 avant_job [('none', 30), ('mood_or_scenery', 3), ('unknown', 3), ('mystery_image', 2), ('everyday_intro', 2), ('inciting_incident', 1)] op_pos [('at_start', 28), ('after_avant', 8), ('unknown', 4), ('none', 1)]
+  after_avant ep1: first line as share of time-to-OP n=77 med 0.1 (q1 0.0, q3 0.2) min 0.0 max 2.8 | first line in first quarter of avant: 59 of 77
+  first line ep1 comps: n=58 med 13.9 (q1 5.8, q3 51.9) min 0.3 max 162.0
+
+## D songs (subtitle-measured song gaps)
+  ep1 OP-like first gap start: n=92 med 83.5 (q1 34.3, q3 129.1) min 0.0 max 395.0
+  ep1 op_position: [('after_avant', 79), ('at_start', 32), ('unknown', 30), ('none', 16), ('at_end', 5)]
+  ep2 OP-like first gap start: n=113 med 52.0 (q1 22.5, q3 90.0) min 0.0 max 396.0
+  ep2 op_position: [('after_avant', 94), ('at_start', 36), ('unknown', 25), ('none', 6)]
+  ep3 OP-like first gap start: n=109 med 47.0 (q1 17.0, q3 85.0) min 0.0 max 275.0
+  ep3 op_position: [('after_avant', 91), ('at_start', 39), ('unknown', 25), ('none', 4)]
+  ED start: n=323 med 1323.5 (q1 1289.2, q3 1346.6) min 634.0 max 1529.4
+  dialogue after ED gap (>5 s): 232 of 323; seconds of talk-time after ED n=232 med 23.2 (q1 14.0, q3 30.0) min 5.1 max 613.8
+  OP gap length n=314 med 93.0 (q1 84.0, q3 101.0) min 41.0 max 214.5
+  ED gap length n=323 med 92.0 (q1 84.0, q3 96.0) min 41.0 max 136.7
+    OP gap 0-80: 49 | ED gap: 66
+    OP gap 80-88: 41 | ED gap: 35
+    OP gap 88-92: 52 | ED gap: 59
+    OP gap 92-96: 50 | ED gap: 81
+    OP gap 96-105: 69 | ED gap: 60
+    OP gap 105-999: 53 | ED gap: 22
+
+## E1 music_story_use: any code other than none_noted: 83 of 482
+  by conf: {'subtitles': '78 of 427', 'synopsis': '4 of 54', 'transcript': '1 of 1'}
+  by dark_level:
+    none               base 103 | diegetic_son 3, music_stops_ 0, insert_song_ 0, ed_over_fina 1, op_withheld_ 4, leitmotif_no 0
+    hint               base 139 | diegetic_son 11, music_stops_ 0, insert_song_ 5, ed_over_fina 0, op_withheld_ 7, leitmotif_no 5
+    threat             base 174 | diegetic_son 7, music_stops_ 4, insert_song_ 5, ed_over_fina 1, op_withheld_ 12, leitmotif_no 10
+    death_or_gore      base  66 | diegetic_son 3, music_stops_ 3, insert_song_ 1, ed_over_fina 2, op_withheld_ 10, leitmotif_no 3
+  by fam:
+    comedy, not dark   base 310 | diegetic_son 11, music_stops_ 3, insert_song_ 7, ed_over_fina 1, op_withheld_ 16, leitmotif_no 11
+    dark+comedy        base  89 | diegetic_son 9, music_stops_ 2, insert_song_ 2, ed_over_fina 0, op_withheld_ 8, leitmotif_no 3
+    dark, no comedy    base  60 | diegetic_son 4, music_stops_ 2, insert_song_ 0, ed_over_fina 3, op_withheld_ 8, leitmotif_no 4
+    neither            base  23 | diegetic_son 0, music_stops_ 0, insert_song_ 2, ed_over_fina 0, op_withheld_ 1, leitmotif_no 0
+  by episode:
+    1                  base 162 | diegetic_son 13, music_stops_ 2, insert_song_ 4, ed_over_fina 1, op_withheld_ 25, leitmotif_no 6
+    2                  base 161 | diegetic_son 5, music_stops_ 4, insert_song_ 3, ed_over_fina 2, op_withheld_ 4, leitmotif_no 6
+    3                  base 159 | diegetic_son 6, music_stops_ 1, insert_song_ 4, ed_over_fina 1, op_withheld_ 4, leitmotif_no 6
+  diegetic_song_or_tune (24): ep {1: 13, 2: 5, 3: 6} | ending_kind [('gag_button', 8), ('vow_or_setting_out', 4), ('quiet_image', 4)] | climax [('performance_or_event', 6), ('reveal_or_twist', 6), ('choice_or_confession', 4)] | shift [('gag_undercuts_dark', 7), ('music_change', 6), ('mask_slip', 5)]
+     cards: g02-01 K-On! 1, g02-10 Bocchi the Rock! 1, g07-10 Aggretsuko 1, g07-11 Aggretsuko 2, g08-03 Cromartie High Schoo 3, g10-01 Zombie Land Saga 1, g10-03 Zombie Land Saga 3, g11-04 Soul Eater 1, g11-07 Wonder Egg Priority 1, g12-06 Kemono Friends 3, g14-01 Blue Exorcist 1, g17-10 Hamtaro 1, g17-11 Hamtaro 2, g21-07 Odd Taxi 1, h02-07 Sarazanmai 1, h02-08 Sarazanmai 2, h02-09 Sarazanmai 3, h03-03 Angel Beats! 3, h04-07 Welcome to the N.H.K 1, h04-08 Welcome to the N.H.K 2, r01-04 Tamako Market 1, r04-06 Hell Girl 3, r04-07 The Promised Neverla 1, r05-02 Hakumei and Mikochi 2
+  music_stops_for_gag_or_scare (7): ep {2: 4, 3: 1, 1: 2} | ending_kind [('quiet_image', 3), ('gag_button', 1), ('other', 1)] | climax [('fight_or_chase', 4), ('reveal_or_twist', 2), ('choice_or_confession', 1)] | shift [('slow_dread_build', 3), ('hard_cut_silence', 2), ('sudden_violence', 1)]
+     cards: g14-02 Blue Exorcist 2, g14-03 Blue Exorcist 3, g14-04 Noragami 1, g14-05 Noragami 2, g22-07 Durarara!! 1, g23-05 Death Note 2, g23-11 Samurai Champloo 2
+  insert_song_at_climax (11): ep {2: 3, 1: 4, 3: 4} | ending_kind [('vow_or_setting_out', 3), ('new_normal', 2), ('ominous_hint', 2)] | climax [('fight_or_chase', 5), ('performance_or_event', 3), ('ritual_or_cure', 2)] | shift [('wrong_detail_in_cute_frame', 4), ('gag_undercuts_dark', 3), ('none', 1)]
+     cards: g05-11 Pop Team Epic 2, g09-01 Puella Magi Madoka M 1, g10-03 Zombie Land Saga 3, g17-04 Digimon Adventure 1, g17-05 Digimon Adventure 2, g17-06 Digimon Adventure 3, h02-01 Princess Tutu 1, h02-02 Princess Tutu 2, h02-03 Princess Tutu 3, h03-01 Angel Beats! 1, h03-03 Angel Beats! 3
+  ed_over_final_scene (4): ep {1: 1, 2: 2, 3: 1} | ending_kind [('cliffhanger', 2), ('new_normal', 1), ('quiet_image', 1)] | climax [('quiet_gesture', 2), ('fight_or_chase', 1), ('reveal_or_twist', 1)] | shift [('none', 2), ('slow_dread_build', 2), ('calm_reaction', 1)]
+     cards: g02-07 Laid-Back Camp 1, g13-11 Mononoke 2, h03-08 Magical Girl Raising 2, h03-09 Magical Girl Raising 3
+  op_withheld_or_moved (33): ep {1: 25, 2: 4, 3: 4} | ending_kind [('quiet_image', 9), ('gag_button', 6), ('cliffhanger', 6)] | climax [('fight_or_chase', 16), ('reveal_or_twist', 8), ('gag_topper', 3)] | shift [('wrong_detail_in_cute_frame', 9), ('calm_reaction', 8), ('gag_undercuts_dark', 7)]
+     cards: g04-10 Daily Lives of High  1, g07-07 Asobi Asobase 1, g07-08 Asobi Asobase 2, g07-09 Asobi Asobase 3, g07-10 Aggretsuko 1, g08-07 The Devil Is a Part- 1, g08-08 The Devil Is a Part- 2, g09-10 Made in Abyss 1, g11-07 Wonder Egg Priority 1, g14-01 Blue Exorcist 1, g14-02 Blue Exorcist 2, g15-10 In/Spectre 1, g19-10 Little Witch Academi 1, g20-07 Erased 1, g20-10 From the New World 1, g20-11 From the New World 2, g20-12 From the New World 3, g21-10 Kyousougiga 1, g23-01 Steins;Gate 1, g24-01 Kill la Kill 1, g25-01 Spy x Family 1, h03-01 Angel Beats! 1, h03-10 Yuki Yuna Is a Hero 1, h05-01 Haibane Renmei 1, h06-10 Dusk Maiden of Amnes 1, h07-01 Land of the Lustrous 1, h07-04 To Your Eternity 1, h07-10 Kaiba 1, h13-01 Full Metal Panic? Fu 1, h13-12 School Rumble 3, r03-04 FLCL 1, r04-01 Chainsaw Man 1, r04-12 Summer Time Renderin 3
+  leitmotif_noted (18): ep {3: 6, 1: 6, 2: 6} | ending_kind [('gag_button', 4), ('cliffhanger', 4), ('ominous_hint', 3)] | climax [('fight_or_chase', 9), ('ritual_or_cure', 3), ('choice_or_confession', 3)] | shift [('wrong_detail_in_cute_frame', 5), ('gag_undercuts_dark', 4), ('none', 3)]
+     cards: g12-06 Kemono Friends 3, g14-06 Noragami 3, g19-03 Sailor Moon 3, g19-10 Little Witch Academi 1, g19-11 Little Witch Academi 2, h03-10 Yuki Yuna Is a Hero 1, h03-12 Yuki Yuna Is a Hero 3, h04-07 Welcome to the N.H.K 1, h04-08 Welcome to the N.H.K 2, h11-07 Blood Blockade Battl 1, h12-07 Slayers 1, h12-08 Slayers 2, h12-09 Slayers 3, r03-02 Tengen Toppa Gurren  2, r04-05 Hell Girl 2, r04-06 Hell Girl 3, r04-07 The Promised Neverla 1, r04-08 The Promised Neverla 2
+  shift hard_cut_silence (14): dark [('threat', 10), ('death_or_gore', 3), ('hint', 1)] | cards: g09-01 Puella Magi Madoka M 1, g10-05 Dorohedoro 2, g11-01 Mob Psycho 100 1, g13-06 Mushishi 3, g14-04 Noragami 1, g15-10 In/Spectre 1, g16-04 Demon Slayer: Kimets 1, g22-02 The Tatami Galaxy 2, g23-03 Steins;Gate 3, g23-11 Samurai Champloo 2, h01-04 Mieruko-chan 1, h03-02 Angel Beats! 2, h11-01 Beastars 1, r03-05 FLCL 2
+  shift music_change (22): dark [('threat', 11), ('hint', 8), ('death_or_gore', 2), ('none', 1)] | cards: g07-10 Aggretsuko 1, g08-12 Kaguya-sama: Love Is 3, g09-10 Made in Abyss 1, g14-05 Noragami 2, g14-06 Noragami 3, g17-11 Hamtaro 2, g19-04 Shugo Chara! 1, g19-05 Shugo Chara! 2, g19-11 Little Witch Academi 2, g22-06 The Eccentric Family 3, g23-01 Steins;Gate 1, g23-10 Samurai Champloo 1, g25-05 My Hero Academia 2, h02-07 Sarazanmai 1, h02-08 Sarazanmai 2, h02-09 Sarazanmai 3, h02-10 Revolutionary Girl U 1, h03-03 Angel Beats! 3, h03-10 Yuki Yuna Is a Hero 1, h06-07 Hell Teacher Nube 1, h10-06 Hyouka 3, r01-12 Barakamon 3
+
+## F1 seconds per scene estimate = story time / scene_count_est
+  all timed                          n=427 med 13.0 (q1 10.0, q3 18.0) min 1.0 max 48.0
+  sec/scene n=427 med 95.0 (q1 68.2, q3 127.8) min 25.9 max 413.6 | below 40 s: 17 of 427

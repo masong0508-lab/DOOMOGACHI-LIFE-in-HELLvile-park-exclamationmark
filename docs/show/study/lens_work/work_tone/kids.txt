@@ -1,0 +1,224 @@
+cards with kid/family/magical girl/cute tags: 92 series 39
+dark Counter({'threat': 34, 'hint': 33, 'none': 19, 'death_or_gore': 6})
+shift [('none', 34), ('gag_undercuts_dark', 15), ('wrong_detail_in_cute_frame', 13), ('calm_reaction', 11), ('dark_undercuts_gag', 9), ('slow_dread_build', 8), ('music_change', 6), ('mask_slip', 5), ('hard_cut_silence', 2), ('sudden_violence', 2)]
+ending [('new_normal', 24), ('gag_button', 19), ('other', 12), ('quiet_image', 12), ('ominous_hint', 9), ('vow_or_setting_out', 9), ('cliffhanger', 7)]
+first [('first_third', 38), ('middle', 21), ('none', 20), ('cold_open', 12), ('final_minute', 1)]
+- g09-01 Puella Magi Madoka Magica e1 (2011 c1 sub) dark=threat shift=slow_dread_build+hard_cut_silence first=cold_open end=cliffhanger
+     DARK : the dream avant with a ruined city ; Homura's cold stare and warning ; the collage maze ; creatures that appear in a shopping mall
+     SHIFT: Fully sunlit domestic comedy for the first half, then a quiet, threatening walk in an empty school corridor, then a hard cut into the maze where the art style itself changes.
+- g09-02 Puella Magi Madoka Magica e2 (2011 c1 sub) dark=threat shift=calm_reaction first=first_third end=other
+     DARK : a woman under a witch's mark about to harm herself ; the labyrinth ; the price of the wish stated flatly
+     SHIFT: The cozy flat and school comedy sit directly next to the lesson on risking your life; the line on the price is said in a normal tone, so the contrast carries the horror.
+- g09-03 Puella Magi Madoka Magica e3 (2011 c1 sub) dark=death_or_gore shift=sudden_violence+mask_slip first=first_third end=cliffhanger
+     DARK : the hospital location ; Mami's loneliness ; the sudden death ; a hard cut in mood
+     SHIFT: The warmest scene of the series (Mami is happy for the first time) is placed just before the kill, so the cheerful key becomes the setup for the horror.
+- g09-10 Made in Abyss e1 (2017 c1 sub) dark=threat shift=music_change first=cold_open end=quiet_image
+     DARK : the huge creature near the edge ; a body hurt on screen ; the endless hole
+     SHIFT: Tone is tied to depth: bright cartoon bickering on the surface and a hush when the shot goes down, with no joke after a dangerous moment.
+- g12-01 Toilet-Bound Hanako-kun e1 (2020 c1 syn) dark=threat shift=dark_undercuts_gag first=middle end=new_normal
+     DARK : a monstrous mermaid ; a curse that turns her into a fish ; Hanako as a ghost who can kill
+     SHIFT: Comedy of wrong tips leads to a single real act of foolishness, and the horror (a fish servant of a mermaid) is the cost of that act, so the dark turn is caused by the comic want.
+- g12-02 Toilet-Bound Hanako-kun e2 (2020 c1 syn) dark=threat shift=mask_slip+gag_undercuts_dark first=first_third end=ominous_hint
+     DARK : many-eyed monster ; Hanako as killer ; knife as weapon ; lightning exorcism
+     SHIFT: A scary reveal is deflated into cute (monster to bunnies), and in the next scene a cute character is revealed to be deadly (Hanako is a killer), so the audience learns to distrust both cute and scary on sight.
+- g12-04 Kemono Friends e1 (2017 c1 sub) dark=threat shift=gag_undercuts_dark first=first_third end=gag_button
+     DARK : amnesia and unknown origin ; a scream heard off-screen taken for someone being eaten ; a monster with its weak point in the wrong place
+     SHIFT: The danger is announced by an off-screen scream in the middle of a lazy sunny walk, then released the same minute by a character gag, so the scare never outlasts one scene.
+- g12-06 Kemono Friends e3 (2017 c1 sub) dark=hint shift=none first=none end=ominous_hint
+     DARK : the lonely Alpaca and the lonely ibis, both gently sad
+     SHIFT: No scare; the shift is cute to melancholy to relief, by giving each guest a loneliness (no audience, no customers) that Kaban cures with one idea.
+- g12-10 Shadows House e1 (2021 c1 syn) dark=hint shift=wrong_detail_in_cute_frame first=cold_open end=ominous_hint
+     DARK : faceless soot-covered masters ; a ceremony of servitude with a strange drink ; a hostile Doll glaring from a window
+     SHIFT: A bright domestic day (cleaning, bread, cards) is shown with gothic design, and the one dark note is held to the last shot so the tone is cosy until the final glare.
+- g14-01 Blue Exorcist e1 (2011 c0 sub) dark=threat shift=wrong_detail_in_cute_frame first=cold_open end=cliffhanger
+     DARK : cold open of burning priests ; demon bugs crawling in the background ; blue flames bursting from a child ; a demon wearing a human body
+     SHIFT: Spends 20 minutes on warm family and job comedy, then lets the dark intrude through a small, ordinary object (a stolen scarf, a bully's remark) so the shift is a surprise instead of a switch.
+- g15-04 Yo-kai Watch e1 (2014 c1 syn) dark=hint shift=calm_reaction first=middle end=new_normal
+     DARK : a cat killed by a truck whose ghost haunts the road (kept gentle)
+     SHIFT: The darker backstory is delivered as one line and then answered with kindness, so the tone turns warm within the same scene.
+- g15-09 The Morose Mononokean e3 (2016 c1 syn) dark=hint shift=dark_undercuts_gag first=first_third end=other
+     DARK : a mask that robs a man of control
+     SHIFT: A silly curse (laughing) hides a sad family problem, and the two are resolved by the same act.
+- g16-04 Demon Slayer: Kimetsu no Yaiba e1 (2019 c0 sub) dark=death_or_gore shift=hard_cut_silence+slow_dread_build first=first_third end=vow_or_setting_out
+     DARK : warm home scene followed by a bloody discovery ; a sister who turns monstrous and drools
+     SHIFT: Spends a long time on warmth first so the contrast hurts; the shift is a smell line and a cut to silence.
+- g17-03 Tamagotchi! (2009 anime) e3 (2009 c1 syn) dark=hint shift=none first=middle end=new_normal
+     DARK : 
+     SHIFT: A quiet beat (the idol faltering, then fainting) sits between gag scenes, so the comedy of the second half has a reason.
+- g17-04 Digimon Adventure (1999) e1 (1999 c0 sub) dark=threat shift=sudden_violence first=first_third end=vow_or_setting_out
+     DARK : a giant insect with blades that tears through trees ; a partner left hurt and limp ; kids alone with no adults
+     SHIFT: Funny partner banter fills the quiet beats, then the insect's entrance (a shadow, a roar) cuts the mood hard; a hurt partner makes the later song feel earned.
+- g17-05 Digimon Adventure (1999) e2 (1999 c0 sub) dark=threat shift=gag_undercuts_dark first=first_third end=vow_or_setting_out
+     DARK : monster attack on a child ; hunger and no adults ; partner collapses when power runs out
+     SHIFT: A long comic scene (phones and packs) sits between the two attacks, so the next attack arrives after a laugh and the stakes of the lost food feel real.
+- g17-06 Digimon Adventure (1999) e3 (1999 c0 sub) dark=threat shift=wrong_detail_in_cute_frame first=first_third end=new_normal
+     DARK : the island that is a monster's back ; a child almost lost at sea ; a brother's near-sacrifice
+     SHIFT: The camp scenes are warm and funny, then quiet night talk, then the trolley's jolt and the monster's roar turns the warm place into the trap.
+- g17-07 Pokemon (1997 original series) e1 (1997 c0 sub) dark=threat shift=dark_undercuts_gag first=middle end=vow_or_setting_out
+     DARK : a flock attack on a child ; partner badly hurt ; the partner collapsing
+     SHIFT: Funny setup scenes in the lab give way to a flat wilderness chase; the shift happens when the partner takes the hit and the jokes stop.
+- g17-08 Pokemon (1997 original series) e2 (1997 c0 sub) dark=threat shift=gag_undercuts_dark first=first_third end=vow_or_setting_out
+     DARK : a hurt partner in a hospital bed ; blackout and a raid on a safe place
+     SHIFT: The worry beat (the hospital, a long wait) is followed by a loud comic villain entrance that releases the tension.
+- g17-09 Pokemon (1997 original series) e3 (1997 c0 sub) dark=threat shift=gag_undercuts_dark first=middle end=new_normal
+     DARK : a bird that grabs small animals ; a small hurt creature held out against a bully
+     SHIFT: Comic quarrels lead to a serious moral line from the hero about hurting, then the villains' entrance lets the story go back to comedy.
+- g17-11 Hamtaro e2 (2000 c0 tra) dark=threat shift=music_change first=middle end=new_normal
+     DARK : a hunting cat in the rain
+     SHIFT: A bright comic parade of introductions is cut by rain and a cat with fast music and short lines, then a return to the comic tone once the little one is safe.
+- g17-12 Hamtaro e3 (2000 c0 syn) dark=hint shift=none first=first_third end=new_normal
+     DARK : 
+     SHIFT: A small sad beat (being kicked out, a parent not listening) between comic scenes, resolved by a comic rescue.
+- g18-04 Kirby: Right Back at Ya! e1 (2001 c1 syn) dark=threat shift=none first=first_third end=new_normal
+     DARK : animals vanishing from the farms ; a giant fire-breathing monster
+     SHIFT: Not known from the synopsis.
+- g18-05 Kirby: Right Back at Ya! e2 (2001 c1 syn) dark=threat shift=none first=first_third end=other
+     DARK : a monster that nearly defeats the hero
+     SHIFT: Not known.
+- g18-06 Kirby: Right Back at Ya! e3 (2001 c1 syn) dark=threat shift=none first=first_third end=other
+     DARK : a hero fighting a trained knight ; a new monster attack
+     SHIFT: Not known.
+- g18-07 Cardcaptor Sakura e1 (1998 c0 sub) dark=hint shift=slow_dread_build+gag_undercuts_dark first=first_third end=gag_button
+     DARK : noise in an empty house at night ; a voice from a dream ; the 'catastrophe' line
+     SHIFT: The scare is built from quiet silence (a 45 s stretch with few lines in the library) and releases into a gag when the mystery voice turns out to be a snoring toy.
+- g18-08 Cardcaptor Sakura e2 (1998 c0 sub) dark=threat shift=slow_dread_build+gag_undercuts_dark first=middle end=new_normal
+     DARK : school at night ; shadows without owners ; floating objects
+     SHIFT: The ghost-school scene is played straight with long quiet beats, then a sound cue (sudden noise) hits and the next line is a funny one.
+- g18-09 Cardcaptor Sakura e3 (1998 c0 sub) dark=threat shift=gag_undercuts_dark first=first_third end=gag_button
+     DARK : a penguin in a whirlpool ; water that cannot be seen ; near-drowning
+     SHIFT: The near-drowning is cut with the happy ending of the scene (waking up) so the scare lasts seconds; romance beats sit directly beside the threat.
+- g19-01 Sailor Moon (1992) e1 (1992 c0 sub) dark=threat shift=wrong_detail_in_cute_frame+mask_slip first=first_third end=new_normal
+     DARK : a monster in a parent's body ; cursed jewelry that drains energy from its wearers ; hypnotized crowd attacking the heroine ; a darker dark-kingdom court scene between the cheerful ones
+     SHIFT: The villains' scenes are cut in as short, dark, orchestral interludes between the bright school scenes; the horror stays inside a fully bright slice-of-life setting (a shop, a sale), and the break comes when a friendly face (Naru's mother) turns out to be the monster.
+- g19-02 Sailor Moon (1992) e2 (1992 c0 sub) dark=threat shift=wrong_detail_in_cute_frame first=first_third end=gag_button
+     DARK : hypnotic fortune telling ; a monster disguised as a fortune teller ; friends and classmates turned against the heroine
+     SHIFT: The house's exterior sign is shown several times in the second half as a cut-away, so the cute school jokes always return to a menacing place.
+- g19-03 Sailor Moon (1992) e3 (1992 c0 sub) dark=threat shift=wrong_detail_in_cute_frame first=first_third end=gag_button
+     DARK : a victim who cannot wake up ; a flower brooch that drains the dreams of love ; a radio voice as a predator
+     SHIFT: The dark thing hides inside a cute object (a flower brooch given as a prize), so the comedy and the dread share the same prop.
+- g19-04 Shugo Chara! e1 (2007 c0 sub) dark=hint shift=music_change first=middle end=other
+     DARK : a thief taking something precious ; a girl nearly falling from a height
+     SHIFT: A sudden change of tone is made by a music cue and a close-up of the creature's face; the peril is always softened by a rescuer's arrival, so the show never leaves cute.
+- g19-05 Shugo Chara! e2 (2007 c0 sub) dark=hint shift=music_change first=middle end=gag_button
+     DARK : a dark egg growing out of a crushed dream ; a warning about disappearing creatures
+     SHIFT: Both modes are driven by feelings: embarrassment gags in the school, and a crushed child's dream in the same school hallway, so the tone shift is a change of lighting and music rather than a change of place.
+- g19-06 Shugo Chara! e3 (2007 c0 sub) dark=hint shift=mask_slip first=first_third end=new_normal
+     DARK : a thief on the prowl ; the alter ego
+     SHIFT: The shift is played for laughs: the polite prince becomes a megalomaniac when the word is said, so the dark side is a comic escalation.
+- g19-08 Rilakkuma and Kaoru e2 (2019 c0 syn) dark=hint shift=wrong_detail_in_cute_frame first=first_third end=new_normal
+     DARK : anonymous messages and a kidnapping as a thriller frame
+     SHIFT: A thriller frame (harassment, kidnapping) is placed on a cute setting and then resolved by forgiveness, so the dark device is the setup for a gentle turn.
+- g19-09 Rilakkuma and Kaoru e3 (2019 c0 syn) dark=hint shift=none first=middle end=other
+     DARK : a hint of toxic or psychedelic danger
+     SHIFT: None
+- g21-10 Kyousougiga e1 (2013 c1 sub) dark=hint shift=none first=first_third end=quiet_image
+     DARK : a bargain that must end in loss ; visions of calamity ; a city where nothing ever changes
+     SHIFT: A narrator's calm voice keeps the same storybook register for jokes and for a farewell, so a comic family scene and a parting scene sit in the same tone; the melancholy comes from the frame, not a music cue.
+- g21-11 Kyousougiga e2 (2013 c1 sub) dark=hint shift=dark_undercuts_gag first=first_third end=vow_or_setting_out
+     DARK : a protector who weeps in his sleep ; a bargain's long shadow ; an orphan's insecurity
+     SHIFT: A childhood training montage with jokes is cut by a quiet night scene with no jokes; the single secret turns the whole flashback.
+- g21-12 Kyousougiga e3 (2013 c1 sub) dark=hint shift=none first=middle end=quiet_image
+     DARK : a wish to see the outside while trapped ; the three-moon image ; references to parents who left
+     SHIFT: A comic search plot fills the second half, then the last scene returns to the siblings' quiet wish for the outside world, so a light mystery is the shell and the sad wish is the core.
+- g22-04 The Eccentric Family (Uchouten Kazoku) e1 (2013 c0 sub) dark=hint shift=calm_reaction first=middle end=quiet_image
+     DARK : the yearly tanuki stew ; a lonely old power failing ; Benten's casual cruelty
+     SHIFT: A cheery line states the horror as routine (a stew at year's end) in the same breath as a joke, so the audience laughs and then feels the edge.
+- g22-05 The Eccentric Family (Uchouten Kazoku) e2 (2013 c0 sub) dark=hint shift=gag_undercuts_dark first=first_third end=quiet_image
+     DARK : the father who was eaten ; a mother who cannot cope with thunder ; clan rivalry that can turn deadly
+     SHIFT: A silly argument stops on a quiet question about the father, and the room goes still before a joke breaks it.
+- g22-06 The Eccentric Family (Uchouten Kazoku) e3 (2013 c0 sub) dark=hint shift=music_change first=first_third end=vow_or_setting_out
+     DARK : the father's loss in the background ; a threatening gaze of the Friday Fellows
+     SHIFT: A comic fetch quest tips into a hushed, music-led stretch with no dialogue, then back to talk.
+- g25-01 Spy x Family e1 (2022 c0 sub) dark=threat shift=gag_undercuts_dark first=cold_open end=quiet_image
+     DARK : a car bomb and a kidnap chase ; a spy who has lost everyone and tells it flatly
+     SHIFT: The camera stays on the cute child while the adult plot goes dangerous, then the child's POV breaks the tension with a joke.
+- g25-02 Spy x Family e2 (2022 c0 sub) dark=death_or_gore shift=calm_reaction+gag_undercuts_dark first=first_third end=new_normal
+     DARK : a cheerful assassination shown in silhouette ; a corpse treated as a bag of laundry
+     SHIFT: Cut from polite office chatter straight to a clean, quick kill, then back to her fretting about her outfit, so the dark moment becomes a gag.
+- g25-03 Spy x Family e3 (2022 c0 sub) dark=hint shift=calm_reaction first=first_third end=new_normal
+     DARK : bone-breaking violence mentioned as a mother's answer ; an assassin's hand grabs a thief
+     SHIFT: Dark facts are said in a cheerful, polite voice so the line is the joke.
+- h01-10 The Demon Girl Next Door (Machikado Mazo e1 (2019 c1 sub) dark=hint shift=calm_reaction first=cold_open end=gag_button
+     DARK : a dream of an ancestor's voice ; talk of draining blood (soft)
+     SHIFT: The horror trappings are played as a family chore; the demon world never bites.
+- h02-01 Princess Tutu e1 (2002 c1 sub) dark=threat shift=wrong_detail_in_cute_frame first=cold_open end=ominous_hint
+     DARK : a raven attacking fledglings and a prince who may die ; the storyteller Drosselmeyer treating the cast as material for a cruel story ; hints that the heroine's power has a fatal price
+     SHIFT: A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut.
+- h02-02 Princess Tutu e2 (2002 c1 sub) dark=hint shift=wrong_detail_in_cute_frame first=first_third end=quiet_image
+     DARK : a raven attacking fledglings and a prince who may die ; the storyteller Drosselmeyer treating the cast as material for a cruel story ; hints that the heroine's power has a fatal price
+     SHIFT: A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut.
+- h02-03 Princess Tutu e3 (2002 c1 sub) dark=hint shift=wrong_detail_in_cute_frame first=first_third end=ominous_hint
+     DARK : a raven attacking fledglings and a prince who may die ; the storyteller Drosselmeyer treating the cast as material for a cruel story ; hints that the heroine's power has a fatal price
+     SHIFT: A cute gag beat ends on a cold narrator line or a lonely close-up of Mytho's eyes, so the cheerful school life is undercut by fairy-tale fate within one cut.
+- h02-04 Mawaru Penguindrum e1 (2011 c1 sub) dark=death_or_gore shift=dark_undercuts_gag first=first_third end=ominous_hint
+     DARK : a terminally ill sister who dies on screen ; an unseen, cruel fate that sets a price on life ; stalking and breaking into a house, shown with a straight face
+     SHIFT: A bright, jokey scene is followed by a cut to the sick girl or to the fate voice, and the rhythm is carried by a theatrical stock sequence that cuts between the jokes and the dread.
+- h03-07 Magical Girl Raising Project e1 (2016 c1 sub) dark=hint shift=calm_reaction+wrong_detail_in_cute_frame first=middle end=new_normal
+     DARK : Casual hint that members went missing ; A ranking that can drop you out ; Cheerful announcement of a cull
+     SHIFT: The same cute voice is used for the sweet welcome and for the mass cut, so the dread comes from the mascot's tone not changing.
+- h03-08 Magical Girl Raising Project e2 (2016 c1 sub) dark=death_or_gore shift=slow_dread_build first=cold_open end=cliffhanger
+     DARK : A cull by points ; A friend who does not wake
+     SHIFT: A warm rescue mission and a gentle bedside scene run right before the loss, so the loss hits harder.
+- h03-09 Magical Girl Raising Project e3 (2016 c1 sub) dark=threat shift=slow_dread_build+calm_reaction first=first_third end=cliffhanger
+     DARK : A real death record ; An admin notice that pushes theft ; A closing line that names a target
+     SHIFT: A long run of warm conversations is followed by a cold document and a cold plan, so the chill comes from where the camera goes next.
+- h03-10 Yuki Yuna Is a Hero e1 (2014 c1 syn) dark=threat shift=wrong_detail_in_cute_frame+music_change first=middle end=cliffhanger
+     DARK : Time stops ; A war the girls did not choose
+     SHIFT: A bright, long cozy cold open is cut by a phone alarm, and a rainbow forest takes the same cast into a war.
+- h03-11 Yuki Yuna Is a Hero e2 (2014 c1 syn) dark=threat shift=none first=cold_open end=new_normal
+     DARK : Enemies that regenerate ; A secret organization ; Twelve enemies promised
+     SHIFT: A cozy morning talk is used to deliver the dark fact (twelve enemies), then a battle follows without a change of mood.
+- h03-12 Yuki Yuna Is a Hero e3 (2014 c1 syn) dark=hint shift=none first=first_third end=new_normal
+     DARK : Hero duty as loneliness ; A solo fight as the opening
+     SHIFT: A comic lecture and a social meeting turn into a quiet warm scene at night, so the mood moves with the time of day.
+- h04-01 Humanity Has Declined e1 (2012 c1 sub) dark=death_or_gore shift=calm_reaction+wrong_detail_in_cute_frame first=middle end=vow_or_setting_out
+     DARK : skinned chicken found in the grass played as a throwaway ; the bleeding bread robot whose cheerful sales pitch reveals the horror ; starvation and extinction treated as everyday talk
+     SHIFT: The heroine's calm narration keeps the same flat register while the content flips from cute to horrific, so the shift lands through the contrast and not through a sting.
+- h04-02 Humanity Has Declined e2 (2012 c1 sub) dark=threat shift=calm_reaction+gag_undercuts_dark first=middle end=gag_button
+     DARK : skinned chickens as grotesque jelly creatures ; threat of memory-erasing drugs ; the plot to turn a food factory into a weapons plant
+     SHIFT: The heroine and officials keep a bureaucratic tone while the setting becomes a monster lair, so the horror is introduced without changing voice.
+- h05-04 Dennou Coil e1 (2007 c1 sub) dark=threat shift=slow_dread_build first=first_third end=new_normal
+     DARK : a threat that shatters glasses ; an illegal thing that could harm the user
+     SHIFT: The narrator speaks in rumor-voice, so the shift to danger is carried by the same voice turning from cute folklore to a warning.
+- h05-05 Dennou Coil e2 (2007 c1 sub) dark=threat shift=slow_dread_build first=first_third end=ominous_hint
+     DARK : a keyhole and numbers puzzle ; a warning not to open a door
+     SHIFT: A funny dinner scene is followed by a calm, near-whispered talk about a door, so the change is made by lower voices and fewer cuts.
+- h05-06 Dennou Coil e3 (2007 c1 sub) dark=threat shift=gag_undercuts_dark first=first_third end=gag_button
+     DARK : the destroyed tag and the unknown glyph maker ; panic flight
+     SHIFT: The class bell and the teacher's cheerful introduction cut off the chase, so the shift from danger to comedy is done by a hard cut to school.
+- h06-01 Ghost Stories (Gakkou no Kaidan, 2000) e1 (2000 c1 sub) dark=threat shift=mask_slip first=cold_open end=ominous_hint
+     DARK : locked door in a forbidden building ; a ghost that targets loneliness ; a fear-fed monster that grows ; dead-mother backstory that stays unspoken
+     SHIFT: Open with a procession of gag ghosts so the audience relaxes, then shut the door and let one ghost talk to the lead as a person; the comedy continues but now costs something.
+- h06-02 Ghost Stories (Gakkou no Kaidan, 2000) e2 (2000 c1 sub) dark=threat shift=dark_undercuts_gag first=cold_open end=other
+     DARK : an urban legend that kills on a wrong answer ; missing teacher ; a disembodied voice in a stall
+     SHIFT: Run a loud domestic farce in the first minutes, then move the same cast to a dark stall with a voice and a two-option choice.
+- h08-03 Mitsuboshi Colors e3 (2013 c0 sub) dark=hint shift=none first=middle end=cliffhanger
+     DARK : a cartoon bomb countdown used as light peril
+     SHIFT: Moves from a food chore to a bomb with no beat of explanation; the escalation itself is the joke.
+- h09-02 Miss Kobayashi's Dragon Maid e2 (2017 c0 sub) dark=hint shift=calm_reaction first=first_third end=new_normal
+     DARK : Kanna's exile and the hint that she was thought dead ; dragon power treated as dangerous to cities
+     SHIFT: The warm play is interrupted by a sober sentence about exile, said flatly, then the next beat returns to the game.
+- h09-09 Binbougami ga! e3 (2012 c0 sub) dark=threat shift=dark_undercuts_gag first=first_third end=quiet_image
+     DARK : a storm and a near-fatal accident ; a sense of lonely poverty
+     SHIFT: A silly crush plot is cut to a real rescue, then to a sincere thank-you before the gag resets.
+- h10-10 Usagi Drop e1 (2011 c0 sub) dark=hint shift=dark_undercuts_gag first=cold_open end=new_normal
+     DARK : a funeral and a cremation ; a child discussed as a burden in front of her
+     SHIFT: Dry family comedy continues up to the child's question about death, then is dropped for silence; the adults' shouting follows as the contrast.
+- h10-11 Usagi Drop e2 (2011 c0 sub) dark=hint shift=dark_undercuts_gag first=middle end=quiet_image
+     DARK : abandonment fear shown by a child's hand tightening
+     SHIFT: A funny errand sequence ends on a close shot of the child's face when he says goodbye, then the comedy returns lighter.
+- h10-12 Usagi Drop e3 (2011 c0 sub) dark=hint shift=none first=middle end=vow_or_setting_out
+     DARK : a mention of a mother's depression and fear of death
+     SHIFT: A funny domestic scene is followed by a quiet reading of a page, then back to a lighter coda.
+- r01-04 Tamako Market e1 (2013 c0 sub) dark=hint shift=gag_undercuts_dark first=middle end=new_normal
+     DARK : an offhand mention of the mother's death, kept brief
+     SHIFT: A gag is interrupted by a single quiet line (the lost mother's song) and then bounced back to slapstick by the bird, so the sad beat is never allowed to sit.
+- r02-07 Sgt. Frog (Keroro Gunso) e1 (2004 c1 sub) dark=hint shift=gag_undercuts_dark first=first_third end=new_normal
+     DARK : a fake haunted-room legend told by the family ; a repeated joke about dissection (offscreen, never shown)
+     SHIFT: A sudden fake horror tone for the haunted room is dissolved by a mundane reveal; the mock-epic voice then returns for the origin.
+- r02-08 Sgt. Frog (Keroro Gunso) e2 (2004 c1 sub) dark=hint shift=none first=middle end=quiet_image
+     DARK : a repeated fear of being dissected ; a hidden second personality that erupts when the subordinate is angry
+     SHIFT: Soft school-romance moods are cut by a loud gag, then eased back into a gentle beat, so tone swings every minute but never leaves family-safe.
+- r02-09 Sgt. Frog (Keroro Gunso) e3 (2004 c1 sub) dark=hint shift=none first=final_minute end=ominous_hint
+     DARK : a hint of a threatening new frog ; a stinger of a 'dissection' joke
+     SHIFT: Little tonal shift: the episode stays light, with a one-line mock-ominous tease for the new character at the end.

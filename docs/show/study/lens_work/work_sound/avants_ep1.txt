@@ -1,0 +1,213 @@
+[g01-01] Squid Girl (Shinryaku! Ika Musume) (2010) comp=1 conf=S job=world_narration op=after_avant len=23 first=8.2 msu=none_noted
+   A 23 s grim-voiced declaration of revenge on the polluted-sea surface world states the whole premise and promise (an invasion) before any joke lands; the next scene then shows how little anyone cares.
+[g01-07] Nichijou - My Ordinary Life (2011) comp=0 conf=S job=gag_sketch op=after_avant len=150 first=3.6 msu=none_noted
+   A long cold open (about 2.5 min) opens on a pep-talk gag, then the Shinonome lab and a cat that steals Nano's grilled fish, ending in an explosion, so the show announces its tone (ordinary life, extreme means) before the opening song.
+[g02-01] K-On! (2009) comp=0 conf=S job=everyday_intro op=after_avant len=114 first=31.3 msu=diegetic_song_or_tune
+   A 2-minute cold open: Yui oversleeps on a school morning and is hurried out by her younger sister, ending on her saying she is now a high school student. It shows who she is (sleepy, easygoing, helped by others) before any plot.
+[g02-04] Non Non Biyori (2013) comp=0 conf=S job=mood_or_scenery op=after_avant len=177 first=145.1 msu=none_noted
+   A nearly 3-minute wordless arrival (about 145 s before the first spoken line): the newcomer travels to the village, a road sign gag, then one narration line that states the tone (laid-back and peaceful). It sells the pace and the setting with pictures.
+[g02-07] Laid-Back Camp (Yuru Camp) (2018) comp=0 conf=S job=flashforward op=after_avant len=63 first=3.0 msu=ed_over_final_scene
+   A one-minute flash-forward of the whole outdoor club camping together (marshmallows, a group photo), before we meet them; it tells the viewer what the show will become while the real story starts with a lone camper.
+[g02-10] Bocchi the Rock! (2022) comp=0 conf=S job=everyday_intro op=after_avant len=170 first=0.5 msu=diegetic_song_or_tune
+   A ~3-minute cold open that gives the whole premise: a narrated series of images of the lead as the girl who is always left out, her guitar dream, and six hours of daily practice, ending on the timeskip that nothing came of it (3 Years Later). The opening song starts straight after.
+[g04-10] Daily Lives of High School Boys (Danshi Koukousei no Nichijou) (2012) comp=0 conf=S job=gag_sketch op=after_avant len=101 first=9.4 msu=op_withheld_or_moved
+   The boys' voice-over states that the show is an ordinary life and runs a first sketch of a school-anime parody; then the opening song.
+[g05-10] Pop Team Epic (2018) comp=0 conf=S job=gag_sketch op=after_avant len=31 first=2.4 msu=none_noted
+   A fake anime, 'Hoshiiro Girldrop' (inside the episode), opens with a hero's calm morning set-up and a dull-sounding twist, so the real show can interrupt it.
+[g07-01] KonoSuba: God's Blessing on This Wonderful World! (2016) comp=0 conf=S job=inciting_incident op=after_avant len=110 first=7.4 msu=none_noted
+   A full mini-story before the opening song: Kazuma leaves home for a game, mistakes a tractor for a truck, shoves a girl aside and dies of fright, then wakes before a goddess who tells him he is dead. The OP starts on that reveal.
+[g07-10] Aggretsuko (2018) comp=0 conf=S job=everyday_intro op=none len=96 first=11.9 msu=diegetic_song_or_tune|op_withheld_or_moved
+   A bright company-entry speech and the heroine's hopes, then a title card jumps five years and the tone drops.
+[g08-01] Cromartie High School (2003) comp=0 conf=S job=gag_sketch op=after_avant len=19 first=0 msu=none_noted
+   A mock safety warning card plays before the song: a fake public-service gag that sets the 'do not imitate' parody register with no story at all.
+[g08-07] The Devil Is a Part-Timer! (2013) comp=1 conf=S job=world_narration op=none len=255 first=7 msu=op_withheld_or_moved
+   Narrated fantasy war: the Overlord, his four generals, the hero closing in; ends with the Overlord's escape through a gate. It sets the 'epic fantasy' tone that the next scene then punctures. No opening song follows in this release.
+[g08-10] Kaguya-sama: Love Is War (2019) comp=0 conf=S job=world_narration op=after_avant len=55 first=1 msu=none_noted
+   A narrator states the premise as a war ('whoever confesses first loses') over big title cards; it is the whole rule of the show in under a minute, before the song.
+[g09-01] Puella Magi Madoka Magica (2011) comp=1 conf=S job=mystery_image op=after_avant len=178 first=90.1 msu=insert_song_at_climax
+   A wordless-feeling dream: a wrecked city, a girl fighting alone, a white creature offering a deal, then Madoka wakes. It promises a dark story and plants the face of the girl who will show up at school, before any normal life is shown.
+[g09-04] School-Live! (Gakkou Gurashi!) (2015) comp=1 conf=S job=everyday_intro op=after_avant len=100 first=33.4 msu=none_noted
+   A cheerful girl wakes, runs to school with her dog and says she loves school life; the pure sunshine tone is set before any hint that something is wrong.
+[g09-07] Higurashi: When They Cry (2006) (2006) comp=1 conf=S job=mood_or_scenery op=after_avant len=66 first=139.1 msu=none_noted
+   Only title and date cards (a month and year) and a stretch of quiet before the theme; no dialogue, so the audience is put in a place and time and nothing else.
+[g09-10] Made in Abyss (2017) comp=1 conf=S job=inciting_incident op=after_avant len=395 first=4.2 msu=op_withheld_or_moved
+   A long cold open: Riko raids the shallow cave with a friend, claims the big hauls are hers, finds the first danger and a mysterious object, so the world, the rule of whistles and the main promise (something is down there) are in before the theme.
+[g10-01] Zombie Land Saga (2018) comp=1 conf=S job=inciting_incident op=after_avant len=None first=8.9 msu=diegetic_song_or_tune
+   Quiet, dialogue-free-ish opening: Sakura's narration of her klutzy dream of being an idol, a first hint of her tragic accident; the long wordless stretch (about 3.5 min with no lines) holds the crash and the song/credit material, so the audience feels the loss before any gag.
+[g10-04] Dorohedoro (2020) comp=1 conf=S job=inciting_incident op=after_avant len=126 first=6.2 msu=none_noted
+   A running chase and kill: Caiman pushes a sorcerer's head into his mouth, a second man inside asks a question, and the sorcerer's partner is hurt: it states the hook (a man with a lizard head and a hidden man in his mouth) before any title.
+[g11-01] Mob Psycho 100 (2016) comp=1 conf=S job=everyday_intro op=after_avant len=375 first=100.3 msu=none_noted
+   Long cold open (first subtitle line at about 100 s, OP song at about 474 s): a fake exorcist sells tiered price packages to a client, his salt tricks fail on a real ghost, and only then does he phone his middle-school helper; a narrator caption names the boy as the story's lead.
+[g11-04] Soul Eater (2008) comp=1 conf=S job=world_narration op=after_avant len=85 first=3.0 msu=diegetic_song_or_tune
+   A fixed recurring narrated opening (the show's proverb and a quick tour of the academy and its purpose) that repeats in every episode, about 85 s, then the OP song.
+[g11-07] Wonder Egg Priority (2021) comp=1 conf=S job=inciting_incident op=none len=129 first=61.5 msu=diegetic_song_or_tune|op_withheld_or_moved
+   A night-time encounter: a stranger at a gacha machine offers the lead a free capsule that holds what she wants, and a title card lands at about 129 s; no OP song follows (the subtitle file has no lyric lines until the later episodes).
+[g12-01] Toilet-Bound Hanako-kun (2020) comp=1 conf=S job=world_narration op=unknown len=None first=None msu=none_noted
+   Not verified. The synopsis starts with the school's Seven Mysteries and the best-known one, which suggests a short cold open that states the rumour before the title. This is my reading of the synopsis order, not a measured fact.
+[g12-07] Girls' Last Tour (2017) comp=1 conf=S job=mood_or_scenery op=after_avant len=86 first=162 msu=none_noted
+   No dialogue for the first 86 s, after which the series title card appears; the cold open is wordless, which sets a sound-led, empty world before the opening song. Picture content not verified.
+[g12-10] Shadows House (2021) comp=1 conf=S job=world_narration op=unknown len=None first=None msu=none_noted
+   Not verified. The synopsis starts with children drinking coffee-coloured drinks and pledging servitude to Shadows House, which reads like a ceremony cold open before the day begins.
+[g13-04] Mushishi (2005) comp=1 conf=S job=world_narration op=after_avant len=22 first=4.3 msu=none_noted
+   A narrator names the mushi (strange life forms, not plants or animals) in the first seconds, before any character appears.
+[g13-07] xxxHolic (2006) comp=1 conf=S job=world_narration op=after_avant len=23 first=1.2 msu=none_noted
+   A narrator says that strange things exist only where people are involved, so the human is the strange part, therefore the show's theme is stated before the first scene.
+[g13-10] Mononoke (2007) comp=1 conf=S job=inciting_incident op=after_avant len=117 first=48.3 msu=none_noted
+   The Medicine Seller is shown at the inn with a heavy-handed visual style and the first customers, therefore the long pre-song section sets up the inn, the weather and the pregnant woman before the song.
+[g14-01] Blue Exorcist (2011) comp=0 conf=S job=mystery_image op=none len=95 first=11.3 msu=op_withheld_or_moved|diegetic_song_or_tune
+   Shows a robed choir under attack and blue fire, one man shrieking that a demon is here, then cuts to a boy muttering that he did it again. It promises the supernatural before the story shows an ordinary boy with a temper.
+[g14-04] Noragami (2014) comp=0 conf=S job=inciting_incident op=after_avant len=202 first=1.2 msu=music_stops_for_gag_or_scare
+   A long cold open: a lonely schoolgirl, then a god's chant slays a creature, then his own weapon walks out on him with an insult. It sets the hero as a broke god and gives the first gag and the first fight inside 3 minutes.
+[g14-07] Jujutsu Kaisen (2020) comp=0 conf=S job=unknown op=unknown len=None first=None msu=none_noted
+   Not checked in the source. Reading of the synopsis: the story opens on the hero's athletic gifts and his friends, so the audience meets a normal boy before the curse world.
+[g15-10] In/Spectre (Kyokou Suiri) (2020) comp=0 conf=S job=inciting_incident op=none len=811 first=10.9 msu=op_withheld_or_moved
+   A 13-minute cold open before the title card at about 811 s. It is a long talk scene at a hospital garden that sets up a love confession, a lie about a monster, and the heroine's claim that she is a god-like mediator; no song plays before it.
+[g16-04] Demon Slayer: Kimetsu no Yaiba (2019) comp=0 conf=S job=mood_or_scenery op=none len=25 first=25.4 msu=none_noted
+   A short wordless-to-sparse stretch before the first line sets a cry of 'save you no matter what' as the hero's promise; the full opening scene is the family at home.
+[g16-10] YuYu Hakusho (1992) comp=0 conf=S job=inciting_incident op=unknown len=40 first=40.7 msu=none_noted
+   Cold open at a hospital: shouts for an ambulance and a doctor's pronouncement, then the hero as a ghost, unseen, in his own scene.
+[g19-04] Shugo Chara! (2007) comp=0 conf=S job=everyday_intro op=after_avant len=97 first=19.7 msu=none_noted
+   About 97 s of cold open before the opening song: a street scene where the heroine's cool and spicy outer image is shown in action and narrated, ending on the phrase about 'would-be selves', which names the show's idea before the song.
+[g19-10] Little Witch Academia (TV) (2017) comp=0 conf=S job=other op=none len=157 first=21.8 msu=leitmotif_noted|op_withheld_or_moved
+   About 2:37 of prologue: a show performed by the idol witch Shiny Chariot, her magic words and her line about a believing heart, then the title card. It plants the three magic words and the creed that return in the climax.
+[g20-01] Attack on Titan (2013) comp=0 conf=S job=world_narration op=after_avant len=121 first=25 msu=none_noted
+   Narration about humanity as penned-in cattle over a hard cut to soldiers shouting orders at a monster: the show promises the end state of the world before it shows a single quiet moment. The narrator's key line returns at the very end of the episode.
+[g20-04] Fullmetal Alchemist: Brotherhood (2009) comp=0 conf=S job=inciting_incident op=after_avant len=59 first=11 msu=none_noted
+   A short scene in which the Elric brothers are asked to hunt the rogue 'Freezing Alchemist' and Edward names himself with his title: the hook is the hero's name card, not an explanation.
+[g20-07] Erased (Boku dake ga Inai Machi) (2016) comp=1 conf=S job=none op=at_end len=None first=13 msu=op_withheld_or_moved
+   There is no separate cold open before an opening song: the episode starts inside the first scene (a frightened narration, an editor's note on the hero's drawings, and a first mention of the time-slip). The opening song itself is held back and is played at the END of the episode.
+[g20-10] From the New World (Shinsekai Yori) (2012) comp=1 conf=S job=mystery_image op=none len=140 first=24 msu=op_withheld_or_moved
+   Children play by a river and spot a strange creature; a calm, odd opening that sells wonder and a world slightly off; no song follows, only a title card.
+[g21-10] Kyousougiga (2013) comp=1 conf=S job=world_narration op=after_avant len=358 first=5.3 msu=op_withheld_or_moved
+   A long pre-title block of about 6 min with no opening song: a short poetic monologue and a gift scene (the teacher gives his student a weapon) for about 80 s, then a storybook narrator tells how a priest and a rabbit he drew became a family; the narration continues over the opening song.
+[g22-01] The Tatami Galaxy (2010) comp=0 conf=S job=world_narration op=unknown len=None first=2.0 msu=none_noted
+   Starts at once on a fast first-person map of the Kyoto riverbank, a rumour gag and the narrator's regret; the opening song's place is not visible in the subtitles, so the length is unknown.
+[g22-04] The Eccentric Family (Uchouten Kazoku) (2013) comp=0 conf=S job=world_narration op=after_avant len=91 first=1.2 msu=none_noted
+   A voice-over lays out the city's three kinds of beings (human, tengu, tanuki) in a witty cadence while the narrator introduces himself as a tanuki too proud to be only a tanuki.
+[g23-01] Steins;Gate (2011) comp=0 conf=S job=mystery_image op=after_avant len=643 first=3.3 msu=op_withheld_or_moved
+   Very long cold open (about 10:45) in the Radio Building: the mad-scientist persona, a girl who claims to have met him already, a scream, a body, then a street emptied of people. It hooks with a murder and a wrongness before the show explains anything.
+[g23-07] Cowboy Bebop (1998) comp=0 conf=S job=everyday_intro op=unknown len=50 first=0.0 msu=none_noted
+   Title card then a kitchen scene on the ship with a fake-meat meal; it shows the team's poverty and rhythm before any plot. (The title card and the music window are uncertain in this subtitle timing.)
+[g25-01] Spy x Family (2022) comp=0 conf=S job=world_narration op=none len=75 first=4.5 msu=op_withheld_or_moved
+   A cold open of a finished spy mission (a diplomat saved, a bomb-rigged car, a fake-moustache gag) shows the hero is superb at his job and gives the world-rule narration in the first minute and a half.
+[g25-04] My Hero Academia (2016) comp=0 conf=S job=world_narration op=after_avant len=82 first=7.0 msu=none_noted
+   A child is told he will never have a power and a one-line world rule is set: most people have a power and he does not.
+[g25-07] Haikyu!! (2014) comp=0 conf=S job=other op=after_avant len=45 first=12.4 msu=none_noted
+   A first-person monologue about a wall and a view from the top sets the theme before any plot.
+[g26-07] Space Dandy (2014) comp=0 conf=S job=world_narration op=after_avant len=45 first=8.9 msu=none_noted
+   A narrator states the premise (a hunter of rare aliens, a majestic tale) in a mock-epic tone before the sung opening, so the show's joke register is set in 20 s.
+[h01-01] Dropkick on My Devil! (Jashin-chan Dropkick) (2018) comp=1 conf=S job=world_narration op=after_avant len=37 first=1.3 msu=none_noted
+   A flat narrator states the summoning rule (summoner becomes master, devil stays bound to the human world), then a doorstep delivery gag shows the heroine's dead calm; the rule and the tone are set before any song.
+[h01-04] Mieruko-chan (2021) comp=1 conf=S job=everyday_intro op=after_avant len=187 first=64.1 msu=none_noted
+   Nearly a minute of near-silent TV horror, then a living-room talk-show scene shows Miko's rule (never react) and her family; the cold open is the longest of the three episodes.
+[h01-07] Welcome to Demon School! Iruma-kun (Mairimashita! Iruma-kun) (2019) comp=1 conf=S job=world_narration op=after_avant len=31 first=6.2 msu=none_noted
+   A narrator states the world (the netherworld, an empty Demon King throne) in about 30 seconds before the song; this narration repeats every episode.
+[h01-10] The Demon Girl Next Door (Machikado Mazoku) (2019) comp=1 conf=S job=inciting_incident op=after_avant len=105 first=7.1 msu=none_noted
+   Yuko dreams of an ancestor who orders her to kill a magical girl, wakes to horns, and the title card hits; the whole premise in under two minutes.
+[h02-01] Princess Tutu (2002) comp=1 conf=S job=world_narration op=after_avant len=56 first=3.3 msu=insert_song_at_climax
+   Storybook narration sets the myth: a dead author, an unfinished prince-and-raven story, a raven that escapes the book. It is the whole premise in under a minute, told as a fable, before any character speaks.
+[h02-04] Mawaru Penguindrum (2011) comp=1 conf=S job=world_narration op=after_avant len=50 first=4.2 msu=none_noted
+   Voiceover thesis about fate and who is born to what, over images, so the show's central question (is life set in stone) is posed before the first scene.
+[h02-07] Sarazanmai (2019) comp=1 conf=S job=other op=after_avant len=100 first=21.2 msu=diegetic_song_or_tune
+   A monologue about connections that can vanish in an instant, plus a vow to protect one at all costs, so the theme is set as a promise before the song.
+[h03-04] Death Parade (2015) comp=1 conf=S job=inciting_incident op=after_avant len=56 first=16.6 msu=none_noted
+   About a minute before the opening song (OP gap starts at 56.5 s); the first line is at 16.6 s, so it sets the bar and the arriving guests before the title.
+[h03-07] Magical Girl Raising Project (2016) comp=1 conf=S job=unknown op=after_avant len=52 first=144.5 msu=none_noted
+   No dialogue in the subtitle track for the first 52 s before the opening song (52 s to 132 s); the first spoken line comes after the song at about 144 s. What the avant shows is not verified.
+[h03-10] Yuki Yuna Is a Hero (2014) comp=1 conf=S job=everyday_intro op=at_end len=160 first=None msu=op_withheld_or_moved|leitmotif_noted
+   A long cold open of about 2:40 shows the club's everyday volunteer work before the title card (sign track title at 160 s).
+[h04-01] Humanity Has Declined (2012) comp=1 conf=S job=inciting_incident op=after_avant len=115 first=14.9 msu=none_noted
+   A long cold open (about 15 s to 129 s) with the heroine arriving in a hungry village, being greeted as a mediator and handed a first, impossible job. It sets the narrator voice, the world's food shortage and the first problem before any song.
+[h04-04] Sayonara Zetsubou Sensei (2007) comp=1 conf=S job=gag_sketch op=after_avant len=46 first=41.4 msu=none_noted
+   A short cold open with spring and a failed hanging; sets the central contrast of a suicidal teacher and an eternally positive student.
+[h04-10] Arakawa Under the Bridge (2010) comp=1 conf=S job=world_narration op=unknown len=None first=17 msu=none_noted
+   A first-person monologue starts at about 17 s with the hero's family rule never to owe anyone, so the premise is spoken before the plot.
+[h05-07] Shiki (2010) comp=1 conf=S job=flashforward op=after_avant len=35 first=0.3 msu=none_noted
+   A night search party shouts the name of a girl in the dark, so the episode starts on someone missing and the whole village looking.
+[h05-10] Another (2012) comp=1 conf=S job=world_narration op=after_avant len=100 first=6.9 msu=none_noted
+   A narrated flash of a popular girl who died while her class kept saying she was alive, so the episode begins with the legend and its horror.
+[h06-01] Ghost Stories (Gakkou no Kaidan, 2000) (2000) comp=1 conf=S job=mood_or_scenery op=after_avant len=40 first=4.8 msu=none_noted
+   A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met.
+[h06-04] Ghost Hunt (2006) comp=1 conf=S job=inciting_incident op=after_avant len=200 first=10.7 msu=none_noted
+   A long cold open: Mai and friends trade ghost stories after school with a light going out after each one, a half-demolished old building is introduced by rumor, and a stranger (Naru) steps into the circle and asks to join. It states the theme (telling ghost stories) and the male lead in one scene.
+[h06-07] Hell Teacher Nube (Jigoku Sensei Nube, 1996) (1996) comp=1 conf=S job=world_narration op=after_avant len=38 first=5.8 msu=none_noted
+   A voiced prologue that states the series premise: demons are hiding among people and one man will be the emissary of justice who protects us. It is a mission statement over ominous images.
+[h07-04] To Your Eternity (2021) comp=1 conf=S job=world_narration op=none len=283 first=5.8 msu=op_withheld_or_moved
+   A narrator explains in simple present-tense sentences how an orb became a rock, a plant, and then a wolf, so the premise (an object that copies what dies near it) is taught before any human appears.
+[h07-10] Kaiba (2008) comp=1 conf=S job=mystery_image op=after_avant len=260 first=151.8 msu=op_withheld_or_moved
+   A wordless first 150 s (the lead wakes in an unknown place with no memory and a hole in his chest) and then the first spoken scenes, so the audience learns the world by being as lost as he is.
+[h08-07] Minami-ke (2007) comp=0 conf=S job=other op=after_avant len=15 first=1 msu=none_noted
+   A 15-second disclaimer card about the ordinary life of the sisters, then the opening song.
+[h08-10] YuruYuri (2011) comp=0 conf=S job=everyday_intro op=after_avant len=84 first=2 msu=none_noted
+   A cold open of about 84 s: Akari is late on her first day of middle school and the friends wait; it ends on a calling-name gag before the opening song.
+[h09-01] Miss Kobayashi's Dragon Maid (2017) comp=0 conf=S job=everyday_intro op=after_avant len=133 first=46.5 msu=none_noted
+   A long, almost wordless morning of a hungover office worker, then the first hint of a dragon: sets the dull human baseline and plants the mystery of a night she cannot remember.
+[h09-04] Gabriel DropOut (2017) comp=1 conf=S job=inciting_incident op=unknown len=None first=1.3 msu=none_noted
+   The opening minutes show the graduating top-class angel being sent to Earth with high hopes, so that her slide down is measured against it. The subtitle file has no clear song gap, so the opening song position is uncertain.
+[h09-07] Binbougami ga! (2012) comp=0 conf=S job=world_narration op=after_avant len=77 first=1.1 msu=none_noted
+   The narrator explains the Gods of Misfortune and that Ichiko has too much fortune, then the show points at the target; a mock-voice sets the tone before the opening song.
+[h10-01] Shirobako (2014) comp=0 conf=S job=everyday_intro op=after_avant len=339 first=3.9 msu=none_noted
+   About 5.5 min before the first song-sized silence: five high-school animation-club girls rush to finish and screen their amateur film, fuelled by donuts, so the show's vow (make anime together) and its fuel motif are planted before any job exists. The sub timing shows a 57 s dialogue-free stretch at about 5:39, probably the opening song, shorter than usual, so op_position is inferred.
+[h10-04] Hyouka (2012) comp=0 conf=S job=everyday_intro op=after_avant len=206 first=7.4 msu=none_noted
+   Oreki's narrated energy-saving creed, his friend Satoshi teasing him about it, and a sister's request that sends him toward a club room; it sets the hero's flaw (do nothing) before anything asks him to act.
+[h10-07] A Place Further than the Universe (2018) comp=0 conf=S job=everyday_intro op=after_avant len=133 first=11.2 msu=none_noted
+   Mari's morning and her list of things she wants to do in high school; it shows a girl who talks about adventure and never does it.
+[h10-10] Usagi Drop (2011) comp=0 conf=S job=inciting_incident op=after_avant len=111 first=25.1 msu=none_noted
+   Daikichi's phone call and his return to the family home for a funeral; the avant tells us who died and that he is out of place, therefore the world is the family gathering.
+[h11-01] Beastars (2019) comp=1 conf=S job=flashforward op=unknown len=135 first=15.1 msu=none_noted
+   A short narrated teaser (the wolf recalls a sudden encounter with a small rabbit and his own instincts) then a heated stand-off where a herbivore calls carnivores monsters; it sells the central fear before the school and the cast are shown. Subtitles carry no opening-song lyrics, so where the song sits is not confirmed.
+[h11-04] BNA: Brand New Animal (2020) comp=0 conf=S job=unknown op=unknown len=76 first=76.5 msu=none_noted
+   About 76 s pass with no dialogue (only an on-screen bank/ATM text at the end of it); the sound of the opening is not in the subtitles, so what it shows is not confirmed. A news line then sets the demonstration against beastmen.
+[h11-07] Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) (2017) comp=0 conf=S job=other op=after_avant len=341 first=10.9 msu=leitmotif_noted
+   A self-contained 5.5 minute mission before the title song: hero Leo, in a silly costume, is on a deadline while Libra faces a swarm of fast-growing monsters; it recaps the cast's powers and the show's mood for newcomers, then ends on a calm narration to his sister.
+[h11-10] Blood Lad (2013) comp=0 conf=S job=gag_sketch op=after_avant len=100 first=5.1 msu=none_noted
+   Staz, a vampire boss, narrates what vampires are supposed to be (cloaks, blood, nights), then shows himself as a gamer in a messy bedroom; the gap between the title monster and the real man is the joke and the premise.
+[h12-07] Slayers (1995) comp=0 conf=S job=other op=after_avant len=11 first=2.1 msu=leitmotif_noted
+   A short voiced hook sets the heroine's tagline and style before the opening song.
+[h13-01] Full Metal Panic? Fumoffu (2003) comp=0 conf=S job=gag_sketch op=none len=82 first=1 msu=op_withheld_or_moved
+   Cold open at the principal's desk: a teacher presents a huge repair bill, the principal shrugs, then Sousuke reports by radio to his captain and states he will eliminate any threat near Chidori even on school grounds. It teaches the one rule of the show (a soldier lives at a normal school) in under 90 seconds, before the title card.
+[h13-04] Galaxy Angel (2001) comp=0 conf=S job=everyday_intro op=after_avant len=95 first=14 msu=none_noted
+   Two angels grumble about their jobs (dog walking, babysitting, now a lost cat) and a superior calls for a status, so the avant shows that this elite unit does low jobs and sets the cat-find mission.
+[h13-07] Bobobo-bo Bo-bobo (2003) comp=0 conf=S job=world_narration op=after_avant len=55 first=2 msu=none_noted
+   A fake recap of a previous episode that does not exist (an earthquake and a time slip), followed by narration that sets the year, the emperor and his hair-stealing army. It tells the audience the world is a joke and gives the villain, in 55 seconds.
+[h13-10] School Rumble (2004) comp=0 conf=S job=other op=after_avant len=26 first=0 msu=none_noted
+   A voiced teaser about the show starting, then a sung opening with lyrics; the avant is a promotional tag, not a story scene.
+[h14-01] Monthly Girls' Nozaki-kun (2014) comp=0 conf=S job=gag_sketch op=after_avant len=138 first=30.6 msu=none_noted
+   Sets the whole show's engine in one joke: Chiyo works up courage and confesses, and the boy hears it as fan mail and hands her an autograph. The cold open is a complete mini-story with its own setup and punchline, and it ends on the first 'misread' beat.
+[h14-04] Ouran High School Host Club (2006) comp=0 conf=S job=everyday_intro op=after_avant len=35 first=9.4 msu=none_noted
+   A short cold open of about 35 s sets the heroine's voice before the opening song; the subtitle track begins with the first line at about 9 s.
+[h14-07] Tanaka-kun Is Always Listless (2016) comp=0 conf=S job=everyday_intro op=after_avant len=144 first=54.5 msu=none_noted
+   A long, slow cold open of about 2 min 24 s sets the show's world speed: Tanaka dozes and Ohta handles every movement; the first line arrives only at about 54 s, so the audience learns the tempo of the show by waiting.
+[h15-01] Is This a Zombie? (2011) comp=1 conf=S job=inciting_incident op=after_avant len=150 first=11.2 msu=none_noted
+   Calm weather-report voice-over and school-day narration promise that nothing will ever change, then a stranger and a truck hit the hero and the reveal that he is a zombie lands in the first two and a half minutes.
+[h15-04] Sankarea (2012) comp=0 conf=S job=mystery_image op=after_avant len=55 first=47.4 msu=none_noted
+   A short, almost wordless cold open (first speech at 47 s) ends on a cut-off cry before the song; the picture content is not in the subtitle source.
+[h15-07] Beelzebub (2011) comp=1 conf=S job=world_narration op=after_avant len=142 first=5.3 msu=none_noted
+   A fairy-tale narration frames the hero as a heroic hero, then a fight scene shows he is a feared delinquent with a baby on his head, and a flat voice sums up the premise in one sentence before the song.
+[h15-10] Nyaruko: Crawling with Love (2012) comp=1 conf=S job=inciting_incident op=unknown len=120 first=8.1 msu=none_noted
+   The subtitle track starts with Mahiro being chased by a monster at night and a silver-haired girl taking him away; no song gap is visible, so the cold open runs into the title card at about 2 min 20 s.
+[r01-01] Hidamari Sketch (2007) comp=0 conf=S job=everyday_intro op=after_avant len=130 first=31.9 msu=none_noted
+   Yuno's morning: a TV horoscope she keeps missing her sign in, then her neighbour Miyako arrives and they walk out into the cold; it sets the day, the weather and the pair before any plot.
+[r01-04] Tamako Market (2013) comp=0 conf=S job=everyday_intro op=after_avant len=100 first=2.5 msu=diegetic_song_or_tune
+   Tamako chats with friends about a mochi 'Christmas tree' idea and then walks the market greeting each shopkeeper while an unseen voice describes a flight over blue sea and flowers that smelled sleepy; the market's warmth and a mystery arrive together.
+[r01-07] Aria the Animation (2005) comp=0 conf=S job=mood_or_scenery op=after_avant len=94 first=2.4 msu=none_noted
+   Akari's voice-over about the miracle of meeting people runs over a slow scenic montage of the water city, so the theme and the calm pace are set before any scene.
+[r01-10] Barakamon (2014) comp=0 conf=S job=inciting_incident op=after_avant len=120 first=36.0 msu=none_noted
+   Seishu Handa, a young calligrapher, is told at an exhibition that his work is textbook-perfect and has no spark; he loses his temper at the curator, which shows his talent and his pride in two minutes.
+[r02-07] Sgt. Frog (Keroro Gunso) (2004) comp=1 conf=S job=world_narration op=after_avant len=50 first=2.3 msu=none_noted
+   A grave narrator describes an alien invasion of Earth in the style of a disaster trailer, then the episode cuts to a small frog doing housework, so the first joke is the gap between the two.
+[r02-10] Hinamatsuri (2018) comp=0 conf=S job=inciting_incident op=none len=110 first=29.9 msu=none_noted
+   Shows a rising yakuza proudly winning a rare vase, then a strange capsule appears and he pretends he did not see it; title card at about 1:55 so the strange thing arrives as the first story beat.
+[r03-01] Tengen Toppa Gurren Lagann (2007) comp=0 conf=S job=flashforward op=none len=81 first=31.6 msu=none_noted
+   A wordless-then-shouted far-future space battle (about 50 s of talk after 31 s of picture) promises the final scale and the hero's catchphrase, then a title card at 1:21 smash-cuts to two kids digging in a hole. The audience carries that promise through the quiet first minutes.
+[r03-04] FLCL (2000) comp=0 conf=S job=everyday_intro op=unknown len=129 first=2.5 msu=op_withheld_or_moved
+   A boy's flat voice-over and a small scene with his brother's ex-girlfriend, then a glitching title text at about 2:09; it sets up the rule that nothing amazing happens in this town just before something does.
+[r03-07] One-Punch Man (2015) comp=0 conf=S job=gag_sketch op=after_avant len=200 first=20.5 msu=none_noted
+   A full self-contained fight (a pollution monster attacks a city, the Hero Association is told, Saitama walks up, the monster monologues, one punch ends it) before the opening song at 3:20. It teaches the show's joke and the hero's flat voice in the first three minutes.
+[r03-10] Gintama (2006) comp=0 conf=S job=everyday_intro op=after_avant len=216 first=0.3 msu=none_noted
+   A chase (the odd-jobs crew hunting a runaway cat for a pet-shop client) in which each lead gets a caption freeze with a one-line comic profile, so the cast, the poverty and the tone are all established before the opening song at 3:36. The file is one hour-long special for episodes 1 and 2, so this card covers the first half (0:00 to about 24:00).
+[r04-07] The Promised Neverland (2019) comp=1 conf=S job=mystery_image op=after_avant len=60 first=12.6 msu=leitmotif_noted|diegetic_song_or_tune
+   Three children stand in front of an iron gate and talk about the outside; it plants the forbidden gate and the idea of a world beyond before the opening song, with a calm voice and no warning of horror.
+[r04-10] Summer Time Rendering (2022) comp=1 conf=S job=everyday_intro op=after_avant len=288 first=18.1 msu=none_noted
+   A long cold open: a dream of the dead friend telling him to protect her sister, an awkward, funny wake-up on the ferry, then arrival on the island and the funeral setting; it states the hero's situation and tone before the song.
+N 106

@@ -1,0 +1,146 @@
+- g02-10 Bocchi the Rock! e1 (2022 c0 sub) dark=hint shift=gag_undercuts_dark
+     [shift] A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g02-11 Bocchi the Rock! e2 (2022 c0 sub) dark=hint shift=gag_undercuts_dark
+     [shift] A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g02-12 Bocchi the Rock! e3 (2022 c0 sub) dark=hint shift=gag_undercuts_dark
+     [shift] A sincere beat is set up, then cut away by a sudden panic image or an absurd label (a name card, a UI popup) before it becomes sentimental, so the show goes from warm to grotesque in a single cut.
+- g07-07 Asobi Asobase e1 (2018 c0 sub) dark=none shift=wrong_detail_in_cute_frame
+     [dark] rage faces and shouted threats ; implied bodily humiliation
+- g07-09 Asobi Asobase e3 (2018 c0 sub) dark=none shift=wrong_detail_in_cute_frame
+     [ending] A mock-solemn aftermath of the contest, then the ending song.
+- g07-10 Aggretsuko e1 (2018 c0 sub) dark=hint shift=music_change+wrong_detail_in_cute_frame
+     [ending] A short button line right after the song (a staff member at the door with an order she did not make; read from one subtitle line, not seen).
+- g07-12 Aggretsuko e3 (2018 c0 sub) dark=hint shift=dark_undercuts_gag
+     [avant] A street TV interview about annoying bosses, in which an unseen interviewee (Retsuko, face hidden) complains.
+- g08-02 Cromartie High School e2 (2003 c0 sub) dark=none shift=none
+     [B4] Kamiyama begins to say the word that would name him, but breaks off, therefore the ending is a cut away on an unfinished word.
+- g08-08 The Devil Is a Part-Timer! e2 (2013 c1 sub) dark=threat shift=sudden_violence+gag_undercuts_dark
+     [climax] An unseen magic attack on the street forces the hero and the Overlord to run from the same enemy.
+- g08-09 The Devil Is a Part-Timer! e3 (2013 c1 sub) dark=hint shift=wrong_detail_in_cute_frame
+     [next_hook] The earthquake rumour and the unseen magic user.
+     [dark] a hint of an unseen attacker
+- g10-04 Dorohedoro e1 (2020 c1 sub) dark=death_or_gore shift=calm_reaction+gag_undercuts_dark
+     [ending] The last story image sits near the nightmare/aftermath of Ebisu's mutilation, followed by the ending song.
+- g10-06 Dorohedoro e3 (2020 c1 sub) dark=death_or_gore shift=sudden_violence+calm_reaction
+     [ending] The head in a jar disappears in a blackout during a filmed dissection, leaving a shadow on the camera.
+- g11-01 Mob Psycho 100 e1 (2016 c1 sub) dark=threat shift=hard_cut_silence+gag_undercuts_dark
+     [B5] Dialogue stops for about half a minute while he is out of sight.
+     [climax] The boy handles the true spirit off-screen in a long dialogue-free stretch and walks back unharmed, telling the dead gang's boss that it was not very strong.
+     [dark] a tunnel with a mass-death history ; an unseen strong spirit ; a rising Explosion percentage counter
+- g11-03 Mob Psycho 100 e3 (2016 c1 sub) dark=threat shift=slow_dread_build+mask_slip
+     [dark] forced laughter ; a spirit that feeds on followers ; an unseen emotion meter at 90 percent
+- g11-10 Paranoia Agent e1 (2004 c1 sub) dark=threat shift=slow_dread_build+calm_reaction
+     [A4] Cut to the aftermath of a street assault on her, and two detectives take her story: a child with a golden bat.
+     [dark] a sudden attack seen only in aftermath ; a child suspect ; message-board cruelty
+- g12-04 Kemono Friends e1 (2017 c1 sub) dark=threat shift=gag_undercuts_dark
+     [dark] amnesia and unknown origin ; a scream heard off-screen taken for someone being eaten ; a monster with its weak point in the wrong place
+     [shift] The danger is announced by an off-screen scream in the middle of a lazy sunny walk, then released the same minute by a character gag, so the scare never outlasts one scene.
+- g13-02 Natsume's Book of Friends e2 (2008 c1 sub) dark=hint shift=dark_undercuts_gag
+     [dark] a god dying from being forgotten ; an old woman's death implied off-screen ; a lonely ghost who cannot be heard
+- g13-03 Natsume's Book of Friends e3 (2008 c1 sub) dark=hint shift=none
+     [dark] spirits trembling before an unseen purifier ; memories of being unwanted
+     [sound] Not supported beyond the pace: the subtitle file shows more offscreen voice lines (about 80) than the earlier two episodes, so the school and phone-like voice layer is heavier.
+- g13-08 xxxHolic e2 (2006 c1 sub) dark=hint shift=gag_undercuts_dark
+     [shift] The comic subplot at school sits next to the client story and is cut away at the moment of a quiet reveal.
+- g13-10 Mononoke e1 (2007 c1 sub) dark=death_or_gore shift=none
+     [dark] an assassin killed off-screen ; children's footsteps ; paper-textured, flat colour, jarring angles
+- g14-05 Noragami e2 (2014 c0 sub) dark=threat shift=music_change
+     [B3] Yukine is turned into a blade and Yato cuts away the blight, so the monster dies while the boy is hurt.
+- g15-04 Yo-kai Watch e1 (2014 c1 syn) dark=hint shift=calm_reaction
+     [dark] a cat killed by a truck whose ghost haunts the road (kept gentle)
+- g16-10 YuYu Hakusho e1 (1992 c0 sub) dark=death_or_gore shift=dark_undercuts_gag
+     [avant] Cold open at a hospital: shouts for an ambulance and a doctor's pronouncement, then the hero as a ghost, unseen, in his own scene.
+- g18-07 Cardcaptor Sakura e1 (1998 c0 sub) dark=hint shift=slow_dread_build+gag_undercuts_dark
+     [A1] A dream of an unseen voice wakes Sakura, therefore the first minutes are a morning-routine tour where she introduces herself, her dad, her brother and the family rule that mom is gone.
+- g19-04 Shugo Chara! e1 (2007 c0 sub) dark=hint shift=music_change
+     [shift] A sudden change of tone is made by a music cue and a close-up of the creature's face; the peril is always softened by a rescuer's arrival, so the show never leaves cute.
+- g20-03 Attack on Titan e3 (2013 c0 sub) dark=hint shift=none
+     [avant] No dialogue for the first 99 s: the opening song and title seem to run first; the first spoken line is a drill sergeant's shout. This is inferred from timing, not seen.
+- g20-06 Fullmetal Alchemist: Brotherhood e3 (2009 c0 sub) dark=threat shift=dark_undercuts_gag+mask_slip
+     [B5] The priest runs and meets Lust and Gluttony, therefore he is killed offscreen.
+     [dark] chimera ; a cult leader ; Rose's near-murder ; Lust and Gluttony's kill offscreen
+     [borrow] Kill the guest villain offscreen to the real villains, so the episode both finishes and adds to the long arc.
+- g22-02 The Tatami Galaxy e2 (2010 c0 sub) dark=hint shift=hard_cut_silence
+     [B5] Ozu's meddling is exposed in the aftermath, therefore it is all the same trap as before.
+- g22-10 Baccano! e1 (2007 c0 sub) dark=death_or_gore shift=sudden_violence
+     [A5] Aftermath shots show blood by the tracks and a wounded killer whispering love, therefore the train's story is hinted before it begins.
+     [setup] Aftermath is shown first.
+     [borrow] Open with the aftermath, then jump back to show how it happened.
+- g23-12 Samurai Champloo e3 (2004 c0 sub) dark=hint shift=dark_undercuts_gag
+     [dark] a young woman held to pay her father's debt (kept off-screen)
+     [shift] A comic hiring montage becomes a scene about debt and coercion, and the show chooses to keep the harm unseen.
+     [borrow] Keep abuse off-screen and show only its price (a debt).
+- g25-02 Spy x Family e2 (2022 c0 sub) dark=death_or_gore shift=calm_reaction+gag_undercuts_dark
+     [dark] a cheerful assassination shown in silhouette ; a corpse treated as a bag of laundry
+- g25-03 Spy x Family e3 (2022 c0 sub) dark=hint shift=calm_reaction
+     [payoff] Yor retrieves it unseen and the woman praises the family.
+     [borrow] A small crime in public lets the secret skill be shown and unseen at once.
+- g26-07 Space Dandy e1 (2014 c0 sub) dark=death_or_gore shift=gag_undercuts_dark+calm_reaction
+     [setup] The registry only approves finds it has not seen.
+- h01-01 Dropkick on My Devil! (Jashin-chan Dropk e1 (2018 c1 sub) dark=death_or_gore shift=gag_undercuts_dark+calm_reaction
+     [B2] She upgrades to a chainsaw dropkick and is minced instead, with a censor blur and a fake commercial break, therefore the show breaks its own fourth wall to cover gore.
+     [dark] murder-by-crowbar planning ; chainsaw mincing hidden by a censor blur ; regeneration used as a safety net so gore costs nothing
+     [shift] The violence is declared absurd up front by regeneration and censor blur, so the show can go from dinner to gore and back to dinner inside one cut.
+- h01-09 Welcome to Demon School! Iruma-kun (Mair e3 (2019 c1 sub) dark=hint shift=wrong_detail_in_cute_frame+gag_undercuts_dark
+     [sound] Same intro/ED structure; the ED lyric block starts at about 21:55. Two eyecatch-like gaps are not seen in the data.
+- h01-10 The Demon Girl Next Door (Machikado Mazo e1 (2019 c1 sub) dark=hint shift=calm_reaction
+     [shift] The horror trappings are played as a family chore; the demon world never bites.
+- h02-04 Mawaru Penguindrum e1 (2011 c1 sub) dark=death_or_gore shift=dark_undercuts_gag
+     [dark] a terminally ill sister who dies on screen ; an unseen, cruel fate that sets a price on life ; stalking and breaking into a house, shown with a straight face
+- h02-05 Mawaru Penguindrum e2 (2011 c1 sub) dark=hint shift=calm_reaction
+     [dark] a terminally ill sister who dies on screen ; an unseen, cruel fate that sets a price on life ; stalking and breaking into a house, shown with a straight face
+- h02-06 Mawaru Penguindrum e3 (2011 c1 sub) dark=hint shift=dark_undercuts_gag
+     [dark] a terminally ill sister who dies on screen ; an unseen, cruel fate that sets a price on life ; stalking and breaking into a house, shown with a straight face
+- h03-11 Yuki Yuna Is a Hero e2 (2014 c1 syn) dark=threat shift=none
+     [mid] The heroine cheers the angry friend up a little, so the episode moves from the aftermath to a second battle.
+- h04-04 Sayonara Zetsubou Sensei e1 (2007 c1 sub) dark=threat shift=gag_undercuts_dark
+     [shift] Each dark beat is cut off by a cheerful reframe or a caption, so the show never lingers on the grim image.
+- h04-10 Arakawa Under the Bridge e1 (2010 c1 sub) dark=hint shift=gag_undercuts_dark
+     [dark] freezing and near-drowning treated as a joke ; implied homelessness
+- h05-01 Haibane Renmei e1 (2002 c1 sub) dark=hint shift=calm_reaction
+     [dark] the heroine's cold-hearted fear stated against soft imagery ; the flat statement that nobody knows why they are here ; a fever night where pain is shown, not softened
+- h06-01 Ghost Stories (Gakkou no Kaidan, 2000) e1 (2000 c1 sub) dark=threat shift=mask_slip
+     [avant] A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met.
+- h06-05 Ghost Hunt e2 (2006 c1 sub) dark=threat shift=dark_undercuts_gag
+     [dark] a collapsing roof ; knocking from inside walls ; a presence that is felt but not shown
+- h07-06 To Your Eternity e3 (2021 c1 sub) dark=threat shift=none
+     [avant] Narration (the voice of an unseen creator) recaps light, sound and sadness as the things the thing has learned, then shows March's sacrifice and her lesson on saying thank you.
+- h07-08 Sonny Boy e2 (2021 c1 sub) dark=hint shift=slow_dread_build
+     [dark] a witch hunt ; an unseen fire ; a child's power used to kill
+- h08-08 Minami-ke e2 (2007 c0 sub) dark=none shift=none
+     [comedy] nicknames for adults ; an off-screen sound effect ; Chiaki's cold logic ; sudden topic drift
+- h09-01 Miss Kobayashi's Dragon Maid e1 (2017 c0 sub) dark=hint shift=calm_reaction
+     [shift] A casual cute scene is cut by one cold line about curses or killing, then the next shot returns to housework; the violence is spoken, never shown.
+- h09-02 Miss Kobayashi's Dragon Maid e2 (2017 c0 sub) dark=hint shift=calm_reaction
+     [next_hook] The household now has two dragons; more beings from the old world are implied.
+- h10-01 Shirobako e1 (2014 c0 sub) dark=none shift=none
+     [next_hook] The episode-four problem is only patched, and the studio's next hard day is implied by the schedule lines.
+- h11-01 Beastars e1 (2019 c1 sub) dark=threat shift=hard_cut_silence+slow_dread_build
+     [dark] a murder reported but never shown ; night stalking with narration ; a chase that ends mid-act
+- h13-10 School Rumble e1 (2004 c0 sub) dark=none shift=none
+     [dark] a delinquent's violence is only implied and always deflated
+- h14-12 My Neighbor Seki e3 (2014 c0 sub) dark=none shift=none
+     [climax] The finished desk is a perfect mirror, and its reveal turns her softened mood sour (the exact gag is not clear from the subtitles).
+- r01-01 Hidamari Sketch e1 (2007 c0 sub) dark=none shift=none
+     [B3] They find photos of the snow play taken from a window and realise the teacher shot them unseen, therefore the teacher's quirk pays off.
+     [rule] Nothing is explained up front; the apartment, the school and the teacher's quirks are shown by habit gags (the neighbour who barges in, the teacher who watches from out of sight).
+- r01-02 Hidamari Sketch e2 (2007 c0 sub) dark=hint shift=wrong_detail_in_cute_frame
+     [dark] creaking floor sounds and a rumour of a haunted room ; a spooky sound only one girl hears
+- r01-04 Tamako Market e1 (2013 c0 sub) dark=hint shift=gag_undercuts_dark
+     [avant] Tamako chats with friends about a mochi 'Christmas tree' idea and then walks the market greeting each shopkeeper while an unseen voice describes a flight over blue sea and flowers that smelled sleepy; the market's warmth and a mystery arrive together.
+- r01-11 Barakamon e2 (2014 c0 sub) dark=hint shift=gag_undercuts_dark
+     [B2] A neighbour in the next bed cheers him up, therefore a friendship forms in an unseen room.
+- r02-04 Panty & Stocking with Garterbelt e1 (2010 c1 sub) dark=death_or_gore shift=wrong_detail_in_cute_frame
+     [ending] A short exchange in the aftermath (technique beats speed) leaves Stocking cold and Panty cheerful, then the opening narration is echoed as a closing narration about Heaven and Hell.
+     [payoff] The aftermath shows she got what she wanted anyway.
+- r02-07 Sgt. Frog (Keroro Gunso) e1 (2004 c1 sub) dark=hint shift=gag_undercuts_dark
+     [dark] a fake haunted-room legend told by the family ; a repeated joke about dissection (offscreen, never shown)
+- r02-11 Hinamatsuri e2 (2018 c0 sub) dark=threat shift=gag_undercuts_dark
+     [c_part] Post-ending scene at 22:03 shows an unseen trouble and a next-time card ('Hobo Life 101').
+- r03-07 One-Punch Man e1 (2015 c0 sub) dark=threat shift=gag_undercuts_dark
+     [mid] At about 10:40 a mad scientist and the brother he has just dosed with a strawberry-flavored steroid escalate the threat to a town-destroying giant; the stakes grow and Saitama is again out of frame, shopping.
+- r03-09 One-Punch Man e3 (2015 c0 sub) dark=death_or_gore shift=gag_undercuts_dark
+     [climax] Kabuto announces Carnage Mode after hearing the training secret and Saitama ends the fight; the subtitles show only the aftermath, Genos reciting the week-long rampage that never comes and Saitama hurrying for the shop.
+- r04-07 The Promised Neverland e1 (2019 c1 sub) dark=death_or_gore shift=mask_slip+wrong_detail_in_cute_frame
+     [B4] The kids hide, flee, and return unseen, therefore they know the rule but must act as if they do not.
+64 Counter({'hint': 29, 'threat': 15, 'death_or_gore': 12, 'none': 8})

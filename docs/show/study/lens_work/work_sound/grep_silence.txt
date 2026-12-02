@@ -1,0 +1,259 @@
+### g01-07 | Nichijou - My Ordinary Life ep1 (2011) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [b1] At the assembly the principal tells dull jokes and Mai laughs hard at a tentacle on the back of Yuko's head, so a silent girl's laugh is the biggest laugh.
+### g01-09 | Nichijou - My Ordinary Life ep3 (2011) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [a1] On the way to school Yuko is ignored by Mai, so she assumes it is a silent treatment and apologizes for eating Mai's food and destroying a Buddha statue.
+   [comedy] misunderstanding about a silent treatment
+### g02-01 | K-On! ep1 (2009) S comp=0 msu=diegetic_song_or_tune dark=none climax=performance_or_event end=new_normal
+   [borrow] Put the main emotional turn in a wordless performance: stop all dialogue for about 60 seconds and let the cast's faces carry it.
+### g02-04 | Non Non Biyori ep1 (2013) S comp=0 msu=none_noted dark=none climax=quiet_gesture end=gag_button
+   [avant] A nearly 3-minute wordless arrival (about 145 s before the first spoken line): the newcomer travels to the village, a road sign gag, then one narration line that states the tone (laid-back and peaceful). It sells the pace and the setting with pictures.
+   [shift] Dense banter scenes alternate with long wordless scenery shots (the 145 s opening and a 107 s sequence in Part C), so the show breathes between jokes.
+   [borrow] Open with a long wordless arrival, then deliver one narration line as the button before the song.
+### g02-07 | Laid-Back Camp (Yuru Camp) ep1 (2018) S comp=0 msu=ed_over_final_scene dark=none climax=quiet_gesture end=new_normal
+   [a3] She gathers pine cones and wood and lights a fire, with how-to lines over wordless action, therefore the viewer learns campfire basics by watching.
+   [shift] The shift is between wordless nature scenes and short bursts of talk; the group flash-forward at the start is a bright mood contrast with the lonely camp.
+   [borrow] Teach a procedure (how to light a fire) as soft voice-over on top of silent action instead of a dialogue scene.
+### g02-08 | Laid-Back Camp (Yuru Camp) ep2 (2018) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [shift] The episode cuts between loud, crowded school scenes and silent solo camping, so the tone swings from comedy to calm.
+   [borrow] Give the quiet section a payoff image (the pink mountain) after a long silent stretch.
+### g04-07 | Polar Bear Cafe (Shirokuma Cafe) ep1 (2012) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [borrow]  A 53-second wordless stretch can carry a transition between a talky scene and the destination.
+### g04-10 | Daily Lives of High School Boys (Danshi Koukousei no Nichijou) ep1 (2012) S comp=0 msu=op_withheld_or_moved dark=none climax=gag_topper end=gag_button
+   [ending] A mock apology card (the ending did not make it in time) over a silent placeholder instead of the end song; then the closing sponsor card.
+### g05-06 | The Disastrous Life of Saiki K. ep3 (2016) S comp=0 msu=none_noted dark=none climax=gag_topper end=other
+   [prot.how_the_want_is_shown] His narration reads out the other minds and then falls silent on the one he cannot.
+   [borrow] Let a voice-over fall silent on the one thing it cannot see, so a missing narration becomes the gag.
+### g07-02 | KonoSuba: God's Blessing on This Wonderful World! ep2 (2016) S comp=0 msu=none_noted dark=threat climax=gag_topper end=gag_button
+   [climax] The long Explosion: a minute-long chant, a silence and then the blast, which is the biggest set piece and its own punchline because it leaves the wizard unable to move.
+### g09-01 | Puella Magi Madoka Magica ep1 (2011) S comp=1 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=cliffhanger
+   [avant] A wordless-feeling dream: a wrecked city, a girl fighting alone, a white creature offering a deal, then Madoka wakes. It promises a dark story and plants the face of the girl who will show up at school, before any normal life is shown.
+### g09-05 | School-Live! (Gakkou Gurashi!) ep2 (2015) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=quiet_image
+   [b1] Yuki and Kurumi search the mall with torches and rules to be silent, therefore the horror is set up with a comic frame.
+   [expo] Characters now speak about it, but by treating it as a camp lesson: how power works on the roof, what is stored where, rules of silence in the dark, so the facts come as shopping and safety talk.
+   [shift] Bright shop shelves with a silent threat behind each aisle; the horror comes from the characters' cheerful rules.
+### g09-10 | Made in Abyss ep1 (2017) S comp=1 msu=op_withheld_or_moved dark=threat climax=fight_or_chase end=quiet_image
+   [shift] Tone is tied to depth: bright cartoon bickering on the surface and a hush when the shot goes down, with no joke after a dangerous moment.
+### g10-01 | Zombie Land Saga ep1 (2018) S comp=1 msu=diegetic_song_or_tune dark=death_or_gore climax=reveal_or_twist end=gag_button
+   [avant] Quiet, dialogue-free-ish opening: Sakura's narration of her klutzy dream of being an idol, a first hint of her tragic accident; the long wordless stretch (about 3.5 min with no lines) holds the crash and the song/credit material, so the audience feels the loss before any gag.
+   [dark] a long wordless stretch
+   [borrow] Hold a long wordless stretch after a short first line of narration so the dark fact (a death) is felt before the show starts joking.
+### g11-01 | Mob Psycho 100 ep1 (2016) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [borrow] Put the real climax off-screen in a silent stretch and cut back to a mundane meal.
+### g11-02 | Mob Psycho 100 ep2 (2016) S comp=1 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [prot.how_the_want_is_shown] He keeps the promise to the boss, stays polite to the club, and silently hesitates over signing; a flashback of a boy who made frogs float for a girl shows the want.
+### g11-05 | Soul Eater ep2 (2008) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=gag_button
+   [b4] With real silence he uses them and beats the bodyguard.
+   [shift] The loud comic hero goes quiet for one real fight, so the same recited rules turn serious in the closing duel.
+### g12-07 | Girls' Last Tour ep1 (2017) S comp=1 msu=none_noted dark=hint climax=gag_topper end=gag_button
+   [avant] No dialogue for the first 86 s, after which the series title card appears; the cold open is wordless, which sets a sound-led, empty world before the opening song. Picture content not verified.
+   [mid] A segment title card, Starry Sky, comes after a long stretch with no speech; a quiet wordless view of the night sky resets the tone, then a second title card for War starts a new place.
+   [dark] the silence of an empty world
+   [borrow] Open on a long wordless stretch so that a later line of dialogue lands harder.
+   [borrow] Use a segment title card after silence to reset the tone.
+### g12-09 | Girls' Last Tour ep3 (2017) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [avant] A very short wordless opening before the title card at 19 s; the opening song follows almost at once.
+### g13-06 | Mushishi ep3 (2005) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=quiet_image
+   [a1] A snowy-night narrator says sound can vanish in a snow-bound village, therefore the premise is silence and ears.
+   [dark] a mother who died in silence
+   [shift] Dialogue falls silent in the finale, so the tone moves from explanation to feeling by removing sound.
+   [setup] Snow silence is introduced in the first lines.
+### g13-10 | Mononoke ep1 (2007) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=quiet_image
+   [ending] A wordless closing shot of the haunted room, with a quiet line about treasuring memory.
+   [shift] None needed; a stylised look (washi texture, flat colour) is the tone, with silence between sparse lines.
+### g13-11 | Mononoke ep2 (2007) S comp=1 msu=ed_over_final_scene dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [ending] A wordless coda over the ending song.
+   [prot.how_the_want_is_shown] He asks staff one by one, sits in silence, and then states the facts out loud.
+### g13-12 | Mononoke ep3 (2007) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [prot.how_the_want_is_shown] He asks each passenger a pointed question and stays silent while they accuse each other.
+### g14-02 | Blue Exorcist ep2 (2011) S comp=0 msu=op_withheld_or_moved|music_stops_for_gag_or_scare dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [payoff] His wall of silence about the exorcist job is what Rin runs into at the start of ep 3.
+### g14-03 | Blue Exorcist ep3 (2011) S comp=0 msu=music_stops_for_gag_or_scare dark=threat climax=choice_or_confession end=gag_button
+   [a2] Yukio is in the car too, so Rin is surprised and the brothers ride in awkward silence.
+### g14-04 | Noragami ep1 (2014) S comp=0 msu=music_stops_for_gag_or_scare dark=threat climax=fight_or_chase end=other
+   [shift] Cuts from a comic chase to the girl's quiet, frightened hospital moment with the same camera and music dropped to silence.
+### g16-04 | Demon Slayer: Kimetsu no Yaiba ep1 (2019) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=vow_or_setting_out
+   [avant] A short wordless-to-sparse stretch before the first line sets a cry of 'save you no matter what' as the hero's promise; the full opening scene is the family at home.
+   [shift] Spends a long time on warmth first so the contrast hurts; the shift is a smell line and a cut to silence.
+### g18-07 | Cardcaptor Sakura ep1 (1998) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=gag_button
+   [shift] The scare is built from quiet silence (a 45 s stretch with few lines in the library) and releases into a gag when the mystery voice turns out to be a snoring toy.
+### g20-02 | Attack on Titan ep2 (2013) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [shift] Cuts from chase terror to a flat council room and back to a quiet nightmare with the near-silent beats the subs show (58 s longest silence).
+### g21-08 | Odd Taxi ep2 (2021) S comp=1 msu=none_noted dark=hint climax=gag_topper end=other
+   [shift] Gaps in laughter are left; a joke ends flat and a darker thing (the dash-cam call, a quiet line about family) is placed in the same shot, so tone shift is a silence.
+### g21-11 | Kyousougiga ep2 (2013) S comp=1 msu=none_noted dark=hint climax=quiet_gesture end=vow_or_setting_out
+   [b3] A long stretch of about five minutes (13 to 18 min in the file) has almost no dialogue in the main style, a wordless set piece before the night scene.
+   [borrow] Place a long wordless set piece mid-episode so the dialogue-heavy halves feel lighter.
+### g22-02 | The Tatami Galaxy ep2 (2010) S comp=0 msu=none_noted dark=hint climax=other end=other
+   [avant] Starts with a loud, boastful scrap of narration after a 13 s silence, then replays the same club-fair montage as episode 1 to say 'same day, new choice'.
+   [dark] sudden silence after a bright gag
+### g22-06 | The Eccentric Family (Uchouten Kazoku) ep3 (2013) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=vow_or_setting_out
+   [mid] A wordless, music-led stretch (about 97 s with no dialogue) carries the Fire Festival or the boat-building, so the middle becomes a visual set piece.
+   [shift] A comic fetch quest tips into a hushed, music-led stretch with no dialogue, then back to talk.
+### g22-07 | Durarara!! ep1 (2010) S comp=0 msu=music_stops_for_gag_or_scare dark=threat climax=reveal_or_twist end=quiet_image
+   [mid] A rumour of a black motorbike with no lights and no sound moves the talk from gossip to threat, so the tone tilts from tour to tension.
+   [setup] A black bike is a rumour with no sound.
+### g22-08 | Durarara!! ep2 (2010) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=quiet_image
+   [mid] The silent black motorbike turns up at the site, so the plan collapses and the supernatural rider enters the girl's story.
+### g23-03 | Steins;Gate ep3 (2011) S comp=0 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [ending] Silence, then someone says that someone died; cut.
+### g24-03 | Kill la Kill ep3 (2013) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [b1] Satsuki shows off Junketsu's power in a long wordless demonstration, therefore the audience feels the gap.
+   [borrow] Let a long wordless stretch carry the villain's first demonstration of power.
+### g25-01 | Spy x Family ep1 (2022) S comp=0 msu=op_withheld_or_moved dark=threat climax=fight_or_chase end=quiet_image
+   [c_part] After a short silent ending song, a mailed invitation to the school interview sets the next problem.
+### g25-04 | My Hero Academia ep1 (2016) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=cliffhanger
+   [c_part] A preview line from the narrator over ending song silence.
+### g25-06 | My Hero Academia ep3 (2016) S comp=0 msu=none_noted dark=hint climax=ritual_or_cure end=vow_or_setting_out
+   [a4] The boy starts alone in a cold, silent beach full of dumped garbage.
+   [mid] A wordless training montage of about 90 s (a gap in the subtitles, not verified by sound) compresses the months into one movement.
+   [borrow] Compress months of training into one wordless musical montage in the middle of the episode.
+### g25-09 | Haikyu!! ep3 (2014) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=vow_or_setting_out
+   [borrow] Let a wordless sport sequence carry the payoff.
+### g25-11 | Hunter x Hunter (2011) ep2 (2011) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=new_normal
+   [mid] The test turns out to be a trick: the right answer is silence.
+   [payoff] Silence is the right answer.
+### g26-11 | Zom 100: Bucket List of the Dead ep2 (2023) S comp=0 msu=none_noted dark=threat climax=quiet_gesture end=quiet_image
+   [b4] He retreats to his flat and reflects in silence, therefore the tone settles.
+### h01-04 | Mieruko-chan ep1 (2021) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=vow_or_setting_out
+   [avant] Nearly a minute of near-silent TV horror, then a living-room talk-show scene shows Miko's rule (never react) and her family; the cold open is the longest of the three episodes.
+   [dark] near-silent single-voice scenes
+   [shift] Bright, loud friend scenes are cut hard to silent sound beds for the ghost, and the camera shows the monster before the heroine, so the audience is scared first.
+   [borrow] Make the cold open silent for a full minute before the first spoken line so the show's tone is a mood, not a joke.
+   [borrow] Cut from a chatty friend scene to a silent shot of the monster so the horror lands through contrast.
+### h02-01 | Princess Tutu ep1 (2002) S comp=1 msu=insert_song_at_climax dark=threat climax=fight_or_chase end=ominous_hint
+   [borrow] Make the first transformation a near-wordless 35-second music set piece that pays off a wish spoken the night before.
+### h02-02 | Princess Tutu ep2 (2002) S comp=1 msu=insert_song_at_climax dark=hint climax=ritual_or_cure end=quiet_image
+   [climax] Tutu dances with Anteaterina and the shard leaves her, with about 30 seconds of mostly wordless dance.
+### h02-10 | Revolutionary Girl Utena ep1 (1997) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=ominous_hint
+   [borrow] Show the weirdest world rule as a wordless ritual of 80+ seconds, so the weirdness is felt not explained.
+### h02-11 | Revolutionary Girl Utena ep2 (1997) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=quiet_image
+   [borrow] Repeat the wordless arena ritual each time but make it longer, so the repetition escalates.
+### h03-02 | Angel Beats! ep2 (2010) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=new_normal
+   [shift] A comic run empties the room, and the silence after the last gag is where the sad fact is placed.
+### h03-05 | Death Parade ep2 (2015) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=ominous_hint
+   [c_part] About 40 s of dialogue after the ending song (about 1344 s to 1384 s) with a 29 s silence at 1352 s; likely the end tag and a preview.
+### h04-01 | Humanity Has Declined ep1 (2012) S comp=1 msu=none_noted dark=death_or_gore climax=reveal_or_twist end=vow_or_setting_out
+   [comedy] the fairies as tiny, silent, absurdly cute reaction shots
+### h04-02 | Humanity Has Declined ep2 (2012) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [b2] They threaten to wipe her memory and silence her, therefore she tries to escape and the story shifts to action.
+   [b3] A long, almost wordless chase (about 66 s with no dialogue at around 16 min) ends with the group at a high edge.
+   [borrow] Put a long wordless chase before the climax and keep the dialogue for before and after.
+### h05-02 | Haibane Renmei ep2 (2002) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [dark] the wall and the silent keepers
+   [shift] A funny shop scene is followed by a long walk in near silence to the wall, so the change is made by cutting the dialogue density and widening the shot.
+### h05-03 | Haibane Renmei ep3 (2002) S comp=1 msu=none_noted dark=hint climax=gag_topper end=quiet_image
+   [shift] A solemn, near-wordless temple sequence is followed immediately by a loud kitchen, so the contrast is made by the jump cut.
+### h05-05 | Dennou Coil ep2 (2007) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=ominous_hint
+   [ending] A wordless stretch of about 90 s with no subtitled dialogue, then the ending song.
+   [borrow] Hold a 90-second wordless stretch near the end so the last clue plays by picture alone.
+### h05-10 | Another ep1 (2012) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b1] He asks the other students about her and gets evasive answers, therefore the fear is shown by silence.
+### h06-01 | Ghost Stories (Gakkou no Kaidan, 2000) ep1 (2000) S comp=1 msu=none_noted dark=threat climax=ritual_or_cure end=ominous_hint
+   [avant] A short wordless-ish ghost sting: someone calls out in an empty place, an unseen voice answers from right behind them. It sells the horror tone in 40 seconds before any character is met.
+### h06-06 | Ghost Hunt ep3 (2006) S comp=1 msu=none_noted dark=hint climax=reveal_or_twist end=new_normal
+   [borrow] Use one long wordless stretch after the reveal to let the lead's mood land.
+### h07-03 | Land of the Lustrous ep3 (2017) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [comedy] deadpan chorus who prefers the silent one
+### h07-04 | To Your Eternity ep1 (2021) S comp=1 msu=op_withheld_or_moved dark=death_or_gore climax=choice_or_confession end=quiet_image
+   [payoff] When he finally sees the wolf cannot, the silence is what hurts most.
+   [borrow] Run long wordless stretches (60 to 90 s) for the most important deaths.
+### h07-05 | To Your Eternity ep2 (2021) S comp=1 msu=none_noted dark=threat climax=choice_or_confession end=new_normal
+   [payoff] A fruit buys the guard's silence.
+   [borrow] Hide the immortal lead behind a talkative partner so the lead can stay silent.
+### h07-07 | Sonny Boy ep1 (2021) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=quiet_image
+   [borrow] Keep dialogue dense (about 17 lines per minute) so a silent void feels bigger.
+### h07-10 | Kaiba ep1 (2008) S comp=1 msu=op_withheld_or_moved dark=death_or_gore climax=fight_or_chase end=new_normal
+   [avant] A wordless first 150 s (the lead wakes in an unknown place with no memory and a hole in his chest) and then the first spoken scenes, so the audience learns the world by being as lost as he is.
+### h07-12 | Kaiba ep3 (2008) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [c_part] Wordless coda and ending song (a 123 s gap from 1311 s), then next-time.
+### h08-09 | Minami-ke ep3 (2007) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=gag_button
+   [mid] About 5 minutes in a long silent stretch (about 66 s with no dialogue) changes the pace before the story moves to school.
+### h09-01 | Miss Kobayashi's Dragon Maid ep1 (2017) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [avant] A long, almost wordless morning of a hungover office worker, then the first hint of a dragon: sets the dull human baseline and plants the mystery of a night she cannot remember.
+   [borrow] Open with about 2 minutes of nearly wordless ordinary life so the first impossible thing hits harder.
+### h10-01 | Shirobako ep1 (2014) S comp=0 msu=none_noted dark=none climax=other end=quiet_image
+   [avant] About 5.5 min before the first song-sized silence: five high-school animation-club girls rush to finish and screen their amateur film, fuelled by donuts, so the show's vow (make anime together) and its fuel motif are planted before any job exists. The sub timing shows a 57 s dialogue-free stretch at about 5:39, probably the opening song, shorter than usual, so op_position is inferred.
+### h10-02 | Shirobako ep2 (2014) S comp=0 msu=none_noted dark=none climax=choice_or_confession end=quiet_image
+   [shift] A funny argument is allowed to run until someone says something personal, then the room goes quiet for a beat, then the talk resumes.
+### h10-03 | Shirobako ep3 (2014) S comp=0 msu=none_noted dark=hint climax=other end=quiet_image
+   [prot.how_the_want_is_shown] She phones, runs, climbs stairs, counts cuts out loud and checks screens until the files are in her hands.
+### h10-04 | Hyouka ep1 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=new_normal
+   [borrow] Hold a short wordless beat on an object when a clue lands, so the audience can solve it too.
+### h10-06 | Hyouka ep3 (2012) S comp=0 msu=none_noted dark=hint climax=reveal_or_twist end=quiet_image
+   [dark] a hint of old death and silence in the story the club has to forget
+   [shift] Banter is kept up until the final explanation, then the music drops and the camera holds on faces, so the lightness is withdrawn at the end.
+   [payoff] The anthology search ends in an answer that is about silence
+### h10-07 | A Place Further than the Universe ep1 (2018) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=vow_or_setting_out
+   [borrow] Let long wordless stretches carry travel and mood in the pilot.
+### h10-10 | Usagi Drop ep1 (2011) S comp=0 msu=none_noted dark=hint climax=choice_or_confession end=new_normal
+   [mid] The cremation: a 78 s stretch with no dialogue at about 14:37 (after Rin asks whether grandfather will wake up), so the episode puts its largest silence at the hinge between the child's question and the adults' fight.
+   [b4] Rin stands alone and the room goes silent, therefore Daikichi sees what the others do not.
+   [shift] Dry family comedy continues up to the child's question about death, then is dropped for silence; the adults' shouting follows as the contrast.
+   [borrow] Put the longest silence at the hinge, between a child's question and the adults' argument.
+### h11-01 | Beastars ep1 (2019) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [shift] Light bickering and gossip scenes are cut hard against silent, dim night scenes with very little speech; the longest quiet in the whole episode sits right at the first night walk.
+### h11-02 | Beastars ep2 (2019) S comp=1 msu=none_noted dark=threat climax=reveal_or_twist end=gag_button
+   [ending] A comic beat of Legoshi standing mute and baffled, with Haru's puzzled face as the last image.
+### h11-04 | BNA: Brand New Animal ep1 (2020) S comp=0 msu=none_noted dark=threat climax=choice_or_confession end=gag_button
+   [a3] Marie smuggles her by boat with a rule (once ashore they do not know each other), but Michiru's first sight of the city is a silent harbour.
+   [borrow] Make the arrival scene silent and wide before showing a crowd, so the festival feels earned.
+### h11-06 | BNA: Brand New Animal ep3 (2020) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=other
+   [avant] The first spoken line arrives at 80 s, after a long silent stretch with the student ID on screen; it looks like the opening song sits at the start, but this is inferred.
+   [shift] Banter scenes sit next to bomb scenes with only a cut; the humour stops dead when the hostage is taken.
+### h11-08 | Blood Blockade Battlefront & Beyond (season 2; no season 1 subtitles were in the kitsunekko folder) ep2 (2017) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=gag_button
+   [shift] The present-day frame is bright and talky, and the flashback is slower, darker and more silent.
+### h12-10 | Trigun ep1 (1998) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=other
+   [avant] The first spoken line comes about 106 s in; the opening song probably fills the start. A silent cold open cannot be ruled out.
+### h14-07 | Tanaka-kun Is Always Listless ep1 (2016) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=new_normal
+   [shift] No dark shift. A near-silent first half minute and a few long pauses (up to about 36 s with no line) work as a gag by themselves.
+   [borrow] Use a long, near-silent cold open to set the show's speed before the first word.
+### h14-08 | Tanaka-kun Is Always Listless ep2 (2016) S comp=0 msu=none_noted dark=none climax=reveal_or_twist end=gag_button
+   [b2] Ohta and others are worried because she seems unusually silent, therefore they look for a reason.
+### h14-10 | My Neighbor Seki ep1 (2014) S comp=0 msu=none_noted dark=none climax=gag_topper end=gag_button
+   [b2] He pulls out bigger pieces (a cable car, a multi-level crossing) and she shouts silently at him to stop, therefore every new element raises the tension.
+   [expo] No exposition at all: the rule Seki does one elaborate silent thing each period is taught by the heroine's running commentary and a period-caption card (1st Period plus the project's name) that repeats in every episode.
+   [comedy] the heroine's play-by-play of a silent act
+   [borrow] Run a whole episode as one location and one escalating silent action, narrated aloud by a witness.
+### h15-01 | Is This a Zombie? ep1 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=gag_button
+   [a1] Ayumu, already dead and revived, serves his silent necromancer housemate Eu dinner; therefore the audience learns the premise through a domestic routine, not a lecture.
+   [next_hook] None told as a cliff; the unsolved serial killer and Eu's silence are left open as background questions, and the button gag stands in for a hook.
+   [prot.obstacle] Monsters keep arriving, his housemates are powerless or silent, and a classmate and friend must not find out.
+### h15-02 | Is This a Zombie? ep2 (2011) S comp=1 msu=none_noted dark=death_or_gore climax=other end=gag_button
+   [b4] Back in the present Haruna tells him to die in a squabble, and Eu slaps her for treating death lightly, therefore the silent Eu shows she values life.
+### h15-04 | Sankarea ep1 (2012) S comp=0 msu=none_noted dark=death_or_gore climax=choice_or_confession end=cliffhanger
+   [avant] A short, almost wordless cold open (first speech at 47 s) ends on a cut-off cry before the song; the picture content is not in the subtitle source.
+### h15-05 | Sankarea ep2 (2012) S comp=0 msu=none_noted dark=threat climax=reveal_or_twist end=cliffhanger
+   [b4] Rea becomes silent about her plan and her father warns her, therefore the audience senses a different use for the poison.
+### r01-02 | Hidamari Sketch ep2 (2007) S comp=0 msu=none_noted dark=hint climax=performance_or_event end=ominous_hint
+   [borrow] Put one quiet, almost wordless set piece (a festival walk) late so the ending is a mood and not a punchline.
+### r01-05 | Tamako Market ep2 (2013) S comp=0 msu=none_noted dark=none climax=performance_or_event end=gag_button
+   [a5] Tamako's friend Midori feels conflicted around Tamako, therefore a second, silent plot starts under the comedy.
+   [shift] Pairs a loud comic scene with a silent close-up of a character's face, so feelings arrive without lines.
+   [borrow] Run a loud public plot (the campaign) and a silent private plot (a crush) at once and cut between them on the same object.
+### r01-08 | Aria the Animation ep2 (2005) S comp=0 msu=none_noted dark=none climax=performance_or_event end=quiet_image
+   [comedy] the cat president as a silent witness
+### r01-10 | Barakamon ep1 (2014) S comp=0 msu=none_noted dark=none climax=quiet_gesture end=vow_or_setting_out
+   [shift] A comic invasion scene is followed by a quiet one in which someone says a true thing; the music drops, and Handa's face does the turn.
+### r02-06 | Panty & Stocking with Garterbelt ep3 (2010) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=other
+   [borrow] Give a long wordless action stretch (about a minute) at the high point of the second half.
+### r03-01 | Tengen Toppa Gurren Lagann ep1 (2007) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=cliffhanger
+   [avant] A wordless-then-shouted far-future space battle (about 50 s of talk after 31 s of picture) promises the final scale and the hero's catchphrase, then a title card at 1:21 smash-cuts to two kids digging in a hole. The audience carries that promise through the quiet first minutes.
+### r03-02 | Tengen Toppa Gurren Lagann ep2 (2007) S comp=0 msu=leitmotif_noted dark=death_or_gore climax=fight_or_chase end=quiet_image
+   [borrow] End a loud finishing-move climax with a silent dawn image of a single prop (a grave) so the comedy cannot follow it.
+### r03-05 | FLCL ep2 (2000) S comp=0 msu=none_noted dark=threat climax=fight_or_chase end=vow_or_setting_out
+   [a5] A long wordless sequence (about 63 s in the subtitle file) cuts the talk and builds mood, therefore the next section lands harder.
+   [shift] Comedy about the robot runs for the first half, then a long wordless stretch and a quiet conversation about a past fire switch the tone to melancholy.
+   [borrow] Place a wordless 60-second stretch mid-episode to reset tone; it makes the next conversation feel private.
+### r03-06 | FLCL ep3 (2000) S comp=0 msu=none_noted dark=hint climax=fight_or_chase end=gag_button
+   [shift] A bedroom scene (a girl confessing her family trouble, with the show's usual banter dropped) is placed between two loud robot beats, so the shift is a hush and a joke at the same time.
+### r04-01 | Chainsaw Man ep1 (2022) S comp=1 msu=op_withheld_or_moved dark=death_or_gore climax=fight_or_chase end=new_normal
+   [a2] He and Pochita kill a devil in a long wordless fight (a 105 s dialogue gap), therefore their teamwork is shown before it is explained.
+### r04-07 | The Promised Neverland ep1 (2019) S comp=1 msu=leitmotif_noted|diegetic_song_or_tune dark=death_or_gore climax=reveal_or_twist end=vow_or_setting_out
+   [ending] Back in the House, the two say they will escape together with everyone, comparing it to a game of tag, and Isabella finds the toy they left behind (this beat is silent).
+   [expo] Two stages: a long warm first half teaches the House's rules (tests, forbidden gate, adoption day) as daily routine; then the demons' own chat in the dark (they say 'valuable merchandise') teaches the real rule in one overheard scene, with the children hidden and silent.
+### r04-08 | The Promised Neverland ep2 (2019) S comp=1 msu=leitmotif_noted dark=threat climax=choice_or_confession end=ominous_hint
+   [b3] A wordless stretch of about a minute covers the night work (dialogue-free), therefore the tension builds without talk.
+### r04-09 | The Promised Neverland ep3 (2019) S comp=1 msu=none_noted dark=threat climax=fight_or_chase end=ominous_hint
+   [payoff] Isabella's silence buys time.
+### r04-10 | Summer Time Rendering ep1 (2022) S comp=1 msu=none_noted dark=death_or_gore climax=fight_or_chase end=cliffhanger
+   [a4] A girl named Shiori, whom Ushio died saving, stands silent at the funeral, therefore she is marked as a witness.

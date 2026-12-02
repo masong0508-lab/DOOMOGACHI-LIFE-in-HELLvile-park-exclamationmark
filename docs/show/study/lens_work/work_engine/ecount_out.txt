@@ -1,0 +1,230 @@
+series 162 with eps 1-3: 159 comp series: 68
+ep1 conf: Counter({'S': 143, 'Y': 19}) ep2-3 conf: Counter({'S': 284, 'Y': 35, 'T': 1})
+
+## A1 relation_to_ep1 (base: episode 2 and 3 cards)
+code                            eps 2-3 all             ep 2             ep 3     eps 2-3 subs    comps eps 2-3     non-comp 2-3
+same_format_new_case       132 of 320( 41%)  64 of 161( 40%)  68 of 159( 43%) 114 of 284( 40%)  52 of 135( 39%)  80 of 185( 43%)
+continues_serial            93 of 320( 29%)  52 of 161( 32%)  41 of 159( 26%)  88 of 284( 31%)  41 of 135( 30%)  52 of 185( 28%)
+new_cast_member_focus       63 of 320( 20%)  29 of 161( 18%)  34 of 159( 21%)  57 of 284( 20%)  22 of 135( 16%)  41 of 185( 22%)
+expands_world               32 of 320( 10%)  16 of 161( 10%)  16 of 159( 10%)  25 of 284(  9%)  20 of 135( 15%)  12 of 185(  6%)
+
+## A2 relation by series family (exclusive, from series genre tags; base eps 2-3 cards)
+code                        comedy / everyd  comedy+action,       dark+comedy  dark, no comedy      action only
+same_format_new_case        59 of 103( 57%)  41 of 96 ( 43%)  22 of 79 ( 28%)   8 of 32 ( 25%)   2 of 10 ( 20%)
+continues_serial            10 of 103( 10%)  24 of 96 ( 25%)  39 of 79 ( 49%)  13 of 32 ( 41%)   7 of 10 ( 70%)
+new_cast_member_focus       26 of 103( 25%)  22 of 96 ( 23%)   9 of 79 ( 11%)   5 of 32 ( 16%)   1 of 10 ( 10%)
+expands_world                8 of 103(  8%)   9 of 96 (  9%)   9 of 79 ( 11%)   6 of 32 ( 19%)   0 of 10 (  0%)
+
+## A3 relation by series tone (dark = some card threat or worse; funny = half the cards have a comedy engine)
+code                        light and funny   dark and funny  dark, not funny  light, not funn
+same_format_new_case        51 of 99 ( 52%)  76 of 207( 37%)   5 of 14 ( 36%)   0 of 0  (  0%)
+continues_serial            15 of 99 ( 15%)  70 of 207( 34%)   8 of 14 ( 57%)   0 of 0  (  0%)
+new_cast_member_focus       24 of 99 ( 24%)  38 of 207( 18%)   1 of 14 (  7%)   0 of 0  (  0%)
+expands_world                9 of 99 (  9%)  23 of 207( 11%)   0 of 14 (  0%)   0 of 0  (  0%)
+
+A4 series-level (ep2, ep3) relation patterns, base: series with eps 1-3 = 159
+  format both                   47 of 159  comps 17
+  serial both                   32 of 159  comps 15
+  format + new cast/world       30 of 159  comps 14
+  serial + new cast/world       23 of 159  comps 8
+  new cast/world both           21 of 159  comps 10
+  one format, one serial         6 of 159  comps 3
+  comp base: 67
+
+A5 ep1 ending_kind -> series pattern (base: series with eps 1-3)
+  cliffhanger          N= 19  format both:0, serial both:14, one format, one serial:0, serial + new cast/world:4, format + new cast/world:1, new cast/world both:0
+  ominous_hint         N= 13  format both:1, serial both:1, one format, one serial:0, serial + new cast/world:4, format + new cast/world:5, new cast/world both:2
+  vow_or_setting_out   N= 17  format both:2, serial both:6, one format, one serial:2, serial + new cast/world:3, format + new cast/world:1, new cast/world both:3
+  new_normal           N= 34  format both:14, serial both:4, one format, one serial:1, serial + new cast/world:2, format + new cast/world:7, new cast/world both:6
+  gag_button           N= 44  format both:21, serial both:5, one format, one serial:2, serial + new cast/world:4, format + new cast/world:9, new cast/world both:3
+  quiet_image          N= 23  format both:6, serial both:1, one format, one serial:1, serial + new cast/world:5, format + new cast/world:4, new cast/world both:6
+  other                N=  9  format both:3, serial both:1, one format, one serial:0, serial + new cast/world:1, format + new cast/world:3, new cast/world both:1
+
+A6 tone x pattern (series with eps 1-3)
+  light and funny    N= 49 format both:20, serial both:4, format + new cast/world:8, serial + new cast/world:5, new cast/world both:10, one format, one serial:2
+  dark and funny     N=103 format both:25, serial both:25, format + new cast/world:22, serial + new cast/world:17, new cast/world both:11, one format, one serial:3
+  dark, not funny    N=  7 format both:2, serial both:3, format + new cast/world:0, serial + new cast/world:1, new cast/world both:0, one format, one serial:1
+  light, not funny   N=  0 format both:0, serial both:0, format + new cast/world:0, serial + new cast/world:0, new cast/world both:0, one format, one serial:0
+
+## B1 ending_kind by episode (base: cards of that episode)
+code                                   ep 1             ep 2             ep 3        comps ep1        comps ep2        comps ep3
+cliffhanger                 19 of 162( 12%)  14 of 161(  9%)  16 of 159( 10%)  10 of 68 ( 15%)   8 of 68 ( 12%)  11 of 67 ( 16%)
+ominous_hint                14 of 162(  9%)  14 of 161(  9%)  13 of 159(  8%)  11 of 68 ( 16%)  12 of 68 ( 18%)  11 of 67 ( 16%)
+vow_or_setting_out          17 of 162( 10%)  11 of 161(  7%)  11 of 159(  7%)   4 of 68 (  6%)   4 of 68 (  6%)   3 of 67 (  4%)
+new_normal                  34 of 162( 21%)  28 of 161( 17%)  23 of 159( 14%)  16 of 68 ( 24%)   9 of 68 ( 13%)   7 of 67 ( 10%)
+gag_button                  45 of 162( 28%)  49 of 161( 30%)  45 of 159( 28%)  15 of 68 ( 22%)  18 of 68 ( 26%)  15 of 67 ( 22%)
+quiet_image                 24 of 162( 15%)  30 of 161( 19%)  38 of 159( 24%)  10 of 68 ( 15%)  11 of 68 ( 16%)  15 of 67 ( 22%)
+other                        9 of 162(  6%)  15 of 161(  9%)  13 of 159(  8%)   2 of 68 (  3%)   6 of 68 (  9%)   5 of 67 (  7%)
+  hook (cliffhanger+ominous) all: ep1 33 of 162 | ep2 28 of 161 | ep3 29 of 159
+  hook (cliffhanger+ominous) comps: ep1 21 of 68 | ep2 20 of 68 | ep3 22 of 67
+
+## B2 c_part_job by episode
+code                                   ep 1             ep 2             ep 3        comps ep1        comps ep2        comps ep3
+none                        67 of 162( 41%)  66 of 161( 41%)  67 of 159( 42%)  30 of 68 ( 44%)  29 of 68 ( 43%)  29 of 67 ( 43%)
+gag_button                  22 of 162( 14%)  21 of 161( 13%)  27 of 159( 17%)   6 of 68 (  9%)   6 of 68 (  9%)   9 of 67 ( 13%)
+sting_or_reveal              8 of 162(  5%)   6 of 161(  4%)   5 of 159(  3%)   5 of 68 (  7%)   2 of 68 (  3%)   2 of 67 (  3%)
+epilogue                     5 of 162(  3%)   7 of 161(  4%)   4 of 159(  3%)   1 of 68 (  1%)   4 of 68 (  6%)   2 of 67 (  3%)
+preview_only                55 of 162( 34%)  54 of 161( 34%)  51 of 159( 32%)  24 of 68 ( 35%)  24 of 68 ( 35%)  24 of 67 ( 36%)
+other                        5 of 162(  3%)   7 of 161(  4%)   5 of 159(  3%)   2 of 68 (  3%)   3 of 68 (  4%)   1 of 67 (  1%)
+
+B3 paired: series whose ep1 ends on a hook; do eps 2 and 3? (base series with eps 1-3)
+  ep1 hook 32 of 159 ; of these ep2 hook 10 , ep3 hook 13
+  ep1 no hook 127 ; of these ep2 hook 18 , ep3 hook 16
+  same ending_kind ep1=ep2: 55  ep2=ep3: 56  all three: 25
+
+B4 ep1 ending_kind x ep1 dark_level (base ep1 cards)
+  none           N= 34 cliffhange:1 ominous_hi:0 vow_or_set:1 new_normal:7 gag_button:16 quiet_imag:7 other:2
+  hint           N= 32 cliffhange:2 ominous_hi:3 vow_or_set:2 new_normal:9 gag_button:8 quiet_imag:5 other:3
+  threat         N= 59 cliffhange:12 ominous_hi:6 vow_or_set:6 new_normal:14 gag_button:15 quiet_imag:4 other:2
+  death_or_gore  N= 37 cliffhange:4 ominous_hi:5 vow_or_set:8 new_normal:4 gag_button:6 quiet_imag:8 other:2
+
+B5 ep1 ending_kind x ep1 lead_type (base ep1 cards)
+  newcomer                 N= 48 cliffhange:5 ominous_hi:3 vow_or_set:5 new_normal:14 gag_button:12 quiet_imag:9 other:0
+  resident_meets_newcomer  N= 20 cliffhange:3 ominous_hi:0 vow_or_set:1 new_normal:8 gag_button:3 quiet_imag:4 other:1
+  ordinary_to_chosen       N= 40 cliffhange:7 ominous_hi:7 vow_or_set:9 new_normal:9 gag_button:6 quiet_imag:0 other:2
+  expert                   N= 21 cliffhange:2 ominous_hi:2 vow_or_set:0 new_normal:2 gag_button:9 quiet_imag:4 other:2
+  resident                 N= 21 cliffhange:2 ominous_hi:2 vow_or_set:2 new_normal:1 gag_button:8 quiet_imag:4 other:2
+  ensemble                 N= 10 cliffhange:0 ominous_hi:0 vow_or_set:0 new_normal:0 gag_button:7 quiet_imag:2 other:1
+  other                    N=  2 cliffhange:0 ominous_hi:0 vow_or_set:0 new_normal:0 gag_button:0 quiet_imag:1 other:1
+
+B6 next_hook / c-part presence by episode (cards)
+  ep1: c_part present 101 of 162
+  ep2: c_part present 99 of 161
+  ep3: c_part present 96 of 159
+
+## C1 avant_job by episode
+code                                   ep 1             ep 2             ep 3        comps ep1      comps ep2-3
+none                        49 of 162( 30%)  51 of 161( 32%)  52 of 159( 33%)  17 of 68 ( 25%)  37 of 135( 27%)
+world_narration             27 of 162( 17%)  13 of 161(  8%)  11 of 159(  7%)  18 of 68 ( 26%)  16 of 135( 12%)
+everyday_intro              22 of 162( 14%)  16 of 161( 10%)  17 of 159( 11%)   5 of 68 (  7%)  10 of 135(  7%)
+inciting_incident           20 of 162( 12%)   5 of 161(  3%)  12 of 159(  8%)  12 of 68 ( 18%)   6 of 135(  4%)
+mystery_image                7 of 162(  4%)   1 of 161(  1%)   3 of 159(  2%)   4 of 68 (  6%)   2 of 135(  1%)
+flashforward                 4 of 162(  2%)   0 of 161(  0%)   0 of 159(  0%)   2 of 68 (  3%)   0 of 135(  0%)
+gag_sketch                   9 of 162(  6%)  14 of 161(  9%)  20 of 159( 13%)   1 of 68 (  1%)  14 of 135( 10%)
+recap                        0 of 162(  0%)  23 of 161( 14%)  11 of 159(  7%)   0 of 68 (  0%)  17 of 135( 13%)
+continues_cliffhanger        0 of 162(  0%)  17 of 161( 11%)   8 of 159(  5%)   0 of 68 (  0%)  15 of 135( 11%)
+mood_or_scenery              6 of 162(  4%)   3 of 161(  2%)   5 of 159(  3%)   3 of 68 (  4%)   4 of 135(  3%)
+other                        7 of 162(  4%)   8 of 161(  5%)  10 of 159(  6%)   1 of 68 (  1%)   6 of 135(  4%)
+unknown                     11 of 162(  7%)  10 of 161(  6%)  10 of 159(  6%)   5 of 68 (  7%)   8 of 135(  6%)
+
+C2 paired avant length ep1 vs ep2 (subtitle cards, both present): n=87 ep1 longer 56, shorter 24, equal 7; median ep1 100 s, ep2 60 s; ep1 longer by 30 s+ 45
+
+C2 paired avant length ep1 vs ep3 (subtitle cards, both present): n=84 ep1 longer 57, shorter 20, equal 7; median ep1 100.5 s, ep3 62.0 s; ep1 longer by 30 s+ 43
+  ep1 avant length (S, present): n=98 median 100.0; >=120 s 37; >=180 s 17
+     comps: n=41 median 100; >=120 s 17
+  ep2 avant length (S, present): n=102 median 59.5; >=120 s 13; >=180 s 6
+     comps: n=45 median 62; >=120 s 6
+  ep3 avant length (S, present): n=98 median 59.5; >=120 s 13; >=180 s 8
+     comps: n=44 median 56.0; >=120 s 6
+C3 op_position ep1: {'after_avant': 79, 'at_start': 32, 'unknown': 30, 'none': 16, 'at_end': 5}
+C3 op_position ep2: {'at_start': 36, 'after_avant': 94, 'unknown': 25, 'none': 6}
+C3 op_position ep3: {'at_start': 39, 'after_avant': 91, 'unknown': 25, 'none': 4}
+C4 runtime ep1: n=162 median 24.0; >=30 min 0; <=15 min 6
+C4 runtime ep2: n=161 median 24; >=30 min 0; <=15 min 6
+C4 runtime ep3: n=159 median 24; >=30 min 0; <=15 min 6
+C5 op_withheld_or_moved ep1: 25 of 162
+C5 op_withheld_or_moved ep2: 4 of 161
+C5 op_withheld_or_moved ep3: 4 of 159
+C6 ep1 avant_job -> ep2 avant_job (series):
+  none                 N= 48 -> none:38, world_narration:3, continues_cliffhanger:2, gag_sketch:1
+  world_narration      N= 27 -> none:8, world_narration:6, recap:6, everyday_intro:2
+  everyday_intro       N= 22 -> everyday_intro:6, gag_sketch:4, none:3, continues_cliffhanger:3
+  inciting_incident    N= 20 -> recap:10, everyday_intro:4, other:2, inciting_incident:2
+  mystery_image        N=  7 -> continues_cliffhanger:4, world_narration:2, mood_or_scenery:1
+  flashforward         N=  4 -> everyday_intro:1, other:1, continues_cliffhanger:1, recap:1
+  gag_sketch           N=  9 -> gag_sketch:5, none:2, continues_cliffhanger:1, inciting_incident:1
+  mood_or_scenery      N=  6 -> continues_cliffhanger:2, recap:1, gag_sketch:1, mystery_image:1
+  other                N=  7 -> recap:2, everyday_intro:1, continues_cliffhanger:1, other:1
+  unknown              N= 11 -> unknown:8, continues_cliffhanger:2, recap:1
+
+## D1 want_kind by episode
+code                                   ep 1             ep 2             ep 3        comps ep1        comps ep2        comps ep3
+join_or_belong              23 of 162( 14%)  18 of 161( 11%)  27 of 159( 17%)   7 of 68 ( 10%)   8 of 68 ( 12%)   8 of 67 ( 12%)
+get_object_or_place         19 of 162( 12%)  26 of 161( 16%)  25 of 159( 16%)   8 of 68 ( 12%)  10 of 68 ( 15%)   9 of 67 ( 13%)
+protect_or_save             23 of 162( 14%)  31 of 161( 19%)  26 of 159( 16%)  12 of 68 ( 18%)  16 of 68 ( 24%)  15 of 67 ( 22%)
+win_or_prove                24 of 162( 15%)  23 of 161( 14%)  24 of 159( 15%)   8 of 68 ( 12%)  10 of 68 ( 15%)   9 of 67 ( 13%)
+solve_or_find_out           13 of 162(  8%)  14 of 161(  9%)  15 of 159(  9%)   9 of 68 ( 13%)   8 of 68 ( 12%)   9 of 67 ( 13%)
+escape_or_survive            7 of 162(  4%)  12 of 161(  7%)  10 of 159(  6%)   6 of 68 (  9%)   8 of 68 ( 12%)   5 of 67 (  7%)
+keep_things_as_they_are     36 of 162( 22%)  20 of 161( 12%)  15 of 159(  9%)  15 of 68 ( 22%)   7 of 68 ( 10%)   6 of 67 (  9%)
+do_a_job_or_mission         11 of 162(  7%)   9 of 161(  6%)  12 of 159(  8%)   3 of 68 (  4%)   1 of 68 (  1%)   5 of 67 (  7%)
+none_clear                   6 of 162(  4%)   8 of 161(  5%)   5 of 159(  3%)   0 of 68 (  0%)   0 of 68 (  0%)   1 of 67 (  1%)
+
+D2 want repeats? (base series with eps 1-3 = 159 )
+  all: N=159 ep1=ep2 60, ep1=ep3 50, ep2=ep3 59, all three 28, all differ 46
+  comps: N=67 ep1=ep2 25, ep1=ep3 17, ep2=ep3 31, all three 13, all differ 20
+  ep1 join_or_belong           N= 23 kept ep2   5 kept ep3   8; ep2 goes to [('join_or_belong', 5), ('protect_or_save', 5), ('win_or_prove', 4)]
+  ep1 get_object_or_place      N= 18 kept ep2   9 kept ep3   9; ep2 goes to [('get_object_or_place', 9), ('join_or_belong', 3), ('win_or_prove', 3)]
+  ep1 protect_or_save          N= 22 kept ep2  13 kept ep3   8; ep2 goes to [('protect_or_save', 13), ('solve_or_find_out', 3), ('get_object_or_place', 2)]
+  ep1 win_or_prove             N= 24 kept ep2   8 kept ep3   6; ep2 goes to [('win_or_prove', 8), ('get_object_or_place', 6), ('protect_or_save', 3)]
+  ep1 solve_or_find_out        N= 13 kept ep2   3 kept ep3   2; ep2 goes to [('get_object_or_place', 5), ('solve_or_find_out', 3), ('join_or_belong', 2)]
+  ep1 escape_or_survive        N=  7 kept ep2   3 kept ep3   0; ep2 goes to [('escape_or_survive', 3), ('win_or_prove', 1), ('protect_or_save', 1)]
+  ep1 keep_things_as_they_are  N= 36 kept ep2  14 kept ep3  11; ep2 goes to [('keep_things_as_they_are', 14), ('protect_or_save', 6), ('join_or_belong', 4)]
+  ep1 do_a_job_or_mission      N= 10 kept ep2   2 kept ep3   4; ep2 goes to [('keep_things_as_they_are', 2), ('escape_or_survive', 2), ('do_a_job_or_mission', 2)]
+  ep1 none_clear               N=  6 kept ep2   3 kept ep3   2; ep2 goes to [('none_clear', 3), ('get_object_or_place', 1), ('protect_or_save', 1)]
+
+## D3 lead_type by episode
+code                                   ep 1             ep 2             ep 3        comps ep1      comps ep2-3
+newcomer                    48 of 162( 30%)  24 of 161( 15%)  22 of 159( 14%)  23 of 68 ( 34%)  14 of 135( 10%)
+resident_meets_newcomer     20 of 162( 12%)   8 of 161(  5%)   9 of 159(  6%)   4 of 68 (  6%)   7 of 135(  5%)
+ordinary_to_chosen          40 of 162( 25%)  12 of 161(  7%)  10 of 159(  6%)  21 of 68 ( 31%)  12 of 135(  9%)
+expert                      21 of 162( 13%)  11 of 161(  7%)   9 of 159(  6%)   9 of 68 ( 13%)  13 of 135( 10%)
+resident                    21 of 162( 13%)  92 of 161( 57%)  91 of 159( 57%)   8 of 68 ( 12%)  82 of 135( 61%)
+ensemble                    10 of 162(  6%)  10 of 161(  6%)  15 of 159(  9%)   2 of 68 (  3%)   5 of 135(  4%)
+other                        2 of 162(  1%)   4 of 161(  2%)   3 of 159(  2%)   1 of 68 (  1%)   2 of 135(  1%)
+  ep1 newcomer N=46: ep2 [('resident', 26), ('newcomer', 18), ('other', 1)]; ep3 [('resident', 30), ('newcomer', 13), ('resident_meets_newcomer', 2)]
+  ep1 resident_meets_newcomer N=19: ep2 [('resident', 13), ('newcomer', 3), ('resident_meets_newcomer', 2)]; ep3 [('resident', 9), ('newcomer', 5), ('resident_meets_newcomer', 3)]
+  ep1 ordinary_to_chosen N=40: ep2 [('resident', 25), ('ordinary_to_chosen', 11), ('newcomer', 2)]; ep3 [('resident', 25), ('ordinary_to_chosen', 10), ('newcomer', 3)]
+
+## D4 lead_agency by episode
+code                                   ep 1             ep 2             ep 3        comps ep1      comps ep2-3
+acts                        74 of 162( 46%)  83 of 161( 52%)  71 of 159( 45%)  24 of 68 ( 35%)  67 of 135( 50%)
+helps                       13 of 162(  8%)  10 of 161(  6%)  12 of 159(  8%)   6 of 68 (  9%)   9 of 135(  7%)
+watches                     41 of 162( 25%)  33 of 161( 20%)  36 of 159( 23%)  21 of 68 ( 31%)  33 of 135( 24%)
+fails                       18 of 162( 11%)  21 of 161( 13%)  18 of 159( 11%)  11 of 68 ( 16%)  15 of 135( 11%)
+na                          16 of 162( 10%)  14 of 161(  9%)  22 of 159( 14%)   6 of 68 (  9%)  11 of 135(  8%)
+
+## D5 exposition by episode (multi)
+code                                   ep 1             ep 2             ep 3
+newcomer_asks               26 of 162( 16%)  15 of 161(  9%)   6 of 159(  4%)
+withheld                    13 of 162(  8%)   6 of 161(  4%)   5 of 159(  3%)
+mentor_explains             58 of 162( 36%)  58 of 161( 36%)  63 of 159( 40%)
+narrator_or_text            61 of 162( 38%)  29 of 161( 18%)  33 of 159( 21%)
+gag_demonstrates            61 of 162( 38%)  54 of 161( 34%)  43 of 159( 27%)
+discovered_by_lead          21 of 162( 13%)  23 of 161( 14%)  21 of 159( 13%)
+shown_by_breaking           24 of 162( 15%)  27 of 161( 17%)  24 of 159( 15%)
+none_needed                  9 of 162(  6%)  28 of 161( 17%)  25 of 159( 16%)
+
+## D6 ep_shape by episode
+code                                   ep 1             ep 2             ep 3
+single_story               137 of 162( 85%) 118 of 161( 73%) 123 of 159( 77%)
+a_plot_b_plot                3 of 162(  2%)  18 of 161( 11%)  14 of 159(  9%)
+two_or_three_segments       14 of 162(  9%)  19 of 161( 12%)  16 of 159( 10%)
+many_sketches                7 of 162(  4%)   6 of 161(  4%)   6 of 159(  4%)
+other                        1 of 162(  1%)   0 of 161(  0%)   0 of 159(  0%)
+
+## D7 climax_kind by episode
+code                                   ep 1             ep 2             ep 3        comps ep1      comps ep2-3
+fight_or_chase              61 of 162( 38%)  42 of 161( 26%)  46 of 159( 29%)  30 of 68 ( 44%)  34 of 135( 25%)
+choice_or_confession        24 of 162( 15%)  24 of 161( 15%)  24 of 159( 15%)   6 of 68 (  9%)  18 of 135( 13%)
+performance_or_event         7 of 162(  4%)   7 of 161(  4%)  16 of 159( 10%)   1 of 68 (  1%)   6 of 135(  4%)
+reveal_or_twist             32 of 162( 20%)  26 of 161( 16%)  22 of 159( 14%)  17 of 68 ( 25%)  31 of 135( 23%)
+gag_topper                  19 of 162( 12%)  26 of 161( 16%)  25 of 159( 16%)   4 of 68 (  6%)  14 of 135( 10%)
+quiet_gesture                8 of 162(  5%)  13 of 161(  8%)  13 of 159(  8%)   3 of 68 (  4%)  14 of 135( 10%)
+ritual_or_cure               5 of 162(  3%)   8 of 161(  5%)   5 of 159(  3%)   5 of 68 (  7%)   9 of 135(  7%)
+other                        6 of 162(  4%)  15 of 161(  9%)   8 of 159(  5%)   2 of 68 (  3%)   9 of 135(  7%)
+
+## D8 dark_level by episode
+code                                   ep 1             ep 2             ep 3
+none                        34 of 162( 21%)  37 of 161( 23%)  32 of 159( 20%)
+hint                        32 of 162( 20%)  49 of 161( 30%)  58 of 159( 36%)
+threat                      59 of 162( 36%)  57 of 161( 35%)  58 of 159( 36%)
+death_or_gore               37 of 162( 23%)  18 of 161( 11%)  11 of 159(  7%)
+
+## D9 first_wrongness by episode
+code                                   ep 1             ep 2             ep 3
+cold_open                   38 of 162( 23%)  13 of 161(  8%)  11 of 159(  7%)
+first_third                 63 of 162( 39%)  74 of 161( 46%)  73 of 159( 46%)
+middle                      25 of 162( 15%)  33 of 161( 20%)  34 of 159( 21%)
+last_third                   2 of 162(  1%)   2 of 161(  1%)   6 of 159(  4%)
+final_minute                 0 of 162(  0%)   1 of 161(  1%)   2 of 159(  1%)
+none                        34 of 162( 21%)  38 of 161( 24%)  33 of 159( 21%)

@@ -1,0 +1,1427 @@
+g01-01.1	Squid Girl (Shinryaku! Ika M e1 [S*]	Put the premise in a 20-second avant told seriously, then spend the episode showing why it cannot work.
+g01-01.2	Squid Girl (Shinryaku! Ika M e1 [S*]	Make the protagonist's mistake cost her something small and permanent (a wall, a debt) so the world rule is a consequence, not exposition.
+g01-01.3	Squid Girl (Shinryaku! Ika M e1 [S*]	End on a comic reversal of the avant's promise, with a tag that re-introduces the lead and the next titles.
+g01-02.1	Squid Girl (Shinryaku! Ika M e2 [S*]	Give the lead a new want from something she watches another character get (the party), then grant it in a twisted form.
+g01-02.2	Squid Girl (Shinryaku! Ika M e2 [S*]	Play the one real danger scene (rescue) straight, then let pride cut the relief with a denial.
+g01-02.3	Squid Girl (Shinryaku! Ika M e2 [S*]	Reverse the lead's usual role (hunter becomes hunted) in the last segment.
+g01-03.1	Squid Girl (Shinryaku! Ika M e3 [S*]	Stage a standard horror situation, then reveal the monster is the lead.
+g01-03.2	Squid Girl (Shinryaku! Ika M e3 [S*]	Teach a creature's weakness with a prop that is funny to look at.
+g01-03.3	Squid Girl (Shinryaku! Ika M e3 [S*]	Give the lead a want that is met in the wrong way by a third party.
+g01-04.1	Azumanga Daioh e1 [S]	Use a chapter per character, each with a one-line want and a visible trait, so an ensemble is introduced without exposition.
+g01-04.2	Azumanga Daioh e1 [S]	Let a character's outward label be wrong in the first scene and show the inside in the second.
+g01-04.3	Azumanga Daioh e1 [S]	End each chapter on a quiet deadpan beat, not a punchline.
+g01-05.1	Azumanga Daioh e2 [S]	Run a gag as a chain of attempts (cure after cure) and end by passing the problem to someone else.
+g01-05.2	Azumanga Daioh e2 [S]	Contrast one character's slow focus with the noisy room.
+g01-05.3	Azumanga Daioh e2 [S]	Use a chapter break to change the kind of humor (physical to verbal).
+g01-06.1	Azumanga Daioh e3 [S]	Give two adults a friendly rivalry and let each scene move one point of the score.
+g01-06.2	Azumanga Daioh e3 [S]	Reveal a hidden competence in the middle of a hopeless character's day.
+g01-06.3	Azumanga Daioh e3 [S]	Use a caring act (carrying her home) as the last beat of a quarrel.
+g01-07.1	Nichijou - My Ordinary Life e1 [S]	Open with a 2-minute cold open that sets the tone before the song, with its own mini-arc.
+g01-07.2	Nichijou - My Ordinary Life e1 [S]	Build one gag as a slow, over-animated chain, then break it with a mundane ending.
+g01-07.3	Nichijou - My Ordinary Life e1 [S]	Play spectacle with a straight face and cut to a flat reaction line.
+g01-08.1	Nichijou - My Ordinary Life e2 [S]	Close an episode by calling back an image from its first minute.
+g01-08.2	Nichijou - My Ordinary Life e2 [S]	Treat a trivial chase with action-movie language, then deflate it.
+g01-08.3	Nichijou - My Ordinary Life e2 [S]	Use a visual gag as the lab's rule, with a reaction line as the only explanation.
+g01-09.1	Nichijou - My Ordinary Life e3 [S]	Start a segment with a misunderstanding that costs one character an apology the other never heard.
+g01-09.2	Nichijou - My Ordinary Life e3 [S]	Introduce a new character (the cat) through a gadget that gives him a voice.
+g01-09.3	Nichijou - My Ordinary Life e3 [S]	Use a number from an earlier scene (23) as the final loss count.
+g01-10.1	Lucky Star e1 [S]	Use a small question as the spine of a plotless episode and bring a variant of it back at the end.
+g01-10.2	Lucky Star e1 [S]	Chain scenes by topic association so the cut is invisible.
+g01-10.3	Lucky Star e1 [S]	Put a different-format segment (a fake TV show) before the end to reset the audience's attention.
+g01-11.1	Lucky Star e2 [S]	End with a small everyday observation told as a joke that also sets up the next-episode title.
+g01-11.2	Lucky Star e2 [S]	Turn a small phobia into a long daydream.
+g01-11.3	Lucky Star e2 [S]	Use a meta segment to break the pattern of four-person talk.
+g01-12.1	Lucky Star e3 [S]	Use a recurring catchphrase as the bookend of an opening and a preview.
+g01-12.2	Lucky Star e3 [S]	Make trivia scenes a quiz, so a fact is a beat.
+g01-12.3	Lucky Star e3 [S]	Let a sibling relationship appear in a topic rather than in a plot.
+g02-01.1	K-On! e1 [S]	Put the main emotional turn in a wordless performance: stop all dialogue for about 60 seconds and let the cast's faces carry it.
+g02-01.2	K-On! e1 [S]	Run the story clock (a deadline of one week) as a recurring line so the stakes are cheap to repeat.
+g02-01.3	K-On! e1 [S]	Let a comic misunderstanding (a word that means something else) force the protagonist into the story.
+g02-02.1	K-On! e2 [S]	Make an object-quest episode: one thing to get, a price ladder, a failed plan, then an unearned-luck solution that characters still have to react to.
+g02-02.2	K-On! e2 [S]	Use a short sub-minute cold open that adds only mood, then the song, so the story proper starts after the song.
+g02-02.3	K-On! e2 [S]	Let each cast member fail at the job in a different way so a montage is a character beat, not a time skip.
+g02-03.1	K-On! e3 [S]	Turn a school rule into a plot in one line and let the whole cast react at once.
+g02-03.2	K-On! e3 [S]	Use a trade-off ending (what she learned erased what she knew) as the last gag.
+g02-03.3	K-On! e3 [S]	Move the setting at the midpoint (club room to home) to refresh the same cast.
+g02-04.1	Non Non Biyori e1 [S]	Open with a long wordless arrival, then deliver one narration line as the button before the song.
+g02-04.2	Non Non Biyori e1 [S]	Teach the world by pairing every new rule with a one-line gag, in a single walk through the setting.
+g02-04.3	Non Non Biyori e1 [S]	Schedule at least one 100-second no-dialogue sequence in the last act as a breather.
+g02-05.1	Non Non Biyori e2 [S]	Use mistaken identity with an informed audience to hold a ten-minute scene with no new characters.
+g02-05.2	Non Non Biyori e2 [S]	Give the lead's interior voice a different emotional temperature from the image to make a joke every few seconds.
+g02-05.3	Non Non Biyori e2 [S]	End on a phone-call button that keeps the irony open rather than resolving it.
+g02-06.1	Non Non Biyori e3 [S]	Use a three-step spooky beat (noise, reaction, mundane reveal) to keep horror cute.
+g02-06.2	Non Non Biyori e3 [S]	Escalate from a small slight to a full runaway in three short beats, then return home to a gentler button.
+g02-06.3	Non Non Biyori e3 [S]	Put the emotional pivot at the break between Part A and Part B (day to night).
+g02-07.1	Laid-Back Camp (Yuru Camp) e1 [S]	Start with a flash-forward of the finished ensemble, then restart with one lonely character so the audience wants the group.
+g02-07.2	Laid-Back Camp (Yuru Camp) e1 [S]	Teach a procedure (how to light a fire) as soft voice-over on top of silent action instead of a dialogue scene.
+g02-07.3	Laid-Back Camp (Yuru Camp) e1 [S]	Let the ending song play over the last scene so the final scene stays in motion.
+g02-08.1	Laid-Back Camp (Yuru Camp) e2 [S]	Split an episode into the comic group (A) and the quiet solo (B), then reconnect them in the last minutes.
+g02-08.2	Laid-Back Camp (Yuru Camp) e2 [S]	Give the quiet section a payoff image (the pink mountain) after a long silent stretch.
+g02-08.3	Laid-Back Camp (Yuru Camp) e2 [S]	Use a broken-tent pratfall to let a skilled secondary character enter with a reason to help.
+g02-09.1	Laid-Back Camp (Yuru Camp) e3 [S]	Put the surprise visitor reveal at the very end of a long cold open and cut to the song on that button.
+g02-09.2	Laid-Back Camp (Yuru Camp) e3 [S]	Use a food-making scene as an excuse to state the relationship rule (a compromise) halfway.
+g02-09.3	Laid-Back Camp (Yuru Camp) e3 [S]	Close with an after-song epilogue that shows the world (the club) reacting to the main event.
+g02-10.1	Bocchi the Rock! e1 [S]	Use a 3-minute narrated cold open that states the whole premise through montage and a timeskip gag, then start the song.
+g02-10.2	Bocchi the Rock! e1 [S]	Pair every sincere beat with an immediate comic undercut so the episode never settles into sentiment.
+g02-10.3	Bocchi the Rock! e1 [S]	Make the supporting character a fan of the lead's secret persona to create dramatic irony.
+g02-11.1	Bocchi the Rock! e2 [S]	Put a flashback label (several days earlier) right after the song to start the real story at its causal point.
+g02-11.2	Bocchi the Rock! e2 [S]	Turn a work-place task list into a series of fail points for the lead, then reward her with one tiny success.
+g02-11.3	Bocchi the Rock! e2 [S]	Title the episode with the line the lead struggles to say, and pay it off in the last minute.
+g02-12.1	Bocchi the Rock! e3 [S]	Introduce a rival as a threat to the lead's identity, then reveal the rival is weaker than they look.
+g02-12.2	Bocchi the Rock! e3 [S]	Put the reveal at the break between acts (the confession at the midpoint) and flip the lead's role.
+g02-12.3	Bocchi the Rock! e3 [S]	Use a long cold open to set up a new character before the song, so the song is a button on that introduction.
+g04-07.1	Polar Bear Cafe (Shirokuma C e1 [S]	Use one repeatable verbal toy (the pun chain) so each segment ends on a known beat.
+g04-07.2	Polar Bear Cafe (Shirokuma C e1 [S]	Set the protagonist's flaw as the thing that finally solves his problem (laziness gets him a panda job).
+g04-07.3	Polar Bear Cafe (Shirokuma C e1 [S]	 A 53-second wordless stretch can carry a transition between a talky scene and the destination.
+g04-08.1	Polar Bear Cafe (Shirokuma C e2 [S]	Run a morning-after reveal as the final gag: the audience laughs at the cause and then at the effect.
+g04-08.2	Polar Bear Cafe (Shirokuma C e2 [S]	Let a failed brainstorm produce the cast's personalities one pitch at a time.
+g04-09.1	Polar Bear Cafe (Shirokuma C e3 [S]	A quiet group confession at night shows how a gag show can briefly turn sincere without breaking the form.
+g04-09.2	Polar Bear Cafe (Shirokuma C e3 [S]	Plant the 'acting naturally' phrase early and pay it off with the character literally asleep.
+g04-10.1	Daily Lives of High School B e1 [S]	Use a mock-apology card to turn a missing element (the ending song) into a gag.
+g04-10.2	Daily Lives of High School B e1 [S]	Tell the viewer on a card that they need not remember names; it lowers entry cost for a sketch show.
+g04-10.3	Daily Lives of High School B e1 [S]	Give each sketch a location change as the only transition; no connecting plot is required.
+g04-11.1	Daily Lives of High School B e2 [S]	Pay off a joke from the previous episode (the missing ending) as a promised gag in the next.
+g04-11.2	Daily Lives of High School B e2 [S]	Hold the quest roleplay for 3 minutes before the opening so the show's voice is set before the song.
+g04-11.3	Daily Lives of High School B e2 [S]	Use a bonus chapter after the ending to set up the next episode's premise.
+g04-12.1	Daily Lives of High School B e3 [S]	Announce a cliche on a card and refuse it; the refusal is the joke.
+g04-12.2	Daily Lives of High School B e3 [S]	Narrate a tiny problem in the grave voice of a drama so the contrast does the work.
+g04-12.3	Daily Lives of High School B e3 [S]	After the ending song, flip the cast (the girls) for a short skit, then stop.
+g05-04.1	The Disastrous Life of Saiki e1 [Y]	Let the lead state the world rule in a deadpan inner voice while other characters stay in the dark.
+g05-04.2	The Disastrous Life of Saiki e1 [Y]	In a five-minute episode, give a want, a block and a gag in under a minute each and end on the premise.
+g05-05.1	The Disastrous Life of Saiki e2 [Y]	Make the superpowered lead choose not to use his power in a small domestic conflict.
+g05-05.2	The Disastrous Life of Saiki e2 [Y]	Take a tiny family problem and give it the weight of a big event.
+g05-06.1	The Disastrous Life of Saiki e3 [Y]	State your world's rule, then give it one exception in the same short to create a running source of tension.
+g05-06.2	The Disastrous Life of Saiki e3 [Y]	Let a voice-over fall silent on the one thing it cannot see, so a missing narration becomes the gag.
+g05-07.1	Mr. Osomatsu (Osomatsu-san) e1 [Y]	Open a show by faking a different, slicker show, then let it break so the real tone is a relief.
+g05-07.2	Mr. Osomatsu (Osomatsu-san) e1 [Y]	Have the cast discuss the show's format in-universe so the premise needs no exposition scene.
+g05-07.3	Mr. Osomatsu (Osomatsu-san) e1 [Y]	Use a time-skip gag as the 'start of the real series' marker.
+g05-08.1	Mr. Osomatsu (Osomatsu-san) e2 [Y]	Split an ensemble episode into a group story, then a one-by-one round where the same protagonist trait hits each member.
+g05-08.2	Mr. Osomatsu (Osomatsu-san) e2 [Y]	Give each cast member one signature irritation so a 'visit each' chain writes itself.
+g05-09.1	Mr. Osomatsu (Osomatsu-san) e3 [Y]	Build an episode of self-contained sketches that each need only one line of set-up.
+g05-09.2	Mr. Osomatsu (Osomatsu-san) e3 [Y]	Put the lowest-brow sketch last so the episode ends on its loudest laugh.
+g05-10.1	Pop Team Epic e1 [S]	Use a straight in-universe show as a decoy and let the real show interrupt it in the first minute.
+g05-10.2	Pop Team Epic e1 [S]	Repeat a whole block with a changed detail so the viewer notices the change as the joke.
+g05-10.3	Pop Team Epic e1 [S]	Run a Q-and-A loop three times and break it on the fourth.
+g05-11.1	Pop Team Epic e2 [S]	Break the fourth wall by letting the voice actors stop the scene and talk to the producer.
+g05-11.2	Pop Team Epic e2 [S]	Use a rhythmic list (cute versus already seen) as a gag with only a few words.
+g05-11.3	Pop Team Epic e2 [S]	Put a full-length insert song in the middle of a sketch show as a break.
+g05-12.1	Pop Team Epic e3 [S]	Run one sketch as a fake documentary: a deadpan narrator reports a disaster as progress.
+g05-12.2	Pop Team Epic e3 [S]	Escalate a small desire (a better partner) in three steps to a world-ending result.
+g05-12.3	Pop Team Epic e3 [S]	Answer an audience complaint inside the show by making the next sketch exactly what was complained about.
+g06-01.1	Excel Saga e1 [Y]	Make the mission-of-the-week a plain order, then let the hero's own flaws and hunger knock it sideways so every scene earns a gag.
+g06-01.2	Excel Saga e1 [Y]	A second attempt after a failure is a cheap way to give the middle of a short episode a restart point.
+g06-02.1	Excel Saga e2 [Y]	Dress each episode in one named genre so the audience learns the grammar for free, then break it with a single absurd element.
+g06-02.2	Excel Saga e2 [Y]	Let a hostile force look adorable so the threat and the gag are the same image.
+g06-02.3	Excel Saga e2 [Y]	End the episode with a status change (prisoner, new member) that hands the next episode its premise.
+g06-03.1	Excel Saga e3 [Y]	Open the next episode on the exact situation the last one ended with, then change the genre dress.
+g06-03.2	Excel Saga e3 [Y]	Give a brutal villain one ridiculous soft spot so the threat becomes a joke you can use later.
+g07-01.1	KonoSuba: God's Blessing on  e1 [S]	Put a complete death or setup mini-story before the OP and end the avant on the reveal line.
+g07-01.2	KonoSuba: God's Blessing on  e1 [S]	Teach the rules through a sales pitch the hero keeps interrupting with what the audience is asking.
+g07-01.3	KonoSuba: God's Blessing on  e1 [S]	Give the cheat-tool choice a comic cost so the premise is reversed at once.
+g07-02.1	KonoSuba: God's Blessing on  e2 [S]	Give each new party member one big gift and one fatal cost in their first scene, then stage the gift as a long build and a short collapse.
+g07-02.2	KonoSuba: God's Blessing on  e2 [S]	Use the hero's public image as a trap (he cannot leave her without looking like a villain).
+g07-02.3	KonoSuba: God's Blessing on  e2 [S]	End on a new person starting an odd sentence, so the next episode opens on that sentence.
+g07-03.1	KonoSuba: God's Blessing on  e3 [S]	Introduce a skill system by letting a secondary character demonstrate it, and make the hero's first use go wrong.
+g07-03.2	KonoSuba: God's Blessing on  e3 [S]	Use an alarm to cut the second half into one big group set piece where each flaw is a tool.
+g07-03.3	KonoSuba: God's Blessing on  e3 [S]	Announce the world's danger with a solemn voice and reveal it as something silly.
+g07-04.1	Grand Blue Dreaming e1 [Y]	Open with the hero's 'normal' hope walking into an absurd room, then escalate each location (shop, campus, club) by the same embarrassment.
+g07-04.2	Grand Blue Dreaming e1 [Y]	Let the straight man try to find a serious adult three times and fail each time.
+g07-04.3	Grand Blue Dreaming e1 [Y]	End the episode on a trick that pulls a second character into the trap.
+g07-05.1	Grand Blue Dreaming e2 [Y]	Run one gag as a series of inspections where each visit raises the stakes.
+g07-05.2	Grand Blue Dreaming e2 [Y]	Let a sincere quiet scene close a loud episode so the show has a heart.
+g07-05.3	Grand Blue Dreaming e2 [Y]	Plan the real-sport reveal for the end so the farce does not have to carry it.
+g07-06.1	Grand Blue Dreaming e3 [Y]	Place a sincere high point early in the episode and then deflate it with a morning-after gag.
+g07-06.2	Grand Blue Dreaming e3 [Y]	Give the heroes a scheme whose success would cost them; let the fix backfire with a condition.
+g07-06.3	Grand Blue Dreaming e3 [Y]	Introduce a new strong character by having her wake up in the hero's bed with a gag, then use her to break the plot.
+g07-07.1	Asobi Asobase e1 [S]	Cut the half hour into three or four short titled vignettes with eyecatch cards so each has its own setup, escalation and tag.
+g07-07.2	Asobi Asobase e1 [S]	Close the episode after the ending song with a short deadpan coda.
+g07-07.3	Asobi Asobase e1 [S]	Build every vignette around a rules-heavy game that is explained in one line.
+g07-08.1	Asobi Asobase e2 [S]	Put one sincere two-person beat in the middle of a farce so the show has stakes between gags.
+g07-08.2	Asobi Asobase e2 [S]	Resolve a rule argument with a staged mock trial that has its own script.
+g07-08.3	Asobi Asobase e2 [S]	Close on a rule-based coda that is purely informational.
+g07-09.1	Asobi Asobase e3 [S]	Give an adult a comic want of their own in the middle part and let the kids exploit it.
+g07-09.2	Asobi Asobase e3 [S]	Use drawing-style swings, not music, to hit the gross-out beats.
+g07-09.3	Asobi Asobase e3 [S]	Use a closing informational card to reset the tone after the ending song.
+g07-10.1	Aggretsuko e1 [S]	Keep the hero polite for almost the whole runtime, then break the mask in one short, loud release scene as the last act.
+g07-10.2	Aggretsuko e1 [S]	Use a time-jump title card after a cheerful intro to turn the tone.
+g07-10.3	Aggretsuko e1 [S]	Reuse a fake ad bumper as a recurring structural beat.
+g07-11.1	Aggretsuko e2 [S]	Turn one compliment into a trap by repeating it from a friend and then from a boss.
+g07-11.2	Aggretsuko e2 [S]	Use a short fantasy sequence in game form to show the rage the hero hides.
+g07-11.3	Aggretsuko e2 [S]	End on a loud vow that sets up the next episode's obstacle.
+g07-12.1	Aggretsuko e3 [S]	Open with a short faux-documentary interview that states the theme and the hero's secret.
+g07-12.2	Aggretsuko e3 [S]	Let a triumph in the middle turn into a loss with a reveal.
+g07-12.3	Aggretsuko e3 [S]	Hit the end with a mean nickname that closes the escape route.
+g08-01.1	Cromartie High School e1 [S]	Open each episode with a mock-notice card that sets the register in under 20 s before the song.
+g08-01.2	Cromartie High School e1 [S]	Let a calm voice-over narrate over wilder pictures, so the gap between the voice and the image is the joke.
+g08-01.3	Cromartie High School e1 [S]	Escalate a parade of one-gag characters and end on the weirdest one that only the leads notice.
+g08-02.1	Cromartie High School e2 [S]	Build a whole episode on one gag with a new proof each time, so the repetition is the escalation.
+g08-02.2	Cromartie High School e2 [S]	Withhold the payoff word and cut on it, then make the 'to be continued' a joke.
+g08-02.3	Cromartie High School e2 [S]	Keep one character who sees the absurdity and keeps failing to get a second witness.
+g08-03.1	Cromartie High School e3 [S]	Build a whole short episode around one tiny, relatable stake (a song title) and commit to it fully.
+g08-03.2	Cromartie High School e3 [S]	Let a long run of music with no dialogue be the joke, not a gap to fill.
+g08-03.3	Cromartie High School e3 [S]	Use a pride trap: the lead blocks his own simple fix with one bluff.
+g08-04.1	Hozuki's Coolheadedness (Hoz e1 [Y*]	Make a place of horror feel like an office and let a calm manager's voice carry the dark.
+g08-04.2	Hozuki's Coolheadedness (Hoz e1 [Y*]	Open on a legend or archetype and flatten him with ordinary procedure.
+g08-04.3	Hozuki's Coolheadedness (Hoz e1 [Y*]	Use a two-part split: a problem-of-the-day half, then a quieter personality half.
+g08-05.1	Hozuki's Coolheadedness (Hoz e2 [Y*]	A sinister visitor with a plan is deflated by a clerical misunderstanding that is paid off in the last beat.
+g08-05.2	Hozuki's Coolheadedness (Hoz e2 [Y*]	Start a half with a trivial chat, then hit it with a sudden monster, same flat voice.
+g08-05.3	Hozuki's Coolheadedness (Hoz e2 [Y*]	Show the world's rules through a tour with an outsider whose reactions are the jokes.
+g08-06.1	Hozuki's Coolheadedness (Hoz e3 [Y*]	Introduce a rival, then pay off the grudge as a small, petty origin story told by a third person.
+g08-06.2	Hozuki's Coolheadedness (Hoz e3 [Y*]	Use an unsettled bet as the engine of an eternal feud.
+g08-06.3	Hozuki's Coolheadedness (Hoz e3 [Y*]	Let the boss narrate the flashback in the same flat voice.
+g08-07.1	The Devil Is a Part-Timer! e1 [S*]	Open with an epic prologue and cut hard to the mundane, so the genre mismatch is the premise.
+g08-07.2	The Devil Is a Part-Timer! e1 [S*]	Deliver a world rule in one calm briefing scene by a character who has just learned it.
+g08-07.3	The Devil Is a Part-Timer! e1 [S*]	Place the new threat in the last frame of episode one as a hook.
+g08-08.1	The Devil Is a Part-Timer! e2 [S*]	Pay off a cliffhanger by showing the 'threat' doing something humiliatingly small.
+g08-08.2	The Devil Is a Part-Timer! e2 [S*]	Force enemies together with a third-party attack so the emotional change is physical (shared flat).
+g08-08.3	The Devil Is a Part-Timer! e2 [S*]	Let the hero's goal collide with ordinary life instead of a fight.
+g08-09.1	The Devil Is a Part-Timer! e3 [S*]	Use a light plot (a date) as a shell for a darker thread that arrives as rumour.
+g08-09.2	The Devil Is a Part-Timer! e3 [S*]	Short pre-song scene (about 40 s) then the opening, so the song marks a gear change.
+g08-09.3	The Devil Is a Part-Timer! e3 [S*]	Put the open talk between the leads in the last third, then a quiet closing line.
+g08-10.1	Kaguya-sama: Love Is War e1 [S]	State the whole premise in a 55 s narrated cold open, then spend the rest of the episode on tiny stakes.
+g08-10.2	Kaguya-sama: Love Is War e1 [S]	Give each mini-chapter a big text card and a fixed 'result' card so the loop of rule and outcome is readable.
+g08-10.3	Kaguya-sama: Love Is War e1 [S]	Let an epic narrator describe a trivial act and let the image play it straight.
+g08-11.1	Kaguya-sama: Love Is War e2 [S]	Reuse a fixed cold-open format each episode so new viewers get the rule in 55 s.
+g08-11.2	Kaguya-sama: Love Is War e2 [S]	Give each chapter a tiny, concrete goal (a number, a swim) and let the 'war' framework add scale.
+g08-11.3	Kaguya-sama: Love Is War e2 [S]	Use a bad-advice confidant as the engine that makes a plan worse.
+g08-12.1	Kaguya-sama: Love Is War e3 [S]	Change the avant length to fit the episode's mood; a quiet episode gets a shorter, thematic opener.
+g08-12.2	Kaguya-sama: Love Is War e3 [S]	Put the tonal shift at a chapter break and slow the speech rate (fewer lines per minute) to mark it.
+g08-12.3	Kaguya-sama: Love Is War e3 [S]	State a game's rules in two lines, then let the reveal come from the questions, not from narration.
+g09-01.1	Puella Magi Madoka Magica e1 [S*]	Open with a dream avant that is a promise, not a plot: a few striking images with the stakes spoken once, then cut to a bright day so the audience carries the dread.
+g09-01.2	Puella Magi Madoka Magica e1 [S*]	Introduce the odd character by having her act as if she already knows the world (walks the corridor without directions), which tells the viewer there is a hidden rule without an explanation.
+g09-01.3	Puella Magi Madoka Magica e1 [S*]	Flip the art style at the entry to the monster space so the shift from cute to horror is visible without any dialogue.
+g09-02.1	Puella Magi Madoka Magica e2 [S*]	Put the rules lesson in a social setting (tea, cake, jokes) and let the character's actions teach the next rule in the fight.
+g09-02.2	Puella Magi Madoka Magica e2 [S*]	Keep one running comic thread (Sayaka's bat, a pretend wish asked of Mom) inside the grim lesson so every few minutes the mood resets.
+g09-02.3	Puella Magi Madoka Magica e2 [S*]	End on a small spoken wish of the hero, not on a monster, so the hook is an inner choice.
+g09-03.1	Puella Magi Madoka Magica e3 [S*]	Give the character the happiest scene right before the event that destroys her, so the audience's relief becomes the hit.
+g09-03.2	Puella Magi Madoka Magica e3 [S*]	Kill the safe mentor in the third episode and use the mood of the music-less ending to carry the loss.
+g09-03.3	Puella Magi Madoka Magica e3 [S*]	Plan the death as an overconfident finishing move with a stated reason, so it feels earned, not random.
+g09-04.1	School-Live! (Gakkou Gurashi e1 [S*]	Play the pilot as the false genre (cozy school comedy) and put the real genre in details a second viewing reads.
+g09-04.2	School-Live! (Gakkou Gurashi e1 [S*]	Use a chase as a free tour of the setting while the characters are only trying to catch a dog.
+g09-04.3	School-Live! (Gakkou Gurashi e1 [S*]	Place the 'wrong' detail in the last beat, so the viewer leaves with a question, not a twist.
+g09-05.1	School-Live! (Gakkou Gurashi e2 [S*]	Hide a supply mission inside a party game (the courage test) so the audience enjoys it before the danger is revealed.
+g09-05.2	School-Live! (Gakkou Gurashi e2 [S*]	Teach survival rules as shopping chores.
+g09-05.3	School-Live! (Gakkou Gurashi e2 [S*]	Keep a sentence of the friend's future plan for the end so the quiet scene is the emotional close.
+g09-06.1	School-Live! (Gakkou Gurashi e3 [S*]	Spend an early episode on the past to explain the world, with the avant as a promise ('last words').
+g09-06.2	School-Live! (Gakkou Gurashi e3 [S*]	Run the comic name gag again at the saddest moment, so it changes meaning.
+g09-06.3	School-Live! (Gakkou Gurashi e3 [S*]	Show the break from normal life as a rush of physical chores (doors, furniture) instead of dialogue.
+g09-07.1	Higurashi: When They Cry (20 e1 [S*]	Spend the first two thirds of the pilot on friendship comedy so the late turn reads as a betrayal of the format.
+g09-07.2	Higurashi: When They Cry (20 e1 [S*]	Introduce a dark rule as a throwaway aside of a friend and let the cut to a quiet image do the work.
+g09-07.3	Higurashi: When They Cry (20 e1 [S*]	End on an object the audience has already laughed at (the doll), which now carries dread.
+g09-08.1	Higurashi: When They Cry (20 e2 [S*]	Put the lore in a casual chat at a festival so the exposition is also texture.
+g09-08.2	Higurashi: When They Cry (20 e2 [S*]	Turn the hero into the keeper of a secret so every later joke carries a second meaning.
+g09-08.3	Higurashi: When They Cry (20 e2 [S*]	Use a detective's visit as the hinge that splits the episode into two moods.
+g09-09.1	Higurashi: When They Cry (20 e3 [S*]	Re-run a kind scene in a threatening light to make the audience share the hero's paranoia.
+g09-09.2	Higurashi: When They Cry (20 e3 [S*]	Use a phone call as a recurring device that drips a new fact at the end of each act.
+g09-09.3	Higurashi: When They Cry (20 e3 [S*]	Close on a narrator's soft line that repeats the theme rather than a cliffhanger shot.
+g09-10.1	Made in Abyss e1 [S*]	Give the cold open a full mini-story (want, risk, find) and place the title only after the discovery.
+g09-10.2	Made in Abyss e1 [S*]	Teach the rank system with objects (coloured whistles) and a scolding, not a monologue.
+g09-10.3	Made in Abyss e1 [S*]	Close the pilot on a wide establishing shot with a few lines of narration that restate the dare.
+g09-11.1	Made in Abyss e2 [S*]	Use the school lesson to deliver the rules, with a newcomer asking the questions.
+g09-11.2	Made in Abyss e2 [S*]	Put the emotional secret after the festival, so a public scene becomes a private one.
+g09-11.3	Made in Abyss e2 [S*]	End the episode with a note from the missing parent to move the whole group toward the first big act.
+g09-12.1	Made in Abyss e3 [S*]	Spend the cold open on the cost (the fight and tears), so the later adventure carries weight.
+g09-12.2	Made in Abyss e3 [S*]	Use a single numbered ladder (layers) as the world map before the first step.
+g09-12.3	Made in Abyss e3 [S*]	Let the antagonist friend become the helper in the last scene, so the goodbye is also a reconciliation.
+g10-01.1	Zombie Land Saga e1 [S*]	Hold a long wordless stretch after a short first line of narration so the dark fact (a death) is felt before the show starts joking.
+g10-01.2	Zombie Land Saga e1 [S*]	Introduce a cast of six with caption cards that parody a TV introduction, so the ensemble is taught without a scene of talk.
+g10-01.3	Zombie Land Saga e1 [S*]	Make a music cue the trigger for the group wake-up so the audio is a plot event, not a background.
+g10-02.1	Zombie Land Saga e2 [S*]	Open each episode with a recap that is itself a joke (caption cards), so the 'last time' is part of the show's style.
+g10-02.2	Zombie Land Saga e2 [S*]	Use one 'five-scene highlight reel' montage to cover training in seconds and keep the pace.
+g10-02.3	Zombie Land Saga e2 [S*]	Give one team member a past skill (biker boss) that becomes the episode's action.
+g10-03.1	Zombie Land Saga e3 [S*]	Put a hard deadline in the first scene ('the show is tomorrow') so every later scene is a step to it.
+g10-03.2	Zombie Land Saga e3 [S*]	Resolve a naming scene with a pun the audience can enjoy, and let a quiet character make the decisive suggestion.
+g10-03.3	Zombie Land Saga e3 [S*]	Let the insert song play long and sincere, then undercut with a short failure afterwards.
+g10-04.1	Dorohedoro e1 [S*]	Open on the hook image (a head in a mouth) and put the title after it, so the avant earns the opening song.
+g10-04.2	Dorohedoro e1 [S*]	Show a rule by reversing a spell on a loved person, so the world logic and the stakes arrive in one beat.
+g10-04.3	Dorohedoro e1 [S*]	Close with a mock-educational end card that gives a lesson and keeps a running gag.
+g10-05.1	Dorohedoro e2 [S*]	Alternate a villains' meeting with the heroes' day so each half carries its own mini-story.
+g10-05.2	Dorohedoro e2 [S*]	Give a dark sketch (the bag) the middle slot as a short story told through an everyday job.
+g10-05.3	Dorohedoro e2 [S*]	Let a cure fail in a visual joke (shedding skin) instead of a plot reversal.
+g10-06.1	Dorohedoro e3 [S*]	Make the episode a yearly event with a simple prize rule so a whole episode of action has an easy frame.
+g10-06.2	Dorohedoro e3 [S*]	Use a mid-episode defeat and a secret reveal as the same beat.
+g10-06.3	Dorohedoro e3 [S*]	End on a camera-visible mystery (a shadow on a recording) as a clean hook.
+g10-10.1	Dandadan e1 [Y*]	Make each lead hold a belief and send them to prove it, so the 'two genres' arrive as a double fulfilment.
+g10-10.2	Dandadan e1 [Y*]	Use a dropped object as the portal between two plotlines.
+g10-10.3	Dandadan e1 [Y*]	End on a name coincidence so the final line is a romantic comic beat after action.
+g10-11.1	Dandadan e2 [Y*]	Turn the setting's own boundary (a gate) into the solution.
+g10-11.2	Dandadan e2 [Y*]	Pay off an early rule (her power holds the curse) with a reversal at the end.
+g10-11.3	Dandadan e2 [Y*]	Finish on a worse state than the win so the cliffhanger comes from the cost of the win.
+g10-12.1	Dandadan e3 [Y*]	Use a mid-series episode as a calm briefing plus training, ending with a march to the next fight.
+g10-12.2	Dandadan e3 [Y*]	Let a mentor state the rule, then watch the protagonist refuse to obey it.
+g10-12.3	Dandadan e3 [Y*]	Close on the walk to the arena, not on the fight.
+g11-01.1	Mob Psycho 100 e1 [S*]	Open on the fraud's comedy before the real power appears, and bring the true lead in with a single caption beat.
+g11-01.2	Mob Psycho 100 e1 [S*]	Put the real climax off-screen in a silent stretch and cut back to a mundane meal.
+g11-01.3	Mob Psycho 100 e1 [S*]	Use a visible counter (percent, price, meter) as a clock that crosses episodes.
+g11-02.1	Mob Psycho 100 e2 [S*]	End a comic episode on a decision the lead makes for a private reason, shown by a short flashback.
+g11-02.2	Mob Psycho 100 e2 [S*]	Use a ghost's single sincere question as the hinge of the theme.
+g11-02.3	Mob Psycho 100 e2 [S*]	Let two adults fight over the lead on the phone while he stands between them.
+g11-03.1	Mob Psycho 100 e3 [S*]	Show a creeping meter on screen during a quiet scene so the outburst feels earned.
+g11-03.2	Mob Psycho 100 e3 [S*]	Let a neutral narrator explain the lead's inner rule only at the climax.
+g11-03.3	Mob Psycho 100 e3 [S*]	Reset the meter to zero at the close to give a fresh slate each episode.
+g11-04.1	Soul Eater e1 [S*]	Start with a recurring narrated rule recitation, so the premise never needs to be re-explained.
+g11-04.2	Soul Eater e1 [S*]	State the quest rule on a phone call with comic interference and attach a penalty clause for later.
+g11-04.3	Soul Eater e1 [S*]	End the episode with the quest reset to zero so the next one starts fresh.
+g11-05.1	Soul Eater e2 [S*]	Recite a rule three times for comedy and then play it straight in the climax.
+g11-05.2	Soul Eater e2 [S*]	Make the hero's flaw the thing the plot must break, not an add-on.
+g11-05.3	Soul Eater e2 [S*]	Spare the enemy for a reason that costs the hero the reward.
+g11-06.1	Soul Eater e3 [S*]	Make the funny flaw also the engine of the climax.
+g11-06.2	Soul Eater e3 [S*]	Put the title card after a first scene so the premise is already moving.
+g11-06.3	Soul Eater e3 [S*]	End each episode with the reward lost, so the loop resets.
+g11-07.1	Wonder Egg Priority e1 [S*]	Open on a stranger's offer at a machine, then title card, and skip the OP song for a premiere.
+g11-07.2	Wonder Egg Priority e1 [S*]	Deliver rules during a chase, in short breathless lines.
+g11-07.3	Wonder Egg Priority e1 [S*]	Let a cheerful mascot sing a refusal as a running gag.
+g11-08.1	Wonder Egg Priority e2 [S*]	Start with a calm two-hander, then play the OP, so the monster scene feels earned.
+g11-08.2	Wonder Egg Priority e2 [S*]	Make the trauma monster speak in the abuser's own cadence.
+g11-08.3	Wonder Egg Priority e2 [S*]	Close on a quiet imagined friendship, not the fight.
+g11-09.1	Wonder Egg Priority e3 [S*]	Introduce a new foil as a funny nuisance and turn her into the emotional core.
+g11-09.2	Wonder Egg Priority e3 [S*]	Cut to the ED right after the cliff, with no recovery shot.
+g11-09.3	Wonder Egg Priority e3 [S*]	Use a repeated gag (the forgotten wallet) as the secret.
+g11-10.1	Paranoia Agent e1 [S*]	Open with a montage of unrelated voices all evading blame, to state the theme before the story.
+g11-10.2	Paranoia Agent e1 [S*]	Let news, forums and gossip carry the spread of a legend.
+g11-10.3	Paranoia Agent e1 [S*]	Use the eyecatch gap to cut from the victim story to the media reaction.
+g11-11.1	Paranoia Agent e2 [S*]	Narrate the lead's boasts early and then let every boast be undone.
+g11-11.2	Paranoia Agent e2 [S*]	Show the harm as a wish granted, so guilt becomes the story.
+g11-11.3	Paranoia Agent e2 [S*]	Use the final minutes for a hallucinated crowd to externalise panic.
+g11-12.1	Paranoia Agent e3 [S*]	Dramatise an internal conflict through recorded messages the character leaves for herself.
+g11-12.2	Paranoia Agent e3 [S*]	Cut warm domestic scenes against raw arguments so calm carries dread.
+g11-12.3	Paranoia Agent e3 [S*]	End on a news report that offers a false resolution.
+g12-01.1	Toilet-Bound Hanako-kun e1 [Y*]	Let the cause of the dark turn be the heroine's funny want (a careless wish), so the horror feels earned.
+g12-01.2	Toilet-Bound Hanako-kun e1 [Y*]	Teach each supernatural rule as one broken rule with a visible cost.
+g12-01.3	Toilet-Bound Hanako-kun e1 [Y*]	End the pilot on a changed relationship (a shared bond) rather than on a fight.
+g12-02.1	Toilet-Bound Hanako-kun e2 [Y*]	Reveal a monster as many small cute things, then show a cute lead as deadly in the next scene.
+g12-02.2	Toilet-Bound Hanako-kun e2 [Y*]	Solve a supernatural problem with the world's own rule (change the rumour).
+g12-02.3	Toilet-Bound Hanako-kun e2 [Y*]	End on a friendly line that means something dark, and let the heroine notice only at the last beat.
+g12-03.1	Toilet-Bound Hanako-kun e3 [Y*]	Make the pilot's friend the first victim of the horror the friend herself described.
+g12-03.2	Toilet-Bound Hanako-kun e3 [Y*]	Turn a horror location into a game with a clock and visible rules so the scenes can run on rhythm.
+g12-03.3	Toilet-Bound Hanako-kun e3 [Y*]	End a part on a logic question the audience can solve.
+g12-04.1	Kemono Friends e1 [S*]	Let a guide character name the world while walking so exposition never stops the action.
+g12-04.2	Kemono Friends e1 [S*]	Have an authority character state the single rule just before the plot tests it.
+g12-04.3	Kemono Friends e1 [S*]	Finish the story on a quiet comic reveal (the robot speaks) and keep the real hook for after the ending song.
+g12-05.1	Kemono Friends e2 [S*]	Open the episode on last week's last gag, cut a lecture short by a joke, and put the real rule in the next scene when it is needed.
+g12-05.2	Kemono Friends e2 [S*]	Make the heroine's strength a plan she speaks aloud step by step, so the audience sees the problem solved.
+g12-05.3	Kemono Friends e2 [S*]	Run a walking tour of one-line encounters, then land on a single physical obstacle that gives the episode a goal.
+g12-06.1	Kemono Friends e3 [S*]	Give each guest character one loneliness, and let the heroine solve it with a visible action (the grass sign).
+g12-06.2	Kemono Friends e3 [S*]	Pay off a gag in sound: a song that was bad at the start is sung well at the end.
+g12-06.3	Kemono Friends e3 [S*]	Spend the two ends of the episode on the main thread (bus) and the middle on a self-contained guest story.
+g12-07.1	Girls' Last Tour e1 [S*]	Open on a long wordless stretch so that a later line of dialogue lands harder.
+g12-07.2	Girls' Last Tour e1 [S*]	Use a segment title card after silence to reset the tone.
+g12-07.3	Girls' Last Tour e1 [S*]	Let a theme (war) be defined by two ignorant characters, then act it out as a food quarrel.
+g12-08.1	Girls' Last Tour e2 [S*]	Start with a dark joke, bring it back once more in a safe place, and let a real wonder replace it.
+g12-08.2	Girls' Last Tour e2 [S*]	Let a fight heal by an object (a funny drawing), not by an apology scene.
+g12-08.3	Girls' Last Tour e2 [S*]	Chain naive questions (sky, ocean, fish) so that each answer opens the next discovery.
+g12-09.1	Girls' Last Tour e3 [S*]	Build a joke on a callback to last episode and let it open the sincere beat.
+g12-09.2	Girls' Last Tour e3 [S*]	Bring in a guest with an object that matters to him and test it with a prank.
+g12-09.3	Girls' Last Tour e3 [S*]	Give the guest the last image after the ending song.
+g12-10.1	Shadows House e1 [Y*]	Show a world rule through one character's body (soot as emotion) so it needs no lecture.
+g12-10.2	Shadows House e1 [Y*]	Make the bond scene a small object (bread) and put the naming as the climax.
+g12-10.3	Shadows House e1 [Y*]	Hold the single dark note for the very last shot.
+g12-11.1	Shadows House e2 [Y*]	Show the villain trait by mimicry (a servant who copies her master's face) instead of dialogue.
+g12-11.2	Shadows House e2 [Y*]	Make a quarrel and its repair one object scene (the stuffed doll).
+g12-11.3	Shadows House e2 [Y*]	End with a journal list of small worries that becomes a big question.
+g12-12.1	Shadows House e3 [Y*]	Turn the cosy chore (cleaning) into the defence against the monster so the world rule and the threat are one thing.
+g12-12.2	Shadows House e3 [Y*]	Use a simple instinctive act (a vase of water) as the solution, not a power.
+g12-12.3	Shadows House e3 [Y*]	Close on a secret the heroine and her mistress must keep.
+g13-01.1	Natsume's Book of Friends e1 [S*]	Hold the song until the audience has met the lead's loneliness (here: the song first, then a school scene that shows him isolated) and make the first spirit the premise's demonstration.
+g13-01.2	Natsume's Book of Friends e1 [S*]	Teach the magic rule inside a flashback of the previous owner, so the villain-turned-friend memory doubles as exposition and emotional payoff.
+g13-01.3	Natsume's Book of Friends e1 [S*]	Finish with a small food gag after an emotional high, then use the short preview as a second hook in the first 10 s after the song.
+g13-02.1	Natsume's Book of Friends e2 [S*]	Give the quest a physical obstacle that is also a joke (glued pages), so exposition becomes slapstick.
+g13-02.2	Natsume's Book of Friends e2 [S*]	Put the villain's backstory in a flashback played by the lead as he returns the object, so the emotional peak is a memory, not a fight.
+g13-02.3	Natsume's Book of Friends e2 [S*]	Mirror two lonely characters (god and old woman) who cannot meet until the last minute.
+g13-03.1	Natsume's Book of Friends e3 [S*]	Misdirect the audience about who the villain is using a rumour, then reveal an ordinary anxious person.
+g13-03.2	Natsume's Book of Friends e3 [S*]	Let the lead choose not to fight when the cat suggests it, so the cat functions as a comic devil on the shoulder.
+g13-03.3	Natsume's Book of Friends e3 [S*]	Plant a possible friendship by showing two outsiders next to each other in a closing quiet beat.
+g13-04.1	Mushishi e1 [S*]	Open with a 20 s narrator that states the world rule before the title, so the first scene can start in the middle of a mystery.
+g13-04.2	Mushishi e1 [S*]	Teach the central rule with a hand gesture the audience can copy at home.
+g13-04.3	Mushishi e1 [S*]	Make the creature of the week a person's relative, so the monster story is a family story.
+g13-05.1	Mushishi e2 [S*]	Let a sick child describe the supernatural world in her own words before any expert explains it.
+g13-05.2	Mushishi e2 [S*]	Make the cure a physical, visual ritual (a glass eye, moonlight) that stays on screen.
+g13-05.3	Mushishi e2 [S*]	Close on a question about the helper's own past, so the helper is a story too.
+g13-06.1	Mushishi e3 [S*]	Use a first easy case to teach the rule before the hard case, and let both share a single image.
+g13-06.2	Mushishi e3 [S*]	Make the cure a thing the dead parent did, so the solution is a memory.
+g13-06.3	Mushishi e3 [S*]	Remove the sound in the climax to show the idea.
+g13-07.1	xxxHolic e1 [S*]	Open with a thematic narration over a quiet image, then drop into a manic chase.
+g13-07.2	xxxHolic e1 [S*]	Let the exposition be a performance the lead reacts to, so he asks the audience's questions.
+g13-07.3	xxxHolic e1 [S*]	Use a repeated shouted line as both a gag and a rhythm marker.
+g13-08.1	xxxHolic e2 [S*]	Make the problem of the week a symptom the audience can see (a stuck finger, a dirty ring) that matches a character flaw.
+g13-08.2	xxxHolic e2 [S*]	Let the guide refuse to explain, so the lead must find out and the audience is ahead.
+g13-08.3	xxxHolic e2 [S*]	Use a school B-story to introduce rivals in the same episode.
+g13-09.1	xxxHolic e3 [S*]	Pair the lead with the rival he dislikes by Yuuko's decree, then pay it off as the reason he survives.
+g13-09.2	xxxHolic e3 [S*]	Run a comic remote voice over a horror set piece.
+g13-09.3	xxxHolic e3 [S*]	Explain the rule after the set piece in a debrief, so the audience feels it first.
+g13-10.1	Mononoke e1 [S*]	Run a long pre-song section so that the setting and the problem are in place before the credits.
+g13-10.2	Mononoke e1 [S*]	Introduce the supernatural rule as a procedure the hero cannot skip, so the episode ends on missing steps.
+g13-10.3	Mononoke e1 [S*]	Use quiet stretches as tension.
+g13-11.1	Mononoke e2 [S*]	Use a 40 s recap narration over stylised images so a two-part story can start without a cold scene.
+g13-11.2	Mononoke e2 [S*]	Move the investigation as a series of single-question interviews, each answered with a new image.
+g13-11.3	Mononoke e2 [S*]	Let the monster agree to be stopped, so the climax is mercy not victory.
+g13-12.1	Mononoke e3 [S*]	Cast a closed group on one ship with each member hiding a motive, so the first part ends in an accusation.
+g13-12.2	Mononoke e3 [S*]	Open with a legend told by a character, so the audience hears the rule as a story.
+g13-12.3	Mononoke e3 [S*]	Use an ensemble introduction as a roll call that is also a joke.
+g14-01.1	Blue Exorcist e1 [S]	Skip the opening song on a pilot and use the saved minute and a half for story: a cold open, a title card, then character.
+g14-01.2	Blue Exorcist e1 [S]	Use a long warm comedy stretch that builds the family, then break it with one small supernatural intrusion.
+g14-01.3	Blue Exorcist e1 [S]	Put the rules lesson after the fight, so the audience asks the question before the answer arrives.
+g14-02.1	Blue Exorcist e2 [S]	Open each episode with a short recap told in the hero's emotional memory, not a narrator.
+g14-02.2	Blue Exorcist e2 [S]	Put the biggest emotional loss in the second episode so the hero's reason to fight is paid for early.
+g14-02.3	Blue Exorcist e2 [S]	Hide a hook scene after the ending song, a full 3 minutes with a new character, instead of only a preview.
+g14-03.1	Blue Exorcist e3 [S]	End the grim sibling stand-off on a deflating joke, so the audience is allowed to breathe and still remembers the tension.
+g14-03.2	Blue Exorcist e3 [S]	Use a magic school's physical set (doors that connect anywhere) as the exposition engine.
+g14-03.3	Blue Exorcist e3 [S]	Use a surprise reveal of a known character in an unexpected role (the brother is the teacher) as the midpoint.
+g14-04.1	Noragami e1 [S]	A 3-minute cold open can finish a mini-story (setup, fight, rejection), so the opening song starts after the first laugh.
+g14-04.2	Noragami e1 [S]	Make the want visible as an object the hero plans (a portable shrine and a chant) so it can be a gag and a goal.
+g14-04.3	Noragami e1 [S]	Show the rule as an odd effect first (a body slipping) and label it one line later.
+g14-05.1	Noragami e2 [S]	Open with a 30-second narrated recap and then straight into the title, so the second episode does not repeat the first.
+g14-05.2	Noragami e2 [S]	Show a ritual on screen once with a fixed gesture so later episodes can shorten it.
+g14-05.3	Noragami e2 [S]	Place the comic subplot's cleanup and the emotional rescue in the same set so the shift is a camera move.
+g14-06.1	Noragami e3 [S]	Let a villain's single repeated word act as a sound motif that the hero must talk over.
+g14-06.2	Noragami e3 [S]	Teach the 'invisible' rule by a quiz the audience fails along with the heroine.
+g14-06.3	Noragami e3 [S]	Have the hero contradict his own cold line at the climax as the proof of character.
+g14-07.1	Jujutsu Kaisen e1 [Y]	Open a pilot with the hero's promise to a dying elder, then pay it off in the first fight.
+g14-07.2	Jujutsu Kaisen e1 [Y]	Let the hero break the rule of the world (eating the cursed object) at the end of act two for a cliffhanger.
+g14-07.3	Jujutsu Kaisen e1 [Y]	Pair the victory with a death sentence so the next episode starts hot.
+g15-04.1	Yo-kai Watch e1 [Y*]	Show the world rule on the hero's own household first, so the audience sees the rule before it is explained.
+g15-04.2	Yo-kai Watch e1 [Y*]	Make the first monster friendly after one sincere line, so the premiere ends on a gift (the medal) and a repeatable reward.
+g15-05.1	Yo-kai Watch e2 [Y*]	Reuse one yokai power twice: once as a mishap, once as a tool the hero chooses.
+g15-05.2	Yo-kai Watch e2 [Y*]	Chain short segments with a crush storyline so a gag creature carries real feeling.
+g15-06.1	Yo-kai Watch e3 [Y*]	Run a serial B-gag (one character failing a new job each episode) across segments so the audience returns for a payoff.
+g15-06.2	Yo-kai Watch e3 [Y*]	Let the hero see something the guide cannot, as a small reversal of the usual guide-and-student roles.
+g15-07.1	The Morose Mononokean e1 [Y*]	Solve the first monster with an emotional need and a silly tool, so the hero learns the world rule through play.
+g15-07.2	The Morose Mononokean e1 [Y*]	End a premiere with a debt that binds the pair, then a last-second reveal that they share a classroom.
+g15-08.1	The Morose Mononokean e2 [Y*]	Reveal that a small problem is one piece of a larger group, so the second half widens the world.
+g15-08.2	The Morose Mononokean e2 [Y*]	Turn the monster into a patient and the hero into a nurse, which changes the tone without changing the cast.
+g15-09.1	The Morose Mononokean e3 [Y*]	Pair a comic curse with a sad human reason, then resolve the sadness first and the curse last.
+g15-09.2	The Morose Mononokean e3 [Y*]	Send the lead alone on an errand to make him the active one while the mentor is offstage.
+g15-10.1	In/Spectre (Kyokou Suiri) e1 [S]	Spend the first half on one long two-person conversation that teaches the world by argument, then cut to the title with a mundane sound.
+g15-10.2	In/Spectre (Kyokou Suiri) e1 [S]	Put the genre reveal (yokai flesh eaten) in the last line before the ending song, so the audience carries a question into the credits.
+g15-10.3	In/Spectre (Kyokou Suiri) e1 [S]	Tie the heroine's power to a visible wound, shown first by a joke and later by a flashback.
+g15-11.1	In/Spectre (Kyokou Suiri) e2 [S]	Run a mystery as a debate between a client and a detective, with the client's objections as the act breaks.
+g15-11.2	In/Spectre (Kyokou Suiri) e2 [S]	Let the cliffhanger be a new objection, not a danger, so a talk episode can still end on a hook.
+g15-11.3	In/Spectre (Kyokou Suiri) e2 [S]	Open with a very short bridge scene before the opening song, so the main title starts the first big scene.
+g15-12.1	In/Spectre (Kyokou Suiri) e3 [S]	Finish the previous cliffhanger in the first minute, then run the opening song, so the song is a release and not an interruption.
+g15-12.2	In/Spectre (Kyokou Suiri) e3 [S]	Use a title card to split one episode into two stories with different sets of characters, keeping the heroine as the thread.
+g15-12.3	In/Spectre (Kyokou Suiri) e3 [S]	Let a character state the series' theme once, in plain talk, after the first case closes.
+g16-01.1	Kamisama Kiss e1 [S]	Let a narrator announce the genre in the first minute so a grim setup reads as comedy.
+g16-01.2	Kamisama Kiss e1 [S]	Teach the world's rule through chores and a pile of old paperwork, one step at a time.
+g16-01.3	Kamisama Kiss e1 [S]	End the premise episode on the bond the series is about, made by an action the hero chose.
+g16-02.1	Kamisama Kiss e2 [S]	Make the world's rule a physical prop (a hood) the hero will break by the midpoint.
+g16-02.2	Kamisama Kiss e2 [S]	Put the villain inside a charming guest and flip the reveal into slapstick.
+g16-02.3	Kamisama Kiss e2 [S]	Clear the heroine in public with the servant's dramatic entrance, a rescue that is also a joke.
+g16-03.1	Kamisama Kiss e3 [S]	Use the first power trick on the lead's own helper so the audience sees the rule's price before the plot needs it.
+g16-03.2	Kamisama Kiss e3 [S]	Split the episode into a talk scene (A) and an errand (B) so the pace changes at the midpoint.
+g16-03.3	Kamisama Kiss e3 [S]	Give the side couple a prop (a puzzle cube) that carries the awkwardness.
+g16-04.1	Demon Slayer: Kimetsu no Yai e1 [S]	Spend the first third on a happy home so the loss lands; cut by a smell line, not a scream.
+g16-04.2	Demon Slayer: Kimetsu no Yai e1 [S]	Make the first fight a lesson: the opponent tells the hero what he is doing wrong.
+g16-04.3	Demon Slayer: Kimetsu no Yai e1 [S]	Put the series title card at the end of the pilot, after the promise is made.
+g16-05.1	Demon Slayer: Kimetsu no Yai e2 [S]	Use the show-title card as the eyecatch at the midpoint with a cliffhanger just before it.
+g16-05.2	Demon Slayer: Kimetsu no Yai e2 [S]	Run a test sequence with a repeating failure and a single insight that changes how the hero acts.
+g16-05.3	Demon Slayer: Kimetsu no Yai e2 [S]	Open with an avant that continues the last scene, then drop the OP.
+g16-06.1	Demon Slayer: Kimetsu no Yai e3 [S]	Compress a year of training into a diary voiceover montage with the date as the beat.
+g16-06.2	Demon Slayer: Kimetsu no Yai e3 [S]	Stage the learning as one repeated fight that finally changes in a single move.
+g16-06.3	Demon Slayer: Kimetsu no Yai e3 [S]	Plant the true reward of a test (the cut boulder) as an image the audience waits for.
+g16-07.1	Bleach e1 [S]	Start with a small act of kindness from the hero so the audience likes him before the plot starts.
+g16-07.2	Bleach e1 [S]	Let the explanation be an argument, so the rules come with conflict.
+g16-07.3	Bleach e1 [S]	End the pilot at the transformation, the image the series is about.
+g16-08.1	Bleach e2 [S]	Bring the supernatural partner into the hero's school life so the cast meets.
+g16-08.2	Bleach e2 [S]	Let the hero fail the first job so the explanation arrives as correction.
+g16-08.3	Bleach e2 [S]	Close on a person from the cast whose loss sets up the next episode.
+g16-09.1	Bleach e3 [S]	Make the villain the face of someone the guest loves, so the fight is also a decision.
+g16-09.2	Bleach e3 [S]	Use a worn object to carry the memory proof.
+g16-09.3	Bleach e3 [S]	Put a goofy preview straight after a sad ending to reset the audience.
+g16-10.1	YuYu Hakusho e1 [S]	Start with the hero's death seen from his point of view, a ghost nobody can hear.
+g16-10.2	YuYu Hakusho e1 [S]	Show the wake so the hero changes by seeing others, not by being told.
+g16-10.3	YuYu Hakusho e1 [S]	Use a flat-voiced guide against a rude hero so the exposition is also a comedy duo.
+g16-11.1	YuYu Hakusho e2 [S]	Give the hero a deadline that is a physical object (a body that decays).
+g16-11.2	YuYu Hakusho e2 [S]	Let the person he must reach recognise him by a habit (the punch), not an explanation.
+g16-11.3	YuYu Hakusho e2 [S]	Make the rival the only vehicle so the two have to share a body.
+g16-12.1	YuYu Hakusho e3 [S]	Use a recap voice and a title card in the first 30 seconds, then go straight into the story.
+g16-12.2	YuYu Hakusho e3 [S]	Give the side character a one-episode oath with a visible price.
+g16-12.3	YuYu Hakusho e3 [S]	Let the helper hero stay a ghost on the edge of the frame while the guest star does the real act.
+g17-01.1	Tamagotchi! (2009 anime) e1 [Y*]	Make the first episode an event with a public goal (a race) so the whole cast is introduced through one set of contests.
+g17-01.2	Tamagotchi! (2009 anime) e1 [Y*]	Let a running side gag (the glutton who swells) become the climax danger, so the hero must leave his own goal for a friend.
+g17-01.3	Tamagotchi! (2009 anime) e1 [Y*]	End on the loser villains performing for an empty audience as a button gag.
+g17-02.1	Tamagotchi! (2009 anime) e2 [Y*]	Run an A story with a lost object (the charm) and let the gadget chase walk the cast through the whole setting.
+g17-02.2	Tamagotchi! (2009 anime) e2 [Y*]	Intercut a character's secret life with the people who do not know, so the comedy is the gap between them.
+g17-02.3	Tamagotchi! (2009 anime) e2 [Y*]	End on a reveal cut that shows the thing they searched for was one step from where they stood.
+g17-03.1	Tamagotchi! (2009 anime) e3 [Y*]	Use a tour or field trip as a frame so a cast can be walked through a setting while story seeds are planted.
+g17-03.2	Tamagotchi! (2009 anime) e3 [Y*]	Break the second half into short, differently flavored sketches that all pay the same emotional goal.
+g17-03.3	Tamagotchi! (2009 anime) e3 [Y*]	Give the deflating villain subplot its own small twist (the scary stranger is a nice actor) and cut to it between big scenes.
+g17-04.1	Digimon Adventure (1999) e1 [S]	Put the whole cast's names on a single fast roll call (caption cards over a moving shot) instead of a dialogue scene.
+g17-04.2	Digimon Adventure (1999) e1 [S]	Land the first transformation as an insert song after a staircase of failures, so the song is the payoff, not the filler.
+g17-04.3	Digimon Adventure (1999) e1 [S]	Open on a narrator who sets the world, then cut to children inside it within a minute.
+g17-05.1	Digimon Adventure (1999) e2 [S]	Teach a rule by testing it in a joke first, then use it to raise the stakes in the fight a minute later.
+g17-05.2	Digimon Adventure (1999) e2 [S]	Insert a long comic bit (the phones) between two attacks so the viewer relaxes before the second hit.
+g17-05.3	Digimon Adventure (1999) e2 [S]	Reuse the transformation song as a format cue, with the transformation earned by a new problem each time.
+g17-06.1	Digimon Adventure (1999) e3 [S]	Hide the danger inside the warm location (the cozy camp is a monster) so the turn has a physical surprise.
+g17-06.2	Digimon Adventure (1999) e3 [S]	Use a quiet night scene between two characters to plant the emotional line the climax will pay off.
+g17-06.3	Digimon Adventure (1999) e3 [S]	Let the group state the rule after the audience has seen it, not before.
+g17-07.1	Pokemon (1997 original serie e1 [S]	Give the hero a flaw that starts the episode (oversleeping) and let the flaw hand him the wrong partner.
+g17-07.2	Pokemon (1997 original serie e1 [S]	Run the climax with no spoken lines for about 50 seconds so image and music carry the bond.
+g17-07.3	Pokemon (1997 original serie e1 [S]	Teach rules in one-line bursts while the hero is rushing, so exposition never stops motion.
+g17-08.1	Pokemon (1997 original serie e2 [S]	Use a bureaucratic obstacle (an ID check, a waiting room) to teach the world's rule while the hero's want stays urgent.
+g17-08.2	Pokemon (1997 original serie e2 [S]	Bring back the previous episode's shortcut as a debt so each episode answers the last one.
+g17-08.3	Pokemon (1997 original serie e2 [S]	Put a comic-villain raid inside the hero's safe place to release worry in a loud scene.
+g17-09.1	Pokemon (1997 original serie e3 [S]	Open on the payoff of the last episode's goal and spend the rest on what the goal costs.
+g17-09.2	Pokemon (1997 original serie e3 [S]	Let a hated or weak character win by the one skill the audience was shown but not valued.
+g17-09.3	Pokemon (1997 original serie e3 [S]	Cut a long overnight stretch with no speech so the mood resets before the morning conflict.
+g17-10.1	Hamtaro e1 [Y]	Run two parallel days (human and animal) that never meet and close on a night scene that shows the gap.
+g17-10.2	Hamtaro e1 [Y]	Make the first goal tiny and concrete (a lost seed) so the friendship is earned in one scene.
+g17-10.3	Hamtaro e1 [Y]	End the first episode with the human saying her day aloud to a pet who cannot follow, and the viewer knowing both sides.
+g17-11.1	Hamtaro e2 [T]	Introduce a whole ensemble in one scene by giving each a one-line habit and a rival.
+g17-11.2	Hamtaro e2 [T]	Name the story's main location by an act of the cast (cleaning up a mess) so the setting is earned.
+g17-11.3	Hamtaro e2 [T]	Run a parallel human day cut in short bits so each scene lands a button on the animal day.
+g17-12.1	Hamtaro e3 [Y]	Mirror the same emotional wound (not being heard) in the animal plot and the human plot, and resolve them by the same kind of support.
+g17-12.2	Hamtaro e3 [Y]	Make the comic rescue (the host stuck in a tree) the way an apology is delivered.
+g17-12.3	Hamtaro e3 [Y]	Add each new character with one gag and no backstory, so a big ensemble costs only seconds.
+g18-04.1	Kirby: Right Back at Ya! e1 [Y*]	Open on a small mystery (missing animals) that raises a need, then let the prophecy name a hero before he appears, so his arrival is a payoff.
+g18-04.2	Kirby: Right Back at Ya! e1 [Y*]	Make the hero look wrong for the job and let the first fight answer the doubt.
+g18-04.3	Kirby: Right Back at Ya! e1 [Y*]	Debut the hero's special power in the first monster fight so the audience learns the show's core gimmick by seeing it.
+g18-05.1	Kirby: Right Back at Ya! e2 [Y*]	Give the weekly monster a petty cause (the villain is annoyed by a small plan) so stakes feel comic first, then big.
+g18-05.2	Kirby: Right Back at Ya! e2 [Y*]	Let the hero's near-loss be solved by friends plus a fresh ability, so the team shares the win.
+g18-05.3	Kirby: Right Back at Ya! e2 [Y*]	Put a small domestic goal (find a home) under the monster plot as the B-story's emotional thread.
+g18-06.1	Kirby: Right Back at Ya! e3 [Y*]	Let the villain's order secretly serve the hero (a duel that is a lesson), so the antagonist's plan causes his own defeat.
+g18-06.2	Kirby: Right Back at Ya! e3 [Y*]	Teach the hero's new power in a low-stakes scene, then spend it on the monster in the climax.
+g18-06.3	Kirby: Right Back at Ya! e3 [Y*]	Use a reluctant ally with a double meaning for what he does, so a simple scene reads as a secret.
+g18-07.1	Cardcaptor Sakura e1 [S]	Introduce the whole cast through one ordinary morning that doubles as a rhythm of quick gags, so the audience knows who to miss when it gets scary.
+g18-07.2	Cardcaptor Sakura e1 [S]	Stage the first scare as quiet with few lines, and release it with a cute reveal (the voice is a snoring toy).
+g18-07.3	Cardcaptor Sakura e1 [S]	Let the sidekick's lecture be interrupted by an attack, so the rule is learned by use.
+g18-08.1	Cardcaptor Sakura e2 [S]	Turn the person who could expose the hero into the hero's first ally in the first act, so the secret is a source of comedy not worry.
+g18-08.2	Cardcaptor Sakura e2 [S]	Have the monster's rule be solved by a friend's skill (light) not the hero's power.
+g18-08.3	Cardcaptor Sakura e2 [S]	Reuse the same transformation or spell sequence, shorter each time, as a rhythm the audience can join.
+g18-09.1	Cardcaptor Sakura e3 [S]	Plant the solution as an offhand fact (the freezer) early in a romance scene so the payoff feels earned.
+g18-09.2	Cardcaptor Sakura e3 [S]	Put the hero's wish and the plot problem in the same place (the date is at the crime scene).
+g18-09.3	Cardcaptor Sakura e3 [S]	List what the hero's tools cannot do before the climax, then solve it with something off the list.
+g18-10.1	Ojamajo Doremi e1 [Y]	Make the hero's one careless act cause the curse that defines the show, so the premise is a consequence and not a lecture.
+g18-10.2	Ojamajo Doremi e1 [Y]	State the long goal (nine exams) and the secret rule (hide your identity) in the first episode as two separate pressures.
+g18-10.3	Ojamajo Doremi e1 [Y]	Teach the world rule by one visual gag (witch becomes frog) rather than a speech.
+g18-11.1	Ojamajo Doremi e2 [Y]	Give a small cast member's episode a symmetrical wish (two friends envy each other), so one swap gives two stories at once.
+g18-11.2	Ojamajo Doremi e2 [Y]	Use magic only as the device that tests a friendship, so the stakes are emotional not a fight.
+g18-11.3	Ojamajo Doremi e2 [Y]	Name the 'consequences' of a wish as the episode's engine.
+g18-12.1	Ojamajo Doremi e3 [Y]	Introduce the third lead as a friction (a bad first impression) and turn it into friendship in one episode.
+g18-12.2	Ojamajo Doremi e3 [Y]	Pin the emotional beat to a dated school event (Parents' Day) so the episode has a deadline.
+g18-12.3	Ojamajo Doremi e3 [Y]	Keep the magic offstage in a cast-intro episode, so the new character gets the whole spotlight.
+g19-01.1	Sailor Moon (1992) e1 [S]	Introduce the heroine through a failure scene, then make the same flaw (loud crying) the weapon in the climax.
+g19-01.2	Sailor Moon (1992) e1 [S]	Plant the rule-giver as a favor she did earlier (the cat she helped), so the exposition feels like a thank-you.
+g19-01.3	Sailor Moon (1992) e1 [S]	Cut a short dark villain interlude between bright scenes so the horror arrives without changing the show's look.
+g19-02.1	Sailor Moon (1992) e2 [S]	Open with an 18-second teaser that shows the signature line, then pay it off in full at the climax.
+g19-02.2	Sailor Moon (1992) e2 [S]	Tell the audience the villain's trick in the first scene so each later joke has dramatic irony.
+g19-02.3	Sailor Moon (1992) e2 [S]	Return to the same menacing location shot between comedy scenes to keep a threat alive under the jokes.
+g19-03.1	Sailor Moon (1992) e3 [S]	Hide the threat in a pretty prize object (a pin) so the cute and the dangerous are the same prop.
+g19-03.2	Sailor Moon (1992) e3 [S]	Hand over a gadget in one scene and use it in the next, so the rules are taught by use.
+g19-03.3	Sailor Moon (1992) e3 [S]	Let the audience hear the villain's plan before the hero does.
+g19-04.1	Shugo Chara! e1 [S]	Use a long cold open to show the lie of the hero's public image before the title song.
+g19-04.2	Shugo Chara! e1 [S]	Make the world rule a physical object that appears out of the hero's wish, so the plot starts by consequence.
+g19-04.3	Shugo Chara! e1 [S]	Add a 30-second tag after the ending song for one more joke and the next-episode link.
+g19-05.1	Shugo Chara! e2 [S]	Deliver the lore at a tea table as small talk, with one object (a book with a torn page) as a teaser.
+g19-05.2	Shugo Chara! e2 [S]	Give each episode a villain made of an ordinary child's crushed wish, so the dark thing is a feeling.
+g19-05.3	Shugo Chara! e2 [S]	Use a sulking character's one-line warning as the setup that the climax pays off.
+g19-06.1	Shugo Chara! e3 [S]	Give the audience a forbidden word early, then let the hero say it at the worst moment.
+g19-06.2	Shugo Chara! e3 [S]	Resolve a small kitchen crisis with the newly hatched helper so the new character is shown in action.
+g19-06.3	Shugo Chara! e3 [S]	End on an official title (Joker) that the heroine did not want.
+g19-07.1	Rilakkuma and Kaoru e1 [Y]	Build a pilot around one small, real disappointment (a cancelled party) that a gentle companion solves.
+g19-07.2	Rilakkuma and Kaoru e1 [Y]	Name each episode after a seasonal event so the calendar is the spine.
+g19-07.3	Rilakkuma and Kaoru e1 [Y]	Keep the premise (animals live with her) unexplained, as a given the show never discusses.
+g19-08.1	Rilakkuma and Kaoru e2 [Y]	Dress a small domestic problem as a thriller, then reveal a lonely culprit to turn dread into tenderness.
+g19-08.2	Rilakkuma and Kaoru e2 [Y]	Resolve the menace with an invitation, not a punishment.
+g19-08.3	Rilakkuma and Kaoru e2 [Y]	Tie the end to the seasonal ritual named in the title.
+g19-09.1	Rilakkuma and Kaoru e3 [Y]	Start from an overheard insult and give the heroine a physical, absurd means of self-change.
+g19-09.2	Rilakkuma and Kaoru e3 [Y]	Let the weather make the weirdness, so no magic needs explaining.
+g19-09.3	Rilakkuma and Kaoru e3 [Y]	Treat a small dark risk (eating odd mushrooms) as a plain choice in a bright room.
+g19-10.1	Little Witch Academia (TV) e1 [S]	Open with a prologue that shows the spell and the creed, then pay both off verbatim in the climax.
+g19-10.2	Little Witch Academia (TV) e1 [S]	Skip the opening song in a pilot: use the prologue, a title card, and an eyecatch placed on the cliffhanger fall.
+g19-10.3	Little Witch Academia (TV) e1 [S]	Make one silly prop (pickled plums) cause the main plot turn.
+g19-11.1	Little Witch Academia (TV) e2 [S]	Make the hero's embarrassing hobby (trading cards) the source of the solution.
+g19-11.2	Little Witch Academia (TV) e2 [S]	End the episode on an unfair credit, to give the rivalry fuel.
+g19-11.3	Little Witch Academia (TV) e2 [S]	Let the rival help in the climax, then take the credit by accident.
+g19-12.1	Little Witch Academia (TV) e3 [S]	Turn the hero's weakness (cannot fly) into a sports race with a rival on a clear finish line.
+g19-12.2	Little Witch Academia (TV) e3 [S]	Plant a dangerous object in a shop scene and let it break loose in the climax.
+g19-12.3	Little Witch Academia (TV) e3 [S]	End a near-win on adults quietly saying she has passion, if nothing else.
+g20-01.1	Attack on Titan e1 [S]	Bookend a narrator line in the avant and the last image so the whole episode reads as one sentence.
+g20-01.2	Attack on Titan e1 [S]	Spend the first 10 minutes on warm, specific domestic detail and the guards' jokes so the break lands as a betrayal of the viewer.
+g20-01.3	Attack on Titan e1 [S]	Show the world's cost with one small object (a scrap handed to a mother) instead of an explanation.
+g20-02.1	Attack on Titan e2 [S]	Use a 40-second recap avant only as a hard tuning fork, then start the new episode inside the action.
+g20-02.2	Attack on Titan e2 [S]	Make a villain-free institution (the council) the second antagonist: flat voices after chaos hurt more.
+g20-02.3	Attack on Titan e2 [S]	Close with the character choosing the next arc, so the next episode is a promise, not a cliffhanger.
+g20-03.1	Attack on Titan e3 [S]	Introduce a large cast through one shared humiliating ritual so each person shows their character in one line.
+g20-03.2	Attack on Titan e3 [S]	Give the lead a visible, physical, fixable failure (a harness) and a hidden cause the audience can learn at the same time as the character.
+g20-03.3	Attack on Titan e3 [S]	End on relief rather than a cliffhanger, then let the preview carry the jump.
+g20-04.1	Fullmetal Alchemist: Brother e1 [S]	Name the hero and the premise inside the first 60 s with a flat title card moment, then put the song after it.
+g20-04.2	Fullmetal Alchemist: Brother e1 [S]	Let a villain say the hero's secret aloud at the emotional peak, so the viewer learns the rule through shock.
+g20-04.3	Fullmetal Alchemist: Brother e1 [S]	Place the real enemy in the last 15 seconds as a tag so the pilot's hook is a new face, not a cliffhanger fight.
+g20-05.1	Fullmetal Alchemist: Brother e2 [S]	Do the backstory as a full-length flashback told by playing the event, not as an explanation, and give it a warm half before the horror half.
+g20-05.2	Fullmetal Alchemist: Brother e2 [S]	Return to the adult plot with one scene of paperwork so the flashback does not feel like a detour.
+g20-05.3	Fullmetal Alchemist: Brother e2 [S]	Close a flashback on the first episode's title card so the viewer feels the loop.
+g20-06.1	Fullmetal Alchemist: Brother e3 [S]	Use a one-off 'monster of the week' to carry a character beat for a guest (Rose), then end on a moral line to her.
+g20-06.2	Fullmetal Alchemist: Brother e3 [S]	Make the villain's speech public by a physical device (a microphone) so the plot turns by a prop and not by a hero's speech.
+g20-06.3	Fullmetal Alchemist: Brother e3 [S]	Kill the guest villain offscreen to the real villains, so the episode both finishes and adds to the long arc.
+g20-07.1	Erased (Boku dake ga Inai Ma e1 [S*]	Hold the opening song until the end of the pilot and let it start on the hook line.
+g20-07.2	Erased (Boku dake ga Inai Ma e1 [S*]	State the engine in a short narration and prove it on a small stakes act before the big one.
+g20-07.3	Erased (Boku dake ga Inai Ma e1 [S*]	Use a warm, funny domestic block as the ground that the dark twist cuts through.
+g20-08.1	Erased (Boku dake ga Inai Ma e2 [S*]	Start every episode with a 40 s voice-over hook before the song, then drop the viewer straight into the day's problem.
+g20-08.2	Erased (Boku dake ga Inai Ma e2 [S*]	Give the lead a private rule (do not lie to her) that can be tested later.
+g20-08.3	Erased (Boku dake ga Inai Ma e2 [S*]	Put the target character in a quiet scene where the lead does nothing but watch; it builds the stakes better than a talk.
+g20-09.1	Erased (Boku dake ga Inai Ma e3 [S*]	Open an episode with the deadline, so every scene after the song is a scene under that clock.
+g20-09.2	Erased (Boku dake ga Inai Ma e3 [S*]	Give the injustice scene to a minor (the lunch money) so the lead's limit is shown without stunts.
+g20-09.3	Erased (Boku dake ga Inai Ma e3 [S*]	End a tense episode on a small, silly exchange and let the preview carry the dread.
+g20-10.1	From the New World (Shinseka e1 [S*]	Skip the opening song in the pilot and give the title a long, odd, quiet card.
+g20-10.2	From the New World (Shinseka e1 [S*]	Teach the world through a fable read to children in class, then let the plot echo the fable.
+g20-10.3	From the New World (Shinseka e1 [S*]	End the pilot on a character vanishing and a post-song narration tag.
+g20-11.1	From the New World (Shinseka e2 [S*]	Open an episode with a fable that will mirror the plot, and let it run for minutes.
+g20-11.2	From the New World (Shinseka e2 [S*]	Teach a made-up game's rules by a commentator in one run, then break one rule on screen.
+g20-11.3	From the New World (Shinseka e2 [S*]	Close the episode with a tag line that undoes the cheerful ending.
+g20-12.1	From the New World (Shinseka e3 [S*]	Let a machine or object deliver the rule at the end of a chase, so exposition arrives as plot.
+g20-12.2	From the New World (Shinseka e3 [S*]	Use a post-song tag of one dry sentence to turn the episode toward the next question.
+g20-12.3	From the New World (Shinseka e3 [S*]	Break a school rule as the episode's inciting act so every later scene carries guilt.
+g21-07.1	Odd Taxi e1 [S*]	Use one in-world device (a radio) for comedy, plot news and a song, so the tone change is made by switching topic, not score.
+g21-07.2	Odd Taxi e1 [S*]	Plant a rule of the world as a throwaway instruction (do not forget anything) and pay it off within a minute.
+g21-07.3	Odd Taxi e1 [S*]	Make the lead's short replies the comedy engine, so a long conversation can still move fast.
+g21-08.1	Odd Taxi e2 [S*]	Tell a backstory as a cab conversation with one question per line, so the exposition has a push and an answer.
+g21-08.2	Odd Taxi e2 [S*]	Run three or four unrelated passenger threads in one night, each with a hook, and let one object (the dash cam) link them.
+g21-08.3	Odd Taxi e2 [S*]	Cut the last scene off mid-sentence just before the ending song.
+g21-09.1	Odd Taxi e3 [S*]	Stage a villain's briefing as a hostage-in-a-box scene (a cab) so the exposition is a negotiation with a gun.
+g21-09.2	Odd Taxi e3 [S*]	Let the hero win a standoff with a prop that was visible earlier (the emergency light) rather than a speech.
+g21-09.3	Odd Taxi e3 [S*]	Follow a tense peak with a pure comedy tangent featuring the same cast, then a short phone call to restore the dread.
+g21-10.1	Kyousougiga e1 [S*]	Run the opening song under continuing narration, so the story keeps its momentum during the title.
+g21-10.2	Kyousougiga e1 [S*]	Tell the world's rule as a fable with a price (a gift the heroine must give back), so a lore dump has an emotional clock.
+g21-10.3	Kyousougiga e1 [S*]	Use a long fable flashback and then a very short present-day coda that shows the consequence.
+g21-11.1	Kyousougiga e2 [S*]	Open with a 14 s recap line then go straight to the song, so every episode begins in the same ritual.
+g21-11.2	Kyousougiga e2 [S*]	Tell present events through a child-memory flashback, ending the flashback with a secret that changes how the present is read.
+g21-11.3	Kyousougiga e2 [S*]	Place a long wordless set piece mid-episode so the dialogue-heavy halves feel lighter.
+g21-12.1	Kyousougiga e3 [S*]	Plant a small gadget warning early (the GPS) and pay it off as a mid-episode rescue, so a comic chase has a payoff that is also a character beat.
+g21-12.2	Kyousougiga e3 [S*]	Introduce a cast with a meeting scene where they argue, so the relationships are shown before the lore.
+g21-12.3	Kyousougiga e3 [S*]	Make the comic B-plot carry the exposition (a lab, a quirky professor) and cut back to the real wish in the last two minutes.
+g22-01.1	The Tatami Galaxy e1 [S]	Open on a fast map-and-voice montage so the setting and the narrator's attitude are fixed in the first minute.
+g22-01.2	The Tatami Galaxy e1 [S]	Let one narrator carry the exposition as a joke about himself, so no scene has to stop for rules.
+g22-01.3	The Tatami Galaxy e1 [S]	End on a wish rather than a result, so the next episode has its engine ready.
+g22-02.1	The Tatami Galaxy e2 [S]	Replay the first episode's opening shot-for-shot with one changed choice to teach a loop in seconds.
+g22-02.2	The Tatami Galaxy e2 [S]	Put a film-within-a-film inside the episode so form can mirror the character's self-delusion.
+g22-02.3	The Tatami Galaxy e2 [S]	Let a tiny broken promise, not a big event, deliver the emotional peak.
+g22-03.1	The Tatami Galaxy e3 [S]	Open on a fake advert voice to launch a gag and a plot at once.
+g22-03.2	The Tatami Galaxy e3 [S]	Let a loss in the first scene define the whole episode's world.
+g22-03.3	The Tatami Galaxy e3 [S]	Use a long quiet gap just before the last act so the final rush reads as a release.
+g22-04.1	The Eccentric Family (Uchout e1 [S]	Use a one-minute voice-over before the song to teach the whole world, then a title card after the song to start the story.
+g22-04.2	The Eccentric Family (Uchout e1 [S]	State the dark rule (the yearly stew) in a cheerful line early, so every later joke carries a shadow.
+g22-04.3	The Eccentric Family (Uchout e1 [S]	End the first episode on a quiet two-person image instead of a fight.
+g22-05.1	The Eccentric Family (Uchout e2 [S]	Rotate through each sibling in a visit-by-visit structure, so one search shows the whole ensemble.
+g22-05.2	The Eccentric Family (Uchout e2 [S]	Hide the family's wound in a quiet question during a comic visit.
+g22-05.3	The Eccentric Family (Uchout e2 [S]	Use a title card after the song to restart the episode with a fresh tone.
+g22-06.1	The Eccentric Family (Uchout e3 [S]	Put a long dialogue-free music passage in the middle for the spectacle, so talk resumes fresh.
+g22-06.2	The Eccentric Family (Uchout e3 [S]	State the goal and the deadline in the first 20 seconds of the cold open.
+g22-06.3	The Eccentric Family (Uchout e3 [S]	Pay off a lost object in the finale as the key to the set piece.
+g22-07.1	Durarara!! e1 [S]	Use a newcomer and a local guide so the world's rules arrive as tour gags.
+g22-07.2	Durarara!! e1 [S]	Show a chat room as on-screen text bubbles to carry a second location without scenes.
+g22-07.3	Durarara!! e1 [S]	Name every danger in the first act, then pay them off one by one.
+g22-08.1	Durarara!! e2 [S]	Retell a scene of the previous episode from a different character's side to give an ensemble depth.
+g22-08.2	Durarara!! e2 [S]	Close a heavy story on one quiet line of narration, not a speech.
+g22-08.3	Durarara!! e2 [S]	Let the preview be a silly gag even when the episode is grave.
+g22-09.1	Durarara!! e3 [S]	Stage the two biggest threats as a fight the hero only watches, to show scale without touching the plot.
+g22-09.2	Durarara!! e3 [S]	Pay off a first-act warning in the last act.
+g22-09.3	Durarara!! e3 [S]	Close with a single line of voice-over that restates the hero's want.
+g22-10.1	Baccano! e1 [S]	Open with the aftermath, then jump back to show how it happened.
+g22-10.2	Baccano! e1 [S]	Demonstrate a world rule with a shock gag rather than a line.
+g22-10.3	Baccano! e1 [S]	Let two silly characters read the next-time preview as a running joke.
+g22-11.1	Baccano! e2 [S]	Gather the whole cast in one sealed location in the second episode.
+g22-11.2	Baccano! e2 [S]	Tell the monster legend as a joke early so it is ready to be real later.
+g22-11.3	Baccano! e2 [S]	Make the comic leads the ones who start the plot, by accident.
+g22-12.1	Baccano! e3 [S]	Cut between three years on caption cards so each cut changes both time and tone.
+g22-12.2	Baccano! e3 [S]	Stage the worst mistake as a miscommunication gag, then let it grow.
+g22-12.3	Baccano! e3 [S]	Play the preview as a naive comic misreading of the next episode's theme.
+g23-01.1	Steins;Gate e1 [S]	Use a long (10 min) cold open that ends on an unexplained image (empty street) and then play the opening song as a reset.
+g23-01.2	Steins;Gate e1 [S]	Hide the real rule until the last 90 seconds; let the gag set (codenames, drinks) carry the middle.
+g23-01.3	Steins;Gate e1 [S]	End on a quiet, small piece of evidence rather than a battle.
+g23-02.1	Steins;Gate e2 [S]	Keep a short avant that only restates last week's hook so each episode can stand on its own.
+g23-02.2	Steins;Gate e2 [S]	Turn a lecture into a public duel so exposition has a winner and loser.
+g23-02.3	Steins;Gate e2 [S]	Plant the threat in one very quiet scene between jokes.
+g23-03.1	Steins;Gate e3 [S]	End on a document read aloud: a one-line piece of text that changes the story's danger level.
+g23-03.2	Steins;Gate e3 [S]	Prove the world rule by repeating an experiment with one change, which is visible and funny.
+g23-03.3	Steins;Gate e3 [S]	Let the comic cast stay comic until the final 30 seconds.
+g23-04.1	Death Note e1 [S]	Prove the world rule by letting the lead run a test live and watch the result on a screen.
+g23-04.2	Death Note e1 [S]	Give the supernatural creature the funniest lines and the calmest face.
+g23-04.3	Death Note e1 [S]	End the episode on the lead stating a philosophy while the monster calls it interesting.
+g23-05.1	Death Note e2 [S]	Introduce the antagonist through a screen and an artificial voice before showing a face.
+g23-05.2	Death Note e2 [S]	Let the antagonist win the first exchange so the hero's want grows.
+g23-05.3	Death Note e2 [S]	Turn a TV broadcast into a trap that reveals information to both sides.
+g23-06.1	Death Note e3 [S]	Make the lead's family the leak: the dinner table becomes a spy scene.
+g23-06.2	Death Note e3 [S]	Teach a new rule as a bargain with a cost the lead must refuse or accept.
+g23-06.3	Death Note e3 [S]	Alternate briefing rooms and homes so the audience tracks both sides.
+g23-07.1	Cowboy Bebop e1 [S]	Open and close on the same small domestic gag so the tragedy in the middle is framed.
+g23-07.2	Cowboy Bebop e1 [S]	End a chase on an unresolved quiet shot instead of a victory.
+g23-07.3	Cowboy Bebop e1 [S]	Teach the world through a tollbooth gag, not a narrator.
+g23-08.1	Cowboy Bebop e2 [S]	Use a 26-second avant that only shows the premise's central image, then cut to the song.
+g23-08.2	Cowboy Bebop e2 [S]	Bookend with a fake TV show that repeats the same address to deliver the world rule twice.
+g23-08.3	Cowboy Bebop e2 [S]	Let the hero lose the bounty but gain a new crew member.
+g23-09.1	Cowboy Bebop e3 [S]	Introduce a new regular as a chase target who escapes at the end, making her a returning wild card.
+g23-09.2	Cowboy Bebop e3 [S]	End on a financial reset to zero, so the episode's win/lose ledger is clear.
+g23-09.3	Cowboy Bebop e3 [S]	Use a rigged-game scene to teach the cast's skills in one setting.
+g23-10.1	Samurai Champloo e1 [S]	Put a flash-forward of the worst moment right after the opening song, then rewind.
+g23-10.2	Samurai Champloo e1 [S]	Let a coin toss decide the episode's central tension.
+g23-10.3	Samurai Champloo e1 [S]	Introduce each hero by one fight that shows their style.
+g23-11.1	Samurai Champloo e2 [S]	Make the monster the most sympathetic character and let the hero kill it anyway.
+g23-11.2	Samurai Champloo e2 [S]	Put the hero's weakness (poison) in the second act so the fight has a cost.
+g23-11.3	Samurai Champloo e2 [S]	End on an assassin leaving, not a victory.
+g23-12.1	Samurai Champloo e3 [S]	Split the leads in the first minute so the third act can pay it off with their reunion.
+g23-12.2	Samurai Champloo e3 [S]	Use a two-parter: end Part 1 on an interrupted duel.
+g23-12.3	Samurai Champloo e3 [S]	Keep abuse off-screen and show only its price (a debt).
+g24-01.1	Kill la Kill e1 [S]	Put the world's rule on screen as a public event in the first minute (a punishment, a speech) instead of explaining it, and let a cheerful bystander comment on it.
+g24-01.2	Kill la Kill e1 [S]	Lose the first fight, then replay the same fight with the new power on the next day: the repeat is the payoff.
+g24-01.3	Kill la Kill e1 [S]	Hold the opening song until the end of the pilot so the song itself is the closing image.
+g24-02.1	Kill la Kill e2 [S]	Spend the first minute on the last episode's cliffhanger, then cut to the opening song: the opening is the full stop.
+g24-02.2	Kill la Kill e2 [S]	Make a whole act one genre parody (here tennis) and let the hero's weapon break its rules.
+g24-02.3	Kill la Kill e2 [S]	Turn the hero's cost into a visible clock (two minutes of blood) so every fight has a timer.
+g24-03.1	Kill la Kill e3 [S]	Give the villain a quiet, personal avant (a memory in voice-over) so the later fight carries a second emotion.
+g24-03.2	Kill la Kill e3 [S]	Put the rule explanation right after the opening and test it in the next scene so the talk has a payoff within minutes.
+g24-03.3	Kill la Kill e3 [S]	Let a long wordless stretch carry the villain's first demonstration of power.
+g25-01.1	Spy x Family e1 [S]	Open on a finished, impressive set-piece so the audience trusts the lead, then state the premise in the same minute as a narrated aside.
+g25-01.2	Spy x Family e1 [S]	Let the comedy come from the contrast between what an expert is good at and what the new situation asks of him.
+g25-01.3	Spy x Family e1 [S]	End the middle on the first moment the two leads act as one team, and put the next problem in a short stinger after the ending song.
+g25-02.1	Spy x Family e2 [S]	Introduce the second lead through her own want and a lie with a deadline, then cross the two plots at the midpoint.
+g25-02.2	Spy x Family e2 [S]	Give the audience the secret first (her job) and let the dramatic irony do the comedy in every later scene.
+g25-02.3	Spy x Family e2 [S]	A proposal in the middle of danger turns the plot beat into the joke.
+g25-03.1	Spy x Family e3 [S]	Use the cold open as a spoken recap for newcomers, kept short, so the story proper can start with a joke.
+g25-03.2	Spy x Family e3 [S]	Make a training plan fail, then replace it with a shared outing, so the characters bond while the plot moves.
+g25-03.3	Spy x Family e3 [S]	A small crime in public lets the secret skill be shown and unseen at once.
+g25-04.1	My Hero Academia e1 [S]	Open on the lead being told the thing he wants is impossible; the whole show is the answer.
+g25-04.2	My Hero Academia e1 [S]	Repeat one line (give up the dream) three times in different mouths so it lands harder each time.
+g25-04.3	My Hero Academia e1 [S]	Close on a question, not an answer.
+g25-05.1	My Hero Academia e2 [S]	Have the mentor refuse in the first minutes so the audience needs the reversal.
+g25-05.2	My Hero Academia e2 [S]	Show the hero is hurt by a body transformation rather than a line.
+g25-05.3	My Hero Academia e2 [S]	Build the climax on an act of will, not a skill.
+g25-06.1	My Hero Academia e3 [S]	Compress months of training into one wordless musical montage in the middle of the episode.
+g25-06.2	My Hero Academia e3 [S]	Hide the power-up's rule in a speech that is then paid off with a visual gag.
+g25-06.3	My Hero Academia e3 [S]	Use a visible task (clean a beach) as a measure of progress.
+g25-07.1	Haikyu!! e1 [S]	Use the cold open as a one-minute thesis in the hero's voice, then run the story under it.
+g25-07.2	Haikyu!! e1 [S]	End with a reveal that pairs the two rivals.
+g25-07.3	Haikyu!! e1 [S]	Name the title card after the first act.
+g25-08.1	Haikyu!! e2 [S]	Turn the first rule lesson into a duel so the audience learns by watching a contest.
+g25-08.2	Haikyu!! e2 [S]	Use a recurring gag with an authority figure as a comic break.
+g25-08.3	Haikyu!! e2 [S]	End on a failed first try to promise the payoff.
+g25-09.1	Haikyu!! e3 [S]	Hide a rival's soft backstory in a quiet beat midway.
+g25-09.2	Haikyu!! e3 [S]	Let a wordless sport sequence carry the payoff.
+g25-09.3	Haikyu!! e3 [S]	Start with the fight, then the song.
+g25-10.1	Hunter x Hunter (2011) e1 [S]	Introduce a team by having one trait per character in the first trial.
+g25-10.2	Hunter x Hunter (2011) e1 [S]	Use a physical test to teach the world rule.
+g25-10.3	Hunter x Hunter (2011) e1 [S]	Open with the song as a promise of tone.
+g25-11.1	Hunter x Hunter (2011) e2 [S]	Make the test a hidden moral test.
+g25-11.2	Hunter x Hunter (2011) e2 [S]	Use a narrator recap in the same words each time.
+g25-11.3	Hunter x Hunter (2011) e2 [S]	End with the reveal that all of them passed.
+g25-12.1	Hunter x Hunter (2011) e3 [S]	Meet the cast through a guide who lists the rivals with captions.
+g25-12.2	Hunter x Hunter (2011) e3 [S]	Hide the entrance in a mundane place.
+g25-12.3	Hunter x Hunter (2011) e3 [S]	End on the start of the next trial.
+g26-01.1	One Piece e1 [S]	Open the hero as an intruder in a crowded room (a pop-out gag) and let the villain's rules fail on him.
+g26-01.2	One Piece e1 [S]	Teach the world through a shared meal: one talks, one eats, and facts arrive between bites.
+g26-01.3	One Piece e1 [S]	Plant a vanity question early and pay it off with the reversed answer that flips the whole scene.
+g26-02.1	One Piece e2 [S]	Show the cruelty first through a small kindness being punished, then give the rule as a witness's story.
+g26-02.2	One Piece e2 [S]	Cut the team in two near the end (one fetches, one frees) so the final image gets both lines of tension.
+g26-02.3	One Piece e2 [S]	End on a physical, one-frame image of the hero taking the hit for others.
+g26-03.1	One Piece e3 [S]	Win the fight in the middle and spend the last third on a social problem the win created.
+g26-03.2	One Piece e3 [S]	Let a friend's goodbye be a cruel-looking act that is secretly kind, then pay it with a salute.
+g26-03.3	One Piece e3 [S]	Make the hero's first partner join through a trade with an object planted one episode earlier.
+g26-04.1	Dragon Ball e1 [S]	Make the world rules a series of naive questions from an innocent so the exposition is a joke.
+g26-04.2	Dragon Ball e1 [S]	Give the hero a keepsake the quest needs, so the premise is one object.
+g26-04.3	Dragon Ball e1 [S]	Introduce the hero through chores and the second lead through a collision.
+g26-05.1	Dragon Ball e2 [S]	Cut to the villain's table at the midpoint so the audience knows more than the heroes.
+g26-05.2	Dragon Ball e2 [S]	Let the hero's random kindness create the next episode's guest.
+g26-05.3	Dragon Ball e2 [S]	Spend a lull on a domestic scene to hold character before the next push.
+g26-06.1	Dragon Ball e3 [S]	Teach a magic rule with one trial that one character fails and the hero passes.
+g26-06.2	Dragon Ball e3 [S]	Bring in a mentor through a good deed from the previous episode.
+g26-06.3	Dragon Ball e3 [S]	Let the villains lose by a prank so the antagonist stays comic.
+g26-07.1	Space Dandy e1 [S]	Open with a mock-epic narrator over a trivial hero so the cheap register is a promise.
+g26-07.2	Space Dandy e1 [S]	Drop the exposition as an 'I forgot to mention' aside so it becomes a joke.
+g26-07.3	Space Dandy e1 [S]	End the episode with the cast dead and treat it as a throwaway beat.
+g26-08.1	Space Dandy e2 [S]	Run a quest through a chain of one-sign gags and spend the last act on a quiet human story.
+g26-08.2	Space Dandy e2 [S]	Let a character's careless habit (posting online) create the antagonist's trail.
+g26-08.3	Space Dandy e2 [S]	Land a sincere minute at the very end and keep the closing lines light.
+g26-09.1	Space Dandy e3 [S]	Plant a throwaway prop (rotten food) in the first act and use it as the solution to the final monster.
+g26-09.2	Space Dandy e3 [S]	Make the trap friendly: the stranger is kind until the reveal, with a warning ahead of time.
+g26-09.3	Space Dandy e3 [S]	End on a character the plot left behind, as a last laugh.
+g26-10.1	Zom 100: Bucket List of the  e1 [Y]	Open the grind first so the disaster feels like release, and flip the audience's usual fear.
+g26-10.2	Zom 100: Bucket List of the  e1 [Y]	Settle the old grudge and the old crush inside the premiere, so the series can start on the list.
+g26-10.3	Zom 100: Bucket List of the  e1 [Y]	Make the premiere end on the engine of the show: a list the viewer can count down.
+g26-11.1	Zom 100: Bucket List of the  e2 [Y]	Use a tiny errand (beer) to cross a dangerous map and meet three characters in one run.
+g26-11.2	Zom 100: Bucket List of the  e2 [Y]	Let a minor character's scolding define a world rule.
+g26-11.3	Zom 100: Bucket List of the  e2 [Y]	Close on a quiet writing beat and then an out-of-hero flashback for the second lead.
+g26-12.1	Zom 100: Bucket List of the  e3 [Y]	Put the dream confession on top of a physical risk (a jump) so the line has stakes.
+g26-12.2	Zom 100: Bucket List of the  e3 [Y]	Cut between two characters before they meet, then join them with a phone call.
+g26-12.3	Zom 100: Bucket List of the  e3 [Y]	End on a calm, comic scene after a high chase to release the tension.
+h01-01.1	Dropkick on My Devil! (Jashi e1 [S*]	Open with a flat 30-second rule statement over an ordinary scene so the world rule is delivered before the song and the gag is the contrast.
+h01-01.2	Dropkick on My Devil! (Jashi e1 [S*]	Let a plan the character thinks quietly be heard by the target: one bit of staging turns a villain monologue into a recurring gag.
+h01-01.3	Dropkick on My Devil! (Jashi e1 [S*]	Put the gore behind an in-world cover (regeneration, censor bar, fake commercial) so violence stays a joke the viewer is told about first.
+h01-02.1	Dropkick on My Devil! (Jashi e2 [S*]	Start with the song and let the first lines come after it when the show's identity is its title sequence.
+h01-02.2	Dropkick on My Devil! (Jashi e2 [S*]	Give the bully a weak victim whose power is useful, and make the cruelty backfire in the same sequence.
+h01-02.3	Dropkick on My Devil! (Jashi e2 [S*]	End on a warm beat and let the narrator undercut it in one line before the credits.
+h01-03.1	Dropkick on My Devil! (Jashi e3 [S*]	An anthology structure (three mini-stories on one theme) lets a low-stakes show vary pace inside one episode.
+h01-03.2	Dropkick on My Devil! (Jashi e3 [S*]	Close a cosy scene with one cold line from a calm character instead of a reaction shot.
+h01-03.3	Dropkick on My Devil! (Jashi e3 [S*]	Make the ally the real emotional centre: the final beat is the enabler returning, played as a joke but landing as warmth.
+h01-04.1	Mieruko-chan e1 [S*]	Make the cold open silent for a full minute before the first spoken line so the show's tone is a mood, not a joke.
+h01-04.2	Mieruko-chan e1 [S*]	Set the protagonist's rule (do not react) in the first episode as a visible habit that can be tested every scene.
+h01-04.3	Mieruko-chan e1 [S*]	Cut from a chatty friend scene to a silent shot of the monster so the horror lands through contrast.
+h01-05.1	Mieruko-chan e2 [S*]	Use a friend's fear of a TV scene as the setup for the real thing next to her.
+h01-05.2	Mieruko-chan e2 [S*]	Teach a world rule by a failed or lucky test (alcohol and the creature), not by a character telling it.
+h01-05.3	Mieruko-chan e2 [S*]	Put a small warm coda after the end song so the episode leaves an affectionate image.
+h01-06.1	Mieruko-chan e3 [S*]	Use a shopping errand to move the heroine through new spaces so each room can host a different ghost gag.
+h01-06.2	Mieruko-chan e3 [S*]	Let an antagonist (the scammer) become a reluctant helper at the climax so the episode ends with a human moment.
+h01-06.3	Mieruko-chan e3 [S*]	Repeat one cheerful crowd phrase until it turns eerie.
+h01-07.1	Welcome to Demon School! Iru e1 [S*]	Use a fixed 30-second narrated world intro before the song in every episode so the rule never needs to be re-taught.
+h01-07.2	Welcome to Demon School! Iru e1 [S*]	Give a passive hero one trait (cannot say no) and make every plot turn come from that single trait.
+h01-07.3	Welcome to Demon School! Iru e1 [S*]	Let the hero's failure be read as success by the crowd, so the audience sees both views at once.
+h01-08.1	Welcome to Demon School! Iru e2 [S*]	State a rule in a long speech by the antagonist, then turn it against him at the climax.
+h01-08.2	Welcome to Demon School! Iru e2 [S*]	Let the protagonist's plan to fail be the cause of his success.
+h01-08.3	Welcome to Demon School! Iru e2 [S*]	Cold open with a short dream to remind the audience of the flaw in under 40 seconds.
+h01-09.1	Welcome to Demon School! Iru e3 [S*]	Make a new side character's flaw (buying love) the engine of the whole episode.
+h01-09.2	Welcome to Demon School! Iru e3 [S*]	Close with a definition scene: a character who lacks the concept is taught it by the hero.
+h01-09.3	Welcome to Demon School! Iru e3 [S*]	Let the strong servant misread friendship as a rank, for a running gag.
+h01-10.1	The Demon Girl Next Door (Ma e1 [S*]	Put the whole premise into a 90-second dream-and-title cold open before the OP.
+h01-10.2	The Demon Girl Next Door (Ma e1 [S*]	Tell the world rule through a poverty gag so the exposition is the joke.
+h01-10.3	The Demon Girl Next Door (Ma e1 [S*]	Repeat one short narrator epilogue each episode as the show's signature sign-off.
+h01-11.1	The Demon Girl Next Door (Ma e2 [S*]	Open with a friend's version of events shown in a 'perspective' cutaway to recap cheaply.
+h01-11.2	The Demon Girl Next Door (Ma e2 [S*]	Turn the antagonist into a creditor: a money relationship gives the pair a reason to keep meeting.
+h01-11.3	The Demon Girl Next Door (Ma e2 [S*]	Close with a tease line for the next character.
+h01-12.1	The Demon Girl Next Door (Ma e3 [S*]	Let an exposition lecture be interrupted by domestic noise so only part of it lands.
+h01-12.2	The Demon Girl Next Door (Ma e3 [S*]	Use a recurring prop (the doorstop) for a callback payoff.
+h01-12.3	The Demon Girl Next Door (Ma e3 [S*]	End on a slow comic chase of the heroine's own first attack.
+h02-01.1	Princess Tutu e1 [S*]	Open with a 55-second fable-narration prologue that tells the premise as a story, then cut to the hero waking up, so the premise and the heroine's want both land before the song.
+h02-01.2	Princess Tutu e1 [S*]	Let the heroine's small concrete want (say sorry) be blocked at the midpoint and then be rescued by the big genre reveal, so the reveal answers a character beat not a plot demand.
+h02-01.3	Princess Tutu e1 [S*]	Make the first transformation a near-wordless 35-second music set piece that pays off a wish spoken the night before.
+h02-02.1	Princess Tutu e2 [S*]	Put the explanation of the job in a dream-space scene where the comic character keeps interrupting, so the lecture and the gag are the same beat.
+h02-02.2	Princess Tutu e2 [S*]	Make the villain of the week a lost feeling that is talked out by an act (a dance), so each case is both a fight and a lesson.
+h02-02.3	Princess Tutu e2 [S*]	End each case with a tiny visible change on the main character (he feels something), so the series arc advances 1 inch a week.
+h02-03.1	Princess Tutu e3 [S*]	Move the case to one odd location (a restaurant) so a talky episode stays visually busy and the set itself carries the theme.
+h02-03.2	Princess Tutu e3 [S*]	Reveal the cost of the hero's power in the final minute through other characters, so the audience carries dread into next week.
+h02-03.3	Princess Tutu e3 [S*]	Use a mundane errand (get water) as the engine that drags two characters into the weekly case.
+h02-04.1	Mawaru Penguindrum e1 [S*]	Kill the sweetest character at the midpoint of the pilot and then reverse it with a bargain, so the second half runs on the price.
+h02-04.2	Mawaru Penguindrum e1 [S*]	Make the audience see the supernatural by having only the leads see the creatures, so the rule is a gag and a secret at once.
+h02-04.3	Mawaru Penguindrum e1 [S*]	Use a fixed 45-second stock transformation as the show's visual signature, placed at the same point each week.
+h02-05.1	Mawaru Penguindrum e2 [S*]	Introduce the second lead through a pre-song voiceover about her philosophy, so her theme is in the audience's head before she appears.
+h02-05.2	Mawaru Penguindrum e2 [S*]	Make the hunters themselves the hunted by showing the target also follows someone, so the chase has a second layer.
+h02-05.3	Mawaru Penguindrum e2 [S*]	Reuse the same fixed set piece at the same time in every episode, so the show gets a ritual beat for free.
+h02-06.1	Mawaru Penguindrum e3 [S*]	Turn a break-in into a stakeout farce by having the target cook and give a long speech to the hidden thieves, so the exposition is also a joke.
+h02-06.2	Mawaru Penguindrum e3 [S*]	Open and close with the same domestic image (a meal) so the episode has a visible arc.
+h02-06.3	Mawaru Penguindrum e3 [S*]	Let the sympathetic target get hurt (rejection at the door) in the middle of the comedy, so the laugh and the pain share one scene.
+h02-07.1	Sarazanmai e1 [S*]	Make the weekly secret-leak a fixed musical ritual with a chant, so every episode lands the same emotional beat on a gag-friendly template.
+h02-07.2	Sarazanmai e1 [S*]	Put the rules lecture inside a mascot who is fussy and bureaucratic so the heroes' rudeness gets the laughs.
+h02-07.3	Sarazanmai e1 [S*]	Close the pilot on a small personal lie of a lead (a good-night text) so the series question is about the hero, not the monster.
+h02-08.1	Sarazanmai e2 [S*]	Start episode two as a direct continuation of the last scene before the song, so the series reads as one flowing story.
+h02-08.2	Sarazanmai e2 [S*]	Make the weekly villain a person whose secret is a bid for love, so the fight ends with sympathy.
+h02-08.3	Sarazanmai e2 [S*]	Hold a one-line good news beat after the ending song to release tension.
+h02-09.1	Sarazanmai e3 [S*]	Keep the cold open to 26 seconds when the story needs the full time for the case, and vary its length by need.
+h02-09.2	Sarazanmai e3 [S*]	Use a pun on the theme word to open every case so the audience gets the theme as a laugh.
+h02-09.3	Sarazanmai e3 [S*]	End with a small sincere exchange between two leads after the monster is gone.
+h02-10.1	Revolutionary Girl Utena e1 [S]	Let the hero prove her rule by acting against the school rule in line three, so the character is defined by an act.
+h02-10.2	Revolutionary Girl Utena e1 [S]	Show the weirdest world rule as a wordless ritual of 80+ seconds, so the weirdness is felt not explained.
+h02-10.3	Revolutionary Girl Utena e1 [S]	End the pilot on a reversal that turns the prize into a bond (the Bride belongs to the winner).
+h02-11.1	Revolutionary Girl Utena e2 [S]	Use a domestic roommate scene to teach a weird setting by questions, so the audience asks the same questions.
+h02-11.2	Revolutionary Girl Utena e2 [S]	Repeat the wordless arena ritual each time but make it longer, so the repetition escalates.
+h02-11.3	Revolutionary Girl Utena e2 [S]	End with a small personal reason rather than a big thesis.
+h02-12.1	Revolutionary Girl Utena e3 [S]	Swap the usual ritual for a different one (a ball dance) in the third episode so the format flexes without breaking.
+h02-12.2	Revolutionary Girl Utena e3 [S]	Let the villain's prank fail because the hero drops the costume, so the reversal is also a character statement.
+h02-12.3	Revolutionary Girl Utena e3 [S]	Reward the loyal friend with the last dance, so the climax is a choice of person over role.
+h03-01.1	Angel Beats! e1 [S*]	Teach the world rule by an act done to the hero (the stab) before any lecture.
+h03-01.2	Angel Beats! e1 [S*]	Skip the opening song in a pilot and let the story run as one cold open, then end on the song.
+h03-01.3	Angel Beats! e1 [S*]	Put the biggest music moment inside the action, so a set piece and a song are one sequence.
+h03-02.1	Angel Beats! e2 [S*]	Use a trap gauntlet to remove the cast one by one so two people end up alone for the emotional scene.
+h03-02.2	Angel Beats! e2 [S*]	Place the leader's backstory in the rest after the gag run, not before it.
+h03-03.1	Angel Beats! e3 [S*]	Make the song itself the emotional climax and cut the heist to it, not just the music behind it.
+h03-03.2	Angel Beats! e3 [S*]	Let a character's dismissed idea be the last thing she does.
+h03-04.1	Death Parade e1 [S*]	Make a rule-bound game the engine that forces two people to reveal who they are.
+h03-04.2	Death Parade e1 [S*]	Reveal that the characters are already dead in the last third, so the first act is read twice.
+h03-04.3	Death Parade e1 [S*]	Keep the host calm and bright while the content turns, to get horror from tone mismatch.
+h03-05.1	Death Parade e2 [S*]	Use episode 2 to re-stage episode 1 from a newcomer's seat, so exposition is a re-watch with a new reading.
+h03-05.2	Death Parade e2 [S*]	Let the newcomer's opinion put a doubt on the previous verdict.
+h03-06.1	Death Parade e3 [S*]	Give the game an object that shows feelings in view of the audience.
+h03-06.2	Death Parade e3 [S*]	Keep a warm romantic tone through the reveal of death, and put the twist about identity last.
+h03-07.1	Magical Girl Raising Project e1 [S*]	End the pilot on a cheerful announcement of loss as a post-credit tag, so the sweet episode tilts into dread.
+h03-07.2	Magical Girl Raising Project e1 [S*]	Deliver the rules as a mobile-game tutorial from a mascot, so the exposition is the genre's own device.
+h03-07.3	Magical Girl Raising Project e1 [S*]	Repeat the post-credit tag as the first scene of the next episode.
+h03-08.1	Magical Girl Raising Project e2 [S*]	Open the second episode with the previous tag, so the cliffhanger carries across.
+h03-08.2	Magical Girl Raising Project e2 [S*]	End the episode on a name called twice and cut to the ending song, so the music takes the reaction.
+h03-09.1	Magical Girl Raising Project e3 [S*]	Reveal the death rule by a document in the real world, not by a speech.
+h03-09.2	Magical Girl Raising Project e3 [S*]	End on a calm line of a plan against the heroine and cut straight to the ending song.
+h03-10.1	Yuki Yuna Is a Hero e1 [Y*]	Start the pilot with a long, warm cold open before the title so the first fight takes something from the audience.
+h03-10.2	Yuki Yuna Is a Hero e1 [Y*]	Use a device sound (a phone tone) that is played in comedy and again at the moment the world flips.
+h03-10.3	Yuki Yuna Is a Hero e1 [Y*]	Use the opening song as the closing song in the first episode to give the first transformation a theme.
+h03-11.1	Yuki Yuna Is a Hero e2 [Y*]	Show the world's trick (the ritual) in action first and explain its organization the next morning.
+h03-11.2	Yuki Yuna Is a Hero e2 [Y*]	Repeat the same alarm tone from the first episode so it becomes a signal for the audience.
+h03-11.3	Yuki Yuna Is a Hero e2 [Y*]	Let a side character's own awakening be the climax, so the heroine is not always the one who changes.
+h03-12.1	Yuki Yuna Is a Hero e3 [Y*]	Introduce a new character by a fight she wins alone, then place her in the main cast's classroom the next day.
+h03-12.2	Yuki Yuna Is a Hero e3 [Y*]	Use a recurring location cue (the udon shop's background music) as a comfort sound across episodes.
+h03-12.3	Yuki Yuna Is a Hero e3 [Y*]	Let the surprise party be a plan the audience is shown after the new member has skipped, so the care is a payoff.
+h04-01.1	Humanity Has Declined e1 [S*]	Open with a long avant that already states the premise and gives the first problem, then place the song after it.
+h04-01.2	Humanity Has Declined e1 [S*]	Let a deadpan narrator keep an even voice while the content turns grim, so the contrast does the scare.
+h04-01.3	Humanity Has Declined e1 [S*]	Plant a throwaway horror detail early (the skinned chicken) and make it the next episode's villain.
+h04-02.1	Humanity Has Declined e2 [S*]	Use a short recap avant when an episode continues a cliffhanger, then song.
+h04-02.2	Humanity Has Declined e2 [S*]	Put a long wordless chase before the climax and keep the dialogue for before and after.
+h04-02.3	Humanity Has Declined e2 [S*]	Place the ending song before a short coda so the last gag sits after the credits.
+h04-03.1	Humanity Has Declined e3 [S*]	Make an episode out of one human obsession used as a stand-in for a real subculture, with rivals and a big event as the climax.
+h04-03.2	Humanity Has Declined e3 [S*]	Hold a quiet establishing beat after the song before the first line.
+h04-03.3	Humanity Has Declined e3 [S*]	Let a competition be measured with a simple number (copies handed out) so the audience can follow the stakes.
+h04-04.1	Sayonara Zetsubou Sensei e1 [S*]	Put a hard visual gag (a hanging) in the cold open, then give the answer to why it's funny in dialogue.
+h04-04.2	Sayonara Zetsubou Sensei e1 [S*]	Use on-screen caption text as a second joke channel so a dense talk scene reads fast.
+h04-04.3	Sayonara Zetsubou Sensei e1 [S*]	Make the lead pair a fixed opposed duet (despair vs positivity) so every scene can flip in one line.
+h04-05.1	Sayonara Zetsubou Sensei e2 [S*]	Build an episode from two separate student stories joined by a clear turn at the midpoint.
+h04-05.2	Sayonara Zetsubou Sensei e2 [S*]	End each sketch on a caption or reframe so jokes stack without scenes needing long set-ups.
+h04-05.3	Sayonara Zetsubou Sensei e2 [S*]	Let one running physical gag (hiding) pay off the ending.
+h04-06.1	Sayonara Zetsubou Sensei e3 [S*]	Hang a whole episode on one outside-world clash that the lead handles badly.
+h04-06.2	Sayonara Zetsubou Sensei e3 [S*]	Use a personality flip as a clean act-break.
+h04-06.3	Sayonara Zetsubou Sensei e3 [S*]	Use fake TV formats (courtroom sketch, news banner) as quick parody scenes.
+h04-07.1	Welcome to the N.H.K. e1 [S*]	Use a recurring diegetic sound (a song through the wall) as a gag that comes back in every episode.
+h04-07.2	Welcome to the N.H.K. e1 [S*]	Open with the hero's own narration of a delusion, then let the plot test it.
+h04-07.3	Welcome to the N.H.K. e1 [S*]	End the main story on one offer line and put the preview after the song as a short sting.
+h04-08.1	Welcome to the N.H.K. e2 [S*]	Pay off the previous episode's noise gag by turning it into a character.
+h04-08.2	Welcome to the N.H.K. e2 [S*]	Hide the one fact that makes the situation funny (the genre) until the last line before the song.
+h04-08.3	Welcome to the N.H.K. e2 [S*]	Use a contract as a visible stakes object.
+h04-09.1	Welcome to the N.H.K. e3 [S*]	Teach a world's rules by letting the hero play a game inside the show.
+h04-09.2	Welcome to the N.H.K. e3 [S*]	Move from a room-bound first half to a street-bound second half at the midpoint.
+h04-09.3	Welcome to the N.H.K. e3 [S*]	Keep the dark misreading as a misunderstanding that the audience can see through.
+h04-10.1	Arakawa Under the Bridge e1 [S*]	Number the scenes as Part cards so the episode reads as a set of short stories.
+h04-10.2	Arakawa Under the Bridge e1 [S*]	Open with the hero's code as monologue so the whole plot is one test of it.
+h04-10.3	Arakawa Under the Bridge e1 [S*]	Put a strange chief in a normal suit and play him dead straight.
+h04-11.1	Arakawa Under the Bridge e2 [S*]	Open with a short poetic monologue, then cut to the opening song.
+h04-11.2	Arakawa Under the Bridge e2 [S*]	Turn a first-time-in-town tour into an ensemble intro by giving each person one job and one quirk.
+h04-11.3	Arakawa Under the Bridge e2 [S*]	Put the preview as a mini gag after the ending song.
+h04-12.1	Arakawa Under the Bridge e3 [S*]	Put the ending song before the last story segment so the coda is a second small episode.
+h04-12.2	Arakawa Under the Bridge e3 [S*]	Title each Part card so the structure of the episode is readable.
+h04-12.3	Arakawa Under the Bridge e3 [S*]	Let the cast act as a chorus that interrogates the lead.
+h05-01.1	Haibane Renmei e1 [S*]	Let the credits sequence carry the heroine's first-person dream so the opening costs no extra time and sets the emotional key.
+h05-01.2	Haibane Renmei e1 [S*]	Teach the one big rule through a single plain question asked at a bedside, then keep the rest of the lesson for the quiet scene after the laughter stops.
+h05-01.3	Haibane Renmei e1 [S*]	Show a bond with a physical chore done in secret (cleaning someone's feathers all night), not with a speech.
+h05-02.1	Haibane Renmei e2 [S*]	Turn each rule into an object or place the heroine can see (notebook, tag, wall) so the explanation never leaves the scene.
+h05-02.2	Haibane Renmei e2 [S*]	Cut dialogue density sharply for the boundary scene: the most serious rule is delivered in the quietest minute.
+h05-02.3	Haibane Renmei e2 [S*]	Pay off a spooky beat with a mundane reason (the name came from her own signature) to keep wonder and comedy in the same joke.
+h05-03.1	Haibane Renmei e3 [S*]	Put the solemn institutional scene early and short, then pivot to a loud household scene so the contrast carries the world's strangeness.
+h05-03.2	Haibane Renmei e3 [S*]	Run one small kitchen gag across the whole second half and turn it on the lead in the last minute.
+h05-03.3	Haibane Renmei e3 [S*]	End on a flat apology and one line about forgetting, not a cliffhanger.
+h05-04.1	Dennou Coil e1 [S*]	Open with a narrator reciting a rumor, so the show's rules arrive as folklore in the voice of the kids.
+h05-04.2	Dennou Coil e1 [S*]	Make the new-girl and the local-girl a service-job pair so every explanation is a client briefing.
+h05-04.3	Dennou Coil e1 [S*]	Let a chore (find a pet) turn into a danger in the middle, and mark the turn with a change of the worker's tone, not a speech.
+h05-05.1	Dennou Coil e2 [S*]	Re-state the rule just before it is used, in the mouth of a different character, so it is heard twice without a lecture.
+h05-05.2	Dennou Coil e2 [S*]	Test a safe-place rule by walking from house to house and being turned away, one comic neighbour at a time.
+h05-05.3	Dennou Coil e2 [S*]	Hold a 90-second wordless stretch near the end so the last clue plays by picture alone.
+h05-06.1	Dennou Coil e3 [S*]	End a chase with a hard cut to a classroom introduction so the stakes drop at once.
+h05-06.2	Dennou Coil e3 [S*]	Introduce a rival by showing what he does to the heroes' plan before telling who he is.
+h05-06.3	Dennou Coil e3 [S*]	Give two characters the same first name in the last minute to hook the next episode.
+h05-07.1	Shiki e1 [S*]	Open on the end of the story (a search at night) and spend the episode on the days that led to it.
+h05-07.2	Shiki e1 [S*]	Plant the horror as a gossip cluster in an ensemble scene, so the audience learns the setting before the threat.
+h05-07.3	Shiki e1 [S*]	Let the heroine's want (leave the village) be shown by her rehearsing a runway walk in the road.
+h05-08.1	Shiki e2 [S*]	Turn the dates of the dead into a wall chart the doctor looks at, so the audience sees the pattern before it is explained.
+h05-08.2	Shiki e2 [S*]	Show the investigator's fear by a small private habit (closing the blinds) rather than a line.
+h05-08.3	Shiki e2 [S*]	Open with a short formal 'why did she die' question to restart the story after a death episode.
+h05-09.1	Shiki e3 [S*]	Put the genre statement in a read-aloud storybook narration in the cold open, then play the rest as ordinary village talk.
+h05-09.2	Shiki e3 [S*]	Let the monster family be gracious: a polite girl meeting her favourite writer is scarier than a lunge.
+h05-09.3	Shiki e3 [S*]	Close on narration that restates the premise, so the viewer hears the hook once more.
+h05-10.1	Another e1 [S*]	Open on a narrated legend with its worst sentence last, so the rest of the episode is read through it.
+h05-10.2	Another e1 [S*]	Make the supernatural rule visible as behaviour (the whole class looks past one person) before it is named.
+h05-10.3	Another e1 [S*]	End on a character telling the hero to stop talking to her, so the hook is a request that he will break.
+h05-11.1	Another e2 [S*]	Make each location give one half-answer from a different person so the investigation is a route, not a talk.
+h05-11.2	Another e2 [S*]	Hold two 80-second stretches without dialogue in the middle so the mood can build by picture alone.
+h05-11.3	Another e2 [S*]	End on the unanswered question about the eyepatch.
+h05-12.1	Another e3 [S*]	Tell the legend a second time from an insider with a photo so the rule has a prop.
+h05-12.2	Another e3 [S*]	Follow a horror scene directly with an exam-season talk so the audience sees the cheer as thin.
+h05-12.3	Another e3 [S*]	Use the shop's one object (a doll) as the metaphor for the class.
+h06-01.1	Ghost Stories (Gakkou no Kai e1 [S*]	Teach the rule by a document found mid-chase: a diary read aloud during the run so exposition costs no screen time.
+h06-01.2	Ghost Stories (Gakkou no Kai e1 [S*]	Make the monster size a direct readout of the sidekick's fear, so a comic trait becomes the lever of the climax.
+h06-01.3	Ghost Stories (Gakkou no Kai e1 [S*]	Put the whole comic ghost parade in the first half and let the door slam be the act break.
+h06-02.1	Ghost Stories (Gakkou no Kai e2 [S*]	Open on a minute that is only the legend and the cause (a site crew, a voice), so the main cast never has to ask what is going on.
+h06-02.2	Ghost Stories (Gakkou no Kai e2 [S*]	A two-choice riddle spoken in a flat voice is a cheap, repeatable scare that can be paid off with a trick answer.
+h06-02.3	Ghost Stories (Gakkou no Kai e2 [S*]	Keep the odd-couple ghost unsolved at the end so the episode closes on a status quo that has friction.
+h06-04.1	Ghost Hunt e1 [S*]	Use a long avant that plays out a real in-world ritual (stories with lights going out) and ends on the lead's first meeting, so the theme and the hook arrive together.
+h06-04.2	Ghost Hunt e1 [S*]	Introduce the rule by a classmate who warns the lead, then let the final beat turn that warning into the lead's guilt.
+h06-04.3	Ghost Hunt e1 [S*]	Bring in rival experts one by one, each with a different theory, so the audience meets the world's categories without a lecture.
+h06-05.1	Ghost Hunt e2 [S*]	Run the explanation of each event as a debunk beat, then end the act on the event the debunk cannot explain.
+h06-05.2	Ghost Hunt e2 [S*]	Use a gadget scene (a seismograph) as an exposition engine: the lead shows evidence while others argue.
+h06-05.3	Ghost Hunt e2 [S*]	Let the experts speak in turns so the structure of the episode is a courtroom without a courtroom.
+h06-06.1	Ghost Hunt e3 [S*]	Run a hypnosis experiment at the start of the act and let the next morning's sealed-room result be the reveal, so the lead's speech shows the evidence instead of telling it.
+h06-06.2	Ghost Hunt e3 [S*]	Close a multi-part case with an emotional beat for the lead (a job offer) rather than a victory beat.
+h06-06.3	Ghost Hunt e3 [S*]	Use one long wordless stretch after the reveal to let the lead's mood land.
+h06-07.1	Hell Teacher Nube (Jigoku Se e1 [S*]	Put the premise in a 30-second voiced prologue, then let the opening song close it so the story proper starts clean.
+h06-07.2	Hell Teacher Nube (Jigoku Se e1 [S*]	Make the mentor look like a joke in the first act, then pay it off with one sincere sacrifice in the climax.
+h06-07.3	Hell Teacher Nube (Jigoku Se e1 [S*]	Hide the power in a visible prop (a glove) that the kids gossip about from minute one.
+h06-08.1	Hell Teacher Nube (Jigoku Se e2 [S*]	Use a single repeated line (a sentence the ghost cannot stop saying) as a scare in the avant and as the key to her tragedy in the climax.
+h06-08.2	Hell Teacher Nube (Jigoku Se e2 [S*]	Put the world's rule into a craft activity (making ghost detectors), so exposition is an action with props.
+h06-08.3	Hell Teacher Nube (Jigoku Se e2 [S*]	Set the prank gag directly before the supernatural touch so the laugh feeds the scare.
+h06-09.1	Hell Teacher Nube (Jigoku Se e3 [S*]	Use a social lesson (gossip) as the monster's power and let the cast act out its harm before the monster appears.
+h06-09.2	Hell Teacher Nube (Jigoku Se e3 [S*]	Start with a character-comedy avant that is unrelated to the case and use it again in the last gag.
+h06-09.3	Hell Teacher Nube (Jigoku Se e3 [S*]	Give the demon an on-the-nose villain speech that doubles as the rule.
+h06-10.1	Dusk Maiden of Amnesia (Taso e1 [S*]	Show the premise through a character who misreads it first (the diary girl), and only state the real rule in the last 10 seconds.
+h06-10.2	Dusk Maiden of Amnesia (Taso e1 [S*]	Hide a second character from the others by a repeatable cover action (a fake phone call) that is itself a gag.
+h06-10.3	Dusk Maiden of Amnesia (Taso e1 [S*]	Put one still, lonely moment in a small space in the middle of a comedy so the sadness comes as a surprise.
+h06-11.1	Dusk Maiden of Amnesia (Taso e2 [S*]	Use a flashback-style meeting as the first half of an episode and a case-of-the-week as the second so the series premise and a standalone story share 24 minutes.
+h06-11.2	Dusk Maiden of Amnesia (Taso e2 [S*]	Stage a fake exorcism in which the ghost is the actor, so the heroine and the lead cooperate in the climax.
+h06-11.3	Dusk Maiden of Amnesia (Taso e2 [S*]	State the rule that fear creates ghosts by letting the client's fear grow on screen before the lead explains.
+h06-12.1	Dusk Maiden of Amnesia (Taso e3 [S*]	Start the episode on its warmest beat so the horror takes something away from the audience.
+h06-12.2	Dusk Maiden of Amnesia (Taso e3 [S*]	Use two characters stating opposite rules about the same ghost and let the finale prove one by the lead's choice.
+h06-12.3	Dusk Maiden of Amnesia (Taso e3 [S*]	Have the lead lose a sense (he cannot hear her) to make the scare personal instead of loud.
+h07-01.1	Land of the Lustrous e1 [S*]	Hold the title song until after the first story so the pilot can start on the worldview and the character, not on branding.
+h07-01.2	Land of the Lustrous e1 [S*]	Introduce the world rule through a repair that happens mid-argument, not a lecture.
+h07-01.3	Land of the Lustrous e1 [S*]	Make the 'scary monster' a lonely worker, so the dread of the world becomes a person the hero can befriend in one scene.
+h07-02.1	Land of the Lustrous e2 [S*]	Spend the pre-title 40 seconds on a world-origin voiceover, then cut straight to a character problem after the song.
+h07-02.2	Land of the Lustrous e2 [S*]	Let two secondary characters carry the emotional midpoint while the protagonist listens.
+h07-02.3	Land of the Lustrous e2 [S*]	End the episode on the physical danger just starting, not finished.
+h07-03.1	Land of the Lustrous e3 [S*]	Pick up the cliffhanger in the very first lines so the audience is not asked to remember.
+h07-03.2	Land of the Lustrous e3 [S*]	Use a literal reading of a joke as the monster.
+h07-03.3	Land of the Lustrous e3 [S*]	Make a rescue plot reveal how the cast feels about the lead.
+h07-04.1	To Your Eternity e1 [S*]	Teach the premise in a calm narrated avant of under five minutes, then put the first human beat after the title card.
+h07-04.2	To Your Eternity e1 [S*]	Use a one-sided cheerful conversation to carry 15 minutes, then break it with a single realisation.
+h07-04.3	To Your Eternity e1 [S*]	Run long wordless stretches (60 to 90 s) for the most important deaths.
+h07-05.1	To Your Eternity e2 [S*]	Open the human story with a loud, cheerful family so the announcement of death hits harder.
+h07-05.2	To Your Eternity e2 [S*]	Introduce the world's rule in a public ceremony the characters attend.
+h07-05.3	To Your Eternity e2 [S*]	Hide the immortal lead behind a talkative partner so the lead can stay silent.
+h07-06.1	To Your Eternity e3 [S*]	Stack several on-screen title cards in a row to make a vow feel like an event.
+h07-06.2	To Your Eternity e3 [S*]	Let the antagonist be a law-follower who is polite and reasonable, so the threat is the rule, not the man.
+h07-06.3	To Your Eternity e3 [S*]	Recap with narration in the avant, so the next story can start at full speed.
+h07-07.1	Sonny Boy e1 [S*]	Run a school bureaucracy joke (rules, penalties, votes) as the disaster's first symptom.
+h07-07.2	Sonny Boy e1 [S*]	Keep dialogue dense (about 17 lines per minute) so a silent void feels bigger.
+h07-07.3	Sonny Boy e1 [S*]	End on a small curious image, not on a plot answer.
+h07-08.1	Sonny Boy e2 [S*]	Reveal the hero's power in the very last line.
+h07-08.2	Sonny Boy e2 [S*]	Use a witch hunt to carry the world rule.
+h07-08.3	Sonny Boy e2 [S*]	Start with a small domestic scene.
+h07-09.1	Sonny Boy e3 [S*]	Make a funny list the vehicle for a character's loneliness.
+h07-09.2	Sonny Boy e3 [S*]	End on a title-card document.
+h07-09.3	Sonny Boy e3 [S*]	Use short avants of under ten seconds.
+h07-10.1	Kaiba e1 [S*]	Open with 2.5 minutes of no dialogue and let the lead's confusion be the hook.
+h07-10.2	Kaiba e1 [S*]	Place the title song after the first scene so the audience has a reason to care before the credits.
+h07-10.3	Kaiba e1 [S*]	Teach the rule in family and office scenes.
+h07-11.1	Kaiba e2 [S*]	Introduce a guest character and kill the audience's trust in a safe ship in one act.
+h07-11.2	Kaiba e2 [S*]	Open with a recap caption of one sentence.
+h07-11.3	Kaiba e2 [S*]	End on a name call with no answer.
+h07-12.1	Kaiba e3 [S*]	Tell an episode about a single guest and keep the lead as a witness.
+h07-12.2	Kaiba e3 [S*]	Use food scenes to anchor the rule.
+h07-12.3	Kaiba e3 [S*]	End on an unfinished word.
+h08-01.1	Mitsuboshi Colors e1 [S]	Run a short second case straight after the first one resolves early, so the episode never idles.
+h08-01.2	Mitsuboshi Colors e1 [S]	Put a tiny ritual (the Evaluation Meeting) after the ending song as a recurring payoff.
+h08-01.3	Mitsuboshi Colors e1 [S]	Give the final reveal a deflating, joke object instead of a prize.
+h08-02.1	Mitsuboshi Colors e2 [S]	Use a game's own rule as the reason for the characters to travel, so the setup is also the plot.
+h08-02.2	Mitsuboshi Colors e2 [S]	A running word game that returns as the closing rhythm.
+h08-02.3	Mitsuboshi Colors e2 [S]	Turn a clue-hunt into a dumb-theory chain where each wrong guess is its own joke.
+h08-03.1	Mitsuboshi Colors e3 [S]	Two jobs in series, with the first (cheap, domestic) resolved so a bigger one can be dropped in.
+h08-03.2	Mitsuboshi Colors e3 [S]	Split the climax by the ending song so the viewer has to stay for the answer.
+h08-03.3	Mitsuboshi Colors e3 [S]	A calm side character gives the hint in one line, then leaves.
+h08-04.1	Strawberry Marshmallow e1 [S]	Open on a camera-facing self-intro by the point-of-view sister to cover the whole cast in one beat.
+h08-04.2	Strawberry Marshmallow e1 [S]	Build the whole episode on one forgotten-thing mystery.
+h08-04.3	Strawberry Marshmallow e1 [S]	Use the post-ending teaser to set a next-episode character.
+h08-05.1	Strawberry Marshmallow e2 [S]	Give the audience the secret in the first scene and play every later scene as a test.
+h08-05.2	Strawberry Marshmallow e2 [S]	Hold one small fact (the surname) as the last laugh.
+h08-05.3	Strawberry Marshmallow e2 [S]	End on a tag line that sends them to the next location.
+h08-06.1	Strawberry Marshmallow e3 [S]	A failed outing in the first minute that motivates a better location.
+h08-06.2	Strawberry Marshmallow e3 [S]	Trade a play game for a quiet visit around the midpoint to change the register.
+h08-06.3	Strawberry Marshmallow e3 [S]	Close on a teaser line that restarts the engine.
+h08-07.1	Minami-ke e1 [S]	Three sisters, three roles, shown in one chore scene.
+h08-07.2	Minami-ke e1 [S]	A misreading that lasts a whole act (love letter or challenge).
+h08-07.3	Minami-ke e1 [S]	A short tag after the ending as a sign-off.
+h08-08.1	Minami-ke e2 [S]	Start with a bold claim that dissolves.
+h08-08.2	Minami-ke e2 [S]	A nickname game that is funny first and then stings.
+h08-08.3	Minami-ke e2 [S]	End on food.
+h08-09.1	Minami-ke e3 [S]	Put a long quiet beat in the first act to reset the room.
+h08-09.2	Minami-ke e3 [S]	Use a mishearing as the engine of a second sketch.
+h08-09.3	Minami-ke e3 [S]	A shouted last line as the button.
+h08-10.1	YuruYuri e1 [S]	Put a late-for-school gag in the cold open so the first minute is movement.
+h08-10.2	YuruYuri e1 [S]	Keep the leading character as the butt of the joke.
+h08-10.3	YuruYuri e1 [S]	Close with a narrator preview that lies.
+h08-11.1	YuruYuri e2 [S]	Give the secondary character a full rivalry story.
+h08-11.2	YuruYuri e2 [S]	Let a one-sided crush drive every scene.
+h08-11.3	YuruYuri e2 [S]	Use a mock 'protagonist' sign-off.
+h08-12.1	YuruYuri e3 [S]	Frame the episode in the cold open with a theme (forgetting) that returns in the last beat.
+h08-12.2	YuruYuri e3 [S]	Lower the stakes on purpose and make the preview a joke.
+h08-12.3	YuruYuri e3 [S]	Let a one-night event carry the second half.
+h09-01.1	Miss Kobayashi's Dragon Maid e1 [S]	Open with about 2 minutes of nearly wordless ordinary life so the first impossible thing hits harder.
+h09-01.2	Miss Kobayashi's Dragon Maid e1 [S]	Teach the world rule through one household chore per scene, each ending on a flat human correction.
+h09-01.3	Miss Kobayashi's Dragon Maid e1 [S]	Keep violence as a polite spoken line, then cut to housework.
+h09-02.1	Miss Kobayashi's Dragon Maid e2 [S]	Turn a rival-misunderstanding gag into a rescue by revealing the stranger is a child in need.
+h09-02.2	Miss Kobayashi's Dragon Maid e2 [S]	Let the mundane (a swing, a ticket) double as a power gag.
+h09-02.3	Miss Kobayashi's Dragon Maid e2 [S]	End the scene on a short, sincere question, not a speech.
+h09-03.1	Miss Kobayashi's Dragon Maid e3 [S]	Make the move a structure device: a changing home resets the cast and brings in a new guest.
+h09-03.2	Miss Kobayashi's Dragon Maid e3 [S]	Let a single quiet admission land mid-episode, then undercut it with a gag.
+h09-03.3	Miss Kobayashi's Dragon Maid e3 [S]	Close with a party gag so the credits start on noise, not on a lesson.
+h09-04.1	Gabriel DropOut e1 [S*]	Start the lead at her peak so the fall lands as the premise in one beat.
+h09-04.2	Gabriel DropOut e1 [S*]	Use on-screen UI/typography as a gag channel parallel to the dialogue.
+h09-04.3	Gabriel DropOut e1 [S*]	Give the weak villain her own failed plan so each scene closes on a punch.
+h09-05.1	Gabriel DropOut e2 [S*]	Stage a failed bluff to teach a rule instead of a character explaining it.
+h09-05.2	Gabriel DropOut e2 [S*]	Use repeating on-screen text as a rhythm gag.
+h09-05.3	Gabriel DropOut e2 [S*]	Close on a small domestic image (one bed) rather than a plot beat.
+h09-06.1	Gabriel DropOut e3 [S*]	Open with a narrator bit about someone's passion, then return to the same speech as a payoff.
+h09-06.2	Gabriel DropOut e3 [S*]	Build one long scene around a single prop (the coffee).
+h09-06.3	Gabriel DropOut e3 [S*]	Use a tiny-stakes game to produce real tension between friends.
+h09-07.1	Binbougami ga! e1 [S]	Use a fake-host preview segment after the ending song to make the series voice.
+h09-07.2	Binbougami ga! e1 [S]	Give a gag-heavy villain a real emergency to cross over to the lead.
+h09-07.3	Binbougami ga! e1 [S]	Explain the fortune rule with a gadget and a quick lecture, then test it at once.
+h09-08.1	Binbougami ga! e2 [S]	Have the villain's monsters fail because of their own nature, not because of the hero.
+h09-08.2	Binbougami ga! e2 [S]	Put the rule in the first act as a limit, then test it with a disguise.
+h09-08.3	Binbougami ga! e2 [S]	Reverse a hard win in the last minute so the series premise resets.
+h09-09.1	Binbougami ga! e3 [S]	Let the heroine's flaw (money-as-love) be tested by a poor but warm family.
+h09-09.2	Binbougami ga! e3 [S]	Put a small child's joy as the emotional payoff of the luck rule.
+h09-09.3	Binbougami ga! e3 [S]	Start with the opening song and go straight into a gag when the series is established.
+h09-10.1	Cells at Work! e1 [S]	Pair a clumsy newcomer with a deadly expert so every question is also a chase.
+h09-10.2	Cells at Work! e1 [S]	Use signs and labels on screen as a map and as jokes.
+h09-10.3	Cells at Work! e1 [S]	Hand the hero a hint that pays off in the last minute when she saves the expert.
+h10-01.1	Shirobako e1 [S]	Plant the show's fuel motif in a short opening scene and pay it off in the last shot of the episode.
+h10-01.2	Shirobako e1 [S]	Let the first win (the broadcast) arrive at the midpoint so the second half's crisis reads as a drop.
+h10-01.3	Shirobako e1 [S]	End every episode on the same small coda after the ending song so the audience learns to stay for it.
+h10-02.1	Shirobako e2 [S]	Turn a creative argument into the main conflict and let the funniest detail be the one that matters most.
+h10-02.2	Shirobako e2 [S]	Open on a side-character's own mini-story before the song so the main thread arrives with a second one already running.
+h10-02.3	Shirobako e2 [S]	Close on shared food after a long fight so the ending feels earned without a speech.
+h10-03.1	Shirobako e3 [S]	A visible countdown caption makes a pile of tasks readable at once.
+h10-03.2	Shirobako e3 [S]	Let a character read out the pile in one breath, then dramatize each item as a place she has to run to.
+h10-03.3	Shirobako e3 [S]	Say the theme once, aloud, at the lowest point, not before.
+h10-04.1	Hyouka e1 [S]	Start with the hero's flaw as narration, then give him an obstacle that is the exact opposite.
+h10-04.2	Hyouka e1 [S]	Show the world's logic by demonstration: a small puzzle solved with objects on screen.
+h10-04.3	Hyouka e1 [S]	Hold a short wordless beat on an object when a clue lands, so the audience can solve it too.
+h10-05.1	Hyouka e2 [S]	Open with a letter read in a family voice, so the pressure on the hero arrives with a voice before a face.
+h10-05.2	Hyouka e2 [S]	Make the mystery a boring data set (a loan record) and show the data on screen.
+h10-05.3	Hyouka e2 [S]	End on a small dangling social question (a private meeting) that the preview card names.
+h10-06.1	Hyouka e3 [S]	Give the client a personal, timed request in the avant so the whole episode has a ticking clock.
+h10-06.2	Hyouka e3 [S]	Turn the search into a tour of rooms, one clue per room.
+h10-06.3	Hyouka e3 [S]	Pull the lightness out only at the answer.
+h10-07.1	A Place Further than the Uni e1 [S]	Give the lead a want she cannot yet act on; make the inciting action a small found object.
+h10-07.2	A Place Further than the Uni e1 [S]	Let long wordless stretches carry travel and mood in the pilot.
+h10-07.3	A Place Further than the Uni e1 [S]	Put a short coda after the ending song that shows the destination as a surprise.
+h10-08.1	A Place Further than the Uni e2 [S]	Open with narration over a map or plan to turn a goal into a route.
+h10-08.2	A Place Further than the Uni e2 [S]	Use a chase as the middle and let a talk in hiding be the heart.
+h10-08.3	A Place Further than the Uni e2 [S]	End on the entrance of the next cast member.
+h10-09.1	A Place Further than the Uni e3 [S]	Use a 16 s cold open that is only a reaction line, then cut to the song.
+h10-09.2	A Place Further than the Uni e3 [S]	Introduce a cast member through other people's gossip before she speaks.
+h10-09.3	A Place Further than the Uni e3 [S]	Stage the emotional close as a condition said in one line.
+h10-10.1	Usagi Drop e1 [S]	Put the longest silence at the hinge, between a child's question and the adults' argument.
+h10-10.2	Usagi Drop e1 [S]	Let the central decision be one small spoken invitation, with no music.
+h10-10.3	Usagi Drop e1 [S]	Use the coda after the ending song for the first gentle act of the new relationship.
+h10-11.1	Usagi Drop e2 [S]	Open with a list the hero recites, so the audience sees his lack at once.
+h10-11.2	Usagi Drop e2 [S]	Let a practical errand produce an emotional reveal through a child's one gesture.
+h10-11.3	Usagi Drop e2 [S]	Use the post-song coda for a one-line gag that hides a feeling.
+h10-12.1	Usagi Drop e3 [S]	Pay off a prop from episode one in a later episode as a quiet reading scene.
+h10-12.2	Usagi Drop e3 [S]	Let the hero's key decision be a conversation with a boss, not an action beat.
+h10-12.3	Usagi Drop e3 [S]	End on a small body-function joke after the song.
+h11-01.1	Beastars e1 [S*]	Open on a short teaser that states the central fear in one image, then let the episode earn it.
+h11-01.2	Beastars e1 [S*]	Hide the hero's kindness in a small action (a delivered letter) before the plot makes him dangerous.
+h11-01.3	Beastars e1 [S*]	Plant the collision between two lonely characters in separate scenes and let the night watch be what joins them.
+h11-02.1	Beastars e2 [S*]	Cover a recap with an action (morning rush), not a flashback summary.
+h11-02.2	Beastars e2 [S*]	Name the world's top prize in the middle of a conflict scene.
+h11-02.3	Beastars e2 [S*]	Make the next-episode hook an awkward comic beat that raises the moral stakes.
+h11-03.1	Beastars e3 [S*]	Let the stage performance be the climax of a drama about something else, so each beat in the show pays off backstage tension.
+h11-03.2	Beastars e3 [S*]	Use a public award as irony before a private confrontation.
+h11-03.3	Beastars e3 [S*]	End on the cost of success, not the success.
+h11-04.1	BNA: Brand New Animal e1 [S]	Make the arrival scene silent and wide before showing a crowd, so the festival feels earned.
+h11-04.2	BNA: Brand New Animal e1 [S]	Hand the hero a guide who is also a swindler, so exposition and conflict share one scene.
+h11-04.3	BNA: Brand New Animal e1 [S]	Stage a joyous event first so the first attack on it feels like a violation.
+h11-05.1	BNA: Brand New Animal e2 [S]	Open the second episode on the exact image the first ended on, then cut to the opening song.
+h11-05.2	BNA: Brand New Animal e2 [S]	Teach a skill in a scene so the audience loves the people who learn it.
+h11-05.3	BNA: Brand New Animal e2 [S]	Let a rescue prove the hero's secret ability at the moment she is panicking, not in a training scene.
+h11-06.1	BNA: Brand New Animal e3 [S]	Use a letter-home voice-over to open the episode in the hero's own voice.
+h11-06.2	BNA: Brand New Animal e3 [S]	Make the clue a missing sense rather than a found object.
+h11-06.3	BNA: Brand New Animal e3 [S]	Reverse the previous episode's ability at the key moment so the hero has to rely on a friend.
+h11-07.1	Blood Blockade Battlefront & e1 [S]	Use a six-hour monster clock for the cold open and a 7 pm clock for the main plot, each as a visible countdown.
+h11-07.2	Blood Blockade Battlefront & e1 [S]	Let a letter-home voice-over frame the episode's opening and closing.
+h11-07.3	Blood Blockade Battlefront & e1 [S]	Let one absurd object (a head in a box) justify a fast chase.
+h11-08.1	Blood Blockade Battlefront & e2 [S]	Start at the emergency, not at the explanation.
+h11-08.2	Blood Blockade Battlefront & e2 [S]	Tell the world history as a flashback with the hero as the listener.
+h11-08.3	Blood Blockade Battlefront & e2 [S]	End a long flashback with a one-sentence present-day twist.
+h11-09.1	Blood Blockade Battlefront & e3 [S]	Tell an episode as three parallel errands that converge at one party.
+h11-09.2	Blood Blockade Battlefront & e3 [S]	Open with a loudspeaker announcement as a gag and a premise statement.
+h11-09.3	Blood Blockade Battlefront & e3 [S]	Use the host's politeness as the villain's trap.
+h11-10.1	Blood Lad e1 [S]	Open on the genre's cliche (the dark vampire) and undercut it within a minute.
+h11-10.2	Blood Lad e1 [S]	Kill the heroine early so the whole series gets a goal and a clock.
+h11-10.3	Blood Lad e1 [S]	Put the hero's soft spot (his hobby) in the same room as the villainous rules.
+h11-11.1	Blood Lad e2 [S]	Start the second episode already in the new location to skip travel.
+h11-11.2	Blood Lad e2 [S]	Teach a world rule through a physical gag (a vampire in sunlight).
+h11-11.3	Blood Lad e2 [S]	Put the next villain's name in the last 30 seconds.
+h11-12.1	Blood Lad e3 [S]	Pay off a long quest object with a comic anti-climax (a recipe-like text) that also sets the next hook.
+h11-12.2	Blood Lad e3 [S]	Turn a negotiation into a sport so the stakes stay light.
+h11-12.3	Blood Lad e3 [S]	Open on a threat announcement, not a recap.
+h12-01.1	Ranma 1/2 e1 [S]	Teach the world's rule through the person who caused it, in one flashback gag, then prove it on screen in the same room.
+h12-01.2	Ranma 1/2 e1 [S]	Plant the heroine's one rule (hates boys) in the first minute so the engagement is a joke the whole episode.
+h12-01.3	Ranma 1/2 e1 [S]	Let the midpoint be the moment the secret is shown, not told.
+h12-02.1	Ranma 1/2 e2 [S]	End the episode on the curse firing mid-chase, so the next one can open with the fallout.
+h12-02.2	Ranma 1/2 e2 [S]	Use a second adult (doctor) to show the heroine's soft side and make a later fight sting.
+h12-02.3	Ranma 1/2 e2 [S]	Let a rival's speech be the comic set piece, so the hero's reply can be a single blunt line.
+h12-03.1	Ranma 1/2 e3 [S]	Let dramatic irony carry a whole episode: the audience knows, one character does not, and the end is his declaration.
+h12-03.2	Ranma 1/2 e3 [S]	Open an episode in the exact place the last one ended so serial viewers get no recap.
+h12-03.3	Ranma 1/2 e3 [S]	Use a ticking clock (an appointed hour) to give a loose farce a spine.
+h12-04.1	Dr. Slump & Arale-chan e1 [S]	Introduce the lead by building her on screen, so each flaw is a gag and a rule.
+h12-04.2	Dr. Slump & Arale-chan e1 [S]	Use a greeting and a farewell catchphrase as bookends.
+h12-04.3	Dr. Slump & Arale-chan e1 [S]	End with a tag after the ending song so the last laugh is separate from the plot.
+h12-05.1	Dr. Slump & Arale-chan e2 [S]	Make an episode from two short gag stories joined by one turn at the eyecatch.
+h12-05.2	Dr. Slump & Arale-chan e2 [S]	Parody the structure: a fast roll-call of clubs lets one punchline per club.
+h12-05.3	Dr. Slump & Arale-chan e2 [S]	Keep the end preview as a tiny voiced sketch.
+h12-07.1	Slayers e1 [S]	Use a 10-second avant that is only the heroine's voice and tagline, then cut to the opening song.
+h12-07.2	Slayers e1 [S]	Let the big weapon be seen only in the last third, and make its result the joke.
+h12-07.3	Slayers e1 [S]	Send the heroine out of the end with money unresolved so the next episode starts on need.
+h12-08.1	Slayers e2 [S]	Open with a recap in the heroine's voice that doubles as a gag, so the avant earns its place.
+h12-08.2	Slayers e2 [S]	Use a small business scene to show the magic system by action.
+h12-08.3	Slayers e2 [S]	End on to-be-continued and a villain's message, not a fight.
+h12-09.1	Slayers e3 [S]	Let the villain's first scene be a polite offer, so the comedy and the threat live in one conversation.
+h12-09.2	Slayers e3 [S]	Reveal a helper with the lore in the middle of an escape instead of a pause.
+h12-09.3	Slayers e3 [S]	End the episode on a question about who is behind it, not an answer.
+h12-10.1	Trigun e1 [S]	Show the legend through rumour for the first third, then reveal the real person as the opposite.
+h12-10.2	Trigun e1 [S]	Turn the first reveal into the midpoint, so the second half is about what the clerks do now.
+h12-10.3	Trigun e1 [S]	End on a plain fact that undoes the legend's worst claim.
+h12-11.1	Trigun e2 [S]	Let the hero hide in the story as a role (bodyguard), so the gag and the plot are one.
+h12-11.2	Trigun e2 [S]	Plant the natural disaster (dam) in dialogue and fire it in the climax.
+h12-11.3	Trigun e2 [S]	Put one quiet wish scene in the middle of a farce to give the ending weight.
+h12-12.1	Trigun e3 [S]	Put one still story in the middle of a comic episode to turn the last third.
+h12-12.2	Trigun e3 [S]	Show a creed in a small deed before the big test.
+h12-12.3	Trigun e3 [S]	Let comic plans fail so the hero's plan feels earned.
+h13-01.1	Full Metal Panic? Fumoffu e1 [S]	Open on a 90-second cold open that states the one rule of the show as a bill plus a radio call, then cut to the title.
+h13-01.2	Full Metal Panic? Fumoffu e1 [S]	Let the straight-faced authority endorse the absurd act, so the audience learns that the world accepts it.
+h13-01.3	Full Metal Panic? Fumoffu e1 [S]	Use two short stories in one episode, with a card between, so a gag idea gets a full arc and does not outstay.
+h13-02.1	Full Metal Panic? Fumoffu e2 [S]	Use two short stories in one episode with a soft beat at the end of each, so the loud middle is bracketed by warmth.
+h13-02.2	Full Metal Panic? Fumoffu e2 [S]	Escalate a gag in rounds where each round changes the tool and keeps the rule, and end by turning the setup on its author.
+h13-02.3	Full Metal Panic? Fumoffu e2 [S]	Spend the chase on a clock and a map: the viewer knows the stakes without exposition.
+h13-03.1	Full Metal Panic? Fumoffu e3 [S]	Start a story from the villain's want, so the heroes' action is a response and the audience knows more than the hero.
+h13-03.2	Full Metal Panic? Fumoffu e3 [S]	Put the emotional scene in a quiet room while the action goes on elsewhere, and cut between them.
+h13-03.3	Full Metal Panic? Fumoffu e3 [S]	Introduce a three-guard gauntlet by a name and a job each, then pay each off with one fight.
+h13-04.1	Galaxy Angel e1 [S]	Make the cold open a complaint list that says what the job is and why it is beneath the heroes.
+h13-04.2	Galaxy Angel e1 [S]	Let a lucky character defuse each danger one beat after it appears, so tension is a set-up for a laugh.
+h13-04.3	Galaxy Angel e1 [S]	Use a menu-card title and a food-named next-episode preview as a repeated format that costs 15 seconds.
+h13-05.1	Galaxy Angel e2 [S]	Let the avant be a hunt for the missing, so the new character walks into the story as the solution.
+h13-05.2	Galaxy Angel e2 [S]	Pay a luck gag with a single final bet, so the whole episode compresses into one spin.
+h13-05.3	Galaxy Angel e2 [S]	Use a small leverage threat (a report to a superior) as the villain's whole menace.
+h13-06.1	Galaxy Angel e3 [S]	Give a gadget a speech tic (full ID recited, interrupted) and cut it off every time until the audience waits for it.
+h13-06.2	Galaxy Angel e3 [S]	Build the middle on a countdown whose only action is passing the blame.
+h13-06.3	Galaxy Angel e3 [S]	End on a reversal of what the object wants: the weapon wants love, not a target.
+h13-07.1	Bobobo-bo Bo-bobo e1 [S]	Open on a fake recap of an episode that never existed, so the exposition itself is the first joke.
+h13-07.2	Bobobo-bo Bo-bobo e1 [S]	Build a villain army as a bureaucracy (meeting, agenda, a mother calling), so the threat is funny and the world is clear.
+h13-07.3	Bobobo-bo Bo-bobo e1 [S]	Escalate one fight by named techniques in the same mould, and end it with a weapon that quarrels with its owner.
+h13-08.1	Bobobo-bo Bo-bobo e2 [S]	Run a contest with stated rules so each performance is a mini-scene and the rule gets a laugh each time.
+h13-08.2	Bobobo-bo Bo-bobo e2 [S]	Use a cold open of three minutes to introduce a new comic character, then start the song.
+h13-08.3	Bobobo-bo Bo-bobo e2 [S]	Let the villain's private life (a date, a phone call) end the boss fight in place of a punch.
+h13-09.1	Bobobo-bo Bo-bobo e3 [S]	Give the hero one trivial daily want, state it in the opening and the closing, and deny it, so the episode has a spine without a plot.
+h13-09.2	Bobobo-bo Bo-bobo e3 [S]	Defeat a villain with a sincere speech that changes who he thinks he is.
+h13-09.3	Bobobo-bo Bo-bobo e3 [S]	Cut to a dream or a stray gag with no set-up, then return with a one-line jump, so the audience stays awake.
+h13-10.1	School Rumble e1 [S]	Introduce each character by a freeze-frame card with a joke label, so no scene needs exposition.
+h13-10.2	School Rumble e1 [S]	Give the hero a deadline (a transfer in two days) in the first act and cancel it by a throwaway line, so the first-episode stakes reset for the series.
+h13-10.3	School Rumble e1 [S]	Close the episode on a chase with no dialogue for about 40 seconds, then cut to the ending song.
+h13-11.1	School Rumble e2 [S]	Open with the biggest gag as a cold open, then run the song.
+h13-11.2	School Rumble e2 [S]	Build a gag on a trapped body and a talker outside the door, so the whole scene is a countdown without a clock.
+h13-11.3	School Rumble e2 [S]	End the episode on a cancellation announcement: the plan collapses by an external voice, so no one has to lose.
+h13-12.1	School Rumble e3 [S]	Put the ending song before the last gag so that the final beat is a coda and the credits sound like a breath.
+h13-12.2	School Rumble e3 [S]	Use a girls' panel scene to state the world's love rules in a rapid list and play it as a game.
+h13-12.3	School Rumble e3 [S]	Let the rescuer be a disguised admirer the heroine does not recognise, so the audience knows more than she does.
+h14-01.1	Monthly Girls' Nozaki-kun e1 [S]	Open with a complete 2 minute mini-story that states the show's single recurring misunderstanding and ends on its punchline, before any music.
+h14-01.2	Monthly Girls' Nozaki-kun e1 [S]	Teach the world's secret by having the protagonist discover it on screen in a chain of small realisations, with the name said aloud like a spell.
+h14-01.3	Monthly Girls' Nozaki-kun e1 [S]	Close by repeating the cold-open gag one notch sadder, so the episode is a loop with a changed emotion.
+h14-02.1	Monthly Girls' Nozaki-kun e2 [S]	Introduce each new character as a 'front' stated in one label and then let one short scene crack it.
+h14-02.2	Monthly Girls' Nozaki-kun e2 [S]	Use the first minute (before the song) to run a small complete gag that already carries the episode's new character.
+h14-02.3	Monthly Girls' Nozaki-kun e2 [S]	Chain two mini-stories (new colleague, then new heroine) in one episode, with the second seeded in the first's last beat.
+h14-03.1	Monthly Girls' Nozaki-kun e3 [S]	Set a false expectation in the cold open (a 'prince' who is a girl) and pay it off within a minute of the main story.
+h14-03.2	Monthly Girls' Nozaki-kun e3 [S]	Make a rehearsal the climax: people performing a scene show their real feelings under the cover of acting.
+h14-03.3	Monthly Girls' Nozaki-kun e3 [S]	End on the author's own blind spot (he drew the same face again) as a callback gag.
+h14-04.1	Ouran High School Host Club e1 [S]	Tell the world's money rule by a single object with a price (a vase, 8 million yen) that also starts the plot.
+h14-04.2	Ouran High School Host Club e1 [S]	End the episode by raising the stakes of the opening debt: the same number, multiplied by ten.
+h14-04.3	Ouran High School Host Club e1 [S]	Use one sincere beat in the climax (a ruined bag) and resolve it in a joke inside the same scene.
+h14-05.1	Ouran High School Host Club e2 [S]	Run an episode as a client case: problem, plan on a board, a timed event, and the plan breaking in the last beat.
+h14-05.2	Ouran High School Host Club e2 [S]	Use a time-jump caption to skip the rehearsal and land on the event itself.
+h14-05.3	Ouran High School Host Club e2 [S]	Resolve the real emotional thread (the couple) before the gag climax so the gag can be pure.
+h14-06.1	Ouran High School Host Club e3 [S]	Put a calendar deadline over a secret and let a series of failed schemes carry the A part.
+h14-06.2	Ouran High School Host Club e3 [S]	Run a B story (the lost father) alongside the A story and let it deliver the emotional turn.
+h14-06.3	Ouran High School Host Club e3 [S]	Let the calm character fix the problem at the midpoint and the warm beat land after the slapstick.
+h14-07.1	Tanaka-kun Is Always Listles e1 [S]	Use a long, near-silent cold open to set the show's speed before the first word.
+h14-07.2	Tanaka-kun Is Always Listles e1 [S]	Build the episode on a wrong explanation (love) replaced by a mundane true one (a cavity) at the three-quarter mark.
+h14-07.3	Tanaka-kun Is Always Listles e1 [S]	Let the lazy character's inner narration state a grand theory over a plain visual.
+h14-08.1	Tanaka-kun Is Always Listles e2 [S]	Bookend an episode with the same ritual gag at the start and end (the threat to the shrine's god).
+h14-08.2	Tanaka-kun Is Always Listles e2 [S]	Make an apparent character change (calm apprentice) the midpoint, and reveal the absurd cause in the last quarter.
+h14-08.3	Tanaka-kun Is Always Listles e2 [S]	End on a new problem arriving at the hero's locker so the next episode starts from a visible object.
+h14-09.1	Tanaka-kun Is Always Listles e3 [S]	Use a very long cold open when the show can carry a whole mini-story; it moves the opening song later without losing the audience.
+h14-09.2	Tanaka-kun Is Always Listles e3 [S]	Introduce an antagonist whose menace is a costume over a soft interest, and expose it through one object (a cookie).
+h14-09.3	Tanaka-kun Is Always Listles e3 [S]	Close the arc with a reversal of the opening gag object (cute sweets become ugly sweets).
+h14-10.1	My Neighbor Seki e1 [S]	Run a whole episode as one location and one escalating silent action, narrated aloud by a witness.
+h14-10.2	My Neighbor Seki e1 [S]	Let the witness take the blame at the end for something the doer did, to close the loop on the 'don't get caught' fear.
+h14-10.3	My Neighbor Seki e1 [S]	Use a repeating caption card for each beat (period and project name) as a cheap running gag and chapter marker.
+h14-11.1	My Neighbor Seki e2 [S]	Give a plain game a three-act story by letting a narrator assign roles (traitor, false king, rescuer).
+h14-11.2	My Neighbor Seki e2 [S]	Flip the narrator's stance mid-episode (disapproval to cheering) as the engine of the joke.
+h14-11.3	My Neighbor Seki e2 [S]	Keep to a single location and let the lesson in the background mirror the subject of the stunt.
+h14-12.1	My Neighbor Seki e3 [S]	Start with a false relief (the neighbour is working!) and cancel it within 10 seconds.
+h14-12.2	My Neighbor Seki e3 [S]	Place a small warm gesture right before the last beat so the closing joke has a contrast.
+h14-12.3	My Neighbor Seki e3 [S]	Finish on an object that reflects the character back at herself, to deliver the punchline without words.
+h15-01.1	Is This a Zombie? e1 [S*]	Put the premise-flip in the first 2 minutes by letting a calm voice-over claim the opposite of what the picture shows.
+h15-01.2	Is This a Zombie? e1 [S*]	Run one ritual phrase twice, first failing then succeeding, so the payoff is a repeat of something the audience already knows.
+h15-01.3	Is This a Zombie? e1 [S*]	Park a short gag after the ending song so the cast gets a last word about the premise.
+h15-02.1	Is This a Zombie? e2 [S*]	Introduce a new character with a three-times-the-same-line self-introduction, then pay it off in the first fight.
+h15-02.2	Is This a Zombie? e2 [S*]	Place the hero's origin flashback after the new arrival's demand, so the backstory is the answer to a question the group just raised.
+h15-02.3	Is This a Zombie? e2 [S*]	Break an earnest moment with one deadpan line, then cut to the song.
+h15-03.1	Is This a Zombie? e3 [S*]	Open and close on the same absurd fight, with the story's serious beat sandwiched between.
+h15-03.2	Is This a Zombie? e3 [S*]	Hide a serious clue in a comic day by moving to a quiet room for one scene and then smash-cutting back to noise.
+h15-03.3	Is This a Zombie? e3 [S*]	Make the secret-keeping stakes visible by having the friend nearly discover it in a public place.
+h15-04.1	Sankarea e1 [S]	Introduce the heroine through other people's talk before she appears, then give her a scene that contradicts the myth.
+h15-04.2	Sankarea e1 [S]	Let the hero's fetish be sincere, not a joke, so the later darker plot is credible.
+h15-04.3	Sankarea e1 [S]	Close on a question that links the two plots, then use the post-song gag for a meta preview.
+h15-05.1	Sankarea e2 [S]	Tell a backstory as a flashback that gets quieter as it goes, then end on a hard cut to the song.
+h15-05.2	Sankarea e2 [S]	Seed a poison in a throwaway line early, then call it back in the last scene.
+h15-05.3	Sankarea e2 [S]	Use a meta post-song gag to give the audience room after a dark ending.
+h15-06.1	Sankarea e3 [S]	Contrast two homes by how people talk, so the audience feels the difference without any location caption.
+h15-06.2	Sankarea e3 [S]	Let the villain speak his logic in full once; the hero's answer then lands as a short line.
+h15-06.3	Sankarea e3 [S]	Use a sceptic character to test a magic rule that the hero has accepted.
+h15-07.1	Beelzebub e1 [S*]	Bracket the episode with the same narrated joke before the song and after the credits.
+h15-07.2	Beelzebub e1 [S*]	Let a character say the exposition and a second character complain about it in the next line.
+h15-07.3	Beelzebub e1 [S*]	Place one sincere action by the 'bad' hero near the end so the comedy has a heart.
+h15-08.1	Beelzebub e2 [S*]	Make a world rule measurable in a unit (here metres) so every scene can threaten it.
+h15-08.2	Beelzebub e2 [S*]	Reuse the same opening narration each week with one changed line.
+h15-08.3	Beelzebub e2 [S*]	Let a household misunderstanding produce the hero's reason to find a new plan.
+h15-09.1	Beelzebub e3 [S*]	Make the baby's reaction the judge of every fight, so the story is a loop of tests.
+h15-09.2	Beelzebub e3 [S*]	End the main story on a failed attempt, then add a short epilogue so the next episode's attempt feels new.
+h15-09.3	Beelzebub e3 [S*]	Seed a sidekick's arrival (the demon moving in) as a practical problem solved by an absurd rule.
+h15-10.1	Nyaruko: Crawling with Love e1 [S*]	Use a Q&A with the sceptic to deliver the world rule in one continuous scene, one fact per joke.
+h15-10.2	Nyaruko: Crawling with Love e1 [S*]	Undercut the hero's heroic reason with a mundane one (shopping) at the midpoint.
+h15-10.3	Nyaruko: Crawling with Love e1 [S*]	End on a cheap stunt (a bed proposal) and a title line spoken by a character.
+h15-11.1	Nyaruko: Crawling with Love e2 [S*]	Give an episode a title that promises a farewell and reverse it in the last two minutes.
+h15-11.2	Nyaruko: Crawling with Love e2 [S*]	Put the action on a theme-park date so the heroine's mission and the hero's discomfort share the same scene.
+h15-11.3	Nyaruko: Crawling with Love e2 [S*]	Reveal a villain's scheme as a banal parody to deflate the stakes.
+h15-12.1	Nyaruko: Crawling with Love e3 [S*]	Announce a plot mission as an office message so it can be derailed by a gag.
+h15-12.2	Nyaruko: Crawling with Love e3 [S*]	End the episode on a ticking clock (a parent arriving in 40 seconds) that was set up from the first episode.
+h15-12.3	Nyaruko: Crawling with Love e3 [S*]	Add a rival as a teammate so the cast stays in one set.
+r01-01.1	Hidamari Sketch e1 [S]	Use a one-minute everyday cold open (a TV, a morning knock) so the world is set before any plot and the title can land on calm.
+r01-01.2	Hidamari Sketch e1 [S]	Make the 'problem of the day' tiny and visual (a half-finished collage on the floor) and let friends solve it by small acts of kindness.
+r01-01.3	Hidamari Sketch e1 [S]	Close each small mystery with a reveal image (secret photos) rather than a line.
+r01-02.1	Hidamari Sketch e2 [S]	Build a spooky thread out of sounds only (a creak, a distant whistle) and answer it with something kind to keep the register cosy.
+r01-02.2	Hidamari Sketch e2 [S]	Give a group a shared craft task so the exposition about the place comes out of their hands and talk.
+r01-02.3	Hidamari Sketch e2 [S]	Put one quiet, almost wordless set piece (a festival walk) late so the ending is a mood and not a punchline.
+r01-03.1	Hidamari Sketch e3 [S]	Use weather as a scene break: a sudden storm moves everyone to a new place without a scene-setting line.
+r01-03.2	Hidamari Sketch e3 [S]	End a story on a half-told warning so the audience's own imagination does the horror work.
+r01-03.3	Hidamari Sketch e3 [S]	Run one list gag (favourite steamed buns) at escalating length, then cut it with a practical object (a bill).
+r01-04.1	Tamako Market e1 [S]	Open with a walk through the whole set so that every stall teaches the location by habit before anything happens.
+r01-04.2	Tamako Market e1 [S]	Let a mystery narrator (the bird) speak over the first minute, then pay it off visually in the first act break.
+r01-04.3	Tamako Market e1 [S]	Interrupt a sad moment with a comic interruption, so the audience still feels it but the character keeps her pride.
+r01-05.1	Tamako Market e2 [S]	Run a loud public plot (the campaign) and a silent private plot (a crush) at once and cut between them on the same object.
+r01-05.2	Tamako Market e2 [S]	Let a character's gimmick (the bird's eyes) solve a practical problem so the gag earns a plot function.
+r01-05.3	Tamako Market e2 [S]	Open on a character's wrong retelling of the last episode as a recap that is also a joke.
+r01-06.1	Tamako Market e3 [S]	Let an outsider character enter a closed world to teach it by reaction.
+r01-06.2	Tamako Market e3 [S]	Pair a loud comic subplot (the bird's crush) with a quiet one (a shy thank-you) and let the loud one carry the outsider to the home.
+r01-06.3	Tamako Market e3 [S]	End on a short, soft line over a quiet shot instead of a joke.
+r01-07.1	Aria the Animation e1 [S]	Open with a voice-over about the theme over pure setting, then land a concrete scene so the theme is already felt.
+r01-07.2	Aria the Animation e1 [S]	Let a guest character ask the rule-questions so exposition is an argument, not a lecture.
+r01-07.3	Aria the Animation e1 [S]	Resolve the theme with a second small story told by a veteran (the couple) rather than stating it once.
+r01-08.1	Aria the Animation e2 [S]	Put the stranded guest in the rival's room so one location gives instant exposition of the hierarchy.
+r01-08.2	Aria the Animation e2 [S]	Turn a loud quarrel into a quiet flashback, then back to a race, for a rhythm of loud, soft, active.
+r01-08.3	Aria the Animation e2 [S]	Let an antagonist's behaviour prove to be the form of her affection in the last third.
+r01-09.1	Aria the Animation e3 [S]	Plant the episode's emotional question (a girl who won't smile) in a one-line avant and answer it with a physical reaction (a laugh) at the climax.
+r01-09.2	Aria the Animation e3 [S]	Use a tour as a frame: every landmark delivers a world fact while the characters' relationship moves between stops.
+r01-09.3	Aria the Animation e3 [S]	Let narration run over the opening song to keep the story moving without dropping the signature song.
+r01-10.1	Barakamon e1 [S]	Open the pilot with the protagonist's flaw in action (a punch) so that the exile is cause and effect.
+r01-10.2	Barakamon e1 [S]	Use a child's blunt line as the emotional trigger, then reward it with a shared place (the sea wall).
+r01-10.3	Barakamon e1 [S]	Finish on an unexpected gift at the door as a tag after the song, so the comedy has the last word.
+r01-11.1	Barakamon e2 [S]	Switch the point of view in the cold open to a secondary character so the second lead's arc is set before the lead returns.
+r01-11.2	Barakamon e2 [S]	Put an illness in the middle of a comedy so the community's kindness is a payoff, not a speech.
+r01-11.3	Barakamon e2 [S]	Seed a ghost rumour as a kid's joke and pay it off with a deadpan professional remark.
+r01-12.1	Barakamon e3 [S]	Place the protagonist's setback at the midpoint so the second half has to answer it.
+r01-12.2	Barakamon e3 [S]	Give the lesson to a minor, funny character in a comic setting so it does not feel like a sermon.
+r01-12.3	Barakamon e3 [S]	Use a communal event (a throwing contest) as the climax so a crowd and a lesson can share the same set.
+r02-04.1	Panty & Stocking with Garter e1 [S*]	Cut the episode into two self-contained 11-minute stories with a title card between them; each has its own bribe, Ghost and payoff.
+r02-04.2	Panty & Stocking with Garter e1 [S*]	Bracket the episode with the same narrator speech at the start and end so the world rule is restated as a ritual.
+r02-04.3	Panty & Stocking with Garter e1 [S*]	Make the stake tiny and concrete (a promised dessert) so the monster's size stops mattering.
+r02-05.1	Panty & Stocking with Garter e2 [S*]	Give the supporting human a gadget that explains the monster in one line so the lead cast can stay lazy.
+r02-05.2	Panty & Stocking with Garter e2 [S*]	End the second half with a credit-joke twist that punishes one lead for her own scheme.
+r02-05.3	Panty & Stocking with Garter e2 [S*]	Open one half in a school and the other in a media setting so each half has its own set of jokes.
+r02-06.1	Panty & Stocking with Garter e3 [S*]	Let the Ghost's rule exploit the lead characters' flaw (quarrel) so the fix is character, not power.
+r02-06.2	Panty & Stocking with Garter e3 [S*]	Use a repeated voice-over text at the start and end of a half, with one new line added at the end.
+r02-06.3	Panty & Stocking with Garter e3 [S*]	Give a long wordless action stretch (about a minute) at the high point of the second half.
+r02-07.1	Sgt. Frog (Keroro Gunso) e1 [S*]	Open with a grave voice-over that sets up a grand story, then cut to the humblest chore to get a laugh and teach the real premise at once.
+r02-07.2	Sgt. Frog (Keroro Gunso) e1 [S*]	Make the second half retell the premise as an origin so a new viewer is caught up without exposition.
+r02-07.3	Sgt. Frog (Keroro Gunso) e1 [S*]	Use a spoken 'details follow in the second part' line as a hand-off bumper at the midpoint.
+r02-08.1	Sgt. Frog (Keroro Gunso) e2 [S*]	Introduce a new character with a spoken data-card sheet that the character reads about himself so exposition becomes a joke.
+r02-08.2	Sgt. Frog (Keroro Gunso) e2 [S*]	Run a romance subplot in the second half where the lead frog is the obstacle but not the point of view.
+r02-08.3	Sgt. Frog (Keroro Gunso) e2 [S*]	End with a presenter-style address to the audience, then a 'two stories' tease as a quick button.
+r02-09.1	Sgt. Frog (Keroro Gunso) e3 [S*]	Number the failed attempts on screen so the audience feels the pattern and the escape arrives as a relief.
+r02-09.2	Sgt. Frog (Keroro Gunso) e3 [S*]	Hide the simple answer in the hero's own gear so the solution is a reveal about the character, not the world.
+r02-09.3	Sgt. Frog (Keroro Gunso) e3 [S*]	Spend the second half on a surveillance gag where the audience sees the hero doing nothing and the suspicion itself is the joke.
+r02-10.1	Hinamatsuri e1 [S]	Make the lead adult a worker with a clear rule list so every scene tests a rule the audience has heard.
+r02-10.2	Hinamatsuri e1 [S]	Put the strangest event (a capsule with a girl) in the cold open and use a title card as the entry to the story.
+r02-10.3	Hinamatsuri e1 [S]	Close the episode with a post-ending sting that introduces the next problem.
+r02-11.1	Hinamatsuri e2 [S]	Turn the expected fight into a rule-bound game so the 'duel' resolves as character comedy.
+r02-11.2	Hinamatsuri e2 [S]	Run a parallel B-plot with an adult lead so the episode alternates between kids and parents.
+r02-11.3	Hinamatsuri e2 [S]	Pay off the whole night with an invoice scene the next morning.
+r02-12.1	Hinamatsuri e3 [S]	Teach a world rule by following a mentor through a work montage so the viewer learns what to do rather than being told.
+r02-12.2	Hinamatsuri e3 [S]	Split the episode into two characters' stories that share a theme (earning your place) and keep the same side cast.
+r02-12.3	Hinamatsuri e3 [S]	Put a quiet payoff scene before the song and a one-beat sting after it.
+r03-01.1	Tengen Toppa Gurren Lagann e1 [S]	Open on the end-of-series scale image for under 90 seconds, then smash-cut to a tiny everyday job so the audience waits for the promise to be earned.
+r03-01.2	Tengen Toppa Gurren Lagann e1 [S]	Let the loudest character state the world's rule as a belief, have the authority figure punish it, then let a physical event (something dropping in) prove him right without a lecture.
+r03-01.3	Tengen Toppa Gurren Lagann e1 [S]	Make the hero's key object, shown early as a keepsake, become the weapon at the single moment he asks for power.
+r03-02.1	Tengen Toppa Gurren Lagann e2 [S]	Teach three rules in one episode by attaching each to an action in progress (a retreat at dusk, a book, a morning shake), never to a briefing scene.
+r03-02.2	Tengen Toppa Gurren Lagann e2 [S]	Pay off an old setup (the childhood quake) by revealing its cause in the middle of the next episode, turning comic fear into a goal.
+r03-02.3	Tengen Toppa Gurren Lagann e2 [S]	End a loud finishing-move climax with a silent dawn image of a single prop (a grave) so the comedy cannot follow it.
+r03-03.1	Tengen Toppa Gurren Lagann e3 [S]	Make the second-act low point a character's private flaw (Simon's fear), not a bigger enemy: the new enemy is only the thing that exposes it.
+r03-03.2	Tengen Toppa Gurren Lagann e3 [S]	Let the hero's rival-friend show the answer by example (getting up repeatedly) rather than by speech, then give the decision to the follower.
+r03-03.3	Tengen Toppa Gurren Lagann e3 [S]	Resolve the fight with a new capability unlocked by the emotional turn (combining) so the character beat and the action beat are the same moment.
+r03-04.1	FLCL e1 [S]	Start with a deadpan voice-over that declares a rule about the town, then break it in the next image; use the same device each time you need to shift tone.
+r03-04.2	FLCL e1 [S]	Close the episode by repeating the opening exchange (here a piece of gum) with one meaning changed, so the circle shows the character's change without a speech.
+r03-04.3	FLCL e1 [S]	Name the strange thing with a fake medical term said by a trusted authority, so the world rule is a joke and an explanation at once.
+r03-05.1	FLCL e2 [S]	Place a wordless 60-second stretch mid-episode to reset tone; it makes the next conversation feel private.
+r03-05.2	FLCL e2 [S]	Describe the world's rule through a toy in a character's hand (a game with the same rules as the town's real problem).
+r03-05.3	FLCL e2 [S]	End on the hero's decision in voice-over rather than on the action, so the fight serves the choice.
+r03-06.1	FLCL e3 [S]	Use a school play (a story inside the story) as the frame so every character's lie has a mirror and the finale is a performance.
+r03-06.2	FLCL e3 [S]	Give the secondary girl the emotional spine and let the protagonist be the witness, so the episode feels different from the last.
+r03-06.3	FLCL e3 [S]	End on a prop gag (the glasses are fake) that is also the character's confession.
+r03-07.1	One-Punch Man e1 [S]	Run a complete mini-episode before the opening song so the joke, the hero and the voice are all shown in three minutes.
+r03-07.2	One-Punch Man e1 [S]	Stack escalating villains whose speeches grow while the hero's answers get shorter, then cut to a mundane concern.
+r03-07.3	One-Punch Man e1 [S]	Place one quiet voice-over about the hero's emptiness in the middle of the comedy, as a short dip and not a scene.
+r03-08.1	One-Punch Man e2 [S]	Introduce the second lead by letting him fail in front of the hero, then make him ask to be taught: it sets the pair's dynamic in one scene.
+r03-08.2	One-Punch Man e2 [S]	Put the song after a self-contained opening piece, and put a short cutaway to the villains after the ending song as a post-credits hook.
+r03-08.3	One-Punch Man e2 [S]	Make the hero angry about a trivial cost (a broken ceiling) at the peak of the fight to cut the tension.
+r03-09.1	One-Punch Man e3 [S]	Give the villain a one-minute tragic fairy-tale backstory in the avant so his later violence has a shape and the hero's boredom has contrast.
+r03-09.2	One-Punch Man e3 [S]	Make the power secret a banal routine delivered earnestly by the strongest person to the strongest monster.
+r03-09.3	One-Punch Man e3 [S]	Cut from the end of the fight to a mundane deadline (a shop closing), and use a short after-credits tag to move the plot on.
+r03-10.1	Gintama e1 [S]	Introduce the whole cast with caption freezes during a chase in the cold open, so the opening song is not needed to explain who they are.
+r03-10.2	Gintama e1 [S]	Put the host or hero's direct address to the audience right after the opening song as a promise of what the hour will do.
+r03-10.3	Gintama e1 [S]	Let a client's sad story be interrupted by jokes until the point it is told plainly, so the audience waits for the real scene.
+r03-11.1	Gintama e2 [S]	Let the weak client do the climax action himself with the one skill taught in part one; the heroes only buy him time.
+r03-11.2	Gintama e2 [S]	Put the sincere story in the quiet bar scene and keep every joke out of it, then bounce back with a hangover gag.
+r03-11.3	Gintama e2 [S]	Show the result in a letter on screen after the ending, so the family reunion needs no scene.
+r03-12.1	Gintama e3 [S]	Put a very short meta line before the opening song and the real story after it, so the song is a joke beat and not a wall.
+r03-12.2	Gintama e3 [S]	Start the story with a quiet, sincere flashback line and then break it with a diner gag; pay the line off in the climax.
+r03-12.3	Gintama e3 [S]	After the ending song, run a 30-second tag that moves the running joke forward and sets the next episode.
+r04-01.1	Chainsaw Man e1 [S*]	Let a hero's debt or lack be a running gag in the first minute so the world rule needs no lecture.
+r04-01.2	Chainsaw Man e1 [S*]	Let the mid-episode trap reverse the meaning of the sweet scene just before it.
+r04-01.3	Chainsaw Man e1 [S*]	End on a callback to the hero's smallest stated want, delivered by the person who will become the next problem.
+r04-02.1	Chainsaw Man e2 [S*]	Cut the first scene short on a power-dynamic line, then run the opening song, so the song is a pause between two beats of the same conversation.
+r04-02.2	Chainsaw Man e2 [S*]	Put the hero's real want (a girl) and the supposed job in conflict in the same scene.
+r04-02.3	Chainsaw Man e2 [S*]	Let a serious speech end on a joke so the episode keeps its pace.
+r04-03.1	Chainsaw Man e3 [S*]	Use a side scene with secondary characters to explain a world rule while the leads are in transit.
+r04-03.2	Chainsaw Man e3 [S*]	Stage a betrayal as a comedy beat that is revealed to be a real threat after the cut.
+r04-03.3	Chainsaw Man e3 [S*]	Let the climax reuse the transformation the hero has already used once and give it a new setting (the city).
+r04-04.1	Hell Girl e1 [S*]	Teach the world's rule by repeating one fixed ritual speech every episode so only episode 1 needs to explain it.
+r04-04.2	Hell Girl e1 [S*]	End the story on a quiet image of the cost (the mark) instead of the villain's fall.
+r04-04.3	Hell Girl e1 [S*]	Make the horror a place the villain is brought to, with a different light and a stage-like trial.
+r04-05.1	Hell Girl e2 [S*]	Give the villain a signature children's rhyme and play it back at his punishment.
+r04-05.2	Hell Girl e2 [S*]	Make the trusted authority figure the hidden threat, revealed at the half.
+r04-05.3	Hell Girl e2 [S*]	Let the heroine delay the decision across the middle so the audience watches the danger come closer.
+r04-06.1	Hell Girl e3 [S*]	Reuse a crowd sound from act one as the horror chorus of the punishment.
+r04-06.2	Hell Girl e3 [S*]	Let the punishment mimic the offender's own craft (a game, a stage) so it feels earned.
+r04-06.3	Hell Girl e3 [S*]	End on the town's version of the story to show the cost is not only the hero's.
+r04-07.1	The Promised Neverland e1 [S*]	Put a calm, plot-relevant opening (the forbidden gate) before the song so the later reveal has a promise.
+r04-07.2	The Promised Neverland e1 [S*]	Hold the horror turn to the last third and let a sweet child's errand lead the heroes into it.
+r04-07.3	The Promised Neverland e1 [S*]	Frame the heroes' plan as a game they already play, so the audience believes they can pull it off.
+r04-08.1	The Promised Neverland e2 [S*]	Put a one-breath avant on the previous episode's wound, then cut to the song.
+r04-08.2	The Promised Neverland e2 [S*]	Prove a hidden rule by an event (the lost child found at once) instead of explaining it.
+r04-08.3	The Promised Neverland e2 [S*]	Introduce the next antagonist as a new face in the final seconds, in plain view.
+r04-09.1	The Promised Neverland e3 [S*]	Turn a game the audience has already seen (tag) into the episode's set piece against a new, stronger opponent.
+r04-09.2	The Promised Neverland e3 [S*]	Give every adult antagonist a visible rivalry so the heroes can use it.
+r04-09.3	The Promised Neverland e3 [S*]	Prove the hidden rule with a physical clue (the ear mark) found by the child who is not the planner.
+r04-10.1	Summer Time Rendering e1 [S*]	A cold open as long as one fifth of the episode can set tone and hero before the song if it carries its own small hook.
+r04-10.2	Summer Time Rendering e1 [S*]	End on the loop reset repeating the first gag, so the opening joke becomes the sting.
+r04-10.3	Summer Time Rendering e1 [S*]	Plant a catchphrase in the first minute and break it in the climax.
+r04-11.1	Summer Time Rendering e2 [S*]	Put the eyecatch at the death-and-reset so the second half begins with a wake-up.
+r04-11.2	Summer Time Rendering e2 [S*]	In the second loop, replay a scene with one change so the audience enjoys the difference.
+r04-11.3	Summer Time Rendering e2 [S*]	Prove a supernatural rule to a skeptic with a recording the hero planned in advance.
+r04-12.1	Summer Time Rendering e3 [S*]	Use a festival as the relaxing middle of a dark story and end on one eerie image in the crowd.
+r04-12.2	Summer Time Rendering e3 [S*]	Cut the ending song for an episode that ends on an emotional image.
+r04-12.3	Summer Time Rendering e3 [S*]	Let a side character name the testable rule so the hero's plan is a team effort.
+r05-01.1	Hakumei and Mikochi e1 [Y]	Hide the reveal inside a small object: the same creature is described twice in two lights, and the audience puts the two together before the characters do.
+r05-01.2	Hakumei and Mikochi e1 [Y]	Use a second short chapter in the same episode to change the guide to the world (quest to tour) so exposition rides on a walk.
+r05-01.3	Hakumei and Mikochi e1 [Y]	Make the recurring ritual food (soup) the thing the payoff steals.
+r05-02.1	Hakumei and Mikochi e2 [Y]	Run one supernatural rule through three short chapters in three moods (joy, fright, loss) so the rule is taught without a lecture.
+r05-02.2	Hakumei and Mikochi e2 [Y]	Turn a rivalry into friendship with one small kind act (a household remedy) rather than a fight.
+r05-02.3	Hakumei and Mikochi e2 [Y]	Let an object's own choice, not a mechanical fault, be the reason a repair fails: a quiet ending with real weight.
+r05-03.1	Hakumei and Mikochi e3 [Y]	Use one disaster (the explosion) to move the cast to a new location and a new mood for the rest of the chapter.
+r05-03.2	Hakumei and Mikochi e3 [Y]	Reuse a character or tool set up one episode ago as a punchline in the next.
+r05-03.3	Hakumei and Mikochi e3 [Y]	End a comedy-of-errors chapter on a plain competent work scene so the show shows its characters have skill.
+r05-08.1	Jujutsu Kaisen e2 [S]	Open with a long avant (almost six minutes) that finishes the previous cliffhanger and sets the premise before the title, then run the opening song only after the audience knows what the show is.
+r05-08.2	Jujutsu Kaisen e2 [S]	Let the villain deliver his own exposition in the hero's own face, so the lore comes with a threat and a gag.
+r05-08.3	Jujutsu Kaisen e2 [S]	Test the hero by attack and by argument at the same time; the speech is the climax and the action is its cover.
+r05-08.4	Jujutsu Kaisen e2 [S]	End on a comic tag that introduces next episode's character from a distance.
+r05-09.1	Jujutsu Kaisen e3 [S]	Introduce the new character in a short pre-title scene as a joke staged by an adult, so the audience meets her before the show names her.
+r05-09.2	Jujutsu Kaisen e3 [S]	Say the world's key rule twice, once as a briefing and once inside the fight when it bites, so the lesson is remembered.
+r05-09.3	Jujutsu Kaisen e3 [S]	End the story with a warm bicker, then put the cliffhanger (a one-line log) right before the ending song and a comic omake after it.
+r05-09.4	Jujutsu Kaisen e3 [S]	Let the heroine's reason be small and selfish (living in the city), so the audience reads her as human, not a mouthpiece.
+r05-10.1	Magical Circle Guru Guru (19 e1 [S]	Put the hero's refusal in the first act as a want that runs against the plot, and have the family force him with games, not threats.
+r05-10.2	Magical Circle Guru Guru (19 e1 [S]	Teach the magic rule by a failed demonstration so the audience learns the risk by watching it happen.
+r05-10.3	Magical Circle Guru Guru (19 e1 [S]	Use game-interface captions read aloud by a narrator as a recurring joke that also tells the audience what just happened.
+r05-11.1	Magical Circle Guru Guru (19 e2 [S]	Stage the key world exposition (a King's speech) as a scene that the comic character keeps interrupting.
+r05-11.2	Magical Circle Guru Guru (19 e2 [S]	Use a trial with a rival so the audience gets a humiliation for the rival and a win for the hero in one beat.
+r05-11.3	Magical Circle Guru Guru (19 e2 [S]	Fill the quiet part of the episode with a shopping scene that shows who the characters are by what they buy, then close it with a letter.
+r05-12.1	Magical Circle Guru Guru (19 e3 [S]	Let the fight be won by the support character, so the hero's weakness is the engine of the plot.
+r05-12.2	Magical Circle Guru Guru (19 e3 [S]	Name each spell with a caption, so the spells become a running collectible and the audience learns the rules by the cards.
+r05-12.3	Magical Circle Guru Guru (19 e3 [S]	End the story act with a team expansion (the children join), then use a mini-tag and a title card for the hook.
