@@ -1,5 +1,7 @@
 # Endgame screenshot gallery
 
+The latest six native GBA frames come from ROM `8c101bf1aa0e4a0d3f19b82d17ac4ee492d2cf1e66215e2d2ea1e99c69f9970a`. They show the courtyard, Bishop Bonebottom, Pipe Works, Gary’s bandstand, the skybridge and Bone Jester’s organ gate. The sheet enlarges pixels exactly 2×. Both versions of the bandstand capture are included so the objective text can be reviewed separately. [Latest sheet](studio-and-field/overview.png) · [Native images](studio-and-field) · [Paired moving-route timings](../../benchmarks/gba-3d-fps-20-dec2.csv)
+
 ## December 2 combat follow-up
 
 The six captures come from the GBA release with SHA-256 `76acf700fcb637694dea5914074832f75ad0146c8614f069d5926dabdc67eaef`. They show the same map positions and camera modes used for the earlier critique. The sheet enlarges native 240×160 frames exactly 2×. G04 shows Gary on stage after the objective text clears. The timed entry frame is available separately. [Six-frame sheet](fps-followup/overview.png) · [G03 Pipe Works](fps-followup/G03.png) · [G04 at entry](fps-followup/G04.png) · [G04 after the message](fps-followup/bandstand-clear.png) · [FPS measurements](../../GBA.md#december-2-moving-combat-and-studio-follow-up)

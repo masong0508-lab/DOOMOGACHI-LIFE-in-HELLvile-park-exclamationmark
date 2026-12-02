@@ -13,6 +13,26 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### December 2 Breach and arena playtest
+
+Balanced averaged **25.1 drawn FPS** across 24 moving routes in mGBA, up from 24.4 at revision `66b0c904`. The test drives the player through all 11 playable Breaches and the arena, in both cameras, for 130 logic ticks per measured route. All 24 passed the new 20 FPS gate and 19 reached 22 FPS. The lowest result was Graveyard in third person at 20.6. The minimum full-screen world raster stayed 120×80 with a native-resolution HUD. [Paired moving routes](benchmarks/gba-3d-fps-20-dec2.csv)
+
+| Scene | Previous drawn FPS | Updated drawn FPS |
+| --- | ---: | ---: |
+| Graveyard, third person | 18.5 | 20.6 |
+| Sugar Rush Sewers, third person | 18.9 | 20.8 |
+| Sugar Rush Sewers, first person | 19.4 | 21.8 |
+| Pipe Works, looking across the lava canal | 18.5 | 24.5 |
+| Boneyard Buffet, facing Gary’s bandstand | 19.2 | 24.5 |
+
+A second tour approaches each level, holds fire through two turns, then advances while firing. **Smooth** cleared 20 drawn FPS in all 24 encounters (20.5–29.8). **Balanced** cleared 20 in 20 of 24 (18.9–29.8). Each result averages a 130-tick encounter. The highest first-person frame cost in the Balanced firing tour fell from 308.4 to 85.8 ms. The GBA ROM contains the stock weapon poses. A custom-painted pistol still took 211 ms on its first raise and 52 ms on its first shot in a separate check. In the automated Vape Cellar demo, the bot skips unreachable goals while their boundary stays closed. The late section rose from 10.3 to 15.1 FPS. The seed-7 demo cleared all 17 enemies, and the seed-1 route matched its original position and waypoint checks for 1,853 ticks. [Paired fighting and turning routes](benchmarks/gba-3d-fighting-dec2.csv)
+
+Balanced uses a 23-cell horizon in Graveyard and 28 cells in Sewers. Smooth uses 17 and 21 respectively, plus 24 in Cloud Nine. Both cameras use the selected horizon through tier changes. Max retains longer sightlines. At the 80-row tier, the ROM supplies the exact vertically projected sky samples in column order. All 152,064 sampled texels across nine sky frames match the direct projection. A stationary view can reuse the world image after checking the camera pose, visible cells, effective door and lift heights, palette and animated materials. Enemies, pickups, shadows and the HUD are drawn each frame. The cartridge has 2,404 bytes of EWRAM free and a 6,264-byte main stack.
+
+The renderer comparison used identical per-tick controller input for walking, firing and turning. The full actor pool, player state, four AI arrays and RNG matched the rendering control on all 1,776 ticks. Core regressions exercise fatal burn during a melee or boss transition and flyer collision with a solid wall.
+
+The six endgame frames are native 240×160 captures from the release ROM. Matching camera checks measured G01 at 28.8, G02 at 25.2, G03 at 24.5, G04 at 24.5, G05 at 29.8, G06 at 28.3 drawn FPS. Run `make -C gba test-3d-census test-3d-fighting capture-endgame` to repeat the walking, shooting and gallery checks. [Endgame review sheet](media/endgame/studio-and-field/overview.png)
+
 ### December 2 moving combat and Studio follow-up
 
 Across the same 24 moving views in mGBA, Balanced improved from **22.1 to 24.4 drawn FPS**. Eighteen views reached 22 FPS, up from ten. Three reached 29.5 FPS. Twenty-two views improved, third-person Undercroft held at 30.0, and first-person Cloud Nine went from 24.1 to 24.0. Logic ran at 29.7–30.1 ticks/s. Every view kept at least 120×80 world detail under the 240×160 HUD. Third-person Graveyard still has the largest gap to 30. [All 24 paired measurements](benchmarks/gba-3d-fps-followup-dec2.csv)

@@ -15,8 +15,9 @@ how to land and how to resolve rebase conflicts); progress is in `docs/design/he
 ## Pilot reanimation and game performance handoff (December 2, 2026)
 
 Claude, please continue reanimating the pilot. Codex's current game pass covers
-Graveyard and Sewers combat performance on GBA, the Hoof field renderer, and
-song playback and lyric fit in Advanced Studio. The pilot shots, animation,
+GBA combat rendering and enemy simulation, Breach collectibles, Hoof’s signed
+field ledger, the playable Household Studio and choir, and Dreamcast/PS2 field
+camera pacing. The pilot shots, animation,
 show audio, and generated episode assets are yours for this pass. If either
 task needs the same game renderer, audio backend, or build file, leave the path
 and the intended change in the shared stream notes before editing it. Fetch
