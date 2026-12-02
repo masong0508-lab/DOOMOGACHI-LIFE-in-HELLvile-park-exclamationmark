@@ -546,6 +546,8 @@ static void flops_draw(float fx, float fyy, float s, const Dyn *d, int lod) {
     bn(fx - 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK); bn(fx + 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK);
     if (lod >= 2) { bn(fx, fyy - 3.2f * s, 0.9f * s, 0.6f * s, 0, PAL_WHITE); wd_line(fx - 0.5f * s, fyy - 3.0f * s, fx + 0.5f * s, fyy - 3.0f * s, 0.01f, INK); }
 }
+/* [fix] a point on the robe's hem, which runs from corner a to corner b: lx = where the point sits on the hem at rest */
+static float hem_at(float a, float b, float lx, float hw) { return a + (b - a) * (lx + hw) / (2 * hw); }
 /* [appeal] a small outlined spike of fur or cloth: base a-b, tip q */
 static void spike(float ax, float ay, float bx, float by, float qx, float qy, uint8_t c) {
     wd_tri(ax, ay, bx, by, qx, qy, c);
@@ -687,10 +689,9 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             wd_quad(BP(-6.6f * wdt * bw, 1), BP(6.6f * wdt * bw, 1), LX(xR, yR), LY(xR, yR), LX(xL, yL), LY(xL, yL), of, 0);
             wd_line(BP(-6.9f * wdt * bw, 1.5f), LX(xL, yL), LY(xL, yL), 0.01f, INK); wd_line(BP(6.9f * wdt * bw, 1.5f), LX(xR, yR), LY(xR, yR), 0.01f, INK);
             wd_line(LX(xL, yL), LY(xL, yL), LX(xR, yR), LY(xR, yR), 0.01f, INK);
-            { float ax_, ay_, bx_, by_; ax_ = (xL + (xR - xL) * (hw - 0.4f + hw) / (2 * hw)); ay_ = (yL + (yR - yL) * (hw - 0.4f + hw) / (2 * hw)) - 0.3f;
-              bx_ = (xL + (xR - xL) * (3.6f + hw) / (2 * hw)); by_ = (yL + (yR - yL) * (3.6f + hw) / (2 * hw)) - 0.3f;
-              wd_quad(BP(2.5f * wdt * bw, 2), BP(6.6f * wdt * bw, 2), LX(ax_, ay_), LY(ax_, ay_), LX(bx_, by_), LY(bx_, by_), wd_dk(of), 0); }   /* the shaded side */
-            if (lod >= 1) for (int q = -1; q <= 1; q++) { float fx_ = (xL + (xR - xL) * (q * 3.4f + hw) / (2 * hw)), fy_ = (yL + (yR - yL) * (q * 3.4f + hw) / (2 * hw)) - 0.4f;
+            float sx0 = hem_at(xL, xR, hw - 0.4f, hw), sy0 = hem_at(yL, yR, hw - 0.4f, hw) - 0.3f, sx1 = hem_at(xL, xR, 3.6f, hw), sy1 = hem_at(yL, yR, 3.6f, hw) - 0.3f;
+            wd_quad(BP(2.5f * wdt * bw, 2), BP(6.6f * wdt * bw, 2), LX(sx0, sy0), LY(sx0, sy0), LX(sx1, sy1), LY(sx1, sy1), wd_dk(of), 0);   /* the shaded side */
+            if (lod >= 1) for (int q = -1; q <= 1; q++) { float fx_ = hem_at(xL, xR, q * 3.4f, hw), fy_ = hem_at(yL, yR, q * 3.4f, hw) - 0.4f;
                 wd_line(BP(q * 2.6f, 5.5f), LX(fx_, fy_), LY(fx_, fy_), 0.3f * s, q > 0 ? INK : wd_dk(of)); }   /* folds */
         }
     }
