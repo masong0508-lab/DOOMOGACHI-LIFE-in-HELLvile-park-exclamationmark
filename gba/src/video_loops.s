@@ -429,38 +429,81 @@ r3d_up2:
 
     .section .iwram_3d, "ax", %progbits
     .align 2
+    .macro EXPAND_WORD lo, hi
+    mov     \hi, \lo, lsr #16
+    DUP_PAIR \lo, \lo, lr
+    DUP_PAIR16 \hi
+    .endm
     .type   r3d_up2_rows, %function
 r3d_up2_rows:
-1:  add     r7, r6, #240
+    push    {r0, r1, r3, lr}            @ row tails, width and last row
+.Lup2_row:
+    add     r7, r6, #240
+    ldr     r1, [sp, #4]
+    @ Consume the one to three rightmost pairs, then a four-pair
+    @ remainder if needed. The packed groups start word-aligned.
     ands    r12, r1, #3
-    bne     2f                         @ only partial widths take this branch
-    mov     r12, r1, lsr #2            @ aligned nonzero width: at least one group
-4:  ldmdb   r4!, {r8, r10}              @ "a a b b", "c c d d"
-    mov     r9, r8, lsr #16
-    mov     r11, r10, lsr #16
-    DUP_PAIR r8, r8, r2
-    DUP_PAIR16 r9
-    DUP_PAIR r10, r10, r2
-    DUP_PAIR16 r11
-    stmdb   r6!, {r8-r11}
-    stmdb   r7!, {r8-r11}
-    subs    r12, r12, #1
-    bne     4b
-5:  subs    r3, r3, #1
-    subge   r4, r4, r0
-    subge   r6, r6, lr
-    bge     1b
-    pop     {r4-r11, lr}
-    bx      lr
-2:  ldrh    r8, [r4, #-2]!
+    beq     .Lup2_packed
+.Lup2_tail:
+    ldrh    r8, [r4, #-2]!
     DUP_PAIR16 r8
     str     r8, [r6, #-4]!
     str     r8, [r7, #-4]!
     subs    r12, r12, #1
-    bne     2b
-    movs    r12, r1, lsr #2
-    bne     4b
-    b       5b
+    bne     .Lup2_tail
+.Lup2_packed:
+    mov     r12, r1, lsr #3
+    tst     r1, #4
+    beq     .Lup2_groups
+    ldmdb   r4!, {r8, r10}
+    EXPAND_WORD r8, r9
+    EXPAND_WORD r10, r11
+    stmdb   r6!, {r8-r11}
+    stmdb   r7!, {r8-r11}
+.Lup2_groups:
+    cmp     r12, #0
+    beq     .Lup2_next
+    @ In an all-one-colour group the input words already contain the
+    @ expanded colour. After the first mismatch use the general loop
+    @ for the rest of this row, avoiding a test per textured group.
+.Lup2_uniform:
+    ldmdb   r4!, {r0, r2, r8, r10}
+    cmp     r0, r2
+    cmpeq   r0, r8
+    cmpeq   r0, r10
+    cmpeq   r0, r0, ror #8
+    bne     .Lup2_expand
+    mov     r1, r0
+    mov     r3, r0
+    mov     r9, r0
+    mov     r11, r0
+    stmdb   r6!, {r0-r3, r8-r11}
+    stmdb   r7!, {r0-r3, r8-r11}
+    subs    r12, r12, #1
+    bne     .Lup2_uniform
+    b       .Lup2_next
+.Lup2_textured:
+    ldmdb   r4!, {r0, r2, r8, r10}
+    @ Four source words become eight destination words in register order.
+.Lup2_expand:
+    EXPAND_WORD r0, r1
+    EXPAND_WORD r2, r3
+    EXPAND_WORD r8, r9
+    EXPAND_WORD r10, r11
+    stmdb   r6!, {r0-r3, r8-r11}
+    stmdb   r7!, {r0-r3, r8-r11}
+    subs    r12, r12, #1
+    bne     .Lup2_textured
+.Lup2_next:
+    ldmia   sp, {r0, r1, r3, lr}
+    subs    r3, r3, #1
+    strge   r3, [sp, #8]
+    subge   r4, r4, r0
+    subge   r6, r6, lr
+    bge     .Lup2_row
+    add     sp, sp, #16
+    pop     {r4-r11, lr}
+    bx      lr
     .size   r3d_up2_rows, . - r3d_up2_rows
 
 @ r3d_up4: exact direct quarter-resolution (4x horizontal and vertical)
@@ -473,8 +516,7 @@ r3d_up2_rows:
 @ left exactly like r3d_up2. No extra RAM or intermediate framebuffers.
 @ Arguments: r0 base, r1 source halfwords/row, r2 source rows;
 @ stride is 240 bytes/row, as in r3d_up2.
-@ Row setup stays in ROM. Only the word loop uses the 3D overlay,
-@ sharing the existing scaler budget with the 2x row loop.
+@ This retired quality tier stays in ROM for the engine pixel fixtures.
     .section .text.r3d_up4, "ax", %progbits
     .arm
     .align 2
@@ -511,8 +553,7 @@ r3d_up4:
 .Lup4_words:
     movs    r2, r1, lsr #1          @ each word holds two halfwords
     beq     .Lup4_next
-    mov     lr, pc
-    ldr     pc, =r3d_up4_row
+    bl      r3d_up4_row
 .Lup4_next:
     sub     r4, r4, #240            @ all reads ended at the source row start
     subs    r3, r3, #1
@@ -523,7 +564,7 @@ r3d_up4:
     .ltorg
     .size   r3d_up4, . - r3d_up4
 
-    .section .iwram_3d, "ax", %progbits
+    .section .text.r3d_up4, "ax", %progbits
     .align 2
     .type   r3d_up4_row, %function
 r3d_up4_row:
@@ -554,7 +595,7 @@ r3d_up4_row:
 @ Source and destination are the SAME Mode 4 VRAM page; reverse order
 @ preserves unread input. Even input rows repeat twice, odd rows thrice:
 @ 32*2 + 32*3 = 160 output rows. The scaler uses the existing VRAM page.
-@ Keep setup in ROM and expand each row in IWRAM.
+@ This retired quality tier stays in ROM for the engine pixel fixtures.
     .section .text.r3d_up5x2, "ax", %progbits
     .arm
     .align 2
@@ -575,9 +616,7 @@ r3d_up5x2:
     add     r4, r3, #240            @ end of second output row
     add     r5, r4, #240            @ end of optional third row
     mov     r0, #12                 @ 48 rays / 4 input rays per group
-    ldr     r12, =r3d_up5x2_row
-    mov     lr, pc
-    bx      r12
+    bl      r3d_up5x2_row
     subs    r1, r1, #1
     bge     .Lup5_row
     ldmfd   sp!, {r0, r4-r11, lr}
@@ -585,7 +624,7 @@ r3d_up5x2:
     .ltorg
     .size   r3d_up5x2, . - r3d_up5x2
 
-    .section .iwram_3d, "ax", %progbits
+    .section .text.r3d_up5x2, "ax", %progbits
     .align 2
     .type   r3d_up5x2_row, %function
 r3d_up5x2_row:
@@ -628,7 +667,6 @@ r3d_up5x2_row:
 r3d_up3:
     push    {r4-r10, lr}
     mov     r1, #53
-    ldr     r9, =.Lup3_row
 1:  mov     r10, #240
     mla     r2, r1, r10, r0         @ input row
     add     r3, r1, r1, lsl #1      @ 3 * row
@@ -642,8 +680,7 @@ r3d_up3:
     cmp     r1, #53
     moveq   r5, r4
     mov     r12, #20
-    mov     lr, pc
-    bx      r9
+    bl      .Lup3_row
     subs    r1, r1, #1
     bge     1b
     pop     {r4-r10, lr}
@@ -651,9 +688,8 @@ r3d_up3:
     .ltorg
     .size   r3d_up3, . - r3d_up3
 
-@ Just the inner loop uses the 3D overlay. This keeps the hot backwards
-@ branch and the VRAM store groups off the cartridge bus.
-    .section .iwram_3d, "ax", %progbits
+@ This retired quality tier stays in ROM for the engine pixel fixtures.
+    .section .text.r3d_up3, "ax", %progbits
     .align 2
 .Lup3_row:
 2:  ldr     r7, [r2, #-4]!

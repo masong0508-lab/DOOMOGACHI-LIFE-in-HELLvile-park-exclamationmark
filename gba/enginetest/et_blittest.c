@@ -432,6 +432,15 @@ static unsigned scaler_pixel(int x, int y, int second)
     return second ? (x * 31 + y * 97 + 37) & 255 : (x * 13 + y * 71) & 255;
 }
 
+/* Exercise uniform right edges, a transition to split lanes, and repeated
+ * four-byte words whose individual palette indices still differ. */
+static uint8_t half_fixture_pixel(int x, int y, int lane)
+{
+    if ((y & 7) == 0 || ((y & 7) == 1 && x >= 24)) return (uint8_t)(y + 32);
+    if ((y & 7) == 2) return (uint8_t)(32 + 2 * (x & 1) + lane);
+    return scaler_pixel(x, y, (x + y) % 3 ? lane : 0);
+}
+
 static uint16_t scaler_pair(int x, int y)
 {
     return (uint16_t)(scaler_pixel(x, y, 0) | (scaler_pixel(x, y, 1) << 8));
@@ -882,16 +891,15 @@ void et_upscale_test(void)
         page[LINE * 160 + 1] = 0x5A5A;
         for (y = 0; y < 80; y++)
             for (x = 0; x < 60; x++) {
-                unsigned lo = scaler_pixel(x, y, 0);
-                unsigned hi = (x + y) % 3 ? scaler_pixel(x, y, 1) : lo;
+                unsigned lo = half_fixture_pixel(x, y, 0);
+                unsigned hi = half_fixture_pixel(x, y, 1);
                 page[y * LINE + x] = (uint16_t)(lo | (hi << 8));
             }
         r3d_up2(PAGE_B, 60, 80);
         for (y = 0; y < 160; y++)
             for (x = 0; x < LINE; x++) {
                 int sx = x >> 1, sy = y >> 1;
-                unsigned lane = (x & 1) && (sx + sy) % 3;
-                unsigned want = scaler_pixel(sx, sy, lane) * 257u;
+                unsigned want = half_fixture_pixel(sx, sy, x & 1) * 257u;
                 if (page[y * LINE + x] != want) {
                     gba_logf("ET upscale FAIL full half at %d,%d", x, y);
                     return;
