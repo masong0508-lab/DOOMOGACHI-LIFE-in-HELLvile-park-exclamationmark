@@ -42,7 +42,7 @@ jobs:
           census = Path('gba/harness/scripts/3d_census.txt').read_text().splitlines()
           starts = [i for i, line in enumerate(census) if line == 'push BREACH 8']
           assert len(starts) == 2
-          for mode, start in enumerate(starts):
+          for mode, start in enumerate(starts[:1]):
               end = census.index('fps start', start)
               # Use the original measured route's setup, seed and quality.
               script = ['wait 40', 'expect-log doomo: init', 'sync on 61',
@@ -61,14 +61,14 @@ jobs:
               script += ['fps capture']
               Path(f'capture/camera-{mode}.txt').write_text('\n'.join(script) + '\n')
           PY
-          for camera in 0 1; do
+          for camera in 0; do
             gba/build/harness gba/build/doomogachi.gba --script "capture/camera-$camera.txt" --shots "$PWD/capture/frames" --scale 1 --quiet | tee "capture/out/camera-$camera.log"
           done
-          test "$(find capture/frames -name 'frame-*.png' | wc -l)" -eq 840
+          test "$(find capture/frames -name 'frame-*.png' | wc -l)" -eq 420
           ffmpeg -hide_banner -loglevel error -y -framerate 16777216/280896 -start_number 0 -i capture/frames/frame-%04d.png -vf scale=720:480:flags=neighbor -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -movflags +faststart capture/out/Undercroft-GBA.mp4
           ffprobe -v error -show_format -show_streams capture/out/Undercroft-GBA.mp4 > capture/out/video-metadata.txt
           {
-            echo 'Actual mGBA output; first-person then third-person; Balanced mode.'
+            echo 'Actual mGBA output; first-person; Balanced mode.'
             echo 'Video only (no audio); nearest-neighbor scale from 240x160.'
             echo 'Source revision:'
             git rev-parse HEAD
