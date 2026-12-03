@@ -82,6 +82,7 @@ typedef struct Critter {
     float mouth, blink, look_x, look_y, squash, kneel;
     float armL, armR;      /* 0 hang .. 1.57 forward .. 3 up */
     float ear_turn;        /* -1..1 ears swivel */
+    float cover_flops;     /* 0..1: move the toy-holding palm over its eyes */
 } Critter;
 void critter_draw(const Critter *c);
 extern float critter_hand_x[2], critter_hand_y[2], critter_mouth_x, critter_mouth_y, critter_head_y;

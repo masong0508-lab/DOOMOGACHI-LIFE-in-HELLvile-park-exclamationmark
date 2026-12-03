@@ -18,8 +18,9 @@ void scene_main(int f, int n) {
     CrowdOpts o = { 0 }; o.n = 9; o.x0 = 30; o.x1 = 110; o.y0 = 20; o.y1 = 30; o.t = ta * 30; o.seed = 111; o.freeze_at = CLIMB * 30; o.ripple = 4; crowd_draw(&o);
     for (int b = 0; b < 3; b++) wd_rect(32 + b * 28, 22, 24, 10, PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_CARAMEL, 0));
     Nana nn; nana_default(&nn, 56, 20, 0.85f, ta * 30); nn.buttons = 3; nana_draw(&nn);
-    Critter p = cast_pip(48, 20, ta * 30); p.flip = -1; p.armL = ta >= 9.6f ? 2.0f : 0.5f; critter_draw(&p);   /* a paw over Mr. Flops' eyes, own eyes open */
-    if (ta >= 9.6f) wd_blob(46, 9.5f, 2.2f, 1.2f, 0, p.fur, WB_OUT);
+    Critter p = cast_pip(48, 20, ta * 30); p.flip = -1;
+    p.cover_flops=seg(ta,9.6f,9.95f); /* one arm holds and then shields the toy; Pip's own eyes stay open */
+    critter_draw(&p);
     /* Fuzz: up the steps, the hug, down, sat small */
     float climb = seg(ta, CLIMB, TOP);
     float fx = lerp(30, -26, climb), fy = lerp(-3, -10, climb);
@@ -27,9 +28,13 @@ void scene_main(int f, int n) {
     Critter fz = fuzz_at(ta, fx, fy);
     if (ta < CLIMB) { fz.armL = fz.armR = 1.4f; if (ta >= PAT && ta < PAT + 0.4f) fz.armR = 1.0f; }
     else if (ta < TOP) { fz.y -= fabsf(sinf((ta - CLIMB) * 3.14f)) * 1.5f; fz.armL = fz.armR = 1.2f; }
-    else if (ta < HUG) { fz.armL = fz.armR = lerp(1.2f, 2.8f, seg(ta, TOP + 0.4f, HUG - 0.4f)); }
-    else if (ta < LET) { fz.armL = fz.armR = 1.6f; fz.blink = 1; fz.x = -32; }   /* all the way, eyes shut */
-    else if (ta < SIT) fz.armL = fz.armR = 0.4f;
+    else if (ta < HUG) {
+        float offer=seg(ta,TOP+0.25f,HUG-0.25f),step=seg(ta,HUG-0.5f,HUG);
+        fz.armL=lerp(1.2f,1.64f,offer);fz.armR=lerp(0.65f,1.15f,offer);
+        fz.x=lerp(-26,-32,step);
+    }
+    else if (ta < LET) { fz.armL=1.64f;fz.armR=1.15f;fz.blink=1;fz.x=-32; } /* the failed hug stays held, without squash */
+    else if (ta < SIT) {float out=seg(ta,LET,LET+0.35f);fz.armL=lerp(1.64f,0.4f,out);fz.armR=lerp(1.15f,0.4f,out);fz.x=lerp(-32,6,seg(ta,LET,SIT));}
     else { fz.kneel = 1; fz.armL = fz.armR = 1.2f; fz.look_y = 1; fz.squash = 0.92f; }
     fz.mouth = lip("a", (int)((ta - F1) * 30), 40) + lip("b", (int)((ta - F2) * 30), 110) + lip("c", (int)((ta - F3) * 30), 50);
     critter_draw(&fz); float fmx = critter_mouth_x, fmy = critter_mouth_y;

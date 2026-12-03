@@ -170,12 +170,17 @@ static void arm(int side, float t, int front) {
         BO(cx, cy, 2.6f, 2.2f, 0, PAL_WHITE, ol, WB_SHADE);             /* cuff */
         if (dt > 0) B(cx + sinf(a) * 0.9f, cy - cosf(a) * 0.9f, 0.55f * dt, 0.55f * dt, 0, GOLD, WB_OUT);   /* close-up: a cuff link */
     }
-    /* feather fingers */
-    for (int k = -1; k <= 1; k++) {
-        float fa = a + k * 0.45f + M->grip * 0.2f * k;
-        float fx = hx + cosf(fa) * 2.6f, fy = hy + sinf(fa) * 2.6f;
-        B(fx, fy, 1.7f, 3.2f, fa + 1.5708f, k == 0 ? FEATH1 : FEATH3, WB_OUT | WB_SHADE);
-        if (dt > 0.4f) L(hx + cosf(fa) * 1.0f, hy + sinf(fa) * 1.0f, hx + cosf(fa) * 4.6f, hy + sinf(fa) * 4.6f, 0.28f * dt, k == 0 ? TIP : FEATH1);
+    /* A folded wing-hand has one palm and a short connected feather edge.
+     * Keep the gripping point hx/hy unchanged for all existing props. */
+    float spread = 0.23f + 0.17f * clampf(M->grip,0,1);
+    for (int k=-1;k<=1;k++) {
+        float fa=a+k*spread, fx=hx+cosf(fa)*2.05f, fy=hy+sinf(fa)*2.05f;
+        B(fx,fy,1.45f,2.55f,fa+1.5708f,k==0?FEATH1:FEATH3,WB_OUT|WB_SHADE);
+    }
+    BO(hx+cosf(a)*0.55f,hy+sinf(a)*0.55f,2.65f,2.25f,a,FEATH1,ol,WB_SHADE);
+    if (dt>0.4f) for (int k=-1;k<=1;k+=2) {
+        float fa=a+k*spread;
+        L(hx+cosf(fa)*1.9f,hy+sinf(fa)*1.9f,hx+cosf(fa)*3.55f,hy+sinf(fa)*3.55f,0.27f,FEATH3);
     }
     int idx = side > 0 ? 1 : 0;
     mayor_hand_x[idx] = WX(hx, hy);

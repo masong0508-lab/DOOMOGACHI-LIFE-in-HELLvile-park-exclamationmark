@@ -136,6 +136,40 @@ void act_cheer(Pose *p, float u) {
     p->armL = mixf(p->armL, 2.75f, u); p->armR = mixf(p->armR, 2.75f, u);
     p->elbL = mixf(p->elbL, 0.3f, u);  p->elbR = mixf(p->elbR, 0.3f, u);
 }
+void rig_contact(Pose *p, int hand, float x, float y, float weight, int bend) {
+    int i = hand != 0;
+    p->contact_x[i] = x; p->contact_y[i] = y;
+    p->contact_w[i] = c01(weight); p->contact_bend[i] = bend < 0 ? -1 : 1;
+}
+/* Two-bone inverse kinematics in the unscaled body frame. Both links keep
+ * their lengths; impossible goals stop at reach rather than stretch. */
+static void contact_arm(float sx, float sy, float tx, float ty, int bend,
+                        float *ex, float *ey, float *hx, float *hy) {
+    const float A = 3.7f, B = 3.9f;
+    float dx = tx-sx, dy = ty-sy, len = sqrtf(dx*dx+dy*dy);
+    float ux = len > 1e-5f ? dx/len : 0, uy = len > 1e-5f ? dy/len : 1;
+    float r = clampf(len, 0.24f, A+B-0.015f);
+    float along = (A*A-B*B+r*r)/(2*r);
+    float off = sqrtf(fmaxf(0, A*A-along*along)) * (bend < 0 ? -1 : 1);
+    *ex = sx+ux*along-uy*off; *ey = sy+uy*along+ux*off;
+    *hx = sx+ux*r; *hy = sy+uy*r;
+}
+/* Fade the joint angles, not the choice of elbow branch. At weight zero
+ * the old pose is exact; at one the palm reaches its clamped target. A
+ * move across the body's centre passes through a straight elbow instead
+ * of instantly flipping the bend sign as contact is enabled. */
+static void contact_blend(float sx,float sy,float tx,float ty,float w,int bend,
+                          float *ex,float *ey,float *hx,float *hy) {
+    if(w<=0) return;
+    float a=atan2f(*ey-sy,*ex-sx),b=atan2f(*hy-*ey,*hx-*ex);
+    float E,F,H,J;contact_arm(sx,sy,tx,ty,bend,&E,&F,&H,&J);
+    if(w>=1){*ex=E;*ey=F;*hx=H;*hy=J;return;}
+    float A=atan2f(F-sy,E-sx),B=atan2f(J-F,H-E);
+    float u=atan2f(sinf(b-a),cosf(b-a)),v=atan2f(sinf(B-A),cosf(B-A));
+    a+=w*atan2f(sinf(A-a),cosf(A-a));b=a+mixf(u,v,w);
+    *ex=sx+3.7f*cosf(a);*ey=sy+3.7f*sinf(a);
+    *hx=*ex+3.9f*cosf(b);*hy=*ey+3.9f*sinf(b);
+}
 void act_hug(Pose *p, float u, int side) {
     p->armL = mixf(p->armL, side > 0 ? 1.75f : 1.15f, u); p->armR = mixf(p->armR, side > 0 ? 1.15f : 1.75f, u);
     p->elbL = mixf(p->elbL, side > 0 ? 0.5f : -1.1f, u);  p->elbR = mixf(p->elbR, side > 0 ? -1.1f : 0.5f, u);
@@ -480,6 +514,21 @@ static void limb(float ax, float ay, float bx, float by, float r, uint8_t c) {
 }
 
 /* [mechanics] smear shapes: flat copies with one shared outline, drawn behind the real part */
+/* Shared outline, then shared fill: no double black ring or disconnected
+ * tube at the elbow. The forearm keeps a subtle taper. */
+static void joined_arm(float sx, float sy, float ex, float ey, float hx, float hy, float s, uint8_t c) {
+    if (g_sil) { wd_line(sx,sy,ex,ey,5.0f*s,g_silc); wd_line(ex,ey,hx,hy,4.6f*s,g_silc); return; }
+    wd_line(sx,sy,ex,ey,5.0f*s,INK); wd_line(ex,ey,hx,hy,4.6f*s,INK);
+    float inset = fmaxf(0.33f*s, 0.75f/wd_z);
+    wd_line(sx,sy,ex,ey,fmaxf(1.0f*s,5.0f*s-2*inset),c);
+    wd_line(ex,ey,hx,hy,fmaxf(1.0f*s,4.6f*s-2*inset),c);
+    if (g_lod >= 1) {
+        /* The joint is a fold, not a second detached capsule. */
+        float dx=hx-ex,dy=hy-ey, d=sqrtf(dx*dx+dy*dy);
+        if(d>0.01f) wd_line(ex+dx*0.20f,ey+dy*0.20f+0.65f*s,
+                            ex+dx*0.73f,ey+dy*0.73f+0.65f*s,0.65f*s,wd_dk(c));
+    }
+}
 static void limb_flat(float ax, float ay, float bx, float by, float r, uint8_t c) {
     float dx = bx - ax, dy = by - ay;
     wd_blob_ol((ax + bx) / 2, (ay + by) / 2, sqrtf(dx * dx + dy * dy) / 2 + r * 0.6f, r, atan2f(dy, dx), C(c), C(c), 0);
@@ -511,10 +560,19 @@ static void paw(float hx, float hy, float fa, float side, float s, uint8_t c, in
         if (g_lod >= 1) bl(PP(-0.2f, 2.0f), 1.3f * s, 1.05f * s, fa, c, 0);               /* the thumb  */
         bl(hx, hy, 2.4f * s, 2.3f * s, 0, c, WB_SHADE);
         if (g_lod >= 1) for (int q = 0; q < 2; q++) wd_line(PP(1.9f, 0.3f + q * 0.9f), PP(0.8f, 0.6f + q * 0.9f), 0.3f * s, ln);     /* the curled fingers */
-    } else if (mode == PW_SPREAD) {
-        for (int q = -1; q <= 1; q++) { float a = fa + q * 0.6f, ca = cosf(a), sa = sinf(a); bl(hx + ca * 2.75f * s, hy + sa * 2.75f * s, 2.1f * s, 0.95f * s, a, c, 0); }
-        FING(0.2f, 1.2f, 1.3f, 3.8f, 0.95f);
-        bl(hx, hy, 2.3f * s, 2.2f * s, 0, c, WB_SHADE);
+    } else if (mode == PW_SPREAD || mode == PW_PALM) {
+        /* A single readable paw silhouette. Short rounded digits share a
+         * common base; the thumb is opposite the finger pad. PALM is the
+         * relaxed contact shape, SPREAD the open gesture. */
+        float fan = mode == PW_SPREAD ? 0.40f : 0.19f;
+        for (int q=-1;q<=1;q++) {
+            float a=fa+q*fan, ca=cosf(a), sa=sinf(a);
+            bl(hx+ca*2.35f*s,hy+sa*2.35f*s,1.65f*s,1.05f*s,a,c,0);
+        }
+        FING(-0.3f,1.0f,0.7f,2.6f,0.94f);
+        bl(hx,hy,2.35f*s,2.05f*s,fa,c,WB_SHADE);
+        if (g_lod>=2) for (int q=-1;q<=1;q+=2)
+            wd_line(PP(2.7f,q*0.63f),PP(1.75f,q*0.53f),0.32f*s,ln);
     } else if (mode == PW_FIST) {
         bl(hx, hy, 2.45f * s, 2.25f * s, fa, c, WB_SHADE);
         if (g_lod >= 1) { bl(PP(0.5f, 1.0f), 1.35f * s, 0.9f * s, fa + 1.1f * side, c, 0); for (int q = -1; q <= 1; q += 2) wd_line(PP(2.2f, q * 0.75f - 0.4f), PP(1.2f, q * 0.75f - 0.4f), 0.3f * s, ln); }
@@ -532,8 +590,13 @@ void rig_grip(int hand, float prop_a, float width) {
     if (s <= 0) return;
     if (width <= 0) width = g_grip_w[i];                     /* [fix] 0 = the width the pose gave (p->gripL / p->gripR) */
     float ax = cosf(prop_a), ay = sinf(prop_a), hw = 0.5f * width + 0.9f * s;
-    for (int q = -1; q <= 1; q++)
-        wd_blob_ol(rig_hand_x[i] + ax * q * 1.3f * s, rig_hand_y[i] + ay * q * 1.3f * s, hw, 0.85f * s, prop_a + PI * 0.5f, g_hand_c[i], INK, WB_OUT);
+    /* One joined grip, not three separate floating sausages. Draw the
+     * short seams on the shared finger pad over the prop. */
+    wd_blob_ol(rig_hand_x[i],rig_hand_y[i],hw,1.9f*s,prop_a+PI*0.5f,g_hand_c[i],INK,WB_OUT|WB_SHADE);
+    if (g_lod>=1) for(int q=-1;q<=1;q+=2) {
+        float ox=rig_hand_x[i]+ax*q*0.65f*s, oy=rig_hand_y[i]+ay*q*0.65f*s;
+        wd_line(ox-ay*hw*0.62f,oy+ax*hw*0.62f,ox+ay*hw*0.62f,oy-ax*hw*0.62f,0.28f*s,wd_dk(g_hand_c[i]));
+    }
 }
 /* [fix] Mr. Flops, Pip's toy bunny with one floppy ear: body at (fx, fyy), the ears long and on top. In a big
  * close-up (lod 2) a muzzle and a patch; never at a distance, where they made him read as a gingerbread man */
@@ -613,6 +676,12 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         float a = PI * 0.5f - ang, a2 = a - elb;
         float ex = lx + cosf(a) * side * 3.7f, ey = ly + sinf(a) * 3.7f;
         float hx = ex + cosf(a2) * side * 3.9f, hy = ey + sinf(a2) * 3.9f;
+        if (p->contact_w[i] > 0 && !mascot) {
+            float gx=(p->contact_x[i]-x)/s, gy_=(p->contact_y[i]-fy0)/s;
+            float tx=gx*cl+gy_*sl, ty=-gx*sl+gy_*cl;
+            float w=c01(p->contact_w[i]);
+            contact_blend(lx,ly,tx,ty,w,p->contact_bend[i],&ex,&ey,&hx,&hy);
+        }
         shx[i] = LX(lx, ly); shy[i] = LY(lx, ly); elx[i] = LX(ex, ey); ely[i] = LY(ex, ey);
         hax[i] = LX(hx, hy); hay[i] = LY(hx, hy);
         rig_hand_x[i] = hax[i]; rig_hand_y[i] = hay[i];
@@ -621,7 +690,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         { float gw = i ? p->gripR : p->gripL; g_grip_w[i] = (gw > 0 ? gw : 2.0f) * s; }      /* [fix] the prop's width the pose gave, for rig_grip(.., 0) */
         /* [mechanics] start: smear. If the paw is far from where it was on the drawing before, keep
          * up to three copies of the arm on the way between the two */
-        if (d->sm > 0) {
+        if (d->sm > 0 && p->contact_w[i] <= 0) {
             float pa = PI * 0.5f - (ang + d->sm_arm[i]), pa2 = pa - (elb + d->sm_elb[i]);
             float px = lx + cosf(pa) * side * 3.7f + cosf(pa2) * side * 3.9f, py = ly + sinf(pa) * 3.7f + sinf(pa2) * 3.9f;
             float gone = sqrtf((px - hx) * (px - hx) + (py - hy) * (py - hy)) * d->sm;
@@ -644,7 +713,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     /* [appeal] an arm: a near arm lays a soft shadow on the body under it; a cuff; the paw with its thumb */
 #define ARM(i) do { if (smn[i]) smear_arm(shx[i], shy[i], smex[i], smey[i], smhx[i], smhy[i], smn[i], s, of, mascot ? PAL_WHITE : fur); /* [mechanics] */ \
         if (lod >= 1 && body_done && aang[i] < 1.3f) shade_in(ell_w((shx[i] + elx[i]) * 0.5f + 0.8f * s, (shy[i] + ely[i]) * 0.5f + 1.1f * s, 4.0f * s, 2.7f * s, atan2f(ely[i] - shy[i], elx[i] - shx[i])), &bodyE, 1); \
-        limb(shx[i], shy[i], elx[i], ely[i], 2.5f * s, of); limb(elx[i], ely[i], hax[i], hay[i], 2.3f * s, of); \
+        joined_arm(shx[i],shy[i],elx[i],ely[i],hax[i],hay[i],s,of); \
         if (cuffs) bl(hax[i] - cosf(rig_hand_a[i]) * 2.1f * s, hay[i] - sinf(rig_hand_a[i]) * 2.1f * s, 0.9f * s, 2.35f * s, rig_hand_a[i], mascot ? PAL_GRAY_L : wd_lt(of), 0); \
         paw(hax[i], hay[i], rig_hand_a[i], i ? 1.0f : -1.0f, s, mascot ? PAL_WHITE : fur, i ? p->pawR : p->pawL, floury); } while (0)
     if (far_arm >= 0) ARM(far_arm);
@@ -1096,6 +1165,8 @@ static int fast_pose(const Skin *k, const Pose *a, const Pose *b) {        /* a 
     if (fabsf(a->legL - b->legL) > 1.6f || fabsf(a->legR - b->legR) > 1.6f || fabsf(a->footL - b->footL) > 1.2f || fabsf(a->footR - b->footR) > 1.2f) return 1;
     if (fabsf(a->kneel - b->kneel) > 0.25f || fabsf(a->ears - b->ears) > 0.3f) return 1;
     if (a->plant > 0 && (fabsf(a->plantLx - b->plantLx) * is > 1.6f || fabsf(a->plantRx - b->plantRx) * is > 1.6f)) return 1;   /* [fix] a foot carried fast */
+    for (int i=0;i<2;i++) if (fabsf(a->contact_w[i]-b->contact_w[i])>0.2f ||
+        (a->contact_w[i]>0 && (fabsf(a->contact_x[i]-b->contact_x[i])*is>1.6f || fabsf(a->contact_y[i]-b->contact_y[i])*is>1.6f))) return 1;
     if (a->eyes != b->eyes || a->mshape != b->mshape || (a->blink > 0.5f) != (b->blink > 0.5f)) return 1;   /* a new face is a new drawing */
     if (a->say != b->say || a->pawL != b->pawL || a->pawR != b->pawR || fabsf(a->lid - b->lid) > 0.3f || fabsf(a->pupil - b->pupil) > 0.5f) return 1;   /* [appeal] so is a new mouth shape, a new paw, a lid that drops */
     return 0;

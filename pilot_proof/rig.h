@@ -38,7 +38,7 @@ enum { MO_SMILE, MO_OPEN, MO_O, MO_GRIN, MO_FLAT, MO_FROWN, MO_CAT, MO_WOBBLE,
        /* [appeal] a pout; a sung or spoken shape (p->say picks it, p->mouth opens it) */
        MO_POUT, MO_SAY };
 enum { SAY_CLOSED, SAY_SMALL, SAY_WIDE, SAY_ROUND, SAY_EE, SAY_F };      /* [appeal] p->say, with MO_SAY */
-enum { PW_MITT, PW_POINT, PW_HOLD, PW_SPREAD, PW_FIST };                 /* [appeal] p->pawL / p->pawR  */
+enum { PW_MITT, PW_POINT, PW_HOLD, PW_SPREAD, PW_FIST, PW_PALM };                 /* [appeal] p->pawL / p->pawR  */
 
 typedef struct Pose {
     float x, y;            /* the feet stand on the ground at (x, y)             */
@@ -84,6 +84,10 @@ typedef struct Pose {
     int   pawL, pawR;      /* PW_*: 0 the mitten, point, hold, spread, fist                          */
     float gripL, gripR;    /* PW_HOLD: width of the prop in that paw, design units (0 = 2); used by rig_grip(hand, a, 0) */
     float soleL, soleR;    /* 0..1: the sole of that foot faces the camera (pads)                    */
+    /* Opt-in contact: desired palm centre in world space; 0 weight is the original FK.
+     * bend is a stable elbow side (+/-1), not a per-frame guess. Reach is bounded. */
+    float contact_x[2], contact_y[2], contact_w[2];
+    int contact_bend[2];
 } Pose;
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };
@@ -193,6 +197,7 @@ void act_walk(Pose *p, float phase, float amt);
 void act_bob(Pose *p, float beat, float amt);            /* on-the-beat bounce, feet planted   */
 void act_cheer(Pose *p, float u);                        /* arms up, 0..1                      */
 void act_hug(Pose *p, float u, int side);                /* arms wrap toward side (+1 right)   */
+void rig_contact(Pose *p, int hand, float x, float y, float weight, int bend);
 /* ---- mechanics: more body actions ---- */
 void act_hop(Pose *p, float t, float t0, float air, float h);   /* a light hop: 3-frame dip, tucked feet, soft landing */
 void act_land_heavy(Pose *p, float t, float t0, float amt);     /* a heavy landing at t0: deep squash, arms thrown out, a slow rise */

@@ -5,6 +5,25 @@
 
 #define INK PAL_PAINT(PAINT_JET, 1)
 
+/* Keep older pilot puppets' published hand anchors, while drawing one
+ * continuous tapered sleeve. A fixed bend direction avoids elbow flips. */
+static void cast_arm(float sx,float sy,float hx,float hy,float s,int side,float width,uint8_t col) {
+    float dx=hx-sx,dy=hy-sy,d=hypotf(dx,dy);
+    float b=fminf(1.45f*s,d*0.25f),ex=(sx+hx)*0.5f,ey=(sy+hy)*0.5f;
+    if(d>0.0001f){ex-=dy/d*b*side;ey+=dx/d*b*side;}
+    float w=width*s, edge=fmaxf(0.34f*s,0.55f/wd_z);
+    wd_line(sx,sy,ex,ey,w,INK);wd_line(ex,ey,hx,hy,w*0.86f,INK);
+    wd_line(sx,sy,ex,ey,fmaxf(s,w-2*edge),col);
+    wd_line(ex,ey,hx,hy,fmaxf(s,w*0.86f-2*edge),col);
+    if(wd_z*s>=2.4f)wd_line(ex+dx*0.10f,ey+dy*0.10f+0.65f*s,hx-dx*0.15f,hy-dy*0.15f+0.65f*s,0.55f*s,wd_dk(col));
+}
+static void cast_palm(float x,float y,float dx,float dy,float s,int side,uint8_t col) {
+    float a=atan2f(dy,dx),nx=-sinf(a)*side,ny=cosf(a)*side;
+    if(wd_z*s>=2.0f)wd_blob_ol(x+nx*1.55f*s,y+ny*1.55f*s,1.25f*s,0.95f*s,a,col,INK,WB_OUT);
+    wd_blob_ol(x,y,2.5f*s,2.2f*s,a,col,INK,WB_OUT|WB_SHADE);
+    if(wd_z*s>=3.3f)wd_line(x+cosf(a)*1.85f*s,y+sinf(a)*1.85f*s,x+cosf(a)*1.05f*s,y+sinf(a)*1.05f*s,0.3f*s,wd_dk(col));
+}
+
 float sunny_hand_x, sunny_hand_y;
 void sunny_default(Sunny *u, float x, float y, float s, float t) {
     *u = (Sunny){ .x = x, .y = y, .s = s, .t = t, .flip = 1, .ears = 1, .squash = 1, .suitcase = 1 };
@@ -387,7 +406,7 @@ void nana_default(Nana *n, float x, float y, float s, float t) {
 void nana_draw(const Nana *n) {
     float s = n->s, x = n->x, y = n->y, sq = n->squash * (1 + 0.015f * sinf(n->t * 0.12f));
     uint8_t wool = PAL_PAINT(PAINT_BONE, 2), wooll = PAL_WHITE, woold = PAL_PAINT(PAINT_BONE, 0);
-    uint8_t card = PAL_PAINT(PAINT_LAVENDER, 1), cardd = PAL_PAINT(PAINT_LAVENDER, 0), cardl = PAL_PAINT(PAINT_LAVENDER, 2);
+    uint8_t card = PAL_PAINT(PAINT_LAVENDER, 1);
     uint8_t face = PAL_SKIN(SKIN_PEACH, 2);
     /* legs: little dark hooves under the skirt */
     for (int k = -1; k <= 1; k += 2) wd_blob_ol(x + k * 3.5f * s, y - 1 * s, 2.6f * s, 1.6f * s, 0, PAL_PAINT(PAINT_CHARCOAL, 1), INK, 0);
@@ -433,15 +452,11 @@ void nana_draw(const Nana *n) {
         float shx = x + side * 8 * s * n->flip, shy = by - 6 * s;
         float a = 1.5708f - ang;
         float ux = cosf(a) * side * n->flip, uy = sinf(a);
-        float ex = shx + ux * 5.5f * s + side * 1.2f * s, ey = shy + uy * 5.5f * s + 1.5f * s;
-        float hx = ex + ux * 5.5f * s, hy2 = ey + uy * 5.5f * s;
-        hx = shx + ux * 7 * s; hy2 = shy + uy * 7 * s;
-        wd_plush(shx, shy, hx, hy2, 3.2f * s, INK, card);
-        wd_blob_ol(shx, shy, 3.4f * s, 3.2f * s, 0, card, INK, WB_SHADE);                  /* puffy shoulder */
-        wd_blob(ex, ey, 2.2f * s, 2.0f * s, 0, card, 0);                                    /* soft elbow */
-        for (int q = 0; q < 3; q++) wd_line(shx + (ex - shx) * (0.3f + q * 0.2f) - 1.2f * s, shy + (ey - shy) * (0.3f + q * 0.2f), shx + (ex - shx) * (0.3f + q * 0.2f) + 1.2f * s, shy + (ey - shy) * (0.3f + q * 0.2f) + 0.4f * s, 0.35f * s, cardd);  /* knit ribs */
-        wd_blob_ol(hx, hy2, 2.4f * s, 2.0f * s, 0, wooll, woold, 0);
-        wd_blob_ol(hx + ux * 1.6f * s, hy2 + uy * 1.6f * s, 1.9f * s, 1.9f * s, 0, face, INK, WB_SHADE);
+        float hx=shx+ux*7*s,hy2=shy+uy*7*s;
+        cast_arm(shx,shy,hx,hy2,s,side*n->flip,6.4f,card);
+        wd_blob_ol(shx,shy,3.0f*s,2.8f*s,0,card,INK,WB_SHADE);
+        wd_blob_ol(hx,hy2,2.4f*s,1.8f*s,atan2f(uy,ux)+1.5708f,wooll,woold,0);
+        cast_palm(hx+ux*1.6f*s,hy2+uy*1.6f*s,ux,uy,0.76f*s,side,face);
         int i = side > 0 ? 1 : 0;
         nana_hand_x[i] = hx + ux * 1.6f * s; nana_hand_y[i] = hy2 + uy * 1.6f * s;
     }
@@ -495,8 +510,14 @@ void critter_draw(const Critter *c) {
         float shx = x + side * 6.5f * s, shy = by - 5 * s;
         float a = 1.5708f - ang, ux = cosf(a) * side, uy = sinf(a);
         float hx = shx + ux * 6 * s, hy2 = shy + uy * 6 * s;
-        wd_plush(shx, shy, hx, hy2, 2.6f * s, INK, c->outfit);
-        wd_blob_ol(hx, hy2, 2.5f * s, 2.4f * s, 0, c->fur, INK, WB_SHADE);
+        /* The toy's holder uses the same left arm through the whole move. */
+        if(side<0 && (c->extras&CX_FLOPS)) {
+            float cover=fminf(1,fmaxf(0,c->cover_flops));
+            cover=cover*cover*(3-2*cover);
+            hx=x-6*s;hy2=by+1*s-4*s*cover;
+        }
+        cast_arm(shx,shy,hx,hy2,s,side,5.2f,c->outfit);
+        cast_palm(hx,hy2,hx-shx,hy2-shy,s,side,c->fur);
         critter_hand_x[side > 0] = hx; critter_hand_y[side > 0] = hy2;
     }
     if (c->extras & CX_FLOPS) {   /* Mr. Flops under one arm: toy bunny, one floppy ear */
@@ -506,6 +527,10 @@ void critter_draw(const Critter *c) {
         wd_tube(fx - 1, fy - 6 * s, fx - 1.5f, fy - 11 * s, 0.9f * s, 0.7f * s, INK, PAL_PAINT(PAINT_ROSE, 1), PAL_PAINT(PAINT_ROSE, 2), PAL_WHITE);
         wd_tube(fx + 1, fy - 6 * s, fx + 4 * s, fy - 5 * s, 0.9f * s, 0.7f * s, INK, PAL_PAINT(PAINT_ROSE, 1), PAL_PAINT(PAINT_ROSE, 2), PAL_WHITE);
         wd_blob(fx - 0.8f * s, fy - 4 * s, 0.4f * s, 0.4f * s, 0, INK, 0); wd_blob(fx + 0.8f * s, fy - 4 * s, 0.4f * s, 0.4f * s, 0, INK, 0);
+        /* The same physical palm wraps around the toy, above its body.
+         * Do not draw a second free-floating hand to cover the eyes. */
+        float hx=critter_hand_x[0],hy2=critter_hand_y[0];
+        cast_palm(hx,hy2,hx-(x-6.5f*s),hy2-(by-5*s),s,-1,c->fur);
     }
 }
 Critter cast_fuzz(float x, float y, float t) {   /* plushie bear priest of St. Cuddles */
