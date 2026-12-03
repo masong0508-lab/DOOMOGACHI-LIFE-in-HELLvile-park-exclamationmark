@@ -9,7 +9,7 @@ build = pathlib.Path(sys.argv[1]).resolve()
 size = 240 * 160 * 3
 checked = 0
 with tempfile.TemporaryDirectory() as tmp:
-    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36']):
+    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36', 'sc37', 'sc38', 'sc39', 'sc40']):
         exe = str(build / name)
         listing = subprocess.check_output([exe, '--list'], text=True)
         shots = re.findall(r'^(\w+)\s+start\s+[\d.]+s\s+[\d.]+s\s+(\d+) frames$', listing, re.M)
@@ -25,6 +25,10 @@ with tempfile.TemporaryDirectory() as tmp:
                 'sc34': (3.3, 6.6, 8.2, 8.6, 11.2, 12.8, 14.8, 15.4, 15.9, 16.4, 17.2, 22.0, 26.6, 26.8),
                 'sc35': (0.8, 3.6, 4.2, 5.2, 7, 8.4, 12, 15.257, 16, 20, 24, 26.3, 28, 28.3, 31, 32.3, 33.58, 34.5, 37.5),
                 'sc36': (0.6, 4.4, 4.6, 5.4, 8.2, 10.4, 13.6, 16.6, 17, 20.2, 22.2, 25.2, 28.2, 30, 32),
+                'sc37': (1.1, 1.5, 2.1, 2.52, 3.6, 7, 8.3, 9.5, 11, 11.433, 12, 13.6, 15.4, 18, 20.4, 21.55, 22.4, 22.6, 22.7, 22.97, 24.2, 25),
+                'sc38': (0.13, 1.33, 2.67, 4.9),
+                'sc39': (0.13, 1.33, 2.67, 3.10, 4.2, 4.9),
+                'sc40': (0.5, 1.4, 3, 3.5, 6, 7.6, 7.7333, 8.05, 12, 12.3, 16.4, 16.5333, 19.5, 20.9, 21.7, 23.4, 23.6, 25.8, 26.4, 27.0, 27.2, 28, 28.2, 30, 33, 36, 39),
             }
             if shot == 'main':
                 for cue in cue_times.get(name, ()):
