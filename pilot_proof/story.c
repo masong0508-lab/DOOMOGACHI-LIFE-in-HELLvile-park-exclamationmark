@@ -146,41 +146,124 @@ static void park(float t, int wall) {
 }
 
 /* ============================================================ s01 calendar */
+/* One continuous loop, then two strokes apiece for three fireworks. The
+ * frame intervals are inclusive: the wax and scratch stop together on lift. */
+typedef struct { int down, up; float x, y; } CalendarStroke;
+typedef struct { float x, y; } CrayonPoint;
+static const CalendarStroke calendar_marks[] = {
+    { 6, 39, 0, 4 },
+    { 45, 51, 61, -19 }, { 53, 58, 61, -19 },
+    { 65, 70,  7, -28 }, { 72, 77,  7, -28 },
+    { 83, 87, -54, -24 }, { 89, 93, -54, -24 }
+};
+#define CALENDAR_MARKS ((int)(sizeof calendar_marks / sizeof calendar_marks[0]))
+
+static CrayonPoint calendar_tip(int mark, float f) {
+    const CalendarStroke *s = &calendar_marks[mark];
+    float u = wd_clamp01((float)(f - s->down) / (s->up - s->down));
+    if (mark == 0) {
+        float a = -0.72f + 6.60f * tk_ease(u);
+        return (CrayonPoint){ s->x + cosf(a) * (57 + 1.1f * sinf(3 * a)),
+                              s->y + sinf(a) * (16 + 1.4f * cosf(2 * a)) };
+    }
+    /* A quick zigzag across the centre, lift, finish the other three rays. */
+    static const CrayonPoint upper[] = { { -10, -3 }, { 0, 0 }, { -2, -11 }, { 0, 0 }, { 9, -7 } };
+    static const CrayonPoint lower[] = { { 10, 3 }, { 0, 0 }, { 2, 8 }, { 0, 0 }, { -4, 5 }, { -8, 14 } };
+    const CrayonPoint *ray = mark % 2 ? upper : lower;
+    int edges = mark % 2 ? 4 : 5;
+    float step = edges * u;
+    int i = (int)fminf(edges - 1, step);
+    int burst = (mark - 1) / 2;
+    float size = 1 - 0.10f * burst;
+    float dx = lerp(ray[i].x, ray[i + 1].x, step - i);
+    float dy = lerp(ray[i].y, ray[i + 1].y, step - i);
+    return (CrayonPoint){ s->x + size * (dx + 0.22f * (burst - 1) * dy),
+                          s->y + size * dy };
+}
+
+static CrayonPoint calendar_hand(int f) {
+    CrayonPoint prev = { 77, -87 };
+    int lift = 0;
+    for (int i = 0; i < CALENDAR_MARKS; i++) {
+        const CalendarStroke *s = &calendar_marks[i];
+        if (f < s->down) {
+            CrayonPoint next = calendar_tip(i, s->down);
+            float u = seg(f, lift, s->down);
+            return (CrayonPoint){ lerp(prev.x, next.x, u),
+                                  lerp(prev.y, next.y, u) - 6 * sinf(3.14159f * u) };
+        }
+        if (f <= s->up) return calendar_tip(i, f);
+        prev = calendar_tip(i, s->up);
+        lift = s->up;
+    }
+    float u = seg(f, lift, 100);
+    return (CrayonPoint){ lerp(prev.x, -76, u), lerp(prev.y, -89, u) };
+}
+
+static void draw_crayon_paw(CrayonPoint p) {
+    float x = p.x, y = p.y;
+    uint8_t wax = PAL_PAINT(PAINT_CHERRY, 1), cuff = PAL_PAINT(PAINT_MINT, 1);
+    float elbow = 58 + x * 0.56f;
+    /* The elbow leads back to a shoulder beyond the page. The sleeve
+     * changes angle as the paw reaches across, and bunches at the wrist. */
+    wd_quad(x + 8, y - 23, x + 23, y - 11, elbow + 16, -104, elbow - 13, -104,
+            PAL_PAINT(PAINT_MINT, 2), INK);
+    wd_blob_ol(x + 11, y - 14, 10, 7.0f, -0.84f, PAL_UI_CREAM, INK, WB_OUT);
+    wd_quad(x + 9, y - 22, x + 13, y - 28, x + 26, y - 18, x + 22, y - 13, cuff, INK);
+    wd_line(x + 13, y - 22, x + 15, y - 25, 1, PAL_PAINT(PAINT_MINT, 0));
+    wd_line(x + 18, y - 18, x + 20, y - 21, 1, PAL_PAINT(PAINT_MINT, 0));
+    wd_line(x + 2, y - 3, x + 15, y - 24, 5.5f, INK);
+    wd_line(x + 2, y - 3, x + 15, y - 24, 3.5f, wax);
+    wd_tri(x, y, x + 1, y - 6, x + 5, y - 3, wax);
+    wd_line(x + 5, y - 8, x + 12, y - 19, 3.5f, PAL_PAINT(PAINT_HONEY, 2));
+    wd_blob_ol(x + 10, y - 13, 5.2f, 2.7f, 0.45f, PAL_UI_CREAM, INK, WB_OUT);
+}
+
 void scene_s01_calendar(int f, int n) {
     tk_clear(PAPER);
-    wd_cam(0, 0, 1.0f + 0.15f * seg(f, 0, n));
+    wd_cam(0, 0, 1.08f);
     wd_rect(-80, -62, 160, 116, PAL_WHITE, INK);
     wd_rect(-80, -62, 160, 14, PAL_PAINT(PAINT_ROSE, 2), INK);
-    wd_text(-24, -59, "SUMMER", 1.4f, INK, 0);
-    for (int r = 0; r < 5; r++) for (int c = 0; c < 7; c++) {
+    for (int r = 0; r < 5; r++) for (int c = 0; c < 7; c++)
         wd_rect(-78 + c * 22.4f, -46 + r * 20, 22.4f, 20, PAL_WHITE, PAL_PAINT(PAINT_SKY, 1));
-        char d[3] = { 0 }; int day = r * 7 + c + 1; d[0] = '0' + day / 10; d[1] = '0' + day % 10;
-        if (day < 10) { d[0] = d[1]; d[1] = 0; }
-        if (day <= 30) wd_text(-76 + c * 22.4f, -44 + r * 20, d, 0.8f, PAL_PAINT(PAINT_SKY, 0), 0);
-    }
-    /* the square: MIDSUMMER, circled by a crayon in one happy loop */
-    float cx = -78 + 3 * 22.4f + 11.2f, cy = -46 + 2 * 20 + 10;
-    wd_rect(cx - 44, cy - 9, 88, 18, PAL_WHITE, 0);
-    float circ = seg(f, 12, 40);
-    for (int k = 0; k < (int)(circ * 40); k++) {
-        float a0 = k * 0.17f, a1 = a0 + 0.17f, rr = 1.0f + 0.04f * sinf(k * 0.9f);
-        wd_line(cx + cosf(a0) * 47 * rr, cy + sinf(a0) * 15 * rr, cx + cosf(a1) * 47 * rr, cy + sinf(a1) * 15 * rr, 1.8f, PAL_PAINT(PAINT_CHERRY, 1));
-    }
-    /* fireworks scribbled all round it, outside the lines */
-    for (int k = 0; k < 6; k++) {
-        float a = k * 1.05f + 0.3f;
-        float fx = cx + cosf(a) * 62, fy = cy + sinf(a) * 34;
-        int age = f - (46 + k * 8);
-        if (age > 26) age = 26;
-        firework(fx, fy, age, k);
-    }
+    wd_rect(-52, -5, 104, 18, PAL_WHITE, 0);
     wd_post_crayon(f, PAPER);
-    /* the word in the square, in a child's careful capitals (drawn after the grain so it reads) */
-    { int w = tk_text_w("MIDSUMMER", 2); tk_text((int)wd_sx(cx) - w / 2, (int)wd_sy(cy) - 7 + (int)((f / 4) % 2), "MIDSUMMER", PAL_PAINT(PAINT_MAGENTA, 0), 2); }
+    for (int day = 1; day <= 30; day++) {
+        int row = (day - 1) / 7, col = (day - 1) % 7;
+        if (row == 2 && col > 0 && col < 6) continue; /* under the label */
+        char number[3] = { '0' + day / 10, '0' + day % 10, 0 };
+        wd_text(-76 + col * 22.4f, -44 + row * 20, number + (day < 10), 0.95f,
+                PAL_PAINT(PAINT_SKY, 0), 0);
+    }
+    int w = tk_text_w("MIDSUMMER", 2);
+    tk_text((int)wd_sx(0) - w / 2, (int)wd_sy(4) - 7, "MIDSUMMER", PAL_PAINT(PAINT_MAGENTA, 0), 2);
+    wd_text(-24, -59, "SUMMER", 1.4f, INK, 0);
+    for (int i = 0; i < CALENDAR_MARKS && f >= calendar_marks[i].down; i++) {
+        const CalendarStroke *s = &calendar_marks[i];
+        CrayonPoint prev = calendar_tip(i, s->down);
+        /* Trace through the tight corners even on a four-frame flick. */
+        int end = f < s->up ? f : s->up;
+        for (int j = s->down * 4; j <= end * 4; j++) {
+            CrayonPoint p = calendar_tip(i, j * 0.25f);
+            wd_line(prev.x, prev.y, p.x, p.y, i ? 1.55f : 2.0f, PAL_PAINT(PAINT_CHERRY, 1));
+            prev = p;
+        }
+    }
+    /* The tooth in the paper stays put as the child's wax passes over it. */
+    for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++) {
+        if (tk_fb[y][x] != PAL_PAINT(PAINT_CHERRY, 1)) continue;
+        uint32_t grain = tk_hash((uint32_t)(y * TW + x)) % 24;
+        if (grain < 3) tk_fb[y][x] = grain ? PAL_PAINT(PAINT_ROSE, 2) : PAPER;
+    }
+    draw_crayon_paw(calendar_hand(f));
 }
 void scene_s01_calendar_audio(double t0, double dur) {
-    tk_note(AT(12), 0.5, 60, TKV_NOISE, 0.05f);                 /* crayon on paper */
-    for (int k = 0; k < 6; k++) tk_slide(AT(46 + k * 8), 0.12, 84, 96, TKV_SINE, 0.08f);
+    for (int i = 0; i < CALENDAR_MARKS; i++) {
+        const CalendarStroke *s = &calendar_marks[i];
+        double length = (s->up + 1 - s->down) / 30.0;
+        tk_slide(AT(s->down), length, i ? 96 : 90, i ? 82 : 78,
+                 TKV_NOISE, i ? 0.13f : 0.19f);
+    }
 }
 
 /* ============================================================== s02 park */
