@@ -2,45 +2,83 @@
  * No pulse... he's a skeleton. Three candles, three tries. A scared thing in
  * a loud coat. The ribs yawn. Fuzz/Bloom: bubbles + babble (no recordings). */
 #include "act2_common.h"
+#include "clergy_acting.h"
 #define SHOTS(X) X(main, 28.0)
 #include "scene_tl.h"
 static const float F3 = 0.8f, B3 = 3.6f, T_STOP = 8.2f, B1 = 11.4f, B2 = 12.8f, T_C = 15.4f, F1 = 17.4f, F2 = 22.0f, T_YAWN = 26.8f;
-static const Cut C[] = { { 0, 40, -12, 1.5f, 1.7f, -30, 0 }, { 3.3f, 40, -10, 2.8f, 3.2f, -10, 0 }, { 6.6f, -14, -22, 2.2f, 2.5f, 0, 0 },
-    { 8.6f, 0, 0, 1, 1, 0, K_WATCH }, { 11.2f, -26, -26, 3.8f, 4.3f, 0, 0 }, { 14.8f, -6, -16, 5.0f, 5.4f, 0, 0 },
-    { 17.2f, 4, -26, 3.4f, 3.9f, 0, 0 }, { 21.8f, -4, -22, 2.5f, 3.1f, 0, 0 }, { 26.6f, -40, -30, 3.0f, 3.5f, 0, 0 } };
-static void group(float ta) {
-    float in = seg(ta, 0, 6.6f), bin = seg(ta, 1.5f, 6.8f);
-    float fx = lerp(90, 4, in), fy = lerp(20, -10, seg(ta, 5.4f, 6.6f)), bx = lerp(110, -26, bin), by = lerp(22, -10, seg(ta, 5.8f, 6.8f));
-    Critter f = fuzz_at(ta, fx, fy);
-    if (ta < 6.6f) { f.y -= fabsf(sinf(ta * 9)) * 1.5f; f.armL = 1.6f + 0.5f * sinf(ta * 3); f.armR = 1.6f - 0.5f * sinf(ta * 3); }   /* hugging people on the way past */
-    if (ta >= T_C - 0.3f && ta < F1) { f.kneel = 1; f.armR = 1.2f; }
-    if (ta >= F1 + 2.6f && ta < F1 + 4.0f) { int k = (int)((ta - F1 - 2.6f) / 0.45f); f.look_x = -1 + k * 0.6f; f.look_y = 0.8f; }   /* nods at each candle */
-    if (ta >= F2 - 0.4f && ta < F2 + 1.4f) { f.armL = 1.3f + 0.3f * sinf(ta * 14); f.armR = 1.3f - 0.3f * sinf(ta * 14); }       /* rolls up his sleeves */
-    if (ta >= F2 + 1.4f) { f.armL = f.armR = 0.9f; f.squash = 1.03f; }
-    f.mouth = lip("a", (int)((ta - F3) * 30), 50) + lip("b", (int)((ta - F1) * 30), 120) + lip("c", (int)((ta - F2) * 30), 130);
-    critter_draw(&f); float fmx = critter_mouth_x, fmy = critter_mouth_y;
-    Critter b = bloom_at(ta, bx, by);
-    if (ta >= B3 && ta < B3 + 0.8f) b.armR = 2.0f;                                       /* a flat wave: move */
-    if (ta >= T_STOP - 0.6f && ta < B2 + 1) { b.armR = 1.5f; b.armL = 2.8f; b.look_x = -1; }   /* wrist bone in two fingers, one finger up */
-    if (ta >= B2) b.mouth = 0;
-    b.mouth = lip("d", (int)((ta - B3) * 30), 25) + lip("e", (int)((ta - B1) * 30), 25) + lip("f", (int)((ta - B2) * 30), 60);
-    if (ta >= B2 + 1.2f && ta < B2 + 2.0f) b.look_x = 0.6f;
-    critter_draw(&b); float bmx = critter_mouth_x, bmy = critter_mouth_y;
-    say_at_world("Pardon me! Clergy! Coming through!", ta, F3, 1.8f, fmx, fmy, 0);
-    say_at_world("Doctor. Move.", ta, B3, 0.9f, bmx, bmy, 0);
-    say_at_world("No pulse.", ta, B1, 0.8f, bmx, bmy, 1);
-    say_at_world("Relax. He's a skeleton. He never has one.", ta, B2, 2.0f, bmx, bmy, 1);
-    say_at_world("Three steps: a beat, holy water, and its real name. Three candles, three tries.", ta, F1, 4.0f, fmx, fmy, 1);
-    say_at_world("A demon's just a scared thing in a loud coat. You help it take the coat off.", ta, F2, 4.4f, fmx, fmy, 1);
+/* Hold each composition through the punchline. The original cut boundaries
+ * remain; the camera no longer continuously creeps toward the faces. */
+static void witnesses(float t){
+    for(int i=0;i<3;i++){
+        Skin k=pa_citizen(i+3);k.s=.68f;Pose p;
+        float x=35+i*28,shift=seg(t,.6f+i*.42f,1.9f+i*.42f);ca_pose(&p,x,30+i*4,-.5f,-.8f,-.10f);
+        act_walk_to(&p,t,.6f+i*.42f,2.2f+i*.42f,x,x+14+5*i,3);p.turn=-.35f;p.browL=.25f*shift;
+        p.armL=.42f+.4f*shift;p.pawL=PW_PALM;rig_draw(&k,&p,NULL,t*30+i*7);
+    }
 }
-void scene_main(int f, int n) {
-    float ta = f / 30.0f; (void)n;
-    if (cut_at(C, 9, ta, 28) == K_WATCH) { fob_watch(ta, 9.0f); return; }
-    dark_stage(ta, 3, T_C, 0); possessed_bj(ta, ta < T_STOP || ta >= B2 + 2.2f, ta >= T_STOP && ta < B2 ? -0.6f : 0);
-    if (ta < 6.6f) { CrowdOpts o = { 0 }; o.n = 10; o.x0 = -100; o.x1 = 110; o.y0 = 26; o.y1 = 40; o.t = ta * 30; o.seed = 93; o.freeze_at = -1; o.avoid_x = lerp(80, 0, seg(ta, 0, 6)); o.avoid_r = 14; crowd_draw(&o); }
-    group(ta);
-    for (int i = 0; i < 3; i++) if (ta >= T_C + i * 0.5f && ta < T_C + i * 0.5f + 0.3f) tk_text(30 + i * 60, 20, "TINK", PAL_WHITE, 1);
-    if (ta >= T_YAWN && ta < T_YAWN + 1.2f) tk_text(140, 20, "(a yawn)", PAL_WHITE, 1);
+static void group(float t){
+    float inspect=fa_beat(t,T_STOP-.75f,T_STOP+.05f,B2+1.45f,B2+2.05f);
+    float energy=1-inspect;float yawn=fa_beat(t,T_YAWN-.2f,T_YAWN+.45f,T_YAWN+.75f,27.98f);
+    ca_bone(t,inspect,.18f+.58f*energy,yawn);float wx=bones_hand_x[1],wy=bones_hand_y[1];
+    Skin fb=sk_bloom();fb.s=.98f;Pose b;
+    float bstep=seg(t,5.2f,6.8f);ca_pose(&b,-20,lerp(22,-15,bstep),-.75f,-.85f,-.2f);
+    act_walk_to(&b,t,1.5f,6.8f,110,-20,18);
+    float wave=fa_beat(t,B3-.18f,B3+.14f,B3+.57f,B3+.95f);
+    float release=fa_beat(t,B2-.1f,B2+.32f,B2+1.65f,B2+2.3f);
+    float study=fa_beat(t,T_STOP-.6f,T_STOP+.12f,B2+.22f,B2+.85f);
+    b.armR+=.98f*wave+.85f*release;b.elbR=-.54f*wave-.68f*release;b.pawR=release>.15f?PW_POINT:PW_PALM;
+    b.head_tilt=.07f*study-.09f*release;b.lean=-.055f*study;b.browL=.15f+.26f*release;b.browR=.06f;
+    act_focus(&b,-.76f+.25f*release,-.85f+.45f*release,.35f*study-.1f*release,1);
+    b.pawL=PW_HOLD;rig_contact(&b,0,wx+.5f,wy+.6f,study,1);
+    ca_talk(&b,lip("d",(int)((t-B3)*30),25)+lip("e",(int)((t-B1)*30),25)+lip("f",(int)((t-B2)*30),60));
+    rig_draw(&fb,&b,NULL,t*30);
+    /* Father Fuzz: broad greeting becomes a careful three-count. He
+     * carries each candle to the same support before letting go. */
+    Skin ff=sk_fuzz();ff.s=1.04f;Pose p;
+    ca_pose(&p,4,lerp(20,-10,seg(t,5.4f,6.6f)),-.56f,-.65f,-.12f);
+    act_walk_to(&p,t,0,6.6f,88,4,14);
+    float greeting=fa_beat(t,F3-.25f,F3+.28f,F3+1.2f,F3+1.9f);
+    p.armL+=.75f*greeting;p.armR+=.5f*greeting;p.pawL=PW_PALM;p.pawR=PW_PALM;
+    float count=fa_beat(t,F1-.32f,F1+.25f,F1+3.4f,F1+4.2f),tender=fa_beat(t,F2-.35f,F2+.42f,F2+3.6f,F2+4.35f);
+    float nod=0;for(int i=0;i<3;i++)nod+=fa_beat(t,F1+2.45f+i*.45f,F1+2.65f+i*.45f,F1+2.75f+i*.45f,F1+2.90f+i*.45f);
+    float kneel=fa_beat(t,T_C-.55f,T_C-.16f,T_C+1.20f,T_C+1.75f);
+    p.kneel+=.48f*kneel;p.lean=-.065f*kneel-.04f*tender;p.head_dy=.70f*nod;p.head_tilt=.08f*count-.10f*tender;
+    act_focus(&p,-.62f+.28f*count,-.77f+.38f*count,.68f*kneel+.36f*nod-.19f*tender,1);
+    p.armL+=.85f*count+.72f*tender;p.armR+=.45f*tender;p.elbL=-.45f*count-.55f*tender;p.elbR=-.47f*tender;
+    p.browL=.22f+.25f*tender;p.browR=.15f+.12f*count;p.scowl=-.22f*tender;
+    ca_talk(&p,lip("a",(int)((t-F3)*30),50)+lip("b",(int)((t-F1)*30),120)+lip("c",(int)((t-F2)*30),130));
+    int carry=-1,hand=0;float grip=0;
+    for(int i=0;i<3;i++){
+        float hit=T_C+.5f*i;
+        if(t>=hit-.36f&&t<hit+.17f){carry=i;hand=i==2;float u=seg(t,hit-.36f,hit),w=1-seg(t,hit+.02f,hit+.17f);grip=w;
+            float sx=hand?8:0,sy=-17.5f;
+            if(hand)p.pawR=PW_HOLD;else p.pawL=PW_HOLD;
+            rig_contact(&p,hand,lerp(sx,-7+7*i,u),lerp(sy,-20.5f,u),w,hand?-1:1);
+        }
+    }
+    rig_draw(&ff,&p,NULL,t*30);
+    if(t>=T_C-.48f){ca_tray();ca_candles(t,T_C,-1);}
+    if(carry>=0&&t<T_C+carry*.5f){ca_candle(rig_hand_x[hand],rig_hand_y[hand]+2.5f,t,0,-1);rig_grip(hand,0,.78f);}
+    else if(carry>=0&&grip>.5f)rig_grip(hand,0,.78f);
+}
+void scene_main(int f,int n){
+    float t=f/30.f;(void)n;
+    if(t>=8.6f&&t<11.2f){ca_watch_insert(t,9);return;}
+    if(t<3.3f)wd_cam(52,-5,1.45f);
+    else if(t<6.6f)wd_cam(31,-8,1.50f);
+    else if(t<8.6f)wd_cam(-18,-24,2.2f);
+    else if(t<14.8f)wd_cam(-29,-27,2.50f);
+    else if(t<17.2f)wd_cam(1,-23,2.7f);
+    else if(t<26.6f)wd_cam(-11,-25,2.35f);
+    else wd_cam(-40,-38,2.85f);
+    ca_stage(t);if(t<6.6f)witnesses(t);group(t);
+    fa_caption("Pardon me! Clergy! Coming through!",t,F3,1.8f);
+    fa_caption("Doctor. Move.",t,B3,.9f);
+    fa_caption("No pulse.",t,B1,.8f);
+    fa_caption("Relax. He's a skeleton. He never has one.",t,B2,2.0f);
+    fa_caption("Three steps: a beat, holy water, and its real name. Three candles, three tries.",t,F1,4.0f);
+    fa_caption("A demon's just a scared thing in a loud coat. You help it take the coat off.",t,F2,4.4f);
+    if(t>=T_YAWN&&t<T_YAWN+1.2f)tk_text_outline(12,15,"(a yawn)",PAL_UI_CREAM,PAL_PAINT(PAINT_NAVY,0),1);
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
 void tk_music(void) {

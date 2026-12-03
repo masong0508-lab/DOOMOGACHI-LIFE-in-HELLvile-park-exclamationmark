@@ -3,57 +3,102 @@
  * that voice; the sheet is in her recipe tin; "...And where's the tin?"
  * (the Mayor, from under the table: his recording); "Bake tent." Push in. */
 #include "act2_common.h"
+#include "clergy_acting.h"
 #define SHOTS(X) X(main, 40.0)
 #include "scene_tl.h"
 static const float T_CLINK = 4.6f, T_STOP = 8.2f, V = 10.4f, P1 = 14.0f, N1 = 17.0f, N2 = 20.2f, F1 = 22.4f, N3 = 25.4f, M1 = 28.6f, N5 = 30.2f, T_PUSH = 32.0f;
 static const char *POEM1 = "Down by the Wall where the pumps", *POEM2 = "we work all night, and we-";
-static void chalk(float ta) {
-    int n1 = (int)(seg(ta, 0.6f, 4.4f) * 31), n2 = (int)(seg(ta, 5.4f, T_STOP) * 25);
-    char a[48] = { 0 }, b[32] = { 0 }; memcpy(a, POEM1, n1); memcpy(b, POEM2, n2);
-    tk_text(16, 88, a, PAL_WHITE, 1); if (ta >= 4.0f) tk_text(16, 100, "go clink,", PAL_WHITE, 1); tk_text(16, 112, b, PAL_WHITE, 1);
+static void boards(float t){
+    /* Chalk accumulates to its actual glyph endpoint. The chalk and
+     * connected skeletal fingers travel with the letter being written. */
+    tk_clear(PAL_PAINT(PAINT_CHOCOLATE,0));wd_cam(120,80,1);
+    for(int i=0;i<10;i++){
+        int y=i*18;tk_rect(0,y,TW,17,i&1?PAL_PAINT(PAINT_CARAMEL,0):PAL_PAINT(PAINT_CHOCOLATE,1));
+        tk_rect(0,y+17,TW,1,PAL_PAINT(PAINT_CHOCOLATE,0));
+        for(int j=0;j<6;j++){uint32_t h=tk_hash(i*29+j*19+9);tk_line((int)(h%240),y+3+(int)((h>>9)%11),(int)(h%240)+7+(int)((h>>15)%19),y+4+(int)((h>>9)%11),PAL_PAINT(PAINT_CARAMEL,0));}
+    }
+    tk_dither_rect(0,0,TW,TH,PAL_PAINT(PAINT_GRAPE,0),3);
+    int n1=(int)(seg(t,.6f,4.4f)*strlen(POEM1)),n2=(int)(seg(t,5.4f,T_STOP)*strlen(POEM2));
+    char a[48]={0},b[48]={0};memcpy(a,POEM1,(size_t)n1);memcpy(b,POEM2,(size_t)n2);
+    tk_text(15,65,a,PAL_UI_CREAM,1);if(t>=4.0f)tk_text(15,82,"go clink,",PAL_UI_CREAM,1);tk_text(15,99,b,PAL_UI_CREAM,1);
+    float live=fa_beat(t,.45f,.6f,4.4f,4.54f)+fa_beat(t,5.15f,5.4f,T_STOP,T_STOP+.4f);
+    if(live>.01f){
+        int col=t<5.1f?n1:n2;float gx=15+6*col,gy=t<5.1f?73:107;
+        float f= t<5.1f?seg(t,.6f,4.4f)*strlen(POEM1):seg(t,5.4f,T_STOP)*strlen(POEM2);
+        gx+=2.2f*(f-floorf(f));gy-=2*sinf(f*6.28f);
+        float hx=gx+10,hy=gy-5-15*(1-live);
+        wd_tube(248,-12,hx+15,hy-19,5,4,INK,PAL_PAINT(PAINT_BONE,0),PAL_PAINT(PAINT_BONE,2),PAL_WHITE);
+        wd_tube(hx+15,hy-19,hx,hy,4,3.1f,INK,PAL_PAINT(PAINT_BONE,0),PAL_PAINT(PAINT_BONE,2),PAL_WHITE);
+        wd_blob_ol(hx,hy,5.5f,4.3f,-.37f,PAL_PAINT(PAINT_BONE,2),INK,WB_SHADE);
+        wd_tube(hx,hy,gx,gy,2.0f,1.5f,INK,PAL_GRAY_L,PAL_UI_CREAM,PAL_WHITE);
+        for(int i=0;i<3;i++)wd_blob_ol(hx-2+i*2.4f,hy+1.1f,1.6f,2.3f,-.45f,PAL_PAINT(PAINT_BONE,2),INK,0);
+    }
+    if(t>=T_CLINK&&t<T_CLINK+1.5f)tk_text_outline(6,10,"[a faint clink, beyond the Wall]",PAL_UI_CREAM,PAL_PAINT(PAINT_GRAPE,0),1);
+    if(t>=V)verdict("...Three. Needs an ending.",t-V,34);
 }
-static void boards(float ta) { tk_clear(PAL_PAINT(PAINT_CHOCOLATE, 0)); for (int k = 0; k < 10; k++) tk_rect(0, k * 16, TW, 1, PAL_PAINT(PAINT_CHOCOLATE, 1)); tk_dither_rect(0, 0, TW, TH, PAL_PAINT(PAINT_GRAPE, 1), 2); chalk(ta);
-    wd_cam(TW / 2, TH / 2, 1); float u = ta < T_STOP ? (ta < 4.4f ? seg(ta, 0.6f, 4.4f) * 0.95f : seg(ta, 5.4f, T_STOP) * 0.6f) : 0.6f;
-    float fx = 16 + u * 230, fy = ta < 4.4f ? 104 : 116; wd_tube(fx + 40, fy - 60, fx + 3, fy - 2, 3, 2, INK, PAL_PAINT(PAINT_BONE, 0), PAL_PAINT(PAINT_BONE, 2), PAL_WHITE); }
-static const Cut C[] = { { 0, 0, 0, 1, 1, 0, K_BOARDS }, { 13.6f, 4, 8, 4.4f, 4.8f, 0, 0 }, { 16.6f, 20, 4, 3.4f, 3.8f, 0, 0 },
-    { 22.2f, 44, 2, 3.6f, 4.0f, 0, 0 }, { 25.2f, 24, 4, 2.6f, 2.9f, 0, 0 }, { 28.2f, -32, 14, 5.0f, 5.4f, 0, 0 }, { 30.0f, 10, 2, 2.2f, 2.4f, 0, 0 }, { T_PUSH, 0, 0, 1, 1, 0, 99 } };
-void scene_main(int f, int n) {
-    float ta = f / 30.0f; (void)n;
-    int k = cut_at(C, 8, ta, 40);
-    if (k == K_BOARDS) { boards(ta); if (ta >= T_CLINK && ta < T_CLINK + 1.5f) tk_text(6, 6, "[a faint clink, beyond the Wall]", PAL_WHITE, 1); if (ta >= V) verdict("...Three. Needs an ending.", ta - V, 40); return; }
-    if (k == 99) { fair_backdrop(ta * 30, -200, 200); tk_post_darken(5); float u = seg(ta, T_PUSH, 40);
-        wd_cam(lerp(0, 120, u), -20, lerp(0.9f, 2.6f, u * u)); fair_tent(120, 60, 40, PAL_PAINT(PAINT_MINT, 1));
-        for (int j = 0; j < 14; j++) wd_blob(-100 + j * 18, -2 + (j & 1) * 3, 12, 4, 0, PAL_PAINT(PAINT_LAVENDER, 1), 0);
-        for (int j = 0; j < 6; j++) { float x = -60 + j * 30; wd_blob(x, -10, 0.8f, 0.8f, 0, PAL_UI_RED, 0); wd_blob(x + 2.4f, -10, 0.8f, 0.8f, 0, PAL_UI_RED, 0); } return; }
-    float cx = wd_cx, cy = wd_cy, cz = wd_z;
-    dark_stage(ta, 2, -10, 0); wd_cam(cx, cy, cz);
-    float turn = seg(ta, N5 + 0.4f, N5 + 0.9f);
-    cake_table(-30, 24, ta, 0);
-    Nana nn; nana_default(&nn, 14, 22, 0.9f, ta * 30); nn.look_x = -0.6f; nn.buttons = 3;
-    if (ta >= N1 && ta < N2 + 1.6f) { nn.armL = 2.4f; nn.look_x = -0.2f; }                 /* paw to her chin, remembering */
-    if (ta >= N2 + 0.6f && ta < N2 + 1.6f) { nn.armL = 0.6f; nn.armR = 1.4f; nn.squash = 1.06f; }   /* The CHEEK. */
-    if (ta >= N3 && ta < N3 + 3) nn.armR = 1.2f;
-    if (ta >= N5) { nn.armR = 1.9f; nn.look_x = 0.6f; }                                    /* pointing, without looking */
-    nn.mouth = lip("x", (int)((ta - N1) * 30), 80) + lip("x", (int)((ta - N2) * 30), 45) + lip("x", (int)((ta - N3) * 30), 90) + lip("x", (int)((ta - N5) * 30), 40); nana_draw(&nn);
-    float nmx = nana_mouth_x, nmy = nana_mouth_y;
-    float lean = seg(ta, 13.6f, 14.0f);
-    Critter p = cast_pip(lerp(10, 0, lean), 22, ta * 30); p.flip = 1; p.ear_turn = 0.8f; p.mouth = lip("y", (int)((ta - P1) * 30), 70); p.look_x = 1;
-    if (turn > 0.5f) { p.ear_turn = -0.8f; p.look_x = -1; }
-    critter_draw(&p); float pmx = critter_mouth_x, pmy = critter_mouth_y;
-    Critter fz = fuzz_at(ta, 40, 20); fz.mouth = lip("z", (int)((ta - F1) * 30), 85);
-    if (ta >= F1 - 0.3f && ta < F1 + 2.8f) { fz.armL = fz.armR = 1.6f; fz.squash = 1.05f; fz.look_y = -0.4f; }   /* hope rising */
-    if (turn > 0.5f) fz.look_x = 1;
-    critter_draw(&fz); float fmx = critter_mouth_x, fmy = critter_mouth_y;
-    float lift = seg(ta, M1 - 0.6f, M1 - 0.2f) * (1 - seg(ta, M1 + 1.4f, M1 + 1.7f));
-    if (lift > 0) { wd_rect(-56, 14 - lift * 3, 52, 2, PAL_PAINT(PAINT_CHOCOLATE, 0), 0); wd_blob(-36, 15 - lift * 2, 1.2f, 1.2f, 0, PAL_WHITE, WB_OUT); wd_blob(-32, 15 - lift * 2, 1.2f, 1.2f, 0, PAL_WHITE, WB_OUT);
-        wd_blob(-35.6f, 15 - lift * 2, 0.5f, 0.5f, 0, INK, 0); wd_blob(-31.6f, 15 - lift * 2, 0.5f, 0.5f, 0, INK, 0); wd_line(-38, 17 - lift * 2, -30, 17 - lift * 2, 0.7f, PAL_PAINT(PAINT_CHOCOLATE, 1)); }
-    say_at_world("Something over the Wall keeps going clink. Like in the poem.", ta, P1, 2.4f, pmx, pmy, -1);
-    say_at_world("I know that voice. Last Mingle, somebody gave my pie a six.", ta, N1, 2.6f, nmx, nmy, 1);
-    say_at_world("Said it needed salt. The CHEEK.", ta, N2, 1.6f, nmx, nmy, 1);
-    say_at_world("So it was at that party! If we find out its name, we can send it home.", ta, F1, 2.8f, fmx, fmy, -1);
-    say_at_world("Everybody who came that night signed my sheet. It's in my recipe tin.", ta, N3, 3.0f, nmx, nmy, 1);
-    say_at_world("...And where's the tin?", ta, M1, 1.2f, -34, 12, 1);
-    say_at_world("Bake tent. Other side of all that.", ta, N5, 1.4f, nmx, nmy, 1);
+static void listeners(float t){
+    float hear=seg(t,P1-.28f,P1+.12f),think=fa_beat(t,N1-.4f,N1+.3f,N2+.34f,N2+.95f),offend=fa_beat(t,N2+.45f,N2+.76f,N2+1.3f,N2+1.7f);
+    float clue=fa_beat(t,N3-.2f,N3+.3f,N3+2.5f,N3+3.0f),point=fa_beat(t,N5-.12f,N5+.23f,N5+1.15f,N5+1.6f);
+    float turn=seg(t,N5+.18f,N5+.75f);
+    /* The bake-table conversation is on the safe side of the boards.
+     * Pip appears here with Mr. Flops; no fog is drawn in this cut. */
+    ca_stage(t);ca_bone(t,0,.12f,0);ca_tray();ca_candles(t,-5,0);
+    cake_table(-32,24,t,0);
+    Skin k=sk_pip();k.s=.72f;Pose p;ca_pose(&p,-2,24,.56f,.8f,-.4f);
+    act_walk_to(&p,t,13.55f,14.25f,-9,-2,3);p.turn=.5f+.28f*turn;p.ears=1.04f+.12f*hear-.10f*turn;
+    act_focus(&p,.65f+.28f*turn,.78f+.18f*turn,-.4f+.22f*turn,1);
+    p.browL=.27f*hear;p.browR=.15f;p.head_tilt=.05f*hear;p.flops_cup=1;p.pawR=PW_HOLD;p.armR=.74f;p.elbR=-.77f;
+    float tell=fa_beat(t,P1-.16f,P1+.24f,P1+2.0f,P1+2.4f);p.armL=.48f+.92f*tell;p.elbL=-.55f*tell;p.pawL=PW_POINT;
+    ca_talk(&p,lip("y",(int)((t-P1)*30),70));rig_draw(&k,&p,NULL,t*30);
+    k=sk_nana();k.s=.94f;Pose q;ca_pose(&q,20,22,-.68f,-.80f,.2f);
+    float mayor=fa_beat(t,M1-.35f,M1+.1f,M1+1.05f,M1+1.4f);
+    q.turn=lerp(-.54f,.66f,turn);act_focus(&q,lerp(-.75f,.88f,turn),lerp(-.9f,.95f,turn),-.08f-.3f*think+.48f*mayor,1);
+    q.head_tilt=.10f*think-.11f*offend+.07f*mayor;q.lean=-.025f*think+.055f*offend;
+    q.browL=.19f+.21f*think-.35f*offend;q.browR=.12f+.35f*offend;q.scowl=.15f*offend;
+    q.armL=.36f+.64f*think;q.elbL=-.45f*think;q.pawL=PW_PALM;
+    rig_contact(&q,0,17.0f,3.4f,think*(1-offend),1);q.armR=.42f+.75f*clue+1.15f*point;q.elbR=-.7f*clue-.14f*point;q.pawR=point>.10f?PW_POINT:PW_PALM;
+    ca_talk(&q,lip("x",(int)((t-N1)*30),80)+lip("x",(int)((t-N2)*30),45)+lip("x",(int)((t-N3)*30),90)+lip("x",(int)((t-N5)*30),40));rig_draw(&k,&q,NULL,t*30);
+    k=sk_fuzz();k.s=1.0f;Pose g;ca_pose(&g,43,20,-.58f,-.85f,.1f);
+    float hope=fa_beat(t,F1-.25f,F1+.35f,F1+2.4f,F1+3.0f);g.turn=lerp(-.48f,.66f,turn);
+    act_focus(&g,lerp(-.66f,.85f,turn),lerp(-.83f,.93f,turn),-.13f*hope,1);g.sq=1+.045f*hope;g.head_tilt=-.08f*hope;g.browL=.20f+.34f*hope;g.browR=.16f+.24f*hope;
+    g.armL=.34f+1.03f*hope;g.armR=.43f+.55f*hope;g.elbL=-.46f*hope;g.pawL=PW_PALM;g.pawR=PW_PALM;
+    ca_talk(&g,lip("z",(int)((t-F1)*30),85));rig_draw(&k,&g,NULL,t*30);
+    /* Mayor peers from the same cake table, then retreats. Both eyes
+     * follow the lifting flap rather than being stationary dots. */
+    if(mayor>0){float y=22-4.2f*mayor;wd_rect(-56,14,52,2,PAL_PAINT(PAINT_CHOCOLATE,0),0);
+        wd_blob_ol(-34,y,7,4.1f,0,PAL_PAINT(PAINT_CARAMEL,1),INK,WB_SHADE);
+        wd_blob(-36,y-1.3f,1.3f,1.2f,0,PAL_WHITE,0);wd_blob(-32,y-1.3f,1.3f,1.2f,0,PAL_WHITE,0);
+        wd_blob(-35.4f,y-1.1f,.56f,.67f,0,INK,0);wd_blob(-31.4f,y-1.1f,.56f,.67f,0,INK,0);
+        wd_quad(-56,12,-4,12,-4,15,-56,15,PAL_WHITE,PAL_PAINT(PAINT_ROSE,1));}
+    fa_caption("Something over the Wall keeps going clink. Like in the poem.",t,P1,2.4f);
+    fa_caption("I know that voice. Last Mingle, somebody gave my pie a six.",t,N1,2.6f);
+    fa_caption("Said it needed salt. The CHEEK.",t,N2,1.6f);
+    fa_caption("So it was at that party! If we find out its name, we can send it home.",t,F1,2.8f);
+    fa_caption("Everybody who came that night signed my sheet. It's in my recipe tin.",t,N3,3.0f);
+    fa_caption("...And where's the tin?",t,M1,1.2f);
+    fa_caption("Bake tent. Other side of all that.",t,N5,1.4f);
+}
+static void bake_tent(float t){
+    float u=seg(t,T_PUSH,40);wd_cam(lerp(12,115,u),-22,lerp(.96f,2.08f,u));pa_fair(t,-31);
+    fair_tent(120,60,40,PAL_PAINT(PAINT_MINT,1));
+    wd_rect(105,-34,30,7,PAL_PAINT(PAINT_HONEY,1),INK);wd_text(108,-32,"BAKE TENT",.42f,PAL_UI_CREAM,INK);
+    wd_rect(113,-21,15,18,PAL_PAINT(PAINT_GRAPE,0),INK);wd_line(120,-21,120,-3,.45f,PAL_PAINT(PAINT_MINT,0));
+    wd_line(120,-61,85,0,.45f,PAL_PAINT(PAINT_CARAMEL,1));wd_line(120,-61,155,0,.45f,PAL_PAINT(PAINT_CARAMEL,1));
+    tk_post_darken(3);fog_bank(t,80,-1,1,23,.78f);
+    for(int i=0;i<5;i++){float x=-50+i*26,y=-8-(i%3)*3;if(x>75)continue;
+        for(int j=0;j<2;j++){wd_blob(x+j*2.7f,y,.8f,.8f,0,PAL_PAINT(PAINT_CHERRY,1),0);wd_blob(x+j*2.7f-.2f,y-.2f,.33f,.33f,0,PAL_PAINT(PAINT_CHERRY,2),0);}}
+}
+void scene_main(int f,int n){
+    float t=f/30.f;(void)n;
+    if(t<13.6f){boards(t);return;}
+    if(t>=T_PUSH){bake_tent(t);return;}
+    if(t<16.6f)wd_cam(0,3,2.9f);
+    else if(t<22.2f)wd_cam(18,5,2.72f);
+    else if(t<25.2f)wd_cam(36,2,2.85f);
+    else if(t<28.2f)wd_cam(19,5,2.46f);
+    else if(t<30.0f)wd_cam(-31,8,3.0f);
+    else wd_cam(19,4,2.15f);
+    listeners(t);
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
 void tk_music(void) {
