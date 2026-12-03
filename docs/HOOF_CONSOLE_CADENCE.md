@@ -24,6 +24,17 @@ Play! 0.70 on Linux used Qt OpenGL and Mesa llvmpipe. The probe hashes pixels im
 | Baseline PS2 ISO | `410e7d36310694283fdeef3770173c3b4b6b2e5bbafc96b867c98107c14b16e2` |
 | Updated PS2 ISO | `9a917f93863029a10c6b16b78f7da3c2c2be6a5426e71fec76df5eb47e51ed55` |
 
+## December 3 field study build
+
+The discs with the south-peg tracing, its choir phrase and the revised terrain renderer were built from the source at `d4e5dfbe`. The same controller routes produced the following results.
+
+| Disc and emulator | Changed camera images | Timing |
+| --- | ---: | --- |
+| Dreamcast CDI, Flycast NTSC | 1,518 of 1,518 refreshes | 59.83 Hz output and 760 simulation ticks in the measured walking windows. The route had zero dropped drawing primitives and zero audio underruns. |
+| PS2 ISO, Play! NTSC | 1,219 of 1,220 interlaced fields | 59.95 different images per 60 fields and 59.56 per wall-clock second at a 520×418 emulator window size. |
+
+These measurements cover walking in the opening district. The Dreamcast CDI SHA-256 is `18a5da0c314a66e74822406025a8eec7315ea69de01b7d3903855aa0edef3f63` and the PS2 ISO SHA-256 is `4373e43f5fd364a92186cf0dc328e6a14b340b618e693d4201c3049d3bb53680`. The GBA cartridge follows a separate 30 Hz schedule. [GBA terrain measurements](benchmarks/hoof-field-terrain-batching-2026-12-03.json)
+
 ## Reproduce
 
 With KallistiOS and the Flycast libretro core configured, run the Dreamcast target from the repository root.
