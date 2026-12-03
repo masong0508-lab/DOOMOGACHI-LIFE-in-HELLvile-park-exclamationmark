@@ -1,5 +1,6 @@
 #include "slice.h"
 #include "../prototype/world_actions.h"
+#include <stddef.h>
 #include <string.h>
 
 enum { KIT_STOCK = 14, WORK = 20, STATION_REACH = 40 };
@@ -271,12 +272,14 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
  * Original records have an all-zero extension. HFX1 records start with a
  * four-byte tag, three field signatures, one zero byte and the 16-byte
  * score. HFX2 uses that zero byte for the one-based witness to the peg
- * watch. Emit HFX1 until a witness signs. The final 24 bytes are reserved. */
+ * watch. HFX3 appends one packed drum byte per line, with or without a
+ * witness. Scores with the original beat still use HFX1 or HFX2. */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
-       RESERVED_AT = SCORE_AT + 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
-typedef char score_wire_must_be_16_bytes[(sizeof(HoofScore) == 16) ? 1 : -1];
+       BASE_SCORE_SIZE = 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
+typedef char score_wire_layout[(offsetof(HoofScore, drums) == BASE_SCORE_SIZE &&
+                                sizeof(HoofScore) == BASE_SCORE_SIZE + HOOF_LINES) ? 1 : -1];
 
 static uint32_t read_le(const uint8_t *p, unsigned n)
 {
@@ -320,10 +323,19 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
     write_le(out + IDS_AT + 4, s->collector, 4);
     write_le(out + IDS_AT + 8, s->custodian, 4);
     write_le(out + IDS_AT + 12, s->analyst, 4);
-    memcpy(out + EXT_AT, s->watch_signature ? "HFX2" : "HFX1", 4);
+    const char *tag = s->watch_signature ? "HFX2" : "HFX1";
+    size_t score_size = BASE_SCORE_SIZE;
+    for (unsigned line = 0; line < HOOF_LINES; ++line) {
+        if (s->score.drums[line] != HOOF_DRUM_DEFAULT) {
+            tag = "HFX3";
+            score_size = sizeof s->score;
+            break;
+        }
+    }
+    memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
-    memcpy(out + SCORE_AT, &s->score, sizeof s->score);
+    memcpy(out + SCORE_AT, &s->score, score_size);
     write_le(out + CRC_AT, checksum(out, CRC_AT), 4);
     return 1;
 }
@@ -337,16 +349,17 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     if (memcmp(in, "HFS1", 4) || memcmp(in + WORLD_AT, "HFW1", 4)) return HOOF_RECORD_UNKNOWN;
     for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
-    if (watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
-        if (watch_format) {
-            saved.watch_signature = in[SCORE_AT - 1];
-            if (!saved.watch_signature) return HOOF_RECORD_DAMAGED;
-        } else if (in[SCORE_AT - 1]) return HOOF_RECORD_UNKNOWN;
+    int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
+    hoof_score_new(&saved.score);
+    if (drum_format || watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
+        size_t score_size = drum_format ? sizeof saved.score : BASE_SCORE_SIZE;
+        saved.watch_signature = in[SCORE_AT - 1];
+        if (watch_format && !saved.watch_signature) return HOOF_RECORD_DAMAGED;
+        if (!watch_format && !drum_format && saved.watch_signature) return HOOF_RECORD_UNKNOWN;
         memcpy(saved.field_signatures, in + SIGNATURES_AT, sizeof saved.field_signatures);
-        memcpy(&saved.score, in + SCORE_AT, sizeof saved.score);
-        i = RESERVED_AT;
+        memcpy(&saved.score, in + SCORE_AT, score_size);
+        i = SCORE_AT + score_size;
     } else {
-        hoof_score_new(&saved.score);
         i = EXT_AT;
     }
     for (; i < CRC_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;

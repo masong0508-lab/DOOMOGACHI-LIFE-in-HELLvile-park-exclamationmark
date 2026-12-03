@@ -5,6 +5,8 @@
 
 enum { HOOF_LINES = 4, HOOF_TRACING_PHRASE = 8, HOOF_PHRASES = 9, HOOF_BEATS = 4,
        HOOF_BANDSTAND_X = 768, HOOF_BANDSTAND_Y = 864 };
+enum { HOOF_DRUM_REST, HOOF_DRUM_KICK, HOOF_DRUM_SNARE, HOOF_DRUM_HAT,
+       HOOF_DRUM_DEFAULT = 0x99 }; /* Kick, snare, kick, snare, low bits first. */
 
 /* The opening district has exactly two known people. cast[] is a stable
  * roster index (0 Riley, 1 Jules); the rehearsal resolves it to a 32-bit
@@ -13,13 +15,28 @@ enum { HOOF_LINES = 4, HOOF_TRACING_PHRASE = 8, HOOF_PHRASES = 9, HOOF_BEATS = 4
 typedef struct {
     uint8_t root[HOOF_LINES], lyric[HOOF_LINES], singers[HOOF_LINES];
     uint8_t tempo, backing, cast[2];
+    uint8_t drums[HOOF_LINES];
 } HoofScore;
 
 static inline void hoof_score_new(HoofScore *s)
 {
     const HoofScore opening = {{0, 3, 4, 0}, {0, 1, 2, 3}, {1, 3, 2, 3},
-                               2, 3, {0, 1}};
+                               2, 3, {0, 1}, {HOOF_DRUM_DEFAULT, HOOF_DRUM_DEFAULT,
+                                              HOOF_DRUM_DEFAULT, HOOF_DRUM_DEFAULT}};
     *s = opening;
+}
+
+static inline unsigned hoof_score_drum(const HoofScore *s, unsigned line, unsigned beat)
+{
+    if (line >= HOOF_LINES || beat >= HOOF_BEATS) return HOOF_DRUM_REST;
+    return (s->drums[line] >> (2 * beat)) & 3u;
+}
+
+static inline void hoof_score_set_drum(HoofScore *s, unsigned line, unsigned beat, unsigned hit)
+{
+    if (line >= HOOF_LINES || beat >= HOOF_BEATS || hit > HOOF_DRUM_HAT) return;
+    unsigned shift = 2 * beat;
+    s->drums[line] = (uint8_t)((s->drums[line] & ~(3u << shift)) | (hit << shift));
 }
 
 static inline unsigned hoof_score_phrase_count(int signed_trace)
@@ -37,6 +54,7 @@ static inline int hoof_score_valid(const HoofScore *s, int signed_trace)
     return 1;
 }
 typedef struct { uint16_t hz; uint8_t vol, wave; } HoofTone;
+HoofTone hoof_score_drum_tone(unsigned hit, unsigned tick);
 typedef struct { HoofTone tone[4]; unsigned singers; } HoofChord;
 unsigned hoof_score_beat_ticks(const HoofScore *s);
 const char *hoof_score_word(unsigned phrase, unsigned beat);

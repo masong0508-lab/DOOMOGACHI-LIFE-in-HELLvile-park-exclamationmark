@@ -8,7 +8,18 @@ int main(void)
     HoofScore score;
     HoofChord chord;
     hoof_score_new(&score);
-    assert(sizeof score == 16 && hoof_score_valid(&score, 0));
+    assert(sizeof score == 20 && hoof_score_valid(&score, 0));
+    for (unsigned hit = HOOF_DRUM_REST; hit <= HOOF_DRUM_HAT; ++hit) {
+        hoof_score_set_drum(&score, 1, 2, hit);
+        const unsigned pitch[] = {0, 160, 1850, 3800};
+        const unsigned duration[] = {0, 3, 3, 2};
+        for (unsigned tick = 0; tick < 15; ++tick) {
+            hoof_score_chord(&score, 1, 2, tick, 3, &chord);
+            assert(chord.tone[3].hz == (tick < duration[hit] ? pitch[hit] : 0u));
+            assert((chord.tone[3].vol != 0) == (tick < duration[hit]));
+        }
+    }
+    hoof_score_new(&score);
     hoof_score_chord(&score, 0, 0, 0, 3, &chord);
     assert(chord.tone[0].vol && !chord.tone[1].vol && chord.singers == 1);
     hoof_score_chord(&score, 1, 0, 0, 3, &chord);

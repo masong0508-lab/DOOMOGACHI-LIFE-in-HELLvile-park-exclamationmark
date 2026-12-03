@@ -32,6 +32,16 @@ const char *hoof_score_word(unsigned phrase, unsigned beat)
     return phrases[phrase].word[beat];
 }
 
+HoofTone hoof_score_drum_tone(unsigned hit, unsigned tick)
+{
+    if (hit == HOOF_DRUM_REST || tick >= 3) return (HoofTone){0};
+    if (hit == HOOF_DRUM_HAT) {
+        if (tick >= 2) return (HoofTone){0};
+        return (HoofTone){3800, tick ? 2 : 5, WAVE_NOISE};
+    }
+    return (HoofTone){hit == HOOF_DRUM_KICK ? 160 : 1850, tick ? 3 : 7, WAVE_NOISE};
+}
+
 void hoof_score_chord(const HoofScore *s, unsigned line, unsigned beat,
                       unsigned tick, unsigned available, HoofChord *out)
 {
@@ -71,7 +81,6 @@ void hoof_score_chord(const HoofScore *s, unsigned line, unsigned beat,
         unsigned offset = beat & 1 ? 4 : 0;
         out->tone[2] = (HoofTone){(uint16_t)(scale[root + offset] / 4), 8, WAVE_TRIANGLE};
     }
-    if (s->backing >= 2 && tick < 3)
-        out->tone[3] = (HoofTone){(uint16_t)(beat & 1 ? 1850 : 160),
-                                  (uint8_t)(tick ? 3 : 7), WAVE_NOISE};
+    if (s->backing >= 2)
+        out->tone[3] = hoof_score_drum_tone(hoof_score_drum(s, line, beat), tick);
 }

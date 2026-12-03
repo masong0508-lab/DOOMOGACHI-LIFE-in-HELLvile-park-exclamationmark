@@ -98,7 +98,7 @@ static void upgrade(void)
     for (unsigned bank = 0; bank < 2; ++bank) {
         uint8_t snapshot[HOOF_SLICE_WIRE];
         memcpy(snapshot, disk.bytes[bank], sizeof snapshot);
-        memcpy(disk.bytes[bank] + 460, "HFX3", 4);
+        memcpy(disk.bytes[bank] + 460, "HFX4", 4);
         reseal(disk.bytes[bank]);
         before = disk;
         rejected_load(&io, &loaded, HOOF_SAVE_FOREIGN);
@@ -131,7 +131,8 @@ int main(void)
     CHECK(hoof_slice_load(&io,&out)==HOOF_SAVE_LOADED);
     CHECK(out.flags==1 && out.world.home.materials==6 && out.world.campaign.research.stock==14);
     memcpy(prior,disk.bytes[1],sizeof prior); saved=disk;
-    /* A torn replacement must never erase the earlier readable generation. */
+    /* Try every possible cut while upgrading an HFX1 journal to HFX3. */
+    hoof_score_set_drum(&s.score, 3, 3, HOOF_DRUM_HAT);
     for(cut=0;cut<HOOF_SLICE_WIRE;++cut) {
         disk=saved; disk.tear=cut; before=s;
         CHECK(hoof_slice_save(&io,&s)==0);
@@ -139,7 +140,16 @@ int main(void)
         CHECK(!memcmp(prior,disk.bytes[1],sizeof prior));
         CHECK(hoof_slice_load(&io,&out)==HOOF_SAVE_LOADED);
         CHECK(out.world.generation==2 && out.flags==1 && out.world.campaign.research.stock==14);
+        CHECK(hoof_score_drum(&out.score, 3, 3) == HOOF_DRUM_SNARE);
     }
+    disk=saved;
+    CHECK(hoof_slice_save(&io,&s)==1 && s.world.generation==3 && disk.target==0);
+    CHECK(!memcmp(disk.bytes[0]+460, "HFX3", 4) && disk.bytes[0][487]==0xd9);
+    CHECK(hoof_slice_load(&io,&out)==HOOF_SAVE_LOADED);
+    CHECK(out.world.generation==3 && hoof_score_drum(&out.score, 3, 3)==HOOF_DRUM_HAT);
+    disk.bytes[0][487]^=1;
+    CHECK(hoof_slice_load(&io,&out)==HOOF_SAVE_LOADED);
+    CHECK(out.world.generation==2 && hoof_score_drum(&out.score, 3, 3)==HOOF_DRUM_SNARE);
     disk=saved; disk.bytes[1][100]^=4;
     CHECK(hoof_slice_load(&io,&out)==HOOF_SAVE_LOADED);
     CHECK(out.world.generation==1 && out.flags==0 && out.world.home.materials==20);

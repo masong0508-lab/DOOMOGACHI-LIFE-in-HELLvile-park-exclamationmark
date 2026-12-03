@@ -90,6 +90,7 @@ static void restart(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
 }
 
 static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id);
+static void drum_wire(const HoofSlice *old, const uint8_t *old_wire);
 static void journey(int switch_after_delivery)
 {
     HoofSlice s;
@@ -173,6 +174,7 @@ static void journey(int switch_after_delivery)
     CHECK(s.site == HOOF_PLACE_SAMPLE && s.collector == 0 && s.analyst == (unsigned)switch_after_delivery);
     reject_action(&s, HOOF_ACT_REPORT, UINT32_MAX);
     CHECK(!memcmp(wire + 460,"HFX1",4) && !s.watch_signature);
+    drum_wire(&s, wire);
     reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
     walk(&s,1184,864);
     walk(&s,1184,416);
@@ -185,6 +187,7 @@ static void journey(int switch_after_delivery)
     progress(&s, 255, 60, 80, 0);
     restart(&s, wire);
     CHECK(!memcmp(wire + 460,"HFX2",4) && wire[467] == s.watch_signature);
+    drum_wire(&s, wire);
     reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
 }
 
@@ -260,6 +263,46 @@ static void reject_decode(const uint8_t *wire, size_t size)
     memcpy(&before, &live, sizeof live);
     CHECK(!hoof_slice_decode(&live, wire, size));
     CHECK(!memcmp(&live, &before, sizeof live));
+}
+
+static void drum_wire(const HoofSlice *old, const uint8_t *old_wire)
+{
+    /* Build the expected HFX3 bytes from an older score, independently
+     * of the new encoder, and retain the old witness and lyric. */
+    const uint8_t drums[4] = {0xe4, 0x00, 0xff, 0x99};
+    const uint8_t padding[24] = {0};
+    uint32_t generation = old->world.generation;
+    HoofSlice s = *old;
+    uint8_t wire[HOOF_SLICE_WIRE], encoded[HOOF_SLICE_WIRE];
+    CHECK(!memcmp(old_wire + 484, padding, sizeof padding));
+    for (unsigned line = 0; line < HOOF_LINES; ++line)
+        CHECK(s.score.drums[line] == 0x99);
+    memcpy(wire, old_wire, sizeof wire);
+    memcpy(wire + 460, "HFX3", 4);
+    memcpy(wire + 484, drums, sizeof drums);
+    checksum(wire);
+    CHECK(hoof_slice_read_record(&s, wire, sizeof wire) == HOOF_RECORD_VALID);
+    CHECK(!memcmp(s.score.drums, drums, sizeof drums));
+    CHECK(s.watch_signature == old->watch_signature);
+    CHECK(hoof_score_drum(&s.score, 0, 0) == HOOF_DRUM_REST);
+    CHECK(hoof_score_drum(&s.score, 0, 1) == HOOF_DRUM_KICK);
+    CHECK(hoof_score_drum(&s.score, 0, 2) == HOOF_DRUM_SNARE);
+    CHECK(hoof_score_drum(&s.score, 0, 3) == HOOF_DRUM_HAT);
+    CHECK(hoof_slice_encode(&s, generation, encoded, sizeof encoded));
+    CHECK(!memcmp(wire, encoded, sizeof wire));
+    /* Reverting the last custom beat restores the exact HFX1/HFX2 record. */
+    for (unsigned line = 0; line < HOOF_LINES; ++line)
+        for (unsigned beat = 0; beat < HOOF_BEATS; ++beat)
+            hoof_score_set_drum(&s.score, line, beat, beat & 1 ? HOOF_DRUM_SNARE : HOOF_DRUM_KICK);
+    CHECK(hoof_slice_encode(&s, generation, encoded, sizeof encoded));
+    CHECK(!memcmp(old_wire, encoded, sizeof encoded));
+    /* Older tags reserve the would-be drum bytes. HFX3 reserves the tail. */
+    encoded[484] = 1;
+    checksum(encoded);
+    CHECK(hoof_slice_read_record(&s, encoded, sizeof encoded) == HOOF_RECORD_UNKNOWN);
+    wire[488] = 1;
+    checksum(wire);
+    CHECK(hoof_slice_read_record(&s, wire, sizeof wire) == HOOF_RECORD_UNKNOWN);
 }
 
 static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id)
@@ -463,6 +506,13 @@ static void malformed(void)
     memcpy(edited + 460, "HFX2", 4); checksum(edited);
     reject_decode(edited,sizeof edited);
     edited[467] = 0; checksum(edited); reject_decode(edited,sizeof edited);
+    /* HFX3 has the same signed-tracing rules as HFX1/HFX2. */
+    memcpy(edited + 460, "HFX3", 4);
+    edited[484] = 0xe4;
+    edited[467] = 1; checksum(edited); reject_decode(edited, sizeof edited);
+    edited[467] = 3; checksum(edited); reject_decode(edited, sizeof edited);
+    edited[467] = 0; edited[472] = HOOF_TRACING_PHRASE;
+    checksum(edited); reject_decode(edited, sizeof edited);
     memcpy(edited, wire, sizeof edited); edited[472] = HOOF_TRACING_PHRASE; checksum(edited);
     reject_decode(edited,sizeof edited);
     bad = s; bad.score.lyric[0] = HOOF_TRACING_PHRASE;
