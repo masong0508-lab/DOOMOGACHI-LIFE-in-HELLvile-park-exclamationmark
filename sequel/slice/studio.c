@@ -1,4 +1,5 @@
 #include "studio.h"
+#include "controls.h"
 #include "score.h"
 #include "hoof_platform.h"
 #include "../prototype/rehearsal.h"
@@ -15,6 +16,14 @@
 #define GOLD PAL_RAMP(RAMP_CANDY, 6)
 
 enum { ROOT, PHRASE, SINGERS, TEMPO, BACKING, LEAD, ROWS };
+typedef enum { STOPPED, SONG, LINE_LOOP } Transport;
+#ifdef DOOMO_PLATFORM_DC
+#define LOOP_BUTTON (BTN_Y | BTN_SELECT)
+#define LOOP_KEY "Y"
+#else
+#define LOOP_BUTTON BTN_SELECT
+#define LOOP_KEY "SELECT"
+#endif
 static const char *const names[] = {"Riley", "Jules"};
 static const char *const notes[] = {"C", "D", "E", "F", "G", "A", "B"};
 static const char *const tempos[] = {"90 BPM", "100 BPM", "120 BPM", "150 BPM"};
@@ -24,7 +33,9 @@ static const char *const titles[] = {"HOUSEHOLD STUDIO", "PARK BANDSTAND", "PARK
 static struct {
     HoofMusicPlace place;
     unsigned line, row, beat, tick, available, singing, pose;
-    int playing, finished;
+    Transport transport;
+    unsigned solo; /* 0 for the choir, 1 or 2 for a cast slot. */
+    int finished;
 } desk;
 
 HoofMusicPlace hoof_music_place(const HoofSlice *s)
@@ -39,7 +50,8 @@ HoofMusicPlace hoof_music_place(const HoofSlice *s)
 void hoof_studio_stop(void)
 {
     for (unsigned ch = 0; ch < 4; ch++) plat_tone(ch, 0, 0, 0);
-    desk.playing = 0;
+    desk.transport = STOPPED;
+    desk.solo = 0;
     desk.singing = 0;
 }
 
@@ -51,7 +63,13 @@ void hoof_studio_open(const HoofSlice *s)
     hoof_platform_logf("Hoof: music open %s", titles[desk.place]);
 }
 
-static void play(const HoofSlice *s)
+static void log_mix(const HoofScore *song)
+{
+    hoof_platform_logf("Hoof: line loop %u / %s", desk.line + 1,
+                       desk.solo ? names[song->cast[desk.solo - 1]] : "Choir");
+}
+
+static void play(const HoofSlice *s, Transport transport)
 {
     const HoofScore *song = &s->score;
     const uint32_t cast[] = {s->people[song->cast[0]].traits.id, s->people[song->cast[1]].traits.id};
@@ -66,8 +84,20 @@ static void play(const HoofSlice *s)
                 present |= 1u << i;
     }
     desk.available = present;
-    desk.playing = 1;
-    desk.finished = desk.line = desk.beat = desk.tick = 0;
+    desk.transport = transport;
+    desk.finished = desk.beat = desk.tick = 0;
+    if (transport == LINE_LOOP) log_mix(song);
+    else desk.line = 0;
+}
+
+static void change_voice(const HoofScore *s, int delta)
+{
+    unsigned voices = desk.available & s->singers[desk.line];
+    if (!voices) return;
+    do {
+        desk.solo = ((int)desk.solo + delta + 3) % 3;
+    } while (desk.solo && !(voices & (1u << (desk.solo - 1))));
+    log_mix(s);
 }
 
 static void sound(const HoofScore *s)
@@ -78,7 +108,7 @@ static void sound(const HoofScore *s)
         desk.tick = 0;
         if (++desk.beat == HOOF_BEATS) {
             desk.beat = 0;
-            if (++desk.line == HOOF_LINES) {
+            if (desk.transport == SONG && ++desk.line == HOOF_LINES) {
                 desk.line = 0;
                 if (desk.place == HOOF_BANDSTAND) {
                     hoof_studio_stop();
@@ -91,6 +121,14 @@ static void sound(const HoofScore *s)
     }
     HoofChord chord;
     hoof_score_chord(s, desk.line, desk.beat, desk.tick, desk.available, &chord);
+    /* Isolate the part after arranging the chord. Removing the lead before
+     * arranging would promote the harmony singer to the melody. */
+    if (desk.solo) {
+        unsigned slot = desk.solo - 1;
+        chord.singers &= 1u << slot;
+        for (unsigned ch = 0; ch < 4; ch++)
+            if (ch != slot) chord.tone[ch] = (HoofTone){0};
+    }
     desk.singing = chord.singers;
     desk.pose = desk.tick < hoof_score_beat_ticks(s) / 2;
     for (unsigned ch = 0; ch < 4; ch++)
@@ -106,11 +144,12 @@ static void cycle(uint8_t *value, int delta, int count)
     *value = (uint8_t)((*value + delta + count) % count);
 }
 
-static void change(HoofScore *s, int delta)
+static void change(HoofSlice *game, int delta)
 {
+    HoofScore *s = &game->score;
     switch (desk.row) {
     case ROOT:    cycle(&s->root[desk.line], delta, 7); break;
-    case PHRASE:  cycle(&s->lyric[desk.line], delta, HOOF_PHRASES); break;
+    case PHRASE:  cycle(&s->lyric[desk.line], delta, hoof_score_phrase_count(game->watch_signature)); break;
     case SINGERS: cycle(&s->singers[desk.line], delta, 4); break;
     case TEMPO:   cycle(&s->tempo, delta, 4); break;
     case BACKING: cycle(&s->backing, delta, 4); break;
@@ -122,17 +161,22 @@ int hoof_studio_input(HoofSlice *s, uint32_t pressed)
 {
     if (pressed & BTN_B) { hoof_studio_stop(); return 0; }
     if (pressed & BTN_A) {
-        if (desk.playing) { hoof_studio_stop(); return 1; }
-        play(s);
+        if (desk.transport != STOPPED) { hoof_studio_stop(); return 1; }
+        play(s, SONG);
+    } else if (desk.transport == STOPPED && desk.place == HOOF_STUDIO && (pressed & LOOP_BUTTON)) {
+        play(s, LINE_LOOP);
+    } else if (desk.transport == LINE_LOOP) {
+        if (pressed & BTN_LEFT) change_voice(&s->score, -1);
+        else if (pressed & BTN_RIGHT) change_voice(&s->score, 1);
     }
-    if (desk.playing) sound(&s->score);
+    if (desk.transport != STOPPED) sound(&s->score);
     else if (desk.place == HOOF_STUDIO) {
         if (pressed & BTN_L) desk.line = (desk.line + HOOF_LINES - 1) % HOOF_LINES;
         else if (pressed & BTN_R) desk.line = (desk.line + 1) % HOOF_LINES;
         else if (pressed & BTN_UP) desk.row = (desk.row + ROWS - 1) % ROWS;
         else if (pressed & BTN_DOWN) desk.row = (desk.row + 1) % ROWS;
-        else if (pressed & BTN_LEFT) change(&s->score, -1);
-        else if (pressed & BTN_RIGHT) change(&s->score, 1);
+        else if (pressed & BTN_LEFT) change(s, -1);
+        else if (pressed & BTN_RIGHT) change(s, 1);
     }
     return 1;
 }
@@ -180,7 +224,9 @@ static void performers(const HoofScore *s, const DoomoImage *const portraits[2],
         int voiced = (desk.singing & (1u << slot)) != 0;
         int rise = voiced && desk.pose ? 2 : 0;
         plat_rect(cx-8,floor-2,16,2,INK);
-        plat_image(cx-8,floor-24-rise,portraits[id],1,0,0);
+        if (desk.transport == LINE_LOOP && !(desk.available & (1u << slot)))
+            plat_text(cx-12,floor-24,"Away",MINT);
+        else plat_image(cx-8,floor-24-rise,portraits[id],1,0,0);
         plat_rect(cx+9,floor-13,1,12,MINT);
         plat_rect(cx+7,floor-14,4,3,CREAM);
         if (voiced) note(cx+9,floor-29-rise,GOLD);
@@ -193,7 +239,7 @@ static void lyrics(const HoofScore *s)
     unsigned phrase = s->lyric[desk.line];
     for (unsigned b=0; b<HOOF_BEATS; b++) {
         int x = 6 + (int)b*57;
-        int active = desk.playing && b == desk.beat;
+        int active = desk.transport != STOPPED && b == desk.beat;
         plat_rect(x,117,55,15,active ? MINT : TEAL);
         plat_text(x+4,121,hoof_score_word(phrase,b),active ? INK : CREAM);
     }
@@ -202,11 +248,15 @@ static void lyrics(const HoofScore *s)
 void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2], const char *notice)
 {
     const HoofScore *s = &game->score;
-    int editing = desk.place == HOOF_STUDIO && !desk.playing;
+    int playing = desk.transport != STOPPED;
+    int looping = desk.transport == LINE_LOOP;
+    int editing = desk.place == HOOF_STUDIO && !playing;
+    unsigned voices = desk.available & s->singers[desk.line];
     plat_clear(INK);
     plat_rect(0,0,240,2,MINT);
     plat_text(7,8,titles[desk.place],CREAM);
-    plat_text(170,8,desk.playing ? "ON AIR" : "FIELD SONG",desk.playing ? GOLD : MINT);
+    const char *status = looping ? "LINE LOOP" : playing ? "ON AIR" : editing ? "START Save" : "FIELD SONG";
+    plat_text(170,8,status,playing ? GOLD : MINT);
     tabs();
     if (editing) {
         const char *values[ROWS] = {notes[s->root[desk.line]], hoof_score_word(s->lyric[desk.line],0),
@@ -221,16 +271,28 @@ void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2
         performers(s,portraits,139,95,40,93);
     } else {
         performers(s,portraits,6,226,39,83);
-        plat_text(9,105,desk.finished ? "Encore?" : desk.playing ? "Singing" : "Score",MINT);
-        plat_text(63,105,cast_text(s),CREAM);
+        const char *label = desk.finished ? "Encore?" : playing ? "Singing" : "Score";
+        const char *value = cast_text(s);
+        if (looping) {
+            label = desk.solo ? "Solo" : "Choir";
+            if (desk.solo) value = names[s->cast[desk.solo - 1]];
+            else if (!voices) value = s->singers[desk.line] ? "Cast away" : "Vocal rest";
+            else if (voices != 3) value = names[s->cast[voices == 2]];
+        }
+        plat_text(9,105,label,MINT);
+        plat_text(63,105,value,CREAM);
         plat_text(162,105,tempos[s->tempo],GOLD);
     }
     lyrics(s);
     if (notice) plat_text(7,137,notice,GOLD);
-    else if (editing) plat_text(7,137,"Up/down Row   Left/right Change",MINT);
-    else plat_text(7,137,desk.finished ? "Performance complete" :
+    else if (editing) plat_text(7,137,"Up/down Row Left/right Edit " HOOF_LINE_KEYS " Line",MINT);
+    else if (looping) {
+        if (!voices) plat_text(7,137,s->backing ? "Backing only" : "Four silent beats",MINT);
+    } else plat_text(7,137,desk.finished ? "Performance complete" :
                    desk.place == HOOF_BANDSTAND ? "Public concert / four passages" :
                    desk.place == HOOF_STUDIO ? "Rehearsal / looping" : "Songbook playback / looping",MINT);
-    if (editing) plat_text(7,149,"L/R Line  A Play  B Back  START Save",CREAM);
-    else plat_text(7,149,desk.playing ? "A Stop     B Back" : "A Play     B Back",CREAM);
+    if (editing) plat_text(7,149,HOOF_A_KEY " Song    " LOOP_KEY " Loop line    " HOOF_B_KEY " Back",CREAM);
+    else if (looping && voices) plat_text(7,149,"Left/right Voice    " HOOF_A_KEY " Stop    " HOOF_B_KEY " Back",CREAM);
+    else plat_text(7,149,playing ? HOOF_A_KEY " Stop     " HOOF_B_KEY " Back" :
+                                   HOOF_A_KEY " Play     " HOOF_B_KEY " Back",CREAM);
 }

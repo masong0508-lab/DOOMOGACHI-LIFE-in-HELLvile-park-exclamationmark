@@ -12,7 +12,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
-from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, expect, snapshots
+from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
 
 BLOCK = 8192
 SECTOR = 128
@@ -107,7 +107,23 @@ def main():
     walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
     field = ("dshot home\nfps home\nwait 90\nfpsend home\n"
              "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n")
-    s1 = boot("collect", field + PACK + walk + COLLECT + save, 0)[-1]
+    practice = """press B
+press L
+press R
+press SELECT
+expect-log Hoof: line loop 2 / Choir
+wait 75
+press RIGHT
+expect-log Hoof: line loop 2 / Riley
+shot riley-rehearsal
+press RIGHT
+expect-log Hoof: line loop 2 / Jules
+shot jules-rehearsal
+press A
+press B
+press B
+"""
+    s1 = boot("collect", field + practice + PACK + walk + COLLECT + save, 0)[-1]
     expect(s1, generation=1, flags=15, actor=0, survey=60, collector=0)
     assert set(records(card.read_bytes())) == {1}
     assert (out / "collect/home.png").read_bytes() != (out / "collect/overview.png").read_bytes()
@@ -153,7 +169,37 @@ def main():
     boot("unreadable-directory", "press B\nexpect-log Hoof: guest fieldwork\npress A\n"
          "expect-log Hoof: kit ok\npress START\nexpect-log Hoof: save rejected\n", -2, False)
     assert card.read_bytes() == damaged_dir
-    print("Hoof PS1: disc, two-resident field route, two-bank card, isolated saves and guest play passed")
+    card.write_bytes(complete)
+    old = banks[3] * BLOCK + 512
+    assert complete[old + 460:old + 468] == b"HFX1\x01\x01\x01\x00"
+    watch = JULES_LAB_TO_PEG + WATCH_WEST + (
+        "expect-log Hoof: peg watch signed by Jules\nshot signed\npress B\n" + save)
+    observed = boot("peg-watch", watch)[-1]
+    expect(observed, generation=4, actor=1, flags=255, survey=60, archive=80, stock=0)
+    signed = card.read_bytes()
+    location = records(signed)[4] * BLOCK + 512
+    assert signed[old:old + 512] == complete[old:old + 512]
+    assert signed[location + 460:location + 468] == b"HFX2\x01\x01\x01\x02"
+    assert signed[location + 468:location + 484] == complete[old + 468:old + 484]
+    resumed = boot("reopen-peg-watch", "press A\nexpect-log Hoof: peg watch read by Jules\n"
+                   "shot signed\npress RIGHT\npress A\nwait 103\nshot replayed\npress B\n" + save)
+    assert resumed[0] == observed and resumed[-1] == dict(observed, generation=5)
+    replay = out / "reopen-peg-watch"
+    assert (replay / "signed.png").read_bytes() == (replay / "replayed.png").read_bytes()
+    saved_again = card.read_bytes()
+    new = records(saved_again)[5] * BLOCK + 512
+    # Resaving advances HFW1's generation and its embedded world CRC.
+    assert saved_again[new + 12:new + 432] == signed[location + 12:location + 432]
+    assert zlib.crc32(saved_again[new + 4:new + 432]) == struct.unpack_from("<I", saved_again, new + 432)[0]
+    assert saved_again[new + 436:new + 508] == signed[location + 436:location + 508]
+    boot("peg-watch-song", "hold DOWN 112\nhold LEFT 224\npress B\npress L\npress DOWN\n"
+         "press LEFT\nshot new-words\npress SELECT\nwait 48\nshot new-phrase\npress A\n" + save)
+    sung = card.read_bytes()
+    new_song = records(sung)[6] * BLOCK + 512
+    assert sung[new_song + 460:new_song + 472] == saved_again[new + 460:new + 472]
+    assert sung[new_song + 472] == 8
+    assert sung[new_song + 473:new_song + 484] == saved_again[new + 473:new + 484]
+    print("Hoof PS1: rehearsal, field route, signed peg watch, card recovery and guest play passed")
 
 
 if __name__ == "__main__":

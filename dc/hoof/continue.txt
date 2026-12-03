@@ -15,6 +15,22 @@ expect-log Hoof: deliver ok
 hold LEFT 256
 press L
 expect-log Hoof: switch ok
+press B
+press L
+expect-log Hoof: music open HOUSEHOLD STUDIO
+press R
+press Y
+expect-log Hoof: line loop 2 / Choir
+wait 75
+press RIGHT
+expect-log Hoof: line loop 2 / Riley
+shot riley-rehearsal
+press RIGHT
+expect-log Hoof: line loop 2 / Jules
+shot jules-rehearsal
+press A
+press B
+press B
 hold RIGHT 256
 press A
 expect-log Hoof: compare ok
@@ -26,3 +42,17 @@ shot completed-report
 press START
 expect-log Hoof: state gen=2 actor=1 flags=ff
 expect-log Hoof: record site=3 collector=0 custodian=4294967295 analyst=1
+press B
+hold LEFT 32
+hold UP 112
+press A
+wait 32
+shot moving-ridge
+wait 70
+press LEFT
+press A
+expect-log Hoof: peg watch signed by Jules
+shot signed-peg-watch
+press B
+press START
+expect-log Hoof: state gen=3 actor=1 flags=ff

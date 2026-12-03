@@ -12,7 +12,7 @@
 
 typedef enum { HOOF_ACT_KIT, HOOF_ACT_EDGE, HOOF_ACT_SOIL,
     HOOF_ACT_COLLECT, HOOF_ACT_DELIVER, HOOF_ACT_COMPARE, HOOF_ACT_SEAL,
-    HOOF_ACT_REPORT, HOOF_ACT_SWITCH, HOOF_ACT_REST } HoofSliceAction;
+    HOOF_ACT_REPORT, HOOF_ACT_SWITCH, HOOF_ACT_REST, HOOF_ACT_WATCH } HoofSliceAction;
 typedef enum { HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL,
     HOOF_PLACE_SAMPLE, HOOF_PLACE_LAB, HOOF_PLACE_NONE } HoofSlicePlace;
 
@@ -27,6 +27,8 @@ typedef struct {
     /* Kit, rubbing and soil card in action order. Zero denotes an unsigned
      * entry, including evidence inherited from the original save format. */
     uint8_t field_signatures[3];
+    /* One-based observer of the moving track after the fill order was held. */
+    uint8_t watch_signature;
     HoofScore score;
 } HoofSlice;
 

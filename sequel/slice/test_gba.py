@@ -77,6 +77,21 @@ press A
 expect-log Hoof: report ok
 shot complete
 """
+JULES_LAB_TO_PEG = "hold LEFT 34\nhold UP 112\n"
+WATCH_WEST = """press A
+shot first-look
+wait 34
+shot crossing
+fps start
+wait 28
+shot east-lift
+wait 34
+expect-fps 29 observation
+expect-logic 29 observation
+press LEFT
+shot west
+press A
+"""
 
 
 def require(condition, message):
@@ -234,6 +249,138 @@ def music_study(journey, erased):
     require(log.count("music line=1 singers=1") == 2, "the jukebox must loop")
 
 
+def practice_line(journey, erased):
+    path = journey.out / "line-practice.sav"
+    path.write_bytes(erased)
+    # Line II is a duet. Hold each focus past its next barline so the ROM
+    # reports both audible notes at the same point in the arrangement.
+    body = ("press B\npress L\npress R\nshot selected-line\npress SELECT\n"
+            "expect-log Hoof: line loop 2 / Choir\naudio-reset\nwait 65\n"
+            "expect-audio 100 choir\nshot choir\n")
+    for direction, singer in (("RIGHT", "Riley"), ("RIGHT", "Jules"),
+                              ("LEFT", "Riley"), ("LEFT", "Choir")):
+        body += (f"press {direction}\nexpect-log Hoof: line loop 2 / {singer}\n"
+                 f"audio-reset\nwait 62\nexpect-audio 100 {singer}\nshot focus-{singer}\n")
+    body += ("press A\nshot stopped-line\npress A\nwait 62\n"
+             "shot whole-score\npress B\npress B\n")
+    journey.run("line-practice", path, body, 0)
+    log = (journey.out / "line-practice/run.log").read_text()
+    # The original harmony voicing returns after isolation, and whole-score
+    # playback starts again at line I.
+    parts = re.split(r"^Hoof: line loop 2 / (Choir|Riley|Jules)$", log, flags=re.M)
+    require(parts[1::2] == ["Choir", "Riley", "Jules", "Riley", "Choir"],
+            "the two directions must move through the audible parts")
+    onsets = [re.findall(r"Hoof: music line=(\d+) singers=(\d+) notes=(\d+),(\d+)", part)
+              for part in parts[2::2]]
+    duet = ("2", "3", "438", "345")
+    lead = ("2", "1", "438", "0")
+    harmony = ("2", "2", "0", "345")
+    for events, expected in zip(onsets[:-1], (duet, lead, harmony, lead)):
+        require(set(events) == {expected}, "the loop must preserve each singer's line and pitch")
+    require(onsets[-1] == [duet, ("1", "1", "260", "0"), duet],
+            "the choir must return, and normal song playback must start again at line I")
+    shots = journey.out / "line-practice"
+    require((shots / "selected-line.png").read_bytes() == (shots / "stopped-line.png").read_bytes(),
+            "stopping practice must restore the editor to the same passage")
+    require(path.read_bytes() == erased, "rehearsal alone must leave flash erased")
+
+
+def peg_watch(journey, founder_image, successor_image):
+    for actor, name, image in ((0, "Riley", founder_image), (1, "Jules", successor_image)):
+        path = journey.out / f"peg-{name.lower()}.sav"
+        path.write_bytes(image)
+        stem = f"peg-{name.lower()}"
+        if actor:
+            # Check the wrong inference, then leave without signing. A real
+            # save at the peg lets a second boot begin the observation afresh.
+            body = (JULES_LAB_TO_PEG + "shot field\npress A\n"
+                    "press A\nshot listening\nwait 94\npress RIGHT\nshot east\n"
+                    "press A\nshot retry\npress B\npress START\nexpect-log Hoof: save ok\n")
+            state = journey.run(stem + "-retry", path, body)[-1]
+            expect(state, actor=actor, flags=255, x=1120, y=416)
+            unsigned = path.read_bytes()
+            offset = physical_records(unsigned)[-1]["offset"]
+            require(unsigned[offset+460:offset+468] == b"HFX1" + bytes([1, 1, 1, 0]),
+                    "an early check, wrong guess and cancellation must leave the card unsigned")
+            (journey.out / "at-south-peg.sav").write_bytes(unsigned)
+            approach = ""
+        else:
+            approach = "hold LEFT 34\nhold UP 111\n"
+
+        before = path.read_bytes()
+        body = (approach + WATCH_WEST +
+                f"expect-log Hoof: peg watch signed by {name}\nshot signed\n"
+                "press B\npress START\nexpect-log Hoof: save ok\n")
+        state = journey.run(stem + "-sign", path, body)[-1]
+        expect(state, actor=actor, flags=255, x=1120, y=416, survey=60, archive=80, stock=0)
+        signed = path.read_bytes()
+        records = physical_records(signed)
+        offset = records[-1]["offset"]
+        older = records[0]["offset"]
+        require(signed[offset+460:offset+468] == b"HFX2" + bytes([1, 1, 1, actor+1]),
+                f"the physical card must carry {name}'s byline")
+        require(signed[older:older+dict(BANKS)[older]] == before[older:older+dict(BANKS)[older]],
+                "saving the sighting must preserve the preceding bank")
+        body = (f"press A\nexpect-log Hoof: peg watch read by {name}\nshot reloaded\n"
+                "press A\nwait 103\nshot replayed\npress B\n"
+                "press B\npress A\nshot collection\npress B\n")
+        if actor:
+            body += ("hold DOWN 111\nhold LEFT 223\npress L\nexpect-log Hoof: switch ok\n"
+                     "hold RIGHT 223\nhold UP 111\npress A\nshot other-reader\npress A\npress B\n")
+        restored = journey.run(stem + "-restart", path, body)
+        require(restored[0] == state and path.read_bytes() == signed,
+                "revisiting the filed peg must restore state and leave the flash unchanged")
+        log = (journey.out / (stem + "-restart/run.log")).read_text()
+        require(log.count(f"Hoof: peg watch read by {name}") == 1 + actor
+                and "peg watch signed by" not in log,
+                "reading or replaying the card must retain its original byline")
+        shots = journey.out / (stem + "-restart")
+        card = (shots / "reloaded.png").read_bytes()
+        require((shots / "replayed.png").read_bytes() == card and
+                (not actor or (shots / "other-reader.png").read_bytes() == card),
+                "a replay or a change of resident must show the same signed card")
+
+    def toes(shot):
+        _, _, bpp, rows = read_rgb(journey.out / "peg-jules-sign" / (shot + ".png"))
+        return tuple(b"".join(row[x*bpp:(x+60)*bpp] for row in rows[26:90])
+                     for x in (64, 124))
+
+    resting, west, east = map(toes, ("first-look", "crossing", "east-lift"))
+    require(west[0] != resting[0] and west[1] == resting[1] and
+            east[1] != resting[1] and east[0] == resting[0],
+            "the west half must move first, settle, and then the east half must move")
+
+
+def field_lyrics(journey):
+    for signed in (False, True):
+        # Both checkpoints are at the south peg with the Parks report filed.
+        source = "peg-jules.sav" if signed else "at-south-peg.sav"
+        name = "signed" if signed else "unsigned"
+        path = journey.out / f"{name}-words.sav"
+        path.write_bytes((journey.out / source).read_bytes())
+        # Step back through line II's words from phrase 1 to phrase 0, then
+        # to the last phrase available to this household.
+        body = ("hold DOWN 111\nhold LEFT 223\npress B\npress L\npress R\npress DOWN\n"
+                "press LEFT\npress LEFT\nshot words\npress SELECT\n"
+                "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n"
+                "press RIGHT\npress RIGHT\nexpect-log Hoof: line loop 2 / Jules\n"
+                "audio-reset\nwait 62\nexpect-audio 100 sung-verse\nshot harmony\n"
+                "press A\npress START\nexpect-log Hoof: save ok\n")
+        journey.run(f"{name}-field-verse", path, body)
+        saved = path.read_bytes()
+        offset = physical_records(saved)[-1]["offset"]
+        require(saved[offset+473] == (8 if signed else 7),
+                "only a household with a signed tracing can select the field verse")
+        if signed:
+            journey.run("signed-verse-restart", path,
+                        "press B\npress L\npress R\npress DOWN\nshot words\npress SELECT\n"
+                        "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n")
+            for shot in ("words.png", "chorus.png"):
+                require((journey.out / "signed-field-verse" / shot).read_bytes() ==
+                        (journey.out / "signed-verse-restart" / shot).read_bytes(),
+                        "the filed lyric must reach the score and play after a cold boot")
+            require(path.read_bytes() == saved, "performing the saved field verse must be read-only")
+
 
 def district_walks(journey, erased):
     # Independently time the return paths, using both bodies and the sloped basin.
@@ -389,7 +536,7 @@ def legacy_study(journey, erased):
     state = journey.run("legacy-restart", path, "press B\npress A\nshot deposited-collection\n")
     expect(state[0], generation=4, flags=31, collector=0)
     foreign = bytearray(upgraded)
-    foreign[at+463] = ord("2")
+    foreign[at+463] = ord("3")
     struct.pack_into("<I", foreign, at+508, zlib.crc32(foreign[at:at+508]))
     journey.protected("future-extension-protected", foreign, -3)
 
@@ -520,6 +667,9 @@ def main():
 
     legacy_study(journey, erased)
     music_study(journey, erased)
+    practice_line(journey, erased)
+    peg_watch(journey, founder_path.read_bytes(), completed_image)
+    field_lyrics(journey)
     district_walks(journey, erased)
     shared_collection(journey, erased)
     west_first_handoff(journey, erased)

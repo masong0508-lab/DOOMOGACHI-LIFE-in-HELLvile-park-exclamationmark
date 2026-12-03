@@ -189,7 +189,7 @@ $(OBJ)/gba/src/r3d_loops.o: ASFLAGS += -DR3D_STRIP_SKY
 $(OBJ)/gba/src/r3d.o $(OBJ)/gba/src/r3d.iwram.o: GBA_CFLAGS += -DR3D_STRIP_SKY
 endif
 ifeq ($(VARIANT),hoof)
-HOOF_SRCS := $(addprefix slice/,game.c park_view.c score.c studio.c slice.c slice_save.c gba_save.c) \
+HOOF_SRCS := $(addprefix slice/,game.c park_view.c peg_watch.c score.c studio.c slice.c slice_save.c gba_save.c) \
              $(addprefix prototype/,aging.c campaign.c control.c household.c life_ledger.c rehearsal.c \
                        research.c resident.c successors.c traits.c vice.c world.c world_actions.c)
 ALL_OBJS += $(addprefix $(OBJ)/sequel/,$(HOOF_SRCS:.c=.o))

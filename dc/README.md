@@ -24,7 +24,7 @@ first-person view) replaces the last placeholder in `src/plat_stub.c`.
 
 Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and self-booting disc use the separate paths `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
 
-Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. START+Y switches between the perspective park and its overhead map. At home, the left trigger switches resident and the right trigger rests.
+Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
 
 Checkpoints live on the first available VMU. The two alternating files, `HOOF0.VMS` and `HOOF1.VMS`, use three blocks each, and the first game keeps its own files. If the VMU is absent, insert one and press A to retry, or press B to start a guest session. A guest session keeps progress in memory even if a VMU is inserted later.
 

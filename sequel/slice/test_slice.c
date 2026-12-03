@@ -140,6 +140,7 @@ static void journey(int switch_after_delivery)
     tamper_id(wire, 452, 1);
     tamper_id(wire, 456, 0);
     reject_action(&s, HOOF_ACT_COLLECT, 250);
+    reject_action(&s, HOOF_ACT_WATCH, 250);
     walk(&s,1120,864);
     walk(&s,224,864);
     reject_action(&s, HOOF_ACT_SWITCH, 250);
@@ -171,6 +172,20 @@ static void journey(int switch_after_delivery)
     tamper_id(wire, 456, 2);
     CHECK(s.site == HOOF_PLACE_SAMPLE && s.collector == 0 && s.analyst == (unsigned)switch_after_delivery);
     reject_action(&s, HOOF_ACT_REPORT, UINT32_MAX);
+    CHECK(!memcmp(wire + 460,"HFX1",4) && !s.watch_signature);
+    reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
+    walk(&s,1184,864);
+    walk(&s,1184,416);
+    walk(&s,1120,416);
+    CHECK(!strcmp(hoof_slice_bearing(&s, HOOF_ACT_WATCH), "HERE"));
+    reject_action(&s, HOOF_ACT_WATCH, s.world.campaign.serial);
+    act(&s, HOOF_ACT_WATCH);
+    CHECK(s.watch_signature == 1u + switch_after_delivery);
+    s.score.lyric[2] = HOOF_TRACING_PHRASE;
+    progress(&s, 255, 60, 80, 0);
+    restart(&s, wire);
+    CHECK(!memcmp(wire + 460,"HFX2",4) && wire[467] == s.watch_signature);
+    reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
 }
 
 static void boundaries(void)
@@ -182,7 +197,7 @@ static void boundaries(void)
     CHECK(s.world.campaign.life.actor == 1);
     reject_action(&s, HOOF_ACT_SWITCH, s.world.campaign.serial);
     reject_action(&s, (HoofSliceAction)-1, 2);
-    reject_action(&s, (HoofSliceAction)10, 2);
+    reject_action(&s, (HoofSliceAction)(HOOF_ACT_WATCH+1), 2);
     reject_move(&s,0,0); reject_move(&s,1,1); reject_move(&s,-5,0);
     reject_move(&s,INT_MIN,0); reject_move(&s,0,INT_MAX);
     serial = s.world.campaign.serial;
@@ -440,6 +455,18 @@ static void malformed(void)
     reject_decode(edited, sizeof edited);
     memcpy(edited, wire, sizeof edited); edited[464] = 3; checksum(edited);
     reject_decode(edited, sizeof edited);
+    /* A byline needs both a resident and a filed report. A new reader
+     * also keeps the HFX1 padding reserved for older saves. */
+    memcpy(edited, wire, sizeof edited);
+    edited[467] = 1; checksum(edited);
+    CHECK(hoof_slice_read_record(&bad,edited,sizeof edited) == HOOF_RECORD_UNKNOWN);
+    memcpy(edited + 460, "HFX2", 4); checksum(edited);
+    reject_decode(edited,sizeof edited);
+    edited[467] = 0; checksum(edited); reject_decode(edited,sizeof edited);
+    memcpy(edited, wire, sizeof edited); edited[472] = HOOF_TRACING_PHRASE; checksum(edited);
+    reject_decode(edited,sizeof edited);
+    bad = s; bad.score.lyric[0] = HOOF_TRACING_PHRASE;
+    CHECK(!hoof_slice_valid(&bad) && !hoof_slice_encode(&bad,19,edited,sizeof edited));
     /* Check the encoded score independently from the stored signatures. */
     memcpy(edited, wire, sizeof edited); edited[468] = 7; checksum(edited);
     reject_decode(edited, sizeof edited);

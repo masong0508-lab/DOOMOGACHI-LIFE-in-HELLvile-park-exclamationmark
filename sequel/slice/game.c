@@ -1,9 +1,11 @@
 /* Hoof's opening field study. Controller actions enter the same portable
  * model as a host journey, and the renderer consumes its collision map. */
 #include "game.h"
+#include "controls.h"
 #include "studio.h"
 #include "slice.h"
 #include "park_view.h"
+#include "peg_watch.h"
 #include "slice_save.h"
 #include "hoof_platform.h"
 #include "doomo/input.h"
@@ -18,7 +20,7 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH };
 static enum Page page;
 static HoofSlice game;
 static uint32_t previous, pending_presses;
@@ -226,7 +228,7 @@ static void cover(void)
     int done = page == FINISHED;
     plat_clear(INK);
     plat_rect(0, 0, 240, 5, MINT);
-    plat_text(12, 13, done ? "PARK LAB  /  PLAYABLE SLICE COMPLETE" :
+    plat_text(12, 13, done ? "PARK LAB  /  REPORT FILED" :
                              "UNITED PARK   /   FIELD STUDIES", MINT);
     plat_rect(8, 29, 224, 63, PAPER);
     plat_rect(13, 35, 2, 49, GOLD);
@@ -238,14 +240,14 @@ static void cover(void)
         plat_text(12, 117, "Sample", MINT); plat_text(59, 117, resident(game.collector), PAPER);
         plat_text(116, 117, "Analyst", MINT); plat_text(168, 117, resident(game.analyst), PAPER);
         plat_text(8, 130, filed_note(), PAPER);
-        plat_text(12, 148, notice_ticks ? notice : "A/B Field    START Save", MINT);
+        plat_text(12, 148, notice_ticks ? notice : HOOF_A_KEY "/" HOOF_B_KEY " Back to field    START Save", MINT);
     } else if (load_status < 0) {
         plat_text(12, 119, load_error(), PAPER);
-        plat_text(12, 141, load_status == HOOF_SAVE_IO ? "A Retry  B Play without saving" : "Storage protected.  A Retry", MINT);
+        plat_text(12, 141, load_status == HOOF_SAVE_IO ? HOOF_A_KEY " Retry  " HOOF_B_KEY " Play without saving" : "Storage protected.  " HOOF_A_KEY " Retry", MINT);
     } else {
         plat_text(12, 119, DONE(HOOF_ACT_REPORT) ? "The fill order is on hold." :
                                                   "Parks sent a shovel for a cart rut.", PAPER);
-        plat_text(12, 141, load_status ? "A Continue fieldwork" : "A Begin fieldwork", MINT);
+        plat_text(12, 141, load_status ? HOOF_A_KEY " Continue fieldwork" : HOOF_A_KEY " Begin fieldwork", MINT);
     }
 }
 
@@ -268,6 +270,19 @@ static void field_collection(void)
         plat_text(18, y, items[a], INK);
         plat_text(102, y, sites[a], INK);
         plat_text(174, y, credit, INK);
+    }
+    if (DONE(HOOF_ACT_REPORT)) {
+        plat_rect(8,101,5,5,TEAL);
+        if (!game.watch_signature) plat_rect(9,102,3,3,PAPER);
+        plat_text(18,100,"Peg tracing",INK);
+        plat_text(102,100,"South peg",INK);
+        plat_text(174,100,game.watch_signature ? resident(game.watch_signature-1u) : "--",INK);
+        plat_rect(8,114,224,1,TEAL);
+        plat_text(8,121,"Collected",TEAL);
+        number(74,121,found + (game.watch_signature != 0),INK);
+        plat_text(83,121,"/5",INK);
+        plat_text(107,121,"Jar at Park Lab",INK);
+        return;
     }
     plat_rect(8, 100, 224, 1, TEAL);
     plat_text(8, 106, "Collected", TEAL);
@@ -342,10 +357,10 @@ static void notebook(void)
     else if (notebook_page == COLLECTION) field_collection();
     else case_file();
     plat_rect(0, 134, 240, 26, INK);
-    plat_text(8, 137, notebook_page == COLLECTION ? "A Case file" : "A Collection", PAPER);
-    plat_text(88, 137, notebook_page == WORK_ORDER ? "R Case" : "R Order", PAPER);
-    plat_text(148, 137, "L", MINT); plat_text(160, 137, studio_destination(), PAPER);
-    plat_text(8, 149, notice_ticks ? notice : "B Close      START Save", PAPER);
+    plat_text(8, 137, notebook_page == COLLECTION ? HOOF_A_KEY " Case file" : HOOF_A_KEY " Collection", PAPER);
+    plat_text(88, 137, notebook_page == WORK_ORDER ? HOOF_R_KEY " Case" : HOOF_R_KEY " Order", PAPER);
+    plat_text(145, 137, HOOF_L_KEY, MINT); plat_text(160, 137, studio_destination(), PAPER);
+    plat_text(8, 149, notice_ticks ? notice : HOOF_B_KEY " Close      START Save", PAPER);
 }
 
 static int contextual(HoofSlicePlace p)
@@ -418,31 +433,37 @@ static void field(int x, int y)
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, hoof_music_place(&game) == HOOF_BANDSTAND ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
-    plat_text(169, 4, "B Notebook", PAPER);
+    plat_text(169, 4, HOOF_B_KEY " Notebook", PAPER);
     plat_rect(0, 124, 240, 36, INK);
     plat_rect(0, 124, 240, 1, MINT);
     if (action <= HOOF_ACT_REPORT) {
         plat_text(5, 129, "NEXT", GOLD);
         plat_text(35, 129, objectives[action], PAPER);
         plat_text(208, 129, hoof_slice_bearing(&game, (HoofSliceAction)action), MINT);
+    } else if (!game.watch_signature) {
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,"Watch from the south peg",PAPER);
+        plat_text(208,129,hoof_slice_bearing(&game,HOOF_ACT_WATCH),MINT);
     } else {
-        plat_text(5, 129, "Report filed in the shared archive.", GOLD);
+        plat_text(5,129,"Peg tracing in the field notebook.",GOLD);
     }
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
+    } else if (p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
+        plat_text(5,140,game.watch_signature ? HOOF_A_KEY " Read the signed tracing" : HOOF_A_KEY " Watch the footprint",PAPER);
     } else if (context >= 0 && !DONE(context)) {
         const char *required = field_requirement(context);
         if (required) plat_text(5, 140, required, PAPER);
         else {
-            plat_text(5, 140, "A", MINT);
+            plat_text(5, 140, HOOF_A_KEY, MINT);
             plat_text(17, 140, activities[context], PAPER);
         }
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
     }
-    plat_text(5, 151, p == HOOF_PLACE_HOME ? "L Switch  R Rest  START Save" : "START Save", PAPER);
-    plat_text(186, 151, overview ? "SEL 3D" : "SEL Map", MINT);
+    plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Rest  START Save" : "START Save", PAPER);
+    plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" : HOOF_VIEW_KEY " Map", MINT);
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -510,6 +531,7 @@ void hoof_game_init(void)
     make_district();
     for (unsigned i = 0; i < HOOF_SLICE_PEOPLE; ++i) prepare_resident(i);
     hoof_park_prepare();
+    hoof_watch_prepare(&imprint);
     load();
 }
 
@@ -566,6 +588,13 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == PEG_WATCH) {
+        if (pressed & BTN_B) { page=FIELD; notice_ticks=0; }
+        else if (hoof_watch_tick(pressed,game.watch_signature != 0) &&
+                 hoof_slice_act(&game,HOOF_ACT_WATCH,game.world.campaign.serial+1u)) {
+            hoof_platform_logf("Hoof: peg watch signed by %s",resident(actor()));
+            log_state();
+        }
     } else if (page == FINISHED) {
         if (pressed & (BTN_A | BTN_B)) { page = FIELD; notice_ticks = 0; }
     } else if (pressed & BTN_B) {
@@ -584,8 +613,15 @@ void hoof_game_tick(uint32_t buttons)
         notice_ticks = 0;
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
-        if (pressed & BTN_SELECT) overview = !overview;
-        else if (pressed & BTN_A) perform(contextual(p), p);
+        if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
+        else if ((pressed & BTN_A) && p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
+            hoof_watch_open(game.watch_signature != 0);
+            page=PEG_WATCH;
+            notice_ticks=0;
+            if (game.watch_signature)
+                hoof_platform_logf("Hoof: peg watch read by %s",resident(game.watch_signature-1u));
+            else hoof_platform_log("Hoof: peg watch opened");
+        } else if (pressed & BTN_A) perform(contextual(p), p);
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);
@@ -606,6 +642,10 @@ void hoof_game_draw(int halfway)
         field(x, y);
     }
     else if (page == NOTEBOOK) notebook();
+    else if (page == PEG_WATCH) {
+        const char *witness = game.watch_signature ? resident(game.watch_signature - 1u) : NULL;
+        hoof_watch_draw(witness,notice_ticks ? notice : NULL);
+    }
     else if (page == STUDIO) {
         const DoomoImage *portraits[] = {&bodies[0], &bodies[16]};
         hoof_studio_draw(&game, portraits, notice_ticks ? notice : NULL);

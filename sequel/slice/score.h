@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-enum { HOOF_LINES = 4, HOOF_PHRASES = 8, HOOF_BEATS = 4,
+enum { HOOF_LINES = 4, HOOF_TRACING_PHRASE = 8, HOOF_PHRASES = 9, HOOF_BEATS = 4,
        HOOF_BANDSTAND_X = 768, HOOF_BANDSTAND_Y = 864 };
 
 /* The opening district has exactly two known people. cast[] is a stable
@@ -22,12 +22,18 @@ static inline void hoof_score_new(HoofScore *s)
     *s = opening;
 }
 
-static inline int hoof_score_valid(const HoofScore *s)
+static inline unsigned hoof_score_phrase_count(int signed_trace)
+{
+    return signed_trace ? HOOF_PHRASES : HOOF_TRACING_PHRASE;
+}
+
+static inline int hoof_score_valid(const HoofScore *s, int signed_trace)
 {
     if (s->tempo >= 4 || s->backing >= 4 || s->cast[0] > 1 ||
         s->cast[1] > 1 || s->cast[0] == s->cast[1]) return 0;
     for (unsigned i = 0; i < HOOF_LINES; i++)
-        if (s->root[i] >= 7 || s->lyric[i] >= HOOF_PHRASES || s->singers[i] >= 4) return 0;
+        if (s->root[i] >= 7 || s->lyric[i] >= hoof_score_phrase_count(signed_trace) ||
+            s->singers[i] >= 4) return 0;
     return 1;
 }
 typedef struct { uint16_t hz; uint8_t vol, wave; } HoofTone;

@@ -330,6 +330,8 @@ Design ruling: eligibility, relationship, transfer and travel policy remain trus
 
 The GBA opening now connects the household, physical footprint and Park Lab. Record two observations, collect a specimen and transfer it to the lab. The notebook preserves its site and collector when the player returns home, switches resident or resumes a saved generation. The founder can file the report or leave it for the other resident. The two-resident fixture preserves the existing 100-life ledger and 1,000-resident portable world limit. The Parkship remains a future campaign milestone targeted at 80–140 active hours. [Field guide and save format](../../sequel/slice/README.md)
 
+Once Parks agrees to keep the pegs, either resident can return to the south peg and compare the two toes with the cord. A signed tracing adds a fifth notebook entry and opens a phrase in the Household Studio. Players can hear each singer’s part alone before the bandstand performance. [Field and studio controls](../../sequel/slice/README.md)
+
 The original integration gates below also identify the work required on the other console media.
 
 1. **Prove the checkpoint first.** Save one household, its campaign and a sorted resident registry as one generation. Identify the household explicitly and resolve its member IDs against the registry. Keep deceased ancestry records. Synchronize the active resident’s learned skills with the campaign, and define one owner for needs that appear in both the household and resident records. Test a voluntary switch, a death awaiting succession, the last playable life and a successor resuming partial research. An invalid member, ancestry link or ledger actor must leave the running game intact.
@@ -356,7 +358,7 @@ rehearsal test now uses the same world commands, keeping cast positions stable
 as membership changes. No checkpoint bytes or first-game runtime were added.
 External household employment, full estate transactions and multi-household
 scheduling remain open. The playable GBA survey now uses the household and
-world commands. The saved score/audible performance gate remains open.
+world commands. Saved scores, line rehearsal and public performances are playable in the opening district.
 
 ### Initial acceptance gates
 

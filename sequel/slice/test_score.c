@@ -8,7 +8,7 @@ int main(void)
     HoofScore score;
     HoofChord chord;
     hoof_score_new(&score);
-    assert(sizeof score == 16 && hoof_score_valid(&score));
+    assert(sizeof score == 16 && hoof_score_valid(&score, 0));
     hoof_score_chord(&score, 0, 0, 0, 3, &chord);
     assert(chord.tone[0].vol && !chord.tone[1].vol && chord.singers == 1);
     hoof_score_chord(&score, 1, 0, 0, 3, &chord);
@@ -23,9 +23,9 @@ int main(void)
     hoof_score_chord(&score, 1, 0, 0, 3, &chord);
     assert(!chord.tone[2].vol && !chord.tone[3].vol);
     score.cast[0] = 1;
-    assert(!hoof_score_valid(&score));
+    assert(!hoof_score_valid(&score, 0));
     score.cast[1] = 0;
-    assert(hoof_score_valid(&score));
+    assert(hoof_score_valid(&score, 0));
     /* Hit every pitch-table extremum, phrase, accompaniment and beat at all
      * four tempos. A new word gets a separate attack after the gate closes. */
     unsigned frames = 0;
@@ -38,7 +38,8 @@ int main(void)
                 for (unsigned phrase = 0; phrase < HOOF_PHRASES; phrase++) {
                     score.lyric[2] = (uint8_t)phrase;
                     score.singers[2] = 3;
-                    assert(hoof_score_valid(&score));
+                    assert(hoof_score_valid(&score, 1));
+                    assert(hoof_score_valid(&score, 0) == (phrase < 8));
                     for (unsigned beat = 0; beat < HOOF_BEATS; beat++) {
                         assert(hoof_score_word(phrase, beat)[0]);
                         for (unsigned tick = 0; tick < hoof_score_beat_ticks(&score); tick++) {

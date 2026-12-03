@@ -179,7 +179,7 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 # The sequel shares the hardware entry, controller and GS staging code.
 # Its 240x160 surface, memory-card transport and game entry are separate objects.
 include tests/hoof.mk
-HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/score slice/studio prototype/rehearsal ports/ground
+HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/peg_watch slice/score slice/studio prototype/rehearsal ports/ground
 HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(HOOF_SRCS))) \
              $(addprefix build/hoof/,game_main.o game2d.o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
 HOOF_BIN := build/hoof_ps2.elf

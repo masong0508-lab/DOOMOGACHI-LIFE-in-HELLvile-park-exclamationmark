@@ -19,7 +19,7 @@ list(APPEND SHARED_CORE "${CORE}/gen/art_data.c" ${PARTS})
 psn00bsdk_add_library(hoof_art STATIC ${SHARED_CORE})
 target_include_directories(hoof_art PRIVATE ${CORE}/include ${CORE}/gen)
 target_compile_options(hoof_art PRIVATE -Os -ffunction-sections -fdata-sections)
-add_executable(hoof main.c card.c ../ground.c ${ROOT}/ps1/src/pad.c ${ROOT}/ps1/src/libgcc_r3000.c ${SLICE}/park_view.c
+add_executable(hoof main.c card.c ../ground.c ${ROOT}/ps1/src/pad.c ${ROOT}/ps1/src/libgcc_r3000.c ${SLICE}/park_view.c ${SLICE}/peg_watch.c
     ${ROOT}/ps1/src/spu.c ${ROOT}/ps1/src/adpcm.c ${SLICE}/score.c ${SLICE}/studio.c
     ${SLICE}/game.c ${SLICE}/slice.c ${SLICE}/slice_save.c ${PROTOTYPES})
 target_include_directories(hoof PRIVATE ${CORE}/include ${CORE}/gen ${SLICE} ${ROOT}/ps1/src)
