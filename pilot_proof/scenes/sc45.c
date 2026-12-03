@@ -14,6 +14,7 @@ static const Cut C[] = { { 0, 23, 1, 1.38f, 1.38f, 0, 0 }, { 4.0f, -49, 5, 2.5f,
 static const char *NAMES[6] = { "Nox: bone soup (2 bowls)", "Giggs: cupcakes (+1)", "Charlotte: cookies (sorry)", "Fuzz: hugs", "Bonejangles: music", "Clinker: a poem (will rate yours)" };
 static void sheet(float ta) {
     tk_clear(PAL_PAINT(PAINT_NAVY, 0)); tk_rect(8, 0, 224, 160, PAL_UI_CREAM); tk_frame(8, 0, 224, 160, PAL_PAINT(PAINT_CARAMEL, 0));
+    wd_cam(120, 80, 1);
     float scroll = seg(ta, N0+4.2f, N0+6.0f) * 12;
     int y0 = 8 - (int)scroll;
     tk_text(30, y0, "MIDSUMMER MINGLE", PAL_PAINT(PAINT_MAGENTA, 0), 1); tk_text(30, y0 + 10, "WHO'S BRINGING WHAT?", PAL_PAINT(PAINT_MAGENTA, 0), 1);
@@ -21,13 +22,20 @@ static void sheet(float ta) {
         float at = N0 + 0.6f + i * 0.87f + (i == 5 ? 1.2f : 0); if (ta < at) continue;
         int y = y0 + 30 + i * 18;
         const char *s = NAMES[i]; char buf[40]; snprintf(buf, sizeof buf, "%s", s);
-        if (i == 1 && ta >= at + 1.0f) buf[17] = 0;   /* the corner folded down over the (+1) */
+        if (i == 1 && ta >= at + 1.0f) buf[strcspn(buf, "(")] = '\0';   /* the corner folded down over the (+1) */
         tk_text(16, y, buf, PAL_PAINT(PAINT_NAVY, 1), 1); tk_line(14, y + 10, 226, y + 10, PAL_PAINT(PAINT_SKY, 1));
-        if (i == 1 && ta >= at + 0.6f && ta < at + 1.2f) { wd_cam(120,80,1); float hx=lerp(242,198,fa_beat(ta,at+.60f,at+.77f,at+1.0f,at+1.20f));
+        if (i == 1 && ta >= at + 0.6f && ta < at + 1.2f) { wd_cam(120,80,1); float hx=lerp(250,140,fa_beat(ta,at+.60f,at+.77f,at+1.0f,at+1.20f));
             wd_plush(248,y+17,hx+4,y+3,6,INK,PAL_PAINT(PAINT_CARAMEL,1));
             wd_blob_ol(hx,y+2,7,5,-.15f,PAL_PAINT(PAINT_CARAMEL,2),INK,WB_SHADE); }   /* a plump little hand darts in: fwip */
-        if (i == 1 && ta >= at + 1.0f) tk_tri(150, y - 2, 190, y - 2, 190, y + 10, PAL_PAINT(PAINT_BONE, 1));
-        if (i == 2 && ta >= at + 0.3f) wd_cam(120,80,1);wd_plush(-10,y+16,12,y+4,7,INK,PAL_PAINT(PAINT_BONE,1));wd_blob_ol(14,y+4,8,5,-.3f,PAL_PAINT(PAINT_BONE,2),INK,WB_SHADE);   /* Nana's thumb */
+        if (i == 1 && ta >= at + 1.0f) tk_tri(111, y - 2, 142, y - 2, 142, y + 10, PAL_PAINT(PAINT_BONE, 1));
+    }
+    /* Nana covers Charlotte's name until Clinker's handwriting appears. */
+    float thumb = fa_beat(ta, N0 + 2.64f, N0 + 3.10f, N0 + 6.35f, N0 + 7.20f);
+    if (thumb > 0) {
+        float x = lerp(-12, 38, thumb);
+        float y = y0 + 30 + 2 * 18 + 4;
+        wd_plush(x - 47, y + 16, x - 3, y + 1, 7, INK, PAL_PAINT(PAINT_BONE, 1));
+        wd_blob_ol(x, y, 8, 5, -.3f, PAL_PAINT(PAINT_BONE, 2), INK, WB_SHADE);
     }
 }
 static void keepsakes(float ta) {

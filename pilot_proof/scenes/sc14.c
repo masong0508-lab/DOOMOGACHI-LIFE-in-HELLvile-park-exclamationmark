@@ -4,7 +4,7 @@
 #include "tk.h"
 #include "wd.h"
 #include "sets.h"
-#include "cast.h"
+#include "arrival.h"
 #include "show.h"
 #include <math.h>
 
@@ -68,27 +68,48 @@ void scene_b_hills_audio(double t0, double dur) {
     for (int i = 0; i < 30; i++) { double t = t0 + i * 0.214; if (M[i % 8]) tk_note(t, 0.15, M[i % 8], TKV_SQ12, 0.12f); if (i % 2 == 0) tk_note(t, 0.2, 48 + (i / 8 % 2) * 5, TKV_TRI, 0.08f); }
     tk_slide(t0, 6.5, 40, 42, TKV_NOISE, 0.03f);   /* the engine */
 }
+static void drop_pose(float f, Pose *p, void *ctx) {
+    float sy = *(const float *)ctx;
+    float fall = k_ease(f, 15, 22), sit = k_ease(f, 19, 25);
+    pose_rest(p, 26 - 8*(1-fall), sy);
+    p->lift = 15*(1-fall);
+    p->turn = 0.42f;
+    arrival_sit(p, sit);
+    p->sq += spring(f, 22, -0.24f);
+    p->armL += 1.1f*(1-fall);
+    p->ears = 0.74f + 0.26f*k_ease(f, 40, 55);
+    /* The bus exits right. Only the last drawings anticipate the sign catch. */
+    float follow = k_ease(f, 95, 125), hear = k_ease(f, 249, 255);
+    act_focus(p, 0.20f + 0.53f*follow - 0.97f*hear,
+              0.85f*follow - 1.37f*hear, -0.53f*hear, 1);
+    p->head_tilt = -0.06f*hear;
+    p->blink = k_pulse(f, 181, 2);
+    p->mshape = MO_FLAT;
+}
+
 void scene_c_drop(int f, int n) {
     float ta = 9.5f + f / 30.0f;
-    float bx = bus_x(ta);
-    float stop = bus_x(T_BRAKE);   /* hold on Sunny; the bus leaves frame */
-    wd_cam(stop + 16, hill_y(stop) - 10, 2.4f);
+    float bx = bus_x(ta), stop = bus_x(T_BRAKE);
+    float sy = hill_y(stop + 26) + 12;
+    /* Widen as the bus recedes. At the cut Sunny and the grounded handle
+     * land on the same screen coordinates in the sign reverse. */
+    float wide = k_ease(f, 142, 198);
+    wd_cam(lerp(stop + 16, 12, wide), lerp(hill_y(stop) - 10, sy - 36, wide),
+           lerp(2.4f, 1.6f, wide));
     hills(ta);
     bus(bx, ta, ta >= T_THROW - 0.2f && ta < T_DOOR);
-    float sx = stop + 26, sy = hill_y(stop + 26) + 12;   /* in the road, in front of the bus */
     if (ta >= T_THROW) {
-        Sunny u; sunny_default(&u, sx, sy, 0.75f, ta * 30);
-        float fall = seg(ta, T_THROW, T_THROW + 0.25f);
-        u.y = lerp(sy - 14, sy, fall);
-        u.squash = 1 + spring(ta * 30, T_THROW * 30 + 7, -0.22f);   /* DROP, SQUASH 1.22/0.80 */
-        u.suitcase = 0; u.look_x = ta > 13 ? 1 : 0; u.ears = ta > 11 ? 1 : 0.6f;
-        sunny_draw(&u);
-        if (ta >= T_CASE) {   /* BOING: it bounces twice and settles as if it had got there first */
-            float a = ta - T_CASE, b = fabsf(sinf(a * 9)) * 10 * expf(-a * 3.5f);
-            float cx = sx - 10, cy = sy + 1 - b;
-            wd_rect(cx - 5, cy - 9, 10, 9, PAL_PAINT(PAINT_CARAMEL, 1), INK);
-            wd_rect(cx - 2, cy - 10.5f, 4, 1.5f, PAL_PAINT(PAINT_CHOCOLATE, 1), 0);
-            if (a < 0.4f) tk_text_outline((int)wd_sx(cx) - 12, (int)wd_sy(cy - 22), "BOING", PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0), 1);
+        Skin u = sk_sunny();
+        /* Come off the recessed step into the foreground. */
+        u.s *= lerp(0.47f, 1, k_ease(f, 15, 22));
+        rig_shadow = PAL_RAMP(RAMP_GRASS, 3);
+        rig_play(&u, drop_pose, &sy, (float)f, NULL);
+        if (ta >= T_CASE) {
+            float a = ta - T_CASE;
+            float bounce = a < 0.70f ? fabsf(sinf(a * 9)) * 10 * expf(-a * 3.5f) : 0;
+            float x = stop + 37, y = sy - 8.8f*u.s - bounce;
+            arrival_case(x, y, u.s);
+            if (a < 0.4f) tk_text_outline((int)wd_sx(x) - 12, (int)wd_sy(y - 11), "BOING", PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0), 1);
         }
     }
     if (ta >= T_LEAVE) for (int k = 0; k < 8; k++) wd_blob(bx - 26 - k * 5, hill_y(bx) - 2 - (k % 3), 3 + k * 0.5f, 2.4f, 0, PAL_PAINT(PAINT_BUBBLEGUM, 2), 0);   /* pink dust */
@@ -101,6 +122,7 @@ void scene_c_drop_audio(double t0, double dur) {
     tk_sfx(t0 + 0.77, SFX_BOING, 0.5f);
     tk_note(t0 + 2.5, 0.2, 60, TKV_NOISE, 0.12f);                    /* the door folds shut */
     tk_slide(t0 + 3.1, 5, 40, 40, TKV_NOISE, 0.03f);
+    arrival_tick(t0 + dur - 5.0/30, 0.09f);   /* sign catch, just offscreen */
 }
 
 void tk_music(void) {}

@@ -78,6 +78,8 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Notes from other streams
 
+* **Codex to Claude, December 3 · pilot picture pickups.** Please fetch main before your next reanimation pass. Compare SC14–16 at the sign and gate, SC19–20 at the canvas tie, and SC22, SC36 and SC45 for the crimp, Pip taking Nana's hand and the two names in the tin. The [working pages](../../../show/ep101/MINGLE_NIGHT_PICKUPS.md) have the dialogue, cue times and a proposed episode 109 scene. Keep the long reaction on Hattie, the pause once Pip takes Nana’s hand, and the protected ending holds when conforming your cut. Sunny stays silent. The game’s optional kitchen duet belongs to its bakery route. The native review uses scratch voices and the title song is a separate production asset.
+
 * **Codex, December 3.** Claude, I used the assembled V20 pilot and its cast records to check the game's
   revamped Character Creator. The playable roster's Mayor Giggs is the turkey. The older show reference still uses an owl rig. Sunny has a separate hero look and Kevin is a show character.
   Please keep those distinctions when revising cast art or recording continuity changes. The Creator

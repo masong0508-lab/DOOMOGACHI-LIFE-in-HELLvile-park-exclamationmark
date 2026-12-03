@@ -7,7 +7,7 @@
 #include "wd.h"
 #include "sets.h"
 #include "cast.h"
-#include "rig.h"
+#include "arrival.h"
 #include "show.h"
 #include <math.h>
 
@@ -33,6 +33,13 @@ static void gate(float t) {
     wd_quad(-48,39,48,39,115,93,-115,93,PAL_RAMP(RAMP_PEACH,5),0);
     for(int j=0;j<5;j++)wd_line(-130,40+j*j*2.1f,130,40+j*j*2.1f,0.35f,PAL_RAMP(RAMP_PEACH,3));
     for(int j=-4;j<=4;j++)wd_line(j*12.0f,39,j*27.0f,95,0.3f,PAL_RAMP(RAMP_PEACH,3));
+    /* The approach wire from the sign terminates at the striped post. */
+    for (int i = 0; i < 7; i++) {
+        float x = -175 + i*15, y = -34 - i*1.2f;
+        wd_line(x, y, x+15, y-1.2f, 0.45f, PAL_PAINT(PAINT_CHOCOLATE, 1));
+        wd_line(x+7, y-0.6f, x+7, y+2, 0.5f, PAL_PAINT(PAINT_CHOCOLATE, 1));
+        wd_blob(x+7, y+4, 1.9f, 2.4f, 0, i & 1 ? PAL_PAINT(PAINT_LEMON, 2) : PAL_PAINT(PAINT_ROSE, 2), WB_OUT);
+    }
     for (int k = -1; k <= 1; k += 2) { wd_rect(k * 70 - 5, -60, 10, 100, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 1)); for (int i = 0; i < 10; i++) wd_rect(k * 70 - 5, -60 + i * 10, 10, 4, PAL_PAINT(PAINT_ROSE, 2), 0); }
     wd_rect(-66, -66, 132, 18, PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_PAINT(PAINT_MAGENTA, 1));
     wd_text(-31, -62, "GIGGLE", 1.7f, PAL_WHITE, PAL_PAINT(PAINT_MAGENTA, 1));
@@ -46,8 +53,8 @@ static void gate(float t) {
 /* Sunny is the quiet observer, not a front-facing sliding game icon.
  * Reuse the title rig. The suitcase is fixed to the right-hand anchor. */
 static void gate_pose(float f,Pose *p,void *ctx) {
-    (void)ctx;pose_rest(p,-100,48);p->turn=0.62f;
-    act_walk_to(p,f,0,108,-100,-8,8);
+    (void)ctx;pose_rest(p,0,48);p->turn=0.62f;
+    arrival_walk(p, f, 163);
     float notice=k_ease(f,65,76),head=k_ease(f,70,88),settle=k_ease(f,96,112);
     act_focus(p,0.78f-0.34f*head,0.72f-0.32f*notice,-0.15f-0.76f*notice,1);
     p->head_tilt=-0.07f*head;p->head_dy=-0.4f*notice;p->brow=0.22f*notice;
@@ -56,15 +63,18 @@ static void gate_pose(float f,Pose *p,void *ctx) {
     p->armR=0.43f;p->elbR=-0.14f;p->pawR=PW_HOLD;
 }
 static void carry_case(float scale) {
-    float x=rig_hand_x[1],y=rig_hand_y[1];
-    wd_rect(x-4.8f*scale,y+1.0f*scale,9.6f*scale,7.0f*scale,PAL_PAINT(PAINT_CARAMEL,1),INK);
-    wd_line(x-4.7f*scale,y+3.2f*scale,x+4.7f*scale,y+3.2f*scale,0.35f*scale,PAL_PAINT(PAINT_CARAMEL,0));
-    wd_blob(x+2.1f*scale,y+5.5f*scale,1.25f*scale,1.2f*scale,0,PAL_PAINT(PAINT_ROSE,2),0);
-    wd_line(x-2*scale,y,x+2*scale,y,0.55f*scale,PAL_PAINT(PAINT_CHOCOLATE,1));
-    rig_grip(1,0,0.8f*scale);
+    arrival_carry(scale);
+    /* Pink ticket caught under the handle at the sign. */
+    wd_rect(rig_hand_x[1]-0.2f, rig_hand_y[1]+0.6f, 4.4f, 2.8f,
+            PAL_PAINT(PAINT_BUBBLEGUM, 2), PAL_PAINT(PAINT_ROSE, 0));
 }
 void scene_a_gate(int f, int n) {
-    float ta=f/30.0f;wd_cam(-3,-8,1.17f);gate(ta);
+    float ta = f/30.0f;
+    Pose pose;
+    gate_pose((float)f, &pose, NULL);
+    wd_cam(-3 + 0.7f*(pose.x+8), -5, 1.17f);
+    gate(ta);
+    arrival_rolling_one(132+f, 163, 48);
     Skin u=sk_sunny();rig_shadow=PAL_RAMP(RAMP_PEACH,4);rig_play(&u,gate_pose,NULL,(float)f,NULL);carry_case(u.s);
     (void)n;
 }
@@ -72,6 +82,10 @@ void scene_a_gate_audio(double t0, double dur) {
     static const int M[8] = { 72, 76, 79, 76, 77, 81, 79, 0 };   /* HaHaland Day + walla, filtered by distance */
     for (int i = 0; i < 40; i++) if (M[i % 8]) tk_note(t0 + i * 0.214, 0.15, M[i % 8] - 12, TKV_TRI, 0.05f);
     for (int k = 0; k < 6; k++) tk_slide(t0 + k * 0.5, 0.3, 62 + k, 66 + k, TKV_TRI, 0.02f);
+    /* The same half turns pass from dirt onto the hard paving. Fade them
+     * under the festival once Sunny's attention moves up to the banner. */
+    for (int k = 0; k < 9; k++)
+        arrival_tick(t0 + (3 + 9*k)/30.0, (k & 1 ? 0.085f : 0.055f)*(1-k/10.0f));
 }
 static void fountain_shot(float ta, int giggling, float g0) {
     static const uint8_t c[] = { PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };

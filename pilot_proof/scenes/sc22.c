@@ -1,6 +1,6 @@
 /* sc22.c - SC22 (1-09) EXT. BAKE TENT - NIGHT (19:00). The bake-off: the
  * Mayor's A-plus and the blank card; the key in a muffin and the bite test;
- * the x-ray truth insert; page two under the pies; the egg; "...Mostly."
+ * the x-ray truth insert; a crimp served on page two; the egg; "...Mostly."
  * Mayor lines use his recordings (line_at). Nana has no recordings yet, so
  * her lines are bubbles with synth babble (no line_at). */
 #include "tk.h"
@@ -44,7 +44,7 @@ static const Line N03 = { "a1_09_nana_03", "Raisin.", 0.5f };
 static const Line N04 = { "a1_09_nana_04", "Raisin.", 0.5f };
 static const Line N05 = { "a1_09_nana_05", "...That's a button.", 1.2f };
 static const Line N10 = { "a1_09_nana_10", "There it is! Mind your teeth.", 2.5f };
-static const Line N06 = { "a1_09_nana_06", "Is this yours? It was under the pies. It's mostly \"Hee. Hee.\"", 5.5f };
+static const Line N06 = { "p101_sc22_crimp", "Have the crimp off mine, love. His speech'll catch the crumbs.", 4.8f };
 static const Line N11 = { "a1_09_nana_11", "And this. An egg.", 2.0f };
 static const Line N07 = { "a1_09_nana_07", "It's been waiting for someone.", 2.5f };
 static const Line N08 = { "a1_09_nana_08", "The last one hatched into a little demon! Ha! Kidding.", 3.8f };
@@ -182,7 +182,15 @@ static void visitor_pose(Pose *p,const Sunny *u){
 static void draw_visitor(const Sunny *u,Pose *p){
     Skin k=sk_sunny();k.s=u->s;rig_lod=1;rig_shadow=PAL_RAMP(RAMP_WOOD,3);rig_draw(&k,p,NULL,u->t);sunny_hand_x=rig_hand_x[0];sunny_hand_y=rig_hand_y[0];
 }
-static void page_two(float x,float y){wd_rect(x-3.8f,y-8,7.6f,9,PAL_UI_CREAM,PAL_PAINT(PAINT_SKY,0));wd_text(x-1.7f,y-7,"2",0.64f,PAL_PAINT(PAINT_NAVY,1),0);wd_line(x-2.7f,y-3,x+2.7f,y-3,0.3f,PAL_GRAY_D);}
+/* Nana folds the speech into a little plate. The page number stays exposed. */
+static void serving_paper(float x, float y) {
+    wd_quad(x-6,y-4,x+5,y-4,x+6.5f,y,x-4.5f,y,PAL_UI_CREAM,PAL_PAINT(PAINT_SKY,0));
+    wd_text(x+1.2f,y-3.8f,"2",.52f,PAL_PAINT(PAINT_NAVY,1),0);
+}
+static void crimp(float x, float y) {
+    wd_blob_ol(x,y,3.3f,1.55f,-.16f,PAL_PAINT(PAINT_CARAMEL,2),INK,0);
+    for (int i=-1; i<=1; i++) wd_line(x+i*1.5f-.4f,y-.8f,x+i*1.5f+.3f,y+.2f,.35f,PAL_PAINT(PAINT_CHOCOLATE,1));
+}
 static void mayor_judge(Mayor *m, float t, float x) {
     mayor_default(m, x, 0, 1.0f, t);
     m->flutter = 0.2f;
@@ -400,31 +408,40 @@ void scene_g_key_audio(double t0, double dur) {
 /* Both pies lifted at once; underneath, flattened, is a page. Page two. */
 #define H_CUE 30
 void scene_h_pagetwo(int f,int n){
-    wd_cam(18,-19,2.25f);tent(f);eaten=4;
-    float lift=beat(f,4,20,148,162),offer=seg(f,173,195),take=seg(f,196,206);
-    Nana nn;nana_at(&nn,f);nn.x=16;nn.y=-8;nn.buttons=3;nn.look_x=0.65f;nn.mouth=mouth(&N06,f,H_CUE);
-    Pose p;nana_pose(&p,&nn);p.armL=0.45f+0.75f*lift;p.armR=0.45f+0.7f*lift;p.pawL=p.pawR=PW_HOLD;
-    rig_contact(&p,0,7,-16-4*lift,lift,1);rig_contact(&p,1,24,-16-4*lift,lift,-1);
-    float reach=beat(f,162,174,200,209);
-    if(reach>0)rig_contact(&p,1,lerp(24,27.5f,offer),lerp(-16.0f,-18.2f,offer),reach,-1);
-    act_focus(&p,0.36f,0.10f+0.7f*offer,0.52f-0.65f*offer,1);p.head_tilt=0.07f*offer;
-    draw_baker(&nn,&p);float nhx=nana_hand_x[1],nhy=nana_hand_y[1];
-    stall(f,1,-1,f<174,0);
-    pie(lerp(6,nana_hand_x[0],lift),lerp(-14.5f,nana_hand_y[0]-1.8f,lift),0);
-    pie(lerp(24,nana_hand_x[1],lift),lerp(-14.5f,nana_hand_y[1]-1.8f,lift),0);
-    /* Page is still in the baker's palm until the paper cue. */
-    if(f>=174&&f<200){page_two(nhx,nhy);rig_grip(1,0,0.7f);}
-    Sunny u;sunny_default(&u,34,-1.5f,0.85f,f);u.look_x=-0.7f;u.look_y=0.35f;u.suitcase=0;
-    Pose q;visitor_pose(&q,&u);q.pawL=PW_HOLD;q.browL=0.25f*offer;
-    rig_contact(&q,0,lerp(27.5f,28.6f,take),lerp(-18.2f,-13.0f,take),offer,1);
-    act_focus(&q,-0.55f,-0.80f,0.38f+0.15f*offer,1);draw_visitor(&u,&q);
-    if(f>=200){page_two(sunny_hand_x,sunny_hand_y);rig_grip(0,0,0.7f);}
+    wd_cam(24,-20,2.85f);tent(f);eaten=4;
+    float pick = seg(f,24,43), plate = seg(f,65,90), serve = seg(f,107,159);
+    float take = seg(f,178,201);
+    Nana nn; nana_at(&nn,f); nn.x=16; nn.y=-8; nn.buttons=3; nn.mouth=mouth(&N06,f,H_CUE);
+    Pose p; nana_pose(&p,&nn); p.pawL=p.pawR=PW_HOLD;
+    /* Left hand takes the edge off the stamped pie. Right hand slides the
+     * folded sheet between the two pies and carries it all the way across. */
+    float left = beat(f,4,22,91,112), right = beat(f,43,65,178,200);
+    rig_contact(&p,0,lerp(9,17,plate),lerp(-16.5f,-22,plate)-2*pick,left,1);
+    rig_contact(&p,1,lerp(19,27.5f,serve),lerp(-20,-13.6f,serve),right,-1);
+    act_focus(&p,.25f,lerp(-.6f,.8f,serve),.48f-.6f*serve,1);
+    draw_baker(&nn,&p);
+    float hx=nana_hand_x[1], hy=nana_hand_y[1];
+    stall(f,1,0,f<65,0);
+    if (f>=24 && f<90) crimp(nana_hand_x[0],nana_hand_y[0]-1);
+    Sunny u; sunny_default(&u,38,-1.5f,.85f,f); u.suitcase=0;
+    Pose q; visitor_pose(&q,&u); q.pawL=PW_HOLD; q.browL=.25f*serve;
+    rig_contact(&q,0,lerp(27.5f,28.6f,take),lerp(-13.6f,-10.2f,take),serve,1);
+    act_focus(&q,-.55f,-.8f,.38f+.15f*serve,1); draw_visitor(&u,&q);
+    if (f>=65) {
+        /* The little plate is in front of both bodies. Follow the palms
+         * through their overlap so the pastry keeps its weight at release. */
+        float pass = seg(f,175,182);
+        float x = lerp(hx,sunny_hand_x,pass), y = lerp(hy,sunny_hand_y,pass);
+        serving_paper(x-2,y);
+        if (f>=90) crimp(x-4,y-3.4f);
+        if (f>=182) rig_grip(0,0,.65f);
+    }
     say(&N06,f,H_CUE,0,0);(void)n;
 }
 void scene_h_pagetwo_audio(double t0, double dur) {
     tk_slide(AT(6), 0.2, 60, 67, TKV_SINE, 0.1f);
     babble(AT(H_CUE), &N06, 67);
-    tk_note(AT(200), 0.08, 80, TKV_NOISE, 0.08f);   /* paper */
+    tk_note(AT(65), 0.10, 80, TKV_NOISE, 0.08f);   /* fold */
 }
 
 /* ================================================================== I */

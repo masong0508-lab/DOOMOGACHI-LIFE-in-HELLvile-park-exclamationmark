@@ -5,6 +5,8 @@ This file says where the pilot's beats do not follow from each other yet, and wh
 they do. It changes as little as possible: the same scenes, the same jokes, the same canon lines.
 `PILOT_BEATSHEET.md` stays the source of timing; the beats below use its numbers.
 
+The December 3 [working picture and pickup pages](MINGLE_NIGHT_PICKUPS.md) cover Sunny’s arrival, Hattie and Lulla’s adjoining tents, Nana’s bake-off and the reading of the tin sheet. They also include a proposed scene for episode 109.
+
 ## 1. The test
 
 Between any two beats you should be able to say **"therefore"** or **"but"**. If only **"and then"**

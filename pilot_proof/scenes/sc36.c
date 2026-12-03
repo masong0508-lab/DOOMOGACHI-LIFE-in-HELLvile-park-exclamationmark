@@ -1,12 +1,12 @@
 /* sc36.c - SC36 (2-07) BANDSTAND BOARDS - NIGHT. The chalk poem; a real clink
  * beyond the Wall; "...Three. Needs an ending." Pip hears it too; Nana knows
- * that voice; the sheet is in her recipe tin; "...And where's the tin?"
- * (the Mayor, from under the table: his recording); "Bake tent." Push in. */
+ * the guest who took seconds; her name is in the tin; "...And where's the tin?"
+ * (the Mayor, from under the table: his recording). Nana sets off but feels Pip take her hand. Push in. */
 #include "act2_common.h"
 #include "clergy_acting.h"
 #define SHOTS(X) X(main, 40.0)
 #include "scene_tl.h"
-static const float T_CLINK = 4.6f, T_STOP = 8.2f, V = 10.4f, P1 = 14.0f, N1 = 17.0f, N2 = 20.2f, F1 = 22.4f, N3 = 25.4f, M1 = 28.6f, N5 = 30.2f, T_PUSH = 32.0f;
+static const float T_CLINK = 4.6f, T_STOP = 8.2f, V = 10.4f, P1 = 14.0f, N1 = 17.0f, N2 = 20.2f, F1 = 22.4f, N3 = 25.4f, M1 = 28.6f, N5 = 30.2f, T_PUSH = 34.8f;
 static const char *POEM1 = "Down by the Wall where the pumps", *POEM2 = "we work all night, and we-";
 static void boards(float t){
     /* Chalk accumulates to its actual glyph endpoint. The chalk and
@@ -39,24 +39,39 @@ static void boards(float t){
 static void listeners(float t){
     float hear=seg(t,P1-.28f,P1+.12f),think=fa_beat(t,N1-.4f,N1+.3f,N2+.34f,N2+.95f),offend=fa_beat(t,N2+.45f,N2+.76f,N2+1.3f,N2+1.7f);
     float clue=fa_beat(t,N3-.2f,N3+.3f,N3+2.5f,N3+3.0f),point=fa_beat(t,N5-.12f,N5+.23f,N5+1.15f,N5+1.6f);
-    float turn=seg(t,N5+.18f,N5+.75f);
+    float set_off = seg(t,N5+.18f,N5+.76f);
+    float touch = seg(t,N5+1.02f,N5+1.7f);
+    float turn = set_off*(1-touch);
     /* The bake-table conversation is on the safe side of the boards.
      * Pip appears here with Mr. Flops; no fog is drawn in this cut. */
     ca_stage(t);ca_bone(t,0,.12f,0);ca_tray();ca_candles(t,-5,0);
     cake_table(-32,24,t,0);
     Skin k=sk_pip();k.s=.72f;Pose p;ca_pose(&p,-2,24,.56f,.8f,-.4f);
-    act_walk_to(&p,t,13.55f,14.25f,-9,-2,3);p.turn=.5f+.28f*turn;p.ears=1.04f+.12f*hear-.10f*turn;
+    if (t < N5) act_walk_to(&p,t,13.55f,14.25f,-9,-2,3);
+    else act_walk_to(&p,t,N5+.49f,N5+1.48f,-2,10,4);
+    p.turn=.5f+.28f*turn;p.ears=1.04f+.12f*hear-.10f*turn;
     act_focus(&p,.65f+.28f*turn,.78f+.18f*turn,-.4f+.22f*turn,1);
     p.browL=.27f*hear;p.browR=.15f;p.head_tilt=.05f*hear;p.flops_cup=1;p.pawR=PW_HOLD;p.armR=.74f;p.elbR=-.77f;
     float tell=fa_beat(t,P1-.16f,P1+.24f,P1+2.0f,P1+2.4f);p.armL=.48f+.92f*tell;p.elbL=-.55f*tell;p.pawL=PW_POINT;
+    if (t >= N5) {
+        p.flops_cup=0; p.pawL=PW_HOLD; p.armL=1.18f; p.elbL=-.9f;
+        p.pawR=PW_PALM; rig_contact(&p,1,16.2f,14.4f,touch,-1);
+        act_focus(&p,.7f,.85f,-.54f*touch,1);
+    }
     ca_talk(&p,lip("y",(int)((t-P1)*30),70));rig_draw(&k,&p,NULL,t*30);
     k=sk_nana();k.s=.94f;Pose q;ca_pose(&q,20,22,-.68f,-.80f,.2f);
+    if (t >= N5) act_walk_to(&q,t,N5+.12f,N5+.76f,20,23,2);
     float mayor=fa_beat(t,M1-.35f,M1+.1f,M1+1.05f,M1+1.4f);
     q.turn=lerp(-.54f,.66f,turn);act_focus(&q,lerp(-.75f,.88f,turn),lerp(-.9f,.95f,turn),-.08f-.3f*think+.48f*mayor,1);
     q.head_tilt=.10f*think-.11f*offend+.07f*mayor;q.lean=-.025f*think+.055f*offend;
     q.browL=.19f+.21f*think-.35f*offend;q.browR=.12f+.35f*offend;q.scowl=.15f*offend;
     q.armL=.36f+.64f*think;q.elbL=-.45f*think;q.pawL=PW_PALM;
     rig_contact(&q,0,17.0f,3.4f,think*(1-offend),1);q.armR=.42f+.75f*clue+1.15f*point;q.elbR=-.7f*clue-.14f*point;q.pawR=point>.10f?PW_POINT:PW_PALM;
+    if (touch>0) {
+        q.pawL=PW_PALM; rig_contact(&q,0,16.2f,14.4f,touch,1);
+        act_focus(&q,-.65f,-.85f,.62f*touch,1);
+        q.head_tilt+=.11f*touch; q.head_dy+=.8f*touch;
+    }
     ca_talk(&q,lip("x",(int)((t-N1)*30),80)+lip("x",(int)((t-N2)*30),45)+lip("x",(int)((t-N3)*30),90)+lip("x",(int)((t-N5)*30),40));rig_draw(&k,&q,NULL,t*30);
     k=sk_fuzz();k.s=1.0f;Pose g;ca_pose(&g,43,20,-.58f,-.85f,.1f);
     float hope=fa_beat(t,F1-.25f,F1+.35f,F1+2.4f,F1+3.0f);g.turn=lerp(-.48f,.66f,turn);
@@ -71,12 +86,12 @@ static void listeners(float t){
         wd_blob(-35.4f,y-1.1f,.56f,.67f,0,INK,0);wd_blob(-31.4f,y-1.1f,.56f,.67f,0,INK,0);
         wd_quad(-56,12,-4,12,-4,15,-56,15,PAL_WHITE,PAL_PAINT(PAINT_ROSE,1));}
     fa_caption("Something over the Wall keeps going clink. Like in the poem.",t,P1,2.4f);
-    fa_caption("I know that voice. Last Mingle, somebody gave my pie a six.",t,N1,2.6f);
-    fa_caption("Said it needed salt. The CHEEK.",t,N2,1.6f);
-    fa_caption("So it was at that party! If we find out its name, we can send it home.",t,F1,2.8f);
-    fa_caption("Everybody who came that night signed my sheet. It's in my recipe tin.",t,N3,3.0f);
+    fa_caption("I know her. Ate my pie crust first.",t,N1,2.6f);
+    fa_caption("Gave it a six. Took seconds.",t,N2,1.6f);
+    fa_caption("What did you call her?",t,F1,2.8f);
+    fa_caption("Her name's in my tin. In her own writing.",t,N3,3.0f);
     fa_caption("...And where's the tin?",t,M1,1.2f);
-    fa_caption("Bake tent. Other side of all that.",t,N5,1.4f);
+    fa_caption("My stall. I'll get it.",t,N5,1.4f);
 }
 static void bake_tent(float t){
     float u=seg(t,T_PUSH,40);wd_cam(lerp(12,115,u),-22,lerp(.96f,2.08f,u));pa_fair(t,-31);
@@ -97,7 +112,10 @@ void scene_main(int f,int n){
     else if(t<25.2f)wd_cam(36,2,2.85f);
     else if(t<28.2f)wd_cam(19,5,2.46f);
     else if(t<30.0f)wd_cam(-31,8,3.0f);
-    else wd_cam(19,4,2.15f);
+    else {
+        float close = seg(t,30.25f,31.8f);
+        wd_cam(lerp(19,15,close),lerp(4,9,close),lerp(2.15f,3.42f,close));
+    }
     listeners(t);
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
@@ -109,5 +127,5 @@ void tk_music(void) {
     babble_line(F1, 2.8f, 52, 0.2f); babble_line(N3, 3.0f, 64, 0.2f);
     line_at("a2_07_mayor_01", M1);
     babble_line(N5, 1.4f, 63, 0.2f);
-    riff(N5 + 1.6, 40, 0.08f, 0, 0);
+    riff(T_PUSH, 40, 0.08f, 0, 0);
 }

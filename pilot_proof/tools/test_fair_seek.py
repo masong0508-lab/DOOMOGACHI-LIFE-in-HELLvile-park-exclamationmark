@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp:
             cue_times = {
                 'sc34': (3.3, 6.6, 8.2, 8.6, 11.2, 12.8, 14.8, 15.4, 15.9, 16.4, 17.2, 22.0, 26.6, 26.8),
                 'sc35': (0.8, 3.6, 4.2, 5.2, 7, 8.4, 12, 15.257, 16, 20, 24, 26.3, 28, 28.3, 31, 32.3, 33.58, 34.5, 37.5),
-                'sc36': (0.6, 4.4, 4.6, 5.4, 8.2, 10.4, 13.6, 16.6, 17, 20.2, 22.2, 25.2, 28.2, 30, 32),
+                'sc36': (0.6, 4.4, 4.6, 5.4, 8.2, 10.4, 13.6, 16.6, 17, 20.2, 22.2, 25.2, 28.2, 30, 31.22, 31.9, 34.8),
                 'sc37': (1.1, 1.5, 2.1, 2.52, 3.6, 7, 8.3, 9.5, 11, 11.433, 12, 13.6, 15.4, 18, 20.4, 21.55, 22.4, 22.6, 22.7, 22.97, 24.2, 25),
                 'sc38': (0.13, 1.33, 2.67, 4.9),
                 'sc39': (0.13, 1.33, 2.67, 3.10, 4.2, 4.9),
@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 'sc42': tuple(f/30 for f in (75,100,135,143,160,195,230,300,360,475,483,520,545,590,630,655,685,735,800,840,870,925,965,990,1150,1160)),
                 'sc43': (1.2,1.6,3.2,3.8,6.6,9.2,9.6,9.95,11.6,13.4,17.6,18,19.2,19.5,22,24.4,25.6,26,30.6,32.6),
                 'sc44': tuple(f/30 for f in (130,150,200,205,260,360,380,420,450,600,630,660,681,760,780,800,830,840)),
-                'sc45': (3,4,5,5.45,6,6.22,6.72,9,9.4,9.6,12,14,14.6,15.47,19.95,27.6,31,31.75),
+                'sc45': (3,4,5,5.45,6,6.22,6.72,9,9.4,9.6,12,14,14.6,15,15.47,16.64,17.1,18,20.35,21.2,24.5,27.6,31,31.75),
                 'sc46': (0.5,2.6,7.4,9.6,10.6,11.6,12.4,15.6,16.4,24.3,24.5,25.4,26.4,29.9,33.35,33.5,34.4,35.05,40,40+8/30),
                 'sc47': (0.13, 1.33, 2.67, 4.9),
                 'sc48': (0.13, 1.33, 2.67, 4.9),
@@ -66,6 +66,12 @@ with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([exe, '--png', shot, str(frame), str(target)], check=True, stdout=subprocess.DEVNULL)
             with Image.open(target) as img:
                 data = img.convert('RGB').resize((240, 160), Image.Resampling.NEAREST).tobytes()
+            if name == 'sc45' and frame in (450, 540, 735):
+                # At the left edge of the signup sheet only Nana's hand can
+                # cross the dark margin. It enters once and leaves completely.
+                margin = [data[(y * 240 + 3) * 3:(y * 240 + 3) * 3 + 3] for y in range(160)]
+                bands = sum(color != margin[0] and prev == margin[0] for prev, color in zip(margin, margin[1:]))
+                assert bands == (1 if frame == 540 else 0), (name, frame, 'hand in margin', bands)
             assert frames[i] == data, (name, shot, frame, 'seek mismatch')
             checked += 1
 print(f'{checked} standalone-vs-continuous fair scene frames match exactly')

@@ -4,6 +4,7 @@
 Usage: python3 tools/assemble_episode.py BUILD TITLE_MP4 OUTPUT_DIR [--jobs 4]
 BUILD contains pilot, title, sc14..sc56, end. TITLE_MP4 supplies the approved
 provisional sung mix; all picture frames are freshly rendered from BUILD.
+Pass - for TITLE_MP4 to review picture with the title's effects-only track.
 All other audio comes from the corresponding renderer's scratch WAV. No take
 libraries or voice models are required. This is a review cut, not a final dub.
 """
@@ -51,9 +52,13 @@ def render_one(build, title_mix, work, scale, name):
     wav = work / f'{name}.wav'
     # WAV render intentionally includes a 0.5 s tail; cut it at the actual
     # picture boundary, not the rounded printed duration or AAC padding.
-    if name != 'title':
+    use_mix = name == 'title' and title_mix is not None
+    if use_mix:
+        source, audio_label = title_mix, 'supplied title mix'
+    else:
         run([str(exe), '--wav', str(wav)], stdout=sp.DEVNULL)
-    source = title_mix if name == 'title' else wav
+        source = wav
+        audio_label = 'title effects only' if name == 'title' else 'renderer scratch WAV'
     samples = n * (SAMPLE_RATE // FPS)
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-threads', '1', '-i', str(source),
          '-map', '0:a:0', '-af', f'aresample={SAMPLE_RATE},apad,atrim=end_sample={samples}',
@@ -85,7 +90,7 @@ def render_one(build, title_mix, work, scale, name):
         raise ValueError(f'Wrong encoded frame count or rate: {name}')
     print(f'{name}: {n} frames, {samples} stereo samples', flush=True)
     return {'name': name, 'frames': n, 'samples': samples, 'shots': shots,
-            'rgb_sha256': sha.hexdigest(), 'audio_source': 'approved provisional title mix' if name == 'title' else 'renderer scratch WAV'}
+            'rgb_sha256': sha.hexdigest(), 'audio_source': audio_label}
 
 
 def verify_output(output, frames):
@@ -120,12 +125,15 @@ def verify_output(output, frames):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('build', type=Path)
-    p.add_argument('title_mix', type=Path)
+    p.add_argument('title_mix', type=Path, help='title audio/video file, or - for effects only')
     p.add_argument('out', type=Path)
     p.add_argument('--jobs', type=int, default=4)
     p.add_argument('--scale', type=int, choices=(1, 2, 3, 4), default=2)
     a = p.parse_args()
-    build, title_mix, out = (x.resolve() for x in (a.build, a.title_mix, a.out))
+    build, out = a.build.resolve(), a.out.resolve()
+    title_mix = None if a.title_mix == Path('-') else a.title_mix.resolve()
+    if title_mix is not None and not title_mix.is_file():
+        p.error(f'title mix file does not exist: {title_mix}')
     work = out / 'segments'
     work.mkdir(parents=True, exist_ok=True)
     with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
@@ -170,7 +178,8 @@ def main():
     verification = verify_output(output, frame)
     report = {'frames': frame, 'seconds': frame / FPS, 'samples': frame * (SAMPLE_RATE // FPS),
               'fps': FPS, 'chapters': chapters, 'scenes': rows, **verification,
-              'audio_status': 'provisional sung mix and original scratch audio; final voice takes unavailable'}
+              'audio_status': ('supplied title mix and renderer scratch audio' if title_mix else
+                               'title effects only and renderer scratch audio; sung title mix unavailable')}
     (out / 'episode_render_report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(f'Complete: {frame} frames, {frame/FPS:.3f}s, {output}', flush=True)
 

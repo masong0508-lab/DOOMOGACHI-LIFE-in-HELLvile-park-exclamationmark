@@ -11,8 +11,18 @@ static void drawing(float x, float y, int i) {
     wd_line(x - 1, y - 1, x + 1, y - 1, 0.6f, PAL_PAINT(PAINT_CARAMEL, 0));   /* the peg */
     uint32_t h = tk_hash(i * 7u);
     float wob = ((int)(h % 5) - 2) * 0.3f; /* signed: all eleven clouds stay on their sheets */
-    for (int k = 0; k < 4; k++) wd_blob(x - 3 + k * 2 + wob, y + 7, 2.2f, 1.8f, 0, PAL_PAINT(PAINT_GRAPE, (h >> k) & 1 ? 1 : 2), 0);   /* the purple cloud */
-    wd_tri(x - 2 + wob, y + 4.5f, x + 2 + wob, y + 4.5f, x + wob, y + 2.5f, PAL_UI_GOLD);   /* little crown */
+    float spacing=1.65f+0.15f*(i%4);
+    for (int k = 0; k < 4; k++) {
+        float bump=0.28f*((int)((h>>(2*k))&3)-1);
+        wd_blob(x+(k-1.5f)*spacing+wob,y+7+bump,2.2f,1.6f+0.13f*((i+k)%3),
+                0,PAL_PAINT(PAINT_GRAPE,(h>>k)&1?1:2),0);
+    }
+    /* Three crayon points identify the crown even in the moving shot. */
+    float cx=x+wob;
+    wd_rect(cx-2.1f,y+4.4f,4.2f,1.1f,PAL_UI_GOLD,0);
+    for(int j=-1;j<=1;j++)
+        wd_tri(cx+j*1.4f-0.7f,y+4.6f,cx+j*1.4f+0.7f,y+4.6f,
+               cx+j*1.8f,y+2.2f+0.5f*fabsf((float)j),PAL_UI_GOLD);
     wd_blob(x - 1 + wob, y + 7, 0.4f, 0.4f, 0, INK, 0); wd_blob(x + 1 + wob, y + 7, 0.4f, 0.4f, 0, INK, 0);
 }
 static void tent(float t) {
@@ -22,18 +32,20 @@ static void tent(float t) {
         float x=k*22.0f;wd_quad(x-10,-85,x+8,-85,x+11,4,x-12,4,PAL_PAINT(PAINT_LAVENDER,1),0);
         wd_line(x-8,-80,x-11,4,0.35f,PAL_PAINT(PAINT_LAVENDER,0));
     }
+    wd_tri(-104,-56,-112,4,-96,4,PAL_PAINT(PAINT_ROSE,0));
+    wd_line(-104,-56,-96,4,0.7f,PAL_PAINT(PAINT_LAVENDER,0));
+    wd_line(-104,-24,-99,-25,0.7f,PAL_PAINT(PAINT_HONEY,2));
+    wd_line(-102,-24.5f,-103.5f,-21,0.6f,PAL_PAINT(PAINT_HONEY,2));
     wd_rect(-230,4,540,130,PAL_RAMP(RAMP_WOOD,5),0);
     for(int k=-10;k<14;k++)wd_line(k*22.0f,4,k*35.0f,90,0.3f,PAL_RAMP(RAMP_WOOD,3));
     wd_line(-92,-39,185,-39,0.55f,PAL_PAINT(PAINT_CARAMEL,0));
     for(int i=0;i<11;i++)drawing(-60+i*22,-39,i);
-    for(int i=0;i<6;i++){
-        float x=-18+i*39.0f;wd_blob_ol(x,4,12,3.6f,0,PAL_PAINT(PAINT_MINT,2),PAL_PAINT(PAINT_TEAL,0),WB_SHADE);
-        wd_line(x-10,4,x+10,4,0.3f,PAL_PAINT(PAINT_TEAL,1));
-    }
-    /* The daycare children remain quiet in the background. No foreground
-     * action or changes to their age, role or story. */
-    for(int i=0;i<6;i++){
-        Critter k=cast_pip(-14+i*39,3,t*30+i*13);k.s=0.42f;k.extras=0;k.blink=1;
+    /* The nearest drowsy child comes into the two-shot as Lulla turns back. */
+    for(int i=0;i<11;i++){
+        float x=-25+i*20.0f;
+        wd_blob_ol(x,4,8.5f,3.1f,0,PAL_PAINT(PAINT_MINT,2),PAL_PAINT(PAINT_TEAL,0),WB_SHADE);
+        wd_line(x-7,4,x+7,4,0.3f,PAL_PAINT(PAINT_TEAL,1));
+        Critter k=cast_pip(x,3,t*30+i*13);k.s=0.42f;k.extras=0;k.blink=1;
         k.fur=i&1?PAL_PAINT(PAINT_HONEY,2):PAL_PAINT(PAINT_BONE,2);
         k.outfit=i&1?PAL_PAINT(PAINT_SKY,2):PAL_PAINT(PAINT_MINT,2);
         k.squash=1-0.012f*sinf(t*1.7f+i);critter_draw(&k);
@@ -50,16 +62,19 @@ static void lulla_pose(float f,Pose *p,void *ctx){
     (void)ctx;float t=f/30;
     float show=fa_beat(t,T1-0.23f,T1+0.35f,4.9f,5.55f),wonder=fa_beat(t,5.2f,5.85f,8.0f,8.55f);
     float eye=seg(t,1.6f,2.0f),head=seg(t,1.8f,2.35f);
+    float hush=1-seg(t,0.9f,1.65f);
     pose_rest(p,-76,9);p->plant=1;act_idle(p,f,31,0.18f);
-    p->turn=0.24f+0.20f*show;p->lean=0.025f*show-0.02f*wonder;
-    act_focus(p,0.36f+0.26f*head+0.15f*show-0.32f*wonder,0.25f+0.6f*eye-0.47f*wonder,-0.28f-0.25f*show+0.45f*wonder,1);
+    p->turn=0.24f+0.20f*show-0.62f*hush;p->lean=0.025f*show-0.02f*wonder;
+    act_focus(p,0.36f+0.26f*head+0.15f*show-0.32f*wonder-0.96f*hush,
+              0.25f+0.6f*eye-0.47f*wonder-1.17f*hush,-0.28f-0.25f*show+0.45f*wonder,1);
     p->head_tilt=-0.045f*show+0.10f*wonder;p->head_dy=0.55f*wonder;
     p->eyes=EY_SLEEPY;p->lid=0.12f;p->browL=0.22f+0.34f*wonder;p->browR=0.16f+0.19f*wonder;
     p->mouth=0.55f*lip("a1_07_lulla_01",(int)((t-T1)*30),165);p->mshape=p->mouth>0.05f?MO_OPEN:MO_SMILE;p->smile=0.26f;
     /* One arm never abandons the teddy; the other indicates the drawings. */
     p->armL=0.78f;p->elbL=-0.68f;p->pawL=PW_HOLD;
     rig_contact(p,0,p->x-3.5f,p->y-10.0f,0.9f,1);
-    p->armR=0.38f+0.83f*show;p->elbR=-0.42f*show;p->pawR=PW_PALM;
+    p->armR=0.38f+0.83f*show;p->elbR=-0.42f*show;p->pawR=hush>0.22f?PW_POINT:PW_PALM;
+    rig_contact(p,1,p->x+1.3f,p->y-15.7f,hush,-1);
 }
 static void lulla(float t){
     Skin k=lulla_skin();Pose p;rig_play(&k,lulla_pose,NULL,t*30,&p);
@@ -93,7 +108,12 @@ static void lulla_line(float t){
 SHOT(a_string,{
     /* Let the speaker and visitor establish the eyeline before following
      * it to the eleven drawings. The moving camera serves the discovery. */
-    if(ta<4.15f){wd_cam(-61,-11,2.6f);tent(ta);rig_shadow=PAL_RAMP(RAMP_WOOD,3);rig_lod=1;lulla(ta);
+    if(ta<4.15f){
+        /* Start with the source of the shh, still looking back at Hattie.
+         * When Lulla lowers her finger the camera opens to include Sunny. */
+        float widen=seg(ta,0.9f,2.35f);
+        wd_cam(lerp(-82,-61,widen),lerp(-14,-11,widen),lerp(4.7f,2.6f,widen));
+        tent(ta);rig_shadow=PAL_RAMP(RAMP_WOOD,3);rig_lod=1;lulla(ta);
         Skin u=sk_sunny();u.s=0.87f;rig_play(&u,listener_pose,NULL,ta*30,NULL);fa_case(u.s);
     }else{wd_cam(lerp(-50,150,seg(ta,4.15f,7.9f)),-35,3.0f);tent(ta);}
     lulla_line(ta);
@@ -114,8 +134,9 @@ SHOT(b_flap,{
     lulla_line(ta);
 })
 void tk_music(void) {
-    hahaland_bed(0, 13, 0.035f, 0, 0);   /* through the canvas, ducked */
-    for (int k = 0; k < 8; k++) tk_note(0.5 + k * 1.4, 0.8, 52 + (k & 1) * 3, TKV_SINE, 0.03f);   /* drowsy hum */
+    hahaland_bed(0, 13, 0.035f, 0, 0.9);   /* Lulla waits for quiet before letting the fair back in */
+    tk_note(0.95, 0.35, 52, TKV_SINE, 0.03f);
+    for (int k = 1; k < 8; k++) tk_note(0.5 + k * 1.4, 0.8, 52 + (k & 1) * 3, TKV_SINE, 0.03f);
     babble_line(T1, 2.0f, 64, 0.14f); babble_line(T1 + 2.6, 2.9f, 62, 0.12f);
     tk_note(T_F1, 0.05, 40, TKV_SQ12, 0.05f); tk_note(T_F2, 0.05, 40, TKV_SQ12, 0.05f);
 }
