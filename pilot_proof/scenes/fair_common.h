@@ -1,3 +1,5 @@
+#ifndef PILOT_FAIR_COMMON_H
+#define PILOT_FAIR_COMMON_H
 /* fair_common.h - shared bits for the Giggle crawl scenes SC17-SC20 */
 #include "tk.h"
 #include "wd.h"
@@ -28,3 +30,5 @@ static void crowd_bg(float ta, float x0, float x1, uint32_t seed) {
     o.n = 8; o.x0 = x0; o.x1 = x1; o.y0 = -6; o.y1 = 2; o.t = ta * 30; o.seed = seed; o.freeze_at = -1; o.scale = 0.8f;
     crowd_draw(&o);
 }
+
+#endif
