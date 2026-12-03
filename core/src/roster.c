@@ -58,6 +58,11 @@ const char *roster_name(int id)
     return valid(id) ? doomo_roster_name_text + doomo_roster_name_ofs[id] : "";
 }
 
+int roster_species(int id)
+{
+    return valid(id) ? doomo_roster_pack[id].species : 0;
+}
+
 int roster_traits(int id)
 {
     return valid(id) ? doomo_roster_traits[id] : 0;

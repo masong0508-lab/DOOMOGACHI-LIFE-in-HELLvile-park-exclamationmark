@@ -1,9 +1,7 @@
 # creator_scroll.txt - the creator's speed gates on the GBA (CR9): `make -C gba test-creator`.
 # The owner's target is a steady 30 drawn fps on every screen (DECISIONS "FPS TARGET"); the floors
-# below are regression gates at about 85-90% of what this ROM measures today (docs/CREATOR.md
-# "Speed" and "S3-3" have the tables and the gap to 30: idle, the grid at rest and rows reach 30, a value
-# held 29.4, the species grid scrolled 26.8). Numbers belong to this script (tick-exact: sync on,
-# seed 1).
+# below exercise both the changing preview and the retained panels. Sync and seed keep the
+# movement windows repeatable. See docs/CREATOR.md for the measured release results.
 #
 #   idle        a new Hillvile citizen on the Species & Body tab, nothing pressed
 #   grid idle   the species grid open (A on Species), the cursor resting
@@ -31,7 +29,7 @@ shot cs_grid
 fps settle (ignore)
 down RIGHT
 wait 130
-expect-fps 24 creator grid scroll
+expect-fps 28 creator grid scroll
 release
 shot cs_grid_scroll
 press B
@@ -57,7 +55,29 @@ wait 30
 fps settle (ignore)
 down RIGHT
 wait 130
-expect-fps 26 creator value step
+expect-fps 28 creator value step
 release
 shot cs_value
 wait 10
+
+# Reopen on an empty island so the copy browser starts on the premade roster.
+scene TITLE
+wait 2
+push CREATOR -1
+wait 100
+press START
+wait 16
+press DOWN
+press DOWN
+press A
+wait 28
+shot copy_open
+fps settle (ignore)
+wait 120
+expect-fps 28 creator copy idle
+down DOWN
+wait 120
+expect-fps 28 creator copy rows
+release
+shot copy_rows
+press B

@@ -100,6 +100,7 @@ int roster_traits(int id);
 int roster_stage(int id);
 /* Premade record's name ("" for bad ids). */
 const char *roster_name(int id);
+int roster_species(int id);     /* without unpacking the rest of the record */
 /* Premade citizen id by name (case-insensitive), or -1. */
 int roster_find(const char *name);
 /* Roster id of a story NPC (NPC_*), or -1 for a bad index. */

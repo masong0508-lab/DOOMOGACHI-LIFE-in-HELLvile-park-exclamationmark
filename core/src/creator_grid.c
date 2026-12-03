@@ -16,6 +16,7 @@
  * The lock bit of every choice is worked out once when the grid opens (CR9: no unlock lookups
  * per cell per frame). State lives in CrState (the scene scratch). docs/CREATOR.md "The grid". */
 #include "creator_int.h"
+#include "doomo/lang.h"
 #include "doomo/plat_ext.h"             /* S3-3: plat_scene_scratch (the PS1 icon cache) */
 
 /* A filter chip is one byte: the kind in the top 3 bits, a shape or set index in the low 5, and
@@ -27,7 +28,7 @@ static int locked_at(int v) { return v >= 0 && v < CR_GRID_MAX && (cr.g_lock[v >
 
 void cr_grid_layout(int *cols, int *rows, int *cell, int *gx, int *gy)
 {
-    int c = crl.big ? 24 : 21, foot = crl.ly + crl.lh - (crl.big ? 27 : 15);
+    int c = crl.big ? 26 : 22, foot = crl.ly + crl.lh - 26;
     int y0 = crl.ly + (crl.big ? 32 : 29);
     int n = (crl.lw - 16) / c, r = (foot - y0) / c;
     if (n < 1) n = 1;
@@ -102,10 +103,14 @@ void cr_grid_rebuild(void)
         if (kind == GFK_OPEN && locked_at(v)) continue;
         if (kind == GFK_SHAPE && m->shape != arg) continue;
         if (kind == GFK_SET && m->set != arg) continue;
-        if (cr.g_find[0] && !part_matches(m, cr.g_find)) continue;
+        if (cr.g_find[0] && !part_matches(m, cr.g_find)) {
+            if (lang_get() == LANG_EN) continue;
+            if (!catalog_text_matches(lang_tr(part_meta_name(m)), cr.g_find) &&
+                !catalog_text_matches(lang_tr(doomo_part_sets[m->set].name), cr.g_find)) continue;
+        }
         if (v == keep) sel = cr.g_n;
         cr.g_idx[cr.g_n] = (uint8_t)v;
-        cr.g_meta[cr.g_n] = (uint16_t)(m - doomo_part_meta);
+        cr.browse_index.grid_meta[cr.g_n] = (uint16_t)(m - doomo_part_meta);
         cr.g_n++;
     }
     cr.g_sel = (int16_t)sel;
@@ -146,6 +151,7 @@ void cr_grid_open(const CrRow *row)
         if ((sets & (1u << k)) && strcmp(doomo_part_sets[k].key, "basics") != 0) add_chip(GFK_SET, k);
     cr.g_filter = 0;
     cr.g_find[0] = 0;
+    cr.g_n = 0;  /* The previous slot's choices must not override this row's worn part. */
     cr.g_sel = 0;
     cr.browse = cr_value_locked(row, cr.pick_orig) ? cr.pick_orig : -1;
     cr_grid_rebuild();
@@ -207,6 +213,7 @@ void cr_grid_update(void)
         cr.g_find[0] = 0;
         cr_grid_rebuild();
         sel = cr.g_sel;
+        old = -1;
         audio_sfx(SFX_BLIP);
     }
     cr.g_sel = (int16_t)sel;
@@ -235,20 +242,14 @@ void cr_grid_update(void)
 
 /* ====================================================================== */
 /* drawing                                                                  */
-/* CR9: will the footer scroll (a marquee on small screens)? */
+/* Only rebuild the held grid while one of its two caption lines is scrolling. */
 static int grid_footer_moves(const CrRow *row)
 {
-    char buf[96];
-    int v = cr_grid_choice(cr.g_sel);
+    int v = cr_grid_choice(cr.g_sel), locked = locked_at(v);
     const PartMeta *m = v >= 0 ? cr_choice_meta(row, v) : NULL;
     if (!m) return 0;
-    if (crl.big) return locked_at(v) && ui_text_width(cr_lock_hint(row, v)) > crl.lw - 16;
-    if (locked_at(v)) {
-        doomo_snprintf(buf, sizeof(buf), "%s: %s", part_meta_name(m), cr_lock_hint(row, v));
-        return ui_text_width(buf) > crl.lw - 24;
-    }
-    doomo_snprintf(buf, sizeof(buf), "%s - %s", part_meta_name(m), doomo_part_sets[m->set].name);
-    return ui_text_width(buf) > crl.lw - 16;
+    return ui_text_width(part_meta_name(m)) > crl.lw - 16 - (locked ? 10 : 0) ||
+           ui_text_width(locked ? cr_lock_hint(row, v) : doomo_part_sets[m->set].name) > crl.lw - 16;
 }
 
 /* the icon of a cell. S3-3 (PS1, where the icons are packed): the unpacked icon of each cell of the page stays in
@@ -287,14 +288,12 @@ void cr_grid_draw(void)
 {
     const UiStyle *st;
     const CrRow *row = cr_cur_row();
-    const PartSlotInfo *sl;
     int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh, t = (int)cr.phase_t;
-    int cols, rows, cell, gx, gy, i, total;
+    int cols, rows, cell, gx, gy, i;
     char buf[64], b2[48], b3[48];
     int panel, pre = 0;
     uint32_t grid_k = 0;
     if (!row) return;
-    sl = &doomo_part_slots[cr.g_slot];
     cr_grid_layout(&cols, &rows, &cell, &gx, &gy);
     /* CR9: once popped open the grid is a retained panel (GBA): put back while the cursor rests */
     panel = UI_PANELS && t >= 12;
@@ -323,28 +322,33 @@ void cr_grid_draw(void)
     }
     if (!ui_window_pop(x, y, w, h, WIN_CREAM, t)) { grid_end(panel, pre, grid_k); return; }
     st = ui_style(WIN_CREAM);
-    /* header: the row's name and where the cursor is */
-    cr_draw_tab_icon(x + 6, y + 4, cr.tab);
-    ui_text_shadow(x + 20, y + 5, cr_row_label(row), st->title_bg, st->outline);
-    total = cr_visible_count(row);
-    if (cr.g_n < total) doomo_snprintf(buf, sizeof(buf), "%d/%d of %d", cr.g_n ? cr.g_sel + 1 : 0, cr.g_n, total);
-    else doomo_snprintf(buf, sizeof(buf), "%d/%d", cr.g_n ? cr.g_sel + 1 : 0, cr.g_n);
-    ui_text(x + w - 8 - ui_text_width(buf), y + 5, buf, st->text_dim);
-    /* the filter chip: L < name > R, and the search */
+    /* Keep the row title and the result count in separate measured columns. */
+    doomo_snprintf(buf, sizeof(buf), "%d/%d", cr.g_n ? cr.g_sel + 1 : 0, cr.g_n);
     {
-        int cy = y + (crl.big ? 17 : 16), cw = crl.big ? 112 : 92;
+        int tw = ui_text_width(buf);
+        ui_text(x + 7, y + 5, cr_fit(cr_row_label(row), w - tw - 20, b2), st->text);
+        ui_text(x + w - 7 - tw, y + 5, buf, st->text);
+    }
+    {
+        int cy = y + (crl.big ? 17 : 16), end = x + w - 7;
+        int start = x + 7;
         const char *chip = cr_grid_chip(cr.g_filter, b2);
-        uint8_t on = cr.g_filter ? st->accent : st->fill_lo;
-        cr_pill(x + 6, cy, cw, 11, on, st->outline, ui_lighter(on));
-        ui_text(x + 9, cy + 2, "L", cr.g_filter ? PAL_WHITE : st->text_dim);
-        ui_text(x + 6 + cw - 9, cy + 2, "R", cr.g_filter ? PAL_WHITE : st->text_dim);
-        ui_text_center(x + 6 + cw / 2, cy + 2, cr_fit(chip, cw - 24, b3), cr.g_filter ? PAL_WHITE : st->text);
-        /* the search, if any (the button bar says START finds) */
+        const char *l = btn_name(BTN_L), *r = btn_name(BTN_R);
+        int lw = ui_text_width(l), rw = ui_text_width(r);
         if (cr.g_find[0]) {
-            doomo_snprintf(buf, sizeof(buf), "\"%s\"", cr.g_find);
-            ui_text(x + w - 8 - ui_text_width(cr_fit(buf, w - cw - 20, b3)), cy + 2, cr_fit(buf, w - cw - 20, b3),
-                    st->accent);
+            doomo_snprintf(buf, sizeof(buf), "/%s", cr.g_find);
+            {
+                const char *query = cr_fit(buf, (w - 14) / 2, b3);
+                int qw = ui_text_width(query);
+                ui_text(end - qw, cy + 1, query, st->text);
+                end -= qw + 5;
+            }
         }
+        plat_rect(start, cy - 1, end - start, 11, st->fill_lo);
+        ui_text(start + 2, cy + 1, l, st->text_dim);
+        ui_text(end - rw - 2, cy + 1, r, st->text_dim);
+        ui_text_center((start + lw + end - rw) / 2, cy + 1,
+                       cr_fit(chip, end - start - lw - rw - 10, b3), st->text);
     }
     /* the cells */
     for (i = 0; i < rows * cols; i++) {
@@ -356,16 +360,15 @@ void cr_grid_draw(void)
          * padlock; the footer says how to unlock it */
         if (sel) {
             int shake = cr.pick_err ? ((cr.pick_err & 2) ? 1 : -1) : 0;
-            ui_round_rect(cx - 1 + shake, cy - 1, cell + 1, cell + 1, 3, st->accent);
+            ui_round_rect(cx - 1 + shake, cy - 1, cell + 1, cell + 1, 2, st->text);
             ui_round_rect(cx + 1 + shake, cy + 1, cell - 3, cell - 3, 2, locked_at(v) ? PAL_RAMP(RAMP_VAPE, 6) : PAL_WHITE);
         } else if (locked_at(v)) {
             ui_round_rect(cx, cy, cell - 1, cell - 1, 2, PAL_RAMP(RAMP_VAPE, 4));
             ui_round_rect(cx + 1, cy + 1, cell - 3, cell - 3, 2, PAL_RAMP(RAMP_VAPE, 6));
         } else {
             ui_round_rect(cx, cy, cell - 1, cell - 1, 2, st->fill_lo);
-            ui_round_rect(cx + 1, cy + 1, cell - 3, cell - 3, 2, st->fill_hi);
         }
-        if (grid_icon(i, cr.g_meta[pos], &im)) {
+        if (grid_icon(i, cr.browse_index.grid_meta[pos], &im)) {
             int ix = cx + (cell - 1 - PART_ICON_W) / 2, iy = cy + (cell - 1 - PART_ICON_W) / 2;
             plat_image(ix, iy, &im, 1, 0, 0);
         } else {
@@ -383,33 +386,18 @@ void cr_grid_draw(void)
         ui_round_rect(bx, gy, 3, th, 1, st->fill_lo);
         ui_round_rect(bx, ty, 3, thumb, 1, st->accent);
     }
-    /* footer: name and set (or how to unlock it); a second line on big screens */
+    /* The name stays on its own line while a set name or unlock hint scrolls below. */
     {
-        int v = cr_grid_choice(cr.g_sel), fy = y + h - (crl.big ? 25 : 13);
+        int v = cr_grid_choice(cr.g_sel), fy = y + h - 24, locked = locked_at(v);
         const PartMeta *m = v >= 0 ? cr_choice_meta(row, v) : NULL;
-        plat_rect(x + 5, fy - 2, w - 10, 1, st->fill_lo);
-        if (!m) { grid_end(panel, pre, grid_k); return; }
-        if (locked_at(v)) {
-            doomo_snprintf(buf, sizeof(buf), "%s: %s", part_meta_name(m), cr_lock_hint(row, v));
-            cr_padlock(x + 8, fy + 1, PAL_PAINT(PAINT_CHERRY, 1), st->fill);
-            if (crl.big) {
-                ui_text(x + 16, fy, cr_fit(part_meta_name(m), w - 24, b2), PAL_PAINT(PAINT_CHERRY, 0));
-                /* the whole hint, never cut: it scrolls when it is longer than the line */
-                ui_text(x + 8, fy + 11, cr_marquee(cr_lock_hint(row, v), w - 16, b3), PAL_PAINT(PAINT_CHERRY, 0));
-            } else {
-                ui_text(x + 16, fy, cr_marquee(buf, w - 24, b2), PAL_PAINT(PAINT_CHERRY, 0));
-            }
-            grid_end(panel, pre, grid_k);
-            return;
-        }
-        if (crl.big) {
-            ui_text(x + 8, fy, cr_fit(part_meta_name(m), w - 16, b2), st->text);
-            ui_text(x + 8, fy + 11, cr_fit(doomo_part_sets[m->set].name, w - 16, b3), st->text_dim);
-        } else {
-            doomo_snprintf(buf, sizeof(buf), "%s - %s", part_meta_name(m), doomo_part_sets[m->set].name);
-            ui_text(x + 8, fy, cr_marquee(buf, w - 16, b2), st->text);
+        plat_rect(x + 5, fy - 3, w - 10, 1, st->outline);
+        if (m) {
+            const char *detail = locked ? cr_lock_hint(row, v) : doomo_part_sets[m->set].name;
+            int inset = locked ? 10 : 0;
+            if (locked) cr_padlock(x + 9, fy + 1, st->text, st->fill);
+            ui_text(x + 8 + inset, fy, cr_marquee(part_meta_name(m), w - 16 - inset, b2), st->text);
+            ui_text(x + 8, fy + 11, cr_marquee(detail, w - 16, b3), st->text);
         }
     }
     grid_end(panel, pre, grid_k);
-    (void)sl;
 }

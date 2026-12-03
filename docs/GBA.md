@@ -13,6 +13,25 @@ Drawn FPS counts presented frames. Logic TPS counts simulation ticks. Two
 VBlanks per draw on GBA give about 29.9 FPS. The numbers below come from the
 game ROM in headless mGBA.
 
+### December 3 Breaches with a stationary camera
+
+In Balanced, the six views below held the camera still for 200 simulation ticks with enemies active. Both Graveyard views reached 30 drawn FPS. All six passed 20 drawn FPS and 29 logic TPS in the shipping ROM. The comparison used revision `8e09e74c` and headless mGBA. [Controller script](../gba/harness/scripts/breach_stationary.txt)
+
+| Level | Camera | Drawn FPS before → after | Mean work per presented frame before → after |
+| --- | --- | ---: | ---: |
+| Sugar Rush Sewers | First | 19.4 → 25.2 | 45.9 → 35.6 ms |
+| Sugar Rush Sewers | Third | 19.2 → 22.5 | 46.2 → 39.7 ms |
+| Graveyard Shift | First | 21.7 → 30.0 | 39.2 → 23.4 ms |
+| Graveyard Shift | Third | 20.1 → 30.0 | 42.3 → 24.7 ms |
+| Hellvile Underbelly | First | 20.6 → 25.0 | 41.4 → 34.5 ms |
+| Hellvile Underbelly | Third | 19.8 → 24.9 | 42.3 → 34.7 ms |
+
+Large sightlines can now fit the renderer’s 4 KiB map snapshot by grouping adjacent identical cells within each row. Before reusing the world image, the renderer checks the live cells, door and lift heights, camera, sky, materials and palette. A dense map that exceeds the buffer gets a fresh world draw. Sprites, shadows and the HUD render each frame. In a separate fixed-input check, the control and updated renderer produced identical hashes on all 803 force-drawn frames. The check included movement, camera turns, firing and changes to a live wall, floor material and sector light.
+
+Continuous movement had smaller gains. The 24 Balanced walking routes averaged 25.4 drawn FPS, up from 25.1. Third-person Graveyard went from 20.6 to 20.8 and Sewers from 20.8 to 20.9. All 24 Smooth firing and turning routes also passed 20 drawn FPS. Four walking routes and five firing routes measured lower. The largest drops were 0.8 FPS in third-person Plush Factory while walking and 1.1 in first-person Cloud Nine while fighting. Both tours kept a 120×80 minimum world raster.
+
+Run `make -C gba test-breach-stationary test-3d-census test-3d-fighting` to repeat the three tours.
+
 ### December 2 Breach and arena playtest
 
 Balanced averaged **25.1 drawn FPS** across 24 moving routes in mGBA, up from 24.4 at revision `66b0c904`. The test drives the player through all 11 playable Breaches and the arena, in both cameras, for 130 logic ticks per measured route. All 24 passed the new 20 FPS gate and 19 reached 22 FPS. The lowest result was Graveyard in third person at 20.6. The minimum full-screen world raster stayed 120×80 with a native-resolution HUD. [Paired moving routes](benchmarks/gba-3d-fps-20-dec2.csv)

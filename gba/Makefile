@@ -608,8 +608,8 @@ profile-creator: harness
 # --- end CR0 ---
 
 # --- CR9: the creator's speed gates (harness/scripts/creator_scroll.txt: expect-fps floors for
-# idle, rows, the part grid resting and scrolling, a value held). Not part of `test` (like
-# test-speed). Output: build/creator_scroll.log ---
+# idle, rows, the part grid resting and scrolling, a held value and roster browsing). Also
+# complete an Empty Island and copy a resident using the controller keyboard.
 CREATOR_SCROLL_LOG ?= $(BUILD)/creator_scroll.log
 test-creator: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
@@ -620,6 +620,8 @@ test-creator: harness
 	grep -E "harness: fps creator|expected|HANG|FAIL" $(CREATOR_SCROLL_LOG); \
 	echo "test-creator: log $(CREATOR_SCROLL_LOG)"; \
 	exit $$rc
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/creator_cast_search.txt \
+	    --shots $(SHOTS)/creator --quiet
 # --- end CR9 ---
 # --- CR-BODY: every build slider moved across its whole range in the ROM (harness/scripts/creator_sliders.txt),
 # then tools/slider_shots_check.py compares the preview of the lowest and the highest step of each slider.
@@ -635,7 +637,7 @@ test-creator-sliders: harness
 	        --shots $(SHOTS)/creator_sliders$$v --quiet > $(CREATOR_SLIDERS_LOG:.log=$$v.log) 2>&1 || rc=1; \
 	    grep -E "expected|HANG|FAIL" $(CREATOR_SLIDERS_LOG:.log=$$v.log); \
 	    echo "creator_sliders$$v:"; \
-	    $(PYTHON) -I $(ROOT)/tools/slider_shots_check.py $(SHOTS)/creator_sliders$$v | tail -2 || rc=1; \
+	    $(PYTHON) -I $(ROOT)/tools/slider_shots_check.py $(SHOTS)/creator_sliders$$v || rc=1; \
 	done; \
 	echo "test-creator-sliders: logs $(BUILD)/creator_sliders*.log (x1, then CR-SLIDERX's x2 x3 x4)"; \
 	exit $$rc
@@ -891,6 +893,14 @@ test-breach-player: harness
 	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/player4 --worklog --require-3d-floor --quiet \
 	    > $(BUILD)/breach_player_four.log 2>&1 || { tail -n 40 $(BUILD)/breach_player_four.log; exit 1; }
 	@grep '^harness: fps player ' $(BUILD)/breach_player_four.log
+
+.PHONY: test-breach-stationary
+test-breach-stationary: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/breach_stationary.txt \
+	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/breach_stationary.log 2>&1 || { tail -n 20 $(BUILD)/breach_stationary.log; exit 1; }
+	@grep '^harness: fps stationary ' $(BUILD)/breach_stationary.log
 # --- end LV10 ---
 
 .PHONY: capture-endgame

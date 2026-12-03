@@ -7,17 +7,18 @@
  * 240x160 (GBA) and 320x240 (PS1).
  */
 #include "creator_int.h"
+#include "ui_internal.h"
+#include "doomo/lang.h"
 #include "doomo/look_pool.h"
 #include "doomo/options_store.h"
 #include "doomo/plat_ext.h"             /* G2-CR: plat_strip (the button bar's rows on the held frame); S3-3: plat_ui_loops */
 
 CrLayout crl;
 
-/* the close-up crop of the bust on small screens (shown at 2x) */
-#define CR_CROP_X 5
-#define CR_CROP_Y 0
-#define CR_CROP_W 38
-#define CR_CROP_H 44
+/* The 82x96 bust leaves a two-pixel margin in the handheld pane. Sampling at
+ * 41x48 keeps the chin, fine mouth strokes and tall hats in the same frame. */
+#define HANDHELD_BUST_W 41
+#define HANDHELD_BUST_H 48
 
 /* ====================================================================== */
 /* layout                                                                   */
@@ -29,7 +30,6 @@ void cr_layout(void)
     crl.sh = sh;
     crl.big = sw >= 300 && sh >= 200;
     crl.tcell = crl.big ? 29 : 21;
-    crl.ty = crl.big ? 4 : 2;
     crl.tx = (sw - (CR_TAB_COUNT * crl.tcell + 30)) / 2 + 15;
     crl.px = crl.big ? 4 : 3;
     crl.py = crl.big ? 30 : 22;
@@ -51,27 +51,25 @@ void cr_layout(void)
 /* ====================================================================== */
 /* colours                                                                  */
 typedef struct Stage {
-    uint8_t wall[3], wall_dot, floor, floor_d, rug, rug_d, rug_l, shadow, mote;
+    uint8_t wall, floor, edge, platform, shadow;
     int style;
 } Stage;
 
 static void stage_colors(Stage *s)
 {
     if (cr_is_hellish()) {
-        s->wall[0] = PAL_RAMP(RAMP_VAPE, 4); s->wall[1] = PAL_RAMP(RAMP_VAPE, 3);
-        s->wall[2] = PAL_RAMP(RAMP_VAPE, 2); s->wall_dot = PAL_RAMP(RAMP_VAPE, 5);
-        s->floor = PAL_RAMP(RAMP_STONE, 2); s->floor_d = PAL_RAMP(RAMP_STONE, 1);
-        s->rug = PAL_RAMP(RAMP_PASTEL_PINK, 2); s->rug_d = PAL_RAMP(RAMP_PASTEL_PINK, 1);
-        s->rug_l = PAL_RAMP(RAMP_PASTEL_PINK, 3); s->shadow = PAL_RAMP(RAMP_STONE, 0);
-        s->mote = PAL_RAMP(RAMP_LAVA, 6);
+        s->wall = PAL_RAMP(RAMP_VAPE, 2);
+        s->floor = PAL_RAMP(RAMP_STONE, 2);
+        s->edge = PAL_RAMP(RAMP_VAPE, 4);
+        s->platform = PAL_RAMP(RAMP_VAPE, 3);
+        s->shadow = PAL_RAMP(RAMP_STONE, 0);
         s->style = WIN_DARK;
     } else {
-        s->wall[0] = PAL_RAMP(RAMP_PASTEL_PINK, 7); s->wall[1] = PAL_RAMP(RAMP_PASTEL_PINK, 6);
-        s->wall[2] = PAL_RAMP(RAMP_PASTEL_PINK, 5); s->wall_dot = PAL_WHITE;
-        s->floor = PAL_RAMP(RAMP_MINT, 5); s->floor_d = PAL_RAMP(RAMP_MINT, 4);
-        s->rug = PAL_RAMP(RAMP_CANDY, 6); s->rug_d = PAL_RAMP(RAMP_CANDY, 4);
-        s->rug_l = PAL_RAMP(RAMP_CANDY, 7); s->shadow = PAL_RAMP(RAMP_MINT, 3);
-        s->mote = PAL_PAINT(PAINT_BUBBLEGUM, 2);
+        s->wall = PAL_RAMP(RAMP_PEACH, 7);
+        s->floor = PAL_RAMP(RAMP_MINT, 6);
+        s->edge = PAL_RAMP(RAMP_MINT, 4);
+        s->platform = PAL_RAMP(RAMP_MINT, 7);
+        s->shadow = PAL_RAMP(RAMP_MINT, 3);
         s->style = WIN_CUTE;
     }
 }
@@ -83,34 +81,35 @@ static int list_style(void) { return cr_is_hellish() ? WIN_DARK : WIN_CUTE; }
 /* s, cut with ".." to fit maxw pixels (buf >= 48). */
 const char *cr_fit(const char *s, int maxw, char *buf)
 {
-    int n, i;
-    if (ui_text_width(s) <= maxw) return s;
-    n = (int)strlen(s);
-    if (n > 45) n = 45;                 /* + ".." + NUL: at most buf[47] */
-    for (i = n; i > 0; i--) {
-        memcpy(buf, s, (size_t)i);
-        buf[i] = '.';
-        buf[i + 1] = '.';
-        buf[i + 2] = 0;
-        if (ui_text_width(buf) <= maxw) return buf;
+    int n, used = 0;
+    s = lang_tr(s);
+    if (ui_width_raw(s) <= maxw) return s;
+    if (maxw < FONT_ADVANCE * 2 - 1) { buf[0] = 0; return buf; }
+    for (n = 0; s[n] && n < 45; n++) {
+        int adv = (uint8_t)s[n] == ICON_BTN_A || (uint8_t)s[n] == ICON_BTN_B ? 8 : FONT_ADVANCE;
+        if (used + adv + 2 * FONT_ADVANCE - 1 > maxw) break;
+        used += adv;
     }
-    buf[0] = 0;
+    memcpy(buf, s, (size_t)n);
+    memcpy(buf + n, "..", 3);
     return buf;
 }
 
-/* rounded pill: outline, fill and a glossy top line (like the UI kit's) */
-/* s scrolled sideways (a marquee) so that it fits maxw pixels. */
+/* Scroll long catalog values in the active language. Each font-page glyph is one byte. */
 const char *cr_marquee(const char *s, int maxw, char *buf)
 {
-    int n = (int)strlen(s), k = maxw / FONT_ADVANCE, span, off, i;
-    if (ui_text_width(s) <= maxw || k < 3) return cr_fit(s, maxw, buf);
-    if (k > 46) k = 46;
+    int n, k, span, off;
+    s = lang_tr(s);
+    if (ui_width_raw(s) <= maxw) return s;
+    k = DOOMO_MIN((maxw + 1) / FONT_ADVANCE, 46);
+    if (k < 3) return cr_fit(s, maxw, buf);
+    n = (int)strlen(s);
+    k = DOOMO_MIN(k, n);
     span = n - k;
-    off = (int)(cr.t / 7) % (span + 12);       /* scroll, then rest a moment */
-    off = off < 6 ? 0 : off - 6;
-    if (off > span) off = span;
-    for (i = 0; i < k; i++) buf[i] = s[off + i];
+    off = DOOMO_CLAMP((int)(cr.t / 7 % (unsigned)(span + 12)) - 6, 0, span);
+    memcpy(buf, s + off, (size_t)k);
     buf[k] = 0;
+    while (k && ui_width_raw(buf) > maxw) buf[--k] = 0;
     return buf;
 }
 
@@ -127,7 +126,6 @@ void cr_pill(int x, int y, int w, int h, uint8_t fill, uint8_t outline, uint8_t 
 }
 
 /* ui_cursor() at rest (no bob): the creator's list is a retained panel (CR9) */
-void ui_cursor_glyph(int x, int y, int kind, uint8_t fill);
 static void still_cursor(int x, int y)
 {
     static const uint8_t cols[6] = {
@@ -191,8 +189,6 @@ static void draw_icon(int x, int y, int tab, int scale, int dim)
         }
     }
 }
-
-void cr_draw_tab_icon(int x, int y, int tab) { draw_icon(x, y, tab, 1, 0); }
 
 /* The dimmed icons of the unselected tabs are blitted from small cached
  * images (one plat_image each instead of ~45 rects). */
@@ -337,7 +333,7 @@ void cr_region_pre_end(int r, int id, int x, int y, int w, int h, uint32_t key, 
 static int cr_still(void)
 {
     if (!CR_HOLD) return 0;
-    if (cr.phase != CRP_MAIN && cr.phase != CRP_GRID && cr.phase != CRP_COLOR) return 0;
+    if (cr.phase != CRP_MAIN && cr.phase != CRP_GRID && cr.phase != CRP_COLOR && cr.phase != CRP_COPY) return 0;
     if (cr.phase_t < 12 || cr.tab_t < 6) return 0;
     if (cr.phase == CRP_MAIN && (cr.tab == CR_TAB_PERSONA || cr.tab == CR_TAB_HOME)) return 0;
     return 1;
@@ -349,100 +345,41 @@ static int cr_backdrop_sig(void) { return 1 + (cr_is_hellish() ? 1 : 0) + (crl.b
 /* ====================================================================== */
 /* tab strip                                                                */
 /* CR9: the strip's parts that stay put: the L / R bumpers (side 0 / 1) and the dimmed tabs */
-static void tab_bumper(int side, const UiStyle *st)
-{
-    int lx = crl.tx - 15, rx = crl.tx + CR_TAB_COUNT * crl.tcell + 2, x = side ? rx : lx;
-    cr_pill(x, crl.ty + 3, 12, 11, st->fill_lo, st->outline, st->fill_hi);
-    ui_text(x + 3, crl.ty + 5, side ? "R" : "L", st->text);
-}
-
-static void tab_pill(int i, const UiStyle *st)
-{
-    int ch = crl.big ? 21 : 17, x = crl.tx + i * crl.tcell, w = crl.tcell - 2;
-    cr_pill(x, crl.ty + 2, w, ch - 2, st->fill_lo, st->outline, st->fill_hi);
-    plat_image(x + (w - CR_ICON_W) / 2, crl.ty + 2 + (ch - 2 - CR_ICON_W) / 2, dim_icon(i), 1, 0, 0);
-}
-
-/* CR9: the tab shelf: a bar across the top of the screen behind the tabs (one rect, so the tab
- * strip is a cheap retained panel on the GBA: the pills lie on it) */
-static void tab_shelf(int x0, int x1, int pb, const UiStyle *st)
-{
-    plat_rect(x0, 0, x1 - x0, pb - 2, st->fill_hi);
-    plat_rect(x0, pb - 2, x1 - x0, 1, st->fill_lo);
-    plat_rect(x0, pb - 1, x1 - x0, 1, st->outline);
-}
-
 static void draw_tabs(void)
 {
     const UiStyle *st = ui_style(list_style());
-    int i, t = (int)cr.t;
-    int ch = crl.big ? 21 : 17;
-    int lx = crl.tx - 15, rx = crl.tx + CR_TAB_COUNT * crl.tcell + 2;
-    /* CR9: the strip is a retained panel (GBA): the shelf, bumpers and dimmed tabs are put back
-     * from the last frame; the selected tab bounces and sparkles in its hole, which also holds its
-     * two neighbours (the sparkle reaches over them), redrawn every frame */
-    int pb = crl.py;                                     /* the preview pane (drawn next) starts below */
-    int hx0 = crl.tx + (cr.tab - 1) * crl.tcell, hx1 = crl.tx + (cr.tab + 2) * crl.tcell;
-    int panel = UI_PANELS && cr.phase != CRP_HERO;
-    /* CR_CALM (GBA): the selected tab stands still too once it has popped up, so the whole strip
-     * is kept (no hole) */
-    int still = CR_CALM && cr.tab_t >= 6, key, pre = 0;
-    hx0 = DOOMO_MAX(hx0, lx);
-    hx1 = DOOMO_MIN(hx1, rx + 12);
-    key = 0;
-    if (panel) {                                        /* (no keys where there are no panels: the PS1) */
-        key = ui_key_int(ui_key_int(ui_key_int(ui_panel_key(), list_style()), cr.tab), crl.big | still << 1);
-        if (still) key = ui_key_int(key, (int)cr.tab_t < 6 ? (int)cr.tab_t : 6);
-    }
+    int i, h = crl.py, panel = UI_PANELS && cr.phase != CRP_HERO;
+    int pre = 0;
+    uint32_t key = 0;
     if (panel) {
-        pre = cr_region_pre(CRR_TABS, (uint32_t)key);   /* S3-3: a new strip is drawn before the panel */
-        if (pre) {
-            panel = 3;
-        } else {
-            panel = cr_region(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, pb, (uint32_t)key);
-            if (panel == 2) return;                     /* G2-CR: on both held pages already */
-            panel = panel ? 3 : 1;                      /* (3: to be drawn) */
+        key = ui_key_int(ui_panel_key(), list_style() | cr.tab << 4 | crl.big << 8 | input_pad() << 9);
+        pre = cr_region_pre(CRR_TABS, key);
+        if (!pre) {
+            switch (cr_region(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, h, key)) {
+            case 2: return;
+            case 0: plat_panel_end(); return;
+            default: break;
+            }
+            plat_panel_solid();
         }
     }
-    if (!panel || panel == 3) {
-        if (panel && !pre && CR_CALM) plat_panel_solid();   /* CR9: a still backdrop */
-        tab_shelf(0, crl.sw, pb, st);
-        tab_bumper(0, st);
-        tab_bumper(1, st);
-        for (i = 0; i < CR_TAB_COUNT; i++)
-            if (i != cr.tab) tab_pill(i, st);
-        if (panel && !pre && !still) plat_panel_hole(hx0, 0, hx1 - hx0, pb);
-        if (still) goto selected;
+    plat_rect(0, 0, crl.sw, h - 1, st->fill_hi);
+    plat_rect(0, h - 1, crl.sw, 1, st->outline);
+    for (i = 0; i < CR_TAB_COUNT; i++) {
+        int x = crl.tx + i * crl.tcell;
+        int ix = x + (crl.tcell - CR_ICON_W) / 2, iy = (h - CR_ICON_W) / 2;
+        if (i == cr.tab) {
+            ui_round_rect(x, 2, crl.tcell - 1, h - 4, 3, st->outline);
+            ui_round_rect(x + 1, 3, crl.tcell - 3, h - 7, 2, st->fill);
+            draw_icon(ix, iy, i, 1, 0);
+        } else {
+            plat_image(ix, iy, dim_icon(i), 1, 0, 0);
+        }
     }
-    if (panel) {
-        if (pre) cr_region_pre_end(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, pb, (uint32_t)key, CR_CALM, hx0, hx1 - hx0);
-        else plat_panel_end();
-        if (still) return;
-        /* the hole: whatever of the strip lies in it */
-        tab_shelf(hx0, hx1, pb, st);
-        if (hx0 < lx + 12) tab_bumper(0, st);
-        if (hx1 > rx) tab_bumper(1, st);
-        for (i = cr.tab - 1; i <= cr.tab + 1; i += 2)
-            if (i >= 0 && i < CR_TAB_COUNT) tab_pill(i, st);
-    }
-selected:
-    /* the selected tab: raised, bigger, bouncing, with a pop when it changes */
-    {
-        int x = crl.tx + cr.tab * crl.tcell - 1, w = crl.tcell, b = still ? 0 : ui_wave(t, 20, 1) > 0;
-        int pop = cr.tab_t < 6 ? (6 - (int)cr.tab_t) / 2 : 0;
-        int y = crl.ty - b - pop;
-        uint8_t acc = PAL_PAINT(cr_tabs[cr.tab].paint, 1);
-        ui_round_rect(x + 1, y + 3, w, DOOMO_MIN(ch + 1, pb - 2 - y - 3), 4, PAL_RAMP(RAMP_STONE, 2));
-        ui_round_rect(x, y, w, ch + 1, 4, ui_darker(ui_darker(acc)));
-        ui_round_rect(x + 1, y + 1, w - 2, ch - 1, 3, PAL_WHITE);
-        ui_round_rect(x + 2, y + 2, w - 4, ch - 3, 2, ui_lighter(ui_lighter(acc)));
-        draw_icon(x + (w - CR_ICON_W) / 2, y + (ch + 1 - CR_ICON_W) / 2, cr.tab, 1, 0);
-        if (!still) ui_sparkle(x + w - 2, y + 1, (t / 3) & 15, PAL_UI_GOLD);
-    }
-    if (panel && still) {
-        if (pre) cr_region_pre_end(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, pb, (uint32_t)key, CR_CALM, 0, 0);
-        else plat_panel_end();
-    }
+    ui_text_center(crl.tx - 9, (h - 8) / 2, btn_name(BTN_L), st->text);
+    ui_text_center(crl.tx + CR_TAB_COUNT * crl.tcell + 9, (h - 8) / 2, btn_name(BTN_R), st->text);
+    if (pre) cr_region_pre_end(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, h, key, 1, 0, 0);
+    else if (panel) plat_panel_end();
 }
 
 /* ====================================================================== */
@@ -533,13 +470,19 @@ static const DoomoImage *bust_image(const CrView *v, int status, int expr)
         cr.img.w = l->w;
         cr.img.h = l->h;
         if (!crl.big) {
-            /* small screens: crop the head in place and show it at 2x */
+            /* Sample in place from top left: every source byte is at or after
+             * its destination. Keeping the whole sprite includes tall hats,
+             * whiskers and the chin across every head shape. */
             int r, c;
-            for (r = 0; r < CR_CROP_H; r++)
-                for (c = 0; c < CR_CROP_W; c++)
-                    cr.pix[r * CR_CROP_W + c] = cr.pix[(r + CR_CROP_Y) * PORTRAIT_W + c + CR_CROP_X];
-            cr.img.w = CR_CROP_W;
-            cr.img.h = CR_CROP_H;
+            for (r = 0; r < HANDHELD_BUST_H; r++) {
+                int sy = (r * PORTRAIT_H + HANDHELD_BUST_H / 2) / HANDHELD_BUST_H;
+                const uint8_t *src = cr.pix + sy * PORTRAIT_W;
+                uint8_t *dst = cr.pix + r * HANDHELD_BUST_W;
+                for (c = 0; c < HANDHELD_BUST_W; c++)
+                    dst[c] = src[(c * PORTRAIT_W + HANDHELD_BUST_W / 2) / HANDHELD_BUST_W];
+            }
+            cr.img.w = HANDHELD_BUST_W;
+            cr.img.h = HANDHELD_BUST_H;
         }
         cr.img.pix = cr.pix;
         cr.img.uid = doomo_image_new_uid();
@@ -702,54 +645,19 @@ static void draw_sparks(int fx, int fy, int clip_x, int clip_y, int clip_w, int 
     }
 }
 
-/* soft room: wallpaper bands with polka hearts, a floor and a round rug */
-static void draw_room(int x, int y, int w, int h, int floor_y, const Stage *sg, uint32_t t)
-{
-    int i, b1 = y + (floor_y - y) / 3, b2 = y + (floor_y - y) * 2 / 3;
-    plat_rect(x, y, w, b1 - y, sg->wall[0]);
-    plat_rect(x, b1, w, b2 - b1, sg->wall[1]);
-    plat_rect(x, b2, w, floor_y - b2, sg->wall[2]);
-    plat_checker(x, b1, w, 1, sg->wall[0]);
-    plat_checker(x, b2, w, 1, sg->wall[1]);
-    /* drifting polka hearts on the wallpaper */
-    for (i = 0; i < 6; i++) {
-        int hx = x + 6 + ((i * 37 + (int)(t / 4)) % DOOMO_MAX(w - 12, 1));
-        int hy = y + 8 + ((i * 53) % DOOMO_MAX(floor_y - y - 20, 1));
-        if (cr_is_hellish()) ui_star(hx, hy, 2, sg->wall_dot);
-        else ui_heart_flat(hx, hy, 2, sg->wall_dot);
-    }
-    /* skirting board + floor */
-    plat_rect(x, floor_y - 2, w, 2, sg->floor_d);
-    plat_rect(x, floor_y, w, y + h - floor_y, sg->floor);
-    plat_checker(x, floor_y, w, 1, sg->floor_d);
-}
-
-/* rising motes behind the figure */
-static void draw_motes(int x, int y, int w, int h, const Stage *sg)
-{
-    int i;
-    for (i = 0; i < 5; i++) {
-        int period = 90 + i * 17;
-        int ph = (int)((cr.t + (uint32_t)i * 41u) % (uint32_t)period);
-        int mx = x + 8 + (i * 29) % DOOMO_MAX(w - 16, 1) + ui_wave((int)cr.t + i * 20, 40, 2);
-        int my = y + h - 12 - ph * (h - 20) / period;
-        if (my < y + 4) continue;
-        if (cr_is_hellish()) plat_rect(mx, my, 1 + (i & 1), 1 + (i & 1), sg->mote);
-        else ui_sparkle(mx, my, (ph / 3) & 15, sg->mote);
-    }
-}
-
-static void name_plate(int cx, int y, int w)
+static void name_plate(int cx, int y, int w, int locked, const char *name)
 {
     const UiStyle *st = ui_style(list_style());
     char buf[48];
-    const char *name = cr.draft.name[0] ? cr.draft.name : "Name me!";
-    int x = cx - w / 2;
-    cr_pill(x, y, w, 13, st->title_bg, st->outline, ui_lighter(st->title_bg));
-    if (cr.mode == CR_PLAYER) ui_star(x + 7, y + 6, 3, PAL_UI_GOLD);
-    else if (cr_is_hellish()) plat_text(x + 4, y + 3, STR_ICON_PENTA, PAL_PAINT(PAINT_CHERRY, 1));
-    else ui_heart(x + 7, y + 6, 3, PAL_PAINT(PAINT_ROSE, 1));
-    ui_text_shadow(x + 13, y + 3, cr_fit(name, w - 18, buf), st->title, st->outline);
+    const char *display = cr_fit(locked ? "Locked" : name, w - 16, buf);
+    int tw = ui_text_width(display), x = cx - (tw + (locked ? 10 : 0)) / 2;
+    plat_rect(cx - w / 2, y - 2, w, 1, st->outline);
+    plat_rect(cx - w / 2, y - 1, w, 12, st->fill_hi);
+    if (locked) {
+        cr_padlock(x + 1, y + 1, st->text, st->fill_hi);
+        x += 10;
+    }
+    ui_text(x, y + 1, display, st->text);
 }
 
 static void speech_bubble(int x, int y, int w)
@@ -769,34 +677,6 @@ static void speech_bubble(int x, int y, int w)
     ui_text_wrap_n(x + 4, y + 3, w - 8, cr.talk, st->text, cr.talk_pos);
     if (cr.talk_pos < cr.talk_len) plat_text(x + w - 9, y + h - 9, STR_ICON_NOTE,
                                              PAL_PAINT(PAINT_ROSE, 1));
-}
-
-/* the unlock hint the bubble shows */
-static const char *bubble_hint(void)
-{
-    const char *hint = "";
-    const CrRow *row = cr_cur_row();
-    if (cr.phase == CRP_PICK || cr.phase == CRP_COLOR) hint = cr_lock_hint(row, cr.pick_sel);
-    else if (cr.browse >= 0) hint = cr_lock_hint(row, cr.browse);
-    return hint[0] ? hint : "Locked!";
-}
-
-/* the "Locked!" bubble on the preview: at the top (top = 1) or ending at y (top = 0); at most 3 lines
- * of hint (4 on big screens): the footer always has the whole hint */
-static void lock_bubble(int x, int y, int w, int top)
-{
-    const char *hint = bubble_hint();
-    int lines, h, maxl = crl.big ? 4 : 3, chars;
-    lines = ui_text_wrap(0, 0, w - 8, hint, 0, 0);
-    chars = lines > maxl ? ui_wrap_skip(hint, w - 8, maxl) : (int)strlen(hint);
-    if (lines > maxl) lines = maxl;
-    h = lines * FONT_LINE + 15;
-    if (!top) y -= h;
-    ui_round_rect(x, y, w, h, 3, PAL_RAMP(RAMP_VAPE, 1));
-    ui_round_rect(x + 1, y + 1, w - 2, h - 2, 2, PAL_RAMP(RAMP_VAPE, 6));
-    cr_padlock(x + 6, y + 3, PAL_RAMP(RAMP_VAPE, 1), PAL_RAMP(RAMP_VAPE, 6));
-    ui_text(x + 14, y + 3, "Locked!", PAL_RAMP(RAMP_VAPE, 0));
-    ui_text_wrap_n(x + 4, y + 12, w - 8, hint, PAL_RAMP(RAMP_VAPE, 1), chars);
 }
 
 /* CR9: is a sparkle still flying? (the pane is redrawn every tick while one is) */
@@ -819,6 +699,8 @@ static void draw_pane(void)
     int hop = cr.hop ? -ui_wave((int)(9 - cr.hop) * 2, 36, crl.big ? 5 : 3) : 0;
     const CrView *v = pane_view(status, expr);
     int cam = v->cam, locked = v->locked, turn = cr.phase == CRP_TURN, flip = 0, panel, pre = 0;
+    int use_name = cr.draft.name[0] && cr.phase != CRP_COPY;
+    const char *label = use_name ? cr.draft.name : doomo_species_names[v->look.species % SPECIES_COUNT];
     uint32_t pane_k = 0;
     const DoomoImage *im;
     stage_colors(&sg);
@@ -837,8 +719,7 @@ static void draw_pane(void)
         k = ui_key_int(k, cam | locked << 3 | crl.big << 4 | sg.style << 5 | cr.spooky << 12 | cr.mode << 13 |
                               cr_is_hellish() << 16 | (int)cr.hop << 17);
         k = ui_key_int(k, ui_window_glint(x, y, w, h));
-        k = ui_key_str(k, cr.draft.name);
-        if (locked) k = ui_key_str(k, bubble_hint());
+        k = use_name ? ui_key_str(k, label) : ui_key_int(k, v->look.species);
         if (cr.talk) k = ui_key_int(ui_key_str(k, cr.talk), cr.talk_pos);
         pane_k = k;
         pre = cr_region_pre(CRR_PANE, k);               /* S3-3: a new picture is drawn before the panel */
@@ -860,15 +741,15 @@ static void draw_pane(void)
 #if !defined(DOOMO_PLATFORM_PS1)
     plat_ui_loops();                            /* S3-3 (S2-5): the platform's scaled-image loop for the figure below */
 #endif
-    ui_window(x, y, w, h, sg.style);
-    ui_round_rect(ix - 1, iy - 1, iw + 2, ih + 2, 3, st->outline);
-    ui_round_rect(ix, iy, iw, ih, 2, sg.wall[0]);
-    draw_room(ix + 1, iy + 1, iw - 2, ih - 2, floor_y, &sg, CR_CALM ? 0u : cr.t);
-    if (!CR_CALM) draw_motes(ix, iy, iw, floor_y - iy, &sg);
-    /* rug */
-    ui_fill_ellipse(cx, feet + 1, iw / 2 - 4, crl.big ? 9 : 6, sg.rug_d);
-    ui_fill_ellipse(cx, feet, iw / 2 - 5, crl.big ? 8 : 5, sg.rug);
-    ui_fill_ellipse(cx - 2, feet - 1, iw / 3, crl.big ? 4 : 2, sg.rug_l);
+    ui_window_shadow(x, y, w, h);
+    ui_round_rect(x, y, w, h, 3, st->outline);
+    ui_round_rect(x + 1, y + 1, w - 2, h - 2, 2, sg.wall);
+    if (cam != CAM_BUST || turn) {
+        plat_rect(x + 1, floor_y, w - 2, iy + ih - floor_y, sg.floor);
+        plat_rect(x + 1, floor_y, w - 2, 1, sg.edge);
+        ui_fill_ellipse(cx, feet + 1, iw / 2 - 3, crl.big ? 7 : 5, sg.edge);
+        ui_fill_ellipse(cx, feet - 1, iw / 2 - 4, crl.big ? 7 : 5, sg.platform);
+    }
 
     if (turn || cam == CAM_BACK) {
         int sc = crl.ftr_scale;
@@ -885,11 +766,7 @@ static void draw_pane(void)
     } else if (cam == CAM_BUST) {
         if (im) {
             int sc = crl.big ? crl.por_scale : 2, bw = im->w * sc, bh = im->h * sc;
-            int by = crl.big ? floor_y - bh + 18 + hop / 2 : iy + 6 + hop / 2;
-            int rr = crl.big ? bw / 2 : bw / 2 - 1;
-            ui_fill_circle(cx, by + bh / 2, rr + 2, sg.wall[0]);
-            ui_fill_circle(cx, by + bh / 2, rr, PAL_WHITE);
-            ui_fill_circle(cx, by + bh / 2, rr - 2, sg.wall[0]);
+            int by = iy + (ih - 15 - bh) / 2 + hop / 2;
             plat_image(cx - bw / 2, by, im, sc, 0, 0);
         }
     } else if (cam == CAM_LEGS) {
@@ -909,16 +786,9 @@ static void draw_pane(void)
         }
     }
     draw_sparks(cx, feet, ix, iy, iw, ih);
-    /* bubbles & plates */
-    if (locked) {
-        /* CR6: on the legs camera the bubble sits at the top, clear of the shoes it is about; else
-         * at the bottom, inside the pane */
-        if (cam == CAM_LEGS) lock_bubble(ix + 2, iy + 2, iw - 4, 1);
-        else lock_bubble(ix + 2, iy + ih - 4, iw - 4, 0);
-    } else {
-        name_plate(cx, iy + ih - 15, iw - 8);
-        if (cr.talk) speech_bubble(ix + 3, iy + 3, iw - 6);
-    }
+    /* The list and grid footers explain a lock. Keep the part itself visible. */
+    name_plate(cx, iy + ih - 10, w - 4, locked, label);
+    if (cr.talk && !locked) speech_bubble(ix + 3, iy + 3, iw - 6);
     if (cr.spooky && !locked)
         ui_text_outline(ix + 4, iy + 3 + (cr.talk ? 30 : 0), "POSSESSED!", PAL_PAINT(PAINT_CHERRY, 1),
                         PAL_RAMP(RAMP_BLOOD, 0));
@@ -937,22 +807,24 @@ static void draw_value(const CrRow *row, int vx_right, int y, int maxw, int sel)
     const UiStyle *st = ui_style(list_style());
     char buf[48], buf2[48];
     int idx, locked = 0, n;
-    uint8_t vc = sel ? st->accent : st->text;
+    uint8_t vc = st->text;
     if (sel && cr.browse >= 0 && (row->kind != RK_ACTION)) { idx = cr.browse; locked = 1; }
     else if (sel && cr.browse >= 0) { idx = cr.browse; locked = cr_value_locked(row, idx); }
     else idx = cr_row_value(&cr.draft, row);
     n = cr_row_count(row);
     switch (row->kind) {
     case RK_SLIDER: {
-        int sw = DOOMO_CLAMP(maxw - 12, 18, crl.big ? 64 : 40);
         /* CR-BODY: the value is the distance from the default ("+3", "-2", "0"); the bar has a notch at the default */
         const CrSlider *sl = cr_slider_of(row);
         int def = sl ? sl->def : 0;
         int dist = idx - def;
         if (RES_F_IS_LOOK(row->field)) dist *= opt2_get(OPT_SLIDER_RANGE) + 1;   /* CR-SLIDERX: the build sliders' effect under the cheat ("+9" at x3); voice and personality are not scaled */
         doomo_snprintf(buf, sizeof(buf), "%s%d", dist > 0 ? "+" : "", dist);
-        mini_slider(vx_right - sw - 14, y, sw, idx, n - 1, sel, def);
-        ui_text(vx_right - 12, y, buf, vc);
+        {
+            int tw = ui_text_width(buf), sw = DOOMO_MIN(maxw - tw - 4, crl.big ? 58 : 34);
+            if (sw >= 8) mini_slider(vx_right - tw - 4 - sw, y, sw, idx, n - 1, sel, def);
+            ui_text(vx_right - tw, y, buf, vc);
+        }
         return; }
     case RK_FLAG:
         toggle_switch(vx_right - 17, y, idx, sel);
@@ -1000,7 +872,7 @@ static void draw_footer(const CrRow *row, int x, int y, int w)
             ui_text(x + 9, y, cr_fit(m ? part_meta_name(m) : "Locked!", w - 10, b2), PAL_PAINT(PAINT_CHERRY, 0));
             ui_text(x, y + 11, cr_marquee(cr_lock_hint(row, idx), w, b3), PAL_PAINT(PAINT_CHERRY, 0));
         } else {
-            doomo_snprintf(buf, sizeof(buf), "%s%s%s", m ? part_meta_name(m) : "", m ? ": " : "", cr_lock_hint(row, idx));
+            doomo_snprintf(buf, sizeof(buf), "%s%s%s", m ? lang_tr(part_meta_name(m)) : "", m ? ": " : "", lang_tr(cr_lock_hint(row, idx)));
             ui_text(x + 9, y, cr_marquee(buf, w - 10, b2), PAL_PAINT(PAINT_CHERRY, 0));
         }
         return;
@@ -1008,28 +880,20 @@ static void draw_footer(const CrRow *row, int x, int y, int w)
     switch (row->kind) {
     case RK_SLIDER:
         doomo_snprintf(buf, sizeof(buf), "%s " STR_ICON_ARROW_L STR_ICON_ARROW_R " %s",
-                       row->names ? row->names[0] : "", row->names ? row->names[1] : "");
+                       row->names ? lang_tr(row->names[0]) : "", row->names ? lang_tr(row->names[1]) : "");
         s = buf;
         break;
     case RK_ENUM: case RK_DEEP: {
         const PartMeta *m = cr_choice_meta(row, idx);
-        c = st->text;
-        if (m) {                              /* CR6: a part names its themed set too */
-            doomo_snprintf(buf, sizeof(buf), "%s %d/%d - %s", cr_choice_name(row, idx, b3),
-                           cr_visible_pos(row, idx) + 1, cr_visible_count(row), doomo_part_sets[m->set].name);
-            /* CR9: on small screens the set only when it fits (a still footer); the grid names it */
-            if (!crl.big && ui_text_width(buf) > w)
-                doomo_snprintf(buf, sizeof(buf), "%s %d/%d", cr_choice_name(row, idx, b3),
-                               cr_visible_pos(row, idx) + 1, cr_visible_count(row));
-            ui_text(x, y, crl.big ? cr_marquee(buf, w, b2) : cr_fit(buf, w, b2), c);
-            return;
-        }
-        doomo_snprintf(buf, sizeof(buf), "%s  %d/%d", cr_choice_name(row, idx, b3), idx + 1,
-                       cr_row_count(row));
-        s = buf;
-        break; }
+        const char *detail = m ? doomo_part_sets[m->set].name : cr_choice_name(row, idx, b3);
+        int tw;
+        doomo_snprintf(buf, sizeof(buf), "%d/%d", cr_visible_pos(row, idx) + 1, cr_visible_count(row));
+        tw = ui_text_width(buf);
+        ui_text(x, y, cr_fit(detail, w - tw - 5, b2), st->text);
+        ui_text(x + w - tw, y, buf, st->text_dim);
+        return; }
     case RK_PAINT: case RK_PAINT_NONE: case RK_SKIN:
-        doomo_snprintf(buf, sizeof(buf), STR_ICON_A " palette  %s", cr_choice_name(row, idx, b3));
+        doomo_snprintf(buf, sizeof(buf), lang_tr(STR_ICON_A " palette  %s"), lang_tr(cr_choice_name(row, idx, b3)));
         s = buf;
         break;
     case RK_NAME:  s = STR_ICON_A " type  " STR_ICON_ARROW_L STR_ICON_ARROW_R " idea"; break;
@@ -1187,30 +1051,34 @@ static void draw_home_panel(int x, int y, int w, int h)
     }
 }
 
-/* one (non-header) row of the list */
-static void draw_list_row(const CrRow *row, int ry, int sel, int is_cur, int inner_r, const UiStyle *st)
+/* Keep a value column even for long translated labels. Short labels give the
+ * unused space back to the value. */
+static int label_width(const CrRow *row, int inner_r)
 {
-    int x = crl.lx, lw;
-    if (sel || (is_cur && cr.phase != CRP_TURN)) {
-        int shake = cr.pick_err ? ((cr.pick_err & 2) ? 1 : -1) : 0;
-        cr_pill(x + 11 + shake, ry - 1, inner_r - x - 9, crl.row_h, st->accent_d,
-                ui_darker(st->accent_d), ui_lighter(st->accent_d));
-        if (sel) still_cursor(x + 3, ry + 1);
-    }
-    ui_text(x + 15, ry + 1, cr_row_label(row), is_cur ? st->text : st->text_dim);
-    lw = ui_text_width(cr_row_label(row));
-    draw_value(row, inner_r - (sel ? 9 : 4), ry + 1, inner_r - x - 15 - lw - 10 - (sel ? 16 : 6), sel);
-    if (sel && row->kind != RK_SLIDER && row->kind != RK_FLAG)
-        plat_text(inner_r - 7, ry + 1, STR_ICON_ARROW_R, st->accent);   /* CR9: still (a retained panel) */
+    int space = inner_r - crl.lx - 22;
+    return DOOMO_MIN(ui_text_width(cr_row_label(row)), space * 3 / 5);
 }
 
-/* CR9: will the selected row's value scroll (a marquee changes every 7 ticks)? draw_value's room */
+static void draw_list_row(const CrRow *row, int ry, int sel, int is_cur, int inner_r, const UiStyle *st)
+{
+    int x = crl.lx, lw = label_width(row, inner_r), right = inner_r - 3;
+    char b[48];
+    if (is_cur && cr.phase != CRP_TURN) {
+        int shake = cr.pick_err ? ((cr.pick_err & 2) ? 1 : -1) : 0;
+        ui_round_rect(x + 3 + shake, ry - 1, inner_r - x - 2, crl.row_h, 2, st->fill_hi);
+        plat_rect(x + 3 + shake, ry, 2, crl.row_h - 2, st->outline);
+        if (sel) still_cursor(x + 6 + shake, ry + 1);
+    }
+    ui_text(x + 15, ry + 1, cr_fit(cr_row_label(row), lw, b), st->text);
+    draw_value(row, right, ry + 1, right - (x + 15 + lw + 4), sel);
+}
+
 static int value_moves(const CrRow *row, int inner_r)
 {
     char b[48];
     int maxw, idx, locked;
     if (!row) return 0;
-    maxw = inner_r - crl.lx - 15 - ui_text_width(cr_row_label(row)) - 10 - 16;
+    maxw = inner_r - crl.lx - 22 - label_width(row, inner_r);
     if (cr.browse >= 0) { idx = cr.browse; locked = row->kind != RK_ACTION || cr_value_locked(row, idx); }
     else { idx = cr_row_value(&cr.draft, row); locked = 0; }
     switch (row->kind) {
@@ -1239,12 +1107,13 @@ static uint32_t list_key(int top, int glint, int inner_r)
     const uint8_t *p = (const uint8_t *)&cr.draft;
     size_t i;
     for (i = 0; i < sizeof(cr.draft); i++) k = (k ^ p[i]) * 16777619u;
+    for (i = 0; i < sizeof(cr.dd); i++) k = (k ^ cr.dd[i]) * 16777619u;
     k = ui_key_str(k, cr.nick);
     k = ui_key_int(k, list_style() | cr.tab << 4 | top << 8 | cr.row[cr.tab] << 16 | cr.show << 24 | crl.big << 26);
     k = ui_key_int(k, cr.browse | cr.district << 16 | cr.district_fixed << 17 | cr.mode << 18);
     k = ui_key_int(k, cr.preset_i | cr.outfit_i << 8 | cr.voice_i << 16);
     k = ui_key_int(k, cr.home_id);
-    k = ui_key_int(k, DOOMO_MIN((int)cr.tab_t, 6) | (int)((unsigned)glint << 4));   /* (glint -1: none) */
+    k = ui_key_int(k, glint);
     k = ui_key_int(k, cr.pick_err);                   /* the selected row shakes */
     if (footer_moves(cr_cur_row()) || value_moves(cr_cur_row(), inner_r)) k = ui_key_int(k, (int)(cr.t / 7));
     return k;
@@ -1258,7 +1127,6 @@ static void draw_list(void)
     int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh;
     int top = cr.top[cr.tab], vis = crl.rows, i, n = tab->nrows, shown = 0, drawn = 0, top_ord = 0;
     int bar, inner_r;
-    int t = (int)cr.tab_t;
     /* CR9: on the main list the window is a retained panel (GBA): put back from the last frame while
      * nothing in it changes (the cursor and arrow stand still). Not under the persona / home panels
      * (animated). */
@@ -1293,26 +1161,25 @@ static void draw_list(void)
     }
     if (panel && !pre && CR_CALM) plat_panel_solid();      /* a still backdrop */
     ui_window(x, y, w, h, style);
-    /* header: icon + tab name > the selected row's section + page */
+    /* The rail marks the active tab. Only repeat the section when its
+     * caption has scrolled off the top of the list. */
     {
-        char pg[8], hb[64], b2[48];
-        const char *sec = cr_row_section(cr.tab, cr.row[cr.tab]);
-        int hx = x + 6, slide = t < 6 ? (6 - t) * 3 : 0, room;
-        draw_icon(hx + slide, y + 4, cr.tab, 1, 0);
-        doomo_snprintf(pg, sizeof(pg), "%d/%d", cr.tab + 1, CR_TAB_COUNT);
-        room = w - 14 - 14 - ui_text_width(pg) - 6;
-        if (sec[0] && strcmp(sec, tab->name) != 0 && cr.phase != CRP_GRID) {
-            doomo_snprintf(hb, sizeof(hb), "%s " STR_ICON_ARROW_R " %s", tab->name, sec);
-            if (ui_text_width(hb) > room)
-                doomo_snprintf(hb, sizeof(hb), "%s " STR_ICON_ARROW_R " %s", tab->shortname, sec);
-            if (ui_text_width(hb) > room)          /* the tab's icon says which tab: the section alone */
-                doomo_snprintf(hb, sizeof(hb), "%s", sec);
-        } else {
-            doomo_snprintf(hb, sizeof(hb), "%s", tab->name);
+        const char *mode = cr.show == CR_SHOW_SIMPLE ? "Basics" : "Details";
+        const char *name = tab->name;
+        const char *section = cr_row_section(cr.tab, cr.row[cr.tab]);
+        int room = w - 16 - ui_text_width(mode) - 8;
+        char title[64], b[48];
+        if (top > 0 && tab->rows[top].kind != RK_HEADER && section[0] &&
+            strcmp(section, cr_row_section(cr.tab, top)) == 0) {
+            doomo_snprintf(title, sizeof(title), "%s " STR_ICON_ARROW_R " %s",
+                           lang_tr(tab->shortname), lang_tr(section));
+            name = ui_text_width(title) <= room ? title : section;
+        } else if (ui_text_width(name) > room) {
+            name = tab->shortname;
         }
-        ui_text_shadow(hx + 14 + slide, y + 5, cr_fit(hb, room, b2), st->title_bg, st->outline);
-        ui_text(x + w - 8 - ui_text_width(pg), y + 5, pg, st->text_dim);
-        plat_rect(x + 5, y + (crl.big ? 17 : 15), w - 10, 1, st->fill_lo);
+        ui_text(x + 7, y + 5, cr_fit(name, room, b), st->text);
+        ui_text(x + w - 7 - ui_text_width(mode), y + 5, mode, st->text_dim);
+        plat_rect(x + 5, y + (crl.big ? 17 : 15), w - 10, 1, st->outline);
     }
     for (i = top; i < n && drawn < vis; i++) {
         const CrRow *row = &tab->rows[i];
@@ -1322,12 +1189,11 @@ static void draw_list(void)
         if (!cr_row_shown(cr.tab, i)) continue;
         drawn++;
         if (row->kind == RK_HEADER) {
-            int tw = ui_text_width(row->label), cx = x + w / 2;
-            plat_rect(x + 8, ry + 4, (w - 16 - tw) / 2 - 6, 1, st->fill_lo);
-            plat_rect(cx + tw / 2 + 6, ry + 4, (w - 16 - tw) / 2 - 6, 1, st->fill_lo);
-            ui_heart_flat(cx - tw / 2 - 4, ry + 4, 2, st->title_bg);
-            ui_heart_flat(cx + tw / 2 + 3, ry + 4, 2, st->title_bg);
-            ui_text(cx - tw / 2, ry + 1, row->label, st->title_bg);
+            char b[48];
+            const char *label = cr_fit(row->label, inner_r - x - 16, b);
+            int start = x + 7 + ui_text_width(label) + 4;
+            ui_text(x + 7, ry + 1, label, st->text_dim);
+            if (start < inner_r) plat_rect(start, ry + 5, inner_r - start, 1, st->fill_lo);
             continue;
         }
         draw_list_row(row, ry, sel, is_cur, inner_r, st);
@@ -1376,7 +1242,6 @@ static void draw_list(void)
 
 /* ====================================================================== */
 /* option picker                                                            */
-static int pick_locked_fn_row;
 /* CR12: the i-th choice at or after `from` that the draft's age may see, or -1 */
 static int pick_nth_visible(const CrRow *row, int from, int i)
 {
@@ -1392,16 +1257,12 @@ static void draw_pick(void)
     const CrRow *row = cr_cur_row();
     int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh, i, n, vis = cr_pick_rows();
     int rh = 12, ry0 = y + 19, t = (int)cr.phase_t;
-    char buf[48], b2[48], title[48];
+    char buf[48], b2[48];
     int cr_pick_top_visible;
-    (void)pick_locked_fn_row;
     if (!row) return;
     n = cr_row_count(row);
     if (!ui_window_pop(x, y, w, h, WIN_CREAM, t)) return;
     st = ui_style(WIN_CREAM);
-    doomo_snprintf(title, sizeof(title), "%s", cr_row_label(row));
-    draw_icon(x + 6, y + 4, cr.tab, 1, 0);
-    ui_text_shadow(x + 20, y + 5, title, st->title_bg, st->outline);
     {   /* CR12: choices above the draft's age are not listed, nor counted */
         int nv = cr_visible_count(row), top = cr.pick_top;
         doomo_snprintf(buf, sizeof(buf), "%d/%d", cr_visible_pos(row, cr.pick_sel) + 1, nv);
@@ -1409,7 +1270,8 @@ static void draw_pick(void)
         while (top < cr_row_count(row) && cr_value_hidden(row, top)) top++;
         cr_pick_top_visible = top;
     }
-    ui_text(x + w - 8 - ui_text_width(buf), y + 5, buf, st->text_dim);
+    ui_text(x + 7, y + 5, cr_fit(cr_row_label(row), w - 20 - ui_text_width(buf), b2), st->text);
+    ui_text(x + w - 8 - ui_text_width(buf), y + 5, buf, st->text);
     for (i = 0; i < vis; i++) {
         int idx = pick_nth_visible(row, cr_pick_top_visible, i), yy = ry0 + i * rh;
         int locked, sel;
@@ -1440,9 +1302,7 @@ static void draw_pick(void)
         plat_rect(x + 5, fy - 2, w - 10, 1, st->fill_lo);
         if (cr_value_locked(row, cr.pick_sel)) {
             cr_padlock(x + 8, fy + 1, PAL_PAINT(PAINT_CHERRY, 1), st->fill);
-            ui_text(x + 16, fy, cr_fit(cr_lock_hint(row, cr.pick_sel), w - 22, buf), PAL_PAINT(PAINT_CHERRY, 0));
-        } else {
-            ui_text(x + 8, fy, STR_ICON_A " choose  " STR_ICON_B " back  L/R page", st->text_dim);
+            ui_text(x + 16, fy, cr_marquee(cr_lock_hint(row, cr.pick_sel), w - 22, buf), st->text);
         }
     }
 }
@@ -1466,8 +1326,7 @@ static void draw_color(void)
     gy = y + 20;
     if (!ui_window_pop(x, y, w, h, WIN_CREAM, t)) return;
     st = ui_style(WIN_CREAM);
-    draw_icon(x + 6, y + 4, cr.tab, 1, 0);
-    ui_text_shadow(x + 20, y + 5, cr_row_label(row), st->title_bg, st->outline);
+    ui_text(x + 7, y + 5, cr_fit(cr_row_label(row), w - 14, buf), st->text);
     for (i = 0; i < n; i++) {
         int cx = gx + (i % cols) * cw, cy = gy + (i / cols) * chh;
         if (i == cr.pick_sel) { sx = cx; sy = cy; continue; }
@@ -1491,12 +1350,11 @@ static void draw_color(void)
         ui_text_center(x + w / 2, ny, nm, locked ? st->text_dim : st->text);
         if (locked) {
             int lines = ui_text_wrap(0, 0, w - 16, cr_lock_hint(row, cr.pick_sel), 0, 0);
-            if (ny + 11 + lines * FONT_LINE < y + h - 2)
-                ui_text_wrap(x + 8, ny + 11, w - 16, cr_lock_hint(row, cr.pick_sel),
-                             PAL_PAINT(PAINT_CHERRY, 0), 1);
-        } else if (ny + 22 < y + h) {
-            ui_text_center(x + w / 2, y + h - 13, cr_fit(STR_ICON_A " paint!  " STR_ICON_B " back", w - 12, buf),
-                           st->text_dim);
+            if (ny + 11 + lines * FONT_LINE < y + h - 2) {
+                ui_text_wrap(x + 8, ny + 11, w - 16, cr_lock_hint(row, cr.pick_sel), st->text, 1);
+            } else {
+                ui_text(x + 8, y + h - 13, cr_marquee(cr_lock_hint(row, cr.pick_sel), w - 16, buf), st->text);
+            }
         }
     }
 }
@@ -1575,10 +1433,26 @@ static void draw_menu(int held)
 static void draw_copy(void)
 {
     const UiStyle *st;
-    int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh, i, vis = cr_pick_rows();
+    int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh, i, vis = cr_copy_rows();
     int rh = 12, ry0 = y + 32, t = (int)cr.phase_t;
     char buf[48], b2[48];
-    vis = DOOMO_MIN(vis, (h - 50) / rh);
+    int panel = CR_HOLD && t >= 12, pre = 0;
+    int panel_h = DOOMO_MIN(h + 3, crl.sh - 13 - y);
+    uint32_t key = 0;
+    if (panel) {
+        /* The source is fixed during a visit. Re-opening the browser or submitting
+         * a search rebuilds its index, even when the result count stays the same. */
+        key = ui_key_int(ui_panel_key(), 0x435059);
+        key = ui_key_int(key, cr.copy_revision);
+        key = ui_key_int(key, cr.copy_sel | (cr.copy_top << 10));
+        pre = cr_region_pre(CRR_LIST, key);
+        if (!pre) {
+            int r = cr_region(CRR_LIST, PANEL_CR_LIST, x, y, w + 3, panel_h, key);
+            if (r == 2) return;
+            if (r == 0) { plat_panel_end(); return; }
+            plat_panel_solid();
+        }
+    }
     if (!ui_window_pop(x, y, w, h, WIN_CREAM, t)) return;
     st = ui_style(WIN_CREAM);
     ui_text_shadow(x + 8, y + 5, "Copy a look", st->title_bg, st->outline);
@@ -1587,36 +1461,50 @@ static void draw_copy(void)
         int bw = (w - 20) / 2;
         cr_pill(x + 6, y + 16, bw, 12, cr.copy_src == 0 ? st->accent : st->fill_lo, st->outline,
                 cr.copy_src == 0 ? ui_lighter(st->accent) : st->fill_hi);
-        ui_text_center(x + 6 + bw / 2, y + 18, "Town", cr.copy_src == 0 ? PAL_WHITE : st->text_dim);
+        ui_text_center(x + 6 + bw / 2, y + 18, "Town", cr.copy_src == 0 ? st->text : st->text_dim);
         cr_pill(x + 10 + bw, y + 16, bw, 12, cr.copy_src == 1 ? st->accent : st->fill_lo, st->outline,
                 cr.copy_src == 1 ? ui_lighter(st->accent) : st->fill_hi);
-        ui_text_center(x + 10 + bw + bw / 2, y + 18, "Premade", cr.copy_src == 1 ? PAL_WHITE : st->text_dim);
+        ui_text_center(x + 10 + bw + bw / 2, y + 18, "Premade", cr.copy_src == 1 ? st->text : st->text_dim);
     }
     if (cr.copy_count <= 0) {
-        ui_text_wrap(x + 10, ry0 + 4, w - 20, "Nobody lives here yet! Try the premade citizens.",
+        ui_text_wrap(x + 10, ry0 + 4, w - 20, cr.copy_find[0] ? "No matching names" :
+                     "Nobody lives here yet! Try the premade citizens.",
                      st->text_dim, 1);
     }
     for (i = 0; i < vis && cr.copy_top + i < cr.copy_count; i++) {
         int k = cr.copy_top + i, yy = ry0 + i * rh, id = cr_copy_id_at(k);
-        const DoomoResident *r = cr_copy_res(id);
-        int sel = k == cr.copy_sel;
-        if (!r) continue;
+        const char *name;
+        int species, sel = k == cr.copy_sel;
+        if (id < 0) continue;
+        if (cr.copy_src) {
+            name = roster_name(id);
+            species = roster_species(id);
+        } else {
+            const DoomoResident *r = TOWN_RES(id);
+            name = r->name;
+            species = RES_SPECIES(r);
+        }
         if (sel) {
             cr_pill(x + 11, yy - 1, w - 22, rh, st->accent_d, ui_darker(st->accent_d),
                     ui_lighter(st->accent_d));
-            ui_cursor(x + 3, yy + 1);
+            if (CR_CALM) still_cursor(x + 3, yy + 1);
+            else ui_cursor(x + 3, yy + 1);
         }
         if (RES_DISTRICT(id)) plat_text(x + 14, yy + 1, STR_ICON_PENTA, PAL_PAINT(PAINT_CHERRY, 1));
         else ui_heart(x + 17, yy + 5, 2, PAL_PAINT(PAINT_ROSE, 1));
         {
             const char *sp;
-            doomo_snprintf(b2, sizeof(b2), "%s", r->name[0] ? r->name : "???");
-            ui_text(x + 24, yy + 1, cr_fit(b2, w / 2, buf), st->text);
-            sp = cr_fit(doomo_species_names[RES_SPECIES(r) % SPECIES_COUNT], w / 2 - 34, buf);
-            ui_text(x + w - 12 - ui_text_width(sp), yy + 1, sp, st->text_dim);
+            plat_text(x + 24, yy + 1, cr_fit(name[0] ? name : "???", w / 2, buf), st->text);
+            sp = cr_fit(lang_tr(doomo_species_names[species % SPECIES_COUNT]), w / 2 - 34, buf);
+            ui_text(x + w - 12 - ui_text_width(sp), yy + 1, sp, sel ? st->text : st->text_dim);
         }
     }
-    ui_text(x + 8, y + h - 13, STR_ICON_A " copy  SEL/L/R source", st->text_dim);
+    doomo_snprintf(b2, sizeof(b2), "%d/%d", cr.copy_count ? cr.copy_sel + 1 : 0, cr.copy_count);
+    plat_text(x + w - 8 - ui_text_width(b2), y + h - 13, b2, st->text_dim);
+    if (cr.copy_find[0]) plat_text(x + 8, y + h - 13,
+        cr_fit(cr.copy_find, w - 19 - ui_text_width(b2), buf), st->text);
+    if (pre) cr_region_pre_end(CRR_LIST, PANEL_CR_LIST, x, y, w + 3, panel_h, key, 1, 0, 0);
+    else if (panel) plat_panel_end();
 }
 
 /* ====================================================================== */
@@ -1793,13 +1681,28 @@ static int draw_hint(void)
     case CRP_HERO:
         s = STR_ICON_ARROW_U STR_ICON_ARROW_D " Look  " STR_ICON_A " Choose  " STR_ICON_B " Back";
         break;
-    case CRP_PICK: case CRP_COLOR: case CRP_COPY:
-        s = STR_ICON_A " Choose  " STR_ICON_B " Back";
+    case CRP_COPY: {
+        static const UiPrompt copy_bar[] = {
+            { BTN_A, 0, "Copy" }, { BTN_START, 0, "Find" }, { BTN_L | BTN_R, 1, "Source" }, { BTN_B, 2, "Back" }
+        };
+        bar = copy_bar; nbar = (int)DOOMO_COUNTOF(copy_bar);
         break;
-    case CRP_GRID:          /* CR6 */
-        s = crl.big ? STR_ICON_A " Wear  " STR_ICON_B " Back  L/R Filter  START Find  SELECT All"
-                    : STR_ICON_A " Wear " STR_ICON_B " Back L/R Filter START Find";
-        break;
+    }
+    case CRP_PICK: case CRP_COLOR: {
+        static const UiPrompt choose_bar[] = {
+            { BTN_A, 0, "Choose" }, { BTN_B, 0, "Back" }, { BTN_L | BTN_R, 1, "Page" }
+        };
+        bar = choose_bar; nbar = cr.phase == CRP_PICK ? 3 : 2;
+        break; }
+    case CRP_GRID: {
+        /* The filter shoulders are labelled above the cells. Use the pad's
+         * own labels for confirmation, search, dismissal and clearing. */
+        static const UiPrompt grid_bar[] = {
+            { BTN_A, 0, "Wear" }, { BTN_B, 0, "Back" }, { BTN_START, 1, "Find" }, { BTN_SELECT, 2, "All" }
+        };
+        bar = grid_bar;
+        nbar = cr.g_filter || cr.g_find[0] ? 4 : 3;
+        break; }
     case CRP_MENU:
         if (cr.menu_sel == CM_RANDOM && cr.tab != CR_TAB_HOME)
             s = STR_ICON_A " Select  " STR_ICON_ARROW_L STR_ICON_ARROW_R " Scope  " STR_ICON_B " Close";
@@ -1846,7 +1749,7 @@ static int draw_hint(void)
     /* CR9: the button bar is a retained panel (GBA): put back while its text is the same (a C3 bar: its
      * const items, this pad and the language, ui_panel_key, give its text) */
     key = ui_key_int(ui_panel_key(), style | crl.big << 4);
-    key = bar ? ui_key_int(ui_key_int(key, (uint32_t)(uintptr_t)bar), (uint32_t)input_pad()) : ui_key_str(key, s);
+    key = bar ? ui_key_int(ui_key_int(key, (uint32_t)(uintptr_t)bar), (uint32_t)(input_pad() | nbar << 8)) : ui_key_str(key, s);
     if (UI_PANELS) {
         int r;
         /* G2-CR: a new bar on the held frame: the clean rows first (the old pill may be wider) */
@@ -1931,6 +1834,7 @@ static int draw_held(void)
     held_rect(crl.lx, crl.ly, crl.lw, crl.lh);
     if (cr.phase == CRP_GRID) cr_grid_draw();
     else if (cr.phase == CRP_COLOR) draw_color();
+    else if (cr.phase == CRP_COPY) draw_copy();
     else draw_list();
     held_rect(0, 0, crl.sw, crl.py);
     draw_tabs();

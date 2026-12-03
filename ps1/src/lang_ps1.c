@@ -3,7 +3,7 @@
  * The UI tables: the EXE links no core/gen/lang_tab_*.c (all of them are
  * far bigger than the RAM the game can spare; CMakeLists.txt), only each
  * language's resident table core/gen/lang_res_<id>.c, its short strings of
- * core/lang/<code>/ui_main.tsv. L6 replaces this with tables read from the
+ * core/lang/<code>/ui_main.tsv and ui_creator.tsv. L6 will load tables from
  * disc per overlay group (it must call lang_flush() when it swaps one).
  *
  * Constant strings: the resident .text and .rodata, [__text_start,

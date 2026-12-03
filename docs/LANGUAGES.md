@@ -30,9 +30,9 @@ the platforms' `plat_text` draw bytes as given and never translate.
   starts a comment line. Escapes: `\n` newline, `\\` backslash, `\xHH` a font
   byte (button icons). An empty translation means "not done yet". Keep
   `{codes}`, the ` / ` line breaks and the `//` page breaks of the English.
-- `core/lang/<code>/ui_main.tsv` is special: its strings of at most 48 bytes
-  also make the PS1's resident table (`lang_res_<id>.c`), because the PS1
-  links no full table (RAM). L6 will read tables from the disc instead.
+- The PS1 keeps translations of up to 48 bytes from `ui_main.tsv`,
+  `ui_creator.tsv` and the Creator's shared controls in its resident table
+  (`lang_res_<id>.c`). L6 will read language tables from the disc.
 - `core/gen/lang_ids.h`, `lang_registry.c`, `lang_tab_*.c`, `lang_res_*.c`
   are generated and committed. Do not edit them by hand.
 

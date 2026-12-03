@@ -95,6 +95,8 @@ int  part_set_size(int set, int live_only);                   /* parts in the se
  * NULL matches every row. live_only skips hidden / planned / test rows. */
 int  part_search(int slot, const char *letters, int live_only, uint16_t *out, int max);
 /* 1 if part m's name or its set's name contains `letters` (case-insensitive; "" matches all). */
+/* Case- and accent-insensitive substring search used by the Creator's part and citizen browsers. */
+int  catalog_text_matches(const char *text, const char *letters);
 int  part_matches(const PartMeta *m, const char *letters);
 
 /* ---- live counts (CR3; part_meta.c: the PS1 reads them in the creator only) ------------------------------------------------- */

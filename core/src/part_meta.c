@@ -60,15 +60,22 @@ int part_set_size(int set, int live_only)
     return n;
 }
 
-static int lower(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+/* The on-screen keyboard types ASCII. Treat the accented letters in the
+ * game's font as their unaccented equivalents for a catalog search. */
+static int search_letter(unsigned char c)
+{
+    static const char accented[] = "aeiounuaeiounu"; /* STR_ES_a through STR_ES_UE */
+    if (c >= 0xA0 && c <= 0xAD) return accented[c - 0xA0];
+    return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
+}
 
 /* case-insensitive substring */
-static int has_text(const char *hay, const char *needle)
+int catalog_text_matches(const char *hay, const char *needle)
 {
     int i, k;
     if (!needle || !needle[0]) return 1;
     for (i = 0; hay[i]; i++) {
-        for (k = 0; needle[k] && hay[i + k] && lower(hay[i + k]) == lower(needle[k]); k++) {}
+        for (k = 0; needle[k] && hay[i + k] && search_letter(hay[i + k]) == search_letter(needle[k]); k++) {}
         if (!needle[k]) return 1;
     }
     return 0;
@@ -77,7 +84,7 @@ static int has_text(const char *hay, const char *needle)
 int part_matches(const PartMeta *m, const char *letters)
 {
     if (!m) return 0;
-    return has_text(part_meta_name(m), letters) || has_text(doomo_part_sets[m->set].name, letters);
+    return catalog_text_matches(part_meta_name(m), letters) || catalog_text_matches(doomo_part_sets[m->set].name, letters);
 }
 
 int part_search(int slot, const char *letters, int live_only, uint16_t *out, int max)

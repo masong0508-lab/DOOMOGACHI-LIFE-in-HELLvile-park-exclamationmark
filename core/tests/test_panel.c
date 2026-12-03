@@ -443,6 +443,28 @@ TEST(panel_creator_grid_page_is_pixel_identical_and_drawn_before_its_panel)
     CHECK(empty * 2 >= drawn);
 }
 
+/* Move through Copy a look, switch to an empty town and back, then leave. */
+static uint32_t p_creator_copy(int f)
+{
+    switch (f) {
+    case 32: return BTN_START;
+    case 46: case 50: return BTN_DOWN;
+    case 54: return BTN_A;
+    case 84: case 88: case 92: return BTN_DOWN;
+    case 105: case 122: return BTN_R;
+    case 146: return BTN_B;
+    default: return 0;
+    }
+}
+
+TEST(panel_creator_copy_browser_is_pixel_identical)
+{
+    int ok = both("creator copy", s_creator_calm, p_creator_copy, 170, 40);
+    cr_calm = 0;
+    portrait_cache_reset();
+    CHECK(ok);
+}
+
 TEST(panel_combat_hud_is_pixel_identical)
 {
     CHECK(both("combat", s_combat, p_combat, 400, 300));

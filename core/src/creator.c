@@ -21,6 +21,7 @@
 #include "doomo/look_pool.h"
 #include "doomo/playas.h"
 #include "doomo/part_meta.h"
+#include "doomo/lang.h"
 
 CrState *cr_sp;                         /* the scene scratch (creator_int.h) */
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1)
@@ -1257,31 +1258,23 @@ static void make_template(DoomoResident *r, int hell)
 
 /* ====================================================================== */
 /* copy picker                                                              */
-static int copy_count(void)
+int cr_copy_rows(void)
 {
-    int i, n = 0;
-    if (cr.copy_src) return ROSTER_COUNT;
-    for (i = 0; i < DOOMO_MAX_RESIDENTS; i++)
-        if (TOWN_RES(i)->status != RES_EMPTY) n++;
-    return n;
+    return DOOMO_CLAMP((crl.lh - 50) / 12, 1, cr_pick_rows());
 }
 
 int cr_copy_id_at(int k)
 {
-    int id, n;
-    if (cr.copy_src) return DOOMO_CLAMP(k, 0, ROSTER_COUNT - 1);
+    int group, bit;
+    uint32_t mask;
     if (k < 0 || k >= cr.copy_count) return -1;
-    /* walk from the memo (lists draw consecutive entries) */
-    if (cr.copy_memo_k >= 0 && cr.copy_memo_k <= k) { id = cr.copy_memo_id; n = cr.copy_memo_k; }
-    else { id = -1; n = -1; }
-    while (n < k) {
-        id++;
-        if (id >= DOOMO_MAX_RESIDENTS) return -1;
-        if (TOWN_RES(id)->status != RES_EMPTY) n++;
-    }
-    cr.copy_memo_k = (int16_t)k;
-    cr.copy_memo_id = (int16_t)id;
-    return id;
+    if (cr.copy_src && !cr.copy_find[0]) return k;
+    for (group = 0; cr.browse_index.names.end[group] <= k; group++) {}
+    if (group) k -= cr.browse_index.names.end[group - 1];
+    mask = cr.browse_index.names.mask[group];
+    for (bit = 0; bit < 32; bit++, mask >>= 1)
+        if ((mask & 1u) && k-- == 0) return group * 32 + bit;
+    return -1;
 }
 
 const DoomoResident *cr_copy_res(int id)
@@ -1293,12 +1286,32 @@ const DoomoResident *cr_copy_res(int id)
 
 static void open_copy(int src)
 {
+    cr.copy_revision++;
     cr.copy_src = (uint8_t)src;
-    cr.copy_count = (int16_t)copy_count();
-    cr.copy_sel = 0;
-    cr.copy_top = 0;
-    cr.copy_memo_k = -1;
-    cr.copy_memo_id = -1;
+    cr.copy_sel = cr.copy_top = 0;
+    if (src && !cr.copy_find[0]) {
+        cr.copy_count = ROSTER_COUNT;
+    } else {
+        int i, count = 0;
+        int translated = cr.copy_find[0] && lang_get() != LANG_EN;
+        uint32_t mask = 0;
+        for (i = 0; i < ROSTER_COUNT; i++) {
+            const char *name = NULL;
+            if (src) name = roster_name(i);     /* no resident decompression for a name search */
+            else if (TOWN_RES(i)->status != RES_EMPTY) name = TOWN_RES(i)->name;
+            if (name && (catalog_text_matches(name, cr.copy_find) ||
+                         (translated && catalog_text_matches(lang_tr(name), cr.copy_find)))) {
+                mask |= 1u << (i & 31);
+                count++;
+            }
+            if ((i & 31) == 31 || i == ROSTER_COUNT - 1) {
+                cr.browse_index.names.mask[i / 32] = mask;
+                cr.browse_index.names.end[i / 32] = (uint16_t)count;
+                mask = 0;
+            }
+        }
+        cr.copy_count = (int16_t)count;
+    }
 }
 
 /* ====================================================================== */
@@ -1632,6 +1645,7 @@ static void menu_run(int i)
     case CM_UNDO: do_undo(); break;
     case CM_REDO: do_redo(); break;
     case CM_COPY:
+        cr.copy_find[0] = 0;
         open_copy(town_count(-1) > 0 ? 0 : 1);
         go_phase(CRP_COPY);
         audio_sfx(SFX_SELECT);
@@ -2278,9 +2292,23 @@ static void update_color(void)
     }
 }
 
+static void finish_copy_search(int ok)
+{
+    if (!ok) return;
+    cr.namebuf[trimmed_len(cr.namebuf)] = 0;
+    memcpy(cr.copy_find, cr.namebuf, sizeof(cr.copy_find));
+    open_copy(cr.copy_src);
+}
+
 static void update_copy(void)
 {
-    int vis = cr_pick_rows(), old = cr.copy_sel, n = cr.copy_count;
+    int vis = cr_copy_rows(), old = cr.copy_sel, n = cr.copy_count;
+    if (btn_pressed(BTN_START)) {
+        memcpy(cr.namebuf, cr.copy_find, sizeof(cr.namebuf));
+        ui_text_entry("Search by name", cr.namebuf, sizeof(cr.namebuf), finish_copy_search);
+        audio_sfx(SFX_SELECT);
+        return;
+    }
     if (btn_pressed(BTN_SELECT) || (btn_pressed(BTN_L | BTN_R) && cr.phase_t > 1)) {
         open_copy(!cr.copy_src);
         audio_sfx(SFX_CURSOR);
@@ -2298,7 +2326,10 @@ static void update_copy(void)
     if (btn_pressed(BTN_A)) {
         const DoomoResident *src = cr_copy_res(cr_copy_id_at(cr.copy_sel));
         if (!src) { audio_sfx(SFX_ERROR); return; }
+        DoomoDeep details = doomo_deep_zero;
         res_set_look(&cr.draft, RES_LOOK_VIEW(src));
+        look_gene_deep(src, LV_ALL, &details);
+        look_gene_deep_put(&cr.draft, &details);
         if (cr.copy_src) memset(cr.dd, 0, DF_POOL_N);                 /* CR5: their deep choices too */
         else pool_deep_get(cr_copy_id_at(cr.copy_sel), cr.dd);
         fix_locks(&cr.draft);
@@ -2409,7 +2440,6 @@ static void cr_enter(int arg)
     cr.arg = (int16_t)arg;
     cr.result = -1;
     cr.browse = -1;
-    cr.copy_memo_k = -1;
     cr.target = -1;
     if (arg == -3) {
         cr.mode = CR_PLAYER;

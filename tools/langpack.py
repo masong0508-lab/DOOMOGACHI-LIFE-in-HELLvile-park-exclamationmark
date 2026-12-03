@@ -20,7 +20,8 @@ Outputs (core/gen/):
                               string of the language (ROM platforms: GBA,
                               native, Dreamcast)
   lang_res_<id>.c             doomo_lang_<id>_res: the PS1's resident table,
-                              the strings of ui_main.tsv of at most 48 bytes
+                              translations of at most 48 bytes from
+                              ui_main.tsv, ui_creator.tsv and shared Creator controls
                               (the PS1 links no lang_tab_*.c; L6 replaces
                               this with tables read from the disc)
 
@@ -45,8 +46,12 @@ REGISTRY = os.path.join(LANG_DIR, "languages.tsv")
 LANG_SLOTS = 10               # lang.h: the most languages the registry may hold
 RESERVED = {8: "ja", 9: "zh"}  # save bytes kept for the CJK languages (later)
 MAX_VALUE = 250               # longest translation, bytes
-RES_MAX = 48                  # the PS1's resident table: ui_main.tsv strings up to this long
-RES_FILE = "ui_main.tsv"
+RES_MAX = 48                  # longest translated value in the PS1's resident table
+RES_FILES = ("ui_main.tsv", "ui_creator.tsv")
+# The Creator reuses general catalogue labels, including the mayor's localized title.
+RES_CREATOR_KEYS = {
+    b"All", b"Copy a look", b"Copy a look...", b"Town", b"Premade", b"Copy", b"Search by name", b"Mayor Giggs",
+}
 MAGIC = 0x32474E4C            # "LNG2"
 HEAD_WORDS = 5                # magic, n, bucket bits | flags, strings offset, size
 OFF16 = 0x100                 # header flag: the string offsets are u16
@@ -170,7 +175,7 @@ def load_registry(path=None):
 
 def load_strings(lang):
     """{hash: (value bytes, where, key bytes)} of every ui_*.tsv, and the
-    hashes of the resident set (ui_main.tsv, short)."""
+    hashes of the short translations selected for the PS1."""
     d = os.path.join(LANG_DIR, lang.code)
     ent, res = {}, set()
     if not os.path.isdir(d):
@@ -204,7 +209,7 @@ def load_strings(lang):
                         "everywhere, give one of them a context (LCTX in lang.h)" % (where, w0))
             else:
                 ent[h] = (v, where, k)
-            if fn == RES_FILE and len(v) <= RES_MAX:
+            if (fn in RES_FILES or k in RES_CREATOR_KEYS) and len(v) <= RES_MAX:
                 res.add(h)
     return ent, res
 
@@ -342,8 +347,8 @@ def generate():
             ress.add(l.id)
             files["core/gen/lang_res_%s.c" % l.id] = c_table(
                 "doomo_lang_%s_res" % l.id, build({h: ent[h][0] for h in res}),
-                "%s, the PS1's resident strings: core/lang/%s/%s, up to %d bytes" % (
-                    l.code, l.code, RES_FILE, RES_MAX))
+                "%s, the PS1's resident strings from %s and shared Creator controls, up to %d bytes" % (
+                    l.code, " and ".join(RES_FILES), RES_MAX))
     files["core/gen/lang_ids.h"] = gen_ids(langs)
     files["core/gen/lang_registry.c"] = gen_registry(langs, tabs, ress)
     return files

@@ -15,19 +15,9 @@ press R
 wait 4
 press R
 wait 12
-# Hat is the 10th row down from the Outfit tab's preset: Top, Top colour, Print, Print colour,
-# Hood (CR3), Bottom, Bottom colour, Shoes, Shoe colour, Hat. (The Outer layer and Legwear rows
-# show once a value of theirs is live: none yet.)
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
-press DOWN
+# The Hat & extras section is the last on Outfit. Jump back to its first row
+# from Preset so new clothing or colour rows do not change which catalog we open.
+press SELECT UP
 wait 8
 shot 01_hat_row
 press A
@@ -43,9 +33,9 @@ shot 03_hat_try_on
 press DOWN
 wait 10
 shot 04_hat_row2
-# a locked hat (the Witch Hat is a reward): lavender on the citizen, the hint in the footer
+# The item after Top Hat is the locked Witch Hat.
 press UP
-press LEFT
+press RIGHT
 wait 10
 shot 05_hat_locked
 # filter chips
@@ -70,6 +60,7 @@ wait 6
 type top
 press START
 wait 10
+expect-no-toast "Nothing by that name"
 shot 10_find_top
 press A
 wait 10

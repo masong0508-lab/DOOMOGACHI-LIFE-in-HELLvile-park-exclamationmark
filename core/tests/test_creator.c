@@ -12,6 +12,7 @@
 #include "doomo/playas.h"
 #include "doomo/part_meta.h"
 #include "doomo/look_pool.h"
+#include "doomo/lang.h"
 
 static void frames(int n, uint32_t b)
 {
@@ -734,6 +735,70 @@ TEST(creator_copy_a_premade_look)
     CHECK(unlock_has(CRU_COPY_PREMADE));
 }
 
+TEST(creator_copy_searches_names_in_the_selected_source)
+{
+    open_creator(-1);
+    press(BTN_START);
+    press_n(BTN_DOWN, cr_menu_index(CM_COPY));
+    press(BTN_A);
+    press(BTN_START);
+    CHECK(scene_top() == &SCENE_TEXT_ENTRY);
+    if (scene_top() != &SCENE_TEXT_ENTRY) return;
+    type_text("uMbLe\n");
+    frames(2, 0);
+    CHECK(cr.copy_count > 0);
+    {
+        int i, found = 0;
+        for (i = 0; i < cr.copy_count; i++)
+            if (cr_copy_id_at(i) == ROSTER_ID_GRUMBLEGUTS) found = 1;
+        CHECK(found);
+    }
+    press(BTN_R);                                      /* same search in an empty town */
+    CHECK_EQ(cr.copy_count, 0);
+    CHECK_EQ(cr_copy_id_at(0), -1);
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COPY);
+    press(BTN_L);
+    press(BTN_START);
+    type_text("\b\b\b\b\b");
+    type_text("giggs  \n");
+    frames(2, 0);
+    CHECK_EQ(cr.copy_count, 1);
+    CHECK_EQ(cr_copy_id_at(0), ROSTER_ID_MAYOR);
+    CHECK_EQ(cr_copy_id_at(1), -1);
+    doomo_town.opt[OPT_LANGUAGE] = LANG_ES;
+    press(BTN_START);
+    type_text("\b\b\b\b\b");
+    type_text("alcalde\n");
+    frames(2, 0);
+    CHECK_EQ(cr.copy_count, 1);
+    CHECK_EQ(cr_copy_id_at(0), ROSTER_ID_MAYOR);
+    press(BTN_A);
+    CHECK_EQ(RES_SPECIES(&cr.draft), SPECIES_TURKEY);
+}
+
+TEST(creator_copy_keeps_the_previewed_gene_details)
+{
+    int id = town_alloc(0);
+    DoomoResident *model = town_res(id);
+    CHECK(model != NULL);
+    if (!model) return;
+    resident_default(model);
+    model->status = RES_ALIVE;
+    strcpy(model->name, "Test model");
+    gene_set(model->gene, GF_HANDEDNESS, 1);
+    open_creator(-1);
+    press(BTN_START);
+    press_n(BTN_DOWN, cr_menu_index(CM_COPY));
+    press(BTN_A);
+    CHECK_EQ(cr.copy_src, 0);
+    CHECK_EQ(cr_copy_id_at(cr.copy_sel), id);
+    CHECK_EQ(gene_get(cr_copy_res(id)->gene, GF_HANDEDNESS), 1u);
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(gene_get(cr.draft.gene, GF_HANDEDNESS), 1u);
+}
+
 TEST(creator_nicknames_persist_and_follow_the_citizen)
 {
     const DoomoSaveExt *ext = doomo_save_ext_extra;
@@ -910,9 +975,12 @@ TEST(creator_grid_lists_every_choice_with_its_icon)
             press(BTN_A);
             CHECK_MSG(cr.phase == CRP_GRID, "%s does not open the grid", row->label);
             CHECK_EQ(cr.g_n, cr_visible_count(row));
+            for (k = 0; k < cr.g_n; k++)
+                if (cr_grid_choice(k) == cr.pick_orig)
+                    CHECK_MSG(cr.g_sel == k, "%s opens on a different part than the resident wears", row->label);
             for (k = 0; k < cr.g_n; k++) {
                 int v = cr_grid_choice(k);
-                CHECK_MSG(part_icon_index(cr.g_meta[k]) >= 0, "%s choice %d has no icon", row->label, v);
+                CHECK_MSG(part_icon_index(cr.browse_index.grid_meta[k]) >= 0, "%s choice %d has no icon", row->label, v);
                 /* CR9: the lock bits made on opening are the locks */
                 CHECK_EQ((cr.g_lock[v >> 3] >> (v & 7)) & 1, cr_value_locked(row, v));
             }
@@ -996,6 +1064,20 @@ TEST(creator_grid_filters_and_search)
     press(BTN_SELECT);
     CHECK_EQ(cr.g_find[0], 0);
     press(BTN_B);
+}
+
+TEST(creator_grid_searches_the_name_on_the_translated_hat)
+{
+    open_creator(-1);
+    doomo_town.opt[OPT_LANGUAGE] = LANG_ES;
+    go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    press(BTN_A);
+    press(BTN_START);
+    type_text("chistera\n");
+    frames(2, 0);
+    CHECK_EQ(cr.g_n, 1);
+    CHECK_EQ(cr_grid_choice(cr.g_sel), HAT_TOP_HAT);
+    CHECK(catalog_text_matches("T" STR_ES_u "nica", "TUNICA"));
 }
 
 TEST(creator_camera_follows_the_slot)

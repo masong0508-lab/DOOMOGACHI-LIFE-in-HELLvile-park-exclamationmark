@@ -846,8 +846,21 @@ typedef struct StillPose {
     uint32_t palette;
 } StillPose;
 static StillPose last_pose;
+/* Large outdoor rectangles often contain long runs of identical cells.
+ * Keep complete bytes, including flags and tags, in the same 4 KiB as
+ * the raw snapshot. Each run ends within its row. */
+typedef struct CellWords { uint32_t lo, hi; } CellWords;
+typedef struct StillRun {
+    CellWords words;
+    unsigned count;
+} StillRun;
 static struct {
-    DoomoCell cells[STILL_CELLS] __attribute__((aligned(4)));
+    union {
+        DoomoCell cells[STILL_CELLS] __attribute__((aligned(4)));
+        StillRun runs[STILL_CELLS * sizeof(DoomoCell) / sizeof(StillRun)];
+    } map;
+    int run_count;
+    uint8_t retry;
     struct { uint8_t x, y; int16_t floor, ceil; } mover[STILL_MOVERS];
     int x, y, w, h, movers;
     const uint8_t *tex[R3D_MAXTEX], *sky;
@@ -861,11 +874,22 @@ void r3d_drop_columns(void)
     still_valid = 0;
 }
 
+/* DoomoMap.cells is word-aligned (asserted above) and cells are 8 bytes.
+ * Copy into words without aliasing the live DoomoCell through an integer
+ * pointer. The ARM compiler can load both words directly. */
+DOOMO_STATIC_ASSERT(sizeof(CellWords) == sizeof(DoomoCell), still_cell_width);
+static inline CellWords still_words(const DoomoCell *cell)
+{
+    CellWords words;
+    memcpy(&words, __builtin_assume_aligned(cell, 4), sizeof(words));
+    return words;
+}
+
 static int still_capture_map(const RayStart *start)
 {
     const DoomoMap *m = r3f.map;
     int x0 = start->px >> 16, x1 = x0, y0 = start->py >> 16, y1 = y0;
-    int col, x, y;
+    int col, x, y, compressed;
     for (col = 0; col < r3f.ncol; ++col) {
         int idx = r3d_ray_end[col];
         if ((unsigned)idx >= (unsigned)(m->w * m->h)) return 0;
@@ -880,12 +904,30 @@ static int still_capture_map(const RayStart *start)
     still.y = y0;
     still.w = x1 - x0 + 1;
     still.h = y1 - y0 + 1;
-    if (still.w * still.h > STILL_CELLS) return 0;
+    compressed = still.w * still.h > STILL_CELLS;
+    still.run_count = 0;
     still.movers = 0;
     for (y = y0; y <= y1; ++y) {
         const DoomoCell *row = &m->cells[y * m->w + x0];
-        memcpy(&still.cells[(y - y0) * still.w], row, still.w * sizeof(*row));
+        if (!compressed)
+            memcpy(&still.map.cells[(y - y0) * still.w], row, still.w * sizeof(*row));
         for (x = x0; x <= x1; ++x) {
+            if (compressed) {
+                CellWords cell = still_words(&row[x - x0]);
+                StillRun *end = still.map.runs + still.run_count;
+                if (x != x0 && end[-1].words.lo == cell.lo && end[-1].words.hi == cell.hi) {
+                    ++end[-1].count;
+                } else {
+                    if (still.run_count == (int)(sizeof(still.map.runs) / sizeof(StillRun))) {
+                        /* A dense rectangle need not retry compression on every draw. */
+                        still.retry = 8;
+                        return 0;
+                    }
+                    end->words = cell;
+                    end->count = 1;
+                    ++still.run_count;
+                }
+            }
             if (row[x - x0].flags & (CELL_DOOR | CELL_LIFT)) {
                 int i = still.movers;
                 if (i == STILL_MOVERS) return 0;
@@ -903,10 +945,22 @@ static int still_capture_map(const RayStart *start)
 static int still_map_matches(void)
 {
     const DoomoMap *m = r3f.map;
-    int i;
+    int i, run = 0;
     for (i = 0; i < still.h; ++i) {
         const DoomoCell *row = &m->cells[(still.y + i) * m->w + still.x];
-        if (memcmp(&still.cells[i * still.w], row, still.w * sizeof(*row))) return 0;
+        if (!still.run_count) {
+            if (memcmp(&still.map.cells[i * still.w], row, still.w * sizeof(*row))) return 0;
+        } else {
+            const DoomoCell *end = row + still.w;
+            while (row < end) {
+                const StillRun *expected = &still.map.runs[run++];
+                unsigned j;
+                for (j = 0; j < expected->count; ++j) {
+                    CellWords cell = still_words(row++);
+                    if (cell.lo != expected->words.lo || cell.hi != expected->words.hi) return 0;
+                }
+            }
+        }
     }
     /* A mover can change by several world units before its raw cell's
      * eight-unit height step changes. Compare its effective heights too. */
@@ -980,7 +1034,9 @@ static void draw_columns(const RayStart *start, int detail)
     }
     still_valid = 0;
     r3d_columns(start);
-    if (hold && still_textures(1) && still_capture_map(start)) {
+    if (!hold) { still.retry = 0; return; }
+    if (still.retry) { --still.retry; return; }
+    if (still_textures(1) && still_capture_map(start)) {
         still_image(1);
         memset(etex_src, 0, sizeof(etex_src));
         memcpy(still.clips, r3d_nclips, sizeof(still.clips));

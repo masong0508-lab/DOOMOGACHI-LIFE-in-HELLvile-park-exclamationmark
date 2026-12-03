@@ -1,0 +1,89 @@
+# Balanced, no movement input. Six 200-tick views with the live actor pool.
+# Each reaches 20 drawn FPS while the simulation runs at 29 TPS or better.
+wait 40
+expect-log doomo: init
+sync on 61
+opt 63 0
+seed 1
+scene TITLE
+wait 2
+push BREACH 2
+wait 40
+expect-scene BREACH
+press A
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary sewers first
+expect-logic 29 stationary sewers first
+
+seed 1
+scene TITLE
+wait 2
+push BREACH 2
+wait 40
+expect-scene BREACH
+press A
+wait 12
+press SELECT
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary sewers third
+expect-logic 29 stationary sewers third
+
+seed 1
+scene TITLE
+wait 2
+push BREACH 4
+wait 40
+expect-scene BREACH
+press A
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary graveyard first
+expect-logic 29 stationary graveyard first
+
+seed 1
+scene TITLE
+wait 2
+push BREACH 4
+wait 40
+expect-scene BREACH
+press A
+wait 12
+press SELECT
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary graveyard third
+expect-logic 29 stationary graveyard third
+
+seed 1
+scene TITLE
+wait 2
+push BREACH 6
+wait 40
+expect-scene BREACH
+press A
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary underbelly first
+expect-logic 29 stationary underbelly first
+
+seed 1
+scene TITLE
+wait 2
+push BREACH 6
+wait 40
+expect-scene BREACH
+press A
+wait 12
+press SELECT
+wait 12
+fps start
+wait 200
+expect-fps 20 stationary underbelly third
+expect-logic 29 stationary underbelly third

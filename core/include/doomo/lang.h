@@ -31,8 +31,8 @@
  * (format LNG2 below), linked on the ROM platforms (GBA, native,
  * Dreamcast). The PS1 links none of them (RAM): it links
  * core/gen/lang_res_<id>.c instead, each language's short strings of
- * ui_main.tsv, and returns those from plat_lang_table() (ps1/src/
- * lang_ps1.c); L6 replaces that with tables read from the disc. Story
+ * ui_main.tsv and ui_creator.tsv, and returns those from plat_lang_table()
+ * (ps1/src/lang_ps1.c); L6 replaces that with tables read from the disc. Story
  * text is separate: core/lang/story/<pack>.tsv -> core/tools/textpack.py.
  *
  * SPEED. English is a compare and a return. Another language hashes the

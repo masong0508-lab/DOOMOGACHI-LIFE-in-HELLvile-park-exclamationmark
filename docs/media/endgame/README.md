@@ -1,6 +1,16 @@
 # Endgame screenshot gallery
 
-The latest six native GBA frames come from ROM `8c101bf1aa0e4a0d3f19b82d17ac4ee492d2cf1e66215e2d2ea1e99c69f9970a`. They show the courtyard, Bishop Bonebottom, Pipe Works, Gary’s bandstand, the skybridge and Bone Jester’s organ gate. The sheet enlarges pixels exactly 2×. Both versions of the bandstand capture are included so the objective text can be reviewed separately. [Latest sheet](studio-and-field/overview.png) · [Native images](studio-and-field) · [Paired moving-route timings](../../benchmarks/gba-3d-fps-20-dec2.csv)
+## December 3 release
+
+The six views below were recaptured in mGBA from the release cartridge
+`25c1c3c4ecf56ec4793b93dea3e03a87e6212ab9421989fbf8e67a1b64398aa7`.
+Pipe Works in first person and Gary’s bandstand in third person each averaged 24.5 drawn FPS
+over 60 logic ticks with live enemies. Both kept the 120×80 world and the native 240×160 HUD.
+[Six endgame screenshots](dec3-review.png) · [Capture route](../../../gba/harness/scripts/endgame_review.txt)
+
+## December 2 Studio and field build
+
+The six native GBA frames come from ROM `8c101bf1aa0e4a0d3f19b82d17ac4ee492d2cf1e66215e2d2ea1e99c69f9970a`. They show the courtyard, Bishop Bonebottom, Pipe Works, Gary’s bandstand, the skybridge and Bone Jester’s organ gate. The sheet enlarges pixels exactly 2×. Both versions of the bandstand capture are included so the objective text can be reviewed separately. [Studio and field sheet](studio-and-field/overview.png) · [Native images](studio-and-field) · [Paired moving-route timings](../../benchmarks/gba-3d-fps-20-dec2.csv)
 
 ## December 2 combat follow-up
 

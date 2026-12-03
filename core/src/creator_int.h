@@ -240,7 +240,8 @@ typedef struct CrState {
     uint8_t  rand_tab;              /* the menu's Randomise scope: 0 all, 1 this tab */
     uint8_t  copy_src;              /* 0 town, 1 premade roster              */
     int16_t  copy_sel, copy_top, copy_count;
-    int16_t  copy_memo_k, copy_memo_id;
+    char     copy_find[DOOMO_NAME_LEN];
+    uint16_t copy_revision;
 
     /* preview */
     uint8_t  spooky;                /* possessed preview                     */
@@ -304,7 +305,15 @@ typedef struct CrState {
     uint8_t  g_filt[CR_GRID_FILT];  /* chip: kind << 5 | arg (GFK_*)          */
     int16_t  g_sel, g_top;          /* cursor (position in g_idx), first row  */
     uint8_t  g_idx[CR_GRID_MAX];    /* listed choices (row index form)        */
-    uint16_t g_meta[CR_GRID_MAX];   /* their doomo_part_meta rows             */
+    /* Only one browser can be open. Share its index so a search over all
+     * 1,000 names takes no permanent RAM and never rescans names while drawing. */
+    union {
+        uint16_t grid_meta[CR_GRID_MAX];    /* visible part catalog rows */
+        struct {
+            uint32_t mask[(ROSTER_COUNT + 31) / 32];
+            uint16_t end[(ROSTER_COUNT + 31) / 32]; /* cumulative match counts */
+        } names;
+    } browse_index;
     uint8_t  g_lock[CR_GRID_MAX / 8];  /* CR9: lock bit of every choice of the row, made on open */
     char     g_find[12];            /* search letters ("" none)               */
     char     g_findbuf[12];
@@ -389,6 +398,7 @@ int  cr_menu_list(uint8_t *out);       /* the listed CM_ ids in order, returns h
 int  cr_menu_index(int cm);            /* row of a CM_ id in that list, -1 = not listed */
 int  cr_menu_group(int cm);            /* entries of one group sit together     */
 /* copy picker: k-th entry's resident id / record / name */
+int  cr_copy_rows(void);
 int  cr_copy_id_at(int k);
 const DoomoResident *cr_copy_res(int id);
 /* Number of selectable rows above / the index of the selected row in
@@ -441,7 +451,7 @@ typedef struct CrLayout {
     int sw, sh, big;                    /* big = 320x240-class screen      */
     int px, py, pw, ph;                 /* preview pane                    */
     int lx, ly, lw, lh;                 /* list window                     */
-    int tx, ty, tcell;                  /* tab strip                       */
+    int tx, tcell;                  /* tab strip                       */
     int rows_y, row_h, rows;            /* visible list rows               */
     int foot_y;                         /* detail line under the rows      */
     int fig_scale, ftr_scale, por_scale;/* figure / turntable / bust scale */
@@ -455,7 +465,6 @@ void cr_pill(int x, int y, int w, int h, uint8_t fill, uint8_t outline, uint8_t 
 void cr_padlock(int x, int y, uint8_t c, uint8_t hole);
 const char *cr_fit(const char *s, int maxw, char *buf);       /* buf >= 48 */
 const char *cr_marquee(const char *s, int maxw, char *buf);   /* buf >= 48 */
-void cr_draw_tab_icon(int x, int y, int tab);
 /* G2-CR: plat_panel_begin for a creator region (CRR_*): 1 draw, 0 kept, 2 nothing to do (the held
  * frame carries it on both pages: return without plat_panel_end) */
 int  cr_region(int r, int id, int x, int y, int w, int h, uint32_t key);

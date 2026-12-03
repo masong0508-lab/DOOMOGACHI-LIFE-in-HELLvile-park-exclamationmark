@@ -42,7 +42,7 @@ const char *creator_nickname(int id); /* "" if none */
 
 ## The tabs
 
-L / R switch tabs (icons in the strip, the name in the list header). Every
+L / R switch tabs. The strip highlights the active icon, and the list header names the tab. Every
 row edits exactly one byte of a draft `DoomoResident`, so *every* field of
 `DoomoLook` and every identity field of `DoomoResident` is editable (the
 test `creator_rows_cover_every_field` checks it). Section captions
@@ -60,9 +60,8 @@ test `creator_rows_cover_every_field` checks it). Section captions
 | Profile | name and nickname (on-screen keyboard), pronouns, who they crush on, birthday month and day, favourite food, hated food, hobby, music, favourite colour, fear, catchphrase |
 | Home | moves to Hillvile / Hellvile (new citizens only, and in the story only once the wall is down), born in (heritage, `RF_HELLBORN`), favourite (`RF_FAVORITE`), plus a live preview of the apartment block with their window lit up (floor / room of the slot, free homes) - or the protagonist's HaHaland cottage |
 
-The list header names the tab and the section of the selected row ("Face > Eyes"; on 240x160
-the section alone when both do not fit); SELECT + UP / DOWN jumps to the next / previous section
-(the button bar says so every few seconds). Every row has a help line saying what it is for and how to
+The list header shows **Basics** or **Details**. When the selected row belongs to a section whose caption
+has scrolled away, the header also names that section. SELECT + UP / DOWN jumps between sections. Every row has a help line saying what it is for and how to
 change it (`cr_row_help`): the button bar shows it as its tip on 240x160, and a second footer line
 shows it on 320x240. The START menu's **Rows** entry (LEFT / RIGHT or A) switches between *every
 detail* (the default, every row) and *just the basics*, which hides the fine-tuning rows
@@ -107,13 +106,11 @@ Quit. Nothing is shown greyed out. `cr.menu_sel` holds a `CM_*` id, and
 
 ## The preview
 
-* Full-body `figure_image()` on a little stage (wallpaper, rug, drifting
-  hearts or embers), bouncing on every change with sparkles, hearts and
-  stars. It blinks, breathes, wags and animates its aura by itself, and
-  the expression cycles through the personality's own face.
+* The citizen stands on a plain stage with a contrasting floor and platform. A change makes the
+  figure hop. The camera switches to a plain portrait background for face and headwear work.
 * The camera follows the row (`cr_camera`, CR6): on the Head & Face and Hair tabs and on the hat,
   horn and halo rows (and their colour / size rows) a close-up bust (`portrait_render`, re-rendered
-  only when its animation phase changes; on 240x160 the head is cropped and shown at 2x); on the
+  only when its animation phase changes, with the entire portrait fitted to the handheld pane); on the
   shoes and bottom rows the legs (the lower half of the figure at 2x, 3x on 320x240); on the tail
   and wings rows the citizen turns round ("Back view", the fighter's back view).
 * SELECT turns the preview into a turntable (`fighter_render`, 8 views,
@@ -121,9 +118,8 @@ Quit. Nothing is shown greyed out. `cr.menu_sel` holds a `CM_*` id, and
 * "Possessed peek" shows the citizen possessed (just for fun).
 * A locked part is worn by the citizen in lavender: only the part itself (the pixels where the
   look wearing it differs from the draft without it; for a part that reshapes the head, only the
-  colours the draft does not use), with a bubble with its unlock hint (at most 3 lines, 4 on 320x240,
-  inside the pane; at the top on the legs camera, clear of the shoes; the footer always has the whole
-  hint). Other locked options (paints, presets) still show as a lavender silhouette.
+  colours the draft does not use). A compact lock marks the preview and the footer gives the unlock
+  condition. Other locked options (paints, presets) still show as a lavender silhouette.
 * The look on screen is throttled (a new figure costs about two GBA ticks; on the GBA it is drawn in
   slices while the last one stays up, "Speed" below),
   so holding a direction stays smooth.
@@ -162,9 +158,11 @@ The creator's own unlockables (ids 256..319, `doomo_unlocks_creator`):
   the heritage and the slot.
 * **Randomise this tab**: only that tab's fields (the Body tab keeps the
   species coherent).
-* **Copy a look**: from any citizen in the town or from any of the 1000
-  premade citizens (SELECT / L / R switch the source); the preview shows
-  the look before you copy it.
+* **Copy a look** opens a preview of the town's residents or the 1,000 premades. START searches for
+  letters anywhere in the displayed or original name. For example, enter `Giggs` to try the roster's turkey Mayor. SELECT,
+  L or R switches sources and keeps the search. The counter shows the selected match and total.
+  A copies the base appearance and extended look subject to the usual unlock and age rules.
+  B returns to the editor. Undo restores the previous look.
 * **Presets**: 3 per species (72), 20 outfit sets, 12 voice types; LEFT /
   RIGHT previews a preset on the figure, A applies it.
 * **Name ideas**: LEFT/RIGHT on the name rolls a cute (or spooky) name;
@@ -272,8 +270,9 @@ shoes, hat, accessory) opens `creator_grid.c` over the list window:
 * **filter chips**, stepped with L / R: All, Unlocked (when the slot has locked parts), the slot's
   shape chips (hats: Caps, Soft, Tall, Wide, Crowns, Ears ...) and its themed sets (Mayor Giggs'
   Tea Party, Hellvile Pits Punk ...); the header counts "3/8 of 24";
-* **search**: START opens the keyboard; a few letters keep the parts whose name or set name holds
-  them (`part_matches`); the letters show next to the chip; SELECT shows everything again;
+* START searches both the displayed and English names of parts and themed sets. Matching ignores
+  case, and Spanish accents can be typed as their plain letters on the controller keyboard. The letters
+  show next to the chip. SELECT clears the search and filter and keeps the highlighted part when it is available;
 * the footer names the part and its set, or for a locked one its name and how to unlock it (the
   whole hint: a marquee when it is longer than the line, on both screens);
 * parts above the draft's age class are not listed at all (CR12);
@@ -308,6 +307,31 @@ When CR3 flips more lists live and CR4 adds parts, `make -C core gen` draws thei
 PS1's packed icons grow with them; since CR10 their bytes are in SPU RAM, not in the creator overlay).
 
 ## Speed (CR9)
+
+### December 3 handheld and console measurements
+
+The same mGBA controller script ran on the V20 baseline (`8e09e74c`) and the revised release.
+Each row covers 120 or 130 logic ticks. The handheld now keeps the copy list on both display pages
+and reads the premades' names and species directly from the roster.
+
+| GBA interaction | Drawn FPS, before → after | Average work (ms) | Worst work (ms) |
+| --- | ---: | ---: | ---: |
+| Scroll the species grid | 26.9 → 29.7 | 24.8 → 18.5 | 51.7 → 39.6 |
+| Change the Outfit value | 27.8 → 29.7 | 25.4 → 20.7 | 44.9 → 39.5 |
+| Pause on Copy a look | 29.7 → 30.1 | 26.4 → 3.6 | 36.8 → 29.5 |
+| Scroll the premade cast | 27.8 → 29.9 | 28.3 → 16.7 | 126.9 → 32.1 |
+
+`make -C gba test-creator` gates grid scrolling, Outfit value edits, and cast browsing at 28 drawn
+FPS. It also enters Free Play through the title, creates an empty island, spells Giggs on the
+handheld keyboard, copies the look, and returns to the island with the first resident.
+[First-resident screenshots](media/creator-first-resident.png)
+
+On the PlayStation release in PCSX-Redux, the worst displayed-frame gap fell from 50.0 to 33.3 ms
+while scrolling the grid and from 66.7 to 50.0 ms while changing an Outfit value. Flycast presented
+120 frames in 239–240 video refreshes. Play! measured 29.91–30.09 logic ticks per emulated second
+in the tested Creator windows. Its renderer skips identical uploads, so that logic rate also includes
+ticks that reuse the previous picture.
+
 
 Measured with `make -C gba profile-creator` (the CR0 script) on the GBA (libmgba, drawn fps /
 average work of a drawn tick; a 30 Hz tick is 33.4 ms):
@@ -494,7 +518,7 @@ inherits a stale nickname.
 | | 240x160 (GBA) | 320x240 (PS1) |
 |---|---|---|
 | tab strip | 9 x 21 px cells + L/R caps | 9 x 29 px cells |
-| preview pane | 86 x 122, figure 1x, bust 2x (cropped), turntable 2x | 120 x 195, figure 2x, bust 2x, turntable 3x |
+| preview pane | 86 x 122, figure 1x, full bust fitted to pane, turntable 2x | 120 x 195, figure 2x, bust 2x, turntable 3x |
 | list | 145 x 122, 8 rows of 11 px | 189 x 195, 13 rows of 12 px |
 
 The START menu (`cr_menu_rect`) lists up to 9 entries (Undo, Redo and Reset with the Rows entry). On
