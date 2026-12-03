@@ -88,6 +88,8 @@ typedef struct Pose {
      * bend is a stable elbow side (+/-1), not a per-frame guess. Reach is bounded. */
     float contact_x[2], contact_y[2], contact_w[2];
     int contact_bend[2];
+    int hug_front;         /* 0 normal, 1 left or 2 right foreground arm */
+    int flops_cup;         /* Pip's right arm draws over the toy, never behind it */
 } Pose;
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };
@@ -143,6 +145,10 @@ void rig_play(const Skin *k, PoseFn fn, void *ctx, float t, Pose *out);
 extern float rig_hand_x[2], rig_hand_y[2], rig_head_x, rig_head_y, rig_top_y, rig_mouth_x, rig_mouth_y,
              rig_body_x, rig_body_y;
 extern float rig_foot_x[2], rig_foot_y[2];   /* centre of the left / right foot, world coordinates */
+/* Opt-in pair compositing. Body pass then foreground-arm pass, with the
+ * same deterministic pose. Ordinary shots retain layer zero. */
+enum { RIG_ALL, RIG_HUG_BODY, RIG_HUG_FORE };
+extern int rig_hug_layer;
 extern uint8_t rig_shadow;   /* colour of the contact shadow, 0 = none */
 /* [appeal] close-up detail: -1 by zoom (default: 0 below about 2 px a design unit, 1 from 2, 2 from 3.4),
  * 0 never (the far drawing at any zoom), 1 or 2 always (every character in the frame).

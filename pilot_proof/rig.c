@@ -11,6 +11,7 @@
 float rig_hand_x[2], rig_hand_y[2], rig_head_x, rig_head_y, rig_top_y, rig_mouth_x, rig_mouth_y, rig_body_x, rig_body_y;
 float rig_foot_x[2], rig_foot_y[2];
 uint8_t rig_shadow = 0;
+int rig_hug_layer = RIG_ALL;
 
 static float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 static float c01(float v) { return clampf(v, 0, 1); }
@@ -633,7 +634,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float turn = clampf(p->turn, -1, 1), tdir = turn >= 0 ? 1.0f : -1.0f, at = fabsf(turn);
 #define LX(lx, ly) (x + ((lx) * cl - (ly) * sl) * s)
 #define LY(lx, ly) (fy0 + ((lx) * sl + (ly) * cl) * s)
-    if (rig_shadow && !g_sil) {
+    if (rig_hug_layer != RIG_HUG_FORE && rig_shadow && !g_sil) {
         float sh = clampf(p->lift / (s * 30), 0, 0.6f);
         wd_blob_ol(x, gy + 0.3f * s, (8.5f - 5 * sh) * s, (1.7f - sh) * s, 0, rig_shadow, rig_shadow, 0);
     }
@@ -646,7 +647,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float bodyy = -10.5f * sq + 3.4f * p->kneel, heady = bodyy - 12.0f * sq + p->head_dy;
     float hsz = (kind == SK_MASCOT ? 1.18f : kind == SK_BUNNY ? 1.04f : kind == SK_IMP ? 0.92f : 1.0f) * (1 + clampf(k->headsz, -0.2f, 0.3f));
     /* tail, behind everything */
-    if (at > 0.25f || kind == SK_IMP || kind == SK_CAT) {
+    if (rig_hug_layer != RIG_HUG_FORE && (at > 0.25f || kind == SK_IMP || kind == SK_CAT)) {
         float tx = -tdir * (6.2f * wdt), ty = -6.5f * sq;
         if (kind == SK_BUNNY || kind == SK_SHEEP) bl(LX(tx + d->tail * 3, ty), LY(tx, ty), 2.5f * s, 2.4f * s, 0, PAL_WHITE, 0);
         else if (kind == SK_BEAR || kind == SK_PLUSH) bl(LX(tx, ty), LY(tx, ty), 2.0f * s, 1.9f * s, 0, furd, 0);
@@ -708,6 +709,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         /* [mechanics] end */
     }
     int far_arm = at > 0.3f ? (turn > 0 ? 1 : 0) : -1;
+    if (p->hug_front == 1 || p->hug_front == 2) far_arm = 2-p->hug_front;
+    if (p->flops_cup && (XF & RX_FLOPS)) far_arm = 0;
     Ell bodyE = { 0, 0, 1, 1, 1, 0 };
     int floury = kind == SK_SHEEP && (XF & RX_APRON), cuffs = lod >= 1 && ((XF & (RX_JACKET | RX_KNIT)) || mascot);
     /* [appeal] an arm: a near arm lays a soft shadow on the body under it; a cuff; the paw with its thumb */
@@ -716,6 +719,12 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         joined_arm(shx[i],shy[i],elx[i],ely[i],hax[i],hay[i],s,of); \
         if (cuffs) bl(hax[i] - cosf(rig_hand_a[i]) * 2.1f * s, hay[i] - sinf(rig_hand_a[i]) * 2.1f * s, 0.9f * s, 2.35f * s, rig_hand_a[i], mascot ? PAL_GRAY_L : wd_lt(of), 0); \
         paw(hax[i], hay[i], rig_hand_a[i], i ? 1.0f : -1.0f, s, mascot ? PAL_WHITE : fur, i ? p->pawR : p->pawL, floury); } while (0)
+    /* Recompute exactly the same joints, but draw only the selected arm.
+     * No second shadow, tail, face, torso or feet can overpaint the partner. */
+    if (rig_hug_layer == RIG_HUG_FORE) {
+        if (p->hug_front == 1 || p->hug_front == 2) ARM(p->hug_front-1);
+        return;
+    }
     if (far_arm >= 0) ARM(far_arm);
     /* legs and feet */
     for (int i = 0; i < 2; i++) {
@@ -1127,13 +1136,16 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     /* [fix] RX_FLOPS_TUCK (opt-in): Mr. Flops tucked under the left forearm, drawn before the near arms (the appeal pass's place) */
     if ((XF & RX_FLOPS) && (XF & RX_FLOPS_TUCK)) { float fa_ = rig_hand_a[0]; flops_draw((elx[0] + hax[0]) * 0.5f + cosf(fa_) * 0.6f * s - 3.1f * s, (ely[0] + hay[0]) * 0.5f - 1.2f * s, s, d, lod); }
     /* near arms last, so a raised paw is in front of the head */
-    if (far_arm != 0) ARM(0);
-    if (far_arm != 1) ARM(1);
+    if (rig_hug_layer != RIG_HUG_BODY || !p->hug_front) {
+        if (far_arm != 0) ARM(0);
+        if (far_arm != 1 && !(p->flops_cup && (XF & RX_FLOPS))) ARM(1);
+    }
     /* [fix] Mr. Flops held in the left paw and pressed to the body, as the old rig held him: over the arms, then
      * the paw that holds him once more over his middle, so he reads as held, also when that arm is the far one */
     if ((XF & RX_FLOPS) && !(XF & RX_FLOPS_TUCK)) {
         flops_draw(hax[0], hay[0] - 1.5f * s, s, d, lod);
         paw(hax[0], hay[0], rig_hand_a[0], -1.0f, s, mascot ? PAL_WHITE : fur, p->pawL, floury);
+        if (p->flops_cup) ARM(1); /* second paw is attached and visibly cups the toy */
     }
 #undef LX
 #undef LY

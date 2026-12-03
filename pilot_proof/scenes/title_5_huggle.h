@@ -18,30 +18,62 @@ static void hug_bg(float t, int k) {
     int i = k > 5 ? 5 : k;
     burst(120, 90, BG[i][0], BG[i][1], (G0 + t) * 0.035f, 10);    /* the carousel turns; it gets lighter with every hug */
 }
-/* Contact is posed, not a loose oscillation. The hands move once toward
- * the other body, remain there through the squeeze, and ease back. c =
- * {rest x, feet y, side, identity}; identity 3/34 denotes silent Sunny. */
-static void hugger(float t, Pose *p, void *ctx) {
-    float *c=ctx, side=c[2], tt=fmaxf(0,t);
-    float approach=k_ease(tt,0,7), release=k_ease(tt,20,29);
-    float hold=approach*(1-release), sq=k_pulse(tt,8,12);
-    pose_rest(p,c[0],c[1]);
-    act_walk_to(p,tt,0,8,c[0]-side*3,c[0]+side*3.0f,2);
-    p->turn=side*(0.48f+0.16f*hold); p->lean=side*(0.035f+0.085f*hold-0.035f*release);
-    p->sq*=1-0.07f*k_pulse(tt,5,6)-0.055f*sq;
-    p->head_tilt=side*0.08f*hold; p->head_dx=-side*0.55f*hold;
-    p->eyes=tt<5?EY_DOT:tt<21?EY_CLOSED:EY_HAPPY;
-    p->look_x=side*0.8f; p->mshape=MO_SMILE; p->mouth=0; p->blush=0.7f*hold; p->ears=1-0.15f*sq;
-    /* Lower arm wraps in front of the partner, upper one reaches around
-     * their shoulder. Different heights preserve a readable silhouette. */
-    int near=side>0?0:1, far=1-near;
-    p->armL=lerp(0.45f,1.30f,hold); p->armR=lerp(0.55f,1.48f,hold);
-    p->elbL=-0.7f*hold; p->elbR=-0.5f*hold;
-    p->pawL=p->pawR=hold>0.72f?PW_PALM:hold>0.18f?PW_SPREAD:PW_MITT;
-    rig_contact(p,near,c[0]+side*6.4f,c[1]-11.8f+0.7f*sq,hold,(int)side);
-    rig_contact(p,far,c[0]+side*11.4f,c[1]-17.0f+0.7f*sq,hold,(int)side);
-    if ((int)c[3]!=3 && (int)c[3]!=34 && tt<5)
-        act_lip(p,lip_shape(LIPV_ANY,(int)(G0+tt)),lip_open(LIPO_ANY,(int)(G0+tt))*0.6f);
+/* Huggles share an acting clock and partner-relative targets. The inside
+ * arm wraps across the partner's near chest, outside arm rests closer to
+ * its own ribs. Elbows have fixed sides, and the heads stay outside one
+ * another's silhouettes. Pair composition puts both foreground arms over
+ * the partner bodies rather than allowing the second body to erase them. */
+typedef struct HugPose { float cx,y,side,scale,other_scale,delay; int id,held; } HugPose;
+static float hug_hold(float t,int held) {
+    return held ? 1 : k_ease(t,3,10)*(1-k_ease(t,21,29));
+}
+static void linked_hug(float t,Pose *p,void *ctx) {
+    HugPose *c=ctx; float side=c->side,tt=fmaxf(0,t),a=c->scale,b=c->other_scale;
+    float hold=hug_hold(tt-c->delay,c->held),step=c->held?1:k_ease(tt,0,9);
+    float gap=(a+b)*(3.75f+1.2f*(1-step));
+    float sq=c->held ? 0.030f*k_pulse(fmodf(G0+tt+c->delay*2,30),9,10) : 0.05f*k_pulse(tt-c->delay,10,10);
+    float x=c->cx-side*gap,y=c->y;
+    pose_rest(p,x,y);
+    if(!c->held) act_walk_to(p,tt,0,9,c->cx-side*(a+b)*4.95f,c->cx-side*(a+b)*3.75f,1);
+    else p->plant=1;
+    p->turn=side*(0.62f-0.14f*hold);p->lean=side*(0.025f+0.035f*hold);
+    p->head_dx=-side*(0.45f+1.6f*hold); p->head_tilt=-side*0.065f*hold;
+    p->head_dy=-0.2f*hold; p->sq=1-sq;p->ears=1-0.10f*hold;
+    p->eyes=hold>0.83f?EY_CLOSED:hold>0.25f?EY_HAPPY:EY_DOT;
+    p->look_x=side*0.9f;p->look_y=0.1f;p->mshape=MO_SMILE;p->smile=0.28f*hold;p->blush=0.55f*hold;
+    int inside=side>0?1:0,outside=1-inside;
+    p->hug_front=inside+1;
+    p->armL=p->armR=0.34f; p->elbL=p->elbR=0.05f;
+    if(inside){p->armR=0.65f+0.85f*hold;p->elbR=-0.8f*hold;p->pawR=PW_PALM;}
+    else{p->armL=0.65f+0.85f*hold;p->elbL=-0.8f*hold;p->pawL=PW_PALM;}
+    /* Stagger the contact heights so the two paws don't merge into one. */
+    float py=y-(side>0?9.8f:13.0f)*b;
+    rig_contact(p,inside,c->cx+side*3.2f*b,py,hold,(int)-side);
+    rig_contact(p,outside,x+side*0.2f*a,y-10.3f*a,hold*0.65f,(int)side);
+    if(c->id!=3 && c->id!=34 && hold<0.32f)
+        act_lip(p,lip_shape(LIPV_ANY,(int)(G0+tt)),lip_open(LIPO_ANY,(int)(G0+tt))*0.5f);
+}
+static void pair_hug(Skin *a,Skin *b,float cx,float y,float t,int ia,int ib,int held) {
+    HugPose ca={cx,y,1,a->s,b->s,0,ia,held},cb={cx,y,-1,b->s,a->s,1.5f,ib,held};
+    int old=rig_hug_layer;
+    rig_hug_layer=RIG_HUG_BODY;rig_play(a,linked_hug,&ca,t,NULL);rig_play(b,linked_hug,&cb,t,NULL);
+    rig_hug_layer=RIG_HUG_FORE;rig_play(b,linked_hug,&cb,t,NULL);rig_play(a,linked_hug,&ca,t,NULL);
+    rig_hug_layer=old;
+}
+/* Unequal partner or a prop: a planted, readable reach to the actual
+ * partner surface. The other hand stays nearer the character's body. */
+static void hugger(float t,Pose *p,void *ctx) {
+    float *c=ctx,side=c[2],tt=fmaxf(0,t),hold=hug_hold(tt,0),sq=k_pulse(tt,10,9);
+    pose_rest(p,c[0],c[1]);act_walk_to(p,tt,0,8,c[0]-side*2,c[0]+side*2,1);
+    p->turn=side*0.62f;p->lean=side*0.055f*hold;p->sq=1-0.06f*sq;
+    p->head_tilt=-side*0.06f*hold;p->head_dx=-side*0.8f*hold;
+    p->look_x=side*0.9f;p->eyes=hold>0.7f?EY_CLOSED:EY_DOT;p->mshape=MO_SMILE;p->blush=0.5f*hold;
+    int inside=side>0?1:0,outside=1-inside;
+    p->armL=0.46f+0.55f*hold;p->armR=0.50f+0.75f*hold;p->elbL=-0.45f*hold;p->elbR=-0.65f*hold;
+    p->pawL=p->pawR=PW_PALM;p->hug_front=inside+1;
+    rig_contact(p,inside,c[0]+side*9.5f,c[1]-13.5f+0.4f*sq,hold,(int)-side);
+    rig_contact(p,outside,c[0]+side*1.5f,c[1]-10.3f,hold*0.65f,(int)side);
+    if((int)c[3]!=3&&(int)c[3]!=34&&hold<0.3f)act_lip(p,lip_shape(LIPV_ANY,(int)(G0+tt)),lip_open(LIPO_ANY,(int)(G0+tt))*0.6f);
 }
 /* H1 1920: "Hug-gle up!" - Father Fuzz and a Puff Demon. It was only frightened: it turns into hearts */
 static void s_hug1(float t, float len) {
@@ -56,8 +88,8 @@ static void s_hug1(float t, float len) {
 /* H2 1950: "Hug-gle up!" - Nana and Sunny, and a cloud of flour */
 static void s_hug2(float t, float len) {
     hug_bg(t, 1); wd_cam(0, -16, 2.45f); rig_shadow = 0;
-    float a[4] = { -12, 10, 1, 2 }, b[4] = { 12, 10, -1, 3 }; Skin n = sk_nana(), s = sk_sunny();
-    rig_play(&n, hugger, a, t, NULL); rig_play(&s, hugger, b, t, NULL);
+    Skin n=sk_nana(),s=sk_sunny(); pair_hug(&n,&s,0,10,t,2,3,0);
+    /* The body pass leaves the second character's head anchor intact. */
     rig_pet(rig_head_x, rig_top_y + 2 - 7 * k_pulse(t, 20, 9), 1.0f, G0 + t, -1, 1 - 0.25f * k_pulse(t, 9, 8), 1, 0);
     for (uint32_t i = 0; i < 9; i++) { float age = t - 2 - (i % 3); if (age > 0 && age < 18) wd_blob_ol((hashf(i) - 0.5f) * age * 2.4f, -16 - age * 0.6f + hashf(i + 9) * 10, 2.2f - age * 0.1f, 1.9f - age * 0.09f, 0, PAL_WHITE, PAL_PAINT(PAINT_BONE, 1), WB_OUT); }
     hug_top(t, 1, 0); (void)len;
@@ -72,54 +104,60 @@ static void s_hug3(float t, float len) {
     word("plink", wd_sx(20), wd_sy(-46), t - 9, PAL_WHITE);
     hug_top(t, 2, 0); (void)len;
 }
-/* H4 2010: "Snug-gle up!" - Pip hugs Mr. Flops (Pip's own choice). Behind, the Mayor hugs his clipboard, stiffly */
-static void h4_pip(float t, Pose *p, void *ctx) {
-    (void)ctx; float sq=k_pulse(t,8,12), in=k_ease(t,0,8), out=k_ease(t,21,29);
-    pose_rest(p,-10,12); p->plant=1; p->turn=0.16f;
-    p->armL=1.10f; p->elbL=-1.55f; p->pawL=PW_HOLD;
-    p->armR=lerp(0.45f,1.3f,in*(1-out)); p->elbR=-1.6f*in*(1-out);
-    p->pawR=PW_PALM; p->sq=1-0.08f*sq; p->lean=-0.04f*sq;
-    p->eyes=t<5?EY_DOT:EY_HAPPY; p->mshape=MO_SMILE; p->blush=0.65f; p->head_tilt=-0.10f*in; p->ears=1-0.1f*sq;
+/* H4 2010: a declaration, a child's tiny take, then a voluntary toy hug.
+ * Three beats: read the board, look up and question, draw Flops close. */
+static void h4_pip(float t,Pose *p,void *ctx) {
+    (void)ctx;float tt=fmaxf(0,t),look=k_ease(tt,4,11),ask=k_ease(tt,9,14)*(1-k_ease(tt,17,22));
+    float hug=k_ease(tt,17,24),sq=k_pulse(tt,22,7);
+    pose_rest(p,-12,12);p->plant=1;p->turn=0.28f+0.43f*look-0.50f*hug;
+    p->lean=0.025f*look-0.04f*hug;p->head_tilt=-0.11f*look+0.19f*hug;
+    p->head_dy=-0.65f*look+0.6f*hug;p->look_x=0.88f*(1-hug);p->look_y=-0.15f-0.75f*look+1.32f*hug;
+    p->blink=k_pulse(tt,8,3);p->browL=0.20f*ask;p->browR=0.38f*ask;
+    p->eyes=hug>0.76f?EY_HAPPY:EY_DOT;p->mshape=ask>0.45f?MO_O:MO_SMILE;p->mouth=0.10f*ask;
+    p->ears=1-0.14f*ask-0.08f*sq;p->sq=1-0.045f*sq;p->blush=0.32f+0.26f*hug;
+    p->armL=0.95f;p->elbL=-1.15f;p->pawL=PW_HOLD;p->flops_cup=1;
+    p->armR=0.40f+0.85f*ask+0.75f*hug;p->elbR=-0.65f*ask-0.95f*hug;p->pawR=ask>0.5f?PW_PALM:PW_HOLD;
+    rig_contact(p,0,-14.0f,2.4f-1.5f*hug,1,1);
+    rig_contact(p,1,-9.0f+3.8f*ask-3.2f*hug,1.2f-0.7f*ask,0.82f*(ask+hug),-1);
 }
-static void s_hug4(float t, float len) {
-    hug_bg(t, 3); wd_cam(0, -15, 2.45f); rig_shadow = 0;
-    Mayor m; giggs(&m, 22, 12, 0.8f, t, 9); m.flip = -1; m.expr = MX_WORRY; m.armR = 1.5f; m.armL = 1.4f; m.squash = 1 - 0.05f * k_pulse(t, 9, 8); m.look_x = lerp(0.65f, -0.35f, k_ease(t, 10, 18)); m.flutter = 0; m.fan = 0.2f;
-    mayor_draw(&m);
-    wd_rect(mayor_hand_x[1] - 5, mayor_hand_y[1] - 8, 8, 10, PAL_UI_CREAM, PAL_PAINT(PAINT_CARAMEL, 0)); wd_rect(mayor_hand_x[1] - 3, mayor_hand_y[1] - 9, 4, 2, PAL_GRAY, INK);
-    Skin p = sk_pip(); p.s = 0.9f; rig_play(&p, h4_pip, NULL, t, NULL);
-    if (t >= 9) heart_w(-12, -30 - (t - 9) * 0.5f, 2.2f, PAL_UI_RED);
-    hug_top(t, 3, 0); (void)len;
+static void h4_board(const Mayor *m) {
+    float hx=mayor_hand_x[1],hy=mayor_hand_y[1];(void)m;
+    wd_rect(hx-7,hy-8,10,10,PAL_UI_CREAM,INK);wd_rect(hx-3.7f,hy-9,4,2,PAL_GRAY,INK);
+    /* readable miniature declaration: title, two figures, and one arrow */
+    wd_text(hx-6.0f,hy-7.0f,"HUGGLE",0.20f,PAL_PAINT(PAINT_CHOCOLATE,1),0);
+    wd_blob(hx-4,hy-3,0.8f,0.9f,0,PAL_PAINT(PAINT_ROSE,1),0);
+    wd_blob(hx+0.2f,hy-3,0.8f,0.9f,0,PAL_PAINT(PAINT_TEAL,1),0);
+    wd_line(hx-3.5f,hy-1.5f,hx-0.5f,hy-1.5f,0.35f,PAL_PAINT(PAINT_CHOCOLATE,1));
 }
-/* H5 2040: "All of us" - the whole town in one pile, bouncing in three. Mascotty is in the middle, arms down */
-static void h5_one(float t, Pose *p, void *ctx) {
-    float *c=ctx, side=c[2], bt=(G0+t-2040)/10.0f, ph=bt-floorf(bt);
-    pose_rest(p,c[0],c[1]); p->plant=1; p->turn=0.22f*side;
-    p->sq=1+0.028f*sinf(PI*ph)-0.045f*expf(-ph*7); p->lean=side*0.07f;
-    int near=side>0?0:1, far=1-near;
-    p->armL=1.05f; p->armR=1.15f; p->elbL=-1.05f; p->elbR=-0.95f;
-    p->pawL=p->pawR=PW_PALM;
-    rig_contact(p,near,c[0]+side*3.2f,c[1]-11.4f,0.92f,(int)side);
-    rig_contact(p,far,c[0]+side*10.0f,c[1]-14.0f,0.92f,(int)side);
-    p->eyes=((int)c[3]&1)?EY_CLOSED:EY_HAPPY;
-    p->mshape=MO_SMILE; p->mouth=0; p->blush=0.7f; p->head_tilt=side*0.08f;
-    if ((int)c[3]!=8 && lip_singing(LIPV_ANY,(int)(G0+t),0)) act_lip(p,lip_shape(LIPV_ANY,(int)(G0+t)),lip_open(LIPO_ANY,(int)(G0+t))*0.55f);
+static void s_hug4(float t,float len) {
+    hug_bg(t,3);wd_cam(0,-16,2.45f);rig_shadow=0;
+    float show=k_ease(t,0,5),explain=k_ease(t,3,8)*(1-k_ease(t,16,22));
+    Mayor m;giggs(&m,22,12,0.8f,t,9);m.flip=-1;m.front=0.28f;m.expr=MX_SMUG;
+    m.armR=1.0f+0.48f*show;m.armL=0.35f+0.7f*explain;m.fan=0.12f;m.flutter=0;
+    m.look_x=lerp(-0.65f,-0.92f,k_ease(t,5,14));m.look_y=0.35f+0.40f*k_ease(t,8,16);
+    m.head_dy=0.55f*k_pulse(t,5,6);m.mouth=0.23f*lip_open(LIPO_ANY,(int)(G0+t))*(1-k_ease(t,16,20));
+    float hx,hy;mayor_hand_at(&m,1,&hx,&hy);
+    if(explain>0.02f)mayor_far_hand(&m,hx-2.5f*explain,hy-2.0f*explain,NULL,NULL);
+    mayor_draw(&m);h4_board(&m);
+    Skin p=sk_pip();p.s=0.82f;rig_play(&p,h4_pip,NULL,t,NULL);
+    if(t>=23)heart_w(-13,-30-(t-23)*0.32f,1.8f,PAL_UI_PINK);
+    hug_top(t,3,0);(void)len;
 }
-static void pile(float t, int shade, float cx) {
-    Skin cast[9] = { sk_citizen(71), sk_hattie(), sk_fuzz(), sk_nana(), sk_bloom(), sk_steamy(), sk_kevin(), sk_citizen(75), sk_sunny() };
-    static const float X[9] = { -52, -40, -27, -13, 14, 27, 40, 52, 0 }, Y[9] = { 6, 12, 5, 13, 13, 5, 12, 6, 20 };
-    for (int i = 0; i < 9; i++) {
-        Skin s = shade ? sk_shade(80 + i) : cast[i]; if (shade) s.s = cast[i].s;
-        float c[4] = { cx + X[i], Y[i], X[i] < 0 ? 1.0f : -1.0f, (float)i };
-        if (i == 8) { if (!shade) mascotty(cx, 14, 0.95f); else { Skin q = sk_shade(99); q.kind = SK_BEAR; Pose p; pose_rest(&p, cx, 14); rig_draw(&q, &p, NULL, 0); } c[0] = cx + 16; c[2] = -1; }
-        rig_play(&s, h5_one, c, t, NULL);
-    }
+/* H5/H6: a group of distinct embracing pairs, not a heap of intersecting
+ * torsos. Rear row first, then front row and silent Sunny. Mascotty is
+ * a completely stationary fixture. Reuse the same held pose in H6/H7. */
+static void pile(float t,int shade,float cx) {
+    Skin cast[9]={sk_citizen(71),sk_hattie(),sk_fuzz(),sk_nana(),sk_bloom(),sk_steamy(),sk_kevin(),sk_citizen(75),sk_sunny()};
+    for(int i=0;i<9;i++){float sz=cast[i].s*0.83f;if(shade)cast[i]=sk_shade(80+i);cast[i].s=sz;}
+    pair_hug(&cast[2],&cast[3],cx-19,0,t,2,4,1);
+    pair_hug(&cast[4],&cast[5],cx+19,0,t,5,6,1);
+    if(!shade)mascotty(cx,6,0.79f);else{Skin q=sk_shade(99);q.kind=SK_BEAR;q.s=0.79f;Pose p;pose_rest(&p,cx,6);rig_draw(&q,&p,NULL,0);}
+    pair_hug(&cast[0],&cast[1],cx-45,16,t,0,1,1);
+    pair_hug(&cast[6],&cast[7],cx+45,16,t,6,7,1);
+    Pose u;pose_rest(&u,cx+4,23);u.plant=1;u.eyes=EY_HAPPY;u.armL=0.92f;u.armR=0.78f;u.elbL=-1.0f;u.elbR=-0.75f;u.blush=0.55f;rig_draw(&cast[8],&u,NULL,t);
+    if(!shade){Skin p=sk_pip();p.s=0.62f;Pose pp;pose_rest(&pp,cx-14,24);pp.plant=1;pp.armL=1.04f;pp.elbL=-1.14f;pp.armR=1.15f;pp.elbR=-1.2f;pp.pawL=PW_HOLD;pp.pawR=PW_PALM;pp.flops_cup=1;pp.eyes=EY_HAPPY;rig_contact(&pp,0,cx-15.3f,16.7f,1,1);rig_contact(&pp,1,cx-12.0f,16.6f,1,-1);rig_draw(&p,&pp,NULL,t);}
 }
-static void s_hug5(float t, float len) {
-    hug_bg(t, 4); wd_cam(-3, -13, 1.55f); rig_shadow = 0;
-    pile(t, 0, 0);
-    Skin p = sk_pip(); p.s = 0.7f; Pose pp; pose_rest(&pp, -66, 16); pp.armL = 1.3f; pp.elbL = -1.5f; pp.armR = 1.2f; pp.elbR = -1.6f; pp.eyes = EY_HAPPY; pp.sq = 1 - 0.08f * expf(-fmodf(t, 10) * 0.7f); rig_draw(&p, &pp, NULL, G0 + t);
-    hug_top(t, 4, 0);
-}
+static void s_hug5(float t,float len){hug_bg(t,4);wd_cam(-3,-11,1.55f);rig_shadow=0;pile(t,0,0);hug_top(t,4,0);(void)len;}
 /* H6 2070: "IN -" (three beats held) - the pet lands on top of the pile; the camera rises toward the top of the Wall */
 static void s_hug6(float t, float len) {
     float u = k_ease(t, 6, len);
@@ -262,8 +300,7 @@ static void hug2_cam(int right,float z) { wd_cam((120-(right?185+0.45f*hug2_shif
 static void shade_pair(float t,int k) {
     hug2_cam(1,hug2_shift>0?1.25f:1.95f); rig_shadow=0;
     Skin a=sk_shade(120+k*2),b=sk_shade(121+k*2); a.s=0.87f;b.s=0.82f;
-    float ca[4]={-11,20,1,21},cb[4]={11,20,-1,22};
-    rig_play(&b,hugger,cb,t,NULL);rig_play(&a,hugger,ca,t,NULL);
+    pair_hug(&a,&b,0,20,t,21,22,0);
 }
 /* The Mayor demonstrates his own rather official version of a huggle.
  * No unprovided dialogue is invented. The clipboard is a visual cue; Nana
@@ -301,28 +338,41 @@ static void h11_definition(float t) {
     tk_line(93,28,83,28,PAL_PAINT(PAINT_CHOCOLATE,1));tk_line(83,28,87,25,PAL_PAINT(PAINT_CHOCOLATE,1));
     Skin n=sk_nana();n.s=0.85f;rig_play(&n,h11_nana,NULL,t,NULL);
 }
+typedef struct Cradle { float x,y,s; int silent; } Cradle;
+static void cradle_pose(float t,Pose *p,void *ctx) {
+    Cradle *c=ctx;float q=k_ease(t,3,11),squeeze=k_pulse(t,12,10),release=k_ease(t,23,29);
+    pose_rest(p,c->x,c->y);p->plant=1;p->turn=0.05f+0.14f*q;p->lean=-0.035f*q;p->sq=1-0.05f*squeeze;
+    p->look_y=0.55f*q;p->eyes=q>0.85f&&release<0.4f?EY_HAPPY:EY_DOT;p->mshape=MO_SMILE;p->head_dy=0.45f*q;
+    p->armL=0.85f;p->elbL=-1.1f;p->armR=0.94f;p->elbR=-1.2f;p->pawL=PW_HOLD;p->pawR=PW_PALM;p->hug_front=2;
+    float y=c->y-(9.0f+2.1f*q-0.9f*release)*c->s;
+    rig_contact(p,0,c->x-3.2f*c->s,y,1,1);rig_contact(p,1,c->x+3.2f*c->s,y-0.5f*c->s,1,-1);
+    if(!c->silent&&q<0.5f)act_lip(p,lip_shape(LIPV_ANY,(int)(G0+t)),lip_open(LIPO_ANY,(int)(G0+t))*0.5f);
+}
 static void s_hugpair(float t,float len) {
     int k=(int)((G0-F_HUG2)/30+0.5f);if(k>3)k=3;
     hug2_shift=k==2?38:0;
     hug2_bg(t); shade_pair(t,k); hug2_cam(0,k==2?2.25f:2.05f);rig_shadow=0;
     float sq=k_pulse(t,8,12);
     if(k==0) {
-        float c[4]={-6,20,1,31};Skin a=sk_steamy();rig_play(&a,hugger,c,t,NULL);
-        /* Ducks are held by one actual paw; the other arm cups them. */
-        float hx=rig_hand_x[1],hy=rig_hand_y[1];
-        for(int i=0;i<3;i++) {float dx=hx-3+(i%2)*4,dy=hy-1-(i/2)*3;
+        Skin a=sk_steamy();Cradle c={0,20,a.s,0};
+        rig_hug_layer=RIG_HUG_BODY;rig_play(&a,cradle_pose,&c,t,NULL);
+        float hx=(rig_hand_x[0]+rig_hand_x[1])*0.5f,hy=(rig_hand_y[0]+rig_hand_y[1])*0.5f-1.2f;
+        for(int i=0;i<3;i++){float dx=hx-3+(i%2)*4,dy=hy-1-(i/2)*3;
             wd_blob_ol(dx,dy,2.5f,2.1f-0.25f*sq,0,PAL_PAINT(PAINT_LEMON,2),INK,WB_OUT|WB_SHADE);
             wd_blob_ol(dx-1.5f,dy-2,1.4f,1.4f,0,PAL_PAINT(PAINT_LEMON,2),INK,WB_OUT);
             wd_blob_ol(dx-2.8f,dy-1.8f,0.8f,0.5f,0,PAL_PAINT(PAINT_TANGERINE,1),INK,WB_OUT);}
+        rig_hug_layer=RIG_HUG_FORE;rig_play(&a,cradle_pose,&c,t,NULL);rig_hug_layer=RIG_ALL;
         word("squeak",wd_sx(3),wd_sy(-25),t-9,PAL_PAINT(PAINT_MAGENTA,0));
     } else if(k==1) {
-        float a[4]={-12,20,1,32},b[4]={12,20,-1,33}; Skin h=sk_hattie(),v=sk_kevin();
-        rig_play(&h,hugger,a,t,NULL);rig_play(&v,hugger,b,t,NULL);
+        Skin h=sk_hattie(),v=sk_kevin();pair_hug(&h,&v,0,20,t,32,33,0);
     } else if(k==2) { h11_definition(t); }
     else {
-        float c[4]={-9,20,1,34};Skin a=sk_sunny();
-        rig_pet(8,12,1.65f,G0+t,-1,1-0.1f*sq,1,1);rig_play(&a,hugger,c,t,NULL);
-        if(t>=9)heart_w(12,-17-(t-9)*0.38f,2.2f,PAL_UI_RED);
+        Skin a=sk_sunny();Cradle c={0,20,a.s,1};
+        rig_hug_layer=RIG_HUG_BODY;rig_play(&a,cradle_pose,&c,t,NULL);
+        float hx=(rig_hand_x[0]+rig_hand_x[1])*0.5f,hy=(rig_hand_y[0]+rig_hand_y[1])*0.5f+0.8f;
+        rig_pet(hx,hy+3.1f,1.03f,G0+t,0,1-0.09f*sq,1,1);
+        rig_hug_layer=RIG_HUG_FORE;rig_play(&a,cradle_pose,&c,t,NULL);rig_hug_layer=RIG_ALL;
+        if(t>=9)heart_w(10,-19-(t-9)*0.38f,2.2f,PAL_UI_PINK);
     }
     hug2_wall();hug2_lights(t,k);(void)len;
 }
