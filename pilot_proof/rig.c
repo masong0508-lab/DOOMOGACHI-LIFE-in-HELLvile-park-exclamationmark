@@ -578,6 +578,16 @@ static void paw(float hx, float hy, float fa, float side, float s, uint8_t c, in
         bl(hx,hy,2.35f*s,2.05f*s,fa,c,WB_SHADE);
         if (g_lod>=2) for (int q=-1;q<=1;q+=2)
             wd_line(PP(2.7f,q*0.63f),PP(1.75f,q*0.53f),0.32f*s,ln);
+    } else if (mode == PW_THUMB) {
+        /* Readable thumbs-up, an upright thumb with its root inside the
+         * closed palm. The wrist, skin scale and forearm stay unchanged. */
+        float tx=hx-side*1.15f*s;
+        bl(tx,hy-2.2f*s,0.92f*s,2.5f*s,0,c,WB_SHADE);
+        bl(hx,hy,2.45f*s,2.25f*s,fa,c,WB_SHADE);
+        if(g_lod>=1){
+            for(int q=-1;q<=1;q+=2)wd_line(PP(2.15f,q*0.7f),PP(1.15f,q*0.7f),0.3f*s,ln);
+            wd_line(tx,hy-1.8f*s,tx+side*0.65f*s,hy-0.65f*s,0.28f*s,ln);
+        }
     } else if (mode == PW_FIST) {
         bl(hx, hy, 2.45f * s, 2.25f * s, fa, c, WB_SHADE);
         if (g_lod >= 1) { bl(PP(0.5f, 1.0f), 1.35f * s, 0.9f * s, fa + 1.1f * side, c, 0); for (int q = -1; q <= 1; q += 2) wd_line(PP(2.2f, q * 0.75f - 0.4f), PP(1.2f, q * 0.75f - 0.4f), 0.3f * s, ln); }

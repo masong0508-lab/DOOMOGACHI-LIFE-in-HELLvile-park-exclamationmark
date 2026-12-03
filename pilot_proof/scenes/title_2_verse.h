@@ -367,30 +367,42 @@ static void s_nana(float t, float len) {
  * clicks heels ON 530 and salutes ON 533 (no thanks: on duty); Fuzz reads it and gives a thumbs-up ON 540; Pip marches on */
 static void t2_h_fuzz(float t, Pose *p, void *ctx) {
     float gt = G0 + t;
-    pose_rest(p, 22, -2.5f); p->turn = -0.1f;
+    pose_rest(p, 22, -2.5f); p->plant=1;
+    /* Fuzz notices the smaller visitor, then turns his head before the
+     * shoulders and reads the salute. His welcoming gesture stays open. */
+    float eye=k_ease(t,1,7),head=k_ease(t,3,11),body=k_ease(t,5,15);
+    p->turn=-0.12f-0.24f*body;
     float low = k_ease(t, 14, 20), thumb = k_snap(t, 17, 3, 0.12f) * (1 - k_ease(t, 33, 39)), nod = k_ease(t, 20, 23) * (1 - k_ease(t, 23, 28));
     p->armL = lerp(1.6f, 0.45f, low); p->elbL = lerp(0.3f, 0.5f, low);
     p->armR = lerp(1.6f, 0.45f, low); p->elbR = 0.3f;
     p->armR += (1.9f - p->armR) * thumb; p->elbR += (1.2f - p->elbR) * thumb;
-    if (thumb > 0.4f) p->pawR = PW_FIST;
+    if (thumb > 0.4f) p->pawR = PW_THUMB;
     p->head_dy = 1.0f * nod; p->sq *= 1 + 0.02f * k_pulse(t, 0, 12);
     if (t < 13) { p->eyes = EY_HAPPY; }
     else if (t < 28) { p->eyes = EY_DOT; p->look_x = -1; p->look_y = 0.45f; p->blink = t >= 15 && t < 17; if (t >= 20) { p->eyes = EY_HAPPY; } }
     else { p->eyes = EY_DOT; p->look_x = lerp(-0.9f, -0.25f, k_ease(t, 28, 40)); p->look_y = 0.45f;   /* his eyes stay on Pip, who marches past below him */ p->lidlo = 0.3f; }
     p->mshape = MO_SMILE; p->mouth = 0; p->smile = 0.5f;
     t2_sing(p, gt, LIPV_LEAD, LIPO_LEAD, 0.9f);
-    act_idle(p, gt, 5, 0.4f);
+    act_focus(p,-0.20f-0.44f*head+0.14f*k_ease(t,29,39),-0.2f-0.7f*eye,0.15f+0.43f*eye,1);
+    p->browL+=0.15f*nod;p->head_tilt-=0.07f*head;
+    act_idle(p, gt, 5, 0.24f);
 }
 static void t2_h_pip(float t, Pose *p, void *ctx) {
     pose_rest(p, -50, 6);
     float sal = k_snap(t, 10, 3, 0.15f) * (1 - k_snap(t, 26, 2, 0.1f));
-    p->turn = t < 9 || t >= 27 ? 0.9f : 0.25f;                          /* turned to Fuzz for the salute, fixed during each walk */
+    float face=k_ease(t,6,12)*(1-k_ease(t,23,30));
+    p->turn=0.88f-0.58f*face; /* no snap between walking and the salute */
     if (t < 27) act_walk_to(p, t, -12, 10, -50, -24, 6); else act_walk_to(p, t, 27, 60, -24, 22, 9);
     act_hop(p, t, 8, 2, 1.2f);                                           /* a heel click, landing ON 530 */
     p->armL = 0.9f; p->elbL = -1.0f;                                    /* Mr. Flops under the left arm */
     p->armR = p->armR + (3.8f - p->armR) * sal; p->elbR = -1.6f * sal;   /* the paw ends at his brow; the chin tucks to meet it */
-    p->head_tilt = -0.3f * sal; p->head_dy = 1.6f * sal; p->sq *= 1 + 0.04f * sal;
-    p->eyes = EY_DOT; p->look_x = t < 9 ? 0.6f : 1.0f; p->look_y = -0.5f; p->scowl = 0.3f * sal;
+    p->head_tilt = -0.16f * sal; p->head_dy = 0.8f * sal; p->sq *= 1 + 0.025f * sal;
+    act_focus(p,0.86f-0.27f*face,0.73f+0.17f*face,-0.22f-0.43f*face,1);
+    p->pawR=sal>0.30f?PW_PALM:PW_MITT;
+    /* At this scale the hand cannot reach above the forehead without
+     * stretching. A small, readable salute beside the cheek, not ON it. */
+    rig_contact(p,1,p->x+6.25f,p->y-12.6f,c01(sal),-1);
+    p->eyes = EY_DOT; p->scowl = 0.14f * sal;
     p->mshape = MO_FLAT; p->mouth = 0;
     if (t >= 13 && t < 26) act_hold(p, t, 13, 5);
 }
@@ -957,7 +969,9 @@ static void t2_egg_table(float t, float rot, float r) {               /* the tab
 typedef struct { float x, y, key, dir, seed; int who; } T2Lean;     /* who: 0 Sunny, 1 Nana, 2 Fuzz, 3 Pip */
 static void t2_leaner(float T, Pose *p, void *ctx) {                 /* T = frames since 880 (both shots) */
     const T2Lean *c = ctx; float gt = 880 + T, dir = c->dir, k = c->key;
-    pose_rest(p, c->x, c->y); p->turn = 0.75f * dir;
+    pose_rest(p, c->x, c->y); p->plant=1;
+    float notice=k_ease(T,k-8,k-2),face=k_ease(T,k-5,k+2),body=k_ease(T,k-2,k+6);
+    p->turn=dir*(0.26f+0.38f*body);
     float in = k_back(T, k - 6, k, 1.4f), ant = k_pulse(T, k - 9, 4);
     if (c->who == 3) {                                                  /* Pip pops up from below the table edge, ON 910 */
         p->y += 22 * (1 - k_ease(T, k - 7, k - 2));                       /* all of him below the edge until he pops up, ears too */ act_hop(p, T, k - 6, 6, 3);
@@ -971,10 +985,10 @@ static void t2_leaner(float T, Pose *p, void *ctx) {                 /* T = fram
     if (c->who == 2) back = k_ease(T, rx - 2, rx + 4) * (1 - k_ease(T, 72, 79));
     if (c->who == 3) back = 0;
     float keep = c->who == 0 ? 1 - 0.25f * back : 1 - back;            /* Sunny keeps most of her lean: her jump is up, not back into Fuzz */
-    float lean_in = 0.28f * in * keep;
+    float lean_in = (c->who==2?0.17f:0.23f) * in * keep;
     p->lean = dir * (lean_in - 0.05f * ant - 0.2f * back * (c->who == 2 ? 1.0f : c->who == 0 ? 0 : 0.6f));   /* Sunny jumps straight up: she never covers Fuzz */
-    p->head_dx = dir * 2.8f * in * keep; p->sq *= 1 + 0.05f * in;
-    p->look_x = dir * 0.9f; p->look_y = 0.5f;
+    p->head_dx = dir * (c->who==2?1.6f:2.0f) * in * keep; p->sq *= 1 + 0.05f * in;
+    p->look_x = dir * (0.25f+0.65f*notice); p->look_y = 0.12f+0.50f*notice;
     p->armL = p->armR = 0.4f;
     p->mshape = MO_SMILE; p->mouth = 0; p->smile = 0.3f;
     switch (c->who) {
@@ -996,6 +1010,12 @@ static void t2_leaner(float T, Pose *p, void *ctx) {                 /* T = fram
         }
         break;
     }
+    /* Each face follows its own arrival and delayed knock reaction. The
+     * gaze goes back to the egg before the torso settles. */
+    float startle=k_ease(T,rx-2,rx+2)*(1-k_ease(T,72,79));
+    float gy=p->look_y, gx=p->look_x;
+    act_focus(p,dir*(0.30f+0.46f*face-0.24f*startle),gx,gy,1);
+    p->head_tilt+=dir*(0.06f*face-0.09f*startle);
     if (T >= 56 && T < 60) { p->drag = -1; p->look_x = dir * 0.6f; p->look_y = 0.8f; }   /* the held breath: everyone still, eyes on the egg */
     else {
         if (T >= 54 && T < 56) { p->look_x = dir * 0.6f; p->look_y = 0.8f; }
@@ -1005,20 +1025,20 @@ static void t2_leaner(float T, Pose *p, void *ctx) {                 /* T = fram
 }
 static void t2_leaners(float T) {
     Skin s = sk_sunny(), n = sk_nana(), f = sk_fuzz(), pp = sk_pip(); pp.s = 0.7f;
-    T2Lean a = { -23, 17, 0, 1, 1, 0 }, b = { 40, 20, 10, -1, 2, 1 }, c = { -38, 24, 20, 1, 3, 2 }, d = { 19, 15, 30, -1, 4, 3 };
+    T2Lean a = { -27, 17, 0, 1, 1, 0 }, b = { 43, 20, 10, -1, 2, 1 }, c = { -48, 24, 20, 1, 3, 2 }, d = { 22, 15, 30, -1, 4, 3 };
     rig_shadow = 0;
     rig_play(&f, t2_leaner, &c, T, NULL); rig_play(&s, t2_leaner, &a, T, NULL); rig_play(&n, t2_leaner, &b, T, NULL);
     int lod = rig_lod; rig_lod = 1; rig_play(&pp, t2_leaner, &d, T, NULL); rig_lod = lod;   /* the same detail as the grown-ups beside him */
 }
 static void s_lean_in(float t, float len) {
     sky3(PAL_RAMP(RAMP_PEACH, 7), PAL_RAMP(RAMP_PEACH, 6), PAL_RAMP(RAMP_PASTEL_PINK, 6));
-    wd_cam(0, -5, 2.4f);                                               /* locked: every head in frame */
+    wd_cam(0, -5, 2.02f);                                               /* locked: every head in frame */
     t2_leaners(t);
     t2_egg_table(t, 0.02f * sinf(t * 0.5f) * k_ease(t, 24, 36), 8);
 }
 static void s_egg_knock(float t, float len) {
     sky3(PAL_RAMP(RAMP_PEACH, 7), PAL_RAMP(RAMP_PEACH, 6), PAL_RAMP(RAMP_PASTEL_PINK, 6));
-    wd_cam(0, -5, 2.4f);
+    wd_cam(0, -5, 2.02f);
     t2_leaners(t + 40);
     float shiver = (t >= 16 && t < 20) ? (((int)t & 1) ? 0.03f : -0.03f) : 0;
     float rock = 0.25f * c01(k_snap(t, 18, 2, 0.3f)) * (t < 21) + (t >= 21 ? 0.25f * expf(-(t - 21) * 0.18f) * cosf((t - 21) * 0.75f) : 0);

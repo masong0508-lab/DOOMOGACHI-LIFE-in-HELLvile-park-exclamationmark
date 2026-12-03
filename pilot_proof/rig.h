@@ -38,7 +38,7 @@ enum { MO_SMILE, MO_OPEN, MO_O, MO_GRIN, MO_FLAT, MO_FROWN, MO_CAT, MO_WOBBLE,
        /* [appeal] a pout; a sung or spoken shape (p->say picks it, p->mouth opens it) */
        MO_POUT, MO_SAY };
 enum { SAY_CLOSED, SAY_SMALL, SAY_WIDE, SAY_ROUND, SAY_EE, SAY_F };      /* [appeal] p->say, with MO_SAY */
-enum { PW_MITT, PW_POINT, PW_HOLD, PW_SPREAD, PW_FIST, PW_PALM };                 /* [appeal] p->pawL / p->pawR  */
+enum { PW_MITT, PW_POINT, PW_HOLD, PW_SPREAD, PW_FIST, PW_PALM, PW_THUMB };                 /* [appeal] p->pawL / p->pawR  */
 
 typedef struct Pose {
     float x, y;            /* the feet stand on the ground at (x, y)             */
