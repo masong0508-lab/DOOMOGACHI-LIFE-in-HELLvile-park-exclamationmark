@@ -16,6 +16,32 @@
 int __real_gfx_upload_strided(int x, int y, int w, int h, const uint8_t *src, int stride);
 int __wrap_gfx_upload_strided(int x, int y, int w, int h, const uint8_t *src, int stride);
 
+/* LoadImage drops the final halfword of an odd-area transfer. Overlap
+ * the last two rows (or columns) so both transfers are even-sized and
+ * write exactly the original rectangle. */
+static void upload_rect(int x, int y, int w, int h, const uint8_t *pixels)
+{
+    if ((w & 1) == 0 || (h & 1) == 0) {
+        gfx_upload_now(x, y, w, h, pixels);
+    } else if (h > 1) {
+        gfx_upload_now(x, y, w, h - 1, pixels);
+        gfx_upload_now(x, y + h - 2, w, 2, pixels + (size_t)(h - 2) * w * 2);
+    } else if (w > 1) {
+        gfx_upload_now(x, y, w - 1, 1, pixels);
+        gfx_upload_now(x + w - 2, y, 2, 1, pixels + (w - 2) * 2);
+    } else {
+        /* Preserve the adjacent pixel for a one-pixel update. */
+        RECT pair;
+        uint32_t data;
+        setRECT(&pair, x & ~1, y, 2, 1);
+        DrawSync(0);
+        StoreImage(&pair, &data);
+        DrawSync(0);
+        memcpy((uint8_t *)&data + (x & 1) * 2, pixels, 2);
+        gfx_upload_now(pair.x, y, 2, 1, &data);
+    }
+}
+
 int __wrap_gfx_upload_strided(int x, int y, int w, int h, const uint8_t *src, int stride)
 {
     static uint32_t buf[1024];              /* 4 KB: 64 rows of a 64-texel tile */
@@ -27,7 +53,7 @@ int __wrap_gfx_upload_strided(int x, int y, int w, int h, const uint8_t *src, in
         int rows = h < rows_per ? h : rows_per;
         for (r = 0; r < rows; r++)
             memcpy((uint8_t *)buf + r * w * 2, src + (size_t)r * stride, (size_t)w * 2);
-        gfx_upload_now(x, y, w, rows, buf);
+        upload_rect(x, y, w, rows, (const uint8_t *)buf);
         src += (size_t)rows * stride;
         y += rows;
         h -= rows;

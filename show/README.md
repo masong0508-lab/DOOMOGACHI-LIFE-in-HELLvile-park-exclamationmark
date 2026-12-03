@@ -18,6 +18,28 @@ path and compiles patched *copies* of two portrait files (spec §4.3).
 
 ## Quick start
 
+### Play or rebuild the October 2026 pilot
+
+The original PS1 picture player for **Mingle Night** uses the game sources
+at `b15283495f964fb189680be5c0156f243b891032`, the revision recorded in
+the October delivery manifest. From a clone with that commit available,
+install the usual PSn00bSDK and MIPS toolchain, put `mkpsxiso` on the path,
+and run the following command. It builds in a temporary directory and
+writes `show.bin` and `show.cue` into the output directory.
+
+```sh
+sh show/tools/rebuild_original_ps1.sh ./ep101-disc
+```
+
+Open `ep101-disc/show.cue` in a PlayStation emulator. The disc holds all
+244 shots and starts playing the picture on boot. The 48 kHz dialogue,
+music and effects were mixed separately for the video master. This rebuild
+uses the October show sources with a correction to the player's synchronous
+VRAM uploads for textures with an odd number of pixels. The original
+delivery and tool hashes are in [the October manifest](ep101/deliveries/web/manifest.json).
+
+### Work on the show player
+
 ```sh
 export PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
 show/tools/show doctor              # is this machine ready? (tools, hashes, disk)
