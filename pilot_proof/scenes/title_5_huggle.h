@@ -114,13 +114,16 @@ static void h4_pip(float t,Pose *p,void *ctx) {
     (void)ctx;float tt=fmaxf(0,t),look=k_ease(tt,4,11),ask=k_ease(tt,9,14)*(1-k_ease(tt,17,22));
     float hug=k_ease(tt,17,24),sq=k_pulse(tt,22,7);
     pose_rest(p,-12,12);p->plant=1;p->turn=0.28f+0.43f*look-0.50f*hug;
-    p->lean=0.025f*look-0.04f*hug;p->head_tilt=-0.11f*look+0.19f*hug;
-    p->head_dy=-0.65f*look+0.6f*hug;
+    /* The eyes find the declaration first, the torso follows; a small
+     * recoil settles before the voluntary hug rather than snapping. */
+    float recoil=k_ease(tt,7,11)*(1-k_ease(tt,13,19));
+    p->lean=0.025f*look-0.05f*recoil-0.04f*hug;p->head_tilt=-0.11f*look+0.10f*recoil+0.19f*hug;
+    p->head_dy=-0.65f*look+0.35f*recoil+0.6f*hug;p->head_dx=-.45f*recoil;
     float glance=k_ease(tt,2,6), up=k_ease(tt,6,11), toy=k_ease(tt,16,21);
     act_focus(p,0.37f+0.48f*glance-0.70f*toy,0.70f+0.20f*up-0.85f*toy,0.22f-1.02f*up+1.58f*toy,1);
     p->blink=k_pulse(tt,8,3);p->browL=0.20f*ask;p->browR=0.38f*ask;
     p->eyes=hug>0.76f?EY_HAPPY:EY_DOT;p->mshape=ask>0.45f?MO_O:MO_SMILE;p->mouth=0.10f*ask;
-    p->ears=1-0.14f*ask-0.08f*sq;p->sq=1-0.045f*sq;p->blush=0.32f+0.26f*hug;
+    p->ears=1-0.14f*ask-0.08f*sq-.07f*recoil;p->sq=1-0.045f*sq-.025f*recoil;p->blush=0.32f+0.26f*hug;
     p->armL=0.95f;p->elbL=-1.15f;p->pawL=PW_HOLD;p->flops_cup=1;
     p->armR=0.40f+0.85f*ask+0.75f*hug;p->elbR=-0.65f*ask-0.95f*hug;p->pawR=ask>0.5f?PW_PALM:PW_HOLD;
     rig_contact(p,0,-14.0f,2.4f-1.5f*hug,1,1);
@@ -141,7 +144,9 @@ static void s_hug4(float t,float len) {
     Mayor m;giggs(&m,22,12,0.8f,t,9);m.flip=-1;m.front=0.28f;m.expr=MX_SMUG;
     m.armR=1.0f+0.48f*show;m.armL=0.35f+0.7f*explain;m.fan=0.12f;m.flutter=0;
     m.look_x=lerp(-0.65f,-0.92f,k_ease(t,5,14));m.look_y=0.35f+0.40f*k_ease(t,8,16);
-    m.head_dy=0.55f*k_pulse(t,5,6);m.mouth=0.23f*lip_open(LIPO_ANY,(int)(G0+t))*(1-k_ease(t,16,20));
+    m.head_dy=.55f*k_pulse(t,5,6)+.7f*explain;m.mouth=.23f*lip_open(LIPO_ANY,(int)(G0+t))*(1-k_ease(t,16,20));
+    m.legL=-.6f;m.legR=.6f;m.lean=.045f*show+.025f*explain;m.body_dy=.65f*explain;
+    m.head_tilt=.08f*explain-.04f*k_ease(t,18,23);m.front=.28f+.14f*explain;
     float hx,hy;mayor_hand_at(&m,1,&hx,&hy);
     if(explain>0.02f)mayor_far_hand(&m,hx-2.5f*explain,hy-2.0f*explain,NULL,NULL);
     mayor_draw(&m);h4_board(&m);
@@ -328,6 +333,7 @@ static void h11_definition(float t) {
     Mayor m; giggs(&m,-15,21,0.72f,t,8);m.flip=1;m.front=0.38f;
     m.expr=MX_SMUG;m.look_x=0.72f;m.look_y=0.35f;m.flutter=0;m.fan=0.16f;
     m.armR=0.8f+0.55f*show;m.armL=0.45f+0.7f*point;m.mouth=0.26f*lip_open(LIPO_ANY,(int)(G0+t));
+    m.legL=-.7f;m.legR=.7f;m.lean=.04f*point;m.body_dy=.45f*point;m.head_tilt=.06f*point;
     /* The board follows the original near-hand anchor. The other wing
      * points toward it instead of gesturing independently. */
     float hx,hy; mayor_hand_at(&m,1,&hx,&hy);

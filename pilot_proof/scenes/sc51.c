@@ -3,38 +3,44 @@
  * "...Clack?" "Something was in there with me..." The hook, redeemed: "...and
  * we dream in pink." The puff goes through the keyhole. "...Seven." Hold. */
 #include "act4_common.h"
+#include "act4b_common.h"
 #define SHOTS(X) X(main, 45.0)
 #include "scene_tl.h"
 static const float SIGH = 0.4f, GATE = 9.0f, B1 = 13.0f, B2 = 15.0f, HOOK = 21.0f, SUNG = 24.0f, THRU = 31.0f, SEVEN = 36.0f, HOLD = 37.2f;
 static const Cut C[] = { { 0, -40, -30, 3.0f, 3.3f, 0, 0 }, { 3.0f, -10, -24, 1.5f, 1.6f, 40, 0 }, { GATE, 74, -20, 3.4f, 3.8f, 0, 0 }, { 11.6f, -12, -40, 2.6f, 2.8f, 0, 0 },
     { HOOK, -30, -24, 2.2f, 2.5f, 20, 0 }, { THRU, 74, -20, 3.6f, 4.0f, 0, 0 }, { HOLD, 10, -20, 1.4f, 1.45f, 0, 0 } };
-static void gate(void) {
-    wd_rect(64, -60, 20, 60, PAL_PAINT(PAINT_CHARCOAL, 1), INK);
-    for (int k = 0; k < 7; k++) wd_blob_ol(70 + (k % 2) * 8, -54 + k * 7, 1.6f, 2, 0, PAL_UI_GOLD, INK, 0);
-    wd_rect(70, -24, 8, 6, PAL_PAINT(PAINT_JET, 2), PAL_GRAY);
-    tk_text((int)wd_sx(62) - 6, (int)wd_sy(-70), "KEEP OUT. FOREVER.", PAL_WHITE, 1);
+static void gate(void){
+    /* The iron gate is part of the sealed Wall, not a free-standing door. */
+    wd_rect(54,-73,62,73,PAL_PAINT(PAINT_SILVER,0),INK);
+    for(int k=0;k<9;k++){float y=-70+k*8;wd_line(54,y,116,y,.45f,PAL_PAINT(PAINT_CHARCOAL,1));for(int j=0;j<5;j++){float x=54+12*j+6*(k&1);if(x>54&&x<116)wd_line(x,y,x,y+8,.4f,PAL_PAINT(PAINT_CHARCOAL,1));}}
+    wd_rect(64,-60,20,60,PAL_PAINT(PAINT_CHARCOAL,1),INK);wd_line(65,-59,65,-1,.7f,PAL_PAINT(PAINT_SILVER,1));wd_line(83,-59,83,-1,.7f,PAL_PAINT(PAINT_SILVER,0));
+    for(int k=0;k<7;k++){wd_blob_ol(67,-54+k*7,.8f,1.2f,0,PAL_UI_GOLD,INK,0);wd_blob_ol(81,-54+k*7,.8f,1.2f,0,PAL_UI_GOLD,INK,0);}
+    wd_rect(70,-25,8,7,PAL_PAINT(PAINT_HONEY,0),INK);wd_blob_ol(74,-22.8f,1.25f,1.4f,0,PAL_PAINT(PAINT_JET,2),INK,0);wd_tri(73.5f,-22,74.5f,-22,75.3f,-19.2f,PAL_PAINT(PAINT_JET,2));
+    wd_rect(61,-70,26,7,PAL_UI_CREAM,INK);wd_text(62,-69,"KEEP OUT.",.33f,PAL_PAINT(PAINT_NAVY,1),0);wd_text(64,-66,"FOREVER.",.31f,PAL_PAINT(PAINT_NAVY,1),0);
 }
-void scene_main(int f, int n) {
-    float ta = f / 30.0f; (void)n;
-    cut_at(C, 7, ta, 45);
-    bead_flame = 1; town(ta, 99, 0, 0);
-    gate();
-    float drift = seg(ta, 2.0f, GATE), thru = seg(ta, THRU, THRU + 2.0f);
-    float px = lerp(-40, 72, drift), py = lerp(-26, -21, drift);
-    if (thru < 1) { float s = 1 - thru; py += 1.2f * sinf(ta * 2.2f) + (ta >= GATE ? 1.5f : 0); wd_blob(px + thru * 4, py, 4 * s, 3 * s, 0, PAL_PAINT(PAINT_LAVENDER, 1), 0); wd_blob(px + 2, py + 1, 2.4f * s, 1.8f * s, 0, PAL_GRAY_L, 0);
-        if (ta < GATE) for (int k = 0; k < 4; k++) wd_blob(px - 3 - k * 3, py + 2 + k * 0.6f, 0.6f, 0.6f, 0, PAL_WHITE, 0); }   /* trailing chalk dust */
-    Bones bj; bones_default(&bj, -40, -10, 1.0f, ta * 30); bj.possess = 0; bj.look = ta >= 16.5f && ta < HOOK ? 1 : 0;
-    if (ta >= HOOK) { float b = (ta - HOOK) / 0.43f; bj.hitL = fabsf(sinf(b * 3.14f)); bj.hitR = fabsf(cosf(b * 3.14f)); }
-    if (ta >= HOLD) bj.hitL = bj.hitR = 0.2f;
-    bj.squash = ta < SIGH + 1.6f ? 1 + 0.08f * sinf(seg(ta, SIGH, SIGH + 1.6f) * 3.14f) * -1 : 1;   /* the long sigh */
-    if (ta >= B1 && ta < B2) bj.look = 0.5f * sinf((ta - B1) * 5);   /* ...Clack? looking about */
-    if (ta >= B2 && ta < B2 + 3.4f) { bj.hitL = 0.9f; bj.hitR = 0.1f; bj.look = 0.6f; }   /* a hand to his ribs, eyes to the puff */
-    bj.jaw = lip("a", (int)((ta - B1) * 30), 20) + lip("b", (int)((ta - B2) * 30), 100) + (ta >= SUNG && ta < SUNG + 5 ? 0.4f * fabsf(sinf(ta * 8)) : 0);
-    bones_draw(&bj);
-    say_at_world("...Clack?", ta, B1, 0.8f, -34, -50, 1);
-    say_at_world("Something was in there with me. It kept trying to finish a poem.", ta, B2, 3.4f, -34, -50, 1);
-    say_at_world("~ Down by the Wall where the pumps go clink, we work all night, and we dream in pink.", ta, SUNG, 5.0f, -34, -50, 1);
-    if (ta >= SEVEN && ta < SEVEN + 1.6f) tk_text(6, TH - 10, "[beyond the Wall, small:] ...Seven.", PAL_WHITE, 1);
+void scene_main(int f,int n){
+    float t=f/30.f;(void)n;int k=cut_at(C,7,t,45);ca_stage(t);
+    gate();ca_tray();ca_candle(-7,-18,t,0,-1);ca_candle(0,-18,t,0,-1);ca_candle(7,-18,t,1,-1);
+    /* A single Bonejangles performance; gaze follows the departing puff
+     * before the skull and chest settle. The last held shot stays held. */
+    Bones b;bones_default(&b,-40,-10,1,t>=HOLD?HOLD*30:t*30);b.possess=0;b.open=1;
+    float breath=fa_beat(t,SIGH,SIGH+.65f,SIGH+1.2f,SIGH+1.6f),search=fa_beat(t,B1-.3f,B1+.20f,B1+.6f,B2);
+    float ribs=fa_beat(t,B2-.25f,B2+.55f,B2+2.4f,B2+3.4f);
+    b.squash=1-.07f*breath+.02f*ribs;b.skull_tilt=.045f*breath+.09f*search-.07f*ribs;b.look=.75f*seg(t,2,3.5f)-.65f*search;
+    b.hitL=.12f+.70f*ribs;b.hitR=.14f;b.jaw=lip("a",(int)((t-B1)*30),20)+lip("b",(int)((t-B2)*30),100);
+    if(t>=HOOK&&t<THRU){float v=(t-HOOK)/.43f;float amt=fa_beat(t,HOOK,HOOK+.3f,THRU-.5f,THRU);b.hitL+=.68f*amt*fabsf(sinf(v*3.14159f));b.hitR+=.68f*amt*fabsf(cosf(v*3.14159f));}
+    if(t>=SUNG&&t<SUNG+5)b.jaw+=.4f*fabsf(sinf(t*8));bones_draw(&b);
+    float drift=seg(t,2,GATE),thru=seg(t,THRU,THRU+2),px=lerp(-40,74,drift),py=lerp(-26,-22,drift);
+    if(thru<1){float sz=1-thru,wig=(1-seg(t,GATE-.4f,GATE))*(1-thru);py+=1.1f*sinf(t*2.2f)*wig;
+        wd_blob_ol(px,py,4*sz,3*sz,0,PAL_PAINT(PAINT_LAVENDER,1),PAL_PAINT(PAINT_GRAPE,0),WB_SHADE);
+        wd_blob(px-1.8f*sz,py+.6f*sz,2.2f*sz,1.8f*sz,0,PAL_PAINT(PAINT_LAVENDER,2),0);
+        if(t<GATE)for(int j=0;j<4;j++){float a=1-drift*.3f;wd_blob(px-4-j*3,py+1+j*.45f,.7f*a,.5f*a,0,PAL_GRAY_L,0);}
+    }
+    if(k==0||k==1||k==3||k==4||k==6){a4_fuzz(t,-2,0,.2f);a4_adults(t,0,.1f,.15f,0);}
+    fa_caption("...Clack?",t,B1,.8f);fa_caption("Something was in there with me. It kept trying to finish a poem.",t,B2,3.4f);
+    fa_caption("~ Down by the Wall where the pumps go clink, we work all night, and we dream in pink.",t,SUNG,5.f);
+    if(t>=SEVEN&&t<SEVEN+1.6f)fa_caption("[Beyond the Wall, small:] ...Seven.",t,SEVEN,1.6f);
+    pa_reset();
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
 void tk_music(void) {

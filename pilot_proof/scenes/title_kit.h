@@ -204,6 +204,11 @@ static void word(const char *w, float sx, float sy, float age, uint8_t c) {
     float s = k_back(age, 0, 5, 2.2f);
     tk_text_outline((int)(sx - tk_text_w(w, 1) * 0.5f), (int)(sy - 4 * s - age * 0.3f), w, c, PAL_PAINT(PAINT_JET, 1), 1);
 }
+/* Opt in only in the title; prior scenes retain their authored silhouettes. */
+static void title_mayor_default(Mayor *m,float x,float y,float s,float t){
+    mayor_default(m,x,y,s,t);m->articulated=1;
+}
+#define mayor_default title_mayor_default
 /* Mayor Giggs, with the springs he needs: hit = the frame of his last accent */
 static void giggs(Mayor *m, float x, float y, float s, float t, float hit) {
     mayor_default(m, x, y, s, G0 + t);

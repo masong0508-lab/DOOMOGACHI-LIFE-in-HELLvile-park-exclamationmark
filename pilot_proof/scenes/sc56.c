@@ -9,6 +9,7 @@
 #include "mayor.h"
 #include "cast.h"
 #include "show.h"
+#include "rig.h"
 #include <math.h>
 #include <string.h>
 
@@ -73,7 +74,7 @@ static void stand(float x, float y, float s, int rocket, float fuse) {
     if (rocket) {
         wd_tube(x + 1 * s, y - 14 * s, x + 3.6f * s, y - 24 * s, 1.2f * s, 1.0f * s, INK, PAL_PAINT(PAINT_ROSE, 0), PAL_PAINT(PAINT_ROSE, 1), PAL_PAINT(PAINT_ROSE, 2));
         wd_tri(x + 2.6f * s, y - 24 * s, x + 4.8f * s, y - 23.4f * s, x + 4.2f * s, y - 27 * s, PAL_PAINT(PAINT_BUBBLEGUM, 2));
-        if (fuse > 0) for (int k = 0; k < 4; k++) { uint32_t h = tk_hash((uint32_t)(fuse * 100) + k); wd_blob(x + 0.6f * s + (h % 5 - 2) * 0.3f * s, y - 13 * s + ((h >> 4) % 4) * 0.3f * s, 0.4f * s, 0.4f * s, 0, (h & 1) ? PAL_PAINT(PAINT_LEMON, 2) : PAL_WHITE, 0); }
+        if (fuse > 0) for (int k = 0; k < 4; k++) { uint32_t h = tk_hash((uint32_t)(fuse * 100) + k); wd_blob(x + 0.6f * s + ((int)(h % 5) - 2) * 0.3f * s, y - 13 * s + ((h >> 4) % 4) * 0.3f * s, 0.4f * s, 0.4f * s, 0, (h & 1) ? PAL_PAINT(PAINT_LEMON, 2) : PAL_WHITE, 0); }
     }
 }
 /* fireworks in screen space: the heart, then the small purple answer */
@@ -100,10 +101,10 @@ static void sil_mayor(float x, float y, float s) {
     wd_blob(x, y - 26 * s, 6 * s, 6 * s, 0, SIL, 0);
     wd_rect(x - 4 * s, y - 42 * s, 8 * s, 12 * s, SIL, 0); wd_rect(x - 7 * s, y - 31 * s, 14 * s, 2 * s, SIL, 0);   /* the too-tall hat */
 }
-static void sil_bunny(float x, float y, float s) {
-    wd_blob(x, y - 6 * s, 5 * s, 6 * s, 0, SIL, 0); wd_blob(x, y - 15 * s, 5 * s, 5 * s, 0, SIL, 0);
-    wd_tube(x - 2 * s, y - 18 * s, x - 3 * s, y - 29 * s, 1.5f * s, 1.2f * s, SIL, SIL, SIL, SIL);
-    wd_tube(x + 2 * s, y - 18 * s, x + 3 * s, y - 29 * s, 1.5f * s, 1.2f * s, SIL, SIL, SIL, SIL);
+static void sil_bunny(float x, float y, float s, float look) {
+    wd_blob(x, y - 6*s,5*s,6*s,0,SIL,0);float hx=x+1.8f*s*look;wd_blob(hx,y-15*s,5*s,5*s,.12f*look,SIL,0);
+    wd_tube(hx-2*s,y-18*s,hx-3*s+2*s*look,y-29*s,1.5f*s,1.2f*s,SIL,SIL,SIL,SIL);
+    wd_tube(hx+2*s,y-18*s,hx+3*s+2*s*look,y-29*s,1.5f*s,1.2f*s,SIL,SIL,SIL,SIL);
 }
 static void sil_round(float x, float y, float s, int ears) {     /* Fuzz (ears=1), Nana (ears=2) */
     wd_blob(x, y - 8 * s, 7 * s, 8 * s, 0, SIL, 0); wd_blob(x, y - 20 * s, 6 * s, 6 * s, 0, SIL, 0);
@@ -121,8 +122,8 @@ static void sil_mascotty(float x, float y, float s) {
 static void silhouettes(float ta, float s) {
     float mx = lerp(-40, -8, seg(ta, 0.5f, 4.5f));                 /* he carries the rocket to the stand */
     sil_mascotty(-64, -2, s * 0.9f);                                   /* at the very back; nobody saw her arrive */
-    sil_bunny(-50, 0, s * 0.55f);                                      /* Pip, four steps back, Mr. Flops tight */
-    sil_bunny(-30, 0, s * 0.8f); wd_blob(-30, -26 * s, 3 * s, 2.6f * s, 0, SIL, 0);   /* Sunny, the pet on their head */
+    sil_bunny(-50,0,s*.55f,seg(ta,T_ANSWER+.45f,T_ANSWER+.95f));                                      /* Pip, four steps back, Mr. Flops tight */
+    float look=seg(ta,T_ANSWER+.30f,T_ANSWER+.80f);sil_bunny(-30,0,s*.8f,look);wd_blob(-30+1.44f*s*look,-26*s,3*s,2.6f*s,.12f*look,SIL,0);   /* Sunny, the pet on their head */
     sil_round(-18, 0, s * 0.85f, 2);                                   /* Nana */
     sil_round(14, 0, s, 1);                                            /* Fuzz */
     sil_bones(26, 0, s);                                               /* Bonejangles */
@@ -151,7 +152,7 @@ SHOT(b_fuse, {
     sky(ta); park_below(ta); hilltop();
     wd_cam(-4, -16, 3.0f);
     stand(-2, 0, 1.0f, 1, ta >= T_LIGHT ? ta : 0);
-    Mayor m; mayor_default(&m, -18, 4, 0.9f, ta * 30);
+    Mayor m; mayor_default(&m, -18, 4, 0.9f, ta * 30);m.articulated=1;
     m.armR = lerp(0.6f, 1.4f, seg(ta, 7.0f, T_LIGHT)); m.look_x = 1; m.look_y = 0.5f; m.expr = MX_NEUTRAL; m.flutter = 0.1f;
     mayor_draw(&m);
     wd_rect(mayor_hand_x[1] - 0.6f, mayor_hand_y[1] - 4, 1.2f, 4, PAL_PAINT(PAINT_BONE, 2), INK);       /* the candle */
@@ -171,11 +172,13 @@ SHOT(d_faces, {
     heart_fw(120, 18, ta, T_BLOOM, 1.6f, PAL_PAINT(PAINT_BUBBLEGUM, 2), PAL_PAINT(PAINT_ROSE, 2), 0);
     wd_cam(-16, -24, 2.0f);
     float t30 = ta * 30;
-    Nana nn; nana_default(&nn, -40, 4, 0.85f, t30); nn.look_x = 0; nn.buttons = 3; nana_draw(&nn);
-    Critter fu = cast_fuzz(-22, 4, t30); fu.look_y = -1; critter_draw(&fu);
-    Bones bj; bones_default(&bj, -6, 4, 0.95f, t30); bones_draw(&bj);
-    Sunny u; sunny_default(&u, 10, 4, 0.8f, t30); u.suitcase = 0; u.look_y = -1; sunny_draw(&u);
-    pet_draw(10, 4 - 23 * 0.8f - 7, 0.8f, t30, 0, 0);
+    rig_lod=1;rig_shadow=0;rig_hug_layer=RIG_ALL;
+    Skin skins[3]={sk_nana(),sk_fuzz(),sk_sunny()};float xs[3]={-49,-28,12},sc[3]={.87f,.92f,.82f};
+    for(int i=0;i<3;i++){
+        Skin k=skins[i];k.s=sc[i];Pose p;float lift=seg(ta,12.05f+i*.17f,12.65f+i*.17f),relief=seg(ta,13.0f+i*.19f,14.0f+i*.19f);
+        pose_rest(&p,xs[i],4);p.plant=1;p.turn=.18f+.17f*lift;act_focus(&p,.15f+.12f*lift,.2f,-.86f*lift,1);p.head_dy=-.9f*lift;p.head_tilt=-.08f*lift;p.browL=.15f+.17f*lift;p.browR=.12f+.08f*lift;p.eyes=EY_DOT;p.mshape=relief>.5f?MO_SMILE:MO_O;p.mouth=.11f*(1-relief);p.blush=.4f*relief;act_idle(&p,t30,i*17+5,.16f);rig_draw(&k,&p,NULL,t30);if(i==2)rig_pet(rig_head_x,rig_top_y+1.2f,.72f,t30,.2f,1,1,1);
+    }
+    Bones bj;bones_default(&bj,-8,4,.94f,t30);bj.look=.35f;bj.jaw=.12f*seg(ta,12.4f,13);bones_draw(&bj);
     /* Mascotty's big bunny head at the back, lit pink too */
     wd_blob_ol(30, -40, 9, 9, 0, PAL_WHITE, INK, WB_SHADE);
     wd_blob_ol(26, -56, 2.6f, 8, -0.1f, PAL_WHITE, INK, 0); wd_blob_ol(34, -56, 2.6f, 8, 0.1f, PAL_WHITE, INK, 0);
@@ -188,7 +191,7 @@ SHOT(e_mayor, {
     sky(ta);
     heart_fw(150, 26, ta, T_BLOOM, 1.4f, PAL_PAINT(PAINT_BUBBLEGUM, 2), PAL_PAINT(PAINT_ROSE, 2), 0);
     wd_cam(-8, -26, 3.6f);
-    Mayor m; mayor_default(&m, -14, 4, 1.0f, ta * 30);
+    Mayor m; mayor_default(&m, -14, 4, 1.0f, ta * 30);m.articulated=1;
     m.look_x = 0.6f; m.look_y = -1; m.expr = MX_NEUTRAL; m.flutter = 0; m.eye_pop = 0.15f;
     m.blink = ta >= 20.4f && ta < 20.55f;
     mayor_draw(&m);
@@ -236,10 +239,6 @@ SHOT(f_split, {
 })
 SHOT(g_answer, {
     wide(ta, 1.4f);
-    if (ta >= T_ANSWER + 0.3f) for (int i = 0; i < 6; i++) {          /* every head turns to it, in a ripple */
-        float u = seg(ta, T_ANSWER + 0.3f + i * 0.1f, T_ANSWER + 0.6f + i * 0.1f);
-        (void)u;
-    }
 })
 SHOT(h_hum, {
     sky(ta);
@@ -247,7 +246,7 @@ SHOT(h_hum, {
     heart_fw(160, 34, ta, T_ANSWER, 1.2f, PAL_PAINT(PAINT_GRAPE, 2), PAL_PAINT(PAINT_LAVENDER, 2), 1);
     park_below(ta);
     wd_cam(-10, -24, lerp(2.4f, 2.8f, seg(ta, 31.5f, 41.6f)));
-    Mayor m; mayor_default(&m, -10, 4, 1.0f, ta * 30);
+    Mayor m; mayor_default(&m, -10, 4, 1.0f, ta * 30);m.articulated=1;
     m.look_y = -1; m.look_x = 0.3f; m.expr = MX_NEUTRAL; m.flutter = 0;
     m.mouth = lip("a4_08_mayor_01", (int)((ta - T_HUM) * 30), 288) * 0.5f;
     m.blink = fmodf(ta * 30, 120) > 116;

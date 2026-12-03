@@ -118,9 +118,10 @@ static void t2_m_plaza(float t, Mayor *m, void *ctx) {
     mayor_default(m, 160, 32, 1.0f, gt);
     m->flutter = 0; m->expr = MX_HAPPY; m->fan = 0.45f + 0.08f * ic;
     m->armR = 1.4f + 0.75f * ic; m->reach = 3 * even * (1 - ic);      /* the baton: lowest ON the beat, a quick rebound, a float, a fast drop; a jab on 2 and 4 */
-    m->armL = 1.1f + 0.35f * ic2;                                      /* the far wing: the same stroke, 2 frames later and smaller */
+    m->armL = 0.58f + 0.63f * ic2;                                      /* the far wing: the same stroke, 2 frames later and smaller */
     mayor_act_bob(m, (gt - 1) / 10, 0.6f * (1 - k_ease(t, 27, 31) * (1 - k_ease(t, 47, 53))));   /* the beat dip gives way to "LAND!" */
-    m->head_tilt = 0.05f * (ic2 - 0.5f); m->lean = 0.03f * (1 - ic);
+    m->head_tilt=.06f*(ic2-.5f);m->lean=.035f*(1-ic)-.024f*ic2;
+    m->legL=-1.2f;m->legR=1.2f;m->body_dy+=.45f*ic2;
     /* "LAND!" ON 360: a dip, then both wings up, the fan open, a stretch; the hat and wattle follow by themselves */
     float dip = k_pulse(t, 33, 6), up = k_back(t, 36, 40, 1.4f) * (1 - k_ease(t, 47, 55));
     m->squash *= 1 - 0.08f * dip + 0.05f * up; m->armL += (2.6f - m->armL) * up; m->fan += 0.35f * up; m->brow_up = 0.6f * up;
@@ -467,7 +468,7 @@ static void t2_balloon_at(float b, float *x, float *y, float *sq, float *face) {
 static void t2_m_paint(float h, Mayor *m, void *ctx) {
     float gt = 560 + h, hh = h < 0 ? 0 : h;
     mayor_default(m, T2_MX, T2_MY, 1.0f, gt);
-    m->flutter = 0; m->fan = 0.3f; m->expr = MX_HAPPY;
+    m->flutter = 0; m->fan = 0.3f; m->expr = MX_HAPPY;m->legL=-1.0f;m->legR=1.0f;
     /* 560: humming, the roller on his shoulder like a rifle. 563 eyes slide to the banner. 566 the take */
     m->armR = 0.6f; m->armL = 0.4f + 0.06f * sinf(hh * 0.5f);
     m->head_tilt = 0.06f * sinf(hh * PI / 10) * (1 - k_ease(hh, 3, 5));
@@ -486,7 +487,7 @@ static void t2_m_paint(float h, Mayor *m, void *ctx) {
     float hit = c01(k_snap(hh, 17, 3, 0.15f));
     m->squash *= 1 - 0.14f * (hh >= 20 && hh < 22) + 0.04f * k_pulse(hh, 22, 4) - 0.04f * (hh >= 20 && hh < 21);
     m->lean += 0.12f * hit * k_ease(hh, 20, 26) * (1 - k_ease(hh, 26, 29)) - 0.04f * k_pulse(hh, 27, 5);
-    m->head_dy += 1.2f * (hh >= 20 && hh < 22);
+    m->head_dy+=1.2f*k_pulse(hh,20,4);m->body_dy+=1.1f*k_pulse(hh,20,6);
     /* 586: smug. 590 "han-": the head turns toward us, the far wing on his hip; 600: a smug bounce on the held "dy" */
     if (hh >= 26) { m->expr = MX_SMUG; m->look_x = lerp(1, 0.2f, k_ease(hh, 27, 32)); }
     float fr = 0.4f * k_ease(hh, 26, 32);

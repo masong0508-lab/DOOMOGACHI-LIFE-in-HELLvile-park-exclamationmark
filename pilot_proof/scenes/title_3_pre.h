@@ -185,7 +185,10 @@ static void p2_mayor(float t, Mayor *m, void *ctx) {
     m->sweat = c01((tt - 34) / 3.0f);
     float sink = k_ease(tt, 36, 40);
     near = lerp(near, 1.9f, sink); m->front = 1 - 0.25f * sink;
-    t3_arms_front(m, far, near);
+    float show=k_ease(tt,2,6)*(1-k_ease(tt,24,30));
+    m->lean+=.035f*show-.06f*k_pulse(tt,10,7);m->head_dx+=.65f*show;
+    m->body_dy+=.6f*k_pulse(tt,10,6);
+    t3_arms_front(m,far-.26f*show,near+.12f*show);
 }
 static void s_nobody(float t, float len) {
     int k = (int)(t / 10); if (k > 3) k = 3;
@@ -316,7 +319,8 @@ static void p4_mayor(float t, Mayor *m, void *ctx) {
     m->expr = MX_HAPPY; m->armR = 1.0f; m->armL = 0.45f;
     /* 1085 "the": the far hand goes up to present the sky, palm up. He fusses: it never quite rests */
     float pres = k_snap(tt, 3, 2, 0.15f) * (1 - k_ease(tt, 26, 31));
-    m->armL = lerp(0.45f, -2.35f, pres) + 0.06f * sinf(tt * 0.31f) * k_drift(tt, 6, 10); m->grip = 0.6f * pres;   /* up and back: behold */
+    m->armL=lerp(.45f,-2.18f,pres)+.06f*sinf(tt*.31f)*k_drift(tt,6,10);m->grip=.6f*pres;
+    m->legL=-.9f;m->legR=.9f;m->lean=-.055f*pres;m->front=.22f*pres;   /* up and back: behold */
     if (tt >= 4 && tt < 9) m->expr = MX_SMUG;
     /* 1086-1087: the umbrella dips, the knees dip ... 1090 "wea-": FWUMP, a stretch, eyes shut in bliss */
     float dip = k_pulse(tt, 5, 4);

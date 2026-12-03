@@ -61,7 +61,8 @@ static void end_cast(float t) {
     float j = t >= 10 && t < 34 ? 4*((t-10)/24)*(1-(t-10)/24) : 0;
     rig_shadow = PAL_RAMP(RAMP_PASTEL_PINK, 5);
     Mayor m; giggs(&m, -91, 3, 0.78f, t, 34);
-    m.flip=1; m.expr=MX_HAPPY; m.fan=0.7f; m.armL=m.armR=1.6f+0.7f*j;
+    m.flip=1;m.expr=MX_HAPPY;m.fan=.7f;m.armL=1.25f+.70f*j;m.armR=1.52f+.72f*j;
+    m.legL=-.8f;m.legR=.8f;m.lean=.04f*j-.025f*k_pulse(t,34,5);
     m.mouth=lip_open(LIPO_ANY, F_END+(int)t)*0.8f;
     m.squash=1-0.15f*k_pulse(t,6,8)-0.18f*k_pulse(t,34,5);
     m.y -= 16*j; mayor_draw(&m);

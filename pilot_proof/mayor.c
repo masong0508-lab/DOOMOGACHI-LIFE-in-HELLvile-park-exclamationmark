@@ -155,6 +155,21 @@ static void arm_solve(int side, float t, float *oshx, float *oshy, float *oa, fl
     }
     *oshx = shx; *oshy = shy; *oa = a; *olen = len;
 }
+/* A continuous sleeve: outline the two joined links, then fill their
+ * shared elbow. Palm anchors remain those returned by arm_solve. */
+static void wing_link(float ax,float ay,float bx,float by,float ra,float rb,uint8_t c) {
+    float dx=bx-ax,dy=by-ay,d=sqrtf(dx*dx+dy*dy);
+    float nx=d>0.001f?-dy/d:0,ny=d>0.001f?dx/d:1;
+    wd_quad(ax+nx*ra,ay+ny*ra,bx+nx*rb,by+ny*rb,bx-nx*rb,by-ny*rb,ax-nx*ra,ay-ny*ra,c,0);
+    wd_blob(ax,ay,ra,ra,0,c,0);wd_blob(bx,by,rb,rb,0,c,0);
+}
+static void wing_sleeve(float sx,float sy,float ex,float ey,float hx,float hy,float th,uint8_t ol,uint8_t c) {
+    float x0=WX(sx,sy),y0=WY(sx,sy),x1=WX(ex,ey),y1=WY(ex,ey),x2=WX(hx,hy),y2=WY(hx,hy);
+    float a=WR(3.15f*th),b=WR(2.75f*th),w=WR(2.02f*th),o=1.0f/wd_z;
+    wing_link(x0,y0,x1,y1,a+o,b+o,ol);wing_link(x1,y1,x2,y2,b+o,w+o,ol);
+    wing_link(x0,y0,x1,y1,a,b,c);wing_link(x1,y1,x2,y2,b,w,c);
+    if(dt>.15f)wd_line(x0,y0-a*.28f,x1,y1-b*.28f,WR(.52f*th),wd_lt(c));
+}
 static void arm(int side, float t, int front) {
     float shx, shy, a, len;
     arm_solve(side, t, &shx, &shy, &a, &len);
@@ -163,11 +178,21 @@ static void arm(int side, float t, int front) {
     float th = front ? 1.0f : 0.88f;
     uint8_t ol = PAL_PAINT(PAINT_JET, 1);
     uint8_t mcol = front ? TEAL : TEALD;
-    wd_plush(WX(shx, shy), WY(shx, shy), WX(hx, hy), WY(hx, hy), WR(3.4f * th), ol, mcol);
-    BO(shx, shy, 3.6f * th, 3.4f * th, 0, mcol, ol, WB_SHADE);          /* shoulder */
-    if (front) {
-        float cx = shx + (hx - shx) * 0.86f, cy = shy + (hy - shy) * 0.86f;
-        BO(cx, cy, 2.6f, 2.2f, 0, PAL_WHITE, ol, WB_SHADE);             /* cuff */
+    float ex=shx,ey=shy;
+    if(M->articulated){
+        float bend=(1.85f*cosf(a)+.65f*side*sinf(a))*clampf(len/6.0f,0,1)*clampf((27-len)/14,.25f,1);
+        ex=shx+cosf(a)*len*.48f-sinf(a)*bend;
+        ey=shy+sinf(a)*len*.48f+cosf(a)*bend;
+        wing_sleeve(shx,shy,ex,ey,hx,hy,th,ol,mcol);
+        a=atan2f(hy-ey,hx-ex);
+    }else{
+        wd_plush(WX(shx,shy),WY(shx,shy),WX(hx,hy),WY(hx,hy),WR(3.4f*th),ol,mcol);
+        BO(shx,shy,3.6f*th,3.4f*th,0,mcol,ol,WB_SHADE);
+    }
+    if(front){
+        float u=M->articulated?.73f:.86f;
+        float cx=ex+(hx-ex)*u,cy=ey+(hy-ey)*u;
+        BO(cx,cy,M->articulated?2.15f:2.6f,2.2f,M->articulated?a:0,PAL_WHITE,ol,WB_SHADE);
         if (dt > 0) B(cx + sinf(a) * 0.9f, cy - cosf(a) * 0.9f, 0.55f * dt, 0.55f * dt, 0, GOLD, WB_OUT);   /* close-up: a cuff link */
     }
     /* A folded wing-hand has one palm and a short connected feather edge.
@@ -196,7 +221,7 @@ static void leg(int i) {
     float lg = i ? M->legR : M->legL, ft = i ? M->footR : M->footL;
     float toe = 0.8f * (1.0f - fr);
     uint8_t ink = PAL_PAINT(PAINT_JET, 1), dk = PAL_PAINT(PAINT_TANGERINE, 0), li = PAL_PAINT(PAINT_TANGERINE, 2);
-    if (lg == 0 && ft == 0 && M->body_dy == 0) {       /* standing (or the old `step`): the old leg, exactly */
+    if (!M->articulated && lg == 0 && ft == 0 && M->body_dy == 0) {       /* standing (or the old `step`): the old leg, exactly */
         wd_tube(WX(lx, -9 + ly * 0.3f), WY(lx, -9 + ly * 0.3f), WX(lx, -2 + ly), WY(lx, -2 + ly), WR(1.1f), WR(0.9f), ink, dk, BEAK, li);
         for (int k = -1; k <= 1; k++) wd_tube(WX(lx, -1.5f + ly), WY(lx, -1.5f + ly), WX(lx + k * 2.4f + toe, -0.2f + ly), WY(lx + k * 2.4f + toe, -0.2f + ly), WR(0.75f), WR(0.55f), ink, dk, BEAK, BEAK);
         B(lx, -9.5f + ly * 0.4f, 3.4f, 3.6f, 0, PANTS, WB_ALL);
@@ -275,7 +300,7 @@ void mayor_draw(const Mayor *m) {
     mayor_head_x = WX(hx, hy);
     mayor_head_y = WY(hx, hy);
     float ht = m->head_tilt;
-    if (fabsf(m->head_dx) > 2.0f || fabsf(m->head_dy) > 2.0f)          /* the head darts: the neck goes with it */
+    if (m->articulated || fabsf(m->head_dx) > 2.0f || fabsf(m->head_dy) > 2.0f)          /* neck follows restrained turns too */
         wd_plush(WX(FR(0.5f, 0.0f), -26.0f), WY(0, -26.0f), WX(hx - 0.6f, hy + 4.5f), WY(0, hy + 4.5f), WR(3.0f), PAL_RAMP(RAMP_PEACH, 2), PEACHM);
 
     /* wild white hair behind the head (bounces with lag) */

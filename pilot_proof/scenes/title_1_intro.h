@@ -325,7 +325,10 @@ static void t1_m_top(float t, Mayor *m, void *ctx) {
     m->mouth = t1_lip_beak((int)tt);
     m->head_dy = 0.8f * k_pulse(tt, 40, 7) + 0.8f * k_pulse(tt, 60, 7);              /* a nod on each "Hee" */
     m->squash = (1 - 0.06f * k_pulse(tt, 60, 5)) * (1 + 0.03f * w);
-    m->lean = -0.07f * w; m->armL = 0.45f - 0.1f * w;
+    float brace=k_pulse(tt,60,7),anticipate=k_ease(tt,66,73);
+    m->lean=-.045f*brace-.07f*w;m->armL=.30f+.44f*brace-.08f*w;
+    m->body_dy=.9f*brace+.35f*anticipate*(1-w);
+    m->head_tilt=-.1f+.05f*brace;m->legL=-.5f;m->legR=.5f;
 }
 static void s_wall(float t, float len) {
     (void)len;
@@ -454,6 +457,7 @@ static void t1_m_sun(float t, Mayor *m, void *ctx) {
     m->flutter = 0;
     m->tails = 0.2f + 0.12f * sinf((G0 + t) * 0.5f) + 0.06f * sinf((G0 + t) * 1.3f + 1) + 0.35f * (k_pulse(t, 40, 12) + k_pulse(t, 60, 12));
     m->fan = 0.3f; m->brow_up = 0.4f; m->expr = MX_HAPPY; m->head_tilt = -0.1f;
+    m->legL=-.65f;m->legR=.65f;m->front=.14f*k_ease(t,37,42);
     if (t < 0) { m->lean = -0.07f; m->squash = 1.03f; m->mouth = 0; return; }                /* S1's last pose: the wind-up */
     float o = lip_open(LIPO_CHOIR, f);
     if (t < 34) {                                                                            /* the four strokes */
@@ -461,7 +465,9 @@ static void t1_m_sun(float t, Mayor *m, void *ctx) {
         int k = (int)(t / 10); float d = t - 10 * k, hit = d < 2 ? 1 : d < 5 ? 1 - k_ease(d, 2, 5) : 0;
         float ln = LEAN[k];
         if (k < 3) ln = lerp(ln, LEAN[k + 1], k_ease(d, 4, 10));
-        m->lean = ln; m->body_dy = 1.0f * hit; m->squash = 1 - 0.05f * hit;
+        float prepare=k_ease(d,6,9),recover=1-k_ease(d,2,7);
+        m->lean=ln+.024f*prepare;m->body_dy=.7f*recover+.5f*prepare;m->squash=1-.05f*hit;
+        m->armL=.28f+.42f*recover+.28f*prepare;m->head_dy=.4f*recover;
         m->mouth = t1_lip_beak(f);
         if (k == 2 && d >= 1 && d < 5) { m->expr = MX_GUILTY; m->look_x = 0.6f; m->look_y = 0.6f; m->head_tilt = 0.02f; }   /* one peek */
         if (k == 3) {                                                                        /* the over-reach */
@@ -489,7 +495,8 @@ static void t1_m_sun(float t, Mayor *m, void *ctx) {
     m->expr = MX_GRIN; m->brow_up = 1; m->head_tilt = 0.04f;
     m->fan = 0.3f + 0.7f * k_snap(t, 37, 3, 0.15f);
     m->squash = 1.02f + 0.06f * expf(-(t - 40) * 0.55f);
-    m->lean = -0.04f;
+    m->lean=-.04f-.025f*k_pulse(t,40,7);
+    m->body_dy=.75f*k_pulse(t,43,7);m->head_dy=-.75f*k_pulse(t,40,8);
     m->mouth = 0.2f + 0.7f * o;
     if (t >= 44 && t < 56) mayor_act_bob(m, gbeat(t), 0.35f * k_ease(t, 44, 48));   /* the hold is not a freeze: a small bounce on the beat */
     if (t >= 55) {                                                                           /* 136-139: down, to go up */

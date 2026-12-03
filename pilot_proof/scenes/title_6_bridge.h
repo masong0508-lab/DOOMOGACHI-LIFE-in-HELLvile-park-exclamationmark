@@ -16,6 +16,7 @@ static void s_alone(float t, float len) {
      * looks at the shared brick and decides to make room. */
     Mayor m; giggs(&m, 84, 10, 1.0f, t, -99); m.flip = 1; m.flutter = 0; m.fan = 0.05f; m.expr = u > 0.72f ? MX_NEUTRAL : MX_WORRY; m.look_y = lerp(0.6f, -0.3f, u); m.look_x = 0.8f; m.head_dy = 1.2f * (1-u); m.head_tilt = lerp(0.08f, -0.07f, u); m.armR = 1.0f; m.blink = (t > 50 && t < 54);
     m.squash = 1 + 0.012f * sinf(t * 0.12f);
+    m.legL=-.8f;m.legR=.8f;m.lean=.075f*(1-u);m.body_dy=.9f*(1-u);
     mayor_draw(&m);
     float hx = mayor_hand_x[1], hy = mayor_hand_y[1];                          /* a child's drawing: a cloud on a string */
     wd_quad(hx - 1, hy - 9, hx + 9, hy - 10, hx + 10, hy + 1, hx, hy + 2, PAL_UI_CREAM, PAL_PAINT(PAINT_CARAMEL, 0));
@@ -38,6 +39,7 @@ static void s_answer(float t, float len) {
     for (int i = 0; i < 3; i++) { float age = t - 50 - i * 10; if (age >= 0 && age < 28) { int nx = (int)wd_sx(150 + i * 12), ny = (int)(wd_sy(-134) - age * 0.6f); tk_circle(nx, ny, 2, PAL_PAINT(PAINT_VAPE_PURPLE, 2)); tk_rect(nx + 1, ny - 7, 1, 7, PAL_PAINT(PAINT_VAPE_PURPLE, 2)); } }
     Mayor m; float lift = k_antic(t, 34, 46, 0.2f), hum = k_pulse(t, 64, 14);
     giggs(&m, 84, 10, 1.0f, t, 40); m.flip = 1; m.flutter = 0.6f * lift; m.fan = 0.05f + 0.3f * lift; m.expr = lift > 0.5f ? MX_NEUTRAL : MX_WORRY;
+    m.legL=-.8f;m.legR=.8f;m.lean=.065f*(1-lift);m.body_dy=.85f*(1-lift);
     m.look_y = lerp(0.8f, -1, lift); m.look_x = 0.9f * lift; m.head_dy = 1.2f * (1 - lift); m.head_tilt = -0.14f * lift; m.armR = 1.0f - 0.5f * lift; m.mouth = 0.5f * hum; m.brow_up = lift;
     mayor_draw(&m);
     if (t >= 64 && t < 90) { int nx = (int)wd_sx(mayor_head_x + 12 + (t - 64) * 0.3f), ny = (int)(wd_sy(mayor_head_y - 4) - (t - 64) * 0.5f); tk_circle(nx, ny, 2, PAL_UI_PINK); tk_rect(nx + 1, ny - 7, 1, 7, PAL_UI_PINK); }

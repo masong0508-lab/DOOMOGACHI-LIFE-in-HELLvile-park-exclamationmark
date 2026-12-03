@@ -52,6 +52,7 @@ typedef struct Mayor {
     float hair_dx;     /* the hair lags sideways, design units (+ = forward)                */
     int   aim[2];      /* [0] far, [1] near: 1 = that hand goes to (aim_x, aim_y), world    */
     float aim_x[2], aim_y[2];
+    int articulated;   /* opt-in connected wings and grounded stance */
 } Mayor;
 
 void mayor_default(Mayor *m, float x, float y, float s, float t);
