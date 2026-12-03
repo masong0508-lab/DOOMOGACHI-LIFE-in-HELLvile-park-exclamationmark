@@ -4,15 +4,7 @@
  * Too pink. Two. "...Six. Beat your speech." The riff winds back up; the
  * ribcage swells... SMASH CUT. No recordings exist for these lines yet:
  * bubbles + babble; the possessed verdicts are words that just appear. */
-#include "tk.h"
-#include "wd.h"
-#include "sets.h"
-#include "mayor.h"
-#include "cast.h"
-#include "show.h"
-#include "fx.h"
-#include <math.h>
-#include <string.h>
+#include "panic_acting.h"
 
 #define SHOTS(X) \
     X(a_skull,   6.0) \
@@ -23,9 +15,6 @@
     X(f_swell,   6.0)
 #include "scene_tl.h"
 
-#define INK PAL_PAINT(PAINT_JET, 1)
-static float seg(float f, float a, float b) { return wd_seg(f, a, b); }
-static float lerp(float a, float b, float u) { return a + (b - a) * u; }
 
 #define T_PIE     12.5f
 #define T_SILENCE 15.0f
@@ -40,126 +29,110 @@ static float lerp(float a, float b, float u) { return a + (b - a) * u; }
 #define T_RIFF    27.2f
 #define T_SWELL   32.3f
 
-static void night_bandstand(float ta) {
-    set_sky_dawn(ta * 30, 0.25f);
-    set_wall(ta * 30);
-    Banner b = { 0 };
-    set_bandstand(ta * 30, &b, 0);
-    set_balloon(BAL_X, N_CY - 2, -0.15f, 1, 0, BAL_X + 2.5f, BAN_Y1 - 1, ta * 30);
-    tk_post_darken(9);
-}
+static void night_bandstand(float ta){pa_reset();fog_night(ta);tk_post_darken(2);}
+
 static float skull_look(float ta) { return lerp(-1, 1, seg(ta, 0.5f, 10.5f)); }   /* one pixel at a time */
-static void possessed(float ta, float s) {
-    Bones bj; bones_default(&bj, -30, -10, s, ta * 30);
-    bj.possess = 1; bj.look = skull_look(ta);
-    int playing = ta < T_SILENCE || ta >= T_RIFF;
-    float rate = ta >= T_RIFF ? lerp(2.0f, 12.0f, seg(ta, T_RIFF, T_SWELL)) : 7.0f;
-    bj.hitL = playing ? fabsf(sinf(ta * rate)) * 0.8f : 0.1f; bj.hitR = playing ? fabsf(cosf(ta * rate)) * 0.8f : 0.1f;
-    float sw = seg(ta, T_SWELL, T_SWELL + 10 / 30.0f);
-    bj.squash = 1 + 0.25f * sw + (ta > T_SWELL + 10 / 30.0f ? 0.01f * ((int)(ta * 30) % 2) : 0);
-    bones_draw(&bj);
+static void possessed(float ta,float s){
+    float energy=ta<T_SILENCE?.62f:ta>=T_RIFF?lerp(.25f,1,seg(ta,T_RIFF,T_SWELL)):.12f;
+    pa_bones(ta,skull_look(ta),energy,seg(ta,T_SWELL,T_SWELL+.33f));(void)s;
 }
-static void sunny_bundle(float x, float y, float ta) {
-    Sunny u; sunny_default(&u, x, y, 0.85f, ta * 30); u.suitcase = 0; u.no_page = 1; u.page = 0.25f; u.flip = 1;
-    sunny_draw(&u);
-    float tw = ta >= 7.2f && ta < 7.5f ? 1.0f : 0;     /* the tea towel twitches. Once. */
-    wd_blob_ol(sunny_hand_x - 2, sunny_hand_y - 3 - tw, 5, 4 + tw * 0.6f, 0, PAL_WHITE, PAL_PAINT(PAINT_SKY, 0), WB_SHADE);
-    for (int k = -1; k <= 1; k++) wd_line(sunny_hand_x - 2 + k * 2.4f, sunny_hand_y - 6, sunny_hand_x - 2 + k * 2.4f, sunny_hand_y, 0.4f, PAL_PAINT(PAINT_ROSE, 2));
+
+static void sunny_bundle(float x,float y,float ta){
+    float tw=fa_beat(ta,7.1f,7.2f,7.35f,7.52f);
+    float down=fa_beat(ta,6.25f,7.1f,8.35f,8.9f);
+    fog_sunny(ta,x,y,.8f+.17f*tw,down);
 }
-static void table_pair(float ta) {
-    float slice = seg(ta, 11.4f, 12.2f);
-    Nana nn; nana_default(&nn, 30, 8, 0.9f, ta * 30); nn.look_x = -0.8f; nn.buttons = 4;
-    nn.armR = slice > 0 ? lerp(0.6f, 1.9f, slice) : 0.6f;
-    if (ta >= T_LOWER + 2.4f) { nn.look_x = 0.6f; nn.armR = 1.3f; }               /* the slice, drawn in closer */
-    nn.mouth = lip("a2_02_nana_01", (int)((ta - T_PIE) * 30), 50) + lip("a2_02_nana_02", (int)((ta - T_SIX2) * 30), 50);
-    nana_draw(&nn);
-    float droop = ta >= 17.5f ? 1 : 0;
-    if (slice > 0) wd_tri(nana_hand_x[1] - 3, nana_hand_y[1] - 2, nana_hand_x[1] + 3, nana_hand_y[1] - 3 + droop, nana_hand_x[1] + 3, nana_hand_y[1] - 0.5f + droop, PAL_PAINT(PAINT_CARAMEL, 1));
-    /* the Mayor: clipboard to his bow tie, wings stopped dead; then the cupcake; then the speech */
-    Mayor m; mayor_default(&m, 60, 8, 0.9f, ta * 30);
-    m.flutter = 0; m.fan = 0.1f; m.expr = MX_WORRY; m.look_x = -1; m.eye_pop = 0.3f;
-    m.armR = 1.2f; m.armL = 1.0f;
-    float cup = seg(ta, T_SHK - 0.3f, T_SHK);
-    if (ta >= T_SHK - 0.3f && ta < T_SPEECH) { m.armR = 1.5f + 0.3f * sinf(ta * 30) * (ta < T_SHK + 0.7f); m.armL = 1.5f; m.expr = MX_HAPPY; }
-    float sp = seg(ta, T_SPEECH, T_SPEECH + 0.3f), low = seg(ta, T_LOWER + 0.4f, T_LOWER + 2.2f);
-    if (ta >= T_SPEECH) { m.armR = m.armL = lerp(1.0f, 1.9f, sp) - 1.3f * low; m.expr = low > 0.3f ? MX_WORRY : MX_HAPPY; }
-    if (ta >= T_PINK && ta < T_SPEECH) m.expr = MX_WORRY;
-    mayor_draw(&m);
-    if (ta < T_SHK - 0.3f || ta >= T_SPEECH) {
-        if (ta < T_SPEECH) wd_rect(mayor_head_x - 2, mayor_head_y + 8, 7, 9, PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CHOCOLATE, 1));   /* clipboard to the bow tie */
-        else {   /* WELCOME SPEECH, three pages, title first */
-            float px = mayor_hand_x[1] - 2, py = mayor_hand_y[1] - 9;
-            wd_rect(px - 6, py, 12, 14, PAL_WHITE, PAL_PAINT(PAINT_SKY, 0));
-            wd_text(px - 5.5f, py + 2, "WELCOME", 0.35f, PAL_PAINT(PAINT_NAVY, 1), 0);
-            wd_text(px - 5.5f, py + 5, "SPEECH", 0.35f, PAL_PAINT(PAINT_NAVY, 1), 0);
-        }
-    } else {    /* the cupcake, and skull sprinkles: shk-shk-shk */
-        float cx = mayor_hand_x[1] - 2, cy = mayor_hand_y[1] - 3 + (ta >= T_SPEECH - 0.3f ? 20 * seg(ta, T_SPEECH - 0.3f, T_SPEECH) : 0);
-        wd_quad(cx - 2.4f, cy - 1, cx + 2.4f, cy - 1, cx + 2, cy + 2, cx - 2, cy + 2, PAL_PAINT(PAINT_SKY, 2), INK);
-        wd_blob_ol(cx, cy - 2, 3, 2, 0, PAL_PAINT(PAINT_BUBBLEGUM, 2), INK, 0);
-        if (ta < T_SHK + 0.7f) for (int k = 0; k < 4; k++) wd_blob(cx - 2 + k * 1.3f, cy - 4 - fmodf(ta * 30 + k * 3, 6), 0.4f, 0.4f, 0, PAL_WHITE, 0);
+
+static void table_pair(float ta){
+    pa_reset();float slice=seg(ta,11.35f,12.2f),reject=seg(ta,T_SALT,T_SALT+.46f),retort=fa_beat(ta,T_SIX2-.25f,T_SIX2+.15f,27,27.4f);
+    Skin k=sk_nana();k.s=.95f;Pose p;pose_rest(&p,21,8);p.plant=1;
+    p.turn=-.63f+.94f*retort;act_focus(&p,-.83f+1.42f*retort,-.82f+1.45f*retort,.38f*reject,1);
+    p.browL=.25f+.15f*reject;p.browR=.12f-.22f*retort;p.lean=.05f*reject-.035f*slice;p.head_tilt=.10f*reject-.08f*retort;
+    p.mshape=MO_SAY;p.mouth=lip("a2_02_nana_01",(int)((ta-T_PIE)*30),50)+lip("a2_02_nana_02",(int)((ta-T_SIX2)*30),50);p.say=p.mouth>.55f?SAY_WIDE:SAY_SMALL;
+    p.armL=.5f;p.armR=.6f;p.elbL=-.65f;p.elbR=-.45f;p.pawL=PW_HOLD;
+    rig_contact(&p,0,21-6.2f-2.3f*slice+2.2f*reject,-3-4.6f*slice+2.9f*reject,slice,1);
+    rig_draw(&k,&p,NULL,ta*30);
+    float px=rig_hand_x[0],py=rig_hand_y[0];
+    if(slice>.1f){wd_tri(px-3.7f,py-1.9f,px+2.6f,py-5.2f,px+3.2f,py+.15f,PAL_PAINT(PAINT_CARAMEL,1));wd_line(px-2.5f,py-1.9f,px+2.5f,py-4.4f,.7f,PAL_PAINT(PAINT_CHERRY,1));rig_grip(0,0,.8f);}
+    /* The same hand supports the clipboard, then the cupcake, then the
+     * speech. Hold the rejection for its own beat instead of shaking. */
+    float cup=fa_beat(ta,T_SHK-.48f,T_SHK-.16f,T_SPEECH-.38f,T_SPEECH);
+    float up=seg(ta,T_SPEECH-.25f,T_SPEECH+.3f),low=seg(ta,T_LOWER+.4f,T_LOWER+2.2f);
+    Mayor m;mayor_default(&m,56,8,.93f,ta*30);m.flip=-1;m.front=.24f;m.flutter=0;m.fan=.16f+.3f*cup-.13f*low;m.still=.85f;
+    m.expr=ta>=T_PINK&&ta<T_SPEECH?MX_WORRY:ta>=T_TWO?MX_GUILTY:cup>.2f||up>.2f?MX_HAPPY:MX_WORRY;
+    m.look_x=-.7f+.4f*cup+.65f*retort;m.look_y=.18f+.5f*low;m.brow_up=.35f*(1-low);m.head_tilt=.08f*low;m.head_dy=.9f*low;m.sweat=.6f*low;
+    m.armL=.7f;m.armR=1.2f;
+    float hy=-5-3.2f*up+3.5f*low,hx=48-1.5f*cup;
+    mayor_near_hand(&m,hx,hy,NULL,NULL);mayor_far_hand(&m,56,hy+1.2f,NULL,NULL);mayor_draw(&m);
+    px=mayor_hand_x[1];py=mayor_hand_y[1];
+    if(cup>.5f){float sh=fa_beat(ta,T_SHK,T_SHK+.08f,T_SHK+.48f,T_SHK+.7f);wd_quad(px-2.5f,py-2,px+2.5f,py-2,px+1.9f,py+1,px-1.9f,py+1,PAL_PAINT(PAINT_SKY,2),INK);wd_blob_ol(px,py-3,3,2,0,PAL_PAINT(PAINT_BUBBLEGUM,2),INK,WB_SHADE);for(int k=0;k<3;k++)wd_blob(px-1.5f+k*1.5f,py-4-sh*fmodf((ta-T_SHK)*12+k,3),.38f,.38f,0,PAL_WHITE,0);}
+    else {float w=up>.5f?10:8,h=up>.5f?10:9;wd_rect(px-w*.5f,py-h+2,w,h,up>.5f?PAL_UI_CREAM:PAL_PAINT(PAINT_CARAMEL,1),INK);if(up>.5f){wd_text(px-w*.43f,py-h+3,"WELCOME",.35f,PAL_PAINT(PAINT_NAVY,1),0);wd_text(px-w*.43f,py-h+6,"SPEECH",.35f,PAL_PAINT(PAINT_NAVY,1),0);}else wd_rect(px-2,py-h+2,4,1.2f,PAL_GRAY_L,INK);}
+    /* Table lip behind the raised props; the characters' hands stay above it. */
+    cake_table(40,12,ta,slice>.1f);
+}
+
+static void crowd_wide(float ta,float eyes){
+    Skin cast[]={sk_kevin(),sk_hattie(),sk_bloom(),sk_steamy()};
+    static const float xs[]={-74,-52,-22,-63},ys[]={20,20,21,36};
+    pa_reset();rig_lod=0;
+    for(int i=0;i<4;i++){
+        float notice=seg(ta,1.2f+i*1.1f,1.65f+i*1.1f);Pose p;Skin k=cast[i];k.s=.58f;
+        pose_rest(&p,xs[i],ys[i]);p.plant=1;p.turn=.56f;p.mshape=MO_FLAT;p.eyes=EY_DOT;p.browL=.2f+.22f*notice;p.browR=.28f+.12f*eyes;
+        act_focus(&p,.83f-.3f*notice,.9f-.7f*notice,-.16f-.23f*eyes,1);p.head_tilt=.06f*notice*(i&1?1:-1);p.lean=-.06f*eyes;
+        p.armL=.38f;p.armR=.42f;if(i<2){p.armR=.9f;p.elbR=-.5f;p.pawR=PW_HOLD;}
+        rig_draw(&k,&p,NULL,102.f+i*4);
+        if(i==0){float x=rig_hand_x[1],y=rig_hand_y[1];wd_line(x,y,x+1.2f,y-4.5f,.5f,PAL_PAINT(PAINT_HONEY,1));wd_blob_ol(x+1.2f,y-5.6f,1.1f,1.1f,0,0,PAL_PAINT(PAINT_SKY,2),0);rig_grip(1,0,.65f);}
+        if(i==1){float x=rig_hand_x[1],y=rig_hand_y[1];wd_line(x,y,x-3,y-14,.32f,PAL_GRAY_L);wd_blob_ol(x-3,y-18,3.2f,4.2f,0,PAL_PAINT(PAINT_MINT,2),INK,WB_SHADE);rig_grip(1,0,.65f);}
     }
-    cake_table(44, 12, ta, slice > 0);   /* in front of them */
-    (void)cup;
+    pa_reset();
 }
-static void crowd_wide(float ta, float eyes) {
-    CrowdOpts o = { 0 };
-    o.n = 12; o.x0 = -110; o.x1 = 110; o.y0 = 22; o.y1 = 40; o.t = ta * 30; o.seed = 41;
-    o.freeze_at = 0.5f * 30; o.ripple = 300.0f / 220.0f;   /* the skull's ripple, left to right over 10 s */
-    o.eyes = eyes; o.avoid_x = 4; o.avoid_r = 12;
-    crowd_draw(&o);
-}
+
 static float crowd_eyes(float ta) { return ta < T_RIFF ? 0 : seg(ta, T_RIFF, T_SWELL); }
 
-#define SHOT(name, ...) \
-    void scene_##name(int f, int n) { float ta = (float)tk_scene_start(#name) + f / 30.0f; (void)n; __VA_ARGS__ } \
-    void scene_##name##_audio(double t0, double dur) { (void)t0; (void)dur; }
 
 SHOT(a_skull, {
-    wd_cam(lerp(-10, 10, seg(ta, 0, 6)), -24, 1.25f);
+    wd_cam(-14,-20,1.16f);
     night_bandstand(ta);
     possessed(ta, 1.0f);
-    sunny_bundle(4, 34, ta);
+    sunny_bundle(16,17,ta);
     table_pair(ta);
     crowd_wide(ta, 0);
-    /* the skull's gaze: a faint purple wedge sweeping across the crowd */
-    float gx = wd_sx(lerp(-100, 100, seg(ta, 0.5f, 10.5f)));
-    tk_dither_rect((int)gx - 10, 100, 20, 60, PAL_PAINT(PAINT_GRAPE, 1), 2);
+    /* No artificial gaze wedge: the skull and witness eyelines carry the beat. */
 })
 SHOT(b_towel, {
-    wd_cam(4, 18, 3.4f);
+    wd_cam(16,4,3.25f);
     night_bandstand(ta);
-    sunny_bundle(4, 34, ta);
+    sunny_bundle(16,17,ta);
     if (ta >= 7.2f && ta < 7.6f) tk_text_outline((int)wd_sx(10), (int)wd_sy(14), "!", PAL_WHITE, PAL_PAINT(PAINT_NAVY, 1), 1);
 })
 SHOT(c_pie, {
-    wd_cam(40, -10, 2.4f);
+    wd_cam(29,-11,2.15f);
     night_bandstand(ta);
     possessed(ta, 1.0f);
     table_pair(ta);
-    if (ta >= T_PIE && ta < T_PIE + 1.8f) { bubble_side = -1; bubble("...Pie, sweet pea?", (int)((ta - T_PIE) * 22) + 1, (int)wd_sx(nana_mouth_x), (int)wd_sy(nana_mouth_y)); bubble_side = 0; }
+    fa_caption("...Pie, sweet pea?",ta,T_PIE,1.8f);
 })
 SHOT(d_verdict, {
-    wd_cam(lerp(18, 26, seg(ta, 15, 21)), -16, 1.9f);
+    wd_cam(34,-12,1.95f);
     night_bandstand(ta);
     possessed(ta, 1.0f);
     table_pair(ta);
-    if (ta >= T_SIX && ta < T_SALT) verdict("Six.", ta - T_SIX, 20);
-    if (ta >= T_SALT && ta < T_SHK) verdict("Needs salt.", ta - T_SALT, 20);
-    if (ta >= T_PINK) verdict("Four. Too pink.", ta - T_PINK, 20);
-    if (ta >= T_SHK && ta < T_SHK + 0.7f) tk_text_outline((int)wd_sx(mayor_hand_x[1]) - 6, (int)wd_sy(mayor_hand_y[1] - 14), "shk-shk-shk", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0), 1);
+    if (ta >= T_SIX && ta < T_SALT) verdict("Six.", ta - T_SIX, 136);
+    if (ta >= T_SALT && ta < T_SHK) verdict("Needs salt.", ta - T_SALT, 136);
+    if (ta >= T_PINK) verdict("Four. Too pink.", ta - T_PINK, 136);
+    if (ta >= T_SHK && ta < T_SHK + 0.7f) tk_text_outline(10, 18, "shk-shk-shk", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0), 1);
 })
 SHOT(e_speech, {
-    wd_cam(lerp(44, 48, seg(ta, 21, 27)), -12, lerp(2.4f, 2.7f, seg(ta, 21, 27)));
+    wd_cam(38,-11,2.35f);
     night_bandstand(ta);
     possessed(ta, 1.0f);
     table_pair(ta);
-    if (ta >= T_TWO && ta < T_TWO + 1.6f) verdict("Two.", ta - T_TWO, 20);
-    if (ta >= T_SIX2 && ta < T_SIX2 + 1.4f) { bubble_side = -1; bubble("...Six. Beat your speech.", (int)((ta - T_SIX2) * 22) + 1, (int)wd_sx(nana_mouth_x), (int)wd_sy(nana_mouth_y)); bubble_side = 0; }
+    if (ta >= T_TWO && ta < T_TWO + 1.6f) verdict("Two.", ta - T_TWO, 136);
+    fa_caption("...Six. Beat your speech.",ta,T_SIX2,1.4f);
 })
 SHOT(f_swell, {
     float u = seg(ta, 27, 33);
-    wd_cam(lerp(-6, -26, u), lerp(-20, -36, u), lerp(1.4f, 2.8f, u * u));
+    wd_cam(lerp(-14,-40,seg(u,.50f,1)),lerp(-20,-36,u),lerp(1.25f,2.65f,u*u));
     night_bandstand(ta);
     possessed(ta, 1.0f);
     table_pair(ta);
