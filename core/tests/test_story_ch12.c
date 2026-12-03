@@ -12,6 +12,7 @@
 #include "../src/story_ch12.h"
 #include "../src/overworld_int.h"
 #include "../src/audio_int.h"
+#include "../src/ui_internal.h"
 
 static void frame(uint32_t b) { plat_begin_frame(); doomo_frame(b); plat_end_frame(); }
 
@@ -24,6 +25,30 @@ static void fresh_story(uint32_t seed, int beat)
     scene_set(&SCENE_STORY, STORY_ARG_CONTINUE);
     story_debug_jump(story_beat_chapter(beat), beat);
     frame(0);
+}
+
+TEST(story_ch12_the_egg_answers_only_the_bakery_spoons)
+{
+    int played;
+    for (played = 0; played <= 1; played++) {
+        int n, heard = 0;
+        fresh_story(4242, BEAT_C1_HOME);
+        CHECK(!story_flag(SF_NANA_SPOONS));
+        story_set_flag(SF_NANA_SPOONS, played);
+        CHECK(ch12_place(PLACE_HOME));
+        for (n = 0; n < 2000 && story_beat() == BEAT_C1_HOME; n++) {
+            UiDialogDebug d;
+            frame(n % 6 == 0 ? BTN_A : 0);
+            ui_dialog_debug(&d);
+            if (d.text && strstr(d.text, "last tap")) heard = 1;
+        }
+        CHECK_EQ(heard, played);
+        CHECK_EQ(story_beat(), BEAT_C1_HATCH);
+        /* The hatch starts immediately after the cottage. Finish this
+         * conversation before starting the next resident's visit. */
+        for (n = 0; n < 1000 && story_talking(); n++) frame(n % 6 == 0 ? BTN_A : 0);
+    }
+    story_debug_autowin(0);
 }
 
 /* every stage runs on its own (each shot moves on after a while) and pops */

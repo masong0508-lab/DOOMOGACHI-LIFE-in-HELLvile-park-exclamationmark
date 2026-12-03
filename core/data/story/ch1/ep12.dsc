@@ -27,7 +27,7 @@ script e12_nana
   say nana "Your house key's in here. / Hold the tin while I peel / back this pie sticker."
   say nana HAPPY "I bake two of everything. / Keys, I've only got one. / Mind your teeth, sweet pea."
   [R13]
-  choice nar "Nana opens the muffin tin." { "Bite one" -> one ; "Bite them ALL" -> all }
+  choice nar "Nana opens the muffin tin." { "Bite one" -> one ; "Bite them ALL" -> all ; "Play spoons with Nana" -> spoons }
 one:
   say nar "Two little tooth marks. / Brass shines through the / crumb. You pull it free."
   say nana HAPPY "Jam on the teeth. / The key's, love. Yours / are fine."
@@ -37,6 +37,19 @@ all:
   runbeat b12_muffins
   say nana SHOCK "That's my apron button. / Try the other cheek."
   say nar "She hands you the button. / Looks down at the key. / Quietly swaps them."
+  jmp egg
+spoons:
+  say nar "Nana slides the second cup / over. A teaspoon for you. / A teaspoon for her."
+  say nana "My tap, then yours. Tap / the tin where I stop. / Brass rings through cake."
+  push timing pattern=knock skin=tin
+  setf SF_NANA_SPOONS
+  jge v0 2 found
+  say nana "Loose lid. Same note as a / key. Fooled me for years."
+  say nar "Nana breaks a muffin over / your palm. Out drops the / key, warm and sticky."
+  jmp egg
+found:
+  say nana HAPPY "Hear that ring? Split / that one with me."
+  say nar "She gets the bigger half. / You get the house key. / She gives you half of hers."
 egg:
   [R13]
   [R8]
@@ -62,6 +75,10 @@ egg:
 end
 
 script e12_nana_again
+  jifn SF_NANA_SPOONS lamp
+  say nana HAPPY "Keep the spoon, love. / You can play for the egg / when you get home."
+  end
+lamp:
   say nana HAPPY "Off you go! Keep that egg / warm. Lamps help. My mother / always said lamps help."
 end
 
@@ -97,6 +114,10 @@ script e12_cottage
   [R26]
   say nana NEUTRAL "You put a lamp by the egg. / That's exactly where my / mother put hers." [HEART]
   [R26]
+  jifn SF_NANA_SPOONS night
+  say nar "You tap Nana's tune on / the lampshade. From inside / the egg comes the last tap." [HEART]
+  sfx SFX_TINK
+night:
   [NIGHT]
   music SONG_HAHALAND_NIGHT
   [MUTE 21]

@@ -1276,6 +1276,8 @@ script e12_cottage {
   SFX 0 21
   WAIT 26 0
   WAIT 26 0
+  JIFN 31 @17
+  SFX 0 46
   TIME 1 0
   MUSIC 0 3
   MUTE 0 21
@@ -1294,14 +1296,22 @@ script e12_locked {
 }
 script e12_nana {
   WAIT 13 0
-  CHOICE 2 T
+  CHOICE 3 T
   DATA 2 65535
   DATA 3 T
   DATA 3 T
-  DATA 4 @7
-  DATA 4 @8
-  JMP 0 @9
+  DATA 3 T
+  DATA 4 @9
+  DATA 4 @10
+  DATA 4 @12
+  JMP 0 @17
   BEAT 0 beat:b12_muffins
+  JMP 0 @17
+  PUSH 14 1025
+  SETF 31 0
+  JGE 0 @17
+  DATA 0 2
+  JMP 0 @17
   WAIT 13 0
   WAIT 8 0
   MUTE 0 13
@@ -1321,6 +1331,8 @@ script e12_nana {
   END 0 0
 }
 script e12_nana_again {
+  JIFN 31 @2
+  END 0 0
   END 0 0
 }
 script e13_flops {

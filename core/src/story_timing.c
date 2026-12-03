@@ -46,6 +46,7 @@ static const struct { uint8_t click, punch, crowd, style; } skins[TSKIN_COUNT] =
     { SFX_TIK, SFX_KAZOO, 1, WIN_CUTE },
     { SFX_TINK, SFX_FANFARE, 0, WIN_MINT },
     { SFX_THUD, SFX_PLUCK, 0, WIN_DARK },
+    { SFX_TIK, SFX_TINK, 0, WIN_CREAM },
 };
 static const char *const verdicts[4] = { "MISS", "GOOD!", "PERFECT!", "TOO EARLY!" };
 
@@ -201,11 +202,21 @@ static void draw_round(int sw, int sh)
     int x0 = 24, x1 = sw - 24, y = sh / 2 - 4, i, bx, by, seg;
     if (span <= 0) span = 1;
     /* the dots: the pattern's beats, the punch is a star */
-    plat_rect(x0, y + 6, x1 - x0, 2, st->outline);
+    if (T.skin == TSKIN_TIN) {
+        ui_round_rect(x0 - 13, y - 7, x1 - x0 + 26, 23, 7, PAL_GRAY_D);
+        ui_round_rect(x0 - 12, y - 6, x1 - x0 + 24, 18, 6, PAL_GRAY_L);
+    } else {
+        plat_rect(x0, y + 6, x1 - x0, 2, st->outline);
+    }
     for (i = first; i < n; i++) {
         int x = x0 + (T.clicks[i] - T.clicks[first]) * (x1 - x0) / span;
+        if (T.skin == TSKIN_TIN) {
+            ui_fill_ellipse(x, y + 4, 10, 5, PAL_GRAY_D);
+            ui_fill_ellipse(x, y + 1, 8, 5, PAL_PAINT(PAINT_CARAMEL, 1));
+            ui_fill_ellipse(x - 2, y - 1, 3, 2, PAL_PAINT(PAINT_HONEY, 2));
+        }
         if (i == n - 1) ui_star(x, y, 9 + (T.state == TS_REACT && T.got[T.round] == 2 ? 3 : 0), PAL_UI_GOLD);
-        else {
+        else if (T.skin != TSKIN_TIN) {
             ui_fill_circle(x, y + 2, 5, st->outline);
             ui_fill_circle(x, y + 2, 3, (int)T.t >= T.clicks[i] ? st->accent : PAL_WHITE);
         }
@@ -227,6 +238,14 @@ static void draw_round(int sw, int sh)
         by = y - 6 - (u * (d - u) * 64) / (d * d);
     }
     ui_fill_ellipse(bx, y + 7, 5 - (y - 6 - by) / 8, 2, st->outline);     /* its shadow on the line */
+    if (T.skin == TSKIN_TIN) {
+        plat_line(bx - 12, by - 13, bx, by, PAL_GRAY_D);
+        plat_line(bx - 11, by - 13, bx + 1, by, PAL_WHITE);
+        ui_fill_ellipse(bx, by, 5, 4, PAL_GRAY_D);
+        ui_fill_ellipse(bx, by - 1, 4, 3, PAL_GRAY_L);
+        plat_rect(bx - 2, by - 2, 3, 1, PAL_WHITE);
+        return;
+    }
     ui_fill_circle(bx, by, 7, st->outline);
     ui_fill_circle(bx, by, 6, PAL_UI_GOLD);
     ui_fill_circle(bx - 2, by - 2, 2, PAL_WHITE);
@@ -236,6 +255,7 @@ static void timing_draw(void)
 {
     int sw = plat_screen_w(), sh = plat_screen_h(), big = sh >= 200, k;
     int style = skins[T.skin].style;
+    const char *pattern = T.skin == TSKIN_TIN ? "Nana's Spoons" : pattern_names[T.pat];
     char buf[48];
     if (plat_draw_skipped()) return;
     ui_backdrop(style, T.clock);
@@ -243,15 +263,19 @@ static void timing_draw(void)
         int w = sw - 40, h = sh / 2, x = (sw - w) / 2, y = (sh - h) / 2 - 8;
         if (!ui_window_pop(x, y, w, h, style, (int)T.st_t)) return;
         if (T.state == TS_CARD) {
-            int tw = ui_text_big_width("Timing!", 2);
-            ui_text_big(sw / 2 - tw / 2, y + 8, "Timing!", 2, ui_style(style)->title, ui_style(style)->outline);
-            ui_text_center(sw / 2, y + 34, pattern_names[T.pat], ui_style(style)->text);
+            const char *title = T.skin == TSKIN_TIN ? pattern : "Timing!";
+            int tw = ui_text_big_width(title, 2);
+            ui_text_big(sw / 2 - tw / 2, y + 8, title, 2, ui_style(style)->title, ui_style(style)->outline);
+            ui_text_center(sw / 2, y + 34, T.skin == TSKIN_TIN ? "Follow the spoon" : pattern, ui_style(style)->text);
             ui_text_center(sw / 2, y + h - 18, T.drift ? "Listen! The beat drifts." : "Press A on the star!",
                            ui_style(style)->text_dim);
             ui_hint(STR_ICON_A " Start!", style);
         } else {
-            int tw = ui_text_big_width(T.landed >= 2 ? "Nailed it!" : "Tough crowd", 2);
-            ui_text_big(sw / 2 - tw / 2, y + 8, T.landed >= 2 ? "Nailed it!" : "Tough crowd", 2,
+            const char *result = T.landed >= 2 ? "Nailed it!" : "Tough crowd";
+            int tw;
+            if (T.skin == TSKIN_TIN) result = T.landed >= 2 ? "Key!" : "Loose lid!";
+            tw = ui_text_big_width(result, 2);
+            ui_text_big(sw / 2 - tw / 2, y + 8, result, 2,
                         ui_style(style)->title, ui_style(style)->outline);
             for (k = 0; k < 3; k++)
                 ui_star(sw / 2 - 28 + k * 28, y + h - 24, 9, k < T.landed ? PAL_UI_GOLD : ui_style(style)->fill_lo);
@@ -259,12 +283,12 @@ static void timing_draw(void)
         }
         return;
     }
-    ui_title(sw / 2, big ? 10 : 6, pattern_names[T.pat], style);
+    ui_title(sw / 2, big ? 10 : 6, pattern, style);
     for (k = 0; k < 3; k++)
         ui_star(sw - 14 - (2 - k) * 14, big ? 34 : 26, 5,
                 k < T.round || (k == T.round && T.state == TS_REACT) ?
                 (T.got[k] ? PAL_UI_GOLD : PAL_GRAY_D) : ui_style(style)->fill_lo);
-    doomo_snprintf(buf, sizeof(buf), "Round %d", T.round + 1);
+    doomo_snprintf(buf, sizeof(buf), lang_tr("Round %d"), T.round + 1);
     ui_text(10, big ? 30 : 22, buf, ui_style(style)->text);
     draw_round(sw, sh);
     if (T.state == TS_REACT) {

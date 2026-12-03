@@ -1,5 +1,5 @@
 # assert-no-stubs
-# The localized choice and each answer must reach the same warm egg handoff.
+# All three Spanish choices lead to the same key and egg handoff.
 lang es
 scene STORY 102
 wait 60
@@ -44,3 +44,35 @@ expect-flag 2
 talk 1
 wait 20
 expect-text "caliente ese"
+
+# Hit the last muffin on each pass. This uses the real timing scene.
+scene STORY 102
+wait 60
+talk 1
+skip-to "Nana abre la lata."
+wait 120
+press DOWN
+press DOWN
+press A
+skip-to-scene STORY_TIMING
+wait 16
+shot spoons_card_es
+press A
+wait 104
+press A
+wait 119
+press A
+wait 119
+press A
+wait 44
+shot spoons_score_es
+press A
+wait 30
+expect-text "Oyes"
+skip-talk
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+expect-flag 31
+talk 1
+wait 30
+expect-text "cuchara, cielo"

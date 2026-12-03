@@ -1,5 +1,11 @@
 # BOREagotchi roadmap (what's left)
 
+**December 3 bakery visit.** At Brimstone Bites you can take a teaspoon and
+play Nana’s muffin tin with her. Land two of the three taps and you find
+the key together. If you miss, Nana breaks a muffin into your hand. The egg
+answers the tune on your first evening at home either way. The two bite
+choices still lead straight to the key and egg. [GBA playthrough](gba/harness/scripts/nanas_spoons.txt)
+
 **December 2 story pass.** Nana's muffin choice has two playable responses.
 The Mayor's pencil and Nana's recipe tin return later in the original game.
 In Hoof, the household investigates a Parks order to fill a supposed cart

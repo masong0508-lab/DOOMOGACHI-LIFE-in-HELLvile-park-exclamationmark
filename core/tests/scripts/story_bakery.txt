@@ -1,5 +1,5 @@
 # assert-no-stubs
-# The same visit to Nana at Brimstone Bites, with each muffin choice.
+# The same visit to Nana at Brimstone Bites with all three choices.
 # Flags 1 and 2 record the key and egg handoff. Talking to Nana again
 # checks the follow-up specific to C1_HOME.
 scene STORY 102
@@ -25,6 +25,9 @@ wait 20
 expect-text "Keep that egg"
 expect-flag 1
 expect-flag 2
+expect-flag 31 0
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
 skip-talk
 
 scene STORY 102
@@ -45,5 +48,37 @@ skip-talk
 talk 1
 wait 20
 expect-text "Keep that egg"
+expect-flag 1
+expect-flag 2
+expect-flag 31 0
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+
+# The third choice opens the timing game. Missing every beat still moves
+# the player into their home with the original one key and one egg.
+scene STORY 102
+wait 60
+expect-flag 31 0
+talk 1
+skip-to "opens the muffin"
+wait 120
+press DOWN
+press DOWN
+press A
+skip-to-scene STORY_TIMING
+wait 520
+press A
+wait 30
+expect-text "Loose lid."
+skip-talk
+expect-flag 31
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+save 0
+load 0
+talk 1
+wait 30
+expect-text "Keep the spoon"
+expect-flag 31
 expect-flag 1
 expect-flag 2

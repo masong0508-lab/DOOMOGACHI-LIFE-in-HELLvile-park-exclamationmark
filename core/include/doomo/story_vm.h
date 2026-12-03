@@ -163,7 +163,7 @@ enum { TPAT_THREE,       /* the rule of three: 3-1, 3-1-2, 3-1-2-1              
        TPAT_PRAYER,      /* Hattie / HAZE's prayer: 4-4, 4-2-2, 2-2-2-2          */
        TPAT_RIMSHOT,     /* ba-dum tss: 2-1, 1-1-1, 3-2-1                        */
        TPAT_COUNT };
-enum { TSKIN_THUMP, TSKIN_LAUGH, TSKIN_BELL, TSKIN_HEART, TSKIN_COUNT };
+enum { TSKIN_THUMP, TSKIN_LAUGH, TSKIN_BELL, TSKIN_HEART, TSKIN_TIN, TSKIN_COUNT };
 #define TIMING_DRIFT 0x80             /* the metronome drifts (S155): listen, don't count */
 #define TIMING_ARG(pat, skin) ((pat) | ((skin) << 8))
 /* SCENE_DREAM's scripted mode (dream.c): the story's own dreams, D1 / D2.

@@ -5,27 +5,36 @@ I bake two of everything. / Keys, I've only got one. / Mind your teeth, sweet pe
 Nana opens the muffin tin.	Nana abre la lata.	# core/data/story/ch1/ep12.dsc:30
 Bite one	Morder uno	# core/data/story/ch1/ep12.dsc:30
 Bite them ALL	Morderlos TODOS	# core/data/story/ch1/ep12.dsc:30
+Play spoons with Nana	Tocar con Nana	# core/data/story/ch1/ep12.dsc:30
 Two little tooth marks. / Brass shines through the / crumb. You pull it free.	Dos marquitas de dientes. / Algo de latón brilla en / la miga. Sacas la llave.	# core/data/story/ch1/ep12.dsc:32
 Jam on the teeth. / The key's, love. Yours / are fine.	Mermelada en los dientes. / Los de la llave, cielo. / Los tuyos están bien.	# core/data/story/ch1/ep12.dsc:33
 Muffin tin: empty. / Your cheeks: full.	La lata: vacía. / Tus mejillas: llenas.	# core/data/story/ch1/ep12.dsc:36
 That's my apron button. / Try the other cheek.	Es el botón de mi delantal. / A ver la otra mejilla.	# core/data/story/ch1/ep12.dsc:38
 She hands you the button. / Looks down at the key. / Quietly swaps them.	Te da el botón. Mira la / llave en su mano. Los / cambia sin decir nada.	# core/data/story/ch1/ep12.dsc:39
-{..}And this. An egg. It's / been waiting for someone.	{..}Y esto. Un huevo. Ha / esperado a alguien.	# core/data/story/ch1/ep12.dsc:43
-(She holds on to it a little / longer than she needs to.)	(Lo sostiene un poco más / de lo necesario.)	# core/data/story/ch1/ep12.dsc:46
-The last one hatched into / a little demon! Ha!{.} / Kidding.	¡El último eclosionó en un / diablillo! ¡Ja!{.} / Es broma.	# core/data/story/ch1/ep12.dsc:48
-Mostly.	Casi.	# core/data/story/ch1/ep12.dsc:50
-GOT: House Key! GOT: / Boreagotchi Egg (warm, / possibly judging you).	¡Llave de casa! ¡Huevo / Boreagotchi! Está tibio. / Tal vez te esté juzgando.	# core/data/story/ch1/ep12.dsc:58
-Your house is the pink door / on Hillvile Lane. Up the / stairs, north-west. Shoo!	La puerta rosa de Hillvile / Lane. Escaleras arriba, / al noroeste. ¡Andando!	# core/data/story/ch1/ep12.dsc:59
-Off you go! Keep that egg / warm. Lamps help. My mother / always said lamps help.	¡Anda! Mantén caliente ese / huevo. Las lámparas ayudan. / Mi madre decía que ayudan.	# core/data/story/ch1/ep12.dsc:65
-NEW HOME! Smells like: / fresh paint, cinnamon, / and a little bit of crate.	¡CASA NUEVA! Huele a / pintura, a canela y un / poquito a cajón.	# core/data/story/ch1/ep12.dsc:79
-(It's empty except for a / crate and a window. Time to / make it yours.)	(Solo hay un cajón y una / ventana. Hora de darle tu / toque.)	# core/data/story/ch1/ep12.dsc:80
-{big}COSY: B+{/}	{big}ACOGEDORA: B+{/}	# core/data/story/ch1/ep12.dsc:86
-Imaginary visitors: / <3	Visitas imaginarias: / <3	# core/data/story/ch1/ep12.dsc:89
-<3 <3	<3 <3	# core/data/story/ch1/ep12.dsc:91
-...is that a crate?	...¿eso es una caja?	# core/data/story/ch1/ep12.dsc:93
-(The crate slides one pixel / to the left, in shame.)	(La caja se desliza un píxel / a la izquierda, avergonzada.)	# core/data/story/ch1/ep12.dsc:96
-You put a lamp by the egg. / That's exactly where my / mother put hers.	Pusiste la lámpara junto / al huevo. Justo donde mi / madre ponía la suya.	# core/data/story/ch1/ep12.dsc:98
-(Night. Through the window, / far off at the Wall, a tiny / purple glow.)	(Noche. Por la ventana, a lo / lejos en el Muro, un / diminuto brillo morado.)	# core/data/story/ch1/ep12.dsc:104
-(It pulses. Like it's / waiting for applause.)	(Palpita. Como si / esperara un aplauso.)	# core/data/story/ch1/ep12.dsc:106
-It pulses again. Nobody / claps. It's a bit of a / drama queen, honestly.	Palpita otra vez. Nadie / aplaude. La verdad, / le encanta el drama.	# core/data/story/ch1/ep12.dsc:108
-(Your new cottage! The pink / door is locked. Nana at the / bakery has the key.)	(¡Tu casita! La puerta / rosa está cerrada. Nana / tiene la llave.)	# core/data/story/ch1/ep12.dsc:117
+Nana slides the second cup / over. A teaspoon for you. / A teaspoon for her.	Nana te acerca la otra / taza. Una cuchara para ti / y una para ella.	# core/data/story/ch1/ep12.dsc:42
+My tap, then yours. Tap / the tin where I stop. / Brass rings through cake.	Primero yo, luego tú. Da / donde pare. El latón suena / hasta dentro de la masa.	# core/data/story/ch1/ep12.dsc:43
+Loose lid. Same note as a / key. Fooled me for years.	Es la tapa floja. Suena / igual que la llave. Lleva / años engañándome.	# core/data/story/ch1/ep12.dsc:47
+Nana breaks a muffin over / your palm. Out drops the / key, warm and sticky.	Nana abre una magdalena. / La llave te cae en la mano, / tibia y pegajosa.	# core/data/story/ch1/ep12.dsc:48
+Hear that ring? Split / that one with me.	¿Oyes cómo suena? Esa / nos la repartimos.	# core/data/story/ch1/ep12.dsc:51
+She gets the bigger half. / You get the house key. / She gives you half of hers.	Le toca el trozo grande. / A ti, la llave. Te da la / mitad de su mitad.	# core/data/story/ch1/ep12.dsc:52
+{..}And this. An egg. It's / been waiting for someone.	{..}Y esto. Un huevo. Ha / esperado a alguien.	# core/data/story/ch1/ep12.dsc:56
+(She holds on to it a little / longer than she needs to.)	(Lo sostiene un poco más / de lo necesario.)	# core/data/story/ch1/ep12.dsc:59
+The last one hatched into / a little demon! Ha!{.} / Kidding.	¡El último eclosionó en un / diablillo! ¡Ja!{.} / Es broma.	# core/data/story/ch1/ep12.dsc:61
+Mostly.	Casi.	# core/data/story/ch1/ep12.dsc:63
+GOT: House Key! GOT: / Boreagotchi Egg (warm, / possibly judging you).	¡Llave de casa! ¡Huevo / Boreagotchi! Está tibio. / Tal vez te esté juzgando.	# core/data/story/ch1/ep12.dsc:71
+Your house is the pink door / on Hillvile Lane. Up the / stairs, north-west. Shoo!	La puerta rosa de Hillvile / Lane. Escaleras arriba, / al noroeste. ¡Andando!	# core/data/story/ch1/ep12.dsc:72
+Keep the spoon, love. / You can play for the egg / when you get home.	Quédate la cuchara, cielo. / Podrás tocarle al huevo / cuando llegues a casa.	# core/data/story/ch1/ep12.dsc:79
+Off you go! Keep that egg / warm. Lamps help. My mother / always said lamps help.	¡Anda! Mantén caliente ese / huevo. Las lámparas ayudan. / Mi madre decía que ayudan.	# core/data/story/ch1/ep12.dsc:82
+NEW HOME! Smells like: / fresh paint, cinnamon, / and a little bit of crate.	¡CASA NUEVA! Huele a / pintura, a canela y un / poquito a cajón.	# core/data/story/ch1/ep12.dsc:96
+(It's empty except for a / crate and a window. Time to / make it yours.)	(Solo hay un cajón y una / ventana. Hora de darle tu / toque.)	# core/data/story/ch1/ep12.dsc:97
+{big}COSY: B+{/}	{big}ACOGEDORA: B+{/}	# core/data/story/ch1/ep12.dsc:103
+Imaginary visitors: / <3	Visitas imaginarias: / <3	# core/data/story/ch1/ep12.dsc:106
+<3 <3	<3 <3	# core/data/story/ch1/ep12.dsc:108
+...is that a crate?	...¿eso es una caja?	# core/data/story/ch1/ep12.dsc:110
+(The crate slides one pixel / to the left, in shame.)	(La caja se desliza un píxel / a la izquierda, avergonzada.)	# core/data/story/ch1/ep12.dsc:113
+You put a lamp by the egg. / That's exactly where my / mother put hers.	Pusiste la lámpara junto / al huevo. Justo donde mi / madre ponía la suya.	# core/data/story/ch1/ep12.dsc:115
+You tap Nana's tune on / the lampshade. From inside / the egg comes the last tap.	Tocas la tonada de Nana en / la lámpara. El último golpe / suena dentro del huevo.	# core/data/story/ch1/ep12.dsc:118
+(Night. Through the window, / far off at the Wall, a tiny / purple glow.)	(Noche. Por la ventana, a lo / lejos en el Muro, un / diminuto brillo morado.)	# core/data/story/ch1/ep12.dsc:125
+(It pulses. Like it's / waiting for applause.)	(Palpita. Como si / esperara un aplauso.)	# core/data/story/ch1/ep12.dsc:127
+It pulses again. Nobody / claps. It's a bit of a / drama queen, honestly.	Palpita otra vez. Nadie / aplaude. La verdad, / le encanta el drama.	# core/data/story/ch1/ep12.dsc:129
+(Your new cottage! The pink / door is locked. Nana at the / bakery has the key.)	(¡Tu casita! La puerta / rosa está cerrada. Nana / tiene la llave.)	# core/data/story/ch1/ep12.dsc:138

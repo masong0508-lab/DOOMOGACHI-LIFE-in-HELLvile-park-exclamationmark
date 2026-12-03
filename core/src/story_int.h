@@ -41,7 +41,7 @@ enum {
     SF_WALL_HINT,        /* first whisper at the Wall (chapter 1)            */
     SF_MAP_HINT,         /* START menu hint shown                            */
     SF_INVASION_HINT,    /* "walk into a demon nest" hint                    */
-    SF_31_FREE,
+    SF_NANA_SPOONS = 31, /* played the muffin tin together at the first visit */
     /* 32..39 chapter 3 nests cleared */
     SF_NEST0 = 32,
     /* 40..43 chapter 3 possessed citizens saved (or lost) */

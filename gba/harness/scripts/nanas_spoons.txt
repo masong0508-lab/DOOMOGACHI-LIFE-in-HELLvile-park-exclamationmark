@@ -1,0 +1,168 @@
+# Episode 1.2 on the game ROM. Start just outside Brimstone Bites,
+# walk to Nana, and choose her spoon game with the pad.
+wait 70
+scene STORY 102
+wait 60
+expect-flag 31 0
+hold UP 10
+press A
+wait 90
+press A
+wait 90
+press A
+wait 90
+press A
+wait 90
+press A
+wait 130
+press DOWN
+press DOWN
+wait 10
+shot 01_bakery_choice
+press A
+wait 100
+shot 02_second_cup
+press A
+wait 100
+press A
+wait 50
+expect-scene STORY_TIMING
+shot 03_spoons_card
+press A
+fps start
+wait 60
+shot 04_spoon_on_tin
+wait 44
+press A
+wait 119
+press A
+wait 119
+press A
+fps Spoon rounds
+wait 44
+shot 05_three_stars
+press A
+wait 100
+shot 06_brass_key
+expect-flag 31
+# Finish the original egg handoff. Fast-tapping through dialog reveals
+# the unchanged key/egg flags and the shared C1_HOME objective.
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+press A
+wait 40
+expect-flag 1
+expect-flag 2
+expect-flag 31
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+shot 10_home_objective
+# Follow the west stairs and Hillvile Lane to the pink cottage.
+hold LEFT 212
+hold UP 134
+hold LEFT 86
+hold UP 28
+wait 72
+hold UP 50
+hold LEFT 42
+hold UP 28
+press A
+wait 90
+press A
+wait 80
+press A
+wait 80
+press A
+wait 65
+expect-scene HOME
+# Decorate the first room with the crate, nest and lamp.
+wait 3
+wait 12
+press START
+wait 14
+press A
+wait 14
+press R
+wait 6
+press A
+wait 6
+press LEFT
+wait 3
+press LEFT
+wait 3
+press A
+wait 3
+wait 20
+press START
+wait 14
+press A
+wait 14
+press DOWN
+wait 3
+press A
+wait 6
+press DOWN
+wait 3
+press A
+wait 24
+press START
+wait 14
+press A
+wait 14
+press L
+wait 6
+press A
+wait 6
+press RIGHT
+wait 3
+press RIGHT
+wait 3
+press RIGHT
+wait 3
+press UP
+wait 3
+press A
+wait 10
+wait 20
+wait 60
+# Beyond the lamp a saved bakery choice lets the egg answer.
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+press A
+wait 75
+shot 11_egg_answers
+expect-text the last tap
