@@ -205,6 +205,9 @@ void act_bob(Pose *p, float beat, float amt);            /* on-the-beat bounce, 
 void act_cheer(Pose *p, float u);                        /* arms up, 0..1                      */
 void act_hug(Pose *p, float u, int side);                /* arms wrap toward side (+1 right)   */
 void rig_contact(Pose *p, int hand, float x, float y, float weight, int bend);
+/* Opt-in toy transfer: call after drawing Pip without RX_FLOPS. Both
+ * hand anchors are from that draw; blend=0 left, 1 right. */
+void rig_flops_transfer(float blend);
 /* Authored attention: eyes and head can lead or disagree with the torso.
  * Yaw -1..1, gaze offsets -1..1; zero weight preserves the old drawing. */
 void act_focus(Pose *p, float yaw, float gx, float gy, float weight);

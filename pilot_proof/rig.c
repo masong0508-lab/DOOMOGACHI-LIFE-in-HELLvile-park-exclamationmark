@@ -624,6 +624,16 @@ static void flops_draw(float fx, float fyy, float s, const Dyn *d, int lod) {
     bn(fx - 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK); bn(fx + 0.8f * s, fyy - 4 * s, 0.4f * s, 0.4f * s, 0, INK);
     if (lod >= 2) { bn(fx, fyy - 3.2f * s, 0.9f * s, 0.6f * s, 0, PAL_WHITE); wd_line(fx - 0.5f * s, fyy - 3.0f * s, fx + 0.5f * s, fyy - 3.0f * s, 0.01f, INK); }
 }
+void rig_flops_transfer(float blend) {
+    static const Dyn rest;
+    float u=c01(blend),s=g_hand_s[0];if(s<=0)return;
+    float x=mixf(rig_hand_x[0],rig_hand_x[1],u),y=mixf(rig_hand_y[0],rig_hand_y[1],u);
+    flops_draw(x,y-1.5f*s,s,&rest,g_lod);
+    /* During the handoff both palms are brought together by the scene.
+     * Outside it, redraw only the actual holding paw. */
+    if(u<.99f)rig_grip(0,0,1.25f*s);
+    if(u>.01f)rig_grip(1,0,1.25f*s);
+}
 /* [fix] a point on the robe's hem, which runs from corner a to corner b: lx = where the point sits on the hem at rest */
 static float hem_at(float a, float b, float lx, float hw) { return a + (b - a) * (lx + hw) / (2 * hw); }
 /* [appeal] a small outlined spike of fur or cloth: base a-b, tip q */
