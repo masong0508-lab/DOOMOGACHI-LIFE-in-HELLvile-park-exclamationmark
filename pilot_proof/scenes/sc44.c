@@ -39,6 +39,8 @@ static float lerp(float a, float b, float u) { return a + (b - a) * u; }
 
 static char cell(int x, int y) { return (x < 0 || y < 0 || x > 6 || y > 6 || x == 0 || y == 0 || x == 6 || y == 6) ? '#' : '.'; }
 static int cute;
+static float ease(float f,float a,float b){float u=seg(f,a,b);return u*u*(3-2*u);}
+static float impulse(float f,float at,float len){return 1-ease(f,at,at+len);}
 static uint8_t wall(char c, int mx, int my, float u, float v) {
     int tu = (int)(u * 8);
     if (v > 0.9f) return PAL_PAINT(PAINT_ROSE, 2);
@@ -57,6 +59,7 @@ static void stall_and_tin(int f) {
         wd_rect(-30, -4, 60, 14, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 1));
         for (int k = 0; k < 8; k++) wd_rect(-30 + k * 7.5f, -4, 3.5f, 14, PAL_PAINT(PAINT_ROSE, 2), 0);
         /* NANA'S RECIPE TIN, poking out from under */
+        if(f>=F_LIFT)return;
         wd_rect(10, -12, 14, 8, PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_NAVY, 1));
         wd_rect(10, -14, 14, 3, PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_NAVY, 1));
         if (f >= F_EYE && f < F_REW + 10) {   /* an eyeball rolls along the stall, stops on the lid, facing the Wall */
@@ -68,8 +71,8 @@ static void stall_and_tin(int f) {
 }
 static void big_puff(int f) {
     if (f >= F_SAW + 150 && f < F_REW) return;   /* gone after the boss pop */
-    float flinch = (f >= F_BEEP + 5 && f < F_BEEP + 15) ? -0.06f : 0;
-    float lunge = f >= F_CLICK - 20 && f < F_CLICK + 5 ? seg(f, F_CLICK - 20, F_CLICK) * 0.9f : 0;
+    float flinch = -.08f*ease(f,F_BEEP,F_BEEP+5)*(1-ease(f,F_BEEP+5,F_BEEP+17));
+    float lunge = .48f*ease(f,F_CLICK-20,F_CLICK)*(1-ease(f,F_CLICK,F_CLICK+22));
     float split = seg(f, F_SAW, F_POP);
     if (!fp_sprite(4.6f - lunge, 3.5f, 0.6f + flinch, 0.02f)) return;
     if (f >= F_CUTE) return;
@@ -77,7 +80,7 @@ static void big_puff(int f) {
     /* it sits on the stall like a hen on an egg; its eyes roll down to the lens */
     for (int side = -1; side <= 1; side += 2) {
         float off = side * split * 18;
-        for (int k = 0; k < 10; k++) { float a = k * 0.628f + f * 0.02f; float bx = cosf(a) * 3 * s, by = sinf(a) * 2.4f * s; if (bx * side < -2 && split > 0) continue; wd_blob(bx + off, by, 2.6f * s, 2.4f * s, 0, PAL_PAINT(PAINT_GRAPE, 1), 0); }
+        for (int k = 0; k < 10; k++) { float a = k * 0.628f; /* fixed silhouette, not continuously rotating blobs */ float bx = cosf(a) * 3 * s, by = sinf(a) * 2.4f * s; if (bx * side < -2 && split > 0) continue; wd_blob(bx + off, by, 2.6f * s, 2.4f * s, 0, PAL_PAINT(PAINT_GRAPE, 1), 0); }
     }
     if (split == 0) {
         wd_blob(0, 0, 3.8f * s, 3.4f * s, 0, PAL_PAINT(PAINT_GRAPE, 2), 0);
@@ -95,12 +98,20 @@ static void big_puff(int f) {
 
 void scene_fp_tent(int f, int n) {
     cute = f >= F_CUTE;
-    float yaw = 0, cxp = 1.4f;
-    if (f >= F_TURN) { yaw = 3.14159f * seg(f, F_TURN, F_TURN + 30); cxp = lerp(1.4f, 1.15f, seg(f, F_TURN, F_TURN + 30)); }
+    float inspect=ease(f,0,80), flinch=ease(f,F_SPIT,F_SPIT+5)*(1-ease(f,F_SPIT+5,F_SPIT+22));
+    float aim=ease(f,F_NUB+10,F_BLAM-8), recover=ease(f,F_BLAM+12,F_BLAM+40);
+    float close=ease(f,F_REV+10,F_SAW+30)*(1-ease(f,F_POP,F_POP+32));
+    float yaw=.07f*(1-inspect)-.05f*flinch-.045f*aim*(1-recover);
+    float cxp=1.4f+.24f*inspect-.22f*flinch+.27f*close;
+    if(f>=F_BLAM)cxp-=.12f*impulse(f,F_BLAM,14);
+    if (f >= F_TURN) { float q=ease(f,F_TURN,F_TURN+30); yaw=3.14159265f*q;cxp=lerp(cxp,1.15f,q); }
     float hit = (f >= F_BLAM && f < F_BLAM + 3) || (f >= F_POP && f < F_POP + 8);
     int fr = hit ? (f >= F_POP ? F_POP : F_BLAM) : f;      /* hit-stops */
     if (f < F_SIGN) {
-        fp_camera(cxp, 3.5f, yaw, (fr >= F_SAW && fr < F_POP) ? ((fr & 1) ? 2 : -2) : 1.0f * sinf(fr * 0.2f));
+        float recoil=f>=F_BLAM?2.5f*impulse(f,F_BLAM,12):0;
+        float shake=fr>=F_SAW&&fr<F_POP?1.2f*sinf(fr*.78f)*ease(fr,F_SAW,F_SAW+12):0;
+        float turn=ease(f,F_TURN,F_TURN+30);
+        fp_camera(cxp, 3.5f+.10f*sinf(turn*3.14159265f), yaw, recoil+shake-1.4f*flinch);
         fp_render(&MAP);
         big_puff(fr);
         stall_and_tin(fr);   /* the tin pokes out from under it */
@@ -127,13 +138,20 @@ void scene_fp_tent(int f, int n) {
             fp_saw(fr, rev, raise, dip);
         }
         if (cute && f >= F_LIFT) {   /* the paws lift the tin into frame */
-            float u = seg(f, F_LIFT, F_LIFT + 20);
+            float u = ease(f,F_LIFT,F_LIFT+20);
             wd_cam(TW * 0.5f, TH * 0.5f, 1);
             wd_rect(96, 150 - u * 50, 48, 30, PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_NAVY, 1));
             wd_rect(96, 146 - u * 50, 48, 6, PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_NAVY, 1));
             tk_text(104, (int)(160 - u * 50), "RECIPES", PAL_PAINT(PAINT_NAVY, 1), 1);
-            wd_blob_ol(92, 166 - u * 50, 10, 9, 0, PAL_WHITE, PAL_PAINT(PAINT_JET, 1), WB_SHADE);
-            wd_blob_ol(148, 166 - u * 50, 10, 9, 0, PAL_WHITE, PAL_PAINT(PAINT_JET, 1), WB_SHADE);
+            /* Sleeves arrive from below the lens and the palms wrap the
+             * two bottom corners. The prop and grips share one lift. */
+            float yy=166-u*50;
+            wd_plush(60,160,93,yy-2,7,PAL_PAINT(PAINT_NAVY,1),PAL_PAINT(PAINT_SKY,1));
+            wd_plush(180,160,147,yy-2,7,PAL_PAINT(PAINT_NAVY,1),PAL_PAINT(PAINT_SKY,1));
+            wd_blob_ol(94,yy-3,8,6,-.35f,PAL_WHITE,PAL_PAINT(PAINT_JET,1),WB_SHADE);
+            wd_blob_ol(146,yy-3,8,6,.35f,PAL_WHITE,PAL_PAINT(PAINT_JET,1),WB_SHADE);
+            wd_blob_ol(101,yy-7,3,4,-.5f,PAL_WHITE,PAL_PAINT(PAINT_JET,1),WB_SHADE);
+            wd_blob_ol(139,yy-7,3,4,.5f,PAL_WHITE,PAL_PAINT(PAINT_JET,1),WB_SHADE);
         }
     } else {
         /* outside, looking up at the sign over the flap. ONE CHANGE: BAKE TEN */
@@ -142,12 +160,12 @@ void scene_fp_tent(int f, int n) {
         for (int i = 0; i < 6; i++) tk_rect(i * 40, 50, 20, 80, PAL_PAINT(PAINT_MINT, 2)), tk_rect(i * 40 + 20, 50, 20, 80, PAL_PAINT(PAINT_BONE, 2));
         for (int i = 0; i < 12; i++) tk_ellipse(i * 20 + 10, 50, 10, 7, (i & 1) ? PAL_PAINT(PAINT_MINT, 1) : PAL_PAINT(PAINT_ROSE, 2));
         tk_rect(64, 14, 112, 26, PAL_PAINT(PAINT_ROSE, 2)); tk_frame(64, 14, 112, 26, PAL_PAINT(PAINT_ROSE, 0));
-        tk_text(86, 20, "BAKE TEN", PAL_PAINT(PAINT_MAGENTA, 0), 2);
+        tk_text((TW-tk_text_w("BAKE TEN",2))/2, 20, "BAKE TEN", PAL_PAINT(PAINT_MAGENTA, 0), 2);
         for (int k = 0; k < 10; k++) { uint32_t h = tk_hash(k * 5u); tk_heart((int)(h % TW), (int)((h >> 8) % 60 + (f - F_SIGN)) % 60, 1, PAL_PAINT(PAINT_ROSE, 2)); }
     }
     FpHud h = { 0 };
     h.hearts = f < F_SPIT ? 2 : 1; h.shells = f < F_BLAM ? 1 : 0; h.brutal = 1; h.mode = cute ? "CUTE" : "SLAUGHTER";
-    h.pet_look = (f / 20) % 3 - 1; h.horn = f >= F_NUB && f < F_CUTE; h.pet_mood = cute ? 1 : f >= F_NUB ? -1 : 0;
+    h.pet_look = f<F_NUB?0:f<F_BEEP?-1:f<F_CUTE?0:f<F_TURN?1:0; h.horn = f >= F_NUB && f < F_CUTE; h.pet_mood = cute ? 1 : f >= F_NUB ? -1 : 0;
     h.sticker_age = -1; h.sticker_torn_age = -1;
     if (f >= F_SPIN && !cute) {
         static const char *SLOT[4] = { "PARTY PUMP", "PLUSH LAUNCHER", "MINIGUN", "WELDED SAW" };

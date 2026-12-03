@@ -9,7 +9,7 @@ build = pathlib.Path(sys.argv[1]).resolve()
 size = 240 * 160 * 3
 checked = 0
 with tempfile.TemporaryDirectory() as tmp:
-    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36', 'sc37', 'sc38', 'sc39', 'sc40', 'sc41', 'sc42', 'sc43']):
+    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36', 'sc37', 'sc38', 'sc39', 'sc40', 'sc41', 'sc42', 'sc43', 'sc44', 'sc45', 'sc46']):
         exe = str(build / name)
         listing = subprocess.check_output([exe, '--list'], text=True)
         shots = re.findall(r'^(\w+)\s+start\s+[\d.]+s\s+[\d.]+s\s+(\d+) frames$', listing, re.M)
@@ -31,9 +31,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 'sc41': (0.4,1.35,2.6,3.6,4.1,4.6,6.2,6.47,6.74,7.3,8.4,9.4,10.6,14.6),
                 'sc42': tuple(f/30 for f in (75,100,135,143,160,195,230,300,360,475,483,520,545,590,630,655,685,735,800,840,870,925,965,990,1150,1160)),
                 'sc43': (1.2,1.6,3.2,3.8,6.6,9.2,9.6,9.95,11.6,13.4,17.6,18,19.2,19.5,22,24.4,25.6,26,30.6,32.6),
+                'sc44': tuple(f/30 for f in (130,150,200,205,260,360,380,420,450,600,630,660,681,760,780,800,830,840)),
+                'sc45': (3,4,5,5.45,6,6.22,6.72,9,9.4,9.6,12,14,14.6,15.47,19.95,27.6,31,31.75),
+                'sc46': (0.5,2.6,7.4,9.6,10.6,11.6,12.4,15.6,16.4,24.3,24.5,25.4,26.4,29.9,33.35,33.5,34.4,35.05,40,40+8/30),
                 'sc40': (0.5, 1.4, 3, 3.5, 6, 7.6, 7.7333, 8.05, 12, 12.3, 16.4, 16.5333, 19.5, 20.9, 21.7, 23.4, 23.6, 25.8, 26.4, 27.0, 27.2, 28, 28.2, 30, 33, 36, 39),
             }
-            if shot in ('main', 'fp_house'):
+            if shot in ('main', 'fp_house', 'fp_tent') or name == 'sc46':
                 for cue in cue_times.get(name, ()):
                     center = round(cue * 30) - offset
                     frames_to_check.update(f for f in (center-1, center, center+1) if 0 <= f < n)

@@ -11,6 +11,7 @@
 #include "mayor.h"
 #include "cast.h"
 #include "show.h"
+#include "clergy_acting.h"
 #include <math.h>
 #include <string.h>
 
@@ -26,9 +27,7 @@
     X(g_wait,     6.0)
 #include "scene_tl.h"
 
-#define INK PAL_PAINT(PAINT_JET, 1)
-static float seg(float f, float a, float b) { return wd_seg(f, a, b); }
-static float lerp(float a, float b, float u) { return a + (b - a) * u; }
+
 
 /* key times (s) from the script's layout */
 #define BEAT    (60.0 / 140.0)
@@ -60,11 +59,8 @@ static float mouth_of(int i, float ta) {
     int fr = (int)((ta - l->at) * 30);
     return lip(l->id, fr, (int)(l->secs * 30));
 }
-static void say_at(int i, float ta, float sx, float sy) {
-    const Line *l = &LN[i];
-    if (ta < l->at || ta >= l->at + l->secs + 0.6f) return;
-    if (i == L_CL && ta >= T_FREEZE) { bubble(l->text, 3, (int)wd_sx(sx), (int)wd_sy(sy)); return; }
-    bubble(l->text, (int)((ta - l->at) * 22) + 1, (int)wd_sx(sx), (int)wd_sy(sy));
+static void say_at(int i,float ta,float sx,float sy){
+    (void)sx;(void)sy;const Line *l=&LN[i];fa_caption(l->text,ta,(float)l->at,l->secs);
 }
 
 /* ---- the stage ------------------------------------------------------------ */
@@ -88,114 +84,74 @@ static void clipboard_knees(float x, float y) {
     wd_rect(x - 5, y - 2, 10, 7, PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CHOCOLATE, 1));
     wd_rect(x - 3.5f, y - 1, 7, 5.5f, PAL_WHITE, 0);
 }
-static void stage(float ta, int crowd_on) {
-    int frozen = ta >= T_FREEZE;
-    float tw = frozen ? T_FREEZE : ta;                /* world idle clock */
-    set_sky_dawn(tw * 30, 0.25f);
-    set_wall(tw * 30);
-    Banner b = { 0 };
-    set_bandstand(tw * 30, &b, 0);
-    tk_post_darken(8);
-    steps();
-    /* possessed Bonejangles on the stage: never frozen, always twitching */
-    Bones bj; bones_default(&bj, -28, -10, 1.0f, ta * 30);
-    bj.possess = 1 - 0.3f * seg(ta, 11.6f, 12.4f);
-    bj.hitL = ta < T_FREEZE ? fabsf(sinf(ta * 7.3f)) * 0.6f : 0.2f + 0.2f * (sinf(ta * 31) > 0.7f);
-    bj.hitR = ta < T_FREEZE ? fabsf(cosf(ta * 7.3f)) * 0.6f : 0.2f;
-    bj.squash = 1 + 0.03f * sinf(ta * (ta >= T_FREEZE ? 40.0f : 9.0f));
-    bones_draw(&bj);
-    if (ta >= 11.6f && ta < 13.0f) for (int k = 0; k < 4; k++) wd_blob(-28 + k * 2 - 3, -40 - (ta - 11.6f) * 12 - k * 3, 2.5f, 2, 0, PAL_GRAY_L, 0);  /* steam */
-    candle(ta, -8, -10);
-    /* Fuzz at the top of the steps */
-    float fz = clock_of(ta, T_FREEZE);
-    Critter fu = cast_fuzz(4, -10, fz * 30); fu.flip = -1;
-    int sing = fz >= T_HYMN && fz < T_HYMN + 6.9f;
-    fu.mouth = ta >= T_FREEZE ? 0.8f : mouth_of(L_TOP, fz) + mouth_of(L_HYMN, fz) + mouth_of(L_GENTLY, fz) + mouth_of(L_CL, fz);
-    if (sing) { int bt = (int)((fz - T_HYMN) / BEAT); fu.armL = fu.armR = (bt % 2) ? 1.5f : 1.2f; }   /* claps on two and four */
-    if (fz >= 9.6f && fz < 11.0f) fu.armR = 1.4f;                    /* the flask, to Sunny */
-    fu.kneel = seg(fz, 15.6f, 16.4f);
-    if (fz >= 16.4f) { fu.armL = fu.armR = 1.3f; fu.look_y = 1; }  /* the sheet up to the light */
-    fu.blink = fmodf(fz * 30, 90) > 86 && !frozen;
-    critter_draw(&fu);
-    float fuzz_mx = critter_mouth_x, fuzz_my = critter_mouth_y;
-    if (fz >= 16.4f) wd_rect(critter_hand_x[0] - 1, critter_hand_y[0] - 6, 7, 8, PAL_WHITE, PAL_PAINT(PAINT_SKY, 0));
-    /* Sunny at his side, the pet on their head */
-    Sunny u; sunny_default(&u, 16, -10, 0.8f, ta * 30); u.suitcase = 0; u.no_page = 1; u.flip = -1;
-    u.page = ta >= 10.6f && ta < 12.4f ? 0.5f : 0;
-    u.look_x = ta >= 33 ? -1 : -0.5f;
-    u.ears = 1;
-    if (ta >= 34) u.look_y = 0.6f;          /* one ear, then the eyes, toward the sheet */
-    sunny_draw(&u);
-    if (ta >= 11.6f && ta < 12.4f) for (int k = 0; k < 5; k++) wd_blob(lerp(sunny_hand_x, -22, (ta - 11.6f) / 0.8f) - k, sunny_hand_y + k * 2, 0.6f, 0.9f, 0, PAL_PAINT(PAINT_SKY, 2), 0);   /* the water, gently */
-    float pet_y = -10 - 23 * 0.8f - 7;
-    int beat = ta >= T_HYMN && ta < T_FREEZE ? ((int)((ta - T_HYMN) / BEAT * 30) % 30) < 6 : 0;
-    pet_draw(16, pet_y, 0.8f, ta * 30, ta >= 32 ? 1 : -0.4f, beat);
-    /* Bloom, a step below; two fingers up for "...Steady." */
-    float bl = clock_of(ta, T_RIPPLE + 0.03f);
-    Critter bm = cast_bloom(36, -3.2f, bl * 30); bm.flip = -1;
-    bm.mouth = mouth_of(L_STEADY, bl);
-    if (bl >= 7.2f && bl < 9.2f) bm.armR = 2.6f;
-    critter_draw(&bm);
-    float bloom_mx = critter_mouth_x, bloom_my = critter_mouth_y;
-    /* Pip and Nana at the foot of the steps */
-    float pc = ta;                                   /* Pip's clock keeps running */
-    Critter pp = cast_pip(54, 2, pc * 30); pp.flip = -1;
-    if (pc >= T_HYMN + 4 * BEAT && pc < T_FREEZE) { int bt = (int)((pc - T_HYMN) / BEAT); pp.armL = pp.armR = (bt % 2) ? 1.6f : 1.1f; }
-    if (ta >= T_RIPPLE) { pp.ear_turn = sinf((ta - T_RIPPLE) * 1.4f); pp.look_x = pp.ear_turn; }
-    critter_draw(&pp);
-    float nc = clock_of(ta, T_RIPPLE + 0.06f);
-    Nana nn; nana_default(&nn, 68, 2, 0.85f, nc * 30); nn.flip = -1; nn.buttons = 3; nn.look_x = -0.6f;
-    if (nc >= T_HYMN + 5 * BEAT && nc < T_FREEZE) { int bt = (int)((nc - T_HYMN) / BEAT); nn.armL = nn.armR = (bt % 2) ? 1.6f : 1.1f; }
-    nana_draw(&nn);
-    /* the Mayor off to one side, sat, clipboard on his knees; never looks up */
-    float mc = clock_of(ta, T_RIPPLE + 0.1f);
-    Mayor m; mayor_default(&m, 92, 4, 0.9f, mc * 30);
-    m.squash = 0.82f; m.look_y = 1; m.look_x = -0.2f; m.armL = m.armR = 0.9f; m.flip = -1;
-    m.expr = MX_NEUTRAL; m.flutter = 0;
-    m.mouth = lip(LN[L_FATHER].id, (int)((ta - T_FATHER) * 30), 32) + lip(LN[L_NAMES].id, (int)((ta - T_NAMES) * 30), 71);
-    mayor_draw(&m);
-    float may_mx = mayor_head_x - 5, may_my = mayor_head_y + 2;
-    clipboard_knees(92, -10);
-    /* the crowd at the bottom, clapping in from bar 2, frozen at the ripple */
-    if (crowd_on) {
-        float cc = clock_of(ta, T_RIPPLE + 0.05f);
-        for (int i = 0; i < 12; i++) {
-            TkChibi c = tk_random_citizen((uint32_t)i + 90, 0);
-            float x = -90 + i * 17.0f;
-            int clap = cc >= T_HYMN + 6 * BEAT && cc < T_FREEZE && ((int)((cc - T_HYMN) / BEAT) % 2);
-            tk_chibi((int)wd_sx(x), (int)wd_sy(40) - clap * 2, &c, wd_z > 2.2f ? 2 : 1, TKE_NORMAL, clap ? TKM_OPEN : TKM_SMILE, (int)(cc * 30) + i * 7, 0);
-        }
-    }
-    /* bubbles */
-    say_at(L_TOP, ta, fuzz_mx, fuzz_my);
-    if (ta >= T_HYMN && ta < T_HYMN + 7.2f) say_at(L_HYMN, ta, fuzz_mx, fuzz_my);
-    bubble_side = 2; say_at(L_STEADY, ta, bloom_mx, bloom_my); bubble_side = 0;
-    say_at(L_GENTLY, ta, fuzz_mx, fuzz_my);
-    say_at(L_CL, ta, fuzz_mx, fuzz_my);
-    bubble_side = -1;
-    say_at(L_FATHER, ta, may_mx, may_my);
-    say_at(L_NAMES, ta, may_mx, may_my);
-    bubble_side = 0;
-    /* the caption under the rhythm */
-    if (ta >= T_HYMN && ta < T_FREEZE) {
-        int nb = (int)((ta - T_HYMN) / BEAT) % 4 + 1;
-        char cap[32] = "["; for (int k = 0; k < nb; k++) strcat(cap, k ? " beep." : "beep."); strcat(cap, "]");
-        tk_text(6, TH - 10, cap, PAL_WHITE, 1);
-    }
+static float clap46(float t,float start){
+    if(t<start||t>=T_FREEZE)return 0;
+    float q=fmodf(t-T_HYMN,2*BEAT);return fa_beat(q,.31f,.41f,.47f,.65f)*seg(t,start,start+.35f);
+}
+static void stage(float ta,int crowd_on){
+    float tw=clock_of(ta,T_FREEZE);ca_stage(tw);steps();
+    /* One absolute clock preserves the dramatic stop; the skeleton and
+     * the pet remain exceptions. No independent jitter on frozen adults. */
+    Bones bj;bones_default(&bj,-40,-10,1.0f,ta*30);bones_lod=1;bj.possess=1-.30f*seg(ta,11.6f,12.4f);bj.open=1;
+    float wet=fa_beat(ta,11.6f,11.85f,12.25f,12.85f),note=fmodf(fmaxf(0,ta-T_HYMN),BEAT);
+    bj.hitL=.12f;bj.hitR=.16f;bj.squash=1-.045f*wet;bj.skull_tilt=.07f*wet;bj.rib_gap=.04f*(1-wet);
+    if(ta>=T_HYMN&&ta<T_FREEZE){int k=(int)((ta-T_HYMN)/BEAT)%6;bj.ring[k]=(1-note/BEAT)*(1-wet);}
+    bones_draw(&bj);fog_rib_light(&bj,.24f+.40f*(1-wet));fog_red_eyes(&bj,3);
+    if(wet>0)for(int k=0;k<4;k++){float q=ta-11.6f-.11f*k;if(q>0)wd_blob(-40+k*1.6f-3,-39-q*8,1.2f*(1-wet*.3f),1.0f,0,PAL_GRAY_L,0);}
+    ca_tray();ca_candle(-7,-18,tw,0,-1);ca_candle(0,-18,tw,0,-1);candle(ta,7,-18);
+    float fz=tw,cl=clap46(fz,T_HYMN),kneel=seg(fz,15.6f,16.4f),paper=seg(fz,16.0f,16.6f);
+    float pour=fa_beat(ta,10.6f,11.45f,12.0f,12.4f),pass=fa_beat(fz,9.6f,10.3f,10.7f,11.0f);
+    Skin fk=sk_fuzz();Pose fu;ca_pose(&fu,-1,-10,-.60f,-.8f,-.12f);fu.kneel=.68f*kneel;
+    fu.armL=.62f+.8f*cl+.35f*paper;fu.armR=.55f+.83f*cl+.55f*pass+.4f*paper;fu.elbL=-.58f;fu.elbR=-.61f;
+    fu.pawL=paper>.1f?PW_HOLD:PW_PALM;fu.pawR=paper>.1f?PW_HOLD:PW_PALM;
+    if(cl>.01f){rig_contact(&fu,0,-2,-23,cl,1);rig_contact(&fu,1,-1.4f,-23,cl,-1);}
+    if(paper>.01f){rig_contact(&fu,0,-5,-20,paper,1);rig_contact(&fu,1,3,-20,paper,-1);}
+    if(pass>0)rig_contact(&fu,1,7,-22,pass,-1);
+    act_focus(&fu,lerp(-.60f,-.10f,paper),lerp(-.85f,0,paper),.60f*paper,1);
+    fu.browL=.20f+.20f*paper;fu.browR=.18f+.09f*paper;fu.head_tilt=.07f*paper;fu.lid=.12f*paper;
+    ca_talk(&fu,ta>=T_FREEZE?.68f:mouth_of(L_TOP,fz)+mouth_of(L_HYMN,fz)+mouth_of(L_GENTLY,fz)+mouth_of(L_CL,fz));
+    rig_draw(&fk,&fu,NULL,fz*30);
+    if(paper>.01f){float x=rig_hand_x[0],y=rig_hand_y[0],xx=rig_hand_x[1],yy=rig_hand_y[1];wd_quad(x,y-7,xx,yy-7,xx,yy+1,x,y+1,PAL_UI_CREAM,INK);wd_line(x+1,y-4,xx-1,yy-4,.3f,PAL_PAINT(PAINT_SKY,1));rig_grip(0,0,.6f);rig_grip(1,0,.6f);}
+    if(fz>=9.6f&&ta<10.6f){float x=rig_hand_x[1],y=rig_hand_y[1];wd_blob_ol(x,y-3,2,3.4f,0,PAL_PAINT(PAINT_SKY,1),INK,WB_SHADE);wd_rect(x-.7f,y-7,1.4f,2,PAL_UI_CREAM,INK);rig_grip(1,0,.65f);}
+    Skin sk=sk_sunny();sk.s=.92f;Pose u;ca_pose(&u,19,-10,-.75f,-.90f,-.10f);float glance=seg(ta,T_RIPPLE+.5f,T_RIPPLE+1.25f);
+    act_focus(&u,-.77f+.32f*glance,-.9f+.2f*glance,.38f*glance,1);u.browL=.19f+.28f*glance;u.browR=.15f+.14f*glance;u.head_tilt=.05f*glance;
+    u.armL=.6f+.4f*pour;u.elbL=-.60f;u.pawL=PW_HOLD;u.pawR=PW_PALM;
+    if(ta>=10.3f&&ta<12.5f)rig_contact(&u,0,lerp(11,9,pour),-22-1.8f*pour,1,1);
+    rig_draw(&sk,&u,NULL,ta*30);float ux=rig_hand_x[0],uy=rig_hand_y[0];
+    if(ta>=10.6f&&ta<12.5f){float angle=-.72f*pour;wd_blob_ol(ux-1,uy-2,2.15f,3.4f,angle,PAL_PAINT(PAINT_SKY,1),INK,WB_SHADE);wd_plush(ux-1,uy-3,ux-2.2f-2*pour,uy-6+1.6f*pour,.65f,INK,PAL_UI_CREAM);rig_grip(0,angle,.65f);
+        if(ta>=11.6f&&ta<12.4f){for(int i=0;i<5;i++){float age=fmodf((ta-11.6f)*3+.2f*i,1);float x=lerp(ux-4,-32,age),y=lerp(uy-4,-23,age)-5*sinf(age*3.14159265f);wd_blob(x,y,.58f,.75f,0,PAL_PAINT(PAINT_SKY,2),0);}}}
+    Pet pet;rig_pet_rest(&pet,rig_head_x,rig_top_y+1.35f,.72f,ta*30);pet.look_x=-.7f+.45f*glance;pet.horn=1;pet.mouth=(ta>=T_HYMN&&ta<T_FREEZE&&note<.12f)?1:0;rig_shadow=0;rig_pet_draw(&pet);pa_reset();
+    float bc=clock_of(ta,T_RIPPLE+.03f),steady=fa_beat(bc,7.2f,7.4f,8.6f,9.2f);
+    Skin bk=sk_bloom();Pose b;ca_pose(&b,40,-3.2f,-.72f,-.85f,-.1f);b.armR=.6f+1.1f*steady;b.elbR=-.6f*steady;b.pawR=PW_PALM;b.browL=.16f+.22f*steady;b.head_tilt=.07f*steady;ca_talk(&b,mouth_of(L_STEADY,bc));rig_draw(&bk,&b,NULL,bc*30);
+    Skin pk=sk_pip();Pose p;ca_pose(&p,58,5,-.63f,-.8f,.0f);p.flops_cup=1;p.pawL=PW_HOLD;p.armL=1.22f;p.elbL=-.73f;float pn=seg(ta,T_RIPPLE+.2f,T_RIPPLE+1.0f);p.head_tilt=.12f*pn;p.browL=.21f+.31f*pn;p.browR=.14f+.15f*pn;p.ears=1-.12f*pn;p.armR=.48f+.42f*clap46(ta,T_HYMN+4*BEAT);p.pawR=PW_PALM;rig_draw(&pk,&p,NULL,ta*30);
+    float nc=clock_of(ta,T_RIPPLE+.06f),c=clap46(nc,T_HYMN+5*BEAT);Skin nk=sk_nana();Pose n;ca_pose(&n,75,5,-.65f,-.8f,0);n.armL=.55f+.75f*c;n.armR=.61f+.65f*c;n.elbL=-.55f;n.elbR=-.6f;n.pawL=n.pawR=PW_PALM;n.browL=.19f;n.browR=.14f;n.mshape=MO_FLAT;if(c>.01f){rig_contact(&n,0,74,-8,c,1);rig_contact(&n,1,75,-8,c,-1);}rig_draw(&nk,&n,NULL,nc*30);
+    /* Mayor's eyes remain on the clipboard even when he speaks. The
+     * stillness is an acting decision rather than another looping idle. */
+    float mc=clock_of(ta,T_RIPPLE+.1f);Mayor m;mayor_default(&m,99,4,.90f,mc*30);m.squash=.84f;m.look_y=.90f;m.look_x=-.2f;m.flip=-1;m.expr=ta>=T_FATHER?MX_BLANK:MX_NEUTRAL;m.flutter=0;m.fan=.18f;m.still=ta>=T_RIPPLE+.1f;
+    m.armL=m.armR=.8f;m.mouth=lip(LN[L_FATHER].id,(int)((ta-T_FATHER)*30),32)+lip(LN[L_NAMES].id,(int)((ta-T_NAMES)*30),71);
+    mayor_near_hand(&m,95,-10,NULL,NULL);mayor_far_hand(&m,102,-10,NULL,NULL);mayor_draw(&m);clipboard_knees(99,-10);
+    if(crowd_on){rig_lod=0;for(int i=0;i<10;i++){float cc=clock_of(ta,T_RIPPLE+.02f*(i%5)),cp=clap46(cc,T_HYMN+6*BEAT+.07f*i);Skin k=pa_citizen(i);k.s=.58f;Pose g;ca_pose(&g,-85+19*(i%10),36,-.12f,-.45f,-.4f);g.armL=.44f+.6f*cp;g.armR=.55f+.62f*cp;g.elbL=-.45f;g.elbR=-.44f;g.pawL=g.pawR=PW_PALM;g.browL=.17f+.05f*(i%3);g.browR=.12f;g.mshape=MO_FLAT;rig_draw(&k,&g,NULL,cc*30+i*11);}pa_reset();}
+    for(int i=0;i<7;i++)say_at(i,ta,0,0);
+    if(ta>=T_HYMN&&ta<T_FREEZE){int nb=(int)((ta-T_HYMN)/BEAT)%4+1;char cap[32]="[";for(int k=0;k<nb;k++)strcat(cap,k?" beep.":"beep.");strcat(cap,"]");tk_text_outline(6,6,cap,PAL_UI_CREAM,PAL_PAINT(PAINT_NAVY,0),1);}
 }
 
+#undef SHOT
 #define SHOT(name, body) \
     void scene_##name(int f, int n) { float ta = (float)tk_scene_start(#name) + f / 30.0f; (void)n; body } \
     void scene_##name##_audio(double t0, double dur) { (void)t0; (void)dur; }
 
-SHOT(a_top,    { float u = seg(f, 0, 150); wd_cam(lerp(18, 14, u), -26, lerp(1.45f, 1.65f, u)); stage(ta, 1); })
-SHOT(b_rhythm, { float u = seg(f, 0, 135); wd_cam(lerp(14, 22, u), -24, lerp(1.9f, 2.1f, u)); stage(ta, 1); })
-SHOT(c_water,  { float u = seg(f, 0, 180); wd_cam(lerp(-2, -6, u), -30, lerp(2.6f, 2.9f, u)); stage(ta, 0); })
-SHOT(d_kneel,  { wd_cam(2, -26, 3.0f); stage(ta, 0); })
-SHOT(e_father, { float u = seg(f, 0, 210); wd_cam(lerp(36, 46, u), -22, lerp(1.6f, 1.8f, u)); stage(ta, 1);
+SHOT(a_top,    { float u = seg(f, 0, 150); wd_cam(27,-18,1.30f);(void)u; stage(ta, 1); })
+SHOT(b_rhythm, { float u = seg(f, 0, 135); wd_cam(20,-18,1.45f);(void)u; stage(ta, 1); })
+SHOT(c_water,  { float u = seg(f, 0, 180); wd_cam(-11,-24,2.05f);(void)u; stage(ta, 0); })
+SHOT(d_kneel,  { wd_cam(5,-23,2.65f); stage(ta, 0); })
+SHOT(e_father, { float u = seg(f, 0, 210); wd_cam(f<27?22:f<162?91:35,-20,f<27?1.35f:f<162?2.7f:1.45f);(void)u; stage(ta, 1);
                  if (f >= 162) { tk_post_shake((f - 162) < 3 ? 1 : 0, 0); } })
-SHOT(f_still,  { float u = seg(f, 0, 225); wd_cam(lerp(24, 16, u), -24, lerp(2.0f, 2.6f, u)); stage(ta, 1); })
-SHOT(g_wait,   { float u = seg(f, 0, 180); wd_cam(lerp(-14, -18, u), -26, lerp(2.4f, 3.2f, u)); stage(ta, 0);
+SHOT(f_still,  { float u = seg(f, 0, 225); wd_cam(3,-21,1.75f);(void)u; stage(ta, 1);
+    /* A deliberate insert of the last wick as the light contracts.
+     * Preserve the original scene length and Wall motif. */
+    if(ta>=T_BEAD-.15f&&ta<T_WALL+.65f){wd_cam(7,-24,9.0f);ca_stage(T_FREEZE);ca_tray();candle(ta,7,-18);}
+ })
+SHOT(g_wait,   { float u = seg(f, 0, 180); wd_cam(-17,-24,2.25f);(void)u; stage(ta, 0);
                  float w = (float)(ta - T_WAIT);
                  if (w >= 0) { tk_rect(0, 128, TW, 22, PAL_PAINT(PAINT_JET, 1)); tk_caption(132, "We'll wait.", PAL_PAINT(PAINT_GRAPE, 2), PAL_PAINT(PAINT_JET, 1), 1); }
                  if (w >= 8 / 30.0f) tk_caption(142, "We've got all night.", PAL_PAINT(PAINT_GRAPE, 1), PAL_PAINT(PAINT_JET, 1), 1); })
@@ -210,10 +166,11 @@ void scene_d_sheet(int f, int n) {
     for (int i = 0; i < 6; i++) { tk_line(60, 42 + i * 18, 180, 42 + i * 18, PAL_PAINT(PAINT_SKY, 1)); if (N[i][0]) tk_text(64, 32 + i * 18, N[i], PAL_PAINT(PAINT_NAVY, 1), 1); }
     tk_tri(170, 52, 188, 52, 188, 70, PAL_PAINT(PAINT_BONE, 1));       /* the folded corner */
     /* the last line: his paw covers it; we never see the name */
-    int py = 30 + (int)(u * 92);
-    tk_ellipse(110, py + 10, 26, 13, PAL_PAINT(PAINT_CARAMEL, 1));
-    tk_ellipse(132, py + 2, 9, 6, PAL_PAINT(PAINT_CARAMEL, 1));
-    tk_ellipse(132, py + 2, 5, 3, PAL_PAINT(PAINT_CARAMEL, 2));
+    int py=30+(int)(u*92);wd_cam(120,80,1);
+    wd_plush(9,py+34,98,py+14,12,INK,PAL_PAINT(PAINT_CARAMEL,1));
+    wd_blob_ol(110,py+10,23,12,-.15f,PAL_PAINT(PAINT_CARAMEL,1),INK,WB_SHADE);
+    wd_plush(119,py+5,143,py+1,5.5f,INK,PAL_PAINT(PAINT_CARAMEL,2));
+    wd_blob_ol(143,py+1,5.5f,4.8f,0,PAL_PAINT(PAINT_CARAMEL,2),INK,WB_SHADE);
     /* candle light flicker across the paper */
     tk_post_darken(13 + (int)(sinf(f * 0.7f) > 0.6f));
     (void)n;
