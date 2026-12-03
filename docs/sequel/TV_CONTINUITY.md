@@ -32,6 +32,24 @@ With thirteen episodes in an ordinary season, the plan gives the final war twent
 | 24–25 | The last occupied crossing divides a region that has food from a region that still has working clinics. The Hoof lifts the riverbed one more time. Everyone gets the same opening, including the invaders. The invaders call for the other bank to turn back. This time the mill workers are on deck, waving to people who know their faces. Both fleets come on. End the penultimate episode with someone on each bank reaching for the same stretcher. |
 | 26 · TV movie | Open on the stretcher coming aboard. Under a sky full of demons the defenders hold the crossing long enough for the two relief fleets to meet. Ferries arrive from the towns we spent the season getting to know. Their defenders relieve the exhausted crews on both banks and take back the bridge in the last battle. The demon companies still holding the smaller landings see the bridge flying laundry aprons and surrender. The last life belt tossed ashore has a small, shivering demon curled up inside it. The laundry crew pulls it in. Keep enough time for the laundry workers to hang the first clean hospital sheets on both banks. On the rebuilt ferry, Nell asks the last passenger what she had for tea. “You sell one sandwich, Nell.” Nell punches her ticket. |
 
+### Episode 1 pickup · the bandstand shelter
+
+*Proposed scene for the fourth morning, as the upriver ferry comes in.*
+
+The bunks go right up to the bandstand rail. In the last one, an old drummer lies on her good ear. A woman from the ferry stands over her with a pink suitcase. The last five passengers stand behind the woman. All six have been told there's room.
+
+The drummer opens one eye. “What time do you make it?”
+
+The woman turns her wrist. There's a pale stripe where her watch used to be.
+
+“That's about what I make it,” says the drummer. She swings her feet to the floor. The woman puts the suitcase down. It falls open. Six clean saucers. All that way she'd kept a thumb on the broken latch.
+
+The drummer gives each passenger a saucer. “Any bunk with teeth on it is taken.” Down the row, five locals fish their teeth or glasses out of the curtain pockets. They leave their blankets. The woman sits. She's still holding the sixth saucer.
+
+Hold on the drummer. Her mouth keeps making the shape of something she almost said. At last she leans in. “Mine are in the pillowcase. I need them for breakfast.”
+
+The woman feels under the pillow. A little click against the saucer. Cut on that click to the drummer's stick against the rail up on the roof that night. Six locals lie shoulder to shoulder. At the far end somebody whispers, “Have you got a quieter hobby?” She tucks the stick into her sleeve. Below them the woman fits the saucer into the curtain pocket. The drummer's teeth will be there in the morning.
+
 **Episode 3, St. Cuddles.** The chapel serves supper to the ferry crews and the families sleeping under its windows. After an invading scout gets through, the watch asks Grumbleguts for his little black book. They want a list of Hellvile names to check at the door. He recognizes the first name they've already pencilled in. It's his, spelt wrong. “Two Gs, sugar. I charge for the autograph.” He slips the book back into his apron and wheels his dessert trolley outside. Now everybody can eat. The orderly from Sunny’s clinic takes the watch officer's empty bowl, fills it and asks if she can dry up. The officer unbuckles her sword. There’s nowhere in the dish rack to put the damn thing. By morning she's worked a whole shift beside the neighbor she was sent to question.
 
 **Episode 12, Anvil's forge.** The occupying company took the lift motors when it pulled out of the Hell Pits. The tenants can walk out by the long stairs if they leave behind everybody who needs a chair. Rivet can get one lift going, but the only working motor for miles is the one on the forge bellows. Anvil has a queue of defenders waiting for repairs. She lets her daughter take the motor, then goes outside to tell the queue herself. The forge apprentice takes the bellows handles. One defender goes on waiting for his repair until he hears how short her breath is. He gets up and takes her place. Cut back through the episode as different pairs of paws take over. At the top of the Hell Pits lift an old tenant rolls straight past her welcome party. She's been a smith longer than either of them. She wants the night shift.
