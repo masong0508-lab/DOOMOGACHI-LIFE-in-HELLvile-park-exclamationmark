@@ -9,7 +9,7 @@ build = pathlib.Path(sys.argv[1]).resolve()
 size = 240 * 160 * 3
 checked = 0
 with tempfile.TemporaryDirectory() as tmp:
-    for name in ('sc18', 'sc19', 'sc20'):
+    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22']):
         exe = str(build / name)
         listing = subprocess.check_output([exe, '--list'], text=True)
         shots = re.findall(r'^(\w+)\s+start\s+[\d.]+s\s+[\d.]+s\s+(\d+) frames$', listing, re.M)
