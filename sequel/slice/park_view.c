@@ -25,7 +25,11 @@ static uint16_t reciprocal[RECIP_SIZE], scale[RECIP_SIZE];
 static char tile[HOOF_SLICE_H][HOOF_SLICE_W];
 static int8_t height[HOOF_SLICE_H + 1][HOOF_SLICE_W + 1];
 /* Each link includes its own column when that cell has something to draw. */
-typedef struct { uint8_t surface, shrub; } Column;
+typedef struct {
+    uint8_t surface, shrub;
+    uint8_t last_surface, paint; /* end of the level strip and its palette index */
+    int8_t mark_height;
+} Column;
 static Column next_column[HOOF_SLICE_H][HOOF_SLICE_W + 1];
 static int anchor[HOOF_PLACE_NONE][2];
 
@@ -39,6 +43,17 @@ static int shrub(int col, int row)
 {
     if (tile[row][col] != '#') return 0;
     return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
+}
+
+static uint8_t terrain_paint(char t)
+{
+    switch (t) {
+    case '=': case 'L': case 'H': return COL(PEACH,6);
+    case ':': return COL(STONE,5);
+    case ',': case 'E': case 'S': case 'O': return COL(CANDY,5);
+    case '~': return COL(SKY,4);
+    default: return 0;
+    }
 }
 
 void hoof_park_prepare(void)
@@ -57,15 +72,27 @@ void hoof_park_prepare(void)
      * ground and hedge cells separately so both passes can skip directly
      * to their next column while preserving the painter order. */
     for (int y = 0; y < (int)HOOF_SLICE_H; ++y) {
-        Column next = {HOOF_SLICE_W, HOOF_SLICE_W};
+        Column next = {HOOF_SLICE_W, HOOF_SLICE_W, HOOF_SLICE_W, 0, 0};
         next_column[y][HOOF_SLICE_W] = next;
         for (int x = HOOF_SLICE_W - 1; x >= 0; --x) {
             char t = tile[y][x];
             int h = height[y][x];
-            if ((t != '.' && t != '#') || (t == '.' && grass_tuft(x, y)) ||
-                h != height[y][x+1] || h != height[y+1][x] || h != height[y+1][x+1])
+            int level = h == height[y][x+1] && h == height[y+1][x] && h == height[y+1][x+1];
+            if ((t != '.' && t != '#') || (t == '.' && grass_tuft(x, y)) || !level)
                 next.surface = x;
             if (shrub(x, y)) next.shrub = x;
+            /* Equal-height, equally painted tiles share the exact projected
+             * edge. Only their outer edges need scan conversion. */
+            uint8_t adjacent = next.paint;
+            next.paint = terrain_paint(t);
+            if (x+1 == HOOF_SLICE_W || !level || !next.paint || next.paint != adjacent ||
+                h != height[y][x+2] || h != height[y+1][x+2])
+                next.last_surface = x;
+            if (next.paint == COL(PEACH,6))
+                next.mark_height = hoof_slice_ground(x*CELL+19,y*CELL+39);
+            else if (t == '~' || t == ':' || t == ',')
+                next.mark_height = hoof_slice_ground(x*CELL+21,y*CELL+25);
+            else next.mark_height = 0;
             next_column[y][x] = next;
         }
     }
@@ -254,7 +281,22 @@ static void skyline(void)
 
 }
 
-static void terrain(int x, int y, int near_y)
+static void terrain_mark(int x, int y)
+{
+    int wx = x*CELL, wy = y*CELL;
+    char t = tile[y][x];
+    int z = next_column[y][x].mark_height;
+    if (t == '=' || t == 'L' || t == 'H') {
+        /* Inlaid pavers are world-space, including where the lane descends. */
+        horizontal(wx+10,wy+37,wx+28,wy+39,z,COL(PEACH,5));
+    } else if (t == '~' || t == ':' || t == ',') {
+        int offset = ((x * 13 + y * 9) & 15);
+        horizontal(wx+9+offset,wy+26,wx+22+offset,wy+29,z,
+                   t == '~' ? COL(MINT,6) : t == ':' ? COL(STONE,6) : COL(CANDY,6));
+    }
+}
+
+static void terrain(int x, int end, int y, int near_y)
 {
     int wx = x*CELL, wy = y*CELL, n = wy + CELL;
     char t = tile[y][x];
@@ -265,13 +307,8 @@ static void terrain(int x, int y, int near_y)
         c = hoof_slice_ground(wx+CELL,n);
         d = hoof_slice_ground(wx,n);
     }
-    uint8_t color;
-    switch (t) {
-    case '=': case 'L': case 'H': color = COL(PEACH,6); break;
-    case ':': color = COL(STONE,5); break;
-    case ',': case 'E': case 'S': case 'O': color = COL(CANDY,5); break;
-    case '~': color = COL(SKY,4); break;
-    default:
+    uint8_t color = next_column[y][x].paint;
+    if (!color) {
         if (a == b && a == c && a == d) {
             if (t == '.' && camera_y-wy < 460 && grass_tuft(x, y)) {
                 Point pt = project(wx+28,wy+12,a);
@@ -285,18 +322,12 @@ static void terrain(int x, int y, int near_y)
         }
         color = b < a || d < a ? COL(GRASS,3) : COL(GRASS,5);
     }
-    face((World){wx,wy,a},(World){wx+CELL,wy,b},(World){wx+CELL,n,c},(World){wx,n,d},color);
-    if (camera_y-wy > 540 || n < wy+39) return;
-    if (t == '=' || t == 'L' || t == 'H') {
-        /* Inlaid pavers are world-space, including where the lane descends. */
-        int z = hoof_slice_ground(wx+19,wy+39);
-        horizontal(wx+10,wy+37,wx+28,wy+39,z,COL(PEACH,5));
-    } else if (t == '~' || t == ':' || t == ',') {
-        int offset = ((x * 13 + y * 9) & 15);
-        int z = hoof_slice_ground(wx+21,wy+25);
-        horizontal(wx+9+offset,wy+26,wx+22+offset,wy+29,z,
-                   t == '~' ? COL(MINT,6) : t == ':' ? COL(STONE,6) : COL(CANDY,6));
-    }
+    int wx1 = (end+1)*CELL;
+    face((World){wx,wy,a},(World){wx1,wy,b},(World){wx1,n,c},(World){wx,n,d},color);
+    /* Insets stay inside their tiles, so draw them over the complete strip. */
+    if (camera_y-wy <= 540 && n >= wy+39)
+        for (int i = x; i <= end; ++i)
+            terrain_mark(i, y);
 }
 
 static void window(int x, int y, int z, int w)
@@ -451,9 +482,11 @@ void hoof_park_view(int x, int y, const DoomoImage *resident)
         int west = max(0,(x-spread)/CELL);
         int east = min(HOOF_SLICE_W-1,(x+spread)/CELL);
         if (west > east) continue;
-        for (int col = next_column[row][west].surface; col <= east;
-             col = next_column[row][col+1].surface)
-            terrain(col,row,near_y);
+        for (int col = next_column[row][west].surface; col <= east;) {
+            int end = min(east, next_column[row][col].last_surface);
+            terrain(col, end, row, near_y);
+            col = next_column[row][end+1].surface;
+        }
     }
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;

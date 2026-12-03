@@ -1,0 +1,84 @@
+{
+  "scope": "United Park portable perspective field. Level, equally painted neighboring tiles share one ground polygon. Each inlaid mark retains its world position and elevation.",
+  "before_commit": "60ede5cd9572a631cc6acdb5565b3751e8e4a620",
+  "changed_source": "sequel/slice/park_view.c",
+  "changed_source_sha256": "2b7ca5ddbf7854c0e2a1efa7f09ee9106e75c4b9085ebe120525bed5e5cd8da4",
+  "reproduction": "Build the before commit and the same commit with only the changed renderer, using make -C gba hoof. Run that commit's sequel/slice/test_gba.py for each ROM with separate empty --out directories. The 26 named walking windows come from these controller journeys.",
+  "toolchain": "arm-none-eabi-gcc 13.2.1, libmGBA 0.10.5",
+  "rom_sha256": {
+    "before": "7b747fb1b04ad0371f0775692d9fcd589e2e8aa809e7ee2c60e23e977017c95d",
+    "after": "3e0653f89e90a8601abe54305192534238c295de6819a435e5f132b8a60e480a"
+  },
+  "memory": {
+    "before": {
+      "active_rom_bytes": 1141784,
+      "ewram_bytes": 148684,
+      "iwram_bytes": 24604
+    },
+    "after": {
+      "active_rom_bytes": 1142376,
+      "ewram_bytes": 150036,
+      "iwram_bytes": 24604
+    }
+  },
+  "parity": {
+    "matched_mgba_journeys": 27,
+    "matched_journey_files": {
+      "png": 96,
+      "sav": 19
+    },
+    "matched_moving_mgba_frames": 544,
+    "native_camera_positions_per_path": 36080,
+    "native_sweep": "Sample x from 1 and y from 8 in seven-unit steps across the district. Compare indexed 240 x 160 buffers for the portable scan converter and the GBA scan converter against the prior renderer, using the same stub resident and text.",
+    "portable_rectangle_calls_before": 24702241,
+    "portable_rectangle_calls_after": 22574517
+  },
+  "timing_summary": {
+    "windows": 26,
+    "logic_ticks": 2324,
+    "tick_weighted_mean_work_ms_before": 21.37,
+    "tick_weighted_mean_work_ms_after": 20.3,
+    "highest_peak_work_ms_before": 29.8,
+    "highest_peak_work_ms_after": 28.5
+  },
+  "walk_columns": [
+    "journey",
+    "segment",
+    "logic_ticks",
+    "video_frames",
+    "logic_hz",
+    "draw_fps",
+    "mean_work_ms_before",
+    "mean_work_ms_after",
+    "peak_work_ms_before",
+    "peak_work_ms_after"
+  ],
+  "walk_windows": [
+    ["collect", "walk-east", 97, 193, 30.2, 30.2, 21.9, 20.2, 22.6, 21.1],
+    ["collect", "walk-north", 129, 258, 30.0, 30.0, 20.9, 20.5, 24.1, 23.5],
+    ["founder-complete", "gravel-north", 81, 162, 30.0, 30.0, 20.2, 19.4, 23.3, 22.6],
+    ["founder-complete", "gravel-east", 161, 321, 30.1, 30.1, 20.5, 19.7, 22.6, 21.9],
+    ["concert-handoff", "jules-home-stage", 136, 272, 30.0, 30.0, 21.5, 20.0, 29.8, 28.5],
+    ["concert-handoff", "jules-stage-lab", 120, 240, 30.0, 30.0, 22.0, 20.6, 24.0, 22.8],
+    ["riley-district-walk", "riley-home-stage", 136, 272, 30.0, 30.0, 21.4, 19.9, 29.6, 28.4],
+    ["riley-district-walk", "riley-stage-lab", 120, 240, 30.0, 30.0, 21.9, 20.6, 23.9, 22.8],
+    ["riley-district-walk", "riley-lab-path", 16, 32, 30.0, 30.0, 22.0, 21.0, 22.3, 21.3],
+    ["riley-district-walk", "riley-lab-soil", 128, 256, 30.0, 30.0, 21.7, 21.2, 25.2, 24.8],
+    ["riley-district-walk", "riley-soil-rim", 32, 64, 30.0, 30.0, 19.1, 18.5, 19.5, 18.9],
+    ["riley-district-walk", "riley-rim-south", 16, 32, 30.0, 30.0, 19.2, 18.6, 19.8, 19.2],
+    ["riley-district-walk", "riley-south-peg", 16, 32, 30.0, 30.0, 20.0, 19.5, 20.3, 19.7],
+    ["riley-district-walk", "riley-peg-avenue", 112, 224, 30.0, 30.0, 21.7, 21.2, 24.4, 23.9],
+    ["riley-district-walk", "riley-return-stage", 88, 176, 30.0, 30.0, 21.9, 20.5, 24.1, 22.7],
+    ["riley-district-walk", "riley-stage-home", 136, 272, 30.0, 30.0, 21.4, 19.9, 29.6, 28.3],
+    ["jules-district-walk", "jules-home-stage", 136, 272, 30.0, 30.0, 21.5, 20.0, 29.8, 28.5],
+    ["jules-district-walk", "jules-stage-lab", 120, 240, 30.0, 30.0, 21.9, 20.6, 23.7, 22.6],
+    ["jules-district-walk", "jules-lab-path", 16, 32, 30.0, 30.0, 22.0, 21.0, 22.3, 21.3],
+    ["jules-district-walk", "jules-lab-soil", 128, 256, 30.0, 30.0, 21.7, 21.2, 25.2, 24.8],
+    ["jules-district-walk", "jules-soil-rim", 32, 64, 30.0, 30.0, 19.1, 18.4, 19.6, 18.9],
+    ["jules-district-walk", "jules-rim-south", 16, 32, 30.0, 30.0, 19.2, 18.6, 19.8, 19.2],
+    ["jules-district-walk", "jules-south-peg", 16, 32, 30.0, 30.0, 20.1, 19.5, 20.3, 19.7],
+    ["jules-district-walk", "jules-peg-avenue", 112, 224, 30.0, 30.0, 21.7, 21.2, 24.4, 23.9],
+    ["jules-district-walk", "jules-return-stage", 88, 176, 30.0, 30.0, 21.9, 20.5, 23.9, 22.5],
+    ["jules-district-walk", "jules-stage-home", 136, 272, 30.0, 30.0, 21.3, 19.9, 29.6, 28.4]
+  ]
+}
