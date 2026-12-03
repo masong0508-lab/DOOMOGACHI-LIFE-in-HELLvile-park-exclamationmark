@@ -3,53 +3,83 @@
  * Pip covers Mr. Flops' eyes. The hug: no squash; a terrible minor chord;
  * a kazoo; the second candle dies; FAIL x2. Eleven years ago tonight... */
 #include "act2_common.h"
+#include "clergy_acting.h"
 #define SHOTS(X) X(main, 40.0)
 #include "scene_tl.h"
 static const float B1 = 1.6f, PAT = 3.2f, F1 = 3.8f, CLIMB = 6.6f, TOP = 11.6f, HUG = 13.4f, KAZ = 18.0f, OUT = 19.2f, FAIL = 19.5f, LET = 22.0f, SIT = 24.4f, F2 = 26.0f, F3 = 30.6f, HOLD = 32.6f;
-static const Cut C[] = { { 0, -14, -20, 1.5f, 1.6f, 0, 0 }, { 1.2f, 24, -6, 3.6f, 4.0f, 0, 0 }, { CLIMB, -14, -20, 1.5f, 1.55f, 0, 0 }, { 9.2f, 50, 20, 3.2f, 3.4f, 0, 0 },
-    { TOP, -30, -32, 2.8f, 3.4f, 0, 0 }, { KAZ - 0.4f, -8, -16, 5.0f, 5.4f, 0, 0 }, { FAIL, -20, -26, 1.8f, 1.8f, 0, 0 }, { LET, -10, -14, 2.2f, 2.6f, 0, 0 }, { F2 - 0.4f, 6, -8, 3.6f, 4.0f, 0, 0 }, { HOLD, -14, -20, 1.6f, 1.7f, 0, 0 } };
-void scene_main(int f, int n) {
-    float ta = f / 30.0f; (void)n;
-    cut_at(C, 10, ta, 40);
-    dark_stage(ta, 3, -10, 0);
-    if (ta >= OUT) { wd_blob(-6, -18, 1.2f, 2, 0, PAL_PAINT(PAINT_NAVY, 0), 0); }
-    possessed_bj(ta, 0, 0.3f);
-    /* the crowd behind the hay bales, forgetting to breathe one after another */
-    CrowdOpts o = { 0 }; o.n = 9; o.x0 = 30; o.x1 = 110; o.y0 = 20; o.y1 = 30; o.t = ta * 30; o.seed = 111; o.freeze_at = CLIMB * 30; o.ripple = 4; crowd_draw(&o);
-    for (int b = 0; b < 3; b++) wd_rect(32 + b * 28, 22, 24, 10, PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_CARAMEL, 0));
-    Nana nn; nana_default(&nn, 56, 20, 0.85f, ta * 30); nn.buttons = 3; nana_draw(&nn);
-    Critter p = cast_pip(48, 20, ta * 30); p.flip = -1;
-    p.cover_flops=seg(ta,9.6f,9.95f); /* one arm holds and then shields the toy; Pip's own eyes stay open */
-    critter_draw(&p);
-    /* Fuzz: up the steps, the hug, down, sat small */
-    float climb = seg(ta, CLIMB, TOP);
-    float fx = lerp(30, -26, climb), fy = lerp(-3, -10, climb);
-    if (ta >= LET) { fx = lerp(-26, 6, seg(ta, LET, SIT)); fy = lerp(-10, -6, seg(ta, LET, SIT)); }
-    Critter fz = fuzz_at(ta, fx, fy);
-    if (ta < CLIMB) { fz.armL = fz.armR = 1.4f; if (ta >= PAT && ta < PAT + 0.4f) fz.armR = 1.0f; }
-    else if (ta < TOP) { fz.y -= fabsf(sinf((ta - CLIMB) * 3.14f)) * 1.5f; fz.armL = fz.armR = 1.2f; }
-    else if (ta < HUG) {
-        float offer=seg(ta,TOP+0.25f,HUG-0.25f),step=seg(ta,HUG-0.5f,HUG);
-        fz.armL=lerp(1.2f,1.64f,offer);fz.armR=lerp(0.65f,1.15f,offer);
-        fz.x=lerp(-26,-32,step);
+/* The second attempt uses the same stage and candle tray as SC35.
+ * The joke is the lack of response: Bonejangles never reciprocates. */
+static void witnesses43(float t){
+    rig_lod=0;
+    for(int i=0;i<7;i++){
+        Skin k=pa_citizen(i+3);k.s=.65f;
+        float x=30+11*(i%6),y=26+8*(i/6);Pose p;ca_pose(&p,x,y,-.60f,-.9f,-.30f);
+        float held=seg(t,CLIMB+.13f*i,CLIMB+.13f*i+.65f),fall=seg(t,FAIL+.11f*i,FAIL+.11f*i+.55f);
+        p.armL=.30f+.45f*held*(1-fall);p.elbL=-.4f*held;p.pawL=PW_PALM;p.head_dy=-.8f*held+.6f*fall;p.browL=.22f+.25f*held;p.browR=.16f+.2f*fall;
+        p.mshape=held>.5f&&fall<.5f?MO_O:MO_FLAT;p.mouth=.18f;p.lid=.16f*fall;rig_draw(&k,&p,NULL,t*30+i*7);
     }
-    else if (ta < LET) { fz.armL=1.64f;fz.armR=1.15f;fz.blink=1;fz.x=-32; } /* the failed hug stays held, without squash */
-    else if (ta < SIT) {float out=seg(ta,LET,LET+0.35f);fz.armL=lerp(1.64f,0.4f,out);fz.armR=lerp(1.15f,0.4f,out);fz.x=lerp(-32,6,seg(ta,LET,SIT));}
-    else { fz.kneel = 1; fz.armL = fz.armR = 1.2f; fz.look_y = 1; fz.squash = 0.92f; }
-    fz.mouth = lip("a", (int)((ta - F1) * 30), 40) + lip("b", (int)((ta - F2) * 30), 110) + lip("c", (int)((ta - F3) * 30), 50);
-    critter_draw(&fz); float fmx = critter_mouth_x, fmy = critter_mouth_y;
-    Critter bl = bloom_at(ta, ta < SIT ? 34 : 14, ta < SIT ? 0 : -2);
-    if (ta >= B1 - 0.3f && ta < PAT + 0.6f) { bl.armR = 1.4f; bl.look_x = -1; }
-    if (ta >= SIT) { bl.kneel = 1; bl.look_x = -1; }
-    bl.mouth = lip("d", (int)((ta - B1) * 30), 30); critter_draw(&bl); float bmx = critter_mouth_x, bmy = critter_mouth_y;
-    if (ta >= CLIMB && ta < TOP) for (int s = 0; s < 3; s++) if (ta >= CLIMB + s * 1.6f && ta < CLIMB + s * 1.6f + 0.4f) tk_text(30 + s * 60, 20, "pff", PAL_WHITE, 1);
-    if (ta >= HUG && ta < KAZ) tk_text(6, 6, "(a chord: minor, detuned, terrible)", PAL_WHITE, 1);
-    say_at_world("Father, don't.", ta, B1, 1.0f, bmx, bmy, 1);
-    say_at_world("Nothing is unhuggable.", ta, F1, 1.4f, fmx, fmy, -1);
-    say_at_world("Eleven years ago tonight, I hugged someone who really needed it.", ta, F2, 3.6f, fmx, fmy, -1);
-    say_at_world("It didn't work then either.", ta, F3, 1.6f, fmx, fmy, -1);
-    if (ta >= OUT && ta < OUT + 0.1f) tk_dither_rect(0, 0, TW, TH, PAL_PAINT(PAINT_CHERRY, 1), 3);
-    if (ta >= FAIL && ta < LET) { int y = (int)lerp(-36, 6, seg(ta, FAIL, FAIL + 0.15f)); tk_rect(50, y, 140, 30, PAL_UI_RED_D); tk_frame(50, y, 140, 30, PAL_WHITE); tk_text_outline(64, y + 4, "FAIL x2", PAL_WHITE, PAL_UI_RED_D, 3); }
+    pa_reset();pa_hay(37,28);pa_hay(70,28);
+    Skin nana=sk_nana();nana.s=.94f;Pose q;ca_pose(&q,62,26,-.73f,-.8f,-.15f);q.browL=.34f;q.browR=.23f;q.head_tilt=.07f;
+    q.armL=.8f;q.elbL=-.52f;q.pawL=PW_PALM;rig_draw(&nana,&q,NULL,t*30);
+    Skin pip=sk_pip();Pose p;ca_pose(&p,44,28,-.56f,-.8f,-.20f);
+    float cover=fa_beat(t,9.6f,9.95f,LET,LET+.40f);
+    p.armL=1.35f;p.elbL=-.85f;p.pawL=PW_HOLD;p.flops_cup=1;p.armR=.48f+.85f*cover;p.elbR=-.56f-.35f*cover;
+    p.pawR=PW_PALM;p.browL=.27f+.23f*cover;p.browR=.17f+.22f*cover;p.mshape=MO_FLAT;
+    rig_contact(&p,1,43.2f,19.7f,cover,-1);rig_draw(&pip,&p,NULL,t*30);
+}
+static void second_candles(float t){ca_tray();for(int i=0;i<3;i++){
+    int out=i==0||(i==1&&t>=OUT);ca_candle(-7+i*7,-18,t,!out,i==1&&out?t-OUT:-1);
+}}
+static void attempt(float t){
+    float offer=seg(t,TOP+.18f,HUG),release=seg(t,LET,LET+.55f),sit=seg(t,SIT-.45f,SIT+.35f);
+    float hold=offer*(1-release),sad=seg(t,FAIL,FAIL+.65f),confess=fa_beat(t,F2-.25f,F2+.35f,F3+1.2f,HOLD+.55f);
+    /* The skeleton remains rigid through the held embrace. Only the
+     * rib light changes on the chord; no squash or responding arms. */
+    pa_bones(t,.25f,.18f+.48f*fa_beat(t,HUG,HUG+.4f,KAZ,KAZ+.20f),0);
+    Skin ff=sk_fuzz();ff.s=1.07f;Pose p;ca_pose(&p,24,0,-.75f,-.85f,-.12f);
+    if(t<LET){
+        act_walk_to(&p,t,CLIMB,TOP,24,-24,12);p.y=lerp(0,-10,seg(t,CLIMB,CLIMB+1.5f));
+        if(t>=TOP){act_walk_to(&p,t,TOP+.60f,HUG,-24,-29,2);p.y=-10;}
+    }else{act_walk_to(&p,t,LET+.35f,SIT,-29,14,9);p.y=-10;}
+    p.lean=-.08f*hold+.065f*sad*release;p.sq=1-.06f*sad*release;p.kneel=.72f*sit;
+    p.armL=.42f+.85f*hold;p.armR=.42f+.80f*hold;p.elbL=-.4f-.6f*hold;p.elbR=-.38f-.65f*hold;
+    p.pawL=PW_PALM;p.pawR=PW_PALM;
+    /* Contact stays on the front and near flank of the existing ribs,
+     * with fixed elbows and no extension beyond the solver's reach. */
+    rig_contact(&p,0,-36,-27,hold,1);rig_contact(&p,1,-34,-24,hold,-1);
+    float assure=fa_beat(t,F1-.24f,F1+.24f,F1+1.15f,F1+1.65f);
+    p.armR+=.65f*assure;p.elbR-=.45f*assure;p.browL=.20f+.32f*sad;p.browR=.14f+.22f*sad;p.scowl=-.25f*sad;
+    act_focus(&p,-.79f+.48f*sit,-.92f+.77f*sit,.7f*sit-.15f*hold,1);p.head_tilt=-.10f*hold+.14f*sit;p.head_dy=1.0f*sit;
+    p.eyes=hold>.93f&&t<KAZ?EY_CLOSED:EY_DOT;
+    ca_talk(&p,lip("a",(int)((t-F1)*30),40)+lip("b",(int)((t-F2)*30),110)+lip("c",(int)((t-F3)*30),50));
+    if(t>=SIT){p.armL+=.24f*confess;p.elbL-=.28f*confess;}
+    rig_draw(&ff,&p,NULL,t*30);
+    Skin fb=sk_bloom();fb.s=.98f;Pose b;ca_pose(&b,49,0,-.73f,-.9f,-.15f);
+    act_walk_to(&b,t,LET+.90f,SIT+.6f,49,35,5);b.y=lerp(0,-10,seg(t,LET+.90f,LET+1.8f));
+    float warning=fa_beat(t,B1-.25f,B1+.2f,PAT+.10f,PAT+.60f),comfort=seg(t,SIT,SIT+.8f);
+    b.armL=.45f+.9f*warning+.65f*comfort;b.elbL=-.6f*warning-.45f*comfort;b.pawL=PW_PALM;b.browL=.22f+.20f*warning;b.browR=.15f+.18f*sad;
+    b.kneel=.42f*comfort;b.head_tilt=.07f*comfort;act_focus(&b,-.78f,-.9f,.36f*comfort,1);ca_talk(&b,lip("d",(int)((t-B1)*30),30));
+    rig_draw(&fb,&b,NULL,t*30);second_candles(t);
+}
+void scene_main(int f,int n){
+    float t=f/30.f;(void)n;
+    if(t<1.2f)wd_cam(-4,-18,1.45f);
+    else if(t<CLIMB)wd_cam(35,-18,2.35f);
+    else if(t<9.2f)wd_cam(-7,-20,1.55f);
+    else if(t<TOP)wd_cam(53,15,2.5f);
+    else if(t<KAZ-.4f)wd_cam(-35,-31,2.65f);
+    else if(t<FAIL)wd_cam(-3,-25,3.5f);
+    else if(t<LET)wd_cam(-21,-26,1.85f);
+    else if(t<F2-.4f)wd_cam(-6,-24,1.92f);
+    else if(t<HOLD)wd_cam(23,-22,2.48f);
+    else wd_cam(-7,-23,1.5f);
+    ca_stage(t);attempt(t);if(t<1.2f||(t>=CLIMB&&t<TOP)||t>=HOLD)witnesses43(t);
+    fa_caption("Father, don't.",t,B1,1.0f);fa_caption("Nothing is unhuggable.",t,F1,1.4f);
+    fa_caption("Eleven years ago tonight, I hugged someone who really needed it.",t,F2,3.6f);
+    fa_caption("It didn't work then either.",t,F3,1.6f);
+    if(t>=HUG&&t<KAZ)tk_text_outline(6,8,"(a terrible minor chord)",PAL_UI_CREAM,PAL_PAINT(PAINT_NAVY,0),1);
+    if(t>=KAZ&&t<KAZ+.9f)tk_text_outline(176,12,"(kazoo)",PAL_UI_CREAM,PAL_PAINT(PAINT_NAVY,0),1);
+    if(t>=FAIL&&t<LET){int y=(int)lerp(-24,6,seg(t,FAIL,FAIL+.15f));tk_rect(65,y,110,20,PAL_UI_RED_D);tk_frame(65,y,110,20,PAL_UI_CREAM);tk_text_outline(82,y+3,"FAIL x2",PAL_WHITE,PAL_UI_RED_D,2);}
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
 void tk_music(void) {

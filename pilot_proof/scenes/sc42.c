@@ -102,8 +102,9 @@ static void draw_target(const Blast *b, int f, float t30) {
     if (b->kind == 1) {      /* a cardboard ghost: falls flat; THANK YOU FOR NOT SCREAMING on its back */
         if (!fp_project(b->x, b->y, age < 0 ? 0.5f : 0.05f, &sx, &sy, &sc)) return;
         if (age < 0) { fp_sprite(b->x, b->y, 0.5f, 0.03f); wd_blob_ol(0, 0, 9, 13, 0.1f * sinf(t30 * 0.1f), PAL_WHITE, PAL_PAINT(PAINT_CARAMEL, 0), 0); wd_blob(-3, -3, 1.4f, 2, 0, PAL_PAINT(PAINT_JET, 1), 0); wd_blob(3, -3, 1.4f, 2, 0, PAL_PAINT(PAINT_JET, 1), 0); wd_line(-4, 3, 4, 3, 0.8f, PAL_PAINT(PAINT_JET, 1)); return; }
-        fp_sprite(b->x, b->y, 0.02f, 0.03f);
-        wd_rect(-14, -4, 28, 8, PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 0));
+        float drop=seg(age,0,12);
+        if(!fp_sprite(b->x,b->y,lerp(.5f,.02f,drop),.03f))return;
+        wd_quad(-9,-13*(1-drop)-4*drop,9,-13*(1-drop)-4*drop,14,4+8*(1-drop),-14,4+8*(1-drop),PAL_PAINT(PAINT_CARAMEL,1),PAL_PAINT(PAINT_CARAMEL,0));
         if (age > 20 && age < 110) {   /* the sign reads for over 2 s */
             tk_rect(40, 90, 160, 26, PAL_PAINT(PAINT_CARAMEL, 1)); tk_frame(40, 90, 160, 26, PAL_PAINT(PAINT_CHOCOLATE, 1));
             tk_text(52, 94, "THANK YOU FOR NOT", PAL_PAINT(PAINT_CHOCOLATE, 1), 1);
@@ -142,9 +143,22 @@ void scene_fp_house(int f, int n) {
     float t30 = f;
     door_open = f >= 100;
     float x = cam_x(f);
-    float sway = 0.04f * sinf(f * 0.05f) + (f >= 990 ? 0 : 0);
-    float bob = 1.5f * sinf(f * 0.33f) * (x != cam_x(f - 1));
-    fp_camera(x, 3.5f, sway, bob);
+    /* This is authored camera blocking, not an aiming simulation. The
+     * viewpoint turns toward the next cardboard / demon gag, then lets
+     * the composition settle. A reaction at the knock stays on its cue. */
+    float sway = 0.018f*sinf(f*.042f), bob=0;
+    float move=fabsf(x-cam_x(f-1));
+    bob=1.5f*sinf(x*5.1f)*fminf(1,move*24);
+    for(int i=0;i<NB;i++){
+        float age=f-B[i].f;
+        if(age < -24 || age > 18)continue;
+        float envelope=seg(age,-24,-6)*(1-seg(age,6,18));
+        float turn=atan2f(B[i].y-3.5f,fmaxf(.6f,B[i].x-x));
+        sway+=fmaxf(-.44f,fminf(.44f,turn))*envelope;
+    }
+    sway-=.28f*seg(f,460,475)*(1-seg(f,490,515));
+    sway+=.15f*seg(f,610,630)*(1-seg(f,630,649));
+    fp_camera(x,3.5f,sway,bob);
     fp_render(&MAP);
     /* sprites, back to front */
     if (f < 520) for (int k = 0; k < 4; k++) {   /* cardboard ghosts swinging on wires (harmless) */
@@ -155,9 +169,13 @@ void scene_fp_house(int f, int n) {
     if (f >= 440 && f < 780) for (int k = 0; k < 6; k++) {   /* six painted doors with brass knockers */
         float dy = 1.3f + k * 0.8f;
         if (!fp_sprite(17.2f, dy, 0.5f, 0.03f)) continue;
-        int open = f >= 520 + k * 6;
-        wd_rect(-9, -16, 18, 32, open ? PAL_PAINT(PAINT_NAVY, 0) : PAL_PAINT(PAINT_TEAL, 1), PAL_PAINT(PAINT_TEAL, 0));
-        if (!open) { float lift = (k == 0 && ((f >= 475 && f < 480) || (f >= 483 && f < 488))) ? -2 : 0; wd_blob_ol(0, -4 + lift, 2, 2, 0, PAL_UI_GOLD, PAL_PAINT(PAINT_CHOCOLATE, 0), 0); }
+        float open=seg(f,520+k*6,532+k*6),right=lerp(9,-7,open);
+        wd_rect(-9,-16,18,32,PAL_PAINT(PAINT_NAVY,0),PAL_PAINT(PAINT_TEAL,0));
+        if(open<1){
+            wd_quad(-9,-16,right,-16+3*open,right,16-3*open,-9,16,PAL_PAINT(PAINT_TEAL,1),PAL_PAINT(PAINT_TEAL,0));
+            float lift=(k==0&&((f>=475&&f<480)||(f>=483&&f<488)))?-2:0;
+            wd_blob_ol(lerp(0,-8,open),-4+lift,2*(1-.7f*open),2,0,PAL_UI_GOLD,PAL_PAINT(PAINT_CHOCOLATE,0),0);
+        }
         if (k == 5 && f >= 655) wd_rect(-9, -16, 18, 32, PAL_PAINT(PAINT_NAVY, 0), 0);   /* most of the door with it */
     }
     if (f >= 680 && f < 760 && fp_sprite(15.4f, 3.5f, 0.2f, 0.03f)) {   /* PARTY POPPERS (over SHELLS) on a doily plinth */
@@ -166,7 +184,15 @@ void scene_fp_house(int f, int n) {
         if (f < 735) { wd_rect(-5, -10, 10, 8, PAL_PAINT(PAINT_CHERRY, 1), PAL_PAINT(PAINT_CHERRY, 0)); }
         if (f >= 690 && f < 735) { int sx = (int)wd_sx(0), sy = (int)wd_sy(-16); tk_text_outline(sx - 36, sy - 18, "PARTY POPPERS", PAL_WHITE, PAL_PAINT(PAINT_CHERRY, 0), 1); tk_text(sx - 18, sy - 8, "(SHELLS)", PAL_GRAY_L, 1); }
     }
-    for (int i = NB - 1; i >= 0; i--) draw_target(&B[i], f, t30);
+    /* Painter order follows projected camera depth, rather than the
+     * time at which a target happens to appear in the edit. */
+    int order[NB];float depth[NB];
+    for(int i=0;i<NB;i++){
+        float d=(B[i].x-x)*cosf(sway)+(B[i].y-3.5f)*sinf(sway);int j=i;
+        while(j>0&&depth[j-1]<d){order[j]=order[j-1];depth[j]=depth[j-1];j--;}
+        order[j]=i;depth[j]=d;
+    }
+    for(int i=0;i<NB;i++)draw_target(&B[order[i]],f,t30);
     if (f >= 600 && f < 640 && fp_sprite(15.2f, 3.6f, 0.35f, 0.03f)) puff_demon(0, 0, 2.6f, t30, -1);   /* door six gets to the lens first */
     /* the sign on the front, read while the rot crawls over it */
     if (f < 100) { tk_rect(70, 22, 100, 30, PAL_WHITE); tk_frame(70, 22, 100, 30, PAL_PAINT(PAINT_GRAPE, 0)); tk_text(82, 26, "NOTHING INSIDE!", PAL_PAINT(PAINT_CHERRY, 0), 1); tk_text(80, 38, "(we checked) -Mayor", PAL_PAINT(PAINT_NAVY, 1), 1); }
@@ -183,10 +209,9 @@ void scene_fp_house(int f, int n) {
     if (f >= 135) {
         FpHud h = { 0 };
         h.hearts = f >= 630 ? 2 : 3; h.shells = shells_at(f); h.brutal = 1;
-        h.pet_look = (f / 20) % 3 - 1; h.pet_mood = (lb >= 0 && fire < 30) ? 1 : (f >= 630 && f < 660) || (f >= 360 && f < 390) ? -1 : 0;
+        h.pet_look = sway > .12f ? 1 : sway < -.12f ? -1 : 0; h.pet_mood = (lb >= 0 && fire < 30) ? 1 : (f >= 630 && f < 660) || (f >= 360 && f < 390) ? -1 : 0;
         h.sticker_age = f >= 143 ? f - 143 : -1; h.sticker_torn_age = f >= 160 ? f - 160 : -1;
-        int slam = f < 140 ? (140 - f) * 6 : 0;
-        if (slam) { for (int y = TH - 1; y >= FP_VH; y--) for (int x2 = 0; x2 < TW; x2++) tk_fb[y][x2] = tk_fb[y][x2]; }
+
         fp_hud(&h, f);
     } else tk_rect(0, FP_VH, TW, TH - FP_VH, PAL_BLACK);
     if (f >= 475 && f < 500) tk_text(8, 8, "[knock, knock]", PAL_WHITE, 1);
