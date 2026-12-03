@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 3 sequel bandstand.** Each passage now has four editable drum hits. A household can rehearse the kit alone, then walk up to the bandstand and perform its arrangement. The stage and jukebox play the same saved beat. [Controls and cartridge format](sequel/slice/README.md)
+
 **December 3 sequel fieldwork.** Keeping the survey pegs gives Riley and Jules a reason to come back. Either can sign a tracing of the two toes moving against the cord, then sing what they saw at the bandstand. Household Studio lets a player loop one passage and hear each singer’s actual part. [Fieldwork and rehearsal controls](sequel/slice/README.md)
 
 **December 3 bakery visit.** At Brimstone Bites you can take a teaspoon and

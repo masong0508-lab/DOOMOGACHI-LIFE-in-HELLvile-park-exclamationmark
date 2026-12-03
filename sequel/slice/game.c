@@ -22,6 +22,7 @@
 
 enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH };
 static enum Page page;
+static enum Page studio_return;
 static HoofSlice game;
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
@@ -377,6 +378,18 @@ static int contextual(HoofSlicePlace p)
     return -1;
 }
 
+static int at_bandstand(HoofSlicePlace place)
+{
+    return place == HOOF_PLACE_NONE && hoof_music_place(&game) == HOOF_BANDSTAND;
+}
+
+static int field_verse_ready(void)
+{
+    for (int line = 0; line < HOOF_LINES; ++line)
+        if (game.score.lyric[line] == HOOF_TRACING_PHRASE && game.score.singers[line]) return 1;
+    return 0;
+}
+
 static void field_map(const DoomoImage *body)
 {
     int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
@@ -427,11 +440,13 @@ static void field(int x, int y)
 {
     int action = next_action();
     HoofSlicePlace p = hoof_slice_near(&game);
+    int stage = at_bandstand(p);
+    int sing = game.watch_signature && field_verse_ready();
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
     else hoof_park_view(x, y, body);
     plat_rect(0, 0, 240, 15, INK);
-    plat_text(6, 4, hoof_music_place(&game) == HOOF_BANDSTAND ? "BANDSTAND" : places[p], MINT);
+    plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
     plat_text(169, 4, HOOF_B_KEY " Notebook", PAPER);
     plat_rect(0, 124, 240, 36, INK);
@@ -445,7 +460,8 @@ static void field(int x, int y)
         plat_text(35,129,"Watch from the south peg",PAPER);
         plat_text(208,129,hoof_slice_bearing(&game,HOOF_ACT_WATCH),MINT);
     } else {
-        plat_text(5,129,"Peg tracing in the field notebook.",GOLD);
+        plat_text(5, 129, sing ? "Sing West lifts at the bandstand" :
+                                 "Arrange West lifts in the home studio", GOLD);
     }
     int context = contextual(p);
     if (notice_ticks) {
@@ -459,6 +475,11 @@ static void field(int x, int y)
             plat_text(5, 140, HOOF_A_KEY, MINT);
             plat_text(17, 140, activities[context], PAPER);
         }
+    } else if (stage) {
+        plat_text(5, 140, HOOF_A_KEY " Take the stage", PAPER);
+    } else if (p == HOOF_PLACE_HOME && game.watch_signature) {
+        plat_text(5, 140, sing ? "Bandstand east, halfway to Park Lab." :
+                                HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
     }
@@ -524,6 +545,14 @@ static void load(void)
     hoof_platform_stack("load");
 }
 
+static void open_studio(void)
+{
+    studio_return = page;
+    hoof_studio_open(&game);
+    page = STUDIO;
+    notice_ticks = 0;
+}
+
 void hoof_game_init(void)
 {
     palette_init();
@@ -583,7 +612,7 @@ void hoof_game_tick(uint32_t buttons)
             hoof_studio_stop();
             save();
         } else if (!hoof_studio_input(&game, pressed)) {
-            page = NOTEBOOK;
+            page = studio_return;
             notice_ticks = 0;
         }
     } else if (pressed & BTN_START) {
@@ -602,9 +631,7 @@ void hoof_game_tick(uint32_t buttons)
         notice_ticks = 0;
         if (page == NOTEBOOK) { hoof_platform_log("Hoof: notebook"); log_state(); }
     } else if (page == NOTEBOOK && (pressed & BTN_L)) {
-        hoof_studio_open(&game);
-        page = STUDIO;
-        notice_ticks = 0;
+        open_studio();
     } else if (page == NOTEBOOK && (pressed & BTN_A)) {
         notebook_page = notebook_page == COLLECTION ? CASE_FILE : COLLECTION;
         notice_ticks = 0;
@@ -621,7 +648,10 @@ void hoof_game_tick(uint32_t buttons)
             if (game.watch_signature)
                 hoof_platform_logf("Hoof: peg watch read by %s",resident(game.watch_signature-1u));
             else hoof_platform_log("Hoof: peg watch opened");
-        } else if (pressed & BTN_A) perform(contextual(p), p);
+        } else if (pressed & BTN_A) {
+            if (at_bandstand(p)) open_studio();
+            else perform(contextual(p), p);
+        }
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);

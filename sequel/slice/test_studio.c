@@ -205,12 +205,63 @@ static void tracing_phrase(void)
     assert(game.score.lyric[0] == 0);
 }
 
+static void drum_desk(void)
+{
+    hoof_slice_new(&game);
+    hoof_studio_open(&game);
+    for (unsigned i = 0; i < 4; ++i) tick(BTN_DOWN);
+    tick(BTN_A);
+    expect_label("DRUM KIT");
+    tick(BTN_R); /* Write line II, leaving I at its factory rhythm. */
+    tick(BTN_DOWN); /* Beat 1: kick to rest */
+    assert(!audible());
+    tick(BTN_RIGHT);
+    tick(BTN_UP); /* Beat 2: snare to hi-hat */
+    assert(audible() == 8 && channels[3].hz == 3800);
+    tick(0);
+    tick(0);
+    assert(!audible()); /* A hi-hat is two ticks, even when auditioned. */
+    game.score.backing = 0;
+    tick(BTN_A);
+    for (unsigned t = 0; t <= 60; ++t) {
+        unsigned beat = t / 15 % 4, age = t % 15;
+        if (t) tick(0);
+        const unsigned pitch[] = {0, 3800, 160, 1850};
+        const unsigned length[] = {0, 2, 3, 3};
+        unsigned hit = age < length[beat] ? pitch[beat] : 0;
+        assert(audible() == (hit ? 8u : 0u));
+        assert(channels[3].hz == hit);
+    }
+    tick(BTN_A);
+    assert(!audible());
+    tick(BTN_B); /* Back to the Band row of the home studio. */
+    expect_label("HOUSEHOLD STUDIO");
+    tick(BTN_SELECT); /* A cappella still honors the band's mute. */
+    assert(channels[0].vol && !channels[3].vol);
+    tick(BTN_A);
+    tick(BTN_RIGHT); tick(BTN_RIGHT); /* Bass + kit. */
+    tick(BTN_SELECT); /* Line II begins with a rest on drums. */
+    assert(channels[0].vol && channels[2].vol && !channels[3].vol);
+    for (unsigned i = 0; i < 15; ++i) tick(0);
+    assert(channels[3].hz == 3800);
+    tick(BTN_A);
+    tick(BTN_A); /* Return to the grid. */
+    tick(BTN_L);
+    tick(BTN_A);
+    assert(audible() == 8 && channels[3].hz == 160);
+    hoof_studio_stop(); /* START/save mutes the kit. */
+    assert(!audible());
+    tick(BTN_B);
+    assert(!hoof_studio_input(&game, BTN_B));
+}
+
 int main(void)
 {
+    drum_desk();
     duet_loop();
     rest_and_attendance();
     single_cast_and_public_playback();
     tracing_phrase();
-    puts("Hoof Studio: line loop, isolated harmony, cast, rest, concert, jukebox and tracing song passed");
+    puts("Hoof Studio: drum editor, kit solo, line loop, isolated harmony, concert, jukebox and tracing song passed");
     return 0;
 }

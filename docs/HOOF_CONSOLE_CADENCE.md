@@ -35,6 +35,12 @@ The discs with the south-peg tracing, its choir phrase and the revised terrain r
 
 These measurements cover walking in the opening district. The Dreamcast CDI SHA-256 is `18a5da0c314a66e74822406025a8eec7315ea69de01b7d3903855aa0edef3f63` and the PS2 ISO SHA-256 is `4373e43f5fd364a92186cf0dc328e6a14b340b618e693d4201c3049d3bb53680`. The GBA cartridge follows a separate 30 Hz schedule. [GBA terrain measurements](benchmarks/hoof-field-terrain-batching-2026-12-03.json)
 
+### Drum kit and direct bandstand entrance
+
+The December 3 drum-kit build repeated the controller walks on its shipping discs. Flycast showed distinct terrain on all 1,518 of 1,518 measured refreshes at 59.83 Hz while the household simulation advanced 760 ticks. Play! showed distinct camera images on all 1,220 measured interlaced fields, at 59.60 per wall-clock second. The Dreamcast CDI SHA-256 is `4175bd9b05e58498d1f6cbd1aaad277437f5135ecd4918c69c56e6fee2a4398b` and the PS2 ISO SHA-256 is `e77a0f4249d92653bdc49f9b804e3a8e7226f8d2db7b8f5eb018a661a6ef1538`.
+
+On mGBA the solo drum loop drew 30.0 FPS at 30.0 logic ticks per second over 90 ticks. Frame work averaged 6.5 ms and peaked at 8.6 ms. The controller test also restored the grid from cartridge flash and compared its picture with the saved edit. [Controller route](../sequel/slice/test_gba.py)
+
 ## Reproduce
 
 With KallistiOS and the Flycast libretro core configured, run the Dreamcast target from the repository root.

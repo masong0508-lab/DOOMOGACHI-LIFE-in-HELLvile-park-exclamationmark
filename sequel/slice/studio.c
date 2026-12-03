@@ -16,7 +16,7 @@
 #define GOLD PAL_RAMP(RAMP_CANDY, 6)
 
 enum { ROOT, PHRASE, SINGERS, TEMPO, BACKING, LEAD, ROWS };
-typedef enum { STOPPED, SONG, LINE_LOOP } Transport;
+typedef enum { STOPPED, SONG, LINE_LOOP, KIT_LOOP } Transport;
 #ifdef DOOMO_PLATFORM_DC
 #define LOOP_BUTTON (BTN_Y | BTN_SELECT)
 #define LOOP_KEY "Y"
@@ -36,6 +36,8 @@ static struct {
     Transport transport;
     unsigned solo; /* 0 for the choir, 1 or 2 for a cast slot. */
     int finished;
+    int kit_open;
+    unsigned cursor, audition_tick, audition_hit;
 } desk;
 
 HoofMusicPlace hoof_music_place(const HoofSlice *s)
@@ -53,12 +55,14 @@ void hoof_studio_stop(void)
     desk.transport = STOPPED;
     desk.solo = 0;
     desk.singing = 0;
+    desk.audition_tick = 4;
 }
 
 void hoof_studio_open(const HoofSlice *s)
 {
     desk.place = hoof_music_place(s);
     desk.row = desk.line = desk.beat = desk.tick = desk.finished = 0;
+    desk.kit_open = 0;
     hoof_studio_stop();
     hoof_platform_logf("Hoof: music open %s", titles[desk.place]);
 }
@@ -119,6 +123,12 @@ static void sound(const HoofScore *s)
             }
         }
     }
+    if (desk.transport == KIT_LOOP) {
+        HoofTone drum = hoof_score_drum_tone(hoof_score_drum(s, desk.line, desk.beat), desk.tick);
+        plat_tone(3, drum.hz, drum.vol, drum.wave);
+        ++desk.tick;
+        return;
+    }
     HoofChord chord;
     hoof_score_chord(s, desk.line, desk.beat, desk.tick, desk.available, &chord);
     /* Isolate the part after arranging the chord. Removing the lead before
@@ -157,11 +167,55 @@ static void change(HoofSlice *game, int delta)
     }
 }
 
+static void kit_input(HoofScore *s, uint32_t pressed)
+{
+    if (pressed & BTN_B) {
+        hoof_studio_stop();
+        desk.kit_open = 0;
+        return;
+    }
+    if (pressed & BTN_A) {
+        if (desk.transport == KIT_LOOP) { hoof_studio_stop(); return; }
+        desk.transport = KIT_LOOP;
+        desk.beat = desk.tick = 0;
+        hoof_platform_logf("Hoof: drum loop line=%u", desk.line + 1);
+    } else if (pressed & (BTN_L | BTN_R)) {
+        unsigned step = pressed & BTN_L ? HOOF_LINES - 1 : 1;
+        desk.line = (desk.line + step) % HOOF_LINES;
+        desk.beat = desk.tick = 0;
+        if (desk.transport == STOPPED) hoof_studio_stop();
+    } else if (pressed & (BTN_LEFT | BTN_RIGHT)) {
+        unsigned step = pressed & BTN_LEFT ? HOOF_BEATS - 1 : 1;
+        desk.cursor = (desk.cursor + step) % HOOF_BEATS;
+    } else if (pressed & (BTN_UP | BTN_DOWN)) {
+        unsigned hit = hoof_score_drum(s, desk.line, desk.cursor);
+        hit = (hit + (pressed & BTN_UP ? 1u : 3u)) % 4u;
+        hoof_score_set_drum(s, desk.line, desk.cursor, hit);
+        if (desk.transport == STOPPED) {
+            desk.audition_hit = hit;
+            desk.audition_tick = 0;
+        }
+    }
+    if (desk.transport == KIT_LOOP) {
+        sound(s);
+    } else if (desk.audition_tick <= 3) {
+        HoofTone drum = hoof_score_drum_tone(desk.audition_hit, desk.audition_tick++);
+        plat_tone(3, drum.hz, drum.vol, drum.wave);
+    }
+}
+
 int hoof_studio_input(HoofSlice *s, uint32_t pressed)
 {
+    if (desk.kit_open) { kit_input(&s->score, pressed); return 1; }
     if (pressed & BTN_B) { hoof_studio_stop(); return 0; }
     if (pressed & BTN_A) {
         if (desk.transport != STOPPED) { hoof_studio_stop(); return 1; }
+        if (desk.place == HOOF_STUDIO && desk.row == BACKING) {
+            desk.kit_open = 1;
+            desk.cursor = 0;
+            hoof_platform_log("Hoof: drum kit open");
+            return 1;
+        }
         play(s, SONG);
     } else if (desk.transport == STOPPED && desk.place == HOOF_STUDIO && (pressed & LOOP_BUTTON)) {
         play(s, LINE_LOOP);
@@ -245,9 +299,63 @@ static void lyrics(const HoofScore *s)
     }
 }
 
+static void drum_icon(int x, int y, unsigned hit, uint8_t ink)
+{
+    switch (hit) {
+    case HOOF_DRUM_KICK:
+        plat_rect(x-7,y-7,14,14,ink);
+        plat_rect(x-10,y-4,20,8,ink);
+        plat_rect(x-7,y+7,2,3,ink);
+        plat_rect(x+5,y+7,2,3,ink);
+        break;
+    case HOOF_DRUM_SNARE:
+        plat_rect(x-11,y-4,22,2,ink);
+        plat_rect(x-9,y-1,18,6,ink);
+        plat_rect(x-11,y+6,22,2,ink);
+        break;
+    case HOOF_DRUM_HAT:
+        plat_rect(x-2,y-6,4,3,ink);
+        plat_rect(x-8,y-3,16,2,ink);
+        plat_rect(x-12,y,24,2,ink);
+        plat_rect(x,y+2,1,7,ink);
+        break;
+    default:
+        plat_rect(x-6,y,12,2,ink);
+        break;
+    }
+}
+
+static void kit_draw(const HoofScore *s, const char *notice)
+{
+    static const char *const numbers[] = {"1","2","3","4"};
+    static const char *const hits[] = {"Rest","Kick","Snare","Hi-hat"};
+    int playing = desk.transport == KIT_LOOP;
+    plat_clear(INK);
+    plat_rect(0,0,240,2,MINT);
+    plat_text(7,8,"DRUM KIT",CREAM);
+    plat_text(177,8,tempos[s->tempo],MINT);
+    tabs();
+    for (unsigned beat = 0; beat < HOOF_BEATS; ++beat) {
+        int x = 6 + (int)beat*57, selected = desk.cursor == beat;
+        uint8_t ink = selected ? INK : CREAM;
+        unsigned hit = hoof_score_drum(s,desk.line,beat);
+        plat_rect(x,43,55,59,selected ? CREAM : PLUM);
+        plat_text(x+5,48,numbers[beat],ink);
+        drum_icon(x+27,70,hit,ink);
+        plat_text(x+7,87,hits[hit],ink);
+        if (playing && desk.beat == beat) plat_rect(x,104,55,4,GOLD);
+    }
+    plat_text(7,115,s->backing >= 2 ? "Song backing" : "Kit muted in",MINT);
+    plat_text(91,115,backing[s->backing],CREAM);
+    plat_text(7,136,notice ? notice : "Left/right Beat   Up/down Hit",notice ? GOLD : MINT);
+    plat_text(7,149,playing ? HOOF_A_KEY " Stop   " HOOF_LINE_KEYS " Line   " HOOF_B_KEY " Back" :
+                              HOOF_A_KEY " Loop kit   " HOOF_LINE_KEYS " Line   " HOOF_B_KEY " Back",CREAM);
+}
+
 void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2], const char *notice)
 {
     const HoofScore *s = &game->score;
+    if (desk.kit_open) { kit_draw(s, notice); return; }
     int playing = desk.transport != STOPPED;
     int looping = desk.transport == LINE_LOOP;
     int editing = desk.place == HOOF_STUDIO && !playing;
@@ -291,7 +399,9 @@ void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2
     } else plat_text(7,137,desk.finished ? "Performance complete" :
                    desk.place == HOOF_BANDSTAND ? "Public concert / four passages" :
                    desk.place == HOOF_STUDIO ? "Rehearsal / looping" : "Songbook playback / looping",MINT);
-    if (editing) plat_text(7,149,HOOF_A_KEY " Song    " LOOP_KEY " Loop line    " HOOF_B_KEY " Back",CREAM);
+    if (editing) plat_text(7,149,desk.row == BACKING ?
+                           HOOF_A_KEY " Drum kit   " LOOP_KEY " Loop line   " HOOF_B_KEY " Back" :
+                           HOOF_A_KEY " Song    " LOOP_KEY " Loop line    " HOOF_B_KEY " Back",CREAM);
     else if (looping && voices) plat_text(7,149,"Left/right Voice    " HOOF_A_KEY " Stop    " HOOF_B_KEY " Back",CREAM);
     else plat_text(7,149,playing ? HOOF_A_KEY " Stop     " HOOF_B_KEY " Back" :
                                    HOOF_A_KEY " Play     " HOOF_B_KEY " Back",CREAM);

@@ -221,11 +221,13 @@ def music_study(journey, erased):
     # Walk from home to the concert as the other resident, then to the lab.
     concert = ("press L\nexpect-log Hoof: switch ok\n" +
                timed_walk("RIGHT", 136, "jules-home-stage") +
-               "shot bandstand-field\npress B\npress L\n"
+               "shot bandstand-field\npress A\n"
                "expect-log Hoof: music open PARK BANDSTAND\naudio-reset\npress A\n"
                "wait 1\nshot concert-solo\nwait 60\nshot concert-duet\n"
                "wait 185\nexpect-log Hoof: bandstand performance complete\n"
-               "expect-audio 100 concert\nshot concert-complete\npress B\npress B\n" +
+               "expect-audio 100 concert\nshot concert-complete\npress B\nshot stage-return\n"
+               "press B\nexpect-log Hoof: notebook\npress L\n"
+               "expect-log Hoof: music open PARK BANDSTAND\npress B\nshot stage-notebook\npress B\n" +
                timed_walk("RIGHT", 120, "jules-stage-lab") +
                "press START\nexpect-log Hoof: save ok\n")
     result = journey.run("concert-handoff", path, concert)
@@ -360,7 +362,7 @@ def field_lyrics(journey):
         path.write_bytes((journey.out / source).read_bytes())
         # Step back through line II's words from phrase 1 to phrase 0, then
         # to the last phrase available to this household.
-        body = ("hold DOWN 111\nhold LEFT 223\npress B\npress L\npress R\npress DOWN\n"
+        body = ("hold DOWN 111\nhold LEFT 223\nshot before-arranging\npress B\npress L\npress R\npress DOWN\n"
                 "press LEFT\npress LEFT\nshot words\npress SELECT\n"
                 "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n"
                 "press RIGHT\npress RIGHT\nexpect-log Hoof: line loop 2 / Jules\n"
@@ -372,14 +374,32 @@ def field_lyrics(journey):
         require(saved[offset+473] == (8 if signed else 7),
                 "only a household with a signed tracing can select the field verse")
         if signed:
+            singers = "press B\npress L\npress R\npress DOWN\npress DOWN\n"
+            back_to_field = "press B\npress B\n"
             journey.run("signed-verse-restart", path,
                         "press B\npress L\npress R\npress DOWN\nshot words\npress SELECT\n"
-                        "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n")
+                        "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n"
+                        + back_to_field + "shot home-field\n"
+                        # A rest on the new phrase cannot send the household out to sing it.
+                        + singers + "press RIGHT\n" + back_to_field + "shot rest-field\n"
+                        + singers + "press LEFT\n" + back_to_field +
+                        "hold RIGHT 135\nshot bandstand-field\n"
+                        "press A\nexpect-log Hoof: music open PARK BANDSTAND\naudio-reset\npress A\n"
+                        "wait 61\nshot field-verse-concert\nwait 185\n"
+                        "expect-log Hoof: bandstand performance complete\nexpect-audio 100 field-verse\n"
+                        "press B\nshot stage-return\npress B\nexpect-log Hoof: notebook\n")
             for shot in ("words.png", "chorus.png"):
                 require((journey.out / "signed-field-verse" / shot).read_bytes() ==
                         (journey.out / "signed-verse-restart" / shot).read_bytes(),
                         "the filed lyric must reach the score and play after a cold boot")
             require(path.read_bytes() == saved, "performing the saved field verse must be read-only")
+            def objective(run, shot):
+                return read_rgb(journey.out / run / (shot + ".png"))[3][129:137]
+            empty = objective("signed-field-verse", "before-arranging")
+            ready = objective("signed-verse-restart", "home-field")
+            rest = objective("signed-verse-restart", "rest-field")
+            require(empty == rest and ready != empty,
+                    "the field must direct residents to the stage only with a singable field verse")
 
 
 def district_walks(journey, erased):
@@ -536,9 +556,42 @@ def legacy_study(journey, erased):
     state = journey.run("legacy-restart", path, "press B\npress A\nshot deposited-collection\n")
     expect(state[0], generation=4, flags=31, collector=0)
     foreign = bytearray(upgraded)
-    foreign[at+463] = ord("3")
+    foreign[at+463] = ord("4")
     struct.pack_into("<I", foreign, at+508, zlib.crc32(foreign[at:at+508]))
     journey.protected("future-extension-protected", foreign, -3)
+
+
+def drum_study(journey, erased):
+    path = journey.out / "drum-desk.sav"
+    path.write_bytes(erased)
+    open_grid = ("press B\npress L\n" + "press DOWN\n" * 4 +
+                 "press A\nexpect-log Hoof: drum kit open\n")
+    edit = ("press DOWN\npress RIGHT\npress UP\nshot edited-kit\n"
+            "audio-reset\npress A\nexpect-log Hoof: drum loop line=1\n"
+            "fps start\nwait 90\nexpect-fps 29 kit-loop\nexpect-logic 29 kit-loop\n"
+            "expect-audio 100 kit-solo\npress START\nexpect-log Hoof: save ok\n")
+    states = journey.run("drum-edit", path, open_grid + edit, 0)
+    expect(states[-1], generation=1)
+    image = path.read_bytes()
+    physical_records(image)
+    require(image[460:464] == b"HFX3" and image[484:488] == bytes([0x9c,0x99,0x99,0x99]),
+            "rest and hi-hat on beats one and two must reach the cartridge")
+
+    restore = ("press RIGHT\nshot restored-kit\npress LEFT\npress UP\npress RIGHT\npress DOWN\n"
+               "press START\nexpect-log Hoof: save ok\n")
+    states = journey.run("drum-restart", path, open_grid + restore)
+    expect(states[0], generation=1)
+    expect(states[-1], generation=2)
+    require(read_rgb(journey.out / "drum-edit" / "edited-kit.png") ==
+            read_rgb(journey.out / "drum-restart" / "restored-kit.png"),
+            "the restored instruments must match the saved grid on screen")
+    # The old custom bank stays intact when a restored kit writes HFX1.
+    restored = path.read_bytes()
+    physical_records(restored)
+    offset = BANKS[1][0]
+    require(image[:512] == restored[:512] and restored[offset+460:offset+464] == b"HFX1"
+            and restored[offset+484:offset+488] == bytes(4),
+            "restoring the factory beat should leave the custom bank recoverable")
 
 
 def main():
@@ -667,6 +720,7 @@ def main():
 
     legacy_study(journey, erased)
     music_study(journey, erased)
+    drum_study(journey, erased)
     practice_line(journey, erased)
     peg_watch(journey, founder_path.read_bytes(), completed_image)
     field_lyrics(journey)
