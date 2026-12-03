@@ -40,7 +40,10 @@ static void linked_hug(float t,Pose *p,void *ctx) {
     p->head_dx=-side*(0.45f+1.6f*hold); p->head_tilt=-side*0.065f*hold;
     p->head_dy=-0.2f*hold; p->sq=1-sq;p->ears=1-0.10f*hold;
     p->eyes=hold>0.83f?EY_CLOSED:hold>0.25f?EY_HAPPY:EY_DOT;
-    p->look_x=side*0.9f;p->look_y=0.1f;p->mshape=MO_SMILE;p->smile=0.28f*hold;p->blush=0.55f*hold;
+    float acknowledge=c->held?1:k_ease(tt-c->delay,0,5), release=c->held?0:k_ease(tt,23,29);
+    act_focus(p,side*(0.42f+0.40f*acknowledge-0.22f*hold-0.18f*release),side*(0.85f-0.45f*hold),0.08f+0.25f*hold,1);
+    p->head_tilt+=side*0.045f*acknowledge*(1-hold);
+    p->mshape=MO_SMILE;p->smile=0.28f*hold;p->blush=0.55f*hold;
     int inside=side>0?1:0,outside=1-inside;
     p->hug_front=inside+1;
     p->armL=p->armR=0.34f; p->elbL=p->elbR=0.05f;
@@ -67,7 +70,8 @@ static void hugger(float t,Pose *p,void *ctx) {
     pose_rest(p,c[0],c[1]);act_walk_to(p,tt,0,8,c[0]-side*2,c[0]+side*2,1);
     p->turn=side*0.62f;p->lean=side*0.055f*hold;p->sq=1-0.06f*sq;
     p->head_tilt=-side*0.06f*hold;p->head_dx=-side*0.8f*hold;
-    p->look_x=side*0.9f;p->eyes=hold>0.7f?EY_CLOSED:EY_DOT;p->mshape=MO_SMILE;p->blush=0.5f*hold;
+    act_focus(p,side*(0.46f+0.36f*k_ease(tt,1,7)-0.16f*hold),side*(0.90f-0.36f*hold),0.18f*hold,1);
+    p->eyes=hold>0.7f?EY_CLOSED:EY_DOT;p->mshape=MO_SMILE;p->blush=0.5f*hold;
     int inside=side>0?1:0,outside=1-inside;
     p->armL=0.46f+0.55f*hold;p->armR=0.50f+0.75f*hold;p->elbL=-0.45f*hold;p->elbR=-0.65f*hold;
     p->pawL=p->pawR=PW_PALM;p->hug_front=inside+1;
@@ -111,7 +115,9 @@ static void h4_pip(float t,Pose *p,void *ctx) {
     float hug=k_ease(tt,17,24),sq=k_pulse(tt,22,7);
     pose_rest(p,-12,12);p->plant=1;p->turn=0.28f+0.43f*look-0.50f*hug;
     p->lean=0.025f*look-0.04f*hug;p->head_tilt=-0.11f*look+0.19f*hug;
-    p->head_dy=-0.65f*look+0.6f*hug;p->look_x=0.88f*(1-hug);p->look_y=-0.15f-0.75f*look+1.32f*hug;
+    p->head_dy=-0.65f*look+0.6f*hug;
+    float glance=k_ease(tt,2,6), up=k_ease(tt,6,11), toy=k_ease(tt,16,21);
+    act_focus(p,0.37f+0.48f*glance-0.70f*toy,0.70f+0.20f*up-0.85f*toy,0.22f-1.02f*up+1.58f*toy,1);
     p->blink=k_pulse(tt,8,3);p->browL=0.20f*ask;p->browR=0.38f*ask;
     p->eyes=hug>0.76f?EY_HAPPY:EY_DOT;p->mshape=ask>0.45f?MO_O:MO_SMILE;p->mouth=0.10f*ask;
     p->ears=1-0.14f*ask-0.08f*sq;p->sq=1-0.045f*sq;p->blush=0.32f+0.26f*hug;
@@ -309,7 +315,7 @@ static void h11_nana(float t,Pose *p,void *ctx) {
     (void)ctx; float look=k_ease(t,1,6), recoil=k_ease(t,7,12), settle=k_ease(t,17,26);
     pose_rest(p,14,21);p->plant=1;p->turn=-0.52f;p->lean=0.02f+0.17f*recoil-0.035f*settle;
     p->head_dx=1.25f*recoil;p->head_tilt=0.08f*recoil;
-    p->look_x=-0.85f+0.25f*settle;p->look_y=0.25f*look;
+    act_focus(p,-0.66f-0.14f*look+0.32f*recoil-0.10f*settle,-0.85f+0.25f*settle,0.25f*look,1);
     p->eyes=EY_DOT;p->lid=0.18f*recoil;p->browL=0.48f*recoil;p->browR=-0.15f*recoil;
     p->mshape=MO_FLAT;p->smile=-0.12f*recoil;p->mouth=0;
     p->armL=0.48f+0.95f*recoil;p->elbL=0.15f-0.55f*recoil;p->pawL=recoil>0.25f?PW_PALM:PW_MITT;
@@ -342,7 +348,7 @@ typedef struct Cradle { float x,y,s; int silent; } Cradle;
 static void cradle_pose(float t,Pose *p,void *ctx) {
     Cradle *c=ctx;float q=k_ease(t,3,11),squeeze=k_pulse(t,12,10),release=k_ease(t,23,29);
     pose_rest(p,c->x,c->y);p->plant=1;p->turn=0.05f+0.14f*q;p->lean=-0.035f*q;p->sq=1-0.05f*squeeze;
-    p->look_y=0.55f*q;p->eyes=q>0.85f&&release<0.4f?EY_HAPPY:EY_DOT;p->mshape=MO_SMILE;p->head_dy=0.45f*q;
+    act_focus(p,0.24f-0.15f*q,0.10f*(1-q),0.70f*q,1);p->eyes=q>0.85f&&release<0.4f?EY_HAPPY:EY_DOT;p->mshape=MO_SMILE;p->head_dy=0.45f*q;
     p->armL=0.85f;p->elbL=-1.1f;p->armR=0.94f;p->elbR=-1.2f;p->pawL=PW_HOLD;p->pawR=PW_PALM;p->hug_front=2;
     float y=c->y-(9.0f+2.1f*q-0.9f*release)*c->s;
     rig_contact(p,0,c->x-3.2f*c->s,y,1,1);rig_contact(p,1,c->x+3.2f*c->s,y-0.5f*c->s,1,-1);
@@ -378,7 +384,8 @@ static void s_hugpair(float t,float len) {
 }
 static void h2_reach(float t,Pose *p,void *ctx) {
     float *c=ctx,side=c[2],r=k_ease(t,2,12);pose_rest(p,c[0],c[1]);p->plant=1;
-    p->turn=side*0.55f;p->lean=side*0.12f*r;p->eyes=EY_DOT;p->look_x=side;
+    p->turn=side*0.55f;p->lean=side*0.12f*r;p->eyes=EY_DOT;
+    act_focus(p,side*(0.52f+0.30f*r),side*0.90f,0.20f*r,1);
     p->mshape=MO_SMILE;int h=side>0?1:0;
     if(h){p->armR=0.6f+1.0f*r;p->pawR=PW_PALM;}else{p->armL=0.6f+1.0f*r;p->pawL=PW_PALM;}
     rig_contact(p,h,c[0]+side*10,c[1]-15,r,(int)side);

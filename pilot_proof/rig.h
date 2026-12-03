@@ -90,6 +90,7 @@ typedef struct Pose {
     int contact_bend[2];
     int hug_front;         /* 0 normal, 1 left or 2 right foreground arm */
     int flops_cup;         /* Pip's right arm draws over the toy, never behind it */
+    float head_yaw, face_weight; /* opt-in absolute head yaw and 3/4 projection (0 = legacy) */
 } Pose;
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };
@@ -204,6 +205,9 @@ void act_bob(Pose *p, float beat, float amt);            /* on-the-beat bounce, 
 void act_cheer(Pose *p, float u);                        /* arms up, 0..1                      */
 void act_hug(Pose *p, float u, int side);                /* arms wrap toward side (+1 right)   */
 void rig_contact(Pose *p, int hand, float x, float y, float weight, int bend);
+/* Authored attention: eyes and head can lead or disagree with the torso.
+ * Yaw -1..1, gaze offsets -1..1; zero weight preserves the old drawing. */
+void act_focus(Pose *p, float yaw, float gx, float gy, float weight);
 /* ---- mechanics: more body actions ---- */
 void act_hop(Pose *p, float t, float t0, float air, float h);   /* a light hop: 3-frame dip, tucked feet, soft landing */
 void act_land_heavy(Pose *p, float t, float t0, float amt);     /* a heavy landing at t0: deep squash, arms thrown out, a slow rise */

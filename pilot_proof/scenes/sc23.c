@@ -82,13 +82,19 @@ static void pip_pose(float frame,Pose *p,void *ctx) {
     float ask=beat(ta,P3-0.27f,P3+0.25f,P3+1.10f,P3+1.42f);
     float listen=beat(ta,16.45f,17.15f,20.4f,21.15f);
     float letdown=beat(ta,M2,M2+0.45f,22.7f,23.2f),memory=beat(ta,P4,P4+0.65f,FLOP-0.35f,FLOP+0.6f);
-    pose_rest(p,c->x,c->y);p->plant=1;p->turn=0.42f-0.96f*listen-0.18f*memory;
+    float eye_m=beat(ta,16.30f,16.68f,20.3f,20.75f), head_m=beat(ta,16.43f,16.98f,20.6f,21.15f);
+    float body_m=beat(ta,16.65f,17.4f,20.95f,21.75f);
+    pose_rest(p,c->x,c->y);p->plant=1;p->turn=0.42f-0.70f*body_m-0.18f*memory;
     act_idle(p,frame,21,0.22f);p->lean=0.035f*ask-0.055f*letdown;p->head_tilt=-0.09f*ask+0.08f*letdown-0.12f*memory;
     p->head_dy=-0.55f*ask+0.65f*letdown+0.65f*memory;p->look_x=0.82f-1.65f*listen-0.45f*memory;
-    p->look_y=-0.15f-0.65f*(tie+ask+listen)+0.7f*letdown+0.45f*memory;
+    float toylook=beat(ta,P6-0.1f,P6+0.18f,P6+0.72f,P6+1.02f)+0.70f*memory;
+    act_focus(p,0.62f-1.42f*head_m-0.24f*toylook,0.80f-1.72f*eye_m-0.70f*toylook,
+              -0.12f-0.63f*fmaxf(tie,fmaxf(ask,head_m))+0.70f*letdown+0.55f*toylook,1);
     p->browL=0.35f*ask+0.23f*listen-0.15f*letdown;p->browR=0.13f*ask+0.28f*listen;
     p->eyes=EY_DOT;p->lid=0.12f*memory+0.12f*letdown;p->blink=beat(ta,M2+0.14f,M2+0.19f,M2+0.22f,M2+0.30f);
     p->ears=1-0.22f*letdown-0.2f*memory;p->sq=1-0.025f*letdown;p->blush=0.25f;
+    p->hips+=0.45f*ask-0.60f*letdown; p->twist-=0.24f*ask;
+    p->blink=fmaxf(p->blink,k_blinks(frame,21));
     p->armL=0.94f;p->elbL=-1.12f;p->pawL=PW_HOLD;p->flops_cup=1;
     float cuddling=seg(ta,FLOP-0.2f,FLOP+0.55f)+0.3f*memory;
     rig_contact(p,0,c->x-1.8f,c->y-8.7f-1.5f*flops-0.9f*cuddling,1,1);
@@ -106,7 +112,9 @@ static void sunny_pose(float frame,Pose *p,void *ctx){
     Listener *c=ctx;float t=frame/30.0f,listen=beat(t,16.4f,17.1f,20.4f,21.2f),nod=beat(t,26.2f,26.6f,26.9f,27.4f);
     float care=beat(t,P4+0.3f,P4+0.8f,27.3f,28.0f);
     pose_rest(p,c->x,c->y);p->plant=1;p->turn=-0.46f-0.24f*listen;act_idle(p,frame,22,0.26f);
-    p->look_x=-0.88f;p->look_y=0.38f-0.82f*listen;p->head_tilt=-0.06f*care;p->head_dy=1.1f*nod;
+    float glance=beat(t,16.32f,16.68f,20.36f,20.9f), head=beat(t,16.5f,17.05f,20.60f,21.35f);
+    act_focus(p,-0.66f-0.21f*head,-0.82f,0.38f-0.82f*glance,1);
+    p->head_tilt=-0.06f*care;p->head_dy=1.1f*nod;
     p->eyes=nod>0.62f?EY_HAPPY:EY_DOT;p->mshape=MO_SMILE;p->mouth=0;p->smile=0.35f*care;p->lean=-0.04f*care;
     p->armL=0.40f+0.55f*care;p->elbL=-0.44f*care;p->pawL=PW_PALM;
     rig_contact(p,0,c->x-5.7f,c->y-11.5f,0.70f*care,1);

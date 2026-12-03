@@ -87,6 +87,10 @@ float k_blinks(float t, float seed) {
 void pose_rest(Pose *p, float x, float y) {
     *p = (Pose){ .x = x, .y = y, .sq = 1, .ears = 1, .armL = 0.35f, .armR = 0.35f };
 }
+void act_focus(Pose *p, float yaw, float gx, float gy, float weight) {
+    p->head_yaw=clampf(yaw,-1,1); p->face_weight=c01(weight);
+    p->look_x=clampf(gx,-1,1); p->look_y=clampf(gy,-1,1);
+}
 void act_jump(Pose *p, float t, float t0, float air, float h) {
     if (t < t0 - 7 || t > t0 + air + 16) return;
     if (t < t0) {                                   /* the squat before it */
@@ -640,7 +644,10 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     }
     /* [mechanics] start: the head may be ahead of the body in a turn (rig_play fills d->hturn);
      * weight on one foot pushes the hips over it: the whole body moves, the feet are put back below */
-    float hturn = clampf(turn + d->hturn, -1, 1), htdir = hturn >= 0 ? 1.0f : -1.0f, hat_ = fabsf(hturn);
+    float facew = mascot ? 0 : c01(p->face_weight);
+    float hturn = mixf(clampf(turn + d->hturn, -1, 1),clampf(p->head_yaw,-1,1),facew);
+    float htdir = hturn >= 0 ? 1.0f : -1.0f, hat_ = fabsf(hturn);
+    float project = facew*hat_, face_s = 1-0.25f*project;
     float hips = p->hips * (1 - 0.5f * at);
     x += hips * s;
     /* [mechanics] end */
@@ -856,7 +863,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             float droop = (1 - clampf(p->ears, -0.3f, 1.2f)) * 1.15f, sway = mascot ? 0 : 0.04f * sinf(t * 0.11f + q);
             float a0 = -PI / 2 + q * (0.17f + droop * 0.55f + clampf(el, -0.5f, 0.9f) * 0.35f) + ha + ed * 0.55f + sway;
             float a1 = a0 + q * droop * 0.9f + ed * 0.75f + q * clampf(el, -0.5f, 0.9f) * 0.3f;
-            float bx0 = HX(q * 3.3f, -5.8f), by0 = HY(q * 3.3f, -5.8f);
+            float earx = q * 3.3f * face_s + hturn*0.55f*facew;
+            float bx0 = HX(earx, -5.8f), by0 = HY(earx, -5.8f);
             float L = mascot ? 5.0f : 6.6f;
             float mx = bx0 + cosf(a0) * L * hs, my = by0 + sinf(a0) * L * hs;
             float ex = mx + cosf(a1) * L * hs, ey = my + sinf(a1) * L * hs;
@@ -956,8 +964,9 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             for (int q = 0; q < 4; q++) wd_line(HX(-7.9f + q * 1.1f, -2.9f), HY(-7.9f + q * 1.1f, -2.9f), HX(-7.9f + q * 1.1f, -2.1f), HY(-7.9f + q * 1.1f, -2.1f), 0.01f, wd_dk(ac));
             for (int q = 0; q < 3; q++) wd_line(HX(-4.5f, -5.9f + q * 1.1f), HY(-4.5f, -5.9f + q * 1.1f), HX(-3.7f, -5.9f + q * 1.1f), HY(-3.7f, -5.9f + q * 1.1f), 0.01f, wd_dk(ac)); } }
     /* face */
-    float fxo = hturn * 1.9f;                                             /* [mechanics] the face goes with the head's turn */
+    float fxo = hturn * (1.9f+1.25f*facew);                                             /* [mechanics] the face goes with the head's turn */
     float eyy = kind == SK_FROG ? -7.4f : -0.6f, esp = kind == SK_FROG ? 4.6f : kind == SK_SHEEP ? 3.0f : 3.8f;
+    esp *= face_s;
     float ebig = kind == SK_BUNNY ? 1.35f : kind == SK_FROG ? 1.15f : kind == SK_SHEEP ? 0.75f : 1.0f;
     int eyes = mascot ? EY_DOT : p->eyes;
     /* [fix] canon: only Kevin's third eye blinks. With RX_EYE3 a blink (a shot's, act_idle's or the head-turn one)
@@ -997,8 +1006,11 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
                         for (int q = -1; q <= 1; q += 2) wd_line(HX(q * esp + fxo * 0.8f - 1.5f, eyy - 0.5f), HY(q * esp + fxo * 0.8f - 1.5f, eyy - 0.5f), HX(q * esp + fxo * 0.8f - 0.5f, eyy - 1.5f), HY(q * esp + fxo * 0.8f - 0.5f, eyy - 1.5f), 0.35f * hs, PAL_WHITE); }
     }
     for (int q = -1; q <= 1; q += 2) {
-        float near = (q * htdir > 0) ? 1.0f : 1.0f - 0.22f * hat_;
+        /* The eye toward the turned-away edge is the foreshortened one.
+         * Blend continuously through frontal views; don't swap the whole face. */
+        float near = (q * htdir > 0) ? 1.0f-0.44f*project : 1.0f-0.22f*hat_*(1-facew);
         float ex = q * esp + fxo * (kind == SK_FROG ? 0.3f : 0.8f) + (mascot ? 0 : p->look_x * 0.5f), ey = eyy + (mascot ? 0 : p->look_y * 0.4f);
+        /* Same gaze for both eyes; far eye height stays natural. */
         float X = HX(ex, ey), Y = HY(ex, ey), r = hs * ebig;
         float bv = clampf(p->brow + (q < 0 ? p->browL : p->browR), -1.5f, 1.5f);
         int button = (XF & RX_BUTTON) && q < 0;
@@ -1075,7 +1087,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float MX = HX(fxo, my), MY = HY(fxo, my);
     rig_mouth_x = MX; rig_mouth_y = MY;
     uint8_t mc = PAL_PAINT(PAINT_CHERRY, 0);
-    float mw = kind == SK_FROG ? 1.9f : 1.0f;
+    float mw = (kind == SK_FROG ? 1.9f : 1.0f)*(1-0.14f*project);
     /* [fix] MO_OPEN barely open (below 0.15) stays the small open oval of the far drawing at every size */
     if ((lod >= 1 || ms >= MO_POUT || sm != 0) && !(ms == MO_OPEN && mo < 0.15f && sm == 0)) {
         /* [appeal] the mouth as a shape: an inside, teeth, a tongue, corners that pull */
@@ -1173,6 +1185,9 @@ static int fast_pose(const Skin *k, const Pose *a, const Pose *b) {        /* a 
     if (fabsf(a->armL - b->armL) > 0.30f || fabsf(a->armR - b->armR) > 0.30f) return 1;
     if (fabsf(a->elbL - b->elbL) > 0.40f || fabsf(a->elbR - b->elbR) > 0.40f) return 1;
     if (fabsf(a->sq - b->sq) > 0.055f || fabsf(a->lean - b->lean) > 0.07f || fabsf(a->turn - b->turn) > 0.22f) return 1;
+    if (a->face_weight>0 || b->face_weight>0) {
+        if (fabsf(a->head_yaw-b->head_yaw)>0.10f || fabsf(a->look_x-b->look_x)>0.23f || fabsf(a->look_y-b->look_y)>0.23f) return 1;
+    }
     if (fabsf(a->head_tilt - b->head_tilt) > 0.09f || fabsf(a->head_dy - b->head_dy) > 1.2f || fabsf(a->head_dx - b->head_dx) > 1.2f) return 1;
     if (fabsf(a->legL - b->legL) > 1.6f || fabsf(a->legR - b->legR) > 1.6f || fabsf(a->footL - b->footL) > 1.2f || fabsf(a->footR - b->footR) > 1.2f) return 1;
     if (fabsf(a->kneel - b->kneel) > 0.25f || fabsf(a->ears - b->ears) > 0.3f) return 1;
@@ -1286,7 +1301,7 @@ static void play(const Skin *k, PoseFn fn, void *ctx, float t0, Pose *out, float
     }
     if (g > 0) {
         d.hturn = clampf(lead1 - p.turn, -1.2f, 1.2f) * fminf(g, 1);
-        if (fabsf(lead1 - lead0) > 0.25f && (p.eyes == EY_DOT || p.eyes == EY_WIDE || p.eyes == EY_STAR || p.eyes == EY_ANGRY)) p.blink = 1;   /* a blink while the head whips round */
+        if (p.face_weight<=0 && fabsf(lead1 - lead0) > 0.25f && (p.eyes == EY_DOT || p.eyes == EY_WIDE || p.eyes == EY_STAR || p.eyes == EY_ANGRY)) p.blink = 1;   /* a blink while the head whips round */
         float lo = fminf(p.footL, p.footR);                    /* one foot up: the hips go over the other one */
         if (p.hips == 0 && lo < 0.4f) { float w = clampf(p.footL - p.footR, -2, 2) * 0.45f * (1 - lo / 0.4f) * fminf(g, 1); p.hips += w; p.twist -= 0.35f * w; }
     }

@@ -589,9 +589,12 @@ static void p6_listen(float t, Pose *p, void *ctx) {
 static void p6_sunny(float t, Pose *p, void *ctx) {
     p6_listen(t, p, ctx);
     p->ears -= 0.45f * k_pulse(t, 32, 4);                                      /* 1192: her ears flick back. Behind us? */
-    float wh = k_snap(t, 38, 3, 0.1f);                                         /* 1196-1199: the head whips round (it leads the body by 3) */
+    float wh = k_ease(t, 36, 39);                                         /* torso finishes before the cut */
     p->turn = lerp(0.9f, -0.9f, wh);
-    if (t >= 35) { p->look_x = -1; p->eyes = EY_SHOCK; p->lid = 0; }            /* the eyes first; one blink, mid-whip (not the rig's three) */
+    float glance=k_ease(t,31,34), head=k_ease(t,33,38);
+    act_focus(p,lerp(0.90f,-0.90f,head),lerp(0.85f,-1,glance),0.05f,1);
+    p->head_tilt=lerp(p->head_tilt,-0.08f,head);
+    if (t >= 35) { p->eyes = EY_SHOCK; p->lid = 0; }            /* the eyes first; one blink, mid-whip (not the rig's three) */
     p->blink = t >= 37 && t < 38 ? 1 : t >= 30 ? 0 : p->blink;
     p->mshape = MO_FLAT; p->mouth = 0;                                         /* Sunny never sings */
 }

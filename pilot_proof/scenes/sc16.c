@@ -7,6 +7,7 @@
 #include "wd.h"
 #include "sets.h"
 #include "cast.h"
+#include "rig.h"
 #include "show.h"
 #include <math.h>
 
@@ -24,7 +25,14 @@ static float lerp(float a, float b, float u) { return a + (b - a) * u; }
 static void gate(float t) {
     static const uint8_t c[] = { PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };
     tk_vgrad(0, 0, TW, TH, c, 2);
-    wd_rect(-300, 40, 600, 100, PAL_RAMP(RAMP_PEACH, 6), 0);
+    /* A stageable fair entrance: distant tree line and paving converge
+     * under the gate; the foreground remains clear for the walk. */
+    for(int i=-4;i<=4;i++){float x=i*31.0f;wd_blob_ol(x,20,24,20,0,PAL_RAMP(RAMP_GRASS,3),PAL_RAMP(RAMP_GRASS,2),WB_SHADE);
+        wd_blob(x-5,12,16,16,0,PAL_RAMP(RAMP_GRASS,4),WB_SHADE);}
+    wd_rect(-300,40,600,100,PAL_RAMP(RAMP_PEACH,6),0);
+    wd_quad(-48,39,48,39,115,93,-115,93,PAL_RAMP(RAMP_PEACH,5),0);
+    for(int j=0;j<5;j++)wd_line(-130,40+j*j*2.1f,130,40+j*j*2.1f,0.35f,PAL_RAMP(RAMP_PEACH,3));
+    for(int j=-4;j<=4;j++)wd_line(j*12.0f,39,j*27.0f,95,0.3f,PAL_RAMP(RAMP_PEACH,3));
     for (int k = -1; k <= 1; k += 2) { wd_rect(k * 70 - 5, -60, 10, 100, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 1)); for (int i = 0; i < 10; i++) wd_rect(k * 70 - 5, -60 + i * 10, 10, 4, PAL_PAINT(PAINT_ROSE, 2), 0); }
     wd_rect(-66, -66, 132, 18, PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_PAINT(PAINT_MAGENTA, 1));
     wd_text(-31, -62, "GIGGLE", 1.7f, PAL_WHITE, PAL_PAINT(PAINT_MAGENTA, 1));
@@ -35,13 +43,29 @@ static void gate(float t) {
     wd_blob(-5, -57, 0.9f, 0.9f, 0, INK, 0); wd_blob(1, -57, 0.9f, 0.9f, 0, INK, 0);
     (void)t;
 }
-static void sunny_at(float ta, float x, float look) {
-    Sunny u; sunny_default(&u, x, 48, 0.9f, ta * 30); u.look_x = look; u.squash = 1 + 0.03f * fabsf(sinf(ta * 8)) * (ta < 3.6f); sunny_draw(&u);
+/* Sunny is the quiet observer, not a front-facing sliding game icon.
+ * Reuse the title rig. The suitcase is fixed to the right-hand anchor. */
+static void gate_pose(float f,Pose *p,void *ctx) {
+    (void)ctx;pose_rest(p,-100,48);p->turn=0.62f;
+    act_walk_to(p,f,0,108,-100,-8,8);
+    float notice=k_ease(f,65,76),head=k_ease(f,70,88),settle=k_ease(f,96,112);
+    act_focus(p,0.78f-0.34f*head,0.72f-0.32f*notice,-0.15f-0.76f*notice,1);
+    p->head_tilt=-0.07f*head;p->head_dy=-0.4f*notice;p->brow=0.22f*notice;
+    p->eyes=EY_DOT;p->mshape=MO_SMILE;p->mouth=0;p->ears=1+0.10f*notice;
+    p->blink=k_blinks(f,81);p->lean+=0.035f*(1-settle);
+    p->armR=0.43f;p->elbR=-0.14f;p->pawR=PW_HOLD;
+}
+static void carry_case(float scale) {
+    float x=rig_hand_x[1],y=rig_hand_y[1];
+    wd_rect(x-4.8f*scale,y+1.0f*scale,9.6f*scale,7.0f*scale,PAL_PAINT(PAINT_CARAMEL,1),INK);
+    wd_line(x-4.7f*scale,y+3.2f*scale,x+4.7f*scale,y+3.2f*scale,0.35f*scale,PAL_PAINT(PAINT_CARAMEL,0));
+    wd_blob(x+2.1f*scale,y+5.5f*scale,1.25f*scale,1.2f*scale,0,PAL_PAINT(PAINT_ROSE,2),0);
+    wd_line(x-2*scale,y,x+2*scale,y,0.55f*scale,PAL_PAINT(PAINT_CHOCOLATE,1));
+    rig_grip(1,0,0.8f*scale);
 }
 void scene_a_gate(int f, int n) {
-    float ta = f / 30.0f;
-    wd_cam(0, -20, 1.5f); gate(ta);
-    sunny_at(ta, lerp(-100, -8, seg(ta, 0, 3.6f)), 1);
+    float ta=f/30.0f;wd_cam(-3,-8,1.17f);gate(ta);
+    Skin u=sk_sunny();rig_shadow=PAL_RAMP(RAMP_PEACH,4);rig_play(&u,gate_pose,NULL,(float)f,NULL);carry_case(u.s);
     (void)n;
 }
 void scene_a_gate_audio(double t0, double dur) {
@@ -52,32 +76,60 @@ void scene_a_gate_audio(double t0, double dur) {
 static void fountain_shot(float ta, int giggling, float g0) {
     static const uint8_t c[] = { PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };
     tk_vgrad(0, 0, TW, TH, c, 2);
-    wd_cam(FOUNT_X + 10, FOUNT_Y - 26, 2.4f);
+    wd_cam(FOUNT_X + 12, FOUNT_Y - 10, 2.15f);
     wd_rect(-300, FOUNT_Y - 30, 600, 200, PAL_RAMP(RAMP_PEACH, 6), 0);
     for (int k = 0; k < 6; k++) wd_line(-300, FOUNT_Y - 26 + k * 10.0f, 300, FOUNT_Y - 26 + k * 10.0f, 0.4f, PAL_RAMP(RAMP_PEACH, 5));
     for (int k = 0; k < 5; k++) wd_blob(FOUNT_X - 80 + k * 40, FOUNT_Y - 40, 20, 14, 0, PAL_RAMP(RAMP_GRASS, 4), WB_SHADE);
     set_fountain(ta * 30, giggling, g0 * 30);
 }
-void scene_b_page(int f, int n) {
-    float ta = 4.0f + f / 30.0f;
-    if (ta < T_READ) {
-        fountain_shot(ta, ta >= T_LATE && ta < T_LATE + 1.0f, T_LATE);
-        Sunny u; sunny_default(&u, FOUNT_X + 36, FOUNT_Y + 14, 1.0f, ta * 30); u.look_x = -1; u.flip = -1;
-        u.no_page = 1; u.page = ta >= T_FISH ? 0.5f : 0; u.suitcase = 1;
-        sunny_draw(&u);
-        if (ta >= T_LATE && ta < T_LATE + 1.0f) tk_text_outline((int)wd_sx(FOUNT_X - 20), (int)wd_sy(FOUNT_Y - 50), "hee hee", PAL_WHITE, PAL_PAINT(PAINT_SKY, 0), 1);
-        if (ta >= T_FISH - 0.5f) wd_rect(lerp(FOUNT_X + 4, sunny_hand_x - 4, seg(ta, T_FISH, T_FISH + 0.4f)), lerp(FOUNT_Y - 4, sunny_hand_y - 8, seg(ta, T_FISH, T_FISH + 0.4f)), 9, 11, PAL_WHITE, PAL_PAINT(PAINT_SKY, 0));
+/* A readable action: notice the water -> turn head -> lean and reach ->
+ * retrieve the page -> read -> hear the second laugh -> step back. The
+ * same pose clock and prop anchors continue across the insert cut. */
+static void fountain_pose(float f,Pose *p,void *ctx) {
+    (void)ctx;float t=f/30.0f;
+    float notice=seg(t,4.30f,4.55f),head=seg(t,4.42f,4.9f),approach=seg(t,4.55f,5.26f);
+    float reach=seg(t,5.08f,T_FISH),lift=seg(t,T_FISH,T_FISH+0.54f),read=seg(t,6.22f,6.8f);
+    float hear=seg(t,T_ONTIME,T_ONTIME+0.20f),turn=seg(t,T_ONTIME+0.12f,T_ONTIME+0.45f);
+    float step=seg(t,T_BACK,T_BACK+0.60f);
+    pose_rest(p,FOUNT_X+36,FOUNT_Y+14);p->turn=-0.40f-0.22f*approach+0.15f*read;
+    if(t<T_BACK)act_walk_to(p,f,4.55f*30,5.26f*30,FOUNT_X+36,FOUNT_X+26,2);
+    else act_walk_to(p,f,T_BACK*30,(T_BACK+0.60f)*30,FOUNT_X+26,FOUNT_X+34,2);
+    p->lean=-0.11f*reach*(1-lift)+0.10f*turn-0.04f*step;
+    p->kneel+=0.38f*reach*(1-lift);p->sq*=1-0.035f*reach*(1-lift);
+    p->head_tilt=-0.10f*head+0.15f*read*(1-turn)-0.11f*turn;
+    p->head_dy=0.35f*read*(1-turn)-0.8f*hear;
+    act_focus(p,-0.38f-0.45f*head+0.24f*read-0.28f*turn,-0.52f-0.35f*notice+0.16f*read,
+              0.20f+0.65f*reach*(1-lift)+0.22f*read-0.70f*hear,1);
+    p->ears=1-0.16f*reach+0.18f*hear;p->eyes=hear>0.65f&&step<0.5f?EY_WIDE:EY_DOT;
+    p->mshape=MO_FLAT;p->mouth=0;p->browL=0.18f*notice+0.38f*hear;p->browR=0.08f*notice+0.25f*hear;
+    p->blink=fmaxf(k_blinks(f,81),k_pulse(f,T_ONTIME*30+2,3));
+    p->armR=0.43f;p->elbR=-0.14f;p->pawR=PW_HOLD;
+    p->armL=0.37f+1.05f*reach;p->elbL=-0.75f*lift;p->pawL=lift>0.05f?PW_HOLD:PW_PALM;
+    float hx=p->x-10.0f+3.4f*lift,hy=p->y-8.0f-2.4f*lift+0.9f*turn;
+    rig_contact(p,0,hx,hy,reach,-1);
+}
+static void wet_page(float x,float y,float t) {
+    wd_quad(x-3.7f,y-6.0f,x+3.4f,y-6.4f,x+3.2f,y+1.0f,x-3.9f,y+0.6f,PAL_WHITE,PAL_PAINT(PAINT_SKY,0));
+    for(int k=0;k<3;k++)wd_line(x-2.7f,y-4.8f+k*1.7f,x+2.5f,y-5.0f+k*1.7f,0.28f,PAL_PAINT(PAINT_SKY,1));
+    float d=fmodf(fmaxf(t,0)*11,7);wd_blob(x+3.1f,y+1+d,0.48f,0.75f,0,PAL_PAINT(PAINT_SKY,1),0);
+}
+static void sunny_fountain(float ta) {
+    Skin u=sk_sunny();u.s=0.94f;rig_shadow=PAL_RAMP(RAMP_PEACH,4);
+    rig_play(&u,fountain_pose,NULL,ta*30,NULL);carry_case(u.s);
+    if(ta>=T_FISH){wet_page(rig_hand_x[0],rig_hand_y[0],ta);rig_grip(0,0,0.65f);}
+    else if(ta>=T_FISH-0.64f){float r=seg(ta,T_FISH-0.64f,T_FISH);wet_page(lerp(FOUNT_X+4,rig_hand_x[0],r),lerp(FOUNT_Y-4,rig_hand_y[0],r),ta);}
+}
+void scene_b_page(int f,int n) {
+    float ta=4+f/30.0f;
+    /* Let the page insert tell the joke, then return to the silent face. */
+    if(ta<T_READ||ta>=8.55f) {
+        fountain_shot(ta,ta>=T_LATE&&ta<T_LATE+1,T_LATE);sunny_fountain(ta);
+        if(ta>=T_LATE&&ta<T_LATE+1)tk_text_outline((int)wd_sx(FOUNT_X-20),(int)wd_sy(FOUNT_Y-30),"hee hee",PAL_WHITE,PAL_PAINT(PAINT_SKY,0),1);
     } else {
-        /* the page: WELCOME SPEECH, p.1, every sentence run; in the margin, Hee. Hee. */
-        tk_clear(PAL_PAINT(PAINT_SKY, 1));
-        tk_rect(40, 6, 160, 150, PAL_WHITE); tk_frame(40, 6, 160, 150, PAL_PAINT(PAINT_SKY, 0));
-        tk_text(50, 12, "WELCOME SPEECH, p.1", PAL_PAINT(PAINT_NAVY, 1), 1);
-        for (int i = 0; i < 8; i++) {
-            int y = 32 + i * 14;
-            for (int x = 52; x < 150; x += 3) { uint32_t h = tk_hash(x * 7u + i); tk_rect(x, y + (int)(h % 4), 2, 3 + (int)((h >> 3) % 5), PAL_PAINT(PAINT_SKY, (h >> 6) & 1)); }   /* run ink */
-            tk_text(158, y, "Hee.", PAL_PAINT(PAINT_NAVY, 1), 1);
-        }
-        for (int k = 0; k < 6; k++) tk_circle(60 + k * 25, 140 + (int)(sinf(ta * 3 + k) * 2), 1, PAL_PAINT(PAINT_SKY, 2));   /* drips */
+        tk_clear(PAL_PAINT(PAINT_SKY,1));tk_rect(40,6,160,150,PAL_WHITE);tk_frame(40,6,160,150,PAL_PAINT(PAINT_SKY,0));
+        tk_text(50,12,"WELCOME SPEECH, p.1",PAL_PAINT(PAINT_NAVY,1),1);
+        for(int i=0;i<8;i++){int y=32+i*14;for(int x=52;x<150;x+=3){uint32_t h=tk_hash(x*7u+i);tk_rect(x,y+(int)(h%4),2,3+(int)((h>>3)%5),PAL_PAINT(PAINT_SKY,(h>>6)&1));}tk_text(158,y,"Hee.",PAL_PAINT(PAINT_NAVY,1),1);}
+        for(int k=0;k<6;k++)tk_circle(60+k*25,140+(int)(sinf(ta*3+k)*2),1,PAL_PAINT(PAINT_SKY,2));
     }
     (void)n;
 }
@@ -86,14 +138,10 @@ void scene_b_page_audio(double t0, double dur) {
     for (int k = 0; k < 2; k++) { tk_slide(t0 + 0.3 + k * 0.25, 0.08, 84, 89, TKV_SQ12, 0.1f); tk_slide(t0 + 0.31 + k * 0.25, 0.08, 72, 77, TKV_TRI, 0.08f); }
     tk_note(t0 + 1.6, 0.2, 60, TKV_NOISE, 0.08f);   /* splash: fished out */
 }
-void scene_c_ontime(int f, int n) {
-    float ta = 9.5f + f / 30.0f;
-    fountain_shot(ta, ta >= T_ONTIME && ta < T_ONTIME + 0.8f, T_ONTIME);
-    float back = seg(ta, T_BACK, T_BACK + 0.5f);
-    Sunny u; sunny_default(&u, FOUNT_X + 36 + back * 8, FOUNT_Y + 14, 1.0f, ta * 30); u.look_x = -1; u.flip = -1; u.no_page = 0; u.page = 0.4f; u.ears = 1.2f;
-    u.squash = 1 - 0.05f * sinf(back * 3.14f);
-    sunny_draw(&u);
-    if (ta >= T_ONTIME && ta < T_ONTIME + 0.8f) tk_text_outline((int)wd_sx(FOUNT_X - 20), (int)wd_sy(FOUNT_Y - 50), "...Hee.", PAL_WHITE, PAL_PAINT(PAINT_SKY, 0), 1);
+void scene_c_ontime(int f,int n) {
+    float ta=9.5f+f/30.0f;fountain_shot(ta,ta>=T_ONTIME&&ta<T_ONTIME+0.8f,T_ONTIME);
+    sunny_fountain(ta);
+    if(ta>=T_ONTIME&&ta<T_ONTIME+0.8f)tk_text_outline((int)wd_sx(FOUNT_X-20),(int)wd_sy(FOUNT_Y-30),"...Hee.",PAL_WHITE,PAL_PAINT(PAINT_SKY,0),1);
     (void)n;
 }
 void scene_c_ontime_audio(double t0, double dur) {
