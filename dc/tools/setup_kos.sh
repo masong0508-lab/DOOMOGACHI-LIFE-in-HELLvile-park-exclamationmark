@@ -496,7 +496,11 @@ else
     git -C "$src" -c advice.detachedHead=false checkout -q "$IMG4DC_COMMIT"
     log="$state/img4dc.log"
     # img4dc asks for CMake 3.0; newer CMake needs the policy floor raised.
-    if ! { cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 &&
+    # Its strict C99 build uses realpath without a feature macro and
+    # strcasecmp without <strings.h>. Supply the POSIX declarations without
+    # changing the pinned source or suppressing modern GCC's diagnostics.
+    if ! { CFLAGS="${CFLAGS:+$CFLAGS }-D_XOPEN_SOURCE=700 -include strings.h" \
+           cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 &&
            cmake --build "$src/build" -j "$jobs"; } > "$log" 2>&1; then
         tail -n 30 "$log" >&2
         die "img4dc build failed (log: $log)"

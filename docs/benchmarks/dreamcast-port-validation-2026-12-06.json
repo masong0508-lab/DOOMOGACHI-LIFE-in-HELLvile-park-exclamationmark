@@ -1,0 +1,461 @@
+{
+  "date": "2026-12-06",
+  "validated_at_utc": "2026-12-06T23:39:55+00:00",
+  "scope": "Current original BORE Dreamcast disc and Universe’s Hoof prototype disc, native SH4 builds, actual Flycast VMU inventory and relief routes, and host adapter/PVR regressions.",
+  "source": {
+    "repository": "masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark",
+    "base_commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+    "working_tree": "Built before the publishing commit, with the stable original-game festival changes and the Dreamcast test/build changes. Runtime original and Hoof sources were not edited by the Dreamcast work.",
+    "production_and_build_diff_sha256": "56cc13ea4b50c3f7da38fbe1fb3025b77bf975dfbbf6bc762794894ce7b4a9c8",
+    "production_and_build_diff_paths": [
+      "core/src",
+      "core/include",
+      "core/gen",
+      "core/data",
+      "core/lang",
+      "core/tools",
+      "core/sources.mk",
+      "dc/src",
+      "dc/hoof/console.c",
+      "dc/hoof/frame.c",
+      "dc/hoof/card.c",
+      "dc/hoof/sources.mk",
+      "dc/hoof/ip.txt",
+      "dc/Makefile",
+      "dc/tools",
+      "dc/ip.txt",
+      "sequel/slice"
+    ],
+    "input_manifest": {
+      "path": "dc/build/validation/build-and-gate-inputs.json",
+      "files": 1137,
+      "bytes": 159675,
+      "sha256": "7d2c3833c509982c39ad0b8df2f6ebcaf48f39ef1e9551f1e9ebfcf593d05f5a",
+      "timing": "Captured after the successful builds and native gates; includes current tracked and untracked build/gate inputs, excluding ignored build output."
+    },
+    "key_file_sha256": {
+      "core/src/credits.c": "1a6846440b3ab7ce16ddf3ac999ed9ab124c7fc01838eca46d746299cc907ed9",
+      "core/src/overworld_npc.c": "f1f993758959badb3a1e1ce861528c8e6ec233875c0fa2c40517b2c92288aafc",
+      "core/src/story_ch34.c": "a3f561f3bded11bb6e9528e981a75d4a8c77f5418ff6f1ffee19731f748023d7",
+      "core/src/story_ch34.h": "6ba0b0669a9f6c9239161aae449c754515461ab597117f93bc489da5d5028b99",
+      "core/data/story/ch4/ep47.dsc": "193affc13912b2cec98453da3587d763afc8d51dfce001dbc3ad94c478a37991",
+      "core/data/story/save.lock": "5c9de50724212344b039d729a4f2cc80a62bacc60a21178decdd6324edf9dca2",
+      "core/data/story/flow.lock": "4ba5bb67be59b399c64b777715439c215e4a93a2a5cc00d190c28fef96983917",
+      "core/gen/txt_dict.c": "08b0e90c0d9c94d5786c53786420c7708fdc5030092ba122758d0e7dda6d58cd",
+      "sequel/slice/relief_story.h": "6184eb893d78fe1ebd1ddad531db4823558a2419fb4007e0bc201a22c06c0d54",
+      "sequel/slice/slice.c": "a62a7a5238b5484511206fb515fec46b74888952cb10c163c1c4d5d53b8d54ec",
+      "dc/src/hcmd.c": "89d3062ef3f199dbd67e57f7352c535793cb30c6e8026c411b16ba2123c60106",
+      "dc/tools/setup_kos.sh": "9ad421101814a76a38ffb7848a1b15cacf0c28e9815163f2c13ac9b03bf5ab91",
+      "dc/Makefile": "6baf59b58116ba17dac517352000ac040d099af5379d72a86f6b8d47589b6059"
+    }
+  },
+  "toolchain": {
+    "kos_commit": "d81aa3fda0520b6ca64098ce9d1d43e7562142d9",
+    "kos_chain_profile": "stable",
+    "gcc": "15.2.0",
+    "binutils": "2.45.1",
+    "newlib": "4.6.0.20260123",
+    "thread_model": "kos",
+    "multilibs": [
+      "m4-single",
+      "m4-single-only"
+    ],
+    "img4dc_commit": "d28df15db97db1b410e52191eeb45534dcbba252",
+    "setup_command": "dc/tools/setup_kos.sh --prefix <DC_PREFIX> --jobs 6 --verify",
+    "setup_exit_code": 0,
+    "sdk_hello_verification": "pass: 2011792-byte Renesas / SuperH SH ELF",
+    "host": "Debian 13, GCC 14.2.0; host build prerequisites installed into a rootless workspace prefix",
+    "compatibility_fix": {
+      "diagnostic": "Pinned img4dc strict C99 compilation failed with implicit declaration of realpath; enabling its feature macro then exposed the missing strcasecmp declaration.",
+      "flags": "-D_XOPEN_SOURCE=700 -include strings.h",
+      "scope": "Only img4dc host compilation; inherited CFLAGS retained, pinned source bytes and target compiler flags unchanged, no warning suppression.",
+      "resume": "Setup reuses completed toolchain/KOS stages and deletes/re-fetches its temporary img4dc source before configuring, so the new flags initialize a fresh CMake cache.",
+      "review": "Independently reviewed by the PlayStation agent; no blocker."
+    },
+    "binary_hashes": {
+      "sh-elf-gcc": {
+        "bytes": 2034408,
+        "sha256": "b6e84f2ad78cae14bd8a43db79ba1ee3881946ad287b2cce8b68d277e184ba4e"
+      },
+      "sh-elf-ld": {
+        "bytes": 2284656,
+        "sha256": "40f81c1d2ac158ec2bdd825d704f76ea3e894ae9ad1f1b9934ac911af8de052e"
+      },
+      "libkallisti.a": {
+        "bytes": 9259566,
+        "sha256": "8c273ed56f7c590306dad8b5f7f9c19b3f204b46ec7826505af19fc548c81918"
+      },
+      "cdi4dc": {
+        "bytes": 69704,
+        "sha256": "5143bb59f7ff4aa25bbb379271fdd92814d4ddf4b09d5f30f89716abd1904942"
+      },
+      "dcrun": {
+        "bytes": 206040,
+        "sha256": "408d99fdb95d325aa636e52b1ceb35216e1741c5a8cb737d0c34aff8bf4eb96b"
+      },
+      "flycast_libretro.so": {
+        "bytes": 38251744,
+        "sha256": "29d84462fff911ec283fabc20def8b39f889801476e6b64899d2bc7e4dc49925"
+      }
+    }
+  },
+  "build": {
+    "original_command": "make -C dc -j 6 all-disc check-elf <ROOT>/dc/build/doomogachi.nm INTRO_REQUIRED=1",
+    "hoof_command": "make -C dc -j 4 HOOF_SLICE=1 all-disc check-elf",
+    "exit_codes": {
+      "original": 0,
+      "hoof": 0
+    },
+    "game_cflags": "-std=gnu99 -Wall -Wextra -Werror -fno-strict-aliasing -MMD -MP, core/DC include paths, DOOMO_PLATFORM_DC=1 and DC_MUSIC_IRQ=1; original also DOOMO_HAS_TALK=1 and DOOMO_TALK_DEBUG=1; Hoof substitutes DOOMO_HOOF_SLICE=1 and slice/adapter include paths.",
+    "kos_wrapper_flags": {
+      "KOS_CFLAGS": " -O2 -fno-PIC -fno-PIE -fomit-frame-pointer -m4-single -ml -mfsrra -mfsca -ffunction-sections -fdata-sections -matomic-model=soft-gusa -ftls-model=local-exec -D__DREAMCAST__  -isystem <DC_PREFIX>/kos/include -isystem <DC_PREFIX>/kos/kernel/arch/dreamcast/include -isystem <DC_PREFIX>/kos/addons/include/ -isystem <DC_PREFIX>/kos/../kos-ports/include -D_arch_dreamcast=1 -D_arch_sub_pristine=1 -Wall -g",
+      "KOS_LDFLAGS": " -O2 -fno-PIC -fno-PIE -fomit-frame-pointer -m4-single -ml -mfsrra -mfsca -ffunction-sections -fdata-sections -matomic-model=soft-gusa -ftls-model=local-exec -D__DREAMCAST__  -isystem <DC_PREFIX>/kos/include -isystem <DC_PREFIX>/kos/kernel/arch/dreamcast/include -isystem <DC_PREFIX>/kos/addons/include/ -isystem <DC_PREFIX>/kos/../kos-ports/include -D_arch_dreamcast=1 -D_arch_sub_pristine=1 -Wall -g  -m4-single -ml -Wl,--gc-sections -T<DC_PREFIX>/kos/utils/ldscripts/shlelf.xc -nostdlib -L<DC_PREFIX>/kos/lib/dreamcast -L<DC_PREFIX>/kos/addons/lib/dreamcast -L<DC_PREFIX>/kos/../kos-ports/lib",
+      "KOS_LIBS": "-Wl,--start-group -lkallisti -lm -lc -lgcc -Wl,--end-group"
+    },
+    "elf_checks": "Both pass, including mailbox presence and platform hooks; original mailbox 0x8c922a00, Hoof mailbox 0x8c48f360.",
+    "ram_bytes": {
+      "original": {
+        "code": 2291344,
+        "rodata": 3468680,
+        "data": 7652,
+        "bss": 5369620,
+        "total": 11137296,
+        "heap_and_stacks_above_end": 5571724
+      },
+      "hoof": {
+        "code": 479984,
+        "rodata": 563636,
+        "data": 5896,
+        "bss": 4619860,
+        "total": 5669376,
+        "heap_and_stacks_above_end": 11038732
+      }
+    },
+    "intro": {
+      "required": true,
+      "frames": 152,
+      "size": "320x176",
+      "fps": 15,
+      "audio": "22050 Hz mono",
+      "artifact": {
+        "path": "dc/build/INTRO.DMV",
+        "bytes": 959692,
+        "sha256": "9a31d80f48b0fb361899855dd57331d08868dd8e088ae497d2459910528ec230"
+      },
+      "source": {
+        "path": "trailer/assets/dippinn_logo.mp4",
+        "bytes": 6082689,
+        "sha256": "34f1e2e096fb20f59c91b949888d5d8a2ffb752e5dfea40b76000ae0b4569bbe"
+      }
+    },
+    "talk_disc_files": {
+      "dc/build/disc/cd/TALK_EN.BIN": {
+        "bytes": 3237820,
+        "sha256": "befb9cb18d1566e8bb13e59e80675123fb0c6b9cd4cdb6fdebc35ea69f06b057"
+      },
+      "dc/build/disc/cd/TALK_EN.LZB": {
+        "bytes": 1523712,
+        "sha256": "9291df71a3cac8d6553043af5db84c010f9b88d6dd3cb2beae08eb9577052cff"
+      }
+    },
+    "artifacts": {
+      "dc/build/doomogachi.cdi": {
+        "bytes": 14951471,
+        "sha256": "d6114f5eedd395daae2552a932ae0602fd634a8c906fa76359b8afff048f2ea8"
+      },
+      "dc/build/doomogachi.elf": {
+        "bytes": 22948676,
+        "sha256": "4473f7cb7ccbbd9b75de1542f9a362df36e5ca39f5c9f2fef5c612763853086b"
+      },
+      "dc/build/1ST_READ.BIN": {
+        "bytes": 5770332,
+        "sha256": "9d93301070d3842436265b54ce73ac8f114c82f1360b1cc8261ca4d6c75e8096"
+      },
+      "dc/build/IP.BIN": {
+        "bytes": 32768,
+        "sha256": "09939caf0aa6009b43f4cf68086ad9683e93f9afe547ff435750e41cbe63041b"
+      },
+      "dc/build/hoof/hoof.cdi": {
+        "bytes": 3044876,
+        "sha256": "4c4ee224817afd684f6c32cff706cb8efea89c3dd832de622897a48224480aa7"
+      },
+      "dc/build/hoof/hoof.elf": {
+        "bytes": 6361828,
+        "sha256": "9a00f184280f9cf11dfc442461efcc4be8703fdecb1f968477b82949d5c2c5e8"
+      },
+      "dc/build/hoof/1ST_READ.BIN": {
+        "bytes": 1053088,
+        "sha256": "c2df0675a8c2fadce61f829136f98c1a4f07dcfafaf735cc2e2a073a70562463"
+      },
+      "dc/build/hoof/IP.BIN": {
+        "bytes": 32768,
+        "sha256": "53907a58cfc5c618ccb9ad607ee1c995066437de5aa71aef0777f34ce8e0a09b"
+      }
+    }
+  },
+  "emulator": {
+    "name": "Flycast libretro",
+    "source_commit": "e7085e20fe8d81257e11aea5f19a9c1ca2b1bd55",
+    "graphics": "EGL 1.5, GL 4.5, Mesa 25.0.7-2+deb13u1, llvmpipe LLVM 19.1.7",
+    "bios": "Reios HLE",
+    "video": "640x480 VGA, reported 59.83 Hz",
+    "environment": {
+      "EGL_PLATFORM": "surfaceless",
+      "LIBGL_ALWAYS_SOFTWARE": "1"
+    },
+    "harness_selftest": "30 passed, 0 failed"
+  },
+  "original_native": {
+    "invocation": "dc/harness/build/dcrun <FLYCAST> dc/build/doomogachi.cdi --nm dc/build/doomogachi.nm --run-dir dc/build/shots/vmu/inventory/run --shots dc/build/shots/vmu/inventory/shots --script dc/tests/vmu/inventory<N>.txt --timeout 600 --native-seed 0x5EED1234; --fresh on first boot only, vmu_check.py --expect DOOMO0.SYS after each boot",
+    "runs": [
+      {
+        "script": "dc/tests/vmu/inventory1.txt",
+        "script_sha256": "ea890a1d8fe8e0c79a760938d956cd1542eb9785a517d3d2568b1ed9c81673fd",
+        "exit_code": 0,
+        "video_frames": 2156,
+        "logic_ticks": 450,
+        "elapsed_seconds": 6.8,
+        "failures": 0,
+        "log": "dc/build/shots/vmu/inventory/inventory1.txt.log",
+        "log_sha256": "371903ed37c76cdb74b4250543f08788e246014282a92f2df43852ada58071c8",
+        "vmu_check": "DOOMO0.SYS   data  29 blocks @199  BOREAGOTCHI 3 icons ec 3   10910 B payload  CRC 06b0  BOREagotchi LIFE! - story\nvmu_check: 1 files, 171 blocks free, 0 leaked, 0 problems",
+        "vmu_check_log": "dc/build/shots/vmu/inventory/vmu1.txt"
+      },
+      {
+        "script": "dc/tests/vmu/inventory2.txt",
+        "script_sha256": "0fe0528219f5543a639f1647cd2999df8ba534d20b7f1e71569ba1cfff95c4bf",
+        "exit_code": 0,
+        "video_frames": 2501,
+        "logic_ticks": 580,
+        "elapsed_seconds": 8.2,
+        "failures": 0,
+        "log": "dc/build/shots/vmu/inventory/inventory2.txt.log",
+        "log_sha256": "294e293a4e9600c498143856efd3ab98fad3539a12077ad60f3f9289e2f14ffa",
+        "vmu_check": "DOOMO0.SYS   data  30 blocks @170  BOREAGOTCHI 3 icons ec 3   11496 B payload  CRC 5b34  BOREagotchi LIFE! - story\nvmu_check: 1 files, 170 blocks free, 0 leaked, 0 problems",
+        "vmu_check_log": "dc/build/shots/vmu/inventory/vmu2.txt"
+      }
+    ],
+    "checks": [
+      "Actual mailbox returns matching canonical-name and decimal-ID inventory counts.",
+      "Both bakery replies grant exactly one House Key and Boreagotchi Egg.",
+      "Counts are zero before the reply and one after; a replacement live story does not affect the saved inventory.",
+      "Core save codec and actual Dreamcast VMU adapter preserve counts over save, verify, load and a fresh emulator process.",
+      "Physical VMU FAT, directory, VMS header, CRC and icons validate after each boot, with no leaked blocks."
+    ],
+    "final_card": {
+      "path": "dc/build/shots/vmu/inventory/run/system/dc/vmu_save_A1.bin",
+      "bytes": 131072,
+      "sha256": "06651eaf3ed59a714c3ba26ea224909a1f9bf0a033e6c0622588ea52242f5620"
+    }
+  },
+  "hoof_native": {
+    "command": "EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 make -C dc hoof-flycast",
+    "exit_code": 0,
+    "runs": [
+      {
+        "script": "dc/hoof/field.txt",
+        "script_sha256": "6a91f95894c8c50a8abee280f6c93cbec3ba8ac68120eb915dd7b1ca1524cf40",
+        "exit_code": 0,
+        "video_frames": 1113,
+        "logic_ticks": 420,
+        "elapsed_seconds": 6.4,
+        "failures": 0
+      },
+      {
+        "script": "dc/hoof/continue.txt",
+        "script_sha256": "18d36ad057a49e98dc0a1dd280eb51a89a5a61c62f8517f7f189b797f8e44a39",
+        "exit_code": 0,
+        "video_frames": 2464,
+        "logic_ticks": 1027,
+        "elapsed_seconds": 9.3,
+        "failures": 0
+      },
+      {
+        "script": "dc/hoof/relief.txt",
+        "script_sha256": "5d87f75194564a50d092a6a45bbe41613124c9a101d2f779b57b92ca82989d05",
+        "exit_code": 0,
+        "video_frames": 2897,
+        "logic_ticks": 1249,
+        "elapsed_seconds": 10.4,
+        "failures": 0
+      },
+      {
+        "script": "dc/hoof/relief_continue.txt",
+        "script_sha256": "2559c69972f2e1596172977011992c5bdbb4e33dbf7cc69bf33770082a224239",
+        "exit_code": 0,
+        "video_frames": 1998,
+        "logic_ticks": 838,
+        "elapsed_seconds": 6.9,
+        "failures": 0
+      },
+      {
+        "script": "dc/hoof/relief_readonly.txt",
+        "script_sha256": "53cca66bde0bd23ae5fce37fdbab7fb66dc710ee8fc20d0d0337b5ffa8d47dca",
+        "exit_code": 0,
+        "video_frames": 244,
+        "logic_ticks": 14,
+        "elapsed_seconds": 0.8,
+        "failures": 0
+      },
+      {
+        "script": "dc/hoof/guest.txt",
+        "script_sha256": "aefbfa71f2217b45ee61d5208195f8cb1b4dd73952bf15ef11e5fe62ce08e842",
+        "exit_code": 0,
+        "video_frames": 196,
+        "logic_ticks": 10,
+        "elapsed_seconds": 0.9,
+        "failures": 0
+      }
+    ],
+    "screenshots_checked": 24,
+    "screenshots_written": 28,
+    "screenshots_directory": "dc/build/hoof/shots",
+    "checks": [
+      "Collect, deliver and file the field study over a restart, retaining the two camera gate.",
+      "Jules watches the tracing and Riley independently corroborates it.",
+      "Both relief dialogue pages appear; holding A consumes one edge; cancelling and saving mid-dialogue leave the relief stage uncommitted.",
+      "Accept relief, have Jules pack the linen bundle, and save at generation 5.",
+      "A fresh boot resumes the packed bundle, prevents resident switching while carrying, delivers it to the shelter, and has Riley file the receipt.",
+      "Household funds rise from 60 to 80 exactly once; a second report cannot repay.",
+      "Read-only generation-6 boot renders both epilogue pages identically and leaves the complete physical VMU image byte-for-byte unchanged.",
+      "Both physical HOOF VMS banks have valid FAT/VMS/record CRCs, preserve witnesses and actor credit, and contain no first-game files.",
+      "A separate keyboard boot with no VMU shows the guest prompt and rejects saving."
+    ],
+    "physical_checkpoints": [
+      {
+        "generation": 5,
+        "relief_stage": 2,
+        "courier_credit": 2,
+        "filer_credit": 0,
+        "funds": 60
+      },
+      {
+        "generation": 6,
+        "relief_stage": 4,
+        "courier_credit": 2,
+        "filer_credit": 1,
+        "funds": 80
+      }
+    ],
+    "witness_credit_bytes": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "confirmation_byte": 1,
+    "physical_card": {
+      "path": "dc/build/hoof/run/system/dc/vmu_save_A1.bin",
+      "bytes": 131072,
+      "sha256": "53bf67567da5c51db9a234c0741f16956775070f98f715b7d0bc1a59a8a9dc99"
+    },
+    "epilogue_pages": {
+      "relief-epilogue-page-1.png": {
+        "bytes": 922218,
+        "sha256": "867634016d28f633766cbeeea1e166f0fccc1fe5e158540f21bcc3e7607615d8"
+      },
+      "relief-epilogue-page-2.png": {
+        "bytes": 922218,
+        "sha256": "3687a18372aad7039367549f7e81ebfc2275d1c02e23b09e20a2324de7d3d1ca"
+      }
+    },
+    "visual_review": "Actual Flycast epilogue page 2 is readable without clipping and attributes courier Jules and receipt filer Riley."
+  },
+  "host_regressions": {
+    "vmu_command": "make -s -C dc/tests/vmu -j 4 test",
+    "vmu_exit_code": 0,
+    "existing_vmu_checks": 128657,
+    "existing_vmu_failures": 0,
+    "hcmd_write_checks": 265,
+    "hcmd_fresh_process_read_checks": 274,
+    "hcmd_scope": "Actual dc/src/hcmd.c and vmusave.c link the real core inventory/save codec; only physical Maple, video and audio calls are hosted. Queries do not change town CRC or read/write VMU blocks, unplug/replug recovers the saved card, and the read process writes no card blocks.",
+    "hoof_command": "make -s -C dc/tests/gfx2d -j 4 hoof-test",
+    "hoof_exit_code": 0,
+    "hoof_processes": 13,
+    "hoof_peak_primitives": 1050,
+    "hoof_dropped_primitives": 0,
+    "hoof_final_generation": 10,
+    "hoof_scope": "Mapped controller input, actual Hoof adapter and software PVR rendering, VMU persistence over fresh processes, interrupted writes and foreign file preservation, witnesses, all relief stages, cancellation, one reward and identical reloaded epilogue pages.",
+    "mutation_checks": [
+      "Replacing inventory results with a constant caused the real hcmd test to fail on Cupcake (got 1, expected 8).",
+      "Removing the first relief dialogue-page wait caused the cancellation-stage assertion to fail."
+    ],
+    "mutation_restore": "Both temporary mutations were outside tracked source; original objects were restored and the full targeted host suites passed again."
+  },
+  "ci_observation": {
+    "base_commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+    "run_id": 47711566049,
+    "status": "in_progress",
+    "passed_steps": [
+      "Pinned KallistiOS toolchain",
+      "Original self-booting disc",
+      "Hoof disc and ELF",
+      "Host PVR, VMU, audio and raycaster regressions",
+      "Pinned Flycast build"
+    ],
+    "active_step": "Dreamcast emulator boot, input, save, disc, 3D, sound and UI",
+    "pending_steps": [
+      "Hoof disc gate",
+      "Complete story and free-play journeys"
+    ],
+    "note": "This is the base-commit CI observation. The uncommitted current-source results above are local runs, not a completed CI verdict for the later publishing commit."
+  },
+  "evidence": {
+    "directory": "dc/build/validation",
+    "logs": {
+      "dc/build/validation/logs/hcmd-mutation.log": {
+        "bytes": 199,
+        "sha256": "4a6e6c7ef89afb22deb7c1ab4870c591528647c8d9da605430d9858caea71c41"
+      },
+      "dc/build/validation/logs/hoof-build.log": {
+        "bytes": 360088,
+        "sha256": "5d2ae750fcebb16e8c75c2ca57446d911028bd5b2effbb5eb242d0e1225feb44"
+      },
+      "dc/build/validation/logs/hoof-flycast.log": {
+        "bytes": 21557,
+        "sha256": "b16dfd6891147bcb4d859569ae78bed7753084cd749c1234791e0b7b16910316"
+      },
+      "dc/build/validation/logs/hoof-host.log": {
+        "bytes": 10182,
+        "sha256": "60c7551d4fd7eafcd202ed25d1e60c420bbee5ac113b92f7cce06bf9055a3f14"
+      },
+      "dc/build/validation/logs/hoof-page-mutation.log": {
+        "bytes": 5946,
+        "sha256": "35e593512eb4527353e29910a82f58ac1020101d47dc1a9407efce658d2f9efc"
+      },
+      "dc/build/validation/logs/img4dc-posix-build.log": {
+        "bytes": 35532,
+        "sha256": "52b2feeada32ca25d57b25b88a47e20a944da608725a6525b84e6ba36e4d1eb3"
+      },
+      "dc/build/validation/logs/img4dc-xopen-only-failure.log": {
+        "bytes": 35218,
+        "sha256": "e8d20c321774beceb3e46748703f8ca6c334531b7474504e3ce02dd14606bfe6"
+      },
+      "dc/build/validation/logs/original-build.log": {
+        "bytes": 295945,
+        "sha256": "0f1b1337aba697d3a2bec1a9af34b8e3e55663a58c0109dc6316825c485e922c"
+      },
+      "dc/build/validation/logs/sdk-setup-resume.log": {
+        "bytes": 1029,
+        "sha256": "d1d4cf41d47ff93e11bd1373413fb4f37f94aec46ff5ef2f915f6f5f8757c3a2"
+      },
+      "dc/build/validation/logs/vmu-host.log": {
+        "bytes": 1818,
+        "sha256": "04a01faea54c716d9df31f781f7fa8d79bbda1ad082efb24219200bb73d1db16"
+      }
+    },
+    "source_manifest": "dc/build/validation/build-and-gate-inputs.json",
+    "checksums": "dc/build/validation/SHA256SUMS.txt"
+  },
+  "not_verified": [
+    "Physical Dreamcast hardware or physical VMU writes/removal.",
+    "PAL 50 Hz timing and real AICA output/audio quality.",
+    "Complete original-game campaign or a console playthrough of the updated festival route.",
+    "Original-game FMV playback or skip behavior in this local run; INTRO.DMV was required, encoded and packaged.",
+    "The later publishing commit has not completed its remote CI at report creation."
+  ],
+  "known_existing_limits": [
+    "The original VMU host power-pull test recovers an old or new save at all 63 interruption points, but reports leaked blocks at 2 points (worst 57); the completed native inventory saves had zero leaks.",
+    "Flycast is running with Reios HLE and software OpenGL; these routes establish emulator behavior and persistent file integrity, not physical-console performance."
+  ]
+}

@@ -12,6 +12,7 @@
  */
 #include "doomo/playas.h"
 #include "overworld_int.h"
+#include "story_ch34.h"
 
 /* ow_npcs / ow_props live in the scene scratch (overworld_int.h) */
 int ow_npc_count;
@@ -217,6 +218,9 @@ void ownpc_spawn_all(void)
     if (!ow.visit) {
         n = script_cast(ow.map, sp, 24);
         for (i = 0; i < n; i++) add_spot(&sp[i]);
+        /* The stalls have closed. Nobody joins the Empty Parade; side-quest
+         * givers and ambient wanderers return in postgame/free visits. */
+        if (ow.map == MAPID_PARK_UNITED && ch34_empty_parade()) return;
         n = side_cast(ow.map, sp, 24);
         for (i = 0; i < n; i++) add_spot(&sp[i]);
         if (ow.map == MAPID_HAHALAND_INVADED && b == BEAT_C3_NESTS) {
@@ -441,7 +445,7 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
             if (!r || n->id == playas_avatar()) continue;
             uint32_t tc = (uint32_t)ownpc_clock(n);          /* S1: frozen / 2x / still clocks */
             int32_t bx = n->x;
-            if (r->status == RES_GHOST) fl |= BB_TRANSLUCENT;
+            if (r->status == RES_GHOST || r->status == RES_SOUL_LOST) fl |= BB_TRANSLUCENT;
             f = n->state == NS_WALK ? (int)(((tc + n->phase) / 5) & 3) : 0;
             if (n->state != NS_WALK && (n->sflags & NSF_CLOCK) != BCLK_STILL &&
                 (((tc + n->phase) / 24) & 1)) z += 2;                         /* breathing bob */

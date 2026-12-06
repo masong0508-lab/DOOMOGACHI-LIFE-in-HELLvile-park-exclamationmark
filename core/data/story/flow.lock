@@ -10200,6 +10200,9 @@ script s47_fish {
   END 0 0
 }
 script s47_joke {
+  JIF 233 @2
+  JMP 0 @3
+  WAIT 5 0
   SFX 0 44
   WAIT 13 0
   NPC 253 1548
@@ -10211,6 +10214,8 @@ script s47_joke {
   WAIT 5 0
   WAIT 8 0
   SFX 0 7
+  JIF 233 @16
+  JMP 0 @16
   NATIVE 62 771
   END 0 0
 }
@@ -10238,6 +10243,14 @@ script s47_photo_home {
   END 0 0
 }
 script s47_stage {
+  NATIVE 62 24
+  JLT 2 @8
+  DATA 0 1
+  MUSIC 0 15
+  WAIT 13 0
+  WAIT 5 0
+  WAIT 8 0
+  END 0 0
   MUSIC 0 16
   SFX 0 47
   WAIT 5 0
@@ -10249,7 +10262,7 @@ script s47_stage {
   WAIT 5 0
   WAIT 5 0
   WAIT 5 0
-  JIF 12 @13
+  JIF 12 @21
   END 0 0
   END 0 0
 }

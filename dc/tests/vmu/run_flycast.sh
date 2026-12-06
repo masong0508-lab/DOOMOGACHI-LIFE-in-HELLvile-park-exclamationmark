@@ -8,6 +8,8 @@
 #              image (the power cycle); vmu_check.py checks the image after
 #              each run (FAT, directory, VMS headers and CRCs, icons) and
 #              draws the files' icons
+#   inventory  both bakery replies grant one key and egg; canonical names
+#              and numeric IDs agree before/after save, reload and a restart
 #   full       full.txt on a VMU with 50 blocks free (vmu_check.py --fill)
 #   novmu      novmu.txt with a keyboard on port 1 and no VMU anywhere
 #   console    console1.txt + console2.txt with --console: the first-boot
@@ -40,7 +42,7 @@ dcrun() {  # dir script [args]
 }
 vmu() { echo "$OUT/$1/run/system/dc/vmu_save_A1.bin"; }
 
-for d in saves full novmu console input optvol; do rm -rf "$OUT/$d"; mkdir -p "$OUT/$d"; done
+for d in saves inventory full novmu console input optvol; do rm -rf "$OUT/$d"; mkdir -p "$OUT/$d"; done
 
 # ---- saves: two runs on one VMU ----
 dcrun saves saves1.txt --fresh; r1=$?
@@ -53,6 +55,14 @@ $CHECK "$(vmu saves)" --icon DOOMO0.SYS "$OUT/saves/icon_DOOMO0.png" >/dev/null 
 w=$(grep -o 'write DOOMO1.SYS [0-9]* blocks -> [^(]*([0-9]* free, [0-9]* us)' "$OUT/saves/saves1.txt.log" | head -1)
 st="ok"; [ $r1 -eq 0 ] && [ $c1 -eq 0 ] && [ $r2 -eq 0 ] && [ $c2 -eq 0 ] || st="FAIL"
 res saves "$st" "(run1 $r1, vmu $c1, run2 $r2, vmu $c2) $w"
+
+# ---- the actual mailbox's inventory queries through the bakery and VMU ----
+dcrun inventory inventory1.txt --fresh --native-seed 0x5EED1234; r1=$?
+$CHECK "$(vmu inventory)" --expect DOOMO0.SYS >"$OUT/inventory/vmu1.txt" 2>&1; c1=$?
+dcrun inventory inventory2.txt --native-seed 0x5EED1234; r2=$?
+$CHECK "$(vmu inventory)" --expect DOOMO0.SYS >"$OUT/inventory/vmu2.txt" 2>&1; c2=$?
+st="ok"; [ $r1 -eq 0 ] && [ $c1 -eq 0 ] && [ $r2 -eq 0 ] && [ $c2 -eq 0 ] || st="FAIL"
+res inventory "$st" "(run1 $r1, vmu $c1, run2 $r2, vmu $c2) canonical and numeric item counts"
 
 # ---- full ----
 mkdir -p "$OUT/full/run/system/dc"

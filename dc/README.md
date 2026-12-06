@@ -28,9 +28,9 @@ Walk through United Park with the D-pad or stick, press A at a field station or 
 
 Checkpoints live on the first available VMU. The two alternating files, `HOOF0.VMS` and `HOOF1.VMS`, use three blocks each, and the first game keeps its own files. If the VMU is absent, insert one and press A to retry, or press B to start a guest session. A guest session keeps progress in memory even if a VMU is inserted later.
 
-Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study with mapped Dreamcast input, render the PVR frames and reload a VMU card image across fresh processes. Find the 640×480 captures and the card image in `dc/build/host/shots/hoof/`.
+Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study with mapped Dreamcast input, render the PVR frames and reload a VMU card image across fresh processes. The route now includes both witnesses, cancellation and saving inside the relief dialogue, every supply handover, separate courier and filing credits, and the single 20-fund payment. The completed shelter note must render identically after a fresh process reloads the VMU. Find the 640×480 captures and the card image in `dc/build/host/shots/hoof/`.
 
-With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. A third boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`. The two-boot route reached the report in 1,096 logic ticks on Flycast. Its busiest frame submitted 1,074 primitives (73,888 vertex bytes) with zero dropped. The two explicit VMU writes took 0.77 and 0.81 seconds and were the only measured ticks over the 33.3 ms budget.
+With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. It then corroborates the tracing, checks both relief dialogue pages and cancellation, saves Jules's linen bundle, and restarts before the delivery and Riley's filing. A final restart must display the same completed shelter note without changing the VMU. The checker reads both physical VMS records to verify the witnesses, courier, filer and single 20-fund payment. A separate boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`.
 
 The Hoof perspective camera presents an intermediate position on 60 Hz Dreamcast outputs. The simulation, controls and AICA producer run at 30 ticks per second, with button edges also sampled on intermediate refreshes. PAL 50 Hz keeps the existing timer-paced loop. [Controller route and measured cadence](../docs/HOOF_CONSOLE_CADENCE.md)
 
@@ -55,6 +55,7 @@ make -C dc audio-test                  # DC5: title, invaded town, combat with s
 make -C dc ow-test                     # DC7: the overworld scripts on Flycast against the host's software PVR
 make -C dc room-test                   # DC8: room_ref's golden frames and the house scripts on Flycast
 make dc-host-test                      # the 2D layer, the 3D batches and overworld, the house, the VMU file system and controls, the sound mixer on the host (no KOS needed)
+make -C dc/tests/vmu hcmd-test          # real mailbox inventory queries and core saves through vmusave.c, including a fresh-process reload
 make -C dc clean
 ```
 
@@ -63,6 +64,21 @@ environment is not set (prefix: `DC_PREFIX`, else `/opt/toolchains/dc`,
 else `~/dc`). Every core source (`core/sources.mk`) and `dc/src/*.c` is
 compiled with `kos-cc -std=gnu99 -O2 -Wall -Wextra -Werror` and the objects
 are linked directly (never through an archive) with `--gc-sections`.
+
+The pinned img4dc disc tools build in strict C99 mode. Host GCC 14 reports
+`implicit declaration of function 'realpath'` and then `strcasecmp` unless
+their POSIX declarations are enabled. The setup script supplies
+`-D_XOPEN_SOURCE=700 -include strings.h` only for img4dc, preserving its
+pinned source and the Dreamcast compiler flags. Rerunning setup resumes
+this stage after such a failure.
+
+The VMU host suite includes `hcmd-test`: the unchanged console mailbox and
+VMU adapter linked to the real core inventory and save codec, with the
+physical Maple, video and audio calls hosted. Canonical names and decimal
+item IDs must agree, queries must leave state and the VMU untouched, and a
+fresh process must recover the saved counts after card removal and
+reinsertion. `vmu-test` repeats the inventory assertions on both bakery
+replies through the actual CDI and a persisted Flycast VMU image.
 
 | output | what |
 |---|---|

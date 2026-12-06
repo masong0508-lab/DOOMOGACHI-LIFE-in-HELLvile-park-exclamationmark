@@ -41,11 +41,21 @@ Automatic checks for **Family Portrait** and **Bonejangles Bows** record
 each discovery once and wait for any earlier card. In Free Play the
 island hub shows the card when the player returns to normal navigation.
 
-Two festival routes still need a continuity pass before the cutscene
-rewrite. Hattie's performance needs to acknowledge the ghost established
-by her side quest when she lost her soul. The **Empty Parade** route
-needs crowd staging that agrees with the ending. Verify both against
-their corresponding successful routes and a save resumed before the festival.
+The festival keeps Hattie's lost-soul route: her ghost tests the microphone,
+delivers the same refrain, and lets Haze write the new material down. The
+overworld and credits draw a lost soul translucently without changing the
+resident's saved status or reviving them.
+
+At the **Empty Parade** finale, the stalls close and the Mayor waits at the
+Unity Stage beside an empty road. The credits retain the player, pet and
+team credits; the citizen ranks, cheering cast, confetti and fireworks are
+absent. The stage speech, ticker and end caption agree with that outcome.
+The complete ending resolver still gives secret and romance endings their
+existing priority. The quiet staging ends with the finale: citizens remain
+available in postgame and free visits. Native scene tests compare both
+routes, restore a save from before the festival, check the recorded ending,
+and verify that the E06 crowd restriction does not leak into a park visit.
+See [the captured scenes](media/festival/README.md).
 
 `story_debug_jump(chapter, beat)` sets up any beat (flags, items, pet,
 weapon, possessions, map, position). `story_debug_autowin(1)` makes

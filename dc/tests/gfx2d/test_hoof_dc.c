@@ -146,6 +146,86 @@ static void finish(void)
     press(DCP_START);
     CHECK(inspect(0xff, 3).analyst == 1);
 }
+static void watch(void)
+{
+    press(DCP_A); hold(0, 100); press(DCP_LEFT); press(DCP_A); press(DCP_B);
+}
+static void witnesses(void)
+{
+    press(DCP_A);
+    hold(DCP_LEFT, 32); hold(DCP_UP, 112); watch();
+    hold(DCP_DOWN, 112); hold(DCP_LEFT, 224); trigger(0);
+    hold(DCP_RIGHT, 224); hold(DCP_UP, 112); watch();
+    hold(DCP_DOWN, 112); hold(DCP_RIGHT, 32);
+    press(DCP_START);
+    HoofSlice saved = inspect(0xff, 4);
+    CHECK(saved.watch_signature == 2 && saved.watch_confirmed == 1);
+    CHECK(saved.relief.stage == HOOF_RELIEF_AVAILABLE && saved.world.campaign.life.actor == 0);
+    shot("both-witnesses");
+}
+static void relief_pages(const char *name, int epilogue)
+{
+    char filename[64];
+    if (epilogue) trigger(1);
+    else press(DCP_A);
+    CHECK(snprintf(filename, sizeof(filename), "%s-page-1", name) < (int)sizeof(filename));
+    uint32_t first = shot(filename);
+    press(DCP_A);
+    CHECK(snprintf(filename, sizeof(filename), "%s-page-2", name) < (int)sizeof(filename));
+    CHECK(shot(filename) != first);
+    press(DCP_A);
+}
+static void relief(const char *step)
+{
+    HoofSlice before, after;
+    CHECK(dc_hoof_load(&io, &before) == HOOF_SAVE_LOADED);
+    CHECK(before.watch_signature == 2 && before.watch_confirmed == 1);
+    press(DCP_A);
+    if (!strcmp(step, "cancel")) {
+        /* Holding A opens one page. Neither cancellation nor saving while
+         * reading page two is permission to accept the supply order. */
+        hold(DCP_A, 12); hold(0, 1); shot("cancel-page-1"); press(DCP_B);
+        hold(DCP_A, 12); hold(0, 1);
+        hold(DCP_A, 12); hold(0, 1); shot("cancel-page-2");
+        press(DCP_START); press(DCP_B);
+    } else if (!strcmp(step, "accept")) {
+        relief_pages("accept", 0); press(DCP_START);
+    } else if (!strcmp(step, "pack")) {
+        hold(DCP_LEFT, 256); trigger(0); relief_pages("pack", 0);
+        trigger(0); /* the courier must finish the handover before switching */
+        press(DCP_START);
+    } else if (!strcmp(step, "deliver")) {
+        trigger(0); /* the restriction also survives a fresh process */
+        hold(DCP_RIGHT, 136); hold(0, 80); shot("shelter-before");
+        relief_pages("deliver", 0); hold(0, 80); shot("shelter-after");
+        press(DCP_START);
+    } else if (!strcmp(step, "file")) {
+        hold(DCP_LEFT, 136); trigger(0); hold(DCP_RIGHT, 256);
+        relief_pages("file", 0); press(DCP_A); /* a repeated report cannot pay twice */
+        press(DCP_START);
+    } else {
+        CHECK(!strcmp(step, "epilogue") || !strcmp(step, "readonly"));
+        if (!strcmp(step, "epilogue")) hold(DCP_LEFT, 120);
+        relief_pages(step, 1);
+        trigger(1); press(DCP_B); /* leaving the reopened note is read-only */
+        if (!strcmp(step, "epilogue")) press(DCP_START);
+    }
+    unsigned stage = !strcmp(step, "cancel") ? 0 : !strcmp(step, "accept") ? 1 :
+                     !strcmp(step, "pack") ? 2 : !strcmp(step, "deliver") ? 3 : 4;
+    after = inspect(0xff, before.world.generation + (strcmp(step, "readonly") != 0));
+    CHECK(after.relief.stage == stage);
+    CHECK(after.relief.courier == (stage >= 2 ? 2 : 0));
+    CHECK(after.relief.filer == (stage == 4 ? 1 : 0));
+    CHECK(after.world.campaign.life.actor == (stage == 2 || stage == 3 ? 1u : 0u));
+    CHECK(after.world.home.funds == before.world.home.funds +
+          (before.relief.stage == HOOF_RELIEF_DELIVERED && stage == HOOF_RELIEF_FILED ? 20u : 0u));
+    CHECK(after.collector == before.collector && after.analyst == before.analyst &&
+          after.custodian == before.custodian && after.site == before.site);
+    CHECK(!memcmp(after.field_signatures, before.field_signatures, sizeof(after.field_signatures)));
+    CHECK(after.watch_signature == 2 && after.watch_confirmed == 1);
+    CHECK(!memcmp(&after.score, &before.score, sizeof(after.score)));
+    if (!strcmp(step, "readonly")) CHECK(writes == 0);
+}
 static void recovery(VmuVol *volume)
 {
     uint8_t file[3*VMU_BLOCK];
@@ -217,6 +297,8 @@ int main(int argc, char **argv)
     } else {
         image_file(0); hoof_game_init();
         if (!strcmp(argv[1], "finish")) { finish(); image_file(1); }
+        else if (!strcmp(argv[1], "witnesses")) { witnesses(); image_file(1); }
+        else if (!strncmp(argv[1], "relief-", 7)) { relief(argv[1] + 7); image_file(1); }
         else {
             CHECK(!strcmp(argv[1], "verify"));
             CHECK(inspect(0xff, 3).analyst == 1);

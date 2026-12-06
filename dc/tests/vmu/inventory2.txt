@@ -1,0 +1,24 @@
+# Fresh emulator process, same physical VMU image.
+expect-save 0
+verify 0
+load 0
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+expect-item 39 1
+expect-item 40 1
+
+# The longer bakery reply must grant the same single pair of key items.
+scene STORY 102
+wait 60
+talk 1
+skip-to "opens the muffin"
+wait 120
+press DOWN
+press A
+skip-talk
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+save 0
+load 0
+expect-item 39 1
+expect-item 40 1

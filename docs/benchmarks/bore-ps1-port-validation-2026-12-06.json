@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-06",
+  "scope": "Updated original BORE NTSC PlayStation disc build and basic disc-boot/controller/save/load smoke test",
+  "source": {
+    "repository": "masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark",
+    "base_commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+    "working_tree": "Original-game festival updates built before the publishing commit; the production diff and file hashes identify those inputs.",
+    "production_diff_sha256": "7d606550c3fbce563de5e69e6a801c30b493f94ed15151884b1aa83aaf1e3e80",
+    "production_diff_paths": [
+      "core/src",
+      "core/include",
+      "core/gen",
+      "core/data",
+      "core/lang",
+      "core/tools",
+      "ps1/src",
+      "ps1/CMakeLists.txt",
+      "ps1/iso.xml",
+      "ps1/system.cnf"
+    ],
+    "input_snapshot": {
+      "name": "original-build-inputs.json",
+      "files": 1169,
+      "sha256": "6000ecdc041f28e6b53c8ba20d10fb88bdb05b9e66e8e0b03b3ecb3f539cf18f",
+      "comparison_after_build": "No file changed between the captured snapshot and build completion. Subsequent harness/test edits are not linked into the game."
+    },
+    "key_production_file_sha256": {
+      "core/src/credits.c": "1a6846440b3ab7ce16ddf3ac999ed9ab124c7fc01838eca46d746299cc907ed9",
+      "core/src/overworld_npc.c": "f1f993758959badb3a1e1ce861528c8e6ec233875c0fa2c40517b2c92288aafc",
+      "core/src/story_ch34.c": "a3f561f3bded11bb6e9528e981a75d4a8c77f5418ff6f1ffee19731f748023d7",
+      "core/src/story_ch34.h": "6ba0b0669a9f6c9239161aae449c754515461ab597117f93bc489da5d5028b99",
+      "core/data/story/ch4/ep47.dsc": "193affc13912b2cec98453da3587d763afc8d51dfce001dbc3ad94c478a37991",
+      "core/gen/txt_dict.c": "08b0e90c0d9c94d5786c53786420c7708fdc5030092ba122758d0e7dda6d58cd"
+    }
+  },
+  "toolchain": {
+    "runtime_sdk": {
+      "name": "PSn00bSDK",
+      "version_metadata": "0.24",
+      "source_commit": "5d9aa2d3dfc7d6e51c2eb942ab4cdbae5571a40a",
+      "matches_existing_ci_source_pin": true,
+      "installed_files": 78,
+      "installed_manifest_sha256": "1eb55e92e9dbcc511a933c8b349e78700ff042af9b4376db744de17aa4c3d388"
+    },
+    "compiler": {
+      "target": "mipsel-none-elf",
+      "gcc_version": "12.3.0",
+      "binutils_version": "2.40",
+      "download": "https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24/gcc-mipsel-none-elf-12.3.0-Linux.zip",
+      "gcc_sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+      "cc1_sha256": "260d5a2445bad2467179a7ae193833a871fdd5012e66eb3000f36e8e359f763e",
+      "ld_sha256": "bc4c76abe09f82094fac2177047aaa20e094a4ab93690551d30ddb9b3b83922c"
+    },
+    "disc_packer": {
+      "name": "mkpsxiso",
+      "version": "2.03",
+      "download": "https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24/PSn00bSDK-0.24-Linux.zip",
+      "binary_sha256": "c120ef83a49298be7a7471457ded1fbdcf410b22a50190ad4a50dc87dc71d8d0"
+    },
+    "archive_hash_note": "Compiler and host-tool archive hashes were not retained; hashes above identify the installed binaries actually used."
+  },
+  "intro": {
+    "source_artifact": {
+      "workflow_run": 47711566002,
+      "artifact_id": 16013704274,
+      "artifact_name": "doomogachi-ps1",
+      "source_commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+      "zip_sha256": "398b08a871195948296e49c8ad731be66c7e16b771f00ac37f71083c2cb3311b"
+    },
+    "INTRO.STR": {
+      "bytes": 3504000,
+      "sha256": "b6559e1310aa4ea5669142cdaf8c61d963d9f9f3d307f0685f8807bd23580c15"
+    },
+    "required_at_configure_and_disc_verification": true,
+    "emulated_frames_played": 149
+  },
+  "build": {
+    "configure": "cmake --fresh -S ps1 -B BUILD -G Ninja -DCMAKE_TOOLCHAIN_FILE=PINNED_SDK/lib/libpsn00b/cmake/sdk.cmake -DPSN00BSDK_TARGET=mipsel-none-elf -DCMAKE_BUILD_TYPE=Release -DDOOMO_INTRO_STR=INTRO.STR -DDOOMO_INTRO_REQUIRED=ON",
+    "command": "cmake --build BUILD --parallel 2",
+    "exit_code": 0,
+    "targets": 370,
+    "r3000_mips_i_check": "pass",
+    "stack_headroom_bytes": 78800,
+    "stack_guard_minimum_bytes": 65520,
+    "plan_gate_bytes": 73728,
+    "overlay_groups": 25,
+    "raw_disc_verification": "pass: --require-intro, all required normal resources, byte-matched DOOMO.EXE and TALK_EN.BIN",
+    "TALK_EN.BIN": {
+      "bytes": 2960130,
+      "sha256": "0d4f5759e97b18c5d85430402c936647e040fe5bb932ccb7f330d1dcf01aa5e0"
+    }
+  },
+  "disc": {
+    "doomogachi.bin": {
+      "bytes": 13272336,
+      "sha256": "a36206cea619d62104d298b4568dbbac2cd62608045f1756533a7b5024c2b87d"
+    },
+    "doomogachi.cue": {
+      "bytes": 73,
+      "sha256": "221320ed963652caffefb999d41dd4f9b73ec3ac28f31b2ec7bc245681a301ed"
+    },
+    "doomogachi.exe": {
+      "bytes": 1288192,
+      "sha256": "a6c9889b0d623d44e5c5d16afde848116287113b9ee1eeab4cb92787e5175c22"
+    },
+    "doomogachi.map": {
+      "bytes": 699124,
+      "sha256": "de57602db178a352e328e2561d3f24c0f445f3062fb6df650a44ceb7908546b2"
+    }
+  },
+  "emulator": {
+    "name": "PCSX-Redux",
+    "build": 516,
+    "source_commit": "ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e",
+    "archive_sha256": "9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14",
+    "openbios_sha256": "bc36eb489efc42a08559e50daf5d9307056fc6f31253f37b1b912ff28fb731c9",
+    "display": "NTSC, Xvfb, software OpenGL"
+  },
+  "smoke": {
+    "command": "python3 ps1/harness/run.py --cue BUILD/doomogachi.cue --script ps1/harness/scripts/game_smoke.txt --out EMPTY_OUTPUT --emu PCSX_REDUX --bios OPENBIOS --expect \"memcard: wrote\"",
+    "script_sha256": "3321f402634218050b2b872bd1731acd922f0d51b11c8bcfa5e758dc1bdc1ec2",
+    "script_changed": false,
+    "side_loaded_executable": false,
+    "exit_code": 0,
+    "harness_end_code": 0,
+    "screenshots": 7,
+    "checks": [
+      "all 35 sound effects preloaded",
+      "part scripts and icons loaded",
+      "Talk bank and sprites loaded",
+      "title scene",
+      "title controller movement",
+      "UI gallery navigation",
+      "real memory-card save",
+      "valid save assertion",
+      "save reload",
+      "UI gallery restored",
+      "return to title"
+    ],
+    "card_write": {
+      "file": "BASLUS-DOOMO1B",
+      "payload_bytes": 470,
+      "blocks": 1
+    },
+    "harness_results_sha256": "a84fc86fc7cf805e89e2b9794f59aef8cb3fc7e50c7a0666658a06338ed07853",
+    "tty_log_sha256": "99385e492e926a3c516e698932e69ae1d98c9c19954f840a8f298008a99fbf44"
+  },
+  "harness_compatibility_fix": {
+    "observed": "The compiler nm emits sign-extended addresses such as ffffffff80148d5c. Passing these values to Lua doubles rounded the mailbox address to ffffffff80149000, preventing lockstep.",
+    "before_smoke": {
+      "exit_code": 1,
+      "timeout_seconds": 300,
+      "screenshots": 0
+    },
+    "fix": "Normalize parsed map addresses to 32-bit PS1 pointers before writing the Lua environment values.",
+    "regression": "HarnessSymbols uses real mailbox, frame-counter and pad-force symbol rows in both ordinary 8-digit and sign-extended formats.",
+    "before_regression_failed_subtests": 3,
+    "after_tool_suite_passed": 36,
+    "after_tool_suite_skipped": 0,
+    "game_binary_changed_by_harness_fix": false
+  },
+  "not_verified": [
+    "physical PS1 hardware",
+    "physical memory-card removal during writing",
+    "PAL timing",
+    "console playthrough of the updated festival route",
+    "full original-game campaign",
+    "original-game performance budgets or audio quality"
+  ]
+}

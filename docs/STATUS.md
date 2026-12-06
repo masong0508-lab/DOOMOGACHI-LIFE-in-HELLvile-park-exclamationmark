@@ -1,4 +1,39 @@
-# Status: what is done, what is playable, what is left (2026-11-06 refresh)
+# Status: playable builds and remaining work
+
+## December 6, 2026
+
+The original game, Hoof and the companion BORE2 project have separate builds
+and evidence. The November snapshot below is historical; its Dreamcast
+"draws nothing" and early performance statements do not describe the current
+ports.
+
+The original game's latest content pass preserves Hattie's ghost at the
+festival and stages the Empty Parade consistently from the Mayor's speech
+through the credits. The full parade, secret-ending priority, saved
+lost-soul state and populated free visits are covered by native scene tests.
+The exact GBA ROM has completed Nana's spoon-game/home journey and the
+Chapter 4 presentation script. Its park view measures 24.0 drawn FPS at
+30.0 logic ticks/s; the summit and Wall windows measure 29.8 drawn FPS.
+These are measured windows, not a claim that every scene reaches 30 FPS.
+
+| Game / port | Verified scope |
+| --- | --- |
+| Original shared core | All 1,933 native unit tests pass, including five new festival regressions and 110 story tests; save IDs, generated content and pack bounds checked. [Validation](benchmarks/bore-festival-validation-2026-12-06.json) · [Scenes](media/festival/README.md) |
+| Original GBA | Current ROM builds within the unchanged ROM/RAM/stack guards; bakery/home and Chapter 4 emulator journeys pass. |
+| Original PS1 | Current disc builds with the exact CI SDK source pin, retained intro, all 25 overlays and post-link memory/CPU/disc checks. Actual disc boot, intro, controller, save validation and load pass; full campaign and PS1 festival replay remain open. [Validation](benchmarks/bore-ps1-port-validation-2026-12-06.json) |
+| Hoof GBA | The 50-process route suite and final seven relief processes passed at the measured 30.0–30.2 FPS windows. [Report](benchmarks/hoof-relief-validation-2026-12-06.json) |
+| Hoof PS1 | Real disc/controller journey, card corruption recovery, both witnesses and relief cold boots pass; measured walks 30 FPS. [Report](benchmarks/hoof-ps1-port-validation-2026-12-06.json) |
+| PS2 | Source `b6e7e6f2` passed its PS2 workflow, including Hoof disc controller/cold-boot save checks and the original-game Play! checks. This does not claim a new festival build or a physical-console campaign. [Run](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/47711566022) |
+| Dreamcast | Both current self-booting discs build and pass ELF checks. Original bakery/inventory/save assertions pass across two Flycast boots with valid VMU records. Hoof passes six boots through both witnesses, relief delivery, the single payment, saved epilogue and no-VMU guest play. Host checks also cover 128,657 VMU cases and 265 write-process / 274 cold-read mailbox assertions. These routes do not establish a full campaign or physical-hardware pass. [Validation](benchmarks/dreamcast-port-validation-2026-12-06.json) |
+| BORE2 | Separate [repository](https://github.com/masong0508-lab/bore2): [published PS1 repair](https://github.com/masong0508-lab/bore2/commit/f770a56008528c53cb5c46993eca58f6b23702c5) reduces recursive clipping stack use while preserving depth eight and exact GPU command streams. It retains the concurrent roof-cache/memory repair. The standard disc boots on stock 2 MiB emulation; combined-build city FPS is not yet remeasured. DS/DSi, Android and Dreamcast have separate workflows. |
+| Classic BORE GBA / SNES | The separate [bore-gba repository](https://github.com/masong0508-lab/bore-gba) retains its recovered SNES M61 port. Its latest BORE-specific GBA/SNES/native SNES runs passed; unrelated later GodGuy work is outside this pass. |
+
+Open work includes physical-console verification, the original GBA's remaining
+30 FPS gaps, the extended Hoof campaign, and the existing translation backlog.
+New English festival branches have Spanish translations; this does not finish
+the older untranslated or stale story rows.
+
+## Historical November 6, 2026 snapshot
 
 A read of the repo plus native runs: `make -C core test` on this tree finished with 0 failures (861 tests;
 160 scripted playthroughs, 19 press journeys at 240x160 and 320x240), `make -C core story-check` and `check-gen` clean, and the native runner links

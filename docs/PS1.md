@@ -1277,6 +1277,13 @@ cmake --build --preset ps1 --target harness             # the whole game suite
 cmake --build --preset ps1-enginetest --target harness  # the engine suite
 ```
 
+The symbol map must match the executable; pass `--map FILE` when it is not
+the adjacent `doomogachi.map`. The reader accepts both ordinary 8-digit
+PS1 addresses and the 64-bit sign-extended addresses printed by some
+`mipsel-none-elf-nm` builds. It normalizes them to 32 bits before passing
+them to Lua, preserving the exact mailbox and frame-counter addresses.
+`python3 ps1/tools/test_tools.py HarnessSymbols` covers both map formats.
+
 * **Same scripts as the native runner** (`core/build/runner --script`):
   `wait`, `press`, `hold`, `down`/`up`, `release`, `shot`, `scene`, `push`,
   `expect-scene`, `save`/`load`/`expect-save`, `type`, `log`, `no-stubs`;

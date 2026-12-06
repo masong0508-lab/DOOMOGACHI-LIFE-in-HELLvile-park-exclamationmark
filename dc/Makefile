@@ -287,6 +287,14 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	    --script $(DC)/hoof/field.txt --shots $(SHOTS) --timeout 300
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/continue.txt --shots $(SHOTS) --timeout 300
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/relief.txt --shots $(SHOTS) --timeout 300
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/relief_continue.txt --shots $(SHOTS) --timeout 300
+	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/relief-saved-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/relief_readonly.txt --shots $(SHOTS) --timeout 300
+	cmp $(BUILD)/relief-saved-vmu.bin $(BUILD)/run/system/dc/vmu_save_A1.bin
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300

@@ -154,6 +154,7 @@ jobs:
             dc/build/shots/
             dc/build/hoof/shots/
             dc/build/host/shots/hoof/
+            dc/build/host-vmu/out/
             dc/harness/build/flycast_build.log
           retention-days: 14
           if-no-files-found: ignore

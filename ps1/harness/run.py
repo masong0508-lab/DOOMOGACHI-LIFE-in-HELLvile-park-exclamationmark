@@ -377,7 +377,9 @@ def find_symbol(map_path, name):
         for line in open(map_path):
             p = line.split()
             if len(p) >= 3 and p[0] == name:
-                return int(p[2], 16)
+                # Some nm builds sign-extend MIPS addresses to 64 bits.
+                # Keep PS1 pointers exact when Lua reads them as doubles.
+                return int(p[2], 16) & 0xffffffff
     except OSError:
         pass
     return 0

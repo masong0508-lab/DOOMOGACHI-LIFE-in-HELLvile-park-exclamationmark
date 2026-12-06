@@ -6,6 +6,9 @@
 #                                 every write, the icons, the pad and
 #                                 keyboard mapping), then dc/harness/
 #                                 vmu_check.py on the card image it wrote
+#   make -C dc/tests/vmu hcmd-test
+#                                 the real mailbox, core inventory/save
+#                                 codec and vmusave.c across two processes
 #   make -C dc/tests/vmu SAN=1 BUILD=../../build/host-vmu-san test
 #                                 the same under ASan/UBSan
 #
@@ -40,8 +43,13 @@ NATIVE_PLAT := $(filter-out $(CORE)/native/runner_main.c,$(sort $(wildcard $(COR
 NATIVE_OBJS := $(patsubst $(CORE)/%.c,$(CORE_BUILD)/obj/%.o,$(NATIVE_PLAT))
 
 OWN := $(BUILD)/vms.o $(BUILD)/padmap.o $(BUILD)/save_icon.o $(BUILD)/png.o $(BUILD)/test_vmu.o
+HCMD_OWN := $(BUILD)/hcmd.o $(BUILD)/vmusave.o $(BUILD)/test_hcmd.o $(BUILD)/plat_native_vmu.o \
+            $(BUILD)/vms.o $(BUILD)/save_icon.o
+HCMD_NATIVE := $(filter-out $(CORE_BUILD)/obj/native/plat_native.o,$(NATIVE_OBJS))
+SAVE_CALLS := plat_save_write plat_save_read plat_save_erase plat_save_scratch \
+              plat_save_stream_begin plat_save_stream_write plat_save_stream_end plat_save_read_at
 
-.PHONY: all test corelib clean
+.PHONY: all test hcmd-test corelib clean
 all: $(BUILD)/test_vmu
 
 corelib:
@@ -64,7 +72,34 @@ $(BUILD)/test_vmu.o: $(HERE)/test_vmu.c
 $(BUILD)/test_vmu: corelib $(OWN)
 	$(CC) $(LDFLAGS) -o $@ $(OWN) $(CORE_OBJS) $(NATIVE_OBJS) -lm
 
-test: $(BUILD)/test_vmu
+$(BUILD)/hcmd.o: $(ROOT)/dc/src/hcmd.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(ROOT)/dc/tests/mock -c $< -o $@
+
+$(BUILD)/vmusave.o: $(ROOT)/dc/src/vmusave.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(ROOT)/dc/tests/mock -c $< -o $@
+
+$(BUILD)/test_hcmd.o: $(HERE)/test_hcmd.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(ROOT)/dc/tests/mock -c $< -o $@
+
+$(BUILD)/plat_native_vmu.o: $(CORE)/native/plat_native.c
+	@mkdir -p $(dir $@)
+	# Leave all save calls to vmusave.c and the console's weak streaming defaults.
+	$(CC) $(CFLAGS) $(foreach fn,$(SAVE_CALLS),-D$(fn)=unused_$(fn)) \
+	    -Dplat_test_flags=unused_plat_test_flags -c $< -o $@
+
+$(BUILD)/test_hcmd: corelib $(HCMD_OWN)
+	$(CC) $(LDFLAGS) -o $@ $(HCMD_OWN) $(CORE_OBJS) $(HCMD_NATIVE) -lm
+
+hcmd-test: $(BUILD)/test_hcmd
+	@mkdir -p $(BUILD)/out
+	$(BUILD)/test_hcmd write $(BUILD)/out/hcmd-card.bin
+	$(BUILD)/test_hcmd read $(BUILD)/out/hcmd-card.bin
+	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/hcmd-card.bin --expect DOOMO0.SYS
+
+test: $(BUILD)/test_vmu hcmd-test
 	@mkdir -p $(BUILD)/out
 	$(BUILD)/test_vmu $(BUILD)/out
 	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/card.bin \

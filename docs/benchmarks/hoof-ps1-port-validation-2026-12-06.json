@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-06",
+  "scope": "Hoof PlayStation disc in PCSX-Redux; original-game synthetic save slot preservation only",
+  "source": {
+    "repository": "masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark",
+    "commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+    "workflow_run": 47711566002,
+    "artifact_id": 16013467680,
+    "artifact_name": "hoof-field-study-ps1",
+    "artifact_zip_sha256": "ddb242fd24db2c2bd4bb47f11626fd8c2ee22e3a93128e9c17032e0038a58a1d"
+  },
+  "disc": {
+    "hoof.bin": {
+      "bytes": 834960,
+      "sha256": "1ee5d04b2b5390eb8f445b98da7cd4ad382a5c9cef3c12a464268f4819d0fac3"
+    },
+    "hoof.cue": {
+      "bytes": 67,
+      "sha256": "044d8577f44fcd601a4365aeaa81586cd1607ce0bebe06b32e50df8708a938be"
+    },
+    "hoof.exe": {
+      "bytes": 677888,
+      "sha256": "d636b946c80f61588b239a054b2b8d6226e8546687af8de1e98dcd19eb35d017"
+    },
+    "hoof.map": {
+      "bytes": 18318,
+      "sha256": "b19a347a5e5e2d5b762d55f120a428896140c59985efbd8181bc00b0239a8430"
+    }
+  },
+  "emulator": {
+    "name": "PCSX-Redux",
+    "build": 516,
+    "source_commit": "ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e",
+    "archive_sha256": "9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14",
+    "openbios_sha256": "bc36eb489efc42a08559e50daf5d9307056fc6f31253f37b1b912ff28fb731c9",
+    "display": "NTSC, Xvfb, software OpenGL"
+  },
+  "verified": {
+    "disc_layout_and_artifact_checksums": true,
+    "existing_journey": {
+      "command": "python3 sequel/ports/ps1/test_card.py --build BUILD --out EMPTY_OUTPUT --emu PCSX_REDUX --bios OPENBIOS",
+      "exit_code": 0,
+      "separate_boots": 12,
+      "checkpoints": [
+        "collect",
+        "deliver",
+        "handoff",
+        "resume",
+        "recover-crc",
+        "recover-allocation",
+        "recover-title-sector",
+        "foreign",
+        "unreadable-directory",
+        "peg-watch",
+        "reopen-peg-watch",
+        "peg-watch-song"
+      ],
+      "final_generations": [
+        5,
+        6
+      ],
+      "final_card_sha256": "7a3701886524b255123c995f35778a7d015820a0640a04d3b8c8ffa4553b4b2e",
+      "screenshots": 34
+    },
+    "presented_fps": {
+      "home": 30.0,
+      "overview": 30.0,
+      "avenue": 30.0,
+      "notebook": 30.0,
+      "window_frames": {
+        "home": 90,
+        "overview": 90,
+        "avenue": 96,
+        "notebook": 90
+      },
+      "maximum_display_interval_in_these_windows_ms": 33.3,
+      "excludes": "disc boot, synchronous card operations and unmeasured scenes"
+    },
+    "additional_relief_journey": {
+      "exit_code": 0,
+      "second_witness": "Riley independently confirmed Jules's observation through controller input; first witness preserved",
+      "checkpoints": [
+        {
+          "name": "relief-offer-cancel",
+          "relief": {
+            "stage": 0,
+            "courier": 0,
+            "filer": 0,
+            "funds": 60,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-accept",
+          "relief": {
+            "stage": 1,
+            "courier": 0,
+            "filer": 0,
+            "funds": 60,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-pack",
+          "relief": {
+            "stage": 2,
+            "courier": 2,
+            "filer": 0,
+            "funds": 60,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-deliver",
+          "relief": {
+            "stage": 3,
+            "courier": 2,
+            "filer": 0,
+            "funds": 60,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-file",
+          "relief": {
+            "stage": 4,
+            "courier": 2,
+            "filer": 1,
+            "funds": 80,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-epilogue",
+          "relief": {
+            "stage": 4,
+            "courier": 2,
+            "filer": 1,
+            "funds": 80,
+            "first_witness": 2,
+            "confirmed": 1
+          }
+        },
+        {
+          "name": "relief-final-restart"
+        }
+      ],
+      "final_generations": [
+        12,
+        13
+      ],
+      "final_card_sha256": "5f244c597912940b2fff8d633905ff662c715ec1c64be9f57f30bac6c3a026aa",
+      "checks": [
+        "cancel either page without accepting",
+        "held confirmation advances one page only",
+        "manual save while a scene is open",
+        "cold boot restores each prior checkpoint",
+        "preceding physical bank remains unchanged",
+        "courier cannot switch before delivery",
+        "delivery visibly changes shelter in field and map",
+        "two distinct pages for all five scenes",
+        "R opens completed epilogue; A opens music studio",
+        "courier Jules and filer Riley retain separate credit",
+        "filing pays 20 once; replay and restart retain funds 80",
+        "full score, field credits and both witness signatures preserved"
+      ],
+      "adapter": "Reused sequel/slice/test_gba.py relief_journey with PS1 card-block offsets, full intended walk counts, and an explicit released tick between held confirmations. GBA audio-reset and expect-audio commands were omitted because this PS1 harness has no equivalent audio sample assertion. No SPU audio quality or waveform claim.",
+      "screenshots": 38
+    },
+    "original_game_save_preservation": {
+      "synthetic_file": "BASLUS-DOOMO0",
+      "directory_entry_and_8192_byte_block_unchanged": true,
+      "full_original_game_playthrough": false
+    },
+    "host_checks": {
+      "ps1_build_tools": {
+        "passed": 36,
+        "skipped": 0
+      },
+      "ps1_overlay_guards": {
+        "passed": 6,
+        "skipped": 0
+      },
+      "verified_archive_download": {
+        "passed": 5,
+        "original_command_failed_cases": 5
+      },
+      "ps2_hoof_presenter_assertions": 552,
+      "ps2_hoof_memory_card_assertions": 137
+    }
+  },
+  "ci_bootstrap_regression": {
+    "failed_job": 146282166993,
+    "observed_error": "Pinned archive URL returned HTTP 404; curl --retry alone did not retry it.",
+    "fix": "Five total attempts including HTTP errors, bounded timeouts, checksum-verified temporary download, atomic cache insertion and hash verification on cache reuse. The emulator URL and expected SHA-256 are unchanged.",
+    "live_public_download_and_cache_verified": true
+  },
+  "not_verified": [
+    "physical PS1 console",
+    "physical card removal during a write",
+    "PAL timing",
+    "SPU audio samples in the added relief run",
+    "full original BORE campaign",
+    "updated original-game festival content; this Hoof artifact is from the stated source commit"
+  ]
+}

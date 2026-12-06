@@ -122,6 +122,7 @@ frames, and the log is what the core logs.
 | `audio-reset` / `audio [LABEL]` / `expect-audio MIN [LABEL]` | peak-to-peak of the 16-bit output since `audio-reset` |
 | `expect-underruns MAX` / `expect-sfx MIN` / `audio-stats [LABEL]` | DC5: the game's sound underruns plus late AICA refills (mailbox `snd_underruns` + `snd_starved`) since `audio-reset` must be at most MAX / the sound effects it started (`snd_started`) at least MIN / print the game's sound counters (slots, ring, underruns, gaps, clips, effects, the content hash, the mixer's time per tick, the longest refill interval) |
 | `side M [S]` / `talk ID` / `cell X Y` | DC7: the native runner's story commands (mission M's state, talk to resident ID, step on a cell; mailbox 18-20) |
+| `expect-item "NAME" COUNT` | check the real inventory without changing it; use the canonical item name or decimal item ID and a count from 0 to 99. Unknown items fail the assertion. |
 | `skip-talk [MAX]` / `skip-to "TEXT" [MAX]` / `skip-to-scene NAME [MAX]` | DC7: press A (1 tick, then 10 released, as the native runner) until the conversation is over / the dialogue's top line contains TEXT / NAME is the top scene; fail after MAX presses (120 / 80 / 80) |
 | `expect-text "TEXT"` | DC7: the dialogue's top line contains TEXT (the first 19 characters are compared: the mailbox's `name`) |
 | `no-stubs` / `clock HH MM` | DC7: fail if a core stub logged `STUB:` so far / set the town clock |

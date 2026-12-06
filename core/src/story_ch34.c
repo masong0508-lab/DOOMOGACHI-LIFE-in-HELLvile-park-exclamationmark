@@ -118,6 +118,14 @@ static int alive(int id)
     return r && r->status != RES_EMPTY && r->status != RES_DEAD;
 }
 
+int ch34_empty_parade(void)
+{
+    /* Use the complete ending rule, including the secret/romance priorities.
+     * Derive this from the save's existing facts; no new saved route flag. */
+    return doomo_town.mode == TOWN_STORY && cur() == BEAT_C4_STAGE && !done(E47) &&
+           ending_resolve_finale() == ENDING_E06;
+}
+
 static int possessed(int id)
 {
     const DoomoResident *r = town_res(id);
@@ -476,6 +484,10 @@ static void action(int a, int p)
         story_say_txt(NAR, say[(st->branch >> 2) & 3]);
         break; }
     case C34A_REFRESH: ow_refresh_cast(); break;
+    case C34A_EMPTY_PARADE:
+        vm_set_var(2, ch34_empty_parade());
+        ow_refresh_cast();                       /* attendance may change while walking to the stage */
+        break;
     default: break;
     }
 }
@@ -1160,16 +1172,18 @@ static const CastRow cast_rows[] = {
 
 int ch34_cast(int map, StoryNpcSpot *out, int max)
 {
-    int e, n = 0, i, k;
+    int e, n = 0, i, k, empty;
     Target t;
     sync_if_moved();
     e = ep();
     if (e < 0) return 0;
+    empty = map == MAPID_PARK_UNITED && ch34_empty_parade();
     t = target();
     for (i = 0; i < DOOMO_COUNTOF(cast_rows) && n < max; i++) {
         const CastRow *c = &cast_rows[i];
         int id = c->id, dup = 0, fl = NPCF_FIXED, x = c->x, y = c->y;
         if (c->map != map || e < c->lo || e > c->hi || !alive(id)) continue;
+        if (empty && id != ID_MAYOR) continue;  /* the Mayor still opens the credits */
         for (k = 0; k < n; k++) if (out[k].id == id) dup = 1;
         if (dup) continue;
         if (e == E33 && map == MAPID_HAHALAND_INVADED && (k = host_nest(id)) >= 0) {

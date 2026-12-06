@@ -6,7 +6,7 @@
 @pack ep47 kind=episode chapter=4 minutes=25
 
 string O47_STALLS "Help the stall-keepers: follow the arrow (@0/4)"
-string O47_STAGE "Everyone is gathering at the Unity Stage (N)"
+string O47_STAGE "Meet the Mayor at the Unity Stage (N)"
 
 script s47_open
   music SONG_FESTIVAL
@@ -65,6 +65,12 @@ script s47_photo_home
 end
 
 script s47_joke
+  jif SF_HATTIE_LOST ghost
+  jmp setup
+ghost:
+  say nar "Hattie's ghost floats up / to the microphone. She / tests it. It works."
+  [R5]
+setup:
   sfx SFX_TIK
   say hattie NEUTRAL "So. {..}We don't talk about / the other side."
   [R13]
@@ -81,7 +87,13 @@ script s47_joke
   say mayor SHOCK "...Ha?"
   [R8]
   sfx SFX_HAPPY
+  jif SF_HATTIE_LOST ghost_note
   say nar "They laugh harder. Hattie / writes that down."
+  jmp complete
+ghost_note:
+  say nar "They laugh harder. Haze / writes it down. Hattie's / pencil falls through her."
+  say hattie HAPPY "Great. Now my material / is ghostwritten."
+complete:
   native CB_C34 C34A_BIT C34_ST_JOKE
 end
 
@@ -108,6 +120,18 @@ script s47_buffet
 end
 
 script s47_stage
+  native CB_C34 C34A_EMPTY_PARADE
+  jlt v2 1 crowded
+  music SONG_SAD
+  say nar "The stalls are packed away. / No one waits along the / parade road."
+  [R13]
+  say mayor SAD "I wrote a speech for / everyone. {..}I'll save it."
+  [R5]
+  say mayor NEUTRAL "The road is open. You can / still walk it."
+  [R8]
+  say nar "@E settles beside you. / One small beep. / The first step is yours."
+  end
+crowded:
   music SONG_FESTIVAL
   sfx SFX_FANFARE
   say mayor HAPPY "Citizens of Hillvile! / Citizens of Hellvile! / Citizens of... BOTH!"

@@ -13,6 +13,7 @@ Stdlib only; the tests that need the MIPS compiler are skipped without
 one. The VRAM cache test uses the host C compiler.
 """
 import contextlib
+import importlib.util
 import io
 import os
 import re
@@ -33,9 +34,32 @@ import strsec           # noqa: E402
 import verify_game_disc # noqa: E402
 from pathlib import Path
 
+_harness_spec = importlib.util.spec_from_file_location(
+    "ps1_harness_run", Path(HERE).parent / "harness" / "run.py")
+harness_run = importlib.util.module_from_spec(_harness_spec)
+_harness_spec.loader.exec_module(harness_run)
+
 CROSS = next((p for p in ("mipsel-linux-gnu-", "mipsel-none-elf-") if shutil.which(p + "gcc")), None)
 CFLAGS = ["-O1", "-G8", "-march=r3000", "-mabi=32", "-msoft-float", "-mno-abicalls", "-fno-pic",
           "-ffreestanding", "-fno-builtin", "-nostdlib", "-ffunction-sections", "-fdata-sections"]
+
+
+class HarnessSymbols(unittest.TestCase):
+    def test_preserves_exact_ps1_addresses_from_both_nm_formats(self):
+        # mipsel-none-elf-nm can print these real PS1 addresses sign-extended
+        # to 64 bits. Passing that value to Lua rounds away low address bits.
+        symbols = {"g_hcmd": ("D", "80148d5c", "b4"),
+                   "g_loop_frames": ("B", "8014a008", "4"),
+                   "g_pad_force": ("B", "8016cfd8", "14")}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "doomogachi.map"
+            for prefix in ("", "ffffffff"):
+                path.write_text("".join(f"{name} {kind} {prefix}{addr} {size}\n"
+                                        for name, (kind, addr, size) in symbols.items()))
+                for name, (_, addr, _) in symbols.items():
+                    with self.subTest(prefix=prefix, symbol=name):
+                        self.assertEqual(harness_run.find_symbol(path, name), int(addr, 16))
+                self.assertEqual(harness_run.find_symbol(path, "absent"), 0)
 
 
 class VramCache(unittest.TestCase):

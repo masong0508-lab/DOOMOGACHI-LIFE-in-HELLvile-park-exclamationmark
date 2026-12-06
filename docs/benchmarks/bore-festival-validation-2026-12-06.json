@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-06",
+  "project": "BOREagotchi TIME! in HELLVILE PARK...",
+  "base_commit": "b6e7e6f288f8096a1c06ac6915f86643ed833d26",
+  "changes": [
+    "Hattie ghost festival performance and translucent lost-soul rendering without resurrection",
+    "Empty Parade stage, credits, end caption and populated postgame return",
+    "Refresh parade attendance at the start of the speech after town facts change",
+    "Improve end-caption contrast; English and Spanish new branch text"
+  ],
+  "native": {
+    "unit_tests": 1933,
+    "unit_failures": 0,
+    "story_tests": 110,
+    "story_failures": 0,
+    "new_festival_tests": 5,
+    "festival_failures": 0,
+    "festival_scenarios": [
+      "living/lost Hattie",
+      "pre-festival save/reload",
+      "full/empty parade through recorded ending",
+      "lost-soul billboard transparency",
+      "secret-ending priority",
+      "actual E06 return to populated park visit",
+      "both attendance changes before stage speech"
+    ],
+    "capture_resolution": [
+      240,
+      160
+    ],
+    "capture_directory": "docs/media/festival",
+    "controller_limitation": "Cooking is resolved by the native fixture; these are shared-scene integration checks, not complete console festival playthroughs."
+  },
+  "content_gates": {
+    "save_lock_records": 866,
+    "save_lock_unchanged": true,
+    "flow_lock_records": 1025,
+    "intentional_flow_changes": [
+      "s47_joke: lost-soul branch",
+      "s47_stage: empty-parade branch"
+    ],
+    "generated_files_fresh": true,
+    "spanish_box_overflows": 0,
+    "packs_over_cap": 0,
+    "packs_out_of_slot": 0,
+    "existing_spanish_backlog": {
+      "stale": 924,
+      "missing": 1082
+    },
+    "save_format_changed": false
+  },
+  "gba": {
+    "rom": "gba/build/doomogachi.gba",
+    "sha256": "af56a285fdc9718e6af3379868d5d3cc0f61835b55b7b456e959fa813f314336",
+    "file_bytes": 33554432,
+    "compiler": "Arm GNU Toolchain 13.2.Rel1 / GCC 13.2.1 / newlib 4.3.0",
+    "emulator": "libmGBA 0.10.5",
+    "memory_report": [
+      "memreport: ROM   10072440 bytes (9836.4 KB)",
+      "memreport: IWRAM   25736 / 32768 used (resident code+data 11376, overlay slot 11096, bss 3264); 6264 bytes left for the main stack (+672 IRQ stack)",
+      "memreport:   overlay slot 11096 bytes at 0x03002c70: 3D group 11096 bytes (0 free), 2D group 8592 bytes (2504 free), room group 9952 bytes (1144 free); main stack 6264 bytes with the largest group in (>= 6144: ok)",
+      "memreport:   flash routines: 1148 bytes, copied onto the stack while saving (5116 bytes of stack left beside them)",
+      "memreport: EWRAM  255140 / 262144 used (.data 884, .bss 254172, noinit 0); 7004 bytes free"
+    ],
+    "journeys": {
+      "bakery_home": {
+        "passed": true,
+        "completion": "harness: done after 8340 video frames, 4123 ticks: OK",
+        "timings": [
+          "harness: fps Spoon rounds: 30.0 logic ticks/s, 29.4 drawn frames/s, work avg 18.7 ms max 82.3 ms (354 ticks, 708 video frames)"
+        ]
+      },
+      "chapter_4": {
+        "passed": true,
+        "completion": "harness: done after 3273 video frames, 1531 ticks: OK",
+        "timings": [
+          "harness: fps summit: 29.8 logic ticks/s, 29.8 drawn frames/s, work avg 16.3 ms max 19.5 ms (90 ticks, 181 video frames)",
+          "harness: fps cutscene_wall: 30.2 logic ticks/s, 29.8 drawn frames/s, work avg 18.5 ms max 41.1 ms (90 ticks, 179 video frames)",
+          "harness: fps park: 30.0 logic ticks/s, 24.0 drawn frames/s, work avg 36.3 ms max 44.8 ms (90 ticks, 180 video frames)"
+        ]
+      }
+    },
+    "limitations": [
+      "No physical GBA run",
+      "Festival branches verified in native scenes; GBA coverage is bakery/home and Chapter 4 presentation",
+      "Park still measures 24.0 drawn FPS, below the 30 FPS goal"
+    ]
+  },
+  "production_and_test_sha256": {
+    "core/data/story/ch4/ep47.dsc": "193affc13912b2cec98453da3587d763afc8d51dfce001dbc3ad94c478a37991",
+    "core/data/story/flow.lock": "4ba5bb67be59b399c64b777715439c215e4a93a2a5cc00d190c28fef96983917",
+    "core/data/story/save.lock": "5c9de50724212344b039d729a4f2cc80a62bacc60a21178decdd6324edf9dca2",
+    "core/src/credits.c": "1a6846440b3ab7ce16ddf3ac999ed9ab124c7fc01838eca46d746299cc907ed9",
+    "core/src/overworld_npc.c": "f1f993758959badb3a1e1ce861528c8e6ec233875c0fa2c40517b2c92288aafc",
+    "core/src/story_ch34.c": "a3f561f3bded11bb6e9528e981a75d4a8c77f5418ff6f1ffee19731f748023d7",
+    "core/src/story_ch34.h": "6ba0b0669a9f6c9239161aae449c754515461ab597117f93bc489da5d5028b99",
+    "core/tests/test_story_festival.c": "0fcd9d7d12c623e3bb4a3bbcdb634ebd5a8e7b862dab8e58536b931ec4de3f52"
+  },
+  "related_reports": [
+    "hoof-ps1-port-validation-2026-12-06.json",
+    "bore-ps1-port-validation-2026-12-06.json",
+    "hoof-relief-validation-2026-12-06.json"
+  ]
+}

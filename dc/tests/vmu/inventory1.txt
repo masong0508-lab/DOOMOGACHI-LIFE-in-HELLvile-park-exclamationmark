@@ -1,0 +1,22 @@
+# Query the real bakery rewards, then persist them through the VMU adapter.
+scene STORY 102
+wait 60
+expect-item "House Key" 0
+expect-item "Boreagotchi Egg" 0
+talk 1
+skip-talk
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1
+expect-item 39 1
+expect-item 40 1
+save 0
+verify 0
+
+# A different live island must not affect the saved inventory.
+scene STORY 102
+wait 60
+expect-item "House Key" 0
+expect-item "Boreagotchi Egg" 0
+load 0
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 1

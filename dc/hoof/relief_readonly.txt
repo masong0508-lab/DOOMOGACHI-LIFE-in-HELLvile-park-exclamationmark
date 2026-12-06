@@ -1,0 +1,16 @@
+# The completed note and the bandstand remain available without another save.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=6 actor=0 flags=ff
+press R
+expect-log Hoof: relief scene stage=4 page=0 actor=0
+shot relief-reloaded-page-1
+press A
+expect-log Hoof: relief scene stage=4 page=1 actor=0
+shot relief-reloaded-page-2
+press B
+expect-log Hoof: relief scene closed stage=4
+press A
+expect-log Hoof: music open PARK BANDSTAND
+press B

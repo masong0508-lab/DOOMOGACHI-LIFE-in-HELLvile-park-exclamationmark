@@ -1,0 +1,44 @@
+# Reopen the courier's checkpoint, deliver, and have Riley file the receipt.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=5 actor=1 flags=ff
+press L
+expect-log Hoof: switch rejected: Deliver the linens before switching.
+hold RIGHT 136
+wait 80
+shot shelter-before
+press A
+expect-log Hoof: relief scene stage=2 page=0 actor=1
+shot relief-deliver-page-1
+press A
+expect-log Hoof: relief scene stage=2 page=1 actor=1
+shot relief-deliver-page-2
+press A
+expect-log Hoof: relief stage=3 courier=2 filer=0 funds=60
+wait 80
+shot shelter-after
+hold LEFT 136
+press L
+hold RIGHT 256
+press A
+expect-log Hoof: relief scene stage=3 page=0 actor=0
+shot relief-file-page-1
+press A
+expect-log Hoof: relief scene stage=3 page=1 actor=0
+shot relief-file-page-2
+press A
+expect-log Hoof: relief stage=4 courier=2 filer=1 funds=80
+press A
+expect-log Hoof: report rejected
+hold LEFT 120
+press R
+expect-log Hoof: relief scene stage=4 page=0 actor=0
+shot relief-epilogue-page-1
+press A
+expect-log Hoof: relief scene stage=4 page=1 actor=0
+shot relief-epilogue-page-2
+press B
+expect-log Hoof: relief scene closed stage=4
+press START
+expect-log Hoof: state gen=6 actor=0 flags=ff

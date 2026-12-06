@@ -172,6 +172,12 @@ hoof-test: $(BUILD)/hoof_dc_test
 	$(BUILD)/hoof_dc_test collect $(BUILD)/shots/hoof
 	$(BUILD)/hoof_dc_test finish $(BUILD)/shots/hoof
 	$(BUILD)/hoof_dc_test verify $(BUILD)/shots/hoof
+	$(BUILD)/hoof_dc_test witnesses $(BUILD)/shots/hoof
+	@for step in cancel accept pack deliver file epilogue readonly; do \
+	    $(BUILD)/hoof_dc_test relief-$$step $(BUILD)/shots/hoof || exit $$?; \
+	done
+	cmp $(BUILD)/shots/hoof/epilogue-page-1.png $(BUILD)/shots/hoof/readonly-page-1.png
+	cmp $(BUILD)/shots/hoof/epilogue-page-2.png $(BUILD)/shots/hoof/readonly-page-2.png
 
 -include $(HOOF_OBJS:.o=.d)
 

@@ -59,6 +59,7 @@ enum {
     C34A_GRAVE,       /* STRY.nests |= 1 << P: a nest's heart (its Breach) is beaten */
     C34A_E2,          /* the suitcase: the frame and the polaroid (SF_SUITCASE_OPEN) */
     C34A_REFRESH,     /* the cast is placed again                                  */
+    C34A_EMPTY_PARADE, /* v2 = 1 when the finale resolves to the Empty Parade     */
     C34A_COUNT
 };
 
@@ -111,6 +112,7 @@ void ch34_resume(const struct StoryPending *p, int result);
 const char *ch34_objective(void);
 int  ch34_target(int *map_id, int *cx, int *cy);
 int  ch34_cast(int map, struct StoryNpcSpot *out, int max);
+int  ch34_empty_parade(void);            /* empty road at the finale, not free roam */
 void ch34_debug_setup(int beat);
 void ch34_debug_episode(int beat);       /* after a jump to a new episode id */
 int  ch34_debug_step(void);

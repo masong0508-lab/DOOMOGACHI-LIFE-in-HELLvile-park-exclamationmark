@@ -28,7 +28,7 @@
 
 static uint32_t ct;                   /* parade ticks                      */
 static uint32_t draw_t;
-static uint8_t ended, end_t;
+static uint8_t ended, end_t, empty_parade;
 /* the overworld's billboard array is free while the parade runs */
 #define bb ow_bb
 #define nbb ow_bb_count
@@ -70,9 +70,10 @@ static void cr_enter(int arg)
     draw_t = 0;
     ended = 0;
     end_t = 0;
+    empty_parade = (uint8_t)ch34_empty_parade();
     ticker_rank = -1;
     map_load(MAPID_PARK_UNITED);
-    audio_music(SONG_CREDITS);
+    audio_music(empty_parade ? SONG_SAD : SONG_CREDITS);
 }
 
 static void finish(void)
@@ -89,12 +90,12 @@ static void cr_update(void)
         if ((end_t > 30 && (btn_pressed(BTN_A) || btn_pressed(BTN_START))) || end_t > 240) finish();
         return;
     }
-    if (btn_pressed(BTN_START)) { ended = 1; audio_music_once(SONG_VICTORY); return; }
+    if (btn_pressed(BTN_START)) { ended = 1; audio_music_once(empty_parade ? SONG_SAD : SONG_VICTORY); return; }
     for (i = 0; i < steps; i++) {
         ct++;
-        if ((ct % 300) == 150) audio_sfx(SFX_CONFETTI);
+        if (!empty_parade && (ct % 300) == 150) audio_sfx(SFX_CONFETTI);
     }
-    if (ct >= total_ticks()) { ended = 1; audio_music_once(SONG_VICTORY); }
+    if (ct >= total_ticks()) { ended = 1; audio_music_once(empty_parade ? SONG_SAD : SONG_VICTORY); }
 }
 
 /* World x of rank r's marchers right now (rank -1 is you). */
@@ -140,7 +141,7 @@ static void marcher(int id, int32_t x, int32_t y, uint32_t t)
     const DoomoResident *r = town_res(id);
     int fl = BB_SHADOW, hop;
     if (!r || r->status == RES_EMPTY) return;
-    if (r->status == RES_DEAD || r->status == RES_GHOST) fl |= BB_TRANSLUCENT;
+    if (r->status == RES_DEAD || r->status == RES_GHOST || r->status == RES_SOUL_LOST) fl |= BB_TRANSLUCENT;
     hop = (int)((t + (uint32_t)id * 7u) % 16u);
     hop = hop < 8 ? hop : 16 - hop;
     add(x, y, hop, bodyspr_image(id, 2, CR_POSE), fl);
@@ -186,6 +187,9 @@ static void build(void)
             }
         }
     }
+    /* An empty road keeps the player and pet, but has no marchers, cheering
+     * cast or ahead-of-view body work. The regular credits are untouched. */
+    if (empty_parade) { bodyspr_lazy(0); return; }
     /* only the ranks on screen */
     first = (int)(((int32_t)ct - (vx1 - START_X) / MARCH_SPEED) / RANK_TICKS) - 2;
     last = (int)(((int32_t)ct - (vx0 - START_X) / MARCH_SPEED) / RANK_TICKS) + 1;
@@ -246,6 +250,10 @@ static void draw_ticker(int sw, int sh)
     if (r >= 0 && r < RANKS) ticker_rank = (int16_t)r;
     ui_round_rect(4, y - 2, sw - 8, 14, 4, PAL_RAMP(RAMP_PASTEL_PINK, 1));
     ui_round_rect(5, y - 1, sw - 10, 12, 3, PAL_UI_CREAM);
+    if (empty_parade) {
+        ui_text_center(sw / 2, y + 1, "The parade road is quiet.", PAL_RAMP(RAMP_PASTEL_PINK, 1));
+        return;
+    }
     if (ticker_rank < 0) {
         ui_text_center(sw / 2, y + 1, "Here comes the parade!", PAL_RAMP(RAMP_PASTEL_PINK, 1));
         return;
@@ -275,7 +283,8 @@ static void draw_card(int sw)
     if (k >= (uint32_t)NCARDS) k = NCARDS - 1;
     if (local > per - 20 || local < 12) return;            /* gaps between cards */
     story_fmt(head, sizeof(head), cards[k].head);
-    story_fmt(lines, sizeof(lines), cards[k].lines);
+    story_fmt(lines, sizeof(lines), empty_parade && strcmp(cards[k].head, "Citizens") == 0 ?
+              "Hillvile and Hellvile\nTheir names still matter." : cards[k].lines);
     s = (k == 0 && ui_text_big_width(head, 2) < sw - 8) ? 2 : 1;
     if (s == 2) ui_text_big((sw - ui_text_big_width(head, 2)) / 2, y, head, 2, PAL_WHITE, PAL_UI_PINK_D);
     else ui_title(sw / 2, y + 2, head, WIN_CUTE);
@@ -306,7 +315,10 @@ static void cr_draw(void)
         ui_backdrop(WIN_CUTE, draw_t);
         plat_checker(sw / 2, 0, sw - sw / 2, sh, PAL_RAMP(RAMP_VAPE, 3));
         ui_text_big((sw - ui_text_big_width("THE END", s)) / 2, sh / 2 - 30, "THE END", s, PAL_WHITE, PAL_UI_PINK_D);
-        ui_text_center(sw / 2, sh / 2 + 4, "Everyone is together in Hellvile Park.", PAL_UI_CREAM);
+        ui_round_rect(4, sh / 2 - 1, sw - 8, 16, 4, PAL_UI_PINK_D);
+        ui_text_center(sw / 2, sh / 2 + 4, empty_parade ?
+                       "The road is open. The chairs are empty." :
+                       "Everyone is together in Hellvile Park.", PAL_UI_CREAM);
         for (i = 0; i < 8; i++)
             ui_heart(20 + i * (sw - 40) / 7, sh - 30 + ui_wave((int)draw_t + i * 9, 40, 4), 4, PAL_PAINT((i * 5) & 31, 2));
         if (end_t > 30 && ((draw_t / 16) & 1)) ui_text_center(sw / 2, sh - 14, STR_ICON_A " Continue", PAL_WHITE);
@@ -325,13 +337,13 @@ static void cr_draw(void)
     v.time = (uint16_t)draw_t;
     plat_overworld(&v);
     /* confetti */
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < (empty_parade ? 0 : 30); i++) {
         int x = (int)(((uint32_t)i * 53u + draw_t * (1u + (uint32_t)i % 3u)) % (uint32_t)sw);
         int y = (int)(((uint32_t)i * 29u + draw_t * (2u + (uint32_t)i % 4u)) % (uint32_t)sh);
         plat_rect(x + ui_wave((int)draw_t + i * 11, 40, 3), y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
     }
     /* fireworks */
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < (empty_parade ? 0 : 2); i++) {
         uint32_t t2 = (draw_t + (uint32_t)i * 40) % 80, k;
         int fx = (int)((((draw_t + (uint32_t)i * 40) / 80) * 97u + (uint32_t)i * 61u) % (uint32_t)(sw - 40)) + 20;
         int fy = 34 + i * 16;

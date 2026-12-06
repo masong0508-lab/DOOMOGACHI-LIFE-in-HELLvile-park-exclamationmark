@@ -1,0 +1,60 @@
+# Continue the signed tracing as Riley, then save while carrying Jules's linens.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=3 actor=1 flags=ff
+hold DOWN 112
+hold LEFT 224
+press L
+expect-log Hoof: switch ok
+hold RIGHT 224
+hold UP 112
+press A
+expect-log Hoof: second witness opened
+wait 100
+press LEFT
+press A
+expect-log Hoof: peg watch confirmed by Riley
+press B
+hold DOWN 112
+hold RIGHT 32
+
+# Held input advances only one page. Cancelling or saving cannot accept.
+hold A 12
+wait 1
+expect-log Hoof: relief scene stage=0 page=0 actor=0
+shot relief-cancel-page-1
+press B
+expect-log Hoof: relief scene closed stage=0
+hold A 12
+wait 1
+hold A 12
+wait 1
+expect-log Hoof: relief scene stage=0 page=1 actor=0
+shot relief-cancel-page-2
+press START
+expect-log Hoof: state gen=4 actor=0 flags=ff
+press B
+
+press A
+expect-log Hoof: relief scene stage=0 page=0 actor=0
+shot relief-accept-page-1
+press A
+expect-log Hoof: relief scene stage=0 page=1 actor=0
+shot relief-accept-page-2
+press A
+expect-log Hoof: relief stage=1 courier=0 filer=0 funds=60
+hold LEFT 256
+press L
+press A
+expect-log Hoof: relief scene stage=1 page=0 actor=1
+shot relief-pack-page-1
+press A
+expect-log Hoof: relief scene stage=1 page=1 actor=1
+shot relief-pack-page-2
+press A
+expect-log Hoof: relief stage=2 courier=2 filer=0 funds=60
+press L
+expect-log Hoof: switch rejected: Deliver the linens before switching.
+press START
+expect-log Hoof: state gen=5 actor=1 flags=ff

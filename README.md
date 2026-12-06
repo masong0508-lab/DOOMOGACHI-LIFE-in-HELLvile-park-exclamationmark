@@ -80,6 +80,13 @@ and a huge citizen creator. The full design is in
 
 ## Status: playable alpha
 
+**December 6 continuity and port pass:** Hattie's festival performance now
+keeps her ghost route, including Haze taking down her new material. The Empty
+Parade has its own stage speech, empty road and matching credits, while the
+successful parade and later free visits keep their citizens. Existing saves
+retain their format and script IDs. [Scene gallery](docs/media/festival/README.md)
+and [current port status](docs/STATUS.md).
+
 Everything below is in the GBA ROM and the PS1 disc that CI builds, and is
 covered by native unit tests, scripted playthroughs and headless emulator
 runs on both consoles.
