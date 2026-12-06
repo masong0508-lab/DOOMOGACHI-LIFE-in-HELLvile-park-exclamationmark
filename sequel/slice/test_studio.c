@@ -203,6 +203,22 @@ static void tracing_phrase(void)
     tick(BTN_A);
     tick(BTN_RIGHT);
     assert(game.score.lyric[0] == 0);
+    tick(BTN_LEFT);
+    tick(BTN_LEFT);
+    assert(game.score.lyric[0] == 12);
+    expect_label("Steps");
+    tick(BTN_LEFT);
+    expect_label("Porch");
+    tick(BTN_LEFT);
+    expect_label("Keep");
+    tick(BTN_LEFT);
+    expect_label("Cord");
+    tick(BTN_RIGHT);
+    tick(BTN_RIGHT);
+    tick(BTN_RIGHT);
+    tick(BTN_RIGHT);
+    tick(BTN_RIGHT);
+    assert(game.score.lyric[0] == 0);
 }
 
 static void drum_desk(void)

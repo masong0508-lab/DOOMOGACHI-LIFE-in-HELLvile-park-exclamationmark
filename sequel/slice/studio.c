@@ -159,7 +159,7 @@ static void change(HoofSlice *game, int delta)
     HoofScore *s = &game->score;
     switch (desk.row) {
     case ROOT:    cycle(&s->root[desk.line], delta, 7); break;
-    case PHRASE:  cycle(&s->lyric[desk.line], delta, hoof_score_phrase_count(game->watch_signature)); break;
+    case PHRASE:  s->lyric[desk.line] = (uint8_t)hoof_score_cycle_phrase(s->lyric[desk.line], delta, game->watch_signature); break;
     case SINGERS: cycle(&s->singers[desk.line], delta, 4); break;
     case TEMPO:   cycle(&s->tempo, delta, 4); break;
     case BACKING: cycle(&s->backing, delta, 4); break;

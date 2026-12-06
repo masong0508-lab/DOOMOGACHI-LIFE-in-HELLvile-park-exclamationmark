@@ -187,6 +187,13 @@ static void journey(int switch_after_delivery)
     progress(&s, 255, 60, 80, 0);
     restart(&s, wire);
     CHECK(!memcmp(wire + 460,"HFX2",4) && wire[467] == s.watch_signature);
+    for (unsigned phrase = HOOF_TRACING_PHRASE + 1; phrase < HOOF_PHRASES; ++phrase) {
+        s.score.lyric[2] = (uint8_t)phrase;
+        restart(&s, wire);
+        CHECK(s.score.lyric[2] == phrase);
+    }
+    s.score.lyric[2] = HOOF_TRACING_PHRASE;
+    restart(&s, wire);
     drum_wire(&s, wire);
     reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
 }

@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-enum { HOOF_LINES = 4, HOOF_TRACING_PHRASE = 8, HOOF_PHRASES = 9, HOOF_BEATS = 4,
+enum { HOOF_LINES = 4, HOOF_TRACING_PHRASE = 8, HOOF_PHRASES = 13, HOOF_BEATS = 4,
        HOOF_BANDSTAND_X = 768, HOOF_BANDSTAND_Y = 864 };
 enum { HOOF_DRUM_REST, HOOF_DRUM_KICK, HOOF_DRUM_SNARE, HOOF_DRUM_HAT,
        HOOF_DRUM_DEFAULT = 0x99 }; /* Kick, snare, kick, snare, low bits first. */
@@ -42,6 +42,22 @@ static inline void hoof_score_set_drum(HoofScore *s, unsigned line, unsigned bea
 static inline unsigned hoof_score_phrase_count(int signed_trace)
 {
     return signed_trace ? HOOF_PHRASES : HOOF_TRACING_PHRASE;
+}
+
+/* Keep the signed tracing at the left wrap from Meet. New field verses use
+ * appended wire IDs, so the original tracing stays ID 8 in existing saves. */
+static inline unsigned hoof_score_cycle_phrase(unsigned phrase, int delta, int signed_trace)
+{
+    const unsigned count = hoof_score_phrase_count(signed_trace);
+    if (phrase >= count) phrase = 0;
+    if (signed_trace) {
+        if (phrase == HOOF_TRACING_PHRASE) phrase = count - 1;
+        else if (phrase > HOOF_TRACING_PHRASE) --phrase;
+    }
+    phrase = delta < 0 ? (phrase + count - 1) % count : (phrase + 1) % count;
+    if (signed_trace && phrase >= HOOF_TRACING_PHRASE)
+        phrase = phrase == count - 1 ? HOOF_TRACING_PHRASE : phrase + 1;
+    return phrase;
 }
 
 static inline int hoof_score_valid(const HoofScore *s, int signed_trace)

@@ -15,7 +15,11 @@ static const struct {
     {{"Rain","on","tin","roofs"},    {4,3,2,4}},
     {{"Watch","the","lights","glow"},{0,4,2,3}},
     {{"Hush","now","then","sing"},   {3,2,1,0}},
-    [HOOF_TRACING_PHRASE] = {{"West","lifts","east","follows"}, {0,3,1,4}}
+    [HOOF_TRACING_PHRASE] = {{"West","lifts","east","follows"}, {0,3,1,4}},
+    {{"Cord","marks","two","prints"}, {0,1,4,2}},
+    {{"Keep","the","pegs","safe"},    {3,1,2,0}},
+    {{"Porch","holds","our","song"},  {2,4,3,1}},
+    {{"Steps","wake","old","stone"},  {1,3,0,4}}
 };
 static const uint16_t scale[] = {
     262,294,330,349,392,440,494,523,587,659,698,784,880,988,1047,1175
