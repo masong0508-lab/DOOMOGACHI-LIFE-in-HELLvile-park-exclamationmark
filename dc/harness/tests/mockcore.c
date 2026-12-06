@@ -187,6 +187,9 @@ static void run_cmd(void)
     case DC_HC_ENDING_SEEN: mlog("ending seen"); r = 1; break;
     case DC_HC_STORY_DONE: mlog("story done"); r = 1; break;
     case DC_HC_STORY_FP: r = 0xC0FFEEu; break;
+    case DC_HC_ITEM_COUNT:
+        r = !strcmp(name, "House Key") ? 2u : !strcmp(name, "Boreagotchi Egg") ? 1u : 0u;
+        break;
     default: r = 0xFFFFFFFFu; break;
     }
     mb->result = r;

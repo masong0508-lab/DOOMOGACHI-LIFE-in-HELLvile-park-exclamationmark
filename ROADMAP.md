@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 6 Dreamcast bakery regression.** The Dreamcast harness now reads actual inventory counts by canonical item name or ID. English and Spanish bakery journey assertions remain intact. Mock harness regressions cover present, absent, wrong-count and unknown-item cases; 20 isolated protocol checks passed with address/undefined-behavior sanitizers and a stub inventory. Full Dreamcast CI remains the integration gate.
+
 **December 6 field verses.** Hoof households that sign the survey tracing unlock four further melodic phrases. The studio keeps the West tracing on the original left-wrap shortcut and preserves all existing lyric IDs and checkpoint bytes. Added score traversal and signed checkpoint regressions. Isolated host score test: 94,640 chord frames under address/undefined-behavior sanitizers with a stub platform waveform enum; full console and core gates still require CI. [Studio guide](sequel/slice/README.md)
 
 **December 3 sequel bandstand.** Each passage now has four editable drum hits. A household can rehearse the kit alone, then walk up to the bandstand and perform its arrangement. The stage and jukebox play the same saved beat. [Controls and cartridge format](sequel/slice/README.md)

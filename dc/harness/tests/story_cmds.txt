@@ -11,3 +11,5 @@ expect-log ending seen
 expect-log story done
 story-fp 0xC0FFEE
 story-fp
+expect-item "House Key" 1
+expect-item "Boreagotchi Egg" 0

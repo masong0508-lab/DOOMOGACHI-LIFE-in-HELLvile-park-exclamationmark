@@ -1758,6 +1758,18 @@ static int run_script(FILE *f)
         } else if (!strcmp(c, "cell") && n >= 3) {
             uint32_t cx = (uint32_t)strtoul(v[1], NULL, 0), cy = (uint32_t)strtoul(v[2], NULL, 0);
             if (!mb_cmd(DC_HC_CELL, (cx & 0xFFFFu) | cy << 16, NULL, &r)) return 0;
+        } else if (!strcmp(c, "expect-item")) {
+            char *end = NULL;
+            unsigned long want = n >= 3 ? strtoul(v[2], &end, 10) : 1;
+            if (n < 2 || n > 3 || !v[1][0] || strlen(v[1]) >= sizeof mb->name ||
+                (end && (!v[2][0] || *end)) || want > 99) {
+                fail("line %d: expect-item needs an item name or ID and count 0..99", lineno);
+                return 0;
+            }
+            if (!mb_cmd(DC_HC_ITEM_COUNT, 0, v[1], &r)) return 0;
+            if (!r || r > 100) fail("line %d: expect-item: unknown item %s or unsupported mailbox", lineno, v[1]);
+            else if (r != want + 1)
+                fail("line %d: expect-item %s: expected %lu, got %u", lineno, v[1], want, (unsigned)(r - 1));
         } else if (!strcmp(c, "expect-text") && n >= 2) {
             if (!mb_cmd(DC_HC_SAYS, 0, v[1], &r)) return 0;
             if (r != 2) fail("line %d: expect-text: the dialogue does not say \"%.19s\"", lineno, v[1]);
