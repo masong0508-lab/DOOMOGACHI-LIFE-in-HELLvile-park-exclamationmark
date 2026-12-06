@@ -98,7 +98,7 @@ static void upgrade(void)
     for (unsigned bank = 0; bank < 2; ++bank) {
         uint8_t snapshot[HOOF_SLICE_WIRE];
         memcpy(snapshot, disk.bytes[bank], sizeof snapshot);
-        memcpy(disk.bytes[bank] + 460, "HFX4", 4);
+        memcpy(disk.bytes[bank] + 460, "HFX9", 4);
         reseal(disk.bytes[bank]);
         before = disk;
         rejected_load(&io, &loaded, HOOF_SAVE_FOREIGN);

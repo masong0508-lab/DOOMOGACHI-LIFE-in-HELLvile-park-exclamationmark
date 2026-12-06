@@ -171,7 +171,8 @@ static int slice_links(const HoofSlice *s)
         if (i != c->life.actor || at_home) flags |= HOOF_HOME_PRESENT;
         if (s->people[i].traits.id != i || m->id != i || m->flags != flags) return 0;
     }
-    if (s->watch_signature > HOOF_SLICE_PEOPLE ||
+    if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
+        (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
         if (s->field_signatures[i] > HOOF_SLICE_PEOPLE ||
@@ -244,8 +245,10 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         return 1;
     }
     if (action == HOOF_ACT_WATCH) {
-        if (!(s->flags & BIT(HOOF_ACT_REPORT)) || p != HOOF_PLACE_SAMPLE || s->watch_signature) return 0;
-        s->watch_signature = (uint8_t)(c->life.actor + 1u);
+        if (!(s->flags & BIT(HOOF_ACT_REPORT)) || p != HOOF_PLACE_SAMPLE ||
+            hoof_slice_watch_signed_by(s, c->life.actor)) return 0;
+        if (s->watch_signature) s->watch_confirmed = 1;
+        else s->watch_signature = (uint8_t)(c->life.actor + 1u);
         c->serial = event;
         return 1;
     }
@@ -273,11 +276,14 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
  * four-byte tag, three field signatures, one zero byte and the 16-byte
  * score. HFX2 uses that zero byte for the one-based witness to the peg
  * watch. HFX3 appends one packed drum byte per line, with or without a
- * witness. Scores with the original beat still use HFX1 or HFX2. */
+ * witness. HFX4 holds the complete score plus a corroboration byte.
+ * It also protects appended lyric IDs from older readers. Older HFX1-3
+ * records (including the first expanded-lyrics build) still decode. */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
-       BASE_SCORE_SIZE = 16, CRC_AT = HOOF_SLICE_WIRE - 4 };
+       BASE_SCORE_SIZE = 16, CONFIRM_AT = SCORE_AT + BASE_SCORE_SIZE + HOOF_LINES,
+       CRC_AT = HOOF_SLICE_WIRE - 4 };
 typedef char score_wire_layout[(offsetof(HoofScore, drums) == BASE_SCORE_SIZE &&
                                 sizeof(HoofScore) == BASE_SCORE_SIZE + HOOF_LINES) ? 1 : -1];
 
@@ -332,6 +338,16 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
             break;
         }
     }
+    /* A distinct tag prevents older releases from treating a supported
+     * newer checkpoint as damaged and falling back to an older bank. */
+    int extended = s->watch_confirmed;
+    for (unsigned line = 0; line < HOOF_LINES; ++line)
+        if (s->score.lyric[line] > HOOF_TRACING_PHRASE) extended = 1;
+    if (extended) {
+        tag = "HFX4";
+        score_size = sizeof s->score;
+        out[CONFIRM_AT] = s->watch_confirmed;
+    }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
@@ -350,15 +366,20 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
+    int extended = !memcmp(in + EXT_AT, "HFX4", 4);
     hoof_score_new(&saved.score);
-    if (drum_format || watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
-        size_t score_size = drum_format ? sizeof saved.score : BASE_SCORE_SIZE;
+    if (extended || drum_format || watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
+        size_t score_size = (extended || drum_format) ? sizeof saved.score : BASE_SCORE_SIZE;
         saved.watch_signature = in[SCORE_AT - 1];
-        if (watch_format && !saved.watch_signature) return HOOF_RECORD_DAMAGED;
-        if (!watch_format && !drum_format && saved.watch_signature) return HOOF_RECORD_UNKNOWN;
+        if ((extended || watch_format) && !saved.watch_signature) return HOOF_RECORD_DAMAGED;
+        if (!extended && !watch_format && !drum_format && saved.watch_signature) return HOOF_RECORD_UNKNOWN;
         memcpy(saved.field_signatures, in + SIGNATURES_AT, sizeof saved.field_signatures);
         memcpy(&saved.score, in + SCORE_AT, score_size);
         i = SCORE_AT + score_size;
+        if (extended) {
+            saved.watch_confirmed = in[CONFIRM_AT];
+            ++i;
+        }
     } else {
         i = EXT_AT;
     }

@@ -29,8 +29,17 @@ typedef struct {
     uint8_t field_signatures[3];
     /* One-based observer of the moving track after the fill order was held. */
     uint8_t watch_signature;
+    /* Both residents saw the motion independently. The first byline stays. */
+    uint8_t watch_confirmed;
     HoofScore score;
 } HoofSlice;
+
+/* Each resident can sign once. A corroboration never replaces the first byline. */
+static inline int hoof_slice_watch_signed_by(const HoofSlice *s, uint32_t actor)
+{
+    return s && actor < HOOF_SLICE_PEOPLE && s->watch_signature &&
+           (s->watch_confirmed || s->watch_signature == actor + 1u);
+}
 
 void hoof_slice_new(HoofSlice *s);
 int hoof_slice_valid(const HoofSlice *s);

@@ -277,7 +277,8 @@ static void field_collection(void)
         if (!game.watch_signature) plat_rect(9,102,3,3,PAPER);
         plat_text(18,100,"Peg tracing",INK);
         plat_text(102,100,"South peg",INK);
-        plat_text(174,100,game.watch_signature ? resident(game.watch_signature-1u) : "--",INK);
+        plat_text(174,100,game.watch_confirmed ? "Both" :
+                  game.watch_signature ? resident(game.watch_signature-1u) : "--",INK);
         plat_rect(8,114,224,1,TEAL);
         plat_text(8,121,"Collected",TEAL);
         number(74,121,found + (game.watch_signature != 0),INK);
@@ -386,7 +387,7 @@ static int at_bandstand(HoofSlicePlace place)
 static int field_verse_ready(void)
 {
     for (int line = 0; line < HOOF_LINES; ++line)
-        if (game.score.lyric[line] == HOOF_TRACING_PHRASE && game.score.singers[line]) return 1;
+        if (game.score.lyric[line] >= HOOF_TRACING_PHRASE && game.score.singers[line]) return 1;
     return 0;
 }
 
@@ -460,14 +461,17 @@ static void field(int x, int y)
         plat_text(35,129,"Watch from the south peg",PAPER);
         plat_text(208,129,hoof_slice_bearing(&game,HOOF_ACT_WATCH),MINT);
     } else {
-        plat_text(5, 129, sing ? "Sing West lifts at the bandstand" :
-                                 "Arrange West lifts in the home studio", GOLD);
+        plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
+                                 "Arrange a field verse in the studio", GOLD);
     }
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
-        plat_text(5,140,game.watch_signature ? HOOF_A_KEY " Read the signed tracing" : HOOF_A_KEY " Watch the footprint",PAPER);
+        const char *prompt = !game.watch_signature ? HOOF_A_KEY " Watch the footprint" :
+            !hoof_slice_watch_signed_by(&game, actor()) ? HOOF_A_KEY " Verify the other tracing" :
+            HOOF_A_KEY " Read the signed tracing";
+        plat_text(5,140,prompt,PAPER);
     } else if (context >= 0 && !DONE(context)) {
         const char *required = field_requirement(context);
         if (required) plat_text(5, 140, required, PAPER);
@@ -478,8 +482,12 @@ static void field(int x, int y)
     } else if (stage) {
         plat_text(5, 140, HOOF_A_KEY " Take the stage", PAPER);
     } else if (p == HOOF_PLACE_HOME && game.watch_signature) {
-        plat_text(5, 140, sing ? "Bandstand east, halfway to Park Lab." :
-                                HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
+        if (!game.watch_confirmed)
+            plat_text(5, 140, hoof_slice_watch_signed_by(&game, actor()) ?
+                      HOOF_L_KEY " Switch for second witness" : "Return to south peg to verify.", PAPER);
+        else
+            plat_text(5, 140, sing ? "Bandstand east, halfway to Park Lab." :
+                                    HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
     }
@@ -619,9 +627,12 @@ void hoof_game_tick(uint32_t buttons)
         save();
     } else if (page == PEG_WATCH) {
         if (pressed & BTN_B) { page=FIELD; notice_ticks=0; }
-        else if (hoof_watch_tick(pressed,game.watch_signature != 0) &&
+        else if (hoof_watch_tick(pressed,hoof_slice_watch_signed_by(&game,actor())) &&
                  hoof_slice_act(&game,HOOF_ACT_WATCH,game.world.campaign.serial+1u)) {
-            hoof_platform_logf("Hoof: peg watch signed by %s",resident(actor()));
+            if (game.watch_confirmed) {
+                tell("Both witnesses signed.");
+                hoof_platform_logf("Hoof: peg watch confirmed by %s",resident(actor()));
+            } else hoof_platform_logf("Hoof: peg watch signed by %s",resident(actor()));
             log_state();
         }
     } else if (page == FINISHED) {
@@ -642,11 +653,13 @@ void hoof_game_tick(uint32_t buttons)
         HoofSlicePlace p = hoof_slice_near(&game);
         if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
         else if ((pressed & BTN_A) && p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
-            hoof_watch_open(game.watch_signature != 0);
+            int signed_here = hoof_slice_watch_signed_by(&game,actor());
+            hoof_watch_open(signed_here);
             page=PEG_WATCH;
             notice_ticks=0;
-            if (game.watch_signature)
+            if (signed_here)
                 hoof_platform_logf("Hoof: peg watch read by %s",resident(game.watch_signature-1u));
+            else if (game.watch_signature) hoof_platform_log("Hoof: second witness opened");
             else hoof_platform_log("Hoof: peg watch opened");
         } else if (pressed & BTN_A) {
             if (at_bandstand(p)) open_studio();
@@ -673,7 +686,8 @@ void hoof_game_draw(int halfway)
     }
     else if (page == NOTEBOOK) notebook();
     else if (page == PEG_WATCH) {
-        const char *witness = game.watch_signature ? resident(game.watch_signature - 1u) : NULL;
+        const char *witness = !hoof_slice_watch_signed_by(&game,actor()) ? NULL :
+            game.watch_confirmed ? "Riley + Jules" : resident(game.watch_signature - 1u);
         hoof_watch_draw(witness,notice_ticks ? notice : NULL);
     }
     else if (page == STUDIO) {

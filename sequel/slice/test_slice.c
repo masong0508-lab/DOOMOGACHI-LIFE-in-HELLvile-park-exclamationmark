@@ -91,6 +91,8 @@ static void restart(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
 
 static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id);
 static void drum_wire(const HoofSlice *old, const uint8_t *old_wire);
+static void checksum(uint8_t *wire);
+static void reject_decode(const uint8_t *wire, size_t size);
 static void journey(int switch_after_delivery)
 {
     HoofSlice s;
@@ -190,12 +192,46 @@ static void journey(int switch_after_delivery)
     for (unsigned phrase = HOOF_TRACING_PHRASE + 1; phrase < HOOF_PHRASES; ++phrase) {
         s.score.lyric[2] = (uint8_t)phrase;
         restart(&s, wire);
-        CHECK(s.score.lyric[2] == phrase);
+        CHECK(s.score.lyric[2] == phrase && !memcmp(wire+460,"HFX4",4) && wire[488]==0);
+        /* Builds before HFX4 wrote new lyric IDs under HFX2. Retain them. */
+        HoofSlice legacy;
+        uint8_t compat[HOOF_SLICE_WIRE];
+        memcpy(compat,wire,sizeof compat);
+        memcpy(compat+460,"HFX2",4);
+        memset(compat+484,0,5);
+        checksum(compat);
+        CHECK(hoof_slice_decode(&legacy,compat,sizeof compat));
+        CHECK(legacy.score.lyric[2]==phrase && !legacy.watch_confirmed);
     }
     s.score.lyric[2] = HOOF_TRACING_PHRASE;
     restart(&s, wire);
     drum_wire(&s, wire);
     reject_action(&s, HOOF_ACT_WATCH, UINT32_MAX);
+    unsigned first = s.watch_signature;
+    CHECK(hoof_slice_watch_signed_by(&s,first-1u));
+    CHECK(!hoof_slice_watch_signed_by(&s,2u-first));
+    walk(&s,1184,416);
+    walk(&s,1184,864);
+    walk(&s,224,864);
+    act(&s,HOOF_ACT_SWITCH);
+    reject_action(&s,HOOF_ACT_WATCH,UINT32_MAX);
+    walk(&s,1184,864);
+    walk(&s,1184,416);
+    walk(&s,1120,416);
+    reject_action(&s,HOOF_ACT_WATCH,s.world.campaign.serial);
+    act(&s,HOOF_ACT_WATCH);
+    CHECK(s.watch_signature==first && s.watch_confirmed==1);
+    CHECK(hoof_slice_watch_signed_by(&s,0) && hoof_slice_watch_signed_by(&s,1));
+    reject_action(&s,HOOF_ACT_WATCH,UINT32_MAX);
+    progress(&s,255,60,80,0);
+    restart(&s,wire);
+    CHECK(!memcmp(wire+460,"HFX4",4) && wire[467]==first && wire[488]==1);
+    CHECK(s.watch_confirmed==1 && s.watch_signature==first);
+    uint8_t damaged[HOOF_SLICE_WIRE];
+    memcpy(damaged,wire,sizeof damaged);
+    damaged[488]=2; checksum(damaged); reject_decode(damaged,sizeof damaged);
+    memcpy(damaged,wire,sizeof damaged);
+    damaged[467]=0; checksum(damaged); reject_decode(damaged,sizeof damaged);
 }
 
 static void boundaries(void)
