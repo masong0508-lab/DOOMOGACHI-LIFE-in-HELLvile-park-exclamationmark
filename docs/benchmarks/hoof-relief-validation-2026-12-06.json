@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-06",
+  "base_commit": "84bf6fb356979232537aeb407cf8f8988134bf50",
+  "platform": "GBA in libmGBA 0.10.5; real controller scripts; no game-state injection",
+  "compiler": "Arm GNU Toolchain 13.2.Rel1 (GCC 13.2.1, bundled newlib 4.3.0)",
+  "native": {
+    "strict_c99_ubsan": "passed",
+    "asan_ubsan": "passed (ASAN_OPTIONS=detect_leaks=0; LeakSanitizer unsupported under executor ptrace)",
+    "journey_checks": 10580,
+    "journal_checks": 3151,
+    "score_chord_frames": 94640,
+    "relief_state_cases": 4480,
+    "scene_cases": 50,
+    "studio": "passed drum editor, kit solo, line loop, isolated harmony, concert, jukebox and tracing song"
+  },
+  "baseline_regression": {
+    "rom_sha256": "d81fc43f2bf657a074c184d4e93c24a4bafcefc7a35dd693b44134743afe3d98",
+    "processes_passed": 43,
+    "expected_failure": "relief-offer-cancel: old build accepted immediately instead of opening page 0"
+  },
+  "full_suite": {
+    "report": "hoof-relief-story-gba-2026-12-06.json",
+    "rom_sha256": "fd32255c2818e64211d82fadec05664659cf184910348072f5dfbcdd224ff09c",
+    "processes": 50,
+    "screenshots": 216,
+    "named_gated_windows": 37,
+    "logic_ticks_per_second_min": 30.0,
+    "drawn_fps_min": 30.0,
+    "drawn_fps_max": 30.2,
+    "excluded_reports": "25 fps start reset reports include boot/menu/idle intervals; they are not the named gated windows"
+  },
+  "release": {
+    "report": "hoof-relief-release-gba-2026-12-06.json",
+    "rom_sha256": "154ea0c6d6f197b2d2621e61038503c7c6775607c968c887d90a5f394fd3dde7",
+    "focused_processes": 7,
+    "reason": "After full suite, only runtime change was payment wording: The fee is 20 household funds. -> Parks pays 20 household funds.",
+    "screenshots": 38,
+    "walking_windows": 7,
+    "drawn_fps": 30.0,
+    "logic_ticks_per_second": 30.0,
+    "maximum_observed_stack_bytes": 2840,
+    "funds_by_checkpoint": [
+      60,
+      60,
+      60,
+      60,
+      80,
+      80
+    ],
+    "courier": "Jules",
+    "receipt_filer": "Riley"
+  },
+  "memory": {
+    "rom_bytes_used_before": 1151556,
+    "rom_bytes_used_after": 1155168,
+    "padded_rom_bytes": 33554432,
+    "ewram_bytes_used_before": 150492,
+    "ewram_bytes_used_after": 150500,
+    "iwram_bytes_used_before": 24604,
+    "iwram_bytes_used_after": 24604,
+    "main_stack_space_bytes": 7396,
+    "save_payload_bytes": 512
+  },
+  "scope": "No physical-hardware, PS1, Dreamcast or PS2 runtime verification in this pass.",
+  "original_game_validation": {
+    "command": "make -C core -j4 unit story-check",
+    "unit_tests_passed": 1928,
+    "unit_tests_failed": 0,
+    "story_compilation_and_pack_checks": "passed",
+    "timing_minigame_regression": "story_timing_minigame_rounds_and_drift passed",
+    "scope": "Native core unit tests and story checks; not every original-game console journey."
+  }
+}

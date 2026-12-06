@@ -4,6 +4,7 @@
 #include "controls.h"
 #include "studio.h"
 #include "slice.h"
+#include "relief_story.h"
 #include "park_view.h"
 #include "peg_watch.h"
 #include "slice_save.h"
@@ -20,10 +21,11 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE };
 static enum Page page;
 static enum Page studio_return;
 static HoofSlice game;
+static HoofReliefScene relief_scene;
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
 static int step_x, step_y;
@@ -439,6 +441,13 @@ static void field_map(const DoomoImage *body)
     plat_rect(sx-10,sy-15,2,7,MINT);
     plat_rect(sx+8,sy-15,2,7,MINT);
     plat_rect(sx-12,sy-18,24,3,PAL_RAMP(RAMP_PASTEL_PINK,4));
+    if (game.relief.stage >= HOOF_RELIEF_DELIVERED) {
+        /* The donated bundle stays at the shelter after saving or changing
+         * residents. Leave the center of the music stage clear. */
+        plat_rect(sx+3,sy-12,6,4,PAL_RAMP(RAMP_WOOD,2));
+        plat_rect(sx+3,sy-14,6,3,PAPER);
+        plat_rect(sx+3,sy-12,6,1,MINT);
+    }
     /* The track and its three survey pegs lie on the ground, always behind
      * the walker. The rim / soil markers flank the toes; sample is downhill. */
     int west, east, rim_y;
@@ -478,7 +487,7 @@ static void field(int x, int y)
     int sing = game.watch_signature && field_verse_ready();
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
-    else hoof_park_view(x, y, body);
+    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED);
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
@@ -493,6 +502,12 @@ static void field(int x, int y)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,"Watch from the south peg",PAPER);
         plat_text(208,129,hoof_slice_bearing(&game,HOOF_ACT_WATCH),MINT);
+    } else if (!game.watch_confirmed) {
+        int signed_here = hoof_slice_watch_signed_by(&game, actor());
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,signed_here ? "Switch witness at home" : "Verify at the south peg",PAPER);
+        plat_text(208,129,hoof_slice_bearing(&game,
+            signed_here ? HOOF_ACT_KIT : HOOF_ACT_WATCH),MINT);
     } else if (game.watch_confirmed && game.relief.stage < HOOF_RELIEF_FILED) {
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,relief_objectives[game.relief.stage],PAPER);
@@ -519,7 +534,8 @@ static void field(int x, int y)
             plat_text(17, 140, activities[context], PAPER);
         }
     } else if (stage) {
-        plat_text(5, 140, HOOF_A_KEY " Take the stage", PAPER);
+        plat_text(5, 140, game.relief.stage == HOOF_RELIEF_FILED ?
+            HOOF_A_KEY " Stage  " HOOF_R_KEY " Shelter note" : HOOF_A_KEY " Take the stage", PAPER);
     } else if (p == HOOF_PLACE_HOME && game.watch_signature) {
         if (!game.watch_confirmed)
             plat_text(5, 140, hoof_slice_watch_signed_by(&game, actor()) ?
@@ -584,9 +600,55 @@ static void perform_relief(void)
         return;
     }
     tell(outcomes[game.relief.stage-1u]);
-    hoof_platform_logf("Hoof: relief stage=%u courier=%u filer=%u",
-        (unsigned)game.relief.stage,(unsigned)game.relief.courier,(unsigned)game.relief.filer);
+    hoof_platform_logf("Hoof: relief stage=%u courier=%u filer=%u funds=%u",
+        (unsigned)game.relief.stage,(unsigned)game.relief.courier,(unsigned)game.relief.filer,
+        game.world.home.funds);
     log_state();
+}
+
+static void log_relief_scene(void)
+{
+    hoof_platform_logf("Hoof: relief scene stage=%u page=%u actor=%u",
+        (unsigned)relief_scene.stage, (unsigned)relief_scene.page, (unsigned)relief_scene.actor);
+}
+
+static void open_relief_scene(void)
+{
+    if (!hoof_relief_scene_begin(&relief_scene, &game.relief, game.watch_confirmed, actor())) return;
+    page = RELIEF_SCENE;
+    notice_ticks = 0;
+    log_relief_scene();
+}
+
+static void draw_relief_scene(void)
+{
+    static const char *const confirm[] = {
+        "Accept order", "Pack linens", "Hand over sheets", "File receipt", "Back to field"
+    };
+    const HoofReliefPage *text = hoof_relief_scene_content(&relief_scene);
+    plat_clear(PAPER);
+    if (!text) return;
+    plat_rect(0,0,240,24,INK);
+    plat_text(8,8,"RELIEF / UNITED PARK",MINT);
+    plat_text(214,8,relief_scene.page ? "2/2" : "1/2",PAPER);
+    plat_text(12,34,text->title,TEAL);
+    for (unsigned line = 0; line < 3; ++line) {
+        int y = 52 + (int)line * 13;
+        plat_text(12,y,text->line[line],INK);
+        if (relief_scene.stage == HOOF_RELIEF_FILED && relief_scene.page && line) {
+            unsigned credit = line == 1 ? game.relief.courier : game.relief.filer;
+            plat_text(108,y,resident(credit ? credit-1u : HOOF_NONE),TEAL);
+        }
+    }
+    plat_rect(12,93,216,1,TEAL);
+    plat_image(14,101,&bodies[relief_scene.actor * 16u],1,0,0);
+    plat_text(40,99,resident(relief_scene.actor),TEAL);
+    plat_text(40,113,text->reply[relief_scene.actor],INK);
+    plat_rect(0,134,240,26,INK);
+    plat_text(8,138,HOOF_A_KEY,MINT);
+    plat_text(20,138,relief_scene.page ? confirm[relief_scene.stage] : "Read on",PAPER);
+    plat_text(174,138,HOOF_B_KEY " Leave",PAPER);
+    plat_text(8,151,notice_ticks ? notice : "START Save",MINT);
 }
 
 static void save(void)
@@ -682,6 +744,21 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == RELIEF_SCENE) {
+        if (pressed & BTN_B) {
+            hoof_platform_logf("Hoof: relief scene closed stage=%u", (unsigned)relief_scene.stage);
+            hoof_relief_scene_leave(&relief_scene);
+            page = FIELD;
+            notice_ticks = 0;
+        } else if (pressed & BTN_A) {
+            int result = hoof_relief_scene_next(&relief_scene, &game.relief, actor());
+            if (result == HOOF_SCENE_PAGE) log_relief_scene();
+            else if (result == HOOF_SCENE_COMMIT || result == HOOF_SCENE_CLOSE) {
+                page = FIELD;
+                notice_ticks = 0;
+                if (result == HOOF_SCENE_COMMIT) perform_relief();
+            }
+        }
     } else if (page == PEG_WATCH) {
         if (pressed & BTN_B) { page=FIELD; notice_ticks=0; }
         else if (hoof_watch_tick(pressed,hoof_slice_watch_signed_by(&game,actor())) &&
@@ -712,7 +789,7 @@ void hoof_game_tick(uint32_t buttons)
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
         if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
-        else if ((pressed & BTN_A) && hoof_slice_relief_here(&game)) perform_relief();
+        else if ((pressed & BTN_A) && hoof_slice_relief_here(&game)) open_relief_scene();
         else if ((pressed & BTN_A) && p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
             int signed_here = hoof_slice_watch_signed_by(&game,actor());
             hoof_watch_open(signed_here);
@@ -727,6 +804,8 @@ void hoof_game_tick(uint32_t buttons)
             else perform(contextual(p), p);
         }
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
+        else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
+            open_relief_scene();
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);
     }
@@ -746,6 +825,7 @@ void hoof_game_draw(int halfway)
         field(x, y);
     }
     else if (page == NOTEBOOK) notebook();
+    else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PEG_WATCH) {
         const char *witness = !hoof_slice_watch_signed_by(&game,actor()) ? NULL :
             game.watch_confirmed ? "Riley + Jules" : resident(game.watch_signature - 1u);

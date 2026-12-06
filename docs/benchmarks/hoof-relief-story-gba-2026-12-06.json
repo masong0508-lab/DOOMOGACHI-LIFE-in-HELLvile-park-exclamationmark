@@ -1,0 +1,3577 @@
+{
+  "rom_sha256": "fd32255c2818e64211d82fadec05664659cf184910348072f5dfbcdd224ff09c",
+  "processes": 50,
+  "payload_bytes": 512,
+  "physical_flash_bytes": 131072,
+  "completed_banks": [
+    {
+      "bank": 1,
+      "offset": 40960,
+      "generation": 2,
+      "sha256": "239f5cf82334ab52ab37627231c367f8428a22420cbca044f738b8a8f9fda4f1"
+    },
+    {
+      "bank": 0,
+      "offset": 0,
+      "generation": 3,
+      "sha256": "3a5173091c7fa7020d567b60123af5acd00b277a5be3668e2e703a1de0ee03b8"
+    }
+  ],
+  "runs": [
+    {
+      "name": "fresh-no-autosave",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+      "stack_bytes": [
+        1684
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "empty-collection.png": "312aafd6706e2de5ef8c707d41be159739cc7cf3793d3caadc4dcf1bdfcb579b",
+        "home-again.png": "c1b605484e40bf36b7a1f93eb3dfdc95b18691a8e1e7546c5e8d8f49ca2cf830",
+        "home.png": "c1b605484e40bf36b7a1f93eb3dfdc95b18691a8e1e7546c5e8d8f49ca2cf830",
+        "notebook.png": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df",
+        "order.png": "5c7472ed995f8376961497d43cc7cd919cb4015afd3806e6e60e580f4805b1be",
+        "overview.png": "ec6d418300d9751185d4636bb8fcd2c944331621364bb297c1cd03156086eb98",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "collect",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1064,
+          "y": 348,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 7,
+          "x": 1196,
+          "y": 348,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1128,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1128,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 15,
+          "x": 1128,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "fdb451792babef253b95c875221b6e82395e8849f4d94104dd2964927673b497",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [
+        "harness: fps start: 24.5 logic ticks/s, 24.3 drawn frames/s, work avg 19.8 ms max 32.2 ms (130 ticks, 318 video frames)",
+        "harness: fps walk-east: 30.2 logic ticks/s, 30.2 drawn frames/s, work avg 20.2 ms max 21.2 ms (97 ticks, 193 video frames)",
+        "harness: fps walk-north: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.5 ms max 23.6 ms (129 ticks, 258 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "avenue.png": "7e2c6b8e84bee53914540b608d1589b8283c4c5755c24928d922493a2ca6fa67",
+        "carried-collection.png": "28c2d47d27e626fbba15a2b55ed95618b8c74648f87033f869e7c241caf3be12",
+        "home.png": "c1b605484e40bf36b7a1f93eb3dfdc95b18691a8e1e7546c5e8d8f49ca2cf830",
+        "notebook.png": "791eeeaa7f48e333ec6736449ee6a9e062e7a208613eaaa9dd3398daf064f314",
+        "order.png": "af40f0ea9ae96fe379d7365d8c5e14d2e4813981baf16f5952e0432fb45596e0",
+        "rim.png": "4778d2ace304ffbf52178addab3b35577bee5e990ffc865fba178c0ec01e48f3",
+        "sample.png": "b3fc11f49ef1b199a7be400f084a68e4f5d421572984ff268ab76e09886ca50b",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "restart-deliver",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 15,
+          "x": 1128,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "375bf00a99b75b270320e0aeec73296010cefca627209d1012db8950d0137fb7",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "lab.png": "fe93d1db207b6cd0714d249fd4344b1c8e8b21533ba2b336f01009a305dc4762",
+        "notebook.png": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "restart-handoff-complete",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 31,
+          "x": 232,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 63,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 127,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 60,
+          "stock": 2,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "229d4876f5254ec28841cdbd124366736eeef6d20d1bd02c2689c45985fc9ab3",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "complete.png": "acbc49b17262b3ddc35b8fc1d8247c55ed06c2288c07203324ad9dd3ce7f4a4f",
+        "notebook.png": "9a403b96420fefbb252cda76bab29a20a0dd80d0fcf2a2e616cdb74f306478d8",
+        "second-resident.png": "b8a63807cebb4b9e8f71770fd05b36a6d7d0b447da9d20d7108f279c783f7a97",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "restart-complete",
+      "states": [
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 255,
+          "x": 232,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 255,
+          "x": 232,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "229d4876f5254ec28841cdbd124366736eeef6d20d1bd02c2689c45985fc9ab3",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "notebook.png": "9a403b96420fefbb252cda76bab29a20a0dd80d0fcf2a2e616cdb74f306478d8",
+        "order-as-riley.png": "eecb6b982ff042503552c850df5f65742cb394c0ba275b3edbece7a0d2c4b3ae",
+        "order.png": "099c019e45adcea2c7d8d104a720d7d3214f9a8b4613bca4c742d222d368866b",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "founder-complete",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1064,
+          "y": 344,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 7,
+          "x": 1196,
+          "y": 344,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 15,
+          "x": 1128,
+          "y": 412,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 63,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 127,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 60,
+          "stock": 2,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 255,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "ff88a319812d3bb28b435de549e9e0f510c4d536efe5151c87a12d0f738b3348",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [
+        "harness: fps start: 21.0 logic ticks/s, 20.6 drawn frames/s, work avg 19.9 ms max 32.2 ms (66 ticks, 189 video frames)",
+        "harness: fps gravel-north: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 19.4 ms max 22.7 ms (81 ticks, 162 video frames)",
+        "harness: fps start: 0.0 logic ticks/s, 0.0 drawn frames/s, work avg 0.0 ms max 0.0 ms (0 ticks, 1 video frames)",
+        "harness: fps gravel-east: 30.1 logic ticks/s, 30.1 drawn frames/s, work avg 19.8 ms max 21.9 ms (161 ticks, 321 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "complete.png": "e815a0aa027ea3a47429bcf8fbe096bb3bbbedddeddcbd7210428d0aad74562e",
+        "gravel.png": "743ba44f719a5b30a44b31e88bf5c9ad8b7f5c6bfe54aefe58491cf7a03a0763",
+        "lab.png": "4ff3357cc50114e4e652732f83e83dd59bc43d9da35668f22580d8cbaeacc61b",
+        "rim.png": "257dbc1559edf945922bbb16747f254577a5a838b8ae15162345d835106c5386",
+        "sample.png": "1dcc959ecf7fc9fda8e40648fdf885107e36b78d9e797e29d64fa18022b47a85",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "founder-restart",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "ff88a319812d3bb28b435de549e9e0f510c4d536efe5151c87a12d0f738b3348",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "notebook.png": "164b3fd38cb834a8b0898c499b97ab2de6f30715230c020745fc75903cf5092e",
+        "order.png": "38b496a0053f97feb7625dee4dfc69ab8bb56fbaec53325b7c06cf53267a8a41",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "recover-crc",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "84de7a2ff7002e92766871bcfbc6f91c72231cf017d3b725c930963adf9e037e",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "notebook.png": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "recover-save",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "1396c027a252eff15d3f827ce749bff6486bd9cce352f84c8d92de8ca2322853",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "recover-trailer",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 31,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "adcbdd5b0704a9f19195b23033870a83cbe051aadddb49bd276de8ccb75caa12",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "notebook.png": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "both-corrupt",
+      "states": [],
+      "flash_sha256": "898ccdd286ecc8f4e4c257debe455b4fcaaf05716eecba8a79e35d6a23d55837",
+      "stack_bytes": [
+        1716,
+        1716,
+        1716
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea",
+        "title.png": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      }
+    },
+    {
+      "name": "first-write-torn",
+      "states": [],
+      "flash_sha256": "77ea46e92555221e91662fdba7ceb7b889766ccc563b227579d5fd66e2746068",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea",
+        "title.png": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      }
+    },
+    {
+      "name": "original-save-protected",
+      "states": [],
+      "flash_sha256": "d0dd2ed990f8837bef282aeb365352e6fec54c5faaa732b5a8a6941153be1759",
+      "stack_bytes": [
+        1676,
+        1676,
+        1676
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e",
+        "title.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      }
+    },
+    {
+      "name": "unknown-save-protected",
+      "states": [],
+      "flash_sha256": "e99e9f4b6a8817a9c421356a9accb3f559f53472b20f65e200a58c11bc3667dd",
+      "stack_bytes": [
+        1676,
+        1676,
+        1676
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e",
+        "title.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      }
+    },
+    {
+      "name": "mixed-save-protected",
+      "states": [],
+      "flash_sha256": "dd66beeb9f8819ee9f94d5d1a73eb813187ddf3a8a70d202ab3886c23bf43e5a",
+      "stack_bytes": [
+        1676,
+        1676,
+        1676
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e",
+        "title.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      }
+    },
+    {
+      "name": "legacy-carried",
+      "states": [
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 0,
+          "custodian": 0,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 3,
+          "actor": 0,
+          "flags": 31,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 4,
+          "actor": 0,
+          "flags": 31,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "c3ce8ada1b2cbbd47cf091df594e1b0477e1f724c02a18435814a1f21ed6347b",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "lab.png": "d88494cf9de0c5cfbd546bbdbc767c616efd56101baff456cf4fcb6ef83cf895",
+        "order.png": "a4f74d4ae772b257a18c73a526b6c00d24f4f4fe109ae169fd4913b2b2700489",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30",
+        "unsigned-collection.png": "ecc08fbfce05babc58cec6295ba4277fc9a8ec87e0883aaa05a5e6e27d5500ee"
+      }
+    },
+    {
+      "name": "legacy-restart",
+      "states": [
+        {
+          "generation": 4,
+          "actor": 0,
+          "flags": 31,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 4,
+          "actor": 0,
+          "flags": 31,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "c3ce8ada1b2cbbd47cf091df594e1b0477e1f724c02a18435814a1f21ed6347b",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "deposited-collection.png": "92d6850779788c80f9224f80a0e19d75b60b616342079c949cf05cfede0ea183",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "future-extension-protected",
+      "states": [],
+      "flash_sha256": "97a586904850c91013c9f23dcfae6baf0188759c32dd6ed30730f14fccac1234",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "protected.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e",
+        "title.png": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      }
+    },
+    {
+      "name": "edit-and-rehearse",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "5be9aa0d926994b96cdd2c02de184b52f2ee51dc12733f22b9e0f0f4e7d30912",
+      "stack_bytes": [
+        1684,
+        1684
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio rehearsal: peak-to-peak 23905 over 208945 samples"
+      ],
+      "shots": {
+        "edited-score.png": "095c8fa96b7c2035481fe989063eba50449269cc12e4cd76e525518068e42aab",
+        "rehearsal-duet.png": "efd0a90c6710c97375199d6d3018821dfe1436c2f5fd3b4b552569bf570e6dcb",
+        "rehearsal-solo.png": "c068394940085e5e8485fd2ec5e0b42ec878abe41a042246e098bad7d5f20a02",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "concert-handoff",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 0,
+          "x": 768,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 0,
+          "x": 1248,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "99b0c68e3951fbb385775410bdf949c41480056ed9fac3ae99b0c46c19f3463e",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 11.3 logic ticks/s, 10.7 drawn frames/s, work avg 16.7 ms max 39.9 ms (17 ticks, 90 video frames)",
+        "harness: fps jules-home-stage: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.0 ms max 28.6 ms (136 ticks, 272 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 7.8 ms max 19.9 ms (274 ticks, 548 video frames)",
+        "harness: fps jules-stage-lab: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.6 ms max 22.4 ms (120 ticks, 240 video frames)"
+      ],
+      "audio": [
+        "harness: audio concert: peak-to-peak 26674 over 803649 samples"
+      ],
+      "shots": {
+        "bandstand-field.png": "ae5bbe833c1139f948c741e4c76780444254068a93febc80a55b11d420985622",
+        "concert-complete.png": "fad335d1133adb5b49e7ea6971f0c5758741b2fbafe3b010babd24cc03eebf31",
+        "concert-duet.png": "7d86a425e028629e60d727bd045b6a6a400974b8c8ff072565da0ee12dc438a2",
+        "concert-solo.png": "62455650105ade9429576b16c24a783b4abbf81c1dbbc58a2e38e1775ff00076",
+        "stage-notebook.png": "74b853511d5fdb33d7bbbe3e595147f2e9fdbf2fe944fb9159c590ccd3e19448",
+        "stage-return.png": "9d71287544f4dce686770ee084221152e56d3300d5b835dc99f3145f02f0d203",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "jukebox-restart",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 0,
+          "x": 1248,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 1,
+          "flags": 0,
+          "x": 1248,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "99b0c68e3951fbb385775410bdf949c41480056ed9fac3ae99b0c46c19f3463e",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio jukebox: peak-to-peak 28174 over 819726 samples"
+      ],
+      "shots": {
+        "jukebox-duet.png": "519e5512e23b52226f1a0d64cc4228871d084ee4625f2234ada2106dbb3252b8",
+        "jukebox-solo.png": "9633b4426b74934b0864744846ad2fd4f313cfa9b46581663c057728f636db7e",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "drum-edit",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "275a5a76514931a7375a15a6d065def4a37dc8d7d84843ac00e1a020780a2609",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [
+        "harness: fps start: 20.1 logic ticks/s, 19.8 drawn frames/s, work avg 9.2 ms max 22.2 ms (57 ticks, 170 video frames)",
+        "harness: fps kit-loop: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 6.5 ms max 8.6 ms (90 ticks, 180 video frames)"
+      ],
+      "audio": [
+        "harness: audio kit-solo: peak-to-peak 9927 over 300574 samples"
+      ],
+      "shots": {
+        "edited-kit.png": "533a223a01a3025dff518fc4d2e6d0fda6192009ca867e4d3ed40e4df24a48e6",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "drum-restart",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "f528c016e514703262ac123afa9a774710faab626ed53db1f479a9c47d55405b",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "restored-kit.png": "533a223a01a3025dff518fc4d2e6d0fda6192009ca867e4d3ed40e4df24a48e6",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "line-practice",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+      "stack_bytes": [
+        1684,
+        1684
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio choir: peak-to-peak 28410 over 208945 samples",
+        "harness: audio Riley: peak-to-peak 10833 over 199312 samples",
+        "harness: audio Jules: peak-to-peak 9240 over 199300 samples",
+        "harness: audio Riley: peak-to-peak 10807 over 199312 samples",
+        "harness: audio Choir: peak-to-peak 27482 over 199301 samples"
+      ],
+      "shots": {
+        "choir.png": "c4b37eaed98c0436e0efdbb1c2e6badc2165674f59549ea857041552b9f57814",
+        "focus-Choir.png": "91a8af2833b14166b9485f45b90a7fa4b6cf21034e9a73a0c442cd4e2566566f",
+        "focus-Jules.png": "6ec02ed8f8513053a8f86a62436146167ebe8e0768aac77e4d195cf0e0e51482",
+        "focus-Riley.png": "2476bd3bd0554cb49b865a9523613353d9f91a02c7001f2feb3e8e90ba0f2fdf",
+        "selected-line.png": "b653f03c83fded76ca3f6ea471a848a311fcdabfe698a9ac939fafd7c12d5733",
+        "stopped-line.png": "b653f03c83fded76ca3f6ea471a848a311fcdabfe698a9ac939fafd7c12d5733",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac",
+        "whole-score.png": "b72c294adc20ed4f2625da87d9f33e70f05e637986f30ff749005a916a95b3cc"
+      }
+    },
+    {
+      "name": "peg-riley-sign",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1260,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "5a65fa933b183447c461f5c8dbd23a3f3f4dfbd8c990971134703e161c91ca96",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 26.3 logic ticks/s, 26.2 drawn frames/s, work avg 18.5 ms max 24.1 ms (198 ticks, 451 video frames)",
+        "harness: fps observation: 30.2 logic ticks/s, 30.2 drawn frames/s, work avg 9.6 ms max 11.4 ms (62 ticks, 123 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "crossing.png": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f",
+        "east-lift.png": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37",
+        "first-look.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "signed.png": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "west.png": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      }
+    },
+    {
+      "name": "peg-riley-restart",
+      "states": [
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 2,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "5a65fa933b183447c461f5c8dbd23a3f3f4dfbd8c990971134703e161c91ca96",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "collection.png": "40c090d3704b01c1483afd117d2c4e407b0a473601db0477b153f8433546d46b",
+        "reloaded.png": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca",
+        "replayed.png": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "peg-jules-retry",
+      "states": [
+        {
+          "generation": 3,
+          "actor": 1,
+          "flags": 255,
+          "x": 1260,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 4,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "7467266b271414567d2216ce61a8d36a7836d6cb9e5b2f41b473d47eb0407855",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "east.png": "154f19759895c404facb34b3118c4f110073fb44bcc745e2fe2a5290810ef619",
+        "field.png": "2187531c5c811e8b541e7943a37b488861e89539702ec0486e1c4bf750de58f8",
+        "listening.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "retry.png": "af51bca5e3c31cb1e039a751878d5a0d8974a5857d128f61f93cfbb5eb8bc453",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "peg-jules-sign",
+      "states": [
+        {
+          "generation": 4,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 4,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "2cbd67d9b192f516b2284f06f1b4e912ae5327561c02e29809bb12639428cc41",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 21.0 logic ticks/s, 20.5 drawn frames/s, work avg 10.7 ms max 20.8 ms (51 ticks, 146 video frames)",
+        "harness: fps observation: 30.2 logic ticks/s, 30.2 drawn frames/s, work avg 9.6 ms max 9.8 ms (62 ticks, 123 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "crossing.png": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f",
+        "east-lift.png": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37",
+        "first-look.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "signed.png": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "west.png": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      }
+    },
+    {
+      "name": "peg-jules-restart",
+      "states": [
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 0,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "2cbd67d9b192f516b2284f06f1b4e912ae5327561c02e29809bb12639428cc41",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "collection.png": "9ba5c83b01e4c3a13606194b58dfcaaa58d6da3436b9326862343fc6a8d46405",
+        "other-collection.png": "237e251a5d9f6b09dbf6cdd64f85768a4b8b98ebea09070a4bdabe702ee3172c",
+        "other-home-field.png": "34fe52e60e92eeb70530665593bad1ebd04ba45bb8ee189b463deb2212966fa9",
+        "other-observer.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "other-peg-field.png": "84094c392fb8ba296bb894d9e6ebd07cc9c1bafadd22c2fc4a90b9520113b45d",
+        "reloaded.png": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690",
+        "replayed.png": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690",
+        "signed-home-field.png": "4339e0f357dfa7745fccecc2f704408f1be2495b5848af7da22dc75ae3ffd34a",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "second-witness-retry",
+      "states": [
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 0,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "c914b4c0bc49e6d41d28057cfdce5d6a4286355dd6e359417363c2dcbe7a187c",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "early-choice.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "wrong-choice.png": "af51bca5e3c31cb1e039a751878d5a0d8974a5857d128f61f93cfbb5eb8bc453"
+      }
+    },
+    {
+      "name": "second-witness-sign",
+      "states": [
+        {
+          "generation": 6,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "6bb399d04aad9e9798e92d7c8b0fa1bcf7ece00b0152aed1ef003fb1bc5eade3",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 21.0 logic ticks/s, 20.5 drawn frames/s, work avg 10.7 ms max 20.9 ms (51 ticks, 146 video frames)",
+        "harness: fps observation: 30.2 logic ticks/s, 30.2 drawn frames/s, work avg 9.6 ms max 9.8 ms (62 ticks, 123 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "crossing.png": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f",
+        "east-lift.png": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37",
+        "first-look.png": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019",
+        "signed.png": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "west.png": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      }
+    },
+    {
+      "name": "second-witness-restart",
+      "states": [
+        {
+          "generation": 7,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "6bb399d04aad9e9798e92d7c8b0fa1bcf7ece00b0152aed1ef003fb1bc5eade3",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "collection.png": "136966519c6c82318c419ae71aa3b4a2d98cea54369b4f32f721a00ccbe2151b",
+        "original-reader.png": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b",
+        "reloaded.png": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b",
+        "replayed.png": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    },
+    {
+      "name": "unsigned-field-verse",
+      "states": [
+        {
+          "generation": 4,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 4,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "55f2cb801043a5af83968b90273fe51c591dc05d44ea8c707b4763a5ef546864",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio sung-verse: peak-to-peak 9202 over 199313 samples"
+      ],
+      "shots": {
+        "before-arranging.png": "9bdd957f66f029273f298d2d99678b0d68b5f92a497943fa0250decb683d030d",
+        "chorus.png": "53cd3498b62e4d3316cb41c573519c0ce03542beba392b0e3d7429a585c46ac2",
+        "harmony.png": "86d040e3181a9b52eac1fa83aa2d51971460237340fd6df9e1ea6f6cd418a8a2",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "words.png": "922503905c4b57817d69ac74491685a56aec213658c934a1bacb2bc8732ced6a"
+      }
+    },
+    {
+      "name": "signed-field-verse",
+      "states": [
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 5,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "213367b8a618434225f98bdafd8d45b28a7ad0cdcc30c188a74fa68522f20ebe",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio sung-verse: peak-to-peak 9223 over 199313 samples"
+      ],
+      "shots": {
+        "before-arranging.png": "4339e0f357dfa7745fccecc2f704408f1be2495b5848af7da22dc75ae3ffd34a",
+        "chorus.png": "591330abda36efe1c36f0ac7c2d760f7296e360248e72dbd09d11e27be65abc7",
+        "harmony.png": "d8e8ac29975ec2b39d8f93882f6fbaf750e36672476918b94691c0262a8ccdc9",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "words.png": "8ec97d4775f1d773258138ef44a3c787bd259fb7c5bd4acac8aad3f8e7af8452"
+      }
+    },
+    {
+      "name": "signed-verse-restart",
+      "states": [
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "213367b8a618434225f98bdafd8d45b28a7ad0cdcc30c188a74fa68522f20ebe",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio field-verse: peak-to-peak 26617 over 803649 samples"
+      ],
+      "shots": {
+        "bandstand-field.png": "6bbecd1895ae413efc690a2f1e529766046977664ee1e5740089ce3abb2052b2",
+        "chorus.png": "591330abda36efe1c36f0ac7c2d760f7296e360248e72dbd09d11e27be65abc7",
+        "field-verse-concert.png": "77a2b55985eec35ac92bf5664f5b5a2300b8a418ad6914b56f4d727e8ecb1b17",
+        "home-field.png": "8c9626f5ac4f36876866d73f21ac5f7afba26e14689b4a07f6d21d852e7d600f",
+        "rest-field.png": "8c9626f5ac4f36876866d73f21ac5f7afba26e14689b4a07f6d21d852e7d600f",
+        "stage-return.png": "5f9213a00dacbb7c7bf4b39fc80953e2c8af51f21bba27919f8457ddda2a35d0",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "words.png": "8ec97d4775f1d773258138ef44a3c787bd259fb7c5bd4acac8aad3f8e7af8452"
+      }
+    },
+    {
+      "name": "appended-field-verse",
+      "states": [
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 6,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "5cd278c8b5e29c915f0e18490ab052db0a981a6972012be9401a08d348fc5fdb",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [
+        "harness: audio appended-verse: peak-to-peak 27593 over 197695 samples"
+      ],
+      "shots": {
+        "chorus.png": "c26340e3bdd76e41c26439a29c6c60f000a1bf31bfac50f3fe6c41d14c491462",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "words.png": "90ac089d559f0b4ff9a37935c642e65781260647ba53c252719180cc80dfe3ca"
+      }
+    },
+    {
+      "name": "appended-verse-restart",
+      "states": [
+        {
+          "generation": 7,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "5cd278c8b5e29c915f0e18490ab052db0a981a6972012be9401a08d348fc5fdb",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "chorus.png": "c26340e3bdd76e41c26439a29c6c60f000a1bf31bfac50f3fe6c41d14c491462",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a",
+        "words.png": "90ac089d559f0b4ff9a37935c642e65781260647ba53c252719180cc80dfe3ca"
+      }
+    },
+    {
+      "name": "riley-district-walk",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 1248,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 1056,
+          "y": 352,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 1120,
+          "y": 416,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 768,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+      "stack_bytes": [
+        1684,
+        1684
+      ],
+      "timing": [
+        "harness: fps start: 9.4 logic ticks/s, 8.7 drawn frames/s, work avg 13.8 ms max 22.2 ms (13 ticks, 83 video frames)",
+        "harness: fps riley-home-stage: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.0 ms max 28.4 ms (136 ticks, 272 video frames)",
+        "harness: fps riley-stage-lab: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.6 ms max 22.8 ms (120 ticks, 240 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 14.6 ms max 20.9 ms (8 ticks, 16 video frames)",
+        "harness: fps riley-lab-path: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.0 ms max 21.3 ms (16 ticks, 32 video frames)",
+        "harness: fps riley-lab-soil: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.2 ms max 24.8 ms (128 ticks, 256 video frames)",
+        "harness: fps riley-soil-rim: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 18.5 ms max 18.9 ms (32 ticks, 64 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 13.1 ms max 18.1 ms (8 ticks, 16 video frames)",
+        "harness: fps riley-rim-south: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 18.6 ms max 19.2 ms (16 ticks, 32 video frames)",
+        "harness: fps riley-south-peg: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 19.5 ms max 19.7 ms (16 ticks, 32 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 13.3 ms max 19.7 ms (8 ticks, 16 video frames)",
+        "harness: fps riley-peg-avenue: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.2 ms max 24.0 ms (112 ticks, 224 video frames)",
+        "harness: fps riley-return-stage: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.5 ms max 22.7 ms (88 ticks, 176 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 13.4 ms max 19.9 ms (8 ticks, 16 video frames)",
+        "harness: fps riley-stage-home: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.0 ms max 28.4 ms (136 ticks, 272 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "return-stage.png": "5cd3b77c0a4537131394d7734289d3677e611c93214e0321bbc4ec78f951ac62",
+        "soil-rim.png": "39f14a5fffaa4a4d36306f19359c2f9128263ec521ac0c655605d3b047b39935",
+        "south-peg.png": "37fae28a6c30c83bbee25ec45816b7b1d6c69b4b3e862e0d1de0740270316445",
+        "stage-lab.png": "a7dd24f6e068309b7cfe2bdf22a65016a66a94b69a17e083df876acba38945c6",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "jules-district-walk",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 1248,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 1056,
+          "y": 352,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 1120,
+          "y": 416,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 768,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+      "stack_bytes": [
+        1684,
+        1684
+      ],
+      "timing": [
+        "harness: fps start: 11.1 logic ticks/s, 10.4 drawn frames/s, work avg 16.7 ms max 39.9 ms (17 ticks, 92 video frames)",
+        "harness: fps jules-home-stage: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.0 ms max 28.6 ms (136 ticks, 272 video frames)",
+        "harness: fps jules-stage-lab: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.6 ms max 22.6 ms (120 ticks, 240 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 14.6 ms max 20.9 ms (8 ticks, 16 video frames)",
+        "harness: fps jules-lab-path: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.0 ms max 21.3 ms (16 ticks, 32 video frames)",
+        "harness: fps jules-lab-soil: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.2 ms max 24.8 ms (128 ticks, 256 video frames)",
+        "harness: fps jules-soil-rim: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 18.5 ms max 18.9 ms (32 ticks, 64 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 11.6 ms max 18.0 ms (8 ticks, 16 video frames)",
+        "harness: fps jules-rim-south: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 18.6 ms max 19.2 ms (16 ticks, 32 video frames)",
+        "harness: fps jules-south-peg: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 19.5 ms max 19.8 ms (16 ticks, 32 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 13.3 ms max 19.7 ms (8 ticks, 16 video frames)",
+        "harness: fps jules-peg-avenue: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.4 ms max 24.0 ms (112 ticks, 224 video frames)",
+        "harness: fps jules-return-stage: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.3 ms max 22.5 ms (88 ticks, 176 video frames)",
+        "harness: fps start: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 13.4 ms max 19.8 ms (8 ticks, 16 video frames)",
+        "harness: fps jules-stage-home: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.0 ms max 28.4 ms (136 ticks, 272 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "return-stage.png": "f755cb3f87d6dfd03e4bdcdc7504309915c16571c23af38b5440a2ca789b16ba",
+        "soil-rim.png": "ba6fdd9345bbd305a6499a2a3f8cd5d7ae1211ef188f716a4951f88916f437c1",
+        "south-peg.png": "64783462f13a64ebd943619375e74aceeb63568807d2df271673f06571891f67",
+        "stage-lab.png": "87ec304d68512e70ae8293462f7cd7c42c0f8163cda81b16cbdb0fc402b26bc8",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "shared-collection",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 5,
+          "x": 1184,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 5,
+          "x": 1184,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 5,
+          "x": 224,
+          "y": 864,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 7,
+          "x": 1056,
+          "y": 352,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "6cfe6552c354445de3f8e84c50903beac5a41ccef4638a6ce042227d3d742484",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "missing-rubbing.png": "0554129d8257de142a94d07f28ca9bfac2b98409fa023e3c6486cd02bf299d37",
+        "order.png": "c61216004d3ea02c0ca596faaebadbf539dbba6fc91b8742a2844c884d5300f6",
+        "shared-collection.png": "4ac1a4ebb6159f50443b5fea8347c5a371dde3d2318544e5e4987afe6e8cf7ac",
+        "soil-only.png": "90d470c1409c6f70f176ead3812c3ded89ee10e26869313fd5bfc1be81ce7916",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "shared-collection-restart",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "6cfe6552c354445de3f8e84c50903beac5a41ccef4638a6ce042227d3d742484",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "order.png": "c61216004d3ea02c0ca596faaebadbf539dbba6fc91b8742a2844c884d5300f6",
+        "shared-collection.png": "4ac1a4ebb6159f50443b5fea8347c5a371dde3d2318544e5e4987afe6e8cf7ac",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "west-first",
+      "states": [
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 0,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 0,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 1,
+          "x": 224,
+          "y": 864,
+          "survey": 0,
+          "archive": 0,
+          "stock": 14,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1056,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 0,
+          "actor": 0,
+          "flags": 3,
+          "x": 1056,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 3,
+          "x": 1056,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        }
+      ],
+      "flash_sha256": "669413ce8a291e9ffd8ae42683a7e91cd6b656a7f609d69c7ec5ace330f8ada9",
+      "stack_bytes": [
+        1684,
+        1684,
+        1684
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "order.png": "a29a63fc9c742880b9102365a795b7696a4db9a1de2348a3c7007614ebe978d4",
+        "title.png": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    },
+    {
+      "name": "west-first-handoff",
+      "states": [
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 3,
+          "x": 1056,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 3,
+          "x": 1056,
+          "y": 352,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 3,
+          "x": 224,
+          "y": 864,
+          "survey": 20,
+          "archive": 0,
+          "stock": 12,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 7,
+          "x": 1184,
+          "y": 352,
+          "survey": 40,
+          "archive": 0,
+          "stock": 10,
+          "site": 4294967295,
+          "collector": 4294967295,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 15,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 0,
+          "stock": 8,
+          "site": 3,
+          "collector": 1,
+          "custodian": 1,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 31,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 20,
+          "stock": 6,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 4294967295
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 63,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 1,
+          "actor": 1,
+          "flags": 63,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 63,
+          "x": 224,
+          "y": 868,
+          "survey": 60,
+          "archive": 40,
+          "stock": 4,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 127,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 60,
+          "stock": 2,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 0
+        },
+        {
+          "generation": 1,
+          "actor": 0,
+          "flags": 255,
+          "x": 1252,
+          "y": 868,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 1,
+          "custodian": 4294967295,
+          "analyst": 0
+        }
+      ],
+      "flash_sha256": "669413ce8a291e9ffd8ae42683a7e91cd6b656a7f609d69c7ec5ace330f8ada9",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "compared.png": "d83a5ad20eb269ab834caba69914a5f057026628d7b95ddbc64b2d7798f0836a",
+        "complete.png": "1c0a49aecd5b96c565e701159c13e552e21320d265eb1938540cf42096cea043",
+        "lab.png": "cea7175d21e7dc4d8501e77a2338cc72344f6143ae41e75542a134a1caeb3cea",
+        "order.png": "2c6aba8dc04717d8332e99efd51348fef5e1fdc3dae0cd556228988155a4ff1f",
+        "restored-rim.png": "a29a63fc9c742880b9102365a795b7696a4db9a1de2348a3c7007614ebe978d4",
+        "title.png": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      }
+    },
+    {
+      "name": "relief-offer-cancel",
+      "states": [
+        {
+          "generation": 7,
+          "actor": 0,
+          "flags": 255,
+          "x": 1120,
+          "y": 416,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 7,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 8,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 8,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "2d50d60e5ed80f0d52167f7be926d58f5d7c38ce1fcd1318405ee6d7dc531b52",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 11.1 logic ticks/s, 10.3 drawn frames/s, work avg 13.3 ms max 20.9 ms (13 ticks, 70 video frames)",
+        "harness: fps relief-peg-avenue: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.4 ms max 24.2 ms (112 ticks, 224 video frames)",
+        "harness: fps relief-avenue-lab: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.1 ms max 23.0 ms (32 ticks, 64 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "cancel-page-1.png": "d46689859fed6bcaec967c0def6a9bc328e894a5ef7289569880fc52d1ea2835",
+        "cancel-page-2.png": "86fd268cc3685854bb255d985e3797e2495140699afba3dbb4554b6c27b71f90",
+        "first-cancel-order.png": "b0b70f959bd8c976823c9c27c956398ea05d6f64b575dfe39c9a8400cae0d5bc",
+        "lab.png": "a1f0ca26cf6b11f4458735fa7a72126bf9d4093ca8f7507dd96342ba35a23ac1",
+        "second-cancel-order.png": "b0b70f959bd8c976823c9c27c956398ea05d6f64b575dfe39c9a8400cae0d5bc",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 0,
+        "courier": 0,
+        "filer": 0,
+        "funds": 60,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-accept",
+      "states": [
+        {
+          "generation": 8,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 8,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 8,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 9,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "481a0c379d92e7b04a079f577705c6f6fde538b837ef9b639965c09e9109a6b2",
+      "stack_bytes": [
+        1752,
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "accept-page-1.png": "d46689859fed6bcaec967c0def6a9bc328e894a5ef7289569880fc52d1ea2835",
+        "accept-page-2.png": "86fd268cc3685854bb255d985e3797e2495140699afba3dbb4554b6c27b71f90",
+        "order.png": "5f8f7e8ca33d3f607dac012feff001cf32449ddb44e8414a619914b12e136b21",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 1,
+        "courier": 0,
+        "filer": 0,
+        "funds": 60,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-pack",
+      "states": [
+        {
+          "generation": 9,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 9,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 9,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 9,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 9,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "c5eea6c8945d09ceae3218c0b45f554985c8195403da75fb2c75f3b8f5372e54",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 16.0 logic ticks/s, 15.3 drawn frames/s, work avg 13.1 ms max 21.7 ms (25 ticks, 94 video frames)",
+        "harness: fps relief-lab-home: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.4 ms max 28.5 ms (256 ticks, 512 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "order.png": "78cf87643bb5db84e51640d32ee90d1b6efed00b5806de142c872483f61b18d2",
+        "pack-page-1.png": "2155e8988caefc5d6e97a979de89530e73049643ac097b2021b90605ecc1972f",
+        "pack-page-2.png": "c93298199250ace30e4c5cc761e19d5a93cfd206c35045e50c9a4690d5608dca",
+        "restored-order.png": "5f8f7e8ca33d3f607dac012feff001cf32449ddb44e8414a619914b12e136b21",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 2,
+        "courier": 2,
+        "filer": 0,
+        "funds": 60,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-deliver",
+      "states": [
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 10,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 11,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "50ab6213508c1e4e3aa7ef01c79e72ecdd95543a87bb2b83ee4bc9c337bec34e",
+      "stack_bytes": [
+        1752,
+        1752,
+        2840
+      ],
+      "timing": [
+        "harness: fps start: 17.1 logic ticks/s, 16.5 drawn frames/s, work avg 14.3 ms max 29.0 ms (29 ticks, 102 video frames)",
+        "harness: fps relief-home-bandstand: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.4 ms max 29.0 ms (136 ticks, 272 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "courier-studio.png": "f3dd4aaa7630f859c33fa91cdf466271c0216762140c994684a5c57cabb28120",
+        "deliver-page-1.png": "82f6ffcf794b837ed2453ada49c4d3251b3acbadad1a446d6b3b67d48b9199af",
+        "deliver-page-2.png": "5c51618c3558ca20fac1787c23b81da20304df03e8662e15082f3992bb7a9261",
+        "field-after.png": "2b9c51d1d8f0f4720c0ad20eed37292fe6120ddabb038dc94b1b7ee272c501de",
+        "field-before.png": "24ac91be6c1718a9f588932291f85d59a1beba96fd3aca17a3e733300dc152d8",
+        "map-after.png": "4a1df1a9837e70fc940772bd9e01f99136d8ff74bd1a64498faf2e6eb913d872",
+        "map-before.png": "88673b16c8c0497f5440b4ce49450a14d715c43e4ff050772799efce8166540b",
+        "order.png": "b1724b32d404c784ee24dc4c7111ac40073595a55c804f6f4b43eb4eee62d7bc",
+        "restored-order.png": "78cf87643bb5db84e51640d32ee90d1b6efed00b5806de142c872483f61b18d2",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 3,
+        "courier": 2,
+        "filer": 0,
+        "funds": 60,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-file",
+      "states": [
+        {
+          "generation": 11,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 11,
+          "actor": 1,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 11,
+          "actor": 0,
+          "flags": 255,
+          "x": 224,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 11,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 11,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 12,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "87876611996c86257a85381a55379ca4d122b53828905e5a57ec93d7f91c6f2f",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 16.0 logic ticks/s, 15.3 drawn frames/s, work avg 13.0 ms max 21.5 ms (25 ticks, 94 video frames)",
+        "harness: fps relief-bandstand-home: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.3 ms max 28.5 ms (136 ticks, 272 video frames)",
+        "harness: fps start: 26.7 logic ticks/s, 26.7 drawn frames/s, work avg 25.4 ms max 39.6 ms (4 ticks, 9 video frames)",
+        "harness: fps relief-home-lab: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 20.6 ms max 28.7 ms (256 ticks, 512 video frames)"
+      ],
+      "audio": [],
+      "shots": {
+        "file-page-1.png": "856bb73e7315c5623b7c68b5db005a7958066995f08a7e9e32d8e6147b842ab6",
+        "file-page-2.png": "b759d5e07635b555d6ddadad2ee99ede759454bd0393845e781a529adc6127e2",
+        "order.png": "21079a255ebe5c86a42c3a89c11c70c2515d67c22d903b86410ee02d6a6adaa4",
+        "restored-order.png": "b1724b32d404c784ee24dc4c7111ac40073595a55c804f6f4b43eb4eee62d7bc",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 4,
+        "courier": 2,
+        "filer": 1,
+        "funds": 80,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-epilogue",
+      "states": [
+        {
+          "generation": 12,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 12,
+          "actor": 0,
+          "flags": 255,
+          "x": 1248,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 13,
+          "actor": 0,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "2b7a0ee640f59659243025e18338fc904c45843a724fe3b39e83f49ed6425060",
+      "stack_bytes": [
+        1752,
+        1752,
+        1752
+      ],
+      "timing": [
+        "harness: fps start: 17.1 logic ticks/s, 16.5 drawn frames/s, work avg 14.5 ms max 29.1 ms (29 ticks, 102 video frames)",
+        "harness: fps relief-lab-bandstand: 30.0 logic ticks/s, 30.0 drawn frames/s, work avg 21.2 ms max 22.8 ms (120 ticks, 240 video frames)"
+      ],
+      "audio": [
+        "harness: audio shelter-concert: peak-to-peak 27055 over 212156 samples"
+      ],
+      "shots": {
+        "epilogue-page-1.png": "65a712a6bfcc82bd89a2fd59f7cb963dad739256611b087d4ae89848a3fc3c18",
+        "epilogue-page-2.png": "b29b531786840633b1023b33f150d6feb52220a89fa4cf032548ef1b4eedc640",
+        "restored-order.png": "21079a255ebe5c86a42c3a89c11c70c2515d67c22d903b86410ee02d6a6adaa4",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      "relief": {
+        "stage": 4,
+        "courier": 2,
+        "filer": 1,
+        "funds": 80,
+        "first_witness": 2,
+        "confirmed": 1
+      }
+    },
+    {
+      "name": "relief-final-restart",
+      "states": [
+        {
+          "generation": 13,
+          "actor": 0,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        },
+        {
+          "generation": 13,
+          "actor": 0,
+          "flags": 255,
+          "x": 768,
+          "y": 864,
+          "survey": 60,
+          "archive": 80,
+          "stock": 0,
+          "site": 3,
+          "collector": 0,
+          "custodian": 4294967295,
+          "analyst": 1
+        }
+      ],
+      "flash_sha256": "2b7a0ee640f59659243025e18338fc904c45843a724fe3b39e83f49ed6425060",
+      "stack_bytes": [
+        1752
+      ],
+      "timing": [],
+      "audio": [],
+      "shots": {
+        "epilogue-page-1.png": "65a712a6bfcc82bd89a2fd59f7cb963dad739256611b087d4ae89848a3fc3c18",
+        "epilogue-page-2.png": "b29b531786840633b1023b33f150d6feb52220a89fa4cf032548ef1b4eedc640",
+        "order.png": "9ca6faa275b280c4ec827faba1e1b68a895fc8201eed8db7a2e51d0e4195211b",
+        "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      }
+    }
+  ]
+}

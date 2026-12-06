@@ -327,20 +327,25 @@ def peg_watch(journey, founder_image, successor_image):
                 "press A\nwait 103\nshot replayed\npress B\n"
                 "press B\npress A\nshot collection\npress B\n")
         if actor:
-            body += ("hold DOWN 111\nhold LEFT 223\npress L\nexpect-log Hoof: switch ok\n"
-                     "hold RIGHT 223\nhold UP 111\npress A\nshot other-reader\npress A\npress B\n")
+            body += ("hold DOWN 111\nhold LEFT 223\nshot signed-home-field\n"
+                     "press L\nexpect-log Hoof: switch ok\nshot other-home-field\n"
+                     "hold RIGHT 223\nhold UP 111\nshot other-peg-field\npress A\n"
+                     "expect-log Hoof: second witness opened\nshot other-observer\n"
+                     "press A\npress B\npress B\nshot other-collection\npress B\n")
         restored = journey.run(stem + "-restart", path, body)
         require(restored[0] == state and path.read_bytes() == signed,
                 "revisiting the filed peg must restore state and leave the flash unchanged")
         log = (journey.out / (stem + "-restart/run.log")).read_text()
-        require(log.count(f"Hoof: peg watch read by {name}") == 1 + actor
-                and "peg watch signed by" not in log,
-                "reading or replaying the card must retain its original byline")
+        require(log.count(f"Hoof: peg watch read by {name}") == 1
+                and "peg watch signed by" not in log and "peg watch confirmed by" not in log,
+                "replay and an unfinished second observation must retain the first byline")
         shots = journey.out / (stem + "-restart")
         card = (shots / "reloaded.png").read_bytes()
-        require((shots / "replayed.png").read_bytes() == card and
-                (not actor or (shots / "other-reader.png").read_bytes() == card),
-                "a replay or a change of resident must show the same signed card")
+        require((shots / "replayed.png").read_bytes() == card,
+                "replaying the first witness's card must retain the signed tracing")
+        if actor:
+            require((shots / "other-observer.png").read_bytes() != card,
+                    "the second resident must observe before receiving a signed card")
 
     def toes(shot):
         _, _, bpp, rows = read_rgb(journey.out / "peg-jules-sign" / (shot + ".png"))
@@ -351,6 +356,224 @@ def peg_watch(journey, founder_image, successor_image):
     require(west[0] != resting[0] and west[1] == resting[1] and
             east[1] != resting[1] and east[0] == resting[0],
             "the west half must move first, settle, and then the east half must move")
+
+    def guide(shot, start, end):
+        _, _, bpp, rows = read_rgb(journey.out / "peg-jules-restart" / (shot + ".png"))
+        return b"".join(row[start*bpp:end*bpp] for row in rows[129:137])
+
+    require(guide("signed-home-field", 5, 198) != guide("other-home-field", 5, 198)
+            == guide("other-peg-field", 5, 198),
+            "switching residents must replace the home handoff objective with the second observation")
+    require(guide("signed-home-field", 208, 240) == guide("other-peg-field", 208, 240)
+            != guide("other-home-field", 208, 240),
+            "the witness compass must point to the peg and report arrival at the correct station")
+
+
+def second_witness(journey):
+    path = journey.out / "corroborated.sav"
+    original = (journey.out / "peg-jules.sav").read_bytes()
+    path.write_bytes(original)
+    # Riley must make a separate observation. Early input, a wrong inference
+    # and leaving the watch cannot borrow Jules's signature.
+    body = ("hold DOWN 111\nhold LEFT 223\npress L\nexpect-log Hoof: switch ok\n"
+            "hold RIGHT 223\nhold UP 111\npress A\n"
+            "expect-log Hoof: second witness opened\npress LEFT\npress A\n"
+            "shot early-choice\npress B\npress A\nwait 96\npress RIGHT\n"
+            "press A\nshot wrong-choice\npress B\npress START\nexpect-log Hoof: save ok\n")
+    state = journey.run("second-witness-retry", path, body)[-1]
+    expect(state, actor=0, flags=255, x=1120, y=416, survey=60, archive=80, stock=0)
+    unsigned = path.read_bytes()
+    offset = physical_records(unsigned)[-1]["offset"]
+    require(unsigned[offset+460:offset+468] == b"HFX2" + bytes([1, 1, 1, 2])
+            and unsigned[offset+488:offset+492] == bytes(4),
+            "an unfinished second observation must save only Jules's first signature")
+    log = (journey.out / "second-witness-retry/run.log").read_text()
+    require("peg watch confirmed by" not in log and "peg watch read by" not in log,
+            "the second witness must neither confirm nor read a signed card prematurely")
+
+    states = journey.run("second-witness-sign", path, WATCH_WEST +
+        "expect-log Hoof: peg watch confirmed by Riley\nwait 76\nshot signed\n"
+        "press B\npress START\nexpect-log Hoof: save ok\n")
+    require(states[0] == state, "an unfinished second watch must survive a cold boot")
+    state = states[-1]
+    expect(state, actor=0, generation=states[0]["generation"]+1, flags=255,
+           x=1120, y=416, survey=60, archive=80, stock=0)
+    confirmed = path.read_bytes()
+    records = physical_records(confirmed)
+    offset, older = records[-1]["offset"], records[0]["offset"]
+    require(confirmed[offset+460:offset+468] == b"HFX4" + bytes([1, 1, 1, 2])
+            and confirmed[offset+488:offset+492] == bytes([1, 0, 0, 0]),
+            "corroboration must write HFX4 while retaining the first witness")
+    require(confirmed[older:older+dict(BANKS)[older]] == unsigned[older:older+dict(BANKS)[older]],
+            "confirming the watch must preserve the preceding physical bank")
+
+    body = ("press A\nexpect-log Hoof: peg watch read by Jules\nshot reloaded\n"
+            "press A\nwait 103\nshot replayed\npress B\n"
+            "press B\npress A\nshot collection\npress B\n"
+            "hold DOWN 111\nhold LEFT 223\npress L\nexpect-log Hoof: switch ok\n"
+            "hold RIGHT 223\nhold UP 111\npress A\nshot original-reader\npress B\n")
+    states = journey.run("second-witness-restart", path, body)
+    require(states[0] == state and path.read_bytes() == confirmed,
+            "the corroborated tracing must reload without changing flash")
+    log = (journey.out / "second-witness-restart/run.log").read_text()
+    require(log.count("Hoof: peg watch read by Jules") == 2
+            and "peg watch confirmed by" not in log and "second witness opened" not in log,
+            "both residents must read the corroborated card without signing twice")
+    shots = journey.out / "second-witness-restart"
+    card = (shots / "reloaded.png").read_bytes()
+    require(card == (journey.out / "second-witness-sign/signed.png").read_bytes()
+            == (shots / "replayed.png").read_bytes() == (shots / "original-reader.png").read_bytes()
+            and card != (journey.out / "peg-jules-restart/reloaded.png").read_bytes(),
+            "the shared card must show both witnesses after replay, resident switch and reload")
+    return confirmed
+
+
+def relief_journey(journey, confirmed):
+    path = journey.out / "relief.sav"
+    path.write_bytes(confirmed)
+    previous = confirmed
+    previous_state = None
+    offset = physical_records(confirmed)[-1]["offset"]
+    first = confirmed[offset:offset+512]
+    # HFS1 embeds HFW1 at 4; its HFH1 household starts 16 bytes later,
+    # and household funds are the little-endian word at HFH1 offset 76.
+    funds = struct.unpack_from("<I", first, 4+16+76)[0]
+
+    def checkpoint(name, body, stage, courier, filer, actor, x):
+        nonlocal previous, previous_state
+        states = journey.run(name, path, body)
+        if previous_state is not None:
+            require(states[0] == previous_state, f"{name}: cold boot must restore the last checkpoint")
+        image = path.read_bytes()
+        before_records, records = physical_records(previous), physical_records(image)
+        older, newest = records[0]["offset"], records[-1]["offset"]
+        before_offset = before_records[-1]["offset"]
+        before = previous[before_offset:before_offset+512]
+        wire = image[newest:newest+512]
+        paid = funds + (20 if stage == 4 else 0)
+        require(older == before_offset and
+                image[older:older+dict(BANKS)[older]] == previous[older:older+dict(BANKS)[older]],
+                f"{name}: the last committed bank must remain recoverable")
+        require(records[-1]["generation"] == before_records[-1]["generation"] + 1,
+                f"{name}: exactly one manual save must advance the generation")
+        require(wire[460:464] == (b"HFX5" if stage else b"HFX4") and
+                wire[489:492] == bytes([stage, courier, filer]),
+                f"{name}: the relief stage and both credits must reach physical flash")
+        require(wire[464:489] == first[464:489],
+                f"{name}: relief must preserve the field credits, first witness, full score and corroboration")
+        require(struct.unpack_from("<I", wire, 4+16+76)[0] == paid,
+                f"{name}: only filing the receipt may award the 20 household funds")
+        expect(states[-1], generation=records[-1]["generation"], actor=actor,
+               x=x, y=864, flags=255, survey=60, archive=80, stock=0,
+               collector=0, custodian=NONE, analyst=1)
+        log = (journey.out / name / "run.log").read_text()
+        actions = [tuple(map(int, event)) for event in re.findall(
+            r"^Hoof: relief stage=(\d+) courier=(\d+) filer=(\d+) funds=(\d+)$", log, re.M)]
+        expected = [(stage, courier, filer, paid)] if before[489] != stage else []
+        require(actions == expected, f"{name}: only the final A press may commit one relief action")
+        if before[489] == stage:
+            require(wire[12:432] == before[12:432],
+                    f"{name}: reading or cancelling a scene must leave the embedded world unchanged")
+        journey.runs[-1]["relief"] = {"stage": stage, "courier": courier, "filer": filer,
+                                      "funds": paid, "first_witness": wire[467],
+                                      "confirmed": wire[488]}
+        previous, previous_state = image, states[-1]
+        return states
+
+    def scene(stage, actor, name):
+        # Opening and reading the two pages are distinct from committing.
+        return (f"press A\nexpect-log Hoof: relief scene stage={stage} page=0 actor={actor}\n"
+                f"shot {name}-page-1\npress A\n"
+                f"expect-log Hoof: relief scene stage={stage} page=1 actor={actor}\n"
+                f"shot {name}-page-2\npress A\nexpect-log Hoof: relief stage={stage+1}\n")
+
+    body = (timed_walk("DOWN", 112, "relief-peg-avenue") +
+            timed_walk("RIGHT", 32, "relief-avenue-lab") +
+            "shot lab\nhold A 12\nexpect-log Hoof: relief scene stage=0 page=0 actor=0\n"
+            "shot cancel-page-1\npress B\nexpect-log Hoof: relief scene closed stage=0\n"
+            "press B\npress RIGHT\nshot first-cancel-order\npress B\n"
+            "hold A 12\nexpect-log Hoof: relief scene stage=0 page=0 actor=0\n"
+            "hold A 12\nexpect-log Hoof: relief scene stage=0 page=1 actor=0\n"
+            "shot cancel-page-2\npress START\nexpect-log Hoof: save ok\n"
+            "press B\nexpect-log Hoof: relief scene closed stage=0\n"
+            "press B\nshot second-cancel-order\npress B\n")
+    states = checkpoint("relief-offer-cancel", body, 0, 0, 0, 0, 1248)
+    expect(states[0], actor=0, x=1120, y=416)
+    log = (journey.out / "relief-offer-cancel/run.log").read_text()
+    pages = re.findall(r"^Hoof: relief scene stage=(\d+) page=(\d+) actor=(\d+)$", log, re.M)
+    require(pages == [("0", "0", "0"), ("0", "0", "0"), ("0", "1", "0")],
+            "holding A must open or advance one page without auto-accepting the order")
+    require((journey.out / "relief-offer-cancel/first-cancel-order.png").read_bytes() ==
+            (journey.out / "relief-offer-cancel/second-cancel-order.png").read_bytes(),
+            "cancelling either page and saving mid-scene must leave the order unaccepted")
+
+    checkpoint("relief-accept", scene(0, 0, "accept") +
+               "press B\npress RIGHT\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n",
+               1, 0, 0, 0, 1248)
+    checkpoint("relief-pack", "press B\npress RIGHT\nshot restored-order\npress B\n" +
+               timed_walk("LEFT", 256, "relief-lab-home") +
+               "press L\nexpect-log Hoof: switch ok\n" + scene(1, 1, "pack") +
+               "press L\nexpect-log Hoof: switch rejected: Deliver the linens before switching.\n"
+               "press B\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n",
+               2, 2, 0, 1, 224)
+
+    body = ("press B\npress RIGHT\nshot restored-order\npress B\npress L\n"
+            "expect-log Hoof: switch rejected: Deliver the linens before switching.\n" +
+            timed_walk("RIGHT", 136, "relief-home-bandstand") +
+            "press B\npress L\nexpect-log Hoof: music open PARK BANDSTAND\n"
+            "shot courier-studio\npress B\npress B\nwait 76\nshot field-before\n"
+            "press SELECT\nshot map-before\npress SELECT\n" + scene(2, 1, "deliver") +
+            "wait 76\nshot field-after\npress SELECT\nshot map-after\npress SELECT\n"
+            "press B\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n")
+    checkpoint("relief-deliver", body, 3, 2, 0, 1, 768)
+    for view in ("field", "map"):
+        before = read_rgb(journey.out / "relief-deliver" / (view + "-before.png"))
+        after = read_rgb(journey.out / "relief-deliver" / (view + "-after.png"))
+        require(before[:3] == after[:3] and before[3][15:124] != after[3][15:124],
+                f"delivering supplies must visibly change the shelter in the {view} viewport")
+
+    checkpoint("relief-file", "press B\npress RIGHT\nshot restored-order\npress B\n" +
+               timed_walk("LEFT", 136, "relief-bandstand-home") +
+               "press L\nexpect-log Hoof: switch ok\n" +
+               timed_walk("RIGHT", 256, "relief-home-lab") + scene(3, 0, "file") +
+               "press A\nexpect-log Hoof: report rejected\n"
+               "press B\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n",
+               4, 2, 1, 0, 1248)
+
+    body = ("press B\npress RIGHT\nshot restored-order\npress B\n"
+            "press A\nexpect-log Hoof: report rejected\n" +
+            timed_walk("LEFT", 120, "relief-lab-bandstand") +
+            "press R\nexpect-log Hoof: relief scene stage=4 page=0 actor=0\nshot epilogue-page-1\n"
+            "press A\nexpect-log Hoof: relief scene stage=4 page=1 actor=0\nshot epilogue-page-2\n"
+            "press A\npress R\npress B\nexpect-log Hoof: relief scene closed stage=4\n"
+            "press A\nexpect-log Hoof: music open PARK BANDSTAND\n"
+            "audio-reset\npress A\nwait 62\nexpect-audio 100 shelter-concert\n"
+            "press B\npress START\nexpect-log Hoof: save ok\n")
+    checkpoint("relief-epilogue", body, 4, 2, 1, 0, 768)
+
+    states = journey.run("relief-final-restart", path,
+        "press B\npress RIGHT\nshot order\npress B\n"
+        "press R\nexpect-log Hoof: relief scene stage=4 page=0 actor=0\nshot epilogue-page-1\n"
+        "press A\nexpect-log Hoof: relief scene stage=4 page=1 actor=0\nshot epilogue-page-2\n"
+        "press B\nexpect-log Hoof: relief scene closed stage=4\n"
+        "press A\nexpect-log Hoof: music open PARK BANDSTAND\npress B\n")
+    require(states[0] == previous_state and path.read_bytes() == previous,
+            "the filed receipt, courier and filer must survive a read-only cold boot")
+    for earlier, later in (("accept", "pack"), ("pack", "deliver"),
+                           ("deliver", "file"), ("file", "epilogue")):
+        require((journey.out / ("relief-" + earlier) / "order.png").read_bytes() ==
+                (journey.out / ("relief-" + later) / "restored-order.png").read_bytes(),
+                f"the {earlier} relief checklist and signatures must render identically after reload")
+    for name in ("accept", "pack", "deliver", "file", "epilogue"):
+        shots = journey.out / ("relief-" + name)
+        require((shots / (name + "-page-1.png")).read_bytes() !=
+                (shots / (name + "-page-2.png")).read_bytes(),
+                f"the {name} scene must display two different story pages")
+    for page in (1, 2):
+        shot = f"epilogue-page-{page}.png"
+        require((journey.out / "relief-epilogue" / shot).read_bytes() ==
+                (journey.out / "relief-final-restart" / shot).read_bytes(),
+                "the completed shelter note must reopen after a cold boot")
 
 
 def field_lyrics(journey):
@@ -380,7 +603,7 @@ def field_lyrics(journey):
                         "press B\npress L\npress R\npress DOWN\nshot words\npress SELECT\n"
                         "expect-log Hoof: line loop 2 / Choir\nwait 24\nshot chorus\n"
                         + back_to_field + "shot home-field\n"
-                        # A rest on the new phrase cannot send the household out to sing it.
+                        # A rest cannot hide the outstanding witness task.
                         + singers + "press RIGHT\n" + back_to_field + "shot rest-field\n"
                         + singers + "press LEFT\n" + back_to_field +
                         "hold RIGHT 135\nshot bandstand-field\n"
@@ -398,8 +621,29 @@ def field_lyrics(journey):
             empty = objective("signed-field-verse", "before-arranging")
             ready = objective("signed-verse-restart", "home-field")
             rest = objective("signed-verse-restart", "rest-field")
-            require(empty == rest and ready != empty,
-                    "the field must direct residents to the stage only with a singable field verse")
+            handoff = objective("peg-jules-restart", "signed-home-field")
+            require(empty == rest == ready == handoff,
+                    "arranging or resting a field verse must preserve the unfinished witness objective")
+
+            # Left from the original tracing selects the last appended verse.
+            # It needs HFX4 even before a second resident signs the watch.
+            body = ("press B\npress L\npress R\npress DOWN\npress LEFT\nshot words\n"
+                    "press SELECT\nwait 24\nshot chorus\naudio-reset\nwait 62\n"
+                    "expect-audio 100 appended-verse\npress START\nexpect-log Hoof: save ok\n")
+            journey.run("appended-field-verse", path, body)
+            appended = path.read_bytes()
+            offset = physical_records(appended)[-1]["offset"]
+            require(appended[offset+460:offset+464] == b"HFX4" and
+                    appended[offset+473] == 12 and appended[offset+467] == 2 and not appended[offset+488],
+                    "an appended verse must save as HFX4 without inventing corroboration")
+            journey.run("appended-verse-restart", path,
+                        "press B\npress L\npress R\npress DOWN\nshot words\n"
+                        "press SELECT\nwait 24\nshot chorus\n")
+            for shot in ("words.png", "chorus.png"):
+                require((journey.out / "appended-field-verse" / shot).read_bytes() ==
+                        (journey.out / "appended-verse-restart" / shot).read_bytes(),
+                        "the appended verse must render and sing identically after a cold boot")
+            require(path.read_bytes() == appended, "replaying an appended verse must preserve flash")
 
 
 def district_walks(journey, erased):
@@ -556,7 +800,7 @@ def legacy_study(journey, erased):
     state = journey.run("legacy-restart", path, "press B\npress A\nshot deposited-collection\n")
     expect(state[0], generation=4, flags=31, collector=0)
     foreign = bytearray(upgraded)
-    foreign[at+463] = ord("4")
+    foreign[at+463] = ord("9")
     struct.pack_into("<I", foreign, at+508, zlib.crc32(foreign[at:at+508]))
     journey.protected("future-extension-protected", foreign, -3)
 
@@ -723,12 +967,14 @@ def main():
     drum_study(journey, erased)
     practice_line(journey, erased)
     peg_watch(journey, founder_path.read_bytes(), completed_image)
+    confirmed = second_witness(journey)
     field_lyrics(journey)
     district_walks(journey, erased)
     shared_collection(journey, erased)
     west_first_handoff(journey, erased)
     check_collection_screens(journey.out)
     check_work_orders(journey.out)
+    relief_journey(journey, confirmed)
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

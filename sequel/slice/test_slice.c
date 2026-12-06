@@ -95,9 +95,10 @@ static void checksum(uint8_t *wire);
 static void reject_decode(const uint8_t *wire, size_t size);
 static void reject_relief(HoofSlice *s, uint32_t event)
 {
-    HoofSlice before = *s;
+    unsigned char before[sizeof *s];
+    memcpy(before, s, sizeof before);
     CHECK(!hoof_slice_relief_act(s,event));
-    CHECK(!memcmp(s,&before,sizeof before));
+    CHECK(!memcmp(s,before,sizeof before));
 }
 
 static void relief_journey(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
