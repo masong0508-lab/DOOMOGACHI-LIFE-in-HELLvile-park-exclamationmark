@@ -52,7 +52,7 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER };
+enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER };
 static enum NotebookPage notebook_page;
 static int overview;
 
@@ -342,6 +342,37 @@ static void work_order(void)
     else if (DONE(HOOF_ACT_SEAL)) plat_text(8, 120, "Sealed. The fill order needs a reply.", INK);
 }
 
+static const char *const relief_objectives[] = {
+    "Accept relief order at lab", "Collect linens at home",
+    "Deliver to the bandstand", "File receipt at Park Lab"
+};
+static const char *const relief_prompts[] = {
+    HOOF_A_KEY " Read relief order", HOOF_A_KEY " Collect donated linens",
+    HOOF_A_KEY " Deliver linen bundle", HOOF_A_KEY " File delivery receipt"
+};
+
+static void relief_order(void)
+{
+    static const char *const tasks[] = {
+        "Accept order at Park Lab", "Collect donated linens at home",
+        "Deliver to the bandstand", "File signed receipt at lab"
+    };
+    plat_text(8,29,"UNITED PARK / SHELTER SUPPLIES",TEAL);
+    for (unsigned i=0;i<4;++i) {
+        int y=43+(int)i*14;
+        plat_rect(8,y+1,5,5,TEAL);
+        if (game.relief.stage <= i) plat_rect(9,y+2,3,3,PAPER);
+        plat_text(18,y,tasks[i],INK);
+    }
+    plat_rect(8,101,224,1,TEAL);
+    plat_text(8,106,"Courier",TEAL);
+    plat_text(62,106,resident(game.relief.courier ? game.relief.courier-1u : HOOF_NONE),INK);
+    plat_text(122,106,"Filed",TEAL);
+    plat_text(162,106,resident(game.relief.filer ? game.relief.filer-1u : HOOF_NONE),INK);
+    plat_text(8,121,game.relief.stage==HOOF_RELIEF_FILED ?
+        "Order complete. Household paid." : "One delivery. 20 funds on filing.",INK);
+}
+
 static const char *studio_destination(void)
 {
     static const char *const labels[] = {"Home studio", "Bandstand", "Jukebox"};
@@ -352,17 +383,19 @@ static void notebook(void)
 {
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
-    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER"};
+    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER"};
     plat_text(8, 8, titles[notebook_page], PAPER);
     plat_text(188, 8, resident(actor()), MINT);
-    if (notebook_page == WORK_ORDER) work_order();
+    if (notebook_page == RELIEF_ORDER) relief_order();
+    else if (notebook_page == WORK_ORDER) work_order();
     else if (notebook_page == COLLECTION) field_collection();
     else case_file();
     plat_rect(0, 134, 240, 26, INK);
     plat_text(8, 137, notebook_page == COLLECTION ? HOOF_A_KEY " Case file" : HOOF_A_KEY " Collection", PAPER);
     plat_text(88, 137, notebook_page == WORK_ORDER ? HOOF_R_KEY " Case" : HOOF_R_KEY " Order", PAPER);
     plat_text(145, 137, HOOF_L_KEY, MINT); plat_text(160, 137, studio_destination(), PAPER);
-    plat_text(8, 149, notice_ticks ? notice : HOOF_B_KEY " Close      START Save", PAPER);
+    plat_text(8, 149, notice_ticks ? notice : game.watch_confirmed ?
+        HOOF_B_KEY " Close  START Save  > Relief" : HOOF_B_KEY " Close      START Save", PAPER);
 }
 
 static int contextual(HoofSlicePlace p)
@@ -460,6 +493,10 @@ static void field(int x, int y)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,"Watch from the south peg",PAPER);
         plat_text(208,129,hoof_slice_bearing(&game,HOOF_ACT_WATCH),MINT);
+    } else if (game.watch_confirmed && game.relief.stage < HOOF_RELIEF_FILED) {
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,relief_objectives[game.relief.stage],PAPER);
+        plat_text(208,129,hoof_slice_relief_bearing(&game),MINT);
     } else {
         plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
                                  "Arrange a field verse in the studio", GOLD);
@@ -467,6 +504,8 @@ static void field(int x, int y)
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
+    } else if (hoof_slice_relief_here(&game)) {
+        plat_text(5,140,relief_prompts[game.relief.stage],PAPER);
     } else if (p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
         const char *prompt = !game.watch_signature ? HOOF_A_KEY " Watch the footprint" :
             !hoof_slice_watch_signed_by(&game, actor()) ? HOOF_A_KEY " Verify the other tracing" :
@@ -498,6 +537,8 @@ static void field(int x, int y)
 static const char *rejection(int a, HoofSlicePlace p)
 {
     if (a == HOOF_ACT_SWITCH && game.custodian != HOOF_NONE) return "Deliver your sample before switching.";
+    if (a == HOOF_ACT_SWITCH && game.relief.stage == HOOF_RELIEF_CARRYING)
+        return "Deliver the linens before switching.";
     if ((a == HOOF_ACT_SWITCH || a == HOOF_ACT_REST) && p != HOOF_PLACE_HOME) return "Return home for this activity.";
     if (a < HOOF_ACT_SWITCH && DONE(a)) {
         static const char *const repeats[] = {
@@ -530,6 +571,22 @@ static void perform(int a, HoofSlicePlace p)
     hoof_platform_logf("Hoof: %s ok", actions[a]);
     log_state();
     if (a == HOOF_ACT_REPORT) { page = FINISHED; notice_ticks = 0; }
+}
+
+static void perform_relief(void)
+{
+    static const char *const outcomes[] = {
+        "Collect donated linens at home.", "Bundle packed for the bandstand.",
+        "Shelter has its first clean sheets.", "Receipt filed. Household paid."
+    };
+    if (!hoof_slice_relief_act(&game,game.world.campaign.serial+1u)) {
+        tell("Relief task unavailable.");
+        return;
+    }
+    tell(outcomes[game.relief.stage-1u]);
+    hoof_platform_logf("Hoof: relief stage=%u courier=%u filer=%u",
+        (unsigned)game.relief.stage,(unsigned)game.relief.courier,(unsigned)game.relief.filer);
+    log_state();
 }
 
 static void save(void)
@@ -646,12 +703,16 @@ void hoof_game_tick(uint32_t buttons)
     } else if (page == NOTEBOOK && (pressed & BTN_A)) {
         notebook_page = notebook_page == COLLECTION ? CASE_FILE : COLLECTION;
         notice_ticks = 0;
+    } else if (page == NOTEBOOK && game.watch_confirmed && (pressed & BTN_RIGHT)) {
+        notebook_page = notebook_page == RELIEF_ORDER ? CASE_FILE : RELIEF_ORDER;
+        notice_ticks = 0;
     } else if (page == NOTEBOOK && (pressed & BTN_R)) {
         notebook_page = notebook_page == WORK_ORDER ? CASE_FILE : WORK_ORDER;
         notice_ticks = 0;
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
         if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
+        else if ((pressed & BTN_A) && hoof_slice_relief_here(&game)) perform_relief();
         else if ((pressed & BTN_A) && p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
             int signed_here = hoof_slice_watch_signed_by(&game,actor());
             hoof_watch_open(signed_here);

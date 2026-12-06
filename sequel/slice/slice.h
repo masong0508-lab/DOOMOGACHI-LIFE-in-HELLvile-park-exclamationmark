@@ -3,6 +3,7 @@
 
 #include "../prototype/world.h"
 #include "score.h"
+#include "relief.h"
 
 #define HOOF_SLICE_PEOPLE 2u
 #define HOOF_SLICE_WIRE 512u
@@ -32,6 +33,7 @@ typedef struct {
     /* Both residents saw the motion independently. The first byline stays. */
     uint8_t watch_confirmed;
     HoofScore score;
+    HoofRelief relief;
 } HoofSlice;
 
 /* Each resident can sign once. A corroboration never replaces the first byline. */
@@ -45,6 +47,10 @@ void hoof_slice_new(HoofSlice *s);
 int hoof_slice_valid(const HoofSlice *s);
 int hoof_slice_move(HoofSlice *s, int dx, int dy);
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
+/* The post-survey relief order is separate from the seven research jobs. */
+int hoof_slice_relief_here(const HoofSlice *s);
+int hoof_slice_relief_act(HoofSlice *s, uint32_t event);
+const char *hoof_slice_relief_bearing(const HoofSlice *s);
 /* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
  * unknown credit. The completion flags determine whether the item exists. */
 uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action);

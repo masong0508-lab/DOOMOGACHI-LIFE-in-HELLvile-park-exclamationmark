@@ -136,14 +136,12 @@ uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action)
     return s->field_signatures[action] ? (uint32_t)s->field_signatures[action] - 1u : HOOF_NONE;
 }
 
-const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action)
+static const char *bearing_to(const HoofSlice *s, int x, int y)
 {
     static const char *const compass[3][3] = {
         {"NW", "N", "NE"}, {"W", "HERE", "E"}, {"SW", "S", "SE"}
     };
-    if (!s || ((unsigned)action > HOOF_ACT_REPORT && action != HOOF_ACT_WATCH)) return "";
-    HoofSlicePlace p = action == HOOF_ACT_WATCH ? HOOF_PLACE_SAMPLE : work_at[action];
-    int dx = places[p][0] - s->x, dy = places[p][1] - s->y;
+    int dx = x - s->x, dy = y - s->y;
     int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
     if (ax + ay <= STATION_REACH) return "HERE";
     /* The cardinal sectors extend 22.5 degrees either side of an axis.
@@ -151,6 +149,40 @@ const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action)
     if (ay * 128 < ax * 53) dy = 0;
     if (ax * 128 < ay * 53) dx = 0;
     return compass[1 + (dy > 0) - (dy < 0)][1 + (dx > 0) - (dx < 0)];
+}
+
+const char *hoof_slice_bearing(const HoofSlice *s, HoofSliceAction action)
+{
+    if (!s || ((unsigned)action > HOOF_ACT_REPORT && action != HOOF_ACT_WATCH)) return "";
+    HoofSlicePlace p = action == HOOF_ACT_WATCH ? HOOF_PLACE_SAMPLE : work_at[action];
+    return bearing_to(s, places[p][0], places[p][1]);
+}
+
+static unsigned relief_station(const HoofSlice *s)
+{
+    HoofSlicePlace p = hoof_slice_near(s);
+    if (p == HOOF_PLACE_HOME) return HOOF_RELIEF_HOME;
+    if (p == HOOF_PLACE_LAB) return HOOF_RELIEF_LAB;
+    /* Match the existing bandstand interaction rectangle. */
+    int dx = (int)s->x - HOOF_BANDSTAND_X, dy = (int)s->y - HOOF_BANDSTAND_Y;
+    if (dx >= -48 && dx <= 48 && dy >= -40 && dy <= 40) return HOOF_RELIEF_STAGE;
+    return HOOF_RELIEF_NOWHERE;
+}
+
+int hoof_slice_relief_here(const HoofSlice *s)
+{
+    return s && s->watch_confirmed && s->relief.stage < HOOF_RELIEF_FILED &&
+           relief_station(s) == hoof_relief_destination(&s->relief);
+}
+
+const char *hoof_slice_relief_bearing(const HoofSlice *s)
+{
+    if (!s || !s->watch_confirmed || s->relief.stage >= HOOF_RELIEF_FILED) return "";
+    if (hoof_slice_relief_here(s)) return "HERE";
+    unsigned dest = hoof_relief_destination(&s->relief);
+    if (dest == HOOF_RELIEF_STAGE) return bearing_to(s,HOOF_BANDSTAND_X,HOOF_BANDSTAND_Y);
+    HoofSlicePlace p = dest == HOOF_RELIEF_HOME ? HOOF_PLACE_HOME : HOOF_PLACE_LAB;
+    return bearing_to(s,places[p][0],places[p][1]);
 }
 
 static int slice_links(const HoofSlice *s)
@@ -174,6 +206,9 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
+    if (!hoof_relief_valid(&s->relief,s->watch_confirmed) ||
+        (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
+        return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
         if (s->field_signatures[i] > HOOF_SLICE_PEOPLE ||
             (s->field_signatures[i] && !(s->flags & BIT(i)))) return 0;
@@ -236,6 +271,7 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     home = &s->world.home;
     if (action == HOOF_ACT_SWITCH) {
         return p == HOOF_PLACE_HOME && s->custodian == HOOF_NONE &&
+            s->relief.stage != HOOF_RELIEF_CARRYING &&
             hoof_world_select(&s->world, s->people, HOOF_SLICE_PEOPLE, 1u - c->life.actor,
                               event, HOOF_HOUSEHOLD, 0, 0, 1);
     }
@@ -270,6 +306,20 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     return 1;
 }
 
+int hoof_slice_relief_act(HoofSlice *s, uint32_t event)
+{
+    if (!s || event <= s->world.campaign.serial || !hoof_slice_valid(s) ||
+        !hoof_slice_relief_here(s)) return 0;
+    if (!hoof_relief_step(&s->relief,s->watch_confirmed,s->world.campaign.life.actor,
+                          relief_station(s))) return 0;
+    if (s->relief.stage == HOOF_RELIEF_FILED) {
+        uint32_t room = HOOF_HOME_FUNDS_MAX - s->world.home.funds;
+        s->world.home.funds += room < HOOF_RELIEF_REWARD ? room : HOOF_RELIEF_REWARD;
+    }
+    s->world.campaign.serial = event;
+    return 1;
+}
+
 /* HFS1 | HFW1 | x,y (LE16) | flags | three zero bytes | four LE32 IDs |
  * 48-byte extension | standard reflected IEEE CRC32 over bytes 0..507.
  * Original records have an all-zero extension. HFX1 records start with a
@@ -278,12 +328,13 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
  * watch. HFX3 appends one packed drum byte per line, with or without a
  * witness. HFX4 holds the complete score plus a corroboration byte.
  * It also protects appended lyric IDs from older readers. Older HFX1-3
- * records (including the first expanded-lyrics build) still decode. */
+ * records (including the first expanded-lyrics build) still decode.
+ * HFX5 adds the relief stage, courier and filer after the confirmation byte. */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
        BASE_SCORE_SIZE = 16, CONFIRM_AT = SCORE_AT + BASE_SCORE_SIZE + HOOF_LINES,
-       CRC_AT = HOOF_SLICE_WIRE - 4 };
+       RELIEF_AT = CONFIRM_AT + 1, CRC_AT = HOOF_SLICE_WIRE - 4 };
 typedef char score_wire_layout[(offsetof(HoofScore, drums) == BASE_SCORE_SIZE &&
                                 sizeof(HoofScore) == BASE_SCORE_SIZE + HOOF_LINES) ? 1 : -1];
 
@@ -348,6 +399,12 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         score_size = sizeof s->score;
         out[CONFIRM_AT] = s->watch_confirmed;
     }
+    if (s->relief.stage) {
+        tag = "HFX5";
+        out[RELIEF_AT] = s->relief.stage;
+        out[RELIEF_AT + 1] = s->relief.courier;
+        out[RELIEF_AT + 2] = s->relief.filer;
+    }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
@@ -366,7 +423,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
-    int extended = !memcmp(in + EXT_AT, "HFX4", 4);
+    int relief_format = !memcmp(in + EXT_AT, "HFX5", 4);
+    int extended = relief_format || !memcmp(in + EXT_AT, "HFX4", 4);
     hoof_score_new(&saved.score);
     if (extended || drum_format || watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
         size_t score_size = (extended || drum_format) ? sizeof saved.score : BASE_SCORE_SIZE;
@@ -379,6 +437,13 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
         if (extended) {
             saved.watch_confirmed = in[CONFIRM_AT];
             ++i;
+        }
+        if (relief_format) {
+            saved.relief.stage = in[RELIEF_AT];
+            saved.relief.courier = in[RELIEF_AT+1];
+            saved.relief.filer = in[RELIEF_AT+2];
+            if (!saved.relief.stage) return HOOF_RECORD_DAMAGED;
+            i += 3;
         }
     } else {
         i = EXT_AT;

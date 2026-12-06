@@ -93,6 +93,65 @@ static void tamper_id(const uint8_t *wire, unsigned offset, uint32_t id);
 static void drum_wire(const HoofSlice *old, const uint8_t *old_wire);
 static void checksum(uint8_t *wire);
 static void reject_decode(const uint8_t *wire, size_t size);
+static void reject_relief(HoofSlice *s, uint32_t event)
+{
+    HoofSlice before = *s;
+    CHECK(!hoof_slice_relief_act(s,event));
+    CHECK(!memcmp(s,&before,sizeof before));
+}
+
+static void relief_journey(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
+{
+    uint32_t event, funds;
+    uint8_t bad[HOOF_SLICE_WIRE];
+    reject_relief(s,UINT32_MAX); /* still at south peg */
+    walk(s,1184,416); walk(s,1184,864); walk(s,1248,864);
+    CHECK(hoof_slice_relief_here(s));
+    CHECK(!strcmp(hoof_slice_relief_bearing(s),"HERE"));
+    reject_relief(s,s->world.campaign.serial);
+    event=s->world.campaign.serial+1;
+    CHECK(hoof_slice_relief_act(s,event) && s->relief.stage==HOOF_RELIEF_ACCEPTED);
+    CHECK(s->world.campaign.serial==event && hoof_slice_valid(s));
+    reject_relief(s,UINT32_MAX);
+    restart(s,wire);
+    CHECK(!memcmp(wire+460,"HFX5",4) && wire[489]==1 && !wire[490] && !wire[491]);
+    walk(s,224,864);
+    CHECK(hoof_slice_relief_here(s));
+    /* A different family member may take the delivery. */
+    act(s,HOOF_ACT_SWITCH);
+    CHECK(hoof_slice_relief_act(s,s->world.campaign.serial+1));
+    CHECK(s->relief.stage==HOOF_RELIEF_CARRYING && s->relief.courier==s->world.campaign.life.actor+1);
+    reject_action(s,HOOF_ACT_SWITCH,UINT32_MAX);
+    reject_relief(s,UINT32_MAX);
+    restart(s,wire);
+    CHECK(wire[489]==2 && wire[490]==s->relief.courier);
+    memcpy(bad,wire,sizeof bad); bad[490]=0; checksum(bad); reject_decode(bad,sizeof bad);
+    walk(s,HOOF_BANDSTAND_X,864);
+    CHECK(hoof_slice_relief_here(s));
+    CHECK(hoof_slice_relief_act(s,s->world.campaign.serial+1) && s->relief.stage==HOOF_RELIEF_DELIVERED);
+    reject_relief(s,UINT32_MAX);
+    restart(s,wire);
+    walk(s,224,864); act(s,HOOF_ACT_SWITCH); walk(s,1248,864);
+    funds=s->world.home.funds;
+    HoofSlice capped=*s;
+    capped.world.home.funds=HOOF_HOME_FUNDS_MAX-1;
+    CHECK(hoof_slice_relief_act(&capped,capped.world.campaign.serial+1));
+    CHECK(capped.world.home.funds==HOOF_HOME_FUNDS_MAX && hoof_slice_valid(&capped));
+    CHECK(hoof_slice_relief_act(s,s->world.campaign.serial+1));
+    CHECK(s->relief.stage==HOOF_RELIEF_FILED && s->relief.filer==s->world.campaign.life.actor+1);
+    CHECK(s->relief.filer!=s->relief.courier);
+    CHECK(s->world.home.funds==funds+HOOF_RELIEF_REWARD);
+    reject_relief(s,UINT32_MAX);
+    progress(s,255,60,80,0);
+    restart(s,wire);
+    CHECK(!memcmp(wire+460,"HFX5",4) && wire[489]==4 && wire[490]==s->relief.courier && wire[491]==s->relief.filer);
+    CHECK(s->world.home.funds==funds+HOOF_RELIEF_REWARD);
+    memcpy(bad,wire,sizeof bad); bad[489]=5; checksum(bad); reject_decode(bad,sizeof bad);
+    memcpy(bad,wire,sizeof bad); bad[488]=0; checksum(bad); reject_decode(bad,sizeof bad);
+    memcpy(bad,wire,sizeof bad); bad[491]=0; checksum(bad); reject_decode(bad,sizeof bad);
+    reject_relief(s,UINT32_MAX);
+}
+
 static void journey(int switch_after_delivery)
 {
     HoofSlice s;
@@ -232,6 +291,7 @@ static void journey(int switch_after_delivery)
     damaged[488]=2; checksum(damaged); reject_decode(damaged,sizeof damaged);
     memcpy(damaged,wire,sizeof damaged);
     damaged[467]=0; checksum(damaged); reject_decode(damaged,sizeof damaged);
+    relief_journey(&s,wire);
 }
 
 static void boundaries(void)
