@@ -52,16 +52,17 @@ static const char *const verdicts[4] = { "MISS", "GOOD!", "PERFECT!", "TOO EARLY
 
 int story_timing_judge(int err)
 {
-    if (err < 0) err = -err;
-    if (err <= TT.perfect) return 2;
-    if (err <= TT.good) return 1;
+    /* Signed comparisons avoid negating INT_MIN. Keep both hit windows. */
+    if (err >= -(int)TT.perfect && err <= TT.perfect) return 2;
+    if (err >= -(int)TT.good && err <= TT.good) return 1;
     return 0;
 }
 
 enum { TS_CARD, TS_ROUND, TS_REACT, TS_RESULT };
+enum { TFEED_EXACT, TFEED_EARLY, TFEED_LATE, TFEED_NO_TAP };
 #define MAX_CLICKS 8
 static struct {
-    uint8_t pat, skin, drift, state, round, landed, verdict, pressed;
+    uint8_t pat, skin, drift, state, round, landed, verdict, feedback;
     uint8_t got[3];
     int16_t clicks[MAX_CLICKS];  /* frame of each click in the round (count-in included) */
     uint8_t nclicks, first;      /* first = index of the first pattern dot            */
@@ -104,7 +105,7 @@ static void plan_round(void)
     }
     T.nclicks = (uint8_t)n;
     T.t = 0;
-    T.pressed = 0;
+    T.feedback = TFEED_EXACT;
 }
 
 static void timing_enter(int arg)
@@ -117,9 +118,10 @@ static void timing_enter(int arg)
     timing_last = 0;
 }
 
-static void judge(int verdict)
+static void judge(int verdict, int feedback)
 {
     T.verdict = (uint8_t)verdict;
+    T.feedback = (uint8_t)feedback;
     T.got[T.round] = (uint8_t)(verdict == 1 || verdict == 2 ? verdict : 0);
     if (verdict == 1 || verdict == 2) {
         T.landed++;
@@ -149,13 +151,14 @@ static void timing_update(void)
         int i, punch = T.clicks[T.nclicks - 1];
         for (i = 0; i < T.nclicks - 1; i++)
             if (T.clicks[i] == (int)T.t) audio_sfx_synth(skins[T.skin].click);
-        if (btn_pressed(BTN_A) && !T.pressed) {
+        if (btn_pressed(BTN_A)) {
             int err = (int)T.t - punch;
-            T.pressed = 1;
-            judge(err < -TT.good ? 3 : story_timing_judge(err));
+            /* judge leaves TS_ROUND immediately; a second press cannot score. */
+            judge(err < -TT.good ? 3 : story_timing_judge(err),
+                  err < 0 ? TFEED_EARLY : err > 0 ? TFEED_LATE : TFEED_EXACT);
             break;
         }
-        if ((int)T.t > punch + TT.late) { judge(0); break; }
+        if ((int)T.t > punch + TT.late) { judge(0, TFEED_NO_TAP); break; }
         T.t++;
         break; }
     case TS_REACT:
@@ -277,8 +280,15 @@ static void timing_draw(void)
             tw = ui_text_big_width(result, 2);
             ui_text_big(sw / 2 - tw / 2, y + 8, result, 2,
                         ui_style(style)->title, ui_style(style)->outline);
-            for (k = 0; k < 3; k++)
-                ui_star(sw / 2 - 28 + k * 28, y + h - 24, 9, k < T.landed ? PAL_UI_GOLD : ui_style(style)->fill_lo);
+            /* Show the actual order of the three attempts, rather than
+             * filling stars from the left regardless of which rounds landed. */
+            for (k = 0; k < 3; k++) {
+                int cx = sw / 2 + (k - 1) * 54;
+                int grade = T.got[k];
+                ui_star(cx, y + h - 24, 9, grade == 2 ? PAL_UI_GOLD :
+                        grade == 1 ? ui_style(style)->text : ui_style(style)->fill_lo);
+                ui_text_center(cx, y + h - 12, verdicts[grade], ui_style(style)->text);
+            }
             ui_hint(STR_ICON_A " Done", style);
         }
         return;
@@ -287,17 +297,25 @@ static void timing_draw(void)
     for (k = 0; k < 3; k++)
         ui_star(sw - 14 - (2 - k) * 14, big ? 34 : 26, 5,
                 k < T.round || (k == T.round && T.state == TS_REACT) ?
-                (T.got[k] ? PAL_UI_GOLD : PAL_GRAY_D) : ui_style(style)->fill_lo);
+                (T.got[k] == 2 ? PAL_UI_GOLD : T.got[k] == 1 ? ui_style(style)->text : PAL_GRAY_D) :
+                ui_style(style)->fill_lo);
     doomo_snprintf(buf, sizeof(buf), lang_tr("Round %d"), T.round + 1);
     ui_text(10, big ? 30 : 22, buf, ui_style(style)->text);
     draw_round(sw, sh);
     if (T.state == TS_REACT) {
+        static const char *const coaching[] = {
+            "Right on the beat", "Tap a little later", "Tap a little sooner", "No tap - aim for the star"
+        };
         const char *v = verdicts[T.verdict];
+        ui_text_center(sw / 2, big ? 48 : 34, coaching[T.feedback], ui_style(style)->text_dim);
         int s = ui_pop_scale((int)T.st_t), scale = s > 280 ? 3 : 2, tw = ui_text_big_width(v, scale);
         ui_text_big(sw / 2 - tw / 2, sh / 2 + 16, v, scale, T.got[T.round] ? PAL_UI_GOLD : PAL_WHITE,
                     ui_style(style)->outline);
-    } else if (T.drift) {
-        ui_text_center(sw / 2, sh / 2 + 20, "(listen...)", ui_style(style)->text_dim);
+    } else {
+        if ((int)T.t < T.clicks[T.first])
+            ui_text_center(sw / 2, big ? 48 : 34, "Get ready!", ui_style(style)->text_dim);
+        if (T.drift)
+            ui_text_center(sw / 2, sh / 2 + 20, "(listen...)", ui_style(style)->text_dim);
     }
     if (skins[T.skin].crowd) draw_crowd(sw, sh, T.state == TS_REACT && T.got[T.round]);
     ui_hint(STR_ICON_A " on the star", style);

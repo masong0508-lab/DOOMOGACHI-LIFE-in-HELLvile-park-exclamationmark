@@ -2,6 +2,7 @@
  * C14, C18; SF sec.15.2, 18.1 story_vm_scripts_valid). Fixtures:
  * core/data/story/test/vmtest.dsc. */
 #include "test.h"
+#include <limits.h>
 #include "doomo/doomo.h"
 #include "doomo/story_vm.h"
 #include "doomo/txt.h"
@@ -409,6 +410,12 @@ TEST(story_verb_rules)
     CHECK_EQ(story_timing_judge(-2), 2);
     CHECK_EQ(story_timing_judge(4), 1);
     CHECK_EQ(story_timing_judge(-6), 0);
+    for (int e = -12; e <= 12; ++e) {
+        int a = e < 0 ? -e : e;
+        CHECK_EQ(story_timing_judge(e), a <= 2 ? 2 : a <= 5 ? 1 : 0);
+    }
+    CHECK_EQ(story_timing_judge(INT_MIN), 0);
+    CHECK_EQ(story_timing_judge(INT_MAX), 0);
 }
 
 /* a verb runs on the overworld: the find verb ends on its cell and runs the
@@ -442,7 +449,7 @@ TEST(story_verbs_run_on_the_overworld)
 }
 
 /* SCENE_STORY_TIMING: pressing A on every punch lands all three rounds */
-static int play_timing(int arg, int offset)
+static int play_timing_rounds(int arg, const int offsets[3])
 {
     int i, round, to, st;
     scene_push(&SCENE_STORY_TIMING, arg);
@@ -451,11 +458,17 @@ static int play_timing(int arg, int offset)
     for (i = 0; i < 3000; i++) {
         st = story_timing_debug(&round, &to);
         if (st == 3) break;
-        frame(st == 1 && to == offset ? BTN_A : 0);
+        frame(st == 1 && round >= 0 && round < 3 && to == offsets[round] ? BTN_A : 0);
     }
     for (i = 0; i < 40; i++) frame(0);
     frame(BTN_A); frame(0);                      /* the result card */
     return story_timing_result();
+}
+
+static int play_timing(int arg, int offset)
+{
+    const int offsets[3] = {offset, offset, offset};
+    return play_timing_rounds(arg, offsets);
 }
 
 TEST(story_timing_minigame_rounds_and_drift)
@@ -467,6 +480,9 @@ TEST(story_timing_minigame_rounds_and_drift)
     CHECK_EQ(play_timing(TIMING_ARG(TPAT_KNOCK, TSKIN_BELL), -12), 0);   /* far too late       */
     CHECK_EQ(play_timing(TIMING_ARG(TPAT_PRAYER, TSKIN_HEART | TIMING_DRIFT), 0), 3);
     CHECK_EQ(play_timing(TIMING_ARG(TPAT_PRAYER, TSKIN_HEART | TIMING_DRIFT), 9), 0);   /* too early */
+    /* Mixed results keep the original story success threshold. */
+    CHECK_EQ(play_timing_rounds(TIMING_ARG(TPAT_KNOCK, TSKIN_TIN), (const int[]){0,9,-4}), 2);
+    CHECK_EQ(play_timing_rounds(TIMING_ARG(TPAT_KNOCK, TSKIN_TIN), (const int[]){9,-4,99}), 1);
 }
 
 /* SCENE_STORY_MG: the shell around the built-in text entry and an unknown id */
