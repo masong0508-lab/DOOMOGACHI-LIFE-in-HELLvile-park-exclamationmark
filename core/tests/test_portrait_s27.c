@@ -8,6 +8,8 @@
 #include "test.h"
 #include "doomo/doomo.h"
 #include "doomo/portrait.h"
+#include "doomo/look_pool.h"
+#include "doomo/look_fields.h"
 
 #define N_LAZY 4
 #define N_MANY 60
@@ -120,4 +122,80 @@ TEST(s27_memo_with_more_bodies_than_slots_gives_the_right_pictures)
     }
     portrait_cache_reset();
     for (i = 0; i < n; i++) town_free(ids[i]);
+}
+
+static void edit_pending_body(int id, int kind)
+{
+    static const uint8_t run[] = { DF_BLUSH2, 3, DF_GLASSES2, 2 };
+    DoomoResident *r = town_res(id);
+    switch (kind) {
+    case 0: RES_SET_LOOK(r, GF_SKIN, (RES_LOOK(r, GF_SKIN) + 7) % PAL_PAINT_COUNT); break;
+    case 1: RES_SET_SPECIES(r, (RES_SPECIES(r) + 1) % SPECIES_COUNT); break;
+    case 2: RES_SET_STAGE(r, LIFE_CHILD); break;
+    case 3: r->status = RES_GHOST; break;
+    case 4: CHECK(look_pool_put(id, RUN_DEEP, run, sizeof run)); break;
+    case 5: doomo_town.day++; break;
+    }
+}
+
+/* Deferring look reconstruction must still decode the current inputs when a
+ * pending body needs a replacement job. Compare with the uncached painter,
+ * including an age change while the previous facing is only partly drawn. */
+TEST(s27_pending_body_edits_match_the_uncached_painter)
+{
+    uint8_t want[BODYSPR_W * BODYSPR_H];
+    int id = new_resident(900u, 1), kind;
+    DoomoResident original;
+    CHECK(id >= 0);
+    original = *town_res(id);
+    for (kind = 0; kind < 6; kind++) {
+        DoomoResident edited;
+        DoomoLook raw, aged;
+        DoomoDeep deep;
+        const DoomoImage *im;
+        uint32_t day = doomo_town.day, before;
+        int t, saw_current = 0;
+        *town_res(id) = original;
+        look_pool_drop(id);
+        edit_pending_body(id, kind);
+        edited = *town_res(id);
+        res_get_look(&edited, &raw);
+        look_for_stage(&raw, RES_STAGE(&edited), &aged);
+        look_resolve_mask(&edited, id, LV_CHIBI, &deep);
+        bodyspr_render_deep(&aged, &deep, edited.status, 1, 2, want);
+
+        *town_res(id) = original;
+        look_pool_drop(id);
+        doomo_town.day = day;
+        portrait_cache_reset();
+        portrait_cache_clock(100, 1);
+        bodyspr_lazy(0);
+        im = bodyspr_image(id, 0, 0);
+        CHECK(im != NULL);
+        before = fnv(im->pix, im->w * im->h);
+        bodyspr_lazy(3);
+        im = bodyspr_image(id, 1, 2);
+        CHECK(im != NULL && fnv(im->pix, im->w * im->h) == before);
+        CHECK(portrait_job_on());
+        edit_pending_body(id, kind);
+        for (t = 101; t < 125; t++) {
+            int repeat;
+            portrait_cache_clock((uint32_t)t, 1);
+            for (repeat = 0; repeat < 4; repeat++) {
+                im = bodyspr_image(id, 1, 2);
+                if (!im) continue;
+                if (!memcmp(im->pix, want, sizeof want)) saw_current = 1;
+                else CHECK_MSG(kind == 5 && !saw_current && fnv(im->pix, sizeof want) == before,
+                               "edit %d showed stale or partial body pixels at tick %d", kind, t);
+            }
+        }
+        CHECK_MSG(saw_current && im && !memcmp(im->pix, want, sizeof want),
+                  "edit %d never showed the current body", kind);
+        CHECK(memcmp(town_res(id), &edited, sizeof edited) == 0);
+        CHECK(!portrait_job_on());
+        bodyspr_lazy(0);
+    }
+    look_pool_drop(id);
+    portrait_cache_reset();
+    town_free(id);
 }

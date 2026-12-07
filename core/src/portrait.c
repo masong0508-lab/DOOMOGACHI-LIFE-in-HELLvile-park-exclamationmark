@@ -1851,7 +1851,6 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
             return NULL;
         }
     }
-    if (!have_look) look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
     if (body_lazy) {
         const uint32_t smask = 0xFFFFF000u;                   /* same look and status, any facing / frame */
         /* A visible stand-in is a borrowed image for the entire frame.
@@ -1863,6 +1862,10 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         } else if (!job.on && (st || body_lazy != 2)) {
             /* Mode 2 with no cached facing renders immediately below.
              * Do not start a redundant sliced render of the same body. */
+            if (!have_look) {
+                look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
+                have_look = 1;
+            }
             if (body_job_start(r, resident_id, key, lh, &L, status, dir, frame) && body_lazy == 3) {
                 /* S2-7: due like a stand-in's job (PC_STANDIN ticks): its share of slices runs every tick
                  * whatever the platform's guess of the room (a parade cannot wait for idle time) */
@@ -1887,6 +1890,9 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         CacheEnt *st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF000u, 1);
         if (st) return &st->img;
     }
+    /* A pending job already holds its look, and a stand-in needs no new
+     * one. Unpack only when starting a job above or rendering here. */
+    if (!have_look) look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
     job_reap();
     e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
     sanitize(&L);

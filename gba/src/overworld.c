@@ -668,24 +668,64 @@ void plat_overworld(const DoomoOverworldView *v)
                 const DoomoCell *c = row && (unsigned)tx < (unsigned)m->w ? row + tx
                                                                          : map_cell_safe(m, tx, ty);
                 const uint8_t *t;
-                int lvl, x0, x1;
+                int lvl, x0, x1, run = 1, a, whole;
                 if (c->wall || c->floor_h > 0) { mask |= 1u << k; continue; }
                 if (ya >= yb) continue;
                 if (gt && c->floor_tex == g_tex && c->light == g_light && c->floor_h == g_fh) {
                     t = gt;                       /* same texture, light and height: the same lit tile */
+                    /* Only an existing equal-ground hit looks ahead.
+                     * Mixed cells keep the original one-tile path. */
+                    if (row && tx >= 0) {
+                        /* Map cells are word aligned. Ignore the ceiling
+                         * byte: wall, texture, height and light determine
+                         * the ground tile. */
+                        const uint32_t key = ((uint32_t)g_tex << 8) | ((uint32_t)(uint8_t)g_fh << 24);
+                        while (k + run < nt && tx + run < m->w) {
+                            const DoomoCell *next = row + tx + run;
+                            if ((*(const uint32_t *)(const void *)next & 0xFF00FFFFu) != key ||
+                                next->light != g_light) break;
+                            run++;
+                        }
+                    }
                 } else {
                     lvl = cell_level(c);
                     if (c->floor_h < 0) lvl -= 3;
                     t = tile_src(lit_memo(&gm, c->floor_tex, lvl, 0));
                     gt = t; g_tex = c->floor_tex; g_light = c->light; g_fh = c->floor_h;
                 }
+                if (run == 1) {
+                    x0 = DOOMO_MAX(px, owf.ox);
+                    x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
+                    if (x0 == px && x1 == px + TILE)
+                        ow_tile16(gba_back + ya * (SCREEN_W / 2) + (px >> 1),
+                                  t + (ya - py) * TILE, yb - ya);
+                    else
+                        ow_blit(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
+                    continue;
+                }
                 x0 = DOOMO_MAX(px, owf.ox);
-                x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
-                if (x0 == px && x1 == px + TILE)
-                    ow_tile16(gba_back + ya * (SCREEN_W / 2) + (px >> 1), t + (ya - py) * TILE,
-                              yb - ya);
-                else
-                    ow_blit(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
+                x1 = DOOMO_MIN(px + run * TILE, owf.ox + owf.ow);
+                t += (ya - py) * TILE;
+                a = px;
+                if (x0 > a) {
+                    int end = DOOMO_MIN(a + TILE, x1);
+                    ow_blit(x0, end, ya, yb, t + x0 - a, TILE);
+                    a += TILE;
+                }
+                whole = (x1 - a) / TILE;
+                if (whole > 0) {
+                    if (!(a & 3) && whole > 1)
+                        ow_tile16_run(gba_back + ya * (SCREEN_W / 2) + (a >> 1), t, yb - ya, whole);
+                    else {
+                        int j;
+                        for (j = 0; j < whole; j++)
+                            ow_tile16(gba_back + ya * (SCREEN_W / 2) + ((a + j * TILE) >> 1), t, yb - ya);
+                    }
+                    a += whole * TILE;
+                }
+                if (a < x1) ow_blit(a, x1, ya, yb, t, TILE);
+                k += run - 1;
+                px += (run - 1) * TILE;
             }
             rmask[ty - ty0] = mask;
         }

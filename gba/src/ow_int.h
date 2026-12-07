@@ -48,6 +48,9 @@ void ow_blit(int x0, int x1, int y0, int y1, const uint8_t *src, int sstride) IW
 void ow_ground(const uint8_t *const *tiles, int ntiles, int o, int y0, int y1, int r0) IWRAM_CALL;
 void ow_out(uint16_t *dst, const uint8_t *src, int n);   /* ow_loops.s */
 void ow_tile16(uint16_t *dst, const uint8_t *src, int rows);   /* ow_loops.s */
+/* Repeat one tile across a ground run: word-aligned dst/src, 1..16 rows,
+ * tiles > 0, and the complete run inside the viewport. */
+void ow_tile16_run(uint16_t *dst, const uint8_t *src, int rows, int tiles);
 /* block front face rows [y0, y1) of h, top row on screen at sy0 */
 void ow_front(int px, int sy0, int h, int y0, int y1, const uint8_t *tp, uint8_t avg,
               const uint8_t *cm) IWRAM_CALL;

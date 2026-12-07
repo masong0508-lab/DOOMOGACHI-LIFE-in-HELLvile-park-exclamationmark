@@ -504,6 +504,26 @@ test-ow: harness
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/owsprite.txt --quiet
 # --- end G2 ---
 
+# Compare real ARM terrain output with a saved baseline ROM and its nm -n
+# symbols, then check the repeated-tile loop's pixels, bounds and ABI.
+# Save both before changing the renderer; the symbol file must belong to
+# its ROM (the comparator resolves names, not a ROM/symbol checksum).
+# make -C gba test-ow-ground OW_GROUND_BASE=/path/before.gba
+OW_GROUND_BASE ?=
+OW_GROUND_BASE_NM ?= $(basename $(OW_GROUND_BASE)).nm
+OW_GROUND_TEST := $(BUILD)/test_ow_ground
+.PHONY: test-ow-ground
+$(OW_GROUND_TEST): $(GBA)/harness/test_ow_ground.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-ow-ground: $(OW_GROUND_TEST)
+	@test -n "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE_NM)" || \
+	    { echo "test-ow-ground: supply OW_GROUND_BASE=before.gba and its .nm (or OW_GROUND_BASE_NM=FILE)"; exit 1; }
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	$(OW_GROUND_TEST) "$(OW_GROUND_BASE)" "$(OW_GROUND_BASE_NM)" $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
 # --- L2a: one text path: the Spanish Options help marquee and the Unlocks
 # header are translated on the GBA too (harness expect-text) ---
 test-lang: harness

@@ -7,6 +7,8 @@
  *                                      NAME.ovl next to NAME.nm names the IWRAM
  *                                      overlay slot by group, see load_nm)
  *                     [--no-fps-gates] (expect-fps reports, never fails)
+ *                     [--sync-keys] (with --nm: clear the VBlank key latch
+ *                                    at sync-on tick boundaries for parity)
  *
  * Runs the ROM in mGBA (no BIOS needed: HLE), feeds scripted input, prints
  * the ROM's mGBA debug log (plat_log) to stdout and writes PNG screenshots.
@@ -265,6 +267,8 @@ static int worklog;             /* --worklog: one line per drawn frame (tick, CP
 #define MAILBOX_HOLD_AT (MAILBOX_ADDR + 64)
 #define HOLD_NONE 0xFFFFFFFFu
 static int sync_mode;
+static int sync_keys;
+static uint32_t key_latch_addr;
 static uint32_t sync_tick;      /* the tick boundary the ROM is held at */
 static int no_fps_gates;        /* --no-fps-gates: expect-fps only reports */
 static int require_3d_floor;
@@ -466,6 +470,11 @@ static void run_slice(void)
 static void run_until_tick(uint32_t target)
 {
     uint32_t last = ticks(), f0 = vframes();
+    /* A real tap must survive VBlank in the game's latch. A tick-exact
+     * parity script instead supplies the input for the NEXT logic tick:
+     * a held key from before this boundary must not leak through release.
+     * Otherwise a different draw cost can add a movement tick. */
+    if (sync_keys) core->busWrite32(core, key_latch_addr, 0);
     core->busWrite32(core, MAILBOX_HOLD_AT, target);
     while (!failed && (int32_t)(ticks() - target) < 0) {
         run_slice();
@@ -577,6 +586,8 @@ static void load_nm(const char *path)
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "ovl_cur")) ovl_cur_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_r3d_floor_status"))
             floor_status_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_key_latch"))
+            key_latch_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
         syms = realloc(syms, sizeof(Sym) * (size_t)(nsyms + 1));
         syms[nsyms].addr = (uint32_t)a;
@@ -1486,6 +1497,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--quiet")) quiet = 1;
         else if (!strcmp(argv[i], "--worklog")) worklog = 1;
         else if (!strcmp(argv[i], "--no-fps-gates")) no_fps_gates = 1;          /* G1 */
+        else if (!strcmp(argv[i], "--sync-keys")) sync_keys = 1;
         else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
@@ -1497,7 +1509,11 @@ int main(int argc, char **argv)
     if (!rom) {
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
-                "[--no-fps-gates] [--require-3d-floor --nm FILE]\n");
+                "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE]\n");
+        return 2;
+    }
+    if (sync_keys && !key_latch_addr) {
+        fprintf(stderr, "harness: --sync-keys needs the matching ROM's gba_key_latch in --nm FILE\n");
         return 2;
     }
     if (require_3d_floor && !floor_status_addr) {

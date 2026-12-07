@@ -1,0 +1,99 @@
+/* The test's function-entry instrumentation counts actual rasterizer calls.
+ * Shipping builds have no hook, counter or diagnostic branch. */
+#include "park_view.c"
+#include <stdio.h>
+#include <string.h>
+
+static uint8_t pixels[160][240];
+static unsigned polygon_calls, failures;
+
+void __cyg_profile_func_enter(void *callee, void *caller)
+    __attribute__((no_instrument_function));
+void __cyg_profile_func_exit(void *callee, void *caller)
+    __attribute__((no_instrument_function));
+
+void __cyg_profile_func_enter(void *callee, void *caller)
+{
+    (void)caller;
+    if (callee == (void *)(uintptr_t)polygon) ++polygon_calls;
+}
+
+void __cyg_profile_func_exit(void *callee, void *caller)
+{
+    (void)callee;
+    (void)caller;
+}
+
+void plat_clear(uint8_t color) { memset(pixels, color, sizeof pixels); }
+void plat_rect(int x, int y, int w, int h, uint8_t color)
+{
+    int left = max(0, x), right = min(240, x + w);
+    int top = max(0, y), bottom = min(160, y + h);
+    if (left >= right) return;
+    for (int row = top; row < bottom; ++row)
+        memset(&pixels[row][left], color, (size_t)(right - left));
+}
+void plat_text(int x, int y, const char *s, uint8_t color)
+{
+    (void)x; (void)y; (void)s; (void)color;
+}
+void plat_image(int x, int y, const DoomoImage *image, int scale,
+                int flags, uint8_t color)
+{
+    (void)x; (void)y; (void)image; (void)scale; (void)flags; (void)color;
+}
+
+int main(void)
+{
+    /* At depths 136 and 68, projection scale is exactly 1 and 2. These
+     * hand-derived planes catch either off-by-one at the viewport edges,
+     * reversed winding above the camera, and both depth clamps. */
+    static const struct {
+        const char *name;
+        int y0, y1, z, first_row, last_row;
+        unsigned calls, pixel_count;
+    } cases[] = {
+        {"level with camera", 120, 188, 94, 160, -1, 0, 0},
+        {"ends at top", 120, 188, 106, 160, -1, 0, 0},
+        {"starts at bottom", 120, 188, -3, 160, -1, 0, 0},
+        {"first visible row", 120, 188, 105, 15, 15, 1, 0},
+        {"last visible row", 120, 188, -2, 123, 123, 1, 0},
+        {"one complete row", 120, 188, 93, 28, 28, 1, 64},
+        {"reversed depth", 188, 120, 93, 28, 28, 1, 64},
+        {"near depth clamp", 200, 240, 93, 160, -1, 0, 0},
+        {"far depth clamp", -800, -900, 0, 160, -1, 0, 0},
+        {"distant ground inlay", -400, -398, 0, 160, -1, 0, 0}
+    };
+    hoof_park_prepare();
+    camera_x = 0;
+    camera_y = 256;
+    camera_z = 94;
+    for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        unsigned count = 0;
+        int first_row = 160, last_row = -1;
+        plat_clear(0);
+        polygon_calls = 0;
+        horizontal(0, cases[i].y0, 64, cases[i].y1, cases[i].z, 1);
+        for (int y = 0; y < 160; ++y)
+            for (int x = 0; x < 240; ++x)
+                if (pixels[y][x]) {
+                    ++count;
+                    first_row = min(first_row, y);
+                    last_row = max(last_row, y);
+                }
+        if (first_row != cases[i].first_row || last_row != cases[i].last_row ||
+            (cases[i].pixel_count && count != cases[i].pixel_count)) {
+            fprintf(stderr, "%s: rows %d..%d, pixels %u\n", cases[i].name,
+                    first_row, last_row, count);
+            ++failures;
+        }
+        if (polygon_calls != cases[i].calls) {
+            fprintf(stderr, "%s: %u scan conversions, expected %u\n",
+                    cases[i].name, polygon_calls, cases[i].calls);
+            ++failures;
+        }
+    }
+    printf("Hoof field horizontal clipping: %u fixtures, %u failures\n",
+           (unsigned)(sizeof cases / sizeof cases[0]), failures);
+    return failures != 0;
+}

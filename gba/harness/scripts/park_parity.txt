@@ -1,0 +1,19 @@
+# Original game's United Park, exact ticks and all four camera directions.
+# Compare vhash-seq output between ROMs using --sync-keys --nm MATCHING.nm:
+# the normal hardware key latch otherwise permits a VBlank-dependent extra
+# movement tick at release. Game input handling is unchanged.
+wait 30
+expect-log doomo: init
+sync on 40
+seed 4242
+scene STORY 155
+wait 30
+vhash-seq 120 park_idle
+hold LEFT 15
+vhash-seq 60 park_left
+hold RIGHT 30
+vhash-seq 60 park_right
+hold UP 15
+vhash-seq 60 park_up
+hold DOWN 30
+vhash-seq 60 park_down

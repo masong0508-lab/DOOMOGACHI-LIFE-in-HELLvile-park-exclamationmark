@@ -242,7 +242,20 @@ static void face(World a, World b, World c, World d, uint8_t color)
 
 static void horizontal(int x0, int y0, int x1, int y1, int z, uint8_t color)
 {
-    face((World){x0,y0,z}, (World){x1,y0,z}, (World){x1,y1,z}, (World){x0,y1,z}, color);
+    int k0 = scale[max(NEAR_Z, min(camera_y - y0, RECIP_SIZE - 1))];
+    int k1 = scale[max(NEAR_Z, min(camera_y - y1, RECIP_SIZE - 1))];
+    int sy0 = HORIZON + (((camera_z - z) * k0) >> 12);
+    int sy1 = HORIZON + (((camera_z - z) * k1) >> 12);
+    /* Thin ground inlays often collapse to one projected edge. Reject
+     * empty row ranges before projecting x or entering the scan converter.
+     * The bottom edge is exclusive, including for planes above the camera. */
+    if (sy0 == sy1 || max(sy0, sy1) <= TOP || min(sy0, sy1) >= BOTTOM) return;
+    int dx0 = x0 - camera_x, dx1 = x1 - camera_x;
+    Point p[] = {
+        {120 + ((dx0 * k0) >> 12), sy0}, {120 + ((dx1 * k0) >> 12), sy0},
+        {120 + ((dx1 * k1) >> 12), sy1}, {120 + ((dx0 * k1) >> 12), sy1}
+    };
+    polygon(p, 4, color);
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */

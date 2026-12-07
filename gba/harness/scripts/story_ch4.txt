@@ -1,6 +1,8 @@
 # story_ch4.txt - the game ROM: Chapter 4's summit (two tables pushed
 # together) and Say It along the Wall, drawn by SCENE_CUTX, and the
 # united park; fps per stage (S3 acceptance: summit >= 28, the wall >= 28).
+# The park's 26 fps regression floor leaves margin below the measured 27.5;
+# the 30 fps goal remains open (before the ground/portrait changes: 24.0).
 #   gba/build/harness gba/build/doomogachi.gba --script gba/harness/scripts/story_ch4.txt --shots DIR
 wait 30
 expect-log doomo: init
@@ -215,5 +217,5 @@ scene STORY 155
 wait 30
 fps
 wait 90
-fps park
+expect-fps 26 park
 shot ch4_05_park

@@ -86,6 +86,28 @@ ow_tile16:
     bx      lr
     .size   ow_tile16, . - ow_tile16
 
+@ void ow_tile16_run(uint16_t *dst, const uint8_t *src, int rows, int tiles)
+@ Word-aligned repeated ground tiles. Read each 16-byte source row once;
+@ write it tiles times without reading the tile or dispatching again.
+@ Both counts are positive, and clipping is done by plat_overworld.
+    .global ow_tile16_run
+    .type   ow_tile16_run, %function
+ow_tile16_run:
+    stmfd   sp!, {r4-r7}
+    add     r3, r0, r3, lsl #4         @ exclusive row end
+1:  ldmia   r1!, {r4-r7}
+    mov     r12, r0
+2:  stmia   r12!, {r4-r7}
+    cmp     r12, r3
+    blo     2b
+    add     r0, r0, #240
+    add     r3, r3, #240
+    subs    r2, r2, #1
+    bne     1b
+    ldmfd   sp!, {r4-r7}
+    bx      lr
+    .size   ow_tile16_run, . - ow_tile16_run
+
 @ (V4b) void ow_flip_row(uint8_t *d, const uint8_t *s, int n)
 @ d[k] = s[-k] for k < n (n even, > 0): one mirrored row for ow_spr_rows.
 @ d is word aligned, s any alignment. The source is read as aligned words
