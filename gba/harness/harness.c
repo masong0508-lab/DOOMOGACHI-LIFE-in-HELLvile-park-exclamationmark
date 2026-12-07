@@ -465,17 +465,22 @@ static void run_slice(void)
     if (vframes() != fc) drain_audio();
 }
 
-/* sync mode: release the hold and run until the ROM holds again after
- * `target` ticks (hang detection: 20 s) */
-static void run_until_tick(uint32_t target)
+static void sync_release(uint32_t target)
 {
-    uint32_t last = ticks(), f0 = vframes();
     /* A real tap must survive VBlank in the game's latch. A tick-exact
      * parity script instead supplies the input for the NEXT logic tick:
      * a held key from before this boundary must not leak through release.
      * Otherwise a different draw cost can add a movement tick. */
     if (sync_keys) core->busWrite32(core, key_latch_addr, 0);
     core->busWrite32(core, MAILBOX_HOLD_AT, target);
+}
+
+/* sync mode: release the hold and run until the ROM holds again after
+ * `target` ticks (hang detection: 20 s) */
+static void run_until_tick(uint32_t target)
+{
+    uint32_t last = ticks(), f0 = vframes();
+    sync_release(target);
     while (!failed && (int32_t)(ticks() - target) < 0) {
         run_slice();
         if (ticks() != last) {
@@ -899,7 +904,7 @@ static void vhash_seq(int n, const char *label, const char *path, int lineno)
     start = sync_mode ? sync_tick : ticks();
     end = start + (uint32_t)n;
     prev = start;
-    if (sync_mode) core->busWrite32(core, MAILBOX_HOLD_AT, end);   /* release */
+    if (sync_mode) sync_release(end);
     while (!failed && got < n) {
         uint32_t tick = 0;
         /* (a frame of tick `start` itself may still be waiting for its
@@ -992,7 +997,7 @@ static int latency(uint32_t bits, int max, const char *label)
     int i, hit = -1, held = 1;
     if (!st || max < 1) { free(st); return -1; }
     if (max > LAT_MAX) max = LAT_MAX;
-    if (sync_mode) core->busWrite32(core, MAILBOX_HOLD_AT, HOLD_NONE);
+    if (sync_mode) sync_release(HOLD_NONE);
     if (!core->saveState(core, st)) { free(st); return -1; }
     for (i = 0; i < max; i++) { run_frame(); ref[i] = frame_fnv(); }
     state_loading = 1;              /* mGBA logs DMA errors while it restores */
@@ -1204,7 +1209,7 @@ static int run_script(const char *path)
                 /* sync: profile the running game, not the hold; the script
                  * then holds again on the next tick (its ticks move on by
                  * however many the profile took) */
-                if (sync_mode) core->busWrite32(core, MAILBOX_HOLD_AT, HOLD_NONE);
+                if (sync_mode) sync_release(HOLD_NONE);
                 profile((uint32_t)atoi(argv[1]), argc >= 3 ? argv[2] : NULL);
                 if (sync_mode) run_until_tick(ticks() + 1);
             }
@@ -1234,7 +1239,7 @@ static int run_script(const char *path)
                     run_until_tick(at);
                 }
             } else if (!strcmp(argv[1], "off") && sync_mode) {
-                core->busWrite32(core, MAILBOX_HOLD_AT, HOLD_NONE);
+                sync_release(HOLD_NONE);
                 sync_mode = 0;
             }
         } else if (!strcmp(argv[0], "shot") && argc >= 2) {

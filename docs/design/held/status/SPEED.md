@@ -1,5 +1,44 @@
 # Stream SPEED: status
 
+## December 6, 2026 — BOREagotchi and Hoof optimization pass
+
+Owner scope: BOREagotchi TIME! and Universe's Hoof in this repository,
+including their GBA, PS1, PS2 and Dreamcast ports. Runtime source is
+`f14170a8`; the follow-up changes harden comparison tools and record results.
+Independent scoped and combined reviews have no release-blocking findings.
+
+Shared renderer coordination: `core/src/portrait.c` now decodes a look only
+when a body render consumes it. Cache keys, content, frame/slice ordering
+at the same slice allowance, and saved state remain unchanged. GBA work is
+in `gba/src/overworld.c`, `ow_int.h`, `ow_loops.s`, and focused harness tests.
+Hoof work is limited to horizontal-surface projection in
+`sequel/slice/park_view.c` and its tests. Pilot source/assets and combat
+behavior are outside this pass.
+
+The full native target passes 1,934 unit tests plus scripts and journeys;
+generated sources are current. Original and Hoof PS1/Dreamcast discs build
+and pass their selected controller/save journeys. PS1 original stack
+headroom is 78,624 bytes with intro and 25 overlays. PS2 workflow 47726704380
+passes all six jobs, including the shipping-ISO controller gates.
+
+Matched original GBA builds improve the Chapter 4 park from 23.7 to 27.5
+drawn FPS, with 36.3 to 33.8 ms mean work and 47.5 to 37.7 ms maximum work.
+The 30 FPS target remains open; the new 26 FPS regression floor passes.
+Original GBA active ROM is 13,466,056 bytes, EWRAM is 259,748 bytes and
+IWRAM is 25,792 bytes, leaving 6,208 bytes for the main stack. Hoof saves
+0.607% of pooled GBA work in twenty walking windows at 30 FPS. The final
+Hoof cartridge uses 1,155,700 bytes active ROM, 150,500 EWRAM and 24,656
+IWRAM, with 7,344 bytes main-stack headroom.
+
+The matched baseline, output-parity qualifications, source hashes, artifact
+hashes and port checks are recorded in
+`docs/benchmarks/boreagotchi-optimization-2026-12-06.md` and its JSON record.
+Next: remaining original GBA 30 FPS gaps and physical-console checks. The
+fresh remote PS1 emulator bootstrap remains dependent on an unavailable
+upstream archive; locally retained pinned bytes pass the actual journeys.
+
+## Earlier stream record
+
 Kept by the stream's lead (rules: ../PARALLEL_WAVES.md section 5). Update it with every landing.
 What goes in: last update, lead session, landed (package, commit, key numbers, PS1 margin and
 delta, GBA sizes), in flight (package and stage), next up, blockers, needs from other streams.

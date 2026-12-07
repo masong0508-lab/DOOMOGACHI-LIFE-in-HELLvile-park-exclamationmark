@@ -508,6 +508,8 @@ test-ow: harness
 # symbols, then check the repeated-tile loop's pixels, bounds and ABI.
 # Save both before changing the renderer; the symbol file must belong to
 # its ROM (the comparator resolves names, not a ROM/symbol checksum).
+# This target always builds the default original game, even if the caller
+# selected an engine-test, Hoof, mature-pack or deterministic-slice variant.
 # make -C gba test-ow-ground OW_GROUND_BASE=/path/before.gba
 OW_GROUND_BASE ?=
 OW_GROUND_BASE_NM ?= $(basename $(OW_GROUND_BASE)).nm
@@ -520,7 +522,8 @@ $(OW_GROUND_TEST): $(GBA)/harness/test_ow_ground.c
 test-ow-ground: $(OW_GROUND_TEST)
 	@test -n "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE_NM)" || \
 	    { echo "test-ow-ground: supply OW_GROUND_BASE=before.gba and its .nm (or OW_GROUND_BASE_NM=FILE)"; exit 1; }
-	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(OW_GROUND_TEST) "$(OW_GROUND_BASE)" "$(OW_GROUND_BASE_NM)" $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 

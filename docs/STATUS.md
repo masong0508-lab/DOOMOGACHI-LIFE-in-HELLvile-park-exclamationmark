@@ -2,8 +2,8 @@
 
 ## December 6, 2026
 
-The original game, Hoof and the companion BORE2 project have separate builds
-and evidence. The November snapshot below is historical; its Dreamcast
+This status covers BOREagotchi TIME! and Universe’s Hoof, with separate
+builds and evidence for their console ports. The November snapshot below is historical; its Dreamcast
 "draws nothing" and early performance statements do not describe the current
 ports.
 
@@ -11,22 +11,32 @@ The original game's latest content pass preserves Hattie's ghost at the
 festival and stages the Empty Parade consistently from the Mayor's speech
 through the credits. The full parade, secret-ending priority, saved
 lost-soul state and populated free visits are covered by native scene tests.
-The exact GBA ROM has completed Nana's spoon-game/home journey and the
-Chapter 4 presentation script. Its park view measures 24.0 drawn FPS at
-30.0 logic ticks/s; the summit and Wall windows measure 29.8 drawn FPS.
-These are measured windows, not a claim that every scene reaches 30 FPS.
+The follow-up optimization pass rebuilds both games for all four consoles.
+In matched default GBA builds, Chapter 4's park improves from 23.7 to 27.5
+drawn FPS, with mean work falling from 36.3 to 33.8 ms and maximum work from
+47.5 to 37.7 ms. Logic remains approximately 30 ticks/s. Hoof's isolated
+ground optimization saves 0.607% of pooled GBA work while all twenty walking
+windows remain at 30.0 FPS. The original's steady 30 drawn FPS target remains
+open. [Measurements, provenance and limits](benchmarks/boreagotchi-optimization-2026-12-06.md)
 
 | Game / port | Verified scope |
 | --- | --- |
-| Original shared core | All 1,933 native unit tests pass, including five new festival regressions and 110 story tests; save IDs, generated content and pack bounds checked. [Validation](benchmarks/bore-festival-validation-2026-12-06.json) · [Scenes](media/festival/README.md) |
-| Original GBA | Current ROM builds within the unchanged ROM/RAM/stack guards; bakery/home and Chapter 4 emulator journeys pass. |
-| Original PS1 | Current disc builds with the exact CI SDK source pin, retained intro, all 25 overlays and post-link memory/CPU/disc checks. Actual disc boot, intro, controller, save validation and load pass; full campaign and PS1 festival replay remain open. [Validation](benchmarks/bore-ps1-port-validation-2026-12-06.json) |
-| Hoof GBA | The 50-process route suite and final seven relief processes passed at the measured 30.0–30.2 FPS windows. [Report](benchmarks/hoof-relief-validation-2026-12-06.json) |
-| Hoof PS1 | Real disc/controller journey, card corruption recovery, both witnesses and relief cold boots pass; measured walks 30 FPS. [Report](benchmarks/hoof-ps1-port-validation-2026-12-06.json) |
-| PS2 | Source `b6e7e6f2` passed its PS2 workflow, including Hoof disc controller/cold-boot save checks and the original-game Play! checks. This does not claim a new festival build or a physical-console campaign. [Run](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/47711566022) |
-| Dreamcast | Both current self-booting discs build and pass ELF checks. Original bakery/inventory/save assertions pass across two Flycast boots with valid VMU records. Hoof passes six boots through both witnesses, relief delivery, the single payment, saved epilogue and no-VMU guest play. Host checks also cover 128,657 VMU cases and 265 write-process / 274 cold-read mailbox assertions. These routes do not establish a full campaign or physical-hardware pass. [Validation](benchmarks/dreamcast-port-validation-2026-12-06.json) |
-| BORE2 | Separate [repository](https://github.com/masong0508-lab/bore2): [published PS1 repair](https://github.com/masong0508-lab/bore2/commit/f770a56008528c53cb5c46993eca58f6b23702c5) reduces recursive clipping stack use while preserving depth eight and exact GPU command streams. It retains the concurrent roof-cache/memory repair. The standard disc boots on stock 2 MiB emulation; combined-build city FPS is not yet remeasured. DS/DSi, Android and Dreamcast have separate workflows. |
-| Classic BORE GBA / SNES | The separate [bore-gba repository](https://github.com/masong0508-lab/bore-gba) retains its recovered SNES M61 port. Its latest BORE-specific GBA/SNES/native SNES runs passed; unrelated later GodGuy work is outside this pass. |
+| Original shared core | All 1,934 native unit tests pass, plus scripts and journeys, including festival outcomes and saved lost-soul state. Generated files, language tables and slider scripts are current. Deferred appearance preparation preserves 4,716 request records and 3,329 slice events. |
+| Original GBA | Full GBA target passes, including bakery/home and Chapter 4; park clears the new 26 FPS regression floor. Actual ARM tests cover 144 terrain cases and 480 copy/guard/ABI cases. The ROM stays within unchanged RAM/stack guards, with 6,208 bytes main-stack headroom. |
+| Original PS1 | Fresh disc retains the intro and all 25 overlays; post-link memory/CPU/disc checks pass with 78,624 bytes stack headroom. Actual disc boot, intro, controller and memory-card save/load pass. Full campaign and PS1 festival replay remain open. |
+| Hoof GBA | Current combined cartridge passes seven relief/reload processes and seven measured walks at 30.0 FPS. The isolated optimization matches 790 moving frame hashes and 17 screenshots. The earlier fifty-process route suite remains recorded in the [content-pass report](benchmarks/hoof-relief-validation-2026-12-06.json). |
+| Hoof PS1 | Fresh disc completes the twelve-boot field/rehearsal/card-corruption/peg-watch/song journey, with measured walks at 30 FPS. The seven additional PS1 relief boots belong to the earlier [content-pass report](benchmarks/hoof-ps1-port-validation-2026-12-06.json). |
+| PS2 | Source `f14170a8` passes all six workflow jobs, including controller progression on the original shipping ISO against its idle control, and Hoof controller/cold-boot save checks. Artifact hashes match the tested downloads. [Run](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/47726704380) |
+| Dreamcast | Both fresh self-booting discs build and pass ELF checks. Original bakery/inventory/save assertions pass across two Flycast boots with valid VMU records. Hoof passes six boots through both witnesses, relief delivery, the single payment, saved epilogue and no-VMU guest play. The earlier host VMU/mailbox coverage is recorded separately in the [content-pass report](benchmarks/dreamcast-port-validation-2026-12-06.json). |
+
+Current source hashes, artifact hashes and detailed checks are in the
+[optimization validation record](benchmarks/boreagotchi-optimization-2026-12-06.json).
+The combined GBA's faster body preparation changes when complete sprite
+facings become ready in some replay frames; review found no missing or
+partial characters, or changed terrain. Complete combined frame identity is
+not claimed. The remote PS1 emulator bootstrap can still fail before boot
+when its pinned upstream archive is unavailable; the local disc checks use
+the retained, checksum-verified archive.
 
 Open work includes physical-console verification, the original GBA's remaining
 30 FPS gaps, the extended Hoof campaign, and the existing translation backlog.

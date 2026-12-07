@@ -2,7 +2,7 @@
 # together) and Say It along the Wall, drawn by SCENE_CUTX, and the
 # united park; fps per stage (S3 acceptance: summit >= 28, the wall >= 28).
 # The park's 26 fps regression floor leaves margin below the measured 27.5;
-# the 30 fps goal remains open (before the ground/portrait changes: 24.0).
+# the 30 fps goal remains open (clean same-configuration baseline: 23.7).
 #   gba/build/harness gba/build/doomogachi.gba --script gba/harness/scripts/story_ch4.txt --shots DIR
 wait 30
 expect-log doomo: init

@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "timezone": "America/Chicago",
+  "scope": [
+    "BOREagotchi TIME! in HELLVILE PARK",
+    "Universe's Hoof / United Park field study"
+  ],
+  "repository": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark",
+  "base_commit": "e2c1b24042a4f30d0ede36b9abe440888a08740c",
+  "game_source_commit": "f14170a8dca6863f86a325dd668f6231b8b73d48",
+  "game_source_tree": "66e203210f3778dff0f640fc33ea632a09efab0e",
+  "followup_scope": "Review fixes in GBA comparison tools plus documentation only; game binaries remain built from game_source_commit.",
+  "production_source_sha256": {
+    "core/src/portrait.c": "fe89296ac089236db4923497f08dfc8dd8e88a6b2e221eaace0980b4e0640ed8",
+    "gba/src/overworld.c": "9b790304d0cfb21b321ebc5b770bc507b867ffa19799c9f170f378431dac3cc1",
+    "gba/src/ow_int.h": "c83fccab35a62bb729f681921458fbab6d94cfc619d67ab48c14996e9a9c77e9",
+    "gba/src/ow_loops.s": "5d4bab5b7148cb120fe395188fbdd3b0e2d93d507dbf76c63acb3b3168f4f44b",
+    "sequel/slice/park_view.c": "c823939b52969b3242af65a325b14e8fb2c1106b2893435c199b08a9a2c5c4a8"
+  },
+  "reviewed_followup_patch_sha256": "2e3927ecb1eb258f30ffd2bff3128cd865d2558adfeaae3b396b8f602ff629a6",
+  "reviewed_followup_files_sha256": {
+    "gba/Makefile": "8209390058267e143f686fb954cd3b75ec98a8ed5a9dafad893d806c20cc961e",
+    "gba/harness/harness.c": "d4210d133b8cb4600ba1ef2492eb8fd9acb7dedc7d6a617b31f19531ebd066f6",
+    "gba/harness/scripts/story_ch4.txt": "eb4550b6524d229f1e4cde72e196221c5eda1cef949d3ca1222e9fb333c32f2e",
+    "gba/harness/test_ow_ground.c": "fb57d05201639cc761dddd838e7d341d4758e5577e28a176bc744a6fc4905975"
+  },
+  "original_gba": {
+    "toolchain": "Arm GNU13.2.Rel1 / GCC13.2.1",
+    "emulator": "mGBA 0.10.5",
+    "configuration": "Default original game including Talk on both sides; exact parent rebuilt clean.",
+    "excluded_baseline": "Inherited prebuilt 24.0-FPS ROM used a different Talk configuration and is not the causal comparison.",
+    "script": "gba/harness/scripts/story_ch4.txt",
+    "windows": [
+      {
+        "variant": "exact-base",
+        "drawn_fps": 23.7,
+        "logic_ticks_per_second": 30.0,
+        "mean_work_ms": 36.3,
+        "maximum_work_ms": 47.5,
+        "sha256": {
+          "doomogachi.gba": "8fc55398ec78b918d182eb23fe160073269fc981eb9f114704e3ca97a0f8fc41",
+          "doomogachi.elf": "070af410c9a8f2c36acb65ce3802364382582f50078ffdee8228c436d9dac189",
+          "doomogachi.nm": "9fc7826ecbf35efc77209b7d3d3ae4f45c628b6393989da42e9a98243c9a5594"
+        },
+        "memory": {
+          "__rom_end": 147683148,
+          "__ewram_end": 33814180,
+          "__iwram_start": 50331648,
+          "__iwram_end": 50343024,
+          "__iwram_bss_end": 50357384,
+          "rom_used": 13465420,
+          "ewram_used": 259748,
+          "main_stack": 6264
+        }
+      },
+      {
+        "variant": "exact-renderer",
+        "drawn_fps": 24.0,
+        "logic_ticks_per_second": 30.0,
+        "mean_work_ms": 35.7,
+        "maximum_work_ms": 41.7,
+        "sha256": {
+          "doomogachi.gba": "c3ae0e1e20077522dee87f07da2317a161d6dbc1dc5088a6357f2416404763f2",
+          "doomogachi.elf": "4d3fca8fdd2304c3a202014f84acd9fc5713d6e94523fedd6d36833004f72791",
+          "doomogachi.nm": "0a3d93aa0a7dc05d0321cee0b97e25374d143d2a07b452346bfa9c4759d2a423"
+        },
+        "memory": {
+          "__rom_end": 147683664,
+          "__ewram_end": 33814180,
+          "__iwram_start": 50331648,
+          "__iwram_end": 50343076,
+          "__iwram_bss_end": 50357440,
+          "rom_used": 13465936,
+          "ewram_used": 259748,
+          "main_stack": 6208
+        }
+      },
+      {
+        "variant": "shared-only",
+        "drawn_fps": 25.5,
+        "logic_ticks_per_second": null,
+        "mean_work_ms": 34.9,
+        "maximum_work_ms": 40.2,
+        "sha256": {
+          "doomogachi.gba": "4829034cafb7c5b7f6ccaa3ed1988769ecd1d636ce9223ae723fb8e3006b8c4f",
+          "doomogachi.elf": "033f8bf9cb7c70e48973728c30cca3a41ac6fbc6f9125fb05504205fd3d4343c",
+          "doomogachi.nm": "ec20308388bc78208ea7cdbe91094b772534fbd3393ede709d8e34831d15ad85"
+        },
+        "memory": {
+          "__rom_end": 147683268,
+          "__ewram_end": 33814180,
+          "__iwram_start": 50331648,
+          "__iwram_end": 50343024,
+          "__iwram_bss_end": 50357384,
+          "rom_used": 13465540,
+          "ewram_used": 259748,
+          "main_stack": 6264
+        }
+      },
+      {
+        "variant": "final",
+        "drawn_fps": 27.5,
+        "logic_ticks_per_second": 29.8,
+        "mean_work_ms": 33.8,
+        "maximum_work_ms": 37.7,
+        "sha256": {
+          "doomogachi.gba": "6788c74f50d4d45702cd57c72978f1a3b3ca39e2053c5bc23217ff25d4525a43",
+          "doomogachi.elf": "7253d12df15df03a01a76c8a18dfab2b4c706fd1ea032ae7959681854acbaef9",
+          "doomogachi.nm": "b31166cd61ca5f21c1f30fc033db55adbfe5f9e07d2e583eca94685ca47a81d9"
+        },
+        "memory": {
+          "__rom_end": 147683784,
+          "__ewram_end": 33814180,
+          "__iwram_start": 50331648,
+          "__iwram_end": 50343076,
+          "__iwram_bss_end": 50357440,
+          "rom_used": 13466056,
+          "ewram_used": 259748,
+          "main_stack": 6208
+        }
+      }
+    ],
+    "relative_drawn_fps_gain_percent": 16.03375527426161,
+    "relative_mean_work_reduction_percent": 6.8870523415977996,
+    "relative_maximum_work_reduction_percent": 20.63157894736841,
+    "regression_floor_drawn_fps": 26,
+    "baseline_clears_floor": false,
+    "final_clears_floor": true,
+    "steady_30_fps_achieved": false,
+    "ground_arm_code_bytes_added": 52,
+    "iwram_total_bytes_before": 25736,
+    "iwram_total_bytes_after": 25792,
+    "main_stack_minimum_bytes": 6144,
+    "main_stack_final_bytes": 6208,
+    "ewram_limit_bytes": 262144,
+    "checks": {
+      "full_gba_target": "passed",
+      "terrain_cases_identical": 144,
+      "copy_guard_abi_cases_passed": 480,
+      "invalid_scratch_rejections_passed": 4,
+      "deterministic_caller_selects_default_rom": "passed",
+      "opt_in_synchronized_release_regression": "passed",
+      "default_input_replay_unchanged": true
+    },
+    "pixel_comparisons": {
+      "ground_only": {
+        "identical": 360,
+        "samples": 360
+      },
+      "combined_default": {
+        "identical": 318,
+        "samples": 360,
+        "different_ticks": "483-524",
+        "difference": "Complete player facing only; surrounding terrain/camera/UI pixels match."
+      },
+      "combined_fixed_allowance": {
+        "identical": 354,
+        "samples": 360,
+        "different_ticks": "302,324-328",
+        "difference": "Complete resident/player facing only; surrounding pixels match. Precise earlier cache request was not traced."
+      }
+    },
+    "symbol_limit": "ROM and NM must match; the comparator resolves/bounds-checks symbols but does not checksum-match symbols to the cartridge."
+  },
+  "shared_body_preparation": {
+    "look_decode_calls_before": 1434,
+    "look_decode_calls_after": 273,
+    "request_records_identical": 4716,
+    "slice_events_identical": 3329,
+    "slice_sequence_hash": "d405002a",
+    "native_frame_hashes_identical": 3210,
+    "native_pngs_identical": 74,
+    "resolutions": [
+      [
+        240,
+        160
+      ],
+      [
+        320,
+        240
+      ]
+    ],
+    "pending_look_mutation_regressions_passed": 3,
+    "new_persistent_state_bytes": 0,
+    "qualification": "Equal request/slice allowance preserves images and job progression. Faster adaptive work can change whole-game facing readiness."
+  },
+  "hoof": {
+    "isolated_ground_measurement": {
+      "windows": 20,
+      "logic_ticks": 1600,
+      "before_work_samples": 1598,
+      "after_work_samples": 1599,
+      "before_cycles": 547860575,
+      "after_cycles": 544873756,
+      "before_ms": 20.434940525229194,
+      "after_ms": 20.310823435780403,
+      "saved_ms": 0.12411708944879152,
+      "saved_cycles_per_frame": 2082.3392189736965,
+      "reduction_percent": 0.6073768078529773,
+      "before_peak_ms": 28.566122,
+      "after_peak_ms": 28.48208,
+      "after_min_fps": 30.0,
+      "after_max_fps": 30.0,
+      "faster_windows": 19,
+      "tick_weighted_before_ms": 20.43735502,
+      "tick_weighted_after_ms": 20.312137475
+    },
+    "isolated_memory": {
+      "baseline": {
+        "active_rom_bytes": 1155168,
+        "ewram_bytes": 150500,
+        "iwram_bytes": 24604
+      },
+      "improved": {
+        "active_rom_bytes": 1155184,
+        "ewram_bytes": 150500,
+        "iwram_bytes": 24604
+      }
+    },
+    "native_camera_shelter_frame_comparisons_identical": 72160,
+    "moving_gba_frame_hashes_identical": 790,
+    "gba_pngs_identical": 17,
+    "focused_fixtures_passed": 10,
+    "baseline_work_assertions_failed": 6,
+    "visible_surface_math_unchanged": true,
+    "qualification": "Nineteen of twenty window means improve; one return-to-stage mean increases 0.108455ms with unequal sample counts. Pooled actual work samples are used.",
+    "sanitizers": {
+      "ubsan": "passed",
+      "asan_ubsan": "passed with ASAN_OPTIONS=detect_leaks=0",
+      "leaksanitizer": "Unavailable in this ptrace environment; no successful leak-check claim.",
+      "apple_clang": "not executed"
+    },
+    "final_combined_cartridge": {
+      "rom_sha256": "3d5dc693aa511df59da2637267d53c33187294e8a0b2654bbb306a05abcdb124",
+      "harness_sha256": "2f99f196783ea5f1f2d228a1b1d3f939f8d0d281290e25ec7db4d992266adb3d",
+      "processes": 7,
+      "timing_windows": [
+        {
+          "segment": "relief-peg-avenue",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 21.3,
+          "peak_work_ms": 24.1
+        },
+        {
+          "segment": "relief-avenue-lab",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 21.0,
+          "peak_work_ms": 22.9
+        },
+        {
+          "segment": "relief-lab-home",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 20.3,
+          "peak_work_ms": 28.4
+        },
+        {
+          "segment": "relief-home-bandstand",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 20.3,
+          "peak_work_ms": 29.0
+        },
+        {
+          "segment": "relief-bandstand-home",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 20.2,
+          "peak_work_ms": 28.5
+        },
+        {
+          "segment": "relief-home-lab",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 20.5,
+          "peak_work_ms": 28.6
+        },
+        {
+          "segment": "relief-lab-bandstand",
+          "logic_hz": 30.0,
+          "drawn_fps": 30.0,
+          "mean_work_ms": 21.1,
+          "peak_work_ms": 22.6
+        }
+      ],
+      "active_rom_bytes": 1155700,
+      "ewram_bytes": 150500,
+      "iwram_bytes": 24656,
+      "main_stack_bytes": 7344,
+      "irq_stack_bytes": 672
+    }
+  },
+  "native": {
+    "core_unit_tests_passed": 1934,
+    "failed": 0,
+    "core_scripts_and_journeys": "passed",
+    "check_gen": "passed",
+    "save_format_changed": false
+  },
+  "ports": {
+    "original_ps1": {
+      "build": "passed",
+      "required_intro": true,
+      "overlays": 25,
+      "stack_headroom_bytes": 78624,
+      "minimum_headroom_bytes": 73728,
+      "isa_disc_checks": "passed",
+      "actual_disc_smoke": "boot, intro, controller, memory-card write and reload passed"
+    },
+    "hoof_ps1": {
+      "build": "passed",
+      "controller_card_boots_passed": 12,
+      "scope": "field, rehearsal, signed peg watch, corruption/foreign-card protection, song save",
+      "measured_walks_fps": 30,
+      "relief_extra_boots_this_pass": false
+    },
+    "original_dreamcast": {
+      "build_elf_checks": "passed",
+      "required_intro": true,
+      "inventory_vmu_boots_passed": 2,
+      "vmu_record": "DOOMO0.SYS",
+      "vmu_crc": "5b34",
+      "vmu_blocks_used": 30,
+      "vmu_blocks_free": 170,
+      "vmu_leaks": 0,
+      "static_footprint_bytes": 11137456,
+      "stack_heap_headroom_bytes": 5571724
+    },
+    "hoof_dreamcast": {
+      "build_elf_checks": "passed",
+      "boots_passed": 6,
+      "checked_captures": 24,
+      "scope": [
+        "field",
+        "continue",
+        "relief",
+        "relief_continue",
+        "relief_readonly",
+        "guest"
+      ],
+      "static_footprint_bytes": 5669408,
+      "stack_heap_headroom_bytes": 11038732
+    },
+    "ps2": {
+      "run_id": 47726704380,
+      "url": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/47726704380",
+      "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 146326541730,
+          "name": "PS2 pad semantics (host, 16 buttons)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146326541909,
+          "name": "Hoof field study EE game",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146326542000,
+          "name": "PS2 ELF (EE/gsKit/PADMAN)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146327782403,
+          "name": "Hoof disc controller and cold-boot save",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146328639217,
+          "name": "PS2 compact ISO, CHD and archive (SHA256 verified)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 146328639309,
+          "name": "BIOS-free Play! PS2 boot capture",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "original_shipping_iso_controller": {
+        "status": "controller_input_changes_scenes",
+        "input_source": "play_qt_virtual_pad",
+        "iso_sha256": "404bea5f0dc9ccdf9e5c23c73d25d39403f9d7884e39f4e415c91fa6d9a178c0",
+        "minimum_control_divergence": 0.35,
+        "scripted_progression": "left_opening",
+        "aligned_frame_difference": {
+          "before_input": 0.01725,
+          "after_first_input": 0.883088,
+          "later_story": 0.834869
+        }
+      },
+      "hoof_disc_controller_save": "passed, including cold-boot recovery",
+      "original_limits": "Experimental port. These checks do not establish complete gameplay, audible SPU2/Talk correctness, original persistent-save coverage or physical hardware."
+    }
+  },
+  "ci_artifacts": [
+    {
+      "id": 16020325413,
+      "name": "hoof-ps2",
+      "size_in_bytes": 1790933,
+      "url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020325413",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020325413/zip",
+      "expired": false,
+      "created_at": "2026-12-07T01:09:05Z",
+      "expires_at": "2027-03-07T01:05:37Z",
+      "updated_at": "2026-12-07T01:09:05Z",
+      "digest": "sha256:95479afc95b8bb87a56ca700f1e694cd3b54127e70049da2a88ef63f44e417cd",
+      "workflow_run": {
+        "id": 47726704380,
+        "repository_id": 1413863906,
+        "head_repository_id": 1413863906,
+        "head_branch": "improve/boreagotchi-park-hoof-20261206",
+        "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48"
+      }
+    },
+    {
+      "id": 16020108724,
+      "name": "doomogachi-ps2-play-biosfree-capture",
+      "size_in_bytes": 1839564,
+      "url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020108724",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020108724/zip",
+      "expired": false,
+      "created_at": "2026-12-07T01:21:23Z",
+      "expires_at": "2027-03-07T01:05:37Z",
+      "updated_at": "2026-12-07T01:21:23Z",
+      "digest": "sha256:d6a9a5c4f7decc6fa7c16485a3df81996d43832a608fcead9cd7bc428cc86ffd",
+      "workflow_run": {
+        "id": 47726704380,
+        "repository_id": 1413863906,
+        "head_repository_id": 1413863906,
+        "head_branch": "improve/boreagotchi-park-hoof-20261206",
+        "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48"
+      }
+    },
+    {
+      "id": 16020066981,
+      "name": "hoof-ps2-play-evidence",
+      "size_in_bytes": 334418,
+      "url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020066981",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16020066981/zip",
+      "expired": false,
+      "created_at": "2026-12-07T01:11:43Z",
+      "expires_at": "2026-12-12T01:11:41Z",
+      "updated_at": "2026-12-07T01:11:43Z",
+      "digest": "sha256:267013ec488247864d492d7d67c2d66a62dffd2bb1f9946ce2bca7d456262fab",
+      "workflow_run": {
+        "id": 47726704380,
+        "repository_id": 1413863906,
+        "head_repository_id": 1413863906,
+        "head_branch": "improve/boreagotchi-park-hoof-20261206",
+        "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48"
+      }
+    },
+    {
+      "id": 16018864659,
+      "name": "doomogachi-ps2-game-iso",
+      "size_in_bytes": 4005805,
+      "url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16018864659",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/artifacts/16018864659/zip",
+      "expired": false,
+      "created_at": "2026-12-07T01:11:10Z",
+      "expires_at": "2026-12-10T01:11:09Z",
+      "updated_at": "2026-12-07T01:11:10Z",
+      "digest": "sha256:5c6b6beba88d1153752e3a5f81315d669e28d0623365056bd12c26fe0d470ef8",
+      "workflow_run": {
+        "id": 47726704380,
+        "repository_id": 1413863906,
+        "head_repository_id": 1413863906,
+        "head_branch": "improve/boreagotchi-park-hoof-20261206",
+        "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48"
+      }
+    }
+  ],
+  "other_ci": {
+    "hoof_prototype_run": 47726704382,
+    "conclusion": "success",
+    "head_sha": "f14170a8dca6863f86a325dd668f6231b8b73d48"
+  },
+  "playable_artifacts": [
+    {
+      "file": "Original/GBA/doomogachi.gba",
+      "bytes": 33554432,
+      "sha256": "6788c74f50d4d45702cd57c72978f1a3b3ca39e2053c5bc23217ff25d4525a43"
+    },
+    {
+      "file": "Hoof/GBA/hoof.gba",
+      "bytes": 33554432,
+      "sha256": "3d5dc693aa511df59da2637267d53c33187294e8a0b2654bbb306a05abcdb124"
+    },
+    {
+      "file": "Original/PS1/doomogachi.bin",
+      "bytes": 13272336,
+      "sha256": "7e5c6902c168e920aa7bca0a2dc19a41915db6c1bb1607d329eeab884e4b0332"
+    },
+    {
+      "file": "Original/PS1/doomogachi.cue",
+      "bytes": 73,
+      "sha256": "221320ed963652caffefb999d41dd4f9b73ec3ac28f31b2ec7bc245681a301ed"
+    },
+    {
+      "file": "Hoof/PS1/hoof.bin",
+      "bytes": 799680,
+      "sha256": "38de57e17e7ab4ca7e71d9a34c0bd11df99179dd02f77ff52815dff5039986d7"
+    },
+    {
+      "file": "Hoof/PS1/hoof.cue",
+      "bytes": 67,
+      "sha256": "044d8577f44fcd601a4365aeaa81586cd1607ce0bebe06b32e50df8708a938be"
+    },
+    {
+      "file": "Original/PS2/doomogachi_ps2_game.iso",
+      "bytes": 10143744,
+      "sha256": "404bea5f0dc9ccdf9e5c23c73d25d39403f9d7884e39f4e415c91fa6d9a178c0"
+    },
+    {
+      "file": "Hoof/PS2/hoof_ps2.iso",
+      "bytes": 989184,
+      "sha256": "1c0f6a338435e46bffe9f2e964baf6c19ce728c0efe6ca16ee2b7242855c4809"
+    },
+    {
+      "file": "Original/Dreamcast/doomogachi.cdi",
+      "bytes": 14951489,
+      "sha256": "6eb93ecfb38f6a9900fa91b3253e874dcd139f3546b4559557a41c1e6dbcfc32"
+    },
+    {
+      "file": "Hoof/Dreamcast/hoof.cdi",
+      "bytes": 3044894,
+      "sha256": "97fc24f3a674ea3b2b602feb37e2aab456b58f75b2f42764e1866e26d85c3b84"
+    }
+  ],
+  "limits": [
+    "Original GBA Chapter 4 park remains below 30 drawn FPS.",
+    "Combined original GBA whole-game images are not identical at every sampled tick.",
+    "Original PS2 is experimental; Hoof is the United Park field study.",
+    "Selected emulator routes and host regressions do not certify full campaigns or physical consoles.",
+    "Fresh remote PS1 bootstrap can fail before emulator launch because the pinned upstream PCSX-Redux archive is no longer in its active catalogue. Local checks used retained bytes with the unchanged checksum.",
+    "No target speed gain is inferred for other consoles from GBA timings."
+  ]
+}

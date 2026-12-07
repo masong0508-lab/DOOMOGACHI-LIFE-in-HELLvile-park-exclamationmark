@@ -17,15 +17,13 @@
 #define W 240
 #define H 160
 #define PAGE 0x06000000u
-#define VIEW 0x02031000u
-#define SOURCE 0x02030000u
 #define RETURN_PC 0x03007b00u
 #define STACK 0x03007b00u
 
 typedef struct Game {
     struct mCore *core;
     color_t *video;
-    uint32_t world, invalidate, back, nodraw, map, repeat;
+    uint32_t world, invalidate, back, nodraw, map, repeat, view, source;
     uint64_t last_cycles, terrain_cycles[6];
 } Game;
 
@@ -52,6 +50,17 @@ static Game load_game(const char *rom, const char *nm)
 {
     Game g = {0};
     unsigned i;
+    /* Each ROM can lay out its globals differently. Keep the serialized view
+     * and source tile above all linked EWRAM, never inside another game's state. */
+    uint32_t end = symbol(nm, "__ewram_end");
+    if (end < 0x02000000u || end > 0x02040000u) {
+        fprintf(stderr, "missing or invalid __ewram_end in %s\n", nm); exit(2);
+    }
+    g.view = (end + 3u) & ~3u;
+    g.source = g.view + 36u;
+    if (g.source + 256u > 0x02040000u) {
+        fprintf(stderr, "insufficient free EWRAM for renderer test in %s\n", nm); exit(2);
+    }
     g.world = symbol(nm, "plat_overworld");
     g.invalidate = symbol(nm, "ow_invalidate");
     g.back = symbol(nm, "gba_back");
@@ -145,16 +154,16 @@ static void terrain(Game *g, unsigned pattern, int vx, int vy, int vw, int vh,
         c->busWrite32(c, g->map + 12 + (y * 16 + x) * 8, wall | (tex << 8) | (floor << 24));
         c->busWrite32(c, g->map + 16 + (y * 16 + x) * 8, 5u | (level << 8));
     }
-    for (i = 0; i < 36; i += 4) c->busWrite32(c, VIEW + i, 0);
-    c->busWrite32(c, VIEW, g->map);
-    c->busWrite32(c, VIEW + 4, (uint32_t)((scrollx + vw / 2) * 4) << 16);
-    c->busWrite32(c, VIEW + 8, (uint32_t)((scrolly + vh / 2) * 4) << 16);
-    c->busWrite16(c, VIEW + 12, (uint16_t)vx); c->busWrite16(c, VIEW + 14, (uint16_t)vy);
-    c->busWrite16(c, VIEW + 16, (uint16_t)vw); c->busWrite16(c, VIEW + 18, (uint16_t)vh);
+    for (i = 0; i < 36; i += 4) c->busWrite32(c, g->view + i, 0);
+    c->busWrite32(c, g->view, g->map);
+    c->busWrite32(c, g->view + 4, (uint32_t)((scrollx + vw / 2) * 4) << 16);
+    c->busWrite32(c, g->view + 8, (uint32_t)((scrolly + vh / 2) * 4) << 16);
+    c->busWrite16(c, g->view + 12, (uint16_t)vx); c->busWrite16(c, g->view + 14, (uint16_t)vy);
+    c->busWrite16(c, g->view + 16, (uint16_t)vw); c->busWrite16(c, g->view + 18, (uint16_t)vh);
     /* Day, night, and night plus view tint. Time varies animated water. */
-    c->busWrite32(c, VIEW + 28, light == 0 ? 15u : light == 1 ? 3u : (3u | (1u << 8) | (9u << 16)));
-    c->busWrite16(c, VIEW + 32, (uint16_t)(pattern * 19 + light * 7));
-    if (!call(g, g->invalidate, 1, 0, 0, 0, 0) || !call(g, g->world, 1, VIEW, 0, 0, 0)) return;
+    c->busWrite32(c, g->view + 28, light == 0 ? 15u : light == 1 ? 3u : (3u | (1u << 8) | (9u << 16)));
+    c->busWrite16(c, g->view + 32, (uint16_t)(pattern * 19 + light * 7));
+    if (!call(g, g->invalidate, 1, 0, 0, 0, 0) || !call(g, g->world, 1, g->view, 0, 0, 0)) return;
     g->terrain_cycles[pattern] += g->last_cycles;
     for (i = 0; i < W * H; ++i) pixels[i] = c->busRead8(c, PAGE + i);
 }
@@ -189,7 +198,7 @@ static void copy_oracle(Game *g)
     if (!g->repeat) { fprintf(stderr, "candidate has no repeated-ground copy function\n"); ++failures; return; }
     for (memory = 0; memory < 2; ++memory) for (rows = 1; rows <= 16; ++rows)
         for (tiles = 1; tiles <= 15; ++tiles) {
-            uint32_t src = memory ? 0x06013600u : SOURCE;
+            uint32_t src = memory ? 0x06013600u : g->source;
             unsigned x0 = tiles == 15 ? 0 : 4, y0 = 143, offset = (16 - rows) * 16;
             fill_page(g);
             for (y = 0; y < 16; ++y) for (x = 0; x < 16; x += 2)
