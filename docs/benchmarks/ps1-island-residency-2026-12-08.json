@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-08",
+  "repository": "masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark",
+  "baseline_commit": "55dd19c10c77f145cea1521472b87a4c358081fa",
+  "baseline_tree": "713fd691f01ae9a7c809b0e7c638122c1ca872b7",
+  "published_baseline_equivalent_commit": "17a010eb49ea3a5b2e1c7266b4ae6b2194b08846",
+  "initial_ci_commit": "b481127c1553e574197c1048ca2736d024d8d083",
+  "initial_ci_job": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/48116210493/job/147654194798",
+  "change": "Release only draw_land_body from HELD_CALLBACKS; keep it in reviewed LOCAL_CALLBACKS.",
+  "toolchain": {
+    "gcc": "Debian mipsel-linux-gnu 12.2.0-14",
+    "binutils": "2.40",
+    "cmake": "3.31.6",
+    "psn00bsdk": "5d9aa2d3dfc7d6e51c2eb942ab4cdbae5571a40a",
+    "initial_ci_gcc": "Ubuntu mipsel-linux-gnu 12.4.0"
+  },
+  "before": {
+    "resident_text": 822084,
+    "resident_rodata": 465816,
+    "data_sdata_ctors_dtors": 4672,
+    "ordinary_bss": 482044,
+    "borrowed_bss": 49680,
+    "overlay_slot": 135168,
+    "island_group": 62624,
+    "island_scratch": 20480,
+    "stack_headroom": 72096,
+    "elf_end": "0x801ee650"
+  },
+  "after": {
+    "resident_text": 818956,
+    "resident_rodata": 465816,
+    "data_sdata_ctors_dtors": 4672,
+    "ordinary_bss": 482044,
+    "borrowed_bss": 49680,
+    "overlay_slot": 135168,
+    "island_group": 65752,
+    "island_scratch": 20480,
+    "stack_headroom": 75232,
+    "elf_end": "0x801eda10"
+  },
+  "required_stack_headroom": 73728,
+  "headroom_gain": 3136,
+  "margin_over_gate": 1504,
+  "moved_functions": [
+    {
+      "name": "draw_land_body",
+      "bytes": 1264
+    },
+    {
+      "name": "draw_river_run",
+      "bytes": 1152
+    },
+    {
+      "name": "vm_flush",
+      "bytes": 220
+    },
+    {
+      "name": "vm_span",
+      "bytes": 256
+    },
+    {
+      "name": "CK",
+      "bytes": 236
+    }
+  ],
+  "checks": {
+    "full_game_disc_build": true,
+    "required_intro_present": true,
+    "integrated_talk_verified": true,
+    "r3000_isa_clean": true,
+    "stack_gate": true,
+    "tool_tests_passed": 37,
+    "tool_tests_skipped": 0,
+    "tintblend_symbol_present_before": false,
+    "tintblend_symbol_present_after": false,
+    "workflow_yaml_and_shell": true,
+    "existing_gates_and_timeouts_unchanged": true
+  },
+  "island_journey": {
+    "script": "core/tests/scripts/fp_island.txt",
+    "harness_commands": 167,
+    "logic_ticks": 523,
+    "screenshots": 12,
+    "parse_warnings": 0,
+    "emulator_result": "not run during the local link comparison",
+    "ci_result_location": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/21/checks",
+    "artifact": "ps1-island-journey"
+  },
+  "sha256": {
+    "before_elf": "9c88eaa8872da393fa39f52a2f51957cf36baa9bca1c7b6c3802955f9e469180",
+    "after_elf": "96fe64faff1dccafbce175ed7f33019d2e1612307c326b42616f2606a2c51996",
+    "planner": "e4167069c61e1e5280be13d6fc6f37ac2fba8500b82b6f086118a964b3c1baac",
+    "renderer_object_unchanged": "763003d13a16f5d7f769f675369e924043e5b78c4c96e57adf23d4872f68a91c",
+    "intro_mixed_payload": "60ead0013a76ec93c4224fd6640b824beefdcd3563ce3dab2afeb229015c6fcb"
+  },
+  "limits": [
+    "Local linker uses GCC 12.2; fresh CI with GCC 12.4 must pass the same memory gate.",
+    "No local PS1 emulator runtime or load-time result is claimed in this comparison; console results are recorded separately in source-specific CI.",
+    "ELF and object hashes include local build paths/debug data and are evidence hashes, not portable release checksums."
+  ]
+}

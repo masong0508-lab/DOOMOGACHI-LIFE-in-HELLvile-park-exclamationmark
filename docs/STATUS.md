@@ -24,13 +24,23 @@ to save** the day to the existing checkpoint. See the
 [household play guide](HOUSEHOLD_PLAY.md) for the rules and controls.
 
 Local shared-code validation passes **1,998 tests**, **256 scripted runs**
-and **24 controller journeys** at both native screen sizes. Generated assets
-are current. Focused 500-resident tests cover the new shared-home migration
-alongside existing resident selection and save behavior. The exact final GBA
+and **24 controller journeys** at both native screen sizes, including a repeat
+under ASan/UBSan. Generated assets are current. A further **52 focused
+500-resident checks** pass under ASan/UBSan at `-O1`, covering shared homes,
+resident selection and save migration. The exact final GBA
 cartridges pass boot, creator, home and save checks; Hoof passes its
 full **54-process** controller/save journey. Both unchanged cartridge memory
 gates pass. The benchmark report distinguishes the earlier full-suite run
 from the final affected checks and records both cartridge hashes.
+
+The initial PS1 disc linked but missed its 73,728-byte stack-reserve gate.
+Moving one synchronous island drawing callback and its private helpers into
+the existing island overlay recovers **3,136 resident bytes**. The local
+linked reserve rises from **72,096 to 75,232 bytes**, without enlarging the
+overlay slot, changing drawing code or removing content. All 37 PS1 build-tool
+tests and complete-disc checks pass locally. The console workflow adds the
+existing island movement/menu journey to exercise this placement in an
+emulator. [Memory comparison and validation scope](benchmarks/ps1-island-residency-2026-12-08.md)
 
 The GBA uniform tile path uses **8.25–11.03% fewer cycles** for the four
 eligible lighting combinations, with **1,008 identical complete replay

@@ -688,6 +688,20 @@ class PlannerHold(unittest.TestCase):
         self.assertEqual(len(self.strings(where, "freeplay")), 4)
         self.assertIn(("ui", ".text.ui_family_only"), fp)
 
+    def test_one_reviewed_callback_can_leave_a_held_group(self):
+        ovl_plan.HOLD = ("freeplay",)
+        ovl_plan.HELD_CALLBACKS["fp_family"] = ("wz_neighbour",)
+        where = self.plan()
+        # Releasing one reviewed callback must not release the group's other
+        # held callbacks, table strings, or shared helpers along with it.
+        self.assertIn(("fp_family", ".text.mem_flowers"), where["freeplay"])
+        self.assertNotIn(("fp_family", ".text.mem_flowers"), where["resident"])
+        self.assertIn(("fp_family", ".text.wz_neighbour"), where["resident"])
+        self.assertIn(("fp_family", ".text.not_listed"), where["resident"])
+        self.assertEqual(self.strings(where, "freeplay"), [])
+        self.assertEqual(len(self.strings(where, "resident")), 7)
+        self.assertIn(("ui", ".text.ui_family_only"), where["resident"])
+
     def test_a_hold_on_another_group_changes_nothing_here(self):
         ovl_plan.HOLD = ("island",)
         where = self.plan()

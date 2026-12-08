@@ -791,6 +791,12 @@ jobs:
           python3 ps1/harness/run.py --cue ps1/build/doomogachi.cue \
             --map ps1/build/doomogachi.map --script core/tests/scripts/creator_review.txt \
             --out ps1/build/creator-review --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Play the island terrain, town menus and return paths
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        run: |
+          python3 ps1/harness/run.py --cue ps1/build/doomogachi.cue \
+            --map ps1/build/doomogachi.map --script core/tests/scripts/fp_island.txt \
+            --out ps1/build/island-journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
       - name: Verify first-person draw distance and record uninterrupted pacing windows
         if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
         run: |
@@ -837,6 +843,14 @@ jobs:
         with:
           name: ps1-creator-review
           path: ps1/build/creator-review
+          if-no-files-found: ignore
+
+      - name: Upload island terrain and menu observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-island-journey
+          path: ps1/build/island-journey
           if-no-files-found: ignore
 
   # The trailer only re-renders when something it is built from changed (or on
