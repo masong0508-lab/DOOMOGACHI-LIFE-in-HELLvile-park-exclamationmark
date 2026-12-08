@@ -18,6 +18,19 @@ unexpected cache ABI. It does not modify game RAM. The original EXE is side-load
 with its canonical disc mounted, skipping only the unrelated intro FMV. The
 existing standalone Hoof disc/card journey is unchanged.
 
+CI first tries official Linux build 516, archive SHA256
+`9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14`.
+If the archive transport remains unavailable after its bounded retries, it
+builds PCSX-Redux and OpenBIOS at the same full source commit
+`ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e` using `tools/dev_setup.sh redux`.
+That existing recipe also builds SDL `release-3.4.20`. A downloaded or cached
+checksum mismatch fails the job; it does not select the source fallback.
+Both installation paths run all three runtime routes and upload exact emulator
+and BIOS hashes in `ps1-emulator-provenance`. Source builds can differ in host
+compiler and dependencies from the official AppImage, so their provenance is
+reported explicitly. A verified archive is saved immediately, before gameplay
+checks, so a later regression cannot prevent it from entering the Actions cache.
+
 ## Finite coverage
 
 The route enters Chapter 1, reaches the plaza objective to greet Mayor Giggs, and

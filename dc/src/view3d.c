@@ -44,8 +44,8 @@
  *              colour's ramp, which no multiply gives), and Gouraud does
  *              the last fraction of a level down to each corner (the ratio
  *              of the levels' fitted factors, pal.c). The fade is
- *              scaled to the view distance (dc_view3d_set_dist: the hook of
- *              part 3's governor and OPT_DRAW_DIST), so a shorter view
+ *              scaled to the selected/manual view distance
+ *              (dc_view3d_set_dist and OPT_DRAW_DIST), so a shorter view
  *              ends in the dark.
  *  sky         the map's sky as a backdrop behind everything (the far
  *              depth): the reference's mapping, the column's angle across,
@@ -92,10 +92,9 @@
 
 typedef struct Col { float r, g, b; } Col;
 
-static int s_view_dist = DC_V3D_DIST_MAX;    /* the draw distance of the view being built (the fog's scale): the governor's */
+static int s_view_dist = DC_V3D_DIST_MAX;    /* selected/manual draw distance (also the fog scale) */
 static int s_dist_set = DC_V3D_DIST_MAX;     /* a manual cap (dc_view3d_set_dist) */
-static int s_cast_dist = DC_V3D_DIST_MAX;    /* how far this view's rays go: the tick's budget cuts it (view_budget) */
-static float s_cost_k;                       /* us per cell of the last views (a decaying peak) */
+static int s_cast_dist = DC_V3D_DIST_MAX;    /* selected/manual distance, capped by the level */
 
 void dc_view3d_set_dist(int cells)
 {
@@ -103,19 +102,15 @@ void dc_view3d_set_dist(int cells)
 }
 int dc_view3d_dist(void) { return s_view_dist; }
 
-/* ---- the governor (DC6C) ------------------------------------------------------------------
- * Options > Performance > Combat detail (OPT_3D_FAST) and Draw distance (OPT_DRAW_DIST), as the
- * PS1 reads them (ps1/src/view3d.c): the view's distance in cells is capped by the two rows and
- * moved by the last drawn tick's work (main.c feeds it) so a tick that crowds 33.3 ms loses
- * distance (the fade is scaled to it: the cut ends in the dark) and a tick with room gets it
- * back. Smooth keeps the tight cap and the sparse ray fan; Balanced and Max detail see the full
- * 32 cells and give them up later (Max detail last). The first view after a scene change starts
- * short (the level's load is in that tick) and grows. Drawing only: the game never sees it. */
-typedef struct GovMode { uint16_t cap; uint16_t hi_ms, lo_ms; uint8_t ray_cols, tex; } GovMode;
+/* ---- selected rendering preferences ------------------------------------------------------
+ * Combat detail and Draw distance choose the cap and ray spacing. Timing must
+ * not change either the visible population or the world around it. Optional
+ * lighting copies keep their bounded warmup and complete-image fallback. */
+typedef struct GovMode { uint16_t cap; uint8_t ray_cols, tex; } GovMode;
 static const GovMode gov_modes[3] = {
-    /* OPT3D_BALANCED */ { DC_V3D_DIST_MAX,    29, 24, V3D_RAY_PX, 4 },
-    /* OPT3D_SMOOTH   */ { DC_V3D_DIST_SMOOTH, 25, 20, 4, 3 },
-    /* OPT3D_MAX      */ { DC_V3D_DIST_MAX,    31, 27, 2, 6 }
+    /* OPT3D_BALANCED */ { DC_V3D_DIST_MAX,    V3D_RAY_PX, 4 },
+    /* OPT3D_SMOOTH   */ { DC_V3D_DIST_SMOOTH, 4, 3 },
+    /* OPT3D_MAX      */ { DC_V3D_DIST_MAX,    2, 6 }
 };
 static const GovMode *gov_mode(int mode) { return &gov_modes[mode >= 0 && mode < 3 ? mode : 0]; }
 
@@ -128,60 +123,35 @@ int dc_gov_cap(int mode, int near_opt)
 int dc_gov_rays(int mode) { return gov_mode(mode)->ray_cols; }
 int dc_gov_tex(int mode) { return gov_mode(mode)->tex; }
 
-/* one step: over the mode's limit the view loses 3 cells, under its comfort level it gains 2,
- * and in between it stays (so it does not breathe) */
+/* Retained for callers/tests of the old governor API: apply only the selected
+ * cap. Work observations never shrink or grow a requested distance. */
 int dc_gov_step(int dist, int cap, int mode, uint32_t work_us)
 {
-    const GovMode *g = gov_mode(mode);
-    if (work_us > (uint32_t)g->hi_ms * 1000u) dist -= 3;
-    else if (work_us < (uint32_t)g->lo_ms * 1000u) dist += 2;
-    return DOOMO_CLAMP(dist, DC_V3D_DIST_MIN, DOOMO_MAX(cap, DC_V3D_DIST_MIN));
+    (void)mode;
+    (void)work_us;
+    return DOOMO_CLAMP(dist, DC_V3D_DIST_MIN, DOOMO_CLAMP(cap, DC_V3D_DIST_MIN, DC_V3D_DIST_MAX));
 }
 
-static int      s_gov_dist = DC_V3D_DIST_MAX;
-static uint32_t s_gov_work;                  /* the last drawn tick's work, us */
-static int      s_gov_fed;                   /* dc_view3d_work has been called since the reset */
+static int      s_gov_fed;                   /* a console work feed is present */
 static uint32_t s_gov_frame;                 /* the drawn frame of the last view */
 static int      s_gov_seen;
-static int      s_tex_budget = 4;            /* new textures a view may make (below) */
+static int      s_tex_budget = 4;            /* optional world texture warmup */
 static int      s_tex_force = -1;            /* tests: a fixed budget */
 
-/* DC6D: what a tick spends AFTER the view (the HUD and the weapon the core draws over it, the sound, the
- * PVR hand-off). The budget used a fixed 7 ms; on Flycast it is 4-6 ms on most ticks but 10-16.6 ms on
- * the tick a weapon picture is composed (weld_view_image), a first sighting uploads textures, or the HUD
- * changes, and nothing tells the view beforehand. With a work feed (the console, the harness) the view
- * leaves the worst seen; without one (the host tests) it keeps the old 7 ms. */
-#define V3D_AFTER_US      7000
-#define V3D_AFTER_FED_US  15000
+void dc_view3d_work(uint32_t us) { (void)us; s_gov_fed = 1; }
+void dc_view3d_gov_reset(void) { s_gov_fed = s_gov_seen = 0; }
 
-void dc_view3d_work(uint32_t us) { s_gov_work = us; s_gov_fed = 1; }
-void dc_view3d_gov_reset(void)
-{
-    s_gov_fed = s_gov_seen = 0;
-    s_gov_dist = DC_V3D_DIST_MAX;
-}
-
-/* the distance of the view about to be built */
 static void gov_begin(uint32_t frame)
 {
     int mode = opt_get(OPT_3D_FAST), cap = dc_gov_cap(mode, opt_get(OPT_DRAW_DIST) == 0);
-    if (s_gov_fed) {
-        if (!s_gov_seen || frame - s_gov_frame > 2) {            /* an entry: start short */
-            s_gov_dist = DOOMO_MIN(DC_V3D_DIST_ENTRY, cap);
-        } else {
-            s_gov_dist = dc_gov_step(s_gov_dist, cap, mode, s_gov_work);
-        }
-    } else {
-        s_gov_dist = DC_V3D_DIST_MAX;                            /* no work feed (host): the caps only */
-    }
-    /* textures: the table's budget; the entry view makes at most 4 (the level's load is in that tick) */
     s_tex_budget = dc_gov_tex(mode);
-    if (s_gov_fed && s_gov_dist <= DC_V3D_DIST_ENTRY && s_tex_budget > 4) s_tex_budget = 4;
+    /* The first view may defer optional copies; every visible sprite and all
+     * geometry are still submitted on that same view. */
+    if (s_gov_fed && (!s_gov_seen || frame - s_gov_frame > 2) && s_tex_budget > 4) s_tex_budget = 4;
     if (s_tex_force >= 0) s_tex_budget = s_tex_force;
     s_gov_seen = 1;
     s_gov_frame = frame;
-    s_view_dist = DOOMO_MIN(DOOMO_MIN(s_gov_dist, cap), s_dist_set);
-    if (s_view_dist < DC_V3D_DIST_MIN) s_view_dist = DC_V3D_DIST_MIN;
+    s_view_dist = dc_gov_step(s_dist_set, cap, mode, 0);
 }
 
 /* ---- the frame's state ------------------------------------------------------------- */
@@ -292,8 +262,8 @@ typedef struct Face {
  * on Flycast). Past the budget a face uses the plain texture darkened by the
  * fit, or the texture's flat colour, for a frame or two; the rest come in the
  * next frames (the cache keeps them) */
-#define V3D_SPR_BUDGET 3        /* ... and the sprites' own: a first sighting of an enemy is a 1 ms upload, 9 in a tick was 38 ms */
-static int s_new_tex, s_new_spr;             /* new textures / sprites this view made (the budget: s_tex_budget, the governor's table) */
+#define V3D_SPR_BUDGET 3        /* optional sprite remaps; required source uploads never wait */
+static int s_new_tex, s_new_spr;             /* new world textures / sprite uploads and remaps */
 #ifdef DC2D_HOST
 void dc2d_view3d_remap_budget(int n) { s_tex_force = n; }
 #endif
@@ -506,47 +476,6 @@ static void emit_cell(int cx, int cy)
     if (s_ex < X1) edge(cx + 1, cy, cx + 1, cy, cx + 1, cy + 1, fz, cz, sky, light);
     if (s_ey < Y1) edge(cx, cy + 1, cx + 1, cy + 1, cx, cy + 1, fz, cz, sky, light - 1);
     if (s_ex > X0) edge(cx - 1, cy, cx, cy + 1, cx, cy, fz, cz, sky, light);
-}
-
-/* the last built view, for the tick that has no time to build one (view_unaffordable) */
-static uint32_t       s_built_frame = 0xFFFFFFFFu;
-static int            s_built_slot, s_built_seg, s_built_vp[4];
-static const DoomoMapDef *s_built_def;                /* (doomo_map is one struct: the level is its def) */
-
-/* ---- the tick's budget --------------------------------------------------------------------
- * A tick has 33.3 ms; the core's own work before the view varies (a path search takes 16 ms on a
- * tick of a bot's plan), and the HUD, the PVR hand-off and the sound after it take about 5. The
- * view costs about K * dist (K from the last views, a decaying peak), so what is left of the
- * tick sets how far the rays go; the fog stays at the draw distance, the cut is only where the
- * light is out. The distance never goes under DC_V3D_DIST_MIN, and never over the draw distance. */
-#define V3D_TICK_US   33333
-/* A unit exponent in the view-cost model means distance is directly
- * proportional to available microseconds. A powf(x, 1.0f) call would
- * do unnecessary libm work on SH4 during every 3D view. */
-#define V3D_COST_K0   350.0f   /* us per cell before any view has been timed (Flycast: 290-330) */
-#define V3D_COST_SAFE 1.3f     /* the estimate is a peak of the last views, a busier one costs more */
-static int view_left(void)
-{
-    return V3D_TICK_US - (s_gov_fed ? V3D_AFTER_FED_US : V3D_AFTER_US) - (int)dc3d_be_tick_us();
-}
-
-/* DC6D: with a work feed (the console, the harness) a tick that has no room for even the shortest view
- * (the core's own plan or load took the time, or the sound and the HUD after it will) does not build one:
- * the last tick's picture is shown again if there is one for this map and viewport (the weapon, the HUD and
- * the rest are the core's 2D calls and stay live), else the backdrop alone; the next tick builds as usual. */
-static int view_unaffordable(void)
-{
-    float k = s_cost_k > 0.0f ? s_cost_k : V3D_COST_K0;
-    return s_gov_fed && (float)view_left() < k * V3D_COST_SAFE * (float)DC_V3D_DIST_MIN;
-}
-
-static int view_budget(void)
-{
-    int left = view_left();
-    float d;
-    if (s_cost_k <= 0.0f) return s_view_dist;
-    d = left > 0 ? (float)left / (s_cost_k * V3D_COST_SAFE) : 0.0f;
-    return d >= (float)s_view_dist ? s_view_dist : d < (float)DC_V3D_DIST_MIN ? DC_V3D_DIST_MIN : (int)d;
 }
 
 /* ---- visibility ---------------------------------------------------------------------- */
@@ -811,11 +740,10 @@ static void billboard(const DoomoView3D *view, int idx, float depth)
     int slot, lv, cx = (int)floorf(x / CELL), cy = (int)floorf(y / CELL);
     if (sx1 <= cam.vx0 || sx0 >= cam.vx1 || sy1 <= cam.vy0 || sy0 >= cam.vy1) { dc3d_stats.culled++; return; }
     if (sw < 1 || sh < 1 || sw > 4 * DC2D_LW || sh > 4 * DC2D_LH) return;
-    /* a sprite the cache does not have yet is made inside the budget, else it waits a tick (nobody sees
-     * an enemy come in a 30th of a second late; nine uploads in one tick were a 38 ms tick) */
+    /* A visible source is required now, including a newly composed facing.
+     * Only an optional lighting copy may use the complete source fallback. */
     slot = dc2d_tex_image_new(img, 0);
     if (slot < 0) {
-        if (s_new_spr >= V3D_SPR_BUDGET) { dc3d_stats.deferred++; return; }
         s_new_spr++;
         slot = dc2d_tex_image_new(img, 1);
         if (slot < 0) return;
@@ -892,7 +820,7 @@ void dc2d_view3d_draw(const DoomoView3D *v)
 void plat_view3d(const DoomoView3D *v)
 #endif
 {
-    int vx, vy, vw, vh, fov, plane_fx, focal, horizon, i, poly0, bare = 0;
+    int vx, vy, vw, vh, fov, plane_fx, focal, horizon, i, poly0;
     float plane;
     uint32_t t0;
     if (!v) return;
@@ -913,15 +841,6 @@ void plat_view3d(const DoomoView3D *v)
     s_new_tex = 0;
     s_new_spr = 0;
     gov_begin(dc3d_frame_no());
-    if (view_unaffordable()) {                       /* DC6D: no room for a view this tick */
-        if (s_built_frame + 1u == dc3d_frame_no() && s_built_def == v->map->def && s_built_vp[0] == vx &&
-            s_built_vp[1] == vy && s_built_vp[2] == vw && s_built_vp[3] == vh &&
-            dc3d_seg_repeat(s_built_slot, s_built_seg)) {
-            dc3d_stats.held_n++;
-            return;
-        }
-        bare = 1;
-    }
     M = v->map;
     s_time = v->time;
     if (++s_stamp == 0) {
@@ -978,18 +897,12 @@ void plat_view3d(const DoomoView3D *v)
     if (!dc3d_seg_begin(vx, vy, vw, vh)) return;
     poly0 = dc3d_batch(dc3d_cur_slot())->np;
     s_any_sky = 0;
-    s_cast_dist = bare ? 0 : view_budget();
-    /* Match the GBA/PS1 per-map view budget; zero keeps the platform default. */
-    if (!bare && v->view_dist >= DC_V3D_DIST_MIN && v->view_dist < s_cast_dist)
+    s_cast_dist = s_view_dist;
+    /* A level may explicitly choose a shorter view; workload may not. */
+    if (v->view_dist >= DC_V3D_DIST_MIN && v->view_dist < s_cast_dist)
         s_cast_dist = v->view_dist;
-    if (bare) {
-        dc3d_stats.bare_n++;
-        s_nvis = 0;                                  /* the backdrop alone: no walls, no sprites */
-    } else {
-        if (s_cast_dist < s_view_dist) dc3d_stats.cut_n++;
-        if (!dc3d_stats.cast_min || s_cast_dist < dc3d_stats.cast_min) dc3d_stats.cast_min = (uint16_t)s_cast_dist;
-        visibility(plane, vw);
-    }
+    if (!dc3d_stats.cast_min || s_cast_dist < dc3d_stats.cast_min) dc3d_stats.cast_min = (uint16_t)s_cast_dist;
+    visibility(plane, vw);
     /* the backdrop goes FIRST: on the console the list is drawn in order and
      * the backdrop's far z does not keep it behind the walls (Flycast, the
      * translucent list), so a backdrop emitted last painted over everything */
@@ -1008,23 +921,11 @@ void plat_view3d(const DoomoView3D *v)
     dc3d_sort_from(poly0);               /* the opaque world: one header per texture */
     /* billboards over it, far to near (DC6 part 2: the player's model,
      * the weapon and the effects join here) */
-    if (!bare && v->sprites && v->sprite_count > 0) billboards(v);
+    if (v->sprites && v->sprite_count > 0) billboards(v);
     dc3d_seg_end();
-    s_built_frame = 0xFFFFFFFFu;
-    if (!bare) {                                     /* a picture the next tick may show again */
-        s_built_frame = dc3d_frame_no();
-        s_built_slot = dc3d_cur_slot();
-        s_built_seg = dc3d_batch(s_built_slot)->nseg - 1;
-        s_built_def = v->map->def;
-        s_built_vp[0] = vx; s_built_vp[1] = vy; s_built_vp[2] = vw; s_built_vp[3] = vh;
-    }
-    if (!bare) {
+    {
         uint32_t us = dc3d_be_us() - t0;
         dc3d_stats.us_last = us;
-        if (us > 0) {                                    /* the cost model: us = K * dist, K a decaying peak */
-            float k = (float)us / (float)s_cast_dist;
-            s_cost_k = k > s_cost_k * 0.97f ? k : s_cost_k * 0.97f;
-        }
         dc3d_stats.cast_dist = (uint16_t)s_cast_dist;
         dc3d_stats.us_sum += us;
         dc3d_stats.us_n++;

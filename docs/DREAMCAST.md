@@ -2138,6 +2138,68 @@ scripts on the merge base's CDI):
 
 ## 9. The first-person view (DC6, parts 1 and 2: the world, then the sprites)
 
+### Current visibility contract (December 2026)
+
+First-person visibility is set by the player and level, independent of frame
+workload. Balanced and Max detail retain a 32-cell cap, Smooth retains 20,
+and Draw distance Near retains 12. A manual cap and a valid per-level cap
+can shorten the view. The selected distance still scales the existing fog;
+the level cap, geometry, ray spacing, projection, depth order and art are
+unchanged. A first view uses those same settings immediately.
+
+Every call builds the current view. Consecutive late ticks no longer reuse
+an old camera view or replace the world with a bare backdrop. Every
+on-screen billboard uploads its source on a cache miss, including a new
+facing UID. The optional lighting-copy allowance can still fall back to
+the complete source with its fitted light multiplier. World texture warmup,
+texture allocation limits and polygon/TA limits remain in place; resource
+failures still count as failures rather than being hidden by extra capacity.
+
+The historical DC6B/C/D timing notes below describe the superseded workload
+governor. Its `deferred`, `cut_n`, `held_n` and `bare_n` counters stay in the
+public statistics/mailbox layout for compatibility, but the removed
+workload branches no longer increment them.
+
+Run the focused regression with host GCC only:
+
+```sh
+make -C dc/tests/gfx2d v3d-test DC6_ONLY=continuity
+```
+
+The fixture exercises 384 actual renderer views across all three detail
+modes, Near/Normal, manual and level caps, first views, scene re-entry and
+hot/cool/late tick sequences. A fullbright billboard at the selected distance
+boundary must remain submitted. It also compares complete rendered pictures
+after map, heading and viewport changes on consecutive late ticks, and checks
+all six cold billboard sources and changed facing UIDs in one frame. Those
+checks verify submitted texture identities and every uploaded source texel,
+including transparency, flips and the lighting fallback. The full `v3d-test`
+retains the raycaster parity, viewport, depth/HUD and batch-capacity checks.
+
+Finite Flycast measurements of this repair used the pinned core and SH4
+toolchain, normal timing (`sync off`) and fresh run directories. The first
+route covers Normal/Near views, idle, both turn directions, walking and the
+arena. The second covers all seven Breach maps in Balanced and Max detail,
+with 240-tick Cloud Nine and Graveyard demo segments:
+
+| Route | Build | Logic ticks | Mean work | Worst work | Work above 33.3 ms | Workload distance cuts |
+|---|---|---:|---:|---:|---:|---:|
+| Normal/Near movement | Before | 782 | 5.990 ms | 23.124 ms | 0 | 0 |
+| Normal/Near movement | Complete views | 782 | 6.022 ms | 25.539 ms | 0 | 0 |
+| Seven levels and two demos | Before | 2,274 | 13.290 ms | 29.619 ms | 0 | 147 |
+| Seven levels and two demos | Complete views | 2,270 | 13.559 ms | 30.153 ms | 0 | 0 |
+
+All four runs had zero 2D or polygon drops. The repaired broad route kept
+the selected 32-cell ray distance throughout; the previous build reached
+14. Both builds had occasional three-vblank presentation gaps (50.1 ms)
+and the broad route reported 11/12 audio underruns before/after. These are
+finite emulator measurements, not a hardware or perfectly even cadence
+claim; the unsynchronized broad runs also differ by four logic ticks.
+The linked repair uses 10.62 MiB of main RAM, leaving 5.31 MiB above `_end`
+for heap and stacks, with no increase to texture or polygon limits.
+
+### Renderer and historical measurements
+
 ```sh
 make dc-host-test        # includes dcv3d_test
 make -C dc v3d-test      # the same test alone (the dc Makefile needs KOS installed)

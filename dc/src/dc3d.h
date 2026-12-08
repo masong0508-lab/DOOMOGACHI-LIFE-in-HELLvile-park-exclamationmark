@@ -118,10 +118,10 @@ typedef struct Dc3dStats {
     uint32_t culled;                       /* polygons wholly off the viewport, total */
     uint32_t segs;                         /* segments built, total */
     uint32_t us_last, us_max, us_sum, us_n;/* build time of the views (console timer) */
-    uint32_t deferred;                     /* DC6B: sprites that waited a tick for their texture (the budget) */
-    uint32_t cut_n;                        /* DC6B: first-person views the tick's budget cut short */
+    uint32_t deferred;                     /* legacy sprite deferrals; retained for mailbox compatibility, now zero */
+    uint32_t cut_n;                        /* legacy workload distance cuts; retained for mailbox compatibility, now zero */
     uint16_t cast_dist, cast_min;          /* ... the last view's ray distance in cells, the shortest of all */
-    uint32_t held_n, bare_n;               /* DC6D: views shown again from the last tick / drawn as the backdrop alone (no time left) */
+    uint32_t held_n, bare_n;               /* legacy workload repeats / bare views; retained for mailbox compatibility, now zero */
 } Dc3dStats;
 extern Dc3dStats dc3d_stats;
 
@@ -187,20 +187,20 @@ float dc3d_project(const Dc3dCam *c, float x, float y, float z, float *sx, float
 void dc3d_tint_fit(int tint, float a[3], float b[3]);
 
 /* ---- the views ------------------------------------------------------------------------- */
-/* DC6: the first-person view's distance in cells (view3d.c). The adaptive
- * governor and OPT_DRAW_DIST of DC6 part 3 move it; the distance fade is
- * scaled to it, so the cut hides in the dark. */
+/* DC6: the first-person view's selected distance in cells (view3d.c).
+ * Options/manual caps set the fog scale; a level may cap the rays further.
+ * Frame workload never changes either distance or omits a current view. */
 #define DC_V3D_DIST_MAX 32
 #define DC_V3D_DIST_MIN 10
 #define DC_V3D_DIST_NEAR 12        /* Options > Draw distance: Near (the PS1's cap) */
 #define DC_V3D_DIST_SMOOTH 20      /* Options > Combat detail: Smooth */
-#define DC_V3D_DIST_ENTRY 14       /* the first view of a scene: the level's load is in that tick */
-void dc_view3d_set_dist(int cells);   /* a manual cap (tests); the governor works under it */
+void dc_view3d_set_dist(int cells);   /* a manual cap (tests), combined with the selected options */
 int  dc_view3d_dist(void);            /* the distance the last view used */
-/* DC6C, the governor: dc_view3d_work(us) is the last drawn tick's work (main.c; tests); the
- * next view's distance follows it. dc_gov_step is the rule: one step of it, pure. */
+/* Legacy governor entry points: the feed only enables conservative optional
+ * texture warmup at scene entry. dc_gov_step applies the selected distance cap
+ * independently of mode/work observations; mode caps come from dc_gov_cap. */
 void dc_view3d_work(uint32_t us);
-void dc_view3d_gov_reset(void);        /* forget the work and the distance: the next view is an entry */
+void dc_view3d_gov_reset(void);        /* reset optional texture warmup state */
 int  dc_gov_step(int dist, int cap, int mode, uint32_t work_us);
 int  dc_gov_cap(int mode, int near_opt);   /* the cap of a Combat detail mode and the Draw distance row */
 int  dc_gov_tex(int mode);                 /* new textures a view may make: Smooth 3, Balanced 4, Max 6 */
