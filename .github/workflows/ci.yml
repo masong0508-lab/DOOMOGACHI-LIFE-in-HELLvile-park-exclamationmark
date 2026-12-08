@@ -84,6 +84,9 @@ jobs:
       - name: Unit tests + headless playthrough (240x160 and 320x240)
         run: make -C core test -j"$(nproc)"
 
+      - name: Body continuity with the actual GBA slice policy branch
+        run: python3 core/tools/tests/body_continuity.py --native-build core/build --out core/build/body-continuity
+
       - name: Unit tests + playthrough under ASan/UBSan (SAN=1)
         run: |
           # ASan needs <= 28 bits of mmap ASLR entropy (newer runner kernels default to more).
@@ -167,6 +170,12 @@ jobs:
       - name: Build the game ROM
         id: gba_game
         run: make -C gba -j"$(nproc)"
+
+      - name: Verify complete GBA sprites and exact ARM pixels
+        run: |
+          set -o pipefail
+          make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses test-ow-sprite-pixels \
+            2>&1 | tee gba/build/sprite_pixels.log
 
       - name: Build the engine-test ROM
         run: make -C gba engine-test -j"$(nproc)"
@@ -491,8 +500,22 @@ jobs:
       - name: PS1 build tool tests (elf2exe gate, RAM ledger, string sections, overlay planner)
         run: python3 ps1/tools/test_tools.py
 
+      - name: PS1 body observer fault injection and route checks
+        run: |
+          python3 ps1/harness/test_body_continuity.py --self-test
+          python3 ps1/harness/test_view_distance.py --self-test
+
       - name: PS1 host test (the image cache's bordered tile rows, ps1/src/tilerow.h)
         run: cc -O2 -Wall -I ps1/src ps1/harness/tilerow_test.c -o /tmp/tilerow_test && /tmp/tilerow_test
+
+      - name: PS1 workload must retain residents inside the selected draw distance
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast \
+            -ffunction-sections -fdata-sections -Icore/include -Ips1/src \
+            -idirafter "$PSN00BSDK_LIBS/../../include/libpsn00b" \
+            ps1/harness/view_distance_test.c -Wl,--gc-sections -o /tmp/ps1-view-distance-test
+          /tmp/ps1-view-distance-test
 
       - name: PS1 host test for memory-card erase acknowledgements
         run: |
@@ -581,7 +604,7 @@ jobs:
             printf 'repository=%s\nbranch=%s\ncommit=%s\nrun_id=%s\n' \
               "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" \
               > "$d/BUILD_SOURCE.txt"
-            (cd "$d" && sha256sum -- doomogachi.exe doomogachi.bin doomogachi.cue > SHA256SUMS.txt)
+            (cd "$d" && sha256sum -- doomogachi.exe doomogachi.bin doomogachi.cue doomogachi.map > SHA256SUMS.txt)
           done
 
       - name: Upload the game disc
@@ -592,6 +615,7 @@ jobs:
             ps1/build/doomogachi.exe
             ps1/build/doomogachi.bin
             ps1/build/doomogachi.cue
+            ps1/build/doomogachi.map
             ps1/build/BUILD_SOURCE.txt
             ps1/build/SHA256SUMS.txt
           if-no-files-found: error
@@ -604,59 +628,178 @@ jobs:
             ps1/build-enginetest/doomogachi.exe
             ps1/build-enginetest/doomogachi.bin
             ps1/build-enginetest/doomogachi.cue
+            ps1/build-enginetest/doomogachi.map
             ps1/build-enginetest/BUILD_SOURCE.txt
             ps1/build-enginetest/SHA256SUMS.txt
           if-no-files-found: error
 
   # --------------------------------------------------------------------------
   hoof-ps1-journey:
-    name: Hoof PS1 disc controller and card journey
+    name: PS1 body continuity and Hoof controller/card journey
     runs-on: ubuntu-24.04
     needs: ps1
-    timeout-minutes: 20
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: hoof-field-study-ps1
           path: sequel/ports/ps1/build
+      - uses: actions/download-artifact@v4
+        with:
+          name: doomogachi-ps1
+          path: ps1/build
       - name: Install emulator display dependencies
         run: |
           sudo apt-get -o Acquire::Retries=5 update -q
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
             xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64
-      - name: Check pinned archive retries and checksum rejection
-        run: python3 ps1/tools/test_fetch_verified.py
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/ps1emu
+      - name: Check pinned archive and source-cache integrity
+        run: |
+          python3 ps1/tools/test_fetch_verified.py
+          python3 ps1/tools/test_redux_cache.py
       - name: Restore the pinned PCSX-Redux archive
-        uses: actions/cache@v4
+        id: ps1_emulator_cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
           key: pcsx-redux-linux-x86_64-9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14
-      - name: Extract the pinned PCSX-Redux and OpenBIOS build
+      - name: Restore the exact pinned source emulator
+        id: ps1_source_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/ps1emu
+          key: pcsx-redux-source-ubuntu24.04-${{ runner.arch }}-ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e-${{ hashFiles('tools/dev_setup.sh', 'ps1/tools/redux_cache.py') }}
+      - name: Prepare the pinned PCSX-Redux and OpenBIOS build
+        id: ps1_emulator
         working-directory: ${{ runner.temp }}
         run: |
           # Official Linux build 516 matches the source pin in tools/dev_setup.sh.
+          archive_status=0
           sh "$GITHUB_WORKSPACE/ps1/tools/fetch_verified.sh" \
             https://distrib.app/storage/assets/256/558/d13/12a9a9eb558aa9c290143a8c01c1041f50b588dcf311d5557c03c7c/PCSX-Redux-ee9be68d-linux-x86_64.zip \
             9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14 \
-            "$RUNNER_TEMP/ps1-emulator-cache/redux.zip"
-          unzip -q "$RUNNER_TEMP/ps1-emulator-cache/redux.zip"
-          chmod +x PCSX-Redux-HEAD-x86_64.AppImage
-          ./PCSX-Redux-HEAD-x86_64.AppImage --appimage-extract >/dev/null
-          echo '{}' > squashfs-root/usr/bin/pcsx.json
+            "$RUNNER_TEMP/ps1-emulator-cache/redux.zip" || archive_status=$?
+          pinned_commit=ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e
+          if [ "$archive_status" -eq 0 ]; then
+            unzip -q "$RUNNER_TEMP/ps1-emulator-cache/redux.zip"
+            chmod +x PCSX-Redux-HEAD-x86_64.AppImage
+            ./PCSX-Redux-HEAD-x86_64.AppImage --appimage-extract >/dev/null
+            echo '{}' > squashfs-root/usr/bin/pcsx.json
+            emulator="$RUNNER_TEMP/squashfs-root/usr/bin/pcsx-redux"
+            bios="$RUNNER_TEMP/squashfs-root/usr/share/pcsx-redux/resources/openbios.bin"
+            python3 -c 'import json, sys; assert json.load(open(sys.argv[1]))["changeset"] == sys.argv[2]' \
+              "$RUNNER_TEMP/squashfs-root/usr/share/pcsx-redux/resources/version.json" "$pinned_commit"
+            echo 'archive=true' >> "$GITHUB_OUTPUT"
+            echo 'mode=verified official Linux build 516' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            sha256sum "$RUNNER_TEMP/ps1-emulator-cache/redux.zip" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          elif [ "$archive_status" -eq 75 ]; then
+            # The CDN can retire an immutable URL. Build the identical source
+            # pin, using the repository's existing setup recipe. A checksum
+            # mismatch is NOT a transport failure and never enters this path.
+            sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+              build-essential clang make git curl ca-certificates pkg-config cmake ninja-build \
+              gcc-mipsel-linux-gnu g++-mipsel-linux-gnu binutils-mipsel-linux-gnu \
+              libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libswscale-dev \
+              libcapstone-dev libfreetype-dev libcurl4-openssl-dev libuv1-dev zlib1g-dev \
+              libegl-dev libgl-dev libgles-dev libx11-dev libxext-dev libxrandr-dev \
+              libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+              libxkbcommon-dev libasound2-dev libudev-dev libdbus-1-dev
+            if [ "${{ steps.ps1_source_cache.outputs.cache-hit }}" = true ]; then
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" verify /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=verified cached source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            else
+              JOBS=2 sh "$GITHUB_WORKSPACE/tools/dev_setup.sh" redux
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" seal /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            fi
+            test "$(cat /opt/ps1emu/redux.commit)" = "$pinned_commit"
+            test "$(git -C /opt/ps1emu/src rev-parse HEAD)" = "$pinned_commit"
+            emulator=/opt/ps1emu/pcsx-redux
+            bios=/opt/ps1emu/openbios.bin
+            export LD_LIBRARY_PATH="/opt/ps1emu/runtime-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+            ldd "$emulator" > "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+            if grep -q 'not found' "$RUNNER_TEMP/ps1-emulator-libraries.txt"; then
+              cat "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+              exit 1
+            fi
+            echo 'source=true' >> "$GITHUB_OUTPUT"
+            sha256sum /opt/ps1emu/source-cache.json >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            git -C /opt/ps1emu/src submodule status --recursive >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          else
+            exit "$archive_status"
+          fi
+          test -x "$emulator" && test -s "$bios"
+          echo "commit=$pinned_commit" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          sha256sum "$emulator" "$bios" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          cat "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          echo "PS1_EMULATOR=$emulator" >> "$GITHUB_ENV"
+          echo "PS1_BIOS=$bios" >> "$GITHUB_ENV"
+      - name: Save the verified emulator before gameplay checks
+        if: ${{ steps.ps1_emulator.outputs.archive == 'true' && steps.ps1_emulator_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
+          key: ${{ steps.ps1_emulator_cache.outputs.cache-primary-key }}
+      - name: Save the verified source emulator before gameplay checks
+        if: ${{ steps.ps1_emulator.outputs.source == 'true' && steps.ps1_source_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ps1emu
+          key: ${{ steps.ps1_source_cache.outputs.cache-primary-key }}
+      - name: Verify original Chapter 1 bodies through RAM, VRAM and textured primitives
+        run: |
+          cd ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
+          python3 ps1/harness/test_body_continuity.py --build ps1/build \
+            --out ps1/build/body-continuity --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
       - name: Boot the disc and verify controller input and both card banks
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
         run: |
           cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
-          emu="$RUNNER_TEMP/squashfs-root/usr"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
-            --out sequel/ports/ps1/build/journey --emu "$emu/bin/pcsx-redux" \
-            --bios "$emu/share/pcsx-redux/resources/openbios.bin"
+            --out sequel/ports/ps1/build/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Verify first-person draw distance and record uninterrupted pacing windows
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        run: |
+          python3 ps1/harness/test_view_distance.py --build ps1/build \
+            --out ps1/build/view-distance --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Upload exact emulator provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-emulator-provenance
+          path: |
+            ${{ runner.temp }}/ps1-emulator-provenance.txt
+            ${{ runner.temp }}/ps1-emulator-libraries.txt
+            /opt/ps1emu/source-cache.json
+            /tmp/dev_setup/redux.log
+          if-no-files-found: ignore
       - name: Upload controller scripts, card images and displayed frames
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hoof-ps1-journey
           path: sequel/ports/ps1/build/journey
+          if-no-files-found: ignore
+
+      - name: Upload original PS1 body observations and displayed frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-body-continuity
+          path: ps1/build/body-continuity
+          if-no-files-found: ignore
+
+      - name: Upload first-person range observations and pacing evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-view-distance
+          path: ps1/build/view-distance
           if-no-files-found: ignore
 
   # The trailer only re-renders when something it is built from changed (or on

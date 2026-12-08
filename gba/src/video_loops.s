@@ -66,10 +66,26 @@ plat_rect_nz:
     addgt   r12, r1, r3                 @ y + h
     cmpgt   r12, r5
     cmpgt   r7, r1                      @ && y + h > y0 && y1 > y
+    ble     .Lrect_panel_clear
+    @ The objective's animated star is redrawn wholly inside a hole.
+    @ panel.c proves this entire box cannot spoil any shown panel, and
+    @ disables it during capture/put/suspension. Avoid the C tracking
+    @ path only when the complete requested rectangle lies inside it.
+    ldr     r12, =pn_hole
+    ldmia   r12, {r4-r7}
+    cmp     r0, r4
+    cmpge   r1, r5
+    addge   r12, r0, r2
+    cmpge   r6, r12
+    addge   r12, r1, r3
+    cmpge   r7, r12
     pop     {r4-r7}
-    ble     plat_rect_m4
+    bge     plat_rect_m4
 2:  ldr     r12, =plat_rect_slow
     bx      r12
+.Lrect_panel_clear:
+    pop     {r4-r7}
+    b       plat_rect_m4
     .size   plat_rect, . - plat_rect
     .ltorg
 

@@ -28,10 +28,15 @@
 #include "gba_plat.h"
 #include "ow_int.h"
 #include "canvas_int.h"
+#include "video_int.h"
+#include "doomo/sprites.h"
 #include "r3d_int.h"                 /* r3d_cmrow: its colormap rows share the VRAM gaps */
 #include "doomo/textures.h"
 #include "doomo/palette.h"
 #include "doomo/map.h"
+#if defined(GBA_BODY_POSES)
+#include "body_pose_shades.h"
+#endif
 
 #define TILE 16
 #define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
@@ -239,6 +244,20 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
         }
         if ((uint8_t)(tick - t->used) > (uint8_t)(tick - victim->used)) victim = t;
     }
+    /* A bounded second choice prevents a static block face and an animated
+     * ground tile from rebuilding each other every frame. Keep the primary
+     * two-way hit path first. The odd displacement always selects a different
+     * set, and touches only its low four bits so the half-cache restriction
+     * still protects scene scratch. No additional pixel storage is needed. */
+    set ^= 1u | (((uint32_t)tex >> 2) & 14u);
+    for (w = 0; w < CACHE_WAYS; w++) {
+        t = &cache[set][w];
+        if (t->src == tp && t->key == key && t->tex == tex && tp) {
+            t->used = (uint8_t)tick;
+            return t;
+        }
+        if ((uint8_t)(tick - t->used) > (uint8_t)(tick - victim->used)) victim = t;
+    }
     t = victim;
     L->builds++;
     t->vslot = 0;                /* its VRAM copy (if any) is stale now */
@@ -267,6 +286,33 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
     return t;
 }
 
+/* Mode 4's common case only needs to find an existing tile. Keep this
+ * bounded probe beside its callers in IWRAM; misses retain the original
+ * ROM builder, victim choice, animation lookup and invalidation behavior.
+ * The tile-mode renderer continues to use lit_cached directly. */
+static IWRAM_OW_CODE const OwTile *lit_cached_ow(int tex, int lvl, int front)
+{
+    const uint8_t *tp;
+    uint32_t key, set;
+    int choice, way;
+    if (tex <= 0 || tex >= TEX_COUNT || (unsigned)lvl > 15u ||
+        !(tp = lc.frame_tex[tex])) return lit_cached(tex, lvl, front);
+    key = (uint32_t)lvl | ((uint32_t)front << 4) | (lc.tint_state << 8);
+    set = (((uint32_t)tex * 7u + (uint32_t)lvl * 13u + (uint32_t)front * 5u) &
+           (CACHE_SETS - 1)) | lc.hi;
+    for (choice = 0; choice < 2; choice++) {
+        for (way = 0; way < CACHE_WAYS; way++) {
+            OwTile *t = &cache[set][way];
+            if (t->src == tp && t->key == key && t->tex == tex) {
+                t->used = (uint8_t)lc.tick;
+                return t;
+            }
+        }
+        set ^= 1u | (((uint32_t)tex >> 2) & 14u);
+    }
+    return lit_cached(tex, lvl, front);
+}
+
 /* (G2) VRAM copies of this frame's busiest lit tiles. Copying a tile row
  * from EWRAM (16-bit bus, 2 wait states) costs about twice what it does
  * from VRAM, so a tile drawn a second time in a frame is first copied
@@ -281,7 +327,7 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
  * tile's vslot first, and a tile rebuilt in the frame drops its slot. */
 #define OW_VSLOTS 20
 
-static const uint8_t *tile_src(const OwTile *ct)
+static IWRAM_OW_CODE const uint8_t *tile_src(const OwTile *ct)
 {
     OwTile *t = (OwTile *)(uintptr_t)ct;
     uint8_t *d;
@@ -310,7 +356,7 @@ static inline const OwTile *lit_memo(OwMemo *mo, int tex, int lvl, int front)
 {
     if (mo->t && mo->tex == tex && mo->lvl == lvl && mo->front == front && mo->builds == lc.builds)
         return mo->t;
-    mo->t = lit_cached(tex, lvl, front);
+    mo->t = lit_cached_ow(tex, lvl, front);
     mo->builds = lc.builds;
     mo->tex = tex;
     mo->lvl = lvl;
@@ -340,8 +386,24 @@ static int cell_level(const DoomoCell *c)
     return DOOMO_CLAMP(l, 2, 15);
 }
 
+/* Clipped terrain edges are even-width strips of a 16-byte tile row.
+ * Copy their full vertical span without entering the generic row setup
+ * for every scanline. This chooser stays in ROM and never loads code;
+ * odd edges, unaligned sources and other layouts keep the resident path. */
+static ROM_COLD void blit_tile(int x0, int x1, int y0, int y1,
+                               const uint8_t *src, int stride)
+{
+    int w = x1 - x0;
+    if (!((x0 | x1 | (uintptr_t)src) & 1u) && w > 0 && w < TILE &&
+        stride == TILE && y1 > y0 && iwram_ovl_current() == OVL_OW) {
+        ow_tile_strip16(gba_back + y0 * (SCREEN_W / 2) + (x0 >> 1), src, y1 - y0, w >> 1);
+        return;
+    }
+    ow_blit(x0, x1, y0, y1, src, stride);
+}
+
 /* tile at screen (px, py) lifted by `lift` pixels, clipped to the view */
-static void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
+static IWRAM_OW_CODE void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
 {
     const uint8_t *src;
     int x0 = px, x1 = px + TILE, y0 = py - lift, y1 = py - lift + TILE;
@@ -355,7 +417,7 @@ static void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
         ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (px >> 1),
                   src + (y0 - (py - lift)) * TILE, y1 - y0);
     else
-        ow_blit(x0, x1, y0, y1, src + (y0 - (py - lift)) * TILE + (x0 - px), TILE);
+        blit_tile(x0, x1, y0, y1, src + (y0 - (py - lift)) * TILE + (x0 - px), TILE);
 }
 
 /* front face of a block: h rows at the bottom of the cell (cached, lit
@@ -363,7 +425,7 @@ static void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
  * the ground (screen row py + 15, the face's own last row: no block top
  * reaches it) is left to the caller, which shades a row's lines as runs
  * before the row's sprites; *cx0 / *cx1 get its columns. */
-static void draw_front(int px, int py, int tex, int lvl, int h, int *cx0, int *cx1, OwMemo *mo)
+static IWRAM_OW_CODE void draw_front(int px, int py, int tex, int lvl, int h, int *cx0, int *cx1, OwMemo *mo)
 {
     const uint8_t *src = tile_src(lit_memo(mo, tex, DOOMO_CLAMP(lvl - 4, 1, 15), h));
     int sy0 = py + TILE - h, y0 = sy0, y1 = sy0 + h, x0 = px, x1 = px + TILE;
@@ -374,7 +436,7 @@ static void draw_front(int px, int py, int tex, int lvl, int h, int *cx0, int *c
     if (y0 < y1 && x0 == px && x1 == px + TILE && !(px & 1))
         ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (px >> 1), src + (y0 - sy0) * TILE, y1 - y0);
     else if (y0 < y1 && x0 < x1)
-        ow_blit(x0, x1, y0, y1, src + (y0 - sy0) * TILE + (x0 - px), TILE);
+        blit_tile(x0, x1, y0, y1, src + (y0 - sy0) * TILE + (x0 - px), TILE);
     *cx0 = x0;
     *cx1 = x1;
 }
@@ -389,7 +451,47 @@ static int raise_h(const DoomoCell *c)
     return c->floor_h > 0 ? DOOMO_MIN(c->floor_h * 2, 8) : 0;
 }
 
-static void draw_sprite(const DoomoBillboard *b)
+/* A completely clipped image and shadow cannot affect the page. Reject
+ * those before sorting; z can move an image away from its still-visible
+ * shadow, so both rectangles participate in this conservative test. */
+static IWRAM_OW_CODE int sprite_visible(const DoomoBillboard *b)
+{
+    const DoomoImage *img = b->img;
+    int s, w, h, cx, fy, x, y;
+    if (!img || !img->pix || !img->w || !img->h) return 0;
+    s = DOOMO_CLAMP((b->scale ? b->scale : 256) / 256, 1, 4);
+    w = img->w * s;
+    h = img->h * s;
+    cx = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx;
+    fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
+    x = cx - w / 2;
+    y = fy - h - (int)((b->z >> 16) / UNITS_PER_PX);
+    if (x < owf.ox + owf.ow && x + w > owf.ox &&
+        y < owf.oy + owf.oh && y + h > owf.oy) return 1;
+    if (b->flags & BB_SHADOW) {
+        int half = w / 3 + 1;
+        if (cx - half < owf.ox + owf.ow && cx + half + 1 > owf.ox &&
+            fy - 1 < owf.oy + owf.oh && fy + 1 > owf.oy) return 1;
+    }
+    return 0;
+}
+
+#if defined(GBA_BODY_POSES)
+/* This chooser stays in ROM. OVL_OW is already executing, and the raw
+ * span helper uses that same group without loading another overlay. */
+static ROM_COLD int draw_body_shaded(const DoomoImage *img, int x, int y, const uint8_t *cm)
+{
+    const uint8_t *bounds, *pixels = gba_body_pose_shades_pixels(img, cm, &bounds);
+    DoomoImage lit;
+    if (!pixels) return 0;
+    lit = *img;
+    lit.pix = pixels;
+    ow_sprite_spans(&lit, x, y, bounds);
+    return 1;
+}
+#endif
+
+static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
 {
     const DoomoImage *img = b->img;
     int s, w, h, x0, y0, lvl;
@@ -423,123 +525,30 @@ static void draw_sprite(const DoomoBillboard *b)
         if (fy - 1 >= owf.oy && fy - 1 < owf.oy + owf.oh && a0 < a1)
             ow_shade(a0, a1, fy - 1, fy, doomo_colormap[8]);
     }
-    ow_sprite(img, x0, y0, s, b->flags, doomo_colormap[lvl]);
-}
-
-/* ---- V10: the frame-time governor (docs/INVADED_SPEED.md) ------------------------------------
- * Draw-side only: the sprites are DRAWN or not, nothing in the game (logic, residents, collisions, saves)
- * ever sees it. On the red-hazed invaded town (TINT_RED, the only map with it) a frame whose work (the last
- * frame's gba_work_last) is over GBA_GOV_MS draws fewer sprites, nearest to the screen centre first, until the
- * frames fit 30 fps; with GOV_ROOM ms to spare they come back. Never dropped: off-screen billboards (they cost
- * nothing), fullbright ones (quest markers, sparkles) and sprites marked as essential by the scene. */
-#ifndef GBA_GOV_MS
-#define GBA_GOV_MS 26
-#endif
-#define GOV_HI   ((uint32_t)GBA_GOV_MS * 16780u)          /* cycles (16.78 MHz) a frame may take */
-#define GOV_LO   ((uint32_t)(GBA_GOV_MS - 2) * 16780u)    /* below this the sprites come back    */
-/* V14: the other overworld maps (not the red-hazed one) are governed too, but only once a frame budget of GOV_MS_N has been
- * missed GOV_SUSTAIN drawn frames in a row, so a one-frame spike (pop-in, a body render) never drops a sprite, and a map that
- * fits (park 26 ms, hellvile 22 ms) is never touched. The story map with dialogue (36 ms) and hahaland (34 ms) are the ones it
- * is for. TINT_RED keeps GBA_GOV_MS and no wait, so the invaded map is exactly as in V10-V13. */
-#ifndef GBA_GOV_MS_N
-#define GBA_GOV_MS_N 29
-#endif
-#define GOV_HI_N ((uint32_t)GBA_GOV_MS_N * 16780u)
-#define GOV_SUSTAIN 3
-#define GOV_FREE 0x7FFFFFFFu
-#define GOV_MIN  600u
-static uint32_t gov_budget = GOV_FREE;    /* sprite box pixels allowed (GOV_FREE: no limit)         */
-static uint32_t gov_kept;                 /* box pixels kept by the last governed frame             */
-static uint8_t  gov_over;                 /* drawn frames in a row over the budget (V14: non-red maps) */
-static uint32_t gov_seen;                 /* gba_frames + 1 when the last governed frame was drawn  */
-/* scratch is static (EWRAM, ~0.4 KB), not on the stack: the IWRAM stack has ~120 B of slack */
-#define GOV_NB 40                         /* distance buckets: d2 >> 9 (about 5 px wide at r = 50)  */
-static uint16_t gov_area[128];
-static uint8_t  gov_bkt[128];             /* bucket of each sprite, 0xFF: not governed              */
-
-/* V15 (SP5, G-V15): the red map's budget survives a gap. A gap (a scene over the map, the pause, a held dialogue
- * box, a map entry) used to restart the governor free: the next frames drew every sprite and took ~28 governed
- * frames (-1/8 each) to come back down, about a second of 35-40 ms frames after every dialogue, pause or entry.
- * On the red map the budget always settles at GOV_MIN (measured: by the 20th governed frame after an entry, and
- * it stays there), so a gap there resumes from the budget it left with, and the first entry starts at GOV_MIN.
- * The other maps (V14: governed only under sustained overload) still start free. Pixel change: fewer far
- * sprites in the first second after an entry or a gap (SPEED DEFAULTS 2026-11-08). 8 bytes. */
-static uint32_t gov_red_budget = GOV_MIN, gov_red_kept;
-static int gov_red;                                                 /* static, not stack: the IWRAM main stack has little margin */
-
-static void gov_pick_inner(const DoomoOverworldView *v, int n, uint32_t drop[4])
-{
-    uint32_t barea[GOV_NB], total = 0, cum = 0, w = gba_work_last, budget, nearest_d = 0xFFFFFFFFu;
-    int i, k, nearest = -1, cx = owf.ox + owf.ow / 2, cy = owf.oy + owf.oh / 2;
-    static uint32_t hi, lo;
-    const int red = gov_red;
-    drop[0] = drop[1] = drop[2] = drop[3] = 0;
-    if (!(gov_seen && gba_frames + 1 - gov_seen <= 2)) {            /* a gap */
-        gov_over = 0;
-        if (red) { gov_budget = gov_red_budget; gov_kept = gov_red_kept; }   /* V15: resume */
-        else { gov_budget = GOV_FREE; gov_kept = 0; }               /* start free */
-    }
-    gov_seen = gba_frames + 1;
-    hi = red ? GOV_HI : GOV_HI_N;
-    lo = hi - 2u * 16780u;
-    if (w > hi) { if (gov_over < 255) gov_over++; } else gov_over = 0;
-    if (gov_budget == GOV_FREE && (w <= hi || (!red && gov_over < GOV_SUSTAIN))) return;   /* the common case: nothing to do */
-    for (k = 0; k < GOV_NB; k++) barea[k] = 0;
-    for (i = 0; i < n; i++) {
-        const DoomoBillboard *b = &v->sprites[i];
-        const DoomoImage *img = b->img;
-        int s, bw, bh, x0, y0, dx, dy;
-        uint32_t d2;
-        gov_bkt[i] = 0xFF;                                          /* free: never counted or dropped */
-        if (!img || !img->pix || !img->w || !img->h || (b->flags & BB_FULLBRIGHT)) continue;
-        s = DOOMO_CLAMP((b->scale ? b->scale : 256) / 256, 1, 4);
-        bw = img->w * s;
-        bh = img->h * s;
-        x0 = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - bw / 2;
-        y0 = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly - bh - (int)((b->z >> 16) / UNITS_PER_PX);
-        if (x0 >= owf.ox + owf.ow || x0 + bw <= owf.ox || y0 >= owf.oy + owf.oh || y0 + bh <= owf.oy) continue;
-        gov_area[i] = (uint16_t)DOOMO_MIN(bw * bh, 65535);
-        total += gov_area[i];
-        if (b->flags & BB_KEEP_VISIBLE) {
-            cum += gov_area[i];
-            continue;
+    /* Static row bounds omit only transparent source pixels. Level 15 of
+     * the original palette is identity; every other lighting state uses
+     * the same composed class tables as the general sprite kernel. */
+    if (s == 1 && !(b->flags & (BB_FLIPX | BB_TRANSLUCENT)) &&
+        !owf.ox && !owf.oy && owf.ow == SCREEN_W && owf.oh == SCREEN_H) {
+        uint32_t frame = img->uid - DOOMO_ART_SPR_UID;
+        int raw = lvl == 15 && doomo_colormap == doomo_art_colormap && !owf.night && !owf.tint_level;
+        if (frame < doomo_art_frame_total && img == &doomo_art_frames[frame] &&
+            doomo_art_frame_rows[frame] != DOOMO_ART_ROW_NONE &&
+            (uint32_t)doomo_art_frame_rows[frame] + img->h <= doomo_art_row_total) {
+            const uint8_t *bounds = &doomo_art_row_bounds[doomo_art_frame_rows[frame]][0];
+            if (raw) ow_sprite_spans(img, x0, y0, bounds);
+            else ow_sprite_spans_lit(img, x0, y0, bounds, doomo_colormap[lvl]);
         }
-        dx = x0 + bw / 2 - cx;
-        dy = y0 + bh / 2 - cy;
-        d2 = (uint32_t)(dx * dx + dy * dy);
-        if (d2 < nearest_d) { nearest_d = d2; nearest = i; }
-        gov_bkt[i] = (uint8_t)DOOMO_MIN(d2 >> 9, GOV_NB - 1);
-        barea[gov_bkt[i]] += gov_area[i];
-    }
-    /* adapt: shrink by 1/8 of what the last frame drew when it was over budget, grow by 1/8 when it had room */
-    if (gov_budget == GOV_FREE)      budget = total - total / 8;
-    else if (w > hi)                 budget = gov_kept - gov_kept / 8;
-    else if (w < lo)                 budget = red ? gov_kept + gov_kept / 8 + 128
-                                                  : gov_budget + gov_budget / 8 + 128;   /* V14b: grow from the budget, not from
-                                                                           what whole buckets kept (it could stay stuck) */
-    else                             budget = gov_budget;
-    if (budget < GOV_MIN) budget = GOV_MIN;
-    if (budget >= total) { gov_budget = GOV_FREE; gov_kept = total; return; }
-    if (!cum && nearest >= 0) {   /* Views without a marked subject, e.g. credits. */
-        cum = gov_area[nearest];
-        barea[gov_bkt[nearest]] -= cum;
-        gov_bkt[nearest] = 0xFF;
-    }
-    for (k = 0; k < GOV_NB; k++) {                                  /* whole buckets, nearest first */
-        if (cum + barea[k] <= budget) cum += barea[k];
-        else barea[k] = 0xFFFFFFFFu;                                /* this bucket is dropped */
-    }
-    for (i = 0; i < n; i++)
-        if (gov_bkt[i] != 0xFF && barea[gov_bkt[i]] == 0xFFFFFFFFu) drop[i >> 5] |= 1u << (i & 31);
-    gov_budget = budget;
-    gov_kept = cum;
-}
-
-static void gov_pick(const DoomoOverworldView *v, int n, uint32_t drop[4])
-{
-    gov_red = owf.tint_level && v->tint == TINT_RED;
-    gov_pick_inner(v, n, drop);
-    if (gov_red) { gov_red_budget = gov_budget; gov_red_kept = gov_kept; }
+#if defined(GBA_BODY_POSES)
+        else if ((lvl == 12 || lvl == 14) && !owf.night && !owf.tint_level &&
+                 draw_body_shaded(img, x0, y0, doomo_colormap[lvl])) return;
+#endif
+        else if (raw)
+            vid_blit(x0, y0, img, 1, 0, 0);
+        else
+            ow_sprite(img, x0, y0, s, b->flags, doomo_colormap[lvl]);
+    } else
+        ow_sprite(img, x0, y0, s, b->flags, doomo_colormap[lvl]);
 }
 
 int16_t ow_order[128];          /* billboards by feet y (ow_tiles.c too) */
@@ -564,14 +573,12 @@ int ow_cell_level(const DoomoCell *c) { return cell_level(c); }
 #define OW_TILES 1
 #endif
 
+static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap *m, int ty0, int ty1);
+
 void plat_overworld(const DoomoOverworldView *v)
 {
     const DoomoMap *m;
-    int ty0, ty1, ty, i, n, si, txa, pxa, nt, mode;
-    uint32_t rmask[SCREEN_H / TILE + 5];   /* (G2) raised cells per row (bit k: txa + k) */
-    OwLuts luts;                     /* (G2) this frame's sprite tables (IWRAM: read per pixel) */
-    static OwLuts luts_store;        /* (V4) their EWRAM backing copy, valid while night / tint stay equal */
-    OwMemo fm, tm;                   /* (G2) block fronts, block tops */
+    int ty0, ty1, mode;
     if (gba_nodraw == 1 || !v) return;
     view_hold_drop();                           /* (S2-2) its tile slots share the page gaps */
     if (gba_nodraw == GBA_NODRAW_CANVAS) {      /* a second world this frame */
@@ -637,6 +644,19 @@ void plat_overworld(const DoomoOverworldView *v)
         cv_ow_failed();                         /* this frame is Mode 4 */
     }
 
+    /* Loading stays in ROM: the Mode 4 group never replaces itself or
+     * the tile renderer while either is executing in the overlay slot. */
+    iwram_ovl_use(OVL_OW);
+    ow_draw_m4(v, m, ty0, ty1);
+}
+
+static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap *m, int ty0, int ty1)
+{
+    int ty, i, n, si, txa, pxa, nt;
+    uint32_t rmask[SCREEN_H / TILE + 5];
+    OwLuts luts;
+    static OwLuts luts_store;
+    OwMemo fm, tm;
     ow_frame_luts_keep(&luts, &luts_store);   /* (G2, V4) the sprites' pixel classes */
 
     /* ground: every visible cell's lit tile (16-pixel block copies; the
@@ -700,7 +720,7 @@ void plat_overworld(const DoomoOverworldView *v)
                         ow_tile16(gba_back + ya * (SCREEN_W / 2) + (px >> 1),
                                   t + (ya - py) * TILE, yb - ya);
                     else
-                        ow_blit(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
+                        blit_tile(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
                     continue;
                 }
                 x0 = DOOMO_MAX(px, owf.ox);
@@ -709,12 +729,12 @@ void plat_overworld(const DoomoOverworldView *v)
                 a = px;
                 if (x0 > a) {
                     int end = DOOMO_MIN(a + TILE, x1);
-                    ow_blit(x0, end, ya, yb, t + x0 - a, TILE);
+                    blit_tile(x0, end, ya, yb, t + x0 - a, TILE);
                     a += TILE;
                 }
                 whole = (x1 - a) / TILE;
                 if (whole > 0) {
-                    if (!(a & 3) && whole > 1)
+                    if (whole > 1)
                         ow_tile16_run(gba_back + ya * (SCREEN_W / 2) + (a >> 1), t, yb - ya, whole);
                     else {
                         int j;
@@ -723,7 +743,7 @@ void plat_overworld(const DoomoOverworldView *v)
                     }
                     a += whole * TILE;
                 }
-                if (a < x1) ow_blit(a, x1, ya, yb, t, TILE);
+                if (a < x1) blit_tile(a, x1, ya, yb, t, TILE);
                 k += run - 1;
                 px += (run - 1) * TILE;
             }
@@ -731,24 +751,21 @@ void plat_overworld(const DoomoOverworldView *v)
         }
     }
 
-    /* sort sprites by feet y */
-    n = v->sprites ? DOOMO_MIN(v->sprite_count, 128) : 0;
-    {
-        uint32_t drop[4];
-        int kept = 0;
-        gov_pick(v, n, drop);                       /* V10: sprites the frame cannot afford */
-        for (i = 0; i < n; i++) {
-            int j;
-            if ((drop[i >> 5] >> (i & 31)) & 1u) continue;
-            j = kept;
-            while (j > 0 && v->sprites[order[j - 1]].y > v->sprites[i].y) {
-                order[j] = order[j - 1];
-                j--;
-            }
-            order[j] = (int16_t)i;
-            kept++;
+    /* Work time never changes scene visibility. Only an image AND its
+     * shadow wholly outside the viewport can leave the stable feet-y
+     * order that interleaves billboards with raised terrain. */
+    n = 0;
+    for (i = 0; v->sprites && i < DOOMO_MIN(v->sprite_count, 128); i++) {
+        const DoomoBillboard *sprites = v->sprites;
+        const fix16 y = sprites[i].y;
+        int j = n;
+        if (!sprite_visible(&sprites[i])) continue;
+        while (j > 0 && sprites[order[j - 1]].y > y) {
+            order[j] = order[j - 1];
+            j--;
         }
-        n = kept;
+        order[j] = (int16_t)i;
+        n++;
     }
 
     /* raised things row by row, sprites interleaved by their feet */

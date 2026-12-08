@@ -37,6 +37,8 @@ int roster_premade_record(int id, DoomoResident *out);
 const DoomoResident *roster_premade(int id);   /* 0..999 */
 const char *roster_bio(int id);                /* <= 60 chars */
 const char *roster_job(int id);                /* "Baker", "Imp Accountant" */
+/* ACT_* work venue of the authored job, or 0xFF for no match / bad id. */
+int roster_job_venue(int id);
 
 /* Pre-seeded relationships between premade citizens. */
 extern const DoomoEdge doomo_roster_edges[];
@@ -121,6 +123,7 @@ extern const char     doomo_roster_bio_text[];
 extern const uint16_t doomo_roster_bio_ofs[ROSTER_COUNT];
 extern const char     doomo_roster_job_text[];
 extern const uint16_t doomo_roster_job_ofs[ROSTER_COUNT];
+extern const uint8_t  doomo_roster_job_venue[ROSTER_COUNT];
 extern const uint16_t doomo_roster_traits[ROSTER_COUNT];
 
 #endif

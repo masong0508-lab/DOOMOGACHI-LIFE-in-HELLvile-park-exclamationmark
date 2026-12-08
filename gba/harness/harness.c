@@ -7,6 +7,8 @@
  *                                      NAME.ovl next to NAME.nm names the IWRAM
  *                                      overlay slot by group, see load_nm)
  *                     [--no-fps-gates] (expect-fps reports, never fails)
+ *                     [--record-rgb FILE] (240x160 RGB24, every hardware
+ *                                         refresh at 16777216/280896 Hz)
  *                     [--sync-keys] (with --nm: clear the VBlank key latch
  *                                    at sync-on tick boundaries for parity)
  *
@@ -138,6 +140,34 @@ static const char *shots_dir = ".";
 /* env HARNESS_VHASH_SHOTS=1: vhash-seq also writes each hashed frame as
  * SHOTS/vh_TICK.png (to see which pixels differ between two ROMs) */
 static int vhash_shots;
+/* Optional raw RGB recording of actual scanouts, including repeated
+ * frames. mGBA's video callback also covers runLoop/profile execution;
+ * no game tick, frame skipping, or emulated timing is changed. */
+static FILE *record_rgb;
+static uint32_t record_frames;
+static void record_frame(struct mAVStream *stream, const color_t *buffer, size_t stride)
+{
+    uint8_t rgb[SCR_W * 3];
+    int x, y;
+    (void)stream;
+    if (!record_rgb || failed) return;
+    for (y = 0; y < SCR_H; y++) {
+        for (x = 0; x < SCR_W; x++) {
+            uint32_t c = (uint32_t)buffer[y * stride + (size_t)x];
+            uint8_t r = (uint8_t)c, g = (uint8_t)(c >> 8), b = (uint8_t)(c >> 16);
+            rgb[x * 3] = r | (r >> 5);
+            rgb[x * 3 + 1] = g | (g >> 5);
+            rgb[x * 3 + 2] = b | (b >> 5);
+        }
+        if (fwrite(rgb, 1, sizeof rgb, record_rgb) != sizeof rgb) {
+            fprintf(stderr, "harness: RGB recording write failed\n");
+            failed = 1;
+            return;
+        }
+    }
+    record_frames++;
+}
+static struct mAVStream record_stream = { .postVideoFrame = record_frame };
 static char *logbuf;
 static size_t log_len, log_cap;
 static char last_scene[64];
@@ -548,6 +578,7 @@ static int ovl_group_of(const char *sec)
     if (!strcmp(sec, ".ovl_2d")) return 2;          /* OVL_2D   */
     if (!strcmp(sec, ".ovl_room")) return 3;        /* OVL_ROOM */
     if (!strcmp(sec, ".ovl_ui")) return 4;          /* OVL_UI (S2-5: blit2.c, dots.c were "outside known symbols") */
+    if (!strcmp(sec, ".ovl_ow")) return 5;          /* OVL_OW: complete Mode 4 overworld */
     return 0;
 }
 
@@ -1489,13 +1520,14 @@ static void report_save(const char *path)
 
 int main(int argc, char **argv)
 {
-    const char *rom = NULL, *script = NULL, *save = NULL;
+    const char *rom = NULL, *script = NULL, *save = NULL, *record_path = NULL;
     int frames = 0, i, rc = 0;
     unsigned w = SCR_W, h = SCR_H;
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--shots") && i + 1 < argc) shots_dir = argv[++i];
         else if (!strcmp(argv[i], "--save") && i + 1 < argc) save = argv[++i];
+        else if (!strcmp(argv[i], "--record-rgb") && i + 1 < argc) record_path = argv[++i];
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--fail-on-stub")) fail_on_stub = 1;
@@ -1513,7 +1545,7 @@ int main(int argc, char **argv)
     if (scale > 4) scale = 4;
     if (!rom) {
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
-                "[--save F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
+                "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
                 "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE]\n");
         return 2;
     }
@@ -1547,6 +1579,11 @@ int main(int argc, char **argv)
     if (!mCoreLoadFile(core, rom)) { fprintf(stderr, "harness: cannot load %s\n", rom); return 2; }
     if (save && !open_save(save)) return 2;
     core->reset(core);
+    if (record_path) {
+        record_rgb = fopen(record_path, "wb");
+        if (!record_rgb) { perror(record_path); core->deinit(core); free(video); return 2; }
+        core->setAVStream(core, &record_stream);
+    }
     vframe_base = ((struct GBA *)core->board)->video.frameCounter;
     /* the cartridge has a 128 KB FLASH (FLASH1M_V103): tell mGBA up front
      * instead of letting it guess on first use, so the save can be
@@ -1564,6 +1601,13 @@ int main(int argc, char **argv)
             fprintf(stderr, "harness: 3D readability floor FAIL (sticky status %u)\n", status);
             failed = 1;
         } else printf("harness: full-screen 3D floor >= 120x80, no violations\n");
+    }
+    if (record_rgb) {
+        core->setAVStream(core, NULL);
+        if (fclose(record_rgb)) { perror(record_path); failed = 1; }
+        record_rgb = NULL;
+        if (!quiet) printf("harness: recorded %u RGB24 frames, 240x160, rate 16777216/280896 Hz: %s\n",
+                           (unsigned)record_frames, record_path);
     }
     if (failed) rc = 1;
     if (!quiet) printf("harness: done after %u video frames, %u ticks: %s\n",

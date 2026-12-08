@@ -33,6 +33,7 @@ when a scene renders below 30 fps:
                     the game runs -> OUT/prof_NAME.txt (harness/prof.py
                     turns it into a per-function table with the map)
     expect-log TEXT    fail unless TEXT appears in the TTY log
+    observe LABEL      run --observer's read-only Lua check at this exact frame
   Story / house commands (H3; native runner semantics, SPEC R20):
     seed N             doomo_town.seed = N, doomo_rng reseeded, plat_entropy()
                        pinned to N (the next town_new() matches native)
@@ -81,6 +82,7 @@ options:
   --assert-no-stubs fail if any core stub ran (like the native runner)
   --emu PATH        pcsx-redux binary (default /opt/ps1emu/pcsx-redux)
   --bios PATH       BIOS image (default /opt/ps1emu/openbios.bin)
+  --observer FILE   optional Lua file returning function(label, output_directory)
 
 Writes OUT/tty.log (everything the game printed), OUT/*.png and
 OUT/harness_results.txt. Exit code 0 = pass, 1 = failure (hang, crash,
@@ -280,7 +282,7 @@ def compile_script(lines, lockstep=True):
                 cmds += ["up " + b for b in sorted(set(BUTTONS.values()))]
         elif op == "shot":
             cmds.append("shot " + (arg or "shot"))
-        elif op in ("vram", "fps", "fpsend", "dshot", "prof", "profend"):
+        elif op in ("vram", "fps", "fpsend", "dshot", "prof", "profend", "observe"):
             cmds.append("%s %s" % (op, arg))
         elif op in ("scene", "push"):
             cmds.append(hcmd(op, num(2, 0), arg))
@@ -402,6 +404,7 @@ def main():
                     help="(ST1) port 1 is a DualShock powering up digital (the game must switch it)")
     ap.add_argument("--emu", default="/opt/ps1emu/pcsx-redux")
     ap.add_argument("--bios", default="/opt/ps1emu/openbios.bin")
+    ap.add_argument("--observer", help="read-only Lua observer used by observe LABEL")
     a = ap.parse_args()
     if not a.exe and not a.cue:
         ap.error("need --exe or --cue")
@@ -436,6 +439,7 @@ def main():
                HARNESS_STICK="%x" % stick_addr,
                HARNESS_PICS="%x" % (pics_addr or 0),
                HARNESS_PAD="analog" if a.analog_pad else "",
+               HARNESS_OBSERVER=os.path.abspath(a.observer) if a.observer else "",
                HARNESS_HANG=str(a.hang))
     argv = ["xvfb-run", "-a", a.emu, "-cli", "-stdout", "-run", "-bios", a.bios,
             "-memcard1", card1, "-memcard2", card2]

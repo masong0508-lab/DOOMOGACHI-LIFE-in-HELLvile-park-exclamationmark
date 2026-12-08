@@ -31,6 +31,8 @@
 --                     failures are logged as "HARNESS: FAIL: ..."
 --   dismiss-dialog SCENE MAX press Cross while DIALOG is active, then verify SCENE
 --   mark TEXT         log a marker line (run.py: no-stubs checkpoints)
+--   observe LABEL     call the optional read-only HARNESS_OBSERVER after the GPU
+--                     has finished this lockstep frame; an error fails the run
 --   quit              exit the emulator (also done after the last command)
 -- Legacy (no mailbox): `wait N` (vsyncs), `waitframe N` (absolute loop
 -- counter), `shot` grabs the displayed picture (one frame behind).
@@ -48,6 +50,8 @@ local stick_addr = tonumber(os.getenv('HARNESS_STICK') or '0', 16) or 0   -- ST1
 -- or a town build): fps / fpsend and the gaps count them with the loop's frames
 local pics_addr = tonumber(os.getenv('HARNESS_PICS') or '0', 16) or 0
 local hang_limit = tonumber(os.getenv('HARNESS_HANG') or '900')
+local observer_path = os.getenv('HARNESS_OBSERVER') or ''
+local observer = observer_path ~= '' and dofile(observer_path) or nil
 
 local cmds = {}
 if cmdfile then
@@ -214,6 +218,14 @@ local function step()
     elseif c.op == 'vram' then
       save_slice(out .. '/' .. c.arg .. '.vram', PCSX.GPU.getVRAM())
       log('vram ' .. c.arg)
+    elseif c.op == 'observe' then
+      if not lock or not observer then
+        log('FAIL: observe requires lockstep and --observer')
+      else
+        local ok, result = pcall(observer, c.arg, out)
+        log((ok and 'observe ' or 'FAIL: observe ') .. c.arg ..
+            (result and ': ' .. tostring(result) or ''))
+      end
     elseif c.op == 'fps' then
       fps_start[c.arg] = { v = vsyncs, f = read_shown(), s = stopped }
       gapt = { lf = read_shown(), lv = vsyncs, h = {}, mx = 0, at = 0 }

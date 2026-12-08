@@ -53,6 +53,11 @@ const char *roster_job(int id)
     return valid(id) ? doomo_roster_job_text + doomo_roster_job_ofs[id] : "";
 }
 
+int roster_job_venue(int id)
+{
+    return valid(id) ? doomo_roster_job_venue[id] : 0xFF;
+}
+
 const char *roster_name(int id)
 {
     return valid(id) ? doomo_roster_name_text + doomo_roster_name_ofs[id] : "";

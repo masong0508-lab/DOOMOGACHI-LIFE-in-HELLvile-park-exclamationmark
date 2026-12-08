@@ -101,6 +101,7 @@ extern int nat_keep_on, nat_keep_overflow;
 void nat_keep_lose(void);
 int  nat_bake_backdrops(const char *path);
 int  nat_bake_poses(const char *path);    /* (S2-4c) Granny's poses, cookpose_native.c */
+int  nat_bake_body_poses(const char *path); /* exact canonical chibis, compressed per pose */
 int  nat_cook_pose_unlisted(int *asked);  /* (S2-4c, tests) poses drawn that the baker would not bake */
 /* (G2-EX) plat_clip: the box in force, and the 2D calls made inside it that a platform's clip does not
  * honour (text, lines, checkers, clears, scaled or flipped images; tests check it stays 0) */

@@ -904,8 +904,14 @@ near ones (the floor under the camera, a wall beside it).
 `view3d.c` `adapt_sub()` sets it every frame: Balanced and Max detail go
 one level down for at least 8 frames after a frame whose CPU time crowded
 the 33 ms budget (over 31 ms), so the frames that would drop below 30 fps
-lose detail and the rest keep it (the adaptive view distance next to it
-works the same way). Smooth also keeps the drop shadow under the player
+lose detail and the rest keep it. Draw distance is now stable under workload:
+Normal selects 18 cells and Near selects 12, with the existing explicit level
+cap. The former CPU-driven distance shrink could remove a resident's cell
+from the DDA mask and move the far plane across an in-frustum body or prop;
+fullbright images bypass fog, so the fade did not guarantee continuity.
+`harness/view_distance_test.c` exercises the production selector, DDA and
+sprite visibility filter under sustained hot, cool and alternating frames.
+Smooth also keeps the drop shadow under the player
 only (`combat_view_detail`, core). Drawing only: the game never sees it.
 The HUD face's new expressions are drawn in slices with the old face as a
 stand-in (`combat_hud.c` `face_crop`, `portrait_hold`), which took the
@@ -1115,7 +1121,8 @@ repeatable), so it is played with `seed N` (the same game on both discs):
 seeds 1, 2, 3, 7 give 28.90 / 28.45 / 28.86 / 28.42 fps on the base and
 28.86 / 28.34 / 29.01 / 28.42 on PS1-FLAT (both average 28.66), and
 184, 170, 175, 178 of 184 identical shots. The other shots differ by the
-adaptive view distance (it follows frame time) or, in seed 2's shots 61
+then-adaptive view distance (it followed frame time; removed by the sprite
+continuity repair) or, in seed 2's shots 61
 to 70, by the 3D chibi's run cycle (it follows the frames drawn): the
 same PS1-FLAT disc started one vsync later reproduces the base's pixels at
 those shots, so it is pacing, not drawing.

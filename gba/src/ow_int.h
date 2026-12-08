@@ -48,9 +48,14 @@ void ow_blit(int x0, int x1, int y0, int y1, const uint8_t *src, int sstride) IW
 void ow_ground(const uint8_t *const *tiles, int ntiles, int o, int y0, int y1, int r0) IWRAM_CALL;
 void ow_out(uint16_t *dst, const uint8_t *src, int n);   /* ow_loops.s */
 void ow_tile16(uint16_t *dst, const uint8_t *src, int rows);   /* ow_loops.s */
-/* Repeat one tile across a ground run: word-aligned dst/src, 1..16 rows,
- * tiles > 0, and the complete run inside the viewport. */
+/* Repeat one tile across a ground run: halfword-aligned dst, word-aligned
+ * src, 1..16 rows, tiles > 0, and the complete run inside the viewport.
+ * OVL_OW must already be loaded. */
 void ow_tile16_run(uint16_t *dst, const uint8_t *src, int rows, int tiles);
+/* Clipped tile strip: halfword-aligned, non-overlapping src/dst, source
+ * stride 16, destination stride 240, rows > 0 and 1..7 halfwords per row.
+ * OVL_OW must already be loaded. */
+void ow_tile_strip16(uint16_t *dst, const uint8_t *src, int rows, int halfwords) IWRAM_CALL;
 /* block front face rows [y0, y1) of h, top row on screen at sy0 */
 void ow_front(int px, int sy0, int h, int y0, int y1, const uint8_t *tp, uint8_t avg,
               const uint8_t *cm) IWRAM_CALL;
@@ -66,12 +71,26 @@ typedef struct OwSprJob {
     int32_t stride;                /* +16 texels per image row             */
     uint32_t phase;                /* +20 the first row's y & 3            */
     const uint8_t *q[4][4];        /* +24 [y & 3][k & 3]: pixel k's table  */
-    uint32_t head;                 /* +88 0xFF: drop each row's first texel */
+    uint32_t head;                 /* +88 low 0xFF: drop first texel; bit 8: src starts at next texel */
     uint32_t tail;                 /* +92 the mask of each row's last quad */
 } OwSprJob;
 /* (V4b) only ow.iwram.c (ARM, IWRAM) calls ow_spr_rows and ow_flip_row, IWRAM to IWRAM: a plain bl
  * (4 B a call), not the long_call sequence the ROM callers need (16 B a call with its literal) */
 void ow_spr_rows(OwSprJob *j);
+/* OVL_OW mapped row bounds: q is indexed by absolute screen y/x phase.
+ * The mapped batch consumes dst/src/rows/phase/bounds, retaining stride/x.
+ * The raw batch leaves the job unchanged; phase selects its aligned,
+ * wholly horizontally visible row loop, and q is unused. */
+typedef struct OwSpanJob {
+    uint16_t *dst;
+    const uint8_t *src;
+    int32_t x, rows, stride;
+    uint32_t phase;
+    const uint8_t *q[4][4];
+    const uint8_t *bounds;
+} OwSpanJob;
+void ow_span_rows(OwSpanJob *j);
+void ow_raw_span_rows(OwSpanJob *j);
 /* (V4b) d[k] = s[-k], k < n (n even, > 0), d word aligned, s any alignment: a mirrored row (ow_loops.s) */
 void ow_flip_row(uint8_t *d, const uint8_t *s, int n);
 /* (G2) set up owf's pixel classes from owf.night / owf.tint_level and
@@ -92,6 +111,12 @@ void owf_sprite_luts(const uint8_t *cm, const uint8_t **lc) IWRAM_CALL;
  * then the night / view tint dither, clipped to the viewport */
 void ow_sprite(const DoomoImage *img, int x0, int y0, int s, int flags,
                const uint8_t *cm) IWRAM_CALL;
+/* OVL_OW must be loaded. Exact 1x, unflipped identity-colour sprite with
+ * full-screen clipping. Row metadata: [first,last), last bit 7 opaque. */
+void ow_sprite_spans(const DoomoImage *img, int x, int y, const uint8_t *bounds) IWRAM_CALL;
+/* Same full-screen 1x bounds, with ordinary colormap/night/tint mapping. */
+void ow_sprite_spans_lit(const DoomoImage *img, int x, int y, const uint8_t *bounds,
+                         const uint8_t *cm) IWRAM_CALL;
 
 /* overworld.c, for the tile mode (ow_tiles.c, G5): the lit 16x16 tile
  * (front 0) or 16 x front block face of lit_cached(), the texture frame

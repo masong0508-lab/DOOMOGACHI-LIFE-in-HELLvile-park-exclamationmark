@@ -278,14 +278,15 @@ int ownpc_blocks(int32_t x, int32_t y, int self)
     return 0;
 }
 
-void ownpc_face_player(int i)
+static void face_player(OwNpc *n)
 {
-    OwNpc *n = &ow_npcs[i];
     int32_t dx = ow.px - n->x, dy = ow.py - n->y;
     int32_t adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
     if (adx > ady) n->dir = dx < 0 ? 1 : 2;
     else n->dir = dy < 0 ? 3 : 0;
 }
+
+void ownpc_face_player(int i) { face_player(&ow_npcs[i]); }
 
 static int target_ok(int cx, int cy, int fh)
 {
@@ -305,13 +306,23 @@ static int near_player(const OwNpc *n, int units)
 
 void ownpc_update(void)
 {
-    int i;
-    for (i = 0; i < ow_npc_count; i++) {
-        OwNpc *n = &ow_npcs[i];
+    OwNpc *n, *end;
+    int night = -1, talking = -1;
+    if (ow_npc_count <= 0) return;
+    /* No helper below replaces the map/crowd or advances the clock/dialog.
+     * Keep those inputs only for this call; the next tick reads them again. */
+    n = ow_npcs;
+    end = n + ow_npc_count;
+    for (; n < end; n++) {
         if (n->kind == NK_DEMON) {
-            n->x = n->hx + (int32_t)ui_wave((int)ow.t + n->phase * 3, 70 + n->phase % 30, 10) * OWQ;
-            n->y = n->hy + (int32_t)ui_wave((int)ow.t + n->phase * 5, 90 + n->phase % 20, 6) * OWQ;
-            n->dir = ((ow.t + n->phase) / 60) & 1 ? 1 : 2;
+            unsigned phase = n->phase;
+            /* phase is a byte: these quotients are exactly phase / 30 and
+             * phase / 20 throughout 0..255, avoiding two ARM7 divides. */
+            int px = 70 + (int)(phase - ((phase * 137u) >> 12) * 30u);
+            int py = 90 + (int)(phase - ((phase * 205u) >> 12) * 20u);
+            n->x = n->hx + (int32_t)ui_wave((int)ow.t + (int)phase * 3, px, 10) * OWQ;
+            n->y = n->hy + (int32_t)ui_wave((int)ow.t + (int)phase * 5, py, 6) * OWQ;
+            n->dir = ((ow.t + phase) / 60) & 1 ? 1 : 2;
             continue;
         }
         if (n->sflags & NSF_SCRIPTED) goto emotes;           /* S1: an act drives it */
@@ -319,16 +330,17 @@ void ownpc_update(void)
             goto emotes;                                     /* S1: held by the beat */
         switch (n->state) {
         case NS_TALK:
-            if (!story_talking()) {
+            if (talking < 0) talking = story_talking();
+            if (!talking) {
                 if (n->timer) n->timer--;
                 else { n->state = NS_IDLE; n->timer = 40; }
             }
-            ownpc_face_player(i);
+            face_player(n);
             break;
         case NS_IDLE:
             if (n->timer) n->timer--;
             if ((n->flags & NPCF_FIXED) || (n->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY))) {
-                if (near_player(n, 100)) ownpc_face_player(i);
+                if (near_player(n, 100)) face_player(n);
                 else if (!n->timer) {
                     n->dir = (uint8_t)rng_range(&nrng, 4);
                     if (n->dir == 3) n->dir = 0;
@@ -347,7 +359,7 @@ void ownpc_update(void)
                 }
                 n->timer = (uint16_t)rng_between(&nrng, 40, 160);
             }
-            if (near_player(n, 56) && (ow.t & 15) == 0) ownpc_face_player(i);
+            if (near_player(n, 56) && (ow.t & 15) == 0) face_player(n);
             break;
         case NS_WALK: {
             int32_t dx = n->tx - n->x, dy = n->ty - n->y;
@@ -393,10 +405,13 @@ emotes:
             if (r->status == RES_POSSESSED) n->emote = EMO_SKULL;
             else if (n->state == NS_TALK) n->emote = EMO_TALK;
             else if (ow.map == MAPID_HAHALAND_INVADED) n->emote = (n->phase & 1) ? EMO_SWEAT : EMO_NONE;
-            else if (town_is_night() && (n->phase & 3) == 0) n->emote = EMO_ZZZ;
-            else if (r->mood == MOOD_LOVESICK || (ow.map == MAPID_PARK_UNITED && (n->phase & 3) == 1)) n->emote = EMO_HEART;
-            else if (r->mood == MOOD_ECSTATIC || (ow.map == MAPID_PARK_UNITED && (n->phase & 3) == 2)) n->emote = EMO_NOTE;
-            else n->emote = EMO_NONE;
+            else {
+                if (night < 0) night = town_is_night();
+                if (night && (n->phase & 3) == 0) n->emote = EMO_ZZZ;
+                else if (r->mood == MOOD_LOVESICK || (ow.map == MAPID_PARK_UNITED && (n->phase & 3) == 1)) n->emote = EMO_HEART;
+                else if (r->mood == MOOD_ECSTATIC || (ow.map == MAPID_PARK_UNITED && (n->phase & 3) == 2)) n->emote = EMO_NOTE;
+                else n->emote = EMO_NONE;
+            }
         }
     }
 }
@@ -421,9 +436,9 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
 {
     int i;
     uint32_t t = doomo_frame_count();
-    /* V11: the invaded map slices its body renders (a citizen with no facing cached may wait a few ticks);
-     * SP2: every other map too, a facing the citizen has standing in (one with none is drawn at once) */
-    bodyspr_lazy(ow.map == MAPID_HAHALAND_INVADED ? 1 : 2);
+    /* Every visible citizen needs a complete image, including an invaded
+     * map's first view. Later poses are sliced behind the last full body. */
+    bodyspr_lazy(2);
     for (i = 0; i < ow_npc_count; i++) {
         const OwNpc *n = &ow_npcs[i];
         int cx, cy, z, f;
@@ -455,6 +470,9 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
             /* Free-stroll residents are interactive people, not disposable
              * scenery. Never blink them on/off to satisfy the governor. */
             if (ow.visit || (n->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY))) fl |= BB_KEEP_VISIBLE;
+#ifdef DOOMO_PLATFORM_GBA
+            if (ow_body_in_view(bx, n->y, z))
+#endif
             ow_add_billboard(bx, n->y, z, bodyspr_image(n->id, n->dir, f), fl, 0);
             if (n->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY)) {
                 int bob = ui_wave((int)t + n->phase, 36, 6);

@@ -10,9 +10,10 @@
  *   corridor, hell room with demons, then the overworld view; then the
  *   core's Hell Breach maps (MAPID_VAPE_CELLAR, MAPID_CLOUD_NINE_SPIRE) if
  *   the registry has them: spin, look up/down, third-person orbit.
- * The overworld view stands in for a tile-mode scene (G4): each of its
- * frames loads the IWRAM overlay's 2D group and runs a function from it,
- * and the next 3D frame must load the 3D group back (logged "ET ovl:").
+ * The overworld tour tests real overlay replacement (logged "ET ovl:"):
+ * it executes the 2D probe, draws the software overworld in OVL_OW, then
+ * draws 3D again. A second 2D probe before a later 3D draw also checks the
+ * direct 2D-to-3D transition used by tile-mode scenes.
  * Any key takes manual control: D-pad walk/turn, L/R strafe, hold A +
  * UP/DOWN look, B jump, SELECT first/third person, START resumes the tour.
  * Holding SELECT at boot runs the flash save self-test first.
@@ -108,7 +109,9 @@ static uint32_t ticks;
 static int map_is_own = 1;
 static int core_map_idx = -1;            /* -1 = own map */
 static const char *phase = "boot";
-static int ovl_2d_seen;                  /* G4: the 2D group's probe ran */
+/* Overlay checks: 0 = pending, 1 = passed, -1 = failed. A failed first
+ * check stays failed rather than being hidden by a later successful draw. */
+static int ovl_2d_seen, ovl_ow_seen, ovl_ow_returned, ovl_2d_returned;
 static uint32_t fps_vbl0, fps_drawn0, fps10;
 static uint32_t r3d_acc, r3d_n, r3d_max;
 static int show_overworld;
@@ -604,13 +607,15 @@ void enginetest_main(void)
 
         if (show_overworld) {
             DoomoOverworldView ov;
-            /* G4: the 2D group replaces the 3D one in the IWRAM slot */
+            /* Exercise real 2D code before the software overworld replaces
+             * it with OVL_OW. The renderer must choose and load its group. */
             iwram_ovl_use(OVL_2D);
             if (!ovl_2d_seen) {
                 uint32_t r = iwram_ovl_probe(ticks);
-                ovl_2d_seen = 1;
+                ovl_2d_seen = r == ticks * 3u + 0x2Du &&
+                              iwram_ovl_current() == OVL_2D ? 1 : -1;
                 gba_logf("ET ovl: 2D group %s (slot %d)",
-                         r == ticks * 3u + 0x2Du ? "ok" : "BAD", iwram_ovl_current());
+                         ovl_2d_seen == 1 ? "ok" : "BAD", iwram_ovl_current());
             }
             memset(&ov, 0, sizeof(ov));
             ov.map = &doomo_map;
@@ -624,6 +629,8 @@ void enginetest_main(void)
             ov.daylight = 15;
             ov.time = (uint16_t)ticks;
             {
+                int was = iwram_ovl_current();
+                uint32_t loads = iwram_ovl_loads();
                 uint32_t t0 = gba_cycles();
                 plat_overworld(&ov);
                 if (!gba_nodraw) {
@@ -631,6 +638,14 @@ void enginetest_main(void)
                     r3d_acc += dt;
                     r3d_n++;
                     if (dt > r3d_max) r3d_max = dt;
+                    if (!ovl_ow_seen) {
+                        int now = iwram_ovl_current();
+                        uint32_t loaded = iwram_ovl_loads() - loads;
+                        ovl_ow_seen = ovl_2d_seen == 1 && was == OVL_2D &&
+                                      now == OVL_OW && loaded == 1 ? 1 : -1;
+                        gba_logf("ET ovl: OW group %s after 2D (slots %d -> %d, loads %u)",
+                                 ovl_ow_seen == 1 ? "ok" : "BAD", was, now, loaded);
+                    }
                     draw_hud();
                 }
             }
@@ -659,10 +674,34 @@ void enginetest_main(void)
             v.sprites = bb;
             v.sprite_count = n;
             {
-                int was = iwram_ovl_current();
+                int was, probe_ok = 1;
+                int check_2d = ovl_ow_returned == 1 && !ovl_2d_returned;
+                uint32_t loads;
+                /* After the natural OW-to-3D return, keep the original
+                 * direct 2D-to-3D recovery test too. Do not preload 3D:
+                 * plat_view3d must replace the probed group itself. */
+                if (check_2d) {
+                    iwram_ovl_use(OVL_2D);
+                    probe_ok = iwram_ovl_probe(ticks) == ticks * 3u + 0x2Du;
+                }
+                was = iwram_ovl_current();
+                loads = iwram_ovl_loads();
                 plat_view3d(&v);
-                if (was == OVL_2D && iwram_ovl_current() == OVL_3D)
-                    gba_logf("ET ovl: 3D group back after 2D (tick %u)", ticks);
+                if (!gba_nodraw && ovl_ow_seen && !ovl_ow_returned) {
+                    int now = iwram_ovl_current();
+                    uint32_t loaded = iwram_ovl_loads() - loads;
+                    ovl_ow_returned = ovl_ow_seen == 1 && was == OVL_OW &&
+                                      now == OVL_3D && loaded == 1 ? 1 : -1;
+                    gba_logf("ET ovl: 3D group %s after OW (slots %d -> %d, loads %u)",
+                             ovl_ow_returned == 1 ? "back" : "BAD", was, now, loaded);
+                } else if (!gba_nodraw && check_2d) {
+                    int now = iwram_ovl_current();
+                    uint32_t loaded = iwram_ovl_loads() - loads;
+                    ovl_2d_returned = probe_ok && was == OVL_2D &&
+                                      now == OVL_3D && loaded == 1 ? 1 : -1;
+                    gba_logf("ET ovl: 3D group %s after 2D (slots %d -> %d, loads %u)",
+                             ovl_2d_returned == 1 ? "back" : "BAD", was, now, loaded);
+                }
             }
             if (!gba_nodraw) {
                 r3d_acc += r3d_stats.cycles_total;

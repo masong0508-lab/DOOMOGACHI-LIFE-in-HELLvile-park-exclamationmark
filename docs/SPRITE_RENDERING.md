@@ -1,0 +1,323 @@
+# Sprite visibility, facing and GBA rendering
+
+Scope: BOREagotchi TIME! in HELLVILE PARK and Universe's Hoof in this
+repository, including GBA, PlayStation, PlayStation 2 and Dreamcast.
+The reported regression is visible in the original game's Chapter 1
+fountain plaza: residents and props disappear under load, and a character
+can continue walking with an old facing image.
+
+## Rendering contracts
+
+Frame cost must not decide whether an on-screen resident or prop exists.
+The GBA's former workload governor did exactly that. It is removed;
+viewport rejection now considers both a sprite and its shadow before
+excluding a billboard. The remaining billboards keep stable feet-Y order
+and the existing interleaving with raised ground.
+
+A returned body must be a complete image of the requested resident and
+current look/status. When a new pose is still being composed, the cache
+prefers an already completed pose in the requested direction. It can show
+the previous direction while a genuinely new facing finishes, but it must
+not expose the hidden drawing buffer or return another resident's pixels.
+
+The controlled character is requested before background residents. Its
+new direction takes priority over hidden background work. Ordinary GBA
+body jobs have a four-tick composition deadline even when the platform
+refuses voluntary work. A change in walking phase keeps the useful
+direction job alive; another turn retires an obsolete unfinished direction.
+New NPC directions take priority over stride refinements, preventing a
+stable list order from repeatedly serving only its earliest residents.
+The single job slot still serializes different residents' new facings.
+
+Portraits and figures have a separate, existing request grace period.
+Unrequested jobs are reaped before body stand-ins can return indefinitely.
+The player's new facing can preempt them immediately, including on the
+synchronous non-GBA ports. Ordinary requests preserve the portrait's
+12-tick grace and then complete the body job.
+
+Deferred overworld and credits lists borrow their body images with
+`bodyspr_batch_begin()` / `bodyspr_batch_end()`. The borrow ends after
+`plat_overworld()` has consumed the list. Both soft and hard cache claims
+protect borrowed images; a hidden portrait job may be discarded to free
+space for a visible body. This fixes the 48-block ports' overwritten-image
+case when a busy figure and 42 deferred bodies share the cache. The public
+batch contract supports 48 distinct body images.
+
+Hoof prepares both residents' four facings and four walking phases at
+startup. Its ordinary walking does not use the original game's lazy body
+cache. Shared painter output and each port's own drawing path still need
+regression coverage.
+
+## GBA drawing optimizations
+
+Odd clipped edges previously sent an otherwise ordinary unscaled sprite
+through a full per-pixel gather. The direct row path now keeps the C source
+pointer on a valid texel and lets the ARM word reader mask its leading
+lookaround. Scaled, translucent and mirrored cases retain their supported
+paths and independent pixel checks.
+
+The original palette's level 15 is an identity map. A full-screen,
+unscaled, unflipped sprite with no translucency, night filter or view tint
+can use the existing transparent image blitter without colour lookups.
+The identity test also checks the palette table's identity, so another
+palette does not accidentally enter this path.
+
+`core/tools/artgen.c` additionally generates `core/gen/art_rows.c` from
+the unchanged sprite pixels. This GBA-only metadata contains an index per
+frame and two bytes per row: its first nonzero column and exclusive right
+edge, with an opaque-row flag. The fast path can bulk-copy a fully opaque
+row while retaining transparent holes in other rows. The original artwork,
+dimensions and image UIDs remain unchanged. Current metadata describes
+6,029 rows in 194 frames and occupies 12,448 ROM bytes, with no persistent
+RAM allocation. Future frames that exceed the packed format use a sentinel
+and retain the normal renderer.
+
+The Mode 4 terrain, ordering, sprite setup and row helpers share a new
+`OVL_OW` group in the existing IWRAM overlay slot. The ROM mode dispatcher
+loads the group before entering it. No overlay code replaces itself.
+The linker continues to enforce the main-stack reserve and the separate
+tile/OBJ scratch reservation; the slot's maximum size does not increase.
+Portrait contour finishing can use spare OW code space while this group
+is already loaded. Other scenes use the identical ROM finishing algorithm,
+without switching a live caller's overlay or reducing the main stack.
+
+Static props can also use exact precoloured ROM pixels. The generator
+`gba/tools/sprite_shades.c` applies the original colormap, then night tint,
+then scene tint for all sixteen screen-space Bayer phases. It deduplicates
+identical buffers and emits a 12,324,264-byte SHD2 blob: 132 lighting states,
+893 frame/state combinations and 14,288 complete phase variants. The rows
+have explicit zero padding so source and destination agree modulo four;
+opaque spans can then copy aligned words without a per-pixel shuffle.
+The padding never changes the image dimensions or reaches the picture.
+Coverage includes ordinary day/night clock
+states, invaded red pulses, Hellvile purple, and additional purple fog
+states for the heavily repeated trees and lamps. Impling and Puff Demon
+frames also cover the measured level-14 invasion pulses. The original pixels,
+dimensions and row bounds are unchanged. Unsupported states, custom maps
+and dynamic bodies retain the ordinary mapped renderer. Lookup checks the
+canonical frame pointer, exact palette identities and linked blob bounds.
+No persistent RAM cache is added.
+
+Procedural NPC bodies are checked against the final GBA camera before
+requesting a cache image. This includes scripted camera motion, shake,
+fractional negative positions, hop height and the ground shadow. Only
+completely clipped bodies are excluded; their quest markers and emotes
+are still collected independently, and all NPC simulation continues.
+The controlled character still receives the first image request.
+
+Canonical roster residents and the six default/hero presets have an exact
+ROM pose bank generated by the unchanged procedural body painter. It
+contains 16,096 poses (four directions and four phases for 1,006 records)
+in a 4,302,952-byte independently compressed BDY1 asset. The lookup requires
+the exact genes, species and status, the original palette, the normal
+slider range, and no deep-look override run. Every altered or unsupported
+appearance keeps the live procedural path. A valid pose decodes into the
+ordinary protected cache entry, with its normal UID and batch lifetime.
+The decoder bounds every source read, destination write and back-reference;
+a failed decode drops the unpublished entry and falls back to the painter.
+The pose bank adds no persistent RAM, and is excluded from Hoof and the
+engine-test cartridges. The 32 MiB cartridge capacity check remains active.
+
+The two standing poses used by the credits crowd also have exact raw
+copies at uniform light levels 12 and 14. `gba/tools/body_pose_shades.c`
+derives all 4,024 images from BDY1 and the original colormap; its BPS1 bank
+occupies 1,641,832 ROM bytes, including row bounds. The complete decoded
+cache allocation carries a pose hint in existing structure padding. The
+hint is cleared on allocation, drop and reset, and is accepted only for
+the original complete image with matching owner, status, dimensions and
+pose. Copied images, stale UIDs and unfinished jobs cannot borrow it.
+Only a full-screen, unscaled, unmirrored, opaque draw with the original
+palette and these exact lighting states can use the raw span path. All
+other appearances, poses and effects keep the ordinary mapped renderer.
+Linked ROM validation uses one byte of state; there is no new image buffer.
+
+The credits' first large heading uses the existing shared image pool for
+the same transparent text pixels. It is baked after the world consumes
+the borrowed body list, with the translated text and UI options in its
+key. A clipped, oversized, multiline or intercepted heading, or a full
+pool, keeps the original rectangle path. Transparent pixels preserve the
+moving crowd underneath. Both existing credits speed gates now pass with
+the complete crowd: 28.7 FPS in the first heading window and 24.9 FPS later.
+The earlier workload governor had passed by dropping most of that crowd;
+neither sprite omissions nor lower speed gates are used here.
+
+The terrain cache now searches a second pair of entries after a primary
+miss. This prevents the repeated water/static-face collision observed in
+the night park, while preserving the existing capacity, keys, generation
+stamps and the half-cache restriction used by scene scratch.
+Mode 4 cache hits and VRAM-source selection run in the existing OW code
+slot; misses retain the original builder and eviction decision. Repeated
+ground runs also copy at either halfword alignment, reading each source
+row once instead of redispatching every tile when the camera moves by two
+pixels. The complete source pattern and clipped edge pixels are unchanged.
+The shadow/contact loop similarly computes its row bounds and pair count
+once and preserves odd-edge neighbours with halfword writes. Independent
+ARM measurements show 17.8% fewer cycles for the original shadow maps over
+the tested rectangle matrix, with identical framebuffer output.
+
+The ordinary 16-pixel terrain copier uses halfword DMA when its destination
+is two bytes past word alignment. Clipped even-width terrain strips use a
+separate small OW helper, with the same 16-byte source stride and 240-byte
+screen stride. A ROM chooser admits only aligned, nonempty strips narrower
+than a tile while the OW group is already loaded; all other layouts keep
+the existing blitter. The DMA transfers are immediate and non-overlapping.
+This removes repeated row setup at viewport and raised-ground edges without
+changing clipping or reserving additional scratch space.
+
+Petal/confetti waves and firework positions use exact integer tables.
+The wave helper preserves the original signed remainder, angle truncation
+and negative rounding over the complete 32-bit clock range. The GBA-only
+firework table stores all 602 age/spark combinations in 2,408 ROM bytes;
+launch frames and unsupported ages keep the original calculation. Every
+particle, spark, trail, colour and random-number update is preserved.
+
+Performance measurements include overlay loads, normal timing policy,
+complete scenery and actual presented-frame gaps. Removing the governor
+by itself is insufficient: the complete scene must also be optimized.
+
+The shared NPC update reuses its crowd pointer and lazily reads common
+night/dialogue inputs once per update. Nothing persists into the next
+update, so a conversation or clock transition takes effect immediately.
+Equivalent byte-phase arithmetic avoids slow divisions for demon motion.
+The simulation also skips pure trait reads in branches whose result does
+not depend on them. Before/after traces cover all fields of 40 actors for
+1,200 updates on each of the plaza, invaded and park maps; movement,
+facings, timers, emotes and RNG order are identical.
+Authored job titles also have a generated 1,000-byte venue table, checked
+against the original classifier for every title. Renamed/replaced records
+retain the string scan. The original cache warmup and per-tick lookup budget
+remain in effect, preserving each resident's activity timing and RNG order.
+
+Toast geometry measures its text once per request. Its vertical overlap
+test uses the complete drawn bounds instead of a six-pixel extra margin
+that crossed the clear gap below the HUD. This allows the unchanged clock
+and objective panels to retain their pixels during a notification. The
+horizontal placement cushion remains, and multiline input retains a
+conservative vertical bound. Whole-animation pixel comparisons cover
+themes, fonts, languages, button icons, scrolling and entrance/exit frames.
+
+The objective and clock panels compact their overlapping captured drawing
+rectangles into a disjoint union before retaining them. The final source
+pixels are copied once, and the existing animated hole is cut out as before.
+The bounded union never increases the rectangle count; complex captures
+fall back to their original records. Capture does more work once, while
+unchanged HUD frames copy fewer pixels. Actual-cartridge comparisons cover
+both framebuffer pages, both x alignments, clipped panel placements and
+unchanged pixels outside the panel.
+
+The animated objective star also has a guarded rectangle shortcut. Panel
+bookkeeping proves that its entire hole cannot touch the body of any other
+shown panel. Only a complete rectangle inside that hole can bypass C
+damage tracking. Capturing, restoring or suspending a panel disables the
+shortcut, as does the beginning of a new frame. This adds sixteen bytes
+of persistent state and keeps the ordinary Mode 4 clipping/fill routine.
+It does not skip drawing or weaken overlap tracking outside the proven hole.
+
+## First-person ports
+
+PlayStation retains the selected Normal or Near distance (18 or 12 cells),
+with explicit level caps. Prior frame cost no longer changes that horizon.
+The production selector, DDA and sprite visibility path have a 768-case
+host regression, including fullbright bodies just inside the selected
+boundary. A read-only emulator observer also checks complete character
+images in RAM, their exact VRAM texels and the submitted textured polygons.
+
+Dreamcast retains its selected/manual/level distance and builds the current
+camera view on every drawn tick. The former workload distance cuts,
+repeated stale views and backdrop-only branch are removed. Every visible
+billboard source uploads immediately, including new character facings.
+Optional lighting copies keep their existing bounded warmup and complete
+source-image fallback. Fog, projection, ray preferences, depth order and
+resource limits remain as specified by each setting.
+
+## Reproducing the checks
+
+```sh
+make -C core -j8 test
+make -C core runner
+python3 core/tools/tests/body_continuity.py \
+  --native-build core/build --out core/build/body-continuity
+make -C core check-gen
+make -C gba -j2 rom harness
+make -C gba test-ow-visibility
+make -C gba test-ow-ground
+make -C gba test-ow-body-bounds
+make -C gba test-body-poses
+make -C gba test-ow-sprite-pixels
+make -C gba test-ow
+```
+
+The standalone continuity runner recompiles the real portrait sources
+with `DOOMO_PLATFORM_GBA`, while preserving the reused native town ABI
+with 1,000 resident slots. It denies voluntary slices and supplies no idle
+pumping. It verifies direction progress with changing stride phases,
+player/background contention, eight residents in stable list order,
+orphaned portrait jobs, batch capacity and cache identity after the entire
+deferred list has been assembled. These are scheduling/identity checks,
+not emulated CPU timing measurements.
+
+`gba/harness/test_ow_sprite_pixels.c` calls the cartridge's actual ARM
+renderer. It compares the framebuffer with an independent scalar oracle
+and a separate cartridge, checks source/framebuffer/stack guards, and
+validates generated row metadata against the actual ROM pixels. Its
+arguments are `BASE.gba BASE.nm NEW.gba NEW.nm`; both symbol files must
+match their cartridges. The candidate's actual mapped entry is tested at
+every baked state/frame/phase, including clipped origins. The lookup must
+return the exact expected ROM pixels before the draw is compared. The
+current coverage is 31,704 sprite cases and 66,992 guarded ARM calls, plus
+625 portrait finishing pixel/id comparisons across all five overlay groups.
+Compile the same file with the ARM compiler and
+`-DPORTRAIT_FINISH_ABI_ONLY=1` to verify its private canvas offsets.
+
+For a self-contained CI run the same cartridge can be supplied in both
+positions: the baseline instance calls the general resident sprite path,
+and the candidate instance calls the optimized helpers. The independent
+scalar mapper remains a separate expected result. Historical-ROM
+comparisons additionally establish that existing artwork did not change.
+
+The body-pose oracle executes all 16,096 poses through the real cartridge
+painter and lookup/decoder, comparing 6,180,864 pixels. Its same-ROM mode
+forces the reference through the procedural painter using an explicit zero
+override of a non-chibi field; it does not compare the ROM asset to itself.
+Eligibility checks include edited genes, species and age, non-alive states,
+custom palette/slider settings and deep runs. Separate checks cover damaged
+streams, entry reuse, UIDs and retained images under cache pressure.
+It also checks every precoloured standing image and its actual ARM span
+draw, palette/lighting fallbacks, malformed headers, the complete world
+dispatcher, and pose metadata through reset, eviction and UID wrap.
+Credits checks compare original text with cached text over patterned
+backgrounds, then exercise language/options, pool pressure, transparent
+gaps and retained body identities. Separate English/Spanish scene runs
+compare 240 complete frames before and after the title optimization.
+
+The early body-bounds oracle checks 54,992 geometry cases, including
+negative fractions and shadows without a visible body, followed by actual
+camera and marker/emote cases. The ground oracle compares 144 complete
+terrain views and 928 guarded repeated-tile calls across both destination
+alignments, EWRAM/VRAM sources, all row heights and viewport-sized runs.
+It also checks 96 ordinary tile copies and 1,344 clipped-strip cases across
+ROM/EWRAM/VRAM sources, all seven even strip widths and all sixteen row
+heights, with complete source/framebuffer/ABI guards.
+It also compares 5,820 shadow rectangles with an independent scalar mapper
+and an older cartridge, including odd edges, original/custom colormaps,
+palette zero, an unaligned map, and complete framebuffer/LUT/stack guards.
+
+`gba/harness/test_ow_visibility.c` varies the prior workload and verifies
+that complete-scene pixels do not change with that workload. Its separate
+depth-order and offscreen controls ensure that true clipping still works.
+The movement script `gba/harness/scripts/sprite_movement.txt` uses ordinary
+timing through day/night plaza, invaded map and Chapter 4 park. Scene
+assertions prevent an accidental nest encounter from substituting a fast
+combat view for the intended overworld measurement.
+
+For review video, the harness's `--record-rgb FILE` writes every mGBA
+scanout as 240x160 RGB24, including repeated refreshes. The rate is exactly
+`16777216/280896` Hz. Recording does not force the game to draw or alter
+its timing. A normal timing route should accompany the video; `sync on`,
+`vhash-seq` and `PSLICE_DET=1` are useful pixel tools but do not prove normal
+gameplay pacing.
+
+Before a release, record the tested source, cartridge/disc hashes,
+complete-scene drawn FPS and frame gaps, turn/visibility results and the
+finite route coverage for each port. A build result alone is not a
+gameplay or physical-hardware validation.

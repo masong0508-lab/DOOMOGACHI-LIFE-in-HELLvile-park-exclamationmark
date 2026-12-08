@@ -1183,16 +1183,21 @@ int ui_toast_last_rect(int *x, int *y, int *w, int *h)
  * so a burst of toasts clears instead of covering the screen's title row. */
 #define TOAST_BEAT 14
 #define TOAST_SHOW_QUEUED 48
-static int toast_overflow(int w)
+/* Width is measured once per geometry request, including translation. */
+static int toast_width(int *overflow, const char **translated)
 {
-    int o = ui_text_width(toast_msg[0]) - (w - 22);
-    return o > 0 ? o : 0;
+    const char *s = lang_tr(toast_msg[0]);
+    int text = ui_width_raw(s);
+    int w = DOOMO_MIN(text + 22, plat_screen_w() - 8);
+    int o = text - (w - 22);
+    *overflow = o > 0 ? o : 0;
+    if (translated) *translated = s;
+    return w;
 }
 
-static int toast_show(int w)
+static int toast_show(int overflow)
 {
-    int o = toast_overflow(w);
-    if (o > 0) return TOAST_SHOW + TOAST_BEAT + o;
+    if (overflow > 0) return TOAST_SHOW + TOAST_BEAT + overflow;
     return toast_n > 1 ? TOAST_SHOW_QUEUED : TOAST_SHOW;
 }
 
@@ -1217,33 +1222,43 @@ static int toast_x(int t, int w, int show)
 }
 
 /* 1 when the toast that ui_toast_draw() draws later in this same frame can
- * touch the rect (x, y, w, h): its box, its drop shadow and its sparkle, with
- * a margin. The HUD asks before a retained panel (platform.h plat_panel_begin):
+ * touch the rect (x, y, w, h): its box, its drop shadow and its sparkle. The HUD asks before a retained panel (platform.h plat_panel_begin):
  * a panel the toast covers is spoiled on every frame, so drawing it plainly
  * is the same picture for less work (a capture costs more than a draw). It
  * only has to be generous: a false 1 costs a capture, never a pixel. */
 int ui_toast_over(int x, int y, int w, int h)
 {
-    int tw, tx, show, ty = toast_y;
+    const char *text;
+    int tw, tx, show, over, bottom = 17, ty = toast_y;
     if (toast_n == 0) return 0;
-    tw = DOOMO_MIN(ui_text_width(toast_msg[0]) + 22, plat_screen_w() - 8);
-    show = toast_show(tw);
+    tw = toast_width(&over, &text);
+    show = toast_show(over);
     if (toast_t >= TOAST_IN + show + TOAST_OUT) return 0;
     tx = toast_x(toast_t, tw, show);
-    /* the toast panel's rect (x, y - 1, w + 2, 18) at this frame's lane, plus 6 px */
-    return !(x + w <= tx - 6 || x >= tx + tw + 2 + 6 || y + h <= ty - 1 - 6 || y >= ty - 1 + 18 + 6);
+    /* The shadow ends at y + 16, the sparkle starts at y - 1, and
+     * every single-line font/button cap stays between them. A vertical
+     * margin crossed the clear gap below the HUD and forced full redraws.
+     * Keep the horizontal cushion used to place the moving region banner.
+     * Multiline input is unusual, but unclipped text must still be covered:
+     * y + 4 text, eight glyph rows and one possible shadow row per last line.
+     * The scrolling path treats newlines as spaces and stays on one row. */
+    if (!over) {
+        int text_bottom = 13;
+        while ((text = strchr(text, '\n')) != NULL) { text_bottom += FONT_LINE; text++; }
+        bottom = DOOMO_MAX(bottom, text_bottom);
+    }
+    return !(x + w <= tx - 6 || x >= tx + tw + 2 + 6 || y + h <= ty - 1 || y >= ty + bottom);
 }
 
 /* The toast holds still from the end of its slide-in to the start of its slide-out, but a line wider than its pill
- * also scrolls (toast_overflow) and is steady only once the scroll has ended. The sparkle is the one thing that
+ * also scrolls and is steady only once the scroll has ended. The sparkle is the one thing that
  * keeps changing; a scene that keeps the frame lets it step with the scene. */
 int ui_toast_steady(void)
 {
-    int tw, show, o;
+    int show, o;
     if (toast_n == 0) return 0;
-    tw = DOOMO_MIN(ui_text_width(toast_msg[0]) + 22, plat_screen_w() - 8);
-    show = toast_show(tw);
-    o = toast_overflow(tw);
+    (void)toast_width(&o, NULL);
+    show = toast_show(o);
     if (toast_t < TOAST_IN || toast_t >= TOAST_IN + show) return 0;
     if (o > 0 && toast_t - TOAST_IN - TOAST_BEAT < o) return 0;
     return 1 + toast_gen;
@@ -1276,9 +1291,8 @@ void ui_toast_draw(void)
         plat_log(lg);
     }
     st = ui_style(WIN_CREAM);
-    w = DOOMO_MIN(ui_text_width(toast_msg[0]) + 22, plat_screen_w() - 8);
-    show = toast_show(w);
-    over = toast_overflow(w);
+    w = toast_width(&over, NULL);
+    show = toast_show(over);
     off = over > 0 ? DOOMO_CLAMP(t - TOAST_IN - TOAST_BEAT, 0, over) : 0;
     x = toast_x(t, w, show);
     toast_rect[0] = (int16_t)x; toast_rect[1] = (int16_t)y;

@@ -30,7 +30,7 @@
 #   * If core/tools/artgen*.c exist, artgen is built natively from
 #     core/tools/artgen*.c + core/art/*.c + $(ARTGEN_CORE) and run as
 #         $(BUILD)/artgen --out-root DIR
-#     (it must write DIR/core/gen/art_data.c).
+#     (it writes DIR/core/gen/art_data.c and the GBA-only art_rows.c).
 #   * Last, ulgen (core/tools/ulgen.c, linked with the native core objects)
 #     writes DIR/core/gen/unlock_index.c from the unlock registry.
 #   Generators must be deterministic (byte-identical output every run).

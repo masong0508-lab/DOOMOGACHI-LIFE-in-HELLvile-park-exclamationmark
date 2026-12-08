@@ -1064,17 +1064,52 @@ void ow_add_billboard(int32_t x, int32_t y, int z, const DoomoImage *img, int fl
     add_bb(x, y, z, img, flags, light);
 }
 
+#ifdef DOOMO_PLATFORM_GBA
+/* The broad story box also admits citizens beyond the GBA's picture. Do
+ * not compose their procedural body until either it or its ground shadow
+ * can reach the screen. Markers and emotes have their own taller bounds
+ * and are still collected separately. These scroll values are refreshed
+ * once per billboard batch, including scripted camera offsets and shake. */
+static int32_t ow_body_scroll_x, ow_body_scroll_y;
+
+int ow_body_in_view(int32_t x, int32_t y, int z)
+{
+    /* add_bb makes Q16 from Q4; the renderer first arithmetic-shifts to
+     * whole world units, then divides by four toward zero. In particular,
+     * negative fractional positions must not be shortened to x / 64. */
+    int cx = (x >> 4) / 4 - ow_body_scroll_x;
+    int fy = (y >> 4) / 4 - ow_body_scroll_y;
+    int bx = cx - BODYSPR_W / 2;
+    int by = fy - BODYSPR_H - z / 4;
+    int half = BODYSPR_W / 3 + 1;
+    if (bx < 240 && bx + BODYSPR_W > 0 && by < 160 && by + BODYSPR_H > 0)
+        return 1;
+    return cx - half < 240 && cx + half + 1 > 0 && fy - 1 < 160 && fy + 1 > 0;
+}
+#endif
+
 static void build_billboards(void)
 {
     int32_t vx0 = ow.camx - 640 * OWQ, vx1 = ow.camx + 640 * OWQ;
     int32_t vy0 = ow.camy - 700 * OWQ, vy1 = ow.camy + 520 * OWQ;
     int i, cx, cy, z, frame;
+    const DoomoImage *player_img;
     /* Keep prop animation on the overworld's simulation clock. A dialogue
      * pauses story_update(), but doomo_frame_count() continues: using the
      * global tick here can pick a different sprite frame on the console and
      * host reference when their dialogue captures land a tick apart. */
     uint32_t t = ow.t, t5 = t / 5;
     ow_bb_count = 0;
+#ifdef DOOMO_PLATFORM_GBA
+    {
+        int32_t ox, oy;
+        ow_cam_offset(&ox, &oy);
+        ow_body_scroll_x = (((ow.camx + ox + view_shake(0)) / OWQ) / 4 - 120) & ~1;
+        ow_body_scroll_y = ((ow.camy + oy + view_shake(1)) / OWQ) / 4 - 80;
+    }
+#endif
+    frame = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
+    player_img = bodyspr_image_player(playas_avatar(), ow.dir, frame);
     /* props (V13: their cell, sprite, flags and frame count are in the prop,
      * set when it was loaded; the floor and the frame are still read here) */
     for (i = 0; i < ow_prop_count; i++) {
@@ -1122,19 +1157,19 @@ static void build_billboards(void)
     }
     /* the player */
     {
-        int f = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
         cx = ow.px / OW_CELL;
         cy = ow.py / OW_CELL;
         z = ow_floor_h(cx, cy) * DOOMO_HEIGHT_STEP;
         if (!ow.moving && ((t / 20) & 1)) z += 2;        /* breathing */
-        bodyspr_lazy(2);        /* V11, SP2 (every map): slice a new facing's render; never skip the player */
-        add_bb(ow.px, ow.py, z, bodyspr_image(playas_avatar(), ow.dir, f), BB_SHADOW | BB_KEEP_VISIBLE, 1);
-        bodyspr_lazy(0);
+        add_bb(ow.px, ow.py, z, player_img, BB_SHADOW | BB_KEEP_VISIBLE, 1);
     }
     /* PA4: the hero, left where you switched away */
     if (!ow.visit && !playas_is_hero() && pa_hero_ok && pa_hero.map == ow.map) {
         int32_t hx = (int32_t)pa_hero.x * OWQ, hy = (int32_t)pa_hero.y * OWQ;
         z = ow_floor_h(hx / OW_CELL, hy / OW_CELL) * DOOMO_HEIGHT_STEP;
+#ifdef DOOMO_PLATFORM_GBA
+        if (ow_body_in_view(hx, hy, z))
+#endif
         add_bb(hx, hy, z, bodyspr_image(DOOMO_PLAYER_ID, pa_hero.dir & 3, 0), BB_SHADOW, 1);
     }
 }
@@ -1269,9 +1304,11 @@ static void story_draw(void)
     }
     if (ow.pause && pause_held) { owfx_draw_pause(); return; }   /* U4: the world is the held frame */
     if (dh_held()) return;                         /* SP5: the world is the held frame, the band is back */
+    bodyspr_batch_begin();
     build_billboards();
     ow_view_fill(&v);
     plat_overworld(&v);
+    bodyspr_batch_end();
     owfx_draw_world();
     if (!ow.visit) ow_spawn_draw();                /* --- S1 M5 --- */
     camfx_apply();                                 /* --- S1 M5: the world shakes, the HUD does not (PS1) --- */

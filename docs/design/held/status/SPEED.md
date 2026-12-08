@@ -1,5 +1,87 @@
 # Stream SPEED: status
 
+## December 7, 2026 — sprite visibility and responsive turning
+
+Scope: BOREagotchi TIME! in HELLVILE PARK and Universe's Hoof, including
+GBA, PlayStation, PlayStation 2 and Dreamcast. The owner's GBA footage
+shows residents and props disappearing in the fountain plaza, and a
+player that keeps an old facing while walking in other directions. The
+PS1 reference supplies the intended populated, stable presentation.
+
+Confirmed defects: the GBA workload governor removes visible sprites;
+changing stride phases can indefinitely delay a new facing; background
+portrait work can block the player's turn; deferred body lists can borrow
+pixels that another cache allocation overwrites. The fixes remove the
+workload cull, protect complete borrowed images, prioritize the player's
+new direction, and preserve useful in-progress facing work. The selected
+PS1 horizon and current Dreamcast view also remain complete under load.
+
+The final local GBA cartridge keeps the full scenery and measures:
+
+| Ordinary movement window | Day drawn FPS | Night drawn FPS |
+|---|---:|---:|
+| Plaza, idle / cold turns / running | 30.0 / 30.0 / 30.0 | 30.0 / 30.0 / 30.0 |
+| Invaded map, idle / cold turns / running | 28.2 / 29.5 / 29.2 | 28.8 / 26.2 / 28.7 |
+| Chapter 4 park, idle / cold turns / running | 29.8 / 30.0 / 30.0 | 30.0 / 29.4 / 26.8 |
+
+These are ordinary mGBA timing measurements, not synchronized pixel tests
+or physical-hardware results. Every measured plaza frame uses two hardware
+refreshes (33.5 ms). Busy invaded/park windows include three-refresh frames
+(50.2 ms maximum gap inside these active measurement windows), so a
+constant 30 FPS is still unfinished there. Scene loading and settling are
+reported separately and still include 184.2-200.9 ms gaps. The complete
+six-scene route takes 2,358 logic ticks and 5,244
+hardware refreshes. The earlier complete-scene HUD/shadow checkpoint ran
+the park at 22.8/20.5 FPS; the exact effect math, retained-panel union,
+guarded star-hole path and clipped-terrain DMA reduce its running work
+from 37.0/39.4 ms to 31.5/34.0 ms. No characters or effects were removed.
+
+The preceding complete-scene checkpoint's read-only controller observer
+checks 292 complete plaza/night
+park views, 6,163 visible sprite submissions and 1,485 complete body draws.
+All 80,922 checks pass. Every visible submission reaches the renderer once;
+both routes cover all sixteen player direction/phase poses with the
+requested pose on the first drawn frame. An untouched harness produces
+identical timing/hash/completion records (957 refreshes, 431 ticks).
+Recordings retain every hardware refresh, including repeated pictures.
+Shorter night-park observer windows span 24.4-30.0 FPS; this is finite
+route coverage, not a whole-game constant-rate claim.
+
+Restoring the complete credits crowd exposed another real bottleneck:
+the old governor passed the opening speed gate with about 1.7 sprite draws
+per frame; the corrected view submits about 37. Exact standing-body
+precolouring and the same large heading cached in the existing image pool
+restore both unchanged gates with the full parade: 28.7 FPS in the first
+window and 24.9 FPS later. All four enabled screen groups (story, action,
+creator and library) pass. The title change preserves all 240 synchronized
+English/Spanish frame hashes and four screenshot pairs.
+
+Fresh Hoof validation passes 50 controller/save/recovery processes and
+40 ordinary movement windows across Riley/Jules and both views. All 3,200
+drawn frames take exactly two refreshes. Perspective work averages
+18.4-21.1 ms (28.5 ms maximum); overhead averages 10.5-12.4 ms (19.6 ms
+maximum). Its ROM SHA-256 is
+`0ed4d28326bfad0fc2e4fde6b1ae3a8f8440ed92ce8b80c7de0c94684da7a59f`.
+
+Actual-ARM verification includes all 16,096 canonical body poses, 31,704
+sprite pixel cases, 144 terrain views, 928 repeated-tile cases, 96 ordinary
+tile copies, 1,344 clipped-strip cases and 5,820 shadow rectangles. Retained
+panel checks cover both pages and x alignments, clipped placements, holes
+and untouched neighbours. Native validation passes 1,956 unit tests;
+generated files are current. Reproduction commands and rendering contracts
+are in `docs/SPRITE_RENDERING.md`.
+
+The cartridge uses 31,762,748 bytes of the 32 MiB capacity; its padded ROM
+SHA-256 is `9768febcf902a709367e18c1ab542b9d301e74dc07234c53940e0b963ad07804`.
+The OW group is 11,060/11,096 bytes. Main-stack reserve is 6,176 bytes
+(6,144-byte minimum) and EWRAM has 2,764 bytes free. The standing-body
+bank adds 1,641,832 ROM bytes and one byte of validation state (eight bytes
+after link alignment); its per-entry metadata uses existing padding and
+the heading reuses the existing pool. A measured-slower body-row cache,
+an unused odd-edge specialization and a slower ARM UI replay experiment
+were removed. Physical-console verification and the remaining busy-scene
+30 FPS gaps remain open.
+
 ## December 6, 2026 — BOREagotchi and Hoof optimization pass
 
 Owner scope: BOREagotchi TIME! and Universe's Hoof in this repository,

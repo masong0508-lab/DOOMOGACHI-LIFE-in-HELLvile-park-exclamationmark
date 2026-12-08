@@ -14,6 +14,10 @@
  */
 #include "doomo/playas.h"
 #include "overworld_int.h"
+#ifdef DOOMO_PLATFORM_GBA
+#include "../gen/ow_firework_offsets.h"
+#endif
+#include "overworld_wave.h"
 
 /* ---- generated bubble images ------------------------------------------------------- */
 #define MK_W OWFX_MK_W
@@ -281,7 +285,7 @@ void owfx_update(void)
         if (!p->kind) continue;
         p->x = (int16_t)(p->x + p->vx - dcx);
         p->y = (int16_t)(p->y + p->vy - dcy);
-        if (p->kind == PT_PETAL || p->kind == PT_CONFETTI) p->x = (int16_t)(p->x + ui_wave((int)ow.t + p->ph, 40, 3));
+        if (p->kind == PT_PETAL || p->kind == PT_CONFETTI) p->x = (int16_t)(p->x + owfx_wave40_3((int)ow.t + p->ph));
         if (p->kind == PT_FIREFLY) { p->vx = (int8_t)ui_wave((int)ow.t + p->ph * 4, 80, 3); p->vy = (int8_t)ui_wave((int)ow.t + p->ph * 7, 110, 2); }
         if (--p->life == 0 || p->x < -64 * 8 || p->x > (sw + 64) * 8 || p->y < -32 * 8 || p->y > (sh + 32) * 8)
             p->kind = 0;
@@ -338,13 +342,28 @@ void owfx_draw_world(void)
             int y = plat_screen_h() - (plat_screen_h() - f->y) * f->t / 14;
             plat_rect(f->x, y, 1, 3, PAL_RAMP(RAMP_CANDY, 7));
         } else {
-            int r = (f->t - 14) * 3 / 2, n = 14;
             uint8_t c = PAL_PAINT(f->col, f->t > 44 ? 0 : f->t > 30 ? 1 : 2);
-            for (k = 0; k < n; k++) {
-                int a = k * DOOMO_ANG_FULL / n + f->t * 8;
-                int sx = f->x + FIX2INT(fx_cos(a) * r), sy = f->y + FIX2INT(fx_sin(a) * r) + (f->t - 14) / 6;
-                plat_rect(sx, sy, 2, 2, c);
-                if (f->t < 30) plat_rect(sx - (FIX2INT(fx_cos(a) * 3)), sy - FIX2INT(fx_sin(a) * 3), 1, 1, PAL_WHITE);
+#ifdef DOOMO_PLATFORM_GBA
+            /* Firework ages and all fourteen trajectories are fixed. The
+             * ROM table contains the exact original integer coordinates,
+             * including falling/trail offsets and negative rounding. */
+            if (f->t <= 56) {
+                const OwFireworkOffset *p = ow_firework_offsets[f->t - 14];
+                for (k = 0; k < 14; k++, p++) {
+                    int sx = f->x + p->x, sy = f->y + p->y;
+                    plat_rect(sx, sy, 2, 2, c);
+                    if (f->t < 30) plat_rect(sx - p->trail_x, sy - p->trail_y, 1, 1, PAL_WHITE);
+                }
+            } else
+#endif
+            {
+                int r = (f->t - 14) * 3 / 2, n = 14;
+                for (k = 0; k < n; k++) {
+                    int a = k * DOOMO_ANG_FULL / n + f->t * 8;
+                    int sx = f->x + FIX2INT(fx_cos(a) * r), sy = f->y + FIX2INT(fx_sin(a) * r) + (f->t - 14) / 6;
+                    plat_rect(sx, sy, 2, 2, c);
+                    if (f->t < 30) plat_rect(sx - (FIX2INT(fx_cos(a) * 3)), sy - FIX2INT(fx_sin(a) * 3), 1, 1, PAL_WHITE);
+                }
             }
         }
     }
@@ -411,13 +430,15 @@ typedef struct ObjPill { const char *o; char buf[96]; int maxw, w, lines, ph; } 
 
 static int objective_pill(ObjPill *g)
 {
+    int text_width;
     g->o = ow.visit ? "Free stroll - enjoy the town!" : story_objective();
     g->maxw = plat_screen_w() - 92;
     if (!g->o || !g->o[0]) return 0;
     doomo_snprintf(g->buf, sizeof(g->buf), "%s", g->o);
-    if (ui_text_width(g->buf) <= g->maxw) {
+    text_width = ui_text_width(g->buf);
+    if (text_width <= g->maxw) {
         g->lines = 1;
-        g->w = ui_text_width(g->buf) + 20;
+        g->w = text_width + 20;
     } else {
         g->lines = ui_text_wrap(0, 0, g->maxw, g->buf, 0, 0);
         if (g->lines > 2) { fit(g->buf, g->o, sizeof(g->buf), g->maxw * 2 - 12); g->lines = 2; }

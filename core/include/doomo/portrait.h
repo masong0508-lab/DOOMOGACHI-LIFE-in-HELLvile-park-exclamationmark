@@ -52,11 +52,12 @@ void figure_render(const DoomoLook *l, int status, int expr, int anim,
 
 /* Cached DoomoImages for residents (keeps uid stable until the look,
  * status, expression or animation phase changes - i.e. until the pixels
- * change). Small LRU cache: one 18 KB pool shared by all four kinds
+ * change). Small LRU cache: one 18 KB pool (27 KB on GBA) shared by all four kinds
  * (portrait 7 blocks, figure 10, fighter 4, chibi 1 block of 384 bytes);
  * pointers stay valid until a later call evicts them. It holds at least 6
- * portraits, 12 fighters or 48 chibis at once, so draw an image right
- * after asking for it. The cached portrait / figure animate by themselves
+ * portraits, 12 fighters or 48 chibis at once. Draw an image immediately,
+ * or use the body-batch API below when retaining a list of chibis.
+ * The cached portrait / figure animate by themselves
  * (blink, breathing, ear twitch, tail wag, aura, mouth flaps) from
  * doomo_frame_count(), staggered per resident. A new look / expression /
  * status is drawn at once; a new animation phase is re-drawn in slices
@@ -69,9 +70,23 @@ const DoomoImage *portrait_image(int resident_id, int expr);
  * compose in 26 slices with a ~12-tick deadline, without another buffer. */
 const DoomoImage *portrait_image_focused(int resident_id, int expr);
 const DoomoImage *bodyspr_image(int resident_id, int dir, int frame);
-/* V11: while 1 or 2, a body the cache lacks is drawn as a sliced job (GBA only; no-op elsewhere), see portrait.c */
-/* (1: with no facing cached it may be skipped for a few ticks, 2: it is drawn at once; S2-7: 3 is 1 on every
- * platform, the credits parade's) */
+/* Deferred body lists: retain up to 48 distinct body images until end.
+ * Begin before assembling a list and end only after the platform draws it.
+ * A hidden portrait job may be discarded to preserve visible bodies. */
+void bodyspr_batch_begin(void);
+void bodyspr_batch_end(void);
+#if defined(GBA_BODY_POSES)
+/* Private GBA ROM-pose identity of this exact, complete cache allocation.
+ * Zero means live/custom/foreign pixels and requires the ordinary mapper. */
+unsigned bodyspr_pose_hint(const DoomoImage *img);
+#endif
+/* Request the controlled character before background residents. Its new
+ * facing takes priority and completes within the body-job deadline. */
+const DoomoImage *bodyspr_image_player(int resident_id, int dir, int frame);
+/* Modes 1/2 use sliced body jobs on GBA (synchronous elsewhere). Mode 1
+ * may defer a first appearance; mode 2 renders it immediately. Both keep
+ * complete stand-ins, prefer the requested facing, and give new jobs a
+ * four-tick deadline. Mode 3 applies mode 1 on all ports for the parade. */
 void bodyspr_lazy(int on);
 const DoomoImage *figure_image(const DoomoLook *l, int status, int expr);
 /* portrait_hold(1): until portrait_hold(0), a brand-new expression of a

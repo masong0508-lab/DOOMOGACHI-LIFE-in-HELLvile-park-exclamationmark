@@ -74,21 +74,24 @@ class VerifiedFetchTests(unittest.TestCase):
     def test_wrong_download_hash_never_enters_cache(self):
         self.server.payload = b"different emulator"
         result = self.fetch()
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1)
         self.assertFalse(self.target.exists())
         self.assertEqual(list(self.target.parent.iterdir()), [])
+        self.assertEqual(self.server.requests, 1)
 
     def test_corrupt_cache_is_rejected_before_use(self):
         self.target.write_bytes(b"damaged archive")
         result = self.fetch()
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1)
         self.assertEqual(self.target.read_bytes(), b"damaged archive")
         self.assertEqual(self.server.requests, 0)
 
     def test_persistent_404_stops_after_five_attempts_without_cache(self):
         self.server.failures = 100
         result = self.fetch()
-        self.assertNotEqual(result.returncode, 0)
+        # Only a transport failure may select the same-source build fallback.
+        # A corrupt download/cache above must never be mistaken for one.
+        self.assertEqual(result.returncode, 75)
         self.assertEqual(self.server.requests, 5)
         self.assertEqual(list(self.target.parent.iterdir()), [])
 

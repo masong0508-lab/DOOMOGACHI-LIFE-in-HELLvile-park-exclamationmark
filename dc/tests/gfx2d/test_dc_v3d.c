@@ -19,18 +19,16 @@
  *   repeat     the same view twice gives the same polygons, byte for byte
  *   budget     the busiest views stay inside the batch and TA budget,
  *              nothing dropped
- *   gov        DC6C: the governor's rule (dc_gov_step: over a mode's limit the view
- *              loses 3 cells, under its comfort level it gains 2, in between it
- *              stays; Smooth / Balanced / Max detail limits 25 / 29 / 31 ms),
- *              the caps of the Combat detail and Draw distance rows, the sparse
- *              ray fan of Smooth, the entry view that starts short and grows,
- *              no work feed: the picture is the caps' only
+ *   distance   selected mode, Near, manual and per-level caps stay fixed across
+ *              cold entries and hot/cool/late tick sequences; fullbright sprites
+ *              at the selected boundary remain in the current view
  *   tintfit    dc3d_tint_fit: identity for TINT_NONE, b >= 0 everywhere
  *   edge wall  (DC6B) an eye by a low map edge sees the solid block past it, not the sky colour
  *   sprites    (DC6B) three billboards in front of the eye: the sprites' own pixels, their rectangles,
  *              a HUD pill over them
- *   tick       (DC6B) the tick's budget cuts the ray distance, and gives it back on an idle tick
- *   sprite budget  (DC6B) six unseen sprites in one view: at most 3 uploads, the rest wait
+ *   tick       late and consecutive late ticks draw the complete current view
+ *   sprite sources six unseen sources and new facing UIDs draw immediately,
+ *              with complete source pixels even when optional lighting copies run out
  * DC6_ONLY=sprites runs the DC6B tests alone (30 s), DC6_ONLY=parity the parity alone.
  * DC6_PNG=DIR writes the worst frames as DIR/v3d_N_nat.png / _dc.png.
  */
@@ -559,120 +557,121 @@ static void test_sprites(void)
     CHECK(hsum / (hn ? hn : 1) >= 0.97, "sprites: the HUD over them matches only %.1f%%", hsum / (hn ? hn : 1) * 100.0);
 }
 
-/* the tick's budget (view3d.c view_budget): what is left of the 33 ms sets how far the rays go. The host
- * clock is set by the test: every view "costs" dc3d_test_step, the tick has run dc3d_test_tick_us */
+/* Workload is an observation, never a visibility setting. Exercise both the
+ * finished tick's feed and the elapsed time before this view with real batches. */
 extern uint32_t dc3d_test_step, dc3d_test_tick_us;
+static void draw_view(const DoomoView3D *v)
+{
+    plat_begin_frame();
+    plat_clear(PAL_BLACK);
+    dc2d_view3d_draw(v);
+    plat_end_frame();
+}
+
+static uint32_t batch_hash(void)
+{
+    const DcBatch *b = dc3d_batch(dc3d_cur_slot());
+    const uint8_t *p;
+    size_t i, n;
+    uint32_t h = 2166136261u;
+    p = (const uint8_t *)b->p; n = (size_t)b->np * sizeof(b->p[0]);
+    for (i = 0; i < n; i++) h = (h ^ p[i]) * 16777619u;
+    p = (const uint8_t *)b->v; n = (size_t)b->nv * sizeof(b->v[0]);
+    for (i = 0; i < n; i++) h = (h ^ p[i]) * 16777619u;
+    return h;
+}
+
 static void test_tick_budget(void)
 {
+    static const uint32_t elapsed[] = { 0, 12000, 20000, 33000, 60000, 0 };
     DoomoView3D v;
-    int full, mid, low, n_mid, n_full, cut0;
+    uint32_t hash, cut0, held0, bare0, segs0;
+    int i, cells;
     map_load(MAPID_ARENA);
     view_of(&v, doomo_map.w / 2, doomo_map.h / 2, 0, 0);
-    dc3d_test_step = 10000;                       /* a view costs 10 ms at the full distance: K = 312 us per cell */
-    dc3d_test_tick_us = 0;
-    both(&v, rgb);
-    both(&v, rgb);
-    full = dc3d_stats.cast_dist;
-    n_full = dc2d_view3d_cells();
-    CHECK(full == dc_view3d_dist(), "budget: an idle tick casts %d cells, the draw distance is %d", full, dc_view3d_dist());
-    cut0 = (int)dc3d_stats.cut_n;
-    dc3d_test_tick_us = 20000;                    /* 20 ms gone: 33.3 - 7 - 20 = 6.3 ms left, 1.3 x 312 us a cell: 15 cells */
-    dc3d_test_step = 15 * 312;                    /* (a shorter view costs less: the model stays at K = 312) */
-    both(&v, rgb);
-    mid = dc3d_stats.cast_dist;
-    CHECK(mid >= 14 && mid <= 16, "budget: 20 ms spent, the view casts %d cells (want about 15)", mid);
-    CHECK((int)dc3d_stats.cut_n == cut0 + 1, "budget: the cut view is counted");
-    dc3d_test_tick_us = 33000;                    /* nothing left: the shortest view */
-    dc3d_test_step = DC_V3D_DIST_MIN * 312;
-    both(&v, rgb);
-    low = dc3d_stats.cast_dist;
-    n_mid = dc2d_view3d_cells();
-    CHECK(low == DC_V3D_DIST_MIN, "budget: no time left, the view casts %d cells (want %d)", low, DC_V3D_DIST_MIN);
-    CHECK(n_mid < n_full, "budget: the shortest view sees %d cells, the full one %d", n_mid, n_full);
-    dc3d_test_tick_us = 0;
+    dc_view3d_gov_reset();
+    dc_view3d_set_dist(DC_V3D_DIST_MAX);
     dc3d_test_step = 10000;
-    both(&v, rgb);
-    CHECK(dc3d_stats.cast_dist == full, "budget: the next idle tick is back at %d (%d)", full, (int)dc3d_stats.cast_dist);
-    dc3d_test_step = 0;
     dc3d_test_tick_us = 0;
+    draw_view(&v); draw_view(&v);
+    cells = dc2d_view3d_cells(); hash = batch_hash();
+    cut0 = dc3d_stats.cut_n; held0 = dc3d_stats.held_n; bare0 = dc3d_stats.bare_n;
+    for (i = 0; i < (int)(sizeof(elapsed) / sizeof(elapsed[0])); i++) {
+        dc3d_test_tick_us = elapsed[i];
+        segs0 = dc3d_stats.segs;
+        draw_view(&v);
+        CHECK(dc3d_stats.cast_dist == DC_V3D_DIST_MAX, "tick: %u us elapsed shortened rays to %u", elapsed[i], dc3d_stats.cast_dist);
+        CHECK(dc3d_stats.segs == segs0 + 1 && dc2d_view3d_cells() == cells && batch_hash() == hash,
+              "tick: %u us elapsed changed the complete current view (%d/%d cells)", elapsed[i], dc2d_view3d_cells(), cells);
+    }
+    CHECK(dc3d_stats.cut_n == cut0 && dc3d_stats.held_n == held0 && dc3d_stats.bare_n == bare0,
+          "tick: workload cut, repeated or omitted a view");
+    dc3d_test_step = dc3d_test_tick_us = 0;
 }
 
-/* DC6D: with a work feed (the console) the view leaves 15 ms for what comes after it, and a tick that has no
- * room for even the shortest view (10 cells, 1.3 x K us a cell) shows the last tick's picture again, once; with
- * nothing to show again (the one before was a repeat, or no view at all) it draws the backdrop alone */
+/* Consecutive late ticks must use the current camera, including scene entry and
+ * an inset viewport. A frozen old view and a bare backdrop both fail pixel parity. */
 static void test_view_hold(void)
 {
-    DoomoView3D v, w;
-    uint32_t segs0, held0, bare0, cut0;
-    int i, same = 1, same_bare = 1;
-    map_load(MAPID_ARENA);
-    view_of(&v, doomo_map.w / 2, doomo_map.h / 2, 0, 0);
-    view_of(&w, doomo_map.w / 2, doomo_map.h / 2, 2, 0);          /* another heading: a different picture */
+    static const uint32_t elapsed[] = { 16000, 33000, 60000 };
+    DoomoView3D v, previous;
+    uint32_t segs0, held0, bare0;
+    int map, pose, k;
     dc_view3d_gov_reset();
-    dc3d_test_step = 10000; dc3d_test_tick_us = 0;
-    both(&v, rgb); both(&v, rgb);                                 /* K = 312 us a cell; no feed yet: nothing is held */
-    CHECK(dc3d_stats.held_n == 0 && dc3d_stats.bare_n == 0, "hold: no work feed, but %u held %u bare", dc3d_stats.held_n, dc3d_stats.bare_n);
-    dc3d_test_tick_us = 33000;
-    dc3d_test_step = DC_V3D_DIST_MIN * 312;                      /* (the shortest view costs what the model says) */
-    both(&v, rgb);
-    dc3d_test_step = 10000;
-    CHECK(dc3d_stats.held_n == 0 && dc3d_stats.bare_n == 0, "hold: no work feed and 33 ms gone: %u held %u bare (the shortest view is built)",
-          dc3d_stats.held_n, dc3d_stats.bare_n);
-    dc3d_test_tick_us = 0;
-    dc_view3d_work(10000);                                        /* the feed is on */
-    both(&v, rgb);
-    segs0 = dc3d_stats.segs; held0 = dc3d_stats.held_n; bare0 = dc3d_stats.bare_n; cut0 = dc3d_stats.cut_n;
-    CHECK(dc2d_view3d_cells() > 0, "hold: an idle tick builds nothing");
-    memcpy(rgb2, rgb, sizeof(rgb));
-    dc3d_test_tick_us = 12000;                                    /* 33.3 - 15 - 12 = 6.3 ms left: the shortest view costs 4.1 */
-    dc3d_test_step = 15 * 312;
-    both(&w, rgb);
-    dc3d_test_step = 10000;
-    CHECK(dc3d_stats.segs == segs0 + 1 && dc3d_stats.held_n == held0 && dc3d_stats.bare_n == bare0,
-          "hold: 12 ms gone must still build a view (segments %u -> %u, held %u, bare %u)", segs0, dc3d_stats.segs, dc3d_stats.held_n, dc3d_stats.bare_n);
-    CHECK(dc3d_stats.cut_n == cut0 + 1, "hold: ... a cut one");
-    memcpy(rgb2, rgb, sizeof(rgb));                               /* the picture of the last built view */
-    segs0 = dc3d_stats.segs;
-    dc3d_test_tick_us = 16000;                                    /* 2.3 ms left: no room */
-    both(&v, rgb);                                                /* (the eye turned: a built view would differ) */
-    CHECK(dc3d_stats.held_n == held0 + 1 && dc3d_stats.segs == segs0 && dc3d_stats.bare_n == bare0,
-          "hold: 16 ms gone must show the last view again (held %u, segments %u -> %u, bare %u)", dc3d_stats.held_n, segs0, dc3d_stats.segs, dc3d_stats.bare_n);
-    for (i = 0; i < DC2D_W * DC2D_H * 3; i++) if (rgb[i] != rgb2[i]) { same = 0; break; }
-    CHECK(same, "hold: the repeated view is not the last picture (byte %d differs)", i);
-    held0 = dc3d_stats.held_n;
-    dc3d_test_tick_us = 16000;                                    /* again: the one before was a repeat, nothing to show */
-    both(&v, rgb);
-    CHECK(dc3d_stats.bare_n == bare0 + 1 && dc3d_stats.held_n == held0 && dc3d_stats.segs == segs0 + 1,
-          "hold: a second late tick in a row must draw the backdrop (bare %u, held %u)", dc3d_stats.bare_n, dc3d_stats.held_n);
-    CHECK(dc2d_view3d_cells() == 0, "hold: the backdrop alone has %d cells", dc2d_view3d_cells());
-    for (i = 0; i < DC2D_W * DC2D_H * 3; i++) if (rgb[i] != rgb2[i]) { same_bare = 0; break; }
-    CHECK(!same_bare, "hold: the backdrop alone looks like the last view");
-    dc3d_test_tick_us = 0;                                        /* and an idle tick builds again */
-    segs0 = dc3d_stats.segs; held0 = dc3d_stats.held_n; bare0 = dc3d_stats.bare_n;
-    both(&v, rgb);
-    CHECK(dc3d_stats.segs == segs0 + 1 && dc3d_stats.held_n == held0 && dc3d_stats.bare_n == bare0 && dc2d_view3d_cells() > 0,
-          "hold: the next idle tick must build the view (cells %d)", dc2d_view3d_cells());
-    /* another map or viewport is not "the last picture": the backdrop */
-    map_load(MAPID_VAPE_CELLAR);
-    view_of(&w, doomo_map.w / 2, doomo_map.h / 2, 0, 0);
-    dc3d_test_tick_us = 16000;
-    bare0 = dc3d_stats.bare_n; held0 = dc3d_stats.held_n;
-    both(&w, rgb);
-    CHECK(dc3d_stats.bare_n == bare0 + 1 && dc3d_stats.held_n == held0, "hold: a view of another map must not show the old picture");
-    dc3d_test_step = 0;
-    dc3d_test_tick_us = 0;
+    dc_view3d_set_dist(DC_V3D_DIST_MAX);
+    held0 = dc3d_stats.held_n; bare0 = dc3d_stats.bare_n;
+    for (map = 0; map < 2; map++) {
+        map_load(map ? MAPID_VAPE_CELLAR : MAPID_ARENA);
+        for (pose = 0; pose < 3; pose++) {
+            view_of(&v, doomo_map.w / 2, doomo_map.h / 2, pose, pose == 2 ? 30 : 0);
+            if (pose == 2) { v.vx = 20; v.vy = 18; v.vw = 220; v.vh = 160; }
+            dc_view3d_gov_reset();
+            dc3d_test_step = 10000; dc3d_test_tick_us = 0;
+            both(&v, rgb2); both(&v, rgb2); /* complete, warm reference for this pose */
+            if (pose == 0) {
+                /* The late call enters this map from a different live map. */
+                map_load(map ? MAPID_ARENA : MAPID_VAPE_CELLAR);
+                view_of(&previous, doomo_map.w / 2, doomo_map.h / 2, 2, 0);
+                draw_view(&previous);
+                map_load(map ? MAPID_VAPE_CELLAR : MAPID_ARENA);
+            } else {
+                previous = v;
+                previous.angle = (int16_t)((v.angle + 1024) & 4095);
+                previous.vx = previous.vy = 0;
+                previous.vw = DC2D_LW; previous.vh = DC2D_LH;
+                draw_view(&previous);
+            }
+            for (k = 0; k < (int)(sizeof(elapsed) / sizeof(elapsed[0])); k++) {
+                dc3d_test_tick_us = elapsed[k];
+                dc_view3d_work(60000);
+                segs0 = dc3d_stats.segs;
+                both(&v, rgb);
+                CHECK(dc3d_stats.segs == segs0 + 1 && dc2d_view3d_cells() > 0,
+                      "current view: map %d pose %d late tick %d did not build its world", map, pose, k);
+                CHECK(memcmp(rgb, rgb2, sizeof(rgb)) == 0,
+                      "current view: map %d pose %d late tick %d differs from its complete picture", map, pose, k);
+                CHECK(dc3d_stats.held_n == held0 && dc3d_stats.bare_n == bare0,
+                      "current view: map %d pose %d late tick %d reused or omitted the world", map, pose, k);
+            }
+        }
+    }
+    dc3d_test_step = dc3d_test_tick_us = 0;
     dc_view3d_gov_reset();
 }
 
-/* a sprite the cache has not seen costs an upload: a view makes at most V3D_SPR_BUDGET new ones, the rest
- * wait a tick (nine uploads in one tick were a 38 ms tick on Flycast) */
+/* More cold visible sources than the old three-upload allowance must all be
+ * drawn immediately, including a new facing with the same storage but a new UID.
+ * Optional lighting copies may fall back to the complete, darkened source. */
 static void test_sprite_budget(void)
 {
-    static uint8_t pix[6][16 * 16];
-    static DoomoImage img[6];
-    static DoomoBillboard bb[6];
+    enum { NS = 8, VISIBLE = 6, SIDE = 16 };
+    static uint8_t pix[NS][SIDE * SIDE];
+    static DoomoImage img[NS];
+    static DoomoBillboard bb[NS];
+    uint16_t uploaded[SIDE * SIDE / 2];
     DoomoView3D v;
-    int i, d1, d2, k, x, y, ex = 0, ey = 0, found = 0;
+    int i, k, x, y, ex = 0, ey = 0, found = 0, lit, facing;
+    uint32_t deferred0 = dc3d_stats.deferred, dropped0 = dc3d_stats.dropped, failed0 = dc2d_stats.tex_fail;
     map_load(MAPID_VAPE_CELLAR);
     for (y = 2; y < doomo_map.h - 2 && !found; y++)
         for (x = 2; x < doomo_map.w - 2 && !found; x++) {
@@ -680,26 +679,58 @@ static void test_sprite_budget(void)
             view_of(&v, x, y, 0, 0);
             if (line_clear(x, y, (float)fx_cos(v.angle) / 65536.0f, (float)fx_sin(v.angle) / 65536.0f, 200.0f)) { found = 1; ex = x; ey = y; }
         }
-    CHECK(found, "sprite budget: no open line in the map");
-    for (i = 0; i < 6; i++) {
-        float fx = (float)fx_cos(v.angle) / 65536.0f, fy = (float)fx_sin(v.angle) / 65536.0f, dist = 70.0f + 25.0f * (float)i;
-        float lat = (float)(i - 3) * 8.0f;
-        for (k = 0; k < 16 * 16; k++) pix[i][k] = (uint8_t)(1 + (k + i) % 40);
-        img[i].w = 16; img[i].h = 16; img[i].pix = pix[i]; img[i].uid = doomo_image_new_uid();
+    CHECK(found, "sprite sources: no open line in the map");
+    if (!found) return;
+    for (i = 0; i < NS; i++) {
+        float fx = (float)fx_cos(v.angle) / 65536.0f, fy = (float)fx_sin(v.angle) / 65536.0f;
+        float dist = i == VISIBLE ? -100.0f : 70.0f + 25.0f * (float)i;
+        float lat = i == VISIBLE + 1 ? 10000.0f : (float)(i - 3) * 8.0f;
+        img[i].w = SIDE; img[i].h = SIDE; img[i].pix = pix[i];
         bb[i].x = (fix16)(((float)(v.x / 65536) + fx * dist - fy * lat) * 65536.0f);
         bb[i].y = (fix16)(((float)(v.y / 65536) + fy * dist + fx * lat) * 65536.0f);
         bb[i].z = (fix16)(map_floor_z(&doomo_map, ex, ey) * 65536);
-        bb[i].img = &img[i]; bb[i].scale = 256; bb[i].flags = BB_FULLBRIGHT;
+        bb[i].img = &img[i]; bb[i].scale = 256;
     }
-    v.sprites = bb; v.sprite_count = 6; v.player_sprite = -1;
-    both(&v, rgb);
-    d1 = (int)dc3d_stats.deferred;
-    CHECK(d1 >= 3, "sprite budget: six new sprites in one view, %d waited (want at least 3)", d1);
-    both(&v, rgb);
-    both(&v, rgb);
-    d2 = (int)dc3d_stats.deferred;
-    both(&v, rgb);
-    CHECK((int)dc3d_stats.deferred == d2, "sprite budget: still waiting after three views (%d -> %d)", d2, (int)dc3d_stats.deferred);
+    v.sprites = bb; v.sprite_count = NS; v.player_sprite = -1;
+    for (lit = 0; lit < 2; lit++) for (facing = 0; facing < 2; facing++) {
+        const DcBatch *batch;
+        int count = 0, fallback = 0;
+        for (i = 0; i < NS; i++) {
+            for (k = 0; k < SIDE * SIDE; k++) pix[i][k] = k % 7 ? (uint8_t)(1 + (k + i * 3 + facing * 11 + lit * 7) % 40) : 0;
+            img[i].uid = doomo_image_new_uid();
+            bb[i].flags = lit ? BB_FLIPX : BB_FULLBRIGHT;
+            bb[i].light = lit ? -7 : 0;
+        }
+        both(&v, rgb);
+        batch = dc3d_batch(dc3d_cur_slot());
+        for (i = 0; i < batch->np; i++) if (batch->p[i].mode == DC3D_SPRITE) count++;
+        CHECK(count == VISIBLE, "sprite sources: lit %d facing %d drew %d of %d cold bodies", lit, facing, count, VISIBLE);
+        for (i = 0; i < NS; i++) {
+            int slot = dc2d_tex_image_new(&img[i], 0), drawn = 0, equal = 1;
+            const DcTex *tx;
+            if (i >= VISIBLE) {
+                CHECK(slot < 0, "sprite sources: off-screen image %d was uploaded", i);
+                continue;
+            }
+            CHECK(slot >= 0, "sprite sources: lit %d facing %d image %d is absent on its first frame", lit, facing, i);
+            if (slot < 0) continue;
+            tx = dc2d_tex(slot);
+            dc2d_be_tex_read(tx->handle, uploaded, sizeof(uploaded));
+            for (y = 0; y < SIDE; y++) for (x = 0; x < SIDE; x++)
+                if (((const uint8_t *)uploaded)[dc2d_twiddle_index((uint32_t)x, (uint32_t)y, SIDE, SIDE)] != pix[i][y * SIDE + x]) equal = 0;
+            CHECK(equal, "sprite sources: lit %d facing %d image %d has stale/incomplete pixels", lit, facing, i);
+            for (k = 0; k < batch->np; k++) if (batch->p[k].mode == DC3D_SPRITE) {
+                int lv;
+                if (batch->p[k].tex == slot) { drawn++; fallback += lit; continue; }
+                if (lit) for (lv = 1; lv < DOOMO_LIGHT_LEVELS - 1; lv++)
+                    if (dc2d_tex_remap(slot, lv, NULL) == batch->p[k].tex) { drawn++; break; }
+            }
+            CHECK(drawn == 1, "sprite sources: lit %d facing %d image %d has %d submitted polygons", lit, facing, i, drawn);
+        }
+        if (lit) CHECK(fallback > 0, "sprite sources: did not exercise the complete-image lighting fallback");
+    }
+    CHECK(dc3d_stats.deferred == deferred0 && dc3d_stats.dropped == dropped0 && dc2d_stats.tex_fail == failed0,
+          "sprite sources: visible bodies deferred, polygons dropped or texture allocation failed");
 }
 
 /* ---- DC6C: the governor ------------------------------------------------------------------- */
@@ -711,28 +742,16 @@ static int view_dist_of(const DoomoView3D *v)
 
 static void test_gov_rule(void)
 {
-    int d;
-    /* the rule: -3 over the limit, +2 under the comfort level, still in between */
-    CHECK(dc_gov_step(20, 32, OPT3D_BALANCED, 30000) == 17, "gov: Balanced at 30 ms must lose 3 cells");
-    CHECK(dc_gov_step(20, 32, OPT3D_BALANCED, 20000) == 22, "gov: Balanced at 20 ms must gain 2 cells");
-    CHECK(dc_gov_step(20, 32, OPT3D_BALANCED, 27000) == 20, "gov: Balanced at 27 ms must hold (between the limits)");
-    /* the modes differ: 28 ms is fine for Max detail, over the limit for Smooth, in between for Balanced */
-    CHECK(dc_gov_step(20, 32, OPT3D_MAX, 28000) == 20, "gov: Max detail must hold at 28 ms");
-    CHECK(dc_gov_step(20, 32, OPT3D_SMOOTH, 28000) == 17, "gov: Smooth must lose cells at 28 ms");
-    CHECK(dc_gov_step(20, 32, OPT3D_MAX, 32000) == 17, "gov: Max detail must lose cells at 32 ms");
-    CHECK(dc_gov_step(20, 32, OPT3D_BALANCED, 28000) == 20, "gov: Balanced must hold at 28 ms");
-    /* the clamps: never under the minimum, never over the cap */
-    for (d = DC_V3D_DIST_MIN; d <= DC_V3D_DIST_MAX; d++) {
-        int a = dc_gov_step(d, 20, OPT3D_BALANCED, 60000), b = dc_gov_step(d, 20, OPT3D_BALANCED, 1000);
-        CHECK(a >= DC_V3D_DIST_MIN && a <= d, "gov: %d at 60 ms went to %d", d, a);
-        CHECK(b <= 20 || b <= d, "gov: %d at 1 ms went to %d (cap 20)", d, b);
-        CHECK(b >= DC_V3D_DIST_MIN, "gov: %d at 1 ms went to %d", d, b);
-    }
-    CHECK(dc_gov_step(DC_V3D_DIST_MIN, 32, OPT3D_BALANCED, 90000) == DC_V3D_DIST_MIN, "gov: not under the minimum");
-    CHECK(dc_gov_step(31, 32, OPT3D_BALANCED, 1000) == 32, "gov: not over the cap (32)");
-    CHECK(dc_gov_step(12, 12, OPT3D_BALANCED, 1000) == 12, "gov: not over the Near cap (12)");
-    /* an unknown mode reads as Balanced */
-    CHECK(dc_gov_step(20, 32, 77, 30000) == 17, "gov: an unknown mode is Balanced");
+    static const uint32_t work[] = { 0, 10000, 27000, 30000, 60000, 90000 };
+    int d, mode, k;
+    for (mode = 0; mode < 4; mode++) for (d = DC_V3D_DIST_MIN; d <= DC_V3D_DIST_MAX; d++)
+        for (k = 0; k < (int)(sizeof(work) / sizeof(work[0])); k++) {
+            int want = d < 20 ? d : 20;
+            CHECK(dc_gov_step(d, 20, mode, work[k]) == want,
+                  "distance rule: mode %d at %u us changed selected %d (cap 20)", mode, work[k], d);
+        }
+    CHECK(dc_gov_step(0, 32, OPT3D_BALANCED, 0) == DC_V3D_DIST_MIN, "distance rule: clamp the minimum");
+    CHECK(dc_gov_step(50, 32, OPT3D_MAX, 90000) == DC_V3D_DIST_MAX, "distance rule: clamp the maximum");
 }
 
 static void test_gov_caps(void)
@@ -783,52 +802,64 @@ static void test_gov_options(void)
     opt_set(OPT_3D_FAST, OPT3D_BALANCED); opt_set(OPT_DRAW_DIST, 1);
 }
 
-/* the work feed: an entry starts short and grows, work over the limit shortens, no feed leaves the caps alone */
+/* Selected mode, Near, manual and per-level caps are independent of workload,
+ * including a first frame, sustained overload and a scene re-entry. */
 static void test_gov_feed(void)
 {
+    static const uint32_t work[] = { 45000, 45000, 45000, 10000, 10000, 60000, 8000, 45000 };
+    static const uint32_t elapsed[] = { 0, 12000, 20000, 33000 };
+    static uint8_t pix[32 * 32];
+    DoomoImage image;
+    DoomoBillboard bb;
     DoomoView3D v;
-    int i, d, prev, e;
+    int mode, near_opt, manual, level, tick, cases = 0;
+    uint32_t held0 = dc3d_stats.held_n, bare0 = dc3d_stats.bare_n;
+    memset(pix, PAL_WHITE, sizeof(pix));
+    memset(&image, 0, sizeof(image)); image.w = image.h = 32; image.pix = pix; image.uid = doomo_image_new_uid();
+    memset(&bb, 0, sizeof(bb)); bb.img = &image; bb.scale = 256; bb.flags = BB_FULLBRIGHT;
     map_load(MAPID_ARENA);
     view_of(&v, doomo_map.w / 2, doomo_map.h / 2, 0, 0);
+    v.sprites = &bb; v.sprite_count = 1; v.player_sprite = -1;
+    for (mode = 0; mode < 3; mode++) for (near_opt = 0; near_opt < 2; near_opt++)
+        for (manual = 0; manual < 2; manual++) for (level = 0; level < 2; level++) {
+            int cap = dc_gov_cap(mode, near_opt), want, cells, sprites = 0, i;
+            uint32_t hash, segs0;
+            const DcBatch *batch;
+            opt_set(OPT_3D_FAST, mode); opt_set(OPT_DRAW_DIST, near_opt ? 0 : 1);
+            if (manual && cap > 11) cap = 11;
+            dc_view3d_set_dist(manual ? 11 : DC_V3D_DIST_MAX);
+            v.view_dist = level ? DC_V3D_DIST_MIN : 0;
+            want = level && cap > DC_V3D_DIST_MIN ? DC_V3D_DIST_MIN : cap;
+            bb.x = v.x + (fix16)((int64_t)fx_cos(v.angle) * (want * 64 - 8));
+            bb.y = v.y + (fix16)((int64_t)fx_sin(v.angle) * (want * 64 - 8));
+            bb.z = v.z - (fix16)(16 * 65536);
+            dc_view3d_gov_reset(); dc3d_test_step = dc3d_test_tick_us = 0;
+            draw_view(&v); draw_view(&v);
+            cells = dc2d_view3d_cells(); hash = batch_hash();
+            batch = dc3d_batch(dc3d_cur_slot());
+            for (i = 0; i < batch->np; i++) sprites += batch->p[i].mode == DC3D_SPRITE;
+            CHECK(sprites == 1, "distance feed: boundary fullbright sprite is not in baseline view");
+            dc_view3d_gov_reset();
+            for (tick = 0; tick < 16; tick++) {
+                if (tick == 8) for (i = 0; i < 4; i++) { plat_begin_frame(); plat_end_frame(); }
+                dc_view3d_work(work[tick % 8]);
+                dc3d_test_tick_us = elapsed[tick % 4]; dc3d_test_step = 10000;
+                segs0 = dc3d_stats.segs;
+                draw_view(&v);
+                CHECK(dc_view3d_dist() == cap && dc3d_stats.cast_dist == want,
+                      "distance feed: mode %d near %d manual %d level %d tick %d got %d/%u, expected %d/%d",
+                      mode, near_opt, manual, level, tick, dc_view3d_dist(), dc3d_stats.cast_dist, cap, want);
+                CHECK(dc3d_stats.segs == segs0 + 1 && dc2d_view3d_cells() == cells && batch_hash() == hash,
+                      "distance feed: mode %d near %d manual %d level %d tick %d changed scene or boundary sprite",
+                      mode, near_opt, manual, level, tick);
+                cases++;
+            }
+        }
+    CHECK(dc3d_stats.held_n == held0 && dc3d_stats.bare_n == bare0, "distance feed: workload reused or omitted a view");
+    printf("distance feed: %d views across options, manual/level caps and hot/cool/late ticks\n", cases);
+    dc3d_test_step = dc3d_test_tick_us = 0;
+    dc_view3d_gov_reset(); dc_view3d_set_dist(DC_V3D_DIST_MAX);
     opt_set(OPT_3D_FAST, OPT3D_BALANCED); opt_set(OPT_DRAW_DIST, 1);
-    dc_view3d_gov_reset();
-    CHECK(view_dist_of(&v) == DC_V3D_DIST_MAX, "gov: no work feed, but %d cells", dc_view3d_dist());
-    /* the scene entry: the first view after the feed starts is short */
-    dc_view3d_work(15000);
-    dc_view3d_gov_reset();
-    dc_view3d_work(15000);
-    e = view_dist_of(&v);
-    CHECK(e == DC_V3D_DIST_ENTRY, "gov: the entry view draws %d cells, not %d", e, DC_V3D_DIST_ENTRY);
-    /* with room (15 ms of work) it grows 2 cells a view up to the cap */
-    prev = e;
-    for (i = 0; i < 12; i++) {
-        dc_view3d_work(15000);
-        d = view_dist_of(&v);
-        CHECK(d == (prev + 2 > DC_V3D_DIST_MAX ? DC_V3D_DIST_MAX : prev + 2), "gov: view %d draws %d cells after %d", i, d, prev);
-        prev = d;
-    }
-    CHECK(prev == DC_V3D_DIST_MAX, "gov: the view did not grow back to %d (%d)", DC_V3D_DIST_MAX, prev);
-    /* a tick over the limit shortens it, a run of them goes down to the minimum and stays */
-    dc_view3d_work(40000);
-    d = view_dist_of(&v);
-    CHECK(d == DC_V3D_DIST_MAX - 3, "gov: 40 ms of work must shorten the view by 3 (%d)", d);
-    for (i = 0; i < 12; i++) { dc_view3d_work(40000); d = view_dist_of(&v); }
-    CHECK(d == DC_V3D_DIST_MIN, "gov: a run of 40 ms ticks must end at %d cells (%d)", DC_V3D_DIST_MIN, d);
-    /* the same work in between the limits holds it */
-    dc_view3d_work(27000);
-    CHECK(view_dist_of(&v) == DC_V3D_DIST_MIN, "gov: 27 ms must hold the view");
-    /* the cap wins over the growth: Near */
-    opt_set(OPT_DRAW_DIST, 0);
-    for (i = 0; i < 12; i++) { dc_view3d_work(10000); d = view_dist_of(&v); }
-    CHECK(d == DC_V3D_DIST_NEAR, "gov: with Draw distance Near the view stops at %d (%d)", DC_V3D_DIST_NEAR, d);
-    /* a scene change (frames with no view) is an entry again */
-    opt_set(OPT_DRAW_DIST, 1);
-    for (i = 0; i < 4; i++) { plat_begin_frame(); plat_end_frame(); }
-    dc_view3d_work(10000);
-    e = view_dist_of(&v);
-    CHECK(e == DC_V3D_DIST_ENTRY, "gov: a view after 4 frames without one must be an entry (%d)", e);
-    dc_view3d_gov_reset();
-    opt_set(OPT_3D_FAST, OPT3D_BALANCED);
 }
 
 static void test_tintfit(void)
@@ -904,6 +935,11 @@ int main(void)
     if (getenv("DC6_GOV_ONLY")) {          /* the governor's tests alone (seconds, not minutes) */
         test_gov_rule(); test_gov_caps(); test_gov_options(); test_gov_feed();
         printf("dc6 view3d governor tests: %d checks, %d failed\n", checks, fails);
+        return fails ? 1 : 0;
+    }
+    if (getenv("DC6_ONLY") && !strcmp(getenv("DC6_ONLY"), "continuity")) {
+        test_tick_budget(); test_view_hold(); test_sprite_budget(); test_gov_rule(); test_gov_caps(); test_gov_feed();
+        printf("dc6 view3d continuity tests: %d checks, %d failed\n", checks, fails);
         return fails ? 1 : 0;
     }
     test_tintfit();

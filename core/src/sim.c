@@ -356,29 +356,17 @@ static int has_word(const char *s, const char *w)
 static int job_venue_scan(int id)
 {
     static const struct { const char *w; uint8_t act; } words[] = {
-        { "bak", ACT_CAFE }, { "cafe", ACT_CAFE }, { "chef", ACT_CAFE },
-        { "cook", ACT_CAFE }, { "barista", ACT_CAFE }, { "waiter", ACT_CAFE },
-        { "priest", ACT_CHURCH }, { "nun", ACT_CHURCH }, { "choir", ACT_CHURCH },
-        { "church", ACT_CHURCH }, { "deacon", ACT_CHURCH },
-        { "weld", ACT_WORKSHOP }, { "mechanic", ACT_WORKSHOP },
-        { "smith", ACT_WORKSHOP }, { "tinker", ACT_WORKSHOP },
-        { "engineer", ACT_WORKSHOP }, { "carpenter", ACT_WORKSHOP },
-        { "doctor", ACT_HOSPITAL }, { "nurse", ACT_HOSPITAL }, { "medic", ACT_HOSPITAL },
-        { "vape", ACT_VAPE_SHOP }, { "cloud", ACT_VAPE_SHOP },
-        { "shop", ACT_SHOP }, { "clerk", ACT_SHOP }, { "merchant", ACT_SHOP },
-        { "tailor", ACT_SHOP }, { "florist", ACT_SHOP }, { "seller", ACT_SHOP },
-        { "lifeguard", ACT_BEACH }, { "surf", ACT_BEACH }, { "fisher", ACT_BEACH },
-        { "sailor", ACT_BEACH },
-        { "dj", ACT_CONCERT }, { "singer", ACT_CONCERT }, { "band", ACT_CONCERT },
-        { "drummer", ACT_CONCERT }, { "musician", ACT_CONCERT }, { "idol", ACT_CONCERT },
-        { "garden", ACT_PARK }, { "ranger", ACT_PARK }, { "park", ACT_PARK },
-        { "mail", ACT_WANDERING }, { "courier", ACT_WANDERING }, { "guard", ACT_WANDERING },
-        { "patrol", ACT_WANDERING }, { "detective", ACT_WANDERING }
+#define ROSTER_JOB_RULE(word, venue) { word, venue },
+#include "roster_job_rules.inc"
+#undef ROSTER_JOB_RULE
     };
     const char *job;
     int i;
-    if (!sim_traits(id) && doomo_town.population != TOWN_POP_PREMADE) return 0xFF;
+    if (doomo_town.population != TOWN_POP_PREMADE && !sim_traits(id)) return 0xFF;
     if (TOWN_RES(id)->flags & RF_CUSTOM) return 0xFF;
+    /* Job metadata is immutable for an authored citizen. Keep the old
+     * scan for a renamed/replaced record, and the existing cache budget. */
+    if (roster_named(id)) return roster_job_venue(id);
     job = roster_job(id);
     if (!job || !job[0]) return 0xFF;
     for (i = 0; i < DOOMO_COUNTOF(words); i++)
@@ -386,8 +374,8 @@ static int job_venue_scan(int id)
     return 0xFF;
 }
 
-/* Cached per resident; the (string scanning) lookup runs at most a few
- * times per tick, the rest of the time an unknown job means "no venue". */
+/* Cached per resident; lookup still consumes the same bounded budget, so
+ * a first unknown job keeps its original schedule until its lookup turn. */
 static int job_venue(int id)
 {
     int ix = SIM_IX(id);
@@ -474,24 +462,29 @@ static void res_in(const DoomoResident *r, ResIn *in)
 
 static int decide_activity(int id, const DoomoResident *r, const ResIn *in)
 {
-    int h = town_hour(), wd = doomo_town.weekday, weekend = wd >= 5;
-    uint32_t hh = doomo_hash32((uint32_t)id * 2654435761u ^ doomo_town.seed ^
-                               (doomo_town.day * 0x9E3779B1u) ^ ((uint32_t)h * 0x85EBCA6Bu));
-    int traits = sim_traits(id), stage = RES_STAGE(r);
-    int hell = RES_DISTRICT(id) || (r->flags & RF_HELLBORN);
+    int h, wd = doomo_town.weekday, weekend = wd >= 5;
+    uint32_t hh;
+    int traits, stage, hell;
     int sleep_at, wake_at, asleep, w[ACT_COUNT], total, i, pick;
     const uint8_t *p = in->p;
 
     /* the restless dead and the possessed keep their own hours */
-    if (r->status == RES_POSSESSED)
-        return sim_s.night ? ACT_HAUNTING : (hh % 3 == 0 ? ACT_VAPE_SHOP : ACT_WANDERING);
     if (r->status == RES_SOUL_LOST)
         return sim_s.night ? ACT_HAUNTING : ACT_HOME;
+    h = town_hour();
+    hh = doomo_hash32((uint32_t)id * 2654435761u ^ doomo_town.seed ^
+                      (doomo_town.day * 0x9E3779B1u) ^ ((uint32_t)h * 0x85EBCA6Bu));
+    if (r->status == RES_POSSESSED)
+        return sim_s.night ? ACT_HAUNTING : (hh % 3 == 0 ? ACT_VAPE_SHOP : ACT_WANDERING);
     if (r->status == RES_GHOST) {
         if (sim_s.night) return (hh & 3) ? ACT_HAUNTING : ACT_WANDERING;
         return (hh & 1) ? ACT_HOME : ((hh >> 1) & 1) ? ACT_PARK : ACT_CHURCH;
     }
 
+    /* These pure gene/roster reads only affect the living routine below. */
+    traits = sim_traits(id);
+    stage = RES_STAGE(r);
+    hell = RES_DISTRICT(id) || (r->flags & RF_HELLBORN);
     /* the saved life stage (LS0) counts as much as the roster's traits:
      * creator kids and sim babies keep kids' hours */
     if (stage < LIFE_COUNT) traits |= stage_hours[stage];
@@ -552,7 +545,7 @@ static int decide_activity(int id, const DoomoResident *r, const ResIn *in)
     if (doomo_town.mode == TOWN_STORY && doomo_town.story.chapter < 2 && !hell)
         w[ACT_VAPE_SHOP] = 0;
     w[doomo_hobby_venue[in->hobby % HOBBY_COUNT]] += 22;
-    if (RES_LIKE_MUSIC(r) == sim_concert_genre() && (h >= 17 || h < 2)) w[ACT_CONCERT] += 30;
+    if ((h >= 17 || h < 2) && RES_LIKE_MUSIC(r) == sim_concert_genre()) w[ACT_CONCERT] += 30;
     if (r->stat[STAT_SOCIAL] < 35) { w[ACT_CAFE] += 10; w[ACT_PARK] += 8; w[ACT_HOME] /= 2; }
     if (r->stat[STAT_ENERGY] < 30) w[ACT_HOME] += 25;
     if (r->stat[STAT_SANITY] < 35) w[ACT_CHURCH] += 10;

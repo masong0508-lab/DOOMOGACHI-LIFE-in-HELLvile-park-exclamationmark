@@ -11,6 +11,8 @@
  *   OVL_UI  (SP4) loops of the bitmap scenes that use none of the above
  *           (section .iwram_ui, IWRAM_UI_CODE): the pet LCD's dot expand
  *           (dots.c, loaded by plat_dots())
+ *   OVL_OW  Mode 4 overworld terrain and sprite setup (.iwram_ow), loaded
+ *           by plat_overworld after its ROM mode chooser selects Mode 4
  * crt0 loads no group. Before running any code of a group, call
  * iwram_ovl_use(group): a compare when the group is already in, else one
  * DMA from ROM (the 3D group's 10.4 KB: ~0.6 ms, once per mode change).
@@ -32,9 +34,9 @@
 
 #include <stdint.h>
 
-enum { OVL_NONE = 0, OVL_3D = 1, OVL_2D = 2, OVL_ROOM = 3, OVL_UI = 4 };
+enum { OVL_NONE = 0, OVL_3D = 1, OVL_2D = 2, OVL_ROOM = 3, OVL_UI = 4, OVL_OW = 5 };
 
-/* Load group g (OVL_3D / OVL_2D / OVL_ROOM / OVL_UI) into the slot unless it is there. */
+/* Load a nonzero OVL_* group into the slot unless it is there. */
 void iwram_ovl_use(int g);
 /* The group in the slot now (OVL_NONE after boot). */
 int iwram_ovl_current(void);
@@ -53,6 +55,8 @@ uint8_t *iwram_ovl_2d_tail(uint32_t *bytes);
 /* (SP4) a single ARM function of the UI group; callers must have called
  * iwram_ovl_use(OVL_UI). They call nothing outside the group. */
 #define IWRAM_UI_CODE __attribute__((section(".iwram_ui"), target("arm"), long_call, noinline))
+/* Mode 4 overworld only; the ROM entry must have loaded OVL_OW. */
+#define IWRAM_OW_CODE __attribute__((section(".iwram_ow"), target("arm"), long_call, noinline))
 
 #if defined(ENGINE_TEST)
 /* engine test (enginetest.c): a 2D-group function, so the test ROM swaps

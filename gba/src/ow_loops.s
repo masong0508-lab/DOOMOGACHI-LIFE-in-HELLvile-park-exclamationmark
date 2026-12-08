@@ -66,35 +66,38 @@ ow_tile16:
     bne     1b
     ldmfd   sp!, {r4-r8}
     bx      lr
-    @ dst at +2: halfword, 3 realigned words, halfword
-2:  ldmia   r1!, {r4-r7}
-    strh    r4, [r0]
-    mov     r4, r4, lsr #16
-    orr     r4, r4, r5, lsl #16
-    mov     r5, r5, lsr #16
-    orr     r5, r5, r6, lsl #16
-    mov     r6, r6, lsr #16
-    orr     r6, r6, r7, lsl #16
-    add     r8, r0, #2
-    stmia   r8, {r4-r6}
-    mov     r7, r7, lsr #16
-    strh    r7, [r0, #14]
-    add     r0, r0, #240
+    @ dst at +2: eight halfwords through DMA3 avoid realigning every row.
+    @ Immediate DMA completes before the CPU resumes; SAD/DAD/CNT are
+    @ consecutive registers, so one STM starts each exact 16-byte copy.
+2:  mov     r3, #0x04000000
+    add     r3, r3, #0xd4
+    mov     r4, r1                     @ DMA3SAD
+    mov     r5, r0                     @ DMA3DAD
+    mov     r6, #0x80000000
+    orr     r6, r6, #8                 @ DMA_ENABLE | DMA_16 | count 8
+3:  stmia   r3, {r4-r6}
+    add     r4, r4, #16
+    add     r5, r5, #240
     subs    r2, r2, #1
-    bne     2b
+    bne     3b
     ldmfd   sp!, {r4-r8}
     bx      lr
     .size   ow_tile16, . - ow_tile16
 
 @ void ow_tile16_run(uint16_t *dst, const uint8_t *src, int rows, int tiles)
-@ Word-aligned repeated ground tiles. Read each 16-byte source row once;
-@ write it tiles times without reading the tile or dispatching again.
-@ Both counts are positive, and clipping is done by plat_overworld.
+@ Halfword-aligned repeated ground tiles from a word-aligned source. Read
+@ each 16-byte source row once, including when scrolling puts dst at +2.
+@ Both counts are positive, and clipping is done by plat_overworld. Only
+@ the Mode 4 overworld calls this helper, with OVL_OW already loaded.
+    .section .iwram_ow, "ax", %progbits
+    .align 2
     .global ow_tile16_run
     .type   ow_tile16_run, %function
 ow_tile16_run:
-    stmfd   sp!, {r4-r7}
+    stmfd   sp!, {r4-r8}
     add     r3, r0, r3, lsl #4         @ exclusive row end
+    tst     r0, #2
+    bne     3f
 1:  ldmia   r1!, {r4-r7}
     mov     r12, r0
 2:  stmia   r12!, {r4-r7}
@@ -104,9 +107,41 @@ ow_tile16_run:
     add     r3, r3, #240
     subs    r2, r2, #1
     bne     1b
-    ldmfd   sp!, {r4-r7}
+    ldmfd   sp!, {r4-r8}
+    bx      lr
+    @ One leading halfword aligns the complete run, not each tile.
+    @ Rotate the repeated pattern by two pixels, emit whole words, then
+    @ finish with 14 pixels. The final word's high half wraps to pixel 0.
+3:  sub     r3, r3, #14                @ start of the final 14 pixels
+4:  ldmia   r1!, {r4-r7}
+    strh    r4, [r0]
+    mov     r8, r4
+    mov     r4, r4, lsr #16
+    orr     r4, r4, r5, lsl #16
+    mov     r5, r5, lsr #16
+    orr     r5, r5, r6, lsl #16
+    mov     r6, r6, lsr #16
+    orr     r6, r6, r7, lsl #16
+    mov     r7, r7, lsr #16
+    orr     r7, r7, r8, lsl #16
+    add     r12, r0, #2
+    cmp     r12, r3
+    bhs     6f                        @ also supports a one-tile run
+5:  stmia   r12!, {r4-r7}
+    cmp     r12, r3
+    blo     5b
+6:  stmia   r12!, {r4-r6}
+    strh    r7, [r12]
+    add     r0, r0, #240
+    add     r3, r3, #240
+    subs    r2, r2, #1
+    bne     4b
+    ldmfd   sp!, {r4-r8}
     bx      lr
     .size   ow_tile16_run, . - ow_tile16_run
+
+    .section .iwram, "ax", %progbits
+    .align 2
 
 @ (V4b) void ow_flip_row(uint8_t *d, const uint8_t *s, int n)
 @ d[k] = s[-k] for k < n (n even, > 0): one mirrored row for ow_spr_rows.
@@ -145,7 +180,10 @@ ow_flip_row:
 @ (even, > 0) to VRAM from j->dst (halfword aligned, + 240 bytes per row),
 @ texels from j->src (any alignment, + j->stride per row). A row's texels
 @ are read four per word (aligned loads, shifted together); the row's
-@ first texel is dropped when j->head is 0xFF and its last quad (or pair)
+@ first texel is dropped when j->head's low byte is 0xFF; bit 8 means src
+@ points at the next (visible) texel, so its masked predecessor is supplied
+@ by this loop's aligned-word lookaround, not an out-of-range C pointer.
+@ Its last quad (or pair)
 @ is ANDed with j->tail (the clipped odd edge columns). Pixel k of row y
 @ goes through table j->q[y & 3][k & 3] (its 4x4 class, ow_int.h); texel 0
 @ is transparent. A quad of transparent texels costs one word read, an
@@ -212,6 +250,9 @@ ow_spr_rows:
     ldr     r1, [lr, #OSJ_SRC]
     ldr     r2, [lr, #OSJ_N]
     ldr     r11, [lr, #OSJ_HEAD]
+    tst     r11, #0x100
+    subne   r1, r1, #1
+    and     r11, r11, #0xFF
     and     r3, r1, #3
     mov     r3, r3, lsl #3
     bic     r1, r1, #3

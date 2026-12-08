@@ -247,6 +247,11 @@ int  ownpc_nest_near(int32_t x, int32_t y);             /* nest or -1      */
 int  ow_walkable_cell(int cx, int cy, int from_fh);
 int  ow_floor_h(int cx, int cy);
 int  ow_prop_blocks(int32_t x, int32_t y, int r);
+#ifdef DOOMO_PLATFORM_GBA
+/* Body and ground shadow against this billboard batch's exact GBA view.
+ * This does not decide whether an overhead marker or emote is visible. */
+int  ow_body_in_view(int32_t x, int32_t y, int z);
+#endif
 
 /* overworld_fx.c */
 void owfx_scratch_lost(void);              /* images must be made again  */

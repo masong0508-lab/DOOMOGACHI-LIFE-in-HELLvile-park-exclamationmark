@@ -3,6 +3,7 @@
  * the middle is copied in pixel pairs (halfword loads when the source is
  * aligned like the destination). */
 #include "ow_int.h"
+#include "iwram_ovl.h"
 
 #define LINE 120
 
@@ -74,34 +75,8 @@ void ow_ground(const uint8_t *const *tiles, int ntiles, int o, int y0, int y1, i
     }
 }
 
-/* Shadow colour remapping is infrequent compared with ground/sprite
- * copying. Keep its small O(sprites) loop in ROM to recover IWRAM headroom
- * while preserving the existing 6 KB main stack reserve. */
-ROM_COLD __attribute__((optimize("Os")))
-void ow_shade(int x0, int x1, int y0, int y1, const uint8_t *cm)
-{
-    int y;
-    for (y = y0; y < y1; y++) {
-        uint16_t *row = gba_back + y * LINE;
-        int x = x0;
-        if (x & 1) {
-            vu16_t *p = (vu16_t *)(row + (x >> 1));
-            uint32_t v = *p;
-            *p = (uint16_t)((v & 0x00FF) | (cm[v >> 8] << 8));
-            x++;
-        }
-        for (; x + 1 < x1; x += 2) {
-            uint16_t *p = row + (x >> 1);
-            uint32_t v = *p;
-            *p = (uint16_t)(cm[v & 0xFF] | (cm[v >> 8] << 8));
-        }
-        if (x < x1) {
-            vu16_t *p = (vu16_t *)(row + (x >> 1));
-            uint32_t v = *p;
-            *p = (uint16_t)((v & 0xFF00) | cm[v & 0xFF]);
-        }
-    }
-}
+/* Shadow/contact remapping is in ow_shade.s. Its bounds and pair count
+ * are set up once per rectangle, with halfword-only writes to Mode 4. */
 
 static inline uint8_t post(uint8_t c, int x, int y)
 {
@@ -109,6 +84,34 @@ static inline uint8_t post(uint8_t c, int x, int y)
     if (b < owf.night) c = owf.night_map[c];
     if (b < owf.tint_level) c = owf.tint_map[c];
     return c;
+}
+
+/* A clipped odd edge of an unscaled sprite. Its source is always a real
+ * texel, so the even interior can use the word-copy loop without either
+ * constructing an out-of-range source pointer or gathering the whole row.
+ * At most two columns use this small ROM helper per sprite. */
+static ROM_COLD __attribute__((optimize("Os")))
+void sprite_edges(const DoomoImage *img, int x0, int y0, int flags,
+                  const uint8_t *const *lc, int cx0, int cx1, int cy0, int cy1)
+{
+    int edge;
+    for (edge = 0; edge < 2; edge++) {
+        const int bound = edge ? cx1 : cx0;
+        const int x = bound - edge;
+        int tx = x - x0, y;
+        uint16_t *dst;
+        if (!(bound & 1)) continue;
+        if (flags & BB_FLIPX) tx = img->w - 1 - tx;
+        dst = gba_back + cy0 * LINE + (x >> 1);
+        for (y = cy0; y < cy1; y++, dst += LINE) {
+            uint8_t c = img->pix[(y - y0) * img->w + tx];
+            if (c) {
+                c = lc[owf.cls[((y & 3) << 2) | (x & 3)]][c];
+                if (x & 1) put_hi(dst, c);
+                else put_lo(dst, c);
+            }
+        }
+    }
 }
 
 /* A sprite at screen (x0, y0), integer scale s, clipped to the viewport;
@@ -143,6 +146,12 @@ void ow_sprite(const DoomoImage *img, int x0, int y0, int s, int flags, const ui
     if (cx0 >= cx1 || cy0 >= cy1 || cx1 - cx0 > 256) return;
     if (owf.luts) owf_sprite_luts(cm, lc);
     else lc[0] = lc[1] = lc[2] = lc[3] = cm;    /* the house: no night, no tint */
+    if (s == 1 && flip && !trans) {
+        sprite_edges(img, x0, y0, flags, lc, cx0, cx1, cy0, cy1);
+        cx0 = (cx0 + 1) & ~1;
+        cx1 &= ~1;
+        if (cx0 >= cx1) return;
+    }
     {
         /* every row in ow_spr_rows (ow_loops.s), from the even column xa to
          * xb, the clipped odd edge columns masked off (head / tail). At
@@ -167,13 +176,13 @@ void ow_sprite(const DoomoImage *img, int x0, int y0, int s, int flags, const ui
             const int b = xa & 2;
             for (k = 0; k < 16; k++) qq[k] = lc[owf.cls[k ^ b]];
         }
-        /* A rounded-down odd edge can lie outside the source image.
-         * Even masked pixels are fetched by the assembly loop, so only
-         * use direct ROM reads when the WHOLE aligned pair range fits. */
-        const int direct_ok = xa >= x0 && xb <= x0 + w;
-        if (s == 1 && !flip && !trans && direct_ok) {
+        /* Keep the C pointer on the first visible texel. For an odd
+         * leading edge the assembler supplies a masked column before it,
+         * using its normal aligned-word lookaround. */
+        if (s == 1 && !flip && !trans) {
             j.dst = gba_back + cy0 * LINE + (xa >> 1);
-            j.src = img->pix + (cy0 - y0) * iw + (xa - x0);
+            j.src = img->pix + (cy0 - y0) * iw + (cx0 - x0);
+            if (cx0 & 1) j.head |= 0x100u;
             j.rows = cy1 - cy0;
             j.phase = (uint32_t)cy0 & 3u;
             ow_spr_rows(&j);
@@ -184,7 +193,7 @@ void ow_sprite(const DoomoImage *img, int x0, int y0, int s, int flags, const ui
          * iw - 1 - (x - x0), so a row is the source row read backwards from there, four texels
          * a word read (ow_flip_row); the edge columns it reads outside the image are the ones
          * head / tail mask off */
-        const int mirror = s == 1 && flip && !trans && direct_ok;
+        const int mirror = s == 1 && flip && !trans;
         const int moff = iw - 1 - (xa - x0);
         if (!mirror)
             for (x = xa; x < xb; x++) {
