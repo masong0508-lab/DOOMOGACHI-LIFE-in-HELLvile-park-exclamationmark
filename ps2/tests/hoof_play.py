@@ -1,19 +1,30 @@
-"""Boot the shipping Hoof ISO twice using Play!'s Qt controller and file-backed card."""
+"""Play the shipping Hoof ISO through fieldwork and saved home days in Play!."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import time
 import xml.etree.ElementTree as ET
 import zlib
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "sequel/slice"))
+from home_day_checks import (home_snapshot, check_home_cancel, check_home_supper,
+                             check_home_routine, require)
+
+HOME_FIXTURE_SHA256 = "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21"
 
 
 def setup_pad(config):
     profile = config / "Play Data Files/inputprofiles/default.xml"
     profile.parent.mkdir(parents=True)
     root = ET.Element("Config")
-    for button, key in {"cross": 90, "dpad_right": 0x01000014, "dpad_left": 0x01000012,
+    for button, key in {"cross": 90, "circle": 88, "r1": 69,
+                        "dpad_right": 0x01000014, "dpad_left": 0x01000012,
                         "dpad_up": 0x01000013, "dpad_down": 0x01000015, "start": 0x01000004}.items():
         for name, value in {"bindingtype": 1, "bindingtarget1.keyType": 0,
                             "bindingtarget1.providerId": int.from_bytes(b"QtKy", "big"),
@@ -23,8 +34,8 @@ def setup_pad(config):
     ET.ElementTree(root).write(profile)
 
 
-def run_disc(emulator, iso, out, env, again):
-    tag = "reload" if again else "first"
+def run_disc(emulator, iso, out, env, again, *, tag=None, exercise=None, save=True):
+    tag = tag or ("reload" if again else "first")
     with (out / f"{tag}.log").open("wb") as log:
         proc = subprocess.Popen([emulator, "--disc", iso], env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -36,8 +47,10 @@ def run_disc(emulator, iso, out, env, again):
 
             def key(name, duration=0.4):
                 subprocess.run(["xdotool", "keydown", name], check=True)
-                time.sleep(duration)
-                subprocess.run(["xdotool", "keyup", name], check=True)
+                try:
+                    time.sleep(duration)
+                finally:
+                    subprocess.run(["xdotool", "keyup", name], check=True)
                 time.sleep(0.7)
 
             def screenshot(stage):
@@ -48,13 +61,16 @@ def run_disc(emulator, iso, out, env, again):
             screenshot("title")
             key("z")                        # Cross enters the district
             screenshot("field")
-            if not again:
+            if exercise is not None:
+                exercise(key, screenshot)
+            elif not again:
                 key("z")                    # Pack the kit at the home station
                 key("Right", 1.3)
                 screenshot("walk")
-            key("Return")                   # Start writes via PADMAN and libmc
-            time.sleep(2)
-            screenshot("save")
+            if save:
+                key("Return")               # Start writes via PADMAN and libmc
+                time.sleep(2)
+                screenshot("save")
             if proc.poll() is not None:
                 raise RuntimeError(f"Play! exited early with code {proc.returncode}")
         finally:
@@ -96,6 +112,174 @@ def record(card, name, generation):
     return x, y, flags
 
 
+def home_fixture():
+    """An unchanged checkpoint earned by the documented real GBA pad route."""
+    wire = (Path(__file__).with_name("fixtures") / "hoof_home_plans.hfs").read_bytes()
+    require(hashlib.sha256(wire).hexdigest() == HOME_FIXTURE_SHA256,
+            "home-day fixture differs from its recorded controller provenance")
+    saved = home_snapshot(wire)
+    require(saved["generation"] == 14 and saved["day"] == 0 and saved["serial"] == 28,
+            "home-day fixture must precede the founders' first household day")
+    require(struct.unpack_from("<HH", wire, 436) == (220, 864) and
+            wire[460:464] == b"HFX5" and wire[489:492] == bytes((4, 2, 1)),
+            "home-day fixture must be at home after the filed relief order")
+    require([person["id"] for person in saved["people"]] == [0, 1] and
+            all(person["flags"] & 1 for person in saved["people"]),
+            "both original residents must be at home")
+    return wire
+
+
+def card_images(card):
+    banks = {name: (card / name).read_bytes() for name in ("FIELDA", "FIELDB")
+             if (card / name).is_file()}
+    require(banks, "the PS2 run did not leave a Hoof card checkpoint")
+    generations = [home_snapshot(wire)["generation"] for wire in banks.values()]
+    require(all(zlib.crc32(wire[4:432]) == struct.unpack_from("<I", wire, 432)[0]
+                for wire in banks.values()), "embedded HFW1 checkpoint CRC changed")
+    require(len(set(generations)) == len(generations), "card generations must be distinct")
+    return banks
+
+
+def newest_bank(banks):
+    return max(banks, key=lambda name: home_snapshot(banks[name])["generation"])
+
+
+def one_save(before, after):
+    """Independently require one new generation and an intact rollback bank."""
+    old_name = newest_bank(before)
+    generation = home_snapshot(before[old_name])["generation"]
+    require(len(after) == 2 and
+            {home_snapshot(wire)["generation"] for wire in after.values()} ==
+            {generation, generation + 1}, "one Start press must commit one new card generation")
+    require(after[old_name] == before[old_name], "saving changed the previous committed bank")
+    return after[newest_bank(after)]
+
+
+def home_days(emulator, iso, out, base_env):
+    """Drive the ordinary PS2 UI; verify actual libmc bytes, not claimed logs.
+
+    Play!'s Qt build does not send EE printf output to this process's stdout.
+    The shared independent wire checker therefore checks the resulting day,
+    serial, food, needs, reciprocal activities, story credits and reserved tail.
+    """
+    folder = out / "home-days"
+    folder.mkdir()
+    config = folder / "config"
+    setup_pad(config)
+    env = dict(base_env, XDG_CONFIG_HOME=str(config))
+    card = config / "Play Data Files/vfs/mc0/HOOF"
+    card.mkdir(parents=True)
+    fixture = home_fixture()
+    (card / "FIELDA").write_bytes(fixture)
+
+    def boot(name, exercise, save=True):
+        before = card_images(card)
+        run_disc(emulator, iso, folder, env, True, tag=name, exercise=exercise, save=save)
+        after = card_images(card)
+        # Keep the exact physical bytes for every separate-process observation.
+        checkpoint = folder / name
+        checkpoint.mkdir()
+        for bank, wire in after.items():
+            (checkpoint / bank).write_bytes(wire)
+        if save:
+            return one_save(before, after)
+        require(after == before, "reading home plans changed the memory card")
+        return after[newest_bank(after)]
+
+    def cancel(key, shot):
+        key("z", 1.2)                       # Holding the opening Cross cannot also accept.
+        shot("plans")
+        key("x")                            # Circle closes without a household day.
+        key("z")
+        key("Up")                           # Wrap from supper to Maybe tomorrow.
+        shot("tomorrow")
+        key("z")
+
+    cancelled = boot("cancel", cancel)
+    cancel_state = check_home_cancel(fixture, cancelled)
+    # The outer generation and embedded HFW1 CRC change on an ordinary save.
+    require(cancelled[12:432] == fixture[12:432] and cancelled[436:508] == fixture[436:508],
+            "opening and cancelling plans changed the loaded checkpoint")
+    field, plans = [field_sample(folder / f"cancel-{stage}.png") for stage in ("field", "plans")]
+    require(len(set(plans)) >= 3 and sum(a != b for a, b in zip(field, plans)) >= len(plans) // 20,
+            "Cross did not display the Home Together conversation")
+
+    def supper(key, shot):
+        key("z", 1.2)
+        shot("plans")
+        key("z", 1.2)                       # One held confirmation must spend exactly one day.
+        shot("supper")
+        key("z", 1.2)                       # Dismiss the result without repeating the meal.
+
+    shared = boot("supper", supper)
+    # The founders' fixed day-one encounter must return two kitchen portions;
+    # check_home_supper derives and checks all saved effects independently.
+    supper_state = check_home_supper(cancelled, shared, kitchen=1)
+    supper_banks = card_images(card)
+
+    def routine(key, shot):
+        key("z")
+        key("Down")                         # Choose Follow our usual routine in the actual menu.
+        shot("plans")
+        key("z", 1.2)
+        shot("routine")
+        key("x")
+
+    usual = boot("routine", routine)
+    routine_state = check_home_routine(shared, usual)
+    before_reading = card_images(card)
+
+    def read_only(key, shot):
+        key("z", 1.2)
+        shot("plans")
+        key("x")
+        key("x")                            # Notebook shows the restored household needs.
+        shot("needs")
+        key("x")
+        # Check while the emulator is still running, before run_disc presses
+        # Start. Then save live RAM to prove that cold boot restored the data.
+        require(card_images(card) == before_reading,
+                "reading home plans auto-wrote the card before the explicit save")
+
+    restored = boot("readonly-restart", read_only)
+    require(restored[12:432] == usual[12:432] and restored[436:508] == usual[436:508],
+            "saving live RAM after cold-boot plans lost the saved home day")
+
+    # Exercise the established R1 Rest shortcut from the same saved supper.
+    # This independent card also proves menu routine and R1 have the same result.
+    rest_folder = folder / "r1-rest"
+    rest_folder.mkdir()
+    rest_config = rest_folder / "config"
+    setup_pad(rest_config)
+    rest_card = rest_config / "Play Data Files/vfs/mc0/HOOF"
+    rest_card.mkdir(parents=True)
+    for bank, wire in supper_banks.items():
+        (rest_card / bank).write_bytes(wire)
+
+    def rest(key, shot):
+        key("z")
+        shot("plans")
+        key("x")
+        key("e", 1.2)                       # Mapped DualShock R1; one held rest, no duplicate day.
+        key("x")
+        shot("needs")
+        key("x")
+
+    run_disc(emulator, iso, rest_folder, dict(base_env, XDG_CONFIG_HOME=str(rest_config)),
+             True, tag="rest", exercise=rest)
+    rested = one_save(supper_banks, card_images(rest_card))
+    rest_state = check_home_routine(shared, rested)
+    require(rested == usual, "menu routine and R1 Rest produced different saved household state")
+    (folder / "summary.json").write_text(json.dumps({
+        "fixture_sha256": HOME_FIXTURE_SHA256, "cancelled": cancel_state,
+        "supper": supper_state, "routine": routine_state, "r1_rest": rest_state,
+        "restored": home_snapshot(restored), "read_only_phase_left_card_unchanged": True,
+        "restored_sha256": hashlib.sha256(restored).hexdigest(),
+        "kitchen_return": 1, "processes": 5,
+    }, indent=2) + "\n")
+    print("PS2 Home Together: cancellation, held supper, menu routine, R1 and cold-boot persistence passed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("play", type=Path)
@@ -118,6 +302,9 @@ def main():
     if record(card, "FIELDA", 1) != first:
         raise ValueError("Second save lost the previous generation")
     print(f"PS2 disc entered the field, earned its kit, walked to {first[:2]}, saved and restored")
+    original_banks = card_images(card)
+    home_days(args.play.resolve(), args.iso.resolve(), out, env)
+    require(card_images(card) == original_banks, "home-day checks changed the fresh-game test card")
 
 
 if __name__ == "__main__":

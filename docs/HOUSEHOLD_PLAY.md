@@ -37,8 +37,9 @@ current controller. On GBA and PlayStation it is SELECT; the Dreamcast prompt
 uses its mapped pad button. Choose **Suggest sharing a home**, **Take your
 time**, or **Never mind**. Advice does not create a new citizen.
 
-Encouragement adds 35 percentage points to the pair's normal decision. They can
-still prefer another day. Taking time is stored with the relationship and pauses autonomous formation
+Deliberate encouragement gives friends a 40% daily decision and couples 45%,
+independently of the free-will setting. They can still prefer another day.
+Taking time is stored with the relationship and pauses autonomous formation
 for that pair until they are encouraged again. The decision is derived from the
 town seed, day and sorted resident IDs. Reopening the menu or reloading with
 the same conditions cannot draw a new result for that day.
@@ -49,13 +50,21 @@ The selected apartment card names both members. Either person's home entrance
 leads to the same generated room, owned by the lower resident ID. The room
 header names both people, and the cohabitant appears on a free floor tile only
 while actually at home and not travelling. A cohabitant at a venue stays there.
+When playing either member, that resident appears once as the controlled
+character; the other member can still be present. Entering your own shared home
+does not greet you as a separate host.
 
-The shared room includes both people's existing gifts. When two earlier gifts
-used the same tile, generation finds room for both without changing the saved
-recipient or coordinate bytes. Wants and thank-you friendship effects still
+The shared room draws from both people's existing gifts. When earlier gifts
+used the same tile, generation tries to relocate them within the room's
+capacity and available space. A crowded room may not fit every gift, but the
+saved recipient and coordinate bytes stay unchanged. Wants and thank-you friendship effects still
 belong to the person who received the gift. Visiting the shared home credits
 both residents for home-visit progress and keeps one entry in the recent-home
 list.
+
+A room that has reached its object limit refuses another gift before spending
+the item or recording it. This also applies when combining both residents'
+earlier gifts fills the generated shared room.
 
 When both are at home, the existing hourly relationship visit supplies three
 social points to each while free will is enabled. Existing relationship
@@ -92,6 +101,9 @@ Reading a plan, cancelling, loading, or confirming an outdated menu cannot
 repeat a day or a return. The ordinary **R Rest** control remains one press at
 home; on PlayStation the shared control label is **R1**.
 
+The result updates the current household. **Press START to save** the new
+day, resources and needs across a cold boot, as with the rest of the game.
+
 ## Storage and work budget
 
 The original uses two previously unused bits in its existing six-byte
@@ -105,6 +117,9 @@ Ordinary graph eviction protects a shared-home edge. A 1000-resident save
 imported into a 500-resident build groups cohabitants during resident selection
 and gives their shared edge retention priority. Normalization rejects
 overlapping, missing, self or no-longer-adult pairs without reassigning IDs.
+If a child-family graph exceeds the importer's sixteen-resident grouping
+limit, its valid shared-home pairs remain grouped during selection. Ordinary
+small-family grouping and story priorities remain unchanged.
 
 Hoof uses existing household day, food, needs, action and peer fields. Its
 checkpoint remains exactly 512 bytes with unchanged HFX1–HFX5 layouts and

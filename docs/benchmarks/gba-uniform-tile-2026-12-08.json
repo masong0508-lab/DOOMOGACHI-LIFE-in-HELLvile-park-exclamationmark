@@ -1,0 +1,719 @@
+{
+  "date": "2026-12-08",
+  "scope": "Original BOREagotchi and Universe's Hoof GBA. Exact top-tile lighting kernel; no camera, geometry, resolution, actor-count or pacing policy change.",
+  "base_commit": "b481127c1553e574197c1048ca2736d024d8d083",
+  "baseline_ow_loops_sha256": "e34f38cf849f9b0a7b0fe18625514742940e6946fc24b8eb1816ab4ad43615f8",
+  "source_checksums": {
+    "gba/src/ow_loops.s": "6293672225b51c127c8c5902c2bf1b5b65f748c80f5682c24e8cf6be0bbe1d6c",
+    "gba/harness/test_ow_tile_lighting.c": "8b3ccc8666435a08edbfd1395011b81d30509ac92fdbda38d351501ba58c860d",
+    "gba/harness/test_ow_ground.c": "ae527d0131ca00924890e509ef92324c5439968cbd28c5a6c5d650c0517b8214",
+    "core/gen/art_data.c": "0d802a0211481f6fe82c9b4b4a57d567c31b4b96c72eebea557b7ac6e597dbb0",
+    "core/gen/art_rows.c": "48a343d47bd86de7bd222038676ef68f326e4d1b49bd428c4e6d1ca94b449da0",
+    "core/src/home_draw.c": "1aed9188e50022c777cec2747687d3b5f61074f225f61b50f8d29d720f01b859",
+    "core/src/save.c": "f39f2040b5d5602466ccf2193c481db1880e7982b437a5568ab0c67c88ab8aee",
+    "sequel/slice/game.c": "afc0ad02480f9688b95d8e5ac9b59432a7c5eb65d0fa8b7bad0b967e5a7c37bf"
+  },
+  "toolchain": "Arm GNU Toolchain 13.2.Rel1; arm-none-eabi-gcc 13.2.1 20231009",
+  "emulator": "mGBA 0.10.5, libmgba0.10t64_0.10.5+dfsg-1",
+  "isolated_experiment": {
+    "baseline_rom_sha256": "b34737785e490f3d8f8f0f920bb9fc24de8cdd96fa554c96ea9e62f6bbe86ff3",
+    "candidate_rom_sha256": "488c04f421a4902c2800f91eead6b744553d640cf7d1477f1806ccd37f80e62e",
+    "construction": "Relink frozen b481 baseline objects with only gba/src/ow_loops.s reassembled. Both use the same frozen harness and unmodified sprite_movement.txt.",
+    "linked_object_manifest_sha256": "4d3079ae3df700fe32248c3943b523c0cb83549f4eb93efa9166830e755d5bbe",
+    "candidate_link_command_sha256": "3838aa669f76e6b36d94b3942bc3ddd2c33036afa3940767447c824e33cacce0",
+    "normal_harness_sha256": "d065a4318c38b8232e54981e6195f63d7cee891db13b63198e7a45fd33c9d153",
+    "movement_script_sha256": "3d47004fabd3f1313759b4bbe6686d16f4f329d9fa01b5bc045cb9ce60f6734d",
+    "added_overlay_code_bytes": 72,
+    "new_runtime_data_bytes": 0,
+    "new_kernel_stack_bytes": 0
+  },
+  "kernel": {
+    "fixture_scope": "Real ARM/Thumb ow_lit rebuild calls with synthetic VRAM source and EWRAM maps; cycle percentages are fixture results, not whole-scene FPS.",
+    "coverage_pairs": [
+      {
+        "night_coverage": 0,
+        "tint_coverage": 0,
+        "rebuild_calls": 32,
+        "baseline_cycles": 194304,
+        "candidate_cycles": 172864,
+        "cycles_saved_per_call": 670,
+        "saved_percent": 11.03425559947299
+      },
+      {
+        "night_coverage": 0,
+        "tint_coverage": 16,
+        "rebuild_calls": 32,
+        "baseline_cycles": 227072,
+        "candidate_cycles": 205632,
+        "cycles_saved_per_call": 670,
+        "saved_percent": 9.441939120631341
+      },
+      {
+        "night_coverage": 16,
+        "tint_coverage": 0,
+        "rebuild_calls": 32,
+        "baseline_cycles": 227072,
+        "candidate_cycles": 205632,
+        "cycles_saved_per_call": 670,
+        "saved_percent": 9.441939120631341
+      },
+      {
+        "night_coverage": 16,
+        "tint_coverage": 16,
+        "rebuild_calls": 32,
+        "baseline_cycles": 259840,
+        "candidate_cycles": 238400,
+        "cycles_saved_per_call": 670,
+        "saved_percent": 8.251231527093596
+      }
+    ],
+    "all_thresholds": {
+      "combinations": 289,
+      "baseline_cycles": 65623808,
+      "candidate_cycles": 65565408,
+      "saved_percent": 0.08899209262589577
+    },
+    "partial_coverage_dispatch_extra_cycles_per_call": 3,
+    "front_fallback_cycles": {
+      "baseline": 4355120,
+      "candidate": 4355120
+    },
+    "negative_control": "Same baseline ROM against itself passes every pixel/ABI/guard check and fails --require-uniform-faster for all four equal-cycle pairs.",
+    "positive_control": "Candidate passes --require-uniform-faster for every eligible pair; the original --require-faster all-threshold condition is unchanged."
+  },
+  "movement": {
+    "no_whole_scene_performance_improvement_claim": true,
+    "normal_timing": true,
+    "synchronized_keys": false,
+    "gates_changed": false,
+    "scored_windows": 18,
+    "gates": {
+      "drawn_fps_min": 28.5,
+      "logic_hz_min": 29,
+      "gap_ms_max": 50.3
+    },
+    "both_passed_all_scored_gates": true,
+    "baseline_pooled": {
+      "cycles": 802320166,
+      "work_frames": 1647,
+      "mean_ms": 29.035827863122307,
+      "video_frames": 3302,
+      "drawn_frames": 1646,
+      "min_ms": 23.494422435760498,
+      "max_ms": 39.20698165893555
+    },
+    "candidate_pooled": {
+      "cycles": 802327489,
+      "work_frames": 1647,
+      "mean_ms": 29.03609288122412,
+      "video_frames": 3304,
+      "drawn_frames": 1646,
+      "min_ms": 23.494422435760498,
+      "max_ms": 39.21025991439819
+    },
+    "cpu_cycles_delta": 7323,
+    "cpu_cycles_delta_percent": 0.0009127278996998314,
+    "mean_work_ms_delta": 0.0002650181018140074,
+    "extra_vblanks": 2,
+    "interpretation": "Pooled CPU work is effectively flat (+0.000913%). Two extra vblanks shift two finite-window FPS readings downward; this is not a demonstrated end-to-end speedup.",
+    "precision_observer": "One repeat per frozen ROM. An evidence-only harness copy prints existing integer mailbox cycle sums/counts/maxima and per-frame deltas. It changes no ROM, input, pacing, script or gate; every original FPS/gap line is reproduced exactly.",
+    "precision_observer_source_sha256": "761aebebaa8b170a0b3774b43d8f78d876679872527491d5c7779666c71ebee0",
+    "precision_observer_patch_sha256": "f3ca8829818b1abcd7b6c02cca48464b8f850f8bbe3ac43dc2f689a69a3362a9",
+    "windows": [
+      {
+        "window": "plaza_day_idle",
+        "baseline": {
+          "cycles": 37804815,
+          "frames": 90,
+          "max_cycles": 582437,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 394171,
+          "mean_ms": 25.037139654159546,
+          "min_ms": 23.494422435760498,
+          "max_ms": 34.71595048904419,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 37804815,
+          "frames": 90,
+          "max_cycles": 582437,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 394171,
+          "mean_ms": 25.037139654159546,
+          "min_ms": 23.494422435760498,
+          "max_ms": 34.71595048904419,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "plaza_day_cold_turns",
+        "baseline": {
+          "cycles": 34360223,
+          "frames": 76,
+          "max_cycles": 593933,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 406005,
+          "mean_ms": 26.947748504186933,
+          "min_ms": 24.19978380203247,
+          "max_ms": 35.40116548538208,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 34360223,
+          "frames": 76,
+          "max_cycles": 593933,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 406005,
+          "mean_ms": 26.947748504186933,
+          "min_ms": 24.19978380203247,
+          "max_ms": 35.40116548538208,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "plaza_day_running_reversals",
+        "baseline": {
+          "cycles": 47884803,
+          "frames": 104,
+          "max_cycles": 545995,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 429628,
+          "mean_ms": 27.44381416302461,
+          "min_ms": 25.607824325561523,
+          "max_ms": 32.543838024139404,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 47884803,
+          "frames": 104,
+          "max_cycles": 545995,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 429628,
+          "mean_ms": 27.44381416302461,
+          "min_ms": 25.607824325561523,
+          "max_ms": 32.543838024139404,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "plaza_night_idle",
+        "baseline": {
+          "cycles": 40763602,
+          "frames": 90,
+          "max_cycles": 618592,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 426879,
+          "mean_ms": 26.996666855282253,
+          "min_ms": 25.443971157073975,
+          "max_ms": 36.87095642089844,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 40763602,
+          "frames": 90,
+          "max_cycles": 618592,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 426879,
+          "mean_ms": 26.996666855282253,
+          "min_ms": 25.443971157073975,
+          "max_ms": 36.87095642089844,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "plaza_night_cold_turns",
+        "baseline": {
+          "cycles": 36922371,
+          "frames": 76,
+          "max_cycles": 606602,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 447704,
+          "mean_ms": 28.957168522634003,
+          "min_ms": 26.685237884521484,
+          "max_ms": 36.156296730041504,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 36922371,
+          "frames": 76,
+          "max_cycles": 606602,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 447704,
+          "mean_ms": 28.957168522634003,
+          "min_ms": 26.685237884521484,
+          "max_ms": 36.156296730041504,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "plaza_night_running_reversals",
+        "baseline": {
+          "cycles": 51247500,
+          "frames": 104,
+          "max_cycles": 603370,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 460607,
+          "mean_ms": 29.3710483954503,
+          "min_ms": 27.45431661605835,
+          "max_ms": 35.96365451812744,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 51247500,
+          "frames": 104,
+          "max_cycles": 603370,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 460607,
+          "mean_ms": 29.3710483954503,
+          "min_ms": 27.45431661605835,
+          "max_ms": 35.96365451812744,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "invaded_day_idle",
+        "baseline": {
+          "cycles": 46568784,
+          "frames": 90,
+          "max_cycles": 596125,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 470713,
+          "mean_ms": 30.84128697713216,
+          "min_ms": 28.056681156158447,
+          "max_ms": 35.531818866729736,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 46556593,
+          "frames": 90,
+          "max_cycles": 596125,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 470713,
+          "mean_ms": 30.833213196860417,
+          "min_ms": 28.056681156158447,
+          "max_ms": 35.531818866729736,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "invaded_day_cold_turns",
+        "baseline": {
+          "cycles": 41166237,
+          "frames": 84,
+          "max_cycles": 602780,
+          "drawn": 83,
+          "video_frames": 167,
+          "min_cycles": 456889,
+          "mean_ms": 29.21070158481598,
+          "min_ms": 27.232706546783447,
+          "max_ms": 35.92848777770996,
+          "drawn_fps": 29.820359281437124
+        },
+        "candidate": {
+          "cycles": 41154223,
+          "frames": 84,
+          "max_cycles": 602780,
+          "drawn": 83,
+          "video_frames": 167,
+          "min_cycles": 456889,
+          "mean_ms": 29.20217670145489,
+          "min_ms": 27.232706546783447,
+          "max_ms": 35.92848777770996,
+          "drawn_fps": 29.820359281437124
+        }
+      },
+      {
+        "window": "invaded_day_running_reversals",
+        "baseline": {
+          "cycles": 55508773,
+          "frames": 112,
+          "max_cycles": 585517,
+          "drawn": 112,
+          "video_frames": 224,
+          "min_cycles": 449823,
+          "mean_ms": 29.54089907663209,
+          "min_ms": 26.811540126800537,
+          "max_ms": 34.89953279495239,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 55494653,
+          "frames": 112,
+          "max_cycles": 585517,
+          "drawn": 112,
+          "video_frames": 224,
+          "min_cycles": 449823,
+          "mean_ms": 29.533384633915766,
+          "min_ms": 26.811540126800537,
+          "max_ms": 34.89953279495239,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "invaded_night_idle",
+        "baseline": {
+          "cycles": 44624572,
+          "frames": 90,
+          "max_cycles": 624623,
+          "drawn": 91,
+          "video_frames": 181,
+          "min_cycles": 436627,
+          "mean_ms": 29.553686247931587,
+          "min_ms": 26.024997234344482,
+          "max_ms": 37.23043203353882,
+          "drawn_fps": 30.165745856353592
+        },
+        "candidate": {
+          "cycles": 44613233,
+          "frames": 90,
+          "max_cycles": 624623,
+          "drawn": 91,
+          "video_frames": 181,
+          "min_cycles": 436627,
+          "mean_ms": 29.54617672496372,
+          "min_ms": 26.024997234344482,
+          "max_ms": 37.23043203353882,
+          "drawn_fps": 30.165745856353592
+        }
+      },
+      {
+        "window": "invaded_night_cold_turns",
+        "baseline": {
+          "cycles": 42493305,
+          "frames": 82,
+          "max_cycles": 632798,
+          "drawn": 81,
+          "video_frames": 167,
+          "min_cycles": 450624,
+          "mean_ms": 30.887784754357686,
+          "min_ms": 26.859283447265625,
+          "max_ms": 37.71770000457764,
+          "drawn_fps": 29.101796407185628
+        },
+        "candidate": {
+          "cycles": 42554436,
+          "frames": 82,
+          "max_cycles": 632814,
+          "drawn": 81,
+          "video_frames": 168,
+          "min_cycles": 455141,
+          "mean_ms": 30.93222001703774,
+          "min_ms": 27.128517627716064,
+          "max_ms": 37.71865367889404,
+          "drawn_fps": 28.928571428571427
+        }
+      },
+      {
+        "window": "invaded_night_running_reversals",
+        "baseline": {
+          "cycles": 56531095,
+          "frames": 112,
+          "max_cycles": 599790,
+          "drawn": 112,
+          "video_frames": 224,
+          "min_cycles": 453580,
+          "mean_ms": 30.08496282356126,
+          "min_ms": 27.03547477722168,
+          "max_ms": 35.75026988983154,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 56841744,
+          "frames": 112,
+          "max_cycles": 625296,
+          "drawn": 112,
+          "video_frames": 224,
+          "min_cycles": 449824,
+          "mean_ms": 30.250285352979386,
+          "min_ms": 26.811599731445312,
+          "max_ms": 37.270545959472656,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "park_day_idle",
+        "baseline": {
+          "cycles": 39435210,
+          "frames": 90,
+          "max_cycles": 515843,
+          "drawn": 89,
+          "video_frames": 179,
+          "min_cycles": 414423,
+          "mean_ms": 26.116907596588135,
+          "min_ms": 24.70153570175171,
+          "max_ms": 30.746638774871826,
+          "drawn_fps": 29.83240223463687
+        },
+        "candidate": {
+          "cycles": 39199344,
+          "frames": 90,
+          "max_cycles": 511132,
+          "drawn": 89,
+          "video_frames": 179,
+          "min_cycles": 412836,
+          "mean_ms": 25.960699717203774,
+          "min_ms": 24.606943130493164,
+          "max_ms": 30.46584129333496,
+          "drawn_fps": 29.83240223463687
+        }
+      },
+      {
+        "window": "park_day_cold_turns",
+        "baseline": {
+          "cycles": 36348856,
+          "frames": 76,
+          "max_cycles": 568588,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 433651,
+          "mean_ms": 28.50737697199771,
+          "min_ms": 25.84761381149292,
+          "max_ms": 33.890485763549805,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 36552827,
+          "frames": 76,
+          "max_cycles": 569624,
+          "drawn": 76,
+          "video_frames": 152,
+          "min_cycles": 438363,
+          "mean_ms": 28.667345643043518,
+          "min_ms": 26.12847089767456,
+          "max_ms": 33.95223617553711,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "park_day_running_reversals",
+        "baseline": {
+          "cycles": 53557001,
+          "frames": 104,
+          "max_cycles": 624183,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 471069,
+          "mean_ms": 30.69467326769462,
+          "min_ms": 28.077900409698486,
+          "max_ms": 37.20420598983765,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 53439676,
+          "frames": 104,
+          "max_cycles": 623926,
+          "drawn": 104,
+          "video_frames": 208,
+          "min_cycles": 467839,
+          "mean_ms": 30.62743177780738,
+          "min_ms": 27.885377407073975,
+          "max_ms": 37.18888759613037,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "park_night_idle",
+        "baseline": {
+          "cycles": 42634762,
+          "frames": 90,
+          "max_cycles": 561513,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 450442,
+          "mean_ms": 28.235887156592476,
+          "min_ms": 26.848435401916504,
+          "max_ms": 33.468782901763916,
+          "drawn_fps": 30.0
+        },
+        "candidate": {
+          "cycles": 42401082,
+          "frames": 90,
+          "max_cycles": 561336,
+          "drawn": 90,
+          "video_frames": 180,
+          "min_cycles": 450278,
+          "mean_ms": 28.08112700780233,
+          "min_ms": 26.83866024017334,
+          "max_ms": 33.45823287963867,
+          "drawn_fps": 30.0
+        }
+      },
+      {
+        "window": "park_night_cold_turns",
+        "baseline": {
+          "cycles": 39381716,
+          "frames": 76,
+          "max_cycles": 603188,
+          "drawn": 77,
+          "video_frames": 153,
+          "min_cycles": 472782,
+          "mean_ms": 30.885963063491015,
+          "min_ms": 28.18000316619873,
+          "max_ms": 35.95280647277832,
+          "drawn_fps": 30.19607843137255
+        },
+        "candidate": {
+          "cycles": 39452279,
+          "frames": 76,
+          "max_cycles": 602618,
+          "drawn": 77,
+          "video_frames": 153,
+          "min_cycles": 477628,
+          "mean_ms": 30.94130362335004,
+          "min_ms": 28.468847274780273,
+          "max_ms": 35.91883182525635,
+          "drawn_fps": 30.19607843137255
+        }
+      },
+      {
+        "window": "park_night_running_reversals",
+        "baseline": {
+          "cycles": 55086541,
+          "frames": 101,
+          "max_cycles": 657784,
+          "drawn": 101,
+          "video_frames": 207,
+          "min_cycles": 502472,
+          "mean_ms": 32.509046615940505,
+          "min_ms": 29.949665069580078,
+          "max_ms": 39.20698165893555,
+          "drawn_fps": 29.27536231884058
+        },
+        "candidate": {
+          "cycles": 55084085,
+          "frames": 101,
+          "max_cycles": 657839,
+          "drawn": 101,
+          "video_frames": 208,
+          "min_cycles": 507963,
+          "mean_ms": 32.50759721982597,
+          "min_ms": 30.276954174041748,
+          "max_ms": 39.21025991439819,
+          "drawn_fps": 29.134615384615383
+        }
+      }
+    ]
+  },
+  "exactness": {
+    "tile_comparisons": 20506,
+    "direct_tile_guard_cases": 4624,
+    "uniform_gameplay_tile_cases": 1734,
+    "synchronized_full_scene_replay_frames": 1008,
+    "replay_windows": 30,
+    "mismatched_frames": 0,
+    "terrain_cases": 240,
+    "copy_guard_cases": 928,
+    "single_tile_cases": 96,
+    "strip_guard_cases": 1344,
+    "shade_guard_cases": 5820,
+    "sprite_cases": 59120,
+    "sprite_layers": 62649,
+    "sprite_guarded_arm_calls": 125300,
+    "body_pose_images": 16096,
+    "body_pose_checks": 200769,
+    "flat_span_full_page_abi_cases": 3520,
+    "failures": 0,
+    "terrain_golden_note": "Terrain goldens were refreshed from the unoptimized b481 ROM for the intentional lighting change. All 80 old daytime goldens remain unchanged; 160 night/tint values changed. Same-ROM missing-raised-tops mutation still fails 174 cases."
+  },
+  "final_local_build": {
+    "publishing_commit": "Not assigned when built; identify by base commit, source checksums and output hashes.",
+    "original": {
+      "rom_sha256": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+      "cartridge_bytes": 33554432,
+      "active_rom_bytes": 23889936,
+      "iwram_used_bytes": 25824,
+      "overlay_slot_bytes": 11096,
+      "ow_overlay_bytes": 10716,
+      "ow_overlay_free_bytes": 380,
+      "main_stack_bytes": 6176,
+      "ewram_used_bytes": 259388,
+      "ewram_free_bytes": 2756,
+      "obj_scratch_bytes": 2504
+    },
+    "hoof": {
+      "rom_sha256": "28a7abf138580e3203fee415bdd4c516f10adeccb3d415443b00b3e5cfd9a60a",
+      "cartridge_bytes": 33554432,
+      "active_rom_bytes": 5853220,
+      "iwram_used_bytes": 25084,
+      "overlay_slot_bytes": 10700,
+      "ow_overlay_bytes": 10700,
+      "main_stack_bytes": 6916,
+      "ewram_used_bytes": 150116,
+      "ewram_free_bytes": 112028,
+      "obj_scratch_bytes": 2108
+    },
+    "unchanged_gates": {
+      "main_stack_min_bytes": 6144,
+      "obj_scratch_min_bytes": 1712,
+      "cartridge_max_bytes": 33554432
+    },
+    "memory_note": "Original keeps the same total overlay slot and stack reserve. Hoof uses the OW group as its largest overlay, so the extra 72 code bytes consume 72 bytes of prior stack reserve; both unchanged memory gates pass.",
+    "verification": {
+      "earlier_combined_verification": {
+        "full_original_suite_exit_code": 0,
+        "full_sprite_and_terrain_gate_exit_code": 0,
+        "scope": "The full sprite/terrain command began before household source freeze and incorporated save/home changes as they landed. Its results apply to the combined snapshots logged during that command, not a claim that every test ran on the final ROM.",
+        "full_original_suite_scope": "The subsequent full original suite passed without rebuilding the original ROM during that command. An exact SHA-256 at command entry was not recorded, so it is conservatively reported as combined-snapshot verification."
+      },
+      "exact_final_after_household_freeze": {
+        "original_rom_sha256": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+        "hoof_rom_sha256": "28a7abf138580e3203fee415bdd4c516f10adeccb3d415443b00b3e5cfd9a60a",
+        "original_targets": [
+          "test-game",
+          "test-creator-review",
+          "test-coresave",
+          "test-oldsave",
+          "test-home",
+          "test-ow-ground",
+          "test-ow-tile-lighting"
+        ],
+        "original_exit_code": 0,
+        "hoof_real_pad_processes": 54,
+        "hoof_journey_exit_code": 0,
+        "scope": "Fresh boots, creator review, core and legacy physical flash saves, home/turn, complete terrain and tile checks, and the complete Hoof controller/save journey use these frozen final ROM bytes."
+      }
+    },
+    "cathedral": {
+      "first_person_fps": 21.6,
+      "third_person_fps": 22.3,
+      "logic_hz": 29.9,
+      "observed_resolution": "120x80 in both windows",
+      "goal_30_fps_reached": false,
+      "note": "Measured on the earlier combined local ROM before final household-only fixes; the tile change does not alter this renderer."
+    }
+  },
+  "evidence": {
+    "root": "rendering-evidence (local run evidence)",
+    "logs": {
+      "baseline/uniform-red.log": "b5f091bce2e89b48710a18c17fccffc52f67ed007c3caee32e84c7f52baf3ee0",
+      "candidate/uniform-green.log": "fb5454fd9e12bacd458224de2ea2b7051580ec0719afa6c0b254140f6086f8a7",
+      "baseline/movement.log": "f18468b8bad61171221fc7b6f64287dd60bd946d180a547e6a2c9291db77aec1",
+      "candidate/movement.log": "683a3c3c46190acc2e246902153d5de248436198c13ccf30627a3dd014d05789",
+      "baseline/work-exact.log": "3790f63f89ca509bf07e769527a44a4f397f554620a42fa2592a9550413a706c",
+      "candidate/work-exact.log": "b3518142a9cedb764fe032c5849b0fc540cff7db4f6c4632c2ec6fee098d9433",
+      "baseline/parity.log": "88887889c8054bb79c2b8950bcba1585c8d7d3164ad6d90cb7e8a8ca13fe8dd3",
+      "candidate/parity.log": "b603f9e24468a9a89226f5097b8d19d8e58828eb9054f2a8ef513035f2f33b83",
+      "combined-sprite-arm-gates.log": "c3865d681e9533a92a7b24bfb18211c8da1a63643711c777349b7e53421bf2e1",
+      "combined-original-suite.log": "4550dba4b4c2c31b66f8440ff21e168042c94c8e21474cb48cf9a9cf7f35ff7b",
+      "final/affected-original-gates.log": "1a4db4a384fc0a18f1a2164876a2cd3ab39b06a2d82819842654e51f498ca80a",
+      "final/hoof-journey.log": "d8cdb4d3e8a5255d15814ce6cc9b822ad481013df320a2958224950e215a6205",
+      "final/original-memory.log": "1acdaaf1e0e0dd93648753cfbdcebdc135f58fb3982585e82abcf6086fe37e0a",
+      "final/hoof-memory.log": "3b469ab2f8f03761bce8b5bcabb490298ad30d445d2bcd0aa8642132374fa725"
+    },
+    "final_build_manifest_sha256": "808ccf04fc509d471c0124c6b264fd446a21b1a3550c713730f915479f788230"
+  }
+}

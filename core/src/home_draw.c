@@ -923,7 +923,11 @@ static void home_enter(int arg)
         H->py = FIX_ONE / 2;
         H->hx = INT2FIX(2) + FIX_ONE / 2;
         H->hy = INT2FIX(3) + FIX_ONE / 2;
-        H->host_out = (uint8_t)(H->visit.kind == HVK_SEALED || H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT);
+        /* A shared door can lead to the active resident's own room.
+         * They already stand at the player position, so there is no
+         * separate host to draw, greet or talk to. */
+        H->host_out = (uint8_t)(id == playas_avatar() || H->visit.kind == HVK_SEALED ||
+                               H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT);
         if (!as) place_housemate();
         home_visit_log(id);
         audio_music(H->visit.music);
@@ -1028,6 +1032,9 @@ static void place_held(void)
     int rc;
     if (H->kind == HK_VISIT) {
         HomeFit fit;
+        /* Geometry can still fit when a shared room's object array is
+         * full. Refuse before consuming storage or recording the gift. */
+        if (H->ed.room.nobj >= HOME_OBJ_MAX) { nope(HPR_FULL); return; }
         rc = home_fit(&H->ed.room, H->room, H->held, H->cx, H->cy, H->held_rot, -1, &fit);
         if (rc != HPR_OK) { nope(rc); return; }
         if (home_visit_gift(H->visit.id, H->held, H->cx, H->cy, H->held_rot,
@@ -2176,7 +2183,8 @@ static void build_actors(DoomoRoomView *v)
         int x = H->oh_ids[1] & 15, y = H->oh_ids[1] >> 4;
         fix16 dx = H->px - INT2FIX(x), dy = H->py - INT2FIX(y);
         int dir = (dx < 0 ? -dx : dx) > (dy < 0 ? -dy : dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
-        if (mate && mate->activity == ACT_HOME && !(mate->flags & RF_TRAVELER)) {
+        if (mate && H->oh_ids[0] != playas_avatar() &&
+            mate->activity == ACT_HOME && !(mate->flags & RF_TRAVELER)) {
             a = add_actor(bodyspr_image(H->oh_ids[0], dir, 0), INT2FIX(x) + FIX_ONE / 2,
                           INT2FIX(y) + FIX_ONE / 2, 0);
             if (a && mate->status == RES_GHOST) a->flags |= BB_TRANSLUCENT;

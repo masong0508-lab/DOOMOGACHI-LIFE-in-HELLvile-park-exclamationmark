@@ -1,8 +1,10 @@
-/* Make both migration fixtures with the normal 1000-resident native core.
- * Usage: shared-home-fixture OUTPUT [without-homes]
- * The only difference between the files is the four shared-home bits.
- * IDs are deliberately outside the GBA's default/must resident sets. */
+/* Make migration fixtures with the normal 1000-resident native core.
+ * Usage: shared-home-fixture OUTPUT [without-homes|large-family]
+ * without-homes removes only the four shared-home bits; large-family
+ * adds a child's family graph around one shared pair.
+ * Shared-pair IDs are outside the GBA's default/must resident sets. */
 #include <stdio.h>
+#include <string.h>
 #include "native.h"
 #include "doomo/family.h"
 #include "doomo/res_live.h"
@@ -46,6 +48,14 @@ int main(int argc,char **argv)
      * than the filler so the 2048->1024 edge budget does not discard it. */
     rel_adjust(310,312,100);
     rel_find(310,312)->kind|=REL_HOME_WAIT;
+    if(argc==3&&!strcmp(argv[2],"large-family")) {
+        /* A real shared pair can also belong to the larger relationship
+         * graph around a child. That graph is too large to move as one,
+         * but the shared home must still survive the smaller-port cut. */
+        resident_set_stage(town_res(306),LIFE_CHILD);
+        rel_set_kind(304,306,REL_FAMILY);
+        for(i=0;i<16;i++) rel_set_kind(i,306,REL_FAMILY);
+    }
     for(a=0;a<DOOMO_MAX_RESIDENTS&&doomo_town.edge_count<DOOMO_MAX_EDGES;a++) {
         if(!res_live_default(a)) continue;
         for(b=a+1;b<DOOMO_MAX_RESIDENTS&&doomo_town.edge_count<DOOMO_MAX_EDGES;b++) {
@@ -53,7 +63,7 @@ int main(int argc,char **argv)
         }
     }
     if(doomo_town.edge_count!=DOOMO_MAX_EDGES) return 4;
-    if(argc==3) for(i=0;i<doomo_town.edge_count;i++)
+    if(argc==3&&!strcmp(argv[2],"without-homes")) for(i=0;i<doomo_town.edge_count;i++)
         doomo_town.edges[i].kind&=(uint8_t)~REL_SHARED_HOME;
     n=save_serialize(image,sizeof image);
     if(!n) return 5;

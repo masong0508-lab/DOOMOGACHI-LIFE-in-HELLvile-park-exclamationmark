@@ -169,6 +169,122 @@ TEST(shared_home_saved_visit_has_both_members_and_one_generated_room)
     plat_save_erase(1);
 }
 
+static void played_home_member(int avatar)
+{
+    int door, i;
+    pair();
+    CHECK(make_home() > 0);
+    town_res(10)->activity = town_res(11)->activity = ACT_HOME;
+    if (avatar != PLAYAS_ID_HERO) {
+        playas_new_life_arm();
+        CHECK(playas_switch(avatar, PLAYAS_SWITCH_INSTANT));
+    }
+    for (door = 10; door <= 11; door++) {
+        scene_set(&SCENE_HOME, HOME_ARG_VISIT(door));
+        for (i = 0; i < 24; i++) frame(0);
+        CHECK_EQ(scene_top(), &SCENE_HOME);
+        /* Both doors share the room, but its owner or cohabitant must
+         * appear only as the player when that resident is controlled. */
+        CHECK_EQ(test_home_room_actor_count(), avatar == PLAYAS_ID_HERO ? 3 : 2);
+        CHECK_EQ(family_shared_partner(10), 11);
+        CHECK_EQ(home_visit_recent(0), 10);
+    }
+}
+
+TEST(shared_home_play_as_owner_does_not_draw_a_second_host)
+{
+    played_home_member(10);
+}
+
+TEST(shared_home_play_as_cohabitant_does_not_draw_a_second_resident)
+{
+    played_home_member(11);
+}
+
+TEST(shared_home_visitor_still_sees_both_present_members)
+{
+    played_home_member(PLAYAS_ID_HERO);
+}
+
+TEST(shared_home_visits_preserve_away_and_dead_member_visibility)
+{
+    int i;
+    pair();
+    CHECK(make_home() > 0);
+    town_res(10)->activity = town_res(11)->activity = ACT_HOME;
+    town_res(10)->flags |= RF_TRAVELER;
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(11));
+    for (i = 0; i < 24; i++) frame(0);
+    CHECK_EQ(test_home_room_actor_count(), 2); /* visitor and cohabitant */
+    town_res(11)->flags |= RF_TRAVELER;
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(10));
+    for (i = 0; i < 24; i++) frame(0);
+    CHECK_EQ(test_home_room_actor_count(), 1);
+    town_res(10)->flags &= (uint8_t)~RF_TRAVELER;
+    town_res(11)->status = RES_DEAD;
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(10));
+    for (i = 0; i < 24; i++) frame(0);
+    CHECK_EQ(test_home_room_actor_count(), 2); /* visitor and living resident */
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(11));
+    for (i = 0; i < 24; i++) frame(0);
+    CHECK_EQ(test_home_room_actor_count(), 1); /* the sealed room */
+}
+
+static int fitting_gift(const HomeRoom *room, int room_id, int *furn, int *x, int *y)
+{
+    int f, xx, yy;
+    for (f = 1; f < FURN_MAX && f < 512; f++) {
+        const DoomoFurn *def = home_furn(f);
+        if (!def || (def->flags2 & (FF_PORTAL | FF_FIXED))) continue;
+        for (yy = 1; yy < HR_D(room); yy++) for (xx = 1; xx < HR_W(room); xx++) {
+            if (home_fit(room, room_id, f, xx, yy, 0, -1, NULL) != HPR_OK) continue;
+            *furn = f; *x = xx; *y = yy;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+TEST(shared_home_full_room_rejects_another_gift_without_spending_it)
+{
+    HomeRoom room;
+    HomeVisit visit;
+    uint8_t gifts[HOME_SZ_GIFTS];
+    int n, furn, x, y, cx, cy, i;
+    pair();
+    CHECK(make_home() > 0);
+    home_reset();
+    home_move_in();
+    memset(home_state()->owned, 0, sizeof(home_state()->owned));
+    CHECK(home_visit_gen(10, &room, &visit));
+    /* Build a legal room using real saved gifts. The room can fill before
+     * the global gift ledger, while floor space remains for another item. */
+    for (n = 0; n < HOME_GIFTS - 1 && room.nobj < HOME_OBJ_MAX; n++) {
+        CHECK(fitting_gift(&room, visit.room, &furn, &x, &y));
+        CHECK(home_grant(furn));
+        CHECK(home_visit_gift(10, furn, x, y, 0, -1) >= 0);
+        CHECK(home_visit_gen(10, &room, &visit));
+    }
+    CHECK_EQ(room.nobj, HOME_OBJ_MAX);
+    CHECK(n < HOME_GIFTS);
+    CHECK(fitting_gift(&room, visit.room, &furn, &x, &y));
+    CHECK(home_grant(furn));
+    CHECK_EQ(home_owned(furn) - home_placed(furn, NULL, -1), 1);
+    memcpy(gifts, home_state()->gifts, sizeof(gifts));
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(10));
+    for (i = 0; i < 24; i++) frame(0);
+    press(BTN_START); press(BTN_A); press(BTN_A); /* Gift, then the only spare item */
+    cx = HR_W(&room) / 2; cy = HR_D(&room) / 2;
+    while (cx < x) { press(BTN_RIGHT); cx++; }
+    while (cx > x) { press(BTN_LEFT); cx--; }
+    while (cy < y) { press(BTN_DOWN); cy++; }
+    while (cy > y) { press(BTN_UP); cy--; }
+    press(BTN_A);
+    CHECK_EQ(home_visit_gift_count(10), n);
+    CHECK_EQ(home_owned(furn) - home_placed(furn, NULL, -1), 1);
+    CHECK(!memcmp(gifts, home_state()->gifts, sizeof(gifts)));
+}
+
 TEST(shared_home_keeps_both_recipients_gifts_when_tiles_collide)
 {
     HomeRoom a, b;

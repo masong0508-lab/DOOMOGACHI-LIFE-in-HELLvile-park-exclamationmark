@@ -1081,6 +1081,54 @@ static void sv_keep_set(int id, int on)
     else sv_keep[id >> 3] &= (uint8_t)~(1 << (id & 7));
 }
 
+static void sv_family_scores(void)
+{
+    int id;
+    memset(SV->fsize, 0, sizeof(SV->fsize));
+    memset(SV->fbest, 0, sizeof(SV->fbest));
+    for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
+        int r;
+        if (!(SV->score[id] & SV_PRESENT)) continue;
+        r = sv_root(id);
+        if (SV->fsize[r] < 255) SV->fsize[r]++;
+        if (SV->fbest[r] < SV->score[id]) SV->fbest[r] = SV->score[id];
+    }
+}
+
+/* An oversized family graph already falls back to individual scores.
+ * Keep any actual shared pairs inside it together without enlarging that
+ * grouping cap or changing the small child-family groups. fout is unused
+ * until the selection below; borrow it for these marks, then clear it. */
+static void sv_shared_fallback(void)
+{
+    int id, i, rebuild = 0;
+    for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
+        int r = sv_root(id);
+        SV->fam[id] = (uint16_t)r;       /* flatten before detaching any root */
+        SV->fout[id] = (uint8_t)(SV->fsize[r] > SV_FAMILY_MAX);
+    }
+    for (i = 0; i < SV->nedge; i++) {
+        const DoomoEdge *e = &SV->edge[i];
+        if ((e->kind & REL_SHARED_HOME) && sv_child_family(e) && SV->fout[e->a]) {
+            rebuild = 1;
+            break;
+        }
+    }
+    if (rebuild) {
+        for (id = 0; id < DOOMO_MAX_RESIDENTS; id++)
+            if (SV->fout[id]) SV->fam[id] = (uint16_t)id;
+        for (i = 0; i < SV->nedge; i++) {
+            const DoomoEdge *e = &SV->edge[i];
+            int a, b;
+            if (!(e->kind & REL_SHARED_HOME) || !sv_child_family(e) || !SV->fout[e->a]) continue;
+            a = sv_root(e->a); b = sv_root(e->b);
+            if (a != b) SV->fam[a > b ? a : b] = (uint16_t)(a < b ? a : b);
+        }
+        sv_family_scores();
+    }
+    memset(SV->fout, 0, sizeof(SV->fout));
+}
+
 /* after the scan: the players, their household and memorials, the house visits, the graph
  * (the players' ties, the must citizens' households), a child's family kept together; then
  * the best DOOMO_LIVE_PER_DISTRICT of each district: the highest score, the lower id on a
@@ -1123,13 +1171,8 @@ static void sv_select(void)
         rb = sv_root(e->b);
         if (ra != rb) SV->fam[ra > rb ? ra : rb] = (uint16_t)(ra < rb ? ra : rb);   /* the lowest id is the root */
     }
-    for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
-        int r;
-        if (!(SV->score[id] & SV_PRESENT)) continue;
-        r = sv_root(id);
-        if (SV->fsize[r] < 255) SV->fsize[r]++;
-        if (SV->fbest[r] < SV->score[id]) SV->fbest[r] = SV->score[id];
-    }
+    sv_family_scores();
+    sv_shared_fallback();
     for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
         int r = (SV->score[id] & SV_PRESENT) ? sv_family(id) : -1;
         uint16_t m;

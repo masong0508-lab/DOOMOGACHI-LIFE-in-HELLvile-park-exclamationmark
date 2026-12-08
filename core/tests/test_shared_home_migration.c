@@ -60,3 +60,26 @@ TEST(shared_home_migration_keeps_both_people_and_the_saved_advice)
     CHECK(rel_find(310,312));
     CHECK(rel_find(310,312)->kind&REL_HOME_WAIT);
 }
+
+TEST(shared_home_migration_keeps_a_pair_inside_an_oversized_family_graph)
+{
+    static uint8_t image[DOOMO_SAVE_SLOT1_MAX];
+    uint32_t n;
+    int id;
+    CHECK(read_home_fixture("shared_home_1000_large_family.dmoo"));
+    CHECK_EQ(town_count(-1),DOOMO_LIVE_RESIDENTS);
+    CHECK_EQ(save_moved_away(),DOOMO_MAX_RESIDENTS-DOOMO_LIVE_RESIDENTS);
+    CHECK(town_alive(304));
+    CHECK(town_alive(305));
+    CHECK_EQ(family_shared_partner(304),305);
+    CHECK_EQ(family_shared_owner(305),304);
+    CHECK_STR(town_res(304)->name,"Home 304");
+    CHECK_STR(town_res(305)->name,"Home 305");
+    for(id=0;id<DOOMO_MAX_RESIDENTS;id++)
+        if(res_live_must(id)) CHECK(town_alive(id));
+    n=save_serialize(image,sizeof image);
+    CHECK(n>0);
+    CHECK(save_deserialize(image,n));
+    CHECK_EQ(save_moved_away(),0);
+    CHECK_EQ(family_shared_partner(304),305);
+}

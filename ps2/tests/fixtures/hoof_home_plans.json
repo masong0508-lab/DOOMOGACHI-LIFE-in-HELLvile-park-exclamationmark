@@ -1,0 +1,55 @@
+{
+  "source_commit": "b481127c1553e574197c1048ca2736d024d8d083",
+  "rom_sha256": "5e97145878d866f2570f436df292142146657fc899399b76bd58ff245496d99c",
+  "relief_flash_sha256": "2b7a0ee640f59659243025e18338fc904c45843a724fe3b39e83f49ed6425060",
+  "fixture_sha256": "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21",
+  "fixture_bytes": 512,
+  "home": {
+    "generation": 14,
+    "serial": 28,
+    "day": 0,
+    "funds": 80,
+    "food": 6,
+    "materials": 6,
+    "people": [
+      {
+        "id": 0,
+        "peer": 4294967295,
+        "flags": 7,
+        "hunger": 85,
+        "energy": 85,
+        "social": 85,
+        "health": 85,
+        "action": 0,
+        "wage_skill": 20,
+        "reserved": 0
+      },
+      {
+        "id": 1,
+        "peer": 4294967295,
+        "flags": 7,
+        "hunger": 85,
+        "energy": 85,
+        "social": 85,
+        "health": 85,
+        "action": 0,
+        "wage_skill": 30,
+        "reserved": 0
+      }
+    ]
+  },
+  "position": [
+    220,
+    864
+  ],
+  "route": [
+    "hold LEFT 136",
+    "hold A 12",
+    "expect-log Hoof: home plans opened",
+    "shot plans",
+    "press B",
+    "press START",
+    "expect-log Hoof: save ok"
+  ],
+  "extraction": "Newest valid HFS1 record, copied unchanged from physical GBA flash"
+}

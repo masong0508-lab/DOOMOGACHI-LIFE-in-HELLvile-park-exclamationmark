@@ -152,9 +152,15 @@ ow_build_tile:
     ldr     r4, =owf
     add     r4, r4, #28
     ldmia   r4, {r5-r8}               @ night, tint, night_map, tint_map
-    ldr     r4, =ow_bayer             @ word aligned; one word per y phase
     add     r1, r1, #65               @ sample (1,1)
     mov     r9, #16
+    @ Gameplay uses strength-specific maps with either zero or full
+    @ coverage. In that case the Bayer phase cannot affect any texel.
+    @ Retain the original loop for every other (including custom) value.
+    orr     r3, r5, r6
+    bics    r3, r3, #16
+    beq     3f
+    ldr     r4, =ow_bayer             @ word aligned; one word per y phase
 1:  rsb     r10, r9, #16
     and     r10, r10, #3
     ldr     r10, [r4, r10, lsl #2]
@@ -173,6 +179,23 @@ ow_build_tile:
     add     r1, r1, #192              @ four source rows per output row
     subs    r9, r9, #1
     bne     1b
+    ldmfd   sp!, {r4-r10, lr}
+    bx      lr
+    @ The same samples, maps and byte stores, without per-texel Bayer
+    @ extraction or rotation. No new scratch, tables or stack words.
+3:  mov     r12, #16
+4:  ldrb    r3, [r1], #4
+    ldrb    r3, [r2, r3]
+    cmp     r5, #0
+    ldrneb  r3, [r7, r3]
+    cmp     r6, #0
+    ldrneb  r3, [r8, r3]
+    strb    r3, [r0], #1
+    subs    r12, r12, #1
+    bne     4b
+    add     r1, r1, #192
+    subs    r9, r9, #1
+    bne     3b
     ldmfd   sp!, {r4-r10, lr}
     bx      lr
     .size   ow_build_tile, . - ow_build_tile

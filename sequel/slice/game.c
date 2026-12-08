@@ -657,7 +657,7 @@ static void draw_home_day(void)
             (actor()==0?"Riley: Two bowls. No forms to file.":"Jules: Sit down while it's warm."):
             "The household found its own rhythm.",INK);
         plat_text(8,128,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
-            "Food and today's needs are saved.",TEAL);
+            "Today's food and needs are updated.",TEAL);
     }
     plat_rect(0,146,240,14,INK);
     plat_text(8,150,home_scene.open?HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save":

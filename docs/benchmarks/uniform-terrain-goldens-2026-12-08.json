@@ -1,0 +1,33 @@
+{
+  "source": "b481127c1553e574197c1048ca2736d024d8d083",
+  "source_tree": "ecace530d233b769975c315ca3505d1a5b8266ad",
+  "rom_sha256": "b34737785e490f3d8f8f0f920bb9fc24de8cdd96fa554c96ea9e62f6bbe86ff3",
+  "capture_source_sha256": "e113754d23dfbd9ca13d05ad5e88603f18237c38175cd0fdf2ebcf4e6e0a8c68",
+  "capture_log_sha256": "c1888fa2b418ac7f91ed2dd7dd7e6f3b966480122cd57d2dfcdd69c7ea5f1ba1",
+  "algorithm": "FNV-1a64 over the complete 240x160 Mode 4 indexed-color page, including untouched 0xa5 viewport sentinels",
+  "ordering": "pattern 0..9, view 0..7, light 0..2",
+  "cases": 240,
+  "unchanged_daytime_cases_from_f1cb940d": 80,
+  "intentional_uniform_lighting_updates": 160,
+  "independent_oracles": [
+    "Native nearest-RGB palette blend, endpoint/emission and uniform coverage checks",
+    "Actual ARM tile sampling, custom map order, pixel bounds, stack and callee-register preservation",
+    "Actual ARM sprite, mirroring, clipping and transparency checks"
+  ],
+  "capture_before_tile_optimization": true,
+  "reason": "Replace the intentionally removed Bayer night/tint pattern, preserving terrain geometry, clipping and all existing guards.",
+  "validation": {
+    "same_rom_positive": true,
+    "positive_summary": "ow ground: 240 terrain comparisons, 928 copy/guard cases, 96 single-tile comparisons, 1344 strip/guard cases, 5820 shade/guard comparisons, 0 failures",
+    "same_rom_negative_golden_failures": 174,
+    "negative_return_code": 1,
+    "mutation": {
+      "routine": "draw_tile_run",
+      "address": "0x80008c8",
+      "before_thumb_halfword": "f0b5",
+      "after_thumb_halfword": "7047",
+      "meaning": "BX LR at routine entry in scratch ROM only; both compared inputs use the same damaged ROM"
+    },
+    "mutated_rom_sha256": "fdcd962f44a672d5cc87ff03816980af00caf98629a947090ad32b7b68ba3a9b"
+  }
+}

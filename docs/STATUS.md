@@ -1,5 +1,55 @@
 # Status: playable builds and remaining work
 
+## December 8, 2026: lighting, creation and shared homes
+
+This continuation covers the original **BOREagotchi TIME! in HELLVILE PARK**
+and **Universe's Hoof**, across GBA, PlayStation, PlayStation 2 and Dreamcast.
+The [current objective ledger](PORT_OBJECTIVES.md) keeps the remaining
+performance, content, household and port work together.
+
+The original now uses uniform night and atmosphere colours, with refreshed
+common-demon proportions. Manual creation becomes available after Chapter 1,
+Welcome Home; the creator review page and shortcuts clarify the final choice.
+Established neighbours can decide to share a home after meeting, and the
+player can encourage them or ask them to wait. Both residents' gifts and home
+visits remain associated with their original recipients. The integration
+also fixes duplicate controlled residents in a shared room, refuses a gift
+before consuming it when the room is full, and keeps shared pairs together
+when importing an oversized family graph into a 500-resident build.
+
+Hoof's **Home Together** conversation follows the relief order. Supper and
+the usual routine each spend one household day; cancelling spends nothing.
+The result updates both residents and the household's resources. **Press START
+to save** the day to the existing checkpoint. See the
+[household play guide](HOUSEHOLD_PLAY.md) for the rules and controls.
+
+Local shared-code validation passes **1,998 tests**, **256 scripted runs**
+and **24 controller journeys** at both native screen sizes. Generated assets
+are current. Focused 500-resident tests cover the new shared-home migration
+alongside existing resident selection and save behavior. The exact final GBA
+cartridges pass boot, creator, home and save checks; Hoof passes its
+full **54-process** controller/save journey. Both unchanged cartridge memory
+gates pass. The benchmark report distinguishes the earlier full-suite run
+from the final affected checks and records both cartridge hashes.
+
+The GBA uniform tile path uses **8.25–11.03% fewer cycles** for the four
+eligible lighting combinations, with **1,008 identical complete replay
+frames**. Ordinary movement work is effectively unchanged: +0.000913% pooled
+CPU cycles, with two extra vblanks across the measured route. This is a
+kernel improvement, not evidence of a whole-scene FPS gain. Cathedral remains
+about **21.6/22.3 drawn FPS** in the recorded first/third-person windows;
+steady 30 FPS throughout is still open. Image size, visible actors, geometry
+and camera behavior are preserved. [Measurements and limits](benchmarks/gba-uniform-tile-2026-12-08.md)
+
+The all-port integration is [PR 21](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/21).
+Its **CI, Dreamcast, PS2 and Hoof** workflow results identify their exact source
+and artifacts. PS2 now also exercises Home Together through actual controller
+input and memory-card files, including cancellation, held confirmation,
+routine equivalence and a cold-boot resave. A controller script being present
+is not itself proof that its console run passed; use those source-specific
+checks for the port results. Finite emulator routes do not finish physical
+hardware testing, full campaigns, the broader household editor or translations.
+
 ## December 6, 2026
 
 This status covers BOREagotchi TIME! and Universe’s Hoof, with separate

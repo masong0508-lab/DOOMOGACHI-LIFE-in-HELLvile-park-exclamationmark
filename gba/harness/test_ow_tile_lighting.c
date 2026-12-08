@@ -4,10 +4,13 @@
  * independent scalar oracle. Source and map alignments vary independently.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra -Werror test_ow_tile_lighting.c -lmgba -o test_ow_tile_lighting
- * test_ow_tile_lighting BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
+ * test_ow_tile_lighting BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-uniform-faster]
  * Same-ROM comparisons are supported; --require-faster is only for a
- * deliberately different baseline. Synthetic source/map cycle totals
- * isolate the builder and must not be reported as gameplay FPS.
+ * deliberately different baseline. --require-uniform-faster separately
+ * gates each gameplay coverage pair (0/0, 0/16, 16/0, 16/16), retaining all
+ * partial-coverage comparisons and the original all-threshold speed gate.
+ * Synthetic source/map cycle totals isolate the builder and must not be
+ * reported as gameplay FPS.
  */
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -314,13 +317,20 @@ static void fallback_checks(Game *g,const char *nm)
 int main(int argc,char **argv)
 {
     struct mLogger logger={.log=quiet_log};mLogSetDefaultLogger(&logger);
-    if(argc!=5 && (argc!=6 || strcmp(argv[5],"--require-faster"))){fprintf(stderr,"usage: %s BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n",argv[0]);return 2;}
+    if(argc!=5 && (argc!=6 || (strcmp(argv[5],"--require-faster") && strcmp(argv[5],"--require-uniform-faster")))){
+        fprintf(stderr,"usage: %s BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-uniform-faster]\n",argv[0]);return 2;
+    }
     Game a=load_game(argv[1],argv[2]),b=load_game(argv[3],argv[4]);
     fixture(&a);fixture(&b);
     uint64_t ac=0,bc=0;
+    uint64_t au[4]={0},bu[4]={0};
     for(unsigned mode=0;mode<2;++mode)for(unsigned n=0;n<=16;++n)for(unsigned t=0;t<=16;++t)for(unsigned l=0;l<16;++l){
-        ac+=run(&a,argv[2],n,t,l,mode,0);
-        bc+=run(&b,argv[4],n,t,l,mode,0);
+        uint64_t av=run(&a,argv[2],n,t,l,mode,0),bv=run(&b,argv[4],n,t,l,mode,0);
+        ac+=av;bc+=bv;
+        if((n==0||n==16)&&(t==0||t==16)){
+            unsigned pair=(n?2u:0u)|(t?1u:0u);
+            au[pair]+=av;bu[pair]+=bv;
+        }
     }
     uint64_t af=0,bf=0;
     for(unsigned n=0;n<=16;n+=4)for(unsigned t=0;t<=16;t+=4)for(unsigned h=1;h<=16;++h){
@@ -333,6 +343,14 @@ int main(int argc,char **argv)
     printf("tile lighting: %u tile comparisons, %u direct helper/guard cases, failures %u\n",cases,helper_cases,failures);
     printf("uniform gameplay lighting: %u actual ARM tile cases\n",uniform_cases);
     printf("top cycles: %llu -> %llu (%.3f%% saved)\n",(unsigned long long)ac,(unsigned long long)bc,100.0*((double)ac-(double)bc)/(double)ac);
+    for(unsigned pair=0;pair<4;++pair){
+        printf("uniform coverage %u/%u cycles: %llu -> %llu (%.3f%% saved)\n",
+               pair&2u?16u:0u,pair&1u?16u:0u,(unsigned long long)au[pair],(unsigned long long)bu[pair],
+               100.0*((double)au[pair]-(double)bu[pair])/(double)au[pair]);
+        if(argc>5&&!strcmp(argv[5],"--require-uniform-faster")&&bu[pair]>=au[pair]){
+            fprintf(stderr,"uniform coverage %u/%u did not get faster\n",pair&2u?16u:0u,pair&1u?16u:0u);++failures;
+        }
+    }
     printf("front fallback cycles: %llu -> %llu\n",(unsigned long long)af,(unsigned long long)bf);
     if(argc>5&&!strcmp(argv[5],"--require-faster")&&bc>=ac){fprintf(stderr,"tile lighting did not get faster\n");++failures;}
     a.core->deinit(a.core);b.core->deinit(b.core);free(a.video);free(b.video);
