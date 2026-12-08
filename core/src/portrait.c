@@ -704,6 +704,29 @@ static CacheEnt ent[PC_BLOCKS];
 static uint8_t  owner[PC_BLOCKS];
 static uint8_t  cache_ready;
 static uint32_t cache_stamp;
+/* A deferred billboard list borrows body pixels until the platform has
+ * consumed the whole list. Its images cannot be recycled by a later
+ * resident, even when a hidden portrait job occupies part of the pool. */
+static uint32_t body_pins[(PC_BLOCKS + 31) / 32];
+static uint8_t body_batch;
+
+void bodyspr_batch_begin(void)
+{
+    memset(body_pins, 0, sizeof body_pins);
+    body_batch = 1;
+}
+
+void bodyspr_batch_end(void) { body_batch = 0; }
+
+static const DoomoImage *body_result(CacheEnt *e)
+{
+    if (!e) return NULL;
+    if (body_batch) {
+        unsigned i = (unsigned)(e - ent);
+        body_pins[i >> 5] |= 1u << (i & 31);
+    }
+    return &e->img;
+}
 
 DOOMO_STATIC_ASSERT(PORTRAIT_W * PORTRAIT_H == 7 * PC_BLOCK, portrait_is_7_blocks);
 DOOMO_STATIC_ASSERT(FIGURE_W * FIGURE_H == 10 * PC_BLOCK, figure_is_10_blocks);
@@ -879,7 +902,8 @@ static CacheEnt *cache_find(int kind, int rid, uint32_t key, uint32_t look, uint
 
 /* Claim the run of blocks whose most recently used victim is oldest. A
  * `soft` claim (look-ahead jobs) never evicts what was on screen in the
- * last two ticks and fails instead; nothing ever evicts the busy job. */
+ * last two ticks and fails instead. Neither kind recycles a borrowed body;
+ * a hard claim may cancel a hidden job when its blocks are needed. */
 static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int w, int h,
                              int soft)
 {
@@ -890,14 +914,15 @@ static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int
         for (k = 0; k < n; k++) {
             int o = owner[s + k];
             if (o == PC_FREE) continue;
-            if (ent[o].busy || (soft && t - ent[o].tick < 2u)) { cost = 0xFFFFFFFFu; break; }
+            if (ent[o].busy || (body_batch && ((body_pins[o >> 5] >> (o & 31)) & 1u)) ||
+                (soft && t - ent[o].tick < 2u)) { cost = 0xFFFFFFFFu; break; }
             if (ent[o].stamp + 1 > cost) cost = ent[o].stamp + 1;
         }
         if (cost < best_cost) { best_cost = cost; best = s; if (!cost) break; }
     }
     if (best < 0) {
         if (soft || !job.on) return NULL;
-        job_abort();                    /* cannot happen with 48 blocks     */
+        job_abort();                    /* visible bodies take precedence */
         return cache_alloc(kind, rid, key, look, w, h, 0);
     }
     for (k = 0; k < n; k++) if (owner[best + k] != PC_FREE) cache_drop(owner[best + k]);
@@ -1715,14 +1740,13 @@ void look_slider_range_changed(void)              /* CR-SLIDERX: the memoised ha
 #endif
 }
 
-/* V11 (docs/INVADED_SPEED.md): a body the cache does not have is ~20 ms of one frame on the GBA, and the invaded
- * map asks for one every few seconds (a citizen turning to a facing it has not shown yet). With bodyspr_lazy(1)
- * (the overworld sets it for that map only) such a miss is drawn as a sliced job, one layer group a tick through
- * the portrait job slot, and meanwhile the citizen shows a facing it already has (or is not drawn, if it has
- * none). Pixels are the same once drawn, nothing but the picture is delayed; logic never sees it. GBA only.
- * S2-7: mode 3 is mode 1 on every platform (the credits parade: a marcher the cache lacks is drawn over ticks and
- * is not shown until it is ready; where a tick has room for the whole job, as on the Dreamcast, it is ready at once). */
-static uint8_t body_lazy;
+/* Body composition shares the portrait job slot. GBA overworld mode 2
+ * renders a first appearance immediately, then keeps a complete cached
+ * pose while the next one is composed with a four-tick deadline. Mode 1
+ * may defer the first appearance; mode 3 applies that policy on all ports
+ * for the credits parade. Stand-ins prefer the requested direction.
+ * Internal UI mode 4 remains patient and uses voluntary/idle slices. */
+static uint8_t body_lazy, body_priority;
 void bodyspr_lazy(int on)                     /* 1: a citizen may be skipped, 2: never skip, 3: S2-7 */
 {
 #if !defined(DOOMO_PLATFORM_GBA)
@@ -1740,11 +1764,12 @@ static int body_job_start(const DoomoResident *r, int rid, uint32_t key, uint32_
     job.on = 1;
     job.step = SL_SETUP;
     job.restarts = 0;
-    job.urgent = 0;
+    job.urgent = (uint8_t)(body_lazy != 4);
     job.focus = 0;
     job.vac = 0;
     job.pf = 0;
     job.si = 0;
+    job.fq_tick = now() - 1;
 #if defined(DOOMO_PLATFORM_GBA)
     job.combat = 0;
 #endif
@@ -1771,7 +1796,6 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     DoomoLook L;
     BodyLH *m, spare;
     cache_init();
-    if (job.on && job.kind == CK_BODY) job_pump();            /* V11: one slice a tick (S2-7: everywhere) */
     r = res_of(resident_id, &status);
     dir &= 3;
     frame &= 3;
@@ -1825,6 +1849,36 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     }
     lh = lhl ^ look_run_hash(resident_id, 1);             /* chibi sees only DFF_CHIBI fields */
     key = (uint32_t)(dir | (frame << 2)) | ((uint32_t)status << 12);
+    /* A stride changes every three/five ticks. Finish the requested
+     * direction even if that exact stride is no longer being requested;
+     * discard an unfinished facing when this same resident turns again. */
+    if (body_lazy && job.on && job_for(CK_BODY, resident_id, lh, key, 0xFFFFF000u)) {
+        if (body_lazy <= 2 && job.bdir != dir) job_abort();
+        else job.want = now();
+    }
+    /* A closed portrait/figure no longer has a caller to finish it.
+     * Reap it before a cached body can return an indefinite stand-in. */
+    job_reap();
+    /* The player is requested first by the overworld. A new direction
+     * takes precedence over a hidden background job on every port,
+     * including synchronous body renderers. Retire it before pumping:
+     * slices of a job we are about to discard only delay this turn. */
+    if (body_priority && job.on &&
+        !job_for(CK_BODY, resident_id, lh, key, 0xFFFFF003u) &&
+        !cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 0))
+        job_abort();
+    /* Stable NPC list order must not let an early resident's new stride
+     * keep later residents facing the wrong way. A genuinely new facing
+     * outranks stride refinement, while another new-facing job finishes
+     * its bounded share first. No partial body is ever made visible. */
+    if (body_lazy && body_lazy <= 3 && job.on && job.kind == CK_BODY &&
+        !job_for(CK_BODY, resident_id, lh, key, 0xFFFFF003u) &&
+        !cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 0)) {
+        const CacheEnt *pending = &ent[job.e];
+        if (cache_get(CK_BODY, pending->rid, pending->key, pending->look, 0xFFFFF003u, 0))
+            job_abort();
+    }
+    if (job.on && job.kind == CK_BODY) job_pump();
     /* B: try the entry this body was found in last time before the general lookup. It is accepted only when it
      * passes the very test cache_get applies (kind, ready, resident, look hash including the deep run, key), so a
      * look, species, status, run or facing change, an eviction or a reuse of its blocks all fail it and fall through
@@ -1835,20 +1889,23 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         e->stamp = ++cache_stamp;
         e->tick = now();
         memo[memo_slot(CK_BODY, resident_id, lh)] = m->ei;
-        return &e->img;
+        return body_result(e);
     }
     e = cache_find(CK_BODY, resident_id, key, lh, 0xFFFFFFFFu);
     if (e) {
         m->ei = (uint8_t)(e - ent);
-        return &e->img;
+        return body_result(e);
     }
     if (body_lazy >= 3 && job.on && !job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) {
-        /* S2-7: the job slot is drawing another body: this one waits (no look, no stand-in search: a parade
-         * asks for dozens a tick); a job nobody asks for any more gives the slot up first */
+        /* Another resident owns the job slot. Keep this resident's last
+         * complete pose visible while waiting for that work to finish. */
         job_reap();
         if (job.on) {
+            CacheEnt *st;
             if (job.kind == CK_BODY) job_pump();
-            return NULL;
+            st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 1);
+            if (!st) st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF000u, 1);
+            return body_result(st);
         }
     }
     if (body_lazy) {
@@ -1856,7 +1913,8 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         /* A visible stand-in is a borrowed image for the entire frame.
          * Touch it before a new cache claim so it cannot be recycled by
          * the next sliced job; keep the last displayed pose most recent. */
-        CacheEnt *st = cache_get(CK_BODY, resident_id, key, lh, smask, 1);
+        CacheEnt *st = cache_get(CK_BODY, resident_id, key, lh, smask | 3u, 1);
+        if (!st) st = cache_get(CK_BODY, resident_id, key, lh, smask, 1);
         if (job.on && job.kind == CK_BODY && job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) {
             job.want = now();
         } else if (!job.on && (st || body_lazy != 2)) {
@@ -1866,35 +1924,35 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
                 look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
                 have_look = 1;
             }
-            if (body_job_start(r, resident_id, key, lh, &L, status, dir, frame) && body_lazy == 3) {
-                /* S2-7: due like a stand-in's job (PC_STANDIN ticks): its share of slices runs every tick
-                 * whatever the platform's guess of the room (a parade cannot wait for idle time) */
-                job.urgent = 1;
-                job.fq_tick = now() - 1;
-            }
+            (void)body_job_start(r, resident_id, key, lh, &L, status, dir, frame);
             if (body_lazy >= 3) {
                 /* S2-7: this tick's share of slices now; a platform with room for all of them shows it at once */
                 job_pump();
                 e = cache_find(CK_BODY, resident_id, key, lh, 0xFFFFFFFFu);
-                if (e) { m->ei = (uint8_t)(e - ent); return &e->img; }
+                if (e) { m->ei = (uint8_t)(e - ent); return body_result(e); }
             }
-            if (st) st = cache_get(CK_BODY, resident_id, key, lh, smask, 1);   /* recheck and pin after the claim */
+            if (st) {
+                st = cache_get(CK_BODY, resident_id, key, lh, smask | 3u, 1);
+                if (!st) st = cache_get(CK_BODY, resident_id, key, lh, smask, 1);
+            }
         }
-        if (st || body_lazy != 2) return st ? &st->img : NULL;   /* NULL: not drawn for a few ticks */
-        /* body_lazy == 2 (the player) with nothing cached to show: draw it now, as before */
+        if (st || body_lazy != 2) return body_result(st);
+        /* Mode 2 with no complete pose: show this resident immediately. */
     }
     if (si_ticks && job.on && job.kind != CK_BODY && job.step > SL_SETUP &&
         (job.urgent || now() - job.last <= 1)) {
         /* SP2: a portrait / figure job is half way through the shared canvas: a facing this body has stands in
          * (a few ticks at most: the job is due or moving) instead of a render that would restart the job */
-        CacheEnt *st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF000u, 1);
-        if (st) return &st->img;
+        CacheEnt *st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 1);
+        if (!st) st = cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF000u, 1);
+        if (st) return body_result(st);
     }
     /* A pending job already holds its look, and a stand-in needs no new
      * one. Unpack only when starting a job above or rendering here. */
     if (!have_look) look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
     job_reap();
     e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
+    if (!e) return NULL;     /* a caller exceeded the documented batch capacity */
     sanitize(&L);
     {
         DoomoDeep D;
@@ -1903,7 +1961,19 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         c.d = &D;
         render_body_ctx(&c, dir, frame, (uint8_t *)e->img.pix);
     }
-    return &e->img;
+    return body_result(e);
+}
+
+const DoomoImage *bodyspr_image_player(int resident_id, int dir, int frame)
+{
+    const DoomoImage *img;
+    uint8_t lazy = body_lazy, priority = body_priority;
+    body_priority = 1;
+    bodyspr_lazy(2);
+    img = bodyspr_image(resident_id, dir, frame);
+    body_lazy = lazy;
+    body_priority = priority;
+    return img;
 }
 
 /* S3-2: a UI preview (a card's portrait, a figure on a rug, a chibi in a row) never draws a whole image inside its
@@ -2057,6 +2127,9 @@ uint32_t portrait_last_prims(void) { return pcv.prims; }
 
 void portrait_cache_reset(void)
 {
+    body_batch = 0;
+    body_priority = 0;
+    memset(body_pins, 0, sizeof body_pins);
     cache_ready = 0;
     fake_on = 0;
     steps_cfg = 0;

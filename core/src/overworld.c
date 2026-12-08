@@ -1069,12 +1069,15 @@ static void build_billboards(void)
     int32_t vx0 = ow.camx - 640 * OWQ, vx1 = ow.camx + 640 * OWQ;
     int32_t vy0 = ow.camy - 700 * OWQ, vy1 = ow.camy + 520 * OWQ;
     int i, cx, cy, z, frame;
+    const DoomoImage *player_img;
     /* Keep prop animation on the overworld's simulation clock. A dialogue
      * pauses story_update(), but doomo_frame_count() continues: using the
      * global tick here can pick a different sprite frame on the console and
      * host reference when their dialogue captures land a tick apart. */
     uint32_t t = ow.t, t5 = t / 5;
     ow_bb_count = 0;
+    frame = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
+    player_img = bodyspr_image_player(playas_avatar(), ow.dir, frame);
     /* props (V13: their cell, sprite, flags and frame count are in the prop,
      * set when it was loaded; the floor and the frame are still read here) */
     for (i = 0; i < ow_prop_count; i++) {
@@ -1122,14 +1125,11 @@ static void build_billboards(void)
     }
     /* the player */
     {
-        int f = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
         cx = ow.px / OW_CELL;
         cy = ow.py / OW_CELL;
         z = ow_floor_h(cx, cy) * DOOMO_HEIGHT_STEP;
         if (!ow.moving && ((t / 20) & 1)) z += 2;        /* breathing */
-        bodyspr_lazy(2);        /* V11, SP2 (every map): slice a new facing's render; never skip the player */
-        add_bb(ow.px, ow.py, z, bodyspr_image(playas_avatar(), ow.dir, f), BB_SHADOW | BB_KEEP_VISIBLE, 1);
-        bodyspr_lazy(0);
+        add_bb(ow.px, ow.py, z, player_img, BB_SHADOW | BB_KEEP_VISIBLE, 1);
     }
     /* PA4: the hero, left where you switched away */
     if (!ow.visit && !playas_is_hero() && pa_hero_ok && pa_hero.map == ow.map) {
@@ -1269,9 +1269,11 @@ static void story_draw(void)
     }
     if (ow.pause && pause_held) { owfx_draw_pause(); return; }   /* U4: the world is the held frame */
     if (dh_held()) return;                         /* SP5: the world is the held frame, the band is back */
+    bodyspr_batch_begin();
     build_billboards();
     ow_view_fill(&v);
     plat_overworld(&v);
+    bodyspr_batch_end();
     owfx_draw_world();
     if (!ow.visit) ow_spawn_draw();                /* --- S1 M5 --- */
     camfx_apply();                                 /* --- S1 M5: the world shakes, the HUD does not (PS1) --- */

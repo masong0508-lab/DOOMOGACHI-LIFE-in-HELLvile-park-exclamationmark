@@ -324,6 +324,7 @@ static void cr_draw(void)
         if (end_t > 30 && ((draw_t / 16) & 1)) ui_text_center(sw / 2, sh - 14, STR_ICON_A " Continue", PAL_WHITE);
         return;
     }
+    bodyspr_batch_begin();
     build();
     memset(&v, 0, sizeof(v));
     v.map = &doomo_map;
@@ -336,6 +337,7 @@ static void cr_draw(void)
     v.daylight = (uint8_t)(ct < total_ticks() / 2 ? 13 : 9);
     v.time = (uint16_t)draw_t;
     plat_overworld(&v);
+    bodyspr_batch_end();
     /* confetti */
     for (i = 0; i < (empty_parade ? 0 : 30); i++) {
         int x = (int)(((uint32_t)i * 53u + draw_t * (1u + (uint32_t)i % 3u)) % (uint32_t)sw);
