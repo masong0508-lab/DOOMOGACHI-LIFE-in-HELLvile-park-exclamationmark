@@ -159,12 +159,12 @@ ifeq ($(filter -DDOOMO_HAS_TALK=1,$(DEFS)),)
 GBA_ASMS  := $(filter-out $(GBA)/src/talk_blob.s,$(GBA_ASMS))
 endif
 ifeq ($(filter game game-det mature,$(VARIANT)),)
-GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,weapon_pose_blob.s body_poses_blob.s),$(GBA_ASMS))
+GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,weapon_pose_blob.s body_poses_blob.s body_pose_shades_blob.s),$(GBA_ASMS))
 else
 $(addprefix $(OBJ)/core/src/,weld_gfx.o weld_slice.o combat_hud.o): CORE_CFLAGS += -DGBA_COMBAT_WEAPON_POSES
 $(OBJ)/core/src/portrait.o: CORE_CFLAGS += -DGBA_BODY_POSES=1
-$(OBJ)/gba/src/body_poses.o: GBA_CFLAGS += -DGBA_BODY_POSES=1
-$(OBJ)/core/src/portrait.o $(OBJ)/gba/src/body_poses.o: $(GBA)/Makefile
+$(OBJ)/gba/src/body_poses.o $(OBJ)/gba/src/overworld.o: GBA_CFLAGS += -DGBA_BODY_POSES=1
+$(OBJ)/core/src/portrait.o $(OBJ)/gba/src/body_poses.o $(OBJ)/gba/src/overworld.o: $(GBA)/Makefile
 endif
 ET_SRCS   :=
 ifeq ($(ENGINE_TEST),1)
@@ -353,6 +353,24 @@ $(BODY_POSES): backdrops-runner $(GBA)/src/body_poses_format.h
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
 $(OBJ)/gba/src/body_poses_blob.o: ASFLAGS += '-DGBA_BODY_POSES_BIN="$(BODY_POSES)"'
 $(OBJ)/gba/src/body_poses_blob.o: $(BODY_POSES)
+# Exact uniform-light raw copies of the two standing poses. They reuse the
+# complete BDY1 bank as input, so the procedural painter remains the single
+# source of the body artwork. No new RAM or compressed-data decoder is used.
+BODY_POSE_SHADES_TOOL := $(OBJ)/tools/body_pose_shades
+BODY_POSE_SHADES := $(OBJ)/gen/body_pose_shades.bin
+$(BODY_POSE_SHADES_TOOL): $(GBA)/tools/body_pose_shades.c $(GBA)/src/body_pose_shades_format.h \
+                          $(GBA)/src/body_poses_format.h $(DOOMO_CORE)/gen/art_data.c \
+                          $(CORE_INC)/doomo/roster.h $(CORE_INC)/doomo/sprites.h \
+                          $(CORE_INC)/doomo/palette.h $(CORE_INC)/doomo/types.h
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -O2 -std=c99 -Wall -Wextra -Werror -I$(CORE_INC) -I$(GBA)/src \
+		$(GBA)/tools/body_pose_shades.c $(DOOMO_CORE)/gen/art_data.c -o $@
+$(BODY_POSE_SHADES): $(BODY_POSE_SHADES_TOOL) $(BODY_POSES)
+	@mkdir -p $(dir $@)
+	$(BODY_POSE_SHADES_TOOL) $(BODY_POSES) $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+$(OBJ)/gba/src/body_pose_shades_blob.o: ASFLAGS += '-DGBA_BODY_POSE_SHADES_BIN="$(BODY_POSE_SHADES)"'
+$(OBJ)/gba/src/body_pose_shades_blob.o: $(BODY_POSE_SHADES)
 endif
 
 PUFFS := $(BUILD)/gen/puffs.bin
@@ -607,7 +625,8 @@ BODY_POSES_BASE ?= $(BUILD)/doomogachi.gba
 BODY_POSES_BASE_NM ?= $(basename $(BODY_POSES_BASE)).nm
 BODY_POSES_TEST := $(BUILD)/test_body_poses
 .PHONY: test-body-poses
-$(BODY_POSES_TEST): $(GBA)/harness/test_body_poses.c $(GBA)/src/body_poses_format.h
+$(BODY_POSES_TEST): $(GBA)/harness/test_body_poses.c $(GBA)/src/body_poses_format.h \
+                    $(GBA)/src/body_pose_shades_format.h
 	@mkdir -p $(dir $@)
 	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
 

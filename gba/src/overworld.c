@@ -34,6 +34,9 @@
 #include "doomo/textures.h"
 #include "doomo/palette.h"
 #include "doomo/map.h"
+#if defined(GBA_BODY_POSES)
+#include "body_pose_shades.h"
+#endif
 
 #define TILE 16
 #define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
@@ -473,6 +476,21 @@ static IWRAM_OW_CODE int sprite_visible(const DoomoBillboard *b)
     return 0;
 }
 
+#if defined(GBA_BODY_POSES)
+/* This chooser stays in ROM. OVL_OW is already executing, and the raw
+ * span helper uses that same group without loading another overlay. */
+static ROM_COLD int draw_body_shaded(const DoomoImage *img, int x, int y, const uint8_t *cm)
+{
+    const uint8_t *bounds, *pixels = gba_body_pose_shades_pixels(img, cm, &bounds);
+    DoomoImage lit;
+    if (!pixels) return 0;
+    lit = *img;
+    lit.pix = pixels;
+    ow_sprite_spans(&lit, x, y, bounds);
+    return 1;
+}
+#endif
+
 static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
 {
     const DoomoImage *img = b->img;
@@ -520,7 +538,12 @@ static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
             const uint8_t *bounds = &doomo_art_row_bounds[doomo_art_frame_rows[frame]][0];
             if (raw) ow_sprite_spans(img, x0, y0, bounds);
             else ow_sprite_spans_lit(img, x0, y0, bounds, doomo_colormap[lvl]);
-        } else if (raw)
+        }
+#if defined(GBA_BODY_POSES)
+        else if ((lvl == 12 || lvl == 14) && !owf.night && !owf.tint_level &&
+                 draw_body_shaded(img, x0, y0, doomo_colormap[lvl])) return;
+#endif
+        else if (raw)
             vid_blit(x0, y0, img, 1, 0, 0);
         else
             ow_sprite(img, x0, y0, s, b->flags, doomo_colormap[lvl]);

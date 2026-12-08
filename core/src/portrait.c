@@ -697,7 +697,13 @@ typedef struct CacheEnt {
     uint32_t key, look, stamp, tick;
     int16_t rid;
     uint8_t kind, start, nblk, busy;
+#if defined(GBA_BODY_POSES)
+    uint16_t body_pose;             /* 0, or exact ROM pose + 1; uses tail padding */
+#endif
 } CacheEnt;
+#if defined(GBA_BODY_POSES)
+DOOMO_STATIC_ASSERT(sizeof(CacheEnt) == sizeof(DoomoImage) + 24, body_hint_uses_existing_padding);
+#endif
 
 static uint8_t  pool[PC_BLOCKS * PC_BLOCK];
 static CacheEnt ent[PC_BLOCKS];
@@ -727,6 +733,36 @@ static const DoomoImage *body_result(CacheEnt *e)
     }
     return &e->img;
 }
+
+#if defined(GBA_BODY_POSES)
+/* Metadata belongs to the complete cache allocation, never to a reusable
+ * UID or pixel address. Copied/foreign images and unfinished jobs cannot
+ * acquire the hint. The normal borrow protects the entry through drawing. */
+unsigned bodyspr_pose_hint(const DoomoImage *img)
+{
+    uintptr_t address = (uintptr_t)img, first = (uintptr_t)ent, offset;
+    const CacheEnt *e;
+    unsigned i;
+    if (!cache_ready || address < first || address - first >= sizeof ent) return 0;
+    offset = address - first;
+    /* In the 32-bit GBA layout each entry is 36 bytes. After the array
+     * bound above, offset is at most 2591: multiplication cannot wrap,
+     * and floor((i * 36) * 1821 / 65536) == i for every valid entry.
+     * The exact pointer check below rejects all interior addresses. */
+    if (sizeof(CacheEnt) == 36 && PC_BLOCKS <= 72)
+        i = (unsigned)(offset * 1821u) >> 16;
+    else
+        i = (unsigned)(offset / sizeof(CacheEnt));
+    e = &ent[i];
+    if (img != &e->img || e->kind != CK_BODY || e->busy || !e->body_pose ||
+        e->img.w != BODYSPR_W || e->img.h != BODYSPR_H || e->nblk != 1 ||
+        e->start >= PC_BLOCKS || owner[e->start] != i ||
+        e->img.pix != pool + e->start * PC_BLOCK ||
+        (e->key >> 12) != RES_ALIVE ||
+        ((e->body_pose - 1u) & 15u) != (e->key & 15u)) return 0;
+    return e->body_pose;
+}
+#endif
 
 DOOMO_STATIC_ASSERT(PORTRAIT_W * PORTRAIT_H == 7 * PC_BLOCK, portrait_is_7_blocks);
 DOOMO_STATIC_ASSERT(FIGURE_W * FIGURE_H == 10 * PC_BLOCK, figure_is_10_blocks);
@@ -807,6 +843,9 @@ static void cache_drop(int e)
     for (i = 0; i < ent[e].nblk; i++) owner[ent[e].start + i] = PC_FREE;
     ent[e].kind = CK_NONE;
     ent[e].busy = 0;
+#if defined(GBA_BODY_POSES)
+    ent[e].body_pose = 0;
+#endif
 }
 
 static uint8_t pf_requeue;     /* SP2: an aborted prefetch is queued again (pf, below) */
@@ -826,6 +865,9 @@ static void cache_init(void)
         owner[i] = PC_FREE;
         ent[i].kind = CK_NONE;
         ent[i].busy = 0;
+#if defined(GBA_BODY_POSES)
+        ent[i].body_pose = 0;
+#endif
     }
     job.on = 0;
     pf_requeue = 0;
@@ -931,6 +973,9 @@ static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int
     for (k = 0; k < n; k++) owner[best + k] = (uint8_t)e;
     ent[e].kind = (uint8_t)kind;
     ent[e].busy = 0;
+#if defined(GBA_BODY_POSES)
+    ent[e].body_pose = 0;
+#endif
     ent[e].rid = (int16_t)rid;
     ent[e].key = key;
     ent[e].look = look;
@@ -1788,6 +1833,8 @@ static int body_job_start(const DoomoResident *r, int rid, uint32_t key, uint32_
 
 #if defined(GBA_BODY_POSES)
 extern const uint8_t *gba_body_pose_find(const DoomoResident *r, int id, int dir, int frame);
+extern const uint8_t *gba_body_pose_find_hint(const DoomoResident *r, int id, int dir, int frame,
+                                           uint16_t *hint);
 extern int gba_body_pose_decode(const uint8_t *pose, uint8_t *out);
 #endif
 
@@ -1903,13 +1950,15 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     }
 #if defined(GBA_BODY_POSES)
     {
-        const uint8_t *pose = gba_body_pose_find(r, resident_id, dir, frame);
+        uint16_t hint = 0;
+        const uint8_t *pose = gba_body_pose_find_hint(r, resident_id, dir, frame, &hint);
         if (pose) {
             /* A complete canonical pose needs no sliced job or stand-in.
              * Preserve normal allocation, UIDs and deferred-batch pins. */
             if (job.on && job.kind == CK_BODY && ent[job.e].rid == resident_id) job_abort();
             e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
             if (e && gba_body_pose_decode(pose, (uint8_t *)e->img.pix)) {
+                e->body_pose = hint;
                 m->ei = (uint8_t)(e - ent);
                 return body_result(e);
             }

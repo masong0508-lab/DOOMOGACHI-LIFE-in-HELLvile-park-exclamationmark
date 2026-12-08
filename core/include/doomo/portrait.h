@@ -75,6 +75,11 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame);
  * A hidden portrait job may be discarded to preserve visible bodies. */
 void bodyspr_batch_begin(void);
 void bodyspr_batch_end(void);
+#if defined(GBA_BODY_POSES)
+/* Private GBA ROM-pose identity of this exact, complete cache allocation.
+ * Zero means live/custom/foreign pixels and requires the ordinary mapper. */
+unsigned bodyspr_pose_hint(const DoomoImage *img);
+#endif
 /* Request the controlled character before background residents. Its new
  * facing takes priority and completes within the body-job deadline. */
 const DoomoImage *bodyspr_image_player(int resident_id, int dir, int frame);

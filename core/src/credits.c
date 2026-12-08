@@ -11,6 +11,9 @@
  */
 #include "overworld_int.h"
 #include "story_ch34.h"   /* S3: the parade's Chapter 3-4 touches (story_sprites.c) */
+#if defined(DOOMO_PLATFORM_GBA)
+#include "overworld_wave.h"
+#endif
 
 #define RANKS DOOMO_LIVE_PER_DISTRICT /* 500 ranks of two (GBA-500: 250 on the GBA)  */
 /* the marcher of rank r on side d: id d * 500 + r; (GBA-500) the side's r-th slot, -1 if free */
@@ -275,6 +278,49 @@ static void draw_ticker(int sw, int sh)
     ui_text(sw - 10 - ui_text_width(buf), y + 1, buf, PAL_GRAY_D);
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+/* The first heading replays hundreds of tiny rectangles. Bake that same
+ * raster once into the existing shared image pool, after the world has
+ * consumed its borrowed bodies. Only the painted letters are opaque;
+ * the parade still moves through every gap around and inside them. */
+#if defined(__arm__)
+__attribute__((noinline, noclone))
+#endif
+static int draw_big_title_cached(int x, int y, const char *text)
+{
+    const char *translated, *p;
+    const DoomoImage *img;
+    uint32_t key;
+    int len = 0, w, h = 20, fresh;
+    extern void (*ur_tap)(int, int, int, int, uint8_t);
+    if (!text) return 0;
+    translated = lang_tr(text);
+    if (ur_tap || !translated || !PAL_WHITE || !PAL_UI_PINK_D ||
+        !ui_lighter(PAL_WHITE) || !ui_darker(PAL_UI_PINK_D)) return 0;
+    for (p = translated; *p; p++) {
+        if (*p == '\n' || ++len > 24) return 0;
+    }
+    if (!len) return 0;
+    w = len * FONT_ADVANCE * 2 + 3;
+    /* Keep the row raster's normal screen clipping. A clipped or larger
+     * localized heading simply takes the existing rectangle path. */
+    if (x < 1 || y < 1 || x - 1 + w > plat_screen_w() || y - 1 + h > plat_screen_h() ||
+        w * h > PORTRAIT_POOL_BIG_MAX) return 0;
+    key = ui_key_str(ui_panel_key() ^ 0x43524249u, translated);
+    img = portrait_pool_big(key, w, h, &fresh);
+    if (!img) return 0;
+    if (fresh) {
+        uint8_t *pixels = (uint8_t *)img->pix;
+        memset(pixels, 0, (size_t)w * h);
+        ui_raster_target(pixels, x - 1, y - 1, w, h);
+        ui_text_big(x, y, text, 2, PAL_WHITE, PAL_UI_PINK_D);
+        ui_raster_target_off();
+    }
+    plat_image(x - 1, y - 1, img, 1, 0, 0);
+    return 1;
+}
+#endif
+
 static void draw_card(int sw)
 {
     uint32_t per = total_ticks() / NCARDS, k = ct / per, local = ct % per;
@@ -286,7 +332,14 @@ static void draw_card(int sw)
     story_fmt(lines, sizeof(lines), empty_parade && strcmp(cards[k].head, "Citizens") == 0 ?
               "Hillvile and Hellvile\nTheir names still matter." : cards[k].lines);
     s = (k == 0 && ui_text_big_width(head, 2) < sw - 8) ? 2 : 1;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (s == 2) {
+        if (!draw_big_title_cached((sw - ui_text_big_width(head, 2)) / 2, y, head))
+            ui_text_big((sw - ui_text_big_width(head, 2)) / 2, y, head, 2, PAL_WHITE, PAL_UI_PINK_D);
+    }
+#else
     if (s == 2) ui_text_big((sw - ui_text_big_width(head, 2)) / 2, y, head, 2, PAL_WHITE, PAL_UI_PINK_D);
+#endif
     else ui_title(sw / 2, y + 2, head, WIN_CUTE);
     {
         const char *p = lines;
@@ -342,7 +395,11 @@ static void cr_draw(void)
     for (i = 0; i < (empty_parade ? 0 : 30); i++) {
         int x = (int)(((uint32_t)i * 53u + draw_t * (1u + (uint32_t)i % 3u)) % (uint32_t)sw);
         int y = (int)(((uint32_t)i * 29u + draw_t * (2u + (uint32_t)i % 4u)) % (uint32_t)sh);
+#if defined(DOOMO_PLATFORM_GBA)
+        plat_rect(x + owfx_wave40_3((int)draw_t + i * 11), y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
+#else
         plat_rect(x + ui_wave((int)draw_t + i * 11, 40, 3), y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
+#endif
     }
     /* fireworks */
     for (i = 0; i < (empty_parade ? 0 : 2); i++) {

@@ -118,6 +118,29 @@ a failed decode drops the unpublished entry and falls back to the painter.
 The pose bank adds no persistent RAM, and is excluded from Hoof and the
 engine-test cartridges. The 32 MiB cartridge capacity check remains active.
 
+The two standing poses used by the credits crowd also have exact raw
+copies at uniform light levels 12 and 14. `gba/tools/body_pose_shades.c`
+derives all 4,024 images from BDY1 and the original colormap; its BPS1 bank
+occupies 1,641,832 ROM bytes, including row bounds. The complete decoded
+cache allocation carries a pose hint in existing structure padding. The
+hint is cleared on allocation, drop and reset, and is accepted only for
+the original complete image with matching owner, status, dimensions and
+pose. Copied images, stale UIDs and unfinished jobs cannot borrow it.
+Only a full-screen, unscaled, unmirrored, opaque draw with the original
+palette and these exact lighting states can use the raw span path. All
+other appearances, poses and effects keep the ordinary mapped renderer.
+Linked ROM validation uses one byte of state; there is no new image buffer.
+
+The credits' first large heading uses the existing shared image pool for
+the same transparent text pixels. It is baked after the world consumes
+the borrowed body list, with the translated text and UI options in its
+key. A clipped, oversized, multiline or intercepted heading, or a full
+pool, keeps the original rectangle path. Transparent pixels preserve the
+moving crowd underneath. Both existing credits speed gates now pass with
+the complete crowd: 28.7 FPS in the first heading window and 24.9 FPS later.
+The earlier workload governor had passed by dropping most of that crowd;
+neither sprite omissions nor lower speed gates are used here.
+
 The terrain cache now searches a second pair of entries after a primary
 miss. This prevents the repeated water/static-face collision observed in
 the night park, while preserving the existing capacity, keys, generation
@@ -259,6 +282,13 @@ override of a non-chibi field; it does not compare the ROM asset to itself.
 Eligibility checks include edited genes, species and age, non-alive states,
 custom palette/slider settings and deep runs. Separate checks cover damaged
 streams, entry reuse, UIDs and retained images under cache pressure.
+It also checks every precoloured standing image and its actual ARM span
+draw, palette/lighting fallbacks, malformed headers, the complete world
+dispatcher, and pose metadata through reset, eviction and UID wrap.
+Credits checks compare original text with cached text over patterned
+backgrounds, then exercise language/options, pool pressure, transparent
+gaps and retained body identities. Separate English/Spanish scene runs
+compare 240 complete frames before and after the title optimization.
 
 The early body-bounds oracle checks 54,992 geometry cases, including
 negative fractions and shadows without a visible body, followed by actual
