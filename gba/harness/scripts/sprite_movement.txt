@@ -1,0 +1,267 @@
+# Complete-scene sprite movement regression, normal GBA timing.
+# Deliberately no sync, vhash-seq, deterministic slicing, or altered draw policy.
+# The visibility and pixel oracles separately prove complete/correct drawing.
+# --no-fps-gates records every scene while investigating a failed speed gate.
+# Cold turns follow each scene load; warm running exercises shorter stride jobs.
+wait 70
+expect-log doomo: init
+
+# plaza_day
+seed 4242
+scene STORY 101
+wait 90
+shot plaza_day_start
+fps plaza_day_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 plaza_day_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 18
+shot plaza_day_down
+hold LEFT 18
+shot plaza_day_left
+hold UP 18
+shot plaza_day_up
+hold RIGHT 18
+shot plaza_day_right
+expect-scene STORY
+expect-fps 28.5 plaza_day_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+expect-scene STORY
+expect-fps 28.5 plaza_day_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot plaza_day_end
+
+# plaza_night
+seed 4242
+scene STORY 201
+wait 90
+shot plaza_night_start
+fps plaza_night_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 plaza_night_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 18
+shot plaza_night_down
+hold LEFT 18
+shot plaza_night_left
+hold UP 18
+shot plaza_night_up
+hold RIGHT 18
+shot plaza_night_right
+expect-scene STORY
+expect-fps 28.5 plaza_night_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+expect-scene STORY
+expect-fps 28.5 plaza_night_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot plaza_night_end
+
+# invaded_day
+# Walk south of the nest before measuring turns; never substitute combat.
+seed 4242
+scene STORY 119
+wait 20
+hold DOWN 24
+wait 90
+shot invaded_day_start
+fps invaded_day_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 invaded_day_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 6
+shot invaded_day_down
+hold UP 6
+shot invaded_day_up
+hold RIGHT 6
+shot invaded_day_right
+hold LEFT 6
+shot invaded_day_left
+hold DOWN 6
+hold UP 6
+hold RIGHT 6
+hold LEFT 6
+hold DOWN 6
+hold UP 6
+hold RIGHT 6
+hold LEFT 6
+expect-scene STORY
+expect-fps 28.5 invaded_day_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+expect-scene STORY
+expect-fps 28.5 invaded_day_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot invaded_day_end
+
+# invaded_night
+# Walk south of the nest before measuring turns; never substitute combat.
+seed 4242
+scene STORY 219
+wait 20
+hold DOWN 24
+wait 90
+shot invaded_night_start
+fps invaded_night_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 invaded_night_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 6
+shot invaded_night_down
+hold UP 6
+shot invaded_night_up
+hold RIGHT 6
+shot invaded_night_right
+hold LEFT 6
+shot invaded_night_left
+hold DOWN 6
+hold UP 6
+hold RIGHT 6
+hold LEFT 6
+hold DOWN 6
+hold UP 6
+hold RIGHT 6
+hold LEFT 6
+expect-scene STORY
+expect-fps 28.5 invaded_night_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+hold B DOWN 6
+hold B UP 6
+hold B RIGHT 6
+hold B LEFT 6
+expect-scene STORY
+expect-fps 28.5 invaded_night_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot invaded_night_end
+
+# park_day
+seed 4242
+scene STORY 155
+wait 90
+shot park_day_start
+fps park_day_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 park_day_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 18
+shot park_day_down
+hold LEFT 18
+shot park_day_left
+hold UP 18
+shot park_day_up
+hold RIGHT 18
+shot park_day_right
+expect-scene STORY
+expect-fps 28.5 park_day_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+expect-scene STORY
+expect-fps 28.5 park_day_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot park_day_end
+
+# park_night
+seed 4242
+scene STORY 255
+wait 90
+shot park_night_start
+fps park_night_settle
+wait 90
+expect-scene STORY
+expect-fps 28.5 park_night_idle
+expect-logic 29
+expect-gap 50.3
+hold DOWN 18
+shot park_night_down
+hold LEFT 18
+shot park_night_left
+hold UP 18
+shot park_night_up
+hold RIGHT 18
+shot park_night_right
+expect-scene STORY
+expect-fps 28.5 park_night_cold_turns
+expect-logic 29
+expect-gap 50.3
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+hold B DOWN 12
+hold B UP 12
+hold B LEFT 12
+hold B RIGHT 12
+expect-scene STORY
+expect-fps 28.5 park_night_running_reversals
+expect-logic 29
+expect-gap 50.3
+shot park_night_end

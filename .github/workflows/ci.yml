@@ -171,6 +171,12 @@ jobs:
         id: gba_game
         run: make -C gba -j"$(nproc)"
 
+      - name: Verify complete GBA sprites and exact ARM pixels
+        run: |
+          set -o pipefail
+          make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses test-ow-sprite-pixels \
+            2>&1 | tee gba/build/sprite_pixels.log
+
       - name: Build the engine-test ROM
         run: make -C gba engine-test -j"$(nproc)"
 
@@ -648,14 +654,23 @@ jobs:
           sudo apt-get -o Acquire::Retries=5 update -q
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
             xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64
-      - name: Check pinned archive retries and checksum rejection
-        run: python3 ps1/tools/test_fetch_verified.py
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/ps1emu
+      - name: Check pinned archive and source-cache integrity
+        run: |
+          python3 ps1/tools/test_fetch_verified.py
+          python3 ps1/tools/test_redux_cache.py
       - name: Restore the pinned PCSX-Redux archive
         id: ps1_emulator_cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
           key: pcsx-redux-linux-x86_64-9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14
+      - name: Restore the exact pinned source emulator
+        id: ps1_source_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/ps1emu
+          key: pcsx-redux-source-ubuntu24.04-${{ runner.arch }}-ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e-${{ hashFiles('tools/dev_setup.sh', 'ps1/tools/redux_cache.py') }}
       - name: Prepare the pinned PCSX-Redux and OpenBIOS build
         id: ps1_emulator
         working-directory: ${{ runner.temp }}
@@ -691,12 +706,29 @@ jobs:
               libegl-dev libgl-dev libgles-dev libx11-dev libxext-dev libxrandr-dev \
               libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
               libxkbcommon-dev libasound2-dev libudev-dev libdbus-1-dev
-            JOBS=2 sh "$GITHUB_WORKSPACE/tools/dev_setup.sh" redux
+            if [ "${{ steps.ps1_source_cache.outputs.cache-hit }}" = true ]; then
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" verify /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=verified cached source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            else
+              JOBS=2 sh "$GITHUB_WORKSPACE/tools/dev_setup.sh" redux
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" seal /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            fi
             test "$(cat /opt/ps1emu/redux.commit)" = "$pinned_commit"
             test "$(git -C /opt/ps1emu/src rev-parse HEAD)" = "$pinned_commit"
             emulator=/opt/ps1emu/pcsx-redux
             bios=/opt/ps1emu/openbios.bin
-            echo 'mode=source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            export LD_LIBRARY_PATH="/opt/ps1emu/runtime-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+            ldd "$emulator" > "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+            if grep -q 'not found' "$RUNNER_TEMP/ps1-emulator-libraries.txt"; then
+              cat "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+              exit 1
+            fi
+            echo 'source=true' >> "$GITHUB_OUTPUT"
+            sha256sum /opt/ps1emu/source-cache.json >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
             git -C /opt/ps1emu/src submodule status --recursive >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
           else
             exit "$archive_status"
@@ -713,6 +745,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
           key: ${{ steps.ps1_emulator_cache.outputs.cache-primary-key }}
+      - name: Save the verified source emulator before gameplay checks
+        if: ${{ steps.ps1_emulator.outputs.source == 'true' && steps.ps1_source_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ps1emu
+          key: ${{ steps.ps1_source_cache.outputs.cache-primary-key }}
       - name: Verify original Chapter 1 bodies through RAM, VRAM and textured primitives
         run: |
           cd ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
@@ -736,6 +774,8 @@ jobs:
           name: ps1-emulator-provenance
           path: |
             ${{ runner.temp }}/ps1-emulator-provenance.txt
+            ${{ runner.temp }}/ps1-emulator-libraries.txt
+            /opt/ps1emu/source-cache.json
             /tmp/dev_setup/redux.log
           if-no-files-found: ignore
       - name: Upload controller scripts, card images and displayed frames

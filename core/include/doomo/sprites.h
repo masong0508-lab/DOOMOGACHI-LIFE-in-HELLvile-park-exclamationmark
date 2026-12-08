@@ -80,4 +80,17 @@ extern const uint16_t       doomo_art_frame_total;
 extern const DoomoArtSprite doomo_art_spr[SPR_COUNT];
 extern const char *const    doomo_art_spr_names[SPR_COUNT];
 
+/* GBA-only row bounds for the same unmodified sprite pixels. The second
+ * byte is the exclusive right edge, with OPAQUE set only when every
+ * pixel between the edges is nonzero. Empty rows are {0, 0}. A frame
+ * wider than the packed format permits uses NONE and the normal blitter. */
+#define DOOMO_ART_ROW_OPAQUE  0x80u
+#define DOOMO_ART_ROW_END_MASK 0x7Fu
+#define DOOMO_ART_ROW_NONE    0xFFFFu
+#if defined(DOOMO_PLATFORM_GBA)
+extern const uint16_t doomo_art_frame_rows[];
+extern const uint8_t  doomo_art_row_bounds[][2];
+extern const uint16_t doomo_art_row_total;
+#endif
+
 #endif

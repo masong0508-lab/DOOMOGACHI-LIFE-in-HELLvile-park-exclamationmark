@@ -411,13 +411,15 @@ typedef struct ObjPill { const char *o; char buf[96]; int maxw, w, lines, ph; } 
 
 static int objective_pill(ObjPill *g)
 {
+    int text_width;
     g->o = ow.visit ? "Free stroll - enjoy the town!" : story_objective();
     g->maxw = plat_screen_w() - 92;
     if (!g->o || !g->o[0]) return 0;
     doomo_snprintf(g->buf, sizeof(g->buf), "%s", g->o);
-    if (ui_text_width(g->buf) <= g->maxw) {
+    text_width = ui_text_width(g->buf);
+    if (text_width <= g->maxw) {
         g->lines = 1;
-        g->w = ui_text_width(g->buf) + 20;
+        g->w = text_width + 20;
     } else {
         g->lines = ui_text_wrap(0, 0, g->maxw, g->buf, 0, 0);
         if (g->lines > 2) { fit(g->buf, g->o, sizeof(g->buf), g->maxw * 2 - 12); g->lines = 2; }

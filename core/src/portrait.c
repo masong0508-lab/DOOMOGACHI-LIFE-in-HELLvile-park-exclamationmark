@@ -1786,6 +1786,11 @@ static int body_job_start(const DoomoResident *r, int rid, uint32_t key, uint32_
     return 1;
 }
 
+#if defined(GBA_BODY_POSES)
+extern const uint8_t *gba_body_pose_find(const DoomoResident *r, int id, int dir, int frame);
+extern int gba_body_pose_decode(const uint8_t *pose, uint8_t *out);
+#endif
+
 const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
 {
     int status, have_look = 0;
@@ -1896,6 +1901,22 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         m->ei = (uint8_t)(e - ent);
         return body_result(e);
     }
+#if defined(GBA_BODY_POSES)
+    {
+        const uint8_t *pose = gba_body_pose_find(r, resident_id, dir, frame);
+        if (pose) {
+            /* A complete canonical pose needs no sliced job or stand-in.
+             * Preserve normal allocation, UIDs and deferred-batch pins. */
+            if (job.on && job.kind == CK_BODY && ent[job.e].rid == resident_id) job_abort();
+            e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
+            if (e && gba_body_pose_decode(pose, (uint8_t *)e->img.pix)) {
+                m->ei = (uint8_t)(e - ent);
+                return body_result(e);
+            }
+            if (e) cache_drop((int)(e - ent));
+        }
+    }
+#endif
     if (body_lazy >= 3 && job.on && !job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) {
         /* Another resident owns the job slot. Keep this resident's last
          * complete pose visible while waiting for that work to finish. */

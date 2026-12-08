@@ -383,6 +383,25 @@ TEST(panel_invaded_toast_and_star_bob_are_pixel_identical)
     CHECK(both("invaded", s_invaded, p_invaded, 400, 200));
 }
 
+/* A below-HUD toast must not prevent the busy park's two-line objective
+ * and clock from being retained. Different fonts/language and all entrance,
+ * scrolling and exit frames must still match full painting byte for byte. */
+static void s_park_toast(void) { story_town(); scene_set(&SCENE_STORY, 255); }
+static uint32_t p_park_toast(int f)
+{
+    if (f == 15) ui_toast("A much longer feedback line that scrolls inside its pill");
+    if (f == 16) ui_toast("Saved");
+    if (f == 60) opt_set(OPT_FONT_STYLE, 1);
+    if (f == 120) opt_set(OPT_FONT_STYLE, 2);
+    if (f == 260) opt_set(OPT_FONT_STYLE, 0);
+    return 0;
+}
+
+TEST(panel_park_below_hud_toast_is_pixel_identical)
+{
+    CHECK(both("park toast", s_park_toast, p_park_toast, 320, 300));
+}
+
 TEST(panel_dialogue_narration_is_pixel_identical)
 {
     CHECK(both("narration", s_narration, p_narration, 400, 300));

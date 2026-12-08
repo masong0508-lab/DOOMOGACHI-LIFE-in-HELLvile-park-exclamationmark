@@ -31,6 +31,19 @@ compiler and dependencies from the official AppImage, so their provenance is
 reported explicitly. A verified archive is saved immediately, before gameplay
 checks, so a later regression cannot prevent it from entering the Actions cache.
 
+The source fallback is also saved before gameplay, keyed by Ubuntu version,
+architecture, the full Redux commit and the setup/cache recipe hashes. Its
+source/resources, executable, BIOS and copied SDL3 runtime stay together in
+`/opt/ps1emu`; a fresh runner does not need the previous `/usr/local` SDL install.
+On reuse, `ps1/tools/redux_cache.py` checks the source HEAD and stamp against
+the recipe pin, then verifies the recorded file set, symlinks and SHA256 hashes.
+A missing/changed file, different recipe or invalid cache fails the job. It does
+not trigger an unverified emulator replacement. The full manifest and resolved
+library paths accompany the provenance artifact. The official-archive checksum
+gate still runs first, and all three game routes run for a restored source build.
+`python3 ps1/tools/test_redux_cache.py` checks corruption, missing/extra resources,
+source/recipe mismatches, SDL independence and runtime-path rejection.
+
 ## Finite coverage
 
 The route enters Chapter 1, reaches the plaza objective to greet Mayor Giggs, and

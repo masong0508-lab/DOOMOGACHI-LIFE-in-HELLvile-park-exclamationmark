@@ -147,6 +147,9 @@ LIBS    := -lc -lgcc
 # ---- sources -----------------------------------------------------------------
 GBA_SRCS  := $(sort $(wildcard $(GBA)/src/*.c))
 GBA_ASMS  := $(sort $(wildcard $(GBA)/src/*.s))
+ifeq ($(filter game game-det mature hoof,$(VARIANT)),)
+GBA_ASMS := $(filter-out $(GBA)/src/sprite_shades_blob.s,$(GBA_ASMS))
+endif
 ifeq ($(VARIANT),hoof)
 # The survey uses the terrain and resident art directly. Building it alongside
 # the original cartridge must not race that build's generated scene backdrops.
@@ -156,9 +159,12 @@ ifeq ($(filter -DDOOMO_HAS_TALK=1,$(DEFS)),)
 GBA_ASMS  := $(filter-out $(GBA)/src/talk_blob.s,$(GBA_ASMS))
 endif
 ifeq ($(filter game game-det mature,$(VARIANT)),)
-GBA_ASMS := $(filter-out $(GBA)/src/weapon_pose_blob.s,$(GBA_ASMS))
+GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,weapon_pose_blob.s body_poses_blob.s),$(GBA_ASMS))
 else
 $(addprefix $(OBJ)/core/src/,weld_gfx.o weld_slice.o combat_hud.o): CORE_CFLAGS += -DGBA_COMBAT_WEAPON_POSES
+$(OBJ)/core/src/portrait.o: CORE_CFLAGS += -DGBA_BODY_POSES=1
+$(OBJ)/gba/src/body_poses.o: GBA_CFLAGS += -DGBA_BODY_POSES=1
+$(OBJ)/core/src/portrait.o $(OBJ)/gba/src/body_poses.o: $(GBA)/Makefile
 endif
 ET_SRCS   :=
 ifeq ($(ENGINE_TEST),1)
@@ -262,6 +268,29 @@ $(OBJ)/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CORE_CFLAGS) -mthumb -c $< -o $@
 
+# Exact static-sprite colour variants. Each cartridge variant owns its
+# generated blob/tool so original, Hoof and diagnostic builds can run in
+# parallel without rewriting one another's inputs. Engine-only ROMs retain
+# the generic renderer and do not carry this cartridge-space optimization.
+ifneq ($(filter game game-det mature hoof,$(VARIANT)),)
+SPRITE_SHADES_TOOL := $(OBJ)/tools/sprite_shades
+SPRITE_SHADES_BIN  := $(OBJ)/gen/sprite_shades.bin
+$(SPRITE_SHADES_TOOL): $(GBA)/tools/sprite_shades.c $(GBA)/src/sprite_shades_format.h \
+                       $(DOOMO_CORE)/gen/art_data.c $(CORE_INC)/doomo/sprites.h \
+                       $(CORE_INC)/doomo/palette.h $(CORE_INC)/doomo/types.h
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -O2 -std=c99 -Wall -Wextra -Werror -I$(CORE_INC) -I$(GBA)/src \
+		$(GBA)/tools/sprite_shades.c $(DOOMO_CORE)/gen/art_data.c -o $@
+$(SPRITE_SHADES_BIN): $(SPRITE_SHADES_TOOL)
+	@mkdir -p $(dir $@)
+	$< $@.tmp
+	mv $@.tmp $@
+$(OBJ)/gba/src/sprite_shades.o: GBA_CFLAGS += -DGBA_SPRITE_SHADES=1
+$(OBJ)/gba/src/sprite_shades.o: $(GBA)/Makefile
+$(OBJ)/gba/src/sprite_shades_blob.o: ASFLAGS += '-DGBA_SPRITE_SHADES_BIN="$(SPRITE_SHADES_BIN)"'
+$(OBJ)/gba/src/sprite_shades_blob.o: $(SPRITE_SHADES_BIN)
+endif
+
 # ---- SP7: the baked backdrops (docs/EXORCISM_SPEED.md, src/stage.c) ----------------------
 # The native runner (built from the core in build/native, host gcc) draws every key of every
 # backdrop family with the core's own code at 240x160 into build/gen/backdrops.bin, which
@@ -311,6 +340,20 @@ $(WEAPON_POSES): backdrops-runner
 $(OBJ)/gba/src/weapon_pose_blob.o: $(GBA)/src/weapon_pose_blob.s $(WEAPON_POSES)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_WEAPON_POSES_BIN="$(WEAPON_POSES)"' -c $< -o $@
+
+# Exact premade citizen poses, painted by the core's native body renderer.
+# The payload belongs to this cartridge variant; a failed bake never
+# replaces a previous complete file. Hoof and engine ROMs use their normal
+# body paths and neither define the lookup hook nor link this blob.
+ifneq ($(filter game game-det mature,$(VARIANT)),)
+BODY_POSES := $(OBJ)/gen/body_poses.bin
+$(BODY_POSES): backdrops-runner $(GBA)/src/body_poses_format.h
+	@mkdir -p $(dir $@)
+	@$(NATIVE_BUILD)/runner --quiet --bake-body-poses $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+$(OBJ)/gba/src/body_poses_blob.o: ASFLAGS += '-DGBA_BODY_POSES_BIN="$(BODY_POSES)"'
+$(OBJ)/gba/src/body_poses_blob.o: $(BODY_POSES)
+endif
 
 PUFFS := $(BUILD)/gen/puffs.bin
 $(PUFFS): backdrops-runner
@@ -504,14 +547,13 @@ test-ow: harness
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/owsprite.txt --quiet
 # --- end G2 ---
 
-# Compare real ARM terrain output with a saved baseline ROM and its nm -n
-# symbols, then check the repeated-tile loop's pixels, bounds and ABI.
-# Save both before changing the renderer; the symbol file must belong to
-# its ROM (the comparator resolves names, not a ROM/symbol checksum).
+# Check real ARM repeated-tile and shadow pixels, bounds and ABI. An older
+# baseline additionally checks historical complete-terrain parity; its nm
+# file must belong to its ROM (the comparator resolves names, not hashes).
 # This target always builds the default original game, even if the caller
 # selected an engine-test, Hoof, mature-pack or deterministic-slice variant.
 # make -C gba test-ow-ground OW_GROUND_BASE=/path/before.gba
-OW_GROUND_BASE ?=
+OW_GROUND_BASE ?= $(BUILD)/doomogachi.gba
 OW_GROUND_BASE_NM ?= $(basename $(OW_GROUND_BASE)).nm
 OW_GROUND_TEST := $(BUILD)/test_ow_ground
 .PHONY: test-ow-ground
@@ -520,12 +562,84 @@ $(OW_GROUND_TEST): $(GBA)/harness/test_ow_ground.c
 	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
 
 test-ow-ground: $(OW_GROUND_TEST)
-	@test -n "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE_NM)" || \
-	    { echo "test-ow-ground: supply OW_GROUND_BASE=before.gba and its .nm (or OW_GROUND_BASE_NM=FILE)"; exit 1; }
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
+	@test -r "$(OW_GROUND_BASE)" && test -r "$(OW_GROUND_BASE_NM)" || \
+	    { echo "test-ow-ground: missing baseline ROM or its symbol file"; exit 1; }
 	$(OW_GROUND_TEST) "$(OW_GROUND_BASE)" "$(OW_GROUND_BASE_NM)" $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# Complete overworld sprites under sustained/alternating workload and gaps.
+# Exercise the actual cartridge renderer, including depth order and clipping.
+OW_VISIBILITY_TEST := $(BUILD)/test_ow_visibility
+.PHONY: test-ow-visibility
+$(OW_VISIBILITY_TEST): $(GBA)/harness/test_ow_visibility.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-ow-visibility: $(OW_VISIBILITY_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(OW_VISIBILITY_TEST) $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# Early procedural-body rejection must agree with the actual renderer,
+# including camera shake, height/shadows and independently visible markers.
+OW_BODY_BOUNDS_TEST := $(BUILD)/test_ow_body_bounds
+.PHONY: test-ow-body-bounds
+$(OW_BODY_BOUNDS_TEST): $(GBA)/harness/test_ow_body_bounds.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-ow-body-bounds: $(OW_BODY_BOUNDS_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(CC) $(ARCH) -mthumb -std=c11 -DDOOMO_PLATFORM_GBA=1 \
+	    -DOW_BODY_ABI_ONLY=1 -I$(CORE_INC) \
+	    -c $(GBA)/harness/test_ow_body_bounds.c -o $(BUILD)/ow_body_abi.o
+	$(OW_BODY_BOUNDS_TEST) $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# Exact canonical poses versus the cartridge's procedural painter. The
+# same-ROM oracle explicitly forces the procedural path for its reference;
+# an optional older cartridge provides historical parity as well.
+BODY_POSES_BASE ?= $(BUILD)/doomogachi.gba
+BODY_POSES_BASE_NM ?= $(basename $(BODY_POSES_BASE)).nm
+BODY_POSES_TEST := $(BUILD)/test_body_poses
+.PHONY: test-body-poses
+$(BODY_POSES_TEST): $(GBA)/harness/test_body_poses.c $(GBA)/src/body_poses_format.h
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-body-poses: $(BODY_POSES_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(CC) $(ARCH) -mthumb -std=c11 -DDOOMO_PLATFORM_GBA=1 \
+	    -DBODY_POSES_ABI_ONLY=1 -I$(CORE_INC) \
+	    -c $(GBA)/harness/test_body_poses.c -o $(BUILD)/body_poses_abi.o
+	$(BODY_POSES_TEST) "$(BODY_POSES_BASE)" "$(BODY_POSES_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# Actual ARM row helpers versus the general resident renderer and an
+# independent scalar mapper. An optional old ROM adds historical parity.
+OW_SPRITE_BASE ?= $(BUILD)/doomogachi.gba
+OW_SPRITE_BASE_NM ?= $(basename $(OW_SPRITE_BASE)).nm
+OW_SPRITE_PIXELS_TEST := $(BUILD)/test_ow_sprite_pixels
+.PHONY: test-ow-sprite-pixels
+$(OW_SPRITE_PIXELS_TEST): $(GBA)/harness/test_ow_sprite_pixels.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-ow-sprite-pixels: $(OW_SPRITE_PIXELS_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(CC) $(ARCH) -mthumb -std=c11 -DDOOMO_PLATFORM_GBA=1 \
+	    -DPORTRAIT_FINISH_ABI_ONLY=1 -I$(CORE_INC) \
+	    -c $(GBA)/harness/test_ow_sprite_pixels.c -o $(BUILD)/portrait_finish_abi.o
+	$(OW_SPRITE_PIXELS_TEST) "$(OW_SPRITE_BASE)" "$(OW_SPRITE_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
 # --- L2a: one text path: the Spanish Options help marquee and the Unlocks
 # header are translated on the GBA too (harness expect-text) ---

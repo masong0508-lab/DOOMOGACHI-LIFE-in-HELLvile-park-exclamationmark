@@ -136,6 +136,11 @@ SECTIONS
             LONG(0)                    /* never empty (as .ovl_room) */
             . = ALIGN(4);
         }
+        .ovl_ow {
+            *(.iwram_ow .iwram_ow.*)
+            LONG(0)                    /* stable destination in every variant */
+            . = ALIGN(4);
+        }
     } > iwram
     /* OVERLAY can align its members past the preceding resident code.
      * DMA must target their linked address. The room member is never empty. */
@@ -146,8 +151,8 @@ SECTIONS
      * it; the overlay ROM copies retain their exact (unpadded) lengths.
      * The section, not an out-of-section assignment to '.', is vital:
      * GNU ld otherwise moves the next IWRAM output section backwards. */
-    __iwram_ovl_code_size = MAX(MAX(SIZEOF(.ovl_3d), SIZEOF(.ovl_2d)),
-                                 MAX(SIZEOF(.ovl_room), SIZEOF(.ovl_ui)));
+    __iwram_ovl_code_size = MAX(MAX(MAX(SIZEOF(.ovl_3d), SIZEOF(.ovl_2d)),
+                                  MAX(SIZEOF(.ovl_room), SIZEOF(.ovl_ui))), SIZEOF(.ovl_ow));
     .iwram_ovl_scratch (NOLOAD) : {
         /* Compare sizes before subtracting: ld treats a negative
          * difference as unsigned when the 3D group already covers the tail. */
@@ -165,7 +170,9 @@ SECTIONS
     __iwram_ovl_room_size = SIZEOF(.ovl_room);
     __iwram_ovl_ui_lma = __iwram_ovl_room_lma + SIZEOF(.ovl_room);
     __iwram_ovl_ui_size = SIZEOF(.ovl_ui);
-    __iwram_ovl_lma_end = __iwram_ovl_ui_lma + SIZEOF(.ovl_ui);
+    __iwram_ovl_ow_lma = __iwram_ovl_ui_lma + SIZEOF(.ovl_ui);
+    __iwram_ovl_ow_size = SIZEOF(.ovl_ow);
+    __iwram_ovl_lma_end = __iwram_ovl_ow_lma + SIZEOF(.ovl_ow);
 
     .iwram_bss (NOLOAD) : {
         __iwram_bss_start = .;
@@ -230,13 +237,14 @@ ASSERT(__iwram_bss_end <= __iwram_stack_limit,
        "IWRAM overflow: code/data eat into the 6 KB main stack")
 ASSERT((__iwram_ovl_3d_size == 0 || ADDR(.ovl_3d) == __iwram_ovl_start) &&
        (__iwram_ovl_2d_size == 0 || ADDR(.ovl_2d) == __iwram_ovl_start) &&
-       ADDR(.ovl_ui) == __iwram_ovl_start,
+       ADDR(.ovl_ui) == __iwram_ovl_start && ADDR(.ovl_ow) == __iwram_ovl_start,
        "IWRAM overlay: groups disagree on DMA destination")
 /* the slot holds the largest group (the stack check above sees it) */
 ASSERT(__iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_3d_size &&
        __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_2d_size &&
        __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_room_size &&
-       __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_ui_size,
+       __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_ui_size &&
+       __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_ow_size,
        "IWRAM overlay slot smaller than a group")
 /* G6: the overworld billboards' tables use the slot's bytes past the 2D
  * group while it is in (ow_obj.c BB_TAIL_BYTES, iwram_ovl_2d_tail): a 2D
@@ -251,6 +259,8 @@ ASSERT(__iwram_ovl_room_size == 0 || LOADADDR(.ovl_room) == __iwram_ovl_room_lma
        "IWRAM overlay: room group ROM copy moved")
 ASSERT(__iwram_ovl_ui_size == 0 || LOADADDR(.ovl_ui) == __iwram_ovl_ui_lma,
        "IWRAM overlay: UI group ROM copy moved")
+ASSERT(LOADADDR(.ovl_ow) == __iwram_ovl_ow_lma,
+       "IWRAM overlay: overworld group ROM copy moved")
 /* FL_RAM_WORDS (flash_int.h): the stack copy of the flash routines */
 ASSERT(__flash_ram_end - __flash_ram_start <= 1152,
        "flash_ram.c grew past its 1,152 B stack copy (FL_RAM_WORDS)")

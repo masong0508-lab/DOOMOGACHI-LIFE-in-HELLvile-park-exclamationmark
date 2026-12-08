@@ -1,5 +1,54 @@
 # Stream SPEED: status
 
+## December 7, 2026 — sprite visibility and responsive turning (in progress)
+
+The owner's GBA footage reproduces disappearing residents, trees and signs
+in Chapter 1's fountain plaza, and a player that keeps a stale facing while
+walking in other directions. A PS1 clip supplies the intended populated,
+stable presentation. Earlier frame-parity and FPS checks did not establish
+this behavior. This pass requires complete scenes and responsive facing on
+every original-game port, and measures GBA pacing with all objects present.
+
+Base: `c5616b8e`. Ownership: shared body cache, billboard borrowing and
+turn priority in `core/src/portrait.c`, `overworld.c`, `overworld_npc.c`,
+`credits.c` and `portrait.h`; GBA visibility/raster work in
+`gba/src/overworld.c` and directly related sprite helpers. Separate agents
+own video evidence, focused continuity/pixel tests and independent review.
+
+Confirmed baseline defects: workload governor removes visible sprites
+(111 failing actual-ARM timing cases); GBA turns lack a practical deadline;
+lazy parade/UI requests can hide an existing body; a busy portrait job can
+cause deferred 42-body lists to overwrite earlier borrowed images on the
+48-block ports. Focused regressions reproduce these failures. The governor
+removal passes 270 timing cases plus twelve depth/clipping controls. Shared
+fixes pass the initial native and GBA-policy continuity checks. Complete
+scene GBA raster performance is still being repaired; no replacement build
+is declared ready at the old sprite-dropping performance level.
+
+Current local GBA verification includes 16,096 exact canonical body poses,
+31,704 sprite pixel cases, and complete-scene day/night movement through
+the plaza, invaded map and Chapter 4 park. The retained HUD/shadow
+checkpoint measures plaza cold turns/running at 29.8/30.0 drawn FPS by day
+and 29.4/29.4 at night. Park running is still 22.8/20.5 FPS and invasion
+running 25.2/25.4 FPS; those windows remain open work. These are normal
+mGBA timing results, not physical-hardware claims. Reproduction details
+and rendering invariants are in `docs/SPRITE_RENDERING.md`.
+
+The final controller observer covers 246 complete plaza/night-park views,
+5,201 visible sprite submissions and 1,200 complete body draws. All visible
+submissions reach the renderer exactly once; both routes cover all sixteen
+player direction/phase poses with the requested pose on the first drawn
+frame. The 66,536 checks pass, and an untouched harness produces identical
+timing summaries, final pixels and hardware-refresh/tick counts. Every
+refresh is retained in the review recordings. Native validation passes
+1,951 unit tests, 254 scripts, 24 journeys at both resolutions and 20,000
+Talk quality cases; generated files are current.
+
+This cartridge occupies 30,115,156 bytes of the 32 MiB capacity. The OW
+overlay is 10,796/11,096 bytes; main-stack reserve remains 6,208 bytes and
+EWRAM has 2,788 bytes free. A dynamic body-row cache was measured slower
+and removed. Full-frame profiling continues on the crowded movement cases.
+
 ## December 6, 2026 — BOREagotchi and Hoof optimization pass
 
 Owner scope: BOREagotchi TIME! and Universe's Hoof in this repository,

@@ -993,6 +993,31 @@ def pack_gene(c, gpos):
 
 
 
+def job_venues(schema, by_id):
+    """The runtime fallback's ordered ASCII substring rules, baked once."""
+    path = os.path.join(ROOT, "core", "src", "roster_job_rules.inc")
+    with open(path, encoding="ascii") as f:
+        src = _strip_comments(f.read())
+    rules = []
+    for line in src.splitlines():
+        if not line.strip():
+            continue
+        m = re.fullmatch(r'ROSTER_JOB_RULE\("([a-z]+)", (ACT_[A-Z_]+)\)', line)
+        if not m or m[2] not in schema.c.values:
+            raise RosterError("%s: malformed job rule: %s" % (path, line))
+        rules.append((m[1], schema.c.values[m[2]]))
+    if not rules:
+        raise RosterError("%s: no job rules" % path)
+    venues = []
+    for i in range(schema.count):
+        # Titles are printable ASCII; unlike Unicode lower(), this is the
+        # same A..Z-only fold as the runtime's has_word().
+        job = by_id[i].job.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                                                 "abcdefghijklmnopqrstuvwxyz"))
+        venues.append(next((act for word, act in rules if word in job), 255))
+    return venues
+
+
 def emit(schema, by_id, edges, story):
     v_status = schema.status_alive
     L = []
@@ -1080,6 +1105,13 @@ def emit(schema, by_id, edges, story):
     jo = [job_pos[by_id[i].job] for i in range(schema.count)]
     for k in range(0, schema.count, 12):
         w("    " + ",".join(str(o) for o in jo[k:k + 12]) + ",")
+    w("};")
+    w("")
+    w("/* Authored job-title classifications; order comes from roster_job_rules.inc. */")
+    w("const uint8_t doomo_roster_job_venue[ROSTER_COUNT] = {")
+    jv = job_venues(schema, by_id)
+    for k in range(0, schema.count, 20):
+        w("    " + ",".join(str(t) for t in jv[k:k + 20]) + ",")
     w("};")
     w("")
     w("const uint16_t doomo_roster_traits[ROSTER_COUNT] = {")

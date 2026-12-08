@@ -1226,7 +1226,8 @@ static void usage(void)
             "              [--saves DIR] [--seed N] [--zoom N] [--gba-input] [--save-stream N]\n"
             "              [--assert-no-stubs] [--check-prompts] [--pad host|gba|ps1|dc] [--quiet]\n"
             "              [--verbose] [--wav FILE] [--budgets FILE] [--frame-hash FILE]\n"
-            "              [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE] [--bake-weapon-poses FILE]\n");
+            "              [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE] [--bake-weapon-poses FILE]\n"
+            "              [--bake-body-poses FILE]\n");
 }
 
 /* Write the actual first-person poses used by the opening armory and both story
@@ -1286,6 +1287,7 @@ int main(int argc, char **argv)
 {
     NatOptions o;
     const char *script = NULL, *bake = NULL, *bake_poses = NULL, *bake_puffs = NULL, *bake_weapons = NULL;
+    const char *bake_bodies = NULL;
     int frames = -1, assert_no_stubs = 0, check_prompts = 0, pad = -1, i;
     memset(&o, 0, sizeof(o));
     o.w = 240; o.h = 160; o.seed = 0x5EED1234u; o.save_dir = ".";
@@ -1332,6 +1334,7 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--bake-backdrops") == 0 && val) { bake = val; i++; }
         else if (strcmp(a, "--bake-poses") == 0 && val) { bake_poses = val; i++; }    /* S2-4c */
         else if (strcmp(a, "--bake-weapon-poses") == 0 && val) { bake_weapons = val; i++; }
+        else if (strcmp(a, "--bake-body-poses") == 0 && val) { bake_bodies = val; i++; }
         else if (strcmp(a, "--bake-puffs") == 0 && val) { bake_puffs = val; i++; }
         else if (strcmp(a, "--help") == 0 || strcmp(a, "-h") == 0) { usage(); return 0; }
         else { fprintf(stderr, "runner: unknown option %s\n", a); usage(); return 1; }
@@ -1345,6 +1348,7 @@ int main(int argc, char **argv)
     nat_init(&o);
     doomo_init();
     if (pad >= 0) input_set_pad(pad);
+    if (bake_bodies) return nat_bake_body_poses(bake_bodies) ? 0 : 1;
     if (bake_weapons) return bake_weapon_poses(bake_weapons) ? 0 : 1;
     if (bake_puffs) return bake_cutscene_puffs(bake_puffs) ? 0 : 1;
     if (bake) {

@@ -56,6 +56,13 @@ static uint32_t spent_tick;                 /* the tick `spent` belongs to */
 static uint32_t base_last;                  /* the last drawn frame's work without its slices */
 static uint8_t  in_idle;
 
+/* Portrait finishing may use spare OW overlay code only while it is
+ * already resident. Never replace an overlay beneath a live caller. */
+int gba_portrait_ow_ready(void)
+{
+    return iwram_ovl_current() == OVL_OW;
+}
+
 static uint32_t est(int cls)
 {
     uint32_t c = (cls >= 0 && cls < NCLS) ? (uint32_t)cost64[cls] << 6 : 0;

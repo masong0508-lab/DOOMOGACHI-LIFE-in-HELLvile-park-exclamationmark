@@ -912,11 +912,10 @@ static inline __attribute__((always_inline)) void outline_px(int i, int x, int y
     idb[i] = PID_LINE;
 }
 
-/* contours + silhouette outline: every marked pixel is either solid
- * (may get an inner contour) or empty (may get an outline). Only the few
- * marked boundary pixels get here, so this stays THUMB in ROM on the GBA
- * (as P_FAST it took 1.3 KB of IWRAM from the 6 KB main stack). */
-static void finish_marked(int y0, int y1)
+/* Contours + silhouette outline, shared by the ROM fallback and the
+ * overworld's ARM overlay entry. Keep the exact pixel visitation order:
+ * outline pixels update the part-id canvas as the pass advances. */
+static inline __attribute__((always_inline)) void finish_marked_impl(int y0, int y1)
 {
     int w = pcv.w, h = pcv.h, bpr = w >> 3, y, k;
     for (y = y0; y < y1; y++) {
@@ -932,6 +931,31 @@ static void finish_marked(int y0, int y1)
                 }
         }
     }
+}
+
+#if defined(DOOMO_PLATFORM_GBA) && !defined(PORTRAIT_NO_IWRAM)
+/* The ordinary overworld already has this group loaded while it paints
+ * residents. Borrow its spare code space instead of reducing the main
+ * stack with another permanently resident IWRAM function. The readiness
+ * check never changes groups: portrait work may also run inside another
+ * overlay, or during the idle time of a different scene. */
+extern int gba_portrait_ow_ready(void);
+__attribute__((section(".iwram_ow"), target("arm"), long_call, noinline))
+static void finish_marked_ow(int y0, int y1)
+{
+    finish_marked_impl(y0, y1);
+}
+#endif
+
+static void finish_marked(int y0, int y1)
+{
+#if defined(DOOMO_PLATFORM_GBA) && !defined(PORTRAIT_NO_IWRAM)
+    if (gba_portrait_ow_ready()) {
+        finish_marked_ow(y0, y1);
+        return;
+    }
+#endif
+    finish_marked_impl(y0, y1);
 }
 
 /* SP2 (X1): pc_finish_lines in slices for the cache's sliced jobs: the scan, then the marked rows in bands,
