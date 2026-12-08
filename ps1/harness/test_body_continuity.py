@@ -90,8 +90,13 @@ def read_capture(path):
     check(set(sections) == {"META", "OWST", "ENTR", "POOL", "TEXE", "PAGE", "PERF",
                             "R3ST", "CAMR", "NPCS", "BILL", "PRIM"}, "missing capture section")
     vram = path.with_suffix(".bvr").read_bytes()
-    check(len(vram) == 1024 * 512 * 2, "incomplete PS1 VRAM capture")
-    return sections, vram
+    # The pinned Redux build exposes a 1024-row GPU backing allocation. PS1
+    # display/texture addresses use the first 512 rows, as run.py's existing
+    # VRAM screenshot decoder does. Also accept a physical 512-row dump, but
+    # reject truncated or otherwise unknown sizes instead of padding pixels.
+    physical_size = 1024 * 512 * 2
+    check(len(vram) in (physical_size, physical_size * 2), "incomplete PS1 VRAM capture")
+    return sections, vram[:physical_size]
 
 
 def textured_quads(raw):

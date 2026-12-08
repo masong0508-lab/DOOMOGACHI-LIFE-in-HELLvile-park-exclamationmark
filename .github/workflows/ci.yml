@@ -495,7 +495,9 @@ jobs:
         run: python3 ps1/tools/test_tools.py
 
       - name: PS1 body observer fault injection and route checks
-        run: python3 ps1/harness/test_body_continuity.py --self-test
+        run: |
+          python3 ps1/harness/test_body_continuity.py --self-test
+          python3 ps1/harness/test_view_distance.py --self-test
 
       - name: PS1 host test (the image cache's bordered tile rows, ps1/src/tilerow.h)
         run: cc -O2 -Wall -I ps1/src ps1/harness/tilerow_test.c -o /tmp/tilerow_test && /tmp/tilerow_test
@@ -654,6 +656,7 @@ jobs:
           path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
           key: pcsx-redux-linux-x86_64-9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14
       - name: Extract the pinned PCSX-Redux and OpenBIOS build
+        id: ps1_emulator
         working-directory: ${{ runner.temp }}
         run: |
           # Official Linux build 516 matches the source pin in tools/dev_setup.sh.
@@ -673,11 +676,19 @@ jobs:
             --out ps1/build/body-continuity --emu "$emu/bin/pcsx-redux" \
             --bios "$emu/share/pcsx-redux/resources/openbios.bin"
       - name: Boot the disc and verify controller input and both card banks
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
         run: |
           cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           emu="$RUNNER_TEMP/squashfs-root/usr"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
             --out sequel/ports/ps1/build/journey --emu "$emu/bin/pcsx-redux" \
+            --bios "$emu/share/pcsx-redux/resources/openbios.bin"
+      - name: Verify first-person draw distance and record uninterrupted pacing windows
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        run: |
+          emu="$RUNNER_TEMP/squashfs-root/usr"
+          python3 ps1/harness/test_view_distance.py --build ps1/build \
+            --out ps1/build/view-distance --emu "$emu/bin/pcsx-redux" \
             --bios "$emu/share/pcsx-redux/resources/openbios.bin"
       - name: Upload controller scripts, card images and displayed frames
         if: always()
@@ -693,6 +704,14 @@ jobs:
         with:
           name: ps1-body-continuity
           path: ps1/build/body-continuity
+          if-no-files-found: ignore
+
+      - name: Upload first-person range observations and pacing evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-view-distance
+          path: ps1/build/view-distance
           if-no-files-found: ignore
 
   # The trailer only re-renders when something it is built from changed (or on

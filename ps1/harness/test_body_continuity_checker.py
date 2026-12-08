@@ -108,6 +108,21 @@ def self_test():
         path.with_suffix(".bvr").write_bytes(vram)
         loaded, video = read_capture(path)
         inspect(loaded, video, 2, {})
+        # Canonical Redux returns a two-megabyte backing allocation; only
+        # physical PS1 rows 0..511 address the textures. Tail data must not
+        # change the interpretation, and a missing physical row must fail.
+        path.with_suffix(".bvr").write_bytes(vram + bytes([0xa5]) * len(vram))
+        loaded, video = read_capture(path)
+        assert video == vram
+        inspect(loaded, video, 2, {})
+        for size in (len(vram) - 2048, len(vram) + 2048, len(vram) * 3):
+            path.with_suffix(".bvr").write_bytes(bytes(size))
+            try:
+                read_capture(path)
+            except ValueError as error:
+                assert "incomplete PS1 VRAM capture" in str(error)
+            else:
+                raise AssertionError("checker accepted an unknown/truncated VRAM size")
         nm = Path(temp) / "test.map"
         nm.write_text("".join(f"{name} b ffffffff80100000 {size or 256:x}\n" for name, size in REQUIRED.items()))
         assert all(s["addr"] == 0x80100000 for s in symbols(nm).values())
