@@ -28,21 +28,16 @@
 #define MAXCELLS  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H)
 #define VIEW_DIST 18             /* cells (maximum) */
 #define VIEW_DIST_NEAR 12        /* Options: Draw distance = Near */
-#define VIEW_DIST_MIN 11         /* adaptive floor: fog has already faded to near black there */
-/* Adaptive view distance: when the previous frames' CPU time crowds the
- * 33 ms budget the view shrinks one cell (every 4 frames); with headroom it
- * grows back. The fog table is scaled to the current distance, so the cut
- * hides in the fade instead of popping. */
+#define VIEW_DIST_MIN 11         /* smallest explicit level distance accepted */
+/* Keep visibility tied to the player's setting and the level's distance.
+ * A workload-driven cut can remove an in-frustum resident or prop: the DDA
+ * stops marking its cell and the far plane rejects its billboard. Fullbright
+ * images bypass fog, so even the previous fade cannot conceal that removal.
+ * Normal fog, lighting and subdivision detail retain their own rules. */
 static int s_view_dist = VIEW_DIST;
-static int s_view_tick;
 static void adapt_view_dist(void)
 {
-    if (++s_view_tick < 4) return;
-    s_view_tick = 0;
-    if (g_perf.cpu_us > 29000 && s_view_dist > VIEW_DIST_MIN) s_view_dist--;
-    else if (g_perf.cpu_us < 21000 && s_view_dist < VIEW_DIST) s_view_dist++;
-    /* Options > Performance > Draw distance: Near caps the view */
-    if (opt_get(OPT_DRAW_DIST) == 0 && s_view_dist > VIEW_DIST_NEAR) s_view_dist = VIEW_DIST_NEAR;
+    s_view_dist = opt_get(OPT_DRAW_DIST) == 0 ? VIEW_DIST_NEAR : VIEW_DIST;
 }
 /* (SP8, P-C1) Options "Combat detail" picks the subdivision level of the
  * shooter's view (r3d.h g_r3_sub): Smooth the tight level 2, Balanced the
@@ -490,7 +485,7 @@ void plat_view3d(const DoomoView3D *v)
          * for the corners of the near rectangle (seen at an angle) */
         eye_clear_walls(&ex, &ey, (((R3_CLIP_Q(hp) + 10) * 3 / 2) << 12) / R3_SCALE_Q12 + 3);
         /* A level may request a shorter view to keep its busiest rooms within budget.
-         * Zero preserves the renderer's adaptive default. */
+         * Zero preserves the player's draw-distance setting. */
         int draw_dist = s_view_dist;
         if (v->view_dist >= VIEW_DIST_MIN && v->view_dist < draw_dist)
             draw_dist = v->view_dist;
