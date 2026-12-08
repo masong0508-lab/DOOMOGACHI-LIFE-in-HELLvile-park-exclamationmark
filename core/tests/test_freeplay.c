@@ -284,6 +284,7 @@ TEST(freeplay_new_island_naming_can_be_cancelled)
 TEST(freeplay_empty_island_opens_creator)
 {
     int guard = 0;
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_set(&SCENE_NEW_ISLAND, 0);
     frames(0, 5);
     press(BTN_LEFT);                            /* Empty Island */

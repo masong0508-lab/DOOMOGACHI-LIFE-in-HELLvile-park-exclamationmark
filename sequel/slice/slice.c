@@ -259,12 +259,22 @@ int hoof_slice_move(HoofSlice *s, int dx, int dy)
     return 1;
 }
 
+int hoof_slice_kitchen_return(const HoofSlice *s)
+{
+    uint32_t x;
+    if(!s||s->relief.stage!=HOOF_RELIEF_FILED||!s->world.home.day) return 0;
+    x=s->people[0].traits.seed ^ s->people[1].traits.seed * UINT32_C(0x85ebca77) ^
+      s->world.home.day * UINT32_C(0x9e3779b1);
+    x^=x>>16; x*=UINT32_C(0x7feb352d); x^=x>>15;
+    return (x&3u)==0;
+}
+
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
 {
     HoofCampaign *c;
     HoofHome *home;
     HoofSlicePlace p;
-    if (!s || (unsigned)action > HOOF_ACT_WATCH || event <= s->world.campaign.serial ||
+    if (!s || (unsigned)action > HOOF_ACT_SUPPER || event <= s->world.campaign.serial ||
         !hoof_slice_valid(s)) return 0;
     p = hoof_slice_near(s);
     c = &s->world.campaign;
@@ -275,8 +285,12 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
             hoof_world_select(&s->world, s->people, HOOF_SLICE_PEOPLE, 1u - c->life.actor,
                               event, HOOF_HOUSEHOLD, 0, 0, 1);
     }
-    if (action == HOOF_ACT_REST) {
-        if (p != HOOF_PLACE_HOME || !hoof_home_day(home, c, home->day + 1u, HOOF_PROJECTS)) return 0;
+    if (action == HOOF_ACT_REST || action == HOOF_ACT_SUPPER) {
+        if (action == HOOF_ACT_SUPPER && s->relief.stage != HOOF_RELIEF_FILED) return 0;
+        if (p != HOOF_PLACE_HOME || !hoof_home_day_plan(home, c, home->day + 1u, HOOF_PROJECTS,
+                action == HOOF_ACT_SUPPER ? HOOF_HOME_PLAN_SUPPER : HOOF_HOME_PLAN_ROUTINE)) return 0;
+        if (hoof_slice_kitchen_return(s))
+            home->food = (uint16_t)(home->food > HOOF_HOME_FOOD_MAX - 2u ? HOOF_HOME_FOOD_MAX : home->food + 2u);
         c->serial = event;
         return 1;
     }

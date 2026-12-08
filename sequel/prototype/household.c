@@ -58,11 +58,11 @@ static void serve(HoofHome *h,const uint8_t *order)
         --h->food; m->hunger=add(m->hunger,40); m->action=HOOF_HOME_EAT;
     }
 }
-int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
+int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project,unsigned plan)
 {
     HoofHome tmp; HoofCampaign world; uint8_t order[HOOF_HOME_MAX]={0}; unsigned i,j;
     if(!valid(h)||!campaign_valid(c)||c->life.pending||h->day==UINT32_MAX||
-       day!=h->day+1u||project>HOOF_PROJECTS) return 0;
+       day!=h->day+1u||project>HOOF_PROJECTS||plan>=HOOF_HOME_PLANS) return 0;
     tmp=*h; world=*c; tmp.day=day;
     for(i=0;i<tmp.count;i++) {
         HoofHomeMember *m=&tmp.members[i];
@@ -75,6 +75,23 @@ int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
         }
         for(j=i;j && priority(m,&tmp.members[order[j-1]]);j--) order[j]=order[j-1];
         order[j]=(uint8_t)i;
+    }
+    if(plan==HOOF_HOME_PLAN_SUPPER) {
+        int active=-1,guest=-1;
+        for(i=0;i<tmp.count;i++) {
+            HoofHomeMember *m=&tmp.members[i];
+            if(!capable(m)||m->energy<40) continue;
+            if(m->id==world.life.actor) active=(int)i;
+            else if(guest<0||m->id<tmp.members[guest].id) guest=(int)i;
+        }
+        if(active<0||guest<0||tmp.food<2) return 0;
+        HoofHomeMember *a=&tmp.members[active],*b=&tmp.members[guest];
+        tmp.food-=2;
+        a->action=b->action=HOOF_HOME_SOCIAL;
+        a->peer=b->id; b->peer=a->id;
+        a->hunger=add(a->hunger,35); b->hunger=add(b->hunger,35);
+        a->social=add(a->social,25); b->social=add(b->social,25);
+        a->energy=sub(a->energy,4); b->energy=sub(b->energy,4);
     }
     /* Feed those with the greatest hunger first. Dependents win equal-need
      * ties. One affordable shopping activity can provide two more servings. */
@@ -134,6 +151,10 @@ int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
         } else m->action=m->hunger<45?HOOF_HOME_WAIT_FOOD:HOOF_HOME_IDLE;
     }
     *h=tmp; *c=world; return 1;
+}
+int hoof_home_day(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project)
+{
+    return hoof_home_day_plan(h,c,day,project,HOOF_HOME_PLAN_ROUTINE);
 }
 int hoof_home_supply(HoofHome *h,HoofCampaign *c,uint32_t event,unsigned amount,int authorized)
 {

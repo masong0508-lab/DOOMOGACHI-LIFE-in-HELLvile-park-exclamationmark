@@ -54,7 +54,7 @@ _Static_assert(offsetof(PCanvas, pflag) == 4122, "portrait part flags");
 
 typedef struct Case {
     const char *group;
-    unsigned id, pattern, align, rom, custom, direct, art, no_bounds, odd_bounds;
+    unsigned id, pattern, align, rom, custom, direct, art, no_bounds, odd_bounds, uniform;
     int w, h, scale, flags, x, y;
     int vx, vy, vw, vh, light, night, tint, tint_level, luts;
     uint32_t seed;
@@ -71,10 +71,11 @@ typedef struct Game {
     uint32_t frame_luts, frame_luts_keep, frame_luts_end, owf, back, nodraw;
     uint32_t luts_store, night_map_override;
     unsigned keep_luts, expect_luts_reuse;
-    uint32_t luts, image, source, custom_map, bounds, maps, tints;
+    uint32_t luts, image, source, custom_map, bounds, maps, tints, blends;
     uint32_t art_frames, art_rows, art_bounds;
     unsigned art_count, row_total, span_group;
     uint8_t colormap[16][256], tintmap[6][256];
+    uint8_t tintblend[6][17][256];
     uint64_t cycles;
     int use_video_blit;
     uint32_t read_begin, read_end, bad_read;
@@ -308,6 +309,9 @@ static Game load_game(const char *rom, const char *nm, const char *name)
         ((uint8_t *)g.colormap)[i] = g.core->busRead8(g.core, g.maps + i);
     for (i = 0; i < sizeof g.tintmap; ++i)
         ((uint8_t *)g.tintmap)[i] = g.core->busRead8(g.core, g.tints + i);
+    g.blends = optional_symbol(nm, "doomo_art_tintblend");
+    if (g.blends) for (i = 0; i < sizeof g.tintblend; ++i)
+        ((uint8_t *)g.tintblend)[i] = g.core->busRead8(g.core, g.blends + i);
     g.art_frames = symbol(nm, "doomo_art_frames");
     {
         /* Older ROMs garbage-collect frame_total. Derive the count from
@@ -570,8 +574,13 @@ static void oracle(const Game *g, const Case *q, const uint8_t *source,
         if (!v || ((q->flags & BB_TRANSLUCENT) && ((x + y) & 1))) continue;
         v = cm[v];
         b = bayer[(y & 3) * 4 + (x & 3)];
-        if (q->luts && b < q->night) v = g->tintmap[5][v];
-        if (q->luts && b < q->tint_level) v = g->tintmap[q->tint][v];
+        if (q->luts && q->uniform) {
+            if (q->night) v = g->tintblend[5][q->night][v];
+            if (q->tint_level) v = g->tintblend[q->tint][q->tint_level][v];
+        } else {
+            if (q->luts && b < q->night) v = g->tintmap[5][v];
+            if (q->luts && b < q->tint_level) v = g->tintmap[q->tint][v];
+        }
         frame[GUARD + y * W + x] = v;
     }
 }
@@ -588,10 +597,18 @@ static int setup_frame(Game *g, const Case *q)
     c->busWrite32(c, g->owf + 8, (uint32_t)q->vw);
     c->busWrite32(c, g->owf + 12, (uint32_t)q->vh);
     c->busWrite32(c, g->owf + 24, (uint32_t)q->light);
-    c->busWrite32(c, g->owf + 28, (uint32_t)q->night);
-    c->busWrite32(c, g->owf + 32, (uint32_t)q->tint_level);
-    c->busWrite32(c, g->owf + 36, g->night_map_override ? g->night_map_override : g->tints + 5u * 256u);
-    c->busWrite32(c, g->owf + 40, g->tints + (uint32_t)q->tint * 256u);
+    if (q->uniform) {
+        if (!g->blends) fatal("uniform lighting needs matching generated blend maps", g->name);
+        c->busWrite32(c, g->owf + 28, q->night ? 16u : 0u);
+        c->busWrite32(c, g->owf + 32, q->tint_level ? 16u : 0u);
+        c->busWrite32(c, g->owf + 36, g->blends + (5u * 17u + (unsigned)q->night) * 256u);
+        c->busWrite32(c, g->owf + 40, g->blends + ((unsigned)q->tint * 17u + (unsigned)q->tint_level) * 256u);
+    } else {
+        c->busWrite32(c, g->owf + 28, (uint32_t)q->night);
+        c->busWrite32(c, g->owf + 32, (uint32_t)q->tint_level);
+        c->busWrite32(c, g->owf + 36, g->night_map_override ? g->night_map_override : g->tints + 5u * 256u);
+        c->busWrite32(c, g->owf + 40, g->tints + (uint32_t)q->tint * 256u);
+    }
     for (i = 0; i < GUARD; ++i) {
         c->busWrite8(c, g->luts - GUARD + i, 0xb6);
         c->busWrite8(c, g->luts + LUT_BYTES + i, 0xb6);
@@ -618,8 +635,8 @@ static int setup_frame(Game *g, const Case *q)
             for (i = 0; i < 8; ++i)
                 if (c->busRead32(c, g->luts + 2048u + i * 4u)) good = 0;
         }
-        if (c->busRead8(c, g->luts + 2092u) != (uint8_t)q->night ||
-            c->busRead8(c, g->luts + 2093u) != (uint8_t)q->tint_level ||
+        if (c->busRead8(c, g->luts + 2092u) != (uint8_t)(q->uniform ? (q->night ? 16 : 0) : q->night) ||
+            c->busRead8(c, g->luts + 2093u) != (uint8_t)(q->uniform ? (q->tint_level ? 16 : 0) : q->tint_level) ||
             c->busRead8(c, g->luts + 2094u) != 1u) good = 0;
         if (!good) fprintf(stderr, "%s: retained LUT keys/victim/metadata changed incorrectly\n", g->name);
         return (int)good;
@@ -970,21 +987,63 @@ static void place(Case *q, unsigned p)
     }
 }
 
+/* A uniform lighting state uses the same guarded generic raster, with
+ * complete coverage and a strength-specific map. Test every map strength,
+ * reversed/translucent sprites, and changing map identities in the retained
+ * LUT cache; removing that invalidation must not leave a stale night colour. */
+static void check_uniform_lighting(Game *base, Game *next, unsigned *serial)
+{
+    unsigned night, tint, strength, checks = 0, a, previous_n = 99, previous_t = 99, previous_s = 99;
+    uint8_t backing[LUT_BYTES + 2u * GUARD];
+    if (!next->blends) return;
+    if (!base->blends || memcmp(base->tintblend, next->tintblend, sizeof base->tintblend))
+        fatal("uniform maps differ; compare matching lighting inputs", next->name);
+    for (night = 0; night <= 16; ++night) for (tint = 0; tint < 6; ++tint)
+        for (strength = 0; strength <= 16; ++strength) {
+            Case q = standard_case((*serial)++, "uniform lighting strengths and coverage");
+            q.uniform = 1; q.night = (int)night; q.tint = (int)tint; q.tint_level = (int)strength;
+            q.luts = 1; q.custom = strength % 5u == 0;
+            q.flags = (night & 1u ? BB_FLIPX : 0) | (strength & 1u ? BB_TRANSLUCENT : 0);
+            q.scale = 1 + (int)((night + strength) % 4u);
+            place(&q, (night + strength) & 15u);
+            run_case(base, next, &q, 1);
+            ++checks;
+        }
+    memset(backing, 0x63, sizeof backing);
+    memset(backing + GUARD, 0, LUT_BYTES);
+    next->keep_luts = 1; next->luts_store = next->source + 4096u;
+    write_bytes(next, next->luts_store - GUARD, backing, sizeof backing, 0);
+    for (a = 0; a < 256; ++a) {
+        Case q = standard_case((*serial)++, "uniform lighting retained map identity");
+        night = (a / 4u) % 17u; tint = (a / 8u) % 6u; strength = (a / 2u) % 17u;
+        q.uniform = 1; q.night = (int)night; q.tint = (int)tint; q.tint_level = (int)strength;
+        q.w = 17; q.h = 13; q.luts = 1; q.custom = 0;
+        q.flags = a & 1u ? BB_FLIPX : 0;
+        next->expect_luts_reuse = night == previous_n && tint == previous_t && strength == previous_s;
+        run_case(base, next, &q, 1);
+        previous_n = night; previous_t = tint; previous_s = strength;
+        ++luts_transitions; ++checks;
+    }
+    next->keep_luts = next->luts_store = 0;
+    printf("uniform lighting: %u full-frame scalar/ARM cases, including 256 retained-map transitions\n", checks);
+}
+
 /* Every baked state/frame/phase must actually take the ROM lookup and
  * produce the same guarded framebuffer as the old renderer and independent
  * scalar mapper. Coverage comes from the blob, not from a handpicked list. */
 static void check_prelit(Game *base, Game *next, const char *nm, unsigned *serial)
 {
     uint32_t blob = optional_symbol(nm, "gba_sprite_shades");
-    uint32_t end, lookup, size, keys, key, frame;
+    uint32_t end, lookup, size, keys, key, frame, magic;
     unsigned checks = 0, states = 0, frame_states = 0;
     if (!blob) return;
     end = symbol(nm, "gba_sprite_shades_end");
     lookup = symbol(nm, "gba_sprite_shades_pixels");
     size = next->core->busRead32(next->core, blob + 4);
     keys = next->core->busRead32(next->core, blob + 12);
+    magic = next->core->busRead32(next->core, blob);
     if (end <= blob || size != end - blob || size > 16u * 1024u * 1024u ||
-        next->core->busRead32(next->core, blob) != 0x32444853u ||
+        (magic != 0x32444853u && magic != 0x33444853u) ||
         next->core->busRead32(next->core, blob + 8) != next->art_count || keys != 16u * 9u * 6u * 9u)
         fatal("invalid linked prelit blob header", next->name);
     load_overlay(next, next->span_group);
@@ -1011,6 +1070,7 @@ static void check_prelit(Game *base, Game *next, const char *nm, unsigned *seria
                 q.art = frame + 1; q.direct = 3; q.custom = 0; q.rom = 1;
                 q.light = (int)light; q.night = (int)night; q.tint = (int)tint;
                 q.tint_level = (int)tl; q.luts = 1;
+                q.uniform = magic == 0x33444853u;
                 q.w = next->core->busRead16(next->core, image);
                 q.h = next->core->busRead16(next->core, image + 2);
                 /* Include negative origins and both far edges while keeping
@@ -1081,9 +1141,10 @@ static int check_mirror_read_guard(Game *g)
  * Corrupt optional-footer fields must take that original fallback safely. */
 static void check_mirrored_art(Game *base, Game *next, const char *nm, unsigned *serial)
 {
-    static const int light[][5] = {
-        {14, 0, 1, 2, 0}, {12, 0, 1, 3, 0}, {9, 4, 4, 7, 0},
-        {15, 0, 0, 0, 0}, {7, 11, 3, 5, 1}
+    static const int light[][6] = {
+        {14, 0, 1, 2, 0, 0}, {12, 0, 1, 3, 0, 0}, {9, 4, 4, 7, 0, 0},
+        {15, 0, 0, 0, 0, 0}, {7, 11, 3, 5, 1, 0},
+        {14, 0, 1, 2, 0, 1}, {9, 8, 4, 4, 0, 1}, {7, 11, 3, 5, 1, 1}
     };
     uint32_t blob = symbol(nm, "gba_sprite_shades"), end = symbol(nm, "gba_sprite_shades_end");
     uint32_t lookup = optional_symbol(nm, "gba_sprite_mirror_pixels"), footer = end - 16u;
@@ -1097,7 +1158,8 @@ static void check_mirrored_art(Game *base, Game *next, const char *nm, unsigned 
         return;
     }
     table = c->busRead32(c, footer + 8u);
-    if (c->busRead32(c, blob) != 0x32444853u || c->busRead32(c, blob + 4u) != end - blob ||
+    if ((c->busRead32(c, blob) != 0x32444853u && c->busRead32(c, blob) != 0x33444853u) ||
+        c->busRead32(c, blob + 4u) != end - blob ||
         c->busRead32(c, footer + 4u) != next->art_count || c->busRead32(c, footer + 12u) ||
         !table || (table & 3u) || table > footer - blob ||
         next->art_count * 8u > footer - blob - table)
@@ -1133,12 +1195,14 @@ static void check_mirrored_art(Game *base, Game *next, const char *nm, unsigned 
         ++supported;
         for (state = 0; state < sizeof light / sizeof light[0]; ++state)
             for (phase = 0; phase < 16; ++phase) {
+                if (light[state][5] && (!base->blends || !next->blends)) continue;
                 Case q = standard_case((*serial)++, "mirrored canonical art");
                 q.art = frame + 1u; q.direct = 4; q.flags = BB_FLIPX;
                 q.w = (int)w; q.h = (int)h; q.rom = 1;
                 q.light = light[state][0]; q.night = light[state][1];
                 q.tint = light[state][2]; q.tint_level = light[state][3];
                 q.custom = (unsigned)light[state][4]; q.luts = 1;
+                q.uniform = (unsigned)light[state][5];
                 q.x = 28 + (int)(phase & 3u); q.y = 24 + (int)(phase >> 2);
                 if (phase % 4u == 1u) q.x = -4 + (int)(phase & 3u);
                 if (phase % 4u == 2u) q.x = 236 + (int)(phase & 3u);
@@ -1309,6 +1373,7 @@ int main(int argc, char **argv)
         goto finished;
     }
     check_luts_keep(&base, &next, &serial);
+    check_uniform_lighting(&base, &next, &serial);
     if (argc == 6) goto finished;
     if (next.art_rows) validate_art_rows(&base, &next);
     for (w = 0; w < sizeof widths / sizeof widths[0]; ++w)

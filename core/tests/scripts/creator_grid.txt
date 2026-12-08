@@ -3,6 +3,8 @@
 # hats on, L/R step the filter chips (Unlocked, shapes, themed sets), START finds by letters,
 # a locked hat shows on the citizen in lavender with its hint; shoes zoom to the legs, a tail
 # turns the citizen round; the START menu's "Rows" switch hides the fine-tuning rows.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

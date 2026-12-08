@@ -483,6 +483,7 @@ TEST(crsx_the_creator_previews_the_range_and_saves_the_look_as_it_is)
     test_reset();
     opt_set(OPT_SLIDER_RANGE, 3);
     scene_set(&base_scene, 0);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_push(&SCENE_CREATOR, -1);
     frames(6, 0);
     CHECK(scene_top() == &SCENE_CREATOR);

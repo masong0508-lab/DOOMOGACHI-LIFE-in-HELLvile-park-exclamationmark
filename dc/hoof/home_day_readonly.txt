@@ -1,0 +1,17 @@
+# Cold-read the final household without repeating a day, food or payment.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=9 actor=0 flags=ff
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+shot home-saved-plans
+press B
+press A
+press UP
+press A
+wait 80
+press B
+shot home-saved-needs
+press B

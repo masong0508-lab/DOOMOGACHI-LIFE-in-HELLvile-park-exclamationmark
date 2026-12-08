@@ -83,35 +83,49 @@ is already loaded. Other scenes use the identical ROM finishing algorithm,
 without switching a live caller's overlay or reducing the main stack.
 
 Static props can also use exact precoloured ROM pixels. The generator
-`gba/tools/sprite_shades.c` applies the original colormap, then night tint,
-then scene tint for all sixteen screen-space Bayer phases. It deduplicates
-identical buffers. The SHD2 lighting portion occupies 12,324,264 bytes: 132 lighting states,
-893 frame/state combinations and 14,288 complete phase variants. The rows
+`gba/tools/sprite_shades.c` applies the original colormap, then uniform night
+colour, then uniform scene tint. The SHD3 bank uses the strength-specific
+ROM maps from `palette_tint_blend`; its new magic rejects stale SHD2 banks
+whose pixels contain the former screen-space Bayer pattern. It deduplicates
+identical buffers across the sixteen origin-alignment entries. All four Y
+phases now share pixels; X phases retain aligned row padding. The rows
 have explicit zero padding so source and destination agree modulo four;
 opaque spans can then copy aligned words without a per-pixel shuffle.
 The padding never changes the image dimensions or reaches the picture.
 Coverage includes ordinary day/night clock
 states, invaded red pulses, Hellvile purple, and additional purple fog
 states for the heavily repeated trees and lamps. Impling and Puff Demon
-frames also cover the measured level-14 invasion pulses. The original pixels,
-dimensions and row bounds are unchanged. Unsupported states, custom maps
+frames also cover the measured level-14 invasion pulses. The current canonical
+pixels, dimensions and row bounds remain the source. Unsupported states, custom maps
 and dynamic bodies retain the ordinary mapped renderer. Lookup checks the
 canonical frame pointer, exact palette identities and linked blob bounds.
 No persistent RAM cache is added.
 
-The optional MIR1 tail adds 243,880 bytes of unlit mirrored pixels and row
+The optional MIR1 tail holds unlit mirrored pixels and row
 bounds for all 194 canonical frames. Its lookup validates the exact image
 object, bank length, index and payload bounds. The temporary reversed image
 uses the existing mapped spans, so custom colour maps, screen-space Bayer
 phases and transparency retain their original behavior. Unsupported modes,
 mutable images and missing or invalid metadata keep the generic flipped
-renderer. All previous SHD2 offsets and payload bytes remain intact; only
-the total bank length changes.
+renderer. The bank and row bounds are regenerated whenever the canonical
+sprite art changes; no old dimensions or payload offsets are reused.
 
 Composed sprite colour tables now persist across night/tint density changes
 when the active class mask and map pointers still match. Each way retains
 its own colormap key. The class byte occupies existing structure padding,
 and pixel classes are still recomputed every frame.
+
+Normal overworld lighting uses one spatial class. A strength-specific map
+applies uniformly at 0 or 16 coverage, while the original night/tint strengths
+remain in terrain, world-tile and OBJ cache keys. Thus dusk and the invasion
+pulse change colour without leaving a dot grid across moving characters.
+The generic raster still supports custom Bayer maps and checker transparency;
+those are separate contracts exercised by its low-level tests. Native and PS2
+use the same uniform palette maps inside the world viewport. PS1 and Dreamcast
+already blend the world smoothly and retain their hardware colour paths.
+The procedural `ENGINE_TEST=1 NOCORE=1` bring-up cartridge explicitly keeps
+its original Bayer diagnostic and RAM fallback palette; shipping cartridges
+require the generated uniform tables and cannot silently substitute them.
 
 Raised top faces are grouped during the existing front-face traversal when
 texture, light and lift match. Every run resolves its source after any

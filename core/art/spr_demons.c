@@ -8,7 +8,9 @@
  *   4-7 death: shock -> falling -> hitting the ground -> lying still with
  *   X eyes. The gore effect sprites (blood/gibs or confetti/hearts/stuffing)
  *   are layered on top by the game, so these frames stay gore-neutral.
- * All drawing is relative to the feet (0,0), y up = negative.
+ * All drawing is relative to the feet (0,0), y up = negative. The common
+ * town visitors use a compact canvas transform before rasterization; the
+ * one-pixel contours are added afterwards so small poses stay readable.
  */
 #include "art.h"
 
@@ -88,6 +90,7 @@ static void impling(int f)
     ArtMat eyes = M4(RP(RAMP_LAVA, 5), RP(RAMP_LAVA, 6), RP(RAMP_CANDY, 6), RP(RAMP_LAVA, 7));
     int dead = p.dstage >= 2, b = p.bob, flap = (f == 1) ? 2 : 0;
     spr_push();
+    spr_scale(Q12 * 80 / 100, Q12 * 80 / 100);
     death_xform(p.dstage, 34, 26);
     if (p.pain) { spr_translate(1, 0); spr_rotate(-120); }
     /* tail (behind) */
@@ -178,7 +181,7 @@ static void impling(int f)
 static void puff_demon(int f)
 {
     Pose p = pose_of(f);
-    ArtMat body = M5(RP(RAMP_PASTEL_PINK, 2), RP(RAMP_PASTEL_PINK, 3), RP(RAMP_PASTEL_PINK, 4),
+    ArtMat body = M4(RP(RAMP_PASTEL_PINK, 2), RP(RAMP_PASTEL_PINK, 3),
                      RP(RAMP_PASTEL_PINK, 5), RP(RAMP_PASTEL_PINK, 6));
     ArtMat horn = MR(RAMP_BONE, 3, 7);
     ArtMat wing = M4(RP(RAMP_VAPE, 2), RP(RAMP_VAPE, 3), RP(RAMP_VAPE, 4), RP(RAMP_VAPE, 5));
@@ -189,7 +192,7 @@ static void puff_demon(int f)
     int k;
     spr_push();
     if (p.dstage == 1) spr_translate(0, -3);
-    spr_scale(Q12 * 94 / 100, Q12 * 94 / 100);
+    spr_scale(Q12 * 76 / 100, Q12 * 76 / 100);
     if (p.dstage == 2) spr_scale(Q12 * 110 / 100, Q12 * 88 / 100);
     if (p.dstage == 3) spr_scale(Q12 * 120 / 100, Q12 * 64 / 100);
     if (p.dstage == 4) spr_scale(Q12 * 130 / 100, Q12 * 42 / 100);
@@ -209,7 +212,8 @@ static void puff_demon(int f)
     part_horn(-8, cy - 14, -5, -9, 3, 3, &horn);
     part_horn(8, cy - 14, 5, -9, -3, 3, &horn);
     /* body */
-    spr_ellipse(0, cy, 17, 16, &body, SH_SPEC);
+    /* Broad, soft colour bands match the town's little plush citizens. */
+    spr_ellipse(0, cy, 17, 16, &body, 0);
     /* little spikes on top */
     for (k = -1; k <= 1; k++) spr_tri(k * 5 - 2, cy - 15 + art_abs(k), k * 5 + 2, cy - 15 + art_abs(k), k * 5, cy - 19 + art_abs(k), &body, 0);
     /* freckle spots */
@@ -354,7 +358,7 @@ static void hellhound_pup(int f)
 static void vape_wraith(int f)
 {
     Pose p = pose_of(f);
-    ArtMat vap = M5(RP(RAMP_VAPE, 3), RP(RAMP_VAPE, 4), RP(RAMP_VAPE, 5), RP(RAMP_VAPE, 6), RP(RAMP_VAPE, 7));
+    ArtMat vap = M4(RP(RAMP_VAPE, 3), RP(RAMP_VAPE, 4), RP(RAMP_VAPE, 6), RP(RAMP_VAPE, 7));
     ArtMat wisp = M4(RP(RAMP_VAPE, 2), RP(RAMP_VAPE, 3), RP(RAMP_VAPE, 4), RP(RAMP_VAPE, 5));
     ArtMat hole = M3(RP(RAMP_VAPE, 0), RP(RAMP_VAPE, 0), RP(RAMP_VAPE, 1));
     ArtMat glow = M4(PP(PAINT_MAGENTA, 1), PP(PAINT_MAGENTA, 2), RP(RAMP_PASTEL_PINK, 7), PAL_WHITE);
@@ -362,6 +366,8 @@ static void vape_wraith(int f)
     ArtMat pen = MR(RAMP_STEEL, 2, 6);
     int sway = (f == 1) ? 2 : -2, cy = -28 - (f == 1 ? 1 : 0), k;
     int dead = p.dstage >= 2;
+    spr_push();
+    spr_scale(Q12 * 82 / 100, Q12 * 82 / 100);
     if (p.dstage >= 4) {
         /* all that is left: a sad little puff and the dropped vape pen */
         spr_ellipse(-2, -4, 7, 4, &wisp, SH_DITHER);
@@ -370,6 +376,7 @@ static void vape_wraith(int f)
         part_eye_x(3, -6, 1, RP(RAMP_VAPE, 1));
         spr_capsule(6, -1, 1, 13, -2, 1, &pen, SH_CYL);
         spr_px(13, -2, PP(PAINT_CYAN, 2));
+        spr_pop();
         finish();
         return;
     }
@@ -382,15 +389,15 @@ static void vape_wraith(int f)
     spr_bezier(0, cy + 10, 3 - sway, cy + 20, sway, -1, 6, 1, &wisp, SH_DITHER | SH_SAMEPART);
     spr_bezier(6, cy + 8, 12 + sway, cy + 16, 9 - sway, -5, 5, 1, &wisp, SH_DITHER | SH_SAMEPART);
     /* smoky left arm, waving */
-    spr_bezier(-10, cy + 4, -18, cy + 2, -16, cy - 6 - (f & 1) * 2, 4, 1, &vap, SH_DITHER);
+    spr_bezier(-10, cy + 4, -18, cy + 2, -16, cy - 6 - (f & 1) * 2, 4, 1, &vap, 0);
     /* body: head-torso cloud with puffy rim bumps */
-    spr_ellipse(0, cy, 13, 12, &vap, SH_DITHER);
+    spr_ellipse(0, cy, 13, 12, &vap, 0);
     for (k = 0; k < 7; k++) {
         int a = 2200 + k * 300;
-        spr_ellipse(13 * art_cos(a) / Q12, cy + 12 * art_sin(a) / Q12, 5, 4, &vap, SH_DITHER | SH_SAMEPART);
+        spr_ellipse(13 * art_cos(a) / Q12, cy + 12 * art_sin(a) / Q12, 5, 4, &vap, SH_SAMEPART);
     }
     /* right arm holding the pen */
-    spr_bezier(10, cy + 4, 17, cy + 8, 14, cy + 2, 4, 2, &vap, SH_DITHER);
+    spr_bezier(10, cy + 4, 17, cy + 8, 14, cy + 2, 4, 2, &vap, 0);
     if (p.attack) spr_capsule(13, cy - 1, 1, 19, cy - 8, 1, &pen, SH_CYL);
     else spr_capsule(13, cy + 2, 1, 18, cy - 5, 1, &pen, SH_CYL);
     spr_px(p.attack ? 19 : 18, p.attack ? cy - 8 : cy - 5, PP(PAINT_CYAN, 2));
@@ -426,6 +433,7 @@ static void vape_wraith(int f)
     if (p.dstage == 2) spr_erode(0xA11u, 40);
     if (p.dstage == 3) spr_erode(0xA12u, 100);
     spr_clean();
+    spr_pop();
     finish();
 }
 

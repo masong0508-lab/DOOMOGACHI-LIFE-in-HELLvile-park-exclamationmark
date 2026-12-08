@@ -1,0 +1,17 @@
+# The meal/needs reload, and the original right-trigger rest still works.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=8 actor=0 flags=ff
+press A
+expect-log Hoof: home plans opened
+shot home-plans-reloaded
+press B
+press R
+expect-log Hoof: rest ok
+wait 80
+press B
+shot home-routine-notebook
+press B
+press START
+expect-log Hoof: state gen=9 actor=0 flags=ff

@@ -2,6 +2,8 @@
 # 13 eye whites, 20 brows). A new citizen: the Face tab's Shape, Eyes, Pupils, Eye whites and Brows
 # rows each open their picture grid; the cursor walks onto the new parts (the grid wraps), the
 # citizen tries each on, and a part is kept. Both screen sizes shoot every grid and one kept look.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

@@ -34,6 +34,7 @@
  *   expect-scene NAME   checked against "scene: NAME" log lines if the core
  *                       prints them; otherwise only a warning
  *   type "..."          not supported on GBA (warning)
+ *   story-welcome-home  fixture: grant the saved Chapter 1 creation milestone
  *   tips on|off         (CL4) let the first-time tip cards show in this run
  *                       (off by default: the mailbox's test_flags)
  *   audio-reset         start a new audio measurement      (extension)
@@ -327,6 +328,7 @@ static double last_lps;         /* (SP8) logic ticks/s of the last fps window (e
 /* (SP8) "opt ID VALUE": opt_set(ID, VALUE) in the game ROM (hcmd.c) */
 #define HC_OPT 17
 #define HC_BREACH_VIEW 18
+#define HC_WELCOME_HOME 19
 static const char *golden_path;            /* --golden FILE (room-parity) */
 
 /* "N HASH" line N of the room_ref golden; 0 if missing */
@@ -1352,6 +1354,9 @@ static int run_script(const char *path)
         } else if (!strcmp(argv[0], "seed") && argc >= 2) {
             uint32_t r;
             if (!hcmd(HC_SEED, (uint32_t)strtoul(argv[1], NULL, 0), &r)) failed = 1;
+        } else if (!strcmp(argv[0], "story-welcome-home")) {
+            uint32_t r;
+            if (!hcmd(HC_WELCOME_HOME, 0, &r) || r != 1) failed = 1;
         } else if (!strcmp(argv[0], "expect-flag") && argc >= 2) {
             uint32_t r, f = (uint32_t)strtoul(argv[1], NULL, 0);
             uint32_t want = argc >= 3 ? (uint32_t)strtoul(argv[2], NULL, 0) : 1;

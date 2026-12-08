@@ -115,7 +115,9 @@ TEST(job_venues_keep_unknown_budget_and_cached_answers)
     CHECK_EQ(sim_s.job_budget, 1);
     /* A warm entry uses no new budget, even if that person is edited. */
     {
-        int cached = sim_s.job[SIM_IX(first)];
+        int ix = SIM_IX(first), cached;
+        CHECK(ix >= 0 && ix < DOOMO_LIVE_RESIDENTS);
+        cached = sim_s.job[ix];
         TOWN_RES(first)->flags |= RF_CUSTOM;
         CHECK_EQ(visit_job(first), cached);
         CHECK_EQ(sim_s.job_budget, 2);
@@ -124,7 +126,7 @@ TEST(job_venues_keep_unknown_budget_and_cached_answers)
 
 TEST(job_venues_preserve_renamed_custom_and_nonpremade_paths)
 {
-    int id, chosen = -1;
+    int id, chosen = -1, ix;
     workday();
     for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
         const DoomoResident *r = TOWN_RES(id);
@@ -134,12 +136,14 @@ TEST(job_venues_preserve_renamed_custom_and_nonpremade_paths)
         }
     }
     CHECK(chosen >= 0);
+    ix = SIM_IX(chosen);
+    CHECK(ix >= 0 && ix < DOOMO_LIVE_RESIDENTS);
     /* Renaming changes sim_traits, but the legacy job title still belongs to
      * this roster id. This path must keep the original scanner's answer. */
     strcpy(TOWN_RES(chosen)->name, "Edited");
     CHECK_EQ(visit_job(chosen), reference_job(roster_job(chosen)) + 1);
     CHECK_EQ(sim_s.job_budget, 1);
-    sim_s.job[SIM_IX(chosen)] = 0;
+    sim_s.job[ix] = 0;
     TOWN_RES(chosen)->flags |= RF_CUSTOM;
     CHECK_EQ(visit_job(chosen), 0xFF);
     CHECK_EQ(sim_s.job_budget, 1);

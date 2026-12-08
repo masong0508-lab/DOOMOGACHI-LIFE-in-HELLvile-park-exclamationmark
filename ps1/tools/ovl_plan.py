@@ -364,7 +364,12 @@ SHARED_TAG = "+"                # what grp() says for a candidate section of a s
 HOLD = ("island",)
 #   object base -> function names
 HELD_CALLBACKS = {
-    "fp_island_gfx": ("draw_glints_body", "draw_land_body", "draw_patches_body", "draw_roads_body",
+    # The land recorder and its private river/span helpers now load with the
+    # island. draw_land passes it only to synchronous lr_run (LOCAL_CALLBACKS
+    # above); no callback pointer survives the call. This recovers resident
+    # headroom for shared homes while retaining the other held callbacks,
+    # table strings and shared helpers, and changes no drawing instructions.
+    "fp_island_gfx": ("draw_glints_body", "draw_patches_body", "draw_roads_body",
                       "draw_walkers_body", "draw_weather_body", "lr_tap"),
 }
 # --- end RAM headroom ---

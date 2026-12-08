@@ -2,6 +2,8 @@
 # citizen gets Wing Lashes (lashes value 2, the look pool's run), is named and moved in, the town is saved and loaded
 # through the platform's save files (the PS1: the memory card, its pool is the 384 B one), and the citizen opened
 # again in the creator still wears them (shot 03 shows the same lashes as shot 01).
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

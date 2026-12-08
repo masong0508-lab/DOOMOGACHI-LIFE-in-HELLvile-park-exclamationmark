@@ -2,6 +2,8 @@
 # (24 new choices) and the Supernatural tab's Marking row (9 new choices). A new Hellvile citizen: each row
 # opens its grid with A (the cursor starts on the worn choice), a new choice is found by letters (START)
 # and worn with A, and the citizen in the preview shows it (shot after each).
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

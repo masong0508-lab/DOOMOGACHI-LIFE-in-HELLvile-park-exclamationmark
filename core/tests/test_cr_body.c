@@ -413,6 +413,7 @@ TEST(crbody_a_resets_a_slider_to_its_default_and_undo_brings_it_back)
     int row, guard = 0, k;
     test_reset();
     scene_set(&base_scene, 0);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_push(&SCENE_CREATOR, -1);
     frames(3, 0);
     CHECK(scene_top() == &SCENE_CREATOR);
@@ -439,6 +440,7 @@ TEST(crbody_the_body_row_cycles_all_sixteen)
     int i, row = -1, guard = 0, k, seen[16];
     test_reset();
     scene_set(&base_scene, 0);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_push(&SCENE_CREATOR, -1);
     frames(3, 0);
     for (i = 0; i < cr_tabs[CR_TAB_BODY].nrows; i++)

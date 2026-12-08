@@ -23,6 +23,7 @@
  * palette_init(), so empty placeholders keep it linking. */
 const uint8_t doomo_art_colormap[DOOMO_LIGHT_LEVELS][256];
 const uint8_t doomo_art_tintmap[TINT_COUNT][256];
+const uint8_t doomo_art_tintblend[TINT_COUNT][DOOMO_TINT_BLEND_LEVELS][256];
 const uint8_t doomo_art_darker[256];
 const uint8_t doomo_art_lighter[256];
 
@@ -242,6 +243,13 @@ static void validate(void)
         }
         for (k = 0; k < TINT_COUNT; k++)
             if ((art_tintmap[k][i] == 0) != (i == 0)) fail("tintmap touches index 0", "palette");
+        for (k = 0; k < TINT_COUNT; k++)
+            for (lv = 0; lv < DOOMO_TINT_BLEND_LEVELS; lv++) {
+                uint8_t mixed = art_tintblend[k][lv][i];
+                if ((mixed == 0) != (i == 0)) fail("tint blend touches index 0", "palette");
+                if ((!lv || k == TINT_NONE) && mixed != i) fail("tint blend identity differs", "palette");
+                if (lv == 16 && mixed != art_tintmap[k][i]) fail("tint blend endpoint differs", "palette");
+            }
         if (art_tintmap[TINT_NONE][i] != i) fail("TINT_NONE not identity", "palette");
     }
     /* sprites: centred (even width), non-empty, tight; resting frames sit
@@ -350,6 +358,15 @@ static void write_c(const char *path)
     for (k = 0; k < DOOMO_LIGHT_LEVELS; k++) { fprintf(f, "{\n"); put_bytes(f, art_colormap[k], 256); fprintf(f, "},\n"); }
     fprintf(f, "};\n\nconst uint8_t doomo_art_tintmap[TINT_COUNT][256] = {\n");
     for (k = 0; k < TINT_COUNT; k++) { fprintf(f, "{\n"); put_bytes(f, art_tintmap[k], 256); fprintf(f, "},\n"); }
+    fprintf(f, "};\n\nconst uint8_t doomo_art_tintblend[TINT_COUNT][DOOMO_TINT_BLEND_LEVELS][256] = {\n");
+    for (k = 0; k < TINT_COUNT; k++) {
+        int level;
+        fprintf(f, "{\n");
+        for (level = 0; level < DOOMO_TINT_BLEND_LEVELS; level++) {
+            fprintf(f, "{\n"); put_bytes(f, art_tintblend[k][level], 256); fprintf(f, "},\n");
+        }
+        fprintf(f, "},\n");
+    }
     fprintf(f, "};\n\nconst uint8_t doomo_art_darker[256] = {\n");
     put_bytes(f, art_darker_tab, 256);
     fprintf(f, "};\n\nconst uint8_t doomo_art_lighter[256] = {\n");

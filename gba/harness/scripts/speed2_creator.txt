@@ -10,6 +10,8 @@ sync on 61
 seed 1
 scene TITLE
 wait 2
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 push CREATOR -1
 wait 200
 fps start

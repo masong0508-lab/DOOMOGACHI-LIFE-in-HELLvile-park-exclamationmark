@@ -31,6 +31,8 @@ press RIGHT
 vhash-seq 30 options 2
 # creator (X3): a new citizen, the lists with locked options
 seed 1
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 vhash-seq 30 creator 0
 press RIGHT

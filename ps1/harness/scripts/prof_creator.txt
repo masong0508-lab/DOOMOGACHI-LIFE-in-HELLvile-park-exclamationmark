@@ -5,6 +5,8 @@
 # a nickname, tests the voice, randomises, undoes / redoes, turns the
 # preview on the turntable, then moves the citizen in. Then the new citizen
 # is edited again (makeover) and a cancelled edit leaves the town alone.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 20

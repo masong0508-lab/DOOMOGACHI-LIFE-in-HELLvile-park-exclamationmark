@@ -1,5 +1,7 @@
 # Free play: pick an empty house in the apartments and you get a menu for it;
 # "Make a family here" opens the creator for that house's first person.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene NEW_ISLAND
 wait 20
 press LEFT

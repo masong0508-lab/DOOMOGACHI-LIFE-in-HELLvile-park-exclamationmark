@@ -137,6 +137,7 @@ static void s_creator(void)
 {
     test_reset();
     town_new(TOWN_FREEPLAY, 4242, TOWN_POP_PREMADE);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_set(&SCENE_CREATOR, -1);
 }
 static uint32_t p_creator(int f)

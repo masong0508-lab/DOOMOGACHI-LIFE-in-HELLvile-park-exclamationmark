@@ -339,6 +339,9 @@ def compile_script(lines, lockstep=True):
         elif op == "seed":
             v = int(arg, 0) & 0xffffffff if arg else 0
             cmds.append(hcmd(op, v - (1 << 32) if v >= (1 << 31) else v, arg))
+        elif op == "story-welcome-home":
+            # The PS1 mailbox has a fixed 16-byte command field.
+            cmds.append(hcmd("welcome-home", 0, ""))
         elif op == "expect-flag":
             cmds.append(hcmd(op, num(1, -1), parts[2] if len(parts) > 2 else "1"))
         elif op == "expect-text":

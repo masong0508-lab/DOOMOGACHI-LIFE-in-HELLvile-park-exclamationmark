@@ -4,10 +4,13 @@
  * independent scalar oracle. Source and map alignments vary independently.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra -Werror test_ow_tile_lighting.c -lmgba -o test_ow_tile_lighting
- * test_ow_tile_lighting BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
+ * test_ow_tile_lighting BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-uniform-faster]
  * Same-ROM comparisons are supported; --require-faster is only for a
- * deliberately different baseline. Synthetic source/map cycle totals
- * isolate the builder and must not be reported as gameplay FPS.
+ * deliberately different baseline. --require-uniform-faster separately
+ * gates each gameplay coverage pair (0/0, 0/16, 16/0, 16/16), retaining all
+ * partial-coverage comparisons and the original all-threshold speed gate.
+ * Synthetic source/map cycle totals isolate the builder and must not be
+ * reported as gameplay FPS.
  */
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -30,11 +33,11 @@ typedef struct Game {
     struct mCore *core;
     color_t *video;
     uint32_t invalidate, overlay, source;
-    uint32_t owf, cache, maps, lit, builder, ovlcur, texture;
+    uint32_t owf, cache, maps, lit, builder, ovlcur, texture, blends;
     uint64_t last_cycles;
 } Game;
 
-static unsigned failures, cases, helper_cases, missing_tex, missing_avg;
+static unsigned failures, cases, helper_cases, uniform_cases, missing_tex, missing_avg;
 
 static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
                       const char *format, va_list args)
@@ -70,6 +73,7 @@ static Game load_game(const char *rom, const char *nm)
     g.owf = symbol(nm, "owf");
     g.cache = symbol(nm, "lc");
     g.maps = symbol(nm, "doomo_colormap");
+    g.blends = symbol(nm, "doomo_art_tintblend");
     g.lit = symbol(nm, "ow_lit");
     g.builder = symbol(nm, "ow_build_tile");
     g.ovlcur = symbol(nm, "ovl_cur");
@@ -251,6 +255,37 @@ static void helper_guard(Game *g,const char *nm)
         }
     }
 }
+
+/* Gameplay selects 0/16 spatial coverage with these generated maps. Every
+ * colour in the synthetic tile must receive the same strength-dependent
+ * mapping, independent of its position within a 4x4 screen phase. */
+static void uniform_tiles(Game *g,const char *nm)
+{
+    struct mCore *c=g->core;
+    if(!g->blends)return;
+    for(unsigned night=0;night<=16;++night)for(unsigned tint=0;tint<6;++tint)
+        for(unsigned strength=0;strength<=16;++strength){
+            unsigned level=(night+strength)&15u;
+            uint32_t nmix=g->blends+(5u*17u+night)*256u;
+            uint32_t tmix=g->blends+(tint*17u+strength)*256u,out;
+            setup(g,nm,night?16u:0u,strength?16u:0u,0);
+            c->busWrite32(c,g->owf+36u,nmix);
+            c->busWrite32(c,g->owf+40u,tmix);
+            if(!call(g,g->lit,1,1,level,0,0))return;
+            out=(uint32_t)((struct ARMCore*)c->cpu)->gprs[0];
+            if(out<0x02000000u||out+256u>0x02040000u){++failures;return;}
+            for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x){
+                unsigned want=cmap(y*16u+x,level);
+                if(night)want=c->busRead8(c,nmix+want);
+                if(strength)want=c->busRead8(c,tmix+want);
+                if(c->busRead8(c,out+y*16u+x)!=want){
+                    fprintf(stderr,"uniform tile night%u tint%u strength%u at%u,%u\n",night,tint,strength,x,y);
+                    ++failures;return;
+                }
+            }
+            ++uniform_cases;
+        }
+}
 static void fallback_checks(Game *g,const char *nm)
 {
     /* Load other actual overlay groups. For NONE leave 3D bytes loaded
@@ -282,13 +317,20 @@ static void fallback_checks(Game *g,const char *nm)
 int main(int argc,char **argv)
 {
     struct mLogger logger={.log=quiet_log};mLogSetDefaultLogger(&logger);
-    if(argc!=5 && (argc!=6 || strcmp(argv[5],"--require-faster"))){fprintf(stderr,"usage: %s BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n",argv[0]);return 2;}
+    if(argc!=5 && (argc!=6 || (strcmp(argv[5],"--require-faster") && strcmp(argv[5],"--require-uniform-faster")))){
+        fprintf(stderr,"usage: %s BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-uniform-faster]\n",argv[0]);return 2;
+    }
     Game a=load_game(argv[1],argv[2]),b=load_game(argv[3],argv[4]);
     fixture(&a);fixture(&b);
     uint64_t ac=0,bc=0;
+    uint64_t au[4]={0},bu[4]={0};
     for(unsigned mode=0;mode<2;++mode)for(unsigned n=0;n<=16;++n)for(unsigned t=0;t<=16;++t)for(unsigned l=0;l<16;++l){
-        ac+=run(&a,argv[2],n,t,l,mode,0);
-        bc+=run(&b,argv[4],n,t,l,mode,0);
+        uint64_t av=run(&a,argv[2],n,t,l,mode,0),bv=run(&b,argv[4],n,t,l,mode,0);
+        ac+=av;bc+=bv;
+        if((n==0||n==16)&&(t==0||t==16)){
+            unsigned pair=(n?2u:0u)|(t?1u:0u);
+            au[pair]+=av;bu[pair]+=bv;
+        }
     }
     uint64_t af=0,bf=0;
     for(unsigned n=0;n<=16;n+=4)for(unsigned t=0;t<=16;t+=4)for(unsigned h=1;h<=16;++h){
@@ -296,9 +338,19 @@ int main(int argc,char **argv)
         bf+=run(&b,argv[4],n,t,5,1,h);
     }
     helper_guard(&b,argv[4]);
+    uniform_tiles(&b,argv[4]);
     fallback_checks(&a,argv[2]);fallback_checks(&b,argv[4]);
     printf("tile lighting: %u tile comparisons, %u direct helper/guard cases, failures %u\n",cases,helper_cases,failures);
+    printf("uniform gameplay lighting: %u actual ARM tile cases\n",uniform_cases);
     printf("top cycles: %llu -> %llu (%.3f%% saved)\n",(unsigned long long)ac,(unsigned long long)bc,100.0*((double)ac-(double)bc)/(double)ac);
+    for(unsigned pair=0;pair<4;++pair){
+        printf("uniform coverage %u/%u cycles: %llu -> %llu (%.3f%% saved)\n",
+               pair&2u?16u:0u,pair&1u?16u:0u,(unsigned long long)au[pair],(unsigned long long)bu[pair],
+               100.0*((double)au[pair]-(double)bu[pair])/(double)au[pair]);
+        if(argc>5&&!strcmp(argv[5],"--require-uniform-faster")&&bu[pair]>=au[pair]){
+            fprintf(stderr,"uniform coverage %u/%u did not get faster\n",pair&2u?16u:0u,pair&1u?16u:0u);++failures;
+        }
+    }
     printf("front fallback cycles: %llu -> %llu\n",(unsigned long long)af,(unsigned long long)bf);
     if(argc>5&&!strcmp(argv[5],"--require-faster")&&bc>=ac){fprintf(stderr,"tile lighting did not get faster\n");++failures;}
     a.core->deinit(a.core);b.core->deinit(b.core);free(a.video);free(b.video);

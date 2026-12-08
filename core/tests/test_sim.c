@@ -8,6 +8,7 @@
  */
 #include <time.h>
 #include "test.h"
+#include "doomo/family.h"
 #include "../src/sim_int.h"  /* world-AI read-only social venue predictor */
 
 static void fast_clock(void)
@@ -599,7 +600,8 @@ static uint32_t fnv_str(uint32_t h, const char *s)
 
 /* The headline stream of a seeded 3-day run, as the ticker prints it
  * (oldest first), hashed. */
-static uint32_t news_stream(uint32_t h, uint32_t seed, int pop, int days, uint32_t *bytes)
+static uint32_t news_stream(uint32_t h, uint32_t seed, int pop, int days, int will,
+                            uint32_t *bytes, uint32_t *home_news)
 {
     char hdr[48];
     uint32_t last, end, now;
@@ -607,6 +609,7 @@ static uint32_t news_stream(uint32_t h, uint32_t seed, int pop, int days, uint32
     town_new(TOWN_FREEPLAY, 2024 + seed, pop);
     fast_clock();
     sim_init();
+    family_freewill_set(will);
     sim_seed(seed);
     snprintf(hdr, sizeof hdr, "== seed %u pop %d", (unsigned)seed, pop);
     h = fnv_str(h, hdr);
@@ -621,8 +624,10 @@ static uint32_t news_stream(uint32_t h, uint32_t seed, int pop, int days, uint32
         sim_tick();
         now = sim_stats()->news;
         for (k = (int)(now - last), i = k - 1; i >= 0; i--) {
-            h = fnv_str(h, sim_news(i));
-            *bytes += (uint32_t)strlen(sim_news(i)) + 1;
+            const char *line = sim_news(i);
+            h = fnv_str(h, line);
+            *bytes += (uint32_t)strlen(line) + 1;
+            if (strstr(line, " made a home together!")) (*home_news)++;
         }
         last = now;
     }
@@ -643,17 +648,37 @@ static uint32_t news_stream(uint32_t h, uint32_t seed, int pop, int days, uint32
  * alters some resident schedules and their subsequent seeded news. Both
  * untouched main CI and the new Talk branch produced 16,761 bytes and
  * hash 2e97204b. The independent per-event and social-goal tests retain
- * their invariants. */
+ * their invariants. Since shared homes, the empty-household fixture sets
+ * Family free will Off: the exact old stream remains the control for this
+ * record-format contract. Normal behavior is exercised separately below. */
 TEST(sim_news_records_print_the_old_headlines)
 {
-    uint32_t h = 2166136261u, bytes = 0;
-    h = news_stream(h, 55, TOWN_POP_PREMADE, 3, &bytes);
-    h = news_stream(h, 7, TOWN_POP_PREMADE, 3, &bytes);
-    h = news_stream(h, 9, TOWN_POP_RANDOM, 3, &bytes);
+    uint32_t h = 2166136261u, bytes = 0, home_news = 0;
+    h = news_stream(h, 55, TOWN_POP_PREMADE, 3, FAMILY_WILL_OFF, &bytes, &home_news);
+    h = news_stream(h, 7, TOWN_POP_PREMADE, 3, FAMILY_WILL_OFF, &bytes, &home_news);
+    h = news_stream(h, 9, TOWN_POP_RANDOM, 3, FAMILY_WILL_OFF, &bytes, &home_news);
     printf("    news stream: %u bytes, hash %08x\n", (unsigned)bytes, (unsigned)h);
+    CHECK_EQ_U(home_news, 0);
     if (DOOMO_RES_SLOTS) return;        /* LIVE=500: another town, other headlines */
     CHECK_EQ_U(bytes, 16761u);
     CHECK_EQ_U(h, 0x2e97204bu);
+}
+
+TEST(sim_news_shared_homes_have_seeded_announcements)
+{
+    uint32_t h = 2166136261u, bytes = 0, home_news = 0;
+    h = news_stream(h, 55, TOWN_POP_PREMADE, 3, FAMILY_WILL_NORMAL, &bytes, &home_news);
+    h = news_stream(h, 7, TOWN_POP_PREMADE, 3, FAMILY_WILL_NORMAL, &bytes, &home_news);
+    h = news_stream(h, 9, TOWN_POP_RANDOM, 3, FAMILY_WILL_NORMAL, &bytes, &home_news);
+    CHECK(home_news > 0);
+    if (DOOMO_RES_SLOTS) return;
+    /* Normal adds announcements for 12 + 8 + 3 homes, and their daily life
+     * changes subsequent news. The Off run above proves the old stream is
+     * intact; saved advice and duplicate announcements have causal tests in
+     * test_shared_home.c. */
+    CHECK_EQ_U(home_news, 23);
+    CHECK_EQ_U(bytes, 17556u);
+    CHECK_EQ_U(h, 0xbf51dcafu);
 }
 
 TEST(sim_news_records_and_free_lines)

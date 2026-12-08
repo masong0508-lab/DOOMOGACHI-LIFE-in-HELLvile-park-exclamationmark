@@ -2,6 +2,8 @@
 # Facial hair row). A new Hellvile citizen: the Hair tab (two tabs right of Species & Body), the Hair
 # row opens the grid, every page of it is shot (the cursor moves by rows: 18 cells a page on 240x160,
 # 35 on 320x240), a new style is found by letters and worn, then the Facial hair row's grid is paged.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

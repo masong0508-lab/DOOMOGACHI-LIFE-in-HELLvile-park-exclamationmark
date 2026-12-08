@@ -18,6 +18,7 @@
  * were observed on untouched main and on the Talk feature branch; the
  * dedicated social-venue tests still check the causal behavior. */
 #include "test.h"
+#include "doomo/family.h"
 #include "../src/sim_int.h"
 
 static uint32_t fnv(const void *p, size_t n, uint32_t h)
@@ -40,7 +41,7 @@ static uint32_t town_bytes(void)
            (uint32_t)sim_possessed_count() * 1031u;
 }
 
-static uint32_t run(int mode, uint32_t seed, int days, int possession, int skip)
+static uint32_t run(int mode, uint32_t seed, int days, int possession, int skip, int will)
 {
     uint32_t end;
     town_new(mode, seed, TOWN_POP_PREMADE);
@@ -49,6 +50,7 @@ static uint32_t run(int mode, uint32_t seed, int days, int possession, int skip)
     opt_set(OPT_SIM_SPEED, 3);
     opt_set(OPT_POSSESSION_RATE, possession);
     sim_init();
+    family_freewill_set(will);
     sim_seed(seed * 7u + 1u);
     end = doomo_town.day + (uint32_t)days;
     while (doomo_town.day < end) sim_tick();
@@ -58,14 +60,50 @@ static uint32_t run(int mode, uint32_t seed, int days, int possession, int skip)
 
 TEST(sim_x4_same_town_as_before)
 {
-    uint32_t a = run(TOWN_FREEPLAY, 2024, 6, 1, 0);
-    uint32_t b = run(TOWN_STORY, 77, 5, 3, 0);
+    /* No player household exists in these fixtures. Off therefore isolates
+     * the old simulation from the new autonomous shared homes: all three
+     * original hashes, including possession, remain byte-identical. */
+    uint32_t a = run(TOWN_FREEPLAY, 2024, 6, 1, 0, FAMILY_WILL_OFF);
+    uint32_t b = run(TOWN_STORY, 77, 5, 3, 0, FAMILY_WILL_OFF);
     int possessed = sim_possessed_count();
-    uint32_t c = run(TOWN_FREEPLAY, 9, 2, 2, 600);
+    uint32_t c = run(TOWN_FREEPLAY, 9, 2, 2, 600, FAMILY_WILL_OFF);
     opt_set(OPT_POSSESSION_RATE, 1);
     CHECK_MSG(possessed > 0, "the story run possessed nobody: it does not exercise the cap");
     if (DOOMO_RES_SLOTS) return;        /* LIVE=500: the goldens are of the 1000-resident town */
     CHECK_MSG(a == 0x68908d53u && b == 0xcb96d7c6u && c == 0x5a902f3bu,
+              "freeplay 0x%08x, story possession 0x%08x, fast-forward 0x%08x", (unsigned)a, (unsigned)b,
+              (unsigned)c);
+}
+
+static int shared_homes(void)
+{
+    int i, n = 0;
+    for (i = 0; i < doomo_town.edge_count; i++)
+        if (doomo_town.edges[i].kind & REL_SHARED_HOME) n++;
+    return n;
+}
+
+TEST(sim_x4_shared_homes_keep_a_seeded_town)
+{
+    uint32_t a = run(TOWN_FREEPLAY, 2024, 6, 1, 0, FAMILY_WILL_NORMAL);
+    int ah = shared_homes();
+    uint32_t b = run(TOWN_STORY, 77, 5, 3, 0, FAMILY_WILL_NORMAL);
+    int bh = shared_homes(), possessed = sim_possessed_count();
+    uint32_t c = run(TOWN_FREEPLAY, 9, 2, 2, 600, FAMILY_WILL_NORMAL);
+    int ch = shared_homes();
+    opt_set(OPT_POSSESSION_RATE, 1);
+    CHECK(ah > 0 && bh > 0 && ch > 0);
+    CHECK(possessed > 0);
+    if (DOOMO_RES_SLOTS) return;
+    /* 2026-12-08: real venue encounters create homes in all three routes.
+     * Their durable edges and at-home SOCIAL care deliberately change later
+     * schedules/romance. The Off control above retains the pre-feature town;
+     * test_shared_home.c checks formation, saved advice, care and proposals. */
+    CHECK_EQ(ah, 19);
+    CHECK_EQ(bh, 10);
+    CHECK_EQ(ch, 7);
+    CHECK_EQ(possessed, 44);
+    CHECK_MSG(a == 0x8f89b20eu && b == 0x7ffd9cd5u && c == 0x1228db2du,
               "freeplay 0x%08x, story possession 0x%08x, fast-forward 0x%08x", (unsigned)a, (unsigned)b,
               (unsigned)c);
 }

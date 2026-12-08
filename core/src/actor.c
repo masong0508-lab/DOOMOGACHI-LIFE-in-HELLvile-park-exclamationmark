@@ -105,12 +105,15 @@ int actor_slot_limit(void) { return actor_end; }
 /* ---- tables --------------------------------------------------------------- */
 const DemonInfo combat_demon_info[THING_LORD_VAPULA - THING_IMPLING + 1] = {
     /* name, blurb, spr, hp, r, h, scale, speed, ai, pain, mdmg, mrange, pk, sdmg, sspd, scool, burst, mass, score, sight */
+    /* The three compact town sprites retain their established combat world
+     * size here. Their smaller source canvas must not leave a hit region
+     * above/beside the visible fighter or change doorway collision rules. */
     { "Impling", "A plush little devil who throws hot fireballs and hugs with claws.",
-      SPR_IMPLING, 60, 16, 50, 310, 24, AI_SKIRMISH, 200, 9, 56, PK_FIREBALL, 10, 14, 45, 1, 50, 10, 20 },
+      SPR_IMPLING, 60, 16, 50, 388, 24, AI_SKIRMISH, 200, 9, 56, PK_FIREBALL, 10, 14, 45, 1, 50, 10, 20 },
     { "Vape Wraith", "A ghost made of Brimstone Blast flavour. Floats, spits vape bolts.",
-      SPR_VAPE_WRAITH, 110, 18, 56, 330, 32, AI_FLYER, 140, 12, 56, PK_VAPE_BOLT, 10, 16, 50, 3, 40, 25, 22 },
+      SPR_VAPE_WRAITH, 110, 18, 56, 402, 32, AI_FLYER, 140, 12, 56, PK_VAPE_BOLT, 10, 16, 50, 3, 40, 25, 22 },
     { "Puff Demon", "A floating cyclops puffball. Slow, sturdy, bites hard.",
-      SPR_PUFF_DEMON, 200, 26, 50, 340, 19, AI_FLYER, 128, 15, 64, PK_VAPE_BOLT, 16, 13, 55, 1, 120, 40, 22 },
+      SPR_PUFF_DEMON, 200, 26, 50, 420, 19, AI_FLYER, 128, 15, 64, PK_VAPE_BOLT, 16, 13, 55, 1, 120, 40, 22 },
     { "Hellhound Pup", "Too fast, too floofy. Sprints and lunges.",
       SPR_HELLHOUND_PUP, 100, 18, 44, 300, 44, AI_CHARGER, 180, 12, 56, PK_NONE, 0, 0, 40, 1, 90, 20, 20 },
     { "Bone Jester", "Juggles homing orbs and dodges like it rehearsed.",

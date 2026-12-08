@@ -12,6 +12,7 @@
  */
 #include "fp_int.h"
 #include "doomo/playas.h"
+#include "doomo/family.h"
 
 enum { C_EMPTY, C_CLASSIC, C_RANDOM, C_COUNT };
 
@@ -50,10 +51,26 @@ static void ni_enter(int arg)
     fp_fx_clear();
 }
 
+/* Explain the milestone before an empty start replaces the current town.
+ * The same check protects the delayed island-name callback in build(). */
+static int empty_available(void)
+{
+    if (N.sel != C_EMPTY || family_creation_unlocked()) return 1;
+    audio_sfx(SFX_ERROR);
+    ui_say(-1, family_creation_hint());
+    ui_say(-1, "Choose Classic or Random to start with neighbours. You can visit them, make friends and care for their homes.");
+    return 0;
+}
+
 static void build(void)
 {
     int pop = N.sel == C_EMPTY ? TOWN_POP_EMPTY : N.sel == C_CLASSIC ? TOWN_POP_PREMADE : TOWN_POP_RANDOM;
-    uint32_t seed = N.sel == C_RANDOM ? N.seed : plat_entropy();
+    uint32_t seed;
+    if (!empty_available()) return;
+    /* Record a completed welcome from an older story before town_new
+     * clears its chapter; town_new already preserves earned unlocks. */
+    family_tier_sync(0);
+    seed = N.sel == C_RANDOM ? N.seed : plat_entropy();
     fp_new_island(pop, seed);
     fp_set_island_name(N.namebuf);
     fp_achieve(N.sel == C_EMPTY ? UL_FP_EMPTY_START : N.sel == C_CLASSIC ? UL_FP_PREMADE_START : UL_FP_RANDOM_START);
@@ -113,6 +130,7 @@ static void ni_update(void)
         ui_toast(N.villager ? "You will be a villager: pick who next." : "You will be the caretaker.");
     }
     if (btn_pressed(BTN_START)) {
+        if (!empty_available()) return;
         audio_sfx(SFX_SELECT);
         N.namebuf[0] = 0;
         ui_text_entry("Name your island", N.namebuf, FP_ISLAND_NAME_LEN, cb_name);
@@ -194,6 +212,7 @@ static void ni_draw(void)
     int sw = fp_sw(), sh = fp_sh(), big = fp_big(), i, t = N.t;
     int cw = big ? 96 : 72, ch = big ? 108 : 78, gap = big ? 8 : 4;
     int x0 = (sw - (cw * 3 + gap * 2)) / 2, y0 = big ? 34 : 24;
+    int locked = !family_creation_unlocked();
     ui_backdrop(WIN_MINT, (uint32_t)fp_t());
     ui_title(sw / 2, 4, "A brand-new island!", WIN_CUTE);
     for (i = 0; i < C_COUNT; i++) {
@@ -210,7 +229,8 @@ static void ni_draw(void)
         if (i == C_RANDOM) die(x + cw / 2, y + ch / 2 - 6, big ? 14 : 10, N.seed, N.roll_t > 0);
         else mini_island(x + cw / 2, y + ch / 2 - 6, cw - 16, big ? 52 : 38, i, t);
         ui_text_center(x + cw / 2, y + ch - (big ? 26 : 22), card_names[i], sel ? cs->accent : cs->text);
-        if (i == C_EMPTY) ui_text_center(x + cw / 2, y + ch - 12, "0 citizens", cs->text_dim);
+        if (i == C_EMPTY) ui_text_center(x + cw / 2, y + ch - 12,
+                                       locked ? "Locked" : "0 citizens", locked ? PAL_UI_RED : cs->text_dim);
         else if (i == C_CLASSIC) ui_text_center(x + cw / 2, y + ch - 12, DOOMO_RES_SLOTS ? "500 premade" : "1000 premade", cs->text_dim);
         else {
             char sb[20];
@@ -222,15 +242,22 @@ static void ni_draw(void)
     }
     {
         int by = y0 + ch + (big ? 14 : 8), bh = sh - by - 16;
+        const char *desc = N.sel == C_EMPTY && locked ?
+            "Finish Chapter 1: Welcome Home first. Choose Classic or Random to meet your neighbours." : card_desc[N.sel];
         ui_window(6, by, sw - 12, bh, WIN_CREAM);
         if (big) {
             ui_text(14, by + 5, card_titles[N.sel], st->accent);
-            ui_text_wrap(14, by + 5 + FONT_LINE + 1, sw - 28, card_desc[N.sel], ui_style(WIN_CREAM)->text, 1);
+            ui_text_wrap(14, by + 5 + FONT_LINE + 1, sw - 28, desc, ui_style(WIN_CREAM)->text, 1);
         } else {
-            ui_text_wrap(12, by + 4, sw - 24, card_desc[N.sel], ui_style(WIN_CREAM)->text, 1);
+            ui_text_wrap(12, by + 4, sw - 24, desc, ui_style(WIN_CREAM)->text, 1);
         }
     }
-    if (big && N.sel == C_CLASSIC)
+    if (N.sel == C_EMPTY && locked) {
+        static const UiPrompt prompts[] = {
+            { BTN_LEFT | BTN_RIGHT, 0, "Pick" }, { BTN_A, 0, "Story unlock" }, { BTN_B, 0, "Back" }
+        };
+        ui_prompts(prompts, DOOMO_COUNTOF(prompts), WIN_CUTE);
+    } else if (big && N.sel == C_CLASSIC)
         ui_hint("\x88\x87 Pick  " STR_ICON_A " Go!  START Name  L/R Villager  " STR_ICON_B " Back", WIN_CUTE);
     else
     ui_hint(N.sel == C_RANDOM ? "\x88\x87 Pick  \x89 Reroll  SEL Seed  " STR_ICON_A " Go!"

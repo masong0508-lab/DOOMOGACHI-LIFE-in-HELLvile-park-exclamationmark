@@ -52,6 +52,7 @@
 #include "doomo/story_vm.h"
 #include "doomo/font.h"
 #include "doomo/life.h"
+#include "doomo/family.h"
 #include "doomo/playas.h"
 #include "doomo/talk.h"
 #include "doomo/plat_ext.h"                      /* (S2-11) plat_build_frame */
@@ -306,7 +307,8 @@ typedef struct HomeScn {
     uint8_t  sticker_sel, view_slot;
     /* the haunting / 3 AM / lights out / sleep */
     uint8_t  hn, hn_age, sleep_age;
-    /* open house and the rating */
+    /* Open house and rating. During HK_VISIT, ids[0] is the cohabitant,
+     * ids[1] their packed floor tile and ids_n is 0/1; no new scene RAM. */
     uint8_t  oh_n, oh_age, oh_ids_n;
     uint16_t oh_ids[3];
     /* Hold the Door */
@@ -323,6 +325,7 @@ typedef struct HomeScn {
 static HomeScn *H;
 static int8_t resume_arg_set;        /* .bss: re-enter after the scratch was taken */
 static int    resume_arg;
+static void place_housemate(void);
 
 static const char *const stat_names[HS_COUNT] = { "Comfort", "Spook", "Style", "Light", "Barricade" };
 static const char *const grade_names[HG_COUNT] = { "-", "COSY", "LIT", "HELD", "HOME", "ETERNAL" };
@@ -908,6 +911,7 @@ static void home_enter(int arg)
         H->part = PLAT_PART_HOME_VISIT;         /* the PS1 loads home_visit.c's code */
         plat_code_part(H->part);
         home_visit_gen_as(id, as, &H->ed.room, &H->visit);
+        id = H->visit.id;                 /* either door resolves to the shared home */
         H->room = H->visit.room;
         H->ed.room_id = H->room;
         clear_fx();
@@ -919,7 +923,12 @@ static void home_enter(int arg)
         H->py = FIX_ONE / 2;
         H->hx = INT2FIX(2) + FIX_ONE / 2;
         H->hy = INT2FIX(3) + FIX_ONE / 2;
-        H->host_out = (uint8_t)(H->visit.kind == HVK_SEALED || H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT);
+        /* A shared door can lead to the active resident's own room.
+         * They already stand at the player position, so there is no
+         * separate host to draw, greet or talk to. */
+        H->host_out = (uint8_t)(id == playas_avatar() || H->visit.kind == HVK_SEALED ||
+                               H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT);
+        if (!as) place_housemate();
         home_visit_log(id);
         audio_music(H->visit.music);
         if (!H->host_out) {
@@ -930,6 +939,11 @@ static void home_enter(int arg)
             H->react_line = H->visit.kind == HVK_POSSESSED ? "...come in. Stay." :
                             H->visit.kind == HVK_GHOST ? "Oh. You can see me?" :
                             r && RES_PERSONA(r, PERS_SPEECH) >= 8 ? "Oh. It's you. Come in." : "Welcome! Come in!";
+            if (H->oh_ids_n) {
+                doomo_snprintf(H->line, sizeof(H->line), "%s and %s live here. Welcome!",
+                               r->name, town_res(H->oh_ids[0])->name);
+                H->react_line = H->line;
+            }
         } else if (H->visit.kind == HVK_AWAY) {
             DoomoResident *r = town_res(id);
             doomo_snprintf(H->line, sizeof(H->line), "A note: \"Back soon! %s\"",
@@ -1018,6 +1032,9 @@ static void place_held(void)
     int rc;
     if (H->kind == HK_VISIT) {
         HomeFit fit;
+        /* Geometry can still fit when a shared room's object array is
+         * full. Refuse before consuming storage or recording the gift. */
+        if (H->ed.room.nobj >= HOME_OBJ_MAX) { nope(HPR_FULL); return; }
         rc = home_fit(&H->ed.room, H->room, H->held, H->cx, H->cy, H->held_rot, -1, &fit);
         if (rc != HPR_OK) { nope(rc); return; }
         if (home_visit_gift(H->visit.id, H->held, H->cx, H->cy, H->held_rot,
@@ -2081,6 +2098,22 @@ static void home_floor_occupancy(const HomeRoom *r, uint16_t occ[16])
     }
 }
 
+static void place_housemate(void)
+{
+    uint16_t occ[16];
+    int id = family_shared_partner(H->visit.id), x, y;
+    if (id < 0) return;
+    home_floor_occupancy(&H->ed.room, occ);
+    for (y = 1; y < room_d(); y++) for (x = 1; x < room_w(); x++) {
+        if ((occ[y] >> x) & 1) continue;
+        if (x == FIX2INT(H->hx) && y == FIX2INT(H->hy)) continue;
+        H->oh_ids[0] = (uint16_t)id;
+        H->oh_ids[1] = (uint16_t)(x | (y << 4));
+        H->oh_ids_n = 1;
+        return;
+    }
+}
+
 #define HOME_HOUSEMATES 3
 
 static DoomoRoomActor *add_actor(const DoomoImage *img, fix16 x, fix16 y, int z)
@@ -2143,6 +2176,19 @@ static void build_actors(DoomoRoomView *v)
             if (H->react == HVR_EW && age != 0xFF && age < 12) { a->sx = 282; a->sy = 230; }   /* 1.10 / 0.90 */
             else if (H->react == HVR_DEADPAN || H->visit.kind == HVK_POSSESSED) { /* bob = 0 */ }
             else if (breath) a->sy = 262;
+        }
+    }
+    if (H->kind == HK_VISIT && H->oh_ids_n) {
+        const DoomoResident *mate = town_res(H->oh_ids[0]);
+        int x = H->oh_ids[1] & 15, y = H->oh_ids[1] >> 4;
+        fix16 dx = H->px - INT2FIX(x), dy = H->py - INT2FIX(y);
+        int dir = (dx < 0 ? -dx : dx) > (dy < 0 ? -dy : dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+        if (mate && H->oh_ids[0] != playas_avatar() &&
+            mate->activity == ACT_HOME && !(mate->flags & RF_TRAVELER)) {
+            a = add_actor(bodyspr_image(H->oh_ids[0], dir, 0), INT2FIX(x) + FIX_ONE / 2,
+                          INT2FIX(y) + FIX_ONE / 2, 0);
+            if (a && mate->status == RES_GHOST) a->flags |= BB_TRANSLUCENT;
+            if (a && breath) a->sy = 262;
         }
     }
     /* F3: the household lives here. Up to HOME_HOUSEMATES members stand on free
@@ -2311,7 +2357,9 @@ static void draw_hud(void)
         int slot = H->visit.id % DOOMO_DISTRICT_SIZE;    /* the facade's numbering: floor-room */
         doomo_snprintf(buf, sizeof(buf), "%s, %s %d-%d", r ? r->name : "?", RES_DISTRICT(H->visit.id) ? "Pits" : "Towers",
                        slot / 10 + 1, slot % 10 + 1);
-        ui_text(3, 2 + pop, buf, st->text);
+        if (H->oh_ids_n)
+            doomo_snprintf(buf, sizeof(buf), "%s & %s", r ? r->name : "?", town_res(H->oh_ids[0])->name);
+        ui_text_clip(3, 2 + pop, buf, st->text, 3, sw - 56);
     } else {
         ui_text(3, 2 + pop, home_room_defs[H->room].name, st->text);
     }

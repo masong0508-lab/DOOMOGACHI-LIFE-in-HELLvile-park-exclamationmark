@@ -46,6 +46,7 @@
  *   town-fill SEED | town-crc | expect-town-crc   the GBA's save-test
  *                               commands (mailbox 4 and 5; DC4)
  *   scene NAME [ARG] | push NAME [ARG] | seed N | expect-flag F [V]
+ *   story-welcome-home           fixture: grant Chapter 1's creation milestone
  *   audio-reset | audio [LABEL] | expect-audio MIN [LABEL]
  *   expect-underruns MAX        DC5: the game's sound underruns plus late
  *                               AICA refills since audio-reset (mailbox
@@ -1677,6 +1678,9 @@ static int run_script(FILE *f)
         } else if (!strcmp(c, "expect-hero") && n >= 2) {
             if (!mb_cmd(DC_HC_HERO, 0, v[1], &r)) return 0;
             if (r != 2) fail("line %d: expected the hero to be %s", lineno, v[1]);
+        } else if (!strcmp(c, "story-welcome-home")) {
+            if (!mb_cmd(DC_HC_WELCOME_HOME, 0, NULL, &r)) return 0;
+            if (r != 1) fail("line %d: Welcome Home fixture failed", lineno);
         } else if (!strcmp(c, "ending-seen") || !strcmp(c, "story-done")) {
             if (!mb_cmd(c[0] == 'e' ? DC_HC_ENDING_SEEN : DC_HC_STORY_DONE, 0, NULL, &r)) return 0;
         } else if (!strcmp(c, "story-fp")) {

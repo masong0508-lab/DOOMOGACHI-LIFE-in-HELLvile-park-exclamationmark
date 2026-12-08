@@ -19,13 +19,15 @@ enum { REL_ACQUAINTANCE, REL_FRIEND, REL_BEST_FRIEND, REL_DATING,
        REL_MARRIED, REL_RIVAL, REL_NEMESIS, REL_FAMILY, REL_EX,
        REL_KIND_COUNT };
 #define REL_KIND_MASK   0x0F
+#define REL_SHARED_HOME 0x10   /* the two residents share one home */
+#define REL_HOME_WAIT   0x20   /* saved advice: wait before sharing */
 #define REL_CRUSH_AB    0x40   /* a has a crush on b (a < b) */
 #define REL_CRUSH_BA    0x80   /* b has a crush on a         */
 
 typedef struct DoomoEdge {
     uint16_t a, b;     /* resident ids, always a < b                 */
     int8_t   value;    /* -100 (hate) .. 100 (adore)                 */
-    uint8_t  kind;     /* REL_* | REL_CRUSH_* bits                   */
+    uint8_t  kind;     /* REL_* kind and home / crush flags         */
 } DoomoEdge;           /* 6 bytes */
 DOOMO_STATIC_ASSERT(sizeof(DoomoEdge) == 6, edge_is_three_halfwords);   /* town.c moves them by halfwords */
 

@@ -19,6 +19,7 @@
  * a memmove; when the graph is full town.c evicts the weakest bond).
  */
 #include "doomo/part_meta.h"
+#include "doomo/family.h"
 #include "sim_int.h"
 #ifdef DOOMO_HAS_TALK
 #include "doomo/talk.h"
@@ -106,6 +107,7 @@ int sim_romance_sweep(int id)
         n++;
     }
     if (n) rebuild_bits();
+    family_shared_normalize();     /* an age edit cannot leave an adult-only home pair */
     return n;
 }
 
@@ -530,6 +532,7 @@ void sim_venue_meet(int id, DoomoResident *r, int minutes)
                 sim_corrupt_natural(other, 3);
                 sim_stat_add(o, STAT_SANITY, -3);
             }
+            family_shared_encounter(id, other);
         }
     }
     sim_s.ring[act][sim_s.ring_pos[act]] = (uint16_t)id;
@@ -692,7 +695,13 @@ static int visit_edge(int index)
     if (!sim_alive_ok(ra) || !sim_alive_ok(rb)) return 0;
 
     same = ra->activity == rb->activity && sim_is_venue(ra->activity);
-    if (same) {
+    /* Housemates can enjoy a quiet evening together at home; this uses
+     * the existing once-per-hour edge visit, never an extra sim pass. */
+    if ((e->kind & REL_SHARED_HOME) && family_freewill_level() != FAMILY_WILL_OFF &&
+        ra->activity == ACT_HOME && rb->activity == ACT_HOME) {
+        sim_stat_add(ra, STAT_SOCIAL, 3);
+        sim_stat_add(rb, STAT_SOCIAL, 3);
+    } else if (same) {
         int c = sim_compat(a, b);
         int argue = 2 + (RES_PERSONA(ra, PERS_SPEECH) + RES_PERSONA(rb, PERS_SPEECH)) / 8 - c * 2;
         if (k == REL_RIVAL) argue += 15;
@@ -752,7 +761,7 @@ static int visit_edge(int index)
         if (k == REL_ACQUAINTANCE && sim_chance(35)) {
             if (e->value != 0) {
                 e->value = (int8_t)(e->value + (e->value > 0 ? -1 : 1));
-            } else if (!(e->kind & (REL_CRUSH_AB | REL_CRUSH_BA))) {
+            } else if (!(e->kind & (REL_SHARED_HOME | REL_CRUSH_AB | REL_CRUSH_BA))) {
                 /* forgotten: make room for new faces */
                 rel_remove_at(index);
                 sim_s.stats.forgotten++;

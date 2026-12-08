@@ -80,6 +80,11 @@ and a huge citizen creator. The full design is in
 
 ## Status: playable alpha
 
+The [current objectives and port gates](docs/PORT_OBJECTIVES.md) track the
+original game and Universe's Hoof across GBA, PlayStation, PlayStation 2 and
+Dreamcast. The [household guide](docs/HOUSEHOLD_PLAY.md) explains story-gated
+creation, chance-formed homes, visits, gifts and Hoof's Home Together plans.
+
 **December 6 continuity and port pass:** Hattie's festival performance now
 keeps her ghost route, including Haze taking down her new material. The Empty
 Parade has its own stage speech, empty road and matching credits, while the
@@ -105,14 +110,14 @@ runs on both consoles.
 | Fun Fair minigames, Concert Hall + choirs, Music Studio (lyrics + music editor, 25 singers), dreams, Library, fishing, cooking | **done** |
 | Teaser trailer (`trailer/`) | **done** |
 
-The GBA all-screen speed tour reached **246/277** scripted windows near
-30 drawn FPS on `49ca800f`. Its CI subset reached **79/94** at 29.5 FPS or
-higher. The latest local combat census draws Bone Cathedral at
-**15.9–16.3 FPS** and Bone Capital at **17.2–18.0 FPS** across both cameras,
-with about 30 simulation ticks per second. The interim combat target
-is 24 drawn FPS, with 30 as the longer-term target. See the
-[GBA performance status](docs/GBA.md#current-gba-performance-status) and the
-[Bone map visual checks](docs/BONE_READABILITY.md#current-gba-validation).
+The December 8 complete-scene GBA benchmark on `100d7cb7` records invaded-night
+turns at **29.3 drawn FPS**, invaded-night running at **30.0**, and night-park
+running at **29.0**. Bone Cathedral remains **21.6 FPS** in first person and
+**22.3 FPS** in third person. The target is steady **30 drawn FPS** throughout,
+with complete scenes and a **120x80 minimum 3D image**. These are dated results,
+not a claim that every scene meets the target. See the
+[measurements and limits](docs/benchmarks/gba-full-scene-2026-12-08.md) and
+[current objectives](docs/PORT_OBJECTIVES.md).
 
 In Talk, open **Options → Topic** to start with Band, Fishing or Gardening.
 The picker offers linked topics as the conversation develops. See the
@@ -129,11 +134,14 @@ comic-timing engine, dynamic chiptune music with record scratches).
   `doomogachi-ps1-enginetest.zip`) are a guided tour of the 3D engines. Press
   any button to take control and walk the showcase maps in first or third
   person.
-* **The game builds** (`doomogachi.gba`, `doomogachi-ps1.zip`) boot through
-  the splash to a developer scene launcher. The UI gallery, dialogs, text
-  entry and save/load work. Scenes that haven't been written yet show a
-  placeholder. Each module that lands makes the same ROM and disc more
-  complete.
+* **The original game builds** (`doomogachi.gba`, `doomogachi-ps1.zip`) boot
+  through the splash and first-run setup to the game title menu. Story,
+  Free Play, creation, activities and saved progress use the shared game
+  scenes. The engine-test images above are separate builds.
+* **Universe's Hoof** has its own cartridge and console discs, with separate
+  save identity. The playable opening includes household switching,
+  fieldwork, the relief order, music and Home Together. The extended campaign
+  remains in development. See its [play guide](sequel/slice/README.md).
 
 ## Screenshots (real builds)
 

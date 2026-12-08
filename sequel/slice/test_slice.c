@@ -1,4 +1,5 @@
 #include "slice.h"
+#include "home_day.h"
 #include "test_slice_legacy.h"
 #include <limits.h>
 #include <stdio.h>
@@ -18,6 +19,9 @@ static void opening(void)
     CHECK(s.x == 224 && s.y == 864 && hoof_slice_near(&s) == HOOF_PLACE_HOME);
     CHECK(hoof_slice_act(&s, HOOF_ACT_KIT, 1));
     CHECK(s.flags == 1 && s.world.home.materials == 6 && s.world.campaign.research.stock == 14);
+    HoofHomeScene scene={0};
+    CHECK(!hoof_home_scene_begin(&scene,&s));
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_SUPPER,s.world.campaign.serial+1u));
 }
 
 static void reject_action(HoofSlice *s, HoofSliceAction action, uint32_t event)
@@ -151,6 +155,95 @@ static void relief_journey(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
     memcpy(bad,wire,sizeof bad); bad[488]=0; checksum(bad); reject_decode(bad,sizeof bad);
     memcpy(bad,wire,sizeof bad); bad[491]=0; checksum(bad); reject_decode(bad,sizeof bad);
     reject_relief(s,UINT32_MAX);
+}
+
+static unsigned capped_need(unsigned value,unsigned add)
+{
+    return value+add>100u?100u:value+add;
+}
+
+static void home_day_journey(HoofSlice *s,uint8_t wire[HOOF_SLICE_WIRE])
+{
+    HoofHomeScene scene={0};
+    HoofSlice before,after;
+    unsigned gifts=0;
+    walk(s,224,864);
+    before=*s;
+    CHECK(hoof_home_scene_begin(&scene,s));
+    CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_SUPPER);
+    CHECK(s->world.home.day==before.world.home.day+1u);
+    CHECK(s->world.campaign.serial==before.world.campaign.serial+1u);
+    CHECK(s->world.home.funds==before.world.home.funds);
+    CHECK(s->world.home.food==before.world.home.food-2u+2u*(unsigned)hoof_slice_kitchen_return(s));
+    for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
+        const HoofHomeMember *m=&s->world.home.members[i],*old=&before.world.home.members[i];
+        CHECK(m->action==HOOF_HOME_SOCIAL && m->peer==1u-i);
+        CHECK(m->hunger==capped_need(old->hunger-12u,35));
+        CHECK(m->social==capped_need(old->social-8u,25));
+        CHECK(m->energy==old->energy-14u);
+    }
+    after=*s;
+    CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_NONE);
+    CHECK(!memcmp(&after,s,sizeof after));
+    HoofHome saved_home=s->world.home;
+    restart(s,wire);
+    CHECK(!memcmp(&saved_home,&s->world.home,sizeof saved_home));
+    CHECK(!memcmp(wire+460,"HFX5",4));
+    for(unsigned i=492;i<508;i++) CHECK(wire[i]==0);
+    reject_action(s,HOOF_ACT_SUPPER,s->world.campaign.serial);
+
+    /* A cancelled plan and an old confirmation cannot spend another day. */
+    CHECK(hoof_home_scene_begin(&scene,s));
+    hoof_home_scene_pick(&scene,-1);
+    before=*s;
+    CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_CANCEL);
+    CHECK(!memcmp(&before,s,sizeof before));
+    CHECK(hoof_home_scene_begin(&scene,s));
+    hoof_home_scene_leave(&scene);
+    CHECK(!memcmp(&before,s,sizeof before));
+    CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_NONE);
+    CHECK(hoof_home_scene_begin(&scene,s));
+    act(s,HOOF_ACT_REST);                /* ordinary R Rest remains usable */
+    before=*s;
+    CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_STALE);
+    CHECK(!memcmp(&before,s,sizeof before));
+
+    /* Refusal is atomic: neither food, clock nor either person's needs
+     * changes when the cupboard is empty or somebody needs rest. */
+    for(unsigned refusal=0;refusal<3;refusal++) {
+        HoofSlice no=*s;
+        no.world.home.food=refusal==0?1:6;
+        no.world.home.members[0].energy=refusal==1?49:85;
+        no.world.home.members[1].energy=85;
+        no.world.home.members[0].health=refusal==2?34:85;
+        before=no;
+        CHECK(hoof_home_scene_begin(&scene,&no));
+        CHECK(hoof_home_scene_commit(&scene,&no)==HOOF_HOME_SCENE_NEEDS);
+        CHECK(!memcmp(&before,&no,sizeof no));
+    }
+    /* Compare actual routine days with the unchanged household simulator:
+     * the only extra resource is a bounded, stable kitchen return. */
+    for(unsigned day=0;day<32;day++) {
+        HoofHome routine=s->world.home;
+        HoofCampaign campaign=s->world.campaign;
+        CHECK(hoof_home_day(&routine,&campaign,routine.day+1u,HOOF_PROJECTS));
+        CHECK(hoof_home_scene_begin(&scene,s));
+        hoof_home_scene_pick(&scene,1);
+        CHECK(hoof_home_scene_commit(&scene,s)==HOOF_HOME_SCENE_ROUTINE);
+        unsigned portions=hoof_slice_kitchen_return(s)?2u:0u;
+        unsigned expected=routine.food+portions;
+        if(expected>HOOF_HOME_FOOD_MAX) expected=HOOF_HOME_FOOD_MAX;
+        CHECK(s->world.home.food==expected);
+        CHECK(!memcmp(s->world.home.members,routine.members,sizeof routine.members));
+        CHECK(s->world.home.funds==routine.funds);
+        gifts+=portions!=0;
+        saved_home=s->world.home;
+        restart(s,wire);
+        CHECK(!memcmp(&saved_home,&s->world.home,sizeof saved_home));
+        CHECK(hoof_slice_kitchen_return(s)==(portions!=0));
+        reject_action(s,HOOF_ACT_REST,s->world.campaign.serial);
+    }
+    CHECK(gifts>0 && gifts<32);
 }
 
 static void journey(int switch_after_delivery)
@@ -293,6 +386,7 @@ static void journey(int switch_after_delivery)
     memcpy(damaged,wire,sizeof damaged);
     damaged[467]=0; checksum(damaged); reject_decode(damaged,sizeof damaged);
     relief_journey(&s,wire);
+    home_day_journey(&s,wire);
 }
 
 static void boundaries(void)
@@ -304,7 +398,7 @@ static void boundaries(void)
     CHECK(s.world.campaign.life.actor == 1);
     reject_action(&s, HOOF_ACT_SWITCH, s.world.campaign.serial);
     reject_action(&s, (HoofSliceAction)-1, 2);
-    reject_action(&s, (HoofSliceAction)(HOOF_ACT_WATCH+1), 2);
+    reject_action(&s, (HoofSliceAction)(HOOF_ACT_SUPPER+1), 2);
     reject_move(&s,0,0); reject_move(&s,1,1); reject_move(&s,-5,0);
     reject_move(&s,INT_MIN,0); reject_move(&s,0,INT_MAX);
     serial = s.world.campaign.serial;

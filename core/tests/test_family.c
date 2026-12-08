@@ -45,6 +45,47 @@ static void clear_tiers(void)
     doomo_town.unlocks[UL_LIFE_HOUSEHOLD_T2 >> 3] &= (uint8_t)~(1u << (UL_LIFE_HOUSEHOLD_T2 & 7));
 }
 
+TEST(family_creation_requires_welcome_home_and_preserves_existing_people)
+{
+    int id;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    doomo_town.unlocks[UL_STORY_CH1_DONE >> 3] &=
+        (uint8_t)~(1u << (UL_STORY_CH1_DONE & 7));
+    CHECK(!family_creation_unlocked());
+    CHECK(strstr(family_creation_hint(), "Chapter 1") != NULL);
+    /* Low-level joins remain available to story rewards, autonomous
+     * encounters and legacy save loads; only manual entry points gate. */
+    id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 77, "Mochi", PRONOUN_THEY);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    CHECK(!family_creation_unlocked());
+    CHECK_EQ(family_set_name(id, "Moss"), 0);
+    CHECK_EQ(family_count(), 1);
+    CHECK(unlock_grant_quiet(UL_STORY_CH1_DONE));
+    CHECK(family_creation_unlocked());
+    town_new(TOWN_FREEPLAY, 72, TOWN_POP_EMPTY);
+    CHECK(family_creation_unlocked());
+}
+
+TEST(family_creation_recognizes_later_legacy_story_without_changing_save)
+{
+    uint8_t before[sizeof doomo_town.unlocks];
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    doomo_town.unlocks[UL_STORY_CH1_DONE >> 3] &=
+        (uint8_t)~(1u << (UL_STORY_CH1_DONE & 7));
+    doomo_town.story.chapter = STORY_CH1;
+    CHECK(!family_creation_unlocked());
+    doomo_town.story.chapter = STORY_CH2;
+    memcpy(before, doomo_town.unlocks, sizeof before);
+    CHECK(family_creation_unlocked());
+    CHECK(!memcmp(before, doomo_town.unlocks, sizeof before));
+    CHECK_EQ(family_count(), 0);
+    CHECK_EQ_U(family_save_size(), 0);
+    CHECK_EQ(family_tier_sync(0), 0);
+    CHECK(unlock_has(UL_STORY_CH1_DONE));
+    town_new(TOWN_FREEPLAY, 32, TOWN_POP_EMPTY);
+    CHECK(family_creation_unlocked());
+}
+
 TEST(family_tiers_follow_the_story_finishes)
 {
     fresh();

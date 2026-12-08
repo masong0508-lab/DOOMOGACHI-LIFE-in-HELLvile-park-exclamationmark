@@ -146,7 +146,8 @@ enum {
     /* TD2: the Talk screen's eyes (dc/src/talkhc.c): arg = DC_TQ_* in the low byte, the rest packed per
      * question, name = a text; dcrun's talk-* commands are built on it */
     DC_HC_TALKQ = 33,
-    DC_HC_ITEM_COUNT = 34              /* name = canonical item name or ID; 1 + count, 0 unknown */
+    DC_HC_ITEM_COUNT = 34,             /* name = canonical item name or ID; 1 + count, 0 unknown */
+    DC_HC_WELCOME_HOME = 35            /* test fixture: completed Chapter 1 milestone */
 };
 enum {
     DC_TQ_ENTER = 1,                     /* name = who: 1 nobody called so, 2 Talk did not start, 3 started */

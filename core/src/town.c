@@ -16,6 +16,7 @@
 #include "doomo/sim.h"                 /* sim_life_stage (LS0 migration) */
 #include "doomo/res_live.h"            /* GBA-500: the 500 a new island moves in */
 #include "doomo/save.h"                /* GBA-500: save_moved_away_forget */
+#include "doomo/family.h"
 #ifdef DOOMO_HAS_TALK
 #include "doomo/talk.h"
 #endif
@@ -313,6 +314,7 @@ static int edge_strength(const DoomoEdge *e)
     default: break;
     }
     if (e->kind & (REL_CRUSH_AB | REL_CRUSH_BA)) v += 60;
+    if (e->kind & REL_SHARED_HOME) v += 600;
     if (e->a == playas_slot() || e->b == playas_slot()) v += 200;   /* PA7: the avatar */
     return v;
 }
@@ -384,11 +386,14 @@ DoomoEdge *rel_get_or_add(int a, int b)
     if (a == b || !valid_id(a) || !valid_id(b)) return NULL;
     if (a > b) { int t = a; a = b; b = t; }
     if (doomo_town.edge_count >= DOOMO_LIVE_EDGES) {
-        int best = 0, bs = 0x7FFF;
+        int best = -1, bs = 0x7FFF;
         for (i = 0; i < doomo_town.edge_count; i++) {
-            int s = edge_strength(&doomo_town.edges[i]);
+            int s;
+            if (doomo_town.edges[i].kind & REL_SHARED_HOME) continue;
+            s = edge_strength(&doomo_town.edges[i]);
             if (s < bs) { bs = s; best = i; }
         }
+        if (best < 0) return NULL;
         rel_remove_at(best);
     }
     k = ((uint32_t)a << 16) | (uint32_t)b;
@@ -546,7 +551,7 @@ void rel_normalize(void)
                                ((c & REL_CRUSH_BA) ? REL_CRUSH_AB : 0));
         }
         if (k >= REL_KIND_COUNT) k = REL_ACQUAINTANCE;
-        e.kind = (uint8_t)((e.kind & (REL_CRUSH_AB | REL_CRUSH_BA)) | k);
+        e.kind = (uint8_t)((e.kind & (REL_SHARED_HOME | REL_HOME_WAIT | REL_CRUSH_AB | REL_CRUSH_BA)) | k);
         if (e.value < -100) e.value = -100;
         E[n++] = e;
     }
@@ -573,6 +578,7 @@ void rel_normalize(void)
         n = w;
     }
     doomo_town.edge_count = (uint16_t)n;
+    family_shared_normalize();
 }
 
 /* ====================================================================== */

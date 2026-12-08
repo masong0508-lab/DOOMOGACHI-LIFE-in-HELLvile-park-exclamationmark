@@ -8,6 +8,8 @@
 #   grid scroll RIGHT held in the species grid (each species is tried on)
 #   rows        DOWN held through the Outfit tab's rows
 #   value step  RIGHT held on the Outfit row the rows scroll stopped on (a new look every few ticks)
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 60

@@ -46,6 +46,8 @@ shot home_view_held
 stick off
 
 # the creator: the right stick spins the citizen (the turntable as a peek)
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

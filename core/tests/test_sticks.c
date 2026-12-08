@@ -255,6 +255,7 @@ TEST(sticks_creator_spins_on_the_right_stick)
     test_reset();
     no_pad();
     scene_set(&base_scene, 0);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_push(&SCENE_CREATOR, -1);
     frames(3, 0);
     for (i = 0; i < 20 && tip_active(); i++) { frame(BTN_A); frame(0); }
