@@ -132,9 +132,12 @@ r3d_fill_loop:
     cmp     r9, r11
     ldr     r11, [r1, r3, lsl #2]
     bhi     \name\()_far
-    ldr     r10, [r2]
-    mla     r3, r10, r6, r4             @ exact u, v of the current row
-    mla     r10, r7, r10, r5
+    @ The row-table K can be much wider than A/B. ARM7TDMI's multiply
+    @ time follows Rs, so keep A/B there, as the later rows already do.
+    @ The colormap pointer in r1 is dead after the row load above.
+    ldr     r1, [r2]
+    mla     r3, r1, r6, r4              @ exact u, v of the current row
+    mla     r10, r1, r7, r5
     tst     r12, #3
     beq     \name\()_blk
 \name\()_single:

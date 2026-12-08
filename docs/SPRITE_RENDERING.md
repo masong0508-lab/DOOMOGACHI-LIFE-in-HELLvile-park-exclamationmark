@@ -53,8 +53,9 @@ regression coverage.
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
 through a full per-pixel gather. The direct row path now keeps the C source
 pointer on a valid texel and lets the ARM word reader mask its leading
-lookaround. Scaled, translucent and mirrored cases retain their supported
-paths and independent pixel checks.
+lookaround. Scaled and translucent cases retain their supported paths and
+independent pixel checks. Canonical mirrored art has the exact optional
+path below.
 
 The original palette's level 15 is an identity map. A full-screen,
 unscaled, unflipped sprite with no translucency, night filter or view tint
@@ -84,7 +85,7 @@ without switching a live caller's overlay or reducing the main stack.
 Static props can also use exact precoloured ROM pixels. The generator
 `gba/tools/sprite_shades.c` applies the original colormap, then night tint,
 then scene tint for all sixteen screen-space Bayer phases. It deduplicates
-identical buffers and emits a 12,324,264-byte SHD2 blob: 132 lighting states,
+identical buffers. The SHD2 lighting portion occupies 12,324,264 bytes: 132 lighting states,
 893 frame/state combinations and 14,288 complete phase variants. The rows
 have explicit zero padding so source and destination agree modulo four;
 opaque spans can then copy aligned words without a per-pixel shuffle.
@@ -97,6 +98,29 @@ dimensions and row bounds are unchanged. Unsupported states, custom maps
 and dynamic bodies retain the ordinary mapped renderer. Lookup checks the
 canonical frame pointer, exact palette identities and linked blob bounds.
 No persistent RAM cache is added.
+
+The optional MIR1 tail adds 243,880 bytes of unlit mirrored pixels and row
+bounds for all 194 canonical frames. Its lookup validates the exact image
+object, bank length, index and payload bounds. The temporary reversed image
+uses the existing mapped spans, so custom colour maps, screen-space Bayer
+phases and transparency retain their original behavior. Unsupported modes,
+mutable images and missing or invalid metadata keep the generic flipped
+renderer. All previous SHD2 offsets and payload bytes remain intact; only
+the total bank length changes.
+
+Composed sprite colour tables now persist across night/tint density changes
+when the active class mask and map pointers still match. Each way retains
+its own colormap key. The class byte occupies existing structure padding,
+and pixel classes are still recomputed every frame.
+
+Raised top faces are grouped during the existing front-face traversal when
+texture, light and lift match. Every run resolves its source after any
+intervening cache allocation; contact lines and sprite ordering remain
+unchanged. A small OW-overlay ARM helper builds top tiles from exactly the
+same texture samples and map composition. Fronts, absent textures and other
+overlay modes keep their scalar builder. These changes add no persistent
+RAM. The [December 8 benchmark](benchmarks/gba-full-scene-2026-12-08.md)
+records the measured gains and the remaining 30-FPS gaps.
 
 Procedural NPC bodies are checked against the final GBA camera before
 requesting a cache image. This includes scripted camera motion, shake,
@@ -244,6 +268,7 @@ make -C gba test-ow-ground
 make -C gba test-ow-body-bounds
 make -C gba test-body-poses
 make -C gba test-ow-sprite-pixels
+make -C gba test-ow-tile-lighting test-r3d-flat
 make -C gba test-ow
 ```
 
@@ -264,7 +289,7 @@ arguments are `BASE.gba BASE.nm NEW.gba NEW.nm`; both symbol files must
 match their cartridges. The candidate's actual mapped entry is tested at
 every baked state/frame/phase, including clipped origins. The lookup must
 return the exact expected ROM pixels before the draw is compared. The
-current coverage is 31,704 sprite cases and 66,992 guarded ARM calls, plus
+current coverage is 47,818 sprite cases and 102,696 guarded ARM calls, plus
 625 portrait finishing pixel/id comparisons across all five overlay groups.
 Compile the same file with the ARM compiler and
 `-DPORTRAIT_FINISH_ABI_ONLY=1` to verify its private canvas offsets.
@@ -274,6 +299,12 @@ positions: the baseline instance calls the general resident sprite path,
 and the candidate instance calls the optimized helpers. The independent
 scalar mapper remains a separate expected result. Historical-ROM
 comparisons additionally establish that existing artwork did not change.
+
+The terrain fixture also checks 240 committed full-page baseline hashes,
+so a same-ROM invocation cannot accept a deterministic top-grouping bug
+merely because both inputs reproduce it. The new tile-lighting and flat-span
+tests execute actual ARM code against independent scalar pixel oracles,
+with overlay, source/destination and register/stack checks.
 
 The body-pose oracle executes all 16,096 poses through the real cartridge
 painter and lookup/decoder, comparing 6,180,864 pixels. Its same-ROM mode

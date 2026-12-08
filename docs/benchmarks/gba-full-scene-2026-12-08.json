@@ -1,0 +1,2566 @@
+{
+  "date": "2026-12-08",
+  "scope": [
+    "BOREagotchi TIME! in HELLVILE PARK",
+    "Universe's Hoof"
+  ],
+  "base_source": "f1cb940d0516d6e5c9e1b8edec337e8b6f3772ff",
+  "toolchain": {
+    "gcc": "Arm GNU13.2.Rel1 / GCC13.2.1",
+    "binutils": "2.41",
+    "newlib": "4.3.0",
+    "mgba": "0.10.5+dfsg-1"
+  },
+  "rom_sha256": {
+    "original": {
+      "before": "9768febcf902a709367e18c1ab542b9d301e74dc07234c53940e0b963ad07804",
+      "after": "70fb1a7391f534d788c6359c9c9ab49d95d900d8268280e3173d63a898ced16f"
+    },
+    "hoof": {
+      "before": "25aacba57b67022f1707cdb44860af56c047d895c9f51dc913d4f696f478c7a2",
+      "after": "ffc00fbc299db944318836109f738f48162babebcc7dbefd7465e57da7156456"
+    }
+  },
+  "timing_policy": "Ordinary shipping-ROM movement; no sync or forced redraw. Baseline used observational floors; final run passed original unmodified gates. Harness FPS uses nominal60Hz; actual GBA refresh16777216/280896Hz. Equality replays separately use sync/draw-all and are not FPS evidence.",
+  "original_movement": {
+    "before": [
+      {
+        "label": "plaza_day_settle",
+        "logic_hz": 23.8,
+        "drawn_fps": 28.8,
+        "mean_work_ms": 20.8,
+        "max_work_ms": 76.7,
+        "ticks": 161,
+        "hardware_frames": 406,
+        "histogram": {
+          "2": 182,
+          "3": 9
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "plaza_day_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 25.3,
+        "max_work_ms": 35.0,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_day_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 27.3,
+        "max_work_ms": 35.7,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_day_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 27.7,
+        "max_work_ms": 32.7,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 104
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_settle",
+        "logic_hz": 20.6,
+        "drawn_fps": 28.3,
+        "mean_work_ms": 31.0,
+        "max_work_ms": 180.1,
+        "ticks": 91,
+        "hardware_frames": 265,
+        "histogram": {
+          "2": 114,
+          "3": 8,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "plaza_night_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 27.3,
+        "max_work_ms": 37.2,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.3,
+        "max_work_ms": 36.5,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.7,
+        "max_work_ms": 35.9,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 104
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "invaded_day_settle",
+        "logic_hz": 22.7,
+        "drawn_fps": 25.3,
+        "mean_work_ms": 37.6,
+        "max_work_ms": 192.9,
+        "ticks": 136,
+        "hardware_frames": 360,
+        "histogram": {
+          "1": 1,
+          "2": 108,
+          "3": 37,
+          "4": 5,
+          "12": 1
+        },
+        "max_refreshes": 12,
+        "max_gap_ms": 200.9
+      },
+      {
+        "label": "invaded_day_idle",
+        "logic_hz": 29.8,
+        "drawn_fps": 28.2,
+        "mean_work_ms": 32.1,
+        "max_work_ms": 39.4,
+        "ticks": 90,
+        "hardware_frames": 181,
+        "histogram": {
+          "2": 75,
+          "3": 10
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_day_cold_turns",
+        "logic_hz": 30.2,
+        "drawn_fps": 29.5,
+        "mean_work_ms": 31.0,
+        "max_work_ms": 39.6,
+        "ticks": 84,
+        "hardware_frames": 167,
+        "histogram": {
+          "2": 78,
+          "3": 4
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_day_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 29.2,
+        "mean_work_ms": 31.5,
+        "max_work_ms": 36.6,
+        "ticks": 112,
+        "hardware_frames": 224,
+        "histogram": {
+          "2": 103,
+          "3": 6
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_night_settle",
+        "logic_hz": 22.8,
+        "drawn_fps": 26.1,
+        "mean_work_ms": 36.4,
+        "max_work_ms": 183.9,
+        "ticks": 136,
+        "hardware_frames": 358,
+        "histogram": {
+          "1": 1,
+          "2": 119,
+          "3": 32,
+          "4": 3,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "invaded_night_idle",
+        "logic_hz": 29.8,
+        "drawn_fps": 28.8,
+        "mean_work_ms": 31.1,
+        "max_work_ms": 40.6,
+        "ticks": 90,
+        "hardware_frames": 181,
+        "histogram": {
+          "2": 81,
+          "3": 6
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_night_cold_turns",
+        "logic_hz": 30.2,
+        "drawn_fps": 26.2,
+        "mean_work_ms": 33.0,
+        "max_work_ms": 45.4,
+        "ticks": 84,
+        "hardware_frames": 167,
+        "histogram": {
+          "2": 51,
+          "3": 22
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_night_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 28.7,
+        "mean_work_ms": 32.2,
+        "max_work_ms": 39.0,
+        "ticks": 112,
+        "hardware_frames": 224,
+        "histogram": {
+          "2": 97,
+          "3": 10
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "park_day_settle",
+        "logic_hz": 19.8,
+        "drawn_fps": 28.0,
+        "mean_work_ms": 35.6,
+        "max_work_ms": 193.6,
+        "ticks": 91,
+        "hardware_frames": 276,
+        "histogram": {
+          "2": 118,
+          "3": 5,
+          "4": 3,
+          "12": 1
+        },
+        "max_refreshes": 12,
+        "max_gap_ms": 200.9
+      },
+      {
+        "label": "park_day_idle",
+        "logic_hz": 30.2,
+        "drawn_fps": 29.8,
+        "mean_work_ms": 26.6,
+        "max_work_ms": 30.7,
+        "ticks": 90,
+        "hardware_frames": 179,
+        "histogram": {
+          "2": 89
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_day_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.5,
+        "max_work_ms": 34.7,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_day_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 31.5,
+        "max_work_ms": 37.7,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 104
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_night_settle",
+        "logic_hz": 19.9,
+        "drawn_fps": 28.1,
+        "mean_work_ms": 34.7,
+        "max_work_ms": 186.9,
+        "ticks": 91,
+        "hardware_frames": 275,
+        "histogram": {
+          "2": 119,
+          "3": 4,
+          "4": 3,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "park_night_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.2,
+        "max_work_ms": 34.5,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_night_cold_turns",
+        "logic_hz": 29.8,
+        "drawn_fps": 29.4,
+        "mean_work_ms": 32.0,
+        "max_work_ms": 37.6,
+        "ticks": 76,
+        "hardware_frames": 153,
+        "histogram": {
+          "2": 71,
+          "3": 4
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "park_night_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 26.8,
+        "mean_work_ms": 34.0,
+        "max_work_ms": 39.5,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 73,
+          "3": 20
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      }
+    ],
+    "after": [
+      {
+        "label": "plaza_day_settle",
+        "logic_hz": 23.8,
+        "drawn_fps": 28.8,
+        "mean_work_ms": 20.6,
+        "max_work_ms": 70.8,
+        "ticks": 161,
+        "hardware_frames": 406,
+        "histogram": {
+          "2": 182,
+          "3": 9
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "plaza_day_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 25.0,
+        "max_work_ms": 34.7,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_day_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 26.9,
+        "max_work_ms": 35.4,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_day_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 27.4,
+        "max_work_ms": 32.4,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 104
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_settle",
+        "logic_hz": 20.6,
+        "drawn_fps": 28.3,
+        "mean_work_ms": 30.6,
+        "max_work_ms": 179.7,
+        "ticks": 91,
+        "hardware_frames": 265,
+        "histogram": {
+          "2": 114,
+          "3": 8,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "plaza_night_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 26.9,
+        "max_work_ms": 36.8,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 28.9,
+        "max_work_ms": 36.1,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "plaza_night_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.3,
+        "max_work_ms": 35.6,
+        "ticks": 104,
+        "hardware_frames": 208,
+        "histogram": {
+          "2": 104
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "invaded_day_settle",
+        "logic_hz": 22.6,
+        "drawn_fps": 27.4,
+        "mean_work_ms": 35.6,
+        "max_work_ms": 192.6,
+        "ticks": 136,
+        "hardware_frames": 361,
+        "histogram": {
+          "1": 1,
+          "2": 144,
+          "3": 15,
+          "4": 4,
+          "12": 1
+        },
+        "max_refreshes": 12,
+        "max_gap_ms": 200.9
+      },
+      {
+        "label": "invaded_day_idle",
+        "logic_hz": 30.2,
+        "drawn_fps": 29.8,
+        "mean_work_ms": 31.1,
+        "max_work_ms": 36.1,
+        "ticks": 90,
+        "hardware_frames": 179,
+        "histogram": {
+          "2": 88,
+          "3": 1
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_day_cold_turns",
+        "logic_hz": 30.2,
+        "drawn_fps": 29.8,
+        "mean_work_ms": 29.4,
+        "max_work_ms": 35.1,
+        "ticks": 84,
+        "hardware_frames": 167,
+        "histogram": {
+          "2": 83
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "invaded_day_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 29.8,
+        "max_work_ms": 35.2,
+        "ticks": 112,
+        "hardware_frames": 224,
+        "histogram": {
+          "2": 112
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "invaded_night_settle",
+        "logic_hz": 22.9,
+        "drawn_fps": 27.7,
+        "mean_work_ms": 34.5,
+        "max_work_ms": 183.4,
+        "ticks": 136,
+        "hardware_frames": 357,
+        "histogram": {
+          "1": 1,
+          "2": 145,
+          "3": 17,
+          "4": 1,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "invaded_night_idle",
+        "logic_hz": 29.8,
+        "drawn_fps": 30.2,
+        "mean_work_ms": 29.7,
+        "max_work_ms": 37.6,
+        "ticks": 90,
+        "hardware_frames": 181,
+        "histogram": {
+          "2": 91
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "invaded_night_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 29.3,
+        "mean_work_ms": 31.1,
+        "max_work_ms": 38.0,
+        "ticks": 84,
+        "hardware_frames": 168,
+        "histogram": {
+          "2": 79,
+          "3": 3
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "invaded_night_running_reversals",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 30.1,
+        "max_work_ms": 36.1,
+        "ticks": 112,
+        "hardware_frames": 224,
+        "histogram": {
+          "2": 112
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_day_settle",
+        "logic_hz": 19.7,
+        "drawn_fps": 27.9,
+        "mean_work_ms": 34.7,
+        "max_work_ms": 193.8,
+        "ticks": 91,
+        "hardware_frames": 277,
+        "histogram": {
+          "1": 1,
+          "2": 120,
+          "3": 3,
+          "4": 4,
+          "12": 1
+        },
+        "max_refreshes": 12,
+        "max_gap_ms": 200.9
+      },
+      {
+        "label": "park_day_idle",
+        "logic_hz": 30.2,
+        "drawn_fps": 29.8,
+        "mean_work_ms": 26.0,
+        "max_work_ms": 30.5,
+        "ticks": 90,
+        "hardware_frames": 179,
+        "histogram": {
+          "2": 89
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_day_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 28.7,
+        "max_work_ms": 37.2,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_day_running_reversals",
+        "logic_hz": 30.1,
+        "drawn_fps": 29.9,
+        "mean_work_ms": 30.6,
+        "max_work_ms": 36.7,
+        "ticks": 104,
+        "hardware_frames": 207,
+        "histogram": {
+          "2": 102,
+          "3": 1
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "park_night_settle",
+        "logic_hz": 19.9,
+        "drawn_fps": 28.1,
+        "mean_work_ms": 33.8,
+        "max_work_ms": 186.9,
+        "ticks": 91,
+        "hardware_frames": 275,
+        "histogram": {
+          "1": 1,
+          "2": 120,
+          "3": 5,
+          "4": 2,
+          "11": 1
+        },
+        "max_refreshes": 11,
+        "max_gap_ms": 184.2
+      },
+      {
+        "label": "park_night_idle",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 28.0,
+        "max_work_ms": 32.5,
+        "ticks": 90,
+        "hardware_frames": 180,
+        "histogram": {
+          "2": 90
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_night_cold_turns",
+        "logic_hz": 30.0,
+        "drawn_fps": 30.0,
+        "mean_work_ms": 30.8,
+        "max_work_ms": 35.8,
+        "ticks": 76,
+        "hardware_frames": 152,
+        "histogram": {
+          "2": 76
+        },
+        "max_refreshes": 2,
+        "max_gap_ms": 33.5
+      },
+      {
+        "label": "park_night_running_reversals",
+        "logic_hz": 29.9,
+        "drawn_fps": 29.0,
+        "mean_work_ms": 32.7,
+        "max_work_ms": 40.1,
+        "ticks": 104,
+        "hardware_frames": 209,
+        "histogram": {
+          "2": 93,
+          "3": 8
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      }
+    ]
+  },
+  "cathedral": {
+    "before": [
+      {
+        "label": "start",
+        "logic_hz": 27.1,
+        "drawn_fps": 24.9,
+        "mean_work_ms": 19.1,
+        "max_work_ms": 175.9,
+        "ticks": 119,
+        "hardware_frames": 263,
+        "histogram": {
+          "2": 57,
+          "3": 3,
+          "4": 2,
+          "5": 1,
+          "10": 1,
+          "14": 1
+        },
+        "max_refreshes": 14,
+        "max_gap_ms": 234.4
+      },
+      {
+        "label": "census cathedral first",
+        "logic_hz": 29.9,
+        "drawn_fps": 21.6,
+        "mean_work_ms": 39.7,
+        "max_work_ms": 49.2,
+        "ticks": 130,
+        "hardware_frames": 261,
+        "histogram": {
+          "2": 23,
+          "3": 70,
+          "4": 1
+        },
+        "max_refreshes": 4,
+        "max_gap_ms": 67.0
+      },
+      {
+        "label": "start",
+        "logic_hz": 28.5,
+        "drawn_fps": 22.4,
+        "mean_work_ms": 30.9,
+        "max_work_ms": 149.0,
+        "ticks": 116,
+        "hardware_frames": 244,
+        "histogram": {
+          "2": 57,
+          "3": 3,
+          "4": 2,
+          "5": 1,
+          "10": 1,
+          "14": 1
+        },
+        "max_refreshes": 14,
+        "max_gap_ms": 234.4
+      },
+      {
+        "label": "census cathedral third",
+        "logic_hz": 29.9,
+        "drawn_fps": 22.3,
+        "mean_work_ms": 38.0,
+        "max_work_ms": 50.7,
+        "ticks": 130,
+        "hardware_frames": 261,
+        "histogram": {
+          "2": 31,
+          "3": 64,
+          "4": 2
+        },
+        "max_refreshes": 4,
+        "max_gap_ms": 67.0
+      }
+    ],
+    "after": [
+      {
+        "label": "start",
+        "logic_hz": 27.1,
+        "drawn_fps": 24.9,
+        "mean_work_ms": 19.1,
+        "max_work_ms": 175.9,
+        "ticks": 119,
+        "hardware_frames": 263,
+        "histogram": {
+          "2": 57,
+          "3": 3,
+          "4": 3,
+          "5": 1,
+          "10": 1,
+          "14": 1
+        },
+        "max_refreshes": 14,
+        "max_gap_ms": 234.4
+      },
+      {
+        "label": "census cathedral first",
+        "logic_hz": 29.9,
+        "drawn_fps": 21.6,
+        "mean_work_ms": 39.5,
+        "max_work_ms": 48.8,
+        "ticks": 130,
+        "hardware_frames": 261,
+        "histogram": {
+          "2": 23,
+          "3": 71
+        },
+        "max_refreshes": 3,
+        "max_gap_ms": 50.2
+      },
+      {
+        "label": "start",
+        "logic_hz": 28.5,
+        "drawn_fps": 22.4,
+        "mean_work_ms": 31.0,
+        "max_work_ms": 149.0,
+        "ticks": 116,
+        "hardware_frames": 244,
+        "histogram": {
+          "2": 57,
+          "3": 3,
+          "4": 3,
+          "5": 1,
+          "10": 1,
+          "14": 1
+        },
+        "max_refreshes": 14,
+        "max_gap_ms": 234.4
+      },
+      {
+        "label": "census cathedral third",
+        "logic_hz": 29.9,
+        "drawn_fps": 22.3,
+        "mean_work_ms": 38.0,
+        "max_work_ms": 50.6,
+        "ticks": 130,
+        "hardware_frames": 261,
+        "histogram": {
+          "2": 31,
+          "3": 64,
+          "4": 2
+        },
+        "max_refreshes": 4,
+        "max_gap_ms": 67.0
+      }
+    ],
+    "identical_replay_frames": 610
+  },
+  "hoof": {
+    "rom_sha256": "ffc00fbc299db944318836109f738f48162babebcc7dbefd7465e57da7156456",
+    "functional_processes_passed": 50,
+    "functional_screenshots": 216,
+    "ordinary_processes_per_build": 4,
+    "named_windows_per_build": 40,
+    "drawn_frames_per_build": 3200,
+    "video_frames_per_build": 6400,
+    "all_named_windows_logic_ticks_s": 30.0,
+    "all_named_windows_drawn_frames_s": 30.0,
+    "all_named_presentation_gaps_refreshes": 2,
+    "ordinary_pngs_byte_identical": 48,
+    "all_game_state_logs_identical": true,
+    "all_8_ordinary_saves_unchanged": true,
+    "routes": {
+      "jules-overhead": {
+        "baseline": {
+          "windows": [
+            {
+              "label": "jules-overhead-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.3,
+              "max_work_ms": 19.6,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 47
+            },
+            {
+              "label": "jules-overhead-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.3,
+              "max_work_ms": 13.3,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 183
+            },
+            {
+              "label": "jules-overhead-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.0,
+              "max_work_ms": 12.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 311
+            },
+            {
+              "label": "jules-overhead-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 12.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 327
+            },
+            {
+              "label": "jules-overhead-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.8,
+              "max_work_ms": 10.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 455
+            },
+            {
+              "label": "jules-overhead-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 10.8,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 495
+            },
+            {
+              "label": "jules-overhead-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 11.8,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 511
+            },
+            {
+              "label": "jules-overhead-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 13.2,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 535
+            },
+            {
+              "label": "jules-overhead-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.4,
+              "max_work_ms": 13.8,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 647
+            },
+            {
+              "label": "jules-overhead-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.2,
+              "max_work_ms": 19.4,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 743
+            }
+          ],
+          "route": "jules-overhead",
+          "weighted_avg_work_ms": 11.68,
+          "max_work_ms": 19.6,
+          "max_logged_stack_used_bytes": 2728,
+          "end_vhash": "918630b5",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1240 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1056 y=356 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1116 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=768 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=228 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "80371959ed947df7dd51456996c38c6ec93098bc395c2573aa856ad093a24c04",
+            "home-stage.png": "7939af5eafd1b4da5251cd8046cd42f7939aad4d31b09fbd357608df053fae69",
+            "lab-path.png": "4eec4b383ec6161db6d4711a3f6c3a6c26a48e4a438707d508c0c5f7917c913f",
+            "lab-soil.png": "593db9f85ab2811728e573ed5b983853a090e330f69bccfdb5a6f2a7a904f2eb",
+            "peg-avenue.png": "3dec20666974125457f451a137ad9ec7bb3707e17afa16c6eeda25eb2ed1e6ad",
+            "return-stage.png": "903618929b1a27f391d97ce223bcc7f98e6646462251c12120f841f20c7d67b9",
+            "rim-south.png": "8cb9f193065752b5ce3f05f8f82c373f0c1f48bca5b2ba260bb003ca6a084782",
+            "soil-rim.png": "69a6c98fdcdc80e226b8714cc37b0bb3b202fdcb310b1ddd7348820be70ce689",
+            "south-peg.png": "285be308a726137ef4bec440344bb64896039f8f46767f0e4a7e7277098457c6",
+            "stage-home.png": "de9f79f49068988d08665c4fc10e322bca4b03c9251aa60b88d3e9b59a36646d",
+            "stage-lab.png": "337a647ee60fcd0ce5e9ac1a4773c98505b335dc5e6ead5b9ed5a89e2f598265",
+            "start.png": "cee22a5fcd59a901037c1446e4c44ec6a808ff84d2ee8459e87f6d72ed743968"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "final": {
+          "windows": [
+            {
+              "label": "jules-overhead-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.4,
+              "max_work_ms": 18.7,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 47
+            },
+            {
+              "label": "jules-overhead-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.4,
+              "max_work_ms": 12.5,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 183
+            },
+            {
+              "label": "jules-overhead-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.1,
+              "max_work_ms": 11.3,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 311
+            },
+            {
+              "label": "jules-overhead-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 11.6,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 327
+            },
+            {
+              "label": "jules-overhead-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.6,
+              "max_work_ms": 10.8,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 455
+            },
+            {
+              "label": "jules-overhead-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 10.7,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 495
+            },
+            {
+              "label": "jules-overhead-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.6,
+              "max_work_ms": 11.8,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 511
+            },
+            {
+              "label": "jules-overhead-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 12.5,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 535
+            },
+            {
+              "label": "jules-overhead-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.5,
+              "max_work_ms": 12.9,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 647
+            },
+            {
+              "label": "jules-overhead-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.3,
+              "max_work_ms": 18.6,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 743
+            }
+          ],
+          "route": "jules-overhead",
+          "weighted_avg_work_ms": 11.052,
+          "max_work_ms": 18.7,
+          "max_logged_stack_used_bytes": 2728,
+          "end_vhash": "918630b5",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1240 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1056 y=356 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1116 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=768 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=228 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "80371959ed947df7dd51456996c38c6ec93098bc395c2573aa856ad093a24c04",
+            "home-stage.png": "7939af5eafd1b4da5251cd8046cd42f7939aad4d31b09fbd357608df053fae69",
+            "lab-path.png": "4eec4b383ec6161db6d4711a3f6c3a6c26a48e4a438707d508c0c5f7917c913f",
+            "lab-soil.png": "593db9f85ab2811728e573ed5b983853a090e330f69bccfdb5a6f2a7a904f2eb",
+            "peg-avenue.png": "3dec20666974125457f451a137ad9ec7bb3707e17afa16c6eeda25eb2ed1e6ad",
+            "return-stage.png": "903618929b1a27f391d97ce223bcc7f98e6646462251c12120f841f20c7d67b9",
+            "rim-south.png": "8cb9f193065752b5ce3f05f8f82c373f0c1f48bca5b2ba260bb003ca6a084782",
+            "soil-rim.png": "69a6c98fdcdc80e226b8714cc37b0bb3b202fdcb310b1ddd7348820be70ce689",
+            "south-peg.png": "285be308a726137ef4bec440344bb64896039f8f46767f0e4a7e7277098457c6",
+            "stage-home.png": "de9f79f49068988d08665c4fc10e322bca4b03c9251aa60b88d3e9b59a36646d",
+            "stage-lab.png": "337a647ee60fcd0ce5e9ac1a4773c98505b335dc5e6ead5b9ed5a89e2f598265",
+            "start.png": "cee22a5fcd59a901037c1446e4c44ec6a808ff84d2ee8459e87f6d72ed743968"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "all_12_pngs_byte_identical": true,
+        "game_states_identical": true,
+        "work_saving_ms": 0.6280000000000001,
+        "work_saving_pct": 5.376712328767124
+      },
+      "jules-perspective": {
+        "baseline": {
+          "windows": [
+            {
+              "label": "jules-perspective-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.5,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 40
+            },
+            {
+              "label": "jules-perspective-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.5,
+              "max_work_ms": 22.3,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 176
+            },
+            {
+              "label": "jules-perspective-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.9,
+              "max_work_ms": 21.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 304
+            },
+            {
+              "label": "jules-perspective-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 24.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 320
+            },
+            {
+              "label": "jules-perspective-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.4,
+              "max_work_ms": 18.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 448
+            },
+            {
+              "label": "jules-perspective-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.5,
+              "max_work_ms": 19.1,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 488
+            },
+            {
+              "label": "jules-perspective-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.5,
+              "max_work_ms": 21.1,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 504
+            },
+            {
+              "label": "jules-perspective-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 23.9,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 528
+            },
+            {
+              "label": "jules-perspective-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.4,
+              "max_work_ms": 21.1,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 640
+            },
+            {
+              "label": "jules-perspective-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 736
+            }
+          ],
+          "route": "jules-perspective",
+          "weighted_avg_work_ms": 20.328999999999997,
+          "max_work_ms": 28.5,
+          "max_logged_stack_used_bytes": 1684,
+          "end_vhash": "918630b5",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1248 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1056 y=352 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1120 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=768 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "80371959ed947df7dd51456996c38c6ec93098bc395c2573aa856ad093a24c04",
+            "home-stage.png": "ae5bbe833c1139f948c741e4c76780444254068a93febc80a55b11d420985622",
+            "lab-path.png": "1f3bca8b4aeec6044f9ff2a4b003e54167ca15077d7a0029d72f12b8c1bb3838",
+            "lab-soil.png": "18ccab6015f6ba537017c84d4a2874d56bac497c8c37a1b3352c581cf65e957f",
+            "peg-avenue.png": "c9bfefd1879f7e3933780ce63b0047f1417db07ec7c27df732fa773b42f39432",
+            "return-stage.png": "f755cb3f87d6dfd03e4bdcdc7504309915c16571c23af38b5440a2ca789b16ba",
+            "rim-south.png": "ca917d4df73724b141c7330ddb849626eee5cb79f4d24fd722d35fa9f3f06b6e",
+            "soil-rim.png": "ba6fdd9345bbd305a6499a2a3f8cd5d7ae1211ef188f716a4951f88916f437c1",
+            "south-peg.png": "64783462f13a64ebd943619375e74aceeb63568807d2df271673f06571891f67",
+            "stage-home.png": "6151578969c7caf5acd0c6f1fe054793b0a6085c5881baea159e8d379b219082",
+            "stage-lab.png": "87ec304d68512e70ae8293462f7cd7c42c0f8163cda81b16cbdb0fc402b26bc8",
+            "start.png": "5a7459b4e6c7e8d22688160b6eb4adca56118645f074e4ddd8f6c35b8462af44"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "final": {
+          "windows": [
+            {
+              "label": "jules-perspective-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.5,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 40
+            },
+            {
+              "label": "jules-perspective-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.5,
+              "max_work_ms": 22.3,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 176
+            },
+            {
+              "label": "jules-perspective-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.9,
+              "max_work_ms": 21.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 304
+            },
+            {
+              "label": "jules-perspective-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 24.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 320
+            },
+            {
+              "label": "jules-perspective-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.4,
+              "max_work_ms": 18.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 448
+            },
+            {
+              "label": "jules-perspective-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.5,
+              "max_work_ms": 19.1,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 488
+            },
+            {
+              "label": "jules-perspective-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.5,
+              "max_work_ms": 21.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 504
+            },
+            {
+              "label": "jules-perspective-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 23.9,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 528
+            },
+            {
+              "label": "jules-perspective-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.4,
+              "max_work_ms": 21.1,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 640
+            },
+            {
+              "label": "jules-perspective-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 736
+            }
+          ],
+          "route": "jules-perspective",
+          "weighted_avg_work_ms": 20.328999999999997,
+          "max_work_ms": 28.5,
+          "max_logged_stack_used_bytes": 1684,
+          "end_vhash": "918630b5",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1248 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1056 y=352 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=1120 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=768 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=1 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "80371959ed947df7dd51456996c38c6ec93098bc395c2573aa856ad093a24c04",
+            "home-stage.png": "ae5bbe833c1139f948c741e4c76780444254068a93febc80a55b11d420985622",
+            "lab-path.png": "1f3bca8b4aeec6044f9ff2a4b003e54167ca15077d7a0029d72f12b8c1bb3838",
+            "lab-soil.png": "18ccab6015f6ba537017c84d4a2874d56bac497c8c37a1b3352c581cf65e957f",
+            "peg-avenue.png": "c9bfefd1879f7e3933780ce63b0047f1417db07ec7c27df732fa773b42f39432",
+            "return-stage.png": "f755cb3f87d6dfd03e4bdcdc7504309915c16571c23af38b5440a2ca789b16ba",
+            "rim-south.png": "ca917d4df73724b141c7330ddb849626eee5cb79f4d24fd722d35fa9f3f06b6e",
+            "soil-rim.png": "ba6fdd9345bbd305a6499a2a3f8cd5d7ae1211ef188f716a4951f88916f437c1",
+            "south-peg.png": "64783462f13a64ebd943619375e74aceeb63568807d2df271673f06571891f67",
+            "stage-home.png": "6151578969c7caf5acd0c6f1fe054793b0a6085c5881baea159e8d379b219082",
+            "stage-lab.png": "87ec304d68512e70ae8293462f7cd7c42c0f8163cda81b16cbdb0fc402b26bc8",
+            "start.png": "5a7459b4e6c7e8d22688160b6eb4adca56118645f074e4ddd8f6c35b8462af44"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "all_12_pngs_byte_identical": true,
+        "game_states_identical": true,
+        "work_saving_ms": 0.0,
+        "work_saving_pct": 0.0
+      },
+      "riley-overhead": {
+        "baseline": {
+          "windows": [
+            {
+              "label": "riley-overhead-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.2,
+              "max_work_ms": 19.4,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 43
+            },
+            {
+              "label": "riley-overhead-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.3,
+              "max_work_ms": 13.3,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 179
+            },
+            {
+              "label": "riley-overhead-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.0,
+              "max_work_ms": 12.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 307
+            },
+            {
+              "label": "riley-overhead-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 12.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 323
+            },
+            {
+              "label": "riley-overhead-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.8,
+              "max_work_ms": 10.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 451
+            },
+            {
+              "label": "riley-overhead-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 10.8,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 491
+            },
+            {
+              "label": "riley-overhead-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 12.0,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 507
+            },
+            {
+              "label": "riley-overhead-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.7,
+              "max_work_ms": 13.2,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 531
+            },
+            {
+              "label": "riley-overhead-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.4,
+              "max_work_ms": 13.8,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 643
+            },
+            {
+              "label": "riley-overhead-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 12.2,
+              "max_work_ms": 19.4,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 739
+            }
+          ],
+          "route": "riley-overhead",
+          "weighted_avg_work_ms": 11.663,
+          "max_work_ms": 19.4,
+          "max_logged_stack_used_bytes": 2728,
+          "end_vhash": "11e44755",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1240 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1056 y=356 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1116 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=768 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=228 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df",
+            "home-stage.png": "f7f68154bcec585bbd865083baf422d3422b2a2559ea867c1643994cae01061a",
+            "lab-path.png": "4c6576cf2927e3fed69f5c3140cb8089e34319ab012f906a9214f3c2c1b1c54e",
+            "lab-soil.png": "90ac047ff557dbe1fbe5a7b0d5f8b12041d90b523e147c1540c23cf939d35013",
+            "peg-avenue.png": "7dce7bb140ed90e75a18f057cf3ace3ca701ac3885ffb7705dfc4288952cd298",
+            "return-stage.png": "7feb1e5ba5c0996c9328f434d5c622e476a0e2c655fa56231f7d7411f5132ddd",
+            "rim-south.png": "311ad203ca89bc93d3186fbc96a27c2cfa7617343e7589342594886fcc325171",
+            "soil-rim.png": "913c06f75e73bbfc7cf5d1096225052dc8357703bb2503ca7684133f856a89a5",
+            "south-peg.png": "a884aa24ca827e5df9b42224c62160be52af526a34093df056f900cc72631d79",
+            "stage-home.png": "021ed0c36d53a66f34259fb4ecc4524cf885274637dfc9e9bd6be673adb8797b",
+            "stage-lab.png": "6707f19c8d87019288dc07abcceef929acfd009f8f56e08cdd3feb7a2075a2a4",
+            "start.png": "ec6d418300d9751185d4636bb8fcd2c944331621364bb297c1cd03156086eb98"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "final": {
+          "windows": [
+            {
+              "label": "riley-overhead-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.3,
+              "max_work_ms": 18.6,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 43
+            },
+            {
+              "label": "riley-overhead-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.4,
+              "max_work_ms": 12.5,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 179
+            },
+            {
+              "label": "riley-overhead-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.1,
+              "max_work_ms": 11.3,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 307
+            },
+            {
+              "label": "riley-overhead-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 11.7,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 323
+            },
+            {
+              "label": "riley-overhead-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.6,
+              "max_work_ms": 10.8,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 451
+            },
+            {
+              "label": "riley-overhead-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 10.7,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 491
+            },
+            {
+              "label": "riley-overhead-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.6,
+              "max_work_ms": 12.0,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 507
+            },
+            {
+              "label": "riley-overhead-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 10.5,
+              "max_work_ms": 12.5,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 531
+            },
+            {
+              "label": "riley-overhead-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.5,
+              "max_work_ms": 12.9,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 643
+            },
+            {
+              "label": "riley-overhead-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 11.3,
+              "max_work_ms": 18.6,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 739
+            }
+          ],
+          "route": "riley-overhead",
+          "weighted_avg_work_ms": 11.035,
+          "max_work_ms": 18.6,
+          "max_logged_stack_used_bytes": 2728,
+          "end_vhash": "11e44755",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1240 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1056 y=356 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1116 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=768 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=228 y=860 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df",
+            "home-stage.png": "f7f68154bcec585bbd865083baf422d3422b2a2559ea867c1643994cae01061a",
+            "lab-path.png": "4c6576cf2927e3fed69f5c3140cb8089e34319ab012f906a9214f3c2c1b1c54e",
+            "lab-soil.png": "90ac047ff557dbe1fbe5a7b0d5f8b12041d90b523e147c1540c23cf939d35013",
+            "peg-avenue.png": "7dce7bb140ed90e75a18f057cf3ace3ca701ac3885ffb7705dfc4288952cd298",
+            "return-stage.png": "7feb1e5ba5c0996c9328f434d5c622e476a0e2c655fa56231f7d7411f5132ddd",
+            "rim-south.png": "311ad203ca89bc93d3186fbc96a27c2cfa7617343e7589342594886fcc325171",
+            "soil-rim.png": "913c06f75e73bbfc7cf5d1096225052dc8357703bb2503ca7684133f856a89a5",
+            "south-peg.png": "a884aa24ca827e5df9b42224c62160be52af526a34093df056f900cc72631d79",
+            "stage-home.png": "021ed0c36d53a66f34259fb4ecc4524cf885274637dfc9e9bd6be673adb8797b",
+            "stage-lab.png": "6707f19c8d87019288dc07abcceef929acfd009f8f56e08cdd3feb7a2075a2a4",
+            "start.png": "ec6d418300d9751185d4636bb8fcd2c944331621364bb297c1cd03156086eb98"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "all_12_pngs_byte_identical": true,
+        "game_states_identical": true,
+        "work_saving_ms": 0.6280000000000001,
+        "work_saving_pct": 5.384549429820802
+      },
+      "riley-perspective": {
+        "baseline": {
+          "windows": [
+            {
+              "label": "riley-perspective-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 36
+            },
+            {
+              "label": "riley-perspective-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.5,
+              "max_work_ms": 22.2,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 172
+            },
+            {
+              "label": "riley-perspective-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.9,
+              "max_work_ms": 21.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 300
+            },
+            {
+              "label": "riley-perspective-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 24.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 316
+            },
+            {
+              "label": "riley-perspective-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.4,
+              "max_work_ms": 18.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 444
+            },
+            {
+              "label": "riley-perspective-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.5,
+              "max_work_ms": 19.1,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 484
+            },
+            {
+              "label": "riley-perspective-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.5,
+              "max_work_ms": 21.3,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 500
+            },
+            {
+              "label": "riley-perspective-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 23.9,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 524
+            },
+            {
+              "label": "riley-perspective-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.4,
+              "max_work_ms": 22.2,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 636
+            },
+            {
+              "label": "riley-perspective-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 732
+            }
+          ],
+          "route": "riley-perspective",
+          "weighted_avg_work_ms": 20.328999999999997,
+          "max_work_ms": 28.3,
+          "max_logged_stack_used_bytes": 1684,
+          "end_vhash": "11e44755",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1248 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1056 y=352 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1120 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=768 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df",
+            "home-stage.png": "e938bbb713bf73e3df7473b6fd72992ad77e8bcbca2aa69287cf0c1eb921b99f",
+            "lab-path.png": "a97a5ebb1c8fd2589364daeb4f3a8014f998df09175b8d9756e4ae9c0aad759f",
+            "lab-soil.png": "f4be294529f2c8b3e110b52bbcaa64453afe15f33922f4114f53a4d2dcd597b9",
+            "peg-avenue.png": "d1255b6787b4ddc1c3d6d87b523ce2176f1e00f85a764ad318bc690224f6fdd8",
+            "return-stage.png": "5cd3b77c0a4537131394d7734289d3677e611c93214e0321bbc4ec78f951ac62",
+            "rim-south.png": "40c0e13384ad480f2d248b9610a9bc19f46c63ad0c5bb66d182ab52e9d62e4e8",
+            "soil-rim.png": "39f14a5fffaa4a4d36306f19359c2f9128263ec521ac0c655605d3b047b39935",
+            "south-peg.png": "37fae28a6c30c83bbee25ec45816b7b1d6c69b4b3e862e0d1de0740270316445",
+            "stage-home.png": "03d1ef984a00c82476c65cf3f58bcad6668e8f83d1b2ebe24fb7daeb5ce32443",
+            "stage-lab.png": "a7dd24f6e068309b7cfe2bdf22a65016a66a94b69a17e083df876acba38945c6",
+            "start.png": "c1b605484e40bf36b7a1f93eb3dfdc95b18691a8e1e7546c5e8d8f49ca2cf830"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "final": {
+          "windows": [
+            {
+              "label": "riley-perspective-home-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 36
+            },
+            {
+              "label": "riley-perspective-stage-lab",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.5,
+              "max_work_ms": 22.2,
+              "ticks": 120,
+              "video_frames": 240,
+              "histogram": {
+                "2": 120
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 172
+            },
+            {
+              "label": "riley-perspective-lab-path",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.9,
+              "max_work_ms": 21.2,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 300
+            },
+            {
+              "label": "riley-perspective-lab-soil",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 24.8,
+              "ticks": 128,
+              "video_frames": 256,
+              "histogram": {
+                "2": 128
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 316
+            },
+            {
+              "label": "riley-perspective-soil-rim",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.4,
+              "max_work_ms": 18.9,
+              "ticks": 32,
+              "video_frames": 64,
+              "histogram": {
+                "2": 32
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 444
+            },
+            {
+              "label": "riley-perspective-rim-south",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 18.5,
+              "max_work_ms": 19.1,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 484
+            },
+            {
+              "label": "riley-perspective-south-peg",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.5,
+              "max_work_ms": 21.3,
+              "ticks": 16,
+              "video_frames": 32,
+              "histogram": {
+                "2": 16
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 500
+            },
+            {
+              "label": "riley-perspective-peg-avenue",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 21.1,
+              "max_work_ms": 23.9,
+              "ticks": 112,
+              "video_frames": 224,
+              "histogram": {
+                "2": 112
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 524
+            },
+            {
+              "label": "riley-perspective-return-stage",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 20.4,
+              "max_work_ms": 22.2,
+              "ticks": 88,
+              "video_frames": 176,
+              "histogram": {
+                "2": 88
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 636
+            },
+            {
+              "label": "riley-perspective-stage-home",
+              "logic_ticks_s": 30.0,
+              "drawn_frames_s": 30.0,
+              "avg_work_ms": 19.9,
+              "max_work_ms": 28.3,
+              "ticks": 136,
+              "video_frames": 272,
+              "histogram": {
+                "2": 136
+              },
+              "max_refreshes": 2,
+              "max_gap_ms": 33.5,
+              "worst_tick": 732
+            }
+          ],
+          "route": "riley-perspective",
+          "weighted_avg_work_ms": 20.328999999999997,
+          "max_work_ms": 28.3,
+          "max_logged_stack_used_bytes": 1684,
+          "end_vhash": "11e44755",
+          "states": [
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1248 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1056 y=352 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=1120 y=416 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=768 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295",
+            "Hoof: state gen=0 actor=0 flags=00 x=224 y=864 survey=0 archive=0 stock=0",
+            "Hoof: record site=4294967295 collector=4294967295 custodian=4294967295 analyst=4294967295"
+          ],
+          "shots": {
+            "final-notebook.png": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df",
+            "home-stage.png": "e938bbb713bf73e3df7473b6fd72992ad77e8bcbca2aa69287cf0c1eb921b99f",
+            "lab-path.png": "a97a5ebb1c8fd2589364daeb4f3a8014f998df09175b8d9756e4ae9c0aad759f",
+            "lab-soil.png": "f4be294529f2c8b3e110b52bbcaa64453afe15f33922f4114f53a4d2dcd597b9",
+            "peg-avenue.png": "d1255b6787b4ddc1c3d6d87b523ce2176f1e00f85a764ad318bc690224f6fdd8",
+            "return-stage.png": "5cd3b77c0a4537131394d7734289d3677e611c93214e0321bbc4ec78f951ac62",
+            "rim-south.png": "40c0e13384ad480f2d248b9610a9bc19f46c63ad0c5bb66d182ab52e9d62e4e8",
+            "soil-rim.png": "39f14a5fffaa4a4d36306f19359c2f9128263ec521ac0c655605d3b047b39935",
+            "south-peg.png": "37fae28a6c30c83bbee25ec45816b7b1d6c69b4b3e862e0d1de0740270316445",
+            "stage-home.png": "03d1ef984a00c82476c65cf3f58bcad6668e8f83d1b2ebe24fb7daeb5ce32443",
+            "stage-lab.png": "a7dd24f6e068309b7cfe2bdf22a65016a66a94b69a17e083df876acba38945c6",
+            "start.png": "c1b605484e40bf36b7a1f93eb3dfdc95b18691a8e1e7546c5e8d8f49ca2cf830"
+          },
+          "save_sha256_after": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260",
+          "save_unchanged": true
+        },
+        "all_12_pngs_byte_identical": true,
+        "game_states_identical": true,
+        "work_saving_ms": 0.0,
+        "work_saving_pct": 0.0
+      }
+    },
+    "memory": {
+      "baseline": {
+        "active_rom_bytes": 13731456,
+        "padded_rom_bytes": 33554432,
+        "free_rom_bytes": 19822976,
+        "ewram_used_bytes": 150108,
+        "ewram_free_bytes": 112036,
+        "main_stack_reserve_bytes": 6876,
+        "max_logged_stack_used_bytes": 2728,
+        "observed_stack_margin_bytes": 4148,
+        "overlay_slot_bytes": 10740,
+        "overworld_overlay_bytes": 10740
+      },
+      "final": {
+        "active_rom_bytes": 13976168,
+        "padded_rom_bytes": 33554432,
+        "free_rom_bytes": 19578264,
+        "ewram_used_bytes": 150108,
+        "ewram_free_bytes": 112036,
+        "main_stack_reserve_bytes": 6988,
+        "max_logged_stack_used_bytes": 2728,
+        "observed_stack_margin_bytes": 4260,
+        "overlay_slot_bytes": 10628,
+        "overworld_overlay_bytes": 10628
+      }
+    },
+    "limitations": [
+      "Functional journey FPS uses synchronized inputs and is not ordinary speed evidence.",
+      "Ordinary cadence statistics cover the 40 named existing route windows, excluding setup/notebook transitions.",
+      "Work means are weighted from the harness's rounded per-window reports.",
+      "Stack use is the maximum high-water value reported by the ROM, not a new per-instruction stack probe."
+    ]
+  },
+  "memory_bytes": {
+    "original": {
+      "baseline": {
+        "active_rom": 31762748,
+        "ewram_used": 259380,
+        "iwram_used": 25824,
+        "ow_overlay": 11060,
+        "overlay_slot": 11096,
+        "main_stack_reserve": 6176
+      },
+      "final": {
+        "active_rom": 32007156,
+        "ewram_used": 259380,
+        "iwram_used": 25824,
+        "ow_overlay": 10644,
+        "overlay_slot": 11096,
+        "main_stack_reserve": 6176
+      }
+    },
+    "hoof": {
+      "baseline": {
+        "active_rom": 13731456,
+        "ewram_used": 150108,
+        "iwram_used": 25124,
+        "ow_overlay": 10740,
+        "overlay_slot": 10740,
+        "main_stack_reserve": 6876
+      },
+      "final": {
+        "active_rom": 13976168,
+        "ewram_used": 150108,
+        "iwram_used": 25012,
+        "ow_overlay": 10628,
+        "overlay_slot": 10628,
+        "main_stack_reserve": 6988
+      }
+    }
+  },
+  "correctness": {
+    "whole_2d_frames_identical": 1008,
+    "whole_2d_windows": 30,
+    "whole_3d_frames_identical": 610,
+    "sprite_cases": 47818,
+    "sprite_layers": 51347,
+    "sprite_guarded_arm_calls": 102696,
+    "tile_lighting_comparisons": 20506,
+    "tile_lighting_direct_guards": 4624,
+    "terrain_golden_pages": 240,
+    "flat_fullpage_abi_cases": 3520,
+    "native_unit_tests": 1956,
+    "native_failures": 0,
+    "gba_suite": "PASS",
+    "hoof_controller_processes": 50,
+    "terrain_mutation_golden_failures": 174,
+    "mirror_guard_mutation_rejected": true
+  },
+  "log_sha256": {
+    "ordinary_original": "8cc83e55a3afc93c84d32b07e0c128d365c50738d39a30b194be01dd43873057",
+    "parity_original": "c147759bc0b77bdb1eed8a7825f51dda6b4c6bf5607dc6c2d59af7f3e2840634",
+    "sprites": "612def4b897684f28484b8454f9a3751784bb423d5468dc7acae87138502ef05",
+    "tile_lighting": "2033ccc2648d5149d3b6bd9534368f344941a7ff87edad5afe9a48a1a9221f7d",
+    "terrain": "14cf7e2e5c82a51ee654b7c3d281389819b64a92115dfc7185554bac088aafe8",
+    "flat_spans": "811eae41249b35ebcdce3cb799eceff158bec2a28e606cd82efc0fcde3348245",
+    "gba_suite": "6a4e5850ba4c19972635d734b22b3f36c092e5de14906282e1385a9a6f43536d",
+    "native": "ad3f926da403bb86d46413ea01b0f44f68f8d521c7b50c56c7ac6dfde14cd4e3",
+    "sanitizers": "8b12f1952493682836b3a6e2c54932f229fc49ceb4453dbbfab82d85fe837aa6",
+    "generated": "5ba112bfaff228627bec29f346f7c8e5805208aa65413a179a879fc6af30a002"
+  },
+  "limits": [
+    "Original GBA is not uniformly30 drawn FPS; night park29.0 and invaded night cold turns29.3 in this route.",
+    "Cathedral first/third-person21.6/22.3FPS; a small flat-kernel saving does not establish drawn-FPS gain.",
+    "2D entry/loading windows reach200.9ms; these are separate from active movement windows.",
+    "Finite emulator/host tests; no new physical-console verification.",
+    "Local LeakSanitizer disabled because environment rejects ptrace; ASan and UBSan remained enabled.",
+    "No production change outside gba; this pass does not supply new PS1/PS2/Dreamcast binaries."
+  ]
+}

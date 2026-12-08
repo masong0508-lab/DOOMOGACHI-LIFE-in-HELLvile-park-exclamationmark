@@ -18,8 +18,10 @@
 typedef struct OwLuts {
     uint32_t tab[OW_LUT_TABLES][64];       /* way w, class slot s: [w * nc + s] (words: built 4 at a time) */
     const uint8_t *key[OW_LUT_TABLES];     /* the colormap a way holds */
-    uint8_t ways, victim;
-    /* (V4) what the cached tables were built for (ow_frame_luts_keep): the frame's night / tint */
+    uint8_t ways, victim, classes; /* classes uses existing pointer-alignment padding */
+    /* (V4) what the cached tables were built for (ow_frame_luts_keep):
+     * maps and active colour classes. Dither density only chooses which
+     * screen pixels use each class; it does not change a class's table. */
     const uint8_t *s_nm, *s_tm;
     int8_t s_night, s_tint;
     uint8_t s_ok, dirty;           /* dirty: a table was built since the frame's start */
@@ -48,6 +50,10 @@ void ow_blit(int x0, int x1, int y0, int y1, const uint8_t *src, int sstride) IW
 void ow_ground(const uint8_t *const *tiles, int ntiles, int o, int y0, int y1, int r0) IWRAM_CALL;
 void ow_out(uint16_t *dst, const uint8_t *src, int n);   /* ow_loops.s */
 void ow_tile16(uint16_t *dst, const uint8_t *src, int rows);   /* ow_loops.s */
+/* Build a 16x16 top tile from a non-null 64x64 texture, sampling at
+ * (4*x+1,4*y+1) and applying cm then the current ordered night/tint maps.
+ * dst is writable EWRAM, and OVL_OW must already be loaded. */
+void ow_build_tile(uint8_t *dst, const uint8_t *src, const uint8_t *cm) IWRAM_CALL;
 /* Repeat one tile across a ground run: halfword-aligned dst, word-aligned
  * src, 1..16 rows, tiles > 0, and the complete run inside the viewport.
  * OVL_OW must already be loaded. */
@@ -97,7 +103,7 @@ void ow_flip_row(uint8_t *d, const uint8_t *s, int n);
  * point owf.luts at L, emptied (overworld.c; plat_overworld per frame,
  * owtest.c per case) */
 void ow_frame_luts(OwLuts *L);
-/* (V4) the same, but the tables built for the same night / tint (levels and maps) as the last
+/* (V4) the same, but the tables built for the same active classes and night / tint maps as the last
  * frame stay valid (the colormaps are constant, so nothing else changes them): L (the frame's
  * working copy, in IWRAM: the pixel loops read it every pixel) is loaded from the backing copy
  * `store` (EWRAM, slow to read) when its signature matches, else emptied; ow_frame_luts_end(L, store)

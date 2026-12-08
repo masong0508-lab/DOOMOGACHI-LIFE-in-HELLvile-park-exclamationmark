@@ -660,6 +660,41 @@ test-ow-sprite-pixels: $(OW_SPRITE_PIXELS_TEST)
 	$(OW_SPRITE_PIXELS_TEST) "$(OW_SPRITE_BASE)" "$(OW_SPRITE_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
+# Actual ARM terrain-cache misses, including all dither thresholds, custom
+# maps, byte alignments, and safe scalar fallbacks in other overlay modes.
+OW_TILE_LIGHT_BASE ?= $(BUILD)/doomogachi.gba
+OW_TILE_LIGHT_BASE_NM ?= $(basename $(OW_TILE_LIGHT_BASE)).nm
+OW_TILE_LIGHT_TEST := $(BUILD)/test_ow_tile_lighting
+.PHONY: test-ow-tile-lighting
+$(OW_TILE_LIGHT_TEST): $(GBA)/harness/test_ow_tile_lighting.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-ow-tile-lighting: $(OW_TILE_LIGHT_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(OW_TILE_LIGHT_TEST) "$(OW_TILE_LIGHT_BASE)" "$(OW_TILE_LIGHT_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# Actual ARM floor/ceiling spans, including signed coefficients and wrapped
+# texture coordinates. A same-ROM run checks pixels/ABI; the optional
+# baseline mode also measures, but never substitutes for ordinary play FPS.
+R3D_FLAT_BASE ?= $(BUILD)/doomogachi.gba
+R3D_FLAT_BASE_NM ?= $(basename $(R3D_FLAT_BASE)).nm
+R3D_FLAT_TEST := $(BUILD)/test_r3d_flat
+.PHONY: test-r3d-flat
+$(R3D_FLAT_TEST): $(GBA)/harness/test_r3d_flat.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-r3d-flat: $(R3D_FLAT_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(R3D_FLAT_TEST) "$(R3D_FLAT_BASE)" "$(R3D_FLAT_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
 # --- L2a: one text path: the Spanish Options help marquee and the Unlocks
 # header are translated on the GBA too (harness expect-text) ---
 test-lang: harness

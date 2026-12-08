@@ -13,4 +13,9 @@
 const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
                                       const uint8_t *cm, int x, int y);
 
+/* Canonical art only: unlit horizontal reversal and its exact row bounds.
+ * O(1) validated lookup in the optional MIR1 tail, with the original width
+ * as source stride. Returns NULL (and clears *bounds) when unavailable. */
+const uint8_t *gba_sprite_mirror_pixels(const DoomoImage *img, const uint8_t **bounds);
+
 #endif

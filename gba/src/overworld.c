@@ -29,6 +29,7 @@
 #include "ow_int.h"
 #include "canvas_int.h"
 #include "video_int.h"
+#include "sprite_shades.h"
 #include "doomo/sprites.h"
 #include "r3d_int.h"                 /* r3d_cmrow: its colormap rows share the VRAM gaps */
 #include "doomo/textures.h"
@@ -43,6 +44,13 @@
 #define BLOCK_H 10
 #define CACHE_SETS 32            /* power of two: the set is a mask  */
 #define CACHE_WAYS 2
+
+DOOMO_STATIC_ASSERT(sizeof(OwLuts) == 2096 && offsetof(OwLuts, classes) == 2082 &&
+                    offsetof(OwLuts, s_nm) == 2084 && offsetof(OwLuts, s_night) == 2092 &&
+                    offsetof(OwLuts, dirty) == 2095, ow_lut_class_uses_padding);
+DOOMO_STATIC_ASSERT(offsetof(OwFrame, night) == 28 && offsetof(OwFrame, tint_level) == 32 &&
+                    offsetof(OwFrame, night_map) == 36 && offsetof(OwFrame, tint_map) == 40,
+                    ow_tile_builder_frame_layout);
 
 typedef struct OwTile {
     uint8_t  pix[TILE * TILE];   /* first: word aligned for ow_ground */
@@ -78,7 +86,7 @@ typedef struct OwLit {
 } OwLit;
 static OwLit lc;
 
-const uint8_t ow_bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+const uint8_t ow_bayer[16] __attribute__((aligned(4))) = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
 OwFrame owf;
 
@@ -192,7 +200,12 @@ static void frame_luts(OwLuts *L, OwLuts *store)
     for (c = 0; c < 4; c++) owf.slot[c] = (uint8_t)(((present >> c) & 1) ? nc++ : 0xFF);
     owf.nc = (uint8_t)nc;
     L->ways = (uint8_t)(OW_LUT_TABLES / nc);
-    if (store && store->s_ok && store->s_night == owf.night && store->s_tint == owf.tint_level &&
+    L->classes = (uint8_t)present;
+    /* Changing a dither threshold can move pixels between existing
+     * classes without changing any composed colour table. The class
+     * mask also fixes slot order and way count, so reuse remains exact
+     * across the invasion's tint pulse and all matching night states. */
+    if (store && store->s_ok && store->classes == present &&
         store->s_nm == owf.night_map && store->s_tm == owf.tint_map) {
         memcpy(L->tab, store->tab, sizeof(L->tab));      /* (words, 2 KB: EWRAM -> IWRAM) */
         memcpy(L->key, store->key, sizeof(L->key));
@@ -269,6 +282,10 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
     {
         const uint8_t *cm = doomo_colormap[lvl];
         uint8_t avg = tp ? 0 : texture_avg(tex);
+        if (tp && !front && iwram_ovl_current() == OVL_OW) {
+            ow_build_tile(t->pix, tp, cm);
+            return t;
+        }
         if (!front) {
             for (y = 0; y < TILE; y++)
                 for (x = 0; x < TILE; x++) {
@@ -402,22 +419,35 @@ static ROM_COLD void blit_tile(int x0, int x1, int y0, int y1,
     ow_blit(x0, x1, y0, y1, src, stride);
 }
 
-/* tile at screen (px, py) lifted by `lift` pixels, clipped to the view */
-static IWRAM_OW_CODE void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
+/* Adjacent equal raised tops share one source tile. Setup stays in ROM;
+ * the existing ARM run copier reads each source row once. No cached
+ * source pointer survives another terrain lookup or allocation. */
+static ROM_COLD void draw_tile_run(int px, int py, int tex, int lvl, int lift, int count, OwMemo *mo)
 {
     const uint8_t *src;
-    int x0 = px, x1 = px + TILE, y0 = py - lift, y1 = py - lift + TILE;
+    int a, whole;
+    int x0 = px, x1 = px + count * TILE, y0 = py - lift, y1 = py - lift + TILE;
     if (x0 < owf.ox) x0 = owf.ox;
     if (x1 > owf.ox + owf.ow) x1 = owf.ox + owf.ow;
     if (y0 < owf.oy) y0 = owf.oy;
     if (y1 > owf.oy + owf.oh) y1 = owf.oy + owf.oh;
     if (x0 >= x1 || y0 >= y1) return;
-    src = tile_src(lit_memo(mo, tex, lvl, 0));
-    if (x0 == px && x1 == px + TILE && !(px & 1))
-        ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (px >> 1),
-                  src + (y0 - (py - lift)) * TILE, y1 - y0);
-    else
-        blit_tile(x0, x1, y0, y1, src + (y0 - (py - lift)) * TILE + (x0 - px), TILE);
+    src = tile_src(lit_memo(mo, tex, lvl, 0)) + (y0 - (py - lift)) * TILE;
+    a = px + ((x0 - px) / TILE) * TILE;
+    if (x0 > a) {
+        int end = DOOMO_MIN(a + TILE, x1);
+        blit_tile(x0, end, y0, y1, src + x0 - a, TILE);
+        a += TILE;
+    }
+    whole = (x1 - a) / TILE;
+    if (whole > 0) {
+        if (whole > 1)
+            ow_tile16_run(gba_back + y0 * (SCREEN_W / 2) + (a >> 1), src, y1 - y0, whole);
+        else
+            ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (a >> 1), src, y1 - y0);
+        a += whole * TILE;
+    }
+    if (a < x1) blit_tile(a, x1, y0, y1, src, TILE);
 }
 
 /* front face of a block: h rows at the bottom of the cell (cached, lit
@@ -491,6 +521,23 @@ static ROM_COLD int draw_body_shaded(const DoomoImage *img, int x, int y, const 
 }
 #endif
 
+/* Mirrored canonical art uses unlit reversed ROM pixels, so the existing
+ * batch applies lighting at the real screen phase. Keep lookup/validation
+ * in ROM and preserve the ordinary path for mutable art or absent banks. */
+static ROM_COLD void draw_mirrored_sprite(const DoomoImage *img, int x, int y, const uint8_t *cm)
+{
+    const uint8_t *bounds, *pixels = gba_sprite_mirror_pixels(img, &bounds);
+    DoomoImage mirror;
+    if (!pixels) { ow_sprite(img, x, y, 1, BB_FLIPX, cm); return; }
+    mirror = *img;
+    mirror.pix = pixels;
+    mirror.uid = 0;                      /* the temporary image is not canonical art */
+    if (cm == doomo_art_colormap[15] && (!owf.luts || (!owf.night && !owf.tint_level)))
+        ow_sprite_spans(&mirror, x, y, bounds);
+    else
+        ow_sprite_spans_lit(&mirror, x, y, bounds, cm);
+}
+
 static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
 {
     const DoomoImage *img = b->img;
@@ -528,11 +575,13 @@ static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
     /* Static row bounds omit only transparent source pixels. Level 15 of
      * the original palette is identity; every other lighting state uses
      * the same composed class tables as the general sprite kernel. */
-    if (s == 1 && !(b->flags & (BB_FLIPX | BB_TRANSLUCENT)) &&
+    if (s == 1 && !(b->flags & BB_TRANSLUCENT) &&
         !owf.ox && !owf.oy && owf.ow == SCREEN_W && owf.oh == SCREEN_H) {
         uint32_t frame = img->uid - DOOMO_ART_SPR_UID;
         int raw = lvl == 15 && doomo_colormap == doomo_art_colormap && !owf.night && !owf.tint_level;
-        if (frame < doomo_art_frame_total && img == &doomo_art_frames[frame] &&
+        if (b->flags & BB_FLIPX)
+            draw_mirrored_sprite(img, x0, y0, doomo_colormap[lvl]);
+        else if (frame < doomo_art_frame_total && img == &doomo_art_frames[frame] &&
             doomo_art_frame_rows[frame] != DOOMO_ART_ROW_NONE &&
             (uint32_t)doomo_art_frame_rows[frame] + img->h <= doomo_art_row_total) {
             const uint8_t *bounds = &doomo_art_row_bounds[doomo_art_frame_rows[frame]][0];
@@ -773,20 +822,37 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
     fm.t = tm.t = 0;
     for (ty = ty0; ty <= ty1; ty++) {
         int32_t row_bottom = (int32_t)(ty + 1) * DOOMO_CELL_UNITS;
-        int sy = owf.oy + ty * TILE - owf.scrolly + TILE - 1;   /* contact lines */
+        int py = owf.oy + ty * TILE - owf.scrolly;
+        int sy = py + TILE - 1;   /* contact lines */
         int sy_on = sy >= owf.oy && sy < owf.oy + owf.oh;
         int rx0 = 0, rx1 = 0, cx0, cx1;
+        int top_px = 0, top_tex = 0, top_lvl = 0, top_h = 0, top_count = 0;
         uint32_t mask = rmask[ty - ty0];
         int k;
         for (k = 0; mask; k++, mask >>= 1) {
             const int tx = txa + k;
             const DoomoCell *c;
-            int px = pxa + k * TILE, py = owf.oy + ty * TILE - owf.scrolly;
-            int lvl, h;
+            int px = pxa + k * TILE;
+            int lvl, h, tex;
             if (!(mask & 1)) continue;
             c = cell_at(m, tx, ty);
             lvl = cell_level(c);
             h = raise_h(c);
+            tex = c->wall && !c->floor_tex ? c->wall : c->floor_tex;
+            /* Reuse the exact values already needed by the front pass.
+             * A gap, texture, light or height change ends this top run.
+             * Fronts and tops are disjoint within one cell; neighboring
+             * columns are disjoint too. Resolve the source only when
+             * drawing, after any intervening front-cache allocations. */
+            if (top_count && (top_px + top_count * TILE != px || top_tex != tex ||
+                              top_lvl != lvl || top_h != h)) {
+                draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &tm);
+                top_count = 0;
+            }
+            if (!top_count) {
+                top_px = px; top_tex = tex; top_lvl = lvl; top_h = h;
+            }
+            top_count++;
             /* (G2) a front face the next row's top covers (the cell below is
              * raised at least as high: its top spans rows py + 16 - h' ..
              * py + 32 - h' of this column, h' <= 14, and is drawn after
@@ -796,8 +862,6 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
             cx0 = cx1 = 0;
             if (raise_h(cell_at(m, tx, ty + 1)) < h)
                 draw_front(px, py, c->wall ? c->wall : c->floor_tex, lvl, h, &cx0, &cx1, &fm);
-            if (c->wall) draw_tile(px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h, &tm);
-            else draw_tile(px, py, c->floor_tex, lvl + 1, h, &tm);
             /* this block's contact line joins the run, or flushes it */
             if (cx0 < cx1 && sy_on) {
                 if (cx0 != rx1) {
@@ -807,6 +871,8 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                 rx1 = cx1;
             }
         }
+        if (top_count)
+            draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &tm);
         if (rx0 < rx1)
             ow_shade(rx0, rx1, sy, sy + 1, doomo_colormap[3]);
         while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {

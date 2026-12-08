@@ -16,7 +16,8 @@
 #include "doomo/sprites.h"
 #include "sprite_shades_format.h"
 
-enum { HASH_BUCKETS = 65536, KIND_PIXELS = 1, KIND_PHASES, KIND_STATE };
+enum { HASH_BUCKETS = 65536, KIND_PIXELS = 1, KIND_PHASES, KIND_STATE,
+       KIND_MIRROR_ROWS, KIND_MIRROR_INDEX };
 typedef struct Entry {
     uint64_t hash;
     uint32_t offset, length, next;
@@ -89,7 +90,7 @@ static uint32_t intern(const uint8_t *data, uint32_t size, unsigned kind)
     heads[bucket] = nentry++;
     if (kind == KIND_PIXELS) { pixel_buffers++; stored_pixels += size; }
     else if (kind == KIND_PHASES) phase_tables++;
-    else state_tables++;
+    else if (kind == KIND_STATE) state_tables++;
     return offset;
 }
 
@@ -172,10 +173,56 @@ static int colour_phases(uint8_t *out, const DoomoImage *img, int level, int nig
     return 1;
 }
 
+/* Every canonical image is eligible, independent of scene or resident.
+ * Keep the source unlit: the existing span renderer applies the current
+ * screen-space colour classes after reversal, including arbitrary maps. */
+static void mirror_bank(void)
+{
+    uint8_t *index = (uint8_t *)calloc(frames, 8u);
+    uint32_t frame, table, footer, start = used, supported = 0;
+    if (!index) die("cannot allocate mirror index");
+    for (frame = 0; frame < frames; frame++) {
+        const DoomoImage *img = &doomo_art_frames[frame];
+        uint32_t w = img->w, h = img->h, length = w * h, x, y;
+        uint8_t *pixels, *rows;
+        if (w > DOOMO_ART_ROW_END_MASK) continue;
+        pixels = (uint8_t *)malloc(length + h * 2u);
+        if (!pixels) die("cannot allocate mirrored image");
+        rows = pixels + length;
+        for (y = 0; y < h; y++) {
+            uint32_t first = w, last = 0, opaque = DOOMO_ART_ROW_OPAQUE;
+            for (x = 0; x < w; x++) {
+                uint8_t value = img->pix[y * w + w - 1u - x];
+                pixels[y * w + x] = value;
+                if (value) { if (first == w) first = x; last = x + 1u; }
+            }
+            if (!last) { rows[y * 2u] = rows[y * 2u + 1u] = 0; continue; }
+            for (x = first; x < last; x++) if (!pixels[y * w + x]) opaque = 0;
+            rows[y * 2u] = (uint8_t)first;
+            rows[y * 2u + 1u] = (uint8_t)(last | opaque);
+        }
+        put32(index + frame * 8u, intern(pixels, length, KIND_PIXELS));
+        put32(index + frame * 8u + 4u, intern(rows, h * 2u, KIND_MIRROR_ROWS));
+        free(pixels);
+        supported++;
+    }
+    table = intern(index, frames * 8u, KIND_MIRROR_INDEX);
+    footer = reserve(GBA_SPRITE_MIRROR_FOOTER_WORDS * 4u);
+    put32(blob + footer, GBA_SPRITE_MIRROR_MAGIC);
+    put32(blob + footer + 4u, frames);
+    put32(blob + footer + 8u, table);
+    put32(blob + footer + 12u, 0);
+    free(index);
+    printf("sprite_shades: MIR1 %u canonical frames, %u appended bytes, no runtime pixel storage\n",
+           supported, used - start);
+}
+
 int main(int argc, char **argv)
 {
     uint8_t *frame_offsets, *phases;
     uint32_t key, i, max_pixels = 0, requested = 0, emitted = 0, skipped = 0, states = 0;
+    uint32_t shaded_buffers;
+    uint64_t shaded_bytes;
     uint32_t zero_maps = 0, nonzero_maps = 0;
     FILE *file;
     if (argc != 2) {
@@ -237,6 +284,9 @@ int main(int argc, char **argv)
             states++;
         }
     }
+    shaded_buffers = pixel_buffers;
+    shaded_bytes = stored_pixels;
+    mirror_bank();
     put32(blob, GBA_SPRITE_SHADES_MAGIC);
     put32(blob + 4, used);
     put32(blob + 8, frames);
@@ -247,8 +297,8 @@ int main(int argc, char **argv)
     if (fclose(file) != 0) { remove(argv[1]); die("cannot close output file"); }
     printf("sprite_shades: %u bytes; %u frames, %u/%u states, %u/%u requested frame states; %u unsafe fallbacks\n",
            used, frames, states, (unsigned)GBA_SPRITE_SHADES_KEY_COUNT, emitted, requested, skipped);
-    printf("sprite_shades: %u unique padded buffers (%llu/%llu padded bytes, %llu original pixel bytes), %u phase tables, %u state tables\n",
-           pixel_buffers, (unsigned long long)stored_pixels, (unsigned long long)padded_pixels,
+    printf("sprite_shades: %u unique shaded padded buffers (%llu/%llu padded bytes, %llu original pixel bytes), %u phase tables, %u state tables\n",
+           shaded_buffers, (unsigned long long)shaded_bytes, (unsigned long long)padded_pixels,
            (unsigned long long)logical_pixels, phase_tables, state_tables);
     printf("sprite_shades: palette zero->nonzero %u; nonzero->zero %u; source transparency preserved\n",
            zero_maps, nonzero_maps);
