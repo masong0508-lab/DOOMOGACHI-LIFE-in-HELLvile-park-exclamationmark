@@ -32,6 +32,7 @@
 #define DOOMO_FAMILY_H
 
 #include "types.h"
+#include "resident.h"
 #include "life.h"
 #include "life_contract.h"
 
@@ -97,6 +98,30 @@ typedef struct FamilyIdentity {
 /* The cap of the household now (tier from the unlocks; the GBA's smaller
  * numbers on the GBA). */
 int  family_cap(void);
+/* Manual new residents / household members open after Chapter 1's
+ * "Welcome Home" achievement. Existing people, care, story rewards and
+ * autonomous social households remain available. A later legacy story
+ * is recognized without changing its saved members or adding a save field. */
+int  family_creation_unlocked(void);
+const char *family_creation_hint(void);
+/* Neighbours may form a two-person shared home through their ordinary
+ * venue encounters. Their resident ids and story positions never move.
+ * The lower id owns the generated room; either person's door visits it.
+ * Lookups are read-only (no RNG), and callers drawing every frame should
+ * cache their answer on entry/selection. Existing six-byte edges save the
+ * home and the player's wait advice; no new save section or RAM table. */
+int  family_shared_partner(int id);       /* other resident, or -1 */
+int  family_shared_owner(int id);         /* owner, self if single, -1 invalid */
+int  family_shared_members(int id, uint16_t *out, int cap); /* total 1 or 2 */
+int  family_shared_eligible(int a, int b);
+const char *family_shared_reason(int a, int b);
+int  family_shared_encounter(int a, int b); /* 1 when a real venue chat forms a home */
+enum { FAMHOME_INELIGIBLE = -1, FAMHOME_WAIT, FAMHOME_THINKING,
+       FAMHOME_FORMED, FAMHOME_ALREADY };
+int  family_shared_advise(int a, int b, int encourage);
+/* Save/graph normalization: discard invalid or overlapping home flags,
+ * keeping the first sorted pair. It never adds a relationship. */
+void family_shared_normalize(void);
 /* The household tiers (S-HOUSE): 0 at the start, 1 once the story is
  * finished (UL_LIFE_HOUSEHOLD_T1), 2 once it is finished again in New Game+
  * (UL_LIFE_HOUSEHOLD_T2). The tier ids have no unlock table entry (K0's

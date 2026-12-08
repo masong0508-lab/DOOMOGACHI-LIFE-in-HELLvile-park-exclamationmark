@@ -69,6 +69,8 @@
 /* --- end S0 --- */
 #define UL_IDS_STORY_FIRST       608
 #define UL_IDS_STORY_LAST        735
+/* Existing "Welcome Home" achievement: a persistent Chapter 1 finish. */
+#define UL_STORY_CH1_DONE        644
 /* --- S0: the story range's sub-blocks (SPEC R7, C14) ---
  *   608..610  modes (united park, Hellvile visits, NG+)
  *   611..629  jukebox: USTORY_SONG_FIRST + SONG_* - 1 (the 19 old songs)

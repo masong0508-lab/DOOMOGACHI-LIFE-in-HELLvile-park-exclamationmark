@@ -43,6 +43,8 @@ extern int ui_text_entry_feed(int c) WEAKFN;
 #include "doomo/items.h"
 #include "doomo/sim.h"
 #include "doomo/lang.h"
+#include "doomo/unlocks.h"
+extern int unlock_grant_quiet(int id) WEAKFN;
 extern int story_flag(int f) WEAKFN;
 extern int inv_count(int item) WEAKFN;
 extern int inv_add(int item, int n) WEAKFN;
@@ -323,6 +325,11 @@ static void run(void)
         g_entropy_pin = (uint32_t)n;
         g_entropy_pinned = 1;
         reply(1, "seed", a);
+    } else if (!strcmp(c, "welcome-home")) {
+        if (HAVE(unlock_grant_quiet)) {
+            unlock_grant_quiet(UL_STORY_CH1_DONE);
+            reply(1, "story-welcome-home", NULL);
+        } else reply(0, "story milestone unavailable", NULL);
     } else if (!strcmp(c, "expect-flag")) {
         /* iarg = the flag, arg = the wanted value (default 1) */
         int want = a[0] ? (a[0] != '0') : 1;

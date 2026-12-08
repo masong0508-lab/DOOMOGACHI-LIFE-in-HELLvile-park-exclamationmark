@@ -84,6 +84,13 @@ jobs:
       - name: Unit tests + headless playthrough (240x160 and 320x240)
         run: make -C core test -j"$(nproc)"
 
+      - name: Shared households and save migration with the GBA resident budget
+        run: |
+          make -C core all talk LIVE=500 BUILD=build-500 -j"$(nproc)"
+          cd core
+          build-500/tests shared_home --golden tests/golden --tmp build-500/shared-home
+          build-500/tests creator_polish --golden tests/golden --tmp build-500/creator-review
+
       - name: Body continuity with the actual GBA slice policy branch
         run: python3 core/tools/tests/body_continuity.py --native-build core/build --out core/build/body-continuity
 
@@ -180,6 +187,9 @@ jobs:
 
       - name: Build the engine-test ROM
         run: make -C gba engine-test -j"$(nproc)"
+
+      - name: Play the household story lock, creator review and saved unlock
+        run: make -C gba test-creator-review
 
       # libmgba runs fully headless (no X / audio device needed).
       - name: Headless harness (engine tour, flash save round trip, game smoke)
@@ -763,6 +773,12 @@ jobs:
           cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
             --out sequel/ports/ps1/build/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Play the household story lock, creator review and saved unlock
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        run: |
+          python3 ps1/harness/run.py --cue ps1/build/doomogachi.cue \
+            --map ps1/build/doomogachi.map --script core/tests/scripts/creator_review.txt \
+            --out ps1/build/creator-review --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
       - name: Verify first-person draw distance and record uninterrupted pacing windows
         if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
         run: |
@@ -801,6 +817,14 @@ jobs:
         with:
           name: ps1-view-distance
           path: ps1/build/view-distance
+          if-no-files-found: ignore
+
+      - name: Upload household creation and review observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps1-creator-review
+          path: ps1/build/creator-review
           if-no-files-found: ignore
 
   # The trailer only re-renders when something it is built from changed (or on

@@ -14,6 +14,7 @@
  *   SELECT next room with a problem             A open / create   B back
  */
 #include "fp_int.h"
+#include "doomo/family.h"
 
 #define FLOORS 50
 #define ROOMS 10
@@ -24,6 +25,8 @@ static struct {
     int t, wait, jump_open;
     int house;                        /* the empty room picked for "Make a family here" (-1 none) */
     int family;                       /* 1: the creator is making this house's first person */
+    int16_t card_id, card_partner;     /* only the selected home's shared-household lookup */
+    uint32_t card_at;
     UiList jump;
     uint8_t seen[(DOOMO_LIVE_RESIDENTS + 7) / 8];  /* by slot (GBA-500; the id where all 1000 live) */
     int seen_n;
@@ -68,6 +71,17 @@ static int ap_occupied(int hell)
     return occ_n[d];
 }
 
+static int ap_shared_partner(int id)
+{
+    uint32_t frame = doomo_frame_count();
+    if (A.card_id != id || frame - A.card_at >= 30u) {
+        A.card_id = (int16_t)id;
+        A.card_at = frame;
+        A.card_partner = (int16_t)family_shared_partner(id);
+    }
+    return A.card_partner;
+}
+
 static void ap_enter(int arg)
 {
     int keep_seen = A.seen_n;
@@ -75,6 +89,8 @@ static void ap_enter(int arg)
     occ_ok[0] = occ_ok[1] = 0;
     memcpy(seen, A.seen, sizeof(seen));
     memset(&A, 0, sizeof(A));
+    A.house = -1;
+    A.card_id = A.card_partner = -1;
     memcpy(A.seen, seen, sizeof(seen));
     A.seen_n = keep_seen;
     if (arg >= 2 && arg - 2 < DOOMO_MAX_RESIDENTS) {
@@ -137,11 +153,12 @@ static void next_problem(void)
 
 /* An empty house: pick what to make there. "Make a family here" creates the first person into
  * this house, then takes you straight to the Family menu to add the rest of the household. */
-static const char *const house_opts[3] = { "Make a family here", "Create one person", "Never mind" };
+static const char *const house_opts[3] = { "Build a household", "Create one resident", "Back" };
 
 static void house_pick(int c)
 {
     if (c < 0 || c > 1 || A.house < 0) return;
+    if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
     A.family = (c == 0);
     A.wait = FP_WAIT_CREATOR;
     scene_push(&SCENE_CREATOR, A.house);
@@ -152,6 +169,12 @@ static void open_room(void)
     int id = slot_of(A.floor, A.room);
     const DoomoResident *r = TOWN_RES(id);
     if (r->status == RES_EMPTY) {
+        if (!family_creation_unlocked()) {
+            audio_sfx(SFX_SELECT);
+            ui_say(-1, family_creation_hint());
+            ui_say(-1, "Residents can still meet and share a home naturally. You can visit and care for existing households.");
+            return;
+        }
 #if DOOMO_RES_SLOTS
         if (!town_district_free(RES_DISTRICT(id))) {    /* GBA-500: 250 neighbours a side */
             audio_sfx(SFX_SELECT);
@@ -161,7 +184,7 @@ static void open_room(void)
 #endif
         audio_sfx(SFX_SELECT);
         A.house = id;
-        ui_choice(-1, "This house is empty", house_opts, 3, house_pick);
+        ui_choice(-1, "Plan this home", house_opts, 3, house_pick);
         return;
     }
     {
@@ -184,6 +207,7 @@ static void ap_update(void)
     alayout(&L);
     if (A.wait) {
         A.wait = 0;
+        A.card_id = -1;
         if (creator_last_result() >= 0) {
             fp_fx_burst(fp_sw() / 2, fp_sh() / 2, FX_CONFETTI, 20);
             audio_sfx(SFX_HAPPY);
@@ -367,6 +391,7 @@ static void ap_draw(void)
     int style = hell ? WIN_DARK : WIN_CUTE;
     const UiStyle *st = ui_style(style);
     int cur_id = slot_of(A.floor, A.room);
+    int partner = ap_shared_partner(cur_id);
     const DoomoResident *cr = TOWN_RES(cur_id);
     char buf[64];
     alayout(&L);
@@ -427,7 +452,13 @@ static void ap_draw(void)
         doomo_snprintf(buf, sizeof(buf), "%d-%d", A.floor, A.room);
         ui_text(10, iy + 5, buf, st->accent);
         if (cr->status == RES_EMPTY) {
-            ui_text(46, iy + 5, "Vacant! " STR_ICON_A " Create a citizen", st->text);
+            ui_text(46, iy + 5, family_creation_unlocked() ? "Vacant! " STR_ICON_A " Plan a home" :
+                    "Locked! " STR_ICON_A " Story unlock", st->text);
+        } else if (partner >= 0) {
+            char together[DOOMO_NAME_LEN * 2 + 8];
+            doomo_snprintf(together, sizeof(together), "%s + %s", cr->name, TOWN_RES(partner)->name);
+            fp_marquee(46, iy + 5, sw - 58, together, st->text, t);
+            if (fp_big()) ui_text(10, iy + 14, "Shared household", st->text_dim);
         } else {
             char nm[DOOMO_NAME_LEN + 1];
             fp_strcpy(nm, cr->name, sizeof(nm));

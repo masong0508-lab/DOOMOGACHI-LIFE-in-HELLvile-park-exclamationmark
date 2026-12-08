@@ -81,6 +81,7 @@ uint8_t art_nearest(int r, int g, int b);
 /* generated tables (also written to art_data.c) */
 extern uint8_t art_colormap[DOOMO_LIGHT_LEVELS][256];
 extern uint8_t art_tintmap[TINT_COUNT][256];
+extern uint8_t art_tintblend[TINT_COUNT][DOOMO_TINT_BLEND_LEVELS][256];
 extern uint8_t art_darker_tab[256];
 extern uint8_t art_lighter_tab[256];
 

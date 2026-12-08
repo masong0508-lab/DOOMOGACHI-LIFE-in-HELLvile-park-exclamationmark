@@ -107,6 +107,7 @@ static void result(int r, const char *ok)
 static void wz_finish(void)
 {
     int r;
+    if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
     if (W.kind == WZ_BIRTH) r = family_birth(W.name, W.pronoun);
     else if (W.kind == WZ_ADOPT) r = family_adopt(W.stage, W.name, W.pronoun);
     else {
@@ -159,6 +160,7 @@ static void role_apply(int role)
 {
     W.role = role;
     if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
+    else if (!family_creation_unlocked()) ui_say(-1, family_creation_hint());
     else if (W.kind == WZ_NEIGHBOUR) result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
 }
@@ -189,6 +191,7 @@ static void wz_neighbour(int id)
 static void wz_kind(int c)
 {
     if (c < 0 || c > WZ_ADOPT) return;          /* last option cancels */
+    if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
     W.kind = c;
     W.name[0] = 0;
     W.pronoun = -1;
@@ -208,6 +211,12 @@ static void wz_kind(int c)
 static void add_member(void)
 {
     char buf[48];
+    if (!family_creation_unlocked()) {
+        audio_sfx(SFX_ERROR);
+        ui_say(-1, family_creation_hint());
+        ui_say(-1, "Neighbours can still meet and decide to share a home. Visit their Friends page to help them along.");
+        return;
+    }
     doomo_snprintf(buf, sizeof(buf), "Add to the household (%d/%d)", family_count(), family_cap());
     ui_choice(-1, buf, kind_opts, 6, wz_kind);
 }
@@ -867,6 +876,7 @@ static void fam_draw(void)
             } else if (idx == m + 1) {
                 int full = family_count() >= family_cap();
                 draw_row(x, y, w, rh, sel, ICON_STAR, PAL_UI_GOLD, "Add a member",
+                         !family_creation_unlocked() ? "Finish Chapter 1: Welcome Home" :
                          full ? "The household is full" : "Move in, adopt, baby or pet");
             } else if (idx == time_row()) {
                 draw_row(x, y, w, rh, sel, ICON_SMILE, PAL_UI_GOLD, "Family time", "Share a meal, play, tell stories");

@@ -2,6 +2,8 @@
 """Boot the standalone disc in PCSX-Redux and exercise the field and physical card."""
 import argparse
 import functools
+import hashlib
+import json
 import operator
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
+from home_day_checks import home_snapshot, home_events, check_home_cancel, check_home_supper, check_home_routine
 
 BLOCK = 8192
 SECTOR = 128
@@ -68,6 +71,111 @@ def route(text):
                      if not line.startswith(("expect-fps ", "expect-logic ")) and line != "fps start") + "\n"
 
 
+def newest(raw):
+    found = records(raw)
+    generation = max(found)
+    start = found[generation] * BLOCK + 512
+    return raw[start:start + 512]
+
+
+def relief_and_home_days(boot, card, out, previous_state):
+    """Continue the existing real-card music checkpoint through home life."""
+    save = "press START\nexpect-log Hoof: save ok\n"
+    score = newest(card.read_bytes())[464:488]
+    initial_funds = home_snapshot(newest(card.read_bytes()))["funds"]
+
+    def checkpoint(name, body, stage=None, actor=None):
+        nonlocal previous_state
+        before = card.read_bytes()
+        prior = records(before)
+        generation = max(prior)
+        states = boot(name, body + save)
+        assert states[0] == previous_state, f"{name}: cold boot changed the saved state"
+        after = card.read_bytes()
+        found = records(after)
+        assert set(found) == {generation, generation + 1}, f"{name}: one save must advance one generation"
+        old_slot = prior[generation]
+        assert after[old_slot*BLOCK:(old_slot+1)*BLOCK] == before[old_slot*BLOCK:(old_slot+1)*BLOCK], \
+            f"{name}: the previous committed card block changed"
+        previous_state = states[-1]
+        expect(previous_state, generation=generation+1, flags=255, survey=60, archive=80, stock=0,
+               collector=0, custodian=0xFFFFFFFF, analyst=1)
+        if actor is not None:
+            expect(previous_state, actor=actor)
+        wire = newest(after)
+        if stage is not None:
+            assert wire[489:492] == bytes(stage)
+            assert wire[460:464] == (b"HFX5" if stage[0] else b"HFX4")
+            assert wire[464:488] == score and wire[488] == 1
+            assert home_snapshot(wire)["funds"] == initial_funds + (20 if stage[0] == 4 else 0)
+        return wire
+
+    # The first reader was Jules. Riley makes their own observation before
+    # the relief chain is offered; the earlier field/music/recovery route stays.
+    checkpoint("second-witness", "press L\nexpect-log Hoof: switch ok\n"
+               "hold RIGHT 224\nhold UP 112\n" + WATCH_WEST +
+               "expect-log Hoof: peg watch confirmed by Riley\nshot corroborated\npress B\n",
+               (0, 0, 0), 0)
+
+    def scene(stage, actor, name):
+        return (f"press A\nexpect-log Hoof: relief scene stage={stage} page=0 actor={actor}\n"
+                f"shot {name}-page-1\npress A\n"
+                f"expect-log Hoof: relief scene stage={stage} page=1 actor={actor}\n"
+                f"shot {name}-page-2\npress A\nexpect-log Hoof: relief stage={stage+1}\n")
+
+    cancelled = checkpoint("relief-cancel", "hold DOWN 112\nhold RIGHT 32\n"
+               "hold A 12\nwait 1\nexpect-log Hoof: relief scene stage=0 page=0 actor=0\n"
+               "shot cancel-page-1\npress B\npress A\npress A\n"
+               "expect-log Hoof: relief scene stage=0 page=1 actor=0\nshot cancel-page-2\npress B\n",
+               (0, 0, 0), 0)
+    assert "Hoof: relief stage=" not in (out / "relief-cancel/tty.log").read_text(errors="replace")
+    checkpoint("relief-pack", scene(0, 0, "accept") + "hold LEFT 256\npress L\n"
+               "expect-log Hoof: switch ok\n" + scene(1, 1, "pack") +
+               "press L\nexpect-log Hoof: switch rejected: Deliver the linens before switching.\n",
+               (2, 2, 0), 1)
+    filed = checkpoint("relief-file", "press L\n"
+               "expect-log Hoof: switch rejected: Deliver the linens before switching.\n"
+               "hold RIGHT 136\nwait 80\nshot shelter-before\n" + scene(2, 1, "deliver") +
+               "wait 80\nshot shelter-after\nhold LEFT 136\npress L\n"
+               "expect-log Hoof: switch ok\nhold RIGHT 256\n" + scene(3, 0, "file") +
+               "press A\nexpect-log Hoof: report rejected\nhold LEFT 120\npress R\n"
+               "expect-log Hoof: relief scene stage=4 page=0 actor=0\nshot epilogue-page-1\n"
+               "press A\nshot epilogue-page-2\npress B\n", (4, 2, 1), 0)
+    assert home_snapshot(filed)["funds"] == home_snapshot(cancelled)["funds"] + 20
+    paid_card = card.read_bytes()
+    replay = boot("relief-readonly", "press R\nshot epilogue-page-1\npress A\n"
+                  "shot epilogue-page-2\npress B\npress R\npress B\n")
+    assert replay[0] == previous_state and card.read_bytes() == paid_card
+    for page in (1, 2):
+        name = f"epilogue-page-{page}.png"
+        assert (out / "relief-file" / name).read_bytes() == (out / "relief-readonly" / name).read_bytes()
+
+    cancelled = checkpoint("home-day-cancel", "hold LEFT 136\nhold A 12\nwait 1\n"
+               "expect-log Hoof: home plans opened\nshot plans\npress B\n"
+               "press A\npress UP\nshot tomorrow\npress A\n", (4, 2, 1), 0)
+    cancel_state = check_home_cancel(filed, cancelled)
+    assert not home_events((out / "home-day-cancel/tty.log").read_text(errors="replace"))
+    supper = checkpoint("home-day-supper", "press A\nexpect-log Hoof: home plans opened\n"
+               "shot plans\nhold A 12\nwait 1\nexpect-log Hoof: home day plan=supper\n"
+               "shot supper\nhold A 12\nwait 1\n", (4, 2, 1), 0)
+    events = home_events((out / "home-day-supper/tty.log").read_text(errors="replace"))
+    assert len(events) == 1 and events[0][0] == "supper", "held input repeated the supper"
+    supper_state = check_home_supper(cancelled, supper, events[0][-1])
+    assert events[0][1:4] == (supper_state["day"], supper_state["food"], supper_state["serial"])
+    routine = checkpoint("home-day-routine", "press A\nexpect-log Hoof: home plans opened\n"
+               "shot restored-plans\npress B\npress R\nexpect-log Hoof: rest ok\n"
+               "press B\nshot routine-notebook\npress B\n", actor=0)
+    routine_state = check_home_routine(supper, routine)
+    assert not home_events((out / "home-day-routine/tty.log").read_text(errors="replace"))
+    saved = card.read_bytes()
+    restored = boot("home-day-restart", "press A\nexpect-log Hoof: home plans opened\n"
+                    "shot plans\npress B\npress B\nshot saved-needs\npress B\n")
+    assert restored[0] == previous_state and card.read_bytes() == saved, "reading plans rewrote the card"
+    assert not home_events((out / "home-day-restart/tty.log").read_text(errors="replace"))
+    (out / "home-day-state.json").write_text(json.dumps({"cancelled": cancel_state,
+        "supper": supper_state, "routine": routine_state, "kitchen_return": events[0][-1]}, indent=2) + "\n")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--build", type=Path, required=True)
@@ -82,6 +190,7 @@ def main():
     card = out / "field.mcd"
     initial = seed_card()
     card.write_bytes(initial)
+    runs = []
 
     def boot(name, body, status=1, enter=True):
         folder = out / name
@@ -101,7 +210,11 @@ def main():
         raw = card.read_bytes()
         assert len(raw) == 16 * BLOCK and raw[BLOCK:2 * BLOCK] == initial[BLOCK:2 * BLOCK]
         assert raw[SECTOR:2 * SECTOR] == initial[SECTOR:2 * SECTOR]
-        return snapshots((folder / "tty.log").read_text(errors="replace"))
+        states = snapshots((folder / "tty.log").read_text(errors="replace"))
+        (folder / "card.mcd").write_bytes(raw)
+        runs.append({"name": name, "states": states, "card_sha256": hashlib.sha256(raw).hexdigest(),
+                     "shots": [p.name for p in sorted(folder.glob("*.png"))]})
+        return states
 
     save = "press START\nexpect-log Hoof: save ok\n"
     walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
@@ -192,14 +305,17 @@ press B
     assert saved_again[new + 12:new + 432] == signed[location + 12:location + 432]
     assert zlib.crc32(saved_again[new + 4:new + 432]) == struct.unpack_from("<I", saved_again, new + 432)[0]
     assert saved_again[new + 436:new + 508] == signed[location + 436:location + 508]
-    boot("peg-watch-song", "hold DOWN 112\nhold LEFT 224\npress B\npress L\npress DOWN\n"
+    song_states = boot("peg-watch-song", "hold DOWN 112\nhold LEFT 224\npress B\npress L\npress DOWN\n"
          "press LEFT\nshot new-words\npress SELECT\nwait 48\nshot new-phrase\npress A\n" + save)
     sung = card.read_bytes()
     new_song = records(sung)[6] * BLOCK + 512
     assert sung[new_song + 460:new_song + 472] == saved_again[new + 460:new + 472]
     assert sung[new_song + 472] == 8
     assert sung[new_song + 473:new_song + 484] == saved_again[new + 473:new + 484]
-    print("Hoof PS1: rehearsal, field route, signed peg watch, card recovery and guest play passed")
+    relief_and_home_days(boot, card, out, song_states[-1])
+    (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
+    print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "
+          "home-day cancellation/supper/rest/reload, card recovery and guest play")
 
 
 if __name__ == "__main__":

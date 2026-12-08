@@ -5,6 +5,7 @@
 #include "studio.h"
 #include "slice.h"
 #include "relief_story.h"
+#include "home_day.h"
 #include "park_view.h"
 #include "peg_watch.h"
 #include "slice_save.h"
@@ -21,11 +22,12 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY };
 static enum Page page;
 static enum Page studio_return;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
+static HoofHomeScene home_scene;     /* 8 bytes of transient menu state, no save fields */
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
 static int step_x, step_y;
@@ -44,7 +46,7 @@ static const char *const residents[] = { "Riley", "Jules" };
 static const char *const markers[] = { "home", "edge", "soil", "sample", "lab", "district" };
 static const char *const places[] = { "HOME", "WEST RIM", "EAST SOIL", "SAMPLE SITE", "PARK LAB", "UNITED PARK" };
 static const char *const actions[] = {
-    "kit", "edge", "soil", "collect", "deliver", "compare", "seal", "report", "switch", "rest"
+    "kit", "edge", "soil", "collect", "deliver", "compare", "seal", "report", "switch", "rest", "watch", "supper"
 };
 static const char *const activities[] = {
     "Pack kit (14 materials)", "Trace west rim", "Inspect east soil", "Collect specimen",
@@ -536,6 +538,8 @@ static void field(int x, int y)
     } else if (stage) {
         plat_text(5, 140, game.relief.stage == HOOF_RELIEF_FILED ?
             HOOF_A_KEY " Stage  " HOOF_R_KEY " Shelter note" : HOOF_A_KEY " Take the stage", PAPER);
+    } else if (p == HOOF_PLACE_HOME && game.relief.stage == HOOF_RELIEF_FILED) {
+        plat_text(5,140,HOOF_A_KEY " Home plans: supper or routine",PAPER);
     } else if (p == HOOF_PLACE_HOME && game.watch_signature) {
         if (!game.watch_confirmed)
             plat_text(5, 140, hoof_slice_watch_signed_by(&game, actor()) ?
@@ -583,6 +587,8 @@ static void perform(int a, HoofSlicePlace p)
     }
     if (a == HOOF_ACT_EDGE || a == HOOF_ACT_SOIL) tell(peg_note((HoofSliceAction)a));
     else if (a == HOOF_ACT_COMPARE) tell(grain_match);
+    else if (a == HOOF_ACT_REST && hoof_slice_kitchen_return(&game))
+        tell("Shelter kitchen sent two portions.");
     else tell(outcome[a]);
     hoof_platform_logf("Hoof: %s ok", actions[a]);
     log_state();
@@ -604,6 +610,58 @@ static void perform_relief(void)
         (unsigned)game.relief.stage,(unsigned)game.relief.courier,(unsigned)game.relief.filer,
         game.world.home.funds);
     log_state();
+}
+
+static void open_home_day(void)
+{
+    if(!hoof_home_scene_begin(&home_scene,&game)) return;
+    page=HOME_DAY;
+    notice_ticks=0;
+    hoof_platform_logf("Hoof: home plans opened day=%u actor=%u serial=%u",
+        game.world.home.day,actor(),game.world.campaign.serial);
+}
+
+static void draw_home_day(void)
+{
+    static const char *const choices[]={"Share supper (2 food)","Follow our usual routine","Maybe tomorrow"};
+    static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
+        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
+    plat_clear(PAPER);
+    plat_rect(0,0,240,24,INK);
+    plat_text(8,8,"HOME TOGETHER",PAPER);
+    plat_text(166,8,"Day",MINT); number(192,8,game.world.home.day,PAPER);
+    if(home_scene.open) {
+        plat_text(8,32,"Riley",TEAL);
+        plat_text(8,43,actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
+        plat_text(8,57,"Jules",TEAL);
+        plat_text(8,68,actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
+        for(unsigned i=0;i<3;i++) {
+            int y=88+(int)i*14;
+            if(home_scene.choice==i) plat_rect(5,y-2,230,13,MINT);
+            plat_text(8,y,home_scene.choice==i?">":" ",INK);
+            plat_text(20,y,choices[i],INK);
+        }
+        plat_text(8,131,"One day. Needs come before plans.",TEAL);
+    } else {
+        for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
+            const HoofHomeMember *m=&game.world.home.members[i];
+            int y=31+(int)i*39;
+            plat_image(9,y,&bodies[i*16u],1,0,0);
+            plat_text(45,y,residents[i],TEAL);
+            plat_text(45,y+11,home_actions[m->action],INK);
+            plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
+            plat_text(105,y+22,"Social",INK); number(147,y+22,m->social,INK);
+            plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
+        }
+        plat_text(8,113,home_scene.result==HOOF_HOME_SCENE_SUPPER?
+            (actor()==0?"Riley: Two bowls. No forms to file.":"Jules: Sit down while it's warm."):
+            "The household found its own rhythm.",INK);
+        plat_text(8,128,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
+            "Food and today's needs are saved.",TEAL);
+    }
+    plat_rect(0,146,240,14,INK);
+    plat_text(8,150,home_scene.open?HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save":
+        HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save",PAPER);
 }
 
 static void log_relief_scene(void)
@@ -759,6 +817,28 @@ void hoof_game_tick(uint32_t buttons)
                 if (result == HOOF_SCENE_COMMIT) perform_relief();
             }
         }
+    } else if(page==HOME_DAY) {
+        if(pressed&BTN_B) {
+            hoof_home_scene_leave(&home_scene);
+            page=FIELD;
+        } else if(!home_scene.open) {
+            if(pressed&BTN_A) page=FIELD;
+        } else if(pressed&(BTN_UP|BTN_DOWN)) {
+            hoof_home_scene_pick(&home_scene,(pressed&BTN_UP)?-1:1);
+        } else if(pressed&BTN_A) {
+            int result=hoof_home_scene_commit(&home_scene,&game);
+            if(result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE) {
+                hoof_platform_logf("Hoof: home day plan=%s day=%u food=%u serial=%u kitchen=%u",
+                    result==HOOF_HOME_SCENE_SUPPER?"supper":"routine",game.world.home.day,
+                    (unsigned)game.world.home.food,game.world.campaign.serial,
+                    (unsigned)hoof_slice_kitchen_return(&game));
+                log_state();
+            } else {
+                page=FIELD;
+                if(result==HOOF_HOME_SCENE_NEEDS) tell("Need 2 food and two rested adults.");
+                else if(result==HOOF_HOME_SCENE_STALE) tell("Plans changed. Let's ask again.");
+            }
+        }
     } else if (page == PEG_WATCH) {
         if (pressed & BTN_B) { page=FIELD; notice_ticks=0; }
         else if (hoof_watch_tick(pressed,hoof_slice_watch_signed_by(&game,actor())) &&
@@ -801,6 +881,7 @@ void hoof_game_tick(uint32_t buttons)
             else hoof_platform_log("Hoof: peg watch opened");
         } else if (pressed & BTN_A) {
             if (at_bandstand(p)) open_studio();
+            else if(p==HOOF_PLACE_HOME&&game.relief.stage==HOOF_RELIEF_FILED) open_home_day();
             else perform(contextual(p), p);
         }
         else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
@@ -826,6 +907,7 @@ void hoof_game_draw(int halfway)
     }
     else if (page == NOTEBOOK) notebook();
     else if (page == RELIEF_SCENE) draw_relief_scene();
+    else if (page == HOME_DAY) draw_home_day();
     else if (page == PEG_WATCH) {
         const char *witness = !hoof_slice_watch_signed_by(&game,actor()) ? NULL :
             game.watch_confirmed ? "Riley + Jules" : resident(game.watch_signature - 1u);

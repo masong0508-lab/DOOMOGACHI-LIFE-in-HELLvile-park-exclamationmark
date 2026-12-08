@@ -576,6 +576,79 @@ def relief_journey(journey, confirmed):
                 "the completed shelter note must reopen after a cold boot")
 
 
+def home_day_journey(journey, filed):
+    """A real controller visit after relief, with exact household wire checks."""
+    path = journey.out / "home-day.sav"
+    path.write_bytes(filed)
+
+    def record(image):
+        offset = physical_records(image)[-1]["offset"]
+        return image[offset:offset + 512]
+
+    def household(wire):
+        # HFS1 -> HFW1 -> HFH1. Read the documented little-endian layout,
+        # independently of the game model.
+        at = 4 + 16
+        return {"day": struct.unpack_from("<I", wire, at + 72)[0],
+                "funds": struct.unpack_from("<I", wire, at + 76)[0],
+                "food": struct.unpack_from("<H", wire, at + 80)[0],
+                "people": [wire[at + 88 + 16*i:at + 104 + 16*i] for i in range(2)]}
+
+    first = record(filed)
+    initial = household(first)
+    require(first[489] == 4, "home-day journey needs the filed relief checkpoint")
+    body = (timed_walk("LEFT", 136, "home-day-bandstand-home") +
+            "hold A 12\nexpect-log Hoof: home plans opened\nshot plans\npress B\n"
+            "press A\npress UP\nshot tomorrow\npress A\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    journey.run("home-day-cancel", path, body)
+    cancelled = record(path.read_bytes())
+    saved = household(cancelled)
+    require((saved["day"], saved["funds"], saved["food"]) ==
+            (initial["day"], initial["funds"], initial["food"]),
+            "opening, B and Maybe tomorrow must not spend a day or resources")
+    require("Hoof: home day plan=" not in (journey.out / "home-day-cancel/run.log").read_text(),
+            "holding the opening button cannot confirm the plan")
+
+    body = ("press A\nexpect-log Hoof: home plans opened\nshot plans\n"
+            "hold A 12\nexpect-log Hoof: home day plan=supper\nshot supper\n"
+            "hold A 12\npress START\nexpect-log Hoof: save ok\n")
+    journey.run("home-day-supper", path, body)
+    supper_image = path.read_bytes()
+    supper_wire = record(supper_image)
+    supper = household(supper_wire)
+    log = (journey.out / "home-day-supper/run.log").read_text()
+    events = re.findall(r"Hoof: home day plan=supper day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)
+    require(len(events) == 1, "one press may commit one supper, never repeat on the result screen")
+    kitchen = int(events[0][3])
+    require(saved["day"] == 0 and kitchen == 1,
+            "the fixed founders' first supper must include the day-one kitchen return")
+    require(supper["day"] == saved["day"] + 1 and supper["funds"] == saved["funds"] and
+            supper["food"] == min(99, saved["food"] - 2 + 2*kitchen),
+            "supper must spend exactly one real day and two food; kitchen returns are bounded")
+    for i, (before, after) in enumerate(zip(saved["people"], supper["people"])):
+        require(after[9] == min(100, max(0, before[9]-12)+35) and
+                after[10] == max(0, before[10]-14) and
+                after[11] == min(100, max(0, before[11]-8)+25) and after[13] == 5 and
+                struct.unpack_from("<I", after, 4)[0] == 1-i,
+                "both real residents must eat and record reciprocal social activities")
+    require(supper_wire[460:492] == cancelled[460:492] and supper_wire[492:508] == bytes(16),
+            "home days preserve HFX5, all relief/music credits and the reserved checkpoint tail")
+
+    body = ("press A\nexpect-log Hoof: home plans opened\nshot restored-plans\npress B\n"
+            "press R\nexpect-log Hoof: rest ok\npress B\nshot routine-notebook\npress B\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    journey.run("home-day-routine", path, body)
+    routine_image = path.read_bytes()
+    routine = household(record(routine_image))
+    require(routine["day"] == supper["day"] + 1, "ordinary R Rest must still advance one home day")
+    journey.run("home-day-restart", path,
+                "press A\nexpect-log Hoof: home plans opened\nshot plans\npress B\n"
+                "press B\nshot saved-needs\npress B\n")
+    require(path.read_bytes() == routine_image,
+            "reading plans after cold boot must not repeat supper, a day or a kitchen return")
+
+
 def field_lyrics(journey):
     for signed in (False, True):
         # Both checkpoints are at the south peg with the Parks report filed.
@@ -975,6 +1048,7 @@ def main():
     check_collection_screens(journey.out)
     check_work_orders(journey.out)
     relief_journey(journey, confirmed)
+    home_day_journey(journey, (journey.out / "relief.sav").read_bytes())
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

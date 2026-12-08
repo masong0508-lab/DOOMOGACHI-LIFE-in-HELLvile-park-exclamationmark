@@ -61,6 +61,8 @@ wait 20
 shot home_menu
 press B
 wait 10
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 wait 30
 press START

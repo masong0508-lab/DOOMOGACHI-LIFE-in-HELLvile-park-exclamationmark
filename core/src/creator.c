@@ -22,12 +22,14 @@
 #include "doomo/playas.h"
 #include "doomo/part_meta.h"
 #include "doomo/lang.h"
+#include "doomo/family.h"
 
 CrState *cr_sp;                         /* the scene scratch (creator_int.h) */
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1)
 uint8_t cr_calm = 0;                    /* CR9: CR_CALM (creator_int.h; always 1 on the GBA) */
 #endif
 static void set_show(int show);
+static void ensure_visible(void);
 DOOMO_STATIC_ASSERT(sizeof(CrState) <= DOOMO_SCENE_SCRATCH, creator_state_fits_the_scratch);
 static int16_t last_result = -1;
 
@@ -421,7 +423,11 @@ static void refresh_home(void)
 {
     if (cr.mode == CR_NEW)
         cr.home_id = (int16_t)(cr.target >= 0 ? cr.target : town_alloc_peek(cr.district));
-    else
+    else if (cr.mode == CR_EDIT) {
+        int owner = family_shared_owner(cr.target);
+        cr.home_id = (int16_t)(owner >= 0 ? owner : cr.target);
+        cr.district = (uint8_t)RES_DISTRICT(cr.home_id);
+    } else
         cr.home_id = cr.target;
 }
 
@@ -1443,6 +1449,9 @@ static int write_town(void)
     DoomoResident rec = cr.draft;
     DoomoResident *dst;
     int id, first = 0, pid;
+    /* Recheck at the mutation boundary too: a pending name callback or
+     * loaded progress must not turn an old draft into a new locked home. */
+    if (cr.mode == CR_NEW && !family_creation_unlocked()) return -3;
     resident_sanitize(&rec);
     part_age_filter_resident(&rec, -1);         /* CR12: never store a part above their stage */
     /* CR5: the deep choices go to the look pool first; a full pool refuses the whole commit */
@@ -1510,12 +1519,19 @@ static int write_town(void)
 static void finish(void)
 {
     int id;
+    if (cr.mode == CR_NEW && !family_creation_unlocked()) {
+        cr.browse = -1;
+        audio_sfx(SFX_ERROR);
+        go_phase(CRP_LOCKED);
+        return;
+    }
     if (!cr.name_ok || trimmed_len(cr.draft.name) == 0) {
         cr.finishing = 1;
         open_name_entry();
         return;
     }
     id = write_town();
+    if (id == -3) { audio_sfx(SFX_ERROR); go_phase(CRP_LOCKED); return; }
     if (id == -2) {                             /* CR5: the look pool is full */
         audio_sfx(SFX_ERROR);
         ui_toast("Wardrobe full! Take a part off.");
@@ -1530,7 +1546,8 @@ static void finish(void)
     }
     cr.result = (int16_t)id;
     last_result = (int16_t)id;
-    cr.home_id = (int16_t)id;
+    if (cr.mode == CR_EDIT) refresh_home();
+    else cr.home_id = (int16_t)id;
     doomo_snprintf(cr.msg, sizeof(cr.msg),
                    cr.mode == CR_EDIT ? "%s got a makeover!" :
                    cr.mode == CR_PLAYER ? "Looking good, %s!" :
@@ -1693,7 +1710,13 @@ static void update_menu(void)
         set_show(cr.show == CR_SHOW_SIMPLE ? CR_SHOW_ALL : CR_SHOW_SIMPLE);
         audio_sfx(SFX_BLIP);
     }
-    if (btn_pressed(BTN_A)) {
+    if (btn_pressed(BTN_SELECT)) {
+        cr.review_sel = CRV_DONE;
+        cr.browse = -1;
+        refresh_home();
+        go_phase(CRP_REVIEW);
+        audio_sfx(SFX_SELECT);
+    } else if (btn_pressed(BTN_A)) {
         menu_run(cr.menu_sel);
     } else if (btn_pressed(BTN_B | BTN_START)) {
         audio_sfx(SFX_CANCEL);
@@ -1702,6 +1725,52 @@ static void update_menu(void)
         do_undo();
     } else if (btn_pressed(BTN_Y)) {
         do_redo();
+    }
+}
+
+/* The review card is an optional map of the editor, not another required
+ * confirmation. START -> A keeps the familiar finish shortcut. */
+const char *cr_review_label(int item)
+{
+    switch (item) {
+    case CRV_APPEARANCE: return "Appearance";
+    case CRV_VOICE: return "Voice";
+    case CRV_PERSONA: return "Personality";
+    case CRV_PROFILE: return "Name & profile";
+    case CRV_HOME: return "Home";
+    case CRV_DONE: return cr.mode == CR_NEW ? "Move in!" : "Save changes";
+    default: return "";
+    }
+}
+
+static void update_review(void)
+{
+    static const uint8_t tabs[CRV_DONE] = {
+        CR_TAB_BODY, CR_TAB_VOICE, CR_TAB_PERSONA, CR_TAB_PROFILE, CR_TAB_HOME
+    };
+    if (btn_repeat(BTN_UP | BTN_DOWN)) {
+        cr.review_sel = (uint8_t)((cr.review_sel + (btn_down(BTN_UP) ? CRV_COUNT - 1 : 1)) % CRV_COUNT);
+        audio_sfx(SFX_CURSOR);
+    }
+    if (btn_pressed(BTN_B | BTN_SELECT)) {
+        go_phase(CRP_MENU);
+        audio_sfx(SFX_CANCEL);
+    } else if (btn_pressed(BTN_START)) {
+        go_phase(CRP_MAIN);
+        audio_sfx(SFX_CANCEL);
+    } else if (btn_pressed(BTN_A)) {
+        if (cr.review_sel == CRV_DONE) {
+            go_phase(CRP_MAIN);
+            audio_sfx(SFX_SELECT);
+            finish();
+        } else {
+            cr.tab = tabs[cr.review_sel];
+            cr.tab_t = 0;
+            cr.browse = -1;
+            ensure_visible();
+            go_phase(CRP_MAIN);
+            audio_sfx(SFX_SELECT);
+        }
     }
 }
 
@@ -1884,7 +1953,8 @@ int cr_camera(void)
 {
     const CrRow *row = cr_cur_row();
     int f;
-    if (cr.phase == CRP_COPY || cr.phase == CRP_HERO || cr.phase == CRP_MOVEIN || !row) return CAM_FIGURE;
+    if (cr.phase == CRP_COPY || cr.phase == CRP_HERO || cr.phase == CRP_MOVEIN ||
+        cr.phase == CRP_REVIEW || !row) return CAM_FIGURE;
     f = row->field;
     if (row->kind == RK_PAINT && (row->aux & CR_AUX_LEGS)) return CAM_LEGS;      /* CR3: legwear colour */
     switch (cr_row_part_list(row) >= 0 ? cr_row_part_list(row) : (int)f) {
@@ -2441,6 +2511,16 @@ static void cr_enter(int arg)
     cr.result = -1;
     cr.browse = -1;
     cr.target = -1;
+    last_result = -1;
+    /* A named resident's makeover and the required story hero are always
+     * available. Every manual new home uses the same story milestone. */
+    if (arg != -3 && !(arg >= 0 && arg < DOOMO_MAX_RESIDENTS &&
+                      TOWN_RES(arg)->status != RES_EMPTY) && !family_creation_unlocked()) {
+        cr.mode = CR_NEW;
+        cr.phase = CRP_LOCKED;
+        audio_music(SONG_CREATOR);
+        return;
+    }
     if (arg == -3) {
         cr.mode = CR_PLAYER;
         cr.target = DOOMO_PLAYER_ID;
@@ -2524,6 +2604,13 @@ static void cr_update(void)
     cr.tab_t++;
     cr.phase_t++;
     cr_layout();
+    if (cr.phase == CRP_LOCKED) {
+        if (btn_pressed(BTN_A | BTN_B | BTN_START)) {
+            audio_sfx(SFX_CANCEL);
+            leave_scene(-1);
+        }
+        return;
+    }
     if (cr.pick_err && cr.phase == CRP_MAIN) cr.pick_err--;
     switch (cr.phase) {
     case CRP_MAIN:   update_main(); break;
@@ -2535,6 +2622,7 @@ static void cr_update(void)
     case CRP_MOVEIN: update_movein(); break;
     case CRP_HERO:   update_hero(); break;
     case CRP_GRID:   cr_grid_update(); break;
+    case CRP_REVIEW: update_review(); break;
     default: break;
     }
     cr_lock_memo_check();                       /* CR9: after this tick's grants, before its drawing */

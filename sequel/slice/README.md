@@ -29,7 +29,7 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | --- | --- |
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
 | SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
-| A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. Release and press again for a separate input. |
+| A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. After filing the relief receipt, A at home opens Home Together. Release and press again for a separate input. |
 | B | Open or close the shared notebook anywhere. Inside, A switches between the case file and the field collection. R opens the Parks work order, including each resident's observations. Press R again for the case file. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen or linen bundle before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. At the bandstand after completing the relief order, read the shelter follow-up. |
@@ -77,6 +77,30 @@ After delivery, the folded sheets remain on a table under the bandstand canopy i
 [Screenshots of the shelter scenes](../../docs/media/hoof-relief/README.md) · [December 6 validation](../../docs/benchmarks/hoof-relief-validation-2026-12-06.json). The complete mGBA journey passed 50 separate controller-driven processes, including the original fieldwork, studio, old-save protection, second witness and relief order. Its 37 named timing windows measured 30.0–30.2 drawn frames and logic ticks per second. Following one payment-wording clarification, the exact final cartridge passed all seven relief processes again; the seven relief walks measured 30.0 FPS. The native model, journal, score, studio and relief suites passed both UBSan and ASan/UBSan, including 50 scene-reading, cancellation and stale-confirmation cases. The checkpoint remains 512 bytes. This pass adds 3,612 ROM bytes and eight EWRAM bytes, with no increase in IWRAM use. These measurements are from emulation, not physical console hardware.
 
 Each of the seven research activities consumes two institutional supplies. The final balance is zero. Walking, resting, opening the notebook and restarting award no research.
+
+## A day at home together
+
+After filing the relief receipt, walk home and press **A** (**Cross** on the
+PlayStation ports). Riley and Jules have a short exchange over the kettle and
+offer **Share supper**, **Follow our usual routine**, or **Maybe tomorrow**.
+Use Up/Down and A/Cross to choose; B/Circle leaves without changing the world.
+
+Supper consumes two food and one actual household day. It improves both
+residents' fullness and social needs, spends energy, and records reciprocal
+social activities. It takes the place of that day's jobs, so wages are not
+also collected. If a founder needs rest or care, or the cupboard lacks two
+food, the request changes nothing. The routine choice uses the same
+needs-first simulation as the existing **R Rest** control, which remains
+available with one press (**R1** on PlayStation).
+
+On some completed home days, the shelter kitchen sends back two portions.
+This encounter is determined by the founders' seeds and the saved day; a
+reload or repeated confirmation cannot award it again. The result screen
+shows each resident's actual activity and needs. Save with START as usual.
+All progress uses the existing household fields: the checkpoint remains
+512 bytes and the HFX1–HFX5 layouts are unchanged.
+
+[Household controls, exact effects and persistence](../../docs/HOUSEHOLD_PLAY.md)
 
 ## GBA flash saves and recovery
 

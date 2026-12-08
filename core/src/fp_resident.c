@@ -14,6 +14,7 @@
 #include "fp_int.h"
 #include "doomo/talk.h"
 #include "doomo/home.h"                /* H4: HOME_ARG_VISIT */
+#include "doomo/family.h"
 
 enum { TAB_CARE, TAB_ABOUT, TAB_FRIENDS, TAB_FUN, TAB_COUNT };
 static const char *const tab_names[TAB_COUNT] = { "Care", "About", "Friends", "Fun" };
@@ -659,6 +660,45 @@ static void care_update(void)
     if (btn_pressed(BTN_A)) { do_action(R.acts[R.sel]); R.dirty = 1; }
 }
 
+static void cb_home_plans(int choice)
+{
+    int result;
+    const char *why;
+    if (family_shared_partner(R.id) == R.pending_other) {
+        if (choice == 0) scene_push(&SCENE_HOME, HOME_ARG_VISIT(R.id));
+        return;
+    }
+    if (choice < 0 || choice > 1) return;
+    result = family_shared_advise(R.id, R.pending_other, choice == 0);
+    why = result == FAMHOME_INELIGIBLE ? family_shared_reason(R.id, R.pending_other) : NULL;
+    ui_say(R.id, why ? why : result == FAMHOME_FORMED ?
+           "We talked it over. Let's share a home! Come and visit us." :
+           result == FAMHOME_WAIT ?
+           "We'll take our time. Suggest it again whenever we're ready." :
+           "Thanks! We'll think about it. Ask us on another day.");
+    if (result == FAMHOME_FORMED) { audio_sfx(SFX_SPARKLE); react(EXPR_HAPPY, FX_HEART, 8); }
+    R.dirty = 1;
+}
+
+static void home_plans(void)
+{
+    static const char *const plans[3] = { "Suggest sharing a home", "Take your time", "Never mind" };
+    static const char *const visit[2] = { "Visit their home", "Never mind" };
+    const DoomoResident *other;
+    const char *why;
+    R.pending_other = (int16_t)R.rel[R.rel_sel];
+    other = town_res(R.pending_other);
+    if (family_shared_partner(R.id) == R.pending_other) {
+        doomo_snprintf(fp_tmp, sizeof(fp_tmp), "%s and %s share a home now.", me()->name, other->name);
+        ui_choice(R.id, fp_tmp, visit, 2, cb_home_plans);
+        return;
+    }
+    why = family_shared_reason(R.id, R.pending_other);
+    if (why) { ui_say(R.id, why); return; }
+    doomo_snprintf(fp_tmp, sizeof(fp_tmp), "A home with %s? What do you think?", other->name);
+    ui_choice(R.id, fp_tmp, plans, 3, cb_home_plans);
+}
+
 static void friends_update(void)
 {
     int vis = list_vis();
@@ -667,6 +707,7 @@ static void friends_update(void)
     if (btn_repeat(BTN_DOWN)) { R.rel_sel = (int16_t)((R.rel_sel + 1) % R.nrel); audio_sfx(SFX_CURSOR); }
     if (R.rel_sel < R.rel_top) R.rel_top = R.rel_sel;
     if (R.rel_sel >= R.rel_top + vis) R.rel_top = (int16_t)(R.rel_sel - vis + 1);
+    if (btn_pressed(BTN_SELECT)) { home_plans(); return; }
     if (btn_pressed(BTN_A)) {
         int o = R.rel[R.rel_sel];
         if (o < DOOMO_MAX_RESIDENTS && TOWN_RES(o)->status != RES_EMPTY) {
@@ -725,7 +766,7 @@ static void res_update(void)
     if (btn_pressed(BTN_L)) { R.tab = (uint8_t)((R.tab + TAB_COUNT - 1) % TAB_COUNT); R.tab_t = 0; audio_sfx(SFX_BLIP); return; }
     if (btn_pressed(BTN_R)) { R.tab = (uint8_t)((R.tab + 1) % TAB_COUNT); R.tab_t = 0; audio_sfx(SFX_BLIP); return; }
     if (btn_pressed(BTN_B)) { audio_sfx(SFX_CANCEL); leave(); return; }
-    if (btn_pressed(BTN_SELECT) && r && r->status != RES_EMPTY) {
+    if (btn_pressed(BTN_SELECT) && R.tab != TAB_FRIENDS && r && r->status != RES_EMPTY) {
         do_action(FPA_TALK);
         return;
     }
@@ -1193,6 +1234,7 @@ static void draw_friends(const RLayout *L, int style)
     {
         /* (CL5, C6 1.9d) the selected friend's bond in words and numbers: what the bar beside each name means */
         int o = R.rel[R.rel_sel], k = rel_kind(R.id, o), v = rel_value(R.id, o);
+        const DoomoEdge *e = rel_find(R.id, o);
         char buf[64];
         doomo_snprintf(buf, sizeof(buf), "%s, bond %s%d of 100%s", k >= 0 ? doomo_rel_kind_names[k] : "?",
                        v > 0 ? "+" : "", v,
@@ -1200,6 +1242,8 @@ static void draw_friends(const RLayout *L, int style)
         if (ui_text_width(buf) > w - 4)          /* the Wall note only when it fits */
             doomo_snprintf(buf, sizeof(buf), "%s, bond %s%d of 100", k >= 0 ? doomo_rel_kind_names[k] : "?",
                            v > 0 ? "+" : "", v);
+        if (e && (e->kind & REL_SHARED_HOME)) fp_strcpy(buf, "Sharing a home", sizeof(buf));
+        else if (e && (e->kind & REL_HOME_WAIT)) fp_strcpy(buf, "Home plans: taking their time", sizeof(buf));
         ui_text_clip(x + 2, L->cy + L->ch - 13, lang_tr(buf), st->accent, x + 2, x + w);
     }
 }
@@ -1373,10 +1417,16 @@ static void res_draw(void)
         static const char *const hints[TAB_COUNT] = {
             STR_ICON_A " Do it  L/R Tabs  " STR_ICON_B " Back",
             "\x89\x8A Scroll  L/R Tabs  " STR_ICON_B " Back",
-            STR_ICON_A " Visit  L/R Tabs  " STR_ICON_B " Back",
+            STR_ICON_A " Visit  SELECT Home plans  L/R",
             STR_ICON_A " Play  L/R Tabs  " STR_ICON_B " Back"
         };
-        ui_hint(hints[R.tab % TAB_COUNT], style);
+        if (R.tab == TAB_FRIENDS) {
+            static const UiPrompt plans[] = {
+                { BTN_A, 0, "Visit" }, { BTN_SELECT, 0, "Home plans" },
+                { BTN_L | BTN_R, 1, "Tabs" }, { BTN_B, 1, "Back" }
+            };
+            ui_prompts(plans, (int)DOOMO_COUNTOF(plans), style);
+        } else ui_hint(hints[R.tab % TAB_COUNT], style);
     }
     (void)st;
     fp_fx_draw();

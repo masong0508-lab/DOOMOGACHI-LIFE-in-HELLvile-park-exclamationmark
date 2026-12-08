@@ -12,7 +12,7 @@
  *    rows, 1 texel = 1 pixel at scale 256 (integer 1..4x), lifted by z/4,
  *    drop-shadow blobs, translucency as a checker
  *  - daylight 0..15 -> colormap level 5..15 (bright cells glow at night),
- *    a dithered night tint below daylight 8, then the view tint
+ *    uniform night colour below daylight 8, then uniform atmospheric tint
  *
  * Speed: ground tiles are cached LIT (per texture frame + light level +
  * tint state) in a small EWRAM cache, so a frame of ground is mostly
@@ -654,15 +654,30 @@ void plat_overworld(const DoomoOverworldView *v)
     owf.time = v->time;
     if (!m) { plat_rect(owf.ox, owf.oy, owf.ow, owf.oh, PAL_RAMP(RAMP_GRASS, 5)); return; }
 
-    /* night + tint state (part of the lit tile cache key) */
-    owf.night = v->daylight < 8 ? (8 - v->daylight) * 2 : 0;
-    owf.night_map = doomo_tintmap[TINT_NIGHT];
-    owf.tint_level = (v->tint != TINT_NONE && v->tint < TINT_COUNT) ? v->tint_level : 0;
-    owf.tint_map = doomo_tintmap[owf.tint_level ? v->tint : TINT_NONE];
+    /* Keep the low-level custom-map raster's 0..16 coverage contract, but
+     * shade gameplay uniformly using a strength-specific ROM map. A nonzero
+     * strength covers all pixels; actual strengths remain in every tile/OBJ
+     * cache key so dusk, fog and the invasion pulse still update correctly. */
     {
-        uint32_t st = (uint32_t)owf.night | ((uint32_t)owf.tint_level << 5) |
-                      ((uint32_t)(owf.tint_level ? v->tint : 0) << 10);
-        if (st != (lc.tint_state & 0x0FFF)) lc.tint_state = st;
+        int night = v->daylight < 8 ? (8 - v->daylight) * 2 : 0;
+        int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
+        int strength = tint ? DOOMO_CLAMP(v->tint_level, 0, 16) : 0;
+#if defined(GBA_NOCORE)
+        /* The procedural bring-up cartridge intentionally omits generated
+         * art. Keep its diagnostic Bayer path and RAM fallback maps; the
+         * shipping renderer always requires the uniform ROM tables. */
+        owf.night = night;
+        owf.night_map = doomo_tintmap[TINT_NIGHT];
+        owf.tint_level = strength;
+        owf.tint_map = doomo_tintmap[tint];
+#else
+        owf.night = night ? 16 : 0;
+        owf.night_map = palette_tint_blend(TINT_NIGHT, night);
+        owf.tint_level = strength ? 16 : 0;
+        owf.tint_map = palette_tint_blend(tint, strength);
+#endif
+        lc.tint_state = (uint32_t)night | ((uint32_t)strength << 5) |
+                        ((uint32_t)(strength ? tint : 0) << 10);
     }
     lc.tick++;
     memset(lc.frame_tex, 0, sizeof(lc.frame_tex));

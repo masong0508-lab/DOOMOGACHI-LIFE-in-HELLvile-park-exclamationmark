@@ -5,10 +5,10 @@
 
 #include "doomo/palette.h"
 
-#define GBA_SPRITE_SHADES_MAGIC       0x32444853u /* little-endian "SHD2" */
+#define GBA_SPRITE_SHADES_MAGIC       0x33444853u /* little-endian "SHD3": uniform tint maps */
 #define GBA_SPRITE_SHADES_HEADER_WORDS 4u
-#define GBA_SPRITE_SHADES_NIGHT_COUNT 9u         /* even densities 0..16 */
-#define GBA_SPRITE_SHADES_TL_COUNT    9u         /* view tint densities 0..8 */
+#define GBA_SPRITE_SHADES_NIGHT_COUNT 9u         /* even night strengths 0..16 */
+#define GBA_SPRITE_SHADES_TL_COUNT    9u         /* view tint strengths 0..8 */
 #define GBA_SPRITE_SHADES_PHASE_COUNT 16u
 #define GBA_SPRITE_SHADES_KEY_COUNT \
     (DOOMO_LIGHT_LEVELS * GBA_SPRITE_SHADES_NIGHT_COUNT * TINT_COUNT * GBA_SPRITE_SHADES_TL_COUNT)
@@ -36,7 +36,11 @@
  * zero; every original nonzero pixel is proven nonzero in emitted variants,
  * so the original row bounds and transparent-copy helpers remain valid.
  *
- * An optional MIR1 extension keeps the SHD2 header and all state/phase
+ * SHD3 uses uniform strength-specific tint colours, unlike SHD2's spatial
+ * Bayer blend. The changed magic rejects stale prelit banks. Four y phases
+ * now share identical pixels; the x phases still provide aligned padding.
+ *
+ * An optional MIR1 extension keeps the SHD3 header and all state/phase
  * offsets unchanged. The final four words are { MIRROR_MAGIC, frame_count,
  * mirror_index_offset, 0 }. The index has two words per canonical frame:
  * { pixels_offset, row_bounds_offset }, both zero for unsupported widths.

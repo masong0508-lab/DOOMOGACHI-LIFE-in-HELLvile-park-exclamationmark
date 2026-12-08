@@ -1,0 +1,57 @@
+# Household story gate and optional creator review, through controller input.
+# This same journey runs natively and on GBA, PS1 and Dreamcast.
+wait 70
+scene TITLE
+wait 8
+push CREATOR -1
+wait 24
+expect-scene CREATOR
+shot household_creation_locked
+press B
+wait 8
+expect-scene TITLE
+
+# Grant only the completed Welcome Home milestone for the positive half.
+story-welcome-home
+push CREATOR -1
+wait 40
+press START
+wait 10
+press SELECT
+wait 24
+shot resident_review
+expect-scene CREATOR
+# Review starts on Finish; Down wraps to Appearance without losing the draft.
+press DOWN
+press A
+wait 18
+shot review_appearance_shortcut
+press START
+press SELECT
+wait 18
+press A
+wait 18
+expect-scene TEXT_ENTRY
+shot review_name_needed
+press B
+wait 12
+expect-scene CREATOR
+press B
+wait 12
+expect-scene TITLE
+
+# The story milestone follows the normal saved town, including after load.
+save 1
+expect-save 1
+load 1
+scene TITLE
+wait 8
+push CREATOR -1
+wait 30
+press START
+press SELECT
+wait 24
+shot review_after_reload
+press A
+wait 18
+expect-scene TEXT_ENTRY

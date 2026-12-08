@@ -27,6 +27,7 @@
  *   shot NAME           write SHOTS/NAME.png of the last frame
  *   type "text"         type into the active text entry (1 char/frame;
  *                       \n = OK, \b = delete)
+ *   story-welcome-home grant the Chapter 1 creation milestone (fixture setup)
  *   expect-scene NAME   fail unless the top scene is NAME
  *   scene NAME [ARG]    scene_set() to NAME (e.g. UI_GALLERY)
  *   push NAME [ARG]     scene_push()
@@ -266,7 +267,7 @@ static int jr_setup_cmd(const char *cmd)
     static const char *const setup[] = {
         "scene", "push", "save", "load", "seed", "lang", "story-fp", "side",
         "talk", "cell", "home-room", "clock", "money", "item", "problem",
-        "first-boot", "tips", "talk-enter", "talk-party",
+        "first-boot", "tips", "talk-enter", "talk-party", "story-welcome-home",
     };
     size_t k;
     for (k = 0; k < sizeof(setup) / sizeof(setup[0]); k++)
@@ -1050,6 +1051,10 @@ static void run_line(char *line)
             snprintf(msg, sizeof(msg), "expected story flag %d to be %d but it is", f, want != 0);
             fail(msg, story_flag(f) ? "1" : "0");
         }
+    } else if (strcmp(cmd, "story-welcome-home") == 0) {
+        /* Explicit completed-Chapter-1 fixture for creator/UI journeys.
+         * Normal starts and locked-creation tests never receive this. */
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
     } else if (strcmp(cmd, "story-done") == 0) {
         /* PA10 part 3: make this town a finished story (save it with `save 0` for the title to find) */
         doomo_town.mode = TOWN_STORY;

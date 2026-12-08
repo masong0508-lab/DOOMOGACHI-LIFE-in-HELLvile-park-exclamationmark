@@ -13,6 +13,7 @@
 #include "doomo/part_meta.h"
 #include "doomo/look_pool.h"
 #include "doomo/lang.h"
+#include "doomo/unlock_ids.h"
 
 static void frames(int n, uint32_t b)
 {
@@ -40,6 +41,10 @@ static const DoomoScene base_scene = { "TESTBASE", NULL, NULL, NULL, NULL, 0 };
 
 static void open_creator(int arg)
 {
+    /* These are positive editor cases. Locked entry/mutation paths have
+     * their own fixtures in test_creator_review.c, without this grant. */
+    if (arg != -3 && (arg < 0 || (arg < DOOMO_MAX_RESIDENTS && TOWN_RES(arg)->status == RES_EMPTY)))
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
     scene_set(&base_scene, 0);
     scene_push(&SCENE_CREATOR, arg);
     frames(3, 0);
@@ -397,6 +402,7 @@ TEST(creator_cancel_leaves_the_town_unchanged)
     static DoomoTown snap;
     const int id = 600;
     town_new(TOWN_FREEPLAY, 5, TOWN_POP_PREMADE);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     memcpy(&snap, &doomo_town, sizeof(snap));
     open_creator(id);
     press_n(BTN_RIGHT, 3);              /* new species */
@@ -1218,6 +1224,7 @@ static void cframes(int n, uint32_t b)
 
 static void calm_begin(void)
 {
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     cr_calm = 1;
     calm_tick = 5000;
     portrait_cache_reset();
@@ -1386,6 +1393,7 @@ TEST(cr5_a_full_pool_refuses_the_commit_and_leaves_the_town)
     uint32_t n0, n1;
     int id;
     town_new(TOWN_FREEPLAY, 5, TOWN_POP_EMPTY);                 /* homes are free: only the pool says no */
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     look_pool_reset();
     memset(big, 1, sizeof(big));
     for (id = 600; look_pool_put(id, RUN_DEEP, big, 200); id++) { }

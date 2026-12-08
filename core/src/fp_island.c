@@ -21,6 +21,7 @@
  * buttons are labelled beside them.
  */
 #include "fp_island.h"
+#include "doomo/family.h"
 #include "doomo/ending.h"
 #include "doomo/game.h"
 #include "doomo/plat_ext.h"
@@ -289,6 +290,7 @@ static void build_menu(const Loc *L)
         e = add(E_MOVE_IN, ICON_EGG, "Move someone in", "Create a brand new citizen for a free home.");
         if (e) e->arg = (int16_t)d;
         lock_row(e, !(d ? free_hell : free_hill), full_reason(d));
+        lock_row(e, !family_creation_unlocked(), family_creation_hint());
         /* The 3D neighborhood portal opens on the walkable path directly
          * outside this very apartment block, not a random city spawn. */
         add(E_WALK_DISTRICT, ICON_ARROW_R, "Walk the 3D district",
@@ -303,8 +305,10 @@ static void build_menu(const Loc *L)
          * homes (Towers / Pits). Rows keep their order, so Create is still the first row. */
         e = add(E_CREATE_HILL, ICON_HEART, "Create (Hillvile)", "A new citizen for the sweet side (Hillvile).");
         lock_row(e, !free_hill, full_reason(0));
+        lock_row(e, !family_creation_unlocked(), family_creation_hint());
         e = add(E_CREATE_HELL, ICON_PENTAGRAM, "Create (Hellvile)", "A new citizen for the spooky side (Hellvile).");
         lock_row(e, !free_hell, full_reason(1));
+        lock_row(e, !family_creation_unlocked(), family_creation_hint());
         add(E_RENT, ICON_COIN, "Collect rent", fp_rent_day() == doomo_town.day + 1 ?
             "Done for today. It comes in by itself each day." : "Once a day: everyone chips in a little.");
         e = add(E_FAMILY, ICON_HOUSE, "Family", "Your household. SELECT on the map opens it too.");
@@ -968,6 +972,7 @@ static void run_entry(const Entry *e)
         break;
     case E_MOVE_IN: case E_CREATE_HILL: case E_CREATE_HELL: {
         int d = e->code == E_CREATE_HELL || (e->code == E_MOVE_IN && e->arg);
+        if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); break; }
         I.wait = FP_WAIT_CREATOR;
         scene_push(&SCENE_CREATOR, d ? -2 : -1);
         break; }
@@ -1141,10 +1146,15 @@ static void island_enter(int arg)
         if (town_count(-1) == 0) {
             doomo_snprintf(fp_tmp, sizeof(fp_tmp), "Welcome to %s! It's very quiet... nobody lives here yet.", nm);
             ui_say(-1, fp_tmp);
-            ui_say(-1, DOOMO_RES_SLOTS ? "Let's create your very first citizen! You can make up to 250 on each side."
-                                       : "Let's create your very first citizen! You can make up to 500 on each side.");
-            I.wait = FP_WAIT_CREATOR;
-            I.wait_arg = 1;
+            if (family_creation_unlocked()) {
+                ui_say(-1, DOOMO_RES_SLOTS ? "Let's create your very first citizen! You can make up to 250 on each side."
+                                           : "Let's create your very first citizen! You can make up to 500 on each side.");
+                I.wait = FP_WAIT_CREATOR;
+                I.wait_arg = 1;
+            } else {
+                ui_say(-1, family_creation_hint());
+                ui_say(-1, "START opens the menu. Save this island, then choose Story from the title. A populated island lets neighbours meet while you explore.");
+            }
         } else {
             doomo_snprintf(fp_tmp, sizeof(fp_tmp), "Welcome to %s! %d citizens live here. Visit them, feed them, love them!",
                            nm, town_count(-1));
@@ -1170,6 +1180,7 @@ static void after_wait(void)
     if (w == FP_WAIT_CREATOR) {
         int id = first ? -1 : creator_last_result();
         if (first) {
+            if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
             /* the welcome dialogue is over: off to the creator */
             I.wait = FP_WAIT_CREATOR;
             scene_push(&SCENE_CREATOR, -1);

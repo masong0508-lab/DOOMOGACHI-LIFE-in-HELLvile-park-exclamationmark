@@ -4,6 +4,8 @@
 # with A, a new choice is found by letters (START) and worn with A, and the citizen in the preview shows
 # it (shot after each). Outer layer is five rows below Top (Top colour, Print, Print colour, Hood, Outer);
 # Legwear is four below Outer (Outer colour, Bottom, Bottom colour, Legwear).
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

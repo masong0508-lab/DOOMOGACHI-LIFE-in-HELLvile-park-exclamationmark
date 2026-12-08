@@ -387,6 +387,10 @@ void dc_harness_cmd(void)
         doomo_town.story.chapter = STORY_CH_DONE;
         r = 1;
         break;
+    case DC_HC_WELCOME_HOME:
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
+        r = 1;
+        break;
     case DC_HC_OPT:                     /* DC6C: the native runner's `opt ID VALUE` */
         opt_set((int)((arg >> 8) & 0xFF), (int)(arg & 0xFF));
         r = (uint32_t)opt_get((int)((arg >> 8) & 0xFF));

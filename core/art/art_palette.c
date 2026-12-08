@@ -11,6 +11,7 @@
 
 uint8_t art_colormap[DOOMO_LIGHT_LEVELS][256];
 uint8_t art_tintmap[TINT_COUNT][256];
+uint8_t art_tintblend[TINT_COUNT][DOOMO_TINT_BLEND_LEVELS][256];
 uint8_t art_darker_tab[256];
 uint8_t art_lighter_tab[256];
 
@@ -344,6 +345,30 @@ static void build_tints(void)
     }
 }
 
+/* Build strength-specific, uniform colours once on the host. Keep exact
+ * endpoint indices (including duplicate RGB entries) and emissive colours.
+ * Runtime renderers then need one lookup, rather than alternating between
+ * widely separated colours at a screen-space Bayer threshold. */
+static void build_tint_blends(void)
+{
+    int t, level, i;
+    for (t = 0; t < TINT_COUNT; t++)
+        for (level = 0; level < DOOMO_TINT_BLEND_LEVELS; level++) {
+            art_tintblend[t][level][0] = 0;
+            for (i = 1; i < 256; i++) {
+                int to = art_tintmap[t][i];
+                if (!level || to == i) art_tintblend[t][level][i] = (uint8_t)i;
+                else if (level == 16) art_tintblend[t][level][i] = (uint8_t)to;
+                else {
+                    int r = (R[i] * (16 - level) + R[to] * level + 8) / 16;
+                    int g = (G[i] * (16 - level) + G[to] * level + 8) / 16;
+                    int b = (B[i] * (16 - level) + B[to] * level + 8) / 16;
+                    art_tintblend[t][level][i] = art_nearest(r, g, b);
+                }
+            }
+        }
+}
+
 void art_palette_setup(void)
 {
     int i, k;
@@ -373,6 +398,7 @@ void art_palette_setup(void)
     build_steps();
     build_colormap();
     build_tints();
+    build_tint_blends();
     setup_done = 1;
 }
 

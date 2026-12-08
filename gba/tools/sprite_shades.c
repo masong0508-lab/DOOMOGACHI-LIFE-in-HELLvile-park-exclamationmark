@@ -5,7 +5,7 @@
  * sprite_shades OUTPUT.bin
  *
  * The scalar composition follows ow_sprite: colormap, night tint, then view
- * tint, with the same screen-space Bayer threshold. A variant that could
+ * tint, using the same uniform strength-specific ROM maps. A variant that could
  * turn an opaque source pixel into zero is not emitted: the renderer falls
  * back to its mapped path, which can write an opaque palette index zero.
  */
@@ -24,9 +24,6 @@ typedef struct Entry {
     unsigned kind;
 } Entry;
 
-static const uint8_t bayer[16] = {
-    0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5
-};
 static uint8_t *blob, *wanted;
 static uint32_t used, frames, heads[HASH_BUCKETS];
 static Entry *entries;
@@ -161,10 +158,9 @@ static int colour_phases(uint8_t *out, const DoomoImage *img, int level, int nig
             uint32_t p = y * img->w + x;
             uint8_t src = img->pix[p], c = 0;
             if (src) {
-                int threshold = bayer[(((y + (phase >> 2)) & 3u) << 2) | ((x + phase) & 3u)];
                 c = doomo_art_colormap[level][src];
-                if (threshold < night) c = doomo_art_tintmap[TINT_NIGHT][c];
-                if (threshold < tl) c = doomo_art_tintmap[tint][c];
+                if (night) c = doomo_art_tintblend[TINT_NIGHT][night][c];
+                if (tl) c = doomo_art_tintblend[tint][tl][c];
                 if (!c) return 0;
             }
             out[phase * capacity + y * stride + pad + x] = c;
@@ -248,8 +244,10 @@ int main(int argc, char **argv)
     if (!phases) die("cannot allocate phase pixels");
     /* Report palette zero behavior explicitly. Per-image safety is proven
      * below; transparent source pixels always bypass all three mappings. */
-    for (i = 0; i < DOOMO_LIGHT_LEVELS + TINT_COUNT; i++) {
-        const uint8_t *map = i < DOOMO_LIGHT_LEVELS ? doomo_art_colormap[i] : doomo_art_tintmap[i - DOOMO_LIGHT_LEVELS];
+    for (i = 0; i < DOOMO_LIGHT_LEVELS + TINT_COUNT * DOOMO_TINT_BLEND_LEVELS; i++) {
+        uint32_t blend = i < DOOMO_LIGHT_LEVELS ? 0 : i - DOOMO_LIGHT_LEVELS;
+        const uint8_t *map = i < DOOMO_LIGHT_LEVELS ? doomo_art_colormap[i] :
+            doomo_art_tintblend[blend / DOOMO_TINT_BLEND_LEVELS][blend % DOOMO_TINT_BLEND_LEVELS];
         uint32_t c;
         zero_maps += map[0] != 0;
         for (c = 1; c < 256; c++) nonzero_maps += map[c] == 0;

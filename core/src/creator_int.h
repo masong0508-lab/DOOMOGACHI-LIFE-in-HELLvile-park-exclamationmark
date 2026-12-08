@@ -127,7 +127,9 @@ enum { CRU_MOVE_TO_HELLVILE = 270, CRU_MAKEOVER, CRU_SELF_PORTRAIT,
 
 enum { CR_NEW, CR_EDIT, CR_PLAYER };
 enum { CRP_MAIN, CRP_PICK, CRP_COLOR, CRP_MENU, CRP_COPY, CRP_TURN,
-       CRP_MOVEIN, CRP_HERO, CRP_GRID };
+       CRP_MOVEIN, CRP_HERO, CRP_GRID, CRP_REVIEW, CRP_LOCKED };
+enum { CRV_APPEARANCE, CRV_VOICE, CRV_PERSONA, CRV_PROFILE, CRV_HOME,
+       CRV_DONE, CRV_COUNT };
 /* START menu entries */
 /* The menu only lists what applies right now (no greyed Undo (0), Reset on a clean citizen):
  * cr_menu_list() gives the visible entries in order. Randomise is one entry; LEFT / RIGHT on it
@@ -237,6 +239,7 @@ typedef struct CrState {
     int16_t  pick_sel, pick_top, pick_orig;
     uint8_t  pick_err;              /* ticks of "locked!" shake              */
     uint8_t  menu_sel;              /* a CM_ id (not a row number)           */
+    uint8_t  review_sel;            /* a CRV_ shortcut on the resident card */
     uint8_t  rand_tab;              /* the menu's Randomise scope: 0 all, 1 this tab */
     uint8_t  copy_src;              /* 0 town, 1 premade roster              */
     int16_t  copy_sel, copy_top, copy_count;
@@ -460,6 +463,7 @@ extern CrLayout crl;
 /* The START menu window for the entries listed right now (the title pill sits 6 px above y). */
 typedef struct CrMenuRect { int x, y, w, h, ih, gap; } CrMenuRect;
 void cr_menu_rect(CrMenuRect *m);
+const char *cr_review_label(int item);
 /* drawing helpers shared with creator_grid.c (CR6) */
 void cr_pill(int x, int y, int w, int h, uint8_t fill, uint8_t outline, uint8_t hi);
 void cr_padlock(int x, int y, uint8_t c, uint8_t hole);

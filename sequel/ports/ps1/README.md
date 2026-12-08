@@ -12,6 +12,12 @@ This standalone NTSC disc plays the two-resident field study in the shared seque
 | R1 | Rest at home |
 | Start | Save |
 
+After filing the shelter relief receipt, **Cross at home** opens Home Together.
+Choose supper, the usual routine, or Maybe tomorrow with Up/Down and Cross.
+Circle cancels. Supper uses two food and advances one household day; the result
+shows both residents' needs and any saved daily kitchen return. R1 still runs
+the usual routine directly. START saves from either the choices or result.
+
 The disc uses slot 1. Two alternating files, `BASLUS-HOOFA` and `BASLUS-HOOFB`, use one 8 KiB block each. Each file contains a BIOS title and icon, an ownership marker and a checksummed 512-byte field record. A save completes after the game reads it back. If the newest record fails its checksum, the next boot can use the older generation. An unreadable card offers Cross to retry or Circle to play in memory. Saves stay disabled for the whole guest session. Both corrupt records or a foreign file at either Hoof filename keep the title in recovery. The study uses its own slots and does not import a first-game household.
 
 ## Build and check
@@ -36,6 +42,17 @@ python3 sequel/ports/ps1/test_card.py \
   --emu /opt/ps1emu/pcsx-redux --bios /opt/ps1emu/openbios.bin
 ```
 
-The journey follows the founder through collection and delivery, switches at home, files the report as the second resident, and compares live state across boots. It checks both card blocks, a damaged newest record, two interrupted bank-allocation boundaries, foreign file ownership, an unreadable directory with guest play, and preservation of a synthetic first-game slot. A physical console, physical card removal during a write and PAL timing remain unverified.
+The journey follows the founder through collection and delivery, switches at home, files the report as the second resident, and compares live state across boots. It checks both card blocks, a damaged newest record, two interrupted bank-allocation boundaries, foreign file ownership, an unreadable directory with guest play, and preservation of a synthetic first-game slot.
+
+It then confirms the second witness, completes the relief delivery with separate
+courier and filer credit, and checks the one-time payment. Four further boots
+visit Home Together, cancel with both Circle and Maybe tomorrow, share supper,
+use the original R1 routine, and reload the saved needs. Held confirmation and
+read-only visits must not repeat the meal or reward. The checker independently
+reads household day, food, funds, needs and reciprocal SOCIAL activity from the
+physical card records, while preserving music and relief credits. Each boot
+keeps its card snapshot, controller script, log and screenshots; `summary.json`
+and `home-day-state.json` collect the observed state. A physical console,
+physical card removal during a write and PAL timing remain unverified.
 
 PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, on the overview, walking east along the avenue, and in the notebook. Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.

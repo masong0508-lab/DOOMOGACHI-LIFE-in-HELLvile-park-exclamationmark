@@ -13,7 +13,8 @@
 
 typedef enum { HOOF_ACT_KIT, HOOF_ACT_EDGE, HOOF_ACT_SOIL,
     HOOF_ACT_COLLECT, HOOF_ACT_DELIVER, HOOF_ACT_COMPARE, HOOF_ACT_SEAL,
-    HOOF_ACT_REPORT, HOOF_ACT_SWITCH, HOOF_ACT_REST, HOOF_ACT_WATCH } HoofSliceAction;
+    HOOF_ACT_REPORT, HOOF_ACT_SWITCH, HOOF_ACT_REST, HOOF_ACT_WATCH,
+    HOOF_ACT_SUPPER } HoofSliceAction;
 typedef enum { HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL,
     HOOF_PLACE_SAMPLE, HOOF_PLACE_LAB, HOOF_PLACE_NONE } HoofSlicePlace;
 
@@ -47,6 +48,10 @@ void hoof_slice_new(HoofSlice *s);
 int hoof_slice_valid(const HoofSlice *s);
 int hoof_slice_move(HoofSlice *s, int dx, int dy);
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
+/* A stable daily encounter after the relief order is filed. Only a
+ * successfully completed home day applies its two portions; asking or
+ * loading never applies it. Existing food/day fields save the result. */
+int hoof_slice_kitchen_return(const HoofSlice *s);
 /* The post-survey relief order is separate from the seven research jobs. */
 int hoof_slice_relief_here(const HoofSlice *s);
 int hoof_slice_relief_act(HoofSlice *s, uint32_t event);

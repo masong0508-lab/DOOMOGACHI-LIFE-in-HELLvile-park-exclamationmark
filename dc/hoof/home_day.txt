@@ -1,0 +1,29 @@
+# Continue the completed relief save. Cancel both ways before sharing supper.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=6 actor=0 flags=ff
+hold LEFT 136
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+shot home-plans
+press B
+press A
+press UP
+shot home-tomorrow
+press A
+press START
+expect-log Hoof: state gen=7 actor=0 flags=ff
+
+# A held confirmation commits once; the result page cannot repeat it.
+press A
+shot home-plans-before-supper
+hold A 12
+wait 1
+expect-log Hoof: home day plan=supper
+shot home-supper
+hold A 12
+wait 1
+press START
+expect-log Hoof: state gen=8 actor=0 flags=ff

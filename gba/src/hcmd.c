@@ -230,6 +230,10 @@ void gba_harness_cmd(void)
     case GBA_HC_FLAG:
         r = (uint32_t)story_flag((int)arg);
         break;
+    case GBA_HC_WELCOME_HOME:
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
+        r = 1;
+        break;
     case GBA_HC_TEXT_ARM:
         mailbox_name(text_needle);
         text_hit = 0;

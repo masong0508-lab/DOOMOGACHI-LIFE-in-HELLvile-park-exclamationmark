@@ -1,5 +1,7 @@
 # Free play: an Empty Island - nobody lives here, so after the welcome
 # the creator opens for the very first citizen.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene NEW_ISLAND
 wait 20
 shot new_island_cards

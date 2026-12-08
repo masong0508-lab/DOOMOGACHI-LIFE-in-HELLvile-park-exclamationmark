@@ -101,6 +101,9 @@ COMMON += -I$(ROOT)/sequel/slice
 endif
 ifeq ($(ENGINE_TEST),1)
 DEFS    += -DENGINE_TEST=1
+ifeq ($(NOCORE),1)
+DEFS    += -DGBA_NOCORE=1
+endif
 endif
 ifneq ($(MATURE_PACK),)
 ifeq ($(ENGINE_TEST),1)
@@ -544,6 +547,19 @@ NM_SYMS = $(PREFIX)nm -n $(BUILD)/doomogachi.elf > $(BUILD)/doomogachi.nm && \
 	$(PREFIX)objdump -t $(BUILD)/doomogachi.elf | \
 	awk '{ for (i = 2; i <= NF; i++) if ($$i ~ /^\.ovl_/) { print $$1, $$i, $$NF; break } }' > $(BUILD)/doomogachi.ovl
 # --- end SP1 ---
+
+# Story-locked household creation, optional review and the saved unlock.
+# Use the ordinary shipping ROM and the real controller/name-entry scenes.
+.PHONY: test-creator-review
+test-creator-review: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	@mkdir -p $(SHOTS)/creator_review
+	@rm -f $(BUILD)/creator_review.sav
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(ROOT)/core/tests/scripts/creator_review.txt \
+	    --shots $(SHOTS)/creator_review --save $(BUILD)/creator_review.sav \
+	    --sync-keys --nm $(BUILD)/doomogachi.nm --quiet
 
 # --- H2 (SPEC sec.7 H2, C2): the dream house renderer, gba/src/room.c:
 # parity with the room_ref golden on every path, then SCENE_HOME fps; (S2-11) then the view turn (home_turn.txt) ---

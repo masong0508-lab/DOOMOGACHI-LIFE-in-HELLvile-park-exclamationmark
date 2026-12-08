@@ -12,7 +12,7 @@ creator module.
 | `core/src/creator_grid.c` | the picture grid for part rows (CR6): filters, search, try-on, locked parts |
 | `core/src/creator_int.h` | private glue between them |
 | `core/include/doomo/part_icons.h`, `core/src/part_icons.c`, `core/tools/part_icons.c`, `core/gen/part_icons_*.c` | the prerendered part icons (CR7), below |
-| `core/tests/test_creator.c`, `test_part_icons.c`, `test_panel.c` (creator case) | headless tests (33 + 3 + 1) |
+| `core/tests/test_creator.c`, `test_creator_review.c`, `test_part_icons.c`, `test_panel.c` (creator case) | headless editor, review, story-lock, callback, shared-home and rendering tests |
 | `core/data/parts/catalog/`, `core/src/part_meta.c`, `core/src/part_age.c` | the part catalog (CR1) and the age gate for parts (CR12), below |
 | `core/tests/scripts/creator.txt`, `creator_hellvile.txt`, `creator_grid.txt` | runner walkthroughs (65 screenshots per resolution) |
 | `gba/harness/scripts/creator_scroll.txt` (`make -C gba test-creator`), `creator_profile.txt` | GBA speed gates and profile (CR9) |
@@ -39,6 +39,32 @@ const char *creator_nickname(int id); /* "" if none */
 ```
 
 (both declared in `scenes.h`).
+
+### Household creation and story progress
+
+Manual new residents and household creation become available after **Welcome
+Home**, the Chapter 1 completion achievement (`UL_STORY_CH1_DONE`, existing save
+bit 644). `family_creation_unlocked()` also recognizes an older save already in
+Chapter 2 or later. The required story protagonist (`-3`) and makeovers of
+existing residents remain available before this milestone.
+
+A locked entry opens a full-screen explanation instead of an editable draft.
+A, B or START returns to the caller with result `-1`. The creator checks the
+gate again before finishing and at the write boundary, including when a name
+keyboard callback returns after progress has changed. No new save field is
+needed, and existing residents and households retain their identities.
+
+The apartment screen explains the same milestone at empty homes. Before the
+unlock, the new-island screen labels **Empty Island** as locked and directs the
+player to Classic or Random, so it cannot replace their town with an island
+they cannot populate. The delayed island-name callback also checks the gate.
+Already earned progress carries into a new island; later legacy story progress
+is recorded before the old chapter state is cleared.
+
+Residents may still meet and form shared homes naturally. The selected
+apartment card shows both residents' names, and visits resolve the shared home
+without changing either resident's ID. Editing a shared-home resident shows
+their actual home address and saves changes only to the selected person.
 
 ## The tabs
 
@@ -103,6 +129,24 @@ switches *all* / *this tab*; the Home tab only has *all*) | Undo (n), Redo (n)
 Possessed peek | Start over / Reset changes (only once something changed),
 Quit. Nothing is shown greyed out. `cr.menu_sel` holds a `CM_*` id, and
 `cr_menu_list()` / `cr_menu_index()` give the visible order for tests.
+
+### Resident review
+
+Press **START**, then **SELECT**, to open the optional resident review. The
+figure remains visible beside a summary of the draft's name, age, species,
+personality and home. Six shortcuts open Appearance, Voice, Personality,
+Name & profile, Home, or the normal finish action. This makes it possible to
+move directly to the part of the editor the player wants to change.
+
+UP / DOWN selects a shortcut and A opens it. B or SELECT returns to the tools
+menu; START returns directly to the editor. These transitions preserve the
+draft, undo history and current tab rows. Finishing from the review uses the
+same name requirement, unlock checks and save path as the normal menu.
+The familiar **START, A** finish shortcut still works without opening review.
+
+The review uses the existing retained preview and panel system at both
+240×160 and 320×240. Native regression tests compare complete cached and
+uncached frames through selection changes and review/menu transitions.
 
 ## The preview
 

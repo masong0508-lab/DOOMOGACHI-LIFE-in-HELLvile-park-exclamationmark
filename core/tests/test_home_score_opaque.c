@@ -17,6 +17,8 @@ typedef struct { int x, y, w, h, after_room; } OpqCall;
 static OpqCall opq[16];
 static int opq_n;
 static int room_seen;                          /* plat_room has run in this frame */
+static int room_actor_count;
+int test_home_room_actor_count(void) { return room_actor_count; }
 
 /* (S2-11) a platform that builds a turned view over several ticks (the GBA: gba/src/room.c) says so after
  * plat_room(): the tick is not presented, so the scene draws nothing over the room on it */
@@ -35,6 +37,7 @@ static uint32_t fb_fnv(void)
 void plat_room(const DoomoRoomView *v)
 {
     room_seen = 1;
+    room_actor_count = v->nact;
     room_ref_draw(v);
     room_fnv = fb_fnv();
 }

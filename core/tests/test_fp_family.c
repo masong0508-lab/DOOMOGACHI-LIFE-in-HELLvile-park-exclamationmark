@@ -10,6 +10,7 @@
 #include "doomo/scenes.h"
 #include "doomo/talk.h"
 #include "doomo/unlocks.h"
+#include "doomo/unlock_ids.h"
 #include "../src/ui_internal.h"
 
 TEST(fp_family_scene_is_strong_and_draws_a_household)
@@ -471,6 +472,7 @@ TEST(fp_family_adopt_wizard_names_a_child_without_a_partner)
 {
     int id;
     town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
     sim_init();
     resident_set_stage(&doomo_town.player, LIFE_ADULT);
     scene_set(&SCENE_TITLE, 0);

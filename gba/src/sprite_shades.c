@@ -1,6 +1,6 @@
 /* Precoloured prop pixels trade unused cartridge space for repeated
- * per-pixel colour work. They do not change art, screen-space dithering,
- * lighting, draw order, transparency or the generic fallback. */
+ * per-pixel colour work. They do not change art, uniform gameplay lighting,
+ * draw order, transparency or the generic fallback. */
 #include "sprite_shades.h"
 #include "ow_int.h"
 #include "doomo/sprites.h"
@@ -28,15 +28,21 @@ const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
     /* Without the frame's composed tables the generic sprite path uses
      * only cm; the dormant night/tint fields then have no effect. */
     if (owf.luts) {
-        if (owf.night < 0 || owf.night > 16 || (owf.night & 1) ||
-            owf.tint_level < 0 || owf.tint_level > 8) return NULL;
-        night = (unsigned)owf.night;
-        strength = (unsigned)owf.tint_level;
-        if (night && owf.night_map != doomo_art_tintmap[TINT_NIGHT]) return NULL;
-        if (strength) {
-            tint_offset = (uintptr_t)owf.tint_map - (uintptr_t)doomo_art_tintmap;
-            if (tint_offset >= sizeof doomo_art_tintmap || (tint_offset & 255u)) return NULL;
-            tint = (unsigned)(tint_offset >> 8);
+        if ((owf.night && owf.night != 16) ||
+            (owf.tint_level && owf.tint_level != 16)) return NULL;
+        if (owf.night) {
+            tint_offset = (uintptr_t)owf.night_map - (uintptr_t)doomo_art_tintblend[TINT_NIGHT];
+            if (tint_offset >= sizeof doomo_art_tintblend[TINT_NIGHT] || (tint_offset & 255u)) return NULL;
+            night = (unsigned)(tint_offset >> 8);
+            if (night & 1u) return NULL;
+        }
+        if (owf.tint_level) {
+            tint_offset = (uintptr_t)owf.tint_map - (uintptr_t)doomo_art_tintblend;
+            if (tint_offset >= sizeof doomo_art_tintblend || (tint_offset & 255u)) return NULL;
+            tint_offset >>= 8;
+            tint = (unsigned)(tint_offset / DOOMO_TINT_BLEND_LEVELS);
+            strength = (unsigned)(tint_offset % DOOMO_TINT_BLEND_LEVELS);
+            if (strength > 8u) return NULL;
         }
     }
     key = (((level * 9u + night / 2u) * TINT_COUNT + tint) * 9u + strength);

@@ -58,6 +58,7 @@ One command per line; `#` starts a comment.
 | `expect-scene NAME` | fail unless the top scene is `NAME` (`TITLE`, `UI_GALLERY`, ... `SCENE_` prefix optional) |
 | `scene NAME [ARG]` / `push NAME [ARG]` | `scene_set` / `scene_push` by name (e.g. `scene UI_GALLERY`) |
 | `save SLOT` / `load SLOT` / `expect-save SLOT` | exercise the save system |
+| `story-welcome-home` | fixture setup: grant the existing Chapter 1 completion milestone for positive creator journeys; does not advance the story or clock, and is forbidden inside a measured journey |
 | `log TEXT` | print a line |
 | `no-stubs` | fail now if any stub has run |
 | `journey-begin NAME` / `mark NAME` | (M0) start the journey meter: from here every press (`press`, `hold`, `down`, each A of `skip-talk`/`skip-to`, the `\n` OK of `type`) counts 1 press, every frame 1 tick, every typed letter 1 typed; depth = scene pushes + modals above the start |
@@ -148,5 +149,8 @@ draws the same maps as GTE polygons.
   (2x at 512 ...), lifted by `z / 4`, interleaved with the blocks by their
   feet row (y-sorted). `BB_SHADOW` draws a soft blob under the feet.
 * `daylight` 0..15 maps to colormap level 5..15; cells with
-  `light >= 13` glow at night; below daylight 8 a night tint is dithered
-  in; then `tint` is applied like in 3D.
+  `light >= 13` glow at night. Below daylight 8 a uniform blue night map
+  is applied, followed by a uniform `tint` map. Build-time palette blends
+  provide 17 strengths without a screen-space dot pattern. Only the world
+  viewport is transformed, so HUD/dialogue colours remain separate.
+  The checker coverage of `BB_TRANSLUCENT` sprites is retained.

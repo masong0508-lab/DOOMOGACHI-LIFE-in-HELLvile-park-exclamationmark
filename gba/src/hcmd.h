@@ -20,7 +20,8 @@ enum {
                                  * against the baseline blit -> mismatches (owtest.c) */
     GBA_HC_OPT = 17,            /* (SP8) arg id << 8 | value: opt_set(id, value)
                                  * -> opt_get(id) (harness "opt ID VALUE") */
-    GBA_HC_BREACH_VIEW = 18     /* cell x | cell y << 8 | degrees << 16 */
+    GBA_HC_BREACH_VIEW = 18,    /* cell x | cell y << 8 | degrees << 16 */
+    GBA_HC_WELCOME_HOME = 19    /* test fixture: completed Chapter 1 milestone */
 };
 uint32_t ow_sprite_selftest(uint32_t n);
 

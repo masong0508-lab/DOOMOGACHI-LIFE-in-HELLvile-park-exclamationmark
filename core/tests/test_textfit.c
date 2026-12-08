@@ -143,6 +143,7 @@ TEST(textfit_locked_rows_give_their_reason)
     int i, n, k;
     set_res(240, 160);
     island(TOWN_POP_PREMADE);                                 /* Classic: both sides full */
+    unlock_grant_quiet(UL_STORY_CH1_DONE);                     /* test the capacity lock after story progress */
     fp_island_select_kind(LOC_TOWN_HALL);
     press(BTN_A);
     k = menu_has("Create (Hillvile)") - 1;
@@ -160,6 +161,7 @@ TEST(textfit_locked_rows_give_their_reason)
         press(BTN_B);
     }
     island(TOWN_POP_EMPTY);                                   /* an empty island: room on both sides */
+    unlock_grant_quiet(UL_STORY_CH1_DONE);                     /* room plus the earned creation tools */
     fp_island_select_kind(LOC_TOWN_HALL);
     press(BTN_A);
     CHECK(fp_island_menu_enabled(menu_has("Create (Hillvile)") - 1));

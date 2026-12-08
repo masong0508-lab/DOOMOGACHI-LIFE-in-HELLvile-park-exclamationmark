@@ -27,6 +27,7 @@
  */
 #include "home_int.h"
 #include "doomo/audio.h"
+#include "doomo/family.h"
 #include "../gen/furn_ids.h"
 
 #define VISIT_ROOM_MIN 8
@@ -163,7 +164,7 @@ static const int16_t fear_protect[FEAR_COUNT] = {
 /* ---- the generator ---------------------------------------------------------------- */
 typedef struct Gen {
     HomeRoom *r;
-    int room, fear, layout, hell, ghost;
+    int room, fear, layout, hell, ghost, limit;
     DoomoRng rng;
     uint32_t ops;
 } Gen;
@@ -198,7 +199,7 @@ static int put(Gen *g, int furn, int x, int y, int rot, int sub, int pa, int pb)
     HomeObj *o;
     const DoomoFurn *f = home_furn(furn);
     g->ops += (uint32_t)g->r->nobj + 4;
-    if (!f || g->r->nobj >= VISIT_ROOM_MAX + 4 || g->r->nobj >= HOME_OBJ_MAX) return -1;
+    if (!f || g->r->nobj >= g->limit || g->r->nobj >= HOME_OBJ_MAX) return -1;
     if (home_visit_fear_hit(g->fear, furn)) return -1;     /* never a trigger piece */
     if (home_fit_sub(g->r, g->room, furn, x, y, rot, sub, -1, &fit) != HPR_OK) return -1;
     o = &g->r->obj[g->r->nobj];
@@ -292,15 +293,20 @@ static void face_walls(HomeRoom *r, int room)
     }
 }
 
-static void gifts_into(Gen *g, int id, HomeVisit *info)
+static void gifts_into(Gen *g, int id, int partner, HomeVisit *info)
 {
     HomeState *s = home_state();
-    int k;
+    int k, pass, kept = 0, limit = g->limit;
     if (!s) return;
+    /* Existing gifts keep their saved recipient and coordinates. A shared
+     * room displays both collections; only its generated placement may
+     * change. The full room capacity is already allocated on every port. */
+    if (partner >= 0) g->limit = HOME_OBJ_MAX;
+    for (pass = 0; pass < (partner >= 0 ? 2 : 1); pass++)
     for (k = 0; k < HOME_GIFTS; k++) {
         const uint8_t *e = s->gifts[k];
         int w0 = e[0] | (e[1] << 8), w1 = e[2] | (e[3] << 8), furn, x, y, rot, pa, i;
-        if (!w1 || (w0 & 0x3FF) != id) continue;
+        if (!w1 || (w0 & 0x3FF) != (pass ? partner : id)) continue;
         furn = w1 & 0x1FF; rot = (w1 >> 9) & 3; pa = (w1 >> 11) & 31;
         x = (w0 >> 10) & 7; y = (w0 >> 13) & 7;
         g->ops += 8;
@@ -309,28 +315,42 @@ static void gifts_into(Gen *g, int id, HomeVisit *info)
             int j = home_obj_at(g->r, x, y);
             HomeFit fit;
             if (home_fit(g->r, g->room, furn, x, y, rot, -1, &fit) == HPR_OK) break;
-            if (j < 0 || home_obj_is_fixed(g->r, j) || home_stackers_on(g->r, j) > 0) break;
+            if (j < 0 || home_obj_is_fixed(g->r, j) || home_stackers_on(g->r, j) > 0 ||
+                (partner >= 0 && j >= g->r->nobj - kept)) break;
             memmove(&g->r->obj[j], &g->r->obj[j + 1], (size_t)(g->r->nobj - j - 1) * sizeof(HomeObj));
             g->r->nobj--;
         }
         {
-            int fear = g->fear;
+            int fear = g->fear, added;
             g->fear = -1;                                  /* the player's gift may scare them */
-            if (put(g, furn, x, y, rot, 0, pa == FURN_PAINT_DEFAULT ? -1 : pa, -1) >= 0) info->gifts++;
+            added = put(g, furn, x, y, rot, 0, pa == FURN_PAINT_DEFAULT ? -1 : pa, -1);
+            /* Gifts append after the generated furniture. Protect that
+             * suffix and find another legal spot when the two old homes
+             * used the same tile; never replace the other person's gift. */
+            if (added < 0 && partner >= 0)
+                added = place_any(g, furn, pa == FURN_PAINT_DEFAULT ? -1 : pa, -1);
+            if (added >= 0) { info->gifts++; kept++; }
             g->fear = fear;
         }
     }
+    g->limit = limit;
 }
 
 static int gen_room(int id, int force, HomeRoom *out, HomeVisit *info)
 {
-    DoomoResident *r = town_res(id);
+    DoomoResident *r;
     int status, flags;
     HomeVisit tmp;
     Gen g;
     const VisitSet *set;
-    int hill_hell, n, i, bed, table, lamp, extra;
+    int hill_hell, n, i, bed, table, lamp, extra, partner = -1;
     uint16_t rel[8];
+    if (!force) {
+        int members = family_shared_members(id, rel, 2);
+        if (members > 0) id = rel[0];
+        if (members > 1) partner = rel[1];
+    }
+    r = town_res(id);
     if (!info) info = &tmp;
     memset(info, 0, sizeof(*info));
     if (id < 0 || id >= DOOMO_MAX_RESIDENTS || !r || !out) return 0;
@@ -345,6 +365,7 @@ static int gen_room(int id, int force, HomeRoom *out, HomeVisit *info)
     info->hobby_obj = 0xFF;
     memset(&g, 0, sizeof(g));
     g.r = out;
+    g.limit = VISIT_ROOM_MAX + 4;
     g.hell = RES_DISTRICT(id);
     g.room = g.hell ? HOME_ROOM_PITS_FLAT : HOME_ROOM_TOWERS_7B;
     info->room = (uint8_t)g.room;
@@ -399,7 +420,7 @@ static int gen_room(int id, int force, HomeRoom *out, HomeVisit *info)
         if (bed >= 0 && home_furn(n) && (home_furn(n)->flags & FF_SMALL)) place_small(&g, n, bed, -1, -1);
         else place_small(&g, set->plush[0], bed, -1, -1);
         place_wall(&g, FURN_FRAMED_CANDID, -1, -1);
-        gifts_into(&g, id, info);
+        gifts_into(&g, id, partner, info);
         info->ops = g.ops;
         return 1;
     }
@@ -481,7 +502,7 @@ static int gen_room(int id, int force, HomeRoom *out, HomeVisit *info)
         place_floor(&g, i & 1 ? set->seat[i % 5] : set->plant[i % 3], -1, -1);
     if (info->kind == HVK_POSSESSED) face_walls(out, g.room);
     if (info->kind == HVK_AWAY && lamp >= 0) out->obj[lamp].pa |= HOS_OFF;   /* nobody home */
-    gifts_into(&g, id, info);
+    gifts_into(&g, id, partner, info);
     home_visit_wants(id, info->wants);
     info->ops = g.ops;
     return 1;
@@ -634,9 +655,17 @@ int home_visited(int id)
 void home_visit_log(int id)
 {
     HomeState *s = home_state();
-    int i, n = 0;
+    int i, n = 0, partner;
     if (!s || id < 0 || id >= DOOMO_MAX_RESIDENTS) return;
     s->visited[id >> 3] |= (uint8_t)(1 << (id & 7));
+    /* Either door is one household visit, with credit for both residents.
+     * Keep the existing per-resident achievements reachable and store one
+     * canonical address in the recent-home list. */
+    partner = family_shared_partner(id);
+    if (partner >= 0) {
+        s->visited[partner >> 3] |= (uint8_t)(1 << (partner & 7));
+        if (partner < id) id = partner;
+    }
     /* the visitor log: 4 x u16, most recent first, no duplicates */
     {
         uint16_t log[4];

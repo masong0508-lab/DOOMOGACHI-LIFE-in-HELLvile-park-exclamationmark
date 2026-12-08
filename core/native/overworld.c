@@ -211,23 +211,24 @@ void plat_overworld(const DoomoOverworldView *v)
     }
     while (si < n) blit_sprite(&v->sprites[order[si++]]);
 
-    /* night: lean blue; then the view tint */
-    if (v->daylight < 8) {
-        int y, x, lvl = (8 - v->daylight) * 2;
-        for (y = oy; y < oy + oh; y++)
-            for (x = ox; x < ox + ow; x++)
-                if (nat_bayer(x, y) < lvl) {
-                    uint8_t *p = &nat_fb[y * nat_w + x];
-                    *p = doomo_tintmap[TINT_NIGHT][*p];
+    /* Uniform night and atmosphere colours, in their original order.
+     * Only the world viewport is transformed: HUD/dialogue and other views
+     * retain their own palette. Transparency remains source coverage. */
+    {
+        int night = v->daylight < 8 ? (8 - v->daylight) * 2 : 0;
+        int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
+        int strength = tint ? DOOMO_CLAMP(v->tint_level, 0, 16) : 0;
+        const uint8_t *nm = palette_tint_blend(TINT_NIGHT, night);
+        const uint8_t *tm = palette_tint_blend(tint, strength);
+        if (night || strength) {
+            int y, x;
+            for (y = oy; y < oy + oh; y++)
+                for (x = ox; x < ox + ow; x++) {
+                    uint8_t *p = &nat_fb[y * nat_w + x], c = *p;
+                    if (night) c = nm[c];
+                    if (strength) c = tm[c];
+                    *p = c;
                 }
-    }
-    if (v->tint != TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
-        int y, x;
-        for (y = oy; y < oy + oh; y++)
-            for (x = ox; x < ox + ow; x++)
-                if (nat_bayer(x, y) < v->tint_level) {
-                    uint8_t *p = &nat_fb[y * nat_w + x];
-                    *p = doomo_tintmap[v->tint][*p];
-                }
+        }
     }
 }

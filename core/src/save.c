@@ -1042,17 +1042,20 @@ static void sv_player_tie(int id, const DoomoEdge *e)
 {
     int k = e->kind & REL_KIND_MASK, v = e->value;
     if (id >= DOOMO_MAX_RESIDENTS) return;
-    if (k == REL_FAMILY || k == REL_DATING || k == REL_MARRIED) sv_tier(id, 6);
+    if (k == REL_FAMILY || k == REL_DATING || k == REL_MARRIED || (e->kind & REL_SHARED_HOME)) sv_tier(id, 6);
     sv_points(id, (v > 0 ? v * 8 : 0) + (k == REL_BEST_FRIEND ? 300 : k == REL_FRIEND ? 150 : 0) +
                   ((e->kind & (REL_CRUSH_AB | REL_CRUSH_BA)) ? 200 : 0) +
                   ((k == REL_RIVAL || k == REL_NEMESIS || k == REL_EX) ? 100 : 0));
 }
 
-/* a FAMILY edge between two residents in the save, one of them a minor: a child's family */
+/* A child's family or a saved shared home moves as one during a 1000->500
+ * resident import. The same bounded family grouping preserves both. */
 static int sv_child_family(const DoomoEdge *e)
 {
-    return e->b < DOOMO_MAX_RESIDENTS && (e->kind & REL_KIND_MASK) == REL_FAMILY &&
-           (sv_minor(e->a) || sv_minor(e->b)) && (SV->score[e->a] & SV_PRESENT) && (SV->score[e->b] & SV_PRESENT);
+    return e->b < DOOMO_MAX_RESIDENTS &&
+           ((e->kind & REL_SHARED_HOME) || ((e->kind & REL_KIND_MASK) == REL_FAMILY &&
+           (sv_minor(e->a) || sv_minor(e->b)))) &&
+           (SV->score[e->a] & SV_PRESENT) && (SV->score[e->b] & SV_PRESENT);
 }
 
 /* A child's family: the residents joined by such edges (a kid, their parents, siblings, a
@@ -1101,7 +1104,8 @@ static void sv_select(void)
         int k = e->kind & REL_KIND_MASK;
         if (sv_is_player(e->b)) sv_player_tie(e->a, e);
         if (sv_is_player(e->a)) sv_player_tie(e->b, e);
-        if (e->b < DOOMO_MAX_RESIDENTS && (k == REL_FAMILY || k == REL_MARRIED || k == REL_DATING)) {
+        if (e->b < DOOMO_MAX_RESIDENTS &&
+            (k == REL_FAMILY || k == REL_MARRIED || k == REL_DATING || (e->kind & REL_SHARED_HOME))) {
             if (res_live_must(e->a)) sv_tier(e->b, 4);
             if (res_live_must(e->b)) sv_tier(e->a, 4);
         }

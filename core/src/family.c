@@ -51,6 +51,19 @@ int family_cap(void)
 #endif
 }
 
+int family_creation_unlocked(void)
+{
+    return unlock_has(UL_STORY_CH1_DONE) ||
+           (doomo_town.mode == TOWN_STORY &&
+            doomo_town.story.chapter >= STORY_CH2 &&
+            doomo_town.story.chapter <= STORY_CH_DONE);
+}
+
+const char *family_creation_hint(void)
+{
+    return "Finish Chapter 1: Welcome Home.";
+}
+
 int family_tier(void)
 {
     /* Free play has no story to clear first: the full household room from day one. */
@@ -81,6 +94,10 @@ int family_tier_story_done(void)
 
 int family_tier_sync(int story_done)
 {
+    /* Loading an older Chapter 2+ story also records the already completed
+     * welcome, so making a later free-play island keeps the creation gate. */
+    if (doomo_town.mode == TOWN_STORY && doomo_town.story.chapter >= STORY_CH2 &&
+        doomo_town.story.chapter <= STORY_CH_DONE) unlock_grant_quiet(UL_STORY_CH1_DONE);
     if (!story_done || !unlock_grant_quiet(UL_LIFE_HOUSEHOLD_T1)) return 0;
     unlock_grant_quiet(UL_LIFE_PET_UPLIFT);
     tier_toast_();
@@ -226,6 +243,13 @@ int family_add(int id, int role, int stage)
     if (fam_n_ >= FAMILY_MAX || fam_n_ >= family_cap()) return FAM_ERR_FULL;
     st = stage_of(id, stage);
     if ((r = role_ok(id, st, role, -1)) != 0) return r;
+    if (id < DOOMO_MAX_RESIDENTS) {
+        int other = family_shared_partner(id);
+        DoomoEdge *e = other >= 0 ? rel_find(id, other) : NULL;
+        /* An explicit move into the player's household changes their
+         * address, while their friendship and its history remain. */
+        if (e) e->kind &= (uint8_t)~REL_SHARED_HOME;
+    }
     m = &fam_[fam_n_];
     memset(m, 0, sizeof(*m));
     m->id = (uint16_t)id;

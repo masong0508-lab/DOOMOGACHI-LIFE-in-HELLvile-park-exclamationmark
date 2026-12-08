@@ -7,6 +7,7 @@
  * 240x160 (GBA) and 320x240 (PS1).
  */
 #include "creator_int.h"
+#include "doomo/family.h"
 #include "ui_internal.h"
 #include "doomo/lang.h"
 #include "doomo/look_pool.h"
@@ -333,7 +334,8 @@ void cr_region_pre_end(int r, int id, int x, int y, int w, int h, uint32_t key, 
 static int cr_still(void)
 {
     if (!CR_HOLD) return 0;
-    if (cr.phase != CRP_MAIN && cr.phase != CRP_GRID && cr.phase != CRP_COLOR && cr.phase != CRP_COPY) return 0;
+    if (cr.phase != CRP_MAIN && cr.phase != CRP_GRID && cr.phase != CRP_COLOR &&
+        cr.phase != CRP_COPY && cr.phase != CRP_REVIEW) return 0;
     if (cr.phase_t < 12 || cr.tab_t < 6) return 0;
     if (cr.phase == CRP_MAIN && (cr.tab == CR_TAB_PERSONA || cr.tab == CR_TAB_HOME)) return 0;
     return 1;
@@ -352,7 +354,8 @@ static void draw_tabs(void)
     int pre = 0;
     uint32_t key = 0;
     if (panel) {
-        key = ui_key_int(ui_panel_key(), list_style() | cr.tab << 4 | crl.big << 8 | input_pad() << 9);
+        key = ui_key_int(ui_panel_key(), list_style() | cr.tab << 4 | crl.big << 8 | input_pad() << 9 |
+                         (cr.phase == CRP_REVIEW) << 16 | cr.mode << 17);
         pre = cr_region_pre(CRR_TABS, key);
         if (!pre) {
             switch (cr_region(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, h, key)) {
@@ -365,19 +368,25 @@ static void draw_tabs(void)
     }
     plat_rect(0, 0, crl.sw, h - 1, st->fill_hi);
     plat_rect(0, h - 1, crl.sw, 1, st->outline);
-    for (i = 0; i < CR_TAB_COUNT; i++) {
-        int x = crl.tx + i * crl.tcell;
-        int ix = x + (crl.tcell - CR_ICON_W) / 2, iy = (h - CR_ICON_W) / 2;
-        if (i == cr.tab) {
-            ui_round_rect(x, 2, crl.tcell - 1, h - 4, 3, st->outline);
-            ui_round_rect(x + 1, 3, crl.tcell - 3, h - 7, 2, st->fill);
-            draw_icon(ix, iy, i, 1, 0);
-        } else {
-            plat_image(ix, iy, dim_icon(i), 1, 0, 0);
+    if (cr.phase == CRP_REVIEW) {
+        ui_text_center(crl.sw / 2, (h - 8) / 2,
+                       cr.mode == CR_NEW ? "New resident" : cr.mode == CR_PLAYER ? "Your story hero" : "Resident makeover",
+                       st->text);
+    } else {
+        for (i = 0; i < CR_TAB_COUNT; i++) {
+            int x = crl.tx + i * crl.tcell;
+            int ix = x + (crl.tcell - CR_ICON_W) / 2, iy = (h - CR_ICON_W) / 2;
+            if (i == cr.tab) {
+                ui_round_rect(x, 2, crl.tcell - 1, h - 4, 3, st->outline);
+                ui_round_rect(x + 1, 3, crl.tcell - 3, h - 7, 2, st->fill);
+                draw_icon(ix, iy, i, 1, 0);
+            } else {
+                plat_image(ix, iy, dim_icon(i), 1, 0, 0);
+            }
         }
+        ui_text_center(crl.tx - 9, (h - 8) / 2, btn_name(BTN_L), st->text);
+        ui_text_center(crl.tx + CR_TAB_COUNT * crl.tcell + 9, (h - 8) / 2, btn_name(BTN_R), st->text);
     }
-    ui_text_center(crl.tx - 9, (h - 8) / 2, btn_name(BTN_L), st->text);
-    ui_text_center(crl.tx + CR_TAB_COUNT * crl.tcell + 9, (h - 8) / 2, btn_name(BTN_R), st->text);
     if (pre) cr_region_pre_end(CRR_TABS, PANEL_CR_TABS, 0, 0, crl.sw, h, key, 1, 0, 0);
     else if (panel) plat_panel_end();
 }
@@ -1429,6 +1438,78 @@ static void draw_menu(int held)
 }
 
 /* ====================================================================== */
+/* A compact resident card maps the editor without changing its draft. */
+static void draw_review(void)
+{
+    const UiStyle *st = ui_style(WIN_CREAM);
+    int x = crl.lx, y = crl.ly, w = crl.lw, h = crl.lh;
+    int line = crl.big ? 13 : 9, row_h = crl.big ? 16 : 9;
+    int first = y + (crl.big ? 86 : 64), i, floor = 0, room = 0, pre = 0;
+    int panel = UI_PANELS && cr.phase_t >= 12;
+    uint32_t key = ui_key_int(ui_panel_key(), 0x435256);
+    char value[64], fitted[48];
+    key = ui_key_int(key, cr.review_sel | cr.mode << 4 | cr.name_ok << 8);
+    key = ui_key_str(key, cr.draft.name);
+    key = ui_key_int(key, RES_STAGE(&cr.draft) | RES_SPECIES(&cr.draft) << 4 | persona_type(&cr.draft) << 12);
+    key = ui_key_int(key, cr.home_id | cr.district << 16);
+    key = ui_key_int(key, ui_window_glint(x, y, w, h));
+    if (panel) {
+        pre = cr_region_pre(CRR_LIST, key);
+        if (!pre) {
+            int r = cr_region(CRR_LIST, PANEL_CR_LIST, x, y, w + 3, DOOMO_MIN(h + 3, crl.sh - 13 - y), key);
+            if (r == 2) return;
+            if (r == 0) { plat_panel_end(); return; }
+            plat_panel_solid();
+        }
+    }
+    ui_window(x, y, w, h, WIN_CREAM);
+    ui_text(x + 8, y + 5, "Resident review", st->text);
+    ui_text(x + 8, y + 18, cr_fit(cr.name_ok && cr.draft.name[0] ? cr.draft.name : "Name needed", w - 16, fitted),
+            cr.name_ok ? st->accent : PAL_UI_RED);
+    doomo_snprintf(value, sizeof(value), "%s / %s", lang_tr(doomo_life_stage_names[RES_STAGE(&cr.draft)]),
+                   lang_tr(doomo_species_names[RES_SPECIES(&cr.draft)]));
+    ui_text(x + 8, y + 18 + line, cr_fit(value, w - 16, fitted), st->text_dim);
+    ui_text(x + 8, y + 18 + line * 2,
+            cr_fit(doomo_persona_type_names[persona_type(&cr.draft)], w - 16, fitted), st->text_dim);
+    if (cr.mode == CR_PLAYER) doomo_snprintf(value, sizeof(value), "Your HaHaland cottage");
+    else if (cr.home_id < 0) doomo_snprintf(value, sizeof(value), "No free home here");
+    else {
+        cr_home_floor_room(cr.home_id, &floor, &room);
+        doomo_snprintf(value, sizeof(value), "%s %d-%d", lang_tr(cr_district_names[cr.district & 1]), floor, room);
+    }
+    ui_text(x + 8, y + 18 + line * 3, cr_fit(value, w - 16, fitted), st->text_dim);
+    plat_rect(x + 7, first - 5, w - 14, 1, st->fill_lo);
+    for (i = 0; i < CRV_COUNT; ++i) {
+        int yy = first + i * row_h;
+        if (i == cr.review_sel) {
+            cr_pill(x + 12, yy - 1, w - 20, row_h, st->accent_d, ui_darker(st->accent_d), ui_lighter(st->accent_d));
+            if (CR_CALM) still_cursor(x + 3, yy);
+            else ui_cursor(x + 3, yy);
+        }
+        ui_text(x + 16, yy, cr_fit(cr_review_label(i), w - 25, fitted), st->text);
+    }
+    if (pre) cr_region_pre_end(CRR_LIST, PANEL_CR_LIST, x, y, w + 3, DOOMO_MIN(h + 3, crl.sh - 13 - y), key, 1, 0, 0);
+    else if (panel) plat_panel_end();
+}
+
+static void draw_creation_locked(void)
+{
+    const UiStyle *st = ui_style(WIN_CREAM);
+    int x = 8, y = 25, w = crl.sw - 16, h = crl.sh - 44;
+    static const UiPrompt back[] = { { BTN_B, 0, "Back" } };
+    ui_backdrop(WIN_CUTE, 0);
+    ui_title(crl.sw / 2, 6, "Household creation", WIN_CREAM);
+    ui_window(x, y, w, h, WIN_CREAM);
+    ui_text_center(crl.sw / 2, y + 8, "Story unlock", st->accent);
+    ui_text_wrap(x + 12, y + 24, w - 24, family_creation_hint(), st->text, 1);
+    ui_text_wrap(x + 12, y + 52, w - 24,
+                 "Residents can still meet and share a home naturally.", st->text_dim, 1);
+    ui_text_wrap(x + 12, y + 80, w - 24,
+                 "Existing residents can still be edited and cared for.", st->text_dim, 1);
+    ui_prompts(back, 1, WIN_CREAM);
+}
+
+/* ====================================================================== */
 /* copy-a-look picker                                                       */
 static void draw_copy(void)
 {
@@ -1681,6 +1762,13 @@ static int draw_hint(void)
     case CRP_HERO:
         s = STR_ICON_ARROW_U STR_ICON_ARROW_D " Look  " STR_ICON_A " Choose  " STR_ICON_B " Back";
         break;
+    case CRP_REVIEW: {
+        static const UiPrompt review_bar[] = {
+            { BTN_A, 0, "Open" }, { BTN_B, 0, "Tools" }, { BTN_START, 1, "Edit" }
+        };
+        bar = review_bar; nbar = (int)DOOMO_COUNTOF(review_bar);
+        break;
+    }
     case CRP_COPY: {
         static const UiPrompt copy_bar[] = {
             { BTN_A, 0, "Copy" }, { BTN_START, 0, "Find" }, { BTN_L | BTN_R, 1, "Source" }, { BTN_B, 2, "Back" }
@@ -1709,10 +1797,16 @@ static int draw_hint(void)
         else
             if (crl.big) {          /* C3: undo / redo under this pad's own names */
                 static const UiPrompt menu_bar[] = {
-                    { BTN_A, 0, "Select" }, { BTN_B, 0, "Close" }, { BTN_X, 1, "Undo" }, { BTN_Y, 1, "Redo" }
+                    { BTN_A, 0, "Select" }, { BTN_B, 0, "Close" }, { BTN_SELECT, 0, "Review" },
+                    { BTN_X, 1, "Undo" }, { BTN_Y, 1, "Redo" }
                 };
                 bar = menu_bar; nbar = (int)DOOMO_COUNTOF(menu_bar);
-            } else s = STR_ICON_A " Select  " STR_ICON_B " Close";
+            } else {
+                static const UiPrompt small_menu_bar[] = {
+                    { BTN_A, 0, "Select" }, { BTN_B, 0, "Close" }, { BTN_SELECT, 0, "Review" }
+                };
+                bar = small_menu_bar; nbar = (int)DOOMO_COUNTOF(small_menu_bar);
+            }
         break;
     default:
         if ((cr.t / 120) % 4 == 2) {          /* every few seconds: a tip */
@@ -1835,6 +1929,7 @@ static int draw_held(void)
     if (cr.phase == CRP_GRID) cr_grid_draw();
     else if (cr.phase == CRP_COLOR) draw_color();
     else if (cr.phase == CRP_COPY) draw_copy();
+    else if (cr.phase == CRP_REVIEW) draw_review();
     else draw_list();
     held_rect(0, 0, crl.sw, crl.py);
     draw_tabs();
@@ -1848,6 +1943,11 @@ void cr_draw(void)
 {
     if (!scene_scratch_mine(CR_SCRATCH_TAG)) { ui_modal_hold(cr_sp, 0, 0, 0, 0, 0); plat_clear(PAL_UI_PINK); return; }
     cr_layout();
+    if (cr.phase == CRP_LOCKED) {
+        ui_modal_hold(&cr, 0, 0, 0, 0, 0);
+        draw_creation_locked();
+        return;
+    }
 #if !defined(DOOMO_PLATFORM_PS1)
     if (!plat_draw_skipped()) cr.dn++;          /* S3-3: the drawn ticks, for cr_region_pre */
     {
@@ -1901,6 +2001,7 @@ void cr_draw(void)
     case CRP_COLOR: if (cr.phase_t < 12) draw_list(); draw_color(); break;
     case CRP_COPY:  if (cr.phase_t < 12) draw_list(); draw_copy(); break;
     case CRP_GRID:  if (cr.phase_t < 12) draw_list(); cr_grid_draw(); break;
+    case CRP_REVIEW: draw_review(); break;
     case CRP_TURN:
         draw_list();
         plat_shade_rect(crl.lx, crl.ly, crl.lw + 2, crl.lh + 3, 10);

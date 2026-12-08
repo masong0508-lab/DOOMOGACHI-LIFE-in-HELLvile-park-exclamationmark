@@ -31,8 +31,8 @@ typedef struct OwFrame {
     int ox, oy, ow, oh;            /* viewport (screen pixels)          */
     int scrollx, scrolly;          /* world pixel at the viewport origin */
     int day_level;                 /* colormap level for daylight        */
-    int night;                     /* 0..16: night tint dither density   */
-    int tint_level;                /* 0..15: view tint dither density    */
+    int night;                     /* 0..16 coverage; gameplay uses 0/16 */
+    int tint_level;                /* 0..16 coverage; strength is in map */
     const uint8_t *night_map, *tint_map;
     uint16_t time;
     /* (G2) the classes: cls[(y & 3) * 4 + (x & 3)] of a screen pixel, the

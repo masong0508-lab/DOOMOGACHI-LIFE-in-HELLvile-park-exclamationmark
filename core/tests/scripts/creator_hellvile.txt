@@ -2,6 +2,8 @@
 # hellborn-flavoured randomiser, a species preset, the possessed peek and
 # the move into Hellvile Pits; then the story protagonist (arg -3), who has
 # to be named before moving into their HaHaland cottage.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -2
 expect-scene CREATOR
 wait 30

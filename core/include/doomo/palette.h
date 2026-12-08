@@ -96,6 +96,12 @@ enum { TINT_NONE, TINT_RED, TINT_GOLD, TINT_GREEN, TINT_PURPLE, TINT_NIGHT,
        TINT_COUNT };
 extern const uint8_t (*doomo_tintmap)[256];       /* [TINT_COUNT][256], see above */
 
+/* Spatially uniform tint strength. The ROM table blends each palette colour
+ * toward its existing tint-map colour, then quantizes once to the nearest
+ * opaque palette entry. Level 0 is identity, 16 is the original tint map;
+ * index zero remains transparent. No screen-coordinate pattern or RAM copy. */
+#define DOOMO_TINT_BLEND_LEVELS 17
+
 void palette_init(void);
 /* Nearest palette index (1..255) to an 8-bit RGB colour. */
 uint8_t palette_nearest(int r, int g, int b);
@@ -121,7 +127,18 @@ uint8_t palette_shade(uint8_t index, int light);
  * doomo_colormap / doomo_tintmap point at these (no RAM copies). */
 extern const uint8_t doomo_art_colormap[DOOMO_LIGHT_LEVELS][256];
 extern const uint8_t doomo_art_tintmap[TINT_COUNT][256];
+extern const uint8_t doomo_art_tintblend[TINT_COUNT][DOOMO_TINT_BLEND_LEVELS][256];
 extern const uint8_t doomo_art_darker[256];
 extern const uint8_t doomo_art_lighter[256];
+
+/* Inline so tools using only palette.c's RGB helpers do not acquire a
+ * dependency on generated art. Renderers require the generated table. */
+static inline const uint8_t *palette_tint_blend(int tint, int level)
+{
+    if (tint <= TINT_NONE || tint >= TINT_COUNT) tint = TINT_NONE;
+    if (level < 0) level = 0;
+    if (level >= DOOMO_TINT_BLEND_LEVELS) level = DOOMO_TINT_BLEND_LEVELS - 1;
+    return doomo_art_tintblend[tint][level];
+}
 
 #endif

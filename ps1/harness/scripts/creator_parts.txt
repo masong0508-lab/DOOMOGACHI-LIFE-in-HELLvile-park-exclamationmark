@@ -7,6 +7,8 @@
 # come from the same store (the grid shows no "?" cell: creator_parts_check in the shots).
 #   python3 ps1/harness/run.py --cue ps1/build/doomogachi.cue --exe ps1/build/doomogachi.exe \
 #       --script ps1/harness/scripts/creator_parts.txt --out OUT
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

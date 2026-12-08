@@ -1,6 +1,8 @@
 # J10 (F2): open the Family dashboard from the island START menu, page to
 # Remembered and back, open the add-member wizard and cancel out.
 # Budget: budgets.tsv j10_family.
+# Fixture progress is outside the measured controller journey.
+story-welcome-home
 scene NEW_ISLAND
 wait 10
 press A

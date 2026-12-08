@@ -2,6 +2,8 @@
 # stage is picked on the Personality tab (Adult, Baby, Toddler, Child, Teen,
 # Elder); a child moves in. Then the story protagonist, whose Age row only
 # offers grown-up stages ("The hero is a grown-up").
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30

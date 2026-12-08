@@ -10,6 +10,8 @@
 # different beyond the noise, listing every slider. The host unit test (core/tests/test_cr_body.c) is the
 # exact check; this is the same moves through the real scene on every platform. The first shot of every
 # slider is named NN_<slider>_min, _min_b, _max, _max_b, _reset.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 opt 69 1
 scene CREATOR -1
 expect-scene CREATOR

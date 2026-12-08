@@ -26,11 +26,25 @@ Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and
 
 Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
 
+After filing the relief receipt, A at home opens Home Together. Up/Down selects
+supper, the usual routine, or Maybe tomorrow; A chooses and B cancels. Supper
+uses two food and one household day, with both residents' needs and any daily
+kitchen return shown on the result. The right trigger still runs the normal
+routine directly, and START saves from the menu or its result.
+
 Checkpoints live on the first available VMU. The two alternating files, `HOOF0.VMS` and `HOOF1.VMS`, use three blocks each, and the first game keeps its own files. If the VMU is absent, insert one and press A to retry, or press B to start a guest session. A guest session keeps progress in memory even if a VMU is inserted later.
 
 Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study with mapped Dreamcast input, render the PVR frames and reload a VMU card image across fresh processes. The route now includes both witnesses, cancellation and saving inside the relief dialogue, every supply handover, separate courier and filing credits, and the single 20-fund payment. The completed shelter note must render identically after a fresh process reloads the VMU. Find the 640×480 captures and the card image in `dc/build/host/shots/hoof/`.
 
 With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. It then corroborates the tracing, checks both relief dialogue pages and cancellation, saves Jules's linen bundle, and restarts before the delivery and Riley's filing. A final restart must display the same completed shelter note without changing the VMU. The checker reads both physical VMS records to verify the witnesses, courier, filer and single 20-fund payment. A separate boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`.
+
+The same target continues through three Home Together boots: cancellation and
+supper with separate saved generations, a restored visit followed by the
+right-trigger routine, and a final read-only reload. It retains the relief,
+supper and routine VMU snapshots, checks the two real residents' reciprocal
+SOCIAL activity and daily needs costs, and requires the last reload to leave
+the entire VMU unchanged. `home-day-state.json` records the decoded household
+snapshots; `home-day*.log` and the `home-*` captures show the controller path.
 
 The Hoof perspective camera presents an intermediate position on 60 Hz Dreamcast outputs. The simulation, controls and AICA producer run at 30 ticks per second, with button edges also sampled on intermediate refreshes. PAL 50 Hz keeps the existing timer-paced loop. [Controller route and measured cadence](../docs/HOOF_CONSOLE_CADENCE.md)
 

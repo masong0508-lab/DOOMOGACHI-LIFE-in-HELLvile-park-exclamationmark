@@ -3,6 +3,8 @@
 # cursor walks onto the new parts (the grid wraps) and the citizen tries them on; B closes the grid
 # (several new parts sit in reward sets and are locked at first: a try-on is allowed, wearing is not).
 # Both screen sizes shoot every grid.
+# This positive editor journey starts after the story household unlock.
+story-welcome-home
 scene CREATOR -1
 expect-scene CREATOR
 wait 30
