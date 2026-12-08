@@ -58,6 +58,38 @@ const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
         stride * img->h > total - pixels) return NULL;
     return bytes + pixels + pad;
 }
+
+const uint8_t *gba_sprite_mirror_pixels(const DoomoImage *img, const uint8_t **bounds)
+{
+    const uint32_t *blob = gba_sprite_shades, *footer, *entry;
+    const uint8_t *bytes = (const uint8_t *)blob;
+    uint32_t frame, total, table, pixels, rows, first;
+    if (!bounds) return NULL;
+    *bounds = NULL;
+    if (!img) return NULL;
+    frame = img->uid - DOOMO_ART_SPR_UID;
+    if (frame >= doomo_art_frame_total || img != &doomo_art_frames[frame] ||
+        !img->w || !img->h || img->w > DOOMO_ART_ROW_END_MASK) return NULL;
+    total = (uint32_t)((uintptr_t)gba_sprite_shades_end - (uintptr_t)bytes);
+    if (total < GBA_SPRITE_MIRROR_FOOTER_WORDS * 4u || (total & 3u) ||
+        blob[0] != GBA_SPRITE_SHADES_MAGIC || blob[1] != total ||
+        blob[2] != doomo_art_frame_total || blob[3] != GBA_SPRITE_SHADES_KEY_COUNT) return NULL;
+    footer = (const uint32_t *)(const void *)(bytes + total - GBA_SPRITE_MIRROR_FOOTER_WORDS * 4u);
+    if (footer[0] != GBA_SPRITE_MIRROR_MAGIC || footer[1] != doomo_art_frame_total || footer[3]) return NULL;
+    table = footer[2];
+    total -= GBA_SPRITE_MIRROR_FOOTER_WORDS * 4u;
+    first = (GBA_SPRITE_SHADES_HEADER_WORDS + GBA_SPRITE_SHADES_KEY_COUNT) * 4u;
+    if (table < first || (table & 3u) || table > total ||
+        (uint32_t)doomo_art_frame_total * 8u > total - table) return NULL;
+    entry = (const uint32_t *)(const void *)(bytes + table) + frame * 2u;
+    pixels = entry[0]; rows = entry[1];
+    if (pixels < first || (pixels & 3u) || pixels > table ||
+        (uint32_t)img->w * img->h > table - pixels ||
+        rows < first || (rows & 3u) || rows > table ||
+        (uint32_t)img->h * 2u > table - rows) return NULL;
+    *bounds = bytes + rows;
+    return bytes + pixels;
+}
 #else
 /* Engine-only cartridges keep their diagnostic ROM sizes and baseline
  * hashes; their renderer still exercises the exact generic span path. */
@@ -65,6 +97,13 @@ const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
                                       const uint8_t *cm, int x, int y)
 {
     (void)img; (void)cm; (void)x; (void)y;
+    return NULL;
+}
+
+const uint8_t *gba_sprite_mirror_pixels(const DoomoImage *img, const uint8_t **bounds)
+{
+    (void)img;
+    if (bounds) *bounds = NULL;
     return NULL;
 }
 #endif

@@ -13,6 +13,8 @@
 #define GBA_SPRITE_SHADES_KEY_COUNT \
     (DOOMO_LIGHT_LEVELS * GBA_SPRITE_SHADES_NIGHT_COUNT * TINT_COUNT * GBA_SPRITE_SHADES_TL_COUNT)
 #define GBA_SPRITE_SHADES_MAX_BYTES   (16u * 1024u * 1024u)
+#define GBA_SPRITE_MIRROR_MAGIC       0x3152494du /* optional little-endian "MIR1" tail */
+#define GBA_SPRITE_MIRROR_FOOTER_WORDS 4u
 
 /* All words are little-endian uint32_t; all offsets are absolute from the
  * blob start, four-byte aligned, and zero means unsupported (normal drawing).
@@ -33,6 +35,17 @@
  * Identical complete buffers may share offsets. Transparent pixels remain
  * zero; every original nonzero pixel is proven nonzero in emitted variants,
  * so the original row bounds and transparent-copy helpers remain valid.
+ *
+ * An optional MIR1 extension keeps the SHD2 header and all state/phase
+ * offsets unchanged. The final four words are { MIRROR_MAGIC, frame_count,
+ * mirror_index_offset, 0 }. The index has two words per canonical frame:
+ * { pixels_offset, row_bounds_offset }, both zero for unsupported widths.
+ * Pixels are the unlit original image reversed independently on each row,
+ * with its original width/stride. Bounds are the same two-byte first/end
+ * format used by doomo_art_row_bounds, derived from the reversed source.
+ * Both payloads and the index are four-byte aligned, precede the footer,
+ * and use absolute blob offsets. Payloads precede the index. Missing or
+ * invalid optional metadata selects the ordinary mirrored renderer.
  */
 
 #endif

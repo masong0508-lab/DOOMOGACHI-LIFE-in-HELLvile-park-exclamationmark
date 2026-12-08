@@ -174,7 +174,8 @@ jobs:
       - name: Verify complete GBA sprites and exact ARM pixels
         run: |
           set -o pipefail
-          make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses test-ow-sprite-pixels \
+          make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses \
+            test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat \
             2>&1 | tee gba/build/sprite_pixels.log
 
       - name: Build the engine-test ROM

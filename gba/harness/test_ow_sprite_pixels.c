@@ -64,10 +64,13 @@ typedef struct Game {
     const char *name;
     struct mCore *core;
     color_t *video;
-    uint32_t sprite, video_blit, sprite_spans, sprite_spans_lit;
+    uint32_t sprite, video_blit, sprite_spans, sprite_spans_lit, sprite_mirrored, mirror_lookup;
+    uint32_t mapped_rows, mapped_rows_end, raw_rows, raw_rows_end;
     uint32_t overlay_use, overlay_current, overlay_loads, overlay_tail;
     uint32_t overlay_start, overlay_end, overlay_lma[6], overlay_size[6];
-    uint32_t frame_luts, owf, back, nodraw;
+    uint32_t frame_luts, frame_luts_keep, frame_luts_end, owf, back, nodraw;
+    uint32_t luts_store, night_map_override;
+    unsigned keep_luts, expect_luts_reuse;
     uint32_t luts, image, source, custom_map, bounds, maps, tints;
     uint32_t art_frames, art_rows, art_bounds;
     unsigned art_count, row_total, span_group;
@@ -75,6 +78,8 @@ typedef struct Game {
     uint64_t cycles;
     int use_video_blit;
     uint32_t read_begin, read_end, bad_read;
+    uint32_t read_metadata_begin, read_metadata_end, read_pc;
+    int read_arm;
     uint32_t (*load8)(struct ARMCore *, uint32_t, int *);
 } Game;
 
@@ -83,6 +88,7 @@ static const uint8_t bayer[16] = {
 };
 static unsigned failures, cases, layers, guarded_reads, direct_calls, span_calls, lit_span_calls, art_cases, checked_rows;
 static unsigned overlay_checks;
+static unsigned luts_transitions, luts_reuses, luts_invalidations, luts_reuse_failures;
 static Game *reading_game;
 
 static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
@@ -155,6 +161,26 @@ static unsigned span_overlay(const char *nm, uint32_t address, const char *helpe
     return 0;
 }
 
+/* Function boundaries must come from the same overlay group: the other
+ * groups deliberately have overlapping linked IWRAM addresses. */
+static uint32_t overlay_function_end(const char *nm, uint32_t start, uint32_t end, unsigned group)
+{
+    char path[1024], line[256], section[64], name[128];
+    const char *wanted = group == 5 ? ".ovl_ow" : ".ovl_2d";
+    size_t n = strlen(nm);
+    FILE *f;
+    unsigned pc;
+    if (n < 3 || n + 2 > sizeof path) fatal("invalid overlay symbol path", nm);
+    memcpy(path, nm, n - 3); strcpy(path + n - 3, ".ovl");
+    f = fopen(path, "r");
+    if (!f) fatal("cannot read overlay function boundaries", path);
+    while (fgets(line, sizeof line, f))
+        if (sscanf(line, "%x %63s %127s", &pc, section, name) == 3 &&
+            !strcmp(section, wanted) && pc > start && pc < end) end = pc;
+    fclose(f);
+    return end;
+}
+
 static uint32_t random_word(uint32_t *state)
 {
     *state ^= *state << 13;
@@ -209,6 +235,8 @@ static Game load_game(const char *rom, const char *nm, const char *name)
     g.video_blit = symbol(nm, "vid_blit");
     g.sprite_spans = optional_symbol(nm, "ow_sprite_spans");
     g.sprite_spans_lit = optional_symbol(nm, "ow_sprite_spans_lit");
+    g.sprite_mirrored = optional_symbol(nm, "draw_mirrored_sprite");
+    g.mirror_lookup = optional_symbol(nm, "gba_sprite_mirror_pixels");
     g.overlay_use = g.sprite_spans ? symbol(nm, "iwram_ovl_use") : 0;
     if (g.sprite_spans) {
         static const char *const groups[6] = {NULL, "3d", "2d", "room", "ui", "ow"};
@@ -227,8 +255,17 @@ static Game load_game(const char *rom, const char *nm, const char *name)
             snprintf(label, sizeof label, "__iwram_ovl_%s_size", groups[i]);
             g.overlay_size[i] = optional_symbol(nm, label);
         }
+        g.mapped_rows = optional_symbol(nm, "ow_span_rows");
+        g.raw_rows = optional_symbol(nm, "ow_raw_span_rows");
+        g.mapped_rows_end = overlay_function_end(nm, g.mapped_rows, g.overlay_end, g.span_group);
+        g.raw_rows_end = overlay_function_end(nm, g.raw_rows, g.overlay_end, g.span_group);
     }
     g.frame_luts = symbol(nm, "ow_frame_luts");
+    g.frame_luts_keep = optional_symbol(nm, "ow_frame_luts_keep");
+    /* The shipping compiler inlines the public one-line keep/end
+     * wrappers. The real two-argument builder has the same ABI. */
+    if (!g.frame_luts_keep) g.frame_luts_keep = symbol(nm, "frame_luts");
+    g.frame_luts_end = optional_symbol(nm, "ow_frame_luts_end");
     g.owf = symbol(nm, "owf");
     g.back = symbol(nm, "gba_back");
     g.nodraw = symbol(nm, "gba_nodraw");
@@ -311,6 +348,18 @@ static uint32_t checked_load8(struct ARMCore *cpu, uint32_t address, int *cycles
     Game *g = reading_game;
     if ((address >= g->read_begin - GUARD && address < g->read_begin) ||
         (address >= g->read_end && address < g->read_end + GUARD)) {
+        /* MIR1 row metadata may immediately follow its source pixels.
+         * Permit only the span kernels' metadata loads in that exact
+         * interval. A source load through r1 at the same address is still
+         * an overread and must fail. No address-only exemption is used. */
+        if (g->read_arm && address >= g->read_metadata_begin && address < g->read_metadata_end) {
+            uint32_t op = g->core->busRead32(g->core, g->read_pc);
+            unsigned rn = (op >> 16) & 15u;
+            if ((op & 0x0e500000u) == 0x04500000u &&
+                ((rn == 2 && g->read_pc >= g->mapped_rows && g->read_pc < g->mapped_rows_end) ||
+                 (rn == 11 && g->read_pc >= g->raw_rows && g->read_pc < g->raw_rows_end)))
+                return g->load8(cpu, address, cycles);
+        }
         if (!g->bad_read) g->bad_read = address;
     }
     return g->load8(cpu, address, cycles);
@@ -347,6 +396,7 @@ static int arm_call(Game *g, uint32_t address, int thumb,
     for (steps = 0; steps < 2000000u; ++steps) {
         uint32_t pc = (uint32_t)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2u : 4u);
         if (pc == RETURN_PC) break;
+        if (watch) { g->read_pc = pc; g->read_arm = cpu->executionMode == MODE_ARM; }
         g->core->step(g->core);
     }
     if (watch) {
@@ -366,8 +416,9 @@ static int arm_call(Game *g, uint32_t address, int thumb,
         return 0;
     }
     if (watch && g->bad_read) {
-        fprintf(stderr, "%s: byte read outside source image at %08x (image %08x..%08x)\n",
-                g->name, g->bad_read, g->read_begin, g->read_end);
+        if (watch == 1)  /* watch == 2 is the deliberate source-overread probe */
+            fprintf(stderr, "%s: byte read outside source image at %08x (image %08x..%08x)\n",
+                    g->name, g->bad_read, g->read_begin, g->read_end);
         return 0;
     }
     return 1;
@@ -539,11 +590,39 @@ static int setup_frame(Game *g, const Case *q)
     c->busWrite32(c, g->owf + 24, (uint32_t)q->light);
     c->busWrite32(c, g->owf + 28, (uint32_t)q->night);
     c->busWrite32(c, g->owf + 32, (uint32_t)q->tint_level);
-    c->busWrite32(c, g->owf + 36, g->tints + 5u * 256u);
+    c->busWrite32(c, g->owf + 36, g->night_map_override ? g->night_map_override : g->tints + 5u * 256u);
     c->busWrite32(c, g->owf + 40, g->tints + (uint32_t)q->tint * 256u);
     for (i = 0; i < GUARD; ++i) {
         c->busWrite8(c, g->luts - GUARD + i, 0xb6);
         c->busWrite8(c, g->luts + LUT_BYTES + i, 0xb6);
+    }
+    if (q->luts && g->keep_luts) {
+        uint8_t saved[LUT_BYTES];
+        unsigned hit, good = 1;
+        if (g->luts_store) read_bytes(g, g->luts_store, saved, sizeof saved);
+        if (!arm_call(g, g->frame_luts_keep, 1, g->luts, g->luts_store, 0, 0, 0, 0, 0)) return 0;
+        hit = c->busRead8(c, g->luts + 2095u) == 0;
+        if (hit != g->expect_luts_reuse) {
+            if (luts_reuse_failures < 8)
+                fprintf(stderr, "%s: retained LUT transition %u reused %u, expected %u (night %d, tint %d/%d)\n",
+                        g->name, q->id, hit, g->expect_luts_reuse, q->night, q->tint, q->tint_level);
+            ++luts_reuse_failures;
+        }
+        if (hit) {
+            ++luts_reuses;
+            good = g->luts_store && same_bytes(g, g->luts, saved, 2080u) &&
+                   c->busRead8(c, g->luts + 2081u) == saved[2081u];
+        } else {
+            ++luts_invalidations;
+            if (c->busRead8(c, g->luts + 2081u) != 0) good = 0;
+            for (i = 0; i < 8; ++i)
+                if (c->busRead32(c, g->luts + 2048u + i * 4u)) good = 0;
+        }
+        if (c->busRead8(c, g->luts + 2092u) != (uint8_t)q->night ||
+            c->busRead8(c, g->luts + 2093u) != (uint8_t)q->tint_level ||
+            c->busRead8(c, g->luts + 2094u) != 1u) good = 0;
+        if (!good) fprintf(stderr, "%s: retained LUT keys/victim/metadata changed incorrectly\n", g->name);
+        return (int)good;
     }
     return !q->luts || arm_call(g, g->frame_luts, 1, g->luts, 0, 0, 0, 0, 0, 0);
 }
@@ -551,12 +630,14 @@ static int setup_frame(Game *g, const Case *q)
 static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8_t *cm)
 {
     uint8_t guarded_source[SOURCE_BYTES], guarded_image[GUARD + 12u + GUARD];
+    uint8_t guarded_mirror[SOURCE_BYTES];
     uint8_t guarded_bounds[GUARD + MAX_HEIGHT * 2u + GUARD];
     unsigned i, size = (unsigned)(q->w * q->h);
     unsigned allocation = size + 2u * GUARD + (q->art ? 0u : q->align);
     unsigned bound_bytes = (unsigned)q->h * 2u + 2u * GUARD;
     uint32_t src = (q->rom ? ROM_SOURCE : g->source) + GUARD + q->align;
     uint32_t img = g->image, src_guard = src - GUARD - q->align, bounds = g->bounds + q->odd_bounds;
+    uint32_t mirror_src = 0, mirror_bounds = 0;
     uint32_t state = q->seed ^ 0x729cb531u;
     struct mCore *c = g->core;
     if (size > MAX_PIXELS || (unsigned)q->h > MAX_HEIGHT) fatal("image exceeds fixture scratch", q->group);
@@ -582,7 +663,7 @@ static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8
         }
         write_bytes(g, img - GUARD, guarded_image, sizeof guarded_image, 0);
     }
-    if (q->direct >= 2 && g->use_video_blit) {
+    if (q->direct >= 2 && q->direct <= 3 && g->use_video_blit) {
         if (q->art) {
             unsigned offset = c->busRead16(c, g->art_rows + (q->art - 1u) * 2u);
             if (offset == 0xffffu) fatal("unsupported art passed to row helper", q->group);
@@ -597,7 +678,25 @@ static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8
     if (q->custom) write_bytes(g, g->custom_map, cm, 256, 0);
     g->read_begin = src;
     g->read_end = src + size;
-    if (q->direct && g->use_video_blit) {
+    g->read_metadata_begin = g->read_metadata_end = 0;
+    if (q->direct == 4 && g->use_video_blit) {
+        if (!g->sprite_mirrored || !g->mirror_lookup || q->scale != 1 || q->flags != BB_FLIPX ||
+            q->vx || q->vy || q->vw != W || q->vh != H)
+            fatal("invalid mirrored-art dispatcher precondition", q->group);
+        if (!arm_call(g, g->mirror_lookup, 1, img, g->bounds, 0, 0, 0, 0, 0)) return 0;
+        mirror_src = (uint32_t)((struct ARMCore *)c->cpu)->gprs[0];
+        if (mirror_src) {
+            mirror_bounds = c->busRead32(c, g->bounds);
+            g->read_begin = mirror_src; g->read_end = mirror_src + size;
+            g->read_metadata_begin = mirror_bounds;
+            g->read_metadata_end = mirror_bounds + (unsigned)q->h * 2u;
+            read_bytes(g, mirror_src - GUARD, guarded_mirror, size + 2u * GUARD);
+            read_bytes(g, mirror_bounds - GUARD, guarded_bounds, bound_bytes);
+        }
+        if (!arm_call(g, g->sprite_mirrored, 1, img, (uint32_t)q->x, (uint32_t)q->y,
+                      q->custom ? g->custom_map : g->maps + (uint32_t)q->light * 256u,
+                      0, 0, 1)) return 0;
+    } else if (q->direct && g->use_video_blit) {
         /* The existing 2D blitter is equivalent only for this precise
          * overworld subset. It takes x/y/image in a different ABI order. */
         if (q->vx || q->vy || q->vw != W || q->vh != H || q->scale != 1 || q->flags)
@@ -628,7 +727,12 @@ static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8
         fprintf(stderr, "%s: source/image contents or guards changed\n", g->name);
         return 0;
     }
-    if (q->direct >= 2 && g->use_video_blit &&
+    if (mirror_src && (!same_bytes(g, mirror_src - GUARD, guarded_mirror, size + 2u * GUARD) ||
+                       !same_bytes(g, mirror_bounds - GUARD, guarded_bounds, bound_bytes))) {
+        fprintf(stderr, "%s: mirrored source/bounds contents or guards changed\n", g->name);
+        return 0;
+    }
+    if (q->direct >= 2 && q->direct <= 3 && g->use_video_blit &&
         !same_bytes(g, bounds - GUARD, guarded_bounds, bound_bytes)) {
         fprintf(stderr, "%s: row bounds or guards changed\n", g->name);
         return 0;
@@ -704,6 +808,28 @@ static void run_case(Game *base, Game *next, Case *qs, unsigned count)
         fprintf(stderr, "baseline/candidate differ despite oracle checks\n");
         good = 0;
     }
+    if (next->keep_luts && next->luts_store) {
+        uint8_t guard[GUARD];
+        memset(guard, 0x63, sizeof guard);
+        if (next->frame_luts_end) {
+            if (!arm_call(next, next->frame_luts_end, 1, next->luts, next->luts_store, 0, 0, 0, 0, 0))
+                good = 0;
+        } else {
+            /* Seed the next frame's backing copy exactly as the inlined
+             * writer does. The cache reader/composer and every pixel
+             * comparison above execute the cartridge's ARM/Thumb code. */
+            if (next->core->busRead8(next->core, next->luts + 2095u))
+                for (i = 0; i < LUT_BYTES; i += 4)
+                    next->core->busWrite32(next->core, next->luts_store + i,
+                                          next->core->busRead32(next->core, next->luts + i));
+            next->core->busWrite8(next->core, next->luts + 2095u, 0);
+        }
+        if (!same_bytes(next, next->luts_store - GUARD, guard, sizeof guard) ||
+            !same_bytes(next, next->luts_store + LUT_BYTES, guard, sizeof guard)) {
+            fprintf(stderr, "retained LUT backing-store guard or ARM return failed\n");
+            good = 0;
+        }
+    }
     ++cases;
     if (qs[0].art) ++art_cases;
     if (!good && ++failures >= 8) fatal("stopped after eight failing cases", qs[0].group);
@@ -728,6 +854,92 @@ static Case standard_case(unsigned serial, const char *group)
     q.rom = (serial / 4u) & 1u;
     q.custom = serial % 13u == 0;
     return q;
+}
+
+static unsigned lut_classes(int night, int tint)
+{
+    unsigned mask = 0, i;
+    for (i = 0; i < 16; ++i)
+        mask |= 1u << ((bayer[i] < night) | ((bayer[i] < tint) << 1));
+    return mask;
+}
+
+/* Retained tables versus fresh cartridge tables and the scalar full-page
+ * oracle. Density changes must reuse table contents exactly when the
+ * active class set and palette pointers match. These are cache checks;
+ * their isolated instruction timing is not a gameplay FPS measurement. */
+static void check_luts_keep(Game *base, Game *next, unsigned *serial)
+{
+    static const int topology[][2] = {
+        {0,0}, {16,0}, {0,16}, {16,16}, {8,0}, {0,8},
+        {8,8}, {4,8}, {8,4}, {16,8}, {8,16}
+    };
+    uint8_t backing[LUT_BYTES + 2u * GUARD], original_night[256], alternate_night[256];
+    unsigned a, b, pass, previous = 0, previous_tint = 0, valid = 0, map_version = 0;
+    next->keep_luts = 1;
+    next->luts_store = next->source + 4096u;
+    memset(backing, 0x63, sizeof backing);
+    memset(backing + GUARD, 0, LUT_BYTES);
+    write_bytes(next, next->luts_store - GUARD, backing, sizeof backing, 0);
+    memcpy(original_night, base->tintmap[5], sizeof original_night);
+    for (a = 0; a < 256; ++a) alternate_night[a] = (uint8_t)((a * 37u + 11u) & 255u);
+    write_bytes(base, base->source + 8192u, alternate_night, sizeof alternate_night, 0);
+    write_bytes(next, next->source + 8192u, alternate_night, sizeof alternate_night, 0);
+    for (pass = 0; pass < 4; ++pass) {
+        unsigned count = pass == 0 ? 17u * 17u : pass == 1 ? 121u * 2u : 24u;
+        for (a = 0; a < count; ++a) {
+            Case q[4];
+            unsigned cls, tint = 1u, version = 0u;
+            int night, density;
+            if (pass == 0) {
+                night = (int)(a / 17u);
+                density = (int)((night & 1) ? 16u - a % 17u : a % 17u);
+            } else if (pass == 1) {
+                unsigned t = a & 1u ? (a / 2u) % 11u : a / 22u;
+                night = topology[t][0]; density = topology[t][1];
+            } else {
+                night = 2 + (int)(a % 5u); density = 9 + (int)(a % 5u);
+                tint = pass == 2 ? (a / 3u) % 6u : 1u;
+                version = pass == 3 && (a / 3u) % 2u;
+            }
+            /* A cold backing store and an absent store must never look
+             * like a hit, including after an otherwise reusable frame. */
+            if (a % 47u == 0u) {
+                next->core->busWrite8(next->core, next->source + 4096u + 2094u, 0);
+                valid = 0;
+            }
+            next->luts_store = a % 53u == 0u ? 0u : next->source + 4096u;
+            base->night_map_override = version ? base->source + 8192u : 0u;
+            next->night_map_override = version ? next->source + 8192u : 0u;
+            memcpy(base->tintmap[5], version ? alternate_night : original_night, 256);
+            memcpy(next->tintmap[5], version ? alternate_night : original_night, 256);
+            cls = lut_classes(night, density);
+            next->expect_luts_reuse = next->luts_store && valid && cls == previous &&
+                                      tint == previous_tint && version == map_version;
+            for (b = 0; b < 4; ++b) {
+                q[b] = standard_case((*serial), "retained colour-table transition");
+                q[b].w = 17; q[b].h = 13; q[b].x = 23 + (int)b * 9 + (int)(a & 3u);
+                q[b].y = 19 + (int)b * 5 + (int)((a >> 2) & 3u);
+                q[b].flags = b & 1u ? BB_FLIPX : 0;
+                q[b].light = (int)(b * 4u + 2u);
+                q[b].night = night; q[b].tint = (int)tint; q[b].tint_level = density;
+                q[b].luts = 1; q[b].custom = 0; q[b].rom = b & 1u;
+                q[b].pattern = (a + b) % 7u;
+            }
+            ++*serial;
+            run_case(base, next, q, 4);
+            ++luts_transitions;
+            if (next->luts_store) {
+                valid = 1; previous = cls; previous_tint = tint; map_version = version;
+            }
+        }
+    }
+    memcpy(base->tintmap[5], original_night, 256);
+    memcpy(next->tintmap[5], original_night, 256);
+    base->night_map_override = next->night_map_override = 0;
+    next->keep_luts = next->luts_store = 0;
+    printf("retained colour tables: %u transitions, %u reuses, %u invalidations, %u reuse failures\n",
+           luts_transitions, luts_reuses, luts_invalidations, luts_reuse_failures);
 }
 
 static void place(Case *q, unsigned p)
@@ -827,6 +1039,162 @@ static void check_prelit(Game *base, Game *next, const char *nm, unsigned *seria
            checks, states, frame_states);
 }
 
+/* Exercise the actual two ARM byte-load instructions at one address
+ * shared by source-guard space and legitimate row metadata. Temporarily
+ * return after that instruction, then restore the loaded code. The r2
+ * metadata load must pass; the r1 source load must report an overread. */
+static int check_mirror_read_guard(Game *g)
+{
+    struct mCore *c = g->core;
+    uint32_t probe = g->read_metadata_begin, pc, source_pc = 0, metadata_pc = 0;
+    unsigned path;
+    /* Retain the ranges installed by the real draw_layer call. Watching
+     * the original source instead of the resolved mirror would prevent
+     * this overlap probe from running and fail the coverage check below. */
+    if (!probe || probe < g->read_end || probe >= g->read_end + GUARD) return 0;
+    for (pc = g->mapped_rows; pc + 8u <= g->mapped_rows_end; pc += 4u) {
+        uint32_t op = c->busRead32(c, pc);
+        unsigned rn = (op >> 16) & 15u, rd = (op >> 12) & 15u;
+        if ((op & 0x0e500000u) != 0x04500000u || (rd >= 4u && rd <= 11u)) continue;
+        if (rn == 1u && !source_pc) source_pc = pc;
+        if (rn == 2u && !metadata_pc) metadata_pc = pc;
+    }
+    if (!source_pc || !metadata_pc) fatal("cannot exercise mirror source/metadata guard overlap", g->name);
+    for (path = 0; path < 2; ++path) {
+        uint32_t entry = path ? source_pc : metadata_pc;
+        uint32_t saved = c->busRead32(c, entry + 4u);
+        int ok;
+        c->busWrite32(c, entry + 4u, 0xe12fff1eu); /* bx lr after the real byte load */
+        ok = arm_call(g, entry, 0, 0, path ? probe : 0, path ? 0 : probe, 0, 0, 0, 2);
+        c->busWrite32(c, entry + 4u, saved);
+        if ((!path && (!ok || g->bad_read)) || (path && (ok || g->bad_read != probe)))
+            fatal("mirror source guard failed its actual-ARM overlap probe", g->name);
+    }
+    g->read_metadata_begin = g->read_metadata_end = 0;
+    printf("mirror source guard: real metadata load accepted, real source overread into the same bytes rejected\n");
+    return 1;
+}
+
+/* A mirror bank must reverse the original source, not an already tinted
+ * image: lighting still belongs to screen coordinates. Compare the actual
+ * ROM dispatcher against the original flipped renderer and scalar pixels.
+ * Corrupt optional-footer fields must take that original fallback safely. */
+static void check_mirrored_art(Game *base, Game *next, const char *nm, unsigned *serial)
+{
+    static const int light[][5] = {
+        {14, 0, 1, 2, 0}, {12, 0, 1, 3, 0}, {9, 4, 4, 7, 0},
+        {15, 0, 0, 0, 0}, {7, 11, 3, 5, 1}
+    };
+    uint32_t blob = symbol(nm, "gba_sprite_shades"), end = symbol(nm, "gba_sprite_shades_end");
+    uint32_t lookup = optional_symbol(nm, "gba_sprite_mirror_pixels"), footer = end - 16u;
+    uint32_t table, image, pixels, bounds, out = next->image + 16u;
+    uint8_t source[MAX_PIXELS], mirror[MAX_PIXELS], expected_bounds[MAX_HEIGHT * 2u];
+    unsigned frame, state, phase, x, y, checks = 0, supported = 0, invalid = 0, guard_probe = 0;
+    struct mCore *c = next->core;
+    if (!lookup || !next->sprite_mirrored || c->busRead32(c, footer) != 0x3152494du) {
+        fprintf(stderr, "mirrored art: exact canonical mirror bank/dispatcher is unavailable\n");
+        ++failures;
+        return;
+    }
+    table = c->busRead32(c, footer + 8u);
+    if (c->busRead32(c, blob) != 0x32444853u || c->busRead32(c, blob + 4u) != end - blob ||
+        c->busRead32(c, footer + 4u) != next->art_count || c->busRead32(c, footer + 12u) ||
+        !table || (table & 3u) || table > footer - blob ||
+        next->art_count * 8u > footer - blob - table)
+        fatal("invalid linked mirror footer", next->name);
+    load_overlay(next, next->span_group);
+    for (frame = 0; frame < next->art_count; ++frame) {
+        unsigned w, h;
+        image = next->art_frames + frame * 12u;
+        w = c->busRead16(c, image); h = c->busRead16(c, image + 2u);
+        if (!w || !h || w * h > MAX_PIXELS || h > MAX_HEIGHT)
+            fatal("mirror art exceeds fixture bounds", next->name);
+        pixels = c->busRead32(c, blob + table + frame * 8u);
+        bounds = c->busRead32(c, blob + table + frame * 8u + 4u);
+        if (w > 127u) {
+            if (pixels || bounds) fatal("wide image needs generic mirror fallback", next->name);
+            continue;
+        }
+        if (!pixels || (pixels & 3u) || pixels > table || w * h > table - pixels ||
+            !bounds || (bounds & 3u) || bounds > table || h * 2u > table - bounds)
+            fatal("mirror payload lies outside linked bank", next->name);
+        read_bytes(next, c->busRead32(c, image + 4u), source, w * h);
+        for (y = 0; y < h; ++y) for (x = 0; x < w; ++x)
+            mirror[y * w + x] = source[y * w + w - 1u - x];
+        row_bounds(mirror, (int)w, (int)h, expected_bounds);
+        if (!same_bytes(next, blob + pixels, mirror, w * h) ||
+            !same_bytes(next, blob + bounds, expected_bounds, h * 2u))
+            fatal("mirror source or bounds differ from reversed original pixels", next->name);
+        c->busWrite32(c, out, 0xdeadbeefu);
+        if (!arm_call(next, lookup, 1, image, out, 0, 0, 0, 0, 0) ||
+            (uint32_t)((struct ARMCore *)c->cpu)->gprs[0] != blob + pixels ||
+            c->busRead32(c, out) != blob + bounds)
+            fatal("canonical mirror lookup returned the wrong source or rows", next->name);
+        ++supported;
+        for (state = 0; state < sizeof light / sizeof light[0]; ++state)
+            for (phase = 0; phase < 16; ++phase) {
+                Case q = standard_case((*serial)++, "mirrored canonical art");
+                q.art = frame + 1u; q.direct = 4; q.flags = BB_FLIPX;
+                q.w = (int)w; q.h = (int)h; q.rom = 1;
+                q.light = light[state][0]; q.night = light[state][1];
+                q.tint = light[state][2]; q.tint_level = light[state][3];
+                q.custom = (unsigned)light[state][4]; q.luts = 1;
+                q.x = 28 + (int)(phase & 3u); q.y = 24 + (int)(phase >> 2);
+                if (phase % 4u == 1u) q.x = -4 + (int)(phase & 3u);
+                if (phase % 4u == 2u) q.x = 236 + (int)(phase & 3u);
+                if (phase / 4u == 1u) q.y = -4 + (int)(phase >> 2);
+                if (phase / 4u == 2u) q.y = 156 + (int)(phase >> 2);
+                run_case(base, next, &q, 1);
+                if (!guard_probe && bounds >= pixels + w * h && bounds < pixels + w * h + GUARD) {
+                    guard_probe = (unsigned)check_mirror_read_guard(next);
+                    if (!guard_probe) fatal("mirror dispatcher watched the wrong source payload", next->name);
+                }
+                ++checks;
+            }
+    }
+    if (!guard_probe) fatal("mirror drawing did not exercise its actual source read guard", next->name);
+    /* Each mutation runs both the real lookup and full drawing fallback.
+     * Offset overflow, missing extension and invalid header are all bounded
+     * before a source pointer can reach the row kernel. */
+    {
+        uint32_t addresses[] = {footer, footer + 4u, footer + 8u, footer + 8u,
+            footer + 8u, footer + 12u, blob, blob + 4u, blob + table, blob + table,
+            blob + table, blob + table + 4u, blob + table + 4u, blob + table + 4u};
+        uint32_t values[] = {0, 0, 0, table + 1u, UINT32_MAX - 3u, 1,
+            0, end - blob + 4u, 0, table - 4u, UINT32_MAX - 3u, 0, table + 1u, table - 4u};
+        Case q = standard_case((*serial)++, "malformed mirror footer fallback");
+        q.art = 1; q.direct = 4; q.flags = BB_FLIPX; q.custom = 1; q.luts = 1;
+        q.w = c->busRead16(c, next->art_frames); q.h = c->busRead16(c, next->art_frames + 2u);
+        q.x = -3; q.y = -2;
+        for (x = 0; x < sizeof addresses / sizeof addresses[0]; ++x) {
+            uint32_t saved = c->busRead32(c, addresses[x]);
+            c->rawWrite32(c, addresses[x], -1, values[x]);
+            c->busWrite32(c, out, 0xdeadbeefu);
+            if (!arm_call(next, lookup, 1, next->art_frames, out, 0, 0, 0, 0, 0) ||
+                (uint32_t)((struct ARMCore *)c->cpu)->gprs[0] || c->busRead32(c, out))
+                fatal("malformed mirror bank did not reject safely", next->name);
+            run_case(base, next, &q, 1);
+            c->rawWrite32(c, addresses[x], -1, saved);
+            ++invalid;
+        }
+        /* A mutable/noncanonical image with a canonical-looking UID cannot
+         * use baked pixels. Null inputs must also leave the row pointer null. */
+        read_bytes(next, next->art_frames, source, 12);
+        write_bytes(next, next->image, source, 12, 0);
+        for (x = 0; x < 2; ++x) {
+            c->busWrite32(c, out, 0xdeadbeefu);
+            if (!arm_call(next, lookup, 1, x ? 0 : next->image, out, 0, 0, 0, 0, 0) ||
+                (uint32_t)((struct ARMCore *)c->cpu)->gprs[0] || c->busRead32(c, out))
+                fatal("noncanonical or null mirror image was accepted", next->name);
+            ++invalid;
+        }
+        q.art = 0; q.group = "mutable mirrored image fallback";
+        run_case(base, next, &q, 1);
+    }
+    printf("mirrored art: %u canonical sources and row tables, %u ARM/scalar frame cases, %u invalid-bank/input rejections\n",
+           supported, checks, invalid);
+}
+
 /* Compare the actual cartridge finishing pass with the prior ROM. The
  * fixture supplies synthetic boundary masks and complete colour/id canvases,
  * including every part flag and empty/effect/outline ids. No host rewrite of
@@ -922,8 +1290,8 @@ int main(int argc, char **argv)
     static const int shapes[][2] = {{1,1}, {2,2}, {3,5}, {7,9}, {16,24}, {17,25}, {31,33}, {48,48}, {63,31}, {65,63}};
     Game base, next;
     unsigned w, flip, align, p, s, flags, level, tint, phase, path, serial = 0;
-    if (argc != 5) {
-        fprintf(stderr, "usage: test_ow_sprite_pixels BASE.gba BASE.nm NEW.gba NEW.nm\n");
+    if (argc != 5 && (argc != 6 || (strcmp(argv[5], "--luts-only") && strcmp(argv[5], "--mirrors-only")))) {
+        fprintf(stderr, "usage: test_ow_sprite_pixels BASE.gba BASE.nm NEW.gba NEW.nm [--luts-only|--mirrors-only]\n");
         return 2;
     }
     mLogSetDefaultLogger(&logger);
@@ -936,6 +1304,12 @@ int main(int argc, char **argv)
     for (p = 0; p < 256; ++p)
         if (base.colormap[15][p] != p)
             fatal("level 15 colormap is not identity", "vid_blit subset is not equivalent");
+    if (argc == 6 && !strcmp(argv[5], "--mirrors-only")) {
+        check_mirrored_art(&base, &next, argv[4], &serial);
+        goto finished;
+    }
+    check_luts_keep(&base, &next, &serial);
+    if (argc == 6) goto finished;
     if (next.art_rows) validate_art_rows(&base, &next);
     for (w = 0; w < sizeof widths / sizeof widths[0]; ++w)
         for (flip = 0; flip < 2; ++flip) for (align = 0; align < 4; ++align)
@@ -1088,6 +1462,7 @@ int main(int argc, char **argv)
                 }
     }
     check_prelit(&base, &next, argv[4], &serial);
+    check_mirrored_art(&base, &next, argv[4], &serial);
     if (next.sprite_spans) {
         static const int odd_widths[] = {1, 2, 3, 4, 17, 38, 65, 86, 127};
         static const unsigned positions[] = {0, 1, 2, 4, 5, 6, 7, 9};
@@ -1111,6 +1486,7 @@ int main(int argc, char **argv)
         }
     }
     check_portrait_finish(&base, &next, argv[2], argv[4]);
+finished:
     printf("ow sprite pixels: %u cases, %u layers, %u guarded ARM calls, %u failures\n",
            cases, layers, guarded_reads, failures);
     printf("identity subset: %u candidate vid_blit calls versus baseline ow_sprite and scalar oracle\n", direct_calls);
@@ -1122,7 +1498,7 @@ int main(int argc, char **argv)
            (unsigned long long)base.cycles, (unsigned long long)next.cycles);
     base.core->deinit(base.core); next.core->deinit(next.core);
     free(base.video); free(next.video);
-    return failures ? 1 : 0;
+    return failures || luts_reuse_failures ? 1 : 0;
 }
 
 #endif /* PORTRAIT_FINISH_ABI_ONLY */

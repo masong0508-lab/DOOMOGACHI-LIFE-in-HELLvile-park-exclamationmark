@@ -140,6 +140,44 @@ ow_tile16_run:
     bx      lr
     .size   ow_tile16_run, . - ow_tile16_run
 
+@ void ow_build_tile(uint8_t *dst, const uint8_t *src, const uint8_t *cm)
+@ Exact 64x64 texture downsample into a 16x16 EWRAM tile. Hoist frame
+@ maps and thresholds; each packed Bayer row repeats every four pixels.
+@ Source index zero is a colour here, not sprite transparency. OVL_OW
+@ is loaded by the caller; tile-mode and absent textures use the C path.
+    .global ow_build_tile
+    .type   ow_build_tile, %function
+ow_build_tile:
+    stmfd   sp!, {r4-r10, lr}
+    ldr     r4, =owf
+    add     r4, r4, #28
+    ldmia   r4, {r5-r8}               @ night, tint, night_map, tint_map
+    ldr     r4, =ow_bayer             @ word aligned; one word per y phase
+    add     r1, r1, #65               @ sample (1,1)
+    mov     r9, #16
+1:  rsb     r10, r9, #16
+    and     r10, r10, #3
+    ldr     r10, [r4, r10, lsl #2]
+    mov     r12, #16
+2:  ldrb    r3, [r1], #4
+    ldrb    r3, [r2, r3]
+    and     lr, r10, #255
+    cmp     lr, r5
+    ldrltb  r3, [r7, r3]
+    cmp     lr, r6
+    ldrltb  r3, [r8, r3]
+    strb    r3, [r0], #1
+    mov     r10, r10, ror #8
+    subs    r12, r12, #1
+    bne     2b
+    add     r1, r1, #192              @ four source rows per output row
+    subs    r9, r9, #1
+    bne     1b
+    ldmfd   sp!, {r4-r10, lr}
+    bx      lr
+    .size   ow_build_tile, . - ow_build_tile
+    .ltorg
+
     .section .iwram, "ax", %progbits
     .align 2
 

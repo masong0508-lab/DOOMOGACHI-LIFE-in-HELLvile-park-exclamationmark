@@ -1,0 +1,135 @@
+# Whole-scene correctness comparison only; not performance evidence.
+# Run both cartridges with --sync-keys --nm MATCHING.nm and compare their
+# vhash-seq logs using gba/tools/speedtable.py --compare BASE.log NEW.log.
+# Each scene includes the real frame-end cache write, including tint pulses.
+wait 30
+expect-log doomo: init
+sync on 40
+seed 4242
+scene STORY 101
+wait 20
+wait 90
+expect-scene STORY
+vhash-seq 120 plaza_day_idle
+shot plaza_day_idle
+down B DOWN
+vhash-seq 12 plaza_day_down
+release
+down B UP
+vhash-seq 12 plaza_day_up
+release
+down B RIGHT
+vhash-seq 12 plaza_day_right
+release
+down B LEFT
+vhash-seq 12 plaza_day_left
+release
+expect-scene STORY
+shot plaza_day_end
+seed 4242
+scene STORY 201
+wait 20
+wait 90
+expect-scene STORY
+vhash-seq 120 plaza_night_idle
+shot plaza_night_idle
+down B DOWN
+vhash-seq 12 plaza_night_down
+release
+down B UP
+vhash-seq 12 plaza_night_up
+release
+down B RIGHT
+vhash-seq 12 plaza_night_right
+release
+down B LEFT
+vhash-seq 12 plaza_night_left
+release
+expect-scene STORY
+shot plaza_night_end
+seed 4242
+scene STORY 119
+wait 20
+hold DOWN 24
+wait 90
+expect-scene STORY
+vhash-seq 120 invaded_day_idle
+shot invaded_day_idle
+down B DOWN
+vhash-seq 12 invaded_day_down
+release
+down B UP
+vhash-seq 12 invaded_day_up
+release
+down B RIGHT
+vhash-seq 12 invaded_day_right
+release
+down B LEFT
+vhash-seq 12 invaded_day_left
+release
+expect-scene STORY
+shot invaded_day_end
+seed 4242
+scene STORY 219
+wait 20
+hold DOWN 24
+wait 90
+expect-scene STORY
+vhash-seq 120 invaded_night_idle
+shot invaded_night_idle
+down B DOWN
+vhash-seq 12 invaded_night_down
+release
+down B UP
+vhash-seq 12 invaded_night_up
+release
+down B RIGHT
+vhash-seq 12 invaded_night_right
+release
+down B LEFT
+vhash-seq 12 invaded_night_left
+release
+expect-scene STORY
+shot invaded_night_end
+seed 4242
+scene STORY 155
+wait 20
+wait 90
+expect-scene STORY
+vhash-seq 120 park_day_idle
+shot park_day_idle
+down B DOWN
+vhash-seq 12 park_day_down
+release
+down B UP
+vhash-seq 12 park_day_up
+release
+down B RIGHT
+vhash-seq 12 park_day_right
+release
+down B LEFT
+vhash-seq 12 park_day_left
+release
+expect-scene STORY
+shot park_day_end
+seed 4242
+scene STORY 255
+wait 20
+wait 90
+expect-scene STORY
+vhash-seq 120 park_night_idle
+shot park_night_idle
+down B DOWN
+vhash-seq 12 park_night_down
+release
+down B UP
+vhash-seq 12 park_night_up
+release
+down B RIGHT
+vhash-seq 12 park_night_right
+release
+down B LEFT
+vhash-seq 12 park_night_left
+release
+expect-scene STORY
+shot park_night_end
