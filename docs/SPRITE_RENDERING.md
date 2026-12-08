@@ -132,6 +132,22 @@ once and preserves odd-edge neighbours with halfword writes. Independent
 ARM measurements show 17.8% fewer cycles for the original shadow maps over
 the tested rectangle matrix, with identical framebuffer output.
 
+The ordinary 16-pixel terrain copier uses halfword DMA when its destination
+is two bytes past word alignment. Clipped even-width terrain strips use a
+separate small OW helper, with the same 16-byte source stride and 240-byte
+screen stride. A ROM chooser admits only aligned, nonempty strips narrower
+than a tile while the OW group is already loaded; all other layouts keep
+the existing blitter. The DMA transfers are immediate and non-overlapping.
+This removes repeated row setup at viewport and raised-ground edges without
+changing clipping or reserving additional scratch space.
+
+Petal/confetti waves and firework positions use exact integer tables.
+The wave helper preserves the original signed remainder, angle truncation
+and negative rounding over the complete 32-bit clock range. The GBA-only
+firework table stores all 602 age/spark combinations in 2,408 ROM bytes;
+launch frames and unsupported ages keep the original calculation. Every
+particle, spark, trail, colour and random-number update is preserved.
+
 Performance measurements include overlay loads, normal timing policy,
 complete scenery and actual presented-frame gaps. Removing the governor
 by itself is insufficient: the complete scene must also be optimized.
@@ -156,6 +172,23 @@ and objective panels to retain their pixels during a notification. The
 horizontal placement cushion remains, and multiline input retains a
 conservative vertical bound. Whole-animation pixel comparisons cover
 themes, fonts, languages, button icons, scrolling and entrance/exit frames.
+
+The objective and clock panels compact their overlapping captured drawing
+rectangles into a disjoint union before retaining them. The final source
+pixels are copied once, and the existing animated hole is cut out as before.
+The bounded union never increases the rectangle count; complex captures
+fall back to their original records. Capture does more work once, while
+unchanged HUD frames copy fewer pixels. Actual-cartridge comparisons cover
+both framebuffer pages, both x alignments, clipped panel placements and
+unchanged pixels outside the panel.
+
+The animated objective star also has a guarded rectangle shortcut. Panel
+bookkeeping proves that its entire hole cannot touch the body of any other
+shown panel. Only a complete rectangle inside that hole can bypass C
+damage tracking. Capturing, restoring or suspending a panel disables the
+shortcut, as does the beginning of a new frame. This adds sixteen bytes
+of persistent state and keeps the ordinary Mode 4 clipping/fill routine.
+It does not skip drawing or weaken overlap tracking outside the proven hole.
 
 ## First-person ports
 
@@ -232,6 +265,9 @@ negative fractions and shadows without a visible body, followed by actual
 camera and marker/emote cases. The ground oracle compares 144 complete
 terrain views and 928 guarded repeated-tile calls across both destination
 alignments, EWRAM/VRAM sources, all row heights and viewport-sized runs.
+It also checks 96 ordinary tile copies and 1,344 clipped-strip cases across
+ROM/EWRAM/VRAM sources, all seven even strip widths and all sixteen row
+heights, with complete source/framebuffer/ABI guards.
 It also compares 5,820 shadow rectangles with an independent scalar mapper
 and an older cartridge, including odd edges, original/custom colormaps,
 palette zero, an unaligned map, and complete framebuffer/LUT/stack guards.

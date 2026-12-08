@@ -161,6 +161,7 @@ enum { PN_OP_OTHER, PN_OP_RECT, PN_OP_SHADE, PN_OP_TEXT };
 extern uint8_t pn_op;
 int  pn_active(void);                     /* a panel drawn or shown this frame */
 extern int32_t pn_box[4];                 /* what a call must touch to concern one */
+extern int32_t pn_hole[4];                /* proven clear HUD hole; x1 == 0 disables */
 /* panels up but rows [y0, y1) cannot touch them: the Mode 4 fast path */
 static inline int pn_clear_rows(int y0, int y1)
 {

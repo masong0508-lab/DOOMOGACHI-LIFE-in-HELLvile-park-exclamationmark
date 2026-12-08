@@ -52,6 +52,10 @@ void ow_tile16(uint16_t *dst, const uint8_t *src, int rows);   /* ow_loops.s */
  * src, 1..16 rows, tiles > 0, and the complete run inside the viewport.
  * OVL_OW must already be loaded. */
 void ow_tile16_run(uint16_t *dst, const uint8_t *src, int rows, int tiles);
+/* Clipped tile strip: halfword-aligned, non-overlapping src/dst, source
+ * stride 16, destination stride 240, rows > 0 and 1..7 halfwords per row.
+ * OVL_OW must already be loaded. */
+void ow_tile_strip16(uint16_t *dst, const uint8_t *src, int rows, int halfwords) IWRAM_CALL;
 /* block front face rows [y0, y1) of h, top row on screen at sy0 */
 void ow_front(int px, int sy0, int h, int y0, int y1, const uint8_t *tp, uint8_t avg,
               const uint8_t *cm) IWRAM_CALL;

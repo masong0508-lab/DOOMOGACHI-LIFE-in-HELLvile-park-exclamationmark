@@ -1,6 +1,7 @@
 /* Execute the cartridge's real ARM/Thumb renderer in mGBA. Compare terrain
- * with an earlier ROM and check repeated tiles and palette-remapped rectangles
- * against independent pixel oracles. No host renderer replaces target code.
+ * with an earlier ROM and check tile copies, clipped terrain strips and
+ * palette-remapped rectangles against independent pixel oracles. No host
+ * renderer replaces target code.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra test_ow_ground.c -lmgba -o test_ow_ground
  * test_ow_ground BASE.gba BASE.nm NEW.gba NEW.nm
@@ -26,12 +27,14 @@
 typedef struct Game {
     struct mCore *core;
     color_t *video;
-    uint32_t world, invalidate, back, nodraw, map, repeat, overlay, view, source;
+    uint32_t world, invalidate, back, nodraw, map, tile, strip, repeat, overlay, view, source;
     uint32_t shade, colormap, lut;
     uint64_t last_cycles, terrain_cycles[6], shade_cycles[4], shadow_cycles;
+    uint64_t tile_cycles[3][2][16];
 } Game;
 
-static unsigned failures, terrain_cases, copy_cases, shade_cases, shade_counts[4], shadow_cases;
+static unsigned failures, terrain_cases, copy_cases, single_copy_cases, strip_copy_cases;
+static unsigned shade_cases, shade_counts[4], shadow_cases;
 
 static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
                       const char *format, va_list args)
@@ -72,12 +75,14 @@ static Game load_game(const char *rom, const char *nm)
     g.back = symbol(nm, "gba_back");
     g.nodraw = symbol(nm, "gba_nodraw");
     g.map = symbol(nm, "doomo_map");
+    g.tile = symbol(nm, "ow_tile16");
+    g.strip = symbol(nm, "ow_tile_strip16");
     g.repeat = symbol(nm, "ow_tile16_run");
     g.overlay = symbol(nm, "iwram_ovl_use");
     g.shade = symbol(nm, "ow_shade");
     g.colormap = symbol(nm, "doomo_art_colormap");
     if (!g.world || !g.invalidate || !g.back || !g.nodraw || !g.map ||
-        !g.shade || !g.colormap) {
+        !g.tile || !g.shade || !g.colormap) {
         fprintf(stderr, "missing renderer symbols in %s\n", nm); exit(2);
     }
     g.core = mCoreFind(rom);
@@ -256,6 +261,150 @@ static uint8_t shade_pixel(unsigned at, unsigned seed)
     return (uint8_t)(at + (at >> 8) * 17u + seed * 37u);
 }
 
+static void single_copy_case(Game *g, const uint8_t tile[256], unsigned memory,
+                             unsigned rows, unsigned align)
+{
+    struct mCore *c = g->core;
+    uint32_t src = memory == 0 ? g->colormap + 15u * 256u :
+                   memory == 1 ? g->source : 0x06013600u;
+    unsigned x0 = align ? 222u : 224u, y0 = H - rows, offset = (16u - rows) * 16u;
+    uint8_t source_before[256u + 2u * GUARD];
+    unsigned x, y, i;
+    /* The same 256 varied palette bytes live in ROM, EWRAM and VRAM.
+     * The final copied row reaches the exact end of each source tile. */
+    if (memory) {
+        for (i = 0; i < sizeof source_before; i += 2u)
+            c->busWrite16(c, src - GUARD + i, 0xb37cu);
+        for (i = 0; i < 256u; i += 2u)
+            c->busWrite16(c, src + i, (uint16_t)(tile[i] | (unsigned)tile[i + 1u] << 8));
+    }
+    for (i = 0; i < sizeof source_before; ++i)
+        source_before[i] = c->busRead8(c, src - GUARD + i);
+    for (i = 0; i < GUARD; i += 4u) {
+        c->busWrite32(c, SHADE_PAGE - GUARD + i, 0x91b7e53du);
+        c->busWrite32(c, SHADE_PAGE + W * H + i, 0x6a32c80fu);
+    }
+    for (i = 0; i < W * H; i += 4u)
+        c->busWrite32(c, SHADE_PAGE + i,
+                      (uint32_t)shade_pixel(i, rows) | (uint32_t)shade_pixel(i + 1u, rows) << 8 |
+                      (uint32_t)shade_pixel(i + 2u, rows) << 16 | (uint32_t)shade_pixel(i + 3u, rows) << 24);
+    if (!call(g, g->tile, 0, SHADE_PAGE + y0 * W + x0, src + offset, rows, 0)) return;
+    g->tile_cycles[memory][align][rows - 1u] = g->last_cycles;
+    for (y = 0; y < H; ++y) for (x = 0; x < W; ++x) {
+        unsigned want = shade_pixel(y * W + x, rows);
+        if (y >= y0 && x >= x0 && x < x0 + 16u)
+            want = tile[offset + (y - y0) * 16u + x - x0];
+        if (c->busRead8(c, SHADE_PAGE + y * W + x) != want) {
+            fprintf(stderr, "single tile memory %u alignment %u rows %u differs at %u,%u\n",
+                    memory, align * 2u, rows, x, y);
+            ++failures; return;
+        }
+    }
+    for (i = 0; i < sizeof source_before; ++i)
+        if (c->busRead8(c, src - GUARD + i) != source_before[i]) {
+            fprintf(stderr, "single tile changed its source or guard\n"); ++failures; return;
+        }
+    for (i = 0; i < GUARD; i += 4u)
+        if (c->busRead32(c, SHADE_PAGE - GUARD + i) != 0x91b7e53du ||
+            c->busRead32(c, SHADE_PAGE + W * H + i) != 0x6a32c80fu) {
+            fprintf(stderr, "single tile escaped framebuffer\n"); ++failures; return;
+        }
+    if (c->busRead16(c, 0x040000deu) & 0x8000u) {
+        fprintf(stderr, "single tile returned with DMA3 enabled\n"); ++failures;
+    }
+}
+
+static void single_copy_oracle(Game *base, Game *next)
+{
+    static const char *const names[] = {"ROM", "EWRAM", "VRAM"};
+    uint8_t tile[256];
+    unsigned memory, rows, align, i;
+    for (i = 0; i < sizeof tile; ++i)
+        tile[i] = base->core->busRead8(base->core, base->colormap + 15u * 256u + i);
+    for (memory = 0; memory < 3u; ++memory) for (align = 0; align < 2u; ++align) {
+        uint64_t a = 0, b = 0;
+        for (rows = 1; rows <= 16u; ++rows) {
+            single_copy_case(base, tile, memory, rows, align);
+            single_copy_case(next, tile, memory, rows, align);
+            a += base->tile_cycles[memory][align][rows - 1u];
+            b += next->tile_cycles[memory][align][rows - 1u];
+            ++single_copy_cases;
+        }
+        printf("single tile %s dst+%u: rows 1..16 mean %.1f -> %.1f ARM cycles; "
+               "one row %llu -> %llu; 16 rows %llu -> %llu\n", names[memory], align * 2u,
+               (double)a / 16.0, (double)b / 16.0,
+               (unsigned long long)base->tile_cycles[memory][align][0],
+               (unsigned long long)next->tile_cycles[memory][align][0],
+               (unsigned long long)base->tile_cycles[memory][align][15],
+               (unsigned long long)next->tile_cycles[memory][align][15]);
+    }
+}
+
+static void strip_copy_oracle(Game *g)
+{
+    struct mCore *c = g->core;
+    uint8_t tile[256], source_before[256u + 2u * GUARD];
+    unsigned memory, rows, width, align, salign, x, y, i;
+    if (!g->strip) { fprintf(stderr, "candidate has no clipped-strip copy function\n"); ++failures; return; }
+    if (!g->overlay || !call(g, g->overlay, 1, 5, 0, 0, 0)) return;
+    for (i = 0; i < sizeof tile; ++i)
+        tile[i] = c->busRead8(c, g->colormap + 15u * 256u + i);
+    for (memory = 0; memory < 3u; ++memory) {
+        uint32_t src = memory == 0 ? g->colormap + 15u * 256u :
+                       memory == 1 ? g->source : 0x06013600u;
+        if (memory) {
+            for (i = 0; i < sizeof source_before; i += 2u)
+                c->busWrite16(c, src - GUARD + i, 0xb37cu);
+            for (i = 0; i < sizeof tile; i += 2u)
+                c->busWrite16(c, src + i, (uint16_t)(tile[i] | (unsigned)tile[i + 1u] << 8));
+        }
+        for (i = 0; i < sizeof source_before; ++i)
+            source_before[i] = c->busRead8(c, src - GUARD + i);
+        for (rows = 1; rows <= 16u; ++rows) for (width = 2; width < 16u; width += 2u)
+            for (align = 0; align < 2u; ++align) for (salign = 0; salign < 2u; ++salign) {
+                /* Both halfword alignments, exact source bottom row, and
+                 * alternating destination edges expose stride/length errors. */
+                unsigned x0 = rows & 1u ? align * 2u :
+                              W - width - ((W - width - align * 2u) & 3u);
+                unsigned y0 = rows & 2u ? H - rows : 0u;
+                unsigned offset = (16u - rows) * 16u + salign * 2u;
+                for (i = 0; i < GUARD; i += 4u) {
+                    c->busWrite32(c, SHADE_PAGE - GUARD + i, 0x91b7e53du);
+                    c->busWrite32(c, SHADE_PAGE + W * H + i, 0x6a32c80fu);
+                }
+                for (i = 0; i < W * H; i += 4u)
+                    c->busWrite32(c, SHADE_PAGE + i,
+                                  (uint32_t)shade_pixel(i, rows) | (uint32_t)shade_pixel(i + 1u, rows) << 8 |
+                                  (uint32_t)shade_pixel(i + 2u, rows) << 16 | (uint32_t)shade_pixel(i + 3u, rows) << 24);
+                if (!call(g, g->strip, 0, SHADE_PAGE + y0 * W + x0,
+                          src + offset, rows, width / 2u)) return;
+                ++strip_copy_cases;
+                for (y = 0; y < H; ++y) for (x = 0; x < W; ++x) {
+                    unsigned want = shade_pixel(y * W + x, rows);
+                    if (y >= y0 && y < y0 + rows && x >= x0 && x < x0 + width)
+                        want = tile[offset + (y - y0) * 16u + x - x0];
+                    if (c->busRead8(c, SHADE_PAGE + y * W + x) != want) {
+                        fprintf(stderr, "tile strip memory %u src+%u dst+%u rows %u width %u differs at %u,%u\n",
+                                memory, salign * 2u, align * 2u, rows, width, x, y);
+                        ++failures; return;
+                    }
+                }
+                for (i = 0; i < sizeof source_before; ++i)
+                    if (c->busRead8(c, src - GUARD + i) != source_before[i]) {
+                        fprintf(stderr, "tile strip changed its source or guard\n"); ++failures; return;
+                    }
+                for (i = 0; i < GUARD; i += 4u)
+                    if (c->busRead32(c, SHADE_PAGE - GUARD + i) != 0x91b7e53du ||
+                        c->busRead32(c, SHADE_PAGE + W * H + i) != 0x6a32c80fu) {
+                        fprintf(stderr, "tile strip escaped framebuffer\n"); ++failures; return;
+                    }
+                if (c->busRead16(c, 0x040000deu) & 0x8000u) {
+                    fprintf(stderr, "tile strip returned with DMA3 enabled\n"); ++failures; return;
+                }
+            }
+    }
+}
+
 static void shade_case(Game *g, const uint8_t cm[256], unsigned map_kind,
                        unsigned x0, unsigned width, unsigned y0, unsigned rows,
                        unsigned seed)
@@ -366,10 +515,13 @@ int main(int argc, char **argv)
         printf("terrain pattern %u: %llu -> %llu ARM cycles\n", p,
                (unsigned long long)base.terrain_cycles[p], (unsigned long long)next.terrain_cycles[p]);
     copy_oracle(&next);
+    single_copy_oracle(&base, &next);
+    strip_copy_oracle(&next);
     shade_oracle(&base, &next);
     base.core->deinit(base.core); next.core->deinit(next.core);
     free(base.video); free(next.video);
-    printf("ow ground: %u terrain comparisons, %u copy/guard cases, %u shade/guard comparisons, %u failures\n",
-           terrain_cases, copy_cases, shade_cases, failures);
+    printf("ow ground: %u terrain comparisons, %u copy/guard cases, %u single-tile comparisons, "
+           "%u strip/guard cases, %u shade/guard comparisons, %u failures\n",
+           terrain_cases, copy_cases, single_copy_cases, strip_copy_cases, shade_cases, failures);
     return failures ? 1 : 0;
 }

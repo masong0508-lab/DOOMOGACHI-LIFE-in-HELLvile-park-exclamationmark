@@ -1,53 +1,60 @@
 # Stream SPEED: status
 
-## December 7, 2026 — sprite visibility and responsive turning (in progress)
+## December 7, 2026 — sprite visibility and responsive turning
 
-The owner's GBA footage reproduces disappearing residents, trees and signs
-in Chapter 1's fountain plaza, and a player that keeps a stale facing while
-walking in other directions. A PS1 clip supplies the intended populated,
-stable presentation. Earlier frame-parity and FPS checks did not establish
-this behavior. This pass requires complete scenes and responsive facing on
-every original-game port, and measures GBA pacing with all objects present.
+Scope: BOREagotchi TIME! in HELLVILE PARK and Universe's Hoof, including
+GBA, PlayStation, PlayStation 2 and Dreamcast. The owner's GBA footage
+shows residents and props disappearing in the fountain plaza, and a
+player that keeps an old facing while walking in other directions. The
+PS1 reference supplies the intended populated, stable presentation.
 
-Base: `c5616b8e`. Ownership: shared body cache, billboard borrowing and
-turn priority in `core/src/portrait.c`, `overworld.c`, `overworld_npc.c`,
-`credits.c` and `portrait.h`; GBA visibility/raster work in
-`gba/src/overworld.c` and directly related sprite helpers. Separate agents
-own video evidence, focused continuity/pixel tests and independent review.
+Confirmed defects: the GBA workload governor removes visible sprites;
+changing stride phases can indefinitely delay a new facing; background
+portrait work can block the player's turn; deferred body lists can borrow
+pixels that another cache allocation overwrites. The fixes remove the
+workload cull, protect complete borrowed images, prioritize the player's
+new direction, and preserve useful in-progress facing work. The selected
+PS1 horizon and current Dreamcast view also remain complete under load.
 
-Confirmed baseline defects: workload governor removes visible sprites
-(111 failing actual-ARM timing cases); GBA turns lack a practical deadline;
-lazy parade/UI requests can hide an existing body; a busy portrait job can
-cause deferred 42-body lists to overwrite earlier borrowed images on the
-48-block ports. Focused regressions reproduce these failures. The governor
-removal passes 270 timing cases plus twelve depth/clipping controls. Shared
-fixes pass the initial native and GBA-policy continuity checks. Complete
-scene GBA raster performance is still being repaired; no replacement build
-is declared ready at the old sprite-dropping performance level.
+The final local GBA cartridge keeps the full scenery and measures:
 
-Current local GBA verification includes 16,096 exact canonical body poses,
-31,704 sprite pixel cases, and complete-scene day/night movement through
-the plaza, invaded map and Chapter 4 park. The retained HUD/shadow
-checkpoint measures plaza cold turns/running at 29.8/30.0 drawn FPS by day
-and 29.4/29.4 at night. Park running is still 22.8/20.5 FPS and invasion
-running 25.2/25.4 FPS; those windows remain open work. These are normal
-mGBA timing results, not physical-hardware claims. Reproduction details
-and rendering invariants are in `docs/SPRITE_RENDERING.md`.
+| Ordinary movement window | Day drawn FPS | Night drawn FPS |
+|---|---:|---:|
+| Plaza, idle / cold turns / running | 30.0 / 30.0 / 30.0 | 30.0 / 30.0 / 30.0 |
+| Invaded map, idle / cold turns / running | 28.5 / 29.5 / 28.7 | 28.8 / 26.2 / 28.7 |
+| Chapter 4 park, idle / cold turns / running | 29.8 / 30.0 / 29.7 | 30.0 / 29.4 / 26.8 |
 
-The final controller observer covers 246 complete plaza/night-park views,
-5,201 visible sprite submissions and 1,200 complete body draws. All visible
-submissions reach the renderer exactly once; both routes cover all sixteen
-player direction/phase poses with the requested pose on the first drawn
-frame. The 66,536 checks pass, and an untouched harness produces identical
-timing summaries, final pixels and hardware-refresh/tick counts. Every
-refresh is retained in the review recordings. Native validation passes
-1,951 unit tests, 254 scripts, 24 journeys at both resolutions and 20,000
-Talk quality cases; generated files are current.
+These are ordinary mGBA timing measurements, not synchronized pixel tests
+or physical-hardware results. Every measured plaza frame uses two hardware
+refreshes (33.5 ms). Busy invaded/park windows include three-refresh frames
+(50.2 ms maximum measured gap), so a constant 30 FPS is still unfinished
+there. The complete six-scene route takes 2,358 logic ticks and 5,244
+hardware refreshes. The earlier complete-scene HUD/shadow checkpoint ran
+the park at 22.8/20.5 FPS; the exact effect math, retained-panel union,
+guarded star-hole path and clipped-terrain DMA reduce its running work
+from 37.0/39.4 ms to 31.5/33.9 ms. No characters or effects were removed.
 
-This cartridge occupies 30,115,156 bytes of the 32 MiB capacity. The OW
-overlay is 10,796/11,096 bytes; main-stack reserve remains 6,208 bytes and
-EWRAM has 2,788 bytes free. A dynamic body-row cache was measured slower
-and removed. Full-frame profiling continues on the crowded movement cases.
+The final read-only controller observer checks 292 complete plaza/night
+park views, 6,163 visible sprite submissions and 1,485 complete body draws.
+All 80,922 checks pass. Every visible submission reaches the renderer once;
+both routes cover all sixteen player direction/phase poses with the
+requested pose on the first drawn frame. An untouched harness produces
+identical timing/hash/completion records (957 refreshes, 431 ticks).
+Recordings retain every hardware refresh, including repeated pictures.
+
+Actual-ARM verification includes all 16,096 canonical body poses, 31,704
+sprite pixel cases, 144 terrain views, 928 repeated-tile cases, 96 ordinary
+tile copies, 1,344 clipped-strip cases and 5,820 shadow rectangles. Retained
+panel checks cover both pages and x alignments, clipped placements, holes
+and untouched neighbours. Native validation passes 1,956 unit tests;
+generated files are current. Reproduction commands and rendering contracts
+are in `docs/SPRITE_RENDERING.md`.
+
+The cartridge uses 30,119,068 bytes of the 32 MiB capacity; its padded ROM
+SHA-256 is `bf9bf5f624588ba80716213c1af7915e14c5c384b4c066ffbd8732772b188cf7`.
+The OW group is 10,740/11,096 bytes. Main-stack reserve is 6,176 bytes
+(6,144-byte minimum) and EWRAM has 2,772 bytes free. A measured-slower
+body-row cache and an unused odd-edge specialization were removed.
 
 ## December 6, 2026 — BOREagotchi and Hoof optimization pass
 

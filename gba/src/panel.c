@@ -34,12 +34,12 @@
 #include "gba_plat.h"
 #include "canvas_int.h"
 #include "hcmd.h"
+#include "panel_union.h"
 
 #define PN_POOL 80
 DOOMO_STATIC_ASSERT(PANEL_COUNT <= 16, panels_fit_the_shown_mask);
 DOOMO_STATIC_ASSERT(PN_POOL <= 255, pool_index_fits);
 
-typedef struct { uint8_t x0, y0, x1, y1; } PnRect;      /* [x0, x1) x [y0, y1) */
 enum { PN_LIVE = 1, PN_KEEP = 2, PN_SPOILED = 4, PN_PAGE1 = 8, PN_SOLID = 16 };
 typedef struct {
     uint32_t key;
@@ -68,6 +68,9 @@ uint8_t pn_op;                     /* PN_OP_* of the 2D call routing now */
  * bounding box, the whole screen while one is drawn or put back
  * (video_loops.s plat_rect tests it before taking the slow path) */
 int32_t pn_box[4];
+/* A proven clear rectangle inside the objective's redraw hole. No shown
+ * unspoiled panel has body pixels here. x1 == 0 disables the shortcut. */
+int32_t pn_hole[4];
 
 static int clipx(int v) { return v < 0 ? 0 : v > SCREEN_W ? SCREEN_W : v; }
 static int clipy(int v) { return v < 0 ? 0 : v > SCREEN_H ? SCREEN_H : v; }
@@ -131,6 +134,7 @@ static void add_rect(Pn *p, int x0, int y0, int x1, int y1)
 /* a panel is drawn or put back: every 2D call is watched (slow path) */
 static void box_screen(void)
 {
+    pn_hole[2] = 0;                /* every capture/put call must be observed */
     if (gba_nodraw == 0) gba_nodraw = GBA_NODRAW_PANEL;
     pn_box[0] = 0; pn_box[1] = 0; pn_box[2] = SCREEN_W; pn_box[3] = SCREEN_H;
 }
@@ -139,11 +143,20 @@ static void box_screen(void)
 static void box_shown(void)
 {
     int x0 = SCREEN_W, y0 = SCREEN_H, x1 = 0, y1 = 0;
+    const Pn *hole = &pn[PANEL_OW_OBJECTIVE];
+    int clear = !suspended && (shown & (1u << PANEL_OW_OBJECTIVE)) &&
+                !(hole->flags & PN_SPOILED) && hole->hx0 < hole->hx1 && hole->hy0 < hole->hy1;
     unsigned m;
     /* Visit shown panels in ascending order without scanning absent IDs. */
     for (m = shown; m; m &= m - 1u) {
         const Pn *p = &pn[first_shown(m)];
         if (p->flags & PN_SPOILED) continue;
+        /* Use the same conservative body test as pn_route. A different
+         * panel touching this hole must contain it in its own hole too. */
+        if (clear && p != hole && hole->hx1 > p->x && hole->hx0 < p->x + p->w &&
+            hole->hy1 > p->y && hole->hy0 < p->y + p->h &&
+            !(hole->hx0 >= p->hx0 && hole->hx1 <= p->hx1 &&
+              hole->hy0 >= p->hy0 && hole->hy1 <= p->hy1)) clear = 0;
         x0 = DOOMO_MIN(x0, clipx(p->x)); y0 = DOOMO_MIN(y0, clipy(p->y));
         x1 = DOOMO_MAX(x1, clipx(p->x + p->w)); y1 = DOOMO_MAX(y1, clipy(p->y + p->h));
     }
@@ -153,6 +166,10 @@ static void box_shown(void)
         if (gba_nodraw == GBA_NODRAW_PANEL) gba_nodraw = 0;
     }
     pn_box[0] = x0; pn_box[1] = y0; pn_box[2] = x1; pn_box[3] = y1;
+    if (clear) {
+        pn_hole[0] = hole->hx0; pn_hole[1] = hole->hy0;
+        pn_hole[2] = hole->hx1; pn_hole[3] = hole->hy1;
+    } else pn_hole[2] = 0;
 }
 
 /* ---- routing: every 2D call while panels are up (vid_route) ------------- */
@@ -297,6 +314,24 @@ static void shown_now(Pn *p, int id)
     shown |= (uint16_t)(1u << id);
 }
 
+/* The two offset rounded outlines of a HUD pill overlap. Retaining those
+ * original calls as eleven bands copied ~73% more pixels on every later
+ * frame. Normalize only these small, usually stable HUD captures. The
+ * source page already contains each pixel's final colour, so copying the
+ * union once is identical, including the existing separately cut hole. */
+static void compact_hud_rects(Pn *p, int id)
+{
+    PnRect merged[PN_UNION_MAX];
+    int n;
+    if (id != PANEL_OW_OBJECTIVE && id != PANEL_OW_CLOCK) return;
+    if (p->nr < 2 || p->nr > PN_UNION_MAX || p->r0 + p->nr != pool_n) return;
+    n = pn_rect_union(pool + p->r0, p->nr, merged);
+    if (!n) return;
+    memcpy(pool + p->r0, merged, (size_t)n * sizeof(PnRect));
+    pool_n = (uint8_t)(p->r0 + n);
+    p->nr = (uint8_t)n;
+}
+
 /* CR9 (platform.h): the whole rect comes back on a kept frame: its rects become that one rect */
 void plat_panel_solid(void)
 {
@@ -329,6 +364,7 @@ void plat_panel_end(void)
         p->nr = 0;
         add_rect(p, clipx(p->x), clipy(p->y), clipx(p->x + p->w), clipy(p->y + p->h));
     }
+    else compact_hud_rects(p, cap);
     shown_now(p, cap);
     cap = -1;
     box_shown();
@@ -336,7 +372,11 @@ void plat_panel_end(void)
 
 /* I10 (hold.c, PLAT_BUILD_SHOWN): the news strip is drawn into the shown page; panels must not see that page as a
  * back page. Every begin inside counts as nested (a plain draw) and its end only counts down. */
-void pn_suspend(int on) { suspended = (uint8_t)(on != 0); }
+void pn_suspend(int on)
+{
+    suspended = (uint8_t)(on != 0);
+    if (suspended) pn_hole[2] = 0;
+}
 
 /* ---- the frame ---------------------------------------------------------------- */
 /* plat_begin_frame: nothing shown yet */
@@ -346,6 +386,7 @@ void pn_frame_begin(void)
     cap = put = -1;
     nest = 0;
     suspended = 0;
+    pn_hole[2] = 0;
     pn_box[0] = pn_box[1] = pn_box[2] = pn_box[3] = 0;
 }
 

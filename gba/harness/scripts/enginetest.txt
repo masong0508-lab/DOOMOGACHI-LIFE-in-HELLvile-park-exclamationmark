@@ -59,10 +59,14 @@ wait 60
 shot et16_overworld_scroll
 expect-log ET phase: overworld
 expect-log ET fps=
-# G4: the overworld frames ran the IWRAM overlay's 2D group; the next 3D
-# map (core Vape Cellar) must load the 3D group back into the slot
+# Execute the 2D probe, then require the actual software overworld draw
+# to replace it with OW. The next real 3D draw must restore 3D itself.
 expect-log ET ovl: 2D group ok (slot 2)
+expect-log ET ovl: OW group ok after 2D (slots 2 -> 5, loads 1)
 wait 100
 expect-log ET phase: core_vape_cellar
-expect-log ET ovl: 3D group back after 2D
+expect-log ET ovl: 3D group back after OW (slots 5 -> 1, loads 1)
+# A later 3D draw also follows a fresh executed 2D probe, retaining the
+# direct tile-mode recovery check as well as the new OW transition.
+expect-log ET ovl: 3D group back after 2D (slots 2 -> 1, loads 1)
 shot et17_core_after_2d_group

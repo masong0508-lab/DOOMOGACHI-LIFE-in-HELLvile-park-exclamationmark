@@ -383,6 +383,22 @@ static int cell_level(const DoomoCell *c)
     return DOOMO_CLAMP(l, 2, 15);
 }
 
+/* Clipped terrain edges are even-width strips of a 16-byte tile row.
+ * Copy their full vertical span without entering the generic row setup
+ * for every scanline. This chooser stays in ROM and never loads code;
+ * odd edges, unaligned sources and other layouts keep the resident path. */
+static ROM_COLD void blit_tile(int x0, int x1, int y0, int y1,
+                               const uint8_t *src, int stride)
+{
+    int w = x1 - x0;
+    if (!((x0 | x1 | (uintptr_t)src) & 1u) && w > 0 && w < TILE &&
+        stride == TILE && y1 > y0 && iwram_ovl_current() == OVL_OW) {
+        ow_tile_strip16(gba_back + y0 * (SCREEN_W / 2) + (x0 >> 1), src, y1 - y0, w >> 1);
+        return;
+    }
+    ow_blit(x0, x1, y0, y1, src, stride);
+}
+
 /* tile at screen (px, py) lifted by `lift` pixels, clipped to the view */
 static IWRAM_OW_CODE void draw_tile(int px, int py, int tex, int lvl, int lift, OwMemo *mo)
 {
@@ -398,7 +414,7 @@ static IWRAM_OW_CODE void draw_tile(int px, int py, int tex, int lvl, int lift, 
         ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (px >> 1),
                   src + (y0 - (py - lift)) * TILE, y1 - y0);
     else
-        ow_blit(x0, x1, y0, y1, src + (y0 - (py - lift)) * TILE + (x0 - px), TILE);
+        blit_tile(x0, x1, y0, y1, src + (y0 - (py - lift)) * TILE + (x0 - px), TILE);
 }
 
 /* front face of a block: h rows at the bottom of the cell (cached, lit
@@ -417,7 +433,7 @@ static IWRAM_OW_CODE void draw_front(int px, int py, int tex, int lvl, int h, in
     if (y0 < y1 && x0 == px && x1 == px + TILE && !(px & 1))
         ow_tile16(gba_back + y0 * (SCREEN_W / 2) + (px >> 1), src + (y0 - sy0) * TILE, y1 - y0);
     else if (y0 < y1 && x0 < x1)
-        ow_blit(x0, x1, y0, y1, src + (y0 - sy0) * TILE + (x0 - px), TILE);
+        blit_tile(x0, x1, y0, y1, src + (y0 - sy0) * TILE + (x0 - px), TILE);
     *cx0 = x0;
     *cx1 = x1;
 }
@@ -681,7 +697,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                         ow_tile16(gba_back + ya * (SCREEN_W / 2) + (px >> 1),
                                   t + (ya - py) * TILE, yb - ya);
                     else
-                        ow_blit(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
+                        blit_tile(x0, x1, ya, yb, t + (ya - py) * TILE + (x0 - px), TILE);
                     continue;
                 }
                 x0 = DOOMO_MAX(px, owf.ox);
@@ -690,7 +706,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                 a = px;
                 if (x0 > a) {
                     int end = DOOMO_MIN(a + TILE, x1);
-                    ow_blit(x0, end, ya, yb, t + x0 - a, TILE);
+                    blit_tile(x0, end, ya, yb, t + x0 - a, TILE);
                     a += TILE;
                 }
                 whole = (x1 - a) / TILE;
@@ -704,7 +720,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                     }
                     a += whole * TILE;
                 }
-                if (a < x1) ow_blit(a, x1, ya, yb, t, TILE);
+                if (a < x1) blit_tile(a, x1, ya, yb, t, TILE);
                 k += run - 1;
                 px += (run - 1) * TILE;
             }

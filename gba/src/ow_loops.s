@@ -66,22 +66,20 @@ ow_tile16:
     bne     1b
     ldmfd   sp!, {r4-r8}
     bx      lr
-    @ dst at +2: halfword, 3 realigned words, halfword
-2:  ldmia   r1!, {r4-r7}
-    strh    r4, [r0]
-    mov     r4, r4, lsr #16
-    orr     r4, r4, r5, lsl #16
-    mov     r5, r5, lsr #16
-    orr     r5, r5, r6, lsl #16
-    mov     r6, r6, lsr #16
-    orr     r6, r6, r7, lsl #16
-    add     r8, r0, #2
-    stmia   r8, {r4-r6}
-    mov     r7, r7, lsr #16
-    strh    r7, [r0, #14]
-    add     r0, r0, #240
+    @ dst at +2: eight halfwords through DMA3 avoid realigning every row.
+    @ Immediate DMA completes before the CPU resumes; SAD/DAD/CNT are
+    @ consecutive registers, so one STM starts each exact 16-byte copy.
+2:  mov     r3, #0x04000000
+    add     r3, r3, #0xd4
+    mov     r4, r1                     @ DMA3SAD
+    mov     r5, r0                     @ DMA3DAD
+    mov     r6, #0x80000000
+    orr     r6, r6, #8                 @ DMA_ENABLE | DMA_16 | count 8
+3:  stmia   r3, {r4-r6}
+    add     r4, r4, #16
+    add     r5, r5, #240
     subs    r2, r2, #1
-    bne     2b
+    bne     3b
     ldmfd   sp!, {r4-r8}
     bx      lr
     .size   ow_tile16, . - ow_tile16
