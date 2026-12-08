@@ -29,7 +29,9 @@ permissions:
 
 concurrency:
   group: dreamcast-${{ github.ref }}
-  cancel-in-progress: false
+  # A newer PR revision replaces its obsolete test run. Canonical main builds
+  # and manual runs keep their existing non-cancelling policy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dreamcast:

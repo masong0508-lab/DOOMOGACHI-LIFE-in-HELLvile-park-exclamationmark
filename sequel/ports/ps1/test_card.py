@@ -81,8 +81,14 @@ def newest(raw):
 def relief_and_home_days(boot, card, out, previous_state):
     """Continue the existing real-card music checkpoint through home life."""
     save = "press START\nexpect-log Hoof: save ok\n"
-    score = newest(card.read_bytes())[464:488]
-    initial_funds = home_snapshot(newest(card.read_bytes()))["funds"]
+    prior_wire = newest(card.read_bytes())
+    assert prior_wire[460:464] == b"HFX2" and prior_wire[484:488] == bytes(4), \
+        "the existing tracing-song route must retain its HFX2 score and reserved drum bytes"
+    # HFX2 omits the four default kick/snare/kick/snare drum patterns.
+    # Corroboration writes them explicitly in HFX4; compare the full saved
+    # music after that valid format upgrade, including all four drum bytes.
+    score = prior_wire[464:484] + bytes([0x99] * 4)
+    initial_funds = home_snapshot(prior_wire)["funds"]
 
     def checkpoint(name, body, stage=None, actor=None):
         nonlocal previous_state
