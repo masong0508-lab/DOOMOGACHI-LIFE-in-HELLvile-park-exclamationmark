@@ -283,9 +283,8 @@ vid_shade_words:
 @ steps: a span inside one word costs one masked read-modify-write per row.
     .type   vid_rect_narrow, %function
 vid_rect_narrow:
-    stmfd   sp!, {r4-r11, lr}
-    ldr     r12, [sp, #36]              @ color
-    and     r12, r12, #0xFF
+    stmfd   sp!, {r4-r8, lr}
+    ldrb    r12, [sp, #24]              @ colour; retain only its low byte
     orr     r12, r12, r12, lsl #8
     orr     r12, r12, r12, lsl #16      @ colour in all four bytes
     sub     r3, r3, r1                  @ rows
@@ -299,50 +298,63 @@ vid_rect_narrow:
     add     r4, r4, r5, lsl #2          @ address of the first word, row y0
     and     r7, r0, #3
     mov     r7, r7, lsl #3
-    mvn     r8, #0
-    mov     r8, r8, lsl r7              @ head mask: bytes x0 & 3 .. 3
+    mvn     r0, #0
+    mov     r0, r0, lsl r7              @ head mask: bytes x0 & 3 .. 3
     sub     r7, r2, #1
     and     r7, r7, #3
     rsb     r7, r7, #3
     mov     r7, r7, lsl #3
-    mvn     r9, #0
-    mov     r9, r9, lsr r7              @ tail mask: bytes 0 .. (x1 - 1) & 3
-    subs    r10, r6, r5                 @ words after the first
+    mvn     r1, #0
+    mov     r1, r1, lsr r7              @ tail mask: bytes 0 .. (x1 - 1) & 3
+    subs    r8, r6, r5                  @ words after the first
     bne     .Ln_multi
-    and     r8, r8, r9                  @ one word: both masks
-    and     r9, r12, r8
+    and     r0, r0, r1                  @ one word: both masks
+    and     r1, r12, r0
 .Ln_single:
     ldr     r7, [r4]
-    bic     r7, r7, r8
-    orr     r7, r7, r9
+    bic     r7, r7, r0
+    orr     r7, r7, r1
     str     r7, [r4], #240
     subs    r3, r3, #1
     bne     .Ln_single
-    ldmfd   sp!, {r4-r11, lr}
-    bx      lr
+    b       .Ln_done
 .Ln_multi:
-    and     r11, r12, r8                @ head colour bits
-    and     lr, r12, r9                 @ tail colour bits
-    sub     r10, r10, #1                @ whole words in between
+    and     r2, r12, r0                 @ head colour bits
+    and     lr, r12, r1                 @ tail colour bits
+    subs    r8, r8, #1                  @ whole words in between
+    bne     .Ln_row
+    @ Adjacent endpoint words (many thin columns/corners): load and store
+    @ together. The masks still preserve every pixel outside the rectangle.
+.Ln_pair:
+    ldmia   r4, {r5, r6}
+    bic     r5, r5, r0
+    orr     r5, r5, r2
+    bic     r6, r6, r1
+    orr     r6, r6, lr
+    stmia   r4, {r5, r6}
+    add     r4, r4, #240
+    subs    r3, r3, #1
+    bne     .Ln_pair
+    b       .Ln_done
 .Ln_row:
     mov     r5, r4
     ldr     r7, [r5]
-    bic     r7, r7, r8
-    orr     r7, r7, r11
+    bic     r7, r7, r0
+    orr     r7, r7, r2
     str     r7, [r5], #4
-    movs    r6, r10
-    beq     2f
+    mov     r6, r8                      @ at least one; adjacent words used .Ln_pair
 1:  str     r12, [r5], #4
     subs    r6, r6, #1
     bne     1b
-2:  ldr     r7, [r5]
-    bic     r7, r7, r9
+    ldr     r7, [r5]
+    bic     r7, r7, r1
     orr     r7, r7, lr
     str     r7, [r5]
     add     r4, r4, #240
     subs    r3, r3, #1
     bne     .Ln_row
-    ldmfd   sp!, {r4-r11, lr}
+.Ln_done:
+    ldmfd   sp!, {r4-r8, lr}
     bx      lr
     .size   vid_rect_narrow, . - vid_rect_narrow
     .ltorg

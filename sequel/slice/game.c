@@ -46,7 +46,7 @@ static const char *const residents[] = { "Riley", "Jules" };
 static const char *const markers[] = { "home", "edge", "soil", "sample", "lab", "district" };
 static const char *const places[] = { "HOME", "WEST RIM", "EAST SOIL", "SAMPLE SITE", "PARK LAB", "UNITED PARK" };
 static const char *const actions[] = {
-    "kit", "edge", "soil", "collect", "deliver", "compare", "seal", "report", "switch", "rest", "watch", "supper"
+    "kit", "edge", "soil", "collect", "deliver", "compare", "seal", "report", "switch", "rest", "watch", "supper", "care"
 };
 static const char *const activities[] = {
     "Pack kit (14 materials)", "Trace west rim", "Inspect east soil", "Collect specimen",
@@ -539,7 +539,7 @@ static void field(int x, int y)
         plat_text(5, 140, game.relief.stage == HOOF_RELIEF_FILED ?
             HOOF_A_KEY " Stage  " HOOF_R_KEY " Shelter note" : HOOF_A_KEY " Take the stage", PAPER);
     } else if (p == HOOF_PLACE_HOME && game.relief.stage == HOOF_RELIEF_FILED) {
-        plat_text(5,140,HOOF_A_KEY " Home plans: supper or routine",PAPER);
+        plat_text(5,140,HOOF_A_KEY " Home plans: food, rest, routine",PAPER);
     } else if (p == HOOF_PLACE_HOME && game.watch_signature) {
         if (!game.watch_confirmed)
             plat_text(5, 140, hoof_slice_watch_signed_by(&game, actor()) ?
@@ -623,7 +623,10 @@ static void open_home_day(void)
 
 static void draw_home_day(void)
 {
-    static const char *const choices[]={"Share supper (2 food)","Follow our usual routine","Maybe tomorrow"};
+    static const char *const choices[]={"Share supper (2 food)","Follow our usual routine",
+        "Rest and eat (2 food)","Maybe tomorrow"};
+    static const char *const hints[]={"One day. Share food and company.","One day. Needs come before plans.",
+        "One day. Food and rest. No wages.","Keep today as it is."};
     static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
         "Spent time together","Went to work","Did research","Needs food","A quiet day"};
     plat_clear(PAPER);
@@ -631,30 +634,35 @@ static void draw_home_day(void)
     plat_text(8,8,"HOME TOGETHER",PAPER);
     plat_text(166,8,"Day",MINT); number(192,8,game.world.home.day,PAPER);
     if(home_scene.open) {
+        int care=home_scene.choice==HOOF_HOME_CHOICE_CARE;
         plat_text(8,32,"Riley",TEAL);
-        plat_text(8,43,actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
+        plat_text(8,43,care?"We can let the kettle simmer.":
+            actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
         plat_text(8,57,"Jules",TEAL);
-        plat_text(8,68,actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
-        for(unsigned i=0;i<3;i++) {
-            int y=88+(int)i*14;
+        plat_text(8,68,care?"I'll bring two bowls to the sofa.":
+            actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
+        for(unsigned i=0;i<HOOF_HOME_CHOICES;i++) {
+            int y=83+(int)i*13;
             if(home_scene.choice==i) plat_rect(5,y-2,230,13,MINT);
             plat_text(8,y,home_scene.choice==i?">":" ",INK);
             plat_text(20,y,choices[i],INK);
         }
-        plat_text(8,131,"One day. Needs come before plans.",TEAL);
+        plat_text(8,136,hints[home_scene.choice],TEAL);
     } else {
+        int care=home_scene.result==HOOF_HOME_SCENE_CARE;
         for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
             const HoofHomeMember *m=&game.world.home.members[i];
             int y=31+(int)i*39;
             plat_image(9,y,&bodies[i*16u],1,0,0);
             plat_text(45,y,residents[i],TEAL);
-            plat_text(45,y+11,home_actions[m->action],INK);
+            plat_text(45,y+11,care?"Rested and ate":home_actions[m->action],INK);
             plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
-            plat_text(105,y+22,"Social",INK); number(147,y+22,m->social,INK);
+            plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
             plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
         }
         plat_text(8,113,home_scene.result==HOOF_HOME_SCENE_SUPPER?
             (actor()==0?"Riley: Two bowls. No forms to file.":"Jules: Sit down while it's warm."):
+            care?(actor()==0?"Riley: The forms can wait a day.":"Jules: I'll put another kettle on."):
             "The household found its own rhythm.",INK);
         plat_text(8,128,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
             "Today's food and needs are updated.",TEAL);
@@ -829,15 +837,17 @@ void hoof_game_tick(uint32_t buttons)
         } else if(pressed&BTN_A) {
             notice_ticks=0; /* A saved plan does not save the new household day. */
             int result=hoof_home_scene_commit(&home_scene,&game);
-            if(result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE) {
+            if(result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE||result==HOOF_HOME_SCENE_CARE) {
                 hoof_platform_logf("Hoof: home day plan=%s day=%u food=%u serial=%u kitchen=%u",
-                    result==HOOF_HOME_SCENE_SUPPER?"supper":"routine",game.world.home.day,
+                    result==HOOF_HOME_SCENE_SUPPER?"supper":result==HOOF_HOME_SCENE_CARE?"care":"routine",
+                    game.world.home.day,
                     (unsigned)game.world.home.food,game.world.campaign.serial,
                     (unsigned)hoof_slice_kitchen_return(&game));
                 log_state();
             } else {
                 page=FIELD;
-                if(result==HOOF_HOME_SCENE_NEEDS) tell("Need 2 food and two rested adults.");
+                if(result==HOOF_HOME_SCENE_NEEDS) tell(home_scene.choice==HOOF_HOME_CHOICE_CARE?
+                    "Need 2 food and two adults at home.":"Need 2 food and two rested adults.");
                 else if(result==HOOF_HOME_SCENE_STALE) tell("Plans changed. Let's ask again.");
             }
         }

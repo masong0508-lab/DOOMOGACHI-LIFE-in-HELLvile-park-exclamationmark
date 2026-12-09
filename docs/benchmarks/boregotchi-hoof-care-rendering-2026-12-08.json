@@ -1,0 +1,361 @@
+{
+  "date": "2026-12-08",
+  "timezone": "America/Chicago",
+  "baseline_commit": "4fd2cd453667ad98777db16fd1b97066ee343201",
+  "scope": [
+    "BOREagotchi TIME! in HELLVILE PARK",
+    "Universe\u2019s Hoof"
+  ],
+  "toolchain": {
+    "compiler": "Arm GNU 13.2.Rel1 / GCC13.2.1",
+    "emulator": "libmGBA0.10.5"
+  },
+  "production_source_sha256": {
+    "core/src/creator.c": "de595862023d1e49ed041dc3d3966f4e5fce86e0ec51b6f8796e220e61dc92a9",
+    "core/src/creator_draw.c": "7390d201a6d30824dc95df498e43a15f2ba9e267effe625e924686d68b395f14",
+    "core/src/creator_int.h": "30860745c6b10c2446fbdc356d677919243ec59378e77a4f6cd9488fa6efe702",
+    "gba/src/video_loops.s": "9ac707de8da0871b843e4b10edb0f17ef3fa6cce610e1e73ee9eb6b6b6dd7a0a",
+    "sequel/prototype/household.c": "a7ab9f7467d3331dd3254a8cf59317213880c9d175885677c79fd4ad3d8d089d",
+    "sequel/prototype/household.h": "ee372bb6b8b047c4062763067fe80c209d015693e44de94b2433b249d38a37a3",
+    "sequel/slice/slice.c": "480d757bc4bab9207a49056da0f72d63d026ed30b868a628f95f10cb76372957",
+    "sequel/slice/slice.h": "63cc8eb498aa903f01a6e2ac5f2a962a988a2cd9603c0cea9650ee1577eaab4b",
+    "sequel/slice/game.c": "a95aa695f4f39869faf12a3b51a136efe4df11d2471dcc94786394f0ec3d8d36",
+    "sequel/slice/home_day.h": "0049ef31c5cfbc02dd9446e3848889b9073281e225edb35dbbeda8a69e5c66a2"
+  },
+  "rom_sha256": {
+    "baseline_original": "6f8bb8d390283ba7c939c3c5f81d24238c77887d975f08fbbc573d17a3ff79cb",
+    "candidate_original": "4caac24a9952307455cfb4d17b1b82fc9b4d54b10401e72ebfc3d06110ae1b15",
+    "baseline_original_det": "09cf51e6a2324ca0e8de327003184b099a52b14cac46f780d80451d38526130b",
+    "candidate_original_det": "098b6c9a13b6d7513ce8ef35dfecc1c9cb842b5fc93382c5ecb58555bc5828cc",
+    "combined_hoof": "76a8f5f75943a23a291c690a0a07177bf6c54b1726a4e52c62c0b0b9b17ecd7b"
+  },
+  "rectangle_oracle": {
+    "cases_per_rom": 9600,
+    "checked_vram_bytes": 98304,
+    "both_games": true,
+    "narrow_cases": 1176,
+    "narrow_cycles": [
+      2294897,
+      2195656
+    ],
+    "adjacent_pair_subset_cases": 160,
+    "adjacent_pair_cycles": [
+      200880,
+      146480
+    ],
+    "other_cases": 8424,
+    "other_cycles": [
+      51466101,
+      51466101
+    ],
+    "abi_and_stack_guards": true,
+    "baseline_self_require_faster_failed": true
+  },
+  "ordinary_library": {
+    "baseline": [
+      {
+        "label": "library: lobby long",
+        "logic_tps": 30.0,
+        "drawn_fps": 24.1,
+        "work_ms": 36.9,
+        "peak_work_ms": 50.2,
+        "logic_ticks": 600,
+        "video_frames": 1199
+      },
+      {
+        "label": "library: shelf long",
+        "logic_tps": 30.0,
+        "drawn_fps": 22.0,
+        "work_ms": 39.4,
+        "peak_work_ms": 50.4,
+        "logic_ticks": 600,
+        "video_frames": 1201
+      }
+    ],
+    "candidate": [
+      {
+        "label": "library: lobby long",
+        "logic_tps": 30.0,
+        "drawn_fps": 25.7,
+        "work_ms": 35.7,
+        "peak_work_ms": 49.2,
+        "logic_ticks": 600,
+        "video_frames": 1199
+      },
+      {
+        "label": "library: shelf long",
+        "logic_tps": 30.0,
+        "drawn_fps": 22.7,
+        "work_ms": 38.4,
+        "peak_work_ms": 52.6,
+        "logic_ticks": 600,
+        "video_frames": 1200
+      }
+    ],
+    "script": "gba/harness/scripts/library_lobby_speed.txt",
+    "script_sha256": "1056008b9678ea996e091f0e01268275c43c175f3117236a4e51c4cc1949306b",
+    "profile_free": true,
+    "steady_30_fps": false,
+    "note": "The shelf peak rises from 50.4 to 52.6 ms despite lower mean work; sampled helper improvement is not a universal frame-time guarantee."
+  },
+  "ordinary_difficult_3d": {
+    "base": {
+      "windows": [
+        {
+          "label": "census sewers first",
+          "cycles": 62528130,
+          "count": 95,
+          "max": 1240692,
+          "drawn": 95,
+          "video": 262,
+          "fps": 21.755725190839694,
+          "mean_ms": 39.23123133809943,
+          "max_ms": 73.95100593566895
+        },
+        {
+          "label": "census sewers third",
+          "cycles": 63985506,
+          "count": 91,
+          "max": 1283889,
+          "drawn": 91,
+          "video": 260,
+          "fps": 21.0,
+          "mean_ms": 41.9102566582816,
+          "max_ms": 76.5257477760315
+        },
+        {
+          "label": "census graveyard first",
+          "cycles": 62300807,
+          "count": 94,
+          "max": 818992,
+          "drawn": 95,
+          "video": 260,
+          "fps": 21.923076923076923,
+          "mean_ms": 39.504441175055,
+          "max_ms": 48.81572723388672
+        },
+        {
+          "label": "census graveyard third",
+          "cycles": 62227879,
+          "count": 91,
+          "max": 822669,
+          "drawn": 90,
+          "video": 260,
+          "fps": 20.76923076923077,
+          "mean_ms": 40.75901783429659,
+          "max_ms": 49.03489351272583
+        },
+        {
+          "label": "census cathedral first",
+          "cycles": 60596445,
+          "count": 94,
+          "max": 791174,
+          "drawn": 95,
+          "video": 261,
+          "fps": 21.839080459770116,
+          "mean_ms": 38.423718924218036,
+          "max_ms": 47.1576452255249
+        },
+        {
+          "label": "census cathedral third",
+          "cycles": 62829384,
+          "count": 102,
+          "max": 884965,
+          "drawn": 101,
+          "video": 261,
+          "fps": 23.2183908045977,
+          "mean_ms": 36.71493249780991,
+          "max_ms": 52.748024463653564
+        }
+      ],
+      "totals": {
+        "cycles": 374468151,
+        "count": 567,
+        "drawn": 567,
+        "video": 1564
+      },
+      "pooled_fps": 21.751918158567776,
+      "mean_ms": 39.36515188721753
+    },
+    "rect_final": {
+      "windows": [
+        {
+          "label": "census sewers first",
+          "cycles": 61665539,
+          "count": 94,
+          "max": 1239770,
+          "drawn": 94,
+          "video": 261,
+          "fps": 21.60919540229885,
+          "mean_ms": 39.10162284019145,
+          "max_ms": 73.89605045318604
+        },
+        {
+          "label": "census sewers third",
+          "cycles": 62359312,
+          "count": 90,
+          "max": 1288690,
+          "drawn": 91,
+          "video": 260,
+          "fps": 21.0,
+          "mean_ms": 41.29894044664171,
+          "max_ms": 76.81190967559814
+        },
+        {
+          "label": "census graveyard first",
+          "cycles": 61513064,
+          "count": 94,
+          "max": 818958,
+          "drawn": 95,
+          "video": 260,
+          "fps": 21.923076923076923,
+          "mean_ms": 39.00493966772201,
+          "max_ms": 48.813700675964355
+        },
+        {
+          "label": "census graveyard third",
+          "cycles": 61729332,
+          "count": 91,
+          "max": 822551,
+          "drawn": 90,
+          "video": 260,
+          "fps": 20.76923076923077,
+          "mean_ms": 40.43247149540828,
+          "max_ms": 49.027860164642334
+        },
+        {
+          "label": "census cathedral first",
+          "cycles": 60588489,
+          "count": 94,
+          "max": 789795,
+          "drawn": 95,
+          "video": 261,
+          "fps": 21.839080459770116,
+          "mean_ms": 38.418674088538964,
+          "max_ms": 47.07545042037964
+        },
+        {
+          "label": "census cathedral third",
+          "cycles": 62539764,
+          "count": 100,
+          "max": 861004,
+          "drawn": 101,
+          "video": 260,
+          "fps": 23.307692307692307,
+          "mean_ms": 37.27660417556763,
+          "max_ms": 51.31983757019043
+        }
+      ],
+      "totals": {
+        "cycles": 370395500,
+        "count": 563,
+        "drawn": 566,
+        "video": 1562
+      },
+      "pooled_fps": 21.741357234314982,
+      "mean_ms": 39.21366288437513
+    },
+    "candidate_rom_sha256": "4caac24a9952307455cfb4d17b1b82fc9b4d54b10401e72ebfc3d06110ae1b15",
+    "baseline_rom_sha256": "6f8bb8d390283ba7c939c3c5f81d24238c77887d975f08fbbc573d17a3ff79cb",
+    "script_sha256": "4ee30369472097ee95de251edcf5e6146387662cac359241c6c07961ab595315"
+  },
+  "complete_image_parity": {
+    "library_frames": 648,
+    "library_windows": 37,
+    "library_publish_scanlines": [
+      161,
+      224
+    ],
+    "combat_frames": 5890,
+    "combat_windows": 255,
+    "combat_publish_scanlines": [
+      161,
+      225
+    ],
+    "both_frames_and_sequence_lines_equal": true,
+    "minimum_3d_size": [
+      120,
+      80
+    ]
+  },
+  "native": {
+    "full_test_command": "make -C core -j4 test",
+    "unit_passed": 2005,
+    "unit_failed": 0,
+    "script_runs_passed": 258,
+    "journeys_passed": 24,
+    "resolutions": [
+      [
+        240,
+        160
+      ],
+      [
+        320,
+        240
+      ]
+    ],
+    "hoof_care_checks": 949,
+    "hoof_controller_checks": 2184,
+    "independent_hoof_ubsan_review": true,
+    "creator_gba_controller_passed": true
+  },
+  "hoof_combined": {
+    "candidate_rom_sha256": "76a8f5f75943a23a291c690a0a07177bf6c54b1726a4e52c62c0b0b9b17ecd7b",
+    "processes": 58,
+    "payload_bytes": 512,
+    "memory_bytes": {
+      "rom_content": 5854112,
+      "iwram_used": 25116,
+      "ewram_used": 150116,
+      "ewram_free": 112028,
+      "main_stack_capacity": 6884,
+      "observed_stack_max": 2768
+    },
+    "named_window_count": 38,
+    "walking_window_count": 34,
+    "drawn_fps_range": [
+      30.0,
+      30.2
+    ],
+    "logic_fps_range": [
+      30.0,
+      30.2
+    ]
+  },
+  "hoof_captured_png_parity": {
+    "files": 242,
+    "different": 0,
+    "reference": "isolated care build b37192a0cafe978705a2faee842a001b9314e227fb1abba8bccabd8365e9a862"
+  },
+  "memory_original_bytes": {
+    "main_stack_before": 6184,
+    "main_stack_after": 6152,
+    "main_stack_gate": 6144,
+    "ewram_used": 259388,
+    "ewram_free": 2756,
+    "largest_iwram_overlay": 11088,
+    "iwram_growth": 32,
+    "rect_call_spill_before": 36,
+    "rect_call_spill_after": 24
+  },
+  "console_integration": {
+    "gba": "local original and Hoof build/replay/controller checks passed; source-specific CI also required",
+    "ps1": "Local Hoof disc/ISA checks passed; emulator absent locally; actual 23-boot route runs in CI.",
+    "ps2": "Original and Hoof EE/controller checks, including seven home processes, run in CI.",
+    "dreamcast": "Both discs, original family routes and Hoof VMU checks, including care and restart, run in CI.",
+    "final_proof": "source-specific pull-request workflow runs, linked in the pull-request description"
+  },
+  "log_sha256": {
+    "rect/candidate-oracle.log": "348b7aeca0dd03d30b144ad82855fc2a394613118d5f4d704ecf4a87b9bdb83e",
+    "rect/library-base.log": "cfeadbfca480c25d133a0e9c85e9c5a78aa7b7cb0d8bb168839335487ed68a36",
+    "rect/library-candidate.log": "962f8a3b29c2687ea96d3087d6ec11d385d3e5ad891f9cc2e545137f3a23cbc5",
+    "rect/library-parity-base.log": "f88205460f433c4b99800f367efecbba4a2a6d436d1fda0bce4fb03360370014",
+    "rect/library-parity-candidate.log": "f88205460f433c4b99800f367efecbba4a2a6d436d1fda0bce4fb03360370014",
+    "rect/combat-parity.log": "d357672ff3cea406af84699f19e05b5ef7d5b3d8ee4bfb47a66a1508b7020556",
+    "core-test.log": "b635e53f3416a9aefe3a2bad4c3a0e0d25577dc539b8e7bec63b67e61912f975",
+    "creator-combined.log": "712f167d3b58dafb13dd38efc430f419ac20d49401437c09ed38d34fe3442e5e",
+    "hoof-combined/rectangle-oracle.log": "348b7aeca0dd03d30b144ad82855fc2a394613118d5f4d704ecf4a87b9bdb83e",
+    "hoof-combined/journey.log": "1eb0a3c9c02003a2bdaa1610bfec8e141abc358797c51cb322a5c6b107741b04"
+  },
+  "local_production_commit": "550b149c9b3ad84a51a772fce42eda62d4e1f86c"
+}

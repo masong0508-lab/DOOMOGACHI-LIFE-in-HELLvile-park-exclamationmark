@@ -5,7 +5,31 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
-## December 8 follow-up
+## December 8 continuation: controls, care and narrow drawing
+
+The GBA creator now stays in its editor after undo/redo chords, regardless
+of button-release order. Section help uses the mapped, translated prompt,
+including Dreamcast START+Y. Hoof adds **Rest and eat (2 food)**: a real
+recovery day for both present adults, with no participant wages and no new
+save fields. Its controller, old-reader and restart checks retain the
+512-byte checkpoint and existing story/music/relief credits.
+
+The GBA narrow-rectangle path now groups adjacent endpoint words while
+preserving the complete image. Longer paired Library windows improve from
+24.1 to 25.7 and 22.0 to 22.7 drawn FPS. All 648 Library and 5,890 combat
+frames match the previous verified build; 9,600 independent ARM rectangle
+cases pass in both games. Difficult 3D FPS remains effectively flat, and
+the shelf's peak frame remains over budget. The original main-stack reserve
+is now 6,152 bytes against the unchanged 6,144-byte gate.
+
+The combined Hoof cartridge passes 58 controller processes, and all 242
+captured images match the isolated care build. Its 38 named windows measure
+30.0–30.2 drawn FPS. PS1 card, PS2 card and Dreamcast VMU journeys now include
+the recovery day and an explicit cold-boot resave of restored live state.
+The associated pull request records the exact-source all-port results.
+See [measurements, memory and limits](benchmarks/boregotchi-hoof-care-rendering-2026-12-08.md).
+
+## Earlier December 8 follow-up
 
 GBA publication now reserves time for every frame's display-register and
 OAM updates. This fixes a late-publication shift discovered by the exact
@@ -31,7 +55,7 @@ See the [follow-up measurements and limits](benchmarks/boregotchi-hoof-followup-
 | Readable lighting and consistent art | Apply uniform night/atmosphere colour instead of whole-screen stippling. Refine the selected common demons while preserving their states and grounding. | Generated assets match their source; terrain, transparency and sprite checks retain their independent pixel and memory guards. |
 | Creation screens and story progression | Keep the resident review page and navigation shortcuts. Gate new manual residents/household members on Chapter 1, Welcome Home; preserve editing, play-as and existing saves. | Exercise every entry point, final confirmation, cancellation, legacy-story catch-up and save/restart. |
 | Neighbours' autonomous households | Let established adult neighbours form a shared home after a real encounter, with encouragement or a saved request to wait. Keep gifts and visits associated with the correct residents. | No daily rerolls from reopening or reloading; no duplicate actors; membership survives supported save imports. |
-| Hoof household content | Home Together offers supper, the usual routine or cancellation after the relief order. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, and an older save notice cannot imply a new day was saved. |
+| Hoof household content | Home Together offers supper, the usual routine, food-backed recovery or cancellation after the relief order. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, and an older save notice cannot imply a new day was saved. |
 | Rendering performance | Measure GBA lighting, movement, 3D, Library and Talk separately. Keep the complete scene and the 120x80 minimum 3D image. | Report actual work, drawn FPS, peak frames and exact-image checks; a faster helper alone does not establish a whole-scene FPS gain. |
 | Cross-port delivery | Build both games for all four existing consoles, retain source IDs and artifact hashes, and publish reviewed changes to main. | Verify the exact proposed source; a result from an older main commit is not a result for the new branch. |
 
@@ -59,7 +83,7 @@ and artifacts. Passing one console does not close another console's gate.
   Graveyard, Sugar Rush Sewers, busy homes, creator, Talk, Studio and Concert
   windows. Preserve the complete image and the 120x80 floor while improving
   it. The [earlier full-scene benchmark](benchmarks/gba-full-scene-2026-12-08.md)
-  and [latest follow-up](benchmarks/boregotchi-hoof-followup-2026-12-08.md)
+  and [latest continuation](benchmarks/boregotchi-hoof-care-rendering-2026-12-08.md)
   identify their exact builds and routes; measurements from different
   windows or profiling modes are not interchangeable.
 - **Full controller playthroughs and real hardware.** Finite emulator routes

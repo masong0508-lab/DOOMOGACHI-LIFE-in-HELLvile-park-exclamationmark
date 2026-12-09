@@ -25,10 +25,12 @@ typedef struct {
  * The authoritative world must supply a valid living roster and authorize the
  * request. Both snapshots change together or neither changes. */
 int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
-/* An optional shared supper replaces the active adult's and a present
- * housemate's featured activities, using two food. Rejection is atomic.
- * It records the existing reciprocal SOCIAL activity: no wire change. */
-enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLANS };
+/* Shared plans replace the active adult's and a present adult housemate's
+ * featured activities, using two food. Rejection is atomic. Supper needs
+ * rested participants; care admits tired/unwell adults and records REST.
+ * Both use existing activity/needs fields: no wire change. */
+enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE,
+       HOOF_HOME_PLANS };
 int hoof_home_day_plan(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project, unsigned plan);
 /* Explicit transfer from shared household materials to institutional stock. */
 int hoof_home_supply(HoofHome *h, HoofCampaign *c, uint32_t event, unsigned amount, int authorized);

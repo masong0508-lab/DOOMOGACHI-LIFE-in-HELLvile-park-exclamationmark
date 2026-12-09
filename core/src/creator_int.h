@@ -262,7 +262,7 @@ typedef struct CrState {
     uint8_t  shown_locked;          /* ... is a locked option: silhouette     */
     uint8_t  pend_t;                /* CR9: ticks cr.pend has been drawn in slices */
     uint16_t row_at, row_t;         /* CR9: the row the cursor is on (tab << 8 | row), ticks there */
-    uint8_t  sel_used;              /* CR6: SELECT was part of SELECT + UP / DOWN (no turntable) */
+    uint8_t  sel_used;              /* SELECT belonged to a section / undo chord (no turntable) */
     CrView   disp, pend;            /* CR9: the view on screen / the one being drawn (CR_CALM) */
     uint32_t shown_t, changed_t;
     CrSpark  spark[CR_SPARKS];

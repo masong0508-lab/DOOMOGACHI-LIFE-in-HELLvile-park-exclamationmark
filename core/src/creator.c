@@ -2227,8 +2227,17 @@ static void update_main(void)
         audio_sfx(SFX_SELECT);
         return;
     }
-    if (btn_pressed(BTN_X)) { do_undo(); return; }
-    if (btn_pressed(BTN_Y)) { do_redo(); return; }
+    if (btn_pressed(BTN_X | BTN_Y)) {
+        int undo = btn_pressed(BTN_X);
+        /* On GBA the modifier belongs to this edit, not a turntable tap.
+         * Consume its face button too: releasing SELECT first must not
+         * remap a still-held A/B into a fresh edit or discard press. */
+        if (btn_down(BTN_SELECT)) cr.sel_used = 1;
+        input_consume_press(undo ? BTN_X : BTN_Y);
+        if (undo) do_undo();
+        else do_redo();
+        return;
+    }
     /* SELECT alone (not as part of SELECT+A / SELECT+B on the GBA) */
     if (btn_down(BTN_SELECT) && (btn_down(BTN_X | BTN_Y))) cr.pick_err = 0;
     if (btn_released(BTN_SELECT) && cr.sel_used) { cr.sel_used = 0; return; }

@@ -14,6 +14,7 @@ import struct
 import subprocess
 import sys
 import zlib
+from home_day_checks import home_snapshot, home_events, check_home_cancel, check_home_care
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "gba/tools"))
@@ -649,6 +650,57 @@ def home_day_journey(journey, filed):
             "reading plans after cold boot must not repeat supper, a day or a kitchen return")
 
 
+def home_care_journey(journey, routine_image):
+    """Choose real recovery after work leaves supper's adults too tired."""
+    path = journey.out / "home-care.sav"
+    path.write_bytes(routine_image)
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    before = record(routine_image)
+    initial = home_snapshot(before)
+    require(initial["day"] == 2 and all(p["energy"] < 50 for p in initial["people"]),
+            "care route must start after supper and work, with tired residents")
+    body = ("press A\npress DOWN\npress DOWN\nshot care-plan\npress B\n"
+            "press A\npress DOWN\npress DOWN\npress DOWN\nshot care-cancel\npress A\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    journey.run("home-care-cancel", path, body)
+    cancelled = record(path.read_bytes())
+    check_home_cancel(before, cancelled)
+    require(not home_events((journey.out / "home-care-cancel/run.log").read_text()),
+            "reading or cancelling care spent a day")
+
+    body = ("press A\nhold A 12\nwait 1\nshot tired-supper-refused\n"
+            "press A\npress DOWN\npress DOWN\nshot recovery-plan\n"
+            "press START\nexpect-log Hoof: save ok\nshot plan-saved\n"
+            "hold A 12\nexpect-log Hoof: home day plan=care\nshot care-unsaved\n"
+            "press START\nexpect-log Hoof: save ok\nshot care-saved\n"
+            "hold A 12\npress B\nshot cared-notebook\npress B\n")
+    journey.run("home-care-day", path, body)
+    care_image = path.read_bytes()
+    cared = record(care_image)
+    events = home_events((journey.out / "home-care-day/run.log").read_text())
+    require(len(events) == 1 and events[0][0] == "care", "tired supper or held care confirmation advanced another day")
+    state = check_home_care(cancelled, cared, events[0][-1])
+    require(events[0][1:4] == (state["day"], state["food"], state["serial"]),
+            "care's result log differs from the actual saved household")
+
+    journey.run("home-care-restart", path,
+                "press A\npress DOWN\npress DOWN\nshot restored-care-plan\npress B\n"
+                "press B\nshot restored-needs\npress B\n")
+    require(path.read_bytes() == care_image, "reading a cold-boot care day rewrote the flash")
+    journey.run("home-care-resave", path, "press START\nexpect-log Hoof: save ok\n")
+    restored = record(path.read_bytes())
+    require(home_snapshot(restored) == dict(state, generation=state["generation"] + 1),
+            "cold-boot live RAM did not retain the saved care day and actual needs")
+    require(restored[436:508] == cared[436:508], "cold-boot care changed field or story progress")
+    (journey.out / "home-care-state.json").write_text(json.dumps({
+        "before": initial, "cared": state, "restored": home_snapshot(restored),
+        "kitchen_return": events[0][-1], "payload_bytes": len(cared)}, indent=2) + "\n")
+
+
 def field_lyrics(journey):
     for signed in (False, True):
         # Both checkpoints are at the south peg with the Parks report filed.
@@ -1049,6 +1101,7 @@ def main():
     check_work_orders(journey.out)
     relief_journey(journey, confirmed)
     home_day_journey(journey, (journey.out / "relief.sav").read_bytes())
+    home_care_journey(journey, (journey.out / "home-day.sav").read_bytes())
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

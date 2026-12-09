@@ -12,7 +12,8 @@ from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
-from home_day_checks import home_events, check_home_cancel, check_home_supper, check_home_routine
+from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
+                             check_home_routine, check_home_care)
 
 
 def vmu_records(vmu):
@@ -61,13 +62,11 @@ def main(build):
 
     home = vmu_records(build / "home-day-saved-vmu.bin")
     final_vmu = build / "run/system/dc/vmu_save_A1.bin"
-    routine = vmu_records(final_vmu)
+    routine = vmu_records(build / "home-day-routine-vmu.bin")
     if [g for g, _ in home] != [7, 8] or [g for g, _ in routine] != [8, 9]:
         raise ValueError("home cancellation, supper and routine checkpoints did not alternate once per save")
     if home[1][1] != routine[0][1]:
         raise ValueError("saving the routine changed the prior supper checkpoint")
-    if final_vmu.read_bytes() != (build / "home-day-routine-vmu.bin").read_bytes():
-        raise ValueError("a read-only home visit changed the physical VMU")
     cancel_state = check_home_cancel(relief[1][1], home[0][1])
     home_log = (build / "home-day.log").read_text(errors="replace")
     events = home_events(home_log)
@@ -85,8 +84,27 @@ def main(build):
     for name in ("home-day-routine.log", "home-day-readonly.log"):
         if home_events((build / name).read_text(errors="replace")):
             raise ValueError(f"{name}: reading plans repeated a meal")
+
+    care = vmu_records(build / "home-day-care-vmu.bin")
+    restored = vmu_records(final_vmu)
+    if [g for g, _ in care] != [9, 10] or [g for g, _ in restored] != [10, 11]:
+        raise ValueError("the recovery day and cold-boot live save must each advance one generation")
+    if routine[1][1] != care[0][1] or care[1][1] != restored[0][1]:
+        raise ValueError("a recovery-day save changed the prior committed VMU record")
+    care_events = home_events((build / "home-day-care.log").read_text(errors="replace"))
+    if len(care_events) != 1 or care_events[0][0] != "care":
+        raise ValueError("held input repeated the recovery day")
+    care_state = check_home_care(routine[1][1], care[1][1], care_events[0][-1])
+    if care_events[0][1:4] != (care_state["day"], care_state["food"], care_state["serial"]):
+        raise ValueError("the live recovery result and physical VMU disagree")
+    if home_events((build / "home-day-care-restart.log").read_text(errors="replace")):
+        raise ValueError("reading restored care plans repeated a household day")
+    if (restored[1][1][12:432] != care[1][1][12:432] or
+            restored[1][1][436:508] != care[1][1][436:508]):
+        raise ValueError("cold-boot live RAM lost the recovery day or changed its story credits")
     (build / "home-day-state.json").write_text(json.dumps({"cancelled": cancel_state,
-        "supper": supper_state, "routine": routine_state, "kitchen_return": events[0][-1]}, indent=2) + "\n")
+        "supper": supper_state, "routine": routine_state, "care": care_state,
+        "care_restored": home_snapshot(restored[1][1]), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
     captures = {}
     names = ["title", "park", "overview", "specimen", "notebook", "resumed-notebook", "completed-report", "missing-vmu",
@@ -94,7 +112,9 @@ def main(build):
     names += [f"relief-{scene}-page-{page}" for scene in
               ("cancel", "accept", "pack", "deliver", "file", "epilogue", "reloaded") for page in (1, 2)]
     names += ["home-plans", "home-tomorrow", "home-plans-before-supper", "home-supper",
-              "home-plans-reloaded", "home-routine-notebook", "home-saved-plans", "home-saved-needs"]
+              "home-plans-reloaded", "home-routine-notebook", "home-saved-plans", "home-saved-needs",
+              "home-care-plan", "home-care-result", "home-care-needs",
+              "home-care-plans-restored", "home-care-needs-restored"]
     for name in names:
         with Image.open(build / "shots" / (name + ".png")) as im:
             frame = im.convert("RGB")
@@ -117,8 +137,12 @@ def main(build):
         raise ValueError("the household plan did not show its supper result")
     if ImageChops.difference(captures["home-routine-notebook"], captures["home-saved-needs"]).getbbox():
         raise ValueError("the saved household needs changed after the read-only cold boot")
+    if not ImageChops.difference(captures["home-care-plan"], captures["home-care-result"]).getbbox():
+        raise ValueError("the recovery plan did not display its result")
+    if ImageChops.difference(captures["home-care-needs"], captures["home-care-needs-restored"]).getbbox():
+        raise ValueError("displayed recovery needs changed after cold boot")
     print(f"Hoof disc: {len(captures)} Flycast captures, both witnesses, relief handovers and payment, "
-          "home-day cancellation/supper/rest and read-only cold restart, 2 cameras, "
+          "home-day cancellation/supper/rest/recovery and cold restart, 2 cameras, "
           "both notebook checkpoints on VMU A1 and the missing-VMU prompt")
 
 

@@ -1,0 +1,23 @@
+# Continue the saved routine with one shared recovery day and no wages.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=9 actor=0 flags=ff
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+press DOWN
+press DOWN
+shot home-care-plan
+hold A 12
+wait 1
+expect-log Hoof: home day plan=care
+shot home-care-result
+hold A 12
+wait 1
+wait 80
+press B
+shot home-care-needs
+press B
+press START
+expect-log Hoof: state gen=10 actor=0 flags=ff

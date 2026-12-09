@@ -82,7 +82,8 @@ Each of the seven research activities consumes two institutional supplies. The f
 
 After filing the relief receipt, walk home and press **A** (**Cross** on the
 PlayStation ports). Riley and Jules have a short exchange over the kettle and
-offer **Share supper**, **Follow our usual routine**, or **Maybe tomorrow**.
+offer **Share supper**, **Follow our usual routine**, **Rest and eat**, or
+**Maybe tomorrow**.
 Use Up/Down and A/Cross to choose; B/Circle leaves without changing the world.
 
 Supper consumes two food and one actual household day. It improves both
@@ -93,16 +94,27 @@ food, the request changes nothing. The routine choice uses the same
 needs-first simulation as the existing **R Rest** control, which remains
 available with one press (**R1** on PlayStation).
 
+Choose **Rest and eat (2 food)** when the pair need a quiet day. From the
+default supper choice, press Down twice and A/Cross. They each eat a serving
+and rest, improving fullness, energy and health while social needs decline
+normally. Tired or unwell adults can take this plan. It uses one day and both
+activities, so it pays no wages. The result shows each resident's actual
+Full, Health and Rest values. Two servings must already be in the cupboard;
+the plan refuses without changing the day when they are missing.
+
 On some completed home days, the shelter kitchen sends back two portions.
 This encounter is determined by the founders' seeds and the saved day; a
 reload or repeated confirmation cannot award it again. The result screen
 shows each resident's actual activity and needs. Save with START as usual.
 The footer confirms a successful save or explains a failed attempt. Choosing
 a new day clears the previous save confirmation; save again to keep that day.
-All progress uses the existing household fields: the checkpoint remains
-512 bytes and the HFX1–HFX5 layouts are unchanged.
+All progress uses the existing household fields, including the established
+Rest activity for a care day: the checkpoint remains 512 bytes and the
+HFX1–HFX5 layouts are unchanged. Home Together's earlier three-choice builds
+can load the new day's food, needs and rest history.
 
 [Household controls, exact effects and persistence](../../docs/HOUSEHOLD_PLAY.md)
+· [Rest and eat screenshots and validation](../../docs/media/hoof-home-care/README.md)
 
 ## GBA flash saves and recovery
 

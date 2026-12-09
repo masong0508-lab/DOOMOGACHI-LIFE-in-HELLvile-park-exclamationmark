@@ -307,6 +307,13 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	    --script $(DC)/hoof/home_day_readonly.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-readonly.log 2>&1
 	cat $(BUILD)/home-day-readonly.log
 	cmp $(BUILD)/home-day-routine-vmu.bin $(BUILD)/run/system/dc/vmu_save_A1.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/home_day_care.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-care.log 2>&1
+	cat $(BUILD)/home-day-care.log
+	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-care-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	    --script $(DC)/hoof/home_day_care_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-care-restart.log 2>&1
+	cat $(BUILD)/home-day-care-restart.log
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300

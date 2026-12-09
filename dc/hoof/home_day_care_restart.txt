@@ -1,0 +1,18 @@
+# Read the cold-boot recovery day, then save live RAM to verify restoration.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=10 actor=0 flags=ff
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+press DOWN
+press DOWN
+shot home-care-plans-restored
+press B
+wait 80
+press B
+shot home-care-needs-restored
+press B
+press START
+expect-log Hoof: state gen=11 actor=0 flags=ff

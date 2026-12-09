@@ -78,12 +78,13 @@ the friendship.
 After filing the shelter's linen receipt, return to Riley and Jules's home and
 use the usual **Interact** button: A on GBA/Dreamcast, Cross on PlayStation and
 PlayStation 2. **Home Together** opens a short exchange between the two
-residents and three choices:
+residents and four choices:
 
 | Choice | Result |
 | --- | --- |
 | Share supper | Spend one actual household day and two food. Both residents use their day's activity to eat and spend time together. |
 | Follow our usual routine | Spend one day using the existing needs-first household simulation. |
+| Rest and eat | Spend one day and two food on meals and recovery. Both present adults rest, including those too tired or unwell for supper. |
 | Maybe tomorrow / Back | Close the conversation without advancing time or spending resources. |
 
 After the normal daily changes, supper adds 35 fullness and 25 social points to
@@ -93,6 +94,24 @@ The two social activities record each other as their partner. Supper replaces
 their work or other activity, so it does not also pay wages. If food is below
 two or a present adult would be too tired or unwell, the request is refused
 without partially advancing the day or changing resources.
+
+**Rest and eat** is the third choice: press Down twice from supper, then the
+usual Interact button. It reserves two existing servings for the two present
+adults and uses both featured activities, so neither also works or researches.
+After the normal daily costs, it adds 40 fullness, 35 energy and four health
+to each, capped at 100. Social needs still decline by eight. With no cap or
+severe hunger involved, the net change is +28 fullness, +25 energy, +4 health
+and -8 social. The result shows Full, Health and Rest for each resident.
+The saved history uses the existing **Rest** activity, with no social partner.
+
+The ordinary daily costs occur before either shared meal. If fullness starts
+at 12 or less, that day's twelve-point decline reaches zero and costs five
+health before care restores four; low values are bounded at zero. Recovery
+therefore does not erase the existing consequence of going hungry. The two
+servings must be available before the day starts: a later kitchen return
+cannot fund the request. A refusal changes neither resident, food nor time.
+Supper remains the default, routine remains the second choice, and Up from
+supper still selects **Maybe tomorrow**.
 
 The shelter kitchen sometimes returns two portions after a completed home day.
 The chance is one in four, derived from the founders' saved seeds and the new
@@ -126,3 +145,5 @@ checkpoint remains exactly 512 bytes with unchanged HFX1–HFX5 layouts and
 reserved tail. The conversation adds eight transient UI bytes and no
 persistent model fields. The accepted day is protected by the existing command
 serial, and the open conversation snapshots that serial before confirmation.
+Rest and eat adds no saved action ID or extension tag; earlier Home Together
+builds retain the care day's actual food, needs and existing Rest history.
