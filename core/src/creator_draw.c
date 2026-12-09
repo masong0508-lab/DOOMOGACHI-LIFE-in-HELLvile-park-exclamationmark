@@ -97,7 +97,7 @@ const char *cr_fit(const char *s, int maxw, char *buf)
 }
 
 /* Scroll long catalog values in the active language. Each font-page glyph is one byte. */
-const char *cr_marquee(const char *s, int maxw, char *buf)
+static const char *marquee_at(const char *s, int maxw, char *buf, uint32_t tick)
 {
     int n, k, span, off;
     s = lang_tr(s);
@@ -107,11 +107,20 @@ const char *cr_marquee(const char *s, int maxw, char *buf)
     n = (int)strlen(s);
     k = DOOMO_MIN(k, n);
     span = n - k;
-    off = DOOMO_CLAMP((int)(cr.t / 7 % (unsigned)(span + 12)) - 6, 0, span);
+    /* A/B caps are wider than a font cell. The final window must fit the
+     * actual suffix, or trimming below can hide its last letter forever. */
+    while (span < n && ui_width_raw(s + span) > maxw) span++;
+    off = DOOMO_CLAMP((int)(tick / 7 % (unsigned)(span + 12)) - 6, 0, span);
+    k = DOOMO_MIN(k, n - off);
     memcpy(buf, s + off, (size_t)k);
     buf[k] = 0;
     while (k && ui_width_raw(buf) > maxw) buf[--k] = 0;
     return buf;
+}
+
+const char *cr_marquee(const char *s, int maxw, char *buf)
+{
+    return marquee_at(s, maxw, buf, cr.t);
 }
 
 void cr_pill(int x, int y, int w, int h, uint8_t fill, uint8_t outline, uint8_t hi)
@@ -864,6 +873,16 @@ static void draw_value(const CrRow *row, int vx_right, int y, int maxw, int sel)
     }
 }
 
+/* On the handheld, keep the selected value's detail while it is being
+ * changed, then explain the row in the same space. The main button bar
+ * remains available throughout. Long help starts at its beginning. */
+static uint32_t footer_help_tick(const CrRow *row)
+{
+    uint32_t rest = DOOMO_MIN((uint32_t)cr.row_t, cr.t - cr.changed_t);
+    if (crl.big || cr.phase != CRP_MAIN || !row || !cr_row_help(row)[0] || cr.browse >= 0 || rest < 120) return 0;
+    return rest - 119;
+}
+
 static void draw_footer(const CrRow *row, int x, int y, int w)
 {
     const UiStyle *st = ui_style(list_style());
@@ -884,6 +903,10 @@ static void draw_footer(const CrRow *row, int x, int y, int w)
             doomo_snprintf(buf, sizeof(buf), "%s%s%s", m ? lang_tr(part_meta_name(m)) : "", m ? ": " : "", lang_tr(cr_lock_hint(row, idx)));
             ui_text(x + 9, y, cr_marquee(buf, w - 10, b2), PAL_PAINT(PAINT_CHERRY, 0));
         }
+        return;
+    }
+    if (footer_help_tick(row)) {
+        ui_text(x, y, marquee_at(cr_row_help(row), w, b2, footer_help_tick(row) - 1), c);
         return;
     }
     switch (row->kind) {
@@ -1104,6 +1127,7 @@ static int footer_moves(const CrRow *row)
 {
     int idx;
     if (!row) return 0;
+    if (footer_help_tick(row)) return ui_text_width(cr_row_help(row)) > crl.lw - 14;
     idx = cr.browse >= 0 ? cr.browse : cr_row_value(&cr.draft, row);
     if (crl.big) return cr.browse >= 0 && cr_value_locked(row, idx) && ui_text_width(cr_lock_hint(row, idx)) > crl.lw - 14;
     return cr.browse >= 0 && cr_value_locked(row, idx);
@@ -1113,6 +1137,7 @@ static int footer_moves(const CrRow *row)
 static uint32_t list_key(int top, int glint, int inner_r)
 {
     uint32_t k = ui_panel_key();
+    uint32_t help_tick = footer_help_tick(cr_cur_row());
     const uint8_t *p = (const uint8_t *)&cr.draft;
     size_t i;
     for (i = 0; i < sizeof(cr.draft); i++) k = (k ^ p[i]) * 16777619u;
@@ -1124,7 +1149,10 @@ static uint32_t list_key(int top, int glint, int inner_r)
     k = ui_key_int(k, cr.home_id);
     k = ui_key_int(k, glint);
     k = ui_key_int(k, cr.pick_err);                   /* the selected row shakes */
-    if (footer_moves(cr_cur_row()) || value_moves(cr_cur_row(), inner_r)) k = ui_key_int(k, (int)(cr.t / 7));
+    k = ui_key_int(k, help_tick != 0);
+    if (help_tick && footer_moves(cr_cur_row())) k = ui_key_int(k, (int)((help_tick - 1) / 7));
+    if ((!help_tick && footer_moves(cr_cur_row())) || value_moves(cr_cur_row(), inner_r))
+        k = ui_key_int(k, (int)(cr.t / 7));
     return k;
 }
 
@@ -1743,13 +1771,61 @@ static void draw_movein(void)
 
 /* ====================================================================== */
 /* hints                                                                    */
+/* Keep the row's action and the route to finishing in place. Secondary
+ * shortcuts take turns in the remaining space; the tab rail already names
+ * both shoulders. No history action is advertised before it is available. */
+static int main_prompts(UiPrompt *bar)
+{
+    const CrRow *row = cr_cur_row();
+    int n = 2;
+    bar[0] = (UiPrompt){ BTN_A, 0, "Edit" };
+    bar[1] = (UiPrompt){ BTN_START, 0, "Menu" };
+    if (row) {
+        if (cr.browse >= 0 && cr_value_locked(row, cr.browse))
+            bar[0] = (UiPrompt){ BTN_B, 0, "Back" };
+        else switch (row->kind) {
+        case RK_SLIDER: bar[0] = (UiPrompt){ BTN_LEFT | BTN_RIGHT, 0, "Adjust" }; break;
+        case RK_ENUM: case RK_DEEP: case RK_PAINT: case RK_PAINT_NONE: case RK_SKIN:
+            bar[0].verb = "Pick"; break;
+        case RK_FLAG: case RK_RFLAG: bar[0].verb = "Toggle"; break;
+        case RK_DISTRICT:
+            bar[0] = cr.district_fixed ? (UiPrompt){ BTN_B, 0, "Back" } : (UiPrompt){ BTN_A, 0, "Change" };
+            break;
+        case RK_ACTION: bar[0].verb = row->aux == CA_TEST_VOICE ? "Hear" : "Apply"; break;
+        default: break;
+        }
+    }
+    switch ((cr.t / 120) % 4) {
+    case 0:
+        if (row && row->kind == RK_SLIDER) bar[n++] = (UiPrompt){ BTN_A, 1, "Reset" };
+        else if (row && !(row->kind == RK_DISTRICT && cr.district_fixed) &&
+                 !(row->kind == RK_ACTION && cr_row_count(row) <= 1))
+            bar[n++] = (UiPrompt){ BTN_LEFT | BTN_RIGHT, 1, "Change" };
+        bar[n++] = (UiPrompt){ BTN_L | BTN_R, 2, "Tab" };
+        break;
+    case 2:
+        if (cr_undo_count()) bar[n++] = (UiPrompt){ BTN_X, (uint8_t)(1 + ((cr.t / 60) & 1)), "Undo" };
+        if (cr_redo_count()) bar[n++] = (UiPrompt){ BTN_Y, (uint8_t)(2 - ((cr.t / 60) & 1)), "Redo" };
+        if (n > 2) break;
+        /* A clean draft still has a useful preview shortcut. */
+        /* fall through */
+    case 1:
+        bar[n++] = (UiPrompt){ BTN_SELECT, 1, "Turn" };
+        break;
+    case 3:
+        bar[n++] = (UiPrompt){ BTN_SELECT | BTN_UP | BTN_DOWN, 1, "Section" };
+        break;
+    }
+    return n;
+}
+
 /* G2-CR: returns 0 when a held tick cannot draw the new bar (no clean copy of its rows to take the
  * old one away): the caller then draws the frame in full */
 static int draw_hint(void)
 {
-    const CrRow *row = cr_cur_row();
     const char *s = STR_ICON_A " Edit  L/R Tab  START Menu";
     const UiPrompt *bar = NULL;             /* C3: a shared prompt bar instead of s (its text: this pad's names) */
+    UiPrompt context[4];
     int style = list_style(), nbar = 0;
     uint32_t key;
     switch (cr.phase) {
@@ -1763,10 +1839,10 @@ static int draw_hint(void)
         s = STR_ICON_ARROW_U STR_ICON_ARROW_D " Look  " STR_ICON_A " Choose  " STR_ICON_B " Back";
         break;
     case CRP_REVIEW: {
-        static const UiPrompt review_bar[] = {
-            { BTN_A, 0, "Open" }, { BTN_B, 0, "Tools" }, { BTN_START, 1, "Edit" }
-        };
-        bar = review_bar; nbar = (int)DOOMO_COUNTOF(review_bar);
+        context[0] = (UiPrompt){ BTN_A, 0, cr.review_sel == CRV_DONE ? cr_review_label(CRV_DONE) : "Open" };
+        context[1] = (UiPrompt){ BTN_B, 0, "Tools" };
+        context[2] = (UiPrompt){ BTN_START, 1, "Edit" };
+        bar = context; nbar = 3;
         break;
     }
     case CRP_COPY: {
@@ -1808,45 +1884,22 @@ static int draw_hint(void)
                 bar = small_menu_bar; nbar = (int)DOOMO_COUNTOF(small_menu_bar);
             }
         break;
-    default:
-        if ((cr.t / 120) % 4 == 2) {          /* every few seconds: a tip */
-            /* C3: this pad's names (SEL+A on a GBA, Square on a PS1) */
-            static const UiPrompt tip_bar[] = {
-                { BTN_SELECT, 0, "Turn" }, { BTN_X, 0, "Undo" }, { BTN_Y, 0, "Redo" }
-            };
-            bar = tip_bar; nbar = (int)DOOMO_COUNTOF(tip_bar);
-            break;
-        }
-        if ((cr.t / 120) % 4 == 3) {          /* CR6: the section jump */
-            static const UiPrompt section_bar[] = {
-                { BTN_SELECT | BTN_UP | BTN_DOWN, 0, "Section" },
-                { BTN_L | BTN_R, 1, "Tab" }
-            };
-            bar = section_bar; nbar = (int)DOOMO_COUNTOF(section_bar);
-            break;
-        }
-        if (!crl.big && (cr.t / 120) % 4 == 1 && row && cr_row_help(row)[0]) {   /* CR6: what the row is for */
-            s = cr_row_help(row);
-            break;
-        }
-        {   /* C3: the shared bar, fitted to the screen (SELECT Turn gives way first) */
-            static const UiPrompt slider_bar[] = {
-                { BTN_LEFT | BTN_RIGHT, 0, "Adjust" }, { BTN_L | BTN_R, 1, "Tab" },
-                { BTN_SELECT, 3, "Turn" }, { BTN_START, 2, "Menu" }
-            };
-            static const UiPrompt row_bar[] = {
-                { BTN_A, 0, "Edit" }, { BTN_LEFT | BTN_RIGHT, 1, "Change" }, { BTN_L | BTN_R, 2, "Tab" },
-                { BTN_SELECT, 4, "Turn" }, { BTN_START, 3, "Menu" }
-            };
-            if (row && row->kind == RK_SLIDER) { bar = slider_bar; nbar = (int)DOOMO_COUNTOF(slider_bar); }
-            else { bar = row_bar; nbar = (int)DOOMO_COUNTOF(row_bar); }
-        }
+    case CRP_MAIN:
+        bar = context;
+        nbar = main_prompts(context);
         break;
+    default:
+        return 1; /* Locked entry and move-in draw their own prompts. */
     }
-    /* CR9: the button bar is a retained panel (GBA): put back while its text is the same (a C3 bar: its
-     * const items, this pad and the language, ui_panel_key, give its text) */
+    /* The retained bar follows its content, including a row action or the
+     * review's finish action, together with this pad and the language. */
     key = ui_key_int(ui_panel_key(), style | crl.big << 4);
-    key = bar ? ui_key_int(ui_key_int(key, (uint32_t)(uintptr_t)bar), (uint32_t)(input_pad() | nbar << 8)) : ui_key_str(key, s);
+    if (bar) {
+        int i;
+        key = ui_key_int(key, (uint32_t)(input_pad() | nbar << 8));
+        for (i = 0; i < nbar; ++i)
+            key = ui_key_str(ui_key_int(key, bar[i].btn | bar[i].prio << 16), bar[i].verb);
+    } else key = ui_key_str(key, s);
     if (UI_PANELS) {
         int r;
         /* G2-CR: a new bar on the held frame: the clean rows first (the old pill may be wider) */

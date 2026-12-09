@@ -106,8 +106,10 @@ the plan refuses without changing the day when they are missing.
 ### Preview before choosing a day
 
 On any Home Together, Pantry or Work choice, press **SELECT** (**Y** on
-Dreamcast) to see the plan before spending the day. The preview shows both
-residents' expected activities and needs, and the resulting food and funds.
+Dreamcast) to see the plan before spending the day. The preview names the
+selected plan and shows both residents' expected activities and needs, and
+the resulting food and funds. A successful work-practice preview also shows
+the resulting skill and next-work wage in the same row as the committed result.
 A hungry housemate may eat instead of earning wages; the preview includes
 that actual routine and any shelter-kitchen portions due that day.
 
@@ -149,7 +151,7 @@ cancelling the menu cannot use those later rewards. START saves the result.
 ### Practice for a later workday
 
 From Home Together, press **Left** to open **Home Work** (or Right twice).
-The active resident offers to study the completed shelter receipts.
+The active resident practices using the completed shelter receipts.
 **Practice work (6 funds)** spends one actual day and six funds already held
 when the day starts. It raises that resident's existing work skill by ten,
 up to 100. Practice takes their featured activity and earns no wages;
@@ -165,6 +167,11 @@ without committing; holding a button cannot repeat the lesson.
 The page shows current and next skill and **the actual usual wage**. Paid
 work earns `8 + floor(skill / 20)` funds, so Riley's 20→30 practice leaves the
 usual wage at nine. Jules's 30→40 practice changes it from nine to ten.
+The next-raise explanation counts the one or two successful practices needed
+to reach the next wage tier; at skill 100 it reads **Work skill complete**.
+This goal uses the resident's current skill and does not bypass the funds or
+needs requirements. A refused preview explains the reason without displaying
+a training gain.
 Practice never guarantees that the following day will be a workday: food,
 rest and social priorities still determine both residents' activities.
 
@@ -172,8 +179,9 @@ The controller journey branches from the already earned day-zero relief
 checkpoint with both founders' needs at 85, 80 funds and six food. Jules
 practices while Riley works, leaving 83 funds and eight food after the
 existing day-one kitchen return. On the following actual routine, both work
-and the balance becomes 102. The result shows the learned skill, next wage,
-six-fund fee and actual food/funds; START saves it manually.
+and the balance becomes 102. Preview and result use the same learned-skill
+and next-wage row, followed by actual food/funds. The six-fund price remains
+in the choice; START saves the current day manually.
 
 [Work practice screenshots and verification](../../docs/media/hoof-home-work/README.md)
 

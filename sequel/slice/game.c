@@ -658,15 +658,53 @@ static void home_day_counter(unsigned day)
     else number(192,8,day,PAPER);
 }
 
+static const char *home_plan_name(void)
+{
+    static const char *const together[]={"Share supper","Usual routine","Rest and eat","Maybe tomorrow"};
+    if(home_scene.section==HOOF_HOME_TOGETHER) return together[home_scene.choice];
+    if(home_scene.choice) return "Maybe tomorrow";
+    return home_scene.section==HOOF_HOME_PANTRY?"Buy food":"Practice work";
+}
+
+static void draw_home_members(const HoofHome *home,int result)
+{
+    static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
+        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
+    int care=result==HOOF_HOME_SCENE_CARE;
+    int work=result==HOOF_HOME_SCENE_WORK_PRACTICE;
+    for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
+        const HoofHomeMember *m=&home->members[i];
+        int y=31+(int)i*39;
+        plat_image(9,y,&bodies[i*16u],1,0,0);
+        plat_text(45,y,residents[i],TEAL);
+        plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":home_actions[m->action],INK);
+        plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
+        plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
+        plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
+    }
+}
+
+static void draw_home_work_gain(const HoofHome *home)
+{
+    unsigned skill=home->members[actor()].wage_skill;
+    plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
+    plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
+}
+
+static void draw_home_resources(const HoofHome *home,int y)
+{
+    plat_text(8,y,"Funds",TEAL); number(44,y,home->funds,INK);
+    plat_text(124,y,"Food",TEAL); number(160,y,home->food,INK);
+}
+
 static void draw_home_preview(void)
 {
-    static const char *const planned_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
-        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
-    int care=home_preview_result==HOOF_HOME_SCENE_CARE;
-    int work=home_preview_result==HOOF_HOME_SCENE_WORK_PRACTICE;
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
     plat_text(8,8,"PLAN PREVIEW",PAPER);
+    /* The plan names include descenders, so their eight-pixel cells must
+     * end inside the existing header rather than spill onto the body. */
+    plat_text(8,16,home_plan_name(),MINT);
     home_day_counter(home_preview.day);
     if(home_preview_result==HOOF_HOME_SCENE_NEEDS || home_preview_result==HOOF_HOME_SCENE_STALE) {
         plat_text(8,41,"This plan is not ready.",TEAL);
@@ -678,32 +716,21 @@ static void draw_home_preview(void)
         plat_text(8,60,"No day will pass.",INK);
         plat_text(8,84,"Food, funds and needs stay the same.",INK);
     } else {
-        for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
-            const HoofHomeMember *m=&home_preview.members[i];
-            int y=31+(int)i*39;
-            plat_image(9,y,&bodies[i*16u],1,0,0);
-            plat_text(45,y,residents[i],TEAL);
-            plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":planned_actions[m->action],INK);
-            plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
-            plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
-            plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
-        }
+        draw_home_members(&home_preview,home_preview_result);
+        if(home_preview_result==HOOF_HOME_SCENE_WORK_PRACTICE) draw_home_work_gain(&home_preview);
     }
-    plat_text(8,119,"Funds",TEAL); number(44,119,home_preview.funds,INK);
-    plat_text(124,119,"Food",TEAL); number(160,119,home_preview.food,INK);
+    draw_home_resources(&home_preview,121);
     plat_text(8,134,"Preview only. Nothing spent.",TEAL);
     plat_rect(0,146,240,14,INK);
-    plat_text(8,150,notice_ticks?notice:HOOF_A_KEY " Back  " HOOF_B_KEY " Back  START Save",PAPER);
+    plat_text(8,150,notice_ticks?notice:HOOF_A_KEY "/" HOOF_B_KEY " Back  START Save",PAPER);
 }
 
 static void draw_home_day(void)
 {
-    static const char *const choices[]={"Share supper (2 food)","Follow our usual routine",
+    static const char *const choices[]={"Share supper (2 food)","Usual routine",
         "Rest and eat (2 food)","Maybe tomorrow"};
     static const char *const hints[]={"One day. Share food and company.","One day. Needs come before plans.",
         "One day. Food and rest. No wages.","Keep today as it is."};
-    static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
-        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
     static const char *const pantry_choices[]={"Buy 2 food (12 funds)","Maybe tomorrow"};
     static const char *const work_choices[]={"Practice work (6 funds)","Maybe tomorrow"};
     static const char *const titles[]={"HOME TOGETHER","HOME PANTRY","HOME WORK"};
@@ -723,7 +750,8 @@ static void draw_home_day(void)
             unsigned skill=game.world.home.members[actor()].wage_skill;
             unsigned next_skill=skill>90?100:skill+10;
             plat_text(8,32,resident(actor()),TEAL);
-            plat_text(8,43,"I'll study the shelter receipts.",INK);
+            plat_text(8,43,skill==100?"Work skill complete.":
+                skill%20<10?"Next raise: 2 practices.":"Next raise: 1 practice.",INK);
             plat_text(8,57,"Work skill",TEAL); number(80,57,skill,INK);
             plat_text(101,57,">",INK); number(115,57,next_skill,INK);
             plat_text(8,70,"Usual wage",TEAL); number(80,70,8+skill/20,INK);
@@ -739,10 +767,7 @@ static void draw_home_day(void)
                 care?"I'll bring two bowls to the sofa.":
                 actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
         }
-        if(pantry) {
-            plat_text(8,83,"Funds",TEAL); number(44,83,game.world.home.funds,INK);
-            plat_text(124,83,"Food",TEAL); number(160,83,game.world.home.food,INK);
-        }
+        if(pantry) draw_home_resources(&game.world.home,83);
         for(unsigned i=0;i<(home_scene.section?2u:HOOF_HOME_CHOICES);i++) {
             int y=(home_scene.section?99:83)+(int)i*13;
             if(home_scene.choice==i) plat_rect(5,y-2,230,13,MINT);
@@ -755,28 +780,14 @@ static void draw_home_day(void)
     } else {
         int care=home_scene.result==HOOF_HOME_SCENE_CARE;
         int work=home_scene.result==HOOF_HOME_SCENE_WORK_PRACTICE;
-        for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
-            const HoofHomeMember *m=&game.world.home.members[i];
-            int y=31+(int)i*39;
-            plat_image(9,y,&bodies[i*16u],1,0,0);
-            plat_text(45,y,residents[i],TEAL);
-            plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":home_actions[m->action],INK);
-            plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
-            plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
-            plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
-        }
+        draw_home_members(&game.world.home,home_scene.result);
         if(work) {
-            unsigned skill=game.world.home.members[actor()].wage_skill;
-            plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
-            plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
-            plat_text(8,121,"Fee 6",INK);
-            plat_text(51,121,"Funds",INK); number(89,121,game.world.home.funds,INK);
-            plat_text(166,121,"Food",INK); number(197,121,game.world.home.food,INK);
+            draw_home_work_gain(&game.world.home);
+            draw_home_resources(&game.world.home,121);
             plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
                 "Practice earns no wages today.",TEAL);
         } else if(home_scene.result==HOOF_HOME_SCENE_SHOP) {
-            plat_text(8,108,"Funds",TEAL); number(44,108,game.world.home.funds,INK);
-            plat_text(124,108,"Food",TEAL); number(160,108,game.world.home.food,INK);
+            draw_home_resources(&game.world.home,108);
             plat_text(8,121,"Bought 2 food for 12 funds.",INK);
             plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
                 "Funds include today's real wages.",TEAL);

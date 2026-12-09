@@ -243,6 +243,131 @@ TEST(creator_polish_section_tip_names_mapped_buttons_at_both_sizes)
     review_set_resolution(240, 160);
 }
 
+/* The route to the tools/finish menu must survive idle tips and localization.
+ * Check the controls the scene actually draws,
+ * then use those controls without changing or committing the draft. */
+static void review_check_editor_actions(int w, int h)
+{
+    static const int pads[] = { PAD_DC, PAD_GBA, PAD_PS1 };
+    DoomoResident before;
+    UiPromptStats prompts;
+    int p, language, tip;
+    review_set_resolution(w, h);
+    doomo_init();
+    test_reset();
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
+    review_open(-1);
+    before = cr.draft;
+    for (p = 0; p < (int)DOOMO_COUNTOF(pads); ++p)
+        for (language = LANG_EN; language <= LANG_ES; ++language) {
+            input_set_pad(pads[p]);
+            doomo_town.opt[OPT_LANGUAGE] = (uint8_t)language;
+            doomo_town.opt[OPT_FONT_STYLE] = language == LANG_ES ? 1 : 0;
+            for (tip = 0; tip < 4; ++tip) {
+                cr.t = (uint32_t)(tip * 120);
+                ui_prompt_stats(NULL, 1);
+                review_frames(1, 0);
+                ui_prompt_stats(&prompts, 0);
+                CHECK(prompts.bars > 0);
+                CHECK_EQ(prompts.too_wide, 0);
+                CHECK_EQ(prompts.wrong_pad, 0);
+                CHECK_MSG(strstr(prompts.last, STR_ICON_A) != NULL,
+                          "primary action missing at tip %d: %s", tip, prompts.last);
+                CHECK_MSG(strstr(prompts.last, lang_tr("Menu")) != NULL,
+                          "menu route missing at tip %d: %s", tip, prompts.last);
+                CHECK(strstr(prompts.last, btn_name(BTN_START)) != NULL);
+                if (pads[p] == PAD_GBA && language == LANG_ES && (tip == 0 || tip == 3)) {
+                    char path[256];
+                    doomo_snprintf(path, sizeof(path), "%s/creator-es-bold-%d-%dx%d.png", test_tmp_dir, tip, w, h);
+                    CHECK(nat_png_write(path, nat_fb, w, h, 2));
+                }
+                review_press(BTN_START);
+                CHECK_EQ(cr.phase, CRP_MENU);
+                review_press(BTN_B);
+                CHECK_EQ(cr.phase, CRP_MAIN);
+                CHECK(memcmp(&before, &cr.draft, sizeof(before)) == 0);
+                CHECK_EQ(town_count(-1), 0);
+            }
+        }
+}
+
+TEST(creator_polish_primary_actions_stay_visible_during_idle_tips)
+{
+    review_check_editor_actions(240, 160);
+    if (!test_failed_now()) review_check_editor_actions(320, 240);
+    input_set_pad(-1);
+    doomo_town.opt[OPT_LANGUAGE] = LANG_EN;
+    doomo_town.opt[OPT_FONT_STYLE] = 0;
+    review_set_resolution(240, 160);
+}
+
+TEST(creator_polish_scrolling_help_reaches_the_complete_ending)
+{
+    const char *help, *shown;
+    char text[48];
+    int f, ending_seen = 0;
+    review_set_resolution(240, 160);
+    doomo_init();
+    test_reset();
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
+    review_open(-1);
+    review_press(BTN_DOWN);
+    help = cr_row_help(cr_cur_row());
+    CHECK(strstr(help, "keep it") != NULL);
+    CHECK(ui_text_width(help) > crl.lw - 14);
+    for (f = 0; f < 350; ++f) {
+        cr.t = (uint32_t)f;
+        shown = cr_marquee(help, crl.lw - 14, text);
+        CHECK(ui_width_raw(shown) <= crl.lw - 14);
+        if (f == 0) CHECK(strncmp(shown, help, strlen(shown)) == 0);
+        if (strstr(shown, "keep it")) ending_seen = 1;
+    }
+    CHECK(ending_seen);
+}
+
+static void review_compare_idle_help(int w, int h)
+{
+    uint32_t hashes[350];
+    DoomoResident before;
+    int cached, f;
+    for (cached = 0; cached < 2; ++cached) {
+        review_set_resolution(w, h);
+        doomo_init();
+        test_reset();
+        cr_calm = 1;
+        nat_panel_cache = cached;
+        nat_panel_reset();
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
+        review_open(-1);
+        review_press(BTN_DOWN); /* The preset's long try/apply explanation. */
+        CHECK_EQ(cr_cur_row()->kind, RK_ACTION);
+        before = cr.draft;
+        for (f = 0; f < (int)DOOMO_COUNTOF(hashes); ++f) {
+            review_frames(1, f == 300 ? BTN_RIGHT : f == 320 ? BTN_B : 0);
+            if (!cached) hashes[f] = review_hash();
+            else CHECK_EQ_U(review_hash(), hashes[f]);
+            CHECK_EQ(cr.phase, CRP_MAIN);
+            CHECK(memcmp(&before, &cr.draft, sizeof(before)) == 0);
+            if (cached && (f == 140 || f == 280 || f == 302)) {
+                char path[256];
+                doomo_snprintf(path, sizeof(path), "%s/creator-help-%d-%dx%d.png", test_tmp_dir, f, w, h);
+                CHECK(nat_png_write(path, nat_fb, w, h, 2));
+            }
+        }
+        CHECK_EQ(nat_panel_stats.rule, 0);
+        if (cached) CHECK(nat_panel_stats.kept > 0);
+    }
+}
+
+TEST(creator_polish_idle_help_and_browse_match_full_redraw)
+{
+    review_compare_idle_help(240, 160);
+    if (!test_failed_now()) review_compare_idle_help(320, 240);
+    cr_calm = 0;
+    nat_panel_cache = 0;
+    review_set_resolution(240, 160);
+}
+
 static void review_compare_panels(int w, int h)
 {
     uint32_t hashes[100];
