@@ -1,0 +1,11 @@
+# Resave cold live RAM after the paid workday; no duplicated wage or lesson.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=10 actor=1 flags=ff
+wait 80
+press B
+shot home-work-wage-restored-needs
+press B
+press START
+expect-log Hoof: state gen=11 actor=1 flags=ff

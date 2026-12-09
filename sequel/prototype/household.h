@@ -31,9 +31,12 @@ int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
  * SHOP reserves only the capable active adult, costs 12 opening funds and
  * supplies two food before other members follow their normal needs. It
  * rejects a pantry above 97, never truncates a purchase or also pays wages
- * to its shopper. All plans use existing fields without a wire change. */
+ * to its shopper. WORK_PRACTICE spends six opening funds and reserves the
+ * employed active adult's study activity. It raises their existing job
+ * proficiency by up to ten, bounded at 100; it pays no wage that day.
+ * All plans use existing fields without a wire change. */
 enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE, HOOF_HOME_PLAN_SHOP,
-       HOOF_HOME_PLANS };
+       HOOF_HOME_PLAN_WORK_PRACTICE, HOOF_HOME_PLANS };
 int hoof_home_day_plan(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project, unsigned plan);
 /* Explicit transfer from shared household materials to institutional stock. */
 int hoof_home_supply(HoofHome *h, HoofCampaign *c, uint32_t event, unsigned amount, int authorized);

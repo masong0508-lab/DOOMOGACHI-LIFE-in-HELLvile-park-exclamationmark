@@ -1,0 +1,20 @@
+# The following real routine pays trained Jules ten and Riley nine.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=9 actor=1 flags=ff
+press A
+press DOWN
+shot home-work-routine-plan
+hold A 12
+wait 1
+expect-log Hoof: home day plan=routine
+shot home-work-wages
+hold A 12
+wait 1
+wait 80
+press B
+shot home-work-wage-needs
+press B
+press START
+expect-log Hoof: state gen=10 actor=1 flags=ff

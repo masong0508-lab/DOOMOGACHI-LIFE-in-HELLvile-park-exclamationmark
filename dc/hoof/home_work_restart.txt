@@ -1,0 +1,15 @@
+# Cold boot must retain wage skill and study history without another fee.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=8 actor=1 flags=ff
+press A
+press LEFT
+shot home-work-restored-plan
+press B
+wait 80
+press B
+shot home-work-restored-needs
+press B
+press START
+expect-log Hoof: state gen=9 actor=1 flags=ff

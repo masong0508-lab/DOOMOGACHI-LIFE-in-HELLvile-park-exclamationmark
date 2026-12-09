@@ -402,15 +402,20 @@ int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,
     }
     have = vmu_free_blocks(v);
     if (have >= blocks) {
-        /* atomic: new copy, read back, then the old one goes and the new
-         * one takes its name (two directory writes) */
-        if ((r = vmu_write_file(v, io, tmp, file, blocks, ts)) != VMU_OK) return r;
-        t = vmu_find(v, tmp);
+        /* With no previous save there is nothing to swap: publish its final
+         * name after the data and FAT commit, then verify every block. A
+         * pulled card exposes the same complete file that load() already
+         * accepts under a lone temporary name. Existing saves still use a
+         * temporary copy until read-back succeeds. */
+        const char *next = old < 0 ? name : tmp;
+        if ((r = vmu_write_file(v, io, next, file, blocks, ts)) != VMU_OK) return r;
+        t = vmu_find(v, next);
         if ((r = verify(v, io, t, file, blocks, check)) != VMU_OK) {
             vmu_delete(v, io, t);
             return r;
         }
-        if (old >= 0 && (r = vmu_delete(v, io, old)) != VMU_OK) return r;
+        if (old < 0) return VMU_OK;
+        if ((r = vmu_delete(v, io, old)) != VMU_OK) return r;
         return vmu_rename(v, io, t, name);
     }
     if (old >= 0 && have + vmu_file_blocks(v, old) >= blocks) {

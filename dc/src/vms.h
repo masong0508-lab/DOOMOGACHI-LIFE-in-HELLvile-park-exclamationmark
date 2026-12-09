@@ -28,6 +28,10 @@
  * was cut short. Only when the card is too full for two copies is the old
  * file replaced in place (deleted, then written), and then a pull loses
  * the save; vmu_replace() says so in its result (VMU_REPLACED_IN_PLACE).
+ * A first save has no old copy to protect: it is published directly under
+ * its final name after data and FAT commit, then fully read back and
+ * compared. This avoids a redundant rename without skipping verification;
+ * failed verification removes the new file when the card remains available.
  */
 #ifndef DC_VMS_H
 #define DC_VMS_H

@@ -14,7 +14,8 @@ import zlib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, check_home_cancel, check_home_supper,
-                             check_home_routine, check_home_care, check_home_shop, require)
+                             check_home_routine, check_home_care, check_home_shop, check_home_work,
+                             check_work_routine, check_work_negative_controls, require)
 
 HOME_FIXTURE_SHA256 = "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21"
 
@@ -23,7 +24,7 @@ def setup_pad(config):
     profile = config / "Play Data Files/inputprofiles/default.xml"
     profile.parent.mkdir(parents=True)
     root = ET.Element("Config")
-    for button, key in {"cross": 90, "circle": 88, "r1": 69,
+    for button, key in {"cross": 90, "circle": 88, "l1": 81, "r1": 69,
                         "dpad_right": 0x01000014, "dpad_left": 0x01000012,
                         "dpad_up": 0x01000013, "dpad_down": 0x01000015, "start": 0x01000004}.items():
         for name, value in {"bindingtype": 1, "bindingtarget1.keyType": 0,
@@ -46,11 +47,11 @@ def run_disc(emulator, iso, out, env, again, *, tag=None, exercise=None, save=Tr
             subprocess.run(["xdotool", "windowfocus", "--sync", window], check=True)
 
             def key(name, duration=0.4):
-                subprocess.run(["xdotool", "keydown", name], check=True)
+                subprocess.run(["xdotool", "keydown", "--delay", "0", *name.split()], check=True)
                 try:
                     time.sleep(duration)
                 finally:
-                    subprocess.run(["xdotool", "keyup", name], check=True)
+                    subprocess.run(["xdotool", "keyup", "--delay", "0", *name.split()], check=True)
                 time.sleep(0.7)
 
             def screenshot(stage):
@@ -361,6 +362,111 @@ def home_days(emulator, iso, out, base_env):
     print("PS2 Home Together: cancellation, held supper, menu routine, R1, recovery, shopping and cold-boot persistence passed")
 
 
+def home_work(emulator, iso, out, base_env):
+    """A documented day-zero card branch, driven only through DualShock input."""
+    folder = out / "home-work"
+    folder.mkdir()
+    config = folder / "config"
+    setup_pad(config)
+    env = dict(base_env, XDG_CONFIG_HOME=str(config))
+    card = config / "Play Data Files/vfs/mc0/HOOF"
+    card.mkdir(parents=True)
+    fixture = home_fixture()
+    (card / "FIELDA").write_bytes(fixture)
+
+    def boot(name, exercise):
+        before = card_images(card)
+        run_disc(emulator, iso, folder, env, True, tag=name, exercise=exercise)
+        after = card_images(card)
+        checkpoint = folder / name
+        checkpoint.mkdir()
+        for bank, wire in after.items():
+            (checkpoint / bank).write_bytes(wire)
+        return one_save(before, after)
+
+    def cancel(key, shot):
+        key("q")                           # Mapped DualShock L1 selects Jules.
+        key("z", 1.2)
+        key("Left Right z", 1.2)           # A page/confirm chord must not commit.
+        shot("chord")
+        key("x")
+        key("z")
+        key("Left")
+        key("Up")
+        shot("tomorrow")
+        key("z", 1.2)
+
+    cancelled = boot("cancel", cancel)
+    check_home_cancel(fixture, cancelled)
+
+    def practice(key, shot):
+        key("z", 1.2)
+        key("Left", 1.2)
+        shot("plan")
+        key("Right")
+        shot("home-plans")
+        key("Left")
+        key("z", 1.2)
+        shot("result")
+        key("z", 1.2)
+        key("x")
+        shot("needs")
+        key("x")
+
+    practiced = boot("practice", practice)
+    practice_state = check_home_work(cancelled, practiced)
+    before_reading = card_images(card)
+
+    def restored_practice(key, shot):
+        key("z", 1.2)
+        key("Left")
+        shot("plan")
+        key("x")
+        key("x")
+        shot("needs")
+        key("x")
+        require(card_images(card) == before_reading, "reading restored practice auto-wrote the card")
+
+    restored = boot("practice-restart", restored_practice)
+    require(restored[12:432] == practiced[12:432] and restored[436:508] == practiced[436:508],
+            "cold-boot live save lost practiced skill, needs or credits, or charged again")
+
+    def wages(key, shot):
+        key("z")
+        key("Down")
+        shot("plan")
+        key("z", 1.2)
+        shot("result")
+        key("z", 1.2)
+        key("x")
+        shot("needs")
+        key("x")
+
+    paid = boot("wages", wages)
+    paid_state = check_work_routine(restored, paid)
+    before_paid_reading = card_images(card)
+
+    def restored_wages(key, shot):
+        key("x")
+        shot("needs")
+        key("x")
+        require(card_images(card) == before_paid_reading, "reading later wages auto-wrote the card")
+
+    final = boot("wages-restart", restored_wages)
+    require(final[12:432] == paid[12:432] and final[436:508] == paid[436:508],
+            "cold-boot live save changed the actual paid workday")
+    negatives = check_work_negative_controls(cancelled, practiced, paid)
+    for phase in ("practice", "wages"):
+        require(field_sample(folder / f"{phase}-needs.png") == field_sample(folder / f"{phase}-restart-needs.png"),
+                "displayed workday needs changed after cold boot")
+    (folder / "summary.json").write_text(json.dumps({
+        "source_file": "ps2/tests/fixtures/hoof_home_plans.hfs", "source_payload_sha256": HOME_FIXTURE_SHA256,
+        "cancelled": home_snapshot(cancelled), "practiced": practice_state, "restored": home_snapshot(restored),
+        "paid": paid_state, "paid_restored": home_snapshot(final), "negative_controls": negatives,
+        "processes": 5}, indent=2) + "\n")
+    print("PS2 Home Work: cancellation, practice, trained wages and cold live saves passed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("play", type=Path)
@@ -385,6 +491,7 @@ def main():
     print(f"PS2 disc entered the field, earned its kit, walked to {first[:2]}, saved and restored")
     original_banks = card_images(card)
     home_days(args.play.resolve(), args.iso.resolve(), out, env)
+    home_work(args.play.resolve(), args.iso.resolve(), out, env)
     require(card_images(card) == original_banks, "home-day checks changed the fresh-game test card")
 
 

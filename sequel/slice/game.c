@@ -630,46 +630,73 @@ static void draw_home_day(void)
     static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
         "Spent time together","Went to work","Did research","Needs food","A quiet day"};
     static const char *const pantry_choices[]={"Buy 2 food (12 funds)","Maybe tomorrow"};
+    static const char *const work_choices[]={"Practice work (6 funds)","Maybe tomorrow"};
+    static const char *const titles[]={"HOME TOGETHER","HOME PANTRY","HOME WORK"};
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
-    plat_text(8,8,home_scene.pantry?"HOME PANTRY":"HOME TOGETHER",PAPER);
-    if(home_scene.open) plat_text(100,8,home_scene.pantry?"<> Plans":"<> Pantry",MINT);
+    plat_text(8,8,titles[home_scene.section],PAPER);
+    if(home_scene.open) plat_text(100,8,"<> Plans",MINT);
     plat_text(166,8,"Day",MINT); number(192,8,game.world.home.day,PAPER);
     if(home_scene.open) {
-        int pantry=home_scene.pantry,care=!pantry&&home_scene.choice==HOOF_HOME_CHOICE_CARE;
-        plat_text(8,32,"Riley",TEAL);
-        plat_text(8,43,pantry?(actor()==0?"I'll take the basket to the shop.":"Two portions should tide us over."):
-            care?"We can let the kettle simmer.":
-            actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
-        plat_text(8,57,"Jules",TEAL);
-        plat_text(8,68,pantry?(actor()==0?"I'll see what needs doing here.":"All right. My turn with the basket."):
-            care?"I'll bring two bowls to the sofa.":
-            actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
+        int pantry=home_scene.section==HOOF_HOME_PANTRY;
+        int work=home_scene.section==HOOF_HOME_WORK_PAGE;
+        int care=!home_scene.section&&home_scene.choice==HOOF_HOME_CHOICE_CARE;
+        if(work) {
+            unsigned skill=game.world.home.members[actor()].wage_skill;
+            unsigned next_skill=skill>90?100:skill+10;
+            plat_text(8,32,resident(actor()),TEAL);
+            plat_text(8,43,"I'll study the shelter receipts.",INK);
+            plat_text(8,57,"Work skill",TEAL); number(80,57,skill,INK);
+            plat_text(101,57,">",INK); number(115,57,next_skill,INK);
+            plat_text(8,70,"Usual wage",TEAL); number(80,70,8+skill/20,INK);
+            plat_text(101,70,">",INK); number(115,70,8+next_skill/20,INK);
+            plat_text(8,83,"Funds",TEAL); number(44,83,game.world.home.funds,INK);
+        } else {
+            plat_text(8,32,"Riley",TEAL);
+            plat_text(8,43,pantry?(actor()==0?"I'll take the basket to the shop.":"Two portions should tide us over."):
+                care?"We can let the kettle simmer.":
+                actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
+            plat_text(8,57,"Jules",TEAL);
+            plat_text(8,68,pantry?(actor()==0?"I'll see what needs doing here.":"All right. My turn with the basket."):
+                care?"I'll bring two bowls to the sofa.":
+                actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
+        }
         if(pantry) {
             plat_text(8,83,"Funds",TEAL); number(44,83,game.world.home.funds,INK);
             plat_text(124,83,"Food",TEAL); number(160,83,game.world.home.food,INK);
         }
-        for(unsigned i=0;i<(pantry?2u:HOOF_HOME_CHOICES);i++) {
-            int y=(pantry?99:83)+(int)i*13;
+        for(unsigned i=0;i<(home_scene.section?2u:HOOF_HOME_CHOICES);i++) {
+            int y=(home_scene.section?99:83)+(int)i*13;
             if(home_scene.choice==i) plat_rect(5,y-2,230,13,MINT);
             plat_text(8,y,home_scene.choice==i?">":" ",INK);
-            plat_text(20,y,pantry?pantry_choices[i]:choices[i],INK);
+            plat_text(20,y,work?work_choices[i]:pantry?pantry_choices[i]:choices[i],INK);
         }
-        plat_text(8,136,pantry?(home_scene.choice?"Keep today as it is.":"One day. Shopper earns no wages."):
+        plat_text(8,136,work?(home_scene.choice?"Keep today as it is.":"One day. Practice earns no wages."):
+            pantry?(home_scene.choice?"Keep today as it is.":"One day. Shopper earns no wages."):
             hints[home_scene.choice],TEAL);
     } else {
         int care=home_scene.result==HOOF_HOME_SCENE_CARE;
+        int work=home_scene.result==HOOF_HOME_SCENE_WORK_PRACTICE;
         for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
             const HoofHomeMember *m=&game.world.home.members[i];
             int y=31+(int)i*39;
             plat_image(9,y,&bodies[i*16u],1,0,0);
             plat_text(45,y,residents[i],TEAL);
-            plat_text(45,y+11,care?"Rested and ate":home_actions[m->action],INK);
+            plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":home_actions[m->action],INK);
             plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
             plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
             plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
         }
-        if(home_scene.result==HOOF_HOME_SCENE_SHOP) {
+        if(work) {
+            unsigned skill=game.world.home.members[actor()].wage_skill;
+            plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
+            plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
+            plat_text(8,121,"Fee 6",INK);
+            plat_text(51,121,"Funds",INK); number(89,121,game.world.home.funds,INK);
+            plat_text(166,121,"Food",INK); number(197,121,game.world.home.food,INK);
+            plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
+                "Practice earns no wages today.",TEAL);
+        } else if(home_scene.result==HOOF_HOME_SCENE_SHOP) {
             plat_text(8,108,"Funds",TEAL); number(44,108,game.world.home.funds,INK);
             plat_text(124,108,"Food",TEAL); number(160,108,game.world.home.food,INK);
             plat_text(8,121,"Bought 2 food for 12 funds.",INK);
@@ -850,24 +877,28 @@ void hoof_game_tick(uint32_t buttons)
         } else if(!home_scene.open) {
             if(pressed&BTN_A) page=FIELD;
         } else if(pressed&(BTN_LEFT|BTN_RIGHT)) {
-            hoof_home_scene_page(&home_scene);
+            hoof_home_scene_page(&home_scene,(pressed&BTN_LEFT)?-1:1);
         } else if(pressed&(BTN_UP|BTN_DOWN)) {
             hoof_home_scene_pick(&home_scene,(pressed&BTN_UP)?-1:1);
         } else if(pressed&BTN_A) {
             notice_ticks=0; /* A saved plan does not save the new household day. */
             int result=hoof_home_scene_commit(&home_scene,&game);
             if(result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE||
-               result==HOOF_HOME_SCENE_CARE||result==HOOF_HOME_SCENE_SHOP) {
+               result==HOOF_HOME_SCENE_CARE||result==HOOF_HOME_SCENE_SHOP||result==HOOF_HOME_SCENE_WORK_PRACTICE) {
                 hoof_platform_logf("Hoof: home day plan=%s day=%u food=%u serial=%u kitchen=%u",
                     result==HOOF_HOME_SCENE_SUPPER?"supper":result==HOOF_HOME_SCENE_CARE?"care":
-                    result==HOOF_HOME_SCENE_SHOP?"shop":"routine",
+                    result==HOOF_HOME_SCENE_SHOP?"shop":result==HOOF_HOME_SCENE_WORK_PRACTICE?"practice":"routine",
                     game.world.home.day,
                     (unsigned)game.world.home.food,game.world.campaign.serial,
                     (unsigned)hoof_slice_kitchen_return(&game));
                 log_state();
             } else {
                 page=FIELD;
-                if(result==HOOF_HOME_SCENE_NEEDS) tell(home_scene.pantry?
+                if(result==HOOF_HOME_SCENE_NEEDS) tell(home_scene.section==HOOF_HOME_WORK_PAGE?
+                    (game.world.home.funds<6?"Need 6 funds before practice.":
+                     game.world.home.members[actor()].wage_skill==100?"Work skill is already at its limit.":
+                     "Practice needs food, rest and care."):
+                    home_scene.section==HOOF_HOME_PANTRY?
                     (game.world.home.funds<12?"Need 12 funds before the workday.":
                      game.world.home.food>97?"Pantry needs room for two portions.":
                      "Shopper needs more rest or care."):

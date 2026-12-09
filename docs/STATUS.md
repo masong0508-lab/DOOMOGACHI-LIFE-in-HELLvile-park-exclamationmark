@@ -1,5 +1,34 @@
 # Status: playable builds and remaining work
 
+## December 9, 2026: work practice and first-save overhead
+
+Hoof's new Home Work page lets the employed active adult study the shelter
+receipts for six opening funds and one real day. It raises their existing
+work skill by up to ten without paying them a wage that day. The preview
+shows the actual wage: Riley's initial 20-to-30 skill change keeps a wage
+of nine, while Jules's 30-to-40 change raises it to ten. Other household
+members still follow their needs and routine. The earned controller route
+checks the later paid workday, manual saving, cold boots and the previous
+cartridge's ability to preserve and use the trained skill in the unchanged
+512-byte checkpoint.
+
+Dreamcast first saves remove one redundant directory-block write while
+retaining complete read-back verification. Existing-save replacement keeps
+its temporary-copy transaction. New write-cut, corrupted-readback and
+card-pull cases check that a first save is absent or complete and that
+unrelated files remain intact. The existing allocation-table orphan case
+and long save stalls remain tracked.
+
+The GBA upscale regression now exercises additional uniform-word colors
+and mixed boundaries. Its proposed fast path was rejected after ordinary
+scene work stayed effectively flat and a peak frame worsened. A PS1 fog
+shortcut likewise showed no useful full-scene gain and was left out.
+[Measurements and validation scope](benchmarks/boregotchi-hoof-work-save-2026-12-09.md)
+separate component evidence from the final combined four-port CI gate.
+The [objective ledger](PORT_OBJECTIVES.md) retains steady 30 drawn FPS,
+complete campaigns, hardware, loading/storage, household depth, music and
+translation as active work.
+
 ## December 8, 2026: pantry choices and PS1 viewport-edge visibility
 
 After the relief receipt, Hoof's Home Together has a separate Pantry page:

@@ -105,8 +105,9 @@ the plan refuses without changing the day when they are missing.
 
 ### Plan the next provisions trip
 
-From Home Together, press **Left or Right** to open **Home Pantry**. The
-original four home choices stay on their own page; Left/Right returns there.
+From Home Together, press **Right** to open **Home Pantry**. Left and Right
+cycle through Together, Pantry and Work; Left from Pantry returns to Together.
+The original four home choices stay on their own page.
 The pantry shows the household's current funds and food. **Buy 2 food
 (12 funds)** takes one actual day and reserves the active resident's shopping
 activity. **Maybe tomorrow** or B/Circle cancels without changing the day.
@@ -130,6 +131,38 @@ cancelling the menu cannot use those later rewards. START saves the result.
 
 [Pantry and purchase screenshots](../../docs/media/hoof-pantry/README.md)
 
+### Practice for a later workday
+
+From Home Together, press **Left** to open **Home Work** (or Right twice).
+The active resident offers to study the completed shelter receipts.
+**Practice work (6 funds)** spends one actual day and six funds already held
+when the day starts. It raises that resident's existing work skill by ten,
+up to 100. Practice takes their featured activity and earns no wages;
+the other resident follows the same needs-first routine as usual.
+
+The learner must be a present, employed adult with skill below 100. After
+normal daily needs, they need at least 45 fullness, 45 energy and 35 health.
+Practice spends another 12 energy. Insufficient funds, a full skill meter,
+or unmet needs leave the entire day unchanged. The other resident's later
+wages cannot pay the opening fee. Choose Maybe tomorrow or B/Circle to leave
+without committing; holding a button cannot repeat the lesson.
+
+The page shows current and next skill and **the actual usual wage**. Paid
+work earns `8 + floor(skill / 20)` funds, so Riley's 20→30 practice leaves the
+usual wage at nine. Jules's 30→40 practice changes it from nine to ten.
+Practice never guarantees that the following day will be a workday: food,
+rest and social priorities still determine both residents' activities.
+
+The controller journey branches from the already earned day-zero relief
+checkpoint with both founders' needs at 85, 80 funds and six food. Jules
+practices while Riley works, leaving 83 funds and eight food after the
+existing day-one kitchen return. On the following actual routine, both work
+and the balance becomes 102. The result shows the learned skill, next wage,
+six-fund fee and actual food/funds; START saves it manually.
+
+[Work practice screenshots and verification](../../docs/media/hoof-home-work/README.md)
+
+
 On some completed home days, the shelter kitchen sends back two portions.
 This encounter is determined by the founders' seeds and the saved day; a
 reload or repeated confirmation cannot award it again. The result screen
@@ -137,9 +170,11 @@ shows each resident's actual activity and needs. Save with START as usual.
 The footer confirms a successful save or explains a failed attempt. Choosing
 a new day clears the previous save confirmation; save again to keep that day.
 All progress uses the existing household fields, including the established
-Rest activity for a care day and Shop activity for provisions: the checkpoint
-remains 512 bytes and the HFX1–HFX5 layouts are unchanged. Home Together's earlier three-choice builds
-can load the new day's food, needs and rest history.
+Rest activity for a care day, Shop for provisions, and the existing study
+activity plus work-skill byte for practice: the checkpoint remains 512 bytes and the HFX1–HFX5 layouts are unchanged. Home Together's earlier three-choice builds
+can load the new day's food, needs and activity history. A prior pantry cartridge
+was also cold-booted on a trained checkpoint, resaved it, and paid the trained
+wage on a later ordinary workday; the current cartridge read that resave.
 
 [Household controls, exact effects and persistence](../../docs/HOUSEHOLD_PLAY.md)
 · [Rest and eat screenshots and validation](../../docs/media/hoof-home-care/README.md)
@@ -155,5 +190,6 @@ On startup the game chooses the newest valid generation. If the newest write is 
 The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations and a community bandstand. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
 
 The current Hoof prototype has English-only authored text. The full M1 shop,
-pet and interior systems, the longer terrestrial campaign, neighboring
+pet and interior systems, broader careers and schooling, the longer terrestrial
+campaign, neighboring
 regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

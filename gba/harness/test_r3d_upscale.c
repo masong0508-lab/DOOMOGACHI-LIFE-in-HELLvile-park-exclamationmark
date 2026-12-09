@@ -3,7 +3,8 @@
  * scalar nearest-neighbour rule. Check all 96 KiB of VRAM so writes outside
  * either viewport, including page gaps and OBJ memory, fail the test.
  * Widths 0..60 halfwords, empty/partial/full heights, both pages, split
- * samples and uniform/textured transitions also exercise stack/callee ABI.
+ * samples, independently coloured solid words and uniform/textured
+ * transitions also exercise stack/callee ABI.
  *
  * test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm
  * A same-ROM invocation is the normal correctness gate. Optional separate
@@ -142,15 +143,16 @@ static uint8_t before[VRAM_BYTES], want[VRAM_BYTES];
 static uint64_t fixture(Game *g, uint32_t fn, unsigned t)
 {
     struct mCore *c = g->core;
-    unsigned page = (t & 1) ? 0xa000 : 0;
-    unsigned pattern = (t / 2) % 5;
-    unsigned hw = t < 610 ? (t / 10) % 61 : 60;
-    unsigned h = t < 610 ? (t * 13u) % 81u : 80;
+    unsigned shape = t % 710;
+    unsigned page = (shape & 1) ? 0xa000 : 0;
+    unsigned pattern = (shape / 2) % 5 + (t / 710) * 5;
+    unsigned hw = shape < 610 ? (shape / 10) % 61 : 60;
+    unsigned h = shape < 610 ? (shape * 13u) % 81u : 80;
     unsigned sx = hw < 60 ? ((60 - hw) / 2) * 4 : 0;
     unsigned sy = h < 80 ? (80 - h) / 2 : 0;
     unsigned origin = page + sy * W + sx;
     /* Pair 610/611 explicitly contrasts a full viewport with empty height. */
-    if (t == 611) h = 0;
+    if (shape == 611) h = 0;
     for (unsigned i = 0; i < VRAM_BYTES; ++i) before[i] = (uint8_t)(i * 19u + (i >> 9) * 7u);
     for (unsigned y = 0; y < h; ++y)
         for (unsigned x = 0; x < hw; ++x) {
@@ -160,6 +162,15 @@ static uint64_t fixture(Game *g, uint32_t fn, unsigned t)
             else if (pattern == 1) a = b = y * 71u & 255;
             else if (pattern == 2) b = a;
             else if (pattern == 4 && ((x / 8 + y) & 1)) a = b = y * 11u & 255;
+            else if (pattern >= 5) {
+                /* Each four-pixel word has its own colour. Patterns 6..9
+                 * break one byte in each possible word slot, with solid
+                 * groups on both sides to exercise the prefix boundary. */
+                a = b = ((x / 2) * 37u + y * 17u + t) & 255;
+                if (pattern >= 6 && (x / 8 + y) % 3 == 1 &&
+                    (x / 2) % 4 == pattern - 6 && (x & 1) == (y & 1))
+                    b ^= 0x55;
+            }
             before[origin + y * W + x * 2] = a;
             before[origin + y * W + x * 2 + 1] = b;
         }
@@ -189,7 +200,8 @@ static uint64_t fixture(Game *g, uint32_t fn, unsigned t)
 int main(int argc, char **argv)
 {
     static const char *const patterns[] = {
-        "uniform", "row colour", "equal lanes", "split lanes", "mixed groups"
+        "uniform", "row colour", "equal lanes", "split lanes", "mixed groups",
+        "solid words", "broken word 0", "broken word 1", "broken word 2", "broken word 3"
     };
     if (argc != 5) {
         fprintf(stderr, "usage: test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm\n");
@@ -202,16 +214,16 @@ int main(int argc, char **argv)
     if (!af || !bf) { fprintf(stderr, "missing upscale symbols\n"); return 2; }
     if (!call(&a, a.overlay, 1, 1, 0, 0, 0) ||
         !call(&b, b.overlay, 1, 1, 0, 0, 0)) return 2;
-    uint64_t ca[5] = {0}, cb[5] = {0};
-    unsigned n[5] = {0}, t;
-    for (t = 0; t < 710 && !failures; ++t) {
+    uint64_t ca[10] = {0}, cb[10] = {0};
+    unsigned n[10] = {0}, t;
+    for (t = 0; t < 1420 && !failures; ++t) {
         uint64_t ac = fixture(&a, af, t), bc = fixture(&b, bf, t);
-        if (t >= 612) {
-            unsigned p = (t / 2) % 5;
+        if (t % 710 >= 612) {
+            unsigned p = ((t % 710) / 2) % 5 + (t / 710) * 5;
             ca[p] += ac; cb[p] += bc; ++n[p];
         }
     }
-    for (unsigned p = 0; p < 5; ++p)
+    for (unsigned p = 0; p < 10; ++p)
         printf("up2 full-size %s: %u cases %llu -> %llu cycles\n", patterns[p], n[p],
                (unsigned long long)ca[p], (unsigned long long)cb[p]);
     printf("up2: %u independent full-VRAM and ABI cases; %u failures\n", t, failures);

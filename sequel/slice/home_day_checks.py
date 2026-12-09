@@ -33,7 +33,7 @@ def home_snapshot(wire):
 
 def home_events(log):
     return [(plan, *map(int, values)) for plan, *values in re.findall(
-        r"Hoof: home day plan=(supper|routine|care|shop) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+        r"Hoof: home day plan=(supper|routine|care|shop|practice) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
 
 
 def check_home_cancel(before, after):
@@ -207,3 +207,92 @@ def check_shop_negative_controls(before, after):
             continue
         raise AssertionError(f"shopping wire checker accepted {label}")
     return len(cases)
+
+
+def check_work_history(before, after):
+    """Practice reuses employment skill and RESEARCH; every other history stays."""
+    require(after[436:508] == before[436:508] and after[492:508] == bytes(16),
+            "work practice changed position, story/score/witness/relief credits or reserved bytes")
+    require(after[32:88] == before[32:88],
+            "work practice changed the life ledger, institutional research or learned skills")
+    for pos in (272, 352):
+        require(after[pos:pos + 64] == before[pos:pos + 64] and
+                after[pos + 68:pos + 76] == before[pos + 68:pos + 76],
+                "work practice changed resident identity, ancestry, lifespan or vice history")
+    for start, stop in ((24, 88), (20, 268), (4, 432), (0, 508)):
+        require(zlib.crc32(after[start:stop]) == struct.unpack_from("<I", after, stop)[0],
+                "work checkpoint has an invalid embedded CRC")
+
+
+def check_home_work(before, after, kitchen=None):
+    """Check the earned day-zero branch using hand-derived founder outcomes.
+
+    Jules studies; Riley works. This uses the actual completed-relief save,
+    not a generated needs fixture. Day one returns the established two
+    kitchen portions. Institutional research and the musical score stay put.
+    """
+    old, new = home_snapshot(before), home_snapshot(after)
+    require(struct.unpack_from("<I", before, 40)[0] == 1 and before[489:492] == bytes((4, 2, 1)),
+            "practice route must select Jules after the filed relief order")
+    require((old["day"], old["funds"], old["food"], old["materials"]) == (0, 80, 6, 6),
+            "practice branch must retain the earned day-zero resources")
+    require(new["day"] == 1 and new["serial"] == old["serial"] + 1,
+            "practice must spend one actual day and one event")
+    require((new["funds"], new["food"], new["materials"]) == (83, 8, 6) and kitchen in (None, 1),
+            "practice costs six opening funds, pays only Riley's nine and receives the day-one kitchen return")
+    for i, (a, b) in enumerate(zip(old["people"], new["people"])):
+        require((a["id"], a["flags"], a["hunger"], a["energy"], a["social"], a["health"], a["wage_skill"]) ==
+                (i, 7, 85, 85, 85, 85, 20 + 10*i),
+                "practice requires the unchanged, rested founders earned by the field journey")
+        require(b == dict(a, peer=0xFFFFFFFF, hunger=73, energy=(57, 63)[i], social=77,
+                          action=(6, 7)[i], wage_skill=(20, 40)[i]),
+                "practice needs, reserved study activity or skill gain differs from the actual workday")
+    check_work_history(before, after)
+    return new
+
+
+def check_work_routine(before, after):
+    """The following real workday pays Riley nine and trained Jules ten."""
+    old, new = home_snapshot(before), home_snapshot(after)
+    require((old["day"], old["funds"], old["food"], old["materials"]) == (1, 83, 8, 6),
+            "later wages must start from the trained checkpoint")
+    require(new["day"] == 2 and new["serial"] == old["serial"] + 1 and
+            (new["funds"], new["food"], new["materials"]) == (102, 8, 6),
+            "the following routine must pay exactly 9+10, without a repeat fee, lesson or kitchen return")
+    for i, (a, b) in enumerate(zip(old["people"], new["people"])):
+        require((a["id"], a["wage_skill"], a["energy"], a["hunger"], a["social"], a["health"]) ==
+                (i, (20, 40)[i], (57, 63)[i], 73, 77, 85),
+                "the later wage route must start with the actual practiced needs and proficiency")
+        require(b == dict(a, peer=0xFFFFFFFF, hunger=61, energy=(29, 35)[i], social=69, action=6),
+                "the later routine must record both real WORK activities and their normal energy costs")
+    check_work_history(before, after)
+    return new
+
+
+def check_work_negative_controls(before, after, routine=None):
+    """Reject plausible training/payment mistakes even when all CRCs are valid."""
+    cases = [(96, "<I", 6, "free lesson"), (96, "<I", -6, "double fee"),
+             (96, "<I", 9, "student also paid"), (138, "B", -10, "missing skill gain"),
+             (138, "B", 10, "duplicate skill gain"), (134, "B", 12, "missing study energy"),
+             (137, "B", -1, "student also worked"), (92, "<I", 1, "duplicate day"),
+             (28, "<I", 1, "duplicate event"), (100, "<H", -2, "missing kitchen return"),
+             (489, "B", -1, "lost relief credit"), (492, "B", 1, "new reserved save state")]
+    checks = [(before, after, check_home_work, cases)]
+    if routine is not None:
+        checks.append((after, routine, check_work_routine,
+                       [(96, "<I", -1, "old untrained wage"), (96, "<I", -6, "repeated lesson fee"),
+                        (138, "B", 10, "repeated skill gain"), (137, "B", 1, "study instead of work")]))
+    count = 0
+    for prior, good, check, mutations in checks:
+        for at, fmt, delta, label in mutations:
+            bad = bytearray(good)
+            struct.pack_into(fmt, bad, at, struct.unpack_from(fmt, bad, at)[0] + delta)
+            for start, stop in ((24, 88), (20, 268), (4, 432), (0, 508)):
+                struct.pack_into("<I", bad, stop, zlib.crc32(bad[start:stop]))
+            try:
+                check(prior, bytes(bad))
+            except AssertionError:
+                count += 1
+                continue
+            raise AssertionError(f"work wire checker accepted {label}")
+    return count

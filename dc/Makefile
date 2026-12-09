@@ -322,6 +322,30 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_shop_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-shop-restart.log 2>&1
 	cat $(BUILD)/home-day-shop-restart.log
+	# Keep the complete care/pantry run; branch only the already earned relief VMU.
+	mkdir -p $(BUILD)/work-run/system/dc
+	cp $(BUILD)/relief-saved-vmu.bin $(BUILD)/work-run/system/dc/vmu_save_A1.bin
+	cp $(BUILD)/relief-saved-vmu.bin $(BUILD)/home-day-work-source-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	    --script $(DC)/hoof/home_work_cancel.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-cancel.log 2>&1
+	cat $(BUILD)/home-day-work-cancel.log
+	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-cancel-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	    --script $(DC)/hoof/home_work_day.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-day.log 2>&1
+	cat $(BUILD)/home-day-work-day.log
+	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-day-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	    --script $(DC)/hoof/home_work_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-restart.log 2>&1
+	cat $(BUILD)/home-day-work-restart.log
+	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-restart-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	    --script $(DC)/hoof/home_work_wages.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-wages.log 2>&1
+	cat $(BUILD)/home-day-work-wages.log
+	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-wages-vmu.bin
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	    --script $(DC)/hoof/home_work_wages_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-wages-restart.log 2>&1
+	cat $(BUILD)/home-day-work-wages-restart.log
+	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-wages-restart-vmu.bin
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300

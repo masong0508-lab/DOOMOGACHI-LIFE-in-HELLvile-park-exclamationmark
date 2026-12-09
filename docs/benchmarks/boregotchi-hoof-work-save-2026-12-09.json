@@ -1,0 +1,941 @@
+{
+  "scope": [
+    "original BOREagotchi TIME! in HELLVILE PARK",
+    "Universe's Hoof"
+  ],
+  "date": "2026-12-09",
+  "base_commit": "36b703a82063505f066f627a065c88b3083c0da2",
+  "base_tree": "c7e1980712365b3f95eefe5af66b03e47f417796",
+  "integration_gate": "All four console workflows must pass the final combined tree. Exact PR head/merge tree, jobs, artifact hashes and actual console results are recorded in the associated integration pull request.",
+  "hoof_component": {
+    "base_commit": "36b703a82063505f066f627a065c88b3083c0da2",
+    "commit": "f8f1bee911ea6d818e3c1487e581c6180259fcee",
+    "tree": "516401db0fd73e8cf8f4c9b2775d807a87a2110a",
+    "worktree_clean": true,
+    "files_sha256": {
+      "dc/Makefile": "39b1e757ae67061e0eaedaf917a91ad5bf3b247b0eec7461aa228e8622d74253",
+      "dc/hoof/check_flycast.py": "6ac8d77b5022563bbdf1e073a22d553946d5f262bdb51a7252fd3629ad91f104",
+      "dc/hoof/home_work_cancel.txt": "9dbd5a0652019afba51034e9e5e32ccdfaad3a7c7b21c4e6f6fb91f5ff64a442",
+      "dc/hoof/home_work_day.txt": "52bebba5e6f449856c476e373366a0de713f0ca8d7168237a56c34f6b92c79e2",
+      "dc/hoof/home_work_restart.txt": "4881dbe869bcc2338c0ef74781846bc0c5abc52f236a9cc502fc6f33443de061",
+      "dc/hoof/home_work_wages.txt": "45099f942dcbf693bdf98634d7b5a75b1a8f10d0f9a075eb8ecf07e0108caa2a",
+      "dc/hoof/home_work_wages_restart.txt": "ca3859ad2c8ec0afdde108e4d30f9e6f0a76283f4e9ab6f3304b20654279a929",
+      "docs/media/hoof-home-work/README.md": "c7603e773f934c999e95ffdf52f556c33e0d6968fdb543dc31192f3c62b5dcdc",
+      "docs/media/hoof-home-work/later-workday.png": "0b94238090a7f4905e81c4b3ddaeadde39cc83e44e6f1c040c7934389f8fde82",
+      "docs/media/hoof-home-work/work-plan.png": "6ac468fb05f717c3f93ae7c2a803a9c15ca2cced24ed163125b4524c5ec07777",
+      "docs/media/hoof-home-work/work-restored-plan.png": "121266951e1d0425f7fc3dff1734894f5a9b86bdb294ac818ae9388f74d84f57",
+      "docs/media/hoof-home-work/work-saved.png": "593f03a2668c03adb77082e27122e34cbb7451b18bcf7a6cf9e07fc8ff6a9022",
+      "docs/media/hoof-home-work/work-unsaved.png": "1573fbfd66be74fa43f50ae0bdcd7fdf7afa6da0691858deac4b7e015816b1e1",
+      "ps2/tests/hoof_play.py": "90fa24577831f720095e87ec0b53e556daf314aa9c9043785c665d454b616aa9",
+      "sequel/ports/ps1/test_card.py": "4cb70dedc53286b32a04cf2b98a2bb2f0e61c9dd1fd544d46d0b854fa0731255",
+      "sequel/prototype/README.md": "d8bbe689e144f8a78339e2883bf48e637ed5e68bb081a92b8ef8b1e49fb2b8a6",
+      "sequel/prototype/household.c": "7bf880aeeb907655324ef3e66d6436cf4c064b5e4d392f6af75d73610594aa11",
+      "sequel/prototype/household.h": "79a1e9617d0d8a93b6a31cd72caea2f70216663d87b22db30ffb31ddb6173585",
+      "sequel/slice/Makefile": "4ae0b1b96ce70781579b6b70332966b5b61b1bdee920b682bc4c51ae75a1265f",
+      "sequel/slice/README.md": "f8d4ce15572793dbb8465c1f448983ea662a2d6cbeb5801dddb01dd42b2f0f30",
+      "sequel/slice/game.c": "ee75d0d3db44bbf3efb899cd7c096f09040efc7f54821bc87d5e2a17d7c273a6",
+      "sequel/slice/home_day.h": "110e9ea3dd701297257624c15791480693ef1022f5b4509b274f9001fa595ac9",
+      "sequel/slice/home_day_checks.py": "0799e132de0de4cc71d7d7f1deb72e97ede8642684a03c1a8a0d7a4ee1f076fe",
+      "sequel/slice/slice.c": "549a013b7f51554c226ca3aaa5bc77b559ad55ea545100ec711e7f9e5c9acd9e",
+      "sequel/slice/slice.h": "a44f2d0382aa0fc832a5d5d235f7bee68e76da03ee0ce715e48486be32f34841",
+      "sequel/slice/test_game.c": "3454667a76c53a8245697160c39b03dc992d21f6a30010371ceec1ed3be75474",
+      "sequel/slice/test_gba.py": "85ac946484605c4eca7bc0c0c2875123d409b5d975732ab9b605427c4e065055",
+      "sequel/slice/test_home_shop.c": "851fa5b0be202003f1f92328f27d6d474e00ff3b0e6bed78c58840608b3b4946",
+      "sequel/slice/test_home_work.c": "25446703fb3cb56aa2261430088ca4f138da94a529a34f4b37614615238cdd7f"
+    },
+    "gba_rom_sha256": "5ac7bb16b0eaf0f8ebfee477d6d1156bf4eddd21440c30232092ea75ef9ab1ec",
+    "prior_reader_rom_sha256": "70c5d9f2dcada71d117d660f19b2154fdc24e5df8fc537e670212d200f1be3ab",
+    "gba_memory": {
+      "rom_used": 5857180,
+      "rom_delta": 1496,
+      "ewram_used": 150116,
+      "iwram_used": 25116,
+      "ewram_delta": 0,
+      "iwram_delta": 0,
+      "main_stack_budget": 6884,
+      "measured_stack_high_water": 2776,
+      "payload_bytes": 512
+    },
+    "verification": {
+      "prototype_ubsan_suites": 15,
+      "slice_ubsan_suites": 11,
+      "slice_asan_ubsan_ps1_labels_suites": 11,
+      "native_work_checks": 617,
+      "native_controller_checks": 5132,
+      "gba_actual_processes": 73,
+      "gba_candidate_processes": 67,
+      "old_cartridge_compat_processes": 6,
+      "gba_timing_windows": 42,
+      "gba_minimum_fps_gate": 29,
+      "gba_fps_range": [
+        30.0,
+        30.3
+      ],
+      "valid_crc_negative_controls": 16,
+      "ps1_release_isa_build": "passed",
+      "ps1_actual_controller_journey": "See the source-specific integration PR and retained final run.",
+      "dc_actual_candidate": "See the exact combined-source Dreamcast CI and retained artifact.",
+      "ps2_actual_candidate": "See the exact combined-source PS2 CI and retained artifact."
+    }
+  },
+  "hoof_gba_work_state": {
+    "source_file": "home-day-zero.sav",
+    "source_flash_sha256": "c100ba7e23aa26ff7f69ca392152f6754b5ed9b4ee5a900693864bd42b91ade8",
+    "source_payload_sha256": "22e3c7dd379fd3e26e957748fce4685f537806a3f99b707c5b7228457aafbcc6",
+    "source": {
+      "generation": 14,
+      "serial": 28,
+      "day": 0,
+      "funds": 80,
+      "food": 6,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 85,
+          "energy": 85,
+          "social": 85,
+          "health": 85,
+          "action": 0,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 85,
+          "energy": 85,
+          "social": 85,
+          "health": 85,
+          "action": 0,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "cancelled": {
+      "generation": 15,
+      "serial": 29,
+      "day": 0,
+      "funds": 80,
+      "food": 6,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 85,
+          "energy": 85,
+          "social": 85,
+          "health": 85,
+          "action": 0,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 85,
+          "energy": 85,
+          "social": 85,
+          "health": 85,
+          "action": 0,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "practiced": {
+      "generation": 17,
+      "serial": 30,
+      "day": 1,
+      "funds": 83,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 57,
+          "social": 77,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 63,
+          "social": 77,
+          "health": 85,
+          "action": 7,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "restored": {
+      "generation": 18,
+      "serial": 30,
+      "day": 1,
+      "funds": 83,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 57,
+          "social": 77,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 63,
+          "social": 77,
+          "health": 85,
+          "action": 7,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "paid": {
+      "generation": 19,
+      "serial": 31,
+      "day": 2,
+      "funds": 102,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 29,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 35,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "paid_restored": {
+      "generation": 20,
+      "serial": 31,
+      "day": 2,
+      "funds": 102,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 29,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 35,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "negative_controls": 16,
+    "payload_bytes": 512
+  },
+  "hoof_gba_old_reader": {
+    "old_rom_sha256": "70c5d9f2dcada71d117d660f19b2154fdc24e5df8fc537e670212d200f1be3ab",
+    "candidate_rom_sha256": "5ac7bb16b0eaf0f8ebfee477d6d1156bf4eddd21440c30232092ea75ef9ab1ec",
+    "before": {
+      "generation": 17,
+      "serial": 30,
+      "day": 1,
+      "funds": 83,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 57,
+          "social": 77,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 63,
+          "social": 77,
+          "health": 85,
+          "action": 7,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "old_live_resave": {
+      "generation": 18,
+      "serial": 30,
+      "day": 1,
+      "funds": 83,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 57,
+          "social": 77,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 63,
+          "social": 77,
+          "health": 85,
+          "action": 7,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "candidate_live_resave": {
+      "generation": 19,
+      "serial": 30,
+      "day": 1,
+      "funds": 83,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 57,
+          "social": 77,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 73,
+          "energy": 63,
+          "social": 77,
+          "health": 85,
+          "action": 7,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "old_paid": {
+      "generation": 20,
+      "serial": 31,
+      "day": 2,
+      "funds": 102,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 29,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 35,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "candidate_paid_resave": {
+      "generation": 21,
+      "serial": 31,
+      "day": 2,
+      "funds": 102,
+      "food": 8,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 29,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 61,
+          "energy": 35,
+          "social": 69,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 40,
+          "reserved": 0
+        }
+      ]
+    },
+    "payload_bytes": 512
+  },
+  "hoof_gba_shared_regression": {
+    "pngs_compared": 256,
+    "changed_pngs": [
+      {
+        "path": "home-care-cancel/care-cancel.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-care-cancel/care-plan.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-care-day/plan-saved.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-care-day/recovery-plan.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-care-restart/restored-care-plan.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-day-cancel/plans.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-day-cancel/tomorrow.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-day-restart/plans.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-day-routine/restored-plans.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-day-supper/plans.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      },
+      {
+        "path": "home-shop-day/home-plans.png",
+        "pixel_bounds": [
+          124,
+          8,
+          153,
+          16
+        ]
+      }
+    ],
+    "sav_compared": 31,
+    "changed_saves": [],
+    "missing": [],
+    "processes": 73,
+    "rom_sha256": "5ac7bb16b0eaf0f8ebfee477d6d1156bf4eddd21440c30232092ea75ef9ab1ec",
+    "stack_high_water": 2776,
+    "named_timing_windows": 42,
+    "logic_hz_range": [
+      30.0,
+      30.3
+    ],
+    "drawn_fps_range": [
+      30.0,
+      30.3
+    ],
+    "intentional_change": "Eleven Home Together page headers change Pantry to Plans inside [124,8,153,16]; all other shared pixels match."
+  },
+  "independent_hoof_review": {
+    "reviewed_commit": "f8f1bee911ea6d818e3c1487e581c6180259fcee",
+    "physical_flash_records": {
+      "home-day-zero.sav": {
+        "sha256": "c100ba7e23aa26ff7f69ca392152f6754b5ed9b4ee5a900693864bd42b91ade8",
+        "generations": [
+          13,
+          14
+        ]
+      },
+      "home-work-practiced.sav": {
+        "sha256": "ed2ebeb2f43c772883b469ed2d33bc474592345676d38edf58fbd14524d77404",
+        "generations": [
+          16,
+          17
+        ]
+      },
+      "home-work.sav": {
+        "sha256": "ae3c740fea25557ccdf9b2ddfa08ff0a99e75125b6a284f560aa1efb290d1854",
+        "generations": [
+          19,
+          20
+        ]
+      },
+      "home-work-compat.sav": {
+        "sha256": "294da776f51f047f1264ef82012c70b9d25f5a8b6c38b23709dea027f77b7d47",
+        "generations": [
+          20,
+          21
+        ]
+      }
+    },
+    "raw_records_checked": 8,
+    "nested_crc_layers_per_record": 4,
+    "independent_literal_expected_values": "day/funds/food/skills/actions/energy match the paid study and later trained wages",
+    "same_candidate_and_old_reader_paid_state": true,
+    "negative_controls_rejected": 16,
+    "pixel_identical_cold_pairs": [
+      [
+        "home-work-day/work-needs.png",
+        "home-work-restart/work-restored-needs.png"
+      ],
+      [
+        "home-work-wages/work-wage-needs.png",
+        "home-work-wages-restart/work-wage-restored-needs.png"
+      ],
+      [
+        "home-work-old-reader/old-work-needs.png",
+        "home-work-old-resave-reload/reloaded-work-needs.png"
+      ]
+    ],
+    "ps2_and_dreamcast": "source review only; actual new route execution remains pending console validation",
+    "findings": []
+  },
+  "gba_component": {
+    "commit": "6f8968dee4c2f47ae713eb25f91bd0d4cbee0a36",
+    "retained": "Expanded independent full-VRAM/ABI oracle only; no production renderer changes.",
+    "cases": 1420,
+    "failures": 0,
+    "negative_case": 790,
+    "baseline_and_restored_rom_sha256": "52985b3a9a44338b322a456cf89514caee70de453135bc808faea1176872113a",
+    "rejected_rom_sha256": "77d58d29781ea6a116089e3a760095a185997d865d09458431b8b7fd86f48544",
+    "stack_capacity_bytes": 6208,
+    "stack_gate_bytes": 6144,
+    "ewram_free_bytes": 2756,
+    "per_scene_record": "gba/harness/benchmarks/upscale_prefix_20261209.md",
+    "root_independent_oracle": "1420 cases, zero failures; rebuilt integrated original ROM."
+  },
+  "ps1_rejected_fog_experiment": {
+    "status": "rejected: no useful full-scene performance improvement",
+    "baseline_source": "36b703a82063505f066f627a065c88b3083c0da2",
+    "baseline_fps": {
+      "balanced_tp": 27.27,
+      "balanced_fp": 30.0,
+      "smooth_tp": 27.27,
+      "max_tp": 26.23
+    },
+    "candidate_fps": {
+      "balanced_tp": 27.22,
+      "balanced_fp": 30.0,
+      "smooth_tp": 27.22,
+      "max_tp": 26.23
+    },
+    "fog_independent_checks": 256188,
+    "fog_negative_control_failures": 882,
+    "billboard_checks": 179904,
+    "billboard_cases": 20468,
+    "captures": [
+      {
+        "scene": "balanced_tp",
+        "dimensions": [
+          320,
+          240
+        ],
+        "changed_pixels": 0,
+        "baseline_sha256": "91e569caebce2948efee5556581929294920ff70629d6299717fa449ced3cc4b",
+        "candidate_sha256": "91e569caebce2948efee5556581929294920ff70629d6299717fa449ced3cc4b"
+      },
+      {
+        "scene": "balanced_fp",
+        "dimensions": [
+          320,
+          240
+        ],
+        "changed_pixels": 0,
+        "baseline_sha256": "a0126d41f8d5ec0e3a2a43554ded9c5db4580fb0c884e3fe3f130c579af24302",
+        "candidate_sha256": "a0126d41f8d5ec0e3a2a43554ded9c5db4580fb0c884e3fe3f130c579af24302"
+      },
+      {
+        "scene": "smooth_tp",
+        "dimensions": [
+          320,
+          240
+        ],
+        "changed_pixels": 0,
+        "baseline_sha256": "6303cad8e37705a6ecf5819d23bbb19bd97a8bc375ea5964d813ebc2cec8385f",
+        "candidate_sha256": "6303cad8e37705a6ecf5819d23bbb19bd97a8bc375ea5964d813ebc2cec8385f"
+      },
+      {
+        "scene": "max_tp",
+        "dimensions": [
+          320,
+          240
+        ],
+        "changed_pixels": 0,
+        "baseline_sha256": "ddeac208f3376426b5d82ff3d9e3bceb6dcf5f28fd09f5c7c441d00eba470980",
+        "candidate_sha256": "ddeac208f3376426b5d82ff3d9e3bceb6dcf5f28fd09f5c7c441d00eba470980"
+      }
+    ],
+    "scope": "Identical full combat inputs and 240-frame finite windows with instruction-sampling enabled. Not hardware or sustained 30 FPS proof."
+  },
+  "ps1_baseline": {
+    "source": "36b703a82063505f066f627a065c88b3083c0da2",
+    "tree": "c7e1980712365b3f95eefe5af66b03e47f417796",
+    "compiler": "Debian GCC14.2 mipsel",
+    "sdk": "5d9aa2d3dfc7d6e51c2eb942ab4cdbae5571a40a",
+    "files": [
+      {
+        "name": "doomogachi.exe",
+        "bytes": 1288192,
+        "sha256": "da868c0bca2c4a45c191fb1191ea3dc54e1f13acec309ab2b698eedb0c1c0678"
+      },
+      {
+        "name": "doomogachi.elf",
+        "bytes": 14785624,
+        "sha256": "d3b8919c09e3dc168aa7d6fc825f96d65f16bb8aabf47fb9dae23c023787e68d"
+      },
+      {
+        "name": "doomogachi.map",
+        "bytes": 718750,
+        "sha256": "6b1c4e0981ac227d86be5cc0df593b0c47d5b0ebb0a667c5c6697ff53af09fdf"
+      },
+      {
+        "name": "doomogachi.bin",
+        "bytes": 13258224,
+        "sha256": "1088515edd56b1605fdac8b5fd8d8c7671024742742fd66d065b31aaeef2bfb7"
+      },
+      {
+        "name": "doomogachi.cue",
+        "bytes": 73,
+        "sha256": "221320ed963652caffefb999d41dd4f9b73ec3ac28f31b2ec7bc245681a301ed"
+      },
+      {
+        "name": "ovl.ld",
+        "bytes": 249563,
+        "sha256": "ce0cda2a21003d5b8313dc1cfb2d1edc231888628b5da336c6446d55e31680ea"
+      }
+    ]
+  },
+  "ps1_candidate": {
+    "base": "36b703a82063505f066f627a065c88b3083c0da2",
+    "r3d_c_sha256": "d0447646f3cb9972de14635b3bc6909ca7f9945e049ff121990fe6d0b2b40725",
+    "files": [
+      {
+        "name": "doomogachi.exe",
+        "bytes": 1288192,
+        "sha256": "ea2d8a8334e821d0e4c7b0c1f68d66818657e29f90121ed53d24cb359f87d3a7"
+      },
+      {
+        "name": "doomogachi.elf",
+        "bytes": 14786940,
+        "sha256": "80b8d24582f89e9a79f898db672a735e22782302b455e7909780f673859f8617"
+      },
+      {
+        "name": "doomogachi.map",
+        "bytes": 718750,
+        "sha256": "4952a66b903d42e0ef9be9903ba0f2f59fc1efcc366c29d982e3c1f803d6b178"
+      },
+      {
+        "name": "doomogachi.bin",
+        "bytes": 13258224,
+        "sha256": "7aea33f214a3f5b289653ec8f8e791d2640d562ae0379bfd4a8e0ba357cf5000"
+      },
+      {
+        "name": "doomogachi.cue",
+        "bytes": 73,
+        "sha256": "221320ed963652caffefb999d41dd4f9b73ec3ac28f31b2ec7bc245681a301ed"
+      },
+      {
+        "name": "ovl.ld",
+        "bytes": 249563,
+        "sha256": "ce0cda2a21003d5b8313dc1cfb2d1edc231888628b5da336c6446d55e31680ea"
+      }
+    ]
+  },
+  "ps1_rejected_patch": "diff --git a/ps1/src/r3d.c b/ps1/src/r3d.c\nindex a7ec147e..5175842e 100644\n--- a/ps1/src/r3d.c\n+++ b/ps1/src/r3d.c\n@@ -145,6 +145,10 @@ static inline uint32_t fogc(uint32_t col, int32_t sz)\n     f = (uint32_t)g_cam.fog[idx];\n     if (f >= 256)\n         return col;\n+    /* Factors 0 and 1 truncate every 8-bit channel to zero. Keep emitting\n+     * the same polygon, but avoid the two colour multiplies at this limit. */\n+    if (f < 2)\n+        return 0;\n     return ((((col & 0xff00ffu) * f) >> 8) & 0xff00ffu) | ((((col & 0xff00u) * f) >> 8) & 0xff00u);\n }\n \n",
+  "ps1_evidence_sha256": {
+    "combat-profile.txt": "285375a53e093ade2750ad84dbab246040ab4c2c39e4e62b4366a44137e19b1a",
+    "fog_colour_test.c": "1183878fdda2009938fa90c6c791537bad17aa434a03a72fb46214489ad946af",
+    "fog-baseline.log": "c434d0851306433ac49c4db006c5b6fdee41298600c1f021686fad9cf6307a64",
+    "fog-negative.log": "ca723a85211d22271d4c6a140bf19d55c0681a36af0fb4f3d08037eda796907b",
+    "fog-candidate.log": "c434d0851306433ac49c4db006c5b6fdee41298600c1f021686fad9cf6307a64",
+    "billboards-candidate.log": "b7ab1bb984c2b02e27a6f1e41e3acd94c83f817b9ccfaeda9abeca44b3265e5f",
+    "baseline-combat-profile.log": "6e7369440adf0b63b0ba3682d50daf2c25175aed066d7b0724791f7f83f1e573",
+    "fog-combat-profile.log": "959208ec3434ad9b6576f2655f4e94e2c0793a7c5354b943b8c8d8b191ea16d2"
+  },
+  "local_sanitizers": {
+    "address_and_undefined_behavior": "enabled",
+    "leak_detection": "disabled only locally because tracing blocks LeakSanitizer; CI unchanged"
+  },
+  "limits": [
+    "Universal steady 30 drawn FPS remains open.",
+    "Finite emulator windows do not establish complete campaigns or physical-console timing.",
+    "PS2 household practice begins at an unchanged previously earned checkpoint fixture; it is not a fresh PS2 relief playthrough.",
+    "No production GBA/PS1 optimization claim from the rejected experiments.",
+    "Dreamcast first-save write count does not describe overwrite latency or raw I/O timing.",
+    "Hoof full careers, school, shops, pets, interiors, institutional progression and localization remain open."
+  ],
+  "dreamcast_component": {
+    "commit": "9f5efa26e631f38100811ebf50d676910af2f573",
+    "files_sha256": {
+      "dc/src/vms.c": "060a570142f32c7d78b13a02067aafd721ce50a4737fee6b6d64bbf45824cc05",
+      "dc/src/vms.h": "61e19d51f46b5fd67b45353248b2c0881e889f835fc3b330884e6297360f98d0",
+      "dc/src/vmusave.c": "c11ac06ee1395754b95ce7198ea278921a3b5cb50f25d04e792d67a6cdf7b754",
+      "dc/tests/vmu/test_vmu.c": "cfc98a152664cc76a9978e8fcc14994b36d8ab27d0973582ddd0fd9304750e03"
+    },
+    "host_checks": 131132,
+    "host_failures": 0,
+    "first_save_write_cut_positions": 103,
+    "corrupt_readback_positions": 94,
+    "readback_pull_positions": 94,
+    "first_save_blocks": [
+      10,
+      27,
+      57
+    ],
+    "first_save_block_writes_before": [
+      13,
+      30,
+      60
+    ],
+    "first_save_block_writes_after": [
+      12,
+      29,
+      59
+    ],
+    "replacement_fixture_writes": 62,
+    "replacement_cut_positions": 63,
+    "replacement_recovery_old": 60,
+    "replacement_recovery_new": 3,
+    "no_readback_mutant_failures": 474,
+    "normal_and_address_undefined_sanitizers": "passed",
+    "two_process_persistence": "passed",
+    "host_byte_parity": [
+      {
+        "name": "card.bin",
+        "size": 131072,
+        "identical": true,
+        "sha256": "1351e3563b8b7e055f86c197297d88d204a6a45263f2f7880fd495ac45d4bddc"
+      },
+      {
+        "name": "hcmd-card.bin",
+        "size": 131072,
+        "identical": true,
+        "sha256": "6278b3ad236e8e95dbec33c2a7056584c5eb896d11b3e64eb4bac5b5c3ae8b89"
+      },
+      {
+        "name": "icons.png",
+        "size": 5475939,
+        "identical": true,
+        "sha256": "65b52372b5deaaefbf4da2aee01b4917d9d104c2421ce5d8686ba9ce0a883446"
+      }
+    ],
+    "independent_review": {
+      "base_commit": "36b703a82063505f066f627a065c88b3083c0da2",
+      "review_kind": "independent source and existing fault-evidence audit; no additional test execution",
+      "diff_sha256": "2812eb63cc500172cad5df00ca31a2d0db8da557e87e414a93c573024c198ca0",
+      "source_sha256": {
+        "dc/src/vms.c": "060a570142f32c7d78b13a02067aafd721ce50a4737fee6b6d64bbf45824cc05",
+        "dc/src/vms.h": "61e19d51f46b5fd67b45353248b2c0881e889f835fc3b330884e6297360f98d0",
+        "dc/src/vmusave.c": "c11ac06ee1395754b95ce7198ea278921a3b5cb50f25d04e792d67a6cdf7b754",
+        "dc/tests/vmu/test_vmu.c": "cfc98a152664cc76a9978e8fcc14994b36d8ab27d0973582ddd0fd9304750e03"
+      },
+      "blocking_findings": [],
+      "verified_dataflow": [
+        "Direct final-name path applies only when neither final nor recoverable temporary save exists; temporary-only recovery establishes old before the branch.",
+        "Data block writes precede the FAT commit, which precedes directory publication; the redundant final rename alone is removed.",
+        "Full block-for-block readback still runs before VMU_OK; mismatch and I/O failure retain their failure result and attempt deletion.",
+        "A card removed during verification can expose only the fully written new file under the existing full-load CRC validation, matching prior lone-temporary recovery semantics.",
+        "Existing-save replacement retains temporary creation, verification, old deletion and final rename. Full-card in-place fallback is unchanged.",
+        "The unrelated-file sentinel checks cover its data block, directory entry and FAT link; write-cut fixtures remount, validate chains, retry and reload."
+      ],
+      "examined_evidence": {
+        "candidate_host": "131132 checks, 0 failed",
+        "first_save_write_cuts": 103,
+        "first_save_corrupted_readbacks": 94,
+        "first_save_readback_pulls": 94,
+        "readback_skipping_mutant_failures": 474,
+        "existing_overwrite_writes": 62,
+        "existing_overwrite_cut_positions": 63,
+        "first_save_data_blocks": [
+          10,
+          27,
+          57
+        ],
+        "first_save_writes_before": [
+          13,
+          30,
+          60
+        ],
+        "first_save_writes_after": [
+          12,
+          29,
+          59
+        ],
+        "first_save_readbacks_before_and_after": [
+          10,
+          27,
+          57
+        ]
+      },
+      "limitations": [
+        "The inherited FAT-before-directory interruption can orphan allocated blocks; this patch does not eliminate that condition.",
+        "The test fault model cuts before whole block writes or during readback, not within a physical Maple block write.",
+        "Matched-toolchain emulator timing remains pending; block operation reduction alone is not a measured end-to-end latency claim."
+      ]
+    },
+    "matched_emulator_timing": "Final same-toolchain timing and exact-source CI are recorded in the integration PR. The logged write phase includes VMS/icon construction and the card progress screen; it is not an isolated raw-I/O timer.",
+    "limits": [
+      "Only first-save metadata work changes; existing-file replacement is unchanged.",
+      "Fault model cuts between complete block operations; physical mid-Maple-write interruption is not established.",
+      "The existing FAT-before-directory cut can orphan allocated blocks."
+    ]
+  },
+  "root_integration_checks": {
+    "gba_original_rom_sha256": "52985b3a9a44338b322a456cf89514caee70de453135bc808faea1176872113a",
+    "gba_hoof_rom_sha256": "5ac7bb16b0eaf0f8ebfee477d6d1156bf4eddd21440c30232092ea75ef9ab1ec",
+    "hoof_rom_matches_reviewed_component": true,
+    "gba_arm_oracle_cases": 1420,
+    "gba_arm_oracle_failures": 0,
+    "hoof_independent_slice_sanitizer_suites": 11,
+    "hoof_work_checks": 617,
+    "hoof_controller_checks": 5132
+  }
+}

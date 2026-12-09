@@ -15,7 +15,8 @@ import subprocess
 import sys
 import zlib
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_care,
-                             check_home_shop, check_shop_negative_controls)
+                             check_home_shop, check_shop_negative_controls, check_home_work,
+                             check_work_routine, check_work_negative_controls)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "gba/tools"))
@@ -604,6 +605,7 @@ def home_day_journey(journey, filed):
             "press A\npress UP\nshot tomorrow\npress A\n"
             "press START\nexpect-log Hoof: save ok\n")
     journey.run("home-day-cancel", path, body)
+    (journey.out / "home-day-zero.sav").write_bytes(path.read_bytes())
     cancelled = record(path.read_bytes())
     saved = household(cancelled)
     require((saved["day"], saved["funds"], saved["food"]) ==
@@ -797,6 +799,137 @@ def home_shop_compat(journey, old_rom):
         "old_rom_sha256": sha(old_rom.read_bytes()), "candidate_rom_sha256": sha(candidate.read_bytes()),
         "before": before_state, "older_live_resave": home_snapshot(older),
         "candidate_live_resave": home_snapshot(restored), "payload_bytes": len(restored)}, indent=2) + "\n")
+
+
+def home_work_journey(journey, source_image):
+    """Branch the earned day-zero card; never patch needs or story progress."""
+    path = journey.out / "home-work.sav"
+    path.write_bytes(source_image)
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    source = record(source_image)
+    require(home_snapshot(source)["day"] == 0, "work practice needs the earned day-zero checkpoint")
+    body = ("press L\nexpect-log Hoof: switch ok\npress A\nhold LEFT RIGHT A 12\n"
+            "shot work-chord\npress B\npress A\npress LEFT\npress UP\nshot work-cancel\n"
+            "hold A 12\npress START\nexpect-log Hoof: save ok\n")
+    journey.run("home-work-cancel", path, body)
+    cancelled = record(path.read_bytes())
+    check_home_cancel(source, cancelled)
+    require(not home_events((journey.out / "home-work-cancel/run.log").read_text()),
+            "work page/confirm chord, held buttons or cancellation spent a day")
+    body = ("press A\nhold LEFT 12\nshot work-plan\n"
+            "fps start\nwait 60\nexpect-fps 29 home-work-plan\nexpect-logic 29 home-work-plan\n"
+            "press RIGHT\nshot work-home-plans\npress LEFT\n"
+            "press START\nexpect-log Hoof: save ok\nshot work-plan-saved\n"
+            "hold A 12\nexpect-log Hoof: home day plan=practice\nshot work-unsaved\n"
+            "fps start\nwait 60\nexpect-fps 29 home-work-result\nexpect-logic 29 home-work-result\n"
+            "press START\nexpect-log Hoof: save ok\nshot work-saved\n"
+            "hold A 12\nwait 80\npress B\nshot work-needs\npress B\n")
+    journey.run("home-work-day", path, body)
+    practiced_image = path.read_bytes()
+    (journey.out / "home-work-practiced.sav").write_bytes(practiced_image)
+    practiced = record(practiced_image)
+    events = home_events((journey.out / "home-work-day/run.log").read_text())
+    require(len(events) == 1 and events[0][0] == "practice", "held practice confirmation repeated a day")
+    state = check_home_work(cancelled, practiced, events[0][-1])
+    require(events[0][1:4] == (state["day"], state["food"], state["serial"]),
+            "practice log differs from the physical flash")
+    journey.run("home-work-restart", path,
+                "press A\npress LEFT\nshot work-restored-plan\npress B\n"
+                "press B\nshot work-restored-needs\npress B\n"
+                "press START\nexpect-log Hoof: save ok\n")
+    restored = record(path.read_bytes())
+    require(home_snapshot(restored) == dict(state, generation=state["generation"] + 1) and
+            restored[12:432] == practiced[12:432] and restored[436:508] == practiced[436:508],
+            "cold-boot live save lost practiced skill, needs or credits, or charged again")
+    require((journey.out / "home-work-day/work-needs.png").read_bytes() ==
+            (journey.out / "home-work-restart/work-restored-needs.png").read_bytes(),
+            "practice needs display changed after cold boot")
+    body = ("press A\npress DOWN\nshot work-routine-plan\nhold A 12\n"
+            "expect-log Hoof: home day plan=routine\nshot work-wages\nhold A 12\n"
+            "wait 80\npress B\nshot work-wage-needs\npress B\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    journey.run("home-work-wages", path, body)
+    paid = record(path.read_bytes())
+    paid_state = check_work_routine(restored, paid)
+    paid_events = home_events((journey.out / "home-work-wages/run.log").read_text())
+    require(paid_events == [("routine", 2, 8, paid_state["serial"], 0)],
+            "held routine repeated the training, wages or kitchen return")
+    negatives = check_work_negative_controls(cancelled, practiced, paid)
+    journey.run("home-work-wages-restart", path,
+                "press B\nshot work-wage-restored-needs\npress B\n"
+                "press START\nexpect-log Hoof: save ok\n")
+    final = record(path.read_bytes())
+    require(home_snapshot(final) == dict(paid_state, generation=paid_state["generation"] + 1) and
+            final[12:432] == paid[12:432] and final[436:508] == paid[436:508],
+            "cold-boot live save changed the later paid workday")
+    require((journey.out / "home-work-wages/work-wage-needs.png").read_bytes() ==
+            (journey.out / "home-work-wages-restart/work-wage-restored-needs.png").read_bytes(),
+            "later paid needs display changed after cold boot")
+    (journey.out / "home-work-state.json").write_text(json.dumps({
+        "source_file": "home-day-zero.sav", "source_flash_sha256": sha(source_image),
+        "source_payload_sha256": sha(source), "source": home_snapshot(source),
+        "cancelled": home_snapshot(cancelled), "practiced": state, "restored": home_snapshot(restored),
+        "paid": paid_state, "paid_restored": home_snapshot(final),
+        "negative_controls": negatives, "payload_bytes": len(final)}, indent=2) + "\n")
+
+
+def home_work_compat(journey, old_rom):
+    """An actual old cartridge reads/resaves practiced skill and pays its wage."""
+    path = journey.out / "home-work-compat.sav"
+    path.write_bytes((journey.out / "home-work-practiced.sav").read_bytes())
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    before = record(path.read_bytes())
+    state = home_snapshot(before)
+    require(state["day"] == 1 and state["people"][1]["action"] == 7 and
+            state["people"][1]["wage_skill"] == 40, "old reader needs the actual practiced checkpoint")
+    candidate = journey.args.rom
+    try:
+        journey.args.rom = old_rom.resolve()
+        journey.run("home-work-old-reader", path,
+                    "press B\nshot old-work-needs\npress B\npress START\nexpect-log Hoof: save ok\n")
+    finally:
+        journey.args.rom = candidate
+    older = record(path.read_bytes())
+    require(home_snapshot(older) == dict(state, generation=state["generation"] + 1) and
+            older[12:432] == before[12:432] and older[436:508] == before[436:508],
+            "old cartridge lost practiced skill, study history, needs or credits")
+    journey.run("home-work-old-resave-reload", path,
+                "press A\npress LEFT\nshot work-after-old-save\npress B\n"
+                "press B\nshot reloaded-work-needs\npress B\npress START\nexpect-log Hoof: save ok\n")
+    restored = record(path.read_bytes())
+    require(home_snapshot(restored) == dict(state, generation=state["generation"] + 2) and
+            restored[12:432] == before[12:432] and restored[436:508] == before[436:508],
+            "candidate did not retain old cartridge's practiced live resave")
+    require((journey.out / "home-work-old-reader/old-work-needs.png").read_bytes() ==
+            (journey.out / "home-work-old-resave-reload/reloaded-work-needs.png").read_bytes(),
+            "old and candidate cartridge disagree on restored practiced needs")
+    try:
+        journey.args.rom = old_rom.resolve()
+        journey.run("home-work-old-wages", path,
+                    "press R\nexpect-log Hoof: rest ok\npress B\nshot old-work-wages\npress B\n"
+                    "press START\nexpect-log Hoof: save ok\n")
+    finally:
+        journey.args.rom = candidate
+    paid = record(path.read_bytes())
+    paid_state = check_work_routine(restored, paid)
+    journey.run("home-work-old-wages-reload", path,
+                "press B\nshot reloaded-work-wages\npress B\npress START\nexpect-log Hoof: save ok\n")
+    final = record(path.read_bytes())
+    require(home_snapshot(final) == dict(paid_state, generation=paid_state["generation"] + 1) and
+            final[12:432] == paid[12:432] and final[436:508] == paid[436:508],
+            "candidate failed to preserve the old cartridge's actual trained wage")
+    (journey.out / "home-work-compat.json").write_text(json.dumps({
+        "old_rom_sha256": sha(old_rom.read_bytes()), "candidate_rom_sha256": sha(candidate.read_bytes()),
+        "before": state, "old_live_resave": home_snapshot(older), "candidate_live_resave": home_snapshot(restored),
+        "old_paid": paid_state, "candidate_paid_resave": home_snapshot(final), "payload_bytes": len(final)}, indent=2) + "\n")
 
 
 def field_lyrics(journey):
@@ -1065,7 +1198,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", type=Path, default=ROOT / "gba/build/hoof.gba")
     parser.add_argument("--harness", type=Path, default=ROOT / "gba/build/harness")
-    parser.add_argument("--compat-rom", type=Path, help="optional prior Hoof cartridge for actual SHOP cold-load/resave")
+    parser.add_argument("--compat-rom", type=Path, help="optional prior Hoof cartridge for SHOP and practiced-skill round trips and later wages")
     parser.add_argument("--out", type=Path, default=ROOT / "gba/build/hoof-journey")
     args = parser.parse_args()
     args.rom, args.harness = args.rom.resolve(), args.harness.resolve()
@@ -1202,8 +1335,10 @@ def main():
     home_day_journey(journey, (journey.out / "relief.sav").read_bytes())
     home_care_journey(journey, (journey.out / "home-day.sav").read_bytes())
     home_shop_journey(journey, (journey.out / "home-care.sav").read_bytes())
+    home_work_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)
+        home_work_compat(journey, args.compat_rom)
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,
