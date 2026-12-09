@@ -28,8 +28,11 @@ int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
 /* Shared plans replace the active adult's and a present adult housemate's
  * featured activities, using two food. Rejection is atomic. Supper needs
  * rested participants; care admits tired/unwell adults and records REST.
- * Both use existing activity/needs fields: no wire change. */
-enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE,
+ * SHOP reserves only the capable active adult, costs 12 opening funds and
+ * supplies two food before other members follow their normal needs. It
+ * rejects a pantry above 97, never truncates a purchase or also pays wages
+ * to its shopper. All plans use existing fields without a wire change. */
+enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE, HOOF_HOME_PLAN_SHOP,
        HOOF_HOME_PLANS };
 int hoof_home_day_plan(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project, unsigned plan);
 /* Explicit transfer from shared household materials to institutional stock. */

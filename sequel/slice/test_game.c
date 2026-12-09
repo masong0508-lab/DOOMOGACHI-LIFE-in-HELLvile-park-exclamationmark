@@ -18,8 +18,8 @@ DoomoMap doomo_map;
 static HoofSlice *live;
 static uint8_t banks[2][HOOF_SLICE_WIRE];
 static int occupied[2], read_error;
-static char footer[80];
-static int saw_home,rested_meals,health_labels;
+static char footer[80],field_message[80];
+static int saw_home,rested_meals,health_labels,shop_receipts;
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -82,9 +82,12 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     int right=x+(int)strlen(text)*FONT_ADVANCE-1;
     CHECK(x >= 0 && right < 240 && y >= 0 && y+8 <= 160);
     CHECK(x+40 >= 0 && right+40 < 320 && y+40 >= 0 && y+48 <= 240);
-    if (!strcmp(text,"HOME TOGETHER")) saw_home=1;
+    if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY")) saw_home=1;
     if (!strcmp(text,"Rested and ate")) ++rested_meals;
     if (!strcmp(text,"Health")) ++health_labels;
+    if (!strcmp(text,"Bought 2 food for 12 funds.")) ++shop_receipts;
+    if (x==5 && y==151) CHECK(right<=174); /* Leave a readable gap before SEL/Y at x186. */
+    if (x==5 && y==140) snprintf(field_message,sizeof field_message,"%s",text);
     if (x==8 && y==150) {
         CHECK(strlen(text) < sizeof footer);
         snprintf(footer,sizeof footer,"%s",text);
@@ -99,7 +102,7 @@ static void press(uint32_t button)
 
 static void expect_footer(const char *wanted)
 {
-    footer[0]=0; saw_home=rested_meals=health_labels=0;
+    footer[0]=0; saw_home=rested_meals=health_labels=shop_receipts=0;
     hoof_game_draw(0);
     CHECK(saw_home);
     if (strcmp(footer,wanted)) {
@@ -145,11 +148,15 @@ int main(int argc,char **argv)
 
     /* All selected plans and actual results share the same feedback
      * path. Real journal scanning rejects absent and foreign media. */
-    for (unsigned plan=0;plan<3;plan++) {
+    for (unsigned plan=0;plan<4;plan++) {
         HoofSlice before=*live;
         unsigned calls=save_calls;
         press(BTN_A);
-        for (unsigned i=0;i<plan;i++) press(BTN_DOWN);
+        if (plan==3) {
+            press(BTN_RIGHT|BTN_A); /* Same-sample paging cannot also confirm. */
+            for (unsigned i=0;i<8;i++) hoof_game_tick(BTN_RIGHT|BTN_A);
+        }
+        else for (unsigned i=0;i<plan;i++) press(BTN_DOWN);
         expect_footer(choose);
         CHECK(!memcmp(live,&before,sizeof before) && save_calls == calls);
         save_feedback(0,choose);
@@ -171,13 +178,21 @@ int main(int argc,char **argv)
         CHECK(save_calls == calls && !memcmp(stored,banks,sizeof stored));
         if (!plan) CHECK(live->world.home.members[0].action == HOOF_HOME_SOCIAL);
         else if (plan==1) CHECK(live->world.home.members[0].action == HOOF_HOME_WORK);
-        else {
+        else if (plan==2) {
             CHECK(rested_meals==2 && health_labels==2);
             CHECK(live->world.home.members[0].action == HOOF_HOME_REST &&
                   live->world.home.members[1].action == HOOF_HOME_REST);
             CHECK(live->world.home.funds==before.world.home.funds);
             CHECK(live->world.home.members[0].energy==before.world.home.members[0].energy+25);
             CHECK(live->world.home.members[0].health==before.world.home.members[0].health+4);
+        }
+        if (plan==3) {
+            CHECK(shop_receipts==1);
+            CHECK(live->world.home.members[0].action==HOOF_HOME_SHOP);
+            CHECK(live->world.home.members[1].action==HOOF_HOME_WORK);
+            CHECK(live->world.home.funds==before.world.home.funds-12u+9u);
+            CHECK(live->world.home.members[0].energy==before.world.home.members[0].energy-15u);
+            CHECK(live->world.home.food>=before.world.home.food+2u);
         }
         save_feedback(0,next);
         save_feedback(HOOF_SAVE_IO,next);
@@ -190,15 +205,38 @@ int main(int argc,char **argv)
 
     /* Save feedback never consumes cancel/back or changes the selected
      * Maybe tomorrow plan into a household action. */
-    for (unsigned back=0;back<2;back++) {
+    for (unsigned pantry=0;pantry<2;pantry++) for (unsigned back=0;back<2;back++) {
         HoofSlice before=*live;
         unsigned calls=save_calls;
         press(BTN_A);
+        if (pantry) press(BTN_RIGHT);
         press(BTN_UP);
         save_feedback(HOOF_SAVE_IO,choose);
         press(back ? BTN_B : BTN_A);
         CHECK(!memcmp(live,&before,sizeof before) && save_calls == calls+1);
     }
+    /* Refused purchases keep both the live state and saved card intact;
+     * the exact reason appears through the real field message path. */
+    HoofSlice healthy=*live;
+    static const char *const refusals[]={"Need 12 funds before the workday.",
+        "Pantry needs room for two portions.","Shopper needs more rest or care."};
+    for (unsigned reason=0;reason<3;reason++) {
+        *live=healthy;
+        if (!reason) live->world.home.funds=11;
+        else if (reason==1) live->world.home.food=98;
+        else live->world.home.members[0].energy=39;
+        HoofSlice before=*live;
+        uint8_t stored[sizeof banks];
+        memcpy(stored,banks,sizeof stored);
+        unsigned calls=save_calls;
+        press(BTN_A); press(BTN_RIGHT); press(BTN_A);
+        for (unsigned i=0;i<8;i++) hoof_game_tick(BTN_A);
+        field_message[0]=0; hoof_game_draw(0);
+        CHECK(!strcmp(field_message,refusals[reason]));
+        CHECK(!memcmp(live,&before,sizeof before) && save_calls==calls && !memcmp(stored,banks,sizeof stored));
+    }
+    *live=healthy;
+    hoof_game_draw(0); /* The home field footer also fits the port labels. */
     printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
     return failures != 0;
 }

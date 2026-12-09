@@ -91,8 +91,9 @@ residents' fullness and social needs, spends energy, and records reciprocal
 social activities. It takes the place of that day's jobs, so wages are not
 also collected. If a founder needs rest or care, or the cupboard lacks two
 food, the request changes nothing. The routine choice uses the same
-needs-first simulation as the existing **R Rest** control, which remains
-available with one press (**R1** on PlayStation).
+needs-first simulation as the existing **R** shortcut, which remains
+available with one press (**R1** on PlayStation). Its field label is **Day**
+because the household may work, eat or rest according to its actual needs.
 
 Choose **Rest and eat (2 food)** when the pair need a quiet day. From the
 default supper choice, press Down twice and A/Cross. They each eat a serving
@@ -102,6 +103,33 @@ activities, so it pays no wages. The result shows each resident's actual
 Full, Health and Rest values. Two servings must already be in the cupboard;
 the plan refuses without changing the day when they are missing.
 
+### Plan the next provisions trip
+
+From Home Together, press **Left or Right** to open **Home Pantry**. The
+original four home choices stay on their own page; Left/Right returns there.
+The pantry shows the household's current funds and food. **Buy 2 food
+(12 funds)** takes one actual day and reserves the active resident's shopping
+activity. **Maybe tomorrow** or B/Circle cancels without changing the day.
+
+The active adult must be at home and have at least 30 energy and 35 health
+after the normal daily costs. Twelve funds must already be available, and the
+pantry must have room for both servings (at most 97 food). Refusal changes
+nothing. The trip costs another five energy; the shopper cannot also work,
+eat, rest or research in that day's featured activity. The other resident
+follows their usual needs-first routine and may eat a purchased portion,
+rest or earn their existing skill-based wage. One explicit trip buys exactly
+two servings; it never triggers a second automatic purchase.
+
+The result displays each resident's real activity and needs, the 12-fund
+receipt, and the remaining food and funds. In the controller journey after
+recovery, Riley buys the food while Jules earns nine funds: day 3 becomes
+day 4, food rises from four to six, and funds change from 98 to 95. Actual
+results depend on the household's needs and the saved day's kitchen return.
+The purchase is paid before any wages or kitchen return; opening and
+cancelling the menu cannot use those later rewards. START saves the result.
+
+[Pantry and purchase screenshots](../../docs/media/hoof-pantry/README.md)
+
 On some completed home days, the shelter kitchen sends back two portions.
 This encounter is determined by the founders' seeds and the saved day; a
 reload or repeated confirmation cannot award it again. The result screen
@@ -109,8 +137,8 @@ shows each resident's actual activity and needs. Save with START as usual.
 The footer confirms a successful save or explains a failed attempt. Choosing
 a new day clears the previous save confirmation; save again to keep that day.
 All progress uses the existing household fields, including the established
-Rest activity for a care day: the checkpoint remains 512 bytes and the
-HFX1–HFX5 layouts are unchanged. Home Together's earlier three-choice builds
+Rest activity for a care day and Shop activity for provisions: the checkpoint
+remains 512 bytes and the HFX1–HFX5 layouts are unchanged. Home Together's earlier three-choice builds
 can load the new day's food, needs and rest history.
 
 [Household controls, exact effects and persistence](../../docs/HOUSEHOLD_PLAY.md)
@@ -126,4 +154,6 @@ On startup the game chooses the newest valid generation. If the newest write is 
 
 The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations and a community bandstand. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
 
-The longer terrestrial campaign, neighboring regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)
+The current Hoof prototype has English-only authored text. The full M1 shop,
+pet and interior systems, the longer terrestrial campaign, neighboring
+regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

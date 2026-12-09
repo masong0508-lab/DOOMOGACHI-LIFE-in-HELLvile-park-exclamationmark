@@ -13,7 +13,7 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
-                             check_home_routine, check_home_care)
+                             check_home_routine, check_home_care, check_home_shop)
 
 
 def vmu_records(vmu):
@@ -86,7 +86,7 @@ def main(build):
             raise ValueError(f"{name}: reading plans repeated a meal")
 
     care = vmu_records(build / "home-day-care-vmu.bin")
-    restored = vmu_records(final_vmu)
+    restored = vmu_records(build / "home-day-care-restored-vmu.bin")
     if [g for g, _ in care] != [9, 10] or [g for g, _ in restored] != [10, 11]:
         raise ValueError("the recovery day and cold-boot live save must each advance one generation")
     if routine[1][1] != care[0][1] or care[1][1] != restored[0][1]:
@@ -102,9 +102,31 @@ def main(build):
     if (restored[1][1][12:432] != care[1][1][12:432] or
             restored[1][1][436:508] != care[1][1][436:508]):
         raise ValueError("cold-boot live RAM lost the recovery day or changed its story credits")
+    bought = vmu_records(build / "home-day-shop-vmu.bin")
+    bought_restored = vmu_records(final_vmu)
+    if [g for g, _ in bought] != [11, 12] or [g for g, _ in bought_restored] != [12, 13]:
+        raise ValueError("shopping and its cold live save must each advance one generation")
+    if restored[1][1] != bought[0][1] or bought[1][1] != bought_restored[0][1]:
+        raise ValueError("saving provisions changed the prior VMU checkpoint")
+    shop_log = (build / "home-day-shop.log").read_text(errors="replace")
+    shop_events = home_events(shop_log)
+    if len(shop_events) != 1 or shop_events[0][0] != "shop":
+        raise ValueError("page/confirm chord, held controls or pantry cancellation spent an extra day")
+    shop_state = check_home_shop(restored[1][1], bought[1][1], shop_events[0][-1])
+    if shop_events[0][1:4] != (shop_state["day"], shop_state["food"], shop_state["serial"]):
+        raise ValueError("the live shopping result and physical VMU disagree")
+    openings = re.findall(r"Hoof: home plans opened day=(\d+) actor=(\d+) serial=(\d+)", shop_log)
+    if len(openings) != 3 or len(set(openings)) != 1:
+        raise ValueError("opening/cancelling pantry plans changed the pending household day")
+    if home_events((build / "home-day-shop-restart.log").read_text(errors="replace")):
+        raise ValueError("reading restored provisions repeated a shopping day")
+    if (bought_restored[1][1][12:432] != bought[1][1][12:432] or
+            bought_restored[1][1][436:508] != bought[1][1][436:508]):
+        raise ValueError("cold-boot live RAM lost provisions, charged again, or changed story credits")
     (build / "home-day-state.json").write_text(json.dumps({"cancelled": cancel_state,
         "supper": supper_state, "routine": routine_state, "care": care_state,
-        "care_restored": home_snapshot(restored[1][1]), "kitchen_return": events[0][-1]}, indent=2) + "\n")
+        "care_restored": home_snapshot(restored[1][1]), "shop": shop_state,
+        "shop_restored": home_snapshot(bought_restored[1][1]), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
     captures = {}
     names = ["title", "park", "overview", "specimen", "notebook", "resumed-notebook", "completed-report", "missing-vmu",
@@ -114,7 +136,9 @@ def main(build):
     names += ["home-plans", "home-tomorrow", "home-plans-before-supper", "home-supper",
               "home-plans-reloaded", "home-routine-notebook", "home-saved-plans", "home-saved-needs",
               "home-care-plan", "home-care-result", "home-care-needs",
-              "home-care-plans-restored", "home-care-needs-restored"]
+              "home-care-plans-restored", "home-care-needs-restored",
+              "home-pantry-chord", "home-pantry-cancel", "home-pantry-plan", "home-plans-from-pantry",
+              "home-shop-result", "home-shop-needs", "home-pantry-restored", "home-shop-needs-restored"]
     for name in names:
         with Image.open(build / "shots" / (name + ".png")) as im:
             frame = im.convert("RGB")
@@ -141,8 +165,12 @@ def main(build):
         raise ValueError("the recovery plan did not display its result")
     if ImageChops.difference(captures["home-care-needs"], captures["home-care-needs-restored"]).getbbox():
         raise ValueError("displayed recovery needs changed after cold boot")
+    if not ImageChops.difference(captures["home-pantry-plan"], captures["home-shop-result"]).getbbox():
+        raise ValueError("the pantry plan did not display its shopping result")
+    if ImageChops.difference(captures["home-shop-needs"], captures["home-shop-needs-restored"]).getbbox():
+        raise ValueError("displayed shopping needs changed after cold boot")
     print(f"Hoof disc: {len(captures)} Flycast captures, both witnesses, relief handovers and payment, "
-          "home-day cancellation/supper/rest/recovery and cold restart, 2 cameras, "
+          "home-day cancellation/supper/rest/recovery/shopping and cold restart, 2 cameras, "
           "both notebook checkpoints on VMU A1 and the missing-VMU prompt")
 
 

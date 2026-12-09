@@ -1,5 +1,35 @@
 # Status: playable builds and remaining work
 
+## December 8, 2026: pantry choices and PS1 viewport-edge visibility
+
+After the relief receipt, Hoof's Home Together has a separate Pantry page:
+buy two food for twelve opening funds, or cancel. The active adult spends
+the day shopping, while the housemate follows their actual needs and work.
+The result reports both activities and the resulting food/funds, and keeps
+manual-save feedback accurate. The earlier cartridge can load and resave
+this existing Shop activity in the unchanged 512-byte checkpoint.
+[Pantry captures and local verification](media/hoof-pantry/README.md)
+
+The original PS1 renderer uses all four projected corners for a billboard's
+viewport bounds. A pitched resident remains visible when only the lower
+edge reaches the screen. Production-path host coverage passes 20,468 cases;
+the same fixture catches 436 falsely rejected tiles with the old renderer.
+Separate full-disc body and first-person routes preserve the existing
+scene, directions, body identities and Normal/Near ranges. This is a
+visibility correction, without a claimed whole-scene FPS improvement.
+
+GBA wall-texture misses avoid a redundant helper and outdoor risers reuse
+their projected edge, recovering 56 fast-memory bytes with 6,208 bytes of
+stack reserve. Whole-scene FPS remains effectively flat. Exact full-frame
+and ARM regression coverage is retained. Kernel timing, scene timing and memory are kept
+separate in the [new benchmark](benchmarks/boregotchi-hoof-pantry-rendering-2026-12-08.md).
+All four console workflows remain required on the proposed source; their
+results belong to the associated integration pull request. Dreamcast Hoof
+artifacts now retain raw VMU checkpoints and their decoded state as well as
+screenshots. The [objective ledger](PORT_OBJECTIVES.md) keeps the steady
+30 FPS, complete campaigns, hardware, storage, household, music and
+translation work active.
+
 ## December 8, 2026: creator chords, household recovery and Library drawing
 
 The GBA creator consumes handled undo/redo chords so either release order

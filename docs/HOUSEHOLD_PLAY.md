@@ -113,12 +113,36 @@ cannot fund the request. A refusal changes neither resident, food nor time.
 Supper remains the default, routine remains the second choice, and Up from
 supper still selects **Maybe tomorrow**.
 
+### Home Pantry
+
+Use **Left/Right** within Home Together to switch to the pantry page. This
+keeps the four existing choices intact. The pantry shows current funds and
+food, offers **Buy 2 food (12 funds)**, and keeps **Maybe tomorrow** and Back
+available without a transaction.
+
+The trip uses the active adult's one featured activity for the day. After
+the normal needs changes, the adult must still have at least 30 energy and
+35 health. Shopping spends another five energy and records the existing
+Shop activity with no partner. The shopper cannot also collect wages or
+research that day. Twelve funds and room for two food must be available
+before starting; insufficient funds or food above 97 refuses the whole day.
+Neither that day's wages nor a later kitchen return can fund the request.
+
+The purchased food enters the shared pantry before other members follow
+their needs-first routine. A hungry housemate can eat a portion; a rested,
+fed housemate can work for their existing skill-based wage. The result shows
+both actual activities, needs, a 12-fund receipt and the remaining funds and
+food. It never claims a flat net two-food increase or a wage when the
+household's real activities produce a different balance. One chosen trip
+makes one purchase, even in a larger prototype household with several
+hungry members.
+
 The shelter kitchen sometimes returns two portions after a completed home day.
 The chance is one in four, derived from the founders' saved seeds and the new
 day. Food remains capped at 99. The result screen explains the encounter.
 Reading a plan, cancelling, loading, or confirming an outdated menu cannot
-repeat a day or a return. The ordinary **R Rest** control remains one press at
-home; on PlayStation the shared control label is **R1**.
+repeat a day or a return. The ordinary **R/R1** control remains one press at
+home. Its field label is **Day**, reflecting the same needs-first routine.
 
 The result updates the current household. **Press START to save** the new
 day, resources and needs across a cold boot, as with the rest of the game.
@@ -147,3 +171,7 @@ persistent model fields. The accepted day is protected by the existing command
 serial, and the open conversation snapshots that serial before confirmation.
 Rest and eat adds no saved action ID or extension tag; earlier Home Together
 builds retain the care day's actual food, needs and existing Rest history.
+Shopping likewise records the already-supported Shop activity. The prior
+`7dda6e0` cartridge cold-loaded and resaved a real shopping day; the new
+cartridge restored that resave without changing any resources, needs,
+field history, score, witnesses or relief credits.

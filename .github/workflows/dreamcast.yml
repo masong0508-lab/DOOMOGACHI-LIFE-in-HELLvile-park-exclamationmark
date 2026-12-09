@@ -153,9 +153,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dreamcast-test-evidence
+          # Retain physical card checkpoints and decoded state with the frames
+          # so cold-restart claims can be independently rechecked after CI.
           path: |
             dc/build/shots/
             dc/build/hoof/shots/
+            dc/build/hoof/*-vmu.bin
+            dc/build/hoof/*-state.json
+            dc/build/hoof/home-day*.log
+            dc/build/hoof/run/system/dc/vmu_save_A1.bin
+            dc/build/hoof/hoof.nm
             dc/build/host/shots/hoof/
             dc/build/host-vmu/out/
             dc/harness/build/flycast_build.log

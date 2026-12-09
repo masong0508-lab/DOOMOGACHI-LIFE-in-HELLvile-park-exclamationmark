@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
-                             check_home_routine, check_home_care)
+                             check_home_routine, check_home_care, check_home_shop)
 
 BLOCK = 8192
 SECTOR = 128
@@ -200,9 +200,30 @@ def relief_and_home_days(boot, card, out, previous_state):
     assert (out / "home-day-care/care-needs.png").read_bytes() == \
            (out / "home-day-care-restart/care-needs-restored.png").read_bytes(), \
         "displayed care needs changed after cold boot"
+    shop_cancelled = checkpoint("home-day-shop-cancel", "press A\npress RIGHT A\nshot pantry-chord\npress B\n"
+                      "press A\npress RIGHT\npress UP\nshot pantry-cancel\nhold A 12\nwait 1\n", actor=0)
+    check_home_cancel(care_restored, shop_cancelled)
+    assert not home_events((out / "home-day-shop-cancel/tty.log").read_text(errors="replace"))
+    bought = checkpoint("home-day-shop", "press A\nhold RIGHT 12\nwait 1\nshot pantry\n"
+                      "press LEFT\nshot home-plans\npress RIGHT\nhold A 12\nwait 1\n"
+                      "expect-log Hoof: home day plan=shop\nshot shop-result\n"
+                      "hold A 12\nwait 1\nwait 80\npress B\nshot shop-needs\npress B\n", actor=0)
+    shop_events = home_events((out / "home-day-shop/tty.log").read_text(errors="replace"))
+    assert len(shop_events) == 1 and shop_events[0][0] == "shop", "held input repeated shopping"
+    shop_state = check_home_shop(shop_cancelled, bought, shop_events[0][-1])
+    assert shop_events[0][1:4] == (shop_state["day"], shop_state["food"], shop_state["serial"])
+    bought_restored = checkpoint("home-day-shop-restart", "press A\npress RIGHT\n"
+                      "shot pantry-restored\npress B\nwait 80\npress B\nshot shop-needs-restored\npress B\n", actor=0)
+    assert bought_restored[12:432] == bought[12:432] and bought_restored[436:508] == bought[436:508], \
+        "cold-boot live RAM lost provisions, charged again, or changed story credits"
+    assert not home_events((out / "home-day-shop-restart/tty.log").read_text(errors="replace"))
+    assert (out / "home-day-shop/shop-needs.png").read_bytes() == \
+           (out / "home-day-shop-restart/shop-needs-restored.png").read_bytes(), \
+        "displayed shopping needs changed after cold boot"
     (out / "home-day-state.json").write_text(json.dumps({"cancelled": cancel_state,
         "supper": supper_state, "routine": routine_state, "care": care_state,
-        "care_restored": home_snapshot(care_restored), "kitchen_return": events[0][-1]}, indent=2) + "\n")
+        "care_restored": home_snapshot(care_restored), "shop": shop_state,
+        "shop_restored": home_snapshot(bought_restored), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
 
 def main():
@@ -344,7 +365,7 @@ press B
     relief_and_home_days(boot, card, out, song_states[-1])
     (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
     print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "
-          "home-day cancellation/supper/rest/care/reload, card recovery and guest play")
+          "home-day cancellation/supper/rest/care/shop/reload, card recovery and guest play")
 
 
 if __name__ == "__main__":

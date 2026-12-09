@@ -104,10 +104,23 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
             a->health=add(a->health,4); b->health=add(b->health,4);
         }
     }
+    if(plan==HOOF_HOME_PLAN_SHOP) {
+        int shopper=-1;
+        /* Pay from the opening funds. The active adult reserves the trip,
+         * so later meals, work and research cannot also claim that person.
+         * A full pantry is a refusal, never a truncated paid purchase. */
+        if(tmp.funds<12 || tmp.food>HOOF_HOME_FOOD_MAX-2u) return 0;
+        for(i=0;i<tmp.count;i++) if(tmp.members[i].id==world.life.actor && capable(&tmp.members[i])) {
+            shopper=(int)i; break;
+        }
+        if(shopper<0) return 0;
+        HoofHomeMember *m=&tmp.members[shopper];
+        tmp.funds-=12; tmp.food+=2; m->energy=sub(m->energy,5); m->action=HOOF_HOME_SHOP;
+    }
     /* Feed those with the greatest hunger first. Dependents win equal-need
      * ties. One affordable shopping activity can provide two more servings. */
     serve(&tmp,order);
-    if(!tmp.food && tmp.funds>=12) {
+    if(plan!=HOOF_HOME_PLAN_SHOP && !tmp.food && tmp.funds>=12) {
         int hungry=0,shopper=-1;
         for(i=0;i<tmp.count;i++) if(ready(&tmp.members[i])&&tmp.members[i].hunger<45) hungry=1;
         if(hungry) for(i=0;i<tmp.count;i++) {

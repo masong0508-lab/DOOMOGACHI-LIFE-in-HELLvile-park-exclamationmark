@@ -398,7 +398,7 @@ static void boundaries(void)
     CHECK(s.world.campaign.life.actor == 1);
     reject_action(&s, HOOF_ACT_SWITCH, s.world.campaign.serial);
     reject_action(&s, (HoofSliceAction)-1, 2);
-    reject_action(&s, (HoofSliceAction)(HOOF_ACT_CARE+1), 2);
+    reject_action(&s, (HoofSliceAction)(HOOF_ACT_SHOP+1), 2);
     reject_move(&s,0,0); reject_move(&s,1,1); reject_move(&s,-5,0);
     reject_move(&s,INT_MIN,0); reject_move(&s,0,INT_MAX);
     serial = s.world.campaign.serial;

@@ -1,0 +1,36 @@
+# Spend the active adult's activity and twelve opening funds on provisions.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=11 actor=0 flags=ff
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+press RIGHT A
+shot home-pantry-chord
+press B
+press A
+press RIGHT
+press UP
+shot home-pantry-cancel
+hold A 12
+wait 1
+press A
+hold RIGHT 12
+wait 1
+shot home-pantry-plan
+press LEFT
+shot home-plans-from-pantry
+press RIGHT
+hold A 12
+wait 1
+expect-log Hoof: home day plan=shop
+shot home-shop-result
+hold A 12
+wait 1
+wait 80
+press B
+shot home-shop-needs
+press B
+press START
+expect-log Hoof: state gen=12 actor=0 flags=ff

@@ -33,7 +33,7 @@ def home_snapshot(wire):
 
 def home_events(log):
     return [(plan, *map(int, values)) for plan, *values in re.findall(
-        r"Hoof: home day plan=(supper|routine|care) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+        r"Hoof: home day plan=(supper|routine|care|shop) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
 
 
 def check_home_cancel(before, after):
@@ -136,3 +136,74 @@ def check_home_care(before, after, kitchen=None):
                 after[pos + 68:pos + 76] == before[pos + 68:pos + 76],
                 "care changed resident identity, ancestry, lifespan or vice history")
     return new
+
+
+def check_home_shop(before, after, kitchen=None):
+    """Verify the actual post-care provision run from the physical save.
+
+    This route has two fed, rested founders; the active adult shops and
+    the other takes the existing paid work activity. Its expected costs,
+    activity IDs and needs are independent of the C model and console log.
+    """
+    old, new = home_snapshot(before), home_snapshot(after)
+    actor = struct.unpack_from("<I", before, 40)[0]
+    require(actor in (0, 1) and before[489] == 4,
+            "shopping route requires a founder and the filed relief order")
+    require(new["day"] == old["day"] + 1 and new["serial"] == old["serial"] + 1,
+            "shopping must commit exactly one actual day and event")
+    require(old["funds"] >= 12 and old["food"] <= 97,
+            "purchase needs twelve opening funds and space for both portions")
+    seeds = [struct.unpack_from("<I", before, pos)[0] for pos in (292, 372)]
+    roll = seeds[0] ^ ((seeds[1] * 0x85ebca77) & 0xFFFFFFFF) ^ ((new["day"] * 0x9e3779b1) & 0xFFFFFFFF)
+    roll ^= roll >> 16
+    roll = (roll * 0x7feb352d) & 0xFFFFFFFF
+    roll ^= roll >> 15
+    portions = 2 if (roll & 3) == 0 else 0
+    require(kitchen is None or kitchen == portions // 2,
+            "shopping's kitchen log disagrees with saved seeds and day")
+    wage = 8 + old["people"][1-actor]["wage_skill"] // 20
+    require(new["funds"] == old["funds"] - 12 + wage and
+            new["food"] == min(99, old["food"] + 2 + portions) and
+            new["materials"] == old["materials"],
+            "shopping must charge twelve, buy two portions, and pay only the other resident's actual wage")
+    for i, (a, b) in enumerate(zip(old["people"], new["people"])):
+        require(a["hunger"] >= 57 and a["energy"] >= 50 and a["social"] >= 58 and a["health"] >= 35,
+                "the shopping route must begin with fed, rested founders")
+        require((a["flags"] & 7) == 7 and b["flags"] == a["flags"] and b["id"] == a["id"] and
+                b["peer"] == 0xFFFFFFFF and b["action"] == (3 if i == actor else 6),
+                "active founder must SHOP while the other founder WORKs, without social peers")
+        require(b["hunger"] == a["hunger"] - 12 and b["energy"] == a["energy"] - (15 if i == actor else 28) and
+                b["social"] == a["social"] - 8 and b["health"] == a["health"],
+                "shopping/work must apply ordinary daily needs and the real activity's energy cost")
+        require(b["wage_skill"] == a["wage_skill"] and b["reserved"] == a["reserved"] == 0,
+                "shopping altered employment skill or consumed reserved bytes")
+    require(after[436:508] == before[436:508] and after[492:508] == bytes(16),
+            "shopping changed position, story/score/witness credits or the reserved tail")
+    require(after[32:88] == before[32:88], "shopping changed the life ledger, research or learned skills")
+    for pos in (272, 352):
+        require(after[pos:pos + 64] == before[pos:pos + 64] and
+                after[pos + 68:pos + 76] == before[pos + 68:pos + 76],
+                "shopping changed resident identity, ancestry, lifespan or vice history")
+    return new
+
+
+def check_shop_negative_controls(before, after):
+    """The wire oracle must reject plausible wrong results with valid CRCs."""
+    actor = struct.unpack_from("<I", before, 40)[0]
+    cases = [(96, "<I", 12, "free purchase"), (96, "<I", -12, "double charge"),
+             (100, "<H", -2, "missing provisions"), (92, "<I", 1, "duplicate day"),
+             (28, "<I", 1, "duplicate event"),
+             (108 + actor*16 + 10, "B", 5, "missing shopping energy cost"),
+             (108 + actor*16 + 13, "B", 3, "shopper also worked"),
+             (489, "B", -1, "lost relief credit")]
+    for at, fmt, delta, label in cases:
+        bad = bytearray(after)
+        struct.pack_into(fmt, bad, at, struct.unpack_from(fmt, bad, at)[0] + delta)
+        for start, stop in ((24, 88), (20, 268), (4, 432), (0, 508)):
+            struct.pack_into("<I", bad, stop, zlib.crc32(bad[start:stop]))
+        try:
+            check_home_shop(before, bytes(bad))
+        except AssertionError:
+            continue
+        raise AssertionError(f"shopping wire checker accepted {label}")
+    return len(cases)

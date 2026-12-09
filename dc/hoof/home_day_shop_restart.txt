@@ -1,0 +1,17 @@
+# Cold boot reads the pantry without charging again; resave actual live RAM.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=12 actor=0 flags=ff
+hold A 12
+wait 1
+expect-log Hoof: home plans opened
+press RIGHT
+shot home-pantry-restored
+press B
+wait 80
+press B
+shot home-shop-needs-restored
+press B
+press START
+expect-log Hoof: state gen=13 actor=0 flags=ff
