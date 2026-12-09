@@ -27,6 +27,9 @@ static int saw_preview;
 static char preview_actions[2][32],preview_reason[80],preview_plan[32],work_goal[40];
 static unsigned preview_needs[2][3];
 static unsigned receipt_skill,receipt_wage;
+static int capture_notebook;
+static unsigned notebook_text_count;
+static struct { int x,y,right; char text[80]; } notebook_text[80];
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -73,6 +76,7 @@ void plat_clear(uint8_t color)
     (void)color;
     preview_plan[0]=work_goal[0]=0;
     receipt_skill=receipt_wage=UINT32_MAX;
+    notebook_text_count=0;
 }
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
@@ -96,6 +100,22 @@ void plat_text(int x,int y,const char *text,uint8_t color)
         fprintf(stderr,"Text bounds: (%d,%d)..%d: %s\n",x,y,right,text);
     CHECK(x >= 0 && right < 240 && y >= 0 && y+8 <= 160);
     CHECK(x+40 >= 0 && right+40 < 320 && y+40 >= 0 && y+48 <= 240);
+    if(capture_notebook && *text) {
+        CHECK(notebook_text_count<80 && strlen(text)<80);
+        for(unsigned i=0;i<notebook_text_count;i++) {
+            int overlaps=x<=notebook_text[i].right && right>=notebook_text[i].x &&
+                         y<notebook_text[i].y+8 && y+8>notebook_text[i].y;
+            if(overlaps) fprintf(stderr,"Notebook text overlaps: '%s' and '%s'\n",text,notebook_text[i].text);
+            CHECK(!overlaps);
+        }
+        if(notebook_text_count<80) {
+            notebook_text[notebook_text_count].x=x;
+            notebook_text[notebook_text_count].y=y;
+            notebook_text[notebook_text_count].right=right;
+            snprintf(notebook_text[notebook_text_count].text,80,"%s",text);
+            ++notebook_text_count;
+        }
+    }
     if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK")) saw_home=1;
     if (!strcmp(text,"HOME WORK")) ++work_pages;
     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
@@ -129,6 +149,23 @@ static void press(uint32_t button)
 {
     hoof_game_tick(0);
     hoof_game_tick(button);
+}
+
+static int notebook_shows(const char *text)
+{
+    for(unsigned i=0;i<notebook_text_count;i++)
+        if(!strcmp(notebook_text[i].text,text)) return 1;
+    return 0;
+}
+
+static int notebook_number(int x,int y,unsigned value)
+{
+    char wanted[11];
+    snprintf(wanted,sizeof wanted,"%u",value);
+    for(unsigned i=0;i<notebook_text_count;i++)
+        if(notebook_text[i].x==x && notebook_text[i].y==y &&
+           !strcmp(notebook_text[i].text,wanted)) return 1;
+    return 0;
 }
 
 static void expect_footer(const char *wanted)
@@ -548,6 +585,61 @@ int main(int argc,char **argv)
             CHECK(receipt_skill==training[t].next_skill && receipt_wage==training[t].next_wage);
             press(BTN_B);
         }
+    }
+    /* The notebook's household page reads the real residents anywhere,
+     * including maximum counters, an unemployed/away member and either
+     * active resident. Navigation and returning from the studio must not
+     * apply a day, mutate the score or write a checkpoint. */
+    for(unsigned who=0;who<2;who++) {
+        *live=initial;
+        if(who) CHECK(hoof_slice_act(live,HOOF_ACT_SWITCH,live->world.campaign.serial+1u));
+        live->world.home.day=who?UINT32_MAX:123u;
+        live->world.home.funds=HOOF_HOME_FUNDS_MAX;
+        live->world.home.food=HOOF_HOME_FOOD_MAX;
+        for(unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=(uint8_t)(41+5*i); m->social=(uint8_t)(63+5*i);
+            m->energy=(uint8_t)(52+5*i); m->health=(uint8_t)(74+5*i);
+            m->wage_skill=(uint8_t)(85+5*i);
+            m->action=i?HOOF_HOME_RESEARCH:HOOF_HOME_WORK;
+        }
+        live->world.home.members[1u-who].flags&=(uint8_t)~(HOOF_HOME_JOB|HOOF_HOME_PRESENT);
+        HoofSlice before=*live;
+        unsigned calls=save_calls, old_writes=writes;
+        uint8_t stored[sizeof banks]; memcpy(stored,banks,sizeof stored);
+        capture_notebook=1;
+        press(BTN_B); press(BTN_LEFT);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_LEFT);
+        hoof_game_draw(0);
+        CHECK(notebook_shows("HOUSEHOLD") && notebook_shows("< Case file"));
+        CHECK(notebook_shows("Riley") && notebook_shows("Jules"));
+        CHECK(notebook_shows("Active") && notebook_shows("Away") && notebook_shows("--"));
+        CHECK(notebook_shows("Went to work") && notebook_shows("Studied"));
+        CHECK(notebook_number(134,16,before.world.home.day));
+        CHECK(notebook_number(44,123,HOOF_HOME_FUNDS_MAX));
+        CHECK(notebook_number(160,123,HOOF_HOME_FOOD_MAX));
+        for(unsigned i=0;i<2;i++) {
+            int y=30+(int)i*47;
+            const HoofHomeMember *m=&before.world.home.members[i];
+            CHECK(notebook_number(74,y+22,m->hunger));
+            CHECK(notebook_number(147,y+22,m->social));
+            CHECK(notebook_number(211,y+22,m->energy));
+            CHECK(notebook_number(87,y+33,m->health));
+            CHECK(notebook_number(150,y+33,m->wage_skill));
+            if(i==who) CHECK(notebook_number(208,y+33,8+m->wage_skill/20));
+        }
+        press(BTN_A); hoof_game_draw(0); CHECK(notebook_shows("FIELD COLLECTION"));
+        press(BTN_LEFT); press(BTN_R); hoof_game_draw(0); CHECK(notebook_shows("PARKS WORK ORDER"));
+        press(BTN_LEFT); press(BTN_RIGHT); hoof_game_draw(0); CHECK(notebook_shows("RELIEF ORDER"));
+        CHECK(notebook_shows(HOOF_B_KEY " Close  START Save  > Case"));
+        press(BTN_RIGHT); hoof_game_draw(0); CHECK(notebook_shows("SHARED FIELD NOTEBOOK"));
+        if(who) CHECK(notebook_shows("99999+"));
+        press(BTN_LEFT); press(BTN_L); press(BTN_B); hoof_game_draw(0);
+        CHECK(notebook_shows("HOUSEHOLD"));
+        press(BTN_LEFT); press(BTN_B);
+        capture_notebook=0;
+        CHECK(!memcmp(live,&before,sizeof before));
+        CHECK(save_calls==calls && writes==old_writes && !memcmp(stored,banks,sizeof stored));
     }
     printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
     return failures != 0;

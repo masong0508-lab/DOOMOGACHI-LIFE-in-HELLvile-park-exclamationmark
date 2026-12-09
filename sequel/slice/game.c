@@ -60,7 +60,7 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER };
+enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER, HOUSEHOLD_NOTES };
 static enum NotebookPage notebook_page;
 static int overview;
 
@@ -218,6 +218,25 @@ static void number(int x, int y, unsigned n, uint8_t color)
     plat_text(x, y, buf + i, color);
 }
 
+static void compact_day(int x,int y,unsigned day,uint8_t color)
+{
+    if(day>99999u) plat_text(x,y,"99999+",color);
+    else number(x,y,day,color);
+}
+
+static void draw_home_resources(const HoofHome *home,int y)
+{
+    plat_text(8,y,"Funds",TEAL); number(44,y,home->funds,INK);
+    plat_text(124,y,"Food",TEAL); number(160,y,home->food,INK);
+}
+
+static const char *home_activity(unsigned action)
+{
+    static const char *const names[]={"Waiting","Away","Ate a meal","Bought food","Rested",
+        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
+    return action<HOOF_HOME_ACTIONS?names[action]:names[HOOF_HOME_NONE];
+}
+
 static void title_text(int x, int y, uint8_t color)
 {
     plat_text(x, y, "BOREagotchi TIME!", color);
@@ -319,10 +338,37 @@ static void case_file(void)
     plat_text(8, 94, "Survey", INK); number(50, 94, r->work[HOOF_SURVEY], INK); plat_text(65, 94, "/60", INK);
     plat_text(118, 94, "Archive", INK); number(168, 94, r->work[HOOF_ARCHIVE], INK); plat_text(183, 94, "/80", INK);
     plat_text(8, 107, "Lab supplies", TEAL); number(90, 107, r->stock, INK);
-    plat_text(132, 107, "Home day", TEAL); number(192, 107, game.world.home.day, INK);
+    plat_text(132, 107, "Home day", TEAL); compact_day(192, 107, game.world.home.day, INK);
     plat_text(8, 121, "Funds", INK); number(43, 121, game.world.home.funds, INK);
     plat_text(94, 121, "Food", INK); number(121, 121, game.world.home.food, INK);
     plat_text(150, 121, "Materials", INK); number(208, 121, game.world.home.materials, INK);
+}
+
+/* Read the live household only. Opening the notebook never predicts or
+ * commits a plan; recorded actions describe the last household day. */
+static void household_notes(void)
+{
+    const HoofHome *home=&game.world.home;
+    plat_text(106,16,"Day",MINT); number(134,16,home->day,PAPER);
+    for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
+        const HoofHomeMember *m=&home->members[i];
+        int y=30+(int)i*47;
+        plat_image(9,y,&bodies[i*16u],1,0,0);
+        plat_text(45,y,residents[i],TEAL);
+        plat_text(181,y,!(m->flags&HOOF_HOME_PRESENT)?"Away":i==actor()?"Active":"Present",TEAL);
+        plat_text(45,y+11,"Last:",TEAL);
+        plat_text(81,y+11,!home->day?"No day yet":m->action==HOOF_HOME_RESEARCH?
+            "Studied":home_activity(m->action),INK);
+        plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
+        plat_text(105,y+22,"Social",INK); number(147,y+22,m->social,INK);
+        plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
+        plat_text(45,y+33,"Health",INK); number(87,y+33,m->health,INK);
+        plat_text(116,y+33,"Skill",INK); number(150,y+33,m->wage_skill,INK);
+        plat_text(178,y+33,"Wage",INK);
+        if(m->flags&HOOF_HOME_JOB) number(208,y+33,8+m->wage_skill/20,INK);
+        else plat_text(208,y+33,"--",INK);
+    }
+    draw_home_resources(home,123);
 }
 
 static void order_peg(int y, HoofSliceAction action, const char *place)
@@ -391,10 +437,12 @@ static void notebook(void)
 {
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
-    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER"};
+    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD"};
     plat_text(8, 8, titles[notebook_page], PAPER);
     plat_text(188, 8, resident(actor()), MINT);
-    if (notebook_page == RELIEF_ORDER) relief_order();
+    plat_text(8,16,notebook_page==HOUSEHOLD_NOTES?"< Case file":"< Household",MINT);
+    if (notebook_page == HOUSEHOLD_NOTES) household_notes();
+    else if (notebook_page == RELIEF_ORDER) relief_order();
     else if (notebook_page == WORK_ORDER) work_order();
     else if (notebook_page == COLLECTION) field_collection();
     else case_file();
@@ -403,7 +451,8 @@ static void notebook(void)
     plat_text(88, 137, notebook_page == WORK_ORDER ? HOOF_R_KEY " Case" : HOOF_R_KEY " Order", PAPER);
     plat_text(145, 137, HOOF_L_KEY, MINT); plat_text(160, 137, studio_destination(), PAPER);
     plat_text(8, 149, notice_ticks ? notice : game.watch_confirmed ?
-        HOOF_B_KEY " Close  START Save  > Relief" : HOOF_B_KEY " Close      START Save", PAPER);
+        (notebook_page==RELIEF_ORDER?HOOF_B_KEY " Close  START Save  > Case":
+         HOOF_B_KEY " Close  START Save  > Relief") : HOOF_B_KEY " Close      START Save", PAPER);
 }
 
 static int contextual(HoofSlicePlace p)
@@ -654,8 +703,7 @@ static void open_home_preview(void)
 static void home_day_counter(unsigned day)
 {
     plat_text(166,8,"Day",MINT);
-    if(day>99999u) plat_text(192,8,"99999+",PAPER);
-    else number(192,8,day,PAPER);
+    compact_day(192,8,day,PAPER);
 }
 
 static const char *home_plan_name(void)
@@ -668,8 +716,6 @@ static const char *home_plan_name(void)
 
 static void draw_home_members(const HoofHome *home,int result)
 {
-    static const char *const home_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
-        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
     int care=result==HOOF_HOME_SCENE_CARE;
     int work=result==HOOF_HOME_SCENE_WORK_PRACTICE;
     for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
@@ -677,7 +723,7 @@ static void draw_home_members(const HoofHome *home,int result)
         int y=31+(int)i*39;
         plat_image(9,y,&bodies[i*16u],1,0,0);
         plat_text(45,y,residents[i],TEAL);
-        plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":home_actions[m->action],INK);
+        plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":home_activity(m->action),INK);
         plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
         plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
         plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
@@ -689,12 +735,6 @@ static void draw_home_work_gain(const HoofHome *home)
     unsigned skill=home->members[actor()].wage_skill;
     plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
     plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
-}
-
-static void draw_home_resources(const HoofHome *home,int y)
-{
-    plat_text(8,y,"Funds",TEAL); number(44,y,home->funds,INK);
-    plat_text(124,y,"Food",TEAL); number(160,y,home->food,INK);
 }
 
 static void draw_home_preview(void)
@@ -1014,6 +1054,9 @@ void hoof_game_tick(uint32_t buttons)
         open_studio();
     } else if (page == NOTEBOOK && (pressed & BTN_A)) {
         notebook_page = notebook_page == COLLECTION ? CASE_FILE : COLLECTION;
+        notice_ticks = 0;
+    } else if (page == NOTEBOOK && (pressed & BTN_LEFT)) {
+        notebook_page = notebook_page == HOUSEHOLD_NOTES ? CASE_FILE : HOUSEHOLD_NOTES;
         notice_ticks = 0;
     } else if (page == NOTEBOOK && game.watch_confirmed && (pressed & BTN_RIGHT)) {
         notebook_page = notebook_page == RELIEF_ORDER ? CASE_FILE : RELIEF_ORDER;

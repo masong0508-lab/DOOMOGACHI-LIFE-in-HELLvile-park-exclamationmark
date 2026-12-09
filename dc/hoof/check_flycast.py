@@ -195,6 +195,7 @@ def main(build):
               "home-work-preview-plan", "home-work-preview-readonly", "home-work-preview-returned",
               "home-work-preview-save", "home-work-preview-saved", "home-work-preview", "home-work-plan-returned",
               "home-work-result", "home-work-needs", "home-work-restored-plan", "home-work-restored-needs",
+              "home-work-household", "home-work-needs-returned", "home-work-restored-household",
               "home-work-routine-plan", "home-work-wages", "home-work-wage-needs", "home-work-wage-restored-needs"]
     for name in names:
         with Image.open(build / "shots" / (name + ".png")) as im:
@@ -238,6 +239,12 @@ def main(build):
     for before, after in (("home-work-needs", "home-work-restored-needs"), ("home-work-wage-needs", "home-work-wage-restored-needs")):
         if ImageChops.difference(captures[before], captures[after]).getbbox():
             raise ValueError("displayed workday needs changed after cold boot")
+    for before, after in (("home-work-needs", "home-work-needs-returned"),
+                          ("home-work-household", "home-work-restored-household")):
+        if ImageChops.difference(captures[before], captures[after]).getbbox():
+            raise ValueError("household overview changed the case file or lost cold-boot state")
+    if not ImageChops.difference(captures["home-work-needs"], captures["home-work-household"]).getbbox():
+        raise ValueError("Left did not open the household overview")
     print(f"Hoof disc: {len(captures)} Flycast captures, both witnesses, relief handovers and payment, "
           "home-day cancellation/supper/rest/recovery/shopping/work practice/later wages and cold restart, 2 cameras, "
           "both notebook checkpoints on VMU A1 and the missing-VMU prompt")

@@ -5,6 +5,33 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 9 continuation: correct gifts, household overview and VMU reads
+
+Shared-home visits retain the selected gift recipient separately from the
+canonical room address. The gift labels name that resident, and their
+wishes, thanks, talk and reaction follow the same identity. The shared entry
+greeting fits full-length names without repeating both names from the HUD.
+No new saved or scene fields are added.
+
+Hoof's notebook adds a read-only household overview on Left. Both residents'
+needs, health, skill, usual wage and last activity are visible with the live
+day and resources. Current state stays separate from home-plan previews.
+The small case-file day counter is bounded, while the overview shows the
+full value. Console journeys check navigation and cold-restored images.
+
+Hoof's Dreamcast adapter reuses VMU metadata only after installing connection
+callbacks. Device/epoch changes and failed operations invalidate it. The
+focused two-bank save drops from 24 to 9 block reads with the same seven
+writes; both bank scans and complete written-bank verification remain.
+These I/O counts do not establish physical-VMU timing. The release evidence
+records the separate paired emulator measurement. Existing interrupted-write
+orphan blocks remain unresolved.
+
+GBA renderer code stays unchanged in this pass. The retained Graveyard and
+Sewers profiles did not justify another small boundary shortcut as a scene
+FPS improvement. Steady 30 drawn FPS and the complete 120x80 minimum remain
+active objectives. See the [changes, regression coverage and limits](benchmarks/boregotchi-hoof-household-2026-12-09.md).
+
 ## December 9 continuation: clearer creator and household outcomes
 
 The original creator keeps the selected row's action and START Menu in its

@@ -68,6 +68,15 @@ belong to the person who received the gift. Visiting the shared home credits
 both residents for home-visit progress and keeps one entry in the recent-home
 list.
 
+When giving a new gift, the recipient is the person whose **Home** you
+selected. The catalog and placement header name that person. Both entrances
+still lead to the same shared room, but the selected resident keeps their
+own wants, thank-you credit, talk and reaction. An absent recipient stays
+absent; leaving their gift does not summon them. The shared greeting is
+short enough for two full-length names in the HUD. Gift labels reuse the
+existing translation; the compact shared greeting currently uses English
+fallback.
+
 A room that has reached its object limit refuses another gift before spending
 the item or recording it. This also applies when combining both residents'
 earlier gifts fills the generated shared room.
@@ -78,6 +87,20 @@ processing continues, including proposals and other romance events. A weaker
 casual bond does not silently delete the home. Explicitly moving a resident
 into the player's household ends their earlier cohabitation while preserving
 the friendship.
+
+## Universe's Hoof: read the household notebook
+
+Open the notebook anywhere with **B/Circle**, then press **Left** for the
+household overview. It shows Riley and Jules's current fullness, social need,
+rest, health, work skill and usual wage, along with the last household day's
+activity. The page distinguishes the active resident, a present housemate
+and an absent housemate. A resident without a job has no quoted wage.
+
+The full day count, shared funds and food remain visible. **Left** returns
+to the case file; the existing collection, work order, relief, studio, close
+and manual-save controls remain available. Reading and navigation do not
+advance a day or write a checkpoint. The page reports current state; home
+plan previews remain the separate way to see a proposed day's outcome.
 
 ## Universe's Hoof: home after the relief order
 

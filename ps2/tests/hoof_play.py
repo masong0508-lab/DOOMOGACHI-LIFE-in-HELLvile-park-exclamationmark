@@ -429,6 +429,10 @@ def home_work(emulator, iso, out, base_env):
         key("z", 1.2)
         key("x")
         shot("needs")
+        key("Left")
+        shot("household")
+        key("Left")
+        shot("needs-returned")
         key("x")
 
     practiced = boot("practice", practice)
@@ -442,6 +446,9 @@ def home_work(emulator, iso, out, base_env):
         key("x")
         key("x")
         shot("needs")
+        key("Left")
+        shot("household")
+        key("Left")
         key("x")
         require(card_images(card) == before_reading, "reading restored practice auto-wrote the card")
 
@@ -483,6 +490,12 @@ def home_work(emulator, iso, out, base_env):
     for phase in ("practice", "wages"):
         require(field_sample(folder / f"{phase}-needs.png") == field_sample(folder / f"{phase}-restart-needs.png"),
                 "displayed workday needs changed after cold boot")
+    require(field_sample(folder / "practice-needs.png") == field_sample(folder / "practice-needs-returned.png"),
+            "household overview did not return to the same case file")
+    require(field_sample(folder / "practice-household.png") == field_sample(folder / "practice-restart-household.png"),
+            "household overview changed after cold restart")
+    require(field_sample(folder / "practice-household.png") != field_sample(folder / "practice-needs.png"),
+            "Left did not open a distinct household overview")
     (folder / "summary.json").write_text(json.dumps({
         "source_file": "ps2/tests/fixtures/hoof_home_plans.hfs", "source_payload_sha256": HOME_FIXTURE_SHA256,
         "cancelled": home_snapshot(cancelled), "practiced": practice_state, "restored": home_snapshot(restored),
