@@ -4,7 +4,7 @@
 
 A GBA VBlank timing fix prevents an otherwise correct image from shifting
 when an interrupt leaves frame publication too late. All 5,890 combat replay
-frames match the corrected reference and complete publication in VBlank.
+frames match the corrected reference, with publication markers in VBlank.
 The wall kernel also reuses exact magnified samples on spans of four to seven
 rows, passing 8,192 independent ARM cases. It recovers eight IWRAM bytes;
 the original's main-stack reserve is 6,184 bytes against the unchanged
@@ -14,7 +14,7 @@ The original game's GBA Library lobby retains its unchanged paragraph while
 the books, Quillby, dust, glint and progress bar remain animated. Two longer
 paired windows improve from 23.1 to 24.1 and 20.9 to 22.0 drawn FPS. Peak
 work stays above budget, and the steady 30 FPS goal remains open.
-The complete-image checks pass: 648 GBA frames against the old cartridge
+The complete-image checks pass: 648 GBA frames against the publication-corrected reference
 and 13,440 native cache-on/off comparisons across both resolutions, all
 fonts and the two currently ready languages. PS1, PS2 and Dreamcast keep
 their existing Library drawing path.
