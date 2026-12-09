@@ -30,12 +30,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: candidate
-          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.baseline || '1cf1a4764dc2afa3ac99f509a71244a61a10d0e3' }}
           path: baseline
-          persist-credentials: false
       - uses: actions/cache@v4
         with:
           path: ~/apt-debs/*.deb
