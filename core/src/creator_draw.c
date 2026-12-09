@@ -1818,8 +1818,11 @@ static int draw_hint(void)
             break;
         }
         if ((cr.t / 120) % 4 == 3) {          /* CR6: the section jump */
-            s = crl.big ? "SELECT + Up/Down: jump to the next section   L/R Tab"
-                        : "SELECT+Up/Down: next section";
+            static const UiPrompt section_bar[] = {
+                { BTN_SELECT | BTN_UP | BTN_DOWN, 0, "Section" },
+                { BTN_L | BTN_R, 1, "Tab" }
+            };
+            bar = section_bar; nbar = (int)DOOMO_COUNTOF(section_bar);
             break;
         }
         if (!crl.big && (cr.t / 120) % 4 == 1 && row && cr_row_help(row)[0]) {   /* CR6: what the row is for */

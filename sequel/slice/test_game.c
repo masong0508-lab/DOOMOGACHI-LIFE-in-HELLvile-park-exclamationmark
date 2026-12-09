@@ -19,7 +19,7 @@ static HoofSlice *live;
 static uint8_t banks[2][HOOF_SLICE_WIRE];
 static int occupied[2], read_error;
 static char footer[80];
-static int saw_home;
+static int saw_home,rested_meals,health_labels;
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -83,6 +83,8 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     CHECK(x >= 0 && right < 240 && y >= 0 && y+8 <= 160);
     CHECK(x+40 >= 0 && right+40 < 320 && y+40 >= 0 && y+48 <= 240);
     if (!strcmp(text,"HOME TOGETHER")) saw_home=1;
+    if (!strcmp(text,"Rested and ate")) ++rested_meals;
+    if (!strcmp(text,"Health")) ++health_labels;
     if (x==8 && y==150) {
         CHECK(strlen(text) < sizeof footer);
         snprintf(footer,sizeof footer,"%s",text);
@@ -97,7 +99,7 @@ static void press(uint32_t button)
 
 static void expect_footer(const char *wanted)
 {
-    footer[0]=0; saw_home=0;
+    footer[0]=0; saw_home=rested_meals=health_labels=0;
     hoof_game_draw(0);
     CHECK(saw_home);
     if (strcmp(footer,wanted)) {
@@ -141,13 +143,13 @@ int main(int argc,char **argv)
     CHECK(live->world.home.day == 0 && hoof_slice_near(live) == HOOF_PLACE_HOME);
     press(BTN_A); /* Title to field. */
 
-    /* Both selected plans and both actual results share the same feedback
+    /* All selected plans and actual results share the same feedback
      * path. Real journal scanning rejects absent and foreign media. */
-    for (unsigned plan=0;plan<2;plan++) {
+    for (unsigned plan=0;plan<3;plan++) {
         HoofSlice before=*live;
         unsigned calls=save_calls;
         press(BTN_A);
-        if (plan) press(BTN_DOWN);
+        for (unsigned i=0;i<plan;i++) press(BTN_DOWN);
         expect_footer(choose);
         CHECK(!memcmp(live,&before,sizeof before) && save_calls == calls);
         save_feedback(0,choose);
@@ -168,7 +170,15 @@ int main(int argc,char **argv)
         CHECK(live->x == before.x && live->y == before.y);
         CHECK(save_calls == calls && !memcmp(stored,banks,sizeof stored));
         if (!plan) CHECK(live->world.home.members[0].action == HOOF_HOME_SOCIAL);
-        else CHECK(live->world.home.members[0].action == HOOF_HOME_WORK);
+        else if (plan==1) CHECK(live->world.home.members[0].action == HOOF_HOME_WORK);
+        else {
+            CHECK(rested_meals==2 && health_labels==2);
+            CHECK(live->world.home.members[0].action == HOOF_HOME_REST &&
+                  live->world.home.members[1].action == HOOF_HOME_REST);
+            CHECK(live->world.home.funds==before.world.home.funds);
+            CHECK(live->world.home.members[0].energy==before.world.home.members[0].energy+25);
+            CHECK(live->world.home.members[0].health==before.world.home.members[0].health+4);
+        }
         save_feedback(0,next);
         save_feedback(HOOF_SAVE_IO,next);
         save_feedback(HOOF_SAVE_FOREIGN,next);

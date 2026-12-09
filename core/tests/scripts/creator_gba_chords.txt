@@ -1,0 +1,141 @@
+# Creator undo/redo through physical handheld buttons and both release orders.
+# runner-flags: --gba-input
+# The same script also runs on the shipping GBA ROM with gba/build/harness.
+wait 70
+scene TITLE
+wait 8
+story-welcome-home
+push CREATOR -1
+wait 40
+# Make one reversible height edit, then return to the species part row.
+press DOWN
+press DOWN
+press DOWN
+press RIGHT
+press UP
+press UP
+press UP
+wait 20
+
+# Undo: release A before SELECT. The fresh A/START route must open part search,
+# proving that the editor stayed active instead of opening the turntable.
+down SELECT
+wait 2
+down A
+wait 2
+release A
+wait 2
+release SELECT
+wait 12
+shot undo_face_first
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# Redo: release B before SELECT, then check the same fresh-button route.
+down SELECT
+wait 2
+down B
+wait 2
+release B
+wait 2
+release SELECT
+wait 12
+shot redo_face_first
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# Undo: releasing SELECT first must not turn the held A into a grid press.
+down SELECT
+wait 2
+down A
+wait 2
+release SELECT
+wait 2
+release A
+wait 12
+shot undo_select_first
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# Redo: releasing SELECT first must not turn the held B into Discard.
+down SELECT
+wait 2
+down B
+wait 2
+release SELECT
+wait 2
+release B
+wait 12
+expect-scene CREATOR
+shot redo_select_first
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+
+# Independent SELECT and B still enter and leave the turntable.
+press SELECT
+wait 20
+shot independent_turntable
+press B
+wait 4
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+
+# Section jumps retain the editor, and review still follows START, SELECT.
+press R
+down SELECT
+wait 2
+down DOWN
+wait 2
+release
+wait 12
+shot section_jump
+press START
+press SELECT
+wait 20
+shot review_after_chords
+press A
+wait 12
+expect-scene TEXT_ENTRY
+# Cancel naming and discard the draft through fresh B presses.
+press B
+wait 4
+press B
+wait 12
+expect-scene CONFIRM
+press LEFT
+press A
+wait 8
+expect-scene TITLE

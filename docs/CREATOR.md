@@ -15,6 +15,7 @@ creator module.
 | `core/tests/test_creator.c`, `test_creator_review.c`, `test_part_icons.c`, `test_panel.c` (creator case) | headless editor, review, story-lock, callback, shared-home and rendering tests |
 | `core/data/parts/catalog/`, `core/src/part_meta.c`, `core/src/part_age.c` | the part catalog (CR1) and the age gate for parts (CR12), below |
 | `core/tests/scripts/creator.txt`, `creator_hellvile.txt`, `creator_grid.txt` | runner walkthroughs (65 screenshots per resolution) |
+| `core/tests/scripts/creator_gba_chords.txt` | physical GBA undo/redo release orders, fresh-button search, review and cancellation; shared by the native runner and the GBA harness |
 | `gba/harness/scripts/creator_scroll.txt` (`make -C gba test-creator`), `creator_profile.txt` | GBA speed gates and profile (CR9) |
 
 ## Opening it
@@ -121,6 +122,13 @@ ears, nose, mouth, fangs, horns, tail, wings, halo, fur marking, eye count -
 | SELECT (tap) | turntable | show all (clears the chip and the search) | - | back |
 | SELECT + UP / DOWN | jump to the first row of the previous / next section of the tab | - | - | - |
 | X / Y | undo / redo (GBA: SELECT+A / SELECT+B) | - | - | - |
+
+The GBA undo/redo chords keep the player on the current editor row when either
+button is released first, or both are released together. A later SELECT tap
+still opens the turntable, and a new A/B press works normally. The periodic
+section-jump tip uses the controller's mapped button name: SELECT on GBA and
+PlayStation, **START+Y** on Dreamcast. Its compact section and tab labels use
+the existing translations and fit both screen sizes.
 
 The START menu lists only what applies, in five groups with a thin rule
 between them: **Move in! / All done!** | Randomise (one entry: LEFT / RIGHT
@@ -1147,6 +1155,14 @@ premade citizen in place, cancelling, the protagonist, undo/redo, locks and
 grandfathering, the randomiser vs locks, species parts, copying a premade
 look, nicknames and their save chunk, drawing every phase at both sizes)
 and both runner scripts at 240x160 and 320x240.
+
+The undo/redo controller regressions pass physical GBA input masks through the
+real input layer. They check releasing the face button first, SELECT first, or
+both together, while preserving the selected row and timeline. The section-tip
+check draws the actual creator for GBA, PlayStation and Dreamcast button names
+in English and Spanish at both resolutions. The handheld chord script also
+opens the part-search keyboard after each edit; an accidental turntable or
+leaked A/B press cannot pass that route.
 
 CR10 known limits (lander review, 2026-11-15): the PS1 look pool is 384 B, so a GBA or Dreamcast look with more than
 about 40 deep runs loads on the PS1 with an empty pool (nicknames and gene bits stay) and the next PS1 save drops it.

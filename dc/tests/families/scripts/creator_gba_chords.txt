@@ -1,0 +1,130 @@
+# Dreamcast native-control counterpart of the handheld creator chord route.
+# This same-name override keeps family-test2 on the real DC pad: X is undo,
+# Y is redo, and dcrun's SELECT alias is the physical START+Y chord.
+# Observation ticks match the shared route for native screenshot comparison;
+# the shared core script still tests physical SELECT+A/B with --gba-input.
+wait 70
+scene TITLE
+wait 8
+story-welcome-home
+push CREATOR -1
+wait 40
+# Make one reversible height edit, then return to the species part row.
+press DOWN
+press DOWN
+press DOWN
+press RIGHT
+press UP
+press UP
+press UP
+wait 20
+
+# Dedicated X undoes; a fresh A/START still opens part search.
+wait 2
+down X
+wait 2
+release X
+wait 14
+shot undo_x
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# Dedicated Y redoes without opening Discard through the B button.
+wait 2
+down Y
+wait 2
+release Y
+wait 14
+shot redo_y
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# A longer X hold still leaves the editor ready for a fresh A/START.
+wait 2
+down X
+wait 4
+release X
+wait 12
+shot undo_x_held
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+expect-scene CREATOR
+
+# A longer Y hold also returns to the editor, then accepts fresh buttons.
+wait 2
+down Y
+wait 4
+release Y
+wait 12
+expect-scene CREATOR
+shot redo_y_held
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+
+# Physical START+Y enters the turntable; B leaves it without discarding.
+press SELECT
+wait 20
+shot independent_turntable
+press B
+wait 4
+press A
+press START
+wait 12
+expect-scene TEXT_ENTRY
+press B
+wait 4
+press B
+wait 4
+
+# START+Y with Down jumps sections; START then START+Y opens review.
+press R
+down SELECT
+wait 2
+down DOWN
+wait 2
+release
+wait 12
+shot section_jump
+press START
+press SELECT
+wait 20
+shot review_after_chords
+press A
+wait 12
+expect-scene TEXT_ENTRY
+# Cancel naming and discard the draft through fresh B presses.
+press B
+wait 4
+press B
+wait 12
+expect-scene CONFIRM
+press LEFT
+press A
+wait 8
+expect-scene TITLE

@@ -15,7 +15,8 @@ import zlib
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
-from home_day_checks import home_snapshot, home_events, check_home_cancel, check_home_supper, check_home_routine
+from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
+                             check_home_routine, check_home_care)
 
 BLOCK = 8192
 SECTOR = 128
@@ -178,8 +179,30 @@ def relief_and_home_days(boot, card, out, previous_state):
                     "shot plans\npress B\npress B\nshot saved-needs\npress B\n")
     assert restored[0] == previous_state and card.read_bytes() == saved, "reading plans rewrote the card"
     assert not home_events((out / "home-day-restart/tty.log").read_text(errors="replace"))
+
+    care = checkpoint("home-day-care", "press A\nexpect-log Hoof: home plans opened\n"
+                      "press DOWN\npress DOWN\nshot care-plan\nhold A 12\nwait 1\n"
+                      "expect-log Hoof: home day plan=care\nshot care-result\n"
+                      "hold A 12\nwait 1\nwait 80\npress B\nshot care-needs\npress B\n", actor=0)
+    care_events = home_events((out / "home-day-care/tty.log").read_text(errors="replace"))
+    assert len(care_events) == 1 and care_events[0][0] == "care", "held input repeated the recovery day"
+    care_state = check_home_care(routine, care, care_events[0][-1])
+    assert care_events[0][1:4] == (care_state["day"], care_state["food"], care_state["serial"])
+    # Save the cold-boot live state after reading/cancelling plans. The exact
+    # physical payload must retain the care effects and advance only once.
+    care_restored = checkpoint("home-day-care-restart", "hold A 12\nwait 1\n"
+                      "expect-log Hoof: home plans opened\npress DOWN\npress DOWN\n"
+                      "shot care-plans-restored\npress B\nwait 80\npress B\n"
+                      "shot care-needs-restored\npress B\n", actor=0)
+    assert care_restored[12:432] == care[12:432] and care_restored[436:508] == care[436:508], \
+        "cold-boot live RAM lost the saved recovery day"
+    assert not home_events((out / "home-day-care-restart/tty.log").read_text(errors="replace"))
+    assert (out / "home-day-care/care-needs.png").read_bytes() == \
+           (out / "home-day-care-restart/care-needs-restored.png").read_bytes(), \
+        "displayed care needs changed after cold boot"
     (out / "home-day-state.json").write_text(json.dumps({"cancelled": cancel_state,
-        "supper": supper_state, "routine": routine_state, "kitchen_return": events[0][-1]}, indent=2) + "\n")
+        "supper": supper_state, "routine": routine_state, "care": care_state,
+        "care_restored": home_snapshot(care_restored), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
 
 def main():
@@ -321,7 +344,7 @@ press B
     relief_and_home_days(boot, card, out, song_states[-1])
     (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
     print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "
-          "home-day cancellation/supper/rest/reload, card recovery and guest play")
+          "home-day cancellation/supper/rest/care/reload, card recovery and guest play")
 
 
 if __name__ == "__main__":

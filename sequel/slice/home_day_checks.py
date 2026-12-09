@@ -33,7 +33,7 @@ def home_snapshot(wire):
 
 def home_events(log):
     return [(plan, *map(int, values)) for plan, *values in re.findall(
-        r"Hoof: home day plan=(supper|routine) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+        r"Hoof: home day plan=(supper|routine|care) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
 
 
 def check_home_cancel(before, after):
@@ -91,4 +91,48 @@ def check_home_routine(before, after):
                 b["social"] == a["social"] - 8 and b["health"] == a["health"],
                 "R Rest did not preserve the normal needs-first household routine")
     require(after[460:508] == before[460:508], "the routine changed completed story/music credits")
+    return new
+
+
+def check_home_care(before, after, kitchen=None):
+    """Check the care day independently of the game's decoder and log.
+
+    The encounter comes from the saved HFP1/HFT1 founder seeds and date.
+    Callers without a serial log (PS2) still verify its exact food effect.
+    """
+    old, new = home_snapshot(before), home_snapshot(after)
+    require(new["day"] == old["day"] + 1 and new["serial"] == old["serial"] + 1,
+            "Rest and eat must commit one actual day and one event")
+    require(old["food"] >= 2 and new["funds"] == old["funds"] and new["materials"] == old["materials"],
+            "care needs two real servings, preserves materials and cannot also pay wages")
+    require(before[272:280] == before[352:360] == b"HFP1HFT1" and before[489] == 4,
+            "care requires the two saved founders and filed relief order")
+    seeds = [struct.unpack_from("<I", before, pos)[0] for pos in (292, 372)]
+    roll = seeds[0] ^ ((seeds[1] * 0x85ebca77) & 0xFFFFFFFF) ^ ((new["day"] * 0x9e3779b1) & 0xFFFFFFFF)
+    roll ^= roll >> 16
+    roll = (roll * 0x7feb352d) & 0xFFFFFFFF
+    roll ^= roll >> 15
+    portions = 2 if (roll & 3) == 0 else 0
+    require(kitchen is None or kitchen == portions // 2,
+            "care's kitchen log disagrees with the saved founders and actual day")
+    require(new["food"] == min(99, old["food"] - 2 + portions),
+            "care must spend two servings and apply only the existing day's bounded kitchen return")
+    for a, b in zip(old["people"], new["people"]):
+        require((a["flags"] & 3) == 3 and b["flags"] == a["flags"] and b["id"] == a["id"] and
+                b["peer"] == 0xFFFFFFFF and b["action"] == 4,
+                "both present adults must retain their identities and record existing REST activities")
+        health = max(0, a["health"] - (5 if a["hunger"] <= 12 else 0))
+        require(b["hunger"] == min(100, max(0, a["hunger"] - 12) + 40) and
+                b["energy"] == min(100, max(0, a["energy"] - 10) + 35) and
+                b["social"] == max(0, a["social"] - 8) and b["health"] == min(100, health + 4),
+                "care must apply daily hunger/energy/social costs before the meal and recovery")
+        require(b["wage_skill"] == a["wage_skill"] and b["reserved"] == a["reserved"] == 0,
+                "care changed employment skills or consumed reserved household bytes")
+    require(after[436:508] == before[436:508] and after[492:508] == bytes(16),
+            "care changed position, field/music/relief history or the reserved checkpoint tail")
+    require(after[32:88] == before[32:88], "care changed the life ledger, research or learned skills")
+    for pos in (272, 352):
+        require(after[pos:pos + 64] == before[pos:pos + 64] and
+                after[pos + 68:pos + 76] == before[pos + 68:pos + 76],
+                "care changed resident identity, ancestry, lifespan or vice history")
     return new

@@ -76,22 +76,33 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         for(j=i;j && priority(m,&tmp.members[order[j-1]]);j--) order[j]=order[j-1];
         order[j]=(uint8_t)i;
     }
-    if(plan==HOOF_HOME_PLAN_SUPPER) {
+    if(plan==HOOF_HOME_PLAN_SUPPER||plan==HOOF_HOME_PLAN_CARE) {
         int active=-1,guest=-1;
         for(i=0;i<tmp.count;i++) {
             HoofHomeMember *m=&tmp.members[i];
-            if(!capable(m)||m->energy<40) continue;
+            if(!ready(m)||!(m->flags&HOOF_HOME_ADULT)) continue;
+            if(plan==HOOF_HOME_PLAN_SUPPER&&(!capable(m)||m->energy<40)) continue;
             if(m->id==world.life.actor) active=(int)i;
             else if(guest<0||m->id<tmp.members[guest].id) guest=(int)i;
         }
         if(active<0||guest<0||tmp.food<2) return 0;
         HoofHomeMember *a=&tmp.members[active],*b=&tmp.members[guest];
         tmp.food-=2;
-        a->action=b->action=HOOF_HOME_SOCIAL;
-        a->peer=b->id; b->peer=a->id;
-        a->hunger=add(a->hunger,35); b->hunger=add(b->hunger,35);
-        a->social=add(a->social,25); b->social=add(b->social,25);
-        a->energy=sub(a->energy,4); b->energy=sub(b->energy,4);
+        if(plan==HOOF_HOME_PLAN_SUPPER) {
+            a->action=b->action=HOOF_HOME_SOCIAL;
+            a->peer=b->id; b->peer=a->id;
+            a->hunger=add(a->hunger,35); b->hunger=add(b->hunger,35);
+            a->social=add(a->social,25); b->social=add(b->social,25);
+            a->energy=sub(a->energy,4); b->energy=sub(b->energy,4);
+        } else {
+            /* Recovery follows the ordinary daily costs, including the
+             * health cost of starting the day with low fullness. The
+             * meal makes rest possible even for an exhausted housemate. */
+            a->action=b->action=HOOF_HOME_REST;
+            a->hunger=add(a->hunger,40); b->hunger=add(b->hunger,40);
+            a->energy=add(a->energy,35); b->energy=add(b->energy,35);
+            a->health=add(a->health,4); b->health=add(b->health,4);
+        }
     }
     /* Feed those with the greatest hunger first. Dependents win equal-need
      * ties. One affordable shopping activity can provide two more servings. */

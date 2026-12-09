@@ -1,5 +1,34 @@
 # Status: playable builds and remaining work
 
+## December 8, 2026: creator chords, household recovery and Library drawing
+
+The GBA creator consumes handled undo/redo chords so either release order
+keeps the current editor row and draft. The independent SELECT turntable,
+section navigation, review and cancellation paths remain usable. Its
+section tip uses the correct translated controller prompt, including
+Dreamcast START+Y.
+
+Hoof adds **Rest and eat (2 food)** after the relief receipt: both present
+adults spend a real day recovering instead of working. It records existing
+REST history and needs in the unchanged 512-byte checkpoint. A previous
+cartridge can read and resave the care day. The result shows Full / Health /
+Rest and accurate manual-save feedback. [Care screenshots](media/hoof-home-care/README.md)
+
+An exact GBA narrow-rectangle optimization improves the two long Library
+windows from 24.1 to 25.7 and 22.0 to 22.7 drawn FPS. All 9,600 independent
+ARM cases pass in both games; 648 Library and 5,890 combat replay frames
+remain identical with publication inside VBlank. Difficult 3D FPS stays
+effectively flat and the shelf peak remains over budget. The original's
+main-stack reserve is 6,152 bytes, above the unchanged 6,144-byte minimum.
+
+Local combined validation passes 2,005 native tests, 258 scripts and 24
+journeys. Hoof passes 58 GBA controller processes, 38 named timing windows
+at 30.0–30.2 drawn FPS and 242 unchanged captures. PS1/PS2/Dreamcast care
+journeys verify physical saved state and cold-boot live resaves in the
+source-specific console workflows. The [continuation benchmark](benchmarks/boregotchi-hoof-care-rendering-2026-12-08.md)
+separates local results, console integration gates and remaining limits;
+the [objective ledger](PORT_OBJECTIVES.md) keeps all larger goals active.
+
 ## December 8, 2026: display timing, Library and save feedback
 
 A GBA VBlank timing fix prevents an otherwise correct image from shifting

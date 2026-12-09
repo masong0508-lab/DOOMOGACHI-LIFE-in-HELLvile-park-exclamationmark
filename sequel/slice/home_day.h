@@ -10,7 +10,10 @@ typedef struct {
     uint8_t open, choice, result;
 } HoofHomeScene;
 enum { HOOF_HOME_SCENE_NONE, HOOF_HOME_SCENE_SUPPER, HOOF_HOME_SCENE_ROUTINE,
-       HOOF_HOME_SCENE_CANCEL, HOOF_HOME_SCENE_STALE, HOOF_HOME_SCENE_NEEDS };
+       HOOF_HOME_SCENE_CANCEL, HOOF_HOME_SCENE_STALE, HOOF_HOME_SCENE_NEEDS,
+       HOOF_HOME_SCENE_CARE };
+enum { HOOF_HOME_CHOICE_SUPPER, HOOF_HOME_CHOICE_ROUTINE, HOOF_HOME_CHOICE_CARE,
+       HOOF_HOME_CHOICE_CANCEL, HOOF_HOME_CHOICES };
 
 static inline int hoof_home_scene_begin(HoofHomeScene *scene,const HoofSlice *s)
 {
@@ -25,19 +28,23 @@ static inline void hoof_home_scene_leave(HoofHomeScene *scene)
 }
 static inline void hoof_home_scene_pick(HoofHomeScene *scene,int direction)
 {
-    if(scene&&scene->open) scene->choice=(uint8_t)((scene->choice+(direction<0?2u:1u))%3u);
+    if(scene&&scene->open) scene->choice=(uint8_t)((scene->choice+
+        (direction<0?HOOF_HOME_CHOICES-1u:1u))%HOOF_HOME_CHOICES);
 }
 static inline int hoof_home_scene_commit(HoofHomeScene *scene,HoofSlice *s)
 {
     int result;
+    static const HoofSliceAction actions[]={HOOF_ACT_SUPPER,HOOF_ACT_REST,HOOF_ACT_CARE};
+    static const uint8_t results[]={HOOF_HOME_SCENE_SUPPER,HOOF_HOME_SCENE_ROUTINE,HOOF_HOME_SCENE_CARE};
     if(!scene||!scene->open||!s) return HOOF_HOME_SCENE_NONE;
     scene->open=0;
-    if(scene->choice==2) result=HOOF_HOME_SCENE_CANCEL;
-    else if(scene->serial!=s->world.campaign.serial||s->relief.stage!=HOOF_RELIEF_FILED||
+    if(scene->choice==HOOF_HOME_CHOICE_CANCEL) result=HOOF_HOME_SCENE_CANCEL;
+    else if(scene->choice>=HOOF_HOME_CHOICES||scene->serial!=s->world.campaign.serial||
+            s->relief.stage!=HOOF_RELIEF_FILED||
             hoof_slice_near(s)!=HOOF_PLACE_HOME) result=HOOF_HOME_SCENE_STALE;
-    else if(!hoof_slice_act(s,scene->choice==0?HOOF_ACT_SUPPER:HOOF_ACT_REST,scene->serial+1u))
+    else if(!hoof_slice_act(s,actions[scene->choice],scene->serial+1u))
         result=HOOF_HOME_SCENE_NEEDS;
-    else result=scene->choice==0?HOOF_HOME_SCENE_SUPPER:HOOF_HOME_SCENE_ROUTINE;
+    else result=results[scene->choice];
     scene->result=(uint8_t)result;
     return result;
 }

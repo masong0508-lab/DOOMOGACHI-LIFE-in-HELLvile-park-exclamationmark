@@ -189,6 +189,7 @@ jobs:
           set -o pipefail
           make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses \
             test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat test-r3d-faces \
+            test-r3d-upscale test-vid-rect \
             2>&1 | tee gba/build/sprite_pixels.log
 
       - name: Verify every replay frame publishes inside VBlank
@@ -202,12 +203,17 @@ jobs:
             --require-3d-floor --require-vblank-flips \
             --shots gba/build/shots/r3d-publication \
             2>&1 | tee gba/build/r3d_publication.log
+          gba/build/harness gba/build/doomogachi_det.gba \
+            --script gba/harness/scripts/library_lobby_parity.txt \
+            --nm gba/build/doomogachi_det.nm --sync-keys --require-vblank-flips \
+            --shots gba/build/shots/library-publication \
+            2>&1 | tee gba/build/library_publication.log
 
       - name: Build the engine-test ROM
         run: make -C gba engine-test -j"$(nproc)"
 
-      - name: Play the household story lock, creator review and saved unlock
-        run: make -C gba test-creator-review
+      - name: Play the household story lock, creator review and physical handheld chords
+        run: make -C gba test-creator-review test-creator-chords
 
       # libmgba runs fully headless (no X / audio device needed).
       - name: Headless harness (engine tour, flash save round trip, game smoke)
@@ -475,6 +481,7 @@ jobs:
             gba/build/studio_profile.log
             gba/build/combat_quality_fps.log
             gba/build/r3d_publication.log
+            gba/build/library_publication.log
             gba/build/sprite_pixels.log
             gba/build/screen_fps.log
             gba/build/breach_player_four.log

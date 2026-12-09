@@ -538,6 +538,61 @@ TEST(creator_undo_and_redo)
     }
 }
 
+static void check_gba_chord_release(int release_order)
+{
+    int redo, select_first;
+    for (redo = 0; redo < 2; ++redo)
+        for (select_first = 0; select_first < 2; ++select_first) {
+            uint32_t face = redo ? BTN_B : BTN_A;
+            int h0, row;
+            test_reset();
+            open_creator(-1);
+            h0 = RES_LOOK(&cr.draft, GF_HEIGHT);
+            row = row_index(CR_TAB_BODY, GF_HEIGHT, RK_SLIDER);
+            go_row(CR_TAB_BODY, row);
+            press(BTN_RIGHT);
+            if (redo) press(BTN_X);
+            /* A leaked A would open the species grid; a leaked B would
+             * leave or open Discard. Neither belongs to this chord. */
+            row = row_index(CR_TAB_BODY, RES_F_SPECIES, RK_ENUM);
+            go_row(CR_TAB_BODY, row);
+            /* Physical handheld buttons: SELECT may precede the face
+             * button, and either switch can be released first. */
+            if (select_first) frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+            frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT | face);
+            CHECK_EQ(RES_LOOK(&cr.draft, GF_HEIGHT), h0 + redo);
+            CHECK_EQ(cr_undo_count(), redo);
+            CHECK_EQ(cr_redo_count(), !redo);
+            frames(1, DOOMO_INPUT_SYNTH_XY |
+                   (release_order == 0 ? BTN_SELECT : release_order == 1 ? face : 0));
+            CHECK(scene_top() == &SCENE_CREATOR);
+            CHECK_EQ(cr.phase, CRP_MAIN);
+            frames(1, DOOMO_INPUT_SYNTH_XY);
+            CHECK(scene_top() == &SCENE_CREATOR);
+            CHECK_EQ(cr.phase, CRP_MAIN);
+            CHECK_EQ(cr.tab, CR_TAB_BODY);
+            CHECK_EQ(cr.row[cr.tab], row);
+            CHECK_EQ(RES_LOOK(&cr.draft, GF_HEIGHT), h0 + redo);
+            CHECK_EQ(cr_undo_count(), redo);
+            CHECK_EQ(cr_redo_count(), !redo);
+            CHECK_EQ(town_count(-1), 0);
+            /* The next independent SELECT is still a turntable tap. */
+            frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+            frames(1, DOOMO_INPUT_SYNTH_XY);
+            CHECK_EQ(cr.phase, CRP_TURN);
+            frames(1, DOOMO_INPUT_SYNTH_XY | BTN_B);
+            frames(1, DOOMO_INPUT_SYNTH_XY);
+            CHECK_EQ(cr.phase, CRP_MAIN);
+            frames(1, DOOMO_INPUT_SYNTH_XY | BTN_A);
+            frames(1, DOOMO_INPUT_SYNTH_XY);
+            CHECK_EQ(cr.phase, CRP_GRID); /* a fresh A still works */
+        }
+}
+
+TEST(creator_gba_undo_redo_release_face_first) { check_gba_chord_release(0); }
+TEST(creator_gba_undo_redo_release_select_first) { check_gba_chord_release(1); }
+TEST(creator_gba_undo_redo_release_together) { check_gba_chord_release(2); }
+
 TEST(creator_locked_options_are_shown_but_not_chosen)
 {
     int eyes = row_index(CR_TAB_FACE, GF_EYE_STYLE, RK_ENUM);
@@ -1287,10 +1342,10 @@ TEST(creator_select_jumps_between_sections)
     CHECK(sec0 >= 2);
     for (i = 0; i < sec0; i++) {                         /* DOWN through every section, back to the start */
         const char *was = cr_row_section(cr.tab, cr.row[cr.tab]);
-        frames(1, BTN_SELECT);
-        frames(1, BTN_SELECT | BTN_DOWN);
-        frames(1, BTN_SELECT);
-        frames(1, 0);
+        frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+        frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT | BTN_DOWN);
+        frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+        frames(1, DOOMO_INPUT_SYNTH_XY);
         CHECK_EQ(cr.phase, CRP_MAIN);                    /* no turntable */
         CHECK(cr_tabs[cr.tab].rows[cr.row[cr.tab]].kind != RK_HEADER);
         if (strcmp(was, cr_row_section(cr.tab, cr.row[cr.tab])) != 0) jumps++;
@@ -1298,11 +1353,12 @@ TEST(creator_select_jumps_between_sections)
     CHECK_EQ(cr.row[cr.tab], start);
     CHECK(jumps >= sec0 - 1);
     press(BTN_DOWN);                                     /* UP: first back to the section's first row */
-    frames(1, BTN_SELECT);
-    frames(1, BTN_SELECT | BTN_UP);
-    frames(1, 0);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT | BTN_UP);
+    frames(1, DOOMO_INPUT_SYNTH_XY);
     CHECK_EQ(cr.row[cr.tab], start);
-    press(BTN_SELECT);                                   /* a plain SELECT still turns the citizen */
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);           /* a plain SELECT still turns the citizen */
+    frames(1, DOOMO_INPUT_SYNTH_XY);
     CHECK_EQ(cr.phase, CRP_TURN);
 }
 

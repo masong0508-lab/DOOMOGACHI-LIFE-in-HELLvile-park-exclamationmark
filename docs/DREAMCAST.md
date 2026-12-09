@@ -1032,6 +1032,21 @@ and the speed2 output directory.
 
 ### The rest of the full game's scripts and frame times (DC9B)
 
+Platform-specific controller counterparts belong in
+`dc/tests/families/scripts/NAME.txt`; the dispatcher prefers them to the
+same-name core script. It deduplicates route names while preserving selection
+order, so an override that also matches a core glob still gets exactly two fresh
+runs and one summary row. `python3 dc/tests/families/test_routing.py` exercises
+that selection with a controlled runner, including a platform-only route.
+
+`creator_gba_chords.txt` has a Dreamcast counterpart here: dedicated X/Y perform
+undo/redo, while the harness's SELECT alias presses physical START+Y for the
+turntable, section jump and review. It retains the fresh A/B follow-through and
+draft cancellation checks. The shared core script still tests handheld
+SELECT+A/B with the native runner's `--gba-input` mode and on the GBA ROM;
+Dreamcast's dispatcher does not interpret that native-only `runner-flags`
+comment. No handheld remapping is added to the Dreamcast game.
+
 `make -C dc family-test2` is DC9A's `family-test` (same runner, `dc/tests/families/run_flycast.sh`,
 same pass rule: both runs end with "0 failures" and repeat byte for byte) for the other scene families,
 from `core/tests/scripts` (`FAMILY_GLOBS` in `dc/Makefile` names them): minigames (`mg_*`), the house

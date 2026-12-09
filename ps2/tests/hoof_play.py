@@ -14,7 +14,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, check_home_cancel, check_home_supper,
-                             check_home_routine, require)
+                             check_home_routine, check_home_care, require)
 
 HOME_FIXTURE_SHA256 = "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21"
 
@@ -245,6 +245,38 @@ def home_days(emulator, iso, out, base_env):
     require(restored[12:432] == usual[12:432] and restored[436:508] == usual[436:508],
             "saving live RAM after cold-boot plans lost the saved home day")
 
+    def care(key, shot):
+        key("z", 1.2)
+        key("Down")
+        key("Down")                         # Rest and eat is the third plan.
+        shot("plans")
+        key("z", 1.2)                       # One held confirmation spends one day.
+        shot("result")
+        key("z", 1.2)                       # Dismiss without repeating the care plan.
+        key("x")
+        shot("needs")
+        key("x")
+
+    cared = boot("care", care)
+    care_state = check_home_care(restored, cared)
+    before_care_reading = card_images(card)
+
+    def care_read_only(key, shot):
+        key("z", 1.2)
+        key("Down")
+        key("Down")
+        shot("plans")
+        key("x")
+        key("x")
+        shot("needs")
+        key("x")
+        require(card_images(card) == before_care_reading,
+                "reading the restored care day auto-wrote the memory card")
+
+    care_restored = boot("care-restart", care_read_only)
+    require(care_restored[12:432] == cared[12:432] and care_restored[436:508] == cared[436:508],
+            "saving cold-boot live RAM lost the recovery day or repeated its resource effects")
+
     # Exercise the established R1 Rest shortcut from the same saved supper.
     # This independent card also proves menu routine and R1 have the same result.
     rest_folder = folder / "r1-rest"
@@ -273,11 +305,13 @@ def home_days(emulator, iso, out, base_env):
     (folder / "summary.json").write_text(json.dumps({
         "fixture_sha256": HOME_FIXTURE_SHA256, "cancelled": cancel_state,
         "supper": supper_state, "routine": routine_state, "r1_rest": rest_state,
+        "care": care_state, "care_restored": home_snapshot(care_restored),
         "restored": home_snapshot(restored), "read_only_phase_left_card_unchanged": True,
         "restored_sha256": hashlib.sha256(restored).hexdigest(),
-        "kitchen_return": 1, "processes": 5,
+        "care_restored_sha256": hashlib.sha256(care_restored).hexdigest(),
+        "kitchen_return": 1, "processes": 7,
     }, indent=2) + "\n")
-    print("PS2 Home Together: cancellation, held supper, menu routine, R1 and cold-boot persistence passed")
+    print("PS2 Home Together: cancellation, held supper, menu routine, R1, recovery day and cold-boot persistence passed")
 
 
 def main():

@@ -4,6 +4,7 @@
 #include "../src/fp_int.h"
 #include "../src/ui_internal.h"
 #include "doomo/family.h"
+#include "doomo/lang.h"
 #include "doomo/unlock_ids.h"
 
 static const DoomoScene review_base = { "REVIEWBASE", NULL, NULL, NULL, NULL, 0 };
@@ -198,6 +199,48 @@ static void review_set_resolution(int w, int h)
     options.w = w; options.h = h;
     options.seed = 1; options.quiet = 1; options.save_dir = test_tmp_dir;
     nat_init(&options);
+}
+
+static void review_check_section_tip(int w, int h)
+{
+    static const int pads[] = { PAD_DC, PAD_GBA, PAD_PS1 };
+    UiPromptStats prompts;
+    int p, language;
+    review_set_resolution(w, h);
+    doomo_init();
+    test_reset();
+    unlock_grant_quiet(UL_STORY_CH1_DONE);
+    review_open(-1);
+    for (p = 0; p < (int)DOOMO_COUNTOF(pads); ++p)
+        for (language = LANG_EN; language <= LANG_ES; ++language) {
+            input_set_pad(pads[p]);
+            doomo_town.opt[OPT_LANGUAGE] = (uint8_t)language;
+            cr.t = 360; /* The editor's periodic section-navigation tip. */
+            ui_prompt_stats(NULL, 1);
+            review_frames(1, 0);
+            ui_prompt_stats(&prompts, 0);
+            CHECK(prompts.bars > 0);
+            CHECK_EQ(prompts.too_wide, 0);
+            CHECK_EQ(prompts.wrong_pad, 0);
+            CHECK(strstr(prompts.last, btn_name(BTN_SELECT)) != NULL);
+            CHECK(strstr(prompts.last, STR_ICON_ARROW_U STR_ICON_ARROW_D) != NULL);
+            CHECK(strstr(prompts.last, lang_tr("Section")) != NULL);
+            CHECK(ui_text_width(prompts.last) <= ui_prompts_maxw());
+            if (pads[p] == PAD_DC && language == LANG_EN) {
+                char path[256];
+                doomo_snprintf(path, sizeof(path), "%s/creator-section-%dx%d.png", test_tmp_dir, w, h);
+                CHECK(nat_png_write(path, nat_fb, w, h, 2));
+            }
+        }
+}
+
+TEST(creator_polish_section_tip_names_mapped_buttons_at_both_sizes)
+{
+    review_check_section_tip(240, 160);
+    if (!test_failed_now()) review_check_section_tip(320, 240);
+    input_set_pad(-1);
+    doomo_town.opt[OPT_LANGUAGE] = LANG_EN;
+    review_set_resolution(240, 160);
 }
 
 static void review_compare_panels(int w, int h)

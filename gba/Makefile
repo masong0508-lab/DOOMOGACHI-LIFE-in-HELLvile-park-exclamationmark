@@ -550,7 +550,7 @@ NM_SYMS = $(PREFIX)nm -n $(BUILD)/doomogachi.elf > $(BUILD)/doomogachi.nm && \
 
 # Story-locked household creation, optional review and the saved unlock.
 # Use the ordinary shipping ROM and the real controller/name-entry scenes.
-.PHONY: test-creator-review
+.PHONY: test-creator-review test-creator-chords
 test-creator-review: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
@@ -560,6 +560,15 @@ test-creator-review: harness
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(ROOT)/core/tests/scripts/creator_review.txt \
 	    --shots $(SHOTS)/creator_review --save $(BUILD)/creator_review.sav \
 	    --sync-keys --nm $(BUILD)/doomogachi.nm --quiet
+
+# Physical SELECT+A/B must stay in the editor regardless of release order.
+test-creator-chords: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	@mkdir -p $(SHOTS)/creator_chords
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(ROOT)/core/tests/scripts/creator_gba_chords.txt \
+	    --shots $(SHOTS)/creator_chords --sync-keys --nm $(BUILD)/doomogachi.nm --quiet
 
 # --- H2 (SPEC sec.7 H2, C2): the dream house renderer, gba/src/room.c:
 # parity with the room_ref golden on every path, then SCENE_HOME fps; (S2-11) then the view turn (home_turn.txt) ---
@@ -726,6 +735,23 @@ test-r3d-faces: $(R3D_FACES_TEST)
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(R3D_FACES_TEST) "$(R3D_FACES_BASE)" "$(R3D_FACES_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
+# The shipping Mode4 rectangle routine: scalar pixels over all VRAM,
+# both pages, neighbour preservation and the ARM register/stack contract.
+VID_RECT_BASE ?= $(BUILD)/doomogachi.gba
+VID_RECT_BASE_NM ?= $(basename $(VID_RECT_BASE)).nm
+VID_RECT_TEST := $(BUILD)/test_vid_rect
+.PHONY: test-vid-rect
+$(VID_RECT_TEST): $(GBA)/harness/test_vid_rect.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-vid-rect: $(VID_RECT_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(VID_RECT_TEST) "$(VID_RECT_BASE)" "$(VID_RECT_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
 # --- L2a: one text path: the Spanish Options help marquee and the Unlocks
@@ -1158,3 +1184,20 @@ test-3d-fighting: harness
 	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt \
 	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/gba3d_fighting.log 2>&1 || { tail -n 30 $(BUILD)/gba3d_fighting.log; exit 1; }
 	@grep '^harness: fps fighting ' $(BUILD)/gba3d_fighting.log
+
+# Actual ARM half-resolution expansion. Both source lanes and all VRAM
+# outside the viewport are checked against an independent scalar oracle.
+R3D_UPSCALE_BASE ?= $(BUILD)/doomogachi.gba
+R3D_UPSCALE_BASE_NM ?= $(basename $(R3D_UPSCALE_BASE)).nm
+R3D_UPSCALE_TEST := $(BUILD)/test_r3d_upscale
+.PHONY: test-r3d-upscale
+$(R3D_UPSCALE_TEST): $(GBA)/harness/test_r3d_upscale.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-r3d-upscale: $(R3D_UPSCALE_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(R3D_UPSCALE_TEST) "$(R3D_UPSCALE_BASE)" "$(R3D_UPSCALE_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm

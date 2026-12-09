@@ -1,0 +1,648 @@
+{
+  "date": "2026-12-08",
+  "base_commit": "4fd2cd453667ad98777db16fd1b97066ee343201",
+  "source_sha256": {
+    "sequel/prototype/household.c": "a7ab9f7467d3331dd3254a8cf59317213880c9d175885677c79fd4ad3d8d089d",
+    "sequel/prototype/household.h": "ee372bb6b8b047c4062763067fe80c209d015693e44de94b2433b249d38a37a3",
+    "sequel/slice/slice.c": "480d757bc4bab9207a49056da0f72d63d026ed30b868a628f95f10cb76372957",
+    "sequel/slice/slice.h": "63cc8eb498aa903f01a6e2ac5f2a962a988a2cd9603c0cea9650ee1577eaab4b",
+    "sequel/slice/home_day.h": "0049ef31c5cfbc02dd9446e3848889b9073281e225edb35dbbeda8a69e5c66a2",
+    "sequel/slice/game.c": "a95aa695f4f39869faf12a3b51a136efe4df11d2471dcc94786394f0ec3d8d36",
+    "sequel/slice/test_home_care.c": "72b3aac87107514c622c62be6a6a378044da977941eca72b75f59814955ae644",
+    "sequel/slice/test_game.c": "af4b5d9cc64adf3eb52c64a729e4d6414bf770a40d2ceffed7cbd6e3738bcb0f",
+    "sequel/slice/test_gba.py": "f91da9f1ff77f3b618a595084882cc2c0154e75a7ee4cefe2933aa6e65734b63",
+    "sequel/slice/home_day_checks.py": "5b9a420f40f3a0b95a7e8f49045baf7362520bcf1a68fd3fe265c16f0eb0279a"
+  },
+  "rom_sha256": "b37192a0cafe978705a2faee842a001b9314e227fb1abba8bccabd8365e9a862",
+  "payload_bytes": 512,
+  "memory_bytes": {
+    "baseline_rom": 5853252,
+    "candidate_rom": 5854080,
+    "delta_rom": 828,
+    "iwram": 25084,
+    "main_stack_capacity": 6916,
+    "ewram": 150116,
+    "ewram_free": 112028,
+    "largest_observed_stack": 2768
+  },
+  "native": {
+    "strict_c99_ubsan": true,
+    "asan_ubsan": true,
+    "asan_options": "detect_leaks=0",
+    "leaksanitizer_limit": "Unavailable under this environment ptrace; initial run reported the runtime limitation.",
+    "footprint_checks": 11934,
+    "journal_checks": 3151,
+    "score_frames": 94640,
+    "relief_cases": 4480,
+    "relief_story_cases": 50,
+    "field_clip_fixtures": 10,
+    "controller_text_save_checks": 2184,
+    "care_checks": 949,
+    "prototype_household_checks": 645,
+    "ps1_labels_and_centered_text_bounds": true
+  },
+  "gba": {
+    "processes": 58,
+    "process_names": [
+      "fresh-no-autosave",
+      "collect",
+      "restart-deliver",
+      "restart-handoff-complete",
+      "restart-complete",
+      "founder-complete",
+      "founder-restart",
+      "recover-crc",
+      "recover-save",
+      "recover-trailer",
+      "both-corrupt",
+      "first-write-torn",
+      "original-save-protected",
+      "unknown-save-protected",
+      "mixed-save-protected",
+      "legacy-carried",
+      "legacy-restart",
+      "future-extension-protected",
+      "edit-and-rehearse",
+      "concert-handoff",
+      "jukebox-restart",
+      "drum-edit",
+      "drum-restart",
+      "line-practice",
+      "peg-riley-sign",
+      "peg-riley-restart",
+      "peg-jules-retry",
+      "peg-jules-sign",
+      "peg-jules-restart",
+      "second-witness-retry",
+      "second-witness-sign",
+      "second-witness-restart",
+      "unsigned-field-verse",
+      "signed-field-verse",
+      "signed-verse-restart",
+      "appended-field-verse",
+      "appended-verse-restart",
+      "riley-district-walk",
+      "jules-district-walk",
+      "shared-collection",
+      "shared-collection-restart",
+      "west-first",
+      "west-first-handoff",
+      "relief-offer-cancel",
+      "relief-accept",
+      "relief-pack",
+      "relief-deliver",
+      "relief-file",
+      "relief-epilogue",
+      "relief-final-restart",
+      "home-day-cancel",
+      "home-day-supper",
+      "home-day-routine",
+      "home-day-restart",
+      "home-care-cancel",
+      "home-care-day",
+      "home-care-restart",
+      "home-care-resave"
+    ],
+    "named_windows": 38,
+    "logic_fps_range": [
+      30.0,
+      30.2
+    ],
+    "drawn_fps_range": [
+      30.0,
+      30.2
+    ],
+    "timing": [
+      {
+        "process": "collect",
+        "window": "walk-east",
+        "logic_fps": 30.2,
+        "drawn_fps": 30.2,
+        "mean_ms": 20.1,
+        "max_ms": 21.0
+      },
+      {
+        "process": "collect",
+        "window": "walk-north",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.4,
+        "max_ms": 23.5
+      },
+      {
+        "process": "founder-complete",
+        "window": "gravel-north",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.4,
+        "max_ms": 22.7
+      },
+      {
+        "process": "founder-complete",
+        "window": "gravel-east",
+        "logic_fps": 30.1,
+        "drawn_fps": 30.1,
+        "mean_ms": 19.6,
+        "max_ms": 21.6
+      },
+      {
+        "process": "concert-handoff",
+        "window": "jules-home-stage",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.9,
+        "max_ms": 28.5
+      },
+      {
+        "process": "concert-handoff",
+        "window": "jules-stage-lab",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.5,
+        "max_ms": 22.2
+      },
+      {
+        "process": "drum-edit",
+        "window": "kit-loop",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 6.5,
+        "max_ms": 8.4
+      },
+      {
+        "process": "peg-riley-sign",
+        "window": "observation",
+        "logic_fps": 30.2,
+        "drawn_fps": 30.2,
+        "mean_ms": 9.8,
+        "max_ms": 11.2
+      },
+      {
+        "process": "peg-jules-sign",
+        "window": "observation",
+        "logic_fps": 30.2,
+        "drawn_fps": 30.2,
+        "mean_ms": 9.6,
+        "max_ms": 9.8
+      },
+      {
+        "process": "second-witness-sign",
+        "window": "observation",
+        "logic_fps": 30.2,
+        "drawn_fps": 30.2,
+        "mean_ms": 9.6,
+        "max_ms": 9.8
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-home-stage",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.9,
+        "max_ms": 28.3
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-stage-lab",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.5,
+        "max_ms": 22.5
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-lab-path",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.9,
+        "max_ms": 21.2
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-lab-soil",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.1,
+        "max_ms": 24.8
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-soil-rim",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 18.4,
+        "max_ms": 18.9
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-rim-south",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 18.5,
+        "max_ms": 19.1
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-south-peg",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.4,
+        "max_ms": 19.6
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-peg-avenue",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.1,
+        "max_ms": 23.9
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-return-stage",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.4,
+        "max_ms": 22.5
+      },
+      {
+        "process": "riley-district-walk",
+        "window": "riley-stage-home",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.9,
+        "max_ms": 28.3
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-home-stage",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.9,
+        "max_ms": 28.5
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-stage-lab",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.5,
+        "max_ms": 22.3
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-lab-path",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.9,
+        "max_ms": 21.2
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-lab-soil",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.1,
+        "max_ms": 24.8
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-soil-rim",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 18.4,
+        "max_ms": 18.9
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-rim-south",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 18.5,
+        "max_ms": 19.1
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-south-peg",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.4,
+        "max_ms": 19.7
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-peg-avenue",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.9,
+        "max_ms": 23.9
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-return-stage",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.4,
+        "max_ms": 22.2
+      },
+      {
+        "process": "jules-district-walk",
+        "window": "jules-stage-home",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 19.9,
+        "max_ms": 28.3
+      },
+      {
+        "process": "relief-offer-cancel",
+        "window": "relief-peg-avenue",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.3,
+        "max_ms": 24.1
+      },
+      {
+        "process": "relief-offer-cancel",
+        "window": "relief-avenue-lab",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.0,
+        "max_ms": 22.8
+      },
+      {
+        "process": "relief-pack",
+        "window": "relief-lab-home",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.3,
+        "max_ms": 28.4
+      },
+      {
+        "process": "relief-deliver",
+        "window": "relief-home-bandstand",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.3,
+        "max_ms": 29.0
+      },
+      {
+        "process": "relief-file",
+        "window": "relief-bandstand-home",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.2,
+        "max_ms": 28.5
+      },
+      {
+        "process": "relief-file",
+        "window": "relief-home-lab",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.5,
+        "max_ms": 28.6
+      },
+      {
+        "process": "relief-epilogue",
+        "window": "relief-lab-bandstand",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 21.1,
+        "max_ms": 22.5
+      },
+      {
+        "process": "home-day-cancel",
+        "window": "home-day-bandstand-home",
+        "logic_fps": 30.0,
+        "drawn_fps": 30.0,
+        "mean_ms": 20.2,
+        "max_ms": 28.4
+      }
+    ]
+  },
+  "care": {
+    "before": {
+      "generation": 16,
+      "serial": 30,
+      "day": 2,
+      "funds": 98,
+      "food": 6,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 88,
+          "energy": 43,
+          "social": 92,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 88,
+          "energy": 43,
+          "social": 92,
+          "health": 85,
+          "action": 6,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "cared": {
+      "generation": 19,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "restored": {
+      "generation": 20,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "kitchen_return": 0,
+    "payload_bytes": 512
+  },
+  "old_reader": {
+    "base_commit": "4fd2cd453667ad98777db16fd1b97066ee343201",
+    "rom_sha256": "b93870eeb5e16c0834005939bb1c28f1129b52971ac956519a82e6096453dad6",
+    "processes": 3,
+    "read_only_unchanged": true,
+    "old_then_new_resave_preserves_care": true,
+    "initial_care": {
+      "generation": 20,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "old_resave": {
+      "generation": 21,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "new_resave": {
+      "generation": 22,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    }
+  },
+  "screenshots_sha256": {
+    "care-plan.png": "ff9c6a527576b84a0772e74102c92f3dc1fa7c6c3c03d0350ea413dc7dd94049",
+    "care-unsaved.png": "6c07217f28d71bd602049060190ab78e0dd23f84716b886738a6d01f1742a1c1",
+    "care-saved.png": "3e0f000a5ba9b0d007f6098a9b441183691c997cd9aaea5c79eaaf4abf30fa38"
+  },
+  "limits": [
+    "Emulator and host evidence, no physical hardware claim.",
+    "PS1, PS2 and Dreamcast controller/card/VMU care journeys are separate integration gates.",
+    "No persistent state, saved enum or HFX1-HFX5 layout change; older HFX5 reader retains REST history, not the new menu choice."
+  ],
+  "timezone": "America/Chicago"
+}

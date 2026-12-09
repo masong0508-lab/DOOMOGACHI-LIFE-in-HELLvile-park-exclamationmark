@@ -84,6 +84,7 @@ jobs:
       - name: Host-side PVR, VMU, audio and raycaster regressions
         run: |
           set -euo pipefail
+          python3 dc/tests/families/test_routing.py
           make -C dc/tests/gfx2d hoof-test
           make -C dc host-test
           make -C dc v3d-test
