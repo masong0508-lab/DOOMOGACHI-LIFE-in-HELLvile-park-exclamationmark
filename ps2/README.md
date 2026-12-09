@@ -315,7 +315,7 @@ curl --fail --location 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77
 echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  /tmp/boregotchi-play/Play.AppImage' | sha256sum -c -
 chmod +x /tmp/boregotchi-play/Play.AppImage
 (cd /tmp/boregotchi-play && ./Play.AppImage --appimage-extract >/dev/null)
-dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
+ALSOFT_DRIVERS=null dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
   python3 ps2/tools/play_biosfree_smoke.py \
   ps2/build/doomogachi_ps2_game.iso --seconds 35 --software-gl \
   --emulator /tmp/boregotchi-play/squashfs-root/AppRun \
@@ -333,6 +333,9 @@ The original-game CI now uses the same pinned release as Hoof, while
 retaining its own provenance for every original-game capture. A Flatpak
 fallback remains available when `--emulator` / `PLAY_EMULATOR` are unset;
 its actual package information and commit are recorded separately.
+Headless CI uses the same explicit OpenAL null sink as the Hoof runner;
+the host audio-backend setting is recorded. This route does not verify
+audible playback or substitute for the separate audio acceptance checks.
 On GitHub Actions the `biosfree-play-smoke` job runs **after** the actual
 EE game ELF and ISO have succeeded, retrieves that exact ISO, and
 uploads these outputs as `doomogachi-ps2-play-biosfree-capture`.
@@ -440,10 +443,16 @@ Play! 0.70 sends the guest console to a separate `ps2_stdout.txt` when
 only in its isolated config. The host's `emulator.log` is kept separately
 and is never used as a substitute for guest records. Upstream implementation:
 [`Iop_Ioman.cpp` at 0bd77c19](https://github.com/jpd002/Play-/blob/0bd77c19fbbdb83e98988fc5b7944dbeee9eee3e/Source/iop/Iop_Ioman.cpp).
+The diagnostic explicitly flushes libc stdout after each record and before
+starting the next timed window. Play! also flushes its forwarded stream on
+each guest write. Ordinary shipping builds do not gain this diagnostic call.
 
 CI runs the existing 480p diagnostic ISO with `--require-cadence` and
-requires at least three complete four-second EE windows after discarding
-the first window. The parser rejects incomplete records, window resets,
+requires at least three complete four-second EE windows after the final
+controller input. Already-delivered records and the next window crossing
+that input are excluded from the aggregate; every raw record is retained.
+With no input, the first complete window is discarded. The parser rejects
+incomplete or unterminated records, window resets,
 mixed modes, impossible counter relationships, or a reported unavailable
 timer. It preserves interrupt gaps, zero-interrupt iterations, each phase
 peak and the raw records. These are **rates per emulated EE second**:

@@ -78,10 +78,13 @@ def prepare_play(out, image, launch, emulator, package, software_gl):
         if software_gl:
             flags += [f"--env={name}={env[name]}" for name in
                       ("LIBGL_ALWAYS_SOFTWARE", "GALLIUM_DRIVER", "MESA_LOADER_DRIVER_OVERRIDE")]
+        if "ALSOFT_DRIVERS" in env:
+            flags.append(f"--env=ALSOFT_DRIVERS={env['ALSOFT_DRIVERS']}")
         cmd = ["flatpak", "run", "--user", *flags, f"--filesystem={image.parent}:ro",
                f"--filesystem={out}", "org.purei.Play"]
     provenance.update(input_profile_sha256=sha256(profile),
                       initial_config_sha256=sha256(data / "config.xml"),
+                      host_audio_backend=env.get("ALSOFT_DRIVERS", "system default"),
                       guest_console="iop.fileio.stdlogging=true; separate ps2_stdout.txt")
     return cmd + ["--" + launch, str(image)], env, provenance, data
 

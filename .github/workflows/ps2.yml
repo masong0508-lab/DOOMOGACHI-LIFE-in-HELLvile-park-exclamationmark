@@ -419,6 +419,9 @@ jobs:
           ./Play.AppImage --appimage-extract > /dev/null
           echo "PLAY_EMULATOR=$RUNNER_TEMP/original-play-emulator/squashfs-root/AppRun" >> "$GITHUB_ENV"
           echo "PLAY_EMULATOR_PACKAGE=$RUNNER_TEMP/original-play-emulator/Play.AppImage" >> "$GITHUB_ENV"
+          # Hosted Xvfb has no audio device. Retain this setting in each
+          # capture's provenance; these are visual/console, not audio tests.
+          echo "ALSOFT_DRIVERS=null" >> "$GITHUB_ENV"
       - name: Retrieve game ISO compiled in this workflow
         uses: actions/download-artifact@v4
         with:

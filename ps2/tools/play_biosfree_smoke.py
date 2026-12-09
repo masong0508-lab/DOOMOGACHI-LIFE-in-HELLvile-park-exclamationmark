@@ -125,6 +125,8 @@ def main():
         started = time.monotonic()
         tail = ConsoleTail(data / "ps2_stdout.txt", started)
         report_written = False
+        delivered_keys = []
+        cadence_warmup_windows = 1
         try:
             offsets = (args.middle_capture, args.seconds)
             if args.early_capture:
@@ -137,17 +139,29 @@ def main():
                 tail.wait_until(started + offset)
                 if proc.poll() is not None:
                     print(f"Play! exited early ({proc.returncode}); see {logs}", file=sys.stderr)
+                    print(logs.read_text(encoding="utf-8", errors="replace")[-4000:], file=sys.stderr)
                     return 1
                 if kind == "x11_key":
+                    key_started = time.monotonic() - started
                     try:
                         wid = send_x11_key(value)
                     except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
                         print(f"FAIL: X11 keyboard injection: {exc}", file=sys.stderr)
                         return 1
-                    print("PLAY_X11_KEY " + json.dumps({
+                    delivery = {
                         "at_seconds": offset, "key": value, "target_window": wid,
+                        "host_started_seconds": round(key_started, 6),
+                        "host_finished_seconds": round(time.monotonic() - started, 6),
                         "proof": "X11 event sent; PS2 pad response not yet verified",
-                    }), flush=True)
+                    }
+                    delivered_keys.append(delivery)
+                    tail.poll()
+                    if args.require_cadence:
+                        seen = summarize_cadence("\n".join(o["line"] for o in tail.observations) + "\n")
+                        # Already-delivered windows plus the next crossing
+                        # window cannot describe a complete post-input span.
+                        cadence_warmup_windows = seen["count"] + 1
+                    print("PLAY_X11_KEY " + json.dumps(delivery), flush=True)
                     continue
                 index = value
                 png = out / f"boot-{index}.png"
@@ -163,7 +177,7 @@ def main():
             tail.poll()
             console, console_files = collect_guest_console(data, out)
             telemetry = summarize(console)
-            cadence = summarize_cadence(console)
+            cadence = summarize_cadence(console, warmup_windows=cadence_warmup_windows)
             visual = inspect(shots)
             evidence = {
                 "emulator": "Play! built-in HLE BIOS",
@@ -181,12 +195,17 @@ def main():
                 "seconds_observed": args.seconds,
                 "capture_offsets_seconds": list(offsets),
                 "x11_key_events": [{"seconds": t, "key": k} for t, k in key_events],
+                "x11_key_deliveries": delivered_keys,
+                "cadence_warmup_policy": ("Discard records delivered by the last key release and the next crossing window"
+                                           if args.require_cadence and delivered_keys else "Discard the first complete guest window"),
                 "pngs": [s.name for s in shots],
                 "result": f"emulator process and {len(shots)} screenshots captured",
                 "limitations": [
                     "Not a proof that the game rendered rather than the emulator UI",
                     "EE rates use the emulated guest timer, not host time or observed scanout FPS",
                     "Console delivery timestamps include polling and screenshot/key-delivery delays",
+                    ("Host playback uses an OpenAL null sink; audible playback is not verified"
+                     if provenance["host_audio_backend"] == "null" else "This capture does not verify audible playback"),
                     ("X11 keyboard events sent to Play! Qt; PADMAN response requires independent scene comparison" if key_events
                      else "No controller input, Talk, SPU2, 3D or save/reload playthrough verified"),
                 ],

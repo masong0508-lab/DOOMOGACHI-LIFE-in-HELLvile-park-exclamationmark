@@ -33,6 +33,8 @@ def _check(sample):
     gap = s["max_vblank_gap"]
     if not 1 <= gap <= min(s["vblank_irqs"], skipped + 1) or (skipped and gap < 2):
         return "invalid maximum interrupt gap"
+    if skipped > (iterations - zeros) * (gap - 1):
+        return "skipped interrupts exceed the observed maximum gap"
     if any(s[name] > s["elapsed_us"] for name in PHASES):
         return "phase peak exceeds its complete window"
     if s["mode"] == "480p":
@@ -43,10 +45,15 @@ def _check(sample):
     return None
 
 
-def summarize_cadence(text):
+def summarize_cadence(text, *, warmup_windows=1):
+    if not isinstance(warmup_windows, int) or warmup_windows < 1:
+        raise ValueError("At least the first complete window must be discarded")
     samples, errors, unavailable = [], [], []
-    for line_number, line in enumerate(text.splitlines(), 1):
+    for line_number, line in enumerate(text.splitlines(keepends=True), 1):
         if "PS2_CADENCE" not in line:
+            continue
+        if not line.endswith("\n"):
+            errors.append(f"line {line_number}: unterminated record")
             continue
         record = line[line.index("PS2_CADENCE") + len("PS2_CADENCE"):].strip()
         if record.startswith("unavailable="):
@@ -69,9 +76,10 @@ def summarize_cadence(text):
         samples.append(sample)
         if error:
             errors.append(f"line {line_number}: {error}")
-    measured = samples[1:]
+    measured = samples[warmup_windows:]
     result = dict(status="not_forwarded", count=len(samples), samples=samples,
-                  discarded_warmup_windows=min(len(samples), 1),
+                  requested_warmup_windows=warmup_windows,
+                  discarded_warmup_windows=min(len(samples), warmup_windows),
                   measured_windows=len(measured), required_measured_windows=3,
                   errors=errors, unavailable=unavailable,
                   limitations=["Rates use emulated EE time; host speed is separate.",

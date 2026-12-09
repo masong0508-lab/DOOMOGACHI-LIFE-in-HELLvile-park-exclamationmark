@@ -43,6 +43,10 @@ class CadenceLogTests(unittest.TestCase):
         self.assertEqual(summarize_cadence("PS2_CADENCE unavailable=timer\n")["status"], "unavailable")
         self.assertEqual(summarize_cadence(record(1) + "PS2_CADENCE mode=480p window=2\n")["status"],
                          "invalid_samples")
+        self.assertEqual(summarize_cadence("".join(record(i) for i in (1, 2, 3)) + record(4).rstrip("\n"))["status"],
+                         "invalid_samples")
+        self.assertEqual(summarize_cadence("".join(record(i) for i in (1, 2, 3)) + record(4)[:-2])["status"],
+                         "invalid_samples")
 
     def test_broken_counters_cannot_become_rates(self):
         cases = [dict(gs_uploads=121), dict(logic_ticks=0), dict(elapsed_us=0),
@@ -51,6 +55,9 @@ class CadenceLogTests(unittest.TestCase):
                  dict(max_vblank_gap=0), dict(zero_vblank_iterations=241),
                  dict(gs_flips=119), dict(refresh_holds=118),
                  dict(audio_max_us=4004001), dict(logic_ticks="-1")]
+        cases.append(dict(vblank_irqs=481, skipped_refreshes=241, max_vblank_gap=2))
+        cases.append(dict(vblank_irqs=4, skipped_refreshes=3,
+                          zero_vblank_iterations=239, max_vblank_gap=2))
         for change in cases:
             with self.subTest(change=change):
                 result = summarize_cadence(record(1, **change))
@@ -86,6 +93,19 @@ class CadenceLogTests(unittest.TestCase):
         self.assertEqual(len(result["samples"]), 4)
         self.assertEqual(result["discarded_warmup_windows"], 1)
         self.assertEqual(result["phase_maxima_us"]["update_draw_max_us"], 5000)
+
+    def test_windows_overlapping_controller_input_stay_out_of_aggregate(self):
+        text = "".join(record(i, elapsed_us=9000000 if i <= 3 else 4004000,
+                              update_draw_max_us=8000000 if i <= 3 else 5000)
+                       for i in range(1, 7))
+        result = summarize_cadence(text, warmup_windows=3)
+        self.assertEqual(result["status"], "cadence_recorded")
+        self.assertEqual(result["discarded_warmup_windows"], 3)
+        self.assertEqual(result["measured_windows"], 3)
+        self.assertEqual(result["totals"]["elapsed_us"], 12012000)
+        self.assertEqual(result["phase_maxima_us"]["update_draw_max_us"], 5000)
+        self.assertEqual(summarize_cadence(text, warmup_windows=4)["status"], "insufficient_windows")
+        self.assertEqual(summarize_cadence(text, warmup_windows=20)["status"], "insufficient_windows")
 
 
 if __name__ == "__main__":
