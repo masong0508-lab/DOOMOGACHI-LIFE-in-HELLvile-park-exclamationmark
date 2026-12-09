@@ -344,7 +344,7 @@ press B
     relief_and_home_days(boot, card, out, song_states[-1])
     (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
     print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "
-          "home-day cancellation/supper/rest/reload, card recovery and guest play")
+          "home-day cancellation/supper/rest/care/reload, card recovery and guest play")
 
 
 if __name__ == "__main__":

@@ -357,5 +357,20 @@
     "hoof-combined/rectangle-oracle.log": "348b7aeca0dd03d30b144ad82855fc2a394613118d5f4d704ecf4a87b9bdb83e",
     "hoof-combined/journey.log": "1eb0a3c9c02003a2bdaa1610bfec8e141abc358797c51cb322a5c6b107741b04"
   },
-  "local_production_commit": "550b149c9b3ad84a51a772fce42eda62d4e1f86c"
+  "local_production_commit": "550b149c9b3ad84a51a772fce42eda62d4e1f86c",
+  "dreamcast_creator_route": {
+    "native_scene_assertions": 12,
+    "native_frame_hashes_equal": 480,
+    "native_captures_equal": 7,
+    "prompt_bars_per_run": 404,
+    "prompt_errors": 0,
+    "independent_pad_vmu_checks": 128657,
+    "physical_flycast_execution": "exact-source Dreamcast workflow gate",
+    "route_dispatch_regression": "real shell dispatcher selects the native override, preserves order and runs each unique route twice with fresh state",
+    "source_sha256": {
+      "dc/tests/families/run_flycast.sh": "cc866079b9ac2a6ecdf0a5466fc1cfebcc44ac530427e8bdc67b146695ef7b6c",
+      "dc/tests/families/scripts/creator_gba_chords.txt": "23e3fed3de2e62b8450ec3a5576549efd394724314ef89acb0d43ba6b6ff5a37",
+      "dc/tests/families/test_routing.py": "be55532615b1c05836b35d9d8481298c770be12890eb59ac19f85854cdea606f"
+    }
+  }
 }

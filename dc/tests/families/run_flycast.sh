@@ -24,6 +24,9 @@ else
     # DC9B: scripts of our own (a core script that needs something the Dreamcast does not have yet, written for it)
     [ -n "${FAMILY_GLOBS:-}" ] && SCRIPTS="$SCRIPTS $(cd "$here/scripts" 2>/dev/null && ls *.txt 2>/dev/null | sed 's/\.txt$//')"
 fi
+# A same-name platform override may also match a core glob. Keep one route;
+# play still gives that route its two independent fresh runs below.
+SCRIPTS=$(printf '%s\n' $SCRIPTS | awk '!seen[$0]++')
 mkdir -p "$OUT"
 sum=$OUT/summary.txt
 : > "$sum"

@@ -17,6 +17,15 @@ fresh A/B, section jumps, review, naming cancellation and discard still
 work. The section tip uses the existing translated controller formatter,
 including Dreamcast's START+Y mapping.
 
+The Dreamcast family runner selects a native X/Y counterpart for the
+handheld-specific chord script. Its SELECT alias still sends physical
+START+Y. Native comparison preserves all 12 scene assertions, 480 frame
+hashes and seven captures, with 404 prompt bars and no clipping or unavailable
+button labels. The actual physical Dreamcast route remains part of the
+Flycast integration gate. A dispatcher regression checks that overrides and
+Dreamcast-only routes are selected once and each receives two fresh runs;
+the shared native/GBA script retains the physical handheld release cases.
+
 All three release-order regressions failed before the change. The ordinary
 GBA cartridge also failed the new controller route before the fix and passes
 after it. Native creator/review checks retain story gating, editing existing
