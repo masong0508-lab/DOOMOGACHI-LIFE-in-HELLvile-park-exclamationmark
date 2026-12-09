@@ -308,16 +308,31 @@ Play! is a free open-source emulator with its **own high-level BIOS**
 implementation. On Ubuntu/Debian Linux with an X11-capable desktop:
 
 ```sh
-sudo apt-get install flatpak xvfb xauth imagemagick
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub org.purei.Play
+sudo apt-get install xvfb xauth imagemagick xdotool libgl1-mesa-dri libegl1 libx11-xcb1
+mkdir -p /tmp/boregotchi-play
+curl --fail --location 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' \
+  -o /tmp/boregotchi-play/Play.AppImage
+echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  /tmp/boregotchi-play/Play.AppImage' | sha256sum -c -
+chmod +x /tmp/boregotchi-play/Play.AppImage
+(cd /tmp/boregotchi-play && ./Play.AppImage --appimage-extract >/dev/null)
 dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
   python3 ps2/tools/play_biosfree_smoke.py \
-  ps2/build/doomogachi_ps2_game.iso --seconds 35
+  ps2/build/doomogachi_ps2_game.iso --seconds 35 --software-gl \
+  --emulator /tmp/boregotchi-play/squashfs-root/AppRun \
+  --emulator-package /tmp/boregotchi-play/Play.AppImage
 ```
 
-The runner preserves `ps2/build/play-smoke/emulator.log`,
-`boot-1.png`, `boot-2.png` and `report.json` (including ISO SHA256).
+The runner preserves `ps2/build/play-smoke/emulator.log`, the separate
+guest `ps2_stdout.txt` / `ps2_stderr.txt`, `boot-1.png`, `boot-2.png`,
+`emulator-provenance.json` and `report.json`. Provenance includes the ISO,
+launcher and AppImage SHA256, reported emulator version, and the initial
+config/input-profile hashes. Each capture uses a new `play-config`
+directory; choose another `--out` directory when repeating a run. It
+never loads the user's existing settings, card data, or appended logs.
+The original-game CI now uses the same pinned release as Hoof, while
+retaining its own provenance for every original-game capture. A Flatpak
+fallback remains available when `--emulator` / `PLAY_EMULATOR` are unset;
+its actual package information and commit are recorded separately.
 On GitHub Actions the `biosfree-play-smoke` job runs **after** the actual
 EE game ELF and ISO have succeeded, retrieves that exact ISO, and
 uploads these outputs as `doomogachi-ps2-play-biosfree-capture`.
@@ -420,8 +435,26 @@ boundary alignment before interpreting skipped refreshes. A GS flip can
 reuse an image, and a changed upload counts GS work. Use an external
 capture to measure changed images reaching scanout.
 
-Capture the EE console on PCSX2 or a homebrew PS2 with console output
-forwarded. Play! may omit the EE console even while gameplay continues.
+Play! 0.70 sends the guest console to a separate `ps2_stdout.txt` when
+`iop.fileio.stdlogging` is enabled. The capture runner enables that option
+only in its isolated config. The host's `emulator.log` is kept separately
+and is never used as a substitute for guest records. Upstream implementation:
+[`Iop_Ioman.cpp` at 0bd77c19](https://github.com/jpd002/Play-/blob/0bd77c19fbbdb83e98988fc5b7944dbeee9eee3e/Source/iop/Iop_Ioman.cpp).
+
+CI runs the existing 480p diagnostic ISO with `--require-cadence` and
+requires at least three complete four-second EE windows after discarding
+the first window. The parser rejects incomplete records, window resets,
+mixed modes, impossible counter relationships, or a reported unavailable
+timer. It preserves interrupt gaps, zero-interrupt iterations, each phase
+peak and the raw records. These are **rates per emulated EE second**:
+neither GS flips nor changed uploads establish changed-image scanout FPS.
+Host delivery timestamps are recorded separately at 100 ms polling
+intervals, with extra delays possible during captures and button delivery.
+They can reveal slow emulation but do not turn the guest timer into a
+physical-console benchmark. The ordinary shipping ISO remains a separate
+controller/visual run without cadence instrumentation.
+
+For PCSX2 or a homebrew PS2, capture the forwarded EE console as well.
 Record the build, mode, scene and emulator speed with the log and use
 the [60 fps acceptance walkthrough](tests/PCSX2_PLAYTHROUGH.md#60-fps-acceptance)
 for the corresponding video capture.
@@ -554,7 +587,7 @@ core still supplies all gameplay and scenes. The host
 The previous BIOS-free Play! builds opened but displayed black
 screens in both the game and hardware diagnostics. Its hosted runner
 now records `glxinfo -B` and forces llvmpipe/Mesa software OpenGL in
-the Flatpak emulator, to distinguish software-GL/Xvfb rendering trouble
+the pinned Play! emulator, to distinguish software-GL/Xvfb rendering trouble
 from a bug in the EE game. The capture gate still **fails** on a black
 viewport, preserving its images and error log.
 
