@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
-                             check_home_routine, check_home_care, check_home_shop)
+                             check_home_routine, check_home_care, check_home_shop,
+                             check_home_work, check_work_routine, check_work_negative_controls)
 
 BLOCK = 8192
 SECTOR = 128
@@ -225,6 +226,51 @@ def relief_and_home_days(boot, card, out, previous_state):
         "care_restored": home_snapshot(care_restored), "shop": shop_state,
         "shop_restored": home_snapshot(bought_restored), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
+    # A separate copy of the earned day-zero card keeps the full care/pantry
+    # journey intact, without patching needs to force training or wages.
+    source_path = out / "home-day-cancel/card.mcd"
+    source_card = source_path.read_bytes()
+    source_wire = newest(source_card)
+    card.write_bytes(source_card)
+    previous_state = snapshots((out / "home-day-cancel/tty.log").read_text(errors="replace"))[-1]
+    work_cancelled = checkpoint("home-work-cancel", "press L\nexpect-log Hoof: switch ok\n"
+                      "press A\ndown LEFT\ndown RIGHT\ndown A\nwait 12\nrelease\nwait 1\nshot work-chord\npress B\n"
+                      "press A\npress LEFT\npress UP\nshot work-cancel\nhold A 12\nwait 1\n", actor=1)
+    check_home_cancel(source_wire, work_cancelled)
+    assert not home_events((out / "home-work-cancel/tty.log").read_text(errors="replace"))
+    practiced = checkpoint("home-work-day", "press A\nhold LEFT 12\nwait 1\nshot work-plan\n"
+                      "press RIGHT\nshot work-home-plans\npress LEFT\nhold A 12\nwait 1\n"
+                      "expect-log Hoof: home day plan=practice\nshot work-result\n"
+                      "hold A 12\nwait 1\nwait 80\npress B\nshot work-needs\npress B\n", actor=1)
+    practice_events = home_events((out / "home-work-day/tty.log").read_text(errors="replace"))
+    assert len(practice_events) == 1 and practice_events[0][0] == "practice"
+    practice_state = check_home_work(work_cancelled, practiced, practice_events[0][-1])
+    assert practice_events[0][1:4] == (practice_state["day"], practice_state["food"], practice_state["serial"])
+    practice_restored = checkpoint("home-work-restart", "press A\npress LEFT\nshot work-restored-plan\n"
+                      "press B\nwait 80\npress B\nshot work-restored-needs\npress B\n", actor=1)
+    assert practice_restored[12:432] == practiced[12:432] and practice_restored[436:508] == practiced[436:508]
+    assert not home_events((out / "home-work-restart/tty.log").read_text(errors="replace"))
+    assert (out / "home-work-day/work-needs.png").read_bytes() == \
+           (out / "home-work-restart/work-restored-needs.png").read_bytes()
+    paid = checkpoint("home-work-wages", "press A\npress DOWN\nshot work-routine-plan\n"
+                      "hold A 12\nwait 1\nexpect-log Hoof: home day plan=routine\nshot work-wages\n"
+                      "hold A 12\nwait 1\nwait 80\npress B\nshot work-wage-needs\npress B\n", actor=1)
+    paid_state = check_work_routine(practice_restored, paid)
+    assert home_events((out / "home-work-wages/tty.log").read_text(errors="replace")) == \
+           [("routine", 2, 8, paid_state["serial"], 0)]
+    negatives = check_work_negative_controls(work_cancelled, practiced, paid)
+    paid_restored = checkpoint("home-work-wages-restart", "wait 80\npress B\n"
+                      "shot work-wage-restored-needs\npress B\n", actor=1)
+    assert paid_restored[12:432] == paid[12:432] and paid_restored[436:508] == paid[436:508]
+    assert (out / "home-work-wages/work-wage-needs.png").read_bytes() == \
+           (out / "home-work-wages-restart/work-wage-restored-needs.png").read_bytes()
+    (out / "home-work-state.json").write_text(json.dumps({
+        "source_file": str(source_path.relative_to(out)), "source_card_sha256": hashlib.sha256(source_card).hexdigest(),
+        "source_payload_sha256": hashlib.sha256(source_wire).hexdigest(), "source": home_snapshot(source_wire),
+        "cancelled": home_snapshot(work_cancelled), "practiced": practice_state,
+        "restored": home_snapshot(practice_restored), "paid": paid_state,
+        "paid_restored": home_snapshot(paid_restored), "negative_controls": negatives}, indent=2) + "\n")
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -365,7 +411,7 @@ press B
     relief_and_home_days(boot, card, out, song_states[-1])
     (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
     print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "
-          "home-day cancellation/supper/rest/care/shop/reload, card recovery and guest play")
+          "home-day cancellation/supper/rest/care/shop/practice/later wages/reload, card recovery and guest play")
 
 
 if __name__ == "__main__":

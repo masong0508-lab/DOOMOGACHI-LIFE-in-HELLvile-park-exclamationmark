@@ -23,9 +23,9 @@ static void needs(HoofHomeMember *m,Needs n)
 static void choose_shop(HoofHomeScene *scene,const HoofSlice *s)
 {
     CHECK(hoof_home_scene_begin(scene,s));
-    CHECK(scene->choice==HOOF_HOME_CHOICE_SUPPER && !scene->pantry);
-    hoof_home_scene_page(scene);
-    CHECK(scene->pantry==1 && scene->choice==0);
+    CHECK(scene->choice==HOOF_HOME_CHOICE_SUPPER && scene->section==HOOF_HOME_TOGETHER);
+    hoof_home_scene_page(scene,1);
+    CHECK(scene->section==HOOF_HOME_PANTRY && scene->choice==0);
 }
 static void effects(const HoofSlice *fixture)
 {
@@ -116,8 +116,8 @@ static void scene_guards(const HoofSlice *fixture)
         CHECK(hoof_home_scene_commit(&scene,&s)==HOOF_HOME_SCENE_CANCEL);
         CHECK(!memcmp(&s,&before,sizeof s));
     }
-    choose_shop(&scene,&s); hoof_home_scene_page(&scene);
-    CHECK(!scene.pantry && scene.choice==HOOF_HOME_CHOICE_SUPPER);
+    choose_shop(&scene,&s); hoof_home_scene_page(&scene,-1);
+    CHECK(scene.section==HOOF_HOME_TOGETHER && scene.choice==HOOF_HOME_CHOICE_SUPPER);
     hoof_home_scene_pick(&scene,-1);
     CHECK(scene.choice==HOOF_HOME_CHOICE_CANCEL);
     CHECK(hoof_home_scene_commit(&scene,&s)==HOOF_HOME_SCENE_CANCEL);
@@ -129,7 +129,7 @@ static void scene_guards(const HoofSlice *fixture)
     choose_shop(&scene,&s); scene.choice=2;
     CHECK(hoof_home_scene_commit(&scene,&s)==HOOF_HOME_SCENE_STALE);
     CHECK(!memcmp(&s,&before,sizeof s));
-    choose_shop(&scene,&s); scene.pantry=2;
+    choose_shop(&scene,&s); scene.section=HOOF_HOME_SECTIONS;
     CHECK(hoof_home_scene_commit(&scene,&s)==HOOF_HOME_SCENE_STALE);
     CHECK(!memcmp(&s,&before,sizeof s));
     choose_shop(&scene,&s);

@@ -5,6 +5,31 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 9 continuation: work practice and first saves
+
+Hoof adds a separate **Home Work** page after the filed relief receipt.
+An employed active adult can spend six opening funds and one real household
+day studying the shelter receipts. Their existing work skill rises by up
+to ten, capped at 100; practice earns no wage that day. The preview shows
+the actual skill and integer wage before and after. Other residents follow
+their real needs and routine. Cancellation, refusal and held controls do
+not spend another day, and the existing 512-byte checkpoint remains readable
+by the previous cartridge, including its trained wages.
+
+Dreamcast first saves avoid a redundant directory rename after the data
+and allocation table have been committed. Every data block is still read
+back and checked. Replacing an existing save retains its temporary-copy
+transaction and recovery behavior. The interruption tests retain the known
+allocation-before-directory orphan case; this change does not resolve all
+VMU interruption or save-stall work.
+
+The GBA upscale oracle now covers additional multicolor uniform-word and
+mixed-boundary images. The associated renderer experiment was rejected
+because its isolated speedup did not produce a useful full-scene gain.
+A PS1 fog shortcut was also rejected after matched full-disc measurements.
+The complete images, minimum 120x80 GBA view and existing port gates remain.
+See [measurements, compatibility and limits](benchmarks/boregotchi-hoof-work-save-2026-12-09.md).
+
 ## December 8 continuation: pantry plans and viewport-edge residents
 
 Hoof's Home Together now has a separate **Pantry** page. A present, capable
@@ -82,7 +107,7 @@ See the [follow-up measurements and limits](benchmarks/boregotchi-hoof-followup-
 | Readable lighting and consistent art | Apply uniform night/atmosphere colour instead of whole-screen stippling. Refine the selected common demons while preserving their states and grounding. | Generated assets match their source; terrain, transparency and sprite checks retain their independent pixel and memory guards. |
 | Creation screens and story progression | Keep the resident review page and navigation shortcuts. Gate new manual residents/household members on Chapter 1, Welcome Home; preserve editing, play-as and existing saves. | Exercise every entry point, final confirmation, cancellation, legacy-story catch-up and save/restart. |
 | Neighbours' autonomous households | Let established adult neighbours form a shared home after a real encounter, with encouragement or a saved request to wait. Keep gifts and visits associated with the correct residents. | No daily rerolls from reopening or reloading; no duplicate actors; membership survives supported save imports. |
-| Hoof household content | Home Together offers supper, the usual routine, food-backed recovery or cancellation after the relief order. Its Pantry page adds a paid shopping day using the active adult's existing activity. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, opening funds must cover a purchase, and an older save notice cannot imply a new day was saved. |
+| Hoof household content | Home Together offers supper, the usual routine, food-backed recovery or cancellation after the relief order. Pantry adds a paid shopping day; Home Work adds a paid practice day using the adult's existing study activity and work skill. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, opening funds must cover a purchase or practice, later wages must use the saved skill, and an older save notice cannot imply a new day was saved. |
 | Rendering performance | Measure GBA lighting, movement, 3D, Library and Talk separately. Keep the complete scene and the 120x80 minimum 3D image. | Report actual work, drawn FPS, peak frames and exact-image checks; a faster helper alone does not establish a whole-scene FPS gain. |
 | Cross-port delivery | Build both games for all four existing consoles, retain source IDs and artifact hashes, and publish reviewed changes to main. | Verify the exact proposed source; a result from an older main commit is not a result for the new branch. |
 
@@ -110,7 +135,7 @@ and artifacts. Passing one console does not close another console's gate.
   Graveyard, Sugar Rush Sewers, busy homes, creator, Talk, Studio and Concert
   windows. Preserve the complete image and the 120x80 floor while improving
   it. The [earlier full-scene benchmark](benchmarks/gba-full-scene-2026-12-08.md)
-  and [latest continuation](benchmarks/boregotchi-hoof-pantry-rendering-2026-12-08.md)
+  and [latest continuation](benchmarks/boregotchi-hoof-work-save-2026-12-09.md)
   identify their exact builds and routes; measurements from different
   windows or profiling modes are not interchangeable.
 - **Full controller playthroughs and real hardware.** Finite emulator routes
@@ -124,7 +149,8 @@ and artifacts. Passing one console does not close another console's gate.
   home is a two-neighbour household; it does not complete the larger
   household-editor design. Keep plain instructions and controller-correct
   prompts, with all text fitting its available space. Hoof's bounded pantry
-  choice does not complete the larger M1 shops, pets and interiors milestone.
+  and work-practice choices do not complete the larger M1 careers, shops,
+  pets and interiors milestone.
 - **Story, music and translation.** Preserve the existing story and songs,
   continue the Studio/Concert usability and performance work, extend Hoof
   beyond the opening field study, and track the established translation

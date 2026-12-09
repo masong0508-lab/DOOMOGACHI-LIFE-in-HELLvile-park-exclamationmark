@@ -29,15 +29,16 @@ typedef struct Card {
     int writes, reads;           /* counters                                       */
     int pull_at;                 /* the card is pulled before this write (-1: never) */
     int pulled;
-    int data_reads, corrupt_data_read;
+    int data_reads, corrupt_data_read, pull_data_read;
 } Card;
 
 static int c_read(void *ctx, int b, uint8_t *buf)
 {
     Card *c = ctx;
     if (c->pulled || b < 0 || b > 255) return 1;
+    if (b < 200 && ++c->data_reads == c->pull_data_read) { c->pulled = 1; return 1; }
     memcpy(buf, c->img + b * VMU_BLOCK, VMU_BLOCK);
-    if (b < 200 && ++c->data_reads == c->corrupt_data_read) buf[VMU_BLOCK - 1] ^= 1;
+    if (b < 200 && c->data_reads == c->corrupt_data_read) buf[VMU_BLOCK - 1] ^= 1;
     c->reads++;
     return 0;
 }
@@ -231,6 +232,98 @@ static void test_readback(void)
         CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == 10000 && !memcmp(got, old_data, len));
         CHECK(fsck(&card2) == 0);
     }
+}
+
+/* A first save has no previous version to rename around. Its directory
+ * commit follows all data and the FAT, and every data block is still read
+ * back. Pulling the card before any write or during any readback must leave
+ * either no save or the complete new save; an unrelated file stays intact. */
+static void check_first_neighbor(const Card *c)
+{
+    CHECK(!memcmp(c->img + 199 * VMU_BLOCK, card.img + 199 * VMU_BLOCK, VMU_BLOCK));
+    CHECK(!memcmp(c->img + 253 * VMU_BLOCK, card.img + 253 * VMU_BLOCK, 32));
+    CHECK(!memcmp(c->img + 254 * VMU_BLOCK + 199 * 2,
+                  card.img + 254 * VMU_BLOCK + 199 * 2, 2));
+}
+
+static void test_first_save(void)
+{
+    static const struct { uint32_t bytes; int blocks; } sizes[] = {
+        { 1000, 10 }, { 10000, 27 }, { 25000, 57 }
+    };
+    uint8_t other[VMU_BLOCK];
+    VmuVol v;
+    VmuIo io;
+    uint32_t len;
+    unsigned c;
+    int cuts = 0, reads = 0;
+    card_new(&card);
+    io = io_of(&card);
+    memset(other, 0xa7, sizeof(other));
+    CHECK(vmu_mount(&v, &io) == VMU_OK);
+    CHECK(vmu_write_file(&v, &io, "OTHERGAME.01", other, 1, NULL) == VMU_OK);
+    fill(new_data, sizeof(new_data), 57);
+    for (c = 0; c < sizeof(sizes) / sizeof(sizes[0]); c++) {
+        int k, writes, blocks = sizes[c].blocks;
+        uint32_t bytes = sizes[c].bytes;
+        card2 = card;
+        card2.writes = card2.data_reads = 0;
+        CHECK(save(&card2, 0, new_data, bytes) == VMU_OK);
+        writes = card2.writes;
+        printf("first save: %u payload bytes, %d blocks, %d writes, %d readbacks\n",
+               (unsigned)bytes, blocks, writes, card2.data_reads);
+        /* One data pass, FAT commit, then final directory commit. An extra
+         * rename causes an unnecessary full-block VMU write. */
+        CHECK(writes == blocks + 2);
+        CHECK(card2.data_reads == blocks);
+        CHECK(fsck(&card2) == 0);
+        CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == bytes && !memcmp(got, new_data, bytes));
+        check_first_neighbor(&card2);
+        for (k = 0; k <= writes; k++) {
+            int r, available;
+            card2 = card;
+            card2.writes = card2.data_reads = 0;
+            card2.pull_at = k;
+            r = save(&card2, 0, new_data, bytes);
+            CHECK((r == VMU_OK) == (k == writes));
+            card2.pulled = 0;
+            card2.pull_at = -1;
+            /* The existing FAT-before-directory interruption can orphan
+             * the newly allocated blocks, but never another file. */
+            CHECK(fsck(&card2) == (k == blocks + 1 ? blocks : 0));
+            available = load(&card2, 0, 0, got, &len);
+            if (k <= blocks + 1) CHECK(available == VMU_ERR_NOFILE);
+            else CHECK(available == VMU_OK && len == bytes && !memcmp(got, new_data, bytes));
+            check_first_neighbor(&card2);
+            CHECK(save(&card2, 0, new_data, 1000) == VMU_OK);
+            CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == 1000 && !memcmp(got, new_data, 1000));
+            check_first_neighbor(&card2);
+            cuts++;
+        }
+        for (k = 1; k <= blocks; k++) {
+            card2 = card;
+            card2.data_reads = 0;
+            card2.corrupt_data_read = k;
+            CHECK(save(&card2, 0, new_data, bytes) == VMU_ERR_VERIFY);
+            CHECK(card2.data_reads == k);
+            CHECK(fsck(&card2) == 0);
+            CHECK(load(&card2, 0, 0, got, &len) == VMU_ERR_NOFILE);
+            check_first_neighbor(&card2);
+
+            card2 = card;
+            card2.data_reads = 0;
+            card2.pull_data_read = k;
+            CHECK(save(&card2, 0, new_data, bytes) == VMU_ERR_IO);
+            CHECK(card2.data_reads == k);
+            card2.pulled = 0;
+            card2.pull_data_read = 0;
+            CHECK(fsck(&card2) == 0);
+            CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == bytes && !memcmp(got, new_data, bytes));
+            check_first_neighbor(&card2);
+            reads++;
+        }
+    }
+    printf("first-save interruption: %d write cuts, %d corrupted readbacks, %d readback pulls\n", cuts, reads, reads);
 }
 
 static void test_fs(void)
@@ -676,6 +769,7 @@ int main(int argc, char **argv)
     test_vms();
     test_fs();
     test_readback();
+    test_first_save();
     test_pull();
     test_full();
     test_many();

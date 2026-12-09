@@ -1,0 +1,21 @@
+# Branch the earned filed-relief VMU without changing its resources or needs.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=6 actor=0 flags=ff
+hold LEFT 136
+press L
+expect-log Hoof: switch ok
+press A
+hold LEFT RIGHT A 12
+wait 1
+shot home-work-chord
+press B
+press A
+press LEFT
+press UP
+shot home-work-cancel
+hold A 12
+wait 1
+press START
+expect-log Hoof: state gen=7 actor=1 flags=ff

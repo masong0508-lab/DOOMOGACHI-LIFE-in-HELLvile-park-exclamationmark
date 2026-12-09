@@ -117,6 +117,21 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         HoofHomeMember *m=&tmp.members[shopper];
         tmp.funds-=12; tmp.food+=2; m->energy=sub(m->energy,5); m->action=HOOF_HOME_SHOP;
     }
+    if(plan==HOOF_HOME_PLAN_WORK_PRACTICE) {
+        int learner=-1;
+        if(tmp.funds<6) return 0;
+        for(i=0;i<tmp.count;i++) {
+            HoofHomeMember *m=&tmp.members[i];
+            if(m->id==world.life.actor && capable(m) && (m->flags&HOOF_HOME_JOB) &&
+               m->hunger>=45 && m->energy>=45 && m->wage_skill<100) {
+                learner=(int)i; break;
+            }
+        }
+        if(learner<0) return 0;
+        HoofHomeMember *m=&tmp.members[learner];
+        tmp.funds-=6; m->energy=sub(m->energy,12);
+        m->wage_skill=add(m->wage_skill,10); m->action=HOOF_HOME_RESEARCH;
+    }
     /* Feed those with the greatest hunger first. Dependents win equal-need
      * ties. One affordable shopping activity can provide two more servings. */
     serve(&tmp,order);

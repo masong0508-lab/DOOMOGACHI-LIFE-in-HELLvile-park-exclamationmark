@@ -1,0 +1,24 @@
+# Jules spends one actual day/six opening funds; Riley follows normal work.
+wait 2
+expect-log Hoof: title load=1
+press A
+expect-log Hoof: state gen=7 actor=1 flags=ff
+press A
+hold LEFT 12
+wait 1
+shot home-work-plan
+press RIGHT
+shot home-work-home-plans
+press LEFT
+hold A 12
+wait 1
+expect-log Hoof: home day plan=practice
+shot home-work-result
+hold A 12
+wait 1
+wait 80
+press B
+shot home-work-needs
+press B
+press START
+expect-log Hoof: state gen=8 actor=1 flags=ff

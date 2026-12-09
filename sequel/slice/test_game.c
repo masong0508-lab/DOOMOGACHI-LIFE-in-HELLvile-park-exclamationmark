@@ -8,6 +8,7 @@
 #include "doomo/input.h"
 #include "doomo/portrait.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static unsigned checks, failures, save_calls, writes;
@@ -19,7 +20,8 @@ static HoofSlice *live;
 static uint8_t banks[2][HOOF_SLICE_WIRE];
 static int occupied[2], read_error;
 static char footer[80],field_message[80];
-static int saw_home,rested_meals,health_labels,shop_receipts;
+static int saw_home,rested_meals,health_labels,shop_receipts,work_pages,work_receipts;
+static unsigned wage_before,wage_after;
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -82,7 +84,11 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     int right=x+(int)strlen(text)*FONT_ADVANCE-1;
     CHECK(x >= 0 && right < 240 && y >= 0 && y+8 <= 160);
     CHECK(x+40 >= 0 && right+40 < 320 && y+40 >= 0 && y+48 <= 240);
-    if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY")) saw_home=1;
+    if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK")) saw_home=1;
+    if (!strcmp(text,"HOME WORK")) ++work_pages;
+    if (!strcmp(text,"Practiced work")) ++work_receipts;
+    if (x==80 && y==70) wage_before=(unsigned)strtoul(text,NULL,10);
+    if (x==115 && y==70) wage_after=(unsigned)strtoul(text,NULL,10);
     if (!strcmp(text,"Rested and ate")) ++rested_meals;
     if (!strcmp(text,"Health")) ++health_labels;
     if (!strcmp(text,"Bought 2 food for 12 funds.")) ++shop_receipts;
@@ -102,7 +108,8 @@ static void press(uint32_t button)
 
 static void expect_footer(const char *wanted)
 {
-    footer[0]=0; saw_home=rested_meals=health_labels=shop_receipts=0;
+    footer[0]=0; saw_home=rested_meals=health_labels=shop_receipts=work_pages=work_receipts=0;
+    wage_before=wage_after=UINT32_MAX;
     hoof_game_draw(0);
     CHECK(saw_home);
     if (strcmp(footer,wanted)) {
@@ -205,11 +212,11 @@ int main(int argc,char **argv)
 
     /* Save feedback never consumes cancel/back or changes the selected
      * Maybe tomorrow plan into a household action. */
-    for (unsigned pantry=0;pantry<2;pantry++) for (unsigned back=0;back<2;back++) {
+    for (unsigned section=0;section<3;section++) for (unsigned back=0;back<2;back++) {
         HoofSlice before=*live;
         unsigned calls=save_calls;
         press(BTN_A);
-        if (pantry) press(BTN_RIGHT);
+        for (unsigned i=0;i<section;i++) press(BTN_RIGHT);
         press(BTN_UP);
         save_feedback(HOOF_SAVE_IO,choose);
         press(back ? BTN_B : BTN_A);
@@ -236,6 +243,81 @@ int main(int argc,char **argv)
         CHECK(!memcmp(live,&before,sizeof before) && save_calls==calls && !memcmp(stored,banks,sizeof stored));
     }
     *live=healthy;
+    /* Work practice has its own page, preserves save feedback, and quotes
+     * the actual integer wage. Riley's 20->30 has no immediate raise;
+     * Jules's 30->40 raises the next completed work activity from 9 to 10. */
+    for (unsigned learner=0;learner<2;learner++) {
+        if (live->world.campaign.life.actor!=learner) press(BTN_L);
+        for (unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=m->energy=m->social=m->health=80;
+            m->wage_skill=(uint8_t)(20+10*i);
+        }
+        live->world.home.funds=60; live->world.home.food=5;
+        HoofSlice before=*live;
+        press(BTN_A); press(BTN_LEFT|BTN_A);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_LEFT|BTN_A);
+        expect_footer(choose);
+        CHECK(work_pages==1 && wage_before==9 && wage_after==(learner?10u:9u));
+        CHECK(!memcmp(live,&before,sizeof before));
+        save_feedback(0,choose);
+        save_feedback(HOOF_SAVE_IO,choose);
+        press(BTN_START); expect_footer("Fieldwork saved.");
+        before=*live;
+        unsigned calls=save_calls;
+        press(BTN_A); expect_footer(next);
+        CHECK(work_receipts==1 && live->world.home.day==before.world.home.day+1u);
+        CHECK(live->world.home.funds==63 && save_calls==calls);
+        CHECK(live->world.home.members[learner].action==HOOF_HOME_RESEARCH);
+        CHECK(live->world.home.members[learner].wage_skill==30u+10u*learner);
+        CHECK(live->world.home.members[learner].energy==58);
+        CHECK(live->world.home.members[1u-learner].action==HOOF_HOME_WORK);
+        CHECK(live->world.home.members[1u-learner].energy==52);
+        before=*live;
+        for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_A);
+        CHECK(!memcmp(live,&before,sizeof before));
+        save_feedback(0,next);
+        save_feedback(HOOF_SAVE_IO,next);
+        press(BTN_B);
+    }
+    /* Practice refusals are atomic through the real controller too. A
+     * simultaneous navigation/confirm sample must only change the page. */
+    healthy=*live;
+    static const char *const work_refusals[]={"Need 6 funds before practice.",
+        "Work skill is already at its limit.","Practice needs food, rest and care."};
+    for (unsigned reason=0;reason<6;reason++) {
+        *live=healthy;
+        HoofHomeMember *m=&live->world.home.members[live->world.campaign.life.actor];
+        m->hunger=m->energy=m->social=m->health=80;
+        if (!reason) live->world.home.funds=5;
+        else if(reason==1) m->wage_skill=100;
+        else if(reason==2) m->hunger=56;
+        else if(reason==3) m->energy=54;
+        else if(reason==4) m->health=34;
+        else m->flags&=(uint8_t)~HOOF_HOME_JOB;
+        HoofSlice before=*live;
+        uint8_t stored[sizeof banks]; memcpy(stored,banks,sizeof stored);
+        unsigned calls=save_calls;
+        press(BTN_A); press(BTN_LEFT|BTN_RIGHT|BTN_A);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_LEFT|BTN_RIGHT|BTN_A);
+        expect_footer(choose); CHECK(work_pages==1);
+        CHECK(!memcmp(live,&before,sizeof before));
+        press(BTN_A);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_A);
+        field_message[0]=0; hoof_game_draw(0);
+        CHECK(!strcmp(field_message,work_refusals[reason<2?reason:2]));
+        CHECK(!memcmp(live,&before,sizeof before) && save_calls==calls && !memcmp(stored,banks,sizeof stored));
+    }
+    *live=healthy;
+    press(BTN_A); press(BTN_LEFT);
+    ++live->world.campaign.serial; /* An intervening event invalidates the open plan. */
+    HoofSlice stale=*live;
+    unsigned stale_calls=save_calls;
+    press(BTN_A);
+    for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_A);
+    field_message[0]=0; hoof_game_draw(0);
+    CHECK(!strcmp(field_message,"Plans changed. Let's ask again."));
+    CHECK(!memcmp(live,&stale,sizeof stale) && save_calls==stale_calls);
     hoof_game_draw(0); /* The home field footer also fits the port labels. */
     printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
     return failures != 0;

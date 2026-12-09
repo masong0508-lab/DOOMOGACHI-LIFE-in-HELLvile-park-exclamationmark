@@ -7,7 +7,7 @@ OUT := $(BUILD)/$(SAN)
 FLAGS := -std=c99 -O2 -g -Wall -Wextra -Werror -pedantic -fsanitize=$(SAN) -fno-sanitize-recover=all
 PROTO := aging campaign control household life_ledger research resident successors traits world world_actions
 MODEL := $(addprefix $(OUT)/,$(addsuffix .o,slice $(PROTO)))
-TESTS := $(OUT)/test_slice $(OUT)/test_slice_save $(OUT)/test_score $(OUT)/test_studio $(OUT)/test_relief $(OUT)/test_relief_story $(OUT)/test_park_view $(OUT)/test_game $(OUT)/test_home_care $(OUT)/test_home_shop
+TESTS := $(OUT)/test_slice $(OUT)/test_slice_save $(OUT)/test_score $(OUT)/test_studio $(OUT)/test_relief $(OUT)/test_relief_story $(OUT)/test_park_view $(OUT)/test_game $(OUT)/test_home_care $(OUT)/test_home_shop $(OUT)/test_home_work
 
 .PHONY: test
 test: $(TESTS)
@@ -21,6 +21,10 @@ test: $(TESTS)
 	$(OUT)/test_game ../../ps2/tests/fixtures/hoof_home_plans.hfs
 	$(OUT)/test_home_care ../../ps2/tests/fixtures/hoof_home_plans.hfs
 	$(OUT)/test_home_shop ../../ps2/tests/fixtures/hoof_home_plans.hfs
+	$(OUT)/test_home_work ../../ps2/tests/fixtures/hoof_home_plans.hfs
+
+$(OUT)/test_home_work: $(MODEL) $(OUT)/test_home_work.o
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(OUT)/test_home_shop: $(MODEL) $(OUT)/test_home_shop.o
 	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@

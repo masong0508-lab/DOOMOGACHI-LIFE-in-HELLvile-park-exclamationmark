@@ -12,6 +12,8 @@
  *           goes and the new one takes its name. A VMU pulled out half way
  *           keeps the old save or the new one, never half of one. Only a
  *           card too full for two copies is rewritten in place.
+ *           A first save uses its final name directly after data/FAT commit,
+ *           with the same complete read-back and failed-verify cleanup.
  *   read    a peek (the core asks for the 48-byte header: menus, the
  *           title) reads the directory and the file's first blocks, no
  *           CRC; a load reads it all and checks the VMS CRC (the core then
