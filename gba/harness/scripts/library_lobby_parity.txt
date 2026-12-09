@@ -1,0 +1,70 @@
+# Exact baseline/candidate PSLICE_DET=1 frame comparison. Use fresh saves.
+# Every held/released controller tick is hashed; ordinary ROMs measure speed.
+wait 30
+expect-log doomo: init
+seed 1
+sync on 61
+scene LIBRARY 256
+vhash-seq 180 lobby_first_quip
+down RIGHT
+vhash-seq 2 shelf_0_held
+release RIGHT
+vhash-seq 2 shelf_0_released
+vhash-seq 20 shelf_0_settled
+down RIGHT
+vhash-seq 2 shelf_1_held
+release RIGHT
+vhash-seq 2 shelf_1_released
+vhash-seq 20 shelf_1_settled
+down RIGHT
+vhash-seq 2 shelf_2_held
+release RIGHT
+vhash-seq 2 shelf_2_released
+vhash-seq 20 shelf_2_settled
+down RIGHT
+vhash-seq 2 shelf_3_held
+release RIGHT
+vhash-seq 2 shelf_3_released
+vhash-seq 20 shelf_3_settled
+down RIGHT
+vhash-seq 2 shelf_4_held
+release RIGHT
+vhash-seq 2 shelf_4_released
+vhash-seq 20 shelf_4_settled
+down RIGHT
+vhash-seq 2 shelf_5_held
+release RIGHT
+vhash-seq 2 shelf_5_released
+vhash-seq 20 shelf_5_settled
+down RIGHT
+vhash-seq 2 shelf_6_held
+release RIGHT
+vhash-seq 2 shelf_6_released
+vhash-seq 20 shelf_6_settled
+down RIGHT
+vhash-seq 2 shelf_7_held
+release RIGHT
+vhash-seq 2 shelf_7_released
+vhash-seq 20 shelf_7_settled
+down A
+vhash-seq 2 wing_open_held
+release A
+vhash-seq 2 wing_open_released
+vhash-seq 30 bestiary_list
+expect-scene LIB_BESTIARY
+down A
+vhash-seq 2 detail_open_held
+release A
+vhash-seq 2 detail_open_released
+vhash-seq 30 bestiary_detail
+down B
+vhash-seq 2 detail_back_held
+release B
+vhash-seq 2 detail_back_released
+vhash-seq 20 bestiary_return
+down B
+vhash-seq 2 lobby_back_held
+release B
+vhash-seq 2 lobby_back_released
+expect-scene LIBRARY
+vhash-seq 180 lobby_after_wing

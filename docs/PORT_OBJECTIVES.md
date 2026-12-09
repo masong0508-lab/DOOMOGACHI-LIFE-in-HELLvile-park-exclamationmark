@@ -5,6 +5,24 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 8 follow-up
+
+GBA publication now reserves time for every frame's display-register and
+OAM updates. This fixes a late-publication shift discovered by the exact
+image comparison. All 5,890 combat replay images match the corrected
+reference, with completion inside VBlank and the 120×80 minimum preserved.
+The short-wall optimization recovers eight IWRAM bytes; measured whole-scene
+3D performance remains effectively flat.
+
+The Library lobby now reuses its unchanged paragraph on GBA while preserving
+the complete animated scene. Longer paired windows improve from 23.1 to 24.1
+and 20.9 to 22.0 drawn FPS; peak work remains above budget. Hoof's Home
+Together footer now reports manual-save success/failure and clears an older
+confirmation when a new unsaved day begins. Both changes have independent
+review, controller coverage and image/state regression checks. The Talk
+experiments did not improve its measured scene and remain outside production.
+See the [follow-up measurements and limits](benchmarks/boregotchi-hoof-followup-2026-12-08.md).
+
 ## Work carried forward on December 8, 2026
 
 | Objective | Work in this pass | Completion standard |
@@ -13,8 +31,8 @@ provides shared-model, image and input regression checks.
 | Readable lighting and consistent art | Apply uniform night/atmosphere colour instead of whole-screen stippling. Refine the selected common demons while preserving their states and grounding. | Generated assets match their source; terrain, transparency and sprite checks retain their independent pixel and memory guards. |
 | Creation screens and story progression | Keep the resident review page and navigation shortcuts. Gate new manual residents/household members on Chapter 1, Welcome Home; preserve editing, play-as and existing saves. | Exercise every entry point, final confirmation, cancellation, legacy-story catch-up and save/restart. |
 | Neighbours' autonomous households | Let established adult neighbours form a shared home after a real encounter, with encouragement or a saved request to wait. Keep gifts and visits associated with the correct residents. | No daily rerolls from reopening or reloading; no duplicate actors; membership survives supported save imports. |
-| Hoof household content | Home Together offers supper, the usual routine or cancellation after the relief order. The kitchen return and both residents' activities persist through the existing checkpoint. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward. |
-| Rendering performance | Measure the cost of uniform GBA tile lighting and ordinary movement separately. Keep the complete scene and the 120x80 minimum 3D image. | Report actual work and drawn FPS; a faster helper alone does not establish a whole-scene FPS gain. |
+| Hoof household content | Home Together offers supper, the usual routine or cancellation after the relief order. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, and an older save notice cannot imply a new day was saved. |
+| Rendering performance | Measure GBA lighting, movement, 3D, Library and Talk separately. Keep the complete scene and the 120x80 minimum 3D image. | Report actual work, drawn FPS, peak frames and exact-image checks; a faster helper alone does not establish a whole-scene FPS gain. |
 | Cross-port delivery | Build both games for all four existing consoles, retain source IDs and artifact hashes, and publish reviewed changes to main. | Verify the exact proposed source; a result from an older main commit is not a result for the new branch. |
 
 The play-facing details are in [Household play](HOUSEHOLD_PLAY.md),
@@ -31,7 +49,7 @@ The play-facing details are in [Household play](HOUSEHOLD_PLAY.md),
 | PlayStation 2 | Original and Hoof EE builds, compact disc packaging, visible original-game controller response, Hoof field/save/restart, and the Home Together controller/card journey. |
 | Dreamcast | Both self-booting discs, KallistiOS/host checks, original-game creator/family coverage, and Hoof controller/VMU/restart journeys. |
 
-The December 8 integration review is [PR 21](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/21).
+The earlier December 8 integration review is [PR 21](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/pull/21).
 Its CI, Dreamcast, PS2 and Hoof checks report their own exact source commits
 and artifacts. Passing one console does not close another console's gate.
 
@@ -39,10 +57,11 @@ and artifacts. Passing one console does not close another console's gate.
 
 - **Steady 30 drawn FPS throughout.** Keep measuring combat, the cathedral,
   Graveyard, Sugar Rush Sewers, busy homes, creator, Talk, Studio and Concert
-  windows. The previous verified cathedral result was about 21.6 FPS in first
-  person and 22.3 FPS in third person. Preserve the complete image and the
-  120x80 floor while improving it. See the
-  [full-scene benchmark](benchmarks/gba-full-scene-2026-12-08.md).
+  windows. Preserve the complete image and the 120x80 floor while improving
+  it. The [earlier full-scene benchmark](benchmarks/gba-full-scene-2026-12-08.md)
+  and [latest follow-up](benchmarks/boregotchi-hoof-followup-2026-12-08.md)
+  identify their exact builds and routes; measurements from different
+  windows or profiling modes are not interchangeable.
 - **Full controller playthroughs and real hardware.** Finite emulator routes
   cover specific behavior; they do not establish every campaign route,
   every festival outcome or physical-console timing, audio and storage.

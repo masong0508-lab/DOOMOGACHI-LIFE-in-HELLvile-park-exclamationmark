@@ -1,0 +1,678 @@
+# Exact full-scene replay derived from 3d_fighting.txt.
+# Keep draw-all active across scene commands as well as waits: otherwise
+# loading fades and translucent sprite phases can follow different video
+# timing in faster ROMs. Use PSLICE_DET=1 and --sync-keys; this is not an
+# ordinary FPS benchmark. Every press retains two held/two released ticks.
+wait 40
+expect-log doomo: init
+sync on 61
+draw-all on
+opt 63 1
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 1
+push BREACH 0
+vhash-seq 40 complete fighting segment 2
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 3 held A
+release A
+vhash-seq 2 complete fighting segment 4 released A
+vhash-seq 12 complete fighting segment 5
+down UP
+vhash-seq 48 complete fighting segment 6
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 7
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 8
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 9
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 10
+push BREACH 0
+vhash-seq 40 complete fighting segment 11
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 12 held A
+release A
+vhash-seq 2 complete fighting segment 13 released A
+vhash-seq 12 complete fighting segment 14
+down SELECT
+vhash-seq 2 complete fighting segment 15 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 16 released SELECT
+vhash-seq 12 complete fighting segment 17
+down UP
+vhash-seq 48 complete fighting segment 18
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 19
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 20
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 21
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 22
+push BREACH 1
+vhash-seq 40 complete fighting segment 23
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 24 held A
+release A
+vhash-seq 2 complete fighting segment 25 released A
+vhash-seq 12 complete fighting segment 26
+down UP
+vhash-seq 48 complete fighting segment 27
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 28
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 29
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 30
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 31
+push BREACH 1
+vhash-seq 40 complete fighting segment 32
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 33 held A
+release A
+vhash-seq 2 complete fighting segment 34 released A
+vhash-seq 12 complete fighting segment 35
+down SELECT
+vhash-seq 2 complete fighting segment 36 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 37 released SELECT
+vhash-seq 12 complete fighting segment 38
+down UP
+vhash-seq 48 complete fighting segment 39
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 40
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 41
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 42
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 43
+push BREACH 2
+vhash-seq 40 complete fighting segment 44
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 45 held A
+release A
+vhash-seq 2 complete fighting segment 46 released A
+vhash-seq 12 complete fighting segment 47
+down UP
+vhash-seq 48 complete fighting segment 48
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 49
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 50
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 51
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 52
+push BREACH 2
+vhash-seq 40 complete fighting segment 53
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 54 held A
+release A
+vhash-seq 2 complete fighting segment 55 released A
+vhash-seq 12 complete fighting segment 56
+down SELECT
+vhash-seq 2 complete fighting segment 57 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 58 released SELECT
+vhash-seq 12 complete fighting segment 59
+down UP
+vhash-seq 48 complete fighting segment 60
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 61
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 62
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 63
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 64
+push BREACH 3
+vhash-seq 40 complete fighting segment 65
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 66 held A
+release A
+vhash-seq 2 complete fighting segment 67 released A
+vhash-seq 12 complete fighting segment 68
+down UP
+vhash-seq 48 complete fighting segment 69
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 70
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 71
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 72
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 73
+push BREACH 3
+vhash-seq 40 complete fighting segment 74
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 75 held A
+release A
+vhash-seq 2 complete fighting segment 76 released A
+vhash-seq 12 complete fighting segment 77
+down SELECT
+vhash-seq 2 complete fighting segment 78 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 79 released SELECT
+vhash-seq 12 complete fighting segment 80
+down UP
+vhash-seq 48 complete fighting segment 81
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 82
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 83
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 84
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 85
+push BREACH 4
+vhash-seq 40 complete fighting segment 86
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 87 held A
+release A
+vhash-seq 2 complete fighting segment 88 released A
+vhash-seq 12 complete fighting segment 89
+down UP
+vhash-seq 48 complete fighting segment 90
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 91
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 92
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 93
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 94
+push BREACH 4
+vhash-seq 40 complete fighting segment 95
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 96 held A
+release A
+vhash-seq 2 complete fighting segment 97 released A
+vhash-seq 12 complete fighting segment 98
+down SELECT
+vhash-seq 2 complete fighting segment 99 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 100 released SELECT
+vhash-seq 12 complete fighting segment 101
+down UP
+vhash-seq 48 complete fighting segment 102
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 103
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 104
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 105
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 106
+push BREACH 5
+vhash-seq 40 complete fighting segment 107
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 108 held A
+release A
+vhash-seq 2 complete fighting segment 109 released A
+vhash-seq 12 complete fighting segment 110
+down UP
+vhash-seq 48 complete fighting segment 111
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 112
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 113
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 114
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 115
+push BREACH 5
+vhash-seq 40 complete fighting segment 116
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 117 held A
+release A
+vhash-seq 2 complete fighting segment 118 released A
+vhash-seq 12 complete fighting segment 119
+down SELECT
+vhash-seq 2 complete fighting segment 120 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 121 released SELECT
+vhash-seq 12 complete fighting segment 122
+down UP
+vhash-seq 48 complete fighting segment 123
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 124
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 125
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 126
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 127
+push BREACH 6
+vhash-seq 40 complete fighting segment 128
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 129 held A
+release A
+vhash-seq 2 complete fighting segment 130 released A
+vhash-seq 12 complete fighting segment 131
+down UP
+vhash-seq 48 complete fighting segment 132
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 133
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 134
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 135
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 136
+push BREACH 6
+vhash-seq 40 complete fighting segment 137
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 138 held A
+release A
+vhash-seq 2 complete fighting segment 139 released A
+vhash-seq 12 complete fighting segment 140
+down SELECT
+vhash-seq 2 complete fighting segment 141 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 142 released SELECT
+vhash-seq 12 complete fighting segment 143
+down UP
+vhash-seq 48 complete fighting segment 144
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 145
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 146
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 147
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 148
+push BREACH 7
+vhash-seq 40 complete fighting segment 149
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 150 held A
+release A
+vhash-seq 2 complete fighting segment 151 released A
+vhash-seq 12 complete fighting segment 152
+down UP
+vhash-seq 48 complete fighting segment 153
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 154
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 155
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 156
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 157
+push BREACH 7
+vhash-seq 40 complete fighting segment 158
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 159 held A
+release A
+vhash-seq 2 complete fighting segment 160 released A
+vhash-seq 12 complete fighting segment 161
+down SELECT
+vhash-seq 2 complete fighting segment 162 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 163 released SELECT
+vhash-seq 12 complete fighting segment 164
+down UP
+vhash-seq 48 complete fighting segment 165
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 166
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 167
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 168
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 169
+push BREACH 8
+vhash-seq 40 complete fighting segment 170
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 171 held A
+release A
+vhash-seq 2 complete fighting segment 172 released A
+vhash-seq 14 complete fighting segment 173
+down A
+vhash-seq 2 complete fighting segment 174 held A
+release A
+vhash-seq 2 complete fighting segment 175 released A
+vhash-seq 12 complete fighting segment 176
+expect-text Find the exit!
+down UP
+vhash-seq 48 complete fighting segment 177
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 178
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 179
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 180
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 181
+push BREACH 8
+vhash-seq 40 complete fighting segment 182
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 183 held A
+release A
+vhash-seq 2 complete fighting segment 184 released A
+vhash-seq 12 complete fighting segment 185
+expect-text Find the exit!
+down SELECT
+vhash-seq 2 complete fighting segment 186 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 187 released SELECT
+vhash-seq 12 complete fighting segment 188
+down UP
+vhash-seq 48 complete fighting segment 189
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 190
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 191
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 192
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 193
+push BREACH 12
+vhash-seq 40 complete fighting segment 194
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 195 held A
+release A
+vhash-seq 2 complete fighting segment 196 released A
+vhash-seq 12 complete fighting segment 197
+down UP
+vhash-seq 48 complete fighting segment 198
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 199
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 200
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 201
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 202
+push BREACH 12
+vhash-seq 40 complete fighting segment 203
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 204 held A
+release A
+vhash-seq 2 complete fighting segment 205 released A
+vhash-seq 12 complete fighting segment 206
+down SELECT
+vhash-seq 2 complete fighting segment 207 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 208 released SELECT
+vhash-seq 12 complete fighting segment 209
+down UP
+vhash-seq 48 complete fighting segment 210
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 211
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 212
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 213
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 214
+push BREACH 13
+vhash-seq 40 complete fighting segment 215
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 216 held A
+release A
+vhash-seq 2 complete fighting segment 217 released A
+vhash-seq 12 complete fighting segment 218
+down UP
+vhash-seq 48 complete fighting segment 219
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 220
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 221
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 222
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 223
+push BREACH 13
+vhash-seq 40 complete fighting segment 224
+expect-scene BREACH
+down A
+vhash-seq 2 complete fighting segment 225 held A
+release A
+vhash-seq 2 complete fighting segment 226 released A
+vhash-seq 12 complete fighting segment 227
+down SELECT
+vhash-seq 2 complete fighting segment 228 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 229 released SELECT
+vhash-seq 12 complete fighting segment 230
+down UP
+vhash-seq 48 complete fighting segment 231
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 232
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 233
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 234
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 235
+push ARENA 0
+vhash-seq 40 complete fighting segment 236
+expect-scene ARENA
+down A
+vhash-seq 2 complete fighting segment 237 held A
+release A
+vhash-seq 2 complete fighting segment 238 released A
+vhash-seq 20 complete fighting segment 239
+down UP
+vhash-seq 48 complete fighting segment 240
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 241
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 242
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 243
+release A
+release UP
+seed 1
+scene TITLE
+vhash-seq 2 complete fighting segment 244
+push ARENA 0
+vhash-seq 40 complete fighting segment 245
+expect-scene ARENA
+down A
+vhash-seq 2 complete fighting segment 246 held A
+release A
+vhash-seq 2 complete fighting segment 247 released A
+vhash-seq 20 complete fighting segment 248
+down SELECT
+vhash-seq 2 complete fighting segment 249 held SELECT
+release SELECT
+vhash-seq 2 complete fighting segment 250 released SELECT
+vhash-seq 12 complete fighting segment 251
+down UP
+vhash-seq 48 complete fighting segment 252
+release UP
+down A
+down RIGHT
+vhash-seq 55 complete fighting segment 253
+release RIGHT
+down LEFT
+vhash-seq 45 complete fighting segment 254
+release LEFT
+down UP
+vhash-seq 30 complete fighting segment 255
+release A
+release UP
+draw-all off

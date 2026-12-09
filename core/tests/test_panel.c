@@ -520,6 +520,44 @@ static uint32_t rect_hash(int x, int y, int w, int h)
     return hh;
 }
 
+/* The dialogue text panel may retain its whole rectangle only while these
+ * rows replace every backdrop pixel. Compare with the ordinary window, on
+ * two different backdrops, including opening frames clipped by the screen. */
+TEST(panel_dialogue_text_rectangle_is_opaque_in_every_style)
+{
+    static const int shifts[] = { -2, 0, 32 }; /* box hop, settled, first slide */
+    int size, style, skin, portrait, shift, backdrop;
+    int saved_skin = opt_get(OPT_WINDOW_SKIN);
+    nat_panel_cache = 0;
+    for (size = 0; size < 2; size++) {
+        int sh = size ? 240 : 160, sw = size ? 320 : 240;
+        int h = (size ? 4 : 3) * FONT_LINE + 13;
+        set_res(sw, sh);
+        for (style = WIN_CUTE; style <= WIN_DARK; style++)
+            for (skin = 0; skin < (style == WIN_CUTE ? WSKIN_COUNT : 1); skin++) {
+                opt_set(OPT_WINDOW_SKIN, skin);
+                for (portrait = 0; portrait < 2; portrait++)
+                    for (shift = 0; shift < 3; shift++) {
+                        int y = sh - h - 4 + shifts[shift];
+                        int x0 = portrait ? 64 : 8, x1 = sw - 9;
+                        int y0 = y + 5, y1 = DOOMO_MIN(y + h - 1, sh);
+                        uint32_t want;
+                        plat_clear(0);
+                        ui_window(4, y, sw - 8, h, style);
+                        want = rect_hash(x0, y0, x1 - x0, y1 - y0);
+                        for (backdrop = 0; backdrop < 2; backdrop++) {
+                            plat_clear(backdrop ? 255 : 0);
+                            ui_window_rows(4, y, sw - 8, h, style,
+                                           x0, x1, y0, y + h - 1);
+                            CHECK_EQ_U(rect_hash(x0, y0, x1 - x0, y1 - y0), want);
+                        }
+                    }
+            }
+    }
+    opt_set(OPT_WINDOW_SKIN, saved_skin);
+    set_res(240, 160);
+}
+
 /* ui_window_open(): the window without a rect of its plain fill; with the rect filled in again it is the window */
 TEST(panel_window_open_is_the_window_less_its_rect)
 {

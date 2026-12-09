@@ -188,8 +188,20 @@ jobs:
         run: |
           set -o pipefail
           make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses \
-            test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat \
+            test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat test-r3d-faces \
             2>&1 | tee gba/build/sprite_pixels.log
+
+      - name: Verify every replay frame publishes inside VBlank
+        run: |
+          set -euo pipefail
+          make -C gba -j"$(nproc)" PSLICE_DET=1 rom harness
+          arm-none-eabi-nm -n gba/build/doomogachi_det.elf > gba/build/doomogachi_det.nm
+          gba/build/harness gba/build/doomogachi_det.gba \
+            --script gba/harness/scripts/r3d_fighting_parity.txt \
+            --nm gba/build/doomogachi_det.nm --sync-keys \
+            --require-3d-floor --require-vblank-flips \
+            --shots gba/build/shots/r3d-publication \
+            2>&1 | tee gba/build/r3d_publication.log
 
       - name: Build the engine-test ROM
         run: make -C gba engine-test -j"$(nproc)"
@@ -462,6 +474,8 @@ jobs:
             gba/build/invaded_profile.log
             gba/build/studio_profile.log
             gba/build/combat_quality_fps.log
+            gba/build/r3d_publication.log
+            gba/build/sprite_pixels.log
             gba/build/screen_fps.log
             gba/build/breach_player_four.log
             gba/build/gba3d_census.log

@@ -161,10 +161,12 @@ void postfx_pre_flip(void)
 
 int postfx_vblank_lines(void)
 {
-    /* Reserve time for both palette banks and the display registers and
-     * OAM that must change in the same blank. Master restore costs two
-     * transfers as well. */
-    return pf.pending != pf.live ? 8 : 0;
+    /* Affine/blend registers and OAM still need a complete blank when
+     * the palette is unchanged. A late VBlank IRQ can otherwise return
+     * into scanout and let video_flip publish a shifted Mode 4 frame.
+     * Keep four lines for ordinary publication; both palette banks
+     * (including master restore) retain their eight-line budget. */
+    return pf.pending != pf.live ? 8 : 4;
 }
 
 void postfx_vblank(int tiles)

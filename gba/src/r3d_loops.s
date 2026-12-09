@@ -1019,10 +1019,11 @@ ba_face:                              @ (named for the profiler)
     mov     r7, #0xFC0
     cmp     r2, r8
     bne     .Lba_pair_pixels
-    @ Shared lanes: long spans below 1/8 texel per row reuse one shade.
-    cmp     r1, #8
-    blo     .Lba_single_normal
-    cmp     r4, #0x2000
+    @ Shared lanes: four or more rows below 1/8 texel reuse one shade.
+    @ The reverse subtraction leaves C clear exactly when n >= 4;
+    @ shorter spans retain C set and skip the step comparison.
+    rsbs    r12, r1, #3
+    cmplo   r4, #0x2000
     blo     .Lba_pair_mag
 .Lba_single_normal:
     FACEBODY
@@ -1066,9 +1067,8 @@ ba_face:                              @ (named for the profiler)
     @ Magnified, sufficiently long split-lane spans often use one
     @ texture row for several framebuffer rows. Reuse the exact
     @ lit pair, rather than re-fetching and shading it each row.
-    cmp     r1, #8
-    blo     .Lba_pair_normal
-    cmp     r4, #0x4000
+    rsbs    r12, r1, #3
+    cmplo   r4, #0x4000
     blo     .Lba_pair_mag
 .Lba_pair_normal:
     @ Four exact paired samples per iteration. Enter part-way for
