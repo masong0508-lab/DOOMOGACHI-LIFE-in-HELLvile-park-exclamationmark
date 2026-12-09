@@ -1,0 +1,135 @@
+name: GBA paired renderer measurements
+
+on:
+  push:
+    branches: ['measure/gba-render-*']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Baseline commit for the same-toolchain comparison
+        required: true
+        default: 1cf1a4764dc2afa3ac99f509a71244a61a10d0e3
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gba-render-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline || '1cf1a4764dc2afa3ac99f509a71244a61a10d0e3' }}
+          path: baseline
+      - uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-gba-${{ runner.os }}-noble-v1
+      - name: Install the shared ARM compiler and emulator
+        timeout-minutes: 15
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: |
+          sh candidate/tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+          mkdir -p evidence
+          arm-none-eabi-gcc --version > evidence/compiler.txt
+          dpkg-query -W libmgba-dev > evidence/emulator.txt
+          git -C baseline show -s --format='%H %T' > evidence/baseline-source.txt
+          git -C candidate show -s --format='%H %T' > evidence/candidate-source.txt
+      - name: Build both complete cartridges with identical settings
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            make -C "$tree/gba" -j"$(nproc)" rom harness 2>&1 | tee "evidence/$tree-build.log"
+            arm-none-eabi-nm -n "$tree/gba/build/doomogachi.elf" > "$tree/gba/build/doomogachi.nm"
+          done
+      - name: Compare actual ARM pixels and calling conventions
+        run: |
+          set -euo pipefail
+          make -C candidate/gba test-r3d-faces test-r3d-flat test-r3d-upscale \
+            R3D_FACES_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
+            R3D_FLAT_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
+            R3D_UPSCALE_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
+            2>&1 | tee evidence/arm-oracles.log
+      - name: Check engine DDA coverage and both memory ledgers
+        run: |
+          set -euo pipefail
+          make -C candidate/gba test-et 2>&1 | tee evidence/engine-test.log
+          make -C baseline/gba sizes > evidence/baseline-sizes.txt
+          make -C candidate/gba sizes > evidence/candidate-sizes.txt
+      - name: Measure the unchanged ordinary moving routes
+        run: |
+          set -euo pipefail
+          cmp baseline/gba/harness/scripts/3d_census.txt candidate/gba/harness/scripts/3d_census.txt
+          for tree in baseline candidate; do
+            make -C "$tree/gba" test-3d-census 2>&1 | tee "evidence/$tree-census-summary.md"
+            cp "$tree/gba/build/gba3d_census.log" "evidence/$tree-census.log"
+            cp "$tree/gba/build/gba3d_census.csv" "evidence/$tree-census.csv"
+          done
+          python3 candidate/gba/tools/speedtable.py evidence/candidate-census.log \
+            --base evidence/baseline-census.log > evidence/paired-scenes.md
+          cat evidence/paired-scenes.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare every deterministic combat and Library replay image
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            make -C "$tree/gba" -j"$(nproc)" PSLICE_DET=1 rom harness 2>&1 | tee "evidence/$tree-deterministic-build.log"
+            arm-none-eabi-nm -n "$tree/gba/build/doomogachi_det.elf" > "$tree/gba/build/doomogachi_det.nm"
+          done
+          for replay in r3d_fighting library_lobby; do
+            cmp "baseline/gba/harness/scripts/${replay}_parity.txt" "candidate/gba/harness/scripts/${replay}_parity.txt"
+            floor_args=()
+            if [ "$replay" = r3d_fighting ]; then
+              floor_args=(--require-3d-floor)
+            fi
+            for tree in baseline candidate; do
+              "$tree/gba/build/harness" "$tree/gba/build/doomogachi_det.gba" \
+                --script "$tree/gba/harness/scripts/${replay}_parity.txt" \
+                --nm "$tree/gba/build/doomogachi_det.nm" --sync-keys \
+                "${floor_args[@]}" --require-vblank-flips \
+                --shots "evidence/$tree-$replay-shots" \
+                > "evidence/$tree-$replay.log" 2>&1
+            done
+            python3 candidate/gba/tools/speedtable.py --compare \
+              "evidence/baseline-$replay.log" "evidence/candidate-$replay.log" \
+              | tee "evidence/$replay-parity.txt"
+          done
+      - name: Retain reproducible binaries and hashes
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for tree in baseline candidate; do
+            mkdir -p "evidence/$tree"
+            for file in "$tree"/gba/build/doomogachi{,_det}.{gba,elf,nm,map}; do
+              if [ -f "$file" ]; then cp "$file" "evidence/$tree/"; fi
+            done
+          done
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path('evidence')
+          paths = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS.txt')
+          (root/'SHA256SUMS.txt').write_text(''.join(
+              hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n'
+              for p in paths))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gba-paired-renderer-measurements
+          path: evidence/
+          if-no-files-found: error

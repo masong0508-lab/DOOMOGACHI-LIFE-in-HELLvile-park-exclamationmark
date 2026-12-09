@@ -24,8 +24,9 @@ static int saw_home,rested_meals,health_labels,shop_receipts,work_pages,work_rec
 static unsigned wage_before,wage_after;
 static unsigned preview_day,preview_funds,preview_food;
 static int saw_preview;
-static char preview_actions[2][32],preview_reason[80];
+static char preview_actions[2][32],preview_reason[80],preview_plan[32],work_goal[40];
 static unsigned preview_needs[2][3];
+static unsigned receipt_skill,receipt_wage;
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -67,7 +68,12 @@ void bodyspr_render(const DoomoLook *look,int status,int dir,int frame,uint8_t *
     memset(out,0,BODYSPR_W*BODYSPR_H);
 }
 int plat_draw_skipped(void) { return 0; }
-void plat_clear(uint8_t color) { (void)color; }
+void plat_clear(uint8_t color)
+{
+    (void)color;
+    preview_plan[0]=work_goal[0]=0;
+    receipt_skill=receipt_wage=UINT32_MAX;
+}
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
     (void)x; (void)y; (void)w; (void)h; (void)color;
@@ -94,16 +100,20 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     if (!strcmp(text,"HOME WORK")) ++work_pages;
     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
     if (saw_preview && x==192 && y==8) preview_day=(unsigned)strtoul(text,NULL,10);
-    if (saw_preview && x==44 && y==119) preview_funds=(unsigned)strtoul(text,NULL,10);
-    if (saw_preview && x==160 && y==119) preview_food=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==8 && y==16) snprintf(preview_plan,sizeof preview_plan,"%s",text);
+    if (saw_preview && x==44 && y==121) preview_funds=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==160 && y==121) preview_food=(unsigned)strtoul(text,NULL,10);
     if (saw_preview && x==45 && (y==42 || y==81))
         snprintf(preview_actions[y==81],sizeof preview_actions[0],"%s",text);
     if (saw_preview && x==8 && y==60) snprintf(preview_reason,sizeof preview_reason,"%s",text);
     if (saw_preview && (y==53 || y==92) && (x==74 || x==147 || x==211))
         preview_needs[y==92][x==74?0:x==147?1:2]=(unsigned)strtoul(text,NULL,10);
     if (!strcmp(text,"Practiced work")) ++work_receipts;
+    if (x==8 && y==43) snprintf(work_goal,sizeof work_goal,"%s",text);
     if (x==80 && y==70) wage_before=(unsigned)strtoul(text,NULL,10);
     if (x==115 && y==70) wage_after=(unsigned)strtoul(text,NULL,10);
+    if (x==75 && y==108) receipt_skill=(unsigned)strtoul(text,NULL,10);
+    if (x==182 && y==108) receipt_wage=(unsigned)strtoul(text,NULL,10);
     if (!strcmp(text,"Rested and ate")) ++rested_meals;
     if (!strcmp(text,"Health")) ++health_labels;
     if (!strcmp(text,"Bought 2 food for 12 funds.")) ++shop_receipts;
@@ -276,6 +286,7 @@ int main(int argc,char **argv)
         for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_LEFT|BTN_A);
         expect_footer(choose);
         CHECK(work_pages==1 && wage_before==9 && wage_after==(learner?10u:9u));
+        CHECK(!strcmp(work_goal,learner?"Next raise: 1 practice.":"Next raise: 2 practices."));
         CHECK(!memcmp(live,&before,sizeof before));
         save_feedback(0,choose);
         save_feedback(HOOF_SAVE_IO,choose);
@@ -284,6 +295,7 @@ int main(int argc,char **argv)
         unsigned calls=save_calls;
         press(BTN_A); expect_footer(next);
         CHECK(work_receipts==1 && live->world.home.day==before.world.home.day+1u);
+        CHECK(receipt_skill==30u+10u*learner && receipt_wage==(learner?10u:9u));
         CHECK(live->world.home.funds==63 && save_calls==calls);
         CHECK(live->world.home.members[learner].action==HOOF_HOME_RESEARCH);
         CHECK(live->world.home.members[learner].wage_skill==30u+10u*learner);
@@ -355,6 +367,7 @@ int main(int argc,char **argv)
     work_receipts=0; hoof_game_draw(0);
     CHECK(saw_preview && preview_day==1 && preview_funds==63 && preview_food==7);
     CHECK(work_receipts==1);
+    CHECK(!strcmp(preview_plan,"Practice work") && receipt_skill==30 && receipt_wage==9);
     CHECK(!memcmp(live,&before_preview,sizeof before_preview) && save_calls==preview_calls);
     CHECK(!memcmp(banks,preview_banks,sizeof banks));
     press(BTN_A); expect_footer(choose);
@@ -374,6 +387,7 @@ int main(int argc,char **argv)
     static const unsigned plan_rest[]={66,52,100,65,58};
     static const char *const plan_activities[]={"Spent time together","Went to work",
         "Rested and ate","Bought food","Practiced work"};
+    static const char *const plan_names[]={"Share supper","Usual routine","Rest and eat","Buy food","Practice work"};
     for(unsigned who=0;who<2;who++) for(unsigned plan=0;plan<5;plan++) {
         *live=initial;
         if(who) CHECK(hoof_slice_act(live,HOOF_ACT_SWITCH,live->world.campaign.serial+1u));
@@ -393,6 +407,9 @@ int main(int argc,char **argv)
         saw_preview=0; memset(preview_actions,0,sizeof preview_actions);
         hoof_game_draw(0);
         CHECK(saw_preview && preview_day==1 && preview_funds==plan_funds[plan] && preview_food==plan_food[plan]);
+        CHECK(!strcmp(preview_plan,plan_names[plan]));
+        CHECK(receipt_skill==(plan==4?30u+10u*who:UINT32_MAX));
+        CHECK(receipt_wage==(plan==4?9u+who:UINT32_MAX));
         CHECK(!strcmp(preview_actions[who],plan_activities[plan]));
         CHECK(!strcmp(preview_actions[1u-who],plan>=3?"Went to work":plan_activities[plan]));
         for(unsigned i=0;i<2;i++) {
@@ -419,6 +436,8 @@ int main(int argc,char **argv)
         press(BTN_UP); press(HOOF_VIEW_BUTTON);
         saw_preview=0; hoof_game_draw(0);
         CHECK(saw_preview && preview_day==before_preview.world.home.day);
+        CHECK(!strcmp(preview_plan,"Maybe tomorrow"));
+        CHECK(receipt_skill==UINT32_MAX && receipt_wage==UINT32_MAX);
         CHECK(preview_funds==before_preview.world.home.funds && preview_food==before_preview.world.home.food);
         CHECK(!memcmp(live,&before_preview,sizeof before_preview));
         press(BTN_A); press(BTN_A);
@@ -431,6 +450,7 @@ int main(int argc,char **argv)
     saw_preview=0; preview_reason[0]=0; hoof_game_draw(0);
     CHECK(saw_preview && preview_day==0 && preview_funds==5);
     CHECK(!strcmp(preview_reason,"Need 6 funds before practice."));
+    CHECK(!strcmp(preview_plan,"Practice work") && receipt_skill==UINT32_MAX && receipt_wage==UINT32_MAX);
     CHECK(!memcmp(live,&before_preview,sizeof before_preview));
     press(BTN_B); press(BTN_B);
     /* A hungry housemate eats instead of earning the wage shown in the
@@ -468,6 +488,8 @@ int main(int argc,char **argv)
     }
     *live=initial;
     live->world.home.day=live->world.campaign.serial=UINT32_MAX;
+    live->world.home.funds=HOOF_HOME_FUNDS_MAX;
+    live->world.home.food=HOOF_HOME_FOOD_MAX;
     press(BTN_A); hoof_game_draw(0);
     press(HOOF_VIEW_BUTTON); saw_preview=0; hoof_game_draw(0);
     CHECK(saw_preview && preview_day==99999u); /* Bounded 99999+ label fits beside paging. */
@@ -478,7 +500,7 @@ int main(int argc,char **argv)
     occupied[0]=1; occupied[1]=0;
     CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
     press(BTN_A); press(HOOF_VIEW_BUTTON);
-    const char *preview_controls=HOOF_A_KEY " Back  " HOOF_B_KEY " Back  START Save";
+    const char *preview_controls=HOOF_A_KEY "/" HOOF_B_KEY " Back  START Save";
     save_feedback(0,preview_controls);
     save_feedback(HOOF_SAVE_IO,preview_controls);
     save_feedback(HOOF_SAVE_FOREIGN,preview_controls);
@@ -487,6 +509,46 @@ int main(int argc,char **argv)
     CHECK(cold.world.home.day==initial.world.home.day);
     CHECK(!memcmp(&cold.world.home,&initial.world.home,sizeof cold.world.home));
     press(BTN_B); press(BTN_B);
+    /* The work goal counts only the successful practices needed to reach
+     * the next wage tier. The receipt quotes the actual private/committed
+     * skill, including a practice with no raise and the final capped gain.
+     * At the cap, refusal must not display a fictitious training receipt. */
+    static const struct { unsigned skill,next_skill,wage,next_wage,practices; } training[]={
+        {0,10,8,8,2}, {9,19,8,8,2}, {10,20,8,9,1}, {19,29,8,9,1},
+        {20,30,9,9,2}, {30,40,9,10,1}, {89,99,12,12,2}, {90,100,12,13,1},
+        {99,100,12,13,1}, {100,100,13,13,0}
+    };
+    for(unsigned who=0;who<2;who++) for(unsigned t=0;t<sizeof training/sizeof training[0];t++) {
+        *live=initial;
+        if(who) CHECK(hoof_slice_act(live,HOOF_ACT_SWITCH,live->world.campaign.serial+1u));
+        live->world.home.funds=60; live->world.home.food=5;
+        for(unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=m->energy=m->social=m->health=80;
+        }
+        live->world.home.members[who].wage_skill=(uint8_t)training[t].skill;
+        press(BTN_A); press(BTN_LEFT); expect_footer(choose);
+        CHECK(wage_before==training[t].wage && wage_after==training[t].next_wage);
+        CHECK(!strcmp(work_goal,training[t].practices==2?"Next raise: 2 practices.":
+            training[t].practices==1?"Next raise: 1 practice.":"Work skill complete."));
+        before_preview=*live; preview_calls=save_calls;
+        memcpy(preview_banks,banks,sizeof banks);
+        press(HOOF_VIEW_BUTTON); expect_footer(preview_controls);
+        CHECK(!strcmp(preview_plan,"Practice work"));
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview) && save_calls==preview_calls);
+        CHECK(!memcmp(banks,preview_banks,sizeof banks));
+        if(training[t].skill==100) {
+            CHECK(!strcmp(preview_reason,"Work skill is already at its limit."));
+            CHECK(receipt_skill==UINT32_MAX && receipt_wage==UINT32_MAX);
+            press(BTN_A); press(BTN_B);
+        } else {
+            CHECK(receipt_skill==training[t].next_skill && receipt_wage==training[t].next_wage);
+            press(BTN_A); press(BTN_A); expect_footer(next);
+            CHECK(live->world.home.members[who].wage_skill==training[t].next_skill);
+            CHECK(receipt_skill==training[t].next_skill && receipt_wage==training[t].next_wage);
+            press(BTN_B);
+        }
+    }
     printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
     return failures != 0;
 }

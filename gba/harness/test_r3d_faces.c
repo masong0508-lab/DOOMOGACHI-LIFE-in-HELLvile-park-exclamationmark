@@ -6,6 +6,8 @@
  * comparison measures kernel cycles, not ordinary game FPS. Additional
  * scalar outdoor-column fixtures check floor/riser clipping, sprite
  * checkpoints and the exact DDA state handed to the next C boundary.
+ * Terminal columns independently cover walls, map edges, fully closed
+ * floor/ceiling windows and a full checkpoint buffer's final-slot overwrite.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra -Werror test_r3d_faces.c -lmgba -o test_r3d_faces
  * test_r3d_faces BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
@@ -354,13 +356,14 @@ static unsigned timing_class(const Fixture *f)
 #define COLUMN_MAP 0x02001000u
 #define COLUMN_CLIPS 0x02001200u
 typedef struct ColumnSymbols {
-    uint32_t column, flat, rowk, planes, average;
+    uint32_t column, flat, rowk, planes, average, frame, colang;
 } ColumnSymbols;
 
 static ColumnSymbols init_columns(Game *g, const char *nm)
 {
     ColumnSymbols s = { symbol(nm, "r3d_column_asm"), symbol(nm, "FL"),
-        symbol(nm, "r3d_rowk_buf"), symbol(nm, "r3d_plane_ids"), symbol(nm, "r3d_avgc") };
+        symbol(nm, "r3d_rowk_buf"), symbol(nm, "r3d_plane_ids"), symbol(nm, "r3d_avgc"),
+        symbol(nm, "r3f"), symbol(nm, "r3d_colang") };
     struct mCore *c = g->core;
     for (unsigned i = 0; i < 4096u; i += 2) c->busWrite16(c, TEX + i, 0x0303);
     for (unsigned i = 0; i < 64u; ++i) {
@@ -496,6 +499,155 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     return g->last_cycles;
 }
 
+/* Every production boundary starts with an open window. A terminal wall or
+ * map edge closes it and MUST record one final checkpoint, including when
+ * a floor or ceiling already consumed the whole window. Exercise that
+ * contract independently of the outdoor fixture's resumed door boundary.
+ * The 864 cases cross three endings, six geometries, counts 0/13/14, both
+ * axes, both pages, both texture lanes and 80/160-row windows. */
+static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
+{
+    static const unsigned counts[] = { 0u, 13u, 14u };
+    struct mCore *c = g->core;
+    uint32_t state[CTX_WORDS] = {0}, want_state[CTX_WORDS], cells[4];
+    uint32_t clips[14], frame[39]; /* R3DFrame's 156-byte target wire layout */
+    unsigned painted[64] = {0}, sky_pixels = 0, n = t;
+    unsigned side = n % 2u; n /= 2u;
+    unsigned page = n % 2u; n /= 2u;
+    unsigned pair = n % 2u; n /= 2u;
+    unsigned tall = n % 2u; n /= 2u;
+    unsigned ncp = counts[n % 3u]; n /= 3u;
+    unsigned geometry = n % 6u, ending = n / 6u;
+    unsigned edge = ending != 0u, sky = ending == 2u, wall = edge ? 1u : 3u;
+    const unsigned distance = 0x8000u, d16 = distance * 64u, proj = 64u;
+    const int eye = 1024;
+    int top = pair ? 7 : 0, bottom = tall ? 160 : 80, bot = bottom, ceiling_top = top;
+    int hor = (top + bottom) / 2, floor = eye - 2048, ceiling = eye + 2048;
+    uint8_t want[H];
+    if (sky) {
+        static const int below[] = { 4224, 5120, 128, 4096, 128, 4224 };
+        floor = eye - below[geometry];
+    } else {
+        if (geometry == 1u || geometry == 3u || geometry == 4u) floor = eye - 128;
+        if (geometry == 2u || geometry == 3u || geometry == 5u) ceiling = eye + 128;
+    }
+    if (geometry == 4u) hor = top - 32;       /* floor consumes the whole window */
+    if (geometry == 5u) hor = bottom + 32;   /* ceiling, or sky above a low block */
+    int scale = (int)((proj * ((1u << 26) / (d16 >> 13))) >> 15);
+    int floor_row = (hor * 4096 + 2048 + (eye - floor) * scale) >> 12;
+    int ceiling_row = (hor * 4096 + 2048 + (eye - ceiling) * scale) >> 12;
+    memset(want, 0xa5, sizeof want);
+    /* Scalar surface intersections: clip each visible plane to the input
+     * window, then fill the remaining wall or sky. Constant source texels
+     * deliberately make this independent of the ARM interpolation loops. */
+    if (eye > floor && floor_row < bot) {
+        bot = floor_row > top ? floor_row : top;
+        for (int y = bot; y < bottom; ++y) { want[y] = mapped(3, 8); ++painted[1]; }
+    }
+    if (sky) {
+        int block_row = (hor * 4096 + 2048 + (eye - floor - 4096) * scale) >> 12;
+        int start = block_row > top ? block_row : top;
+        for (int y = start; y < bot; ++y) { want[y] = mapped(3, 8u - side); ++painted[wall]; }
+        if (start < bot) bot = start;
+        for (int y = top; y < bot; ++y) { want[y] = 3; ++sky_pixels; }
+    } else {
+        if (eye < ceiling && ceiling_row > top) {
+            ceiling_top = ceiling_row < bot ? ceiling_row : bot;
+            for (int y = top; y < ceiling_top; ++y) { want[y] = mapped(3, 8); ++painted[2]; }
+        }
+        for (int y = ceiling_top; y < bot; ++y) { want[y] = mapped(3, 8u - side); ++painted[wall]; }
+    }
+    cells[0] = (uint32_t)(uint8_t)(floor / 128) << 24 | (sky ? 255u : 2u) << 16 | 1u << 8;
+    cells[1] = (uint32_t)(uint8_t)(ceiling / 128) | 8u << 8;
+    cells[2] = 3u; cells[3] = 0;
+    state[side] = distance; state[1u - side] = 0x40000000u;
+    state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
+    state[4u + side] = edge ? 0u : 1u;
+    state[7] = state[8] = 8u; state[9] = COLUMN_MAP;
+    state[10] = cells[0]; state[11] = cells[1]; state[12] = 3u << 16;
+    state[17u + side] = 65536u; state[19] = state[20] = 1u;
+    state[21] = (uint32_t)floor; state[22] = (uint32_t)ceiling;
+    state[23] = 1u; state[24] = sky ? 255u : 2u; state[25] = 8u; state[26] = sky;
+    state[27] = (uint32_t)top; state[28] = (uint32_t)bottom; state[30] = ncp;
+    state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
+    state[34] = eye; state[35] = (uint32_t)(hor * 4096 + 2048); state[36] = proj;
+    state[37] = 0x80000000u; state[40] = (uint32_t)hor;
+    state[41] = UINT32_MAX / proj; state[42] = eye * 4096u; state[45] = 8u; state[46] = pair;
+    memcpy(want_state, state, sizeof state);
+    if (!edge) { want_state[side] += 65536u; want_state[4u + side] = 0; want_state[6] = 8u; }
+    want_state[16] = side; want_state[27] = want_state[28] = (uint32_t)bot;
+    want_state[30] = ncp < 14u ? ncp + 1u : 14u; want_state[43] = d16;
+    for (unsigned i = 0; i < 14u; ++i) {
+        clips[i] = 0xa500005au + i * 0x01010100u;
+        c->busWrite32(c, COLUMN_CLIPS + i * 4u, clips[i]);
+    }
+    clips[ncp < 14u ? ncp : 13u] = (d16 >> 13) | (unsigned)bot << 16 | (unsigned)bot << 24;
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < GUARD; i += 4) {
+        c->busWrite32(c, CTX - GUARD + i, 0xd7d7d7d7u);
+        c->busWrite32(c, CTX + sizeof state + i, 0xd7d7d7d7u);
+        c->busWrite32(c, COLUMN_MAP - GUARD + i, 0xd7d7d7d7u);
+        c->busWrite32(c, COLUMN_MAP + sizeof cells + i, 0xd7d7d7d7u);
+        c->busWrite32(c, COLUMN_CLIPS - GUARD + i, 0xd7d7d7d7u);
+        c->busWrite32(c, COLUMN_CLIPS + sizeof clips + i, 0xd7d7d7d7u);
+    }
+    for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
+    for (unsigned i = 0; i < 4u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
+    /* Use the sky's constant top cap for all rows: no projected-sky table
+     * or texture resolver is part of this terminal-checkpoint fixture.
+     * Offsets are the target R3DFrame wire fields, not host pointers. */
+    c->busWrite32(c, syms->frame + 104u, TEX);  /* sky */
+    c->busWrite32(c, syms->frame + 108u, 0);    /* skyang */
+    c->busWrite32(c, syms->frame + 132u, 0xfffffff0u); /* dbg_skypx, including wrap */
+    c->busWrite32(c, syms->frame + 144u, 0);    /* sky_dv */
+    c->busWrite32(c, syms->frame + 148u, H + 1u); /* sky_ya */
+    c->busWrite32(c, syms->frame + 152u, H + 2u); /* sky_yb */
+    c->busWrite16(c, syms->colang, 0);
+    for (unsigned i = 0; i < 39u; ++i) frame[i] = c->busRead32(c, syms->frame + i * 4u);
+    frame[33] += sky_pixels;
+    if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
+    if (((struct ARMCore *)c->cpu)->gprs[0] != 1) {
+        fprintf(stderr, "terminal column case %u did not finish\n", t); ++failures; return 0;
+    }
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; ++i) {
+            unsigned x = i % W, y = i / W;
+            unsigned expected = p == page && (x == 10u || x == 11u) ? want[y] : 0xa5;
+            if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
+                fprintf(stderr, "terminal column case %u page %u pixel %u differs\n", t, p, i); ++failures; return 0;
+            }
+        }
+    for (unsigned i = 0; i < CTX_WORDS; ++i) if (c->busRead32(c, CTX + i * 4u) != want_state[i]) {
+        fprintf(stderr, "terminal column case %u state word %u: %08x expected %08x\n", t, i,
+                c->busRead32(c, CTX + i * 4u), want_state[i]); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 14u; ++i) if (c->busRead32(c, COLUMN_CLIPS + i * 4u) != clips[i]) {
+        fprintf(stderr, "terminal column case %u checkpoint %u differs\n", t, i); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 64u; ++i)
+        if (c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
+            fprintf(stderr, "terminal column case %u texture counter %u differs\n", t, i); ++failures; return 0;
+        }
+    for (unsigned i = 0; i < 4u; ++i) if (c->busRead32(c, COLUMN_MAP + i * 4u) != cells[i]) {
+        fprintf(stderr, "terminal column case %u modified its map\n", t); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 39u; ++i) if (c->busRead32(c, syms->frame + i * 4u) != frame[i]) {
+        fprintf(stderr, "terminal column case %u frame word %u differs\n", t, i); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 4096u; ++i) if (c->busRead8(c, TEX + i) != 3u) {
+        fprintf(stderr, "terminal column case %u modified source texel %u\n", t, i); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < GUARD; ++i)
+        if (c->busRead8(c, CTX - GUARD + i) != 0xd7 || c->busRead8(c, CTX + sizeof state + i) != 0xd7 ||
+            c->busRead8(c, COLUMN_MAP - GUARD + i) != 0xd7 || c->busRead8(c, COLUMN_MAP + sizeof cells + i) != 0xd7 ||
+            c->busRead8(c, COLUMN_CLIPS - GUARD + i) != 0xd7 || c->busRead8(c, COLUMN_CLIPS + sizeof clips + i) != 0xd7) {
+            fprintf(stderr, "terminal column case %u escaped a guard\n", t); ++failures; return 0;
+        }
+    return g->last_cycles;
+}
+
 int main(int argc, char **argv)
 {
     static const char *names[] = { "4-7 shared magnified", "4-7 split magnified", "other short", "long magnified", "long normal", "texture cache misses" };
@@ -551,6 +703,21 @@ int main(int argc, char **argv)
         }
         printf("r3d outdoor columns: %u scalar geometry/page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles\n",
                columns, failures, (unsigned long long)ca, (unsigned long long)cb);
+        static const char *endings[] = { "interior wall", "roofed map edge", "sky map edge" };
+        for (unsigned kind = 0; kind < 3u && !failures; ++kind) {
+            Timing terminal = {0};
+            for (unsigned t = kind * 288u; t < (kind + 1u) * 288u && !failures; ++t) {
+                uint64_t ac = terminal_fixture(&a, &sa, t), bc = terminal_fixture(&b, &sb, t);
+                int64_t delta = (int64_t)bc - (int64_t)ac;
+                if (!terminal.count || delta < terminal.min_delta) terminal.min_delta = delta;
+                if (!terminal.count || delta > terminal.max_delta) terminal.max_delta = delta;
+                ++terminal.count; terminal.base += ac; terminal.next += bc;
+            }
+            printf("r3d terminal %s: %u scalar page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles; delta range %lld..%lld\n",
+                   endings[kind], terminal.count, failures,
+                   (unsigned long long)terminal.base, (unsigned long long)terminal.next,
+                   (long long)terminal.min_delta, (long long)terminal.max_delta);
+        }
     }
     a.core->deinit(a.core); b.core->deinit(b.core);
     free(a.video); free(b.video); free(a.pixels); free(b.pixels);

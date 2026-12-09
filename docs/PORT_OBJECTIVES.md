@@ -5,6 +5,25 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 9 continuation: clearer creator and household outcomes
+
+The original creator keeps the selected row's action and START Menu in its
+main bar. Secondary shortcuts share the remaining space; handheld row help
+uses the existing detail footer after a pause. The review's finish prompt
+names Move in! or Save changes. Options, story locks and input behavior stay
+intact.
+
+Hoof's preview names the selected plan and shows the actual post-practice
+skill and next wage. The work menu explains the remaining practices until
+the next wage tier. Shared receipt drawing removes repeated wording while
+preserving the preview-only notice and accurate manual-save feedback.
+
+The GBA terminal-wall path drops an invariant window comparison while
+retaining its clipping checkpoint. A paired real-ROM workflow compares
+pixels, full scenes, ordinary timings and memory against the starting main;
+small kernel savings do not close the 30 drawn FPS objective. See the
+[changes, verification and limits](benchmarks/boregotchi-hoof-clarity-2026-12-09.md).
+
 ## December 9 continuation: presence and previews
 
 Original-game household simulation now respects the same traveller flag as

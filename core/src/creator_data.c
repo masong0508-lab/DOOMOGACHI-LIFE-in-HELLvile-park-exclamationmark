@@ -997,8 +997,8 @@ int cr_row_level(const CrRow *row)
     }
 }
 
-/* One line on what a row does and how to change it: the tip in the button bar (GBA) and the
- * second footer line (320x240). Short enough for the GBA's bar. */
+/* One line on what a row does and how to change it: the detail footer after
+ * a pause (GBA) and the second footer line (320x240). Long handheld help scrolls. */
 const char *cr_row_help(const CrRow *row)
 {
     if (!row) return "";

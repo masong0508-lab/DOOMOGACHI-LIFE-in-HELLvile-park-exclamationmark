@@ -89,12 +89,23 @@ test `creator_rows_cover_every_field` checks it). Section captions
 
 The list header shows **Basics** or **Details**. When the selected row belongs to a section whose caption
 has scrolled away, the header also names that section. SELECT + UP / DOWN jumps between sections. Every row has a help line saying what it is for and how to
-change it (`cr_row_help`): the button bar shows it as its tip on 240x160, and a second footer line
-shows it on 320x240. The START menu's **Rows** entry (LEFT / RIGHT or A) switches between *every
+change it (`cr_row_help`). On 240x160 the existing detail footer shows that help after four seconds
+on an unchanged row; long help scrolls from its beginning. Changing a value or moving to another
+row brings back its immediate detail, and browsing presets or locked parts keeps their apply/unlock
+feedback. On 320x240 a second footer line shows the help. The START menu's **Rows** entry (LEFT / RIGHT or A) switches between *every
 detail* (the default, every row) and *just the basics*, which hides the fine-tuning rows
 (`cr_row_level` 1: the proportion sliders, the cheek extras but blush and freckles, the hair
 highlight, Match fur, eye count, fangs, the voice's quality / intonation / accent, the marking and
 print colours). Every part row stays in the basics.
+
+The main button bar keeps the selected row's action and **START Menu** visible. Its action follows
+the row (Pick, Edit, Toggle, Apply, Hear or directional Adjust); a locked preview offers Back.
+Turn, section navigation and available undo/redo shortcuts share the remaining space. The tab
+strip keeps its L/R labels, and all shortcuts work throughout the editor. English and Spanish,
+including bold text, are checked for fitting on the GBA, PlayStation and Dreamcast button layouts.
+Pick, Hear and Save changes currently use the normal English fallback in Spanish; the other
+primary actions and Menu reuse existing translations. Name entry uses Edit, since the shared
+Type translation describes a category rather than entering text.
 
 Values show their catalog names (`doomo_*_names`); a part row's footer names its themed set too
 ("Top Hat 4/24 - Mayor Giggs' Tea Party"; on 240x160 only when it fits). Lists cycle with
@@ -146,7 +157,9 @@ personality and home. Six shortcuts open Appearance, Voice, Personality,
 Name & profile, Home, or the normal finish action. This makes it possible to
 move directly to the part of the editor the player wants to change.
 
-UP / DOWN selects a shortcut and A opens it. B or SELECT returns to the tools
+UP / DOWN selects a shortcut and A opens it. On the finish row the A prompt
+says **Move in!** for a new resident or **Save changes** for an existing resident
+or protagonist. B or SELECT returns to the tools
 menu; START returns directly to the editor. These transitions preserve the
 draft, undo history and current tab rows. Finishing from the review uses the
 same name requirement, unlock checks and save path as the normal menu.
