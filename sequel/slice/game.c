@@ -712,7 +712,7 @@ static void draw_home_day(void)
     plat_text(8,8,titles[home_scene.section],PAPER);
     if(home_scene.open) {
         plat_text(1,8,"<",MINT); plat_text(232,8,">",MINT);
-        plat_text(98,8,HOOF_VIEW_KEY " Preview",MINT);
+        plat_text(8,17,HOOF_VIEW_KEY " Preview",MINT);
     }
     home_day_counter(game.world.home.day);
     if(home_scene.open) {
