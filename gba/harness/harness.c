@@ -11,6 +11,8 @@
  *                                         refresh at 16777216/280896 Hz)
  *                     [--sync-keys] (with --nm: clear the VBlank key latch
  *                                    at sync-on tick boundaries for parity)
+ *                     [--require-vblank-flips] (vhash-seq rejects frames
+ *                                               published during scanout)
  *
  * Runs the ROM in mGBA (no BIOS needed: HLE), feeds scripted input, prints
  * the ROM's mGBA debug log (plat_log) to stdout and writes PNG screenshots.
@@ -65,6 +67,10 @@
  *                       "TICK:HASH" per frame, TICK = the logic tick that
  *                       drew it (gba/tools/speedtable.py --compare); fails
  *                       unless every tick of the window gave one frame
+ *   draw-all on | off  keep every logic tick drawn across commands (game
+ *                       ROM). For exact replays, including scene loads;
+ *                       not an ordinary FPS run. Default off. vhash-seq
+ *                       restores this requested state after its window.
  *   sync on [TICK] | off  tick-exact waits (game ROM): the ROM holds at
  *                       the end of every wait, so keys and commands land on
  *                       the same tick in any ROM, however fast it draws;
@@ -299,10 +305,13 @@ static int worklog;             /* --worklog: one line per drawn frame (tick, CP
 #define HOLD_NONE 0xFFFFFFFFu
 static int sync_mode;
 static int sync_keys;
+static int draw_all_hold;       /* explicit replay state between hash windows */
 static uint32_t key_latch_addr;
 static uint32_t sync_tick;      /* the tick boundary the ROM is held at */
 static int no_fps_gates;        /* --no-fps-gates: expect-fps only reports */
 static int require_3d_floor;
+static int require_vblank_flips;
+static unsigned watched_flip_line, checked_flips, flip_line_min = 228u, flip_line_max;
 static uint32_t floor_status_addr;
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
@@ -878,6 +887,7 @@ static int run_frame_watch(uint32_t *tick)
         if (!seen && drawn() != d0) {
             seen = 1;
             *tick = ticks();
+            watched_flip_line = core->busRead16(core, 0x04000006u);
         }
     }
     drain_audio();
@@ -944,6 +954,16 @@ static void vhash_seq(int n, const char *label, const char *path, int lineno)
          * vblank: the window is ticks start+1 .. end) */
         if (run_frame_watch(&tick) && (int32_t)(tick - start) > 0) {
             uint32_t h = frame_fnv();
+            if (require_vblank_flips) {
+                ++checked_flips;
+                if (watched_flip_line < flip_line_min) flip_line_min = watched_flip_line;
+                if (watched_flip_line > flip_line_max) flip_line_max = watched_flip_line;
+                if (watched_flip_line < 160u || watched_flip_line > 227u) {
+                    fprintf(stderr, "harness: tick %u published during visible scanline %u\n",
+                            (unsigned)tick, watched_flip_line);
+                    failed = 1;
+                }
+            }
             idle = 0;
             if (!got) first = tick;
             if (tick != prev + 1) gapped = 1;
@@ -966,7 +986,7 @@ static void vhash_seq(int n, const char *label, const char *path, int lineno)
         }
     }
     if (!sync_mode) while (!failed && (int32_t)(ticks() - end) < 0) run_frame();
-    core->busWrite32(core, MAILBOX_DRAW_ALL, 0);
+    core->busWrite32(core, MAILBOX_DRAW_ALL, (uint32_t)draw_all_hold);
     if (sync_mode) sync_tick = end;
     printf("harness: vhash-seq %s: %d of %d frames, ticks %u-%u, seq %08x\n", label, got, n,
            (unsigned)first, (unsigned)last, (unsigned)seq);
@@ -1275,6 +1295,19 @@ static int run_script(const char *path)
                 sync_release(HOLD_NONE);
                 sync_mode = 0;
             }
+        } else if (!strcmp(argv[0], "draw-all")) {
+            if (argc != 2 || (strcmp(argv[1], "on") && strcmp(argv[1], "off"))) {
+                fprintf(stderr, "harness: %s:%d draw-all expects on or off\n", path, lineno);
+                failed = 1;
+            } else if (core->busRead32(core, MAILBOX_ADDR) != MAILBOX_MAGIC ||
+                       core->busRead32(core, MAILBOX_HOLD_AT) != (sync_mode ? sync_tick : HOLD_NONE)) {
+                fprintf(stderr, "harness: %s:%d draw-all: the ROM has no ready tick/draw mailbox\n",
+                        path, lineno);
+                failed = 1;
+            } else {
+                draw_all_hold = !strcmp(argv[1], "on");
+                core->busWrite32(core, MAILBOX_DRAW_ALL, (uint32_t)draw_all_hold);
+            }
         } else if (!strcmp(argv[0], "shot") && argc >= 2) {
             if (sync_mode) run_frame();     /* a whole frame, not one cut at the hold */
             shot(argv[1]);
@@ -1541,6 +1574,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--no-fps-gates")) no_fps_gates = 1;          /* G1 */
         else if (!strcmp(argv[i], "--sync-keys")) sync_keys = 1;
         else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
+        else if (!strcmp(argv[i], "--require-vblank-flips")) require_vblank_flips = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
         else if (argv[i][0] != '-' && !rom) rom = argv[i];
@@ -1551,7 +1585,8 @@ int main(int argc, char **argv)
     if (!rom) {
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
-                "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE]\n");
+                "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE] "
+                "[--require-vblank-flips]\n");
         return 2;
     }
     if (sync_keys && !key_latch_addr) {
@@ -1606,6 +1641,13 @@ int main(int argc, char **argv)
             fprintf(stderr, "harness: 3D readability floor FAIL (sticky status %u)\n", status);
             failed = 1;
         } else printf("harness: full-screen 3D floor >= 120x80, no violations\n");
+    }
+    if (require_vblank_flips) {
+        if (!checked_flips) {
+            fprintf(stderr, "harness: --require-vblank-flips needs a vhash-seq window\n");
+            failed = 1;
+        } else printf("harness: VBlank publication: %u hashed frames, scanlines %u..%u\n",
+                      checked_flips, flip_line_min, flip_line_max);
     }
     if (record_rgb) {
         core->setAVStream(core, NULL);

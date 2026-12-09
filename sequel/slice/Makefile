@@ -7,7 +7,7 @@ OUT := $(BUILD)/$(SAN)
 FLAGS := -std=c99 -O2 -g -Wall -Wextra -Werror -pedantic -fsanitize=$(SAN) -fno-sanitize-recover=all
 PROTO := aging campaign control household life_ledger research resident successors traits world world_actions
 MODEL := $(addprefix $(OUT)/,$(addsuffix .o,slice $(PROTO)))
-TESTS := $(OUT)/test_slice $(OUT)/test_slice_save $(OUT)/test_score $(OUT)/test_studio $(OUT)/test_relief $(OUT)/test_relief_story $(OUT)/test_park_view
+TESTS := $(OUT)/test_slice $(OUT)/test_slice_save $(OUT)/test_score $(OUT)/test_studio $(OUT)/test_relief $(OUT)/test_relief_story $(OUT)/test_park_view $(OUT)/test_game
 
 .PHONY: test
 test: $(TESTS)
@@ -18,6 +18,11 @@ test: $(TESTS)
 	$(OUT)/test_relief
 	$(OUT)/test_relief_story
 	$(OUT)/test_park_view
+	$(OUT)/test_game ../../ps2/tests/fixtures/hoof_home_plans.hfs
+
+$(OUT)/game.o $(OUT)/park_view.o $(OUT)/peg_watch.o $(OUT)/test_game.o: CPPFLAGS += -I../../core/include
+$(OUT)/test_game: $(MODEL) $(addprefix $(OUT)/,slice_save.o score.o studio.o rehearsal.o game.o park_view.o peg_watch.o test_game.o)
+	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(OUT)/test_park_view.o: CPPFLAGS += -I../../core/include
 $(OUT)/test_park_view.o: override CFLAGS += -finstrument-functions

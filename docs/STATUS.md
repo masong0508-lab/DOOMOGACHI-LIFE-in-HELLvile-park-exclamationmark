@@ -1,5 +1,39 @@
 # Status: playable builds and remaining work
 
+## December 8, 2026: display timing, Library and save feedback
+
+A GBA VBlank timing fix prevents an otherwise correct image from shifting
+when an interrupt leaves frame publication too late. All 5,890 combat replay
+frames match the corrected reference and complete publication in VBlank.
+The wall kernel also reuses exact magnified samples on spans of four to seven
+rows, passing 8,192 independent ARM cases. It recovers eight IWRAM bytes;
+the original's main-stack reserve is 6,184 bytes against the unchanged
+6,144-byte minimum. Whole-scene 3D performance remains effectively flat.
+
+The original game's GBA Library lobby retains its unchanged paragraph while
+the books, Quillby, dust, glint and progress bar remain animated. Two longer
+paired windows improve from 23.1 to 24.1 and 20.9 to 22.0 drawn FPS. Peak
+work stays above budget, and the steady 30 FPS goal remains open.
+The complete-image checks pass: 648 GBA frames against the old cartridge
+and 13,440 native cache-on/off comparisons across both resolutions, all
+fonts and the two currently ready languages. PS1, PS2 and Dreamcast keep
+their existing Library drawing path.
+
+Hoof's Home Together screen now shows the result of pressing START to save.
+Confirming a new day clears the previous save confirmation. The real
+controller/journal regression passes 1,428 checks, including failure paths,
+held buttons and unchanged card bytes. The checkpoint remains 512 bytes.
+[Saved-plan and unsaved-day screenshots](media/hoof-home-save/README.md)
+
+The full local native run passes 2,001 tests, 256 scripted runs and 24
+controller journeys, normally and under ASan/UBSan. Hoof's Dreamcast host-adapter target passes all 13
+fresh-process routes with zero dropped primitives in its reported frames;
+PS2 host presentation and memory-card checks pass. Console builds and
+emulator routes use their own source-specific integration workflow results.
+The [follow-up benchmark](benchmarks/boregotchi-hoof-followup-2026-12-08.md)
+also records the rejected Talk experiments. The broader work remains in
+the [objective ledger](PORT_OBJECTIVES.md).
+
 ## December 8, 2026: lighting, creation and shared homes
 
 This continuation covers the original **BOREagotchi TIME! in HELLVILE PARK**

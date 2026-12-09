@@ -97,6 +97,8 @@ On some completed home days, the shelter kitchen sends back two portions.
 This encounter is determined by the founders' seeds and the saved day; a
 reload or repeated confirmation cannot award it again. The result screen
 shows each resident's actual activity and needs. Save with START as usual.
+The footer confirms a successful save or explains a failed attempt. Choosing
+a new day clears the previous save confirmation; save again to keep that day.
 All progress uses the existing household fields: the checkpoint remains
 512 bytes and the HFX1–HFX5 layouts are unchanged.
 

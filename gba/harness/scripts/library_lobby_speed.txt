@@ -1,0 +1,15 @@
+# Longer ordinary windows to separate actual rendering savings from short window edges.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene LIBRARY 256
+wait 40
+fps start
+wait 600
+fps library: lobby long
+press RIGHT
+wait 2
+fps start
+wait 600
+fps library: shelf long

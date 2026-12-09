@@ -711,6 +711,23 @@ test-r3d-flat: $(R3D_FLAT_TEST)
 	$(R3D_FLAT_TEST) "$(R3D_FLAT_BASE)" "$(R3D_FLAT_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
+# Actual ARM wall spans: independent shared/split-lane texels on both
+# framebuffer pages, including magnification boundaries and ABI guards.
+R3D_FACES_BASE ?= $(BUILD)/doomogachi.gba
+R3D_FACES_BASE_NM ?= $(basename $(R3D_FACES_BASE)).nm
+R3D_FACES_TEST := $(BUILD)/test_r3d_faces
+.PHONY: test-r3d-faces
+$(R3D_FACES_TEST): $(GBA)/harness/test_r3d_faces.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-r3d-faces: $(R3D_FACES_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(R3D_FACES_TEST) "$(R3D_FACES_BASE)" "$(R3D_FACES_BASE_NM)" \
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+
 # --- L2a: one text path: the Spanish Options help marquee and the Unlocks
 # header are translated on the GBA too (harness expect-text) ---
 test-lang: harness

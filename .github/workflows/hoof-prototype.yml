@@ -66,6 +66,10 @@ jobs:
           /tmp/hoof-world-actions
       - name: Native footprint journey and flash journal
         run: make -C sequel/slice -j"$(nproc)" test
+      - name: Home controller and PlayStation prompts under ASan/UBSan
+        run: |
+          make -C sequel/slice -j"$(nproc)" test SAN=address,undefined \
+            BUILD=build-playstation CFLAGS=-DDOOMO_PLATFORM_PS1=1
 
   gba:
     name: Hoof GBA cartridge and restart journey

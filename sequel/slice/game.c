@@ -660,7 +660,8 @@ static void draw_home_day(void)
             "Today's food and needs are updated.",TEAL);
     }
     plat_rect(0,146,240,14,INK);
-    plat_text(8,150,home_scene.open?HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save":
+    plat_text(8,150,notice_ticks?notice:home_scene.open?
+        HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save":
         HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save",PAPER);
 }
 
@@ -826,6 +827,7 @@ void hoof_game_tick(uint32_t buttons)
         } else if(pressed&(BTN_UP|BTN_DOWN)) {
             hoof_home_scene_pick(&home_scene,(pressed&BTN_UP)?-1:1);
         } else if(pressed&BTN_A) {
+            notice_ticks=0; /* A saved plan does not save the new household day. */
             int result=hoof_home_scene_commit(&home_scene,&game);
             if(result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE) {
                 hoof_platform_logf("Hoof: home day plan=%s day=%u food=%u serial=%u kitchen=%u",

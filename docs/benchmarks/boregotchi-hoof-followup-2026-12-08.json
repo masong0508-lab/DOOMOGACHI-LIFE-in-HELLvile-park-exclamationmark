@@ -1,0 +1,2891 @@
+{
+  "date": "2026-12-08",
+  "timezone": "America/Chicago",
+  "baseline_commit": "c749ca31959e85e4efc6a9a66bcde6a7ae750618",
+  "toolchain": {
+    "compiler": "Arm GNU 13.2.Rel1 (gcc 13.2.1 20231009)",
+    "emulator": "libmGBA 0.10.5"
+  },
+  "baseline_rom_sha256": {
+    "doomogachi.gba": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+    "doomogachi_det.gba": "56400056161861b42b92e77ef04d2af6a5f7d33277f501ad415f158d175081d1"
+  },
+  "library_isolated": {
+    "source_file": "core/src/lib_common.c",
+    "source_blob": "0774559ba4f320d30bb6019af024b89f30d197e4",
+    "candidate_rom_sha256": {
+      "doomogachi.gba": "807e2441802e6cf29940ddfae823569e860c3c09b52e9c10c154dd6c1e6d91e4",
+      "doomogachi_det.gba": "18c7348205fb9ad35ec07e592d6dbcaa2591706da3d6913fcca1bc40902ca5cc"
+    },
+    "ordinary": {
+      "baseline_short": [
+        {
+          "label": "library: lobby",
+          "logic": 30.1,
+          "fps": 23.9,
+          "avg": 36.8,
+          "max": 47.0,
+          "ticks": 130,
+          "frames": 259
+        },
+        {
+          "label": "library: lobby shelf move",
+          "logic": 30.5,
+          "fps": 23.4,
+          "avg": 37.4,
+          "max": 47.0,
+          "ticks": 30,
+          "frames": 59
+        }
+      ],
+      "baseline_short_log_sha256": "8e5c504d17cef05f9accaabc3104b049e46cdb4b2f8e5a6bdafe0838484421fe",
+      "candidate_short": [
+        {
+          "label": "library: lobby",
+          "logic": 29.9,
+          "fps": 25.3,
+          "avg": 35.7,
+          "max": 45.8,
+          "ticks": 130,
+          "frames": 261
+        },
+        {
+          "label": "library: lobby shelf move",
+          "logic": 30.0,
+          "fps": 23.0,
+          "avg": 37.3,
+          "max": 46.2,
+          "ticks": 30,
+          "frames": 60
+        }
+      ],
+      "candidate_short_log_sha256": "f62789daf2edc4cd32ca7e1d7329f88c4657f7c5426af480064c24f8ec3dae75",
+      "baseline_long": [
+        {
+          "label": "library: lobby long",
+          "logic": 30.0,
+          "fps": 23.1,
+          "avg": 37.8,
+          "max": 49.9,
+          "ticks": 600,
+          "frames": 1200
+        },
+        {
+          "label": "library: shelf long",
+          "logic": 30.0,
+          "fps": 20.9,
+          "avg": 40.1,
+          "max": 50.9,
+          "ticks": 600,
+          "frames": 1200
+        }
+      ],
+      "baseline_long_log_sha256": "c373f3f06cb8e63800366906c420e8aa7450b597b82c53b9af08118640c555df",
+      "candidate_long": [
+        {
+          "label": "library: lobby long",
+          "logic": 30.0,
+          "fps": 24.2,
+          "avg": 36.8,
+          "max": 53.3,
+          "ticks": 600,
+          "frames": 1201
+        },
+        {
+          "label": "library: shelf long",
+          "logic": 30.0,
+          "fps": 22.4,
+          "avg": 39.4,
+          "max": 54.9,
+          "ticks": 600,
+          "frames": 1199
+        }
+      ],
+      "candidate_long_log_sha256": "462ac5a894652c2e9039aa804cdf1a416c13b5f4aba145aaef4dcd8e62a7dc4b"
+    },
+    "parity": {
+      "frames": 648,
+      "sequences": 37,
+      "equal": true,
+      "reference": "untouched baseline",
+      "scope": "Every held/released input and drawing tick in library_lobby_parity.txt"
+    },
+    "native": {
+      "frame_comparisons": 13440,
+      "sizes": [
+        [
+          240,
+          160
+        ],
+        [
+          320,
+          240
+        ]
+      ],
+      "font_styles": [
+        0,
+        1,
+        2
+      ],
+      "ready_languages": [
+        "en",
+        "es"
+      ],
+      "paragraph_keeps_per_configuration": 1071,
+      "stale_detail_keeps_per_configuration": 18,
+      "panel_rule_failures": 0,
+      "missing_text_key_negative_control": {
+        "first_mismatch_frame": 20,
+        "pixels_240x160": 1079,
+        "pixels_320x240": 1185
+      }
+    }
+  },
+  "hoof_save_feedback": {
+    "source_file": "sequel/slice/game.c",
+    "source_blob": "e3e01ab8f523b87977325fdbfa9091a2d059152c",
+    "focused_gba_rom_sha256": "222797161051f6b5d3c16f1d0a8772fd1e56e63c7b0f8814c50f60c60fb1c551",
+    "checkpoint_bytes": 512,
+    "controller_checks": 1428,
+    "focused_gba_processes": 5,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "playstation_prompt_variant_passed": true,
+    "dc_host": {
+      "processes": 13,
+      "processes_with_frame_summaries": 11,
+      "reported_frames": 3466,
+      "peak_primitives": 1050,
+      "dropped_primitives": 0
+    },
+    "ps2_host": {
+      "presentation_checks": 552,
+      "presentation_cases": 432,
+      "pixels": 16588800,
+      "card_checks": 137,
+      "failures": 0
+    }
+  },
+  "talk_rejected_experiments": [
+    {
+      "variant": "baseline",
+      "drawn_fps": 27.5,
+      "work_avg_ms": 32.1,
+      "work_max_ms": 45.9,
+      "drawn_frames": 82,
+      "video_frames": 179
+    },
+    {
+      "variant": "solid_declaration",
+      "drawn_fps": 27.2,
+      "work_avg_ms": 32.7,
+      "work_max_ms": 45.9,
+      "drawn_frames": 81,
+      "video_frames": 179
+    },
+    {
+      "variant": "c_and_asm_routing",
+      "drawn_fps": 27.5,
+      "work_avg_ms": 32.5,
+      "work_max_ms": 43.9,
+      "drawn_frames": 82,
+      "video_frames": 179
+    },
+    {
+      "variant": "asm_routing",
+      "drawn_fps": 26.7,
+      "work_avg_ms": 32.2,
+      "work_max_ms": 45.3,
+      "drawn_frames": 80,
+      "video_frames": 180,
+      "unchanged_27_fps_gate": "failed"
+    }
+  ],
+  "shared_native": {
+    "unit_tests": 2001,
+    "script_runs": 256,
+    "journeys": 24,
+    "resolutions": [
+      [
+        240,
+        160
+      ],
+      [
+        320,
+        240
+      ]
+    ],
+    "normal": "passed",
+    "asan_ubsan": "passed",
+    "generated_freshness": "passed",
+    "local_asan_options": "detect_leaks=0 (host ptrace restriction)"
+  },
+  "limits": [
+    "Steady 30 drawn FPS throughout remains open.",
+    "Local emulator/host evidence is not physical-hardware evidence.",
+    "Isolated candidate results are distinguished from final combined results.",
+    "Final console source and artifact identities belong to the integration workflows."
+  ],
+  "r3d_isolated": {
+    "production_changes": {
+      "r3d": "Unchanged magnified span implementation now eligible from four rows at the original unsigned texture-step thresholds; conditional dispatch removes eight IWRAM bytes. No new allocations.",
+      "publication": "Postfx ordinary register/OAM budget is4 scanlines instead of0; palette changes retain8. Existing main.c VCOUNT guard now always runs. No governor, quality or simulation changes."
+    },
+    "source_sha256": {
+      "gba/src/postfx.c": "d7d06cb6a3d1eb956d4b3731479141dab94249b3ace5cde1589f8509eba71484",
+      "gba/src/postfx.h": "88211b56eda3b534f84e25ebcb95c8f39a637dc7bb6003a9fed506fa47d0ec26",
+      "gba/src/r3d_loops.s": "4e9213dd69e6d01972f1b2afa5b1d8381c6c1c0a4cdd67cb9179db4ab89190f4",
+      "gba/harness/harness.c": "6fa4e82c2e038d78dc8318264136556b797a91fa398d0afe5e4f1c962bf5ad89",
+      "gba/harness/test_r3d_faces.c": "dd1c6a9391a4675b1d8bd4dbc387eb8e1f9e2f6909e0524e88606246be02fa88",
+      "gba/harness/scripts/r3d_fighting_parity.txt": "e07db7e5ca2fac877ec2110669800031074ca11c4c3c56c7da6d0a4dabf7a8e0",
+      "gba/Makefile": "9cd07873e387b989e830e887e05f18b4f8a24ff6df00de04a3e53548ec5b5f39"
+    },
+    "artifacts": {
+      "untouched_normal": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/baseline/doomogachi.gba",
+        "sha256": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+        "bytes": 33554432
+      },
+      "untouched_deterministic": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/baseline/doomogachi_det.gba",
+        "sha256": "56400056161861b42b92e77ef04d2af6a5f7d33277f501ad415f158d175081d1",
+        "bytes": 33554432
+      },
+      "renderer_only_normal": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/candidate/doomogachi.gba",
+        "sha256": "cf466cd335e5f2d89b319a66e3cc58a4a46cf1ecfc9295a4612abdba1025892a",
+        "bytes": 33554432
+      },
+      "fixed_reference_normal": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/reference-publication/doomogachi.gba",
+        "sha256": "e8ec0c3c49d0adb2fb5bf6893d28b7859a5b4c3e6e2415f7c5a555416c4f5bac",
+        "bytes": 33554432
+      },
+      "fixed_reference_deterministic": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/reference-publication/doomogachi_det.gba",
+        "sha256": "b566d2d4ebe946a9a98691478b6702be40cd9dedc88c5301c85a4d7474742910",
+        "bytes": 33554432
+      },
+      "final_candidate_normal": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/candidate-publication/doomogachi.gba",
+        "sha256": "bfa14d1f227c13679111188123f2bc689b9643ca0b6ad09a8d4999481e874ca3",
+        "bytes": 33554432
+      },
+      "final_candidate_deterministic": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/candidate-publication/doomogachi_det.gba",
+        "sha256": "15c995bda358d66dd408871d10390ed59ad9a27e06078e33e2f957e90b3a4f23",
+        "bytes": 33554432
+      },
+      "final_candidate_hoof": {
+        "path": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/candidate-publication/hoof.gba",
+        "sha256": "3a1d762ba2830b72c9d86e1bf69bce135cd6082ea812c78d2fed3509a58e784c",
+        "bytes": 33554432
+      }
+    },
+    "exact_arm": {
+      "cases": 8192,
+      "failures": 0,
+      "scope": "Full pages, shared/split texel lanes, context/source/counter/stack/page guards, callee ABI",
+      "timing_classes": [
+        {
+          "class": "4-7 shared magnified",
+          "cases": 520,
+          "reference_cycles": 155708,
+          "candidate_cycles": 147248,
+          "mean_reference_cycles": 299.4384615384615,
+          "mean_candidate_cycles": 283.16923076923075,
+          "saving_percent": 5.4332468466617,
+          "min_candidate_minus_reference_cycles": -25,
+          "max_candidate_minus_reference_cycles": 27
+        },
+        {
+          "class": "4-7 split magnified",
+          "cases": 288,
+          "reference_cycles": 101047,
+          "candidate_cycles": 92451,
+          "mean_reference_cycles": 350.8576388888889,
+          "mean_candidate_cycles": 321.0104166666667,
+          "saving_percent": 8.506932417587855,
+          "min_candidate_minus_reference_cycles": -67,
+          "max_candidate_minus_reference_cycles": 30
+        },
+        {
+          "class": "other short",
+          "cases": 2776,
+          "reference_cycles": 809243,
+          "candidate_cycles": 806467,
+          "mean_reference_cycles": 291.51404899135446,
+          "mean_candidate_cycles": 290.51404899135446,
+          "saving_percent": 0.343036640415796,
+          "min_candidate_minus_reference_cycles": -1,
+          "max_candidate_minus_reference_cycles": -1
+        },
+        {
+          "class": "long magnified",
+          "cases": 1818,
+          "reference_cycles": 1290999,
+          "candidate_cycles": 1289181,
+          "mean_reference_cycles": 710.1204620462046,
+          "mean_candidate_cycles": 709.1204620462046,
+          "saving_percent": 0.14082117801795355,
+          "min_candidate_minus_reference_cycles": -1,
+          "max_candidate_minus_reference_cycles": -1
+        },
+        {
+          "class": "long normal",
+          "cases": 2790,
+          "reference_cycles": 2894631,
+          "candidate_cycles": 2891841,
+          "mean_reference_cycles": 1037.5021505376344,
+          "mean_candidate_cycles": 1036.5021505376344,
+          "saving_percent": 0.09638534238042777,
+          "min_candidate_minus_reference_cycles": -1,
+          "max_candidate_minus_reference_cycles": -1
+        }
+      ],
+      "flat_cases": 3520,
+      "flat_failures": 0,
+      "flat_selected_cycles": {
+        "reference": 1177165,
+        "candidate": 1177165
+      },
+      "negative_control": {
+        "scope": "Same final oracle; copy of the pre-publication renderer candidate has its first magnified four-row store replaced with ARM NOP. Same mutant supplied on both sides.",
+        "details": {
+          "description": "Negative control: replace the first halfword store of the magnified four-row burst with NOP in a copy of the candidate ROM. The same mutated ROM will be passed twice; the scalar oracle must reject it independently of ROM parity.",
+          "source_sha256": "cf466cd335e5f2d89b319a66e3cc58a4a46cf1ecfc9295a4612abdba1025892a",
+          "offset": 23848620,
+          "original_hex": "b06fc0e0",
+          "replacement_hex": "0000a0e1",
+          "mutant_sha256": "dbd087cd7e9f4c6dcd6095791740fd402e5a48c76b30f47bfd5d3a4cf72bfaf3"
+        },
+        "rejected_case": 3,
+        "pixel": 12970,
+        "actual": 165,
+        "expected": 19,
+        "exit": 1
+      }
+    },
+    "presentation_and_parity": {
+      "reference_frames": 5890,
+      "candidate_frames": 5890,
+      "reference_windows": 255,
+      "candidate_windows": 255,
+      "mismatches": [],
+      "known_5363": {
+        "untouched_baseline": "8f5516ff",
+        "reference_with_fix": "557371ff",
+        "candidate_with_fix": "557371ff"
+      },
+      "old_to_fixed_mismatches": [
+        {
+          "tick": 5363,
+          "untouched_baseline": "8f5516ff",
+          "reference_with_fix": "557371ff"
+        }
+      ],
+      "guard_negative": {
+        "rom": "untouched c749 deterministic",
+        "first_failure_tick": 601,
+        "vcount": 0,
+        "checked_frames": 540,
+        "exit": 1
+      },
+      "guard_positive": {
+        "reference": {
+          "frames": 5890,
+          "vcount_min": 161,
+          "vcount_max": 225
+        },
+        "candidate": {
+          "frames": 5890,
+          "vcount_min": 161,
+          "vcount_max": 225
+        }
+      },
+      "script_sha256": "e07db7e5ca2fac877ec2110669800031074ca11c4c3c56c7da6d0a4dabf7a8e0"
+    },
+    "boundary_guard_notes": "VCOUNT is sampled at the first observed drawn-counter advance for each hashed frame: a completed-publication marker observed within one event slice. It does not sample every individual register write. Both fixed builds passed lines161..225; untouched baseline fails at601/0. No-window guard fails as intended.",
+    "diagnostic_state_5363": {
+      "scope": "Before publication fix: untouched c749 vs renderer-only candidate; complete 96KiB VRAM,1024-byte BG+OBJ palette,OAM and r3f are byte-identical. I/O shadow differences only DISPSTAT/VCOUNT: baseline completed on visible line3 versus candidate line225.",
+      "data": {
+        "vram": {
+          "size": 98304,
+          "different_bytes": 0,
+          "difference_offsets": [],
+          "baseline_sha256": "8cc40984955bd088a355797b87f060287a889fef6058df016305e2a1dc279aad",
+          "candidate_sha256": "8cc40984955bd088a355797b87f060287a889fef6058df016305e2a1dc279aad"
+        },
+        "palette": {
+          "size": 1024,
+          "different_bytes": 0,
+          "difference_offsets": [],
+          "baseline_sha256": "040826b563982cc9f16ea6392433cf609a245a17f1c5e6307c81a41e3396cc3b",
+          "candidate_sha256": "040826b563982cc9f16ea6392433cf609a245a17f1c5e6307c81a41e3396cc3b"
+        },
+        "oam": {
+          "size": 1024,
+          "different_bytes": 0,
+          "difference_offsets": [],
+          "baseline_sha256": "16c4fc282b5d97efd267d84684a6a30f58002dcc876bd9188c27fc4e1ba42522",
+          "candidate_sha256": "16c4fc282b5d97efd267d84684a6a30f58002dcc876bd9188c27fc4e1ba42522"
+        },
+        "io_shadow": {
+          "size": 96,
+          "different_bytes": 2,
+          "difference_offsets": [
+            4,
+            6
+          ],
+          "baseline_sha256": "50ffc7c440fd4e62047d0831d51447e53adec2fa24fc4f6b9772590711742d9d",
+          "candidate_sha256": "2f9cbf614c870b52bba36ab35c40846c8ace00cb6cc046a3b7055227063df400",
+          "register_differences": {
+            "0x4": [
+              "0x8",
+              "0x9"
+            ],
+            "0x6": [
+              "0x3",
+              "0xe1"
+            ]
+          }
+        },
+        "r3f": {
+          "size": 156,
+          "different_bytes": 0,
+          "difference_offsets": [],
+          "baseline_sha256": "433c53252c80ad679dc5f953db0ea38a38f2bfd4f320e0859f1d2d977418a9fd",
+          "candidate_sha256": "433c53252c80ad679dc5f953db0ea38a38f2bfd4f320e0859f1d2d977418a9fd"
+        }
+      }
+    },
+    "harness_compatibility": {
+      "scope": "Command/default restoration probes precede the opt-in timing-guard addition; the command path did not change thereafter. Full final guarded positive/negative replays above exercise the final harness.",
+      "results": {
+        "legacy": {
+          "exit": 0,
+          "requested": 0,
+          "mailbox_value": 0,
+          "magic": "42474d44",
+          "hold": "00000041",
+          "unchanged_stock_harness_frames": true
+        },
+        "held": {
+          "exit": 0,
+          "requested": 1,
+          "mailbox_value": 1,
+          "magic": "42474d44",
+          "hold": "00000041"
+        },
+        "off": {
+          "exit": 0,
+          "requested": 0,
+          "mailbox_value": 0,
+          "magic": "42474d44",
+          "hold": "00000045"
+        },
+        "bad_mode": {
+          "exit": 1,
+          "requested": 0,
+          "mailbox_value": 0,
+          "magic": "42474d44",
+          "hold": "0000003d",
+          "error": [
+            "harness: /workspace/scratch/cddd6904d0b2/followup-evidence/r3d/harness-bad_mode.txt:4 draw-all expects on or off"
+          ]
+        },
+        "unsupported": {
+          "exit": 1,
+          "requested": 0,
+          "mailbox_value": 0,
+          "magic": "00000000",
+          "hold": "00000000",
+          "error": [
+            "harness: /workspace/scratch/cddd6904d0b2/followup-evidence/r3d/harness-unsupported.txt:2 draw-all: the ROM has no ready tick/draw mailbox"
+          ]
+        },
+        "uninitialized": {
+          "exit": 1,
+          "requested": 0,
+          "mailbox_value": 0,
+          "magic": "00000000",
+          "hold": "00000000",
+          "error": [
+            "harness: /workspace/scratch/cddd6904d0b2/followup-evidence/r3d/harness-uninitialized.txt:1 draw-all: the ROM has no ready tick/draw mailbox"
+          ]
+        }
+      },
+      "empty_guard": {
+        "exit": 1,
+        "message": "--require-vblank-flips needs a vhash-seq window"
+      }
+    },
+    "ordinary_measurements": {
+      "scope": "24 ordinary movement windows; profiles removed, draw-all off, normal non-PSLICE_DET ROMs. Emulator cadence FPS uses the existing harness 60-Hz convention. All original >=20 FPS, >=29 logic TPS, and >=120x80 floor gates retained.",
+      "windows": {
+        "census vape_cellar first": {
+          "untouched_baseline": {
+            "cycles": 57290189,
+            "count": 128,
+            "max_cycles": 702001,
+            "drawn": 128,
+            "video": 261,
+            "work_ms": 26.677823159843683,
+            "drawn_fps": 29.42528735632184
+          },
+          "renderer_only": {
+            "cycles": 57607460,
+            "count": 129,
+            "max_cycles": 701858,
+            "drawn": 128,
+            "video": 261,
+            "work_ms": 26.6176138737405,
+            "drawn_fps": 29.42528735632184
+          },
+          "reference_fixed": {
+            "cycles": 57622845,
+            "count": 129,
+            "max_cycles": 701998,
+            "drawn": 128,
+            "video": 261,
+            "work_ms": 26.624722536220105,
+            "drawn_fps": 29.42528735632184
+          },
+          "candidate_fixed": {
+            "cycles": 57607770,
+            "count": 129,
+            "max_cycles": 701889,
+            "drawn": 128,
+            "video": 261,
+            "work_ms": 26.617757109708563,
+            "drawn_fps": 29.42528735632184
+          }
+        },
+        "census vape_cellar third": {
+          "untouched_baseline": {
+            "cycles": 58008976,
+            "count": 123,
+            "max_cycles": 894844,
+            "drawn": 123,
+            "video": 260,
+            "work_ms": 28.11060494523707,
+            "drawn_fps": 28.384615384615383
+          },
+          "renderer_only": {
+            "cycles": 58005557,
+            "count": 123,
+            "max_cycles": 894641,
+            "drawn": 123,
+            "video": 260,
+            "work_ms": 28.10894812994856,
+            "drawn_fps": 28.384615384615383
+          },
+          "reference_fixed": {
+            "cycles": 58006480,
+            "count": 123,
+            "max_cycles": 894839,
+            "drawn": 123,
+            "video": 260,
+            "work_ms": 28.10939540707968,
+            "drawn_fps": 28.384615384615383
+          },
+          "candidate_fixed": {
+            "cycles": 57997644,
+            "count": 123,
+            "max_cycles": 894650,
+            "drawn": 123,
+            "video": 260,
+            "work_ms": 28.10511356446801,
+            "drawn_fps": 28.384615384615383
+          }
+        },
+        "census cloud_nine first": {
+          "untouched_baseline": {
+            "cycles": 62234864,
+            "count": 105,
+            "max_cycles": 963071,
+            "drawn": 105,
+            "video": 258,
+            "work_ms": 35.32844725109282,
+            "drawn_fps": 24.41860465116279
+          },
+          "renderer_only": {
+            "cycles": 63102873,
+            "count": 106,
+            "max_cycles": 962959,
+            "drawn": 105,
+            "video": 258,
+            "work_ms": 35.483248391241396,
+            "drawn_fps": 24.41860465116279
+          },
+          "reference_fixed": {
+            "cycles": 62234842,
+            "count": 105,
+            "max_cycles": 963088,
+            "drawn": 105,
+            "video": 258,
+            "work_ms": 35.328434762500585,
+            "drawn_fps": 24.41860465116279
+          },
+          "candidate_fixed": {
+            "cycles": 62225173,
+            "count": 105,
+            "max_cycles": 962964,
+            "drawn": 105,
+            "video": 258,
+            "work_ms": 35.322946026211696,
+            "drawn_fps": 24.41860465116279
+          }
+        },
+        "census cloud_nine third": {
+          "untouched_baseline": {
+            "cycles": 61732522,
+            "count": 98,
+            "max_cycles": 978848,
+            "drawn": 98,
+            "video": 260,
+            "work_ms": 37.54637800917333,
+            "drawn_fps": 22.615384615384617
+          },
+          "renderer_only": {
+            "cycles": 61721850,
+            "count": 98,
+            "max_cycles": 978773,
+            "drawn": 98,
+            "video": 260,
+            "work_ms": 37.53988718499942,
+            "drawn_fps": 22.615384615384617
+          },
+          "reference_fixed": {
+            "cycles": 61732576,
+            "count": 98,
+            "max_cycles": 978855,
+            "drawn": 98,
+            "video": 260,
+            "work_ms": 37.54641085254902,
+            "drawn_fps": 22.615384615384617
+          },
+          "candidate_fixed": {
+            "cycles": 61721405,
+            "count": 98,
+            "max_cycles": 978743,
+            "drawn": 98,
+            "video": 260,
+            "work_ms": 37.53961653125529,
+            "drawn_fps": 22.615384615384617
+          }
+        },
+        "census sewers first": {
+          "untouched_baseline": {
+            "cycles": 62750771,
+            "count": 95,
+            "max_cycles": 1240880,
+            "drawn": 95,
+            "video": 262,
+            "work_ms": 39.37092015617772,
+            "drawn_fps": 21.755725190839694
+          },
+          "renderer_only": {
+            "cycles": 62081015,
+            "count": 95,
+            "max_cycles": 1240699,
+            "drawn": 95,
+            "video": 262,
+            "work_ms": 38.950703646007334,
+            "drawn_fps": 21.755725190839694
+          },
+          "reference_fixed": {
+            "cycles": 62892070,
+            "count": 95,
+            "max_cycles": 1150538,
+            "drawn": 95,
+            "video": 261,
+            "work_ms": 39.45957359514738,
+            "drawn_fps": 21.839080459770116
+          },
+          "candidate_fixed": {
+            "cycles": 62528130,
+            "count": 95,
+            "max_cycles": 1240692,
+            "drawn": 95,
+            "video": 262,
+            "work_ms": 39.23123133809943,
+            "drawn_fps": 21.755725190839694
+          }
+        },
+        "census sewers third": {
+          "untouched_baseline": {
+            "cycles": 63657024,
+            "count": 91,
+            "max_cycles": 1284079,
+            "drawn": 91,
+            "video": 260,
+            "work_ms": 41.69510223053314,
+            "drawn_fps": 21.0
+          },
+          "renderer_only": {
+            "cycles": 63642531,
+            "count": 91,
+            "max_cycles": 1283897,
+            "drawn": 91,
+            "video": 260,
+            "work_ms": 41.685609372107535,
+            "drawn_fps": 21.0
+          },
+          "reference_fixed": {
+            "cycles": 63999457,
+            "count": 92,
+            "max_cycles": 1284104,
+            "drawn": 91,
+            "video": 260,
+            "work_ms": 41.46374891633573,
+            "drawn_fps": 21.0
+          },
+          "candidate_fixed": {
+            "cycles": 63985506,
+            "count": 91,
+            "max_cycles": 1283889,
+            "drawn": 91,
+            "video": 260,
+            "work_ms": 41.9102566582816,
+            "drawn_fps": 21.0
+          }
+        },
+        "census factory first": {
+          "untouched_baseline": {
+            "cycles": 63060133,
+            "count": 119,
+            "max_cycles": 1031515,
+            "drawn": 119,
+            "video": 261,
+            "work_ms": 31.585519554234352,
+            "drawn_fps": 27.35632183908046
+          },
+          "renderer_only": {
+            "cycles": 63049360,
+            "count": 119,
+            "max_cycles": 1031397,
+            "drawn": 119,
+            "video": 261,
+            "work_ms": 31.580123580804393,
+            "drawn_fps": 27.35632183908046
+          },
+          "reference_fixed": {
+            "cycles": 63060256,
+            "count": 119,
+            "max_cycles": 1031578,
+            "drawn": 119,
+            "video": 261,
+            "work_ms": 31.585581162396597,
+            "drawn_fps": 27.35632183908046
+          },
+          "candidate_fixed": {
+            "cycles": 62606153,
+            "count": 121,
+            "max_cycles": 1031472,
+            "drawn": 121,
+            "video": 262,
+            "work_ms": 30.839814134865755,
+            "drawn_fps": 27.709923664122137
+          }
+        },
+        "census factory third": {
+          "untouched_baseline": {
+            "cycles": 62821734,
+            "count": 109,
+            "max_cycles": 1207584,
+            "drawn": 109,
+            "video": 261,
+            "work_ms": 34.35290953434936,
+            "drawn_fps": 25.057471264367816
+          },
+          "renderer_only": {
+            "cycles": 62810889,
+            "count": 109,
+            "max_cycles": 1207422,
+            "drawn": 109,
+            "video": 261,
+            "work_ms": 34.34697914561,
+            "drawn_fps": 25.057471264367816
+          },
+          "reference_fixed": {
+            "cycles": 62828917,
+            "count": 110,
+            "max_cycles": 1207570,
+            "drawn": 109,
+            "video": 262,
+            "work_ms": 34.044502540068194,
+            "drawn_fps": 24.9618320610687
+          },
+          "candidate_fixed": {
+            "cycles": 62432395,
+            "count": 109,
+            "max_cycles": 1207432,
+            "drawn": 109,
+            "video": 262,
+            "work_ms": 34.14000666469609,
+            "drawn_fps": 24.9618320610687
+          }
+        },
+        "census graveyard first": {
+          "untouched_baseline": {
+            "cycles": 62303788,
+            "count": 94,
+            "max_cycles": 819403,
+            "drawn": 95,
+            "video": 260,
+            "work_ms": 39.50633140320473,
+            "drawn_fps": 21.923076923076923
+          },
+          "renderer_only": {
+            "cycles": 62261088,
+            "count": 94,
+            "max_cycles": 818986,
+            "drawn": 95,
+            "video": 260,
+            "work_ms": 39.47925567626953,
+            "drawn_fps": 21.923076923076923
+          },
+          "reference_fixed": {
+            "cycles": 62324532,
+            "count": 94,
+            "max_cycles": 819373,
+            "drawn": 95,
+            "video": 260,
+            "work_ms": 39.519485006941125,
+            "drawn_fps": 21.923076923076923
+          },
+          "candidate_fixed": {
+            "cycles": 62300807,
+            "count": 94,
+            "max_cycles": 818992,
+            "drawn": 95,
+            "video": 260,
+            "work_ms": 39.504441175055,
+            "drawn_fps": 21.923076923076923
+          }
+        },
+        "census graveyard third": {
+          "untouched_baseline": {
+            "cycles": 62282665,
+            "count": 91,
+            "max_cycles": 823000,
+            "drawn": 90,
+            "video": 260,
+            "work_ms": 40.794902450435764,
+            "drawn_fps": 20.76923076923077
+          },
+          "renderer_only": {
+            "cycles": 62261814,
+            "count": 91,
+            "max_cycles": 822650,
+            "drawn": 90,
+            "video": 260,
+            "work_ms": 40.78124512682904,
+            "drawn_fps": 20.76923076923077
+          },
+          "reference_fixed": {
+            "cycles": 62248338,
+            "count": 91,
+            "max_cycles": 822991,
+            "drawn": 90,
+            "video": 260,
+            "work_ms": 40.77241839943351,
+            "drawn_fps": 20.76923076923077
+          },
+          "candidate_fixed": {
+            "cycles": 62227879,
+            "count": 91,
+            "max_cycles": 822669,
+            "drawn": 90,
+            "video": 260,
+            "work_ms": 40.75901783429659,
+            "drawn_fps": 20.76923076923077
+          }
+        },
+        "census cathedral first": {
+          "untouched_baseline": {
+            "cycles": 61412917,
+            "count": 95,
+            "max_cycles": 804035,
+            "drawn": 95,
+            "video": 261,
+            "work_ms": 38.53152739374261,
+            "drawn_fps": 21.839080459770116
+          },
+          "renderer_only": {
+            "cycles": 60596278,
+            "count": 94,
+            "max_cycles": 791165,
+            "drawn": 95,
+            "video": 261,
+            "work_ms": 38.42361303085976,
+            "drawn_fps": 21.839080459770116
+          },
+          "reference_fixed": {
+            "cycles": 61413102,
+            "count": 95,
+            "max_cycles": 804025,
+            "drawn": 95,
+            "video": 261,
+            "work_ms": 38.53164346594559,
+            "drawn_fps": 21.839080459770116
+          },
+          "candidate_fixed": {
+            "cycles": 60596445,
+            "count": 94,
+            "max_cycles": 791174,
+            "drawn": 95,
+            "video": 261,
+            "work_ms": 38.423718924218036,
+            "drawn_fps": 21.839080459770116
+          }
+        },
+        "census cathedral third": {
+          "untouched_baseline": {
+            "cycles": 62806522,
+            "count": 102,
+            "max_cycles": 885190,
+            "drawn": 101,
+            "video": 261,
+            "work_ms": 36.701572876350546,
+            "drawn_fps": 23.2183908045977
+          },
+          "renderer_only": {
+            "cycles": 61603796,
+            "count": 101,
+            "max_cycles": 884962,
+            "drawn": 101,
+            "video": 261,
+            "work_ms": 36.35517205342207,
+            "drawn_fps": 23.2183908045977
+          },
+          "reference_fixed": {
+            "cycles": 62851892,
+            "count": 102,
+            "max_cycles": 885177,
+            "drawn": 101,
+            "video": 261,
+            "work_ms": 36.72808525609035,
+            "drawn_fps": 23.2183908045977
+          },
+          "candidate_fixed": {
+            "cycles": 62829384,
+            "count": 102,
+            "max_cycles": 884965,
+            "drawn": 101,
+            "video": 261,
+            "work_ms": 36.71493249780992,
+            "drawn_fps": 23.2183908045977
+          }
+        },
+        "census underbelly first": {
+          "untouched_baseline": {
+            "cycles": 62576380,
+            "count": 105,
+            "max_cycles": 839191,
+            "drawn": 105,
+            "video": 260,
+            "work_ms": 35.52231334504627,
+            "drawn_fps": 24.23076923076923
+          },
+          "renderer_only": {
+            "cycles": 63119092,
+            "count": 106,
+            "max_cycles": 839082,
+            "drawn": 105,
+            "video": 260,
+            "work_ms": 35.4923684642,
+            "drawn_fps": 24.23076923076923
+          },
+          "reference_fixed": {
+            "cycles": 62073080,
+            "count": 104,
+            "max_cycles": 839225,
+            "drawn": 104,
+            "video": 260,
+            "work_ms": 35.57542195686927,
+            "drawn_fps": 24.0
+          },
+          "candidate_fixed": {
+            "cycles": 62615950,
+            "count": 105,
+            "max_cycles": 839091,
+            "drawn": 104,
+            "video": 260,
+            "work_ms": 35.544775781177336,
+            "drawn_fps": 24.0
+          }
+        },
+        "census underbelly third": {
+          "untouched_baseline": {
+            "cycles": 62578401,
+            "count": 99,
+            "max_cycles": 916801,
+            "drawn": 100,
+            "video": 261,
+            "work_ms": 37.676397598151,
+            "drawn_fps": 22.988505747126435
+          },
+          "renderer_only": {
+            "cycles": 63142261,
+            "count": 100,
+            "max_cycles": 916645,
+            "drawn": 100,
+            "video": 261,
+            "work_ms": 37.63572037220001,
+            "drawn_fps": 22.988505747126435
+          },
+          "reference_fixed": {
+            "cycles": 61391101,
+            "count": 97,
+            "max_cycles": 916842,
+            "drawn": 98,
+            "video": 261,
+            "work_ms": 37.7236573966508,
+            "drawn_fps": 22.528735632183906
+          },
+          "candidate_fixed": {
+            "cycles": 61377346,
+            "count": 97,
+            "max_cycles": 916739,
+            "drawn": 98,
+            "video": 261,
+            "work_ms": 37.71520521222931,
+            "drawn_fps": 22.528735632183906
+          }
+        },
+        "census steam_room_panic first": {
+          "untouched_baseline": {
+            "cycles": 65169764,
+            "count": 118,
+            "max_cycles": 1013297,
+            "drawn": 118,
+            "video": 260,
+            "work_ms": 32.91881892640712,
+            "drawn_fps": 27.23076923076923
+          },
+          "renderer_only": {
+            "cycles": 65163976,
+            "count": 118,
+            "max_cycles": 1013257,
+            "drawn": 118,
+            "video": 260,
+            "work_ms": 32.915895268068475,
+            "drawn_fps": 27.23076923076923
+          },
+          "reference_fixed": {
+            "cycles": 65074966,
+            "count": 118,
+            "max_cycles": 1013344,
+            "drawn": 118,
+            "video": 260,
+            "work_ms": 32.87093417119172,
+            "drawn_fps": 27.23076923076923
+          },
+          "candidate_fixed": {
+            "cycles": 65068657,
+            "count": 118,
+            "max_cycles": 1013246,
+            "drawn": 118,
+            "video": 260,
+            "work_ms": 32.86774734319266,
+            "drawn_fps": 27.23076923076923
+          }
+        },
+        "census steam_room_panic third": {
+          "untouched_baseline": {
+            "cycles": 65717183,
+            "count": 118,
+            "max_cycles": 1077399,
+            "drawn": 118,
+            "video": 261,
+            "work_ms": 33.195333460629996,
+            "drawn_fps": 27.126436781609197
+          },
+          "renderer_only": {
+            "cycles": 65710592,
+            "count": 118,
+            "max_cycles": 1077343,
+            "drawn": 118,
+            "video": 261,
+            "work_ms": 33.19200418763241,
+            "drawn_fps": 27.126436781609197
+          },
+          "reference_fixed": {
+            "cycles": 65259431,
+            "count": 117,
+            "max_cycles": 1077356,
+            "drawn": 117,
+            "video": 261,
+            "work_ms": 33.24585643588987,
+            "drawn_fps": 26.896551724137932
+          },
+          "candidate_fixed": {
+            "cycles": 65252740,
+            "count": 117,
+            "max_cycles": 1077316,
+            "drawn": 117,
+            "video": 261,
+            "work_ms": 33.24244776342669,
+            "drawn_fps": 26.896551724137932
+          }
+        },
+        "census the_undercroft first": {
+          "untouched_baseline": {
+            "cycles": 54097102,
+            "count": 129,
+            "max_cycles": 591814,
+            "drawn": 129,
+            "video": 259,
+            "work_ms": 24.99564765959747,
+            "drawn_fps": 29.884169884169886
+          },
+          "renderer_only": {
+            "cycles": 54045650,
+            "count": 129,
+            "max_cycles": 591728,
+            "drawn": 129,
+            "video": 259,
+            "work_ms": 24.971874185310778,
+            "drawn_fps": 29.884169884169886
+          },
+          "reference_fixed": {
+            "cycles": 54096924,
+            "count": 129,
+            "max_cycles": 591795,
+            "drawn": 129,
+            "video": 259,
+            "work_ms": 24.99556541442871,
+            "drawn_fps": 29.884169884169886
+          },
+          "candidate_fixed": {
+            "cycles": 54087820,
+            "count": 129,
+            "max_cycles": 591705,
+            "drawn": 129,
+            "video": 259,
+            "work_ms": 24.9913588974827,
+            "drawn_fps": 29.884169884169886
+          }
+        },
+        "census the_undercroft third": {
+          "untouched_baseline": {
+            "cycles": 48826271,
+            "count": 129,
+            "max_cycles": 652264,
+            "drawn": 130,
+            "video": 261,
+            "work_ms": 22.560252237689586,
+            "drawn_fps": 29.885057471264368
+          },
+          "renderer_only": {
+            "cycles": 48818760,
+            "count": 129,
+            "max_cycles": 652153,
+            "drawn": 130,
+            "video": 261,
+            "work_ms": 22.556781768798828,
+            "drawn_fps": 29.885057471264368
+          },
+          "reference_fixed": {
+            "cycles": 48826204,
+            "count": 130,
+            "max_cycles": 652248,
+            "drawn": 130,
+            "video": 261,
+            "work_ms": 22.38668111654428,
+            "drawn_fps": 29.885057471264368
+          },
+          "candidate_fixed": {
+            "cycles": 49061039,
+            "count": 130,
+            "max_cycles": 652130,
+            "drawn": 130,
+            "video": 261,
+            "work_ms": 22.49435232235835,
+            "drawn_fps": 29.885057471264368
+          }
+        },
+        "census boneyard_buffet first": {
+          "untouched_baseline": {
+            "cycles": 65461576,
+            "count": 125,
+            "max_cycles": 1035859,
+            "drawn": 125,
+            "video": 260,
+            "work_ms": 31.21451187133789,
+            "drawn_fps": 28.846153846153847
+          },
+          "renderer_only": {
+            "cycles": 65454101,
+            "count": 125,
+            "max_cycles": 1035823,
+            "drawn": 125,
+            "video": 260,
+            "work_ms": 31.210947513580322,
+            "drawn_fps": 28.846153846153847
+          },
+          "reference_fixed": {
+            "cycles": 64981574,
+            "count": 124,
+            "max_cycles": 1035871,
+            "drawn": 124,
+            "video": 260,
+            "work_ms": 31.235513187223862,
+            "drawn_fps": 28.615384615384617
+          },
+          "candidate_fixed": {
+            "cycles": 64974224,
+            "count": 124,
+            "max_cycles": 1035813,
+            "drawn": 124,
+            "video": 260,
+            "work_ms": 31.231980169973067,
+            "drawn_fps": 28.615384615384617
+          }
+        },
+        "census boneyard_buffet third": {
+          "untouched_baseline": {
+            "cycles": 66116331,
+            "count": 128,
+            "max_cycles": 975621,
+            "drawn": 127,
+            "video": 260,
+            "work_ms": 30.787815805524588,
+            "drawn_fps": 29.307692307692307
+          },
+          "renderer_only": {
+            "cycles": 66108035,
+            "count": 128,
+            "max_cycles": 975574,
+            "drawn": 127,
+            "video": 260,
+            "work_ms": 30.783952679485083,
+            "drawn_fps": 29.307692307692307
+          },
+          "reference_fixed": {
+            "cycles": 66115995,
+            "count": 128,
+            "max_cycles": 975611,
+            "drawn": 127,
+            "video": 260,
+            "work_ms": 30.787659343332052,
+            "drawn_fps": 29.307692307692307
+          },
+          "candidate_fixed": {
+            "cycles": 65659074,
+            "count": 127,
+            "max_cycles": 975557,
+            "drawn": 127,
+            "video": 260,
+            "work_ms": 30.81563607914241,
+            "drawn_fps": 29.307692307692307
+          }
+        },
+        "census bone_capital first": {
+          "untouched_baseline": {
+            "cycles": 64831198,
+            "count": 115,
+            "max_cycles": 961265,
+            "drawn": 115,
+            "video": 260,
+            "work_ms": 33.602091540461004,
+            "drawn_fps": 26.53846153846154
+          },
+          "renderer_only": {
+            "cycles": 64824744,
+            "count": 115,
+            "max_cycles": 961175,
+            "drawn": 115,
+            "video": 260,
+            "work_ms": 33.59874642413595,
+            "drawn_fps": 26.53846153846154
+          },
+          "reference_fixed": {
+            "cycles": 65347940,
+            "count": 116,
+            "max_cycles": 961285,
+            "drawn": 116,
+            "video": 260,
+            "work_ms": 33.57793750434086,
+            "drawn_fps": 26.76923076923077
+          },
+          "candidate_fixed": {
+            "cycles": 65341588,
+            "count": 116,
+            "max_cycles": 961159,
+            "drawn": 116,
+            "video": 260,
+            "work_ms": 33.57467363620626,
+            "drawn_fps": 26.76923076923077
+          }
+        },
+        "census bone_capital third": {
+          "untouched_baseline": {
+            "cycles": 64649383,
+            "count": 115,
+            "max_cycles": 819895,
+            "drawn": 115,
+            "video": 260,
+            "work_ms": 33.50785659707111,
+            "drawn_fps": 26.53846153846154
+          },
+          "renderer_only": {
+            "cycles": 64643246,
+            "count": 115,
+            "max_cycles": 819876,
+            "drawn": 115,
+            "video": 260,
+            "work_ms": 33.504675782245144,
+            "drawn_fps": 26.53846153846154
+          },
+          "reference_fixed": {
+            "cycles": 65392588,
+            "count": 116,
+            "max_cycles": 816769,
+            "drawn": 115,
+            "video": 261,
+            "work_ms": 33.60087912658165,
+            "drawn_fps": 26.436781609195403
+          },
+          "candidate_fixed": {
+            "cycles": 65385078,
+            "count": 116,
+            "max_cycles": 816703,
+            "drawn": 115,
+            "video": 261,
+            "work_ms": 33.59702023966559,
+            "drawn_fps": 26.436781609195403
+          }
+        },
+        "census arena first": {
+          "untouched_baseline": {
+            "cycles": 64510230,
+            "count": 109,
+            "max_cycles": 873386,
+            "drawn": 109,
+            "video": 261,
+            "work_ms": 35.27623250943805,
+            "drawn_fps": 25.057471264367816
+          },
+          "renderer_only": {
+            "cycles": 65047043,
+            "count": 109,
+            "max_cycles": 873109,
+            "drawn": 109,
+            "video": 261,
+            "work_ms": 35.569778822977604,
+            "drawn_fps": 25.057471264367816
+          },
+          "reference_fixed": {
+            "cycles": 64568683,
+            "count": 109,
+            "max_cycles": 868123,
+            "drawn": 109,
+            "video": 260,
+            "work_ms": 35.30819645715416,
+            "drawn_fps": 25.153846153846153
+          },
+          "candidate_fixed": {
+            "cycles": 64989982,
+            "count": 109,
+            "max_cycles": 867839,
+            "drawn": 109,
+            "video": 260,
+            "work_ms": 35.538576064853494,
+            "drawn_fps": 25.153846153846153
+          }
+        },
+        "census arena third": {
+          "untouched_baseline": {
+            "cycles": 61269431,
+            "count": 97,
+            "max_cycles": 1043056,
+            "drawn": 98,
+            "video": 261,
+            "work_ms": 37.648893508714494,
+            "drawn_fps": 22.528735632183906
+          },
+          "renderer_only": {
+            "cycles": 62415586,
+            "count": 99,
+            "max_cycles": 1047706,
+            "drawn": 99,
+            "video": 261,
+            "work_ms": 37.57837204018025,
+            "drawn_fps": 22.75862068965517
+          },
+          "reference_fixed": {
+            "cycles": 60157066,
+            "count": 95,
+            "max_cycles": 1060260,
+            "drawn": 96,
+            "video": 261,
+            "work_ms": 37.743584733260306,
+            "drawn_fps": 22.06896551724138
+          },
+          "candidate_fixed": {
+            "cycles": 60660325,
+            "count": 96,
+            "max_cycles": 1060032,
+            "drawn": 96,
+            "video": 261,
+            "work_ms": 37.66288670400778,
+            "drawn_fps": 22.06896551724138
+          }
+        }
+      },
+      "pooled": {
+        "untouched_baseline": {
+          "cycles": 1486165355,
+          "count": 2637,
+          "drawn": 2638,
+          "video": 6249,
+          "work_ms": 33.592096345190484,
+          "drawn_fps": 25.328852616418626
+        },
+        "renderer_only": {
+          "cycles": 1487237597,
+          "count": 2641,
+          "drawn": 2639,
+          "video": 6249,
+          "work_ms": 33.565417896929404,
+          "drawn_fps": 25.338454152664426
+        },
+        "reference_fixed": {
+          "cycles": 1484500859,
+          "count": 2636,
+          "drawn": 2632,
+          "video": 6249,
+          "work_ms": 33.567202719824444,
+          "drawn_fps": 25.27124339894383
+        },
+        "candidate_fixed": {
+          "cycles": 1483532514,
+          "count": 2636,
+          "drawn": 2634,
+          "video": 6251,
+          "work_ms": 33.54530671840372,
+          "drawn_fps": 25.28235482322828
+        }
+      },
+      "priority_pooled": {
+        "untouched_baseline": {
+          "cycles": 375213687,
+          "count": 568,
+          "drawn": 567,
+          "video": 1564,
+          "work_ms": 39.37408191637254,
+          "drawn_fps": 21.751918158567776
+        },
+        "renderer_only": {
+          "cycles": 372446522,
+          "count": 566,
+          "drawn": 567,
+          "video": 1564,
+          "work_ms": 39.22180678734931,
+          "drawn_fps": 21.751918158567776
+        },
+        "reference_fixed": {
+          "cycles": 375729391,
+          "count": 569,
+          "drawn": 567,
+          "video": 1563,
+          "work_ms": 39.35890488968163,
+          "drawn_fps": 21.765834932821498
+        },
+        "candidate_fixed": {
+          "cycles": 374468151,
+          "count": 567,
+          "drawn": 567,
+          "video": 1564,
+          "work_ms": 39.36515188721753,
+          "drawn_fps": 21.751918158567776
+        }
+      }
+    },
+    "ordinary_recipe": {
+      "source": "gba/harness/scripts/3d_census.txt",
+      "source_sha256": "9ac9f27dec470adc91f4c6ebb4a872cf9bff33f7d30dc30ffea6d2f34502d756",
+      "output": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/3d_census_ordinary.txt",
+      "output_sha256": "3f3c9c6901344595153dcc7d7528a8a1fcc02cd838a6344fd13479ec13f36a8e",
+      "transformation": "''.join(line for line in source.read_text().splitlines(True) if not line.startswith('profile '))",
+      "reason": "Removing only instruction-profile commands prevents those extra frames from advancing animation phases of later ordinary windows. Original20 FPS/29 TPS and120x80 gates retained. No draw-all.",
+      "harness_source": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/harness_work_exact.c",
+      "harness_source_sha256": "761aebebaa8b170a0b3774b43d8f78d876679872527491d5c7779666c71ebee0",
+      "harness_difference": "Exactly two reporting-only printf changes from c749 harness: full-precision work and integer work-window cycles/count/max/drawn/video.",
+      "command_template": "harness_work_exact ROM.gba --nm ROM.nm --script 3d_census_ordinary.txt --require-3d-floor --shots UNIQUE_DIRECTORY --quiet"
+    },
+    "ordinary_interpretation": "Kernel savings are real but whole-scene FPS is effectively flat. Final fixed-reference vs fixed-candidate pooled CPU is slightly lower; priority six pooled FPS/mean work slightly vary with one extra video interval and unequal work sample counts. Do not attribute all window differences to the helper, and do not claim30 FPS. Full four-variant data is retained.",
+    "ordinary_firing": {
+      "windows": 24,
+      "minimum_reported_fps": 20.8,
+      "fps_gate": 20,
+      "floor": "at least120x80",
+      "exit": 0
+    },
+    "budgets": {
+      "original": {
+        "rom_content_bytes": 23889936,
+        "cartridge_bytes": 33554432,
+        "iwram_resident": 11464,
+        "largest_overlay": 11088,
+        "iwram_bss": 3264,
+        "main_stack": 6184,
+        "main_stack_floor": 6144,
+        "ewram_used": 259388,
+        "ewram_free": 2756
+      },
+      "hoof": {
+        "rom_content_bytes": 5853220,
+        "cartridge_bytes": 33554432,
+        "iwram_resident": 11440,
+        "largest_overlay": 10700,
+        "iwram_bss": 2944,
+        "main_stack": 6916,
+        "main_stack_floor": 6144,
+        "ewram_used": 150116,
+        "ewram_free": 112028
+      },
+      "delta_from_untouched_original": "Largest3D overlay11096->11088; main stack6176->6184; EWRAM unchanged."
+    },
+    "replay_gate_command": "gba/build/harness gba/build/doomogachi_det.gba --nm gba/build/doomogachi_det.nm --script gba/harness/scripts/r3d_fighting_parity.txt --sync-keys --require-3d-floor --require-vblank-flips --quiet",
+    "replay_prerequisite": "Build with PSLICE_DET=1; generate matching nm and overlay-symbol files from doomogachi_det.elf. Script includes draw-all on across all scene commands. The untouched baseline uses the same current harness/script and fails the timing gate.",
+    "logs_sha256": {
+      "publication-build.log": "c58045b6ba2a430bdb6283d70ce134361241a597f5cc53aea11c702624cae7c6",
+      "publication-det-build.log": "6ab0cbbff97b8eb2bdc6ae1659abaf948c2f56156daaf4d023413eda0c077908",
+      "reference-publication-game-build.log": "4fce616c12315c532de91db2c3a55b2e31ba204120b868a74e0da65645afa9ff",
+      "reference-publication-game-det-build.log": "563b0934a22b0fb18c65ba71ac513dd76f1c0b368a01315955cca36ab7c4134f",
+      "faces-publication.log": "6ecfcd259e0ba74df693e3570e3b5623b29d2a908da68d11077db080cfb74e63",
+      "flat-publication.log": "a06c1fa9de28b3c0be45a83652170203b1fbfe89ba3e965c8a8d85829bf3a039",
+      "negative-control-final.log": "5fe1d500e874310b59110f408b233e6aa1e64a1dfe95b6ce03fc7e35158d3b6b",
+      "publication-negative.log": "bc7c199ad2ddf17056d0a02c582531e608e7cc479220b0b8394dee43821837be",
+      "publication-empty-negative.log": "be0a441f15f989eb00fe264a62a40f0f0b957dcbc3fe8c8634b62dd5e0ca3282",
+      "reference-publication-parity.log": "568b5dc6532d86ff3cc64d1f2b95e326c202ba99a3798d2c6b46e7b4a1e4935f",
+      "candidate-publication-parity.log": "77f0c248765059880ba1c7dfbc886c5b3d1342b66e73456e0ee990b2c96a90d9",
+      "reference-publication-ordinary.log": "04292b9ca7e500aaec6b8ab65cc0741f8d55d3c327a749ed1a760eb4896d8a2a",
+      "candidate-publication-ordinary.log": "03d755a0e0547b726407fe355fc6b55e8542cbf4532d09986e242701a801ebae",
+      "fighting-publication.log": "4158407cdea20aa39fb754adaf4183d147368d78e428f202c3ffbbb1232817b5",
+      "hoof-publication.log": "f1286852407b19b608190ed87fc4f8276165b186264ffb7ada4a26ff488d04fd"
+    }
+  },
+  "combined": {
+    "production_commit_at_measurement": "a6de7769b1ddd239d277c1cd41e0303f6e675b35",
+    "r3d": {
+      "scope": "Frozen combined original-game artifacts after Library integration. Exactly the two requested runs; no builds, source edits or additional tests.",
+      "checkout_head_at_run": "a6de7769b1ddd239d277c1cd41e0303f6e675b35",
+      "checkout_tree_at_run": "d7a80a25f6143a6d79891e18723e2c5bb67ce690",
+      "artifacts": {
+        "doomogachi.gba": {
+          "sha256": "6f8bb8d390283ba7c939c3c5f81d24238c77887d975f08fbbc573d17a3ff79cb",
+          "bytes": 33554432
+        },
+        "doomogachi.elf": {
+          "sha256": "4028e23363c9077f03a7a88deff8b9c4caa605ba93724b268f02bef9c1cf45db",
+          "bytes": 37308404
+        },
+        "doomogachi.map": {
+          "sha256": "942101a93f78b9d898f254ac75d009bf3550a09c3d0271ca8307020d277357aa",
+          "bytes": 2862278
+        },
+        "doomogachi.nm": {
+          "sha256": "1ee89601257a066e483eb1f6032d5d200b9d81eec71072dbd58bd82fea6dbeb5",
+          "bytes": 196231
+        },
+        "doomogachi_det.gba": {
+          "sha256": "09cf51e6a2324ca0e8de327003184b099a52b14cac46f780d80451d38526130b",
+          "bytes": 33554432
+        },
+        "doomogachi_det.elf": {
+          "sha256": "1cc4c94e799c36178fc7bbea1eb7b6f11c07a6924cfb85203f8eeb1fb7a8894a",
+          "bytes": 37300808
+        },
+        "doomogachi_det.map": {
+          "sha256": "6ca57b0344f9f52e597edb90366e21f1282025a9a61048dd3a846f1f71a5bf06",
+          "bytes": 2932051
+        },
+        "doomogachi_det.nm": {
+          "sha256": "4c047049dbcc260aa11f50d9c16b6bceb640f262f2268bf09b2f02c3697262ba",
+          "bytes": 196057
+        },
+        "harness": {
+          "sha256": "b220fd478499152964f79dda612efa283f5ce70821fd67594500c9cc231e2f02",
+          "bytes": 165672
+        }
+      },
+      "ordinary": {
+        "exit": 0,
+        "windows": 24,
+        "script": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/3d_census_ordinary.txt",
+        "script_sha256": "3f3c9c6901344595153dcc7d7528a8a1fcc02cd838a6344fd13479ec13f36a8e",
+        "observer": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/harness_work_exact",
+        "observer_sha256": "dac23a11e2fc2fad5e5b59ce1070ddcd88b712173eab48b5176992e1ffd516a2",
+        "observer_source_sha256": "761aebebaa8b170a0b3774b43d8f78d876679872527491d5c7779666c71ebee0",
+        "baseline_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/baseline-ordinary.log",
+        "baseline_log_sha256": "0e920a88cb3865ba44a857153c65b24de9f41379ab05e6e9b443472ef77559fe",
+        "combined_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/r3d-ordinary.log",
+        "combined_log_sha256": "efb7ffeeb196cd58a16faa67e6a126c263a83cf0500ea1c1d56b402057d733ce",
+        "gates": {
+          "minimum_fps": 20,
+          "minimum_logic_tps": 29,
+          "minimum_full_scene_view": "120x80",
+          "all_pass": true
+        },
+        "measurement_notes": "Normal ROMs; unchanged ordinary rendering/catch-up. Only profile commands removed, so they do not advance later animation phases. Reporting-only observer reads integer mailbox counters. FPS follows existing harness60-Hz convention. Baseline is untouched c749, so changes include the intentional publication fix as well as integration.",
+        "pooled": {
+          "untouched_baseline": {
+            "cycles": 1486165355,
+            "count": 2637,
+            "drawn": 2638,
+            "video": 6249,
+            "mean_work_ms": 33.592096345190484,
+            "drawn_fps": 25.328852616418626
+          },
+          "combined": {
+            "cycles": 1483532514,
+            "count": 2636,
+            "drawn": 2634,
+            "video": 6251,
+            "mean_work_ms": 33.54530671840372,
+            "drawn_fps": 25.28235482322828
+          }
+        },
+        "priority_pooled": {
+          "untouched_baseline": {
+            "cycles": 375213687,
+            "count": 568,
+            "drawn": 567,
+            "video": 1564,
+            "mean_work_ms": 39.37408191637254,
+            "drawn_fps": 21.751918158567776
+          },
+          "combined": {
+            "cycles": 374468151,
+            "count": 567,
+            "drawn": 567,
+            "video": 1564,
+            "mean_work_ms": 39.36515188721753,
+            "drawn_fps": 21.751918158567776
+          }
+        },
+        "rows": [
+          {
+            "window": "census vape_cellar first",
+            "untouched_baseline": {
+              "cycles": 57290189,
+              "count": 128,
+              "max_cycles": 702001,
+              "drawn": 128,
+              "video": 261,
+              "mean_work_ms": 26.677823159843683,
+              "drawn_fps": 29.42528735632184
+            },
+            "combined": {
+              "cycles": 57607770,
+              "count": 129,
+              "max_cycles": 701889,
+              "drawn": 128,
+              "video": 261,
+              "mean_work_ms": 26.617757109708563,
+              "drawn_fps": 29.42528735632184
+            }
+          },
+          {
+            "window": "census vape_cellar third",
+            "untouched_baseline": {
+              "cycles": 58008976,
+              "count": 123,
+              "max_cycles": 894844,
+              "drawn": 123,
+              "video": 260,
+              "mean_work_ms": 28.11060494523707,
+              "drawn_fps": 28.384615384615383
+            },
+            "combined": {
+              "cycles": 57997644,
+              "count": 123,
+              "max_cycles": 894650,
+              "drawn": 123,
+              "video": 260,
+              "mean_work_ms": 28.10511356446801,
+              "drawn_fps": 28.384615384615383
+            }
+          },
+          {
+            "window": "census cloud_nine first",
+            "untouched_baseline": {
+              "cycles": 62234864,
+              "count": 105,
+              "max_cycles": 963071,
+              "drawn": 105,
+              "video": 258,
+              "mean_work_ms": 35.32844725109282,
+              "drawn_fps": 24.41860465116279
+            },
+            "combined": {
+              "cycles": 62225173,
+              "count": 105,
+              "max_cycles": 962964,
+              "drawn": 105,
+              "video": 258,
+              "mean_work_ms": 35.322946026211696,
+              "drawn_fps": 24.41860465116279
+            }
+          },
+          {
+            "window": "census cloud_nine third",
+            "untouched_baseline": {
+              "cycles": 61732522,
+              "count": 98,
+              "max_cycles": 978848,
+              "drawn": 98,
+              "video": 260,
+              "mean_work_ms": 37.54637800917333,
+              "drawn_fps": 22.615384615384617
+            },
+            "combined": {
+              "cycles": 61721405,
+              "count": 98,
+              "max_cycles": 978743,
+              "drawn": 98,
+              "video": 260,
+              "mean_work_ms": 37.53961653125529,
+              "drawn_fps": 22.615384615384617
+            }
+          },
+          {
+            "window": "census sewers first",
+            "untouched_baseline": {
+              "cycles": 62750771,
+              "count": 95,
+              "max_cycles": 1240880,
+              "drawn": 95,
+              "video": 262,
+              "mean_work_ms": 39.37092015617772,
+              "drawn_fps": 21.755725190839694
+            },
+            "combined": {
+              "cycles": 62528130,
+              "count": 95,
+              "max_cycles": 1240692,
+              "drawn": 95,
+              "video": 262,
+              "mean_work_ms": 39.23123133809943,
+              "drawn_fps": 21.755725190839694
+            }
+          },
+          {
+            "window": "census sewers third",
+            "untouched_baseline": {
+              "cycles": 63657024,
+              "count": 91,
+              "max_cycles": 1284079,
+              "drawn": 91,
+              "video": 260,
+              "mean_work_ms": 41.69510223053314,
+              "drawn_fps": 21.0
+            },
+            "combined": {
+              "cycles": 63985506,
+              "count": 91,
+              "max_cycles": 1283889,
+              "drawn": 91,
+              "video": 260,
+              "mean_work_ms": 41.9102566582816,
+              "drawn_fps": 21.0
+            }
+          },
+          {
+            "window": "census factory first",
+            "untouched_baseline": {
+              "cycles": 63060133,
+              "count": 119,
+              "max_cycles": 1031515,
+              "drawn": 119,
+              "video": 261,
+              "mean_work_ms": 31.585519554234352,
+              "drawn_fps": 27.35632183908046
+            },
+            "combined": {
+              "cycles": 62606153,
+              "count": 121,
+              "max_cycles": 1031472,
+              "drawn": 121,
+              "video": 262,
+              "mean_work_ms": 30.839814134865755,
+              "drawn_fps": 27.709923664122137
+            }
+          },
+          {
+            "window": "census factory third",
+            "untouched_baseline": {
+              "cycles": 62821734,
+              "count": 109,
+              "max_cycles": 1207584,
+              "drawn": 109,
+              "video": 261,
+              "mean_work_ms": 34.35290953434936,
+              "drawn_fps": 25.057471264367816
+            },
+            "combined": {
+              "cycles": 62432395,
+              "count": 109,
+              "max_cycles": 1207432,
+              "drawn": 109,
+              "video": 262,
+              "mean_work_ms": 34.14000666469609,
+              "drawn_fps": 24.9618320610687
+            }
+          },
+          {
+            "window": "census graveyard first",
+            "untouched_baseline": {
+              "cycles": 62303788,
+              "count": 94,
+              "max_cycles": 819403,
+              "drawn": 95,
+              "video": 260,
+              "mean_work_ms": 39.50633140320473,
+              "drawn_fps": 21.923076923076923
+            },
+            "combined": {
+              "cycles": 62300807,
+              "count": 94,
+              "max_cycles": 818992,
+              "drawn": 95,
+              "video": 260,
+              "mean_work_ms": 39.504441175055,
+              "drawn_fps": 21.923076923076923
+            }
+          },
+          {
+            "window": "census graveyard third",
+            "untouched_baseline": {
+              "cycles": 62282665,
+              "count": 91,
+              "max_cycles": 823000,
+              "drawn": 90,
+              "video": 260,
+              "mean_work_ms": 40.794902450435764,
+              "drawn_fps": 20.76923076923077
+            },
+            "combined": {
+              "cycles": 62227879,
+              "count": 91,
+              "max_cycles": 822669,
+              "drawn": 90,
+              "video": 260,
+              "mean_work_ms": 40.75901783429659,
+              "drawn_fps": 20.76923076923077
+            }
+          },
+          {
+            "window": "census cathedral first",
+            "untouched_baseline": {
+              "cycles": 61412917,
+              "count": 95,
+              "max_cycles": 804035,
+              "drawn": 95,
+              "video": 261,
+              "mean_work_ms": 38.53152739374261,
+              "drawn_fps": 21.839080459770116
+            },
+            "combined": {
+              "cycles": 60596445,
+              "count": 94,
+              "max_cycles": 791174,
+              "drawn": 95,
+              "video": 261,
+              "mean_work_ms": 38.423718924218036,
+              "drawn_fps": 21.839080459770116
+            }
+          },
+          {
+            "window": "census cathedral third",
+            "untouched_baseline": {
+              "cycles": 62806522,
+              "count": 102,
+              "max_cycles": 885190,
+              "drawn": 101,
+              "video": 261,
+              "mean_work_ms": 36.701572876350546,
+              "drawn_fps": 23.2183908045977
+            },
+            "combined": {
+              "cycles": 62829384,
+              "count": 102,
+              "max_cycles": 884965,
+              "drawn": 101,
+              "video": 261,
+              "mean_work_ms": 36.71493249780992,
+              "drawn_fps": 23.2183908045977
+            }
+          },
+          {
+            "window": "census underbelly first",
+            "untouched_baseline": {
+              "cycles": 62576380,
+              "count": 105,
+              "max_cycles": 839191,
+              "drawn": 105,
+              "video": 260,
+              "mean_work_ms": 35.52231334504627,
+              "drawn_fps": 24.23076923076923
+            },
+            "combined": {
+              "cycles": 62615950,
+              "count": 105,
+              "max_cycles": 839091,
+              "drawn": 104,
+              "video": 260,
+              "mean_work_ms": 35.544775781177336,
+              "drawn_fps": 24.0
+            }
+          },
+          {
+            "window": "census underbelly third",
+            "untouched_baseline": {
+              "cycles": 62578401,
+              "count": 99,
+              "max_cycles": 916801,
+              "drawn": 100,
+              "video": 261,
+              "mean_work_ms": 37.676397598151,
+              "drawn_fps": 22.988505747126435
+            },
+            "combined": {
+              "cycles": 61377346,
+              "count": 97,
+              "max_cycles": 916739,
+              "drawn": 98,
+              "video": 261,
+              "mean_work_ms": 37.71520521222931,
+              "drawn_fps": 22.528735632183906
+            }
+          },
+          {
+            "window": "census steam_room_panic first",
+            "untouched_baseline": {
+              "cycles": 65169764,
+              "count": 118,
+              "max_cycles": 1013297,
+              "drawn": 118,
+              "video": 260,
+              "mean_work_ms": 32.91881892640712,
+              "drawn_fps": 27.23076923076923
+            },
+            "combined": {
+              "cycles": 65068657,
+              "count": 118,
+              "max_cycles": 1013246,
+              "drawn": 118,
+              "video": 260,
+              "mean_work_ms": 32.86774734319266,
+              "drawn_fps": 27.23076923076923
+            }
+          },
+          {
+            "window": "census steam_room_panic third",
+            "untouched_baseline": {
+              "cycles": 65717183,
+              "count": 118,
+              "max_cycles": 1077399,
+              "drawn": 118,
+              "video": 261,
+              "mean_work_ms": 33.195333460629996,
+              "drawn_fps": 27.126436781609197
+            },
+            "combined": {
+              "cycles": 65252740,
+              "count": 117,
+              "max_cycles": 1077316,
+              "drawn": 117,
+              "video": 261,
+              "mean_work_ms": 33.24244776342669,
+              "drawn_fps": 26.896551724137932
+            }
+          },
+          {
+            "window": "census the_undercroft first",
+            "untouched_baseline": {
+              "cycles": 54097102,
+              "count": 129,
+              "max_cycles": 591814,
+              "drawn": 129,
+              "video": 259,
+              "mean_work_ms": 24.99564765959747,
+              "drawn_fps": 29.884169884169886
+            },
+            "combined": {
+              "cycles": 54087820,
+              "count": 129,
+              "max_cycles": 591705,
+              "drawn": 129,
+              "video": 259,
+              "mean_work_ms": 24.9913588974827,
+              "drawn_fps": 29.884169884169886
+            }
+          },
+          {
+            "window": "census the_undercroft third",
+            "untouched_baseline": {
+              "cycles": 48826271,
+              "count": 129,
+              "max_cycles": 652264,
+              "drawn": 130,
+              "video": 261,
+              "mean_work_ms": 22.560252237689586,
+              "drawn_fps": 29.885057471264368
+            },
+            "combined": {
+              "cycles": 49061039,
+              "count": 130,
+              "max_cycles": 652130,
+              "drawn": 130,
+              "video": 261,
+              "mean_work_ms": 22.49435232235835,
+              "drawn_fps": 29.885057471264368
+            }
+          },
+          {
+            "window": "census boneyard_buffet first",
+            "untouched_baseline": {
+              "cycles": 65461576,
+              "count": 125,
+              "max_cycles": 1035859,
+              "drawn": 125,
+              "video": 260,
+              "mean_work_ms": 31.21451187133789,
+              "drawn_fps": 28.846153846153847
+            },
+            "combined": {
+              "cycles": 64974224,
+              "count": 124,
+              "max_cycles": 1035813,
+              "drawn": 124,
+              "video": 260,
+              "mean_work_ms": 31.231980169973067,
+              "drawn_fps": 28.615384615384617
+            }
+          },
+          {
+            "window": "census boneyard_buffet third",
+            "untouched_baseline": {
+              "cycles": 66116331,
+              "count": 128,
+              "max_cycles": 975621,
+              "drawn": 127,
+              "video": 260,
+              "mean_work_ms": 30.787815805524588,
+              "drawn_fps": 29.307692307692307
+            },
+            "combined": {
+              "cycles": 65659074,
+              "count": 127,
+              "max_cycles": 975557,
+              "drawn": 127,
+              "video": 260,
+              "mean_work_ms": 30.81563607914241,
+              "drawn_fps": 29.307692307692307
+            }
+          },
+          {
+            "window": "census bone_capital first",
+            "untouched_baseline": {
+              "cycles": 64831198,
+              "count": 115,
+              "max_cycles": 961265,
+              "drawn": 115,
+              "video": 260,
+              "mean_work_ms": 33.602091540461004,
+              "drawn_fps": 26.53846153846154
+            },
+            "combined": {
+              "cycles": 65341588,
+              "count": 116,
+              "max_cycles": 961159,
+              "drawn": 116,
+              "video": 260,
+              "mean_work_ms": 33.57467363620626,
+              "drawn_fps": 26.76923076923077
+            }
+          },
+          {
+            "window": "census bone_capital third",
+            "untouched_baseline": {
+              "cycles": 64649383,
+              "count": 115,
+              "max_cycles": 819895,
+              "drawn": 115,
+              "video": 260,
+              "mean_work_ms": 33.50785659707111,
+              "drawn_fps": 26.53846153846154
+            },
+            "combined": {
+              "cycles": 65385078,
+              "count": 116,
+              "max_cycles": 816703,
+              "drawn": 115,
+              "video": 261,
+              "mean_work_ms": 33.59702023966559,
+              "drawn_fps": 26.436781609195403
+            }
+          },
+          {
+            "window": "census arena first",
+            "untouched_baseline": {
+              "cycles": 64510230,
+              "count": 109,
+              "max_cycles": 873386,
+              "drawn": 109,
+              "video": 261,
+              "mean_work_ms": 35.27623250943805,
+              "drawn_fps": 25.057471264367816
+            },
+            "combined": {
+              "cycles": 64989982,
+              "count": 109,
+              "max_cycles": 867839,
+              "drawn": 109,
+              "video": 260,
+              "mean_work_ms": 35.538576064853494,
+              "drawn_fps": 25.153846153846153
+            }
+          },
+          {
+            "window": "census arena third",
+            "untouched_baseline": {
+              "cycles": 61269431,
+              "count": 97,
+              "max_cycles": 1043056,
+              "drawn": 98,
+              "video": 261,
+              "mean_work_ms": 37.648893508714494,
+              "drawn_fps": 22.528735632183906
+            },
+            "combined": {
+              "cycles": 60660325,
+              "count": 96,
+              "max_cycles": 1060032,
+              "drawn": 96,
+              "video": 261,
+              "mean_work_ms": 37.66288670400778,
+              "drawn_fps": 22.06896551724138
+            }
+          }
+        ]
+      },
+      "parity": {
+        "exit": 0,
+        "reference_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/reference-publication-parity.log",
+        "reference_log_sha256": "568b5dc6532d86ff3cc64d1f2b95e326c202ba99a3798d2c6b46e7b4a1e4935f",
+        "combined_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/r3d-parity.log",
+        "combined_log_sha256": "9b4264ddede6a6936d45f878d0fd9dce3eba419e76b67bbce72b336f204bd684",
+        "script": "/workspace/scratch/cddd6904d0b2/worktrees/followup-r3d/gba/harness/scripts/r3d_fighting_parity.txt",
+        "script_sha256": "e07db7e5ca2fac877ec2110669800031074ca11c4c3c56c7da6d0a4dabf7a8e0",
+        "frames": 5890,
+        "windows": 255,
+        "mismatches": [],
+        "guard_checked_frames": 5890,
+        "guard_vcount_min": 161,
+        "guard_vcount_max": 225,
+        "minimum_full_scene_view": "120x80",
+        "matched_all_reference_hashes": true,
+        "tick5363": {
+          "reference": "557371ff",
+          "combined": "557371ff"
+        },
+        "flags": [
+          "--sync-keys",
+          "--require-3d-floor",
+          "--require-vblank-flips"
+        ]
+      }
+    },
+    "library": {
+      "baseline_commit": "c749ca31959e85e4efc6a9a66bcde6a7ae750618",
+      "compiler": "Arm GNU 13.2.Rel1",
+      "emulator": "libmGBA 0.10.5",
+      "normal_observer": "/workspace/scratch/cddd6904d0b2/talk-evidence-20261208/harness-work-exact",
+      "normal_observer_sha256": "dc17fb2564934c7dd40afe3fe339a33c6b7beaf0ae309e9b60bbf756b79dd8d9",
+      "baseline_normal_sha256": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+      "combined_normal_sha256": "6f8bb8d390283ba7c939c3c5f81d24238c77887d975f08fbbc573d17a3ff79cb",
+      "combined_normal_nm_sha256": "1ee89601257a066e483eb1f6032d5d200b9d81eec71072dbd58bd82fea6dbeb5",
+      "normal_flags": [
+        "--nm",
+        "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/doomogachi.nm",
+        "--quiet"
+      ],
+      "baseline_scope": "Untouched original main; baseline measurements reused from the initial frozen runs.",
+      "normal_scope": "Normal cartridge; fresh save per route; original FPS gates unchanged. Counts are printed observer data; null marks fields not exposed in older Library logs.",
+      "ordinary": [
+        {
+          "route": "short",
+          "script": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/short.txt",
+          "script_sha256": "7044281c1501b9be8aa45fed8e21bda56fb87b48eadb79a7945982ba021b772b",
+          "baseline_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/baseline/library-ordinary-profile.log",
+          "baseline_log_sha256": "8e5c504d17cef05f9accaabc3104b049e46cdb4b2f8e5a6bdafe0838484421fe",
+          "combined_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/short.log",
+          "combined_log_sha256": "c7b3127e1eddbaf3804d351a4a9f2d5990ce03597cc1fc5169dbe9f33354e1bf",
+          "exit_code": 0,
+          "windows": [
+            {
+              "label": "library: lobby",
+              "baseline": {
+                "label": "library: lobby",
+                "logic_fps": 30.1,
+                "drawn_fps": 23.9,
+                "work_mean_ms": 36.8,
+                "work_max_ms": 47.0,
+                "logic_ticks": 130,
+                "video_frames": 259,
+                "drawn_frames": null,
+                "work_cycles": null,
+                "work_samples": null,
+                "work_max_cycles": null
+              },
+              "combined": {
+                "label": "library: lobby",
+                "logic_fps": 30.0,
+                "drawn_fps": 25.2,
+                "work_mean_ms": 35.7,
+                "work_max_ms": 45.9,
+                "logic_ticks": 130,
+                "video_frames": 260,
+                "drawn_frames": 109,
+                "work_cycles": 65223221,
+                "work_samples": 109,
+                "work_max_cycles": 770691
+              },
+              "drawn_fps_delta": 1.3
+            },
+            {
+              "label": "library: lobby shelf move",
+              "baseline": {
+                "label": "library: lobby shelf move",
+                "logic_fps": 30.5,
+                "drawn_fps": 23.4,
+                "work_mean_ms": 37.4,
+                "work_max_ms": 47.0,
+                "logic_ticks": 30,
+                "video_frames": 59,
+                "drawn_frames": null,
+                "work_cycles": null,
+                "work_samples": null,
+                "work_max_cycles": null
+              },
+              "combined": {
+                "label": "library: lobby shelf move",
+                "logic_fps": 29.5,
+                "drawn_fps": 23.6,
+                "work_mean_ms": 37.4,
+                "work_max_ms": 45.9,
+                "logic_ticks": 30,
+                "video_frames": 61,
+                "drawn_frames": 24,
+                "work_cycles": 15040943,
+                "work_samples": 24,
+                "work_max_cycles": 770149
+              },
+              "drawn_fps_delta": 0.2
+            }
+          ]
+        },
+        {
+          "route": "long",
+          "script": "/workspace/scratch/cddd6904d0b2/boregotchi-main-20261208/gba/harness/scripts/library_lobby_speed.txt",
+          "script_sha256": "1056008b9678ea996e091f0e01268275c43c175f3117236a4e51c4cc1949306b",
+          "baseline_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/library/baseline-long.log",
+          "baseline_log_sha256": "c373f3f06cb8e63800366906c420e8aa7450b597b82c53b9af08118640c555df",
+          "combined_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/long.log",
+          "combined_log_sha256": "ef8684dd2ba21e25ffcb81a3e5405bc456d5b92faa0ff73389a3e22267eecbf4",
+          "exit_code": 0,
+          "windows": [
+            {
+              "label": "library: lobby long",
+              "baseline": {
+                "label": "library: lobby long",
+                "logic_fps": 30.0,
+                "drawn_fps": 23.1,
+                "work_mean_ms": 37.8,
+                "work_max_ms": 49.9,
+                "logic_ticks": 600,
+                "video_frames": 1200,
+                "drawn_frames": null,
+                "work_cycles": null,
+                "work_samples": null,
+                "work_max_cycles": null
+              },
+              "combined": {
+                "label": "library: lobby long",
+                "logic_fps": 30.0,
+                "drawn_fps": 24.1,
+                "work_mean_ms": 36.9,
+                "work_max_ms": 50.2,
+                "logic_ticks": 600,
+                "video_frames": 1199,
+                "drawn_frames": 482,
+                "work_cycles": 298084413,
+                "work_samples": 482,
+                "work_max_cycles": 842357
+              },
+              "drawn_fps_delta": 1.0
+            },
+            {
+              "label": "library: shelf long",
+              "baseline": {
+                "label": "library: shelf long",
+                "logic_fps": 30.0,
+                "drawn_fps": 20.9,
+                "work_mean_ms": 40.1,
+                "work_max_ms": 50.9,
+                "logic_ticks": 600,
+                "video_frames": 1200,
+                "drawn_frames": null,
+                "work_cycles": null,
+                "work_samples": null,
+                "work_max_cycles": null
+              },
+              "combined": {
+                "label": "library: shelf long",
+                "logic_fps": 30.0,
+                "drawn_fps": 22.0,
+                "work_mean_ms": 39.4,
+                "work_max_ms": 50.4,
+                "logic_ticks": 600,
+                "video_frames": 1201,
+                "drawn_frames": 440,
+                "work_cycles": 291127720,
+                "work_samples": 440,
+                "work_max_cycles": 845304
+              },
+              "drawn_fps_delta": 1.1
+            }
+          ]
+        }
+      ],
+      "parity": {
+        "reference_scope": "Original main plus the same approved VBlank publication fix, without Library cache or wall dispatch change.",
+        "reference_rom": "/workspace/scratch/cddd6904d0b2/followup-evidence/r3d/reference-publication/doomogachi_det.gba",
+        "reference_rom_sha256": "b566d2d4ebe946a9a98691478b6702be40cd9dedc88c5301c85a4d7474742910",
+        "reference_nm_sha256": "f9a23eb0d4ba4815b2bccfc501ee3d0307e0937feb20b446b341a59b7eff17c0",
+        "combined_rom_sha256": "09cf51e6a2324ca0e8de327003184b099a52b14cac46f780d80451d38526130b",
+        "combined_nm_sha256": "4c047049dbcc260aa11f50d9c16b6bceb640f262f2268bf09b2f02c3697262ba",
+        "harness": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/harness",
+        "harness_sha256": "b220fd478499152964f79dda612efa283f5ce70821fd67594500c9cc231e2f02",
+        "script": "/workspace/scratch/cddd6904d0b2/boregotchi-main-20261208/gba/harness/scripts/library_lobby_parity.txt",
+        "script_sha256": "7de7872c2d59df33ce5439bb5674e2ed184985c0317e79479d30dc9570bdaf96",
+        "flags": [
+          "--sync-keys",
+          "--require-vblank-flips",
+          "--quiet"
+        ],
+        "reference": {
+          "windows": 37,
+          "frames": 648,
+          "first_tick": 62,
+          "last_tick": 709,
+          "vcount_min": 161,
+          "vcount_max": 225,
+          "log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/parity/reference.log",
+          "log_sha256": "42589809613b404a3ec4321c864986d77d0b674d4173e8567a07f2debe5c92ad"
+        },
+        "combined": {
+          "windows": 37,
+          "frames": 648,
+          "first_tick": 62,
+          "last_tick": 709,
+          "vcount_min": 161,
+          "vcount_max": 224,
+          "log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/parity/combined.log",
+          "log_sha256": "f88205460f433c4b99800f367efecbba4a2a6d436d1fda0bce4fb03360370014"
+        },
+        "exact_frame_sequences_equal": true,
+        "compare_exit_code": 0,
+        "compare_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/library/parity/compare.txt",
+        "compare_log_sha256": "c7617b0bf0a257ccd709db765891524dbe2f672dccd692b5d6e59555677b6cbc"
+      }
+    },
+    "talk": {
+      "baseline_commit": "c749ca31959e85e4efc6a9a66bcde6a7ae750618",
+      "compiler": "Arm GNU 13.2.Rel1",
+      "emulator": "libmGBA 0.10.5",
+      "normal_observer": "/workspace/scratch/cddd6904d0b2/talk-evidence-20261208/harness-work-exact",
+      "normal_observer_sha256": "dc17fb2564934c7dd40afe3fe339a33c6b7beaf0ae309e9b60bbf756b79dd8d9",
+      "baseline_normal_sha256": "57fb1d984129758f1664d9cb02e3a10029d84ba1df2527567d9018582213721a",
+      "combined_normal_sha256": "6f8bb8d390283ba7c939c3c5f81d24238c77887d975f08fbbc573d17a3ff79cb",
+      "combined_normal_nm_sha256": "1ee89601257a066e483eb1f6032d5d200b9d81eec71072dbd58bd82fea6dbeb5",
+      "normal_flags": [
+        "--nm",
+        "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/doomogachi.nm",
+        "--quiet"
+      ],
+      "baseline_scope": "Untouched original main; baseline measurements reused from the initial frozen runs.",
+      "normal_scope": "Normal cartridge; fresh save per route; original FPS gates unchanged. Counts are printed observer data; null marks fields not exposed in older Library logs.",
+      "script": "/workspace/scratch/cddd6904d0b2/boregotchi-main-20261208/gba/harness/scripts/talk_visit_perf.txt",
+      "script_sha256": "a286634e55100ba90354511c56e7e81d84fd509e3ca3433bc90b9330fb0c2ac0",
+      "baseline_log": "/workspace/scratch/cddd6904d0b2/talk-evidence-20261208/baseline/visit.log",
+      "baseline_log_sha256": "120b42b8259a6c213907bf0c44dc925d8c9387e7f99376bebd62303c6d8adcf6",
+      "combined_log": "/workspace/scratch/cddd6904d0b2/followup-evidence/combined/talk/visit.log",
+      "combined_log_sha256": "cc661de58d21b9e5c11040878ca07a72c29e8e3d2c595317996c5a550237fb80",
+      "exit_code": 0,
+      "gates": {
+        "menu_minimum_fps": 29.5,
+        "dialogue_minimum_fps": 27.0,
+        "passed": true
+      },
+      "windows": [
+        {
+          "label": "visit setup",
+          "baseline": {
+            "label": "visit setup",
+            "logic_fps": 27.1,
+            "drawn_fps": 27.6,
+            "work_mean_ms": 23.7,
+            "work_max_ms": 187.8,
+            "logic_ticks": 356,
+            "video_frames": 789,
+            "drawn_frames": 363,
+            "work_cycles": 130698839,
+            "work_samples": 329,
+            "work_max_cycles": 3150993
+          },
+          "combined": {
+            "label": "visit setup",
+            "logic_fps": 27.1,
+            "drawn_fps": 27.7,
+            "work_mean_ms": 23.2,
+            "work_max_ms": 187.8,
+            "logic_ticks": 356,
+            "video_frames": 789,
+            "drawn_frames": 364,
+            "work_cycles": 128666792,
+            "work_samples": 330,
+            "work_max_cycles": 3150979
+          },
+          "drawn_fps_delta": 0.1
+        },
+        {
+          "label": "talk visit menu",
+          "baseline": {
+            "label": "talk visit menu",
+            "logic_fps": 30.0,
+            "drawn_fps": 30.0,
+            "work_mean_ms": 19.6,
+            "work_max_ms": 20.2,
+            "logic_ticks": 90,
+            "video_frames": 180,
+            "drawn_frames": 90,
+            "work_cycles": 29554933,
+            "work_samples": 90,
+            "work_max_cycles": 339437
+          },
+          "combined": {
+            "label": "talk visit menu",
+            "logic_fps": 30.0,
+            "drawn_fps": 30.0,
+            "work_mean_ms": 19.6,
+            "work_max_ms": 20.2,
+            "logic_ticks": 90,
+            "video_frames": 180,
+            "drawn_frames": 90,
+            "work_cycles": 29553891,
+            "work_samples": 90,
+            "work_max_cycles": 339461
+          },
+          "drawn_fps_delta": 0.0
+        },
+        {
+          "label": "visit reply startup",
+          "baseline": {
+            "label": "visit reply startup",
+            "logic_fps": 29.2,
+            "drawn_fps": 23.1,
+            "work_mean_ms": 35.2,
+            "work_max_ms": 77.3,
+            "logic_ticks": 19,
+            "video_frames": 39,
+            "drawn_frames": 15,
+            "work_cycles": 9443002,
+            "work_samples": 16,
+            "work_max_cycles": 1297070
+          },
+          "combined": {
+            "label": "visit reply startup",
+            "logic_fps": 29.2,
+            "drawn_fps": 23.1,
+            "work_mean_ms": 35.2,
+            "work_max_ms": 77.3,
+            "logic_ticks": 19,
+            "video_frames": 39,
+            "drawn_frames": 15,
+            "work_cycles": 9442984,
+            "work_samples": 16,
+            "work_max_cycles": 1297087
+          },
+          "drawn_fps_delta": 0.0
+        },
+        {
+          "label": "talk visit dialogue",
+          "baseline": {
+            "label": "talk visit dialogue",
+            "logic_fps": 30.2,
+            "drawn_fps": 27.5,
+            "work_mean_ms": 32.1,
+            "work_max_ms": 45.9,
+            "logic_ticks": 90,
+            "video_frames": 179,
+            "drawn_frames": 82,
+            "work_cycles": 43648242,
+            "work_samples": 81,
+            "work_max_cycles": 769509
+          },
+          "combined": {
+            "label": "talk visit dialogue",
+            "logic_fps": 30.2,
+            "drawn_fps": 27.5,
+            "work_mean_ms": 32.1,
+            "work_max_ms": 46.0,
+            "logic_ticks": 90,
+            "video_frames": 179,
+            "drawn_frames": 82,
+            "work_cycles": 43588037,
+            "work_samples": 81,
+            "work_max_cycles": 771923
+          },
+          "drawn_fps_delta": 0.0
+        }
+      ]
+    },
+    "hoof": {
+      "source": "a6de7769b1ddd239d277c1cd41e0303f6e675b35",
+      "rom_sha256": "b93870eeb5e16c0834005939bb1c28f1129b52971ac956519a82e6096453dad6",
+      "fixture_sha256": "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21",
+      "runs": [
+        {
+          "name": "plan-save",
+          "states": [
+            {
+              "generation": 14,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 15,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            }
+          ],
+          "flash_sha256": "8dbbe204c647c0e6d1cc52e5c86f5d2be2c9e6ad27a71352fbc4cec6e3a6a207",
+          "stack_bytes": [
+            1752,
+            1752
+          ],
+          "timing": [],
+          "audio": [],
+          "shots": {
+            "plan-restored.png": "1a619432a7cf2e259f652c83a4775b303bd9285bf91bd7cba9dedf820fd16619",
+            "plan-saved.png": "a0e29c3b02f5762fc1510d8686f2b4b11c7c3ecac930621c1f0cf07a56d05eab",
+            "plan.png": "1a619432a7cf2e259f652c83a4775b303bd9285bf91bd7cba9dedf820fd16619",
+            "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+          }
+        },
+        {
+          "name": "unsaved-result",
+          "states": [
+            {
+              "generation": 15,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 16,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 16,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            }
+          ],
+          "flash_sha256": "f66c8e7eb3e109846647187e84275df2ec4b7ea00f41c6cd765e5c4d9362b341",
+          "stack_bytes": [
+            1752,
+            1752
+          ],
+          "timing": [],
+          "audio": [],
+          "shots": {
+            "plan-saved.png": "a0e29c3b02f5762fc1510d8686f2b4b11c7c3ecac930621c1f0cf07a56d05eab",
+            "result-unsaved.png": "e18cd3980860a2a321a0c3b8905b02b27dc381520eeb9aec1dea22c750f45112",
+            "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+          }
+        },
+        {
+          "name": "supper-save",
+          "states": [
+            {
+              "generation": 16,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 16,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 17,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            }
+          ],
+          "flash_sha256": "2705b36493843477c1b482683d47810d721608491a237ee3b3b345632730008a",
+          "stack_bytes": [
+            1752,
+            1752
+          ],
+          "timing": [],
+          "audio": [],
+          "shots": {
+            "result-restored.png": "e18cd3980860a2a321a0c3b8905b02b27dc381520eeb9aec1dea22c750f45112",
+            "result-saved.png": "a410b03fe7c3613b831468438f64877a7b0cb0935f1e05f75b643b140e2b23cc",
+            "result.png": "e18cd3980860a2a321a0c3b8905b02b27dc381520eeb9aec1dea22c750f45112",
+            "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+          }
+        },
+        {
+          "name": "routine-save",
+          "states": [
+            {
+              "generation": 17,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 17,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 18,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            }
+          ],
+          "flash_sha256": "c7413c48cc34506c1be2e13f593486c0e079d25bf8e2618e5e7e0e911a456f21",
+          "stack_bytes": [
+            1752,
+            1752
+          ],
+          "timing": [],
+          "audio": [],
+          "shots": {
+            "result-restored.png": "c6342e9f82c261c78e51682e6160afff00ee78de3073e22d2dceb8966850dbdb",
+            "result-saved.png": "1f6ae8fa57d160f4d0e03f5a4aec40fd0081a76fa2be11d5efc4ef512ca03de9",
+            "result.png": "c6342e9f82c261c78e51682e6160afff00ee78de3073e22d2dceb8966850dbdb",
+            "selected-routine.png": "e56695bf301c4ceca8abfa1b28cce546c7446c4396d61b6fa236bcdafb66aef3",
+            "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+          }
+        },
+        {
+          "name": "readonly-restart",
+          "states": [
+            {
+              "generation": 18,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            },
+            {
+              "generation": 18,
+              "actor": 0,
+              "flags": 255,
+              "x": 220,
+              "y": 864,
+              "survey": 60,
+              "archive": 80,
+              "stock": 0,
+              "site": 3,
+              "collector": 0,
+              "custodian": 4294967295,
+              "analyst": 1
+            }
+          ],
+          "flash_sha256": "c7413c48cc34506c1be2e13f593486c0e079d25bf8e2618e5e7e0e911a456f21",
+          "stack_bytes": [
+            1752
+          ],
+          "timing": [],
+          "audio": [],
+          "shots": {
+            "restored-notebook.png": "e66b900184d893c86a097b333030b0dea4e89b98c9b068e3c6bad6b5713689d6",
+            "restored-plans.png": "7170134065379ed46a61ffa7cccc74830c6bc309c148400b66e12f6a4dc34086",
+            "title.png": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+          }
+        }
+      ],
+      "final_household": {
+        "generation": 18,
+        "serial": 30,
+        "day": 2,
+        "funds": 98,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 43,
+            "social": 92,
+            "health": 85,
+            "action": 6,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 43,
+            "social": 92,
+            "health": 85,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "scope": "Five real-controller GBA processes; save success, notice expiry, stale-notice clearing, no autosave, held START, supper/routine persistence and read-only restart. Storage failure/foreign media are covered by the native real-journal controller regression."
+    },
+    "hoof_budget": {
+      "rom_content_bytes": 5853252,
+      "iwram_used": 25084,
+      "main_stack_bytes": 6916,
+      "ewram_used": 150116,
+      "ewram_free": 112028,
+      "overlay_3d_bytes": 5052,
+      "observed_save_load_stack_bytes": 1752
+    },
+    "arm_oracles": {
+      "face_cases": 8192,
+      "flat_cases": 3520,
+      "failures": 0
+    },
+    "source_scope": "Final production code; subsequent local changes are CI configuration, documentation and evidence only."
+  }
+}

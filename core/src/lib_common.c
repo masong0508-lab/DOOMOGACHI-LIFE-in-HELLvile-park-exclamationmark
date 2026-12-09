@@ -1022,7 +1022,29 @@ static void lobby_draw(void)
                 doomo_snprintf(line, sizeof(line), "%d%%", lob.pct[w_sel]);
             ui_text(x + w - 8 - ui_text_width(line), y + 4, line, st->text_dim);
         }
+#if UI_PANELS && !defined(DOOMO_PLATFORM_DC) && !defined(DOOMO_PLATFORM_PS2)
+        {
+            const char *quip = lobby_quip(status);
+            int lines = ui_text_wrap(0, 0, w - 12, quip, ink, 0);
+            int text_h = 1 + lines * FONT_LINE;
+            /* Only the unchanged paragraph is retained. The window's glint,
+             * progress bar, books, Quillby and dust keep drawing every frame.
+             * Include the font shadow, and leave long translations on the
+             * original path when they reach the animated bar below. */
+            if (lines > 0 && text_h <= h - 26) {
+                uint32_t key = ui_key_str(ui_panel_key(), lang_tr(quip));
+                key = ui_key_int(key, ink);
+                if (lib_keep_begin(x + 5, y + 14, w - 10, text_h, key,
+                                   x, y, w, h, WIN_CREAM))
+                    ui_text_wrap(x + 6, y + 15, w - 12, quip, ink, 1);
+                lib_keep_end();
+            } else {
+                ui_text_wrap(x + 6, y + 15, w - 12, quip, ink, 1);
+            }
+        }
+#else
         ui_text_wrap(x + 6, y + 15, w - 12, lobby_quip(status), ink, 1);
+#endif
         if (w_sel < LIB_WING_COUNT)
             ui_bar(x + 6, y + h - 10, w - 12, 6, lob.pct[w_sel], 100,
                    lob.pct[w_sel] >= 100 ? PAL_UI_GOLD : PAL_PAINT(lib_wings[w_sel].paint, 1));
