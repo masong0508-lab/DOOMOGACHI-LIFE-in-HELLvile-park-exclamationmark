@@ -749,10 +749,10 @@ ba_solid:                              @ (named for the profiler)
     ldr     r3, [r11, #CS_YBOT]
     str     r3, [r11, #CS_YTOP]
     mov     r2, r3
-    ldmia   sp, {r0, r1}
-    cmp     r2, r0
-    cmpeq   r3, r1
-    beq     .Lba_done
+    @ Drawn boundaries enter with ytop < ybot: column() starts open,
+    @ and both boundary paths stop before another walk if it closes.
+    @ This terminal path sets ytop = ybot, so the saved open window
+    @ must have changed and its closing checkpoint is always required.
     CPSTORE
     b       .Lba_done
 
