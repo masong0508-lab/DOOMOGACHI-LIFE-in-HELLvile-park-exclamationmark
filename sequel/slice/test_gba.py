@@ -106,6 +106,11 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def home_preview_events(log):
+    return [tuple(map(int, values)) for values in re.findall(
+        r"Hoof: home preview result=(\d+) day=(\d+) funds=(\d+) food=(\d+)", log)]
+
+
 def snapshots(log):
     states, records = STATE.findall(log), RECORD.findall(log)
     require(len(states) == len(records), "state/record logs must be paired")
@@ -814,7 +819,11 @@ def home_work_journey(journey, source_image):
     require(home_snapshot(source)["day"] == 0, "work practice needs the earned day-zero checkpoint")
     body = ("press L\nexpect-log Hoof: switch ok\npress A\nhold LEFT RIGHT A 12\n"
             "shot work-chord\npress B\npress A\npress LEFT\npress UP\nshot work-cancel\n"
-            "hold A 12\npress START\nexpect-log Hoof: save ok\n")
+            "hold A 12\nwait 1\npress A\npress LEFT\nshot work-preview-plan\npress SELECT\n"
+            "expect-log Hoof: home preview result=8\nshot work-preview-readonly\n"
+            "press B\nshot work-preview-returned\npress SELECT\n"
+            "expect-log Hoof: home preview result=8\nshot work-preview-save\n"
+            "press START\nexpect-log Hoof: save ok\nshot work-preview-saved\n")
     journey.run("home-work-cancel", path, body)
     cancelled = record(path.read_bytes())
     check_home_cancel(source, cancelled)
@@ -822,6 +831,9 @@ def home_work_journey(journey, source_image):
             "work page/confirm chord, held buttons or cancellation spent a day")
     body = ("press A\nhold LEFT 12\nshot work-plan\n"
             "fps start\nwait 60\nexpect-fps 29 home-work-plan\nexpect-logic 29 home-work-plan\n"
+            "press SELECT\nexpect-log Hoof: home preview result=8\nshot work-preview\n"
+            "fps start\nwait 60\nexpect-fps 29 home-work-preview\nexpect-logic 29 home-work-preview\n"
+            "press A\nshot work-preview-returned\n"
             "press RIGHT\nshot work-home-plans\npress LEFT\n"
             "press START\nexpect-log Hoof: save ok\nshot work-plan-saved\n"
             "hold A 12\nexpect-log Hoof: home day plan=practice\nshot work-unsaved\n"
@@ -837,6 +849,18 @@ def home_work_journey(journey, source_image):
     state = check_home_work(cancelled, practiced, events[0][-1])
     require(events[0][1:4] == (state["day"], state["food"], state["serial"]),
             "practice log differs from the physical flash")
+    expected_preview = (8, state["day"], state["funds"], state["food"])
+    read_previews = home_preview_events((journey.out / "home-work-cancel/run.log").read_text())
+    practice_previews = home_preview_events((journey.out / "home-work-day/run.log").read_text())
+    require(read_previews == [expected_preview, expected_preview] and practice_previews == [expected_preview],
+            "read-only previews must match the later real day, funds and food without spending them")
+    for name, plan, preview in (("home-work-cancel", "work-preview-plan", "work-preview-readonly"),
+                                ("home-work-day", "work-plan", "work-preview")):
+        shots = journey.out / name
+        require((shots / f"{plan}.png").read_bytes() == (shots / "work-preview-returned.png").read_bytes(),
+                "leaving a preview must restore the same selected work plan")
+        require((shots / f"{plan}.png").read_bytes() != (shots / f"{preview}.png").read_bytes(),
+                "preview input did not display a separate plan preview")
     journey.run("home-work-restart", path,
                 "press A\npress LEFT\nshot work-restored-plan\npress B\n"
                 "press B\nshot work-restored-needs\npress B\n"
@@ -873,6 +897,7 @@ def home_work_journey(journey, source_image):
         "source_file": "home-day-zero.sav", "source_flash_sha256": sha(source_image),
         "source_payload_sha256": sha(source), "source": home_snapshot(source),
         "cancelled": home_snapshot(cancelled), "practiced": state, "restored": home_snapshot(restored),
+        "read_previews": read_previews, "practice_previews": practice_previews,
         "paid": paid_state, "paid_restored": home_snapshot(final),
         "negative_controls": negatives, "payload_bytes": len(final)}, indent=2) + "\n")
 

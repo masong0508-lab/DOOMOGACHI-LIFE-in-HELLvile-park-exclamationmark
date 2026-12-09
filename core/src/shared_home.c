@@ -124,9 +124,11 @@ int family_shared_encounter(int a, int b)
     if (family_freewill_level() == FAMILY_WILL_OFF || !e ||
         (e->kind & (REL_SHARED_HOME | REL_HOME_WAIT)) || pair_reason(a, b)) return 0;
     ra = town_res(a); rb = town_res(b);
-    /* This is called only after a real chat; refuse synthetic off-venue
-     * calls as well. The fixed daily roll precedes both graph scans. */
-    if (ra->activity != rb->activity || ra->activity < ACT_PARK || ra->activity > ACT_VAPE_SHOP ||
+    /* This is called only after a real chat; an away resident's saved
+     * activity does not put them there. The fixed daily roll precedes
+     * both graph scans. */
+    if (((ra->flags | rb->flags) & RF_TRAVELER) ||
+        ra->activity != rb->activity || ra->activity < ACT_PARK || ra->activity > ACT_VAPE_SHOP ||
         !daily_yes(a, b, 0)) return 0;
     return form(a, b);
 }

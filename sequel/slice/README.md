@@ -103,6 +103,21 @@ activities, so it pays no wages. The result shows each resident's actual
 Full, Health and Rest values. Two servings must already be in the cupboard;
 the plan refuses without changing the day when they are missing.
 
+### Preview before choosing a day
+
+On any Home Together, Pantry or Work choice, press **SELECT** (**Y** on
+Dreamcast) to see the plan before spending the day. The preview shows both
+residents' expected activities and needs, and the resulting food and funds.
+A hungry housemate may eat instead of earning wages; the preview includes
+that actual routine and any shelter-kitchen portions due that day.
+
+Press **A**, **B** or the preview button to return to the same choice.
+Confirming afterward requires another press. Reading the preview cannot
+spend food or funds, advance time, practice a skill or change the daily
+kitchen decision. **START saves the current day**, including while the
+preview is open. An unavailable plan explains the refusal, and **Maybe
+tomorrow** previews leaving everything as it is.
+
 ### Plan the next provisions trip
 
 From Home Together, press **Right** to open **Home Pantry**. Left and Right

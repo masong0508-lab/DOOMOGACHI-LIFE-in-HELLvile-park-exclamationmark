@@ -7,6 +7,11 @@ press A
 hold LEFT 12
 wait 1
 shot home-work-plan
+press Y
+expect-log Hoof: home preview result=8
+shot home-work-preview
+press A
+shot home-work-plan-returned
 press RIGHT
 shot home-work-home-plans
 press LEFT

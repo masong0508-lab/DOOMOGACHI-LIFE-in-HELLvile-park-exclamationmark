@@ -107,6 +107,41 @@ TEST(shared_home_requires_established_adults_in_a_real_venue)
     CHECK(!family_shared_eligible(10, 11));
 }
 
+TEST(shared_home_encounters_wait_for_travellers_to_return)
+{
+    int id, news;
+    pair();
+    CHECK(make_home() > 0);
+    rel_find(10, 11)->kind &= (uint8_t)~REL_SHARED_HOME;
+    news = sim_news_count();
+    /* Reuse a consenting day: a matching activity is not a real meeting
+     * while either resident is away. Their home plans can resume later. */
+    for (id = 10; id <= 11; id++) {
+        town_res(id)->flags |= RF_TRAVELER;
+        CHECK_EQ(family_shared_encounter(10, 11), 0);
+        CHECK_EQ(family_shared_encounter(11, 10), 0);
+        CHECK_EQ(family_shared_partner(10), -1);
+        CHECK_EQ(sim_news_count(), news);
+        town_res(id)->flags &= (uint8_t)~RF_TRAVELER;
+    }
+    CHECK_EQ(family_shared_encounter(10, 11), 1);
+    CHECK_EQ(family_shared_partner(10), 11);
+}
+
+TEST(shared_home_deliberate_advice_remains_available_while_away)
+{
+    pair();
+    CHECK(make_home() > 0);
+    rel_find(10, 11)->kind &= (uint8_t)~REL_SHARED_HOME;
+    town_res(10)->flags |= RF_TRAVELER;
+    town_res(11)->flags |= RF_TRAVELER;
+    CHECK_EQ(family_shared_advise(10, 11, 0), FAMHOME_WAIT);
+    CHECK(rel_find(10, 11)->kind & REL_HOME_WAIT);
+    CHECK_EQ(family_shared_advise(11, 10, 1), FAMHOME_FORMED);
+    CHECK_EQ(family_shared_partner(10), 11);
+    CHECK(!(rel_find(10, 11)->kind & REL_HOME_WAIT));
+}
+
 TEST(shared_home_wait_and_daily_decision_survive_reload)
 {
     int first, day, i;
@@ -400,6 +435,30 @@ TEST(shared_home_hourly_visit_builds_social_without_a_new_pass)
     CHECK(make_home() > 0);
     town_res(10)->activity = town_res(11)->activity = ACT_HOME;
     town_res(10)->stat[STAT_SOCIAL] = town_res(11)->stat[STAT_SOCIAL] = 20;
+    sim_s.edge_cursor = 0;
+    sim_s.edge_credit = 60;
+    sim_edges_step(1);
+    CHECK_EQ(town_res(10)->stat[STAT_SOCIAL], 23);
+    CHECK_EQ(town_res(11)->stat[STAT_SOCIAL], 23);
+}
+
+TEST(shared_home_hourly_care_waits_for_both_residents_to_return)
+{
+    int id;
+    pair();
+    CHECK(make_home() > 0);
+    town_res(10)->activity = town_res(11)->activity = ACT_HOME;
+    town_res(10)->stat[STAT_SOCIAL] = town_res(11)->stat[STAT_SOCIAL] = 20;
+    for (id = 10; id <= 11; id++) {
+        town_res(id)->flags |= RF_TRAVELER;
+        sim_s.edge_cursor = 0;
+        sim_s.edge_credit = 60;
+        sim_edges_step(1);
+        CHECK_EQ(town_res(10)->stat[STAT_SOCIAL], 20);
+        CHECK_EQ(town_res(11)->stat[STAT_SOCIAL], 20);
+        CHECK_EQ(family_shared_partner(10), 11);
+        town_res(id)->flags &= (uint8_t)~RF_TRAVELER;
+    }
     sim_s.edge_cursor = 0;
     sim_s.edge_credit = 60;
     sim_edges_step(1);

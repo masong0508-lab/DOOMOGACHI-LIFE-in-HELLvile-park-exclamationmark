@@ -31,6 +31,12 @@ decision for friends or 10% for a couple, tested only when they actually meet.
 Min halves that chance, rounded up, High/Subconscious add five percentage
 points, and Off prevents autonomous formation. Subconscious also suppresses its news line.
 
+A resident who is away travelling cannot take part in an automatic meeting,
+even if their saved activity still names the venue. An existing shared home
+stays theirs while away. Its together-at-home social benefit resumes only
+when both residents are home and neither is travelling. Deliberate home
+advice remains available during travel.
+
 To help a pair decide, open either resident, switch to **Friends**, select the
 other resident, and use **Home plans**. The prompt uses the button name for the
 current controller. On GBA and PlayStation it is SELECT; the Dreamcast prompt
@@ -112,6 +118,19 @@ servings must be available before the day starts: a later kitchen return
 cannot fund the request. A refusal changes neither resident, food nor time.
 Supper remains the default, routine remains the second choice, and Up from
 supper still selects **Maybe tomorrow**.
+
+### Check a plan before committing
+
+Press **SELECT** (**Y** on Dreamcast) on any home-plan choice to preview the
+next day's activities, needs, food and funds. The preview follows both
+residents' real current needs, so a housemate who needs to eat does not also
+promise a wage. Reading, cancelling or reopening the preview changes no
+live resources or daily decisions.
+
+**A**, **B** or the preview button returns to the same choice; a later
+confirmation spends the day. **START saves the live day**, never the
+predicted one. Refused choices explain why they cannot happen, and **Maybe
+tomorrow** shows that no day will pass.
 
 ### Home Pantry
 

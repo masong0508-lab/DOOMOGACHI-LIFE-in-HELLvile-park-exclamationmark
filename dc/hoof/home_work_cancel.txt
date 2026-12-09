@@ -17,5 +17,17 @@ press UP
 shot home-work-cancel
 hold A 12
 wait 1
+press A
+press LEFT
+shot home-work-preview-plan
+press Y
+expect-log Hoof: home preview result=8
+shot home-work-preview-readonly
+press B
+shot home-work-preview-returned
+press Y
+expect-log Hoof: home preview result=8
+shot home-work-preview-save
 press START
 expect-log Hoof: state gen=7 actor=1 flags=ff
+shot home-work-preview-saved

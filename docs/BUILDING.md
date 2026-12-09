@@ -422,6 +422,7 @@ Run workflow*):
 | job | steps | artifacts |
 |---|---|---|
 | core | `make -C core test`, the same with `SAN=1`, `xcheck.sh` (with the pinned PSn00bSDK headers and apt's `gcc-sh-elf`; any skipped leg fails the job), `make -C core check-gen` | `core-native-screenshots` |
+| dc_host | Independent `make dc-host-test`: complete Dreamcast graphics, VMU, audio and FMV host suites. Uses its own 30-minute limit and needs no console SDK or prior core build. | `dreamcast-host-screenshots` |
 | gba | `make -C gba`, `make -C gba engine-test`, `make -C gba test` (headless libmgba, no display needed) | `doomogachi-gba`, `gba-harness-screenshots` |
 | ps1 | PSn00bSDK (cached), `cmake --preset ps1` + build, `cmake --preset ps1-enginetest` + build | `doomogachi-ps1`, `doomogachi-ps1-enginetest` |
 | trailer | only when `trailer/`, the game palette (`palette.c` / `palette.h`) or `ci.yml` changed, or on a manual run: `make -C trailer build/trailer.mp4`. A manual run with *trailer_1080p* also builds the 1080p logo cut, which adds about 3-6 minutes. | `doomogachi-trailer` |

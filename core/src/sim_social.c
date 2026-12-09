@@ -698,6 +698,7 @@ static int visit_edge(int index)
     /* Housemates can enjoy a quiet evening together at home; this uses
      * the existing once-per-hour edge visit, never an extra sim pass. */
     if ((e->kind & REL_SHARED_HOME) && family_freewill_level() != FAMILY_WILL_OFF &&
+        !((ra->flags | rb->flags) & RF_TRAVELER) &&
         ra->activity == ACT_HOME && rb->activity == ACT_HOME) {
         sim_stat_add(ra, STAT_SOCIAL, 3);
         sim_stat_add(rb, STAT_SOCIAL, 3);
