@@ -77,6 +77,14 @@ def work_branch(build, relief):
     state = check_home_work(cancelled, practiced, events[0][-1])
     if events[0][1:4] != (state["day"], state["food"], state["serial"]):
         raise ValueError("work practice log differs from the physical VMU payload")
+    previews = {}
+    for name in ("cancel", "day"):
+        log = (build / f"home-day-work-{name}.log").read_text(errors="replace")
+        previews[name] = [tuple(map(int, values)) for values in re.findall(
+            r"Hoof: home preview result=(\d+) day=(\d+) funds=(\d+) food=(\d+)", log)]
+    expected_preview = (8, state["day"], state["funds"], state["food"])
+    if previews != {"cancel": [expected_preview, expected_preview], "day": [expected_preview]}:
+        raise ValueError("read-only previews did not match the real practice day, funds and food")
     if restored[12:432] != practiced[12:432] or restored[436:508] != practiced[436:508]:
         raise ValueError("cold-boot live save lost practiced skill, needs or credits, or charged again")
     paid_state = check_work_routine(restored, paid)
@@ -89,6 +97,7 @@ def work_branch(build, relief):
         "source_file": source.name, "source_vmu_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "source_payload_sha256": hashlib.sha256(relief[1][1]).hexdigest(), "source": home_snapshot(relief[1][1]),
         "cancelled": home_snapshot(cancelled), "practiced": state, "restored": home_snapshot(restored),
+        "previews": previews,
         "paid": paid_state, "paid_restored": home_snapshot(final), "negative_controls": negatives}, indent=2) + "\n")
 
 
@@ -183,6 +192,8 @@ def main(build):
               "home-pantry-chord", "home-pantry-cancel", "home-pantry-plan", "home-plans-from-pantry",
               "home-shop-result", "home-shop-needs", "home-pantry-restored", "home-shop-needs-restored"]
     names += ["home-work-chord", "home-work-cancel", "home-work-plan", "home-work-home-plans",
+              "home-work-preview-plan", "home-work-preview-readonly", "home-work-preview-returned",
+              "home-work-preview-save", "home-work-preview-saved", "home-work-preview", "home-work-plan-returned",
               "home-work-result", "home-work-needs", "home-work-restored-plan", "home-work-restored-needs",
               "home-work-routine-plan", "home-work-wages", "home-work-wage-needs", "home-work-wage-restored-needs"]
     for name in names:
@@ -218,6 +229,12 @@ def main(build):
     for plan, result in (("home-work-plan", "home-work-result"), ("home-work-routine-plan", "home-work-wages")):
         if not ImageChops.difference(captures[plan], captures[result]).getbbox():
             raise ValueError("work plan did not show its actual activity result")
+    for plan, preview, returned in (("home-work-preview-plan", "home-work-preview-readonly", "home-work-preview-returned"),
+                                    ("home-work-plan", "home-work-preview", "home-work-plan-returned")):
+        if not ImageChops.difference(captures[plan], captures[preview]).getbbox():
+            raise ValueError("Y did not display the plan preview")
+        if ImageChops.difference(captures[plan], captures[returned]).getbbox():
+            raise ValueError("returning from preview changed the selected work plan")
     for before, after in (("home-work-needs", "home-work-restored-needs"), ("home-work-wage-needs", "home-work-wage-restored-needs")):
         if ImageChops.difference(captures[before], captures[after]).getbbox():
             raise ValueError("displayed workday needs changed after cold boot")

@@ -24,7 +24,7 @@ def setup_pad(config):
     profile = config / "Play Data Files/inputprofiles/default.xml"
     profile.parent.mkdir(parents=True)
     root = ET.Element("Config")
-    for button, key in {"cross": 90, "circle": 88, "l1": 81, "r1": 69,
+    for button, key in {"cross": 90, "circle": 88, "l1": 81, "r1": 69, "select": 83,
                         "dpad_right": 0x01000014, "dpad_left": 0x01000012,
                         "dpad_up": 0x01000013, "dpad_down": 0x01000015, "start": 0x01000004}.items():
         for name, value in {"bindingtype": 1, "bindingtarget1.keyType": 0,
@@ -395,6 +395,18 @@ def home_work(emulator, iso, out, base_env):
         key("Up")
         shot("tomorrow")
         key("z", 1.2)
+        before_preview = card_images(card)
+        key("z")
+        key("Left")
+        shot("preview-plan")
+        key("s")                           # Mapped DualShock Select previews the real plan.
+        shot("preview-readonly")
+        key("x")
+        shot("preview-returned")
+        key("s")
+        shot("preview-save")
+        require(card_images(card) == before_preview, "reading work previews auto-wrote the card")
+        # run_disc's existing Start save now writes while preview remains open.
 
     cancelled = boot("cancel", cancel)
     check_home_cancel(fixture, cancelled)
@@ -403,6 +415,12 @@ def home_work(emulator, iso, out, base_env):
         key("z", 1.2)
         key("Left", 1.2)
         shot("plan")
+        before_preview = card_images(card)
+        key("s")
+        shot("preview")
+        key("z")
+        shot("preview-returned")
+        require(card_images(card) == before_preview, "leaving a work preview auto-wrote the card")
         key("Right")
         shot("home-plans")
         key("Left")
@@ -456,6 +474,12 @@ def home_work(emulator, iso, out, base_env):
     require(final[12:432] == paid[12:432] and final[436:508] == paid[436:508],
             "cold-boot live save changed the actual paid workday")
     negatives = check_work_negative_controls(cancelled, practiced, paid)
+    for phase, plan, preview in (("cancel", "preview-plan", "preview-readonly"), ("practice", "plan", "preview")):
+        before = field_sample(folder / f"{phase}-{plan}.png")
+        require(before == field_sample(folder / f"{phase}-preview-returned.png"),
+                "returning from preview changed the selected work plan")
+        require(before != field_sample(folder / f"{phase}-{preview}.png"),
+                "Select did not display a separate plan preview")
     for phase in ("practice", "wages"):
         require(field_sample(folder / f"{phase}-needs.png") == field_sample(folder / f"{phase}-restart-needs.png"),
                 "displayed workday needs changed after cold boot")
@@ -463,6 +487,7 @@ def home_work(emulator, iso, out, base_env):
         "source_file": "ps2/tests/fixtures/hoof_home_plans.hfs", "source_payload_sha256": HOME_FIXTURE_SHA256,
         "cancelled": home_snapshot(cancelled), "practiced": practice_state, "restored": home_snapshot(restored),
         "paid": paid_state, "paid_restored": home_snapshot(final), "negative_controls": negatives,
+        "preview_returns_match": True, "preview_reading_left_card_unchanged": True,
         "processes": 5}, indent=2) + "\n")
     print("PS2 Home Work: cancellation, practice, trained wages and cold live saves passed")
 

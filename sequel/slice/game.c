@@ -22,12 +22,16 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW };
 static enum Page page;
 static enum Page studio_return;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
 static HoofHomeScene home_scene;     /* 8 bytes of transient menu state, no save fields */
+/* Computed only when requested, using a private copy of the real day action.
+ * Drawing or saving this page never advances the live household. */
+static HoofHome home_preview;
+static int home_preview_result;
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
 static int step_x, step_y;
@@ -621,6 +625,77 @@ static void open_home_day(void)
         game.world.home.day,actor(),game.world.campaign.serial);
 }
 
+static const char *home_plan_refusal(void)
+{
+    return home_scene.section==HOOF_HOME_WORK_PAGE?
+        (game.world.home.funds<6?"Need 6 funds before practice.":
+         game.world.home.members[actor()].wage_skill==100?"Work skill is already at its limit.":
+         "Practice needs food, rest and care."):
+        home_scene.section==HOOF_HOME_PANTRY?
+        (game.world.home.funds<12?"Need 12 funds before the workday.":
+         game.world.home.food>97?"Pantry needs room for two portions.":
+         "Shopper needs more rest or care."):
+        home_scene.choice==HOOF_HOME_CHOICE_CARE?"Need 2 food and two adults at home.":
+        "Need 2 food and two rested adults.";
+}
+
+static void open_home_preview(void)
+{
+    HoofSlice proposed=game;
+    HoofHomeScene selection=home_scene;
+    home_preview_result=hoof_home_scene_commit(&selection,&proposed);
+    home_preview=proposed.world.home;
+    page=HOME_PREVIEW;
+    notice_ticks=0;
+    hoof_platform_logf("Hoof: home preview result=%u day=%u funds=%u food=%u",
+        (unsigned)home_preview_result,home_preview.day,home_preview.funds,(unsigned)home_preview.food);
+}
+
+static void home_day_counter(unsigned day)
+{
+    plat_text(166,8,"Day",MINT);
+    if(day>99999u) plat_text(192,8,"99999+",PAPER);
+    else number(192,8,day,PAPER);
+}
+
+static void draw_home_preview(void)
+{
+    static const char *const planned_actions[]={"Waiting","Away","Ate a meal","Bought food","Rested",
+        "Spent time together","Went to work","Did research","Needs food","A quiet day"};
+    int care=home_preview_result==HOOF_HOME_SCENE_CARE;
+    int work=home_preview_result==HOOF_HOME_SCENE_WORK_PRACTICE;
+    plat_clear(PAPER);
+    plat_rect(0,0,240,24,INK);
+    plat_text(8,8,"PLAN PREVIEW",PAPER);
+    home_day_counter(home_preview.day);
+    if(home_preview_result==HOOF_HOME_SCENE_NEEDS || home_preview_result==HOOF_HOME_SCENE_STALE) {
+        plat_text(8,41,"This plan is not ready.",TEAL);
+        plat_text(8,60,home_preview_result==HOOF_HOME_SCENE_NEEDS?
+            home_plan_refusal():"Plans changed. Let's ask again.",INK);
+        plat_text(8,84,"Go back to choose another plan.",INK);
+    } else if(home_preview_result==HOOF_HOME_SCENE_CANCEL) {
+        plat_text(8,41,"Maybe tomorrow.",TEAL);
+        plat_text(8,60,"No day will pass.",INK);
+        plat_text(8,84,"Food, funds and needs stay the same.",INK);
+    } else {
+        for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
+            const HoofHomeMember *m=&home_preview.members[i];
+            int y=31+(int)i*39;
+            plat_image(9,y,&bodies[i*16u],1,0,0);
+            plat_text(45,y,residents[i],TEAL);
+            plat_text(45,y+11,care?"Rested and ate":work&&i==actor()?"Practiced work":planned_actions[m->action],INK);
+            plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
+            plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
+            plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
+        }
+    }
+    plat_text(8,119,"Funds",TEAL); number(44,119,home_preview.funds,INK);
+    plat_text(124,119,"Food",TEAL); number(160,119,home_preview.food,INK);
+    plat_text(8,134,"Preview only. Nothing spent.",TEAL);
+    plat_rect(0,146,240,14,INK);
+    plat_text(8,150,notice_ticks?notice:HOOF_A_KEY " Back  " HOOF_B_KEY " Back  START Save",PAPER);
+}
+
 static void draw_home_day(void)
 {
     static const char *const choices[]={"Share supper (2 food)","Follow our usual routine",
@@ -635,8 +710,11 @@ static void draw_home_day(void)
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
     plat_text(8,8,titles[home_scene.section],PAPER);
-    if(home_scene.open) plat_text(100,8,"<> Plans",MINT);
-    plat_text(166,8,"Day",MINT); number(192,8,game.world.home.day,PAPER);
+    if(home_scene.open) {
+        plat_text(1,8,"<",MINT); plat_text(232,8,">",MINT);
+        plat_text(8,17,HOOF_VIEW_KEY " Preview",MINT);
+    }
+    home_day_counter(game.world.home.day);
     if(home_scene.open) {
         int pantry=home_scene.section==HOOF_HOME_PANTRY;
         int work=home_scene.section==HOOF_HOME_WORK_PAGE;
@@ -870,12 +948,19 @@ void hoof_game_tick(uint32_t buttons)
                 if (result == HOOF_SCENE_COMMIT) perform_relief();
             }
         }
+    } else if(page==HOME_PREVIEW) {
+        if(pressed&(BTN_A|BTN_B|HOOF_VIEW_BUTTON)) {
+            page=HOME_DAY;
+            notice_ticks=0;
+        }
     } else if(page==HOME_DAY) {
         if(pressed&BTN_B) {
             hoof_home_scene_leave(&home_scene);
             page=FIELD;
         } else if(!home_scene.open) {
             if(pressed&BTN_A) page=FIELD;
+        } else if(pressed&HOOF_VIEW_BUTTON) {
+            open_home_preview();
         } else if(pressed&(BTN_LEFT|BTN_RIGHT)) {
             hoof_home_scene_page(&home_scene,(pressed&BTN_LEFT)?-1:1);
         } else if(pressed&(BTN_UP|BTN_DOWN)) {
@@ -894,16 +979,7 @@ void hoof_game_tick(uint32_t buttons)
                 log_state();
             } else {
                 page=FIELD;
-                if(result==HOOF_HOME_SCENE_NEEDS) tell(home_scene.section==HOOF_HOME_WORK_PAGE?
-                    (game.world.home.funds<6?"Need 6 funds before practice.":
-                     game.world.home.members[actor()].wage_skill==100?"Work skill is already at its limit.":
-                     "Practice needs food, rest and care."):
-                    home_scene.section==HOOF_HOME_PANTRY?
-                    (game.world.home.funds<12?"Need 12 funds before the workday.":
-                     game.world.home.food>97?"Pantry needs room for two portions.":
-                     "Shopper needs more rest or care."):
-                    home_scene.choice==HOOF_HOME_CHOICE_CARE?"Need 2 food and two adults at home.":
-                    "Need 2 food and two rested adults.");
+                if(result==HOOF_HOME_SCENE_NEEDS) tell(home_plan_refusal());
                 else if(result==HOOF_HOME_SCENE_STALE) tell("Plans changed. Let's ask again.");
             }
         }
@@ -976,6 +1052,7 @@ void hoof_game_draw(int halfway)
     else if (page == NOTEBOOK) notebook();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == HOME_DAY) draw_home_day();
+    else if (page == HOME_PREVIEW) draw_home_preview();
     else if (page == PEG_WATCH) {
         const char *witness = !hoof_slice_watch_signed_by(&game,actor()) ? NULL :
             game.watch_confirmed ? "Riley + Jules" : resident(game.watch_signature - 1u);

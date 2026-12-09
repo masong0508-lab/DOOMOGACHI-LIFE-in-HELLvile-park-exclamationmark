@@ -1,5 +1,26 @@
 # Status: playable builds and remaining work
 
+## December 9, 2026: household presence and home-plan previews
+
+Travelling residents no longer count as present for an automatic shared-home
+encounter or the hourly together-at-home social benefit. Existing household
+membership and deliberate advice remain available, and ordinary behavior
+resumes after the travellers return.
+
+Hoof's Home Together, Pantry and Work menus now offer **SELECT: Preview**
+(**Y** on Dreamcast). The preview uses the actual selected day plan and each
+resident's current needs. It shows their expected activities and needs,
+plus the resulting food and funds. A, B or the preview button returns to
+the same choice; confirming afterward is a separate press. START saves the
+current live day. Refused plans and cancellation have their own preview.
+No new checkpoint fields or random rerolls are introduced.
+
+The complete Dreamcast host target now runs in an independent CI job. This
+addresses the previous main Core job's timeout without dropping checks or
+raising either job's 30-minute limit. Native verification and the exact-source
+console gates are recorded separately in the
+[continuation validation](benchmarks/boregotchi-hoof-preview-2026-12-09.md).
+
 ## December 9, 2026: work practice and first-save overhead
 
 Hoof's new Home Work page lets the employed active adult study the shelter

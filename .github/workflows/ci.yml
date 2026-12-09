@@ -4,6 +4,7 @@
 #            -Werror cross-compile of every core source for gcc / arm / mipsel /
 #            sh4 (Dreamcast, compile only),
 #            generated-file freshness check
+#   dc_host  Dreamcast graphics, VMU, audio and FMV tests on the host
 #   gba      the GBA ROM + engine-test ROM, headless mGBA harness (libmgba)
 #   ps1      PSn00bSDK built from source (cached), the PS1 disc + engine-test disc
 #   trailer  the teaser trailer mp4 (manual runs, or when trailer/ changes)
@@ -137,17 +138,47 @@ jobs:
       - name: Generated files are up to date (check-gen)
         run: make -C core check-gen
 
-      - name: Dreamcast 2D layer, house, VMU saves and sound mixer on the host (DC3-DC5, DC8, dc/tests)
-        run: make dc-host-test JOBS="$(nproc)"
-
       - name: Upload native runner screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: core-native-screenshots
-          path: |
-            core/build/shots/
-            dc/build/host/shots/
+          path: core/build/shots/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The complete host suite builds its own core objects. Run it concurrently
+  # so the native/sanitizer/cross-compiler job keeps its 30-minute budget.
+  dc_host:
+    name: Dreamcast host tests (graphics, VMU, audio, FMV)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Dreamcast host packages
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-dc-host-${{ runner.os }}-noble-v1
+
+      - name: Install host compiler and Python image/audio dependencies
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: |
+          sudo sed -i '/security\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt || true
+          sh tools/ci_apt.sh gcc make python3 python3-numpy python3-pil
+          python3 -I -c 'import numpy; import PIL'
+
+      - name: Dreamcast 2D layer, house, VMU saves and sound mixer on the host (DC3-DC5, DC8, dc/tests)
+        run: make dc-host-test JOBS="$(nproc)"
+
+      - name: Upload Dreamcast host screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamcast-host-screenshots
+          path: dc/build/host/shots/
           retention-days: 14
           if-no-files-found: ignore
 

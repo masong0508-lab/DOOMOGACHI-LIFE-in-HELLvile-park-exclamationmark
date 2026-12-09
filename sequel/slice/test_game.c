@@ -22,6 +22,10 @@ static int occupied[2], read_error;
 static char footer[80],field_message[80];
 static int saw_home,rested_meals,health_labels,shop_receipts,work_pages,work_receipts;
 static unsigned wage_before,wage_after;
+static unsigned preview_day,preview_funds,preview_food;
+static int saw_preview;
+static char preview_actions[2][32],preview_reason[80];
+static unsigned preview_needs[2][3];
 static const char choose[] = HOOF_A_KEY " Choose  " HOOF_B_KEY " Back  START Save";
 static const char next[] = HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save";
 
@@ -82,10 +86,21 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     /* Hoof uses a 240x160 logical surface; PS1 centers it at (40,40)
      * inside 320x240. Check the entire glyph bounds in both layouts. */
     int right=x+(int)strlen(text)*FONT_ADVANCE-1;
+    if(x<0 || right>=240 || y<0 || y+8>160)
+        fprintf(stderr,"Text bounds: (%d,%d)..%d: %s\n",x,y,right,text);
     CHECK(x >= 0 && right < 240 && y >= 0 && y+8 <= 160);
     CHECK(x+40 >= 0 && right+40 < 320 && y+40 >= 0 && y+48 <= 240);
     if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK")) saw_home=1;
     if (!strcmp(text,"HOME WORK")) ++work_pages;
+    if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
+    if (saw_preview && x==192 && y==8) preview_day=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==44 && y==119) preview_funds=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==160 && y==119) preview_food=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==45 && (y==42 || y==81))
+        snprintf(preview_actions[y==81],sizeof preview_actions[0],"%s",text);
+    if (saw_preview && x==8 && y==60) snprintf(preview_reason,sizeof preview_reason,"%s",text);
+    if (saw_preview && (y==53 || y==92) && (x==74 || x==147 || x==211))
+        preview_needs[y==92][x==74?0:x==147?1:2]=(unsigned)strtoul(text,NULL,10);
     if (!strcmp(text,"Practiced work")) ++work_receipts;
     if (x==80 && y==70) wage_before=(unsigned)strtoul(text,NULL,10);
     if (x==115 && y==70) wage_after=(unsigned)strtoul(text,NULL,10);
@@ -109,6 +124,7 @@ static void press(uint32_t button)
 static void expect_footer(const char *wanted)
 {
     footer[0]=0; saw_home=rested_meals=health_labels=shop_receipts=work_pages=work_receipts=0;
+    saw_preview=0;
     wage_before=wage_after=UINT32_MAX;
     hoof_game_draw(0);
     CHECK(saw_home);
@@ -151,6 +167,7 @@ int main(int argc,char **argv)
     hoof_game_init();
     CHECK(live && live->relief.stage == HOOF_RELIEF_FILED);
     CHECK(live->world.home.day == 0 && hoof_slice_near(live) == HOOF_PLACE_HOME);
+    HoofSlice initial=*live;
     press(BTN_A); /* Title to field. */
 
     /* All selected plans and actual results share the same feedback
@@ -319,6 +336,157 @@ int main(int argc,char **argv)
     CHECK(!strcmp(field_message,"Plans changed. Let's ask again."));
     CHECK(!memcmp(live,&stale,sizeof stale) && save_calls==stale_calls);
     hoof_game_draw(0); /* The home field footer also fits the port labels. */
+    /* Looking ahead must run the real selected plan on a private snapshot.
+     * SELECT/Y plus A cannot confirm, and returning with A cannot spend a day. */
+    *live=initial;
+    live->world.home.funds=60; live->world.home.food=5;
+    for(unsigned i=0;i<2;i++) {
+        HoofHomeMember *m=&live->world.home.members[i];
+        m->hunger=m->energy=m->social=m->health=80;
+        m->wage_skill=(uint8_t)(20+10*i);
+    }
+    press(BTN_A); press(BTN_LEFT);
+    HoofSlice before_preview=*live;
+    unsigned preview_calls=save_calls;
+    uint8_t preview_banks[sizeof banks]; memcpy(preview_banks,banks,sizeof banks);
+    press(HOOF_VIEW_BUTTON|BTN_A);
+    for(unsigned i=0;i<8;i++) hoof_game_tick(HOOF_VIEW_BUTTON|BTN_A);
+    saw_preview=0; preview_day=preview_funds=preview_food=UINT32_MAX;
+    work_receipts=0; hoof_game_draw(0);
+    CHECK(saw_preview && preview_day==1 && preview_funds==63 && preview_food==7);
+    CHECK(work_receipts==1);
+    CHECK(!memcmp(live,&before_preview,sizeof before_preview) && save_calls==preview_calls);
+    CHECK(!memcmp(banks,preview_banks,sizeof banks));
+    press(BTN_A); expect_footer(choose);
+    for(unsigned i=0;i<8;i++) hoof_game_tick(BTN_A);
+    CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+    press(BTN_A); expect_footer(next);
+    CHECK(live->world.home.day==1 && live->world.home.funds==63 && live->world.home.food==7);
+    CHECK(live->world.home.members[0].wage_skill==30);
+    press(BTN_B);
+    /* Each plan quotes hand-derived day-one outcomes for either resident,
+     * including the existing two-portion kitchen return. Back and held
+     * controls leave both the live household and physical journal unchanged. */
+    static const unsigned plan_funds[]={60,78,60,57,63};
+    static const unsigned plan_food[]={5,7,5,9,7};
+    static const unsigned plan_full[]={100,68,100,68,68};
+    static const unsigned plan_social_health[]={97,72,84,72,72};
+    static const unsigned plan_rest[]={66,52,100,65,58};
+    static const char *const plan_activities[]={"Spent time together","Went to work",
+        "Rested and ate","Bought food","Practiced work"};
+    for(unsigned who=0;who<2;who++) for(unsigned plan=0;plan<5;plan++) {
+        *live=initial;
+        if(who) CHECK(hoof_slice_act(live,HOOF_ACT_SWITCH,live->world.campaign.serial+1u));
+        live->world.home.funds=60; live->world.home.food=5;
+        for(unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=m->energy=m->social=m->health=80;
+            m->wage_skill=(uint8_t)(20+10*i);
+        }
+        press(BTN_A);
+        if(plan>=3) press(plan==3?BTN_RIGHT:BTN_LEFT);
+        else for(unsigned i=0;i<plan;i++) press(BTN_DOWN);
+        before_preview=*live; preview_calls=save_calls;
+        memcpy(preview_banks,banks,sizeof banks);
+        press(HOOF_VIEW_BUTTON|BTN_A);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(HOOF_VIEW_BUTTON|BTN_A);
+        saw_preview=0; memset(preview_actions,0,sizeof preview_actions);
+        hoof_game_draw(0);
+        CHECK(saw_preview && preview_day==1 && preview_funds==plan_funds[plan] && preview_food==plan_food[plan]);
+        CHECK(!strcmp(preview_actions[who],plan_activities[plan]));
+        CHECK(!strcmp(preview_actions[1u-who],plan>=3?"Went to work":plan_activities[plan]));
+        for(unsigned i=0;i<2;i++) {
+            CHECK(preview_needs[i][0]==plan_full[plan]);
+            CHECK(preview_needs[i][1]==plan_social_health[plan]);
+            CHECK(preview_needs[i][2]==(plan>=3 && i!=who?52u:plan_rest[plan]));
+        }
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview) && save_calls==preview_calls);
+        CHECK(!memcmp(banks,preview_banks,sizeof banks));
+        uint32_t back=plan%3==0?BTN_A:plan%3==1?BTN_B:HOOF_VIEW_BUTTON;
+        press(back);
+        for(unsigned i=0;i<8;i++) hoof_game_tick(back);
+        expect_footer(choose);
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+        press(BTN_A); expect_footer(next);
+        CHECK(live->world.home.day==1 && live->world.home.funds==plan_funds[plan] && live->world.home.food==plan_food[plan]);
+        press(BTN_B);
+    }
+    /* The preview of cancellation never quotes or commits a new day. */
+    for(unsigned section=0;section<3;section++) {
+        *live=initial; before_preview=*live;
+        press(BTN_A);
+        for(unsigned i=0;i<section;i++) press(BTN_RIGHT);
+        press(BTN_UP); press(HOOF_VIEW_BUTTON);
+        saw_preview=0; hoof_game_draw(0);
+        CHECK(saw_preview && preview_day==before_preview.world.home.day);
+        CHECK(preview_funds==before_preview.world.home.funds && preview_food==before_preview.world.home.food);
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+        press(BTN_A); press(BTN_A);
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+    }
+    /* A refusal stays a refusal, without showing a successful future day. */
+    *live=initial; live->world.home.funds=5;
+    before_preview=*live;
+    press(BTN_A); press(BTN_LEFT); press(HOOF_VIEW_BUTTON);
+    saw_preview=0; preview_reason[0]=0; hoof_game_draw(0);
+    CHECK(saw_preview && preview_day==0 && preview_funds==5);
+    CHECK(!strcmp(preview_reason,"Need 6 funds before practice."));
+    CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+    press(BTN_B); press(BTN_B);
+    /* A hungry housemate eats instead of earning the wage shown in the
+     * healthy fixture. The preview must use their actual needs. */
+    *live=initial;
+    live->world.home.funds=60; live->world.home.food=5;
+    for(unsigned i=0;i<2;i++) {
+        HoofHomeMember *m=&live->world.home.members[i];
+        m->hunger=m->energy=m->social=m->health=80;
+    }
+    live->world.home.members[1].hunger=40;
+    before_preview=*live;
+    press(BTN_A); press(BTN_LEFT); press(HOOF_VIEW_BUTTON);
+    saw_preview=0; hoof_game_draw(0);
+    CHECK(preview_funds==54 && preview_food==6);
+    CHECK(!strcmp(preview_actions[1],"Ate a meal") && preview_needs[1][0]==68 && preview_needs[1][2]==70);
+    CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+    press(BTN_A); press(BTN_A); press(BTN_B);
+    CHECK(live->world.home.funds==54 && live->world.home.food==6 && live->world.home.members[1].action==HOOF_HOME_EAT);
+    /* An intervening event invalidates the selected plan before preview
+     * and again after returning from a successful preview. */
+    for(unsigned after=0;after<2;after++) {
+        *live=initial; press(BTN_A);
+        if(after) press(HOOF_VIEW_BUTTON);
+        ++live->world.campaign.serial;
+        before_preview=*live;
+        if(!after) {
+            press(HOOF_VIEW_BUTTON); saw_preview=0; hoof_game_draw(0);
+            CHECK(!strcmp(preview_reason,"Plans changed. Let's ask again."));
+        }
+        press(BTN_A); press(BTN_A);
+        CHECK(!memcmp(live,&before_preview,sizeof before_preview));
+        field_message[0]=0; hoof_game_draw(0);
+        CHECK(!strcmp(field_message,"Plans changed. Let's ask again."));
+    }
+    *live=initial;
+    live->world.home.day=live->world.campaign.serial=UINT32_MAX;
+    press(BTN_A); hoof_game_draw(0);
+    press(HOOF_VIEW_BUTTON); saw_preview=0; hoof_game_draw(0);
+    CHECK(saw_preview && preview_day==99999u); /* Bounded 99999+ label fits beside paging. */
+    press(BTN_B); press(BTN_B);
+    /* START in the preview commits only the current day, including failures
+     * on absent/foreign media; a cold load cannot contain the projection. */
+    *live=initial;
+    occupied[0]=1; occupied[1]=0;
+    CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
+    press(BTN_A); press(HOOF_VIEW_BUTTON);
+    const char *preview_controls=HOOF_A_KEY " Back  " HOOF_B_KEY " Back  START Save";
+    save_feedback(0,preview_controls);
+    save_feedback(HOOF_SAVE_IO,preview_controls);
+    save_feedback(HOOF_SAVE_FOREIGN,preview_controls);
+    HoofSlice cold;
+    CHECK(hoof_slice_load(&io,&cold)==HOOF_SAVE_LOADED);
+    CHECK(cold.world.home.day==initial.world.home.day);
+    CHECK(!memcmp(&cold.world.home,&initial.world.home,sizeof cold.world.home));
+    press(BTN_B); press(BTN_B);
     printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
     return failures != 0;
 }

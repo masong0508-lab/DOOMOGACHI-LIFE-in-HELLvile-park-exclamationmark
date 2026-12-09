@@ -5,6 +5,26 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 9 continuation: presence and previews
+
+Original-game household simulation now respects the same traveller flag as
+the room renderer: absence blocks automatic household formation and shared
+at-home social care, while membership and deliberate advice are preserved.
+
+Hoof previews the selected home plan with the actual household model on a
+private snapshot. Both residents' expected activities and needs, the next
+day, food and funds are visible before commitment. Reading or saving a
+preview cannot spend a day, award resources or change the save format.
+The controller journeys exercise returning to the same choice and the
+separate real confirmation across the four console ports.
+
+The independent Dreamcast host suite is now its own CI gate, with the same
+complete target, timeout and screenshot retention. The split addresses
+the timed-out Core run on the previous main; it is not a gameplay FPS claim.
+The 30 drawn FPS target, complete scenes, 120x80 GBA minimum and all existing
+port/memory/save gates remain active. See
+[validation and limits](benchmarks/boregotchi-hoof-preview-2026-12-09.md).
+
 ## December 9 continuation: work practice and first saves
 
 Hoof adds a separate **Home Work** page after the filed relief receipt.

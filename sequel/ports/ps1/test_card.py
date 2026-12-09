@@ -14,7 +14,8 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
-from test_gba import PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG, WATCH_WEST, expect, snapshots
+from test_gba import (PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG,
+                      WATCH_WEST, expect, snapshots, home_preview_events)
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
                              check_home_routine, check_home_care, check_home_shop,
                              check_home_work, check_work_routine, check_work_negative_controls)
@@ -235,10 +236,16 @@ def relief_and_home_days(boot, card, out, previous_state):
     previous_state = snapshots((out / "home-day-cancel/tty.log").read_text(errors="replace"))[-1]
     work_cancelled = checkpoint("home-work-cancel", "press L\nexpect-log Hoof: switch ok\n"
                       "press A\ndown LEFT\ndown RIGHT\ndown A\nwait 12\nrelease\nwait 1\nshot work-chord\npress B\n"
-                      "press A\npress LEFT\npress UP\nshot work-cancel\nhold A 12\nwait 1\n", actor=1)
+                      "press A\npress LEFT\npress UP\nshot work-cancel\nhold A 12\nwait 1\n"
+                      "press A\npress LEFT\nshot work-preview-plan\npress SELECT\n"
+                      "expect-log Hoof: home preview result=8\nshot work-preview-readonly\n"
+                      "press B\nshot work-preview-returned\npress SELECT\n"
+                      "expect-log Hoof: home preview result=8\nshot work-preview-save\n", actor=1)
     check_home_cancel(source_wire, work_cancelled)
     assert not home_events((out / "home-work-cancel/tty.log").read_text(errors="replace"))
     practiced = checkpoint("home-work-day", "press A\nhold LEFT 12\nwait 1\nshot work-plan\n"
+                      "press SELECT\nexpect-log Hoof: home preview result=8\nshot work-preview\n"
+                      "press A\nshot work-preview-returned\n"
                       "press RIGHT\nshot work-home-plans\npress LEFT\nhold A 12\nwait 1\n"
                       "expect-log Hoof: home day plan=practice\nshot work-result\n"
                       "hold A 12\nwait 1\nwait 80\npress B\nshot work-needs\npress B\n", actor=1)
@@ -246,6 +253,17 @@ def relief_and_home_days(boot, card, out, previous_state):
     assert len(practice_events) == 1 and practice_events[0][0] == "practice"
     practice_state = check_home_work(work_cancelled, practiced, practice_events[0][-1])
     assert practice_events[0][1:4] == (practice_state["day"], practice_state["food"], practice_state["serial"])
+    expected_preview = (8, practice_state["day"], practice_state["funds"], practice_state["food"])
+    read_previews = home_preview_events((out / "home-work-cancel/tty.log").read_text(errors="replace"))
+    practice_previews = home_preview_events((out / "home-work-day/tty.log").read_text(errors="replace"))
+    assert read_previews == [expected_preview, expected_preview] and practice_previews == [expected_preview], \
+        "read-only previews must match the real committed practice without spending a day"
+    for name, plan, preview in (("home-work-cancel", "work-preview-plan", "work-preview-readonly"),
+                                ("home-work-day", "work-plan", "work-preview")):
+        assert (out / name / f"{plan}.png").read_bytes() == (out / name / "work-preview-returned.png").read_bytes(), \
+            "returning from preview changed the selected work plan"
+        assert (out / name / f"{plan}.png").read_bytes() != (out / name / f"{preview}.png").read_bytes(), \
+            "preview input did not display the plan preview"
     practice_restored = checkpoint("home-work-restart", "press A\npress LEFT\nshot work-restored-plan\n"
                       "press B\nwait 80\npress B\nshot work-restored-needs\npress B\n", actor=1)
     assert practice_restored[12:432] == practiced[12:432] and practice_restored[436:508] == practiced[436:508]
@@ -268,6 +286,7 @@ def relief_and_home_days(boot, card, out, previous_state):
         "source_file": str(source_path.relative_to(out)), "source_card_sha256": hashlib.sha256(source_card).hexdigest(),
         "source_payload_sha256": hashlib.sha256(source_wire).hexdigest(), "source": home_snapshot(source_wire),
         "cancelled": home_snapshot(work_cancelled), "practiced": practice_state,
+        "read_previews": read_previews, "practice_previews": practice_previews,
         "restored": home_snapshot(practice_restored), "paid": paid_state,
         "paid_restored": home_snapshot(paid_restored), "negative_controls": negatives}, indent=2) + "\n")
 
