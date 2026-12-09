@@ -605,10 +605,11 @@ r3d_column_asm:
     bl      .Lba_flat
     b       .Lba_sky_changed
 .Lba_sky_step:
-    @ The projected upper edge bounds both the floor and riser.
+    @ Keep the incoming projected edge across the flat call. Its
+    @ callee-saved r6 survives; the raw cell still owns the floor height.
     sub     r3, r8, r6
-    mla     r3, r10, r3, lr
-    cmp     r7, r3, asr #12
+    mla     r6, r10, r3, lr
+    cmp     r7, r6, asr #12
     ble     .Lba_sky_sector
     cmp     r2, #0
     ble     .Lba_sky_side
@@ -624,11 +625,8 @@ r3d_column_asm:
     bl      .Lba_flat
 .Lba_sky_side:
     ldr     r2, [r11, #CS_YTOP]
-    sub     r0, r8, r6
-    ldr     lr, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, lr
-    cmp     r2, r0, asr #12
-    movlt   r2, r0, asr #12
+    cmp     r2, r6, asr #12
+    movlt   r2, r6, asr #12
     cmp     r7, r2
     ble     .Lba_sky_changed
     cmp     r7, r9
@@ -654,7 +652,8 @@ r3d_column_asm:
 .Lba_sky_sector:
     add     r12, r11, #CS_C0
     stmia   r12, {r4, r5}
-    mov     r0, r6
+    mov     r0, r4, asr #24             @ incoming floor (r6 may hold its row edge)
+    mov     r0, r0, lsl #7
     mov     r1, r5, lsl #24
     mov     r1, r1, asr #17
     mov     r2, r4, lsr #8
@@ -733,7 +732,6 @@ ba_solid:                              @ (named for the profiler)
     b       .Lba_checkpoint
 
 .Lba_edge_sky:
-    str     r1, [r11, #CS_YTOP]
     bl      .Lba_sky
     b       .Lba_mark_done
 
@@ -744,7 +742,6 @@ ba_solid:                              @ (named for the profiler)
     ldr     r1, [r11, #CS_YBOT]
     cmp     r0, r1
     bge     .Lba_mark_done
-    str     r1, [r11, #CS_YTOP]
     and     r2, r4, #0xFF
     ldr     r3, [r11, #CS_LIGHT]
     bl      .Lba_face
@@ -959,7 +956,12 @@ ba_face:                              @ (named for the profiler)
     ldr     r6, [r6, r0, lsl #2]
     cmp     r6, #0
     bne     1f
-    bl      .Lba_texof
+    @ The id is already masked and the cache miss is known. The
+    @ remaining setup reloads r0-r3; only the callee-saved face state
+    @ must survive this ARM-to-THUMB call.
+    ldr     r12, =r3d_texture
+    mov     lr, pc
+    bx      r12
     mov     r6, r0                      @ texture
 1:
     @ u = hit coordinate along the boundary
@@ -1146,22 +1148,6 @@ ba_sky:                              @ (named for the profiler)
     ldr     r0, [r11, #CS_COL]
     ldr     r1, [r11, #CS_C]
     b       r3d_draw_sky
-
-@ r0 = texture id -> r0 = pixels (r3d_texc cache, else r3d_texture()).
-.Lba_texof:
-ba_texof:                              @ (named for the profiler)
-    and     r0, r0, #63
-    ldr     r12, =r3d_texc
-    ldr     r12, [r12, r0, lsl #2]
-    cmp     r12, #0
-    movne   r0, r12
-    bxne    lr
-    stmfd   sp!, {r1-r3, lr}
-    ldr     r12, =r3d_texture
-    mov     lr, pc
-    bx      r12
-    ldmfd   sp!, {r1-r3, lr}
-    bx      lr
 
     .pool
     .size   r3d_column_asm, . - r3d_column_asm

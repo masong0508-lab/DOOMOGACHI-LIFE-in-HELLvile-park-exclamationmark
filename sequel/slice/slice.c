@@ -274,7 +274,7 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     HoofCampaign *c;
     HoofHome *home;
     HoofSlicePlace p;
-    if (!s || (unsigned)action > HOOF_ACT_CARE || event <= s->world.campaign.serial ||
+    if (!s || (unsigned)action > HOOF_ACT_SHOP || event <= s->world.campaign.serial ||
         !hoof_slice_valid(s)) return 0;
     p = hoof_slice_near(s);
     c = &s->world.campaign;
@@ -285,9 +285,10 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
             hoof_world_select(&s->world, s->people, HOOF_SLICE_PEOPLE, 1u - c->life.actor,
                               event, HOOF_HOUSEHOLD, 0, 0, 1);
     }
-    if (action == HOOF_ACT_REST || action == HOOF_ACT_SUPPER || action == HOOF_ACT_CARE) {
+    if (action == HOOF_ACT_REST || action == HOOF_ACT_SUPPER || action == HOOF_ACT_CARE || action == HOOF_ACT_SHOP) {
         unsigned plan = action == HOOF_ACT_SUPPER ? HOOF_HOME_PLAN_SUPPER :
-                        action == HOOF_ACT_CARE ? HOOF_HOME_PLAN_CARE : HOOF_HOME_PLAN_ROUTINE;
+                        action == HOOF_ACT_CARE ? HOOF_HOME_PLAN_CARE :
+                        action == HOOF_ACT_SHOP ? HOOF_HOME_PLAN_SHOP : HOOF_HOME_PLAN_ROUTINE;
         if (action != HOOF_ACT_REST && s->relief.stage != HOOF_RELIEF_FILED) return 0;
         if (p != HOOF_PLACE_HOME || !hoof_home_day_plan(home, c, home->day + 1u, HOOF_PROJECTS,
                 plan)) return 0;

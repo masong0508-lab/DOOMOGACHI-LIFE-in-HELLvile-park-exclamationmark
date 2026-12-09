@@ -14,7 +14,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, check_home_cancel, check_home_supper,
-                             check_home_routine, check_home_care, require)
+                             check_home_routine, check_home_care, check_home_shop, require)
 
 HOME_FIXTURE_SHA256 = "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21"
 
@@ -277,6 +277,52 @@ def home_days(emulator, iso, out, base_env):
     require(care_restored[12:432] == cared[12:432] and care_restored[436:508] == cared[436:508],
             "saving cold-boot live RAM lost the recovery day or repeated its resource effects")
 
+    def pantry_cancel(key, shot):
+        key("z", 1.2)
+        key("Right", 1.2)                  # Held page navigation does not spend a day.
+        shot("pantry")
+        key("x")
+        key("z")
+        key("Right")
+        key("Up")
+        shot("tomorrow")
+        key("z", 1.2)
+
+    pantry_cancelled = boot("pantry-cancel", pantry_cancel)
+    check_home_cancel(care_restored, pantry_cancelled)
+
+    def shop(key, shot):
+        key("z", 1.2)
+        key("Right", 1.2)                   # Holding a page direction switches only once.
+        shot("pantry")
+        key("Left")
+        shot("home-plans")
+        key("Right")
+        key("z", 1.2)
+        shot("result")
+        key("z", 1.2)
+        key("x")
+        shot("needs")
+        key("x")
+
+    bought = boot("shop", shop)
+    shop_state = check_home_shop(pantry_cancelled, bought)
+    before_shop_reading = card_images(card)
+
+    def shop_read_only(key, shot):
+        key("z", 1.2)
+        key("Right")
+        shot("pantry")
+        key("x")
+        key("x")
+        shot("needs")
+        key("x")
+        require(card_images(card) == before_shop_reading,
+                "reading the restored pantry auto-wrote the card")
+
+    bought_restored = boot("shop-restart", shop_read_only)
+    require(bought_restored[12:432] == bought[12:432] and bought_restored[436:508] == bought[436:508],
+            "saving cold-boot live RAM lost provisions, charged again, or changed story credits")
     # Exercise the established R1 Rest shortcut from the same saved supper.
     # This independent card also proves menu routine and R1 have the same result.
     rest_folder = folder / "r1-rest"
@@ -306,12 +352,13 @@ def home_days(emulator, iso, out, base_env):
         "fixture_sha256": HOME_FIXTURE_SHA256, "cancelled": cancel_state,
         "supper": supper_state, "routine": routine_state, "r1_rest": rest_state,
         "care": care_state, "care_restored": home_snapshot(care_restored),
+        "shop": shop_state, "shop_restored": home_snapshot(bought_restored),
         "restored": home_snapshot(restored), "read_only_phase_left_card_unchanged": True,
         "restored_sha256": hashlib.sha256(restored).hexdigest(),
         "care_restored_sha256": hashlib.sha256(care_restored).hexdigest(),
-        "kitchen_return": 1, "processes": 7,
+        "kitchen_return": 1, "processes": 10,
     }, indent=2) + "\n")
-    print("PS2 Home Together: cancellation, held supper, menu routine, R1, recovery day and cold-boot persistence passed")
+    print("PS2 Home Together: cancellation, held supper, menu routine, R1, recovery, shopping and cold-boot persistence passed")
 
 
 def main():

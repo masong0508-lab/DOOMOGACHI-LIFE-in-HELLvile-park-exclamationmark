@@ -5,6 +5,33 @@ Hoof** in this repository. The existing console targets are Game Boy
 Advance, PlayStation, PlayStation 2 and Dreamcast. The native implementation
 provides shared-model, image and input regression checks.
 
+## December 8 continuation: pantry plans and viewport-edge residents
+
+Hoof's Home Together now has a separate **Pantry** page. A present, capable
+active adult can buy two food for twelve opening funds, spending a real day
+and their featured activity on shopping. The other resident follows their
+actual needs and routine. The result shows the real activities, food and
+funds; cancel, failed purchases and held controls cannot spend another day.
+The existing four home choices and 512-byte checkpoint remain intact.
+The previous cartridge can load and resave the shopping checkpoint.
+See [the pantry journey](media/hoof-pantry/README.md).
+
+The original PS1 renderer now considers all four projected billboard corners
+when deciding whether a resident tile touches the viewport. This fixes a
+pitched-camera edge rejection while retaining geometry, facing, depth order
+and the Normal/Near draw distances. The regression runs the production
+packet path and detects the original failure; it does not claim GTE or FPS
+coverage. Actual body and first-person routes remain separate gates.
+
+GBA wall-texture misses avoid a redundant cache lookup, and outdoor risers
+reuse a projected edge. Together these changes recover 56 fast-memory bytes,
+with 6,208 bytes of stack reserve and effectively flat whole-scene FPS.
+The complete combat replay stays unchanged. Measured kernel savings,
+ordinary scene timing and memory limits are recorded separately in the
+[continuation benchmark](benchmarks/boregotchi-hoof-pantry-rendering-2026-12-08.md).
+The Dreamcast evidence artifact now retains the raw Hoof VMU checkpoints and
+decoded state needed to recheck its cold-boot results after CI.
+
 ## December 8 continuation: controls, care and narrow drawing
 
 The GBA creator now stays in its editor after undo/redo chords, regardless
@@ -55,7 +82,7 @@ See the [follow-up measurements and limits](benchmarks/boregotchi-hoof-followup-
 | Readable lighting and consistent art | Apply uniform night/atmosphere colour instead of whole-screen stippling. Refine the selected common demons while preserving their states and grounding. | Generated assets match their source; terrain, transparency and sprite checks retain their independent pixel and memory guards. |
 | Creation screens and story progression | Keep the resident review page and navigation shortcuts. Gate new manual residents/household members on Chapter 1, Welcome Home; preserve editing, play-as and existing saves. | Exercise every entry point, final confirmation, cancellation, legacy-story catch-up and save/restart. |
 | Neighbours' autonomous households | Let established adult neighbours form a shared home after a real encounter, with encouragement or a saved request to wait. Keep gifts and visits associated with the correct residents. | No daily rerolls from reopening or reloading; no duplicate actors; membership survives supported save imports. |
-| Hoof household content | Home Together offers supper, the usual routine, food-backed recovery or cancellation after the relief order. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, and an older save notice cannot imply a new day was saved. |
+| Hoof household content | Home Together offers supper, the usual routine, food-backed recovery or cancellation after the relief order. Its Pantry page adds a paid shopping day using the active adult's existing activity. The kitchen return and both residents' activities persist through the existing checkpoint. Keep manual-save feedback visible and accurate. | Controller and cold-boot checks on each console; reading or cancelling cannot spend a day or repeat a reward, opening funds must cover a purchase, and an older save notice cannot imply a new day was saved. |
 | Rendering performance | Measure GBA lighting, movement, 3D, Library and Talk separately. Keep the complete scene and the 120x80 minimum 3D image. | Report actual work, drawn FPS, peak frames and exact-image checks; a faster helper alone does not establish a whole-scene FPS gain. |
 | Cross-port delivery | Build both games for all four existing consoles, retain source IDs and artifact hashes, and publish reviewed changes to main. | Verify the exact proposed source; a result from an older main commit is not a result for the new branch. |
 
@@ -83,7 +110,7 @@ and artifacts. Passing one console does not close another console's gate.
   Graveyard, Sugar Rush Sewers, busy homes, creator, Talk, Studio and Concert
   windows. Preserve the complete image and the 120x80 floor while improving
   it. The [earlier full-scene benchmark](benchmarks/gba-full-scene-2026-12-08.md)
-  and [latest continuation](benchmarks/boregotchi-hoof-care-rendering-2026-12-08.md)
+  and [latest continuation](benchmarks/boregotchi-hoof-pantry-rendering-2026-12-08.md)
   identify their exact builds and routes; measurements from different
   windows or profiling modes are not interchangeable.
 - **Full controller playthroughs and real hardware.** Finite emulator routes
@@ -96,11 +123,13 @@ and artifacts. Passing one console does not close another console's gate.
   creator, relationship and pet-family roadmap. The new chance-formed shared
   home is a two-neighbour household; it does not complete the larger
   household-editor design. Keep plain instructions and controller-correct
-  prompts, with all text fitting its available space.
+  prompts, with all text fitting its available space. Hoof's bounded pantry
+  choice does not complete the larger M1 shops, pets and interiors milestone.
 - **Story, music and translation.** Preserve the existing story and songs,
   continue the Studio/Concert usability and performance work, extend Hoof
   beyond the opening field study, and track the established translation
-  backlog. This pass does not finish those larger content goals.
+  backlog. Hoof's currently authored text is English only. This pass does
+  not finish those larger content goals.
 
 Detailed earlier work remains in [ROADMAP](../ROADMAP.md),
 [Status](STATUS.md), [family/free-will roadmap](../FAMILY_FREEWILL_ROADMAP.md)

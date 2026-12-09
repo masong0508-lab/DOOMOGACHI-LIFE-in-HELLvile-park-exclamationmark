@@ -1,0 +1,4085 @@
+{
+  "baseline_source": "7dda6e0e007c0423ae3ab12a6039639147d37a9b",
+  "scope": [
+    "original BOREagotchi",
+    "Universe's Hoof"
+  ],
+  "gba_face_source": "ae437f5ba6446093fa4b6260674de7a4d2c86e12",
+  "hoof_source": "df6bc38e73289cccac12993e4e2fd26ac7aebfc4",
+  "gba_toolchain": {
+    "compiler": "Arm GNU 13.2.Rel1 (GCC13.2.1)",
+    "emulator": "libmGBA0.10.5"
+  },
+  "gba_face": {
+    "baseline": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.6,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3410.2,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.1,
+          "work_peak": 53.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 123,
+          "work_sum": 3456.9,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.6,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3733.1,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.5,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 98,
+          "work_sum": 3678.0,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3675.5,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.3,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3717.2,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.6,
+          "work_peak": 61.8,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 120,
+          "work_sum": 3796.7,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.4,
+          "work_avg": 33.9,
+          "work_peak": 64.2,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 112,
+          "work_sum": 3800.1,
+          "drawn_frames": 111,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.0,
+          "work_peak": 48.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3666.2,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.4,
+          "work_peak": 49.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 91,
+          "work_sum": 3679.5,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3611.6,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 30.0,
+          "drawn_fps": 23.3,
+          "work_avg": 37.3,
+          "work_peak": 51.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 100,
+          "work_sum": 3727.6,
+          "drawn_frames": 101,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.2,
+          "work_avg": 35.6,
+          "work_peak": 50.4,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 105,
+          "work_sum": 3734.5,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.8,
+          "work_avg": 37.5,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 100,
+          "work_sum": 3751.6,
+          "drawn_frames": 99,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 29.9,
+          "drawn_fps": 27.1,
+          "work_avg": 33.1,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 118,
+          "work_sum": 3907.8,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.5,
+          "work_peak": 64.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 117,
+          "work_sum": 3915.9,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3223.4,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.6,
+          "work_peak": 38.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2909.0,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.6,
+          "work_avg": 31.2,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3868.6,
+          "drawn_frames": 124,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.1,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3940.5,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.0,
+          "work_avg": 33.4,
+          "work_peak": 59.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 116,
+          "work_sum": 3873.9,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 29.9,
+          "drawn_fps": 25.5,
+          "work_avg": 33.8,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 110,
+          "work_sum": 3723.0,
+          "drawn_frames": 111,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.3,
+          "work_peak": 51.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 109,
+          "work_sum": 3845.4,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.3,
+          "work_avg": 37.6,
+          "work_peak": 63.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3651.7,
+          "drawn_frames": 97,
+          "max_vblanks": 4
+        }
+      ],
+      "all24": {
+        "drawn_fps": 25.272756358982562,
+        "work_mean": 33.560585328772326,
+        "work_samples": 2631
+      },
+      "difficult6": {
+        "drawn_fps": 21.741357234314982,
+        "work_mean": 39.214209591474244,
+        "work_samples": 563
+      }
+    },
+    "face-miss": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.7,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3413.0,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.1,
+          "work_peak": 53.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3482.3,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.6,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3733.1,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.4,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 99,
+          "work_sum": 3703.2,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3675.1,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.7,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3750.8,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.6,
+          "work_peak": 61.8,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 120,
+          "work_sum": 3796.6,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.0,
+          "work_avg": 34.2,
+          "work_peak": 71.9,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 110,
+          "work_sum": 3766.1,
+          "drawn_frames": 109,
+          "max_vblanks": 5
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.5,
+          "work_peak": 48.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3712.6,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.7,
+          "work_peak": 49.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3664.5,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.2,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3611.7,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 29.9,
+          "drawn_fps": 23.2,
+          "work_avg": 36.9,
+          "work_peak": 52.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 101,
+          "work_sum": 3724.5,
+          "drawn_frames": 101,
+          "max_vblanks": 3
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.0,
+          "work_avg": 35.5,
+          "work_peak": 50.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 105,
+          "work_sum": 3731.3,
+          "drawn_frames": 104,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.7,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3657.1,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.2,
+          "work_avg": 32.9,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 118,
+          "work_sum": 3877.9,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.3,
+          "work_peak": 64.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 116,
+          "work_sum": 3862.1,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3223.1,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.6,
+          "work_peak": 38.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2909.0,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.6,
+          "work_avg": 31.2,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3867.7,
+          "drawn_frames": 124,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.1,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3940.4,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.8,
+          "work_avg": 33.7,
+          "work_peak": 57.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 116,
+          "work_sum": 3904.4,
+          "drawn_frames": 116,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.4,
+          "work_avg": 33.6,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 115,
+          "work_sum": 3859.6,
+          "drawn_frames": 115,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.2,
+          "work_peak": 51.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 110,
+          "work_sum": 3873.8,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.5,
+          "work_peak": 63.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 99,
+          "work_sum": 3708.7,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        }
+      ],
+      "all24": {
+        "drawn_fps": 25.272756358982562,
+        "work_mean": 33.566831119544595,
+        "work_samples": 2635
+      },
+      "difficult6": {
+        "drawn_fps": 21.727447216890596,
+        "work_mean": 39.32362344582593,
+        "work_samples": 563
+      }
+    },
+    "parity": {
+      "equal_lines": 510,
+      "windows": 255,
+      "frames": 5890,
+      "vblank_min": 161,
+      "vblank_max": 225
+    }
+  },
+  "ps1": {
+    "source_commit": "bf71429b815554ababdb9941309d015c549e4b07",
+    "baseline_commit": "7dda6e0e007c0423ae3ab12a6039639147d37a9b",
+    "change": "PS1 billboard viewport bounds include all four projected corners during the existing near/range scan.",
+    "host": {
+      "cases": 20468,
+      "checks": 179904,
+      "failures": 0,
+      "baseline_visible_tiles_lost": 436,
+      "fixed_visible_tiles_lost": 0,
+      "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer; local LeakSanitizer disabled because ptrace is unsupported",
+      "coverage": "Projected vertex and GPU packet fixtures; not a GTE accuracy test or FPS measurement"
+    },
+    "local_build": {
+      "compiler": "Debian mipsel-linux-gnu GCC 14.2.0-13cross1",
+      "sdk_commit": "5d9aa2d3dfc7d6e51c2eb942ab4cdbae5571a40a",
+      "cmake": "4.5.1",
+      "ninja": "1.13.2",
+      "full_game": true,
+      "integrated_talk": true,
+      "required_intro": true,
+      "r3000_isa_clean": true,
+      "baseline_stack_headroom_bytes": 80192,
+      "fixed_stack_headroom_bytes": 80272,
+      "stack_gate_bytes": 73728,
+      "exe_sha256": "da868c0bca2c4a45c191fb1191ea3dc54e1f13acec309ab2b698eedb0c1c0678",
+      "disc_sha256": "4ba9a9d7c7923dc6a7c1e548937eeb8cbd27a9212d58c0a2b3fdb22128fb9d01",
+      "intro_sha256": "76ff4b7ec251b962fa7d863573c9761be5f7f42f8ca0e78ea59d5b14e22f4681"
+    },
+    "emulator": {
+      "source_commit": "ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e",
+      "official_build": 516,
+      "archive_sha256": "9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14",
+      "executable_sha256": "fc7c652e5c0211bf4f8072f934ec92b388c2706b70def5f71703ead7b7f8355c",
+      "openbios_sha256": "bc36eb489efc42a08559e50daf5d9307056fc6f31253f37b1b912ff28fb731c9",
+      "display": "SDL offscreen EGL with software rendering; Xvfb could not open sockets on this host"
+    },
+    "body_route": {
+      "samples": 96,
+      "directions": 4,
+      "modes": [
+        "walk",
+        "run"
+      ],
+      "unique_body_uids": 45,
+      "body_observations": 761,
+      "inside_view": 548,
+      "missing_inside_vram": 0,
+      "missing_inside_primitive": 0
+    },
+    "other_checks": {
+      "ps1_tool_tests": 37,
+      "draw_distance_host_checks": 768,
+      "body_observer_rejected_faults": 10,
+      "view_observer_rejected_faults": 7
+    },
+    "view_distance": {
+      "baseline": {
+        "coverage": "Original PS1 COMBAT3 first-person; 64 turning ticks each at Normal/Near; finite route",
+        "uninterrupted_timing_windows": {
+          "fp_normal_idle": {
+            "fps": 29.92,
+            "frames": 180,
+            "vsyncs": 361,
+            "histogram": "2:177 3:2",
+            "worst_vsyncs": 3,
+            "worst_ms": 50.0
+          },
+          "fp_normal_turn": {
+            "fps": 30.0,
+            "frames": 180,
+            "vsyncs": 360,
+            "histogram": "2:178 3:1",
+            "worst_vsyncs": 3,
+            "worst_ms": 50.0
+          },
+          "fp_near_idle": {
+            "fps": 30.0,
+            "frames": 180,
+            "vsyncs": 360,
+            "histogram": "2:178 3:1",
+            "worst_vsyncs": 3,
+            "worst_ms": 50.0
+          },
+          "fp_near_turn": {
+            "fps": 29.92,
+            "frames": 180,
+            "vsyncs": 361,
+            "histogram": "2:178 4:1",
+            "worst_vsyncs": 4,
+            "worst_ms": 66.7
+          }
+        },
+        "sampled_cpu_us_mean": 21780.6953125,
+        "sampled_cpu_us_max": 39089,
+        "sampled_view_cpu_us_max": 22882
+      },
+      "fixed": {
+        "coverage": "Original PS1 COMBAT3 first-person; 64 turning ticks each at Normal/Near; finite route",
+        "uninterrupted_timing_windows": {
+          "fp_normal_idle": {
+            "fps": 29.92,
+            "frames": 180,
+            "vsyncs": 361,
+            "histogram": "2:177 3:2",
+            "worst_vsyncs": 3,
+            "worst_ms": 50.0
+          },
+          "fp_normal_turn": {
+            "fps": 29.92,
+            "frames": 180,
+            "vsyncs": 361,
+            "histogram": "2:178 4:1",
+            "worst_vsyncs": 4,
+            "worst_ms": 66.7
+          },
+          "fp_near_idle": {
+            "fps": 30.0,
+            "frames": 180,
+            "vsyncs": 360,
+            "histogram": "2:178 3:1",
+            "worst_vsyncs": 3,
+            "worst_ms": 50.0
+          },
+          "fp_near_turn": {
+            "fps": 29.92,
+            "frames": 180,
+            "vsyncs": 361,
+            "histogram": "2:178 4:1",
+            "worst_vsyncs": 4,
+            "worst_ms": 66.7
+          }
+        },
+        "sampled_cpu_us_mean": 21787.1484375,
+        "sampled_cpu_us_max": 39089,
+        "sampled_view_cpu_us_max": 22882
+      },
+      "baseline_samples": 128,
+      "fixed_samples": 128,
+      "initial_failed_launch": "First parallel launch stopped in OpenBIOS before EXE load; both matched baseline and committed fixed source subsequently pass sequential routes. Failed log retained in view-distance/frames/tty.log."
+    },
+    "limitation": "Local compiler and official emulator binary differ from prior CI build tooling. Final integrated-source PS1 CI remains mandatory; no universal 30 FPS claim."
+  },
+  "hoof": {
+    "rom_sha256": "3da596d45befd8aa671b7bf6725d83865843a89a3be46724b5c511bf42601df4",
+    "controller_processes": 62,
+    "captures": 256,
+    "timing_windows": 40,
+    "drawn_fps_min": 30.0,
+    "drawn_fps_max": 30.3,
+    "wire_negative_controls": 8,
+    "payload_bytes": 512,
+    "shop_checks": 578,
+    "controller_save_checks": 3231,
+    "prototype_suites": 15,
+    "isolated_rom_content_delta": 1628,
+    "isolated_iwram_delta": 0,
+    "isolated_ewram_delta": 0,
+    "shop_state": {
+      "before": {
+        "generation": 20,
+        "serial": 31,
+        "day": 3,
+        "funds": 98,
+        "food": 4,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 100,
+            "energy": 68,
+            "social": 84,
+            "health": 89,
+            "action": 4,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 100,
+            "energy": 68,
+            "social": 84,
+            "health": 89,
+            "action": 4,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "cancelled": {
+        "generation": 21,
+        "serial": 31,
+        "day": 3,
+        "funds": 98,
+        "food": 4,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 100,
+            "energy": 68,
+            "social": 84,
+            "health": 89,
+            "action": 4,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 100,
+            "energy": 68,
+            "social": 84,
+            "health": 89,
+            "action": 4,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "bought": {
+        "generation": 23,
+        "serial": 32,
+        "day": 4,
+        "funds": 95,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 53,
+            "social": 76,
+            "health": 89,
+            "action": 3,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 40,
+            "social": 76,
+            "health": 89,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "restored": {
+        "generation": 24,
+        "serial": 32,
+        "day": 4,
+        "funds": 95,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 53,
+            "social": 76,
+            "health": 89,
+            "action": 3,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 40,
+            "social": 76,
+            "health": 89,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "kitchen_return": 0,
+      "negative_controls": 8,
+      "payload_bytes": 512
+    },
+    "old_reader_compatibility": {
+      "old_rom_sha256": "76a8f5f75943a23a291c690a0a07177bf6c54b1726a4e52c62c0b0b9b17ecd7b",
+      "candidate_rom_sha256": "3da596d45befd8aa671b7bf6725d83865843a89a3be46724b5c511bf42601df4",
+      "before": {
+        "generation": 24,
+        "serial": 32,
+        "day": 4,
+        "funds": 95,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 53,
+            "social": 76,
+            "health": 89,
+            "action": 3,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 40,
+            "social": 76,
+            "health": 89,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "older_live_resave": {
+        "generation": 25,
+        "serial": 32,
+        "day": 4,
+        "funds": 95,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 53,
+            "social": 76,
+            "health": 89,
+            "action": 3,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 40,
+            "social": 76,
+            "health": 89,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "candidate_live_resave": {
+        "generation": 26,
+        "serial": 32,
+        "day": 4,
+        "funds": 95,
+        "food": 6,
+        "materials": 6,
+        "people": [
+          {
+            "id": 0,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 53,
+            "social": 76,
+            "health": 89,
+            "action": 3,
+            "wage_skill": 20,
+            "reserved": 0
+          },
+          {
+            "id": 1,
+            "peer": 4294967295,
+            "flags": 7,
+            "hunger": 88,
+            "energy": 40,
+            "social": 76,
+            "health": 89,
+            "action": 6,
+            "wage_skill": 30,
+            "reserved": 0
+          }
+        ]
+      },
+      "payload_bytes": 512
+    }
+  },
+  "native_baseline": {
+    "tests": 2005,
+    "scripted_runs": 258,
+    "journeys": 24
+  },
+  "limits": [
+    "Local component results; exact integrated-source all-port CI belongs to the integration pull request.",
+    "No universal steady30FPS or physical-console verification claim."
+  ],
+  "gba_rom_sha256": {
+    "baseline": "4caac24a9952307455cfb4d17b1b82fc9b4d54b10401e72ebfc3d06110ae1b15",
+    "face_miss": "3d00bfb4a6126e38b768bffd2d735fa30c4793f51fbfbd5761240240de3916cd",
+    "final": {
+      "doomogachi.map": "f99e06de1b0861b541bde79937fdbf2046bb0dc01a380489f1e9f52f6529aa7a",
+      "doomogachi_det.gba": "836a559c65fb193e6eb5e11b532f543b37392f66516f8e0faba5d69a868a4e05",
+      "doomogachi_det.nm": "2db82c53e04233644d5ce8d6db11fd94bf84e49c45f56bf33e00556520ebb5f5",
+      "doomogachi_det.map": "b5ecb94326df61a658c6786a1b09ce2833e037337ec43fecab54947c15d06aec",
+      "doomogachi.elf": "f2e77e95f7df1a9ee9487ce49ab5c55ef5da47f7496405791fd7d155de9fac43",
+      "doomogachi.nm": "c8c178774a92890074bec4f06206ff6b87539a42fd3372389e8a28962a686170",
+      "doomogachi.gba": "52985b3a9a44338b322a456cf89514caee70de453135bc808faea1176872113a",
+      "doomogachi_det.elf": "9a7822a8228273abc68fe655f9559d0c264a5029a0fbf8006e899e1e75a7736f"
+    }
+  },
+  "gba_full_pass": {
+    "base_commit": "7dda6e0e007c0423ae3ab12a6039639147d37a9b",
+    "toolchain": "Arm GNU13.2.Rel1 (GCC13.2.1), libmGBA0.10.5",
+    "ordinary_script": "ordinary-census.txt; existing census with profile commands removed, all gates unchanged",
+    "baseline": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.6,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3410.2,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.1,
+          "work_peak": 53.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 123,
+          "work_sum": 3456.9,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.6,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3733.1,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.5,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 98,
+          "work_sum": 3678.0,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3675.5,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.3,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3717.2,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.6,
+          "work_peak": 61.8,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 120,
+          "work_sum": 3796.7,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.4,
+          "work_avg": 33.9,
+          "work_peak": 64.2,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 112,
+          "work_sum": 3800.1,
+          "drawn_frames": 111,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.0,
+          "work_peak": 48.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3666.2,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.4,
+          "work_peak": 49.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 91,
+          "work_sum": 3679.5,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3611.6,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 30.0,
+          "drawn_fps": 23.3,
+          "work_avg": 37.3,
+          "work_peak": 51.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 100,
+          "work_sum": 3727.6,
+          "drawn_frames": 101,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.2,
+          "work_avg": 35.6,
+          "work_peak": 50.4,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 105,
+          "work_sum": 3734.5,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.8,
+          "work_avg": 37.5,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 100,
+          "work_sum": 3751.6,
+          "drawn_frames": 99,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 29.9,
+          "drawn_fps": 27.1,
+          "work_avg": 33.1,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 118,
+          "work_sum": 3907.8,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.5,
+          "work_peak": 64.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 117,
+          "work_sum": 3915.9,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3223.4,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.6,
+          "work_peak": 38.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2909.0,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.6,
+          "work_avg": 31.2,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3868.6,
+          "drawn_frames": 124,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.1,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3940.5,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.0,
+          "work_avg": 33.4,
+          "work_peak": 59.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 116,
+          "work_sum": 3873.9,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 29.9,
+          "drawn_fps": 25.5,
+          "work_avg": 33.8,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 110,
+          "work_sum": 3723.0,
+          "drawn_frames": 111,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.3,
+          "work_peak": 51.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 109,
+          "work_sum": 3845.4,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.3,
+          "work_avg": 37.6,
+          "work_peak": 63.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3651.7,
+          "drawn_frames": 97,
+          "max_vblanks": 4
+        }
+      ],
+      "retained": true,
+      "all24": {
+        "drawn_fps": 25.272756358982562,
+        "work_mean": 33.560585328772326,
+        "work_samples": 2631,
+        "peak_work": 76.8
+      },
+      "difficult6": {
+        "drawn_fps": 21.741357234314982,
+        "work_mean": 39.214209591474244,
+        "work_samples": 563,
+        "peak_work": 76.8
+      },
+      "sha256": {
+        "doomogachi.map": "3a9ae429a3c55e9595ed80854915f7f8918b4781daa279500f18bcb289eb1323",
+        "doomogachi_det.gba": "098b6c9a13b6d7513ce8ef35dfecc1c9cb842b5fc93382c5ecb58555bc5828cc",
+        "doomogachi_det.nm": "e1225a812cd7c7c7c68131486dcb9a7a5286a24ff5347b096976fac45d89e1fc",
+        "doomogachi_det.map": "ec0352f411752576a3bf596821ab4bf575325ad507f4afb5f9010a82afa724ab",
+        "doomogachi.elf": "187fa1972f9a1ac898ae29e77f8dd472d5eb182755ae597924abdf3f388d084e",
+        "doomogachi.nm": "3587bdedad1fa36d6f108843d64c90501c04cfb35920b714e2fc5ce03f9af99e",
+        "doomogachi.gba": "4caac24a9952307455cfb4d17b1b82fc9b4d54b10401e72ebfc3d06110ae1b15",
+        "doomogachi_det.elf": "75d148e48a54756ec776dea58d49e1396b4580043b8989d1c4414f11dfc90f5f"
+      }
+    },
+    "face-miss": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.7,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3413.0,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.1,
+          "work_peak": 53.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3482.3,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.6,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3733.1,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.4,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 99,
+          "work_sum": 3703.2,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3675.1,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.7,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3750.8,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.6,
+          "work_peak": 61.8,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 120,
+          "work_sum": 3796.6,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.0,
+          "work_avg": 34.2,
+          "work_peak": 71.9,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 110,
+          "work_sum": 3766.1,
+          "drawn_frames": 109,
+          "max_vblanks": 5
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.5,
+          "work_peak": 48.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3712.6,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.7,
+          "work_peak": 49.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3664.5,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.2,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3611.7,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 29.9,
+          "drawn_fps": 23.2,
+          "work_avg": 36.9,
+          "work_peak": 52.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 101,
+          "work_sum": 3724.5,
+          "drawn_frames": 101,
+          "max_vblanks": 3
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.0,
+          "work_avg": 35.5,
+          "work_peak": 50.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 105,
+          "work_sum": 3731.3,
+          "drawn_frames": 104,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.7,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3657.1,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.2,
+          "work_avg": 32.9,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 118,
+          "work_sum": 3877.9,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.3,
+          "work_peak": 64.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 116,
+          "work_sum": 3862.1,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3223.1,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.6,
+          "work_peak": 38.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2909.0,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.6,
+          "work_avg": 31.2,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3867.7,
+          "drawn_frames": 124,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.1,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3940.4,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.8,
+          "work_avg": 33.7,
+          "work_peak": 57.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 116,
+          "work_sum": 3904.4,
+          "drawn_frames": 116,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.4,
+          "work_avg": 33.6,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 115,
+          "work_sum": 3859.6,
+          "drawn_frames": 115,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.2,
+          "work_peak": 51.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 110,
+          "work_sum": 3873.8,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.5,
+          "work_peak": 63.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 99,
+          "work_sum": 3708.7,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        }
+      ],
+      "retained": true,
+      "all24": {
+        "drawn_fps": 25.272756358982562,
+        "work_mean": 33.566831119544595,
+        "work_samples": 2635,
+        "peak_work": 76.8
+      },
+      "difficult6": {
+        "drawn_fps": 21.727447216890596,
+        "work_mean": 39.32362344582593,
+        "work_samples": 563,
+        "peak_work": 76.8
+      }
+    },
+    "sky-edge": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.7,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3412.3,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.1,
+          "work_peak": 53.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 123,
+          "work_sum": 3456.2,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.6,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3734.6,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.4,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 99,
+          "work_sum": 3703.1,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3675.0,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.7,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3750.5,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.4,
+          "work_peak": 54.7,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 119,
+          "work_sum": 3734.8,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.0,
+          "work_avg": 34.2,
+          "work_peak": 71.9,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 110,
+          "work_sum": 3765.5,
+          "drawn_frames": 109,
+          "max_vblanks": 5
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.4,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3704.9,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.6,
+          "work_peak": 48.9,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3658.5,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.2,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3611.7,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 29.9,
+          "drawn_fps": 23.2,
+          "work_avg": 36.7,
+          "work_peak": 52.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 100,
+          "work_sum": 3673.5,
+          "drawn_frames": 101,
+          "max_vblanks": 3
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.0,
+          "work_avg": 35.6,
+          "work_peak": 50.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 104,
+          "work_sum": 3699.7,
+          "drawn_frames": 104,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.7,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3657.1,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.2,
+          "work_avg": 32.9,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 118,
+          "work_sum": 3877.5,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.3,
+          "work_peak": 64.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 116,
+          "work_sum": 3861.4,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 130,
+          "work_sum": 3250.5,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.5,
+          "work_peak": 38.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2908.4,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 31.2,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3872.6,
+          "drawn_frames": 123,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.1,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3939.6,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.8,
+          "work_avg": 33.7,
+          "work_peak": 57.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 115,
+          "work_sum": 3873.4,
+          "drawn_frames": 116,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.4,
+          "work_avg": 33.6,
+          "work_peak": 48.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 115,
+          "work_sum": 3860.5,
+          "drawn_frames": 115,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.2,
+          "work_peak": 51.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 109,
+          "work_sum": 3837.9,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.5,
+          "work_peak": 63.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 98,
+          "work_sum": 3671.3,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        }
+      ],
+      "retained": true,
+      "all24": {
+        "drawn_fps": 25.263157894736842,
+        "work_mean": 33.54526435907189,
+        "work_samples": 2629,
+        "peak_work": 76.8
+      },
+      "difficult6": {
+        "drawn_fps": 21.727447216890596,
+        "work_mean": 39.277758007117434,
+        "work_samples": 562,
+        "peak_work": 76.8
+      },
+      "sha256": {
+        "doomogachi.map": "f99e06de1b0861b541bde79937fdbf2046bb0dc01a380489f1e9f52f6529aa7a",
+        "doomogachi_det.gba": "836a559c65fb193e6eb5e11b532f543b37392f66516f8e0faba5d69a868a4e05",
+        "doomogachi_det.nm": "2db82c53e04233644d5ce8d6db11fd94bf84e49c45f56bf33e00556520ebb5f5",
+        "doomogachi_det.map": "b5ecb94326df61a658c6786a1b09ce2833e037337ec43fecab54947c15d06aec",
+        "doomogachi.elf": "f2e77e95f7df1a9ee9487ce49ab5c55ef5da47f7496405791fd7d155de9fac43",
+        "doomogachi.nm": "c8c178774a92890074bec4f06206ff6b87539a42fd3372389e8a28962a686170",
+        "doomogachi.gba": "52985b3a9a44338b322a456cf89514caee70de453135bc808faea1176872113a",
+        "doomogachi_det.elf": "9a7822a8228273abc68fe655f9559d0c264a5029a0fbf8006e899e1e75a7736f"
+      }
+    },
+    "pair-unroll": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.6,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 128,
+          "work_sum": 3409.0,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.4,
+          "work_avg": 28.0,
+          "work_peak": 53.2,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 123,
+          "work_sum": 3448.2,
+          "drawn_frames": 123,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.3,
+          "work_peak": 57.3,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3704.8,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.4,
+          "work_peak": 58.2,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 98,
+          "work_sum": 3669.6,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 39.1,
+          "work_peak": 73.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3672.4,
+          "drawn_frames": 94,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.6,
+          "work_peak": 76.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3747.9,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.7,
+          "drawn_fps": 27.1,
+          "work_avg": 31.3,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 263,
+          "work_samples": 119,
+          "work_sum": 3730.5,
+          "drawn_frames": 119,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.0,
+          "work_avg": 34.2,
+          "work_peak": 71.9,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 110,
+          "work_sum": 3759.8,
+          "drawn_frames": 109,
+          "max_vblanks": 5
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.5,
+          "work_peak": 48.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 94,
+          "work_sum": 3711.2,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.7,
+          "work_peak": 49.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 91,
+          "work_sum": 3707.9,
+          "drawn_frames": 90,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 38.4,
+          "work_peak": 47.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3608.1,
+          "drawn_frames": 95,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 29.9,
+          "drawn_fps": 23.2,
+          "work_avg": 36.8,
+          "work_peak": 52.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 101,
+          "work_sum": 3717.9,
+          "drawn_frames": 101,
+          "max_vblanks": 3
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.2,
+          "work_avg": 35.4,
+          "work_peak": 49.9,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 105,
+          "work_sum": 3720.2,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.6,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 98,
+          "work_sum": 3688.6,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.2,
+          "work_avg": 32.7,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 118,
+          "work_sum": 3880.5,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.2,
+          "work_peak": 64.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 116,
+          "work_sum": 3846.2,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 24.9,
+          "work_peak": 35.5,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3211.7,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.5,
+          "work_peak": 39.3,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2901.5,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.8,
+          "work_avg": 31.2,
+          "work_peak": 61.6,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 125,
+          "work_sum": 3894.7,
+          "drawn_frames": 125,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.7,
+          "work_peak": 58.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 127,
+          "work_sum": 3902.4,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.8,
+          "work_avg": 33.6,
+          "work_peak": 57.2,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 116,
+          "work_sum": 3899.4,
+          "drawn_frames": 116,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.5,
+          "work_avg": 33.5,
+          "work_peak": 48.6,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 114,
+          "work_sum": 3817.6,
+          "drawn_frames": 115,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 29.9,
+          "drawn_fps": 25.1,
+          "work_avg": 35.2,
+          "work_peak": 52.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 110,
+          "work_sum": 3869.3,
+          "drawn_frames": 109,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.6,
+          "work_peak": 63.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 97,
+          "work_sum": 3646.6,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        }
+      ],
+      "retained": false,
+      "all24": {
+        "drawn_fps": 25.291953287474005,
+        "work_mean": 33.51045229950589,
+        "work_samples": 2631,
+        "peak_work": 76.8
+      },
+      "difficult6": {
+        "drawn_fps": 21.727447216890596,
+        "work_mean": 39.30035460992908,
+        "work_samples": 564,
+        "peak_work": 76.8
+      }
+    },
+    "wall-demand": {
+      "windows": [
+        {
+          "name": "vape_cellar first",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.4,
+          "work_avg": 26.7,
+          "work_peak": 41.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 127,
+          "work_sum": 3395.7,
+          "drawn_frames": 128,
+          "max_vblanks": 3
+        },
+        {
+          "name": "vape_cellar third",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.2,
+          "work_avg": 28.2,
+          "work_peak": 53.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 123,
+          "work_sum": 3471.1,
+          "drawn_frames": 122,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine first",
+          "logic_tps": 30.2,
+          "drawn_fps": 24.4,
+          "work_avg": 35.3,
+          "work_peak": 57.4,
+          "ticks": 130,
+          "video_frames": 258,
+          "work_samples": 105,
+          "work_sum": 3709.7,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cloud_nine third",
+          "logic_tps": 30.0,
+          "drawn_fps": 22.6,
+          "work_avg": 37.6,
+          "work_peak": 58.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 98,
+          "work_sum": 3683.0,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "sewers first",
+          "logic_tps": 29.8,
+          "drawn_fps": 21.8,
+          "work_avg": 39.2,
+          "work_peak": 73.9,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 95,
+          "work_sum": 3727.2,
+          "drawn_frames": 95,
+          "max_vblanks": 5
+        },
+        {
+          "name": "sewers third",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.0,
+          "work_avg": 41.6,
+          "work_peak": 76.5,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 91,
+          "work_sum": 3785.6,
+          "drawn_frames": 91,
+          "max_vblanks": 5
+        },
+        {
+          "name": "factory first",
+          "logic_tps": 29.8,
+          "drawn_fps": 27.7,
+          "work_avg": 31.1,
+          "work_peak": 61.5,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 120,
+          "work_sum": 3734.0,
+          "drawn_frames": 121,
+          "max_vblanks": 4
+        },
+        {
+          "name": "factory third",
+          "logic_tps": 29.8,
+          "drawn_fps": 25.0,
+          "work_avg": 34.3,
+          "work_peak": 72.0,
+          "ticks": 130,
+          "video_frames": 262,
+          "work_samples": 108,
+          "work_sum": 3702.6,
+          "drawn_frames": 109,
+          "max_vblanks": 5
+        },
+        {
+          "name": "graveyard first",
+          "logic_tps": 30.0,
+          "drawn_fps": 21.9,
+          "work_avg": 39.1,
+          "work_peak": 48.9,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 95,
+          "work_sum": 3740.6,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        },
+        {
+          "name": "graveyard third",
+          "logic_tps": 30.0,
+          "drawn_fps": 20.8,
+          "work_avg": 40.8,
+          "work_peak": 48.9,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 90,
+          "work_sum": 3670.8,
+          "drawn_frames": 90,
+          "max_vblanks": 4
+        },
+        {
+          "name": "cathedral first",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.6,
+          "work_avg": 38.5,
+          "work_peak": 48.0,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 94,
+          "work_sum": 3623.0,
+          "drawn_frames": 94,
+          "max_vblanks": 3
+        },
+        {
+          "name": "cathedral third",
+          "logic_tps": 29.9,
+          "drawn_fps": 23.2,
+          "work_avg": 36.9,
+          "work_peak": 52.8,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 101,
+          "work_sum": 3728.3,
+          "drawn_frames": 101,
+          "max_vblanks": 3
+        },
+        {
+          "name": "underbelly first",
+          "logic_tps": 30.0,
+          "drawn_fps": 24.2,
+          "work_avg": 35.6,
+          "work_peak": 50.0,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 106,
+          "work_sum": 3770.0,
+          "drawn_frames": 105,
+          "max_vblanks": 4
+        },
+        {
+          "name": "underbelly third",
+          "logic_tps": 29.9,
+          "drawn_fps": 22.5,
+          "work_avg": 37.6,
+          "work_peak": 54.6,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 98,
+          "work_sum": 3687.4,
+          "drawn_frames": 98,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic first",
+          "logic_tps": 30.0,
+          "drawn_fps": 27.2,
+          "work_avg": 32.8,
+          "work_peak": 60.3,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 119,
+          "work_sum": 3908.9,
+          "drawn_frames": 118,
+          "max_vblanks": 4
+        },
+        {
+          "name": "steam_room_panic third",
+          "logic_tps": 29.9,
+          "drawn_fps": 26.9,
+          "work_avg": 33.2,
+          "work_peak": 64.1,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 117,
+          "work_sum": 3889.8,
+          "drawn_frames": 117,
+          "max_vblanks": 4
+        },
+        {
+          "name": "the_undercroft first",
+          "logic_tps": 30.1,
+          "drawn_fps": 29.9,
+          "work_avg": 25.0,
+          "work_peak": 35.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 129,
+          "work_sum": 3226.2,
+          "drawn_frames": 129,
+          "max_vblanks": 2
+        },
+        {
+          "name": "the_undercroft third",
+          "logic_tps": 29.9,
+          "drawn_fps": 29.9,
+          "work_avg": 22.6,
+          "work_peak": 38.9,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 129,
+          "work_sum": 2911.1,
+          "drawn_frames": 130,
+          "max_vblanks": 3
+        },
+        {
+          "name": "boneyard_buffet first",
+          "logic_tps": 30.0,
+          "drawn_fps": 28.6,
+          "work_avg": 31.3,
+          "work_peak": 61.7,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 124,
+          "work_sum": 3874.8,
+          "drawn_frames": 124,
+          "max_vblanks": 4
+        },
+        {
+          "name": "boneyard_buffet third",
+          "logic_tps": 30.0,
+          "drawn_fps": 29.3,
+          "work_avg": 30.8,
+          "work_peak": 58.5,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 128,
+          "work_sum": 3938.4,
+          "drawn_frames": 127,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital first",
+          "logic_tps": 30.1,
+          "drawn_fps": 26.6,
+          "work_avg": 33.6,
+          "work_peak": 57.3,
+          "ticks": 130,
+          "video_frames": 259,
+          "work_samples": 115,
+          "work_sum": 3865.6,
+          "drawn_frames": 115,
+          "max_vblanks": 4
+        },
+        {
+          "name": "bone_capital third",
+          "logic_tps": 30.0,
+          "drawn_fps": 26.3,
+          "work_avg": 33.6,
+          "work_peak": 48.9,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 113,
+          "work_sum": 3795.4,
+          "drawn_frames": 114,
+          "max_vblanks": 3
+        },
+        {
+          "name": "arena first",
+          "logic_tps": 30.0,
+          "drawn_fps": 25.2,
+          "work_avg": 35.4,
+          "work_peak": 51.8,
+          "ticks": 130,
+          "video_frames": 260,
+          "work_samples": 109,
+          "work_sum": 3854.7,
+          "drawn_frames": 109,
+          "max_vblanks": 4
+        },
+        {
+          "name": "arena third",
+          "logic_tps": 29.9,
+          "drawn_fps": 21.8,
+          "work_avg": 37.7,
+          "work_peak": 63.7,
+          "ticks": 130,
+          "video_frames": 261,
+          "work_samples": 95,
+          "work_sum": 3583.5,
+          "drawn_frames": 95,
+          "max_vblanks": 4
+        }
+      ],
+      "retained": false,
+      "all24": {
+        "drawn_fps": 25.25204032645223,
+        "work_mean": 33.57831875237733,
+        "work_samples": 2629,
+        "peak_work": 76.5
+      },
+      "difficult6": {
+        "drawn_fps": 21.713554987212277,
+        "work_mean": 39.35600706713781,
+        "work_samples": 566,
+        "peak_work": 76.5
+      }
+    },
+    "parity": {
+      "equal_lines": 510,
+      "windows": 255,
+      "frames": 5890,
+      "vblank_min": 161,
+      "vblank_max": 225,
+      "minimum_resolution": "120x80"
+    },
+    "memory": {
+      "main_stack_bytes": [
+        6152,
+        6192,
+        6208
+      ],
+      "unchanged_main_stack_gate": 6144,
+      "EWRAM_free_bytes": 2756,
+      "reclaimed_IWRAM_bytes": 56,
+      "reclaimed_ROM_bytes": 56
+    },
+    "commits": [
+      "ae437f5ba6446093fa4b6260674de7a4d2c86e12",
+      "4864933e6929890ee9cdc006d2eceff132c1ec19"
+    ],
+    "validation": {
+      "face_cases": 8704,
+      "real_texture_miss_cases": 512,
+      "miss_cycle_delta": -27,
+      "outdoor_column_cases": 1024,
+      "column_cycles": [
+        1171519,
+        1166437
+      ],
+      "flat_cases": 3520,
+      "upscale_cases": 710,
+      "failures": 0,
+      "negative_controls": {
+        "skipped_texture_resolution": "fails first new miss case8192 after8192 warm cases pass",
+        "lost_projected_edge": "all8704 faces pass; column case8 fails status/pixels"
+      },
+      "independent_review": "root source/dataflow/oracle review and separately compiled baseline-to-final run; no blockers"
+    },
+    "limitations": [
+      "Near-flat ordinary FPS; no whole-scene speedup or steady30 claim.",
+      "Cathedral third-person peakwork51.3\u219252.7ms; six-window meanwork39.2142\u219239.2778ms with563\u2192562 samples.",
+      "Outdoor scalar fixtures stop at door fallback or a fully clipped riser; terminal YTOP-store removals additionally rely on dataflow review and full-scene replay.",
+      "Integration must rebuild both games and run exact-source all-port CI."
+    ]
+  },
+  "gba_column_source": "4864933e6929890ee9cdc006d2eceff132c1ec19",
+  "hoof_integrated": {
+    "processes": 64,
+    "rom_sha256": "322e12b557e22cf5b1408ccd2c3ea95d579e852a3003a6782e92ad019477cbdb",
+    "compared_pngs": 262,
+    "changed_pngs": [],
+    "missing_pngs": [],
+    "additional_pngs": [],
+    "compared_flash_images": 32,
+    "changed_flash_images": [],
+    "named_timing_windows": 40,
+    "drawn_fps_range": [
+      30.0,
+      30.3
+    ],
+    "logic_hz_range": [
+      30.0,
+      30.3
+    ],
+    "measured_stack_high_water_bytes": 2768,
+    "shop_negative_controls": 8,
+    "shop_before": {
+      "generation": 20,
+      "serial": 31,
+      "day": 3,
+      "funds": 98,
+      "food": 4,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 100,
+          "energy": 68,
+          "social": 84,
+          "health": 89,
+          "action": 4,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "shop_after": {
+      "generation": 23,
+      "serial": 32,
+      "day": 4,
+      "funds": 95,
+      "food": 6,
+      "materials": 6,
+      "people": [
+        {
+          "id": 0,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 88,
+          "energy": 53,
+          "social": 76,
+          "health": 89,
+          "action": 3,
+          "wage_skill": 20,
+          "reserved": 0
+        },
+        {
+          "id": 1,
+          "peer": 4294967295,
+          "flags": 7,
+          "hunger": 88,
+          "energy": 40,
+          "social": 76,
+          "health": 89,
+          "action": 6,
+          "wage_skill": 30,
+          "reserved": 0
+        }
+      ]
+    },
+    "old_rom_sha256": "76a8f5f75943a23a291c690a0a07177bf6c54b1726a4e52c62c0b0b9b17ecd7b",
+    "compat_generations": [
+      24,
+      25,
+      26
+    ],
+    "captures": [
+      {
+        "path": "appended-field-verse/chorus.png",
+        "sha256": "c26340e3bdd76e41c26439a29c6c60f000a1bf31bfac50f3fe6c41d14c491462"
+      },
+      {
+        "path": "appended-field-verse/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "appended-field-verse/words.png",
+        "sha256": "90ac089d559f0b4ff9a37935c642e65781260647ba53c252719180cc80dfe3ca"
+      },
+      {
+        "path": "appended-verse-restart/chorus.png",
+        "sha256": "c26340e3bdd76e41c26439a29c6c60f000a1bf31bfac50f3fe6c41d14c491462"
+      },
+      {
+        "path": "appended-verse-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "appended-verse-restart/words.png",
+        "sha256": "90ac089d559f0b4ff9a37935c642e65781260647ba53c252719180cc80dfe3ca"
+      },
+      {
+        "path": "both-corrupt/protected.png",
+        "sha256": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      },
+      {
+        "path": "both-corrupt/title.png",
+        "sha256": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      },
+      {
+        "path": "collect/avenue.png",
+        "sha256": "7e2c6b8e84bee53914540b608d1589b8283c4c5755c24928d922493a2ca6fa67"
+      },
+      {
+        "path": "collect/carried-collection.png",
+        "sha256": "28c2d47d27e626fbba15a2b55ed95618b8c74648f87033f869e7c241caf3be12"
+      },
+      {
+        "path": "collect/home.png",
+        "sha256": "3a5c193a2b5d1453bfc85dd9063a63ac85ae5ea52bb87c81002fa1d6b89b7ad8"
+      },
+      {
+        "path": "collect/notebook.png",
+        "sha256": "791eeeaa7f48e333ec6736449ee6a9e062e7a208613eaaa9dd3398daf064f314"
+      },
+      {
+        "path": "collect/order.png",
+        "sha256": "af40f0ea9ae96fe379d7365d8c5e14d2e4813981baf16f5952e0432fb45596e0"
+      },
+      {
+        "path": "collect/rim.png",
+        "sha256": "4778d2ace304ffbf52178addab3b35577bee5e990ffc865fba178c0ec01e48f3"
+      },
+      {
+        "path": "collect/sample.png",
+        "sha256": "b3fc11f49ef1b199a7be400f084a68e4f5d421572984ff268ab76e09886ca50b"
+      },
+      {
+        "path": "collect/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "concert-handoff/bandstand-field.png",
+        "sha256": "ae5bbe833c1139f948c741e4c76780444254068a93febc80a55b11d420985622"
+      },
+      {
+        "path": "concert-handoff/concert-complete.png",
+        "sha256": "fad335d1133adb5b49e7ea6971f0c5758741b2fbafe3b010babd24cc03eebf31"
+      },
+      {
+        "path": "concert-handoff/concert-duet.png",
+        "sha256": "7d86a425e028629e60d727bd045b6a6a400974b8c8ff072565da0ee12dc438a2"
+      },
+      {
+        "path": "concert-handoff/concert-solo.png",
+        "sha256": "62455650105ade9429576b16c24a783b4abbf81c1dbbc58a2e38e1775ff00076"
+      },
+      {
+        "path": "concert-handoff/stage-notebook.png",
+        "sha256": "74b853511d5fdb33d7bbbe3e595147f2e9fdbf2fe944fb9159c590ccd3e19448"
+      },
+      {
+        "path": "concert-handoff/stage-return.png",
+        "sha256": "9d71287544f4dce686770ee084221152e56d3300d5b835dc99f3145f02f0d203"
+      },
+      {
+        "path": "concert-handoff/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "drum-edit/edited-kit.png",
+        "sha256": "533a223a01a3025dff518fc4d2e6d0fda6192009ca867e4d3ed40e4df24a48e6"
+      },
+      {
+        "path": "drum-edit/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "drum-restart/restored-kit.png",
+        "sha256": "533a223a01a3025dff518fc4d2e6d0fda6192009ca867e4d3ed40e4df24a48e6"
+      },
+      {
+        "path": "drum-restart/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "edit-and-rehearse/edited-score.png",
+        "sha256": "095c8fa96b7c2035481fe989063eba50449269cc12e4cd76e525518068e42aab"
+      },
+      {
+        "path": "edit-and-rehearse/rehearsal-duet.png",
+        "sha256": "efd0a90c6710c97375199d6d3018821dfe1436c2f5fd3b4b552569bf570e6dcb"
+      },
+      {
+        "path": "edit-and-rehearse/rehearsal-solo.png",
+        "sha256": "c068394940085e5e8485fd2ec5e0b42ec878abe41a042246e098bad7d5f20a02"
+      },
+      {
+        "path": "edit-and-rehearse/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "first-write-torn/protected.png",
+        "sha256": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      },
+      {
+        "path": "first-write-torn/title.png",
+        "sha256": "ecfa662b5008f58f1a812901d6ec0a83bfa024b13ec1748f68b7a4199bea25ea"
+      },
+      {
+        "path": "founder-complete/complete.png",
+        "sha256": "e815a0aa027ea3a47429bcf8fbe096bb3bbbedddeddcbd7210428d0aad74562e"
+      },
+      {
+        "path": "founder-complete/gravel.png",
+        "sha256": "743ba44f719a5b30a44b31e88bf5c9ad8b7f5c6bfe54aefe58491cf7a03a0763"
+      },
+      {
+        "path": "founder-complete/lab.png",
+        "sha256": "4ff3357cc50114e4e652732f83e83dd59bc43d9da35668f22580d8cbaeacc61b"
+      },
+      {
+        "path": "founder-complete/rim.png",
+        "sha256": "257dbc1559edf945922bbb16747f254577a5a838b8ae15162345d835106c5386"
+      },
+      {
+        "path": "founder-complete/sample.png",
+        "sha256": "1dcc959ecf7fc9fda8e40648fdf885107e36b78d9e797e29d64fa18022b47a85"
+      },
+      {
+        "path": "founder-complete/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "founder-restart/notebook.png",
+        "sha256": "164b3fd38cb834a8b0898c499b97ab2de6f30715230c020745fc75903cf5092e"
+      },
+      {
+        "path": "founder-restart/order.png",
+        "sha256": "38b496a0053f97feb7625dee4dfc69ab8bb56fbaec53325b7c06cf53267a8a41"
+      },
+      {
+        "path": "founder-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "fresh-no-autosave/empty-collection.png",
+        "sha256": "312aafd6706e2de5ef8c707d41be159739cc7cf3793d3caadc4dcf1bdfcb579b"
+      },
+      {
+        "path": "fresh-no-autosave/home-again.png",
+        "sha256": "3a5c193a2b5d1453bfc85dd9063a63ac85ae5ea52bb87c81002fa1d6b89b7ad8"
+      },
+      {
+        "path": "fresh-no-autosave/home.png",
+        "sha256": "3a5c193a2b5d1453bfc85dd9063a63ac85ae5ea52bb87c81002fa1d6b89b7ad8"
+      },
+      {
+        "path": "fresh-no-autosave/notebook.png",
+        "sha256": "ddd9e1cfc8f833cdab2021a022e3eb24fb06770added5bc626004fe93ebc64df"
+      },
+      {
+        "path": "fresh-no-autosave/order.png",
+        "sha256": "5c7472ed995f8376961497d43cc7cd919cb4015afd3806e6e60e580f4805b1be"
+      },
+      {
+        "path": "fresh-no-autosave/overview.png",
+        "sha256": "49a057d6e62641df6679d38f573f03e24c6dc8c137a985f25a64b0102f5a4d19"
+      },
+      {
+        "path": "fresh-no-autosave/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "future-extension-protected/protected.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "future-extension-protected/title.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "home-care-cancel/care-cancel.png",
+        "sha256": "07e89a6937fe0ae97b45c9930fde2a3b14126c8bd4be11f7589027e19073ff9b"
+      },
+      {
+        "path": "home-care-cancel/care-plan.png",
+        "sha256": "36043fa25226d71ffe09f4d58ee72245404942e201300656e361c4b20b36488e"
+      },
+      {
+        "path": "home-care-cancel/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-care-day/care-saved.png",
+        "sha256": "3e0f000a5ba9b0d007f6098a9b441183691c997cd9aaea5c79eaaf4abf30fa38"
+      },
+      {
+        "path": "home-care-day/care-unsaved.png",
+        "sha256": "6c07217f28d71bd602049060190ab78e0dd23f84716b886738a6d01f1742a1c1"
+      },
+      {
+        "path": "home-care-day/cared-notebook.png",
+        "sha256": "770eaafeb406be49c8c96e8dd2954d11af92483bc1a2602d99e9706ac55dd054"
+      },
+      {
+        "path": "home-care-day/plan-saved.png",
+        "sha256": "7c6e3634a05f00c6f967fe3e759f99915b3c507266f496c2b7a2dd38d0c93c09"
+      },
+      {
+        "path": "home-care-day/recovery-plan.png",
+        "sha256": "36043fa25226d71ffe09f4d58ee72245404942e201300656e361c4b20b36488e"
+      },
+      {
+        "path": "home-care-day/tired-supper-refused.png",
+        "sha256": "c3b1045f1313c0668d1bdb5b78756d4bf16b00d03131dac88b8e0b383c4b04e4"
+      },
+      {
+        "path": "home-care-day/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-care-resave/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-care-restart/restored-care-plan.png",
+        "sha256": "28b033c6fbf4e381c0351b8cd1e125e7346a3482c16ef5193612d8366cc23e9f"
+      },
+      {
+        "path": "home-care-restart/restored-needs.png",
+        "sha256": "770eaafeb406be49c8c96e8dd2954d11af92483bc1a2602d99e9706ac55dd054"
+      },
+      {
+        "path": "home-care-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-day-cancel/plans.png",
+        "sha256": "62890f31fc3eb4e0c16d3beeb2ab43d6bad71a1ca02d94557349c3b1f19ae792"
+      },
+      {
+        "path": "home-day-cancel/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-day-cancel/tomorrow.png",
+        "sha256": "e73ab6a36ff2f2a117b3746684fc443dd770114c2bd607c1b7c70e1b2a1e7c9b"
+      },
+      {
+        "path": "home-day-restart/plans.png",
+        "sha256": "9e87ca837a9ceedbb432c6aa698072ff916fb51d07fdf6ac5bea5a386854073b"
+      },
+      {
+        "path": "home-day-restart/saved-needs.png",
+        "sha256": "e66b900184d893c86a097b333030b0dea4e89b98c9b068e3c6bad6b5713689d6"
+      },
+      {
+        "path": "home-day-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-day-routine/restored-plans.png",
+        "sha256": "e1337ba34c313fc4aaf5e8516cc0a956354be83e22db556d1ddee78af9b45ed9"
+      },
+      {
+        "path": "home-day-routine/routine-notebook.png",
+        "sha256": "e66b900184d893c86a097b333030b0dea4e89b98c9b068e3c6bad6b5713689d6"
+      },
+      {
+        "path": "home-day-routine/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-day-supper/plans.png",
+        "sha256": "62890f31fc3eb4e0c16d3beeb2ab43d6bad71a1ca02d94557349c3b1f19ae792"
+      },
+      {
+        "path": "home-day-supper/supper.png",
+        "sha256": "e18cd3980860a2a321a0c3b8905b02b27dc381520eeb9aec1dea22c750f45112"
+      },
+      {
+        "path": "home-day-supper/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-cancel/pantry-cancel.png",
+        "sha256": "c863d28726337e63afca3708b02a71b47e61a86030f4a15789a45fbc8b5dd99a"
+      },
+      {
+        "path": "home-shop-cancel/pantry-chord.png",
+        "sha256": "33d7455fa1ac4926ccf275e7057cd18ce293c83cb97e4ed878bc8956ba5c3167"
+      },
+      {
+        "path": "home-shop-cancel/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-day/home-plans.png",
+        "sha256": "04675525ad94546d3d85c5860ab8127905b9f5372a293b70ad05cdff27c4a419"
+      },
+      {
+        "path": "home-shop-day/pantry-saved.png",
+        "sha256": "a83a884be3165178d6ee317a2e2723ba3a336e3acacea36c348a870ff2e90ebb"
+      },
+      {
+        "path": "home-shop-day/pantry.png",
+        "sha256": "33d7455fa1ac4926ccf275e7057cd18ce293c83cb97e4ed878bc8956ba5c3167"
+      },
+      {
+        "path": "home-shop-day/shop-needs.png",
+        "sha256": "338b49c5a8367a886bae98e17d885adac62019172ef8f6856db933156c15693a"
+      },
+      {
+        "path": "home-shop-day/shop-saved.png",
+        "sha256": "659332719817a9f3f326ca0f3cf8a77e4c993580e0d7ea3e6102518bb491e776"
+      },
+      {
+        "path": "home-shop-day/shop-unsaved.png",
+        "sha256": "ae802da03acac480f5f85bd832277099ffd2776beefe7fe789c8f756b72021a5"
+      },
+      {
+        "path": "home-shop-day/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-old-reader/old-needs.png",
+        "sha256": "338b49c5a8367a886bae98e17d885adac62019172ef8f6856db933156c15693a"
+      },
+      {
+        "path": "home-shop-old-reader/old-plans.png",
+        "sha256": "87507b9307420f73f7ba571f9f7ff266f2ed408643f74940458a0153373852f5"
+      },
+      {
+        "path": "home-shop-old-reader/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-old-resave-reload/pantry-after-old-save.png",
+        "sha256": "339bb28c0593156e15b334b8df5fc39b1eafb2264f77898daa1ec803387b9c3d"
+      },
+      {
+        "path": "home-shop-old-resave-reload/reloaded-needs.png",
+        "sha256": "338b49c5a8367a886bae98e17d885adac62019172ef8f6856db933156c15693a"
+      },
+      {
+        "path": "home-shop-old-resave-reload/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-resave/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "home-shop-restart/restored-needs.png",
+        "sha256": "338b49c5a8367a886bae98e17d885adac62019172ef8f6856db933156c15693a"
+      },
+      {
+        "path": "home-shop-restart/restored-pantry.png",
+        "sha256": "339bb28c0593156e15b334b8df5fc39b1eafb2264f77898daa1ec803387b9c3d"
+      },
+      {
+        "path": "home-shop-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "jukebox-restart/jukebox-duet.png",
+        "sha256": "519e5512e23b52226f1a0d64cc4228871d084ee4625f2234ada2106dbb3252b8"
+      },
+      {
+        "path": "jukebox-restart/jukebox-solo.png",
+        "sha256": "9633b4426b74934b0864744846ad2fd4f313cfa9b46581663c057728f636db7e"
+      },
+      {
+        "path": "jukebox-restart/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "jules-district-walk/return-stage.png",
+        "sha256": "f755cb3f87d6dfd03e4bdcdc7504309915c16571c23af38b5440a2ca789b16ba"
+      },
+      {
+        "path": "jules-district-walk/soil-rim.png",
+        "sha256": "ba6fdd9345bbd305a6499a2a3f8cd5d7ae1211ef188f716a4951f88916f437c1"
+      },
+      {
+        "path": "jules-district-walk/south-peg.png",
+        "sha256": "64783462f13a64ebd943619375e74aceeb63568807d2df271673f06571891f67"
+      },
+      {
+        "path": "jules-district-walk/stage-lab.png",
+        "sha256": "87ec304d68512e70ae8293462f7cd7c42c0f8163cda81b16cbdb0fc402b26bc8"
+      },
+      {
+        "path": "jules-district-walk/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "legacy-carried/lab.png",
+        "sha256": "d88494cf9de0c5cfbd546bbdbc767c616efd56101baff456cf4fcb6ef83cf895"
+      },
+      {
+        "path": "legacy-carried/order.png",
+        "sha256": "a4f74d4ae772b257a18c73a526b6c00d24f4f4fe109ae169fd4913b2b2700489"
+      },
+      {
+        "path": "legacy-carried/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "legacy-carried/unsigned-collection.png",
+        "sha256": "ecc08fbfce05babc58cec6295ba4277fc9a8ec87e0883aaa05a5e6e27d5500ee"
+      },
+      {
+        "path": "legacy-restart/deposited-collection.png",
+        "sha256": "92d6850779788c80f9224f80a0e19d75b60b616342079c949cf05cfede0ea183"
+      },
+      {
+        "path": "legacy-restart/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "line-practice/choir.png",
+        "sha256": "c4b37eaed98c0436e0efdbb1c2e6badc2165674f59549ea857041552b9f57814"
+      },
+      {
+        "path": "line-practice/focus-Choir.png",
+        "sha256": "91a8af2833b14166b9485f45b90a7fa4b6cf21034e9a73a0c442cd4e2566566f"
+      },
+      {
+        "path": "line-practice/focus-Jules.png",
+        "sha256": "6ec02ed8f8513053a8f86a62436146167ebe8e0768aac77e4d195cf0e0e51482"
+      },
+      {
+        "path": "line-practice/focus-Riley.png",
+        "sha256": "2476bd3bd0554cb49b865a9523613353d9f91a02c7001f2feb3e8e90ba0f2fdf"
+      },
+      {
+        "path": "line-practice/selected-line.png",
+        "sha256": "b653f03c83fded76ca3f6ea471a848a311fcdabfe698a9ac939fafd7c12d5733"
+      },
+      {
+        "path": "line-practice/stopped-line.png",
+        "sha256": "b653f03c83fded76ca3f6ea471a848a311fcdabfe698a9ac939fafd7c12d5733"
+      },
+      {
+        "path": "line-practice/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "line-practice/whole-score.png",
+        "sha256": "b72c294adc20ed4f2625da87d9f33e70f05e637986f30ff749005a916a95b3cc"
+      },
+      {
+        "path": "mixed-save-protected/protected.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "mixed-save-protected/title.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "original-save-protected/protected.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "original-save-protected/title.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "peg-jules-restart/collection.png",
+        "sha256": "9ba5c83b01e4c3a13606194b58dfcaaa58d6da3436b9326862343fc6a8d46405"
+      },
+      {
+        "path": "peg-jules-restart/other-collection.png",
+        "sha256": "237e251a5d9f6b09dbf6cdd64f85768a4b8b98ebea09070a4bdabe702ee3172c"
+      },
+      {
+        "path": "peg-jules-restart/other-home-field.png",
+        "sha256": "121e94458ac3857c0f4c6192af8f6cd841851d7bab1830bd555a7e9ae06eeb8f"
+      },
+      {
+        "path": "peg-jules-restart/other-observer.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "peg-jules-restart/other-peg-field.png",
+        "sha256": "84094c392fb8ba296bb894d9e6ebd07cc9c1bafadd22c2fc4a90b9520113b45d"
+      },
+      {
+        "path": "peg-jules-restart/reloaded.png",
+        "sha256": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690"
+      },
+      {
+        "path": "peg-jules-restart/replayed.png",
+        "sha256": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690"
+      },
+      {
+        "path": "peg-jules-restart/signed-home-field.png",
+        "sha256": "d8ad1864d40c3ebcadfda82c0b4fd90d408d7eb2e324cf0ad84caba836e99a27"
+      },
+      {
+        "path": "peg-jules-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "peg-jules-retry/east.png",
+        "sha256": "154f19759895c404facb34b3118c4f110073fb44bcc745e2fe2a5290810ef619"
+      },
+      {
+        "path": "peg-jules-retry/field.png",
+        "sha256": "2187531c5c811e8b541e7943a37b488861e89539702ec0486e1c4bf750de58f8"
+      },
+      {
+        "path": "peg-jules-retry/listening.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "peg-jules-retry/retry.png",
+        "sha256": "af51bca5e3c31cb1e039a751878d5a0d8974a5857d128f61f93cfbb5eb8bc453"
+      },
+      {
+        "path": "peg-jules-retry/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "peg-jules-sign/crossing.png",
+        "sha256": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f"
+      },
+      {
+        "path": "peg-jules-sign/east-lift.png",
+        "sha256": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37"
+      },
+      {
+        "path": "peg-jules-sign/first-look.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "peg-jules-sign/signed.png",
+        "sha256": "acf47aaacfea6958f1eeec17a38064e570520f1c254bda702f9b251077e96690"
+      },
+      {
+        "path": "peg-jules-sign/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "peg-jules-sign/west.png",
+        "sha256": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      },
+      {
+        "path": "peg-riley-restart/collection.png",
+        "sha256": "40c090d3704b01c1483afd117d2c4e407b0a473601db0477b153f8433546d46b"
+      },
+      {
+        "path": "peg-riley-restart/reloaded.png",
+        "sha256": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca"
+      },
+      {
+        "path": "peg-riley-restart/replayed.png",
+        "sha256": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca"
+      },
+      {
+        "path": "peg-riley-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "peg-riley-sign/crossing.png",
+        "sha256": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f"
+      },
+      {
+        "path": "peg-riley-sign/east-lift.png",
+        "sha256": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37"
+      },
+      {
+        "path": "peg-riley-sign/first-look.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "peg-riley-sign/signed.png",
+        "sha256": "1ae499172ce2231bf47849b8946e7fe33101e7fcf4b4c5a062247f52a68aecca"
+      },
+      {
+        "path": "peg-riley-sign/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "peg-riley-sign/west.png",
+        "sha256": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      },
+      {
+        "path": "recover-crc/notebook.png",
+        "sha256": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8"
+      },
+      {
+        "path": "recover-crc/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "recover-save/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "recover-trailer/notebook.png",
+        "sha256": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8"
+      },
+      {
+        "path": "recover-trailer/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "relief-accept/accept-page-1.png",
+        "sha256": "d46689859fed6bcaec967c0def6a9bc328e894a5ef7289569880fc52d1ea2835"
+      },
+      {
+        "path": "relief-accept/accept-page-2.png",
+        "sha256": "86fd268cc3685854bb255d985e3797e2495140699afba3dbb4554b6c27b71f90"
+      },
+      {
+        "path": "relief-accept/order.png",
+        "sha256": "5f8f7e8ca33d3f607dac012feff001cf32449ddb44e8414a619914b12e136b21"
+      },
+      {
+        "path": "relief-accept/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-deliver/courier-studio.png",
+        "sha256": "f3dd4aaa7630f859c33fa91cdf466271c0216762140c994684a5c57cabb28120"
+      },
+      {
+        "path": "relief-deliver/deliver-page-1.png",
+        "sha256": "82f6ffcf794b837ed2453ada49c4d3251b3acbadad1a446d6b3b67d48b9199af"
+      },
+      {
+        "path": "relief-deliver/deliver-page-2.png",
+        "sha256": "5c51618c3558ca20fac1787c23b81da20304df03e8662e15082f3992bb7a9261"
+      },
+      {
+        "path": "relief-deliver/field-after.png",
+        "sha256": "2b9c51d1d8f0f4720c0ad20eed37292fe6120ddabb038dc94b1b7ee272c501de"
+      },
+      {
+        "path": "relief-deliver/field-before.png",
+        "sha256": "24ac91be6c1718a9f588932291f85d59a1beba96fd3aca17a3e733300dc152d8"
+      },
+      {
+        "path": "relief-deliver/map-after.png",
+        "sha256": "4a1df1a9837e70fc940772bd9e01f99136d8ff74bd1a64498faf2e6eb913d872"
+      },
+      {
+        "path": "relief-deliver/map-before.png",
+        "sha256": "88673b16c8c0497f5440b4ce49450a14d715c43e4ff050772799efce8166540b"
+      },
+      {
+        "path": "relief-deliver/order.png",
+        "sha256": "b1724b32d404c784ee24dc4c7111ac40073595a55c804f6f4b43eb4eee62d7bc"
+      },
+      {
+        "path": "relief-deliver/restored-order.png",
+        "sha256": "78cf87643bb5db84e51640d32ee90d1b6efed00b5806de142c872483f61b18d2"
+      },
+      {
+        "path": "relief-deliver/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-epilogue/epilogue-page-1.png",
+        "sha256": "65a712a6bfcc82bd89a2fd59f7cb963dad739256611b087d4ae89848a3fc3c18"
+      },
+      {
+        "path": "relief-epilogue/epilogue-page-2.png",
+        "sha256": "b29b531786840633b1023b33f150d6feb52220a89fa4cf032548ef1b4eedc640"
+      },
+      {
+        "path": "relief-epilogue/restored-order.png",
+        "sha256": "21079a255ebe5c86a42c3a89c11c70c2515d67c22d903b86410ee02d6a6adaa4"
+      },
+      {
+        "path": "relief-epilogue/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-file/file-page-1.png",
+        "sha256": "856bb73e7315c5623b7c68b5db005a7958066995f08a7e9e32d8e6147b842ab6"
+      },
+      {
+        "path": "relief-file/file-page-2.png",
+        "sha256": "660eae01e475232b2318c0c62b95c65ddf4f02ac5a29d2f8c4342a68141793e8"
+      },
+      {
+        "path": "relief-file/order.png",
+        "sha256": "21079a255ebe5c86a42c3a89c11c70c2515d67c22d903b86410ee02d6a6adaa4"
+      },
+      {
+        "path": "relief-file/restored-order.png",
+        "sha256": "b1724b32d404c784ee24dc4c7111ac40073595a55c804f6f4b43eb4eee62d7bc"
+      },
+      {
+        "path": "relief-file/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-final-restart/epilogue-page-1.png",
+        "sha256": "65a712a6bfcc82bd89a2fd59f7cb963dad739256611b087d4ae89848a3fc3c18"
+      },
+      {
+        "path": "relief-final-restart/epilogue-page-2.png",
+        "sha256": "b29b531786840633b1023b33f150d6feb52220a89fa4cf032548ef1b4eedc640"
+      },
+      {
+        "path": "relief-final-restart/order.png",
+        "sha256": "9ca6faa275b280c4ec827faba1e1b68a895fc8201eed8db7a2e51d0e4195211b"
+      },
+      {
+        "path": "relief-final-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-offer-cancel/cancel-page-1.png",
+        "sha256": "d46689859fed6bcaec967c0def6a9bc328e894a5ef7289569880fc52d1ea2835"
+      },
+      {
+        "path": "relief-offer-cancel/cancel-page-2.png",
+        "sha256": "86fd268cc3685854bb255d985e3797e2495140699afba3dbb4554b6c27b71f90"
+      },
+      {
+        "path": "relief-offer-cancel/first-cancel-order.png",
+        "sha256": "b0b70f959bd8c976823c9c27c956398ea05d6f64b575dfe39c9a8400cae0d5bc"
+      },
+      {
+        "path": "relief-offer-cancel/lab.png",
+        "sha256": "a1f0ca26cf6b11f4458735fa7a72126bf9d4093ca8f7507dd96342ba35a23ac1"
+      },
+      {
+        "path": "relief-offer-cancel/second-cancel-order.png",
+        "sha256": "b0b70f959bd8c976823c9c27c956398ea05d6f64b575dfe39c9a8400cae0d5bc"
+      },
+      {
+        "path": "relief-offer-cancel/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "relief-pack/order.png",
+        "sha256": "78cf87643bb5db84e51640d32ee90d1b6efed00b5806de142c872483f61b18d2"
+      },
+      {
+        "path": "relief-pack/pack-page-1.png",
+        "sha256": "2155e8988caefc5d6e97a979de89530e73049643ac097b2021b90605ecc1972f"
+      },
+      {
+        "path": "relief-pack/pack-page-2.png",
+        "sha256": "c93298199250ace30e4c5cc761e19d5a93cfd206c35045e50c9a4690d5608dca"
+      },
+      {
+        "path": "relief-pack/restored-order.png",
+        "sha256": "5f8f7e8ca33d3f607dac012feff001cf32449ddb44e8414a619914b12e136b21"
+      },
+      {
+        "path": "relief-pack/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "restart-complete/notebook.png",
+        "sha256": "9a403b96420fefbb252cda76bab29a20a0dd80d0fcf2a2e616cdb74f306478d8"
+      },
+      {
+        "path": "restart-complete/order-as-riley.png",
+        "sha256": "eecb6b982ff042503552c850df5f65742cb394c0ba275b3edbece7a0d2c4b3ae"
+      },
+      {
+        "path": "restart-complete/order.png",
+        "sha256": "099c019e45adcea2c7d8d104a720d7d3214f9a8b4613bca4c742d222d368866b"
+      },
+      {
+        "path": "restart-complete/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "restart-deliver/lab.png",
+        "sha256": "fe93d1db207b6cd0714d249fd4344b1c8e8b21533ba2b336f01009a305dc4762"
+      },
+      {
+        "path": "restart-deliver/notebook.png",
+        "sha256": "b31d8eadc125faf0ec6e4e4e90f9e69eac03dd4ca9e4a0aeee034210cfe242e8"
+      },
+      {
+        "path": "restart-deliver/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "restart-handoff-complete/complete.png",
+        "sha256": "acbc49b17262b3ddc35b8fc1d8247c55ed06c2288c07203324ad9dd3ce7f4a4f"
+      },
+      {
+        "path": "restart-handoff-complete/notebook.png",
+        "sha256": "9a403b96420fefbb252cda76bab29a20a0dd80d0fcf2a2e616cdb74f306478d8"
+      },
+      {
+        "path": "restart-handoff-complete/second-resident.png",
+        "sha256": "db1c7247ca7cd88430243cc01926555f8aa27061dd9cd5477f96fc76acaefd19"
+      },
+      {
+        "path": "restart-handoff-complete/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "riley-district-walk/return-stage.png",
+        "sha256": "5cd3b77c0a4537131394d7734289d3677e611c93214e0321bbc4ec78f951ac62"
+      },
+      {
+        "path": "riley-district-walk/soil-rim.png",
+        "sha256": "39f14a5fffaa4a4d36306f19359c2f9128263ec521ac0c655605d3b047b39935"
+      },
+      {
+        "path": "riley-district-walk/south-peg.png",
+        "sha256": "37fae28a6c30c83bbee25ec45816b7b1d6c69b4b3e862e0d1de0740270316445"
+      },
+      {
+        "path": "riley-district-walk/stage-lab.png",
+        "sha256": "a7dd24f6e068309b7cfe2bdf22a65016a66a94b69a17e083df876acba38945c6"
+      },
+      {
+        "path": "riley-district-walk/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "second-witness-restart/collection.png",
+        "sha256": "136966519c6c82318c419ae71aa3b4a2d98cea54369b4f32f721a00ccbe2151b"
+      },
+      {
+        "path": "second-witness-restart/original-reader.png",
+        "sha256": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b"
+      },
+      {
+        "path": "second-witness-restart/reloaded.png",
+        "sha256": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b"
+      },
+      {
+        "path": "second-witness-restart/replayed.png",
+        "sha256": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b"
+      },
+      {
+        "path": "second-witness-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "second-witness-retry/early-choice.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "second-witness-retry/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "second-witness-retry/wrong-choice.png",
+        "sha256": "af51bca5e3c31cb1e039a751878d5a0d8974a5857d128f61f93cfbb5eb8bc453"
+      },
+      {
+        "path": "second-witness-sign/crossing.png",
+        "sha256": "b46246c92358a93ac30a54391941ac19bd1a4d67347218996e7a4371b3641e6f"
+      },
+      {
+        "path": "second-witness-sign/east-lift.png",
+        "sha256": "2722f538a4ec4264a7e88944a2da9bb128fde80eb2d9f287b2ddfc8ab390cb37"
+      },
+      {
+        "path": "second-witness-sign/first-look.png",
+        "sha256": "079540d8a3230bb51f0082d1d5cc78badc5446085c3ef12868c7e7a6b143d019"
+      },
+      {
+        "path": "second-witness-sign/signed.png",
+        "sha256": "7b22097de58351a16aaab94ca90b085f69626546d224a4d09d63a11c405b822b"
+      },
+      {
+        "path": "second-witness-sign/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "second-witness-sign/west.png",
+        "sha256": "a5aaf1a18dde51584fb54085b6315148ae0fe61ee1b7bffc286f304c95a43a0b"
+      },
+      {
+        "path": "shared-collection-restart/order.png",
+        "sha256": "c61216004d3ea02c0ca596faaebadbf539dbba6fc91b8742a2844c884d5300f6"
+      },
+      {
+        "path": "shared-collection-restart/shared-collection.png",
+        "sha256": "4ac1a4ebb6159f50443b5fea8347c5a371dde3d2318544e5e4987afe6e8cf7ac"
+      },
+      {
+        "path": "shared-collection-restart/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "shared-collection/missing-rubbing.png",
+        "sha256": "0554129d8257de142a94d07f28ca9bfac2b98409fa023e3c6486cd02bf299d37"
+      },
+      {
+        "path": "shared-collection/order.png",
+        "sha256": "c61216004d3ea02c0ca596faaebadbf539dbba6fc91b8742a2844c884d5300f6"
+      },
+      {
+        "path": "shared-collection/shared-collection.png",
+        "sha256": "4ac1a4ebb6159f50443b5fea8347c5a371dde3d2318544e5e4987afe6e8cf7ac"
+      },
+      {
+        "path": "shared-collection/soil-only.png",
+        "sha256": "90d470c1409c6f70f176ead3812c3ded89ee10e26869313fd5bfc1be81ce7916"
+      },
+      {
+        "path": "shared-collection/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      },
+      {
+        "path": "signed-field-verse/before-arranging.png",
+        "sha256": "d8ad1864d40c3ebcadfda82c0b4fd90d408d7eb2e324cf0ad84caba836e99a27"
+      },
+      {
+        "path": "signed-field-verse/chorus.png",
+        "sha256": "591330abda36efe1c36f0ac7c2d760f7296e360248e72dbd09d11e27be65abc7"
+      },
+      {
+        "path": "signed-field-verse/harmony.png",
+        "sha256": "d8e8ac29975ec2b39d8f93882f6fbaf750e36672476918b94691c0262a8ccdc9"
+      },
+      {
+        "path": "signed-field-verse/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "signed-field-verse/words.png",
+        "sha256": "8ec97d4775f1d773258138ef44a3c787bd259fb7c5bd4acac8aad3f8e7af8452"
+      },
+      {
+        "path": "signed-verse-restart/bandstand-field.png",
+        "sha256": "6bbecd1895ae413efc690a2f1e529766046977664ee1e5740089ce3abb2052b2"
+      },
+      {
+        "path": "signed-verse-restart/chorus.png",
+        "sha256": "591330abda36efe1c36f0ac7c2d760f7296e360248e72dbd09d11e27be65abc7"
+      },
+      {
+        "path": "signed-verse-restart/field-verse-concert.png",
+        "sha256": "77a2b55985eec35ac92bf5664f5b5a2300b8a418ad6914b56f4d727e8ecb1b17"
+      },
+      {
+        "path": "signed-verse-restart/home-field.png",
+        "sha256": "f39c4e05b0b152e01b2f896c10e7d5770e51977408411caa3993099734bc40c3"
+      },
+      {
+        "path": "signed-verse-restart/rest-field.png",
+        "sha256": "f39c4e05b0b152e01b2f896c10e7d5770e51977408411caa3993099734bc40c3"
+      },
+      {
+        "path": "signed-verse-restart/stage-return.png",
+        "sha256": "5f9213a00dacbb7c7bf4b39fc80953e2c8af51f21bba27919f8457ddda2a35d0"
+      },
+      {
+        "path": "signed-verse-restart/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "signed-verse-restart/words.png",
+        "sha256": "8ec97d4775f1d773258138ef44a3c787bd259fb7c5bd4acac8aad3f8e7af8452"
+      },
+      {
+        "path": "unknown-save-protected/protected.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "unknown-save-protected/title.png",
+        "sha256": "c2568534f4f4a87008d3b5dc752343ae4dda614eae20f513af014b437ead598e"
+      },
+      {
+        "path": "unsigned-field-verse/before-arranging.png",
+        "sha256": "91354c111aa3194c4b235d5b953de50d68ebb5662767b51d66c4ce883c97581d"
+      },
+      {
+        "path": "unsigned-field-verse/chorus.png",
+        "sha256": "53cd3498b62e4d3316cb41c573519c0ce03542beba392b0e3d7429a585c46ac2"
+      },
+      {
+        "path": "unsigned-field-verse/harmony.png",
+        "sha256": "86d040e3181a9b52eac1fa83aa2d51971460237340fd6df9e1ea6f6cd418a8a2"
+      },
+      {
+        "path": "unsigned-field-verse/title.png",
+        "sha256": "19d168198d70bcbd9bf3a905933fd7c12edc3d9df84aec9f24ff13d271c4f28a"
+      },
+      {
+        "path": "unsigned-field-verse/words.png",
+        "sha256": "922503905c4b57817d69ac74491685a56aec213658c934a1bacb2bc8732ced6a"
+      },
+      {
+        "path": "west-first-handoff/compared.png",
+        "sha256": "d83a5ad20eb269ab834caba69914a5f057026628d7b95ddbc64b2d7798f0836a"
+      },
+      {
+        "path": "west-first-handoff/complete.png",
+        "sha256": "1c0a49aecd5b96c565e701159c13e552e21320d265eb1938540cf42096cea043"
+      },
+      {
+        "path": "west-first-handoff/lab.png",
+        "sha256": "cea7175d21e7dc4d8501e77a2338cc72344f6143ae41e75542a134a1caeb3cea"
+      },
+      {
+        "path": "west-first-handoff/order.png",
+        "sha256": "2c6aba8dc04717d8332e99efd51348fef5e1fdc3dae0cd556228988155a4ff1f"
+      },
+      {
+        "path": "west-first-handoff/restored-rim.png",
+        "sha256": "a29a63fc9c742880b9102365a795b7696a4db9a1de2348a3c7007614ebe978d4"
+      },
+      {
+        "path": "west-first-handoff/title.png",
+        "sha256": "ed53acf183015c2e0510dc6eb1e23cc5ed48ed19ff527129a6e726737c139a30"
+      },
+      {
+        "path": "west-first/order.png",
+        "sha256": "a29a63fc9c742880b9102365a795b7696a4db9a1de2348a3c7007614ebe978d4"
+      },
+      {
+        "path": "west-first/title.png",
+        "sha256": "52c4c65e186af80014119a8130e95535ece7cd146d9e27155df024298285fcac"
+      }
+    ]
+  },
+  "hoof_integrated_comparison": {
+    "commit": "75246f657c6b4bca22a9948eb0c120fb72eb3a59",
+    "tree": "ef416e360b418ac8e47f0a3587848d95a7f5f428",
+    "rom_sha256": "322e12b557e22cf5b1408ccd2c3ea95d579e852a3003a6782e92ad019477cbdb",
+    "isolated_rom_sha256": "3da596d45befd8aa671b7bf6725d83865843a89a3be46724b5c511bf42601df4",
+    "byte_identical_to_isolated": false,
+    "rom_bytes": 33554432,
+    "iwram_static_bytes": 25116,
+    "ewram_static_bytes": 150116,
+    "ewram_free_bytes": 112028,
+    "sections": {
+      ".crt0": {
+        "bytes": 488,
+        "address": 134217728
+      },
+      ".text": {
+        "bytes": 221880,
+        "address": 134218216
+      },
+      ".rodata": {
+        "bytes": 5592464,
+        "address": 134440096
+      },
+      ".ARM.exidx": {
+        "bytes": 8,
+        "address": 140032560
+      },
+      ".iwram": {
+        "bytes": 11472,
+        "address": 50331648
+      },
+      ".ovl_3d": {
+        "bytes": 4996,
+        "address": 50343120
+      },
+      ".ovl_2d": {
+        "bytes": 8592,
+        "address": 50343120
+      },
+      ".ovl_room": {
+        "bytes": 784,
+        "address": 50343120
+      },
+      ".ovl_ui": {
+        "bytes": 4164,
+        "address": 50343120
+      },
+      ".ovl_ow": {
+        "bytes": 10700,
+        "address": 50343120
+      },
+      ".iwram_ovl_scratch": {
+        "bytes": 0,
+        "address": 50353820
+      },
+      ".iwram_bss": {
+        "bytes": 2944,
+        "address": 50353820
+      },
+      ".mailbox": {
+        "bytes": 80,
+        "address": 33554432
+      },
+      ".data": {
+        "bytes": 136,
+        "address": 33554512
+      },
+      ".bss": {
+        "bytes": 149900,
+        "address": 33554648
+      },
+      ".noinit": {
+        "bytes": 0,
+        "address": 33704548
+      },
+      ".debug_info": {
+        "bytes": 1105774,
+        "address": 0
+      },
+      ".debug_abbrev": {
+        "bytes": 87613,
+        "address": 0
+      },
+      ".debug_line": {
+        "bytes": 584770,
+        "address": 0
+      },
+      ".debug_frame": {
+        "bytes": 37220,
+        "address": 0
+      },
+      ".debug_str": {
+        "bytes": 79303,
+        "address": 0
+      },
+      ".debug_aranges": {
+        "bytes": 12088,
+        "address": 0
+      },
+      ".debug_rnglists": {
+        "bytes": 67181,
+        "address": 0
+      },
+      ".debug_loclists": {
+        "bytes": 513212,
+        "address": 0
+      },
+      ".debug_line_str": {
+        "bytes": 414,
+        "address": 0
+      }
+    },
+    "rom_payload_bytes": 5855684,
+    "main_stack_capacity_bytes": 6884,
+    "irq_stack_bytes": 672,
+    "isolated_3d_overlay_bytes": 5052,
+    "integrated_3d_overlay_bytes": 4996
+  }
+}

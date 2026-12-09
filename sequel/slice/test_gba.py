@@ -14,7 +14,8 @@ import struct
 import subprocess
 import sys
 import zlib
-from home_day_checks import home_snapshot, home_events, check_home_cancel, check_home_care
+from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_care,
+                             check_home_shop, check_shop_negative_controls)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "gba/tools"))
@@ -701,6 +702,103 @@ def home_care_journey(journey, routine_image):
         "kitchen_return": events[0][-1], "payload_bytes": len(cared)}, indent=2) + "\n")
 
 
+def home_shop_journey(journey, care_image):
+    """Plan provisions explicitly, retain real costs through a cold save."""
+    path = journey.out / "home-shop.sav"
+    path.write_bytes(care_image)
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    before = record(care_image)
+    body = ("press A\nhold RIGHT A 12\nshot pantry-chord\npress B\n"
+            "press A\npress RIGHT\npress DOWN\nshot pantry-cancel\nhold A 12\n"
+            "press START\nexpect-log Hoof: save ok\n")
+    journey.run("home-shop-cancel", path, body)
+    cancelled = record(path.read_bytes())
+    check_home_cancel(before, cancelled)
+    require(not home_events((journey.out / "home-shop-cancel/run.log").read_text()),
+            "page/confirm chord, held buttons or pantry cancellation spent a day")
+    body = ("press A\nhold RIGHT 12\nshot pantry\n"
+            "fps start\nwait 60\nexpect-fps 29 home-pantry-plan\nexpect-logic 29 home-pantry-plan\n"
+            "press LEFT\nshot home-plans\npress RIGHT\n"
+            "press START\nexpect-log Hoof: save ok\nshot pantry-saved\n"
+            "hold A 12\nexpect-log Hoof: home day plan=shop\nshot shop-unsaved\n"
+            "fps start\nwait 60\nexpect-fps 29 home-pantry-result\nexpect-logic 29 home-pantry-result\n"
+            "press START\nexpect-log Hoof: save ok\nshot shop-saved\n"
+            "hold A 12\nwait 80\npress B\nshot shop-needs\npress B\n")
+    journey.run("home-shop-day", path, body)
+    bought_image = path.read_bytes()
+    bought = record(bought_image)
+    events = home_events((journey.out / "home-shop-day/run.log").read_text())
+    require(len(events) == 1 and events[0][0] == "shop", "held controls repeated a shopping day")
+    state = check_home_shop(cancelled, bought, events[0][-1])
+    require(events[0][1:4] == (state["day"], state["food"], state["serial"]),
+            "shopping log and physical flash disagree")
+    negatives = check_shop_negative_controls(cancelled, bought)
+    journey.run("home-shop-restart", path,
+                "press A\npress RIGHT\nshot restored-pantry\npress B\n"
+                "press B\nshot restored-needs\npress B\n")
+    require(path.read_bytes() == bought_image, "reading restored provisions auto-wrote the flash")
+    require((journey.out / "home-shop-day/shop-needs.png").read_bytes() ==
+            (journey.out / "home-shop-restart/restored-needs.png").read_bytes(),
+            "displayed shopping needs changed after cold boot")
+    journey.run("home-shop-resave", path, "press START\nexpect-log Hoof: save ok\n")
+    restored = record(path.read_bytes())
+    require(home_snapshot(restored) == dict(state, generation=state["generation"] + 1) and
+            restored[436:508] == bought[436:508],
+            "cold-boot live RAM lost provisions, charged again, or changed story credits")
+    (journey.out / "home-shop-state.json").write_text(json.dumps({
+        "before": home_snapshot(before), "cancelled": home_snapshot(cancelled),
+        "bought": state, "restored": home_snapshot(restored),
+        "kitchen_return": events[0][-1], "negative_controls": negatives,
+        "payload_bytes": len(bought)}, indent=2) + "\n")
+
+
+def home_shop_compat(journey, old_rom):
+    """Prove an actual earlier cartridge can read and resave SHOP history."""
+    old_rom = old_rom.resolve()
+    require(old_rom.is_file(), "old compatibility cartridge is missing")
+    path = journey.out / "home-shop-compat.sav"
+    path.write_bytes((journey.out / "home-shop.sav").read_bytes())
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    before = record(path.read_bytes())
+    before_state = home_snapshot(before)
+    require(any(p["action"] == 3 for p in before_state["people"]),
+            "compatibility requires actual recorded SHOP history")
+    candidate = journey.args.rom
+    try:
+        journey.args.rom = old_rom
+        journey.run("home-shop-old-reader", path,
+                    "press B\nshot old-needs\npress B\npress A\nshot old-plans\npress B\n"
+                    "press START\nexpect-log Hoof: save ok\n")
+    finally:
+        journey.args.rom = candidate
+    older = record(path.read_bytes())
+    require(home_snapshot(older) == dict(before_state, generation=before_state["generation"] + 1) and
+            older[12:432] == before[12:432] and older[436:508] == before[436:508],
+            "earlier cartridge lost SHOP state, needs, resources or story credits")
+    journey.run("home-shop-old-resave-reload", path,
+                "press A\npress RIGHT\nshot pantry-after-old-save\npress B\n"
+                "press B\nshot reloaded-needs\npress B\npress START\nexpect-log Hoof: save ok\n")
+    restored = record(path.read_bytes())
+    require(home_snapshot(restored) == dict(before_state, generation=before_state["generation"] + 2) and
+            restored[12:432] == before[12:432] and restored[436:508] == before[436:508],
+            "candidate did not retain the earlier cartridge's live resave")
+    require((journey.out / "home-shop-old-reader/old-needs.png").read_bytes() ==
+            (journey.out / "home-shop-old-resave-reload/reloaded-needs.png").read_bytes(),
+            "old and new cartridge disagree on the displayed shopping needs")
+    (journey.out / "home-shop-compat.json").write_text(json.dumps({
+        "old_rom_sha256": sha(old_rom.read_bytes()), "candidate_rom_sha256": sha(candidate.read_bytes()),
+        "before": before_state, "older_live_resave": home_snapshot(older),
+        "candidate_live_resave": home_snapshot(restored), "payload_bytes": len(restored)}, indent=2) + "\n")
+
+
 def field_lyrics(journey):
     for signed in (False, True):
         # Both checkpoints are at the south peg with the Parks report filed.
@@ -967,6 +1065,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", type=Path, default=ROOT / "gba/build/hoof.gba")
     parser.add_argument("--harness", type=Path, default=ROOT / "gba/build/harness")
+    parser.add_argument("--compat-rom", type=Path, help="optional prior Hoof cartridge for actual SHOP cold-load/resave")
     parser.add_argument("--out", type=Path, default=ROOT / "gba/build/hoof-journey")
     args = parser.parse_args()
     args.rom, args.harness = args.rom.resolve(), args.harness.resolve()
@@ -1102,6 +1201,9 @@ def main():
     relief_journey(journey, confirmed)
     home_day_journey(journey, (journey.out / "relief.sav").read_bytes())
     home_care_journey(journey, (journey.out / "home-day.sav").read_bytes())
+    home_shop_journey(journey, (journey.out / "home-care.sav").read_bytes())
+    if args.compat_rom:
+        home_shop_compat(journey, args.compat_rom)
 
     report = {"rom_sha256": sha(args.rom.read_bytes()), "processes": len(journey.runs),
               "payload_bytes": 512, "physical_flash_bytes": FLASH_SIZE,

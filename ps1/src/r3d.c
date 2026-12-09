@@ -662,15 +662,21 @@ void r3_billboard(const DoomoBillboard *bb, int32_t bx, int32_t by, int32_t bz,
             }
             xf3(&q[0], &q[1], &q[2]);
             xf1(&q[3]);
-            for (i = 0; i < 4; i++)
-                if (q[i].sz < R3_CLIPZ || SX(&q[i]) <= -1000 || SX(&q[i]) >= 1000 ||
-                    SY(&q[i]) <= -1000 || SY(&q[i]) >= 1000)
-                    goto next_tile;
             {
-                int minx = SX(&q[0]) < SX(&q[1]) ? SX(&q[0]) : SX(&q[1]);
-                int maxx = SX(&q[0]) > SX(&q[1]) ? SX(&q[0]) : SX(&q[1]);
-                int miny = SY(&q[0]) < SY(&q[1]) ? SY(&q[0]) : SY(&q[1]);
-                int maxy = SY(&q[2]) > SY(&q[3]) ? SY(&q[2]) : SY(&q[3]);
+                int minx = SX(&q[0]), maxx = minx;
+                int miny = SY(&q[0]), maxy = miny;
+                /* Pitch gives an upright tile different top/bottom depths.
+                 * Its lower edge can reach the viewport while both upper
+                 * corners are outside, so include all four projected corners. */
+                for (i = 0; i < 4; i++) {
+                    int x = SX(&q[i]), y = SY(&q[i]);
+                    if (q[i].sz < R3_CLIPZ || x <= -1000 || x >= 1000 || y <= -1000 || y >= 1000)
+                        goto next_tile;
+                    if (x < minx) minx = x;
+                    if (x > maxx) maxx = x;
+                    if (y < miny) miny = y;
+                    if (y > maxy) maxy = y;
+                }
                 if (maxx < c->vx || minx >= c->vx + c->vw || maxy < c->vy || miny >= c->vy + c->vh)
                     goto next_tile;
             }
