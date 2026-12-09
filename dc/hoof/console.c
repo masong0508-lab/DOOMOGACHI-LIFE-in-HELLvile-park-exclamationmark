@@ -8,26 +8,66 @@
 #include "game.h"
 #include "hoof_dc.h"
 #include "hoof_platform.h"
+#include "card.h"
+
+static volatile uint32_t card_epoch;
+static uint32_t seen_epoch, checkpoint_epoch;
+static maple_device_t *seen_card;
+
+static void card_changed(maple_device_t *card, void *user)
+{
+    (void)card; (void)user;
+    ++card_epoch;                       /* IRQ context: only record the change. */
+}
+
+void dc_hoof_card_init(void)
+{
+    /* The Hoof executable does not initialize the original game's VMU
+     * adapter. KOS has one callback per driver: future VMU users must
+     * share these notifications instead of replacing them. */
+    maple_attach_callback(MAPLE_FUNC_MEMCARD, card_changed, NULL);
+    maple_detach_callback(MAPLE_FUNC_MEMCARD, card_changed, NULL);
+    seen_card = NULL;
+    seen_epoch = card_epoch;
+    dc_hoof_cache_enable(1);
+}
 
 static int read_block(void *ctx, int block, uint8_t *dst)
 {
-    return vmu_block_read(ctx, (uint16_t)block, dst) != 0;
+    int result;
+    if (card_epoch != checkpoint_epoch) return 1;
+    result = vmu_block_read(ctx, (uint16_t)block, dst);
+    return result != 0 || card_epoch != checkpoint_epoch;
 }
 
 static int write_block(void *ctx, int block, const uint8_t *src)
 {
-    return vmu_block_write(ctx, (uint16_t)block, src) != 0;
+    int result;
+    if (card_epoch != checkpoint_epoch) return 1;
+    result = vmu_block_write(ctx, (uint16_t)block, src);
+    return result != 0 || card_epoch != checkpoint_epoch;
 }
 
 static int checkpoint(HoofSlice *s, int writing)
 {
+    uint32_t epoch = card_epoch;
     maple_device_t *card = maple_enum_type(0, MAPLE_FUNC_MEMCARD);
     VmuIo io = { read_block, write_block, NULL, card };
     int result;
+    if (card != seen_card || epoch != seen_epoch) {
+        dc_hoof_cache_forget();
+        seen_card = card;
+        seen_epoch = epoch;
+    }
     if (!card) return writing ? dc_hoof_save(NULL, s) : dc_hoof_load(NULL, s);
     dc_audio_stall(1);
     vmufs_mutex_lock();
-    result = writing ? dc_hoof_save(&io, s) : dc_hoof_load(&io, s);
+    checkpoint_epoch = epoch;
+    if (card_epoch != epoch) {
+        dc_hoof_cache_forget();
+        result = writing ? 0 : HOOF_SAVE_IO;
+    } else result = writing ? dc_hoof_save(&io, s) : dc_hoof_load(&io, s);
+    if (card_epoch != epoch) dc_hoof_cache_forget();
     vmufs_mutex_unlock();
     dc_pacing_reset();
     return result;
@@ -51,6 +91,7 @@ void dc_hoof_run(void)
 {
     dc_audio_init();
     dc_pad_init();
+    dc_hoof_card_init();
     hoof_game_init();
     dc_pacing_reset();
     for (;;) {

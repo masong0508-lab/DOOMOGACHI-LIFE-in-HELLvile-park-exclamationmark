@@ -1,0 +1,59 @@
+name: Hoof VMU paired save measurement
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [measure/hoof-vmu-cache-20261209]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      EGL_PLATFORM: surfaceless
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 2b7485118f0186ed7d222fc8bf146f7877644dcb
+          path: baseline
+      - name: Install emulator dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends gcc g++ make git gh python3 python3-pil zip libegl-dev libgl-dev libgles2-mesa-dev libasound2-dev libpng-dev zlib1g-dev
+      - name: Pinned KallistiOS toolchain
+        uses: ./.github/actions/setup-kos
+        with:
+          prefix: ~/dc
+          jobs: '4'
+      - name: Build both Hoof discs with the same toolchain
+        run: |
+          set -euo pipefail
+          make -C baseline/dc -j"$(nproc)" hoof
+          make -C baseline/dc HOOF_SLICE=1 check-elf "$PWD/baseline/dc/build/hoof/hoof.nm"
+          make -C dc -j"$(nproc)" hoof
+          make -C dc HOOF_SLICE=1 check-elf "$PWD/dc/build/hoof/hoof.nm"
+          make -C dc/harness all flycast
+      - name: Fetch the exact earned VMU checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16342840243/zip" > fixture.zip
+          echo '35c6d4f62074c121d163a218ba2857dcb513cbc81455d9a75f31ae56d06a5dad  fixture.zip' | sha256sum --check
+      - name: Compare three fresh save runs per disc
+        run: python3 dc/tools/measure_hoof_vmu.py --baseline baseline --fixture-zip fixture.zip --out measurements
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoof-vmu-paired-measurements
+          path: measurements/
+          retention-days: 14
+          if-no-files-found: warn
