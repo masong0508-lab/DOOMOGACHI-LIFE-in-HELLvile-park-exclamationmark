@@ -136,9 +136,11 @@ jobs:
         run: python3 ps2/tests/test_gs_queue_recycle.py
       - name: Verify Play! game-tick telemetry and emulator harness
         run: |
-          python3 -m py_compile ps2/tools/play_biosfree_smoke.py ps2/tools/probe_log.py ps2/tools/pcsx2_visual_check.py ps2/tools/check_story_progress.py ps2/tools/check_story_causality.py
+          python3 -m py_compile ps2/tools/play_biosfree_smoke.py ps2/tools/play_capture.py ps2/tools/cadence_log.py ps2/tools/probe_log.py ps2/tools/pcsx2_visual_check.py ps2/tools/check_story_progress.py ps2/tools/check_story_causality.py
           python3 -m unittest discover -s ps2/tests -p test_story_causality.py -v
           python3 -m unittest discover -s ps2/tests -p test_play_x11_keyscript.py -v
+          python3 -m unittest discover -s ps2/tests -p test_play_console.py -v
+          python3 -m unittest discover -s ps2/tests -p test_cadence_log.py -v
           python3 ps2/tools/play_biosfree_smoke.py --help >/dev/null
           python3 ps2/tools/pcsx2_visual_check.py --help >/dev/null
           python3 ps2/tests/probe_log_test.py
@@ -363,8 +365,8 @@ jobs:
     name: Hoof disc controller and cold-boot save
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
-    # The complete 25-process route includes 637 seconds of fixed input waits.
-    timeout-minutes: 15
+    # Keep the full 637 seconds of input waits even on a cold Flatpak install.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install virtual display, controller and capture tools
@@ -376,18 +378,46 @@ jobs:
         with:
           name: hoof-ps2
           path: ps2/build/hoof-release
-      - name: Play Hoof from disc and recover the same walk after reboot
+      - name: Prepare Play! for the Hoof cold boots
         run: |
+          set -eu
           mkdir -p "$RUNNER_TEMP/hoof-emulator"
           cd "$RUNNER_TEMP/hoof-emulator"
-          curl --fail --location --retry 3 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage
-          echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
-          chmod +x Play.AppImage
-          ./Play.AppImage --appimage-extract > /dev/null
-          cd "$GITHUB_WORKSPACE"
+          if curl --fail --location --connect-timeout 12 --max-time 60 --retry 1 \
+            'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage; then
+            # A downloaded image with a bad digest must fail the job.
+            echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
+            chmod +x Play.AppImage
+            ./Play.AppImage --appimage-extract > /dev/null
+            echo "HOOF_PLAY=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
+          else
+            echo "::warning::AppImage download unavailable. Using the same Flathub Play! as the main disc."
+            sudo apt-get install -y --no-install-recommends flatpak
+            dbus-run-session -- bash -ec '
+              flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+              flatpak install --user --noninteractive --assumeyes flathub org.purei.Play
+              flatpak info --user org.purei.Play
+            '
+            # Mirror the profile and card for each independent test session.
+            cat > play-flatpak <<'SH'
+          #!/bin/sh
+          set -eu
+          config="${XDG_CONFIG_HOME:?}"
+          unset XDG_CONFIG_HOME
+          exec flatpak run --user --filesystem="$(dirname "$2"):ro" \
+            --filesystem="$config" --env="XDG_CONFIG_HOME=$config" \
+            --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
+            --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GALLIUM_DRIVER=llvmpipe \
+            --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play "$@"
+          SH
+            chmod +x play-flatpak
+            echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
+          fi
+      - name: Play Hoof from disc and recover the same walk after reboot
+        run: |
           # Keep the verified keyboard-repeat setting across separate Play! boots.
-          xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
-            "$RUNNER_TEMP/hoof-emulator/squashfs-root/AppRun" \
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
+            "$HOOF_PLAY" \
             ps2/build/hoof-release/hoof_ps2.iso ps2/build/hoof-play
       - name: Preserve Hoof controller and card evidence
         if: always()
@@ -404,14 +434,24 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install Xvfb, Flatpak and screenshot tools
+      - name: Install Xvfb and screenshot tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak xvfb xauth imagemagick mesa-utils libgl1-mesa-dri xdotool
-          dbus-run-session -- bash -ec '
-            flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-            flatpak install --user --noninteractive --assumeyes flathub org.purei.Play
-          '
+          sudo apt-get install -y --no-install-recommends xvfb xauth imagemagick mesa-utils libgl1-mesa-dri libgl1 libegl1 libx11-xcb1 xdotool
+      - name: Pin the original-game Play emulator and retain its exact identity
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/original-play-emulator"
+          cd "$RUNNER_TEMP/original-play-emulator"
+          curl --fail --location --retry 3 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage
+          echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
+          chmod +x Play.AppImage
+          ./Play.AppImage --appimage-extract > /dev/null
+          echo "PLAY_EMULATOR=$RUNNER_TEMP/original-play-emulator/squashfs-root/AppRun" >> "$GITHUB_ENV"
+          echo "PLAY_EMULATOR_PACKAGE=$RUNNER_TEMP/original-play-emulator/Play.AppImage" >> "$GITHUB_ENV"
+          # Hosted Xvfb has no audio device. Retain this setting in each
+          # capture's provenance; these are visual/console, not audio tests.
+          echo "ALSOFT_DRIVERS=null" >> "$GITHUB_ENV"
       - name: Retrieve game ISO compiled in this workflow
         uses: actions/download-artifact@v4
         with:
@@ -473,6 +513,20 @@ jobs:
             python3 ps2/tools/play_biosfree_smoke.py \
               ps2/build/doomogachi_ps2_game_480p.iso --out ps2/build/play-480p \
               --seconds 34 --early-capture 9 --middle-capture 24 --software-gl --require-motion \
+              --x11-key Return@12 --x11-key z@14 --x11-key z@16 --x11-key z@18 --x11-key z@20
+      - name: Retrieve the existing progressive cadence diagnostic
+        uses: actions/download-artifact@v4
+        with:
+          name: doomogachi-ps2-game-480p-cadence-iso
+          path: ps2/build
+      - name: Collect and validate complete EE timing windows in Play!
+        timeout-minutes: 4
+        run: |
+          set -eu
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
+            python3 ps2/tools/play_biosfree_smoke.py \
+              ps2/build/doomogachi_ps2_game_480p_cadence.iso --out ps2/build/play-480p-cadence \
+              --seconds 46 --early-capture 9 --middle-capture 30 --software-gl --require-cadence \
               --x11-key Return@12 --x11-key z@14 --x11-key z@16 --x11-key z@18 --x11-key z@20
       - name: Retrieve independent PS2-0 hardware diagnostic ELF
         if: always()
@@ -611,4 +665,5 @@ jobs:
             ps2/build/play-pad-idle/
             ps2/build/play-pad-keys/
             ps2/build/play-480p/
+            ps2/build/play-480p-cadence/
           if-no-files-found: warn
