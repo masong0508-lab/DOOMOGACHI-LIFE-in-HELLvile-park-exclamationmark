@@ -1,0 +1,68 @@
+name: PS1 paired memory measurement
+
+on:
+  push:
+    branches: ['measure/ps1-memory-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ps1-memory-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PSN00BSDK_COMMIT: 5d9aa2d3dfc7d6e51c2eb942ab4cdbae5571a40a
+  PSXAVENC_COMMIT: 82f3871c5fe5e82e71016a6636aba25ddddf2ca8
+  DEBIAN_FRONTEND: noninteractive
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-ps1-${{ runner.os }}-noble-v1
+      - name: Install the shared compiler
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: |
+          sh tools/ci_apt.sh gcc g++ make python3 cmake ninja-build gcc-mipsel-linux-gnu g++-mipsel-linux-gnu binutils-mipsel-linux-gnu
+          mkdir -p memory-evidence
+          mipsel-linux-gnu-gcc --version > memory-evidence/compiler.txt
+      - uses: ./.github/actions/setup-psn00bsdk
+        with:
+          commit: ${{ env.PSN00BSDK_COMMIT }}
+      - uses: ./.github/actions/setup-psxavenc
+        with:
+          commit: ${{ env.PSXAVENC_COMMIT }}
+      - name: Verify relocation and callback rules
+        run: |
+          python3 ps1/tools/test_tools.py
+          python3 ps1/tools/test_ovl_guard.py
+      - name: Build and measure unchanged full-game variants
+        run: python3 ps1/tools/measure_memory_variants.py | tee memory-evidence/comparison.log
+      - name: Retain checksums
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path('memory-evidence')
+          root.mkdir(exist_ok=True)
+          files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS.txt')
+          (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in files))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ps1-memory-variants
+          path: memory-evidence/
+          if-no-files-found: error
