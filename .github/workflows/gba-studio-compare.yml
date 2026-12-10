@@ -49,10 +49,11 @@ jobs:
               shutil.copy2(candidate/'gba/benchmarks/studio-before'/Path(path).name,baseline/path)
           tracked=subprocess.check_output(['git','ls-files','-z'],cwd=candidate).decode().split('\0')
           sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-          binding={p:{'candidate':sha(candidate/p),'baseline':sha(baseline/p)} for p in tracked if p}
+          binding={p:{'candidate':sha(candidate/p),'baseline':sha(baseline/p)} for p in tracked if p and (candidate/p).is_file()}
+          gitlinks=[line for line in subprocess.check_output(['git','ls-files','--stage'],cwd=candidate,text=True).splitlines() if line.startswith('160000 ')]
           changed={p for p,v in binding.items() if v['candidate']!=v['baseline']}
           assert changed==set(overrides),changed
-          Path('evidence/source-binding.json').write_text(json.dumps({'overrides':overrides,'tracked_files':binding},indent=2)+'\n')
+          Path('evidence/source-binding.json').write_text(json.dumps({'overrides':overrides,'tracked_files':binding,'unchanged_gitlinks':gitlinks},indent=2)+'\n')
           PY
       - name: Build both complete ordinary cartridges
         run: |
