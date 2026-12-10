@@ -8,7 +8,7 @@
 #define BA_ENTRIES 40u
 #define BA_PIX_PREFIX (4u + BA_ENTRIES * BA_ENTRY_BYTES + 64u)
 typedef struct {
-    uint32_t ret, k0, k1, gen, ptr;
+    uint32_t ret, sp, k0, k1, gen, ptr;
     unsigned top, n, valid, hit;
 } BaCall;
 static struct {
@@ -16,7 +16,7 @@ static struct {
     uint32_t last_gen, last_owner;
     unsigned enabled, memo, pool, claim, depth, begin_tick, last_tick;
     unsigned calls, returns, hits, allocations, resets, fallbacks, claims;
-    unsigned checked_images, max_top, max_n, max_image, frames, errors, drained_steps;
+    unsigned checked_images, max_top, max_n, max_image, frames, errors, drained_steps, entry_reprobes;
     char label[64];
     BaCall stack[8];
 } ba;
@@ -99,8 +99,14 @@ static int bake_audit_snapshot(BaCall *f)
 static void bake_audit_step(void)
 {
     struct ARMCore *cpu = core->cpu;
-    uint32_t pc = (uint32_t)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2u : 4u);
-    if (ba.depth && pc == ba.stack[ba.depth - 1u].ret) {
+    uint32_t pc;
+    /* ARMRun (the core->step implementation) handles pending events before
+     * choosing its next instruction. Observe that same instruction, after
+     * an event may have redirected execution into an interrupt handler. */
+    while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
+    pc = (uint32_t)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2u : 4u);
+    if (ba.depth && pc == ba.stack[ba.depth - 1u].ret &&
+        (uint32_t)cpu->gprs[13] == ba.stack[ba.depth - 1u].sp) {
         BaCall before = ba.stack[--ba.depth], after = before;
         unsigned result = (unsigned)cpu->gprs[0];
         ba.returns++;
@@ -123,13 +129,30 @@ static void bake_audit_step(void)
     }
     if (pc == ba.fn) {
         BaCall *f;
+        uint32_t sp = (uint32_t)cpu->gprs[13], ret = (uint32_t)cpu->gprs[14] & ~1u;
+        /* core->step may process a scheduled CPU event before executing
+         * the instruction just probed. Both checked ROMs start with PUSH
+         * including LR: once it executes SP must change. Same SP/LR/keys
+         * at this entry therefore names the same, still-unexecuted frame,
+         * not a second call. Distinct/nested frames remain separate. */
+        if (ba.depth && ba.stack[ba.depth - 1u].sp == sp && ba.stack[ba.depth - 1u].ret == ret) {
+            f = &ba.stack[ba.depth - 1u];
+            if (f->k0 != (uint32_t)cpu->gprs[0] || f->k1 != (uint32_t)cpu->gprs[1])
+                bake_audit_error("re-probed call frame changed its arguments before PUSH");
+            else {
+                ba.entry_reprobes++;
+                printf("BAKE_REPROBE tick=%u sp=%08x return=%08x\n", (unsigned)ticks(), sp, ret);
+            }
+            if (!failed) core->step(core);
+            return;
+        }
         if (ba.depth >= sizeof(ba.stack) / sizeof(ba.stack[0])) {
             bake_audit_error("unexpected nested bake depth");
             return;
         }
         f = &ba.stack[ba.depth++];
         memset(f, 0, sizeof(*f));
-        f->ret = (uint32_t)cpu->gprs[14] & ~1u;
+        f->ret = ret; f->sp = sp;
         f->k0 = (uint32_t)cpu->gprs[0]; f->k1 = (uint32_t)cpu->gprs[1];
         bake_audit_snapshot(f);
         ba.calls++;
@@ -169,11 +192,15 @@ static void bake_audit_begin(const char *label)
         return;
     }
     strcpy(ba.label, label);
+    if ((ba_half(ba.fn) & 0xff00u) != 0xb500u) {
+        bake_audit_error("st_bake no longer starts with the checked Thumb PUSH including LR");
+        return;
+    }
     ba.memo = (unsigned)atoi(env);
     ba.pool = 10752u - 64u - ba.memo - STUDIO_AUDIT_SONG_BYTES;
     ba.claim = BA_PIX_PREFIX + ba.memo + ba.pool + STUDIO_AUDIT_EZ_BYTES;
     ba.calls = ba.returns = ba.hits = ba.allocations = ba.resets = ba.fallbacks = ba.claims = 0;
-    ba.checked_images = ba.max_top = ba.max_n = ba.max_image = ba.frames = ba.errors = ba.depth = ba.drained_steps = 0;
+    ba.checked_images = ba.max_top = ba.max_n = ba.max_image = ba.frames = ba.errors = ba.depth = ba.drained_steps = ba.entry_reprobes = 0;
     ba.begin_tick = ticks(); ba.last_tick = ~0u;
     ba.last_gen = ba_rd(ba.gen_addr); ba.last_owner = ba_rd(ba.owner_addr);
     ba.enabled = 1;
@@ -190,15 +217,21 @@ static void bake_audit_end(void)
         bake_audit_step();
         ba.drained_steps++;
     }
-    if (ba.depth && !failed) bake_audit_error("in-flight bake did not return within the closing instruction budget");
+    if (ba.depth && !failed) {
+        struct ARMCore *cpu = core->cpu;
+        BaCall *f = &ba.stack[ba.depth - 1u];
+        fprintf(stderr, "BAKE_PENDING depth=%u entry_sp=%08x return=%08x current_sp=%08x current_pc=%08x\n",
+                ba.depth, f->sp, f->ret, (uint32_t)cpu->gprs[13], (uint32_t)cpu->gprs[15]);
+        bake_audit_error("in-flight bake did not return within the closing instruction budget");
+    }
     if (!ba.calls || ba.returns != ba.calls || ba.depth || !ba.checked_images || !ba.frames)
         bake_audit_error("missing entry, return, frame or image-bounds observations");
     printf("BAKE_AUDIT {\"window\":\"%s\",\"memo_bytes\":%u,\"pool_bytes\":%u,\"claim_bytes\":%u,"
            "\"first_tick\":%u,\"last_tick\":%u,\"frames_with_calls\":%u,\"calls\":%u,\"returns\":%u,"
            "\"hits\":%u,\"allocations\":%u,\"pool_resets\":%u,\"fallbacks\":%u,\"studio_claims\":%u,"
-           "\"images_checked\":%u,\"max_top\":%u,\"max_entries\":%u,\"max_image_pixels\":%u,\"closing_instructions\":%u,\"errors\":%u}\n",
+           "\"images_checked\":%u,\"max_top\":%u,\"max_entries\":%u,\"max_image_pixels\":%u,\"closing_instructions\":%u,\"entry_reprobes\":%u,\"errors\":%u}\n",
            ba.label, ba.memo, ba.pool, ba.claim, ba.begin_tick, (unsigned)ticks(), ba.frames,
            ba.calls, ba.returns, ba.hits, ba.allocations, ba.resets, ba.fallbacks, ba.claims,
-           ba.checked_images, ba.max_top, ba.max_n, ba.max_image, ba.drained_steps, ba.errors);
+           ba.checked_images, ba.max_top, ba.max_n, ba.max_image, ba.drained_steps, ba.entry_reprobes, ba.errors);
     ba.enabled = 0;
 }

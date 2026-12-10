@@ -45,7 +45,18 @@ finishes only calls whose entries it already saw, with unchanged input and a one
 returns receive the same metadata checks; a missing return still fails. The JSON records `closing_instructions`
 explicitly. Run 48451052648 exposed this observer boundary: baseline completed 160 calls, while the candidate
 had completed 160 with a 161st still in flight. All observed bounds, allocations, fallback and reset checks were
-clean. The bounded close fixes the diagnostic boundary without changing game code or discarding a call.
+clean. Run 48452381553 showed the unmatched record did not complete even while the mailbox stayed held: it was
+an extra entry observation, rather than a running allocation. The observer now identifies a call by entry SP and
+return address. It requires the checked Thumb PUSH-with-LR prologue in both unchanged ROMs. A second sample of
+the same SP/LR/arguments at that instruction is counted as `entry_reprobes`, because executing PUSH would have
+changed SP. This handles CPU events serviced before the probed instruction executes without dropping a distinct
+call. Returns must restore the recorded SP. Both genuine unmatched returns and changed prologues still fail closed.
+
+The observer also matches the emulator's actual instruction order: mGBA 0.10.3 `ARMRun()` processes pending
+CPU events before choosing and executing its instruction. The observer services those pending events before
+reading PC, so an IRQ redirection cannot be mistaken for execution of the pre-event instruction.
+Primary source: https://github.com/mgba-emu/mgba/blob/0.10.3/src/arm/arm.c (`ARMRun`);
+https://github.com/mgba-emu/mgba/blob/0.10.3/src/gba/core.c (`_GBACoreStep`).
 
 The four windows are `choir_cold`, `choir_steady`, `scratch_reclaim` and `choir_after_concert`. The first and third
 include the actual transition. Each steady window observes 12 fully drawn ticks. The score is Park United!, filling
@@ -59,8 +70,9 @@ remain the responsibility of the already completed 122-frame/six-shot uninstrume
 ## Local verification completed
 
 `make_harness.py --prepare-only` generated the harness and probed the 864/1,376-byte layout successfully. Python
-syntax checks passed. `test_observer.c` compiled with `-Wall -Wextra -Werror` and verified one real allocation,
-one hit, a pending return completed at the interval boundary, and intentional rejection of a corrupted image pointer. The native translation of the exact input route
+syntax checks passed. `test_observer.c` compiled with `-Wall -Wextra -Werror` and verified an allocation classification,
+one hit, an event redirecting execution before the sampled instruction, a same-frame entry sampled twice,
+a pending return completed at the interval boundary, and intentional rejection of a corrupted image pointer. The native translation of the exact input route
 passed scene expectations with 746 prompt bars, zero too wide and zero naming an unavailable button. All five
 required symbols exist in both downloaded ordinary ARM nm files.
 

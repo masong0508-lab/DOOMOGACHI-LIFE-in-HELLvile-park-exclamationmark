@@ -7,9 +7,14 @@
 #include <ctype.h>
 #include <assert.h>
 #define MODE_THUMB 1
+#define MODE_ARM 0
 #define STUDIO_AUDIT_SONG_BYTES 864
 #define STUDIO_AUDIT_EZ_BYTES 1376
-struct ARMCore { int32_t gprs[16]; int executionMode; };
+struct ARMCore {
+    int32_t gprs[16]; int executionMode;
+    int32_t cycles, nextEvent;
+    struct { void (*processEvents)(struct ARMCore *); } irqh;
+};
 struct mCore {
     void *cpu;
     uint32_t (*busRead32)(struct mCore *, uint32_t);
@@ -29,12 +34,22 @@ static uint32_t read32(struct mCore *c, uint32_t at)
 }
 static uint16_t read16(struct mCore *c, uint32_t at)
 {
-    uint16_t v; (void)c; assert(at >= 0x02000000u && at < 0x0203ffffu);
+    uint16_t v; (void)c;
+    if (at == ba.fn) return 0xb5f0;
+    assert(at >= 0x02000000u && at < 0x0203ffffu);
     memcpy(&v, ram + at - 0x02000000u, sizeof(v)); return v;
 }
 static void write32(uint32_t at, uint32_t v) { memcpy(ram + at - 0x02000000u, &v, 4); }
 static void write16(uint32_t at, uint16_t v) { memcpy(ram + at - 0x02000000u, &v, 2); }
 static unsigned return_after;
+static unsigned events_seen;
+static void service_event(struct ARMCore *cpu)
+{
+    events_seen++;
+    cpu->nextEvent = 100;
+    cpu->executionMode = MODE_ARM;
+    cpu->gprs[15] = 0x00000004;
+}
 static void step(struct mCore *c)
 {
     struct ARMCore *cpu = c->cpu;
@@ -54,7 +69,8 @@ static void leave(struct ARMCore *cpu)
 }
 int main(void)
 {
-    struct ARMCore cpu = { {0}, MODE_THUMB };
+    struct ARMCore cpu = { .executionMode = MODE_THUMB, .nextEvent = 1,
+                           .irqh = { .processEvents = service_event } };
     struct mCore machine = { &cpu, read32, read16, step };
     uint32_t p = 0x02001000u, e = p + 4u;
     core = &machine;
@@ -77,6 +93,18 @@ int main(void)
     enter(&cpu); leave(&cpu);
     assert(!failed && ba.calls == 2 && ba.returns == 2 && ba.allocations == 1 && ba.hits == 1);
     bake_audit_end();
+    bake_audit_begin("event_before_probed_instruction");
+    cpu.cycles = cpu.nextEvent;
+    enter(&cpu);
+    assert(events_seen == 1 && ba.calls == 0);       /* IRQ runs before the entry's PUSH */
+    cpu.executionMode = MODE_THUMB;
+    enter(&cpu); leave(&cpu);
+    bake_audit_end();
+    assert(!failed && ba.calls == 1 && ba.returns == 1 && ba.hits == 1);
+    bake_audit_begin("same_entry_sampled_twice");
+    enter(&cpu); enter(&cpu); leave(&cpu);
+    bake_audit_end();
+    assert(!failed && ba.calls == 1 && ba.returns == 1 && ba.hits == 1 && ba.entry_reprobes == 1);
     bake_audit_begin("pending_return_at_boundary");
     enter(&cpu);
     return_after = 3;
@@ -86,6 +114,6 @@ int main(void)
     write32(e + 12u, p + BA_PIX_PREFIX + 48 + ba.pool - 4);
     enter(&cpu);
     assert(failed && ba.errors == 1);
-    puts("observer self-check passed: allocation, hit, bounded pending return and invalid-image rejection");
+    puts("observer self-check passed: allocation, hit, event-before-instruction, identical-frame re-probe, bounded pending return and invalid-image rejection");
     return 0;
 }
