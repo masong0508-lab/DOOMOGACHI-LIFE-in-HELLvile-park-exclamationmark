@@ -8,7 +8,7 @@ on:
       baseline:
         description: Baseline commit for the same-toolchain comparison
         required: true
-        default: 1cf1a4764dc2afa3ac99f509a71244a61a10d0e3
+        default: c0e254357c7ce87e070a05f79de7a8a798b46912
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           path: candidate
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.baseline || '1cf1a4764dc2afa3ac99f509a71244a61a10d0e3' }}
+          ref: ${{ inputs.baseline || 'c0e254357c7ce87e070a05f79de7a8a798b46912' }}
           path: baseline
       - uses: actions/cache@v4
         with:
