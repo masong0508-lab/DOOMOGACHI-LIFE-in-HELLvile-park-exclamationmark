@@ -51,6 +51,7 @@
 #include "doomo/tips.h"
 #include "doomo/story_vm.h"
 #include "doomo/font.h"
+#include "doomo/lang.h"
 #include "doomo/life.h"
 #include "doomo/family.h"
 #include "doomo/playas.h"
@@ -308,7 +309,8 @@ typedef struct HomeScn {
     /* the haunting / 3 AM / lights out / sleep */
     uint8_t  hn, hn_age, sleep_age;
     /* Open house and rating. During HK_VISIT, ids[0] is the cohabitant,
-     * ids[1] their packed floor tile and ids_n is 0/1; no new scene RAM. */
+     * ids[1] their tile, ids[2] the selected resident and ids_n is 0/1.
+     * The selected person is distinct from visit.id's shared address. */
     uint8_t  oh_n, oh_age, oh_ids_n;
     uint16_t oh_ids[3];
     /* Hold the Door */
@@ -326,6 +328,7 @@ static HomeScn *H;
 static int8_t resume_arg_set;        /* .bss: re-enter after the scratch was taken */
 static int    resume_arg;
 static void place_housemate(void);
+static int visit_person(void) { return H->oh_ids[2]; }
 
 static const char *const stat_names[HS_COUNT] = { "Comfort", "Spook", "Style", "Light", "Barricade" };
 static const char *const grade_names[HG_COUNT] = { "-", "COSY", "LIT", "HELD", "HOME", "ETERNAL" };
@@ -911,7 +914,16 @@ static void home_enter(int arg)
         H->part = PLAT_PART_HOME_VISIT;         /* the PS1 loads home_visit.c's code */
         plat_code_part(H->part);
         home_visit_gen_as(id, as, &H->ed.room, &H->visit);
-        id = H->visit.id;                 /* either door resolves to the shared home */
+        if (id >= DOOMO_MAX_RESIDENTS) id = H->visit.id;
+        H->oh_ids[2] = (uint16_t)id;
+        /* The address generates one room, but this visit is for the
+         * selected person: their wishes, gifts, thanks and reaction.
+         * Use that person's own away, ghost or possessed state too. */
+        if (id != H->visit.id) {
+            const DoomoResident *r = town_res(id);
+            H->visit.kind = (uint8_t)(r->status == RES_POSSESSED || r->status == RES_SOUL_LOST ? HVK_POSSESSED :
+                            r->status == RES_GHOST ? HVK_GHOST : r->flags & RF_TRAVELER ? HVK_AWAY : HVK_HOME);
+        }
         H->room = H->visit.room;
         H->ed.room_id = H->room;
         clear_fx();
@@ -927,7 +939,9 @@ static void home_enter(int arg)
          * They already stand at the player position, so there is no
          * separate host to draw, greet or talk to. */
         H->host_out = (uint8_t)(id == playas_avatar() || H->visit.kind == HVK_SEALED ||
-                               H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT);
+                               H->visit.kind == HVK_AWAY || H->visit.kind == HVK_VACANT ||
+                               (id != H->visit.id && (town_res(id)->activity != ACT_HOME ||
+                                                     (town_res(id)->flags & RF_TRAVELER))));
         if (!as) place_housemate();
         home_visit_log(id);
         audio_music(H->visit.music);
@@ -939,11 +953,7 @@ static void home_enter(int arg)
             H->react_line = H->visit.kind == HVK_POSSESSED ? "...come in. Stay." :
                             H->visit.kind == HVK_GHOST ? "Oh. You can see me?" :
                             r && RES_PERSONA(r, PERS_SPEECH) >= 8 ? "Oh. It's you. Come in." : "Welcome! Come in!";
-            if (H->oh_ids_n) {
-                doomo_snprintf(H->line, sizeof(H->line), "%s and %s live here. Welcome!",
-                               r->name, town_res(H->oh_ids[0])->name);
-                H->react_line = H->line;
-            }
+            if (H->oh_ids_n) H->react_line = "We share this home. Welcome!";
         } else if (H->visit.kind == HVK_AWAY) {
             DoomoResident *r = town_res(id);
             doomo_snprintf(H->line, sizeof(H->line), "A note: \"Back soon! %s\"",
@@ -1037,14 +1047,14 @@ static void place_held(void)
         if (H->ed.room.nobj >= HOME_OBJ_MAX) { nope(HPR_FULL); return; }
         rc = home_fit(&H->ed.room, H->room, H->held, H->cx, H->cy, H->held_rot, -1, &fit);
         if (rc != HPR_OK) { nope(rc); return; }
-        if (home_visit_gift(H->visit.id, H->held, H->cx, H->cy, H->held_rot,
+        if (home_visit_gift(visit_person(), H->held, H->cx, H->cy, H->held_rot,
                             H->held_pa == FURN_PAINT_DEFAULT ? -1 : H->held_pa) < 0) {
             nope(HPR_FULL);
             return;
         }
         {
             HomeObj *o = &H->ed.room.obj[H->ed.room.nobj];
-            const DoomoResident *r = town_res(H->visit.id);
+            const DoomoResident *r = town_res(visit_person());
             int thanks = -1, met;
             o->w0 = HO_W0(H->held, H->held_rot, fit.on_surface);
             o->pos = HO_POS(H->cx, H->cy);
@@ -1054,7 +1064,7 @@ static void place_held(void)
             fx_drop(H->ed.room.nobj, 0);
             H->ed.room.nobj++;
             H->ed.gen++;
-            met = home_visit_thank(H->visit.id, H->held, H->held_pa == FURN_PAINT_DEFAULT ? -1 : H->held_pa, &thanks);
+            met = home_visit_thank(visit_person(), H->held, H->held_pa == FURN_PAINT_DEFAULT ? -1 : H->held_pa, &thanks);
             if (!H->react_cool && r && !H->host_out) {
                 H->react = (uint8_t)home_visit_react(r, H->held, H->held_pa == FURN_PAINT_DEFAULT ? -1 : H->held_pa,
                                                      &H->react_line);
@@ -1305,13 +1315,13 @@ static void live_use(void)
     if (H->kind == HK_VISIT && !H->host_out) {
         int hx = FIX2INT(H->hx), hy = FIX2INT(H->hy), ddx = hx - tx, ddy = hy - ty;
         if (ddx * ddx + ddy * ddy <= 2) {
-            DoomoResident *r = town_res(H->visit.id);
+            DoomoResident *r = town_res(visit_person());
             uint8_t w[3];
-            if (home_talk_enter(H->visit.id)) return;      /* native host: the live Talk screen */
+            if (home_talk_enter(visit_person())) return;  /* native host: the live Talk screen */
 #ifdef DOOMO_HAS_TALK                                      /* not on the PS1: no new resident byte there */
             if (home_talk_note()) return;                  /* DC10B: the bank is still loading: a note */
 #endif
-            home_visit_wants(H->visit.id, w);
+            home_visit_wants(visit_person(), w);
             doomo_snprintf(H->line, sizeof(H->line), "I wish I had %s.", home_visit_want_text(w[(H->t >> 4) % 3]));
             H->react = HVR_DAWNING;
             H->react_age = 0;
@@ -2101,7 +2111,7 @@ static void home_floor_occupancy(const HomeRoom *r, uint16_t occ[16])
 static void place_housemate(void)
 {
     uint16_t occ[16];
-    int id = family_shared_partner(H->visit.id), x, y;
+    int id = family_shared_partner(visit_person()), x, y;
     if (id < 0) return;
     home_floor_occupancy(&H->ed.room, occ);
     for (y = 1; y < room_d(); y++) for (x = 1; x < room_w(); x++) {
@@ -2170,7 +2180,7 @@ static void build_actors(DoomoRoomView *v)
             H->hy = DOOMO_MAX(FIX_ONE / 4, INT2FIX(3) + FIX_ONE / 2 - run);
             z = hop_z(t2);
         }
-        a = add_actor(bodyspr_image(H->visit.id, dir, 0), H->hx + jit, H->hy, z);
+        a = add_actor(bodyspr_image(visit_person(), dir, 0), H->hx + jit, H->hy, z);
         if (a) {
             if (H->visit.kind == HVK_GHOST) a->flags |= BB_TRANSLUCENT;
             if (H->react == HVR_EW && age != 0xFF && age < 12) { a->sx = 282; a->sy = 230; }   /* 1.10 / 0.90 */
@@ -2183,8 +2193,11 @@ static void build_actors(DoomoRoomView *v)
         int x = H->oh_ids[1] & 15, y = H->oh_ids[1] >> 4;
         fix16 dx = H->px - INT2FIX(x), dy = H->py - INT2FIX(y);
         int dir = (dx < 0 ? -dx : dx) > (dy < 0 ? -dy : dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+        /* Choosing the other door changes the contact, not who is here:
+         * the room owner keeps their usual host presence, while their
+         * cohabitant follows the at-home schedule. */
         if (mate && H->oh_ids[0] != playas_avatar() &&
-            mate->activity == ACT_HOME && !(mate->flags & RF_TRAVELER)) {
+            (H->oh_ids[0] == H->visit.id || mate->activity == ACT_HOME) && !(mate->flags & RF_TRAVELER)) {
             a = add_actor(bodyspr_image(H->oh_ids[0], dir, 0), INT2FIX(x) + FIX_ONE / 2,
                           INT2FIX(y) + FIX_ONE / 2, 0);
             if (a && mate->status == RES_GHOST) a->flags |= BB_TRANSLUCENT;
@@ -2353,12 +2366,14 @@ static void draw_hud(void)
     plat_room_ui_opaque(0, 0, sw, 12);
     plat_room_ui_opaque(0, sh - 12, sw, 12);
     if (H->kind == HK_VISIT) {
-        DoomoResident *r = town_res(H->visit.id);
+        DoomoResident *r = town_res(visit_person());
         int slot = H->visit.id % DOOMO_DISTRICT_SIZE;    /* the facade's numbering: floor-room */
         doomo_snprintf(buf, sizeof(buf), "%s, %s %d-%d", r ? r->name : "?", RES_DISTRICT(H->visit.id) ? "Pits" : "Towers",
                        slot / 10 + 1, slot % 10 + 1);
         if (H->oh_ids_n)
             doomo_snprintf(buf, sizeof(buf), "%s & %s", r ? r->name : "?", town_res(H->oh_ids[0])->name);
+        if (H->gift_mode && H->held >= 0)
+            doomo_snprintf(buf, sizeof(buf), "%s: %s", lang_tr("Gift"), r ? r->name : "?");
         ui_text_clip(3, 2 + pop, buf, st->text, 3, sw - 56);
     } else {
         ui_text(3, 2 + pop, home_room_defs[H->room].name, st->text);
@@ -2586,12 +2601,18 @@ static void draw_menu(uint8_t *cache, uint32_t cap)
         int lw = sw >= 300 ? 150 : 120, x = 6, y = 16, h = sh - 34, top = y + 16;
         const char *title = H->menu == HMN_CATALOG ? (H->gift_mode ? "Give a gift" : "Catalog") :
                             H->menu == HMN_THEMES ? "Themes" : H->menu == HMN_BLUEPRINTS ? "Blueprints" : "Rooms";
-        int px = x + lw + 10, pw = sw - 12 - lw - 14;
+        int px = x + lw + 10, pw = sw - 12 - lw - 14, tx = x + 6;
         if (!ui_window_pop(x, y, sw - 12, h, WIN_CUTE, (int)H->t)) return;
-        ui_text(x + 6, y + 4, title, st->text);
+        if (H->menu == HMN_CATALOG && H->gift_mode) {
+            const DoomoResident *r = town_res(visit_person());
+            doomo_snprintf(buf, sizeof(buf), "%s: %s", lang_tr("Gift"), r ? r->name : "?");
+            title = buf;
+        }
+        ui_text(tx, y + 4, title, st->text);
+        tx += ui_text_width(title) + 8;
         if (H->menu == HMN_CATALOG && H->ncat_tabs) {
             doomo_snprintf(buf, sizeof(buf), "< %s >", cat_names[H->cat_tabs[H->cat_tab]]);
-            ui_text(x + 6 + ui_text_width(title) + 8, y + 4, buf, st->accent);
+            ui_text(tx, y + 4, buf, st->accent);
         }
         draw_list_rows(x + 6, top, lw, rows, H->menu == HMN_CATALOG ? label_catalog : H->menu == HMN_THEMES ? label_theme :
                        H->menu == HMN_BLUEPRINTS ? label_bp : label_room, st);

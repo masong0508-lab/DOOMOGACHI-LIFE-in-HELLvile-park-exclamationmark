@@ -25,6 +25,40 @@ FLASH_SIZE = 128 * 1024
 BANKS = ((0, 0xA000), (0xA000, 0x16000))
 NONE = 0xFFFFFFFF
 BOOT = "wait 3\nsync on\nwait 3\n"
+
+
+def notebook_content_matches(older, newer):
+    """Old cartridges lack only the new '< Household' header hint.
+
+    Compare every pixel outside that exact 66x8 text cell, retaining the
+    complete case file, actor, title, counters and existing footer checks.
+    Physical saved state is separately compared byte-for-byte below.
+    """
+    if older[:3] != newer[:3] or older[:2] != (240, 160):
+        return False
+    bpp = older[2]
+    for y, (a, b) in enumerate(zip(older[3], newer[3])):
+        if 16 <= y < 24:
+            if a[:8*bpp] != b[:8*bpp] or a[74*bpp:] != b[74*bpp:]:
+                return False
+        elif a != b:
+            return False
+    return True
+
+
+def check_notebook_comparison():
+    """Corrupting a counter or any boundary outside the hint must fail."""
+    rows = [bytes(240*3) for _ in range(160)]
+    original = (240, 160, 3, rows)
+    require(notebook_content_matches(original, original), "identical notebook failed")
+    for x, y, allowed in ((8, 16, True), (73, 23, True), (7, 16, False),
+                          (74, 23, False), (8, 15, False), (8, 24, False),
+                          (192, 107, False), (44, 121, False), (188, 8, False)):
+        changed = list(rows)
+        line = bytearray(changed[y]); line[x*3] = 1; changed[y] = bytes(line)
+        require(notebook_content_matches(original, (240, 160, 3, changed)) == allowed,
+                f"notebook compatibility comparison accepted wrong region at {x},{y}")
+
 STATE = re.compile(
     r"Hoof: state gen=(\d+) actor=(\d+) flags=([0-9a-f]+) "
     r"x=(\d+) y=(\d+) survey=(\d+) archive=(\d+) stock=(\d+)")
@@ -797,8 +831,8 @@ def home_shop_compat(journey, old_rom):
     require(home_snapshot(restored) == dict(before_state, generation=before_state["generation"] + 2) and
             restored[12:432] == before[12:432] and restored[436:508] == before[436:508],
             "candidate did not retain the earlier cartridge's live resave")
-    require((journey.out / "home-shop-old-reader/old-needs.png").read_bytes() ==
-            (journey.out / "home-shop-old-resave-reload/reloaded-needs.png").read_bytes(),
+    require(notebook_content_matches(read_rgb(journey.out / "home-shop-old-reader/old-needs.png"),
+            read_rgb(journey.out / "home-shop-old-resave-reload/reloaded-needs.png")),
             "old and new cartridge disagree on the displayed shopping needs")
     (journey.out / "home-shop-compat.json").write_text(json.dumps({
         "old_rom_sha256": sha(old_rom.read_bytes()), "candidate_rom_sha256": sha(candidate.read_bytes()),
@@ -839,7 +873,10 @@ def home_work_journey(journey, source_image):
             "hold A 12\nexpect-log Hoof: home day plan=practice\nshot work-unsaved\n"
             "fps start\nwait 60\nexpect-fps 29 home-work-result\nexpect-logic 29 home-work-result\n"
             "press START\nexpect-log Hoof: save ok\nshot work-saved\n"
-            "hold A 12\nwait 80\npress B\nshot work-needs\npress B\n")
+            "hold A 12\nwait 80\npress B\nshot work-needs\n"
+            "press LEFT\nshot work-household\n"
+            "fps start\nwait 60\nexpect-fps 29 household-notebook\nexpect-logic 29 household-notebook\n"
+            "press LEFT\nshot work-needs-returned\npress B\n")
     journey.run("home-work-day", path, body)
     practiced_image = path.read_bytes()
     (journey.out / "home-work-practiced.sav").write_bytes(practiced_image)
@@ -863,7 +900,8 @@ def home_work_journey(journey, source_image):
                 "preview input did not display a separate plan preview")
     journey.run("home-work-restart", path,
                 "press A\npress LEFT\nshot work-restored-plan\npress B\n"
-                "press B\nshot work-restored-needs\npress B\n"
+                "press B\nshot work-restored-needs\npress LEFT\nshot work-restored-household\n"
+                "press LEFT\npress B\n"
                 "press START\nexpect-log Hoof: save ok\n")
     restored = record(path.read_bytes())
     require(home_snapshot(restored) == dict(state, generation=state["generation"] + 1) and
@@ -872,6 +910,15 @@ def home_work_journey(journey, source_image):
     require((journey.out / "home-work-day/work-needs.png").read_bytes() ==
             (journey.out / "home-work-restart/work-restored-needs.png").read_bytes(),
             "practice needs display changed after cold boot")
+    require((journey.out / "home-work-day/work-needs.png").read_bytes() ==
+            (journey.out / "home-work-day/work-needs-returned.png").read_bytes(),
+            "household overview did not return to the same case file")
+    require((journey.out / "home-work-day/work-household.png").read_bytes() ==
+            (journey.out / "home-work-restart/work-restored-household.png").read_bytes(),
+            "household overview changed after cold restart")
+    require((journey.out / "home-work-day/work-household.png").read_bytes() !=
+            (journey.out / "home-work-day/work-needs.png").read_bytes(),
+            "Left did not open a distinct household overview")
     body = ("press A\npress DOWN\nshot work-routine-plan\nhold A 12\n"
             "expect-log Hoof: home day plan=routine\nshot work-wages\nhold A 12\n"
             "wait 80\npress B\nshot work-wage-needs\npress B\n"
@@ -933,8 +980,8 @@ def home_work_compat(journey, old_rom):
     require(home_snapshot(restored) == dict(state, generation=state["generation"] + 2) and
             restored[12:432] == before[12:432] and restored[436:508] == before[436:508],
             "candidate did not retain old cartridge's practiced live resave")
-    require((journey.out / "home-work-old-reader/old-work-needs.png").read_bytes() ==
-            (journey.out / "home-work-old-resave-reload/reloaded-work-needs.png").read_bytes(),
+    require(notebook_content_matches(read_rgb(journey.out / "home-work-old-reader/old-work-needs.png"),
+            read_rgb(journey.out / "home-work-old-resave-reload/reloaded-work-needs.png")),
             "old and candidate cartridge disagree on restored practiced needs")
     try:
         journey.args.rom = old_rom.resolve()
@@ -1220,6 +1267,7 @@ def drum_study(journey, erased):
 
 
 def main():
+    check_notebook_comparison()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", type=Path, default=ROOT / "gba/build/hoof.gba")
     parser.add_argument("--harness", type=Path, default=ROOT / "gba/build/harness")

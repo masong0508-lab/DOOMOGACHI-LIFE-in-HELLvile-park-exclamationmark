@@ -3,6 +3,7 @@
 #include "test.h"
 #include "doomo/family.h"
 #include "doomo/playas.h"
+#include "doomo/lang.h"
 #include "doomo/unlock_ids.h"
 #include "../src/sim_int.h"
 #include "../src/home_int.h"
@@ -278,6 +279,138 @@ static int fitting_gift(const HomeRoom *room, int room_id, int *furn, int *x, in
         }
     }
     return 0;
+}
+
+static int wanted_gift(const HomeRoom *room, int room_id, int id, int *furn, int *x, int *y)
+{
+    uint8_t wants[3];
+    int f, xx, yy;
+    home_visit_wants(id, wants);
+    for (f = 1; f < FURN_MAX && f < 512; f++) {
+        const DoomoFurn *def = home_furn(f);
+        if (!def || (def->flags2 & (FF_PORTAL | FF_FIXED)) || home_placed(f, NULL, -1)) continue;
+        if (!home_visit_want_met(wants[0], town_res(id), f, -1) &&
+            !home_visit_want_met(wants[1], town_res(id), f, -1) &&
+            !home_visit_want_met(wants[2], town_res(id), f, -1)) continue;
+        for (yy = 1; yy < HR_D(room); yy++) for (xx = 1; xx < HR_W(room); xx++) {
+            if (home_fit(room, room_id, f, xx, yy, 0, -1, NULL) != HPR_OK) continue;
+            *furn = f; *x = xx; *y = yy;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void gift_through_shared_door(int id, int away, const char *name)
+{
+    HomeRoom room, other_room;
+    HomeVisit visit, other_visit;
+    uint8_t gifts[HOME_SZ_GIFTS];
+    char path[600];
+    const char *tag = name ? "-long" : away ? "-away" : "";
+    int other = id == 10 ? 11 : 10, furn, x, y, cx, cy, i;
+    pair();
+    CHECK(make_home() > 0);
+    home_reset();
+    home_move_in();
+    memset(home_state()->owned, 0, sizeof(home_state()->owned));
+    town_res(10)->activity = town_res(11)->activity = ACT_HOME;
+    town_res(10)->level = town_res(11)->level = 20;
+    if (away) town_res(id)->flags |= RF_TRAVELER;
+    if (name) {
+        memcpy(town_res(id)->name, name, strlen(name) + 1);
+        memcpy(town_res(other)->name, "Christopher", DOOMO_NAME_LEN);
+        doomo_town.opt[OPT_LANGUAGE] = LANG_ES;
+        doomo_town.opt[OPT_FONT_STYLE] = 1;
+    }
+    CHECK(home_visit_gen(id, &room, &visit));
+    CHECK(home_visit_gen(other, &other_room, &other_visit));
+    CHECK_EQ(visit.id, 10); CHECK_EQ(other_visit.id, 10);
+    CHECK(!memcmp(&room, &other_room, sizeof(room)));
+    CHECK(wanted_gift(&room, visit.room, id, &furn, &x, &y));
+    CHECK(home_grant(furn));
+    CHECK_EQ(home_owned(furn) - home_placed(furn, NULL, -1), 1);
+    scene_set(&SCENE_HOME, HOME_ARG_VISIT(id));
+    for (i = 0; i < 96; i++) {
+        frame(0);
+        if (name && i == 56) {
+            snprintf(path, sizeof(path), "%s/shared-gift-%d-long-entry-%dx%d.png", test_tmp_dir, id, nat_w, nat_h);
+            CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+        }
+    }
+    CHECK_EQ(test_home_room_actor_count(), away ? 2 : 3);
+    press(BTN_START); press(BTN_A); /* Give a gift; only one spare item */
+    snprintf(path, sizeof(path), "%s/shared-gift-%d%s-catalog-%dx%d.png", test_tmp_dir, id, tag, nat_w, nat_h);
+    CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+    press(BTN_B); /* Reading the named recipient and cancelling spends nothing. */
+    CHECK_EQ(home_visit_gift_count(id), 0);
+    CHECK_EQ(home_visit_gift_count(other), 0);
+    CHECK_EQ(home_owned(furn) - home_placed(furn, NULL, -1), 1);
+    press(BTN_START); press(BTN_A);
+    press(BTN_A);
+    cx = HR_W(&room) / 2; cy = HR_D(&room) / 2;
+    while (cx < x) { press(BTN_RIGHT); cx++; }
+    while (cx > x) { press(BTN_LEFT); cx--; }
+    while (cy < y) { press(BTN_DOWN); cy++; }
+    while (cy > y) { press(BTN_UP); cy--; }
+    snprintf(path, sizeof(path), "%s/shared-gift-%d%s-place-%dx%d.png", test_tmp_dir, id, tag, nat_w, nat_h);
+    CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+    press(BTN_A);
+    for (i = 0; i < 24; i++) frame(0);
+    snprintf(path, sizeof(path), "%s/shared-gift-%d%s-thanks-%dx%d.png", test_tmp_dir, id, tag, nat_w, nat_h);
+    CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+    CHECK_EQ(test_home_room_actor_count(), away ? 2 : 3);
+    CHECK_EQ(home_visit_gift_count(id), 1);
+    CHECK_EQ(home_visit_gift_count(other), 0);
+    CHECK_EQ(town_res(id)->level, 28);
+    CHECK_EQ(town_res(other)->level, 20);
+    CHECK_EQ(home_owned(furn) - home_placed(furn, NULL, -1), 0);
+    CHECK(!family_creation_unlocked());
+    memcpy(gifts, home_state()->gifts, sizeof(gifts));
+    CHECK(save_game(1));
+    CHECK(load_game(1));
+    CHECK(!memcmp(gifts, home_state()->gifts, sizeof(gifts)));
+    CHECK_EQ(home_visit_gift_count(id), 1);
+    CHECK_EQ(home_visit_gift_count(other), 0);
+    CHECK_EQ(town_res(id)->level, 28);
+    CHECK_EQ(town_res(other)->level, 20);
+    CHECK(home_visit_gen(id, &room, &visit));
+    CHECK(home_visit_gen(other, &other_room, &other_visit));
+    CHECK(!memcmp(&room, &other_room, sizeof(room)));
+    CHECK_EQ(visit.gifts, 1); CHECK_EQ(other_visit.gifts, 1);
+    plat_save_erase(1);
+}
+
+TEST(shared_home_gift_visit_keeps_owner_recipient)
+{
+    gift_through_shared_door(10, 0, NULL);
+}
+
+TEST(shared_home_gift_visit_keeps_cohabitant_recipient)
+{
+    gift_through_shared_door(11, 0, NULL);
+}
+
+TEST(shared_home_gift_visit_keeps_cohabitant_recipient_at_320)
+{
+    int w = nat_w, h = nat_h;
+    nat_w = 320; nat_h = 240;
+    gift_through_shared_door(11, 0, NULL);
+    nat_w = w; nat_h = h;
+}
+
+TEST(shared_home_gift_visit_leaves_present_for_away_cohabitant)
+{
+    gift_through_shared_door(11, 1, NULL);
+}
+
+TEST(shared_home_gift_visit_names_full_length_recipient_in_bold)
+{
+    int w = nat_w, h = nat_h;
+    gift_through_shared_door(11, 0, "Maximillian");
+    nat_w = 320; nat_h = 240;
+    gift_through_shared_door(11, 0, "Maximillian");
+    nat_w = w; nat_h = h;
 }
 
 TEST(shared_home_full_room_rejects_another_gift_without_spending_it)

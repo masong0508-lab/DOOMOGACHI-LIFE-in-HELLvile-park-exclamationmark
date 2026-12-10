@@ -248,7 +248,8 @@ def relief_and_home_days(boot, card, out, previous_state):
                       "press A\nshot work-preview-returned\n"
                       "press RIGHT\nshot work-home-plans\npress LEFT\nhold A 12\nwait 1\n"
                       "expect-log Hoof: home day plan=practice\nshot work-result\n"
-                      "hold A 12\nwait 1\nwait 80\npress B\nshot work-needs\npress B\n", actor=1)
+                      "hold A 12\nwait 1\nwait 80\npress B\nshot work-needs\n"
+                      "press LEFT\nshot work-household\npress LEFT\nshot work-needs-returned\npress B\n", actor=1)
     practice_events = home_events((out / "home-work-day/tty.log").read_text(errors="replace"))
     assert len(practice_events) == 1 and practice_events[0][0] == "practice"
     practice_state = check_home_work(work_cancelled, practiced, practice_events[0][-1])
@@ -265,11 +266,18 @@ def relief_and_home_days(boot, card, out, previous_state):
         assert (out / name / f"{plan}.png").read_bytes() != (out / name / f"{preview}.png").read_bytes(), \
             "preview input did not display the plan preview"
     practice_restored = checkpoint("home-work-restart", "press A\npress LEFT\nshot work-restored-plan\n"
-                      "press B\nwait 80\npress B\nshot work-restored-needs\npress B\n", actor=1)
+                      "press B\nwait 80\npress B\nshot work-restored-needs\n"
+                      "press LEFT\nshot work-restored-household\npress LEFT\npress B\n", actor=1)
     assert practice_restored[12:432] == practiced[12:432] and practice_restored[436:508] == practiced[436:508]
     assert not home_events((out / "home-work-restart/tty.log").read_text(errors="replace"))
     assert (out / "home-work-day/work-needs.png").read_bytes() == \
            (out / "home-work-restart/work-restored-needs.png").read_bytes()
+    assert (out / "home-work-day/work-needs.png").read_bytes() == \
+           (out / "home-work-day/work-needs-returned.png").read_bytes()
+    assert (out / "home-work-day/work-household.png").read_bytes() == \
+           (out / "home-work-restart/work-restored-household.png").read_bytes()
+    assert (out / "home-work-day/work-household.png").read_bytes() != \
+           (out / "home-work-day/work-needs.png").read_bytes()
     paid = checkpoint("home-work-wages", "press A\npress DOWN\nshot work-routine-plan\n"
                       "hold A 12\nwait 1\nexpect-log Hoof: home day plan=routine\nshot work-wages\n"
                       "hold A 12\nwait 1\nwait 80\npress B\nshot work-wage-needs\npress B\n", actor=1)

@@ -99,11 +99,31 @@ hcmd-test: $(BUILD)/test_hcmd
 	$(BUILD)/test_hcmd read $(BUILD)/out/hcmd-card.bin
 	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/hcmd-card.bin --expect DOOMO0.SYS
 
-test: $(BUILD)/test_vmu hcmd-test
+test: $(BUILD)/test_vmu hcmd-test hoof-cache-test
 	@mkdir -p $(BUILD)/out
 	$(BUILD)/test_vmu $(BUILD)/out
 	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/card.bin \
 	    --expect DOOMO0.SYS --expect DOOMO1.SYS --expect DOOMOCFG.SYS
+
+# Count and fault the actual Hoof card/console adapters without building or
+# exercising the unrelated core scenes or software-PVR rendering suite.
+HOOF_CACHE_MODEL := aging campaign control household life_ledger research resident successors traits world world_actions
+HOOF_CACHE_SRCS := $(ROOT)/dc/hoof/card.c $(ROOT)/dc/hoof/console.c \
+                  $(ROOT)/dc/src/vms.c \
+                  $(ROOT)/sequel/slice/slice.c $(ROOT)/sequel/slice/slice_save.c \
+                  $(addprefix $(ROOT)/sequel/prototype/,$(addsuffix .c,$(HOOF_CACHE_MODEL)))
+HOOF_CACHE_HEADERS := $(wildcard $(ROOT)/dc/hoof/*.h $(ROOT)/dc/tests/mock/*.h \
+                     $(ROOT)/dc/tests/mock/dc/*.h $(ROOT)/dc/tests/mock/dc/maple/*.h \
+                     $(ROOT)/sequel/slice/*.h $(ROOT)/sequel/prototype/*.h)
+$(BUILD)/test_hoof_cache: $(HERE)/test_hoof_cache.c $(HOOF_CACHE_SRCS) $(HOOF_CACHE_HEADERS)
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -ffunction-sections -fdata-sections -I$(ROOT)/dc/tests/mock \
+	    -I$(ROOT)/dc/hoof -I$(ROOT)/sequel/slice $(HOOF_CACHE_SRCS) $< \
+	    $(LDFLAGS) -Wl,--gc-sections -o $@
+
+.PHONY: hoof-cache-test
+hoof-cache-test: $(BUILD)/test_hoof_cache
+	$(BUILD)/test_hoof_cache
 
 clean:
 	rm -rf $(BUILD)

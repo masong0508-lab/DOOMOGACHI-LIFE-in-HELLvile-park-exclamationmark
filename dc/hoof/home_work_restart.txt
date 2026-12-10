@@ -10,6 +10,9 @@ press B
 wait 80
 press B
 shot home-work-restored-needs
+press LEFT
+shot home-work-restored-household
+press LEFT
 press B
 press START
 expect-log Hoof: state gen=9 actor=1 flags=ff

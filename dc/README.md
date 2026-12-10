@@ -34,6 +34,21 @@ routine directly, and START saves from the menu or its result.
 
 Checkpoints live on the first available VMU. The two alternating files, `HOOF0.VMS` and `HOOF1.VMS`, use three blocks each, and the first game keeps its own files. If the VMU is absent, insert one and press A to retry, or press B to start a guest session. A guest session keeps progress in memory even if a VMU is inserted later.
 
+The console reuses mounted VMU directory and allocation metadata between
+successful checkpoints. Attach/detach notifications, a different device, or
+any failed operation discard that cache. Each load and save still reads
+both checkpoint banks; every written bank is read back completely before
+its generation becomes current. Host callers stay uncached unless they
+explicitly opt in and provide the same lifecycle guarantees. The focused
+warm-save fixture uses nine block reads and seven writes, compared with
+24 reads and seven writes without metadata reuse. This is an I/O count,
+not a physical-VMU timing claim.
+
+In the notebook, Left opens the live household overview: both residents'
+needs, health, skill, usual wage and last activity, plus the current day and
+resources. Left returns to the case file. Reading this page does not save
+or spend a day; START remains the explicit checkpoint control.
+
 Run `make -C dc/tests/gfx2d hoof-test` with host GCC to play the field study with mapped Dreamcast input, render the PVR frames and reload a VMU card image across fresh processes. The route now includes both witnesses, cancellation and saving inside the relief dialogue, every supply handover, separate courier and filing credits, and the single 20-fund payment. The completed shelter note must render identically after a fresh process reloads the VMU. Find the 640×480 captures and the card image in `dc/build/host/shots/hoof/`.
 
 With the pinned Flycast core installed, `make -C dc hoof-flycast` boots the self-booting disc, collects a specimen, reopens its saved notebook after a restart and has the second resident file the report. It then corroborates the tracing, checks both relief dialogue pages and cancellation, saves Jules's linen bundle, and restarts before the delivery and Riley's filing. A final restart must display the same completed shelter note without changing the VMU. The checker reads both physical VMS records to verify the witnesses, courier, filer and single 20-fund payment. A separate boot uses a Maple keyboard and no VMU to verify the guest prompt and disabled saving. Captures go to `dc/build/hoof/shots/`.

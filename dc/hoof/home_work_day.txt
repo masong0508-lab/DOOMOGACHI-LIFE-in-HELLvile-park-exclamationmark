@@ -24,6 +24,10 @@ wait 1
 wait 80
 press B
 shot home-work-needs
+press LEFT
+shot home-work-household
+press LEFT
+shot home-work-needs-returned
 press B
 press START
 expect-log Hoof: state gen=8 actor=1 flags=ff

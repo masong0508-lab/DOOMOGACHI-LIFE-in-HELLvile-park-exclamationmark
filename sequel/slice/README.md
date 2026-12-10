@@ -30,12 +30,24 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
 | SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
 | A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. After filing the relief receipt, A at home opens Home Together. Release and press again for a separate input. |
-| B | Open or close the shared notebook anywhere. Inside, A switches between the case file and the field collection. R opens the Parks work order, including each resident's observations. Press R again for the case file. |
+| B | Open or close the shared notebook anywhere. Inside, Left opens the household overview and returns to the case file. A switches between the case file and collection. R opens the Parks work order; press R again for the case file. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen or linen bundle before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. At the bandstand after completing the relief order, read the shelter follow-up. |
 | START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
 
 The GBA controller test measured 30.0–30.2 drawn frames per second across 26 third-person walking segments. Riley and Jules each walked from home past the bandstand to the lab, crossed the sloping basin, and returned through the park. Drawing adjoining stretches of level ground together reduced mean frame work from 21.37 to 20.30 ms across these walks. All 544 moving frames captured for comparison matched pixel for pixel. [Terrain measurements](../../docs/benchmarks/hoof-field-terrain-batching-2026-12-03.json) · [Route timings, audio and screenshot hashes](../../docs/benchmarks/hoof-field-collection-studio-gba.json)
+
+## Read the household at a glance
+
+In the notebook, **Left** shows both residents' live needs, health, work
+skill, usual wage and last household-day activity. It also shows who is
+active, present or away, and the household's full day count, funds and food.
+An unemployed resident displays no wage. **Left** returns to the case file;
+the other notebook shortcuts and the studio return still work.
+
+This page changes no needs, progress or saved fields. START remains an
+explicit save of the live state. Use Home Together's separate preview
+control to see what a selected plan would do next.
 
 ## Make a song in United Park
 
