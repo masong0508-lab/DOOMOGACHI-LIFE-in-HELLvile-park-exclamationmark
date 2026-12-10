@@ -132,6 +132,9 @@ static void cadence_finish(unsigned field,int flipped)
            cadence_us(w->max_ticks[PS2_CADENCE_AUDIO]),
            cadence_us(w->max_ticks[PS2_CADENCE_PREPARE]),
            cadence_us(w->max_ticks[PS2_CADENCE_FLIP]),cadence_us(w->max_hold_ticks));
+    /* Deliver this diagnostic window before starting the next one, even
+     * when libc does not treat the forwarded guest console as a terminal. */
+    fflush(stdout);
     /* Keep console output out of the measurement window. */
     if(cadence_reports>=300)cadence_stop();
     else cadence_reset_window();

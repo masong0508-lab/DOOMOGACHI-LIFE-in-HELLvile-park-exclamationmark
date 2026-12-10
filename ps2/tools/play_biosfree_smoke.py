@@ -3,7 +3,7 @@
 
 The process staying alive and rendering screenshots establishes a real
 emulator smoke attempt, NOT a complete gameplay/playability result.
-The two PNGs plus stdout are preserved for manual review in Actions.
+The PNGs, host log and separate guest console are preserved in Actions.
 This script requires Play! and ImageMagick's import command.
 """
 import argparse
@@ -16,6 +16,8 @@ import subprocess
 import sys
 import time
 from probe_log import summarize
+from cadence_log import summarize_cadence
+from play_capture import ConsoleTail, collect_guest_console, prepare_play
 from check_play_frames import inspect
 
 
@@ -76,7 +78,13 @@ def main():
     p.add_argument("--out", type=Path, default=Path("ps2/build/play-smoke"))
     p.add_argument("--seconds", type=int, default=35)
     p.add_argument("--software-gl", action="store_true",
-                   help="Force Mesa llvmpipe within Flatpak for headless Xvfb")
+                   help="Force Mesa llvmpipe for headless Xvfb")
+    p.add_argument("--emulator", type=Path, default=os.environ.get("PLAY_EMULATOR"),
+                   help="Native Play! launcher (or PLAY_EMULATOR); otherwise use Flatpak")
+    p.add_argument("--emulator-package", type=Path, default=os.environ.get("PLAY_EMULATOR_PACKAGE"),
+                   help="Verify the pinned 0.70 AppImage used to extract the launcher")
+    p.add_argument("--require-cadence", action="store_true",
+                   help="Require three valid four-second guest windows after the first warmup window")
     p.add_argument("--require-motion", action="store_true",
                    help="For GS animation diagnostics, require changed viewport pixels")
     p.add_argument("--early-capture", type=int, default=0, metavar="SECOND",
@@ -101,31 +109,24 @@ def main():
         p.error("Require 0 <= early capture < middle capture < final capture")
     if not os.environ.get("DISPLAY"):
         raise SystemExit("DISPLAY is unset: run with xvfb-run (or an X11 desktop)")
-    for binary in (("flatpak", "import", "xdotool") if key_events else ("flatpak", "import")):
+    binaries = ["import"] + (["xdotool"] if key_events else []) + ([] if args.emulator else ["flatpak"])
+    for binary in binaries:
         if not shutil.which(binary):
             raise SystemExit(f"Missing {binary}")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     logs = out / "emulator.log"
     shots = []
-    flatpak_flags = []
-    if args.software_gl:
-        # The hosted runner's Xvfb session may expose no hardware DRI
-        # device. Force a real llvmpipe OpenGL context rather than silently
-        # producing a black application surface.
-        flatpak_flags = [
-            "--env=LIBGL_ALWAYS_SOFTWARE=1",
-            "--env=GALLIUM_DRIVER=llvmpipe",
-            "--env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe",
-        ]
-    cmd = [
-        "flatpak", "run", "--user", *flatpak_flags,
-        f"--filesystem={iso.parent}:ro", "org.purei.Play",
-        "--disc" if args.launch == "disc" else "--elf", str(iso),
-    ]
+    cmd, env, provenance, data = prepare_play(out, iso, args.launch, args.emulator,
+                                             args.emulator_package, args.software_gl)
+    (out / "emulator-provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     with logs.open("wb") as logfile:
-        proc = subprocess.Popen(cmd, stdout=logfile, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, env=env, cwd=out, stdout=logfile, stderr=subprocess.STDOUT)
         started = time.monotonic()
+        tail = ConsoleTail(data / "ps2_stdout.txt", started)
+        report_written = False
+        delivered_keys = []
+        cadence_warmup_windows = 1
         try:
             offsets = (args.middle_capture, args.seconds)
             if args.early_capture:
@@ -135,22 +136,32 @@ def main():
             events = [(when, 0, "screenshot", i) for i, when in enumerate(offsets, 1)]
             events += [(when, 1, "x11_key", key) for when, key in key_events]
             for offset, _, kind, value in sorted(events):
-                delay = started + offset - time.monotonic()
-                if delay > 0:
-                    time.sleep(delay)
+                tail.wait_until(started + offset)
                 if proc.poll() is not None:
                     print(f"Play! exited early ({proc.returncode}); see {logs}", file=sys.stderr)
+                    print(logs.read_text(encoding="utf-8", errors="replace")[-4000:], file=sys.stderr)
                     return 1
                 if kind == "x11_key":
+                    key_started = time.monotonic() - started
                     try:
                         wid = send_x11_key(value)
                     except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
                         print(f"FAIL: X11 keyboard injection: {exc}", file=sys.stderr)
                         return 1
-                    print("PLAY_X11_KEY " + json.dumps({
+                    delivery = {
                         "at_seconds": offset, "key": value, "target_window": wid,
+                        "host_started_seconds": round(key_started, 6),
+                        "host_finished_seconds": round(time.monotonic() - started, 6),
                         "proof": "X11 event sent; PS2 pad response not yet verified",
-                    }), flush=True)
+                    }
+                    delivered_keys.append(delivery)
+                    tail.poll()
+                    if args.require_cadence:
+                        seen = summarize_cadence("\n".join(o["line"] for o in tail.observations) + "\n")
+                        # Already-delivered windows plus the next crossing
+                        # window cannot describe a complete post-input span.
+                        cadence_warmup_windows = seen["count"] + 1
+                    print("PLAY_X11_KEY " + json.dumps(delivery), flush=True)
                     continue
                 index = value
                 png = out / f"boot-{index}.png"
@@ -163,11 +174,19 @@ def main():
                     return 1
                 shots.append(png)
             logfile.flush()
-            telemetry = summarize(logs.read_text(encoding="utf-8", errors="replace"))
+            tail.poll()
+            console, console_files = collect_guest_console(data, out)
+            telemetry = summarize(console)
+            cadence = summarize_cadence(console, warmup_windows=cadence_warmup_windows)
             visual = inspect(shots)
             evidence = {
                 "emulator": "Play! built-in HLE BIOS",
+                "emulator_provenance": provenance,
+                "guest_console_files": console_files,
+                "console_delivery_observations": tail.observations,
+                "console_poll_interval_seconds": tail.poll_seconds,
                 "ee_console_telemetry": telemetry,
+                "ee_cadence": cadence,
                 "visual_capture": visual,
                 "boot_media_type": args.launch,
                 "forced_mesa_software_gl": args.software_gl,
@@ -176,10 +195,17 @@ def main():
                 "seconds_observed": args.seconds,
                 "capture_offsets_seconds": list(offsets),
                 "x11_key_events": [{"seconds": t, "key": k} for t, k in key_events],
+                "x11_key_deliveries": delivered_keys,
+                "cadence_warmup_policy": ("Discard records delivered by the last key release and the next crossing window"
+                                           if args.require_cadence and delivered_keys else "Discard the first complete guest window"),
                 "pngs": [s.name for s in shots],
                 "result": f"emulator process and {len(shots)} screenshots captured",
                 "limitations": [
                     "Not a proof that the game rendered rather than the emulator UI",
+                    "EE rates use the emulated guest timer, not host time or observed scanout FPS",
+                    "Console delivery timestamps include polling and screenshot/key-delivery delays",
+                    ("Host playback uses an OpenAL null sink; audible playback is not verified"
+                     if provenance["host_audio_backend"] == "null" else "This capture does not verify audible playback"),
                     ("X11 keyboard events sent to Play! Qt; PADMAN response requires independent scene comparison" if key_events
                      else "No controller input, Talk, SPU2, 3D or save/reload playthrough verified"),
                 ],
@@ -187,6 +213,7 @@ def main():
             (out / "report.json").write_text(
                 json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
             )
+            report_written = True
             # Surface the actual frame ratios and EE evidence in CI logs.
             # Previously they were visible only inside the artifact ZIP,
             # making a green GS-only probe easy to overinterpret.
@@ -200,6 +227,7 @@ def main():
                 "count": telemetry["count"],
                 "frame_hash_changed": telemetry["frame_hash_changed"],
             }, sort_keys=True), flush=True)
+            print("PS2_CADENCE_CAPTURE " + json.dumps(cadence, sort_keys=True), flush=True)
             print(f"Play! process survived {args.seconds} seconds; screenshots: {shots}")
             if visual["status"] == "black_viewport":
                 print("FAIL: screenshots show an effectively black game viewport.",
@@ -214,6 +242,9 @@ def main():
             ):
                 print("FAIL: EE console reported invalid or stalled simulation ticks.")
                 return 1
+            if cadence["status"] == "invalid_samples" or (args.require_cadence and cadence["status"] != "cadence_recorded"):
+                print("FAIL: missing, incomplete or invalid required EE cadence evidence.", file=sys.stderr)
+                return 1
             print(f"PASS: visible game viewport in {len(shots)} frames; gameplay functionality NOT verified.")
             return 0
         finally:
@@ -224,6 +255,8 @@ def main():
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            if not report_written:
+                collect_guest_console(data, out)
 
 
 if __name__ == "__main__":
