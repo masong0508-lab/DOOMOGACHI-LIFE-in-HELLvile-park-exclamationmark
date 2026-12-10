@@ -185,6 +185,100 @@ const char *hoof_slice_relief_bearing(const HoofSlice *s)
     return bearing_to(s,places[p][0],places[p][1]);
 }
 
+/* Parks loans ten imaging units after the shelter opens. The original
+ * household kit is spent. Each of four plates and the overlay uses two. */
+enum { PLATE_STOCK = 10 };
+static unsigned exposed(const HoofPlates *p)
+{
+    unsigned count = 0;
+    for (unsigned i = 0; i < 4; ++i) if (p->photographer[i]) ++count;
+    return count;
+}
+
+static int plates_valid(const HoofSlice *s)
+{
+    const HoofPlates *p = &s->plates;
+    int pair = p->photographer[0] && p->photographer[1];
+    if (p->stage > HOOF_ROUTE_MAP || (p->stage && s->relief.stage != HOOF_RELIEF_FILED) ||
+        p->baseline_day > s->world.home.day || (!pair && p->baseline_day)) return 0;
+    for (unsigned i = 0; i < 4; ++i) {
+        if (p->photographer[i] > HOOF_SLICE_PEOPLE || (p->photographer[i] && !p->stage)) return 0;
+        if (i >= 2 && p->photographer[i] && (!pair || s->world.home.day == p->baseline_day)) return 0;
+    }
+    return (p->stage < HOOF_PLATES_MATCHED || exposed(p) == 4) &&
+           p->analyst <= HOOF_SLICE_PEOPLE && (!!p->analyst == (p->stage >= HOOF_PLATES_MATCHED)) &&
+           p->poster <= HOOF_SLICE_PEOPLE && (!!p->poster == (p->stage >= HOOF_ROUTE_CHALK));
+}
+
+HoofCaseStep hoof_case_step(const HoofSlice *s)
+{
+    if (!s || s->relief.stage != HOOF_RELIEF_FILED) return HOOF_CASE_NONE;
+    const HoofPlates *p = &s->plates;
+    if (!p->stage) return HOOF_CASE_BORROW;
+    if (p->stage >= HOOF_ROUTE_CHALK) return HOOF_CASE_READ;
+    if (p->stage == HOOF_PLATES_MATCHED) return HOOF_CASE_POST;
+    unsigned pair = p->photographer[0] && p->photographer[1] ? 2u : 0u;
+    if (pair && s->world.home.day == p->baseline_day) return HOOF_CASE_WAIT;
+    if (p->photographer[2] && p->photographer[3]) return HOOF_CASE_COMPARE;
+    int east = p->photographer[pair] || (!p->photographer[pair+1] &&
+               distance(s->x,s->y,HOOF_PLACE_SOIL) < distance(s->x,s->y,HOOF_PLACE_EDGE));
+    if (pair) return east ? HOOF_CASE_EAST_AGAIN : HOOF_CASE_WEST_AGAIN;
+    return east ? HOOF_CASE_EAST : HOOF_CASE_WEST;
+}
+
+static const HoofSlicePlace plate_station[] = {
+    HOOF_PLACE_NONE, HOOF_PLACE_LAB, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL, HOOF_PLACE_HOME,
+    HOOF_PLACE_EDGE, HOOF_PLACE_SOIL, HOOF_PLACE_LAB
+};
+
+int hoof_case_here(const HoofSlice *s, HoofCaseStep step)
+{
+    if (!s || step == HOOF_CASE_NONE || step != hoof_case_step(s)) return 0;
+    if (step >= HOOF_CASE_POST) return relief_station(s) == HOOF_RELIEF_STAGE;
+    return hoof_slice_near(s) == plate_station[step];
+}
+
+const char *hoof_case_bearing(const HoofSlice *s, HoofCaseStep step)
+{
+    if (!s || step == HOOF_CASE_NONE || step != hoof_case_step(s)) return "";
+    if (hoof_case_here(s, step)) return "HERE";
+    if (step >= HOOF_CASE_POST) return bearing_to(s, HOOF_BANDSTAND_X, HOOF_BANDSTAND_Y);
+    HoofSlicePlace p = plate_station[step];
+    return bearing_to(s, places[p][0], places[p][1]);
+}
+
+int hoof_case_act(HoofSlice *s, HoofCaseStep step, unsigned choice, uint32_t event)
+{
+    if (!s || !hoof_case_here(s,step) || !hoof_slice_valid(s) ||
+        event <= s->world.campaign.serial) return 0;
+    HoofCampaign *c = &s->world.campaign;
+    HoofPlates *p = &s->plates;
+    unsigned who = c->life.actor;
+    if (step == HOOF_CASE_POST) {
+        if (choice > 1) return 0;
+        p->stage = choice ? HOOF_ROUTE_MAP : HOOF_ROUTE_CHALK;
+        p->poster = (uint8_t)(who+1);
+        c->serial = event;
+        return 1;
+    }
+    if (choice || step == HOOF_CASE_WAIT || step == HOOF_CASE_READ) return 0;
+    if (step == HOOF_CASE_BORROW) {
+        if (!hoof_campaign_supply(c,event,who,PLATE_STOCK,1)) return 0;
+        p->stage = HOOF_PLATES_OPEN;
+        return 1;
+    }
+    if (hoof_campaign_work(c,event,who,HOOF_IMAGING,WORK,1) == HOOF_WORK_REJECTED) return 0;
+    if (step == HOOF_CASE_COMPARE) {
+        p->stage = HOOF_PLATES_MATCHED;
+        p->analyst = (uint8_t)(who+1);
+    } else {
+        unsigned plate = step <= HOOF_CASE_EAST ? step-HOOF_CASE_WEST : 2u+step-HOOF_CASE_WEST_AGAIN;
+        p->photographer[plate] = (uint8_t)(who+1);
+        if (plate < 2 && p->photographer[0] && p->photographer[1]) p->baseline_day = s->world.home.day;
+    }
+    return 1;
+}
+
 static int slice_links(const HoofSlice *s)
 {
     const HoofCampaign *c = &s->world.campaign;
@@ -206,7 +300,7 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
-    if (!hoof_relief_valid(&s->relief,s->watch_confirmed) ||
+    if (!plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
         (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
         return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
@@ -219,12 +313,14 @@ static int slice_links(const HoofSlice *s)
         if (i <= HOOF_ACT_COLLECT) ++survey;
         else ++archive;
     }
+    unsigned imaging = exposed(&s->plates) + (s->plates.stage >= HOOF_PLATES_MATCHED);
+    unsigned stock = (kit ? KIT_STOCK : 0u) + (s->plates.stage ? PLATE_STOCK : 0u);
     if (s->world.home.materials != (kit ? 6u : 20u) ||
         r->work[HOOF_SURVEY] != survey * WORK || r->work[HOOF_ARCHIVE] != archive * WORK ||
-        r->stock != (kit ? KIT_STOCK : 0u) - 2u * (survey + archive) ||
-        (r->event != 0) != kit || r->event < (unsigned)kit + survey + archive ||
+        r->work[HOOF_IMAGING] != imaging * WORK || r->stock != stock - 2u * (survey + archive + imaging) ||
+        (r->event != 0) != kit || r->event < (unsigned)kit + survey + archive + !!s->plates.stage + imaging ||
         s->world.home.day > c->serial) return 0;
-    for (i = HOOF_IMAGING; i < HOOF_PROJECTS; ++i) if (r->work[i]) return 0;
+    for (i = HOOF_IMAGING + 1; i < HOOF_PROJECTS; ++i) if (r->work[i]) return 0;
     if (collected) {
         if (s->site != HOOF_PLACE_SAMPLE || s->collector >= HOOF_SLICE_PEOPLE) return 0;
         if (!delivered && s->collector != c->life.actor) return 0;
@@ -370,7 +466,7 @@ enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
        BASE_SCORE_SIZE = 16, CONFIRM_AT = SCORE_AT + BASE_SCORE_SIZE + HOOF_LINES,
-       RELIEF_AT = CONFIRM_AT + 1, CRC_AT = HOOF_SLICE_WIRE - 4 };
+       RELIEF_AT = CONFIRM_AT + 1, PLATES_AT = RELIEF_AT + 3, CRC_AT = HOOF_SLICE_WIRE - 4 };
 typedef char score_wire_layout[(offsetof(HoofScore, drums) == BASE_SCORE_SIZE &&
                                 sizeof(HoofScore) == BASE_SCORE_SIZE + HOOF_LINES) ? 1 : -1];
 
@@ -441,6 +537,14 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         out[RELIEF_AT + 1] = s->relief.courier;
         out[RELIEF_AT + 2] = s->relief.filer;
     }
+    if (s->plates.stage) {
+        tag = "HFX6";
+        out[PLATES_AT] = s->plates.stage;
+        memcpy(out + PLATES_AT + 1, s->plates.photographer, 4);
+        out[PLATES_AT + 5] = s->plates.analyst;
+        out[PLATES_AT + 6] = s->plates.poster;
+        write_le(out + PLATES_AT + 7, s->plates.baseline_day, 4);
+    }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
@@ -459,7 +563,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
-    int relief_format = !memcmp(in + EXT_AT, "HFX5", 4);
+    int plate_format = !memcmp(in + EXT_AT, "HFX6", 4);
+    int relief_format = plate_format || !memcmp(in + EXT_AT, "HFX5", 4);
     int extended = relief_format || !memcmp(in + EXT_AT, "HFX4", 4);
     hoof_score_new(&saved.score);
     if (extended || drum_format || watch_format || !memcmp(in + EXT_AT, "HFX1", 4)) {
@@ -480,6 +585,15 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
             saved.relief.filer = in[RELIEF_AT+2];
             if (!saved.relief.stage) return HOOF_RECORD_DAMAGED;
             i += 3;
+        }
+        if (plate_format) {
+            saved.plates.stage = in[PLATES_AT];
+            if (!saved.plates.stage) return HOOF_RECORD_DAMAGED;
+            memcpy(saved.plates.photographer, in + PLATES_AT + 1, 4);
+            saved.plates.analyst = in[PLATES_AT + 5];
+            saved.plates.poster = in[PLATES_AT + 6];
+            saved.plates.baseline_day = read_le(in + PLATES_AT + 7, 4);
+            i += 11;
         }
     } else {
         i = EXT_AT;

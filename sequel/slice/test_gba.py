@@ -865,6 +865,47 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def rim_path_journey(journey, home):
+    """Carry the shelter decision over three cartridge boots using both residents."""
+    path = journey.out / "rim-path.sav"
+    path.write_bytes(home)
+
+    def wire():
+        flash = path.read_bytes()
+        offset = physical_records(flash)[-1]["offset"]
+        return flash[offset:offset + 512]
+
+    start = wire()
+    who = struct.unpack_from("<I", start, 40)[0] + 1
+    save = "press START\nexpect-log Hoof: save ok\n"
+    visit = "press L\npress A\n"
+    journey.run("rim-baseline", path,
+                "hold RIGHT 255\npress L\nshot commission\npress B\n" + visit +
+                "expect-log Hoof: route plates step=1 stage=1\n"
+                "hold LEFT 15\nhold UP 127\n" + visit + "hold LEFT 31\n" + visit + save)
+    first = wire()
+    require(first[460:464] == b"HFX6" and first[492:499] == bytes([1, who, who, 0, 0, 0, 0])
+            and first[464:492] == start[464:492], "first plates must preserve custody and both bylines")
+    journey.run("rim-return", path,
+                "hold DOWN 127\nhold LEFT 207\npress L\nexpect-log Hoof: switch ok\n"
+                "press A\npress A\npress B\nhold RIGHT 207\nhold UP 127\n" +
+                visit + "hold RIGHT 31\n" + visit + "hold DOWN 127\nhold RIGHT 15\n"
+                "press L\nshot overlay\npress A\npress LEFT\npress A\n"
+                "expect-log Hoof: route plates step=7 stage=2\nhold LEFT 119\n"
+                "press L\npress RIGHT\npress A\nexpect-log Hoof: route plates step=8 stage=4\n" + save)
+    posted = wire()
+    require(posted[492:499] == bytes([4, who, who, 3-who, 3-who, 3-who, 3-who])
+            and home_snapshot(posted)["day"] == home_snapshot(start)["day"]+1
+            and posted[464:492] == start[464:492], "posted road map lost day, route or credit")
+    journey.run("rim-restart", path,
+                "press L\nshot shelter-board\npress A\npress B\npress RIGHT\npress DOWN\n"
+                "shot signed-plates\npress B\n" + save)
+    expected = home_snapshot(posted)
+    expected["generation"] += 1
+    require(wire()[436:508] == posted[436:508] and home_snapshot(wire()) == expected,
+            "reading the shelter board after cold boot changed the case or spent a day")
+
+
 def surveyor_journey(journey, trained_image):
     """Play the unlocked Park Lab job from Jules's earned practice checkpoint."""
     path = journey.out / "surveyor.sav"
@@ -1525,6 +1566,7 @@ def main():
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
     surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
+    rim_path_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)
         home_work_compat(journey, args.compat_rom)

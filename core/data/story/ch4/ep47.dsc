@@ -12,11 +12,12 @@ script s47_open
   music SONG_FESTIVAL
   say nar "The Wall is rubble. The / river sparkles. The whole / park is ONE park."
   [R5]
-  say nar "Hillvile and Hellvile pour / in from both sides. Someone / has started a festival."
+  say nar "Nana lays a plank across / two piles of brick. From / the far end: a cookie tin."
+  say ID_CHARLOTTE HAPPY "Usually I can only fit one / through. Today you get / the tin."
   [R13]
-  say nar "Four stalls need a hand: / Nana's kitchen, the Lake of / Fire, the photo booth..."
+  say nar "Soon there are four stalls. / Nana needs a cook. The lake / needs an angler..."
   [R5]
-  say nar "...and the comedy tent. / Hattie has been 'warming / up' since dawn."
+  say nar "Shutterbug needs faces. / From the comedy tent: tap, / tap. 'Is this thing on?'"
 end
 
 script s47_cook

@@ -277,7 +277,12 @@ script s136_offer
   [R8]
   say 894 SAD "Ten years of thumping, so / my sister knew I was here. / {..}I want to walk her home."
   [HOLD 13]
+  jif SF_MASCOTTY_HEAD_OFF next_walk
   say 894 SAD "What if she keeps the head / on?"
+  jmp offer_walk
+next_walk:
+  say 894 NEUTRAL "At the rubble she let me / hold it. Today I promised / to carry it home."
+offer_walk:
   choice 894 "Walk him to her?" { "Let's go." -> yes ; "Not yet." }
   end
 yes:
@@ -310,7 +315,13 @@ script s136_fountain
   [MUTE 26]
   [HOLD 26]
   sfx SFX_CREAK
+  jif SF_MASCOTTY_HEAD_OFF after_rubble
   say nar "(The head comes off.)"
+  setf SF_MASCOTTY_HEAD_OFF
+  jmp signal
+after_rubble:
+  say nar "(She passes him the head. / He knows how to hold it / by the ears now.)"
+signal:
   [HOLD 13]
   sfx SFX_THUD
   say nar "(He thumps once.)"
@@ -318,14 +329,14 @@ script s136_fountain
   sfx SFX_THUD
   say nar "(She thumps back.)"
   [HOLD 21]
-  say mascotty NEUTRAL "{d}I didn't know what you'd / look like after ten years."
+  say mascotty NEUTRAL "{d}I used to picture you / walking in. I only got / one thing wrong."
   [R13]
   say 894 NEUTRAL "Taller."
   [R13]
   say mascotty NEUTRAL "...No." [HEART]
   [NO BUTTON]
   [HOLD 26]
-  say 894 NEUTRAL "She needs a room. {.}One / window. Facing away from / where the Wall was."
+  say 894 NEUTRAL "She picked a room. {.}One / window. Faces the park. / Can we fix it up?"
   push home 0x4004
   home DECORATE_FOR 7
   reward 150 furn=mascot_head

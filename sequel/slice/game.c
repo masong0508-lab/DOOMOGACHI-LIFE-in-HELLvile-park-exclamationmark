@@ -22,9 +22,11 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE };
 static enum Page page;
 static enum Page studio_return;
+static HoofCaseStep plate_step;
+static unsigned plate_choice;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
 static HoofHomeScene home_scene;     /* 8 bytes of transient menu state, no save fields */
@@ -60,7 +62,7 @@ static const char *const objectives[] = {
     "Prepare a kit at home", "Trace the west rim", "Inspect the east soil", "Collect at the south peg",
     "Deliver to Park Lab", "Compare grains at lab", "Seal the lab specimen", "File the lab report"
 };
-enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER, HOUSEHOLD_NOTES };
+enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER, HOUSEHOLD_NOTES, PLATE_NOTES };
 static enum NotebookPage notebook_page;
 static int overview;
 
@@ -444,16 +446,47 @@ static const char *studio_destination(void)
     return labels[hoof_music_place(&game)];
 }
 
+static const char *const plate_goal[] = {
+    "", "Ask Park Lab about the path", "Set west rim plate", "Set east soil plate",
+    "Spend a household day", "Retake the west plate", "Retake the east plate",
+    "Compare plates at Park Lab", "Mark the bandstand route", "Read the shelter route"
+};
+static const char *route_notice(void)
+{
+    return game.plates.stage == HOOF_ROUTE_CHALK ?
+        "Chalk arrows lead along the road." : "Shelter map shows the road in.";
+}
+
+static void plate_notes(void)
+{
+    static const char *const labels[] = {"West / first","East / first","West / return","East / return"};
+    plat_text(8,30,"THE RIM PATH",TEAL);
+    for (unsigned i=0; i<4; ++i) {
+        int y = 44 + (int)i*12;
+        plat_text(8,y,labels[i],INK);
+        plat_text(110,y,resident(game.plates.photographer[i]-1u),INK);
+    }
+    plat_text(8,94,"Overlay",TEAL);
+    plat_text(58,94,resident(game.plates.analyst-1u),INK);
+    plat_text(118,94,"Posted",TEAL);
+    plat_text(168,94,resident(game.plates.poster-1u),INK);
+    plat_text(8,112,game.plates.stage >= HOOF_ROUTE_CHALK ? route_notice() :
+              plate_goal[hoof_case_step(&game)],INK);
+}
+
 static void notebook(void)
 {
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
-    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD"};
+    static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD", "ROUTE PLATES"};
     plat_text(8, 8, titles[notebook_page], PAPER);
     plat_text(188, 8, resident(actor()), MINT);
+    if (notebook_page == RELIEF_ORDER && game.relief.stage == HOOF_RELIEF_FILED)
+        plat_text(120,16,"Down: Route plates",MINT);
     plat_text(8,16,notebook_page==HOUSEHOLD_NOTES?"< Case file":"< Household",MINT);
     if (notebook_page == HOUSEHOLD_NOTES) household_notes();
     else if (notebook_page == RELIEF_ORDER) relief_order();
+    else if (notebook_page == PLATE_NOTES) plate_notes();
     else if (notebook_page == WORK_ORDER) work_order();
     else if (notebook_page == COLLECTION) field_collection();
     else case_file();
@@ -521,6 +554,17 @@ static void field_map(const DoomoImage *body)
         plat_rect(sx+3,sy-14,6,3,PAPER);
         plat_rect(sx+3,sy-12,6,1,MINT);
     }
+    if (game.plates.stage == HOOF_ROUTE_CHALK) {
+        for (int i = 0; i < 3; ++i) {
+            int ax = sx + 12 + i*12;
+            plat_rect(ax,sy+3,6,1,PAPER);
+            plat_rect(ax,sy+2,2,3,PAPER);
+        }
+    } else if (game.plates.stage == HOOF_ROUTE_MAP) {
+        plat_rect(sx-11,sy-13,8,6,PAPER);
+        plat_rect(sx-10,sy-11,5,1,TEAL);
+        plat_rect(sx-6,sy-11,1,3,TEAL);
+    }
     /* The track and its three survey pegs lie on the ground, always behind
      * the walker. The rim / soil markers flank the toes; sample is downhill. */
     int west, east, rim_y;
@@ -557,10 +601,11 @@ static void field(int x, int y)
     int action = next_action();
     HoofSlicePlace p = hoof_slice_near(&game);
     int stage = at_bandstand(p);
+    HoofCaseStep step = hoof_case_step(&game);
     int sing = game.watch_signature && field_verse_ready();
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
-    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED);
+    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED, game.plates.stage);
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
@@ -585,6 +630,10 @@ static void field(int x, int y)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,relief_objectives[game.relief.stage],PAPER);
         plat_text(208,129,hoof_slice_relief_bearing(&game),MINT);
+    } else if (step && step != HOOF_CASE_READ) {
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,plate_goal[step],PAPER);
+        plat_text(208,129,hoof_case_bearing(&game,step),MINT);
     } else {
         plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
                                  "Arrange a field verse in the studio", GOLD);
@@ -592,6 +641,10 @@ static void field(int x, int y)
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
+    } else if (step != HOOF_CASE_WAIT && hoof_case_here(&game,step)) {
+        plat_text(5,140,stage ? HOOF_L_KEY " Route  " HOOF_A_KEY " Stage  " HOOF_R_KEY " Shelter" :
+            p == HOOF_PLACE_LAB ? HOOF_L_KEY " Route plates  " HOOF_A_KEY " Work desk" :
+            HOOF_L_KEY " Sight along the peg",PAPER);
     } else if (hoof_slice_relief_here(&game)) {
         plat_text(5,140,relief_prompts[game.relief.stage],PAPER);
     } else if (p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
@@ -1061,6 +1114,76 @@ static void draw_home_day(void)
         HOOF_A_KEY " Continue  " HOOF_B_KEY " Back  START Save",PAPER);
 }
 
+/* The dark vertical line is the peg bolted into the path. The mint
+ * notches belong to the rim. Each row is one exposure at that peg. */
+static void draw_plate(int x, int y, int offset)
+{
+    plat_rect(x,y,64,14,INK);
+    plat_rect(x+28,y+1,2,12,PAPER);
+    plat_rect(x+26+offset,y+5,6,4,MINT);
+    plat_rect(x+22+offset,y+8,6,3,MINT);
+}
+
+static void draw_plates(void)
+{
+    plat_clear(PAPER);
+    plat_rect(0,0,240,24,INK);
+    plat_text(8,8,"PARK LAB / THE RIM PATH",MINT);
+    plat_text(190,8,resident(actor()),PAPER);
+    const char *button = "Sign plate";
+    if (plate_step == HOOF_CASE_BORROW) {
+        plat_text(10,31,"A wheel in the chalk",TEAL);
+        plat_text(10,49,"A linen cart cut across the rim.",INK);
+        plat_text(10,62,"Its wheel wiped out our chalk line.",INK);
+        plat_text(10,79,"Did the rim shift, or just the chalk?",INK);
+        plat_text(10,92,"Parks lends glass plates. Each peg",INK);
+        plat_text(10,105,"has a notch bolted into the path.",INK);
+        plat_text(10,120,actor() ? "Jules: I want a mark we can trust." :
+                  "Riley: That cart still has to get in.",TEAL);
+        button = "Take the plates";
+    } else if (plate_step == HOOF_CASE_COMPARE) {
+        plat_text(10,29,"Which rim moved against its peg?",INK);
+        plat_text(84,45,"WEST",TEAL); plat_text(164,45,"EAST",TEAL);
+        plat_text(10,64,"First",INK); plat_text(10,85,"Return",INK);
+        draw_plate(71,61,0); draw_plate(151,61,0);
+        draw_plate(71,82,11); draw_plate(151,82,0);
+        plat_text(10,110,plate_choice ? "<  East  >" : "<  West  >",TEAL);
+        button = "File finding";
+    } else if (plate_step == HOOF_CASE_POST) {
+        plat_text(10,32,"The linen cart is due back.",TEAL);
+        plat_text(10,51,"The west edge crept past its peg.",INK);
+        plat_text(10,65,"East lined up on both visits.",INK);
+        plat_text(10,82,"Use the paved road for deliveries.",INK);
+        plat_text(10,96,"How will the next driver find it?",INK);
+        plat_text(10,115,plate_choice ? "< Pin a shelter map >" : "< Chalk road arrows >",TEAL);
+        button = "Mark route";
+    } else if (plate_step == HOOF_CASE_READ) {
+        plat_text(10,32,"Shelter delivery board",TEAL);
+        plat_text(10,53,route_notice(),INK);
+        plat_text(10,72,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "White dust rings the cart wheels." : "A driver traced the turn in pencil.",INK);
+        plat_text(10,88,"The driver left a note: 'Dry sheets!'",INK);
+        plat_text(10,108,"Route signed by",TEAL);
+        plat_text(112,108,resident(game.plates.poster-1u),INK);
+        button = "Close";
+    } else {
+        int west = plate_step == HOOF_CASE_WEST || plate_step == HOOF_CASE_WEST_AGAIN;
+        int later = plate_step >= HOOF_CASE_WEST_AGAIN;
+        plat_text(10,31,west ? "West rim / peg W" : "East soil / peg E",TEAL);
+        plat_text(10,48,later ? "Same peg. The notch faces the road." :
+                  "Line the rim up with the fixed peg.",INK);
+        draw_plate(82,70,west && later ? 11 : 0);
+        plat_text(10,99,later ? "Keep the first plate for comparison." :
+                  "Leave the peg here between visits.",INK);
+        plat_text(10,114,"Photographer",TEAL); plat_text(100,114,resident(actor()),INK);
+    }
+    plat_rect(0,134,240,26,INK);
+    plat_text(8,138,HOOF_A_KEY,MINT);
+    plat_text(25,138,button,PAPER);
+    plat_text(173,138,HOOF_B_KEY " Leave",PAPER);
+    plat_text(8,150,notice_ticks ? notice : "START Save",MINT);
+}
+
 static void log_relief_scene(void)
 {
     hoof_platform_logf("Hoof: relief scene stage=%u page=%u actor=%u",
@@ -1199,6 +1322,24 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == PLATE_SCENE) {
+        if (pressed & BTN_B) { page = FIELD; notice_ticks = 0; }
+        else if ((pressed & (BTN_LEFT|BTN_RIGHT)) &&
+                 (plate_step == HOOF_CASE_COMPARE || plate_step == HOOF_CASE_POST)) {
+            plate_choice ^= 1u;
+            notice_ticks = 0;
+        } else if (pressed & BTN_A) {
+            if (plate_step == HOOF_CASE_READ) { page = FIELD; notice_ticks = 0; }
+            else if (plate_step == HOOF_CASE_COMPARE && plate_choice)
+                tell("East still meets the same notch.");
+            else if (hoof_case_act(&game,plate_step,plate_choice,game.world.campaign.serial+1u)) {
+                page = FIELD;
+                tell(plate_step == HOOF_CASE_POST ? route_notice() :
+                     plate_step == HOOF_CASE_COMPARE ? "West shifted. Tell the shelter." :
+                     plate_step == HOOF_CASE_BORROW ? "Plates checked out. Visit both pegs." : "Plate signed and filed.");
+                hoof_platform_logf("Hoof: route plates step=%u stage=%u", (unsigned)plate_step,(unsigned)game.plates.stage);
+            }
+        }
     } else if (page == RELIEF_SCENE) {
         if (pressed & BTN_B) {
             hoof_platform_logf("Hoof: relief scene closed stage=%u", (unsigned)relief_scene.stage);
@@ -1281,6 +1422,10 @@ void hoof_game_tick(uint32_t buttons)
     } else if (page == NOTEBOOK && (pressed & BTN_LEFT)) {
         notebook_page = notebook_page == HOUSEHOLD_NOTES ? CASE_FILE : HOUSEHOLD_NOTES;
         notice_ticks = 0;
+    } else if (page == NOTEBOOK && (pressed & BTN_DOWN) && game.relief.stage == HOOF_RELIEF_FILED &&
+               (notebook_page == RELIEF_ORDER || notebook_page == PLATE_NOTES)) {
+        notebook_page = notebook_page == RELIEF_ORDER ? PLATE_NOTES : RELIEF_ORDER;
+        notice_ticks = 0;
     } else if (page == NOTEBOOK && game.watch_confirmed && (pressed & BTN_RIGHT)) {
         notebook_page = notebook_page == RELIEF_ORDER ? CASE_FILE : RELIEF_ORDER;
         notice_ticks = 0;
@@ -1309,7 +1454,12 @@ void hoof_game_tick(uint32_t buttons)
             else if(p==HOOF_PLACE_MARKET) tell("File the shelter receipt first.");
             else perform(contextual(p), p);
         }
-        else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
+        else if ((pressed & BTN_L) && p != HOOF_PLACE_HOME && hoof_case_here(&game,hoof_case_step(&game))) {
+            plate_step = hoof_case_step(&game);
+            plate_choice = plate_step == HOOF_CASE_COMPARE ? 1u : 0u;
+            page = PLATE_SCENE;
+            notice_ticks = 0;
+        } else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
         else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
             open_relief_scene();
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
@@ -1332,6 +1482,7 @@ void hoof_game_draw(int halfway)
     }
     else if (page == NOTEBOOK) notebook();
     else if (page == RELIEF_SCENE) draw_relief_scene();
+    else if (page == PLATE_SCENE) draw_plates();
     else if (page == HOME_DAY) draw_home_day();
     else if (page == HOME_PREVIEW) draw_home_preview();
     else if (page == PEG_WATCH) {

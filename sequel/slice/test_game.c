@@ -209,9 +209,10 @@ static void save_feedback(int error,const char *controls)
 static void controller_walk(int x,int y)
 {
     hoof_game_tick(0);
-    while(live->x!=x) hoof_game_tick(live->x<x?BTN_RIGHT:BTN_LEFT);
+    for (int i=0; i<512 && live->x!=x; ++i) hoof_game_tick(live->x<x?BTN_RIGHT:BTN_LEFT);
     hoof_game_tick(0);
-    while(live->y!=y) hoof_game_tick(live->y<y?BTN_DOWN:BTN_UP);
+    for (int i=0; i<512 && live->y!=y; ++i) hoof_game_tick(live->y<y?BTN_DOWN:BTN_UP);
+    CHECK(live->x==x && live->y==y);
     hoof_game_tick(0);
     CHECK(hoof_slice_valid(live));
 }
@@ -252,7 +253,7 @@ static void expanded_controller(const HoofSlice *initial)
         CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
         hoof_game_draw(0);
         if(p<2) CHECK(!strcmp(field_message,p?HOOF_A_KEY " Market: choose a food basket":
-                                                    HOOF_A_KEY " Work desk: paid shift or practice"));
+                                                    HOOF_L_KEY " Route plates  " HOOF_A_KEY " Work desk"));
         HoofSlice before=*live;
         unsigned calls=save_calls;
         uint8_t stored[sizeof banks]; memcpy(stored,banks,sizeof stored);
@@ -361,6 +362,80 @@ static void expanded_controller(const HoofSlice *initial)
     CHECK(live->world.home.funds==0&&live->world.home.day==1);
     press(BTN_B);
     capture_notebook=0;
+}
+
+static void read_case(HoofCaseStep step)
+{
+    CHECK(hoof_case_step(live) == step);
+    CHECK(hoof_case_here(live,step));
+    HoofSlice before = *live;
+    press(BTN_L);
+    capture_notebook = 1;
+    hoof_game_draw(0);
+    CHECK(notebook_shows("PARK LAB / THE RIM PATH"));
+    capture_notebook = 0;
+    CHECK(!memcmp(live,&before,sizeof before));
+}
+
+static void first_crossing(const HoofSlice *initial, unsigned map)
+{
+    *live = *initial;
+    occupied[0] = 1; occupied[1] = 0;
+    CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
+    controller_walk(1248,864);
+    read_case(HOOF_CASE_BORROW);
+    press(BTN_B);
+    CHECK(!live->plates.stage && !live->world.campaign.research.stock);
+    read_case(HOOF_CASE_BORROW);
+    press(BTN_A);
+    CHECK(live->plates.stage == HOOF_PLATES_OPEN && live->world.campaign.research.stock == 10);
+    int first = map ? 1056 : 1184, second = map ? 1184 : 1056;
+    unsigned who = live->world.campaign.life.actor+1;
+    controller_walk(first,864);
+    controller_walk(first,352);
+    read_case(map ? HOOF_CASE_WEST : HOOF_CASE_EAST); press(BTN_A);
+    controller_walk(second,352);
+    read_case(map ? HOOF_CASE_EAST : HOOF_CASE_WEST); press(BTN_A);
+    CHECK(hoof_case_step(live) == HOOF_CASE_WAIT);
+    CHECK(live->plates.photographer[0] == who && live->plates.photographer[1] == who);
+    CHECK(!hoof_case_act(live,HOOF_CASE_EAST_AGAIN,0,live->world.campaign.serial+1));
+    press(BTN_START);
+    CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && hoof_case_step(live) == HOOF_CASE_WAIT);
+    controller_walk(second,864);
+    controller_walk(224,864); press(BTN_L);
+    press(BTN_A); press(BTN_A); press(BTN_B); /* An actual supper crosses the night. */
+    CHECK(live->world.home.day == initial->world.home.day + 1);
+    controller_walk(second,864);
+    controller_walk(second,352);
+    read_case(map ? HOOF_CASE_EAST_AGAIN : HOOF_CASE_WEST_AGAIN); press(BTN_A);
+    controller_walk(first,352);
+    read_case(map ? HOOF_CASE_WEST_AGAIN : HOOF_CASE_EAST_AGAIN); press(BTN_A);
+    CHECK(live->plates.photographer[2] == 3-who && live->plates.photographer[3] == 3-who);
+    controller_walk(first,864); controller_walk(1248,864);
+    read_case(HOOF_CASE_COMPARE);
+    HoofSlice before = *live;
+    press(BTN_A); /* East is the control. Misreading it commits nothing. */
+    CHECK(!memcmp(&before,live,sizeof before));
+    press(BTN_LEFT); press(BTN_A);
+    CHECK(hoof_research_done(&live->world.campaign.research,HOOF_IMAGING) && !live->world.campaign.research.stock);
+    controller_walk(HOOF_BANDSTAND_X,HOOF_BANDSTAND_Y);
+    read_case(HOOF_CASE_POST);
+    if (map) press(BTN_RIGHT);
+    press(BTN_A);
+    CHECK(live->plates.stage == (map ? HOOF_ROUTE_MAP : HOOF_ROUTE_CHALK));
+    CHECK(live->plates.analyst == 3-who && live->plates.poster == 3-who);
+    press(BTN_START);
+    CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED);
+    before = *live;
+    CHECK(!hoof_case_act(live,HOOF_CASE_POST,0,live->world.campaign.serial+1));
+    read_case(HOOF_CASE_READ); press(BTN_A);
+    CHECK(!memcmp(&before,live,sizeof before) && !memcmp(&live->relief,&initial->relief,sizeof live->relief));
+    press(BTN_B); press(BTN_RIGHT); press(BTN_DOWN);
+    capture_notebook = 1; hoof_game_draw(0);
+    CHECK(notebook_shows("ROUTE PLATES") && notebook_shows(map ?
+        "Shelter map shows the road in." : "Chalk arrows lead along the road."));
+    capture_notebook = 0;
+    press(BTN_B);
 }
 
 int main(int argc,char **argv)
@@ -823,6 +898,8 @@ int main(int argc,char **argv)
     press(BTN_LEFT); press(BTN_B);
     capture_notebook=0;
     expanded_controller(&initial);
+    first_crossing(&initial,0);
+    first_crossing(&initial,1);
     printf("Hoof Home Together and district plans: %u checks, %u failures\n",checks,failures);
     return failures != 0;
 }

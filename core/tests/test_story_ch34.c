@@ -98,6 +98,42 @@ TEST(story_epilogue_vex_remembers_whether_the_jar_rained)
     story_debug_autowin(0);
 }
 
+/* Scenes share the original mission state, including pre-update saves
+ * that completed the escort without setting the main-story reveal flag. */
+static int scene_has_line(unsigned script, const char *phrase)
+{
+    story_conv(script,0);
+    for (int i=0; i<600; ++i) {
+        if (scene_top() == &SCENE_DIALOG) {
+            UiDialogDebug d;
+            ui_dialog_debug(&d);
+            if (d.text && strstr(d.text,phrase)) {
+                vm_stop();
+                return 1;
+            }
+        }
+        frame(i % 4 == 0 ? BTN_A : 0);
+    }
+    return 0;
+}
+
+TEST(story_siblings_remember_the_earlier_reunion)
+{
+    for (int earlier=0; earlier<2; ++earlier) {
+        story_town(31);
+        story_debug_jump(0, BEAT_EP4_6);
+        frames(3,0);
+        story_side2_set_state(36,earlier ? 3 : 0);
+        CHECK(scene_has_line(SCR_S46_MASCOTTY, earlier ? "like he did" : "Her brother holds"));
+        story_town(31);
+        story_debug_jump(0, BEAT_EP4_2);
+        frames(3,0);
+        story_set_flag(SF_MASCOTTY_HEAD_OFF,earlier);
+        CHECK(scene_has_line(SCR_S136_OFFER, earlier ? "Today I promised" : "keeps the head"));
+    }
+    story_debug_autowin(0);
+}
+
 /* ---- every episode: done bits, objective, target, cast on reachable cells ------------- */
 static uint8_t reach[64 * 64];
 

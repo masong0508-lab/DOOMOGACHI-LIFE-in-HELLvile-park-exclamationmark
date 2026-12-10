@@ -56,9 +56,9 @@ static inline const HoofReliefPage *hoof_relief_scene_content(const HoofReliefSc
               "The fill order stays on hold."},
              {"Shovel stays on its hook.", "We signed what we each saw."}},
             {"THE BANDSTAND SHELTER",
-             {"Covered rest space needs linen.", "Donated sheets wait at home.",
+             {"Peg crews lost their rest spot.", "Move cots under the stage roof.",
               "File a receipt here: 20 funds."},
-             {"A job with a softer bundle.", "The receipt needs its own file."}}
+             {"I'll bring sheets from home.", "We've got clean sheets at home."}}
         },
         {
             {"FOR THE SHELTER",
@@ -87,7 +87,7 @@ static inline const HoofReliefPage *hoof_relief_scene_content(const HoofReliefSc
              {"We brought the paper back too.", "Every handover has a name."}},
             {"FILE THE DELIVERY",
              {"Parks can close the supply order.", "Parks pays 20 household funds.",
-              "The tracing stays in its own file."},
+              "Ask at the lab about the rim path."},
              {"I like a form with an ending.", "Delivered. Ready to file."}}
         },
         {

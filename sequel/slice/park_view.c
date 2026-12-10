@@ -420,7 +420,7 @@ static void market(void)
 }
 
 /* A raised canopy faces the avenue between the field station and lab. */
-static void bandstand(int supplied)
+static void bandstand(int supplied, unsigned route_stage)
 {
     int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
     if (front > camera_y-NEAR_Z || front < camera_y-FAR_Z ||
@@ -431,6 +431,19 @@ static void bandstand(int supplied)
         box(x+13,x+33,back+12,front-5,6,14,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
         box(x+14,x+32,back+13,front-6,14,21,PAL_UI_CREAM,COL(BONE,5),COL(BONE,6));
         facade(x+14,x+32,front-6,17,18,COL(MINT,4));
+    }
+    if (route_stage == HOOF_ROUTE_MAP) {
+        facade(x-36,x-17,front,16,33,PAL_UI_CREAM);
+        facade(x-32,x-21,front+1,24,26,COL(MINT,2));
+        facade(x-23,x-21,front+1,20,25,COL(MINT,2));
+    } else if (route_stage == HOOF_ROUTE_CHALK) {
+        for (int i = 0; i < 3; ++i) {
+            int ax = x+16+i*19, ay = front+34;
+            Point arrow[] = {project(ax-6,ay,1),project(ax,ay-4,1),project(ax,ay-1,1),
+                             project(ax+7,ay-1,1),project(ax+7,ay+1,1),project(ax,ay+1,1),
+                             project(ax,ay+4,1)};
+            polygon(arrow,7,PAL_UI_CREAM);
+        }
     }
     facade(x-41,x-38,front,6,42,COL(MINT,2));
     facade(x+38,x+41,front,6,42,COL(MINT,2));
@@ -509,7 +522,7 @@ static void track(void)
     }
 }
 
-void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied)
+void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage)
 {
     camera_x = x;
     camera_y = y + ARM;
@@ -547,7 +560,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = end + 1;
         }
         if (row == 10) market();
-        if (row == 12) { building(0); bandstand(shelter_supplied); building(1); }
+        if (row == 12) { building(0); bandstand(shelter_supplied,route_stage); building(1); }
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);

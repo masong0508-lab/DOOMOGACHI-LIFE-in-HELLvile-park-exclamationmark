@@ -4890,7 +4890,7 @@ script s136_again {
   END 0 0
 }
 script s136_fountain {
-  JLT 1 @36
+  JLT 1 @39
   DATA 0 1
   SHAKE 0 0
   SFX 0 39
@@ -4907,6 +4907,9 @@ script s136_fountain {
   MUTE 0 26
   HOLD 26 0
   SFX 0 50
+  JIF 247 @20
+  SETF 247 0
+  JMP 0 @20
   HOLD 13 0
   SFX 0 39
   WAIT 13 0
@@ -4941,11 +4944,13 @@ script s136_offer {
   SFX 0 39
   WAIT 8 0
   HOLD 13 0
+  JIF 247 @11
+  JMP 0 @11
   CHOICE 2 T
   DATA 2 894
   DATA 3 T
   DATA 3 T
-  DATA 4 @16
+  DATA 4 @18
   DATA 4 65535
   END 0 0
   QUEST 0 8328
@@ -10130,6 +10135,11 @@ script s45_turn {
 }
 script s46_mascotty {
   MUTE 0 26
+  NATIVE 71 136
+  JGE 0 @6
+  DATA 0 3
+  JIF 247 @6
+  JMP 0 @6
   HOLD 26 0
   WAIT 21 0
   SFX 0 39

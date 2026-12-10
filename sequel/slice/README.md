@@ -328,6 +328,23 @@ wage on a later ordinary workday; the current cartridge read that resave.
 
 ## GBA flash saves and recovery
 
+### The rim path
+
+After the shelter receipt is filed, use L (L1 on PlayStation) at Park Lab.
+A cart erased the chalk line beside the footprint. Parks lends the household
+a set of glass plates to check whether the edge itself has moved. Visit both
+pegs in either order, spend a day through any household or district plan,
+and return to the same two pegs. Riley and Jules can share the exposures.
+Read the overlay against the fixed notches at the lab, then use L at the
+bandstand to mark the paved delivery road with chalk or a posted map.
+The sign and arrows appear in the field. The shelter board records the
+driver's return. The relief page in the notebook opens the signed plates
+with Down. Matching the plates completes the campaign's Imaging project.
+
+Starting this case writes HFX6. Bytes 492–502 hold the stage, four
+photographers, analyst, poster and little-endian baseline day. Earlier
+checkpoints open at their existing progress, including filed HFX5 receipts.
+
 Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. A tagged `HFX1` extension uses 24 of the original 48 spare bytes for field credits and the household score. Signing the peg tracing writes an `HFX2` extension with the witness in byte 467. This unlocks five field lyrics for the household (13 phrases total). The original tracing retains its lyric ID, and the four new IDs are appended; the score and checkpoint sizes are unchanged. A custom drum pattern uses the `HFX3` extension. Bytes 484–487 each store one passage, with the first beat in the low two bits. A second witness or an appended lyric uses `HFX4`, including the complete score and byte 488 (0 or 1) for corroboration. Older readers recognize the new tag as foreign rather than overwriting it; the new reader also loads expanded lyrics from the earlier HFX2/HFX3 builds. The relief order uses a separate `HFX5` extension: bytes 489–491 store stage, courier and receipt filer. It retains the first witness and the full score. The record remains 512 bytes, and readers from before this mission protect the new tag as foreign. With no expanded lyric, second witness or relief order, the original HFX1–HFX3 encodings are unchanged. All four consoles also read checkpoints from before the studio was introduced. The kit, rubbing and soil card retain their collected status and display as unsigned when the older checkpoint lacked a contributor. The recorded specimen collector keeps the credit. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
 
 On startup the game chooses the newest valid generation. If the newest write is damaged and the older generation is valid, it resumes the older record. Only two erased regions start a fresh household. Corrupt-only data, ambiguous generations and foreign data keep the title in its protected state. A retries the load. If storage is unavailable, B starts a new household in memory for that session. The first game's `DMSV` trailer identifies its own save and blocks Hoof writes.

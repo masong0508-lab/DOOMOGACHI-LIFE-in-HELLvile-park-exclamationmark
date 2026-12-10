@@ -297,12 +297,20 @@ end
 
 script s46_mascotty
   [MUTE 26]
-  say nar "(Mascotty walks into the / rubble. She takes off her / head. For the first time.)"
+  native CB_SIDE_STATE 136
+  jge v0 3 together
+  jif SF_MASCOTTY_HEAD_OFF together
+  say nar "(Mascotty steps over the / rubble. Her brother holds / out both hands.)"
+  say nar "(She gives him the heavy / head to hold.)"
+  jmp face
+together:
+  say nar "(He holds her mascot head / like he did at the fountain. / This time in full daylight.)"
+face:
   [HOLD 26]
   say nar "(A small, tired bunnykin.)" [HEART]
   [R21]
   sfx SFX_THUD
-  say nar "(Thumpkin thumps the ground / once.)"
+  say nar "(One thump. No pipe to / press an ear against.)"
   [R21]
   sfx SFX_THUD
   say nar "(She thumps back. Once.)"

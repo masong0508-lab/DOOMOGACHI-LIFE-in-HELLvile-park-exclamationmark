@@ -22,6 +22,17 @@ typedef enum { HOOF_PLACE_HOME, HOOF_PLACE_EDGE, HOOF_PLACE_SOIL,
     HOOF_PLACE_SAMPLE, HOOF_PLACE_LAB, HOOF_PLACE_NONE, HOOF_PLACE_MARKET,
     HOOF_PLACES } HoofSlicePlace;
 
+/* Two fixed pegs photographed on either side of a household day. */
+typedef enum { HOOF_PLATES_CLOSED, HOOF_PLATES_OPEN, HOOF_PLATES_MATCHED,
+    HOOF_ROUTE_CHALK, HOOF_ROUTE_MAP } HoofPlateStage;
+typedef enum { HOOF_CASE_NONE, HOOF_CASE_BORROW, HOOF_CASE_WEST, HOOF_CASE_EAST,
+    HOOF_CASE_WAIT, HOOF_CASE_WEST_AGAIN, HOOF_CASE_EAST_AGAIN,
+    HOOF_CASE_COMPARE, HOOF_CASE_POST, HOOF_CASE_READ } HoofCaseStep;
+typedef struct {
+    uint32_t baseline_day;
+    uint8_t stage, photographer[4], analyst, poster; /* one-based resident bylines */
+} HoofPlates;
+
 typedef struct {
     HoofWorld world;
     HoofResident people[HOOF_SLICE_PEOPLE];
@@ -39,6 +50,7 @@ typedef struct {
     uint8_t watch_confirmed;
     HoofScore score;
     HoofRelief relief;
+    HoofPlates plates;
 } HoofSlice;
 
 /* Each resident can sign once. A corroboration never replaces the first byline. */
@@ -60,6 +72,11 @@ int hoof_slice_kitchen_return(const HoofSlice *s);
 int hoof_slice_relief_here(const HoofSlice *s);
 int hoof_slice_relief_act(HoofSlice *s, uint32_t event);
 const char *hoof_slice_relief_bearing(const HoofSlice *s);
+/* The suggested station follows the nearest outstanding exposure. */
+HoofCaseStep hoof_case_step(const HoofSlice *s);
+int hoof_case_here(const HoofSlice *s, HoofCaseStep step);
+const char *hoof_case_bearing(const HoofSlice *s, HoofCaseStep step);
+int hoof_case_act(HoofSlice *s, HoofCaseStep step, unsigned choice, uint32_t event);
 /* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
  * unknown credit. The completion flags determine whether the item exists. */
 uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action);

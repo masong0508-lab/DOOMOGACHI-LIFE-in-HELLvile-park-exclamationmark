@@ -157,6 +157,31 @@ static void relief_journey(HoofSlice *s, uint8_t wire[HOOF_SLICE_WIRE])
     reject_relief(s,UINT32_MAX);
 }
 
+static void plate_wire_checks(HoofSlice s)
+{
+    uint8_t wire[HOOF_SLICE_WIRE], bad[HOOF_SLICE_WIRE];
+    CHECK(!hoof_case_act(&s,HOOF_CASE_BORROW,0,s.world.campaign.serial));
+    CHECK(hoof_case_act(&s,HOOF_CASE_BORROW,0,s.world.campaign.serial+1));
+    restart(&s,wire);
+    CHECK(!memcmp(wire+460,"HFX6",4) && wire[492] == HOOF_PLATES_OPEN);
+    for (unsigned i=493;i<508;++i) CHECK(wire[i] == 0);
+    /* Checksummed but impossible records must not be committed. */
+    const unsigned invalid[] = {492,493,495,497,498,499};
+    for (unsigned i=0; i<sizeof invalid/sizeof invalid[0]; ++i) {
+        memcpy(bad,wire,sizeof bad);
+        bad[invalid[i]] = invalid[i] == 492 ? 0 : 1;
+        checksum(bad);
+        reject_decode(bad,sizeof bad);
+    }
+    memcpy(bad,wire,sizeof bad);
+    bad[503] = 1;
+    checksum(bad);
+    CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
+    memcpy(bad+460,"HFX7",4);
+    checksum(bad);
+    CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
+}
+
 static unsigned capped_need(unsigned value,unsigned add)
 {
     return value+add>100u?100u:value+add;
@@ -386,6 +411,7 @@ static void journey(int switch_after_delivery)
     memcpy(damaged,wire,sizeof damaged);
     damaged[467]=0; checksum(damaged); reject_decode(damaged,sizeof damaged);
     relief_journey(&s,wire);
+    plate_wire_checks(s);
     home_day_journey(&s,wire);
 }
 
