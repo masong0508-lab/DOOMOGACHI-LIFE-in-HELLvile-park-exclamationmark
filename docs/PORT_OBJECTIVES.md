@@ -5,6 +5,27 @@ Hoof** in this repository. Both games target Game Boy Advance, PlayStation,
 PlayStation 2 and Dreamcast. Native checks exercise their shared models,
 images, input and save formats.
 
+## December 10, 2026
+
+| Area | Player-facing change | Checks |
+| --- | --- | --- |
+| Family menus | Back dismisses optional choices, including free will, without committing the highlighted action. Household and memorial lists support page jumps. | Held and simultaneous buttons, queued mandatory dialog, active trip and selection bounds. |
+| Adopt a pet | After Welcome Home, preview the six species before naming a companion. | Cancel, choose and save each species, retain old identities. |
+| Companion care | Age appears next to the name. The menu shows food and bond levels plus the Uplift threshold. Group play grants the pet its play benefit once. | Both screen sizes, maximum name, hunger, mood and bond changes. |
+| Shared meals | Show diners and stock before spending any food. | Inventory counts and too few servings. |
+| Autonomous help | Another capable adult can care for the initially selected helper when that person needs attention. | Two adults can both receive care without extra random draws. |
+| Free will | See the current setting and confirm before disabling it would end a helping trip. | Back, default No and deliberate recall. |
+| Story time | Add eight new tales, bringing the total to sixteen across two audiences. | One-page fit and rotation without repeats. |
+| Spanish | Translate creation, adoption, pet care, family activities, remembrance and the sixteen stories. | Formatted values, controller icons, live adoption, menu and story captures. |
+| Hoof Market Kitchen | Order one bowl, share two or stock shelves for food. The shelter covers two bowls if the pantry is empty and funds are below nine. | Both actors, exact funds and food, exhausted households, previews, saves and cancellation. |
+| Hoof Park Lab | Catalog samples, map trails or lead a census. Each resident advances individually, with the next job available at skill 40 and 80. | All skill values, upper bounds, eligibility, pay and household routines. |
+| Hoof navigation | Switch pages at the market and lab after filing relief. The first page at each destination is unchanged. | Controller mappings, held input, location checks and 512-byte checkpoint reloads. |
+| Dreamcast storage | Retry a matching save to recover intact, exclusively owned chains stranded by a power cut on a standard VMU. The original game also checks ownership before replacement and deletion. | Interruption and stale metadata tests, card removal, foreign files and interrupted recovery. |
+| GBA renderer | Use one frame-local column record, skip redundant indoor window copies and reuse walker registers. See the [paired measurements](benchmarks/companions-dec10.md). | Compare both full cartridges on unchanged routes and deterministic replays. Retain the 120x80 minimum and 6 KiB stack gate. |
+
+See [Household play](HOUSEHOLD_PLAY.md), [Hoof's field guide](../sequel/slice/README.md)
+and [Dreamcast saves](../dc/README.md) for controls and limits.
+
 ## December 9, 2026: broad gameplay and interface pass
 
 | Area | Implemented outcome | Verification focus |
@@ -17,7 +38,7 @@ images, input and save formats.
 | Studio exit flow | The unsaved-song dialog can open the current or first available book page for an explicit save. | Keep writing, save, cancel and leave paths. |
 | Studio undo | Losing Concert-owned scratch cannot partially restore a whole-song undo or its joined arrangement. Newer valid small edits remain undoable. | Scratch reclamation and complete song/arrangement comparisons. |
 | Studio controls | Tab navigation describes the real controller chord; Play has a button-help card; GBA chord-set and take-undo controls accept synthesized X/Y inputs. | GBA input plus PlayStation/Dreamcast labels; no unavailable-pad hints. |
-| Concert charts | Removing the selected book song correctly refreshes chart state. | Selection and removal through the real scene. |
+| Concert charts | Ask before removing a single song from Hit Parade. | Confirmation and cancellation through the real scene. |
 | Spanish interfaces | Family care, helping trips, the shared-home greeting and Studio save/help flows use the existing Spanish language. Text is translated before formatting or animated dialog layout. | Actual localized scenes, full-length names, narrow screens and mapped buttons. |
 | Studio work budget | Expert reuses unchanged note/page statistics in an aligned 48-byte slice of existing scratch. Edits, load, undo, redo and ownership changes invalidate it. | Matched ARM cold/steady/edit routes, maximum choir, full images and scratch return. |
 | Hoof market | Visit a physical provisions market and choose a normal or bulk pantry basket. | Opening funds, capacity, both activities, preview/cancel and saved receipt. |
@@ -70,8 +91,8 @@ memory gates remain requirements.
   establish every campaign or festival route, nor hardware timing, audio or
   storage behavior.
 - **Save and loading latency.** Preserve recovery and foreign-save protection
-  while reducing stalls. Dreamcast's interrupted-write orphan-allocation case
-  remains open; media-replacement guards do not solve it.
+  while reducing stalls. Dreamcast recovery intentionally leaves damaged,
+  shared and unidentified allocations alone.
 - **Deeper households.** Continue the family, relationship, creator and pet
   roadmaps. Two-neighbour shared homes and bounded helping trips do not
   complete the larger household editor or every autonomous event.

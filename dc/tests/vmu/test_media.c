@@ -105,7 +105,10 @@ const DoomoScene *scene_top(void) { return NULL; }
 uint32_t save_slot_max(int slot)
 { return slot ? DOOMO_SAVE_SLOT1_MAX : DOOMO_SAVE_SLOT0_MAX; }
 int dc_vmu_pet_form(void) { return -1; }
-const char *dc_vmu_desc_long(int slot) { (void)slot; return "VMU media test"; }
+const char *dc_vmu_desc_long(int slot)
+{
+    return slot == 0 ? "VMU media story" : slot == 1 ? "VMU media free play" : "VMU media settings";
+}
 void dc_vmu_icon(int form, uint16_t pal[16], uint8_t icon[DC_VMU_FRAMES * VMS_ICON_SIZE])
 {
     (void)form; memset(pal, 0, 16 * sizeof(*pal));
@@ -187,6 +190,158 @@ static void interrupted_operations(void)
             }
         }
     }
+}
+
+/* The seeded card contains an eight-block story and two-block config.
+ * Save cuts at writes 9, 10 and 11 leave the new FAT, both names and
+ * just .NEW respectively. Inspect the physical card across cold mounts. */
+enum { STORY = 8, TOP = 199, NEW_TOP = TOP - STORY - 2, DIR = 253, FAT = 254 };
+
+static void cut_save(unsigned at)
+{
+    restore(); arm(CUT_WRITE, at);
+    CHECK(!operation(0));
+    replacement_untouched();
+    changed(0);
+    reads = writes = 0;
+}
+
+static unsigned allocated(void)
+{
+    unsigned n = 0;
+    const uint8_t *fat = cards[0] + FAT * VMU_BLOCK;
+    for (int i = 0; i < 200; ++i)
+        if ((fat[i * 2] | (fat[i * 2 + 1] << 8)) != VMU_FAT_FREE) ++n;
+    return n;
+}
+
+static void retry_and_ownership(void)
+{
+    uint8_t before[CARD_BYTES], data[PAYLOAD];
+    uint8_t *dir = cards[0] + DIR * VMU_BLOCK;
+    uint8_t *fat = cards[0] + FAT * VMU_BLOCK;
+    uint8_t *candidate = cards[0] + NEW_TOP * VMU_BLOCK;
+    uint32_t size;
+    for (unsigned cut = 9; cut <= 11; ++cut) {
+        cut_save(cut);
+        CHECK(allocated() == 2 * STORY + 2);
+        memcpy(before, cards[0], sizeof(before));
+        CHECK(plat_save_read(0, data, sizeof(data), &size));
+        CHECK(size == PAYLOAD && !memcmp(data, cut == 11 ? next_data : old_data, size));
+        CHECK(!writes && !memcmp(before, cards[0], sizeof(before)));
+        CHECK(plat_save_write(0, other_data, PAYLOAD));
+        CHECK(allocated() == STORY + 2);
+        changed(0);
+        CHECK(plat_save_read(0, data, sizeof(data), &size));
+        CHECK(size == PAYLOAD && !memcmp(data, other_data, size));
+    }
+    /* Never publish a stranded, unverified .NEW during a failed erase. */
+    cut_save(10); arm(CUT_WRITE, 1);
+    CHECK(!plat_save_erase(0));
+    replacement_untouched();
+    changed(0);
+    CHECK(plat_save_read(0, data, sizeof(data), &size));
+    CHECK(size == PAYLOAD && !memcmp(data, old_data, size));
+
+    /* Check BOTH identities before any write, including cleanup of .NEW.
+     * Damaged payloads remain replaceable when their app ID is intact. */
+    for (int temp = 0; temp < 2; ++temp) {
+        cut_save(10);
+        cards[0][(temp ? NEW_TOP : TOP) * VMU_BLOCK + 0x30] = 'X';
+        memcpy(before, cards[0], sizeof(before));
+        CHECK(!operation(0) && !operation(2));
+        CHECK(!writes && !memcmp(before, cards[0], sizeof(before)));
+    }
+    restore();
+    cards[0][(TOP - STORY + 1) * VMU_BLOCK + 128] ^= 1;
+    changed(0);
+    CHECK(!operation(1) && operation(0));
+    changed(0);
+    CHECK(plat_save_read(0, data, sizeof(data), &size));
+    CHECK(size == PAYLOAD && !memcmp(data, next_data, size));
+
+    /* Do not reclaim a foreign or damaged orphan, an entry of another
+     * type pointing at its tail, a cross-link, a loop or another slot. */
+    for (int fixture = 0; fixture < 6; ++fixture) {
+        cut_save(9);
+        switch (fixture) {
+        case 0: candidate[0x30] = 'X'; break;
+        case 1: candidate[0x48 + 128] ^= 1; break;
+        case 2: dir[64] = 0xcc; dir[66] = NEW_TOP - 1; break;
+        case 3: fat[0] = NEW_TOP - 1; fat[1] = 0; break;
+        case 4: fat[(NEW_TOP - 1) * 2] = NEW_TOP; break;
+        case 5: break;
+        }
+        memcpy(before, cards[0], sizeof(before));
+        CHECK(plat_save_write(fixture == 5, other_data, PAYLOAD));
+        unsigned start = NEW_TOP - STORY + 1;
+        CHECK(!memcmp(cards[0] + start * VMU_BLOCK, before + start * VMU_BLOCK, STORY * VMU_BLOCK));
+        CHECK(!memcmp(fat + start * 2, before + FAT * VMU_BLOCK + start * 2, STORY * 2));
+        CHECK(allocated() >= STORY * 2 + 2);
+    }
+    /* Leave no spare space. The orphan must be recovered BEFORE falling
+     * back to deleting the old save. Pull just after the recovery commit. */
+    cut_save(9);
+    for (int i = 0; i <= NEW_TOP - STORY; ++i) {
+        fat[i * 2] = 0xfa; fat[i * 2 + 1] = 0xff;
+    }
+    CHECK(allocated() == 200);
+    arm(CUT_WRITE, 1);
+    CHECK(!operation(0));
+    replacement_untouched();
+    changed(0);
+    CHECK(allocated() == 200 - STORY);
+    CHECK(plat_save_read(0, data, sizeof(data), &size));
+    CHECK(size == PAYLOAD && !memcmp(data, old_data, size));
+    CHECK(operation(0) && allocated() == 200 - STORY);
+    puts("original retry: same-slot recovery, full-card rollback and foreign chains protected");
+}
+
+/* A correct first block must never authorize deleting a different
+ * file through a corrupt FAT. Validate both names before touching .NEW. */
+static void damaged_named_chains(void)
+{
+    uint8_t before[CARD_BYTES], cfg[CONFIG_BYTES], data[PAYLOAD];
+    uint8_t *dir = cards[0] + DIR * VMU_BLOCK;
+    uint8_t *fat = cards[0] + FAT * VMU_BLOCK;
+    uint32_t size;
+    for (int fixture = 0; fixture < 9; ++fixture) {
+        if (!fixture) restore();
+        else cut_save(10);
+        switch (fixture) {
+        case 0: /* story runs into the valid configuration */
+            fat[(TOP - STORY + 1) * 2] = TOP - STORY;
+            fat[(TOP - STORY + 1) * 2 + 1] = 0;
+            break;
+        case 1: /* an erased .NEW would previously free the active story */
+            fat[(NEW_TOP - STORY + 1) * 2] = TOP;
+            fat[(NEW_TOP - STORY + 1) * 2 + 1] = 0;
+            break;
+        case 2: fat[0] = TOP - 1; fat[1] = 0; break;
+        case 3: dir[96] = 0xcc; dir[98] = TOP - 2; break;
+        case 4: dir[24] = STORY - 1; break;
+        case 5: dir[24] = STORY + 1; break;
+        case 6: dir[24] = 0; break;
+        case 7: fat[(TOP - 2) * 2] = TOP; break;
+        case 8: dir[96] = VMU_TYPE_DATA; dir[98] = TOP; break;
+        }
+        memcpy(before, cards[0], sizeof(before));
+        changed(0);
+        CHECK(!operation(0) && !writes);
+        changed(0);
+        arm(CUT_WRITE, 2);
+        CHECK(!operation(2) && !writes);
+        cut_kind = CUT_NONE;
+        CHECK(!memcmp(before, cards[0], sizeof(before)));
+        changed(0);
+        CHECK(plat_config_read(cfg, sizeof(cfg)) == CONFIG_BYTES);
+        CHECK(!memcmp(cfg, old_cfg, sizeof(cfg)));
+        if (fixture <= 1) {
+            CHECK(plat_save_read(0, data, sizeof(data), &size));
+            CHECK(size == PAYLOAD && !memcmp(data, old_data, size));
+        }
+    }
+    puts("original deletion: nine damaged or shared chains refused without a write");
 }
 
 static void queued_settings(void)
@@ -279,6 +434,8 @@ int main(int argc, char **argv)
     }
     memcpy(seeds, cards, sizeof(seeds));
     interrupted_operations();
+    retry_and_ownership();
+    damaged_named_chains();
     queued_settings();
     discovery_during_cached_peek();
     printf("test_media: %u checks, %u failures; original VMU media boundaries and queued settings\n",

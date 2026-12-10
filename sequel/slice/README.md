@@ -117,7 +117,7 @@ the plan refuses without changing the day when they are missing.
 
 ### Preview before choosing a day
 
-On any Home Together, Pantry, Work, Household Plans, Market or Lab Work choice, press **SELECT** (**Y** on
+On any home, market or lab plan, including the Kitchen and Jobs pages, press **SELECT** (**Y** on
 Dreamcast) to see the plan before spending the day. The preview names the
 selected plan and shows both residents' expected activities and needs, and
 the resulting food and funds. A successful work-practice preview also shows
@@ -231,6 +231,45 @@ the visitor's away status. Walking between stations costs no household day.
 All choices support preview, B/Circle cancellation, Maybe tomorrow and an
 explicit START save. A new day is unsaved until START succeeds.
 
+### Eat at the market or work for food
+
+After filing the relief receipt, open **MARKET** and tap **Left or Right**
+for **Market Kitchen**. Tap either direction again for the original baskets.
+
+- **Hot soup** costs 5 funds. The visitor eats while the other resident
+  follows their usual routine.
+- **Soup for two** costs 9 funds. Both residents spend the day eating
+  together and each gains 15 social points. If you start with no food and
+  fewer than 9 funds, the shelter pays for both bowls. The menu shows when
+  this applies. Even exhausted residents can eat.
+- **Stock shelves** earns two pantry portions in place of a cash wage.
+  Start with 40 energy, 35 health and room for both portions. The work
+  uses 18 extra energy. A hungry housemate may eat one portion right away.
+
+Each bowl restores 50 fullness, 20 energy and 8 health after daily costs.
+Soup comes straight from the kitchen and uses no pantry food. The usual
+shelter deliveries still arrive on their scheduled days.
+
+### Progress from trainee to census lead
+
+At **PARK LAB**, open the work desk and tap **Left or Right** for **Jobs**.
+The same control returns to the desk. Each resident earns their own rank
+through work skill. Existing practice and housemate lessons count too.
+
+| Job | Minimum skill | Starting energy | Pay | Skill improves up to |
+| --- | ---: | ---: | ---: | ---: |
+| Catalog samples | 0 | 55 | 4 | 40 |
+| Map trails | 40 | 65 | 13 | 80 |
+| Lead a census | 80 | 75 | 20 | 100 |
+
+Start with at least 57 fullness and 35 health. A job takes one day and
+raises skill by up to five points. Cataloging, mapping and leading use
+12, 22 and 30 extra energy respectively. Reach 40 skill to become a
+surveyor and 80 to become a lead. You can still take a lighter job for pay
+after reaching its skill limit. **SELECT** (**Y** on Dreamcast) previews
+the new rank, pay and actual household totals. **START** saves the live
+day. Returning from a preview leaves the choice highlighted.
+
 ### Share skills, rest individually, or walk together
 
 Inside any original home-plan page, press **L or R** (**L1 or R1** on
@@ -293,9 +332,9 @@ On startup the game chooses the newest valid generation. If the newest write is 
 
 The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations, a community bandstand, a provisions market and the lab's paid-work desk. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip, with new branches for the market and work desk. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
 
-The current Hoof prototype has English-only authored text. The market sells
-two fixed food baskets; there is one paid work task and bounded work-skill
-learning. Scarce shop stock, career changes and advancement, a house interior,
-pet care, broader schooling, the longer terrestrial
-campaign, neighboring
-regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)
+The current Hoof prototype has English-only authored text. The market offers
+two food baskets, kitchen meals and a stocking job. Park Lab offers a regular
+shift, practice and three paid jobs with rank progression. Scarce shop
+stock, wider career changes, a house interior, pet care, broader schooling,
+the longer terrestrial campaign, neighboring regions and later instruments
+remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

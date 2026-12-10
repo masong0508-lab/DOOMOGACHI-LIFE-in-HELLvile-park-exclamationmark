@@ -39,6 +39,7 @@ const char *vmu_strerror(int err)
     case VMU_ERR_NOFILE: return "no such file";
     case VMU_ERR_DAMAGED: return "file damaged";
     case VMU_ERR_VERIFY: return "VMU verify failed";
+    case VMU_ERR_FOREIGN: return "file belongs to another game";
     default: return "bad argument";
     }
 }
@@ -292,8 +293,131 @@ static void set_name(uint8_t *e, const char *name)
     }
 }
 
-int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *data, int blocks,
-                   const uint8_t *ts)
+/* A cut between the FAT and directory writes can strand either the new
+ * file or the old one. Only our two save writers opt in by identity. Do
+ * not infer ownership from unused space, a filename, or a chain alone. */
+static int orphan_matches(const VmuVol *v, const VmuIo *io, const uint8_t *file,
+                          int first, int blocks, uint8_t *buf)
+{
+    VmsInfo info;
+    uint16_t crc = 0;
+    uint32_t left, n;
+    int b = first;
+    if (io->read(io->ctx, b, buf)) return VMU_ERR_IO;
+    /* Exact short/long descriptions (including the original game's slot),
+     * padded application ID, icon count, speed and eyecatch type. The art
+     * and payload can change between the interrupted save and the retry. */
+    if (memcmp(buf, file, 0x46) || memcmp(buf + 0x4c, file + 0x4c, 20) ||
+        vms_parse(buf, VMU_BLOCK, 0, NULL, &info) != VMU_OK) return 0;
+    left = info.data_off + info.data_len;
+    if ((left + VMU_BLOCK - 1) / VMU_BLOCK != (uint32_t)blocks) return 0;
+    put16(buf + 0x46, 0);
+    for (;;) {
+        n = left < VMU_BLOCK ? left : VMU_BLOCK;
+        crc = vms_crc16(buf, n, crc);
+        if (io->progress) io->progress(io->ctx, 0, 0);
+        left -= n;
+        if (!left) break;
+        b = v->fat[b];
+        if (io->read(io->ctx, b, buf)) return VMU_ERR_IO;
+    }
+    for (; n < VMU_BLOCK; ++n)
+        if (buf[n]) return 0;
+    return crc == info.crc;
+}
+
+enum { HEAD = 0, LINK = 1, PROTECTED = 2, RECLAIM = 3 };
+
+static void block_references(const VmuVol *v, uint8_t refs[256], int except)
+{
+    int i, b;
+    /* Include all FAT links, even from outside the user area, and every
+     * live entry regardless of type, name, length or application ID. */
+    for (i = 0; i < 256; ++i) {
+        b = v->fat[i];
+        if (b < v->user_blocks && refs[b] < PROTECTED) ++refs[b];
+    }
+    for (i = 0; i < dir_entries(v); ++i) {
+        const uint8_t *e = dirent_c(v, i);
+        b = get16(e + 2);
+        if (i != except && e[0] && b < v->user_blocks) refs[b] = PROTECTED;
+    }
+}
+
+/* A valid application header does not establish ownership of the rest
+ * of a chain. Reject aliases, external links and broken lengths before
+ * changing any directory entry, including a sibling temporary file. */
+int vmu_can_delete(const VmuVol *v, int idx)
+{
+    uint8_t refs[256] = { 0 };
+    const uint8_t *e;
+    int i, b, size;
+    if (idx < 0 || idx >= dir_entries(v)) return VMU_ERR_ARG;
+    e = dirent_c(v, idx);
+    if (!e[0]) return VMU_ERR_NOFILE;
+    size = vmu_file_blocks(v, idx);
+    if (size < 1 || size > v->user_blocks) return VMU_ERR_DAMAGED;
+    block_references(v, refs, idx);
+    b = get16(e + 2);
+    for (i = 0; i < size; ++i) {
+        if (b >= v->user_blocks || refs[b] != (i ? LINK : HEAD)) return VMU_ERR_DAMAGED;
+        b = v->fat[b];
+    }
+    return b == VMU_FAT_END ? VMU_OK : VMU_ERR_DAMAGED;
+}
+
+static int reclaim_interrupted(VmuVol *v, const VmuIo *io, const uint8_t *file)
+{
+    static const char original[16] = "BOREAGOTCHI", hoof[16] = "BORE HOOF";
+    uint8_t refs[256] = { 0 }, buf[VMU_BLOCK];
+    int i, b, found = 0;
+    /* Standard 128 KiB cards only. Leave nonstandard media and raw writes
+     * alone. A healthy card needs no additional block I/O. */
+    if (v->fat_loc != 254 || v->dir_loc != 253 || v->dir_blocks != 13 || v->user_blocks != 200 ||
+        (memcmp(file + 0x30, original, 16) && memcmp(file + 0x30, hoof, 16))) return VMU_OK;
+    block_references(v, refs, -1);
+    for (i = 0; i < v->user_blocks; ++i) {
+        int blocks = 1, match;
+        if (refs[i] != HEAD || v->fat[i] == VMU_FAT_FREE) continue;
+        /* Only the writer's strictly descending, exclusive, terminated
+         * chains qualify. Never reclaim a prefix of a shared chain. */
+        b = i;
+        while (v->fat[b] < b && refs[v->fat[b]] == LINK) {
+            b = v->fat[b];
+            ++blocks;
+        }
+        if (v->fat[b] != VMU_FAT_END || blocks < 2) continue;
+        match = orphan_matches(v, io, file, i, blocks, buf);
+        if (match < 0) return match;
+        if (!match) continue;
+        for (b = i; b != VMU_FAT_END; b = v->fat[b]) refs[b] = RECLAIM;
+        found = 1;
+    }
+    if (!found) return VMU_OK;
+
+    /* A stale or damaged directory read could hide a live entry. Require
+     * fresh byte-identical metadata before freeing anything. Commit once,
+     * before reusing any data block, so a second pull cannot leave a
+     * partially overwritten, unrecognizable orphan. */
+    if (io->read(io->ctx, VMU_ROOT_BLOCK, buf) || memcmp(buf, v->root, VMU_BLOCK)) return VMU_ERR_IO;
+    for (i = 0; i < v->dir_blocks; ++i) {
+        if (io->read(io->ctx, v->dir_loc - i, buf) ||
+            memcmp(buf, v->dir + i * VMU_BLOCK, VMU_BLOCK)) return VMU_ERR_IO;
+        if (io->progress) io->progress(io->ctx, 0, 0);
+    }
+    if (io->read(io->ctx, v->fat_loc, buf)) return VMU_ERR_IO;
+    for (i = 0; i < 256; ++i) {
+        if (get16(buf + i * 2) != v->fat[i]) return VMU_ERR_IO;
+        if (refs[i] == RECLAIM) put16(buf + i * 2, VMU_FAT_FREE);
+    }
+    if (io->write(io->ctx, v->fat_loc, buf)) return VMU_ERR_IO;
+    for (i = 0; i < v->user_blocks; ++i)
+        if (refs[i] == RECLAIM) v->fat[i] = VMU_FAT_FREE;
+    return VMU_OK;
+}
+
+static int write_new(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *data,
+                     int blocks, const uint8_t *ts, int recover)
 {
     uint16_t saved[256];
     int i, slot = -1, first = -1, prev = -1, k, r;
@@ -303,6 +427,7 @@ int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *
     for (i = 0; i < dir_entries(v); i++)
         if (dirent(v, i)[0] == 0) { slot = i; break; }
     if (slot < 0) return VMU_ERR_DIRFULL;
+    if (recover && (r = reclaim_interrupted(v, io, data)) != VMU_OK) return r;
     if (vmu_free_blocks(v) < blocks) return VMU_ERR_FULL;
     memcpy(saved, v->fat, sizeof(saved));
     /* data blocks, top down; the FAT only changes in memory until all are written */
@@ -332,33 +457,35 @@ int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *
     put16(e + 0x18, (uint32_t)blocks);
     put16(e + 0x1A, 0);                  /* the VMS header is in block 0 */
     if ((r = write_dir_block_of(v, io, slot)) != VMU_OK) {
-        /* the FAT already holds the chain: those blocks leak until the
-         * card is formatted, but no other file is touched */
+        /* The next matching save can recover this unreferenced chain. */
         memset(e, 0, DIRENT);
         return r;
     }
     return VMU_OK;
 }
 
+int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *data, int blocks,
+                   const uint8_t *ts)
+{
+    return write_new(v, io, name, data, blocks, ts, 1);
+}
+
 int vmu_delete(VmuVol *v, const VmuIo *io, int idx)
 {
     uint8_t *e, keep[DIRENT];
-    int b, n = 0, r;
-    if (idx < 0 || idx >= dir_entries(v)) return VMU_ERR_ARG;
+    int b, n, r;
+    if ((r = vmu_can_delete(v, idx)) != VMU_OK) return r;
     e = dirent(v, idx);
-    if (!e[0]) return VMU_ERR_NOFILE;
+    n = vmu_file_blocks(v, idx);
     memcpy(keep, e, DIRENT);
     memset(e, 0, DIRENT);
     if ((r = write_dir_block_of(v, io, idx)) != VMU_OK) { memcpy(e, keep, DIRENT); return r; }
     /* the directory no longer names the file: now free its chain */
     b = get16(keep + 0x02);
-    while (b < v->user_blocks && n < 256) {
+    while (n-- > 0) {
         int next = v->fat[b];
-        if (next == VMU_FAT_FREE) break;
         v->fat[b] = VMU_FAT_FREE;
-        if (next == VMU_FAT_END) break;
         b = next;
-        n++;
     }
     return write_fat(v, io);
 }
@@ -400,6 +527,8 @@ int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,
             return r;                    /* a half-made copy: drop it */
         }
     }
+    /* Recover before choosing the low-space, non-atomic fallback. */
+    if ((r = reclaim_interrupted(v, io, file)) != VMU_OK) return r;
     have = vmu_free_blocks(v);
     if (have >= blocks) {
         /* With no previous save there is nothing to swap: publish its final
@@ -408,7 +537,7 @@ int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,
          * accepts under a lone temporary name. Existing saves still use a
          * temporary copy until read-back succeeds. */
         const char *next = old < 0 ? name : tmp;
-        if ((r = vmu_write_file(v, io, next, file, blocks, ts)) != VMU_OK) return r;
+        if ((r = write_new(v, io, next, file, blocks, ts, 0)) != VMU_OK) return r;
         t = vmu_find(v, next);
         if ((r = verify(v, io, t, file, blocks, check)) != VMU_OK) {
             vmu_delete(v, io, t);
@@ -421,7 +550,7 @@ int vmu_replace(VmuVol *v, const VmuIo *io, const char *name, const char *tmp,
     if (old >= 0 && have + vmu_file_blocks(v, old) >= blocks) {
         /* too full for two copies: replace in place */
         if ((r = vmu_delete(v, io, old)) != VMU_OK) return r;
-        if ((r = vmu_write_file(v, io, name, file, blocks, ts)) != VMU_OK) return r;
+        if ((r = write_new(v, io, name, file, blocks, ts, 0)) != VMU_OK) return r;
         r = verify(v, io, vmu_find(v, name), file, blocks, check);
         return r == VMU_OK ? VMU_REPLACED_IN_PLACE : r;
     }
@@ -476,8 +605,9 @@ int vmu_load(VmuVol *v, const VmuIo *io, const char *name, const char *tmp, cons
 int vmu_remove(VmuVol *v, const VmuIo *io, const char *name, const char *tmp)
 {
     int r = VMU_OK, i;
-    if ((i = vmu_find(v, name)) >= 0) r = vmu_delete(v, io, i);
-    if (r == VMU_OK && tmp && (i = vmu_find(v, tmp)) >= 0) r = vmu_delete(v, io, i);
+    /* Never expose an unverified temporary file on interrupted erase. */
+    if (tmp && (i = vmu_find(v, tmp)) >= 0) r = vmu_delete(v, io, i);
+    if (r == VMU_OK && (i = vmu_find(v, name)) >= 0) r = vmu_delete(v, io, i);
     return r;
 }
 

@@ -222,8 +222,6 @@ static inline uint32_t mul16u(uint32_t a, uint32_t b)
 
 #define CW1_DYN  ((uint32_t)(CELL_DOOR | CELL_LIFT) << 16)
 
-ColState CS;
-
 /* textured face of the boundary at d16: rows [y0, y1), light `lit` */
 static void face(ColState *s, int y0, int y1, int tex, int lit, uint32_t d16)
 {
@@ -441,10 +439,9 @@ static ROM_COLD void update_directions(void)
     direction_key.ncol = r3f.ncol;
 }
 
-static void column(int c, const RayStart *start)
+static void column(int c, const RayStart *start, ColState *s)
 {
     R3DFrame *const f = &r3f;
-    ColState *const s = &CS;
     const RayDirection *d = &directions[c];
     const int32_t px = start->px, py = start->py;
     const int w = f->mw, h = f->mh;
@@ -496,7 +493,11 @@ static void column(int c, const RayStart *start)
 void r3d_columns(const RayStart *start)
 {
     R3DFrame *const f = &r3f;
-    ColState *const s = &CS;
+    /* Keep the walker in fast stack RAM for the entire column pass.
+     * One record serves all rays, including the C door and lift paths.
+     * Only the clip, count and endpoint arrays outlive this call. */
+    ColState state;
+    ColState *const s = &state;
     int c, n = f->ncol;
     mover_height.idx8 = -1;
     f->dbg_steps = f->dbg_facepx = f->dbg_skypx = f->dbg_flatpx = 0;
@@ -530,7 +531,7 @@ void r3d_columns(const RayStart *start)
     FL.v0 = (uint32_t)f->ey << 10;
     FL.fade = r3d_fade;
     s->cm = FL.cm = r3d_cmrow;
-    for (c = 0; c < n; c++) column(c, start);
+    for (c = 0; c < n; c++) column(c, start, s);
 }
 
 /* ------------------------------------------------------------------------ */

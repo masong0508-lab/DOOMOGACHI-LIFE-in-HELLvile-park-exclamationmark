@@ -1558,10 +1558,13 @@ int family_freewill_daily(void)
         if (!sim_chance(pct[lvl])) continue;
         for (i = 0; i < fam_n_; i++) if (can_care_(&fam_[i])) cands[nc++] = i;
         if (!nc) continue;
-        who = cands[sim_rand(nc)];
+        /* A teen or adult may need help themselves. Only exclude the
+         * sole caregiver up front. Keep one random draw for a group,
+         * even when nobody needs care or only one helper remains. */
+        int roll = nc > 1 ? sim_rand(65536) : 0;
         for (i = 0; i < fam_n_; i++) {
             int w, k, dependent;
-            if (i == who || (tended & (1u << i))) continue;
+            if ((nc == 1 && i == cands[0]) || (tended & (1u << i))) continue;
             k = care_need_(&fam_[i], &w);
             if (k < 0) continue;
             dependent = fam_[i].role == FAMROLE_PET || is_minor_member_(&fam_[i]);
@@ -1571,6 +1574,10 @@ int family_freewill_daily(void)
             }
         }
         if (to < 0) continue;
+        for (i = 0; i < nc; i++) {
+            if (cands[i] == to) { cands[i] = cands[--nc]; break; }
+        }
+        who = cands[(roll * nc) >> 16];
         fmt = care_apply_(who, to, need);
         tended |= 1u << to;
         done++;

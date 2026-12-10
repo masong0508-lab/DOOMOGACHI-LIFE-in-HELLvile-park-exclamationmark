@@ -38,7 +38,16 @@ int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
 enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE, HOOF_HOME_PLAN_SHOP,
        HOOF_HOME_PLAN_WORK_PRACTICE, HOOF_HOME_PLAN_SHIFT, HOOF_HOME_PLAN_LEARN,
        HOOF_HOME_PLAN_PERSONAL_CARE, HOOF_HOME_PLAN_OUTING, HOOF_HOME_PLAN_BULK_SHOP,
-       HOOF_HOME_PLANS };
+       HOOF_HOME_PLAN_SOUP, HOOF_HOME_PLAN_TWO_SOUPS, HOOF_HOME_PLAN_STOCK,
+       HOOF_HOME_PLAN_CATALOG, HOOF_HOME_PLAN_MAP, HOOF_HOME_PLAN_LEAD, HOOF_HOME_PLANS };
+/* The shelter covers both bowls if the pantry is empty and the household
+ * cannot cover the pair. Read opening resources before any wages arrive. */
+static inline unsigned hoof_home_soup_price(const HoofHome *h)
+{
+    return !h->food&&h->funds<9u?0u:9u;
+}
+typedef struct { uint8_t minimum, ceiling, wage, energy, effort; } HoofLabJob;
+extern const HoofLabJob hoof_lab_jobs[3]; /* Catalog, map and lead in plan order. */
 /* Explicit shifts reserve the active employee and pay their current wage.
  * A work lesson reserves two adults: an employed tutor with skill >=40 and
  * greater than the learner teaches up to ten points, never above their own

@@ -78,3 +78,118 @@ Toddler	Pequeño
 Elder	Mayor
 \x8B Open  L/R Page  \x8C Back	\x8B Abrir  L/R Pág.  \x8C Atrás
 \x8B Flowers  L/R Page  \x8C Back	\x8B Flores  L/R Pág.  \x8C Atrás
+# Creating a household and caring for companions
+Finish Chapter 1: Welcome Home.	Termina el capítulo 1: Bienvenida.
+Neighbours can still meet and decide to share a home. Visit their Friends page to help them along.	Los vecinos pueden conocerse y decidir vivir juntos. Puedes ayudarles desde su página de amigos.
+Add to the household (%d/%d)	Ampliar el hogar (%d/%d)
+A neighbour moves in	Invitar a un vecino
+A new person	Crear una persona
+A new pet	Adoptar una mascota
+A baby is born	Tener un bebé
+Adopt a child	Adoptar a un menor
+Who moves in?	¿Quién se muda?
+What are they to you?	¿Qué relación tienen?
+And...?	¿Y...?
+How old are they?	¿Qué edad tiene?
+How should we call them?	¿Qué pronombre usa?
+they/them	elle
+she/her	ella
+he/him	él
+Name?	¿Nombre?
+Pet's name?	¿Cómo se llama tu mascota?
+Choose a pet	Elige una mascota
+Imp-cat	Gato diablillo
+Hellhound pup	Can del averno
+Bat	Murciélago
+Slug	Babosa
+Crow	Cuervo
+Bone hamster	Hámster de hueso
+\x80 Welcome to the family!	\x80 ¡Ya eres de la familia!
+\x80 Role changed.	\x80 Vínculo actualizado.
+\x80 Moved in with you!	\x80 ¡Ya vive contigo!
+The household is full.	El hogar está lleno.
+They already live with you.	Ya vive contigo.
+That isn't possible right now.	Ahora no es posible.
+That role doesn't work (one partner at most, pets are pets).	Solo puedes tener una pareja. Las mascotas conservan su papel.
+A partner must be an adult, and not family.	Tu pareja debe ser adulta y no ser pariente tuyo.
+That name won't do. Try 1 to 11 plain letters.	Usa entre 1 y 11 letras sin acentos.
+A baby needs you to have a partner at home.	Para tener un bebé debes vivir con tu pareja.
+You must be an adult to adopt a child.	Debes ser mayor de edad para adoptar.
+\x8B Open  \x88\x87 Jump  L/R Tab  \x8C Back	\x8B Abrir  \x88\x87 Saltar  L/R Pág.  \x8C Atrás
+\x8B Flowers  \x88\x87 Jump  L/R Tab  \x8C Back	\x8B Flores  \x88\x87 Saltar  L/R Pág.  \x8C Atrás
+Fed %d%%   Bond %d/%d	Comida %d%%  Lazo %d/%d
+Feed (hungry!)	Alimentar (¡hambre!)
+Hungry!	¡Con hambre!
+Old	Mayor
+Fed	Sin hambre
+Uplift	Transformar
+Uplift (bond %d/%d)	Transformar (lazo %d/%d)
+Uplift ready	Puede cambiar
+Uplifted %s	Antes era %s
+Uplift them? They become a person and can talk. It can't be undone.	¿Transformar a tu mascota en una persona? Podrá hablar. El cambio es permanente.
+They need to be closer to you first. Feed them, play with them, spend time together.	Primero estrecha el lazo con tu mascota. Dale de comer, juega y pasa tiempo con ella.
+The uplift unlocks after you finish the story.	La transformación se desbloquea al terminar la historia.
+%s wolfs it all down!	¡%s se lo come de un bocado!
+%s munches happily.	%s come con gusto.
+%s plays until it flops over.	%s juega hasta caer de cansancio.
+%s - %s in %dd	%s - %s en %dd
+Move out	Mudarse
+Move them out of the household?	¿Quieres que se mude a otra casa?
+They moved out of the household.	Se ha mudado a otra casa.
+Manage this member	Gestionar familiar
+Manage...	Gestionar...
+Change role	Cambiar relación
+New role?	¿Nueva relación?
+Rename	Cambiar nombre
+New name?	¿Nuevo nombre?
+\x82 Renamed.	\x82 Nombre actualizado.
+Talk to them	Hablar
+Open profile	Ver ficha
+Play as them	Jugar como este familiar
+Play as them (locked)	Controlar (bloqueado)
+Playing as your family unlocks after you finish the story.	Al terminar la historia podrás jugar como otro familiar.
+You can't play as them right now.	Ahora no puedes jugar como este familiar.
+# Family time
+Share a meal	Comer juntos
+Game night	Noche de juegos
+Story time	La hora del cuento
+Talk together	Charla en grupo
+Nobody is home and ready for that right now.	Ahora no hay nadie disponible en casa.
+Nobody is home and ready to eat.	No hay nadie en casa para comer.
+Nobody is home and ready to chat.	No hay nadie en casa para charlar.
+%d at the table. One each.	Mesa para %d. Un plato por persona.
+You need %d servings for everyone at the table.	Necesitas %d raciones para toda la mesa.
+Served %s to %d at home.	Serviste %s para %d en casa.
+Game night with %d from the household!	¡Noche de juegos con %d de la familia!
+More dishes...	Más platos...
+The pantry is empty. Bring home something to share.	La despensa está vacía. Trae algo para compartir.
+You trade stories about the island. The ending with the runaway cake gets the biggest laugh.	Se cuentan historias de la isla. El final del pastel que se fugó es el que más risas provoca.
+An island ferry takes stories as fare. One tale lasts two crossings.	El ferry de la isla cobra en cuentos. Uno dura dos travesías.
+The town bell goes missing. The baker has been using it to keep a pie warm.	Desaparece la campana del pueblo. El panadero la usaba para mantener caliente un pastel.
+An old coat has pockets full of weather. The last one still holds yesterday's rain.	En los bolsillos de un abrigo viejo cabe el clima entero. En el último aún cae la lluvia de ayer.
+You tell a story about a moth who hid the moon. A pillow plays the moon in the last scene.	Cuentas la historia de una polilla que escondió la luna. En la última escena, una almohada hace de luna.
+A ghost loses its sheet. It borrows a napkin and haunts the bread bin.	Un fantasma pierde la sábana. Pide prestada una servilleta y se instala en la panera.
+A cloud gets stuck in a teacup. It escapes when an imp blows on the tea.	Una nube se atasca en una taza. Escapa cuando un diablillo sopla el té.
+An imp leaves a boot out in the rain. By dawn a frog has lined it with moss.	Un diablillo deja una bota bajo la lluvia. Al amanecer, una rana ya la ha forrado de musgo.
+# Remembrance
+In memory of %s.	En memoria de %s.
+Leave flowers	Dejar flores
+Their memorial is covered in flowers already.	El recuerdo ya está cubierto de flores.
+Day %u - always remembered	Día %u - siempre presente
+Day %u - %s	Día %u - %s
+Passed peacefully	Murió en paz
+Passed after an illness	Murió tras enfermar
+Lost to neglect	Faltaron cuidados
+Lost to a demon	Se lo llevó un demonio
+Moved far away	Se mudó lejos
+Family free will: %s	Autonomía familiar: %s
+Turn off free will? %s will return without a trip reward.	¿Desactivar la autonomía? %s volverá sin premio por la salida.
+Min	Mínima
+The cemetery votes for a longer night. Three votes come from the same grave.	El cementerio vota por una noche más larga. Tres votos salen de la misma tumba.
+A jukebox plays a song nobody wrote. By closing time, six people claim the royalties.	Suena una canción que nadie escribió. Al cerrar, seis personas reclaman los derechos.
+The last train leaves without its shadow. The shadow takes a cab and gets there first.	El último tren parte sin su sombra. La sombra toma un taxi y llega primero.
+A fortune teller opens a diner. Your usual is waiting on your very first visit.	Una adivina abre un café. En tu primera visita ya te espera lo de siempre.
+A pup buries a little bone. In spring, a skeleton tree wags every branch.	Un cachorro entierra un huesito. En primavera brota un árbol que menea todas las ramas.
+A slug wins the island race. It set off last Tuesday, just to be safe.	Una babosa gana la carrera de la isla. Por si acaso, salió el martes pasado.
+A bat sleeps in a tiny umbrella. When it opens, the bat calls it a much bigger room.	Un murciélago duerme en un paraguas. Al abrirse, le toca un cuarto mucho más grande.
+A crow brings home a shiny star. Nobody needs a night-light for a week.	Un cuervo trae una estrella a casa. En toda la semana nadie enciende la luz de noche.

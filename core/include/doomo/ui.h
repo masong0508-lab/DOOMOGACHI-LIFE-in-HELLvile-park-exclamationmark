@@ -64,6 +64,10 @@ void ui_say_done(void (*done)(void));
 /* Multiple choice after a line of dialogue. */
 void ui_choice(int speaker, const char *question, const char *const *options,
                int count, void (*done)(int choice));
+/* Optional menu. Back dismisses the entry without running the choice
+ * callback, even while the prompt is being revealed. */
+void ui_menu_choice(int speaker, const char *question, const char *const *options,
+                    int count, void (*done)(int choice));
 /* Small transient message in the corner. */
 void ui_toast(const char *msg);
 void ui_toast_draw(void);               /* called by doomo_frame */

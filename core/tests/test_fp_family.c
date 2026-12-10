@@ -271,6 +271,10 @@ TEST(fp_family_meals_use_a_serving_per_guest_before_feeding_anyone)
     fam_frames(0, 3);
     open_family_time();
     fam_press(BTN_A);                    /* Share a meal opens the pantry */
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "2 at the table"));
+    fam_frames(0, 30);                  /* include the pantry choices after the prompt */
+    family_shot("servings");
     fam_press(BTN_A);                    /* one Pudding for two guests */
     ui_dialog_debug(&dlg);
     CHECK(dlg.text && strstr(dlg.text, "need 2 servings"));
@@ -551,9 +555,49 @@ TEST(fp_family_helping_keeps_story_and_freewill_gates_and_supports_larger_househ
     CHECK(scene_top() == &SCENE_CONFIRM);
     fam_press(BTN_LEFT); fam_press(BTN_A);
     CHECK_EQ(family_away_id(), id[4]);
-    open_care_option(3); fam_press(BTN_A); /* Off recalls the trip without a reward. */
+    open_care_option(3);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Family free will: Normal"));
+    fam_press(BTN_B);
+    CHECK(scene_top() == &SCENE_FAMILY);
+    CHECK_EQ(family_freewill_level(), FAMILY_WILL_NORMAL);
+    CHECK_EQ(family_away_id(), id[4]);
+    open_care_option(3); fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    family_shot("free-will-recall");
+    fam_press(BTN_A);                       /* Default No. Keep both settings and trip. */
+    CHECK_EQ(family_freewill_level(), FAMILY_WILL_NORMAL);
+    CHECK_EQ(family_away_id(), id[4]);
+    open_care_option(3); fam_press(BTN_A);
+    fam_press(BTN_LEFT); fam_press(BTN_A);  /* Explicitly end the trip. */
     CHECK_EQ(family_freewill_level(), FAMILY_WILL_OFF);
     CHECK_EQ(family_away_id(), -1);
+}
+
+static int picked_option;
+static void track_pick(int c) { picked_option = c; }
+
+TEST(fp_family_optional_back_skips_callback_and_keeps_queued_story_choice)
+{
+    static const char *const choices[] = { "First", "Second" };
+    picked_option = -1;
+    opt_set(OPT_TEXT_SPEED, 0);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    ui_menu_choice(-1, "A long optional menu question, still appearing.", choices, 2, track_pick);
+    ui_choice(-1, "Required", choices, 2, track_pick);
+    fam_frames(0, 1);
+    fam_frames(BTN_A | BTN_B, 8);
+    fam_frames(0, 30);
+    CHECK_EQ(picked_option, -1);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    fam_press(BTN_B);
+    CHECK_EQ(picked_option, -1);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    fam_press(BTN_DOWN); fam_press(BTN_A);
+    CHECK_EQ(picked_option, 1);
+    CHECK(scene_top() == &SCENE_FAMILY);
 }
 
 TEST(fp_family_stories_care_for_babies_and_game_night_uses_energy)
@@ -586,7 +630,7 @@ TEST(fp_family_stories_care_for_babies_and_game_night_uses_energy)
 
 TEST(fp_family_story_time_rotates_compact_stories_for_each_audience)
 {
-    char stories[8][112];
+    char stories[16][112];
     int audience, i, j;
     for (audience = 0; audience < 2; audience++) {
         UiDialogDebug dlg;
@@ -600,17 +644,17 @@ TEST(fp_family_story_time_rotates_compact_stories_for_each_audience)
         scene_push(&SCENE_FAMILY, 0);
         fam_frames(0, 3);
         open_family_time();
-        for (i = 4 * audience; i < 4 * (audience + 1); i++) {
+        for (i = 8 * audience; i < 8 * (audience + 1); i++) {
             fam_press(BTN_DOWN); fam_press(BTN_DOWN); fam_press(BTN_A);
             ui_dialog_debug(&dlg);
             CHECK(dlg.text && dlg.text[0]);
             if (!dlg.text) return;
             CHECK_EQ(dlg.shown, strlen(dlg.text));  /* fits the 240px box on one page */
             doomo_snprintf(stories[i], sizeof stories[i], "%s", dlg.text);
-            for (j = 0; j < i; j++) CHECK_MSG(strcmp(stories[i], stories[j]) != 0, "story repeated: %s", stories[i]);
+            for (j = 0; j < i; j++) CHECK_MSG(strcmp(stories[i], stories[j]) != 0, "story %d repeats %d", i, j);
             fam_press(BTN_A);
             CHECK(scene_top() == &SCENE_FAMILY);
-            if (i + 1 < 4 * (audience + 1)) fam_press(BTN_A);
+            if (i + 1 < 8 * (audience + 1)) fam_press(BTN_A);
         }
     }
 }
@@ -681,6 +725,117 @@ TEST(fp_family_group_chat_starts_with_the_people_at_home)
     CHECK_EQ(talk.to_id, present);
     CHECK_EQ(talk.nparts, 2);
     CHECK_EQ(talk.ids[1], child);
+}
+
+static void pet_preview(void)
+{
+    /* The dashboard is on Add a member. */
+    fam_press(BTN_A);
+    fam_press(BTN_DOWN); fam_press(BTN_DOWN);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_FAMILY);
+}
+
+TEST(fp_family_pet_preview_is_cancellable_and_saves_each_chosen_species)
+{
+    int kind, i, id;
+    for (kind = 0; kind < FAMPET_COUNT; kind++) {
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
+        sim_init();
+        opt_set(OPT_TEXT_SPEED, 3);
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_FAMILY, 0);
+        fam_frames(0, 3);
+        fam_press(BTN_DOWN);
+        pet_preview();
+        if (!kind) {
+            fam_press(BTN_UP); fam_press(BTN_LEFT); /* preview last kind */
+            fam_press(BTN_B);
+            CHECK_EQ(family_count(), 0);
+            CHECK(scene_top() == &SCENE_FAMILY);
+            pet_preview();                         /* first kind again */
+        }
+        for (i = 0; i < kind / 2; i++) fam_press(BTN_DOWN);
+        if (kind % 2) fam_press(BTN_RIGHT);
+        if (kind == FAMPET_HOUND) family_shot("pet-preview");
+        fam_press(BTN_A);
+        CHECK(scene_top() == &SCENE_TEXT_ENTRY);
+        fam_press(BTN_A); fam_press(BTN_START);
+        CHECK(scene_top() == &SCENE_DIALOG);
+        CHECK_EQ(family_count(), 0);
+        fam_press(BTN_DOWN); fam_press(BTN_A);
+        CHECK_EQ(family_count(), 1);
+        id = family_member(0);
+        CHECK_EQ(family_pet_kind(id), kind);
+        if (!family_identity(id)) return;
+        CHECK_STR(family_identity(id)->name, "A");
+        CHECK_EQ(family_identity(id)->pronoun, PRONOUN_SHE);
+        CHECK(save_game(1));
+        CHECK(load_game(1));
+        CHECK_EQ(family_pet_kind(id), kind);
+    }
+}
+
+TEST(fp_family_pet_care_shows_live_status_and_quick_play_counts_once)
+{
+    int w = nat_w, h = nat_h, wide;
+    for (wide = 0; wide < 2; wide++) {
+        int pet, mood, bond;
+        UiDialogDebug dlg;
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        opt_set(OPT_TEXT_SPEED, 3);
+        unlock_grant_quiet(UL_LIFE_PET_UPLIFT);
+        pet = family_pool_add(FAMROLE_PET, LIFE_ADULT, 1u, "ABCDEFGHIJK", PRONOUN_IT);
+        CHECK(pet >= FAMILY_POOL_FIRST);
+        doomo_town.day += 2;
+        family_loss_daily(); family_loss_daily();
+        CHECK(family_pet_hungry(pet));
+        mood = family_mood(pet); bond = family_bond(pet);
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_FAMILY, 0);
+        fam_frames(0, 3);
+        fam_press(BTN_A);
+        ui_dialog_debug(&dlg);
+        CHECK(dlg.text && strstr(dlg.text, "Fed 70%") && strstr(dlg.text, "Bond 3/15"));
+        family_shot("pet-status");
+        fam_press(BTN_UP); fam_press(BTN_A); /* Never mind */
+        CHECK_EQ(family_bond(pet), bond);
+        CHECK(family_pet_hungry(pet));
+        open_care_option(0);
+        CHECK_EQ(family_pet_fed(pet), 100);
+        CHECK_EQ(family_bond(pet), bond + 1);
+        CHECK_EQ(family_mood(pet), mood + 4); /* care +1 and Play +3 */
+    }
+    nat_w = w; nat_h = h;
+}
+
+TEST(fp_family_page_jump_reaches_activities_and_returns_to_the_first_pet)
+{
+    int i;
+    UiDialogDebug dlg;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    opt_set(OPT_TEXT_SPEED, 3);
+    for (i = 0; i < 3; i++)
+        CHECK(family_pool_add(FAMROLE_PET, LIFE_ADULT, (uint32_t)i, i ? "Bat" : "Dee", -1) >= FAMILY_POOL_FIRST);
+    family_bond_add(family_member(0), 7);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_RIGHT); fam_press(BTN_RIGHT); /* last row of six on 240x160 */
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Family time"));
+    fam_press(BTN_UP); fam_press(BTN_A); /* Never mind */
+    fam_press(BTN_LEFT); fam_press(BTN_LEFT);
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Bond 10/15"));
 }
 
 TEST(fp_family_pet_menu_offers_the_uplift_only_once_unlocked)

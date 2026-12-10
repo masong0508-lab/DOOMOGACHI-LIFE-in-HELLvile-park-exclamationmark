@@ -339,7 +339,7 @@ ISLAND	ISLA	# fp_island.c
 About	Sobre	# fp_resident.c
 Fun	Diversión	# fp_resident.c
 Help!	¡Ayuda!	# fp_resident.c
-Feed	Comer	# fp_resident.c
+Feed	Alimentar	# fp_resident.c
 Play	Jugar	# fp_resident.c
 Heal	Curar	# fp_resident.c
 Comfort	Consolar	# fp_resident.c

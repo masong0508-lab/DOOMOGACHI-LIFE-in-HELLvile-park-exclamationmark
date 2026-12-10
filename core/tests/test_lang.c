@@ -8,6 +8,8 @@
 #include "doomo/doomo.h"
 #include "doomo/scenes.h"
 #include "doomo/family.h"
+#include "doomo/unlocks.h"
+#include "doomo/unlock_ids.h"
 #include "../src/studio_int.h"
 #include "../src/ui_internal.h"
 
@@ -472,6 +474,89 @@ static void lang_family_care(int choice)
     lang_settled_press(BTN_A);
     for (i = 0; i < choice; i++) lang_settled_press(BTN_DOWN);
     lang_settled_press(BTN_A);
+}
+
+TEST(lang_spanish_companion_and_family_time)
+{
+    int sw = nat_w, sh = nat_h, wide, i;
+    UiDialogDebug d;
+    for (wide = 0; wide < 2; wide++) {
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        set_lang(LANG_ES);
+        input_set_pad(wide ? PAD_PS1 : PAD_GBA);
+        opt_set(OPT_TEXT_SPEED, 3);
+        unlock_grant_quiet(UL_STORY_CH1_DONE);
+        unlock_grant_quiet(UL_LIFE_PET_UPLIFT);
+        for (i = 0; i < FAMPET_COUNT; i++) {
+            const char *s = family_pet_kind_name(i);
+            CHECK(strcmp(s, lang_tr(s)) != 0);
+            CHECK(font_text_width(lang_tr(s)) <= 98);
+        }
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_FAMILY, 0);
+        frames(4);
+        lang_settled_press(BTN_DOWN);
+        lang_settled_press(BTN_A);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "Ampliar el hogar"));
+        lang_settled_press(BTN_DOWN);
+        lang_settled_press(BTN_DOWN);
+        lang_screen("family-add");
+        lang_settled_press(BTN_A);
+        lang_settled_press(BTN_RIGHT);
+        CHECK(scene_top() == &SCENE_FAMILY);
+        lang_screen("pet-preview");
+        lang_settled_press(BTN_A);
+        CHECK(scene_top() == &SCENE_TEXT_ENTRY);
+        lang_settled_press(BTN_A);
+        lang_settled_press(BTN_START);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "pronombre"));
+        lang_settled_press(BTN_A);
+        CHECK_EQ(family_count(), 1);
+        CHECK_EQ(family_pet_kind(family_member(0)), FAMPET_HOUND);
+        for (i = 0; i < 3; i++) {
+            static const char *const names[] = { "Ari", "Luz", "Kai" };
+            CHECK(family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 34u + i, names[i], -1) >= FAMILY_POOL_FIRST);
+        }
+        doomo_town.day = 8;
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_FAMILY, 0);
+        frames(90);
+        lang_screen("family-jump");
+        lang_settled_press(BTN_A);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "Comida 100%") && strstr(d.text, "Lazo 3/15"));
+        lang_screen("pet-status");
+        lang_settled_press(BTN_B);
+        lang_settled_press(BTN_UP);
+        lang_settled_press(BTN_A);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "Tiempo en familia"));
+        lang_settled_press(BTN_DOWN);
+        lang_settled_press(BTN_DOWN);
+        lang_settled_press(BTN_A);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "historias de la isla"));
+        lang_screen("family-story");
+        for (i = 1; i < 8; i++) {
+            lang_settled_press(BTN_A);
+            CHECK(scene_top() == &SCENE_FAMILY);
+            lang_settled_press(BTN_A);
+            lang_settled_press(BTN_DOWN);
+            lang_settled_press(BTN_DOWN);
+            lang_settled_press(BTN_A);
+            ui_dialog_debug(&d);
+            CHECK(d.text && *d.text);
+            if (i == 4) CHECK(strstr(d.text, "cementerio"));
+            CHECK_EQ(d.shown, strlen(d.text));
+        }
+    }
+    nat_w = sw; nat_h = sh;
+    test_reset();
 }
 
 TEST(lang_spanish_family_actual_care_and_trip_screens)
