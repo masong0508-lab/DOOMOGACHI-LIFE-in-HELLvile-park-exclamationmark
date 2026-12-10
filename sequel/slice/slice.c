@@ -210,6 +210,72 @@ static int plates_valid(const HoofSlice *s)
            p->poster <= HOOF_SLICE_PEOPLE && (!!p->poster == (p->stage >= HOOF_ROUTE_CHALK));
 }
 
+static int call_valid(const HoofSlice *s)
+{
+    const HoofNightCall *n = &s->call;
+    if (n->stage > HOOF_CALL_ANSWERED || (n->stage && s->plates.stage < HOOF_ROUTE_CHALK))
+        return 0;
+    if (n->stage < HOOF_CALL_SCORED) return !(n->phrase || n->root || n->caller || n->escort);
+    return n->phrase < HOOF_PHRASES && n->root < 7 && n->caller && n->caller <= HOOF_SLICE_PEOPLE &&
+           n->escort == (n->stage >= HOOF_CALL_EN_ROUTE ? 3u - n->caller : 0u);
+}
+
+const char *hoof_call_bearing(const HoofSlice *s)
+{
+    if (s->call.stage == HOOF_CALL_REQUESTED || (s->call.stage == HOOF_CALL_EN_ROUTE &&
+        s->call.escort == s->world.campaign.life.actor+1))
+        return relief_station(s) == HOOF_RELIEF_STAGE ? "HERE" : bearing_to(s,HOOF_BANDSTAND_X,HOOF_BANDSTAND_Y);
+    HoofSlicePlace p = s->call.stage >= HOOF_CALL_SCORED && s->call.caller == s->world.campaign.life.actor+1 ?
+        HOOF_PLACE_HOME : HOOF_PLACE_MARKET;
+    return bearing_to(s,places[p][0],places[p][1]);
+}
+
+int hoof_call_request(HoofSlice *s)
+{
+    if (!hoof_slice_valid(s) || s->world.campaign.serial == UINT32_MAX ||
+        s->plates.stage < HOOF_ROUTE_CHALK || s->call.stage != HOOF_CALL_IDLE ||
+        hoof_slice_near(s) != HOOF_PLACE_MARKET) return 0;
+    s->call.stage = HOOF_CALL_REQUESTED;
+    ++s->world.campaign.serial;
+    return 1;
+}
+
+int hoof_call_performance(HoofSlice *s, unsigned voices)
+{
+    if (!hoof_slice_valid(s) || s->world.campaign.serial == UINT32_MAX ||
+        s->call.stage != HOOF_CALL_REQUESTED || relief_station(s) != HOOF_RELIEF_STAGE) return 0;
+    for (int line = HOOF_LINES - 1; line >= 0; --line) {
+        if (!(s->score.singers[line] & voices)) continue;
+        s->call = (HoofNightCall){HOOF_CALL_SCORED,s->score.lyric[line],s->score.root[line],
+                                  (uint8_t)(s->world.campaign.life.actor+1),0};
+        ++s->world.campaign.serial;
+        return 1;
+    }
+    return 0;
+}
+
+int hoof_call_answer(HoofSlice *s, const uint8_t beats[HOOF_BEATS])
+{
+    if (!hoof_slice_valid(s) || s->world.campaign.serial == UINT32_MAX || !beats ||
+        s->call.stage != HOOF_CALL_SCORED || hoof_slice_near(s) != HOOF_PLACE_MARKET ||
+        s->call.caller == s->world.campaign.life.actor+1) return 0;
+    for (unsigned i=0; i<HOOF_BEATS; ++i) if (beats[i] != i) return 0;
+    s->call.stage = HOOF_CALL_EN_ROUTE;
+    s->call.escort = (uint8_t)(s->world.campaign.life.actor+1);
+    ++s->world.campaign.serial;
+    return 1;
+}
+
+int hoof_call_deliver(HoofSlice *s)
+{
+    if (!hoof_slice_valid(s) || s->world.campaign.serial == UINT32_MAX ||
+        s->call.stage != HOOF_CALL_EN_ROUTE || s->call.escort != s->world.campaign.life.actor+1 ||
+        relief_station(s) != HOOF_RELIEF_STAGE) return 0;
+    s->call.stage = HOOF_CALL_ANSWERED;
+    ++s->world.campaign.serial;
+    return 1;
+}
+
 HoofCaseStep hoof_case_step(const HoofSlice *s)
 {
     if (!s || s->relief.stage != HOOF_RELIEF_FILED) return HOOF_CASE_NONE;
@@ -301,7 +367,7 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
-    if (!plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
+    if (!call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
         (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
         return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
@@ -467,7 +533,8 @@ enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
        BASE_SCORE_SIZE = 16, CONFIRM_AT = SCORE_AT + BASE_SCORE_SIZE + HOOF_LINES,
-       RELIEF_AT = CONFIRM_AT + 1, PLATES_AT = RELIEF_AT + 3, CRC_AT = HOOF_SLICE_WIRE - 4 };
+       RELIEF_AT = CONFIRM_AT + 1, PLATES_AT = RELIEF_AT + 3, CALL_AT = PLATES_AT + 11, CRC_AT = HOOF_SLICE_WIRE - 4 };
+typedef char call_wire_layout[(sizeof(HoofNightCall) == 5 && CALL_AT + 5 == CRC_AT) ? 1 : -1];
 typedef char score_wire_layout[(offsetof(HoofScore, drums) == BASE_SCORE_SIZE &&
                                 sizeof(HoofScore) == BASE_SCORE_SIZE + HOOF_LINES) ? 1 : -1];
 
@@ -546,6 +613,10 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         out[PLATES_AT + 6] = s->plates.poster;
         write_le(out + PLATES_AT + 7, s->plates.baseline_day, 4);
     }
+    if (s->call.stage) {
+        tag = "HFX7";
+        memcpy(out + CALL_AT,&s->call,sizeof s->call);
+    }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
@@ -564,7 +635,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
-    int plate_format = !memcmp(in + EXT_AT, "HFX6", 4);
+    int call_format = !memcmp(in + EXT_AT, "HFX7", 4);
+    int plate_format = call_format || !memcmp(in + EXT_AT, "HFX6", 4);
     int relief_format = plate_format || !memcmp(in + EXT_AT, "HFX5", 4);
     int extended = relief_format || !memcmp(in + EXT_AT, "HFX4", 4);
     hoof_score_new(&saved.score);
@@ -595,6 +667,11 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
             saved.plates.poster = in[PLATES_AT + 6];
             saved.plates.baseline_day = read_le(in + PLATES_AT + 7, 4);
             i += 11;
+        }
+        if (call_format) {
+            memcpy(&saved.call,in + CALL_AT,sizeof saved.call);
+            if (!saved.call.stage) return HOOF_RECORD_DAMAGED;
+            i += sizeof saved.call;
         }
     } else {
         i = EXT_AT;

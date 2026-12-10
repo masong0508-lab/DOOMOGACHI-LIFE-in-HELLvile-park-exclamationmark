@@ -223,7 +223,11 @@ int hoof_studio_input(HoofSlice *s, uint32_t pressed)
         if (pressed & BTN_LEFT) change_voice(&s->score, -1);
         else if (pressed & BTN_RIGHT) change_voice(&s->score, 1);
     }
-    if (desk.transport != STOPPED) sound(&s->score);
+    if (desk.transport != STOPPED) {
+        sound(&s->score);
+        if (desk.finished && hoof_call_performance(s,desk.available))
+            hoof_platform_log("Hoof: night call copied");
+    }
     else if (desk.place == HOOF_STUDIO) {
         if (pressed & BTN_L) desk.line = (desk.line + HOOF_LINES - 1) % HOOF_LINES;
         else if (pressed & BTN_R) desk.line = (desk.line + 1) % HOOF_LINES;
@@ -396,7 +400,9 @@ void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2
     else if (editing) plat_text(7,137,"Up/down Row Left/right Edit " HOOF_LINE_KEYS " Line",MINT);
     else if (looping) {
         if (!voices) plat_text(7,137,s->backing ? "Backing only" : "Four silent beats",MINT);
-    } else plat_text(7,137,desk.finished ? "Performance complete" :
+    } else plat_text(7,137,desk.finished && game->call.stage == HOOF_CALL_REQUESTED ? "No sung line. Add a voice at home." :
+                   desk.finished && game->call.stage == HOOF_CALL_SCORED ? "Call copied. Switch escort at home." :
+                   desk.finished ? "Performance complete" :
                    desk.place == HOOF_BANDSTAND ? "Public concert / four passages" :
                    desk.place == HOOF_STUDIO ? "Rehearsal / looping" : "Songbook playback / looping",MINT);
     if (editing) plat_text(7,149,desk.row == BACKING ?

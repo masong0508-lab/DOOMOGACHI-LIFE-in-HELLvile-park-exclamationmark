@@ -281,16 +281,16 @@ static void box(int x0, int x1, int back, int front, int base, int top,
     horizontal(x0,back,x1,front,top,lid);
 }
 
-static void skyline(void)
+static void skyline(int dusk)
 {
     plat_clear(COL(GRASS,4));
-    plat_rect(0,TOP,WIDTH,7,COL(SKY,6));
-    plat_rect(0,22,WIDTH,15,COL(SKY,7));
+    plat_rect(0,TOP,WIDTH,7,dusk ? COL(VAPE,2) : COL(SKY,6));
+    plat_rect(0,22,WIDTH,15,dusk ? COL(PASTEL_PINK,3) : COL(SKY,7));
     for (int i = -1; i < 11; ++i) {
         int x = i * 31 - ((camera_x / 24) % 31);
         int top = 29 - ((i + 12 + camera_x / (31 * 24)) % 3) * 3;
         Point p[] = {{x-9,39},{x+7,top+3},{x+15,top},{x+39,39}};
-        polygon(p,4,COL(MINT,4));
+        polygon(p,4,dusk ? COL(SKY,2) : COL(MINT,4));
     }
 
 }
@@ -420,7 +420,7 @@ static void market(void)
 }
 
 /* A raised canopy faces the avenue between the field station and lab. */
-static void bandstand(int supplied, unsigned route_stage)
+static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
 {
     int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
     if (front > camera_y-NEAR_Z || front < camera_y-FAR_Z ||
@@ -443,6 +443,14 @@ static void bandstand(int supplied, unsigned route_stage)
                              project(ax+7,ay-1,1),project(ax+7,ay+1,1),project(ax,ay+1,1),
                              project(ax,ay+4,1)};
             polygon(arrow,7,PAL_UI_CREAM);
+        }
+    }
+    if (call_stage >= HOOF_CALL_EN_ROUTE) {
+        facade(x+34,x+41,front+1,26,35,COL(WOOD,2));
+        facade(x+35,x+40,front+2,28,33,COL(CANDY,7));
+        if (call_stage == HOOF_CALL_ANSWERED) {
+            box(x-9,x+7,front-7,front-1,6,16,COL(BONE,6),COL(SKY,3),COL(SKY,2));
+            facade(x-4,x+2,front-1,16,18,COL(WOOD,3));
         }
     }
     facade(x-41,x-38,front,6,42,COL(MINT,2));
@@ -522,12 +530,12 @@ static void track(void)
     }
 }
 
-void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage)
+void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting)
 {
     camera_x = x;
     camera_y = y + ARM;
     camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
-    skyline();
+    skyline(call_stage == HOOF_CALL_EN_ROUTE);
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
@@ -560,13 +568,23 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = end + 1;
         }
         if (row == 10) market();
-        if (row == 12) { building(0); bandstand(shelter_supplied,route_stage); building(1); }
+        if (row == 12) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
         if (row == y/CELL) {
             Point feet = project(x,y,camera_z-CAMERA_HEIGHT);
             plat_rect(feet.x-5,feet.y-1,10,2,COL(GRASS,2));
+            if (escorting) {
+                int cx = feet.x+9, cy = feet.y;
+                plat_rect(cx-4,cy-5,6,1,COL(WOOD,2));
+                plat_rect(cx+1,cy-2,3,3,COL(WOOD,1));
+                plat_rect(cx+11,cy-2,3,3,COL(WOOD,1));
+                plat_rect(cx,cy-7,16,5,COL(WOOD,4));
+                plat_rect(cx+2,cy-11,10,5,COL(SKY,3));
+                plat_rect(cx+1,cy-12,12,2,COL(BONE,6));
+                plat_rect(cx+5,cy-13,4,1,COL(WOOD,2));
+            }
             plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
         }
     }

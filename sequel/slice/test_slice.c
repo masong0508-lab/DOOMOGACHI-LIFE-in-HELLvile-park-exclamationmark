@@ -177,7 +177,7 @@ static void plate_wire_checks(HoofSlice s)
     bad[503] = 1;
     checksum(bad);
     CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
-    memcpy(bad+460,"HFX7",4);
+    memcpy(bad+460,"HFX8",4);
     checksum(bad);
     CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
 }

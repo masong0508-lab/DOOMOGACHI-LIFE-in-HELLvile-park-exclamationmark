@@ -377,6 +377,77 @@ static void read_case(HoofCaseStep step)
     CHECK(!memcmp(live,&before,sizeof before));
 }
 
+static void check_night_scene(const char *line)
+{
+    capture_notebook = 1;
+    hoof_game_draw(0);
+    CHECK(notebook_shows(line));
+    capture_notebook = 0;
+}
+
+static void night_delivery(unsigned map)
+{
+    unsigned caller = live->world.campaign.life.actor + 1;
+    controller_walk(640,736);
+    press(BTN_L);
+    check_night_scene(map ? "We copied the map for the driver." : "Chalk gets us there by daylight.");
+    press(BTN_B);
+    CHECK(live->call.stage == HOOF_CALL_IDLE);
+    press(BTN_L); press(BTN_A);
+    CHECK(live->call.stage == HOOF_CALL_REQUESTED);
+    uint8_t bank[HOOF_SLICE_WIRE];
+    CHECK(hoof_slice_encode(live,1,bank,sizeof bank) && !memcmp(bank+460,"HFX7",4));
+    controller_walk(640,864); controller_walk(768,864);
+    press(BTN_A); press(BTN_A); press(BTN_B);
+    CHECK(live->call.stage == HOOF_CALL_REQUESTED);
+    /* Two different household arrangements, including a silent final line. */
+    memset(live->score.singers,0,sizeof live->score.singers);
+    press(BTN_A); press(BTN_A);
+    for (int i=0;i<340;++i) hoof_game_tick(0);
+    CHECK(live->call.stage == HOOF_CALL_REQUESTED);
+    press(BTN_B);
+    live->score.lyric[2] = 6;
+    live->score.singers[2] = 3;
+    live->score.singers[3] = map ? 3 : 0;
+    live->score.lyric[3] = 3;
+    press(BTN_A); press(BTN_A);
+    for (int i=0;i<340;++i) hoof_game_tick(0);
+    unsigned phrase = map ? 3 : 6;
+    CHECK(live->call.stage == HOOF_CALL_SCORED && live->call.phrase == phrase && live->call.caller == caller);
+    press(BTN_B);
+    live->score.lyric[map ? 3 : 2] = 1; /* The porter's slip is already inked. */
+    controller_walk(640,736);
+    press(BTN_L); check_night_scene("Send your housemate with the cart."); press(BTN_B);
+    controller_walk(640,864); controller_walk(224,864); press(BTN_L);
+    controller_walk(640,736); press(BTN_L);
+    check_night_scene(hoof_score_word(phrase,0));
+    press(BTN_A);
+    for (int i=0;i<61;++i) hoof_game_tick(0);
+    unsigned serial = live->world.campaign.serial;
+    for (int i=0;i<4;++i) press(BTN_UP);
+    CHECK(live->world.campaign.serial == serial);
+    check_night_scene("No lamp. Check the slip and retry.");
+    const unsigned keys[] = {BTN_UP,BTN_RIGHT,BTN_DOWN,BTN_LEFT};
+    const unsigned order[] = {1,3,0,2};
+    for (unsigned i=0;i<4;++i) press(keys[(order[i]+4-phrase%4)%4]);
+    CHECK(live->call.stage == HOOF_CALL_EN_ROUTE && live->call.escort == 3-caller);
+    HoofSlice invalid = *live;
+    invalid.call.escort = invalid.call.caller;
+    CHECK(!hoof_slice_valid(&invalid) && !hoof_slice_encode(&invalid,1,bank,sizeof bank));
+    invalid = *live;
+    invalid.call.phrase = HOOF_PHRASES;
+    CHECK(!hoof_slice_valid(&invalid));
+    check_night_scene("Take the paved road to the stage.");
+    press(BTN_START); press(BTN_B);
+    CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && !hoof_call_deliver(live));
+    controller_walk(640,864); controller_walk(768,864);
+    press(BTN_R); check_night_scene("Pass the broth through, pot by pot."); press(BTN_A);
+    check_night_scene("Night shift / delivery signed in");
+    CHECK(live->call.stage == HOOF_CALL_ANSWERED && !hoof_call_deliver(live));
+    press(BTN_START); press(BTN_B);
+    CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && live->call.stage == HOOF_CALL_ANSWERED);
+}
+
 static void first_crossing(const HoofSlice *initial, unsigned map)
 {
     *live = *initial;
@@ -436,6 +507,7 @@ static void first_crossing(const HoofSlice *initial, unsigned map)
         "Shelter map shows the road in." : "Chalk arrows lead along the road."));
     capture_notebook = 0;
     press(BTN_B);
+    night_delivery(map);
 }
 
 int main(int argc,char **argv)

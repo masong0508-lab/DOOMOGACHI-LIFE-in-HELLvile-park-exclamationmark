@@ -58,17 +58,19 @@ end
 
 script s44_penpals
   sfx SFX_SPLASH
-  say nar "Wisp spots the paper boat / in your bag: the crayon / house, from the beach."
+  say nar "Pip comes in behind Nana. / He unfolds a paper boat. / Sand falls into his shoe."
   [R5]
   say ID_WISP SHOCK "that's MY house. you / KEPT it?"
   [R13]
-  say nar "Pip has come through the / gate with Nana. The two / kids size each other up."
+  say pip NEUTRAL "You wrote ARE YOU THERE? / on the bottom. I didn't / know where to write back."
+  say ID_WISP HAPPY "here. i live here."
   [R5]
   say pip NEUTRAL "This is Mr. Flops. He's / good at scary. Patrol / loan. One night only."
   [R5]
   say pip SAD "I'll be fine. My eyes / might do a rain."
   [R5]
-  say ID_WISP HAPPY "can Mr. Flops stay? he's / good at scary."
+  say ID_WISP HAPPY "just till breakfast? / i can bring him back."
+  say pip HAPPY "I'll save him a seat. / He likes toast corners."
   [R21]
   say nar "Mr. Flops's stitched heart / and the candle in Wisp's / drawing: the same pink."
   reward 0 furn=wisp_drawing_1
@@ -97,4 +99,6 @@ script s44_d2
   push dream 0x4001
   setf SF_VAPULA_PLUSH
   [DAY 0]
+  say nar "Next door, Wisp tucks / Mr. Flops under one arm. / At the gate, Pip has toast."
+  say ID_WISP HAPPY "i wrote back. look in / his pocket."
 end

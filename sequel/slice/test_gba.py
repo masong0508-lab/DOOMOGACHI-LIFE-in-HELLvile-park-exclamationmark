@@ -905,6 +905,34 @@ def rim_path_journey(journey, home):
     require(wire()[436:508] == posted[436:508] and home_snapshot(wire()) == expected,
             "reading the shelter board after cold boot changed the case or spent a day")
 
+    # Continue from the map that just survived a reboot. The porter writes
+    # the last voiced phrase from this household's actual bandstand score.
+    journey.run("night-call-concert", path,
+                "hold LEFT 31\nhold UP 31\npress L\nshot porter\npress A\n"
+                "expect-log Hoof: night call requested\nhold DOWN 31\nhold RIGHT 31\n"
+                "press A\npress A\nwait 335\nexpect-log Hoof: night call copied\npress B\n" + save)
+    scored = wire()
+    line = max(i for i in range(4) if posted[476+i])
+    phrase = posted[472+line]
+    require(scored[460:464] == b"HFX7" and scored[464:503] == posted[464:503] and
+            scored[503:508] == bytes([2,phrase,posted[468+line],3-who,0]),
+            "full concert failed to record the score and the resident who called it")
+    keys = ["UP", "RIGHT", "DOWN", "LEFT"]
+    answer = "".join(f"press {keys[(i-phrase)%4]}\n" for i in (1,3,0,2))
+    journey.run("night-call-escort", path,
+                "hold LEFT 135\npress L\nexpect-log Hoof: switch ok\nhold RIGHT 103\nhold UP 31\n"
+                "press L\npress A\nwait 61\nshot cue-slip\n" + answer +
+                "expect-log Hoof: night cart dispatched\npress B\nhold DOWN 31\n" + save)
+    rolling = wire()
+    require(rolling[503:508] == bytes([3,phrase,posted[468+line],3-who,who]),
+            "cart did not keep both signatures across the change of residents")
+    journey.run("night-call-arrival", path,
+                "hold RIGHT 31\nshot cart-at-shelter\npress R\npress A\nexpect-log Hoof: night cart received\n"
+                "shot receipt\npress B\n" + save)
+    delivered = wire()
+    require(delivered[503] == 4 and delivered[464:503] == posted[464:503] and
+            delivered[504:508] == rolling[504:508], "unloading lost a route, singer or escort")
+
 
 def surveyor_journey(journey, trained_image):
     """Play the unlocked Park Lab job from Jules's earned practice checkpoint."""

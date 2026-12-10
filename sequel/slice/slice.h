@@ -33,6 +33,12 @@ typedef struct {
     uint8_t stage, photographer[4], analyst, poster; /* one-based resident bylines */
 } HoofPlates;
 
+typedef enum { HOOF_CALL_IDLE, HOOF_CALL_REQUESTED, HOOF_CALL_SCORED, HOOF_CALL_EN_ROUTE,
+    HOOF_CALL_ANSWERED } HoofCallStage;
+typedef struct {
+    uint8_t stage, phrase, root, caller, escort;
+} HoofNightCall;
+
 typedef struct {
     HoofWorld world;
     HoofResident people[HOOF_SLICE_PEOPLE];
@@ -51,6 +57,7 @@ typedef struct {
     HoofScore score;
     HoofRelief relief;
     HoofPlates plates;
+    HoofNightCall call;
 } HoofSlice;
 
 /* Each resident can sign once. A corroboration never replaces the first byline. */
@@ -77,6 +84,11 @@ HoofCaseStep hoof_case_step(const HoofSlice *s);
 int hoof_case_here(const HoofSlice *s, HoofCaseStep step);
 const char *hoof_case_bearing(const HoofSlice *s, HoofCaseStep step);
 int hoof_case_act(HoofSlice *s, HoofCaseStep step, unsigned choice, uint32_t event);
+int hoof_call_request(HoofSlice *s);
+int hoof_call_performance(HoofSlice *s, unsigned voices);
+int hoof_call_answer(HoofSlice *s, const uint8_t beats[HOOF_BEATS]);
+int hoof_call_deliver(HoofSlice *s);
+const char *hoof_call_bearing(const HoofSlice *s);
 /* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
  * unknown credit. The completion flags determine whether the item exists. */
 uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action);

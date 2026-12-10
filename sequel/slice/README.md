@@ -345,6 +345,20 @@ Starting this case writes HFX6. Bytes 492–502 hold the stage, four
 photographers, analyst, poster and little-endian baseline day. Earlier
 checkpoints open at their existing progress, including filed HFX5 receipts.
 
+### The Night Call
+
+After marking the paved route, visit the market porter with L (L1 on PlayStation).
+Play the household score all the way through on the bandstand. The porter copies
+the last line that anyone sings. A silent arrangement can be given a voice in
+the home studio. Switch residents at home and take the other resident to the
+market. The slip shows the tune in order and labels the four directions with
+words. Listen with A or X, then sing it back using the D-pad. Guide the broth
+cart to the bandstand shelter and unload with R or R1. The porter keeps the receipt.
+
+Accepting the job writes HFX7. Bytes 503–507 hold the stage, performed phrase,
+root and the two resident signatures. Loading an older route opens the job at the
+market. A cart on the road resumes with the same escort after a restart.
+
 Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. A tagged `HFX1` extension uses 24 of the original 48 spare bytes for field credits and the household score. Signing the peg tracing writes an `HFX2` extension with the witness in byte 467. This unlocks five field lyrics for the household (13 phrases total). The original tracing retains its lyric ID, and the four new IDs are appended; the score and checkpoint sizes are unchanged. A custom drum pattern uses the `HFX3` extension. Bytes 484–487 each store one passage, with the first beat in the low two bits. A second witness or an appended lyric uses `HFX4`, including the complete score and byte 488 (0 or 1) for corroboration. Older readers recognize the new tag as foreign rather than overwriting it; the new reader also loads expanded lyrics from the earlier HFX2/HFX3 builds. The relief order uses a separate `HFX5` extension: bytes 489–491 store stage, courier and receipt filer. It retains the first witness and the full score. The record remains 512 bytes, and readers from before this mission protect the new tag as foreign. With no expanded lyric, second witness or relief order, the original HFX1–HFX3 encodings are unchanged. All four consoles also read checkpoints from before the studio was introduced. The kit, rubbing and soil card retain their collected status and display as unsigned when the older checkpoint lacked a contributor. The recorded specimen collector keeps the credit. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
 
 On startup the game chooses the newest valid generation. If the newest write is damaged and the older generation is valid, it resumes the older record. Only two erased regions start a fresh household. Corrupt-only data, ambiguous generations and foreign data keep the title in its protected state. A retries the load. If storage is unavailable, B starts a new household in memory for that session. The first game's `DMSV` trailer identifies its own save and blocks Hoof writes.

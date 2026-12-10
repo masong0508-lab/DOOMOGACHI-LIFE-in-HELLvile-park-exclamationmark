@@ -22,11 +22,16 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL };
 static enum Page page;
 static enum Page studio_return;
 static HoofCaseStep plate_step;
 static unsigned plate_choice;
+static struct {
+    uint8_t answer[HOOF_BEATS];
+    unsigned entered, sound_beat, sound_tick;
+    int replay;
+} slip;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
 static HoofHomeScene home_scene;     /* 8 bytes of transient menu state, no save fields */
@@ -605,7 +610,8 @@ static void field(int x, int y)
     int sing = game.watch_signature && field_verse_ready();
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
-    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED, game.plates.stage);
+    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED, game.plates.stage,
+        game.call.stage, game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1);
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
@@ -634,6 +640,14 @@ static void field(int x, int y)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,plate_goal[step],PAPER);
         plat_text(208,129,hoof_case_bearing(&game,step),MINT);
+    } else if (step == HOOF_CASE_READ && game.call.stage < HOOF_CALL_ANSWERED) {
+        const char *goal = game.call.stage == HOOF_CALL_IDLE ? "Meet the market night porter" :
+            game.call.stage == HOOF_CALL_REQUESTED ? "Sing the call at bandstand" :
+            game.call.caller == actor()+1 ? "Switch escort at home" :
+            game.call.stage == HOOF_CALL_EN_ROUTE ? "Cart to bandstand shelter" : "Answer at the market";
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,goal,PAPER);
+        plat_text(208,129,hoof_call_bearing(&game),MINT);
     } else {
         plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
                                  "Arrange a field verse in the studio", GOLD);
@@ -641,6 +655,10 @@ static void field(int x, int y)
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
+    } else if (stage && game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1) {
+        plat_text(5,140,HOOF_R_KEY " Unload cart  " HOOF_L_KEY " Route  " HOOF_A_KEY " Stage",PAPER);
+    } else if (step == HOOF_CASE_READ && p == HOOF_PLACE_MARKET) {
+        plat_text(5,140,HOOF_L_KEY " Night porter  " HOOF_A_KEY " Market",PAPER);
     } else if (step != HOOF_CASE_WAIT && hoof_case_here(&game,step)) {
         plat_text(5,140,stage ? HOOF_L_KEY " Route  " HOOF_A_KEY " Stage  " HOOF_R_KEY " Shelter" :
             p == HOOF_PLACE_LAB ? HOOF_L_KEY " Route plates  " HOOF_A_KEY " Work desk" :
@@ -1124,6 +1142,150 @@ static void draw_plate(int x, int y, int offset)
     plat_rect(x+22+offset,y+8,6,3,MINT);
 }
 
+/* The porter's cue slip keeps the performed tune even if the household
+ * edits its song. The four word tiles stay put during playback and entry. */
+static unsigned slip_beat(unsigned direction)
+{
+    static const uint8_t order[4] = {2,0,3,1};
+    return order[(direction + game.call.phrase) % HOOF_BEATS];
+}
+
+static void slip_sound(void)
+{
+    if (slip.sound_tick >= 15) return;
+    HoofScore cue;
+    hoof_score_new(&cue);
+    cue.root[0] = game.call.root;
+    cue.lyric[0] = game.call.phrase;
+    cue.cast[0] = (uint8_t)actor();
+    cue.cast[1] = 1u-cue.cast[0];
+    HoofChord chord;
+    hoof_score_chord(&cue,0,slip.sound_beat,slip.sound_tick,1,&chord);
+    HoofTone t = chord.tone[0];
+    plat_tone(0,t.hz,t.vol,t.wave);
+    if (++slip.sound_tick == 15 && slip.replay) {
+        if (++slip.sound_beat == HOOF_BEATS) slip.replay = 0;
+        else slip.sound_tick = 0;
+    }
+}
+
+static void night_input(uint32_t pressed)
+{
+    if (pressed & BTN_B) {
+        plat_tone(0,0,0,0);
+        page = FIELD;
+        notice_ticks = 0;
+        return;
+    }
+    if (game.call.stage == HOOF_CALL_IDLE && (pressed & BTN_A)) {
+        if (hoof_call_request(&game)) {
+            page = FIELD;
+            tell("The porter is taking down the tune.");
+            hoof_platform_log("Hoof: night call requested");
+        }
+    } else if (game.call.stage == HOOF_CALL_EN_ROUTE && (pressed & BTN_A)) {
+        if (hoof_call_deliver(&game)) hoof_platform_log("Hoof: night cart received");
+    } else if (game.call.stage == HOOF_CALL_SCORED && game.call.caller != actor()+1) {
+        if (pressed & BTN_A) {
+            slip.entered = slip.sound_tick = slip.sound_beat = 0;
+            slip.replay = 1;
+            notice_ticks = 0;
+        } else {
+            static const unsigned keys[] = {BTN_UP,BTN_RIGHT,BTN_DOWN,BTN_LEFT};
+            for (unsigned i=0; i<4; ++i) if (pressed & keys[i]) {
+                slip.replay = 0;
+                slip.sound_beat = slip_beat(i);
+                slip.sound_tick = 0;
+                slip.answer[slip.entered++] = (uint8_t)slip.sound_beat;
+                notice_ticks = 0;
+                if (slip.entered == HOOF_BEATS) {
+                    if (hoof_call_answer(&game,slip.answer))
+                        hoof_platform_log("Hoof: night cart dispatched");
+                    else tell("No lamp. Check the slip and retry.");
+                    slip.entered = 0;
+                }
+                break;
+            }
+        }
+    }
+    slip_sound();
+}
+
+static void draw_night_call(void)
+{
+    static const char *const directions[] = {"Up","Right","Down","Left"};
+    plat_clear(PAPER);
+    plat_rect(0,0,240,22,INK);
+    plat_text(8,7,"THE NIGHT CALL",MINT);
+    plat_text(140,7,at_bandstand(hoof_slice_near(&game)) ? "Shelter hatch" : "Market porter",PAPER);
+    switch (game.call.stage) {
+    case HOOF_CALL_IDLE:
+        plat_text(8,32,"The night cart carries hot broth.",INK);
+        plat_text(8,48,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "Chalk gets us there by daylight." : "We copied the map for the driver.",TEAL);
+        plat_text(8,64,"After dark the shelter shutters up.",INK);
+        plat_text(8,80,"How will they know to let us in?",INK);
+        plat_text(8,101,"Sing at the stage. I'll copy the last",INK);
+        plat_text(8,115,"sung line for the cart escort.",INK);
+        break;
+    case HOOF_CALL_REQUESTED:
+        plat_text(8,38,"I'll bring the slip to the concert.",INK);
+        plat_text(8,58,"Sing all four passages on stage.",INK);
+        plat_text(8,77,"I need one line with a voice in it.",TEAL);
+        plat_text(8,100,"You can set voices at home.",INK);
+        break;
+    case HOOF_CALL_SCORED:
+        if (game.call.caller == actor()+1) {
+            plat_text(8,40,"You stay on the shelter end.",INK);
+            plat_text(8,60,"Send your housemate with the cart.",INK);
+            plat_text(8,86,HOOF_L_KEY " at home changes residents.",TEAL);
+        } else {
+            plat_text(8,28,"At the cart / sing these in order",TEAL);
+            for (unsigned i=0;i<4;++i) {
+                int x=8+(int)i*57;
+                int sounding = slip.replay && slip.sound_beat == i;
+                plat_rect(x,46,54,18,sounding ? GOLD : INK);
+                plat_text(x+2,51,hoof_score_word(game.call.phrase,i),sounding ? INK : PAPER);
+                plat_text(x,79,directions[i],TEAL);
+                plat_text(x,93,hoof_score_word(game.call.phrase,slip_beat(i)),INK);
+                if (i < slip.entered) plat_text(x,111,hoof_score_word(game.call.phrase,slip.answer[i]),TEAL);
+            }
+        }
+        break;
+    case HOOF_CALL_EN_ROUTE:
+        plat_text(8,38,"One lamp lifts at the shelter door.",TEAL);
+        if (at_bandstand(hoof_slice_near(&game))) {
+            plat_text(8,62,"The hatch opens beside the stage.",INK);
+            plat_text(8,83,"Pass the broth through, pot by pot.",INK);
+        } else if (game.call.escort != actor()+1) {
+            plat_text(8,62,"Your housemate has the cart.",INK);
+            plat_text(8,83,"Switch back at home to finish.",INK);
+        } else {
+            plat_text(8,62,"The lids rattle. There's your turn.",INK);
+            plat_text(8,83,"Take the paved road to the stage.",INK);
+        }
+        break;
+    case HOOF_CALL_ANSWERED:
+        plat_text(8,31,"Night shift / delivery signed in",TEAL);
+        plat_text(8,48,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "The cart rolls over its chalk arrows." : "The escort folds the battered map.",INK);
+        plat_text(8,64,"Bolts slide. Broth, still steaming.",INK);
+        plat_text(8,84,"Called from the stage",TEAL);
+        plat_text(160,84,resident(game.call.caller-1u),INK);
+        plat_text(8,100,"Brought the cart in",TEAL);
+        plat_text(160,100,resident(game.call.escort-1u),INK);
+        break;
+    }
+    plat_rect(0,130,240,30,INK);
+    if (game.call.stage == HOOF_CALL_EN_ROUTE && at_bandstand(hoof_slice_near(&game)))
+        plat_text(8,136,HOOF_A_KEY " Hand over broth",MINT);
+    if (game.call.stage == HOOF_CALL_IDLE) plat_text(8,136,HOOF_A_KEY " Take the job",MINT);
+    if (game.call.stage == HOOF_CALL_SCORED && game.call.caller != actor()+1)
+        plat_text(8,136,HOOF_A_KEY " Hear line  D-pad Sing",MINT);
+    plat_text(180,136,HOOF_B_KEY " Leave",PAPER);
+    if (notice_ticks) plat_text(8,149,notice,MINT);
+}
+
 static void draw_plates(void)
 {
     plat_clear(PAPER);
@@ -1322,6 +1484,8 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == NIGHT_CALL) {
+        night_input(pressed);
     } else if (page == PLATE_SCENE) {
         if (pressed & BTN_B) { page = FIELD; notice_ticks = 0; }
         else if ((pressed & (BTN_LEFT|BTN_RIGHT)) &&
@@ -1454,13 +1618,23 @@ void hoof_game_tick(uint32_t buttons)
             else if(p==HOOF_PLACE_MARKET) tell("File the shelter receipt first.");
             else perform(contextual(p), p);
         }
-        else if ((pressed & BTN_L) && p != HOOF_PLACE_HOME && hoof_case_here(&game,hoof_case_step(&game))) {
+        else if ((pressed & BTN_L) && p == HOOF_PLACE_MARKET && game.plates.stage >= HOOF_ROUTE_CHALK) {
+            page = NIGHT_CALL;
+            slip.entered = slip.replay = 0;
+            slip.sound_tick = 15;
+            notice_ticks = 0;
+        } else if ((pressed & BTN_L) && p != HOOF_PLACE_HOME && hoof_case_here(&game,hoof_case_step(&game))) {
             plate_step = hoof_case_step(&game);
             plate_choice = plate_step == HOOF_CASE_COMPARE ? 1u : 0u;
             page = PLATE_SCENE;
             notice_ticks = 0;
         } else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
-        else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
+        else if ((pressed & BTN_R) && at_bandstand(p) && game.call.stage == HOOF_CALL_EN_ROUTE &&
+                 game.call.escort == actor()+1) {
+            page = NIGHT_CALL;
+            slip.sound_tick = 15;
+            notice_ticks = 0;
+        } else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
             open_relief_scene();
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);
@@ -1483,6 +1657,7 @@ void hoof_game_draw(int halfway)
     else if (page == NOTEBOOK) notebook();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();
+    else if (page == NIGHT_CALL) draw_night_call();
     else if (page == HOME_DAY) draw_home_day();
     else if (page == HOME_PREVIEW) draw_home_preview();
     else if (page == PEG_WATCH) {

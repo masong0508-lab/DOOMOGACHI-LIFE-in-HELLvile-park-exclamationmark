@@ -146,6 +146,7 @@ crowded:
   say pip HAPPY "And Mr. Flops! He has felt / horns now. So his brother / doesn't feel weird."
   [R5]
   say ID_WISP HAPPY "and my chair."
+  say nar "Pip lifts Wisp onto it. / A note peeks out of the / bunny's pocket: I AM HERE."
   [R5]
   say fuzz HAPPY "Bless this park! Bless / every one of you! Even / you, Vex."
   [R5]

@@ -134,6 +134,19 @@ TEST(story_siblings_remember_the_earlier_reunion)
     story_debug_autowin(0);
 }
 
+TEST(story_wisp_answers_the_first_boat)
+{
+    story_town(31);
+    story_debug_jump(0, BEAT_EP4_4);
+    frames(3,0);
+    CHECK(scene_has_line(SCR_S44_PENPALS, "Sand falls into his shoe."));
+    story_town(31);
+    story_debug_jump(0, BEAT_EP4_7);
+    frames(3,0);
+    CHECK(scene_has_line(SCR_S47_STAGE, "I AM HERE."));
+    story_debug_autowin(0);
+}
+
 /* ---- every episode: done bits, objective, target, cast on reachable cells ------------- */
 static uint8_t reach[64 * 64];
 
