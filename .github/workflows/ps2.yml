@@ -8,6 +8,7 @@ on:
       - 'sequel/prototype/**'
       - 'sequel/ports/ground.c'
       - '.github/workflows/ps2.yml'
+      - '.github/actions/setup-play/**'
   pull_request:
     paths:
       - 'ps2/**'
@@ -16,6 +17,7 @@ on:
       - 'sequel/prototype/**'
       - 'sequel/ports/ground.c'
       - '.github/workflows/ps2.yml'
+      - '.github/actions/setup-play/**'
   workflow_dispatch:
 
 # Many PS2 development commits can arrive while hosted runners are busy.
@@ -378,20 +380,20 @@ jobs:
         with:
           name: hoof-ps2
           path: ps2/build/hoof-release
+      - name: Restore the verified emulator
+        id: play
+        uses: ./.github/actions/setup-play
       - name: Prepare Play! for the Hoof cold boots
+        env:
+          PINNED_PLAY: ${{ steps.play.outputs.launcher }}
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/hoof-emulator"
           cd "$RUNNER_TEMP/hoof-emulator"
-          if curl --fail --location --connect-timeout 12 --max-time 60 --retry 1 \
-            'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage; then
-            # A downloaded image with a bad digest must fail the job.
-            echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
-            chmod +x Play.AppImage
-            ./Play.AppImage --appimage-extract > /dev/null
-            echo "HOOF_PLAY=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
+          if [ -n "$PINNED_PLAY" ]; then
+            echo "HOOF_PLAY=$PINNED_PLAY" >> "$GITHUB_ENV"
           else
-            echo "::warning::AppImage download unavailable. Using the same Flathub Play! as the main disc."
+            echo "::warning::Pinned AppImage unavailable. Trying the Hoof disc with Flathub Play!."
             sudo apt-get install -y --no-install-recommends flatpak
             dbus-run-session -- bash -ec '
               flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -408,7 +410,16 @@ jobs:
           # recognizes portable.txt there and places the VFS beside the exact
           # controller profile seeded by hoof_play.py for this boot.
           touch "$config/portable.txt"
-          exec flatpak run --user --command=sh --filesystem="$(dirname "$2"):ro" \
+          # Terminating the outer launcher can leave the sandbox rendering.
+          # Stop this boot's own instance before the next card is selected.
+          instance=$(mktemp)
+          stop_instance() {
+            if [ -s "$instance" ]; then flatpak kill "$(cat "$instance")" || true; fi
+            rm -f "$instance"
+          }
+          trap stop_instance EXIT
+          trap 'exit 0' TERM INT
+          flatpak run --user --instance-id-fd=3 --command=sh --filesystem="$(dirname "$2"):ro" \
             --filesystem="$config" --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
             --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GALLIUM_DRIVER=llvmpipe \
             --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play -ec '
@@ -417,7 +428,8 @@ jobs:
               test -f portable.txt && test -r "Play Data Files/inputprofiles/default.xml"
               shift
               exec /app/bin/Play "$@"
-            ' play "$config" "$@"
+            ' play "$config" "$@" 3>"$instance" &
+          wait "$!"
           SH
             chmod +x play-flatpak
             echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
@@ -447,17 +459,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb xauth imagemagick mesa-utils libgl1-mesa-dri libgl1 libegl1 libx11-xcb1 xdotool
-      - name: Pin the original-game Play emulator and retain its exact identity
+      - name: Restore the verified emulator
+        id: play
+        uses: ./.github/actions/setup-play
+      - name: Retain the pinned emulator identity for original-game captures
+        env:
+          LAUNCHER: ${{ steps.play.outputs.launcher }}
+          PACKAGE: ${{ steps.play.outputs.package }}
         run: |
-          set -eu
-          mkdir -p "$RUNNER_TEMP/original-play-emulator"
-          cd "$RUNNER_TEMP/original-play-emulator"
-          curl --fail --location --retry 3 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage
-          echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
-          chmod +x Play.AppImage
-          ./Play.AppImage --appimage-extract > /dev/null
-          echo "PLAY_EMULATOR=$RUNNER_TEMP/original-play-emulator/squashfs-root/AppRun" >> "$GITHUB_ENV"
-          echo "PLAY_EMULATOR_PACKAGE=$RUNNER_TEMP/original-play-emulator/Play.AppImage" >> "$GITHUB_ENV"
+          test -x "$LAUNCHER" && test -f "$PACKAGE" || { echo "Pinned Play! 0.70 unavailable"; exit 1; }
+          echo "PLAY_EMULATOR=$LAUNCHER" >> "$GITHUB_ENV"
+          echo "PLAY_EMULATOR_PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
           # Hosted Xvfb has no audio device. Retain this setting in each
           # capture's provenance; these are visual/console, not audio tests.
           echo "ALSOFT_DRIVERS=null" >> "$GITHUB_ENV"

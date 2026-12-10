@@ -55,6 +55,12 @@ def disable_key_repeat(out, env):
 
 def run_disc(emulator, iso, out, env, again, *, tag=None, exercise=None, save=True):
     tag = tag or ("reload" if again else "first")
+    # A surviving window would accept input intended for a different card.
+    # All boots in this harness run on its dedicated X display.
+    prior = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Play! -"],
+                           env=env, capture_output=True, text=True, timeout=10)
+    if prior.stdout.strip():
+        raise RuntimeError(f"Previous Play! window survived before {tag}: {prior.stdout.strip()}")
     with (out / f"{tag}.log").open("wb") as log:
         proc = subprocess.Popen([emulator, "--disc", iso], env=env, stdout=log, stderr=subprocess.STDOUT)
         try:

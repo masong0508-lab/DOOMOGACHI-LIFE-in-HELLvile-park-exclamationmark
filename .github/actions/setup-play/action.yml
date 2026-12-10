@@ -1,0 +1,55 @@
+name: Restore the pinned Play! AppImage
+description: Cache the verified upstream package for both PS2 disc checks.
+outputs:
+  launcher:
+    description: Extracted AppRun path, empty when the upstream package is unavailable
+    value: ${{ steps.extract.outputs.launcher }}
+  package:
+    description: Verified AppImage path
+    value: ${{ steps.extract.outputs.package }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v4
+      id: initial
+      with:
+        path: .ci-play/Play.AppImage
+        key: play-linux-x86_64-81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad
+    - name: Fetch upstream on a cold cache
+      id: fetch
+      if: steps.initial.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p .ci-play
+        if curl -fL --connect-timeout 12 --max-time 90 --retry 2 \
+          'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' \
+          -o "$RUNNER_TEMP/play-download"; then
+          echo "81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  $RUNNER_TEMP/play-download" | sha256sum -c -
+          mv "$RUNNER_TEMP/play-download" .ci-play/Play.AppImage
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Share the verified download immediately
+      if: steps.fetch.outputs.verified == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .ci-play/Play.AppImage
+        key: play-linux-x86_64-81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad
+    - name: Check for a cache filled by the other disc job
+      if: steps.initial.outputs.cache-hit != 'true' && steps.fetch.outputs.verified != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: .ci-play/Play.AppImage
+        key: play-linux-x86_64-81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad
+    - name: Verify and extract Play!
+      id: extract
+      shell: bash
+      run: |
+        package="$GITHUB_WORKSPACE/.ci-play/Play.AppImage"
+        if [ ! -f "$package" ]; then exit 0; fi
+        echo "81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  $package" | sha256sum -c -
+        mkdir -p "$RUNNER_TEMP/play-0.70"
+        cd "$RUNNER_TEMP/play-0.70"
+        chmod +x "$package"
+        "$package" --appimage-extract > /dev/null
+        echo "launcher=$PWD/squashfs-root/AppRun" >> "$GITHUB_OUTPUT"
+        echo "package=$package" >> "$GITHUB_OUTPUT"
