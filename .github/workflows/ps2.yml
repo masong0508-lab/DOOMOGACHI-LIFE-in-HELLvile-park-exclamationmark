@@ -363,7 +363,8 @@ jobs:
     name: Hoof disc controller and cold-boot save
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
-    timeout-minutes: 10
+    # The complete 25-process route includes 637 seconds of fixed input waits.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install virtual display, controller and capture tools
