@@ -774,6 +774,7 @@ int main(int argc,char **argv)
         CHECK(notebook_shows("HOUSEHOLD") && notebook_shows("< Case file"));
         CHECK(notebook_shows("Riley") && notebook_shows("Jules"));
         CHECK(notebook_shows("Active") && notebook_shows("Away") && notebook_shows("--"));
+        CHECK(notebook_shows("Lead"));
         CHECK(notebook_shows("Went to work") && notebook_shows("Studied"));
         CHECK(notebook_number(134,16,before.world.home.day));
         CHECK(notebook_number(44,123,HOOF_HOME_FUNDS_MAX));
@@ -801,6 +802,26 @@ int main(int argc,char **argv)
         CHECK(!memcmp(live,&before,sizeof before));
         CHECK(save_calls==calls && writes==old_writes && !memcmp(stored,banks,sizeof stored));
     }
+    *live=initial;
+    capture_notebook=1;
+    press(BTN_B); press(BTN_LEFT);
+    static const unsigned rank_boundaries[]={39,40,79,80};
+    for(unsigned i=0;i<sizeof rank_boundaries/sizeof rank_boundaries[0];i++) {
+        unsigned skill=rank_boundaries[i];
+        live->world.home.members[1].wage_skill=(uint8_t)skill;
+        hoof_game_draw(0);
+        CHECK(notebook_shows("Trainee"));
+        CHECK(notebook_shows("Surveyor")==(skill>=40 && skill<80));
+        CHECK(notebook_shows("Lead")==(skill>=80));
+    }
+    live->world.home.members[1].flags&=(uint8_t)~HOOF_HOME_JOB;
+    hoof_game_draw(0);
+    CHECK(!notebook_shows("Lead"));
+    live->relief.stage=0;
+    hoof_game_draw(0);
+    CHECK(!notebook_shows("Trainee"));
+    press(BTN_LEFT); press(BTN_B);
+    capture_notebook=0;
     expanded_controller(&initial);
     printf("Hoof Home Together and district plans: %u checks, %u failures\n",checks,failures);
     return failures != 0;

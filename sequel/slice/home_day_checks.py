@@ -33,7 +33,7 @@ def home_snapshot(wire):
 
 def home_events(log):
     return [(plan, *map(int, values)) for plan, *values in re.findall(
-        r"Hoof: home day plan=(supper|routine|care|shop|practice|shift|learn|personal|outing|bulk) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+        r"Hoof: home day plan=([a-z-]+) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
 
 
 def check_relief_no_day(before, after, reward=0):

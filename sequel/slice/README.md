@@ -270,6 +270,10 @@ after reaching its skill limit. **SELECT** (**Y** on Dreamcast) previews
 the new rank, pay and actual household totals. **START** saves the live
 day. Returning from a preview leaves the choice highlighted.
 
+After filing the relief receipt, open the notebook and press **Left** from
+the case file to see each employed resident's Park Lab rank beside their
+name. You can check both ranks from anywhere, including after a restart.
+
 ### Share skills, rest individually, or walk together
 
 Inside any original home-plan page, press **L or R** (**L1 or R1** on

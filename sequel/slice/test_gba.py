@@ -865,6 +865,48 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def surveyor_journey(journey, trained_image):
+    """Play the unlocked Park Lab job from Jules's earned practice checkpoint."""
+    path = journey.out / "surveyor.sav"
+    path.write_bytes(trained_image)
+
+    def latest():
+        flash = path.read_bytes()
+        offset = physical_records(flash)[-1]["offset"]
+        return flash[offset:offset + 512]
+
+    trained = latest()
+    start = home_snapshot(trained)
+    require(start["day"] == 1 and struct.unpack_from("<I", trained, 40)[0] == 1 and
+            [p["wage_skill"] for p in start["people"]] == [20, 40],
+            "surveyor journey needs Jules's earned promotion")
+    # Recover at home, then walk the avenue from x224 to the lab at x1248.
+    journey.run("surveyor-map", path,
+                "press A\npress R\npress A\nexpect-log Hoof: home day plan=personal\npress B\n"
+                "hold RIGHT 255\npress A\npress RIGHT\npress DOWN\npress SELECT\n"
+                "expect-log Hoof: home preview result=18\nshot mapping-preview\npress B\n"
+                "hold A 12\nexpect-log Hoof: home day plan=map\nshot mapping-receipt\n"
+                "press START\nexpect-log Hoof: save ok\npress B\nwait 80\n"
+                "press B\npress LEFT\nshot household-ranks\n")
+    mapped = latest()
+    after = home_snapshot(mapped)
+    log = (journey.out / "surveyor-map/run.log").read_text()
+    require([event[0] for event in home_events(log)] == ["personal", "map"] and
+            after["day"] == 3 and after["serial"] == start["serial"] + 2 and
+            after["funds"] == start["funds"] + 9 + 13 and
+            [p["wage_skill"] for p in after["people"]] == [20, 45] and
+            struct.unpack_from("<I", mapped, 40)[0] == 1 and
+            struct.unpack_from("<HH", mapped, 436) == (1248, 864) and
+            after["people"][1]["action"] == 6 and mapped[440:508] == trained[440:508],
+            "mapping must pay Jules once, preserve Riley's rank and retain field credits")
+    journey.run("surveyor-restart", path, restart_route("surveyor"))
+    check_district_restart(mapped, latest())
+    require(not home_events((journey.out / "surveyor-restart/run.log").read_text()) and
+            (journey.out / "surveyor-map/household-ranks.png").read_bytes() ==
+            (journey.out / "surveyor-restart/surveyor-restored-household.png").read_bytes(),
+            "the household ranks or completed workday changed after cold boot")
+
+
 def home_shop_compat(journey, old_rom):
     """Prove an actual earlier cartridge can read and resave SHOP history."""
     old_rom = old_rom.resolve()
@@ -1479,6 +1521,7 @@ def main():
     home_work_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
+    surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)
         home_work_compat(journey, args.compat_rom)

@@ -346,6 +346,13 @@ static void case_file(void)
     plat_text(150, 121, "Materials", INK); number(208, 121, game.world.home.materials, INK);
 }
 
+static const char *lab_rank(unsigned skill)
+{
+    if(skill>=hoof_lab_jobs[2].minimum) return "Lead";
+    if(skill>=hoof_lab_jobs[1].minimum) return "Surveyor";
+    return "Trainee";
+}
+
 /* Read the live household only. Opening the notebook never predicts or
  * commits a plan; recorded actions describe the last household day. */
 static void household_notes(void)
@@ -357,6 +364,8 @@ static void household_notes(void)
         int y=30+(int)i*47;
         plat_image(9,y,&bodies[i*16u],1,0,0);
         plat_text(45,y,residents[i],TEAL);
+        if(game.relief.stage==HOOF_RELIEF_FILED && (m->flags&HOOF_HOME_JOB))
+            plat_text(100,y,lab_rank(m->wage_skill),INK);
         plat_text(181,y,!(m->flags&HOOF_HOME_PRESENT)?"Away":i==actor()?"Active":"Present",TEAL);
         plat_text(45,y+11,"Last:",TEAL);
         plat_text(81,y+11,!home->day?"No day yet":m->action==HOOF_HOME_RESEARCH?
@@ -806,11 +815,6 @@ static void draw_home_work_gain(const HoofHome *home)
     unsigned skill=home->members[actor()].wage_skill;
     plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
     plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
-}
-
-static const char *lab_rank(unsigned skill)
-{
-    return skill<40?"Trainee":skill<80?"Surveyor":"Lead";
 }
 
 static void draw_station_result(const HoofHome *home,int result)
