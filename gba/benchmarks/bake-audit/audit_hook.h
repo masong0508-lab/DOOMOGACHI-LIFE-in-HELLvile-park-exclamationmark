@@ -16,7 +16,7 @@ static struct {
     uint32_t last_gen, last_owner;
     unsigned enabled, memo, pool, claim, depth, begin_tick, last_tick;
     unsigned calls, returns, hits, allocations, resets, fallbacks, claims;
-    unsigned checked_images, max_top, max_n, max_image, frames, errors;
+    unsigned checked_images, max_top, max_n, max_image, frames, errors, drained_steps;
     char label[64];
     BaCall stack[8];
 } ba;
@@ -173,7 +173,7 @@ static void bake_audit_begin(const char *label)
     ba.pool = 10752u - 64u - ba.memo - STUDIO_AUDIT_SONG_BYTES;
     ba.claim = BA_PIX_PREFIX + ba.memo + ba.pool + STUDIO_AUDIT_EZ_BYTES;
     ba.calls = ba.returns = ba.hits = ba.allocations = ba.resets = ba.fallbacks = ba.claims = 0;
-    ba.checked_images = ba.max_top = ba.max_n = ba.max_image = ba.frames = ba.errors = ba.depth = 0;
+    ba.checked_images = ba.max_top = ba.max_n = ba.max_image = ba.frames = ba.errors = ba.depth = ba.drained_steps = 0;
     ba.begin_tick = ticks(); ba.last_tick = ~0u;
     ba.last_gen = ba_rd(ba.gen_addr); ba.last_owner = ba_rd(ba.owner_addr);
     ba.enabled = 1;
@@ -182,14 +182,23 @@ static void bake_audit_begin(const char *label)
 static void bake_audit_end(void)
 {
     if (!ba.enabled) { bake_audit_error("window ended without a matching begin"); return; }
+    /* The mailbox tick can advance before the current draw call returns.
+     * Finish only calls already observed at this boundary, with unchanged
+     * keys/ROM and a bounded instruction budget. Their returns still run
+     * the full metadata checks above; a missing return is still fatal. */
+    while (ba.depth && !failed && ba.drained_steps < 1000000u) {
+        bake_audit_step();
+        ba.drained_steps++;
+    }
+    if (ba.depth && !failed) bake_audit_error("in-flight bake did not return within the closing instruction budget");
     if (!ba.calls || ba.returns != ba.calls || ba.depth || !ba.checked_images || !ba.frames)
         bake_audit_error("missing entry, return, frame or image-bounds observations");
     printf("BAKE_AUDIT {\"window\":\"%s\",\"memo_bytes\":%u,\"pool_bytes\":%u,\"claim_bytes\":%u,"
            "\"first_tick\":%u,\"last_tick\":%u,\"frames_with_calls\":%u,\"calls\":%u,\"returns\":%u,"
            "\"hits\":%u,\"allocations\":%u,\"pool_resets\":%u,\"fallbacks\":%u,\"studio_claims\":%u,"
-           "\"images_checked\":%u,\"max_top\":%u,\"max_entries\":%u,\"max_image_pixels\":%u,\"errors\":%u}\n",
+           "\"images_checked\":%u,\"max_top\":%u,\"max_entries\":%u,\"max_image_pixels\":%u,\"closing_instructions\":%u,\"errors\":%u}\n",
            ba.label, ba.memo, ba.pool, ba.claim, ba.begin_tick, (unsigned)ticks(), ba.frames,
            ba.calls, ba.returns, ba.hits, ba.allocations, ba.resets, ba.fallbacks, ba.claims,
-           ba.checked_images, ba.max_top, ba.max_n, ba.max_image, ba.errors);
+           ba.checked_images, ba.max_top, ba.max_n, ba.max_image, ba.drained_steps, ba.errors);
     ba.enabled = 0;
 }

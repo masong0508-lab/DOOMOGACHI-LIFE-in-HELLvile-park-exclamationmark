@@ -40,6 +40,13 @@ high-water byte/entry count and maximum complete image size. The scratch-reclaim
 acquiring scratch after Concert. A window with no calls, no checked images, an unmatched return, or no observed
 reclaim fails closed. No production counters or debug strings are linked into either ROM.
 
+The mailbox can reach a requested tick while a draw call is still in flight. At an interval's end the observer
+finishes only calls whose entries it already saw, with unchanged input and a one-million-instruction guard. Their
+returns receive the same metadata checks; a missing return still fails. The JSON records `closing_instructions`
+explicitly. Run 48451052648 exposed this observer boundary: baseline completed 160 calls, while the candidate
+had completed 160 with a 161st still in flight. All observed bounds, allocations, fallback and reset checks were
+clean. The bounded close fixes the diagnostic boundary without changing game code or discarding a call.
+
 The four windows are `choir_cold`, `choir_steady`, `scratch_reclaim` and `choir_after_concert`. The first and third
 include the actual transition. Each steady window observes 12 fully drawn ticks. The score is Park United!, filling
 all 16 GBA choir seats. The initial route visits Expert first so it exercises the memo's shared bake block.
@@ -53,7 +60,7 @@ remain the responsibility of the already completed 122-frame/six-shot uninstrume
 
 `make_harness.py --prepare-only` generated the harness and probed the 864/1,376-byte layout successfully. Python
 syntax checks passed. `test_observer.c` compiled with `-Wall -Wextra -Werror` and verified one real allocation,
-one hit, and intentional rejection of a corrupted image pointer. The native translation of the exact input route
+one hit, a pending return completed at the interval boundary, and intentional rejection of a corrupted image pointer. The native translation of the exact input route
 passed scene expectations with 746 prompt bars, zero too wide and zero naming an unavailable button. All five
 required symbols exist in both downloaded ordinary ARM nm files.
 

@@ -34,7 +34,13 @@ static uint16_t read16(struct mCore *c, uint32_t at)
 }
 static void write32(uint32_t at, uint32_t v) { memcpy(ram + at - 0x02000000u, &v, 4); }
 static void write16(uint32_t at, uint16_t v) { memcpy(ram + at - 0x02000000u, &v, 2); }
-static void step(struct mCore *c) { ((struct ARMCore *)c->cpu)->gprs[15] += 2; }
+static unsigned return_after;
+static void step(struct mCore *c)
+{
+    struct ARMCore *cpu = c->cpu;
+    cpu->gprs[15] += 2;
+    if (return_after && --return_after == 0) { cpu->gprs[15] = 0x08123402; cpu->gprs[0] = 1; }
+}
 static void enter(struct ARMCore *cpu)
 {
     cpu->gprs[15] = (int32_t)ba.fn + 2; cpu->gprs[14] = 0x08123401;
@@ -71,10 +77,15 @@ int main(void)
     enter(&cpu); leave(&cpu);
     assert(!failed && ba.calls == 2 && ba.returns == 2 && ba.allocations == 1 && ba.hits == 1);
     bake_audit_end();
+    bake_audit_begin("pending_return_at_boundary");
+    enter(&cpu);
+    return_after = 3;
+    bake_audit_end();
+    assert(!failed && ba.calls == 1 && ba.returns == 1 && ba.hits == 1 && ba.drained_steps == 4);
     bake_audit_begin("expected_bad_bounds");
     write32(e + 12u, p + BA_PIX_PREFIX + 48 + ba.pool - 4);
     enter(&cpu);
     assert(failed && ba.errors == 1);
-    puts("observer self-check passed: allocation, hit and invalid-image rejection");
+    puts("observer self-check passed: allocation, hit, bounded pending return and invalid-image rejection");
     return 0;
 }
