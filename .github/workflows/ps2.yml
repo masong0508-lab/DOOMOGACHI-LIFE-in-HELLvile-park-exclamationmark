@@ -363,8 +363,8 @@ jobs:
     name: Hoof disc controller and cold-boot save
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
-    # The complete 25-process route includes 637 seconds of fixed input waits.
-    timeout-minutes: 15
+    # Keep the full 637 seconds of input waits even on a cold Flatpak install.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install virtual display, controller and capture tools
@@ -376,18 +376,46 @@ jobs:
         with:
           name: hoof-ps2
           path: ps2/build/hoof-release
-      - name: Play Hoof from disc and recover the same walk after reboot
+      - name: Prepare Play! for the Hoof cold boots
         run: |
+          set -eu
           mkdir -p "$RUNNER_TEMP/hoof-emulator"
           cd "$RUNNER_TEMP/hoof-emulator"
-          curl --fail --location --retry 3 'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage
-          echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
-          chmod +x Play.AppImage
-          ./Play.AppImage --appimage-extract > /dev/null
-          cd "$GITHUB_WORKSPACE"
+          if curl --fail --location --connect-timeout 12 --max-time 60 --retry 1 \
+            'https://purei.org/downloads/play/stable/0.70/Play!-0bd77c19-x86_64.AppImage' -o Play.AppImage; then
+            # A downloaded image with a bad digest must fail the job.
+            echo '81568990056a2efb4bbdb267daa18278dd9494b79b8925da373d19a7bcf589ad  Play.AppImage' | sha256sum -c -
+            chmod +x Play.AppImage
+            ./Play.AppImage --appimage-extract > /dev/null
+            echo "HOOF_PLAY=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
+          else
+            echo "::warning::AppImage download unavailable. Using the same Flathub Play! as the main disc."
+            sudo apt-get install -y --no-install-recommends flatpak
+            dbus-run-session -- bash -ec '
+              flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+              flatpak install --user --noninteractive --assumeyes flathub org.purei.Play
+              flatpak info --user org.purei.Play
+            '
+            # Mirror the profile and card for each independent test session.
+            cat > play-flatpak <<'SH'
+          #!/bin/sh
+          set -eu
+          config="${XDG_CONFIG_HOME:?}"
+          unset XDG_CONFIG_HOME
+          exec flatpak run --user --filesystem="$(dirname "$2"):ro" \
+            --filesystem="$config" --env="XDG_CONFIG_HOME=$config" \
+            --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
+            --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GALLIUM_DRIVER=llvmpipe \
+            --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play "$@"
+          SH
+            chmod +x play-flatpak
+            echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
+          fi
+      - name: Play Hoof from disc and recover the same walk after reboot
+        run: |
           # Keep the verified keyboard-repeat setting across separate Play! boots.
-          xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
-            "$RUNNER_TEMP/hoof-emulator/squashfs-root/AppRun" \
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
+            "$HOOF_PLAY" \
             ps2/build/hoof-release/hoof_ps2.iso ps2/build/hoof-play
       - name: Preserve Hoof controller and card evidence
         if: always()
