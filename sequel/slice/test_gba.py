@@ -891,8 +891,11 @@ def surveyor_journey(journey, trained_image):
     mapped = latest()
     after = home_snapshot(mapped)
     log = (journey.out / "surveyor-map/run.log").read_text()
-    require([event[0] for event in home_events(log)] == ["personal", "map"] and
-            after["day"] == 3 and after["serial"] == start["serial"] + 2 and
+    # Leaving home records a presence change between the two workday events.
+    require(home_events(log) == [("personal", 2, 7, start["serial"] + 1, 0),
+                                  ("map", 3, 7, start["serial"] + 3, 0)] and
+            home_preview_events(log) == [(18, 3, after["funds"], after["food"])] and
+            after["day"] == 3 and after["serial"] == start["serial"] + 3 and
             after["funds"] == start["funds"] + 9 + 13 and
             [p["wage_skill"] for p in after["people"]] == [20, 45] and
             struct.unpack_from("<I", mapped, 40)[0] == 1 and
