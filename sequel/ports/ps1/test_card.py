@@ -18,7 +18,9 @@ from test_gba import (PACK, AVENUE, COLLECT, DELIVER, ANALYZE, JULES_LAB_TO_PEG,
                       WATCH_WEST, expect, snapshots, home_preview_events)
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
                              check_home_routine, check_home_care, check_home_shop,
-                             check_home_work, check_work_routine, check_work_negative_controls)
+                             check_home_work, check_work_routine, check_work_negative_controls, check_relief_no_day)
+from district_plan_checks import (plan_route, restart_route, check_district_day,
+                                  check_district_restart, PLAN_RESULTS)
 
 BLOCK = 8192
 SECTOR = 128
@@ -117,6 +119,11 @@ def relief_and_home_days(boot, card, out, previous_state):
             assert wire[460:464] == (b"HFX5" if stage[0] else b"HFX4")
             assert wire[464:488] == score and wire[488] == 1
             assert home_snapshot(wire)["funds"] == initial_funds + (20 if stage[0] == 4 else 0)
+        if name.startswith("relief-"):
+            prior_payload = newest(before)
+            check_relief_no_day(prior_payload, wire, 20 if wire[489] == 4 and prior_payload[489] != 4 else 0)
+            assert not home_events((out / name / "tty.log").read_text(errors="replace")), \
+                f"{name}: story visits or cancelling work plans spent a household day"
         return wire
 
     # The first reader was Jules. Riley makes their own observation before
@@ -147,7 +154,8 @@ def relief_and_home_days(boot, card, out, previous_state):
                "hold RIGHT 136\nwait 80\nshot shelter-before\n" + scene(2, 1, "deliver") +
                "wait 80\nshot shelter-after\nhold LEFT 136\npress L\n"
                "expect-log Hoof: switch ok\nhold RIGHT 256\n" + scene(3, 0, "file") +
-               "press A\nexpect-log Hoof: report rejected\nhold LEFT 120\npress R\n"
+               "hold A 12\nwait 1\nexpect-log Hoof: home plans opened day=0 actor=0\n"
+               "shot completed-lab-work-plans\npress B\nhold LEFT 120\npress R\n"
                "expect-log Hoof: relief scene stage=4 page=0 actor=0\nshot epilogue-page-1\n"
                "press A\nshot epilogue-page-2\npress B\n", (4, 2, 1), 0)
     assert home_snapshot(filed)["funds"] == home_snapshot(cancelled)["funds"] + 20
@@ -297,6 +305,35 @@ def relief_and_home_days(boot, card, out, previous_state):
         "read_previews": read_previews, "practice_previews": practice_previews,
         "restored": home_snapshot(practice_restored), "paid": paid_state,
         "paid_restored": home_snapshot(paid_restored), "negative_controls": negatives}, indent=2) + "\n")
+
+    # Keep both established journeys intact. Each new branch starts from
+    # their physical, already-earned card image, with no edited needs.
+    district_summary = {}
+    for branch, source, plans in (("market", "home-day-cancel", ("bulk", "shift")),
+                                    ("household", "home-work-day", ("learn", "personal", "outing"))):
+        card.write_bytes((out / source / "card.mcd").read_bytes())
+        previous_state = snapshots((out / source / "tty.log").read_text(errors="replace"))[-1]
+        before = newest(card.read_bytes())
+        for plan in plans:
+            name = f"district-{plan}"
+            after = checkpoint(name, plan_route(plan).replace(save, ""), actor=0)
+            state = check_district_day(before, after, plan)
+            log = (out / name / "tty.log").read_text(errors="replace")
+            events = home_events(log)
+            assert len(events) == 1 and events[0][:4] == (plan, state["day"], state["food"], state["serial"])
+            assert home_preview_events(log) == [(PLAN_RESULTS[plan], state["day"], state["funds"], state["food"])]
+            assert (out / name / f"{plan}-plan.png").read_bytes() == \
+                   (out / name / f"{plan}-preview-returned.png").read_bytes()
+            district_summary[plan] = state
+            before = after
+        plan = plans[-1]
+        name = f"district-{branch}-restart"
+        after = checkpoint(name, restart_route(plan).replace(save, ""), actor=0)
+        district_summary[name] = check_district_restart(before, after)
+        assert not home_events((out / name / "tty.log").read_text(errors="replace"))
+        assert (out / f"district-{plan}" / f"{plan}-household.png").read_bytes() == \
+               (out / name / f"{plan}-restored-household.png").read_bytes()
+    (out / "district-plans-state.json").write_text(json.dumps(district_summary, indent=2) + "\n")
 
 
 def main():

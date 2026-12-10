@@ -433,6 +433,30 @@ TEST(concert_scene_parade_and_empty)
     CHECK(scene_top() == &SCENE_CONCERT);
 }
 
+TEST(concert_session_chart_removal_requires_confirmation)
+{
+    ConcertSingle first;
+    premade_island();
+    concert_single_save(10, 1, 0);
+    concert_single_save(20, 2, 1);
+    scene_set(&SCENE_CONCERT, CONCERT_ARG_PARADE);
+    run(0, 12);
+    tap(BTN_SELECT);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    CHECK_EQ(concert_single_count(), 2);
+    tap(BTN_A);                                      /* No is the safe default */
+    CHECK(scene_top() == &SCENE_CONCERT);
+    CHECK_EQ(concert_single_count(), 2);
+    tap(BTN_X);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    tap(BTN_LEFT); tap(BTN_A);
+    CHECK(scene_top() == &SCENE_CONCERT);
+    CHECK_EQ(concert_single_count(), 1);
+    CHECK(concert_single_get(0, &first));
+    CHECK_EQ(first.singer, 10);
+    test_reset();
+}
+
 TEST(dream_scene_nightmare_choices)
 {
     DoomoResident *r;

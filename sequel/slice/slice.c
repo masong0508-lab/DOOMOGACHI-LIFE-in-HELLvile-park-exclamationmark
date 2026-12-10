@@ -16,7 +16,7 @@ static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "#.....::::::::::=.=....#",
     "#.....:..##.....=.=....#",
     "#.....:..##.....=.=....#",
-    "#.###.:.........=.=###.#",
+    "#.###.:...M.....=.=###.#",
     "#.###.:.........=.=###.#",
     "#==H===============L===#",
     "#......................#",
@@ -24,8 +24,8 @@ static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "#......~~~~............#",
     "########################"
 };
-static const uint16_t places[HOOF_PLACE_NONE][2] = {
-    {224, 864}, {1056, 352}, {1184, 352}, {1120, 416}, {1248, 864}
+static const uint16_t places[HOOF_PLACES][2] = {
+    {224, 864}, {1056, 352}, {1184, 352}, {1120, 416}, {1248, 864}, {0,0}, {640,736}
 };
 
 char hoof_slice_tile(unsigned x, unsigned y)
@@ -36,7 +36,7 @@ char hoof_slice_tile(unsigned x, unsigned y)
 
 int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
 {
-    if ((unsigned)place >= HOOF_PLACE_NONE || !x || !y) return 0;
+    if ((unsigned)place >= HOOF_PLACES || place == HOOF_PLACE_NONE || !x || !y) return 0;
     *x = places[place][0];
     *y = places[place][1];
     return 1;
@@ -75,8 +75,8 @@ static int distance(int x, int y, HoofSlicePlace place)
 HoofSlicePlace hoof_slice_near(const HoofSlice *s)
 {
     HoofSlicePlace p;
-    if (s) for (p = HOOF_PLACE_HOME; p < HOOF_PLACE_NONE; ++p)
-        if (distance(s->x, s->y, p) <= STATION_REACH) return p;
+    if (s) for (p = HOOF_PLACE_HOME; p < HOOF_PLACES; ++p)
+        if (p != HOOF_PLACE_NONE && distance(s->x, s->y, p) <= STATION_REACH) return p;
     return HOOF_PLACE_NONE;
 }
 
@@ -274,7 +274,7 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     HoofCampaign *c;
     HoofHome *home;
     HoofSlicePlace p;
-    if (!s || (unsigned)action > HOOF_ACT_WORK_PRACTICE || event <= s->world.campaign.serial ||
+    if (!s || (unsigned)action > HOOF_ACT_BULK_SHOP || event <= s->world.campaign.serial ||
         !hoof_slice_valid(s)) return 0;
     p = hoof_slice_near(s);
     c = &s->world.campaign;
@@ -286,14 +286,30 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
                               event, HOOF_HOUSEHOLD, 0, 0, 1);
     }
     if (action == HOOF_ACT_REST || action == HOOF_ACT_SUPPER || action == HOOF_ACT_CARE ||
-        action == HOOF_ACT_SHOP || action == HOOF_ACT_WORK_PRACTICE) {
+        action >= HOOF_ACT_SHOP) {
         unsigned plan = action == HOOF_ACT_SUPPER ? HOOF_HOME_PLAN_SUPPER :
                         action == HOOF_ACT_CARE ? HOOF_HOME_PLAN_CARE :
                         action == HOOF_ACT_SHOP ? HOOF_HOME_PLAN_SHOP :
-                        action == HOOF_ACT_WORK_PRACTICE ? HOOF_HOME_PLAN_WORK_PRACTICE : HOOF_HOME_PLAN_ROUTINE;
+                        action == HOOF_ACT_WORK_PRACTICE ? HOOF_HOME_PLAN_WORK_PRACTICE :
+                        action == HOOF_ACT_SHIFT ? HOOF_HOME_PLAN_SHIFT :
+                        action == HOOF_ACT_LEARN ? HOOF_HOME_PLAN_LEARN :
+                        action == HOOF_ACT_PERSONAL_CARE ? HOOF_HOME_PLAN_PERSONAL_CARE :
+                        action == HOOF_ACT_OUTING ? HOOF_HOME_PLAN_OUTING :
+                        action == HOOF_ACT_BULK_SHOP ? HOOF_HOME_PLAN_BULK_SHOP : HOOF_HOME_PLAN_ROUTINE;
         if (action != HOOF_ACT_REST && s->relief.stage != HOOF_RELIEF_FILED) return 0;
-        if (p != HOOF_PLACE_HOME || !hoof_home_day_plan(home, c, home->day + 1u, HOOF_PROJECTS,
-                plan)) return 0;
+        int visiting = (p==HOOF_PLACE_MARKET && (action==HOOF_ACT_SHOP||action==HOOF_ACT_BULK_SHOP)) ||
+                       (p==HOOF_PLACE_LAB && (action==HOOF_ACT_SHIFT||action==HOOF_ACT_WORK_PRACTICE));
+        if ((!visiting && p!=HOOF_PLACE_HOME) || (action==HOOF_ACT_SHIFT && p!=HOOF_PLACE_LAB) ||
+            (action==HOOF_ACT_BULK_SHOP && p!=HOOF_PLACE_MARKET)) return 0;
+        /* Offsite shopping/work is a real featured activity for the visitor.
+         * Stage participation privately, then retain their actual location;
+         * the other resident follows the ordinary home routine. */
+        HoofHome proposed=*home;
+        uint8_t presence=proposed.members[c->life.actor].flags;
+        if(visiting) proposed.members[c->life.actor].flags|=HOOF_HOME_PRESENT;
+        if(!hoof_home_day_plan(&proposed,c,home->day+1u,HOOF_PROJECTS,plan)) return 0;
+        proposed.members[c->life.actor].flags=presence;
+        *home=proposed;
         if (hoof_slice_kitchen_return(s))
             home->food = (uint16_t)(home->food > HOOF_HOME_FOOD_MAX - 2u ? HOOF_HOME_FOOD_MAX : home->food + 2u);
         c->serial = event;

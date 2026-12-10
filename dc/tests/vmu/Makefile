@@ -99,7 +99,7 @@ hcmd-test: $(BUILD)/test_hcmd
 	$(BUILD)/test_hcmd read $(BUILD)/out/hcmd-card.bin
 	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/hcmd-card.bin --expect DOOMO0.SYS
 
-test: $(BUILD)/test_vmu hcmd-test hoof-cache-test
+test: $(BUILD)/test_vmu hcmd-test hoof-cache-test media-test
 	@mkdir -p $(BUILD)/out
 	$(BUILD)/test_vmu $(BUILD)/out
 	python3 -I $(ROOT)/dc/harness/vmu_check.py $(BUILD)/out/card.bin \
@@ -124,6 +124,21 @@ $(BUILD)/test_hoof_cache: $(HERE)/test_hoof_cache.c $(HOOF_CACHE_SRCS) $(HOOF_CA
 .PHONY: hoof-cache-test
 hoof-cache-test: $(BUILD)/test_hoof_cache
 	$(BUILD)/test_hoof_cache
+
+# The real original-game adapter across media replacement at every block,
+# including same-pointer reinsertion and settings waiting to be written.
+$(BUILD)/test_media: $(HERE)/test_media.c $(ROOT)/dc/src/vmusave.c $(ROOT)/dc/src/vms.c \
+                    $(wildcard $(ROOT)/dc/src/*.h $(ROOT)/dc/tests/mock/*.h \
+                    $(ROOT)/dc/tests/mock/dc/*.h $(ROOT)/dc/tests/mock/dc/maple/*.h)
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) -ffunction-sections -fdata-sections -I$(ROOT)/dc/tests/mock \
+	    $(ROOT)/dc/src/vmusave.c $(ROOT)/dc/src/vms.c $< \
+	    $(LDFLAGS) -Wl,--gc-sections -o $@
+
+.PHONY: media-test
+media-test: $(BUILD)/test_media
+	$(BUILD)/test_media
+	$(BUILD)/test_media boot-removal
 
 clean:
 	rm -rf $(BUILD)

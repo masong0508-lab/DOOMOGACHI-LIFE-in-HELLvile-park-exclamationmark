@@ -74,8 +74,8 @@ still lead to the same shared room, but the selected resident keeps their
 own wants, thank-you credit, talk and reaction. An absent recipient stays
 absent; leaving their gift does not summon them. The shared greeting is
 short enough for two full-length names in the HUD. Gift labels reuse the
-existing translation; the compact shared greeting currently uses English
-fallback.
+existing translation; the compact shared greeting is available in English
+and Spanish.
 
 A room that has reached its object limit refuses another gift before spending
 the item or recording it. This also applies when combining both residents'
@@ -87,6 +87,28 @@ processing continues, including proposals and other romance events. A weaker
 casual bond does not silently delete the home. Explicitly moving a resident
 into the player's household ends their earlier cohabitation while preserving
 the friendship.
+
+## Original game: care and helping trips
+
+The household dashboard describes members' availability and needs. **Care
+for everyone** opens the care menu. **Quick care** chooses a need that cleaning,
+play, talk or comfort can actually help. It can clean someone who is also
+hungry, but does not pretend that cleaning feeds them. **Check on everyone**
+identifies food, medicine or rest that needs another action. Travellers,
+sleeping or unavailable residents and the person you are controlling stay
+out of these at-home group actions.
+
+Open **Helping trips** from that menu to choose a teen or adult who is home,
+available and has bond 5 or higher. Family free will must be on. In story
+mode, helping trips unlock after the story is finished. The picker has a
+**More members** page when needed and asks for confirmation, with No selected
+first. It checks the person's live age and availability again before sending.
+
+The helper is away until tomorrow using the existing saved trip. Reopen
+**Helping trips** to let them finish or **Call them home**. Early recall asks
+for confirmation and gives no trip reward. Turning Family free will off
+also cancels the current trip. Reading the menu, cancelling or holding a
+confirmation button cannot start another trip or collect a reward.
 
 ## Universe's Hoof: read the household notebook
 
@@ -188,6 +210,30 @@ home. Its field label is **Day**, reflecting the same needs-first routine.
 
 The result updates the current household. **Press START to save** the new
 day, resources and needs across a cold boot, as with the rest of the game.
+
+### More home plans and real destinations
+
+The labelled **More** control opens three additional home plans without
+reordering Together, Pantry or Work:
+
+| Plan | What changes |
+| --- | --- |
+| Personal recovery meal | The active resident uses one portion to recover; their housemate follows the ordinary needs-first day. |
+| Learn from my housemate | Present adults spend the day learning together. The learner's work skill cannot exceed the tutor's current skill. |
+| A park outing together | Both present adults spend the day together and record each other as their activity partner. |
+
+The provisions **Market** is a physical destination north of the bandstand.
+Interact there to buy a normal two-portion basket or a six-portion bulk
+basket. The completed **Park Lab** has a work desk for an explicit paid shift.
+The featured resident cannot also take a second daily activity or wage.
+Their housemate follows their actual needs; plans retain preview, cancel,
+real confirmation and explicit-save controls.
+
+Market and work visits temporarily stage the participating resident at the
+destination; actual household presence flags are preserved afterwards.
+Receipts report actual funds, food, skill and activities, including the other
+resident's day. See the [field-study guide](../sequel/slice/README.md) for full
+plan requirements.
 
 ## Storage and work budget
 

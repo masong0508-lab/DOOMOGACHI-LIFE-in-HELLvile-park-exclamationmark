@@ -76,24 +76,29 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         for(j=i;j && priority(m,&tmp.members[order[j-1]]);j--) order[j]=order[j-1];
         order[j]=(uint8_t)i;
     }
-    if(plan==HOOF_HOME_PLAN_SUPPER||plan==HOOF_HOME_PLAN_CARE) {
+    if(plan==HOOF_HOME_PLAN_SUPPER||plan==HOOF_HOME_PLAN_CARE||plan==HOOF_HOME_PLAN_OUTING) {
         int active=-1,guest=-1;
         for(i=0;i<tmp.count;i++) {
             HoofHomeMember *m=&tmp.members[i];
             if(!ready(m)||!(m->flags&HOOF_HOME_ADULT)) continue;
             if(plan==HOOF_HOME_PLAN_SUPPER&&(!capable(m)||m->energy<40)) continue;
+            if(plan==HOOF_HOME_PLAN_OUTING&&(!capable(m)||m->energy<45||m->hunger<35)) continue;
             if(m->id==world.life.actor) active=(int)i;
             else if(guest<0||m->id<tmp.members[guest].id) guest=(int)i;
         }
-        if(active<0||guest<0||tmp.food<2) return 0;
+        if(active<0||guest<0||(plan!=HOOF_HOME_PLAN_OUTING&&tmp.food<2)) return 0;
         HoofHomeMember *a=&tmp.members[active],*b=&tmp.members[guest];
-        tmp.food-=2;
-        if(plan==HOOF_HOME_PLAN_SUPPER) {
+        if(plan!=HOOF_HOME_PLAN_OUTING) tmp.food-=2;
+        if(plan==HOOF_HOME_PLAN_SUPPER||plan==HOOF_HOME_PLAN_OUTING) {
             a->action=b->action=HOOF_HOME_SOCIAL;
             a->peer=b->id; b->peer=a->id;
-            a->hunger=add(a->hunger,35); b->hunger=add(b->hunger,35);
-            a->social=add(a->social,25); b->social=add(b->social,25);
-            a->energy=sub(a->energy,4); b->energy=sub(b->energy,4);
+            if(plan==HOOF_HOME_PLAN_SUPPER) {
+                a->hunger=add(a->hunger,35); b->hunger=add(b->hunger,35);
+            }
+            unsigned social=plan==HOOF_HOME_PLAN_OUTING?35u:25u;
+            unsigned energy=plan==HOOF_HOME_PLAN_OUTING?14u:4u;
+            a->social=add(a->social,social); b->social=add(b->social,social);
+            a->energy=sub(a->energy,energy); b->energy=sub(b->energy,energy);
         } else {
             /* Recovery follows the ordinary daily costs, including the
              * health cost of starting the day with low fullness. The
@@ -104,18 +109,31 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
             a->health=add(a->health,4); b->health=add(b->health,4);
         }
     }
-    if(plan==HOOF_HOME_PLAN_SHOP) {
+    if(plan==HOOF_HOME_PLAN_PERSONAL_CARE) {
+        int patient=-1;
+        if(!tmp.food) return 0;
+        for(i=0;i<tmp.count;i++) if(tmp.members[i].id==world.life.actor&&
+            ready(&tmp.members[i])&&(tmp.members[i].flags&HOOF_HOME_ADULT)) { patient=(int)i; break; }
+        if(patient<0) return 0;
+        HoofHomeMember *m=&tmp.members[patient];
+        --tmp.food; m->action=HOOF_HOME_REST;
+        m->hunger=add(m->hunger,40); m->energy=add(m->energy,35); m->health=add(m->health,4);
+    }
+    if(plan==HOOF_HOME_PLAN_SHOP||plan==HOOF_HOME_PLAN_BULK_SHOP) {
         int shopper=-1;
+        unsigned price=plan==HOOF_HOME_PLAN_BULK_SHOP?30u:12u;
+        unsigned portions=plan==HOOF_HOME_PLAN_BULK_SHOP?6u:2u;
         /* Pay from the opening funds. The active adult reserves the trip,
          * so later meals, work and research cannot also claim that person.
          * A full pantry is a refusal, never a truncated paid purchase. */
-        if(tmp.funds<12 || tmp.food>HOOF_HOME_FOOD_MAX-2u) return 0;
+        if(tmp.funds<price || tmp.food>HOOF_HOME_FOOD_MAX-portions) return 0;
         for(i=0;i<tmp.count;i++) if(tmp.members[i].id==world.life.actor && capable(&tmp.members[i])) {
             shopper=(int)i; break;
         }
         if(shopper<0) return 0;
         HoofHomeMember *m=&tmp.members[shopper];
-        tmp.funds-=12; tmp.food+=2; m->energy=sub(m->energy,5); m->action=HOOF_HOME_SHOP;
+        tmp.funds-=price; tmp.food=(uint16_t)(tmp.food+portions);
+        m->energy=sub(m->energy,5); m->action=HOOF_HOME_SHOP;
     }
     if(plan==HOOF_HOME_PLAN_WORK_PRACTICE) {
         int learner=-1;
@@ -132,10 +150,35 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         tmp.funds-=6; m->energy=sub(m->energy,12);
         m->wage_skill=add(m->wage_skill,10); m->action=HOOF_HOME_RESEARCH;
     }
+    if(plan==HOOF_HOME_PLAN_SHIFT||plan==HOOF_HOME_PLAN_LEARN) {
+        int active=-1,tutor=-1;
+        for(i=0;i<tmp.count;i++) {
+            HoofHomeMember *m=&tmp.members[i];
+            if(!capable(m)||!(m->flags&HOOF_HOME_JOB)||m->hunger<45||m->energy<45) continue;
+            if(m->id==world.life.actor) active=(int)i;
+            else if(m->wage_skill>=40 && (tutor<0||m->wage_skill>tmp.members[tutor].wage_skill||
+                    (m->wage_skill==tmp.members[tutor].wage_skill&&m->id<tmp.members[tutor].id))) tutor=(int)i;
+        }
+        if(active<0) return 0;
+        HoofHomeMember *m=&tmp.members[active];
+        if(plan==HOOF_HOME_PLAN_SHIFT) {
+            unsigned wage=8u+m->wage_skill/20u;
+            if(wage>HOOF_HOME_FUNDS_MAX-tmp.funds) return 0;
+            tmp.funds+=wage; m->energy=sub(m->energy,18); m->action=HOOF_HOME_WORK;
+        } else {
+            if(tutor<0||tmp.members[tutor].wage_skill<=m->wage_skill) return 0;
+            HoofHomeMember *p=&tmp.members[tutor];
+            unsigned gain=p->wage_skill-m->wage_skill;
+            m->wage_skill=add(m->wage_skill,gain<10?gain:10);
+            m->action=p->action=HOOF_HOME_RESEARCH;
+            m->energy=sub(m->energy,12); p->energy=sub(p->energy,12);
+            m->social=add(m->social,12); p->social=add(p->social,12);
+        }
+    }
     /* Feed those with the greatest hunger first. Dependents win equal-need
      * ties. One affordable shopping activity can provide two more servings. */
     serve(&tmp,order);
-    if(plan!=HOOF_HOME_PLAN_SHOP && !tmp.food && tmp.funds>=12) {
+    if(plan!=HOOF_HOME_PLAN_SHOP && plan!=HOOF_HOME_PLAN_BULK_SHOP && !tmp.food && tmp.funds>=12) {
         int hungry=0,shopper=-1;
         for(i=0;i<tmp.count;i++) if(ready(&tmp.members[i])&&tmp.members[i].hunger<45) hungry=1;
         if(hungry) for(i=0;i<tmp.count;i++) {

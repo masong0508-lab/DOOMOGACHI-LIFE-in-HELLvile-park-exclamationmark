@@ -2,6 +2,7 @@
  * Rendering captures the same text sent to every port; only platform I/O,
  * pixels and the resident sprite builder are replaced by host doubles. */
 #include "game.h"
+#include "home_day.h"
 #include "controls.h"
 #include "hoof_platform.h"
 #include "doomo/font.h"
@@ -116,7 +117,8 @@ void plat_text(int x,int y,const char *text,uint8_t color)
             ++notebook_text_count;
         }
     }
-    if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK")) saw_home=1;
+    if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK") ||
+        !strcmp(text,"HOUSEHOLD PLANS") || !strcmp(text,"PARK MARKET") || !strcmp(text,"PARK LAB WORK")) saw_home=1;
     if (!strcmp(text,"HOME WORK")) ++work_pages;
     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
     if (saw_preview && x==192 && y==8) preview_day=(unsigned)strtoul(text,NULL,10);
@@ -201,6 +203,112 @@ static void save_feedback(int error,const char *controls)
     for (unsigned i=0;i<75;i++) hoof_game_tick(0);
     expect_footer(controls);
     CHECK(save_calls == calls+1 && !memcmp(live,&before,sizeof before));
+}
+
+static void controller_walk(int x,int y)
+{
+    hoof_game_tick(0);
+    while(live->x!=x) hoof_game_tick(live->x<x?BTN_RIGHT:BTN_LEFT);
+    hoof_game_tick(0);
+    while(live->y!=y) hoof_game_tick(live->y<y?BTN_DOWN:BTN_UP);
+    hoof_game_tick(0);
+    CHECK(hoof_slice_valid(live));
+}
+
+static void expanded_controller(const HoofSlice *initial)
+{
+    static const struct { unsigned section,choice,funds,food; const char *name,*activity; } plans[]={
+        {HOOF_HOME_DESK,0,99,8,"Paid lab shift","Worked at Park Lab"},
+        {HOOF_HOME_MARKET,1,60,14,"Buy six food","Bought food"},
+        {HOOF_HOME_MORE,0,90,7,"Rest and eat for me","Rested and ate"},
+        {HOOF_HOME_MORE,1,80,8,"Learn from housemate","Learned work"},
+        {HOOF_HOME_MORE,2,80,8,"Walk in the park","Walked together"}
+    };
+    const char *preview_controls=HOOF_A_KEY "/" HOOF_B_KEY " Back  START Save";
+    for(unsigned who=0;who<2;who++) for(unsigned p=0;p<5;p++) {
+        *live=*initial;
+        if(who) press(BTN_L);
+        live->world.home.funds=80; live->world.home.food=6;
+        for(unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=m->energy=m->social=m->health=80;
+            m->wage_skill=(uint8_t)(i==who?20:40);
+        }
+        if(plans[p].section==HOOF_HOME_DESK) controller_walk(1248,864);
+        if(plans[p].section==HOOF_HOME_MARKET) controller_walk(640,736);
+        occupied[0]=1; occupied[1]=0;
+        CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
+        hoof_game_draw(0);
+        if(p<2) CHECK(!strcmp(field_message,p?HOOF_A_KEY " Market: choose a food basket":
+                                                    HOOF_A_KEY " Work desk: paid shift or practice"));
+        HoofSlice before=*live;
+        unsigned calls=save_calls;
+        uint8_t stored[sizeof banks]; memcpy(stored,banks,sizeof stored);
+        press(BTN_A);
+        if(plans[p].section==HOOF_HOME_MORE) press(BTN_R|BTN_A);
+        for(unsigned i=0;i<plans[p].choice;i++) press(BTN_DOWN);
+        capture_notebook=1;
+        expect_footer(choose);
+        CHECK(!memcmp(live,&before,sizeof before)&&save_calls==calls);
+        press(HOOF_VIEW_BUTTON|BTN_A);
+        for(unsigned i=0;i<10;i++) hoof_game_tick(HOOF_VIEW_BUTTON|BTN_A);
+        expect_footer(preview_controls);
+        CHECK(!strcmp(preview_plan,plans[p].name)&&!strcmp(preview_actions[who],plans[p].activity));
+        CHECK(preview_day==1&&preview_funds==plans[p].funds&&preview_food==plans[p].food);
+        CHECK(!memcmp(live,&before,sizeof before)&&!memcmp(stored,banks,sizeof stored)&&save_calls==calls);
+        if(p==3) CHECK(receipt_skill==30&&receipt_wage==9);
+        /* Saving a preview commits only the live day, even for offsite
+         * work. Going back and holding A cannot confirm a second input. */
+        save_feedback(0,preview_controls);
+        HoofSlice loaded;
+        CHECK(hoof_slice_load(&io,&loaded)==HOOF_SAVE_LOADED);
+        CHECK(loaded.world.home.day==0&&loaded.world.home.funds==80&&loaded.world.home.food==6);
+        before=*live; calls=save_calls;
+        press(BTN_A);
+        for(unsigned i=0;i<10;i++) hoof_game_tick(BTN_A);
+        expect_footer(choose);
+        CHECK(!memcmp(live,&before,sizeof before)&&save_calls==calls);
+        press(BTN_A);
+        for(unsigned i=0;i<10;i++) hoof_game_tick(BTN_A);
+        expect_footer(next);
+        CHECK(live->world.home.day==1&&live->world.home.funds==plans[p].funds&&live->world.home.food==plans[p].food);
+        CHECK(live->world.home.members[who].flags==(p<2?6:7));
+        CHECK(live->world.campaign.serial==before.world.campaign.serial+1u&&save_calls==calls);
+        save_feedback(0,next);
+        CHECK(hoof_slice_load(&io,&loaded)==HOOF_SAVE_LOADED);
+        CHECK(!memcmp(&loaded.world.home,&live->world.home,sizeof loaded.world.home));
+        capture_notebook=0;
+        press(BTN_B);
+        /* Cancel each newly reachable menu after a preview; neither back
+         * nor the explicit final choice applies another actual day. */
+        before=*live;
+        press(BTN_A);
+        if(plans[p].section==HOOF_HOME_MORE) press(BTN_L);
+        press(BTN_UP); press(HOOF_VIEW_BUTTON); expect_footer(preview_controls);
+        CHECK(!strcmp(preview_plan,"Maybe tomorrow")&&preview_day==1);
+        press(BTN_A); press(BTN_A);
+        CHECK(!memcmp(live,&before,sizeof before));
+    }
+    /* The work desk and market must refuse missing opening resources and
+     * needs without a partial day; the tutor's real skill gates learning. */
+    static const char *const refused[]={"Work needs food, rest and care.","Need 30 funds before shopping.",
+        "Need 1 food and an adult at home.","Tutor needs work skill 40.","Both need food, rest and care."};
+    for(unsigned p=0;p<5;p++) {
+        *live=*initial;
+        if(p==0) { controller_walk(1248,864); live->world.home.members[0].energy=54; }
+        if(p==1) { controller_walk(640,736); live->world.home.funds=29; }
+        if(p==2) live->world.home.food=0;
+        if(p==4) live->world.home.members[1].energy=54;
+        HoofSlice before=*live;
+        press(BTN_A);
+        if(p>=2) press(BTN_R);
+        for(unsigned i=0;i<plans[p].choice;i++) press(BTN_DOWN);
+        press(HOOF_VIEW_BUTTON); expect_footer(preview_controls);
+        CHECK(!strcmp(preview_reason,refused[p])&&preview_day==0&&receipt_skill==UINT32_MAX);
+        press(BTN_A); press(BTN_A);
+        hoof_game_draw(0);
+        CHECK(!strcmp(field_message,refused[p])&&!memcmp(live,&before,sizeof before));
+    }
 }
 
 int main(int argc,char **argv)
@@ -641,6 +749,7 @@ int main(int argc,char **argv)
         CHECK(!memcmp(live,&before,sizeof before));
         CHECK(save_calls==calls && writes==old_writes && !memcmp(stored,banks,sizeof stored));
     }
-    printf("Hoof Home Together save feedback: %u checks, %u failures\n",checks,failures);
+    expanded_controller(&initial);
+    printf("Hoof Home Together and district plans: %u checks, %u failures\n",checks,failures);
     return failures != 0;
 }

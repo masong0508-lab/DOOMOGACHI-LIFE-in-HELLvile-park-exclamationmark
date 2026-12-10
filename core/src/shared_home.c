@@ -14,6 +14,7 @@ static int present(int id)
 static int shared_pair(int a, int b)
 {
     return a != b && present(a) && present(b) &&
+           !family_find(a) && !family_find(b) &&
            LIFE_IS_ADULT(sim_life_stage(a)) && LIFE_IS_ADULT(sim_life_stage(b));
 }
 
@@ -136,7 +137,7 @@ int family_shared_encounter(int a, int b)
 int family_shared_advise(int a, int b, int encourage)
 {
     DoomoEdge *e = rel_find(a, b);
-    if (e && (e->kind & REL_SHARED_HOME)) return FAMHOME_ALREADY;
+    if (e && (e->kind & REL_SHARED_HOME) && family_shared_partner(a) == b) return FAMHOME_ALREADY;
     if (!family_shared_eligible(a, b)) return FAMHOME_INELIGIBLE;
     if (!encourage) {
         e->kind |= REL_HOME_WAIT;

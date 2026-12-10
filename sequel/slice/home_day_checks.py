@@ -33,7 +33,20 @@ def home_snapshot(wire):
 
 def home_events(log):
     return [(plan, *map(int, values)) for plan, *values in re.findall(
-        r"Hoof: home day plan=(supper|routine|care|shop|practice) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+        r"Hoof: home day plan=(supper|routine|care|shop|practice|shift|learn|personal|outing|bulk) day=(\d+) food=(\d+) serial=(\d+) kitchen=(\d+)", log)]
+
+
+def check_relief_no_day(before, after, reward=0):
+    """Story visits and cancelling the completed Lab never run a workday."""
+    old, new = home_snapshot(before), home_snapshot(after)
+    require(all(new[k] == old[k] for k in ("day", "food", "materials")) and
+            new["funds"] == old["funds"] + reward,
+            "relief visits/cancelled work plans spent a day/resources or repeated a reward")
+    for a, b in zip(old["people"], new["people"]):
+        require(all(b[k] == a[k] for k in a if k != "flags") and
+                (b["flags"] & ~1) == (a["flags"] & ~1),
+                "relief visits/cancelled work plans changed resident needs or activity")
+    return new
 
 
 def check_home_cancel(before, after):
