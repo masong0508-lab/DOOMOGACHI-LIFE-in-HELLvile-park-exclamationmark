@@ -12,9 +12,13 @@ def main(build):
     folder.mkdir(exist_ok=True)
     header = "wait 2\nexpect-log Hoof: title load=1\npress A\n"
     for plan in ("bulk", "shift", "learn", "personal", "outing"):
+        # Both earned DC branches start at x224. The shared route starts at
+        # x220; dcrun --sync hold 1 is one real four-unit movement tick.
+        align = ("expect-log actor=1 flags=ff x=224 y=864\nhold LEFT 1\n"
+                 if plan in ("bulk", "learn") else "")
         # The existing cancellation checkpoint is at home as Jules, before
         # any practice. Switching is ordinary controller input, not a patch.
-        body = ("press L\n" if plan == "bulk" else "") + plan_route(plan)
+        body = align + ("press L\n" if plan == "bulk" else "") + plan_route(plan)
         (folder / f"{plan}.txt").write_text(header + body.replace("press SELECT", "press Y"))
     for branch, plan in (("market", "shift"), ("household", "outing")):
         (folder / f"{branch}-restart.txt").write_text(header + restart_route(plan))

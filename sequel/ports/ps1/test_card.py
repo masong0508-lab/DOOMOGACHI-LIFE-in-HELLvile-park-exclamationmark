@@ -314,9 +314,15 @@ def relief_and_home_days(boot, card, out, previous_state):
         card.write_bytes((out / source / "card.mcd").read_bytes())
         previous_state = snapshots((out / source / "tty.log").read_text(errors="replace"))[-1]
         before = newest(card.read_bytes())
+        assert struct.unpack_from("<HH", before, 436) == (216, 864) and \
+               struct.unpack_from("<I", before, 40)[0] == (0 if branch == "market" else 1), \
+            f"{branch}: district routes require their earned PS1 home checkpoint"
         for plan in plans:
             name = f"district-{plan}"
-            after = checkpoint(name, plan_route(plan).replace(save, ""), actor=0)
+            # The earned PS1 card is at x216; the shared route starts at x220.
+            # press holds RIGHT for one game tick, then releases for one tick.
+            body = ("press RIGHT\n" if plan == plans[0] else "") + plan_route(plan).replace(save, "")
+            after = checkpoint(name, body, actor=0)
             state = check_district_day(before, after, plan)
             log = (out / name / "tty.log").read_text(errors="replace")
             events = home_events(log)

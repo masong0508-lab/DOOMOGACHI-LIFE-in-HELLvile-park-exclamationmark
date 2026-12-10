@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -34,6 +35,22 @@ def setup_pad(config):
             ET.SubElement(root, "Preference", Name=f"input.pad1.{button}.{name}",
                           Type="integer", Value=str(value))
     ET.ElementTree(root).write(profile)
+
+
+def disable_key_repeat(out, env):
+    """Keep keyboard holds equivalent to a held pad on this test's X display."""
+    # Play! 0.70 forwards Qt's auto-repeat release/press pairs to the pad.
+    # Keep the long held-button checks, but suppress those extra host edges.
+    before = subprocess.check_output(["xset", "q"], env=env, text=True, timeout=10)
+    subprocess.run(["xset", "r", "off"], env=env, check=True, timeout=10)
+    after = subprocess.check_output(["xset", "q"], env=env, text=True, timeout=10)
+    report = (f"PS2 test display: {env.get('DISPLAY', '')}\n"
+              f"Before disabling keyboard repeat:\n{before}\n"
+              f"After disabling keyboard repeat:\n{after}\n")
+    (out / "x11-keyboard-repeat.log").write_text(report)
+    print(report, end="", flush=True)
+    require(re.search(r"^\s*auto repeat:\s+off(?:\s|$)", after, re.MULTILINE),
+            "xset q did not confirm keyboard auto-repeat is off on the PS2 test display")
 
 
 def run_disc(emulator, iso, out, env, again, *, tag=None, exercise=None, save=True):
@@ -585,7 +602,9 @@ def district_plans(emulator, iso, out, base_env):
                 key("z", 1.2)
                 shot("result")
                 key("z", 1.2)
+                shot("after-continue")
                 key("x")
+                shot("needs")
                 key("Left")
                 shot("household")
                 key("x")
@@ -626,6 +645,7 @@ def main():
     setup_pad(config)                       # Fails if the run directory already has a card/profile.
     env = dict(os.environ, XDG_CONFIG_HOME=str(config), QT_QPA_PLATFORM="xcb",
                LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+    disable_key_repeat(out, env)
     card = config / "Play Data Files/vfs/mc0/HOOF"
     run_disc(args.play.resolve(), args.iso.resolve(), out, env, False)
     first = record(card, "FIELDA", 1)
