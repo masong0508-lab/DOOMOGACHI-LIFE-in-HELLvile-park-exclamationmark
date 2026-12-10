@@ -404,11 +404,20 @@ jobs:
           set -eu
           config="${XDG_CONFIG_HOME:?}"
           unset XDG_CONFIG_HOME
-          exec flatpak run --user --filesystem="$(dirname "$2"):ro" \
-            --filesystem="$config" --env="XDG_CONFIG_HOME=$config" \
-            --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
+          # Set Play's working directory inside the sandbox. Its Qt launcher
+          # recognizes portable.txt there and places the VFS beside the exact
+          # controller profile seeded by hoof_play.py for this boot.
+          touch "$config/portable.txt"
+          exec flatpak run --user --command=sh --filesystem="$(dirname "$2"):ro" \
+            --filesystem="$config" --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
             --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GALLIUM_DRIVER=llvmpipe \
-            --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play "$@"
+            --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play -ec '
+              cd "$1"
+              export XDG_CONFIG_HOME="$PWD"
+              test -f portable.txt && test -r "Play Data Files/inputprofiles/default.xml"
+              shift
+              exec /app/bin/Play "$@"
+            ' play "$config" "$@"
           SH
             chmod +x play-flatpak
             echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
