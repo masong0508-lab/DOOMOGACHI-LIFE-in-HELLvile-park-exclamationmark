@@ -272,7 +272,8 @@ int hoof_case_act(HoofSlice *s, HoofCaseStep step, unsigned choice, uint32_t eve
         p->stage = HOOF_PLATES_MATCHED;
         p->analyst = (uint8_t)(who+1);
     } else {
-        unsigned plate = step <= HOOF_CASE_EAST ? step-HOOF_CASE_WEST : 2u+step-HOOF_CASE_WEST_AGAIN;
+        unsigned plate = step <= HOOF_CASE_EAST ? (unsigned)(step - HOOF_CASE_WEST) :
+                         2u + (unsigned)(step - HOOF_CASE_WEST_AGAIN);
         p->photographer[plate] = (uint8_t)(who+1);
         if (plate < 2 && p->photographer[0] && p->photographer[1]) p->baseline_day = s->world.home.day;
     }
