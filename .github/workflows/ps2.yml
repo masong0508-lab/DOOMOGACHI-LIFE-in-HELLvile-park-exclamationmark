@@ -363,13 +363,14 @@ jobs:
     name: Hoof disc controller and cold-boot save
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
-    timeout-minutes: 10
+    # The complete 25-process route includes 637 seconds of fixed input waits.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install virtual display, controller and capture tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick libgl1-mesa-dri libgl1 libegl1 libx11-xcb1
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool x11-xserver-utils imagemagick libgl1-mesa-dri libgl1 libegl1 libx11-xcb1
       - name: Retrieve the Hoof disc compiled in this workflow
         uses: actions/download-artifact@v4
         with:
@@ -384,7 +385,8 @@ jobs:
           chmod +x Play.AppImage
           ./Play.AppImage --appimage-extract > /dev/null
           cd "$GITHUB_WORKSPACE"
-          xvfb-run -a -s '-screen 0 1024x768x24' python3 ps2/tests/hoof_play.py \
+          # Keep the verified keyboard-repeat setting across separate Play! boots.
+          xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
             "$RUNNER_TEMP/hoof-emulator/squashfs-root/AppRun" \
             ps2/build/hoof-release/hoof_ps2.iso ps2/build/hoof-play
       - name: Preserve Hoof controller and card evidence

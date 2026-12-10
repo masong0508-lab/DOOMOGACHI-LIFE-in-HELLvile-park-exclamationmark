@@ -495,22 +495,23 @@ static void play_menu_done(int c)
         p->metro_step = 0xFF;
         st_msg(p->metro ? "Metronome: on" : "Metronome: off");
         break;
+    case 9: st_help_open(); break;
     default: break;
     }
 }
 
 static void open_menu(PlayState *p)
 {
-    static const char *const items[9] = { "Notes / Drums", "Next track", "Quantize", "Overdub / Replace",
+    static const char *const items[10] = { "Notes / Drums", "Next track", "Quantize", "Overdub / Replace",
                                           "Loop part", "Next pattern", "Chord set",
 #if defined(DOOMO_PLATFORM_GBA)
-                                          "Notes 1-4 / 5-8", "Metronome on / off" };
+                                          "Notes 1-4 / 5-8", "Metronome on / off", "Buttons and help" };
 #else
-                                          "Record a take", "Metronome on / off" }; /* a menu already open while recording stops the take */
+                                          "Record a take", "Metronome on / off", "Buttons and help" }; /* a menu already open while recording stops the take */
 #endif
     if (p->rec) take_end(p);
     song_jam_off(-1);
-    st_popup("Play tools", items, 9, 0, play_menu_done);
+    st_popup("Play tools", items, 10, 0, play_menu_done);
 }
 
 /* ====================================================================== */
@@ -550,7 +551,7 @@ void tab_play_shift(void)
         audio_sfx(SFX_CURSOR);
     }
 #endif
-    if (btn_pressed(BTN_A)) {
+    if (btn_pressed(BTN_A | BTN_X)) {            /* GBA Select+A is the logical X button */
         play_menu_done(6);
         audio_sfx(SFX_CURSOR);
     }

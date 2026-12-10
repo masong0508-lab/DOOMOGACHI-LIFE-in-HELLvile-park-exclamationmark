@@ -227,7 +227,9 @@ LOCAL_CALLBACKS = {
 # the slot bigger).
 #   object base -> function names
 MODAL_CALLBACKS = {
-    "concert_scene": ("confirm_stop",),
+    # Both are passed only to ui_confirm while Concert remains the owner.
+    # Chart removal's refresh must stay with its song/lyrics overlay closure.
+    "concert_scene": ("confirm_stop", "confirm_remove_single"),
     "creator": ("cb_discard", "cb_name", "cb_nick", "cb_reset"),
     "creator_grid": ("cb_find",),                 # CR6: the grid's search (ui_text_entry)
     "exorcism_scene": ("cb_exit", "cb_name", "cb_prayer", "cb_to_tools", "cb_water",
@@ -243,7 +245,8 @@ MODAL_CALLBACKS = {
     # (RAM headroom 2026-11-12) mem_flowers: the memorial's ui_choice
     "fp_family": ("care_all", "care_top_pick", "do_remove", "do_renamed", "do_uplift", "member_act",
                   "role_done", "role_more", "will_pick", "wz_kind", "wz_named", "wz_pron",
-                  "wz_stage", "mem_flowers", "family_time_pick", "meal_pick"),
+                  "wz_stage", "mem_flowers", "family_time_pick", "meal_pick",
+                  "help_send", "help_pick", "help_cancel", "help_away_pick"),
     "fp_graveyard": ("cb_grave",),
     "fp_island": ("cb_name_island", "cb_pet_name", "cb_title"),
     "fp_newisland": ("cb_ask_name", "cb_name", "cb_seed"),
@@ -275,8 +278,10 @@ MODAL_CALLBACKS = {
     "studio_edit": ("notes_tools", "order_tools", "song_tools", "title_done", "range_tools", "helper_tools", "chord_pick",
                     "chord_all_pick", "phrase_pick", "groove_pick", "groove_page2_pick", "harm_pick"),
     "studio_grid": ("drum_tools", "chord_tools"),
+    # ask_dirty forwards do_new / do_template / inspire_begin only to the
+    # studio's own st_popup, or invokes the clean-song path immediately.
     "studio_file": ("confirm_delete", "confirm_load", "confirm_overwrite", "do_new",
-                    "do_template", "slot_menu", "muse_done"),
+                    "do_template", "slot_menu", "muse_done", "inspire_begin"),
     "studio_play": ("play_menu_done",),
     "studio_words": ("fill_menu", "choir_tools", "harmony_chosen", "voice_part_chosen", "lyric_tools",
                      "member_menu", "lyric_done", "pick_done"),
@@ -343,7 +348,11 @@ RX_STR = re.compile(r"\.rodata\.str1\.\d+\.LC\d+$")
 # To add a file: OVL_WHY=1 lists the resident core objects; a file is worth listing when part of it
 # is reached by one group only AND not through another resident file (its accessors must be listed
 # too: the sprite name table is read by the library alone, but through sprites.c).
-SHARED = r"fishcook$|catalog$|ui$|song_player$|fp_common$|audio$"
+# Song-extension editing helpers are only reachable from Studio. Save,
+# playback and cross-group dependencies still trace back to resident code;
+# mutable data never enters an overlay. The matched full-disc measurement
+# recovered 4384 resident bytes without enlarging the shared overlay slot.
+SHARED = r"fishcook$|catalog$|ui$|song_player$|fp_common$|audio$|song_ext$"
 SHARED_NOT = ("story", "home", "combat", "freeplay")
 SHARED_TAG = "+"                # what grp() says for a candidate section of a shared file
 

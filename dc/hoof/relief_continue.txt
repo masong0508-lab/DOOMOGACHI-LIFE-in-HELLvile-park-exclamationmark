@@ -29,8 +29,11 @@ expect-log Hoof: relief scene stage=3 page=1 actor=0
 shot relief-file-page-2
 press A
 expect-log Hoof: relief stage=4 courier=2 filer=1 funds=80
-press A
-expect-log Hoof: report rejected
+hold A 12
+wait 1
+expect-log Hoof: home plans opened day=0 actor=0
+shot completed-lab-work-plans
+press B
 hold LEFT 120
 press R
 expect-log Hoof: relief scene stage=4 page=0 actor=0

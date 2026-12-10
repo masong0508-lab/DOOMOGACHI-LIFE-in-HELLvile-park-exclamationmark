@@ -382,8 +382,10 @@ int  family_help_daily(void);
  * blood orange). One trip at a time, saved in the existing reserved family byte. Children, babies and
  * toddlers never leave. family_away_id() = who is away, -1 = nobody. */
 int  family_away_id(void);
+int  family_away_ready(int id);     /* read-only departure eligibility, including an existing trip */
 int  family_away_start(int id);     /* 1 = they left */
 int  family_away_return(void);      /* 1 = they brought something home */
+int  family_away_cancel(int id);    /* 1 = this trip ended early; no reward, RNG or time spent */
 /* LS4b: who can lend a hand right now (not a pet, not the avatar, bond 5+; away = 1 only adults,
  * elders and teens, who can head out). family_helper_pick draws one with the town RNG (-1 if none);
  * family_help_call(id) is what a story script's CB_LIFE_HELP does: head out if they can, else help

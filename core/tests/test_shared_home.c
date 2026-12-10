@@ -652,6 +652,49 @@ TEST(shared_home_normalizes_overlap_and_an_age_edit_without_reassigning_ids)
     CHECK_EQ(town_count(-1), 3);
 }
 
+TEST(shared_home_player_household_membership_wins_after_import)
+{
+    DoomoResident before;
+    int value;
+    pair();
+    CHECK(make_home() > 0);
+    CHECK(family_add(10, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK_EQ(family_shared_partner(10), -1);
+    value = rel_value(10, 11);
+    before = *town_res(10);
+    /* A stale/foreign edge must not give a member a second household. */
+    rel_find(10, 11)->kind |= REL_SHARED_HOME;
+    CHECK_EQ(family_shared_partner(10), -1);
+    CHECK_EQ(family_shared_partner(11), -1);
+    CHECK_EQ(family_shared_advise(10, 11, 1), FAMHOME_INELIGIBLE);
+    CHECK(save_game(1));
+    CHECK(load_game(1));
+    CHECK(family_find(10) != NULL);
+    CHECK_EQ(family_count(), 1);
+    CHECK_EQ(family_shared_partner(10), -1);
+    CHECK(!(rel_find(10, 11)->kind & REL_SHARED_HOME));
+    CHECK_EQ(rel_value(10, 11), value);
+    CHECK(!memcmp(&before, town_res(10), sizeof before));
+    CHECK_EQ(town_count(-1), 3);
+    plat_save_erase(1);
+}
+
+TEST(shared_home_rejected_move_keeps_both_neighbours_together)
+{
+    int i, value;
+    pair();
+    CHECK(make_home() > 0);
+    value = rel_value(10, 11);
+    CHECK_EQ(family_add(10, FAMROLE_PET, LIFE_ADULT), FAM_ERR_ROLE);
+    CHECK_EQ(family_shared_partner(10), 11);
+    for (i = 0; i < family_cap(); i++)
+        CHECK(family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 70u + (unsigned)i, NULL, -1) >= 0);
+    CHECK_EQ(family_add(10, FAMROLE_HOUSEMATE, LIFE_ADULT), FAM_ERR_FULL);
+    CHECK_EQ(family_shared_partner(10), 11);
+    CHECK_EQ(family_shared_partner(11), 10);
+    CHECK_EQ(rel_value(10, 11), value);
+}
+
 TEST(shared_home_evening_still_processes_an_existing_proposal)
 {
     int p;

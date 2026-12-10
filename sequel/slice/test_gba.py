@@ -16,7 +16,9 @@ import sys
 import zlib
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_care,
                              check_home_shop, check_shop_negative_controls, check_home_work,
-                             check_work_routine, check_work_negative_controls)
+                             check_work_routine, check_work_negative_controls, check_relief_no_day)
+from district_plan_checks import (plan_route, restart_route, check_district_day,
+                                  check_district_restart, PLAN_RESULTS)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "gba/tools"))
@@ -509,6 +511,8 @@ def relief_journey(journey, confirmed):
                x=x, y=864, flags=255, survey=60, archive=80, stock=0,
                collector=0, custodian=NONE, analyst=1)
         log = (journey.out / name / "run.log").read_text()
+        check_relief_no_day(before, wire, 20 if stage == 4 and before[489] != 4 else 0)
+        require(not home_events(log), f"{name}: a story visit or cancelled Lab menu spent a household day")
         actions = [tuple(map(int, event)) for event in re.findall(
             r"^Hoof: relief stage=(\d+) courier=(\d+) filer=(\d+) funds=(\d+)$", log, re.M)]
         expected = [(stage, courier, filer, paid)] if before[489] != stage else []
@@ -578,12 +582,14 @@ def relief_journey(journey, confirmed):
                timed_walk("LEFT", 136, "relief-bandstand-home") +
                "press L\nexpect-log Hoof: switch ok\n" +
                timed_walk("RIGHT", 256, "relief-home-lab") + scene(3, 0, "file") +
-               "press A\nexpect-log Hoof: report rejected\n"
+               "hold A 12\nwait 1\nexpect-log Hoof: home plans opened day=0 actor=0\n"
+               "shot completed-lab-work-plans\npress B\n"
                "press B\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n",
                4, 2, 1, 0, 1248)
 
     body = ("press B\npress RIGHT\nshot restored-order\npress B\n"
-            "press A\nexpect-log Hoof: report rejected\n" +
+            "hold A 12\nwait 1\nexpect-log Hoof: home plans opened day=0 actor=0\n"
+            "shot completed-lab-work-plans\npress B\n" +
             timed_walk("LEFT", 120, "relief-lab-bandstand") +
             "press R\nexpect-log Hoof: relief scene stage=4 page=0 actor=0\nshot epilogue-page-1\n"
             "press A\nexpect-log Hoof: relief scene stage=4 page=1 actor=0\nshot epilogue-page-2\n"
@@ -795,6 +801,68 @@ def home_shop_journey(journey, care_image):
         "bought": state, "restored": home_snapshot(restored),
         "kitchen_return": events[0][-1], "negative_controls": negatives,
         "payload_bytes": len(bought)}, indent=2) + "\n")
+
+
+def gba_district_route(plan, align_home=False):
+    # As in timed_walk, the release frame consumes the last sampled direction.
+    # Shared PS1/DC holds count movement ticks; mGBA needs N-1 held ticks.
+    def movement(match):
+        ticks = int(match.group(2))
+        require(ticks > 1, "GBA district movement needs at least two ticks")
+        return f"hold {match.group(1)} {ticks - 1}"
+
+    body = re.sub(r"^hold (LEFT|RIGHT|UP|DOWN) (\d+)$", movement,
+                  plan_route(plan), flags=re.M)
+    # The GBA's earned home saves are at x224. Walk three ticks left and
+    # two right to the shared route's x220 while the actor stays at home.
+    # A hold of zero defaults to one, so it cannot express a one-tick step.
+    return ("hold LEFT 2\nhold RIGHT 1\n" if align_home else "") + body
+
+
+def district_plans_journey(journey, zero_image, practiced_image):
+    """Visit the market/work desk and continue an earned trained household."""
+    summary = {}
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    for branch, image, plans in (("market", zero_image, ("bulk", "shift")),
+                                  ("household", practiced_image, ("learn", "personal", "outing"))):
+        path = journey.out / f"district-{branch}.sav"
+        path.write_bytes(image)
+        before = record(image)
+        require(struct.unpack_from("<HH", before, 436) == (224, 864) and
+                struct.unpack_from("<I", before, 40)[0] == (1 if branch == "household" else 0),
+                f"{branch}: district routes require their earned GBA home checkpoint")
+        for plan in plans:
+            body = gba_district_route(plan, plan == plans[0]).replace(f"shot {plan}-result\n", f"shot {plan}-result\n"
+                f"fps start\nwait 60\nexpect-fps 29 district-{plan}\nexpect-logic 29 district-{plan}\n")
+            name = f"district-{plan}"
+            journey.run(name, path, body)
+            after = record(path.read_bytes())
+            state = check_district_day(before, after, plan)
+            log = (journey.out / name / "run.log").read_text()
+            events = home_events(log)
+            require(len(events) == 1 and events[0][:4] == (plan, state["day"], state["food"], state["serial"]),
+                    f"{plan}: held controls, preview or cancellation repeated a day")
+            require(home_preview_events(log) == [(PLAN_RESULTS[plan], state["day"], state["funds"], state["food"])],
+                    f"{plan}: preview disagrees with the real completed workday")
+            require((journey.out / name / f"{plan}-plan.png").read_bytes() ==
+                    (journey.out / name / f"{plan}-preview-returned.png").read_bytes(),
+                    f"{plan}: preview did not return to the same choice")
+            summary[plan] = state
+            before = after
+        plan = plans[-1]
+        name = f"district-{branch}-restart"
+        journey.run(name, path, restart_route(plan))
+        summary[name] = check_district_restart(before, record(path.read_bytes()))
+        require(not home_events((journey.out / name / "run.log").read_text()),
+                "cold restart repeated a district day")
+        require((journey.out / f"district-{plan}" / f"{plan}-household.png").read_bytes() ==
+                (journey.out / name / f"{plan}-restored-household.png").read_bytes(),
+                "the district household view changed after cold restart")
+    (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
 def home_shop_compat(journey, old_rom):
@@ -1409,6 +1477,8 @@ def main():
     home_care_journey(journey, (journey.out / "home-day.sav").read_bytes())
     home_shop_journey(journey, (journey.out / "home-care.sav").read_bytes())
     home_work_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
+    district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
+                           (journey.out / "home-work-practiced.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)
         home_work_compat(journey, args.compat_rom)

@@ -173,6 +173,9 @@ jobs:
       - name: Dreamcast 2D layer, house, VMU saves and sound mixer on the host (DC3-DC5, DC8, dc/tests)
         run: make dc-host-test JOBS="$(nproc)"
 
+      - name: Original VMU media replacement and queued settings under ASan/UBSan
+        run: make -C dc/tests/vmu media-test SAN=1 BUILD=../../build/host-vmu-media-san
+
       - name: Upload Dreamcast host screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -256,6 +259,19 @@ jobs:
 
       - name: Play the household story lock, creator review and physical handheld chords
         run: make -C gba test-creator-review test-creator-chords
+
+      - name: Check Studio Expert, full choir and scratch-return performance
+        run: |
+          set -euo pipefail
+          make -C gba -j"$(nproc)" rom harness ENGINE_TEST=0 HOOF_SLICE=0 PSLICE_DET=0
+          arm-none-eabi-nm -n gba/build/doomogachi.elf > gba/build/doomogachi.nm
+          gba/build/harness gba/build/doomogachi.gba \
+            --script gba/harness/scripts/studio_expert_profile.txt \
+            --nm gba/build/doomogachi.nm --sync-keys --worklog \
+            --require-vblank-flips --shots gba/build/shots/studio-expert \
+            > gba/build/studio_expert.log 2>&1
+          python3 gba/tools/check_studio_profile.py gba/build/studio_expert.log \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       # libmgba runs fully headless (no X / audio device needed).
       - name: Headless harness (engine tour, flash save round trip, game smoke)
@@ -521,6 +537,7 @@ jobs:
             gba/build/talk_profile_command.log
             gba/build/invaded_profile.log
             gba/build/studio_profile.log
+            gba/build/studio_expert.log
             gba/build/combat_quality_fps.log
             gba/build/r3d_publication.log
             gba/build/library_publication.log
@@ -541,6 +558,7 @@ jobs:
             gba/build/shots/roster/
             gba/build/shots/speed/
             gba/build/shots/title/
+            gba/build/shots/studio-expert/
           if-no-files-found: ignore
           retention-days: 14
 

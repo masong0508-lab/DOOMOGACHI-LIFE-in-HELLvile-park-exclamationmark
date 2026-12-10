@@ -159,14 +159,23 @@ void plat_busy_step(int done, int total)
 }
 
 /* ---- the device ---------------------------------------------------------------------- */
+static volatile uint32_t s_plug;        /* bumped by Maple's attach / detach */
+static uint32_t s_io_plug;              /* media epoch for the locked operation */
+
 static int io_read(void *ctx, int block, uint8_t *buf)
 {
-    return vmu_block_read((maple_device_t *)ctx, (uint16_t)block, buf) != 0;
+    int result;
+    if (s_plug != s_io_plug) return 1;
+    result = vmu_block_read((maple_device_t *)ctx, (uint16_t)block, buf);
+    return result != 0 || s_plug != s_io_plug;
 }
 
 static int io_write(void *ctx, int block, const uint8_t *buf)
 {
-    return vmu_block_write((maple_device_t *)ctx, (uint16_t)block, buf) != 0;
+    int result;
+    if (s_plug != s_io_plug) return 1;
+    result = vmu_block_write((maple_device_t *)ctx, (uint16_t)block, buf);
+    return result != 0 || s_plug != s_io_plug;
 }
 
 /* ---- what is known about the card ------------------------------------------------------ */
@@ -179,10 +188,11 @@ typedef struct HdrCache {
     uint8_t  head[HC_BYTES];
 } HdrCache;
 static HdrCache s_hc[3];
-static volatile uint32_t s_plug;        /* bumped by Maple's attach / detach    */
 static uint32_t s_plug_seen;
 static maple_device_t *s_vol_dev;
 static int s_vol_ok;
+static uint32_t s_cfg_plug;             /* queued settings belong to this media */
+static maple_device_t *s_cfg_dev;
 
 /* KallistiOS keeps ONE attach and ONE detach callback per Maple driver, and
  * the VMU's driver serves the memory card, the LCD and the clock: a later
@@ -204,11 +214,12 @@ static void forget(void)
  * is another one or anything was plugged or pulled since */
 static maple_device_t *first_vmu(void)
 {
+    uint32_t plug = s_plug;
     maple_device_t *dev = maple_enum_type(0, MAPLE_FUNC_MEMCARD);
-    if (dev != s_vol_dev || s_plug != s_plug_seen) {
+    if (dev != s_vol_dev || plug != s_plug_seen) {
         forget();
         s_vol_dev = dev;
-        s_plug_seen = s_plug;
+        s_plug_seen = plug;
     }
     return dev;
 }
@@ -227,6 +238,7 @@ static void hc_set(int which, const uint8_t *payload, uint32_t have, uint32_t le
  * file system: vmu_end() after. */
 static int vmu_begin(VmuIo *io, int show)
 {
+    uint32_t plug = s_plug;
     maple_device_t *dev = first_vmu();
     int r = VMU_OK;
     io->read = io_read;
@@ -236,6 +248,14 @@ static int vmu_begin(VmuIo *io, int show)
     if (!dev) return VMU_ERR_NOFILE;
     dc_audio_stall(1);                  /* DC5: the card blocks the tick; not an underrun */
     vmufs_mutex_lock();
+    s_io_plug = plug;
+    if (s_plug != plug) {
+        /* A replacement may reuse the same Maple pointer while the
+         * filesystem lock is being acquired. Never use old metadata. */
+        forget();
+        vmufs_mutex_unlock();
+        return VMU_ERR_IO;
+    }
     if (!s_vol_ok) {
         r = vmu_mount(&s_vol, io);
         s_vol_ok = r == VMU_OK;
@@ -246,11 +266,13 @@ static int vmu_begin(VmuIo *io, int show)
 
 /* r: how it went. Anything but a clean result (or a plain "not there" /
  * "no room") may have left the card and our copy of it apart: forget it. */
-static void vmu_end(int r)
+static int vmu_end(int r)
 {
+    if (s_plug != s_io_plug) r = VMU_ERR_IO;
     if (r < VMU_OK && r != VMU_ERR_NOFILE && r != VMU_ERR_FULL && r != VMU_ERR_DIRFULL) forget();
     vmufs_mutex_unlock();
     dc_pacing_reset();                  /* the tick was blocked: no catch-up */
+    return r;
 }
 
 static void timestamp(uint8_t ts[8])
@@ -305,10 +327,12 @@ static int write_file(int which, const void *data, uint32_t size, const char *ti
     r = vmu_begin(&io, 1);
     if (r == VMU_OK) {
         timestamp(ts);
-        r = vmu_replace(&s_vol, &io, k_name[which], k_tmp[which], s_file, blocks, ts, s_check);
+        if (which == DC_VMU_CONFIG &&
+            (io.ctx != s_cfg_dev || s_io_plug != s_cfg_plug)) r = VMU_ERR_IO;
+        else r = vmu_replace(&s_vol, &io, k_name[which], k_tmp[which], s_file, blocks, ts, s_check);
         dc_logf("DC: vmu %s write %s %d blocks -> %s (%u free, %u us)", port_name(&io), k_name[which],
                 blocks, vmu_strerror(r), (unsigned)vmu_free_blocks(&s_vol), (unsigned)(dc_us() - t0));
-        vmu_end(r);
+        r = vmu_end(r);
         if (r >= VMU_OK) hc_set(which, (const uint8_t *)data, size, size);
     } else {
         dc_logf("DC: vmu write %s: %s", k_name[which], r == VMU_ERR_NOFILE ? "no VMU" : vmu_strerror(r));
@@ -326,14 +350,16 @@ static int read_file(int which, void *data, uint32_t cap, uint32_t *size, int bi
     VmuIo io;
     VmsInfo info;
     HdrCache *h = &s_hc[which];
-    uint32_t n, t0 = dc_us();
+    uint32_t n, t0 = dc_us(), plug = s_plug;
     int r, shown = 0;
     if (!first_vmu()) return 0;
+    if (s_plug != plug) { forget(); return 0; }
     /* known: not there, or the bytes asked for are in the cache */
     if (h->state == HC_ABSENT) return 0;
     if (h->state == HC_PRESENT && (cap <= h->n || h->len <= h->n)) {
         n = h->len < cap ? h->len : cap;
         memcpy(data, h->head, n);
+        if (s_plug != plug) { forget(); return 0; }
         if (size) *size = n;
         return 1;
     }
@@ -350,7 +376,7 @@ static int read_file(int which, void *data, uint32_t cap, uint32_t *size, int bi
             r = vmu_load(&s_vol, &io, k_name[which], k_tmp[which], DC_VMU_APP_ID, s_file, sizeof(s_file),
                          cap, &info);
         }
-        vmu_end(r);
+        r = vmu_end(r);
     } else {
         dc_pacing_reset();
     }
@@ -373,7 +399,7 @@ static int read_file(int which, void *data, uint32_t cap, uint32_t *size, int bi
 void dc_vmu_init(void)
 {
     uint8_t tmp[HC_BYTES];
-    uint32_t n, t0 = dc_us();
+    uint32_t n, t0 = dc_us(), plug = s_plug;
     int i, have[3];
     maple_attach_callback(MAPLE_FUNC_MEMCARD, on_plug, NULL);
     maple_detach_callback(MAPLE_FUNC_MEMCARD, on_plug, NULL);
@@ -382,6 +408,13 @@ void dc_vmu_init(void)
         return;
     }
     for (i = 0; i < 3; i++) have[i] = read_file(i, tmp, i == DC_VMU_CONFIG ? PLAT_CONFIG_MAX : 48, &n, 0);
+    if (s_plug != plug || !s_vol_dev) {
+        /* The next slot read may have observed no card at all. Do not
+         * dereference that device or combine results from different cards. */
+        forget();
+        dc_log("DC: vmu: changed during startup; saves will be checked again");
+        return;
+    }
     dc_logf("DC: vmu %c%c: %d blocks free, story %s, free play %s, settings %s (%u us)",
             'A' + s_vol_dev->port, '0' + s_vol_dev->unit, s_vol_ok ? vmu_free_blocks(&s_vol) : -1,
             have[0] ? "saved" : "-", have[1] ? "saved" : "-", have[2] ? "saved" : "-",
@@ -414,7 +447,7 @@ int plat_save_erase(int slot)
     r = vmu_begin(&io, 0);
     if (r == VMU_OK) {
         r = vmu_remove(&s_vol, &io, k_name[slot], k_tmp[slot]);
-        vmu_end(r);
+        r = vmu_end(r);
         if (r == VMU_OK) s_hc[slot].state = HC_ABSENT;
     } else {
         dc_pacing_reset();
@@ -446,8 +479,13 @@ static const DoomoScene *s_cfg_scene;
 
 int plat_config_write(const uint8_t *src, uint32_t len)
 {
+    uint32_t plug = s_plug;
+    maple_device_t *dev;
     if (!src || !len || len > PLAT_CONFIG_MAX) return 0;
-    if (!first_vmu()) return 0;
+    dev = first_vmu();
+    if (!dev || s_plug != plug) return 0;
+    s_cfg_dev = dev;
+    s_cfg_plug = plug;
     memcpy(s_cfg, src, len);
     s_cfg_len = len;
     s_cfg_dirty = 1;
@@ -460,7 +498,15 @@ int plat_config_write(const uint8_t *src, uint32_t len)
 void dc_vmu_poll(void)
 {
     int r;
-    if (!s_cfg_dirty || (scene_top() == s_cfg_scene && dc_frames - s_cfg_tick < CFG_LATE_TICKS)) return;
+    if (!s_cfg_dirty) return;
+    if (s_plug != s_cfg_plug || first_vmu() != s_cfg_dev || s_plug != s_cfg_plug) {
+        /* A delayed settings write must never migrate onto a different
+         * card, including an attachment that reuses the same address. */
+        s_cfg_dirty = 0;
+        forget();
+        return;
+    }
+    if (scene_top() == s_cfg_scene && dc_frames - s_cfg_tick < CFG_LATE_TICKS) return;
     s_cfg_dirty = 0;
     r = write_file(DC_VMU_CONFIG, s_cfg, s_cfg_len, "Saving settings...");
     if (r < VMU_OK) forget();           /* the cache said "written": it was not */

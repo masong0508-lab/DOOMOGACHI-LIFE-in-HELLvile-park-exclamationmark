@@ -7,6 +7,9 @@
 #include "test.h"
 #include "doomo/doomo.h"
 #include "doomo/scenes.h"
+#include "doomo/family.h"
+#include "../src/studio_int.h"
+#include "../src/ui_internal.h"
 
 static void set_lang(int lang) { doomo_town.opt[OPT_LANGUAGE] = (uint8_t)lang; }
 
@@ -392,5 +395,265 @@ TEST(lang_options_u2_spanish)
         CHECK_MSG(strcmp(lang_tr(keys[i]), keys[i]) != 0, "no Spanish for \"%s\"", keys[i]);
     set_lang(LANG_EN);
     for (i = 0; i < DOOMO_COUNTOF(keys); i++) CHECK(lang_tr(keys[i]) == keys[i]);
+    test_reset();
+}
+
+/* The household and Studio batch translates templates before inserting data.
+ * Names, numeric values, icons and format argument order must survive intact. */
+TEST(lang_spanish_family_studio_formats)
+{
+    char buf[96], title[24];
+    const char *name = "ABCDEFGHIJK";
+    static const char *const tabs[] = { "Inicio", "Editar", "Tocar", "Ordenar", "Letra", "Coro", "Actuar", "Archivo" };
+    static const char *const english[] = { "Start", "Edit", "Play", "Arrange", "Words", "Choir", "Show", "File" };
+    int i, n;
+    test_reset();
+    set_lang(LANG_ES);
+    CHECK_STR(lang_tr("We share this home. Welcome!"), "Compartimos hogar. " STR_ES_EXCL "Pasa!");
+    n = doomo_snprintf(buf, 64, lang_tr("Send %s to help until tomorrow?"), name);
+    CHECK(n < 64);
+    CHECK_STR(buf, STR_ES_QUEST "Enviar a ABCDEFGHIJK a ayudar hasta ma" STR_ES_n "ana?");
+    n = doomo_snprintf(buf, 48, lang_tr("%s is helping today."), name);
+    CHECK(n < 48);
+    CHECK_STR(buf, "ABCDEFGHIJK sali" STR_ES_o " a ayudar hoy.");
+    n = doomo_snprintf(buf, 88, lang_tr("%s is low on %s (%d%%). %s"),
+                      name, lang_tr("Food"), 1, lang_tr("Share a meal."));
+    CHECK(n < 88);
+    CHECK_STR(buf, "ABCDEFGHIJK: Comida al 1%. Comparte una comida.");
+    n = doomo_snprintf(buf, 48, lang_tr("%s %d%% - needs care"), lang_tr("Energy"), 39);
+    CHECK(n < 48);
+    CHECK_STR(buf, "Energ" STR_ES_i "a 39% - pide cuidados");
+    CHECK(font_text_width(buf) <= 198);       /* dashboard row, room for its icon */
+    n = doomo_snprintf(buf, 56, lang_tr(STR_ICON_HEART " Cared for %d (%d needs helped)"), 20, 19);
+    CHECK(n < 56);
+    CHECK_STR(buf, STR_ICON_HEART " Cuidados: 20; mejoras: 19");
+    n = doomo_snprintf(buf, 80, lang_tr("%s. Try when they're home and ready."),
+                      lang_tr("Unavailable right now"));
+    CHECK(n < 80);
+    CHECK_STR(buf, "Ahora no est" STR_ES_a " disponible. Prueba cuando est" STR_ES_e " en casa y disponible.");
+    /* Even a user name which happens to be an English UI key is data. */
+    doomo_snprintf(buf, sizeof buf, lang_tr("Opened \"%s\""), "Play");
+    CHECK_STR(buf, "Abierta \"Play\"");
+    doomo_snprintf(buf, sizeof buf, lang_tr("Saved on page %d " STR_ICON_HEART), 6);
+    CHECK_STR(buf, "Guardada en la p" STR_ES_a "gina 6 " STR_ICON_HEART);
+    for (i = 0; i < STAB_COUNT; i++) {
+        CHECK_STR(st_tab_label(i), tabs[i]);
+        n = doomo_snprintf(title, sizeof title, lang_tr("%s: buttons"), st_tab_label(i));
+        CHECK(n < (int)sizeof title);
+        CHECK(strstr(title, ": botones"));
+        CHECK(font_text_width(title) <= 132);
+    }
+    set_lang(LANG_EN);
+    CHECK_STR(lang_tr("We share this home. Welcome!"), "We share this home. Welcome!");
+    for (i = 0; i < STAB_COUNT; i++) CHECK_STR(st_tab_label(i), english[i]);
+    doomo_snprintf(buf, sizeof buf, lang_tr("Send %s to help until tomorrow?"), name);
+    CHECK_STR(buf, "Send ABCDEFGHIJK to help until tomorrow?");
+    doomo_snprintf(buf, sizeof buf, lang_tr("%s is low on %s (%d%%). %s"),
+                   name, lang_tr("Food"), 1, lang_tr("Share a meal."));
+    CHECK_STR(buf, "ABCDEFGHIJK is low on Food (1%). Share a meal.");
+}
+
+static void lang_settled_press(uint32_t b) { press(b); frames(30); }
+
+static void lang_screen(const char *name)
+{
+    char path[512];
+    snprintf(path, sizeof path, "%s/es-%s-%dx%d.png", test_tmp_dir, name, nat_w, nat_h);
+    CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+}
+
+static void lang_family_care(int choice)
+{
+    int i;
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    frames(3);
+    for (i = 0; i < family_count(); i++) lang_settled_press(BTN_DOWN);
+    lang_settled_press(BTN_A);
+    for (i = 0; i < choice; i++) lang_settled_press(BTN_DOWN);
+    lang_settled_press(BTN_A);
+}
+
+TEST(lang_spanish_family_actual_care_and_trip_screens)
+{
+    int sw = nat_w, sh = nat_h, wide, i, id;
+    UiDialogDebug d;
+    for (wide = 0; wide < 2; wide++) {
+        uint32_t money, day;
+        DoomoRng before;
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        set_lang(LANG_ES);
+        input_set_pad(wide ? PAD_PS1 : PAD_GBA);
+        opt_set(OPT_TEXT_SPEED, 3);
+        for (id = 1; id <= 3; id++) {
+            resident_set_stage(town_res(id), LIFE_ADULT);
+            CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+            town_res(id)->activity = ACT_HOME;
+            town_res(id)->flags &= (uint8_t)~RF_TRAVELER;
+            for (i = 0; i < STAT_COUNT; i++) town_res(id)->stat[i] = 100;
+            town_res(id)->stat[STAT_CORRUPTION] = 0;
+        }
+        town_res(1)->flags |= RF_TRAVELER;
+        town_res(2)->activity = ACT_SLEEPING;
+        memcpy(town_res(3)->name, "ABCDEFGHIJK", DOOMO_NAME_LEN);
+        town_res(3)->stat[STAT_HUNGER] = 1;
+        town_res(3)->stat[STAT_HYGIENE] = 5;
+        scene_set(&SCENE_TITLE, 0); scene_push(&SCENE_FAMILY, 0);
+        frames(30);
+        lang_screen("family-availability");
+        lang_family_care(0);
+        CHECK_EQ(town_res(3)->stat[STAT_HYGIENE], 100);
+        CHECK_EQ(town_res(3)->stat[STAT_HUNGER], 1);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "A" STR_ES_u "n hace falta comida"));
+        CHECK_EQ(d.shown, strlen(d.text));
+        lang_screen("family-quick-care");
+        lang_family_care(2);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "ABCDEFGHIJK: Comida al 1%. Comparte una comida."));
+        CHECK_EQ(d.shown, strlen(d.text));
+        lang_screen("family-report");
+
+        test_reset();
+        set_lang(LANG_ES);
+        input_set_pad(wide ? PAD_PS1 : PAD_GBA);
+        opt_set(OPT_TEXT_SPEED, 3);
+        id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "ABCDEFGHIJK", PRONOUN_THEY);
+        CHECK(id >= FAMILY_POOL_FIRST);
+        family_bond_add(id, 2);
+        money = doomo_town.money; day = doomo_town.day; before = doomo_rng;
+        lang_family_care(4);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "puede ayudar hasta ma" STR_ES_n "ana"));
+        lang_screen("family-help-choice");
+        lang_settled_press(BTN_A);
+        CHECK(scene_top() == &SCENE_CONFIRM);
+        lang_screen("family-help-confirm");
+        lang_settled_press(BTN_A);                 /* default No, in Spanish too */
+        CHECK_EQ(family_away_id(), -1);
+        lang_family_care(4); lang_settled_press(BTN_A);
+        lang_settled_press(BTN_LEFT); lang_settled_press(BTN_A);
+        CHECK_EQ(family_away_id(), id);
+        lang_family_care(4);
+        ui_dialog_debug(&d);
+        CHECK(d.text && strstr(d.text, "ABCDEFGHIJK sali" STR_ES_o " a ayudar hoy."));
+        lang_screen("family-help-away");
+        lang_settled_press(BTN_A);
+        CHECK(scene_top() == &SCENE_CONFIRM);
+        lang_screen("family-recall-confirm");
+        lang_settled_press(BTN_LEFT); lang_settled_press(BTN_A);
+        CHECK_EQ(family_away_id(), -1);
+        CHECK_EQ(doomo_town.money, money);
+        CHECK_EQ(doomo_town.day, day);
+        CHECK_EQ_U(doomo_rng.s, before.s);
+        CHECK_STR(family_identity(id)->name, "ABCDEFGHIJK");
+    }
+    nat_w = sw; nat_h = sh;
+    input_set_pad(-1);
+    test_reset();
+}
+
+static void lang_studio_card_fit(void)
+{
+    UiPrompt row[13];
+    char text[96];
+    int i, n = st_help_rows(row), x, y, w, h;
+    CHECK(n > 0 && n <= 9);
+    CHECK(ui_text_width(st_tab_help(studio.tab)) <= nat_w - 24);
+    for (i = 0; i < n; i++) {
+        int width;
+        CHECK_MSG(lang_table_find(doomo_lang_tables[LANG_ES], lang_hash(row[i].verb)),
+                  "untranslated control: %s", row[i].verb);
+        width = ui_prompts_text(text, sizeof text, &row[i], 1, 9999);
+        CHECK_MSG(width <= nat_w - 24, "pad %d tab %d: %s (%d px)", input_pad(), studio.tab, text, width);
+    }
+    CHECK(st_help_rect(&x, &y, &w, &h));
+    CHECK(x >= 0 && y >= 0 && x + w <= nat_w && y + h <= nat_h);
+}
+
+TEST(lang_spanish_studio_controls_and_save_screens)
+{
+    int sw = nat_w, sh = nat_h, wide, pad, tab;
+    for (wide = 0; wide < 2; wide++) {
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        set_lang(LANG_ES);
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_STUDIO, -2);
+        frames(20);
+        lang_settled_press(BTN_B);                /* blank working song */
+        for (pad = PAD_HOST; pad < PAD_COUNT; pad++) {
+            input_set_pad(pad);
+            for (tab = 0; tab < STAB_COUNT; tab++) {
+                st_set_tab(tab);
+                lang_studio_card_fit();
+            }
+#if STUDIO_ADV
+            st_level_set(1);
+            st_set_tab(STAB_ORDER);
+            for (tab = 0; tab < 6; tab++) {
+                studio.aview = (uint8_t)tab;
+                lang_studio_card_fit();
+            }
+            st_level_set(0);
+#endif
+        }
+        input_set_pad(wide ? PAD_PS1 : PAD_GBA);
+#if STUDIO_ADV
+        st_level_set(1);
+        st_set_tab(STAB_ORDER);
+        studio.aview = 3;
+        studio.asel = 0;
+        CHECK(ui_text_width("all notes and tracks") <= nat_w - 120);
+        CHECK(ui_text_width("Open note grid") <= nat_w - 120);
+        frames(20);
+        lang_screen("studio-expert");
+        studio.asel = 1;
+        frames(20);
+        lang_screen("studio-expert-open-grid");
+        st_level_set(0);
+#endif
+        st_set_tab(STAB_PLAY);
+        lang_settled_press(BTN_SELECT);
+        CHECK(st_popup_open());
+        lang_settled_press(BTN_UP);               /* wrap to Buttons and help */
+        lang_settled_press(BTN_A);
+        CHECK(st_help_is_open());
+        lang_screen("studio-play-controls");
+        lang_settled_press(BTN_B);
+        CHECK(!st_help_is_open());
+        st_set_tab(STAB_FILE);
+        studio.fmode = 1;
+        st_help_open(); frames(20);
+        lang_studio_card_fit();
+        lang_screen("studio-template-controls");
+        lang_settled_press(BTN_B);
+        studio.fmode = 0;
+        ed_touch(&studio.song.bpm, 1);
+        studio.song.bpm++;
+        ed_commit();
+        CHECK(studio.dirty);
+        studio_try_leave(); frames(20);
+        CHECK(st_popup_open());
+        CHECK_STR(lang_tr(studio.pop_items[1]), "Guardar en cancionero");
+        lang_screen("studio-save-choice");
+        lang_settled_press(BTN_DOWN); lang_settled_press(BTN_A);
+        CHECK_EQ(studio.tab, STAB_FILE);
+        CHECK_EQ(studio.fsel, 0);
+        lang_settled_press(BTN_A);                /* empty page menu */
+        CHECK(st_popup_open());
+        lang_screen("studio-save-page");
+        lang_settled_press(BTN_A);                /* the actual save */
+        CHECK(doomo_song_book[0].flags & SONGF_VALID);
+        CHECK(!studio.dirty);
+        CHECK_STR(studio.msg, "Guardada en la p" STR_ES_a "gina 1 " STR_ICON_HEART);
+        lang_screen("studio-saved");
+    }
+    nat_w = sw; nat_h = sh;
+    input_set_pad(-1);
     test_reset();
 }

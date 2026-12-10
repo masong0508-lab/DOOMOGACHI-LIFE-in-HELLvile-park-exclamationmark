@@ -68,6 +68,25 @@ static void fam_frames(uint32_t b, int n)
 /* one press, then enough idle frames for a menu to finish opening or closing */
 static void fam_press(uint32_t b) { fam_frames(b, 1); fam_frames(0, 30); }
 
+static void family_shot(const char *name)
+{
+    char path[512];
+    snprintf(path, sizeof path, "%s/family-%s-%dx%d.png", test_tmp_dir, name, nat_w, nat_h);
+    CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+}
+
+static void open_care_option(int option)
+{
+    int i;
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    for (i = 0; i < family_count(); i++) fam_press(BTN_DOWN);
+    fam_press(BTN_A);
+    for (i = 0; i < option; i++) fam_press(BTN_DOWN);
+    fam_press(BTN_A);
+}
+
 static void spend_time_together(void)
 {
     opt_set(OPT_TEXT_SPEED, 3);
@@ -138,6 +157,18 @@ TEST(fp_family_spend_time_refuses_sleeping_resident)
 TEST(fp_family_spend_time_refuses_active_avatar)
 {
     check_spend_time_resident_refusal_sizes(ACT_HOME, 1);
+}
+
+TEST(fp_family_spend_time_refuses_traveller_with_home_activity)
+{
+    const int id = 1;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(id)->activity = ACT_HOME;
+    town_res(id)->flags |= RF_TRAVELER;
+    town_res(id)->stat[STAT_SOCIAL] = 15;
+    expect_spend_time_refused(id);
 }
 
 TEST(fp_family_spend_time_refuses_away_helper)
@@ -299,6 +330,230 @@ TEST(fp_family_quick_care_respects_presence_and_social_need)
     CHECK_EQ(away->stat[STAT_SOCIAL], 5);
     CHECK_EQ(family_bond(away_id), bond);
     CHECK(family_find(child)->spare);
+}
+
+TEST(fp_family_quick_care_helps_actionable_needs_and_explains_remaining_food)
+{
+    const int id = 1;
+    DoomoResident *r;
+    UiDialogDebug dlg;
+    int i, items;
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    opt_set(OPT_TEXT_SPEED, 3);
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    r = town_res(id);
+    r->activity = ACT_HOME;
+    r->flags &= (uint8_t)~RF_TRAVELER;
+    for (i = 0; i < STAT_COUNT; i++) r->stat[i] = 100;
+    r->stat[STAT_CORRUPTION] = 0;
+    r->stat[STAT_HUNGER] = 1;
+    r->stat[STAT_HYGIENE] = 5;
+    items = inv_total();
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_DOWN); fam_press(BTN_A); fam_press(BTN_A);
+    CHECK_EQ(r->stat[STAT_HYGIENE], 100);
+    CHECK_EQ(r->stat[STAT_HUNGER], 1);
+    CHECK_EQ(inv_total(), items);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "food"));
+}
+
+TEST(fp_family_availability_and_care_feedback_fit_both_layouts)
+{
+    int w = nat_w, h = nat_h, wide, i;
+    for (wide = 0; wide < 2; wide++) {
+        UiDialogDebug dlg;
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        opt_set(OPT_TEXT_SPEED, 3);
+        for (i = 1; i <= 3; i++) {
+            DoomoResident *r = town_res(i);
+            CHECK(family_add(i, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+            r->flags &= (uint8_t)~RF_TRAVELER;
+            r->activity = ACT_HOME;
+            memcpy(r->name, "ABCDEFGHIJK", DOOMO_NAME_LEN);
+        }
+        town_res(1)->flags |= RF_TRAVELER;
+        town_res(2)->activity = ACT_SLEEPING;
+        for (i = 0; i < STAT_COUNT; i++) town_res(3)->stat[i] = 100;
+        town_res(3)->stat[STAT_CORRUPTION] = 0;
+        town_res(3)->stat[STAT_HUNGER] = 1;
+        town_res(3)->stat[STAT_HYGIENE] = 5;
+        scene_set(&SCENE_TITLE, 0); scene_push(&SCENE_FAMILY, 0);
+        fam_frames(0, 3);
+        family_shot("availability");
+        open_care_option(0);
+        CHECK_EQ(town_res(3)->stat[STAT_HYGIENE], 100);
+        CHECK_EQ(town_res(3)->stat[STAT_HUNGER], 1);
+        ui_dialog_debug(&dlg);
+        CHECK(dlg.text && strstr(dlg.text, "food"));
+        CHECK_EQ(dlg.shown, strlen(dlg.text));
+        family_shot("quick-care");
+        open_care_option(2);
+        ui_dialog_debug(&dlg);
+        CHECK(dlg.text && strstr(dlg.text, "Share a meal."));
+        CHECK_EQ(dlg.shown, strlen(dlg.text));
+        family_shot("care-report");
+    }
+    nat_w = w; nat_h = h;
+}
+
+TEST(fp_family_group_activities_leave_travellers_and_the_pantry_untouched)
+{
+    const int id = 1;
+    DoomoResident before;
+    int activity, items, bond;
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    opt_set(OPT_TEXT_SPEED, 3);
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(id)->activity = ACT_HOME;
+    town_res(id)->flags |= RF_TRAVELER;
+    town_res(id)->stat[STAT_HUNGER] = town_res(id)->stat[STAT_SOCIAL] = 5;
+    inv_add(ITEM_CUPCAKE, 3);
+    before = *town_res(id); items = inv_total(); bond = family_bond(id);
+    open_care_option(0);
+    CHECK(!memcmp(&before, town_res(id), sizeof before));
+    for (activity = 0; activity < 4; activity++) {
+        int i;
+        scene_set(&SCENE_TITLE, 0); scene_push(&SCENE_FAMILY, 0);
+        fam_frames(0, 3);
+        open_family_time();
+        for (i = 0; i < activity; i++) fam_press(BTN_DOWN);
+        fam_press(BTN_A);
+        CHECK(!memcmp(&before, town_res(id), sizeof before));
+        CHECK_EQ(inv_total(), items);
+        CHECK_EQ(family_bond(id), bond);
+        CHECK_EQ(family_find(id)->spare, 0);
+    }
+}
+
+TEST(fp_family_helping_trips_confirm_cancel_and_restore_without_rewards)
+{
+    int w = nat_w, h = nat_h, wide;
+    for (wide = 0; wide < 2; wide++) {
+        UiDialogDebug dlg;
+        DoomoRng rng;
+        uint32_t money, day;
+        int id, items;
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        test_reset();
+        town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        doomo_town.story.chapter = STORY_CH_DONE;
+        opt_set(OPT_TEXT_SPEED, 3);
+        id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "ABCDEFGHIJK", PRONOUN_SHE);
+        CHECK(id >= FAMILY_POOL_FIRST);
+        family_bond_add(id, 2);
+        money = doomo_town.money; items = inv_total(); day = doomo_town.day; rng = doomo_rng;
+        open_care_option(4);
+        ui_dialog_debug(&dlg);
+        CHECK(dlg.text && strstr(dlg.text, "until tomorrow"));
+        CHECK_EQ(family_away_id(), -1);
+        family_shot("helper-choice");
+        fam_press(BTN_A);
+        CHECK(scene_top() == &SCENE_CONFIRM);
+        family_shot("helper-confirm");
+        fam_press(BTN_A);                  /* No is selected by default. */
+        CHECK_EQ(family_away_id(), -1);
+        open_care_option(4); fam_press(BTN_A); fam_press(BTN_LEFT);
+        fam_frames(BTN_A, 20); fam_frames(0, 30); /* a held confirmation sends only once */
+        CHECK_EQ(family_away_id(), id);
+        CHECK_EQ(doomo_town.money, money); CHECK_EQ(inv_total(), items);
+        CHECK_EQ(doomo_town.day, day);
+        CHECK(!memcmp(&rng, &doomo_rng, sizeof rng));
+        CHECK(save_game(1));
+        CHECK(family_away_cancel(id));
+        CHECK(load_game(1));
+        CHECK_EQ(family_away_id(), id);
+        open_care_option(4);
+        ui_dialog_debug(&dlg);
+        CHECK(dlg.text && strstr(dlg.text, "ABCDEFGHIJK is helping today."));
+        family_shot("helper-away");
+        fam_press(BTN_B);                  /* Reading or dismissing keeps the trip. */
+        CHECK_EQ(family_away_id(), id);
+        open_care_option(4); fam_press(BTN_A);
+        CHECK(scene_top() == &SCENE_CONFIRM);
+        family_shot("helper-cancel");
+        fam_press(BTN_A);                  /* Declining recall also keeps the trip. */
+        CHECK_EQ(family_away_id(), id);
+        open_care_option(4); fam_press(BTN_A); fam_press(BTN_LEFT); fam_press(BTN_A);
+        CHECK_EQ(family_away_id(), -1);
+        CHECK_EQ(doomo_town.money, money); CHECK_EQ(inv_total(), items);
+        CHECK_EQ(doomo_town.day, day);
+        CHECK(!family_away_return());
+        CHECK(save_game(1)); CHECK(load_game(1));
+        CHECK_EQ(family_away_id(), -1);
+        CHECK_EQ(family_count(), 1);
+        CHECK_STR(family_identity(id)->name, "ABCDEFGHIJK");
+        plat_save_erase(1);
+    }
+    nat_w = w; nat_h = h;
+}
+
+TEST(fp_family_helping_rechecks_presence_after_confirmation)
+{
+    const int id = 1;
+    UiDialogDebug dlg;
+    uint32_t money;
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    doomo_town.story.chapter = STORY_CH_DONE;
+    opt_set(OPT_TEXT_SPEED, 3);
+    resident_set_stage(town_res(id), LIFE_ADULT);
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    family_bond_add(id, 12);
+    town_res(id)->activity = ACT_HOME;
+    town_res(id)->flags &= (uint8_t)~RF_TRAVELER;
+    money = doomo_town.money;
+    open_care_option(4); fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    town_res(id)->flags |= RF_TRAVELER;
+    fam_press(BTN_LEFT); fam_press(BTN_A);
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(doomo_town.money, money);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "can't leave"));
+}
+
+TEST(fp_family_helping_keeps_story_and_freewill_gates_and_supports_larger_households)
+{
+    UiDialogDebug dlg;
+    int id[6], i;
+    town_new(TOWN_STORY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    opt_set(OPT_TEXT_SPEED, 3);
+    unlock_grant_quiet(UL_LIFE_HOUSEHOLD_T1);
+    for (i = 0; i < 6; i++) {
+        id[i] = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u + (unsigned)i, NULL, -1);
+        CHECK(id[i] >= FAMILY_POOL_FIRST);
+        family_bond_add(id[i], 2);
+    }
+    open_care_option(4);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "finish the story"));
+    CHECK_EQ(family_away_id(), -1);
+    doomo_town.story.chapter = STORY_CH_DONE;
+    family_freewill_set(FAMILY_WILL_OFF);
+    open_care_option(4);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Turn on Family free will"));
+    family_freewill_set(FAMILY_WILL_NORMAL);
+    open_care_option(4);
+    for (i = 0; i < 4; i++) fam_press(BTN_DOWN);
+    fam_press(BTN_A);                 /* More members... */
+    fam_press(BTN_A);                 /* the fifth household member */
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    fam_press(BTN_LEFT); fam_press(BTN_A);
+    CHECK_EQ(family_away_id(), id[4]);
+    open_care_option(3); fam_press(BTN_A); /* Off recalls the trip without a reward. */
+    CHECK_EQ(family_freewill_level(), FAMILY_WILL_OFF);
+    CHECK_EQ(family_away_id(), -1);
 }
 
 TEST(fp_family_stories_care_for_babies_and_game_night_uses_energy)

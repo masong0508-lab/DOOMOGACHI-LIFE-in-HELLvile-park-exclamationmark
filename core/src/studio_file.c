@@ -15,16 +15,19 @@ static int pending_slot, pending_tpl;
 static void save_to(int slot)
 {
     DoomoSong *dst = &doomo_song_book[slot];
+    int favorite = (dst->flags & SONGF_VALID) ? dst->flags & SONGF_FAVORITE : 0;
     songx_book_drop(slot);                      /* an old page would not match the song being saved */
     *dst = studio.song;
-    dst->flags |= SONGF_VALID | SONGF_CUSTOM;
+    /* Favorite belongs to the book page, which can be changed independently
+     * of this working copy. Saving must preserve the player's latest choice. */
+    dst->flags = (uint8_t)((dst->flags & ~SONGF_FAVORITE) | SONGF_VALID | SONGF_CUSTOM | favorite);
     song_sanitize(dst);
     studio.slot = (int8_t)slot;
     studio.dirty = 0;
     if (studio_stats.saved < 0xFFFF) studio_stats.saved++;
     studio_stats.genres |= (uint16_t)(1u << (studio.song.genre % MUSIC_COUNT));
     studio_check_unlocks();
-    st_msg("Saved on page %d " STR_ICON_HEART, slot + 1);
+    st_msg(lang_tr("Saved on page %d " STR_ICON_HEART), slot + 1);
     if (!st_adv_saved(slot)) st_msg("Saved, but the sections did not fit");   /* ST-ADV: the arrangement rides with the page (else the song stays classic) */
     audio_sfx(SFX_SPARKLE);
 }
@@ -38,7 +41,7 @@ static void load_from(int slot)
     studio.slot = (int8_t)slot;
     studio.dirty = 0;
     ed_reset();
-    st_msg("Opened \"%s\"", SS->title);
+    st_msg(lang_tr("Opened \"%s\""), SS->title);
     audio_sfx(SFX_SELECT);
 }
 
@@ -49,8 +52,11 @@ static void confirm_delete(int c)
     if (c != 1) return;
     memset(&doomo_song_book[pending_slot], 0, sizeof(DoomoSong));
     songx_book_drop(pending_slot);
-    if (studio.slot == pending_slot) studio.slot = -1;
-    st_msg("Page %d is blank again", pending_slot + 1);
+    if (studio.slot == pending_slot) {
+        studio.slot = -1;
+        studio.dirty = 1;                         /* the working copy is now the only copy */
+    }
+    st_msg(lang_tr("Page %d is blank again"), pending_slot + 1);
     audio_sfx(SFX_CANCEL);
 }
 
@@ -109,7 +115,7 @@ static void do_template(int c)
     studio.slot = -1;
     studio.fmode = 0;
     studio.card = 0;
-    st_msg("Template: %s", studio_template_name(t));
+    st_msg(lang_tr("Template: %s"), lang_tr(studio_template_name(t)));
     audio_sfx(SFX_SPARKLE);
     st_set_tab(STAB_SONG);
 }
@@ -128,7 +134,7 @@ static void muse_done(int id)
     if (studio_stats.inspired < 0xFFFF) studio_stats.inspired++;
     studio.card = 0;
     studio_check_unlocks();
-    st_msg("A %s song about %s!", doomo_music_names[SS->genre % MUSIC_COUNT], st_name(id));
+    st_msg(lang_tr("A %s song about %s!"), lang_tr(doomo_music_names[SS->genre % MUSIC_COUNT]), st_name(id));
     audio_sfx(SFX_SPARKLE);
     st_set_tab(STAB_SONG);
 }
@@ -140,17 +146,32 @@ static void ask_dirty(const char *q, StudioPopDone go)
     else go(-2);
 }
 
-/* the Start card's two shortcuts */
-void st_file_inspire(void)
+static void inspire_begin(int c)
 {
     int muse = song_singer_id(SS, 0);
+    if (c != 1 && c != -2) return;
     st_pick_citizen("Who inspires you?", muse >= 0 ? muse : DOOMO_PLAYER_ID, muse_done);
 }
+
+/* Both entrances ask before replacing unsaved work; cancelling the picker
+ * after accepting is harmless too. */
+void st_file_inspire(void) { ask_dirty("Replace your song?", inspire_begin); }
 
 void st_file_templates(void)
 {
     studio.fmode = 1;
     st_set_tab(STAB_FILE);
+}
+
+void st_file_open_save(void)
+{
+    int slot = studio.slot;
+    if (slot < 0 || slot >= SONG_BOOK_SIZE) slot = song_book_free_slot();
+    studio.fsel = (uint8_t)(slot < 0 ? 0 : slot);
+    studio.ftop = studio.fsel;
+    studio.fmode = 0;
+    st_set_tab(STAB_FILE);
+    st_msg("Choose a page to save your song");
 }
 
 /* rows that fit under the list's top edge (the book's divider adds 3 px below the pages) */
@@ -206,16 +227,13 @@ void tab_file_update(void)
     switch (studio.fsel) {
     case FR_NEW: ask_dirty("Start a new song?", do_new); break;
     case FR_TEMPLATE: studio.fmode = 1; audio_sfx(SFX_SELECT); break;
-    case FR_INSPIRE: {
-        int muse = song_singer_id(SS, 0);
-        st_pick_citizen("Who inspires you?", muse >= 0 ? muse : DOOMO_PLAYER_ID, muse_done);
-        break; }
+    case FR_INSPIRE: st_file_inspire(); break;
     case FR_UNDO:
-        if (ed_undo()) { st_msg("Undone! (%d left)", ed_undo_steps()); audio_sfx(SFX_CANCEL); }
+        if (ed_undo()) { st_msg(lang_tr("Undone! (%d left)"), ed_undo_steps()); audio_sfx(SFX_CANCEL); }
         else { st_msg("Nothing to undo"); audio_sfx(SFX_ERROR); }
         break;
     case FR_REDO:
-        if (ed_redo()) { st_msg("Redone! (%d more)", ed_redo_steps()); audio_sfx(SFX_SELECT); }
+        if (ed_redo()) { st_msg(lang_tr("Redone! (%d more)"), ed_redo_steps()); audio_sfx(SFX_SELECT); }
         else { st_msg(st_easy() && st_easy()->redo_lost ? "Too big to redo" : "Nothing to redo"); audio_sfx(SFX_ERROR); }
         break;
     case FR_LEVEL: st_level_set(!st_level()); break;
@@ -300,9 +318,9 @@ void tab_file_draw(StRect r)
             static const char *const labels[] = { "New song...", "New from a template...",
                                                   "Inspire me!", "Undo", "Redo", "Studio level", "Leave the studio" };
             int ty = y + (rowh - 9) / 2;
-            if (i == FR_UNDO) doomo_snprintf(buf, sizeof(buf), "Undo (%d)", ed_undo_steps());
-            else if (i == FR_REDO) doomo_snprintf(buf, sizeof(buf), "Redo (%d)", ed_redo_steps());
-            else if (i == FR_LEVEL) doomo_snprintf(buf, sizeof(buf), "Studio level: %s", st_level() ? "Advanced" : "Easy");
+            if (i == FR_UNDO) doomo_snprintf(buf, sizeof(buf), lang_tr("Undo (%d)"), ed_undo_steps());
+            else if (i == FR_REDO) doomo_snprintf(buf, sizeof(buf), lang_tr("Redo (%d)"), ed_redo_steps());
+            else if (i == FR_LEVEL) doomo_snprintf(buf, sizeof(buf), lang_tr("Studio level: %s"), lang_tr(st_level() ? "Advanced" : "Easy"));
             else doomo_snprintf(buf, sizeof(buf), "%s", labels[i - FR_NEW]);
             if (i == FR_INSPIRE) ui_sparkle(r.x + 19, y + rowh / 2 - 1, (int)(studio.t >> 1) & 15, PAL_PAINT(PAINT_LEMON, 1));
             else if (i == FR_NEW) st_note_glyph(r.x + 15, ty, tc);
@@ -319,7 +337,7 @@ void tab_file_draw(StRect r)
     if (st_adv_folded(buf, (int)sizeof(buf))) {
         ui_text(r.x + 8, r.y + r.h - (wide ? 11 : 10), "Extra tracks are mixed in", st->text_dim);
     } else if (wide) {
-        doomo_snprintf(buf, sizeof(buf), "Saved %d  Shows %d  Inspired %d", studio_stats.saved,
+        doomo_snprintf(buf, sizeof(buf), lang_tr("Saved %d  Shows %d  Inspired %d"), studio_stats.saved,
                        studio_stats.performed, studio_stats.inspired);
         ui_text(r.x + 8, r.y + r.h - 11, buf, st->text_dim);
     }

@@ -62,3 +62,157 @@ New take	Otra toma
 Guitar	Guitarra
 Drums	Batería
 Keys	Teclas
+
+# Studio navigation, the save-before-leaving route and controller-specific help.
+\x1Fstudio\x1FStart	Inicio
+\x1Fstudio\x1FEdit	Editar
+\x1Fstudio\x1FPlay	Tocar
+\x1Fstudio\x1FArrange	Ordenar
+\x1Fstudio\x1FWords	Letra
+\x1Fstudio\x1FChoir	Coro
+\x1Fstudio\x1FShow	Actuar
+\x1Fstudio\x1FFile	Archivo
+%s: buttons	%s: botones
+Name, tempo, key and sounds here.	Nombre, tempo, tono y sonidos.
+Place notes, change pitch, erase.	Pon notas, cambia el tono, borra.
+Play the pads: no wrong notes!	Toca los pads: ¡todo suena bien!
+The order the patterns play in.	Orden de los patrones al tocar.
+Write words for the selected line.	Escribe la letra de este verso.
+Choose singers and their voices.	Elige cantantes y sus voces.
+Put your song on the live stage!	¡Lleva tu canción al escenario!
+Save, open or start a new song.	Guarda, abre o crea una canción.
+Pick style and mood, then Make it!	Elige estilo y ánimo, ¡y crea!
+One drum a step; a new one replaces.	Un golpe por paso; el nuevo manda.
+Chords for each part's half bars.	Acordes para cada medio compás.
+Arrange parts into a full song.	Ordena las partes de la canción.
+Name, tempo and passes of a part.	Nombre, tempo y pases de la parte.
+Mix each track's sound and level.	Mezcla el sonido de cada pista.
+Notes, free pitch and room left.	Notas, tono libre y espacio libre.
+Edit every track and note here.	Edita aquí cada pista y nota.
+Choose the words each pass sings.	Elige la letra de cada pase.
+Choose a song template to open.	Elige una plantilla para abrir.
+Advanced: parts, mix, note grid	Avanzado: partes, mezcla y notas
+Advanced: classic song tools	Avanzado: edición clásica
+Easy: the simple view	Fácil: vista sencilla
+Pick a setting	Elegir ajuste
+Change its value	Cambiar valor
+Rename (title row)	Cambiar título
+Song tools	Menú de canción
+Pick a row	Elegir fila
+Change style, mood...	Cambiar estilo, ánimo...
+Make it / Shuffle / Open	Crear / Mezclar / Abrir
+Skip: a blank song	Saltar: canción vacía
+Place the last note	Poner la última nota
+Hold, then Up / Down: pitch	Mantén y sube/baja: tono
+Erase, or tie a note	Borrar o ligar nota
+Other pattern	Otro patrón
+Copy, ranges, helpers	Copiar, rango, ayudas
+Move over lanes and steps	Recorrer pistas y pasos
+Drum on / off	Poner / quitar golpe
+Groove, clear, repeat	Ritmo, borrar, repetir
+Back to the notes	Volver a las notas
+Pick a pattern	Elegir patrón
+Pick a half bar	Elegir medio compás
+Pick the chord	Elegir acorde
+Clear, repeat, hear	Borrar, repetir, oír
+Pick a pass	Elegir pase
+Change its pattern	Cambiar patrón
+Add a copy below	Copiar debajo
+Order tools	Menú de orden
+Play a note or drum	Tocar nota o golpe
+More note or drum pads	Más notas o golpes
+Chords or drum pads	Acordes o golpes
+Tools, record and help	Menú, grabar y ayuda
+Change octave	Cambiar octava
+Change chord set	Cambiar acordes
+Pick a line	Elegir verso
+Write the line	Escribir verso
+Who sings it	Quién lo canta
+Sing, fit, write, check	Cantar, ajustar, revisar
+Start the live show	Iniciar concierto
+Open the row	Abrir fila
+Studio level (its row)	Nivel (en su fila)
+Pick a template	Elegir plantilla
+Open the template	Abrir plantilla
+Back to the song book	Volver al cancionero
+Pitch / drum lane	Tono / pista de golpes
+Play loop / stop take	Bucle / parar toma
+Undo a step	Deshacer un paso
+Redo a step	Rehacer un paso
+Switch tab	Cambiar pestaña
+Save to song book	Guardar en cancionero
+Choose a page to save your song	Elige dónde guardar tu canción
+Replace your song?	¿Reemplazar tu canción?
+Buttons and help	Botones y ayuda
+Play tools	Menú para tocar
+Notes / Drums	Notas / Batería
+Next track	Siguiente pista
+Quantize	Cuantizar
+Overdub / Replace	Añadir / Reemplazar
+Loop part	Repetir parte
+Next pattern	Siguiente patrón
+Chord set	Juego de acordes
+Notes 1-4 / 5-8	Notas 1-4 / 5-8
+Metronome on / off	Metrónomo sí / no
+Record a take	Grabar una toma
+Metronome: on	Metrónomo activado
+Metronome: off	Metrónomo desactivado
+Line	Verso
+Note on / off	Poner / quitar nota
+Track	Pista
+Next column	Otra columna
+Add a pass	Añadir pase
+Edit part	Editar parte
+Part	Parte
+Save here	Guardar aquí
+Favorite \x80	Favorita \x80
+Page 1	Página 1
+Page 2	Página 2
+Page 3	Página 3
+Page 4	Página 4
+Page 5	Página 5
+Page 6	Página 6
+Yes, overwrite it	Sí, reemplazarla
+Yes, lose my changes	Sí, perder los cambios
+Yes, delete it	Sí, borrarla
+Overwrite this song?	¿Reemplazar esta canción?
+Open without saving?	¿Abrir sin guardar?
+Delete this song?	¿Borrar esta canción?
+Yes, start over	Sí, empezar de nuevo
+Who inspires you?	¿Quién te inspira?
+Start a new song?	¿Crear una canción nueva?
+Saved on page %d \x80	Guardada en la página %d \x80
+Saved, but the sections did not fit	Guardada; las partes no cabían
+Opened "%s"	Abierta "%s"
+Page %d is blank again	La página %d está vacía
+Template: %s	Plantilla: %s
+A %s song about %s!	¡Una canción %s sobre %s!
+Undone! (%d left)	¡Deshecho! (quedan %d)
+Redone! (%d more)	¡Rehecho! (faltan %d)
+Too big to redo	No cabe para rehacer
+Nothing to redo	Nada que rehacer
+- empty page -	- página vacía -
+New song...	Nueva canción...
+New from a template...	Usar una plantilla...
+Inspire me!	¡Inspírame!
+Studio level	Nivel del estudio
+Studio level: %s	Nivel: %s
+Advanced	Avanzado
+Easy	Fácil
+Leave the studio	Salir del estudio
+Extra tracks are mixed in	Se mezclan las pistas extra
+Saved %d  Shows %d  Inspired %d	Guardadas %d  Shows %d  Musas %d
+Play song	Tocar canción
+Play from here	Tocar desde aquí
+Stop	Parar
+Switch	Cambiar
+Open	Abrir
+Tools	Menú
+More	Más
+Next	Siguiente
+Exit	Salir
+Expert	Experto
+Free notes	Notas libres
+Note grid	Cuadrícula
+Open note grid	Abrir cuadrícula
+all notes and tracks	cada nota y pista

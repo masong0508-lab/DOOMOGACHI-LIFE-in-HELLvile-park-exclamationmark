@@ -11,17 +11,41 @@ typedef struct {
 } HoofHomeScene;
 enum { HOOF_HOME_SCENE_NONE, HOOF_HOME_SCENE_SUPPER, HOOF_HOME_SCENE_ROUTINE,
        HOOF_HOME_SCENE_CANCEL, HOOF_HOME_SCENE_STALE, HOOF_HOME_SCENE_NEEDS,
-       HOOF_HOME_SCENE_CARE, HOOF_HOME_SCENE_SHOP, HOOF_HOME_SCENE_WORK_PRACTICE };
+       HOOF_HOME_SCENE_CARE, HOOF_HOME_SCENE_SHOP, HOOF_HOME_SCENE_WORK_PRACTICE,
+       HOOF_HOME_SCENE_SHIFT, HOOF_HOME_SCENE_LEARN, HOOF_HOME_SCENE_PERSONAL_CARE,
+       HOOF_HOME_SCENE_OUTING, HOOF_HOME_SCENE_BULK_SHOP };
 enum { HOOF_HOME_CHOICE_SUPPER, HOOF_HOME_CHOICE_ROUTINE, HOOF_HOME_CHOICE_CARE,
        HOOF_HOME_CHOICE_CANCEL, HOOF_HOME_CHOICES };
-enum { HOOF_HOME_TOGETHER, HOOF_HOME_PANTRY, HOOF_HOME_WORK_PAGE, HOOF_HOME_SECTIONS };
+/* Keep the original three-tab cycle and its invalid sentinel. Extra plans
+ * have a separate entry, so Left from Together still opens Work. */
+enum { HOOF_HOME_TOGETHER, HOOF_HOME_PANTRY, HOOF_HOME_WORK_PAGE, HOOF_HOME_SECTIONS,
+       HOOF_HOME_MORE, HOOF_HOME_MARKET, HOOF_HOME_DESK, HOOF_HOME_PAGES };
+
+static inline unsigned hoof_home_scene_choices(unsigned section)
+{
+    if(section==HOOF_HOME_TOGETHER||section==HOOF_HOME_MORE) return 4;
+    if(section==HOOF_HOME_MARKET||section==HOOF_HOME_DESK) return 3;
+    return section<HOOF_HOME_SECTIONS?2u:0u;
+}
+
+static inline HoofSlicePlace hoof_home_scene_place(unsigned section)
+{
+    return section==HOOF_HOME_MARKET?HOOF_PLACE_MARKET:
+           section==HOOF_HOME_DESK?HOOF_PLACE_LAB:HOOF_PLACE_HOME;
+}
+
+static inline int hoof_home_scene_begin_at(HoofHomeScene *scene,const HoofSlice *s,unsigned section)
+{
+    if(!scene||!s||!hoof_home_scene_choices(section)||s->relief.stage!=HOOF_RELIEF_FILED||
+       hoof_slice_near(s)!=hoof_home_scene_place(section)) return 0;
+    scene->serial=s->world.campaign.serial;
+    scene->open=1; scene->choice=0; scene->result=HOOF_HOME_SCENE_NONE; scene->section=(uint8_t)section;
+    return 1;
+}
 
 static inline int hoof_home_scene_begin(HoofHomeScene *scene,const HoofSlice *s)
 {
-    if(!scene||!s||s->relief.stage!=HOOF_RELIEF_FILED||hoof_slice_near(s)!=HOOF_PLACE_HOME) return 0;
-    scene->serial=s->world.campaign.serial;
-    scene->open=1; scene->choice=0; scene->result=HOOF_HOME_SCENE_NONE; scene->section=HOOF_HOME_TOGETHER;
-    return 1;
+    return hoof_home_scene_begin_at(scene,s,HOOF_HOME_TOGETHER);
 }
 static inline void hoof_home_scene_leave(HoofHomeScene *scene)
 {
@@ -30,8 +54,8 @@ static inline void hoof_home_scene_leave(HoofHomeScene *scene)
 static inline void hoof_home_scene_pick(HoofHomeScene *scene,int direction)
 {
     if(scene&&scene->open) {
-        unsigned choices=scene->section?2u:HOOF_HOME_CHOICES;
-        scene->choice=(uint8_t)((scene->choice+(direction<0?choices-1u:1u))%choices);
+        unsigned choices=hoof_home_scene_choices(scene->section);
+        if(choices) scene->choice=(uint8_t)((scene->choice+(direction<0?choices-1u:1u))%choices);
     }
 }
 static inline void hoof_home_scene_page(HoofHomeScene *scene,int direction)
@@ -41,23 +65,52 @@ static inline void hoof_home_scene_page(HoofHomeScene *scene,int direction)
         scene->choice=0;
     }
 }
+static inline void hoof_home_scene_more(HoofHomeScene *scene)
+{
+    if(scene&&scene->open&&(scene->section<HOOF_HOME_SECTIONS||scene->section==HOOF_HOME_MORE)) {
+        scene->section=scene->section==HOOF_HOME_MORE?HOOF_HOME_TOGETHER:HOOF_HOME_MORE;
+        scene->choice=0;
+    }
+}
+static inline HoofSliceAction hoof_home_scene_action(const HoofHomeScene *scene)
+{
+    static const HoofSliceAction together[]={HOOF_ACT_SUPPER,HOOF_ACT_REST,HOOF_ACT_CARE};
+    static const HoofSliceAction more[]={HOOF_ACT_PERSONAL_CARE,HOOF_ACT_LEARN,HOOF_ACT_OUTING};
+    if(!scene||!hoof_home_scene_choices(scene->section)||
+       scene->choice>=hoof_home_scene_choices(scene->section)-1u) return HOOF_ACT_SWITCH;
+    if(scene->section==HOOF_HOME_TOGETHER) return together[scene->choice];
+    if(scene->section==HOOF_HOME_MORE) return more[scene->choice];
+    if(scene->section==HOOF_HOME_MARKET) return scene->choice?HOOF_ACT_BULK_SHOP:HOOF_ACT_SHOP;
+    if(scene->section==HOOF_HOME_DESK) return scene->choice?HOOF_ACT_WORK_PRACTICE:HOOF_ACT_SHIFT;
+    return scene->section==HOOF_HOME_PANTRY?HOOF_ACT_SHOP:HOOF_ACT_WORK_PRACTICE;
+}
+static inline int hoof_home_scene_success(int result)
+{
+    return result==HOOF_HOME_SCENE_SUPPER||result==HOOF_HOME_SCENE_ROUTINE||
+           (result>=HOOF_HOME_SCENE_CARE&&result<=HOOF_HOME_SCENE_BULK_SHOP);
+}
 static inline int hoof_home_scene_commit(HoofHomeScene *scene,HoofSlice *s)
 {
     int result;
-    static const HoofSliceAction actions[]={HOOF_ACT_SUPPER,HOOF_ACT_REST,HOOF_ACT_CARE};
-    static const uint8_t results[]={HOOF_HOME_SCENE_SUPPER,HOOF_HOME_SCENE_ROUTINE,HOOF_HOME_SCENE_CARE};
     if(!scene||!scene->open||!s) return HOOF_HOME_SCENE_NONE;
     scene->open=0;
-    if((!scene->section&&scene->choice==HOOF_HOME_CHOICE_CANCEL)||
-       (scene->section>0&&scene->section<HOOF_HOME_SECTIONS&&scene->choice==1)) result=HOOF_HOME_SCENE_CANCEL;
-    else if(scene->section>=HOOF_HOME_SECTIONS||scene->choice>=(scene->section?2u:HOOF_HOME_CHOICES)||scene->serial!=s->world.campaign.serial||
+    unsigned choices=hoof_home_scene_choices(scene->section);
+    HoofSliceAction action=hoof_home_scene_action(scene);
+    if(choices&&scene->choice==choices-1u) result=HOOF_HOME_SCENE_CANCEL;
+    else if(!choices||scene->choice>=choices||scene->serial!=s->world.campaign.serial||
             s->relief.stage!=HOOF_RELIEF_FILED||
-            hoof_slice_near(s)!=HOOF_PLACE_HOME) result=HOOF_HOME_SCENE_STALE;
-    else if(!hoof_slice_act(s,scene->section==HOOF_HOME_WORK_PAGE?HOOF_ACT_WORK_PRACTICE:
-            scene->section==HOOF_HOME_PANTRY?HOOF_ACT_SHOP:actions[scene->choice],scene->serial+1u))
+            hoof_slice_near(s)!=hoof_home_scene_place(scene->section)) result=HOOF_HOME_SCENE_STALE;
+    else if(!hoof_slice_act(s,action,scene->serial+1u))
         result=HOOF_HOME_SCENE_NEEDS;
-    else result=scene->section==HOOF_HOME_WORK_PAGE?HOOF_HOME_SCENE_WORK_PRACTICE:
-                scene->section==HOOF_HOME_PANTRY?HOOF_HOME_SCENE_SHOP:results[scene->choice];
+    else result=action==HOOF_ACT_SUPPER?HOOF_HOME_SCENE_SUPPER:
+                action==HOOF_ACT_REST?HOOF_HOME_SCENE_ROUTINE:
+                action==HOOF_ACT_CARE?HOOF_HOME_SCENE_CARE:
+                action==HOOF_ACT_SHOP?HOOF_HOME_SCENE_SHOP:
+                action==HOOF_ACT_WORK_PRACTICE?HOOF_HOME_SCENE_WORK_PRACTICE:
+                action==HOOF_ACT_SHIFT?HOOF_HOME_SCENE_SHIFT:
+                action==HOOF_ACT_LEARN?HOOF_HOME_SCENE_LEARN:
+                action==HOOF_ACT_PERSONAL_CARE?HOOF_HOME_SCENE_PERSONAL_CARE:
+                action==HOOF_ACT_OUTING?HOOF_HOME_SCENE_OUTING:HOOF_HOME_SCENE_BULK_SHOP;
     scene->result=(uint8_t)result;
     return result;
 }

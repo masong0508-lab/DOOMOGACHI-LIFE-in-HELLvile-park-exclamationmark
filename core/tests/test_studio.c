@@ -915,6 +915,8 @@ TEST(studio_editor_templates_inspire_and_stage)
     st_set_tab(STAB_FILE);
     studio.fsel = SONG_BOOK_SIZE + 2;
     press(BTN_A);
+    CHECK(st_popup_open());                       /* undo left an unsaved song */
+    press(BTN_DOWN); press(BTN_A);
     CHECK(st_picker_open());
     press(BTN_DOWN);                             /* resident 0 after "You" */
     press(BTN_A);
@@ -1145,6 +1147,251 @@ static void set_bpm(int v)
     studio.song.bpm = (uint8_t)v;
     ed_commit();
 }
+
+TEST(studio_session_inspire_requires_permission_to_replace_edits)
+{
+    DoomoSong before;
+    int route;
+    for (route = 0; route < 2; route++) {
+        open_blank_studio();
+        set_bpm(137);
+        before = studio.song;
+        if (route) st_file_inspire();                  /* the Start card shortcut */
+        else {
+            st_set_tab(STAB_FILE);
+            studio.fsel = SONG_BOOK_SIZE + 2;
+            press(BTN_A);
+        }
+        CHECK(st_popup_open());
+        CHECK(!st_picker_open());
+        press(BTN_A);                                 /* the safe default keeps the song */
+        CHECK(!st_popup_open());
+        CHECK(!st_picker_open());
+        CHECK(memcmp(&studio.song, &before, sizeof(before)) == 0);
+        st_file_inspire();
+        press(BTN_DOWN); press(BTN_A);                 /* allow replacement, then cancel the muse */
+        CHECK(st_picker_open());
+        press(BTN_B);
+        CHECK(memcmp(&studio.song, &before, sizeof(before)) == 0);
+        CHECK_EQ(studio_stats.inspired, 0);
+    }
+    test_reset();
+}
+
+TEST(studio_session_save_keeps_the_destination_favorite_choice)
+{
+    open_blank_studio();
+    st_set_tab(STAB_FILE);
+    press(BTN_A); press(BTN_A);                        /* save the working song on page 1 */
+    press(BTN_A); press(BTN_DOWN); press(BTN_DOWN); press(BTN_A);
+    CHECK(doomo_song_book[0].flags & SONGF_FAVORITE);
+    set_bpm(137);
+    press(BTN_A); press(BTN_A);                        /* saving must not remove the new favorite */
+    CHECK(doomo_song_book[0].flags & SONGF_FAVORITE);
+    CHECK_EQ(doomo_song_book[0].bpm, 137);
+    studio.song.flags |= SONGF_FAVORITE;               /* also cover a working copy loaded as favorite */
+    press(BTN_A); press(BTN_DOWN); press(BTN_DOWN); press(BTN_A);
+    CHECK(!(doomo_song_book[0].flags & SONGF_FAVORITE));
+    press(BTN_A); press(BTN_A);
+    CHECK(!(doomo_song_book[0].flags & SONGF_FAVORITE));
+    test_reset();
+}
+
+TEST(studio_session_deleting_its_page_keeps_an_unsaved_working_song)
+{
+    DoomoSong before;
+    open_blank_studio();
+    set_bpm(137);
+    st_set_tab(STAB_FILE);
+    press(BTN_A); press(BTN_A);
+    CHECK(!studio.dirty);
+    before = studio.song;
+    press(BTN_A); press(BTN_UP); press(BTN_A);          /* Delete, then its explicit confirmation */
+    CHECK(st_popup_open());
+    press(BTN_DOWN); press(BTN_A);
+    CHECK(!(doomo_song_book[0].flags & SONGF_VALID));
+    CHECK_EQ(studio.slot, -1);
+    CHECK(studio.dirty);
+    CHECK(memcmp(&studio.song, &before, sizeof(before)) == 0);
+    press(BTN_B);
+    CHECK(scene_top() == &SCENE_STUDIO);
+    CHECK(st_popup_open());                           /* the only remaining copy is protected */
+    test_reset();
+}
+
+TEST(studio_session_leave_offers_the_current_or_first_free_save_page)
+{
+    int slot;
+    for (slot = -1; slot <= 2; slot += 3) {
+        open_blank_studio();
+        press(BTN_B);
+        doomo_song_book[0] = studio.song;
+        doomo_song_book[0].flags |= SONGF_VALID;
+        studio.slot = (int8_t)slot;
+        set_bpm(137);
+        press(BTN_B);
+        CHECK(st_popup_open());
+        CHECK_EQ(studio.pop_n, 3);
+        CHECK_STR(studio.pop_items[1], "Save to song book");
+        press(BTN_DOWN); press(BTN_A);
+        CHECK(scene_top() == &SCENE_STUDIO);
+        CHECK_EQ(studio.tab, STAB_FILE);
+        CHECK_EQ(studio.fsel, slot < 0 ? 1 : slot);
+        CHECK(studio.dirty);                          /* choosing the route never saves silently */
+        press(BTN_A); press(BTN_A);
+        CHECK(!studio.dirty);
+        CHECK_EQ(doomo_song_book[slot < 0 ? 1 : slot].bpm, 137);
+        press(BTN_B);
+        CHECK(scene_top() == &base_scene);
+    }
+    test_reset();
+}
+
+TEST(studio_session_lost_large_undo_never_restores_half_a_song)
+{
+    DoomoSong after;
+    int i;
+    open_blank_studio();
+    press(BTN_B);
+    /* Force the whole-song before image into the shared scratch. */
+    for (i = 0; i < (int)sizeof(studio.song.notes); i++)
+        ((uint8_t *)studio.song.notes)[i] = (uint8_t)(2 + i % 79);
+    for (i = 0; i < (int)sizeof(studio.song.lyrics); i++)
+        ((char *)studio.song.lyrics)[i] = (char)('a' + i % 26);
+    ed_reset();
+    ed_touch(SS, sizeof(*SS));
+    CHECK(st_easy()->before_ok);
+#if STUDIO_ADV
+    studio.xw.version = 1;
+    st_adv_take();                                    /* the version byte joins the song's undo step */
+#endif
+    song_clear(SS);
+    ed_commit();
+    after = studio.song;
+    (void)scene_scratch(SAVE_EXT_TAG('T', 'E', 'S', 'T'), 32);
+    CHECK(!ed_undo());
+    CHECK_EQ(ed_undo_steps(), 0);
+    CHECK(memcmp(&studio.song, &after, sizeof(after)) == 0);
+#if STUDIO_ADV
+    CHECK_EQ(studio.xw.version, 0);                    /* never reattach the previous song's arrangement */
+#endif
+    test_reset();
+}
+
+TEST(studio_session_scratch_loss_keeps_later_small_undo_steps)
+{
+    int i;
+    open_blank_studio();
+    press(BTN_B);
+    for (i = 0; i < (int)sizeof(studio.song); i++)
+        ((uint8_t *)&studio.song)[i] = (uint8_t)(i % 251);
+    ed_reset();
+    ed_touch(SS, sizeof(*SS));
+    CHECK(st_easy()->before_ok);
+    song_clear(SS);
+    ed_commit();
+    set_bpm(137);
+    (void)scene_scratch(SAVE_EXT_TAG('T', 'E', 'S', 'T'), 32);
+    CHECK(ed_undo());
+    CHECK_EQ(studio.song.bpm, 120);
+    CHECK(ed_redo());
+    CHECK_EQ(studio.song.bpm, 137);
+    CHECK(ed_undo());
+    CHECK(!ed_undo());
+    CHECK_EQ(studio.song.bpm, 120);
+    test_reset();
+}
+
+#if STUDIO_ADV
+TEST(studio_session_expert_readout_tracks_edits_undo_redo_and_scratch_reuse)
+{
+    StExpertStats a, b;
+    int old_page;
+    open_blank_studio();
+    press(BTN_B);
+    studio.song.order_len = 2;
+    studio.song.order[0] = studio.song.order[1] = 0;
+    memset(studio.song.notes, 0, sizeof(studio.song.notes));
+    st_level_set(1);
+    st_set_tab(STAB_ORDER);
+    studio.aview = 3;
+    st_adv_expert_stats(&a);
+    CHECK_EQ(a.played, 0);
+    CHECK_EQ(a.pats_used, 1);
+    CHECK(a.page > 0);
+    st_adv_expert_stats(&b);
+    CHECK(memcmp(&a, &b, sizeof(a)) == 0);
+    ed_touch(&studio.song.notes[0][0][0], 1);
+    studio.song.notes[0][0][0] = 72;
+    ed_commit();
+    st_adv_expert_stats(&b);
+    CHECK_EQ(b.per_trk[0], 1);
+    CHECK_EQ(b.played, 2);                            /* the pattern occurs twice */
+    CHECK(ed_undo());
+    st_adv_expert_stats(&b);
+    CHECK_EQ(b.played, 0);
+    CHECK(ed_redo());
+    st_adv_expert_stats(&b);
+    CHECK_EQ(b.played, 2);
+    old_page = b.page;
+    st_line_touch_text(SS, 8);
+    strcpy(st_line_buf(SS, 8), "words from the extra verse");
+    ed_commit();
+    st_adv_expert_stats(&a);
+    CHECK(a.page > old_page);                         /* encoded page bytes are refreshed as well */
+    CHECK(ed_undo());
+    st_adv_expert_stats(&b);
+    CHECK_EQ(b.page, old_page);
+    CHECK(ed_redo());
+    (void)scene_scratch(SAVE_EXT_TAG('T', 'E', 'S', 'T'), 32);
+    memset(scene_scratch_block(), 0xA5, 32);
+    st_adv_expert_stats(&b);
+    CHECK(memcmp(&a, &b, sizeof(a)) == 0);             /* no stale or uninitialised borrowed memory */
+    st_adv_enter(-1);
+    song_clear(SS);
+    st_adv_try_open();
+    st_adv_expert_stats(&b);
+    CHECK_EQ(b.played, 0);                            /* a newly loaded song has a fresh readout */
+    test_reset();
+}
+
+TEST(studio_session_expert_scratch_is_aligned_separate_and_preserves_large_undo)
+{
+    StExpertStats stats;
+    DoomoSong before;
+    uint8_t pads[STUDIO_TABSTATE];
+    uint8_t *p;
+    uint32_t *memo;
+    StEasy *ez;
+    int i, fresh;
+    open_blank_studio();
+    press(BTN_B);
+    p = (uint8_t *)st_tab_state(&fresh);
+    for (i = 1; i < STUDIO_TABSTATE; i++) p[i] = (uint8_t)i;
+    memcpy(pads, p, sizeof(pads));
+    for (i = 0; i < (int)sizeof(studio.song); i++)
+        ((uint8_t *)&studio.song)[i] = (uint8_t)(i % 251);
+    before = studio.song;
+    ed_reset();
+    ed_touch(SS, sizeof(*SS));
+    song_clear(SS);
+    ed_commit();
+    ez = st_easy();
+    CHECK(ez->before_ok);
+    st_adv_expert_stats(&stats);
+    memo = (uint32_t *)st_expert_state(&fresh);
+    CHECK_EQ((uintptr_t)memo % sizeof(uint32_t), 0u);
+    CHECK((uint8_t *)memo + STUDIO_EXPERT_BYTES <= p || p + STUDIO_TABSTATE <= (uint8_t *)memo);
+    CHECK((uint8_t *)memo + STUDIO_EXPERT_BYTES <= (uint8_t *)ez ||
+          (uint8_t *)ez + sizeof(*ez) <= (uint8_t *)memo);
+    CHECK(memcmp(pads, p, sizeof(pads)) == 0);
+    CHECK(memcmp(ez->before, &before, sizeof(before)) == 0);
+    CHECK(ed_undo());
+    CHECK(memcmp(&studio.song, &before, sizeof(before)) == 0);
+    song_clear(SS);                                   /* restore valid fields before scene teardown */
+    test_reset();
+}
+#endif
 
 TEST(studio_undo_redo_round_trip)
 {
@@ -1442,6 +1689,56 @@ TEST(studio_tab_help_and_control_cards_fit_the_screen)
         n = tab_prompts(t, pr);
         CHECK(n >= 2 && n <= UI_PROMPTS_MAX);
     }
+    test_reset();
+}
+
+TEST(studio_session_control_cards_match_each_view_and_pad)
+{
+    UiPrompt rows[13];
+    int wide, pad, tab, i, n;
+    open_blank_studio();
+    press(BTN_B);
+    for (wide = 0; wide < 2; wide++) {
+        nat_w = wide ? 320 : 240; nat_h = wide ? 240 : 160;
+        for (pad = 0; pad < PAD_COUNT; pad++) {
+            input_set_pad(pad);
+            for (tab = 0; tab < STAB_COUNT; tab++) {
+                st_set_tab(tab);
+                n = st_help_rows(rows);
+                CHECK(n > 0 && n <= 9);
+                for (i = 0; i < n; i++) {
+                    char text[96];
+                    int w = ui_prompts_text(text, sizeof(text), &rows[i], 1, 9999);
+                    CHECK_MSG(w <= nat_w - 24, "pad %d tab %d: %s (%d px)", pad, tab, text, w);
+                    if (tab == STAB_PLAY) CHECK(strcmp(rows[i].verb, "Redo a step") != 0);
+                }
+                CHECK_EQ(st_tab_needs_select(), tab == STAB_NOTES || tab == STAB_PLAY);
+            }
+        }
+    }
+#if STUDIO_ADV
+    st_level_set(1);
+    st_set_tab(STAB_ORDER);
+    CHECK(st_adv_on());
+    for (i = 0; i < 6; i++) {
+        studio.aview = (uint8_t)i;
+        CHECK_EQ(st_tab_needs_select(), i == 4);
+        n = st_help_rows(rows);
+        CHECK(n > 0 && n <= 9);
+        CHECK(strcmp(st_tab_help(STAB_ORDER), "The order the patterns play in.") != 0);
+        if (i == 0) CHECK_STR(rows[0].verb, "Edit part");
+        if (i == 4) CHECK_STR(rows[0].verb, "Note on / off");
+        if (i == 3) {
+            studio.asel = 1;
+            n = st_help_rows(rows);
+            CHECK_EQ(rows[0].btn, BTN_A);
+            CHECK_STR(rows[0].verb, "Open");
+            studio.asel = 0;
+        }
+    }
+#endif
+    nat_w = 240; nat_h = 160;
+    input_set_pad(-1);
     test_reset();
 }
 

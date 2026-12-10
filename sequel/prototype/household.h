@@ -36,7 +36,16 @@ int hoof_home_day(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project);
  * proficiency by up to ten, bounded at 100; it pays no wage that day.
  * All plans use existing fields without a wire change. */
 enum { HOOF_HOME_PLAN_ROUTINE, HOOF_HOME_PLAN_SUPPER, HOOF_HOME_PLAN_CARE, HOOF_HOME_PLAN_SHOP,
-       HOOF_HOME_PLAN_WORK_PRACTICE, HOOF_HOME_PLANS };
+       HOOF_HOME_PLAN_WORK_PRACTICE, HOOF_HOME_PLAN_SHIFT, HOOF_HOME_PLAN_LEARN,
+       HOOF_HOME_PLAN_PERSONAL_CARE, HOOF_HOME_PLAN_OUTING, HOOF_HOME_PLAN_BULK_SHOP,
+       HOOF_HOME_PLANS };
+/* Explicit shifts reserve the active employee and pay their current wage.
+ * A work lesson reserves two adults: an employed tutor with skill >=40 and
+ * greater than the learner teaches up to ten points, never above their own
+ * skill. Personal care uses one food and only the active adult's activity.
+ * An outing pairs two capable adults socially without consuming food.
+ * Bulk shopping pays 30 opening funds for six actual servings. These plans
+ * reuse WORK, RESEARCH, REST, SOCIAL and SHOP, preserving old save meanings. */
 int hoof_home_day_plan(HoofHome *h, HoofCampaign *c, uint32_t day, unsigned project, unsigned plan);
 /* Explicit transfer from shared household materials to institutional stock. */
 int hoof_home_supply(HoofHome *h, HoofCampaign *c, uint32_t event, unsigned amount, int authorized);

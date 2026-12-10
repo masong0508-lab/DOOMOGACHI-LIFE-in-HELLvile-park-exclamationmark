@@ -325,6 +325,97 @@ TEST(studio_play_drum_pads_hit_the_kit)
     frames(1, 0);
 }
 
+TEST(studio_session_gba_shift_changes_the_chord_set)
+{
+    open_play();
+    studio.song.notes[0][2][0] = 45;                  /* the song's first chord is A, not C */
+    frames(8, 0);
+    frames(1, BTN_LEFT);
+    CHECK_EQ(song_jam_note(2) % 12, 9);
+    frames(1, 0);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT | BTN_A);
+    frames(1, DOOMO_INPUT_SYNTH_XY);
+    CHECK_STR(studio.msg, "Chords: I IV V vi");
+    CHECK(!st_popup_open());
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_LEFT);
+    CHECK_EQ(song_jam_note(2) % 12, 0);
+    frames(1, DOOMO_INPUT_SYNTH_XY);
+    test_reset();
+}
+
+TEST(studio_session_gba_shift_undoes_a_live_take)
+{
+    uint8_t before[SONG_STEPS];
+    open_play();
+    studio.song.notes[0][0][20] = 60;
+    memcpy(before, studio.song.notes[0][0], sizeof(before));
+    rec_start_keys();
+    run_count_in();
+    hit_at(19, BTN_A);
+    frames(1, 0);
+    CHECK(memcmp(before, studio.song.notes[0][0], sizeof(before)) != 0);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT);
+    frames(1, DOOMO_INPUT_SYNTH_XY | BTN_SELECT | BTN_B);
+    frames(1, DOOMO_INPUT_SYNTH_XY);
+    CHECK(song_playing());                           /* the take continues after undo */
+    CHECK(memcmp(before, studio.song.notes[0][0], sizeof(before)) == 0);
+    CHECK(!st_popup_open());
+    test_reset();
+}
+
+TEST(studio_session_play_help_is_reachable_without_changing_octave)
+{
+    int note;
+    open_play();
+    frames(1, BTN_A);
+    note = song_jam_note(0);
+    frames(1, 0);
+    menu_pick(9);
+    CHECK(st_help_is_open());
+    frames(14, 0);
+    press(BTN_B);
+    CHECK(!st_help_is_open());
+    CHECK_EQ(studio.tab, STAB_PLAY);
+    frames(1, BTN_A);
+    CHECK_EQ(song_jam_note(0), note);
+    frames(1, 0);
+    test_reset();
+}
+
+#if STUDIO_ADV
+TEST(studio_session_expert_visit_preserves_the_play_instrument_settings)
+{
+    int note;
+    open_play();
+    frames(1, BTN_SELECT);
+    frames(1, BTN_SELECT | BTN_UP);                   /* octave +1 */
+    frames(1, 0);
+    menu_pick(1);                                    /* Harmony */
+    menu_pick(2);                                    /* quantize off */
+    frames(1, BTN_A);
+    note = song_jam_note(1);
+    CHECK(note > 0);
+    frames(1, 0);
+    st_level_set(1);
+    st_set_tab(STAB_ORDER);
+    studio.aview = 3;
+    frames(3, 0);
+    st_set_tab(STAB_PLAY);
+    frames(1, BTN_A);
+    CHECK_EQ(song_jam_note(1), note);                  /* track and octave are unchanged */
+    frames(1, 0);
+    rec_start_keys();
+    run_count_in();
+    hit_at(21, BTN_A);
+    frames(1, 0);
+    press(BTN_START);
+    CHECK_EQ(studio.song.notes[0][1][5], note);        /* quantize remains off, not reset to 1/16 */
+    CHECK_EQ(studio.song.notes[0][1][6], 0);
+    test_reset();
+}
+#endif
+
 TEST(studio_play_record_quantizes_and_a_take_is_one_undo_step)
 {
     int steps0, i;

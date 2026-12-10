@@ -1,0 +1,119 @@
+# Studio session safety and contextual controls, including the Play help card.
+# Run at both viewport sizes and with --gba-input, --pad ps1 and --pad dc.
+scene TITLE
+wait 2
+push STUDIO -2
+wait 20
+press B
+press DOWN
+press DOWN
+press RIGHT
+press B
+wait 18
+shot leave_save_choice
+press DOWN
+press A
+wait 18
+shot save_page_route
+press A
+press A
+wait 80
+# Favorite page 1, then edit again before trying Inspire.
+press A
+press DOWN
+press DOWN
+press A
+press R
+press RIGHT
+press L
+press UP
+press UP
+press UP
+press UP
+press UP
+press A
+wait 18
+shot inspire_replace_confirmation
+press B
+# File's Advanced level, then Edit's real tab chord and help.
+press DOWN
+press DOWN
+press DOWN
+press A
+wait 80
+shot advanced_level
+press R
+press R
+wait 20
+shot edit_navigation
+down SELECT
+press UP
+release
+wait 18
+shot edit_control_card
+press B
+down SELECT
+press R
+release
+wait 20
+shot play_navigation
+press SELECT
+press UP
+press A
+wait 18
+shot play_control_card
+press B
+down SELECT
+press R
+release
+wait 20
+press A
+wait 14
+press SELECT
+press UP
+press A
+wait 90
+shot expert_statistics
+down SELECT
+press UP
+release
+wait 18
+shot expert_control_card
+press B
+# Maximum native choir and a return from Concert Hall retain a usable Studio.
+scene STUDIO -107
+wait 100
+press L
+press L
+press L
+wait 90
+shot choir_capacity
+press R
+press SELECT
+wait 140
+expect-scene CONCERT
+shot studio_concert
+press B
+wait 16
+press LEFT
+press A
+wait 100
+expect-scene STUDIO
+shot studio_after_concert
+# A chart removal now has the same safe No default as the stop-show dialog.
+scene CONCERT -2
+wait 20
+press A
+wait 5000
+press B
+wait 140
+press A
+wait 30
+scene CONCERT -5000
+wait 20
+press SELECT
+expect-scene CONFIRM
+wait 18
+shot chart_remove_confirmation
+press B
+expect-scene CONCERT
