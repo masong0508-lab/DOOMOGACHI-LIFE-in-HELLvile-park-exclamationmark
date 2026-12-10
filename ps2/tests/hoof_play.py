@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, check_home_cancel, check_home_supper,
                              check_home_routine, check_home_care, check_home_shop, check_home_work,
                              check_work_routine, check_work_negative_controls, require)
+from district_plan_checks import check_district_day, check_district_restart
 
 HOME_FIXTURE_SHA256 = "0b374e9817b544f38b3aeb6812a1e0c4bf6a8371148ff137a7ba4a006fa08e21"
 
@@ -505,6 +506,95 @@ def home_work(emulator, iso, out, base_env):
     print("PS2 Home Work: cancellation, practice, trained wages and cold live saves passed")
 
 
+def district_plans(emulator, iso, out, base_env):
+    """Walk to real stations, then continue the trained household's plans."""
+    summary = {}
+    practiced = card_images(out / "home-work/practice")
+    for branch, source, plans in (("market", {"FIELDA": home_fixture()}, ("bulk", "shift")),
+                                    ("household", practiced, ("learn", "personal", "outing"))):
+        folder = out / f"district-{branch}"
+        folder.mkdir()
+        config = folder / "config"
+        setup_pad(config)
+        env = dict(base_env, XDG_CONFIG_HOME=str(config))
+        card = config / "Play Data Files/vfs/mc0/HOOF"
+        card.mkdir(parents=True)
+        for bank, wire in source.items():
+            (card / bank).write_bytes(wire)
+
+        def boot(name, exercise):
+            before = card_images(card)
+            run_disc(emulator, iso, folder, env, True, tag=name, exercise=exercise)
+            after = card_images(card)
+            checkpoint = folder / name
+            checkpoint.mkdir()
+            for bank, wire in after.items():
+                (checkpoint / bank).write_bytes(wire)
+            return one_save(before, after)
+
+        before = source[newest_bank(source)]
+        for plan in plans:
+            def exercise(key, shot):
+                if plan == "bulk":
+                    key("Right", 3.5)       # 105 household logic ticks, 420 world units.
+                    key("Up", 32/30)
+                    shot("market-front")
+                elif plan == "shift":
+                    key("Down", 32/30)
+                    key("Right", 152/30)
+                    shot("lab-work-front")
+                elif plan == "learn":
+                    key("q")              # L1 switches to Riley before the lesson.
+
+                def choose():
+                    key("z")
+                    if plan in ("learn", "personal", "outing"):
+                        key("e")          # R1 opens the separate household plans.
+                    for _ in range(1 if plan in ("bulk", "learn") else 2 if plan == "outing" else 0):
+                        key("Down")
+
+                choose()
+                shot("plan")
+                saved = card_images(card)
+                key("s")
+                shot("preview")
+                key("z")
+                shot("preview-returned")
+                key("x")
+                require(card_images(card) == saved, "reading/cancelling a district plan wrote the card")
+                choose()
+                key("z", 1.2)
+                shot("result")
+                key("z", 1.2)
+                key("x")
+                key("Left")
+                shot("household")
+                key("x")
+
+            after = boot(plan, exercise)
+            # Qt key holds are measured in wall time, so require the exact
+            # interaction radius rather than inventing frame-exact movement.
+            summary[plan] = check_district_day(before, after, plan, position_tolerance=40)
+            require(field_sample(folder / f"{plan}-plan.png") ==
+                    field_sample(folder / f"{plan}-preview-returned.png"), "district preview changed the chosen plan")
+            require(field_sample(folder / f"{plan}-plan.png") !=
+                    field_sample(folder / f"{plan}-preview.png"), "Select did not display the district preview")
+            before = after
+
+        def restored(key, shot):
+            key("x")
+            key("Left")
+            shot("household")
+            key("x")
+
+        after = boot("restart", restored)
+        summary[f"{branch}-restart"] = check_district_restart(before, after)
+        require(field_sample(folder / f"{plans[-1]}-household.png") == field_sample(folder / "restart-household.png"),
+                "district household needs changed after cold restart")
+    (out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print("PS2 district plans: market basket, paid shift, shared learning, personal recovery and park outing passed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("play", type=Path)
@@ -530,6 +620,7 @@ def main():
     original_banks = card_images(card)
     home_days(args.play.resolve(), args.iso.resolve(), out, env)
     home_work(args.play.resolve(), args.iso.resolve(), out, env)
+    district_plans(args.play.resolve(), args.iso.resolve(), out, env)
     require(card_images(card) == original_banks, "home-day checks changed the fresh-game test card")
 
 

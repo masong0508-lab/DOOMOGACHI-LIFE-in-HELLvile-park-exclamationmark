@@ -15,9 +15,12 @@ static int pending_slot, pending_tpl;
 static void save_to(int slot)
 {
     DoomoSong *dst = &doomo_song_book[slot];
+    int favorite = (dst->flags & SONGF_VALID) ? dst->flags & SONGF_FAVORITE : 0;
     songx_book_drop(slot);                      /* an old page would not match the song being saved */
     *dst = studio.song;
-    dst->flags |= SONGF_VALID | SONGF_CUSTOM;
+    /* Favorite belongs to the book page, which can be changed independently
+     * of this working copy. Saving must preserve the player's latest choice. */
+    dst->flags = (uint8_t)((dst->flags & ~SONGF_FAVORITE) | SONGF_VALID | SONGF_CUSTOM | favorite);
     song_sanitize(dst);
     studio.slot = (int8_t)slot;
     studio.dirty = 0;
@@ -49,7 +52,10 @@ static void confirm_delete(int c)
     if (c != 1) return;
     memset(&doomo_song_book[pending_slot], 0, sizeof(DoomoSong));
     songx_book_drop(pending_slot);
-    if (studio.slot == pending_slot) studio.slot = -1;
+    if (studio.slot == pending_slot) {
+        studio.slot = -1;
+        studio.dirty = 1;                         /* the working copy is now the only copy */
+    }
     st_msg("Page %d is blank again", pending_slot + 1);
     audio_sfx(SFX_CANCEL);
 }
@@ -140,17 +146,32 @@ static void ask_dirty(const char *q, StudioPopDone go)
     else go(-2);
 }
 
-/* the Start card's two shortcuts */
-void st_file_inspire(void)
+static void inspire_begin(int c)
 {
     int muse = song_singer_id(SS, 0);
+    if (c != 1 && c != -2) return;
     st_pick_citizen("Who inspires you?", muse >= 0 ? muse : DOOMO_PLAYER_ID, muse_done);
 }
+
+/* Both entrances ask before replacing unsaved work; cancelling the picker
+ * after accepting is harmless too. */
+void st_file_inspire(void) { ask_dirty("Replace your song?", inspire_begin); }
 
 void st_file_templates(void)
 {
     studio.fmode = 1;
     st_set_tab(STAB_FILE);
+}
+
+void st_file_open_save(void)
+{
+    int slot = studio.slot;
+    if (slot < 0 || slot >= SONG_BOOK_SIZE) slot = song_book_free_slot();
+    studio.fsel = (uint8_t)(slot < 0 ? 0 : slot);
+    studio.ftop = studio.fsel;
+    studio.fmode = 0;
+    st_set_tab(STAB_FILE);
+    st_msg("Choose a page to save your song");
 }
 
 /* rows that fit under the list's top edge (the book's divider adds 3 px below the pages) */
@@ -206,10 +227,7 @@ void tab_file_update(void)
     switch (studio.fsel) {
     case FR_NEW: ask_dirty("Start a new song?", do_new); break;
     case FR_TEMPLATE: studio.fmode = 1; audio_sfx(SFX_SELECT); break;
-    case FR_INSPIRE: {
-        int muse = song_singer_id(SS, 0);
-        st_pick_citizen("Who inspires you?", muse >= 0 ? muse : DOOMO_PLAYER_ID, muse_done);
-        break; }
+    case FR_INSPIRE: st_file_inspire(); break;
     case FR_UNDO:
         if (ed_undo()) { st_msg("Undone! (%d left)", ed_undo_steps()); audio_sfx(SFX_CANCEL); }
         else { st_msg("Nothing to undo"); audio_sfx(SFX_ERROR); }

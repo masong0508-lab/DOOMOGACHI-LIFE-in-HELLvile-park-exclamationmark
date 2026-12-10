@@ -93,6 +93,12 @@ void st_play_from(int order_pos)
     song_play_at(SS, -1, order_pos, 0);
 }
 
+int st_tab_needs_select(void)
+{
+    return studio.tab == STAB_NOTES || studio.tab == STAB_PLAY ||
+           (studio.tab == STAB_ORDER && st_adv_grid());
+}
+
 void st_set_tab(int tab)
 {
     tab = (tab + STAB_COUNT) % STAB_COUNT;
@@ -100,6 +106,7 @@ void st_set_tab(int tab)
     if (tab == STAB_ORDER) st_adv_try_open();      /* ST-ADV: on Advanced the classic order becomes an arrangement (once) */
     if (studio.tab == STAB_STAGE) stage_leave();
     if (studio.tab == STAB_PLAY) tab_play_leave();
+    st_expert_forget();
     studio.tab = (uint8_t)tab;
     studio.tab_t = 0;
     studio.a_edit = 0;
@@ -112,6 +119,8 @@ void st_set_tab(int tab)
 /* undo journal                                                             */
 #define JOIN 0x8000u
 #define BIG_OFF 0xFFFEu              /* a journal record with no bytes: the before-image is StEasy.before (STUDIO-30) */
+static int coal_key = -1;
+static uint16_t coal_used;
 
 static int rle_encode(const uint8_t *src, int n, uint8_t *dst, int cap)
 {
@@ -209,12 +218,38 @@ static void redo_clear(void)
 
 void ed_reset(void)
 {
+    st_expert_forget();
     StEasy *ez = st_easy();
     if (ez) { ez->mk_valid = 0; ez->before_ok = 0; }
     studio.undo_used = 0;
     studio.undo_open = 0;
     studio.undo_steps = 0;
+    coal_key = -1;
     redo_clear();
+}
+
+/* Concert Hall borrows the scene scratch. A large whole-song undo can no
+ * longer be reconstructed after that, including any joined arrangement
+ * record. Drop that entire step and its predecessors, keeping newer small
+ * edits. Never restore an old arrangement onto the current song. */
+static void undo_scratch_lost(void)
+{
+    int pos = studio.undo_used, step_end = pos;
+    while (pos >= 6) {
+        const uint8_t *tr = studio.undo + pos - 6;
+        int enc = (int)rd16(tr + 4), joined = (rd16(tr + 2) & JOIN) != 0;
+        if (enc > pos - 6) break;
+        if (rd16(tr) == BIG_OFF) {
+            memmove(studio.undo, studio.undo + step_end, (size_t)(studio.undo_used - step_end));
+            studio.undo_used = (uint16_t)(studio.undo_used - step_end);
+            if (!studio.undo_used) studio.undo_open = 0;
+            coal_key = -1;
+            recount();
+            return;
+        }
+        pos -= enc + 6;
+        if (!joined) step_end = pos;
+    }
 }
 
 /* the journal's record writer. keep_redo = 1 from ed_redo (it is consuming the redo journal), else a step's first
@@ -289,6 +324,7 @@ int ed_undo_make(void)
 void ed_commit(void)
 {
     StEasy *ez;
+    st_expert_forget();
     if (studio.undo_open == 1) recount();
     studio.undo_open = 0;
     studio.dirty = 1;
@@ -296,12 +332,9 @@ void ed_commit(void)
     if (ez) { ez->edited = 1; ez->help_t = 0; }   /* the one-line help has done its job */
 }
 
-int ed_undo_steps(void) { return studio.undo_steps; }
+int ed_undo_steps(void) { (void)st_easy(); return studio.undo_steps; }
 
 /* Repeated nudges of one setting (tempo +1 +1 +1 ...) make one step. */
-static int coal_key = -1;
-static uint16_t coal_used;
-
 void ed_touch_key(int key, const void *field, int len)
 {
     if (key == coal_key && studio.undo_used == coal_used && !studio.undo_open &&
@@ -341,6 +374,8 @@ int ed_undo(void)
     if (studio.undo_open) ed_commit();
     if (studio.undo_used < 6) return 0;
     ez = st_easy();
+    if (studio.undo_used < 6) return 0;       /* reclaim may have removed an unavailable whole-song step */
+    st_expert_forget();
     keep = ez != NULL;
     is_make = ez && ez->mk_valid && studio.undo_used == ez->mk_mark;
     base = ez ? ez->redo_used : 0;
@@ -352,7 +387,8 @@ int ed_undo(void)
         ln &= ~JOIN;
         int big = 0;
         if (off == BIG_OFF && enc == 0) {
-            /* the whole-song before-image in the scene scratch (gone if another scene took the scratch: the step stays) */
+            /* The raw before-image is valid while Studio owns the scratch;
+             * reclaim prunes the whole step before this loop can reach it. */
             if (ez && ez->before_ok) { off = 0; big = 1; } else { off = 0xFFFFu; keep = 0; }
         }
         if (off + ln <= STUDIO_JBYTES && enc + 6 <= studio.undo_used) {
@@ -808,16 +844,26 @@ static void tab_icon(int tab, int cx, int cy, uint8_t c)
 static void ez_init(StEasy *e)
 {
     memset(e, 0, sizeof(*e));
+    undo_scratch_lost();
     e->level = (studio_stats.lines & STUDIO_LINES_LEVEL) ? 1 : 0;
     e->solo_track = -1;
 }
 #if ST_BAKE
 #define BAKE_TAG   0x53424B45u          /* 'SBKE' */
 #define BAKE_ENTS  40
-#define BAKE_POOL  (10752 - STUDIO_TABSTATE - (int)sizeof(DoomoSong))  /* BakeSt is the whole 12 KB scene scratch (CHOIR's tiles are ~750 B each) */
+#define BAKE_POOL  (10752 - STUDIO_TABSTATE - STUDIO_EXPERT_BYTES - (int)sizeof(DoomoSong))  /* fixed 12 KB claim; CHOIR tiles are ~750 B each */
 typedef struct { uint32_t k0, k1; DoomoImage img; int16_t bx, by; } BakeEnt;
 /* xs: the open tab's own small state (st_tab_state, the PLAY tab's pads); xs[0] is 0 on a fresh claim */
-typedef struct { uint16_t top, n; BakeEnt e[BAKE_ENTS]; uint8_t xs[STUDIO_TABSTATE]; uint8_t pix[BAKE_POOL]; StEasy ez; } BakeSt;   /* ez: ST-EASY (+448 B) */
+typedef struct {
+    uint16_t top, n;
+    BakeEnt e[BAKE_ENTS];
+    uint8_t xs[STUDIO_TABSTATE];
+#if STUDIO_ADV
+    uint32_t expert[STUDIO_EXPERT_BYTES / sizeof(uint32_t)];
+#endif
+    uint8_t pix[BAKE_POOL];
+    StEasy ez;
+} BakeSt;
 DOOMO_STATIC_ASSERT(sizeof(BakeSt) <= DOOMO_SCENE_SCRATCH, studio_bake_fits_scratch);
 static BakeSt *bake_st;
 
@@ -825,7 +871,13 @@ static BakeSt *bake_get(void)
 {
     if (bake_st && scene_scratch_mine(BAKE_TAG)) return bake_st;
     bake_st = (BakeSt *)scene_scratch(BAKE_TAG, (uint32_t)sizeof(BakeSt));
-    if (bake_st) { bake_st->top = 0; bake_st->n = 0; bake_st->xs[0] = 0; ez_init(&bake_st->ez); }
+    if (bake_st) {
+        bake_st->top = 0; bake_st->n = 0; bake_st->xs[0] = 0;
+#if STUDIO_ADV
+        bake_st->expert[0] = 0;
+#endif
+        ez_init(&bake_st->ez);
+    }
     return bake_st;
 }
 
@@ -837,6 +889,7 @@ StEasy *st_easy(void)
 
 void st_tab_state_drop(void)
 {
+    st_expert_forget();
     if (bake_st && scene_scratch_mine(BAKE_TAG)) bake_st->xs[0] = 0;
 }
 
@@ -869,7 +922,7 @@ int st_bake(uint32_t k0, uint32_t k1, int x, int y, StBakeFn fn, const int *a, i
     fn(0, 0, a);
     if (!ui_raster_bounds(&x0, &y0, &x1, &y1)) { ui_raster_target_off(); return 0; }
     w = x1 - x0; h = y1 - y0;
-    if (w <= 0 || h <= 0 || w * h > maxpix) { ui_raster_target_off(); return 0; }
+    if (w <= 0 || h <= 0 || w * h > maxpix || ((w * h + 3) & ~3) > BAKE_POOL) { ui_raster_target_off(); return 0; }
     if (b->n >= BAKE_ENTS || b->top + ((w * h + 3) & ~3) > BAKE_POOL) { b->n = 0; b->top = 0; }
     e = &b->e[b->n++];
     e->k0 = k0; e->k1 = k1;
@@ -900,7 +953,14 @@ int st_bake(uint32_t k0, uint32_t k1, int x, int y, StBakeFn fn, const int *a, i
 /* no baked images here: one claim of the scene scratch holds the tab state (ST-PLAY, xs[0] is 0 when fresh) and
  * ST-EASY's state (no static pointer: scene_scratch_block()) */
 #define EZ_TAG 0x53455A59u              /* 'SEZY' */
-typedef struct { uint8_t xs[STUDIO_TABSTATE]; StEasy ez; } NoBakeSt;
+typedef struct {
+    uint8_t xs[STUDIO_TABSTATE];
+#if STUDIO_ADV
+    uint32_t expert[STUDIO_EXPERT_BYTES / sizeof(uint32_t)];
+#endif
+    StEasy ez;
+} NoBakeSt;
+DOOMO_STATIC_ASSERT(sizeof(NoBakeSt) <= DOOMO_SCENE_SCRATCH, studio_unbaked_fits_scratch);
 static NoBakeSt *nb_get(void)
 {
     NoBakeSt *e;
@@ -921,6 +981,7 @@ StEasy *st_easy(void)
 
 void st_tab_state_drop(void)
 {
+    st_expert_forget();
     if (scene_scratch_mine(EZ_TAG)) ((NoBakeSt *)scene_scratch_block())->xs[0] = 0;
 }
 
@@ -931,6 +992,36 @@ void *st_tab_state(int *fresh)
     *fresh = e->xs[0] == 0;
     if (*fresh) { memset(e->xs, 0, sizeof(e->xs)); e->xs[0] = 1; }
     return e->xs;
+}
+#endif
+
+#if STUDIO_ADV
+/* Explicit owner word, then the 44-byte readout. A fresh slice never touches
+ * xs (Play), ez (undo/redo), or the baked images. */
+#define EXPERT_TAG 0x45585054u
+void *st_expert_state(int *fresh)
+{
+#if ST_BAKE
+    BakeSt *b = bake_get();
+#else
+    NoBakeSt *b = nb_get();
+#endif
+    if (!b) return NULL;
+    *fresh = b->expert[0] != EXPERT_TAG;
+    if (*fresh) {
+        memset(b->expert, 0, sizeof(b->expert));
+        b->expert[0] = EXPERT_TAG;
+    }
+    return b->expert;
+}
+
+void st_expert_forget(void)
+{
+#if ST_BAKE
+    if (bake_st && scene_scratch_mine(BAKE_TAG)) bake_st->expert[0] = 0;
+#else
+    if (scene_scratch_mine(EZ_TAG)) ((NoBakeSt *)scene_scratch_block())->expert[0] = 0;
+#endif
 }
 #endif
 
@@ -990,17 +1081,18 @@ static const uint8_t tab_rail_paint[STAB_COUNT] = {
 
 /* Three-step page trail instead of eight simultaneous tabs. All ports use
  * the same shared renderer, and the active tab is a stable baked pill (no
- * per-frame bounce/cache-key churn on GBA). Neighbour names plus L/R identify
- * both directions without a row of cryptic numbered icons. The page cycle
+ * per-frame bounce/cache-key churn on GBA). Neighbour names and the current
+ * pad's tab controls identify both directions. The page cycle
  * and SELECT+L/R controls are unchanged, including NOTES pattern switching. */
 static void draw_tabs(void)
 {
     const UiStyle *st = ui_style(WIN_CUTE);
-    int i, x = 4, y = 3, active_x = 4, active_w = 0;
+    int i, x = 4, y = 3, active_x = 4, active_w = 0, shifted = st_tab_needs_select();
     for (i = -1; i <= 1; ++i) {
         int tab = (studio.tab + i + STAB_COUNT) % STAB_COUNT;
         const char *nm = st_tab_label(tab);
-        int w = ui_text_width(nm) + (i == 0 ? 20 : 17);
+        const char *key = shifted ? (i < 0 ? STR_ICON_ARROW_L : STR_ICON_ARROW_R) : btn_name(i < 0 ? BTN_L : BTN_R);
+        int kw = ui_text_width(key), w = ui_text_width(nm) + (i == 0 ? 20 : kw + 11);
         if (i == 0) {
             active_x = x;
             active_w = w;
@@ -1010,11 +1102,11 @@ static void draw_tabs(void)
         } else {
             tab_pill(x, y + 1, w, st);
             if (i < 0) {
-                ui_text(x + 4, y + 3, "L", st->accent_d);
-                ui_text(x + 13, y + 3, nm, st->text_dim);
+                ui_text(x + 4, y + 3, key, st->accent_d);
+                ui_text(x + 7 + kw, y + 3, nm, st->text_dim);
             } else {
                 ui_text(x + 4, y + 3, nm, st->text_dim);
-                ui_text(x + w - 8, y + 3, "R", st->accent_d);
+                ui_text(x + w - kw - 4, y + 3, key, st->accent_d);
             }
         }
         x += w + 2;
@@ -1024,6 +1116,16 @@ static void draw_tabs(void)
     plat_rect(4, 18, plat_screen_w() - 8, 1, st->fill_hi);
     plat_rect(active_x, 18, active_w, 2,
               PAL_PAINT(tab_rail_paint[studio.tab % STAB_COUNT], 1));
+    /* Where shoulders play notes or change a pattern/track, show the real
+     * tab chord once beside the trail. It takes the tempo badge's space. */
+    if (shifted) {
+        const UiPrompt nav = { BTN_SELECT | BTN_L | BTN_R, 0, "" };
+        char keys[24];
+        int kw = ui_prompts_text(keys, sizeof(keys), &nav, 1, 9999);
+        if (x + kw + 2 <= plat_screen_w() - 4)
+            ui_text(plat_screen_w() - kw - 4, y + 3, keys, st->text);
+        return;
+    }
     /* right side: playing indicator / tempo heart */
     {
         int sw = plat_screen_w(), age = song_beat_age();
@@ -1295,13 +1397,14 @@ static void leave_now(void)
 
 static void leave_choice(int c)
 {
-    if (c == 1) leave_now();
+    if (c == 1) st_file_open_save();
+    else if (c == 2) leave_now();
 }
 
 void studio_try_leave(void)
 {
-    static const char *const items[2] = { "Keep writing", "Leave (unsaved!)" };
-    if (studio.dirty) { st_popup("Leave the studio?", items, 2, 0, leave_choice); return; }
+    static const char *const items[3] = { "Keep writing", "Save to song book", "Leave (unsaved!)" };
+    if (studio.dirty) { st_popup("Leave the studio?", items, 3, 0, leave_choice); return; }
     leave_now();
 }
 
@@ -1316,7 +1419,7 @@ static void global_input(void)
         if (btn_pressed(BTN_B | BTN_Y | BTN_A | BTN_X | BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT))
             studio.sel_used = 1;
     }
-    if ((btn_pressed(BTN_Y) && studio.tab != STAB_PLAY) || (studio.sel_held && btn_pressed(BTN_B))) {
+    if ((btn_pressed(BTN_Y) && studio.tab != STAB_PLAY) || (studio.sel_held && btn_pressed(BTN_B | BTN_Y))) {
         if (ed_undo()) { st_msg("Undo! (%d left)", ed_undo_steps()); audio_sfx(SFX_CANCEL); }
         else { st_msg("Nothing to undo"); audio_sfx(SFX_ERROR); }
     }
@@ -1368,7 +1471,7 @@ static void studio_update(void)
         if (studio.tab == STAB_PLAY) tab_play_shift();
         return;
     }
-    if (studio.tab != STAB_NOTES && studio.tab != STAB_PLAY && !(studio.tab == STAB_ORDER && st_adv_grid())) {
+    if (!st_tab_needs_select()) {
         if (btn_pressed(BTN_L)) { st_set_tab(studio.tab - 1); return; }
         if (btn_pressed(BTN_R)) { st_set_tab(studio.tab + 1); return; }
     }

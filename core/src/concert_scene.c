@@ -722,6 +722,16 @@ static void results_update(void)
     }
 }
 
+static void confirm_remove_single(int yes)
+{
+    if (!yes) return;
+    concert_single_remove(C.parade_sel);
+    if (C.parade_sel >= concert_single_count()) C.parade_sel = 0;
+    parade_refresh();
+    audio_sfx(SFX_CANCEL);
+    ui_toast("Dropped off the chart.");
+}
+
 static void parade_update(void)
 {
     int n = concert_single_count();
@@ -730,11 +740,7 @@ static void parade_update(void)
     if (btn_repeat(BTN_DOWN)) { C.parade_sel = (C.parade_sel + 1) % n; audio_sfx(SFX_CURSOR); }
     if (btn_repeat(BTN_UP)) { C.parade_sel = (C.parade_sel + n - 1) % n; audio_sfx(SFX_CURSOR); }
     if (btn_pressed(BTN_SELECT) || btn_pressed(BTN_X)) {
-        concert_single_remove(C.parade_sel);
-        if (C.parade_sel >= concert_single_count()) C.parade_sel = 0;
-        parade_refresh();
-        audio_sfx(SFX_CANCEL);
-        ui_toast("Dropped off the chart.");
+        ui_confirm("Remove this single from the chart?", confirm_remove_single);
         return;
     }
     if (btn_pressed(BTN_A)) {

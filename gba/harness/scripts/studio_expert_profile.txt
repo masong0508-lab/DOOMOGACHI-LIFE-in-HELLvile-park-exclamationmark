@@ -1,0 +1,89 @@
+# Advanced Expert statistics: matched cold-entry, idle and edited windows.
+# Report only: pair the same script, ROM build options, seed and frame hashes.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene TITLE
+wait 20
+push STUDIO -107
+wait 100
+expect-scene STUDIO
+# Start -> File, Studio level -> Advanced.
+press L
+wait 4
+press UP
+press UP
+press A
+wait 80
+# File -> Show -> Choir -> Words -> Arrange.
+press L
+press L
+press L
+press L
+wait 20
+press A
+wait 14
+press SELECT
+wait 14
+press UP
+fps start
+press A
+wait 1
+fps studio expert cold entry
+shot studio_expert_entry
+vhash-seq 1 studio expert cold entry
+wait 80
+fps start
+wait 90
+fps studio expert steady
+shot studio_expert_steady
+vhash-seq 30 studio expert steady
+# An actual edit invalidates the memo, then the unchanged page settles again.
+fps start
+press A
+wait 1
+fps studio expert after edit
+wait 80
+fps start
+wait 90
+fps studio expert edited steady
+shot studio_expert_edited
+vhash-seq 30 studio expert edited steady
+
+# The same Park United! template fills every available choir seat. Check the
+# shared bake pool at capacity, then after Concert Hall borrows scene scratch.
+press B
+press R
+fps start
+press R
+wait 1
+fps studio choir capacity entry
+shot studio_choir_entry
+vhash-seq 1 studio choir capacity entry
+wait 80
+fps start
+wait 90
+fps studio choir capacity steady
+shot studio_choir_steady
+vhash-seq 30 studio choir capacity steady
+press R
+press SELECT
+wait 140
+expect-scene CONCERT
+press B
+wait 16
+press LEFT
+press A
+wait 100
+expect-scene STUDIO
+fps start
+press L
+wait 1
+fps studio choir scratch reclaim
+wait 80
+fps start
+wait 90
+fps studio choir after concert
+shot studio_choir_after_concert
+vhash-seq 30 studio choir after concert

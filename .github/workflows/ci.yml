@@ -173,6 +173,9 @@ jobs:
       - name: Dreamcast 2D layer, house, VMU saves and sound mixer on the host (DC3-DC5, DC8, dc/tests)
         run: make dc-host-test JOBS="$(nproc)"
 
+      - name: Original VMU media replacement and queued settings under ASan/UBSan
+        run: make -C dc/tests/vmu media-test SAN=1 BUILD=../../build/host-vmu-media-san
+
       - name: Upload Dreamcast host screenshots
         if: always()
         uses: actions/upload-artifact@v4

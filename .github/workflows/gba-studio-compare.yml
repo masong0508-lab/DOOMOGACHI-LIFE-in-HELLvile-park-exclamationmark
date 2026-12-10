@@ -1,0 +1,117 @@
+name: GBA paired Studio measurement
+
+on:
+  push:
+    branches: ['measure/gba-studio-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gba-studio-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/cache@v4
+        with:
+          path: ~/apt-debs/*.deb
+          key: apt-gba-${{ runner.os }}-noble-v1
+      - name: Install one shared toolchain and emulator
+        timeout-minutes: 15
+        env:
+          APT_DEBS: /home/runner/apt-debs
+        run: |
+          sh candidate/tools/ci_apt.sh gcc make python3 python3-pil gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+          mkdir -p evidence
+          arm-none-eabi-gcc --version > evidence/compiler.txt
+          dpkg-query -W libmgba-dev > evidence/emulator.txt
+          git -C candidate show -s --format='%H %T' > evidence/source.txt
+      - name: Derive the baseline by undoing only the measured memo
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,shutil,subprocess
+          from pathlib import Path
+          candidate=Path('candidate'); baseline=Path('baseline')
+          shutil.copytree(candidate,baseline,ignore=shutil.ignore_patterns('.git'))
+          overrides=['core/src/studio.c','core/src/studio_int.h','core/src/studio_adv.c']
+          for path in overrides:
+              shutil.copy2(candidate/'gba/benchmarks/studio-before'/Path(path).name,baseline/path)
+          tracked=subprocess.check_output(['git','ls-files','-z'],cwd=candidate).decode().split('\0')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          binding={p:{'candidate':sha(candidate/p),'baseline':sha(baseline/p)} for p in tracked if p}
+          changed={p for p,v in binding.items() if v['candidate']!=v['baseline']}
+          assert changed==set(overrides),changed
+          Path('evidence/source-binding.json').write_text(json.dumps({'overrides':overrides,'tracked_files':binding},indent=2)+'\n')
+          PY
+      - name: Build both complete ordinary cartridges
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            make -C "$tree/gba" -j"$(nproc)" rom harness 2>&1 | tee "evidence/$tree-build.log"
+            arm-none-eabi-nm -n "$tree/gba/build/doomogachi.elf" > "$tree/gba/build/doomogachi.nm"
+            make -C "$tree/gba" sizes > "evidence/$tree-sizes.txt"
+          done
+      - name: Measure ordinary Expert, full choir and scratch-return routes
+        run: |
+          set -euo pipefail
+          cmp baseline/gba/harness/scripts/studio_expert_profile.txt candidate/gba/harness/scripts/studio_expert_profile.txt
+          for tree in baseline candidate; do
+            "$tree/gba/build/harness" "$tree/gba/build/doomogachi.gba" \
+              --script "$tree/gba/harness/scripts/studio_expert_profile.txt" \
+              --nm "$tree/gba/build/doomogachi.nm" --sync-keys --worklog \
+              --require-vblank-flips --shots "evidence/$tree-ordinary-shots" \
+              > "evidence/$tree-ordinary.log" 2>&1
+          done
+      - name: Build both deterministic cartridges
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            make -C "$tree/gba" -j"$(nproc)" PSLICE_DET=1 rom harness 2>&1 | tee "evidence/$tree-deterministic-build.log"
+            arm-none-eabi-nm -n "$tree/gba/build/doomogachi_det.elf" > "$tree/gba/build/doomogachi_det.nm"
+          done
+      - name: Check every deterministic frame and complete screenshot
+        run: |
+          set -euo pipefail
+          for tree in baseline candidate; do
+            "$tree/gba/build/harness" "$tree/gba/build/doomogachi_det.gba" \
+              --script "$tree/gba/harness/scripts/studio_expert_profile.txt" \
+              --nm "$tree/gba/build/doomogachi_det.nm" --sync-keys \
+              --require-vblank-flips --shots "evidence/$tree-deterministic-shots" \
+              > "evidence/$tree-deterministic.log" 2>&1
+          done
+          python3 candidate/gba/tools/compare_studio_measurement.py | tee evidence/comparison.log
+          cat evidence/ordinary-timings.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain reproducible binaries, source overrides and hashes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib,shutil
+          from pathlib import Path
+          root=Path('evidence');root.mkdir(exist_ok=True)
+          for variant in ('baseline','candidate'):
+              out=root/variant;out.mkdir(exist_ok=True)
+              for suffix in ('gba','elf','nm','map'):
+                  for p in (Path(variant)/'gba/build').glob('doomogachi*.'+suffix):shutil.copy2(p,out/p.name)
+              for name in ('studio.c','studio_int.h','studio_adv.c'):
+                  p=Path(variant)/'core/src'/name
+                  if p.exists():shutil.copy2(p,out/name)
+          files=sorted(p for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS.txt')
+          (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in files))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gba-paired-studio-measurements
+          path: evidence/
+          if-no-files-found: error

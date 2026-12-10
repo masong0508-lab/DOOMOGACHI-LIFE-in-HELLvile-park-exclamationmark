@@ -31,7 +31,7 @@ typedef struct {
     int8_t mark_height;
 } Column;
 static Column next_column[HOOF_SLICE_H][HOOF_SLICE_W + 1];
-static int anchor[HOOF_PLACE_NONE][2];
+static int anchor[HOOF_PLACES][2];
 
 
 static int min(int a, int b) { return a < b ? a : b; }
@@ -42,13 +42,14 @@ static int grass_tuft(int x, int y) { return (x * 11 + y * 7) % 5 == 0; }
 static int shrub(int col, int row)
 {
     if (tile[row][col] != '#') return 0;
+    if (row>=9 && row<=10 && col>=9 && col<=10) return 0;
     return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
 }
 
 static uint8_t terrain_paint(char t)
 {
     switch (t) {
-    case '=': case 'L': case 'H': return COL(PEACH,6);
+    case '=': case 'L': case 'H': case 'M': return COL(PEACH,6);
     case ':': return COL(STONE,5);
     case ',': case 'E': case 'S': case 'O': return COL(CANDY,5);
     case '~': return COL(SKY,4);
@@ -96,7 +97,7 @@ void hoof_park_prepare(void)
             next_column[y][x] = next;
         }
     }
-    for (int i = 0; i < HOOF_PLACE_NONE; ++i)
+    for (int i = 0; i < HOOF_PLACES; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
 }
 
@@ -299,7 +300,7 @@ static void terrain_mark(int x, int y)
     int wx = x*CELL, wy = y*CELL;
     char t = tile[y][x];
     int z = next_column[y][x].mark_height;
-    if (t == '=' || t == 'L' || t == 'H') {
+    if (t == '=' || t == 'L' || t == 'H' || t == 'M') {
         /* Inlaid pavers are world-space, including where the lane descends. */
         horizontal(wx+10,wy+37,wx+28,wy+39,z,COL(PEACH,5));
     } else if (t == '~' || t == ':' || t == ',') {
@@ -394,6 +395,27 @@ static void building(int lab)
         int w = lab ? 23 : 28;
         plat_rect(sign.x-w/2,sign.y,w,9,COL(MINT,1));
         plat_text(sign.x-w/2+2,sign.y,lab ? "LAB" : "HOME",PAL_UI_CREAM);
+    }
+}
+
+/* The provisions counter occupies the old two-cell grove beside the lane.
+ * Its frontage and collision cells agree with the overhead map. */
+static void market(void)
+{
+    int door=anchor[HOOF_PLACE_MARKET][0],front=anchor[HOOF_PLACE_MARKET][1]-CELL/2;
+    int x0=9*CELL+5,x1=11*CELL-5,back=9*CELL+5;
+    if(front>camera_y-NEAR_Z||front<camera_y-FAR_Z||
+       x1<camera_x-(camera_y-back)||x0>camera_x+(camera_y-back)) return;
+    box(x0,x1,back,front,0,58,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
+    box(x0-3,x1+3,back-3,front+3,58,65,COL(MINT,5),COL(MINT,3),COL(MINT,2));
+    facade(door-17,door+17,front,0,43,COL(WOOD,2));
+    window(x0+8,front,20,24);
+    box(x1-29,x1-5,front+1,front+14,0,14,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+    box(x1-26,x1-8,front+3,front+12,14,20,COL(CANDY,6),COL(PEACH,5),COL(PEACH,4));
+    Point sign=project(door,front,55);
+    if(camera_y-front<355&&sign.x>=22&&sign.x<WIDTH-22&&sign.y>=TOP&&sign.y+9<BOTTOM) {
+        plat_rect(sign.x-22,sign.y,44,9,COL(MINT,1));
+        plat_text(sign.x-20,sign.y,"MARKET",PAL_UI_CREAM);
     }
 }
 
@@ -524,6 +546,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             }
             col = end + 1;
         }
+        if (row == 10) market();
         if (row == 12) { building(0); bandstand(shelter_supplied); building(1); }
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)

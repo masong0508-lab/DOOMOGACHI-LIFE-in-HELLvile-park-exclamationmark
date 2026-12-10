@@ -29,7 +29,7 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | --- | --- |
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
 | SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
-| A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. After filing the relief receipt, A at home opens Home Together. Release and press again for a separate input. |
+| A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. After filing the relief receipt, A at home opens Home Together, at the market opens its food counter, and at Park Lab opens its work desk. Release and press again for a separate input. |
 | B | Open or close the shared notebook anywhere. Inside, Left opens the household overview and returns to the case file. A switches between the case file and collection. R opens the Parks work order; press R again for the case file. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen or linen bundle before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. At the bandstand after completing the relief order, read the shelter follow-up. |
@@ -117,7 +117,7 @@ the plan refuses without changing the day when they are missing.
 
 ### Preview before choosing a day
 
-On any Home Together, Pantry or Work choice, press **SELECT** (**Y** on
+On any Home Together, Pantry, Work, Household Plans, Market or Lab Work choice, press **SELECT** (**Y** on
 Dreamcast) to see the plan before spending the day. The preview names the
 selected plan and shows both residents' expected activities and needs, and
 the resulting food and funds. A successful work-practice preview also shows
@@ -197,6 +197,75 @@ in the choice; START saves the current day manually.
 
 [Work practice screenshots and verification](../../docs/media/hoof-home-work/README.md)
 
+### Visit the market and the lab work desk
+
+Once the relief receipt is filed, the district has two working destinations
+for ordinary household days. The green-roofed **MARKET** is northwest of the
+MUSIC bandstand. Walk east from home, turn north across the grass before
+reaching the bandstand, and approach the signed counter. The market is
+visible in both the perspective field and overhead map. Press **A/Cross**
+at its door to choose **Buy 2 food (12 funds)** or **Buy 6 food (30 funds)**.
+The six-portion basket costs five funds per serving; it needs 30 opening
+funds and room for all six portions, so it refuses above 93 food. Both
+baskets take one day and the shopper's activity, using the same needs and
+energy requirements as Home Pantry. The other resident follows their real
+home routine and may eat one of the purchased portions. The shopper's
+receipt shows the complete purchase and the actual remaining household
+resources.
+
+Continue east along the main avenue to **PARK LAB**. After the receipt is
+filed, **A/Cross** opens its work desk. **Work a paid shift** reserves the
+active employee's day for sorting field receipts and pays the displayed
+usual wage: `8 + floor(work skill / 20)`. The worker needs at least 45
+fullness, 45 energy and 35 health after the normal daily costs. The shift
+uses another 18 energy. A full funds balance refuses the shift; wages are
+never truncated. The other resident follows their usual routine and can
+earn their own wage when their needs permit. **Practice work (6 funds)**
+is also available at the desk, with the same fee, skill gain and needs as
+the existing Home Work lesson.
+
+Neither destination moves the visitor home. Their saved position and
+absence remain real, while their recorded activity describes the shopping
+or work they completed. The household notebook shows those live needs and
+the visitor's away status. Walking between stations costs no household day.
+All choices support preview, B/Circle cancellation, Maybe tomorrow and an
+explicit START save. A new day is unsaved until START succeeds.
+
+### Share skills, rest individually, or walk together
+
+Inside any original home-plan page, press **L or R** (**L1 or R1** on
+PlayStation) for **Household Plans**. The same shoulder control returns to
+Home Together. Left/Right still cycle the original Together, Pantry and
+Work pages exactly as before. The extra choices have separate consequences:
+
+| Plan | What the actual day does |
+| --- | --- |
+| **Rest for me (1 food)** | The active adult eats one serving and rests. After daily costs, fullness rises by 40, energy by 35 and health by four, bounded at 100. Tired or unwell adults can use it. The housemate keeps their own routine and may work, eat or rest. It requires one opening serving; it cannot use a later kitchen return to pay for the meal. |
+| **Learn from housemate** | The active employee learns from the other employed adult. The tutor needs work skill of at least 40 and more skill than the learner. The learner gains up to ten points, never beyond the tutor's skill. Both need at least 45 fullness, 45 energy and 35 health after daily costs. Both study, spend another 12 energy and gain 12 social points. Neither earns wages; no lesson fee is charged. The preview and receipt show the learner's actual skill and next-work wage. |
+| **Walk in the park** | Both present adults spend the day together, gain 35 social points and use another 14 energy after daily costs. They need at least 35 fullness, 45 energy and 35 health. The walk consumes no food and pays no wages. Both record reciprocal social activities, so one resident cannot also work that day. The household plans the outing from home and returns there; this is a scheduled household activity, not a new explorable region. |
+
+For a naturally earned learning route, let Jules take the existing paid
+practice from the day-zero relief checkpoint. Her skill reaches 40. Switch
+to Riley and choose Learn from housemate: Riley reaches 30 while Jules
+keeps 40, and both spend the day studying. Choose Rest for me on the next
+day; Riley eats and recovers, while tired Jules chooses her own ordinary
+rest. They are then ready for a shared park outing. Nothing is gained just
+by reading the menu, opening a preview or restarting.
+
+For a separate market-and-work route from the same day-zero checkpoint,
+Riley can buy six food and then work a shift at the lab. With the founders'
+initial needs, the market day ends with 59 funds and 14 food, including the
+existing day-one kitchen return; the next lab shift pays Riley and Jules
+nine each, leaving 77 funds and 14 food. These are results of that particular
+route, not guaranteed wages for a hungry or exhausted household.
+
+The native tests cover both residents, actual station travel, preview and
+confirmation, skill and resource caps, unmet needs, stale selections,
+cancellation, held controls, controller-specific text bounds, and save
+round trips. The console scripts extend their existing journeys with all
+five activities and cold-restored household views; each console still
+requires its own exact-build gate before a release claim.
+
 
 On some completed home days, the shelter kitchen sends back two portions.
 This encounter is determined by the founders' seeds and the saved day; a
@@ -222,9 +291,11 @@ On startup the game chooses the newest valid generation. If the newest write is 
 
 ## Scope
 
-The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations and a community bandstand. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
+The playable district is 24 by 18 cells. It contains two adult household members, five field-study stations, a community bandstand, a provisions market and the lab's paid-work desk. Voluntary switching spends no life. The existing life ledger retains 100 playable lives and reveals the count at ten remaining. The existing portable world limit is 1,000 residents. This fixture measures two residents on emulated GBA flash. The controller test covers the main avenue, the gravel approach, the bandstand and lab paths, the sloping field and the overview round-trip, with new branches for the market and work desk. Timed walking segments check a minimum of 29 drawn frames and 29 logic ticks per second.
 
-The current Hoof prototype has English-only authored text. The full M1 shop,
-pet and interior systems, broader careers and schooling, the longer terrestrial
+The current Hoof prototype has English-only authored text. The market sells
+two fixed food baskets; there is one paid work task and bounded work-skill
+learning. Scarce shop stock, career changes and advancement, a house interior,
+pet care, broader schooling, the longer terrestrial
 campaign, neighboring
 regions and later instruments remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

@@ -17,6 +17,8 @@ import zlib
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_care,
                              check_home_shop, check_shop_negative_controls, check_home_work,
                              check_work_routine, check_work_negative_controls)
+from district_plan_checks import (plan_route, restart_route, check_district_day,
+                                  check_district_restart, PLAN_RESULTS)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "gba/tools"))
@@ -797,6 +799,49 @@ def home_shop_journey(journey, care_image):
         "payload_bytes": len(bought)}, indent=2) + "\n")
 
 
+def district_plans_journey(journey, zero_image, practiced_image):
+    """Visit the market/work desk and continue an earned trained household."""
+    summary = {}
+
+    def record(image):
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    for branch, image, plans in (("market", zero_image, ("bulk", "shift")),
+                                  ("household", practiced_image, ("learn", "personal", "outing"))):
+        path = journey.out / f"district-{branch}.sav"
+        path.write_bytes(image)
+        before = record(image)
+        for plan in plans:
+            body = plan_route(plan).replace(f"shot {plan}-result\n", f"shot {plan}-result\n"
+                f"fps start\nwait 60\nexpect-fps 29 district-{plan}\nexpect-logic 29 district-{plan}\n")
+            name = f"district-{plan}"
+            journey.run(name, path, body)
+            after = record(path.read_bytes())
+            state = check_district_day(before, after, plan)
+            log = (journey.out / name / "run.log").read_text()
+            events = home_events(log)
+            require(len(events) == 1 and events[0][:4] == (plan, state["day"], state["food"], state["serial"]),
+                    f"{plan}: held controls, preview or cancellation repeated a day")
+            require(home_preview_events(log) == [(PLAN_RESULTS[plan], state["day"], state["funds"], state["food"])],
+                    f"{plan}: preview disagrees with the real completed workday")
+            require((journey.out / name / f"{plan}-plan.png").read_bytes() ==
+                    (journey.out / name / f"{plan}-preview-returned.png").read_bytes(),
+                    f"{plan}: preview did not return to the same choice")
+            summary[plan] = state
+            before = after
+        plan = plans[-1]
+        name = f"district-{branch}-restart"
+        journey.run(name, path, restart_route(plan))
+        summary[name] = check_district_restart(before, record(path.read_bytes()))
+        require(not home_events((journey.out / name / "run.log").read_text()),
+                "cold restart repeated a district day")
+        require((journey.out / f"district-{plan}" / f"{plan}-household.png").read_bytes() ==
+                (journey.out / name / f"{plan}-restored-household.png").read_bytes(),
+                "the district household view changed after cold restart")
+    (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+
 def home_shop_compat(journey, old_rom):
     """Prove an actual earlier cartridge can read and resave SHOP history."""
     old_rom = old_rom.resolve()
@@ -1409,6 +1454,8 @@ def main():
     home_care_journey(journey, (journey.out / "home-day.sav").read_bytes())
     home_shop_journey(journey, (journey.out / "home-care.sav").read_bytes())
     home_work_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
+    district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
+                           (journey.out / "home-work-practiced.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)
         home_work_compat(journey, args.compat_rom)

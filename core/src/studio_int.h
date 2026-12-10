@@ -211,6 +211,9 @@ void st_popup(const char *title, const char *const *items, int n, uint32_t lock,
               StudioPopDone done);
 int  st_popup_open(void);
 void st_set_tab(int tab);
+int st_tab_needs_select(void);         /* shoulders are pads / pattern / track controls on this view */
+int st_help_rows(UiPrompt *out);       /* up to nine controller-correct rows for the current view */
+void st_file_open_save(void);          /* focus its current page, otherwise the first empty one */
 void st_play_from(int order_pos);       /* toggles: stops if playing     */
 void st_stop(void);
 void st_popup_help(const char *const *help);   /* ST-TOOLS: call right after st_popup: the card's last line says what the highlighted item does */
@@ -260,6 +263,22 @@ int  st_wide(void);                           /* 1 at 320 px and wider */
 #define STUDIO_TABSTATE 64
 void *st_tab_state(int *fresh);
 void st_tab_state_drop(void);                  /* forget it (studio_enter): the next st_tab_state is fresh */
+/* Expert's unchanged note / page-size readout has its own aligned scratch
+ * slice. GBA removes the same bytes from its bake pool; Play and undo keep
+ * their existing storage, and the total scratch claim stays fixed. */
+#if STUDIO_ADV
+#define STUDIO_EXPERT_BYTES 48
+typedef struct StExpertStats {
+    int per_trk[SX_TRACKS];
+    int played, pats_used, page;
+} StExpertStats;
+void *st_expert_state(int *fresh);
+void st_expert_forget(void);
+void st_adv_expert_stats(StExpertStats *out);
+#else
+#define STUDIO_EXPERT_BYTES 0
+#define st_expert_forget() ((void)0)
+#endif
 /* the content rectangle of a tab */
 typedef struct { int x, y, w, h; } StRect;
 StRect st_content(void);

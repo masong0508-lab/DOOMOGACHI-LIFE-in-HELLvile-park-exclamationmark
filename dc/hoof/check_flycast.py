@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "sequel/slice"))
 from home_day_checks import (home_snapshot, home_events, check_home_cancel, check_home_supper,
                              check_home_routine, check_home_care, check_home_shop,
                              check_home_work, check_work_routine, check_work_negative_controls)
+from district_plan_checks import (check_district_day, check_district_restart, PLAN_RESULTS)
 
 
 def vmu_records(vmu):
@@ -101,6 +102,36 @@ def work_branch(build, relief):
         "paid": paid_state, "paid_restored": home_snapshot(final), "negative_controls": negatives}, indent=2) + "\n")
 
 
+def district_branch(build):
+    summary = {}
+    for branch, source, plans in (("market", "home-day-work-cancel", ("bulk", "shift")),
+                                    ("household", "home-day-work-day", ("learn", "personal", "outing"))):
+        previous = vmu_records(build / f"{source}-vmu.bin")
+        for plan in (*plans, f"{branch}-restart"):
+            current = vmu_records(build / f"district-{plan}-vmu.bin")
+            generation = previous[-1][0]
+            if [g for g, _ in current] != [generation, generation+1] or current[0][1] != previous[-1][1]:
+                raise ValueError(f"district {plan}: one save did not retain the prior bank")
+            before, after = previous[-1][1], current[-1][1]
+            log = (build / f"district-{plan}.log").read_text(errors="replace")
+            events = home_events(log)
+            if plan.endswith("-restart"):
+                summary[plan] = check_district_restart(before, after)
+                if events:
+                    raise ValueError("cold restart repeated a district day")
+            else:
+                state = check_district_day(before, after, plan)
+                if len(events) != 1 or events[0][:4] != (plan, state["day"], state["food"], state["serial"]):
+                    raise ValueError(f"{plan}: preview, cancellation or held confirmation repeated a day")
+                previews = [tuple(map(int, values)) for values in re.findall(
+                    r"Hoof: home preview result=(\d+) day=(\d+) funds=(\d+) food=(\d+)", log)]
+                if previews != [(PLAN_RESULTS[plan], state["day"], state["funds"], state["food"])]:
+                    raise ValueError(f"{plan}: the preview disagrees with the actual workday")
+                summary[plan] = state
+            previous = current
+    (build / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+
 def main(build):
     relief = vmu_records(build / "relief-saved-vmu.bin")
     if [generation for generation, _ in relief] != [5, 6]:
@@ -179,6 +210,7 @@ def main(build):
         "shop_restored": home_snapshot(bought_restored[1][1]), "kitchen_return": events[0][-1]}, indent=2) + "\n")
 
     work_branch(build, relief)
+    district_branch(build)
 
     captures = {}
     names = ["title", "park", "overview", "specimen", "notebook", "resumed-notebook", "completed-report", "missing-vmu",
@@ -197,6 +229,9 @@ def main(build):
               "home-work-result", "home-work-needs", "home-work-restored-plan", "home-work-restored-needs",
               "home-work-household", "home-work-needs-returned", "home-work-restored-household",
               "home-work-routine-plan", "home-work-wages", "home-work-wage-needs", "home-work-wage-restored-needs"]
+    names += [f"{plan}-{stage}" for plan in PLAN_RESULTS
+              for stage in ("plan", "preview", "preview-returned", "result", "household")]
+    names += ["market-front", "lab-work-front", "shift-restored-household", "outing-restored-household"]
     for name in names:
         with Image.open(build / "shots" / (name + ".png")) as im:
             frame = im.convert("RGB")
@@ -245,6 +280,14 @@ def main(build):
             raise ValueError("household overview changed the case file or lost cold-boot state")
     if not ImageChops.difference(captures["home-work-needs"], captures["home-work-household"]).getbbox():
         raise ValueError("Left did not open the household overview")
+    for plan in PLAN_RESULTS:
+        if ImageChops.difference(captures[f"{plan}-plan"], captures[f"{plan}-preview-returned"]).getbbox():
+            raise ValueError(f"{plan}: preview changed the selected plan")
+        if not ImageChops.difference(captures[f"{plan}-plan"], captures[f"{plan}-preview"]).getbbox():
+            raise ValueError(f"{plan}: Y did not open the preview")
+    for plan in ("shift", "outing"):
+        if ImageChops.difference(captures[f"{plan}-household"], captures[f"{plan}-restored-household"]).getbbox():
+            raise ValueError(f"{plan}: the household changed after cold restart")
     print(f"Hoof disc: {len(captures)} Flycast captures, both witnesses, relief handovers and payment, "
           "home-day cancellation/supper/rest/recovery/shopping/work practice/later wages and cold restart, 2 cameras, "
           "both notebook checkpoints on VMU A1 and the missing-VMU prompt")

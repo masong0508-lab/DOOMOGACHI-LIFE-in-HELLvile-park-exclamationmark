@@ -1,0 +1,218 @@
+#include "home_day.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static unsigned checks;
+#define CHECK(e) do { ++checks; if(!(e)) { fprintf(stderr,"expanded plans %u: %s\n",__LINE__,#e); exit(1); } } while(0)
+
+static void prepared(HoofSlice *s,const HoofSlice *fixture,unsigned actor)
+{
+    *s=*fixture;
+    if(actor) CHECK(hoof_slice_act(s,HOOF_ACT_SWITCH,s->world.campaign.serial+1u));
+    s->world.home.funds=80; s->world.home.food=6;
+    for(unsigned i=0;i<2;i++) {
+        HoofHomeMember *m=&s->world.home.members[i];
+        m->hunger=m->energy=m->social=m->health=80;
+        m->wage_skill=(uint8_t)(i==actor?20:40);
+    }
+    CHECK(hoof_slice_valid(s));
+}
+
+static void walk(HoofSlice *s,int x,int y)
+{
+    while(s->x!=x) CHECK(hoof_slice_move(s,s->x<x?4:-4,0));
+    while(s->y!=y) CHECK(hoof_slice_move(s,0,s->y<y?4:-4));
+    CHECK(hoof_slice_valid(s));
+}
+
+static void round_trip(const HoofSlice *s,const HoofSlice *before)
+{
+    uint8_t wire[512],again[512];
+    HoofSlice loaded;
+    CHECK(hoof_slice_encode(s,3,wire,sizeof wire));
+    CHECK(!memcmp(wire+460,"HFX5",4)&&!memcmp(wire+492,(uint8_t[16]){0},16));
+    CHECK(hoof_slice_decode(&loaded,wire,sizeof wire));
+    CHECK(!memcmp(&loaded.world.home,&s->world.home,sizeof s->world.home));
+    CHECK(hoof_slice_encode(&loaded,3,again,sizeof again)&&!memcmp(wire,again,sizeof wire));
+    CHECK(s->flags==before->flags&&!memcmp(&s->score,&before->score,sizeof s->score));
+    CHECK(!memcmp(&s->relief,&before->relief,sizeof s->relief));
+    CHECK(!memcmp(&s->world.campaign.life,&before->world.campaign.life,sizeof s->world.campaign.life));
+    CHECK(!memcmp(&s->world.campaign.research,&before->world.campaign.research,sizeof s->world.campaign.research));
+    CHECK(!memcmp(&s->world.campaign.skills,&before->world.campaign.skills,sizeof s->world.campaign.skills));
+    CHECK(!memcmp(s->people,before->people,sizeof s->people));
+}
+
+static void successful_days(const HoofSlice *fixture)
+{
+    static const struct { HoofSliceAction action; unsigned section,choice,result,funds,food,energy,activity; } plans[]={
+        {HOOF_ACT_SHIFT,HOOF_HOME_DESK,0,HOOF_HOME_SCENE_SHIFT,99,8,52,HOOF_HOME_WORK},
+        {HOOF_ACT_BULK_SHOP,HOOF_HOME_MARKET,1,HOOF_HOME_SCENE_BULK_SHOP,60,14,65,HOOF_HOME_SHOP},
+        {HOOF_ACT_PERSONAL_CARE,HOOF_HOME_MORE,0,HOOF_HOME_SCENE_PERSONAL_CARE,90,7,100,HOOF_HOME_REST},
+        {HOOF_ACT_LEARN,HOOF_HOME_MORE,1,HOOF_HOME_SCENE_LEARN,80,8,58,HOOF_HOME_RESEARCH},
+        {HOOF_ACT_OUTING,HOOF_HOME_MORE,2,HOOF_HOME_SCENE_OUTING,80,8,56,HOOF_HOME_SOCIAL}
+    };
+    for(unsigned who=0;who<2;who++) for(unsigned p=0;p<sizeof plans/sizeof plans[0];p++) {
+        HoofSlice s,before,preview;
+        HoofHomeScene scene={0},selection;
+        prepared(&s,fixture,who);
+        if(plans[p].section==HOOF_HOME_MARKET) walk(&s,640,736);
+        if(plans[p].section==HOOF_HOME_DESK) walk(&s,1248,864);
+        CHECK(hoof_home_scene_begin_at(&scene,&s,plans[p].section));
+        for(unsigned c=0;c<plans[p].choice;c++) hoof_home_scene_pick(&scene,1);
+        CHECK(hoof_home_scene_action(&scene)==plans[p].action);
+        before=s; preview=s; selection=scene;
+        CHECK(hoof_home_scene_commit(&selection,&preview)==(int)plans[p].result);
+        CHECK(!memcmp(&s,&before,sizeof s));
+        CHECK(hoof_home_scene_commit(&scene,&s)==(int)plans[p].result);
+        CHECK(!memcmp(&s,&preview,sizeof s));
+        CHECK(s.world.home.day==1&&s.world.campaign.serial==before.world.campaign.serial+1u);
+        CHECK(s.world.home.funds==plans[p].funds&&s.world.home.food==plans[p].food&&s.world.home.materials==6);
+        HoofHomeMember *a=&s.world.home.members[who],*b=&s.world.home.members[1u-who];
+        CHECK(a->energy==plans[p].energy&&a->action==plans[p].activity);
+        CHECK(a->flags==before.world.home.members[who].flags&&b->flags==7);
+        CHECK(a->hunger==(p==2?100:68)&&a->health==(p==2?84:80));
+        CHECK(a->social==(p==3?84:p==4?100:72));
+        CHECK(a->wage_skill==(p==3?30:20)&&b->wage_skill==40);
+        CHECK(b->hunger==68&&b->health==80);
+        CHECK(b->action==(p==3?HOOF_HOME_RESEARCH:p==4?HOOF_HOME_SOCIAL:HOOF_HOME_WORK));
+        CHECK(b->energy==(p==3?58:p==4?56:52));
+        CHECK(a->peer==(p==4?1u-who:HOOF_NONE)&&b->peer==(p==4?who:HOOF_NONE));
+        round_trip(&s,&before);
+        before=s;
+        CHECK(hoof_home_scene_commit(&scene,&s)==HOOF_HOME_SCENE_NONE);
+        CHECK(!hoof_slice_act(&s,plans[p].action,s.world.campaign.serial));
+        CHECK(!memcmp(&s,&before,sizeof s));
+    }
+}
+
+static void model_boundaries(const HoofSlice *fixture)
+{
+    static const unsigned plans[]={HOOF_HOME_PLAN_SHIFT,HOOF_HOME_PLAN_LEARN,HOOF_HOME_PLAN_PERSONAL_CARE,
+        HOOF_HOME_PLAN_OUTING,HOOF_HOME_PLAN_BULK_SHOP};
+    for(unsigned p=0;p<5;p++) for(unsigned reason=0;reason<8;reason++) {
+        HoofSlice s; prepared(&s,fixture,0);
+        HoofHome *h=&s.world.home; HoofCampaign *c=&s.world.campaign;
+        if(reason==0) h->members[0].flags&=(uint8_t)~HOOF_HOME_PRESENT;
+        if(reason==1) h->members[0].flags=HOOF_HOME_PRESENT;
+        if(reason==2) c->life.actor=42;
+        if(reason==3) h->day=UINT32_MAX;
+        if(reason==4) CHECK(hoof_campaign_death(c,c->serial+1u,c->life.actor,1)!=HOOF_IGNORED);
+        if(reason==5) {
+            if(p==2) h->food=0;
+            else if(p==4) h->funds=29;
+            else h->members[0].energy=54;
+        }
+        if(reason==6) {
+            if(p==0) h->funds=HOOF_HOME_FUNDS_MAX-8u;
+            if(p==1) h->members[1].wage_skill=39;
+            if(p==2) h->count=0;
+            if(p==3) h->members[1].hunger=46;
+            if(p==4) h->food=94;
+        }
+        if(reason==7) {
+            if(p==0) h->members[0].hunger=56;
+            if(p==1) h->members[0].wage_skill=40;
+            if(p==2) h->members[0].id=42;
+            if(p==3) h->members[1].energy=54;
+            if(p==4) h->members[0].health=34;
+        }
+        HoofHome old=*h; HoofCampaign prior=*c;
+        CHECK(!hoof_home_day_plan(h,c,h->day+1u,HOOF_PROJECTS,plans[p]));
+        CHECK(!memcmp(h,&old,sizeof old)&&!memcmp(c,&prior,sizeof prior));
+    }
+    HoofSlice s; prepared(&s,fixture,0);
+    HoofHome *h=&s.world.home; HoofCampaign *c=&s.world.campaign;
+    h->funds=HOOF_HOME_FUNDS_MAX-9u; h->members[0].hunger=57; h->members[0].energy=55; h->members[0].health=35;
+    CHECK(hoof_home_day_plan(h,c,1,HOOF_PROJECTS,HOOF_HOME_PLAN_SHIFT));
+    CHECK(h->funds==HOOF_HOME_FUNDS_MAX&&h->members[0].action==HOOF_HOME_WORK&&h->members[0].energy==27);
+    CHECK(h->members[1].action==HOOF_HOME_IDLE); /* No truncated second wage. */
+    prepared(&s,fixture,0); h->funds=30; h->food=93; h->members[0].energy=40; h->members[0].health=35;
+    CHECK(hoof_home_day_plan(h,c,1,HOOF_PROJECTS,HOOF_HOME_PLAN_BULK_SHOP));
+    CHECK(h->food==99&&h->funds==10&&h->members[0].energy==25);
+    prepared(&s,fixture,0); h->funds=30; h->food=0; h->members[1].hunger=40;
+    CHECK(hoof_home_day_plan(h,c,1,HOOF_PROJECTS,HOOF_HOME_PLAN_BULK_SHOP));
+    CHECK(h->food==5&&h->funds==0&&h->members[1].action==HOOF_HOME_EAT);
+    prepared(&s,fixture,0); h->food=1; h->members[0].hunger=h->members[0].energy=0; h->members[0].health=1;
+    CHECK(hoof_home_day_plan(h,c,1,HOOF_PROJECTS,HOOF_HOME_PLAN_PERSONAL_CARE));
+    CHECK(h->food==0&&h->members[0].hunger==40&&h->members[0].energy==35&&h->members[0].health==4);
+    CHECK(h->members[1].action==HOOF_HOME_WORK&&h->funds==90);
+    prepared(&s,fixture,0); h->food=h->funds=0; h->members[0].hunger=h->members[1].hunger=47;
+    h->members[0].energy=h->members[1].energy=55;
+    CHECK(hoof_home_day_plan(h,c,1,HOOF_PROJECTS,HOOF_HOME_PLAN_OUTING));
+    CHECK(h->food==0&&h->funds==0&&h->members[0].energy==31&&h->members[1].hunger==35);
+    for(unsigned skill=30;skill<100;skill++) {
+        prepared(&s,fixture,0); h->members[0].wage_skill=(uint8_t)skill;
+        h->members[1].wage_skill=(uint8_t)(skill<40?40:skill+1);
+        h->members[0].hunger=h->members[1].hunger=57;
+        h->members[0].energy=h->members[1].energy=55;
+        unsigned target=skill<40?40:skill+1;
+        CHECK(hoof_home_day_plan(h,c,1,HOOF_SURVEY,HOOF_HOME_PLAN_LEARN));
+        CHECK(h->members[0].wage_skill==target&&h->members[1].wage_skill==target);
+        CHECK(h->funds==80&&h->members[0].energy==33&&h->members[1].energy==33);
+        CHECK(!memcmp(&c->research,&fixture->world.campaign.research,sizeof c->research));
+    }
+}
+
+static void scene_and_location_guards(const HoofSlice *fixture)
+{
+    static const unsigned sections[]={HOOF_HOME_MORE,HOOF_HOME_MARKET,HOOF_HOME_DESK};
+    for(unsigned p=0;p<3;p++) for(unsigned reason=0;reason<6;reason++) {
+        HoofSlice s; prepared(&s,fixture,0);
+        if(p==1) walk(&s,640,736);
+        if(p==2) walk(&s,1248,864);
+        HoofHomeScene scene={0};
+        CHECK(hoof_home_scene_begin_at(&scene,&s,sections[p]));
+        if(reason==0) hoof_home_scene_leave(&scene);
+        if(reason==1) hoof_home_scene_pick(&scene,-1);
+        if(reason==2) ++s.world.campaign.serial;
+        if(reason==3) walk(&s,s.x+80,s.y);
+        if(reason==4) scene.choice=99;
+        if(reason==5) scene.section=HOOF_HOME_SECTIONS;
+        HoofSlice before=s;
+        int result=hoof_home_scene_commit(&scene,&s);
+        if(result!=(reason==0?HOOF_HOME_SCENE_NONE:reason==1?HOOF_HOME_SCENE_CANCEL:HOOF_HOME_SCENE_STALE))
+            fprintf(stderr,"scene section %u reason %u result %d place %u at %u,%u\n",sections[p],reason,result,(unsigned)hoof_slice_near(&s),s.x,s.y);
+        CHECK(result==(reason==0?HOOF_HOME_SCENE_NONE:
+              reason==1?HOOF_HOME_SCENE_CANCEL:HOOF_HOME_SCENE_STALE));
+        CHECK(!memcmp(&s,&before,sizeof s));
+    }
+    HoofSlice s; prepared(&s,fixture,0);
+    HoofSlice before=s;
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_SHIFT,s.world.campaign.serial+1u));
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_BULK_SHOP,s.world.campaign.serial+1u));
+    CHECK(!memcmp(&s,&before,sizeof s));
+    walk(&s,640,736);
+    before=s;
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_LEARN,s.world.campaign.serial+1u));
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_PERSONAL_CARE,s.world.campaign.serial+1u));
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_OUTING,s.world.campaign.serial+1u));
+    CHECK(!memcmp(&s,&before,sizeof s));
+    CHECK(hoof_slice_act(&s,HOOF_ACT_SHOP,s.world.campaign.serial+1u));
+    CHECK(s.world.home.members[0].flags==6&&s.world.home.members[0].action==HOOF_HOME_SHOP);
+    walk(&s,640,864); walk(&s,1248,864);
+    for(unsigned i=0;i<2;i++) s.world.home.members[i].hunger=s.world.home.members[i].energy=80;
+    CHECK(hoof_slice_act(&s,HOOF_ACT_WORK_PRACTICE,s.world.campaign.serial+1u));
+    CHECK(s.world.home.members[0].flags==6&&s.world.home.members[0].action==HOOF_HOME_RESEARCH);
+    CHECK(s.world.home.members[0].wage_skill==30&&hoof_slice_valid(&s));
+    hoof_slice_new(&s); walk(&s,640,736); before=s;
+    HoofHomeScene scene={0};
+    CHECK(!hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_MARKET));
+    CHECK(!hoof_slice_act(&s,HOOF_ACT_BULK_SHOP,s.world.campaign.serial+1u));
+    CHECK(!memcmp(&s,&before,sizeof s));
+}
+
+int main(int argc,char **argv)
+{
+    FILE *input=argc==2?fopen(argv[1],"rb"):NULL;
+    uint8_t wire[512]; HoofSlice fixture;
+    CHECK(input);
+    CHECK(fread(wire,1,sizeof wire,input)==sizeof wire&&fgetc(input)==EOF);
+    fclose(input);
+    CHECK(hoof_slice_decode(&fixture,wire,sizeof wire));
+    successful_days(&fixture);
+    model_boundaries(&fixture);
+    scene_and_location_guards(&fixture);
+    printf("Hoof district jobs and household plans: %u checks passed\n",checks);
+    return 0;
+}

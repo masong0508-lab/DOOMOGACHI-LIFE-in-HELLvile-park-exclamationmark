@@ -346,6 +346,22 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	    --script $(DC)/hoof/home_work_wages_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-wages-restart.log 2>&1
 	cat $(BUILD)/home-day-work-wages-restart.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-wages-restart-vmu.bin
+	$(PYTHON) $(DC)/hoof/district_scripts.py $(BUILD)
+	mkdir -p $(BUILD)/district-market-run/system/dc $(BUILD)/district-household-run/system/dc
+	cp $(BUILD)/home-day-work-cancel-vmu.bin $(BUILD)/district-market-run/system/dc/vmu_save_A1.bin
+	cp $(BUILD)/home-day-work-day-vmu.bin $(BUILD)/district-household-run/system/dc/vmu_save_A1.bin
+	@set -e; for plan in bulk shift market-restart; do \
+	    $(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-market-run \
+	        --script $(BUILD)/district-scripts/$$plan.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/district-$$plan.log 2>&1; \
+	    cat $(BUILD)/district-$$plan.log; \
+	    cp $(BUILD)/district-market-run/system/dc/vmu_save_A1.bin $(BUILD)/district-$$plan-vmu.bin; \
+	done
+	@set -e; for plan in learn personal outing household-restart; do \
+	    $(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-household-run \
+	        --script $(BUILD)/district-scripts/$$plan.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/district-$$plan.log 2>&1; \
+	    cat $(BUILD)/district-$$plan.log; \
+	    cp $(BUILD)/district-household-run/system/dc/vmu_save_A1.bin $(BUILD)/district-$$plan-vmu.bin; \
+	done
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300

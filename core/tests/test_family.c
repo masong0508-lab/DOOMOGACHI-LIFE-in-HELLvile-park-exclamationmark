@@ -1281,6 +1281,142 @@ TEST(family_autonomy_never_fakes_consumable_or_ghost_care)
     CHECK_EQ(town_res(b)->stat[STAT_HYGIENE], 1);
 }
 
+TEST(family_autonomy_waits_for_travellers_and_the_controlled_member)
+{
+    int a, b, s;
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = adult_open(0);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    for (s = 0; s < STAT_COUNT; s++) town_res(b)->stat[s] = 100;
+    town_res(b)->stat[STAT_CORRUPTION] = 0;
+    town_res(b)->stat[STAT_SOCIAL] = 1;
+    town_res(b)->flags |= RF_TRAVELER;
+    family_care(a);                 /* only the resident needs care */
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 1);
+    CHECK_EQ(family_find(b)->spare, 0);
+    town_res(b)->flags &= (uint8_t)~RF_TRAVELER;
+    CHECK_EQ(family_freewill_daily(), 1);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 11);
+
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_THEY);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    family_care(a);
+    playas_new_life_arm();
+    CHECK(playas_switch(b, PLAYAS_SWITCH_INSTANT));
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(family_find(b)->spare, 0);
+}
+
+TEST(family_helpers_do_not_reward_or_dispatch_travellers)
+{
+    int a, items;
+    uint32_t money;
+    DoomoRng rng;
+    fresh_free_play();
+    a = adult_open(0);
+    CHECK(a >= 0);
+    if (a < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    family_bond_add(a, 12);
+    town_res(a)->flags |= RF_TRAVELER;
+    money = doomo_town.money; items = inv_total(); rng = doomo_rng;
+    CHECK_EQ(family_helper_count(0), 0);
+    CHECK_EQ(family_helper_count(1), 0);
+    CHECK_EQ(family_helper_pick(1), -1);
+    CHECK(!family_help_do(a));
+    CHECK(!family_away_start(a));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(doomo_town.money, money);
+    CHECK_EQ(inv_total(), items);
+    CHECK(!memcmp(&rng, &doomo_rng, sizeof rng));
+    town_res(a)->flags &= (uint8_t)~RF_TRAVELER;
+    CHECK_EQ(family_helper_count(1), 1);
+    CHECK(family_away_start(a));
+}
+
+TEST(family_away_cancellation_is_a_saved_nonrewarding_action)
+{
+    uint8_t before[FAMILY_SZ_WORST], after[FAMILY_SZ_WORST];
+    int a, b, items;
+    uint32_t money, day, n;
+    DoomoRng rng;
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_THEY);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    family_bond_add(a, 12);
+    CHECK(family_away_ready(a));
+    CHECK(!family_away_ready(b));
+    CHECK(family_away_start(a));
+    CHECK(!family_away_ready(a));
+    n = family_save(before, sizeof before);
+    CHECK_EQ_U(n, FAMILY_SEC_HEAD + 16u);
+    CHECK_EQ(before[FAMILY_SEC_HEAD + 5], 1);
+    money = doomo_town.money; items = inv_total(); day = doomo_town.day; rng = doomo_rng;
+    CHECK(!family_away_cancel(b));
+    CHECK_EQ(family_away_id(), a);
+    CHECK(family_away_cancel(a));
+    CHECK(!family_away_cancel(a));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK(!family_away_return());
+    CHECK_EQ(doomo_town.money, money);
+    CHECK_EQ(inv_total(), items);
+    CHECK_EQ(doomo_town.day, day);
+    CHECK(!memcmp(&rng, &doomo_rng, sizeof rng));
+    CHECK_EQ_U(family_save(after, sizeof after), n);
+    CHECK_EQ(after[FAMILY_SEC_HEAD + 5], 0);
+    before[FAMILY_SEC_HEAD + 5] = 0;
+    CHECK(!memcmp(before, after, n));
+    CHECK(family_load(after, n));
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(family_count(), 2);
+    CHECK_EQ(family_member(0), a);
+    CHECK_EQ(family_member(1), b);
+}
+
+TEST(family_helper_and_caregiver_age_follow_the_live_resident)
+{
+    int a, child, items;
+    uint32_t money;
+    fresh_free_play();
+    a = adult_open(0);
+    CHECK(a >= 0);
+    if (a < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    child = family_pool_add(FAMROLE_CHILD, LIFE_CHILD, 6u, "Pip", PRONOUN_THEY);
+    CHECK(child >= FAMILY_POOL_FIRST);
+    family_bond_add(a, 12);
+    town_res(a)->flags &= (uint8_t)~RF_TRAVELER;
+    resident_set_stage(town_res(a), LIFE_CHILD);
+    CHECK_EQ(family_find(a)->stage, LIFE_ADULT); /* the daily roster refresh has not run */
+    CHECK(!family_away_ready(a));
+    CHECK_EQ(family_helper_count(1), 0);
+    CHECK(!family_away_start(a));
+    money = doomo_town.money; items = inv_total();
+    CHECK_EQ(family_help_do(a), 2);              /* a child's small gift, never an adult wage */
+    CHECK_EQ(doomo_town.money, money);
+    CHECK_EQ(inv_total(), items + 1);
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 0);
+    CHECK_EQ(family_find(child)->spare, 0);
+    resident_set_stage(town_res(a), LIFE_ADULT);
+    CHECK(family_away_start(a));
+    resident_set_stage(town_res(a), LIFE_CHILD);
+    items = inv_total();
+    CHECK(!family_away_return());
+    CHECK_EQ(family_away_id(), -1);
+    CHECK_EQ(doomo_town.money, money);
+    CHECK_EQ(inv_total(), items);
+}
+
 TEST(family_pets_are_real_members_with_needs)
 {
     int a, b, p, d, kind;

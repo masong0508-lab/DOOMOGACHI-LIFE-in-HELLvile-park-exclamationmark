@@ -43,6 +43,7 @@ int st_adv_box(void) { return g_box; }
 
 void st_adv_enter(int slot)
 {
+    st_expert_forget();
     studio.aview = 0; studio.asel = 0; studio.atop = 0; mix_col = 0;
     studio.osel = studio.otop = 0;
     g_pat = g_trk = g_stp = g_top = 0; g_box = 0; g_cw = g_ch = g_cdrum = 0; memset(g_note, 0, sizeof(g_note));
@@ -396,7 +397,7 @@ static void do_pass_del(int at)
 }
 
 static void to_mix_view(void) { studio.aview = 2; studio.asel = 0; studio.atop = 0; audio_sfx(SFX_SELECT); }
-static void to_expert_view(void) { studio.aview = 3; studio.asel = 0; studio.atop = 0; audio_sfx(SFX_SELECT); }
+static void to_expert_view(void) { st_expert_forget(); studio.aview = 3; studio.asel = 0; studio.atop = 0; audio_sfx(SFX_SELECT); }
 static void to_part_view(void) { studio.aview = 1; studio.asel = 0; studio.atop = 0; audio_sfx(SFX_SELECT); }
 static void to_lyric_view(void) { studio.aview = 5; studio.asel = 0; studio.atop = 0; audio_sfx(SFX_SELECT); }
 
@@ -1440,12 +1441,8 @@ static void grid_draw(StRect r)
 }
 
 /* ---- the Expert view: the Free notes switch, note counts and a memory meter ------------------------------------------------ */
-typedef struct ExStats {
-    int per_trk[SX_TRACKS];             /* notes in the patterns the arrangement uses (each pattern once) */
-    int played;                         /* notes the whole song plays (patterns counted every pass) */
-    int pats_used;                      /* distinct patterns the arrangement plays */
-    int page;                           /* bytes of the encoded book page (0 = does not fit) */
-} ExStats;
+typedef struct ExMemo { uint32_t owner; StExpertStats stats; } ExMemo;
+DOOMO_STATIC_ASSERT(sizeof(ExMemo) <= STUDIO_EXPERT_BYTES, expert_memo_fits_scratch);
 
 static int ex_cell_is_note(int trk, int v) { return trk == 3 ? v > 0 : v >= 2 && v != SONG_HOLD; }
 
@@ -1456,7 +1453,9 @@ static int ex_pat_notes(int pat, int trk)
     return n;
 }
 
-static void ex_stats(ExStats *e)
+/* Keep the encode buffer on the cold path's stack, not expert_draw's steady
+ * frame. The numbers and encoded page size use the original calculation. */
+static __attribute__((noinline)) void ex_stats(StExpertStats *e)
 {
     uint8_t used[SX_PATTERNS], buf[SONGX_PAGE_BYTES];
     int i, n, t, sec, pass, pat, nt = mix_tracks();
@@ -1472,6 +1471,15 @@ static void ex_stats(ExStats *e)
     for (pat = 0; pat < SX_PATTERNS; pat++)
         if (used[pat]) for (t = 0; t < nt; t++) e->per_trk[t] += ex_pat_notes(pat, t);
     e->page = (int)songx_encode(SS, X, buf, sizeof(buf));
+}
+
+void st_adv_expert_stats(StExpertStats *out)
+{
+    int fresh = 0;
+    ExMemo *m = (ExMemo *)st_expert_state(&fresh);
+    if (!m) { ex_stats(out); return; }
+    if (fresh) ex_stats(&m->stats);
+    *out = m->stats;
 }
 
 static void expert_update(void)
@@ -1497,9 +1505,9 @@ static void expert_draw(StRect r)
     const UiStyle *st = ui_style(WIN_CREAM);
     int rh = st_wide() ? 15 : 12, nt = mix_tracks(), i, y = r.y + 6 + rh, bx = r.x + r.w - 76;
     int blocks = SX_POOL - songx_blocks_free(X);
-    ExStats e;
+    StExpertStats e;
     char buf[40];
-    ex_stats(&e);
+    st_adv_expert_stats(&e);
     st_panel(r.x, r.y, r.w, r.h, WIN_CREAM);
     ui_text(r.x + 12, r.y + 5, "Expert", st->text);
     {   /* the switch */
@@ -1550,10 +1558,12 @@ static void expert_draw(StRect r)
 
 void tab_order_adv_update(void)
 {
+    int view = studio.aview;
     b_eaten = 0;
     if (!X->version) return;
     if (X->arrange_len < 1 || studio.osel >= X->arrange_len) studio.osel = 0;
     if (studio.aview == 5) lyric_update(); else if (studio.aview == 4) grid_update(); else if (studio.aview == 3) expert_update(); else if (studio.aview == 2) mix_update(); else if (studio.aview) part_update(); else arrange_update();
+    if (studio.aview != view) st_expert_forget();
 }
 
 /* ---- draw ------------------------------------------------------------------------------------------------------------- */
@@ -1844,7 +1854,7 @@ int st_adv_prompts(UiPrompt *p)
         PR(BTN_SELECT, 3, "Tools");
         PR(BTN_B, 4, "Back");
     } else if (studio.aview == 3) {
-        PR(BTN_A | BTN_LEFT | BTN_RIGHT, 0, studio.asel ? "Open" : "Switch");
+        PR(BTN_A, 0, studio.asel ? "Open" : "Switch");
         PR(BTN_START, 1, st_play_verb());
         PR(BTN_B, 2, "Back");
     } else if (studio.aview == 2) {

@@ -46,7 +46,7 @@ performance measurements.
 | `core/src/studio_help.c` | ST-EASY: one-line help per tab, the control card, tab labels, the Studio level |
 | `core/src/studio_gen.c` | composer, lyric writer, 14 templates, choir fills, parts, auto-fit, word filter |
 | `core/src/unlocks_studio.c` | unlock ids 240..255 and the activities |
-| `core/tests/test_studio.c`, `core/tests/scripts/studio.txt`, `studio_easy.txt` | tests and the runner tours |
+| `core/tests/test_studio.c`, `core/tests/scripts/studio.txt`, `studio_easy.txt`, `studio_session.txt` | tests and the runner tours |
 | `core/tests/test_studio_play.c`, `core/tests/scripts/studio_play.txt` | the PLAY tab: tests and the runner tour |
 
 You find it in the **Concert Hall** (activities table `doomo_activities_studio`,
@@ -65,18 +65,19 @@ pattern plays as "in Order 2,3,5" (its slots in the ORDER tab).
 
 | Anywhere | |
 |---|---|
-| L / R | previous / next tab (in NOTES: previous / next pattern; in PLAY they are pads: use SELECT + L / R) |
+| L / R | previous / next tab; NOTES uses them for patterns, PLAY for pads, and Advanced Note grid for tracks, so use SELECT + L / R in those views |
 | SELECT + L / R | previous / next tab from any tab [L2 / R2] |
 | SELECT (tap) | the tab's tools menu |
 | SELECT + B | undo [Triangle] |
-| SELECT + A | redo [Square] (ST-EASY) |
-| SELECT + UP | "?": the control card of the tab (ST-EASY) |
+| SELECT + A | redo [Square], except PLAY where it changes the chord set |
+| SELECT + UP | the tab's control card, except PLAY where it raises the octave; PLAY's tools menu has **Buttons and help** |
 | START | play / stop, the prompt bar names the target: "Play song", "Play from here", "Stop" (ST-EASY) |
 | B | leave the studio (asks if the song is unsaved; in NOTES: erase / tie) |
 
 ### Easy mode (ST-EASY, 2026-11-15)
-The first package of the studio overhaul (`design/STUDIO_PLAN.md` 2.1, 2.2, 2.3). Easy is the only level there is
-for now; the Studio level switch (FILE) is stored and shown. Advanced is ST-ADV's: see "ST-ADV screens" below.
+The first package of the studio overhaul (`design/STUDIO_PLAN.md` 2.1, 2.2, 2.3). The Studio level switch in FILE
+selects Easy or Advanced. Advanced adds the arrangement and its part, mix, Expert, note-grid and lyric views on
+builds with arrangement pages. See "ST-ADV screens" below.
 
 * **Start a song.** The studio opens on it when the song is empty (a new save, or an empty page) and FILE's
   "New song..." opens it again. It lives on the SONG tab (`studio.card`; the picks, the seed and the row are in
@@ -93,7 +94,7 @@ for now; the Studio level switch (FILE) is stored and shown. Advanced is ST-ADV'
   `studio_compose_scale()` (`studio_compose` is unchanged for every other caller).
 * **One line per tab** (`st_tab_help`, at most 36 glyphs so it fits the 240 px bar). It replaces the prompt bar when a
   tab opens until the first button press on it (30 s at most), and never again once an edit was made in the visit.
-* **The control card** (SELECT + UP, "?" on the pads that have it): a popup with the one-line help, this tab's buttons
+* **The control card** (SELECT + UP, or PLAY tools > Buttons and help): a popup with the one-line help, this tab's buttons
   and the buttons every tab has, written with the pad's own names (the prompt bar's glyph builder). A, B or START
   closes it.
 * **START always plays**, second press stops, and the bar says what it plays: "Play from here" on NOTES (the pattern
@@ -110,9 +111,10 @@ for now; the Studio level switch (FILE) is stored and shown. Advanced is ST-ADV'
 * **The cursor's cell on NOTES**, one line under the grid: "Bar 2, beat 3, Lead: E4 (3rd of C)", "... Harmony: F#4
   (off the scale)", "... Bass: hold", "... Drums: Snare". It falls back to shorter forms until it fits; the text is
   cached and rebuilt only when the cell, the key or the scale change.
-* **Tab labels.** Start, Edit, Arrange, Words, Choir, Show, File (the old Song, Notes, Order, Lyrics, Choir, Stage,
-  File). The current tab spells its name; when the strip is too narrow for all names (240x160) the others show
-  L and R beside it (the neighbours that L / R reach) and their number.
+* **Tab labels.** Start, Edit, Play, Arrange, Words, Choir, Show and File. The trail shows the previous, current and
+  next tab. On Edit, Play and the Advanced Note grid, arrows identify the neighbours and the right side names
+  the controller's SELECT + L / R chord. Other views label the neighbouring tabs with that controller's shoulder
+  names, including L1 / R1 on PS1. The tempo badge occupies the remaining space on those views.
 * **Studio level** (FILE row, A or LEFT / RIGHT toggles): Easy or Advanced, in `st_easy()->level` and bit 15 of
   `studio_stats.lines` (`STUDIO_LINES_LEVEL`; the lyric-line count is the low 15 bits, `STUDIO_LINES()`), so it
   rides in the existing `'SONG'` chunk with no new save tag; an old save reads Easy. On Advanced the ORDER tab becomes the arrangement
@@ -162,7 +164,7 @@ notes; a take is written into the song with the count-in and quantize; the drum 
 | SELECT + A | chord set: the song's / I IV V vi | |
 | SELECT + START | record: a count-in of four clicks, then the loop and the take; again (or START) ends the take | the same |
 | START | listen: loop the chosen part; again stops | the same |
-| SELECT (tap) | Play tools: Notes / Drums, Next track (lead, harmony, bass), Quantize (off, 1/4, 1/8, 1/16), Overdub / Replace, Loop part (whole pattern, bar 1, bar 2), Next pattern, Chord set, and Record a take (on the GBA: Notes 1-4 / 5-8 instead; there SELECT+START records) | |
+| SELECT (tap) | Play tools: Notes / Drums, Next track (lead, harmony, bass), Quantize (off, 1/4, 1/8, 1/16), Overdub / Replace, Loop part (whole pattern, bar 1, bar 2), Next pattern, Chord set, Record a take, Metronome on / off, and Buttons and help; GBA replaces Record a take with Notes 1-4 / 5-8 and records with SELECT + START | |
 
 * **Jam.** A held pad holds its note (`song_jam_on` / `song_jam_off`): the track's own channel and instrument, over the
   song if it plays (tone channel 0 with the lead instrument by default). Several pads: the last one pressed wins, a
@@ -241,6 +243,40 @@ confirmations), **New song...** (the Start card, with a confirmation when the so
 **Inspire me!**, undo and redo (with the number of steps), the **Studio level** and leave. The list is 13 rows and
 scrolls (`studio.ftop`) when the screen is too short (240x160 shows 11). Saving into the book is kept in memory and
 written with the game save (the `'SONG'` chunk).
+
+### Session safety and control corrections (2026-12-10)
+
+Inspire asks **Replace your song?** before opening its citizen picker when the working song has unsaved edits.
+This applies to both FILE and the Start card. The confirmation defaults to No; cancelling the picker also keeps
+the song. Deleting the currently open song-book page preserves the working copy and marks it unsaved. Saving
+to an occupied page preserves that page's current Favorite choice, including a choice made since the song was opened.
+
+Leaving an unsaved song offers **Keep writing**, **Save to song book** and **Leave (unsaved!)**. Save to song book
+opens FILE on the current saved page, or the first empty page for a new song. If the book is full it focuses page 1.
+The player then chooses Save here and accepts any overwrite confirmation. This route does not save or leave on its own.
+In the Concert Hit Parade, removing a single also requires confirmation and defaults to No.
+
+The GBA input mapper turns SELECT + A / B into logical X / Y. PLAY now accepts those mapped events for changing
+the chord set and undoing a live take; undo keeps the loop running. Its tools menu opens a dedicated control card,
+leaving SELECT + UP / DOWN available for octave shifts. Advanced cards describe their current view, including
+Expert and the Note grid, and the FILE level status names the tools that are available.
+
+Concert Hall may borrow the shared scene scratch. If it replaces a large whole-song undo's raw before-image,
+Studio discards that entire unavailable undo step, including its joined arrangement record, and older history.
+Later small undo steps remain available. This prevents a partial restore with the current song and an old
+arrangement. Redo remains scratch-backed and is lost when another scene claims that scratch.
+
+Expert's note counts and encoded page-size readout now use a separate, explicitly owned 48-byte scratch memo.
+Edits, undo/redo, loads, view changes and scratch reclamation invalidate it. The calculation is unchanged; it runs
+on the next read instead of every unchanged frame. The slice is separate from PLAY's 64-byte settings and the
+undo/redo state. On GBA it takes 48 bytes from the baked-image pixel pool, with the same total scratch claim and
+complete-image allocation checks. It adds no persistent RAM. Performance conclusions require the paired GBA
+windows in `gba/harness/scripts/studio_expert_profile.txt`: cold Expert entry, steady and edited Expert, maximum
+choir, and the choir after Concert has borrowed scratch. This source change alone is not a whole-scene FPS result.
+
+The `studio_session_*` native tests cover these paths, including the real GBA input synthesis and memo invalidation.
+`core/tests/scripts/studio_session.txt` exercises the visible confirmations, save route, contextual cards, full choir
+and Concert return at 240x160 and 320x240 with GBA, PS1 and Dreamcast button labels.
 
 ## Function ledger (ST-PLAY: the PLAY tab and its tools)
 

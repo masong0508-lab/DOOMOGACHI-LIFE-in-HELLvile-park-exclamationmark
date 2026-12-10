@@ -1332,21 +1332,25 @@ int family_events_daily(void)
 static int helper_ready_(int i)
 {
     int id;
+    const DoomoResident *r;
     if (i < 0 || i >= fam_n_ || fam_[i].role == FAMROLE_PET || (bond_[i] & 15u) < 5) return 0;
     id = fam_[i].id;
     if (id == playas_avatar() || (away_on_ && id == away_id_)) return 0;
-    return id >= FAMILY_POOL_FIRST || res_lives_(town_res(id));
+    if (is_pool(id)) return 1;
+    r = town_res(id);
+    return res_lives_(r) && !(r->flags & RF_TRAVELER);
 }
 
 int family_help_do(int id)
 {
-    int i = find_slot(id), kind;
+    int i = find_slot(id), kind, stage;
     char msg[NEWS_LEN];
     if (!helper_ready_(i)) return 0;
-    if (fam_[i].stage == LIFE_BABY || fam_[i].stage == LIFE_TODDLER) {
+    stage = stage_of(id, fam_[i].stage);
+    if (stage == LIFE_BABY || stage == LIFE_TODDLER) {
         doomo_snprintf(msg, sizeof(msg), "%s gave you a big smile today.", member_name_(id));
         kind = 3;
-    } else if (fam_[i].stage == LIFE_CHILD) {
+    } else if (stage == LIFE_CHILD) {
         static const uint8_t gifts[3] = { ITEM_CUPCAKE, ITEM_FLOWERS, ITEM_PLUSHIE };
         inv_add(gifts[sim_rand(3)], 1);
         doomo_snprintf(msg, sizeof(msg), "%s left a little gift in your bag!", member_name_(id));
@@ -1368,8 +1372,9 @@ int family_away_id(void) { return away_on_ ? (int)away_id_ : -1; }
 
 static int away_can_(const FamilyMember *m)
 {
+    int stage = stage_of(m->id, m->stage);
     return m->role != FAMROLE_PET && m->id != playas_avatar() &&
-           (m->stage == LIFE_ADULT || m->stage == LIFE_ELDER || m->stage == LIFE_TEEN);
+           (stage == LIFE_ADULT || stage == LIFE_ELDER || stage == LIFE_TEEN);
 }
 
 /* Keep a warned member home for care. A trip already underway can still return. */
@@ -1378,17 +1383,29 @@ static int away_can_depart_(const FamilyMember *m)
     return m->id != family_disaster_target() && away_can_(m);
 }
 
-int family_away_start(int id)
+int family_away_ready(int id)
 {
     int i = find_slot(id);
+    return !away_on_ && helper_ready_(i) && away_can_depart_(&fam_[i]);
+}
+
+int family_away_start(int id)
+{
     char msg[NEWS_LEN];
-    if (away_on_ || !helper_ready_(i) || !away_can_depart_(&fam_[i])) return 0;
+    if (!family_away_ready(id)) return 0;
     away_on_ = 1;
     away_id_ = (uint16_t)id;
     if (will_ != FAMILY_WILL_SUBCONSCIOUS) {
         doomo_snprintf(msg, sizeof(msg), "%s headed out to lend a hand today.", member_name_(id));
         sim_news_push(msg);
     }
+    return 1;
+}
+
+int family_away_cancel(int id)
+{
+    if (!away_on_ || away_id_ != id) return 0;
+    away_on_ = 0;
     return 1;
 }
 
@@ -1463,10 +1480,10 @@ void family_freewill_set(int level)
 static int care_present_(const FamilyMember *m)
 {
     const DoomoResident *r;
-    if (m->id == family_away_id()) return 0;
+    if (m->id == family_away_id() || m->id == playas_avatar()) return 0;
     if (is_pool(m->id)) return 1;
     r = town_res(m->id);
-    return r && (r->status == RES_ALIVE || r->status == RES_GHOST);
+    return res_lives_(r) && !(r->flags & RF_TRAVELER);
 }
 
 static int care_need_(const FamilyMember *m, int *value)
@@ -1493,8 +1510,10 @@ static int care_need_(const FamilyMember *m, int *value)
 static int can_care_(const FamilyMember *m)
 {
     const DoomoResident *r;
+    int stage;
     if (!care_present_(m) || m->role == FAMROLE_PET || m->id == playas_avatar()) return 0;
-    if (m->stage != LIFE_ADULT && m->stage != LIFE_ELDER && m->stage != LIFE_TEEN) return 0;
+    stage = stage_of(m->id, m->stage);
+    if (stage != LIFE_ADULT && stage != LIFE_ELDER && stage != LIFE_TEEN) return 0;
     if (is_pool(m->id)) return 1;
     r = town_res(m->id);
     return r->status == RES_ALIVE && r->stat[STAT_HEALTH] >= 25 && r->stat[STAT_ENERGY] >= 15;
