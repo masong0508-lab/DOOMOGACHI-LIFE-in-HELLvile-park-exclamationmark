@@ -251,8 +251,8 @@ r3d_flat_loop:
 @ Returns 1 = column finished, 2 = max distance reached (the caller runs
 @ the floor / ceiling to the horizon), 3 / 4 = boundary with res 0 / 1
 @ not handled here (the caller runs the C boundary(), then calls again).
-@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] done, [sp+12] s,
-@ [sp+16] maxd.
+@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] maxd, [sp+12] s,
+@ [sp+16] alignment.
     .equ CS_D,      52
     .equ CS_W0,     56
     .equ CS_W1,     60
@@ -328,7 +328,7 @@ r3d_column_asm:
     sub     sp, sp, #20
     str     r0, [sp, #12]
     ldr     r12, [r0, #48]
-    str     r12, [sp, #16]              @ maxd
+    str     r12, [sp, #8]               @ maxd
     mov     r11, r0
 
     @ ======== walk (r11 = s) ========
@@ -366,55 +366,26 @@ r3d_column_asm:
     bhs     .Lw_y
     b       .Lw_x
 .Lw_x_diff:
-    sub     r10, r0, r2                 @ d = boundary distance
-    mov     r11, #0
+    sub     r10, r0, r2                 @ distance and side of this boundary
+    mov     r7, #0
     b       .Lw_diff
 .Lw_y_diff:
     sub     r10, r1, r3
-    mov     r11, #1
+    mov     r7, #1
 .Lw_diff:
-    sub     r6, r6, r9                  @ store the byte offset at the boundary
-    @ the max distance is only checked here and at the map's edge: the
-    @ identical cells walked past it change nothing
-    ldr     r9, [sp, #16]
-    cmp     r10, r9
-    bhs     .Lw_far
-    ldr     r9, [sp, #12]
-    stmia   r9, {r0-r6}
-    str     r11, [r9, #CS_SIDE]         @ C-only boundary words saved on fallback
-    mov     r11, r9
-    mov     r4, r12                     @ next cell
-    mov     r5, lr
-    mov     r9, #0                      @ res 0
-    b       .Lc_bnd
-.Lw_out_x:
-    mov     r4, #0
-    mov     r10, r0
-    mov     r11, #0
-    b       .Lw_out
-.Lw_out_y:
-    mov     r5, #0
-    mov     r10, r1
-    mov     r11, #1
-.Lw_out:
+    @ The walk no longer needs either step size. Restore the maximum
+    @ and the state pointer together. Far and visible boundaries both
+    @ publish the same final walk, but only visible hits update side.
     sub     r6, r6, r9
-    ldr     r9, [sp, #16]
-    cmp     r10, r9
+    add     r11, sp, #8
+    ldmia   r11, {r8, r11}
+    stmia   r11, {r0-r6}
+    cmp     r10, r8
     bhs     .Lw_far
-    ldr     r9, [sp, #12]
-    stmia   r9, {r0-r6}
-    str     r11, [r9, #64]
-    mov     r11, r9
-    mov     r4, #1                      @ outside the map: solid, texture 1
-    mov     r5, #0
-    mov     r9, #1                      @ res 1
-    b       .Lc_bnd
-.Lw_far:
-    @ max distance: d is not needed (the caller closes to the horizon)
-    ldr     r9, [sp, #12]
-    stmia   r9, {r0-r6}
-    mov     r0, #2
-    b       .Lc_exit
+    str     r7, [r11, #CS_SIDE]
+    mov     r4, r12
+    mov     r5, lr
+    mov     r9, #0
 
     @ ======== boundary: r11 = s, r4 / r5 = next cell, r9 = res ========
 .Lc_bnd:
@@ -442,11 +413,21 @@ r3d_column_asm:
     mul     r10, r1, r2
     mov     r10, r10, lsr #15           @ r10 = k8
     ldr     r8, [r11, #CS_EZ4]          @ r8 = ez4
+    @ A solid interior wall always closes the window. Its final
+    @ checkpoint never compares against the old window on the stack.
+    tst     r4, #0xFF
+    beq     .Lba_open_in
+    ldr     r0, [r11, #CS_SKY]
+    cmp     r0, #0
+    beq     .Lba_wall
     add     r2, r11, #CS_YTOP
     ldmia   r2, {r0, r1}
-    stmia   sp, {r0, r1}                @ the window before this boundary
-    tst     r4, #0xFF
-    bne     .Lba_solid
+    stmia   sp, {r0, r1}
+    b       .Lba_solid
+.Lba_open_in:
+    add     r2, r11, #CS_YTOP
+    ldmia   r2, {r0, r1}
+    stmia   sp, {r0, r1}
 
     @ ======== open next cell ========
     mov     r6, r4, asr #24
@@ -674,9 +655,6 @@ r3d_column_asm:
 .Lba_solid:
 ba_solid:                              @ (named for the profiler)
     bl      .Lba_close_floor
-    ldr     r0, [r11, #CS_SKY]
-    cmp     r0, #0
-    beq     .Lba_wall
     @ ---- under the sky: a block as tall as its ceil_h, else 256 units
     ldr     r7, [r11, #CS_FZ4]
     add     r6, r7, #(256 << 4)         @ default top
@@ -736,6 +714,7 @@ ba_solid:                              @ (named for the profiler)
     b       .Lba_mark_done
 
 .Lba_wall:
+    bl      .Lba_close_floor
     @ ---- under a roof: a wall up to the ceiling closes the column
     bl      .Lba_close_ceil
     ldr     r0, [r11, #CS_YTOP]
@@ -794,6 +773,32 @@ ba_checkpoint:                              @ (named for the profiler)
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
 
+@ Map exits are less common. Keep them off the changed-cell path.
+.Lw_out_x:
+    mov     r4, #0
+    mov     r10, r0
+    mov     r7, #0
+    b       .Lw_out
+.Lw_out_y:
+    mov     r5, #0
+    mov     r10, r1
+    mov     r7, #1
+.Lw_out:
+    sub     r6, r6, r9
+    add     r11, sp, #8
+    ldmia   r11, {r8, r11}
+    stmia   r11, {r0-r6}
+    cmp     r10, r8
+    bhs     .Lw_far
+    str     r7, [r11, #CS_SIDE]
+    mov     r4, #1                      @ solid, texture 1
+    mov     r5, #0
+    mov     r9, #1
+    b       .Lc_bnd
+.Lw_far:
+    mov     r0, #2
+    b       .Lc_exit
+
 @ ---- r0 = z4 -> r0 = row edge (uses r8 = ez4, r10 = k8); keeps r1-r11
 .Lba_rowof:
 ba_rowof:                              @ (named for the profiler)
@@ -841,7 +846,7 @@ ba_close_ceil:                              @ (named for the profiler)
     str     r12, [r11, #CS_YTOP]
     ldr     r1, [r11, #CS_CTEX]
     ldr     r2, [r11, #CS_LIGHT]
-    b       .Lba_flat                   @ rows [old ytop, bt)
+    @ rows [old ytop, bt) fall through to the shared span setup
 
 @ ---- flat: r0 = z4, r1 = tex, r2 = light, r3 = y0, r12 = y1 (keeps r4-r11).
 @ Sets up the registers of r3d_flat_loop's floor / ceiling loop and enters
