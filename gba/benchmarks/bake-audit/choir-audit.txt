@@ -1,0 +1,64 @@
+# Diagnostic-only host observation. All ROM bytes remain unchanged.
+# Reproduce Expert's cache history before watching the maximum choir.
+wait 40
+expect-log doomo: init
+sync on 61
+draw-all on
+seed 1
+scene TITLE
+wait 20
+push STUDIO -107
+wait 100
+expect-scene STUDIO
+press L
+wait 4
+press UP
+press UP
+press A
+wait 80
+press L
+press L
+press L
+press L
+wait 20
+press A
+wait 14
+press SELECT
+wait 14
+press UP
+press A
+wait 171
+press A
+wait 171
+press B
+press R
+bake-audit begin choir_cold
+press R
+wait 1
+bake-audit end
+wait 80
+bake-audit begin choir_steady
+wait 12
+bake-audit end
+shot choir_audit_capacity
+press R
+press SELECT
+wait 140
+expect-scene CONCERT
+press B
+wait 16
+press LEFT
+press A
+wait 55
+expect-scene CONCERT
+bake-audit begin scratch_reclaim
+wait 25
+expect-scene STUDIO
+press L
+wait 3
+bake-audit end
+wait 20
+bake-audit begin choir_after_concert
+wait 12
+bake-audit end
+shot choir_audit_after_concert

@@ -93,6 +93,16 @@ jobs:
           done
           python3 candidate/gba/tools/compare_studio_measurement.py | tee evidence/comparison.log
           cat evidence/ordinary-timings.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit the unchanged ARM bake pool and scratch ownership
+        run: |
+          set -euo pipefail
+          python3 candidate/gba/benchmarks/bake-audit/make_harness.py \
+            --repo "$GITHUB_WORKSPACE/candidate" --output evidence/bake-host
+          python3 candidate/gba/benchmarks/bake-audit/run_pair.py \
+            --harness evidence/bake-host/harness \
+            --before-rom baseline/gba/build/doomogachi.gba --before-nm baseline/gba/build/doomogachi.nm \
+            --after-rom candidate/gba/build/doomogachi.gba --after-nm candidate/gba/build/doomogachi.nm \
+            --output evidence/bake-audit
       - name: Retain reproducible binaries, source overrides and hashes
         if: always()
         run: |
