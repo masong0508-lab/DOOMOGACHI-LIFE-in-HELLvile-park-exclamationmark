@@ -502,6 +502,22 @@ TEST(creator_hero_cards_back_leaves_and_named_hero_skips_them)
 
 /* ---------------------------------------------------------------------- */
 /* tools                                                                    */
+TEST(creator_match_outfit_trims_one_undo)
+{
+    open_creator(-1);
+    int tab = CR_TAB_OUTFIT, i = cr_tabs[tab].nrows-1;
+    CHECK_EQ(cr_tabs[tab].rows[i].aux,CA_MATCH_TRIM);
+    go_row(tab,i);
+    unsigned old_hat=RES_LOOK(&cr.draft,GF_HAT_COLOR), old_acc=RES_LOOK(&cr.draft,GF_ACCESSORY_COLOR);
+    unsigned top=RES_LOOK(&cr.draft,GF_TOP_COLOR);
+    press(BTN_A);
+    CHECK_EQ(RES_LOOK(&cr.draft,GF_HAT_COLOR),top);
+    CHECK_EQ(RES_LOOK(&cr.draft,GF_ACCESSORY_COLOR),top);
+    press(BTN_X);
+    CHECK_EQ(RES_LOOK(&cr.draft,GF_HAT_COLOR),old_hat);
+    CHECK_EQ(RES_LOOK(&cr.draft,GF_ACCESSORY_COLOR),old_acc);
+}
+
 TEST(creator_undo_and_redo)
 {
     int h0;

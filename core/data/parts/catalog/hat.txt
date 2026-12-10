@@ -39,3 +39,6 @@ slot hat list=hat name="Hat" shapes=caps,soft,tall,wide,crowns,ears,helmets,hood
 33  "Tricorn"              set=royal tags=royal,retro shape=wide method=F
 34  "Lantern Helmet"       set=graveyard tags=spooky,work shape=helmets method=F
 35  "Lure Bucket"          set=fishcook tags=food,silly shape=wide method=F
+36  "Route Visor"          set=indieart tags=work shape=caps method=F
+37  "Porter Peak"          set=sewers tags=work,retro shape=tall method=F
+38  "Choir Rosette"        set=concert tags=music,fancy shape=crowns method=F

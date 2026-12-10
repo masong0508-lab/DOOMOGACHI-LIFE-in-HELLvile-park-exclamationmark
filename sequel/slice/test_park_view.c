@@ -37,10 +37,15 @@ void plat_text(int x, int y, const char *s, uint8_t color)
 {
     (void)x; (void)y; (void)s; (void)color;
 }
+uint32_t doomo_image_new_uid(void) { static uint32_t uid; return ++uid; }
+
+static int image_w, image_h, image_x, image_y;
+static uint32_t last_uid;
 void plat_image(int x, int y, const DoomoImage *image, int scale,
                 int flags, uint8_t color)
 {
-    (void)x; (void)y; (void)image; (void)scale; (void)flags; (void)color;
+    image_w=image->w; image_h=image->h; image_x=x; image_y=y; last_uid=image->uid;
+    (void)scale; (void)flags; (void)color;
 }
 
 int main(void)
@@ -65,6 +70,18 @@ int main(void)
         {"distant ground inlay", -400, -398, 0, 160, -1, 0, 0}
     };
     hoof_park_prepare();
+    static uint8_t person[16*24];
+    DoomoImage source={16,24,person,41};
+    camera_x=256; camera_y=864+2*ARM; camera_z=94;
+    porch_resident(&source,256,864);
+    if (image_w!=8 || image_h!=12 || image_x!=116 ||
+        image_y+image_h!=project(256,864,hoof_slice_ground(256,864)).y) return 1;
+    uint32_t cached=last_uid;
+    porch_resident(&source,256,864);
+    if (last_uid!=cached) return 1;
+    source.uid=42;
+    porch_resident(&source,256,864);
+    if (last_uid==cached) return 1;
     camera_x = 0;
     camera_y = 256;
     camera_z = 94;

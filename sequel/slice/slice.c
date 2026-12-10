@@ -367,7 +367,7 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
-    if (!call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
+    if (s->wardrobe[0] > 15 || s->wardrobe[1] > 15 || !call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
         (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
         return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
@@ -576,6 +576,10 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
     write_le(out + X_AT, s->x, 2);
     write_le(out + Y_AT, s->y, 2);
     out[FLAGS_AT] = s->flags;
+    if (s->wardrobe[0] || s->wardrobe[1]) {
+        out[FLAGS_AT+1] = 'W';
+        memcpy(out+FLAGS_AT+2,s->wardrobe,sizeof s->wardrobe);
+    }
     write_le(out + IDS_AT, s->site, 4);
     write_le(out + IDS_AT + 4, s->collector, 4);
     write_le(out + IDS_AT + 8, s->custodian, 4);
@@ -632,7 +636,13 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     if (!s || !in || size != HOOF_SLICE_WIRE ||
         read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return HOOF_RECORD_DAMAGED;
     if (memcmp(in, "HFS1", 4) || memcmp(in + WORLD_AT, "HFW1", 4)) return HOOF_RECORD_UNKNOWN;
-    for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
+    if (in[FLAGS_AT+1] == 'W') {
+        memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
+        if (!saved.wardrobe[0] && !saved.wardrobe[1]) return HOOF_RECORD_DAMAGED;
+        if (saved.wardrobe[0] > 15 || saved.wardrobe[1] > 15) return HOOF_RECORD_UNKNOWN;
+    } else {
+        for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
+    }
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
     int call_format = !memcmp(in + EXT_AT, "HFX7", 4);

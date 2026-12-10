@@ -58,6 +58,8 @@ typedef struct {
     HoofRelief relief;
     HoofPlates plates;
     HoofNightCall call;
+    /* Per resident: hat in bits 0..1, jacket/hat dye in bits 2..3. */
+    uint8_t wardrobe[HOOF_SLICE_PEOPLE];
 } HoofSlice;
 
 /* Each resident can sign once. A corroboration never replaces the first byline. */

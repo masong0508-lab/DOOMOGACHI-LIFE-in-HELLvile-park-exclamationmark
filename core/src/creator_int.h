@@ -56,7 +56,7 @@ enum {
 
 /* actions (RK_ACTION aux) */
 enum { CA_SPECIES_PRESET, CA_OUTFIT_PRESET, CA_VOICE_PRESET, CA_TEST_VOICE,
-       CA_MATCH_FUR, CA_COUNT };
+       CA_MATCH_FUR, CA_MATCH_TRIM, CA_COUNT };
 
 typedef struct CrRow {
     uint8_t kind, field, count, base, clist, aux;

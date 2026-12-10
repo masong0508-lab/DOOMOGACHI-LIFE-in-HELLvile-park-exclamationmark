@@ -156,3 +156,34 @@ block group=5 anchor=head lod=all view=all
   solid nocast
   chain -110 -90 110 -90 9 12
 end
+
+list hat 36                      # An open sun visor with a long low bill.
+block group=5 anchor=head lod=all view=all
+  scale 128
+  mat hat_color
+  shade soft
+  solid
+  brim bill 0 -80 146 24
+  mat accessory_color
+  band 0 -99 112 18
+end
+
+list hat 37                      # Folded peaked night porter's cap with a metal badge.
+block group=5 anchor=head lod=all view=all
+  scale 128
+  use hat_cb cone -85 124 94 small 123 14
+  use hat_band -97 114 11
+  mat accessory_color
+  solid
+  ellipse 0 -131 19 19
+end
+
+list hat 38                      # A narrow headband with pleated rosettes on the sides.
+block group=5 anchor=head lod=all view=all
+  scale 128
+  mat hat_color
+  shade ball
+  band 0 -92 122 14
+  use side_bow -93 -109 39
+  use side_bow 93 -109 39
+end

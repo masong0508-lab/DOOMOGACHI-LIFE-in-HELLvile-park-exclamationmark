@@ -937,6 +937,7 @@ static void draw_footer(const CrRow *row, int x, int y, int w)
         break;
     case RK_ACTION:
         if (row->aux == CA_TEST_VOICE) s = STR_ICON_A " hear catchphrase";
+        else if (row->aux == CA_MATCH_TRIM) s = "Use top colour";
         else if (row->aux == CA_MATCH_FUR) s = STR_ICON_A " hair = fur colour";
         else {
             if (crl.big)

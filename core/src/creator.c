@@ -823,7 +823,7 @@ const char *cr_choice_name(const CrRow *row, int index, char *buf)
     case RK_ACTION:
         switch (row->aux) {
         case CA_TEST_VOICE: return STR_ICON_NOTE " Play";
-        case CA_MATCH_FUR:  return "Apply";
+        case CA_MATCH_FUR: case CA_MATCH_TRIM: return "Apply";
         default:
             p = cr_action_preset(row->aux, index);
             return p ? p->name : "";
@@ -2033,6 +2033,15 @@ static void run_action(const CrRow *row)
         start_talk();
         audio_sfx(SFX_BLIP);
         return;
+    case CA_MATCH_TRIM: {
+        unsigned paint = RES_LOOK(&cr.draft, GF_TOP_COLOR);
+        RES_SET_LOOK(&cr.draft, GF_HAT_COLOR, paint);
+        RES_SET_LOOK(&cr.draft, GF_ACCESSORY_COLOR, paint);
+        commit(-1);
+        cr_sparkle_burst(5, 0);
+        audio_sfx(SFX_SPARKLE);
+        return;
+    }
     case CA_MATCH_FUR:
         if (RES_LOOK(&cr.draft, GF_SKIN) < PAL_SKIN_COUNT) {
             static const uint8_t natural[PAL_SKIN_COUNT] = {

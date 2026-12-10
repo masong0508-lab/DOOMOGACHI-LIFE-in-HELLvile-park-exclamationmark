@@ -530,7 +530,60 @@ static void track(void)
     }
 }
 
-void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting)
+/* The other resident waits on the porch while at home. Scale the indexed
+ * art once per change of apparent size. Each port receives one transparent
+ * image, at the same point in the terrain draw order as the player. */
+static void porch_resident(const DoomoImage *src, int x, int y)
+{
+    enum { MAX_W = (16*ARM+NEAR_Z-1)/NEAR_Z, MAX_H = (24*ARM+NEAR_Z-1)/NEAR_Z };
+    static uint8_t pixels[MAX_W*MAX_H];
+    static DoomoImage pose;
+    static uint32_t source_uid;
+    int depth = camera_y-y;
+    if (!src || depth < NEAR_Z || depth > FAR_Z) return;
+    Point feet = project(x,y,hoof_slice_ground(x,y));
+    int w = (src->w*ARM+depth/2)/depth, h = (src->h*ARM+depth/2)/depth;
+    if (!w || !h || w>MAX_W || h>MAX_H || feet.x+w/2<0 || feet.x-w/2>=WIDTH ||
+        feet.y<=TOP || feet.y-h>=BOTTOM) return;
+    int left = feet.x-w/2;
+    plat_rect(feet.x-max(1,w/3),feet.y-1,max(2,2*w/3),2,COL(WOOD,2));
+    if (w==src->w && h==src->h) { plat_image(left,feet.y-h,src,1,0,0); return; }
+    if (pose.w != w || pose.h != h || source_uid != src->uid) {
+        uint8_t column[MAX_W];
+        for (int i=0;i<w;++i) column[i]=(uint8_t)(((2*i+1)*src->w)/(2*w));
+        for (int j=0;j<h;++j) {
+            const uint8_t *row = src->pix + ((2*j+1)*src->h/(2*h))*src->w;
+            for (int i=0;i<w;++i) pixels[j*w+i] = row[column[i]];
+        }
+        pose = (DoomoImage){w,h,pixels,doomo_image_new_uid()};
+        source_uid = src->uid;
+    }
+    plat_image(left,feet.y-h,&pose,1,0,0);
+}
+
+/* Put the axles, pot, lid and handle in world space. Long axis follows
+ * travel; the cart and its escort can pass in front of each other. */
+static void broth_cart(int x, int y, int facing)
+{
+    int along_x = facing==1 || facing==2;
+    int w = along_x ? 13 : 8, l = along_x ? 8 : 13, z = hoof_slice_ground(x,y);
+    int side = facing==0 || facing==2 ? 1 : -1;
+    horizontal(x-w-1,y-l-1,x+w+1,y+l+1,z+1,COL(GRASS,2));
+    for (int axle=-1;axle<=1;axle+=2)
+        for (int rail=-1;rail<=1;rail+=2) {
+            int wx=x+(along_x?axle*8:rail*8), wy=y+(along_x?rail*8:axle*8);
+            box(wx-2,wx+2,wy-2,wy+2,z,z+6,COL(STEEL,3),COL(WOOD,1),COL(STEEL,2));
+        }
+    box(x-w,x+w,y-l,y+l,z+4,z+10,COL(WOOD,5),COL(WOOD,4),COL(WOOD,2));
+    box(x-6,x+6,y-5,y+5,z+10,z+19,COL(SKY,5),COL(SKY,3),COL(SKY,2));
+    box(x-7,x+7,y-6,y+6,z+19,z+21,COL(BONE,7),COL(BONE,5),COL(STEEL,3));
+    box(x-2,x+2,y-2,y+2,z+21,z+23,COL(WOOD,3),COL(WOOD,2),COL(WOOD,1));
+    int hx=x+(along_x?side*15:0), hy=y+(along_x?0:side*15);
+    box(hx-(along_x?5:2),hx+(along_x?5:2),hy-(along_x?2:5),hy+(along_x?2:5),
+        z+8,z+10,COL(WOOD,5),COL(WOOD,3),COL(WOOD,3));
+}
+
+void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate)
 {
     camera_x = x;
     camera_y = y + ARM;
@@ -539,6 +592,20 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
+    enum { PORCH, CART, WALKER };
+    struct Figure { int x, y, kind; } figures[3];
+    int count=0;
+    if (housemate) figures[count++] = (struct Figure){anchor[HOOF_PLACE_HOME][0]+37,
+                                                       anchor[HOOF_PLACE_HOME][1]-22,PORCH};
+    if (escorting) figures[count++] = (struct Figure){x+(facing==1 ? 26 : facing==2 ? -26 : 0),
+                                                      y+(facing==0 ? -26 : facing==3 ? 26 : 0),CART};
+    figures[count++] = (struct Figure){x,y,WALKER};
+    for (int i=1;i<count;++i) {
+        struct Figure f=figures[i];
+        int j=i;
+        while (j && figures[j-1].y>f.y) { figures[j]=figures[j-1]; --j; }
+        figures[j]=f;
+    }
     for (int row = first; row <= last; ++row) {
         int spread = (camera_y-row*CELL)+CELL;
         int west = max(0,(x-spread)/CELL);
@@ -572,20 +639,16 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
-        if (row == y/CELL) {
-            Point feet = project(x,y,camera_z-CAMERA_HEIGHT);
-            plat_rect(feet.x-5,feet.y-1,10,2,COL(GRASS,2));
-            if (escorting) {
-                int cx = feet.x+9, cy = feet.y;
-                plat_rect(cx-4,cy-5,6,1,COL(WOOD,2));
-                plat_rect(cx+1,cy-2,3,3,COL(WOOD,1));
-                plat_rect(cx+11,cy-2,3,3,COL(WOOD,1));
-                plat_rect(cx,cy-7,16,5,COL(WOOD,4));
-                plat_rect(cx+2,cy-11,10,5,COL(SKY,3));
-                plat_rect(cx+1,cy-12,12,2,COL(BONE,6));
-                plat_rect(cx+5,cy-13,4,1,COL(WOOD,2));
+        for (int i=0;i<count;++i) {
+            struct Figure f=figures[i];
+            if (f.y/CELL != row) continue;
+            if (f.kind == PORCH) porch_resident(housemate,f.x,f.y);
+            else if (f.kind == CART) broth_cart(f.x,f.y,facing);
+            else {
+                Point feet = project(x,y,camera_z-CAMERA_HEIGHT);
+                plat_rect(feet.x-5,feet.y-1,10,2,COL(GRASS,2));
+                plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
             }
-            plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
         }
     }
 }

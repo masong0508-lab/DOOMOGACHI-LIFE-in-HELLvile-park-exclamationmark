@@ -175,6 +175,35 @@ TEST(raycaster_occludes_billboard_behind_near_tall_step)
     CHECK_EQ(count_color(0, 0, nat_w, nat_h, PAL_UI_GOLD), 0);
 }
 
+TEST(overworld_shadow_stays_on_raised_ground)
+{
+    DoomoOverworldView ov = {0};
+    uint8_t shape[16];
+    memset(shape,PAL_UI_GOLD,sizeof shape);
+    DoomoImage image = {16,1,shape,0};
+    build_room();
+    ov.map = &tmap;
+    ov.cx = INT2FIX(8*64+32); ov.cy = INT2FIX(8*64+32);
+    ov.daylight = 15;
+    tmap.cells[8*16+8].floor_h = 10; /* world height 80, represented by an 8px platform */
+    DoomoBillboard b = {0};
+    b.x = ov.cx; b.y = ov.cy; b.z = INT2FIX(80);
+    b.img = &image; b.scale = 256; b.flags = BB_FULLBRIGHT | BB_SHADOW;
+    ov.sprites = &b;
+    int x=nat_w/2, y=nat_h/2-8;
+    plat_overworld(&ov);
+    uint8_t floor_color = nat_fb[y*nat_w+x], edge_color = nat_fb[y*nat_w+x+5];
+    ov.sprite_count=1;
+    plat_overworld(&ov);
+    CHECK_EQ(nat_fb[(y-1)*nat_w+x],PAL_UI_GOLD);
+    CHECK_EQ(nat_fb[y*nat_w+x+5],doomo_colormap[8][edge_color]);
+    b.z += INT2FIX(64);
+    plat_overworld(&ov);
+    CHECK_EQ(nat_fb[(y-17)*nat_w+x],PAL_UI_GOLD);
+    CHECK_EQ(nat_fb[y*nat_w+x],doomo_colormap[8][floor_color]);
+    CHECK_EQ(nat_fb[y*nat_w+x+5],edge_color);
+}
+
 TEST(overworld_renders)
 {
     DoomoOverworldView ov;

@@ -865,6 +865,25 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def wardrobe_journey(journey, home):
+    path = journey.out / "wardrobe.sav"
+    path.write_bytes(home)
+    journey.run("wardrobe-fit", path,
+                "press B\npress UP\nshot before\npress RIGHT\npress UP\npress R\nshot visor-side\n"
+                "press A\npress B\nwait 8\nshot wearing\npress START\nexpect-log Hoof: save ok\n")
+    bank = physical_records(path.read_bytes())[-1]["offset"]
+    wire = path.read_bytes()[bank:bank+512]
+    actor = struct.unpack_from("<I",wire,40)[0]
+    require(wire[441]==ord("W") and wire[442+actor]==5 and wire[443-actor]==0,
+            "the other resident's outfit changed or the chosen dyes were lost")
+    journey.run("wardrobe-restart", path,
+                "shot restored\npress B\npress UP\npress R\nshot visor-restored\npress B\n")
+    first = journey.out / "wardrobe-fit"
+    second = journey.out / "wardrobe-restart"
+    require((first/"wearing.png").read_bytes()==(second/"restored.png").read_bytes(),
+            "resident or porch sprite changed across a cold boot")
+
+
 def rim_path_journey(journey, home):
     """Carry the shelter decision over three cartridge boots using both residents."""
     path = journey.out / "rim-path.sav"
@@ -1594,6 +1613,7 @@ def main():
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
     surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
+    wardrobe_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     rim_path_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     if args.compat_rom:
         home_shop_compat(journey, args.compat_rom)

@@ -13,6 +13,7 @@
  *    (light >= 13) glowing), then the view tint is applied
  */
 #include <string.h>
+#include "doomo/ow_contact.h"
 #include "frame_ref.h"
 
 #define TILE 16
@@ -88,13 +89,14 @@ static void blit_sprite(const DoomoBillboard *b)
     scale = DOOMO_CLAMP(b->scale ? b->scale : 256, 64, 1024);
     w = DOOMO_MAX(1, (img->w * scale + 128) / 256);
     h = DOOMO_MAX(1, (img->h * scale + 128) / 256);
+    DoomoOwContact contact = ow_contact_at(OV->map,b->x >> 16,b->y >> 16);
     x0 = ox + (int)((b->x >> 16) / UNITS_PER_PX) - scrollx - w / 2;
-    y0 = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly - h - (int)((b->z >> 16) / UNITS_PER_PX);
+    y0 = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly - h - ow_contact_feet(contact,b->z >> 16);
     lvl = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(day_level + b->light, 2, 15);
     cm = doomo_colormap[lvl];
     if (b->flags & BB_SHADOW) {
-        int fy = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly;
-        int half = w / 3 + 1, k;
+        int fy = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly - contact.surface_px;
+        int half = ow_contact_radius(w/3+1,(b->z >> 16)-contact.floor_z), k;
         for (k = -1; k <= 0; k++)
             for (x = -half + (k ? 1 : 0); x <= half - (k ? 1 : 0); x++) {
                 int sx = x0 + w / 2 + x, sy = fy + k;

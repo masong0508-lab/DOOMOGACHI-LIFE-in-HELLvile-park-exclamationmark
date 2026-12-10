@@ -394,14 +394,16 @@ static int geom(const DoomoBillboard *b, Spr *g)
     g->w = img->w * g->s;
     g->h = img->h * g->s;
     g->x0 = (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - g->w / 2;
-    g->y0 = (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly - g->h - (int)((b->z >> 16) / UNITS_PER_PX);
+    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    int base_y = (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
+    g->y0 = base_y - g->h - ow_contact_feet(contact,b->z >> 16);
     g->lvl = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(owf.day_level + b->light, 2, 15);
     g->flags = b->flags;
     bx0 = g->x0; by0 = g->y0; bx1 = g->x0 + g->w; by1 = g->y0 + g->h;
     g->shadow = (b->flags & BB_SHADOW) != 0;
     if (g->shadow) {
-        g->fy = (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
-        g->half = g->w / 3 + 1;
+        g->fy = base_y - contact.surface_px;
+        g->half = ow_contact_radius(g->w/3+1,(b->z >> 16)-contact.floor_z);
         g->cx = g->x0 + g->w / 2;
         if (g->cx - g->half < bx0) bx0 = g->cx - g->half;
         if (g->cx + g->half + 1 > bx1) bx1 = g->cx + g->half + 1;

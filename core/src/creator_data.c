@@ -279,6 +279,7 @@ static const CrRow rows_outfit[] = {
     PART_L("Glasses", glasses),
     ENUM_L("Accessory", accessory, ACC_COUNT, doomo_acc_names, CLIST_ACC),
     PAINT_L("Acc. colour", accessory_color),
+    ACTION("Match trims", CA_MATCH_TRIM),
 };
 
 static const CrRow rows_voice[] = {
@@ -752,6 +753,15 @@ const CrPreset cr_outfit_presets[] = {
     { "Sleepover", { OUTFIT(TOP_PAJAMAS, PAINT_SKY, PATTERN_POLKA, PAINT_WHITE,
         BOTTOM_NONE, PAINT_SKY, SHOES_SLIPPERS, PAINT_BUBBLEGUM, HAT_NONE, PAINT_SKY,
         ACC_TEDDY, PAINT_CARAMEL) } },
+    { "Route Surveyor", { OUTFIT(TOP_OVERALLS, PAINT_TEAL, PATTERN_SOLID, PAINT_WHITE,
+        BOTTOM_PANTS, PAINT_NAVY, SHOES_BOOTS, PAINT_CARAMEL, HAT_ROUTE_VISOR, PAINT_TEAL,
+        ACC_BACKPACK, PAINT_LEMON) } },
+    { "Night Porter", { OUTFIT(TOP_SWEATER_VEST, PAINT_NAVY, PATTERN_SOLID, PAINT_WHITE,
+        BOTTOM_PANTS, PAINT_CHARCOAL, SHOES_BOOTS, PAINT_JET, HAT_PORTER_PEAK, PAINT_NAVY,
+        ACC_NONE, PAINT_LEMON) } },
+    { "Park Choir", { OUTFIT(TOP_ROBE, PAINT_GRAPE, PATTERN_SOLID, PAINT_WHITE,
+        BOTTOM_PANTS, PAINT_GRAPE, SHOES_SNEAKERS, PAINT_WHITE, HAT_CHOIR_ROSETTE, PAINT_GRAPE,
+        ACC_SCARF, PAINT_ROSE) } },
 };
 const int cr_outfit_preset_count = DOOMO_COUNTOF(cr_outfit_presets);
 
@@ -1074,6 +1084,7 @@ const char *cr_row_help(const CrRow *row)
         case CA_VOICE_PRESET:   return h_voice;
         case CA_TEST_VOICE:     return h_test;
         case CA_MATCH_FUR:      return h_fur;
+        case CA_MATCH_TRIM:     return "Hat and accessory take the top colour";
         default: return "";
         }
     }

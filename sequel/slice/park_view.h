@@ -6,6 +6,6 @@
 void hoof_park_prepare(void);
 
 /* Draw the 240-wide walking viewport from the resident's world position. */
-void hoof_park_view(int world_x, int world_y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting);
+void hoof_park_view(int world_x, int world_y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate);
 
 #endif

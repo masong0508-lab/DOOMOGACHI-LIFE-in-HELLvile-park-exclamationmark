@@ -391,6 +391,9 @@ hat 32 12
 hat 33 15
 hat 34 17
 hat 35 16
+hat 36 12
+hat 37 10
+hat 38 6
 accessory 2 7
 accessory 4 3
 accessory 5 10

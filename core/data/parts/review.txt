@@ -61,3 +61,5 @@ review nose    12-23 batch=A1b date=2026-11-13 by=claude sheets="slot_nose, slot
 review mouth   20-31 batch=A1b date=2026-11-13 by=claude sheets="slot_mouth, slot_mouth_shape: bold w and m, slash, dot, toothy box, crooked, wail, gap tooth, grille, fang pair, wobble, zipper line; ink strokes and white teeth, no tongue or lips, nothing suggestive"
 review ears    16-31 batch=A1b date=2026-11-13 by=claude sheets="slot_ears, slot_ears_shape (bust, head 2x, figure, chibi, fighter): discs, flaps, studs, dishes, leaf, fins, bolt, heart, cable knobs, fans, jugs, droop, tufts, ripples, clouds, horns up; skin-ramp shapes, no real-world symbols"
 review blush   5-15  batch=A1b date=2026-11-13 by=claude sheets="slot_blush, slot_blush_shape: ovals, bars, heart, twinkle, ring, dots, smear, diamond, plus, flush; soft pink marks on the cheeks, subtle on a pink muzzle"
+
+review hat 36-38 batch=park date=2026-12-10 by=codex sheets="slot_hat, slot_hat_shape: Route Visor, Porter Peak, Choir Rosette"

@@ -22,7 +22,7 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, WARDROBE };
 static enum Page page;
 static enum Page studio_return;
 static HoofCaseStep plate_step;
@@ -195,7 +195,10 @@ static const uint8_t imprint_pixels[15][26] = {
 };
 static const DoomoImage imprint = {26, 15, &imprint_pixels[0][0], 1};
 
-static void prepare_resident(int id)
+static const char *const hats[] = {"Bare head","Route Visor","Porter Peak","Choir Rosette"};
+static const char *const dyes[] = {"Everyday","Mint","Cherry","Grape"};
+static unsigned fitting, fitting_dir, fitting_tick;
+static DoomoLook resident_look(int id, unsigned outfit)
 {
     DoomoLook look = {
         .species = SPECIES_FOXKIN, .height = 8, .build = 8, .head_size = 9, .eye_style = EYE_ROUND,
@@ -209,6 +212,20 @@ static void prepare_resident(int id)
         look.skin = SKIN_BROWN; look.hair_style = HAIR_BOB; look.hair_color = PAINT_CHARCOAL;
         look.top_color = PAINT_TANGERINE;
     }
+    static const uint8_t hat_ids[] = {HAT_NONE,HAT_ROUTE_VISOR,HAT_PORTER_PEAK,HAT_CHOIR_ROSETTE};
+    static const uint8_t cloth[] = {0,PAINT_MINT,PAINT_CHERRY,PAINT_GRAPE};
+    static const uint8_t trim[] = {PAINT_LEMON,PAINT_NAVY,PAINT_WHITE,PAINT_ROSE};
+    unsigned dye = outfit >> 2;
+    look.hat = hat_ids[outfit & 3];
+    if (dye) look.top_color = cloth[dye];
+    look.hat_color = look.top_color;
+    look.accessory_color = trim[dye];
+    return look;
+}
+
+static void prepare_resident(int id, unsigned outfit)
+{
+    DoomoLook look = resident_look(id,outfit);
     for (int dir = 0; dir < 4; ++dir) {
         for (int phase = 0; phase < 4; ++phase) {
             int key = (id * 4 + dir) * 4 + phase;
@@ -216,6 +233,49 @@ static void prepare_resident(int id)
             bodies[key] = (DoomoImage){BODYSPR_W, BODYSPR_H, body_pixels[key], doomo_image_new_uid()};
         }
     }
+}
+
+static void draw_wardrobe(void)
+{
+    unsigned id = actor();
+    plat_clear(PAPER);
+    plat_rect(0,0,240,22,INK);
+    plat_text(8,7,"HOME WARDROBE",PAPER);
+    plat_text(177,7,resident(id),MINT);
+    plat_rect(9,31,86,85,TEAL);
+    plat_rect(20,101,64,2,INK);
+    const DoomoImage *pose = &bodies[(id*4+fitting_dir)*4+((fitting_tick/8)&3)];
+    plat_image(52-BODYSPR_W,102-2*BODYSPR_H,pose,2,0,0);
+    plat_text(106,40,"Headwear",TEAL);
+    plat_text(106,55,hats[fitting & 3u],INK);
+    plat_text(106,78,"Cloth and trim",TEAL);
+    plat_text(106,93,dyes[fitting >> 2],INK);
+    plat_text(8,119,"Left/right Hat    Up/down Colour",INK);
+    plat_rect(0,133,240,27,INK);
+    plat_text(8,140,HOOF_LINE_KEYS " Turn   " HOOF_A_KEY " Wear   " HOOF_B_KEY " Cancel",PAPER);
+}
+
+static void wardrobe_input(uint32_t pressed)
+{
+    unsigned id = actor(), old = fitting;
+    ++fitting_tick;
+    if (pressed & (BTN_A|BTN_B)) {
+        if (pressed & BTN_A) game.wardrobe[id] = (uint8_t)fitting;
+        if (fitting != game.wardrobe[id]) prepare_resident(id,game.wardrobe[id]);
+        hoof_platform_logf("Hoof: wardrobe resident=%u outfit=%u",id,(unsigned)game.wardrobe[id]);
+        page = NOTEBOOK;
+        notice_ticks = 0;
+        return;
+    }
+    if (pressed & (BTN_LEFT|BTN_RIGHT))
+        fitting = (fitting & 12u) | ((fitting + (pressed & BTN_LEFT ? 3u : 1u)) & 3u);
+    else if (pressed & (BTN_UP|BTN_DOWN))
+        fitting = (fitting + (pressed & BTN_UP ? 4u : 12u)) & 15u;
+    else if (pressed & (BTN_L|BTN_R)) {
+        static const uint8_t left[] = {2,0,3,1}, right[] = {1,3,0,2};
+        fitting_dir = (pressed & BTN_L ? left : right)[fitting_dir];
+    }
+    if (fitting != old) prepare_resident(id,fitting);
 }
 
 static void number(int x, int y, unsigned n, uint8_t color)
@@ -488,6 +548,8 @@ static void notebook(void)
     plat_text(188, 8, resident(actor()), MINT);
     if (notebook_page == RELIEF_ORDER && game.relief.stage == HOOF_RELIEF_FILED)
         plat_text(120,16,"Down: Route plates",MINT);
+    else if (notebook_page != HOUSEHOLD_NOTES && hoof_slice_near(&game) == HOOF_PLACE_HOME)
+        plat_text(120,16,"Up: Wardrobe",MINT);
     plat_text(8,16,notebook_page==HOUSEHOLD_NOTES?"< Case file":"< Household",MINT);
     if (notebook_page == HOUSEHOLD_NOTES) household_notes();
     else if (notebook_page == RELIEF_ORDER) relief_order();
@@ -611,7 +673,8 @@ static void field(int x, int y)
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
     else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED, game.plates.stage,
-        game.call.stage, game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1);
+        game.call.stage, game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
+        game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL);
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
@@ -1408,6 +1471,9 @@ static void load(void)
 {
     load_status = hoof_platform_load(&game);
     if (load_status == HOOF_SAVE_EMPTY) hoof_slice_new(&game);
+    if (load_status >= 0) {
+        for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,game.wardrobe[i]);
+    }
     hoof_platform_logf("Hoof: title load=%d", load_status);
     hoof_platform_stack("load");
 }
@@ -1425,7 +1491,6 @@ void hoof_game_init(void)
     palette_init();
     textures_init();
     make_district();
-    for (unsigned i = 0; i < HOOF_SLICE_PEOPLE; ++i) prepare_resident(i);
     hoof_park_prepare();
     hoof_watch_prepare(&imprint);
     load();
@@ -1465,6 +1530,7 @@ void hoof_game_tick(uint32_t buttons)
             if (pressed & BTN_A) load();
             else if (load_status == HOOF_SAVE_IO && (pressed & BTN_B)) {
                 hoof_slice_new(&game);
+                for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,0);
                 page = FIELD;
                 tell("Playing without saving.");
                 hoof_platform_log("Hoof: guest fieldwork");
@@ -1474,6 +1540,8 @@ void hoof_game_tick(uint32_t buttons)
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
+    } else if (page == WARDROBE) {
+        wardrobe_input(pressed);
     } else if (page == STUDIO) {
         if (pressed & BTN_START) {
             hoof_studio_stop();
@@ -1578,6 +1646,11 @@ void hoof_game_tick(uint32_t buttons)
         page = page == FIELD ? NOTEBOOK : FIELD;
         notice_ticks = 0;
         if (page == NOTEBOOK) { hoof_platform_log("Hoof: notebook"); log_state(); }
+    } else if (page == NOTEBOOK && (pressed & BTN_UP) && hoof_slice_near(&game) == HOOF_PLACE_HOME) {
+        fitting = game.wardrobe[actor()];
+        fitting_dir = fitting_tick = 0;
+        page = WARDROBE;
+        notice_ticks = 0;
     } else if (page == NOTEBOOK && (pressed & BTN_L)) {
         open_studio();
     } else if (page == NOTEBOOK && (pressed & BTN_A)) {
@@ -1655,6 +1728,7 @@ void hoof_game_draw(int halfway)
         field(x, y);
     }
     else if (page == NOTEBOOK) notebook();
+    else if (page == WARDROBE) draw_wardrobe();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();
     else if (page == NIGHT_CALL) draw_night_call();

@@ -34,6 +34,7 @@
  * Portable C (dc3d.h); the host tests build it with -DDC2D_HOST, where the
  * entry point is dc2d_overworld().
  */
+#include "doomo/ow_contact.h"
 #include <string.h>
 #include "dc3d.h"
 #include "doomo/doomo.h"
@@ -501,7 +502,7 @@ static void billboard(const DoomoBillboard *b)
         z = zf;
     }
     if ((b->flags & BB_SHADOW) && img->w)
-        shadow(x, y, zf + 1.5f, (float)(((int)w * 3 >> 3) + 2));
+        shadow(x,y,zf + 1.5f,(float)ow_contact_radius(((int)w*3 >> 3)+2,(b->z >> 16)-(int)zf));
     /* the ground point in camera space: the rectangle sits at its depth */
     zc = dy * cam.fy + (z - cam.ez) * cam.fz;
     if (zc < 4.0f * DC3D_ZNEAR || dy >= 0.0f) return;

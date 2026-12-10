@@ -495,11 +495,13 @@ static IWRAM_OW_CODE int sprite_visible(const DoomoBillboard *b)
     cx = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx;
     fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
     x = cx - w / 2;
-    y = fy - h - (int)((b->z >> 16) / UNITS_PER_PX);
+    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    y = fy - h - ow_contact_feet(contact,b->z >> 16);
     if (x < owf.ox + owf.ow && x + w > owf.ox &&
         y < owf.oy + owf.oh && y + h > owf.oy) return 1;
     if (b->flags & BB_SHADOW) {
-        int half = w / 3 + 1;
+        int half = ow_contact_radius(w/3+1,(b->z >> 16)-contact.floor_z);
+        fy -= contact.surface_px;
         if (cx - half < owf.ox + owf.ow && cx + half + 1 > owf.ox &&
             fy - 1 < owf.oy + owf.oh && fy + 1 > owf.oy) return 1;
     }
@@ -547,20 +549,21 @@ static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
     w = img->w * s;
     h = img->h * s;
     x0 = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - w / 2;
-    y0 = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly - h -
-         (int)((b->z >> 16) / UNITS_PER_PX);
+    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    int base_y = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
+    int fy = base_y - contact.surface_px;
+    int half = ow_contact_radius(w/3+1,(b->z >> 16)-contact.floor_z);
+    y0 = base_y - h - ow_contact_feet(contact,b->z >> 16);
     lvl = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(owf.day_level + b->light, 2, 15);
     if (gba_nodraw == GBA_NODRAW_MEASURE && (b->flags & BB_SHADOW)) {
         /* G5: the canvas estimate; G6: a tile frame shows the billboard
          * as OBJs, only its shadow takes canvas tiles */
-        int fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly, half = w / 3 + 1;
         int a0 = DOOMO_MAX(x0 + w / 2 - half, 0), a1 = DOOMO_MIN(x0 + w / 2 + half + 1, SCREEN_W);
         int b0 = DOOMO_MAX(fy - 1, 0), b1 = DOOMO_MIN(fy + 1, SCREEN_H);
         if (a0 < a1 && b0 < b1) cv_note(a0, b0, a1, b1);
     }
     if (b->flags & BB_SHADOW) {
-        int fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
-        int half = w / 3 + 1, cx = x0 + w / 2;
+        int cx = x0 + w / 2;
         int a0 = cx - half, a1 = cx + half + 1;
         if (a0 < owf.ox) a0 = owf.ox;
         if (a1 > owf.ox + owf.ow) a1 = owf.ox + owf.ow;
@@ -637,6 +640,7 @@ void plat_overworld(const DoomoOverworldView *v)
     hold_band_release();                        /* SP5: a held dialogue band borrowed the lit-tile cache */
     gba_big_claim(GBA_BIG_BY_OW);
     m = v->map;
+    owf.map = m;
     owf.ox = v->vw > 0 ? v->vx : 0;
     owf.oy = v->vh > 0 ? v->vy : 0;
     owf.ow = v->vw > 0 ? v->vw : SCREEN_W;

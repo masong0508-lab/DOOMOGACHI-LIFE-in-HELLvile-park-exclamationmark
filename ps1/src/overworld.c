@@ -17,6 +17,7 @@
  * The camera is a tilted third-person view looking north at (cx,cy),
  * smoothed so that small focus jumps glide instead of snapping.
  */
+#include "doomo/ow_contact.h"
 #include <string.h>
 #include "r3d.h"
 #include "world.h"
@@ -363,7 +364,9 @@ void plat_overworld(const DoomoOverworldView *v)
             big.scale = (uint16_t)((b->scale ? b->scale : 256) * OW_SPRITE);
             if (b->flags & BB_SHADOW) {
                 int w = (b->img->w * big.scale) >> 8;
-                r3_shadow(b->x, b->y, b->z, (w * 3 >> 3) + 2);
+                int ground = floor_of(cell_at(bx,by),bx,by);
+                r3_shadow(b->x,b->y,ground * 65536,
+                          ow_contact_radius((w*3 >> 3)+2,(b->z >> 16)-ground));
             }
             r3_billboard(&big, b->x, b->y, b->z, col,
                          R3F_FACECAM | R3F_NOFOG | ((b->flags & BB_TRANSLUCENT) ? R3F_SEMI : 0));

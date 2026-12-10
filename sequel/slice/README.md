@@ -345,6 +345,19 @@ Starting this case writes HFX6. Bytes 492–502 hold the stage, four
 photographers, analyst, poster and little-endian baseline day. Earlier
 checkpoints open at their existing progress, including filed HFX5 receipts.
 
+### Home wardrobe
+
+At home, open the notebook and press Up. Left/right selects headwear, up/down
+chooses cloth and trim, and L/R turns the walking preview. Wear applies to the
+active resident. Cancel restores the previous look. Use the usual Start save
+after leaving the fitting. The other resident wears their own outfit on the
+porch when home and at the bandstand when performing.
+
+Non-default outfits use the previously reserved header bytes 441–443: the
+character W and one byte per resident. The two low bits select the hat and
+the next two the dye. Default outfits keep the original bank format. Earlier
+builds protect banks with wardrobe data as unknown.
+
 ### The Night Call
 
 After marking the paved route, visit the market porter with L (L1 on PlayStation).

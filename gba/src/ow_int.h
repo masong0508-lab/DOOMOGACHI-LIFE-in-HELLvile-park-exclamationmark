@@ -4,6 +4,7 @@
 #define GBA_OW_INT_H
 
 #include "gba_plat.h"
+#include "doomo/ow_contact.h"
 
 /* (G2) A sprite's pixel goes through the colormap, then the night tint
  * where ow_bayer < night, then the view tint where ow_bayer < tint_level:
@@ -39,6 +40,7 @@ typedef struct OwFrame {
      * table slot of each class present (nc of them), the table cache */
     uint8_t cls[16], slot[4], nc, pad;
     OwLuts *luts;
+    const DoomoMap *map;
 } OwFrame;
 
 extern OwFrame owf;

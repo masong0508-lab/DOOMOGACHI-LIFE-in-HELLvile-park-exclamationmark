@@ -377,7 +377,7 @@ static void read_case(HoofCaseStep step)
     CHECK(!memcmp(live,&before,sizeof before));
 }
 
-static void check_night_scene(const char *line)
+static void check_scene_text(const char *line)
 {
     capture_notebook = 1;
     hoof_game_draw(0);
@@ -385,12 +385,30 @@ static void check_night_scene(const char *line)
     capture_notebook = 0;
 }
 
+static void wardrobe_journey(void)
+{
+    unsigned id=live->world.campaign.life.actor;
+    uint32_t serial=live->world.campaign.serial;
+    press(BTN_B); press(BTN_UP);
+    check_scene_text("HOME WARDROBE");
+    press(BTN_RIGHT); press(BTN_UP); press(BTN_R);
+    check_scene_text("Route Visor");
+    press(BTN_START); press(BTN_B);
+    CHECK(!live->wardrobe[id]);
+    press(BTN_UP); press(BTN_LEFT); press(BTN_DOWN); press(BTN_A);
+    CHECK(live->wardrobe[id]==15 && !live->wardrobe[1-id]);
+    press(BTN_START);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->wardrobe[id]==15);
+    CHECK(live->world.campaign.serial==serial);
+    press(BTN_UP); press(BTN_RIGHT); press(BTN_UP); press(BTN_A); press(BTN_B);
+    CHECK(!live->wardrobe[id]);
+}
 static void night_delivery(unsigned map)
 {
     unsigned caller = live->world.campaign.life.actor + 1;
     controller_walk(640,736);
     press(BTN_L);
-    check_night_scene(map ? "We copied the map for the driver." : "Chalk gets us there by daylight.");
+    check_scene_text(map ? "We copied the map for the driver." : "Chalk gets us there by daylight.");
     press(BTN_B);
     CHECK(live->call.stage == HOOF_CALL_IDLE);
     press(BTN_L); press(BTN_A);
@@ -417,16 +435,16 @@ static void night_delivery(unsigned map)
     press(BTN_B);
     live->score.lyric[map ? 3 : 2] = 1; /* The porter's slip is already inked. */
     controller_walk(640,736);
-    press(BTN_L); check_night_scene("Send your housemate with the cart."); press(BTN_B);
+    press(BTN_L); check_scene_text("Send your housemate with the cart."); press(BTN_B);
     controller_walk(640,864); controller_walk(224,864); press(BTN_L);
     controller_walk(640,736); press(BTN_L);
-    check_night_scene(hoof_score_word(phrase,0));
+    check_scene_text(hoof_score_word(phrase,0));
     press(BTN_A);
     for (int i=0;i<61;++i) hoof_game_tick(0);
     unsigned serial = live->world.campaign.serial;
     for (int i=0;i<4;++i) press(BTN_UP);
     CHECK(live->world.campaign.serial == serial);
-    check_night_scene("No lamp. Check the slip and retry.");
+    check_scene_text("No lamp. Check the slip and retry.");
     const unsigned keys[] = {BTN_UP,BTN_RIGHT,BTN_DOWN,BTN_LEFT};
     const unsigned order[] = {1,3,0,2};
     for (unsigned i=0;i<4;++i) press(keys[(order[i]+4-phrase%4)%4]);
@@ -437,12 +455,12 @@ static void night_delivery(unsigned map)
     invalid = *live;
     invalid.call.phrase = HOOF_PHRASES;
     CHECK(!hoof_slice_valid(&invalid));
-    check_night_scene("Take the paved road to the stage.");
+    check_scene_text("Take the paved road to the stage.");
     press(BTN_START); press(BTN_B);
     CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && !hoof_call_deliver(live));
     controller_walk(640,864); controller_walk(768,864);
-    press(BTN_R); check_night_scene("Pass the broth through, pot by pot."); press(BTN_A);
-    check_night_scene("Night shift / delivery signed in");
+    press(BTN_R); check_scene_text("Pass the broth through, pot by pot."); press(BTN_A);
+    check_scene_text("Night shift / delivery signed in");
     CHECK(live->call.stage == HOOF_CALL_ANSWERED && !hoof_call_deliver(live));
     press(BTN_START); press(BTN_B);
     CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && live->call.stage == HOOF_CALL_ANSWERED);
@@ -523,6 +541,10 @@ int main(int argc,char **argv)
     CHECK(live->world.home.day == 0 && hoof_slice_near(live) == HOOF_PLACE_HOME);
     HoofSlice initial=*live;
     press(BTN_A); /* Title to field. */
+    wardrobe_journey();
+    *live=initial;
+    occupied[0]=1; occupied[1]=0;
+    CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
 
     /* All selected plans and actual results share the same feedback
      * path. Real journal scanning rejects absent and foreign media. */
