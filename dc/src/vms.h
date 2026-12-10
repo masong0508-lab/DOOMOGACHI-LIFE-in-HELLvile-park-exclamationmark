@@ -19,6 +19,11 @@
  *    vmufs do, and every update writes the data blocks first, then the FAT,
  *    then the directory, so a card pulled out half way loses at most some
  *    free blocks (allocated in the FAT, in no file), never another file.
+ *    On standard cards the next matching save can release complete,
+ *    unreferenced chains from our interrupted writes or deletes. It
+ *    rechecks the card metadata before committing the recovered FAT.
+ *    Mounts and loads never repair the card. Unknown or damaged chains
+ *    remain allocated.
  *
  * vmu_replace() is the atomic save: the new file goes in under a temporary
  * name, is read back and compared, and only then does the old file go
@@ -56,7 +61,8 @@ enum {
     VMU_ERR_NOFILE = -5,      /* no such file                                */
     VMU_ERR_DAMAGED = -6,     /* the file's header or CRC is wrong            */
     VMU_ERR_VERIFY = -7,      /* read back differs from what was written     */
-    VMU_ERR_ARG = -8          /* bad argument / buffer too small             */
+    VMU_ERR_ARG = -8,         /* bad argument / buffer too small             */
+    VMU_ERR_FOREIGN = -9      /* another title owns a reserved filename      */
 };
 #define VMU_REPLACED_IN_PLACE 1  /* vmu_replace: OK, but not atomically       */
 

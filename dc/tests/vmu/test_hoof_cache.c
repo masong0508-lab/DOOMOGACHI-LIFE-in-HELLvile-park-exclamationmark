@@ -302,8 +302,13 @@ static void io_failures(void)
         CHECK(!hoof_platform_save(&live));
         CHECK(write_calls == cut && writes == cut - 1 && !memcmp(&live, &before, sizeof(live)));
         cold_recover(&base_state);
-        /* A failed directory/FAT commit may still orphan inactive-bank
-         * blocks. Reusing metadata must not conceal or reclaim them. */
+        /* Loads must never repair media. On the next explicit save, even
+         * a cut after unpublishing the old bank (2) or publishing the new
+         * FAT (7) must converge to the clean, byte-identical card. */
+        reset_counts();
+        CHECK(hoof_platform_save(&live));
+        CHECK(!memcmp(images[0], expected_image, sizeof(expected_image)));
+        CHECK(metadata_reads == (cut == 2 || cut == 7 ? 15u : 0u));
     }
     for (unsigned cut = 7; cut <= 9; ++cut) {
         for (int corrupt = 0; corrupt < 2; ++corrupt) {
@@ -330,6 +335,60 @@ static void io_failures(void)
     CHECK(!memcmp(&live, &before, sizeof(live)));
     cold_recover(&base_state);
     puts("fault recovery: invalid root, 15 mount reads, 6 bank reads, 7 writes and all 3 readback blocks checked");
+}
+
+/* Leave a fully committed FAT with an unpublished inactive bank. */
+static HoofSlice interrupted_bank(void)
+{
+    HoofSlice live = proposed();
+    warm_base();
+    fail_write = 7;
+    CHECK(!hoof_platform_save(&live));
+    cold_recover(&base_state);
+    reset_counts();
+    return live;
+}
+
+static void retry_interrupted(void)
+{
+    /* The active bank reads first, then the stranded bank, then the root,
+     * directory and FAT are rechecked. Fail each recovery read or swap the
+     * physical card. The first write is the recovery FAT itself. */
+    uint8_t interrupted[sizeof(base_image)];
+    HoofSlice live, before;
+    for (int swap = 0; swap <= 1; ++swap) {
+        for (unsigned cut = 4; cut <= 22; ++cut) {
+            live = interrupted_bank(); before = live;
+            memcpy(interrupted, images[0], sizeof(interrupted));
+            if (swap) {
+                event_kind = EVENT_REPLACE;
+                if (cut == 22) event_write = 1;
+                else event_read = cut;
+            } else if (cut == 22) fail_write = 1;
+            else fail_read = cut;
+            CHECK(!hoof_platform_save(&live));
+            CHECK(!memcmp(&live, &before, sizeof(live)) && !locked);
+            CHECK(!memcmp(images[1], empty_image, sizeof(empty_image)));
+            CHECK(writes == (unsigned)(swap && cut == 22));
+            if (!writes) CHECK(!memcmp(images[0], interrupted, sizeof(interrupted)));
+            device_media[0] = 0;
+            cold_recover(&base_state);
+            CHECK(hoof_platform_save(&live) && live.world.generation == 4);
+            CHECK(!memcmp(images[0], expected_image, sizeof(expected_image)));
+        }
+    }
+    /* A stale cached mount must never free a now-referenced chain. */
+    live = interrupted_bank();
+    memcpy(images[0], expected_image, sizeof(expected_image));
+    CHECK(!hoof_platform_save(&live) && !writes);
+    CHECK(!memcmp(images[0], expected_image, sizeof(expected_image)));
+    /* A warm-cache recovery must stop if any metadata re-read disagrees. */
+    for (unsigned cut = 7; cut <= 21; ++cut) {
+        live = interrupted_bank(); corrupt_read = cut;
+        CHECK(!hoof_platform_save(&live) && !writes);
+        cold_recover(&base_state);
+    }
+    puts("Hoof retry: both orphan windows recovered; 18 reads and FAT commit faulted and swapped");
 }
 
 static void changed_media(void)
@@ -487,6 +546,7 @@ int main(void)
 {
     baseline_and_equivalence();
     io_failures();
+    retry_interrupted();
     changed_media();
     interrupted_epoch();
     adapter_identity();

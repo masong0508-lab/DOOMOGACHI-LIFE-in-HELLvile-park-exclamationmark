@@ -44,6 +44,22 @@ warm-save fixture uses nine block reads and seven writes, compared with
 24 reads and seven writes without metadata reuse. This is an I/O count,
 not a physical-VMU timing claim.
 
+### Retrying an interrupted save
+
+If a write stops between updating the allocation table and updating the
+directory, a standard 128 KiB VMU can lose free space. Saving the same
+slot again can reclaim it. The game checks that no file uses the blocks,
+that the chain matches its writer, and that the game identity, descriptions,
+layout, checksum and padding agree. It rereads the root, directory and
+allocation table before committing the repair. Browsing and loading never
+repair the card. Damaged, unidentified and shared chains are left alone.
+
+The original game checks both the main and temporary filenames before
+replacing or deleting a save. If a filename belongs to another game,
+use another slot or card. Each occupied name costs one extra header read.
+Run `make -C dc/tests/vmu test` for interrupted writes, retries, removal,
+rollback and foreign-file fixtures against simulated cards.
+
 In the notebook, Left opens the live household overview: both residents'
 needs, health, skill, usual wage and last activity, plus the current day and
 resources. Left returns to the case file. Reading this page does not save

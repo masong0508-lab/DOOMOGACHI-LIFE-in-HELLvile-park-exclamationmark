@@ -1257,6 +1257,28 @@ TEST(family_autonomy_matches_actual_need_and_caregiver)
     CHECK_EQ(rel_value(b, playas_slot()), avatar_bond);
 }
 
+TEST(family_autonomy_can_help_both_capable_adults_on_the_same_day)
+{
+    int a, b, i;
+    fresh_free_play();
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 6u, "Pip", PRONOUN_HE);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    for (i = 0; i < 8; i++) {
+        /* Both are eligible to help. A repeated random pick of the
+         * same caregiver must not block the other person's turn. */
+        CHECK_EQ(family_freewill_daily(), 2);
+        CHECK_EQ(family_find(a)->spare, 1);
+        CHECK_EQ(family_find(b)->spare, 1);
+        family_loss_daily();
+    }
+    family_care(b);
+    CHECK_EQ(family_freewill_daily(), 1);
+    CHECK_EQ(family_find(a)->spare, 1);
+}
+
 TEST(family_autonomy_never_fakes_consumable_or_ghost_care)
 {
     int a, b, s;

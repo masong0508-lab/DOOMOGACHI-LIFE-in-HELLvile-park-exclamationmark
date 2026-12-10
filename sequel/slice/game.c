@@ -691,6 +691,22 @@ static void open_home_day(unsigned section)
 static const char *home_plan_refusal(void)
 {
     HoofSliceAction action=hoof_home_scene_action(&home_scene);
+    const HoofHome *home=&game.world.home;
+    const HoofHomeMember *m=&home->members[actor()];
+    if(action==HOOF_ACT_SOUP) return "Need 5 funds for one bowl.";
+    if(action==HOOF_ACT_TWO_SOUPS) return "Need 9 funds for two bowls.";
+    if(action==HOOF_ACT_STOCK) return home->food>97?"Need room for two more portions.":
+        "Stocking needs rest and health.";
+    if(action>=HOOF_ACT_CATALOG&&action<=HOOF_ACT_LEAD) {
+        const HoofLabJob *job=&hoof_lab_jobs[action-HOOF_ACT_CATALOG];
+        if(m->wage_skill<job->minimum) return action==HOOF_ACT_MAP?
+            "Reach skill 40 to map trails.":"Reach skill 80 to lead a census.";
+        if(home->funds>HOOF_HOME_FUNDS_MAX-job->wage) return "No room for today's wage.";
+        if(m->hunger<57) return "Eat first. Need 57 fullness.";
+        if(m->health<35) return "Recover first. Need 35 health.";
+        return action==HOOF_ACT_CATALOG?"Rest first. Need 55 energy.":
+               action==HOOF_ACT_MAP?"Rest first. Need 65 energy.":"Rest first. Need 75 energy.";
+    }
     if(action==HOOF_ACT_SHIFT) return game.world.home.funds>HOOF_HOME_FUNDS_MAX-(8u+game.world.home.members[actor()].wage_skill/20u)?
         "No room for today's wage.":"Work needs food, rest and care.";
     if(action==HOOF_ACT_LEARN) {
@@ -746,6 +762,12 @@ static const char *home_plan_name(void)
     case HOOF_ACT_PERSONAL_CARE:return "Rest and eat for me";
     case HOOF_ACT_OUTING:return "Walk in the park";
     case HOOF_ACT_BULK_SHOP:return "Buy six food";
+    case HOOF_ACT_SOUP:return "Hot soup";
+    case HOOF_ACT_TWO_SOUPS:return "Soup for two";
+    case HOOF_ACT_STOCK:return "Stock shelves";
+    case HOOF_ACT_CATALOG:return "Catalog samples";
+    case HOOF_ACT_MAP:return "Map trails";
+    case HOOF_ACT_LEAD:return "Lead a census";
     default:return "Maybe tomorrow";
     }
 }
@@ -753,6 +775,7 @@ static const char *home_plan_name(void)
 static void draw_home_members(const HoofHome *home,int result)
 {
     int care=result==HOOF_HOME_SCENE_CARE||result==HOOF_HOME_SCENE_PERSONAL_CARE;
+    int soup=result==HOOF_HOME_SCENE_SOUP||result==HOOF_HOME_SCENE_TWO_SOUPS;
     int work=result==HOOF_HOME_SCENE_WORK_PRACTICE;
     for(unsigned i=0;i<HOOF_SLICE_PEOPLE;i++) {
         const HoofHomeMember *m=&home->members[i];
@@ -765,9 +788,15 @@ static void draw_home_members(const HoofHome *home,int result)
         else if(result==HOOF_HOME_SCENE_LEARN) activity=i==actor()?"Learned work":"Taught work";
         else if(result==HOOF_HOME_SCENE_SHIFT&&i==actor()) activity="Worked at Park Lab";
         else if(result==HOOF_HOME_SCENE_OUTING) activity="Walked together";
+        else if(result==HOOF_HOME_SCENE_TWO_SOUPS) activity="Shared hot soup";
+        else if(i==actor()&&result==HOOF_HOME_SCENE_SOUP) activity="Ate hot soup";
+        else if(i==actor()&&result==HOOF_HOME_SCENE_STOCK) activity="Stocked shelves";
+        else if(i==actor()&&result==HOOF_HOME_SCENE_CATALOG) activity="Cataloged samples";
+        else if(i==actor()&&result==HOOF_HOME_SCENE_MAP) activity="Mapped trails";
+        else if(i==actor()&&result==HOOF_HOME_SCENE_LEAD) activity="Led a census";
         plat_text(45,y+11,activity,INK);
         plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
-        plat_text(105,y+22,care?"Health":"Social",INK); number(147,y+22,care?m->health:m->social,INK);
+        plat_text(105,y+22,care||soup?"Health":"Social",INK); number(147,y+22,care||soup?m->health:m->social,INK);
         plat_text(180,y+22,"Rest",INK); number(211,y+22,m->energy,INK);
     }
 }
@@ -777,6 +806,82 @@ static void draw_home_work_gain(const HoofHome *home)
     unsigned skill=home->members[actor()].wage_skill;
     plat_text(8,108,"Work skill",TEAL); number(75,108,skill,INK);
     plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
+}
+
+static const char *lab_rank(unsigned skill)
+{
+    return skill<40?"Trainee":skill<80?"Surveyor":"Lead";
+}
+
+static void draw_station_result(const HoofHome *home,int result)
+{
+    if(result>=HOOF_HOME_SCENE_CATALOG) {
+        unsigned skill=home->members[actor()].wage_skill;
+        plat_text(8,108,lab_rank(skill),TEAL);
+        plat_text(76,108,"Skill",TEAL); number(112,108,skill,INK);
+        plat_text(150,108,"Pay",TEAL);
+        number(182,108,hoof_lab_jobs[result-HOOF_HOME_SCENE_CATALOG].wage,INK);
+    } else {
+        plat_text(8,108,result==HOOF_HOME_SCENE_SOUP?"One bowl for 5 funds.":
+            result==HOOF_HOME_SCENE_TWO_SOUPS?"Two bowls. Both spent the day.":
+            "Earned 2 food instead of a wage.",TEAL);
+    }
+}
+
+/* Keep station-specific details off the original basket and shift pages.
+ * All thresholds here are opening needs, before the ordinary daily costs. */
+static void draw_station_choices(int jobs)
+{
+    static const char *const lab[]={"Catalog samples","Map trails","Lead a census","Maybe tomorrow"};
+    static const char *const meals[]={"Hot soup (5 funds)","Soup for two (9 funds)",
+        "Stock shelves (earn 2 food)","Maybe tomorrow"};
+    static const char *const kitchen_hints[]={"One day. Housemate keeps a routine.",
+        "One day together. Both skip work.","One day. Food replaces your wage.","Keep today as it is."};
+    const HoofHome *home=&game.world.home;
+    const HoofHomeMember *m=&home->members[actor()];
+    unsigned choice=home_scene.choice;
+    int covered=hoof_home_soup_price(home)==0;
+    const char *hint="Keep today as it is.";
+    plat_text(8,31,resident(actor()),TEAL);
+    if(jobs) {
+        plat_text(76,31,lab_rank(m->wage_skill),TEAL);
+        plat_text(150,31,"Skill",TEAL); number(190,31,m->wage_skill,INK);
+        if(choice<3) {
+            const HoofLabJob *job=&hoof_lab_jobs[choice];
+            plat_text(8,43,"Need skill",INK); number(74,43,job->minimum,INK);
+            plat_text(104,43,"Pay",INK); number(130,43,job->wage,INK);
+            plat_text(148,43,"funds",INK);
+            plat_text(8,55,"Full",INK); number(38,55,57,INK);
+            plat_text(68,55,"Health",INK); number(110,55,35,INK);
+            plat_text(144,55,"Rest",INK); number(176,55,job->energy+10u,INK);
+            plat_text(8,67,"Now",TEAL);
+            number(38,67,m->hunger,m->hunger<57?INK:TEAL);
+            number(110,67,m->health,m->health<35?INK:TEAL);
+            number(176,67,m->energy,m->energy<job->energy+10u?INK:TEAL);
+            hint=m->wage_skill<job->minimum?"Locked. Raise your work skill.":
+                m->wage_skill>=job->ceiling?"One day. Pay only at this skill.":
+                choice==0?"Gain up to 5 skill. Limit 40.":
+                choice==1?"Gain up to 5 skill. Limit 80.":"Gain up to 5 skill. Limit 100.";
+        } else {
+            plat_text(8,48,"Same desks tomorrow.",INK);
+            draw_home_resources(home,67);
+        }
+    } else {
+        plat_text(8,43,choice==2?"Start with 40 rest and 35 health.":
+            choice==3?"The kettle stays on until late.":"Each bowl adds 50 full and 20 rest.",INK);
+        plat_text(8,55,choice==2?"Make room for two in the pantry.":
+            choice==1?"Both gain 8 health and 15 social.":choice==0?
+            "Gain 8 health. No food fee.":"No day will pass.",INK);
+        draw_home_resources(home,67);
+        hint=kitchen_hints[choice];
+    }
+    for(unsigned i=0;i<4;i++) {
+        int y=83+(int)i*13;
+        if(choice==i) plat_rect(5,y-2,230,13,MINT);
+        plat_text(8,y,choice==i?">":" ",INK);
+        plat_text(20,y,jobs?lab[i]:i==1&&covered?"Soup for two (shelter pays)":meals[i],INK);
+    }
+    plat_text(8,136,hint,TEAL);
 }
 
 static void draw_home_preview(void)
@@ -799,7 +904,9 @@ static void draw_home_preview(void)
         plat_text(8,84,"Food, funds and needs stay the same.",INK);
     } else {
         draw_home_members(&home_preview,home_preview_result);
-        if(home_preview_result==HOOF_HOME_SCENE_WORK_PRACTICE||home_preview_result==HOOF_HOME_SCENE_LEARN)
+        if(home_preview_result>=HOOF_HOME_SCENE_SOUP)
+            draw_station_result(&home_preview,home_preview_result);
+        else if(home_preview_result==HOOF_HOME_SCENE_WORK_PRACTICE||home_preview_result==HOOF_HOME_SCENE_LEARN)
             draw_home_work_gain(&home_preview);
         else if(home_preview_result==HOOF_HOME_SCENE_SHIFT) {
             plat_text(8,108,"Shift wage",TEAL);
@@ -826,7 +933,7 @@ static void draw_home_day(void)
     static const char *const market_choices[]={"Buy 2 food (12 funds)","Buy 6 food (30 funds)","Maybe tomorrow"};
     static const char *const desk_choices[]={"Work a paid shift","Practice work (6 funds)","Maybe tomorrow"};
     static const char *const titles[]={"HOME TOGETHER","HOME PANTRY","HOME WORK","",
-        "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK"};
+        "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK","MARKET KITCHEN","PARK LAB JOBS"};
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
     plat_text(8,8,titles[home_scene.section],PAPER);
@@ -834,12 +941,17 @@ static void draw_home_day(void)
         if(home_scene.section<HOOF_HOME_SECTIONS) {
             plat_text(1,8,"<",MINT); plat_text(232,8,">",MINT);
         }
-        plat_text(8,17,HOOF_VIEW_KEY " Preview",MINT);
+        plat_text(8,16,HOOF_VIEW_KEY " Preview",MINT);
         if(home_scene.section<HOOF_HOME_SECTIONS||home_scene.section==HOOF_HOME_MORE)
-            plat_text(126,17,home_scene.section==HOOF_HOME_MORE?HOOF_LINE_KEYS " Home":HOOF_LINE_KEYS " More",MINT);
+            plat_text(126,16,home_scene.section==HOOF_HOME_MORE?HOOF_LINE_KEYS " Home":HOOF_LINE_KEYS " More",MINT);
+        else plat_text(126,16,home_scene.section==HOOF_HOME_MARKET?"<> Kitchen":
+            home_scene.section==HOOF_HOME_KITCHEN?"<> Baskets":
+            home_scene.section==HOOF_HOME_DESK?"<> Jobs":"<> Work desk",MINT);
     }
     home_day_counter(game.world.home.day);
-    if(home_scene.open) {
+    if(home_scene.open&&(home_scene.section==HOOF_HOME_JOBS||home_scene.section==HOOF_HOME_KITCHEN))
+        draw_station_choices(home_scene.section==HOOF_HOME_JOBS);
+    else if(home_scene.open) {
         int pantry=home_scene.section==HOOF_HOME_PANTRY;
         int work=home_scene.section==HOOF_HOME_WORK_PAGE;
         int more=home_scene.section==HOOF_HOME_MORE;
@@ -904,7 +1016,12 @@ static void draw_home_day(void)
         int care=home_scene.result==HOOF_HOME_SCENE_CARE;
         int work=home_scene.result==HOOF_HOME_SCENE_WORK_PRACTICE||home_scene.result==HOOF_HOME_SCENE_LEARN;
         draw_home_members(&game.world.home,home_scene.result);
-        if(work) {
+        if(home_scene.result>=HOOF_HOME_SCENE_SOUP) {
+            draw_station_result(&game.world.home,home_scene.result);
+            draw_home_resources(&game.world.home,121);
+            plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
+                "Today's food and needs are updated.",TEAL);
+        } else if(work) {
             draw_home_work_gain(&game.world.home);
             draw_home_resources(&game.world.home,121);
             plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
@@ -1122,7 +1239,10 @@ void hoof_game_tick(uint32_t buttons)
                     result==HOOF_HOME_SCENE_SHOP?"shop":result==HOOF_HOME_SCENE_WORK_PRACTICE?"practice":
                     result==HOOF_HOME_SCENE_SHIFT?"shift":result==HOOF_HOME_SCENE_LEARN?"learn":
                     result==HOOF_HOME_SCENE_PERSONAL_CARE?"personal":result==HOOF_HOME_SCENE_OUTING?"outing":
-                    result==HOOF_HOME_SCENE_BULK_SHOP?"bulk":"routine",
+                    result==HOOF_HOME_SCENE_BULK_SHOP?"bulk":result==HOOF_HOME_SCENE_SOUP?"soup":
+                    result==HOOF_HOME_SCENE_TWO_SOUPS?"two-soups":result==HOOF_HOME_SCENE_STOCK?"stock":
+                    result==HOOF_HOME_SCENE_CATALOG?"catalog":result==HOOF_HOME_SCENE_MAP?"map":
+                    result==HOOF_HOME_SCENE_LEAD?"lead":"routine",
                     game.world.home.day,
                     (unsigned)game.world.home.food,game.world.campaign.serial,
                     (unsigned)hoof_slice_kitchen_return(&game));

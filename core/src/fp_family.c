@@ -22,6 +22,7 @@ static struct {
     int role, stage, pronoun;
     uint8_t rolectx;        /* 0 wizard, 1 change a role                  */
     uint8_t story_next;     /* story rotation for this dashboard visit  */
+    uint8_t choosing_pet, pet_kind; /* preview only until the wizard finishes */
     char name[DOOMO_NAME_LEN];
     int acts[6];           /* member menu: action codes             */
     const char *opts[6];
@@ -59,7 +60,7 @@ static const char *const cause_names[FAMLOSS_COUNT] = {
 };
 
 /* Dialogs copy and measure options before drawing their animated text.
- * Translate static care choices here; resident names use ui_choice directly. */
+ * Translate static family choices here; resident names use ui_choice directly. */
 static const char *const *care_options(const char *const *options, int n)
 {
     int i;
@@ -106,7 +107,7 @@ static const char *err_text(int e)
 
 static void result(int r, const char *ok)
 {
-    if (r < 0) { audio_sfx(SFX_ERROR); ui_say(-1, err_text(r)); return; }
+    if (r < 0) { audio_sfx(SFX_ERROR); ui_say(-1, lang_tr(err_text(r))); return; }
     audio_sfx(SFX_HAPPY);
     fp_fx_burst(fp_sw() / 2, 60, FX_HEART, 10);
     ui_toast(ok);
@@ -116,12 +117,16 @@ static void result(int r, const char *ok)
 static void wz_finish(void)
 {
     int r;
-    if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
+    if (!family_creation_unlocked()) { ui_say(-1, lang_tr(family_creation_hint())); return; }
     if (W.kind == WZ_BIRTH) r = family_birth(W.name, W.pronoun);
     else if (W.kind == WZ_ADOPT) r = family_adopt(W.stage, W.name, W.pronoun);
     else {
         uint32_t seed = (uint32_t)doomo_hash32((uint32_t)fp_t() * 2654435761u ^ (doomo_town.day << 8) ^
                                                 (uint32_t)family_count());
+        /* The saved identity's remainder is the species. Leave room for
+         * any remainder even when the original random seed is 0xffffffffu. */
+        if (W.kind == WZ_PET)
+            seed = (seed % (0xffffffffu / FAMPET_COUNT)) * FAMPET_COUNT + W.pet_kind;
         r = family_pool_add(W.role, W.stage, seed, W.name, W.pronoun);
     }
     result(r, STR_ICON_HEART " Welcome to the family!");
@@ -135,7 +140,7 @@ static void wz_pron(int c)
 }
 static void wz_ask_pron(void)
 {
-    ui_choice(-1, "How should we call them?", pron_opts, 4, wz_pron);
+    ui_menu_choice(-1, lang_tr("How should we call them?"), care_options(pron_opts, 4), 4, wz_pron);
 }
 
 static void wz_ask_name(void);
@@ -158,7 +163,7 @@ static void wz_named(int ok)
     if (!ok) return;
     if (W.kind == WZ_PET) { W.stage = LIFE_ADULT; wz_ask_pron(); }
     else if (W.kind == WZ_BIRTH || W.kind == WZ_ADOPT) wz_ask_pron();
-    else ui_choice(-1, "How old are they?", stage_opts, 6, wz_stage);
+    else ui_menu_choice(-1, lang_tr("How old are they?"), care_options(stage_opts, 6), 6, wz_stage);
 }
 static void wz_ask_name(void)
 {
@@ -169,7 +174,7 @@ static void role_apply(int role)
 {
     W.role = role;
     if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
-    else if (!family_creation_unlocked()) ui_say(-1, family_creation_hint());
+    else if (!family_creation_unlocked()) ui_say(-1, lang_tr(family_creation_hint()));
     else if (W.kind == WZ_NEIGHBOUR) result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
 }
@@ -181,13 +186,13 @@ static void role_more(int c)
 static void role_done(int c)
 {
     if (c < 0 || c > 4) return;                 /* 5 = never mind */
-    if (c == 4) ui_choice(-1, "And...?", role_opts2, 3, role_more);
+    if (c == 4) ui_menu_choice(-1, lang_tr("And...?"), care_options(role_opts2, 3), 3, role_more);
     else role_apply(role_pick[c]);
 }
 static void ask_role(int ctx, const char *q)
 {
     W.rolectx = ctx;
-    ui_choice(-1, q, role_opts, 6, role_done);
+    ui_menu_choice(-1, lang_tr(q), care_options(role_opts, 6), 6, role_done);
 }
 
 static void wz_neighbour(int id)
@@ -200,7 +205,7 @@ static void wz_neighbour(int id)
 static void wz_kind(int c)
 {
     if (c < 0 || c > WZ_ADOPT) return;          /* last option cancels */
-    if (!family_creation_unlocked()) { ui_say(-1, family_creation_hint()); return; }
+    if (!family_creation_unlocked()) { ui_say(-1, lang_tr(family_creation_hint())); return; }
     W.kind = c;
     W.name[0] = 0;
     W.pronoun = -1;
@@ -208,11 +213,11 @@ static void wz_kind(int c)
     switch (c) {
     case WZ_NEIGHBOUR: fp_pick("Who moves in?", PICK_LIVING, -1, wz_neighbour); break;
     case WZ_PERSON: ask_role(0, "What are they to you?"); break;
-    case WZ_PET: W.role = FAMROLE_PET; wz_ask_name(); break;
+    case WZ_PET: W.role = FAMROLE_PET; W.pet_kind = 0; W.choosing_pet = 1; break;
     case WZ_BIRTH: wz_ask_name(); break;
     case WZ_ADOPT:
         if (!family_adopt_guardian_ok()) result(FAM_ERR_GUARDIAN, "");
-        else ui_choice(-1, "How old are they?", adopt_stage_opts, 5, wz_stage);
+        else ui_menu_choice(-1, lang_tr("How old are they?"), care_options(adopt_stage_opts, 5), 5, wz_stage);
         break;
     }
 }
@@ -222,12 +227,12 @@ static void add_member(void)
     char buf[48];
     if (!family_creation_unlocked()) {
         audio_sfx(SFX_ERROR);
-        ui_say(-1, family_creation_hint());
-        ui_say(-1, "Neighbours can still meet and decide to share a home. Visit their Friends page to help them along.");
+        ui_say(-1, lang_tr(family_creation_hint()));
+        ui_say(-1, lang_tr("Neighbours can still meet and decide to share a home. Visit their Friends page to help them along."));
         return;
     }
-    doomo_snprintf(buf, sizeof(buf), "Add to the household (%d/%d)", family_count(), family_cap());
-    ui_choice(-1, buf, kind_opts, 6, wz_kind);
+    doomo_snprintf(buf, sizeof(buf), lang_tr("Add to the household (%d/%d)"), family_count(), family_cap());
+    ui_menu_choice(-1, buf, care_options(kind_opts, 6), 6, wz_kind);
 }
 
 /* ---- care for everyone -------------------------------------------------- */
@@ -287,6 +292,8 @@ static int care_one(int id, int kind)
 {
     const DoomoResident *r;
     if (!care_present(id)) return 0;
+    if (kind == CARE_PLAY && family_role(id) == FAMROLE_PET)
+        return family_pet_tend(id, FAMPET_PLAY);
     r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
     if (r) {
         if (kind == CARE_PLAY && r->status != RES_GHOST && r->stat[STAT_ENERGY] < 15) return 0;
@@ -431,9 +438,9 @@ static void care_top_pick(int c)
 {
     switch (c) {
     case 0: care_quick(); break;
-    case 1: ui_choice(-1, lang_tr("Which kind of care?"), care_options(care_opts, 5), 5, care_all); break;
+    case 1: ui_menu_choice(-1, lang_tr("Which kind of care?"), care_options(care_opts, 5), 5, care_all); break;
     case 2: care_report(); break;
-    case 3: ui_choice(-1, lang_tr("How much do they look after each other?"), care_options(will_opts, 5), 5, will_pick); break;
+    case 3: ui_menu_choice(-1, lang_tr("How much do they look after each other?"), care_options(will_opts, 5), 5, will_pick); break;
     case 4: open_help(); break;
     default: break;
     }
@@ -488,7 +495,7 @@ static void help_page(int start)
         W.acts[n] = -2; W.opts[n++] = lang_tr("More members...");
     }
     W.acts[n] = -1; W.opts[n++] = lang_tr("Never mind");
-    ui_choice(-1, lang_tr("Who can lend a hand until tomorrow?"), W.opts, n, help_pick);
+    ui_menu_choice(-1, lang_tr("Who can lend a hand until tomorrow?"), W.opts, n, help_pick);
 }
 
 static void help_cancel(int yes)
@@ -508,7 +515,7 @@ static void open_help(void)
     W.target = family_away_id();
     if (W.target >= 0) {
         doomo_snprintf(q, sizeof q, lang_tr("%s is helping today."), family_name(W.target));
-        ui_choice(-1, q, care_options(opts, 2), 2, help_away_pick);
+        ui_menu_choice(-1, q, care_options(opts, 2), 2, help_away_pick);
     } else if (!help_unlocked()) ui_say(-1, lang_tr("Helping trips unlock after you finish the story."));
     else if (family_freewill_level() == FAMILY_WILL_OFF)
         ui_say(-1, lang_tr("Turn on Family free will before a helping trip."));
@@ -563,9 +570,9 @@ static void family_activity(int activity, int item)
     int n = family_guests(activity, guests), i;
     int cheat = opt_get(OPT_CHEAT_INFINITE_CANDY), young = 0;
     char line[74];
-    if (!n) { ui_say(-1, "Nobody is home and ready for that right now."); return; }
+    if (!n) { ui_say(-1, lang_tr("Nobody is home and ready for that right now.")); return; }
     if (activity == FT_MEAL && !cheat && inv_count(item) < n) {
-        doomo_snprintf(line, sizeof line, "You need %d servings for everyone at the table.", n);
+        doomo_snprintf(line, sizeof line, lang_tr("You need %d servings for everyone at the table."), n);
         ui_say(-1, line);
         return;
     }
@@ -578,8 +585,6 @@ static void family_activity(int activity, int item)
                 progress_add(PROG_MEALS_SERVED, 1);
             }
             family_care(id);
-        } else if (activity == FT_GAME && family_role(id) == FAMROLE_PET) {
-            family_pet_tend(id, FAMPET_PLAY);
         } else if (activity == FT_GAME) {
             care_one(id, CARE_PLAY);
         } else {
@@ -594,10 +599,10 @@ static void family_activity(int activity, int item)
     if (activity == FT_STORY) {
         unsigned story = W.story_next % DOOMO_COUNTOF(stories[0]);
         W.story_next++;
-        ui_say(-1, stories[young][story]);
+        ui_say(-1, lang_tr(stories[young][story]));
     } else {
-        if (activity == FT_MEAL) doomo_snprintf(line, sizeof line, "Served %s to %d at home.", doomo_items[item].name, n);
-        else doomo_snprintf(line, sizeof line, "Game night with %d from the household!", n);
+        if (activity == FT_MEAL) doomo_snprintf(line, sizeof line, lang_tr("Served %s to %d at home."), lang_tr(doomo_items[item].name), n);
+        else doomo_snprintf(line, sizeof line, lang_tr("Game night with %d from the household!"), n);
         ui_toast(line);
     }
 }
@@ -615,22 +620,30 @@ static void meal_page(int start)
 {
     int item, n = 0, cheat = opt_get(OPT_CHEAT_INFINITE_CANDY);
     uint16_t guests[FAMILY_MAX];
-    if (!family_guests(FT_MEAL, guests)) { ui_say(-1, "Nobody is home and ready to eat."); return; }
+    int count = family_guests(FT_MEAL, guests);
+    char q[48], dishes[4][28];  /* ui_choice copies the strings before returning */
+    if (!count) { ui_say(-1, lang_tr("Nobody is home and ready to eat.")); return; }
     for (item = start; item < ITEM_COUNT; item++) {
         if (doomo_items[item].category != ICAT_FOOD || (!cheat && !inv_count(item))) continue;
         if (n == 4) break;
         W.acts[n] = item;
-        W.opts[n++] = doomo_items[item].name;
+        if (cheat) W.opts[n] = lang_tr(doomo_items[item].name);
+        else {
+            doomo_snprintf(dishes[n], sizeof dishes[n], "%d x %s", inv_count(item), lang_tr(doomo_items[item].name));
+            W.opts[n] = dishes[n];
+        }
+        n++;
     }
-    if (!n) { ui_say(-1, "The pantry is empty. Bring home something to share."); return; }
+    if (!n) { ui_say(-1, lang_tr("The pantry is empty. Bring home something to share.")); return; }
     if (item < ITEM_COUNT) {
         W.pick = item;
         W.acts[n] = ITEM_NONE;
-        W.opts[n++] = "More dishes...";
+        W.opts[n++] = lang_tr("More dishes...");
     }
     W.acts[n] = -1;
-    W.opts[n++] = "Never mind";
-    ui_choice(-1, "Choose one serving per guest.", W.opts, n, meal_pick);
+    W.opts[n++] = lang_tr("Never mind");
+    doomo_snprintf(q, sizeof q, lang_tr("%d at the table. One each."), count);
+    ui_menu_choice(-1, q, W.opts, n, meal_pick);
 }
 
 #ifdef DOOMO_HAS_TALK
@@ -638,7 +651,7 @@ static void open_family_talk(int id)
 {
     if (!home_talk_enter(id)) {
         talk_scene_party(NULL, 0);
-        if (!home_talk_note()) ui_say(-1, "You can try talking again in a little while.");
+        if (!home_talk_note()) ui_say(-1, lang_tr("You can try talking again in a little while."));
     }
 }
 
@@ -646,7 +659,7 @@ static void family_chat(void)
 {
     uint16_t guests[FAMILY_MAX];
     int ids[TALK_PARTS_MAX - 1], i, n = family_guests(FT_CHAT, guests);
-    if (!n) { ui_say(-1, "Nobody is home and ready to chat."); return; }
+    if (!n) { ui_say(-1, lang_tr("Nobody is home and ready to chat.")); return; }
     for (i = 1; i < n && i < TALK_PARTS_MAX; i++) ids[i - 1] = guests[i];
     talk_scene_party(ids, i - 1);
     open_family_talk(guests[0]);
@@ -672,7 +685,7 @@ static void open_family_time(void)
                                        "Talk together",
 #endif
                                        "Never mind" };
-    ui_choice(-1, "Family time", opts, DOOMO_COUNTOF(opts), family_time_pick);
+    ui_menu_choice(-1, lang_tr("Family time"), care_options(opts, DOOMO_COUNTOF(opts)), DOOMO_COUNTOF(opts), family_time_pick);
 }
 
 /* ---- member menu --------------------------------------------------------- */
@@ -695,8 +708,8 @@ static void ask_uplift(void)
 {
     switch (family_uplift_check(W.target)) {
     case FAMUP_OK: ui_confirm("Uplift them? They become a person and can talk. It can't be undone.", do_uplift); break;
-    case FAMUP_BOND: ui_say(-1, "They need to be closer to you first. Feed them, play with them, spend time together."); break;
-    case FAMUP_LOCKED: ui_say(-1, "The uplift unlocks after you finish the story."); break;
+    case FAMUP_BOND: ui_say(-1, lang_tr("They need to be closer to you first. Feed them, play with them, spend time together.")); break;
+    case FAMUP_LOCKED: ui_say(-1, lang_tr("The uplift unlocks after you finish the story.")); break;
     default: break;
     }
 }
@@ -722,8 +735,8 @@ static void member_act(int c)
         char nm[DOOMO_NAME_LEN], msg[64];
         if (!family_pet_tend(W.target, feed ? FAMPET_FEED : FAMPET_PLAY)) break;
         member_name(W.target, nm);
-        doomo_snprintf(msg, sizeof(msg), feed ? (hungry ? "%s wolfs it all down!" : "%s munches happily.")
-                                              : "%s plays until it flops over.", nm);
+        doomo_snprintf(msg, sizeof(msg), lang_tr(feed ? (hungry ? "%s wolfs it all down!" : "%s munches happily.")
+                                              : "%s plays until it flops over."), nm);
         audio_sfx(SFX_SQUEAK);
         ui_toast(msg);
         break; }
@@ -735,8 +748,8 @@ static void member_act(int c)
         break;
     case MA_PROFILE: fp_open_resident(W.target); break;
     case MA_PLAYAS:
-        if (!playas_available()) ui_say(-1, "Playing as your family unlocks after you finish the story.");
-        else if (!playas_can_be(W.target)) ui_say(-1, "You can't play as them right now.");
+        if (!playas_available()) ui_say(-1, lang_tr("Playing as your family unlocks after you finish the story."));
+        else if (!playas_can_be(W.target)) ui_say(-1, lang_tr("You can't play as them right now."));
         else if (playas_switch(W.target, PLAYAS_SWITCH_TAGIN)) ui_toast(STR_ICON_STAR " Now playing as them!");
         break;
 #ifdef DOOMO_HAS_TALK
@@ -748,7 +761,7 @@ static void member_act(int c)
         W.acts[0] = MA_RENAME; W.opts[0] = "Rename";
         W.acts[1] = MA_REMOVE; W.opts[1] = "Move out";
         W.acts[2] = -1; W.opts[2] = "Never mind";
-        ui_choice(-1, "Manage this member", W.opts, 3, member_act);
+        ui_menu_choice(-1, lang_tr("Manage this member"), care_options(W.opts, 3), 3, member_act);
         break;
 #endif
     default: ui_confirm("Move them out of the household?", do_remove); break;
@@ -759,7 +772,7 @@ static void open_member(int id)
 {
     const FamilyMember *m = family_find(id);
     int n = 0, can_talk = 0;
-    char q[40], nm[DOOMO_NAME_LEN];
+    char q[64], nm[DOOMO_NAME_LEN], uplift[28];
     if (!m) return;
     W.target = id;
     if (m->role == FAMROLE_PET) {              /* F5: a pet is fed and played with, never "played as" */
@@ -767,7 +780,11 @@ static void open_member(int id)
         W.acts[n] = MA_PLAY; W.opts[n++] = "Play";
         if (family_uplift_unlocked()) {        /* F5: the late-game uplift */
             W.acts[n] = MA_UPLIFT;
-            W.opts[n++] = family_uplift_check(id) == FAMUP_OK ? "Uplift" : "Uplift (closer bond)";
+            if (family_uplift_check(id) == FAMUP_OK) W.opts[n++] = "Uplift";
+            else {
+                doomo_snprintf(uplift, sizeof uplift, lang_tr("Uplift (bond %d/%d)"), family_bond(id), FAMILY_UPLIFT_BOND);
+                W.opts[n++] = uplift;
+            }
         }
     } else {
         W.acts[n] = MA_CARE; W.opts[n++] = "Spend time together";
@@ -787,8 +804,11 @@ static void open_member(int id)
     }
     if (!can_talk) { W.acts[n] = MA_REMOVE; W.opts[n++] = "Move out"; }
     W.acts[n] = -1; W.opts[n++] = "Never mind";
-    doomo_snprintf(q, sizeof(q), "%s (%s)", member_name(id, nm), role_names[m->role % FAMROLE_COUNT]);
-    ui_choice(id < DOOMO_MAX_RESIDENTS ? id : -1, q, W.opts, n, member_act);
+    if (m->role == FAMROLE_PET)
+        doomo_snprintf(q, sizeof q, lang_tr("Fed %d%%   Bond %d/%d"),
+                       family_pet_fed(id), family_bond(id), FAMILY_BOND_MAX);
+    else doomo_snprintf(q, sizeof q, "%s (%s)", member_name(id, nm), lang_tr(role_names[m->role % FAMROLE_COUNT]));
+    ui_menu_choice(id < DOOMO_MAX_RESIDENTS ? id : -1, q, care_options(W.opts, n), n, member_act);
 }
 
 /* ---- the Remembered page: leave flowers (F6) --------------------------------- */
@@ -819,8 +839,8 @@ static void open_memorial(int idx)
         fp_strcpy(nm, role == FAMROLE_PET ? "Your pet" : role == FAMROLE_CHILD ? "Your child" : "Someone dear",
                   DOOMO_NAME_LEN);
     W.target = idx;
-    doomo_snprintf(q, sizeof(q), "In memory of %s.", nm);
-    ui_choice(-1, q, opts, 2, mem_flowers);
+    doomo_snprintf(q, sizeof(q), lang_tr("In memory of %s."), nm);
+    ui_menu_choice(-1, q, care_options(opts, 2), 2, mem_flowers);
 }
 
 /* ---- scene --------------------------------------------------------------- */
@@ -836,13 +856,30 @@ static void fam_update(void)
     int n;
     fp_live();
     W.t++;
+    if (W.choosing_pet) {
+        int k = W.pet_kind;
+        if (btn_pressed(BTN_B)) { W.choosing_pet = 0; audio_sfx(SFX_CANCEL); return; }
+        if (btn_pressed(BTN_A)) { W.choosing_pet = 0; audio_sfx(SFX_SELECT); wz_ask_name(); return; }
+        if (btn_repeat(BTN_LEFT | BTN_RIGHT)) k ^= 1;
+        if (btn_repeat(BTN_UP)) k = (k + FAMPET_COUNT - 2) % FAMPET_COUNT;
+        if (btn_repeat(BTN_DOWN)) k = (k + 2) % FAMPET_COUNT;
+        if (k != W.pet_kind) { W.pet_kind = (uint8_t)k; audio_sfx(SFX_CURSOR); }
+        return;
+    }
     if (W.t > 6 && tip_once(TIP_FAMILY)) return;                      /* CL4 */
     if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) { W.tab ^= 1; W.sel = W.top = 0; audio_sfx(SFX_BLIP); return; }
     n = W.tab == 0 ? rows() : family_memorial_count();
     if (n) {
         if (btn_repeat(BTN_UP)) { W.sel = (W.sel + n - 1) % n; audio_sfx(SFX_CURSOR); }
         if (btn_repeat(BTN_DOWN)) { W.sel = (W.sel + 1) % n; audio_sfx(SFX_CURSOR); }
+        if (n > vis() && btn_repeat(BTN_LEFT | BTN_RIGHT)) {
+            int jump = btn_repeat(BTN_LEFT) ? -vis() : vis();
+            W.sel = DOOMO_MAX(0, W.sel + jump);
+            W.top = DOOMO_MAX(0, W.top + jump);
+            audio_sfx(SFX_CURSOR);
+        }
         W.sel = DOOMO_MIN(W.sel, n - 1);
+        W.top = DOOMO_MIN(W.top, DOOMO_MAX(0, n - vis()));
         if (W.sel < W.top) W.top = W.sel;
         if (W.sel >= W.top + vis()) W.top = W.sel - vis() + 1;
     }
@@ -850,7 +887,7 @@ static void fam_update(void)
         int m = family_count();
         audio_sfx(SFX_SELECT);
         if (W.sel < m) open_member(family_member(W.sel));
-        else if (W.sel == m) ui_choice(-1, lang_tr("Care for everyone"), care_options(care_top, 6), 6, care_top_pick);
+        else if (W.sel == m) ui_menu_choice(-1, lang_tr("Care for everyone"), care_options(care_top, 6), 6, care_top_pick);
         else if (W.sel == m + 1) add_member();
         else if (W.sel == time_row()) open_family_time();
         else if (playas_switch(back_target(), PLAYAS_SWITCH_TAGIN)) ui_toast(STR_ICON_STAR " Switched back!");
@@ -947,6 +984,22 @@ static void fam_draw(void)
     const UiStyle *st = ui_style(WIN_CUTE);
     char buf[64], nm[DOOMO_NAME_LEN], l2[48];
     ui_backdrop(WIN_CUTE, (uint32_t)fp_t());
+    if (W.choosing_pet) {
+        int cw = w / 2, ch = big ? 46 : 34, y = (fp_sh() - 3 * ch) / 2;
+        ui_window(x - 2, y - 24, w + 4, 3 * ch + 27, WIN_CUTE);
+        ui_text_center(sw / 2, y - 16, "Choose a pet", st->text);
+        for (i = 0; i < FAMPET_COUNT; i++) {
+            int cx = x + (i % 2) * cw, cy = y + (i / 2) * ch;
+            if (i == W.pet_kind) {
+                fp_pill(cx + 2, cy, cw - 4, ch - 2, st->accent_d, ui_darker(st->accent_d), ui_lighter(st->accent_d));
+                ui_cursor(cx + 8, cy + ch / 2 - 6);
+            }
+            pet_sprite(cx + cw / 2 - 6, cy + ch / 2 - 13, i, W.t);
+            ui_text_center(cx + cw / 2, cy + ch / 2 + 1, family_pet_kind_name(i), st->text);
+        }
+        ui_hint(STR_ICON_A " Choose  " STR_ICON_B " Back", WIN_CUTE);
+        return;
+    }
     ui_window(4, 2, sw - 8, big ? 30 : 24, WIN_CUTE);   /* ends above the tabs (y0 - 13) at both sizes */
     ui_text_center(sw / 2, 8, "Family", st->text);
     doomo_snprintf(buf, sizeof(buf), lang_tr("Household: %d of %d"), family_count(), family_cap());
@@ -966,16 +1019,16 @@ static void fam_draw(void)
                 doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(role_names[f->role % FAMROLE_COUNT]),
                                lang_tr(f->role == FAMROLE_PET ? "Pet" : doomo_life_stage_names[f->stage % LIFE_COUNT]));
                 if (family_stage_days_left(id) > 0)
-                    doomo_snprintf(l2, sizeof(l2), "%s - %s in %dd", doomo_life_stage_names[f->stage % LIFE_COUNT],
-                                   doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT],
+                    doomo_snprintf(l2, sizeof(l2), lang_tr("%s - %s in %dd"), lang_tr(doomo_life_stage_names[f->stage % LIFE_COUNT]),
+                                   lang_tr(doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT]),
                                    family_stage_days_left(id));
                 if (family_uplifted_kind(id) >= 0)
-                    doomo_snprintf(l2, sizeof(l2), "Uplifted %s", family_pet_kind_name(family_uplifted_kind(id)));
+                    doomo_snprintf(l2, sizeof(l2), lang_tr("Uplifted %s"), lang_tr(family_pet_kind_name(family_uplifted_kind(id))));
                 if (f->role == FAMROLE_PET)
-                    doomo_snprintf(l2, sizeof(l2), "%s - %s", family_pet_kind_name(family_pet_kind(id)),
-                                   family_pet_hungry(id) ? "Hungry!" :
+                    doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(family_pet_kind_name(family_pet_kind(id))),
+                                   lang_tr(family_pet_hungry(id) ? "Hungry!" :
                                    family_uplift_check(id) == FAMUP_OK ? "Uplift ready" :
-                                   family_pet_old(id) ? "Old" : "Fed");
+                                   family_pet_old(id) ? "Old" : "Fed"));
                 if (care_status(id)) doomo_snprintf(l2, sizeof(l2), "%s", care_status(id));
                 else if (f->role != FAMROLE_PET) {
                     const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
@@ -987,8 +1040,12 @@ static void fam_draw(void)
                     else if (family_bond_line(id)) doomo_snprintf(l2, sizeof(l2), "%s", family_bond_line(id));
                     else if (family_close_line(id)) doomo_snprintf(l2, sizeof(l2), "%s", family_close_line(id));
                 }
-                if (f->role == FAMROLE_PET) row_pet = family_pet_kind(id);
-                draw_row(x, y, w, rh, sel, role_icon(f->role), PP(PAINT_ROSE, 1), member_name(id, nm), l2);
+                member_name(id, nm);
+                if (f->role == FAMROLE_PET) {
+                    row_pet = family_pet_kind(id);
+                    doomo_snprintf(buf, sizeof buf, "%s  %dd", nm, family_pet_age_days(id));
+                }
+                draw_row(x, y, w, rh, sel, role_icon(f->role), PP(PAINT_ROSE, 1), row_pet >= 0 ? buf : nm, l2);
                 if (id == playas_avatar()) fp_tag(x + w - 30, y + 3, "you", PAL_UI_GOLD, PAL_WHITE);
                 else if (needs_care(id) || family_pet_hungry(id)) fp_bubble(x + w - 16, y + 12, ICON_CLOUD, PAL_UI_RED, W.t / 6);
             } else if (idx == m) {
@@ -999,7 +1056,7 @@ static void fam_draw(void)
                          !family_creation_unlocked() ? "Finish Chapter 1: Welcome Home" :
                          full ? "The household is full" : "Move in, adopt, baby or pet");
             } else if (idx == time_row()) {
-                draw_row(x, y, w, rh, sel, ICON_SMILE, PAL_UI_GOLD, "Family time", "Share a meal, play, tell stories");
+                draw_row(x, y, w, rh, sel, ICON_SMILE, PAL_UI_GOLD, lang_tr("Family time"), "Share a meal, play, tell stories");
             } else {
                 member_name(back_target(), nm);
                 draw_row(x, y, w, rh, sel, ICON_SMILE, PAL_UI_GOLD, "Switch back", nm);
@@ -1012,10 +1069,10 @@ static void fam_draw(void)
                 fp_strcpy(nm, role == FAMROLE_PET ? "Your pet" : role == FAMROLE_CHILD ? "Your child" : "Someone dear",
                           DOOMO_NAME_LEN);
             if (LIFE_IS_MINOR(stage) || role == FAMROLE_PET)
-                doomo_snprintf(l2, sizeof(l2), "Day %u - always remembered", (unsigned)mm->day);
+                doomo_snprintf(l2, sizeof(l2), lang_tr("Day %u - always remembered"), (unsigned)mm->day);
             else
-                doomo_snprintf(l2, sizeof(l2), "Day %u - %s", (unsigned)mm->day,
-                               cause_names[mm->cause < FAMLOSS_COUNT ? mm->cause : 0]);
+                doomo_snprintf(l2, sizeof(l2), lang_tr("Day %u - %s"), (unsigned)mm->day,
+                               lang_tr(cause_names[mm->cause < FAMLOSS_COUNT ? mm->cause : 0]));
             draw_row(x, y, w, rh, sel, ICON_GHOST, PP(PAINT_CYAN, 0), nm, l2);
             for (k = 0; k < family_memorial_flowers(idx); k++) {        /* the posies left here */
                 plat_rect(x + w - 14 + k * 4, y + 12, 1, 4, PAL_RAMP(RAMP_GRASS, 4));
@@ -1023,8 +1080,11 @@ static void fam_draw(void)
             }
         }
     }
-    if (n > vis()) ui_scroll_arrows(x + w - 4, y0 - 6, y0 + vis() * rh - 2, W.top > 0, W.top + vis() < n);
-    ui_hint(W.tab ? STR_ICON_A " Flowers  L/R Page  " STR_ICON_B " Back" : STR_ICON_A " Open  L/R Page  " STR_ICON_B " Back", WIN_CUTE);
+    if (n > vis()) {
+        ui_scroll_arrows(x + w - 4, y0 - 6, y0 + vis() * rh - 2, W.top > 0, W.top + vis() < n);
+        ui_hint(W.tab ? STR_ICON_A " Flowers  " STR_ICON_ARROW_L STR_ICON_ARROW_R " Jump  L/R Tab  " STR_ICON_B " Back" :
+                        STR_ICON_A " Open  " STR_ICON_ARROW_L STR_ICON_ARROW_R " Jump  L/R Tab  " STR_ICON_B " Back", WIN_CUTE);
+    } else ui_hint(W.tab ? STR_ICON_A " Flowers  L/R Page  " STR_ICON_B " Back" : STR_ICON_A " Open  L/R Page  " STR_ICON_B " Back", WIN_CUTE);
     fp_fx_draw();
 }
 

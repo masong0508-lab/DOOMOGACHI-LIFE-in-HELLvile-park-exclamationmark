@@ -296,6 +296,7 @@ static void test_first_save(void)
             else CHECK(available == VMU_OK && len == bytes && !memcmp(got, new_data, bytes));
             check_first_neighbor(&card2);
             CHECK(save(&card2, 0, new_data, 1000) == VMU_OK);
+            CHECK(fsck(&card2) == 0);
             CHECK(load(&card2, 0, 0, got, &len) == VMU_OK && len == 1000 && !memcmp(got, new_data, 1000));
             check_first_neighbor(&card2);
             cuts++;
@@ -421,6 +422,7 @@ static void test_pull(void)
         /* and the next save works and cleans up */
         r = save(&card2, 1, old_data, 1000);
         CHECK(r == VMU_OK);
+        CHECK(fsck(&card2) == 0);
         CHECK(load(&card2, 1, 0, got, &len) == VMU_OK && len == 1000 && !memcmp(got, old_data, 1000));
         {
             VmuVol v;

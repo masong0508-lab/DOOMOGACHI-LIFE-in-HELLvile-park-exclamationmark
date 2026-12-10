@@ -274,7 +274,7 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     HoofCampaign *c;
     HoofHome *home;
     HoofSlicePlace p;
-    if (!s || (unsigned)action > HOOF_ACT_BULK_SHOP || event <= s->world.campaign.serial ||
+    if (!s || (unsigned)action > HOOF_ACT_LEAD || event <= s->world.campaign.serial ||
         !hoof_slice_valid(s)) return 0;
     p = hoof_slice_near(s);
     c = &s->world.campaign;
@@ -287,20 +287,21 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
     }
     if (action == HOOF_ACT_REST || action == HOOF_ACT_SUPPER || action == HOOF_ACT_CARE ||
         action >= HOOF_ACT_SHOP) {
+        static const uint8_t plans[]={
+            HOOF_HOME_PLAN_SHOP, HOOF_HOME_PLAN_WORK_PRACTICE, HOOF_HOME_PLAN_SHIFT,
+            HOOF_HOME_PLAN_LEARN, HOOF_HOME_PLAN_PERSONAL_CARE, HOOF_HOME_PLAN_OUTING,
+            HOOF_HOME_PLAN_BULK_SHOP, HOOF_HOME_PLAN_SOUP, HOOF_HOME_PLAN_TWO_SOUPS,
+            HOOF_HOME_PLAN_STOCK, HOOF_HOME_PLAN_CATALOG, HOOF_HOME_PLAN_MAP, HOOF_HOME_PLAN_LEAD
+        };
         unsigned plan = action == HOOF_ACT_SUPPER ? HOOF_HOME_PLAN_SUPPER :
                         action == HOOF_ACT_CARE ? HOOF_HOME_PLAN_CARE :
-                        action == HOOF_ACT_SHOP ? HOOF_HOME_PLAN_SHOP :
-                        action == HOOF_ACT_WORK_PRACTICE ? HOOF_HOME_PLAN_WORK_PRACTICE :
-                        action == HOOF_ACT_SHIFT ? HOOF_HOME_PLAN_SHIFT :
-                        action == HOOF_ACT_LEARN ? HOOF_HOME_PLAN_LEARN :
-                        action == HOOF_ACT_PERSONAL_CARE ? HOOF_HOME_PLAN_PERSONAL_CARE :
-                        action == HOOF_ACT_OUTING ? HOOF_HOME_PLAN_OUTING :
-                        action == HOOF_ACT_BULK_SHOP ? HOOF_HOME_PLAN_BULK_SHOP : HOOF_HOME_PLAN_ROUTINE;
+                        action == HOOF_ACT_REST ? HOOF_HOME_PLAN_ROUTINE : plans[action-HOOF_ACT_SHOP];
         if (action != HOOF_ACT_REST && s->relief.stage != HOOF_RELIEF_FILED) return 0;
-        int visiting = (p==HOOF_PLACE_MARKET && (action==HOOF_ACT_SHOP||action==HOOF_ACT_BULK_SHOP)) ||
-                       (p==HOOF_PLACE_LAB && (action==HOOF_ACT_SHIFT||action==HOOF_ACT_WORK_PRACTICE));
-        if ((!visiting && p!=HOOF_PLACE_HOME) || (action==HOOF_ACT_SHIFT && p!=HOOF_PLACE_LAB) ||
-            (action==HOOF_ACT_BULK_SHOP && p!=HOOF_PLACE_MARKET)) return 0;
+        int market = action>=HOOF_ACT_BULK_SHOP && action<=HOOF_ACT_STOCK;
+        int lab = action==HOOF_ACT_SHIFT || action>=HOOF_ACT_CATALOG;
+        int visiting = (p==HOOF_PLACE_MARKET && (market||action==HOOF_ACT_SHOP)) ||
+                       (p==HOOF_PLACE_LAB && (lab||action==HOOF_ACT_WORK_PRACTICE));
+        if (!visiting && (p!=HOOF_PLACE_HOME || market || lab)) return 0;
         /* Offsite shopping/work is a real featured activity for the visitor.
          * Stage participation privately, then retain their actual location;
          * the other resident follows the ordinary home routine. */

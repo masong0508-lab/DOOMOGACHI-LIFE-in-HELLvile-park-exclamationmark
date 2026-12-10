@@ -116,6 +116,7 @@ static void card_error(int err, const char *what)
                       err == VMU_ERR_FULL ? "The VMU is full" :
                       err == VMU_ERR_DIRFULL ? "The VMU has too many files" :
                       err == VMU_ERR_FORMAT ? "The VMU is not formatted" :
+                      err == VMU_ERR_FOREIGN ? "Another game uses this file" :
                       "The VMU could not be written";
     if (err == shown_err) return;
     shown_err = err;
@@ -293,6 +294,29 @@ static const char *port_name(const VmuIo *io)
     return nm;
 }
 
+/* Check both names before mutating either. A damaged payload is still
+ * replaceable if the fixed application ID is ours. The slot and .NEW may
+ * have different owners, and a successful earlier peek is not authority
+ * to overwrite whatever is on the card now. */
+static int check_owner(const VmuIo *io, int which)
+{
+    const char *names[] = { k_name[which], k_tmp[which] };
+    static const char app[16] = DC_VMU_APP_ID;
+    VmuIo quiet = *io;
+    int i;
+    quiet.progress = NULL;
+    for (i = 0; i < 2; ++i) {
+        int idx = vmu_find(&s_vol, names[i]), r;
+        if (idx < 0) continue;
+        if (s_vol.dir[idx * 32] != VMU_TYPE_DATA || vmu_file_blocks(&s_vol, idx) < 1)
+            return VMU_ERR_FOREIGN;
+        r = vmu_read_blocks(&s_vol, &quiet, idx, s_check, sizeof(s_check), 1);
+        if (r != VMU_OK) return r;
+        if (memcmp(s_check + 0x30, app, sizeof(app))) return VMU_ERR_FOREIGN;
+    }
+    return VMU_OK;
+}
+
 /* one file: build it and replace the one on the VMU */
 static int write_file(int which, const void *data, uint32_t size, const char *title)
 {
@@ -329,7 +353,8 @@ static int write_file(int which, const void *data, uint32_t size, const char *ti
         timestamp(ts);
         if (which == DC_VMU_CONFIG &&
             (io.ctx != s_cfg_dev || s_io_plug != s_cfg_plug)) r = VMU_ERR_IO;
-        else r = vmu_replace(&s_vol, &io, k_name[which], k_tmp[which], s_file, blocks, ts, s_check);
+        else if ((r = check_owner(&io, which)) == VMU_OK)
+            r = vmu_replace(&s_vol, &io, k_name[which], k_tmp[which], s_file, blocks, ts, s_check);
         dc_logf("DC: vmu %s write %s %d blocks -> %s (%u free, %u us)", port_name(&io), k_name[which],
                 blocks, vmu_strerror(r), (unsigned)vmu_free_blocks(&s_vol), (unsigned)(dc_us() - t0));
         r = vmu_end(r);
@@ -446,7 +471,8 @@ int plat_save_erase(int slot)
     card_open("Erasing...", "Do not remove the VMU or switch off the power", 1);
     r = vmu_begin(&io, 0);
     if (r == VMU_OK) {
-        r = vmu_remove(&s_vol, &io, k_name[slot], k_tmp[slot]);
+        if ((r = check_owner(&io, slot)) == VMU_OK)
+            r = vmu_remove(&s_vol, &io, k_name[slot], k_tmp[slot]);
         r = vmu_end(r);
         if (r == VMU_OK) s_hc[slot].state = HC_ABSENT;
     } else {

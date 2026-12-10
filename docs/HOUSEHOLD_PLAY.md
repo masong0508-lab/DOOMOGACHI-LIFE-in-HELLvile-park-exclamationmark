@@ -52,6 +52,10 @@ the same conditions cannot draw a new result for that day.
 
 ## Visit the household
 
+Press **Back** in a household choice menu to return to the dashboard.
+This also works while the question appears and in the free-will selector.
+Your setting and any trip in progress stay as they were.
+
 The selected apartment card names both members. Either person's home entrance
 leads to the same generated room, owned by the lower resident ID. The room
 header names both people, and the cohabitant appears on a free floor tile only
@@ -88,6 +92,33 @@ casual bond does not silently delete the home. Explicitly moving a resident
 into the player's household ends their earlier cohabitation while preserving
 the friendship.
 
+## Choosing and caring for a pet
+
+After **Welcome Home**, open **Family → Add a member → A new pet**. Use
+the directional pad to preview an imp-cat, hellhound pup, bat, slug, crow
+or bone hamster. Press **A** to name the pet and choose pronouns. Press
+**B** on the preview to leave without using a household slot. The choice
+becomes permanent only after the last step. Existing pets keep their species.
+
+The number beside a pet's name counts days in the household. Open the
+pet's menu to check how well fed they are and your bond out of 15. A pet
+gets hungry after two days without attention. **Feed** and **Play** both
+restore care and build your bond. **Quick care**, **Play with everyone**
+and **Game night** give pets the same mood boost as individual play.
+After finishing the story, the **Uplift** row shows progress toward bond
+8. Confirming Uplift permanently turns the pet into a housemate.
+
+## Finding people and planning meals
+
+On long **Household** and **Remembered** lists, press **Left** or **Right**
+to jump one screen at a time. **Up** and **Down** still move one row, and
+**L/R** or **Select** switches tabs.
+
+Choose **Family time → Share a meal** to see how many people will eat
+and how many servings of each dish you have. Pick one dish with enough
+servings for everyone. If there is too little, the pantry stays intact.
+With unlimited food enabled, the list omits stock counts.
+
 ## Original game: care and helping trips
 
 The household dashboard describes members' availability and needs. **Care
@@ -98,7 +129,12 @@ identifies food, medicine or rest that needs another action. Travellers,
 sleeping or unavailable residents and the person you are controlling stay
 out of these at-home group actions.
 
-Open **Helping trips** from that menu to choose a teen or adult who is home,
+When family free will is on, the household chooses who most needs care
+before assigning an available helper. A teen or adult who could provide
+care can also receive it from someone else. At High or Subconscious, two
+people can care for each other in one day.
+
+Open **Helping trips** from **Care for everyone** to choose a teen or adult who is home,
 available and has bond 5 or higher. Family free will must be on. In story
 mode, helping trips unlock after the story is finished. The picker has a
 **More members** page when needed and asks for confirmation, with No selected

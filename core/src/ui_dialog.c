@@ -58,7 +58,7 @@ enum { DK_SAY, DK_CHOICE };
 /* beat codes, by text position */
 enum { C_PAUSE = 1, C_DEAD, C_STING, C_BIG, C_ENDBIG, C_WAVE, C_SCRATCH, C_CUT, C_PAGE };
 /* entry flags (beyond DL_*, stored separately) */
-enum { EF_LEGACY = 1, EF_PUNCH = 2 };
+enum { EF_LEGACY = 1, EF_PUNCH = 2, EF_MENU = 4 };
 
 typedef struct { uint8_t pos, op, arg; } DlgCode;
 
@@ -212,8 +212,8 @@ void ui_say_done(void (*done)(void))
     else if (done) done();
 }
 
-void ui_choice(int speaker, const char *question, const char *const *options,
-               int count, void (*done)(int choice))
+static void add_choice(int speaker, const char *question, const char *const *options,
+                       int count, void (*done)(int choice), int extra_flags)
 {
     DlgEntry *e = enqueue(speaker, DK_CHOICE, question);
     int i, slot;
@@ -231,6 +231,19 @@ void ui_choice(int speaker, const char *question, const char *const *options,
     e->nopts = (uint8_t)count;
     for (i = 0; i < count; i++) copy_str(d_opts[slot][i], options ? options[i] : "OK", DLG_OPT_LEN);
     e->choice_done = done;
+    e->eflags |= extra_flags;
+}
+
+void ui_choice(int speaker, const char *question, const char *const *options,
+               int count, void (*done)(int choice))
+{
+    add_choice(speaker, question, options, count, done, 0);
+}
+
+void ui_menu_choice(int speaker, const char *question, const char *const *options,
+                    int count, void (*done)(int choice))
+{
+    add_choice(speaker, question, options, count, done, EF_MENU);
 }
 
 static const char *opt_text(const DlgEntry *e, int i)
@@ -479,6 +492,12 @@ static void dlg_update(void)
      * on their first frame until the box closed; the box runs the clock for its own effects' few frames */
     if (d_fx) { d_fx--; camfx_tick(); }
     e = &dq[0];
+    if ((e->eflags & EF_MENU) && btn_pressed(BTN_B)) {
+        audio_sfx(SFX_CANCEL);
+        e->choice_done = NULL;
+        advance(0);
+        return;
+    }
     dlg_box(e, &b);
     len = page_len(e, &b);
     punch = line_punch(e);

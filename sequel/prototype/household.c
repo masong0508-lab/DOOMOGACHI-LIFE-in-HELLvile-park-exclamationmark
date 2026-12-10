@@ -1,6 +1,10 @@
 #include "household.h"
 #include <string.h>
 
+const HoofLabJob hoof_lab_jobs[3]={
+    {0,40,4,45,12}, {40,80,13,55,22}, {80,100,20,65,30}
+};
+
 static int valid(const HoofHome *h)
 {
     unsigned i,j;
@@ -109,6 +113,34 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
             a->health=add(a->health,4); b->health=add(b->health,4);
         }
     }
+    if(plan==HOOF_HOME_PLAN_SOUP||plan==HOOF_HOME_PLAN_TWO_SOUPS||plan==HOOF_HOME_PLAN_STOCK) {
+        HoofHomeMember *visitor=NULL,*guest=NULL;
+        for(i=0;i<tmp.count;i++) {
+            HoofHomeMember *m=&tmp.members[i];
+            if(!ready(m)||!(m->flags&HOOF_HOME_ADULT)) continue;
+            if(m->id==world.life.actor) visitor=m;
+            else if(!guest||m->id<guest->id) guest=m;
+        }
+        if(!visitor) return 0;
+        if(plan==HOOF_HOME_PLAN_STOCK) {
+            /* Payment in food arrives before the remaining residents eat. */
+            if(!capable(visitor)||tmp.food>HOOF_HOME_FOOD_MAX-2u) return 0;
+            tmp.food+=2;
+            visitor->energy=sub(visitor->energy,18);
+            visitor->action=HOOF_HOME_WORK;
+        } else {
+            int pair=plan==HOOF_HOME_PLAN_TWO_SOUPS;
+            unsigned price=pair?hoof_home_soup_price(h):5u;
+            if(tmp.funds<price||(pair&&!guest)) return 0;
+            tmp.funds-=price;
+            for(i=0;i<(pair?2u:1u);i++) {
+                HoofHomeMember *m=i?guest:visitor;
+                m->hunger=add(m->hunger,50); m->energy=add(m->energy,20);
+                m->health=add(m->health,8); m->action=HOOF_HOME_EAT;
+                if(pair) m->social=add(m->social,15);
+            }
+        }
+    }
     if(plan==HOOF_HOME_PLAN_PERSONAL_CARE) {
         int patient=-1;
         if(!tmp.food) return 0;
@@ -150,7 +182,8 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         tmp.funds-=6; m->energy=sub(m->energy,12);
         m->wage_skill=add(m->wage_skill,10); m->action=HOOF_HOME_RESEARCH;
     }
-    if(plan==HOOF_HOME_PLAN_SHIFT||plan==HOOF_HOME_PLAN_LEARN) {
+    if(plan==HOOF_HOME_PLAN_SHIFT||plan==HOOF_HOME_PLAN_LEARN||
+       (plan>=HOOF_HOME_PLAN_CATALOG&&plan<=HOOF_HOME_PLAN_LEAD)) {
         int active=-1,tutor=-1;
         for(i=0;i<tmp.count;i++) {
             HoofHomeMember *m=&tmp.members[i];
@@ -161,7 +194,19 @@ int hoof_home_day_plan(HoofHome *h,HoofCampaign *c,uint32_t day,unsigned project
         }
         if(active<0) return 0;
         HoofHomeMember *m=&tmp.members[active];
-        if(plan==HOOF_HOME_PLAN_SHIFT) {
+        if(plan>=HOOF_HOME_PLAN_CATALOG) {
+            const HoofLabJob *job=&hoof_lab_jobs[plan-HOOF_HOME_PLAN_CATALOG];
+            if(m->wage_skill<job->minimum||m->energy<job->energy||
+               job->wage>HOOF_HOME_FUNDS_MAX-tmp.funds) return 0;
+            tmp.funds+=job->wage;
+            m->energy=sub(m->energy,job->effort);
+            m->action=HOOF_HOME_WORK;
+            /* Residents can still take a lighter job after a promotion. */
+            if(m->wage_skill<job->ceiling) {
+                m->wage_skill=add(m->wage_skill,5);
+                if(m->wage_skill>job->ceiling) m->wage_skill=job->ceiling;
+            }
+        } else if(plan==HOOF_HOME_PLAN_SHIFT) {
             unsigned wage=8u+m->wage_skill/20u;
             if(wage>HOOF_HOME_FUNDS_MAX-tmp.funds) return 0;
             tmp.funds+=wage; m->energy=sub(m->energy,18); m->action=HOOF_HOME_WORK;
