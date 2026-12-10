@@ -84,7 +84,9 @@ typedef struct CrTab {
 extern const CrTab cr_tabs[CR_TAB_COUNT];
 
 /* ---- presets: (field, value) patches ending at CR_NOFIELD ----------------- */
-#define CR_PRESET_KV 40
+/* The longest shipped preset has 15 field/value pairs. Leave room for
+ * the terminator and its paired byte in the bounded readers below. */
+#define CR_PRESET_KV 32
 typedef struct CrPreset {
     const char *name;
     uint8_t kv[CR_PRESET_KV];

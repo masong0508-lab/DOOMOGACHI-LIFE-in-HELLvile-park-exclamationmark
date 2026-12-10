@@ -1084,7 +1084,7 @@ int ow_body_in_view(int32_t x, int32_t y, int z)
     DoomoOwContact contact = ow_contact_at(&doomo_map,x >> 4,y >> 4);
     int by = fy - BODYSPR_H - ow_contact_feet(contact,z);
     fy -= contact.surface_px;
-    int half = BODYSPR_W / 3 + 1;
+    int half = ow_contact_radius(BODYSPR_W/3+1,z-contact.floor_z);
     if (bx < 240 && bx + BODYSPR_W > 0 && by < 160 && by + BODYSPR_H > 0)
         return 1;
     return cx - half < 240 && cx + half + 1 > 0 && fy - 1 < 160 && fy + 1 > 0;

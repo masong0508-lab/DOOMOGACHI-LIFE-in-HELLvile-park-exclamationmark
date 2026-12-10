@@ -3,6 +3,9 @@
  * exercised by the host-driven, actual-ARM checks below. */
 #include <stddef.h>
 #include "../../core/src/overworld_int.h"
+_Static_assert(offsetof(DoomoMap, w) == 4 && offsetof(DoomoMap, cells) == 12, "cartridge map");
+_Static_assert(sizeof(DoomoCell) == 8 && offsetof(DoomoCell, floor_h) == 3 &&
+               offsetof(DoomoCell, flags) == 6, "cartridge cell");
 _Static_assert(sizeof(OwState) == 208, "overworld state size");
 _Static_assert(offsetof(OwState, camx) == 20, "camera x");
 _Static_assert(offsetof(OwState, camy) == 24, "camera y");
@@ -49,7 +52,7 @@ typedef struct Game {
     struct mCore *core;
     color_t *video;
     uint32_t visible, predicate, scroll_x, scroll_y, owf, ow;
-    uint32_t view_fill, world, story_draw, npc_add, floor_h, body;
+    uint32_t view_fill, world, story_draw, npc_add, floor_h, body, map, floor_z;
     uint32_t overlay_use, ow_scr, npc_count, bb_count, bb_list, dh;
     uint32_t scratch, image, bb, view, source;
     unsigned calls, natural_views, synthetic_views, body_requests;
@@ -156,6 +159,7 @@ static Game load_game(const char *rom, const char *nm, int reference_only)
     g.predicate = sym(nm, "ow_body_in_view", !reference_only);
     g.scroll_x = sym(nm, "ow_body_scroll_x", !!g.predicate);
     g.scroll_y = sym(nm, "ow_body_scroll_y", !!g.predicate);
+    g.map = sym(nm,"doomo_map",1); g.floor_z = sym(nm,"map_floor_z",!reference_only);
     g.owf = sym(nm, "owf", 1); g.ow = sym(nm, "ow", 1);
     g.view_fill = sym(nm, "ow_view_fill", 1); g.world = sym(nm, "plat_overworld", 1);
     g.story_draw = sym(nm, "story_draw", 1); g.npc_add = sym(nm, "ownpc_add_billboards", 1);
@@ -204,16 +208,32 @@ static Game load_game(const char *rom, const char *nm, int reference_only)
 /* Portable floor division is independent of the cartridge's arithmetic
  * shift. Q4 -> whole world units floors; the subsequent /4 truncates. */
 static int whole_world(int q4) { return q4 >= 0 ? q4 / 16 : -((-q4 + 15) / 16); }
-static unsigned pixel_union(int qx, int qy, int z, int sx, int sy)
+static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy)
 {
     int cx = whole_world(qx) / 4 - sx, fy = whole_world(qy) / 4 - sy;
-    int x0 = cx - 8, y0 = fy - 24 - z / 4, x, y;
+    int surface = 0, floor_z = 0, half = 6;
+    if (!g->reference_only) {
+        int wx=whole_world(qx), wy=whole_world(qy);
+        unsigned width=g->core->busRead8(g->core,g->map+4), height=g->core->busRead8(g->core,g->map+5);
+        if (wx>=0 && wy>=0 && (unsigned)wx/64<width && (unsigned)wy/64<height) {
+            uint32_t cell = g->map+12+8*((unsigned)wy/64*width+(unsigned)wx/64);
+            int level = (int8_t)g->core->busRead8(g->core,cell+3);
+            surface = level<=0 ? 0 : level>4 ? 8 : 2*level;
+            floor_z = 8*level;
+            if (g->core->busRead8(g->core,cell+6)&2)
+                floor_z=(int32_t)call(g,g->floor_z,1,g->map,(unsigned)wx/64,(unsigned)wy/64,0,0,0);
+        }
+        int lift=z-floor_z;
+        if (lift>0) half -= 6*(lift>64 ? 64 : lift)/128;
+    }
+    fy -= surface;
+    int x0 = cx-8, y0 = fy-24-(z-floor_z)/4, x, y;
     unsigned mask = 0;
     for (y = 0; y < 24 && !(mask & 1u); ++y)
         for (x = 0; x < 16; ++x)
             if (x0 + x >= 0 && x0 + x < W && y0 + y >= 0 && y0 + y < H) { mask |= 1u; break; }
     for (y = -1; y <= 0; ++y)
-        for (x = -6; x <= 6; ++x)
+        for (x = -half; x <= half; ++x)
             if (cx + x >= 0 && cx + x < W && fy + y >= 0 && fy + y < H) mask |= 2u;
     return mask;
 }
@@ -225,7 +245,7 @@ static void setup_projection(Game *g, int sx, int sy)
 }
 static void point(Game *g, int qx, int qy, int z, int sx, int sy)
 {
-    unsigned expected = pixel_union(qx, qy, z, sx, sy), actual, early = !!expected;
+    unsigned expected = pixel_union(g,qx, qy, z, sx, sy), actual, early = !!expected;
     setup_projection(g, sx, sy);
     wr(g, g->bb, (uint32_t)((int64_t)qx * 4096));
     wr(g, g->bb + 4, (uint32_t)((int64_t)qy * 4096));
