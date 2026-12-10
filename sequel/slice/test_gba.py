@@ -803,6 +803,22 @@ def home_shop_journey(journey, care_image):
         "payload_bytes": len(bought)}, indent=2) + "\n")
 
 
+def gba_district_route(plan, align_home=False):
+    # As in timed_walk, the release frame consumes the last sampled direction.
+    # Shared PS1/DC holds count movement ticks; mGBA needs N-1 held ticks.
+    def movement(match):
+        ticks = int(match.group(2))
+        require(ticks > 1, "GBA district movement needs at least two ticks")
+        return f"hold {match.group(1)} {ticks - 1}"
+
+    body = re.sub(r"^hold (LEFT|RIGHT|UP|DOWN) (\d+)$", movement,
+                  plan_route(plan), flags=re.M)
+    # The GBA's earned home saves are at x224. Walk three ticks left and
+    # two right to the shared route's x220 while the actor stays at home.
+    # A hold of zero defaults to one, so it cannot express a one-tick step.
+    return ("hold LEFT 2\nhold RIGHT 1\n" if align_home else "") + body
+
+
 def district_plans_journey(journey, zero_image, practiced_image):
     """Visit the market/work desk and continue an earned trained household."""
     summary = {}
@@ -816,8 +832,11 @@ def district_plans_journey(journey, zero_image, practiced_image):
         path = journey.out / f"district-{branch}.sav"
         path.write_bytes(image)
         before = record(image)
+        require(struct.unpack_from("<HH", before, 436) == (224, 864) and
+                struct.unpack_from("<I", before, 40)[0] == (1 if branch == "household" else 0),
+                f"{branch}: district routes require their earned GBA home checkpoint")
         for plan in plans:
-            body = plan_route(plan).replace(f"shot {plan}-result\n", f"shot {plan}-result\n"
+            body = gba_district_route(plan, plan == plans[0]).replace(f"shot {plan}-result\n", f"shot {plan}-result\n"
                 f"fps start\nwait 60\nexpect-fps 29 district-{plan}\nexpect-logic 29 district-{plan}\n")
             name = f"district-{plan}"
             journey.run(name, path, body)

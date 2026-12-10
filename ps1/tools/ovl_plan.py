@@ -227,7 +227,9 @@ LOCAL_CALLBACKS = {
 # the slot bigger).
 #   object base -> function names
 MODAL_CALLBACKS = {
-    "concert_scene": ("confirm_stop",),
+    # Both are passed only to ui_confirm while Concert remains the owner.
+    # Chart removal's refresh must stay with its song/lyrics overlay closure.
+    "concert_scene": ("confirm_stop", "confirm_remove_single"),
     "creator": ("cb_discard", "cb_name", "cb_nick", "cb_reset"),
     "creator_grid": ("cb_find",),                 # CR6: the grid's search (ui_text_entry)
     "exorcism_scene": ("cb_exit", "cb_name", "cb_prayer", "cb_to_tools", "cb_water",
