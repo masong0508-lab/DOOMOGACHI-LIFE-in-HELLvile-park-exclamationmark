@@ -244,7 +244,7 @@ MODAL_CALLBACKS = {
     "fp_apartments": ("house_pick",),
     # (RAM headroom 2026-11-12) mem_flowers: the memorial's ui_choice
     "fp_family": ("care_all", "care_top_pick", "do_remove", "do_renamed", "do_uplift", "member_act",
-                  "role_done", "role_more", "will_pick", "wz_kind", "wz_named", "wz_pron",
+                  "role_done", "role_more", "will_pick", "will_recall", "wz_kind", "wz_named", "wz_pron",
                   "wz_stage", "mem_flowers", "family_time_pick", "meal_pick",
                   "help_send", "help_pick", "help_cancel", "help_away_pick"),
     "fp_graveyard": ("cb_grave",),

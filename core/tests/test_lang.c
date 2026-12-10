@@ -522,7 +522,7 @@ TEST(lang_spanish_companion_and_family_time)
             static const char *const names[] = { "Ari", "Luz", "Kai" };
             CHECK(family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 34u + i, names[i], -1) >= FAMILY_POOL_FIRST);
         }
-        doomo_town.day = 4;
+        doomo_town.day = 8;
         scene_set(&SCENE_TITLE, 0);
         scene_push(&SCENE_FAMILY, 0);
         frames(90);
@@ -542,6 +542,18 @@ TEST(lang_spanish_companion_and_family_time)
         ui_dialog_debug(&d);
         CHECK(d.text && strstr(d.text, "historias de la isla"));
         lang_screen("family-story");
+        for (i = 1; i < 8; i++) {
+            lang_settled_press(BTN_A);
+            CHECK(scene_top() == &SCENE_FAMILY);
+            lang_settled_press(BTN_A);
+            lang_settled_press(BTN_DOWN);
+            lang_settled_press(BTN_DOWN);
+            lang_settled_press(BTN_A);
+            ui_dialog_debug(&d);
+            CHECK(d.text && *d.text);
+            if (i == 4) CHECK(strstr(d.text, "cementerio"));
+            CHECK_EQ(d.shown, strlen(d.text));
+        }
     }
     nat_w = sw; nat_h = sh;
     test_reset();

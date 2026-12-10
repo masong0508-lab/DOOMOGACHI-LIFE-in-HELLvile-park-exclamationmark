@@ -423,12 +423,28 @@ static void care_report(void)
     } else if (!said && !fine) ui_say(-1, lang_tr("Nobody else is here to check on."));
 }
 
+/* Turning off free will also ends any active helping trip. A stale
+ * confirmation must never bring a different helper home. */
+static void will_recall(int yes)
+{
+    if (!yes || W.target != family_away_id() || !family_away_cancel(W.target)) return;
+    family_freewill_set(FAMILY_WILL_OFF);
+    ui_toast(lang_tr("Free will off. Helping trip cancelled."));
+}
+
 static void will_pick(int c)
 {
     if (c >= 0 && c < 5) {
-        int cancelled = c == FAMILY_WILL_OFF && family_away_cancel(family_away_id());
+        if (c == FAMILY_WILL_OFF && family_away_id() >= 0) {
+            char msg[104];
+            W.target = family_away_id();
+            doomo_snprintf(msg, sizeof msg, lang_tr("Turn off free will? %s will return without a trip reward."),
+                           family_name(W.target));
+            ui_confirm(msg, will_recall);
+            return;
+        }
         family_freewill_set(c);
-        ui_toast(lang_tr(cancelled ? "Free will off. Helping trip cancelled." : STR_ICON_HEART " Family free will set."));
+        ui_toast(lang_tr(STR_ICON_HEART " Family free will set."));
     }
 }
 
@@ -440,7 +456,12 @@ static void care_top_pick(int c)
     case 0: care_quick(); break;
     case 1: ui_menu_choice(-1, lang_tr("Which kind of care?"), care_options(care_opts, 5), 5, care_all); break;
     case 2: care_report(); break;
-    case 3: ui_menu_choice(-1, lang_tr("How much do they look after each other?"), care_options(will_opts, 5), 5, will_pick); break;
+    case 3: {
+        char q[48];
+        doomo_snprintf(q, sizeof q, lang_tr("Family free will: %s"), lang_tr(will_opts[family_freewill_level()]));
+        ui_menu_choice(-1, q, care_options(will_opts, 5), 5, will_pick);
+        break;
+    }
     case 4: open_help(); break;
     default: break;
     }
@@ -552,18 +573,26 @@ static int family_guests(int activity, uint16_t guests[FAMILY_MAX])
 
 static void family_activity(int activity, int item)
 {
-    static const char *const stories[2][4] = {
+    static const char *const stories[2][8] = {
         {
             "You trade stories about the island. The ending with the runaway cake gets the biggest laugh.",
             "An island ferry takes stories as fare. One tale lasts two crossings.",
             "The town bell goes missing. The baker has been using it to keep a pie warm.",
-            "An old coat has pockets full of weather. The last one still holds yesterday's rain."
+            "An old coat has pockets full of weather. The last one still holds yesterday's rain.",
+            "The cemetery votes for a longer night. Three votes come from the same grave.",
+            "A jukebox plays a song nobody wrote. By closing time, six people claim the royalties.",
+            "The last train leaves without its shadow. The shadow takes a cab and gets there first.",
+            "A fortune teller opens a diner. Your usual is waiting on your very first visit."
         },
         {
             "You tell a story about a moth who hid the moon. A pillow plays the moon in the last scene.",
             "A ghost loses its sheet. It borrows a napkin and haunts the bread bin.",
             "A cloud gets stuck in a teacup. It escapes when an imp blows on the tea.",
-            "An imp leaves a boot out in the rain. By dawn a frog has lined it with moss."
+            "An imp leaves a boot out in the rain. By dawn a frog has lined it with moss.",
+            "A pup buries a little bone. In spring, a skeleton tree wags every branch.",
+            "A slug wins the island race. It set off last Tuesday, just to be safe.",
+            "A bat sleeps in a tiny umbrella. When it opens, the bat calls it a much bigger room.",
+            "A crow brings home a shiny star. Nobody needs a night-light for a week."
         }
     };
     uint16_t guests[FAMILY_MAX];

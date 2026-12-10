@@ -4,7 +4,7 @@
 #include "test.h"
 #include "doomo/tips.h"
 
-#define MAX_TESTS 2048    /* S0 (SPEC R21): ~110 story/house tests + customisation; SP8: 1024 was full */
+#define MAX_TESTS 4096    /* Host-only registry. The household suite filled 2,048 slots. */
 
 typedef struct { const char *name, *file; TestFn fn; } TestEntry;
 static TestEntry tests[MAX_TESTS];
@@ -16,12 +16,17 @@ int test_update_golden;
 
 void test_register(const char *name, const char *file, TestFn fn)
 {
-    if (ntests < MAX_TESTS) {
-        tests[ntests].name = name;
-        tests[ntests].file = file;
-        tests[ntests].fn = fn;
-        ntests++;
+    if (ntests >= MAX_TESTS) {
+        /* Constructors register before main, including for filtered runs.
+         * Never let a filtered run hide an unregistered test. */
+        fprintf(stderr, "Test registry full (%d). Cannot register %s in %s\n",
+                MAX_TESTS, name, file);
+        exit(EXIT_FAILURE);
     }
+    tests[ntests].name = name;
+    tests[ntests].file = file;
+    tests[ntests].fn = fn;
+    ntests++;
 }
 
 void test_fail(const char *file, int line, const char *msg)

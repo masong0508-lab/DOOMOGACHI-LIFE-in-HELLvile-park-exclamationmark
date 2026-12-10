@@ -391,6 +391,38 @@ static void retry_interrupted(void)
     puts("Hoof retry: both orphan windows recovered; 18 reads and FAT commit faulted and swapped");
 }
 
+static void damaged_inactive_bank(void)
+{
+    uint8_t before[sizeof(base_image)];
+    VmuVol vol;
+    VmuIo io = { fixture_read, fixture_write, NULL, images[0] };
+    for (int fixture = 0; fixture < 4; ++fixture) {
+        HoofSlice live = proposed(), prior = live;
+        restore_base();
+        CHECK(vmu_mount(&vol, &io) == VMU_OK);
+        int idx = vmu_find(&vol, "HOOF1.VMS");
+        unsigned first = first_block(&images[0][0][0], "HOOF1.VMS");
+        unsigned active = first_block(&images[0][0][0], "HOOF0.VMS");
+        uint8_t *fat = images[0][vol.fat_loc], *dir = images[0][vol.dir_loc];
+        CHECK(idx >= 0 && idx < 3);
+        switch (fixture) {
+        case 0: /* inactive bank tail points into the active bank */
+            fat[(first - 2) * 2] = (uint8_t)active;
+            fat[(first - 2) * 2 + 1] = 0;
+            break;
+        case 1: fat[0] = (uint8_t)(first - 1); fat[1] = 0; break;
+        case 2: dir[96] = 0xcc; dir[98] = (uint8_t)first; break;
+        case 3: dir[idx * 32 + 24] = 0; break;
+        }
+        memcpy(before, images[0], sizeof(before));
+        CHECK(!hoof_platform_save(&live) && !writes);
+        CHECK(!memcmp(&live, &prior, sizeof(live)));
+        CHECK(!memcmp(images[0], before, sizeof(before)));
+        prior_and_sentinel();
+    }
+    puts("Hoof deletion: damaged, shared and zero-length inactive banks protected");
+}
+
 static void changed_media(void)
 {
     HoofSlice live, before, loaded;
@@ -547,6 +579,7 @@ int main(void)
     baseline_and_equivalence();
     io_failures();
     retry_interrupted();
+    damaged_inactive_bank();
     changed_media();
     interrupted_epoch();
     adapter_identity();

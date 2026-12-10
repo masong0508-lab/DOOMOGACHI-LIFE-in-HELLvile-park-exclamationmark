@@ -117,6 +117,10 @@ to jump one screen at a time. **Up** and **Down** still move one row, and
 Choose **Family time → Share a meal** to see how many people will eat
 and how many servings of each dish you have. Pick one dish with enough
 servings for everyone. If there is too little, the pantry stays intact.
+
+**Family time → Story time** rotates through eight stories per audience.
+Younger children hear tales about animals and the island. Teens and adults
+get the late train, the cemetery election and other local oddities.
 With unlimited food enabled, the list omits stock counts.
 
 ## Original game: care and helping trips
@@ -142,8 +146,9 @@ first. It checks the person's live age and availability again before sending.
 
 The helper is away until tomorrow using the existing saved trip. Reopen
 **Helping trips** to let them finish or **Call them home**. Early recall asks
-for confirmation and gives no trip reward. Turning Family free will off
-also cancels the current trip. Reading the menu, cancelling or holding a
+for confirmation and gives no trip reward. The free-will menu shows your
+current setting. Turning it off during a trip asks before bringing the
+helper home. **No** preserves both the trip and the setting. Reading the menu, cancelling or holding a
 confirmation button cannot start another trip or collect a reward.
 
 ## Universe's Hoof: read the household notebook

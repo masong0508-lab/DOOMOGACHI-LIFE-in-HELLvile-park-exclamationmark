@@ -57,6 +57,9 @@ repair the card. Damaged, unidentified and shared chains are left alone.
 The original game checks both the main and temporary filenames before
 replacing or deleting a save. If a filename belongs to another game,
 use another slot or card. Each occupied name costs one extra header read.
+Both games refuse to delete a file if its block count disagrees with the
+allocation table or another file points into its chain. This check uses
+the mounted directory and allocation table without extra VMU reads.
 Run `make -C dc/tests/vmu test` for interrupted writes, retries, removal,
 rollback and foreign-file fixtures against simulated cards.
 

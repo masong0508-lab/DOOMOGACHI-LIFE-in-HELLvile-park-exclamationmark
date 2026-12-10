@@ -308,8 +308,8 @@ static int check_owner(const VmuIo *io, int which)
     for (i = 0; i < 2; ++i) {
         int idx = vmu_find(&s_vol, names[i]), r;
         if (idx < 0) continue;
-        if (s_vol.dir[idx * 32] != VMU_TYPE_DATA || vmu_file_blocks(&s_vol, idx) < 1)
-            return VMU_ERR_FOREIGN;
+        if (s_vol.dir[idx * 32] != VMU_TYPE_DATA) return VMU_ERR_FOREIGN;
+        if ((r = vmu_can_delete(&s_vol, idx)) != VMU_OK) return r;
         r = vmu_read_blocks(&s_vol, &quiet, idx, s_check, sizeof(s_check), 1);
         if (r != VMU_OK) return r;
         if (memcmp(s_check + 0x30, app, sizeof(app))) return VMU_ERR_FOREIGN;

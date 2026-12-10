@@ -297,6 +297,53 @@ static void retry_and_ownership(void)
     puts("original retry: same-slot recovery, full-card rollback and foreign chains protected");
 }
 
+/* A correct first block must never authorize deleting a different
+ * file through a corrupt FAT. Validate both names before touching .NEW. */
+static void damaged_named_chains(void)
+{
+    uint8_t before[CARD_BYTES], cfg[CONFIG_BYTES], data[PAYLOAD];
+    uint8_t *dir = cards[0] + DIR * VMU_BLOCK;
+    uint8_t *fat = cards[0] + FAT * VMU_BLOCK;
+    uint32_t size;
+    for (int fixture = 0; fixture < 9; ++fixture) {
+        if (!fixture) restore();
+        else cut_save(10);
+        switch (fixture) {
+        case 0: /* story runs into the valid configuration */
+            fat[(TOP - STORY + 1) * 2] = TOP - STORY;
+            fat[(TOP - STORY + 1) * 2 + 1] = 0;
+            break;
+        case 1: /* an erased .NEW would previously free the active story */
+            fat[(NEW_TOP - STORY + 1) * 2] = TOP;
+            fat[(NEW_TOP - STORY + 1) * 2 + 1] = 0;
+            break;
+        case 2: fat[0] = TOP - 1; fat[1] = 0; break;
+        case 3: dir[96] = 0xcc; dir[98] = TOP - 2; break;
+        case 4: dir[24] = STORY - 1; break;
+        case 5: dir[24] = STORY + 1; break;
+        case 6: dir[24] = 0; break;
+        case 7: fat[(TOP - 2) * 2] = TOP; break;
+        case 8: dir[96] = VMU_TYPE_DATA; dir[98] = TOP; break;
+        }
+        memcpy(before, cards[0], sizeof(before));
+        changed(0);
+        CHECK(!operation(0) && !writes);
+        changed(0);
+        arm(CUT_WRITE, 2);
+        CHECK(!operation(2) && !writes);
+        cut_kind = CUT_NONE;
+        CHECK(!memcmp(before, cards[0], sizeof(before)));
+        changed(0);
+        CHECK(plat_config_read(cfg, sizeof(cfg)) == CONFIG_BYTES);
+        CHECK(!memcmp(cfg, old_cfg, sizeof(cfg)));
+        if (fixture <= 1) {
+            CHECK(plat_save_read(0, data, sizeof(data), &size));
+            CHECK(size == PAYLOAD && !memcmp(data, old_data, size));
+        }
+    }
+    puts("original deletion: nine damaged or shared chains refused without a write");
+}
+
 static void queued_settings(void)
 {
     uint8_t data[CONFIG_BYTES];
@@ -388,6 +435,7 @@ int main(int argc, char **argv)
     memcpy(seeds, cards, sizeof(seeds));
     interrupted_operations();
     retry_and_ownership();
+    damaged_named_chains();
     queued_settings();
     discovery_during_cached_peek();
     printf("test_media: %u checks, %u failures; original VMU media boundaries and queued settings\n",

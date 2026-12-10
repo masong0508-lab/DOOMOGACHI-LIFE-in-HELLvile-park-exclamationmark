@@ -555,11 +555,21 @@ TEST(fp_family_helping_keeps_story_and_freewill_gates_and_supports_larger_househ
     CHECK(scene_top() == &SCENE_CONFIRM);
     fam_press(BTN_LEFT); fam_press(BTN_A);
     CHECK_EQ(family_away_id(), id[4]);
-    open_care_option(3); fam_press(BTN_B);
+    open_care_option(3);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Family free will: Normal"));
+    fam_press(BTN_B);
     CHECK(scene_top() == &SCENE_FAMILY);
     CHECK_EQ(family_freewill_level(), FAMILY_WILL_NORMAL);
     CHECK_EQ(family_away_id(), id[4]);
-    open_care_option(3); fam_press(BTN_A); /* Off recalls the trip without a reward. */
+    open_care_option(3); fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    family_shot("free-will-recall");
+    fam_press(BTN_A);                       /* Default No. Keep both settings and trip. */
+    CHECK_EQ(family_freewill_level(), FAMILY_WILL_NORMAL);
+    CHECK_EQ(family_away_id(), id[4]);
+    open_care_option(3); fam_press(BTN_A);
+    fam_press(BTN_LEFT); fam_press(BTN_A);  /* Explicitly end the trip. */
     CHECK_EQ(family_freewill_level(), FAMILY_WILL_OFF);
     CHECK_EQ(family_away_id(), -1);
 }
@@ -620,7 +630,7 @@ TEST(fp_family_stories_care_for_babies_and_game_night_uses_energy)
 
 TEST(fp_family_story_time_rotates_compact_stories_for_each_audience)
 {
-    char stories[8][112];
+    char stories[16][112];
     int audience, i, j;
     for (audience = 0; audience < 2; audience++) {
         UiDialogDebug dlg;
@@ -634,17 +644,17 @@ TEST(fp_family_story_time_rotates_compact_stories_for_each_audience)
         scene_push(&SCENE_FAMILY, 0);
         fam_frames(0, 3);
         open_family_time();
-        for (i = 4 * audience; i < 4 * (audience + 1); i++) {
+        for (i = 8 * audience; i < 8 * (audience + 1); i++) {
             fam_press(BTN_DOWN); fam_press(BTN_DOWN); fam_press(BTN_A);
             ui_dialog_debug(&dlg);
             CHECK(dlg.text && dlg.text[0]);
             if (!dlg.text) return;
             CHECK_EQ(dlg.shown, strlen(dlg.text));  /* fits the 240px box on one page */
             doomo_snprintf(stories[i], sizeof stories[i], "%s", dlg.text);
-            for (j = 0; j < i; j++) CHECK_MSG(strcmp(stories[i], stories[j]) != 0, "story repeated: %s", stories[i]);
+            for (j = 0; j < i; j++) CHECK_MSG(strcmp(stories[i], stories[j]) != 0, "story %d repeats %d", i, j);
             fam_press(BTN_A);
             CHECK(scene_top() == &SCENE_FAMILY);
-            if (i + 1 < 4 * (audience + 1)) fam_press(BTN_A);
+            if (i + 1 < 8 * (audience + 1)) fam_press(BTN_A);
         }
     }
 }

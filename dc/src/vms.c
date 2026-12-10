@@ -326,16 +326,11 @@ static int orphan_matches(const VmuVol *v, const VmuIo *io, const uint8_t *file,
     return crc == info.crc;
 }
 
-static int reclaim_interrupted(VmuVol *v, const VmuIo *io, const uint8_t *file)
+enum { HEAD = 0, LINK = 1, PROTECTED = 2, RECLAIM = 3 };
+
+static void block_references(const VmuVol *v, uint8_t refs[256], int except)
 {
-    static const char original[16] = "BOREAGOTCHI", hoof[16] = "BORE HOOF";
-    enum { HEAD = 0, LINK = 1, PROTECTED = 2, RECLAIM = 3 };
-    uint8_t refs[256] = { 0 }, buf[VMU_BLOCK];
-    int i, b, found = 0;
-    /* Standard 128 KiB cards only. Leave nonstandard media and raw writes
-     * alone. A healthy card needs no additional block I/O. */
-    if (v->fat_loc != 254 || v->dir_loc != 253 || v->dir_blocks != 13 || v->user_blocks != 200 ||
-        (memcmp(file + 0x30, original, 16) && memcmp(file + 0x30, hoof, 16))) return VMU_OK;
+    int i, b;
     /* Include all FAT links, even from outside the user area, and every
      * live entry regardless of type, name, length or application ID. */
     for (i = 0; i < 256; ++i) {
@@ -345,8 +340,42 @@ static int reclaim_interrupted(VmuVol *v, const VmuIo *io, const uint8_t *file)
     for (i = 0; i < dir_entries(v); ++i) {
         const uint8_t *e = dirent_c(v, i);
         b = get16(e + 2);
-        if (e[0] && b < v->user_blocks) refs[b] = PROTECTED;
+        if (i != except && e[0] && b < v->user_blocks) refs[b] = PROTECTED;
     }
+}
+
+/* A valid application header does not establish ownership of the rest
+ * of a chain. Reject aliases, external links and broken lengths before
+ * changing any directory entry, including a sibling temporary file. */
+int vmu_can_delete(const VmuVol *v, int idx)
+{
+    uint8_t refs[256] = { 0 };
+    const uint8_t *e;
+    int i, b, size;
+    if (idx < 0 || idx >= dir_entries(v)) return VMU_ERR_ARG;
+    e = dirent_c(v, idx);
+    if (!e[0]) return VMU_ERR_NOFILE;
+    size = vmu_file_blocks(v, idx);
+    if (size < 1 || size > v->user_blocks) return VMU_ERR_DAMAGED;
+    block_references(v, refs, idx);
+    b = get16(e + 2);
+    for (i = 0; i < size; ++i) {
+        if (b >= v->user_blocks || refs[b] != (i ? LINK : HEAD)) return VMU_ERR_DAMAGED;
+        b = v->fat[b];
+    }
+    return b == VMU_FAT_END ? VMU_OK : VMU_ERR_DAMAGED;
+}
+
+static int reclaim_interrupted(VmuVol *v, const VmuIo *io, const uint8_t *file)
+{
+    static const char original[16] = "BOREAGOTCHI", hoof[16] = "BORE HOOF";
+    uint8_t refs[256] = { 0 }, buf[VMU_BLOCK];
+    int i, b, found = 0;
+    /* Standard 128 KiB cards only. Leave nonstandard media and raw writes
+     * alone. A healthy card needs no additional block I/O. */
+    if (v->fat_loc != 254 || v->dir_loc != 253 || v->dir_blocks != 13 || v->user_blocks != 200 ||
+        (memcmp(file + 0x30, original, 16) && memcmp(file + 0x30, hoof, 16))) return VMU_OK;
+    block_references(v, refs, -1);
     for (i = 0; i < v->user_blocks; ++i) {
         int blocks = 1, match;
         if (refs[i] != HEAD || v->fat[i] == VMU_FAT_FREE) continue;
@@ -444,22 +473,19 @@ int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *
 int vmu_delete(VmuVol *v, const VmuIo *io, int idx)
 {
     uint8_t *e, keep[DIRENT];
-    int b, n = 0, r;
-    if (idx < 0 || idx >= dir_entries(v)) return VMU_ERR_ARG;
+    int b, n, r;
+    if ((r = vmu_can_delete(v, idx)) != VMU_OK) return r;
     e = dirent(v, idx);
-    if (!e[0]) return VMU_ERR_NOFILE;
+    n = vmu_file_blocks(v, idx);
     memcpy(keep, e, DIRENT);
     memset(e, 0, DIRENT);
     if ((r = write_dir_block_of(v, io, idx)) != VMU_OK) { memcpy(e, keep, DIRENT); return r; }
     /* the directory no longer names the file: now free its chain */
     b = get16(keep + 0x02);
-    while (b < v->user_blocks && n < 256) {
+    while (n-- > 0) {
         int next = v->fat[b];
-        if (next == VMU_FAT_FREE) break;
         v->fat[b] = VMU_FAT_FREE;
-        if (next == VMU_FAT_END) break;
         b = next;
-        n++;
     }
     return write_fat(v, io);
 }

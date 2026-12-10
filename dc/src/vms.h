@@ -136,6 +136,8 @@ int vmu_read_range(const VmuVol *v, const VmuIo *io, int idx, uint8_t *buf, uint
  * month, day, hour, minute, second, weekday) or NULL for zeros. */
 int vmu_write_file(VmuVol *v, const VmuIo *io, const char *name, const uint8_t *data, int blocks,
                    const uint8_t *ts);
+/* No I/O. Require a complete, exclusively owned chain of the declared length. */
+int vmu_can_delete(const VmuVol *v, int idx);
 int vmu_delete(VmuVol *v, const VmuIo *io, int idx);     /* dir, then FAT  */
 int vmu_rename(VmuVol *v, const VmuIo *io, int idx, const char *name);
 
