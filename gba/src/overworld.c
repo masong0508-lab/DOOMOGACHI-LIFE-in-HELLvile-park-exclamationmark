@@ -89,6 +89,7 @@ static OwLit lc;
 const uint8_t ow_bayer[16] __attribute__((aligned(4))) = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
 OwFrame owf;
+const DoomoMap *ow_frame_map;
 
 void ow_invalidate(void)
 {
@@ -495,7 +496,7 @@ static IWRAM_OW_CODE int sprite_visible(const DoomoBillboard *b)
     cx = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx;
     fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
     x = cx - w / 2;
-    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    DoomoOwContact contact = ow_contact_at(ow_frame_map,b->x >> 16,b->y >> 16);
     y = fy - h - ow_contact_feet(contact,b->z >> 16);
     if (x < owf.ox + owf.ow && x + w > owf.ox &&
         y < owf.oy + owf.oh && y + h > owf.oy) return 1;
@@ -549,7 +550,7 @@ static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
     w = img->w * s;
     h = img->h * s;
     x0 = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - w / 2;
-    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    DoomoOwContact contact = ow_contact_at(ow_frame_map,b->x >> 16,b->y >> 16);
     int base_y = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
     int fy = base_y - contact.surface_px;
     int half = ow_contact_radius(w/3+1,(b->z >> 16)-contact.floor_z);
@@ -640,7 +641,7 @@ void plat_overworld(const DoomoOverworldView *v)
     hold_band_release();                        /* SP5: a held dialogue band borrowed the lit-tile cache */
     gba_big_claim(GBA_BIG_BY_OW);
     m = v->map;
-    owf.map = m;
+    ow_frame_map = m;
     owf.ox = v->vw > 0 ? v->vx : 0;
     owf.oy = v->vh > 0 ? v->vy : 0;
     owf.ow = v->vw > 0 ? v->vw : SCREEN_W;

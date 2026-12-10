@@ -394,7 +394,7 @@ static int geom(const DoomoBillboard *b, Spr *g)
     g->w = img->w * g->s;
     g->h = img->h * g->s;
     g->x0 = (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - g->w / 2;
-    DoomoOwContact contact = ow_contact_at(owf.map,b->x >> 16,b->y >> 16);
+    DoomoOwContact contact = ow_contact_at(ow_frame_map,b->x >> 16,b->y >> 16);
     int base_y = (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
     g->y0 = base_y - g->h - ow_contact_feet(contact,b->z >> 16);
     g->lvl = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(owf.day_level + b->light, 2, 15);

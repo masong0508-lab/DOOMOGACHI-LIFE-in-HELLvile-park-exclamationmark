@@ -23,7 +23,7 @@ static uint16_t s_last_time;
 static int      s_row;
 int             g_world_sky_top;
 int16_t         g_world_wtop[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
-uint32_t        g_world_corner[GW * GH];
+WorldLight      g_world_corner[GW * GH];
 
 static uint32_t cell_glow(const DoomoCell *c, int *add)
 {
@@ -70,10 +70,10 @@ static void corner_row(int gy)
         if (n) {
             uint32_t k = k_recip[n];
             r = (r * k) >> 8; g = (g * k) >> 8; b = (b * k) >> 8;
-            g_world_corner[gy * GW + gx] = r | (g << 8) | (b << 16);
         } else {
-            g_world_corner[gy * GW + gx] = 0x303030;
+            r = g = b = 0x30;
         }
+        g_world_corner[gy * GW + gx] = (WorldLight){(uint8_t)r, (uint8_t)g, (uint8_t)b};
     }
 }
 

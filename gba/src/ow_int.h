@@ -40,10 +40,10 @@ typedef struct OwFrame {
      * table slot of each class present (nc of them), the table cache */
     uint8_t cls[16], slot[4], nc, pad;
     OwLuts *luts;
-    const DoomoMap *map;
 } OwFrame;
 
 extern OwFrame owf;
+extern const DoomoMap *ow_frame_map;
 extern const uint8_t ow_bayer[16];
 
 /* copy src rows (stride sstride) to screen x [x0, x1), rows [y0, y1) */
