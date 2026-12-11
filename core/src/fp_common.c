@@ -790,6 +790,41 @@ int fp_chibi(int id, int x, int y, int dir, int frame, int flags)
     return 0;
 }
 
+/* Opaque frame layers: avoid painting the outline beneath the inner
+ * fill, or the upper fill beneath the lower band. The clipped corners
+ * and the checker seam retain exactly the original painter's order. */
+void fp_portrait_frame(int x, int y, int w, int h, int style)
+{
+    const UiStyle *st = ui_style(style);
+    int band = h * 2 / 3, bh = h / 3 - 2;
+    if (plat_draw_skipped()) return;
+#if !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC) && !defined(DOOMO_PLATFORM_PS2)
+    if (w >= 24 && h >= 20) {
+        int split = DOOMO_MIN(band + bh, h - 4);
+        ui_round_rect_rows(x, y, w, h, 4, st->outline, 0, 4);
+        ui_round_rect_rows(x, y, w, h, 4, st->outline, h - 4, h);
+        plat_rect(x, y + 4, 1, h - 8, st->outline);
+        plat_rect(x + w - 1, y + 4, 1, h - 8, st->outline);
+        if (split > band && band >= 4) {
+            ui_round_rect_rows(x + 1, y + 1, w - 2, h - 2, 3, st->fill_hi, 0, band - 1);
+            ui_round_rect_rows(x + 1, y + 1, w - 2, h - 2, 3, st->fill_hi, split - 1, h - 2);
+            plat_rect(x + 1, y + band, 1, split - band, st->fill_hi);
+            plat_rect(x + w - 2, y + band, 1, split - band, st->fill_hi);
+        } else {
+            ui_round_rect(x + 1, y + 1, w - 2, h - 2, 3, st->fill_hi);
+        }
+    } else
+#endif
+    {
+        ui_round_rect(x, y, w, h, 4, st->outline);
+        ui_round_rect(x + 1, y + 1, w - 2, h - 2, 3, st->fill_hi);
+    }
+    plat_rect(x + 2, y + band, w - 4, bh, st->fill);
+    plat_checker(x + 2, y + band - 1, w - 4, 1, st->fill);
+    ui_heart(x + w - 8, y + 8, 2, st->fill_lo);
+    ui_heart(x + 7, y + h / 2, 2, st->fill_lo);
+}
+
 /* A roster preview is ONE selected face, not a grid of pictures.
  * It may bypass the per-frame *admission* throttle because
  * portrait_image_ui only queues sliced work on a miss: the throttle
@@ -798,17 +833,11 @@ int fp_chibi(int id, int x, int y, int dir, int frame, int flags)
 static int fp_portrait_draw(int x, int y, int id, int scale, int expr, int style, int focused)
 {
     const DoomoResident *r = fp_res(id);
-    const UiStyle *st = ui_style(style);
     int w = PORTRAIT_W * scale + 6, h = PORTRAIT_H * scale + 6;
     uint32_t key;
     if (scale < 1) scale = 1;
     if (expr < 0) expr = fp_mood_expr(r);
-    ui_round_rect(x, y, w, h, 4, st->outline);
-    ui_round_rect(x + 1, y + 1, w - 2, h - 2, 3, st->fill_hi);
-    plat_rect(x + 2, y + h * 2 / 3, w - 4, h / 3 - 2, st->fill);
-    plat_checker(x + 2, y + h * 2 / 3 - 1, w - 4, 1, st->fill);
-    ui_heart(x + w - 8, y + 8, 2, st->fill_lo);
-    ui_heart(x + 7, y + h / 2, 2, st->fill_lo);
+    fp_portrait_frame(x, y, w, h, style);
     if (!r) return 0;
     key = 0x20000000u | ((uint32_t)id << 8) | (uint32_t)(expr & 0xFF);
     if (focused || memo_ok(key, res_hash(id, r), 3)) {
