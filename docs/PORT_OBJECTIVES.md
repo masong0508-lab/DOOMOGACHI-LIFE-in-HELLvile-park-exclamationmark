@@ -5,6 +5,40 @@ Hoof** in this repository. Both games target Game Boy Advance, PlayStation,
 PlayStation 2 and Dreamcast. Native checks exercise their shared models,
 images, input and save formats.
 
+## December 11, 2026: remaining priorities
+
+On `a4b8568c`, the native suite, sanitizer/cross-compile checks,
+GBA ROM and mGBA suite, PS2 EE workflow and Dreamcast host/console
+workflows succeeded. The PS1 isolated collector test did not link:
+its actor-slot-limit fixture needed updating for the new shared
+collector bound. The follow-up restores that fixture and adds sparse
+dormant/awakened actor checks; the final disc still requires its own CI.
+
+GBA ordinary-window drawn FPS from that exact source's CI:
+
+| Scene | First person | Third person |
+| --- | ---: | ---: |
+| Graveyard | 21.2 | 20.3 |
+| Sugar Rush Sewers | 21.8 | 20.9 |
+| Bone Cathedral | 22.3 | 22.3 |
+
+Roster scrolling and page navigation each reached 30.0 FPS;
+reverse scrolling measured 29.3. These figures are not measurements
+of the later changes below. See [GBA CI job](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/48841856422/job/150212893382).
+
+| Area | Source change | Verification focus |
+| --- | --- | --- |
+| PS1 collector | Model the live actor high-water bound in the fixture. | Sparse actor slots, dormant-to-awake visibility, stable order and legacy transcript. |
+| Combat | Bound read-only targeting scans, skip out-of-reach melee roots, use bounded 32-bit target-size arithmetic. | Existing weapon journeys, stable target selection and exact distance boundaries. |
+| GBA billboard setup | Resolve a common map cell for shadow placement and lighting once. | Existing pixel/quality gates, animated doors and lifts, fullbright effects, measured complete-scene timing. |
+| Household | Clear stale disaster warnings on member departure and omit travelling residents from random local warnings. | Pool ID reuse, story danger and ordinary trips. |
+| Household social events | Close present housemates can spend friendly time together instead of arguing, with mood and actual town relationship/social gains. | Free will, weak and strong bonds, compact pool members and real relationships. |
+| Creator | Returning to the original species or cancelling restores the committed customized species traits. Back takes precedence in list and swatch pickers. | Complete draft bytes and undo history through real controller input. |
+
+No new save fields, resolution cuts or removed combat content. The
+follow-up source requires its own native and all-console CI, memory
+gates, and matched combat timing before any speed claim.
+
 ## December 10, 2026
 
 | Area | Player-facing change | Checks |
