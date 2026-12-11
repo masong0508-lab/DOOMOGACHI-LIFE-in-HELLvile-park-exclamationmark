@@ -797,7 +797,8 @@ static int find_target(fix16 ox, fix16 oy, int oz, int ang, int cone, int range_
 {
     int i, best = -1, best_score = 1 << 30;
     const fix16 range = INT2FIX(range_units);
-    for (i = 0; i < ACTOR_MAX; i++) {
+    const int limit = actor_slot_limit();
+    for (i = 0; i < limit; i++) {
         const DoomoActor *a = &doomo_actors[i];
         fix16 d, rx, ry;
         int ta, diff, score, size;
@@ -813,7 +814,8 @@ static int find_target(fix16 ox, fix16 oy, int oz, int ang, int cone, int range_
         diff = ((ta - ang + 2048) & DOOMO_ANG_MASK) - 2048;
         if (diff < 0) diff = -diff;
         /* angular half-size of the target */
-        size = (int)(((int64_t)a->radius * 652) / DOOMO_MAX(FIX2INT(d), 1));
+        /* Radius is a bounded actor field; this fits 32 bits. */
+        size = ((int)a->radius * 652) / DOOMO_MAX(FIX2INT(d), 1);
         if (diff > cone + size) continue;
         score = diff * 4 + FIX2INT(d) / 8;
         /* A worse or tied candidate cannot replace an already visible
@@ -882,8 +884,9 @@ static void fire_hitscan(fix16 ox, fix16 oy, fix16 oz, int ang, fix16 slope, int
     fix16 hx, hy, hz, wd;
     HitCand c[6];
     int n = 0, i, k;
+    const int limit = actor_slot_limit();
     wd = cw_trace(ox, oy, oz, dx, dy, slope, INT2FIX(range_units), &hx, &hy, &hz);
-    for (k = 0; k < ACTOR_MAX; k++) {
+    for (k = 0; k < limit; k++) {
         const DoomoActor *o = &doomo_actors[k];
         fix16 rx, ry, t, perp, zt;
         if (!(o->flags & AF_SHOOTABLE) || o->hp <= 0) continue;
@@ -925,13 +928,16 @@ static void fire_melee(fix16 ox, fix16 oy, int oz, int ang, int dmg)
     int reach = 64 + (combat_ws.knockback > 20 ? 12 : 0);
     for (k = 0; k < ACTOR_MAX; k++) {
         const DoomoActor *o = &doomo_actors[k];
-        fix16 d;
+        fix16 rx, ry, range;
         int ta, diff;
         if (!(o->flags & AF_SHOOTABLE) || o->hp <= 0) continue;
-        d = fx_dist(o->x - ox, o->y - oy);
-        if (d > INT2FIX(reach + o->radius)) continue;
         if (oz < FIX2INT(o->z) - 24 || oz > FIX2INT(o->z) + o->height + 24) continue;
-        ta = fx_atan2(o->y - oy, o->x - ox);
+        rx = o->x - ox; ry = o->y - oy;
+        range = INT2FIX(reach + o->radius);
+        if (rx > range || rx < -range || ry > range || ry < -range) continue;
+        /* Exact floored-distance predicate, without taking a root. */
+        if (fx_dist_gt(rx, ry, range)) continue;
+        ta = fx_atan2(ry, rx);
         diff = ((ta - ang + 2048) & DOOMO_ANG_MASK) - 2048;
         if (diff < -arc || diff > arc) continue;
         player_hit_actor(k, dmg, ang, combat_ws.knockback, combat_ws.fx, o->x, o->y,
