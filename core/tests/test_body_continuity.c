@@ -90,6 +90,49 @@ static void visible_body_waits_for_other_job(int mode)
     CHECK_MSG(complete, "lazy%d returned partial or another resident's body pixels", mode);
 }
 
+TEST(body_continuity_horizontal_turn_is_immediate)
+{
+    uint8_t left[BODY_BYTES], right[BODY_BYTES];
+    int id = continuity_resident(9108u), p;
+    CHECK(id >= 0);
+    for (p = 0; p < 4; ++p) {
+        const DoomoImage *a, *b;
+        expected_body(id, 1, p, left);
+        expected_body(id, 2, p, right);
+        portrait_cache_reset();
+        portrait_cache_clock(300u + (uint32_t)p, 1);
+        bodyspr_lazy(0);
+        bodyspr_batch_begin();
+        a = bodyspr_image(id, 1, p);
+        CHECK(body_matches(a, left));
+        bodyspr_lazy(2);
+        b = bodyspr_image(id, 2, p);
+        CHECK(body_matches(b, right));
+        CHECK(body_matches(a, left));  /* retained original is immutable */
+        bodyspr_batch_end();
+    }
+    portrait_cache_reset();
+    town_free(id);
+}
+
+TEST(body_continuity_prefetch_overtaken_by_visible_request)
+{
+    uint8_t want[BODY_BYTES];
+    int id = continuity_resident(9109u);
+    CHECK(id >= 0);
+    expected_body(id, 0, 2, want);
+    portrait_cache_reset();
+    portrait_cache_clock(101, 1);
+    bodyspr_lazy(3);
+    (void)bodyspr_image(id, 0, 2);
+    CHECK(portrait_job_on());
+    bodyspr_lazy(0);
+    CHECK(body_matches(bodyspr_image(id, 0, 2), want));
+    CHECK(!portrait_job_on());
+    portrait_cache_reset();
+    town_free(id);
+}
+
 TEST(body_continuity_lazy3_preserves_visible_resident)
 {
     visible_body_waits_for_other_job(3);
@@ -157,7 +200,7 @@ TEST(body_continuity_deferred_batch_survives_busy_portrait)
 
 TEST(body_continuity_full_batch_releases_pins_after_draw)
 {
-    enum { FULL_BATCH = 48, EXTRA_RESIDENTS = 2 };
+    enum { FULL_BATCH = 48, EXTRA_RESIDENTS = 4 };
     static uint8_t expected[FULL_BATCH][BODY_BYTES];
     const DoomoImage *borrowed[FULL_BATCH];
     uint32_t uids[FULL_BATCH];
@@ -191,7 +234,7 @@ TEST(body_continuity_full_batch_releases_pins_after_draw)
     portrait_cache_standin(0);
     /* Do not begin another batch or advance the clock: either would mask
      * an end hook that forgot to release the frame's borrowed images.
-     * Thirty-two further poses also exhaust GBA's extra twenty-four slots
+     * Sixty-four further poses also exhaust the larger native cache
      * if the completed batch accidentally remains pinned. */
     for (i = 0; i < EXTRA_RESIDENTS * 16; ++i) {
         uint8_t want[BODY_BYTES];
