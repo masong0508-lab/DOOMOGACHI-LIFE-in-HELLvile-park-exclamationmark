@@ -60,6 +60,21 @@ submitted sprite's scale. These changes retain the existing visibility,
 body-cache, resolution and save-layout constraints; exact-source console
 and screenshot checks remain required.
 
+## Follow-up: stride changes, reverse facings and parade continuity
+
+Walk/run now integrate a single four-frame stride phase at the original
+five/three tick rates; switching speed no longer reinterprets previous
+steps. Exact opposite horizontal poses can be mirrored from complete cached
+pixels without waiting for a new composition job, retaining immutable
+borrowed images. A visible hard request retires its own unfinished prefetch.
+Parade participants use the visible-body policy; only upcoming offscreen
+ranks may defer. PS2 and wide native views have larger body pools while GBA,
+PS1 and Dreamcast keep their existing sizes. Overworld collection preserves
+actors and important markers ahead of lower-priority scenery if the fixed
+list fills, and the flat 320-pixel PS2/native view gets its own broad bounds.
+No save changes. The extra cold-cache composition cost and exact-source
+console timing/visual regressions remain to be measured.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
