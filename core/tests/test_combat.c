@@ -35,6 +35,33 @@ static DoomoActor *pursuing_demon(int x, int y, int angle)
     return demon;
 }
 
+TEST(combat_impact_billboard_flag_reaches_renderer)
+{
+    DoomoView3D v;
+    int i, slot, found = 0, flags, scale, zoff;
+    DoomoActor gib = {0};
+    open_combat_floor();
+    doomo_player.camera = CAM_FIRST_PERSON;
+    slot = actor_fx(SPR_PUFF, doomo_player.x + INT2FIX(32),
+                    doomo_player.y, doomo_player.z + INT2FIX(24), 3);
+    CHECK(slot >= 0);
+    CHECK(actor_image(&doomo_actors[slot], &flags, &scale, &zoff) != NULL);
+    CHECK(flags & BB_EFFECT);
+    CHECK(zoff < 0);
+    combat_build_view(&v);
+    for (i = 0; i < v.sprite_count; ++i)
+        if (v.sprites[i].x == doomo_actors[slot].x && v.sprites[i].y == doomo_actors[slot].y &&
+            (v.sprites[i].flags & BB_EFFECT)) found++;
+    CHECK_EQ(found, 1);
+
+    /* Similar art used as a physical fragment must remain unbounded. */
+    gib.type = AK_GIB;
+    gib.spr = SPR_PUFF;
+    CHECK(actor_image(&gib, &flags, &scale, &zoff) != NULL);
+    CHECK_EQ(flags & BB_EFFECT, 0);
+    CHECK_EQ(zoff, 0);
+}
+
 TEST(combat_fatal_burn_cannot_restart_a_melee_attack_or_a_boss_phase)
 {
     const int types[] = { THING_BONE_JESTER, THING_LORD_VAPULA };
