@@ -2277,6 +2277,20 @@ static void update_main(void)
 
 /* ====================================================================== */
 /* pickers                                                                  */
+/* A species preview replaces several fields, not just the species byte.
+ * All committed species fields are already in the current undo snapshot.
+ * Restore those fields without touching unrelated edits or adding scratch. */
+static void restore_species_preview(void)
+{
+    const DoomoResident *saved = &HIST(cr.hcur);
+    int i;
+    RES_SET_SPECIES(&cr.draft, RES_SPECIES(saved));
+    for (i = 0; cr_species_base[i].field != CR_NOFIELD; i++) {
+        int field = cr_species_base[i].field;
+        sbyte(&cr.draft, field, cbyte(saved, field));
+    }
+}
+
 /* a picker's cursor is on choice `index`: put it on the draft (try-on), or show a locked one */
 void cr_pick_preview(const CrRow *row, int index)
 {
@@ -2284,7 +2298,9 @@ void cr_pick_preview(const CrRow *row, int index)
         cr.browse = (int16_t)index;
     } else {
         cr.browse = -1;
-        cr_row_set(&cr.draft, row, index);
+        if (row->field == RES_F_SPECIES && index == cr.pick_orig)
+            restore_species_preview();
+        else cr_row_set(&cr.draft, row, index);
         cr.changed_t = cr.t;
     }
 }
@@ -2301,7 +2317,8 @@ void cr_pick_close(const CrRow *row, int ok)
         audio_sfx(SFX_SELECT);
     } else {
         cr.browse = -1;
-        cr_row_set(&cr.draft, row, cr.pick_orig);
+        if (row->field == RES_F_SPECIES) restore_species_preview();
+        else cr_row_set(&cr.draft, row, cr.pick_orig);
         audio_sfx(SFX_CANCEL);
     }
     go_phase(CRP_MAIN);
@@ -2317,6 +2334,7 @@ static void update_pick(void)
     const CrRow *row = cr_cur_row();
     int n = cr_row_count(row), vis = cr_pick_rows(), old = cr.pick_sel, k;
     if (cr.pick_err) cr.pick_err--;
+    if (btn_pressed(BTN_B)) { cr_pick_close(row, 0); return; }
     /* CR12: the cursor and the list skip choices above the draft's age (cr_value_hidden) */
     if (btn_repeat(BTN_UP))
         for (k = 0; k < n && (k == 0 || cr_value_hidden(row, cr.pick_sel)); k++)
@@ -2346,8 +2364,6 @@ static void update_pick(void)
     if (btn_pressed(BTN_A)) {
         if (cr_value_locked(row, cr.pick_sel)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_pick_close(row, 1);
-    } else if (btn_pressed(BTN_B)) {
-        cr_pick_close(row, 0);
     }
 }
 
@@ -2362,6 +2378,7 @@ static void update_color(void)
     const CrRow *row = cr_cur_row();
     int n = cr_row_count(row), cols = cr_color_cols(row), old = cr.pick_sel, p = cr.pick_sel;
     if (cr.pick_err) cr.pick_err--;
+    if (btn_pressed(BTN_B)) { cr_pick_close(row, 0); return; }
     if (btn_repeat(BTN_LEFT)) p = (p + n - 1) % n;
     if (btn_repeat(BTN_RIGHT)) p = (p + 1) % n;
     if (btn_repeat(BTN_UP)) { p -= cols; if (p < 0) { p += ((n + cols - 1) / cols) * cols; while (p >= n) p -= cols; } }
@@ -2375,8 +2392,6 @@ static void update_color(void)
     if (btn_pressed(BTN_A)) {
         if (cr_value_locked(row, p)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_pick_close(row, 1);
-    } else if (btn_pressed(BTN_B)) {
-        cr_pick_close(row, 0);
     }
 }
 
