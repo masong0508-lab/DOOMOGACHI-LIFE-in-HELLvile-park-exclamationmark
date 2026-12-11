@@ -936,7 +936,7 @@ profile-roster-scroll: harness
 	@rc=0; \
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/roster_scroll.txt \
 	    --shots $(SHOTS)/roster --nm $(BUILD)/doomogachi.nm $(ROSTER_FPS_FLAGS) --quiet > $(ROSTER_SCROLL_LOG) 2>&1 || rc=1; \
-	grep -E 'harness: (fps|logic|latency)|expected|HANG|FAIL' $(ROSTER_SCROLL_LOG) || true; \
+	grep -E 'harness: (fps|gaps|logic|latency)|expected|HANG|FAIL' $(ROSTER_SCROLL_LOG) || true; \
 	echo "profile-roster-scroll: log $(ROSTER_SCROLL_LOG), shots $(SHOTS)/roster"; \
 	exit $$rc
 
