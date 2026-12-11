@@ -506,6 +506,42 @@ void cv_sprite(const DoomoImage *img, int x0, int y0, int s, int flags, const ui
     }
 }
 
+/* Fractional billboards use the canvas, not an integer-sized OBJ. The
+ * same raised-cell mask, transparency and tint ordering as cv_sprite
+ * apply. Keep this uncommon path in ROM so the 2D overlay stays bounded. */
+void cv_sprite_fractional(const DoomoImage *img, int x0, int y0, int q8,
+                          int flags, const uint8_t *cm, int row)
+{
+    int w, h, a, b, c, d, x, y, cxa, occ;
+    uint16_t col[SCREEN_W];
+    uint32_t rm[SCREEN_H];
+    if (!img || !img->pix || !img->w || !img->h) return;
+    w = ow_scaled_extent(img->w, q8);
+    h = ow_scaled_extent(img->h, q8);
+    a = DOOMO_MAX(x0, owf.ox); b = DOOMO_MIN(x0 + w, owf.ox + owf.ow);
+    c = DOOMO_MAX(y0, owf.oy); d = DOOMO_MIN(y0 + h, owf.oy + owf.oh);
+    if (a >= b || c >= d) return;
+    cxa = (a + cv.sx) >> 4;
+    occ = occ_any(a, c, b, d, row);
+    if (occ) occ_rows(c, d, cxa, (b - 1 + cv.sx) >> 4, row, rm);
+    for (x = a; x < b; ++x) {
+        unsigned u = ow_scaled_sample((unsigned)(x - x0), img->w, (unsigned)w);
+        col[x - a] = (uint16_t)((flags & BB_FLIPX) ? img->w - 1u - u : u);
+    }
+    for (y = c; y < d; ++y) {
+        const uint8_t *src = img->pix +
+            ow_scaled_sample((unsigned)(y - y0), img->h, (unsigned)h) * (uint32_t)img->w;
+        uint32_t mk = occ ? rm[y - c] : 0;
+        for (x = a; x < b; ++x) {
+            uint32_t v = src[col[x - a]];
+            if (!v || ((flags & BB_TRANSLUCENT) && ((x + y) & 1))) continue;
+            if (mk & (1u << (((x + cv.sx) >> 4) - cxa))) continue;
+            v = post(cm[v], x, y);
+            cv_pixel(x, y, v);
+        }
+    }
+}
+
 /* ---- the world's rows ---------------------------------------------------------- */
 /* screen row y of the world: line[0 .. 248) holds map columns 0..30 of the
  * row; the screen's pixel x is line[(sx & 7) + x] */
