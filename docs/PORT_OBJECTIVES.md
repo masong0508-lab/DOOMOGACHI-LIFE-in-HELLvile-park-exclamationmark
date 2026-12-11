@@ -5,6 +5,20 @@ Hoof** in this repository. Both games target Game Boy Advance, PlayStation,
 PlayStation 2 and Dreamcast. Native checks exercise their shared models,
 images, input and save formats.
 
+## December 11, 2026: follow-up validation and repair
+
+The next integrated build (`f6eea624`, [CI](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/48856871179)) passed GBA and Dreamcast host checks. Its PS1 collector passed 521 checks across 311 frames; the full game disc linked but had 73,200 B below the stack top, 528 B short of the 73,728 B plan gate. Native unit results were 2,092 passed and one failed (the species test selected the wrong kind of picker).
+
+| Area | Follow-up |
+| --- | --- |
+| PS1 RAM | Allow workshop-only weld helpers to join their checked scene overlay; all resident/cross-group reachability remains guarded. The 72 KiB plan gate is unchanged. |
+| Species picker | Drive the actual graphical grid in the regression, including full draft restoration and cancellation. |
+| GBA range checks | Conservative whole-unit integer bounds, exact wide fallback near the edge; a dedicated GBA-mode sanitizer fixture compares over 300,000 cases with exact squares. |
+| Household care | Do not add at-home neglect or decay bond for a dispatched helping-trip member; normal care resumes at home. |
+| Creator unlocks | Refresh retained lock badges, the filtered catalog and its preview when unlock progress changes. |
+
+The GBA heavy-window baseline on `f6eea624` was 21.2/20.3 FPS (Graveyard first/third), 21.8/20.7 (Sewers) and 22.3/22.3 (Cathedral); main stack capacity was 6,304 B. No newly measured FPS or PS1 reserve recovery is claimed until the follow-up source completes CI.
+
 ## December 11, 2026: remaining priorities
 
 On `a4b8568c`, the native suite, sanitizer/cross-compile checks,
