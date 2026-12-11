@@ -427,20 +427,20 @@ jobs:
             echo '```'
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Portrait responsiveness regression probe: cold card, continuous
-      # DOWN scrolling, idle-cache finish and the selected resident open.
-      # Informational until the exact FPS baseline is measured.
-      - name: Profile roster portrait streaming under continuous scroll (GBA)
-        if: always()
-        continue-on-error: true
+      # The seed-locked roster route now reaches 30 FPS down/page, 28.9
+      # reverse and 28.3 cold. Fail CI if those floors regress materially.
+      - name: Verify roster scrolling and portrait latency (GBA)
         run: |
+          rc=0
+          make -C gba profile-roster-scroll ROSTER_FPS_FLAGS= > gba/build/roster_profile_command.log 2>&1 || rc=$?
           {
             echo
             echo '## GBA resident portraits: cold face, scrolling, settled face, resident screen'
             echo '~~~'
-            make -C gba profile-roster-scroll 2>&1 | grep -E '^harness: (fps|latency)|profile-roster-scroll|error|FAIL' || true
+            grep -E '^harness: (fps|logic|latency)|profile-roster-scroll|error|FAIL|expected' gba/build/roster_profile_command.log || true
             echo '~~~'
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
 
       # Every scene of the tour with a PC profile: ranked by work ms, how far each is from the 30 fps
       # budget and which functions to fix first.
