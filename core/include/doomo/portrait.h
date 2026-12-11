@@ -84,6 +84,11 @@ unsigned bodyspr_pose_hint(const DoomoImage *img);
 /* Request the controlled character before background residents. Its new
  * facing takes priority and completes within the body-job deadline. */
 const DoomoImage *bodyspr_image_player(int resident_id, int dir, int frame);
+#if defined(DOOMO_PLATFORM_GBA)
+/* After a completed overworld draw: prepare missing controlled-body
+ * facings with spare blocks and idle slices only. */
+void bodyspr_warm_turns(int resident_id, int dir);
+#endif
 /* Modes 1/2 use sliced body jobs on GBA (synchronous elsewhere). Mode 1
  * may defer a first appearance; mode 2 renders it immediately. Both keep
  * complete stand-ins, prefer the requested facing, and give new jobs a
