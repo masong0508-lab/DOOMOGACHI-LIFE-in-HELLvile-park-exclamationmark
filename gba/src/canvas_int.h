@@ -229,6 +229,8 @@ void cv_blit(int x, int y, const DoomoImage *img, int scale, int flags, uint32_t
  * grid (cv_meta) in map rows > row (row < -32768: none) */
 void cv_sprite(const DoomoImage *img, int x0, int y0, int s, int flags, const uint8_t *cm,
                int row) CV_ARM;
+void cv_sprite_fractional(const DoomoImage *img, int x0, int y0, int q8,
+                          int flags, const uint8_t *cm, int row) CV_ROM;
 /* the canvas tile at screen tile (tx, ty), allocated (zeroed) on first
  * touch (sparse: overflow points it at a sink and drops the frame) */
 volatile uint32_t *cv_tile(int tx, int ty) CV_ARM;
