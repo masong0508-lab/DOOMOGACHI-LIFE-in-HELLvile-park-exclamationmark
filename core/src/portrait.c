@@ -1973,15 +1973,21 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     /* Horizontal facings are exact mirrors of the same stride: body_setup
      * uses the same yaw for 1 and 2, and only direction 2 flips the image.
      * A complete opposite pose can satisfy the turn now, without waiting
-     * for the shared drawing canvas. Restrict to the same look, status and
-     * stride; never borrow another resident's pixels. */
+     * for the shared drawing canvas. If a GBA actor reverses at a stride
+     * boundary and has no pose facing that way, mirror the last complete
+     * opposite stride as a correctly keyed stand-in. Its exact new stride
+     * can then be composed normally. Identity/look/status must still match. */
     if (dir == 1 || dir == 2) {
         CacheEnt *opposite = cache_get(CK_BODY, resident_id, key ^ 3u, lh, 0xFFFFFFFFu, 1);
+        if (!opposite && body_lazy == 2 &&
+            !cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 0))
+            opposite = cache_get(CK_BODY, resident_id, key ^ 3u, lh, 0xFFFFF003u, 1);
         if (opposite) {
             const uint8_t *src = opposite->img.pix;
+            uint32_t mirror_key = opposite->key ^ 3u;
             int y, x;
-            if (job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) job_abort();
-            e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
+            if (job_for(CK_BODY, resident_id, lh, mirror_key, 0xFFFFFFFFu)) job_abort();
+            e = cache_alloc(CK_BODY, resident_id, mirror_key, lh, BODYSPR_W, BODYSPR_H, 0);
             if (e) {
                 uint8_t *dst = (uint8_t *)e->img.pix;
                 /* If the source was the only unpinned block, allocation
