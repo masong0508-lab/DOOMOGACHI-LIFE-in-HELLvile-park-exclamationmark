@@ -196,6 +196,35 @@ were 20.8 FPS, Cathedral 22.3/22.4 first/third person, Bone Capital
 27.5/25.2. This pass targets unnecessary combat sprite work; it does
 not claim to have reached sustained 30 FPS.
 
+## Follow-up: roster scrolling versus settled portrait focus
+
+The measured GBA continuous roster profile was 19.5 drawn FPS at
+39.2 ms average CPU work per frame, despite 29.9 logic ticks per second.
+The direction auto-repeat advances after its initial delay every three
+ticks, while the existing focused portrait scheduler has a twelve-tick
+deadline. Rapid navigation used that focused deadline for transient
+selections, repeatedly superseding partially composed busts.
+
+Held directional navigation in the roster and citizen picker now
+requests the complete cached portrait of the current resident, look,
+status and expression, if present. On a cache miss the existing shared
+pool/job can prepare that selection in idle slices only; the draw uses
+the existing neutral placeholder until the real bust is ready. It does
+not run the procedural painter in the active frame or requeue abandoned
+portrait prefetch work. Releasing navigation or opening the same
+resident promotes matching partial work to the normal focus deadline.
+Other portrait callers and non-GBA renderers retain their policies.
+No resident data, roster filters/sort, navigation repeat cadence,
+portrait dimensions, cache storage or save layout changes.
+
+The GBA host-policy fixtures exercise held scrolling with a cached face,
+zero foreground slices, superseding an old focus, promotion after release,
+and expiry when the roster stops drawing. The existing seed-locked
+`make -C gba profile-roster-scroll` measures cold card, continuous
+scroll, settled face and resident-screen entry against the same route.
+The new revision requires these tests and real emulator profiling;
+the 19.5 FPS figure is the pre-change measurement, not a new result.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
