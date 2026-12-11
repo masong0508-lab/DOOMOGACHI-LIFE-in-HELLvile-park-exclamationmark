@@ -13,12 +13,14 @@
 #define PS1_PRIMS_H
 
 #include "r3d.h"
+#include "model_pose.h"
 
 typedef struct PrimXf {
     int32_t px, py, pz;      /* model origin (feet), world units relative to camera */
     int fx, fy;              /* facing (4.12) */
     int rx, ry;              /* right (4.12) */
     uint32_t light;          /* 0..255 grey of the cell light */
+    ModelPose pose;          /* local crouch/tuck transform */
 } PrimXf;
 extern PrimXf prim_xf;
 
