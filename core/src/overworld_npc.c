@@ -448,10 +448,15 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
         z = ow_floor_h(cx, cy) * DOOMO_HEIGHT_STEP;
         if (n->kind == NK_DEMON) {
             int spr = SPR_IMPLING + (n->id - THING_IMPLING), fl = BB_SHADOW | BB_KEEP_VISIBLE;
+            const DoomoImage *img;
             if (sprite_flags(spr) & SPRF_FLOATS) z += 16 + ui_wave((int)t + n->phase, 40, 6);
             if (sprite_flags(spr) & SPRF_TRANSLUCENT) fl |= BB_TRANSLUCENT;
             if (n->dir == 1) fl |= BB_FLIPX;
-            ow_add_billboard(n->x, n->y, z, sprite_image(spr, (int)((t / 8 + n->phase) & 1)), fl, 2);
+            img = sprite_image(spr, (int)((t / 8 + n->phase) & 1));
+#ifdef DOOMO_PLATFORM_GBA
+            if (!ow_image_in_view(n->x, n->y, z, img, fl)) continue;
+#endif
+            ow_add_billboard(n->x, n->y, z, img, fl, 2);
             continue;
         }
         {
