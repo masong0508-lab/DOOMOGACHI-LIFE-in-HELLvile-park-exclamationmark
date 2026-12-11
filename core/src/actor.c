@@ -2116,9 +2116,9 @@ const DoomoImage *actor_image(const DoomoActor *a, int *flags, int *scale, int *
         }
         if (a->type == AK_EFFECT) {
             *zoff = -(img->h * *scale / 512);
-#if defined(DOOMO_PLATFORM_GBA)
+            /* All renderers need to distinguish transient impact art from
+             * projectiles and ordinary actors when bounding near effects. */
             *flags |= BB_EFFECT;
-#endif
         }
         return img;
     }
