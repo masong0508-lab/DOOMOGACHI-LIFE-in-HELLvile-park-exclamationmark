@@ -796,23 +796,31 @@ static fix16 pitch_slope(int pitch) { return (fix16)pitch * 215; }
 static int find_target(fix16 ox, fix16 oy, int oz, int ang, int cone, int range_units)
 {
     int i, best = -1, best_score = 1 << 30;
+    const fix16 range = INT2FIX(range_units);
     for (i = 0; i < ACTOR_MAX; i++) {
         const DoomoActor *a = &doomo_actors[i];
-        fix16 d;
+        fix16 d, rx, ry;
         int ta, diff, score, size;
         if (!(a->flags & AF_SHOOTABLE) || !IS_DEMON(a->type) || a->hp <= 0) continue;
         if (a->state == AST_DORMANT) continue;
-        d = fx_dist(a->x - ox, a->y - oy);
-        if (d > INT2FIX(range_units) || d < INT2FIX(8)) continue;
-        ta = fx_atan2(a->y - oy, a->x - ox);
+        rx = a->x - ox; ry = a->y - oy;
+        /* The floored radial distance cannot be smaller than either axis.
+         * Keep equality and the exact radial/angle tests for edge targets. */
+        if (rx > range || rx < -range || ry > range || ry < -range) continue;
+        d = fx_dist(rx, ry);
+        if (d > range || d < INT2FIX(8)) continue;
+        ta = fx_atan2(ry, rx);
         diff = ((ta - ang + 2048) & DOOMO_ANG_MASK) - 2048;
         if (diff < 0) diff = -diff;
         /* angular half-size of the target */
         size = (int)(((int64_t)a->radius * 652) / DOOMO_MAX(FIX2INT(d), 1));
         if (diff > cone + size) continue;
-        if (!cw_los(ox, oy, oz, a->x, a->y, FIX2INT(a->z) + a->height / 2)) continue;
         score = diff * 4 + FIX2INT(d) / 8;
-        if (score < best_score) { best_score = score; best = i; }
+        /* A worse or tied candidate cannot replace an already visible
+         * winner. Avoid tracing walls for it; preserve stable slot ties. */
+        if (score >= best_score) continue;
+        if (!cw_los(ox, oy, oz, a->x, a->y, FIX2INT(a->z) + a->height / 2)) continue;
+        best_score = score; best = i;
     }
     return best;
 }
@@ -887,7 +895,9 @@ static void fire_hitscan(fix16 ox, fix16 oy, fix16 oz, int ang, fix16 slope, int
         if (perp > INT2FIX(o->radius)) continue;
         zt = oz + FIXMUL(slope, t);
         if (zt < o->z - INT2FIX(4) || zt > o->z + INT2FIX(o->height + 4)) continue;
-        /* keep the nearest few, sorted */
+        /* Keep the nearest six, including stable slot-order ties. A
+         * seventh, farther candidate must not evict the sixth hit. */
+        if (n == 6 && t >= c[5].t) continue;
         if (n < 6) n++;
         for (i = n - 1; i > 0 && c[i - 1].t > t; i--) c[i] = c[i - 1];
         if (i < 6) { c[i].idx = k; c[i].t = t; }
