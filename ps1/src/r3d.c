@@ -611,6 +611,22 @@ void r3_billboard(const DoomoBillboard *bb, int32_t bx, int32_t by, int32_t bz,
     sz_feet = r3_point(cxr, cyr, czr + h / 2, &sxy);
     if (sz_feet < R3_CLIPZ || sz_feet > c->far_z)
         return;
+    /* Transient impact art must not expand into a full-screen sheet near
+     * the eye. Use the centre's projected depth and keep its world centre
+     * when shrinking. Ordinary sprites and projectiles are unchanged. */
+    if ((bb->flags & BB_EFFECT) && c->H > 0) {
+        int d = (sz_feet * 4096) / R3_SCALE_Q12;
+        int capw = (d * (c->vw / 2) * 256) / (c->H * img->w);
+        int caph = (d * (c->vh / 2) * 256) / (c->H * img->h);
+        int capped = DOOMO_MAX(1, DOOMO_MIN(scale, DOOMO_MIN(capw, caph)));
+        if (capped < scale) {
+            int old_h = h;
+            scale = capped;
+            w = DOOMO_MAX(1, (img->w * scale) >> 8);
+            h = DOOMO_MAX(1, (img->h * scale) >> 8);
+            czr += old_h / 2 - h / 2;
+        }
+    }
     g_r3stats.sprites++;
     otz = (int)(sz_feet >> c->ot_shift) - 2;
     if (otz < 1) otz = 1;
