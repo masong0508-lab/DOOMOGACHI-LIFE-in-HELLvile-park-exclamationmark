@@ -313,6 +313,55 @@ TEST(body_continuity_resident_turn_retires_unrequested_portrait_job)
  * pieces. The normal native test binary keeps its ordinary timing hooks. */
 extern void body_continuity_timing_reset(void);
 
+/* Use the real direct painter as the oracle, not another cached request. */
+static void expected_fighter(int id, int anim, uint8_t out[FIGHTER_W * FIGHTER_H])
+{
+    const DoomoResident *r = town_res(id);
+    DoomoLook raw, aged;
+    DoomoDeep deep;
+    res_get_look(r, &raw);
+    look_for_stage(&raw, RES_STAGE(r), &aged);
+    look_resolve_mask(r, id, LV_ALL, &deep);
+    fighter_render_d(&aged, &deep, r->status, 1, anim, 0, out);
+}
+
+static int fighter_matches(const DoomoImage *img, const uint8_t *pixels)
+{
+    return img && img->pix && img->w == FIGHTER_W && img->h == FIGHTER_H &&
+           !memcmp(img->pix, pixels, FIGHTER_W * FIGHTER_H);
+}
+
+TEST(body_continuity_gba_fighter_critical_poses_are_immediate)
+{
+    static uint8_t expected[7][FIGHTER_W * FIGHTER_H];
+    static const int sequence[] = {0, 1, 4, 5, 6, 4, 0, 2, 6, 3, 5, 4, 0};
+    int id = continuity_resident(9411u), i;
+    CHECK(id >= 0);
+    for (i = 0; i < 7; ++i) expected_fighter(id, i, expected[i]);
+    portrait_cache_reset();
+    body_continuity_timing_reset();
+    for (i = 0; i < DOOMO_COUNTOF(sequence); ++i) {
+        int a = sequence[i], p, valid = 0;
+        const DoomoImage *img;
+        portrait_cache_clock(500u + (uint32_t)i, 0);
+        img = fighter_image(id, 1, a, 0);
+        if (a >= 4) {
+            CHECK_MSG(fighter_matches(img, expected[a]), "critical pose %d did not land at tick %d", a, i);
+        } else {
+            for (p = 0; p < 4; ++p) valid |= fighter_matches(img, expected[p]);
+            CHECK_MSG(valid, "stride %d displayed a critical or incomplete pose at tick %d", a, i);
+        }
+    }
+    portrait_cache_reset();
+    /* A cold recovery must not use an old fire/hurt pose for a walk. */
+    portrait_cache_clock(600, 0);
+    CHECK(fighter_matches(fighter_image(id, 1, 4, 0), expected[4]));
+    portrait_cache_clock(601, 0);
+    CHECK(fighter_matches(fighter_image(id, 1, 2, 0), expected[2]));
+    portrait_cache_reset();
+    town_free(id);
+}
+
 TEST(body_continuity_gba_crowd_reverses_at_stride_boundary)
 {
     enum { N = 8 };
