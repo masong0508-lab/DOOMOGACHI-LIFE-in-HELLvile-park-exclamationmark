@@ -226,10 +226,11 @@ static Game load_game(const char *rom, const char *nm, int reference_only)
 /* Portable floor division is independent of the cartridge's arithmetic
  * shift. Q4 -> whole world units floors; the subsequent /4 truncates. */
 static int whole_world(int q4) { return q4 >= 0 ? q4 / 16 : -((-q4 + 15) / 16); }
-static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy)
+static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy, int q8)
 {
     int cx = whole_world(qx) / 4 - sx, fy = whole_world(qy) / 4 - sy;
-    int surface = 0, floor_z = 0, half = 6;
+    int w = (16 * q8 + 128) / 256, h = (24 * q8 + 128) / 256;
+    int surface = 0, floor_z = 0, half = w / 3 + 1;
     if (!g->reference_only) {
         int wx=whole_world(qx), wy=whole_world(qy);
         unsigned width=g->core->busRead8(g->core,g->map+4), height=g->core->busRead8(g->core,g->map+5);
@@ -242,13 +243,13 @@ static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy)
                 floor_z=(int32_t)call(g,g->floor_z,1,g->map,(unsigned)wx/64,(unsigned)wy/64,0,0,0);
         }
         int lift=z-floor_z;
-        if (lift>0) half -= 6*(lift>64 ? 64 : lift)/128;
+        if (lift>0) half -= half*(lift>64 ? 64 : lift)/128;
     }
     fy -= surface;
-    int x0 = cx-8, y0 = fy-24-(z-floor_z)/4, x, y;
+    int x0 = cx-w/2, y0 = fy-h-(z-floor_z)/4, x, y;
     unsigned mask = 0;
-    for (y = 0; y < 24 && !(mask & 1u); ++y)
-        for (x = 0; x < 16; ++x)
+    for (y = 0; y < h && !(mask & 1u); ++y)
+        for (x = 0; x < w; ++x)
             if (x0 + x >= 0 && x0 + x < W && y0 + y >= 0 && y0 + y < H) { mask |= 1u; break; }
     for (y = -1; y <= 0; ++y)
         for (x = -half; x <= half; ++x)
@@ -263,7 +264,7 @@ static void setup_projection(Game *g, int sx, int sy)
 }
 static void point(Game *g, int qx, int qy, int z, int sx, int sy)
 {
-    unsigned expected = pixel_union(g,qx, qy, z, sx, sy), actual, early = !!expected;
+    unsigned expected = pixel_union(g,qx, qy, z, sx, sy, 256), actual, early = !!expected;
     setup_projection(g, sx, sy);
     wr(g, g->bb, (uint32_t)((int64_t)qx * 4096));
     wr(g, g->bb + 4, (uint32_t)((int64_t)qy * 4096));
@@ -278,6 +279,36 @@ static void point(Game *g, int qx, int qy, int z, int sx, int sy)
                     cases, qx, qy, z, sx, sy, expected, actual, early);
     }
 }
+/* Test real linked visibility at fractional-scale edges. The early
+ * resident-body predicate remains specifically a 1x, 16x24 contract. */
+static void fractional_bounds(Game *g)
+{
+    static const int q8s[] = {64,102,127,128,191,236,255,257,266,307,511,767,1023};
+    unsigned i, j, k;
+    if (g->reference_only) return;
+    for (i = 0; i < sizeof q8s / sizeof *q8s; ++i) {
+        int s = q8s[i], w = (16*s+128)/256, h = (24*s+128)/256;
+        int xs[] = {-w/2-1,-w/2,-w/2+1,0,W-1,W+w/2-1,W+w/2,W+w/2+1};
+        int ys[] = {-1,0,1,H-1,H,H+h-1,H+h,H+h+1};
+        g->core->busWrite16(g->core, g->bb+16, (uint16_t)s);
+        for (j=0; j<sizeof xs/sizeof *xs; ++j)
+            for (k=0; k<sizeof ys/sizeof *ys; ++k) {
+                int sx=10,sy=10,qx=(sx+xs[j])*64,qy=(sy+ys[k])*64;
+                int z = (int)((i+j+k)%3)*4;
+                unsigned want = !!pixel_union(g,qx,qy,z,sx,sy,s), got;
+                setup_projection(g,sx,sy);
+                wr(g,g->bb,(uint32_t)((int64_t)qx*4096));
+                wr(g,g->bb+4,(uint32_t)((int64_t)qy*4096));
+                wr(g,g->bb+8,(uint32_t)(z*65536));
+                got=!!call(g,g->visible,0,g->bb,0,0,0,0,0);
+                ++cases;
+                if (got!=want && failures++<12)
+                    fprintf(stderr,"fractional visibility: scale=%d screen=%d,%d got=%u want=%u\n",s,xs[j],ys[k],got,want);
+            }
+    }
+    g->core->busWrite16(g->core,g->bb+16,256);
+}
+
 static uint32_t rand32(uint32_t *s) { *s ^= *s << 13; *s ^= *s >> 17; *s ^= *s << 5; return *s; }
 static void bounds_cases(Game *g)
 {
@@ -407,6 +438,7 @@ int main(int argc,char **argv)
     camera_checks(&g);
     call(&g,g.overlay_use,1,5,0,0,0,0,0);
     bounds_cases(&g);
+    fractional_bounds(&g);
     marker_checks(&g);
     printf("body bounds: %u cases, %u camera constructions, %u natural + %u synthetic world views, %u marker/emote cases, %u ARM calls\n",
            cases,camera_cases,g.natural_views,g.synthetic_views,marker_cases,g.calls);
