@@ -1,4 +1,5 @@
-# roster_scroll.txt: separate, seed-locked GBA portrait latency/FPS probe.
+# roster_scroll.txt: seed-locked GBA portrait latency/FPS regression route.
+# Floors deliberately leave a little headroom below the measured 30 FPS.
 # Deliberately not appended to life_speed.txt: its later scene tick parity
 # and historical FPS gates must remain comparable with older ROMs.
 wait 40
@@ -22,7 +23,8 @@ expect-scene ROSTER
 # progress in idle slices without delaying cursor response.
 fps start
 wait 45
-fps portrait_cold_card
+expect-fps 27 portrait_cold_card
+expect-logic 29 cold_card
 shot portrait_cold
 
 # Moving through 1000 logical ids (500 physical GBA slots), the card
@@ -31,12 +33,14 @@ shot portrait_cold
 down DOWN
 wait 130
 release
-fps roster_scroll
+expect-fps 29 roster_scroll
+expect-logic 29 roster_scroll
 shot portrait_scroll
 
 # Same citizen at rest: renderer can use idle slices to finish its face.
 wait 110
-fps portrait_settled
+expect-fps 28 portrait_settled
+expect-logic 29 portrait_settled
 shot portrait_settled
 expect-scene ROSTER
 
@@ -47,7 +51,8 @@ wait 80
 expect-scene RESIDENT
 fps start
 wait 90
-fps resident_face
+expect-fps 29 resident_face
+expect-logic 29 resident_face
 shot resident_face
 
 # Additional independent windows after the original baseline route.
@@ -60,7 +65,8 @@ fps start
 down UP
 wait 130
 release
-fps roster_reverse
+expect-fps 28 roster_reverse
+expect-logic 29 roster_reverse
 shot roster_reverse
 
 wait 20
@@ -71,10 +77,12 @@ release
 down LEFT
 wait 65
 release
-fps roster_page_navigation
+expect-fps 29 roster_page_navigation
+expect-logic 29 roster_page_navigation
 shot roster_pages
 expect-scene ROSTER
 
 wait 60
-fps roster_pages_settled
+expect-fps 28 roster_pages_settled
+expect-logic 29 roster_pages_settled
 shot roster_pages_settled
