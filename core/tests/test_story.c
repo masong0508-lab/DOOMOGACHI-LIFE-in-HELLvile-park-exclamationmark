@@ -45,6 +45,65 @@ static int play_until(int beat, int max_iter)
     return story_beat() >= beat;
 }
 
+/* Cold-cache credits after a skip in rendering: every selected rank must
+ * have both bodies immediately, even with a one-group composition budget.
+ * Exercise the actual scene at the native/PS2 width and wider reference
+ * size; the fixture calculates positions independently of build(). */
+TEST(story_parade_cold_cache_keeps_marchers)
+{
+    static const int widths[] = { 240, 320, 640 };
+    int wi, old_w = nat_w, old_h = nat_h;
+    enum { TICKS = 800, START = 2 * DOOMO_CELL_UNITS,
+           END = 62 * DOOMO_CELL_UNITS, ROAD = 47 * DOOMO_CELL_UNITS + 40 };
+    for (wi = 0; wi < DOOMO_COUNTOF(widths); ++wi) {
+        int w = widths[wi], t, rank, side, wanted = 0, missing = 0, drawn = 0;
+        int cx = DOOMO_CLAMP(START + TICKS * 6 - w, START + w * 2, 34 * DOOMO_CELL_UNITS);
+        int x0 = cx - w * 2 - 32, x1 = cx + w * 2 + 40;
+        town_new(TOWN_FREEPLAY, 4242, TOWN_POP_PREMADE);
+        scene_set(&SCENE_CREDITS, 0);
+        input_reset();
+        for (t = 0; t < TICKS; ++t) scene_update();
+        portrait_cache_reset();
+        portrait_cache_clock(100, 1);
+        nat_w = w; nat_h = w == 240 ? 160 : w == 320 ? 240 : 480;
+        plat_begin_frame();
+        scene_draw();
+        plat_end_frame();
+        for (rank = 0; rank < DOOMO_LIVE_PER_DISTRICT; ++rank) {
+            int age = TICKS - (rank + 1) * 11;
+            int x = START + age * 6;
+            if (age < 0 || x < x0 || x > x1 || x > END) continue;
+            for (side = 0; side < 2; ++side) {
+                int id, j, found = 0;
+                const DoomoResident *r;
+#if DOOMO_RES_SLOTS
+                id = town_slot_id(side * DOOMO_LIVE_PER_DISTRICT + rank);
+#else
+                id = side * DOOMO_DISTRICT_SIZE + rank;
+#endif
+                r = town_res(id);
+                if (!r || r->status == RES_EMPTY) continue;
+                ++wanted;
+                for (j = 0; j < ow_bb_count; ++j) {
+                    const DoomoBillboard *b = &ow_bb[j];
+                    if (b->x == INT2FIX(x - side * 8) &&
+                        b->y == INT2FIX(ROAD + (side ? 14 : -14)) &&
+                        b->img && b->img->w == BODYSPR_W && b->img->h == BODYSPR_H) ++found;
+                }
+                if (found != 1) ++missing;
+            }
+        }
+        for (t = 0; t < ow_bb_count; ++t) {
+            const DoomoBillboard *b = &ow_bb[t];
+            if (b->y == INT2FIX(ROAD - 14) || b->y == INT2FIX(ROAD + 14)) ++drawn;
+        }
+        nat_w = old_w; nat_h = old_h;
+        portrait_cache_reset();
+        CHECK_MSG(wanted > 20 && missing == 0 && drawn == wanted,
+                  "cold parade %dpx: wanted %d, drawn %d, missing/duplicate %d", w, wanted, drawn, missing);
+    }
+}
+
 TEST(story_full_playthrough_reaches_the_credits)
 {
     static const int key[] = {
