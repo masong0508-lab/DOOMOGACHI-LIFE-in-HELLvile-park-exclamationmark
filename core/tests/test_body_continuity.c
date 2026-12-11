@@ -397,6 +397,9 @@ TEST(body_continuity_gba_scroll_claim_waits_for_idle)
     portrait_cache_clock(110, 0);
     CHECK(portrait_image_scrolling(ids[N], EXPR_NEUTRAL) == NULL);
     CHECK(!portrait_job_on());
+    /* Asking the estimated cost is not permission to claim a block. */
+    CHECK(portrait_idle_next() >= 0);
+    CHECK(!portrait_job_on());
     for (i = 0; i < N; ++i) {
         img = portrait_image_scrolling(ids[i], EXPR_NEUTRAL);
         CHECK(img != NULL);
