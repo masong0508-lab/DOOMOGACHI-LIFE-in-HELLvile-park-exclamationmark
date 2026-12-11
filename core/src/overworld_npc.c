@@ -430,8 +430,6 @@ int ownpc_nest_near(int32_t x, int32_t y)
     return -1;
 }
 
-void ow_add_billboard(int32_t x, int32_t y, int z, const DoomoImage *img, int flags, int light);
-
 void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
 {
     int i;
@@ -449,7 +447,7 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
         cy = n->y / OW_CELL;
         z = ow_floor_h(cx, cy) * DOOMO_HEIGHT_STEP;
         if (n->kind == NK_DEMON) {
-            int spr = SPR_IMPLING + (n->id - THING_IMPLING), fl = BB_SHADOW;
+            int spr = SPR_IMPLING + (n->id - THING_IMPLING), fl = BB_SHADOW | BB_KEEP_VISIBLE;
             if (sprite_flags(spr) & SPRF_FLOATS) z += 16 + ui_wave((int)t + n->phase, 40, 6);
             if (sprite_flags(spr) & SPRF_TRANSLUCENT) fl |= BB_TRANSLUCENT;
             if (n->dir == 1) fl |= BB_FLIPX;
@@ -458,7 +456,7 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
         }
         {
             const DoomoResident *r = town_res(n->id);
-            int fl = BB_SHADOW;
+            int fl = BB_SHADOW | BB_KEEP_VISIBLE;
             if (!r || n->id == playas_avatar()) continue;
             uint32_t tc = (uint32_t)ownpc_clock(n);          /* S1: frozen / 2x / still clocks */
             int32_t bx = n->x;
@@ -469,16 +467,13 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
             if ((n->sflags & NSF_CLOCK) == BCLK_DOUBLE) bx += (int32_t)((t & 2) ? OWQ : -OWQ);   /* panic jitter */
             if ((n->sflags & NSF_TWITCH) && fx_sin((int)t * 4430) > 0x8000) bx += OWQ;        /* possessed twitch */
             z += n->hop;
-            /* Free-stroll residents are interactive people, not disposable
-             * scenery. Never blink them on/off to satisfy the governor. */
-            if (ow.visit || (n->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY))) fl |= BB_KEEP_VISIBLE;
 #ifdef DOOMO_PLATFORM_GBA
             if (ow_body_in_view(bx, n->y, z))
 #endif
             ow_add_billboard(bx, n->y, z, bodyspr_image(n->id, n->dir, f), fl, 0);
             if (n->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY)) {
                 int bob = ui_wave((int)t + n->phase, 36, 6);
-                ow_add_billboard(n->x, n->y + OWQ, z + 108 + bob, owfx_marker(n->flags, (int)t), BB_FULLBRIGHT, 2);
+                ow_add_billboard(n->x, n->y + OWQ, z + 108 + bob, owfx_marker(n->flags, (int)t), BB_FULLBRIGHT | BB_KEEP_VISIBLE, 2);
             } else if (n->emote && (near_player(n, 200) || n->emote_t)) {
                 int bob = ui_wave((int)t + n->phase, 50, 4);
                 int before = ow_bb_count;
