@@ -1967,7 +1967,8 @@ static uint64_t bb_sq(fix16 rx, fix16 ry)
 static int combat_bb_sort_filtered(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
                                   fix16 opaque_depth, unsigned *culled, int limit)
 #else
-int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key)
+static int combat_bb_sort_visible(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
+                                  int limit, int visible_only)
 #endif
 {
     int i, k, cnt = 0;
@@ -1978,7 +1979,6 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
     const fix16 near_depth = opaque_depth == INT32_MAX ? -INT2FIX(48) : INT2FIX(3);
 #else
     const fix16 near_depth = -INT2FIX(48);
-    const int limit = ACTOR_MAX;
 #endif
     for (i = 0; i < limit; i++) {
         const DoomoActor *a = &doomo_actors[i];
@@ -1987,6 +1987,11 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
         uint32_t kn;
         int lo, hi;
         if (!(a->flags & AF_USED)) continue;
+#if !defined(DOOMO_PLATFORM_GBA)
+        /* Dormant demons return no image. Preserve the full public sort
+         * for fixtures, but do not sort invisible entries in a live view. */
+        if (visible_only && IS_DEMON(a->type) && a->state == AST_DORMANT) continue;
+#endif
         rx = a->x - ex; ry = a->y - ey;
         /* Cheap axis-aligned reject first: huge Breach maps contain many
          * actors well outside the camera's 30-cell view. Previously every
@@ -2070,6 +2075,11 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
 {
     return combat_bb_sort_filtered(ex, ey, fx, fy, order, key, INT32_MAX, NULL, ACTOR_MAX);
 }
+#else
+int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key)
+{
+    return combat_bb_sort_visible(ex, ey, fx, fy, order, key, ACTOR_MAX, 0);
+}
 #endif
 #endif
 
@@ -2108,12 +2118,13 @@ static void combat_view_sprites(DoomoView3D *v)
         /* (SP1) the PS1 keeps the fx_dist() insertion sort: combat_build_view is resident there and
          * combat_bb_sort's code (+320..480 B) would take the disc under its 72 KB headroom plan gate (docs/PS1.md) */
         static int32_t dist[ACTOR_MAX];
-        int cnt = 0, k;
+        int cnt = 0, k, limit = actor_slot_limit();
         fix16 fx = fx_cos(v->angle), fy = fx_sin(v->angle);
-        for (i = 0; i < ACTOR_MAX; i++) {
+        for (i = 0; i < limit; i++) {
             const DoomoActor *a = &doomo_actors[i];
             fix16 rx, ry, depth, dd;
             if (!(a->flags & AF_USED)) continue;
+            if (IS_DEMON(a->type) && a->state == AST_DORMANT) continue;
             rx = a->x - ex; ry = a->y - ey;
             /* An axis beyond the radius cannot pass the rounded radial test.
              * Keep equality: (radius, 1) still rounds down to the radius. */
@@ -2134,7 +2145,8 @@ static void combat_view_sprites(DoomoView3D *v)
 #if defined(DOOMO_PLATFORM_GBA)
         int cnt = combat_bb_sort_filtered(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key, opaque_depth, &culled, limit), k;
 #else
-        int cnt = combat_bb_sort(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key), k;
+        int cnt = combat_bb_sort_visible(ex, ey, fx_cos(v->angle), fx_sin(v->angle),
+                                         order, key, actor_slot_limit(), 1), k;
 #endif
 #define BB_IS_NEAR(k) (key[k] < BB_KEY_NEAR)
 #endif
