@@ -1407,6 +1407,11 @@ static struct {
 } scroll_req;
 static int body_warm_start(void);
 static int scroll_start(void);
+static int scroll_pending(void)
+{
+    if (scroll_req.on && scroll_req.tick != now()) scroll_req.on = 0;
+    return scroll_req.on && !body_batch;
+}
 #endif
 
 DOOMO_STATIC_ASSERT(3 * SL_N == PORTRAIT_SLICE_CLASSES, slice_classes_match_portrait_h);
@@ -1419,7 +1424,12 @@ int portrait_idle_next(void)
      * draw. A different scene or skipped frame stops speculative work. */
     if (job_is_warm() && (!warm_req.on || warm_req.tick != now())) job_abort();
     if (job_is_scroll() && job.want != now()) job_abort();
-    if (!job.on && !pf_start() && !scroll_start() && !body_warm_start()) return -1;
+    if (!job.on && !pf_start()) {
+        /* Report the class without reserving blocks. The GBA checks
+         * its measured slice cost before calling portrait_idle_run. */
+        if (scroll_pending()) return SL_SETUP;
+        if (!body_warm_start()) return -1;
+    }
 #else
     if (!job.on && !pf_start()) return -1;
 #endif
@@ -1429,7 +1439,11 @@ int portrait_idle_next(void)
 void portrait_idle_run(void)
 {
     int cls;
-    if (!cache_ready || !job.on) return;
+    if (!cache_ready) return;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (!job.on && !scroll_start()) return;
+#endif
+    if (!job.on) return;
     cls = slice_class();
     (void)plat_portrait_slice_ok(cls, -1);
     job_slice();
