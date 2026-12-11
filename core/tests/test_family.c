@@ -1075,6 +1075,42 @@ TEST(family_random_disaster_skips_away_helper)
     CHECK_EQ(family_away_id(), away);
 }
 
+TEST(family_disaster_does_not_transfer_to_reused_member)
+{
+    int id, replacement;
+    fresh_free_play();
+    id = add_adult_helper();
+    CHECK(id >= FAMILY_POOL_FIRST);
+    if (id < FAMILY_POOL_FIRST) return;
+    CHECK(family_story_danger(FAMDIS_ILLNESS, id));
+    CHECK(family_remove(id));
+    CHECK_EQ(family_disaster_target(), -1);
+    CHECK(!family_disaster_is_story());
+    replacement = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 9u, "New", PRONOUN_THEY);
+    CHECK_EQ(replacement, id);
+    CHECK(!family_disaster_rescue(replacement));
+    CHECK(family_find(replacement) != NULL);
+}
+
+TEST(family_random_disaster_skips_travelling_resident)
+{
+    int id, home;
+    fresh_free_play();
+    id = adult_open(0);
+    CHECK(id >= 0);
+    if (id < 0) return;
+    CHECK(family_add(id, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(id)->flags |= RF_TRAVELER;
+    sim_s.rng.s = 2;
+    CHECK_EQ(family_disaster_daily(), 0);
+    CHECK_EQ(family_disaster_target(), -1);
+    home = add_adult_helper();
+    CHECK(home >= FAMILY_POOL_FIRST);
+    sim_s.rng.s = 2;
+    CHECK_EQ(family_disaster_daily(), 0);
+    CHECK_EQ(family_disaster_target(), home);
+}
+
 TEST(family_warning_blocks_trip_until_rescued)
 {
     int id;
