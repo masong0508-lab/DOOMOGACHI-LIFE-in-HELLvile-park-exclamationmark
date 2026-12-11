@@ -327,6 +327,7 @@ int family_remove(int id)
     int i = find_slot(id);
     if (i < 0) return 0;
     if (away_on_ && away_id_ == id) away_on_ = 0;  /* never transfer a trip to a reused pool ID */
+    if (sq_on_ && (sq_a_ == id || sq_b_ == id)) sq_on_ = 0; /* nor a disagreement */
 #ifdef DOOMO_HAS_TALK
     if (is_pool(id)) talk_forget_departed(id);
 #endif
@@ -1272,12 +1273,29 @@ static void news2_(const char *fmt, int a, int b)
     sim_news_push(msg);
 }
 
+/* Only existing non-pet members may participate in a social event.
+ * A helping trip or ordinary travel postpones an in-person interaction. */
+static int event_valid_(int i)
+{
+    if (i < 0 || i >= fam_n_ || fam_[i].role == FAMROLE_PET) return 0;
+    return is_pool(fam_[i].id) || res_lives_(town_res(fam_[i].id));
+}
+
+static int event_present_(int i)
+{
+    int id;
+    if (!event_valid_(i)) return 0;
+    id = fam_[i].id;
+    if (away_on_ && away_id_ == id) return 0;
+    return is_pool(id) || !(town_res(id)->flags & RF_TRAVELER);
+}
+
 int family_squabble_pending(void) { return sq_on_; }
 
 int family_squabble_start(int a, int b)
 {
     int i = find_slot(a), j = find_slot(b);
-    if (sq_on_ || a == b || i < 0 || j < 0 || fam_[i].role == FAMROLE_PET || fam_[j].role == FAMROLE_PET) return 0;
+    if (sq_on_ || a == b || !event_present_(i) || !event_present_(j)) return 0;
     sq_on_ = 1; sq_a_ = (uint16_t)a; sq_b_ = (uint16_t)b;
     mood_add_(i, -3); mood_add_(j, -3);
     if (will_ != FAMILY_WILL_SUBCONSCIOUS) news2_("%s and %s had a little squabble.", a, b);
@@ -1291,8 +1309,10 @@ int family_events_daily(void)
     if (will_ == FAMILY_WILL_OFF) { sq_on_ = 0; return 0; }
     if (sq_on_) {                                           /* the day after: make up */
         int a = find_slot(sq_a_), b = find_slot(sq_b_);
+        if (!event_valid_(a) || !event_valid_(b)) { sq_on_ = 0; return 0; }
+        if (!event_present_(a) || !event_present_(b)) return 0; /* reunite before making up */
         sq_on_ = 0;
-        if (a >= 0 && b >= 0) {
+        {
             mood_add_(a, 5); mood_add_(b, 5);
             if (will_ != FAMILY_WILL_SUBCONSCIOUS) news2_("%s and %s made up. Hugs all round!", sq_a_, sq_b_);
             shown++;
@@ -1302,7 +1322,7 @@ int family_events_daily(void)
     if (fam_n_ >= 1 && sim_chance(pct[will_])) {            /* a confidence from someone close */
         int cands[FAMILY_MAX], nc = 0;
         for (i = 0; i < fam_n_; i++)
-            if (fam_[i].id != playas_avatar() && fam_[i].role != FAMROLE_PET && (bond_[i] & 15u) >= 10) cands[nc++] = i;
+            if (fam_[i].id != playas_avatar() && event_present_(i) && (bond_[i] & 15u) >= 10) cands[nc++] = i;
         if (nc) {
             i = cands[sim_rand(nc)];
             mood_add_(i, 3);
@@ -1317,7 +1337,7 @@ int family_events_daily(void)
     if (fam_n_ >= 2 && sim_chance(pct[will_] / 2)) {        /* two housemates squabble */
         int cands[FAMILY_MAX], nc = 0;
         for (i = 0; i < fam_n_; i++)
-            if (fam_[i].id != playas_avatar() && fam_[i].role != FAMROLE_PET) cands[nc++] = i;
+            if (fam_[i].id != playas_avatar() && event_present_(i)) cands[nc++] = i;
         if (nc >= 2) {
             int x = sim_rand(nc), y = sim_rand(nc - 1);
             if (y >= x) y++;
