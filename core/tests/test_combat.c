@@ -35,6 +35,68 @@ static DoomoActor *pursuing_demon(int x, int y, int angle)
     return demon;
 }
 
+TEST(combat_live_view_keeps_awakened_demons)
+{
+    DoomoView3D v;
+    int i, found, slot;
+    open_combat_floor();
+    doomo_player.camera = CAM_FIRST_PERSON;
+    slot = combat_spawn(THING_BONE_JESTER, 11, 10, 0);
+    CHECK(slot >= 0);
+    if (slot < 0) return;
+    doomo_actors[slot].state = AST_DORMANT;
+    combat_build_view(&v);
+    found = 0;
+    for (i = 0; i < v.sprite_count; i++)
+        if (v.sprites[i].x == doomo_actors[slot].x && v.sprites[i].y == doomo_actors[slot].y) found++;
+    CHECK_EQ(found, 0);
+    doomo_actors[slot].state = AST_CHASE;
+    combat_build_view(&v);
+    found = 0;
+    for (i = 0; i < v.sprite_count; i++)
+        if (v.sprites[i].x == doomo_actors[slot].x && v.sprites[i].y == doomo_actors[slot].y) found++;
+    CHECK_EQ(found, 1);
+}
+
+static void fire_once_ctl(CombatCtl *ctl)
+{
+    memset(ctl, 0, sizeof(*ctl));
+    ctl->fire = ctl->fire_pressed = 1;
+}
+
+TEST(combat_rail_retains_six_nearest_in_a_crowded_line)
+{
+    int i, slots[7], hp[7], assist = opt_get(OPT_AIM_ASSIST);
+    void (*old_bot)(CombatCtl *) = combat_bot_fn;
+    open_combat_floor();
+    doomo_player.camera = CAM_FIRST_PERSON;
+    opt_set(OPT_AIM_ASSIST, 0);
+    for (i = 0; i < 7; i++) {
+        slots[i] = combat_spawn(THING_BONE_JESTER, 11 + i, 10, 0);
+        CHECK(slots[i] >= 0);
+        if (slots[i] < 0) { opt_set(OPT_AIM_ASSIST, assist); return; }
+        doomo_actors[slots[i]].state = AST_CHASE;
+        doomo_actors[slots[i]].cooldown = 255;
+        hp[i] = doomo_actors[slots[i]].hp;
+    }
+    /* One deterministic rail shot through seven aligned targets. */
+    memset(&combat_ws, 0, sizeof combat_ws);
+    combat_ws.behaviour = WB_RAIL;
+    combat_ws.ammo_type = 0xff;
+    combat_ws.damage = 8;
+    combat_ws.range = 16;
+    combat_ws.quiet = 1;
+    combat_px.raise = 0;
+    combat_bot_fn = fire_once_ctl;
+    combat_tick();
+    combat_bot_fn = old_bot;
+    opt_set(OPT_AIM_ASSIST, assist);
+    CHECK_EQ(combat_st.shots, 1);
+    CHECK_EQ(combat_st.hits, 6);
+    for (i = 0; i < 6; i++) CHECK(doomo_actors[slots[i]].hp < hp[i]);
+    CHECK_EQ(doomo_actors[slots[6]].hp, hp[6]);
+}
+
 TEST(combat_impact_billboard_flag_reaches_renderer)
 {
     DoomoView3D v;
