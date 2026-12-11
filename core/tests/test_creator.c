@@ -1154,6 +1154,49 @@ TEST(creator_grid_tries_on_keeps_and_cancels)
     CHECK_EQ(cr_undo_count(), undo + 1);
 }
 
+TEST(creator_grid_back_restores_part_during_navigation)
+{
+    int before, undo;
+    open_creator(-1);
+    go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    before = RES_LOOK(&cr.draft, GF_HAT);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    press(BTN_RIGHT);
+    press(BTN_RIGHT | BTN_B);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(RES_LOOK(&cr.draft, GF_HAT), before);
+    CHECK_EQ(cr_undo_count(), undo);
+}
+
+TEST(creator_grid_search_widens_before_discarding_the_query)
+{
+    const CrRow *row;
+    int f, k, found = 0, empty_chip = 0;
+    open_creator(-1);
+    row = go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    press(BTN_A);
+    for (f = 1; f < cr.g_nfilt; f++) {
+        int matches = 0;
+        press(BTN_R);
+        for (k = 0; k < cr.g_n; k++)
+            if (part_matches(cr_choice_meta(row, cr_grid_choice(k)), "top hat")) matches++;
+        if (!matches) { empty_chip = 1; break; }
+    }
+    CHECK(empty_chip);
+    if (!empty_chip) { press(BTN_B); return; }
+    press(BTN_START);
+    type_text("top hat\n");
+    frames(2, 0);
+    CHECK_EQ(cr.g_filter, 0);
+    CHECK_STR(cr.g_find, "top hat");
+    for (k = 0; k < cr.g_n; k++)
+        if (cr_grid_choice(k) == HAT_TOP_HAT) found = 1;
+    CHECK(found);
+    press(BTN_B);
+}
+
 TEST(creator_grid_filters_and_search)
 {
     const CrRow *row;
