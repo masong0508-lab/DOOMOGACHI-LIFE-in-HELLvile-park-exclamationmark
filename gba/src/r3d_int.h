@@ -183,7 +183,7 @@ typedef struct ColState {
     int32_t ez;                     /* 168                                 */
     uint32_t d16, k8;               /* 172: scratch                        */
     int32_t amb;                    /* 180: light for cells with light 0   */
-    int32_t pair_wall;              /* 184: resolve wider wall ray samples */
+    uint32_t face_style;            /* 184: bit 0 split ray, bits 8.. key strength */
 } ColState;
 /* one column boundary in ARM assembly (everything but door / lift cells
  * and roofed cells seen from under the sky, which boundary() in C does).

@@ -113,11 +113,12 @@ static void quad(int x0, int y0, int x1, int y1, int z0, int z1, const TexRef *t
     r3_quad(q, t, R3F_NOFOG, 0);
 }
 
-static void flat(int x0, int y0, int z, const TexRef *t, uint32_t c00, uint32_t c10,
+static void flat(int cx, int cy, int z, const TexRef *t, int floor, uint32_t c00, uint32_t c10,
                  uint32_t c01, uint32_t c11)
 {
     R3V q[4];
     int px = g_cam.px, py = g_cam.py;
+    int x0 = cx * CELL, y0 = cy * CELL;
     int16_t zz = (int16_t)(z - g_cam.pz);
     if (!t)
         return;
@@ -126,6 +127,7 @@ static void flat(int x0, int y0, int z, const TexRef *t, uint32_t c00, uint32_t 
     q[2].x = (int16_t)(x0 - px);        q[2].y = (int16_t)(y0 + CELL - py); q[2].u = 0;  q[2].v = 64; q[2].c = c01;
     q[3].x = (int16_t)(x0 + CELL - px); q[3].y = (int16_t)(y0 + CELL - py); q[3].u = 64; q[3].v = 64; q[3].c = c11;
     q[0].z = q[1].z = q[2].z = q[3].z = zz;
+    if (floor) world_shade_floor(cx, cy, z, q);
     r3_quad(q, t, R3F_NOFOG, 0);
 }
 
@@ -203,27 +205,28 @@ static void emit_cell(int cx, int cy, const uint32_t *lt, const uint32_t *lb)
         const TexRef *wt = tex(c->wall);
         const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
         /* roof */
-        flat(x0, y0, top, tex(roof_tex(c)), col_scale(c00, 250), col_scale(c10, 250),
+        flat(cx, cy, top, tex(roof_tex(c)), 0, col_scale(c00, 250), col_scale(c10, 250),
              col_scale(c01, 250), col_scale(c11, 250));
         /* south face (toward the camera), then east / west when exposed */
         if (!s->wall || block_top(s) < top) {
             int base = s->wall ? block_top(s) : floor_of(s, cx, cy + 1);
             wall(x0, y0 + CELL, x0 + CELL, y0 + CELL, base < fz ? base : fz, top, wt,
-                 col_scale(c01, 236), col_scale(c11, 236));
+                 col_scale(c01, 228), col_scale(c11, 228));
         }
         if (x0 + CELL < g_cam.px && (!e->wall || block_top(e) < top)) {
             int base = e->wall ? block_top(e) : floor_of(e, cx + 1, cy);
             wall(x0 + CELL, y0 + CELL, x0 + CELL, y0, base < fz ? base : fz, top, wt,
-                 col_scale(c11, 200), col_scale(c10, 200));
+                 col_scale(c11, 192), col_scale(c10, 192));
         }
         if (x0 > g_cam.px && (!w->wall || block_top(w) < top)) {
             int base = w->wall ? block_top(w) : floor_of(w, cx - 1, cy);
             wall(x0, y0, x0, y0 + CELL, base < fz ? base : fz, top, wt,
-                 col_scale(c00, 200), col_scale(c01, 200));
+                 col_scale(c00, 246), col_scale(c01, 246));
         }
         return;
     }
-    flat(x0, y0, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS), c00, c10, c01, c11);
+    flat(cx, cy, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS),
+         c->light < 13 || s_night <= 4, c00, c10, c01, c11);
     /* terrace / cliff faces down to lower neighbours */
     {
         const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
@@ -244,7 +247,7 @@ static void emit_cell(int cx, int cy, const uint32_t *lt, const uint32_t *lb)
         if (!w->wall && x0 > g_cam.px) {
             int wz = floor_of(w, cx - 1, cy);
             if (wz < fz)
-                wall(x0, y0, x0, y0 + CELL, wz, fz, ct, col_scale(c00, 190), col_scale(c01, 190));
+                wall(x0, y0, x0, y0 + CELL, wz, fz, ct, col_scale(c00, 230), col_scale(c01, 230));
         }
     }
 }

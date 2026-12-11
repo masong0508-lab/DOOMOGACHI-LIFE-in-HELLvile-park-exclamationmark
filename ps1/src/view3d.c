@@ -154,11 +154,12 @@ static void vface(int ax, int ay, int bx, int by, int zb, int zt, int texid,
     }
 }
 
-static void hface(int x0, int y0, int z, int texid, uint32_t c00, uint32_t c10,
+static void hface(int cx, int cy, int z, int texid, int floor, uint32_t c00, uint32_t c10,
                   uint32_t c01, uint32_t c11)
 {
     const TexRef *t = tex(texid);
     R3V q[4];
+    int x0 = cx * CELL - g_cam.px, y0 = cy * CELL - g_cam.py;
     int16_t zz = (int16_t)(z - g_cam.pz);
     if (!t)
         return;
@@ -167,6 +168,7 @@ static void hface(int x0, int y0, int z, int texid, uint32_t c00, uint32_t c10,
     q[2].x = (int16_t)x0;          q[2].y = (int16_t)(y0 + CELL); q[2].u = 0;  q[2].v = 64; q[2].c = c01;
     q[3].x = (int16_t)(x0 + CELL); q[3].y = (int16_t)(y0 + CELL); q[3].u = 64; q[3].v = 64; q[3].c = c11;
     q[0].z = q[1].z = q[2].z = q[3].z = zz;
+    if (floor) world_shade_floor(cx, cy, z, q);
     r3_quad(q, t, 0, 0);
 }
 
@@ -228,7 +230,7 @@ static void emit_cell(int cx, int cy)
         int top = g_world_wtop[cy * s_map->w + cx];
         if (ez > top) {
             uint32_t k = world_corner(cx, cy);
-            hface(rx, ry, top, c->floor_tex ? c->floor_tex : c->wall, k, k, k, k);
+            hface(cx, cy, top, c->floor_tex ? c->floor_tex : c->wall, 0, k, k, k, k);
         }
         return;
     }
@@ -240,23 +242,23 @@ static void emit_cell(int cx, int cy)
     c01 = world_corner(cx, cy + 1);
     c11 = world_corner(cx + 1, cy + 1);
     if (ez > fz)
-        hface(rx, ry, fz, c->floor_tex, c00, c10, c01, c11);
+        hface(cx, cy, fz, c->floor_tex, 1, c00, c10, c01, c11);
     if (!sky && ez < cz && cz > fz)
-        hface(rx, ry, cz, c->ceil_tex, col_scale(c00, 200), col_scale(c10, 200),
+        hface(cx, cy, cz, c->ceil_tex, 0, col_scale(c00, 200), col_scale(c10, 200),
               col_scale(c01, 200), col_scale(c11, 200));
-    /* edges, each only when the eye is on this cell's side; walls facing
-     * east/west are shaded a little darker (directional contrast) */
+    /* The key comes from the northwest. Looking east exposes the lit west
+     * normal; looking west exposes the east return in shadow. */
     if (ry < 0)          /* north edge, seen looking north: west..east */
-        edge(cx, cy - 1, rx, ry, rx + CELL, ry, c00, c10, fz, cz, sky);
+        edge(cx, cy - 1, rx, ry, rx + CELL, ry, col_scale(c00, 228), col_scale(c10, 228), fz, cz, sky);
     if (rx + CELL > 0)   /* east edge, looking east: north..south */
         edge(cx + 1, cy, rx + CELL, ry, rx + CELL, ry + CELL,
-             col_scale(c10, 216), col_scale(c11, 216), fz, cz, sky);
+             col_scale(c10, 246), col_scale(c11, 246), fz, cz, sky);
     if (ry + CELL > 0)   /* south edge, looking south: east..west */
         edge(cx, cy + 1, rx + CELL, ry + CELL, rx, ry + CELL,
-             col_scale(c11, 238), col_scale(c01, 238), fz, cz, sky);
+             c11, c01, fz, cz, sky);
     if (rx < 0)          /* west edge, looking west: south..north */
         edge(cx - 1, cy, rx, ry + CELL, rx, ry,
-             col_scale(c01, 216), col_scale(c00, 216), fz, cz, sky);
+             col_scale(c01, 192), col_scale(c00, 192), fz, cz, sky);
 }
 
 /* ---- visibility ------------------------------------------------------------- */

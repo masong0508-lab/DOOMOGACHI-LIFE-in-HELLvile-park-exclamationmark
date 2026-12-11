@@ -12,6 +12,7 @@
 #include <string.h>
 #include "r3d.h"
 #include "world.h"
+#include "doomo/surface_light.h"
 
 #define GW (DOOMO_MAP_MAX_W + 1)
 #define GH (DOOMO_MAP_MAX_H + 1)
@@ -24,6 +25,19 @@ static int      s_row;
 int             g_world_sky_top;
 int16_t         g_world_wtop[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
 WorldLight      g_world_corner[GW * GH];
+
+/* UV order for both PS1 horizontal quads is NW, NE, SW, SE. This only
+ * modulates the receiving floor; roofs, walls and actors keep their light. */
+void world_shade_floor(int cx, int cy, int z, R3V *q)
+{
+    unsigned mask = surface_floor_shadow(s_map, cx, cy, z);
+    if (!mask) return;
+    for (unsigned k = 0; k < 3; k++) {
+        uint32_t c = q[k].c, f = surface_corner_scale(mask, k * 2);
+        q[k].c = ((((c & 0xff00ffu) * f) >> 8) & 0xff00ffu) |
+                 ((((c & 0x00ff00u) * f) >> 8) & 0x00ff00u);
+    }
+}
 
 static uint32_t cell_glow(const DoomoCell *c, int *add)
 {

@@ -1,13 +1,11 @@
 /* skies.c - 256x96 panoramic skies, seamless horizontally (one full turn).
  *
- *   pastel_day   candy-blue sky, fluffy shaded cumulus, a pastel rainbow,
- *                a soft sun and rolling mint hills with lollipop trees
- *   sunset       purple-to-gold bands, a striped setting sun, gilded
- *                cloud streaks over a cottage skyline
+ *   pastel_day   glasshouse, big wheel and station clock against mint hills
+ *   sunset       purple-to-gold bands, a setting sun and gilded
+ *                ash-pink clouds over the evening fairground
  *   night_stars  deep navy, twinkling stars, a milky way, crescent moon and
  *                cosy lit windows on the hills
- *   hell         blood-red smoke lit from below by lava, an eclipsed sun,
- *                jagged black mountains with glowing lava falls, embers
+ *   hell         ash banks, an eclipse and an iron-spired caldera
  *   vape_storm   churning violet vapour over the town skyline, with
  *                distant lightning forks
  */
@@ -37,31 +35,17 @@ static void gradient(ArtImg *im, const uint8_t *cols, const int *ys, int n)
     }
 }
 
-/* fluffy cumulus: a cluster of shaded balls with a flattened base */
-static void cumulus(ArtImg *im, int cx, int cy, int w, int h, const ArtMat *m, uint32_t seed, int flat)
+/* A low bank of clouds seen side-on. Large lit lobes have a common
+ * lavender underside. Sparse inner strokes pick out overlapping lobes. */
+static void cloudbank(ArtImg *im, int x, int y, int w, int h, uint8_t lit, uint8_t body, uint8_t shade)
 {
-    static uint8_t buf[SKY_W * SKY_H];
-    ArtImg tmp;
-    int i, n = 4 + w / 8, x, y, base = cy + h / 5;
-    ArtRng r;
-    img_init(&tmp, buf, SKY_W, SKY_H, 1, 0);
-    art_seed(&r, seed);
-    for (i = 0; i < n; i++) {
-        int t = i * 2048 / (n - 1) - 1024;           /* -1024..1024 across */
-        int ox = t * w / 2048 + art_range(&r, -2, 2);
-        int hump = (art_cos(t) * h) / Q12;           /* taller in the middle */
-        int rr = h / 3 + hump / 3 + art_range(&r, 0, h / 6 + 1);
-        img_ball(&tmp, cx + ox, cy - hump / 2, rr + 2, rr, m, 0);
-    }
-    /* copy, flattening the base: the bottom row gets the shadow tone */
-    for (y = 0; y < SKY_H; y++)
-        for (x = 0; x < SKY_W; x++) {
-            uint8_t c = buf[y * SKY_W + x];
-            if (!c) continue;
-            if (flat && y > base) continue;
-            if (flat && (y == base || (y + 1 < SKY_H && !buf[(y + 1) * SKY_W + x]))) c = m->c[0];
-            PX(x, y, c);
-        }
+    img_ellipse(im, x, y, w, h / 2, shade);
+    img_ellipse(im, x - w / 4, y - 1, w * 3 / 4, h / 2, body);
+    img_ellipse(im, x - w / 3, y - h / 3, w / 3, 2 * h / 3, lit);
+    img_ellipse(im, x + 2, y - h / 2, w / 3, h, body);
+    img_ellipse(im, x + 1, y - h / 2 - 2, w / 3, h - 1, lit);
+    img_ellipse(im, x + w / 2, y - 1, w / 3, h / 2, lit);
+    img_hline(im, x - w / 2, y + h / 2 + 2, w / 2, shade);
 }
 
 static void hills(ArtImg *im, int base, int amp, int period_cnt, uint32_t seed, uint8_t fill, uint8_t rim,
@@ -88,124 +72,101 @@ static int hill_top(const ArtImg *im, int x, uint8_t fill)
     return y - 1;
 }
 
+/* The same landmarks mark the compass at different times of day. The
+ * horizontal sky covers an entire turn, so structures are deliberately
+ * narrow on the cylinder: a single texel projects across several columns. */
+static void park_silhouette(ArtImg *im, uint8_t iron, uint8_t glass, uint8_t trim, uint8_t lamp)
+{
+    int k, x, y, cx = 32, cy = 51, rx = 6, ry = 21;
+    int last_x = cx + rx, last_y = cy;
+    /* Ferris wheel: open spokes, hanging cars and a separate A-frame. */
+    for (k = 1; k <= 32; k++) {
+        int a = k * ART_TURN / 32;
+        x = cx + rx * art_cos(a) / Q12;
+        y = cy + ry * art_sin(a) / Q12;
+        img_line(im, last_x, last_y, x, y, iron);
+        if (k % 4 == 0) img_line(im, cx, cy, x, y, trim);
+        last_x = x; last_y = y;
+    }
+    for (k = 0; k < 8; k++) {
+        x = cx + rx * art_cos(k * 512) / Q12;
+        y = cy + ry * art_sin(k * 512) / Q12;
+        img_rect(im, x - 1, y + 1, 2, 3, iron);
+        PX(x - 1, y + 1, lamp);
+    }
+    img_line(im, cx, cy, cx - 3, 84, iron);
+    img_line(im, cx, cy, cx + 4, 84, iron);
+    img_rect(im, cx - 1, cy - 1, 2, 3, lamp);
+    /* Victorian glasshouse: iron mullions are visible against the glazing. */
+    img_rect(im, 96, 69, 32, 12, glass);
+    img_ellipse(im, 112, 69, 9, 13, glass);
+    for (x = 103; x <= 121; x++) {
+        for (y = 53; y < 69 && img_get(im, x, y) != glass; y++) {}
+        PX(x, y, trim);
+        if (x % 4 == 0) img_vline(im, x, y + 1, 80 - y, iron);
+    }
+    img_vline(im, 112, 51, 5, iron);
+    img_hline(im, 95, 68, 34, iron);
+    img_hline(im, 96, 72, 32, trim);
+    for (x = 97; x < 128; x += 4) img_vline(im, x, 73, 9, iron);
+    /* Twin-stage bell tower and the gabled roof of the station. */
+    img_rect(im, 197, 47, 6, 37, iron);
+    for (y = 0; y < 13; y++) img_hline(im, 200 - y / 4, 33 + y, 1 + 2 * (y / 4), trim);
+    img_vline(im, 200, 28, 6, iron);
+    img_hline(im, 196, 46, 8, iron);
+    img_rect(im, 199, 51, 2, 5, lamp);
+    img_hline(im, 197, 60, 6, trim);
+    for (x = 201; x < 221; x++) {
+        y = 65 + art_abs(x - 209) / 2;
+        img_vline(im, x, y, 84 - y, iron);
+        PX(x, y, trim);
+    }
+    for (x = 206; x < 220; x += 4) img_rect(im, x, 71, 1, 3, lamp);
+}
+
 /* ---- pastel day ------------------------------------------------------------ */
 static void s_pastel_day(ArtImg *im, int f, int n)
 {
-    static const uint8_t g[6] = {0, 0, 0, 0, 0, 0};
-    uint8_t cols[6];
-    int ys[6] = {0, 22, 44, 62, 74, 84};
-    ArtMat cloud = art_mat5(RP(RAMP_VAPE, 6), RP(RAMP_SKY, 6), RP(RAMP_SKY, 7), PAL_WHITE, PAL_WHITE);
-    ArtMat far_cloud = art_mat3(RP(RAMP_SKY, 6), RP(RAMP_SKY, 7), RP(RAMP_SKY, 7));
-    int x, y, i;
-    (void)f; (void)n; (void)g;
-    cols[0] = RP(RAMP_SKY, 5); cols[1] = RP(RAMP_SKY, 6); cols[2] = RP(RAMP_SKY, 7);
-    cols[3] = RP(RAMP_PASTEL_PINK, 7); cols[4] = RP(RAMP_PEACH, 7); cols[5] = RP(RAMP_CANDY, 7);
-    gradient(im, cols, ys, 6);
-    /* soft sun with a glow ring and little rays */
-    for (y = -14; y <= 14; y++)
-        for (x = -14; x <= 14; x++) {
-            int d = art_dist(x * 16, y * 16) / 16;
-            if (d <= 5) PX(48 + x, 20 + y, d <= 3 ? PAL_WHITE : RP(RAMP_CANDY, 7));
-            else if (d <= 7) PX(48 + x, 20 + y, RP(RAMP_CANDY, 6));
-            else if (d <= 10 && ((x + y) & 1)) PX(48 + x, 20 + y, RP(RAMP_SKY, 7));
-        }
-    for (i = 0; i < 8; i++) {
-        int a = i * 512 + 256, k;
-        for (k = 9; k <= 12; k++) PX(48 + k * art_cos(a) / Q12, 20 + k * art_sin(a) / Q12, RP(RAMP_CANDY, 6));
-    }
-    /* pastel rainbow arc (centre below the horizon) */
-    {
-        static const int bands[6] = {PAINT_ROSE, PAINT_PEACH, PAINT_LEMON, PAINT_MINT, PAINT_SKY, PAINT_LAVENDER};
-        for (y = 0; y < SKY_H; y++)
-            for (x = 120; x < 250; x++) {
-                int d = art_dist((x - 184) * 16, (y - 112) * 16) / 16;
-                int b = (78 - d) / 2;
-                if (d > 78 || b >= 6 || b < 0) continue;
-                if (((x + y) & 1) && b == 5) continue;
-                PX(x, y, PP(bands[b], 2));
-            }
-    }
-    /* far wisps, then big cumulus */
-    for (i = 0; i < 6; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0xDA71u);
-        cumulus(im, (int)(h % 256u), 30 + (int)((h >> 8) % 20u), 16 + (int)((h >> 16) % 14u), 6, &far_cloud, h, 1);
-    }
-    for (i = 0; i < 5; i++) {
-        uint32_t h = art_hash((uint32_t)i, 1u, 0xDA72u);
-        cumulus(im, i * 51 + (int)(h % 20u), 22 + (int)((h >> 8) % 26u), 26 + (int)((h >> 16) % 18u), 14, &cloud, h, 1);
-    }
-    /* rolling hills: far mint, near grass, lollipop trees */
-    hills(im, 82, 10, 3, 0x111u, RP(RAMP_MINT, 5), RP(RAMP_MINT, 6), 0);
-    hills(im, 90, 8, 5, 0x222u, RP(RAMP_GRASS, 5), RP(RAMP_GRASS, 6), RP(RAMP_GRASS, 4));
-    for (i = 0; i < 14; i++) {
-        uint32_t h = art_hash((uint32_t)i, 2u, 0xDA73u);
-        int tx = (int)(h % 256u), ty = hill_top(im, tx, RP(RAMP_GRASS, 5));
-        ArtMat leaf = art_mat_ramp(RAMP_GRASS, 3, 6);
-        ArtMat pink = art_mat_ramp(RAMP_PASTEL_PINK, 4, 7);
-        if (ty >= SKY_H - 2) continue;
-        PX(tx, ty, RP(RAMP_WOOD, 3)); PX(tx, ty - 1, RP(RAMP_WOOD, 4));
-        img_ball(im, tx, ty - 4, 3, 3, (i % 3 == 0) ? &pink : &leaf, 0);
+    uint8_t cols[] = {RP(RAMP_SKY, 4), RP(RAMP_SKY, 5), RP(RAMP_SKY, 6), RP(RAMP_SKY, 7), RP(RAMP_PEACH, 7)};
+    int ys[] = {0, 18, 39, 60, 77};
+    int i;
+    (void)f; (void)n;
+    gradient(im, cols, ys, 5);
+    img_ellipse(im, 80, 36, 4, 14, RP(RAMP_CANDY, 6));
+    img_ellipse(im, 80, 36, 3, 11, RP(RAMP_CANDY, 7));
+    cloudbank(im, 5, 38, 12, 7, PAL_WHITE, RP(RAMP_SKY, 7), RP(RAMP_SKY, 6));
+    cloudbank(im, 67, 44, 10, 5, PAL_WHITE, RP(RAMP_SKY, 7), RP(RAMP_SKY, 6));
+    cloudbank(im, 139, 29, 16, 9, PAL_WHITE, RP(RAMP_SKY, 7), RP(RAMP_SKY, 6));
+    cloudbank(im, 231, 47, 17, 6, PAL_WHITE, RP(RAMP_SKY, 7), RP(RAMP_SKY, 6));
+    hills(im, 80, 8, 3, 0x111u, RP(RAMP_MINT, 5), RP(RAMP_MINT, 6), 0);
+    park_silhouette(im, RP(RAMP_MINT, 2), RP(RAMP_MINT, 5), RP(RAMP_MINT, 3), RP(RAMP_CANDY, 6));
+    hills(im, 90, 8, 4, 0x222u, RP(RAMP_MINT, 3), RP(RAMP_MINT, 4), 0);
+    for (i = 0; i < 24; i++) {
+        uint32_t h = art_hash((uint32_t)i, 0, 0xDA73u);
+        int x = i * 11 + (int)(h % 5u), y = hill_top(im, x, RP(RAMP_MINT, 3)) + 2;
+        img_ellipse(im, x, y - 2, 2, 4, RP(RAMP_MINT, 3));
+        img_ellipse(im, x - 1, y - 3, 1, 3, RP(RAMP_MINT, 4));
     }
 }
 
-/* ---- sunset ---------------------------------------------------------------------- */
+/* ---- sunset ---------------------------------------------------------------- */
 static void s_sunset(ArtImg *im, int f, int n)
 {
-    uint8_t cols[7];
-    int ys[7] = {0, 16, 32, 46, 58, 68, 78};
-    int x, y, i;
+    uint8_t cols[] = {RP(RAMP_SKY, 2), RP(RAMP_VAPE, 3), RP(RAMP_PASTEL_PINK, 3),
+                      RP(RAMP_PEACH, 4), RP(RAMP_PEACH, 5), RP(RAMP_CANDY, 6)};
+    int ys[] = {0, 20, 39, 57, 68, 82};
+    int i;
     (void)f; (void)n;
-    cols[0] = RP(RAMP_VAPE, 2); cols[1] = RP(RAMP_VAPE, 3); cols[2] = RP(RAMP_VAPE, 4);
-    cols[3] = RP(RAMP_PASTEL_PINK, 4); cols[4] = RP(RAMP_PEACH, 4); cols[5] = RP(RAMP_PEACH, 5);
-    cols[6] = RP(RAMP_CANDY, 5);
-    gradient(im, cols, ys, 7);
-    /* first stars in the purple */
-    for (i = 0; i < 18; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0x5E7Au);
-        PX((int)(h % 256u), (int)((h >> 8) % 20u), (i & 3) ? RP(RAMP_VAPE, 6) : PAL_WHITE);
+    gradient(im, cols, ys, 6);
+    img_ellipse(im, 153, 58, 5, 19, RP(RAMP_CANDY, 6));
+    img_ellipse(im, 153, 58, 4, 16, RP(RAMP_CANDY, 7));
+    for (i = 0; i < 5; i++) {
+        int x = i * 51 + 9, y = 27 + ((i * 19) % 32);
+        cloudbank(im, x, y, 11 + (i & 3), 4, RP(RAMP_PASTEL_PINK, 4), RP(RAMP_VAPE, 3), RP(RAMP_CANDY, 5));
     }
-    /* big striped sun sinking behind the hills */
-    for (y = -24; y <= 24; y++)
-        for (x = -24; x <= 24; x++) {
-            int d = art_dist(x * 16, y * 16) / 16, yy = 82 + y;
-            uint8_t c;
-            if (d > 24) {
-                if (d <= 28 && ((x + y) & 1) && yy < 90) PX(160 + x, yy, RP(RAMP_CANDY, 6));
-                continue;
-            }
-            if (y > 0 && (y % 6) >= 4 - y / 8) continue;            /* retro stripes */
-            c = y < -12 ? RP(RAMP_CANDY, 7) : (y < 0 ? RP(RAMP_CANDY, 6) : RP(RAMP_LAVA, 6));
-            PX(160 + x, yy, c);
-        }
-    /* gilded streak clouds: dark tops, glowing undersides */
-    for (i = 0; i < 9; i++) {
-        uint32_t h = art_hash((uint32_t)i, 1u, 0x5E7Bu);
-        int cx = (int)(h % 256u), cy = 26 + (int)((h >> 8) % 40u), w = 24 + (int)((h >> 16) % 40u);
-        int th = 2 + (int)((h >> 24) % 3u);
-        for (y = 0; y < th + 2; y++)
-            for (x = -w / 2; x < w / 2; x++) {
-                int edge = (w / 2 - art_abs(x)) / 4;
-                uint8_t c;
-                if (y > edge + th) continue;
-                if (y < th - edge && y < 1) continue;
-                c = y == 0 ? RP(RAMP_VAPE, 3) : (y >= th ? RP(RAMP_CANDY, 6) : RP(RAMP_PASTEL_PINK, 3));
-                if (cy > 56) c = y >= th ? RP(RAMP_CANDY, 7) : RP(RAMP_PASTEL_PINK, 4);
-                PX(cx + x, cy + y, c);
-            }
-    }
-    /* silhouette hills with a cottage skyline and lit windows */
-    hills(im, 86, 8, 4, 0x333u, RP(RAMP_VAPE, 2), RP(RAMP_VAPE, 3), 0);
-    for (i = 0; i < 10; i++) {
-        uint32_t h = art_hash((uint32_t)i, 2u, 0x5E7Cu);
-        int hx = i * 25 + (int)(h % 12u), ty = hill_top(im, hx, RP(RAMP_VAPE, 2)) + 2;
-        int hw = 6 + (int)((h >> 8) % 4u), hh = 5 + (int)((h >> 12) % 4u), k;
-        for (y = 0; y < hh; y++)
-            for (x = 0; x < hw; x++) PX(hx + x, ty - y, RP(RAMP_VAPE, 1));
-        for (k = 0; k <= hw / 2 + 1; k++)
-            for (x = k - 1; x <= hw - k; x++) PX(hx + x, ty - hh - k, RP(RAMP_VAPE, 1));
-        PX(hx + 2, ty - 2, RP(RAMP_CANDY, 6));
-        if (hw > 7) PX(hx + hw - 3, ty - 3, RP(RAMP_CANDY, 5));
-    }
+    hills(im, 83, 9, 3, 0x111u, RP(RAMP_FLESH, 4), RP(RAMP_PEACH, 4), 0);
+    park_silhouette(im, RP(RAMP_STONE, 1), RP(RAMP_FLESH, 5), RP(RAMP_FLESH, 2), RP(RAMP_CANDY, 6));
+    hills(im, 90, 8, 4, 0x222u, RP(RAMP_STONE, 1), RP(RAMP_STONE, 2), 0);
 }
 
 /* ---- night ------------------------------------------------------------------------ */
@@ -266,65 +227,69 @@ static void s_night(ArtImg *im, int f, int n)
     }
 }
 
-/* ---- hell --------------------------------------------------------------------------- */
+/* ---- hell ------------------------------------------------------------------ */
 static void s_hell(ArtImg *im, int f, int n)
 {
-    uint8_t cols[6];
-    int ys[6] = {0, 18, 38, 56, 68, 78};
-    int x, y, i;
+    static const int spires[][3] = {
+        {5, 69, 17}, {19, 65, 21}, {37, 72, 12}, {62, 60, 32}, {68, 61, 21},
+        {115, 70, 17}, {132, 64, 23}, {169, 67, 32}, {177, 68, 24}, {213, 72, 19}, {236, 70, 20}
+    };
+    int i, x, y;
     (void)f; (void)n;
-    cols[0] = RP(RAMP_BLOOD, 0); cols[1] = RP(RAMP_BLOOD, 1); cols[2] = RP(RAMP_BLOOD, 2);
-    cols[3] = RP(RAMP_BLOOD, 3); cols[4] = RP(RAMP_LAVA, 2); cols[5] = RP(RAMP_LAVA, 3);
-    gradient(im, cols, ys, 6);
-    /* eclipsed sun: black disc with a burning corona */
-    for (y = -18; y <= 18; y++)
-        for (x = -18; x <= 18; x++) {
-            int d = art_dist(x * 16, y * 16) / 16;
-            int a = art_atan2(y, x);
-            int flare = (art_sin(a * 7) + Q12) / 1365;          /* 0..6 */
-            if (d <= 9) PX(96 + x, 26 + y, RP(RAMP_BLOOD, 0));
-            else if (d == 10) PX(96 + x, 26 + y, RP(RAMP_LAVA, 7));
-            else if (d <= 11 + flare / 2) PX(96 + x, 26 + y, RP(RAMP_LAVA, 5));
-            else if (d <= 13 + flare && ((x + y) & 1)) PX(96 + x, 26 + y, RP(RAMP_LAVA, 3));
-        }
-    /* smoke banks lit from below */
-    for (y = 0; y < 70; y++)
-        for (x = 0; x < SKY_W; x++) {
-            int v = art_fbm2(x, y * 2, 32, 4, SKY_W, 512, 0x4E11u);
-            int band = art_sin(y * ART_TURN / 40 + art_sin(x * ART_TURN / SKY_W * 2) / 4);
-            int sm = v + band / 80;
-            if (sm > 150) {
-                int below = art_fbm2(x, (y + 2) * 2, 32, 4, SKY_W, 512, 0x4E11u) +
-                            art_sin((y + 2) * ART_TURN / 40 + art_sin(x * ART_TURN / SKY_W * 2) / 4) / 80;
-                uint8_t c = RP(RAMP_BLOOD, 1);
-                if (below <= 150) c = y > 40 ? RP(RAMP_LAVA, 4) : RP(RAMP_LAVA, 3);
-                else if (sm > 175) c = RP(RAMP_STONE, 0);
-                if (c == RP(RAMP_BLOOD, 1) && GX(x, y) == RP(RAMP_BLOOD, 0)) c = RP(RAMP_STONE, 0);
-                PX(x, y, c);
-            }
-        }
-    /* jagged mountains with lava falls */
+    /* Ash strata undulate across the cylinder. Curl the sunlit lip down
+     * into each plume and leave openings between banks to reveal the glow. */
     for (x = 0; x < SKY_W; x++) {
-        int h = 66 + (art_abs(art_wrap(x * 3, 64) - 32) * 14) / 32 - (art_noise2(x, 0, 16, SKY_W, 256, 0x4E12u) * 20) / 256;
-        int h2 = 78 + (art_abs(art_wrap(x * 5 + 17, 48) - 24) * 8) / 24;
-        for (y = h; y < SKY_H; y++) PX(x, y, y == h ? RP(RAMP_BLOOD, 2) : RP(RAMP_STONE, 0));
-        for (y = h2; y < SKY_H; y++) PX(x, y, y == h2 ? RP(RAMP_LAVA, 2) : RP(RAMP_BLOOD, 0));
-    }
-    for (i = 0; i < 7; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0x4E13u);
-        int lx = (int)(h % 256u), top = 70 + (int)((h >> 8) % 8u);
-        for (y = top; y < SKY_H; y++) {
-            uint8_t cur = GX(lx, y);
-            if (cur != RP(RAMP_STONE, 0) && cur != RP(RAMP_BLOOD, 0)) continue;
-            PX(lx, y, RP(RAMP_LAVA, 6));
-            PX(lx + 1, y, RP(RAMP_LAVA, 4));
-            if (y % 3 == 0) PX(lx - 1, y, RP(RAMP_LAVA, 3));
+        int a = x * ART_TURN / SKY_W;
+        int roll = (7 * art_sin(a * 3) + 3 * art_sin(a * 7 + 900)) / Q12;
+        int plume = art_noise2(x, 0, 16, SKY_W, 256, 0xE611u) / 15;
+        int rim = 29 + roll + plume;
+        for (y = 0; y < SKY_H; y++) {
+            int altitude = y - roll / 2;
+            uint8_t colour = RP(RAMP_STONE, 0);
+            if (altitude > 14) colour = RP(RAMP_VAPE, 1);
+            if (altitude > 30) colour = RP(RAMP_FLESH, 2);
+            if (altitude > 45) colour = RP(RAMP_FLESH, 3);
+            if (altitude > 58) colour = RP(RAMP_PEACH, 2);
+            if (altitude > 69) colour = RP(RAMP_PEACH, 3);
+            if (altitude > 80) colour = RP(RAMP_LAVA, 5);
+            if (plume > 3 && y >= rim - plume && y < rim) {
+                colour = y < rim - 4 ? RP(RAMP_STONE, 1) : RP(RAMP_FLESH, 2);
+                if (y >= rim - 2 && plume > 8) colour = RP(RAMP_FLESH, 4);
+            }
+            PX(x, y, colour);
         }
     }
-    /* embers */
-    for (i = 0; i < 40; i++) {
-        uint32_t h = art_hash((uint32_t)i, 1u, 0x4E14u);
-        PX((int)(h % 256u), 30 + (int)((h >> 8) % 50u), (i & 1) ? RP(RAMP_LAVA, 6) : RP(RAMP_LAVA, 4));
+    /* The Capital gate faces north (270 degrees). Place the eclipse on
+     * that bearing so it appears over the gate on first arrival. */
+    img_ellipse(im, 192, 44, 5, 17, RP(RAMP_FLESH, 4));
+    img_ellipse(im, 192, 44, 4, 15, RP(RAMP_LAVA, 5));
+    img_ellipse(im, 192, 44, 3, 13, RP(RAMP_CANDY, 6));
+    img_ellipse(im, 192, 43, 3, 11, RP(RAMP_STONE, 0));
+    for (i = 0; i < 6; i++) {
+        int cx = i * 43 - 12, cy = 58 + (i * 13 % 7);
+        for (x = -9; x <= 9; x++) {
+            int crest = cy + (x + 8) * (x + 8) / 49;
+            int thick = (9 - art_abs(x)) / 2;
+            img_vline(im, cx + x, crest - thick, thick + 1, RP(RAMP_FLESH, 2));
+            if (x < 4 && x > -6) PX(cx + x, crest + 1, RP(RAMP_PEACH, 4));
+        }
+    }
+    hills(im, 85, 12, 3, 0x444u, RP(RAMP_FLESH, 3), RP(RAMP_PEACH, 3), 0);
+    for (i = 0; i < (int)(sizeof spires / sizeof spires[0]); i++) {
+        int cx = spires[i][0], foot = spires[i][1], height = spires[i][2];
+        int top = foot - height, shoulder = top + height / 2;
+        for (y = top; y < 91; y++) {
+            int w = art_clamp((y - top) / 5, 0, 3);
+            if (y == shoulder || y == shoulder + 1) w++;
+            img_hline(im, cx - w, y, 2 * w + 1, RP(RAMP_STONE, 1));
+            if (w > 1) PX(cx - w, y, RP(RAMP_FLESH, 3));
+        }
+        img_vline(im, cx, shoulder + 3, 4, RP(RAMP_LAVA, 5));
+    }
+    for (x = 0; x < SKY_W; x++) {
+        int ridge = 82 - (art_noise2(x, 0, 16, SKY_W, 256, 0x4E12u) / 16);
+        img_vline(im, x, ridge, SKY_H - ridge, RP(RAMP_STONE, 0));
+        if (x % 13 < 7) PX(x, ridge, RP(RAMP_BLOOD, 2));
     }
 }
 

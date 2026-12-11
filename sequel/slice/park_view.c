@@ -51,7 +51,7 @@ static uint8_t terrain_paint(char t)
     switch (t) {
     case '=': case 'L': case 'H': case 'M': return COL(PEACH,6);
     case ':': return COL(STONE,5);
-    case ',': case 'E': case 'S': case 'O': return COL(CANDY,5);
+    case ',': case 'E': case 'S': case 'O': return COL(WOOD,6);
     case '~': return COL(SKY,4);
     default: return 0;
     }
@@ -234,11 +234,48 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 #endif
 }
 
+/* Most faces are wholly in the frustum. Clip just the crossing faces in
+ * world space so a roof or side wall can pass the lens one edge at a time. */
+static void world_polygon(const World *world, int n, uint8_t color)
+{
+    int limit = camera_y - NEAR_Z;
+    Point points[8];
+    int count = 0;
+    World a = world[n-1];
+    for (int i = 0; i < n; ++i) {
+        World b = world[i];
+        if ((a.y < limit && b.y > limit) || (a.y > limit && b.y < limit)) {
+            /* Anchor at the far end for identical integer rounding on both
+             * polygons sharing an edge, even when their windings differ. */
+            World far = a.y < b.y ? a : b;
+            World near = a.y < b.y ? b : a;
+            int dx = (near.x-far.x) * (limit-far.y) / (near.y-far.y);
+            int dz = (near.z-far.z) * (limit-far.y) / (near.y-far.y);
+            points[count++] = project(far.x+dx,limit,far.z+dz);
+        }
+        if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
+        a = b;
+    }
+    if (count >= 3) polygon(points,count,color);
+}
+
+static void triangle(World a, World b, World c, uint8_t color)
+{
+    World vertices[] = {a,b,c};
+    world_polygon(vertices,3,color);
+}
+
 static void face(World a, World b, World c, World d, uint8_t color)
 {
-    Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
-                 project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
-    polygon(p, 4, color);
+    int limit = camera_y - NEAR_Z;
+    if (a.y <= limit && b.y <= limit && c.y <= limit && d.y <= limit) {
+        Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
+                     project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
+        polygon(p,4,color);
+    } else {
+        World vertices[] = {a,b,c,d};
+        world_polygon(vertices,4,color);
+    }
 }
 
 static void horizontal(int x0, int y0, int x1, int y1, int z, uint8_t color)
@@ -262,6 +299,7 @@ static void horizontal(int x0, int y0, int x1, int y1, int z, uint8_t color)
 /* South-facing rectangles project to rectangles for a north-up camera. */
 static void facade(int x0, int x1, int y, int z0, int z1, uint8_t color)
 {
+    if (y > camera_y-NEAR_Z) return;
     Point a = project(x0,y,z1), b = project(x1,y,z0);
     int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
     if (r > l && base > t) plat_rect(l,t,r-l,base-t,color);
@@ -281,18 +319,31 @@ static void box(int x0, int x1, int back, int front, int base, int top,
     horizontal(x0,back,x1,front,top,lid);
 }
 
+/* Ridge vertices repeat outside the field, at two different parallax
+ * speeds. A sunlit face on each nearer summit gives the skyline relief. */
 static void skyline(int dusk)
 {
     plat_clear(COL(GRASS,4));
-    plat_rect(0,TOP,WIDTH,7,dusk ? COL(VAPE,2) : COL(SKY,6));
-    plat_rect(0,22,WIDTH,15,dusk ? COL(PASTEL_PINK,3) : COL(SKY,7));
-    for (int i = -1; i < 11; ++i) {
-        int x = i * 31 - ((camera_x / 24) % 31);
-        int top = 29 - ((i + 12 + camera_x / (31 * 24)) % 3) * 3;
-        Point p[] = {{x-9,39},{x+7,top+3},{x+15,top},{x+39,39}};
-        polygon(p,4,dusk ? COL(SKY,2) : COL(MINT,4));
+    plat_rect(0,TOP,WIDTH,9,dusk ? COL(VAPE,2) : COL(SKY,6));
+    plat_rect(0,TOP+9,WIDTH,17,dusk ? COL(PASTEL_PINK,4) : COL(SKY,7));
+    int sun = 173-camera_x/48;
+    plat_rect(sun,TOP+2,7,1,dusk ? COL(BONE,7) : COL(CANDY,7));
+    plat_rect(sun-1,TOP+3,9,4,dusk ? COL(BONE,7) : COL(CANDY,7));
+    plat_rect(sun,TOP+7,7,1,dusk ? COL(BONE,7) : COL(CANDY,7));
+    for (int x = -(camera_x/28)%83-83; x < WIDTH; x += 83) {
+        Point ridge[] = {{x,37},{x+21,27},{x+37,21},{x+45,22},{x+83,37}};
+        polygon(ridge,5,dusk ? COL(VAPE,4) : PAL_PAINT(PAINT_SKY,2));
     }
-
+    static const int8_t peaks[] = {27,22,30,25,24};
+    int scroll = camera_x/12;
+    for (int i = -1; i <= WIDTH/54+1; ++i) {
+        int x = i*54 - scroll%54;
+        int top = peaks[(i+scroll/54+5)%5];
+        Point ridge[] = {{x-7,41},{x+11,top+4},{x+23,top},{x+34,top+3},{x+60,41}};
+        polygon(ridge,5,dusk ? COL(SKY,2) : COL(MINT,5));
+        Point shade[] = {{x+23,top},{x+34,top+3},{x+60,41},{x+17,41},{x+28,top+6}};
+        polygon(shade,5,dusk ? COL(SKY,1) : COL(MINT,4));
+    }
 }
 
 static void terrain_mark(int x, int y)
@@ -301,11 +352,17 @@ static void terrain_mark(int x, int y)
     char t = tile[y][x];
     int z = next_column[y][x].mark_height;
     if (t == '=' || t == 'L' || t == 'H' || t == 'M') {
-        /* Inlaid pavers are world-space, including where the lane descends. */
-        horizontal(wx+10,wy+37,wx+28,wy+39,z,COL(PEACH,5));
+        /* The avenue has staggered stone joints, the narrower survey paths
+         * have individual markers. All marks follow the walking surface. */
+        if (y == 13) {
+            horizontal(wx+8,wy+10,wx+10,wy+31,z,COL(PEACH,5));
+            horizontal(wx+37,wy+34,wx+39,wy+54,z,COL(PEACH,5));
+        } else {
+            horizontal(wx+10,wy+37,wx+28,wy+40,z,COL(PEACH,5));
+        }
     } else if (t == '~' || t == ':' || t == ',') {
         int offset = ((x * 13 + y * 9) & 15);
-        horizontal(wx+9+offset,wy+26,wx+22+offset,wy+29,z,
+        horizontal(wx+9+offset,wy+25,wx+26+offset,wy+28,z,
                    t == '~' ? COL(MINT,6) : t == ':' ? COL(STONE,6) : COL(CANDY,6));
     }
 }
@@ -338,6 +395,20 @@ static void terrain(int x, int end, int y, int near_y)
     }
     int wx1 = (end+1)*CELL;
     face((World){wx,wy,a},(World){wx1,wy,b},(World){wx1,n,c},(World){wx,n,d},color);
+    if (y == 13 && color == COL(PEACH,6)) {
+        int start = wx;
+        for (int i=x; i<=end; ++i) {
+            char approach = tile[y-1][i];
+            if (approach == ':' || approach == '=') {
+                if (i*CELL > start) horizontal(start,wy+3,i*CELL,wy+8,a,COL(PEACH,4));
+                start = (i+1)*CELL;
+            }
+        }
+        if (start < wx1) horizontal(start,wy+3,wx1,wy+8,a,COL(PEACH,4));
+        horizontal(wx,wy+31,wx1,wy+33,a,COL(PEACH,5));
+        horizontal(wx,wy+55,wx1,wy+59,a,COL(BONE,7));
+        horizontal(wx,wy+59,wx1,wy+64,a,COL(PEACH,4));
+    }
     /* Insets stay inside their tiles, so draw them over the complete strip. */
     if (camera_y-wy <= 540 && n >= wy+39)
         for (int i = x; i <= end; ++i)
@@ -347,90 +418,202 @@ static void terrain(int x, int end, int y, int near_y)
 static void window(int x, int y, int z, int w)
 {
     facade(x-3,x+w+3,y,z-3,z+25,COL(WOOD,3));
-    facade(x,x+w,y,z,z+22,COL(SKY,5));
-    facade(x+w/2-1,x+w/2+1,y,z,z+22,COL(BONE,7));
-    facade(x,x+w,y,z+12,z+14,COL(BONE,7));
-    facade(x-4,x+w+4,y,z-3,z-1,COL(BONE,7));
+    facade(x,x+w,y,z,z+22,COL(SKY,4));
+    facade(x+2,x+w-2,y,z+13,z+20,COL(SKY,6));
+    facade(x+w/2-1,x+w/2+2,y,z,z+22,COL(BONE,7));
+    facade(x,x+w,y,z+11,z+14,COL(BONE,7));
+    facade(x-5,x+w+5,y,z-4,z-1,COL(BONE,7));
 }
 
-/* Foundations cover their authored blocked cells: two different stations
- * with the entrance aligned with the interaction point on the public road. */
+/* Keep the chase view open when the character goes behind a building.
+ * Alongside it, the camera can still see the clipped end of its roof. */
+static int visible_building(int left, int right, int back, int front)
+{
+    return back < camera_y-NEAR_Z && front >= camera_y-FAR_Z &&
+        right >= camera_x-(camera_y-back) && left <= camera_x+(camera_y-back) &&
+        !(camera_y-ARM < back && camera_x >= left && camera_x <= right);
+}
+
+static void signboard(int x, int y, int z, int half, int reach, const char *name)
+{
+    if (camera_y-y < NEAR_Z || camera_y-y >= reach) return;
+    Point sign = project(x,y,z);
+    if (sign.x < half || sign.x+half > WIDTH || sign.y < TOP || sign.y+9 > BOTTOM) return;
+    plat_rect(sign.x-half,sign.y,2*half,9,COL(MINT,1));
+    plat_text(sign.x-half+2,sign.y,name,PAL_UI_CREAM);
+}
+
+/* The field station has a cross gable over its porch. Its ridge runs
+ * north/south, perpendicular to the long main roof. */
+static void porch(int door, int front, int z)
+{
+    int y = front+15;
+    int left = door-27, right = door+27;
+    box(left-4,right+4,front,y+4,z,z+4,COL(BONE,6),COL(WOOD,4),COL(WOOD,3));
+    facade(left+3,left+7,y,z+4,z+48,COL(BONE,7));
+    facade(right-7,right-3,y,z+4,z+48,COL(BONE,7));
+    World tip = {door,y,z+79};
+    World west = {left-3,y,z+49}, east = {right+3,y,z+49};
+    World ridge = {door,front-26,z+79};
+    if (camera_x < door)
+        face((World){left-3,front-26,z+49},ridge,tip,west,COL(PASTEL_PINK,4));
+    else
+        face(ridge,(World){right+3,front-26,z+49},east,tip,COL(PASTEL_PINK,2));
+    triangle(west,tip,east,COL(WOOD,3));
+    triangle((World){left+3,y,z+51},(World){door,y,z+73},
+             (World){right-3,y,z+51},COL(BONE,6));
+    facade(left-3,right+3,y,z+47,z+51,COL(BONE,7));
+    signboard(door,y,z+53,14,355,"HOME");
+}
+
+static void field_station(int left, int right, int back, int front, int door, int z)
+{
+    int ridge = back+(front-back)/2;
+    int edge = camera_x < (left+right)/2 ? left-5 : right+5;
+    box(left,right,back,front,z,z+66,COL(BONE,6),COL(BONE,6),COL(PEACH,4));
+    if (camera_x < left || camera_x > right) {
+        int side = camera_x < left ? left : right;
+        wall_side(side,back,front,z,z+9,COL(WOOD,3));
+        for (int wy=back+15; wy<front-22; wy+=57) {
+            wall_side(side,wy,wy+27,z+21,z+47,COL(WOOD,3));
+            wall_side(side,wy+3,wy+24,z+24,z+44,COL(SKY,4));
+            wall_side(side,wy+4,wy+23,z+35,z+43,COL(SKY,6));
+        }
+    }
+    facade(left,right,front,z,z+9,COL(WOOD,4));
+    for (int i = 0; i < 2; ++i) {
+        int wx = i ? right-43 : left+20;
+        facade(wx-10,wx-4,front,z+19,z+47,COL(MINT,3));
+        facade(wx+29,wx+35,front,z+19,z+47,COL(MINT,3));
+        window(wx,front,z+23,26);
+    }
+    facade(door-15,door+15,front,z,z+44,COL(WOOD,2));
+    facade(door-11,door+11,front,z,z+40,COL(MINT,3));
+    facade(door-7,door+7,front,z+22,z+35,COL(SKY,5));
+    facade(door+6,door+9,front,z+15,z+19,COL(CANDY,7));
+
+    triangle((World){edge,back-4,z+66},(World){edge,ridge,z+98},
+             (World){edge,front+4,z+66},COL(PASTEL_PINK,2));
+    face((World){left-5,ridge,z+98},(World){right+5,ridge,z+98},
+         (World){right+5,front+4,z+66},(World){left-5,front+4,z+66},COL(PASTEL_PINK,3));
+    for (int i=1; i<=2; ++i) {
+        int y = ridge+(front+4-ridge)*i/3, h = z+98-32*i/3;
+        face((World){left-5,y,h},(World){right+5,y,h},
+             (World){right+5,y+4,h-2},(World){left-5,y+4,h-2},COL(PASTEL_PINK,2));
+    }
+    facade(left-5,right+5,front+4,z+62,z+67,COL(WOOD,3));
+    box(left+20,left+35,ridge-5,ridge+14,z+91,z+110,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+    box(left+18,left+37,ridge-7,ridge+16,z+108,z+114,COL(BONE,6),COL(WOOD,4),COL(WOOD,2));
+    porch(door,front,z);
+}
+
+/* The glass lantern on the lab roof has a hexagonal footprint. The two
+ * front facets reflect the sky differently as the roof comes into view. */
+static void lab_lantern(int x, int y, int z)
+{
+    World rim[] = {{x-31,y,z},{x-19,y+17,z},{x+16,y+17,z},{x+31,y,z}};
+    World apex = {x,y-2,z+26};
+    triangle(rim[0],apex,rim[1],COL(SKY,6));
+    triangle(rim[1],apex,rim[2],COL(SKY,5));
+    triangle(rim[2],apex,rim[3],COL(SKY,3));
+    facade(x-19,x+16,y+17,z-5,z,COL(STEEL,3));
+    facade(x-2,x+2,y-2,z+26,z+39,COL(STEEL,2));
+    facade(x-5,x+5,y-2,z+35,z+38,COL(CANDY,5));
+}
+
+static void laboratory(int left, int right, int back, int front, int door, int z)
+{
+    box(left,right,back,front,z,z+65,COL(BONE,6),COL(MINT,6),COL(MINT,4));
+    facade(left,right,front,z,z+8,COL(STEEL,3));
+    box(left-5,right+5,back-3,front+4,z+62,z+69,COL(STEEL,5),COL(MINT,2),COL(STEEL,3));
+    lab_lantern(right-53,front-54,z+70);
+    facade(door-16,door+16,front,z,z+44,COL(STEEL,2));
+    facade(door-11,door+11,front,z,z+40,COL(SKY,4));
+    facade(door-8,door+8,front,z+21,z+36,COL(SKY,6));
+    facade(door+5,door+9,front,z+15,z+19,COL(CANDY,7));
+    int a = door+37, b = right-12;
+    facade(a-4,b+4,front,z+16,z+47,COL(MINT,2));
+    facade(a,b,front,z+20,z+43,COL(SKY,4));
+    facade(a,b,front,z+32,z+41,COL(SKY,6));
+    for (int i = a+12; i < b; i += 18)
+        facade(i,i+3,front,z+19,z+45,COL(BONE,7));
+    facade(a-5,b+5,front,z+14,z+18,COL(STEEL,5));
+    signboard(door,front,z+60,12,355,"LAB");
+}
+
 static void building(int lab)
 {
-    int door = anchor[lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME][0];
-    int front = anchor[lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME][1] - CELL/2;
-    int x0 = (lab ? 19 : 2)*CELL+5, x1 = x0+3*CELL-10, back = front-2*CELL+5;
-    if (front > camera_y-NEAR_Z || front < camera_y-FAR_Z ||
-        x1 < camera_x-(camera_y-back) || x0 > camera_x+(camera_y-back)) return;
+    int place = lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME;
+    int door = anchor[place][0], front = anchor[place][1]-CELL/2;
+    int left = (lab ? 19 : 2)*CELL+5, right = left+3*CELL-10, back = front-2*CELL+5;
+    if (!visible_building(left-5,right+5,back-4,front+19)) return;
     int z = hoof_slice_ground(door,front);
-    box(x0,x1,back,front,z,z+66,COL(BONE,6),lab ? COL(MINT,6) : COL(BONE,6),lab ? COL(MINT,4):COL(PEACH,4));
-    facade(x0,x1,front,z,z+8,lab ? COL(STEEL,3) : COL(WOOD,4));
-    if (lab) {
-        box(x0-3,x1+3,back-3,front+3,z+65,z+74,COL(STEEL,5),COL(MINT,2),COL(STEEL,3));
-        box(x0+88,x1-18,back+24,front-44,z+74,z+90,COL(SKY,6),COL(STEEL,3),COL(STEEL,4));
-    } else {
-        int ridge = back + (front-back)/2;
-        int sx = camera_x < (x0+x1)/2 ? x0-5 : x1+5;
-        Point end[] = {project(sx,back-4,z+67),project(sx,ridge,z+101),project(sx,front+4,z+67)};
-        polygon(end,3,COL(PASTEL_PINK,2));
-        face((World){x0-5,ridge,z+101},(World){x1+5,ridge,z+101},
-             (World){x1+5,front+4,z+67},(World){x0-5,front+4,z+67},COL(PASTEL_PINK,4));
-        /* Strips follow the pitch; their changing apparent widths expose
-         * the roof plane as the camera travels along the avenue. */
-        for (int seam = x0+27; seam < x1; seam += 39)
-            face((World){seam,ridge,z+101},(World){seam+2,ridge,z+101},
-                 (World){seam+2,front+4,z+67},(World){seam,front+4,z+67},COL(PASTEL_PINK,3));
-        facade(x0-5,x1+5,front+4,z+63,z+68,COL(WOOD,3));
-        box(x0+18,x0+31,ridge-8,ridge+8,z+98,z+117,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
-    }
-    facade(door-15,door+15,front,z,z+45,COL(WOOD,2));
-    facade(door-11,door+11,front,z,z+40,lab ? COL(STEEL,4) : COL(MINT,3));
-    facade(door+5,door+8,front,z+17,z+20,COL(CANDY,7));
-    if (door-x0 > 50) window(x0+12,front,z+22,29);
-    window(x1-47,front,z+22,31);
-    if (lab) window(x0+72,front,z+22,29);
-    Point sign = project(door,front,z+61);
-    if (camera_y-front < 355 && sign.x >= 14 && sign.x < WIDTH-15 &&
-        sign.y >= TOP && sign.y+9 < BOTTOM) {
-        int w = lab ? 23 : 28;
-        plat_rect(sign.x-w/2,sign.y,w,9,COL(MINT,1));
-        plat_text(sign.x-w/2+2,sign.y,lab ? "LAB" : "HOME",PAL_UI_CREAM);
-    }
+    if (lab) laboratory(left,right,back,front,door,z);
+    else field_station(left,right,back,front,door,z);
 }
 
-/* The provisions counter occupies the old two-cell grove beside the lane.
- * Its frontage and collision cells agree with the overhead map. */
+/* Grocer's open counter, with a striped canvas awning pitched out over
+ * the paving. The fascia and the crates stay legible at avenue distance. */
 static void market(void)
 {
-    int door=anchor[HOOF_PLACE_MARKET][0],front=anchor[HOOF_PLACE_MARKET][1]-CELL/2;
-    int x0=9*CELL+5,x1=11*CELL-5,back=9*CELL+5;
-    if(front>camera_y-NEAR_Z||front<camera_y-FAR_Z||
-       x1<camera_x-(camera_y-back)||x0>camera_x+(camera_y-back)) return;
-    box(x0,x1,back,front,0,58,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
-    box(x0-3,x1+3,back-3,front+3,58,65,COL(MINT,5),COL(MINT,3),COL(MINT,2));
-    facade(door-17,door+17,front,0,43,COL(WOOD,2));
-    window(x0+8,front,20,24);
-    box(x1-29,x1-5,front+1,front+14,0,14,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
-    box(x1-26,x1-8,front+3,front+12,14,20,COL(CANDY,6),COL(PEACH,5),COL(PEACH,4));
-    Point sign=project(door,front,55);
-    if(camera_y-front<355&&sign.x>=22&&sign.x<WIDTH-22&&sign.y>=TOP&&sign.y+9<BOTTOM) {
-        plat_rect(sign.x-22,sign.y,44,9,COL(MINT,1));
-        plat_text(sign.x-20,sign.y,"MARKET",PAL_UI_CREAM);
+    int door = anchor[HOOF_PLACE_MARKET][0], front = anchor[HOOF_PLACE_MARKET][1]-CELL/2;
+    int left = 9*CELL+5, right = 11*CELL-5, back = 9*CELL+5;
+    if (!visible_building(left-5,right+5,back-3,front+21)) return;
+    box(left,right,back,front,0,62,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
+    box(left-3,right+3,back-3,front+2,59,65,COL(MINT,4),COL(MINT,2),COL(MINT,2));
+    facade(left+8,right-8,front,10,46,COL(WOOD,2));
+    facade(left+12,right-12,front,20,40,COL(WOOD,1));
+    int outer = front+21;
+    facade(left+1,left+5,outer,0,43,COL(MINT,2));
+    facade(right-5,right-1,outer,0,43,COL(MINT,2));
+    box(left+8,right-8,front+1,outer-3,0,18,COL(WOOD,5),COL(WOOD,4),COL(WOOD,2));
+    facade(left+8,right-8,outer-3,14,18,COL(WOOD,3));
+    static const uint8_t produce[] = {COL(PASTEL_PINK,3),COL(CANDY,4),COL(GRASS,3)};
+    for (int i=0; i<3; ++i) {
+        int x = left+15+i*31;
+        box(x,x+22,front+5,outer-5,18,24,produce[i]+1,produce[i],COL(WOOD,3));
+        facade(x-1,x+23,outer-5,18,21,COL(WOOD,5));
+        facade(x+3,x+8,outer-7,24,28,produce[i]);
+        facade(x+12,x+17,outer-8,24,27,produce[i]+1);
     }
+    for (int i=0; i<7; ++i) {
+        int x0=left-5+i*18, x1=x0+18;
+        uint8_t canvas = (i&1) ? COL(BONE,7) : COL(PEACH,3);
+        face((World){x0,front-1,59},(World){x1,front-1,59},
+             (World){x1,outer,44},(World){x0,outer,44},canvas);
+        facade(x0,x1,outer,39,44,(i&1) ? COL(BONE,6) : COL(PEACH,2));
+    }
+    facade(door-29,door+29,front,61,75,COL(MINT,1));
+    signboard(door,front,74,20,355,"MARKET");
 }
 
 /* A raised canopy faces the avenue between the field station and lab. */
 static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
 {
     int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
-    if (front > camera_y-NEAR_Z || front < camera_y-FAR_Z ||
-        x+48 < camera_x-(camera_y-back) || x-48 > camera_x+(camera_y-back)) return;
-    box(x-45,x+45,back,front,0,6,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+    if (!visible_building(x-55,x+55,back-6,front+10)) return;
+    box(x-48,x+48,back-3,front+3,0,7,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+    box(x-23,x+23,front+3,front+10,0,3,COL(WOOD,6),COL(WOOD,4),COL(WOOD,3));
+    facade(x-42,x-38,back+2,7,48,COL(MINT,2));
+    facade(x+38,x+42,back+2,7,48,COL(MINT,2));
+    facade(x-39,x+39,back+2,19,22,COL(MINT,3));
+    facade(x-38,x-36,back+2,7,22,COL(MINT,3));
+    facade(x-23,x-21,back+2,7,22,COL(MINT,3));
+    facade(x+21,x+23,back+2,7,22,COL(MINT,3));
+
+    /* Cornet-green soundboard with a pair of notes behind the performers. */
+    facade(x-16,x+16,back+1,7,42,COL(MINT,2));
+    facade(x-8,x-5,back+1,19,34,COL(CANDY,6));
+    facade(x+3,x+6,back+1,22,36,COL(CANDY,6));
+    facade(x-8,x+6,back+1,32,35,COL(CANDY,6));
+    facade(x-13,x-5,back+1,17,21,COL(CANDY,6));
+    facade(x-2,x+6,back+1,20,24,COL(CANDY,6));
     if (supplied) {
-        /* Folded sheets on a low table, beside the performance space. */
-        box(x+13,x+33,back+12,front-5,6,14,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
-        box(x+14,x+32,back+13,front-6,14,21,PAL_UI_CREAM,COL(BONE,5),COL(BONE,6));
-        facade(x+14,x+32,front-6,17,18,COL(MINT,4));
+        /* Stacked linen and its folded teal hem on the shelter table. */
+        box(x+11,x+35,back+12,front-3,7,16,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
+        box(x+12,x+34,back+13,front-4,16,24,PAL_UI_CREAM,COL(BONE,6),COL(BONE,5));
+        facade(x+12,x+34,front-4,19,21,COL(MINT,3));
+        facade(x+15,x+18,front-4,21,24,COL(MINT,4));
     }
     if (route_stage == HOOF_ROUTE_MAP) {
         facade(x-36,x-17,front,16,33,PAL_UI_CREAM);
@@ -453,37 +636,59 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
             facade(x-4,x+2,front-1,16,18,COL(WOOD,3));
         }
     }
-    facade(x-41,x-38,front,6,42,COL(MINT,2));
-    facade(x+38,x+41,front,6,42,COL(MINT,2));
-    box(x-47,x+47,back-2,front+2,40,45,COL(PASTEL_PINK,5),COL(PASTEL_PINK,3),COL(WOOD,3));
-    Point sign = project(x, front, 43);
-    if (camera_y-front < 300 && sign.x >= 20 && sign.x < WIDTH-20 &&
-        sign.y >= TOP && sign.y+9 < BOTTOM) {
-        plat_rect(sign.x-19,sign.y,38,9,COL(MINT,1));
-        plat_text(sign.x-17,sign.y,"MUSIC",PAL_UI_CREAM);
-    }
+    facade(x-44,x-40,front,7,47,COL(MINT,2));
+    facade(x+40,x+44,front,7,47,COL(MINT,2));
+    facade(x-45,x-39,front,7,13,COL(CANDY,5));
+    facade(x+39,x+45,front,7,13,COL(CANDY,5));
+
+    int eave = 47, crown = 74, lip = front+5;
+    World ridge = {x,back+11,crown};
+    World west = {x-55,front-12,eave}, east = {x+55,front-12,eave};
+    World left = {x-40,lip,eave}, right = {x+40,lip,eave};
+    triangle((World){x-48,back-5,eave},ridge,west,COL(MINT,3));
+    triangle(east,ridge,(World){x+48,back-5,eave},COL(MINT,2));
+    triangle(west,ridge,left,COL(MINT,4));
+    triangle(right,ridge,east,COL(MINT,2));
+    triangle(left,ridge,right,COL(MINT,3));
+    facade(x-40,x+40,lip,42,46,COL(CANDY,5));
+    facade(x-2,x+2,back+11,crown,crown+15,COL(WOOD,2));
+    triangle((World){x+1,back+11,crown+15},(World){x+18,back+11,crown+12},
+             (World){x+1,back+11,crown+6},COL(PASTEL_PINK,3));
+    signboard(x,lip,55,17,300,"MUSIC");
 }
 
 /* Layered conifers are rooted inside the impassable shrub cells. Their
  * world-space width and height determine the silhouette at every distance. */
 static void tree(int x, int y, int z, int variation)
 {
-    int h = 52 + variation * 5;
+    int h = 52 + variation*6;
     if (y >= camera_y-NEAR_Z || (y > camera_y-ARM+7 && x > camera_x-40 && x < camera_x+40)) return;
     Point base = project(x,y,z);
-    if (base.x < -50 || base.x > WIDTH+50) return;
-    facade(x-4,x+4,y,z,z+25,COL(WOOD,3));
-    Point top = project(x-2,y,z+h);
-    Point low = project(x,y,z+13);
-    int r = max(2,project(x+19,y,z).x-base.x);
+    int k = scale[camera_y-y];
+    int r = (22*k)>>12;
+    if (base.x+r < 0 || base.x-r >= WIDTH) return;
+    Point top = project(x,y,z+h), low = project(x,y,z+16);
     if (low.y <= TOP || top.y >= BOTTOM) return;
-    int mid = (top.y+low.y)/2;
-    Point crown[] = {{top.x,top.y},{base.x+r-2,mid+1},{base.x+r+1,low.y-3},
-                     {base.x+2,low.y},{base.x-r,low.y-2},{base.x-r+2,mid+3}};
-    polygon(crown,6,COL(MINT,2));
-    Point light[] = {{top.x,top.y},{base.x+2,mid},{base.x-2,low.y-3},
-                     {base.x-r,low.y-2},{base.x-r+2,mid+3}};
-    polygon(light,5,variation & 1 ? COL(GRASS,3) : COL(MINT,3));
+    facade(x-4,x+5,y,z,z+28,COL(WOOD,3));
+    int mid=(top.y+low.y)/2, cx=base.x;
+    if (variation == 1 || variation == 3) {
+        Point crown[] = {{cx-r,mid},{cx-r/2,top.y+1},{cx+r/4,top.y},
+            {cx+r,mid-1},{cx+r-2,low.y-2},{cx,low.y},{cx-r+2,low.y-2}};
+        polygon(crown,7,COL(MINT,2));
+        Point leaves[] = {{cx-r,mid},{cx-r/2,top.y+1},{cx+r/4,top.y},
+            {cx+r/2,mid-1},{cx-r/4,low.y-2},{cx-r+2,low.y-2}};
+        polygon(leaves,6,variation==1 ? COL(GRASS,3) : COL(MINT,4));
+    } else {
+        /* A horizontal notch in each edge separates the two branch tiers
+         * while each scanline still spans a single interval. */
+        Point crown[] = {{cx,top.y},{cx+r*3/4,mid+1},{cx+r/2,mid+1},
+            {cx+r,low.y-1},{cx,low.y},{cx-r,low.y-1},{cx-r/2,mid+1},
+            {cx-r*3/4,mid+1}};
+        Point light[] = {{cx,top.y},{cx,low.y},{cx-r,low.y-1},
+            {cx-r/2,mid+1},{cx-r*3/4,mid+1}};
+        polygon(crown,8,COL(MINT,2));
+        polygon(light,5,COL(MINT,3));
+    }
 }
 
 /* A continuous clipped hedge makes impassable cells readable between the
@@ -512,12 +717,34 @@ static void peg(int place)
     facade(x-2,x+2,y,z+29,z+33,COL(CANDY,7));
 }
 
-static void track(void)
+/* Deposited clay follows the grade around the impression. The two breaks
+ * let the approach paths through the embankment. Pegs are drawn later. */
+static void survey_basin(void)
 {
+    static const int8_t rim[][2] = {
+        {-102,-11},{-86,-44},{-41,-66},{21,-64},{65,-52},{92,-27},
+        {100,8},{75,43},{22,58},{-27,55},{-79,31},{-102,-11}
+    };
     int x = (anchor[HOOF_PLACE_EDGE][0]+anchor[HOOF_PLACE_SOIL][0])/2;
     int y = anchor[HOOF_PLACE_EDGE][1];
+    if (y-68 >= camera_y-NEAR_Z || y+58 < camera_y-FAR_Z ||
+        x+102 < camera_x-(camera_y-y+68) || x-102 > camera_x+(camera_y-y+68)) return;
+    for (unsigned i=0; i+1 < sizeof rim/sizeof rim[0]; ++i) {
+        if (i == 4 || i == 8) continue;
+        int ax = x+rim[i][0], ay = y+rim[i][1];
+        int bx = x+rim[i+1][0], by = y+rim[i+1][1];
+        int az = hoof_slice_ground(ax,ay), bz = hoof_slice_ground(bx,by);
+        World a = {ax,ay,az}, b = {bx,by,bz};
+        World c = {x+rim[i+1][0]*9/10,y+rim[i+1][1]*9/10,bz+4};
+        World d = {x+rim[i][0]*9/10,y+rim[i][1]*9/10,az+4};
+        face(a,b,c,d,i < 6 ? COL(BONE,6) : COL(PEACH,4));
+    }
     if (y+26 >= camera_y-NEAR_Z || y < camera_y-FAR_Z) return;
     int z = hoof_slice_ground(x,y);
+    Point bed[] = {project(x-47,y-16,z),project(x-24,y-37,z),project(x+19,y-39,z),
+                   project(x+47,y-15,z),project(x+41,y+14,z),project(x+13,y+33,z),
+                   project(x-27,y+29,z)};
+    polygon(bed,7,COL(PEACH,5));
     for (int side = -1; side <= 1; side += 2) {
         Point outer[] = {project(x+side*13,y-27,z),project(x+side*26,y-17,z),
                          project(x+side*36,y+12,z),project(x+side*32,y+25,z),
@@ -617,6 +844,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = next_column[row][end+1].surface;
         }
     }
+    survey_basin();
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
         int spread = (camera_y-row*CELL)+CELL;
@@ -634,9 +862,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             }
             col = end + 1;
         }
-        if (row == 10) market();
-        if (row == 12) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
-        if (row == anchor[HOOF_PLACE_EDGE][1]/CELL) track();
+        if (row == min(10,last)) market();
+        if (row == min(12,last)) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
         for (int i=0;i<count;++i) {

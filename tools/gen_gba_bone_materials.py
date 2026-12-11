@@ -27,17 +27,24 @@ SKULL_COLORS = {'h': ('BONE', 6), 'm': ('BONE', 5), 's': ('BONE', 3), 'd': ('WOO
 
 
 def bone_wall(x, y):
-    course = y // 16
-    u, v = (x + 8 * (course & 1)) % 16, y % 16
-    if v == 0 or u == 0:
-        return 'WOOD', 1
-    if v == 1 or u == 1:
-        return 'BONE', 3
-    if u >= 2 and v >= 2 and u < 15 and v < 15:
-        ink = SKULL[v - 2][u - 2]
+    # A lancet frame surrounds a recessed skull plaque. Its main edges
+    # are at least two full-resolution texels wide, including the jambs.
+    dx = abs(2 * x - 31) // 2
+    spring = 2 + dx // 2 + dx * dx // 90
+    edge = min(14 - dx, y - spring)
+    if y >= 25:
+        if y < 28:
+            return 'BONE', (6, 5, 2)[y - 25]
+        return 'BONE', 2 if y > 28 and x % 8 < 3 else 3
+    if edge < 0:
+        return 'BONE', 2 if y % 5 == 0 or (x + y // 5 * 4) % 12 == 0 else 3
+    if edge <= 2:
+        return 'BONE', (2, 6 if x < 16 else 5, 3)[edge]
+    if 9 <= x < 22 and 9 <= y < 22:
+        ink = SKULL[y - 9][x - 9]
         if ink != ' ':
             return SKULL_COLORS[ink]
-    return 'WOOD', 4 if v < 9 else 3
+    return 'STONE', 1 if y < 17 else 2
 
 
 def carved_mosaic(x, y):
@@ -71,17 +78,22 @@ def stained_glass(x, y):
 def brick(x, y):
     u, v = (x + 8 * (y // 8)) % 16, y % 8
     if u == 0 or v == 0:
-        return 'BLOOD', 1
-    return 'BLOOD', 4 if v <= 2 else 3 if v < 7 else 2
+        return 'STONE', 0
+    if v == 1 or u == 1:
+        return 'FLESH', 4
+    if v >= 6 or u == 15:
+        return 'BLOOD', 2
+    return 'BLOOD', 4 if (x + 8 * (y // 8)) // 16 % 2 else 3
 
 
 def red_paving(x, y):
-    u, v = (x + 8 * (y // 8)) % 16, y % 8
-    if v == 0 or u == 0:
+    # Dark clinker herringbone laid between the pale aisle and skull walls.
+    course = (x // 4 - y // 4) % 4
+    u, v = (y % 4, x % 4) if course >= 2 else (x % 4, y % 4)
+    u += 4 * (3 - course if course >= 2 else course)
+    if u == 0 or v == 0:
         return 'BLOOD', 2
-    if v == 1 or u == 1:
-        return 'BLOOD', 4
-    return 'BLOOD', 3 + ((x // 7 + y // 5) % 5 == 0)
+    return 'BLOOD', 4 if v == 1 else 3
 
 
 def coffered_vault(x, y):
@@ -120,27 +132,44 @@ def chapel_flagstone(x, y):
 
 
 def sky(x, y):
-    bank = abs((x + 9) % 64 - 32) // 5
-    ridge = 40 - abs((x + 3) % 37 - 18) // 4
-    near_ridge = 44 - abs((x + 15) % 32 - 16) // 5
-    if y >= near_ridge:
+    # Panoramic ash banks, a black eclipse and narrow ossuary towers. Work
+    # in the GBA's 128x48 design grid. The renderer expands both axes 2x.
+    near = 41 - abs((x + 7) % 32 - 16) // 4
+    if y >= near:
+        return 'BLOOD', 2 if y == near and x % 8 < 4 else 0
+    for cx, top in ((4, 26), (15, 30), (31, 15), (34, 23), (65, 21),
+                    (83, 17), (89, 25), (107, 27), (118, 24)):
+        dx = abs(x - cx)
+        if y >= top and dx <= min(2, (y - top) // 3):
+            if x == cx and top + 8 <= y <= top + 10:
+                return 'LAVA', 5
+            return 'STONE', 2 if x < cx else 1
+    if y >= 40 - abs((x - 1) % 32 - 16) // 3:
+        return 'FLESH', 3
+    sun = (4 * (x - 96)) ** 2 + (y - 22) ** 2
+    if sun < 40:
         return 'STONE', 0
-    if y >= ridge:
-        return 'STONE', 2 if y == ridge else 1
-    # A panoramic sky texel takes up more screen width than height.
-    # Draw a narrow ellipse in the atlas so the eclipse reads as round.
-    sun = (5 * (x - 96)) ** 2 + (y - 25) ** 2
-    if sun < 28:
-        return 'VAPE', 0
-    if sun < 45:
-        return 'BLOOD', 4
-    if y >= 31 + bank:
-        return 'PEACH', 1
-    if y >= 24 + bank:
-        return 'BLOOD', 2
-    if y > 17 - bank:
-        return 'VAPE', 2
-    return 'VAPE', 1
+    if sun < 60:
+        return 'CANDY', 6
+    if sun < 85:
+        return 'LAVA', 5
+    roll = (abs((3 * x) % 128 - 64) - 32) // 8
+    plume = abs((x + 5) % 32 - 16) // 3
+    rim = 14 + roll + plume
+    if plume > 1 and rim - plume <= y < rim:
+        if y == rim - 1 and plume > 3:
+            return 'FLESH', 4
+        return 'STONE', 1
+    height = y - roll // 2
+    if height >= 34:
+        return 'PEACH', 3
+    if height >= 29:
+        return 'PEACH', 2
+    if height >= 23:
+        return 'FLESH', 3
+    if height >= 15:
+        return 'FLESH', 2
+    return 'VAPE', 1 if height >= 8 else 0
 
 
 def main():

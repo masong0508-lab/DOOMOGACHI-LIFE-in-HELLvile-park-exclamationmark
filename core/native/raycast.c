@@ -17,7 +17,8 @@
  *    as the wall cell's ceil_h (when above its floor_h) and the ray
  *    continues over its roof (roof texture = its floor_tex, else wall)
  *  - light = the cell's light (0 = map ambient) minus distance fade,
- *    x-side faces one level darker; doomo_colormap does the shading
+ *    plus a northwest key on upright faces. North and west faces catch
+ *    the light; y-boundaries keep their extra one-step orientation cue.
  *  - whatever stays open at the end shows the sky (or dark fog indoors)
  *  - billboards are sorted far to near and clipped per column against the
  *    window that was open at their depth, so low walls hide feet only
@@ -26,6 +27,7 @@
 #include "native.h"
 
 #include "doomo/depth_clip.h"
+#include "doomo/surface_light.h"
 
 #define NEAR_UNITS 4            /* sprites closer than this are not drawn */
 #define MAX_STEPS 96
@@ -222,6 +224,8 @@ static void cast_column(int x, int32_t camx_c, int64_t dirx, int64_t diry, int64
     int64_t deltax = cell_delta(rdx);
     int64_t deltay = cell_delta(rdy);
     int stepx = rdx < 0 ? -1 : 1, stepy = rdy < 0 ? -1 : 1;
+    int key = world_key_strength(M->ambient);
+    int face_bias[2] = { stepx * key, stepy * key - 1 };
     int64_t sidex = rdx < 0 ? (((posx - ((int64_t)mx * 65536)) * deltax) >> 16)
                             : ((((int64_t)(mx + 1) * 65536) - posx) * deltax >> 16);
     int64_t sidey = rdy < 0 ? (((posy - ((int64_t)my * 65536)) * deltay) >> 16)
@@ -263,7 +267,7 @@ static void cast_column(int x, int32_t camx_c, int64_t dirx, int64_t diry, int64
         if (n->wall) {
             int64_t top;
             int wall_top;
-            int lit = cur_light - side;
+            int lit = cur_light + face_bias[side];
             if (cur_sky) {
                 top = n->ceil_h > n->floor_h ? ((int64_t)map_ceil_z(M, nmx, nmy) * 65536)
                                              : cur_f + ((int64_t)256 * 65536);
@@ -299,7 +303,7 @@ static void cast_column(int x, int32_t camx_c, int64_t dirx, int64_t diry, int64
             int nsky = n->ceil_tex == DOOMO_TEX_SKY;
             int next_floor = nf == cur_f ? far_floor : proj_y(nf, d1);
             int next_ceil = nsky ? 0 : (!cur_sky && nc == cur_c ? far_ceil : proj_y(nc, d1));
-            int lit = cur_light - side;
+            int lit = cur_light + face_bias[side];
             if (nf > cur_f)
                 face(x, next_floor, far_floor, d1, n->floor_tex, u, lit - 1, ytop, ybot);
             if (!nsky && (cur_sky || nc < cur_c)) {

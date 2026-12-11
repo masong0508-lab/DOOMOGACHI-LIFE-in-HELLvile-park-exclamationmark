@@ -288,7 +288,7 @@ r3d_flat_loop:
     .equ CS_D16,    172
     .equ CS_K8,     176
     .equ CS_AMB,    180
-    .equ CS_PAIR,   184
+    .equ CS_FACE_STYLE, 184
     .equ WK_DDX,    8
     .equ WK_DDY,    12
     .equ FL_P,      0
@@ -981,14 +981,17 @@ ba_face:                              @ (named for the profiler)
     add     r12, r12, r1
     add     r0, r11, r3, lsl #2
     ldr     r1, [r0, #CS_STX]          @ STX / STY are always +/-1
+    ldr     r0, [r11, #CS_FACE_STYLE]
+    cmp     r1, #0                      @ the face normal opposes the ray step
+    addpl   r9, r9, r0, lsr #8         @ north/west faces catch the key light
+    submi   r9, r9, r0, lsr #8
     eor     r1, r1, r3, lsl #31        @ invert sign on Y side
     eor     r12, r12, r1, asr #31
     bic     r12, r12, #0xFF000000
     bic     r12, r12, #0x00C00000
-    ldr     r0, [r11, #CS_INVPROJ]
-    umull   r1, r7, r2, r0              @ v step, 16.16
-    ldr     r0, [r11, #CS_PAIR]
-    cmp     r0, #0
+    ldr     lr, [r11, #CS_INVPROJ]
+    umull   r1, r7, r2, lr              @ v step, 16.16
+    tst     r0, #1                      @ split wall samples
     bne     .Lba_split_u
     add     r6, r6, r12, lsr #16
     mov     r8, r6

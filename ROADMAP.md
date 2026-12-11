@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 11 — Park light and landmarks.** Hellvile's plaza, blossom trees, enamel lamps, fountain and ossuary masonry have new artwork. A fixed northwest light gives wall turns a consistent orientation, with ground contact shading on the polygon and reference views. Hoof's home, market, bandstand and laboratory have distinct geometry. Its avenue, basin and parallax ridges carry through the walk from the front door to field study and shelter delivery. See [how the renderers differ across ports](docs/PARK_LIGHT_AND_LANDMARKS.md).
+
 **December 10 — Park depth and creator clothing.** Hellvile's billboards now use ground contact on platforms, in pits and during hops. Route Visor, Porter Peak and Choir Rosette are wearable parts with matching outfit presets. Match trims copies the top colour to the hat and accessory in a single undo step. In Hoof, each resident has a saved fitting at home, their housemate appears on the porch at the correct distance, and the broth cart turns and passes behind its escort.
 
 **December 10 — The Night Call.** The sequel continues from either Rim Path decision. A bandstand performance gives the market porter a four-word signal. The other resident sings it back and escorts the broth cart to the shelter. In Hellvile Park, Pip keeps the first paper boat as promised. Wisp answers its question and returns Mr. Flops after the overnight loan.

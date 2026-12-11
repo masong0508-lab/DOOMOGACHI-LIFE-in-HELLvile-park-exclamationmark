@@ -4,7 +4,8 @@
  *  - one cell = a 16x16 tile; world units map to pixels at 1/4
  *    (DOOMO_CELL_UNITS / 16); the camera focus is the viewport centre
  *  - open cells: the floor texture sampled down to 16x16; raised floors
- *    (floor_h > 0) are drawn lighter and lifted, pits darker
+ *    (floor_h > 0) are drawn lighter and lifted. Higher ground to the
+ *    northwest casts a short contact shadow onto lower tiles.
  *  - solid cells: raised blocks - a top face (floor_tex if set, else the
  *    wall texture) lifted by the block height, and a darker front face
  *  - billboards are drawn feet-anchored, y-sorted with the blocks, at
@@ -14,6 +15,7 @@
  */
 #include <string.h>
 #include "doomo/ow_contact.h"
+#include "doomo/surface_light.h"
 #include "native.h"
 
 #define TILE 16
@@ -31,20 +33,32 @@ static int cell_level(const DoomoCell *c)
     return DOOMO_CLAMP(l, 2, 15);
 }
 
-static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px)
+static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigned shadow)
 {
+    int y0 = DOOMO_MAX(0, oy - (py - lift_px));
+    int y1 = DOOMO_MIN(TILE, oy + oh - (py - lift_px));
+    int x0 = DOOMO_MAX(0, ox - px), x1 = DOOMO_MIN(TILE, ox + ow - px);
+    if (x0 >= x1 || y0 >= y1) return;
     const uint8_t *tp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl, 0, 15)];
+    const uint8_t *shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
-    int x, y;
-    for (y = 0; y < TILE; y++) {
+    /* Convert the sampled corner strengths to short shadows in tile pixels. */
+    int north = ((shadow >> SURFACE_NE) & 3u) * 3 / 2;
+    int west = (((shadow >> SURFACE_SW) & 3u) + 1) / 2;
+    int corner = ((shadow >> SURFACE_NW) & 3u) * 3 / 2;
+    for (int y = y0; y < y1; ++y) {
         int sy = py + y - lift_px;
-        if (sy < oy || sy >= oy + oh) continue;
-        for (x = 0; x < TILE; x++) {
-            int sx = px + x;
-            if (sx < ox || sx >= ox + ow) continue;
-            nat_fb[sy * nat_w + sx] = cm[tp ? tp[(y * 4 + 1) * 64 + x * 4 + 1] : avg];
-        }
+        int end = y < north ? x1 : west;
+        if (y < corner && end < (corner + 1) / 2)
+            end = (corner + 1) / 2;
+        end = DOOMO_MIN(end, x1);
+        const uint8_t *row = tp ? tp + (y * 4 + 1) * 64 + 1 : NULL;
+        int x = x0;
+        for (; x < end; ++x)
+            nat_fb[sy * nat_w + px + x] = shade[row ? row[x * 4] : avg];
+        for (; x < x1; ++x)
+            nat_fb[sy * nat_w + px + x] = cm[row ? row[x * 4] : avg];
     }
 }
 
@@ -170,11 +184,13 @@ void plat_overworld(const DoomoOverworldView *v)
             int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
             int lvl = cell_level(c);
             if (c->wall) {
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0);
+                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0, 0);
                 continue;
             }
             if (c->floor_h < 0) lvl -= 3;
-            tile_from_tex(px, py, c->floor_tex, lvl, 0);
+            unsigned shadow = c->floor_h > 0 ? 0 :
+                surface_floor_shadow(m, tx, ty, c->floor_h * DOOMO_HEIGHT_STEP);
+            tile_from_tex(px, py, c->floor_tex, lvl, 0, shadow);
         }
 
     /* sort sprites by feet y */
@@ -199,11 +215,11 @@ void plat_overworld(const DoomoOverworldView *v)
             if (c->wall) {
                 int h = c->ceil_h > c->floor_h ? DOOMO_CLAMP((c->ceil_h - c->floor_h) * 2, 6, 14) : BLOCK_H;
                 block_front(px, py, c->wall, lvl, h);
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h);
+                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h, 0);
             } else if (c->floor_h > 0) {
                 int lift = DOOMO_MIN(c->floor_h * 2, 8);
                 block_front(px, py, c->floor_tex, lvl, lift);
-                tile_from_tex(px, py, c->floor_tex, lvl + 1, lift);
+                tile_from_tex(px, py, c->floor_tex, lvl + 1, lift, 0);
             }
         }
         while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {

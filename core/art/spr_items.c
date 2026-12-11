@@ -216,116 +216,131 @@ static void candy(int f)
 }
 
 /* ---- props ----------------------------------------------------------------------- */
+/* The square's fixtures share mint enamel, warm metal and pale stone. Keep
+ * generous gaps between larger shapes so the silhouettes survive downsampling. */
 static void tree(int f)
 {
-    ArtMat bark = M5(RP(RAMP_WOOD, 1), RP(RAMP_WOOD, 2), RP(RAMP_WOOD, 3), RP(RAMP_WOOD, 4), RP(RAMP_WOOD, 5));
-    ArtMat leaf = M5(RP(RAMP_GRASS, 2), RP(RAMP_GRASS, 3), RP(RAMP_GRASS, 4), RP(RAMP_GRASS, 5), RP(RAMP_GRASS, 6));
-    ArtMat bloom = M3(PP(PAINT_BUBBLEGUM, 1), PP(PAINT_BUBBLEGUM, 2), PAL_WHITE);
-    int k;
+    ArtMat bark = MR(RAMP_WOOD, 1, 5);
+    ArtMat shade = MR(RAMP_GRASS, 1, 4);
+    ArtMat leaf = MR(RAMP_GRASS, 2, 6);
+    ArtMat sun = M3(RP(RAMP_GRASS, 3), RP(RAMP_GRASS, 5), RP(RAMP_MINT, 6));
+    static const int buds[][2] = {{-12,-30},{-5,-39},{3,-37},{9,-32},{-4,-25},{12,-26}};
     (void)f;
-    spr_capsule(0, -2, 4, 0, -20, 3, &bark, SH_CYL);
-    spr_capsule(0, -16, 2, -6, -22, 1, &bark, SH_CYL);
-    spr_fluffy(-9, -26, 9, 8, 9, Q12 * 2 / 10, 0, 1024, 4096, &leaf, 0);
-    spr_fluffy(9, -27, 9, 8, 9, Q12 * 2 / 10, 0, 3072, 2048, &leaf, 0);
-    spr_fluffy(0, -36, 12, 10, 12, Q12 * 2 / 10, 0, 1800, 0, &leaf, 0);
-    spr_fluffy(0, -24, 10, 7, 9, Q12 * 2 / 10, 0, 300, 2800, &leaf, 0);
-    for (k = 0; k < 7; k++) {
-        uint32_t h = art_hash((uint32_t)k, 0u, 0x72EEu);
-        int bx = (int)(h % 25u) - 12, by = -40 + (int)((h >> 8) % 20u);
-        spr_px(bx, by, bloom.c[1]);
-        spr_px(bx + 1, by, bloom.c[0]);
-        spr_px(bx, by - 1, bloom.c[2]);
+    spr_capsule(-2,-2,3, 0,-17,3,&bark,SH_CYL);
+    spr_capsule(0,-13,2, 7,-24,2,&bark,SH_CYL);
+    spr_capsule(-1,-16,2, -7,-23,1,&bark,SH_CYL);
+    spr_line(-4,-2,-1,-5,RP(RAMP_WOOD,4));
+    spr_line(2,-8,2,-13,RP(RAMP_WOOD,1));
+    spr_ellipse(3,-25,14,9,&shade,0);
+    spr_fluffy(-10,-27,8,7,6,Q12/7,0,400,2900,&leaf,0);
+    spr_fluffy(9,-30,10,9,7,Q12/7,0,200,2400,&leaf,0);
+    spr_fluffy(-4,-36,12,9,8,Q12/7,0,240,2900,&leaf,0);
+    spr_ellipse(-9,-37,6,3,&sun,SH_NOCONTOUR);
+    spr_ellipse(5,-32,5,2,&sun,SH_NOCONTOUR);
+    for (unsigned i=0; i<sizeof(buds)/sizeof(buds[0]); ++i) {
+        int x=buds[i][0], y=buds[i][1];
+        spr_line(x-1,y,x+1,y,PP(PAINT_ROSE,1));
+        spr_px(x,y-1,RP(RAMP_PEACH,7));
+        spr_px(x,y+1,PP(PAINT_CHERRY,0));
     }
     finish();
 }
 
 static void flower_bed(int f)
 {
-    ArtMat soil = M4(RP(RAMP_WOOD, 1), RP(RAMP_WOOD, 2), RP(RAMP_WOOD, 3), RP(RAMP_WOOD, 4));
-    ArtMat leaf = MR(RAMP_GRASS, 3, 6);
-    static const int cols[5] = {PAINT_BUBBLEGUM, PAINT_LEMON, PAINT_LAVENDER, PAINT_CHERRY, PAINT_WHITE};
-    int k;
+    ArtMat tile = MR(RAMP_PASTEL_PINK, 2, 6);
+    ArtMat soil = MR(RAMP_WOOD, 1, 3);
+    ArtMat leaf = MR(RAMP_GRASS, 2, 6);
+    static const int stems[][3] = {
+        {-11,-11,PAINT_CHERRY},{-7,-15,PAINT_LEMON},{-3,-12,PAINT_ROSE},
+        {2,-16,PAINT_BUBBLEGUM},{6,-12,PAINT_LEMON},{11,-14,PAINT_CHERRY}
+    };
     (void)f;
-    spr_ellipse(0, -3, 14, 4, &soil, 0);
-    for (k = 0; k < 7; k++) {
-        int x = -12 + k * 4, h = 6 + (k * 5) % 4;
-        int c = cols[k % 5];
-        spr_line(x, -4, x, -4 - h, RP(RAMP_GRASS, 3));
-        spr_ellipse(x + 1, -6 - h / 2, 1, 1, &leaf, 0);
-        spr_ellipse(x, -5 - h, 2, 2, &leaf, SH_FLAT | SH_NOCONTOUR);
-        spr_px(x - 1, -5 - h, PP(c, 1)); spr_px(x + 1, -5 - h, PP(c, 0));
-        spr_px(x, -6 - h, PP(c, 2)); spr_px(x, -4 - h, PP(c, 0));
-        spr_px(x - 1, -6 - h, PP(c, 2)); spr_px(x + 1, -4 - h, PP(c, 0));
-        spr_px(x, -5 - h, RP(RAMP_CANDY, 5));
+    spr_rect(-13,-6,26,6,&tile,0);
+    spr_ellipse(0,-6,14,4,&tile,SH_SAMEPART);
+    spr_ellipse(0,-7,12,2,&soil,SH_NOCONTOUR);
+    for (unsigned i=0; i<sizeof(stems)/sizeof(stems[0]); ++i) {
+        int x=stems[i][0], y=stems[i][1], c=stems[i][2];
+        spr_line(x,-7,x,y+1,RP(RAMP_GRASS,2));
+        spr_ellipse(x+(i%2?1:-1),y+4,2,1,&leaf,SH_NOCONTOUR);
+        spr_line(x-2,y,x+2,y,PP(c,1));
+        spr_line(x-1,y+1,x+1,y+1,PP(c,0));
+        spr_px(x-1,y-1,PP(c,2)); spr_px(x+1,y-1,PP(c,2));
+        spr_px(x,y,RP(RAMP_CANDY,7));
     }
+    spr_line(-9,-3,8,-3,RP(RAMP_PEACH,7));
     finish();
 }
 
 static void lamp(int f)
 {
-    ArtMat pole = M4(RP(RAMP_STONE, 5), RP(RAMP_STONE, 6), RP(RAMP_STONE, 7), PAL_WHITE);
-    ArtMat base = MR(RAMP_MINT, 2, 6);
-    ArtMat bulb = M4(RP(RAMP_CANDY, 6), RP(RAMP_CANDY, 7), RP(RAMP_PEACH, 7), PAL_WHITE);
-    ArtMat halo = M3(RP(RAMP_CANDY, 4), RP(RAMP_CANDY, 5), RP(RAMP_CANDY, 6));
-    int y;
+    ArtMat enamel = MR(RAMP_MINT, 1, 5);
+    ArtMat brass = MR(RAMP_CANDY, 2, 6);
+    ArtMat glass = M4(RP(RAMP_PEACH,3),RP(RAMP_CANDY,5),RP(RAMP_CANDY,7),PAL_WHITE);
     (void)f;
-    spr_rect(-4, -4, 8, 4, &base, 0);
-    spr_capsule(0, -4, 1, 0, -36, 1, &pole, SH_CYL);
-    for (y = -34; y < -4; y += 4) { spr_px(-1, y, PP(PAINT_CHERRY, 1)); spr_px(0, y + 1, PP(PAINT_CHERRY, 1)); spr_px(1, y + 2, PP(PAINT_CHERRY, 0)); }
-    spr_bezier(0, -36, 2, -42, 7, -40, 1, 1, &pole, SH_CYL);
-    spr_rect(5, -40, 5, 2, &base, 0);
-    part_glow(7, -35, 7, &halo);
-    spr_ellipse(7, -35, 3, 3, &bulb, SH_GLOW);
+    spr_rect(-4,-3,8,3,&enamel,0);
+    spr_capsule(0,-4,2,0,-32,1,&enamel,SH_CYL);
+    spr_line(-1,-6,-1,-29,RP(RAMP_MINT,6));
+    spr_rect(-2,-7,5,2,&brass,0);
+    spr_bezier(0,-29,9,-29,9,-37,1,1,&enamel,SH_CYL);
+    spr_bezier(0,-34,0,-42,8,-40,1,1,&enamel,SH_CYL);
+    spr_capsule(8,-39,1,8,-37,1,&brass,SH_CYL);
+    spr_ellipse(8,-32,4,5,&glass,0);
+    spr_line(5,-35,6,-29,RP(RAMP_CANDY,3));
+    spr_line(10,-35,10,-29,RP(RAMP_PEACH,4));
+    spr_line(7,-34,7,-31,PAL_WHITE);
+    spr_ellipse(8,-37,5,2,&enamel,0);
+    spr_rect(6,-28,5,2,&brass,0);
     finish();
 }
 
 static void bench(int f)
 {
-    ArtMat wood = M5(RP(RAMP_MINT, 3), RP(RAMP_MINT, 4), RP(RAMP_MINT, 5), RP(RAMP_MINT, 6), RP(RAMP_MINT, 7));
-    ArtMat iron = MR(RAMP_STONE, 1, 4);
-    int k;
+    ArtMat slat = MR(RAMP_WOOD, 2, 6);
+    ArtMat enamel = MR(RAMP_MINT, 1, 5);
     (void)f;
-    for (k = -1; k <= 1; k += 2) {
-        spr_capsule(k * 11, -8, 1, k * 12, -1, 1, &iron, 0);
-        spr_capsule(k * 11, -8, 1, k * 11, -18, 1, &iron, 0);
+    for (int side=-1; side<=1; side+=2) {
+        spr_capsule(side*11,-8,1,side*13,-1,1,&enamel,0);
+        spr_capsule(side*11,-5,1,side*11,-16,1,&enamel,0);
     }
-    spr_rect(-14, -17, 28, 3, &wood, 0);
-    spr_rect(-14, -13, 28, 3, &wood, 0);
-    spr_rect(-15, -9, 30, 3, &wood, 0);
-    heart_px(0, -15, 0, PP(PAINT_ROSE, 1), PP(PAINT_ROSE, 0), 0);
+    spr_rect(-14,-17,29,4,&slat,0);
+    spr_rect(-14,-12,29,3,&slat,0);
+    spr_rect(-15,-8,31,3,&slat,0);
+    spr_line(-12,-17,12,-17,RP(RAMP_PEACH,6));
+    spr_line(-12,-8,12,-8,RP(RAMP_WOOD,6));
+    heart_px(0,-15,0,PP(PAINT_ROSE,1),PP(PAINT_ROSE,0),0);
+    for (int side=-1; side<=1; side+=2) {
+        spr_bezier(side*10,-8,side*15,-16,side*15,-9,1,1,&enamel,SH_CYL);
+        spr_px(side*11,-15,RP(RAMP_CANDY,6));
+    }
     finish();
 }
 
 static void fountain(int f)
 {
-    ArtMat stone = M5(RP(RAMP_STONE, 4), RP(RAMP_STONE, 5), RP(RAMP_STONE, 6), RP(RAMP_STONE, 7), PAL_WHITE);
-    ArtMat water = M5(RP(RAMP_SKY, 4), RP(RAMP_SKY, 5), RP(RAMP_SKY, 6), RP(RAMP_SKY, 7), PAL_WHITE);
-    int k;
-    /* basin */
-    spr_ellipse(0, -6, 20, 6, &stone, 0);
-    spr_rect(-20, -6, 40, 5, &stone, SH_CYL | SH_SAMEPART);
-    spr_ellipse(0, -8, 17, 4, &water, SH_NOCONTOUR);
-    /* pillar + bowl */
-    spr_capsule(0, -8, 3, 0, -22, 2, &stone, SH_CYL);
-    spr_ellipse(0, -23, 9, 3, &stone, 0);
-    spr_ellipse(0, -24, 7, 2, &water, SH_NOCONTOUR);
-    spr_capsule(0, -24, 1, 0, -30, 1, &stone, SH_CYL);
-    /* spray and arcing streams (animated) */
-    for (k = 0; k < 4; k++) {
-        int ph = (f + k) & 3;
-        spr_px(-2 + k, -32 - ph, k & 1 ? RP(RAMP_SKY, 7) : PAL_WHITE);
+    ArtMat stone = M5(RP(RAMP_STEEL,1),RP(RAMP_STONE,3),RP(RAMP_STONE,5),RP(RAMP_BONE,6),PAL_WHITE);
+    ArtMat copper = MR(RAMP_CANDY,2,5);
+    ArtMat water = M4(RP(RAMP_SKY,2),RP(RAMP_SKY,4),RP(RAMP_MINT,6),RP(RAMP_SKY,7));
+    spr_ellipse(0,-4,20,5,&stone,0);
+    spr_ellipse(0,-7,20,6,&stone,SH_SAMEPART);
+    spr_ellipse(0,-8,17,4,&water,SH_NOCONTOUR);
+    for (int x=-14; x<=14; x+=7) {
+        spr_line(x,-4,x+1,-2,RP(RAMP_STEEL,3));
     }
-    for (k = -1; k <= 1; k += 2) {
-        int i;
-        for (i = 0; i < 6; i++) {
-            int t = i * 2 + ((f & 1) ? 1 : 0);
-            int x = k * (8 + t), y = -23 + (t * t) / 9;
-            spr_px(x, y, ((i + f) & 1) ? RP(RAMP_SKY, 7) : RP(RAMP_SKY, 6));
-        }
-        spr_px(k * (19 - (f & 1)), -9, PAL_WHITE);
+    spr_capsule(0,-9,4,0,-21,2,&stone,SH_CYL);
+    spr_ellipse(0,-13,4,2,&copper,0);
+    spr_ellipse(0,-21,8,4,&stone,0);
+    spr_ellipse(0,-23,10,3,&copper,0);
+    spr_ellipse(0,-24,8,2,&water,0);
+    spr_bezier(0,-24,-4,-28,0,-34,1,1,&water,SH_GLOW);
+    for (int side=-1; side<=1; side+=2) {
+        spr_bezier(side*3,-25,side*12,-32,side*15,-10,1,1,&water,SH_NOCONTOUR);
+        spr_px(side*10,-24-f,RP(RAMP_SKY,7));
+        spr_line(side*13,-17+f,side*14,-15+f,PAL_WHITE);
+        spr_line(side*(13-f),-9,side*(16+f),-9,RP(RAMP_MINT,7));
     }
-    for (k = 0; k < 3; k++) spr_px(-12 + k * 9 + f * 2, -8, PAL_WHITE);
-    spr_outline();
+    spr_px(-1,-34-f,PAL_WHITE);
+    finish();
 }
 
 static void barrel(int f)

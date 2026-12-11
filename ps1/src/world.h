@@ -14,6 +14,9 @@ typedef struct WorldLight { uint8_t r, g, b; } WorldLight;
 _Static_assert(sizeof(WorldLight) == 3, "PS1 corner light cache storage");
 extern WorldLight g_world_corner[WORLD_GW * (DOOMO_MAP_MAX_H + 1)];
 
+struct R3V;
+void world_shade_floor(int cx, int cy, int z, struct R3V *q);
+
 void world_sync(const DoomoMap *m);           /* once per frame per view */
 void world_invalidate(void);
 

@@ -390,7 +390,7 @@ DOOMO_STATIC_ASSERT(offsetof(ColState, rdx) == 68 && offsetof(ColState, fz4) == 
                     offsetof(ColState, d16) == 172, colstate_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DFlat, avg) == 56, flat_layout);
 DOOMO_STATIC_ASSERT(offsetof(ColState, amb) == 180, colstate_amb);
-DOOMO_STATIC_ASSERT(offsetof(ColState, pair_wall) == 184, colstate_pair_wall);
+DOOMO_STATIC_ASSERT(offsetof(ColState, face_style) == 184, colstate_face_style);
 DOOMO_STATIC_ASSERT(sizeof(R3DClip) == 4, clip_layout);
 DOOMO_STATIC_ASSERT(sizeof(DoomoCell) == 8, cell_is_8_bytes);
 

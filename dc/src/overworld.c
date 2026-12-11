@@ -35,6 +35,7 @@
  * entry point is dc2d_overworld().
  */
 #include "doomo/ow_contact.h"
+#include "doomo/surface_light.h"
 #include <string.h>
 #include "dc3d.h"
 #include "doomo/doomo.h"
@@ -351,15 +352,21 @@ static int roof_tex(const DoomoCell *c)
 }
 
 /* a horizontal quad over cell (cx, cy) at height z, its light scaled by k */
-static void flat(int cx, int cy, int z, int t, float k)
+static void flat(int cx, int cy, int z, int t, float k, unsigned shadow)
 {
     Dc3dIn q[4];
     float X0 = (float)(cx * CELL), Y0 = (float)(cy * CELL), X1 = X0 + CELL, Y1 = Y0 + CELL, Z = (float)z;
+    float nw = k, ne = k, sw = k;
     if (t < 0) return;
-    corner_vertex(&q[0], corner(cx, cy), k, X0, Y0, Z, 0.0f, 0.0f);
-    corner_vertex(&q[1], corner(cx + 1, cy), k, X1, Y0, Z, 1.0f, 0.0f);
+    if (shadow) {
+        nw *= surface_corner_scale(shadow, SURFACE_NW) / 256.0f;
+        ne *= surface_corner_scale(shadow, SURFACE_NE) / 256.0f;
+        sw *= surface_corner_scale(shadow, SURFACE_SW) / 256.0f;
+    }
+    corner_vertex(&q[0], corner(cx, cy), nw, X0, Y0, Z, 0.0f, 0.0f);
+    corner_vertex(&q[1], corner(cx + 1, cy), ne, X1, Y0, Z, 1.0f, 0.0f);
     corner_vertex(&q[2], corner(cx + 1, cy + 1), k, X1, Y1, Z, 1.0f, 1.0f);
-    corner_vertex(&q[3], corner(cx, cy + 1), k, X0, Y1, Z, 0.0f, 1.0f);
+    corner_vertex(&q[3], corner(cx, cy + 1), sw, X0, Y1, Z, 0.0f, 1.0f);
     dc3d_add(&cam, DC3D_OPAQUE, t, q, 4);
 }
 
@@ -391,23 +398,24 @@ static void emit_cell(int cx, int cy)
     const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
     if (c->wall) {
         int top = block_top(c), wt = tex(c->wall);
-        flat(cx, cy, top, tex(roof_tex(c)), 0.98f);
+        flat(cx, cy, top, tex(roof_tex(c)), 0.98f, 0);
         /* south face (toward the camera), then east / west when exposed */
         if (!s->wall || block_top(s) < top) {
             int base = s->wall ? block_top(s) : floor_of(s, cx, cy + 1);
-            wall(cx, cy + 1, cx + 1, cy + 1, base < fz ? base : fz, top, wt, 0.92f);
+            wall(cx, cy + 1, cx + 1, cy + 1, base < fz ? base : fz, top, wt, 228.0f / 256.0f);
         }
         if ((float)(x0 + CELL) < s_camx && (!e->wall || block_top(e) < top)) {
             int base = e->wall ? block_top(e) : floor_of(e, cx + 1, cy);
-            wall(cx + 1, cy + 1, cx + 1, cy, base < fz ? base : fz, top, wt, 0.78f);
+            wall(cx + 1, cy + 1, cx + 1, cy, base < fz ? base : fz, top, wt, 192.0f / 256.0f);
         }
         if ((float)x0 > s_camx && (!w->wall || block_top(w) < top)) {
             int base = w->wall ? block_top(w) : floor_of(w, cx - 1, cy);
-            wall(cx, cy, cx, cy + 1, base < fz ? base : fz, top, wt, 0.78f);
+            wall(cx, cy, cx, cy + 1, base < fz ? base : fz, top, wt, 246.0f / 256.0f);
         }
         return;
     }
-    flat(cx, cy, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS), 1.0f);
+    flat(cx, cy, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS), 1.0f,
+         surface_floor_shadow(s_map, cx, cy, fz));
     /* terrace / cliff faces down to lower neighbours */
     {
         int t = c->floor_tex ? c->floor_tex : TEX_GRASS;
@@ -422,7 +430,7 @@ static void emit_cell(int cx, int cy)
         }
         if (!w->wall && (float)x0 > s_camx) {
             int wz = floor_of(w, cx - 1, cy);
-            if (wz < fz) wall(cx, cy, cx, cy + 1, wz, fz, ct, 0.74f);
+            if (wz < fz) wall(cx, cy, cx, cy + 1, wz, fz, ct, 230.0f / 256.0f);
         }
     }
 }

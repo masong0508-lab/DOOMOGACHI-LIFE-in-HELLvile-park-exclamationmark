@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static uint8_t pixels[160][240];
+static uint8_t pixels[160][240], reference[160][240];
 static unsigned polygon_calls, failures;
 
 void __cyg_profile_func_enter(void *callee, void *caller)
@@ -46,6 +46,84 @@ void plat_image(int x, int y, const DoomoImage *image, int scale,
 {
     image_w=image->w; image_h=image->h; image_x=x; image_y=y; last_uid=image->uid;
     (void)scale; (void)flags; (void)color;
+}
+
+static int ink_pixels(int color)
+{
+    int n=0;
+    for (int y=TOP; y<BOTTOM; ++y)
+        for (int x=0; x<WIDTH; ++x) n += pixels[y][x] == color;
+    return n;
+}
+
+static void near_plane(void)
+{
+    camera_x=0; camera_y=256; camera_z=94;
+    /* The near edge lies outside the frustum. Its intersections are at
+     * y=188, rising from z=70 by 10*68/83 and tapering 13*68/83 per side. */
+    World a={-27,120,70}, b={27,120,70}, c={14,203,80}, d={-14,203,80};
+    plat_clear(0);
+    face(a,b,(World){17,188,78},(World){-17,188,78},1);
+    memcpy(reference,pixels,sizeof pixels);
+    if (ink_pixels(1)==0) ++failures;
+    plat_clear(0);
+    face(a,b,c,d,1);
+    if (memcmp(reference,pixels,sizeof pixels)) {
+        fprintf(stderr,"Crossing roof plane differs from its clipped quadrilateral\n");
+        ++failures;
+    }
+    plat_clear(0);
+    face(d,c,b,a,1);
+    if (memcmp(reference,pixels,sizeof pixels)) {
+        fprintf(stderr,"Reversed shared edge changed its near-plane intersection\n");
+        ++failures;
+    }
+    plat_clear(0);
+    polygon_calls=0;
+    face((World){-20,200,70},(World){20,200,70},c,d,1);
+    facade(-20,20,200,60,80,1);
+    if (polygon_calls || ink_pixels(1)) {
+        fprintf(stderr,"Geometry behind the near plane reached the rasterizer\n");
+        ++failures;
+    }
+}
+
+static void landmarks(void)
+{
+    /* The front of the station has passed the lens, but its pitched side
+     * remains visible from the path. Walking behind its center cuts it away. */
+    camera_x=349; camera_y=680+ARM; camera_z=94;
+    plat_clear(0);
+    building(0);
+    if (ink_pixels(COL(PEACH,4)) < 20 || !ink_pixels(COL(PASTEL_PINK,2))) {
+        fprintf(stderr,"The field station disappeared beside the walking camera\n");
+        ++failures;
+    }
+    camera_x=224;
+    plat_clear(0);
+    building(0);
+    if (ink_pixels(0) != WIDTH*(BOTTOM-TOP)) {
+        fprintf(stderr,"The station covers the resident on its far side\n");
+        ++failures;
+    }
+    camera_x=HOOF_BANDSTAND_X; camera_y=HOOF_BANDSTAND_Y+ARM;
+    plat_clear(0);
+    bandstand(0,0,0);
+    memcpy(reference,pixels,sizeof pixels);
+    plat_clear(0);
+    bandstand(1,0,0);
+    int changed=0;
+    for (int y=TOP; y<BOTTOM; ++y)
+        for (int x=0; x<WIDTH; ++x)
+            if (pixels[y][x] != reference[y][x]) {
+                /* Linen is inside the right bay, below the canopy. */
+                if (x < 124 || x > 145 || y < 60 || y > 85) ++failures;
+                ++changed;
+            }
+    if (changed < 20 || !ink_pixels(PAL_UI_CREAM)) {
+        fprintf(stderr,"Delivered linens are hidden by the bandstand\n");
+        ++failures;
+    }
 }
 
 int main(void)
@@ -110,7 +188,9 @@ int main(void)
             ++failures;
         }
     }
-    printf("Hoof field horizontal clipping: %u fixtures, %u failures\n",
+    near_plane();
+    landmarks();
+    printf("Hoof field: %u horizontal fixtures, clipped faces and landmarks, %u failures\n",
            (unsigned)(sizeof cases / sizeof cases[0]), failures);
     return failures != 0;
 }

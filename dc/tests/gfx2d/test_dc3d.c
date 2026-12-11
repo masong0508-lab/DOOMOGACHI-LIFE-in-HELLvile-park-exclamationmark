@@ -214,6 +214,55 @@ static void test_cover(void)
     }
 }
 
+/* Inspect the actual four vertices of a ground tile after projection. Its
+ * (0,0) UV at world (x,y,z) distinguishes its NW corner from adjacent tiles. */
+static int ground_colours(int x, int y, int z, uint32_t colour[4])
+{
+    const DcBatch *b = dc3d_batch(dc3d_cur_slot());
+    float sx, sy;
+    dc3d_project(dc2d_overworld_cam(), x * 64.0f, y * 64.0f, (float)z, &sx, &sy);
+    for (int p = 0; p < b->np; p++) {
+        const DcPoly *poly = &b->p[p];
+        const DcVert *a = &b->v[poly->first];
+        if (poly->mode != DC3D_OPAQUE || poly->nv != 4) continue;
+        for (int i = 0; i < 4; i++) {
+            if (a[i].u != 0.0f || a[i].v != 0.0f ||
+                fabsf(a[i].x - sx) > 0.01f || fabsf(a[i].y - sy) > 0.01f) continue;
+            for (int j = 0; j < 4; j++)
+                colour[(a[j].u > 0.5f) + 2 * (a[j].v > 0.5f)] = a[j].argb;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void test_ground_contact(void)
+{
+    DoomoOverworldView v;
+    uint32_t clear[4] = {0}, shaded[4] = {0}, north[4] = {0};
+    make_map(32, 32);
+    view_at(&v, &tmap, 16.5f, 16.5f);
+    frame(&v);
+    CHECK(ground_colours(16, 16, 0, clear), "contact: missing ground");
+    tcell(15, 15)->wall = TEX_PASTEL_BRICK;
+    tcell(15, 15)->ceil_h = 8;
+    frame(&v);
+    CHECK(ground_colours(16, 16, 0, shaded), "contact: missing receiver");
+    CHECK((shaded[0] & 255) + 40 < (clear[0] & 255), "contact: southeast of a wall stays bright");
+    CHECK(!memcmp(shaded+1, clear+1, 3*sizeof(*clear)), "contact: wall darkened unoccluded corners");
+    CHECK(ground_colours(16, 15, 0, north) && north[2] == shaded[0],
+          "contact: the same corner has a seam between two floors");
+    tcell(15, 15)->ceil_h = 1;
+    frame(&v);
+    CHECK(ground_colours(16, 16, 0, north) &&
+          (north[0] & 255) > (shaded[0] & 255) && (north[0] & 255) < (clear[0] & 255),
+          "contact: a curb must cast a weaker shadow than a wall");
+    tcell(16, 16)->flags = CELL_PORTAL;
+    frame(&v);
+    CHECK(ground_colours(16, 16, 0, shaded) && !memcmp(shaded, clear, sizeof(shaded)),
+          "contact: an emissive portal received ground shade");
+}
+
 static void test_order(void)
 {
     DoomoOverworldView v;
@@ -606,6 +655,7 @@ int main(void)
     test_cover();
     test_order();
     test_depth();
+    test_ground_contact();
     test_lift();
     test_shade();
     test_hold();
