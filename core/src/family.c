@@ -1005,7 +1005,8 @@ int family_loss_daily(void)
         lvl = (int)((m->flags & FAMILY_FL_NEGLECT) >> FAMILY_NEGLECT_SHIFT);
         cap = is_minor_member_(m) ? FAMILY_NEGLECT_WARN + 2 : FAMILY_NEGLECT_LOSS;
         if (m->spare) lvl = 0;
-        else if (lvl < cap) lvl++;
+        /* A dispatched helper is not available for at-home care. */
+        else if (lvl < cap && !(away_on_ && m->id == away_id_)) lvl++;
         m->spare = 0;
         m->flags = (uint8_t)((m->flags & ~FAMILY_FL_NEGLECT) | ((unsigned)lvl << FAMILY_NEGLECT_SHIFT));
         if (loss_on_ && lvl >= FAMILY_NEGLECT_LOSS) {
@@ -1131,7 +1132,8 @@ static void bond_daily_(void)
     int i;
     if (will_ == FAMILY_WILL_OFF) return;
     for (i = 0; i < fam_n_; i++) {
-        if (!is_pool(fam_[i].id) || fam_[i].spare || fam_[i].id == playas_avatar()) continue;
+        if (!is_pool(fam_[i].id) || fam_[i].spare || fam_[i].id == playas_avatar() ||
+            (away_on_ && fam_[i].id == away_id_)) continue;
         if ((bond_[i] & 15u) > 0 && sim_chance(25)) bond_[i]--;
     }
 }
