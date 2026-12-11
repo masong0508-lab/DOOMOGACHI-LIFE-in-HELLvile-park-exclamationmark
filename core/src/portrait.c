@@ -2148,6 +2148,7 @@ const DoomoImage *fighter_image(int resident_id, int view, int anim, int weapon_
     if (e) return &e->img;
     job_reap();
     e = cache_alloc(CK_FIGHTER, resident_id, key, lh, FIGHTER_W, FIGHTER_H, 0);
+    if (!e) return NULL; /* all suitable blocks are still borrowed */
     sanitize(&L);
     pctx_init(&c, &L, status == RES_EMPTY ? RES_ALIVE : status, EXPR_NEUTRAL, anim * 8);
     c.d = &D;
