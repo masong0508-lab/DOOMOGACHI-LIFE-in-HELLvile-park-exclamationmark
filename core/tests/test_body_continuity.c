@@ -432,6 +432,65 @@ TEST(body_continuity_gba_prefers_cached_current_direction)
     CHECK_MSG(correct, "a cached pose in the requested direction lost to a more recent pose facing elsewhere");
 }
 
+TEST(body_continuity_gba_idle_warms_uncached_front_back_turns)
+{
+    uint8_t back0[BODY_BYTES], back2[BODY_BYTES], side0[BODY_BYTES];
+    const DoomoImage *img;
+    int id = continuity_resident(9437u), i;
+    CHECK(id >= 0);
+    expected_body(id, 3, 0, back0);
+    expected_body(id, 3, 2, back2);
+    expected_body(id, 1, 0, side0);
+    portrait_cache_reset();
+    portrait_cache_clock(900, 0);
+    CHECK(bodyspr_image_player(id, 0, 0) != NULL);
+    body_continuity_timing_reset();
+    bodyspr_warm_turns(id, 0);
+    CHECK(!portrait_job_on()); /* a draw queues, but does not compose */
+    for (i = 0; i < 128 && portrait_idle_next() >= 0; ++i) portrait_idle_run();
+    CHECK(i > 0 && i < 128);
+    CHECK(!portrait_job_on());
+    portrait_cache_clock(901, 0);
+    img = bodyspr_image_player(id, 3, 2);
+    CHECK_MSG(body_matches(img, back0) || body_matches(img, back2),
+              "prepared back facing was not visible on its first requested draw");
+    portrait_cache_clock(902, 0);
+    img = bodyspr_image_player(id, 1, 0);
+    CHECK(body_matches(img, side0));
+    portrait_cache_reset();
+    town_free(id);
+}
+
+TEST(body_continuity_gba_idle_warm_yields_to_foreground_miss)
+{
+    int a = continuity_resident(9438u), b = continuity_resident(9439u);
+    uint8_t want[BODY_BYTES], front[BODY_BYTES];
+    const DoomoImage *img;
+    CHECK(a >= 0 && b >= 0);
+    expected_body(a, 0, 0, front);
+    expected_body(b, 3, 1, want);
+    portrait_cache_reset();
+    portrait_cache_clock(910, 0);
+    CHECK(body_matches(bodyspr_image_player(a, 0, 0), front));
+    bodyspr_warm_turns(a, 0);
+    CHECK(portrait_idle_next() >= 0);
+    portrait_idle_run();           /* only setup; hidden incomplete image */
+    CHECK(portrait_job_on());
+    portrait_cache_clock(911, 0);
+    /* Same visible hit must leave the optional job untouched. */
+    CHECK(body_matches(bodyspr_image_player(a, 0, 0), front));
+    CHECK(portrait_job_on());
+    bodyspr_lazy(2);
+    img = bodyspr_image(b, 3, 1);
+    CHECK(body_matches(img, want));
+    CHECK(!portrait_job_on());
+    bodyspr_lazy(0);
+    CHECK(portrait_idle_next() < 0); /* stale queue cannot restart */
+    portrait_cache_reset();
+    town_free(a);
+    town_free(b);
+}
+
 static void moving_body_catches_up(int stride_ticks)
 {
     static uint8_t poses[4][4][BODY_BYTES];
