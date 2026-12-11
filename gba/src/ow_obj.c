@@ -379,7 +379,7 @@ int bb_region_take(int k)
 /* ---- one billboard -------------------------------------------------------------- */
 typedef struct Spr {
     const DoomoImage *img;
-    int s, w, h, x0, y0, flags, lvl, row;
+    int s, q8, w, h, x0, y0, flags, lvl, row;
     int shadow, fy, half, cx;
 } Spr;
 
@@ -390,9 +390,10 @@ static int geom(const DoomoBillboard *b, Spr *g)
     int bx0, by0, bx1, by1;
     if (!img || !img->pix || !img->w || !img->h) return 0;
     g->img = img;
-    g->s = DOOMO_CLAMP((b->scale ? b->scale : 256) / 256, 1, 4);
-    g->w = img->w * g->s;
-    g->h = img->h * g->s;
+    g->q8 = ow_billboard_q8(b);
+    g->s = g->q8 >> 8;
+    g->w = ow_scaled_extent(img->w, g->q8);
+    g->h = ow_scaled_extent(img->h, g->q8);
     g->x0 = (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - g->w / 2;
     DoomoOwContact contact = ow_contact_at(ow_frame_map,b->x >> 16,b->y >> 16);
     int base_y = (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
@@ -733,7 +734,7 @@ void ow_tiles_sprites(const DoomoOverworldView *v, int ty0, int ty1)
                         if (g.x0 < spl[q][2] && g.x0 + g.w > spl[q][0] && g.y0 < spl[q][3] &&
                             g.y0 + g.h > spl[q][1])
                             break;
-                    if (T && q == nsp && place(T, &g, allow, budget, rm, line)) {
+                    if (T && q == nsp && !(g.q8 & 255) && place(T, &g, allow, budget, rm, line)) {
                         k = 1;
                     } else {
                         k = 2;
@@ -764,8 +765,12 @@ void ow_tiles_sprites(const DoomoOverworldView *v, int ty0, int ty1)
                 shadow_row(T, g.cx - g.half + 1, g.cx + g.half, g.fy - 1, rowof[i], pb[i], cm8, hits, count);
             }
         }
-        if (kind[i] == 2)
-            cv_sprite(g.img, g.x0, g.y0, g.s, g.flags, doomo_colormap[g.lvl], rowof[i]);
+        if (kind[i] == 2) {
+            if (g.q8 & 255)
+                cv_sprite_fractional(g.img, g.x0, g.y0, g.q8, g.flags, doomo_colormap[g.lvl], rowof[i]);
+            else
+                cv_sprite(g.img, g.x0, g.y0, g.s, g.flags, doomo_colormap[g.lvl], rowof[i]);
+        }
     }
 }
 
