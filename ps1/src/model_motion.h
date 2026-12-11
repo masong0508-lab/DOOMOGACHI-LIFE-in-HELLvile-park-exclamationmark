@@ -30,8 +30,9 @@ static inline void model_motion_step(ModelMotion *s, int32_t x, int32_t y, uint1
     int dy = (y >> 12) - (s->y >> 12);
     int sp;
     /* Multiple renders of a paused/held tick must not move the limbs. */
-    if (s->valid && !dt) return;
-    if (!s->valid || dt > 8 || dx > 4096 || dx < -4096 || dy > 4096 || dy < -4096) {
+    if (s->valid && !dt && dx <= 4096 && dx >= -4096 && dy <= 4096 && dy >= -4096)
+        return;
+    if (!s->valid || !dt || dt > 8 || dx > 4096 || dx < -4096 || dy > 4096 || dy < -4096) {
         s->phase = s->speed = s->dx = s->dy = 0;
         s->x = x; s->y = y; s->tick = tick; s->valid = 1;
         return;
