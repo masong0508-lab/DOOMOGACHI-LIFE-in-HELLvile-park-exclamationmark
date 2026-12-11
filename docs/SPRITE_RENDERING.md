@@ -242,6 +242,34 @@ seed-locked roster profile windows are preserved; new reverse-scroll
 and page-jump windows extend it. The 30 FPS objective is unchanged;
 the actual new frame times require CI profiling.
 
+## Follow-up: verified 30 FPS roster and allocation search
+
+CI run 48814411605 recorded 30.0 drawn FPS for continuous DOWN scrolling
+and page navigation, 28.9 reverse scrolling, 28.3 cold card, 29.6
+settled roster, 29.8 settled after page jumps and 30.0 resident detail.
+The prior 19.5 FPS / 39.2 ms scrolling baseline fell to 30.4 ms average
+work at 30 FPS. Opening the resident was measured at 50.2 ms.
+All applicable workflows for this baseline completed successfully.
+
+GBA multi-block portrait/figure/fighter allocation now skips repeated
+checks of the same contiguous owner and candidate windows that cannot
+beat the best LRU cost. The first-fit tie rule, soft grace period, pinned
+body and busy job protections, and existing pool size are unchanged.
+The one-block fast path stays as before; other ports keep the existing
+search. The production search header and test were compiled in an
+isolated host harness with GCC -Wall -Wextra -Werror and UBSan:
+480,000 randomized equivalence comparisons and six fixed cases passed.
+The full console integration still requires its own CI build and timing.
+
+The previously informational roster profiling route now enforces
+29 drawn FPS for continuous scrolling, page navigation and resident
+detail, 28 for reverse and settled windows, 27 for cold card, and
+29 logic TPS for every measured window. These are regression floors,
+not a redefinition of the 30 FPS goal. The command
+`make -C gba profile-roster-scroll ROSTER_FPS_FLAGS=` enables the gates;
+the default developer profile remains report-only. CI propagates the
+actual command exit status rather than masking failures with grep.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
