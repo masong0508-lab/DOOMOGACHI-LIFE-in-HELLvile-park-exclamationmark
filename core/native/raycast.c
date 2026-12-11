@@ -369,16 +369,32 @@ static void draw_sprite(int idx, int64_t dirx, int64_t diry)
     rx = (int64_t)b->x - camx;
     ry = (int64_t)b->y - camy;
     depth = (rx * dirx + ry * diry) >> 16;                 /* fix16 units */
-    if (depth < ((int64_t)NEAR_UNITS * 65536)) return;
+    if (depth < ((int64_t)NEAR_UNITS * 65536) || depth > max_dist) return;
     lat = (rx * -diry + ry * dirx) >> 16;
     wwu = (int64_t)img->w * (b->scale ? b->scale : 256) * 256;   /* fix16 */
     hwu = (int64_t)img->h * (b->scale ? b->scale : 256) * 256;
     sw = (int)(wwu * focal / depth);
     sh = (int)(hwu * focal / depth);
-    if (sw < 1 || sh < 1 || sw > 4 * nat_w || sh > 4 * nat_h) return;
+    if (sw < 1 || sh < 1) return;
     cx = vw0 / 2 + (int)(lat * focal / depth);
-    sx0 = cx - sw / 2;
     sy0 = proj_y((int64_t)b->z + hwu, depth);
+    /* Like the GBA, keep close impact effects bounded about their true
+     * projected centre, retaining their actual depth for wall clipping.
+     * Ordinary actors and projectiles keep their original size. */
+    if ((b->flags & BB_EFFECT) && (sw > vw0 / 2 || sh > vh0 / 2)) {
+        int mw = DOOMO_MAX(1, vw0 / 2), mh = DOOMO_MAX(1, vh0 / 2);
+        int cy = proj_y((int64_t)b->z + hwu / 2, depth);
+        if ((int64_t)mw * sh <= (int64_t)mh * sw) {
+            sh = DOOMO_MAX(1, (int)((int64_t)sh * mw / sw));
+            sw = mw;
+        } else {
+            sw = DOOMO_MAX(1, (int)((int64_t)sw * mh / sh));
+            sh = mh;
+        }
+        sy0 = cy - sh / 2;
+    }
+    if (sw > 4 * nat_w || sh > 4 * nat_h) return;
+    sx0 = cx - sw / 2;
     {
         int ccx = (int)((b->x >> 16) / DOOMO_CELL_UNITS), ccy = (int)((b->y >> 16) / DOOMO_CELL_UNITS);
         base_light = light_at(map_cell_safe(M, ccx, ccy));
@@ -387,16 +403,21 @@ static void draw_sprite(int idx, int64_t dirx, int64_t diry)
     translucent = (b->flags & BB_TRANSLUCENT) ||
                   (idx == V->player_sprite && depth < ((int64_t)40 * 65536));
     if (b->flags & BB_SHADOW) {
-        int fy = proj_y(b->z, depth), half = sw / 3;
-        for (sx = cx - half; sx <= cx + half; sx++) {
-            int top, bot;
-            if (sx < 0 || sx >= vw0) continue;
-            window_at(sx, depth >> 16, &top, &bot);
-            if (fy >= top && fy <= bot) {
-                uint8_t *p = &nat_fb[fy * nat_w + vx0 + sx];
-                *p = doomo_colormap[6][*p];
+        int ccx = b->x >> 22, ccy = b->y >> 22;
+        int64_t floor = (int64_t)map_floor_z(M, ccx, ccy) * 65536;
+        int64_t ground = floor < b->z ? floor : b->z;
+        int fy = proj_y(ground, depth), half = sw / 3;
+        /* Keep a jumping/floating actor's contact shadow on its actual
+         * floor (including moving lifts), and never shade outside the view. */
+        if (eye > ground && fy >= vy0 && fy < vy0 + vh0)
+            for (sx = DOOMO_MAX(0, cx - half); sx <= DOOMO_MIN(vw0 - 1, cx + half); sx++) {
+                int top, bot;
+                window_at(sx, depth >> 16, &top, &bot);
+                if (fy >= top && fy <= bot) {
+                    uint8_t *p = &nat_fb[fy * nat_w + vx0 + sx];
+                    *p = doomo_colormap[6][*p];
+                }
             }
-        }
     }
     first_row = DOOMO_MAX(sy0, vy0);
     last_row = DOOMO_MIN(sy0 + sh, vy0 + vh0);
