@@ -670,6 +670,49 @@ TEST(panel_backdrop_flat_is_the_backdrop_without_its_drifting_things)
     }
 }
 
+/* The roster has two opaque windows. Keep their corner/shadow
+ * pixels and every visible animated decoration identical when the
+ * second window is also excluded from backdrop fills. */
+TEST(panel_roster_two_window_backdrop_is_pixel_identical)
+{
+    static uint8_t full[NAT_MAX_W * NAT_MAX_H];
+    static const int sizes[][2] = {{240,160},{320,240}};
+    int size, st, t, skin, old_skin = opt_get(OPT_WINDOW_SKIN);
+    for (size = 0; size < 2; ++size) {
+        int sw = sizes[size][0], sh = sizes[size][1];
+        int lw = size ? 168 : 124, rows = (sh - 42 - 22) / 12;
+        int lx = 4, ly = 36, list_w = lw + 4, list_h = rows * 12 + 10;
+        int cx = 6 + lw + 10, cy = 30, cw = sw - cx - 5, ch = sh - cy - 17;
+        int holes[] = {lx+4,ly,lx+list_w-4,ly+list_h,
+                       cx+4,cy,cx+cw-4,cy+ch};
+        set_res(sw, sh);
+        nat_panel_cache = 0;
+        test_reset();
+        for (st = 0; st < 2; ++st)
+            for (skin = 0; skin < 4; ++skin) {
+                int style = st ? WIN_DARK : WIN_CUTE;
+                opt_set(OPT_WINDOW_SKIN, skin);
+                for (t = 0; t < 48; ++t) {
+                    uint32_t tick = (uint32_t)(t * 17 + 3);
+                    plat_clear(PAL_BLACK);
+                    ui_backdrop_holes(style, tick, holes, 1);
+                    ui_window(lx, ly, list_w, list_h, style);
+                    ui_window(cx, cy, cw, ch, style);
+                    memcpy(full, nat_fb, (size_t)(sw * sh));
+                    plat_clear(PAL_BLACK);
+                    ui_backdrop_holes(style, tick, holes, 2);
+                    ui_window(lx, ly, list_w, list_h, style);
+                    ui_window(cx, cy, cw, ch, style);
+                    CHECK_MSG(!memcmp(full,nat_fb,(size_t)(sw * sh)),
+                              "roster backdrop mismatch %dx%d style %d skin %d tick %u",
+                              sw,sh,style,skin,(unsigned)tick);
+                }
+            }
+    }
+    opt_set(OPT_WINDOW_SKIN, old_skin);
+    set_res(240,160);
+}
+
 /* ui_style_use(): the style ui_value_row() reads, as ui_window() leaves it */
 TEST(panel_style_use_sets_the_style_widgets_read)
 {
