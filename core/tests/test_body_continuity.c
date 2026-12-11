@@ -312,6 +312,82 @@ TEST(body_continuity_resident_turn_retires_unrequested_portrait_job)
  * hook refuses voluntary work, while allowing the core's forced deadline
  * pieces. The normal native test binary keeps its ordinary timing hooks. */
 extern void body_continuity_timing_reset(void);
+extern unsigned body_continuity_timing_count(void);
+
+/* Rapid roster movement may abandon an obsolete high-detail bust, but
+ * must not spend forced foreground slices on a selection the player is
+ * passing. Cached images must remain immediately visible. */
+TEST(body_continuity_gba_roster_scroll_only_composes_in_idle)
+{
+    int a = continuity_resident(11601u), b = continuity_resident(11602u), i;
+    const DoomoImage *cached;
+    uint32_t uid;
+    CHECK(a >= 0 && b >= 0);
+    portrait_cache_reset();
+    portrait_cache_clock(100, 1);
+    cached = portrait_image(a, EXPR_NEUTRAL);
+    CHECK(cached != NULL);
+    uid = cached->uid;
+    /* Begin an ordinary focused job for an uncached resident. */
+    (void)portrait_image_focused(b, EXPR_NEUTRAL);
+    body_continuity_timing_reset();
+    for (i = 0; i < 36; ++i) {
+        portrait_cache_clock(101u + (uint32_t)i, 0);
+        if ((i / 3) & 1) {
+            cached = portrait_image_scrolling(a, EXPR_NEUTRAL);
+            CHECK(cached != NULL);
+            CHECK_EQ_U(cached->uid, uid);
+        } else {
+            CHECK(portrait_image_scrolling(b, EXPR_NEUTRAL) == NULL);
+        }
+    }
+    CHECK_EQ_U(body_continuity_timing_count(), 0);
+    portrait_cache_reset();
+    town_free(a);
+    town_free(b);
+}
+
+TEST(body_continuity_gba_roster_scroll_promotes_final_selection)
+{
+    int a = continuity_resident(11611u), b = continuity_resident(11612u), i, ready = 0;
+    const DoomoImage *img;
+    CHECK(a >= 0 && b >= 0);
+    portrait_cache_reset();
+    portrait_cache_clock(200, 0);
+    CHECK(portrait_image_scrolling(a, EXPR_NEUTRAL) == NULL);
+    CHECK(portrait_idle_next() >= 0);
+    portrait_idle_run();
+    portrait_cache_clock(201, 0);
+    CHECK(portrait_image_scrolling(b, EXPR_NEUTRAL) == NULL);
+    CHECK(portrait_idle_next() >= 0);
+    portrait_idle_run();
+    /* On release, the same job becomes the normal bounded focus job. */
+    for (i = 0; i <= 12; ++i) {
+        portrait_cache_clock(202u + (uint32_t)i, 0);
+        img = portrait_image_focused(b, EXPR_NEUTRAL);
+        if (img) { ready = 1; break; }
+    }
+    CHECK_MSG(ready, "final roster selection missed its normal focus deadline");
+    portrait_cache_reset();
+    town_free(a);
+    town_free(b);
+}
+
+TEST(body_continuity_gba_roster_scroll_expires_without_draw)
+{
+    int id = continuity_resident(11621u);
+    CHECK(id >= 0);
+    portrait_cache_reset();
+    portrait_cache_clock(300, 0);
+    CHECK(portrait_image_scrolling(id, EXPR_NEUTRAL) == NULL);
+    CHECK(portrait_idle_next() >= 0);
+    portrait_idle_run();
+    portrait_cache_clock(301, 0);
+    CHECK(portrait_idle_next() < 0);
+    CHECK(!portrait_job_on());
+    portrait_cache_reset();
+    town_free(id);
+}
 
 /* Use the real direct painter as the oracle, not another cached request. */
 static void expected_fighter(int id, int anim, uint8_t out[FIGHTER_W * FIGHTER_H])
