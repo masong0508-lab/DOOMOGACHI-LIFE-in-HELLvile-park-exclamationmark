@@ -88,6 +88,20 @@ The linked-cartridge bounds and pixel fixtures exercise edge clipping
 and fractional scales without weakening the existing integer checks.
 Exact-source console validation and frame costs remain to be measured.
 
+## Follow-up: combat sprite depth and contact
+
+The native/PS2 reference raycasters and Dreamcast bound oversized
+near-camera impact sprites to half the view in each dimension, preserving
+aspect ratio, projected centre and real wall-occlusion depth. Ordinary
+actors and projectile sizes are unchanged. Reference sprites now respect
+the raycaster's selected level distance, rather than remaining visible
+past the geometry. Combat shadows on native, PS2, PS1 and Dreamcast
+use the actual floor or animated lift below the actor, not the airborne
+body. The reference renderer also clips the shadow row to the viewport.
+Dreamcast can draw that contact even if the body is outside the viewport.
+On GBA, signed floor height conversion avoids left-shifting negative
+values. Exact-source rendering and timing tests remain required.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
