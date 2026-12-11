@@ -75,6 +75,19 @@ list fills, and the flat 320-pixel PS2/native view gets its own broad bounds.
 No save changes. The extra cold-cache composition cost and exact-source
 console timing/visual regressions remain to be measured.
 
+## Follow-up: fractional GBA billboard scaling
+
+The GBA's overworld now rounds 8.8 billboard dimensions at 0.25x to 4x
+like the native/PS2 renderer. Visibility, feet placement and contact
+shadows use those same dimensions. Whole-number scales retain the
+existing optimized Mode 4 and hardware OBJ paths; fractional effects
+use exact nearest-neighbour Mode 4 or canvas rendering, respecting
+later raised terrain, transparency, mirrored texels and lighting.
+The new rare-path samplers live in ROM rather than the IWRAM overlay.
+The linked-cartridge bounds and pixel fixtures exercise edge clipping
+and fractional scales without weakening the existing integer checks.
+Exact-source console validation and frame costs remain to be measured.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
