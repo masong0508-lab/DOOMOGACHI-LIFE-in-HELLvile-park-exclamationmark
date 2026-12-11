@@ -1006,6 +1006,57 @@ static int add_adult_helper(void)
     return id;
 }
 
+TEST(family_close_pool_members_choose_friendly_time_together)
+{
+    int a, b, ma, mb;
+    fresh_free_play();
+    a = add_adult_helper();
+    b = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 6u, "Ben", PRONOUN_HE);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    family_bond_add(a, 5);
+    family_bond_add(b, 5);
+    ma = family_mood(a); mb = family_mood(b);
+    family_freewill_set(FAMILY_WILL_NORMAL);
+    sim_s.rng.s = 3224; /* 20% then 1%: a pair event, not a confidence */
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+    CHECK_EQ(family_mood(a), ma + 2);
+    CHECK_EQ(family_mood(b), mb + 2);
+    family_bond_add(a, -15);
+    sim_s.rng.s = 3224;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(family_squabble_pending());
+}
+
+TEST(family_friendly_town_event_uses_actual_relationship)
+{
+    int a, b, ma, mb;
+    DoomoEdge *edge;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    edge = rel_get_or_add(a, b);
+    CHECK(edge != NULL);
+    if (!edge) return;
+    edge->value = 60;
+    town_res(a)->stat[STAT_SOCIAL] = town_res(b)->stat[STAT_SOCIAL] = 50;
+    ma = family_mood(a); mb = family_mood(b);
+    family_freewill_set(FAMILY_WILL_NORMAL);
+    sim_s.rng.s = 3224;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+    CHECK_EQ(rel_value(a, b), 61);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 53);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 53);
+    CHECK_EQ(family_mood(a), ma + 2);
+    CHECK_EQ(family_mood(b), mb + 2);
+}
+
 TEST(family_social_events_wait_for_members_and_do_not_follow_reused_ids)
 {
     int a, b, replacement, mood;
