@@ -313,6 +313,46 @@ TEST(body_continuity_resident_turn_retires_unrequested_portrait_job)
  * pieces. The normal native test binary keeps its ordinary timing hooks. */
 extern void body_continuity_timing_reset(void);
 
+TEST(body_continuity_gba_crowd_reverses_at_stride_boundary)
+{
+    enum { N = 8 };
+    static uint8_t expected[N][2][BODY_BYTES];
+    int ids[N], i;
+    const DoomoImage *old[N], *turned[N];
+    uint32_t uid[N];
+    for (i = 0; i < N; ++i) {
+        ids[i] = continuity_resident(9400u + (uint32_t)i * 101u);
+        CHECK(ids[i] >= 0);
+        expected_body(ids[i], 2, 0, expected[i][0]);
+        expected_body(ids[i], 2, 1, expected[i][1]);
+    }
+    portrait_cache_reset();
+    portrait_cache_clock(300, 0);
+    bodyspr_lazy(0);
+    bodyspr_batch_begin();
+    for (i = 0; i < N; ++i) {
+        old[i] = bodyspr_image(ids[i], 1, 0);
+        CHECK(old[i] != NULL);
+        uid[i] = old[i]->uid;
+    }
+    bodyspr_batch_end();
+    body_continuity_timing_reset();
+    portrait_cache_clock(301, 0);
+    bodyspr_batch_begin();
+    bodyspr_lazy(2);
+    for (i = 0; i < N; ++i) turned[i] = bodyspr_image(ids[i], 2, 1);
+    for (i = 0; i < N; ++i) {
+        CHECK_MSG(body_matches(turned[i], expected[i][0]) ||
+                  body_matches(turned[i], expected[i][1]),
+                  "resident %d still faced left or had an incomplete image", i);
+        CHECK_EQ_U(old[i]->uid, uid[i]);
+    }
+    bodyspr_batch_end();
+    bodyspr_lazy(0);
+    portrait_cache_reset();
+    for (i = 0; i < N; ++i) town_free(ids[i]);
+}
+
 TEST(body_continuity_gba_prefers_cached_current_direction)
 {
     int id = continuity_resident(9401u), correct;
