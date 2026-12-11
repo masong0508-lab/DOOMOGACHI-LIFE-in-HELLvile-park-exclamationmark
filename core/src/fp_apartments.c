@@ -14,6 +14,7 @@
  *   SELECT next room with a problem             A open / create   B back
  */
 #include "fp_int.h"
+#include "fp_apartment_span.h"
 #include "doomo/family.h"
 
 #define FLOORS 50
@@ -391,18 +392,22 @@ static void ap_draw(void)
     int style = hell ? WIN_DARK : WIN_CUTE;
     const UiStyle *st = ui_style(style);
     int cur_id = slot_of(A.floor, A.room);
-    int partner = ap_shared_partner(cur_id);
-    const DoomoResident *cr = TOWN_RES(cur_id);
+    int partner;
+    const DoomoResident *cr;
     char buf[64];
+    /* Simulation and elevator motion already ran in ap_update(). */
+    if (plat_draw_skipped()) return;
+    partner = ap_shared_partner(cur_id);
+    cr = TOWN_RES(cur_id);
     alayout(&L);
     draw_facade(&L);
     /* floors: the cursor floor sits in the middle of the view */
     {
         int mid = (L.top + L.bottom) / 2 - L.fh / 2;
-        int base = A.scroll / 16;
-        for (f = 1; f <= FLOORS; f++) {
+        int base = A.scroll / 16, first, last;
+        fp_apartment_span(mid, base, L.fh, L.top, L.bottom, FLOORS, &first, &last);
+        for (f = first; f <= last; f++) {
             int y = mid - (f * L.fh - base);
-            if (y < L.top - L.fh || y > L.bottom) continue;
             /* ledge with the floor number */
             plat_rect(L.wx - 8, y + L.wh + 4, ROOMS * (L.ww + 3) + 13, 2,
                       hell ? PAL_RAMP(RAMP_STONE, 1) : PAL_PAINT(PAINT_ROSE, 0));
