@@ -34,9 +34,24 @@ static inline unsigned r3d_wall_bounds(const uint8_t *counts, const R3DClip clip
     }
     return far;
 }
-/* Preserve the projected extent, including the shadow and edge lanes.
- * On narrow sprites inspect the covered rays individually: an open ray
- * elsewhere in their eight-ray bin need not keep a hidden sprite alive. */
+/* A closed bin proves all of its rays hidden. At a partially covered
+ * boundary bin, an open ray outside the sprite is not relevant: inspect
+ * only the covered rays if the bin cannot prove them hidden. Keep the
+ * same padded projected extent (including shadow and edge lanes). */
+static inline int r3d_rays_hidden(const uint8_t *counts,
+                                  const R3DClip clips[][R3D_MAXCP],
+                                  int start, int end, unsigned depth)
+{
+    int c;
+    for (c = start; c < end; ++c) {
+        int n = counts[c];
+        const R3DClip *last;
+        if (!n) return 0;
+        last = &clips[c][n - 1];
+        if (last->d8 == UINT16_MAX || last->d8 > depth || last->top < last->bot) return 0;
+    }
+    return 1;
+}
 static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], const uint8_t *counts,
                                        const R3DClip clips[][R3D_MAXCP], int ncol,
                                        int32_t x0, int32_t x1, unsigned depth)
@@ -47,19 +62,19 @@ static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], const ui
     if (start < 0) start = 0;
     if (end > ncol) end = ncol;
     if (start >= end) return 0;
-    if (end - start <= 4) {
-        int c;
-        for (c = start; c < end; ++c) {
-            int n = counts[c];
-            const R3DClip *last;
-            if (!n) return 0;
-            last = &clips[c][n - 1];
-            if (last->d8 > depth || last->top < last->bot) return 0;
-        }
-        return 1;
+    if (end - start <= 4)
+        return r3d_rays_hidden(counts, clips, start, end, depth);
+    for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; ++b) {
+        int first, stop, a, z;
+        if (bins[b] != UINT16_MAX && depth >= bins[b]) continue;
+        first = b << WALL_BIN_SHIFT;
+        stop = first + (1 << WALL_BIN_SHIFT);
+        if (stop > ncol) stop = ncol;
+        a = start > first ? start : first;
+        z = end < stop ? end : stop;
+        if (a == first && z == stop) return 0;
+        if (!r3d_rays_hidden(counts, clips, a, z, depth)) return 0;
     }
-    for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; ++b)
-        if (depth < bins[b]) return 0;
     return 1;
 }
 #endif
