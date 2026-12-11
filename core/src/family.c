@@ -1310,6 +1310,32 @@ int family_squabble_start(int a, int b)
     return 1;
 }
 
+/* Close housemates sometimes spend the existing pair-event opportunity
+ * together instead of arguing. Town residents use their actual saved
+ * relationship. Compact pool members only gain mood (no invented edge).
+ * No extra random draw or saved field is needed. */
+static int family_friendly_pair_(int a, int b)
+{
+    int ia = fam_[a].id, ib = fam_[b].id;
+    int pool = is_pool(ia);
+    if (pool != is_pool(ib)) return 0;
+    if (pool) {
+        if ((bond_[a] & 15u) < 8 || (bond_[b] & 15u) < 8) return 0;
+    } else {
+        if (rel_value(ia, ib) < 40) return 0;
+        rel_adjust(ia, ib, 1);
+        sim_stat_add(town_res(ia), STAT_SOCIAL, 3);
+        sim_stat_add(town_res(ib), STAT_SOCIAL, 3);
+        sim_mood_of(ia);
+        sim_mood_of(ib);
+    }
+    mood_add_(a, 2);
+    mood_add_(b, 2);
+    if (will_ != FAMILY_WILL_SUBCONSCIOUS)
+        news2_("%s and %s enjoyed time together.", ia, ib);
+    return 1;
+}
+
 int family_events_daily(void)
 {
     static const uint8_t pct[5] = { 0, 5, 10, 16, 20 };
@@ -1342,14 +1368,15 @@ int family_events_daily(void)
             return 1;
         }
     }
-    if (fam_n_ >= 2 && sim_chance(pct[will_] / 2)) {        /* two housemates squabble */
+    if (fam_n_ >= 2 && sim_chance(pct[will_] / 2)) {        /* two housemates spend time together or squabble */
         int cands[FAMILY_MAX], nc = 0;
         for (i = 0; i < fam_n_; i++)
             if (fam_[i].id != playas_avatar() && event_present_(i)) cands[nc++] = i;
         if (nc >= 2) {
             int x = sim_rand(nc), y = sim_rand(nc - 1);
             if (y >= x) y++;
-            if (family_squabble_start(fam_[cands[x]].id, fam_[cands[y]].id)) shown++;
+            if (family_friendly_pair_(cands[x], cands[y]) ||
+                family_squabble_start(fam_[cands[x]].id, fam_[cands[y]].id)) shown++;
         }
     }
     return shown;
