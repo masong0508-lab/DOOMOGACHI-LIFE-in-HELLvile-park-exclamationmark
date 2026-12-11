@@ -649,8 +649,12 @@ static void render_fighter_ctx(PCtx *c, int view, int anim, int wframe, uint8_t 
 /* 72 blocks = 27 KB: the title keeps six 10-block figures live (the two shown, their next expressions, the next
  * pair); with 48 (four figures) the prefetched ones were evicted before use and re-rendered inside frames */
 #define PC_BLOCKS  72
+#elif defined(DOOMO_PLATFORM_PS2)
+#define PC_BLOCKS  72                   /* 320-pixel parade can exceed 48 bodies */
+#elif defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_DC) || defined(__mips__) || defined(__sh__)
+#define PC_BLOCKS  48                   /* retain tight console memory budget */
 #else
-#define PC_BLOCKS  48                   /* 18 KB (the PS1 has no RAM to spare either) */
+#define PC_BLOCKS  96                   /* native reference supports up to 640 pixels */
 #endif
 #define PC_FREE    0xFF
 /* Re-renders that only change the animation phase (blink, breathing, aura
@@ -1788,8 +1792,8 @@ void look_slider_range_changed(void)              /* CR-SLIDERX: the memoised ha
 /* Body composition shares the portrait job slot. GBA overworld mode 2
  * renders a first appearance immediately, then keeps a complete cached
  * pose while the next one is composed with a four-tick deadline. Mode 1
- * may defer the first appearance; mode 3 applies that policy on all ports
- * for the credits parade. Stand-ins prefer the requested direction.
+ * may defer the first appearance; mode 3 is for offscreen parade prefetch
+ * on all ports. Stand-ins prefer the requested direction.
  * Internal UI mode 4 remains patient and uses voluntary/idle slices. */
 static uint8_t body_lazy, body_priority;
 void bodyspr_lazy(int on)                     /* 1: a citizen may be skipped, 2: never skip, 3: S2-7 */
@@ -1966,6 +1970,33 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         }
     }
 #endif
+    /* Horizontal facings are exact mirrors of the same stride: body_setup
+     * uses the same yaw for 1 and 2, and only direction 2 flips the image.
+     * A complete opposite pose can satisfy the turn now, without waiting
+     * for the shared drawing canvas. Restrict to the same look, status and
+     * stride; never borrow another resident's pixels. */
+    if (dir == 1 || dir == 2) {
+        CacheEnt *opposite = cache_get(CK_BODY, resident_id, key ^ 3u, lh, 0xFFFFFFFFu, 1);
+        if (opposite) {
+            const uint8_t *src = opposite->img.pix;
+            int y, x;
+            if (job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) job_abort();
+            e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
+            if (e) {
+                uint8_t *dst = (uint8_t *)e->img.pix;
+                /* If the source was the only unpinned block, allocation
+                 * reused it. Read both pixels before storing either. */
+                for (y = 0; y < BODYSPR_H; ++y)
+                    for (x = 0; x < BODYSPR_W / 2; ++x) {
+                        int a = y * BODYSPR_W + x, b = y * BODYSPR_W + BODYSPR_W - 1 - x;
+                        uint8_t left = src[a], right = src[b];
+                        dst[a] = right; dst[b] = left;
+                    }
+                m->ei = (uint8_t)(e - ent);
+                return body_result(e);
+            }
+        }
+    }
     if (body_lazy >= 3 && job.on && !job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) {
         /* Another resident owns the job slot. Keep this resident's last
          * complete pose visible while waiting for that work to finish. */
@@ -2021,6 +2052,9 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
      * one. Unpack only when starting a job above or rendering here. */
     if (!have_look) look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
     job_reap();
+    /* A visible hard request can overtake its own unfinished prefetch.
+     * Retire the hidden copy before allocating a second copy of the pose. */
+    if (job_for(CK_BODY, resident_id, lh, key, 0xFFFFFFFFu)) job_abort();
     e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
     if (!e) return NULL;     /* a caller exceeded the documented batch capacity */
     sanitize(&L);
@@ -2199,6 +2233,7 @@ void portrait_cache_reset(void)
 {
     body_batch = 0;
     body_priority = 0;
+    body_lazy = 0;
     memset(body_pins, 0, sizeof body_pins);
     cache_ready = 0;
     fake_on = 0;
