@@ -126,6 +126,22 @@ for the solid model, the existing translucent billboard path is available
 instead of an unconditional omission.
 Full cartridge/disc rendering and frame costs remain to be verified.
 
+## Follow-up: PS1 model poses and GBA cache allocation
+
+The existing 3D plush model now deforms around its ground root for
+crouching and uses a compact, rotating tuck through the twelve-tick
+dodge-roll interval. The upper head/accessory geometry is preserved
+during crouching; roll travel determines facing when movement is known.
+Arm/leg poses brace during damage instead of continuing to run. Roll
+lighting rotates with the model. If the entire model submits no polygons,
+the existing billboard path can provide the character instead. Same-tick
+teleports reset the motion integrator instead of retaining stale velocity.
+The GBA one-block chibi allocator now selects its first free block or
+oldest eligible victim directly, preserving the original pins, grace
+period, tie order and multi-block policy. Host pose/motion regressions
+cover the local geometry contract; exact-source visual and FPS checks
+remain necessary.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
