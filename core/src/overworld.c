@@ -1351,6 +1351,10 @@ static void story_draw(void)
             if (top >= 0) { dh = 1; dh_top = (int16_t)top; dh_band = b; }
         }
     }
+#ifdef DOOMO_PLATFORM_GBA
+    if (!ow.pause && !ui_dialog_active() && scene_top() == &SCENE_STORY)
+        bodyspr_warm_turns(playas_avatar(), ow.dir);
+#endif
 }
 
 const DoomoScene SCENE_STORY = {
