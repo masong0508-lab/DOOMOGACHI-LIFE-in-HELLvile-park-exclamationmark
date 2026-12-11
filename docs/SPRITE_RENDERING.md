@@ -270,6 +270,33 @@ not a redefinition of the 30 FPS goal. The command
 the default developer profile remains report-only. CI propagates the
 actual command exit status rather than masking failures with grep.
 
+## Follow-up: reduce portrait-card layer overdraw and obsolete focus work
+
+The GBA/native free-play portrait frame draws the rounded outline only
+where the next opaque layer will not cover it, and skips the central
+upper-fill rectangle overwritten by the lower band. Corners, checker
+seam, decorative hearts, image dimensions and palette remain unchanged.
+PS1, Dreamcast and PS2 retain the original painter. A normal 54x62 frame
+avoids 3,658 redundant pixel writes (2,808 outline and 850 inner fill).
+An isolated C harness with clipped pixel primitives and UBSan compared
+3,500 varying/clipped layouts (134,400,000 framebuffer byte comparisons)
+with zero mismatches. A native integration test compares the real UI
+painter across 90 scale/style/position combinations; CI must run it.
+
+A focus request now retires a mismatched previous focused job even when
+the requested portrait is already cached. Previously, the exact-hit path
+skipped standin(), so the abandoned job's forced slices could continue
+on a cached selection. Matching work and unrelated dialogue/creator
+jobs retain their policies. The GBA host-policy regression checks that
+returning to a cached resident does not finish obsolete foreground
+slices under the restricted timing fixture.
+
+Roster CI summaries now include vblank-gap histograms alongside FPS,
+logic throughput and transition latency; the raw profiler command log
+is uploaded too. Do not infer a new FPS result from the fill-work
+reduction. The verified preceding baseline remains 30.0 FPS down/page,
+28.9 reverse, 28.3 cold, 29.6 settled and 30.0 resident detail.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
