@@ -803,6 +803,7 @@ typedef struct Job {
     uint8_t  si;                /* SP2: draws new content behind a stand-in (or nothing: hold 3) */
 #if defined(DOOMO_PLATFORM_GBA)
     uint8_t  combat;            /* same-look stand-in allows a fixed quota per drawn frame */
+    uint8_t  warm;              /* optional idle-only facing job (uses alignment padding) */
 #endif
     uint32_t t0;                /* the tick it started */
     uint32_t last;              /* SP2: the tick of its last slice (the platform's patience) */
@@ -819,6 +820,14 @@ typedef struct Job {
     PCtx     c;
 } Job;
 static Job job;
+static inline int job_is_warm(void)
+{
+#if defined(DOOMO_PLATFORM_GBA)
+    return job.on && job.warm;
+#else
+    return 0;
+#endif
+}
 static int job_stale(void) { return job.si ? PC_STALE_SI : PC_STALE; }
 
 /* SP2: the content of the last few finished jobs (kind, resident, look and the key without its phase, hashed).
@@ -1165,6 +1174,7 @@ static int job_begin(int kind, int rid, uint32_t key, uint32_t look, const Doomo
     job.si = 0;
 #if defined(DOOMO_PLATFORM_GBA)
     job.combat = 0;
+    job.warm = 0;
 #endif
     job.fq_tick = now() - 1;
     job.kind = (uint8_t)kind;
@@ -1222,6 +1232,9 @@ static void job_slice(void)
     PCtx *c = &job.c;
     int st;
     if (job.step && pcv.gen != job.gen) {
+        /* A speculative turn may never gain an urgent deadline by
+         * repeatedly losing the shared composition canvas. */
+        if (job_is_warm()) { job_abort(); return; }
         job.step = SL_SETUP;
         if (job.restarts < 255) job.restarts++;
         if (job.restarts == 2 && !job.urgent) {
@@ -1289,6 +1302,7 @@ static void job_slice(void)
  * says; the rest of the budget asks the platform. */
 static void job_pump(void)
 {
+    if (job_is_warm()) return;      /* only the idle callback can advance a speculative turn */
 #if defined(DOOMO_PLATFORM_GBA)
     if (job.on && job.combat && job.restarts < 5) {
         int i;
@@ -1364,13 +1378,28 @@ static struct {
 
 static const DoomoResident *res_of(int rid, int *status);
 static int pf_start(void);
+#if defined(DOOMO_PLATFORM_GBA)
+static struct {
+    uint32_t tick;
+    int16_t rid;
+    uint8_t dir, on;
+} warm_req;
+static int body_warm_start(void);
+#endif
 
 DOOMO_STATIC_ASSERT(3 * SL_N == PORTRAIT_SLICE_CLASSES, slice_classes_match_portrait_h);
 
 int portrait_idle_next(void)
 {
     if (!cache_ready) return -1;
+#if defined(DOOMO_PLATFORM_GBA)
+    /* The overworld renews this request only after a completed visible
+     * draw. A different scene or skipped frame stops speculative work. */
+    if (job_is_warm() && (!warm_req.on || warm_req.tick != now())) job_abort();
+    if (!job.on && !pf_start() && !body_warm_start()) return -1;
+#else
     if (!job.on && !pf_start()) return -1;
+#endif
     return slice_class();
 }
 
@@ -1526,6 +1555,7 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     Phase p, q;
     CacheEnt *e;
     int exact;
+    if (job_is_warm()) job_abort();  /* visible portraits outrank idle facing preparation */
     base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
     key = base | phase_of(kind, rid, expr, status, l, d, t, &p);
     if (job_for(kind, rid, lh, base, 0xFFFFFF00u)) job.want = t;
@@ -1842,6 +1872,7 @@ static int body_job_start(const DoomoResident *r, int rid, uint32_t key, uint32_
     job.fq_tick = now() - 1;
 #if defined(DOOMO_PLATFORM_GBA)
     job.combat = 0;
+    job.warm = 0;
 #endif
     job.kind = CK_BODY;
     job.e = (int8_t)(e - ent);
@@ -1861,6 +1892,67 @@ extern const uint8_t *gba_body_pose_find(const DoomoResident *r, int id, int dir
 extern const uint8_t *gba_body_pose_find_hint(const DoomoResident *r, int id, int dir, int frame,
                                            uint16_t *hint);
 extern int gba_body_pose_decode(const uint8_t *pose, uint8_t *out);
+#endif
+
+#if defined(DOOMO_PLATFORM_GBA)
+/* Only the completed overworld draw requests this; no painter or
+ * cache claim runs here. A normal foreground body request can promote
+ * the matching work, or discard it when another pose is needed. */
+void bodyspr_warm_turns(int resident_id, int dir)
+{
+    if (job_is_warm() && ent[job.e].rid != resident_id) job_abort();
+    warm_req.rid = (int16_t)resident_id;
+    warm_req.dir = (uint8_t)(dir & 3);
+    warm_req.tick = now();
+    warm_req.on = 1;
+    if (job_is_warm()) job.want = warm_req.tick;
+}
+
+static int body_warm_start(void)
+{
+    const DoomoResident *r;
+    DoomoLook L;
+    DoomoDeep G = doomo_deep_zero;
+    uint32_t lh, key;
+    int status, free_n = 0, i, rid, old_lazy;
+    uint8_t dirs[3] = { 0, 3, 1 };
+    if (!warm_req.on || warm_req.tick != now() || body_batch || job.on) return 0;
+    /* Reserve headroom for newly visible characters. The ordinary soft
+     * allocator always selects a free block before any occupied block,
+     * so this optional work never evicts an existing image. */
+    for (i = 0; i < PC_BLOCKS && free_n < 4; ++i)
+        if (owner[i] == PC_FREE) ++free_n;
+    if (free_n < 4) return 0;
+    rid = warm_req.rid;
+    r = res_of(rid, &status);
+    look_for_stage(RES_LOOK_VIEW(r), RES_STAGE(r), &L);
+    look_gene_deep(r, LV_CHIBI, &G);
+    lh = look_hash(&L) ^ deep_hash(&G, 1) ^ look_run_hash(rid, 1);
+    if (warm_req.dir == 0) { dirs[0] = 3; dirs[1] = 0; }
+    for (i = 0; i < 3; ++i) {
+        int dir = dirs[i];
+        key = (uint32_t)dir | ((uint32_t)status << 12);
+        if (cache_get(CK_BODY, rid, key, lh, 0xFFFFF003u, 0)) continue;
+        /* One horizontal facing is sufficient: its exact opposite can
+         * be mirrored in foreground without waiting for the painter. */
+        if (dir == 1 && cache_get(CK_BODY, rid, key ^ 3u, lh, 0xFFFFF003u, 0)) continue;
+#if defined(GBA_BODY_POSES)
+        /* A canonical ROM pose already decodes immediately on demand. */
+        if (gba_body_pose_find(r, rid, dir, 0)) continue;
+#endif
+        old_lazy = body_lazy;
+        body_lazy = 4;
+        if (body_job_start(r, rid, key, lh, &L, status, dir, 0)) {
+            job.warm = 1;
+            body_lazy = (uint8_t)old_lazy;
+            return 1;
+        }
+        body_lazy = (uint8_t)old_lazy;
+        break;
+    }
+    warm_req.on = 0;            /* no further work until the next draw */
+    return 0;
+}
 #endif
 
 const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
@@ -1926,10 +2018,21 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     }
     lh = lhl ^ look_run_hash(resident_id, 1);             /* chibi sees only DFF_CHIBI fields */
     key = (uint32_t)(dir | (frame << 2)) | ((uint32_t)status << 12);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (job_is_warm() && body_lazy == 2 &&
+        job_for(CK_BODY, resident_id, lh, key, 0xFFFFF003u)) {
+        /* A predicted facing is now needed. Preserve its completed
+         * slices and give it the usual visible-body deadline. */
+        job.warm = 0;
+        job.urgent = 1;
+        job.t0 = job.want = now();
+        job.fq_tick = now() - 1;
+    }
+#endif
     /* A stride changes every three/five ticks. Finish the requested
      * direction even if that exact stride is no longer being requested;
      * discard an unfinished facing when this same resident turns again. */
-    if (body_lazy && job.on && job_for(CK_BODY, resident_id, lh, key, 0xFFFFF000u)) {
+    if (body_lazy && job.on && !job_is_warm() && job_for(CK_BODY, resident_id, lh, key, 0xFFFFF000u)) {
         if (body_lazy <= 2 && job.bdir != dir) job_abort();
         else job.want = now();
     }
@@ -1940,7 +2043,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
      * takes precedence over a hidden background job on every port,
      * including synchronous body renderers. Retire it before pumping:
      * slices of a job we are about to discard only delay this turn. */
-    if (body_priority && job.on &&
+    if (body_priority && job.on && !job_is_warm() &&
         !job_for(CK_BODY, resident_id, lh, key, 0xFFFFF003u) &&
         !cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 0))
         job_abort();
@@ -1948,14 +2051,14 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
      * keep later residents facing the wrong way. A genuinely new facing
      * outranks stride refinement, while another new-facing job finishes
      * its bounded share first. No partial body is ever made visible. */
-    if (body_lazy && body_lazy <= 3 && job.on && job.kind == CK_BODY &&
+    if (body_lazy && body_lazy <= 3 && job.on && !job_is_warm() && job.kind == CK_BODY &&
         !job_for(CK_BODY, resident_id, lh, key, 0xFFFFF003u) &&
         !cache_get(CK_BODY, resident_id, key, lh, 0xFFFFF003u, 0)) {
         const CacheEnt *pending = &ent[job.e];
         if (cache_get(CK_BODY, pending->rid, pending->key, pending->look, 0xFFFFF003u, 0))
             job_abort();
     }
-    if (job.on && job.kind == CK_BODY) job_pump();
+    if (job.on && !job_is_warm() && job.kind == CK_BODY) job_pump();
     /* B: try the entry this body was found in last time before the general lookup. It is accepted only when it
      * passes the very test cache_get applies (kind, ready, resident, look hash including the deep run, key), so a
      * look, species, status, run or facing change, an eviction or a reuse of its blocks all fail it and fall through
@@ -1973,6 +2076,9 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         m->ei = (uint8_t)(e - ent);
         return body_result(e);
     }
+    /* Exact visible hits can leave an idle job alone; a miss cannot
+     * wait behind speculative work for a different facing or resident. */
+    if (job_is_warm()) job_abort();
 #if defined(GBA_BODY_POSES)
     {
         uint16_t hint = 0;
@@ -2138,6 +2244,7 @@ const DoomoImage *fighter_image(int resident_id, int view, int anim, int weapon_
     DoomoLook L;
     DoomoDeep D;
     cache_init();
+    if (job_is_warm()) job_abort();
     r = res_of(resident_id, &status);
     view = DOOMO_CLAMP(view, 0, 4);
     anim = DOOMO_CLAMP(anim, 0, 6);
@@ -2276,6 +2383,9 @@ void portrait_cache_reset(void)
     si_ticks = PC_STANDIN;
     hold_patient = 0;
     pf.on = 0;
+#if defined(DOOMO_PLATFORM_GBA)
+    warm_req.on = 0;
+#endif
     cache_init();
 }
 
