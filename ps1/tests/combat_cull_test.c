@@ -14,6 +14,8 @@
 #include COMBAT_SOURCE
 
 DoomoActor doomo_actors[ACTOR_MAX];
+static int actor_end;
+int actor_slot_limit(void) { return actor_end; }
 DoomoTown doomo_town;
 static DoomoBillboard storage[DOOMO_FRAME_BB_MAX];
 DoomoBillboard *const doomo_frame_bb = storage;
@@ -43,7 +45,7 @@ const DoomoImage *actor_image(const DoomoActor *actor, int *flags, int *scale, i
     *flags = BB_SHADOW | (slot & 1 ? BB_FLIPX : 0);
     *scale = 200 + slot;
     *zoff = slot % 7;
-    return actor->aux ? NULL : &images[slot];
+    return actor->aux || (IS_DEMON(actor->type) && actor->state == AST_DORMANT) ? NULL : &images[slot];
 }
 
 const DoomoImage *fighter_image(int resident, int view, int anim, int weapon)
@@ -59,6 +61,7 @@ static void reset(DoomoView3D *v)
     int i;
     memset(v, 0, sizeof *v);
     memset(doomo_actors, 0, sizeof doomo_actors);
+    actor_end = 0;
     memset(&doomo_player, 0, sizeof doomo_player);
     memset(&combat_px, 0, sizeof combat_px);
     memset(&combat_st, 0, sizeof combat_st);
@@ -80,6 +83,7 @@ static void actor(int slot, fix16 x, fix16 y)
 {
     DoomoActor *a = &doomo_actors[slot];
     a->flags = AF_USED;
+    if (slot >= actor_end) actor_end = slot + 1;
     a->x = x; a->y = y; a->z = INT2FIX(slot % 5);
     a->type = slot & 1 ? THING_PROP_BARREL : THING_IMPLING;
 }
@@ -171,6 +175,29 @@ static void ordering_and_body(void)
     CHECK(v.sprites[v.player_sprite].light == 3 && (v.sprites[v.player_sprite].flags & BB_TRANSLUCENT));
 }
 
+static void dormant_and_sparse(void)
+{
+    DoomoView3D v;
+    reset(&v);
+    actor(0, INT2FIX(32), 0);
+    doomo_actors[0].state = AST_DORMANT;
+    actor(ACTOR_MAX - 1, INT2FIX(64), 0);
+    render(&v, "dormant-sparse");
+    CHECK(v.sprite_count == 1);
+    CHECK(image_id(v.sprites[0].img) == ACTOR_MAX - 1);
+    if (!transcript) CHECK(calls == 1 && image_count == 1);
+    doomo_actors[0].state = AST_CHASE;
+    render(&v, "awakened-sparse");
+    CHECK(v.sprite_count == 2);
+    CHECK(image_id(v.sprites[0].img) == 0);
+    CHECK(image_id(v.sprites[1].img) == ACTOR_MAX - 1);
+    doomo_actors[ACTOR_MAX - 1].flags = 0;
+    actor_end = 1;
+    render(&v, "trimmed-sparse");
+    CHECK(v.sprite_count == 1);
+    CHECK(image_id(v.sprites[0].img) == 0);
+}
+
 static uint32_t random_state = UINT32_C(0x584ca107);
 static uint32_t next_random(void)
 {
@@ -232,6 +259,7 @@ int main(int argc, char **argv)
     if (argc > 1 && !transcript) return EXIT_FAILURE;
     boundaries();
     ordering_and_body();
+    if (!transcript) dormant_and_sparse(); /* new fixture, not part of legacy comparison */
     seeded_layouts();
     map_layout(&map_def_bone_cathedral);
     map_layout(&map_def_graveyard_shift);
