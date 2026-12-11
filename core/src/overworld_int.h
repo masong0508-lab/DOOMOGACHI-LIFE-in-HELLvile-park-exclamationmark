@@ -72,7 +72,7 @@ enum { EMO_NONE, EMO_TALK, EMO_HEART, EMO_NOTE, EMO_ZZZ, EMO_SWEAT, EMO_SKULL,
 typedef struct OwState {
     int32_t px, py;          /* player, q4                                   */
     uint8_t dir, moving, running;
-    uint16_t anim;
+    uint16_t anim;           /* stride phase in 1/15-frame units, 0..59 */
     int16_t push_t;          /* ticks spent pushing into a door             */
     int8_t last_cx, last_cy; /* cell for trigger edges                      */
     int32_t camx, camy;      /* camera centre, q4                            */
@@ -279,5 +279,18 @@ void owfx_world_to_screen(int32_t x, int32_t y, int *sx, int *sy);
 
 /* (ST1) the left stick's walking speed, 1/256 of the walk (overworld.c) */
 int ow_stick_speed_q8(int mag, int run);
+/* One stride frame takes five walking ticks or three running ticks.
+ * Integrate phase rather than reinterpreting elapsed ticks at a new rate. */
+static inline uint16_t ow_stride_step(uint16_t phase, int moved, int running)
+{
+    if (!moved) return 0;
+    phase = (uint16_t)(phase + (running ? 5 : 3));
+    return phase >= 60 ? (uint16_t)(phase - 60) : phase;
+}
+static inline int ow_stride_frame(uint16_t phase)
+{
+    return (phase >= 30 ? 2 : 0) + (phase >= 45 || (phase >= 15 && phase < 30));
+}
+void ow_add_billboard(int32_t x, int32_t y, int z, const DoomoImage *img, int flags, int light);
 
 #endif
