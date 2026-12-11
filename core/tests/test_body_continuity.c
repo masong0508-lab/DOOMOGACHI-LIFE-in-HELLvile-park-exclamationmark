@@ -491,6 +491,65 @@ TEST(body_continuity_gba_idle_warm_yields_to_foreground_miss)
     town_free(b);
 }
 
+TEST(body_continuity_gba_idle_warm_respects_spare_capacity)
+{
+    enum { IDS = 5, POSES = 69 };
+    int ids[IDS], i;
+    uint32_t uid[POSES];
+    const DoomoImage *img;
+    for (i = 0; i < IDS; ++i) {
+        ids[i] = continuity_resident(9450u + (uint32_t)i * 53u);
+        CHECK(ids[i] >= 0);
+    }
+    portrait_cache_reset();
+    portrait_cache_clock(920, 0);
+    bodyspr_lazy(0);
+    /* The GBA has 72 blocks. Leave three free, deliberately below the
+     * four-block threshold. This includes only five poses for the last
+     * resident, so its back direction has not yet been drawn. */
+    for (i = 0; i < POSES; ++i) {
+        img = bodyspr_image(ids[i / 16], (i / 4) & 3, i & 3);
+        CHECK(img != NULL);
+        uid[i] = img->uid;
+    }
+    bodyspr_warm_turns(ids[4], 0);
+    CHECK(portrait_idle_next() < 0);
+    CHECK(!portrait_job_on());
+    for (i = 0; i < POSES; ++i) {
+        img = bodyspr_image(ids[i / 16], (i / 4) & 3, i & 3);
+        CHECK(img != NULL);
+        CHECK_EQ_U(img->uid, uid[i]);
+    }
+    portrait_cache_reset();
+    for (i = 0; i < IDS; ++i) town_free(ids[i]);
+}
+
+TEST(body_continuity_gba_idle_warm_can_promote_matching_turn)
+{
+    int id = continuity_resident(9461u), i, ready = 0;
+    uint8_t front[BODY_BYTES], back[BODY_BYTES];
+    const DoomoImage *img;
+    CHECK(id >= 0);
+    expected_body(id, 0, 0, front);
+    expected_body(id, 3, 0, back);
+    portrait_cache_reset();
+    portrait_cache_clock(930, 0);
+    CHECK(body_matches(bodyspr_image_player(id, 0, 0), front));
+    bodyspr_warm_turns(id, 0);
+    CHECK(portrait_idle_next() >= 0);
+    portrait_idle_run();
+    body_continuity_timing_reset();
+    for (i = 0; i <= 4; ++i) {
+        portrait_cache_clock(931u + (uint32_t)i, 0);
+        img = bodyspr_image_player(id, 3, 0);
+        CHECK(body_matches(img, front) || body_matches(img, back));
+        if (body_matches(img, back)) { ready = 1; break; }
+    }
+    CHECK_MSG(ready, "promoted back-facing job missed the four-tick deadline");
+    portrait_cache_reset();
+    town_free(id);
+}
+
 static void moving_body_catches_up(int stride_ticks)
 {
     static uint8_t poses[4][4][BODY_BYTES];
