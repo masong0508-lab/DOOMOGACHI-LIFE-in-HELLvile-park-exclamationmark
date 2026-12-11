@@ -955,6 +955,27 @@ static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int
 {
     int n = (w * h + PC_BLOCK - 1) / PC_BLOCK, s, best = -1, k, e;
     uint32_t best_cost = 0xFFFFFFFFu, t = now();
+#if defined(DOOMO_PLATFORM_GBA)
+    /* The crowded overworld predominantly claims one-block chibis.
+     * Avoid the nested run loop and preserve its exact first-free/LRU
+     * selection, pin checks and soft two-tick grace. */
+    if (n == 1) {
+        for (s = 0; s < PC_BLOCKS; ++s) {
+            int o = owner[s];
+            uint32_t cost;
+            if (o == PC_FREE) { best = s; break; }
+            if (ent[o].busy ||
+                (body_batch && ((body_pins[o >> 5] >> (o & 31)) & 1u)) ||
+                (soft && t - ent[o].tick < 2u)) continue;
+            cost = ent[o].stamp + 1;
+            if (cost < best_cost) {
+                best_cost = cost;
+                best = s;
+                if (!cost) break;
+            }
+        }
+    } else
+#endif
     for (s = 0; s + n <= PC_BLOCKS; s++) {
         uint32_t cost = 0;
         for (k = 0; k < n; k++) {
