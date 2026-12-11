@@ -46,6 +46,24 @@ extern OwFrame owf;
 extern const DoomoMap *ow_frame_map;
 extern const uint8_t ow_bayer[16];
 
+/* The native and PS2 billboard contract: 0 means 1x, otherwise 8.8
+ * scale clamped to 0.25..4x. Round extents before projecting the feet. */
+static inline int ow_billboard_q8(const DoomoBillboard *b)
+{
+    return DOOMO_CLAMP(b->scale ? b->scale : 256, 64, 1024);
+}
+static inline int ow_scaled_extent(int n, int q8)
+{
+    return DOOMO_MAX(1, (n * q8 + 128) >> 8);
+}
+/* Exact nearest-neighbour source coordinate for a clipped destination
+ * pixel. Avoid 64-bit arithmetic for all normal cartridge images. */
+static inline unsigned ow_scaled_sample(unsigned at, unsigned src, unsigned dst)
+{
+    return at <= 65535u ? (at * src) / dst :
+           (unsigned)(((uint64_t)at * src) / dst);
+}
+
 /* copy src rows (stride sstride) to screen x [x0, x1), rows [y0, y1) */
 void ow_blit(int x0, int x1, int y0, int y1, const uint8_t *src, int sstride) IWRAM_CALL;
 /* ground rows of one cell row from lit tiles (see ow.iwram.c) */
