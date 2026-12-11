@@ -154,9 +154,18 @@ cache misses, portrait/fighter work and changed residents take precedence.
 A matching visible request can promote the existing partial job to the
 usual four-tick deadline. Optional work never escalates a clobbered
 canvas into forced foreground slices, and still obeys all cache pins.
-The GBA-branch regression checks first-draw direction and cancellation
-under an intentionally restricted slice budget. Exact cartridge timing
-remains to be measured.
+The GBA-branch regressions check first-draw direction, cancellation,
+promotion and spare-capacity protection under a restricted slice budget.
+
+Unscaled GBA props and demons now use the same early screen-envelope
+test as procedural bodies, including shadow-only intersections and
+raised terrain. A cheap horizontal rejection precedes the terrain
+lookup. Fully clipped scenery no longer consumes billboard-list capacity;
+marker/emote bounds and the actual renderer remain independent. Q4
+billboard coordinates convert to Q16 without shifting signed negative
+remainders. The linked-cartridge fixture checks varied image dimensions
+against both the early predicate and final renderer. Exact cartridge
+timing remains to be measured.
 
 ## GBA drawing optimizations
 
