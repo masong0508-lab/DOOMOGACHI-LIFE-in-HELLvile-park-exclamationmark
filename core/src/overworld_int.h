@@ -251,6 +251,7 @@ int  ow_prop_blocks(int32_t x, int32_t y, int r);
 /* Body and ground shadow against this billboard batch's exact GBA view.
  * This does not decide whether an overhead marker or emote is visible. */
 int  ow_body_in_view(int32_t x, int32_t y, int z);
+int  ow_image_in_view(int32_t x, int32_t y, int z, const DoomoImage *img, int flags);
 #endif
 
 /* overworld_fx.c */
