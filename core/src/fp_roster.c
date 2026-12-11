@@ -204,6 +204,11 @@ static void warm_card_faces(void)
     int id, j, k;
     const DoomoResident *r;
     if (!n_ids) return;
+#if defined(DOOMO_PLATFORM_GBA)
+    /* draw_card owns the single idle-only request during held navigation.
+     * Don't queue a second portrait that the cursor is leaving. */
+    if (!rs->filter_open && btn_down(BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT)) return;
+#endif
     if (rs->stable > 1 && (rs->stable & 3) != 0) return;
     id = ids[rs->sel];
     r = fp_res(id);
@@ -516,7 +521,12 @@ static void draw_card(const Layout *L, int style)
      * partial bust slice: that reset the canvas's generation and made
      * the high-resolution portrait repeatedly restart. Instead the
      * cheap UI silhouette stands in until the focused face is ready. */
-    (void)fp_portrait_streamed(px, y + 6, id, 1, -1, WIN_MINT);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (!rs->filter_open && btn_down(BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT))
+        (void)fp_portrait_browsing(px, y + 6, id, 1, -1, WIN_MINT);
+    else
+#endif
+        (void)fp_portrait_streamed(px, y + 6, id, 1, -1, WIN_MINT);
     ty = y + PORTRAIT_H + 13;
     ui_text_center(x + w / 2, ty, r->name, st->text);
     ty += FONT_LINE;
