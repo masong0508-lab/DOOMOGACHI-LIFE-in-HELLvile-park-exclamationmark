@@ -121,6 +121,8 @@ int  fp_chibi(int id, int x, int y, int dir, int frame, int flags);
 /* Bust portrait in a frame (w = 48*scale + 6). Expression from mood when
  * expr < 0. Throttles new renders like fp_chibi (shows a placeholder). */
 void fp_portrait(int x, int y, int id, int scale, int expr, int style);
+/* Shared opaque portrait frame painter; dimensions include the border. */
+void fp_portrait_frame(int x, int y, int w, int h, int style);
 int  fp_portrait_streamed(int x, int y, int id, int scale, int expr, int style);
 #if defined(DOOMO_PLATFORM_GBA)
 int  fp_portrait_browsing(int x, int y, int id, int scale, int expr, int style);
