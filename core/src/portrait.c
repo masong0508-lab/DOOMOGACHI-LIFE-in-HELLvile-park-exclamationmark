@@ -2126,16 +2126,22 @@ const DoomoImage *fighter_image(int resident_id, int view, int anim, int weapon_
     e = cache_find(CK_FIGHTER, resident_id, key, lh, 0xFFFFFFFFu);
 #if defined(DOOMO_PLATFORM_GBA)
     {
-        const uint32_t pose_mask = ~(7u << 3); /* same camera facing, weapon, and status */
-        if (job_for(CK_FIGHTER, resident_id, lh, key, pose_mask)) {
+        /* Only the four ordinary strides may substitute for each other.
+         * Fire, roll and damage are gameplay cues, not cosmetic strides.
+         * An obsolete view/weapon/critical transition must not keep the
+         * single fighter job slot occupied. */
+        const uint32_t pose_mask = ~(3u << 3);
+        if (job.on && job.kind == CK_FIGHTER &&
+            (anim >= 4 || !job_for(CK_FIGHTER, resident_id, lh, key, pose_mask)))
+            job_abort();
+        if (anim < 4 && job_for(CK_FIGHTER, resident_id, lh, key, pose_mask)) {
             job.want = now();
             job_pump();
             if (!e) e = cache_find(CK_FIGHTER, resident_id, key, lh, 0xFFFFFFFFu);
         }
-        if (!e && anim != 5) {
+        if (!e && anim < 4) {
             CacheEnt *old = cache_find(CK_FIGHTER, resident_id, key, lh, pose_mask);
-            /* An ended dodge roll must recover immediately. */
-            if (old && ((old->key >> 3) & 7u) != 5u) {
+            if (old) {
                 job_reap();
                 if (job.on && !job.si && !job.urgent && !job_hold) job_abort();
                 if (!job.on) {
