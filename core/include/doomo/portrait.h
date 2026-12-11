@@ -69,6 +69,11 @@ const DoomoImage *portrait_image(int resident_id, int expr);
 /* Selected portrait, not for a grid: cache hit returns at once; otherwise
  * compose in 26 slices with a ~12-tick deadline, without another buffer. */
 const DoomoImage *portrait_image_focused(int resident_id, int expr);
+#if defined(DOOMO_PLATFORM_GBA)
+/* Held roster navigation: matching ready bust or idle-only current job.
+ * No foreground composition; focused requests can promote the job. */
+const DoomoImage *portrait_image_scrolling(int resident_id, int expr);
+#endif
 const DoomoImage *bodyspr_image(int resident_id, int dir, int frame);
 /* Deferred body lists: retain at least 48 distinct body images until end.
  * GBA/PS2 have 72 slots; native has 96 for wider reference viewports.
