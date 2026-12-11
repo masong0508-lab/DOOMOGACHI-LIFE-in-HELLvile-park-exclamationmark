@@ -1093,8 +1093,7 @@ int ow_body_in_view(int32_t x, int32_t y, int z)
 
 static void build_billboards(void)
 {
-    int32_t vx0 = ow.camx - 640 * OWQ, vx1 = ow.camx + 640 * OWQ;
-    int32_t vy0 = ow.camy - 700 * OWQ, vy1 = ow.camy + 520 * OWQ;
+    int32_t draw_x, draw_y, vx0, vx1, vy0, vy1;
     int i, cx, cy, z, frame;
     const DoomoImage *player_img;
     /* Keep prop animation on the overworld's simulation clock. A dialogue
@@ -1103,13 +1102,16 @@ static void build_billboards(void)
      * host reference when their dialogue captures land a tick apart. */
     uint32_t t = ow.t, t5 = t / 5;
     ow_bb_count = 0;
+    /* Match ow_view_fill: the broad prefilter must follow the rendered
+     * camera, not the unshifted follow target during a scripted creep or shake. */
+    ow_cam_offset(&draw_x, &draw_y);
+    draw_x += ow.camx + view_shake(0);
+    draw_y += ow.camy + view_shake(1);
+    vx0 = draw_x - 640 * OWQ; vx1 = draw_x + 640 * OWQ;
+    vy0 = draw_y - 700 * OWQ; vy1 = draw_y + 520 * OWQ;
 #ifdef DOOMO_PLATFORM_GBA
-    {
-        int32_t ox, oy;
-        ow_cam_offset(&ox, &oy);
-        ow_body_scroll_x = (((ow.camx + ox + view_shake(0)) / OWQ) / 4 - 120) & ~1;
-        ow_body_scroll_y = ((ow.camy + oy + view_shake(1)) / OWQ) / 4 - 80;
-    }
+    ow_body_scroll_x = ((draw_x / OWQ) / 4 - 120) & ~1;
+    ow_body_scroll_y = (draw_y / OWQ) / 4 - 80;
 #endif
     frame = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
     player_img = bodyspr_image_player(playas_avatar(), ow.dir, frame);
@@ -1129,8 +1131,8 @@ static void build_billboards(void)
      * chibi width, shadows, hops and overhead markers. Avoid rendering
      * dozens of off-screen bodies from the oversized story prefetch box. */
     if (ow.visit)
-        ownpc_add_billboards(ow.camx - 544 * OWQ, ow.camy - 368 * OWQ,
-                             ow.camx + 544 * OWQ, vy1);
+        ownpc_add_billboards(draw_x - 544 * OWQ, draw_y - 368 * OWQ,
+                             draw_x + 544 * OWQ, vy1);
     else
 #endif
         ownpc_add_billboards(vx0, vy0, vx1, vy1);
