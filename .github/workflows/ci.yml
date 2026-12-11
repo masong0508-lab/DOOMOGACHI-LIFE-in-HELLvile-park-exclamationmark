@@ -437,7 +437,7 @@ jobs:
             echo
             echo '## GBA resident portraits: cold face, scrolling, settled face, resident screen'
             echo '~~~'
-            grep -E '^harness: (fps|logic|latency)|profile-roster-scroll|error|FAIL|expected' gba/build/roster_profile_command.log || true
+            grep -E '^harness: (fps|gaps|logic|latency)|profile-roster-scroll|error|FAIL|expected' gba/build/roster_profile_command.log || true
             echo '~~~'
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$rc"
@@ -555,6 +555,7 @@ jobs:
             gba/build/play_idle_spikes.log
             gba/build/play_loop_spikes.log
             gba/build/roster_scroll.log
+            gba/build/roster_profile_command.log
             gba/build/shots/roster/
             gba/build/shots/speed/
             gba/build/shots/title/
