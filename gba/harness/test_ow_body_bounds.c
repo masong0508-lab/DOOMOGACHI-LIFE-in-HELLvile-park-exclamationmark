@@ -51,7 +51,7 @@ _Static_assert(offsetof(OwScratch, cam) + offsetof(OwCam, brake) + offsetof(TwSp
 typedef struct Game {
     struct mCore *core;
     color_t *video;
-    uint32_t visible, predicate, scroll_x, scroll_y, owf, ow;
+    uint32_t visible, predicate, image_predicate, scroll_x, scroll_y, owf, ow;
     uint32_t view_fill, world, story_draw, npc_add, floor_h, body, map, floor_z;
     uint32_t overlay_use, ow_scr, npc_count, bb_count, bb_list, dh;
     uint32_t scratch, image, bb, view, source;
@@ -175,6 +175,7 @@ static Game load_game(const char *rom, const char *nm, int reference_only)
     g.reference_only = reference_only;
     g.visible = sym(nm, "sprite_visible", 1);
     g.predicate = sym(nm, "ow_body_in_view", !reference_only);
+    g.image_predicate = sym(nm, "ow_image_in_view", !reference_only);
     g.scroll_x = sym(nm, "ow_body_scroll_x", !!g.predicate);
     g.scroll_y = sym(nm, "ow_body_scroll_y", !!g.predicate);
     g.map = sym(nm,"doomo_map",1); g.floor_z = sym(nm,"map_floor_z",!reference_only);
@@ -226,10 +227,10 @@ static Game load_game(const char *rom, const char *nm, int reference_only)
 /* Portable floor division is independent of the cartridge's arithmetic
  * shift. Q4 -> whole world units floors; the subsequent /4 truncates. */
 static int whole_world(int q4) { return q4 >= 0 ? q4 / 16 : -((-q4 + 15) / 16); }
-static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy, int q8)
+static unsigned pixel_union_size(Game *g, int qx, int qy, int z, int sx, int sy,
+                                 int w, int h, int flags)
 {
     int cx = whole_world(qx) / 4 - sx, fy = whole_world(qy) / 4 - sy;
-    int w = (16 * q8 + 128) / 256, h = (24 * q8 + 128) / 256;
     int surface = 0, floor_z = 0, half = w / 3 + 1;
     if (!g->reference_only) {
         int wx=whole_world(qx), wy=whole_world(qy);
@@ -251,10 +252,15 @@ static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy, int 
     for (y = 0; y < h && !(mask & 1u); ++y)
         for (x = 0; x < w; ++x)
             if (x0 + x >= 0 && x0 + x < W && y0 + y >= 0 && y0 + y < H) { mask |= 1u; break; }
-    for (y = -1; y <= 0; ++y)
+    if (flags & BB_SHADOW) for (y = -1; y <= 0; ++y)
         for (x = -half; x <= half; ++x)
             if (cx + x >= 0 && cx + x < W && fy + y >= 0 && fy + y < H) mask |= 2u;
     return mask;
+}
+static unsigned pixel_union(Game *g, int qx, int qy, int z, int sx, int sy, int q8)
+{
+    return pixel_union_size(g, qx, qy, z, sx, sy,
+                            (16 * q8 + 128) / 256, (24 * q8 + 128) / 256, BB_SHADOW);
 }
 static void setup_projection(Game *g, int sx, int sy)
 {
@@ -381,6 +387,47 @@ static void camera_checks(Game *g)
     }
     if(g->synthetic_views!=camera_cases)die("a synthetic camera skipped the real world build");
 }
+/* Real linked early prop/demon predicate versus the independent pixel
+ * envelope and the real renderer. Include odd widths, raised ground,
+ * negative coordinates, and shadow-only intersections. */
+static void image_bounds(Game *g)
+{
+    static const int dims[][2] = {{1,1},{3,7},{16,24},{48,64},{65,37},{96,80}};
+    unsigned i, j, k, f;
+    if (!g->image_predicate || g->reference_only) return;
+    for (i = 0; i < sizeof dims / sizeof *dims; ++i) {
+        int w = dims[i][0], h = dims[i][1];
+        int xs[] = {-w/2-2,-w/2,-w/2+1,-1,0,W-1,W+w/2-1,W+w/2,W+w/2+1};
+        int ys[] = {-2,-1,0,1,H-1,H,H+h-1,H+h,H+h+1};
+        g->core->busWrite16(g->core, g->image, (uint16_t)w);
+        g->core->busWrite16(g->core, g->image + 2, (uint16_t)h);
+        for (f = 0; f < 2; ++f) {
+            unsigned flags = f ? BB_SHADOW : 0;
+            g->core->busWrite8(g->core, g->bb + 18, (uint8_t)flags);
+            for (j = 0; j < sizeof xs / sizeof *xs; ++j)
+                for (k = 0; k < sizeof ys / sizeof *ys; ++k) {
+                    int sx = 10, sy = 10;
+                    int qx = (sx + xs[j]) * 64 + (int)((i+j)%16);
+                    int qy = (sy + ys[k]) * 64 + (int)((i+k)%16);
+                    int z = (int)((i+j+k)%5)*8 - 8;
+                    unsigned want = !!pixel_union_size(g,qx,qy,z,sx,sy,w,h,flags), early, actual;
+                    setup_projection(g,sx,sy);
+                    wr(g,g->bb,(uint32_t)((int64_t)qx*4096));
+                    wr(g,g->bb+4,(uint32_t)((int64_t)qy*4096));
+                    wr(g,g->bb+8,(uint32_t)((int64_t)z*65536));
+                    early=!!call(g,g->image_predicate,1,(uint32_t)qx,(uint32_t)qy,(uint32_t)z,g->image,flags,0);
+                    actual=!!call(g,g->visible,0,g->bb,0,0,0,0,0);
+                    ++cases;
+                    if ((early!=want || actual!=want) && failures++<12)
+                        fprintf(stderr,"image bounds %dx%d flags=%u at %d,%d early=%u renderer=%u want=%u\n",w,h,flags,xs[j],ys[k],early,actual,want);
+                }
+        }
+    }
+    g->core->busWrite16(g->core,g->image,16);
+    g->core->busWrite16(g->core,g->image+2,24);
+    g->core->busWrite8(g->core,g->bb+18,BB_SHADOW);
+}
+
 static void marker_checks(Game *g)
 {
     uint32_t scratch=rd(g,g->ow_scr), n=(uint32_t)si(g,g->npc_count), i, saved[10];
@@ -439,6 +486,7 @@ int main(int argc,char **argv)
     call(&g,g.overlay_use,1,5,0,0,0,0,0);
     bounds_cases(&g);
     fractional_bounds(&g);
+    image_bounds(&g);
     marker_checks(&g);
     printf("body bounds: %u cases, %u camera constructions, %u natural + %u synthetic world views, %u marker/emote cases, %u ARM calls\n",
            cases,camera_cases,g.natural_views,g.synthetic_views,marker_cases,g.calls);
