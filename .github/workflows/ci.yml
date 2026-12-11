@@ -219,6 +219,13 @@ jobs:
             -g -c gba/src/r3d_loops.s \
             -o gba/build/preflight/r3d_loops.o
 
+      - name: Check exact GBA range bounds on host
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
+            -DDOOMO_PLATFORM_GBA=1 -I core/include gba/harness/test_fixmath_range.c \
+            core/src/fixmath.c core/src/fixmath_table.c -o /tmp/gba-range
+          /tmp/gba-range
+
       - name: Check GBA quality tiers and occlusion-bin parity on host
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
