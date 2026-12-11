@@ -52,7 +52,7 @@ void figure_render(const DoomoLook *l, int status, int expr, int anim,
 
 /* Cached DoomoImages for residents (keeps uid stable until the look,
  * status, expression or animation phase changes - i.e. until the pixels
- * change). Small LRU cache: one 18 KB pool (27 KB on GBA) shared by all four kinds
+ * change). Small LRU cache: 18 KB on PS1/DC, 27 KB on GBA/PS2, 36 KB native; shared by all four kinds
  * (portrait 7 blocks, figure 10, fighter 4, chibi 1 block of 384 bytes);
  * pointers stay valid until a later call evicts them. It holds at least 6
  * portraits, 12 fighters or 48 chibis at once. Draw an image immediately,
@@ -70,7 +70,8 @@ const DoomoImage *portrait_image(int resident_id, int expr);
  * compose in 26 slices with a ~12-tick deadline, without another buffer. */
 const DoomoImage *portrait_image_focused(int resident_id, int expr);
 const DoomoImage *bodyspr_image(int resident_id, int dir, int frame);
-/* Deferred body lists: retain up to 48 distinct body images until end.
+/* Deferred body lists: retain at least 48 distinct body images until end.
+ * GBA/PS2 have 72 slots; native has 96 for wider reference viewports.
  * Begin before assembling a list and end only after the platform draws it.
  * A hidden portrait job may be discarded to preserve visible bodies. */
 void bodyspr_batch_begin(void);
@@ -86,7 +87,7 @@ const DoomoImage *bodyspr_image_player(int resident_id, int dir, int frame);
 /* Modes 1/2 use sliced body jobs on GBA (synchronous elsewhere). Mode 1
  * may defer a first appearance; mode 2 renders it immediately. Both keep
  * complete stand-ins, prefer the requested facing, and give new jobs a
- * four-tick deadline. Mode 3 applies mode 1 on all ports for the parade. */
+ * four-tick deadline. Mode 3 applies mode 1 on all ports for offscreen prefetch. */
 void bodyspr_lazy(int on);
 const DoomoImage *figure_image(const DoomoLook *l, int status, int expr);
 /* portrait_hold(1): until portrait_hold(0), a brand-new expression of a
