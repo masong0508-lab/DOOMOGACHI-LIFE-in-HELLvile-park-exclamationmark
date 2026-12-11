@@ -12,6 +12,7 @@
 #include "test.h"
 #include "../src/story_int.h"
 #include "../src/fp_island.h"
+#include "../src/fp_int.h"
 #include "doomo/tips.h"
 #include "../src/creator_int.h"
 #include "../src/combat_int.h"     /* SP8: combat_hurt_player */
@@ -711,6 +712,40 @@ TEST(panel_roster_two_window_backdrop_is_pixel_identical)
     }
     opt_set(OPT_WINDOW_SKIN, old_skin);
     set_res(240,160);
+}
+
+/* A portrait card's outline and upper fill used to be painted in
+ * full, even where the next opaque layer replaced them. Compare the
+ * actual optimized frame against the original painter on a noisy
+ * background, including partial-screen clipping. */
+TEST(panel_freeplay_portrait_frame_matches_original)
+{
+    static uint8_t reference[NAT_MAX_W * NAT_MAX_H];
+    static const int positions[][2] = {{15,20},{-13,20},{212,140},{7,-19},{92,91}};
+    int scale, style, pos;
+    set_res(240,160);
+    nat_panel_cache = 0;
+    test_reset();
+    for (scale=1; scale<=3; ++scale)
+        for (style=0; style<6; ++style)
+            for (pos=0; pos<(int)(sizeof positions/sizeof positions[0]); ++pos) {
+                int x=positions[pos][0], y=positions[pos][1];
+                int w=PORTRAIT_W*scale+6, h=PORTRAIT_H*scale+6;
+                const UiStyle *st=ui_style(style);
+                int i;
+                for (i=0; i<nat_w*nat_h; ++i) nat_fb[i]=(uint8_t)(i*13u+pos);
+                ui_round_rect(x,y,w,h,4,st->outline);
+                ui_round_rect(x+1,y+1,w-2,h-2,3,st->fill_hi);
+                plat_rect(x+2,y+h*2/3,w-4,h/3-2,st->fill);
+                plat_checker(x+2,y+h*2/3-1,w-4,1,st->fill);
+                ui_heart(x+w-8,y+8,2,st->fill_lo);
+                ui_heart(x+7,y+h/2,2,st->fill_lo);
+                memcpy(reference,nat_fb,(size_t)(nat_w*nat_h));
+                for (i=0; i<nat_w*nat_h; ++i) nat_fb[i]=(uint8_t)(i*13u+pos);
+                fp_portrait_frame(x,y,w,h,style);
+                CHECK_MSG(!memcmp(reference,nat_fb,(size_t)(nat_w*nat_h)),
+                    "portrait frame pixel mismatch scale=%d style=%d position=%d",scale,style,pos);
+            }
 }
 
 /* ui_style_use(): the style ui_value_row() reads, as ui_window() leaves it */
