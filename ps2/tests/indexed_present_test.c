@@ -1,79 +1,65 @@
-/* Exact-content GS upload suppression:
- * - first frame uploads; identical frames need no DMA
- * - one changed pixel is enough to upload
- * - packed production layout matches the padded reference pixel for pixel
- * - padding and guard words remain untouched
- * - 1000 randomized tiles agree with reference conversion.
- */
+/* Check the T8 page planner against a per-pixel CT16 reference, with
+ * palette aliases, a partial last page, separated changes and guard bytes. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "indexed_present.h"
-enum {W=320,H=240,TW=512,TH=256,GUARD=16};
-static uint8_t frame[W*H];
-static uint16_t texture[TW*TH+GUARD],colors[256];
+
+enum { W=320, H=240, GUARD=16 };
+static uint8_t frame[W*H], last[W*H+GUARD], video[W*H];
+static uint16_t colors[256];
 static uint32_t seed=0x2345FE12u;
-static int failures,checks;
+static int failures, checks;
 #define CHECK(p) do{checks++;if(!(p)){fprintf(stderr,"FAIL %d: %s\n",__LINE__,#p);failures++;}}while(0)
 static uint32_t rand32(void)
 {
     seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;
     return seed;
 }
-static void pad_untouched(void)
+static void expect_rows(int width, int height, int first, int rows, int resident)
 {
-    int x,y;
-    for(y=0;y<TH;y++){
-        int start=y<H?W:0;
-        for(x=start;x<TW;x++)CHECK(texture[y*TW+x]==0x5A5Au);
+    Ps2TextureRows change=ps2_indexed_changed_rows(frame,last,width,height,colors,resident);
+    CHECK(change.first_row==first && change.rows==rows);
+    CHECK(change.first_row%64==0 && change.first_row+change.rows<=height);
+    if(change.rows)memcpy(video+change.first_row*width,frame+change.first_row*width,(size_t)change.rows*width);
+    int matches=1;
+    for(int i=0;i<width*height;++i)if(colors[video[i]]!=colors[frame[i]])matches=0;
+    CHECK(matches);
+}
+static void test_size(int width, int height)
+{
+    memset(last,0xB4,sizeof last);
+    memset(frame,0,sizeof frame);
+    memset(video,0x3F,sizeof video);
+    expect_rows(width,height,0,height,0);
+    expect_rows(width,height,0,0,1);
+    frame[64*width+15]=14;  /* 14 and 0 are both black */
+    expect_rows(width,height,0,0,1);
+    frame[63*width+15]=22;frame[128*width+5]=64;
+    expect_rows(width,height,0,height<192 ? height : 192,1);
+    for(int i=0;i<1000;++i){
+        int y=(int)(rand32()%(unsigned)height), x=(int)(rand32()%(unsigned)width);
+        uint8_t value=(uint8_t)rand32();
+        int dirty=colors[frame[y*width+x]]!=colors[value];
+        int first=dirty ? (y/64)*64 : 0;
+        int rows=dirty ? (height-first<64 ? height-first : 64) : 0;
+        frame[y*width+x]=value;
+        expect_rows(width,height,first,rows,1);
     }
-    for(x=0;x<GUARD;x++)CHECK(texture[TW*TH+x]==0xBEEFu);
+    for(int i=width*height;i<width*height+GUARD;++i)CHECK(last[i]==0xB4);
 }
 int main(void)
 {
-    int i,x,y;
-    for(i=0;i<256;i++)colors[i]=(uint16_t)(0x8000u|((uint16_t)i<<5));
-    memset(frame,0,sizeof frame);
-    for(i=0;i<TW*TH;i++)texture[i]=0x5A5A;
-    for(i=0;i<GUARD;i++)texture[TW*TH+i]=0xBEEF;
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==1);
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==0);
-    frame[47*W+53]=124;
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==1);
-    CHECK(texture[47*TW+53]==colors[124]);
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==0);
-    frame[47*W+53]=0;
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==1);
-    CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==0);
-    CHECK(ps2_indexed_update(NULL,W,texture,TW,W,H,colors)==0);
-    CHECK(ps2_indexed_update(frame,W,texture,W-1,W,H,colors)==0);
-    CHECK(ps2_indexed_update(frame,W,texture,TW,0,H,colors)==0);
-    for(i=0;i<1000;i++){
-        uint8_t index=(uint8_t)rand32();
-        x=(int)(rand32()%W);
-        y=(int)(rand32()%H);
-        frame[y*W+x]=index;
-        /* Any mutation changing the resulting palette color triggers
-         * upload. An unchanged index is a correct no-op. */
-        {
-            int expected=texture[y*TW+x]!=colors[index];
-            int dirty=ps2_indexed_update(frame,W,texture,TW,W,H,colors);
-            CHECK(dirty==expected);
-            CHECK(texture[y*TW+x]==colors[index]);
-            CHECK(ps2_indexed_update(frame,W,texture,TW,W,H,colors)==0);
-        }
+    for(unsigned i=0;i<256;++i){
+        unsigned slot=(i/32)*32+(i%8)+((i/16)%2)*8+((i/8)%2)*16;
+        CHECK(ps2_csm1_slot(i)==slot);
+        colors[i]=(uint16_t)((i*121u)&32767u);
     }
-    for(y=0;y<H;y++)for(x=0;x<W;x++)
-        CHECK(texture[y*TW+x]==colors[frame[y*W+x]]);
-    pad_untouched();
-    /* The console allocates exactly W*H texels for its staging image.
-     * Check every pixel across packed rows and the adjacent guard. */
-    memset(texture,0,sizeof texture);
-    for(i=W*H;i<W*H+GUARD;i++)texture[i]=0xBEEF;
-    CHECK(ps2_indexed_update(frame,W,texture,W,W,H,colors)==1);
-    CHECK(ps2_indexed_update(frame,W,texture,W,W,H,colors)==0);
-    for(i=0;i<W*H;i++)CHECK(texture[i]==colors[frame[i]]);
-    for(i=W*H;i<W*H+GUARD;i++)CHECK(texture[i]==0xBEEF);
-    printf("PS2 exact GS frame update: %d checks, %d failures\n",checks,failures);
+    colors[14]=colors[0];
+    CHECK(ps2_clut_rgba(0x7C1F)==0x80FF00FFu);
+    CHECK(ps2_clut_rgba(0x03E0)==0x8000FF00u);
+    test_size(W,H);
+    test_size(240,160);
+    printf("PS2 indexed page updates: %d checks, %d failures\n",checks,failures);
     return failures!=0;
 }

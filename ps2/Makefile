@@ -168,8 +168,8 @@ build/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 
-# Portable reference geometry backed by the same GS staging surface.
-build/ref_overworld.o: src/ref_overworld.c src/frame_ref.h src/game2d.h
+# Perspective town and first-person raycaster share the indexed scene surface.
+build/ref_overworld.o: src/ref_overworld.c src/frame_ref.h src/game2d.h src/town_diagnostics.h $(DOOMO_CORE)/include/doomo/town_camera.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
@@ -180,14 +180,19 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 # Its 240x160 surface, memory-card transport and game entry are separate objects.
 include tests/hoof.mk
 HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/peg_watch slice/score slice/studio prototype/rehearsal ports/ground
+HOOF_VIDEO_SUFFIX := $(if $(filter 480p,$(PS2_VIDEO)),_480p)
+HOOF_MAIN := build/hoof/game_main$(HOOF_VIDEO_SUFFIX).o
 HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(HOOF_SRCS))) \
-             $(addprefix build/hoof/,game_main.o game2d.o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
-HOOF_BIN := build/hoof_ps2.elf
+             $(HOOF_MAIN) $(addprefix build/hoof/,game2d.o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
+HOOF_BIN := build/hoof_ps2$(HOOF_VIDEO_SUFFIX).elf
 .PHONY: hoof
 hoof: $(HOOF_BIN)
 
 $(HOOF_BIN): $(HOOF_OBJS)
 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $^ $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
+$(HOOF_MAIN): src/game_main.c src/game2d.h src/padmap.h
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
 build/hoof/sequel/%.o: ../sequel/%.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
@@ -212,9 +217,9 @@ PS2_ZSTD_LEVEL ?= 15
 
 # Both discs may be built together. The BOOT2 filename follows SYSTEM.CNF
 # inside each ISO, while the volume, executable and card identities differ.
-HOOF_DISC_ROOT := build/hoof-disc
+HOOF_DISC_ROOT := build/hoof-disc$(HOOF_VIDEO_SUFFIX)
 HOOF_DISC_BIN := $(HOOF_DISC_ROOT)/DOOMOG.ELF
-HOOF_ISO := build/hoof_ps2.iso
+HOOF_ISO := build/hoof_ps2$(HOOF_VIDEO_SUFFIX).iso
 
 .PHONY: hoof-disc
 hoof-disc: $(HOOF_ISO)

@@ -1,6 +1,5 @@
-/* PS2 renderer common surface, matching native reference rendering.
- * World + raycaster share the current game's 320x240 pixel buffer.
- * This does NOT allocate an additional framebuffer. */
+/* The PS2 polygon town and the shared first-person raycaster both write
+ * to the original game's indexed 320x240 scene surface. */
 #ifndef DOOMO_PS2_FRAME_REF_H
 #define DOOMO_PS2_FRAME_REF_H
 #include <stdint.h>

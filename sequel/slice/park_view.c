@@ -16,9 +16,21 @@
 #define PARK_HOT
 #endif
 
+#if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
+#include <string.h>
+#include "../../ps2/src/game2d.h"
+#define HOOF_PS2_FIELD 1
+#ifndef HOOF_PS2_RASTER_REFERENCE
+#define HOOF_PS2_SPANS 1
+#endif
+/* An off-axis lens follows just over the right shoulder. A longer arm
+ * leaves space to the right of the walker while preserving the HUD bands. */
+enum { FOCAL=156, ARM=196, CAMERA_HEIGHT=102, LENS_X=156, SHOULDER=64 };
+#else
+enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0 };
+#endif
 enum { CELL = HOOF_SLICE_CELL, TOP = 15, BOTTOM = 124, WIDTH = 240,
-       HORIZON = 27, FOCAL = 136, ARM = 176, CAMERA_HEIGHT = 94,
-       NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
+       HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
 #define COL(r, s) PAL_RAMP(RAMP_##r, s)
 typedef struct { int x, y; } Point;
 typedef struct { int x, y, z; } World;
@@ -118,7 +130,7 @@ static Point project(int x, int y, int z)
 {
     int depth = camera_y - y;
     int k = scale[max(NEAR_Z, min(depth, RECIP_SIZE - 1))];
-    return (Point){120 + (((x - camera_x) * k) >> 12),
+    return (Point){LENS_X + (((x - camera_x) * k) >> 12),
                    HORIZON + (((camera_z - z) * k) >> 12)};
 }
 
@@ -174,6 +186,21 @@ static PARK_HOT void fill_band(int y, int end, int ax, int bx, int da, int db, u
     }
 }
 
+#elif defined(HOOF_PS2_SPANS)
+/* The scan converter already clipped the span. Send its bytes directly
+ * to the same indexed page that holds the HUD and sprites. */
+static void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t ink)
+{
+    uint8_t *row=ps2_indexed_fb+y*PS2_GAME_W;
+    for (; y<end; ++y,row+=PS2_GAME_W) {
+        int left=max(0,min(ax,bx)>>8), right=min(WIDTH,max(ax,bx)>>8);
+        if (right>left) memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        ax+=da; bx+=db;
+    }
+}
+#endif
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
 /* A terrain band or roof with two horizontal edges has no intermediate
  * vertices to walk. The bottom pair winds in the opposite direction to the
  * top pair. Keep the half-pixel bias and reciprocal rounding of advance(). */
@@ -193,7 +220,7 @@ static PARK_HOT void trapezoid(const Point *top, const Point *base, uint32_t ink
 
 static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 {
-#ifdef DOOMO_PLATFORM_GBA
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
     uint32_t ink = color * 0x01010101u;
     if (n == 4 && p[0].y == p[1].y && p[2].y == p[3].y) {
         if (p[0].y <= p[3].y) trapezoid(p, p + 2, ink);
@@ -211,7 +238,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
     int y = max(TOP, p[first].y);
     bottom = min(bottom, BOTTOM);
     if (y >= bottom || right <= 0 || left >= WIDTH) return;
-#ifndef DOOMO_PLATFORM_GBA
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
     int span_left = 0, span_right = 0, span_top = y;
 #endif
     Edge a = {0, 0, y, first, 1}, b = {0, 0, y, first, -1};
@@ -219,7 +246,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         if (a.end <= y) advance(&a, p, n, y);
         if (b.end <= y) advance(&b, p, n, y);
         int end = min(bottom, min(a.end, b.end));
-#ifdef DOOMO_PLATFORM_GBA
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
         fill_band(y, end, a.x, b.x, a.step, b.step, ink);
         a.x += (end - y) * a.step;
         b.x += (end - y) * b.step;
@@ -242,7 +269,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         } while (++y < end);
 #endif
     }
-#ifndef DOOMO_PLATFORM_GBA
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
     if (span_left < span_right)
         plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
 #endif
@@ -304,8 +331,8 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
     if (sy0 == sy1 || max(sy0, sy1) <= TOP || min(sy0, sy1) >= BOTTOM) return;
     int dx0 = x0 - camera_x, dx1 = x1 - camera_x;
     Point p[] = {
-        {120 + ((dx0 * k0) >> 12), sy0}, {120 + ((dx1 * k0) >> 12), sy0},
-        {120 + ((dx1 * k1) >> 12), sy1}, {120 + ((dx0 * k1) >> 12), sy1}
+        {LENS_X + ((dx0 * k0) >> 12), sy0}, {LENS_X + ((dx1 * k0) >> 12), sy0},
+        {LENS_X + ((dx1 * k1) >> 12), sy1}, {LENS_X + ((dx0 * k1) >> 12), sy1}
     };
     polygon(p, 4, park_surface_ink(color,camera_y-y0));
 }
@@ -652,8 +679,12 @@ static int visible_building(int left, int right, int back, int front)
 {
     return back < camera_y-NEAR_Z && front >= camera_y-FAR_Z &&
         right >= camera_x-(camera_y-back) && left <= camera_x+(camera_y-back) &&
-        !(camera_y-ARM < back && camera_x >= left && camera_x <= right);
+        !(camera_y-ARM < back && camera_x-SHOULDER >= left && camera_x-SHOULDER <= right);
 }
+
+#ifdef HOOF_PS2_FIELD
+#include "park_ps2.inc"
+#endif
 
 static void signboard(int x, int y, int z, int half, int reach, const char *name)
 {
@@ -726,6 +757,12 @@ static void field_station(int left, int right, int back, int front, int door, in
     facade(left-5,right+5,front+4,z+62,z+67,COL(WOOD,3));
     box(left+20,left+35,ridge-5,ridge+14,z+91,z+110,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
     box(left+18,left+37,ridge-7,ridge+16,z+108,z+114,COL(BONE,6),COL(WOOD,4),COL(WOOD,2));
+#ifdef HOOF_PS2_FIELD
+    if (camera_y-front<480) {
+        ps2_dormer(left+36,front-20,z+78);
+        ps2_bay_window(right-30,front,z);
+    }
+#endif
     porch(door,front,z);
 }
 
@@ -845,6 +882,10 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
     int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
     if (!visible_building(x-55,x+55,back-6,front+10)) return;
     if (park_is_evening()) counter_light_pool(x+29,front+20);
+#ifdef HOOF_PS2_FIELD
+    ps2_organ_wing(x,back+12,-1);
+    ps2_organ_wing(x,back+12,1);
+#endif
     box(x-48,x+48,back-3,front+3,0,7,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
     box(x-23,x+23,front+3,front+10,0,3,COL(WOOD,6),COL(WOOD,4),COL(WOOD,3));
     facade(x-42,x-38,back+2,7,48,COL(MINT,2));
@@ -947,7 +988,7 @@ static void tree(int x, int y, int z, int variation)
 {
     int depth=camera_y-y;
     if (depth<=NEAR_Z+20 || depth>=RECIP_SIZE ||
-        (y>camera_y-ARM+7 && x>camera_x-42 && x<camera_x+42)) return;
+        (y>camera_y-ARM+7 && x>camera_x-SHOULDER-42 && x<camera_x-SHOULDER+42)) return;
     int h=58+variation*6, r=(27*scale[depth])>>12;
     Point base=project(x,y,z), peak=project(x-2,y,z+h);
     if (base.x+r<0 || base.x-r>=WIDTH || peak.y>=BOTTOM || base.y<=TOP) return;
@@ -1005,9 +1046,9 @@ static void hedge(int west, int east, int row, int player_y)
         box(l,r,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
         return;
     }
-    if (back>player_y && l<camera_x+32 && r>camera_x-32) {
-        hedge_bank(l,camera_x-32,back,front,z);
-        l=camera_x+32;
+    if (back>player_y && l<camera_x-SHOULDER+32 && r>camera_x-SHOULDER-32) {
+        hedge_bank(l,camera_x-SHOULDER-32,back,front,z);
+        l=camera_x-SHOULDER+32;
     }
     hedge_bank(l,r,back,front,z);
 }
@@ -1171,7 +1212,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #ifdef DOOMO_PLATFORM_GBA
     iwram_ovl_use(OVL_UI);
 #endif
-    camera_x = x;
+    camera_x = x + SHOULDER;
     camera_y = y + ARM;
     camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE;
@@ -1230,6 +1271,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             }
             col = end + 1;
         }
+#ifdef HOOF_PS2_FIELD
+        if (row == 310/CELL) ps2_waterwheel();
+#endif
         if (row == min(10,last)) market();
         if (row == min(12,last)) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)

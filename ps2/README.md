@@ -10,11 +10,19 @@ It checks the ISO checksum, capture times and input schedule before comparing
 the frames. The full PCSX2 and physical-console walkthroughs remain open.
 [Play! controller evidence](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/44965048660)
 
+## Perspective towns and PS2 field scenery
+
+In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
+
+Hoof uses a dedicated field rasterizer on PS2. The home has a dormer, the bandstand has organ pipes and the west pond has a working waterwheel. Approach the pond along its southern bank to see the paddles turn. The notebook and overhead map retain the same coordinates as the other builds.
+
 ## Hoof field study
 
 With PS2SDK and gsKit configured, `make -C ps2 hoof` builds
 `ps2/build/hoof_ps2.elf`. `make -C ps2 hoof-disc` packages the same
 program for disc boot as `ps2/build/hoof_ps2.iso` using xorriso.
+For progressive displays, run `make -C ps2 hoof-disc PS2_VIDEO=480p` to build
+`ps2/build/hoof_ps2_480p.iso`. Both video modes use the same memory card records.
 `make -C ps2 test-hoof` runs the host GS presentation and card
 transport tests with a native C compiler.
 
@@ -79,7 +87,7 @@ with nearest sampling. It applies to the title, interface, overworld,
 portraits, rooms, and combat through the same GS presentation path.
 Both images use the same memory-card format and 30-tick game loop.
 The video mode changes the GS screen buffers, while the compact
-texture transfer remains 150 KiB per changed frame.
+texture holds palette indices. The full 320×240 index plane is 75 KiB. The palette is installed separately, and only changed page bands need transfer.
 
 ## Verified functionality to aim for
 
@@ -126,34 +134,13 @@ does not alter the GBA/PS1/Dreamcast builds.
 Unlike the PS2-0 debug ELF, it **compiles and links all portable
 `core/src` and `core/gen` sources directly** and invokes the actual
 `doomo_init()` and `doomo_frame()` at 30 logic ticks per second.
-A fixed 320x240 indexed surface draws the shared font, UI, procedural
-portraits and reference room renderer. Changed frames upload a
-320x240 RGB5551 GS texture, which both display modes sample with
-nearest filtering.
-The prototype now adapts the native reference map renderers: live
-world cells, authentic 64x64 floor/wall textures, raised faces, lighting,
-billboard feet sorting and occlusion, plus the actual first-person DDA
-height raycaster with floors, ceilings, skies and step faces. Both
-render into the existing 320x240 indexed buffer. No second framebuffer
-or per-frame texture allocation is introduced.
+A 320×240 indexed surface combines the shared font, portraits and interface with the PS2 polygon town, first-person height raycaster and room views. The GS samples the resident texture with nearest filtering. The world geometry and transparent resident pixels share one depth-tested town view. The depth buffer occupies 150 KiB of EE memory.
 
-**Known incomplete:** geometry is real but still CPU-rendered; GS
-native polygons, performance profiling and PCSX2 screenshots are the
-next graphics milestones. PS2-3 connects tones and PCM effects to
-audsrv/SPU2; PS2-4 reads generated Talk resources from the ISO.
-PS2-2 saves still require an emulator power-loss walkthrough.
-Do not use this as the released game or treat a successful ELF link
-as proof of playability.
-The extra experimental ELF is informational CI until PCSX2 testing,
-real renderer and save/audio backends pass.
+The Story controller and cold-boot save checks exercise ordinary discs in Play!. Physical PS2 performance and the full PCSX2 walkthrough still need independent measurements.
 
 ## Fidelity and controller safety
 
-`python3 ps2/tests/check_reference_parity.py` verifies that the PS2
-reference overworld and height raycaster remain byte-for-byte equivalent
-to the host source **except** for their frame surface include and the
-host-only draw counter. This protects against an accidental return to
-placeholder floors, ungrounded sprites or inconsistent cell heights.
+`python3 ps2/tests/check_reference_parity.py` checks the shared first-person raycaster against its native source. `bash ps2/tests/test_town_projection.sh` exercises the shipping PS2 town with real textures under AddressSanitizer and UndefinedBehaviorSanitizer. It checks perspective scaling, transparent sprite edges, roof occlusion, depth order, camera follow at the shore and viewport boundaries.
 
 If PADMAN reports a disconnected controller or an unready pad, the
 new EE game loop releases its analog vector as well as its digital
@@ -260,10 +247,7 @@ belong to the character who made them, and a guest's saved activity
 determines whether they are still there. A used plan still counts toward
 the day's invitation limit.
 
-The 320x240 indexed software surface is shared with 3D. Its RGB5551
-presentation texture uses 150 KiB of EE staging and 160 KiB of
-page-aligned GS VRAM. The prior 512x256 RGB5551 path used 256 KiB in
-each. gsKit rounds the sampler dimensions independently of the upload.
+In the earlier PS2-5 build, the 320×240 RGB5551 presentation texture used 150 KiB of EE staging and 160 KiB of page-aligned GS VRAM. Its 512×256 predecessor used 256 KiB in each. gsKit rounds the sampler dimensions independently of the upload.
 PCSX2 and hardware remain part of the visual acceptance walkthrough.
 
 For a disc image:
@@ -378,8 +362,7 @@ draft through the PCSX2 acceptance walkthrough.
 
 ## PS2-7 exact-content GS upload suppression
 
-The renderer compares the indexed frame against the persistent
-320x240 RGB5551 staging image. An unchanged frame reuses the resident
+This earlier PS2-7 implementation compared the indexed frame against the persistent 320×240 RGB5551 staging image. An unchanged frame reuses the resident
 texture. A changed frame uploads 150 KiB, down from 256 KiB. At 30
 changed frames per second this saves up to 3,180 KiB/s of GIF texture
 payload. The compact staging image saves 106 KiB in EE memory and the
@@ -587,7 +570,7 @@ The PS2 shared game's startup now creates the GS video context and
 presents a four-color loading/progress screen *before* initiating SIF RPC,
 memory card, disc, audio, and controller services. Graphics setup and
 gameplay use 16-bit CT16 GS display buffers to preserve VRAM alongside
-the existing RGB5551 texture. The progress bar advances between optional
+the presentation texture. The progress bar advances between optional
 IOP init stages, making a frozen dependency easier to locate in a real
 emulator. This is not a fake main-menu replacement and the real shared
 core still supplies all gameplay and scenes. The host

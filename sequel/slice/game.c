@@ -1529,6 +1529,9 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
+#if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
+    hoof_park_ps2_tick();
+#endif
     hoof_game_sample(buttons);
     uint32_t pressed = pending_presses;
     pending_presses = 0;

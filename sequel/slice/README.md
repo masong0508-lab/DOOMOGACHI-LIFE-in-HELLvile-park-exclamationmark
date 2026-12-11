@@ -345,6 +345,10 @@ Starting this case writes HFX6. Bytes 492–502 hold the stage, four
 photographers, analyst, poster and little-endian baseline day. Earlier
 checkpoints open at their existing progress, including filed HFX5 receipts.
 
+### The PS2 park
+
+Walk east from home to the bandstand to see the organ pipes, or follow the gravel lane northwest to the western pond. From its south bank you can look across at the working waterwheel. The PS2 camera also shows the depth of the field station's new bay and dormer. The ordinary and 480p discs use the same memory-card records.
+
 ### Home wardrobe
 
 At home, open the notebook and press Up. Left/right selects headwear, up/down

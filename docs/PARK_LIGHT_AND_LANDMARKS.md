@@ -6,11 +6,11 @@ The preceding release is `c0c78366`. Both games use the same saves and controlle
 
 The plaza combines octagonal paving, lawn borders and a herringbone path. The lamps and benches share mint enamel. The fountain has a copper lip, moving streams and highlights at water level. These props are generated in the game's indexed palette and drawn by the existing billboard system. The Bone district uses masonry niches and layered ash banks. The eclipse sits above the capital gate on approach. The handheld Bone materials retain their separate baked bank.
 
-The first-person engines distinguish which way a wall faces under a fixed northwest light. GBA computes the wall shade per visible face in its raycaster. The native and PS2 reference views also draw short bands of shade on lower ground in their overhead views. The PS1 and Dreamcast polygon engines darken existing floor vertices beside taller structural neighbours. The amount depends on height difference. This shading leaves luminous and marked surfaces legible. These implementations use the resources of their respective machines and can produce different pixels at the same corner.
+The first-person engines distinguish which way a wall faces under a fixed northwest light. GBA computes the wall shade per visible face in its raycaster. The native overhead view draws short bands of shade on lower ground. PS2 projects those contacts onto the textured terrain of its perspective town. The PS1 and Dreamcast polygon engines darken existing floor vertices beside taller structural neighbours. The amount depends on height difference. This shading leaves luminous and marked surfaces legible. These implementations use the resources of their respective machines and can produce different pixels at the same corner.
 
 ### Overhead town camera
 
-The PlayStation and Dreamcast town cameras follow the player at 832 world units, down from 1,100. The north-facing tilt and walking look-ahead keep turns readable. The renderer computes which rows and columns the tilted camera can reach, accounting for lifted ground and rooftops before it skips their geometry. The player, residents and props share the closer perspective. At the shore, the camera keeps following the resident. Scripted pans can still leave the player to show their destination. The [matched camera study](benchmarks/town-overhead-camera-2026-12-11.json) includes the two routes, player visibility and geometry counts. GBA, native and experimental PS2 draw the overhead town with a separate tile-based view.
+The PlayStation, Dreamcast and PS2 town cameras follow the player at 832 world units, down from 1,100. The north-facing tilt and walking look-ahead keep turns readable. The renderer computes which rows and columns the tilted camera can reach, accounting for lifted ground and rooftops before it skips their geometry. The player, residents and props share the closer perspective. At the shore, the camera keeps following the resident. Scripted pans can still leave the player to show their destination. The [matched camera study](benchmarks/town-overhead-camera-2026-12-11.json) includes the two routes, player visibility and geometry counts. GBA and native draw the overhead town with a tile-based view. PS2 uses perspective-correct textured polygons, clips them at the near plane and resolves sprites against a 16-bit depth buffer.
 
 ## Universe’s Hoof
 
@@ -20,7 +20,9 @@ Riley and Jules pass cast-iron lamps and oak benches on the avenue. Roofs and aw
 
 The pond route has layered banks, near-shore reeds, lily pads and broken reflections. The planted borders vary in height and silhouette. Moving through the scene separates the close foliage from the distant park skyline.
 
-The same park scene is used by GBA, PS1, Dreamcast and experimental PS2. The native capture drives the shipping controller, game draw loop, resident painter and HUD. Emulator tests exercise the cartridge and disc integrations.
+GBA, PS1, Dreamcast and PS2 share the park layout. The PS2 version adds a dormer at home, organ pipes at the bandstand and a turning wheel on the west pond. Its field rasterizer writes clipped spans directly into the indexed scene. The native capture drives the shipping controller, game draw loop, resident painter and HUD. Emulator tests exercise the cartridge and disc integrations.
+
+On a matched PS2 café route in Play!, the previous town ran at 29.98 updates per second and the polygon town at 30.03. Both completed 1,205 display flips without a missed refresh. The peak cost of updating and drawing rose from 9.73 to 14.27 ms. Peak frame preparation fell from 3.19 to 1.52 ms. Across a 297-frame Hoof walk, the new indexed presenter cut image transfers from 18,969,600 to 7,610,880 bytes. See the [PS2 measurements](benchmarks/ps2-perspective-town-2026-12-11.json) for the routes and test conditions.
 
 ## Comparing builds
 

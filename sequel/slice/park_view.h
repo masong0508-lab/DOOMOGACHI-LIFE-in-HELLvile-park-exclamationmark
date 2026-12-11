@@ -5,6 +5,9 @@
 
 void hoof_park_prepare(void);
 void hoof_park_phase(unsigned stride);
+#if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
+void hoof_park_ps2_tick(void);
+#endif
 
 /* Shared with the wardrobe so the fitting matches Night Call field art. */
 const DoomoImage *hoof_park_evening_pose(const DoomoImage *source);

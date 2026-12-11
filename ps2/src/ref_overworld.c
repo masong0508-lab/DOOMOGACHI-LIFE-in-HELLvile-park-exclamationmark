@@ -1,251 +1,503 @@
-/* overworld.c - the native top-down plat_overworld() (owner: foundation).
- *
- * Semantics (shared with the GBA's 2D overworld):
- *  - one cell = a 16x16 tile; world units map to pixels at 1/4
- *    (DOOMO_CELL_UNITS / 16); the camera focus is the viewport centre
- *  - open cells: the floor texture sampled down to 16x16; raised floors
- *    (floor_h > 0) are drawn lighter and lifted. Higher ground to the
- *    northwest casts a short contact shadow onto lower tiles.
- *  - solid cells: raised blocks - a top face (floor_tex if set, else the
- *    wall texture) lifted by the block height, and a darker front face
- *  - billboards are drawn feet-anchored, y-sorted with the blocks, at
- *    1 texel = 1 pixel for scale 256 (2x for 512 ...), lifted by z / 4
- *  - daylight 0..15 picks the colormap level (night keeps lit cells
- *    (light >= 13) glowing), then the view tint is applied
- */
+/* The original game's PS2 polygon town. The EE draws perspective-correct
+ * textured surfaces and per-pixel sprite occlusion into the indexed scene;
+ * the shared game draws the HUD and effects over the town before the GS
+ * presents the completed scene. World coordinates are in 64-unit cells. */
 #include <string.h>
+#include "frame_ref.h"
 #include "doomo/ow_contact.h"
 #include "doomo/surface_light.h"
-#include "frame_ref.h"
+#include "doomo/town_camera.h"
+#include "town_diagnostics.h"
 
-#define TILE 16
-#define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
-#define BLOCK_H 10
+#define CELL DOOMO_CELL_UNITS
+#define CP 0.5298036f
+#define SP 0.8481203f
+#define NEAR_Z 16.0f
+#define Z_SCALE (65530.0f * NEAR_Z)
 
-static const DoomoOverworldView *OV;
-static int ox, oy, ow, oh, scrollx, scrolly, day_level;
+typedef struct CameraPoint {
+    float x, y, depth;
+} CameraPoint;
+typedef struct ScreenPoint {
+    float x, y;
+} ScreenPoint;
+typedef enum Plane { GROUND, SOUTH, SIDE } Plane;
+typedef struct Surface {
+    Plane plane;
+    int coordinate, top, level, shadow;
+    unsigned contact;
+    const uint8_t *texture;
+    uint8_t average;
+} Surface;
+
+static struct {
+    const DoomoOverworldView *view;
+    float ex, ey, ez, cx, cy, focal, inv_focal;
+    int left, top, right, bottom, day;
+    float ray_y[PS2_GAME_H], ray_z[PS2_GAME_H];
+} camera;
+
+/* Reversed depth. Transparent texels and contact shadows leave it intact. */
+static uint16_t depth_buffer[PS2_GAME_W * PS2_GAME_H];
+static float edge_a[PS2_GAME_W], edge_b[PS2_GAME_W];
+static uint8_t tinted_colour[16][256];
+static const uint8_t (*colour)[256];
+static const uint8_t *materials[256];
+static const DoomoCell sea = {0, TEX_WATER, DOOMO_TEX_SKY, -2, 0, 12, CELL_WATER, 0};
+
+#ifdef PS2_TOWN_TEST
+static Ps2TownDiagnostics stats;
+const Ps2TownDiagnostics *ps2_town_diagnostics(void)
+{
+    return &stats;
+}
+#define COUNT(field) (++stats.field)
+#else
+#define COUNT(field) ((void)0)
+#endif
+
+static const DoomoCell *town_cell(int x, int y)
+{
+    const DoomoMap *m = camera.view->map;
+    return (unsigned)x < m->w && (unsigned)y < m->h ? &m->cells[y * m->w + x] : &sea;
+}
+
+static int floor_z(const DoomoCell *c, int x, int y)
+{
+    return c->flags & CELL_LIFT ? map_floor_z(camera.view->map, x, y) : c->floor_h * DOOMO_HEIGHT_STEP;
+}
+
+static int roof_z(const DoomoCell *c)
+{
+    if (c->ceil_h > c->floor_h) return c->ceil_h * DOOMO_HEIGHT_STEP;
+    int rise = c->wall == TEX_TREE                                     ? 56
+               : (c->wall == TEX_HEDGE || c->wall == TEX_PICKET_FENCE) ? 24
+                                                                       : 48;
+    return c->floor_h * DOOMO_HEIGHT_STEP + rise;
+}
+
+static int roof_material(const DoomoCell *c)
+{
+    if (c->floor_tex) return c->floor_tex;
+    switch (c->wall) {
+    case TEX_SHOP_FRONT:
+    case TEX_CAFE_FRONT:
+    case TEX_APARTMENT_FRONT:
+    case TEX_WORKSHOP_FRONT:
+    case TEX_VAPE_SHOP_FRONT:
+    case TEX_CHURCH_WALL:
+    case TEX_PASTEL_BRICK:
+    case TEX_WOOD_WALL:
+        return TEX_ROOF_TILES;
+    default:
+        return c->wall;
+    }
+}
+
+static TownHeightRange height_range(const DoomoMap *m)
+{
+    static const DoomoMap *last;
+    static const DoomoMapDef *def;
+    static int w, h, next;
+    static uint16_t tick;
+    static TownHeightRange z;
+    if (m != last || m->def != def || m->w != w || m->h != h || m->time < tick) {
+        last = m;
+        def = m->def;
+        w = m->w;
+        h = m->h;
+        next = 0;
+        z = (TownHeightRange){-2 * DOOMO_HEIGHT_STEP, 0};
+        for (int i = 0; i < w * h; ++i)
+            town_include_cell(&z, &m->cells[i]);
+    } else {
+        for (int x = 0; x < w; ++x)
+            town_include_cell(&z, &m->cells[next * w + x]);
+        if (++next == h) next = 0;
+    }
+    tick = m->time;
+    return z;
+}
+
+static void palette_for_view(const DoomoOverworldView *v)
+{
+    /* Daylight without a colour wash can use the original shade table. The
+     * blended table depends only on these three table pointers. */
+    static const uint8_t (*previous_light)[256];
+    static const uint8_t *previous_night, *previous_tint;
+    int daylight = DOOMO_CLAMP(v->daylight, 0, 15);
+    int night = daylight < 8 ? (8 - daylight) * 2 : 0;
+    int tint = v->tint < TINT_COUNT ? v->tint : TINT_NONE;
+    int amount = tint ? DOOMO_CLAMP(v->tint_level, 0, 16) : 0;
+    const uint8_t *nm = palette_tint_blend(TINT_NIGHT, night);
+    const uint8_t *tm = palette_tint_blend(tint, amount);
+    camera.day = 5 + daylight * 10 / 15;
+    if (!night && !amount) {
+        colour = doomo_colormap;
+        return;
+    }
+    colour = tinted_colour;
+    if (previous_light == doomo_colormap && previous_night == nm && previous_tint == tm) return;
+    previous_light = doomo_colormap;
+    previous_night = nm;
+    previous_tint = tm;
+    for (int l = 0; l < 16; ++l)
+        for (int k = 0; k < 256; ++k) {
+            uint8_t value = doomo_colormap[l][k];
+            if (night) value = nm[value];
+            tinted_colour[l][k] = amount ? tm[value] : value;
+        }
+}
 
 static int cell_level(const DoomoCell *c)
 {
-    int l = day_level;
-    if (c->light >= 13 && l < 10) l += 3;     /* lamps glow at night */
-    if (c->light && c->light < 8) l -= (8 - c->light) / 2;
-    return DOOMO_CLAMP(l, 2, 15);
+    int level = camera.day;
+    if (c->light >= 13 && level < 12) level += 4;
+    if (c->light && c->light < 8) level -= (8 - c->light) / 2;
+    return DOOMO_CLAMP(level, 2, 15);
 }
 
-static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigned shadow)
+static Surface material(Plane plane, int coord, int top, int tex, int level)
 {
-    int y0 = DOOMO_MAX(0, oy - (py - lift_px));
-    int y1 = DOOMO_MIN(TILE, oy + oh - (py - lift_px));
-    int x0 = DOOMO_MAX(0, ox - px), x1 = DOOMO_MIN(TILE, ox + ow - px);
+    Surface s = {plane, coord, top, DOOMO_CLAMP(level, 1, 15), 0, 0, NULL, 0};
+    if (tex <= 0 || tex >= 255) tex = TEX_GRASS;
+    if (!materials[tex]) materials[tex] = texture_pixels(tex, camera.view->time);
+    s.texture = materials[tex];
+    if (!s.texture) s.average = texture_avg(tex);
+    return s;
+}
+
+static CameraPoint transform(float x, float y, float z)
+{
+    y -= camera.ey;
+    z -= camera.ez;
+    CameraPoint p = {x - camera.ex, SP * y - CP * z, -CP * y - SP * z};
+    return p;
+}
+
+static ScreenPoint project(CameraPoint p)
+{
+    float scale = camera.focal / p.depth;
+    ScreenPoint s = {camera.cx + p.x * scale, camera.cy + p.y * scale};
+    return s;
+}
+
+/* The first sample is at (x+0.5,y+0.5). Half-open intervals give a shared
+ * projected edge to exactly one of its two adjoining faces. */
+static int pixel_edge(float f, int lo, int hi)
+{
+    if (f <= (float)lo + 0.5f) return lo;
+    if (f >= (float)hi + 0.5f) return hi;
+    /* Now inside the nonnegative viewport. One truncation and comparison
+     * replace a libm call at both ends of every rasterized span on the EE. */
+    float sample = f - 0.5f;
+    int i = (int)sample;
+    return i + (sample > (float)i);
+}
+
+/* The depth of a horizontal plane or an east-west face is constant across
+ * a screen row. The depth of a north-south face is constant down a column.
+ * Intersect the ray with that plane once and increment the world texture
+ * coordinates linearly along the span. Both coordinates and depth are
+ * perspective correct all the way across it. */
+static void draw_span(const Surface *s, int major, int start, int end)
+{
+    float depth, u, v, du, dv;
+    int offset, stride;
+    if (s->plane == SIDE) {
+        float ray_x = ((float)major + 0.5f - camera.cx) * camera.inv_focal;
+        if (ray_x == 0) return;
+        depth = ((float)s->coordinate - camera.ex) / ray_x;
+        u = camera.ey + camera.ray_y[start] * depth;
+        v = (float)s->top - camera.ez - camera.ray_z[start] * depth;
+        du = SP * depth * camera.inv_focal;
+        dv = CP * depth * camera.inv_focal;
+        offset = start * PS2_GAME_W + major;
+        stride = PS2_GAME_W;
+    } else {
+        float ray = s->plane == GROUND ? camera.ray_z[major] : camera.ray_y[major];
+        if (ray == 0) return;
+        depth = ((float)s->coordinate - (s->plane == GROUND ? camera.ez : camera.ey)) / ray;
+        du = depth * camera.inv_focal;
+        dv = 0;
+        u = camera.ex + ((float)start + 0.5f - camera.cx) * du;
+        v = s->plane == GROUND ? camera.ey + camera.ray_y[major] * depth
+                               : (float)s->top - camera.ez - camera.ray_z[major] * depth;
+        offset = major * PS2_GAME_W + start;
+        stride = 1;
+    }
+    if (depth < NEAR_Z - 0.01f) return;
+    uint16_t z = (uint16_t)(Z_SCALE / DOOMO_MAX(NEAR_Z, depth));
+    COUNT(spans);
+    if (s->shadow) {
+        for (int i = start; i < end; ++i, offset += stride)
+            if (z + 2 >= depth_buffer[offset]) nat_fb[offset] = doomo_colormap[10][nat_fb[offset]];
+        return;
+    }
+    int level = s->level;
+    if (depth > TOWN_CAMERA_DISTANCE * 1.18f && level > 2) --level;
+    int32_t uq = (int32_t)(u * 4096.0f), vq = (int32_t)(v * 4096.0f);
+    int32_t step_u = (int32_t)(du * 4096.0f), step_v = (int32_t)(dv * 4096.0f);
+    const uint8_t *lit = colour[level], *shaded = colour[DOOMO_MAX(1, level - 3)];
+    for (int i = start; i < end; ++i, offset += stride, uq += step_u, vq += step_v) {
+        if (z < depth_buffer[offset]) continue;
+        int x = (uq >> 12) & 63, y = (vq >> 12) & 63;
+        uint8_t ink = s->texture ? s->texture[y * 64 + x] : s->average;
+        unsigned mask = s->contact;
+        int dark = mask && (y < (int)((mask >> SURFACE_NE) & 3u) * 2 ||
+                            x < (int)((mask >> SURFACE_SW) & 3u) * 2 ||
+                            (x + y < (int)((mask >> SURFACE_NW) & 3u) * 5));
+        nat_fb[offset] = (dark ? shaded : lit)[ink];
+        depth_buffer[offset] = z;
+    }
+}
+
+static void polygon(const CameraPoint *points, int count, const Surface *s)
+{
+    ScreenPoint shape[10];
+    CameraPoint prev = points[count - 1];
+    int n = 0;
+    for (int i = 0; i < count; ++i) {
+        CameraPoint cur = points[i];
+        if ((cur.depth >= NEAR_Z) != (prev.depth >= NEAR_Z)) {
+            float t = (NEAR_Z - prev.depth) / (cur.depth - prev.depth);
+            CameraPoint intersection = {prev.x + t * (cur.x - prev.x), prev.y + t * (cur.y - prev.y),
+                                        NEAR_Z};
+            shape[n++] = project(intersection);
+        }
+        if (cur.depth >= NEAR_Z) shape[n++] = project(cur);
+        prev = cur;
+    }
+    if (n < 3) return;
+    int columns = s->plane == SIDE;
+    int lo = columns ? camera.left : camera.top, hi = columns ? camera.right : camera.bottom;
+    int cross_lo = columns ? camera.top : camera.left,
+        cross_hi = columns ? camera.bottom : camera.right;
+    int first = hi, last = lo;
+    ScreenPoint a = shape[n - 1];
+    for (int i = 0; i < n; ++i) {
+        ScreenPoint b = shape[i];
+        float a0 = columns ? a.x : a.y, a1 = columns ? a.y : a.x;
+        float b0 = columns ? b.x : b.y, b1 = columns ? b.y : b.x;
+        a = b;
+        if (a0 == b0) continue;
+        float *edge = edge_a;
+        if (a0 > b0) {
+            float swap = a0;
+            a0 = b0;
+            b0 = swap;
+            swap = a1;
+            a1 = b1;
+            b1 = swap;
+            edge = edge_b;
+        }
+        int begin = pixel_edge(a0, lo, hi), end = pixel_edge(b0, lo, hi);
+        if (end <= begin) continue;
+        float slope = (b1 - a1) / (b0 - a0);
+        float x = a1 + ((float)begin + 0.5f - a0) * slope;
+        for (int k = begin; k < end; ++k, x += slope)
+            edge[k] = x;
+        if (begin < first) first = begin;
+        if (end > last) last = end;
+    }
+    for (int k = first; k < last; ++k) {
+        float u = edge_a[k], v = edge_b[k];
+        int left = pixel_edge(u < v ? u : v, cross_lo, cross_hi);
+        int right = pixel_edge(u < v ? v : u, cross_lo, cross_hi);
+        if (right > left) draw_span(s, k, left, right);
+    }
+}
+
+static void ground_face(int x, int y, int z, int tex, int light, unsigned contact)
+{
+    Surface s = material(GROUND, z, z, tex, light);
+    s.contact = contact;
+    CameraPoint q[4] = {transform(x, y, z), transform(x + CELL, y, z), transform(x + CELL, y + CELL, z),
+                        transform(x, y + CELL, z)};
+    polygon(q, 4, &s);
+}
+
+static void wall_face(int x0, int y0, int x1, int y1, int bottom, int top, int tex, int light)
+{
+    if (bottom >= top) return;
+    Plane p = x0 == x1 ? SIDE : SOUTH;
+    Surface s = material(p, p == SIDE ? x0 : y0, top, tex, light);
+    CameraPoint q[4] = {transform(x0, y0, bottom), transform(x1, y1, bottom), transform(x1, y1, top),
+                        transform(x0, y0, top)};
+    COUNT(wall_faces);
+    polygon(q, 4, &s);
+}
+
+static int surface_z(const DoomoCell *c, int x, int y)
+{
+    return c->wall ? roof_z(c) : floor_z(c, x, y);
+}
+
+static void terrain(int cx, int cy)
+{
+    const DoomoCell *c = town_cell(cx, cy);
+    int x = cx * CELL, y = cy * CELL;
+    int bottom = floor_z(c, cx, cy), top = c->wall ? roof_z(c) : bottom;
+    int light = cell_level(c);
+    int tex = c->floor_tex ? c->floor_tex : TEX_GRASS;
+    COUNT(cells);
+    if (c->wall) {
+        COUNT(roof_faces);
+        ground_face(x, y, top, roof_material(c), light - 1, 0);
+        tex = c->wall;
+    } else {
+        unsigned shade = (c->light >= 13 && camera.day < 11)
+                             ? 0
+                             : surface_floor_shadow(camera.view->map, cx, cy, bottom);
+        COUNT(ground_faces);
+        ground_face(x, y, bottom, tex, light, shade);
+        if (tex == TEX_GRASS || tex == TEX_FLOWERS) tex = TEX_HELL_ROCK;
+    }
+    int neighbor = surface_z(town_cell(cx, cy + 1), cx, cy + 1);
+    wall_face(x, y + CELL, x + CELL, y + CELL, neighbor, top, tex, light - 2);
+    if ((float)x > camera.ex) {
+        neighbor = surface_z(town_cell(cx - 1, cy), cx - 1, cy);
+        wall_face(x, y, x, y + CELL, neighbor, top, tex, light - 1);
+    } else if ((float)(x + CELL) < camera.ex) {
+        neighbor = surface_z(town_cell(cx + 1, cy), cx + 1, cy);
+        wall_face(x + CELL, y, x + CELL, y + CELL, neighbor, top, tex, light - 3);
+    }
+}
+
+static void shadow(float x, float y, int ground, int radius)
+{
+    if (radius < 1) return;
+    /* Cut the four corners of the contact patch on the actual floor. */
+    const float dx[8] = {-1, -0.55f, 0.55f, 1, 1, 0.55f, -0.55f, -1};
+    const float dy[8] = {-0.45f, -1, -1, -0.45f, 0.45f, 1, 1, 0.45f};
+    Surface s = {GROUND, ground, ground, 0, 1, 0, NULL, 0};
+    CameraPoint q[8];
+    for (int i = 0; i < 8; ++i)
+        q[i] = transform(x + radius * dx[i], y + radius * 0.65f * dy[i], ground);
+    polygon(q, 8, &s);
+}
+
+static void sprite(const DoomoBillboard *b, int shadows)
+{
+    const DoomoImage *im = b->img;
+    if (!im || !im->pix || !im->w || !im->h) return;
+    float x = b->x / 65536.0f, y = b->y / 65536.0f, z = b->z / 65536.0f;
+    int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
+    const DoomoCell *c = town_cell(cx, cy);
+    int ground = floor_z(c, cx, cy);
+    float scale = 3.0f * (b->scale ? b->scale : 256) / 256.0f;
+    CameraPoint p = transform(x, y, z < ground ? z : (float)ground);
+    if (p.depth < NEAR_Z || y >= camera.ey) return;
+    ScreenPoint foot = project(p);
+    float ratio = camera.focal / p.depth;
+    if (shadows) {
+        if (b->flags & BB_SHADOW) {
+            int radius = ow_contact_radius(((int)(im->w * scale) * 3 >> 3) + 2, (int)z - ground);
+            if (foot.x + radius * ratio >= camera.left && foot.x - radius * ratio < camera.right)
+                shadow(x, y, ground, radius);
+        }
+        return;
+    }
+    if (z > ground) foot.y -= (z - ground) * 0.75f * ratio;
+    float width = im->w * scale * ratio, height = im->h * scale * ratio;
+    float left = foot.x - width * 0.5f, top = foot.y - height;
+    int x0 = pixel_edge(left, camera.left, camera.right),
+        x1 = pixel_edge(left + width, camera.left, camera.right);
+    int y0 = pixel_edge(top, camera.top, camera.bottom),
+        y1 = pixel_edge(foot.y, camera.top, camera.bottom);
     if (x0 >= x1 || y0 >= y1) return;
-    const uint8_t *tp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
-    const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl, 0, 15)];
-    const uint8_t *shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
-    uint8_t avg = tp ? 0 : texture_avg(tex);
-    /* Convert the sampled corner strengths to short shadows in tile pixels. */
-    int north = ((shadow >> SURFACE_NE) & 3u) * 3 / 2;
-    int west = (((shadow >> SURFACE_SW) & 3u) + 1) / 2;
-    int corner = ((shadow >> SURFACE_NW) & 3u) * 3 / 2;
-    for (int y = y0; y < y1; ++y) {
-        int sy = py + y - lift_px;
-        int end = y < north ? x1 : west;
-        if (y < corner && end < (corner + 1) / 2)
-            end = (corner + 1) / 2;
-        end = DOOMO_MIN(end, x1);
-        const uint8_t *row = tp ? tp + (y * 4 + 1) * 64 + 1 : NULL;
-        int x = x0;
-        for (; x < end; ++x)
-            nat_fb[sy * nat_w + px + x] = shade[row ? row[x * 4] : avg];
-        for (; x < x1; ++x)
-            nat_fb[sy * nat_w + px + x] = cm[row ? row[x * 4] : avg];
+    COUNT(billboards);
+    int level = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(cell_level(c) + b->light, 1, 15);
+    const uint8_t *lit = colour[level];
+    float inv = 1.0f / (scale * ratio);
+    int32_t du = (int32_t)(inv * 65536.0f), u0 = (int32_t)(((float)x0 + 0.5f - left) * inv * 65536.0f);
+    /* Keep the art upright at its grounded screen position. Depth belongs
+     * to the vertical world plane through its feet, so a short parapet can
+     * hide its legs while the head is visible above the roof. */
+    for (int sy = y0; sy < y1; ++sy) {
+        float d = (y - camera.ey) / camera.ray_y[sy];
+        if (d < NEAR_Z) continue;
+        uint16_t depth = (uint16_t)(Z_SCALE / d);
+        int ty = DOOMO_CLAMP((int)(((float)sy + 0.5f - top) * inv), 0, im->h - 1);
+        const uint8_t *src = im->pix + ty * im->w;
+        int32_t u = u0;
+        int off = sy * PS2_GAME_W + x0;
+        for (int sx = x0; sx < x1; ++sx, ++off, u += du) {
+            if (depth < depth_buffer[off]) continue;
+            int tx = DOOMO_CLAMP(u >> 16, 0, im->w - 1);
+            uint8_t ink = src[(b->flags & BB_FLIPX) ? im->w - 1 - tx : tx];
+            if (!ink || ((b->flags & BB_TRANSLUCENT) && ((sx + sy) & 1))) continue;
+            nat_fb[off] = lit[ink];
+            depth_buffer[off] = depth;
+        }
     }
 }
 
-static void block_front(int px, int py, int tex, int lvl, int h)
+int plat_overworld_edge_follow(void)
 {
-    const uint8_t *tp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
-    const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl - 4, 1, 15)];
-    uint8_t avg = tp ? 0 : texture_avg(tex);
-    int x, y;
-    for (y = 0; y < h; y++) {
-        int sy = py + TILE - h + y;
-        if (sy < oy || sy >= oy + oh) continue;
-        for (x = 0; x < TILE; x++) {
-            int sx = px + x;
-            uint8_t c;
-            if (sx < ox || sx >= ox + ow) continue;
-            c = tp ? tp[((y * 64 / h) & 63) * 64 + x * 4 + 2] : avg;
-            nat_fb[sy * nat_w + sx] = cm[c];
-        }
-    }
-    /* a darker contact line where the block meets the ground */
-    if (py + TILE - 1 >= oy && py + TILE - 1 < oy + oh)
-        for (x = 0; x < TILE; x++) {
-            int sx = px + x;
-            if (sx >= ox && sx < ox + ow) {
-                uint8_t *p = &nat_fb[(py + TILE - 1) * nat_w + sx];
-                *p = doomo_colormap[3][*p];
-            }
-        }
+    return 1;
 }
-
-static void blit_sprite(const DoomoBillboard *b)
-{
-    const DoomoImage *img = b->img;
-    int scale, w, h, x0, y0, x, y, lvl, sx0, sx1, sy0, sy1;
-    uint64_t step_x;
-    const uint8_t *cm;
-    if (!img || !img->pix || !img->w || !img->h) return;
-    /* Preserve fractional 8.8 billboard scales instead of truncating every
-     * value below 2x to 1x. Round the destination extent, then sample by
-     * destination extent to avoid missing the last source row/column. */
-    scale = DOOMO_CLAMP(b->scale ? b->scale : 256, 64, 1024);
-    w = DOOMO_MAX(1, (img->w * scale + 128) / 256);
-    h = DOOMO_MAX(1, (img->h * scale + 128) / 256);
-    DoomoOwContact contact = ow_contact_at(OV->map,b->x >> 16,b->y >> 16);
-    x0 = ox + (int)((b->x >> 16) / UNITS_PER_PX) - scrollx - w / 2;
-    y0 = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly - h - ow_contact_feet(contact,b->z >> 16);
-    lvl = (b->flags & BB_FULLBRIGHT) ? 15 : DOOMO_CLAMP(day_level + b->light, 2, 15);
-    cm = doomo_colormap[lvl];
-    if (b->flags & BB_SHADOW) {
-        int fy = oy + (int)((b->y >> 16) / UNITS_PER_PX) - scrolly - contact.surface_px;
-        int half = ow_contact_radius(w/3+1,(b->z >> 16)-contact.floor_z), k;
-        for (k = -1; k <= 0; k++)
-            for (x = -half + (k ? 1 : 0); x <= half - (k ? 1 : 0); x++) {
-                int sx = x0 + w / 2 + x, sy = fy + k;
-                if (sx >= ox && sx < ox + ow && sy >= oy && sy < oy + oh) {
-                    uint8_t *p = &nat_fb[sy * nat_w + sx];
-                    *p = doomo_colormap[8][*p];
-                }
-            }
-    }
-    /* Only process the destination pixels inside the viewport.  For
-     * oversized or mostly offscreen sprites this avoids scanning all the
-     * invisible rows and columns; the separate ground shadow is retained. */
-    sx0 = DOOMO_MAX(0, ox - x0);
-    sx1 = DOOMO_MIN(w, ox + ow - x0);
-    sy0 = DOOMO_MAX(0, oy - y0);
-    sy1 = DOOMO_MIN(h, oy + oh - y0);
-    if (sx0 >= sx1 || sy0 >= sy1) return;
-    /* 40 fractional bits make nearest-neighbour destination-to-source
-     * sampling exact for uint16 images at 0.25x..4x scale, replacing a
-     * costly 64-bit division per pixel with one division per sprite. */
-    step_x = (((uint64_t)img->w << 40) + (uint64_t)w - 1) / (uint64_t)w;
-    for (y = sy0; y < sy1; y++) {
-        int sy = y0 + y;
-        const uint8_t *src = img->pix + ((uint64_t)y * img->h / (uint64_t)h) * img->w;
-        uint64_t u = (uint64_t)sx0 * step_x;
-        for (x = sx0; x < sx1; x++, u += step_x) {
-            int sx = x0 + x, tx = (int)(u >> 40);
-            uint8_t c;
-            if (b->flags & BB_FLIPX) tx = img->w - 1 - tx;
-            c = src[tx];
-            if (!c) continue;
-            if ((b->flags & BB_TRANSLUCENT) && ((sx + sy) & 1)) continue;
-            nat_fb[sy * nat_w + sx] = cm[c];
-        }
-    }
-}
-
-static int16_t order[256];
 
 void plat_overworld(const DoomoOverworldView *v)
 {
-    const DoomoMap *m;
-    int tx0, ty0, tx1, ty1, tx, ty, i, n, si;
     if (!v) return;
-    OV = v;
-    m = v->map;
-    ox = v->vw > 0 ? v->vx : 0;
-    oy = v->vh > 0 ? v->vy : 0;
-    ow = v->vw > 0 ? v->vw : nat_w;
-    oh = v->vh > 0 ? v->vh : nat_h;
-    if (ox < 0) { ow += ox; ox = 0; }
-    if (oy < 0) { oh += oy; oy = 0; }
-    if (ox + ow > nat_w) ow = nat_w - ox;
-    if (oy + oh > nat_h) oh = nat_h - oy;
-    if (ow <= 0 || oh <= 0) return;
-    day_level = 5 + DOOMO_CLAMP(v->daylight, 0, 15) * 10 / 15;
-    if (!m) { plat_rect(ox, oy, ow, oh, PAL_RAMP(RAMP_GRASS, 5)); return; }
-
-    scrollx = (int)((v->cx >> 16) / UNITS_PER_PX) - ow / 2;
-    scrolly = (int)((v->cy >> 16) / UNITS_PER_PX) - oh / 2;
-    tx0 = (scrollx >= 0 ? scrollx / TILE : (scrollx - TILE + 1) / TILE) - 1;
-    ty0 = (scrolly >= 0 ? scrolly / TILE : (scrolly - TILE + 1) / TILE) - 1;
-    tx1 = tx0 + ow / TILE + 3;
-    ty1 = ty0 + oh / TILE + 4;
-
-    /* ground */
-    for (ty = ty0; ty <= ty1; ty++)
-        for (tx = tx0; tx <= tx1; tx++) {
-            const DoomoCell *c = map_cell_safe(m, tx, ty);
-            int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
-            int lvl = cell_level(c);
-            if (c->wall) {
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0, 0);
-                continue;
-            }
-            if (c->floor_h < 0) lvl -= 3;
-            unsigned shadow = c->floor_h > 0 ? 0 :
-                surface_floor_shadow(m, tx, ty, c->floor_h * DOOMO_HEIGHT_STEP);
-            tile_from_tex(px, py, c->floor_tex, lvl, 0, shadow);
-        }
-
-    /* sort sprites by feet y */
-    n = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
-    for (i = 0; i < n; i++) {
-        int j = i;
-        while (j > 0 && v->sprites[order[j - 1]].y > v->sprites[i].y) {
-            order[j] = order[j - 1];
-            j--;
-        }
-        order[j] = (int16_t)i;
+    int w = v->vw > 0 ? DOOMO_MIN(v->vw, PS2_GAME_W) : PS2_GAME_W;
+    int h = v->vh > 0 ? DOOMO_MIN(v->vh, PS2_GAME_H) : PS2_GAME_H;
+    int vx = v->vw > 0 ? v->vx : 0, vy = v->vh > 0 ? v->vy : 0;
+    camera.left = DOOMO_MAX(0, vx);
+    camera.right = DOOMO_MIN(PS2_GAME_W, vx + w);
+    camera.top = DOOMO_MAX(0, vy);
+    camera.bottom = DOOMO_MIN(PS2_GAME_H, vy + h);
+    if (camera.left >= camera.right || camera.top >= camera.bottom) return;
+    if (!v->map || !v->map->w || !v->map->h) {
+        plat_rect(camera.left, camera.top, camera.right - camera.left, camera.bottom - camera.top,
+                  PAL_RAMP(RAMP_GRASS, 5));
+        return;
     }
-
-    /* raised things row by row, sprites interleaved by their feet */
-    si = 0;
-    for (ty = ty0; ty <= ty1; ty++) {
-        int32_t row_bottom = (int32_t)(ty + 1) * DOOMO_CELL_UNITS;
-        for (tx = tx0; tx <= tx1; tx++) {
-            const DoomoCell *c = map_cell_safe(m, tx, ty);
-            int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
-            int lvl = cell_level(c);
-            if (c->wall) {
-                int h = c->ceil_h > c->floor_h ? DOOMO_CLAMP((c->ceil_h - c->floor_h) * 2, 6, 14) : BLOCK_H;
-                block_front(px, py, c->wall, lvl, h);
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h, 0);
-            } else if (c->floor_h > 0) {
-                int lift = DOOMO_MIN(c->floor_h * 2, 8);
-                block_front(px, py, c->floor_tex, lvl, lift);
-                tile_from_tex(px, py, c->floor_tex, lvl + 1, lift, 0);
-            }
-        }
-        while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {
-            blit_sprite(&v->sprites[order[si]]);
-            si++;
-        }
+    camera.view = v;
+    camera.ex = v->cx / 65536.0f;
+    int cx = v->cx >> 22, cy = v->cy >> 22;
+    int focus_z = 0;
+    if ((unsigned)cx < v->map->w && (unsigned)cy < v->map->h)
+        focus_z = floor_z(town_cell(cx, cy), cx, cy);
+    camera.ey = v->cy / 65536.0f + CP * TOWN_CAMERA_DISTANCE;
+    camera.ez = focus_z + 8.0f + SP * TOWN_CAMERA_DISTANCE;
+    camera.cx = vx + 0.5f * w;
+    camera.cy = vy + 0.5f * h;
+    camera.focal = w * (0.5f / 0.45f);
+    camera.inv_focal = 1.0f / camera.focal;
+#ifdef PS2_TOWN_TEST
+    memset(&stats, 0, sizeof(stats));
+    stats.focus_x = camera.ex;
+    stats.focus_y = v->cy / 65536.0f;
+    stats.eye_y = camera.ey;
+    stats.eye_z = camera.ez;
+    stats.focal = camera.focal;
+#endif
+    palette_for_view(v);
+    memset(materials, 0, sizeof(materials));
+    uint8_t sky =
+        colour[camera.day][sky_horizon(v->map->sky < SKY_COUNT ? v->map->sky : SKY_PASTEL_DAY)];
+    for (int y = camera.top; y < camera.bottom; ++y) {
+        int pos = y * PS2_GAME_W + camera.left, n = camera.right - camera.left;
+        memset(nat_fb + pos, sky, (size_t)n);
+        memset(depth_buffer + pos, 0, (size_t)n * sizeof(*depth_buffer));
+        float angle = ((float)y + 0.5f - camera.cy) * camera.inv_focal;
+        camera.ray_y[y] = -CP + SP * angle;
+        camera.ray_z[y] = -SP - CP * angle;
     }
-    while (si < n) blit_sprite(&v->sprites[order[si++]]);
-
-    /* Uniform night and atmosphere colours, in their original order.
-     * Only the world viewport is transformed: HUD/dialogue and other views
-     * retain their own palette. Transparency remains source coverage. */
-    {
-        int night = v->daylight < 8 ? (8 - v->daylight) * 2 : 0;
-        int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
-        int strength = tint ? DOOMO_CLAMP(v->tint_level, 0, 16) : 0;
-        const uint8_t *nm = palette_tint_blend(TINT_NIGHT, night);
-        const uint8_t *tm = palette_tint_blend(tint, strength);
-        if (night || strength) {
-            int y, x;
-            for (y = oy; y < oy + oh; y++)
-                for (x = ox; x < ox + ow; x++) {
-                    uint8_t *p = &nat_fb[y * nat_w + x], c = *p;
-                    if (night) c = nm[c];
-                    if (strength) c = tm[c];
-                    *p = c;
-                }
-        }
+    TownFootprint f = town_footprint((int)camera.ex, (int)camera.ey, (int)camera.ez,
+                                     height_range(v->map), w, h, (int)camera.focal);
+    for (int row = f.first_y; row <= f.last_y; ++row) {
+        int half = town_row_half(&f, row);
+        int right = (f.x + half) >> 6;
+        for (int x = (f.x - half) >> 6; x <= right; ++x)
+            terrain(x, row);
+    }
+    if (v->sprites) {
+        for (int i = 0; i < v->sprite_count; ++i)
+            sprite(&v->sprites[i], 1);
+        for (int i = 0; i < v->sprite_count; ++i)
+            sprite(&v->sprites[i], 0);
     }
 }
