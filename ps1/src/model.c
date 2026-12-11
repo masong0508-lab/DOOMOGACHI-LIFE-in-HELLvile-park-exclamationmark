@@ -15,6 +15,7 @@
  */
 #include <string.h>
 #include "prims.h"
+#include "model_motion.h"
 
 /* ---- the look ----------------------------------------------------------------- */
 static uint32_t pal_rgb(uint8_t idx) { return g_rgb[idx]; }
@@ -72,18 +73,6 @@ static const DoomoLook *player_look(void)
 }
 
 /* ---- small math (no core dependency) --------------------------------------------- */
-static uint32_t isqrt32(uint32_t v)
-{
-    uint32_t r = 0, b = 1u << 30;
-    while (b > v) b >>= 2;
-    while (b) {
-        if (v >= r + b) { v -= r + b; r = (r >> 1) + b; }
-        else r >>= 1;
-        b >>= 2;
-    }
-    return r;
-}
-
 /* angle (0..4095) of the vector (x, y) */
 static int atan2_4096(int y, int x)
 {
@@ -107,9 +96,9 @@ static int atan2_4096(int y, int x)
 }
 
 /* ---- animation state ------------------------------------------------------------ */
-static int32_t s_lastx, s_lasty;
-static int     s_phase, s_speed;
-static int     s_have;
+static ModelMotion s_motion;
+#define s_phase (s_motion.phase)
+#define s_speed (s_motion.speed)
 
 #define U(v) ((v) * 16)        /* model units -> 1/16 */
 
@@ -121,28 +110,14 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     int ang, sw_s, sw_c, bob, recoil = 0, dist2;
     uint32_t skin, skin_d, top, bottom, shoes, hair, hair_d, eye, gun, gun_d;
     PrimSwing leg_l, leg_r, arm_l, gun_arm;
-    int32_t dx, dy;
-    (void)v;
     if (!c->ot)
         return 0;
-    /* movement since the last frame drives the run cycle */
-    dx = (bb->x - s_lastx) >> 12;           /* 1/16 units */
-    dy = (bb->y - s_lasty) >> 12;
-    if (!s_have || dx > 4096 || dx < -4096 || dy > 4096 || dy < -4096)
-        dx = dy = 0;
-    s_have = 1;
-    s_lastx = bb->x;
-    s_lasty = bb->y;
-    {
-        int sp = (int)isqrt32((uint32_t)(dx * dx + dy * dy));    /* 1/16 units per frame */
-        s_speed += (sp - s_speed) / 3;
-    }
-    s_phase = (s_phase + 40 + s_speed * 6) & 4095;
+    model_motion_step(&s_motion, bb->x, bb->y, v->time);
     /* facing: the player's aim, else the movement, else away from the camera */
     if (ps)
         ang = ps->angle & 4095;
     else if (s_speed > 8)
-        ang = atan2_4096(dy, dx);
+        ang = atan2_4096(s_motion.dy, s_motion.dx);
     else
         ang = c->ang;
     if (ps)
@@ -153,7 +128,7 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     prim_xf.pz = (bb->z >> 16) - c->pz;
     dist2 = prim_xf.px * prim_xf.px + prim_xf.py * prim_xf.py;
     if (dist2 < 24 * 24)
-        return 1;             /* camera inside the body: draw nothing */
+        return bb->img ? 0 : 1; /* use the existing translucent billboard fallback */
     prim_xf.fx = icos(ang);
     prim_xf.fy = isin(ang);
     prim_xf.rx = -prim_xf.fy;
