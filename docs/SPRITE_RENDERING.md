@@ -297,6 +297,29 @@ is uploaded too. Do not infer a new FPS result from the fill-work
 reduction. The verified preceding baseline remains 30.0 FPS down/page,
 28.9 reverse, 28.3 cold, 29.6 settled and 30.0 resident detail.
 
+## Follow-up: allocate scrolling portraits only when idle work is granted
+
+A cold scrolling selection now queues its resident/expression for that
+drawn tick rather than claiming seven portrait-cache blocks inside the
+foreground frame. Cached matching portraits still return immediately.
+The idle scheduler can inspect the setup slice class without reserving
+memory; only its subsequent run callback may claim blocks and compose.
+Repeated cost polling or a rejected idle budget cannot evict a cached
+face. Moving past an uncached selection replaces the request, and a
+different scene/expired tick or resident invalidation discards it.
+Matching partially rendered jobs retain the existing promotion policy;
+dialogue and creator jobs keep their existing priority.
+
+Tests added to the real GBA-branch host fixture cover a nearly full
+70-of-72-block pool, repeated cost polling without claims, latest-only
+admission and expiry. An isolated C policy harness with test doubles
+for look resolution, the allocator and painter reproduced two failures
+against the previous source (foreground allocation and active job).
+The final policy fragments, checked against the committed source,
+passed 22,023 checks with GCC -Wall -Wextra -Werror and UBSan.
+This does not establish full cartridge integration or a new FPS result;
+the console regression and timing runs remain required.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
