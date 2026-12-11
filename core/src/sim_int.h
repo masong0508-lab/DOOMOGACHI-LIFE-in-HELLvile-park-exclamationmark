@@ -31,8 +31,8 @@
  * moves at a steady DOOMO_MAX_RESIDENTS slots per SIM_INTERVAL game minutes
  * (about 0.9 slots a tick at the default clock, 14.2 at the fastest), so
  * every resident is updated once per SIM_INTERVAL and no tick does a
- * town's worth of work. A tick earns SIM_PASS_NUM * speed credit, a slot
- * costs SIM_PASS_DEN * ticks_per_minute_q (200 / 3 = 1000 / 15). The first
+ * town's worth of work. A tick earns SIM_PASS_NUM * normalized clock credit;
+ * a slot costs SIM_PASS_DEN * 7200 (200 / 3 = 1000 / 15). The first
  * pass after sim_init, a load or a fast-forward finds every stamp at "now":
  * a visit that would live fewer than SIM_PASS_MIN minutes leaves the stamp
  * alone and the next one lives them all, so no minute is lost or counted
@@ -54,12 +54,11 @@ typedef struct SimState {
     uint8_t   inited;
     uint8_t   town_pop, town_mode;           /* the town we were set up for   */
     uint32_t  town_seed, day_seen;
-    uint16_t  acc;                       /* clock accumulator (1/4 ticks)  */
+    uint16_t  acc;                       /* fraction of a minute in 1/7200 units  */
     uint16_t  cursor;                    /* resident round robin           */
     uint16_t  edge_cursor;               /* edge round robin               */
-    uint16_t  pass_credit;               /* S3-1: owed resident slots x SIM_PASS_DEN x
-                                            ticks_per_minute_q (in the padding
-                                            before edge_credit: no new RAM) */
+    uint16_t  pass_credit;               /* S3-1: fractional resident slot in
+                                            1/(SIM_PASS_DEN * 7200) units; no new RAM */
     uint32_t  edge_credit;               /* owed edge visits x 60          */
     uint16_t  stamp[DOOMO_LIVE_RESIDENTS];/* last update, absolute minute  */
     uint8_t   transient[DOOMO_LIVE_RESIDENTS];
