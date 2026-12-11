@@ -114,9 +114,10 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     if (!c->ot)
         return 0;
     model_motion_step(&s_motion, bb->x, bb->y, v->time);
-    roll = ps && ps->hp > 0 ? ps->roll_timer : 0;
-    hurt = ps && (ps->hp <= 0 || ps->hurt_flash > 14);
-    crouch = ps && (ps->crouch || ps->hp <= 0);
+    /* A showcase look override is not a live combat actor. */
+    roll = ps && !s_look_override && ps->hp > 0 ? ps->roll_timer : 0;
+    hurt = ps && !s_look_override && (ps->hp <= 0 || ps->hurt_flash > 14);
+    crouch = ps && !s_look_override && (ps->crouch || ps->hp <= 0);
     /* facing: the player's aim, else the movement, else away from the camera */
     if (roll && s_speed > 8 && (s_motion.dx || s_motion.dy))
         ang = atan2_4096(s_motion.dy, s_motion.dx);
