@@ -797,7 +797,7 @@ typedef struct Job {
     uint8_t  on, step, kind;
     uint8_t  bdir, bframe;      /* CK_BODY job (V11): the facing and frame being drawn */
     uint8_t  urgent;            /* SP2: new content behind a stand-in: done within PC_STANDIN ticks */
-    uint8_t  focus;             /* selected face: bounded 12-tick deadline */
+    uint8_t  focus;             /* 1: selected face deadline; 2: scrolling, idle only */
     uint8_t  vac;               /* SP2: an empty slot's "?" silhouette (vacant()) when done */
     uint8_t  pf;                /* SP2: a prefetch (queued again if it is aborted) */
     uint8_t  si;                /* SP2: draws new content behind a stand-in (or nothing: hold 3) */
@@ -824,6 +824,14 @@ static inline int job_is_warm(void)
 {
 #if defined(DOOMO_PLATFORM_GBA)
     return job.on && job.warm;
+#else
+    return 0;
+#endif
+}
+static inline int job_is_scroll(void)
+{
+#if defined(DOOMO_PLATFORM_GBA)
+    return job.on && job.focus == 2;
 #else
     return 0;
 #endif
@@ -1234,7 +1242,7 @@ static void job_slice(void)
     if (job.step && pcv.gen != job.gen) {
         /* A speculative turn may never gain an urgent deadline by
          * repeatedly losing the shared composition canvas. */
-        if (job_is_warm()) { job_abort(); return; }
+        if (job_is_warm() || job_is_scroll()) { job_abort(); return; }
         job.step = SL_SETUP;
         if (job.restarts < 255) job.restarts++;
         if (job.restarts == 2 && !job.urgent) {
@@ -1302,7 +1310,7 @@ static void job_slice(void)
  * says; the rest of the budget asks the platform. */
 static void job_pump(void)
 {
-    if (job_is_warm()) return;      /* only the idle callback can advance a speculative turn */
+    if (job_is_warm() || job_is_scroll()) return; /* optional work is idle-only */
 #if defined(DOOMO_PLATFORM_GBA)
     if (job.on && job.combat && job.restarts < 5) {
         int i;
@@ -1396,6 +1404,7 @@ int portrait_idle_next(void)
     /* The overworld renews this request only after a completed visible
      * draw. A different scene or skipped frame stops speculative work. */
     if (job_is_warm() && (!warm_req.on || warm_req.tick != now())) job_abort();
+    if (job_is_scroll() && job.want != now()) job_abort();
     if (!job.on && !pf_start() && !body_warm_start()) return -1;
 #else
     if (!job.on && !pf_start()) return -1;
@@ -1557,6 +1566,20 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     int exact;
     if (job_is_warm()) job_abort();  /* visible portraits outrank idle facing preparation */
     base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (job_is_scroll()) {
+        if (hold_on == 5 && job_for(kind, rid, lh, base, 0xFFFFFF00u)) {
+            /* The cursor stopped, or opened the same resident. Keep the
+             * matching slices and apply the ordinary focus deadline. */
+            job.focus = 1;
+            job.urgent = job.si = 1;
+            job.t0 = job.want = t;
+            job.fq_tick = t - 1;
+        } else {
+            job_abort();
+        }
+    }
+#endif
     key = base | phase_of(kind, rid, expr, status, l, d, t, &p);
     if (job_for(kind, rid, lh, base, 0xFFFFFF00u)) job.want = t;
     if (pf.on && kind == CK_PORTRAIT && pf.kind == kind && pf.rid == rid && pf.expr == expr)
@@ -1738,6 +1761,52 @@ const DoomoImage *portrait_image_focused(int resident_id, int expr)
     hold_on = saved;
     return img;
 }
+
+#if defined(DOOMO_PLATFORM_GBA)
+/* Held navigation is a different workload from inspecting one resident:
+ * return a complete, matching face immediately, never pump foreground
+ * slices, and spend idle time only on the currently selected uncached
+ * face. Reuse the ordinary pool/job so the settled card can promote it. */
+const DoomoImage *portrait_image_scrolling(int resident_id, int expr)
+{
+    int status, replaceable;
+    uint32_t lh, base, key, t = now();
+    DoomoLook L;
+    DoomoDeep D;
+    Phase p;
+    CacheEnt *e;
+    const DoomoResident *r;
+    cache_init();
+    r = res_of(resident_id, &status);
+    if (expr < 0 || expr >= EXPR_COUNT) expr = EXPR_NEUTRAL;
+    lh = resident_look(r, resident_id, &L, &D);
+    base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
+    e = cache_find(CK_PORTRAIT, resident_id, base, lh, 0xFFFFFF00u);
+    if (job_is_warm()) job_abort();
+    replaceable = job.on && job.kind == CK_PORTRAIT &&
+        (job.focus || job.pf || (!job_hold && !job.urgent && !job.si));
+    if (replaceable && (e || !job_for(CK_PORTRAIT, resident_id, lh, base, 0xFFFFFF00u)))
+        job_abort();
+    /* A queued roster prefetch must not resurrect an abandoned card.
+     * Preserve unrelated figure/creator work. */
+    if (pf.kind == CK_PORTRAIT) { pf.on = 0; pf_requeue = 0; }
+    if (e) return &e->img;
+    if (!job.on) {
+        key = base | phase_of(CK_PORTRAIT, resident_id, expr, status, &L, &D, t, &p);
+        if (job_begin(CK_PORTRAIT, resident_id, key, lh, &L, &D,
+                      status == RES_EMPTY ? RES_ALIVE : status, expr, &p, 1)) {
+            job.vac = (uint8_t)(status == RES_EMPTY);
+            replaceable = 1;
+        }
+    }
+    if (replaceable && job_for(CK_PORTRAIT, resident_id, lh, base, 0xFFFFFF00u)) {
+        job.focus = 2;
+        job.urgent = job.si = job.pf = job.fq = 0;
+        job.want = t;
+    }
+    return NULL;
+}
+#endif
 
 /* CR9: the cached bust of any look (the creator's draft), like figure_image; CR3: with a resolved
  * set (the gene's new fields), or none */
