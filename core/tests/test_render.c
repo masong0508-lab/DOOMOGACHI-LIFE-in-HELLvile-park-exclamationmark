@@ -175,6 +175,122 @@ TEST(raycaster_occludes_billboard_behind_near_tall_step)
     CHECK_EQ(count_color(0, 0, nat_w, nat_h, PAL_UI_GOLD), 0);
 }
 
+/* A flat room isolates sprite projection and contact from unrelated
+ * geometry. The fixtures compare actual complete framebuffer bytes. */
+static void build_flat_sprite_room(void)
+{
+    int x, y;
+    build_room();
+    for (y = 1; y < 15; ++y)
+        for (x = 1; x < 15; ++x) {
+            DoomoCell *c = &tmap.cells[y * 16 + x];
+            c->wall = 0;
+            c->floor_h = 0;
+            c->ceil_tex = DOOMO_TEX_SKY;
+            c->ceil_h = 16;
+        }
+}
+
+TEST(raycaster_close_impact_stays_visible_and_bounded)
+{
+    static uint8_t pix[64 * 64];
+    static uint8_t before[NAT_MAX_W * NAT_MAX_H];
+    DoomoImage img = {64, 64, pix, 9901};
+    DoomoBillboard b = {0};
+    DoomoView3D v = {0};
+    int i, drawn = 0;
+    build_flat_sprite_room();
+    memset(pix, PAL_UI_GOLD, sizeof pix);
+    v.map = &tmap;
+    v.x = INT2FIX(2 * 64 + 32);
+    v.y = INT2FIX(7 * 64 + 32);
+    v.z = INT2FIX(DOOMO_EYE_HEIGHT);
+    v.player_sprite = -1;
+    v.sprites = &b;
+    b.x = v.x + INT2FIX(8);
+    b.y = v.y;
+    b.z = v.z - INT2FIX(32);
+    b.img = &img;
+    b.scale = 256;
+    b.flags = BB_FULLBRIGHT | BB_EFFECT;
+    plat_view3d(&v);
+    memcpy(before, nat_fb, (size_t)(nat_w * nat_h));
+    v.sprite_count = 1;
+    plat_view3d(&v);
+    for (i = 0; i < nat_w * nat_h; ++i) {
+        if (nat_fb[i] == before[i]) continue;
+        CHECK_EQ(nat_fb[i], PAL_UI_GOLD);
+        drawn++;
+    }
+    CHECK(drawn > 100);
+    CHECK(drawn <= (nat_w / 2) * (nat_h / 2));
+    /* The same effect behind a near plane is not drawn. */
+    b.x = v.x - INT2FIX(8);
+    plat_view3d(&v);
+    CHECK(memcmp(before, nat_fb, (size_t)(nat_w * nat_h)) == 0);
+}
+
+TEST(raycaster_sprite_respects_level_distance)
+{
+    static uint8_t pix[64 * 64], before[NAT_MAX_W * NAT_MAX_H];
+    DoomoImage img = {64, 64, pix, 9902};
+    DoomoBillboard b = {0};
+    DoomoView3D v = {0};
+    build_flat_sprite_room();
+    memset(pix, PAL_UI_GOLD, sizeof pix);
+    v.map = &tmap;
+    v.x = INT2FIX(2 * 64 + 32);
+    v.y = INT2FIX(7 * 64 + 32);
+    v.z = INT2FIX(DOOMO_EYE_HEIGHT);
+    v.player_sprite = -1;
+    v.view_dist = 8;
+    v.sprites = &b;
+    b.x = v.x + INT2FIX(9 * 64);
+    b.y = v.y;
+    b.img = &img;
+    b.scale = 256;
+    b.flags = BB_FULLBRIGHT;
+    plat_view3d(&v);
+    memcpy(before, nat_fb, (size_t)(nat_w * nat_h));
+    v.sprite_count = 1;
+    plat_view3d(&v);
+    CHECK(memcmp(before, nat_fb, (size_t)(nat_w * nat_h)) == 0);
+    b.x = v.x + INT2FIX(7 * 64);
+    plat_view3d(&v);
+    CHECK(memcmp(before, nat_fb, (size_t)(nat_w * nat_h)) != 0);
+}
+
+TEST(raycaster_combat_shadow_stays_on_floor)
+{
+    static uint8_t transparent[32 * 32];
+    static uint8_t before[NAT_MAX_W * NAT_MAX_H], grounded[NAT_MAX_W * NAT_MAX_H];
+    DoomoImage img = {32, 32, transparent, 9903};
+    DoomoBillboard b = {0};
+    DoomoView3D v = {0};
+    size_t bytes = (size_t)(nat_w * nat_h);
+    build_flat_sprite_room();
+    v.map = &tmap;
+    v.x = INT2FIX(2 * 64 + 32);
+    v.y = INT2FIX(7 * 64 + 32);
+    v.z = INT2FIX(DOOMO_EYE_HEIGHT);
+    v.player_sprite = -1;
+    v.sprites = &b;
+    b.x = v.x + INT2FIX(4 * 64);
+    b.y = v.y;
+    b.img = &img;
+    b.scale = 256;
+    b.flags = BB_SHADOW;
+    plat_view3d(&v);
+    memcpy(before, nat_fb, bytes);
+    v.sprite_count = 1;
+    plat_view3d(&v);
+    memcpy(grounded, nat_fb, bytes);
+    CHECK(memcmp(before, grounded, bytes) != 0);
+    b.z = INT2FIX(64);
+    plat_view3d(&v);
+    CHECK(memcmp(grounded, nat_fb, bytes) == 0);
+}
+
 TEST(overworld_shadow_stays_on_raised_ground)
 {
     DoomoOverworldView ov = {0};
