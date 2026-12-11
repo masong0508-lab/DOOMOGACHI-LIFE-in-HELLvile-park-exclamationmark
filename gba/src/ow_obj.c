@@ -601,11 +601,27 @@ found:
     return 1;
 }
 
+/* Both rows of a contact shadow cover the same feet. Gather the put indices
+ * once in drawing order, using the wider bottom row as their common bounds. */
+static int shadow_candidates(const BbTail *T, const Spr *g, uint8_t *hits)
+{
+    int count = 0;
+    for (int j = 0; j < T->nput; j++) {
+        const BbPut *p = &T->put[j];
+        if (p->gone || p->y > g->fy || p->x > g->cx + g->half) continue;
+        const BbBlk *b = &T->blk[p->blk];
+        if (p->y + b->h1 < g->fy - 1 || p->x + b->w1 < g->cx - g->half) continue;
+        hits[count++] = (uint8_t)j;
+    }
+    return count;
+}
+
 /* a shadow row [a0, a1) x y in the canvas: the pixel under it through cm
  * (the canvas, else the topmost billboard before put pb, else the world),
  * left transparent where a billboard from put pb on is opaque (its OBJ is
  * drawn over the shadow) or a raised cell drawn later covers it */
-BB_ARM static void shadow_row(BbTail *T, int a0, int a1, int y, int row, int pb, const uint8_t *cm)
+BB_ARM static void shadow_row(BbTail *T, int a0, int a1, int y, int row, int pb, const uint8_t *cm,
+                              const uint8_t *hits, int count)
 {
     uint8_t later[SCREEN_W], under[SCREEN_W], cv_px[SCREEN_W];
     int j, x, n, cxa = 0;
@@ -615,13 +631,14 @@ BB_ARM static void shadow_row(BbTail *T, int a0, int a1, int y, int row, int pb,
     if (y < 0 || y >= SCREEN_H || a0 >= a1) return;
     n = a1 - a0;
     for (x = 0; x < n; x++) later[x] = under[x] = 0;
-    for (j = T->nput - 1; j >= 0; j--) {
-        const BbPut *p = &T->put[j];
+    for (j = count - 1; j >= 0; j--) {
+        int index = hits[j];
+        const BbPut *p = &T->put[index];
         const BbBlk *b = &T->blk[p->blk];
         Lay L;
-        if (p->gone || y < p->y || y > p->y + b->h1 || a1 <= p->x || a0 > p->x + b->w1) continue;
+        if (y < p->y || y > p->y + b->h1 || a1 <= p->x || a0 > p->x + b->w1) continue;
         lay_of(b, &L);
-        put_row(p, b, &L, y, a0, a1, j >= pb ? later : under);
+        put_row(p, b, &L, y, a0, a1, index >= pb ? later : under);
     }
     if (occ_any(a0, y, a1, y + 1, row)) {
         cxa = (a0 + cv.sx) >> 4;
@@ -741,8 +758,10 @@ void ow_tiles_sprites(const DoomoOverworldView *v, int ty0, int ty1)
         if (g.shadow) {
             const uint8_t *cm8 = doomo_colormap[8];
             if (T) {
-                shadow_row(T, g.cx - g.half, g.cx + g.half + 1, g.fy, rowof[i], pb[i], cm8);
-                shadow_row(T, g.cx - g.half + 1, g.cx + g.half, g.fy - 1, rowof[i], pb[i], cm8);
+                uint8_t hits[BB_PUT_N];
+                int count = shadow_candidates(T, &g, hits);
+                shadow_row(T, g.cx - g.half, g.cx + g.half + 1, g.fy, rowof[i], pb[i], cm8, hits, count);
+                shadow_row(T, g.cx - g.half + 1, g.cx + g.half, g.fy - 1, rowof[i], pb[i], cm8, hits, count);
             }
         }
         if (kind[i] == 2)

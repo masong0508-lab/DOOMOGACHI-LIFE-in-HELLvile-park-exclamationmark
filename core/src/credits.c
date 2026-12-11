@@ -35,7 +35,8 @@ static uint8_t ended, end_t, empty_parade;
 /* the overworld's billboard array is free while the parade runs */
 #define bb ow_bb
 #define nbb ow_bb_count
-static int16_t ticker_rank;
+static int16_t ticker_rank, ticker_text_rank;
+static char ticker_names[48], ticker_count[12];
 
 typedef struct { const char *head; const char *lines; } CreditCard;
 static const CreditCard cards[] = {
@@ -74,7 +75,7 @@ static void cr_enter(int arg)
     ended = 0;
     end_t = 0;
     empty_parade = (uint8_t)ch34_empty_parade();
-    ticker_rank = -1;
+    ticker_rank = ticker_text_rank = -1;
     map_load(MAPID_PARK_UNITED);
     audio_music(empty_parade ? SONG_SAD : SONG_CREDITS);
 }
@@ -246,7 +247,6 @@ static void build(void)
 static void draw_ticker(int sw, int sh)
 {
     int y = sh - 15, r, x;
-    char buf[48];
     int32_t mid = camera_x();
     /* the rank closest to the middle of the screen */
     r = (int)(((int32_t)ct - (mid - START_X) / MARCH_SPEED) / RANK_TICKS) - 1;
@@ -261,21 +261,18 @@ static void draw_ticker(int sw, int sh)
         ui_text_center(sw / 2, y + 1, "Here comes the parade!", PAL_RAMP(RAMP_PASTEL_PINK, 1));
         return;
     }
-    {
+    if (ticker_text_rank != ticker_rank) {
         const DoomoResident *a = town_res(CR_ID(0, ticker_rank)), *b = town_res(CR_ID(1, ticker_rank));
-        doomo_snprintf(buf, sizeof(buf), "%s " STR_ICON_HEART " %s",
+        doomo_snprintf(ticker_names, sizeof(ticker_names), "%s " STR_ICON_HEART " %s",
                        (a && a->status != RES_EMPTY) ? a->name : "...",
                        (b && b->status != RES_EMPTY) ? b->name : "...");
+        doomo_snprintf(ticker_count, sizeof(ticker_count), "%d/%d", (ticker_rank + 1) * 2, RANKS * 2);
+        ticker_text_rank = ticker_rank;
     }
     x = 10;
     plat_text(x, y + 1, STR_ICON_STAR, PAL_UI_GOLD);
-    ui_text(x + 10, y + 1, buf, PAL_RAMP(RAMP_PASTEL_PINK, 1));
-#if DOOMO_RES_SLOTS
-    doomo_snprintf(buf, sizeof(buf), "%d/500", DOOMO_MIN(500, (ticker_rank + 1) * 2));     /* GBA-500 */
-#else
-    doomo_snprintf(buf, sizeof(buf), "%d/1000", DOOMO_MIN(1000, (ticker_rank + 1) * 2));
-#endif
-    ui_text(sw - 10 - ui_text_width(buf), y + 1, buf, PAL_GRAY_D);
+    ui_text(x + 10, y + 1, ticker_names, PAL_RAMP(RAMP_PASTEL_PINK, 1));
+    ui_text(sw - 10 - ui_text_width(ticker_count), y + 1, ticker_count, PAL_GRAY_D);
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
@@ -391,16 +388,36 @@ static void cr_draw(void)
     v.time = (uint16_t)draw_t;
     plat_overworld(&v);
     bodyspr_batch_end();
+#if defined(DOOMO_PLATFORM_GBA)
+    /* Every third piece shares an x velocity and every fourth a y velocity.
+     * Advance each sequence by its wrapped spacing inside the frame. */
+    if (!empty_parade) {
+        int xs[3], ys[4], ix = 0, iy = 0;
+        int xstep = 159 % sw, ystep = 116 % sh;
+        for (i = 0; i < 3; i++)
+            xs[i] = (int)((53u * (uint32_t)i + draw_t * (1u + (uint32_t)i)) % (uint32_t)sw);
+        for (i = 0; i < 4; i++)
+            ys[i] = (int)((29u * (uint32_t)i + draw_t * (2u + (uint32_t)i)) % (uint32_t)sh);
+        for (i = 0; i < 30; i++) {
+            int x = xs[ix], y = ys[iy];
+            int sway = owfx_wave40_3((int)draw_t + i * 11);
+            plat_rect(x + sway, y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
+            xs[ix] = x + xstep;
+            ys[iy] = y + ystep;
+            if (xs[ix] >= sw) xs[ix] -= sw;
+            if (ys[iy] >= sh) ys[iy] -= sh;
+            if (++ix == 3) ix = 0;
+            iy = (iy + 1) & 3;
+        }
+    }
+#else
     /* confetti */
     for (i = 0; i < (empty_parade ? 0 : 30); i++) {
         int x = (int)(((uint32_t)i * 53u + draw_t * (1u + (uint32_t)i % 3u)) % (uint32_t)sw);
         int y = (int)(((uint32_t)i * 29u + draw_t * (2u + (uint32_t)i % 4u)) % (uint32_t)sh);
-#if defined(DOOMO_PLATFORM_GBA)
-        plat_rect(x + owfx_wave40_3((int)draw_t + i * 11), y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
-#else
         plat_rect(x + ui_wave((int)draw_t + i * 11, 40, 3), y, (draw_t + (uint32_t)i) & 8 ? 2 : 1, 2, PAL_PAINT((i * 7) & 31, 2));
-#endif
     }
+#endif
     /* fireworks */
     for (i = 0; i < (empty_parade ? 0 : 2); i++) {
         uint32_t t2 = (draw_t + (uint32_t)i * 40) % 80, k;
