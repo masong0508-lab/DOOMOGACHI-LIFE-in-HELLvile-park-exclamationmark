@@ -209,6 +209,91 @@ TEST(freeplay_roster_relationship_filters_follow_the_live_graph)
     CHECK(!fp_roster_debug_tag_match(7, DOOMO_PLAYER_ID));
 }
 
+/* Real picker input: go deep into the list, filter to a single citizen,
+ * filter to nobody, then restore the results. The card and highlighted
+ * visible row must agree immediately, including behind the filter sheet. */
+extern int fp_roster_debug_view(int *count, int *sel, int *top, int *id);
+static int roster_test_chosen;
+static void roster_test_pick(int id) { roster_test_chosen = id; }
+
+TEST(freeplay_roster_filter_keeps_selected_row_visible)
+{
+    int i, count, sel, top, id, rows;
+    const int hell = DOOMO_DISTRICT_SIZE + 3;
+    fp_new_island(TOWN_POP_EMPTY, 4245);
+    scene_set(&SCENE_ISLAND, FP_ISLAND_ARG_RETURN);
+    for (i = 0; i < 32; ++i) {
+        DoomoResident *r = test_res(i);
+        CHECK(r != NULL);
+        resident_default(r);
+        r->status = RES_ALIVE;
+    }
+    {
+        DoomoResident *r = test_res(hell);
+        CHECK(r != NULL);
+        resident_default(r);
+        r->status = RES_ALIVE;
+    }
+    roster_test_chosen = -2;
+    fp_pick("Test roster", PICK_ANY, -1, roster_test_pick);
+    CHECK(top_is(&SCENE_PICKER));
+    rows = fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 33);
+    CHECK(rows > 0 && rows < 32);
+    press(BTN_RIGHT);
+    press(BTN_RIGHT);
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK(top > 0);
+    press(BTN_START);
+    press(BTN_RIGHT);  /* All -> Hillvile */
+    press(BTN_RIGHT);  /* Hillvile -> Hellvile: only one result */
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 1);
+    CHECK_EQ(sel, 0);
+    CHECK_EQ(top, 0);
+    CHECK_EQ(id, hell);
+    press(BTN_DOWN);   /* status */
+    press(BTN_LEFT);   /* Anyone -> Ghost */
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 0);
+    CHECK_EQ(top, 0);
+    CHECK_EQ(id, -1);
+    press(BTN_RIGHT);  /* Ghost -> Anyone */
+    press(BTN_UP);
+    press(BTN_RIGHT);  /* Hellvile -> All, retain the same resident */
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 33);
+    CHECK_EQ(id, hell);
+    CHECK(sel >= top && sel < top + rows);
+    press(BTN_B);
+    press(BTN_A);
+    CHECK_EQ(roster_test_chosen, hell);
+}
+
+TEST(freeplay_roster_problem_filter_tracks_live_queue)
+{
+    int i, p;
+    fp_new_island(TOWN_POP_EMPTY, 4246);
+    for (i = 0; i < 4; ++i) {
+        DoomoResident *r = test_res(i);
+        CHECK(r != NULL);
+        resident_default(r);
+        r->status = RES_ALIVE;
+    }
+    CHECK(sim_problem_raise(0, PROB_HUNGRY, -1, 0) >= 0);
+    CHECK(sim_problem_raise(2, PROB_BORED, -1, 0) >= 0);
+    for (i = 0; i < 4; ++i)
+        CHECK_EQ(fp_roster_debug_tag_match(1, i), sim_problem_for(i) >= 0);
+    p = sim_problem_for(0);
+    CHECK(p >= 0);
+    sim_problem_resolve(p);
+    CHECK(!fp_roster_debug_tag_match(1, 0));
+    CHECK(fp_roster_debug_tag_match(1, 2));
+    CHECK(sim_problem_raise(3, PROB_DIRTY, -1, 0) >= 0);
+    CHECK(fp_roster_debug_tag_match(1, 3));
+    CHECK(!fp_roster_debug_tag_match(1, 1));
+}
+
 TEST(freeplay_new_island_scene_classic)
 {
     int guard = 0;
