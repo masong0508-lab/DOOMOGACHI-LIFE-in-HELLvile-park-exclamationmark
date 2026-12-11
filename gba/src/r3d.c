@@ -561,7 +561,8 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         int32_t h12 = R3D_MULSHR(wh16, k8, 12);
         int32_t effect_center12 = 0;
         int small_effect = 0;
-        int level;
+        int level, cx, cy;
+        const DoomoCell *cell = NULL;
         /* Impacts can start almost at the eye. Bound the burst's size
          * around its projected centre and keep its true occlusion depth. */
         if ((b->flags & BB_EFFECT) && (w12 > (r3f.vw << 11) || h12 > (r3f.vh << 11))) {
@@ -592,13 +593,17 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
             uint32_t den = scale * (uint32_t)k8;
             s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
         }
+        /* Both shadow placement and lighting sample the same map cell.
+         * Resolve it once; a fullbright, shadowless effect needs no cell. */
+        cx = b->x >> 22; cy = b->y >> 22;
+        if ((!(b->flags & BB_FULLBRIGHT) || (b->flags & BB_SHADOW)) &&
+            (unsigned)cx < (unsigned)r3f.mw && (unsigned)cy < (unsigned)r3f.mh)
+            cell = &r3f.cells[cy * r3f.mw + cx];
         if (b->flags & BB_FULLBRIGHT) {
             level = 15;
         } else {
-            int cx = b->x >> 22, cy = b->y >> 22, l = 0;
+            int l = cell ? cell->light : 0;
             uint32_t bk = (uint32_t)depth >> 21;
-            if ((unsigned)cx < (unsigned)r3f.mw && (unsigned)cy < (unsigned)r3f.mh)
-                l = r3f.cells[cy * r3f.mw + cx].light;
             if (!l) l = r3f.amb;
             level = l - r3d_fade[bk < R3D_FADE_N ? bk : R3D_FADE_N - 1];
             if (level < 1) level = 1;
@@ -630,14 +635,12 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         s.shadow_y12 = 0;
         s.shadow_hh = 0;
         if (b->flags & BB_SHADOW) {
-            int cx = b->x >> 22, cy = b->y >> 22;
             int32_t fz = b->z;
             int32_t hw = (w12 * 3) >> 15;                          /* px */
-            if ((unsigned)cx < (unsigned)r3f.mw && (unsigned)cy < (unsigned)r3f.mh) {
-                const DoomoCell *c = &r3f.cells[cy * r3f.mw + cx];
-                int32_t cf = (c->flags & (CELL_DOOR | CELL_LIFT))
+            if (cell) {
+                int32_t cf = (cell->flags & (CELL_DOOR | CELL_LIFT))
                                  ? map_floor_z(r3f.map, cx, cy) * 65536
-                                 : (int32_t)c->floor_h * 524288;
+                                 : (int32_t)cell->floor_h * 524288;
                 if (cf <= b->z) fz = cf;
             }
             s.shadow_y12 = r3f.hor12 + R3D_MULSHR(r3f.ez - fz, k8, 12);
