@@ -543,8 +543,7 @@ static void player_update(void)
         if (can_stand(ow.px, ny, fh)) { ow.py = ny; moved = 1; }
     }
     ow.moving = (uint8_t)moved;
-    if (moved) ow.anim++;
-    else ow.anim = 0;
+    ow.anim = ow_stride_step(ow.anim, moved, ow.running);
     /* pushing into a door opens it */
     if ((dx || dy) && !moved) {
         int place = door_in_front();
@@ -1049,7 +1048,20 @@ static int32_t view_shake(int k)
 static void add_bb(int32_t x, int32_t y, int z, const DoomoImage *img, int flags, int light)
 {
     DoomoBillboard *b;
-    if (!img || ow_bb_count >= OW_BB_MAX) return;
+    if (!img) return;
+    if (ow_bb_count >= OW_BB_MAX) {
+        int i;
+        if (!(flags & BB_KEEP_VISIBLE)) return;
+        /* Actors and story indicators cannot disappear behind a full list
+         * of scenery. Retain the original submission order for all other
+         * sprites; the platform still performs its ordinary depth sort. */
+        for (i = OW_BB_MAX - 1; i >= 0; --i)
+            if (!(ow_bb[i].flags & BB_KEEP_VISIBLE)) break;
+        if (i < 0) return;
+        memmove(&ow_bb[i], &ow_bb[i + 1],
+                (size_t)(OW_BB_MAX - 1 - i) * sizeof(ow_bb[0]));
+        --ow_bb_count;
+    }
     b = &ow_bb[ow_bb_count++];
     b->x = INT2FIX(x / OWQ) + (fix16)((x % OWQ) << 12);
     b->y = INT2FIX(y / OWQ) + (fix16)((y % OWQ) << 12);
@@ -1109,11 +1121,19 @@ static void build_billboards(void)
     draw_y += ow.camy + view_shake(1);
     vx0 = draw_x - 640 * OWQ; vx1 = draw_x + 640 * OWQ;
     vy0 = draw_y - 700 * OWQ; vy1 = draw_y + 520 * OWQ;
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC)
+    /* Native and PS2 use four world units per pixel, including their
+     * wider views. Keep the same generous margins beyond the viewport. */
+    vx0 = draw_x - DOOMO_MAX(640, plat_screen_w() * 2 + 160) * OWQ;
+    vx1 = draw_x + DOOMO_MAX(640, plat_screen_w() * 2 + 160) * OWQ;
+    vy0 = draw_y - DOOMO_MAX(700, plat_screen_h() * 2 + 380) * OWQ;
+    vy1 = draw_y + DOOMO_MAX(520, plat_screen_h() * 2 + 200) * OWQ;
+#endif
 #ifdef DOOMO_PLATFORM_GBA
     ow_body_scroll_x = ((draw_x / OWQ) / 4 - 120) & ~1;
     ow_body_scroll_y = (draw_y / OWQ) / 4 - 80;
 #endif
-    frame = ow.moving ? (int)((ow.anim / (ow.running ? 3 : 5)) & 3) : 0;
+    frame = ow.moving ? ow_stride_frame(ow.anim) : 0;
     player_img = bodyspr_image_player(playas_avatar(), ow.dir, frame);
     /* props (V13: their cell, sprite, flags and frame count are in the prop,
      * set when it was loaded; the floor and the frame are still read here) */
@@ -1144,7 +1164,7 @@ static void build_billboards(void)
             int32_t x = (int32_t)sp[i].x * OW_CELL + OW_CELL / 2, y = (int32_t)sp[i].y * OW_CELL + OW_CELL / 2;
             z = ow_floor_h(sp[i].x, sp[i].y) * DOOMO_HEIGHT_STEP + 8 + (int)(ui_wave((int)t, 30, 6));
             add_bb(x, y, z, sprite_image(SPR_SPARKLE, (int)(t / 3) & 3), BB_FULLBRIGHT, 4);
-            add_bb(x, y, z + 40, owfx_marker(NPCF_SIDE, (int)t), BB_FULLBRIGHT, 2);
+            add_bb(x, y, z + 40, owfx_marker(NPCF_SIDE, (int)t), BB_FULLBRIGHT | BB_KEEP_VISIBLE, 2);
         }
     }
     /* the pet */
@@ -1157,7 +1177,7 @@ static void build_billboards(void)
             cy = ow.pety / OW_CELL;
             z = ow_floor_h(cx, cy) * DOOMO_HEIGHT_STEP;
             if (ow.moving) z += (int)(((t * 2) & 7) < 4 ? ((t * 2) & 7) : 8 - ((t * 2) & 7)) * 3;
-            add_bb(ow.petx, ow.pety + 2 * OWQ, z, pimg, BB_SHADOW | (ow.petx > ow.px ? BB_FLIPX : 0), 0);
+            add_bb(ow.petx, ow.pety + 2 * OWQ, z, pimg, BB_SHADOW | BB_KEEP_VISIBLE | (ow.petx > ow.px ? BB_FLIPX : 0), 0);
         }
     }
     /* the player */
@@ -1175,7 +1195,7 @@ static void build_billboards(void)
 #ifdef DOOMO_PLATFORM_GBA
         if (ow_body_in_view(hx, hy, z))
 #endif
-        add_bb(hx, hy, z, bodyspr_image(DOOMO_PLAYER_ID, pa_hero.dir & 3, 0), BB_SHADOW, 1);
+        add_bb(hx, hy, z, bodyspr_image(DOOMO_PLAYER_ID, pa_hero.dir & 3, 0), BB_SHADOW | BB_KEEP_VISIBLE, 1);
     }
 }
 
