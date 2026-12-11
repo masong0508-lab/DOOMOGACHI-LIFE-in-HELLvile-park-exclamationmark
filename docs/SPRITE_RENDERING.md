@@ -225,6 +225,23 @@ scroll, settled face and resident-screen entry against the same route.
 The new revision requires these tests and real emulator profiling;
 the 19.5 FPS figure is the pre-change measurement, not a new result.
 
+## Follow-up: roster redraw efficiency
+
+The roster/picker now skips the background fills and decorations under
+the opaque central strip of the resident card in addition to the list.
+Visible animated decorations, window corners and drop shadows retain
+their original drawing. At 240x160 the additional strip is 87x113
+(9,831 pixels, before the four shared seam rows). PS1's existing
+one-hole implementation still uses only the first strip.
+A skipped GBA draw exits before UI formatting and portrait requests,
+without skipping cursor updates or the island simulation. Job labels
+are sent directly to the existing marquee without redundant formatting.
+A native framebuffer comparison exercises both backgrounds at 240x160
+and 320x240, across styles, skins and 48 decoration phases. The original
+seed-locked roster profile windows are preserved; new reverse-scroll
+and page-jump windows extend it. The 30 FPS objective is unchanged;
+the actual new frame times require CI profiling.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
