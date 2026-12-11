@@ -1586,6 +1586,13 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
         }
     }
 #endif
+    /* A cached focus hit bypasses standin(). Retire a previous focused
+     * job here as well, before any foreground pump can spend its quota
+     * on a resident the cursor has left. Dialogue/creator jobs are not
+     * focus jobs and retain their existing scheduling policy. */
+    if (hold_on == 5 && job.on && job.focus == 1 &&
+        !job_for(kind, rid, lh, base, 0xFFFFFF00u))
+        job_abort();
     key = base | phase_of(kind, rid, expr, status, l, d, t, &p);
     if (job_for(kind, rid, lh, base, 0xFFFFFF00u)) job.want = t;
     if (pf.on && kind == CK_PORTRAIT && pf.kind == kind && pf.rid == rid && pf.expr == expr)
