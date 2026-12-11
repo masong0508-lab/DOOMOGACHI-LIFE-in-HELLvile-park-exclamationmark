@@ -55,7 +55,7 @@ _Static_assert(offsetof(PCanvas, pflag) == 4122, "portrait part flags");
 typedef struct Case {
     const char *group;
     unsigned id, pattern, align, rom, custom, direct, art, no_bounds, odd_bounds, uniform;
-    int w, h, scale, flags, x, y;
+    int w, h, scale, q8, flags, x, y;
     int vx, vy, vw, vh, light, night, tint, tint_level, luts;
     uint32_t seed;
 } Case;
@@ -64,7 +64,7 @@ typedef struct Game {
     const char *name;
     struct mCore *core;
     color_t *video;
-    uint32_t sprite, video_blit, sprite_spans, sprite_spans_lit, sprite_mirrored, mirror_lookup;
+    uint32_t sprite, fractional, video_blit, sprite_spans, sprite_spans_lit, sprite_mirrored, mirror_lookup;
     uint32_t mapped_rows, mapped_rows_end, raw_rows, raw_rows_end;
     uint32_t overlay_use, overlay_current, overlay_loads, overlay_tail;
     uint32_t overlay_start, overlay_end, overlay_lma[6], overlay_size[6];
@@ -233,6 +233,7 @@ static Game load_game(const char *rom, const char *nm, const char *name)
 
     g.name = name;
     g.sprite = symbol(nm, "ow_sprite");
+    g.fractional = optional_symbol(nm, "ow_sprite_fractional");
     g.video_blit = symbol(nm, "vid_blit");
     g.sprite_spans = optional_symbol(nm, "ow_sprite_spans");
     g.sprite_spans_lit = optional_symbol(nm, "ow_sprite_spans_lit");
@@ -562,13 +563,17 @@ static void oracle(const Game *g, const Case *q, const uint8_t *source,
                    const uint8_t *cm, uint8_t *frame)
 {
     int x, y;
+    int w=q->q8?(q->w*q->q8+128)/256:q->w*q->scale;
+    int h=q->q8?(q->h*q->q8+128)/256:q->h*q->scale;
+    if (w<1) w=1;
+    if (h<1) h=1;
     for (y = q->vy; y < q->vy + q->vh; ++y) for (x = q->vx; x < q->vx + q->vw; ++x) {
         int sx, sy;
         uint8_t v, b;
-        if (x < q->x || y < q->y || x >= q->x + q->w * q->scale || y >= q->y + q->h * q->scale)
+        if (x < q->x || y < q->y || x >= q->x + w || y >= q->y + h)
             continue;
-        sx = (x - q->x) / q->scale;
-        sy = (y - q->y) / q->scale;
+        sx = (x - q->x) * q->w / w;
+        sy = (y - q->y) * q->h / h;
         if (q->flags & BB_FLIPX) sx = q->w - 1 - sx;
         v = source[sy * q->w + sx];
         if (!v || ((q->flags & BB_TRANSLUCENT) && ((x + y) & 1))) continue;
@@ -696,7 +701,11 @@ static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8
     g->read_begin = src;
     g->read_end = src + size;
     g->read_metadata_begin = g->read_metadata_end = 0;
-    if (q->direct == 4 && g->use_video_blit) {
+    if (q->q8) {
+        if (!g->fractional || !arm_call(g,g->fractional,1,img,(uint32_t)q->x,(uint32_t)q->y,
+                                      (uint32_t)q->q8,(uint32_t)q->flags,
+                                      q->custom ? g->custom_map : g->maps+(uint32_t)q->light*256u,1)) return 0;
+    } else if (q->direct == 4 && g->use_video_blit) {
         if (!g->sprite_mirrored || !g->mirror_lookup || q->scale != 1 || q->flags != BB_FLIPX ||
             q->vx || q->vy || q->vw != W || q->vh != H)
             fatal("invalid mirrored-art dispatcher precondition", q->group);
@@ -779,8 +788,9 @@ static void run_case(Game *base, Game *next, Case *qs, unsigned count)
     uint32_t state = qs[0].seed;
     unsigned i, n, k;
     int good = 1;
+    unsigned first = qs[0].q8 ? 1u : 0u;
     for (i = 0; i < FRAME_BYTES; ++i) expected[i] = (uint8_t)random_word(&state);
-    for (n = 0; n < 2; ++n) {
+    for (n = first; n < 2; ++n) {
         Game *g = games[n];
         for (i = 0; i < FRAME_BYTES; i += 4) {
             uint32_t word = (uint32_t)expected[i] | ((uint32_t)expected[i + 1] << 8) |
@@ -797,13 +807,13 @@ static void run_case(Game *base, Game *next, Case *qs, unsigned count)
         } else make_source(&qs[k], source);
         make_map(base, &qs[k], cm);
         oracle(base, &qs[k], source, cm, expected);
-        for (n = 0; n < 2; ++n) if (!draw_layer(games[n], &qs[k], source, cm)) {
+        for (n = first; n < 2; ++n) if (!draw_layer(games[n], &qs[k], source, cm)) {
             describe(&qs[k], k);
             good = 0;
         }
         ++layers;
     }
-    if (good) for (n = 0; n < 2; ++n) {
+    if (good) for (n = first; n < 2; ++n) {
         Game *g = games[n];
         for (i = 0; i < FRAME_BYTES; i += 4) {
             uint32_t word = g->core->busRead32(g->core, PAGE - GUARD + i);
@@ -821,7 +831,7 @@ static void run_case(Game *base, Game *next, Case *qs, unsigned count)
             break;
         }
     }
-    if (good && memcmp(actual[0], actual[1], FRAME_BYTES)) {
+    if (good && !first && memcmp(actual[0], actual[1], FRAME_BYTES)) {
         fprintf(stderr, "baseline/candidate differ despite oracle checks\n");
         good = 0;
     }
@@ -1525,6 +1535,26 @@ int main(int argc, char **argv)
                     q.luts = 1; q.custom = 0; q.pattern = 0;
                     run_case(&base, &next, &q, 1);
                 }
+    }
+    if (next.fractional) {
+        static const int scales[] = {64,102,127,128,191,236,255,257,266,307,511,767,1023};
+        for (s=0; s<sizeof scales/sizeof *scales; ++s)
+            for (flags=0; flags<4; ++flags) for (p=0; p<8; ++p) {
+                Case q = standard_case(serial++, "fractional Mode 4 pixel oracle");
+                int dw,dh;
+                q.q8=scales[s]; q.w=1+(int)((s*13+p*7)%43); q.h=1+(int)((s*5+p*11)%39);
+                q.flags=(flags&1u?BB_FLIPX:0)|(flags&2u?BB_TRANSLUCENT:0);
+                place(&q,p);
+                dw=(q.w*q.q8+128)/256; dh=(q.h*q.q8+128)/256;
+                if (dw<1) dw=1;
+                if (dh<1) dh=1;
+                if (p==3) q.x=q.vx-dw+1;
+                if (p==5) q.x=q.vx+q.vw-dw+1;
+                if (p==6) q.y=q.vy-dh+1;
+                run_case(&base,&next,&q,1);
+            }
+        printf("fractional Mode 4: %u independent clipped/palette/flip cases\n",
+               (unsigned)(sizeof scales/sizeof *scales)*32u);
     }
     check_prelit(&base, &next, argv[4], &serial);
     check_mirrored_art(&base, &next, argv[4], &serial);
