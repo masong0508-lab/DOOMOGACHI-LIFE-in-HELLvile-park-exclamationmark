@@ -162,6 +162,41 @@ TEST(ow_npc_rejected_emote_does_not_resize_body)
     ow.visit = 0;
 }
 
+TEST(ow_stride_phase_does_not_jump_at_speed_switches)
+{
+    unsigned elapsed = 0;
+    uint16_t phase = 0;
+    int i;
+    for (i = 0; i < 20000; ++i) {
+        int moving = i % 79 != 0;
+        int running = (i / 7) & 1;
+        elapsed = moving ? elapsed + (running ? 5u : 3u) : 0;
+        phase = ow_stride_step(phase, moving, running);
+        CHECK_EQ(phase, elapsed % 60u);
+        CHECK_EQ(ow_stride_frame(phase), (elapsed / 15u) & 3u);
+    }
+}
+
+TEST(ow_full_billboard_list_prioritizes_actors)
+{
+    const DoomoImage *img = sprite_image(SPR_PET, 0);
+    int i;
+    CHECK(img != NULL);
+    ow_bb_count = 0;
+    for (i = 0; i < OW_BB_MAX; ++i)
+        ow_add_billboard(i * OWQ, OWQ, 0, img, i == OW_BB_MAX - 1 ? BB_KEEP_VISIBLE : 0, 0);
+    CHECK_EQ(ow_bb_count, OW_BB_MAX);
+    ow_add_billboard(500 * OWQ, OWQ, 0, img, 0, 0);
+    CHECK_EQ(ow_bb[OW_BB_MAX - 1].x, INT2FIX(OW_BB_MAX - 1));
+    ow_add_billboard(500 * OWQ, OWQ, 0, img, BB_KEEP_VISIBLE, 0);
+    CHECK_EQ(ow_bb_count, OW_BB_MAX);
+    CHECK_EQ(ow_bb[OW_BB_MAX - 1].x, INT2FIX(500));
+    CHECK_EQ(ow_bb[OW_BB_MAX - 2].x, INT2FIX(OW_BB_MAX - 1));
+    for (i = 0; i < OW_BB_MAX - 2; ++i)
+        CHECK_EQ(ow_bb[i].x, INT2FIX(i));
+    ow_bb_count = 0;
+}
+
 TEST(ow_npc_update_exact_trace)
 {
     static const int beats[] = { BEAT_C1_FRIENDS, BEAT_C3_NESTS, BEAT_C4_FESTIVAL };
