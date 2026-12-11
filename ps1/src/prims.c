@@ -19,6 +19,7 @@ PrimXf prim_xf;
 /* local (x right, y forward, z up) -> camera-relative world */
 static void to_world(int lx, int ly, int lz, R3V *o)
 {
+    model_pose_point(&prim_xf.pose, &ly, &lz);
     o->x = (int16_t)(prim_xf.px + ((lx * prim_xf.rx + ly * prim_xf.fx) >> 12));
     o->y = (int16_t)(prim_xf.py + ((lx * prim_xf.ry + ly * prim_xf.fy) >> 12));
     o->z = (int16_t)(prim_xf.pz + lz);
@@ -27,9 +28,12 @@ static void to_world(int lx, int ly, int lz, R3V *o)
 /* light a face: normal in local space (unit 4.12) */
 static uint32_t lit(uint32_t rgb, int nx, int ny, int nz)
 {
-    /* world normal (yaw only) */
-    int wx = (nx * prim_xf.rx + ny * prim_xf.fx) >> 12;
-    int wy = (nx * prim_xf.ry + ny * prim_xf.fy) >> 12;
+    int wx, wy;
+    /* Rotate light normals with the tumbling model. Crouching retains
+     * its stylized standing light, rather than changing the palette. */
+    model_pose_normal(&prim_xf.pose, &ny, &nz);
+    wx = (nx * prim_xf.rx + ny * prim_xf.fx) >> 12;
+    wy = (nx * prim_xf.ry + ny * prim_xf.fy) >> 12;
     /* sun from the south-east, high up: (0.35, 0.45, 0.82) */
     int d = (wx * 1434 + wy * 1843 + nz * 3359) >> 12;
     int f = 176 + (d > 0 ? (d * 110) >> 12 : (d * 36) >> 12);    /* 140..286 */
