@@ -107,14 +107,20 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     const DoomoLook *L = player_look();
     DoomoPlayerState *ps = core_player();
     R3Cam *c = &g_cam;
-    int ang, sw_s, sw_c, bob, recoil = 0, dist2;
+    int ang, sw_s, sw_c, bob, recoil = 0, dist2, roll, hurt, crouch;
+    uint32_t polys_before = g_r3stats.polys;
     uint32_t skin, skin_d, top, bottom, shoes, hair, hair_d, eye, gun, gun_d;
     PrimSwing leg_l, leg_r, arm_l, gun_arm;
     if (!c->ot)
         return 0;
     model_motion_step(&s_motion, bb->x, bb->y, v->time);
+    roll = ps && ps->hp > 0 ? ps->roll_timer : 0;
+    hurt = ps && (ps->hp <= 0 || ps->hurt_flash > 14);
+    crouch = ps && (ps->crouch || ps->hp <= 0);
     /* facing: the player's aim, else the movement, else away from the camera */
-    if (ps)
+    if (roll && s_speed > 8 && (s_motion.dx || s_motion.dy))
+        ang = atan2_4096(s_motion.dy, s_motion.dx);
+    else if (ps)
         ang = ps->angle & 4095;
     else if (s_speed > 8)
         ang = atan2_4096(s_motion.dy, s_motion.dx);
@@ -133,6 +139,10 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     prim_xf.fy = isin(ang);
     prim_xf.rx = -prim_xf.fy;
     prim_xf.ry = prim_xf.fx;
+    {
+        int pitch = model_roll_angle(roll);
+        model_pose_setup(&prim_xf.pose, crouch, roll, isin(pitch), icos(pitch));
+    }
     prim_xf.light = light & 0xff;
     if (prim_xf.light < 48) prim_xf.light = 48;
 
@@ -154,15 +164,23 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
     sw_s = (isin(s_phase) * (s_speed > 60 ? 60 : s_speed)) / 60;     /* sin of swing */
     {
         int amp = (sw_s * 560) >> 12;         /* up to ~50 degrees */
+        if (roll) amp = -420;                 /* legs tucked toward the torso */
+        else if (hurt) amp = 0;               /* brace instead of walking */
         leg_l.s = isin(amp); leg_l.c = icos(amp); leg_l.py0 = 0; leg_l.pz0 = U(12);
-        leg_r.s = -leg_l.s; leg_r.c = leg_l.c; leg_r.py0 = 0; leg_r.pz0 = U(12);
-        arm_l.s = -leg_l.s; arm_l.c = leg_l.c; arm_l.py0 = 0; arm_l.pz0 = U(27);
+        leg_r.s = roll ? leg_l.s : -leg_l.s; leg_r.c = leg_l.c; leg_r.py0 = 0; leg_r.pz0 = U(12);
+        arm_l.s = roll ? isin(-220) : hurt ? isin(-300) : -leg_l.s;
+        arm_l.c = roll ? icos(-220) : hurt ? icos(-300) : leg_l.c;
+        arm_l.py0 = 0; arm_l.pz0 = U(27);
     }
     sw_c = sw_s < 0 ? -sw_s : sw_s;
-    bob = (sw_c * U(2)) >> 12;
-    /* gun arm points forward (~80 degrees), kicked up by the recoil */
-    gun_arm.s = isin(-900 - recoil * 6);
-    gun_arm.c = icos(-900 - recoil * 6);
+    bob = roll ? 0 : hurt ? -U(1) : (sw_c * U(2)) >> 12;
+    /* Keep the weapon and hands close to the body during a roll. */
+    if (roll) recoil = 0;
+    {
+        int gun_pitch = roll ? -220 : hurt ? -600 : -900 - recoil * 6;
+        gun_arm.s = isin(gun_pitch);
+        gun_arm.c = icos(gun_pitch);
+    }
     gun_arm.py0 = 0;
     gun_arm.pz0 = U(27);
 
@@ -261,5 +279,7 @@ int model_player_draw(const DoomoView3D *v, const DoomoBillboard *bb, uint32_t l
         if (L->halo != HALO_NONE)
             prim_box(0, 0, hz + U(17), U(7), U(7), 8, r3_rgb(255, 230, 120), NULL, 0);
     }
-    return 1;
+    /* Near clipping or exhausted primitive space may have rejected the
+     * whole model. Permit the existing body fallback in that case. */
+    return g_r3stats.polys != polys_before || !bb->img;
 }
