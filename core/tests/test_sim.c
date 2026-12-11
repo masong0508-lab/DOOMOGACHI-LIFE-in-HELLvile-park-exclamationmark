@@ -210,6 +210,52 @@ TEST(sim_clock_follows_options)
     }
 }
 
+/* Changing clock settings must preserve partial minutes and the resident
+ * scheduling cursor. Check both directions and all twenty settings. */
+TEST(sim_clock_switch_preserves_fraction)
+{
+    static const uint16_t scale[] = { 1, 12, 24, 48, 96 };
+    uint32_t elapsed = 0;
+    int i, d, s;
+    town_new(TOWN_FREEPLAY, 314, TOWN_POP_EMPTY);
+    sim_init();
+    doomo_town.minute = 600;
+    opt_set(OPT_DAY_LENGTH, 0);
+    opt_set(OPT_SIM_SPEED, 1);
+    for (i = 0; i < 900; i++) sim_tick();
+    elapsed = 3600u;
+    CHECK_EQ(doomo_town.minute, 600);
+    opt_set(OPT_DAY_LENGTH, 4);
+    opt_set(OPT_SIM_SPEED, 3);
+    for (i = 0; i < 3; i++) {
+        sim_tick();
+        elapsed += 1536u;
+        CHECK_EQ(doomo_town.minute, 600 + elapsed / 7200u);
+        CHECK_EQ_U(sim_s.cursor, (elapsed * SIM_PASS_NUM / 21600u) % DOOMO_LIVE_RESIDENTS);
+    }
+    CHECK_EQ(doomo_town.minute, 601);
+    opt_set(OPT_DAY_LENGTH, 0);
+    opt_set(OPT_SIM_SPEED, 1);
+    for (i = 0; i < 1547; i++) sim_tick();
+    elapsed += 1547u * 4u;
+    CHECK_EQ(doomo_town.minute, 601);
+    sim_tick();
+    elapsed += 4u;
+    CHECK_EQ(doomo_town.minute, 602);
+    for (s = 0; s < 4; s++) {
+        for (d = 4; d >= 0; d--) {
+            opt_set(OPT_DAY_LENGTH, d);
+            opt_set(OPT_SIM_SPEED, s);
+            for (i = 0; i < 17 + d * 7 + s; i++) {
+                sim_tick();
+                elapsed += (uint32_t)scale[d] * (2u << s);
+                CHECK_EQ(doomo_town.minute, 600 + elapsed / 7200u);
+                CHECK_EQ_U(sim_s.cursor, (elapsed * SIM_PASS_NUM / 21600u) % DOOMO_LIVE_RESIDENTS);
+            }
+        }
+    }
+}
+
 TEST(sim_empty_island_ticks)
 {
     int i;
