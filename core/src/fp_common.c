@@ -812,7 +812,12 @@ static int fp_portrait_draw(int x, int y, int id, int scale, int expr, int style
     if (!r) return 0;
     key = 0x20000000u | ((uint32_t)id << 8) | (uint32_t)(expr & 0xFF);
     if (focused || memo_ok(key, res_hash(id, r), 3)) {
-        const DoomoImage *img = focused ? portrait_image_focused(id, expr) : portrait_image_ui(id, expr);
+        const DoomoImage *img;
+#if defined(DOOMO_PLATFORM_GBA)
+        if (focused == 2) img = portrait_image_scrolling(id, expr);
+        else
+#endif
+        img = focused ? portrait_image_focused(id, expr) : portrait_image_ui(id, expr);
         if (img) {
             plat_image(x + 3, y + 3, img, scale, 0, 0);
             return 1;
@@ -835,6 +840,13 @@ int fp_portrait_streamed(int x, int y, int id, int scale, int expr, int style)
 {
     return fp_portrait_draw(x, y, id, scale, expr, style, 1);
 }
+
+#if defined(DOOMO_PLATFORM_GBA)
+int fp_portrait_browsing(int x, int y, int id, int scale, int expr, int style)
+{
+    return fp_portrait_draw(x, y, id, scale, expr, style, 2);
+}
+#endif
 
 void fp_figure(int x, int y, const DoomoLook *l, int status, int expr)
 {
