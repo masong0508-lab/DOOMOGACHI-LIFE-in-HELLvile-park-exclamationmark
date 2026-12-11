@@ -23,6 +23,7 @@ static uint8_t  s_w, s_h;
 static uint16_t s_last_time;
 static int      s_row;
 int             g_world_sky_top;
+TownHeightRange g_town_heights;
 int16_t         g_world_wtop[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
 WorldLight      g_world_corner[GW * GH];
 
@@ -95,9 +96,11 @@ static void sky_top(void)
 {
     const DoomoMap *m = s_map;
     int i, n = m->w * m->h, top = -32768;
+    g_town_heights = (TownHeightRange){-2 * DOOMO_HEIGHT_STEP, 0};
     for (i = 0; i < n; i++) {
         const DoomoCell *c = &m->cells[i];
         int v;
+        town_include_cell(&g_town_heights, c);
         if (c->wall) {
             v = c->ceil_h > c->floor_h ? c->ceil_h * DOOMO_HEIGHT_STEP
                                        : c->floor_h * DOOMO_HEIGHT_STEP + 256;

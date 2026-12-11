@@ -39,6 +39,9 @@
 #include "doomo/map.h"
 #include "doomo/textures.h"
 #include "doomo/camfx.h"
+#include "doomo/town_camera.h"
+#include "../../../core/src/overworld_int.h"
+#include "doomo/beat.h"
 
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); \
@@ -118,6 +121,8 @@ static void test_camera(void)
     z1 = dc3d_project(c, 16.5f * 64, 16.5f * 64, 8.0f, &sx, &sy);
     CHECK(z1 > 0 && fabsf(sx - 320.0f) < 0.5f && fabsf(sy - 240.0f) < 0.5f,
           "camera: the focus projects to (%.1f, %.1f), want the centre (320, 240)", sx, sy);
+    CHECK(fabsf(z1 - TOWN_CAMERA_DISTANCE) < 0.1f && c->focal / z1 > 0.84f,
+          "camera: focus depth %.1f, magnification %.3f", z1, c->focal / z1);
     z2 = dc3d_project(c, 16.5f * 64, 13.5f * 64, 8.0f, &sx2, &sy2);
     CHECK(z2 > z1 && sy2 < sy, "camera: a point north is farther (%.0f > %.0f) and higher (%.1f < %.1f)",
           z2, z1, sy2, sy);
@@ -125,6 +130,51 @@ static void test_camera(void)
     CHECK(sx2 > sx, "camera: east is to the right");
     z2 = dc3d_project(c, 16.5f * 64, 16.5f * 64, 64.0f, &sx2, &sy2);
     CHECK(z2 < z1 && sy2 < sy, "camera: a point above the focus is nearer and higher");
+}
+
+/* Both polygon ports traverse this footprint before any tile geometry is
+ * built. Use floating-point projection as an independent visibility oracle,
+ * including unequal subcell offsets, shoreline, tall roofs and PS1 FX zoom. */
+static void test_town_footprint(void)
+{
+    const int focals[] = {177, 355, 710, 1420};
+    const int heights[] = {-96, -16, 0, 64, 480};
+    TownHeightRange z = {-16, 0};
+    DoomoCell cell = {0};
+    cell.flags = CELL_LIFT;
+    cell.tag = (uint8_t)-12;
+    town_include_cell(&z, &cell);
+    cell.flags = 0; cell.wall = TEX_PASTEL_BRICK; cell.ceil_h = 60;
+    town_include_cell(&z, &cell);
+    CHECK(z.low == -96 && z.high == 480, "footprint: sea, lift and roof bounds");
+    for (unsigned int i = 0; i < sizeof(focals) / sizeof(focals[0]); ++i) {
+        int focal = focals[i], misses = 0, visible = 0, cells = 0;
+        float ex = -9.75f, ey = 35.5f + 0.5298036f * TOWN_CAMERA_DISTANCE;
+        float ez = 8.0f + 0.8481203f * TOWN_CAMERA_DISTANCE;
+        TownFootprint f = town_footprint((int)ex, (int)ey, (int)ez, z, 320, 240, focal);
+        for (int row = f.first_y; row <= f.last_y; row++) {
+            int half = town_row_half(&f, row);
+            cells += ((f.x + half) >> 6) - ((f.x - half) >> 6) + 1;
+        }
+        for (unsigned int h = 0; h < sizeof(heights) / sizeof(heights[0]); ++h) {
+            for (int y = -1473; y <= 1600; y += 7) {
+                float dy = (float)y - ey, dz = (float)heights[h] - ez;
+                float depth = -0.5298036f * dy - 0.8481203f * dz;
+                float vertical = 0.8481203f * dy - 0.5298036f * dz;
+                if (depth <= 0 || fabsf(vertical * (float)focal / depth) > 120.0f) continue;
+                int left = (int)ceilf(ex - 160.0f * depth / (float)focal);
+                int right = (int)floorf(ex + 160.0f * depth / (float)focal);
+                int row = y >> 6, half = town_row_half(&f, row);
+                visible++;
+                if (row < f.first_y || row > f.last_y ||
+                    (left >> 6) < ((f.x - half) >> 6) ||
+                    (right >> 6) > ((f.x + half) >> 6)) misses++;
+            }
+        }
+        CHECK(visible > 50 && misses == 0, "footprint: focal %d missed %d of %d spans", focal, misses, visible);
+        if (focal == 355)
+            CHECK(cells <= 288, "footprint: %d candidate cells with a 480-unit roof and a deep lift", cells);
+    }
 }
 
 static void test_clip(void)
@@ -351,10 +401,14 @@ static void test_lift(void)
         CHECK(ax1 >= 0 && bx1 >= 0 && abs(bx0 - ax0) <= 1 && abs(bx1 - ax1) <= 1,
               "lift: side %d: the lifted billboard spans x %d..%d, on the ground %d..%d",
               side, bx0, bx1, ax0, ax1);
-        /* 108 / 4 = 27 logical pixels at the focus: 54 screen pixels, a
-         * little less at this depth */
-        CHECK(ay1 - by1 >= 44 && ay1 - by1 <= 60, "lift: side %d: lifted by %d pixels, want about 54",
-              side, ay1 - by1);
+        /* Lift is 3/4 of the world height at the new camera depth. */
+        const Dc3dCam *c = dc2d_overworld_cam();
+        float screen_x, screen_y;
+        float depth = dc3d_project(c, (float)bb.x / 65536, (float)bb.y / 65536,
+                                   0, &screen_x, &screen_y);
+        float expected = 81.0f * c->focal / depth;
+        CHECK(fabsf((float)(ay1 - by1) - expected) < 2,
+              "lift: side %d lifted %d pixels, projected %.1f", side, ay1 - by1, expected);
     }
 }
 
@@ -644,6 +698,44 @@ static void test_seg_repeat(void)
     CHECK(markers_of(dc2d_last(), slot, idx) == 1, "repeat: %d markers in the list, want 1", markers_of(dc2d_last(), slot, idx));
 }
 
+/* Exercise the actual Story camera at the map edges. The flat renderer's
+ * 16-pixel tile clamp used to leave the hero offscreen along the west shore. */
+static void test_follow_shores(void)
+{
+    static const int shore[8][2] = {{0,1},{2,1},{1,0},{1,2},{0,0},{2,0},{0,2},{2,2}};
+    DoomoOverworldView view;
+    extern void ow_view_fill(DoomoOverworldView *);
+    setenv("DC7_OW", "dc", 1);
+    doomo_init();
+    scene_set(&SCENE_STORY, STORY_ARG_VISIT_HELLVILE);
+    for (int i = 0; i < 8; i++) {
+        ow.px = ((doomo_map.w - 1) * shore[i][0] / 2) * OW_CELL + OW_CELL / 2;
+        ow.py = ((doomo_map.h - 1) * shore[i][1] / 2) * OW_CELL + OW_CELL / 2;
+        ow.camx = ow.px; ow.camy = ow.py;
+        for (int t = 0; t < 12; t++) {
+            plat_begin_frame(); doomo_frame(0); plat_end_frame();
+        }
+        ow_view_fill(&view);
+        const DoomoBillboard *player = &view.sprites[view.sprite_count - 1];
+        const Dc3dCam *c = dc2d_overworld_cam();
+        float x, y;
+        float depth = dc3d_project(c, (float)player->x / 65536, (float)player->y / 65536,
+                                   (float)player->z / 65536, &x, &y);
+        float scale = 3.0f * c->focal / depth;
+        float w = player->img->w * scale, h = player->img->h * scale;
+        CHECK(player->x == (ow.px / OWQ) * 65536 && player->y == (ow.py / OWQ) * 65536 &&
+              x - w / 2 >= 0 && x + w / 2 <= DC2D_W && y - h >= 0 && y <= DC2D_H,
+              "shore %d: player rectangle (%.0f,%.0f) to (%.0f,%.0f)", i, x-w/2, y-h, x+w/2, y);
+    }
+    ow_cam(CAM_PAN_TO, 22 | (15 << 8));
+    for (int t = 0; t < 16; t++) {
+        plat_begin_frame(); doomo_frame(0); plat_end_frame();
+    }
+    ow_view_fill(&view);
+    CHECK(view.cx == (22 * 64 + 32) * 65536 && view.cy == (15 * 64 + 32) * 65536,
+          "shore: scripted pan missed its target");
+}
+
 int main(void)
 {
     NatOptions o;
@@ -651,6 +743,7 @@ int main(void)
     o.w = 320; o.h = 240; o.save_dir = "."; o.seed = 1; o.quiet = 1;
     nat_init(&o);
     test_camera();
+    test_town_footprint();
     test_clip();
     test_cover();
     test_order();
@@ -667,6 +760,7 @@ int main(void)
     test_sort();
     test_seg_textures();
     test_seg_repeat();
+    test_follow_shores();
     printf("dc3d tests: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

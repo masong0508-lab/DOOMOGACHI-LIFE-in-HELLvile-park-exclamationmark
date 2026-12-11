@@ -12,6 +12,7 @@
 #define WEAK __attribute__((weak))
 
 WEAK uint32_t plat_features(void) { return 0; }
+WEAK int plat_overworld_edge_follow(void) { return 0; }
 
 WEAK int plat_config_read(uint8_t *dst, uint32_t cap)
 {

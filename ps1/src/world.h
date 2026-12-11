@@ -3,6 +3,9 @@
 #define PS1_WORLD_H
 
 #include "ps1.h"
+#include "doomo/town_camera.h"
+
+extern TownHeightRange g_town_heights;
 
 #define WORLD_GW (DOOMO_MAP_MAX_W + 1)
 

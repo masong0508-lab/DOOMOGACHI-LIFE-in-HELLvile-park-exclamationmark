@@ -35,6 +35,7 @@
  * entry point is dc2d_overworld().
  */
 #include "doomo/ow_contact.h"
+#include "doomo/town_camera.h"
 #include "doomo/surface_light.h"
 #include <string.h>
 #include "dc3d.h"
@@ -46,13 +47,8 @@
 #define CELL      DOOMO_CELL_UNITS
 #define OW_COSP   0.5298036f      /* pitch 660/4096 of a turn (58.0 degrees) */
 #define OW_SINP   0.8481203f
-#define OW_DIST   1100.0f         /* camera distance from the focus           */
-#define OW_TAN    0.45f           /* tan(hfov / 2): a calm telephoto view     */
-#define OW_ROWS_N 22              /* the most rows north of the focus drawn:
-                                     the ground shows about 9, the Wall (up to
-                                     480 units tall) rises into view from 12
-                                     more                                     */
-#define OW_ROWS_S 9               /* ... and south of it (about 6 + tall blocks) */
+#define OW_DIST   ((float)TOWN_CAMERA_DISTANCE)
+#define OW_TAN    0.45f           /* tan(hfov / 2) */
 #define OW_SPRITE 3.0f            /* world units per texel of a billboard at
                                      scale 256: about one screen texel per
                                      logical pixel at the focus, the native
@@ -70,7 +66,7 @@ static uint8_t  s_w, s_h;
 static uint16_t s_last_time;
 static int      s_row;
 static uint32_t s_corner[GW * GH];          /* 0x00BBGGRR, 128 = 1.0 (the PS1's scale) */
-static int      s_maxtop;                    /* the tallest block's top (world units) */
+static TownHeightRange s_heights;
 
 static uint32_t cell_glow(const DoomoCell *c, int *add)
 {
@@ -131,16 +127,16 @@ static void world_sync(const DoomoMap *m)
         s_h = m->h;
         for (gy = 0; gy <= m->h; gy++) corner_row(gy);
         s_row = 0;
-        s_maxtop = 0;
-        for (gy = 0; gy < m->w * m->h; gy++) {
-            const DoomoCell *c = &m->cells[gy];
-            int t = c->ceil_h > c->floor_h ? c->ceil_h * DOOMO_HEIGHT_STEP : c->floor_h * DOOMO_HEIGHT_STEP + 56;
-            if (c->wall && t > s_maxtop) s_maxtop = t;
-        }
+        s_heights = (TownHeightRange){-2 * DOOMO_HEIGHT_STEP, 0};
+        for (gy = 0; gy < m->w * m->h; gy++)
+            town_include_cell(&s_heights, &m->cells[gy]);
     } else if (m->time & 1) {
         /* one row every other tick: lights the game changes show up within
          * about 4 s on the largest map */
         corner_row(s_row);
+        if (s_row < m->h)
+            for (gy = 0; gy < m->w; gy++)
+                town_include_cell(&s_heights, &m->cells[s_row * m->w + gy]);
         s_row = s_row >= m->h ? 0 : s_row + 1;
     }
     s_last_time = m->time;
@@ -279,8 +275,8 @@ typedef struct CornerShade {
     uint32_t argb, oargb;
     uint16_t stamp;
 } CornerShade;
-#define CG_W 48
-#define CG_H (OW_ROWS_N + OW_ROWS_S + 3)          /* rows ccy - OW_ROWS_N - 1 .. */
+#define CG_W 32
+#define CG_H 28                   /* larger footprints use cg_spare beyond the cache */
 static CornerShade cg[CG_H][CG_W], cg_spare;
 static int cg_x0, cg_y0;
 
@@ -579,6 +575,10 @@ static void billboards(const DoomoOverworldView *v, int ccx, int ccy)
 }
 
 /* ---- the view ---------------------------------------------------------------------------- */
+#ifndef DC2D_HOST
+int plat_overworld_edge_follow(void) { return 1; }
+#endif
+
 void DC2D_FN(overworld)(const DoomoOverworldView *v)
 {
     int vx, vy, vw, vh, ccx, ccy, row, cx, poly0;
@@ -654,35 +654,20 @@ void DC2D_FN(overworld)(const DoomoOverworldView *v)
         s_glowc.r = add * 1.2f; s_glowc.g = add * 0.9f; s_glowc.b = add * 0.3f;
     }
     cg_x0 = ccx - CG_W / 2;
-    cg_y0 = ccy - OW_ROWS_N - 1;
+    cg_y0 = ccy - CG_H / 2;
 
     if (!dc3d_seg_begin(vx, vy, vw, vh)) return;
     /* terrain: the footprint widens with distance (the frustum on the
      * ground is a trapezoid); grouped by texture afterwards */
     poly0 = dc3d_batch(dc3d_cur_slot())->np;
     {
-        /* the rows the ground can show in: where the top edge's ray meets
-         * the lowest floor (the sea) and the bottom edge's ray the highest
-         * one; north of that only blocks can rise into view (2 rows) */
-        float zlow = (float)(-4 * DOOMO_HEIGHT_STEP) - cam.ez, zhigh = 64.0f - cam.ez;
-        float st = (cam.vy0 - cam.cy) / cam.focal, sb = (cam.vy1 - cam.cy) / cam.focal;
-        float yn = cam.ey + zlow * (st * cam.fz - cam.dz) / (cam.dy - st * cam.fy);
-        float ys = cam.ey + zhigh * (sb * cam.fz - cam.dz) / (cam.dy - sb * cam.fy);
-        int rn = (int)(yn / CELL) - (yn < 0.0f ? 1 : 0), rs = (int)(ys / CELL) - (ys < 0.0f ? 1 : 0);
-        /* beyond those rows only blocks can show: a block h units tall
-         * rises into the top edge from about 1.25 h / 64 rows further
-         * north (the top ray falls at 39 degrees), and into the bottom edge
-         * from h / 260 rows further south (it falls at 77 degrees) */
-        int r0 = DOOMO_MAX(rn - (s_maxtop * 5 / 4) / CELL - 1, ccy - OW_ROWS_N);
-        int r1 = DOOMO_MIN(rs + s_maxtop / 260 + 1, ccy + OW_ROWS_S);
-        for (row = r0; row <= r1; row++) {
-            /* the frustum's half-width at the row's far edge, at the
-             * lowest floor, plus half a cell: every cell that can show */
-            float zc = ((float)(row * CELL) - cam.ey) * cam.fy + zlow * cam.fz;
-            float half = zc * (cam.vx1 - cam.cx) / cam.focal + CELL * 0.5f;
-            int x0 = (int)((cam.ex - half) / CELL) - 1, x1 = (int)((cam.ex + half) / CELL);
+        TownFootprint fp = town_footprint((int)cam.ex, (int)cam.ey, (int)cam.ez, s_heights,
+                                          vw, vh, (int)(vw * 0.5f / OW_TAN));
+        for (row = fp.first_y; row <= fp.last_y; row++) {
+            int half = town_row_half(&fp, row);
+            int x0 = (fp.x - half) >> 6, x1 = (fp.x + half) >> 6;
             for (cx = x0; cx <= x1; cx++)
-                if ((row >= rn && row <= rs) || cell_at(cx, row)->wall) emit_cell(cx, row);
+                emit_cell(cx, row);
         }
     }
     dc3d_sort_from(poly0);

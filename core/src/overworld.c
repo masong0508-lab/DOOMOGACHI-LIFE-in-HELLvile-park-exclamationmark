@@ -739,10 +739,11 @@ static void camera_update(void)
             return;
         }
     }
-    int32_t maxx = (int32_t)doomo_map.w * OW_CELL, maxy = (int32_t)doomo_map.h * OW_CELL;
-    int32_t hw = (int32_t)plat_screen_w() * 4 * OWQ / 2, hh = (int32_t)plat_screen_h() * 4 * OWQ / 2;
     ow.camx += (tx - ow.camx) / 4;
     ow.camy += (ty - ow.camy) / 4;
+    if (plat_overworld_edge_follow()) return;
+    int32_t maxx = (int32_t)doomo_map.w * OW_CELL, maxy = (int32_t)doomo_map.h * OW_CELL;
+    int32_t hw = (int32_t)plat_screen_w() * 4 * OWQ / 2, hh = (int32_t)plat_screen_h() * 4 * OWQ / 2;
     if (maxx > hw * 2) ow.camx = DOOMO_CLAMP(ow.camx, hw, maxx - hw);
     if (maxy > hh * 2) ow.camy = DOOMO_CLAMP(ow.camy, hh, maxy - hh);
 }
