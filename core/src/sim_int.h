@@ -26,6 +26,7 @@
 #define SIM_MIN_ELAPSED 15         /* a fast-forward chunk updates a resident
                                       only when 15 game minutes have passed */
 #define SIM_INTERVAL    15         /* S3-1: game minutes in which every resident is visited once    */
+#define SIM_CLOCK_MINUTE 7200       /* fixed fractional clock units */
 #define SIM_PASS_MIN    8          /* ... and a visit of the pass lives at least this many of them  */
 /* S3-1: the resident pass is spread over the whole interval. The cursor
  * moves at a steady DOOMO_MAX_RESIDENTS slots per SIM_INTERVAL game minutes
