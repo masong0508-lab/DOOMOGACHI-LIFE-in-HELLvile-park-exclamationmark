@@ -118,6 +118,12 @@ complete requested images immediately; an old critical pose cannot stand
 in for movement. Jobs from a superseded camera facing, weapon or critical
 transition are retired. Regression fixtures exercise the live combat
 billboard list and the actual GBA cache policy with voluntary work refused.
+The PS1 third-person model also integrates movement by map logic ticks,
+not by the number of submitted draws. Repeated draws do not advance its
+limbs; short gaps use average per-tick displacement, and clock wraps and
+teleports have explicit regression coverage. When its camera is too close
+for the solid model, the existing translucent billboard path is available
+instead of an unconditional omission.
 Full cartridge/disc rendering and frame costs remain to be verified.
 
 ## GBA drawing optimizations
