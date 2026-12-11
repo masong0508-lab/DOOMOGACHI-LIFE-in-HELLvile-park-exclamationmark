@@ -135,9 +135,9 @@ static int32_t camera_x(void)
 /* S2-7 (docs/GBA.md "Speed wave 2: S2-7"): every marcher shows ONE pose (the side view, frame 0) and marches by
  * its hop. With the four walk frames the ~34 marchers on screen needed ~140 bodies, three times the portrait
  * cache's 48, so the cache re-drew 8-10 bodies a tick (GBA 5-7 fps, PS1 1.5-2 fps, the Dreamcast's texture cache
- * thrashing). One pose each fits: ~32 marchers + the 12 fans + you. A body the cache lacks is drawn over ticks
- * (bodyspr_lazy(3)) and is not shown until it is ready (the job is due within PC_STANDIN ticks: one body at a
- * time, a few slices a tick); build() draws the next rank ahead, so marchers are ready when they come on. */
+ * thrashing). One pose each fits the port's body cache. Draw visible first
+ * appearances immediately, with the sliced mode reserved for the upcoming
+ * rank. A fast-forward or cold cache must not leave empty spaces in the cast. */
 #define CR_POSE 0
 
 static void marcher(int id, int32_t x, int32_t y, uint32_t t)
@@ -172,7 +172,7 @@ static void build(void)
     int r, first, last, i;
     nbb = 0;
     view_range(camx, &vx0, &vx1);
-    bodyspr_lazy(3);                          /* S2-7: no body is drawn at once */
+    bodyspr_lazy(2);                          /* visible bodies must be complete */
     /* you + your pet lead the parade */
     {
         int32_t x = rank_x(-1);
@@ -231,6 +231,7 @@ static void build(void)
     /* S2-7: render ahead: the rank that comes on next (the left of the range: marchers walk in from the left; they
      * start at START_X, which is on screen while the camera waits there). Asked only while the job slot is free, so
      * the bodies on screen go first; not drawn. */
+    bodyspr_lazy(3);                          /* only offscreen prefetch may defer */
     for (r = DOOMO_MAX(first, 0); r < RANKS && r <= last + 2; r++) {
         int32_t x = rank_x(r);
         if (x >= vx0) continue;                         /* in the range (asked above) or past it */
