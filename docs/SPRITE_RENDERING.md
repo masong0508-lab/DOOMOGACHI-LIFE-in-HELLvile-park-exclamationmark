@@ -167,6 +167,35 @@ remainders. The linked-cartridge fixture checks varied image dimensions
 against both the early predicate and final renderer. Exact cartridge
 timing remains to be measured.
 
+## Follow-up: exact covered-ray wall rejection
+
+The GBA combat renderer now uses its existing eight-ray depth bins as a
+fast proof of complete occlusion, then checks only the covered rays of
+a partial boundary bin when the fast proof is inconclusive. A fully
+hidden wide sprite no longer needs setup and raster submission merely
+because a neighboring ray outside its padded projection is open.
+An unknown/unbounded depth is never treated as proof of occlusion.
+The original padded sprite and shadow extent, draw-distance setting,
+actor simulation, resolution tiers, and texture art are unchanged.
+
+Verification: the byte-identical baseline `r3d_bounds.h` and quality
+harness were copied from `bef7357bedca0e0e8d56410c7869633e35b71bc8`
+and built with host GCC, `-Wall -Wextra -Werror -fsanitize=undefined`.
+Baseline existing harness: 60,118 checks, zero failures. The new
+independent per-ray oracle and explicit edge-bin regressions produced
+6 failures against the old implementation. After the targeted change,
+60,126 checks passed, zero failures. This is a geometry/policy test,
+not an emulator benchmark; actual frame time and pixel parity must
+still be verified by the cartridge CI.
+
+The preceding GBA CI run 48808570242 recorded 56,796 visibility cases
+and 59,536 pixel-rendering cases with no failures. Its 24 moving combat
+routes all exceeded the interim 20 drawn FPS / 29 logic TPS floor;
+only two reached 29.5 drawn FPS. Third-person Graveyard and Sewers
+were 20.8 FPS, Cathedral 22.3/22.4 first/third person, Bone Capital
+27.5/25.2. This pass targets unnecessary combat sprite work; it does
+not claim to have reached sustained 30 FPS.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
