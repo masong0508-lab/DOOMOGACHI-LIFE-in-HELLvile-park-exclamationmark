@@ -320,6 +320,32 @@ passed 22,023 checks with GCC -Wall -Wextra -Werror and UBSan.
 This does not establish full cartridge integration or a new FPS result;
 the console regression and timing runs remain required.
 
+## Follow-up: roster filter continuity and apartment browsing
+
+Rebuilding the roster/picker now clamps the selected index and scroll
+offset before any draw, including a filter change or keyboard callback.
+A still-matching resident retains selection; an empty result resets the
+view. The problem tag builds its existing temporary membership bitset
+from the live problem queue in one pass, like the relationship filters,
+instead of probing that queue for every resident. No saved cache or
+resident data changes. Picker confirmation checks live eligibility and
+refuses a stale selection rather than silently choosing someone else.
+Native menu regressions exercise deep scrolling, district filtering,
+empty results, live problem updates and eligibility changes while open.
+
+The apartment facade calculates the exact inclusive visible floor
+interval instead of checking all 50 floors every drawn frame. The
+original floor painter order, edge padding, scrolling motion and all
+window contents are preserved. Skipped frames bypass facade rendering
+and portrait requests, without bypassing apartment simulation or input.
+
+Isolated GCC -Wall -Wextra -Werror / UBSan checks: the exact committed
+floor-span header matched the exhaustive legacy predicate on 43,225,450
+floor comparisons across 864,509 layout/scroll combinations. A standalone
+copy of the viewport clamp passed 2,306,304 boundary cases. Native
+scene integration, console builds and FPS measurements remain to be
+verified by CI; these checks are not new emulator performance figures.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
