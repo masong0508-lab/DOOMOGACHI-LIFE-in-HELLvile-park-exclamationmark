@@ -705,6 +705,9 @@ typedef struct CacheEnt {
     uint16_t body_pose;             /* 0, or exact ROM pose + 1; uses tail padding */
 #endif
 } CacheEnt;
+#if defined(DOOMO_PLATFORM_GBA)
+#include "portrait_claim.h"
+#endif
 #if defined(GBA_BODY_POSES)
 DOOMO_STATIC_ASSERT(sizeof(CacheEnt) == sizeof(DoomoImage) + 24, body_hint_uses_existing_padding);
 #endif
@@ -991,8 +994,10 @@ static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int
                 if (!cost) break;
             }
         }
-    } else
-#endif
+    } else {
+        best = pc_claim_run(owner, ent, body_pins, body_batch, PC_BLOCKS, n, t, soft);
+    }
+#else
     for (s = 0; s + n <= PC_BLOCKS; s++) {
         uint32_t cost = 0;
         for (k = 0; k < n; k++) {
@@ -1004,6 +1009,7 @@ static CacheEnt *cache_alloc(int kind, int rid, uint32_t key, uint32_t look, int
         }
         if (cost < best_cost) { best_cost = cost; best = s; if (!cost) break; }
     }
+#endif
     if (best < 0) {
         if (soft || !job.on) return NULL;
         job_abort();                    /* visible bodies take precedence */
