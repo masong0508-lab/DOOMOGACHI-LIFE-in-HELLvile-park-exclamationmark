@@ -849,11 +849,16 @@ static void minute_step(void)
     if (sim_s.edge_credit > 60u * DOOMO_LIVE_EDGES) sim_s.edge_credit = 60u * DOOMO_LIVE_EDGES;
 }
 
-static int ticks_per_minute_q(void)
+/* All shipped day lengths divide 7200 exactly. Keep the fraction of a
+ * minute and resident scheduling credit in fixed units when settings change.
+ * A table avoids division on the ARM7 hot path. */
+#define SIM_CLOCK_MINUTE 7200
+#define SIM_CLOCK_SCALE_MAX 96
+static int day_rate_scale(void)
 {
-    static const uint16_t day_len[5] = { 7200, 600, 300, 150, 75 };
+    static const uint8_t scale[5] = { 1, 12, 24, 48, SIM_CLOCK_SCALE_MAX };
     int d = opt_get(OPT_DAY_LENGTH);
-    return day_len[DOOMO_CLAMP(d, 0, 4)];
+    return scale[DOOMO_CLAMP(d, 0, 4)];
 }
 
 static int speed_q(void)
@@ -921,9 +926,12 @@ void sim_init(void)
 #endif
 }
 
-/* the fastest shipped clock (speed_q 16, ticks_per_minute_q 75) earns 14.2 slots a tick: sim_tick's loop ends
- * on its own and never goes over SIM_BATCH */
-DOOMO_STATIC_ASSERT(SIM_PASS_NUM * 16 <= (SIM_BATCH - 1) * SIM_PASS_DEN * 75, sim_pass_fits_a_tick);
+/* Fastest shipped clock: at most 14.2 slots per tick with 1000 residents.
+ * Both fractional remainders fit in the existing 16-bit fields. */
+DOOMO_STATIC_ASSERT(SIM_PASS_NUM * 16 * SIM_CLOCK_SCALE_MAX <=
+                    (SIM_BATCH - 1) * SIM_PASS_DEN * SIM_CLOCK_MINUTE, sim_pass_fits_a_tick);
+DOOMO_STATIC_ASSERT(SIM_PASS_DEN * SIM_CLOCK_MINUTE <= 65535u, sim_credit_fits_u16);
+DOOMO_STATIC_ASSERT(SIM_CLOCK_MINUTE + 16 * SIM_CLOCK_SCALE_MAX <= 65535u, sim_clock_fits_u16);
 
 void sim_tick(void)
 {
@@ -933,8 +941,8 @@ void sim_tick(void)
     sim_s.ops = 0;
     sim_s.new_edges = 0;
     sim_s.job_budget = 2;
-    per = ticks_per_minute_q();
-    spd = speed_q();
+    per = SIM_CLOCK_MINUTE;
+    spd = speed_q() * day_rate_scale();
     sim_s.acc = (uint16_t)(sim_s.acc + spd);
     while (sim_s.acc >= per && steps < 8) {
         sim_s.acc = (uint16_t)(sim_s.acc - per);
@@ -942,10 +950,8 @@ void sim_tick(void)
         steps++;
     }
     if (sim_s.acc >= per) sim_s.acc = (uint16_t)(per - 1);
-    /* S3-1: the pass moves with the clock (sim_int.h): one slot per `need` of credit. What is left is under
-     * one slot. The shipped clocks earn at most SIM_BATCH - 1 slots a tick (static assert above); only a
-     * change of the day length between two ticks leaves more credit behind (in the old clock's units), and
-     * a tick never pays out more than SIM_BATCH slots. */
+    /* S3-1: one slot per need of credit. The remainder stays below one slot
+     * even when settings change. Retain the defensive payout cap. */
     need = (uint32_t)(SIM_PASS_DEN * per);
     credit = sim_s.pass_credit + (uint32_t)(SIM_PASS_NUM * spd);
     if (credit > need * SIM_BATCH) credit = need * SIM_BATCH;
