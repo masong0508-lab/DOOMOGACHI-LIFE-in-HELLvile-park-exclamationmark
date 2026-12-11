@@ -48,6 +48,18 @@ startup. Its ordinary walking does not use the original game's lazy body
 cache. Shared painter output and each port's own drawing path still need
 regression coverage.
 
+## Follow-up: animation clock and camera continuity
+
+The overworld NPC pose, demon hover and marker/bubble animation now use
+the map clock, just like the terrain and props. A dialogue that holds the
+map no longer advances those phases invisibly. The broad prop and actor
+prefilter follows the same offset and shake as the actual rendered camera,
+including the narrower GBA free-stroll region. A failed bubble append
+(no image or exhausted billboard capacity) cannot change a previously
+submitted sprite's scale. These changes retain the existing visibility,
+body-cache, resolution and save-layout constraints; exact-source console
+and screenshot checks remain required.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
