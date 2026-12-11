@@ -876,6 +876,64 @@ TEST(creator_copy_keeps_the_previewed_gene_details)
     CHECK_EQ(gene_get(cr.draft.gene, GF_HANDEDNESS), 1u);
 }
 
+TEST(creator_copy_rejects_a_live_model_that_no_longer_matches)
+{
+    int id = town_alloc(0), undo;
+    DoomoResident *model = town_res(id);
+    DoomoResident before;
+    CHECK(model != NULL);
+    if (!model) return;
+    resident_default(model);
+    model->status = RES_ALIVE;
+    strcpy(model->name, "Test model");
+    open_creator(-1);
+    press(BTN_START);
+    press_n(BTN_DOWN, cr_menu_index(CM_COPY));
+    press(BTN_A);
+    CHECK_EQ(cr.copy_src, 0);
+    press(BTN_START);
+    CHECK(scene_top() == &SCENE_TEXT_ENTRY);
+    if (scene_top() != &SCENE_TEXT_ENTRY) return;
+    type_text("Test model\n");
+    frames(2, 0);
+    CHECK_EQ(cr.copy_count, 1);
+    CHECK_EQ(cr_copy_id_at(cr.copy_sel), id);
+    before = cr.draft;
+    undo = cr_undo_count();
+    strcpy(model->name, "Renamed");
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COPY);
+    CHECK_EQ(cr.copy_count, 0);
+    CHECK_EQ(cr_undo_count(), undo);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+}
+
+TEST(creator_copy_rejects_a_deleted_live_model)
+{
+    int id = town_alloc(0), undo;
+    DoomoResident *model = town_res(id);
+    DoomoResident before;
+    CHECK(model != NULL);
+    if (!model) return;
+    resident_default(model);
+    model->status = RES_ALIVE;
+    strcpy(model->name, "Test model");
+    open_creator(-1);
+    press(BTN_START);
+    press_n(BTN_DOWN, cr_menu_index(CM_COPY));
+    press(BTN_A);
+    CHECK_EQ(cr.copy_src, 0);
+    CHECK_EQ(cr_copy_id_at(cr.copy_sel), id);
+    before = cr.draft;
+    undo = cr_undo_count();
+    model->status = RES_EMPTY;
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COPY);
+    CHECK_EQ(cr.copy_count, 0);
+    CHECK_EQ(cr_undo_count(), undo);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+}
+
 TEST(creator_nicknames_persist_and_follow_the_citizen)
 {
     const DoomoSaveExt *ext = doomo_save_ext_extra;
