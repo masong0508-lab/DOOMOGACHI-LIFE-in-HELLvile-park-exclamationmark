@@ -95,6 +95,73 @@ TEST(ow_npc_demon_wave_all_phases)
     ow_npc_count = 0;
 }
 
+TEST(ow_npc_draw_clock_tracks_world)
+{
+    OwNpc n;
+    memset(&n, 0, sizeof n);
+    ow.t = 123;
+    CHECK_EQ(ownpc_clock(&n), 123);
+    n.sflags = BCLK_DOUBLE;
+    CHECK_EQ(ownpc_clock(&n), 246);
+    n.sflags = BCLK_FROZEN;
+    CHECK_EQ(ownpc_clock(&n), 0);
+    n.sflags = BCLK_STILL;
+    CHECK_EQ(ownpc_clock(&n), 0);
+    n.sflags = 0;
+    ow.t++;
+    CHECK_EQ(ownpc_clock(&n), 124);
+}
+
+TEST(ow_npc_rejected_emote_does_not_resize_body)
+{
+    OwNpc *n;
+    DoomoResident *r;
+    test_reset();
+    map_load(MAPID_HAHALAND);
+    ow_scratch_claim();
+    ow.visit = 1;   /* no secret markers */
+    ow.t = 120;
+    ow_npc_count = 1;
+    n = &ow_npcs[0];
+    memset(n, 0, sizeof *n);
+    n->id = 0;
+    n->x = n->y = 16 * OW_CELL;
+    n->emote = EMO_BANG;
+    n->emote_t = 59;
+    r = test_res(n->id);
+    CHECK(r != NULL);
+    r->status = RES_ALIVE;
+
+    /* Only the resident fits. A failed emote append must leave its scale. */
+    ow_bb_count = OW_BB_MAX - 1;
+    bodyspr_batch_begin();
+    ownpc_add_billboards(0, 0, 64 * OW_CELL, 64 * OW_CELL);
+    bodyspr_batch_end();
+    CHECK_EQ(ow_bb_count, OW_BB_MAX);
+    CHECK_EQ(ow_bb[OW_BB_MAX - 1].scale, 256);
+
+    /* An invalid emote has no image and must not resize a body either. */
+    n->emote = 255;
+    ow_bb_count = 0;
+    bodyspr_batch_begin();
+    ownpc_add_billboards(0, 0, 64 * OW_CELL, 64 * OW_CELL);
+    bodyspr_batch_end();
+    CHECK_EQ(ow_bb_count, 1);
+    CHECK_EQ(ow_bb[0].scale, 256);
+
+    /* With room for a valid bubble, only its own scale follows the tween. */
+    n->emote = EMO_BANG;
+    ow_bb_count = 0;
+    bodyspr_batch_begin();
+    ownpc_add_billboards(0, 0, 64 * OW_CELL, 64 * OW_CELL);
+    bodyspr_batch_end();
+    CHECK_EQ(ow_bb_count, 2);
+    CHECK_EQ(ow_bb[0].scale, 256);
+    CHECK_EQ(ow_bb[1].scale, tw_tab(&TW_POP_BUBBLE, 0));
+    ow_npc_count = ow_bb_count = 0;
+    ow.visit = 0;
+}
+
 TEST(ow_npc_update_exact_trace)
 {
     static const int beats[] = { BEAT_C1_FRIENDS, BEAT_C3_NESTS, BEAT_C4_FESTIVAL };
