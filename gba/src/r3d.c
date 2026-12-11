@@ -636,8 +636,8 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
             if ((unsigned)cx < (unsigned)r3f.mw && (unsigned)cy < (unsigned)r3f.mh) {
                 const DoomoCell *c = &r3f.cells[cy * r3f.mw + cx];
                 int32_t cf = (c->flags & (CELL_DOOR | CELL_LIFT))
-                                 ? map_floor_z(r3f.map, cx, cy) << 16
-                                 : (int32_t)c->floor_h << 19;
+                                 ? map_floor_z(r3f.map, cx, cy) * 65536
+                                 : (int32_t)c->floor_h * 524288;
                 if (cf <= b->z) fz = cf;
             }
             s.shadow_y12 = r3f.hor12 + R3D_MULSHR(r3f.ez - fz, k8, 12);
