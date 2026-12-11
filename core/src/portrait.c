@@ -1398,7 +1398,15 @@ static struct {
     int16_t rid;
     uint8_t dir, on;
 } warm_req;
+/* One unclaimed selection, valid only for its drawn tick. Merely
+ * browsing past a resident must not allocate or evict a complete bust. */
+static struct {
+    uint32_t tick;
+    int16_t rid;
+    uint8_t expr, on;
+} scroll_req;
 static int body_warm_start(void);
+static int scroll_start(void);
 #endif
 
 DOOMO_STATIC_ASSERT(3 * SL_N == PORTRAIT_SLICE_CLASSES, slice_classes_match_portrait_h);
@@ -1411,7 +1419,7 @@ int portrait_idle_next(void)
      * draw. A different scene or skipped frame stops speculative work. */
     if (job_is_warm() && (!warm_req.on || warm_req.tick != now())) job_abort();
     if (job_is_scroll() && job.want != now()) job_abort();
-    if (!job.on && !pf_start() && !body_warm_start()) return -1;
+    if (!job.on && !pf_start() && !scroll_start() && !body_warm_start()) return -1;
 #else
     if (!job.on && !pf_start()) return -1;
 #endif
@@ -1573,6 +1581,7 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     if (job_is_warm()) job_abort();  /* visible portraits outrank idle facing preparation */
     base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
 #if defined(DOOMO_PLATFORM_GBA)
+    scroll_req.on = 0; /* a foreground portrait/figure supersedes queued browsing */
     if (job_is_scroll()) {
         if (hold_on == 5 && job_for(kind, rid, lh, base, 0xFFFFFF00u)) {
             /* The cursor stopped, or opened the same resident. Keep the
@@ -1776,6 +1785,34 @@ const DoomoImage *portrait_image_focused(int resident_id, int expr)
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
+/* Resolve again at admission: the resident may have changed since
+ * the queued draw. No stale look or partly composed picture is exposed. */
+static int scroll_start(void)
+{
+    int rid, expr, status;
+    uint32_t t = now(), lh, base, key;
+    DoomoLook L;
+    DoomoDeep D;
+    Phase p;
+    const DoomoResident *r;
+    if (!scroll_req.on || job.on) return 0;
+    scroll_req.on = 0;
+    if (scroll_req.tick != t || body_batch) return 0;
+    rid = scroll_req.rid;
+    expr = scroll_req.expr;
+    r = res_of(rid, &status);
+    lh = resident_look(r, rid, &L, &D);
+    base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
+    if (cache_get(CK_PORTRAIT, rid, base, lh, 0xFFFFFF00u, 0)) return 0;
+    key = base | phase_of(CK_PORTRAIT, rid, expr, status, &L, &D, t, &p);
+    if (!job_begin(CK_PORTRAIT, rid, key, lh, &L, &D,
+                   status == RES_EMPTY ? RES_ALIVE : status, expr, &p, 1)) return 0;
+    job.vac = (uint8_t)(status == RES_EMPTY);
+    job.focus = 2;
+    job.want = t;
+    return 1;
+}
+
 /* Held navigation is a different workload from inspecting one resident:
  * return a complete, matching face immediately, never pump foreground
  * slices, and spend idle time only on the currently selected uncached
@@ -1783,10 +1820,9 @@ const DoomoImage *portrait_image_focused(int resident_id, int expr)
 const DoomoImage *portrait_image_scrolling(int resident_id, int expr)
 {
     int status, replaceable;
-    uint32_t lh, base, key, t = now();
+    uint32_t lh, base, t = now();
     DoomoLook L;
     DoomoDeep D;
-    Phase p;
     CacheEnt *e;
     const DoomoResident *r;
     cache_init();
@@ -1803,19 +1839,17 @@ const DoomoImage *portrait_image_scrolling(int resident_id, int expr)
     /* A queued roster prefetch must not resurrect an abandoned card.
      * Preserve unrelated figure/creator work. */
     if (pf.kind == CK_PORTRAIT) { pf.on = 0; pf_requeue = 0; }
+    scroll_req.on = 0; /* always replace, never keep a passed selection */
     if (e) return &e->img;
-    if (!job.on) {
-        key = base | phase_of(CK_PORTRAIT, resident_id, expr, status, &L, &D, t, &p);
-        if (job_begin(CK_PORTRAIT, resident_id, key, lh, &L, &D,
-                      status == RES_EMPTY ? RES_ALIVE : status, expr, &p, 1)) {
-            job.vac = (uint8_t)(status == RES_EMPTY);
-            replaceable = 1;
-        }
-    }
     if (replaceable && job_for(CK_PORTRAIT, resident_id, lh, base, 0xFFFFFF00u)) {
         job.focus = 2;
         job.urgent = job.si = job.pf = job.fq = 0;
         job.want = t;
+    } else {
+        scroll_req.rid = (int16_t)resident_id;
+        scroll_req.expr = (uint8_t)expr;
+        scroll_req.tick = t;
+        scroll_req.on = 1;
     }
     return NULL;
 }
@@ -2420,6 +2454,9 @@ const DoomoImage *portrait_pool_big(uint32_t key, int w, int h, int *fresh)
 void portrait_invalidate(int resident_id)
 {
     int i;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (scroll_req.on && scroll_req.rid == resident_id) scroll_req.on = 0;
+#endif
     if (!cache_ready) return;
     for (i = 0; i < PC_BLOCKS; i++)
         if (ent[i].kind != CK_NONE && ent[i].kind != CK_FIGURE && ent[i].rid == resident_id) {
@@ -2467,6 +2504,7 @@ void portrait_cache_reset(void)
     pf.on = 0;
 #if defined(DOOMO_PLATFORM_GBA)
     warm_req.on = 0;
+    scroll_req.on = 0;
 #endif
     cache_init();
 }
