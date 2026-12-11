@@ -56,6 +56,49 @@ static int ink_pixels(int color)
     return n;
 }
 
+static void water_and_sky(void)
+{
+    const Pond *p=&ponds[0];
+    int x=p->x+p->tree_x;
+    camera_x=x; camera_y=530; camera_z=94;
+    park_light_begin(0);
+    plat_clear(0);
+    /* Only the western sliver of the crown is over water in this strip. */
+    pond_reflection(p,(World){x-14,210,-4},(World){x-3,210,-4},
+                    (World){x-14,276,-4},(World){x-3,276,-4});
+    int marks=0, right=project(x-3,210,-4).x;
+    for (int row=TOP;row<BOTTOM;++row)
+        for (int col=0;col<WIDTH;++col) if (pixels[row][col]) {
+            if (col>=right) {
+                fprintf(stderr,"Reflection past wet edge at %d,%d\n",col,row);
+                ++failures;
+            }
+            ++marks;
+        }
+    if (marks<4) {
+        fprintf(stderr,"The north-bank tree lost its clipped reflection\n");
+        ++failures;
+    }
+    /* Distant atlas tiles are opaque and retain several distinct depth
+     * layers in both lighting phases. Changing phase invalidates their UID. */
+    uint32_t day_uid=0;
+    for (int dusk=0;dusk<=1;++dusk) {
+        uint8_t used[256]={0};
+        bake_sky(dusk);
+        for (int tile_i=0;tile_i<SKY_TILES;++tile_i)
+            for (int j=0;j<SKY_TILE_W*SKY_ROWS;++j) used[ridge_images[tile_i].pix[j]]=1;
+        int colors=0;
+        for (int j=1;j<256;++j) colors+=used[j];
+        if (used[0] || colors<6 || !used[dusk ? COL(VAPE,4) : COL(SKY,6)] ||
+            !used[dusk ? COL(MINT,1) : COL(MINT,3)] || ridge_images[0].uid==day_uid) {
+            fprintf(stderr,"Sky phase %d: %d colors, transparent=%d, UID %u (was %u)\n",
+                    dusk,colors,used[0],(unsigned)ridge_images[0].uid,(unsigned)day_uid);
+            ++failures;
+        }
+        day_uid=ridge_images[0].uid;
+    }
+}
+
 static void near_plane(void)
 {
     camera_x=0; camera_y=256; camera_z=94;
@@ -126,6 +169,63 @@ static void landmarks(void)
     }
 }
 
+/* The same authored blue is used on water and on glass. Only the latter
+ * is emissive at dusk, including the rectangular and projected paths. */
+static void material_lighting(void)
+{
+    camera_x=0; camera_y=256; camera_z=94;
+    park_light_begin(1);
+    plat_clear(0);
+    unsigned glass=park_glass_ink(COL(SKY,4));
+    facade(-25,-7,120,92,100,glass);
+    face((World){7,120,92}, (World){25,120,92},
+         (World){25,120,100}, (World){7,120,100}, COL(SKY,4));
+    if (pixels[25][105]!=COL(CANDY,4) || pixels[25][135]!=COL(SKY,2) ||
+        pixels[TOP-1][105] || pixels[BOTTOM][135]) {
+        fprintf(stderr,"Night windows, water or viewport clipping changed\n");
+        ++failures;
+    }
+    if (park_evening_ink(0) || park_evening_ink(PAL_BLACK)!=PAL_BLACK ||
+        park_evening_ink(PAL_WHITE)==PAL_WHITE ||
+        park_surface_ink(COL(PEACH,6),200)==park_surface_ink(COL(PEACH,6),640)) {
+        fprintf(stderr,"Evening foreground, distant field or actor values collapsed\n");
+        ++failures;
+    }
+    park_light_begin(0);
+    if (park_surface_ink(glass,200)!=COL(SKY,4)) {
+        fprintf(stderr,"Daylight failed to restore the glass palette\n");
+        ++failures;
+    }
+}
+
+static void evening_fitting_and_casts(void)
+{
+    uint8_t art[16*24] = {0,PAL_BLACK,PAL_WHITE};
+    DoomoImage source = {16,24,art,400};
+    park_light_begin(0);
+    const DoomoImage *lit = hoof_park_evening_pose(&source);
+    if (lit == &source || lit->pix[0] || lit->pix[1] != PAL_BLACK ||
+        lit->pix[2] != park_evening_ink(PAL_WHITE) || art[2] != PAL_WHITE ||
+        hoof_park_evening_pose(&source)->uid != lit->uid) {
+        fprintf(stderr,"Wardrobe and field evening poses lost their paint or identity\n");
+        ++failures;
+    }
+    uint32_t uid = lit->uid;
+    source.uid = 401;
+    if (hoof_park_evening_pose(&source)->uid == uid) ++failures;
+    /* The station casts across the north edge of the avenue. Its projected
+     * paving and grass darken in their own palette families. */
+    camera_x=anchor[HOOF_PLACE_HOME][0]; camera_y=anchor[HOOF_PLACE_HOME][1]+ARM;
+    camera_z=CAMERA_HEIGHT;
+    plat_clear(0);
+    draw_cast_shadows();
+    if (!cast_count || cast_count == sizeof cast_patches/sizeof cast_patches[0] ||
+        !ink_pixels(shadow_ink('=')) || !ink_pixels(shadow_ink('.'))) {
+        fprintf(stderr,"Building cast is missing, truncated or loses the receiving material\n");
+        ++failures;
+    }
+}
+
 int main(void)
 {
     /* At depths 136 and 68, projection scale is exactly 1 and 2. These
@@ -188,8 +288,11 @@ int main(void)
             ++failures;
         }
     }
+    water_and_sky();
     near_plane();
     landmarks();
+    material_lighting();
+    evening_fitting_and_casts();
     printf("Hoof field: %u horizontal fixtures, clipped faces and landmarks, %u failures\n",
            (unsigned)(sizeof cases / sizeof cases[0]), failures);
     return failures != 0;

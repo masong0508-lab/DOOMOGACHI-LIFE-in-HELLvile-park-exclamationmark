@@ -348,7 +348,9 @@ checkpoints open at their existing progress, including filed HFX5 receipts.
 ### Home wardrobe
 
 At home, open the notebook and press Up. Left/right selects headwear, up/down
-chooses cloth and trim, and L/R turns the walking preview. Wear applies to the
+chooses cloth and trim, and L/R turns two walking previews together. The left
+figure shows daylight. The right uses the same dusk palette as the Night Call
+so you can check the silhouette and trim before wearing an outfit. Wear applies to the
 active resident. Cancel restores the previous look. Use the usual Start save
 after leaving the fitting. The other resident wears their own outfit on the
 porch when home and at the bandstand when performing.

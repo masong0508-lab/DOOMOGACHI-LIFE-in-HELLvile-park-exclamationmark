@@ -1,13 +1,17 @@
 /* North-up chase camera. Tile corners, structures, flags and the resident
  * share a camera transform. Only the 240x109 field is rasterized. */
 #include "park_view.h"
+#include "park_light.h"
 #include "slice.h"
 #include "doomo/palette.h"
 #include "doomo/platform.h"
 
 #ifdef DOOMO_PLATFORM_GBA
 #include "video_int.h"
-#define PARK_HOT IWRAM_CODE
+#include "iwram_ovl.h"
+/* The park and the HUD both draw direct to the Mode 4 page. Their hot
+ * paths share a single overlay, selected once at the public view entry. */
+#define PARK_HOT IWRAM_UI_CODE
 #else
 #define PARK_HOT
 #endif
@@ -21,6 +25,12 @@ typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
 static int camera_x, camera_y, camera_z;
+static unsigned park_phase;
+
+void hoof_park_phase(unsigned stride)
+{
+    park_phase = stride & 31u;
+}
 static uint16_t reciprocal[RECIP_SIZE], scale[RECIP_SIZE];
 static char tile[HOOF_SLICE_H][HOOF_SLICE_W];
 static int8_t height[HOOF_SLICE_H + 1][HOOF_SLICE_W + 1];
@@ -56,6 +66,8 @@ static uint8_t terrain_paint(char t)
     default: return 0;
     }
 }
+
+static void prepare_cast_shadows(void);
 
 void hoof_park_prepare(void)
 {
@@ -99,6 +111,7 @@ void hoof_park_prepare(void)
     }
     for (int i = 0; i < HOOF_PLACES; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
+    prepare_cast_shadows();
 }
 
 static Point project(int x, int y, int z)
@@ -141,10 +154,11 @@ fill_span(volatile uint32_t *row, int x0, int x1, uint32_t ink)
         return;
     }
     if (x0 & 3) { *p = (*p & ~first) | (ink & first); ++p; }
-    while (p < end) {
-        *p = ink;
-        ++p;
+    while (end - p >= 4) {
+        p[0] = ink; p[1] = ink; p[2] = ink; p[3] = ink;
+        p += 4;
     }
+    while (p < end) *p++ = ink;
     if (last) *end = (*end & ~last) | (ink & last);
 }
 
@@ -236,10 +250,10 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 
 /* Most faces are wholly in the frustum. Clip just the crossing faces in
  * world space so a roof or side wall can pass the lens one edge at a time. */
-static void world_polygon(const World *world, int n, uint8_t color)
+static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
 {
     int limit = camera_y - NEAR_Z;
-    Point points[8];
+    Point points[10]; /* One extra vertex can enter at the near plane. */
     int count = 0;
     World a = world[n-1];
     for (int i = 0; i < n; ++i) {
@@ -256,29 +270,29 @@ static void world_polygon(const World *world, int n, uint8_t color)
         if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
         a = b;
     }
-    if (count >= 3) polygon(points,count,color);
+    if (count >= 3) polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
 }
 
-static void triangle(World a, World b, World c, uint8_t color)
+static void triangle(World a, World b, World c, unsigned color)
 {
     World vertices[] = {a,b,c};
     world_polygon(vertices,3,color);
 }
 
-static void face(World a, World b, World c, World d, uint8_t color)
+static PARK_HOT void face(World a, World b, World c, World d, unsigned color)
 {
     int limit = camera_y - NEAR_Z;
     if (a.y <= limit && b.y <= limit && c.y <= limit && d.y <= limit) {
         Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
                      project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
-        polygon(p,4,color);
+        polygon(p,4,park_surface_ink(color,camera_y-a.y));
     } else {
         World vertices[] = {a,b,c,d};
         world_polygon(vertices,4,color);
     }
 }
 
-static void horizontal(int x0, int y0, int x1, int y1, int z, uint8_t color)
+static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned color)
 {
     int k0 = scale[max(NEAR_Z, min(camera_y - y0, RECIP_SIZE - 1))];
     int k1 = scale[max(NEAR_Z, min(camera_y - y1, RECIP_SIZE - 1))];
@@ -293,20 +307,24 @@ static void horizontal(int x0, int y0, int x1, int y1, int z, uint8_t color)
         {120 + ((dx0 * k0) >> 12), sy0}, {120 + ((dx1 * k0) >> 12), sy0},
         {120 + ((dx1 * k1) >> 12), sy1}, {120 + ((dx0 * k1) >> 12), sy1}
     };
-    polygon(p, 4, color);
+    polygon(p, 4, park_surface_ink(color,camera_y-y0));
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
-static void facade(int x0, int x1, int y, int z0, int z1, uint8_t color)
+static PARK_HOT void facade(int x0, int x1, int y, int z0, int z1, unsigned color)
 {
     if (y > camera_y-NEAR_Z) return;
     Point a = project(x0,y,z1), b = project(x1,y,z0);
     int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
-    if (r > l && base > t) plat_rect(l,t,r-l,base-t,color);
+    if (r > l && base > t) plat_rect(l,t,r-l,base-t,park_surface_ink(color,camera_y-y));
 }
 
-static void wall_side(int x, int back, int front, int z0, int z1, uint8_t color)
+static void wall_side(int x, int back, int front, int z0, int z1, unsigned color)
 {
+    /* The west wall sees the low sun. East walls retain their authored
+     * shadow paint; glass carries its own lamp/sky reflection. */
+    if (camera_x < x && color >= PAL_RAMP_BASE && color < PARK_GLASS && (color & 7u) != 7u)
+        ++color;
     face((World){x,back,z0}, (World){x,back,z1}, (World){x,front,z1}, (World){x,front,z0}, color);
 }
 
@@ -319,30 +337,204 @@ static void box(int x0, int x1, int back, int front, int base, int top,
     horizontal(x0,back,x1,front,top,lid);
 }
 
-/* Ridge vertices repeat outside the field, at two different parallax
- * speeds. A sunlit face on each nearer summit gives the skyline relief. */
+/* The skyline is drawn once per change of light. The eight opaque strips
+ * wrap as the camera walks, with no per-frame mountain tessellation. */
+enum { SKY_TILE_W = 64, SKY_TILES = 8, SKY_ROWS = 27 };
+#ifdef DOOMO_PLATFORM_GBA
+static uint32_t ridge_pixels[SKY_ROWS][SKY_TILES*SKY_TILE_W/4];
+#else
+static uint8_t ridge_pixels[SKY_TILES][SKY_TILE_W*SKY_ROWS];
+static DoomoImage ridge_images[SKY_TILES];
+#endif
+
+static void bake_sky(int dusk)
+{
+    static const uint8_t far[] = {
+        17,13,7,12,16,11,5,10,13,9,4,9,16,12,7,11,
+        15,12,8,4,12,16,14,9,13,8,10,16,12,6,12,15
+    };
+    static const uint8_t near[] = {
+        17,19,16,13,17,20,19,15,14,17,12,16,20,18,13,9,
+        15,17,21,18,12,15,19,17,13,16,20,19,15,12,16,19
+    };
+    for (int i=0; i<SKY_TILES; ++i) {
+        for (int col=0; col<SKY_TILE_W; ++col) {
+            int wx=i*SKY_TILE_W+col, k=wx>>4, nk=(k+1)&31, f=wx&15;
+            int distant=(far[k]*(16-f)+far[nk]*f)>>4;
+            int middle=(near[k]*(16-f)+near[nk]*f)>>4;
+            int spur=(middle+near[k]+near[nk])/3+2;
+            int foot=23+((wx>>4)&1);
+            int tip=foot-3+((wx>>2)&1);
+            tip += (wx&3)==0 ? 0 : (wx&3)==2 ? 2 : 1;
+            for (int y=0; y<SKY_ROWS; ++y) {
+                uint8_t ink;
+                if (dusk) ink=y<6 ? COL(VAPE,2) : y<13 ? COL(VAPE,4) : COL(PASTEL_PINK,4);
+                else ink=y<8 ? COL(SKY,6) : COL(SKY,7);
+                /* Narrow horizontal cloud shelves separate the far peaks. */
+                int cloud=(wx+(y<7 ? 0 : 103))&127;
+                if ((y==4 && cloud>5 && cloud<30) || (y==5 && cloud<45) ||
+                    (y==10 && cloud>27 && cloud<58))
+                    ink=dusk ? COL(PASTEL_PINK,5) : COL(BONE,7);
+                if (y>=distant) {
+                    ink=dusk ? COL(VAPE,3) : PAL_PAINT(PAINT_SKY,2);
+                    if (far[nk]>far[k] && y>distant+1) ink=dusk ? COL(VAPE,2) : COL(SKY,6);
+                    if (distant<11 && y<distant+2 && far[k]>far[nk])
+                        ink=dusk ? COL(PASTEL_PINK,5) : COL(SKY,7);
+                }
+                if (y>=middle)
+                    ink=dusk ? (y<spur && near[nk]>near[k] ? COL(SKY,2) : COL(VAPE,3)) :
+                        (y<spur && near[nk]>near[k] ? COL(MINT,4) : COL(MINT,5));
+                if (y>=tip) ink=dusk ? COL(SKY,1) : COL(MINT,3);
+                if (y>=foot+1) ink=dusk ? COL(MINT,1) : COL(MINT,4);
+#ifdef DOOMO_PLATFORM_GBA
+                ((uint8_t *)ridge_pixels[y])[wx]=ink;
+#else
+                ridge_pixels[i][y*SKY_TILE_W+col]=ink;
+#endif
+            }
+        }
+#ifndef DOOMO_PLATFORM_GBA
+        ridge_images[i]=(DoomoImage){SKY_TILE_W,SKY_ROWS,ridge_pixels[i],doomo_image_new_uid()};
+#endif
+    }
+}
+
+#ifdef DOOMO_PLATFORM_GBA
+/* One contiguous DMA per sky scanline. The walkable district only pans
+ * through the first 96 columns, leaving room for all 240 visible pixels. */
+static void blit_ridge(int scroll)
+{
+    uint16_t *dst=gba_back+TOP*(WIDTH/2);
+    for (int y=0; y<SKY_ROWS; ++y) {
+        const uint16_t *src=(const uint16_t *)ridge_pixels[y]+scroll/2;
+        dma3_copy16(dst,src,WIDTH/2);
+        dst+=WIDTH/2;
+    }
+}
+#endif
+
 static void skyline(int dusk)
 {
-    plat_clear(COL(GRASS,4));
-    plat_rect(0,TOP,WIDTH,9,dusk ? COL(VAPE,2) : COL(SKY,6));
-    plat_rect(0,TOP+9,WIDTH,17,dusk ? COL(PASTEL_PINK,4) : COL(SKY,7));
-    int sun = 173-camera_x/48;
-    plat_rect(sun,TOP+2,7,1,dusk ? COL(BONE,7) : COL(CANDY,7));
-    plat_rect(sun-1,TOP+3,9,4,dusk ? COL(BONE,7) : COL(CANDY,7));
-    plat_rect(sun,TOP+7,7,1,dusk ? COL(BONE,7) : COL(CANDY,7));
-    for (int x = -(camera_x/28)%83-83; x < WIDTH; x += 83) {
-        Point ridge[] = {{x,37},{x+21,27},{x+37,21},{x+45,22},{x+83,37}};
-        polygon(ridge,5,dusk ? COL(VAPE,4) : PAL_PAINT(PAINT_SKY,2));
+    static int baked=-1;
+    if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
+    plat_clear(park_surface_ink(COL(GRASS,4),0));
+    int scroll=(camera_x/16)&~1;
+#ifdef DOOMO_PLATFORM_GBA
+    blit_ridge(scroll);
+#else
+    for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
+        plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
+#endif
+    int sun=174-camera_x/56, y=TOP+1;
+    uint8_t glow=dusk ? COL(BONE,7) : COL(CANDY,7);
+    plat_rect(sun+1,y,5,1,glow);
+    plat_rect(sun,y+1,7,4,glow);
+    plat_rect(sun+1,y+5,5,1,glow);
+}
+
+/* Cross sections sit inside the three blocked water footprints. Their end
+ * points trace the banks around the curved inlets, including the narrow
+ * southern arm of the west pond. Adjacent rows share the same end section. */
+typedef struct { int16_t y, left, right; } PondSection;
+typedef struct {
+    int x,y,width,tree_x;
+    const PondSection *sections;
+    unsigned count;
+} Pond;
+static const PondSection west_water[] = {
+    {2,94,154},{12,43,211},{32,17,239},{64,7,250},{94,5,237},
+    {118,7,194},{128,9,126},{153,12,119},{192,16,112},
+    {221,27,102},{243,46,86},{251,58,72}
+};
+static const PondSection eastern_water[] = {
+    {3,56,116},{13,29,152},{39,12,177},{64,8,186},{90,18,172},
+    {110,38,149},{122,72,103}
+};
+static const PondSection south_water[] = {
+    {2,86,159},{15,49,202},{36,17,233},{64,7,247},
+    {91,23,225},{115,54,190},{125,96,139}
+};
+#define POND_SECTIONS(s) s, (unsigned)(sizeof(s)/sizeof((s)[0]))
+static const Pond ponds[] = {
+    {64,128,256,121,POND_SECTIONS(west_water)},
+    {1280,64,192,90,POND_SECTIONS(eastern_water)},
+    {448,960,256,118,POND_SECTIONS(south_water)}
+};
+
+/* Mirror the north-bank tree through the water plane at z=-4. Restrict
+ * its silhouette to the current strip, including the bend in the inlet.
+ * Only the screen rows occupied by the reflected crown are visited. */
+static void pond_reflection(const Pond *p, World l0, World r0, World l1, World r1)
+{
+    int x=p->x+p->tree_x, y=p->y+10, depth=camera_y-y;
+    if (depth<NEAR_Z || depth>520) return;
+    Point root=project(x,y,-8), tip=project(x-3,y,-82);
+    int radius=max(2,(27*scale[depth])>>12);
+    if (root.x+radius<0 || root.x-radius>=WIDTH) return;
+    Point a=project(l0.x,l0.y,-4), b=project(r0.x,r0.y,-4);
+    Point c=project(l1.x,l1.y,-4), d=project(r1.x,r1.y,-4);
+    int start=max(TOP,max(root.y,a.y)), end=min(BOTTOM,min(tip.y,c.y));
+    if (start>=end) return;
+    int inv=reciprocal[c.y-a.y], tree_inv=reciprocal[tip.y-root.y];
+    int dl=((c.x-a.x)*inv)>>7, dr=((d.x-b.x)*inv)>>7;
+    int left=a.x*256+(start-a.y)*dl, right=b.x*256+(start-a.y)*dr;
+    for (int py=start;py<end;++py,left+=dl,right+=dr) {
+        int t=((py-root.y)*tree_inv)>>7;
+        int w=t<42 ? max(1,radius/7) : t<98 ? radius*(t-30)/68 :
+              t<181 ? radius : radius*(255-t)/74;
+        int cx=root.x+((t>>4)&1);
+        int lo=max(0,max(left>>8,cx-w)), hi=min(WIDTH,min(right>>8,cx+w));
+        if (hi<=lo || (t>55 && ((t+8)%55)<8)) continue;
+        uint8_t ink=park_surface_ink(t<42 ? COL(SKY,3) : PAL_PAINT(PAINT_TEAL,0),depth);
+        plat_rect(lo,py,hi-lo,1,ink);
     }
-    static const int8_t peaks[] = {27,22,30,25,24};
-    int scroll = camera_x/12;
-    for (int i = -1; i <= WIDTH/54+1; ++i) {
-        int x = i*54 - scroll%54;
-        int top = peaks[(i+scroll/54+5)%5];
-        Point ridge[] = {{x-7,41},{x+11,top+4},{x+23,top},{x+34,top+3},{x+60,41}};
-        polygon(ridge,5,dusk ? COL(SKY,2) : COL(MINT,5));
-        Point shade[] = {{x+23,top},{x+34,top+3},{x+60,41},{x+17,41},{x+28,top+6}};
-        polygon(shade,5,dusk ? COL(SKY,1) : COL(MINT,4));
+}
+
+static void pond_strip(int col, int row)
+{
+    const Pond *p=&ponds[row>=15 ? 2 : col>=20 ? 1 : 0];
+    int first=row*CELL-p->y, depth=camera_y-row*CELL;
+    if (p->x+p->width < camera_x-depth || p->x > camera_x+depth) return;
+    /* A far pond projects to a few rows. Submit the entire shoreline once,
+     * even when the first row lies just beyond the far clipping distance. */
+    if (camera_y-(p->y+p->sections[p->count-1].y)>400) {
+        if (row!=max(p->y/CELL,(camera_y-FAR_Z)/CELL)) return;
+        Point outline[2*sizeof west_water/sizeof west_water[0]];
+        for (unsigned i=0;i<p->count;++i) {
+            const PondSection *s=&p->sections[i];
+            outline[i]=project(p->x+s->left,p->y+s->y,-4);
+            outline[2*p->count-1-i]=project(p->x+s->right,p->y+s->y,-4);
+        }
+        polygon(outline,(int)p->count*2,park_surface_ink(COL(SKY,4),depth));
+        return;
+    }
+    for (unsigned i=0;i+1<p->count;++i) {
+        PondSection a=p->sections[i], b=p->sections[i+1];
+        if (a.y<first || a.y>=first+CELL) continue;
+        int y0=p->y+a.y,y1=p->y+b.y;
+        if (y0>=camera_y-NEAR_Z) break;
+        int l0=p->x+a.left,r0=p->x+a.right,l1=p->x+b.left,r1=p->x+b.right;
+        World left0={l0+5,y0,-4},left1={l1+5,y1,-4};
+        World right0={r0-5,y0,-4},right1={r1-5,y1,-4};
+        face(left0,right0,right1,left1,COL(SKY,4));
+        if (depth>470) continue;
+        /* Open water reflects the sky; the two shallow shelves take their
+         * color from the reeds and the sandy bottom. */
+        int w0=(r0-l0)/6,w1=(r1-l1)/6;
+        face(left0,(World){l0+w0,y0,-4},(World){l1+w1,y1,-4},left1,COL(MINT,4));
+        face((World){r0-w0/2,y0,-4},right0,right1,(World){r1-w1/2,y1,-4},
+             PAL_PAINT(PAINT_TEAL,1));
+        pond_reflection(p,left0,right0,left1,right1);
+        int span=(r0-l0+r1-l1)/2;
+        if (span>65 && y1-y0>12) {
+            int my=(y0+y1)/2, mid=(l0+r0+l1+r1)/4;
+            int shimmer=((int)(park_phase>>3)+(int)i)&3;
+            int ax=mid+span/7+(shimmer==1 ? 2 : 0);
+            horizontal(ax,my,ax+span/8,my+4,-4,COL(SKY,6));
+            horizontal(mid-span/4,my+6,mid-span/4+span/10,my+9,-4,COL(SKY,5));
+        }
+        face((World){l0,y0,0},left0,left1,(World){l1,y1,0},COL(WOOD,4));
+        face(right0,(World){r0,y0,0},(World){r1,y1,0},right1,COL(BONE,5));
     }
 }
 
@@ -360,10 +552,10 @@ static void terrain_mark(int x, int y)
         } else {
             horizontal(wx+10,wy+37,wx+28,wy+40,z,COL(PEACH,5));
         }
-    } else if (t == '~' || t == ':' || t == ',') {
+    } else if (t == ':' || t == ',') {
         int offset = ((x * 13 + y * 9) & 15);
         horizontal(wx+9+offset,wy+25,wx+26+offset,wy+28,z,
-                   t == '~' ? COL(MINT,6) : t == ':' ? COL(STONE,6) : COL(CANDY,6));
+                   t == ':' ? COL(STONE,6) : COL(CANDY,6));
     }
 }
 
@@ -371,6 +563,7 @@ static void terrain(int x, int end, int y, int near_y)
 {
     int wx = x*CELL, wy = y*CELL, n = wy + CELL;
     char t = tile[y][x];
+    if (t == '~') { pond_strip(x,y); return; }
     n = min(n,near_y);
     int a = height[y][x], b = height[y][x+1];
     int c = height[y+1][x+1], d = height[y+1][x];
@@ -382,11 +575,20 @@ static void terrain(int x, int end, int y, int near_y)
     if (!color) {
         if (a == b && a == c && a == d) {
             if (t == '.' && camera_y-wy < 460 && grass_tuft(x, y)) {
-                Point pt = project(wx+28,wy+12,a);
-                int w = max(2,scale[camera_y-wy+12] >> 10);
-                if (pt.y >= TOP && pt.y < BOTTOM) {
-                    plat_rect(pt.x,pt.y,w,1,COL(GRASS,3));
-                    plat_rect(pt.x+w,pt.y-1,2,1,COL(GRASS,6));
+                int depth=camera_y-wy;
+                Point p=project(wx+28,wy+12,a);
+                int w=max(2,(9*scale[depth])>>12);
+                if (p.y>=TOP+2 && p.y<BOTTOM) {
+                    uint8_t dark=park_surface_ink(COL(GRASS,3),depth);
+                    uint8_t light=park_surface_ink(COL(GRASS,5),depth);
+                    plat_rect(p.x-w,p.y,w+2,1,dark);
+                    if (depth<330) {
+                        Point blade[]={{p.x-w,p.y},{p.x-w-2,p.y-3},
+                            {p.x,p.y-1},{p.x+w/2,p.y-5},{p.x+1,p.y+1}};
+                        polygon(blade,5,light);
+                        if ((x+3*y)%4==1) plat_rect(p.x+w/2-1,p.y-6,3,2,
+                            park_surface_ink(COL(CANDY,6),depth));
+                    }
                 }
             }
             return;
@@ -394,7 +596,23 @@ static void terrain(int x, int end, int y, int near_y)
         color = b < a || d < a ? COL(GRASS,3) : COL(GRASS,5);
     }
     int wx1 = (end+1)*CELL;
-    face((World){wx,wy,a},(World){wx1,wy,b},(World){wx1,n,c},(World){wx,n,d},color);
+    if (a==b && a==c && a==d)
+        horizontal(wx,wy,wx1,n,a,color);
+    else
+        face((World){wx,wy,a},(World){wx1,wy,b},(World){wx1,n,c},(World){wx,n,d},color);
+    /* The gravel loop and the narrow lanes are edged with stone setts.
+     * Their side edges follow the four sampled elevations into the basin. */
+    if (y!=13 && (t==':' || t=='=') && camera_y-wy<335) {
+        uint8_t edge=t==':' ? COL(STONE,3) : COL(PEACH,4);
+        if (x>0 && tile[y][x-1]!=t)
+            face((World){wx,wy,a},(World){wx+5,wy,a+1},
+                 (World){wx+5,n,d+1},(World){wx,n,d},edge);
+        if (end+1<(int)HOOF_SLICE_W && tile[y][end+1]!=t)
+            face((World){wx1-5,wy,b+1},(World){wx1,wy,b},
+                 (World){wx1,n,c},(World){wx1-5,n,c+1},edge);
+        if (y==8 && t==':')
+            horizontal(wx,wy+56,wx1,wy+63,a,COL(STONE,4));
+    }
     if (y == 13 && color == COL(PEACH,6)) {
         int start = wx;
         for (int i=x; i<=end; ++i) {
@@ -415,11 +633,14 @@ static void terrain(int x, int end, int y, int near_y)
             terrain_mark(i, y);
 }
 
+#include "park_shadow.inc"
+#include "park_fixtures.inc"
+
 static void window(int x, int y, int z, int w)
 {
     facade(x-3,x+w+3,y,z-3,z+25,COL(WOOD,3));
-    facade(x,x+w,y,z,z+22,COL(SKY,4));
-    facade(x+2,x+w-2,y,z+13,z+20,COL(SKY,6));
+    facade(x,x+w,y,z,z+22,park_glass_ink(COL(SKY,4)));
+    facade(x+2,x+w-2,y,z+13,z+20,park_glass_ink(COL(SKY,6)));
     facade(x+w/2-1,x+w/2+2,y,z,z+22,COL(BONE,7));
     facade(x,x+w,y,z+11,z+14,COL(BONE,7));
     facade(x-5,x+w+5,y,z-4,z-1,COL(BONE,7));
@@ -439,8 +660,9 @@ static void signboard(int x, int y, int z, int half, int reach, const char *name
     if (camera_y-y < NEAR_Z || camera_y-y >= reach) return;
     Point sign = project(x,y,z);
     if (sign.x < half || sign.x+half > WIDTH || sign.y < TOP || sign.y+9 > BOTTOM) return;
-    plat_rect(sign.x-half,sign.y,2*half,9,COL(MINT,1));
-    plat_text(sign.x-half+2,sign.y,name,PAL_UI_CREAM);
+    int dusk = park_is_evening();
+    plat_rect(sign.x-half,sign.y,2*half,9,dusk ? COL(WOOD,1) : COL(MINT,1));
+    plat_text(sign.x-half+2,sign.y,name,dusk ? COL(CANDY,6) : PAL_UI_CREAM);
 }
 
 /* The field station has a cross gable over its porch. Its ridge runs
@@ -476,8 +698,8 @@ static void field_station(int left, int right, int back, int front, int door, in
         wall_side(side,back,front,z,z+9,COL(WOOD,3));
         for (int wy=back+15; wy<front-22; wy+=57) {
             wall_side(side,wy,wy+27,z+21,z+47,COL(WOOD,3));
-            wall_side(side,wy+3,wy+24,z+24,z+44,COL(SKY,4));
-            wall_side(side,wy+4,wy+23,z+35,z+43,COL(SKY,6));
+            wall_side(side,wy+3,wy+24,z+24,z+44,park_glass_ink(COL(SKY,4)));
+            wall_side(side,wy+4,wy+23,z+35,z+43,park_glass_ink(COL(SKY,6)));
         }
     }
     facade(left,right,front,z,z+9,COL(WOOD,4));
@@ -489,7 +711,7 @@ static void field_station(int left, int right, int back, int front, int door, in
     }
     facade(door-15,door+15,front,z,z+44,COL(WOOD,2));
     facade(door-11,door+11,front,z,z+40,COL(MINT,3));
-    facade(door-7,door+7,front,z+22,z+35,COL(SKY,5));
+    facade(door-7,door+7,front,z+22,z+35,park_glass_ink(COL(SKY,5)));
     facade(door+6,door+9,front,z+15,z+19,COL(CANDY,7));
 
     triangle((World){edge,back-4,z+66},(World){edge,ridge,z+98},
@@ -513,9 +735,9 @@ static void lab_lantern(int x, int y, int z)
 {
     World rim[] = {{x-31,y,z},{x-19,y+17,z},{x+16,y+17,z},{x+31,y,z}};
     World apex = {x,y-2,z+26};
-    triangle(rim[0],apex,rim[1],COL(SKY,6));
-    triangle(rim[1],apex,rim[2],COL(SKY,5));
-    triangle(rim[2],apex,rim[3],COL(SKY,3));
+    triangle(rim[0],apex,rim[1],park_glass_ink(COL(SKY,6)));
+    triangle(rim[1],apex,rim[2],park_glass_ink(COL(SKY,5)));
+    triangle(rim[2],apex,rim[3],park_glass_ink(COL(SKY,3)));
     facade(x-19,x+16,y+17,z-5,z,COL(STEEL,3));
     facade(x-2,x+2,y-2,z+26,z+39,COL(STEEL,2));
     facade(x-5,x+5,y-2,z+35,z+38,COL(CANDY,5));
@@ -528,13 +750,13 @@ static void laboratory(int left, int right, int back, int front, int door, int z
     box(left-5,right+5,back-3,front+4,z+62,z+69,COL(STEEL,5),COL(MINT,2),COL(STEEL,3));
     lab_lantern(right-53,front-54,z+70);
     facade(door-16,door+16,front,z,z+44,COL(STEEL,2));
-    facade(door-11,door+11,front,z,z+40,COL(SKY,4));
-    facade(door-8,door+8,front,z+21,z+36,COL(SKY,6));
+    facade(door-11,door+11,front,z,z+40,park_glass_ink(COL(SKY,4)));
+    facade(door-8,door+8,front,z+21,z+36,park_glass_ink(COL(SKY,6)));
     facade(door+5,door+9,front,z+15,z+19,COL(CANDY,7));
     int a = door+37, b = right-12;
     facade(a-4,b+4,front,z+16,z+47,COL(MINT,2));
-    facade(a,b,front,z+20,z+43,COL(SKY,4));
-    facade(a,b,front,z+32,z+41,COL(SKY,6));
+    facade(a,b,front,z+20,z+43,park_glass_ink(COL(SKY,4)));
+    facade(a,b,front,z+32,z+41,park_glass_ink(COL(SKY,6)));
     for (int i = a+12; i < b; i += 18)
         facade(i,i+3,front,z+19,z+45,COL(BONE,7));
     facade(a-5,b+5,front,z+14,z+18,COL(STEEL,5));
@@ -552,6 +774,29 @@ static void building(int lab)
     else field_station(left,right,back,front,door,z);
 }
 
+/* Two shallow pools pick out the working counters on the Night Call route.
+ * Both use pavement height and draw underneath the desks, steps and people. */
+static void counter_light_pool(int x, int y)
+{
+    if (camera_y-y < NEAR_Z+22 || camera_y-y > 400) return;
+    for (int inner=0; inner<2; ++inner) {
+        int w = inner ? 21 : 34, d = inner ? 8 : 15;
+        World ring[] = {{x-w,y,1}, {x-w/2,y-d,1}, {x+w/2,y-d,1},
+                        {x+w,y,1}, {x+w/2,y+d,1}, {x-w/2,y+d,1}};
+        world_polygon(ring,6,inner ? PARK_SPILL_CORE : PARK_SPILL_EDGE);
+    }
+}
+
+/* Prismatic lamp glass, protective cap and bracket remain legible in the
+ * amber window. The four rectangles share one depth and cannot cross. */
+static void counter_lantern(int x, int y, int z)
+{
+    facade(x-5,x+6,y,z,z+14,COL(WOOD,2));
+    facade(x-3,x+4,y,z+2,z+12,park_glass_ink(COL(SKY,5)));
+    facade(x-2,x+1,y,z+3,z+10,park_glass_ink(COL(SKY,7)));
+    facade(x-6,x+7,y,z+12,z+15,COL(STEEL,4));
+}
+
 /* Grocer's open counter, with a striped canvas awning pitched out over
  * the paving. The fascia and the crates stay legible at avenue distance. */
 static void market(void)
@@ -559,10 +804,17 @@ static void market(void)
     int door = anchor[HOOF_PLACE_MARKET][0], front = anchor[HOOF_PLACE_MARKET][1]-CELL/2;
     int left = 9*CELL+5, right = 11*CELL-5, back = 9*CELL+5;
     if (!visible_building(left-5,right+5,back-3,front+21)) return;
+    int evening = park_is_evening();
+    if (evening) counter_light_pool(door,front+35);
     box(left,right,back,front,0,62,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
     box(left-3,right+3,back-3,front+2,59,65,COL(MINT,4),COL(MINT,2),COL(MINT,2));
     facade(left+8,right-8,front,10,46,COL(WOOD,2));
     facade(left+12,right-12,front,20,40,COL(WOOD,1));
+    if (evening) {
+        /* Warm back wall behind the produce; its roof and posts stay cool. */
+        facade(door-24,door+24,front,20,40,COL(WOOD,6));
+        counter_lantern(door,front+2,25);
+    }
     int outer = front+21;
     facade(left+1,left+5,outer,0,43,COL(MINT,2));
     facade(right-5,right-1,outer,0,43,COL(MINT,2));
@@ -592,6 +844,7 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
 {
     int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
     if (!visible_building(x-55,x+55,back-6,front+10)) return;
+    if (park_is_evening()) counter_light_pool(x+29,front+20);
     box(x-48,x+48,back-3,front+3,0,7,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
     box(x-23,x+23,front+3,front+10,0,3,COL(WOOD,6),COL(WOOD,4),COL(WOOD,3));
     facade(x-42,x-38,back+2,7,48,COL(MINT,2));
@@ -625,7 +878,7 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
             Point arrow[] = {project(ax-6,ay,1),project(ax,ay-4,1),project(ax,ay-1,1),
                              project(ax+7,ay-1,1),project(ax+7,ay+1,1),project(ax,ay+1,1),
                              project(ax,ay+4,1)};
-            polygon(arrow,7,PAL_UI_CREAM);
+            polygon(arrow,7,park_surface_ink(PAL_UI_CREAM,camera_y-ay));
         }
     }
     if (call_stage >= HOOF_CALL_EN_ROUTE) {
@@ -636,6 +889,7 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
             facade(x-4,x+2,front-1,16,18,COL(WOOD,3));
         }
     }
+    if (park_is_evening()) counter_lantern(x+29,front,30);
     facade(x-44,x-40,front,7,47,COL(MINT,2));
     facade(x+40,x+44,front,7,47,COL(MINT,2));
     facade(x-45,x-39,front,7,13,COL(CANDY,5));
@@ -657,54 +911,138 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
     signboard(x,lip,55,17,300,"MUSIC");
 }
 
-/* Layered conifers are rooted inside the impassable shrub cells. Their
- * world-space width and height determine the silhouette at every distance. */
-static void tree(int x, int y, int z, int variation)
+/* Six vertices around the equator give each near crown real depth. The
+ * viewer sees different facets as the camera passes a branch. Reuse the
+ * projected ring for both the sunlit crown and its darker underside. */
+static void crown_facet(Point a, Point b, Point c, uint8_t color)
 {
-    int h = 52 + variation*6;
-    if (y >= camera_y-NEAR_Z || (y > camera_y-ARM+7 && x > camera_x-40 && x < camera_x+40)) return;
-    Point base = project(x,y,z);
-    int k = scale[camera_y-y];
-    int r = (22*k)>>12;
-    if (base.x+r < 0 || base.x-r >= WIDTH) return;
-    Point top = project(x,y,z+h), low = project(x,y,z+16);
-    if (low.y <= TOP || top.y >= BOTTOM) return;
-    facade(x-4,x+5,y,z,z+28,COL(WOOD,3));
-    int mid=(top.y+low.y)/2, cx=base.x;
-    if (variation == 1 || variation == 3) {
-        Point crown[] = {{cx-r,mid},{cx-r/2,top.y+1},{cx+r/4,top.y},
-            {cx+r,mid-1},{cx+r-2,low.y-2},{cx,low.y},{cx-r+2,low.y-2}};
-        polygon(crown,7,COL(MINT,2));
-        Point leaves[] = {{cx-r,mid},{cx-r/2,top.y+1},{cx+r/4,top.y},
-            {cx+r/2,mid-1},{cx-r/4,low.y-2},{cx-r+2,low.y-2}};
-        polygon(leaves,6,variation==1 ? COL(GRASS,3) : COL(MINT,4));
-    } else {
-        /* A horizontal notch in each edge separates the two branch tiers
-         * while each scanline still spans a single interval. */
-        Point crown[] = {{cx,top.y},{cx+r*3/4,mid+1},{cx+r/2,mid+1},
-            {cx+r,low.y-1},{cx,low.y},{cx-r,low.y-1},{cx-r/2,mid+1},
-            {cx-r*3/4,mid+1}};
-        Point light[] = {{cx,top.y},{cx,low.y},{cx-r,low.y-1},
-            {cx-r/2,mid+1},{cx-r*3/4,mid+1}};
-        polygon(crown,8,COL(MINT,2));
-        polygon(light,5,COL(MINT,3));
+    if ((b.x-a.x)*(c.y-a.y) <= (b.y-a.y)*(c.x-a.x)) return;
+    Point tri[]={a,b,c};
+    polygon(tri,3,color);
+}
+
+static void tree_crown(int x, int y, int z, int radius, int rise, int droop, int broadleaf)
+{
+    static const int8_t dx[]={-4,-2,2,4,2,-2};
+    static const int8_t dy[]={0,-3,-3,0,3,3};
+    static const uint8_t oak[]={COL(GRASS,5),COL(GRASS,4),COL(MINT,3),
+                                COL(GRASS,3),COL(GRASS,4),COL(GRASS,5)};
+    static const uint8_t fir[]={COL(MINT,4),COL(MINT,3),COL(MINT,2),
+                                COL(MINT,2),COL(MINT,3),COL(MINT,4)};
+    int depth=camera_y-y;
+    Point top=project(x-radius/6,y-2,z+rise), low=project(x+2,y+1,z-droop);
+    Point ring[6];
+    for (int j=0;j<6;++j)
+        ring[j]=project(x+radius*dx[j]/4,y+radius*dy[j]/4,z+(broadleaf && (j&1) ? 2 : 0));
+    uint8_t under=park_surface_ink(broadleaf ? COL(GRASS,2) : COL(MINT,2),depth);
+    for (int j=0;j<6;++j) {
+        int next = j==5 ? 0 : j+1;
+        if (droop) crown_facet(ring[j],low,ring[next],under);
+        uint8_t lid=park_surface_ink(broadleaf ? oak[j] : fir[j],depth);
+        crown_facet(ring[next],top,ring[j],lid);
     }
 }
 
-/* A continuous clipped hedge makes impassable cells readable between the
- * trees. Skip the portion behind the resident when the chase arm crosses it. */
+static void tree(int x, int y, int z, int variation)
+{
+    int depth=camera_y-y;
+    if (depth<=NEAR_Z+20 || depth>=RECIP_SIZE ||
+        (y>camera_y-ARM+7 && x>camera_x-42 && x<camera_x+42)) return;
+    int h=58+variation*6, r=(27*scale[depth])>>12;
+    Point base=project(x,y,z), peak=project(x-2,y,z+h);
+    if (base.x+r<0 || base.x-r>=WIDTH || peak.y>=BOTTOM || base.y<=TOP) return;
+    int oak=variation&1;
+    if (depth>=320) {
+        /* Distant crowns span fewer than twenty pixels. One opaque outline
+         * replaces the ring geometry and shades into the far tree line. */
+        int cx=base.x, t=peak.y, b=project(x,y,z+15).y, m=(t+b)/2;
+        if (oak) {
+            Point p[]={{cx-r,m},{cx-r/2,t+1},{cx+r/4,t},{cx+r,m-1},
+                       {cx+r-1,b-2},{cx,b},{cx-r+1,b-1}};
+            polygon(p,7,park_surface_ink(COL(GRASS,3),depth));
+        } else {
+            Point p[]={{cx,t},{cx+r*2/3,m},{cx+r/3,m},{cx+r,b},
+                       {cx-r,b},{cx-r/3,m},{cx-r*2/3,m}};
+            polygon(p,7,park_surface_ink(COL(MINT,3),depth));
+        }
+        if (b<base.y) facade(x-3,x+4,y,z,z+16,COL(WOOD,3));
+        return;
+    }
+    facade(x-4,x+5,y,z,z+37,variation==3 ? COL(BONE,5) : COL(WOOD,2));
+    facade(x-4,x-1,y,z+1,z+31,variation==3 ? COL(BONE,6) : COL(WOOD,4));
+    if (oak) {
+        triangle((World){x,y,z+18},(World){x-18,y-4,z+39},(World){x,y,z+27},COL(WOOD,3));
+        tree_crown(x-11,y-6,z+43,18,h-43,14,1);
+        tree_crown(x+10,y+3,z+39,22,h-43,16,1);
+    } else {
+        tree_crown(x,y,z+19,25,35,4,0);
+        tree_crown(x-1,y-3,z+38,18,h-38,3,0);
+    }
+}
+
+static void hedge_bank(int left, int right, int back, int front, int z)
+{
+    /* A low hedgerow has a beveled crown and a clipped face. South-facing
+     * facets catch more light than the vertical earth under the leaves. */
+    if (right<=left || front<=back) return;
+    int bevel=min(5,(front-back)/2);
+    if (camera_x<left) wall_side(left,back,front,z,z+8,COL(GRASS,2));
+    if (camera_x>right) wall_side(right,back,front,z,z+8,COL(GRASS,2));
+    facade(left,right,front,z,z+6,COL(WOOD,3));
+    facade(left,right,front,z+4,z+10,COL(MINT,2));
+    horizontal(left,back,right,front-bevel,z+13,COL(GRASS,3));
+    face((World){left,front-bevel,z+13},(World){right,front-bevel,z+13},
+         (World){right,front,z+9},(World){left,front,z+9},COL(GRASS,4));
+}
+
 static void hedge(int west, int east, int row, int player_y)
 {
-    int back = row*CELL+3, front = min(back+CELL-6,camera_y-NEAR_Z);
-    if (front <= back) return;
-    int l = west*CELL+2, r = (east+1)*CELL-2;
-    int z = height[row][west];
-    if (back > player_y && l < camera_x+32 && r > camera_x-32) {
-        if (l < camera_x-32)
-            box(l,camera_x-32,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
-        l = camera_x+32;
+    int back=row*CELL+3, front=min(back+CELL-6,camera_y-NEAR_Z);
+    int l=west*CELL+2, r=(east+1)*CELL-2;
+    int z=height[row][west];
+    if (front<=back) return;
+    if (camera_y-front>400) {
+        box(l,r,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
+        return;
     }
-    if (r > l) box(l,r,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
+    if (back>player_y && l<camera_x+32 && r>camera_x-32) {
+        hedge_bank(l,camera_x-32,back,front,z);
+        l=camera_x+32;
+    }
+    hedge_bank(l,r,back,front,z);
+}
+
+/* The dark inverted crown breaks into short bands at the surface. Its
+ * width is tied to the same world-space tree that stands on the north lip.
+ * Cattail stalks and folded lily pads remain rooted as the walker moves. */
+static void pond_reeds(int x, int y)
+{
+    for (int i=0;i<3;++i) {
+        int bx=x+5*i, by=y+(i&1)*3, h=11+i*3;
+        facade(bx,bx+2,by,-3,h,COL(GRASS,2));
+        facade(bx-1,bx+3,by,h-2,h+5,COL(WOOD,3));
+        triangle((World){bx,by,-2},(World){bx-6+i,by-2,h-1},
+                 (World){bx+2,by,-2},COL(GRASS,5));
+    }
+}
+
+static void pond_scenery(void)
+{
+    for (unsigned i=0;i<sizeof ponds/sizeof ponds[0];++i) {
+        const Pond *p=&ponds[i];
+        int y=p->y+10,x=p->x+p->tree_x, depth=camera_y-y;
+        if (depth<NEAR_Z || depth>FAR_Z || x+104<camera_x-depth || x-104>camera_x+depth) continue;
+        if (depth<350) {
+            for (int j=0;j<3;++j) {
+                int ax=x+29+10*j, ay=y+36+(j&1)*12;
+                World a={ax-6,ay,-3},b={ax-2,ay-6,-3},c={ax+7,ay-1,-3};
+                face(a,b,c,(World){ax+3,ay+5,-3},COL(GRASS,3));
+                triangle(b,c,(World){ax+1,ay,-3},COL(GRASS,5));
+            }
+        }
+        tree(x,y,0,3);
+        if (depth<470) pond_reeds(x-30,y+14);
+    }
 }
 
 static void peg(int place)
@@ -713,7 +1051,7 @@ static void peg(int place)
     if (y >= camera_y-NEAR_Z || y < camera_y-FAR_Z) return;
     facade(x-2,x+2,y,z,z+30,COL(WOOD,2));
     Point flag[] = {project(x+1,y,z+31),project(x+21,y,z+26),project(x+1,y,z+20)};
-    polygon(flag,3,place == HOOF_PLACE_SAMPLE ? COL(MINT,2) : COL(PASTEL_PINK,3));
+    polygon(flag,3,park_surface_ink(place == HOOF_PLACE_SAMPLE ? COL(MINT,2) : COL(PASTEL_PINK,3),camera_y-y));
     facade(x-2,x+2,y,z+29,z+33,COL(CANDY,7));
 }
 
@@ -744,17 +1082,35 @@ static void survey_basin(void)
     Point bed[] = {project(x-47,y-16,z),project(x-24,y-37,z),project(x+19,y-39,z),
                    project(x+47,y-15,z),project(x+41,y+14,z),project(x+13,y+33,z),
                    project(x-27,y+29,z)};
-    polygon(bed,7,COL(PEACH,5));
+    polygon(bed,7,park_surface_ink(COL(PEACH,5),camera_y-y));
     for (int side = -1; side <= 1; side += 2) {
         Point outer[] = {project(x+side*13,y-27,z),project(x+side*26,y-17,z),
                          project(x+side*36,y+12,z),project(x+side*32,y+25,z),
                          project(x+side*13,y+18,z),project(x+side*5,y-5,z)};
-        polygon(outer,6,COL(WOOD,2));
+        polygon(outer,6,park_surface_ink(COL(WOOD,2),camera_y-y));
         Point inner[] = {project(x+side*14,y-16,z),project(x+side*24,y-10,z),
                          project(x+side*32,y+12,z),project(x+side*28,y+18,z),
                          project(x+side*15,y+11,z)};
-        polygon(inner,5,COL(PEACH,4));
+        polygon(inner,5,park_surface_ink(COL(PEACH,4),camera_y-y));
     }
+}
+
+const DoomoImage *hoof_park_evening_pose(const DoomoImage *source)
+{
+    /* Four walking poses plus the other resident on the porch. Each
+     * derived image gets its own upload identity for the console caches. */
+    enum { SLOTS=5, W=16, H=24 };
+    static struct LitPose { uint32_t source_uid; DoomoImage image; uint8_t pixels[W*H]; } poses[SLOTS];
+    static unsigned next;
+    if (!source || source->w!=W || source->h!=H) return source;
+    for (unsigned i=0; i<SLOTS; ++i)
+        if (source->uid && poses[i].source_uid==source->uid) return &poses[i].image;
+    struct LitPose *p = &poses[next];
+    next = (next+1) % SLOTS;
+    for (int i=0; i<W*H; ++i) p->pixels[i] = park_evening_ink(source->pix[i]);
+    p->source_uid = source->uid;
+    p->image = (DoomoImage){W,H,p->pixels,doomo_image_new_uid()};
+    return &p->image;
 }
 
 /* The other resident waits on the porch while at home. Scale the indexed
@@ -773,7 +1129,7 @@ static void porch_resident(const DoomoImage *src, int x, int y)
     if (!w || !h || w>MAX_W || h>MAX_H || feet.x+w/2<0 || feet.x-w/2>=WIDTH ||
         feet.y<=TOP || feet.y-h>=BOTTOM) return;
     int left = feet.x-w/2;
-    plat_rect(feet.x-max(1,w/3),feet.y-1,max(2,2*w/3),2,COL(WOOD,2));
+    contact_shadow(x,y,8,4);
     if (w==src->w && h==src->h) { plat_image(left,feet.y-h,src,1,0,0); return; }
     if (pose.w != w || pose.h != h || source_uid != src->uid) {
         uint8_t column[MAX_W];
@@ -795,7 +1151,7 @@ static void broth_cart(int x, int y, int facing)
     int along_x = facing==1 || facing==2;
     int w = along_x ? 13 : 8, l = along_x ? 8 : 13, z = hoof_slice_ground(x,y);
     int side = facing==0 || facing==2 ? 1 : -1;
-    horizontal(x-w-1,y-l-1,x+w+1,y+l+1,z+1,COL(GRASS,2));
+    contact_shadow(x,y,w+2,l+2);
     for (int axle=-1;axle<=1;axle+=2)
         for (int rail=-1;rail<=1;rail+=2) {
             int wx=x+(along_x?axle*8:rail*8), wy=y+(along_x?rail*8:axle*8);
@@ -812,10 +1168,19 @@ static void broth_cart(int x, int y, int facing)
 
 void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    iwram_ovl_use(OVL_UI);
+#endif
     camera_x = x;
     camera_y = y + ARM;
     camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
-    skyline(call_stage == HOOF_CALL_EN_ROUTE);
+    int dusk = call_stage == HOOF_CALL_EN_ROUTE;
+    park_light_begin(dusk);
+    if (dusk) {
+        resident = hoof_park_evening_pose(resident);
+        housemate = hoof_park_evening_pose(housemate);
+    }
+    skyline(dusk);
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
@@ -844,6 +1209,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = next_column[row][end+1].surface;
         }
     }
+    draw_cast_shadows();
+    park_avenue_ground();
+    pond_scenery();
     survey_basin();
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
@@ -866,16 +1234,22 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         if (row == min(12,last)) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
+        int verge_y = park_fixture_row_y(row);
         for (int i=0;i<count;++i) {
             struct Figure f=figures[i];
             if (f.y/CELL != row) continue;
+            if (verge_y >= 0 && verge_y <= f.y) {
+                park_avenue_fixtures(row);
+                verge_y = -1;
+            }
             if (f.kind == PORCH) porch_resident(housemate,f.x,f.y);
             else if (f.kind == CART) broth_cart(f.x,f.y,facing);
             else {
                 Point feet = project(x,y,camera_z-CAMERA_HEIGHT);
-                plat_rect(feet.x-5,feet.y-1,10,2,COL(GRASS,2));
+                contact_shadow(x,y,8,4);
                 plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
             }
         }
+        if (verge_y >= 0) park_avenue_fixtures(row);
     }
 }

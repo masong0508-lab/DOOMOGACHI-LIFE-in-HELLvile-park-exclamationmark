@@ -242,14 +242,20 @@ static void draw_wardrobe(void)
     plat_rect(0,0,240,22,INK);
     plat_text(8,7,"HOME WARDROBE",PAPER);
     plat_text(177,7,resident(id),MINT);
-    plat_rect(9,31,86,85,TEAL);
-    plat_rect(20,101,64,2,INK);
     const DoomoImage *pose = &bodies[(id*4+fitting_dir)*4+((fitting_tick/8)&3)];
-    plat_image(52-BODYSPR_W,102-2*BODYSPR_H,pose,2,0,0);
-    plat_text(106,40,"Headwear",TEAL);
-    plat_text(106,55,hats[fitting & 3u],INK);
-    plat_text(106,78,"Cloth and trim",TEAL);
-    plat_text(106,93,dyes[fitting >> 2],INK);
+    const DoomoImage *evening = hoof_park_evening_pose(pose);
+    plat_rect(8,31,55,83,PAL_RAMP(RAMP_SKY,6));
+    plat_rect(64,31,55,83,PAL_RAMP(RAMP_VAPE,2));
+    plat_rect(8,82,55,32,PAL_RAMP(RAMP_PEACH,6));
+    plat_rect(64,82,55,32,PAL_RAMP(RAMP_STONE,4));
+    plat_text(21,36,"DAY",INK);
+    plat_text(78,36,"DUSK",PAPER);
+    plat_image(36-BODYSPR_W,104-2*BODYSPR_H,pose,2,0,0);
+    plat_image(92-BODYSPR_W,104-2*BODYSPR_H,evening,2,0,0);
+    plat_text(126,40,"Headwear",TEAL);
+    plat_text(126,55,hats[fitting & 3u],INK);
+    plat_text(126,78,"Cloth and trim",TEAL);
+    plat_text(126,93,dyes[fitting >> 2],INK);
     plat_text(8,119,"Left/right Hat    Up/down Colour",INK);
     plat_rect(0,133,240,27,INK);
     plat_text(8,140,HOOF_LINE_KEYS " Turn   " HOOF_A_KEY " Wear   " HOOF_B_KEY " Cancel",PAPER);
@@ -672,9 +678,13 @@ static void field(int x, int y)
     int sing = game.watch_signature && field_verse_ready();
     const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
     if (overview) field_map(body);
-    else hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED, game.plates.stage,
-        game.call.stage, game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
-        game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL);
+    else {
+        hoof_park_phase((unsigned)stride);
+        hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
+            game.plates.stage, game.call.stage,
+            game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
+            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL);
+    }
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
     plat_text(122, 4, resident(actor()), PAPER);
