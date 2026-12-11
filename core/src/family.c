@@ -328,6 +328,7 @@ int family_remove(int id)
     if (i < 0) return 0;
     if (away_on_ && away_id_ == id) away_on_ = 0;  /* never transfer a trip to a reused pool ID */
     if (sq_on_ && (sq_a_ == id || sq_b_ == id)) sq_on_ = 0; /* nor a disagreement */
+    if (dis_kind_ && dis_id_ == id) { dis_kind_ = 0; dis_story_ = 0; }
 #ifdef DOOMO_HAS_TALK
     if (is_pool(id)) talk_forget_departed(id);
 #endif
@@ -1240,8 +1241,15 @@ int family_disaster_daily(void)
     }
     if (fam_n_ && sim_chance(4)) {
         int cands[FAMILY_MAX], nc = 0, avatar = playas_avatar(), away = family_away_id();
-        for (i = 0; i < fam_n_; i++)
-            if (fam_[i].id != avatar && fam_[i].id != away) cands[nc++] = i;
+        for (i = 0; i < fam_n_; i++) {
+            int id = fam_[i].id;
+            if (id == avatar || id == away) continue;
+            if (!is_pool(id)) {
+                const DoomoResident *r = town_res(id);
+                if (!res_lives_(r) || (r->flags & RF_TRAVELER)) continue;
+            }
+            cands[nc++] = i;
+        }
         if (nc) family_disaster_start(FAMDIS_ILLNESS + sim_rand(FAMDIS_COUNT - 1), fam_[cands[sim_rand(nc)]].id);
     }
     return 0;
