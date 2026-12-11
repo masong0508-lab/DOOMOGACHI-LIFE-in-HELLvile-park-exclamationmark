@@ -852,7 +852,6 @@ static void minute_step(void)
 /* All shipped day lengths divide 7200 exactly. Keep the fraction of a
  * minute and resident scheduling credit in fixed units when settings change.
  * A table avoids division on the ARM7 hot path. */
-#define SIM_CLOCK_MINUTE 7200
 #define SIM_CLOCK_SCALE_MAX 96
 static int day_rate_scale(void)
 {
