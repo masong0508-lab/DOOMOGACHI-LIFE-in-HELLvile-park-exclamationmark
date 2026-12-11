@@ -57,6 +57,8 @@ typedef struct Game {
     uint32_t scratch, image, bb, view, source;
     unsigned calls, natural_views, synthetic_views, body_requests;
     int watch_world, synthetic, reference_only;
+    int32_t npc_bounds[4];
+    unsigned npc_bounds_seen;
 } Game;
 static unsigned failures, cases, camera_cases, marker_cases, shadow_only, body_only, neither;
 
@@ -93,6 +95,18 @@ static void check_view(Game *g, uint32_t v)
             fprintf(stderr, "cached camera mismatch: view=%d,%d expected=%d,%d cache=%d,%d\n",
                     cx, cy, sx, sy, si(g, g->scroll_x), si(g, g->scroll_y));
     }
+    if (g->synthetic && !g->reference_only) {
+        /* The production NPC prefilter is centered on the same camera as
+         * the final view. Its Q4 center may differ by up to 15 units from
+         * the whole-world camera's truncation. */
+        int32_t bx = (g->npc_bounds[0] + g->npc_bounds[2]) / 2;
+        int32_t by = g->npc_bounds[3] - 520 * 16;
+        if (g->npc_bounds_seen != 1 || abs(bx - cx * 16) > 15 || abs(by - cy * 16) > 15) {
+            if (failures++ < 12)
+                fprintf(stderr, "NPC prefilter center: count=%u bounds=%d,%d view=%d,%d\n",
+                        g->npc_bounds_seen, (int)bx, (int)by, cx * 16, cy * 16);
+        }
+    }
     if (g->synthetic) ++g->synthetic_views; else ++g->natural_views;
 }
 static void observe_before_step(Game *g)
@@ -104,6 +118,10 @@ static void observe_before_step(Game *g)
     while (cpu->cycles >= cpu->nextEvent) cpu->irqh.processEvents(cpu);
     pc = pc_of(cpu);
     if (pc == g->body) ++g->body_requests;
+    if (g->watch_world && pc == g->npc_add) {
+        for (unsigned i = 0; i < 4; ++i) g->npc_bounds[i] = (int32_t)cpu->gprs[i];
+        ++g->npc_bounds_seen;
+    }
     if (g->watch_world && pc == g->world) check_view(g, (uint32_t)cpu->gprs[0]);
 }
 static uint32_t call(Game *g, uint32_t fn, int thumb,
@@ -307,6 +325,9 @@ static void camera_checks(Game *g)
     for(i=0;i<sizeof cams/sizeof *cams;++i)for(j=0;j<3;++j){
         unsigned t=i*13+j,shake=j;
         int camx=cams[i],camy=cams[(i*7+j)%19],brake=brakes[(i+j)%7],creep=(int)(i%5)*257-515;
+        /* Include cinematic-scale creep as well as fractional camera edges. */
+        if (i % 5 == 0) creep += 200 * 256;
+        if (i % 5 == 1) creep -= 200 * 256;
         int dx=brake+(creep>=0?creep/256:-((-creep+255)/256))*16;
         int shx=shake?((int)((t*13u)%7u)-3)*32:0;
         int shy=shake?((int)((t*7u)%7u)-3)*32:0;
@@ -322,7 +343,7 @@ static void camera_checks(Game *g)
          * decrement belonging to this draw. Inspect its final view at the
          * actual plat_overworld entry, not a reconstructed host frame. */
         g->core->busWrite8(g->core,g->dh,0);g->core->busWrite8(g->core,g->ow+184,0);
-        g->watch_world=1;g->synthetic=1;
+        g->watch_world=1;g->synthetic=1;g->npc_bounds_seen=0;
         call(g,g->story_draw,1,0,0,0,0,0,0);
         g->watch_world=0;
         ++camera_cases;
