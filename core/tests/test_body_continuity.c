@@ -373,6 +373,65 @@ TEST(body_continuity_gba_cached_focus_retires_previous_job)
     town_free(b);
 }
 
+/* Ten 7-block busts occupy 70 of the GBA's 72 cache blocks.
+ * Merely moving the cursor to an uncached resident must not evict a
+ * completed face before the idle scheduler has even been called. */
+TEST(body_continuity_gba_scroll_claim_waits_for_idle)
+{
+    enum { N = 10 };
+    int ids[N + 1], i;
+    uint32_t uid[N];
+    const DoomoImage *img;
+    for (i = 0; i <= N; ++i) {
+        ids[i] = continuity_resident(11700u + (uint32_t)i);
+        CHECK(ids[i] >= 0);
+    }
+    portrait_cache_reset();
+    portrait_cache_clock(100, 99);
+    for (i = 0; i < N; ++i) {
+        img = portrait_image(ids[i], EXPR_NEUTRAL);
+        CHECK(img != NULL);
+        uid[i] = img->uid;
+    }
+    CHECK(!portrait_job_on());
+    portrait_cache_clock(110, 0);
+    CHECK(portrait_image_scrolling(ids[N], EXPR_NEUTRAL) == NULL);
+    CHECK(!portrait_job_on());
+    for (i = 0; i < N; ++i) {
+        img = portrait_image_scrolling(ids[i], EXPR_NEUTRAL);
+        CHECK(img != NULL);
+        CHECK_EQ_U(img->uid, uid[i]);
+    }
+    CHECK(portrait_idle_next() < 0);
+    portrait_cache_reset();
+    for (i = 0; i <= N; ++i) town_free(ids[i]);
+}
+
+TEST(body_continuity_gba_scroll_idle_prepares_latest_request_only)
+{
+    int a = continuity_resident(11721u), b = continuity_resident(11722u), i;
+    CHECK(a >= 0 && b >= 0);
+    portrait_cache_reset();
+    portrait_cache_clock(120, 0);
+    CHECK(portrait_image_scrolling(a, EXPR_NEUTRAL) == NULL);
+    CHECK(!portrait_job_on());
+    portrait_cache_clock(121, 0);
+    CHECK(portrait_image_scrolling(b, EXPR_NEUTRAL) == NULL);
+    CHECK(!portrait_job_on());
+    for (i = 0; i < 128 && portrait_idle_next() >= 0; ++i)
+        portrait_idle_run();
+    CHECK(i > 0 && i < 128);
+    CHECK(portrait_image_scrolling(b, EXPR_NEUTRAL) != NULL);
+    CHECK(portrait_image_scrolling(a, EXPR_NEUTRAL) == NULL);
+    /* This request never reaches idle in its own draw. It expires. */
+    portrait_cache_clock(122, 0);
+    CHECK(portrait_idle_next() < 0);
+    CHECK(!portrait_job_on());
+    portrait_cache_reset();
+    town_free(a);
+    town_free(b);
+}
+
 TEST(body_continuity_gba_roster_scroll_promotes_final_selection)
 {
     int a = continuity_resident(11611u), b = continuity_resident(11612u), i, ready = 0;
