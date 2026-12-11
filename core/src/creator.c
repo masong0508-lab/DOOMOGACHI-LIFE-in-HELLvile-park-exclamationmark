@@ -672,6 +672,20 @@ void cr_lock_memo_check(void)
         memcpy(cr.lmemo_unlocks, doomo_town.unlocks, sizeof(cr.lmemo_unlocks));
         memset(cr.lmemo, 0, sizeof(cr.lmemo));
         cr.lmemo_generation++;
+        /* The grid's retained padlocks and Unlocked chip must agree
+         * with the freshly invalidated memo, even when progress changed
+         * while the grid was open. No per-frame catalog rescan. */
+        if (cr.phase == CRP_GRID) {
+            const CrRow *row = cr_cur_row();
+            int v, n = cr_row_count(row);
+            memset(cr.g_lock, 0, sizeof(cr.g_lock));
+            for (v = 0; v < n && v < CR_GRID_MAX; v++)
+                if (cr_value_locked(row, v))
+                    cr.g_lock[v >> 3] |= (uint8_t)(1u << (v & 7));
+            cr_grid_rebuild();
+            v = cr_grid_choice(cr.g_sel);
+            if (v >= 0) cr_pick_preview(row, v);
+        }
     }
 }
 
