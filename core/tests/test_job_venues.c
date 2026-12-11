@@ -76,8 +76,12 @@ static int visit_job(int id)
 {
     int ix = SIM_IX(id);
     if (ix < 0) return -1;
+    opt_set(OPT_DAY_LENGTH, 2);
+    opt_set(OPT_SIM_SPEED, 1);
     sim_s.cursor = (uint16_t)ix;
-    sim_s.pass_credit = SIM_PASS_DEN * 300 - SIM_PASS_NUM * 4;
+    /* One slot becomes due on the next Normal, one-hour-day tick.
+     * Credit is now normalized to the fixed 7200-unit clock. */
+    sim_s.pass_credit = SIM_PASS_DEN * SIM_CLOCK_MINUTE - SIM_PASS_NUM * 96;
     sim_s.acc = 0;
     sim_s.stamp[ix] = (uint16_t)(sim_now() - 60);
     sim_tick();
@@ -92,7 +96,11 @@ TEST(job_venues_keep_unknown_budget_and_cached_answers)
     /* A large earned batch still learns no more than the original two jobs. */
     for (i = 0; i < DOOMO_LIVE_RESIDENTS; i++) sim_s.stamp[i] = (uint16_t)(sim_now() - 60);
     sim_s.cursor = 0;
-    sim_s.pass_credit = SIM_PASS_DEN * 300 * 20;
+    opt_set(OPT_DAY_LENGTH, 4);
+    opt_set(OPT_SIM_SPEED, 3);
+    /* Inject a bounded backlog plus a turbo tick to visit many slots;
+     * do not overflow the 16-bit normalized credit field. */
+    sim_s.pass_credit = 3 * SIM_PASS_DEN * SIM_CLOCK_MINUTE - 1;
     sim_tick();
     for (id = 0; id < DOOMO_MAX_RESIDENTS; id++) {
         int ix = SIM_IX(id), j;
