@@ -870,6 +870,39 @@ TEST(family_away_helping)
     CHECK_EQ(family_away_return(), 0);
 }
 
+TEST(family_helping_trip_does_not_decay_bond_or_neglect)
+{
+    int a, i, neglect;
+    const FamilyMember *m;
+    fresh();
+    doomo_town.mode = TOWN_FREEPLAY;
+    a = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    CHECK(a >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST) return;
+    family_bond_add(a, 2);
+    CHECK_EQ(family_bond(a), 5);
+    for (i = 0; i < 2; i++) family_loss_daily();
+    m = family_find(a);
+    CHECK(m != NULL);
+    if (!m) return;
+    neglect = m->flags & FAMILY_FL_NEGLECT;
+    CHECK(family_away_start(a));
+    family_freewill_set(FAMILY_WILL_NORMAL);
+    sim_s.rng.s = 2; /* would decay bond at home */
+    family_freewill_daily();
+    CHECK_EQ(family_bond(a), 5);
+    CHECK_EQ(family_loss_daily(), 0);
+    m = family_find(a);
+    CHECK(m != NULL);
+    if (!m) return;
+    CHECK_EQ(m->flags & FAMILY_FL_NEGLECT, neglect);
+    CHECK(family_away_return());
+    CHECK_EQ(family_away_id(), -1);
+    sim_s.rng.s = 2;
+    family_freewill_daily();
+    CHECK_EQ(family_bond(a), 4); /* ordinary at-home decay resumes */
+}
+
 TEST(family_away_trip_survives_life_chunk_and_cannot_follow_reused_id)
 {
     static uint8_t wire[SAVE_EXT_MAX_LIFE];
