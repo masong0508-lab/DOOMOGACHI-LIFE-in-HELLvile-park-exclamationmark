@@ -1063,8 +1063,8 @@ static void add_bb(int32_t x, int32_t y, int z, const DoomoImage *img, int flags
         --ow_bb_count;
     }
     b = &ow_bb[ow_bb_count++];
-    b->x = INT2FIX(x / OWQ) + (fix16)((x % OWQ) << 12);
-    b->y = INT2FIX(y / OWQ) + (fix16)((y % OWQ) << 12);
+    b->x = (fix16)(x * (FIX_ONE / OWQ));
+    b->y = (fix16)(y * (FIX_ONE / OWQ));
     b->z = INT2FIX(z);
     b->img = img;
     b->scale = 256;
@@ -1085,21 +1085,37 @@ void ow_add_billboard(int32_t x, int32_t y, int z, const DoomoImage *img, int fl
  * once per billboard batch, including scripted camera offsets and shake. */
 static int32_t ow_body_scroll_x, ow_body_scroll_y;
 
-int ow_body_in_view(int32_t x, int32_t y, int z)
+static int ow_rect_in_view(int32_t x, int32_t y, int z, int w, int h, int flags)
 {
     /* add_bb makes Q16 from Q4; the renderer first arithmetic-shifts to
      * whole world units, then divides by four toward zero. In particular,
      * negative fractional positions must not be shortened to x / 64. */
     int cx = (x >> 4) / 4 - ow_body_scroll_x;
     int fy = (y >> 4) / 4 - ow_body_scroll_y;
-    int bx = cx - BODYSPR_W / 2;
-    DoomoOwContact contact = ow_contact_at(&doomo_map,x >> 4,y >> 4);
-    int by = fy - BODYSPR_H - ow_contact_feet(contact,z);
+    int bx = cx - w / 2, by, half = w / 3 + 1;
+    DoomoOwContact contact;
+    /* Cheap horizontal rejection before the terrain lookup. The maximum
+     * shadow width encloses its actual altitude-dependent footprint. */
+    if ((bx >= 240 || bx + w <= 0) &&
+        (!(flags & BB_SHADOW) || cx - half >= 240 || cx + half + 1 <= 0)) return 0;
+    contact = ow_contact_at(&doomo_map, x >> 4, y >> 4);
+    by = fy - h - ow_contact_feet(contact, z);
+    if (bx < 240 && bx + w > 0 && by < 160 && by + h > 0) return 1;
+    if (!(flags & BB_SHADOW)) return 0;
     fy -= contact.surface_px;
-    int half = ow_contact_radius(BODYSPR_W/3+1,z-contact.floor_z);
-    if (bx < 240 && bx + BODYSPR_W > 0 && by < 160 && by + BODYSPR_H > 0)
-        return 1;
+    half = ow_contact_radius(half, z - contact.floor_z);
     return cx - half < 240 && cx + half + 1 > 0 && fy - 1 < 160 && fy + 1 > 0;
+}
+
+int ow_body_in_view(int32_t x, int32_t y, int z)
+{
+    return ow_rect_in_view(x, y, z, BODYSPR_W, BODYSPR_H, BB_SHADOW);
+}
+
+int ow_image_in_view(int32_t x, int32_t y, int z, const DoomoImage *img, int flags)
+{
+    return img && img->pix && img->w && img->h &&
+           ow_rect_in_view(x, y, z, img->w, img->h, flags);
 }
 #endif
 
@@ -1139,11 +1155,20 @@ static void build_billboards(void)
      * set when it was loaded; the floor and the frame are still read here) */
     for (i = 0; i < ow_prop_count; i++) {
         const OwProp *p = &ow_props[i];
+        const DoomoImage *img;
+        int flags;
         int32_t x = (int32_t)p->x * OWQ, y = (int32_t)p->y * OWQ;
         if (!p->spr || x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
         z = ow_floor_h(p->x / DOOMO_CELL_UNITS, p->y / DOOMO_CELL_UNITS) * DOOMO_HEIGHT_STEP;
         frame = OWP_NFR(p) > 1 ? (int)((t5 + (uint32_t)i) % (uint32_t)OWP_NFR(p)) : 0;
-        add_bb(x, y + 8 * OWQ, z, sprite_image(p->spr, frame), OWP_FL(p) | (p->type == THING_PROP_FOUNTAIN ? BB_KEEP_VISIBLE : 0), 0);
+        img = sprite_image(p->spr, frame);
+        flags = OWP_FL(p) | (p->type == THING_PROP_FOUNTAIN ? BB_KEEP_VISIBLE : 0);
+#ifdef DOOMO_PLATFORM_GBA
+        /* Do not let an entirely clipped prop consume space in the
+         * deferred list while a visible resident waits behind it. */
+        if (!ow_image_in_view(x, y + 8 * OWQ, z, img, flags)) continue;
+#endif
+        add_bb(x, y + 8 * OWQ, z, img, flags, 0);
     }
 #ifdef DOOMO_PLATFORM_GBA
     /* In a free stroll the camera has no scripted cut or shake offset.
