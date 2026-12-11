@@ -66,10 +66,21 @@ static int pick_act = -1;
  * hazard, save bytes or allocations. The bitset represents the *full*
  * graph: a 13th cross-border friend is no longer silently invisible. */
 #define ROSTER_BITS ((DOOMO_MAX_RESIDENTS + 7) / 8)
-static void related_mask(int tag, uint8_t bits[ROSTER_BITS])
+static void membership_mask(int tag, uint8_t bits[ROSTER_BITS])
 {
     int i;
     memset(bits, 0, ROSTER_BITS);
+    /* Problems already live in a small queue. Snapshot its membership
+     * once, instead of probing it for every logical apartment slot. */
+    if (tag == TAG_PROBLEM) {
+        int n = sim_problem_count();
+        for (i = 0; i < n; ++i) {
+            const DoomoProblem *p = sim_problem(i);
+            if (p && p->resident < DOOMO_MAX_RESIDENTS)
+                bits[p->resident >> 3] |= (uint8_t)(1u << (p->resident & 7));
+        }
+        return;
+    }
     if (tag != TAG_COUPLE && tag != TAG_SINGLE && tag != TAG_CROSS) return;
     for (i = 0; i < doomo_town.edge_count; i++) {
         const DoomoEdge *e = &doomo_town.edges[i];
@@ -123,7 +134,7 @@ static int match(const RosterState *s, int id, const uint8_t related[ROSTER_BITS
     if (s->status && r->status != s->status) return 0;
     if (s->mood && r->mood != s->mood - 1) return 0;
     switch (s->tag) {
-    case TAG_PROBLEM: if (sim_problem_for(id) < 0) return 0; break;
+    case TAG_PROBLEM: if (!marked_related(related, id)) return 0; break;
     case TAG_CUSTOM: if (!(r->flags & RF_CUSTOM)) return 0; break;
     case TAG_FAV: if (!(r->flags & RF_FAVORITE)) return 0; break;
     case TAG_PREMADE: if (r->flags & RF_CUSTOM) return 0; break;
@@ -159,11 +170,25 @@ static int cmp_res(int a, int b)
     return d ? d : a - b;
 }
 
+static int roster_rows(void)
+{
+    return DOOMO_MAX(1, (fp_sh() - 42 - 22) / UI_LIST_ROW_H);
+}
+
+static void clamp_selection(RosterState *s, int rows)
+{
+    if (n_ids <= 0) { s->sel = 0; s->top = 0; return; }
+    s->sel = (int16_t)DOOMO_CLAMP(s->sel, 0, n_ids - 1);
+    if (s->sel < s->top) s->top = s->sel;
+    if (s->sel >= s->top + rows) s->top = (int16_t)(s->sel - rows + 1);
+    s->top = (int16_t)DOOMO_CLAMP(s->top, 0, DOOMO_MAX(0, n_ids - rows));
+}
+
 static void rebuild(RosterState *s)
 {
     uint8_t related[ROSTER_BITS];
     int i, keep = s->sel_id;
-    related_mask(s->tag, related); /* one graph pass rather than a pass per resident */
+    membership_mask(s->tag, related); /* one graph/queue pass rather than a pass per resident */
     n_ids = 0;
     for (i = 0; i < DOOMO_MAX_RESIDENTS; i++)
         if (match(s, i, related)) ids[n_ids++] = (uint16_t)i;
@@ -175,6 +200,10 @@ static void rebuild(RosterState *s)
         if (ids[i] == keep) { s->sel = (int16_t)i; break; }
     if (n_ids) s->sel_id = (int16_t)ids[s->sel];
     else s->sel_id = -1;
+    /* Every caller (including the filter sheet and keyboard callback)
+     * immediately gets a valid viewport for the rebuilt result set. */
+    clamp_selection(s, roster_rows());
+    if (s->sel_id != keep) s->stable = 0;
 }
 
 /* Native-only regression access to the exact built membership semantics.
@@ -188,7 +217,7 @@ int fp_roster_debug_tag_match(int tag, int id)
     if (tag < TAG_ANY || tag >= TAG_COUNT || id < 0 || id >= DOOMO_MAX_RESIDENTS) return 0;
     memset(&s, 0, sizeof s);
     s.tag = (uint8_t)tag;
-    related_mask(tag, related);
+    membership_mask(tag, related);
     return match(&s, id, related);
 }
 #endif
@@ -230,7 +259,7 @@ static void layout(Layout *L)
 {
     int sw = fp_sw(), sh = fp_sh();
     L->ly = 42;
-    L->rows = (sh - L->ly - 22) / UI_LIST_ROW_H;
+    L->rows = roster_rows();
     L->lx = 6;
     L->lw = fp_big() ? 168 : 124;
     L->cx = L->lx + L->lw + 10;
@@ -241,12 +270,20 @@ static void layout(Layout *L)
 
 static void clamp_view(const Layout *L)
 {
-    if (n_ids <= 0) { rs->sel = 0; rs->top = 0; return; }
-    rs->sel = (int16_t)DOOMO_CLAMP(rs->sel, 0, n_ids - 1);
-    if (rs->sel < rs->top) rs->top = rs->sel;
-    if (rs->sel >= rs->top + L->rows) rs->top = (int16_t)(rs->sel - L->rows + 1);
-    rs->top = (int16_t)DOOMO_CLAMP(rs->top, 0, DOOMO_MAX(0, n_ids - L->rows));
+    clamp_selection(rs, L->rows);
 }
+
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC)
+/* Native test observation of the real picker/list after input. */
+int fp_roster_debug_view(int *count, int *sel, int *top, int *id)
+{
+    *count = n_ids;
+    *sel = rs->sel;
+    *top = rs->top;
+    *id = rs->sel_id;
+    return roster_rows();
+}
+#endif
 
 /* ====================================================================== */
 /* scene glue                                                               */
@@ -334,8 +371,8 @@ static void cb_search(int ok)
 {
     (void)ok;
     use_state();
-    rebuild(rs);
     rs->top = 0;
+    rebuild(rs);
     rs->stable = 0;
     /* A search result has a new focused face. Queue it here, rather
      * than waiting for the next general roster navigation tick. */
