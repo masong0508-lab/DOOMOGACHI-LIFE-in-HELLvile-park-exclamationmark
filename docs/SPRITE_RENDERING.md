@@ -106,6 +106,20 @@ mirrored result retains its actual stride key, and normal composition
 can refine it. The eight-resident regression refuses voluntary slices.
 Exact-source rendering and timing tests remain required.
 
+## Follow-up: live effects and critical fighter poses
+
+Combat's actual effect actors now carry BB_EFFECT on every platform,
+not only GBA. This connects the reference/PS2 and Dreamcast size caps to
+the live game; PS1 also bounds transient impact art about its centre.
+Physical fragments, projectiles and ordinary actors do not receive the
+impact flag. The GBA's fighter cache now allows stand-ins only between
+the four walk/run strides. Firing, rolling and hurt/death poses use their
+complete requested images immediately; an old critical pose cannot stand
+in for movement. Jobs from a superseded camera facing, weapon or critical
+transition are retired. Regression fixtures exercise the live combat
+billboard list and the actual GBA cache policy with voluntary work refused.
+Full cartridge/disc rendering and frame costs remain to be verified.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
