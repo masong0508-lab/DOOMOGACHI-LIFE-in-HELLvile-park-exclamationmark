@@ -167,6 +167,13 @@ static void cb_find(int ok)
     for (i = 0; i < n && i < (int)sizeof(cr.g_find) - 1; i++) cr.g_find[i] = cr.g_findbuf[i];
     cr.g_find[i] = 0;
     cr_grid_rebuild();
+    /* Search within the current chip first. If that chip excludes every
+     * match, keep the typed query and try the entire catalog before
+     * falling back to the unfiltered grid. */
+    if (cr.g_n == 0 && cr.g_filter != 0) {
+        cr.g_filter = 0;
+        cr_grid_rebuild();
+    }
     if (cr.g_n == 0) {
         ui_toast("Nothing by that name - showing all");
         cr.g_find[0] = 0;
@@ -183,6 +190,12 @@ void cr_grid_update(void)
     if (!row) return;
     cr_grid_layout(&cols, NULL, NULL, NULL, NULL);
     if (cr.pick_err) cr.pick_err--;
+    /* Back must restore the original part even if the player is still
+     * holding a direction or accidentally presses two buttons. */
+    if (btn_pressed(BTN_B)) {
+        cr_pick_close(row, 0);
+        return;
+    }
     if (n > 0) {
         if (btn_repeat(BTN_LEFT)) sel = (sel + n - 1) % n;
         if (btn_repeat(BTN_RIGHT)) sel = (sel + 1) % n;
@@ -235,8 +248,6 @@ void cr_grid_update(void)
         if (locked_at(v)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_row_set(&cr.draft, row, v);
         cr_pick_close(row, 1);
-    } else if (btn_pressed(BTN_B)) {
-        cr_pick_close(row, 0);
     }
 }
 
