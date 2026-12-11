@@ -2412,14 +2412,23 @@ static void update_copy(void)
     if (cr.copy_sel >= cr.copy_top + vis) cr.copy_top = (int16_t)(cr.copy_sel - vis + 1);
     if (cr.copy_sel != old) { audio_sfx(SFX_CURSOR); return; }
     if (btn_pressed(BTN_A)) {
-        const DoomoResident *src = cr_copy_res(cr_copy_id_at(cr.copy_sel));
-        if (!src) { audio_sfx(SFX_ERROR); return; }
+        int id = cr_copy_id_at(cr.copy_sel);
+        const DoomoResident *src = cr_copy_res(id);
+        /* The live town can change while this picker is open. Rebuild
+         * its index instead of copying a deleted or nonmatching model. */
+        if (!src || (!cr.copy_src && (src->status == RES_EMPTY ||
+            (cr.copy_find[0] && !catalog_text_matches(src->name, cr.copy_find) &&
+             (lang_get() == LANG_EN || !catalog_text_matches(lang_tr(src->name), cr.copy_find)))))) {
+            open_copy(cr.copy_src);
+            audio_sfx(SFX_ERROR);
+            return;
+        }
         DoomoDeep details = doomo_deep_zero;
         res_set_look(&cr.draft, RES_LOOK_VIEW(src));
         look_gene_deep(src, LV_ALL, &details);
         look_gene_deep_put(&cr.draft, &details);
         if (cr.copy_src) memset(cr.dd, 0, DF_POOL_N);                 /* CR5: their deep choices too */
-        else pool_deep_get(cr_copy_id_at(cr.copy_sel), cr.dd);
+        else pool_deep_get(id, cr.dd);
         fix_locks(&cr.draft);
         commit(-1);
         if (cr.copy_src) unlock_grant(CRU_COPY_PREMADE);
