@@ -177,6 +177,22 @@ TEST(ow_stride_phase_does_not_jump_at_speed_switches)
     }
 }
 
+TEST(ow_billboard_negative_fractional_position)
+{
+    const DoomoImage *img = sprite_image(SPR_PET, 0);
+    int i;
+    CHECK(img != NULL);
+    ow_bb_count = 0;
+    for (i = -31; i <= 31; ++i)
+        ow_add_billboard(i, -i, 0, img, 0, 0);
+    CHECK_EQ(ow_bb_count, 63);
+    for (i = -31; i <= 31; ++i) {
+        CHECK_EQ(ow_bb[i + 31].x, (int32_t)i * 4096);
+        CHECK_EQ(ow_bb[i + 31].y, (int32_t)-i * 4096);
+    }
+    ow_bb_count = 0;
+}
+
 TEST(ow_full_billboard_list_prioritizes_actors)
 {
     const DoomoImage *img = sprite_image(SPR_PET, 0);
