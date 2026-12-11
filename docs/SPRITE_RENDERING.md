@@ -100,7 +100,11 @@ use the actual floor or animated lift below the actor, not the airborne
 body. The reference renderer also clips the shadow row to the viewport.
 Dreamcast can draw that contact even if the body is outside the viewport.
 On GBA, signed floor height conversion avoids left-shifting negative
-values. Exact-source rendering and timing tests remain required.
+values. The lazy body cache can also reverse a complete horizontal pose
+at a stride boundary, even if only the previous stride is cached. The
+mirrored result retains its actual stride key, and normal composition
+can refine it. The eight-resident regression refuses voluntary slices.
+Exact-source rendering and timing tests remain required.
 
 ## GBA drawing optimizations
 
