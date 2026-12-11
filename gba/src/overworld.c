@@ -9,7 +9,7 @@
  *    ceil_h - floor_h, else 10) and a lit top face (floor_tex, else the
  *    wall texture) lifted by that height, with a dark contact line
  *  - billboards feet-anchored, y-sorted and interleaved with the block
- *    rows, 1 texel = 1 pixel at scale 256 (integer 1..4x), lifted by z/4,
+ *    rows, 1 texel = 1 pixel at scale 256 (8.8, 0.25..4x), lifted by z/4,
  *    drop-shadow blobs, translucency as a checker
  *  - daylight 0..15 -> colormap level 5..15 (bright cells glow at night),
  *    uniform night colour below daylight 8, then uniform atmospheric tint
@@ -490,9 +490,9 @@ static IWRAM_OW_CODE int sprite_visible(const DoomoBillboard *b)
     const DoomoImage *img = b->img;
     int s, w, h, cx, fy, x, y;
     if (!img || !img->pix || !img->w || !img->h) return 0;
-    s = DOOMO_CLAMP((b->scale ? b->scale : 256) / 256, 1, 4);
-    w = img->w * s;
-    h = img->h * s;
+    s = ow_billboard_q8(b);
+    w = ow_scaled_extent(img->w, s);
+    h = ow_scaled_extent(img->h, s);
     cx = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx;
     fy = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
     x = cx - w / 2;
@@ -541,14 +541,50 @@ static ROM_COLD void draw_mirrored_sprite(const DoomoImage *img, int x, int y, c
         ow_sprite_spans_lit(&mirror, x, y, bounds, cm);
 }
 
+/* Fractional scales are uncommon (primarily emotes). Keep the general
+ * exact sampler in ROM, not in the tightly budgeted integer ARM blitter.
+ * Transparent texels never touch VRAM; opaque index zero is still written.
+ * Both bytes of a Mode 4 halfword must be preserved on odd edges. */
+static ROM_COLD void ow_sprite_fractional(const DoomoImage *img, int x0, int y0,
+                                          int q8, int flags, const uint8_t *cm)
+{
+    int w, h, a, b, c, d, x, y;
+    uint16_t col[SCREEN_W];
+    const uint8_t *lc[4] = { cm, cm, cm, cm };
+    if (!img || !img->pix || !img->w || !img->h) return;
+    w = ow_scaled_extent(img->w, q8);
+    h = ow_scaled_extent(img->h, q8);
+    a = DOOMO_MAX(x0, owf.ox); b = DOOMO_MIN(x0 + w, owf.ox + owf.ow);
+    c = DOOMO_MAX(y0, owf.oy); d = DOOMO_MIN(y0 + h, owf.oy + owf.oh);
+    if (a >= b || c >= d) return;
+    if (owf.luts) owf_sprite_luts(cm, lc);
+    for (x = a; x < b; ++x) {
+        unsigned u = ow_scaled_sample((unsigned)(x - x0), img->w, (unsigned)w);
+        col[x - a] = (uint16_t)((flags & BB_FLIPX) ? img->w - 1u - u : u);
+    }
+    for (y = c; y < d; ++y) {
+        const uint8_t *src = img->pix +
+            ow_scaled_sample((unsigned)(y - y0), img->h, (unsigned)h) * (uint32_t)img->w;
+        volatile uint16_t *dst = gba_back + y * (SCREEN_W / 2);
+        for (x = a; x < b; ++x) {
+            uint32_t v = src[col[x - a]], shift, mask;
+            if (!v || ((flags & BB_TRANSLUCENT) && ((x + y) & 1))) continue;
+            v = lc[owf.cls[((y & 3) << 2) | (x & 3)]][v];
+            shift = (unsigned)(x & 1) * 8u;
+            mask = 255u << shift;
+            dst[x >> 1] = (uint16_t)((dst[x >> 1] & ~mask) | (v << shift));
+        }
+    }
+}
+
 static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
 {
     const DoomoImage *img = b->img;
     int s, w, h, x0, y0, lvl;
     if (!img || !img->pix || !img->w || !img->h) return;
-    s = DOOMO_CLAMP((b->scale ? b->scale : 256) / 256, 1, 4);
-    w = img->w * s;
-    h = img->h * s;
+    s = ow_billboard_q8(b);
+    w = ow_scaled_extent(img->w, s);
+    h = ow_scaled_extent(img->h, s);
     x0 = owf.ox + (int)((b->x >> 16) / UNITS_PER_PX) - owf.scrollx - w / 2;
     DoomoOwContact contact = ow_contact_at(ow_frame_map,b->x >> 16,b->y >> 16);
     int base_y = owf.oy + (int)((b->y >> 16) / UNITS_PER_PX) - owf.scrolly;
@@ -576,6 +612,11 @@ static IWRAM_OW_CODE void draw_sprite(const DoomoBillboard *b)
         if (fy - 1 >= owf.oy && fy - 1 < owf.oy + owf.oh && a0 < a1)
             ow_shade(a0, a1, fy - 1, fy, doomo_colormap[8]);
     }
+    if (s & 255) {
+        ow_sprite_fractional(img, x0, y0, s, b->flags, doomo_colormap[lvl]);
+        return;
+    }
+    s >>= 8;
     /* Static row bounds omit only transparent source pixels. Level 15 of
      * the original palette is identity; every other lighting state uses
      * the same composed class tables as the general sprite kernel. */
