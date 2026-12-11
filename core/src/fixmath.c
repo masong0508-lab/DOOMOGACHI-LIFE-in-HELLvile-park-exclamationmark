@@ -273,6 +273,20 @@ int fx_dist_gt(fix16 dx, fix16 dy, fix16 r)
     if (r < 0) return 1;
     if (r >= 0x7FFFFFFF) return 0;
 #if defined(DOOMO_PLATFORM_GBA)
+    /* Whole-unit radii are common in combat and collision. Lower and
+     * upper bounds in integer world units avoid wide products for the
+     * clear cases. Strict > is important: on the radius, the floored
+     * distance may still equal r. Resolve that band with the exact
+     * (r + 1)^2 test below. Both squared sums fit uint32_t even for
+     * INT32_MIN coordinates (integer magnitudes <= 32768). */
+    if (((uint32_t)r & 65535u) == 0) {
+        uint32_t ax = dx < 0 ? 0u - (uint32_t)dx : (uint32_t)dx;
+        uint32_t ay = dy < 0 ? 0u - (uint32_t)dy : (uint32_t)dy;
+        uint32_t ux = ax >> 16, uy = ay >> 16, rad = (uint32_t)r >> 16;
+        uint32_t rs = rad * rad;
+        if (ux * ux + uy * uy > rs) return 1;
+        if ((ux + 1u) * (ux + 1u) + (uy + 1u) * (uy + 1u) <= rs) return 0;
+    }
     s = fx_sq_pair_gba(dx, dy);
     t = fx_sq_gba(r + 1);
 #else
