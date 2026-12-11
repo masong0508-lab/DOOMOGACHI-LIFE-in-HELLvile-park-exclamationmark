@@ -733,6 +733,49 @@ static void test_sprite_budget(void)
           "sprite sources: visible bodies deferred, polygons dropped or texture allocation failed");
 }
 
+/* A real cold impact, eight world units from the eye. Inspect the
+ * emitted polygon rather than a cached rectangle or renderer counter. */
+static void test_close_impact(void)
+{
+    static uint8_t pix[64 * 64];
+    DoomoImage image = {64, 64, pix, 0};
+    DoomoBillboard b = {0};
+    DoomoView3D v;
+    const DcBatch *batch;
+    int i, slot, found = 0;
+    map_load(MAPID_ARENA);
+    view_of(&v, doomo_map.w / 2, doomo_map.h / 2, 0, 0);
+    memset(pix, PAL_WHITE, sizeof pix);
+    image.uid = doomo_image_new_uid();
+    b.img = &image;
+    b.scale = 256;
+    b.flags = BB_EFFECT | BB_FULLBRIGHT;
+    b.x = v.x + (fix16)((int64_t)fx_cos(v.angle) * 8);
+    b.y = v.y + (fix16)((int64_t)fx_sin(v.angle) * 8);
+    b.z = v.z - INT2FIX(32);
+    v.sprites = &b;
+    v.sprite_count = 1;
+    v.player_sprite = -1;
+    both(&v, rgb);
+    slot = dc2d_tex_image_new(&image, 0);
+    batch = dc3d_batch(dc3d_cur_slot());
+    CHECK(slot >= 0, "close impact: no texture uploaded");
+    for (i = 0; i < batch->np; ++i) {
+        const DcPoly *p = &batch->p[i];
+        if (p->mode == DC3D_SPRITE && p->tex == slot && p->nv == 4) {
+            const DcVert *q = &batch->v[p->first];
+            float width = q[1].x - q[0].x, height = q[2].y - q[0].y;
+            found++;
+            CHECK(width > 1 && width <= DC2D_W / 2 &&
+                  height > 1 && height <= DC2D_H / 2,
+                  "close impact: unbounded quad %.1fx%.1f", width, height);
+            CHECK(fabsf(width - height) <= DC2D_SCALE,
+                  "close impact: aspect ratio changed %.1fx%.1f", width, height);
+        }
+    }
+    CHECK(found == 1, "close impact: %d complete quads instead of one", found);
+}
+
 /* ---- DC6C: the governor ------------------------------------------------------------------- */
 static int view_dist_of(const DoomoView3D *v)
 {
@@ -938,7 +981,7 @@ int main(void)
         return fails ? 1 : 0;
     }
     if (getenv("DC6_ONLY") && !strcmp(getenv("DC6_ONLY"), "continuity")) {
-        test_tick_budget(); test_view_hold(); test_sprite_budget(); test_gov_rule(); test_gov_caps(); test_gov_feed();
+        test_tick_budget(); test_view_hold(); test_sprite_budget(); test_close_impact(); test_gov_rule(); test_gov_caps(); test_gov_feed();
         printf("dc6 view3d continuity tests: %d checks, %d failed\n", checks, fails);
         return fails ? 1 : 0;
     }
@@ -950,6 +993,7 @@ int main(void)
         return fails ? 1 : 0;
     }
     test_sprite_budget();
+    test_close_impact();
     if (getenv("DC6_ONLY") && !strcmp(getenv("DC6_ONLY"), "sprites")) {
         test_edge_wall();
         test_sprites();
