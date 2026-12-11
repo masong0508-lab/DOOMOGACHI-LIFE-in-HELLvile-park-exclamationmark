@@ -347,6 +347,32 @@ TEST(body_continuity_gba_roster_scroll_only_composes_in_idle)
     town_free(b);
 }
 
+/* Returning to a cached selection must not pay for the abandoned
+ * focused bust, even if the new selection never enters standin(). */
+TEST(body_continuity_gba_cached_focus_retires_previous_job)
+{
+    int a = continuity_resident(11631u), b = continuity_resident(11632u), i;
+    const DoomoImage *img;
+    CHECK(a >= 0 && b >= 0);
+    portrait_cache_reset();
+    portrait_cache_clock(400, 1);
+    CHECK(portrait_image(a, EXPR_NEUTRAL) != NULL);
+    (void)portrait_image_focused(b, EXPR_NEUTRAL);
+    CHECK(portrait_job_on());
+    body_continuity_timing_reset();
+    for (i = 0; i <= 14; ++i) {
+        portrait_cache_clock(401u + (uint32_t)i, 0);
+        img = portrait_image_focused(a, EXPR_NEUTRAL);
+        CHECK(img != NULL && img->w == PORTRAIT_W && img->h == PORTRAIT_H);
+    }
+    /* Ordinary optional animation work is refused by this fixture.
+     * Any completed foreground slices would be the old urgent job. */
+    CHECK_EQ_U(body_continuity_timing_count(), 0);
+    portrait_cache_reset();
+    town_free(a);
+    town_free(b);
+}
+
 TEST(body_continuity_gba_roster_scroll_promotes_final_selection)
 {
     int a = continuity_resident(11611u), b = continuity_resident(11612u), i, ready = 0;
