@@ -1006,6 +1006,57 @@ static int add_adult_helper(void)
     return id;
 }
 
+TEST(family_social_events_wait_for_members_and_do_not_follow_reused_ids)
+{
+    int a, b, replacement, mood;
+    fresh_free_play();
+    a = add_adult_helper();
+    b = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 6u, "Ben", PRONOUN_HE);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    CHECK(family_away_start(a));
+    CHECK(!family_squabble_start(a, b));
+    CHECK(family_away_cancel(a));
+    CHECK(family_squabble_start(a, b));
+    CHECK(family_away_start(a));
+    mood = family_mood(b);
+    CHECK_EQ(family_events_daily(), 0);
+    CHECK(family_squabble_pending());
+    CHECK_EQ(family_mood(b), mood);
+    CHECK(family_away_cancel(a));
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+    CHECK(family_mood(b) > mood);
+    CHECK(family_squabble_start(a, b));
+    CHECK(family_remove(a));
+    CHECK(!family_squabble_pending());
+    replacement = family_pool_add(FAMROLE_SIBLING, LIFE_ADULT, 9u, "New", PRONOUN_THEY);
+    CHECK_EQ(replacement, a);
+    CHECK(!family_squabble_pending());
+}
+
+TEST(family_social_events_refuse_absent_town_residents)
+{
+    int a, b;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(a)->flags |= RF_TRAVELER;
+    CHECK(!family_squabble_start(a, b));
+    town_res(a)->flags &= ~RF_TRAVELER;
+    CHECK(family_squabble_start(a, b));
+    town_res(a)->flags |= RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 0);
+    CHECK(family_squabble_pending());
+    town_res(a)->flags &= ~RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+}
+
 TEST(family_random_disaster_skips_away_helper)
 {
     int away, home;
