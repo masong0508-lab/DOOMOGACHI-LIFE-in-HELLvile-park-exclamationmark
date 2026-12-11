@@ -719,6 +719,56 @@ TEST(creator_species_change_brings_species_parts)
     CHECK_EQ(RES_LOOK(&cr.draft, GF_WINGS), WINGS_TINY_BAT);
 }
 
+TEST(creator_species_preview_restores_custom_features)
+{
+    const int species_row = row_index(CR_TAB_BODY, RES_F_SPECIES, RK_ENUM);
+    const int skin_row = row_index(CR_TAB_BODY, GF_SKIN, RK_SKIN);
+    DoomoResident before;
+    int k, original, undo;
+    open_creator(-1);
+    go_row(CR_TAB_BODY, skin_row);
+    original = RES_LOOK(&cr.draft, GF_SKIN);
+    for (k = 0; k < 8 + PAL_PAINT_COUNT && RES_LOOK(&cr.draft, GF_SKIN) == original; k++)
+        press(BTN_RIGHT);
+    CHECK(RES_LOOK(&cr.draft, GF_SKIN) != original);
+    go_row(CR_TAB_BODY, species_row);
+    before = cr.draft;
+    original = RES_SPECIES(&before);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_PICK);
+    if (cr.phase != CRP_PICK) return;
+    for (k = 0; k < SPECIES_COUNT && RES_SPECIES(&cr.draft) == original; k++) press(BTN_DOWN);
+    CHECK(RES_SPECIES(&cr.draft) != original);
+    for (k = 0; k < SPECIES_COUNT && cr.pick_sel != original; k++) press(BTN_DOWN);
+    CHECK_EQ(cr.pick_sel, original);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+    for (k = 0; k < SPECIES_COUNT && RES_SPECIES(&cr.draft) == original; k++) press(BTN_DOWN);
+    CHECK(RES_SPECIES(&cr.draft) != original);
+    press(BTN_DOWN | BTN_B);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+    CHECK_EQ(cr_undo_count(), undo);
+}
+
+TEST(creator_swatch_back_cancels_during_navigation)
+{
+    int skin_row = row_index(CR_TAB_BODY, GF_SKIN, RK_SKIN);
+    DoomoResident before;
+    int undo;
+    open_creator(-1);
+    go_row(CR_TAB_BODY, skin_row);
+    before = cr.draft;
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COLOR);
+    press(BTN_RIGHT);
+    press(BTN_RIGHT | BTN_B);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+    CHECK_EQ(cr_undo_count(), undo);
+}
+
 TEST(creator_menu_lists_only_what_applies)
 {
     char buf[48];
