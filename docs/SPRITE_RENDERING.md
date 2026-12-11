@@ -142,6 +142,22 @@ period, tie order and multi-block policy. Host pose/motion regressions
 cover the local geometry contract; exact-source visual and FPS checks
 remain necessary.
 
+## Follow-up: spare-cache turn preparation
+
+A completed, unpaused GBA overworld draw may queue the controlled
+character's missing front/back and horizontal facing. Actual composition
+only begins through the idle-slice callback, and only while at least four
+cache blocks are free. A canonical ROM pose needs no speculative work.
+One prepared horizontal direction also supplies its opposite via exact
+mirroring. The request expires when the draw is not renewed; foreground
+cache misses, portrait/fighter work and changed residents take precedence.
+A matching visible request can promote the existing partial job to the
+usual four-tick deadline. Optional work never escalates a clobbered
+canvas into forced foreground slices, and still obeys all cache pins.
+The GBA-branch regression checks first-draw direction and cancellation
+under an intentionally restricted slice budget. Exact cartridge timing
+remains to be measured.
+
 ## GBA drawing optimizations
 
 Odd clipped edges previously sent an otherwise ordinary unscaled sprite
