@@ -435,7 +435,9 @@ void ow_add_billboard(int32_t x, int32_t y, int z, const DoomoImage *img, int fl
 void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
 {
     int i;
-    uint32_t t = doomo_frame_count();
+    /* Match movement, props and terrain: a held dialogue must not advance
+     * the pose clock and then jump to a different phase when redrawn. */
+    uint32_t t = ow.t;
     /* Every visible citizen needs a complete image, including an invaded
      * map's first view. Later poses are sliced behind the last full body. */
     bodyspr_lazy(2);
@@ -479,8 +481,11 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
                 ow_add_billboard(n->x, n->y + OWQ, z + 108 + bob, owfx_marker(n->flags, (int)t), BB_FULLBRIGHT, 2);
             } else if (n->emote && (near_player(n, 200) || n->emote_t)) {
                 int bob = ui_wave((int)t + n->phase, 50, 4);
+                int before = ow_bb_count;
                 ow_add_billboard(n->x, n->y + OWQ, z + 100 + bob, owfx_emote(n->emote), 0, 1);
-                if (n->emote_t && n->emote_t < 60 && ow_bb_count > 0)            /* S1: the bubble pops in */
+                /* A full list or missing emote image must not resize the
+                 * previously submitted resident, prop or marker. */
+                if (n->emote_t && n->emote_t < 60 && ow_bb_count > before)            /* S1: the bubble pops in */
                     ow_bb[ow_bb_count - 1].scale = (uint16_t)tw_tab(&TW_POP_BUBBLE, 59 - n->emote_t);
             }
         }
@@ -508,7 +513,7 @@ void ownpc_add_billboards(int32_t vx0, int32_t vy0, int32_t vx1, int32_t vy1)
  * ==================================================================== */
 int ownpc_clock(const OwNpc *n)
 {
-    uint32_t t = doomo_frame_count();
+    uint32_t t = ow.t;
     switch (n->sflags & NSF_CLOCK) {
     case BCLK_FROZEN: case BCLK_STILL: return 0;
     case BCLK_DOUBLE: return (int)(t * 2);
