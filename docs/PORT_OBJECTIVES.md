@@ -9,6 +9,7 @@ images, input and save formats.
 
 | Area | Player-facing change | Checks |
 | --- | --- | --- |
+| Life-sim clock | Preserve partial in-game minutes and fractional resident scheduling credit when changing Day length or Sim speed. No save layout change. | Regression for both directions and all twenty settings; exact-source console verification required. |
 | Family menus | Back dismisses optional choices, including free will, without committing the highlighted action. Household and memorial lists support page jumps. | Held and simultaneous buttons, queued mandatory dialog, active trip and selection bounds. |
 | Adopt a pet | After Welcome Home, preview the six species before naming a companion. | Cancel, choose and save each species, retain old identities. |
 | Companion care | Age appears next to the name. The menu shows food and bond levels plus the Uplift threshold. Group play grants the pet its play benefit once. | Both screen sizes, maximum name, hunger, mood and bond changes. |
