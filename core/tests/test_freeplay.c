@@ -270,6 +270,36 @@ TEST(freeplay_roster_filter_keeps_selected_row_visible)
     CHECK_EQ(roster_test_chosen, hell);
 }
 
+TEST(freeplay_picker_rechecks_resident_at_confirmation)
+{
+    DoomoResident *a, *b;
+    int count, sel, top, id;
+    fp_new_island(TOWN_POP_EMPTY, 4247);
+    scene_set(&SCENE_ISLAND, FP_ISLAND_ARG_RETURN);
+    a = test_res(10);
+    b = test_res(11);
+    CHECK(a != NULL && b != NULL);
+    resident_default(a);
+    resident_default(b);
+    a->status = b->status = RES_ALIVE;
+    roster_test_chosen = -2;
+    fp_pick("Choose a living resident", PICK_LIVING, -1, roster_test_pick);
+    CHECK(top_is(&SCENE_PICKER));
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 2);
+    CHECK_EQ(id, 10);
+    /* The town continues living while the picker is open. */
+    a->status = RES_DEAD;
+    press(BTN_A);
+    CHECK(top_is(&SCENE_PICKER));
+    CHECK_EQ(roster_test_chosen, -2);
+    fp_roster_debug_view(&count, &sel, &top, &id);
+    CHECK_EQ(count, 1);
+    CHECK_EQ(id, 11);
+    press(BTN_A);
+    CHECK_EQ(roster_test_chosen, 11);
+}
+
 TEST(freeplay_roster_problem_filter_tracks_live_queue)
 {
     int i, p;
