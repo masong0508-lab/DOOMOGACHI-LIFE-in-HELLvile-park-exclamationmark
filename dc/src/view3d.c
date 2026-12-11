@@ -731,15 +731,41 @@ static void billboard(const DoomoView3D *view, int idx, float depth)
     /* the reference's integer rectangle (raycast.c draw_sprite) on the logical picture, doubled: the
      * same pixels the reference fills, so the two pictures put a sprite in the same place */
     int sw = (int)(w * fl / depth), sh = (int)(h * fl / depth);
-    int lx0 = (int)(cam.cx / (float)DC2D_SCALE) + (int)(lat * fl / depth) - sw / 2;
+    int lx = (int)(cam.cx / (float)DC2D_SCALE) + (int)(lat * fl / depth);
     int ly0 = (int)(cam.cy / (float)DC2D_SCALE) - (int)((z + h - s_ez) * fl / depth);
-    float sx0 = (float)(lx0 * DC2D_SCALE), sx1 = (float)((lx0 + sw) * DC2D_SCALE);
-    float sy0 = (float)(ly0 * DC2D_SCALE), sy1 = (float)((ly0 + sh) * DC2D_SCALE);
+    int lx0;
+    float sx0, sx1, sy0, sy1;
     float u0 = 0.0f, u1, v0 = 0.0f, v1, level;
     uint32_t argb;
     int slot, lv, cx = (int)floorf(x / CELL), cy = (int)floorf(y / CELL);
+    if (sw < 1 || sh < 1) return;
+    if (b->flags & BB_EFFECT) {
+        int mw = DOOMO_MAX(1, (int)((cam.vx1 - cam.vx0) / (2 * DC2D_SCALE)));
+        int mh = DOOMO_MAX(1, (int)((cam.vy1 - cam.vy0) / (2 * DC2D_SCALE)));
+        if (sw > mw || sh > mh) {
+            int cy0 = (int)(cam.cy / (float)DC2D_SCALE) - (int)((z + h * 0.5f - s_ez) * fl / depth);
+            if ((int64_t)mw * sh <= (int64_t)mh * sw) {
+                sh = DOOMO_MAX(1, (int)((int64_t)sh * mw / sw));
+                sw = mw;
+            } else {
+                sw = DOOMO_MAX(1, (int)((int64_t)sw * mh / sh));
+                sh = mh;
+            }
+            ly0 = cy0 - sh / 2;
+        }
+    }
+    if (sw > 4 * DC2D_LW || sh > 4 * DC2D_LH) return;
+    lx0 = lx - sw / 2;
+    sx0 = (float)(lx0 * DC2D_SCALE); sx1 = (float)((lx0 + sw) * DC2D_SCALE);
+    sy0 = (float)(ly0 * DC2D_SCALE); sy1 = (float)((ly0 + sh) * DC2D_SCALE);
+    /* A visible ground contact may remain when an airborne body has
+     * left the viewport. It needs no sprite texture allocation. */
+    if (b->flags & BB_SHADOW) {
+        float ground = (float)map_floor_z(M, cx, cy);
+        if (ground > z) ground = z;
+        if (s_ez > ground) shadow(x, y, ground + 1.0f, w * 0.375f + 2.0f);
+    }
     if (sx1 <= cam.vx0 || sx0 >= cam.vx1 || sy1 <= cam.vy0 || sy0 >= cam.vy1) { dc3d_stats.culled++; return; }
-    if (sw < 1 || sh < 1 || sw > 4 * DC2D_LW || sh > 4 * DC2D_LH) return;
     /* A visible source is required now, including a newly composed facing.
      * Only an optional lighting copy may use the complete source fallback. */
     slot = dc2d_tex_image_new(img, 0);
@@ -748,7 +774,6 @@ static void billboard(const DoomoView3D *view, int idx, float depth)
         slot = dc2d_tex_image_new(img, 1);
         if (slot < 0) return;
     }
-    if (b->flags & BB_SHADOW) shadow(x, y, z + 1.0f, w * 0.375f + 2.0f);
     /* the reference's colours: the sprite through the colormap of its
      * whole light level (a remapped copy; the plain image when there is
      * no room, darkened by the level's fitted factor) */
