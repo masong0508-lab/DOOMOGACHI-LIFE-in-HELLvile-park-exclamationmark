@@ -543,7 +543,8 @@ void plat_view3d(const DoomoView3D *v)
             continue;
         if (b->flags & BB_SHADOW) {
             int w = b->img ? ((b->img->w * (b->scale ? b->scale : 256)) >> 8) : 24;
-            r3_shadow(b->x, b->y, b->z, (w * 3 >> 3) + 2);
+            int32_t floor = (int32_t)map_floor_z(s_map, b->x >> 22, b->y >> 22) * 65536;
+            r3_shadow(b->x, b->y, DOOMO_MIN(floor, b->z), (w * 3 >> 3) + 2);
         }
         if (i == v->player_sprite && v->camera == CAM_THIRD_PERSON &&
             ovl_code_in(OVL_CODE_MODEL) && model_player_draw(v, b, col))
