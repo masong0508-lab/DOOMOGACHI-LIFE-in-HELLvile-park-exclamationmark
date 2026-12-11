@@ -487,6 +487,18 @@ static void roster_update(void)
     }
     if (btn_pressed(BTN_A) && n_ids) {
         int id = ids[rs->sel];
+        /* The island simulation can change status or activity while
+         * the picker is open. Never confirm a stale/ineligible target
+         * or silently substitute a different resident on this press. */
+        if (TOWN_RES(id)->status == RES_EMPTY ||
+            (rs->picking && (!fp_pick_match(rs->pick_kind, id) || id == rs->exclude))) {
+            rebuild(rs);
+            rs->stable = 0;
+            warm_card_faces();
+            audio_sfx(SFX_ERROR);
+            ui_toast("Citizen no longer available.");
+            return;
+        }
         audio_sfx(SFX_SELECT);
         if (rs->picking) finish_pick(id);
         else fp_open_resident(id);
