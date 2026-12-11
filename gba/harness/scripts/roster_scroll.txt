@@ -49,3 +49,32 @@ fps start
 wait 90
 fps resident_face
 shot resident_face
+
+# Additional independent windows after the original baseline route.
+# Return to the same list and reverse its direction, then page forward
+# and backward; do not mix transition time with the scrolling samples.
+press B
+wait 30
+expect-scene ROSTER
+fps start
+down UP
+wait 130
+release
+fps roster_reverse
+shot roster_reverse
+
+wait 20
+fps start
+down RIGHT
+wait 65
+release
+down LEFT
+wait 65
+release
+fps roster_page_navigation
+shot roster_pages
+expect-scene ROSTER
+
+wait 60
+fps roster_pages_settled
+shot roster_pages_settled
