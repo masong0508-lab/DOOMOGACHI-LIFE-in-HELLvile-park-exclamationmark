@@ -352,7 +352,10 @@ RX_STR = re.compile(r"\.rodata\.str1\.\d+\.LC\d+$")
 # playback and cross-group dependencies still trace back to resident code;
 # mutable data never enters an overlay. The matched full-disc measurement
 # recovered 4384 resident bytes without enlarging the shared overlay slot.
-SHARED = r"fishcook$|catalog$|ui$|song_player$|fp_common$|audio$|song_ext$"
+# Allow workshop-only weld helpers to live in their scene group. The
+# relocation closure still keeps combat stats, shared tables, callbacks
+# and any cross-group/resident dependencies resident. No RAM gate change.
+SHARED = r"fishcook$|catalog$|ui$|song_player$|fp_common$|audio$|song_ext$|weld$"
 SHARED_NOT = ("story", "home", "combat", "freeplay")
 SHARED_TAG = "+"                # what grp() says for a candidate section of a shared file
 
