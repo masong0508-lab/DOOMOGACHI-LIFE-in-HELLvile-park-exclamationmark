@@ -530,8 +530,9 @@ static void draw_card(const Layout *L, int style)
     ty = y + PORTRAIT_H + 13;
     ui_text_center(x + w / 2, ty, r->name, st->text);
     ty += FONT_LINE;
-    doomo_snprintf(buf, sizeof(buf), "%s", fp_job(id));
-    fp_marquee(x + 6, ty, w - 12, buf, st->text_dim, rs->stable);
+    /* Job names are already complete, stable strings. No format/copy
+     * pass is needed before the marquee measures and clips them. */
+    fp_marquee(x + 6, ty, w - 12, fp_job(id), st->text_dim, rs->stable);
     ty += FONT_LINE;
     doomo_snprintf(buf, sizeof(buf), "%s %d-%d", RES_DISTRICT(id) ? "Pits" : "Towers",
                    fp_floor(id), fp_room(id));
@@ -603,10 +604,19 @@ static void roster_draw(void)
     use_state();
     layout(&L);
     if (built_for != rs) { rebuild(rs); clamp_view(&L); }
-    /* SP4 (G-L1): the backdrop leaves out what the list window (drawn below, opaque but for its r = 4 corners)
-     * covers: the same picture, a third of the backdrop not drawn */
-    ui_backdrop_hole(rs->district == 2 ? WIN_DARK : WIN_CUTE, (uint32_t)t,
-                     L.lx - 2 + 4, L.ly - 6, L.lx - 2 + L.lw + 4 - 4, L.ly - 6 + L.rows * UI_LIST_ROW_H + 10);
+    /* A catch-up tick still updates the island and cursor. It does not
+     * need row formatting, UI raster work or a portrait cache claim. */
+    if (plat_draw_skipped()) return;
+    /* Both windows are opaque across their central strips, including
+     * the rounded top and bottom. Skip the background only there; keep
+     * its animation visible around corners and under the shadows. */
+    {
+        int holes[8] = {
+            L.lx - 2 + 4, L.ly - 6, L.lx - 2 + L.lw + 4 - 4, L.ly - 6 + L.rows * UI_LIST_ROW_H + 10,
+            L.cx + 4, L.cy, L.cx + L.cw - 4, L.cy + L.ch
+        };
+        ui_backdrop_holes(rs->district == 2 ? WIN_DARK : WIN_CUTE, (uint32_t)t, holes, 2);
+    }
     if (rs->district == 2) style = WIN_DARK;
     st = ui_style(style);
     /* header */
