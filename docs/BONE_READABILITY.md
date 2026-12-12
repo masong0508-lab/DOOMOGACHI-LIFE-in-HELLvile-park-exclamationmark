@@ -385,3 +385,25 @@ cycle comparison with a separate baseline ROM.
 Neither change reduces draw resolution, material variation,
 geometry or actor detail. Actual opening FPS and scaler cycle
 improvement remain pending the real emulator build.
+
+## Sloped combat ray traversal: defer plane divides
+
+The 49b6cea main build's opening stress replay reached 11.4 drawn
+FPS, versus 10.9 originally; PR #38 retained 11.4 and restored
+first-person traversal from 22.3 to 22.5 FPS. Smaller arithmetic
+changes are not enough to reach the requested 30 FPS.
+
+The bounded trace now calculates a floor/ceiling intersection
+division only if the monotonic ray passes that plane before the
+next grid boundary. The endpoint height is reused on cell entry.
+Exact fractional ceiling contacts retain the product remainder;
+the wide reference trace is unchanged. This applies to real
+combat shots and actor LOS, not just the demo planner. A compiled
+UBSan single-segment model ran 2,000,000 comparisons without
+a mismatch; its independent segment distribution performed
+1,714,494 old divisions versus 12,894 new ones. This is a synthetic
+operation count, not a measured reduction for the original cached
+full trace or a game FPS result. The real-map regression suite
+adds 32,768 sloped cases including live movers, steep and shallow
+slopes, fractional contacts and grid ties. GBA ROM performance
+still requires the unchanged replay and actual player measurements.
