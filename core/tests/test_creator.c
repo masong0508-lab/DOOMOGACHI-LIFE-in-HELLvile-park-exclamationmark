@@ -1275,6 +1275,37 @@ TEST(creator_grid_search_widens_before_discarding_the_query)
     press(BTN_B);
 }
 
+TEST(creator_empty_filter_restores_original_preview)
+{
+    DoomoResident before;
+    int k, undo;
+    open_creator(-1);
+    go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    before = cr.draft;
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    if (cr.phase != CRP_GRID) return;
+    press(BTN_START);
+    type_text("top hat\n");
+    frames(2, 0);
+    CHECK(cr.g_n > 0);
+    for (k = 0; k < cr.g_nfilt && cr.g_n; ++k) press(BTN_R);
+    CHECK_EQ(cr.g_n, 0);
+    CHECK_EQ(cr.g_top, 0);
+    CHECK_EQ(cr.browse, -1);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+    CHECK_EQ(cr_undo_count(), undo);
+    press(BTN_A);  /* an empty result cannot commit the previous preview */
+    CHECK_EQ(cr.phase, CRP_GRID);
+    CHECK_EQ(cr_undo_count(), undo);
+    press(BTN_SELECT);
+    CHECK(cr.g_n > 0);
+    press(BTN_B);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
+}
+
 TEST(creator_grid_filters_and_search)
 {
     const CrRow *row;
