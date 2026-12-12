@@ -18,7 +18,8 @@ static struct {
     int focus;              /* household resident ID or stable action key */
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
-    FamilyMemorial memorial_target; /* snapshot, never serialized */
+    uint16_t target_stamp; /* identity of the member at menu open */
+    uint32_t memorial_target, memorial_focus; /* runtime record stamps */
     int kind;              /* wizard add-member choice               */
     int pick;              /* wizard: chosen resident id            */
     int role, stage, pronoun;
@@ -223,10 +224,20 @@ static void wz_ask_name(void)
     ui_text_entry(W.kind == WZ_PET ? "Pet's name?" : "Name?", W.name, DOOMO_NAME_LEN, wz_named);
 }
 
+static int member_target_current(void)
+{
+    if (W.target_stamp && family_member_stamp(W.target) == W.target_stamp) return 1;
+    audio_sfx(SFX_ERROR);
+    ui_toast("The household changed. Please reopen the member menu.");
+    return 0;
+}
+
 static void role_apply(int role)
 {
     W.role = role;
-    if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
+    if (W.rolectx) {
+        if (member_target_current()) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
+    }
     else if (!family_creation_unlocked()) ui_say(-1, lang_tr(family_creation_hint()));
     else if (W.kind == WZ_NEIGHBOUR) added_result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
@@ -773,17 +784,17 @@ static void open_family_time(void)
 /* ---- member menu --------------------------------------------------------- */
 static void do_remove(int yes)
 {
-    if (yes && family_remove(W.target)) { audio_sfx(SFX_CANCEL); ui_toast("They moved out of the household."); }
+    if (yes && member_target_current() && family_remove(W.target)) { audio_sfx(SFX_CANCEL); ui_toast("They moved out of the household."); }
 }
 
 static void do_renamed(int ok)
 {
-    if (ok) result(family_set_name(W.target, W.name), STR_ICON_STAR " Renamed.");
+    if (ok && member_target_current()) result(family_set_name(W.target, W.name), STR_ICON_STAR " Renamed.");
 }
 
 static void do_uplift(int yes)
 {
-    if (yes) family_uplift(W.target);          /* the toast, news and sparkle are family_uplift's */
+    if (yes && member_target_current()) family_uplift(W.target);          /* the toast, news and sparkle are family_uplift's */
 }
 
 static void ask_uplift(void)
@@ -798,7 +809,7 @@ static void ask_uplift(void)
 
 static void member_act(int c)
 {
-    if (c < 0 || c > 5 || W.acts[c] < 0) return;
+    if (c < 0 || c > 5 || W.acts[c] < 0 || !member_target_current()) return;
     switch (W.acts[c]) {
     case MA_CARE:
         if (!care_present(W.target)) {
@@ -857,6 +868,7 @@ static void open_member(int id)
     char q[64], nm[DOOMO_NAME_LEN], uplift[28];
     if (!m) return;
     W.target = id;
+    W.target_stamp = family_member_stamp(id);
     if (m->role == FAMROLE_PET) {              /* F5: a pet is fed and played with, never "played as" */
         W.acts[n] = MA_FEED; W.opts[n++] = family_pet_hungry(id) ? "Feed (hungry!)" : "Feed";
         W.acts[n] = MA_PLAY; W.opts[n++] = "Play";
@@ -894,26 +906,19 @@ static void open_member(int id)
 }
 
 /* ---- the Remembered page: leave flowers (F6) --------------------------------- */
-static int selected_memorial(void)
+static int memorial_restore_focus(void)
 {
-    int i, match = -1;
-    const FamilyMemorial *old = &W.memorial_target;
-    for (i = 0; i < family_memorial_count(); i++) {
-        const FamilyMemorial *m = family_memorial(i);
-        if (m->id != old->id || m->day != old->day || m->cause != old->cause || m->bits != old->bits) continue;
-        /* Compact IDs can be reused, even on the same day. Never
-         * spend a flower on an ambiguous replacement record. */
-        if (match >= 0) return -1;
-        match = i;
-    }
-    return match;
+    int idx = family_memorial_index(W.memorial_focus);
+    if (idx >= 0) { W.sel = idx; return 1; }
+    W.sel = DOOMO_CLAMP(W.sel, 0, DOOMO_MAX(0, family_memorial_count() - 1));
+    return !W.memorial_focus && !family_memorial_count();
 }
 
 static void mem_flowers(int c)
 {
     int idx;
     if (c != 0) return;
-    idx = selected_memorial();
+    idx = family_memorial_index(W.memorial_target);
     if (idx < 0) { audio_sfx(SFX_ERROR); ui_toast("Please reopen the memorial."); return; }
     if (family_memorial_flowers(idx) >= FAMILY_MEM_FLOWERS_MAX) { ui_toast("Their memorial is covered in flowers already."); return; }
     if (inv_count(ITEM_FLOWERS) <= 0 && !opt_get(OPT_CHEAT_INFINITE_CANDY)) {
@@ -936,7 +941,7 @@ static void open_memorial(int idx)
     const FamilyMemorial *m = family_memorial(idx);
     int role = family_memorial_role(idx);
     if (!m) return;
-    W.memorial_target = *m;
+    W.memorial_target = family_memorial_stamp(idx);
     if (!family_memorial_name(idx, nm))
         fp_strcpy(nm, role == FAMROLE_PET ? "Your pet" : role == FAMROLE_CHILD ? "Your child" : "Someone dear",
                   DOOMO_NAME_LEN);
@@ -972,9 +977,11 @@ static void fam_update(void)
     if (W.t > 6 && tip_once(TIP_FAMILY)) return;                      /* CL4 */
     if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) {
         W.tab ^= 1; W.sel = W.top = 0; W.focus = household_focus(0);
+        W.memorial_focus = family_memorial_stamp(0);
         audio_sfx(SFX_BLIP); return;
     }
     if (W.tab == 0) focus_ok = household_restore_focus();
+    else focus_ok = memorial_restore_focus();
     n = W.tab == 0 ? rows() : family_memorial_count();
     if (n) {
         if (btn_repeat(BTN_UP)) { W.sel = (W.sel + n - 1) % n; audio_sfx(SFX_CURSOR); }
@@ -991,6 +998,7 @@ static void fam_update(void)
         if (W.sel >= W.top + vis()) W.top = W.sel - vis() + 1;
     } else W.sel = W.top = 0;
     if (W.tab == 0) W.focus = household_focus(W.sel);
+    else W.memorial_focus = family_memorial_stamp(W.sel);
     if (W.tab == 0 && btn_pressed(BTN_A)) {
         int m = family_count();
         /* Do not confirm a replacement row on the frame a member leaves. */
@@ -1003,7 +1011,10 @@ static void fam_update(void)
         else if (playas_switch(back_target(), PLAYAS_SWITCH_TAGIN)) ui_toast(STR_ICON_STAR " Switched back!");
         return;
     }
-    if (W.tab == 1 && n && btn_pressed(BTN_A)) { audio_sfx(SFX_SELECT); open_memorial(W.sel); return; }
+    if (W.tab == 1 && n && btn_pressed(BTN_A)) {
+        if (!focus_ok) { audio_sfx(SFX_ERROR); return; }
+        audio_sfx(SFX_SELECT); open_memorial(W.sel); return;
+    }
     if (btn_pressed(BTN_B)) {
         audio_sfx(SFX_CANCEL);
         if (scene_depth() > 1) scene_pop();

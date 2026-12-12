@@ -853,6 +853,65 @@ TEST(fp_family_keeps_the_selected_housemate_and_care_row)
     CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
 }
 
+TEST(fp_family_member_confirmation_refuses_reused_slot)
+{
+    int old, replacement, bond;
+    uint16_t stamp;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    old = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(old >= FAMILY_POOL_FIRST);
+    if (old < FAMILY_POOL_FIRST) return;
+    stamp = family_member_stamp(old);
+    CHECK(stamp != 0);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    CHECK(family_remove(old));
+    CHECK_EQ(family_member_stamp(old), 0);
+    /* Even a recreated pet with identical seed and name is a new entry. */
+    replacement = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK_EQ(replacement, old);
+    CHECK(family_member_stamp(replacement) != stamp);
+    bond = family_bond(replacement);
+    fam_press(BTN_A); /* stale Feed choice */
+    CHECK_EQ(family_bond(replacement), bond);
+    CHECK(scene_top() == &SCENE_FAMILY);
+    fam_press(BTN_A); /* open the new pet's menu */
+    fam_press(BTN_A); /* fresh Feed choice */
+    CHECK_EQ(family_bond(replacement), bond + 1);
+}
+
+TEST(fp_family_member_confirmation_survives_unrelated_departure)
+{
+    int a, b, bond;
+    uint16_t stamp;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    b = family_pool_add(FAMROLE_PET, LIFE_ADULT, 6u, "Bud", PRONOUN_IT);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    stamp = family_member_stamp(b);
+    bond = family_bond(b);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_DOWN);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    CHECK(family_remove(a));
+    CHECK_EQ(family_member_stamp(b), stamp);
+    fam_press(BTN_A);
+    CHECK_EQ(family_bond(b), bond + 1);
+}
+
 TEST(fp_family_memorial_flower_follows_the_open_record)
 {
     int a, b, flowers;
@@ -884,6 +943,74 @@ TEST(fp_family_memorial_flower_follows_the_open_record)
     CHECK_EQ(family_memorial_flowers(0), 0);
     CHECK_EQ(family_memorial_flowers(1), 1);
     CHECK_EQ(inv_count(ITEM_FLOWERS), flowers - 1);
+}
+
+TEST(fp_family_memorial_focus_distinguishes_identical_same_day_records)
+{
+    int id, flowers;
+    uint32_t stamp;
+    FamilyMemorial first;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    family_loss_clear();
+    family_loss_set(1);
+    opt_set(OPT_TEXT_SPEED, 3);
+    id = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    if (id < FAMILY_POOL_FIRST) return;
+    CHECK(family_lose(id, FAMLOSS_AGE));
+    if (!family_memorial_count()) return;
+    first = *family_memorial(0);
+    stamp = family_memorial_stamp(0);
+    inv_add(ITEM_FLOWERS, 1);
+    flowers = inv_count(ITEM_FLOWERS);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_R); /* highlight original memorial */
+    CHECK_EQ(family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT), id);
+    CHECK(family_lose(id, FAMLOSS_AGE)); /* same compact record bytes */
+    CHECK_EQ(family_memorial_count(), 2);
+    CHECK_EQ(memcmp(&first, family_memorial(0), sizeof first), 0);
+    CHECK_EQ(family_memorial_index(stamp), 1);
+    fam_press(BTN_A); /* keep the original selected record */
+    CHECK(scene_top() == &SCENE_DIALOG);
+    fam_press(BTN_A);
+    CHECK_EQ(family_memorial_flowers(0), 0);
+    CHECK_EQ(family_memorial_flowers(1), 1);
+    CHECK_EQ(inv_count(ITEM_FLOWERS), flowers - 1);
+}
+
+TEST(fp_family_memorial_stamp_expires_at_eviction_and_load)
+{
+    int i, id;
+    uint32_t first, newest, size;
+    uint8_t before[FAMILY_LOSS_SZ_WORST], after[FAMILY_LOSS_SZ_WORST];
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    family_loss_clear();
+    family_loss_set(1);
+    id = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    if (id < FAMILY_POOL_FIRST) return;
+    CHECK(family_lose(id, FAMLOSS_AGE));
+    first = family_memorial_stamp(0);
+    CHECK(first != 0);
+    for (i = 1; i <= FAMILY_MEMORIAL_MAX; ++i) {
+        CHECK_EQ(family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT), id);
+        CHECK(family_lose(id, FAMLOSS_AGE));
+        CHECK_EQ(family_memorial_index(first), i < FAMILY_MEMORIAL_MAX ? i : -1);
+    }
+    CHECK_EQ(family_memorial_count(), FAMILY_MEMORIAL_MAX);
+    newest = family_memorial_stamp(0);
+    size = family_loss_save(before, sizeof before);
+    CHECK_EQ_U(size, FAMILY_LOSS_SZ_WORST);
+    CHECK(family_loss_load(before, size));
+    CHECK_EQ(family_memorial_index(newest), -1);
+    CHECK_EQ_U(family_loss_save(after, sizeof after), size);
+    CHECK_EQ(memcmp(before, after, size), 0);
 }
 
 TEST(fp_family_page_jump_reaches_activities_and_returns_to_the_first_pet)

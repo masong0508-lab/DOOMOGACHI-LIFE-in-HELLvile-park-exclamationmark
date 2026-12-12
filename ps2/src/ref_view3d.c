@@ -365,7 +365,8 @@ static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
     int64_t rx, ry, lat, wwu, hwu;
     uint32_t row_offsets[NAT_MAX_H];
     const uint8_t *cm;
-    int first_row, last_row, y;
+    int first_row, last_row, first_col, last_col, y;
+    DoomoSpriteAxis axis;
     int sw, sh, sx0, sy0, sx, cx, base_light, lvl, translucent;
     /* The immutable per-frame sprite list was validated and projected
      * during collection. Use that exact depth rather than doing the
@@ -424,18 +425,20 @@ static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
     first_row = DOOMO_MAX(sy0, vy0);
     last_row = DOOMO_MIN(sy0 + sh, vy0 + vh0);
     if (first_row >= last_row || sx0 >= vw0 || sx0 + sw <= 0) return;
-    /* A sprite row maps to the same texels in every column. Both
-     * screen deltas are bounded by four view dimensions, and sprite
-     * dimensions are uint16_t, so the products fit in uint32_t. */
-    for (y = first_row; y < last_row; y++) {
-        uint32_t ty = (uint32_t)(y - sy0) * img->h / (uint32_t)sh;
-        row_offsets[y] = ty * img->w;
-    }
+    /* Reuse exact quotient/remainder stepping on both texture axes.
+     * Clipped offsets retain the old floor((pixel-origin)*size/span)
+     * mapping; no per-row or per-column division. */
+    axis = doomo_sprite_axis_init((uint32_t)(first_row - sy0), img->h, (uint32_t)sh);
+    for (y = first_row; y < last_row; y++)
+        row_offsets[y] = doomo_sprite_axis_next(&axis) * img->w;
     cm = doomo_colormap[lvl];
-    for (sx = DOOMO_MAX(0, sx0); sx < DOOMO_MIN(vw0, sx0 + sw); sx++) {
+    first_col = DOOMO_MAX(0, sx0);
+    last_col = DOOMO_MIN(vw0, sx0 + sw);
+    axis = doomo_sprite_axis_init((uint32_t)(first_col - sx0), img->w, (uint32_t)sw);
+    for (sx = first_col; sx < last_col; sx++) {
         int top, bot, tx;
         window_at(sx, depth >> 16, &top, &bot);
-        tx = (int)((uint32_t)(sx - sx0) * img->w / (uint32_t)sw);
+        tx = (int)doomo_sprite_axis_next(&axis);
         if (b->flags & BB_FLIPX) tx = img->w - 1 - tx;
         for (y = DOOMO_MAX(first_row, top); y < last_row && y <= bot; y++) {
             uint8_t c = img->pix[row_offsets[y] + tx];
@@ -510,28 +513,21 @@ void plat_view3d(const DoomoView3D *v)
         }
     }
 
-    /* Billboards, far to near. Exclude only entries that draw_sprite
-     * would have discarded anyway. Equal depths keep submission order,
-     * and the original index is retained for the player transparency. */
+    /* The combat list is usually nearest-first. Reverse collection
+     * makes more far-to-near insertions simple appends. Explicit source
+     * indices preserve the original order at equal depths. */
     count = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
     n = 0;
-    for (i = 0; i < count; i++) {
+    for (i = count - 1; i >= 0; i--) {
         const DoomoBillboard *b = &v->sprites[i];
         const DoomoImage *img = b->img;
         int64_t rx, ry, d;
-        int j;
         if (!img || !img->pix || !img->w || !img->h) continue;
         rx = (int64_t)b->x - camx; ry = (int64_t)b->y - camy;
         d = (rx * dirx + ry * diry) >> 16;
         if (d < ((int64_t)NEAR_UNITS * 65536) || d > max_dist) continue;
-        j = n++;
-        while (j > 0 && spr_depth[j - 1] < d) {
-            spr_depth[j] = spr_depth[j - 1];
-            spr_order[j] = spr_order[j - 1];
-            j--;
-        }
-        spr_depth[j] = d;
-        spr_order[j] = (int16_t)i;
+        doomo_sprite_insert(spr_depth, spr_order, n, d, (int16_t)i);
+        n++;
     }
     for (i = 0; i < n; i++) draw_sprite(spr_order[i], spr_depth[i], dirx, diry);
 
