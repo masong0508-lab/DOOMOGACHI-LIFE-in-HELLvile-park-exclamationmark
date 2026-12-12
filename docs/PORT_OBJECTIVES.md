@@ -5,6 +5,21 @@ Hoof** in this repository. Both games target Game Boy Advance, PlayStation,
 PlayStation 2 and Dreamcast. Native checks exercise their shared models,
 images, input and save formats.
 
+## December 11, 2026: rendering continuity and console recovery
+
+The [integrated CI on a2983c3](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/48865168086) passed GBA and Dreamcast host tests, including all 300,884 GBA range comparisons. Native results were 2,094 passed and one failed: an older dashboard fixture still expected an accepted trip to accrue neglect. The PS1 collector passed 521 checks, but the full disc had 73,328 B below the stack top, still 400 B under the 73,728 B gate.
+
+| Area | Follow-up | Verification |
+| --- | --- | --- |
+| PS1 resident memory | Let the previously reviewed synchronous island road, patch, walker and glint callbacks live in their island overlay. Keep the remaining held callbacks, memory gate and content. | Full disc ledger, relocation checks and island journey. |
+| GBA animated materials | Resolve the VRAM, EWRAM and lazy texture sources at the same current view time. | Animated combat maps, cache transitions, replay and pixel checks. |
+| GBA billboard clipping | Read a packed checkpoint's depth and window in one aligned word rather than separate loads. Preserve far-to-near retirement, equal-depth order and empty-ray behavior. | 360,000 extracted host C parity samples passed under UBSan; integrated ARM timing and pixels still required. |
+| Creator | Keep empty filter previews on the original choice, reuse the existing catalog index for captions and clamp the scroll to its final page. | Search, empty filter, clear, confirm, cancel and undo history. |
+| Household | Strongly bonded mixed town/created households can enjoy friendly social events; do not invent relationship edges for compact IDs. | Actual mood, relationship count, travel/care rules and existing story gates. |
+| Household screen tests | Seed neglect at home before dispatch, and verify its preservation while away. | Refused at-home interaction and unchanged care/neglect counters. |
+
+The six heavy GBA windows on a2983c3 remain 20.3–22.3 drawn FPS; do not confuse the roughly 30 Hz logic rate with drawn frames. No new FPS gain, final PS1 reserve or all-console pass is claimed for this follow-up before exact-source CI.
+
 ## December 11, 2026: follow-up validation and repair
 
 The next integrated build (`f6eea624`, [CI](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/48856871179)) passed GBA and Dreamcast host checks. Its PS1 collector passed 521 checks across 311 frames; the full game disc linked but had 73,200 B below the stack top, 528 B short of the 73,728 B plan gate. Native unit results were 2,092 passed and one failed (the species test selected the wrong kind of picker).
