@@ -117,7 +117,8 @@ void cr_grid_rebuild(void)
         cr.g_n++;
     }
     cr.g_sel = (int16_t)sel;
-    cr.g_top = 0;
+    /* Keep an already visible selection in its current viewport. The
+     * shared clamp also handles short or empty result sets. */
     scroll_to_cursor();
 }
 
@@ -156,6 +157,7 @@ void cr_grid_open(const CrRow *row)
     cr.g_find[0] = 0;
     cr.g_n = 0;  /* The previous slot's choices must not override this row's worn part. */
     cr.g_sel = 0;
+    cr.g_top = 0;  /* new slot, not a rebuild of the previous viewport */
     cr.browse = cr_value_locked(row, cr.pick_orig) ? cr.pick_orig : -1;
     cr_grid_rebuild();
 }
@@ -249,7 +251,11 @@ void cr_grid_update(void)
     }
     if (btn_pressed(BTN_A)) {
         int v = cr_grid_choice(cr.g_sel);
-        if (v < 0) { audio_sfx(SFX_ERROR); return; }
+        /* Progress can change before this frame's input. Refresh once
+         * before confirming, but never buy/keep a different row if the
+         * refreshed filter changed the highlighted part. */
+        cr_lock_memo_check();
+        if (v < 0 || v != cr_grid_choice(cr.g_sel)) { audio_sfx(SFX_ERROR); return; }
         if (locked_at(v)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_row_set(&cr.draft, row, v);
         cr_pick_close(row, 1);

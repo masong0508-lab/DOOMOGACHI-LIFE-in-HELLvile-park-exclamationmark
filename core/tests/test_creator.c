@@ -672,6 +672,27 @@ TEST(creator_grid_refreshes_a_newly_unlocked_part)
     CHECK_EQ(cr_undo_count(), undo + 1);
 }
 
+TEST(creator_grid_accepts_an_unlock_on_the_confirmation_frame)
+{
+    const int eyes = row_index(CR_TAB_FACE, GF_EYE_STYLE, RK_ENUM);
+    const CrRow *row = cr_row_at(CR_TAB_FACE, eyes);
+    int i, undo;
+    open_creator(-1);
+    go_row(CR_TAB_FACE, eyes);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    if (cr.phase != CRP_GRID) return;
+    for (i = 0; i < cr.g_n && cr_grid_choice(cr.g_sel) != EYE_GOAT; i++) press(BTN_RIGHT);
+    CHECK_EQ(cr_grid_choice(cr.g_sel), EYE_GOAT);
+    CHECK(cr_value_locked(row, EYE_GOAT));
+    unlock_grant_match(UL_CAT_PART, CLIST_EYE, EYE_GOAT);
+    press(BTN_A); /* no idle frame to refresh the cached padlock */
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(RES_LOOK(&cr.draft, GF_EYE_STYLE), EYE_GOAT);
+    CHECK_EQ(cr_undo_count(), undo + 1);
+}
+
 TEST(creator_keeps_a_locked_option_the_citizen_already_has)
 {
     int id;
@@ -795,6 +816,32 @@ TEST(creator_swatch_back_cancels_during_navigation)
     CHECK_EQ(cr.phase, CRP_MAIN);
     CHECK_EQ(memcmp(&before, &cr.draft, sizeof before), 0);
     CHECK_EQ(cr_undo_count(), undo);
+}
+
+TEST(creator_swatch_unlock_updates_the_draft_on_confirmation)
+{
+    int i, v = -1, undo, n;
+    const CrRow *row;
+    open_creator(-1);
+    go_row(CR_TAB_OUTFIT, row_index(CR_TAB_OUTFIT, GF_TOP_COLOR, RK_PAINT));
+    row = cr_cur_row();
+    n = cr_row_count(row);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COLOR);
+    if (cr.phase != CRP_COLOR) return;
+    for (i = 0; i < n; i++) {
+        if (cr_value_locked(row, cr.pick_sel)) { v = cr.pick_sel; break; }
+        press(BTN_RIGHT);
+    }
+    CHECK(v >= 0);
+    if (v < 0) { press(BTN_B); return; }
+    CHECK_EQ(cr.browse, v);
+    CHECK(unlock_grant_match(UL_CAT_PAINT, 0, v));
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(RES_LOOK(&cr.draft, GF_TOP_COLOR), v);
+    CHECK_EQ(cr_undo_count(), undo + 1);
 }
 
 TEST(creator_menu_lists_only_what_applies)
@@ -1248,6 +1295,26 @@ TEST(creator_grid_back_restores_part_during_navigation)
     CHECK_EQ(cr_undo_count(), undo);
 }
 
+TEST(creator_grid_rebuild_keeps_a_visible_viewport)
+{
+    int cols, rows, choice;
+    open_creator(-1);
+    go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    if (cr.phase != CRP_GRID) return;
+    cr_grid_layout(&cols, &rows, NULL, NULL, NULL);
+    CHECK(rows > 1 && cr.g_n > cols * rows);
+    if (rows <= 1 || cr.g_n <= cols * rows) { press(BTN_B); return; }
+    cr.g_sel = (int16_t)cols;
+    cr.g_top = 1;
+    choice = cr_grid_choice(cr.g_sel);
+    cr_grid_rebuild();
+    CHECK_EQ(cr_grid_choice(cr.g_sel), choice);
+    CHECK_EQ(cr.g_top, 1);
+    press(BTN_B);
+}
+
 TEST(creator_grid_search_widens_before_discarding_the_query)
 {
     const CrRow *row;
@@ -1553,6 +1620,33 @@ TEST(creator_calm_draws_a_new_look_in_slices)
     CHECK_EQ(cr.disp.cam, CAM_FIGURE);
     for (i = 0; i < 40 && cr.disp.cam != CAM_BUST; i++) cframes(1, 0);
     CHECK_EQ(cr.disp.cam, CAM_BUST);
+    calm_end();
+}
+
+TEST(creator_calm_discards_a_superseded_pending_camera)
+{
+    int i, row;
+    CrView before;
+    calm_begin();
+    while (cr.tab != CR_TAB_OUTFIT) { cframes(1, BTN_R); cframes(1, 0); }
+    row = row_index(CR_TAB_OUTFIT, GF_TOP, RK_ENUM);
+    CHECK(row >= 0);
+    while (cr.row[cr.tab] != row) { cframes(1, BTN_DOWN); cframes(1, 0); }
+    cframes(30, 0);
+    before = cr.disp;
+    cframes(1, BTN_RIGHT);
+    cframes(1, 0);
+    /* Inject a completed older camera request while a new look is wanted. */
+    CHECK(memcmp(&before.look, &cr.shown, sizeof(DoomoLook)) != 0);
+    cr.pend = before;
+    cr.pend.cam = CAM_BACK;
+    cr.pend.ok = 1;
+    cr.pend_t = 23;
+    cframes(1, 0);
+    CHECK_EQ(cr.disp.cam, before.cam);
+    CHECK_EQ(cr.pend.ok, 0);
+    for (i = 0; i < 50 && memcmp(&cr.disp.look, &cr.shown, sizeof(DoomoLook)); i++) cframes(1, 0);
+    CHECK_EQ(memcmp(&cr.disp.look, &cr.shown, sizeof(DoomoLook)), 0);
     calm_end();
 }
 

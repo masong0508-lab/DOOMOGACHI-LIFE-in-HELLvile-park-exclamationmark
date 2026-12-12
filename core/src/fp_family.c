@@ -15,8 +15,10 @@
 
 static struct {
     int tab, sel, top, t;
+    int focus;              /* household resident ID or stable action key */
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
+    FamilyMemorial memorial_target; /* snapshot, never serialized */
     int kind;              /* wizard add-member choice               */
     int pick;              /* wizard: chosen resident id            */
     int role, stage, pronoun;
@@ -79,6 +81,41 @@ static int back_target(void)
 }
 static int vis(void) { return fp_big() ? 6 : 4; }
 
+enum { FOCUS_CARE = -1, FOCUS_ADD = -2, FOCUS_SWITCH = -3, FOCUS_TIME = -4 };
+
+static int household_focus(int row)
+{
+    int m = family_count();
+    if (row < m) return family_member(row);
+    if (row == m) return FOCUS_CARE;
+    if (row == m + 1) return FOCUS_ADD;
+    return row == time_row() ? FOCUS_TIME : FOCUS_SWITCH;
+}
+
+/* Autonomous changes can shift both residents and the action rows.
+ * Preserve the highlighted identity or verb instead of the row number. */
+static int household_restore_focus(void)
+{
+    int m = family_count(), i;
+    if (W.sel < rows() && household_focus(W.sel) == W.focus) return 1;
+    switch (W.focus) {
+    case FOCUS_CARE: W.sel = m; return 1;
+    case FOCUS_ADD: W.sel = m + 1; return 1;
+    case FOCUS_SWITCH:
+        if (!playas_is_hero()) { W.sel = m + 2; return 1; }
+        break;
+    case FOCUS_TIME:
+        if (m > 0) { W.sel = time_row(); return 1; }
+        break;
+    default:
+        for (i = 0; i < m; i++)
+            if (family_member(i) == W.focus) { W.sel = i; return 1; }
+        break;
+    }
+    W.sel = DOOMO_MIN(W.sel, rows() - 1);
+    return 0;
+}
+
 static const char *member_name(int id, char *buf)
 {
     const DoomoResident *r;
@@ -114,6 +151,22 @@ static void result(int r, const char *ok)
 }
 
 /* ---- add-member wizard ------------------------------------------------- */
+/* Explicit creation is different from an autonomous roster change.
+ * Preserve the established dashboard journey: when Add completes,
+ * focus Care for everyone, immediately below the newly appended member.
+ * UP opens the newcomer; A offers group care. A wizard launched directly
+ * from a new house keeps its original first-row focus instead.
+ * Cancellation and failed creation leave the prior focus untouched. */
+static void added_result(int r, const char *ok)
+{
+    if (r >= 0) {
+        if (W.focus == FOCUS_ADD) W.sel = family_count();
+        W.sel = DOOMO_CLAMP(W.sel, 0, rows() - 1);
+        W.focus = household_focus(W.sel);
+    }
+    result(r, ok);
+}
+
 static void wz_finish(void)
 {
     int r;
@@ -129,7 +182,7 @@ static void wz_finish(void)
             seed = (seed % (0xffffffffu / FAMPET_COUNT)) * FAMPET_COUNT + W.pet_kind;
         r = family_pool_add(W.role, W.stage, seed, W.name, W.pronoun);
     }
-    result(r, STR_ICON_HEART " Welcome to the family!");
+    added_result(r, STR_ICON_HEART " Welcome to the family!");
 }
 
 static void wz_pron(int c)
@@ -175,7 +228,7 @@ static void role_apply(int role)
     W.role = role;
     if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
     else if (!family_creation_unlocked()) ui_say(-1, lang_tr(family_creation_hint()));
-    else if (W.kind == WZ_NEIGHBOUR) result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
+    else if (W.kind == WZ_NEIGHBOUR) added_result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
 }
 static void role_more(int c)
@@ -841,10 +894,27 @@ static void open_member(int id)
 }
 
 /* ---- the Remembered page: leave flowers (F6) --------------------------------- */
+static int selected_memorial(void)
+{
+    int i, match = -1;
+    const FamilyMemorial *old = &W.memorial_target;
+    for (i = 0; i < family_memorial_count(); i++) {
+        const FamilyMemorial *m = family_memorial(i);
+        if (m->id != old->id || m->day != old->day || m->cause != old->cause || m->bits != old->bits) continue;
+        /* Compact IDs can be reused, even on the same day. Never
+         * spend a flower on an ambiguous replacement record. */
+        if (match >= 0) return -1;
+        match = i;
+    }
+    return match;
+}
+
 static void mem_flowers(int c)
 {
-    int idx = W.target;
+    int idx;
     if (c != 0) return;
+    idx = selected_memorial();
+    if (idx < 0) { audio_sfx(SFX_ERROR); ui_toast("Please reopen the memorial."); return; }
     if (family_memorial_flowers(idx) >= FAMILY_MEM_FLOWERS_MAX) { ui_toast("Their memorial is covered in flowers already."); return; }
     if (inv_count(ITEM_FLOWERS) <= 0 && !opt_get(OPT_CHEAT_INFINITE_CANDY)) {
         audio_sfx(SFX_ERROR);
@@ -863,7 +933,10 @@ static void open_memorial(int idx)
 {
     static const char *const opts[2] = { "Leave flowers", "Never mind" };
     char nm[DOOMO_NAME_LEN], q[48];
+    const FamilyMemorial *m = family_memorial(idx);
     int role = family_memorial_role(idx);
+    if (!m) return;
+    W.memorial_target = *m;
     if (!family_memorial_name(idx, nm))
         fp_strcpy(nm, role == FAMROLE_PET ? "Your pet" : role == FAMROLE_CHILD ? "Your child" : "Someone dear",
                   DOOMO_NAME_LEN);
@@ -877,12 +950,13 @@ static void fam_enter(int arg)
 {
     memset(&W, 0, sizeof(W));
     W.story_next = (uint8_t)doomo_town.day;
+    W.focus = household_focus(0);
     if (arg == 1 && family_count() < family_cap()) add_member();   /* from a new house: build the family */
 }
 
 static void fam_update(void)
 {
-    int n;
+    int n, focus_ok = 1;
     fp_live();
     W.t++;
     if (W.choosing_pet) {
@@ -896,7 +970,11 @@ static void fam_update(void)
         return;
     }
     if (W.t > 6 && tip_once(TIP_FAMILY)) return;                      /* CL4 */
-    if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) { W.tab ^= 1; W.sel = W.top = 0; audio_sfx(SFX_BLIP); return; }
+    if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) {
+        W.tab ^= 1; W.sel = W.top = 0; W.focus = household_focus(0);
+        audio_sfx(SFX_BLIP); return;
+    }
+    if (W.tab == 0) focus_ok = household_restore_focus();
     n = W.tab == 0 ? rows() : family_memorial_count();
     if (n) {
         if (btn_repeat(BTN_UP)) { W.sel = (W.sel + n - 1) % n; audio_sfx(SFX_CURSOR); }
@@ -911,9 +989,12 @@ static void fam_update(void)
         W.top = DOOMO_MIN(W.top, DOOMO_MAX(0, n - vis()));
         if (W.sel < W.top) W.top = W.sel;
         if (W.sel >= W.top + vis()) W.top = W.sel - vis() + 1;
-    }
+    } else W.sel = W.top = 0;
+    if (W.tab == 0) W.focus = household_focus(W.sel);
     if (W.tab == 0 && btn_pressed(BTN_A)) {
         int m = family_count();
+        /* Do not confirm a replacement row on the frame a member leaves. */
+        if (!focus_ok) { audio_sfx(SFX_ERROR); return; }
         audio_sfx(SFX_SELECT);
         if (W.sel < m) open_member(family_member(W.sel));
         else if (W.sel == m) ui_menu_choice(-1, lang_tr("Care for everyone"), care_options(care_top, 6), 6, care_top_pick);
@@ -1044,21 +1125,25 @@ static void fam_draw(void)
             if (idx < m) {
                 int id = family_member(idx);
                 const FamilyMember *f = family_find(id);
+                int left, uplift;
+                const char *status;
                 if (!f) continue;
+                left = family_stage_days_left(id);
+                uplift = family_uplifted_kind(id);
                 doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(role_names[f->role % FAMROLE_COUNT]),
                                lang_tr(f->role == FAMROLE_PET ? "Pet" : doomo_life_stage_names[f->stage % LIFE_COUNT]));
-                if (family_stage_days_left(id) > 0)
+                if (left > 0)
                     doomo_snprintf(l2, sizeof(l2), lang_tr("%s - %s in %dd"), lang_tr(doomo_life_stage_names[f->stage % LIFE_COUNT]),
-                                   lang_tr(doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT]),
-                                   family_stage_days_left(id));
-                if (family_uplifted_kind(id) >= 0)
-                    doomo_snprintf(l2, sizeof(l2), lang_tr("Uplifted %s"), lang_tr(family_pet_kind_name(family_uplifted_kind(id))));
+                                   lang_tr(doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT]), left);
+                if (uplift >= 0)
+                    doomo_snprintf(l2, sizeof(l2), lang_tr("Uplifted %s"), lang_tr(family_pet_kind_name(uplift)));
                 if (f->role == FAMROLE_PET)
                     doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(family_pet_kind_name(family_pet_kind(id))),
                                    lang_tr(family_pet_hungry(id) ? "Hungry!" :
                                    family_uplift_check(id) == FAMUP_OK ? "Uplift ready" :
                                    family_pet_old(id) ? "Old" : "Fed"));
-                if (care_status(id)) doomo_snprintf(l2, sizeof(l2), "%s", care_status(id));
+                status = care_status(id);
+                if (status) doomo_snprintf(l2, sizeof(l2), "%s", status);
                 else if (f->role != FAMROLE_PET) {
                     const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
                     int need, value;

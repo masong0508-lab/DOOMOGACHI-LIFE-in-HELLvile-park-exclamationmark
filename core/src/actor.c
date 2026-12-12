@@ -503,6 +503,7 @@ void actors_clear(void)
     memset(ai_los, 0, sizeof(ai_los));
     corpse_count = 0;
     actor_end = 0;
+    doomo_player.lock_target = -1;
     actor_pickups.count = 0;
 #if defined(DOOMO_PLATFORM_GBA)
     solid_dirty = 1;
@@ -522,6 +523,8 @@ int actor_alloc(int effect)
             doomo_actors[i].target = NO_TARGET;
             ai_move[i] = 0;
             ai_flash[i] = 0;
+            ai_los[i] = 0;
+            if (doomo_player.lock_target == i) doomo_player.lock_target = -1;
             if (i == actor_end) actor_end++;
             return i;
         }
@@ -544,6 +547,9 @@ int actor_alloc(int effect)
     doomo_actors[oldest].flags = AF_USED;
     doomo_actors[oldest].target = NO_TARGET;
     ai_move[oldest] = 0;
+    ai_flash[oldest] = 0;
+    ai_los[oldest] = 0;
+    if (doomo_player.lock_target == oldest) doomo_player.lock_target = -1;
     return oldest;
 }
 
@@ -795,10 +801,13 @@ static int nearest_enemy_demon(int self)
     const DoomoActor *s = &doomo_actors[self];
     for (i = 0; i < actor_end; i++) {
         const DoomoActor *o = &doomo_actors[i];
-        fix16 d;
+        fix16 d, rx, ry;
         if (i == self || !(o->flags & AF_USED) || !IS_DEMON(o->type) || o->hp <= 0) continue;
         if (o->state >= AST_DYING || (o->status_fx & ST_CHARMED)) continue;
-        d = fx_dist(o->x - s->x, o->y - s->y);
+        rx = o->x - s->x; ry = o->y - s->y;
+        /* Strictly closer only: retain the first slot on floored-distance ties. */
+        if (rx >= bd || rx <= -bd || ry >= bd || ry <= -bd) continue;
+        d = fx_dist(rx, ry);
         if (d < bd) { bd = d; best = i; }
     }
     return best;
@@ -1579,8 +1588,12 @@ static void projectile_explode(int idx, int direct)
             int k;
             for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
+                fix16 rx, ry;
+                const fix16 reach = INT2FIX(6 * CELLU);
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
-                if (fx_dist_gt(o->x - a->x, o->y - a->y, INT2FIX(6 * CELLU))) continue;
+                rx = o->x - a->x; ry = o->y - a->y;
+                if (rx > reach || rx < -reach || ry > reach || ry < -reach) continue;
+                if (fx_dist_gt(rx, ry, reach)) continue;
                 if (!cw_los(a->x, a->y, z, o->x, o->y, FIX2INT(o->z) + o->height / 2)) continue;
                 actor_damage(k, a->hp / 3, src, a->angle, 10, a->status_fx, 0);
                 actor_fx(SPR_PLASMA, o->x, o->y, o->z + INT2FIX(o->height / 2), 3);
@@ -1620,9 +1633,11 @@ static int projectile_hits_actor(int idx, fix16 nx, fix16 ny, int nz)
         rr = INT2FIX(o->radius + p->radius);
         ddx = o->x - nx; ddy = o->y - ny;
         if (ddx > rr || ddx < -rr || ddy > rr || ddy < -rr) continue;
-        if (fx_dist_gt(ddx, ddy, rr)) continue;
         oz = FIX2INT(o->z);
+        /* Stacked floors and flying actors often overlap on the map.
+         * Reject a vertical miss before the exact radial test. */
         if (nz < oz - p->radius || nz > oz + o->height + p->radius) continue;
+        if (fx_dist_gt(ddx, ddy, rr)) continue;
         return k;
     }
     return -1;
@@ -1660,10 +1675,13 @@ static void projectile_tick(int idx)
             fix16 bd = INT2FIX(8 * CELLU);
             for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
-                fix16 d;
+                fix16 d, rx, ry;
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
-                d = fx_dist(o->x - a->x, o->y - a->y);
-                if (d < bd && (FIXMUL(o->x - a->x, a->vx) + FIXMUL(o->y - a->y, a->vy)) > 0) { bd = d; best = k; }
+                rx = o->x - a->x; ry = o->y - a->y;
+                /* Far actors cannot beat the current best, even after rounding. */
+                if (rx >= bd || rx <= -bd || ry >= bd || ry <= -bd) continue;
+                d = fx_dist(rx, ry);
+                if (d < bd && (FIXMUL(rx, a->vx) + FIXMUL(ry, a->vy)) > 0) { bd = d; best = k; }
             }
             if (best >= 0) a->target = (int16_t)best;
         }
@@ -1936,6 +1954,9 @@ int actor_damage(int idx, int dmg, int src, int angle, int knock, int fx, int he
         a->state = AST_DYING;
         a->timer = 0;
         a->flags &= (uint8_t)~(AF_SOLID | AF_SHOOTABLE);
+        /* Hitstop can delay the next player tick. Retire the target now
+         * so neither the HUD nor a recycled slot keeps the old lock. */
+        if (doomo_player.lock_target == idx) doomo_player.lock_target = -1;
         a->vz = INT2FIX(3);
 #if defined(DOOMO_PLATFORM_GBA)
         solid_dirty = 1;
@@ -1959,14 +1980,21 @@ void actor_splash(fix16 x, fix16 y, int z, int radius, int dmg, int src, int fx)
     if (radius <= 0) return;
     for (k = 0; k < actor_end; k++) {
         DoomoActor *o = &doomo_actors[k];
-        fix16 d;
-        int dd;
+        fix16 d, rx, ry;
+        int dd, ax, ay, reach;
         if (!(o->flags & AF_SHOOTABLE) || o->hp <= 0) continue;
-        d = fx_dist(o->x - x, o->y - y);
+        if (z > FIX2INT(o->z) + o->height + radius || z < FIX2INT(o->z) - radius) continue;
+        rx = o->x - x; ry = o->y - y;
+        reach = radius + o->radius;
+        ax = FIX2INT(rx); ay = FIX2INT(ry);
+        /* Splash uses whole-world distance, not a strict fixed radius.
+         * Retain the fractional fringe, including the extra negative
+         * floor unit, before the unchanged exact falloff calculation. */
+        if (ax > reach || ax < -reach - 1 || ay > reach || ay < -reach - 1) continue;
+        d = fx_dist(rx, ry);
         dd = FIX2INT(d) - o->radius;
         if (dd < 0) dd = 0;
         if (dd > radius) continue;
-        if (z > FIX2INT(o->z) + o->height + radius || z < FIX2INT(o->z) - radius) continue;
         actor_damage(k, dmg * (radius - dd * 3 / 4) / radius, src, fx_atan2(o->y - y, o->x - x),
                      dmg / 4, fx, 0);
     }

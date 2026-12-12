@@ -63,17 +63,19 @@ static struct {
 
 static DoomoResident *me(void) { return fp_res(R.id); }
 static int advice_options(void);
+static int list_vis(void);
 
 /* ====================================================================== */
 /* building the lists                                                       */
 static void build_actions(void)
 {
     const DoomoResident *r = me();
-    int n = 0, s;
-    if (!r) { R.nacts = 0; return; }
+    int n = 0, s, i;
+    int old = R.sel >= 0 && R.sel < R.nacts ? R.acts[R.sel] : -1;
+    if (!r) { R.nacts = 0; R.sel = R.top = 0; return; }
     s = r->status;
 #define ADD(a) (R.acts[n++] = (uint8_t)(a))
-    if (s == RES_EMPTY) { ADD(FPA_CREATE); R.nacts = n; return; }
+    if (s == RES_EMPTY) { ADD(FPA_CREATE); R.nacts = n; R.sel = R.top = 0; return; }
     if (sim_problem_for(R.id) >= 0 && s != RES_DEAD) ADD(FPA_HELP);
     switch (s) {
     case RES_ALIVE:
@@ -101,13 +103,31 @@ static void build_actions(void)
     if (sim_can_lay_to_rest(R.id)) ADD(FPA_REST);
 #undef ADD
     R.nacts = n;
-    if (R.sel >= n) R.sel = (int16_t)(n ? n - 1 : 0);
+    /* The Help/Advice rows can appear or vanish while the screen is open.
+     * Follow the selected action, not its former index. */
+    if (old >= 0 && (R.sel >= n || R.acts[R.sel] != old)) {
+        for (i = 0; i < n; i++)
+            if (R.acts[i] == old) { R.sel = (int16_t)i; break; }
+    }
+    R.sel = (int16_t)DOOMO_CLAMP(R.sel, 0, DOOMO_MAX(0, n - 1));
+    if (R.top > R.sel) R.top = R.sel;
 }
 
 static void build_rel(void)
 {
+    int i, vis = list_vis();
+    int old = R.rel_sel >= 0 && R.rel_sel < R.nrel ? R.rel[R.rel_sel] : -1;
     R.nrel = R.id >= 0 && R.id < DOOMO_MAX_RESIDENTS ? rel_list(R.id, R.rel, REL_MAX) : 0;
-    if (R.rel_sel >= R.nrel) R.rel_sel = (int16_t)(R.nrel ? R.nrel - 1 : 0);
+    /* Free-will events can reorder bonds between input frames. Keep the
+     * person the player highlighted, including before a Home Plans action. */
+    if (old >= 0 && (R.rel_sel >= R.nrel || R.rel[R.rel_sel] != old)) {
+        for (i = 0; i < R.nrel; i++)
+            if (R.rel[i] == old) { R.rel_sel = (int16_t)i; break; }
+    }
+    R.rel_sel = (int16_t)DOOMO_CLAMP(R.rel_sel, 0, DOOMO_MAX(0, R.nrel - 1));
+    R.rel_top = (int16_t)DOOMO_CLAMP(R.rel_top, 0, DOOMO_MAX(0, R.nrel - vis));
+    if (R.rel_sel < R.rel_top) R.rel_top = R.rel_sel;
+    if (R.rel_sel >= R.rel_top + vis) R.rel_top = (int16_t)(R.rel_sel - vis + 1);
     R.rel_built_t = (int16_t)(fp_t() & 0x7FFF);
     R.has_advice = (uint8_t)(me() && me()->status == RES_ALIVE && advice_options() > 0);
     R.dirty = 0;
@@ -611,6 +631,8 @@ static void set_resident(int id)
     R.about_scroll = 0;
     R.rel_sel = 0;
     R.rel_top = 0;
+    R.nrel = R.nacts = 0;   /* selections belong to the previous resident */
+    R.fun_sel = 0;
     R.tab_t = 0;
     build_rel();
     build_actions();
@@ -653,6 +675,7 @@ static void care_update(void)
 {
     int vis = care_vis();
     if (!R.nacts) return;
+    R.top = (int16_t)DOOMO_CLAMP(R.top, 0, DOOMO_MAX(0, R.nacts - vis));
     if (btn_repeat(BTN_UP)) { R.sel = (int16_t)((R.sel + R.nacts - 1) % R.nacts); audio_sfx(SFX_CURSOR); }
     if (btn_repeat(BTN_DOWN)) { R.sel = (int16_t)((R.sel + 1) % R.nacts); audio_sfx(SFX_CURSOR); }
     if (R.sel < R.top) R.top = R.sel;
@@ -739,7 +762,13 @@ static void fun_update(void)
 static void res_update(void)
 {
     const DoomoResident *r;
+    int old_action = -1, old_friend = -1, friend_confirm;
     fp_live();
+    /* Capture what was visible before rebuilding any live lists. */
+    if (R.tab == TAB_CARE && R.popup == POP_NONE && btn_pressed(BTN_A) && R.sel < R.nacts)
+        old_action = R.acts[R.sel];
+    friend_confirm = R.tab == TAB_FRIENDS && btn_pressed(BTN_A | BTN_SELECT);
+    if (friend_confirm && R.rel_sel < R.nrel) old_friend = R.rel[R.rel_sel];
     if (R.react_t > 0) R.react_t--;
     R.tab_t++;
     if (R.phase == PH_FAREWELL) {
@@ -757,9 +786,11 @@ static void res_update(void)
     if (R.wait) {
         R.wait = FP_WAIT_NONE;
         portrait_invalidate(R.id);
-        build_rel();
+        R.dirty = 1;
     }
-    if (R.dirty || (fp_t() & 63) == 0) build_rel();
+    /* A confirmation always sees the current graph, not a list that
+     * may be up to 63 ticks old. At most one rebuild this frame. */
+    if (R.dirty || friend_confirm || (fp_t() & 63) == 0) build_rel();
     build_actions();
     r = me();
     if (R.popup == POP_ITEMS) { items_update(); return; }
@@ -771,6 +802,13 @@ static void res_update(void)
         return;
     }
     if (R.tab == TAB_CARE && r && r->status == RES_ALIVE && R.tab_t > 6 && tip_once(TIP_CARE)) return;   /* CL4 */
+    /* If the selected action/person disappeared, let the player see
+     * the replacement before confirming anything on the new row. */
+    if ((old_action >= 0 && (!R.nacts || R.acts[R.sel] != old_action)) ||
+        (friend_confirm && (old_friend < 0 || !R.nrel || R.rel[R.rel_sel] != old_friend))) {
+        audio_sfx(SFX_ERROR);
+        return;
+    }
     switch (R.tab) {
     case TAB_CARE: care_update(); break;
     case TAB_ABOUT:

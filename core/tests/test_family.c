@@ -1075,6 +1075,7 @@ TEST(family_mixed_housemates_can_enjoy_time_together)
     family_bond_add(b, 3);
     ma = family_mood(a); mb = family_mood(b);
     edges = doomo_town.edge_count;
+    town_res(a)->stat[STAT_SOCIAL] = 50;
     social = town_res(a)->stat[STAT_SOCIAL];
     family_freewill_set(FAMILY_WILL_NORMAL);
     sim_s.rng.s = 3224;
@@ -1083,7 +1084,7 @@ TEST(family_mixed_housemates_can_enjoy_time_together)
     CHECK_EQ(family_mood(a), ma + 2);
     CHECK_EQ(family_mood(b), mb + 2);
     CHECK_EQ(doomo_town.edge_count, edges);
-    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], social);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], social + 3);
 }
 
 TEST(family_friendly_town_event_uses_actual_relationship)
@@ -1162,6 +1163,35 @@ TEST(family_social_events_refuse_absent_town_residents)
     CHECK(family_squabble_pending());
     town_res(a)->flags &= ~RF_TRAVELER;
     CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+}
+
+TEST(family_reconciliation_restores_social_needs_only_when_present)
+{
+    int a, b, edges;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(a)->flags &= (uint8_t)~RF_TRAVELER;
+    town_res(b)->flags &= (uint8_t)~RF_TRAVELER;
+    town_res(a)->stat[STAT_SOCIAL] = 40;
+    town_res(b)->stat[STAT_SOCIAL] = 60;
+    edges = doomo_town.edge_count;
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK(family_squabble_start(a, b));
+    town_res(b)->flags |= RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 0);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 40);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 60);
+    town_res(b)->flags &= (uint8_t)~RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 42);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 62);
+    CHECK_EQ(doomo_town.edge_count, edges);
     CHECK(!family_squabble_pending());
 }
 
@@ -1472,6 +1502,33 @@ TEST(family_autonomy_can_help_both_capable_adults_on_the_same_day)
     family_care(b);
     CHECK_EQ(family_freewill_daily(), 1);
     CHECK_EQ(family_find(a)->spare, 1);
+}
+
+TEST(family_autonomy_prioritizes_live_child_age_on_tied_needs)
+{
+    int a, b, child, i, s, ids[3];
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    child = b < 0 ? -1 : adult_open(b + 1);
+    CHECK(a >= 0 && b >= 0 && child >= 0);
+    if (a < 0 || b < 0 || child < 0) return;
+    ids[0] = a; ids[1] = b; ids[2] = child;
+    for (i = 0; i < 3; i++) {
+        CHECK(family_add(ids[i], FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+        if (!family_find(ids[i])) return;
+        for (s = 0; s < STAT_COUNT; s++) town_res(ids[i])->stat[s] = 100;
+        town_res(ids[i])->stat[STAT_CORRUPTION] = 0;
+        town_res(ids[i])->stat[STAT_SOCIAL] = 10;
+        town_res(ids[i])->flags &= (uint8_t)~RF_TRAVELER;
+    }
+    resident_set_stage(town_res(child), LIFE_CHILD);
+    CHECK_EQ(family_find(child)->stage, LIFE_ADULT);
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK_EQ(family_freewill_daily(), 2);
+    CHECK_EQ(town_res(child)->stat[STAT_SOCIAL], 20);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 20);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 10);
 }
 
 TEST(family_autonomy_never_fakes_consumable_or_ghost_care)

@@ -1312,26 +1312,35 @@ int family_squabble_start(int a, int b)
     return 1;
 }
 
+/* A compact housemate has a mood record but no full needs or edge
+ * record. Apply real social care only to full town residents. */
+static void event_social_(int id, int amount)
+{
+    if (!is_pool(id)) {
+        sim_stat_add(town_res(id), STAT_SOCIAL, amount);
+        sim_mood_of(id);
+    }
+}
+
 /* Close housemates sometimes spend the existing pair-event opportunity
  * together instead of arguing. Town residents use their actual saved
- * relationship. Compact pool members only gain mood (no invented edge).
+ * relationship. Compact pool members only gain mood (no invented edge);
+ * a town resident still gets real social care from a compact housemate.
  * No extra random draw or saved field is needed. */
 static int family_friendly_pair_(int a, int b)
 {
     int ia = fam_[a].id, ib = fam_[b].id;
     /* A created relative and a town resident can also get along.
-     * Use their shared household bonds as a mood-only fallback;
-     * never invent a town relationship for a compact identity. */
+     * Use household bonds for eligibility; never invent a town
+     * relationship for a compact identity. */
     if (is_pool(ia) || is_pool(ib)) {
         if ((bond_[a] & 15u) < 8 || (bond_[b] & 15u) < 8) return 0;
     } else {
         if (rel_value(ia, ib) < 40) return 0;
         rel_adjust(ia, ib, 1);
-        sim_stat_add(town_res(ia), STAT_SOCIAL, 3);
-        sim_stat_add(town_res(ib), STAT_SOCIAL, 3);
-        sim_mood_of(ia);
-        sim_mood_of(ib);
     }
+    event_social_(ia, 3);
+    event_social_(ib, 3);
     mood_add_(a, 2);
     mood_add_(b, 2);
     if (will_ != FAMILY_WILL_SUBCONSCIOUS)
@@ -1351,6 +1360,9 @@ int family_events_daily(void)
         sq_on_ = 0;
         {
             mood_add_(a, 5); mood_add_(b, 5);
+            /* Reuniting is an actual social interaction, not merely
+             * a headline. No relationship edge or consumable is created. */
+            event_social_(sq_a_, 2); event_social_(sq_b_, 2);
             if (will_ != FAMILY_WILL_SUBCONSCIOUS) news2_("%s and %s made up. Hugs all round!", sq_a_, sq_b_);
             shown++;
         }
@@ -1612,6 +1624,7 @@ int family_freewill_daily(void)
     acts = lvl >= FAMILY_WILL_HIGH ? 2 : 1;
     for (a = 0; a < acts; a++) {
         int cands[FAMILY_MAX], nc = 0, i, who, to = -1, worst = 101, need = -1;
+        int best_dependent = 0;
         const char *fmt;
         if (!sim_chance(pct[lvl])) continue;
         for (i = 0; i < fam_n_; i++) if (can_care_(&fam_[i])) cands[nc++] = i;
@@ -1625,10 +1638,12 @@ int family_freewill_daily(void)
             if ((nc == 1 && i == cands[0]) || (tended & (1u << i))) continue;
             k = care_need_(&fam_[i], &w);
             if (k < 0) continue;
-            dependent = fam_[i].role == FAMROLE_PET || is_minor_member_(&fam_[i]);
-            if (w < worst || (w == worst && dependent && to >= 0 &&
-                fam_[to].role != FAMROLE_PET && !is_minor_member_(&fam_[to]))) {
-                worst = w; to = i; need = k;
+            /* Town ages can change before the daily household roster sync.
+             * Use the same live stage as caregiver eligibility. */
+            dependent = fam_[i].role == FAMROLE_PET ||
+                        LIFE_IS_MINOR(stage_of(fam_[i].id, fam_[i].stage));
+            if (w < worst || (w == worst && dependent && !best_dependent)) {
+                worst = w; to = i; need = k; best_dependent = dependent;
             }
         }
         if (to < 0) continue;

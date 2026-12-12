@@ -822,6 +822,70 @@ TEST(fp_family_pet_care_shows_live_status_and_quick_play_counts_once)
     nat_w = w; nat_h = h;
 }
 
+TEST(fp_family_keeps_the_selected_housemate_and_care_row)
+{
+    int a, b, c;
+    UiDialogDebug dlg;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 6u, "Ben", PRONOUN_HE);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_DOWN); /* Ben */
+    CHECK(family_remove(a)); /* Ann's row disappears before input */
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Ben"));
+    fam_press(BTN_UP);
+    fam_press(BTN_A); /* Never mind */
+    CHECK(scene_top() == &SCENE_FAMILY);
+    fam_press(BTN_DOWN); /* Care for everyone */
+    c = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 7u, "Cat", PRONOUN_THEY);
+    CHECK(c >= FAMILY_POOL_FIRST);
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
+}
+
+TEST(fp_family_memorial_flower_follows_the_open_record)
+{
+    int a, b, flowers;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    family_loss_clear();
+    family_loss_set(1);
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Ann", PRONOUN_IT);
+    b = family_pool_add(FAMROLE_PET, LIFE_ADULT, 6u, "Ben", PRONOUN_IT);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    inv_add(ITEM_FLOWERS, 1);
+    flowers = inv_count(ITEM_FLOWERS);
+    CHECK(family_lose(a, FAMLOSS_AGE));
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_R);
+    fam_press(BTN_A); /* open the first memorial */
+    CHECK(scene_top() == &SCENE_DIALOG);
+    if (scene_top() != &SCENE_DIALOG) return;
+    CHECK(family_lose(b, FAMLOSS_AGE)); /* a newer record shifts the index */
+    CHECK_EQ(family_memorial_count(), 2);
+    fam_press(BTN_A);
+    CHECK_EQ(family_memorial(0)->id, b);
+    CHECK_EQ(family_memorial(1)->id, a);
+    CHECK_EQ(family_memorial_flowers(0), 0);
+    CHECK_EQ(family_memorial_flowers(1), 1);
+    CHECK_EQ(inv_count(ITEM_FLOWERS), flowers - 1);
+}
+
 TEST(fp_family_page_jump_reaches_activities_and_returns_to_the_first_pet)
 {
     int i;
@@ -889,6 +953,7 @@ TEST(fp_family_pet_menu_offers_the_uplift_only_once_unlocked)
 TEST(fp_family_adopt_wizard_names_a_child_without_a_partner)
 {
     int id;
+    UiDialogDebug dlg;
     town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
     unlock_grant_quiet(UL_STORY_CH1_DONE);
     sim_init();
@@ -922,4 +987,11 @@ TEST(fp_family_adopt_wizard_names_a_child_without_a_partner)
     CHECK_EQ(family_find(id)->stage, LIFE_CHILD);
     CHECK_STR(family_identity(id)->name, "A");
     CHECK_EQ(family_identity(id)->pronoun, PRONOUN_SHE);
+    /* The established post-add journey is UP, A to the newcomer.
+     * Do not follow the displaced Add row after successful creation. */
+    fam_press(BTN_UP);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "A (Child)"));
 }
