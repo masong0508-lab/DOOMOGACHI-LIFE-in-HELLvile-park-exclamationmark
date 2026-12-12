@@ -87,7 +87,10 @@ static void scroll_to_cursor(void)
     r = cr.g_sel / cols;
     if (r < cr.g_top) cr.g_top = (int16_t)r;
     if (r >= cr.g_top + rows) cr.g_top = (int16_t)(r - rows + 1);
-    if (cr.g_top < 0) cr.g_top = 0;
+    /* A changed layout or shorter filtered list must not leave the
+     * scrollbar past its last full page. */
+    cr.g_top = (int16_t)DOOMO_CLAMP(cr.g_top, 0,
+        DOOMO_MAX(0, (cr.g_n + cols - 1) / cols - rows));
 }
 
 void cr_grid_rebuild(void)
@@ -231,8 +234,10 @@ void cr_grid_update(void)
     }
     cr.g_sel = (int16_t)sel;
     scroll_to_cursor();
-    if (cr.g_sel != old && cr.g_n > 0) {
-        cr_pick_preview(row, cr_grid_choice(cr.g_sel));
+    if (cr.g_sel != old) {
+        /* An empty filtered grid is not a selected part. Show the
+         * original rather than leaving an unrelated try-on visible. */
+        cr_pick_preview(row, cr.g_n > 0 ? cr_grid_choice(cr.g_sel) : cr.pick_orig);
         audio_sfx(SFX_CURSOR);
         return;
     }
@@ -257,7 +262,7 @@ void cr_grid_update(void)
 static int grid_footer_moves(const CrRow *row)
 {
     int v = cr_grid_choice(cr.g_sel), locked = locked_at(v);
-    const PartMeta *m = v >= 0 ? cr_choice_meta(row, v) : NULL;
+    const PartMeta *m = v >= 0 ? &doomo_part_meta[cr.browse_index.grid_meta[cr.g_sel]] : NULL;
     if (!m) return 0;
     return ui_text_width(part_meta_name(m)) > crl.lw - 16 - (locked ? 10 : 0) ||
            ui_text_width(locked ? cr_lock_hint(row, v) : doomo_part_sets[m->set].name) > crl.lw - 16;
@@ -400,7 +405,7 @@ void cr_grid_draw(void)
     /* The name stays on its own line while a set name or unlock hint scrolls below. */
     {
         int v = cr_grid_choice(cr.g_sel), fy = y + h - 24, locked = locked_at(v);
-        const PartMeta *m = v >= 0 ? cr_choice_meta(row, v) : NULL;
+        const PartMeta *m = v >= 0 ? &doomo_part_meta[cr.browse_index.grid_meta[cr.g_sel]] : NULL;
         plat_rect(x + 5, fy - 3, w - 10, 1, st->outline);
         if (m) {
             const char *detail = locked ? cr_lock_hint(row, v) : doomo_part_sets[m->set].name;
