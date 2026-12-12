@@ -773,6 +773,15 @@ typedef char family_ident_is_20_[(sizeof(FamilyIdentity) == 20) ? 1 : -1];
 /* ---- F6: loss (family.h) --------------------------------------------------------- */
 static FamilyMemorial mem_[FAMILY_MEMORIAL_MAX];   /* oldest first */
 static uint8_t mem_n_;
+/* The list is append-only with oldest-first eviction. A single serial
+ * identifies every current row without an extra array or saved fields. */
+static uint32_t mem_serial_;
+static void memorial_advance_(unsigned count)
+{
+    mem_serial_ += count;
+    if (mem_serial_ <= FAMILY_MEMORIAL_MAX)
+        mem_serial_ = FAMILY_MEMORIAL_MAX + 1u;
+}
 
 void family_loss_set(int on) { loss_on_ = (uint8_t)(on != 0); }
 int  family_loss_enabled(void) { return loss_on_; }
@@ -801,6 +810,7 @@ static void memorial_add_(const FamilyMember *m, int cause)
         mem_n_ = FAMILY_MEMORIAL_MAX - 1;
     }
     e = &mem_[mem_n_++];
+    memorial_advance_(1);
     memset(e, 0, sizeof(*e));
     e->id = m->id;
     e->day = (uint16_t)(doomo_town.day > 0xFFFFu ? 0xFFFFu : doomo_town.day);
@@ -1699,6 +1709,15 @@ const FamilyMemorial *family_memorial(int n)
 {
     return (n >= 0 && n < mem_n_) ? &mem_[mem_n_ - 1 - n] : NULL;
 }
+uint32_t family_memorial_stamp(int n)
+{
+    return n >= 0 && n < mem_n_ ? mem_serial_ - (uint32_t)n : 0;
+}
+int family_memorial_index(uint32_t stamp)
+{
+    if (!stamp || stamp > mem_serial_ || mem_serial_ - stamp >= mem_n_) return -1;
+    return (int)(mem_serial_ - stamp);
+}
 int family_memorial_stage(int n) { const FamilyMemorial *e = family_memorial(n); return e ? (e->bits & 7) : -1; }
 int family_memorial_role(int n)  { const FamilyMemorial *e = family_memorial(n); return e ? ((e->bits >> 3) & 7) : -1; }
 
@@ -1780,6 +1799,8 @@ int family_loss_load(const uint8_t *src, uint32_t len)
     memset(mem_, 0, sizeof(mem_));
     memcpy(mem_, tmp, (size_t)n * sizeof(tmp[0]));
     mem_n_ = (uint8_t)n;
+    /* The records may be byte-identical, but this is a new load. */
+    memorial_advance_(FAMILY_MEMORIAL_MAX + 1u);
     return 1;
 }
 

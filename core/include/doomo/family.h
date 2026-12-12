@@ -278,6 +278,10 @@ int  family_loss_daily(void);
 /* The memorials, newest first. */
 int  family_memorial_count(void);
 const FamilyMemorial *family_memorial(int n);
+/* Process-local identity of a memorial, stable as newer records arrive.
+ * Zero is invalid. A load or eviction invalidates the old stamp. */
+uint32_t family_memorial_stamp(int n);
+int  family_memorial_index(uint32_t stamp);
 int  family_memorial_stage(int n);
 int  family_memorial_role(int n);
 /* Copy the name (DOOMO_NAME_LEN bytes) of the n-th memorial into out; 0 when
