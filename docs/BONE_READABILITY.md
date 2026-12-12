@@ -475,3 +475,5 @@ sprite order. No extra IWRAM allocation or visual compromise.
 Both changes require full ROM and emulator performance verification.
 
 Safe and lava searches now use separate visitation bits, so the retry needs no map-wide clear. The reach bitmap is extracted from the last policy's bit; the native parity helper explicitly exercises consecutive safe and lava searches in the same workspace.
+
+Independent JavaScript route model: 4,000 searches on 2,000 generated directed grids, including 2,000 consecutive policy retries and 596 queue-full cases; 2,613,686 bitmap/priority checks, no mismatches. This model is not a linked game or a measured speedup. The isolated core distance/projection expressions compile to native ARM7TDMI SMULL/SMLAL with clang. Full GCC, native reference fixtures, GBA linking and emulator performance remain the gates.

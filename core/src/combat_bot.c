@@ -18,6 +18,7 @@
 #include "combat_int.h"
 #include "combat_bot_grid.h"
 #include "combat_bot_byte.h"
+#include <string.h>
 
 #define BOT_Q          768
 #define BOT_CELL_BYTES (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H)
