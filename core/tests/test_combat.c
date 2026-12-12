@@ -35,6 +35,62 @@ static DoomoActor *pursuing_demon(int x, int y, int angle)
     return demon;
 }
 
+static int solid_contains(fix16 x, fix16 y, int slot)
+{
+    uint8_t near[ACTOR_MAX];
+    int i, n = actor_solid_candidates(near, x, y, 0, ACTOR_MAX);
+    for (i = 0; i < n; i++) if (near[i] == slot) return 1;
+    return 0;
+}
+
+TEST(combat_collision_index_updates_lifecycle_without_rebuilding)
+{
+    int first, second, late, recycled;
+    fix16 x0 = INT2FIX(160), x1 = INT2FIX(672), y = INT2FIX(160);
+    open_combat_floor();
+    first = actor_spawn_demon(THING_BONE_JESTER, x0, y, 0, 0, 0);
+    CHECK(first >= 0);
+    if (first < 0) return;
+    CHECK(solid_contains(x0, y, first));
+    CHECK_EQ(actor_solid_rebuilds(), 1);
+
+    second = actor_spawn_demon(THING_IMPLING, x1, y, 0, 0, 0);
+    CHECK(second >= 0);
+    if (second < 0) return;
+    CHECK(solid_contains(x1, y, second));
+    CHECK(!solid_contains(x0, y, second));
+    CHECK_EQ(actor_solid_rebuilds(), 1);
+    CHECK(actor_damage(first, doomo_actors[first].hp, PLAYER_OWNER, 0, 0, 0, 0));
+    CHECK(!solid_contains(x0, y, first));
+    CHECK_EQ(actor_solid_rebuilds(), 1);
+
+    /* Explicitly retiring a slot is legal in the existing allocator.
+     * It must not leave the recycled demon at its old indexed position. */
+    doomo_actors[second].flags = 0;
+    recycled = actor_spawn_demon(THING_IMPLING, x0, y, 0, 0, 0);
+    CHECK_EQ(recycled, second);
+    CHECK(solid_contains(x0, y, recycled));
+    CHECK(!solid_contains(x1, y, recycled));
+    CHECK_EQ(actor_solid_rebuilds(), 1);
+
+    late = actor_spawn_demon(THING_IMPLING, x1, y, 1, 0, 0);
+    CHECK(late >= 0);
+    if (late < 0) return;
+    CHECK(!solid_contains(x1, y, late));
+    doomo_actors[late].timer = 13;
+    actors_tick();
+    CHECK(doomo_actors[late].flags & AF_SHOOTABLE);
+    CHECK(solid_contains(x1, y, late));
+    CHECK_EQ(actor_solid_rebuilds(), 1);
+
+    /* External scripted movement still invalidates the entire index. */
+    doomo_actors[late].x = x0;
+    actor_solid_bounds_changed(&doomo_actors[late]);
+    CHECK(solid_contains(x0, y, late));
+    CHECK(!solid_contains(x1, y, late));
+    CHECK_EQ(actor_solid_rebuilds(), 2);
+}
+
 TEST(combat_live_view_keeps_awakened_demons)
 {
     DoomoView3D v;

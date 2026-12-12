@@ -28,7 +28,7 @@ static uint8_t  ai_los[ACTOR_MAX];      /* cached line of sight to the target  *
 static int16_t  corpse_count;
 static uint16_t actor_end;       /* one past the highest possibly used slot */
 
-#if defined(DOOMO_PLATFORM_GBA)
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
 /* One bit per solid or shootable body in each of its X and Y stripes.
  * Intersect the candidate sets, then run the exact body and height
  * checks in original slot order. */
@@ -36,7 +36,14 @@ static uint16_t actor_end;       /* one past the highest possibly used slot */
 #define SOLID_WORDS ((ACTOR_MAX + 31) / 32)
 static uint32_t solid_bits[2][SOLID_STRIPES][SOLID_WORDS];
 static unsigned solid_radius;
+/* Remember which slots were indexed, even when a caller cleared the
+ * actor flags before recycling the slot. Four words on the GBA. */
+static uint32_t solid_live[SOLID_WORDS];
 static uint8_t solid_dirty = 1;
+#ifdef DOOMO_HITCHECK
+static unsigned solid_rebuild_count;
+unsigned actor_solid_rebuilds(void) { return solid_rebuild_count; }
+#endif
 
 void actor_solid_bounds_changed(const DoomoActor *a)
 {
@@ -49,19 +56,52 @@ static int solid_stripe(int coordinate)
     return DOOMO_CLAMP(coordinate >> 7, 0, SOLID_STRIPES - 1);
 }
 
+static inline void solid_insert(unsigned i, const DoomoActor *a)
+{
+    uint32_t bit = 1u << (i & 31);
+    unsigned word = i >> 5;
+    solid_bits[0][solid_stripe(FIX2INT(a->x))][word] |= bit;
+    solid_bits[1][solid_stripe(FIX2INT(a->y))][word] |= bit;
+    solid_live[word] |= bit;
+    if (a->radius > solid_radius) solid_radius = a->radius;
+}
+
+static inline void solid_add(unsigned i)
+{
+    const DoomoActor *a = &doomo_actors[i];
+    if (!solid_dirty && (a->flags & AF_USED) && (a->flags & (AF_SOLID | AF_SHOOTABLE)))
+        solid_insert(i, a);
+}
+
+static inline void solid_drop(unsigned i)
+{
+    uint32_t bit = 1u << (i & 31);
+    unsigned word = i >> 5;
+    const DoomoActor *a;
+    if (solid_dirty || !(solid_live[word] & bit)) return;
+    a = &doomo_actors[i];
+    solid_bits[0][solid_stripe(FIX2INT(a->x))][word] &= ~bit;
+    solid_bits[1][solid_stripe(FIX2INT(a->y))][word] &= ~bit;
+    solid_live[word] &= ~bit;
+    /* A high-water radius is conservative. A later full rebuild will
+     * shrink it; removing a body never needs to search all other slots. */
+}
+
 static void solid_rebuild(void)
 {
     unsigned i;
     solid_radius = 0;
     memset(solid_bits, 0, sizeof(solid_bits));
+    memset(solid_live, 0, sizeof(solid_live));
     for (i = 0; i < actor_end; i++) {
         const DoomoActor *a = &doomo_actors[i];
         if (!(a->flags & AF_USED) || !(a->flags & (AF_SOLID | AF_SHOOTABLE))) continue;
-        solid_bits[0][solid_stripe(FIX2INT(a->x))][i >> 5] |= 1u << (i & 31);
-        solid_bits[1][solid_stripe(FIX2INT(a->y))][i >> 5] |= 1u << (i & 31);
-        if (a->radius > solid_radius) solid_radius = a->radius;
+        solid_insert(i, a);
     }
     solid_dirty = 0;
+#ifdef DOOMO_HITCHECK
+    solid_rebuild_count++;
+#endif
 }
 
 int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit)
@@ -507,8 +547,11 @@ void actors_clear(void)
     actor_end = 0;
     doomo_player.lock_target = -1;
     actor_pickups.count = 0;
-#if defined(DOOMO_PLATFORM_GBA)
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
     solid_dirty = 1;
+#ifdef DOOMO_HITCHECK
+    solid_rebuild_count = 0;
+#endif
 #endif
 }
 
@@ -520,6 +563,9 @@ int actor_alloc(int effect)
             /* A caller can retire a slot directly by clearing its flags. */
             if (doomo_actors[i].type >= THING_HEALTH_SMALL && doomo_actors[i].type <= THING_CANDY &&
                 doomo_actors[i].frame) actor_remove_pickup(i);
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            solid_drop((unsigned)i);
+#endif
             memset(&doomo_actors[i], 0, sizeof(DoomoActor));
             doomo_actors[i].flags = AF_USED;
             doomo_actors[i].target = NO_TARGET;
@@ -545,6 +591,9 @@ int actor_alloc(int effect)
             if (doomo_actors[i].flags & AF_CORPSE) { oldest = i; corpse_count--; break; }
     }
     if (oldest < 0) return -1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    solid_drop((unsigned)oldest);
+#endif
     memset(&doomo_actors[oldest], 0, sizeof(DoomoActor));
     doomo_actors[oldest].flags = AF_USED;
     doomo_actors[oldest].target = NO_TARGET;
@@ -629,9 +678,6 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
         a->height = (uint8_t)(a->height * 3 / 5);
     }
     a->flags |= AF_SOLID | AF_SHOOTABLE | AF_COUNTKILL;
-#if defined(DOOMO_PLATFORM_GBA)
-    solid_dirty = 1;
-#endif
     a->spr = di->spr;
     a->tflags = (uint8_t)tflags;
     a->arg = (uint8_t)arg;
@@ -652,6 +698,9 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
     } else {
         a->state = AST_IDLE;
     }
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    solid_add((unsigned)i);
+#endif
     return i;
 }
 
@@ -740,13 +789,11 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
     a->spr = (uint8_t)spr;
     a->radius = (uint8_t)radius;
     a->height = 48;
-    if (solid) {
-        a->flags |= AF_SOLID;
-#if defined(DOOMO_PLATFORM_GBA)
-        solid_dirty = 1;
-#endif
-    }
+    if (solid) a->flags |= AF_SOLID;
     if (t->type == THING_PROP_BARREL) { a->flags |= AF_SHOOTABLE; a->hp = 20; a->height = 32; }
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    solid_add((unsigned)i);
+#endif
     a->anim = (uint16_t)(t->x * 5 + t->y * 3);
     return i;
 }
@@ -897,8 +944,8 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
             if (fl < z - 64) return 0;
         }
     }
-#if defined(DOOMO_PLATFORM_GBA)
-    if (!solid_dirty && (a->flags & (AF_SOLID | AF_SHOOTABLE))) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    if (!solid_dirty && (solid_live[(unsigned)idx >> 5] & (1u << (idx & 31)))) {
         int xfrom = solid_stripe(FIX2INT(a->x)), xto = solid_stripe(FIX2INT(nx));
         int yfrom = solid_stripe(FIX2INT(a->y)), yto = solid_stripe(FIX2INT(ny));
         uint32_t bit = 1u << (idx & 31);
@@ -1322,8 +1369,8 @@ static void demon_think(int idx)
             a->state = AST_CHASE;
             a->timer = 0;
             a->flags |= AF_SOLID | AF_SHOOTABLE;
-#if defined(DOOMO_PLATFORM_GBA)
-            solid_dirty = 1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            solid_add((unsigned)idx);
 #endif
             a->target = TARGET_PLAYER;
         }
@@ -1895,6 +1942,9 @@ static void barrel_explode(int idx)
 {
     DoomoActor *a = &doomo_actors[idx];
     int z = FIX2INT(a->z) + 16;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    solid_drop((unsigned)idx);
+#endif
     a->flags = 0;
     actor_fx(combat_gore_style() == WSTYLE_CUTE ? SPR_CONFETTI : SPR_EXPLOSION, a->x, a->y,
              INT2FIX(z), 3);
@@ -1955,14 +2005,14 @@ int actor_damage(int idx, int dmg, int src, int angle, int knock, int fx, int he
         overkill = -a->hp >= (combat_feel() > 1 ? di->hp / 3 : di->hp / 2 + 10) || dmg >= 120;
         a->state = AST_DYING;
         a->timer = 0;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+        solid_drop((unsigned)idx);
+#endif
         a->flags &= (uint8_t)~(AF_SOLID | AF_SHOOTABLE);
         /* Hitstop can delay the next player tick. Retire the target now
          * so neither the HUD nor a recycled slot keeps the old lock. */
         if (doomo_player.lock_target == idx) doomo_player.lock_target = -1;
         a->vz = INT2FIX(3);
-#if defined(DOOMO_PLATFORM_GBA)
-        solid_dirty = 1;
-#endif
         actor_gore(idx, overkill);
         audio_sfx(SFX_DEMON_DIE);
         combat_on_kill(idx, src == PLAYER_OWNER, headshot);
