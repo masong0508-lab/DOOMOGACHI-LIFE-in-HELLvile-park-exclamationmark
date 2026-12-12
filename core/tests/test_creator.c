@@ -818,6 +818,32 @@ TEST(creator_swatch_back_cancels_during_navigation)
     CHECK_EQ(cr_undo_count(), undo);
 }
 
+TEST(creator_swatch_unlock_updates_the_draft_on_confirmation)
+{
+    int i, v = -1, undo, n;
+    const CrRow *row;
+    open_creator(-1);
+    go_row(CR_TAB_OUTFIT, row_index(CR_TAB_OUTFIT, GF_TOP_COLOR, RK_PAINT));
+    row = cr_cur_row();
+    n = cr_row_count(row);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_COLOR);
+    if (cr.phase != CRP_COLOR) return;
+    for (i = 0; i < n; i++) {
+        if (cr_value_locked(row, cr.pick_sel)) { v = cr.pick_sel; break; }
+        press(BTN_RIGHT);
+    }
+    CHECK(v >= 0);
+    if (v < 0) { press(BTN_B); return; }
+    CHECK_EQ(cr.browse, v);
+    CHECK(unlock_grant_match(UL_CAT_PAINT, 0, v));
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(RES_LOOK(&cr.draft, GF_TOP_COLOR), v);
+    CHECK_EQ(cr_undo_count(), undo + 1);
+}
+
 TEST(creator_menu_lists_only_what_applies)
 {
     char buf[48];

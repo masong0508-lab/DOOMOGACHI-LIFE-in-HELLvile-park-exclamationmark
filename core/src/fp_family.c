@@ -18,6 +18,7 @@ static struct {
     int focus;              /* household resident ID or stable action key */
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
+    FamilyMemorial memorial_target; /* snapshot, never serialized */
     int kind;              /* wizard add-member choice               */
     int pick;              /* wizard: chosen resident id            */
     int role, stage, pronoun;
@@ -877,10 +878,27 @@ static void open_member(int id)
 }
 
 /* ---- the Remembered page: leave flowers (F6) --------------------------------- */
+static int selected_memorial(void)
+{
+    int i, match = -1;
+    const FamilyMemorial *old = &W.memorial_target;
+    for (i = 0; i < family_memorial_count(); i++) {
+        const FamilyMemorial *m = family_memorial(i);
+        if (m->id != old->id || m->day != old->day || m->cause != old->cause || m->bits != old->bits) continue;
+        /* Compact IDs can be reused, even on the same day. Never
+         * spend a flower on an ambiguous replacement record. */
+        if (match >= 0) return -1;
+        match = i;
+    }
+    return match;
+}
+
 static void mem_flowers(int c)
 {
-    int idx = W.target;
+    int idx;
     if (c != 0) return;
+    idx = selected_memorial();
+    if (idx < 0) { audio_sfx(SFX_ERROR); ui_toast("Please reopen the memorial."); return; }
     if (family_memorial_flowers(idx) >= FAMILY_MEM_FLOWERS_MAX) { ui_toast("Their memorial is covered in flowers already."); return; }
     if (inv_count(ITEM_FLOWERS) <= 0 && !opt_get(OPT_CHEAT_INFINITE_CANDY)) {
         audio_sfx(SFX_ERROR);
@@ -899,7 +917,10 @@ static void open_memorial(int idx)
 {
     static const char *const opts[2] = { "Leave flowers", "Never mind" };
     char nm[DOOMO_NAME_LEN], q[48];
+    const FamilyMemorial *m = family_memorial(idx);
     int role = family_memorial_role(idx);
+    if (!m) return;
+    W.memorial_target = *m;
     if (!family_memorial_name(idx, nm))
         fp_strcpy(nm, role == FAMROLE_PET ? "Your pet" : role == FAMROLE_CHILD ? "Your child" : "Someone dear",
                   DOOMO_NAME_LEN);

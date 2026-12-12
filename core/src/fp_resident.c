@@ -762,7 +762,13 @@ static void fun_update(void)
 static void res_update(void)
 {
     const DoomoResident *r;
+    int old_action = -1, old_friend = -1, friend_confirm;
     fp_live();
+    /* Capture what was visible before rebuilding any live lists. */
+    if (R.tab == TAB_CARE && R.popup == POP_NONE && btn_pressed(BTN_A) && R.sel < R.nacts)
+        old_action = R.acts[R.sel];
+    friend_confirm = R.tab == TAB_FRIENDS && btn_pressed(BTN_A | BTN_SELECT);
+    if (friend_confirm && R.rel_sel < R.nrel) old_friend = R.rel[R.rel_sel];
     if (R.react_t > 0) R.react_t--;
     R.tab_t++;
     if (R.phase == PH_FAREWELL) {
@@ -780,9 +786,11 @@ static void res_update(void)
     if (R.wait) {
         R.wait = FP_WAIT_NONE;
         portrait_invalidate(R.id);
-        build_rel();
+        R.dirty = 1;
     }
-    if (R.dirty || (fp_t() & 63) == 0) build_rel();
+    /* A confirmation always sees the current graph, not a list that
+     * may be up to 63 ticks old. At most one rebuild this frame. */
+    if (R.dirty || friend_confirm || (fp_t() & 63) == 0) build_rel();
     build_actions();
     r = me();
     if (R.popup == POP_ITEMS) { items_update(); return; }
@@ -794,6 +802,13 @@ static void res_update(void)
         return;
     }
     if (R.tab == TAB_CARE && r && r->status == RES_ALIVE && R.tab_t > 6 && tip_once(TIP_CARE)) return;   /* CL4 */
+    /* If the selected action/person disappeared, let the player see
+     * the replacement before confirming anything on the new row. */
+    if ((old_action >= 0 && (!R.nacts || R.acts[R.sel] != old_action)) ||
+        (friend_confirm && (old_friend < 0 || !R.nrel || R.rel[R.rel_sel] != old_friend))) {
+        audio_sfx(SFX_ERROR);
+        return;
+    }
     switch (R.tab) {
     case TAB_CARE: care_update(); break;
     case TAB_ABOUT:

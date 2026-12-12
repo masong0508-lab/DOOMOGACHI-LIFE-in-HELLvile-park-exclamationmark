@@ -684,7 +684,11 @@ void cr_lock_memo_check(void)
                     cr.g_lock[v >> 3] |= (uint8_t)(1u << (v & 7));
             cr_grid_rebuild();
             v = cr_grid_choice(cr.g_sel);
-            if (v >= 0) cr_pick_preview(row, v);
+            cr_pick_preview(row, v >= 0 ? v : cr.pick_orig);
+        } else if (cr.phase == CRP_PICK || cr.phase == CRP_COLOR) {
+            /* An unlocked preview becomes an actual draft edit even
+             * if the cursor did not move after the unlock arrived. */
+            cr_pick_preview(cr_cur_row(), cr.pick_sel);
         }
     }
 }
@@ -2376,6 +2380,7 @@ static void update_pick(void)
         return;
     }
     if (btn_pressed(BTN_A)) {
+        cr_lock_memo_check();
         if (cr_value_locked(row, cr.pick_sel)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_pick_close(row, 1);
     }
@@ -2404,6 +2409,7 @@ static void update_color(void)
         return;
     }
     if (btn_pressed(BTN_A)) {
+        cr_lock_memo_check();
         if (cr_value_locked(row, p)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_pick_close(row, 1);
     }

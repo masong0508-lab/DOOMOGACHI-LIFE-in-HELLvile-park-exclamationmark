@@ -853,6 +853,39 @@ TEST(fp_family_keeps_the_selected_housemate_and_care_row)
     CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
 }
 
+TEST(fp_family_memorial_flower_follows_the_open_record)
+{
+    int a, b, flowers;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    family_loss_clear();
+    family_loss_set(1);
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Ann", PRONOUN_IT);
+    b = family_pool_add(FAMROLE_PET, LIFE_ADULT, 6u, "Ben", PRONOUN_IT);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    inv_add(ITEM_FLOWERS, 1);
+    flowers = inv_count(ITEM_FLOWERS);
+    CHECK(family_lose(a, FAMLOSS_AGE));
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_R);
+    fam_press(BTN_A); /* open the first memorial */
+    CHECK(scene_top() == &SCENE_DIALOG);
+    if (scene_top() != &SCENE_DIALOG) return;
+    CHECK(family_lose(b, FAMLOSS_AGE)); /* a newer record shifts the index */
+    CHECK_EQ(family_memorial_count(), 2);
+    fam_press(BTN_A);
+    CHECK_EQ(family_memorial(0)->id, b);
+    CHECK_EQ(family_memorial(1)->id, a);
+    CHECK_EQ(family_memorial_flowers(0), 0);
+    CHECK_EQ(family_memorial_flowers(1), 1);
+    CHECK_EQ(inv_count(ITEM_FLOWERS), flowers - 1);
+}
+
 TEST(fp_family_page_jump_reaches_activities_and_returns_to_the_first_pet)
 {
     int i;

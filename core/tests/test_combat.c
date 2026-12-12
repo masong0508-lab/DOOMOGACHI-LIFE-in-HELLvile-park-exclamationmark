@@ -115,6 +115,27 @@ TEST(combat_splash_preserves_fractional_fringe_and_height)
     CHECK_EQ(doomo_actors[slots[3]].hp, hp[3]);
 }
 
+TEST(combat_projectile_skips_a_vertically_separated_first_slot)
+{
+    int p, a, b, ha, hb;
+    fix16 x = INT2FIX(12 * CELLU + 32), y = INT2FIX(10 * CELLU + 32);
+    open_combat_floor();
+    p = actor_projectile(PK_CANDY, PLAYER_OWNER, x, y, INT2FIX(20),
+                         0, 0, 0, 10, 0, 0, NO_TARGET);
+    a = actor_spawn_demon(THING_BRUTE, x, y, 0, 0, 0);
+    b = actor_spawn_demon(THING_BRUTE, x, y, 0, 0, 0);
+    CHECK(p >= 0 && a > p && b > a);
+    if (p < 0 || a <= p || b <= a) return;
+    doomo_actors[a].z = INT2FIX(100);
+    doomo_actors[b].z = 0;
+    doomo_actors[a].state = doomo_actors[b].state = AST_CHASE;
+    doomo_actors[a].cooldown = doomo_actors[b].cooldown = 255;
+    ha = doomo_actors[a].hp; hb = doomo_actors[b].hp;
+    actors_tick();
+    CHECK_EQ(doomo_actors[a].hp, ha);
+    CHECK_EQ(doomo_actors[b].hp, hb - 10);
+}
+
 static void fire_once_ctl(CombatCtl *ctl)
 {
     memset(ctl, 0, sizeof(*ctl));

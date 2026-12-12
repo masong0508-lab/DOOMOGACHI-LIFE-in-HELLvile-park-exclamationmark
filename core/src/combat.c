@@ -893,14 +893,15 @@ static void fire_hitscan(fix16 ox, fix16 oy, fix16 oz, int ang, fix16 slope, int
         rx = o->x - ox; ry = o->y - oy;
         t = FIXMUL(rx, dx) + FIXMUL(ry, dy);
         if (t <= 0 || t > wd + INT2FIX(o->radius)) continue;
+        /* A farther or tied candidate cannot enter a full nearest-six
+         * list. Skip its perpendicular and height projections as well. */
+        if (n == 6 && t >= c[5].t) continue;
         perp = FIXMUL(rx, dy) - FIXMUL(ry, dx);
         if (perp < 0) perp = -perp;
         if (perp > INT2FIX(o->radius)) continue;
         zt = oz + FIXMUL(slope, t);
         if (zt < o->z - INT2FIX(4) || zt > o->z + INT2FIX(o->height + 4)) continue;
-        /* Keep the nearest six, including stable slot-order ties. A
-         * seventh, farther candidate must not evict the sixth hit. */
-        if (n == 6 && t >= c[5].t) continue;
+        /* Keep the nearest six, including stable slot-order ties. */
         if (n < 6) n++;
         for (i = n - 1; i > 0 && c[i - 1].t > t; i--) c[i] = c[i - 1];
         if (i < 6) { c[i].idx = k; c[i].t = t; }
@@ -926,7 +927,8 @@ static void fire_melee(fix16 ox, fix16 oy, int oz, int ang, int dmg)
 {
     int k, hits = 0, arc = DOOMO_MAX(combat_ws.spread * 8, 200);
     int reach = 64 + (combat_ws.knockback > 20 ? 12 : 0);
-    for (k = 0; k < ACTOR_MAX; k++) {
+    int limit = actor_slot_limit();
+    for (k = 0; k < limit; k++) {
         const DoomoActor *o = &doomo_actors[k];
         fix16 rx, ry, range;
         int ta, diff;
@@ -944,6 +946,9 @@ static void fire_melee(fix16 ox, fix16 oy, int oz, int ang, int dmg)
                          o->z + INT2FIX(o->height / 2), 0);
         hits++;
         if (combat_ws.spread == 0) break;                /* fists / saw: one at a time */
+        /* A hit can spawn actors. Preserve the original opportunity to
+         * visit later new slots without scanning an unused tail otherwise. */
+        limit = actor_slot_limit();
     }
     if (hits) {
         combat_shake(combat_ws.knockback / 6 + 2);

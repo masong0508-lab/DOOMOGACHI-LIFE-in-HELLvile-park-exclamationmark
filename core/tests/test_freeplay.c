@@ -470,6 +470,36 @@ TEST(freeplay_care_selection_survives_a_new_problem)
     CHECK(top_is(&SCENE_RESIDENT));
 }
 
+TEST(freeplay_friend_confirmation_refuses_a_removed_relationship)
+{
+    int a, b, c;
+    DoomoEdge *e;
+    premade_island();
+    a = first_alive(20);
+    b = a >= 0 ? first_alive(a + 1) : -1;
+    c = b >= 0 ? first_alive(b + 1) : -1;
+    CHECK(a >= 0 && b >= 0 && c >= 0);
+    if (a < 0 || b < 0 || c < 0) return;
+    rel_remove_all(a);
+    e = rel_get_or_add(a, b);
+    CHECK(e != NULL);
+    if (!e) return;
+    e->value = 80;
+    e = rel_get_or_add(a, c);
+    CHECK(e != NULL);
+    if (!e) return;
+    e->value = 40;
+    scene_push(&SCENE_RESIDENT, a);
+    frames(0, 3);
+    press(BTN_R); press(BTN_R);  /* Friends, sorted with b first */
+    rel_remove_all(b);
+    press(BTN_A); /* the row now contains c; do not open it accidentally */
+    CHECK(top_is(&SCENE_RESIDENT));
+    CHECK_EQ(fp_resident_id(), a);
+    press(BTN_A); /* explicit confirmation of the newly visible friend */
+    CHECK_EQ(fp_resident_id(), c);
+}
+
 TEST(freeplay_shop_buy_updates_money_and_bag)
 {
     uint32_t money0;

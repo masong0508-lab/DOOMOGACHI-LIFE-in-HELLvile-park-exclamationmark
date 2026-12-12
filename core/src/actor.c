@@ -1588,8 +1588,12 @@ static void projectile_explode(int idx, int direct)
             int k;
             for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
+                fix16 rx, ry;
+                const fix16 reach = INT2FIX(6 * CELLU);
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
-                if (fx_dist_gt(o->x - a->x, o->y - a->y, INT2FIX(6 * CELLU))) continue;
+                rx = o->x - a->x; ry = o->y - a->y;
+                if (rx > reach || rx < -reach || ry > reach || ry < -reach) continue;
+                if (fx_dist_gt(rx, ry, reach)) continue;
                 if (!cw_los(a->x, a->y, z, o->x, o->y, FIX2INT(o->z) + o->height / 2)) continue;
                 actor_damage(k, a->hp / 3, src, a->angle, 10, a->status_fx, 0);
                 actor_fx(SPR_PLASMA, o->x, o->y, o->z + INT2FIX(o->height / 2), 3);
@@ -1629,9 +1633,11 @@ static int projectile_hits_actor(int idx, fix16 nx, fix16 ny, int nz)
         rr = INT2FIX(o->radius + p->radius);
         ddx = o->x - nx; ddy = o->y - ny;
         if (ddx > rr || ddx < -rr || ddy > rr || ddy < -rr) continue;
-        if (fx_dist_gt(ddx, ddy, rr)) continue;
         oz = FIX2INT(o->z);
+        /* Stacked floors and flying actors often overlap on the map.
+         * Reject a vertical miss before the exact radial test. */
         if (nz < oz - p->radius || nz > oz + o->height + p->radius) continue;
+        if (fx_dist_gt(ddx, ddy, rr)) continue;
         return k;
     }
     return -1;
