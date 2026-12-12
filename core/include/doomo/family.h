@@ -145,6 +145,9 @@ int  family_remove(int id);
 int  family_set_role(int id, int role);
 /* The member record of id, or NULL. */
 const FamilyMember *family_find(int id);
+/* Runtime-only menu identity. Zero means absent; an entry receives a
+ * fresh stamp when replaced or its role changes. Never serialized. */
+uint16_t family_member_stamp(int id);
 /* A member's role, FAMROLE_NONE if id is not a member. */
 int  family_role(int id);
 /* How many members have this role. */

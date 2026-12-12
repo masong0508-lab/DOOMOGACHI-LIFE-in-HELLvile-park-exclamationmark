@@ -34,6 +34,14 @@ static uint16_t away_id_;
 #define BOND_DEFAULT 0x83u
 static uint8_t bond_[FAMILY_MAX];   /* F7/F8: low nibble bond, high nibble mood, parallel to fam_ */
 static uint8_t fam_n_;
+/* A compact, process-local identity for delayed UI confirmations.
+ * Keep this parallel to the roster, not in either saved record. */
+static uint16_t member_stamp_[FAMILY_MAX], stamp_next_;
+static uint16_t fresh_stamp_(void)
+{
+    if (++stamp_next_ == 0) ++stamp_next_;
+    return stamp_next_;
+}
 static uint8_t neglect_grace_;   /* F6: skip the first neglect pass after a load */
 static uint8_t loss_on_ = 1;     /* F6: the daily loss passes */
 /* pool identities, by pool index (id - FAMILY_POOL_FIRST); a set bit = filled in */
@@ -129,6 +137,12 @@ const FamilyMember *family_find(int id)
 {
     int i = find_slot(id);
     return i < 0 ? NULL : &fam_[i];
+}
+
+uint16_t family_member_stamp(int id)
+{
+    int i = find_slot(id);
+    return i < 0 ? 0 : member_stamp_[i];
 }
 
 int family_role(int id)
@@ -258,6 +272,7 @@ int family_add(int id, int role, int stage)
     m->since = (uint16_t)(doomo_town.day > 0xFFFFu ? 0xFFFFu : doomo_town.day);
     if (is_pool(id)) make_ident(id, default_seed(id), NULL, -1);   /* never a stale identity */
     bond_[fam_n_] = BOND_DEFAULT;
+    member_stamp_[fam_n_] = fresh_stamp_();
     return fam_n_++;
 }
 
@@ -317,6 +332,7 @@ int family_set_role(int id, int role)
     int i = find_slot(id), r;
     if (i < 0) return FAM_ERR_ID;
     if ((r = role_ok(id, stage_of(id, fam_[i].stage), role, i)) != 0) return r;
+    if (fam_[i].role != role) member_stamp_[i] = fresh_stamp_();
     fam_[i].role = (uint8_t)role;
     if (role == FAMROLE_PET && away_on_ && away_id_ == id) away_on_ = 0;
     return 0;
@@ -335,6 +351,9 @@ int family_remove(int id)
     ident_drop(id);
     memmove(&fam_[i], &fam_[i + 1], (size_t)(fam_n_ - i - 1) * sizeof(fam_[0]));
     memmove(&bond_[i], &bond_[i + 1], (size_t)(fam_n_ - i - 1));
+    memmove(&member_stamp_[i], &member_stamp_[i + 1],
+            (size_t)(fam_n_ - i - 1) * sizeof(member_stamp_[0]));
+    member_stamp_[fam_n_ - 1] = 0;
     bond_[fam_n_ - 1] = BOND_DEFAULT;
     fam_n_--;
     memset(&fam_[fam_n_], 0, sizeof(fam_[0]));
@@ -351,6 +370,7 @@ void family_clear(void)
     will_ = FAMILY_WILL_NORMAL;
     memset(fam_, 0, sizeof(fam_));
     memset(bond_, BOND_DEFAULT, sizeof(bond_));
+    memset(member_stamp_, 0, sizeof(member_stamp_));
     fam_n_ = 0;
     family_pool_reset();
 }
@@ -636,6 +656,8 @@ int family_load(const uint8_t *src, uint32_t len)
     memcpy(fam_, tmp, (size_t)n * sizeof(tmp[0]));
     memset(bond_, BOND_DEFAULT, sizeof(bond_));
     fam_n_ = (uint8_t)n;
+    memset(member_stamp_, 0, sizeof(member_stamp_));
+    for (i = 0; i < n; i++) member_stamp_[i] = fresh_stamp_();
     will_ = (uint8_t)((src[1] >= 1 && src[1] <= 5) ? src[1] - 1 : FAMILY_WILL_NORMAL);
     dis_kind_ = 0;
     dis_story_ = 0;
@@ -692,6 +714,9 @@ uint32_t family_pool_save(uint8_t *dst, uint32_t cap)
 
 void family_pool_reset(void)
 {
+    int i;
+    for (i = 0; i < fam_n_; i++)
+        if (is_pool(fam_[i].id)) member_stamp_[i] = fresh_stamp_();
     memset(ident_, 0, sizeof(ident_));
     ident_mask_ = 0;
 }
@@ -735,6 +760,8 @@ int family_pool_load(const uint8_t *src, uint32_t len)
     }
     memcpy(ident_, tmp, sizeof(ident_));
     ident_mask_ = mask;
+    for (i = 0; i < fam_n_; i++)
+        if (is_pool(fam_[i].id)) member_stamp_[i] = fresh_stamp_();
     return 1;
 }
 
@@ -970,6 +997,7 @@ int family_uplift(int id)
     f->spare[0] = (uint8_t)(k + 1);
     f->romance = (uint8_t)ROMANCE_NONE;         /* family, never a partner */
     fam_[i].role = FAMROLE_HOUSEMATE;
+    member_stamp_[i] = fresh_stamp_();
     fam_[i].stage = LIFE_ADULT;
     fam_[i].flags = 0;                          /* no old days, no neglect: they start fresh */
     family_care(id);

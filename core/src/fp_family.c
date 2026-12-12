@@ -18,6 +18,7 @@ static struct {
     int focus;              /* household resident ID or stable action key */
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
+    uint16_t target_stamp; /* identity of the member at menu open */
     FamilyMemorial memorial_target; /* snapshot, never serialized */
     int kind;              /* wizard add-member choice               */
     int pick;              /* wizard: chosen resident id            */
@@ -223,10 +224,20 @@ static void wz_ask_name(void)
     ui_text_entry(W.kind == WZ_PET ? "Pet's name?" : "Name?", W.name, DOOMO_NAME_LEN, wz_named);
 }
 
+static int member_target_current(void)
+{
+    if (W.target_stamp && family_member_stamp(W.target) == W.target_stamp) return 1;
+    audio_sfx(SFX_ERROR);
+    ui_toast("The household changed. Please reopen the member menu.");
+    return 0;
+}
+
 static void role_apply(int role)
 {
     W.role = role;
-    if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
+    if (W.rolectx) {
+        if (member_target_current()) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
+    }
     else if (!family_creation_unlocked()) ui_say(-1, lang_tr(family_creation_hint()));
     else if (W.kind == WZ_NEIGHBOUR) added_result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
@@ -773,17 +784,17 @@ static void open_family_time(void)
 /* ---- member menu --------------------------------------------------------- */
 static void do_remove(int yes)
 {
-    if (yes && family_remove(W.target)) { audio_sfx(SFX_CANCEL); ui_toast("They moved out of the household."); }
+    if (yes && member_target_current() && family_remove(W.target)) { audio_sfx(SFX_CANCEL); ui_toast("They moved out of the household."); }
 }
 
 static void do_renamed(int ok)
 {
-    if (ok) result(family_set_name(W.target, W.name), STR_ICON_STAR " Renamed.");
+    if (ok && member_target_current()) result(family_set_name(W.target, W.name), STR_ICON_STAR " Renamed.");
 }
 
 static void do_uplift(int yes)
 {
-    if (yes) family_uplift(W.target);          /* the toast, news and sparkle are family_uplift's */
+    if (yes && member_target_current()) family_uplift(W.target);          /* the toast, news and sparkle are family_uplift's */
 }
 
 static void ask_uplift(void)
@@ -798,7 +809,7 @@ static void ask_uplift(void)
 
 static void member_act(int c)
 {
-    if (c < 0 || c > 5 || W.acts[c] < 0) return;
+    if (c < 0 || c > 5 || W.acts[c] < 0 || !member_target_current()) return;
     switch (W.acts[c]) {
     case MA_CARE:
         if (!care_present(W.target)) {
@@ -857,6 +868,7 @@ static void open_member(int id)
     char q[64], nm[DOOMO_NAME_LEN], uplift[28];
     if (!m) return;
     W.target = id;
+    W.target_stamp = family_member_stamp(id);
     if (m->role == FAMROLE_PET) {              /* F5: a pet is fed and played with, never "played as" */
         W.acts[n] = MA_FEED; W.opts[n++] = family_pet_hungry(id) ? "Feed (hungry!)" : "Feed";
         W.acts[n] = MA_PLAY; W.opts[n++] = "Play";

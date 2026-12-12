@@ -853,6 +853,65 @@ TEST(fp_family_keeps_the_selected_housemate_and_care_row)
     CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
 }
 
+TEST(fp_family_member_confirmation_refuses_reused_slot)
+{
+    int old, replacement, bond;
+    uint16_t stamp;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    old = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(old >= FAMILY_POOL_FIRST);
+    if (old < FAMILY_POOL_FIRST) return;
+    stamp = family_member_stamp(old);
+    CHECK(stamp != 0);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    CHECK(family_remove(old));
+    CHECK_EQ(family_member_stamp(old), 0);
+    /* Even a recreated pet with identical seed and name is a new entry. */
+    replacement = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK_EQ(replacement, old);
+    CHECK(family_member_stamp(replacement) != stamp);
+    bond = family_bond(replacement);
+    fam_press(BTN_A); /* stale Feed choice */
+    CHECK_EQ(family_bond(replacement), bond);
+    CHECK(scene_top() == &SCENE_FAMILY);
+    fam_press(BTN_A); /* open the new pet's menu */
+    fam_press(BTN_A); /* fresh Feed choice */
+    CHECK_EQ(family_bond(replacement), bond + 1);
+}
+
+TEST(fp_family_member_confirmation_survives_unrelated_departure)
+{
+    int a, b, bond;
+    uint16_t stamp;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    b = family_pool_add(FAMROLE_PET, LIFE_ADULT, 6u, "Bud", PRONOUN_IT);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    stamp = family_member_stamp(b);
+    bond = family_bond(b);
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_DOWN);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    CHECK(family_remove(a));
+    CHECK_EQ(family_member_stamp(b), stamp);
+    fam_press(BTN_A);
+    CHECK_EQ(family_bond(b), bond + 1);
+}
+
 TEST(fp_family_memorial_flower_follows_the_open_record)
 {
     int a, b, flowers;
