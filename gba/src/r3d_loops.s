@@ -186,14 +186,10 @@ r3d_fill_loop:
     .else
     sub     r2, r2, r1, lsl #2
     .endif
-\name\()_farpx:
-    @ Two identical rows per iteration; an odd final row stores once.
-    @ r1 may finish at -1, but the next group reloads it. r12 and kp
-    @ were advanced by the original exact group length above.
-    subs    r1, r1, #2
-    strh    r3, [r0], #240
-    strgeh  r3, [r0], #240
-    bgt     \name\()_farpx
+    @ A group is 1..16 rows. Share a straight-line writer between
+    @ both plane directions; the existing k pointer and remaining
+    @ count already advance by exactly this many rows.
+    bl      .Lfl_far_fill
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done
@@ -226,6 +222,18 @@ r3d_flat_loop:
     FLATLOOP -4, .Lfl_ceiling
 .Lfl_done:
     ldmfd   sp!, {r4-r11, lr}
+    bx      lr
+    @ r1 = 1..16, r0 = destination, r3 = duplicated lit texel.
+    @ ARM PC reads as instruction address + 8. Skip the unused
+    @ prefix of the 16 stores. No palette, sampling, stride or
+    @ group-light changes; only r0 and scratch r9 are changed.
+.Lfl_far_fill:
+    rsb     r9, r1, #16
+    add     pc, pc, r9, lsl #2
+    nop
+    .rept 16
+    strh    r3, [r0], #240
+    .endr
     bx      lr
     .ltorg
     .size   r3d_flat_loop, . - r3d_flat_loop
@@ -438,13 +446,17 @@ r3d_column_asm:
     mov     r9, r5, lsr #8
     ands    r9, r9, #255
     ldreq   r9, [r11, #CS_AMB]
+    @ A changed effective light already ends both plane spans.
+    @ Cathedral's nave crosses many such boundaries. Skip redundant
+    @ geometry/material comparisons, keeping floor then ceiling order.
+    ldr     r0, [r11, #CS_LIGHT]
+    cmp     r0, r9
+    bne     .Lba_both_planes
     cmp     r6, r7
     bne     2f
     ldr     r1, [r11, #CS_FTEX]
     eor     r1, r4, r1, lsl #8
     tst     r1, #0xFF00
-    ldreq   r0, [r11, #CS_LIGHT]
-    cmpeq   r0, r9
     beq     3f
 2:  bl      .Lba_close_floor
 3:  mov     r2, r5, lsl #24
@@ -455,11 +467,9 @@ r3d_column_asm:
     ldr     r1, [r11, #CS_CTEX]         @ old ceiling is not sky
     eor     r1, r4, r1, lsl #16
     tst     r1, #0xFF0000
-    ldreq   r0, [r11, #CS_LIGHT]
-    cmpeq   r0, r9
-    beq     5f
+    beq     .Lba_indoor_faces
 4:  bl      .Lba_close_ceil
-5:
+.Lba_indoor_faces:
     @ riser: the next floor is higher
     cmp     r6, r7
     ble     6f
@@ -532,6 +542,11 @@ r3d_column_asm:
     add     r12, r11, #CS_C0
     stmia   r12, {r4, r5}
     b       .Lba_checkpoint
+
+.Lba_both_planes:
+    bl      .Lba_close_floor
+    bl      .Lba_close_ceil
+    b       .Lba_indoor_faces
 
     @ Two outdoor open sectors share their sky. Only their floor can
     @ narrow the clip window. Reuse the old projected edge for the
