@@ -473,3 +473,5 @@ multiplication. Preserve the core's separately rounded FIXMUL
 projection, exact radial cull, floored-distance ties and existing
 sprite order. No extra IWRAM allocation or visual compromise.
 Both changes require full ROM and emulator performance verification.
+
+Safe and lava searches now use separate visitation bits, so the retry needs no map-wide clear. The reach bitmap is extracted from the last policy's bit; the native parity helper explicitly exercises consecutive safe and lava searches in the same workspace.

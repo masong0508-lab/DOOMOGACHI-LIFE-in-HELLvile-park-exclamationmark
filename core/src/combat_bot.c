@@ -143,13 +143,13 @@ static int reached(int i)
     return (reach.bits[i >> 3] >> (i & 7)) & 1;
 }
 
-static void remember_reach(void)
+static void remember_reach(int allow_lava)
 {
     int w = doomo_map.w, h = doomo_map.h, i = 0, x, y, count = 0;
     reach.valid = 0;
     /* Materialize the reach bitmap only for a complete enclosed flood. */
     for (i = 0; i < (w * h + 7) / 8; ++i)
-        reach.bits[i] = bot_bytes_pack(BOT_CELLS + i * 8);
+        reach.bits[i] = bot_bytes_pack(BOT_CELLS + i * 8, bot_seen_bit(allow_lava));
     i = 0;
     for (y = 0; y < h; ++y) {
         for (x = 0; x < w; ++x, ++i) {
@@ -201,7 +201,7 @@ static int still_enclosed(int x, int y)
  * caused several complete map scans before choosing a waypoint.
  *
  * The GBA uses 5632 bytes of its existing 6720-byte clip arena:
- *   BOT_CELLS: byte priority (0 none, 1 health .. 6 pickup), bit 7 visited
+ *   BOT_CELLS: byte priority (0 none, 1 health .. 6 pickup), bits 7/6 visited by safe/lava searches
  *   BOT_QUEUE: packed x(6) y(6) first-step(2), one 16-bit entry each.
  * Native/PS1 reference storage retains the old 4 KB layout.
  * One scan can find the shortest reachable path for each goal priority;
@@ -335,9 +335,10 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
     frontier_full = 0;
 #endif
     if (lava_frontier) *lava_frontier = 0;
-    /* plan() clears the priority map before the first flood; a lava
-     * retry explicitly clears only the visited bits. */
-    BOT_CELLS[start] |= BOT_BYTE_SEEN;
+    /* A separate bit per policy lets the lava retry start empty
+     * without clearing any of the safe-search visit flags. */
+    const unsigned seen = bot_seen_bit(allow_lava);
+    BOT_CELLS[start] |= (uint8_t)seen;
     BOT_QUEUE[tail++] = (uint16_t)(px | (py << 6));
     while (head != tail) {
         unsigned packed = BOT_QUEUE[head];
@@ -360,7 +361,7 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
             ni = c + (offset); \
             slot = BOT_CELLS + ni; \
             state = *slot; \
-            if (state & BOT_BYTE_SEEN) break; \
+            if (state & seen) break; \
             n = cur + (offset); \
             pass = bot_static_edge(cur, n, allow_lava); \
             if (pass < 0) pass = passable(cx, cy, cx + (dx), cy + (dy), cur, n, allow_lava); \
@@ -371,7 +372,7 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
             next = tail + 1; \
             if (next == BOT_Q) next = 0; \
             if (next == head) { BOT_FULL(); break; } \
-            *slot = (uint8_t)(state | BOT_BYTE_SEEN); \
+            *slot = (uint8_t)(state | seen); \
             BOT_QUEUE[tail] = (uint16_t)((cx + (dx)) | ((cy + (dy)) << 6) | \
                                      ((c == start ? (first) : dir) << 12)); \
             tail = next; \
@@ -408,13 +409,17 @@ int combat_bot_packed_search_parity(const uint8_t *priorities, int earliest,
     a = bfs_priority_reference(allow_lava, &ad, earliest, &al);
     memcpy(visited, BOT_BITS, sizeof visited);
     expand_test_goals();
+    if (allow_lava) {
+        int ignored;
+        /* Exercise the actual safe-then-lava retry without clearing. */
+        (void)bfs_priority(0, &ignored, earliest, NULL);
+    }
     b = bfs_priority(allow_lava, &bd, earliest, &bl);
     if (a != b || ad != bd || al != bl) return 0;
     for (i = 0; i < BOT_BITS_BYTES; ++i)
-        if (visited[i] != bot_bytes_pack(BOT_CELLS + i * 8)) return 0;
-    bot_bytes_clear_visits(BOT_CELLS, BOT_CELL_BYTES);
+        if (visited[i] != bot_bytes_pack(BOT_CELLS + i * 8, bot_seen_bit(allow_lava))) return 0;
     for (i = 0; i < BOT_CELL_BYTES; ++i)
-        if (BOT_CELLS[i] != ((priorities[i >> 1] >> ((i & 1) * 4)) & 7)) return 0;
+        if ((BOT_CELLS[i] & 7) != ((priorities[i >> 1] >> ((i & 1) * 4)) & 7)) return 0;
     return 1;
 }
 #endif
@@ -473,10 +478,7 @@ static int plan(void)
     safe_rank = bfs_priority(0, &safe_dir, earliest_priority, &lava_frontier);
     if (safe_rank > earliest_priority) {
         if (lava_frontier) {
-#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-            bot_bytes_clear_visits(BOT_CELLS, BOT_CELL_BYTES);
-#endif
-            lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
+             lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
         } else {
             /* Identical queue, visited set and first direction; even
              * the GBA reach-cache capture below can use this flood. */
@@ -487,7 +489,7 @@ static int plan(void)
         /* A higher rank means the flood exhausted its queue without
          * finding the earliest target. A full queue can omit neighbours. */
         if (!use_reach && lava_rank > earliest_priority && !frontier_full)
-            remember_reach();
+            remember_reach(lava_frontier != 0);
 #endif
         /* A higher-priority goal reachable through lava wins, as it did
          * when the original planner retried each category across lava. */

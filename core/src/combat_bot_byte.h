@@ -1,25 +1,18 @@
-/* Byte-per-cell BFS state; one load/store replaces nibble shifts.
- * This state borrows the GBA clip arena during plan(), never during draw. */
+/* Byte-per-cell BFS state: priority in low bits, one visited flag per
+ * route policy. A safe-to-lava retry needs no whole-map reset. */
 #ifndef DOOMO_COMBAT_BOT_BYTE_H
 #define DOOMO_COMBAT_BOT_BYTE_H
 #include <stdint.h>
-#include <string.h>
-#define BOT_BYTE_SEEN 128u
-static inline void bot_bytes_clear_visits(uint8_t *p, unsigned n)
+#define BOT_SAFE_SEEN 128u
+#define BOT_LAVA_SEEN 64u
+static inline unsigned bot_seen_bit(int allow_lava)
 {
-    unsigned i = 0;
-    for (; i + 4u <= n; i += 4u) {
-        uint32_t w;
-        memcpy(&w, p + i, sizeof w);
-        w &= UINT32_C(0x7f7f7f7f);
-        memcpy(p + i, &w, sizeof w);
-    }
-    for (; i < n; ++i) p[i] &= 127u;
+    return allow_lava ? BOT_LAVA_SEEN : BOT_SAFE_SEEN;
 }
-static inline uint8_t bot_bytes_pack(const uint8_t *p)
+static inline uint8_t bot_bytes_pack(const uint8_t *p, unsigned seen)
 {
     unsigned b = 0, i;
-    for (i = 0; i < 8u; ++i) b |= (unsigned)(p[i] >> 7) << i;
+    for (i = 0; i < 8u; ++i) if (p[i] & seen) b |= 1u << i;
     return (uint8_t)b;
 }
 #endif
