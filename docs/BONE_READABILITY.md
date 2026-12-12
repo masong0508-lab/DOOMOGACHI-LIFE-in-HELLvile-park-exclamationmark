@@ -513,3 +513,15 @@ Both changes require full ROM and emulator performance verification.
 Safe and lava searches now use separate visitation bits, so the retry needs no map-wide clear. The reach bitmap is extracted from the last policy's bit; the native parity helper explicitly exercises consecutive safe and lava searches in the same workspace.
 
 Independent JavaScript route model: 4,000 searches on 2,000 generated directed grids, including 2,000 consecutive policy retries and 596 queue-full cases; 2,613,686 bitmap/priority checks, no mismatches. This model is not a linked game or a measured speedup. The isolated core distance/projection expressions compile to native ARM7TDMI SMULL/SMLAL with clang. Full GCC, native reference fixtures, GBA linking and emulator performance remain the gates.
+
+### December 12 integration
+
+The combined ROM uses the general sprite-pair loop after the magnified
+variant lost ground in the traversal measurements above. It retains the
+shared distant-plane writer, the indoor lighting shortcut, the byte-state
+planner and the ARM billboard projection. The local mGBA run verified
+4,000 complete plane cases, 512 indoor boundaries, 3,200 two-page sprite
+cases and 512 additional transparency cases. The 3D overlay uses 11,184
+bytes and the main stack has 6,244 bytes available. The lifecycle test
+now exercises the slot placement index used by the cartridge. It keeps
+one initial rebuild across a teleport and a relocated slot's reuse.

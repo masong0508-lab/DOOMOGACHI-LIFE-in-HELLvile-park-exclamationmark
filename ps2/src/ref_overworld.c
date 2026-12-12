@@ -239,6 +239,35 @@ static void draw_span(const Surface *s, int major, int start, int end)
     int32_t uq = (int32_t)(u * 4096.0f), vq = (int32_t)(v * 4096.0f);
     int32_t step_u = (int32_t)(du * 4096.0f), step_v = (int32_t)(dv * 4096.0f);
     const uint8_t *lit = colour[level], *shaded = colour[DOOMO_MAX(1, level - 3)];
+    /* Floors, roofs and front walls sample one texture row per span.
+     * In that row the three contact tests reduce to one X cutoff. */
+    if (s->plane != SIDE && s->texture) {
+        int y = (vq >> 12) & 63;
+        const uint8_t *row = s->texture + y * 64;
+        int cutoff = 0;
+        if (s->contact) {
+            int north = (int)((s->contact >> SURFACE_NE) & 3u) * 2;
+            int west = (int)((s->contact >> SURFACE_SW) & 3u) * 2;
+            int corner = (int)((s->contact >> SURFACE_NW) & 3u) * 5;
+            cutoff = y < north ? 64 : DOOMO_MAX(west, corner - y);
+        }
+        if (cutoff == 64) lit = shaded;
+        if (cutoff == 0 || cutoff == 64) {
+            for (int i = start; i < end; ++i, ++offset, uq += step_u) {
+                if (z < depth_buffer[offset]) continue;
+                nat_fb[offset] = lit[row[(uq >> 12) & 63]];
+                depth_buffer[offset] = z;
+            }
+            return;
+        }
+        for (int i = start; i < end; ++i, ++offset, uq += step_u) {
+            if (z < depth_buffer[offset]) continue;
+            int x = (uq >> 12) & 63;
+            nat_fb[offset] = (x < cutoff ? shaded : lit)[row[x]];
+            depth_buffer[offset] = z;
+        }
+        return;
+    }
     for (int i = start; i < end; ++i, offset += stride, uq += step_u, vq += step_v) {
         if (z < depth_buffer[offset]) continue;
         int x = (uq >> 12) & 63, y = (vq >> 12) & 63;
@@ -379,6 +408,7 @@ static void shadow(float x, float y, int ground, int radius)
 
 static void sprite(const DoomoBillboard *b, int shadows)
 {
+    if (shadows && !(b->flags & BB_SHADOW)) return;
     const DoomoImage *im = b->img;
     if (!im || !im->pix || !im->w || !im->h) return;
     float x = b->x / 65536.0f, y = b->y / 65536.0f, z = b->z / 65536.0f;
@@ -388,14 +418,12 @@ static void sprite(const DoomoBillboard *b, int shadows)
     float scale = 3.0f * (b->scale ? b->scale : 256) / 256.0f;
     CameraPoint p = transform(x, y, z < ground ? z : (float)ground);
     if (p.depth < NEAR_Z || y >= camera.ey) return;
-    ScreenPoint foot = project(p);
     float ratio = camera.focal / p.depth;
+    ScreenPoint foot = {camera.cx + p.x * ratio, camera.cy + p.y * ratio};
     if (shadows) {
-        if (b->flags & BB_SHADOW) {
-            int radius = ow_contact_radius(((int)(im->w * scale) * 3 >> 3) + 2, (int)z - ground);
-            if (foot.x + radius * ratio >= camera.left && foot.x - radius * ratio < camera.right)
-                shadow(x, y, ground, radius);
-        }
+        int radius = ow_contact_radius(((int)(im->w * scale) * 3 >> 3) + 2, (int)z - ground);
+        if (foot.x + radius * ratio >= camera.left && foot.x - radius * ratio < camera.right)
+            shadow(x, y, ground, radius);
         return;
     }
     if (z > ground) foot.y -= (z - ground) * 0.75f * ratio;
@@ -411,6 +439,13 @@ static void sprite(const DoomoBillboard *b, int shadows)
     const uint8_t *lit = colour[level];
     float inv = 1.0f / (scale * ratio);
     int32_t du = (int32_t)(inv * 65536.0f), u0 = (int32_t)(((float)x0 + 0.5f - left) * inv * 65536.0f);
+    /* Upright billboards have the same source X on every scanline. */
+    uint16_t columns[PS2_GAME_W];
+    for (int sx = x0; sx < x1; ++sx) {
+        int tx = DOOMO_CLAMP(u0 >> 16, 0, im->w - 1);
+        columns[sx] = (b->flags & BB_FLIPX) ? im->w - 1 - tx : tx;
+        u0 += du;
+    }
     /* Keep the art upright at its grounded screen position. Depth belongs
      * to the vertical world plane through its feet, so a short parapet can
      * hide its legs while the head is visible above the roof. */
@@ -420,12 +455,10 @@ static void sprite(const DoomoBillboard *b, int shadows)
         uint16_t depth = (uint16_t)(Z_SCALE / d);
         int ty = DOOMO_CLAMP((int)(((float)sy + 0.5f - top) * inv), 0, im->h - 1);
         const uint8_t *src = im->pix + ty * im->w;
-        int32_t u = u0;
         int off = sy * PS2_GAME_W + x0;
-        for (int sx = x0; sx < x1; ++sx, ++off, u += du) {
+        for (int sx = x0; sx < x1; ++sx, ++off) {
             if (depth < depth_buffer[off]) continue;
-            int tx = DOOMO_CLAMP(u >> 16, 0, im->w - 1);
-            uint8_t ink = src[(b->flags & BB_FLIPX) ? im->w - 1 - tx : tx];
+            uint8_t ink = src[columns[sx]];
             if (!ink || ((b->flags & BB_TRANSLUCENT) && ((sx + sy) & 1))) continue;
             nat_fb[off] = lit[ink];
             depth_buffer[off] = depth;

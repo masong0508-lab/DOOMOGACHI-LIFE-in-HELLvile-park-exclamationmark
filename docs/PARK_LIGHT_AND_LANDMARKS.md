@@ -27,3 +27,7 @@ On a matched PS2 café route in Play!, the previous town ran at 29.98 updates pe
 ## Comparing builds
 
 For a street-level view, visit the fountain square, then enter a Bone district and turn around a masonry corner. In Hoof, walk from home to the market and bandstand, visit the survey pegs, or escort the broth cart to the shelter at dusk. The edited comparison identifies native controller footage, emulator frames and the separate Dreamcast host lighting test. The town camera comparison uses the same route at both camera distances. Captions distinguish moving controller replays, stationary disc checkpoints and the lighting-only test.
+
+### December 12 PS2 follow-up
+
+The EE town renderer resolves the texture row and the width of the contact shade once per horizontal span. Upright sprites reuse their source columns down the image. On the same game state, the original polygon code from `f9218216` and the optimized code produced identical full 320×240 indexed frames on all 325 fountain ticks and all 250 Hellvile ticks. Median host CPU time per draw fell from 211 to 135 microseconds and from 191 to 124 microseconds respectively. The earlier Play! numbers above describe the first polygon build.
