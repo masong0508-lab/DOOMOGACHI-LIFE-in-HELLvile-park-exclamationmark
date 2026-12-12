@@ -356,20 +356,20 @@ static void window_at(int x, int64_t depth_units, int *top, int *bot)
     doomo_depth_clip_at(clips[x],nclips[x],depth_units,clip_top0[x],clip_bot0[x],top,bot);
 }
 
-static void draw_sprite(int idx, int64_t dirx, int64_t diry)
+static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
 {
     const DoomoBillboard *b = &V->sprites[idx];
     const DoomoImage *img = b->img;
-    int64_t rx, ry, depth, lat, wwu, hwu;
+    int64_t rx, ry, lat, wwu, hwu;
     uint32_t row_offsets[NAT_MAX_H];
     const uint8_t *cm;
     int first_row, last_row, y;
     int sw, sh, sx0, sy0, sx, cx, base_light, lvl, translucent;
-    if (!img || !img->pix || !img->w || !img->h) return;
+    /* The immutable per-frame sprite list was validated and projected
+     * during collection. Use that exact depth rather than doing the
+     * same two wide multiplications a second time. */
     rx = (int64_t)b->x - camx;
     ry = (int64_t)b->y - camy;
-    depth = (rx * dirx + ry * diry) >> 16;                 /* fix16 units */
-    if (depth < ((int64_t)NEAR_UNITS * 65536) || depth > max_dist) return;
     lat = (rx * -diry + ry * dirx) >> 16;
     wwu = (int64_t)img->w * (b->scale ? b->scale : 256) * 256;   /* fix16 */
     hwu = (int64_t)img->h * (b->scale ? b->scale : 256) * 256;
@@ -447,7 +447,7 @@ static void draw_sprite(int idx, int64_t dirx, int64_t diry)
 void plat_view3d(const DoomoView3D *v)
 {
     int64_t dirx, diry, plx, ply, plane;
-    int x, i, n, fov;
+    int x, i, n, count, fov;
     if (!v) return;
     V = v;
     M = v->map;
@@ -508,12 +508,21 @@ void plat_view3d(const DoomoView3D *v)
         }
     }
 
-    /* billboards, far to near */
-    n = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
-    for (i = 0; i < n; i++) {
-        int64_t rx = (int64_t)v->sprites[i].x - camx, ry = (int64_t)v->sprites[i].y - camy;
-        int j = i;
-        int64_t d = (rx * dirx + ry * diry) >> 16;
+    /* Billboards, far to near. Exclude only entries that draw_sprite
+     * would have discarded anyway. Equal depths keep submission order,
+     * and the original index is retained for the player transparency. */
+    count = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
+    n = 0;
+    for (i = 0; i < count; i++) {
+        const DoomoBillboard *b = &v->sprites[i];
+        const DoomoImage *img = b->img;
+        int64_t rx, ry, d;
+        int j;
+        if (!img || !img->pix || !img->w || !img->h) continue;
+        rx = (int64_t)b->x - camx; ry = (int64_t)b->y - camy;
+        d = (rx * dirx + ry * diry) >> 16;
+        if (d < ((int64_t)NEAR_UNITS * 65536) || d > max_dist) continue;
+        j = n++;
         while (j > 0 && spr_depth[j - 1] < d) {
             spr_depth[j] = spr_depth[j - 1];
             spr_order[j] = spr_order[j - 1];
@@ -522,7 +531,7 @@ void plat_view3d(const DoomoView3D *v)
         spr_depth[j] = d;
         spr_order[j] = (int16_t)i;
     }
-    for (i = 0; i < n; i++) draw_sprite(spr_order[i], dirx, diry);
+    for (i = 0; i < n; i++) draw_sprite(spr_order[i], spr_depth[i], dirx, diry);
 
     /* tint (damage flash, holy flash, vape haze) with an ordered dither */
     if (v->tint != TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {

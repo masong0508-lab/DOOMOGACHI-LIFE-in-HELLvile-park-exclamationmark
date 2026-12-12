@@ -260,6 +260,48 @@ TEST(raycaster_sprite_respects_level_distance)
     CHECK(memcmp(before, nat_fb, (size_t)(nat_w * nat_h)) != 0);
 }
 
+TEST(raycaster_invisible_entries_preserve_equal_depth_draw_order)
+{
+    static uint8_t red[16 * 16], gold[16 * 16], before[NAT_MAX_W * NAT_MAX_H];
+    DoomoImage a = {16, 16, red, 9910}, b = {16, 16, gold, 9911};
+    DoomoBillboard clean[2] = {{0}}, mixed[6] = {{0}};
+    DoomoView3D v = {0};
+    size_t bytes = (size_t)(nat_w * nat_h);
+    build_flat_sprite_room();
+    memset(red, PAL_UI_RED, sizeof red);
+    memset(gold, PAL_UI_GOLD, sizeof gold);
+    v.map = &tmap;
+    v.x = INT2FIX(2 * 64 + 32); v.y = INT2FIX(7 * 64 + 32);
+    v.z = INT2FIX(DOOMO_EYE_HEIGHT);
+    v.view_dist = 8; v.player_sprite = -1;
+    clean[0].x = v.x + INT2FIX(80); clean[0].y = v.y;
+    clean[0].z = v.z - INT2FIX(8);
+    clean[0].img = &a; clean[0].scale = 256; clean[0].flags = BB_FULLBRIGHT;
+    clean[1] = clean[0]; clean[1].img = &b;
+    v.sprites = clean; v.sprite_count = 2;
+    plat_view3d(&v);
+    memcpy(before, nat_fb, bytes);
+    CHECK_EQ(nat_fb[(nat_h / 2) * nat_w + nat_w / 2], PAL_UI_GOLD);
+    mixed[0] = clean[0]; mixed[0].img = NULL;
+    mixed[1] = clean[0];
+    mixed[2] = clean[1]; mixed[2].x = v.x - INT2FIX(32);
+    mixed[3] = clean[1]; mixed[3].x = v.x + INT2FIX(9 * 64);
+    mixed[4] = clean[1];
+    mixed[5] = clean[0]; mixed[5].x = v.x + INT2FIX(2);
+    v.sprites = mixed; v.sprite_count = 6;
+    plat_view3d(&v);
+    CHECK_EQ(memcmp(before, nat_fb, bytes), 0);
+    /* Preserve the original index for the player's close transparency. */
+    clean[0].x = clean[1].x = v.x + INT2FIX(32);
+    v.sprites = clean; v.sprite_count = 2; v.player_sprite = 1;
+    plat_view3d(&v);
+    memcpy(before, nat_fb, bytes);
+    mixed[1] = clean[0]; mixed[4] = clean[1];
+    v.sprites = mixed; v.sprite_count = 6; v.player_sprite = 4;
+    plat_view3d(&v);
+    CHECK_EQ(memcmp(before, nat_fb, bytes), 0);
+}
+
 TEST(raycaster_combat_shadow_stays_on_floor)
 {
     static uint8_t transparent[32 * 32];

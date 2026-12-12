@@ -1312,6 +1312,16 @@ int family_squabble_start(int a, int b)
     return 1;
 }
 
+/* A compact housemate has a mood record but no full needs or edge
+ * record. Apply real social care only to full town residents. */
+static void event_social_(int id, int amount)
+{
+    if (!is_pool(id)) {
+        sim_stat_add(town_res(id), STAT_SOCIAL, amount);
+        sim_mood_of(id);
+    }
+}
+
 /* Close housemates sometimes spend the existing pair-event opportunity
  * together instead of arguing. Town residents use their actual saved
  * relationship. Compact pool members only gain mood (no invented edge);
@@ -1329,14 +1339,8 @@ static int family_friendly_pair_(int a, int b)
         if (rel_value(ia, ib) < 40) return 0;
         rel_adjust(ia, ib, 1);
     }
-    if (!is_pool(ia)) {
-        sim_stat_add(town_res(ia), STAT_SOCIAL, 3);
-        sim_mood_of(ia);
-    }
-    if (!is_pool(ib)) {
-        sim_stat_add(town_res(ib), STAT_SOCIAL, 3);
-        sim_mood_of(ib);
-    }
+    event_social_(ia, 3);
+    event_social_(ib, 3);
     mood_add_(a, 2);
     mood_add_(b, 2);
     if (will_ != FAMILY_WILL_SUBCONSCIOUS)
@@ -1356,6 +1360,9 @@ int family_events_daily(void)
         sq_on_ = 0;
         {
             mood_add_(a, 5); mood_add_(b, 5);
+            /* Reuniting is an actual social interaction, not merely
+             * a headline. No relationship edge or consumable is created. */
+            event_social_(sq_a_, 2); event_social_(sq_b_, 2);
             if (will_ != FAMILY_WILL_SUBCONSCIOUS) news2_("%s and %s made up. Hugs all round!", sq_a_, sq_b_);
             shown++;
         }

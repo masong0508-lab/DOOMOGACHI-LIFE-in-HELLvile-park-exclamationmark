@@ -538,7 +538,10 @@ static const DoomoImage *legs_image(const CrView *v, int status, int expr)
     const DoomoImage *f = body_image(v, status, expr);
     int lw = LEGS_W(crl.big), x0 = (FIGURE_W - lw) / 2, y0 = FIGURE_H - lw, r, c;
     if (!f) return NULL;
-    if (cr.pix_kind != CRB_LEGS || cr.pix_key != f->uid || !cr.img.uid) {
+    /* The same source has a different crop on handheld and large
+     * layouts. Never keep a crop made for the previous screen class. */
+    if (cr.pix_kind != CRB_LEGS || cr.pix_key != f->uid ||
+        cr.img.w != lw || cr.img.h != lw || !cr.img.uid) {
         for (r = 0; r < lw; r++)
             for (c = 0; c < lw; c++) cr.pix[r * lw + c] = f->pix[(y0 + r) * FIGURE_W + x0 + c];
         cr.img.w = (uint16_t)lw;
@@ -564,6 +567,9 @@ static const DoomoImage *turn_image(const CrView *v, int status, int *flip, int 
     if (back) anim = 0;
     key = look_hash(&v->look) ^ deep_hash(&v->dl, 0) * 3u ^ (uint32_t)(view * 31 + anim * 977 + status * 7) ^
           0xF1670000u ^ (uint32_t)locked << 20;
+    /* The lavender overlay depends on the comparison look as well
+     * as the rendered fighter. A changed base invalidates it. */
+    if (locked) key ^= look_hash(&v->base) * 7u ^ deep_hash(&v->db, 0) * 11u;
     if (cr.pix_kind != CRB_FIGHTER || cr.pix_key != key || !cr.img.uid) {
         fighter_render_d(&v->look, &v->dl, status, view, anim, -1, cr.pix);
         if (locked) {

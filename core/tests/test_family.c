@@ -1166,6 +1166,35 @@ TEST(family_social_events_refuse_absent_town_residents)
     CHECK(!family_squabble_pending());
 }
 
+TEST(family_reconciliation_restores_social_needs_only_when_present)
+{
+    int a, b, edges;
+    fresh_free_play();
+    a = adult_open(0);
+    b = a < 0 ? -1 : adult_open(a + 1);
+    CHECK(a >= 0 && b >= 0);
+    if (a < 0 || b < 0) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    CHECK(family_add(b, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    town_res(a)->flags &= (uint8_t)~RF_TRAVELER;
+    town_res(b)->flags &= (uint8_t)~RF_TRAVELER;
+    town_res(a)->stat[STAT_SOCIAL] = 40;
+    town_res(b)->stat[STAT_SOCIAL] = 60;
+    edges = doomo_town.edge_count;
+    family_freewill_set(FAMILY_WILL_SUBCONSCIOUS);
+    CHECK(family_squabble_start(a, b));
+    town_res(b)->flags |= RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 0);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 40);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 60);
+    town_res(b)->flags &= (uint8_t)~RF_TRAVELER;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], 42);
+    CHECK_EQ(town_res(b)->stat[STAT_SOCIAL], 62);
+    CHECK_EQ(doomo_town.edge_count, edges);
+    CHECK(!family_squabble_pending());
+}
+
 TEST(family_random_disaster_skips_away_helper)
 {
     int away, home;
