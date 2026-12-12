@@ -339,3 +339,23 @@ bitset words. Native LOS fixtures cover moving geometry and strict
 distance ties on four heavy maps. The real opening replay and
 manual-player combat still require the native CI build and mGBA
 measurements; no FPS increase is claimed from source changes alone.
+
+## Opening encounter: crowded movement and diagnostic profile
+
+Keep the 10.9 drawn FPS opening replay as the unchanged baseline.
+The collision overlap escape test now uses exact squared distances
+and a single floored root only in the ambiguous tie band; a move
+still cannot approach a blocker or remain at the same rounded
+distance. Once a retry has found a map-blocked footprint, subsequent
+probes consult the same walk-local map-fit cache before the body
+scan, without retaining it across a successful move or tick.
+The native hit-check fixture covers close and distant movement,
+fractional distance ties, and the strict overlap radius.
+
+`make -C gba profile-cathedral-opening` separately replays the
+opening from the canonical generated script's prefix and samples
+the active CPU, including slow-frame attribution. The normal
+three-window FPS replay is untouched. CI includes the profile;
+the profile sample is not a substitute for the canonical drawn
+FPS, and no speedup is claimed before the real build and emulator
+results are available.

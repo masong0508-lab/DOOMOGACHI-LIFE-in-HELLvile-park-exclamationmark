@@ -870,6 +870,26 @@ static int demon_speed(const DoomoActor *a)
     return s;
 }
 
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* Called only when the proposed center is strictly within the combined
+ * collision radius. A move may escape an overlap only if its floored
+ * distance strictly increases. Use the resident exact ARM square helper
+ * twice, rather than signed software-wide products of the displacement.
+ * If both squares lie within one integer-root bin, their difference is
+ * at most 2*k, with k < radius. A large difference proves escape;
+ * resolve the narrow tie band with one root and its next boundary. */
+int actor_overlap_escape(fix16 ox, fix16 oy, fix16 nx, fix16 ny, fix16 radius)
+{
+    uint64_t old = actor_range_sq(ox, oy);
+    uint64_t next = actor_range_sq(nx, ny);
+    fix16 d;
+    if (old >= next) return 0;
+    if (next - old >= (uint64_t)(uint32_t)radius * 2u) return 1;
+    d = fx_dist_from_sq(old);
+    return next >= actor_range_sq(d + 1, 0);
+}
+#endif
+
 /* The optional near list is a conservative broad phase for demon_walk's
  * repeated failed directions. The exact overlap, z and map checks below
  * remain untouched; a null list retains the original all-actor search. */
@@ -881,6 +901,19 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
     fix16 nx = a->x + dx, ny = a->y + dy;
     int fl, z = FIX2INT(a->z), i, j;
     int flying = (a->flags & AF_FLYING) != 0;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    int fitted = 0;
+    /* A preceding retry already found a map obstruction. Prefer the
+     * walk-local map-fit cache for later probes, before scanning a crowd
+     * of bodies. Failed probes cannot change the actor's altitude, map
+     * cells or mover heights; a successful move discards the cache. */
+    if (fit && ((fit->key[0] && !fit->fits[0]) ||
+                (fit->key[1] && !fit->fits[1]))) {
+        if (!actor_walk_fits(fit, nx, ny, a->radius, z, a->height,
+                             flying ? 255 : DOOMO_STEP_UP, &fl)) return 0;
+        fitted = 1;
+    }
+#endif
     /* Check nearby blocking bodies before scanning tile heights. A crowded
      * doorway rejects most candidate steps here, saving 1-4 collision
      * cell and mover queries per rejected step without changing outcomes. */
@@ -915,16 +948,21 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
              * distances round down to the same fixed-point value.
              * Compare squared distances first, avoiding two roots when
              * moving toward the blocker or clearly away from it. */
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            if (!actor_overlap_escape(o->x - a->x, o->y - a->y,
+                                      ddx, ddy, rr)) return 0;
+#else
             int64_t change = (int64_t)dx * (2 * (int64_t)ddx + dx) +
                              (int64_t)dy * (2 * (int64_t)ddy + dy);
             if (change >= 0) return 0;
             if (change > -2 * (int64_t)rr &&
                 fx_dist(o->x - a->x, o->y - a->y) >= fx_dist(ddx, ddy)) return 0;
+#endif
         }
     }
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-    if (!actor_walk_fits(fit, nx, ny, a->radius, z, a->height,
-                         flying ? 255 : DOOMO_STEP_UP, &fl)) return 0;
+    if (!fitted && !actor_walk_fits(fit, nx, ny, a->radius, z, a->height,
+                                    flying ? 255 : DOOMO_STEP_UP, &fl)) return 0;
 #else
     (void)fit;
     if (!cw_fits(nx, ny, a->radius, z, a->height,

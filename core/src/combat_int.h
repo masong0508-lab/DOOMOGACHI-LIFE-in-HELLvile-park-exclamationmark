@@ -215,6 +215,8 @@ typedef struct ActorWalkFit {
  * here even though other production ports do not call it. */
 int actor_walk_fits(ActorWalkFit *cache, fix16 x, fix16 y, int r,
                     int z, int h, int step, int *fl);
+/* GBA/hit-check: proposed position must already be strictly inside radius. */
+int actor_overlap_escape(fix16 ox, fix16 oy, fix16 nx, fix16 ny, fix16 radius);
 /* Line of sight between two points (world fix16, z world units). */
 int  cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1);
 /* GBA and native hit-check: exact distance reuse and nearer-only LOS. */

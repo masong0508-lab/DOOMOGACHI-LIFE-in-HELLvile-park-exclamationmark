@@ -790,6 +790,37 @@ TEST(combat_cathedral_distance_reuse_matches_los_and_strict_order)
     }
 }
 
+TEST(combat_overlap_escape_keeps_exact_fixed_point_ties)
+{
+    uint32_t seed = 0x6eb1f571u;
+    unsigned i, checked = 0, ties = 0;
+    for (i = 0; i < 100000; ++i) {
+        fix16 r = INT2FIX(1 + (int)(trace_test_next(&seed) % 128u));
+        fix16 nx = (fix16)(trace_test_next(&seed) % (2u * (uint32_t)r)) - r;
+        fix16 ny = (fix16)(trace_test_next(&seed) % (2u * (uint32_t)r)) - r;
+        fix16 ox, oy, before, after;
+        if (i & 1u) {
+            /* Very small deltas exercise same-floored-distance ties. */
+            ox = nx + (fix16)(trace_test_next(&seed) % 5u) - 2;
+            oy = ny + (fix16)(trace_test_next(&seed) % 5u) - 2;
+        } else {
+            ox = nx + (fix16)(trace_test_next(&seed) % INT2FIX(32)) - INT2FIX(16);
+            oy = ny + (fix16)(trace_test_next(&seed) % INT2FIX(32)) - INT2FIX(16);
+        }
+        after = fx_dist(nx, ny);
+        if (after >= r) continue;
+        before = fx_dist(ox, oy);
+        CHECK_EQ(actor_overlap_escape(ox, oy, nx, ny, r), before < after);
+        if (before == after) ++ties;
+        ++checked;
+        if (test_failed_now()) return;
+    }
+    CHECK(checked > 50000);
+    CHECK(ties > 1000);
+    CHECK(!actor_overlap_escape(0, 1, 1, 1, INT2FIX(1)));
+    CHECK(actor_overlap_escape(0, 0, 1, 0, INT2FIX(1)));
+}
+
 TEST(combat_trace_reuses_exact_boundary_height)
 {
     fix16 x = INT2FIX(10 * CELLU + CELLU / 2);
