@@ -107,6 +107,38 @@ int main(void) {
         }
         printf("Reference sprite ordering: 20000 layouts, %u entries, 0 mismatches\n",entries);
     }
+    {
+        /* Exact texel coordinates for clipped spans, both orientations,
+         * minification and magnification, including 16-bit image limits. */
+        unsigned samples=0;
+        for(trial=0;trial<50000;trial++){
+            uint32_t source,span,start,len,k;
+            DoomoSpriteAxis axis;
+            seed=seed*1664525u+1013904223u;
+            source=1u+((seed>>8)%65535u);
+            seed=seed*1664525u+1013904223u;
+            span=1u+((seed>>8)%65535u);
+            if(trial%5u==0)source=1u;
+            if(trial%5u==1)span=1u;
+            if(trial%5u==2)source=span;
+            if(trial%5u==3){source=65535u;span=65535u;}
+            seed=seed*1664525u+1013904223u;
+            start=(seed>>8)%span;
+            if(trial%7u==0)start=0;
+            if(trial%7u==1)start=span-1u;
+            len=span-start;
+            if(len>128u)len=128u;
+            axis=doomo_sprite_axis_init(start,source,span);
+            for(k=0;k<len;k++){
+                uint32_t want=(uint32_t)(((uint64_t)(start+k)*source)/span);
+                uint32_t got=doomo_sprite_axis_next(&axis);
+                CHECK(got==want && got<source);
+                CHECK(source-1u-got==source-1u-want);
+                ++samples;
+            }
+        }
+        printf("Reference sprite sampling: 50000 clipped spans, %u samples, 0 mismatches\n",samples);
+    }
     printf("Reference ray depth clips: %u checks, 0 failures; 96-step rays, duplicate depths and late occlusion\n",checks);
     return 0;
 }

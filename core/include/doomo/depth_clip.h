@@ -60,4 +60,23 @@ static inline void doomo_sprite_insert(int64_t *depth,int16_t *order,int n,
     }
     depth[lo]=d;order[lo]=idx;
 }
+/* Exact nearest-neighbour texel stepping for clipped sprite spans.
+ * start < span; source and span are nonzero and at most 65535.
+ * The initial product fits uint32_t. After setup each sample uses
+ * additions and one carry, including minification (step > 1). */
+typedef struct { uint32_t texel,rem,step,inc,span; } DoomoSpriteAxis;
+static inline DoomoSpriteAxis doomo_sprite_axis_init(uint32_t start,uint32_t source,uint32_t span)
+{
+    uint32_t num=start*source;
+    DoomoSpriteAxis a={num/span,num%span,source/span,source%span,span};
+    return a;
+}
+static inline uint32_t doomo_sprite_axis_next(DoomoSpriteAxis *a)
+{
+    uint32_t texel=a->texel;
+    a->texel+=a->step;
+    a->rem+=a->inc;
+    if(a->rem>=a->span){a->rem-=a->span;++a->texel;}
+    return texel;
+}
 #endif
