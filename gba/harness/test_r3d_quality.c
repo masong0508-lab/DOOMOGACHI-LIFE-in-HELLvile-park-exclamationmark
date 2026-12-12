@@ -111,6 +111,36 @@ static void sprite_order_parity(void)
     }
 }
 
+static void offscreen_parity(void)
+{
+    int vh, edge, delta, h, sy, hh;
+    /* Test exact half-pixel boundaries, subpixel sprites and tall
+     * sprites spanning both edges, for every supported view height. */
+    for (vh = 8; vh <= 160; ++vh) {
+        for (edge = 0; edge <= 1; ++edge)
+            for (delta = -4097; delta <= 4097; delta += 17)
+                for (h = 1; h <= (160 << 12); h = h * 3 + 1) {
+                    int top12 = (edge ? vh << 12 : -h) + delta;
+                    int r0 = (top12 + 0x800) >> 12;
+                    int r1 = (top12 + h + 0x800) >> 12;
+                    if (r0 < 0) r0 = 0;
+                    if (r1 > vh) r1 = vh;
+                    CHECK(!r3d_body_offscreen(top12, h, vh) || r1 <= r0);
+                }
+        for (hh = 1; hh <= 12; ++hh)
+            for (sy = -13; sy <= vh + 13; ++sy) {
+                int a = sy - hh, b = sy + hh;
+                if (a < 0) a = 0;
+                if (b > vh) b = vh;
+                CHECK(r3d_shadow_offscreen(sy, hh, vh) == (b <= a));
+            }
+        CHECK(r3d_body_offscreen(0x7ff - 4096, 4096, vh));
+        CHECK(!r3d_body_offscreen(0x800 - 4096, 4096, vh));
+        CHECK(!r3d_body_offscreen((vh << 12) - 0x801, 4096, vh));
+        CHECK(r3d_body_offscreen((vh << 12) - 0x800, 4096, vh));
+    }
+}
+
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -212,8 +242,31 @@ int main(void)
                                        ncol, x0, x1, depth) == span_oracle(counts, clips, ncol, x0, x1, depth));
         }
     }
+    /* Exercise the new narrow-span whole-bin shortcut with a
+     * containing bin known closed, equality, and a reopened ray. */
+    {
+        int32_t x0 = (2 << 13) + 1, x1 = (4 << 13) - 0x17ff;
+        const R3DClip (*cp)[R3D_MAXCP] = (const R3DClip (*)[R3D_MAXCP])clips;
+        memset(counts, 0, sizeof counts);
+        for (c = 0; c < 8; ++c) {
+            counts[c] = 1;
+            clips[c][0] = (R3DClip){ 100, 50, 50 };
+            CHECK(r3d_closed_depth(clips[c], 1) == 100);
+        }
+        r3d_wall_bounds(counts, cp, 8, b);
+        CHECK(!r3d_wall_span_hidden(b, counts, cp, 8, x0, x1, 99));
+        CHECK(r3d_wall_span_hidden(b, counts, cp, 8, x0, x1, 100));
+        clips[2][0].bot = 51;
+        r3d_wall_bounds(counts, cp, 8, b);
+        CHECK(r3d_closed_depth(clips[2], 1) == UINT16_MAX);
+        CHECK(!r3d_wall_span_hidden(b, counts, cp, 8, x0, x1, 100));
+        clips[2][0] = (R3DClip){ UINT16_MAX, 50, 50 };
+        CHECK(r3d_closed_depth(clips[2], 1) == UINT16_MAX);
+        CHECK(r3d_closed_depth(clips[2], 0) == UINT16_MAX);
+    }
     clip_take_parity();
     sprite_order_parity();
+    offscreen_parity();
     printf("3D quality, wall-bin span, checkpoint and sprite order parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }

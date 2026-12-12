@@ -78,6 +78,41 @@ static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p
     }
 }
 
+/* Reject only the same fully off-screen rounded intervals as the sprite
+ * renderer. The shadow is independent of the body and must be tested
+ * against its own (maximum) vertical extent. */
+static inline int r3d_body_offscreen(int32_t top12, int32_t height12, int vh)
+{
+    return top12 >= (vh << 12) - 0x800 ||
+           top12 + height12 < 0x800;
+}
+
+static inline int r3d_shadow_offscreen(int sy, int hh, int vh)
+{
+    return sy + hh <= 0 || sy - hh >= vh;
+}
+
+/* The last checkpoint is four bytes, word aligned in the GBA arena.
+ * One packed read replaces the separate depth/top/bottom reads in
+ * the per-ray closure tests. An open or saturated ray is unknown. */
+static inline unsigned r3d_closed_depth(const R3DClip *clips, unsigned n)
+{
+    if (!n) return UINT16_MAX;
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    uint32_t word;
+#if defined(__arm__)
+    __builtin_memcpy(&word, __builtin_assume_aligned(clips + n - 1, 4), 4);
+#else
+    memcpy(&word, clips + n - 1, 4);
+#endif
+    return ((word >> 16) & 255u) >= (word >> 24) ?
+           word & 65535u : UINT16_MAX;
+#else
+    const R3DClip *last = clips + n - 1;
+    return last->top >= last->bot ? last->d8 : UINT16_MAX;
+#endif
+}
+
 enum { WALL_BIN_SHIFT = 3, WALL_BIN_N = (R3D_MAXCOLS + 7) >> WALL_BIN_SHIFT };
 /* The old ray-by-ray scan still visited the remaining columns of a bin
  * after finding an open ray. Skip the rest of that bin outright; its
@@ -93,12 +128,9 @@ static inline unsigned r3d_wall_bounds(const uint8_t *counts, const R3DClip clip
         unsigned depth = 0;
         if (stop > ncol) stop = ncol;
         for (c = first; c < stop; ++c) {
-            int n = counts[c];
-            const R3DClip *end;
-            if (!n) { depth = UINT16_MAX; break; }
-            end = &clips[c][n - 1];
-            if (end->top < end->bot || end->d8 == UINT16_MAX) { depth = UINT16_MAX; break; }
-            if (end->d8 > depth) depth = end->d8;
+            unsigned closed = r3d_closed_depth(clips[c], counts[c]);
+            if (closed == UINT16_MAX) { depth = UINT16_MAX; break; }
+            if (closed > depth) depth = closed;
         }
         bins[first >> WALL_BIN_SHIFT] = (uint16_t)depth;
         if (depth > far) far = depth;
@@ -115,11 +147,8 @@ static inline int r3d_rays_hidden(const uint8_t *counts,
 {
     int c;
     for (c = start; c < end; ++c) {
-        int n = counts[c];
-        const R3DClip *last;
-        if (!n) return 0;
-        last = &clips[c][n - 1];
-        if (last->d8 == UINT16_MAX || last->d8 > depth || last->top < last->bot) return 0;
+        unsigned closed = r3d_closed_depth(clips[c], counts[c]);
+        if (closed == UINT16_MAX || closed > depth) return 0;
     }
     return 1;
 }
@@ -133,8 +162,15 @@ static inline int r3d_wall_span_hidden(const uint16_t bins[WALL_BIN_N], const ui
     if (start < 0) start = 0;
     if (end > ncol) end = ncol;
     if (start >= end) return 0;
-    if (end - start <= 4)
+    if (end - start <= 4) {
+        /* Most distant billboards occupy just a few rays. A closed
+         * containing bin proves the entire span without reading any
+         * checkpoints; partial/open bins retain the exact ray test. */
+        b = start >> WALL_BIN_SHIFT;
+        if (b == ((end - 1) >> WALL_BIN_SHIFT) &&
+            bins[b] != UINT16_MAX && depth >= bins[b]) return 1;
         return r3d_rays_hidden(counts, clips, start, end, depth);
+    }
     for (b = start >> WALL_BIN_SHIFT; b <= (end - 1) >> WALL_BIN_SHIFT; ++b) {
         int first, stop, a, z;
         if (bins[b] != UINT16_MAX && depth >= bins[b]) continue;

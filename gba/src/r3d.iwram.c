@@ -619,7 +619,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         int cs = (cx12 - hw12 - 0x1000 + 0x1FFF) >> 13, ce = (cx12 + hw12 - 0x1000) >> 13;
         if (cs < 0) cs = 0;
         if (ce >= f->ncol) ce = f->ncol - 1;
-        if (hw12 > 0) {
+        if (hw12 > 0 && !r3d_shadow_offscreen(sy, hh, f->vh)) {
             /* The old ellipse used r=floor(256*abs(dx)/hw12), then
              * q=256-floor(r*r/256), and chose four bands by q>192,
              * q>112, q>48. Those three boundaries are EXACTLY
@@ -657,6 +657,9 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         }
     }
 
+    /* A visible shadow can accompany an entirely clipped body. The
+     * shadow above is independent; no body column can write a pixel. */
+    if (r1 <= r0) return;
     if (s->pairs) {
         draw_sprite_pairs(s, r0, r1, vr0);
         return;
@@ -665,20 +668,22 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         const uint32_t dv = s->step16;
         uint32_t u16 = s->u16_start;
         const uint32_t du16 = dv << 1;
+        const uint8_t *cm = r3d_cmrow[s->level];
         for (c = c0; c < cend; c++, u16 += du16) {
             int u, top, bot, ya, yb;
             uint32_t v;
-            const uint8_t *cm;
             uint16_t *p;
-            u = (int32_t)u16 >> 16;
-            if (u >= iw) u = iw - 1;
-            if (u < 0) u = 0;
-            if (s->flags & BB_FLIPX) u = iw - 1 - u;
             r3d_clip_at(c, d8, &top, &bot);
             ya = r0 > top ? r0 : top;
             yb = r1 < bot ? r1 : bot;
             if (ya >= yb) continue;
-            cm = r3d_cmrow[s->level];
+            /* Only resolve a texel coordinate for columns that can
+             * actually draw. The UV accumulator still advances for
+             * every column, including occluded ones. */
+            u = (int32_t)u16 >> 16;
+            if (u >= iw) u = iw - 1;
+            if (u < 0) u = 0;
+            if (s->flags & BB_FLIPX) u = iw - 1 - u;
             if (s->trans) {
                 /* every other pixel, checkerboard alternating per frame */
                 ya += (ya + c + (int)f->frame) & 1;

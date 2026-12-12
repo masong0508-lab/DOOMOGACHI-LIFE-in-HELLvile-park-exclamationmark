@@ -578,6 +578,11 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         s.h12 = h12;
         s.ytop12 = small_effect ? effect_center12 - h12 / 2 :
                    r3f.hor12 + R3D_MULSHR(r3f.ez - (b->z + wh16), k8, 12);
+        /* A shadowless sprite wholly above/below the viewport cannot
+         * write a pixel. Skip the reciprocal, lighting and texture
+         * setup, using the same half-pixel rounding as r3d_draw_sprite. */
+        if (!(b->flags & BB_SHADOW) && r3d_body_offscreen(s.ytop12, h12, r3f.vh))
+            continue;
         {
             uint32_t den = scale * (uint32_t)k8;
             s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
@@ -1266,7 +1271,7 @@ void plat_view3d(const DoomoView3D *v)
     t1 = gba_cycles();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;
-    if (r3f.indoors || v->collect_sprites) {
+    if (v->collect_sprites || (r3f.indoors && v->sprites && v->sprite_count > 0)) {
         far = wall_depth_bounds(bins);
         opaque_bins = bins;
     }
