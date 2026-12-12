@@ -448,3 +448,39 @@ priority, keys and moving geometry. Full emulator timing is still
 required. This change accelerates the demo planner only; real
 player rendering and enemy simulation are covered by the merged
 earlier changes and are measured separately.
+
+## Sprite rasterization: reuse exact magnified texel rows
+
+PR #40 passes native and GBA tests: automated opening 13.3 FPS
+(up from 12.1 on the integrated baseline), middle 13.6, late 27.0.
+Manual opening remains 26.9/27.6 FPS. The initial opaque-path PR #41
+passed its 1,920 pixel fixtures but showed no meaningful gameplay
+gain, so do not merge that implementation. Retain the old general
+kernel and specialize spans of at least eight rows with <= 0.75
+texel/row: load and shade both source pixels once until the exact
+fractional carry advances a source row. Fully transparent rows
+skip VRAM; partially transparent rows retain their own background
+byte even when the source texel repeats.
+
+A compiled UBSan standalone model compared 4,183,756 destination
+rows across 50,000 synthetic magnification cases with no mismatch;
+source byte loads went from 8,367,512 to 3,206,662 in that synthetic
+workload. The isolated ARM fragment assembled for ARM7TDMI.
+The ROM test now includes 3,200 cases, per-row/page background,
+fractional and integer start rows, threshold neighbours, lane flips,
+and a separate optional magnified-opaque baseline timing gate.
+Actual sprite cycle and gameplay FPS gains are not established yet.
+
+### Fast-memory budget correction
+
+The first magnified-pair revision failed the GBA linker's 6 KiB
+main-stack assertion. The passing main ROM uses a 11,224-byte 3D
+overlay and has just 60 bytes of headroom. Retain the stack
+assertion. Share the duplicated distant-floor/ceiling store
+kernel, with its signed row-table stride and existing computed
+entry for 1..16 writes. Compact the magnified-pair path into a
+single cached shade and background-mask loop. Fully transparent
+pairs still make no VRAM access; each partially transparent
+destination row reads its own background. The general sprite
+path is unchanged. Full ROM linking, memory report, frame
+parity and timings are required before release.
