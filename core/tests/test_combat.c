@@ -7,6 +7,8 @@
  * through their menus. Screens land in the test tmp dir. */
 #include "test.h"
 #include "../src/combat_int.h"
+#include "../src/actor_stripes.h"
+#include "../src/combat_bot_grid.h"
 #include "../src/weld_int.h"
 
 static void frame(uint32_t b) { plat_begin_frame(); doomo_frame(b); plat_end_frame(); }
@@ -658,6 +660,94 @@ TEST(combat_bounded_trace_matches_wide_on_priority_maps)
     }
 }
 
+TEST(combat_horizontal_trace_preserves_fractional_contacts)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+                              MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint32_t seed = 0x62461f3du;
+    unsigned m, i;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 8192; ++i) {
+            fix16 x, y, z, dx, dy, limit, a, b, ax, ay, az, bx, by, bz;
+            int height;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            cx = (int)(trace_test_next(&seed) % doomo_map.w);
+            cy = (int)(trace_test_next(&seed) % doomo_map.h);
+            x = INT2FIX(cx * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            y = INT2FIX(cy * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            if (i & 1u) height = cw_floor(cx, cy);
+            else height = cw_ceil(cx, cy);
+            z = INT2FIX(height) + (fix16)(i % 3u) - 1;
+            if (i % 5u == 0) z = INT2FIX(cw_floor(cx,cy) + 32) + FIX_HALF;
+            if (i % 17u == 0) z = INT32_MIN;
+            if (i % 19u == 0) z = INT32_MAX;
+            dx = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            dy = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            limit = (fix16)(trace_test_next(&seed) % (40u * CELLU * 65536u + 1u));
+            if (i % 7u == 0) dx = 0;
+            if (i % 11u == 0) dy = 0;
+            if (i % 13u == 0) dx = dy;
+            if (i % 23u == 0) { x = INT2FIX(cx * CELLU); y = INT2FIX(cy * CELLU); }
+            if (i % 29u == 0) limit = 0;
+            a = cw_trace_reference(x,y,z,dx,dy,0,limit,&ax,&ay,&az);
+            b = cw_trace(x,y,z,dx,dy,0,limit,&bx,&by,&bz);
+            CHECK_MSG(a == b && ax == bx && ay == by && az == bz,
+                      "horizontal trace parity map %d case %u", ids[m], i);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
+TEST(combat_sloped_trace_skips_unreachable_plane_divisions)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+                              MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    static const fix16 slopes[] = { -65536, -32768, -8192, -257, -1,
+                                    1, 257, 8192, 32768, 65536 };
+    uint32_t seed = 0xd2bc8ad1u;
+    unsigned m, i;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 8192; ++i) {
+            fix16 x, y, z, dx, dy, slope, limit, a, b, ax, ay, az, bx, by, bz;
+            int plane;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            cx = (int)(trace_test_next(&seed) % doomo_map.w);
+            cy = (int)(trace_test_next(&seed) % doomo_map.h);
+            x = INT2FIX(cx * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            y = INT2FIX(cy * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            slope = slopes[i % (sizeof slopes / sizeof slopes[0])];
+            plane = slope < 0 ? cw_floor(cx,cy) : cw_ceil(cx,cy);
+            z = INT2FIX(plane) + (fix16)(i % 3u) - 1;
+            if (i & 4u) z = INT2FIX(cw_floor(cx,cy) + 32) + FIX_HALF;
+            dx = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            dy = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            limit = (fix16)(trace_test_next(&seed) % (40u * CELLU * 65536u + 1u));
+            if (i % 7u == 0) dx = 0;
+            if (i % 11u == 0) dy = 0;
+            if (i % 13u == 0) dx = dy;
+            if (i % 23u == 0) { x = INT2FIX(cx * CELLU); y = INT2FIX(cy * CELLU); }
+            if (i % 29u == 0) limit = 0;
+            a = cw_trace_reference(x,y,z,dx,dy,slope,limit,&ax,&ay,&az);
+            b = cw_trace(x,y,z,dx,dy,slope,limit,&bx,&by,&bz);
+            CHECK_MSG(a == b && ax == bx && ay == by && az == bz,
+                      "sloped trace parity map %d case %u", ids[m], i);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
 static int reference_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
 {
     fix16 dx = x1 - x0, dy = y1 - y0, dist = fx_dist(dx, dy);
@@ -710,6 +800,73 @@ TEST(combat_open_camera_arms_match_full_trace)
         cell->wall = 1;
         CHECK(!cw_camera_open_box(x, y, 0, x, y, INT2FIX(16)));
         *cell = original;
+    }
+}
+
+TEST(combat_short_clear_los_matches_reference)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+        MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint32_t seed = 0x63bdea19u;
+    unsigned m, i, clear = 0, blocked = 0;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 8192; ++i) {
+            fix16 x0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            int angle = (int)(trace_test_next(&seed) & DOOMO_ANG_MASK);
+            int length = 4 + (int)(trace_test_next(&seed) % 125u);
+            fix16 x1 = x0 + fx_cos(angle) * length;
+            fix16 y1 = y0 + fx_sin(angle) * length;
+            int z0, z1, want;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            if ((i & 7u) == 0) {
+                x0 = (x0 & -INT2FIX(CELLU)) + ((i & 8u) ? 1 : -1);
+                x1 = x0 + fx_cos(angle) * length;
+            }
+            z0 = cw_floor(FIX2INT(x0) / CELLU, FIX2INT(y0) / CELLU) +
+                 (int)(trace_test_next(&seed) % 81u) - 8;
+            z1 = z0 + (int)(trace_test_next(&seed) % 65u) - 32;
+            want = reference_los(x0, y0, z0, x1, y1, z1);
+            CHECK_MSG(cw_los(x0, y0, z0, x1, y1, z1) == want,
+                      "short LOS map %d case %u", ids[m], i);
+            if (want) ++clear; else ++blocked;
+            if (test_failed_now()) return;
+        }
+    }
+    CHECK(clear > 100);
+    CHECK(blocked > 100);
+}
+
+TEST(combat_bot_static_grid_matches_height_contract)
+{
+    uint32_t seed = 0x1d83ace7u;
+    unsigned i;
+    for (i = 0; i < 100000; ++i) {
+        DoomoCell cur = {0}, n = {0};
+        int allow = (int)(i & 1u), from, to, ceiling, expected;
+        cur.floor_h = (int8_t)trace_test_next(&seed);
+        n.floor_h = (int8_t)trace_test_next(&seed);
+        n.ceil_h = (int8_t)trace_test_next(&seed);
+        n.ceil_tex = i % 5u == 0 ? DOOMO_TEX_SKY : TEX_BONE_WALL;
+        cur.flags = (uint8_t)trace_test_next(&seed);
+        n.flags = (uint8_t)trace_test_next(&seed);
+        n.wall = i % 11u == 0;
+        from = cur.floor_h * DOOMO_HEIGHT_STEP;
+        to = n.floor_h * DOOMO_HEIGHT_STEP;
+        ceiling = n.ceil_tex == DOOMO_TEX_SKY ? SKY_CEIL :
+                  n.ceil_h * DOOMO_HEIGHT_STEP;
+        if (n.wall || ((n.flags & CELL_LAVA) && !allow)) expected = 0;
+        else if ((cur.flags & CELL_LIFT) || (n.flags & (CELL_LIFT | CELL_DOOR))) expected = -1;
+        else expected = to - from <= DOOMO_STEP_UP &&
+                        ceiling - (from > to ? from : to) >= DOOMO_CROUCH_HEIGHT;
+        CHECK_EQ(bot_static_edge(&cur, &n, allow), expected);
+        if (test_failed_now()) return;
     }
 }
 
@@ -788,6 +945,67 @@ TEST(combat_cathedral_distance_reuse_matches_los_and_strict_order)
             if (test_failed_now()) return;
         }
     }
+}
+
+TEST(combat_incremental_stripes_match_rebuild)
+{
+    ActorStripes live = {0}, ref;
+    int x[ACTOR_MAX] = {0}, y[ACTOR_MAX] = {0};
+    uint8_t radius[ACTOR_MAX] = {0}, used[ACTOR_MAX] = {0};
+    uint32_t seed = 0x37bf81cdu;
+    unsigned i, k;
+    for (i = 0; i < 12000; ++i) {
+        unsigned slot = trace_test_next(&seed) % ACTOR_MAX;
+        if (i % 3u == 0) {
+            used[slot] = 0;
+            actor_stripes_remove(&live, slot);
+        } else {
+            used[slot] = 1;
+            x[slot] = (int)(trace_test_next(&seed) % 4352u) - 128;
+            y[slot] = (int)(trace_test_next(&seed) % 4352u) - 128;
+            radius[slot] = (uint8_t)(trace_test_next(&seed) % 64u);
+            actor_stripes_set(&live, slot, x[slot], y[slot], radius[slot]);
+        }
+        actor_stripes_reset(&ref);
+        for (k = 0; k < ACTOR_MAX; ++k) if (used[k])
+            actor_stripes_set(&ref, k, x[k], y[k], radius[k]);
+        CHECK_EQ(live.largest, ref.largest);
+        CHECK(!memcmp(live.bits, ref.bits, sizeof live.bits));
+        CHECK(!memcmp(live.place, ref.place, sizeof live.place));
+        CHECK(!memcmp(live.count, ref.count, sizeof live.count));
+        if (test_failed_now()) return;
+    }
+}
+
+TEST(combat_overlap_escape_keeps_exact_fixed_point_ties)
+{
+    uint32_t seed = 0x6eb1f571u;
+    unsigned i, checked = 0, ties = 0;
+    for (i = 0; i < 100000; ++i) {
+        fix16 r = INT2FIX(1 + (int)(trace_test_next(&seed) % 128u));
+        fix16 nx = (fix16)(trace_test_next(&seed) % (2u * (uint32_t)r)) - r;
+        fix16 ny = (fix16)(trace_test_next(&seed) % (2u * (uint32_t)r)) - r;
+        fix16 ox, oy, before, after;
+        if (i & 1u) {
+            /* Very small deltas exercise same-floored-distance ties. */
+            ox = nx + (fix16)(trace_test_next(&seed) % 5u) - 2;
+            oy = ny + (fix16)(trace_test_next(&seed) % 5u) - 2;
+        } else {
+            ox = nx + (fix16)(trace_test_next(&seed) % INT2FIX(32)) - INT2FIX(16);
+            oy = ny + (fix16)(trace_test_next(&seed) % INT2FIX(32)) - INT2FIX(16);
+        }
+        after = fx_dist(nx, ny);
+        if (after >= r) continue;
+        before = fx_dist(ox, oy);
+        CHECK_EQ(actor_overlap_escape(ox, oy, nx, ny, r), before < after);
+        if (before == after) ++ties;
+        ++checked;
+        if (test_failed_now()) return;
+    }
+    CHECK(checked > 50000);
+    CHECK(ties > 1000);
+    CHECK(!actor_overlap_escape(0, 1, 1, 1, INT2FIX(1)));
+    CHECK(actor_overlap_escape(0, 0, 1, 0, INT2FIX(1)));
 }
 
 TEST(combat_trace_reuses_exact_boundary_height)

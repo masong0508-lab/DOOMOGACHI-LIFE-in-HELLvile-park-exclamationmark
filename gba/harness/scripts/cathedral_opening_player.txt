@@ -1,0 +1,59 @@
+# Independent manual-input opening stress test. Same setup and
+# turn/fire sequence as the generated Cathedral fighting census.
+# No demo flag, no autopilot, no altered difficulty or quality.
+wait 40
+expect-log doomo: init
+sync on 61
+opt 63 0
+seed 1
+scene TITLE
+wait 2
+push BREACH 5
+wait 40
+expect-scene BREACH
+press A
+wait 12
+down UP
+wait 48
+release UP
+fps start
+down A
+down RIGHT
+wait 55
+release RIGHT
+down LEFT
+wait 45
+release LEFT
+down UP
+wait 30
+release A
+expect-fps 1 cathedral opening player first
+release UP
+shot cathedral_opening_player_first
+seed 1
+scene TITLE
+wait 2
+push BREACH 5
+wait 40
+expect-scene BREACH
+press A
+wait 12
+press SELECT
+wait 12
+down UP
+wait 48
+release UP
+fps start
+down A
+down RIGHT
+wait 55
+release RIGHT
+down LEFT
+wait 45
+release LEFT
+down UP
+wait 30
+release A
+expect-fps 1 cathedral opening player third
+release UP
+shot cathedral_opening_player_third

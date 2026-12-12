@@ -339,3 +339,91 @@ bitset words. Native LOS fixtures cover moving geometry and strict
 distance ties on four heavy maps. The real opening replay and
 manual-player combat still require the native CI build and mGBA
 measurements; no FPS increase is claimed from source changes alone.
+
+## Opening encounter: crowded movement and diagnostic profile
+
+Keep the 10.9 drawn FPS opening replay as the unchanged baseline.
+The collision overlap escape test now uses exact squared distances
+and a single floored root only in the ambiguous tie band; a move
+still cannot approach a blocker or remain at the same rounded
+distance. Once a retry has found a map-blocked footprint, subsequent
+probes consult the same walk-local map-fit cache before the body
+scan, without retaining it across a successful move or tick.
+The native hit-check fixture covers close and distant movement,
+fractional distance ties, and the strict overlap radius.
+
+`make -C gba profile-cathedral-opening` separately replays the
+opening from the canonical generated script's prefix and samples
+the active CPU, including slow-frame attribution. The normal
+three-window FPS replay is untouched. CI includes the profile;
+the profile sample is not a substitute for the canonical drawn
+FPS, and no speedup is claimed before the real build and emulator
+results are available.
+
+## Opening encounter: short sight rays and static grid edges
+
+This follow-up preserves the same opening replay and combat state.
+For GBA and native hit-check, a sight ray no longer needs the three
+normalization divides and grid march when its length is at most two
+cells and the existing padded camera-clearance box proves the whole
+path is open and static. Doors, lifts, walls, map edges, uncertain
+floor/ceiling contacts and longer rays retain the original exact
+trace. Grid-aligned ray starts also skip unnecessary wide products
+when their first crossing is exactly zero or one full cell away.
+
+The demo planner uses linear neighbour offsets and an inline static
+edge check for ordinary floors; mover-dependent edges still go
+through the live door/lift path. Visit order, priorities and queue
+behavior are unchanged. Native fixtures compare 32,768 short rays
+across four heavy maps against the reference DDA, and check 100,000
+static edge contracts, including dynamic fallback and lava.
+
+These are source and test changes, not a measured FPS result.
+The existing opening benchmark must still be run on the resulting
+GBA ROM. Neither the 120x80 floor nor the encounter is reduced.
+
+## Opening encounter: horizontal rays and exact colour expansion
+
+The bounded GBA collision trace specializes zero-slope rays: the
+initial floor/ceiling test and each entered cell use exact integer
+height bounds, including one-LSB fractional contacts. Duplicate
+per-cell wide comparisons are removed, with the original mover,
+Y-on-tie, wall, maximum-distance and hit-coordinate semantics.
+The native reference test adds 32,768 horizontal rays with live
+geometry, exact contacts, zero/diagonal directions and edge origins.
+
+The 120x80 renderer's 2x presentation scaler already recognizes
+eight identical source pairs. Its four word comparisons now admit
+four independently coloured solid words, then duplicate each word
+in order, rather than entering the slower general path as soon as
+a shade changes. Split-pixel words still use the existing general
+loop. The existing 1,420-case whole-VRAM/ABI fixture covers both
+pages and the independent solid and broken-word patterns; optional
+`R3D_UPSCALE_TEST_FLAGS=--require-faster-solid` enables isolated
+cycle comparison with a separate baseline ROM.
+
+Neither change reduces draw resolution, material variation,
+geometry or actor detail. Actual opening FPS and scaler cycle
+improvement remain pending the real emulator build.
+
+## Sloped combat ray traversal: defer plane divides
+
+The 49b6cea main build's opening stress replay reached 11.4 drawn
+FPS, versus 10.9 originally; PR #38 retained 11.4 and restored
+first-person traversal from 22.3 to 22.5 FPS. Smaller arithmetic
+changes are not enough to reach the requested 30 FPS.
+
+The bounded trace now calculates a floor/ceiling intersection
+division only if the monotonic ray passes that plane before the
+next grid boundary. The endpoint height is reused on cell entry.
+Exact fractional ceiling contacts retain the product remainder;
+the wide reference trace is unchanged. This applies to real
+combat shots and actor LOS, not just the demo planner. A compiled
+UBSan single-segment model ran 2,000,000 comparisons without
+a mismatch; its independent segment distribution performed
+1,714,494 old divisions versus 12,894 new ones. This is a synthetic
+operation count, not a measured reduction for the original cached
+full trace or a game FPS result. The real-map regression suite
+adds 32,768 sloped cases including live movers, steep and shallow
+slopes, fractional contacts and grid ties. GBA ROM performance
+still requires the unchanged replay and actual player measurements.

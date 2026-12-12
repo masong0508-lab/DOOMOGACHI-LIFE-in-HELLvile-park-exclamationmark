@@ -16,6 +16,7 @@
  * ovl_plan.py BORROW lends their sections to the house group by name).
  */
 #include "combat_int.h"
+#include "combat_bot_grid.h"
 
 #define BOT_Q          768
 #define BOT_DIR_BYTES  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2)   /* nibble per cell */
@@ -222,6 +223,11 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
     int px = FIX2INT(doomo_player.x) / CELLU, py = FIX2INT(doomo_player.y) / CELLU;
     int head = 0, tail = 0, start = py * w + px;
     int best_priority = 7, best_dir = -1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    /* The four grid neighbours differ from the current linear index
+     * by fixed offsets. Preserve E,S,W,N visitation and queue order. */
+    const int offset[4] = { 1, w, -1, -w };
+#endif
 #if defined(DOOMO_PLATFORM_GBA)
     frontier_full = 0;
 #endif
@@ -241,12 +247,23 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
             if (priority == earliest_priority) break; /* optimal priority found */
         }
         for (k = 0; k < 4; k++) {
-            int nx = cx + ddx[k], ny = cy + ddy[k], ni;
+            int nx = cx + ddx[k], ny = cy + ddy[k], ni, pass;
             int next = tail + 1;
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            ni = c + offset[k];
+#else
             ni = ny * w + nx;
+#endif
             if (BOT_BITS[ni >> 3] & (1u << (ni & 7))) continue;
-            if (!passable(cx, cy, nx, ny, cur, &doomo_map.cells[ni], allow_lava)) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            /* Most grid edges are static, so avoid a general call
+             * with four coordinates and several mover checks. */
+            pass = bot_static_edge(cur, &doomo_map.cells[ni], allow_lava);
+            if (pass < 0)
+#endif
+                pass = passable(cx, cy, nx, ny, cur, &doomo_map.cells[ni], allow_lava);
+            if (!pass) {
                 /* A second, lava-permitted search cannot differ unless
                  * this search actually meets a non-wall lava neighbour.
                  * Record conservatively, even when its height/door also

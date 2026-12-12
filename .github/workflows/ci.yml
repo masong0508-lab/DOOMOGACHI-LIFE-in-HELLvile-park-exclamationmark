@@ -320,6 +320,21 @@ jobs:
           make -C gba test-breach2 | tee breach2.md
           cat breach2.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Profile Cathedral opening CPU and slow frames (GBA)
+        run: |
+          set -euo pipefail
+          make -C gba profile-cathedral-opening test-cathedral-opening-player
+          {
+            echo '### Cathedral opening: real-player combat FPS (both cameras)'
+            grep '^harness: fps cathedral opening player' gba/build/cathedral_opening_player.log
+            echo
+            echo '### Cathedral opening CPU profile (independent demo replay)'
+            echo
+            echo '```text'
+            grep -E '^harness: (fps cathedral opening|profile of|slow frames|slow\+| +[0-9.]+% )' gba/build/cathedral_opening_profile.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Manual-play performance is separate from the demo/autopilot BFS.
       # Four seeded 130-tick player-controlled traversals, same as the
       # 22-FPS target; print both the drawn FPS and logic-tick throughput.

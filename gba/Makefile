@@ -1137,6 +1137,32 @@ test-breach2: harness
 	done; \
 	$(PYTHON) $(ROOT)/tools/breach_fps.py $(foreach g,$(BREACH2),gba=$(BUILD)/breach2_$(g).log) || rc=1; exit $$rc
 
+.PHONY: profile-cathedral-opening
+# Sample the same seed and opening route as breach_cathedral.txt in an
+# independent replay, so the instruction profiler cannot change the
+# timing of the canonical opening/middle/late FPS measurement.
+CATHEDRAL_PROFILE_N ?= 12000000
+profile-cathedral-opening: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	@mkdir -p $(SHOTS)/cathedral_opening
+	sed -n '/^fps start/q; p' $(GBA)/harness/scripts/breach_cathedral.txt > $(BUILD)/cathedral_opening_profile.txt
+	@printf '\nfps start\nprofile %s\nfps cathedral opening sample\nshot cathedral_opening_profile\n' $(CATHEDRAL_PROFILE_N) >> $(BUILD)/cathedral_opening_profile.txt
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(BUILD)/cathedral_opening_profile.txt \
+	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/cathedral_opening --worklog --require-3d-floor --quiet \
+	    > $(BUILD)/cathedral_opening_profile.log 2>&1 || { tail -n 60 $(BUILD)/cathedral_opening_profile.log; exit 1; }
+	@cat $(BUILD)/cathedral_opening_profile.log
+
+.PHONY: test-cathedral-opening-player
+test-cathedral-opening-player: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	@mkdir -p $(SHOTS)/cathedral_opening
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/cathedral_opening_player.txt \
+	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/cathedral_opening --worklog --require-3d-floor --no-fps-gates --quiet \
+	    > $(BUILD)/cathedral_opening_player.log 2>&1 || { tail -n 60 $(BUILD)/cathedral_opening_player.log; exit 1; }
+	@grep '^harness: fps cathedral opening player' $(BUILD)/cathedral_opening_player.log
+
 .PHONY: test-breach-player
 test-breach-player: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
@@ -1192,6 +1218,7 @@ test-3d-fighting: harness
 # outside the viewport are checked against an independent scalar oracle.
 R3D_UPSCALE_BASE ?= $(BUILD)/doomogachi.gba
 R3D_UPSCALE_BASE_NM ?= $(basename $(R3D_UPSCALE_BASE)).nm
+R3D_UPSCALE_TEST_FLAGS ?=
 R3D_UPSCALE_TEST := $(BUILD)/test_r3d_upscale
 .PHONY: test-r3d-upscale
 $(R3D_UPSCALE_TEST): $(GBA)/harness/test_r3d_upscale.c
@@ -1203,4 +1230,4 @@ test-r3d-upscale: $(R3D_UPSCALE_TEST)
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(R3D_UPSCALE_TEST) "$(R3D_UPSCALE_BASE)" "$(R3D_UPSCALE_BASE_NM)" \
-	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_UPSCALE_TEST_FLAGS)
