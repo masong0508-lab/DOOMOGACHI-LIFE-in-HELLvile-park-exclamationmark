@@ -779,6 +779,11 @@ static void etex_update(void)
 static void vtex_update(uint16_t current_time)
 {
     int best[VTEX_SLOTS], i, k, n = 0, secondary = 0;
+    /* Resolve both resident texture caches and all lazy lookups at the
+     * same view time. Previously the primary VRAM cache used the last
+     * drawn frame's time and could jump phase when an animated material
+     * entered or left the cache, especially during skipped draws. */
+    r3f.time = current_time;
     /* OBJ VRAM is shared with obj.c's squash OBJs (SPEC C7.4) */
     if (gba_objvram_claim(OBJV_R3D) != OBJV_R3D) memset(vtex_id, 0, sizeof(vtex_id));
     /* the most drawn textures of the last frame (at least 256 pixels) */
@@ -827,10 +832,8 @@ static void vtex_update(uint16_t current_time)
         r3d_texc[id] = dst;
         if (r3d_texpix[id] >= ETEX_MIN_PIXELS) --secondary;
     }
-    /* Secondary cache sees exactly the texture a lazy lookup would
-     * resolve during this frame. Primary VRAM behavior is unchanged. */
-    r3f.time = current_time;
-    /* The primary scan already saw every 1,024-pixel candidate. If
+    /* Both caches now see the same animation phase as lazy lookups.
+     * The primary scan already saw every 1,024-pixel candidate. If
      * all of them landed in VRAM, no EWRAM nomination can carry over. */
     if (secondary && !still_valid) etex_update();
     else etex_last[0] = etex_last[1] = 0;
@@ -975,8 +978,9 @@ static int still_map_matches(void)
     return 1;
 }
 
-/* The primary slots keep the frame they actually copied. A slot can
- * have a different animation phase from a fresh lazy lookup at r3f.time. */
+/* Check the immutable source bytes actually copied into each slot,
+ * not the address of its shared VRAM/EWRAM destination. Both caches
+ * resolve the same view time as a fresh lazy lookup. */
 static const uint8_t *still_texture_source(int id)
 {
     const uint8_t *pixels = r3d_texc[id];
