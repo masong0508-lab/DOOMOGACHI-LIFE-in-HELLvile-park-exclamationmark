@@ -7,6 +7,44 @@
 /* Window checkpoint: at distance d8 (1/8 world units), the still-open
  * rows of the column are [top, bot). */
 typedef struct R3DClip { uint16_t d8; uint8_t top, bot; } R3DClip;
+/* After the wall bins have been built, far-to-near sprite samples
+ * can retire a ray's farther checkpoints. On ARM7TDMI the packed
+ * little-endian checkpoint fits one aligned word read, including
+ * both window edges. Preserve the last equal-depth checkpoint. */
+static inline void r3d_clip_take(const R3DClip *clips, uint8_t *count,
+                                 uint32_t depth8, int height, int *top, int *bot)
+{
+    int n = *count, i = n;
+    while (i) {
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+        uint32_t word;
+#if defined(__arm__)
+        /* bigbuf.c guarantees 8-byte arena alignment; checkpoints are
+         * four bytes each, matching the assembly CPSTORE layout. */
+        __builtin_memcpy(&word, __builtin_assume_aligned(clips + i - 1, 4), 4);
+#else
+        memcpy(&word, clips + i - 1, 4);
+#endif
+        if ((word & 65535u) <= depth8) {
+            *top = (word >> 16) & 255u;
+            *bot = word >> 24;
+            if (i != n) *count = (uint8_t)i;
+            return;
+        }
+#else
+        const R3DClip *last = clips + i - 1;
+        if (last->d8 <= depth8) {
+            *top = last->top; *bot = last->bot;
+            if (i != n) *count = (uint8_t)i;
+            return;
+        }
+#endif
+        --i;
+    }
+    if (n) *count = 0;
+    *top = 0; *bot = height;
+}
+
 enum { WALL_BIN_SHIFT = 3, WALL_BIN_N = (R3D_MAXCOLS + 7) >> WALL_BIN_SHIFT };
 /* The old ray-by-ray scan still visited the remaining columns of a bin
  * after finding an open ray. Skip the rest of that bin outright; its
