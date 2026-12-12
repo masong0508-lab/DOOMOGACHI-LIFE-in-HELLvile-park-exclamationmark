@@ -223,7 +223,7 @@ static void mark(int cx, int cy, int priority, int *earliest_priority)
  * BFS order is identical to the old four-neighbour traversal, so the
  * chosen path for a given priority and lava rule remains shortest. */
 #if !defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-static int bfs_priority_reference(int allow_lava, int *first_dir, int earliest_priority,
+static int bfs_priority_reference(int allow_lava, int *first_out, int earliest_priority,
                                   int *lava_frontier)
 {
     int w = doomo_map.w, h = doomo_map.h;
@@ -291,7 +291,7 @@ static int bfs_priority_reference(int allow_lava, int *first_dir, int earliest_p
             tail = next;
         }
     }
-    *first_dir = best_dir;
+    *first_out = best_dir;
     return best_priority;
 }
 #endif
@@ -306,7 +306,7 @@ static int bfs_priority_reference(int allow_lava, int *first_dir, int earliest_p
 #if defined(DOOMO_PLATFORM_GBA)
 __attribute__((target("arm"), noinline))
 #endif
-static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
+static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
                         int *lava_frontier)
 {
     int w = doomo_map.w, h = doomo_map.h;
@@ -371,7 +371,7 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
 #undef BOT_EDGE
 #undef BOT_FULL
     }
-    *first_dir = best_dir;
+    *first_out = best_dir;
     return best_priority;
 }
 #else
