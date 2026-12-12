@@ -174,10 +174,14 @@ r3d_fill_loop:
     bne     \name\()_group
     b       .Lfl_done
 \name\()_far:
-    @ Dispatch once per far run. Preserve direction in r10 for
-    @ the next refresh and fall back to the common span exit.
+    @ Both directions share the complete distant fill kernel. The
+    @ signed table stride is the only difference. LR is available
+    @ here (the original caller's LR was saved on the stack).
     mov     r10, #\kstep
-    b       .Lfl_far_group
+    bl      .Lfl_far_group
+    cmp     r12, #0
+    bne     \name\()_group
+    b       .Lfl_done
     .endm
     @ one row: texel = tex[(v >> 26) * 64 + (u >> 26)], built as
     @ ((v & 0xFC000000) | (u >> 6)) >> 20 in the load's address
@@ -213,19 +217,16 @@ r3d_flat_loop:
     orr     r3, r3, r3, lsl #8
     ands    r1, r12, #15
     moveq   r1, #16
-    subs    r12, r12, r1              @ keep Z across the computed store entry
-    mla     r2, r10, r1, r2           @ kp += signed stride * count
+    subs    r12, r12, r1
+    @ Only a subsequent lighting group reads the next row-table pointer.
+    mlane   r2, r10, r1, r2           @ kp += signed stride * count
     rsb     r1, r1, #16
     add     pc, pc, r1, lsl #2
     nop
     .rept 16
     strh    r3, [r0], #240
     .endr
-    @ On the last group SUBS sets Z and clears N. Otherwise use
-    @ the signed table stride to choose the next lighting group.
-    cmpne   r10, #0
-    blt     .Lfl_ceiling_group
-    bgt     .Lfl_floor_group
+    bx      lr
 .Lfl_done:
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
