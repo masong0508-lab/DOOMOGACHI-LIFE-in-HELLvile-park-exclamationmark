@@ -72,13 +72,15 @@ int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit
         31,27,13,23,21,19,16, 7,26,12,18, 6,11, 5,10, 9
     };
     int wx = FIX2INT(x), wy = FIX2INT(y), xlo, xhi, ylo, yhi, word, n = 0;
+    const int words = (actor_end + 31) >> 5;
     if (solid_dirty) solid_rebuild();
     radius += (int)solid_radius;
     xlo = solid_stripe(wx - radius);
     xhi = solid_stripe(wx + radius);
     ylo = solid_stripe(wy - radius);
     yhi = solid_stripe(wy + radius);
-    for (word = 0; word < SOLID_WORDS; word++) {
+    /* Unallocated tail words cannot contain a live candidate. */
+    for (word = 0; word < words; word++) {
         int lane;
         uint32_t bits = solid_bits[0][xlo][word];
         uint32_t ybits;

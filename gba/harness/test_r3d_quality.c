@@ -111,6 +111,43 @@ static void sprite_order_parity(void)
     }
 }
 
+static void sprite_vertical_parity(void)
+{
+    unsigned trial;
+    for (trial = 0; trial < 100000; ++trial) {
+        int vh = 8 + (int)(next() % 153u), r0, r1, first, last;
+        int32_t y = (int32_t)(next() % 8388608u) - 4194304;
+        int32_t h = (int32_t)(next() % 4194304u);
+        int sy = (int)(next() % 2048u) - 1024;
+        int hh = 1 + (int)(next() % 12u);
+        int top = (int)(next() % (unsigned)(vh + 1));
+        int bot = (int)(next() % (unsigned)(vh + 1));
+        int visible, old_visible;
+        if (trial % 4u == 0) y = -h + (int32_t)(trial & 4095u) - 2048;
+        if (trial % 4u == 1) y = vh * 4096 + (int32_t)(trial & 4095u) - 2048;
+        r0 = (y + 0x800) >> 12;
+        r1 = (y + h + 0x800) >> 12;
+        if (r0 < 0) r0 = 0;
+        if (r1 > vh) r1 = vh;
+        visible = r3d_body_rows(y, h, vh, &first, &last);
+        CHECK(first == r0 && last == r1 && visible == (r1 > r0));
+        /* Every actual shadow band has half-height <= hh and is
+         * clipped against a window inside [0,vh]. The broad reject
+         * may keep extra columns but may not lose any visible row. */
+        old_visible = 0;
+        for (int band = 1; band <= 4; ++band) {
+            int hc = (hh * band + 2) >> 2;
+            int a, b;
+            if (hc < 1) hc = 1;
+            a = sy - hc; b = sy + hc;
+            if (a < top) a = top;
+            if (b > bot) b = bot;
+            if (a < b) old_visible = 1;
+        }
+        CHECK(!old_visible || r3d_shadow_rows(sy, hh, vh));
+    }
+}
+
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -214,6 +251,7 @@ int main(void)
     }
     clip_take_parity();
     sprite_order_parity();
+    sprite_vertical_parity();
     printf("3D quality, wall-bin span, checkpoint and sprite order parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }
