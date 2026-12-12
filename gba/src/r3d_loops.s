@@ -174,30 +174,11 @@ r3d_fill_loop:
     bne     \name\()_group
     b       .Lfl_done
 \name\()_far:
-    ldr     lr, =FL
-    ldr     r3, [lr, #FLL_AVG]          @ average texel
-    ldrb    r3, [r11, r3]
-    orr     r3, r3, r3, lsl #8
-    ands    r1, r12, #15
-    moveq   r1, #16                     @ same colour until next group
-    sub     r12, r12, r1
-    .if     \kstep > 0
-    add     r2, r2, r1, lsl #2
-    .else
-    sub     r2, r2, r1, lsl #2
-    .endif
-    @ The group is always 1..16 rows. Enter the final N of sixteen
-    @ stores, exactly like FACEBODY's computed entry. In particular a
-    @ complete distant floor/ceiling group has no per-pair counter or
-    @ taken loop branches. r12 and kp already reflect the exact span.
-    @ PC reads as this instruction + 8 on ARM7TDMI; the nop positions
-    @ the first store there. Preserve all palette and UV refresh rules.
-    rsb     r1, r1, #16
-    add     pc, pc, r1, lsl #2
-    nop
-    .rept 16
-    strh    r3, [r0], #240
-    .endr
+    @ Both directions share the complete distant fill kernel. The
+    @ signed table stride is the only difference. LR is available
+    @ here (the original caller's LR was saved on the stack).
+    mov     r10, #\kstep
+    bl      .Lfl_far_group
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done
@@ -228,6 +209,23 @@ r3d_flat_loop:
     @ r7 B, r8 tex in registers (FL holds L, hd, fade, cm, far, avg)
     FLATLOOP 4, .Lfl_floor
     FLATLOOP -4, .Lfl_ceiling
+
+.Lfl_far_group:
+    ldr     r3, =FL
+    ldr     r3, [r3, #FLL_AVG]
+    ldrb    r3, [r11, r3]
+    orr     r3, r3, r3, lsl #8
+    ands    r1, r12, #15
+    moveq   r1, #16
+    sub     r12, r12, r1
+    mla     r2, r10, r1, r2           @ kp += signed stride * count
+    rsb     r1, r1, #16
+    add     pc, pc, r1, lsl #2
+    nop
+    .rept 16
+    strh    r3, [r0], #240
+    .endr
+    bx      lr
 .Lfl_done:
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
@@ -1268,57 +1266,37 @@ r3d_sprite_pair_loop:
     bx      lr
 .Lsp_mag:
     mov     r8, r3, lsr #16
-    mla     r2, r8, r6, r2              @ initial source row
+    mla     r2, r8, r6, r2
     mov     r3, r3, lsl #16
-    mov     r4, r4, lsl #16             @ fractional carry advances one row
+    mov     r4, r4, lsl #16
 .Lsp_mag_load:
     ldrb    r8, [r2]
     ldrb    r9, [r2, r7]
+    mov     r12, #0                  @ background byte preservation mask
     cmp     r8, #0
-    beq     .Lsp_mag_left
+    ldrneb  r8, [r5, r8]
+    moveq   r12, #255
     cmp     r9, #0
-    beq     .Lsp_mag_right
-    ldrb    r8, [r5, r8]
-    ldrb    r9, [r5, r9]
-    orr     r9, r8, r9, lsl #8
-.Lsp_mag_opaque:
-    strh    r9, [r0], #240
-    subs    r1, r1, #1
-    beq     .Lsp_done
-    adds    r3, r3, r4
-    bcc     .Lsp_mag_opaque
-.Lsp_mag_advance:
-    add     r2, r2, r6
-    b       .Lsp_mag_load
-.Lsp_mag_left:
-    cmp     r9, #0
-    beq     .Lsp_mag_empty
-    ldrb    r9, [r5, r9]
-    mov     r9, r9, lsl #8
-    mov     r8, #255
-    b       .Lsp_mag_partial
-.Lsp_mag_right:
-    ldrb    r9, [r5, r8]
-    mov     r8, #0xff00
-.Lsp_mag_partial:
-    @ Keep each destination row's OWN background byte. Never reuse
-    @ a composite of the previous destination row.
-    ldrh    r12, [r0]
-    and     r12, r12, r8
-    orr     r12, r12, r9
-    strh    r12, [r0], #240
-    subs    r1, r1, #1
-    beq     .Lsp_done
-    adds    r3, r3, r4
-    bcc     .Lsp_mag_partial
-    b       .Lsp_mag_advance
-.Lsp_mag_empty:
+    ldrneb  r9, [r5, r9]
+    orreq   r12, r12, #0xff00
+    orr     r8, r8, r9, lsl #8       @ cached shade; transparent lanes zero
+.Lsp_mag_row:
+    cmp     r12, #0xff00
+    bhi     .Lsp_mag_skip            @ both transparent, no VRAM access
+    cmp     r12, #0
+    ldrneh  r9, [r0]
+    andne   r9, r9, r12
+    orrne   r9, r9, r8
+    moveq   r9, r8
+    strh    r9, [r0]
+.Lsp_mag_skip:
     add     r0, r0, #240
     subs    r1, r1, #1
     beq     .Lsp_done
     adds    r3, r3, r4
-    bcc     .Lsp_mag_empty
-    b       .Lsp_mag_advance
+    bcc     .Lsp_mag_row
+    add     r2, r2, r6
+    b       .Lsp_mag_load
     .size   r3d_sprite_pair_loop, . - r3d_sprite_pair_loop
 
 #ifdef R3D_STRIP_SKY

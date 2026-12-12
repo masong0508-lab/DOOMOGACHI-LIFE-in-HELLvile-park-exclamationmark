@@ -470,3 +470,17 @@ The ROM test now includes 3,200 cases, per-row/page background,
 fractional and integer start rows, threshold neighbours, lane flips,
 and a separate optional magnified-opaque baseline timing gate.
 Actual sprite cycle and gameplay FPS gains are not established yet.
+
+### Fast-memory budget correction
+
+The first magnified-pair revision failed the GBA linker's 6 KiB
+main-stack assertion. The passing main ROM uses a 11,224-byte 3D
+overlay and has just 60 bytes of headroom. Retain the stack
+assertion. Share the duplicated distant-floor/ceiling store
+kernel, with its signed row-table stride and existing computed
+entry for 1..16 writes. Compact the magnified-pair path into a
+single cached shade and background-mask loop. Fully transparent
+pairs still make no VRAM access; each partially transparent
+destination row reads its own background. The general sprite
+path is unchanged. Full ROM linking, memory report, frame
+parity and timings are required before release.
