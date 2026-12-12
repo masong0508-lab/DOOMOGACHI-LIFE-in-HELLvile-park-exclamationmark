@@ -3,6 +3,7 @@
 #include <string.h>
 #include "r3d_quality.h"
 #include "r3d_bounds.h"
+#include "r3d_projection.h"
 static unsigned checks, fails;
 #define CHECK(x) do { ++checks; if (!(x)) { if (++fails <= 8) fprintf(stderr,"line %d: %s\n",__LINE__,#x); } } while (0)
 static unsigned oracle(const uint8_t *counts, R3DClip clips[][R3D_MAXCP], int ncol, uint16_t bins[WALL_BIN_N])
@@ -141,6 +142,35 @@ static void offscreen_parity(void)
     }
 }
 
+/* Signed division truncates toward zero; explicitly round negative
+ * remainders down to model ARM arithmetic shift without sharing the
+ * optimized expression's shift. Exercise all signed product bits. */
+static int32_t projection_oracle(int64_t value, unsigned shift)
+{
+    int64_t den = INT64_C(1) << shift;
+    int64_t q = value / den;
+    return (int32_t)(uint32_t)(q - (value % den < 0));
+}
+
+static void projection_parity(void)
+{
+    unsigned i;
+    for (i = 0; i < 500000; ++i) {
+        int32_t x = (int32_t)((next() << 8) | (next() & 255u));
+        int32_t y = (int32_t)((next() << 8) | (next() & 255u));
+        int32_t k = (int32_t)((next() << 8) | (next() & 255u));
+        int32_t fx = (int32_t)(next() % 131073u) - 65536;
+        int32_t fy = (int32_t)(next() % 131073u) - 65536;
+        if (i % 7 == 0) x = INT32_MIN;
+        if (i % 11 == 0) y = INT32_MAX;
+        if (i % 13 == 0) k = 0;
+        if (i % 17 == 0) fx = -65536;
+        CHECK(R3D_PROJ_MUL12(x,k) == projection_oracle((int64_t)x*k, 12));
+        CHECK(R3D_PROJ_DOT16(x,fx,y,fy) ==
+              projection_oracle((int64_t)x*fx + (int64_t)y*fy, 16));
+    }
+}
+
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -267,6 +297,7 @@ int main(void)
     clip_take_parity();
     sprite_order_parity();
     offscreen_parity();
-    printf("3D quality, wall-bin span, checkpoint and sprite order parity: %u checks, %u failures\n",checks,fails);
+    projection_parity();
+    printf("3D quality, wall-bin span, checkpoint, projection and sprite order parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }
