@@ -17,6 +17,7 @@
  */
 #include "combat_int.h"
 #include "combat_bot_grid.h"
+#include "combat_bot_visit.h"
 
 #define BOT_Q          768
 #define BOT_DIR_BYTES  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2)   /* nibble per cell */
@@ -123,7 +124,11 @@ static void remember_reach(void)
 {
     int w = doomo_map.w, h = doomo_map.h, i = 0, x, y, count = 0;
     reach.valid = 0;
-    memcpy(reach.bits, BOT_BITS, (w * h + 7) / 8);
+    /* The GBA's visit flags share the priority nibbles. Materialize
+     * the small legacy bitmap only for a complete enclosed flood. */
+    for (i = 0; i < (w * h + 7) / 8; ++i)
+        reach.bits[i] = bot_visits_pack(BOT_DIR + i * 4);
+    i = 0;
     for (y = 0; y < h; ++y) {
         for (x = 0; x < w; ++x, ++i) {
             int inside = 0;
@@ -174,8 +179,9 @@ static int still_enclosed(int x, int y)
  * caused several complete map scans before choosing a waypoint.
  *
  * The 4 KB scratch area stays exactly the same:
- *   BOT_DIR: 4-bit target priority per cell (0 none, 1 health .. 6 pickup)
- *   BOT_BITS: visited flag per cell, reset for each BFS
+ *   BOT_DIR: 3-bit target priority per cell (0 none, 1 health .. 6 pickup)
+ *            plus the GBA's high-bit visit flag
+ *   BOT_BITS: legacy/reference visited bitmap; reserved arena unchanged
  *   BOT_QUEUE: packed x(6) y(6) first-step(2), one 16-bit entry each.
  * One scan can find the shortest reachable path for each goal priority;
  * a second pass across lava is only needed if it can improve the priority.
@@ -216,8 +222,9 @@ static void mark(int cx, int cy, int priority, int *earliest_priority)
 /* Returns best reachable goal priority and its first move direction.
  * BFS order is identical to the old four-neighbour traversal, so the
  * chosen path for a given priority and lava rule remains shortest. */
-static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
-                        int *lava_frontier)
+#if !defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+static int bfs_priority_reference(int allow_lava, int *first_dir, int earliest_priority,
+                                  int *lava_frontier)
 {
     int w = doomo_map.w, h = doomo_map.h;
     int px = FIX2INT(doomo_player.x) / CELLU, py = FIX2INT(doomo_player.y) / CELLU;
@@ -287,6 +294,111 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
     *first_dir = best_dir;
     return best_priority;
 }
+#endif
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* The opening profile attributes 13.4% of CPU samples to BFS and
+ * another 3.3% to passability. Pack visitation into the existing
+ * priority byte, unroll E/S/W/N, and form neighbours from the
+ * current index. ARM code avoids Thumb register/argument spills in
+ * the hot loop; the uncommon moving-door/lift check stays exact.
+ * No change to queue capacity, order, ties or arena size. */
+#if defined(DOOMO_PLATFORM_GBA)
+__attribute__((target("arm"), noinline))
+#endif
+static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
+                        int *lava_frontier)
+{
+    int w = doomo_map.w, h = doomo_map.h;
+    int px = FIX2INT(doomo_player.x) / CELLU, py = FIX2INT(doomo_player.y) / CELLU;
+    int head = 0, tail = 0, start = py * w + px;
+    int best_priority = 7, best_dir = -1;
+#if defined(DOOMO_PLATFORM_GBA)
+    frontier_full = 0;
+#endif
+    if (lava_frontier) *lava_frontier = 0;
+    /* plan() clears the priority map before the first flood; a lava
+     * retry explicitly clears only the visited bits. */
+    BOT_DIR[start >> 1] |= (uint8_t)bot_seen_mask((unsigned)start);
+    BOT_QUEUE[tail++] = (uint16_t)(px | (py << 6));
+    while (head != tail) {
+        unsigned packed = BOT_QUEUE[head];
+        int cx = (int)(packed & 63u), cy = (int)((packed >> 6) & 63u);
+        int dir = (int)((packed >> 12) & 3u), c = cy * w + cx;
+        const DoomoCell *cur = &doomo_map.cells[c];
+        int priority = (int)bot_rank(BOT_DIR, (unsigned)c);
+        if (++head == BOT_Q) head = 0;
+        if (c != start && priority && priority < best_priority) {
+            best_priority = priority;
+            best_dir = dir;
+            if (priority == earliest_priority) break;
+        }
+#define BOT_EDGE(ok, dx, dy, offset, first) do { \
+            int ni, pass, next; \
+            uint8_t *slot; \
+            unsigned bit, state; \
+            const DoomoCell *n; \
+            if (!(ok)) break; \
+            ni = c + (offset); \
+            slot = BOT_DIR + (ni >> 1); \
+            bit = bot_seen_mask((unsigned)ni); \
+            state = *slot; \
+            if (state & bit) break; \
+            n = cur + (offset); \
+            pass = bot_static_edge(cur, n, allow_lava); \
+            if (pass < 0) pass = passable(cx, cy, cx + (dx), cy + (dy), cur, n, allow_lava); \
+            if (!pass) { \
+                if (lava_frontier && !n->wall && (n->flags & CELL_LAVA)) *lava_frontier = 1; \
+                break; \
+            } \
+            next = tail + 1; \
+            if (next == BOT_Q) next = 0; \
+            if (next == head) { BOT_FULL(); break; } \
+            *slot = (uint8_t)(state | bit); \
+            BOT_QUEUE[tail] = (uint16_t)((cx + (dx)) | ((cy + (dy)) << 6) | \
+                                     ((c == start ? (first) : dir) << 12)); \
+            tail = next; \
+        } while (0)
+#if defined(DOOMO_PLATFORM_GBA)
+#define BOT_FULL() (frontier_full = 1)
+#else
+#define BOT_FULL() ((void)0)
+#endif
+        BOT_EDGE(cx + 1 < w, 1, 0, 1, 0);
+        BOT_EDGE(cy + 1 < h, 0, 1, w, 1);
+        BOT_EDGE(cx > 0, -1, 0, -1, 2);
+        BOT_EDGE(cy > 0, 0, -1, -w, 3);
+#undef BOT_EDGE
+#undef BOT_FULL
+    }
+    *first_dir = best_dir;
+    return best_priority;
+}
+#else
+#define bfs_priority bfs_priority_reference
+#endif
+
+#if defined(DOOMO_HITCHECK) && !defined(DOOMO_PLATFORM_GBA)
+/* Independent old bitmap vs new nibble search on the live map. Check
+ * not just the chosen direction but the complete visited prefix,
+ * including an early goal hit and the optional lava retry. */
+int combat_bot_packed_search_parity(const uint8_t *priorities, int earliest,
+                                    int allow_lava)
+{
+    uint8_t visited[BOT_BITS_BYTES];
+    int a, b, ad, bd, al, bl, i;
+    memcpy(BOT_DIR, priorities, BOT_DIR_BYTES);
+    a = bfs_priority_reference(allow_lava, &ad, earliest, &al);
+    memcpy(visited, BOT_BITS, sizeof visited);
+    memcpy(BOT_DIR, priorities, BOT_DIR_BYTES);
+    b = bfs_priority(allow_lava, &bd, earliest, &bl);
+    if (a != b || ad != bd || al != bl) return 0;
+    for (i = 0; i < BOT_BITS_BYTES; ++i)
+        if (visited[i] != bot_visits_pack(BOT_DIR + i * 4)) return 0;
+    bot_visits_clear(BOT_DIR, BOT_DIR_BYTES);
+    return memcmp(BOT_DIR, priorities, BOT_DIR_BYTES) == 0;
+}
+#endif
 
 static int plan(void)
 {
@@ -334,8 +446,12 @@ static int plan(void)
     if (earliest_priority == 7) return 0;
     safe_rank = bfs_priority(0, &safe_dir, earliest_priority, &lava_frontier);
     if (safe_rank > earliest_priority) {
-        if (lava_frontier) lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
-        else {
+        if (lava_frontier) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            bot_visits_clear(BOT_DIR, BOT_DIR_BYTES);
+#endif
+            lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
+        } else {
             /* Identical queue, visited set and first direction; even
              * the GBA reach-cache capture below can use this flood. */
             lava_rank = safe_rank;
