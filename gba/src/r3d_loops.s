@@ -440,13 +440,17 @@ r3d_column_asm:
     mov     r9, r5, lsr #8
     ands    r9, r9, #255
     ldreq   r9, [r11, #CS_AMB]
+    @ A changed effective light already ends both plane spans.
+    @ Cathedral's nave crosses many such boundaries. Skip redundant
+    @ geometry/material comparisons, keeping floor then ceiling order.
+    ldr     r0, [r11, #CS_LIGHT]
+    cmp     r0, r9
+    bne     .Lba_both_planes
     cmp     r6, r7
     bne     2f
     ldr     r1, [r11, #CS_FTEX]
     eor     r1, r4, r1, lsl #8
     tst     r1, #0xFF00
-    ldreq   r0, [r11, #CS_LIGHT]
-    cmpeq   r0, r9
     beq     3f
 2:  bl      .Lba_close_floor
 3:  mov     r2, r5, lsl #24
@@ -457,11 +461,9 @@ r3d_column_asm:
     ldr     r1, [r11, #CS_CTEX]         @ old ceiling is not sky
     eor     r1, r4, r1, lsl #16
     tst     r1, #0xFF0000
-    ldreq   r0, [r11, #CS_LIGHT]
-    cmpeq   r0, r9
-    beq     5f
+    beq     .Lba_indoor_faces
 4:  bl      .Lba_close_ceil
-5:
+.Lba_indoor_faces:
     @ riser: the next floor is higher
     cmp     r6, r7
     ble     6f
@@ -534,6 +536,11 @@ r3d_column_asm:
     add     r12, r11, #CS_C0
     stmia   r12, {r4, r5}
     b       .Lba_checkpoint
+
+.Lba_both_planes:
+    bl      .Lba_close_floor
+    bl      .Lba_close_ceil
+    b       .Lba_indoor_faces
 
     @ Two outdoor open sectors share their sky. Only their floor can
     @ narrow the clip window. Reuse the old projected edge for the
@@ -1236,14 +1243,6 @@ r3d_sprite_pair_loop:
     push    {r4-r9}
     add     r7, sp, #24
     ldmia   r7, {r4-r7}                 @ dv, cm, iw, du
-    @ Retain the original kernel for minified or short spans.
-    @ At <= 3/4 texel per row, reuse the shaded source pair until
-    @ the vertical fractional accumulator carries to the next row.
-    cmp     r4, #0xc000
-    bhi     .Lsp_normal
-    cmp     r1, #8
-    bhs     .Lsp_mag
-.Lsp_normal:
 1:  mov     r8, r3, lsr #16
     mla     r9, r8, r6, r2
     ldrb    r8, [r9]
@@ -1264,42 +1263,8 @@ r3d_sprite_pair_loop:
     add     r3, r3, r4
     subs    r1, r1, #1
     bne     1b
-.Lsp_done:
     pop     {r4-r9}
     bx      lr
-.Lsp_mag:
-    mov     r8, r3, lsr #16
-    mla     r2, r8, r6, r2
-    mov     r3, r3, lsl #16
-    mov     r4, r4, lsl #16
-.Lsp_mag_load:
-    ldrb    r8, [r2]
-    ldrb    r9, [r2, r7]
-    mov     r12, #0                  @ background byte preservation mask
-    cmp     r8, #0
-    ldrneb  r8, [r5, r8]
-    moveq   r12, #255
-    cmp     r9, #0
-    ldrneb  r9, [r5, r9]
-    orreq   r12, r12, #0xff00
-    orr     r8, r8, r9, lsl #8       @ cached shade; transparent lanes zero
-.Lsp_mag_row:
-    cmp     r12, #0xff00
-    bhi     .Lsp_mag_skip            @ both transparent, no VRAM access
-    cmp     r12, #0
-    ldrneh  r9, [r0]
-    andne   r9, r9, r12
-    orrne   r9, r9, r8
-    moveq   r9, r8
-    strh    r9, [r0]
-.Lsp_mag_skip:
-    add     r0, r0, #240
-    subs    r1, r1, #1
-    beq     .Lsp_done
-    adds    r3, r3, r4
-    bcc     .Lsp_mag_row
-    add     r2, r2, r6
-    b       .Lsp_mag_load
     .size   r3d_sprite_pair_loop, . - r3d_sprite_pair_loop
 
 #ifdef R3D_STRIP_SKY

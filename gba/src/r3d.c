@@ -471,10 +471,14 @@ static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, 
 __attribute__((target("arm")))
 void r3d_draw_sprite(const R3DSprite *s)
 {
-    int r0 = DOOMO_MAX(0, (s->ytop12 + 0x800) >> 12);
-    int r1 = DOOMO_MIN(r3f.vh, (s->ytop12 + s->h12 + 0x800) >> 12);
+    int r0, r1;
     uint32_t v0;
-    if (r1 <= r0 && !(s->flags & BB_SHADOW)) return;
+    if (!r3d_body_rows(s->ytop12, s->h12, r3f.vh, &r0, &r1)) {
+        /* Shadow-only: no body texel will be sampled. Avoid computing a
+         * potentially very distant starting V for an invisible body. */
+        if (s->flags & BB_SHADOW) r3d_render_sprite(s, r0, r1, 0);
+        return;
+    }
     v0 = (uint32_t)(((int64_t)(((r0 << 12) + 0x800) - s->ytop12) * s->step16) >> 12);
     while (r1 > r0 && ((v0 + (uint32_t)(r1 - 1 - r0) * s->step16) >> 16) >= s->img->h)
         r1--;

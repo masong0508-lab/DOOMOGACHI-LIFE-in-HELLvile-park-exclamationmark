@@ -145,6 +145,9 @@ int  family_remove(int id);
 int  family_set_role(int id, int role);
 /* The member record of id, or NULL. */
 const FamilyMember *family_find(int id);
+/* Runtime-only menu identity. Zero means absent; an entry receives a
+ * fresh stamp when replaced or its role changes. Never serialized. */
+uint16_t family_member_stamp(int id);
 /* A member's role, FAMROLE_NONE if id is not a member. */
 int  family_role(int id);
 /* How many members have this role. */
@@ -275,6 +278,10 @@ int  family_loss_daily(void);
 /* The memorials, newest first. */
 int  family_memorial_count(void);
 const FamilyMemorial *family_memorial(int n);
+/* Process-local identity of a memorial, stable as newer records arrive.
+ * Zero is invalid. A load or eviction invalidates the old stamp. */
+uint32_t family_memorial_stamp(int n);
+int  family_memorial_index(uint32_t stamp);
 int  family_memorial_stage(int n);
 int  family_memorial_role(int n);
 /* Copy the name (DOOMO_NAME_LEN bytes) of the n-th memorial into out; 0 when
@@ -382,6 +389,9 @@ int  family_help_daily(void);
  * blood orange). One trip at a time, saved in the existing reserved family byte. Children, babies and
  * toddlers never leave. family_away_id() = who is away, -1 = nobody. */
 int  family_away_id(void);
+/* Process-local trip identity; a second departure by the same member
+ * receives a new stamp. Zero means no active trip. Never serialized. */
+uint16_t family_away_stamp(void);
 int  family_away_ready(int id);     /* read-only departure eligibility, including an existing trip */
 int  family_away_start(int id);     /* 1 = they left */
 int  family_away_return(void);      /* 1 = they brought something home */

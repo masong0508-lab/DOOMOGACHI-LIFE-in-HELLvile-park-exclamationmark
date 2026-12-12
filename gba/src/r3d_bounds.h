@@ -78,6 +78,18 @@ static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p
     }
 }
 
+/* The sprite kernel rounds both edges before clipping to the viewport.
+ * An empty body may still cast a shadow, so keep these tests separate. */
+static inline int r3d_body_rows(int32_t ytop12, int32_t h12, int vh,
+                                int *first, int *last)
+{
+    int a = (ytop12 + 0x800) >> 12;
+    int b = (ytop12 + h12 + 0x800) >> 12;
+    *first = a < 0 ? 0 : a;
+    *last = b > vh ? vh : b;
+    return *last > *first;
+}
+
 /* Reject only the same fully off-screen rounded intervals as the sprite
  * renderer. The shadow is independent of the body and must be tested
  * against its own (maximum) vertical extent. */
