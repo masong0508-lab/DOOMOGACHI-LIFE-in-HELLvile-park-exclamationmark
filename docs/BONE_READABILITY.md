@@ -427,3 +427,23 @@ full trace or a game FPS result. The real-map regression suite
 adds 32,768 sloped cases including live movers, steep and shallow
 slopes, fractional contacts and grid ties. GBA ROM performance
 still requires the unchanged replay and actual player measurements.
+
+## Opaque sprite pairs: short native raster path
+
+The integrated fa6b2c4 main CI passed. Real-player opening combat
+measured 26.9 / 27.6 drawn FPS (first / third person); traversal
+remains 22.5 / 22.8 FPS. The demo opening measures 12.1 FPS.
+
+The paired sprite rasterizer now specializes its opaque interior
+rows. Both lanes are independently shaded as before, while the
+transparent paths preserve exactly the old background bytes.
+The fully transparent path does not read or write VRAM. No
+additional framebuffer, asset, sprite cap, or resolution change.
+The ARM fixture adds 1,920 cases against a scalar full-page oracle,
+including negative lane offsets, varying source widths and steps,
+all four transparency patterns, palette indices that shade to
+zero, source preservation and register/stack guards. Optional
+`R3D_FACES_TEST_FLAGS=--require-faster-sprite` compares opaque-span
+cycles against a separate baseline ROM. The actual game FPS and
+kernel cycle gain require native CI; do not infer them from a
+shorter assembly path alone.

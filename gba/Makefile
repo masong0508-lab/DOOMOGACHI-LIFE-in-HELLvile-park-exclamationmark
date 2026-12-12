@@ -725,6 +725,7 @@ test-r3d-flat: $(R3D_FLAT_TEST)
 # framebuffer pages, including magnification boundaries and ABI guards.
 R3D_FACES_BASE ?= $(BUILD)/doomogachi.gba
 R3D_FACES_BASE_NM ?= $(basename $(R3D_FACES_BASE)).nm
+R3D_FACES_TEST_FLAGS ?=
 R3D_FACES_TEST := $(BUILD)/test_r3d_faces
 .PHONY: test-r3d-faces
 $(R3D_FACES_TEST): $(GBA)/harness/test_r3d_faces.c
@@ -736,7 +737,7 @@ test-r3d-faces: $(R3D_FACES_TEST)
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(R3D_FACES_TEST) "$(R3D_FACES_BASE)" "$(R3D_FACES_BASE_NM)" \
-	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_FACES_TEST_FLAGS)
 
 # The shipping Mode4 rectangle routine: scalar pixels over all VRAM,
 # both pages, neighbour preservation and the ARM register/stack contract.
