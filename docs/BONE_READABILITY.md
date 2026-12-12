@@ -484,3 +484,32 @@ pairs still make no VRAM access; each partially transparent
 destination row reads its own background. The general sprite
 path is unchanged. Full ROM linking, memory report, frame
 parity and timings are required before release.
+
+## Byte-state navigation and native billboard collection
+
+The 73412bc sprite experiment now links and passes its 3,200 pixel
+fixtures, but the player traversal/third-person measurements were
+not an improvement over 893853f main. The integration keeps the expanded coverage and checks the fast-memory budget before selecting a kernel.
+The main GBA build measured 13.3 / 13.6 / 27.0 FPS for the demo
+opening/middle/late, 26.9 / 27.6 for manual opening, and 22.5 /
+22.8 for traversal (first / third camera).
+
+The next pass uses 5,632 of the existing 6,720 clip-checkpoint bytes
+during the demo pathfinder's update. One byte per cell holds both
+priority and visited flag, removing nibble shifts from the hot
+search. The 768-entry ring, route order, tie rules, live mover
+checks and legacy reach bitmap remain unchanged. The native/PS1
+reference workspace remains 4 KiB; native hit-check expands its
+test priorities for comparison with the new byte search. No new
+persistent GBA allocation.
+
+For real player frames the core billboard depth and distance-key
+sort now uses ARM-mode cartridge code with native signed long
+multiplication. Preserve the core's separately rounded FIXMUL
+projection, exact radial cull, floored-distance ties and existing
+sprite order. No extra IWRAM allocation or visual compromise.
+Both changes require full ROM and emulator performance verification.
+
+Safe and lava searches now use separate visitation bits, so the retry needs no map-wide clear. The reach bitmap is extracted from the last policy's bit; the native parity helper explicitly exercises consecutive safe and lava searches in the same workspace.
+
+Independent JavaScript route model: 4,000 searches on 2,000 generated directed grids, including 2,000 consecutive policy retries and 596 queue-full cases; 2,613,686 bitmap/priority checks, no mismatches. This model is not a linked game or a measured speedup. The isolated core distance/projection expressions compile to native ARM7TDMI SMULL/SMLAL with clang. Full GCC, native reference fixtures, GBA linking and emulator performance remain the gates.

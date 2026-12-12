@@ -7,7 +7,7 @@
  * Fills the same CombatCtl the pad does, so it exercises the real code.
  * Only linked into a build that calls combat_autopilot().
  *
- * (H10) The BFS's 4 KB work area holds data only inside one plan() call,
+ * (H10) The BFS's scratch area holds data only inside one plan() call,
  * which runs in an update (combat_tick). On the GBA, where every byte of
  * .bss is EWRAM, it is not a static: it is the raycaster's clip
  * checkpoints in the arena (gba/src/bigbuf.c gba_bot_work), which hold
@@ -17,21 +17,22 @@
  */
 #include "combat_int.h"
 #include "combat_bot_grid.h"
-#include "combat_bot_visit.h"
+#include "combat_bot_byte.h"
+#include <string.h>
 
 #define BOT_Q          768
-#define BOT_DIR_BYTES  (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2)   /* nibble per cell */
-#define BOT_BITS_BYTES (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 8)   /* bit per cell    */
-/* the size the GBA lends (gba/src/gba_plat.h GBA_BIG_BOT; bigbuf.c asserts
- * that it stays inside the clip checkpoints) */
-DOOMO_STATIC_ASSERT(BOT_DIR_BYTES + BOT_BITS_BYTES + BOT_Q * 2 == 4096, bot_work_is_4k);
+#define BOT_CELL_BYTES (DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H)
+#define BOT_DIR_BYTES  (BOT_CELL_BYTES / 2)   /* native/PS1 reference nibbles */
+#define BOT_BITS_BYTES (BOT_CELL_BYTES / 8)   /* reference/reach bitmap */
+/* Full bytes + original ring queue fit the EXISTING 6720-byte
+ * renderer clip area. No change to its allocation or to EWRAM use. */
+DOOMO_STATIC_ASSERT(BOT_CELL_BYTES + BOT_Q * 2 == 5632, bot_work_is_5632);
 
 #if defined(DOOMO_PLATFORM_GBA)
 extern uint8_t gba_bot_work[];                         /* gba/src/bigbuf.c */
 void gba_bot_claim(void);
-#define BOT_DIR   gba_bot_work
-#define BOT_BITS  (gba_bot_work + BOT_DIR_BYTES)
-#define BOT_QUEUE ((uint16_t *)(void *)(gba_bot_work + BOT_DIR_BYTES + BOT_BITS_BYTES))
+#define BOT_CELLS gba_bot_work
+#define BOT_QUEUE ((uint16_t *)(void *)(gba_bot_work + BOT_CELL_BYTES))
 #else
 static uint8_t  first_dir[BOT_DIR_BYTES];
 static uint8_t  target_bits[BOT_BITS_BYTES];
@@ -39,6 +40,10 @@ static uint16_t queue[BOT_Q];
 #define BOT_DIR   first_dir
 #define BOT_BITS  target_bits
 #define BOT_QUEUE queue
+#if defined(DOOMO_HITCHECK)
+static uint8_t bot_test_cells[BOT_CELL_BYTES];
+#define BOT_CELLS bot_test_cells
+#endif
 #endif
 
 static int      bot_on;
@@ -49,11 +54,30 @@ static int      wait_lift;
 static const int8_t ddx[4] = { 1, 0, -1, 0 };
 static const int8_t ddy[4] = { 0, 1, 0, -1 };
 
-static int nib_get(int i) { return (BOT_DIR[i >> 1] >> ((i & 1) * 4)) & 15; }
-static void nib_set(int i, int v)
+static int goal_get(int i)
 {
-    BOT_DIR[i >> 1] = (uint8_t)((BOT_DIR[i >> 1] & ~(15 << ((i & 1) * 4))) | (v << ((i & 1) * 4)));
+#if defined(DOOMO_PLATFORM_GBA)
+    return BOT_CELLS[i] & 7;
+#else
+    return (BOT_DIR[i >> 1] >> ((i & 1) * 4)) & 15;
+#endif
 }
+static void goal_set(int i, int v)
+{
+#if defined(DOOMO_PLATFORM_GBA)
+    BOT_CELLS[i] = (uint8_t)v;
+#else
+    BOT_DIR[i >> 1] = (uint8_t)((BOT_DIR[i >> 1] & ~(15 << ((i & 1) * 4))) | (v << ((i & 1) * 4)));
+#endif
+}
+#if defined(DOOMO_HITCHECK) && !defined(DOOMO_PLATFORM_GBA)
+static void expand_test_goals(void)
+{
+    unsigned i;
+    for (i = 0; i < BOT_CELL_BYTES; ++i)
+        BOT_CELLS[i] = (uint8_t)goal_get((int)i);
+}
+#endif
 
 static void floor_range(int cx, int cy, int *lo, int *hi)
 {
@@ -120,14 +144,13 @@ static int reached(int i)
     return (reach.bits[i >> 3] >> (i & 7)) & 1;
 }
 
-static void remember_reach(void)
+static void remember_reach(int allow_lava)
 {
     int w = doomo_map.w, h = doomo_map.h, i = 0, x, y, count = 0;
     reach.valid = 0;
-    /* The GBA's visit flags share the priority nibbles. Materialize
-     * the small legacy bitmap only for a complete enclosed flood. */
+    /* Materialize the reach bitmap only for a complete enclosed flood. */
     for (i = 0; i < (w * h + 7) / 8; ++i)
-        reach.bits[i] = bot_visits_pack(BOT_DIR + i * 4);
+        reach.bits[i] = bot_bytes_pack(BOT_CELLS + i * 8, bot_seen_bit(allow_lava));
     i = 0;
     for (y = 0; y < h; ++y) {
         for (x = 0; x < w; ++x, ++i) {
@@ -178,11 +201,10 @@ static int still_enclosed(int x, int y)
  * each across lava). A far-away or unreachable high-priority target thus
  * caused several complete map scans before choosing a waypoint.
  *
- * The 4 KB scratch area stays exactly the same:
- *   BOT_DIR: 3-bit target priority per cell (0 none, 1 health .. 6 pickup)
- *            plus the GBA's high-bit visit flag
- *   BOT_BITS: legacy/reference visited bitmap; reserved arena unchanged
+ * The GBA uses 5632 bytes of its existing 6720-byte clip arena:
+ *   BOT_CELLS: byte priority (0 none, 1 health .. 6 pickup), bits 7/6 visited by safe/lava searches
  *   BOT_QUEUE: packed x(6) y(6) first-step(2), one 16-bit entry each.
+ * Native/PS1 reference storage retains the old 4 KB layout.
  * One scan can find the shortest reachable path for each goal priority;
  * a second pass across lava is only needed if it can improve the priority.
  * This is *only* debug/demo autopilot routing, not enemy AI or the player's
@@ -197,8 +219,8 @@ static void mark1(int cx, int cy, int priority, int *earliest_priority)
 #if defined(DOOMO_PLATFORM_GBA)
     if (use_reach && !(reach.bits[i >> 3] & (1u << (i & 7)))) return;
 #endif
-    old = nib_get(i);
-    if (!old || priority < old) nib_set(i, priority);
+    old = goal_get(i);
+    if (!old || priority < old) goal_set(i, priority);
     if (priority < *earliest_priority) *earliest_priority = priority;
 }
 
@@ -222,7 +244,7 @@ static void mark(int cx, int cy, int priority, int *earliest_priority)
 /* Returns best reachable goal priority and its first move direction.
  * BFS order is identical to the old four-neighbour traversal, so the
  * chosen path for a given priority and lava rule remains shortest. */
-#if !defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+#if !defined(DOOMO_PLATFORM_GBA)
 static int bfs_priority_reference(int allow_lava, int *first_out, int earliest_priority,
                                   int *lava_frontier)
 {
@@ -246,7 +268,7 @@ static int bfs_priority_reference(int allow_lava, int *first_out, int earliest_p
         int packed = BOT_QUEUE[head], cx = packed & 63, cy = (packed >> 6) & 63;
         int dir = (packed >> 12) & 3, c = cy * w + cx, k;
         const DoomoCell *cur = &doomo_map.cells[c];
-        int priority = nib_get(c);
+        int priority = goal_get(c);
         if (++head == BOT_Q) head = 0;
         if (c != start && priority && priority < best_priority) {
             best_priority = priority;
@@ -297,12 +319,9 @@ static int bfs_priority_reference(int allow_lava, int *first_out, int earliest_p
 #endif
 
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-/* The opening profile attributes 13.4% of CPU samples to BFS and
- * another 3.3% to passability. Pack visitation into the existing
- * priority byte, unroll E/S/W/N, and form neighbours from the
- * current index. ARM code avoids Thumb register/argument spills in
- * the hot loop; the uncommon moving-door/lift check stays exact.
- * No change to queue capacity, order, ties or arena size. */
+/* Full-byte state removes the packed nibble shifts and masks from
+ * every neighbour check. Keep the measured ARM traversal, E/S/W/N
+ * ordering, exact dynamic passability and original ring capacity. */
 #if defined(DOOMO_PLATFORM_GBA)
 __attribute__((target("arm"), noinline))
 #endif
@@ -317,16 +336,17 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
     frontier_full = 0;
 #endif
     if (lava_frontier) *lava_frontier = 0;
-    /* plan() clears the priority map before the first flood; a lava
-     * retry explicitly clears only the visited bits. */
-    BOT_DIR[start >> 1] |= (uint8_t)bot_seen_mask((unsigned)start);
+    /* A separate bit per policy lets the lava retry start empty
+     * without clearing any of the safe-search visit flags. */
+    const unsigned seen = bot_seen_bit(allow_lava);
+    BOT_CELLS[start] |= (uint8_t)seen;
     BOT_QUEUE[tail++] = (uint16_t)(px | (py << 6));
     while (head != tail) {
         unsigned packed = BOT_QUEUE[head];
         int cx = (int)(packed & 63u), cy = (int)((packed >> 6) & 63u);
         int dir = (int)((packed >> 12) & 3u), c = cy * w + cx;
         const DoomoCell *cur = &doomo_map.cells[c];
-        int priority = (int)bot_rank(BOT_DIR, (unsigned)c);
+        int priority = BOT_CELLS[c] & 7;
         if (++head == BOT_Q) head = 0;
         if (c != start && priority && priority < best_priority) {
             best_priority = priority;
@@ -336,14 +356,13 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
 #define BOT_EDGE(ok, dx, dy, offset, first) do { \
             int ni, pass, next; \
             uint8_t *slot; \
-            unsigned bit, state; \
+            unsigned state; \
             const DoomoCell *n; \
             if (!(ok)) break; \
             ni = c + (offset); \
-            slot = BOT_DIR + (ni >> 1); \
-            bit = bot_seen_mask((unsigned)ni); \
+            slot = BOT_CELLS + ni; \
             state = *slot; \
-            if (state & bit) break; \
+            if (state & seen) break; \
             n = cur + (offset); \
             pass = bot_static_edge(cur, n, allow_lava); \
             if (pass < 0) pass = passable(cx, cy, cx + (dx), cy + (dy), cur, n, allow_lava); \
@@ -354,7 +373,7 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
             next = tail + 1; \
             if (next == BOT_Q) next = 0; \
             if (next == head) { BOT_FULL(); break; } \
-            *slot = (uint8_t)(state | bit); \
+            *slot = (uint8_t)(state | seen); \
             BOT_QUEUE[tail] = (uint16_t)((cx + (dx)) | ((cy + (dy)) << 6) | \
                                      ((c == start ? (first) : dir) << 12)); \
             tail = next; \
@@ -379,7 +398,7 @@ static int bfs_priority(int allow_lava, int *first_out, int earliest_priority,
 #endif
 
 #if defined(DOOMO_HITCHECK) && !defined(DOOMO_PLATFORM_GBA)
-/* Independent old bitmap vs new nibble search on the live map. Check
+/* Independent old bitmap vs new byte search on the live map. Check
  * not just the chosen direction but the complete visited prefix,
  * including an early goal hit and the optional lava retry. */
 int combat_bot_packed_search_parity(const uint8_t *priorities, int earliest,
@@ -390,13 +409,19 @@ int combat_bot_packed_search_parity(const uint8_t *priorities, int earliest,
     memcpy(BOT_DIR, priorities, BOT_DIR_BYTES);
     a = bfs_priority_reference(allow_lava, &ad, earliest, &al);
     memcpy(visited, BOT_BITS, sizeof visited);
-    memcpy(BOT_DIR, priorities, BOT_DIR_BYTES);
+    expand_test_goals();
+    if (allow_lava) {
+        int ignored;
+        /* Exercise the actual safe-then-lava retry without clearing. */
+        (void)bfs_priority(0, &ignored, earliest, NULL);
+    }
     b = bfs_priority(allow_lava, &bd, earliest, &bl);
     if (a != b || ad != bd || al != bl) return 0;
     for (i = 0; i < BOT_BITS_BYTES; ++i)
-        if (visited[i] != bot_visits_pack(BOT_DIR + i * 4)) return 0;
-    bot_visits_clear(BOT_DIR, BOT_DIR_BYTES);
-    return memcmp(BOT_DIR, priorities, BOT_DIR_BYTES) == 0;
+        if (visited[i] != bot_bytes_pack(BOT_CELLS + i * 8, bot_seen_bit(allow_lava))) return 0;
+    for (i = 0; i < BOT_CELL_BYTES; ++i)
+        if ((BOT_CELLS[i] & 7) != ((priorities[i >> 1] >> ((i & 1) * 4)) & 7)) return 0;
+    return 1;
 }
 #endif
 
@@ -410,7 +435,11 @@ static int plan(void)
     if (!use_reach) reach.valid = 0;
     gba_bot_claim();   /* BFS queue, priorities and visited bits borrow the clips. */
 #endif
+#if defined(DOOMO_PLATFORM_GBA)
+    memset(BOT_CELLS, 0, BOT_CELL_BYTES);
+#else
     memset(BOT_DIR, 0, BOT_DIR_BYTES);
+#endif
     /* Scan only once for stationary exits/triggers. Coordinates advance
      * naturally by row instead of dividing by the map width for every
      * tile (ARM7TDMI has no integer divide instruction). */
@@ -444,13 +473,13 @@ static int plan(void)
         }
     }
     if (earliest_priority == 7) return 0;
+#if defined(DOOMO_HITCHECK) && !defined(DOOMO_PLATFORM_GBA)
+    expand_test_goals();
+#endif
     safe_rank = bfs_priority(0, &safe_dir, earliest_priority, &lava_frontier);
     if (safe_rank > earliest_priority) {
         if (lava_frontier) {
-#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-            bot_visits_clear(BOT_DIR, BOT_DIR_BYTES);
-#endif
-            lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
+             lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
         } else {
             /* Identical queue, visited set and first direction; even
              * the GBA reach-cache capture below can use this flood. */
@@ -461,7 +490,7 @@ static int plan(void)
         /* A higher rank means the flood exhausted its queue without
          * finding the earliest target. A full queue can omit neighbours. */
         if (!use_reach && lava_rank > earliest_priority && !frontier_full)
-            remember_reach();
+            remember_reach(lava_frontier != 0);
 #endif
         /* A higher-priority goal reachable through lava wins, as it did
          * when the original planner retried each category across lava. */

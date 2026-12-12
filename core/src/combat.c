@@ -1961,12 +1961,12 @@ DOOMO_STATIC_ASSERT((((uint64_t)INT2FIX(3 * CELLU) * (uint64_t)INT2FIX(3 * CELLU
  * Keep the same 64-bit distance key, sorting ties, culling, and pixels.
  * Host-side GBA harness and other console ports retain the old C path. */
 #if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-extern uint64_t gba_bb_sq(fix16 rx, fix16 ry);
-extern fix16 gba_bb_depth(fix16 rx, fix16 ry, fix16 fx, fix16 fy);
-static uint64_t bb_sq(fix16 rx, fix16 ry)
-{
-    return gba_bb_sq(rx, ry);
-}
+/* The hot billboard sort runs in ARM cartridge code below, so the
+ * compiler can emit the long multiplies directly without switching
+ * instruction sets for every depth/key or exact near-tie comparison.
+ * Unsigned addition preserves the full two-square range. */
+#define bb_sq(rx, ry) ((uint64_t)((int64_t)(rx) * (rx)) + \
+                       (uint64_t)((int64_t)(ry) * (ry)))
 #else
 static uint64_t bb_sq1(fix16 v)
 {
@@ -1985,6 +1985,9 @@ static uint64_t bb_sq(fix16 rx, fix16 ry)
 #endif
 
 #if defined(DOOMO_PLATFORM_GBA)
+#if defined(__arm__)
+__attribute__((target("arm"), noinline))
+#endif
 static int combat_bb_sort_filtered(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
                                   fix16 opaque_depth, unsigned *culled, int limit)
 #else
@@ -2040,11 +2043,9 @@ static int combat_bb_sort_visible(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_
             if (big + (small >> 1) > (uint32_t)INT2FIX(2147)) continue;
         }
 #endif
-#if defined(DOOMO_PLATFORM_GBA) && defined(__arm__)
-        depth = gba_bb_depth(rx, ry, fx, fy);
-#else
+        /* Core visibility uses two separately rounded products,
+         * unlike the renderer's single rounded sum. */
         depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
-#endif
         if (depth < near_depth) continue;
 #if defined(DOOMO_PLATFORM_GBA)
         /* Keep a unit of slack between the core projection and the
