@@ -1235,24 +1235,39 @@ r3d_sprite_pair_loop:
     mla     r9, r8, r6, r2
     ldrb    r8, [r9]
     ldrb    r9, [r9, r7]
+    @ Keep fully transparent rows on the short skip path. The common
+    @ opaque pair no longer issues the four predicated VRAM read/mask
+    @ instructions that were only needed for a partial silhouette.
     orrs    r12, r8, r9
-    beq     2f
+    beq     .Lsp_next
     cmp     r8, #0
-    ldrneb  r8, [r5, r8]
-    ldreqh  r8, [r0]
-    andeq   r8, r8, #255
-    cmp     r9, #0
-    ldrneb  r9, [r5, r9]
-    ldreqh  r9, [r0]
-    moveq   r9, r9, lsr #8
+    cmpne   r9, #0
+    beq     .Lsp_partial
+    ldrb    r8, [r5, r8]
+    ldrb    r9, [r5, r9]
+.Lsp_store:
     orr     r8, r8, r9, lsl #8
     strh    r8, [r0]
-2:  add     r0, r0, #240
+.Lsp_next:
+    add     r0, r0, #240
     add     r3, r3, r4
     subs    r1, r1, #1
     bne     1b
     pop     {r4-r9}
     bx      lr
+.Lsp_partial:
+    @ Exactly one lane is transparent. Read its underlying pixel once.
+    cmp     r8, #0
+    bne     .Lsp_right_clear
+    ldrh    r8, [r0]
+    and     r8, r8, #255
+    ldrb    r9, [r5, r9]
+    b       .Lsp_store
+.Lsp_right_clear:
+    ldrb    r8, [r5, r8]
+    ldrh    r9, [r0]
+    mov     r9, r9, lsr #8
+    b       .Lsp_store
     .size   r3d_sprite_pair_loop, . - r3d_sprite_pair_loop
 
 #ifdef R3D_STRIP_SKY

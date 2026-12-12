@@ -82,17 +82,18 @@ static void reg_write(Game *g, const char *name, uint32_t value)
     }
 }
 
-static int call5(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
-                 uint32_t c, uint32_t d, uint32_t e)
+static int call_args(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
+                     uint32_t c, uint32_t d, const uint32_t *args, unsigned nargs)
 {
     struct ARMCore *cpu = g->core->cpu;
     unsigned steps, r;
+    const unsigned guard = ((nargs + 1u) & ~1u) * 4u;
     uint64_t start;
     for (r = 0; r < GUARD; ++r) {
         g->core->busWrite8(g->core, STACK_LOW + r, 0xd7);
-        g->core->busWrite8(g->core, STACK + 8u + r, 0xd7);
+        g->core->busWrite8(g->core, STACK + guard + r, 0xd7);
     }
-    g->core->busWrite32(g->core, STACK, e);
+    for (r = 0; r < nargs; ++r) g->core->busWrite32(g->core, STACK + r * 4u, args[r]);
     reg_write(g, "cpsr", 0xdfu | (thumb ? 0x20u : 0));
     reg_write(g, "sp", STACK);
     reg_write(g, "lr", RETURN_PC);
@@ -114,10 +115,16 @@ static int call5(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
         fprintf(stderr, "callee register r%u not restored\n", r); ++failures; return 0;
     }
     for (r = 0; r < GUARD; ++r) if (g->core->busRead8(g->core, STACK_LOW + r) != 0xd7 ||
-                                  g->core->busRead8(g->core, STACK + 8u + r) != 0xd7) {
+                                  g->core->busRead8(g->core, STACK + guard + r) != 0xd7) {
         fprintf(stderr, "stack guard changed\n"); ++failures; return 0;
     }
     return 1;
+}
+
+static int call5(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
+                 uint32_t c, uint32_t d, uint32_t e)
+{
+    return call_args(g, address, thumb, a, b, c, d, &e, 1);
 }
 
 static uint8_t texel(unsigned i)
@@ -648,6 +655,79 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     return g->last_cycles;
 }
 
+/* Test the actual cartridge's paired sprite span, not a copy of its
+ * algorithm. Vary both lane orientations, magnification/minification,
+ * texture-row phases, transparency, both VRAM pages and edge positions.
+ * Each call checks the complete page and source, including transparent
+ * pixels whose nonzero texels happen to map to palette index zero. */
+static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
+{
+    static const uint32_t steps[] = {0, 1, 0x7fff, 0x8000, 0xffff, 0x10000, 0x18000, 0x30000};
+    struct mCore *c = g->core;
+    uint8_t src[4096];
+    const unsigned mode = trial & 3u;
+    const unsigned left = 1u + (trial * 13u) % 62u;
+    const unsigned right = (trial & 4u) ? left - 1u : left + 1u;
+    const uint32_t dv = steps[(trial >> 3) & 7u];
+    const uint32_t v0 = ((trial * 17u % 64u) << 16) | ((trial * 8191u) & 65535u);
+    unsigned n = 1u + (trial * 19u) % 80u;
+    unsigned y0, x, light, row;
+    uint32_t page, args[4];
+    if (dv) {
+        unsigned max_n = 1u + ((64u << 16) - 1u - v0) / dv;
+        if (n > max_n) n = max_n;
+    }
+    y0 = (trial * 11u) % (H - n + 1u);
+    x = (trial * 7u % (W / 2u)) * 2u;
+    light = (trial >> 2) & 15u;
+    page = PAGE + ((trial >> 4) & 1u) * 0xa000u;
+    for (unsigned i = 0; i < sizeof src; ++i)
+        src[i] = (uint8_t)(1u + (i * 31u + trial * 7u) % 255u);
+    for (row = 0; row < 64u; ++row) {
+        unsigned state = mode == 3u ? row % 4u : mode == 1u ? 3u : mode == 2u ? (trial & 4u ? 1u : 2u) : 0u;
+        if (state & 1u) src[row * 64u + left] = 0;
+        if (state & 2u) src[row * 64u + right] = 0;
+    }
+    for (unsigned i = 0; i < sizeof src; i += 2)
+        c->busWrite16(c, TEX + i, (uint16_t)(src[i] | (unsigned)src[i + 1u] << 8));
+    for (unsigned i = 0; i < W * H; i += 4)
+        c->busWrite32(c, page + i, 0x5aa55aa5u);
+    for (unsigned i = 0; i < GUARD; i += 2) {
+        c->busWrite16(c, page + W * H + i, 0xd7d7);
+        if (page != PAGE) c->busWrite16(c, page - GUARD + i, 0xd7d7);
+    }
+    args[0] = dv; args[1] = CM + light * 256u;
+    args[2] = 64u; args[3] = (uint32_t)((int)right - (int)left);
+    if (!call_args(g, entry, 0, page + y0 * W + x, n, TEX + left, v0, args, 4)) return 0;
+    for (unsigned y = 0; y < H; ++y) {
+        for (unsigned col = 0; col < W; col += 2) {
+            unsigned lo = 0xa5u, hi = 0x5au;
+            if (col == x && y >= y0 && y < y0 + n) {
+                unsigned ty = (v0 + (y - y0) * dv) >> 16;
+                unsigned a = src[ty * 64u + left], b = src[ty * 64u + right];
+                if (a) lo = mapped(a, light);
+                if (b) hi = mapped(b, light);
+            }
+            if (c->busRead16(c, page + y * W + col) != (lo | hi << 8)) {
+                fprintf(stderr, "sprite pair case %u pixel %u,%u differs\n", trial, col, y);
+                ++failures; return 0;
+            }
+        }
+    }
+    for (unsigned i = 0; i < sizeof src; ++i)
+        if (c->busRead8(c, TEX + i) != src[i]) {
+            fprintf(stderr, "sprite pair case %u modified source\n", trial);
+            ++failures; return 0;
+        }
+    for (unsigned i = 0; i < GUARD; ++i)
+        if (c->busRead8(c, page + W * H + i) != 0xd7 ||
+            (page != PAGE && c->busRead8(c, page - GUARD + i) != 0xd7)) {
+            fprintf(stderr, "sprite pair case %u escaped page\n", trial);
+            ++failures; return 0;
+        }
+    return g->last_cycles;
+}
+
 int main(int argc, char **argv)
 {
     static const char *names[] = { "4-7 shared magnified", "4-7 split magnified", "other short", "long magnified", "long normal", "texture cache misses" };
@@ -717,6 +797,21 @@ int main(int argc, char **argv)
                    endings[kind], terminal.count, failures,
                    (unsigned long long)terminal.base, (unsigned long long)terminal.next,
                    (long long)terminal.min_delta, (long long)terminal.max_delta);
+        }
+    }
+    if (!failures) {
+        const char *names_pair[] = {"opaque", "transparent", "partial", "mixed"};
+        uint32_t sa = symbol(argv[2], "r3d_sprite_pair_loop"), sb = symbol(argv[4], "r3d_sprite_pair_loop");
+        for (unsigned mode = 0; mode < 4u && !failures; ++mode) {
+            uint64_t ca = 0, cb = 0;
+            unsigned count = 0;
+            for (unsigned t = mode; t < 512u && !failures; t += 4u) {
+                ca += pair_fixture(&a, sa, t);
+                cb += pair_fixture(&b, sb, t);
+                ++count;
+            }
+            printf("r3d sprite pairs %s: %u cases, %u failures; %llu -> %llu cycles\n",
+                   names_pair[mode], count, failures, (unsigned long long)ca, (unsigned long long)cb);
         }
     }
     a.core->deinit(a.core); b.core->deinit(b.core);
