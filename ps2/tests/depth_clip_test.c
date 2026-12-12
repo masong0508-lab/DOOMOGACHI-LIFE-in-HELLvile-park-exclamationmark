@@ -69,6 +69,44 @@ int main(void) {
         doomo_depth_clip_take(steps,&live,INT64_MIN,20,100,&top,&bot);
         CHECK(live==0 && top==20 && bot==100);
     }
+    {
+        /* Compare reverse collection against the original forward stable
+         * insertion pass, including skipped entries and extreme depths. */
+        int64_t src[256],expected[256],actual[256];
+        int16_t want[256],got[256];
+        uint8_t visible[256];
+        unsigned entries=0;
+        for(trial=0;trial<20000;trial++){
+            int count=(int)(trial%257u),old_n=0,new_n=0;
+            for(i=0;i<count;i++){
+                int j;
+                seed=seed*1664525u+1013904223u;
+                visible[i]=(uint8_t)((seed>>24)%8u!=0);
+                switch(trial%6u){
+                case 0:src[i]=(int64_t)i*65536;break;
+                case 1:src[i]=(int64_t)(256-i)*65536;break;
+                case 2:src[i]=65536;break;
+                case 3:src[i]=(int64_t)((seed>>16)%8u)*65536;break;
+                case 4:src[i]=(seed&1u)?INT64_MAX:INT64_MIN;break;
+                default:src[i]=(int64_t)seed-INT64_C(2147483648);break;
+                }
+                if(!visible[i])continue;
+                j=old_n++;
+                while(j>0 && expected[j-1]<src[i]){
+                    expected[j]=expected[j-1];want[j]=want[j-1];--j;
+                }
+                expected[j]=src[i];want[j]=(int16_t)i;
+            }
+            for(i=count-1;i>=0;i--)if(visible[i]){
+                doomo_sprite_insert(actual,got,new_n,src[i],(int16_t)i);
+                new_n++;
+            }
+            CHECK(new_n==old_n);
+            for(i=0;i<old_n;i++)CHECK(actual[i]==expected[i] && got[i]==want[i]);
+            entries+=(unsigned)old_n;
+        }
+        printf("Reference sprite ordering: 20000 layouts, %u entries, 0 mismatches\n",entries);
+    }
     printf("Reference ray depth clips: %u checks, 0 failures; 96-step rays, duplicate depths and late occlusion\n",checks);
     return 0;
 }

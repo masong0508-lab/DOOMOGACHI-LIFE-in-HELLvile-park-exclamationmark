@@ -510,28 +510,21 @@ void plat_view3d(const DoomoView3D *v)
         }
     }
 
-    /* Billboards, far to near. Exclude only entries that draw_sprite
-     * would have discarded anyway. Equal depths keep submission order,
-     * and the original index is retained for the player transparency. */
+    /* The combat list is usually nearest-first. Reverse collection
+     * makes more far-to-near insertions simple appends. Explicit source
+     * indices preserve the original order at equal depths. */
     count = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
     n = 0;
-    for (i = 0; i < count; i++) {
+    for (i = count - 1; i >= 0; i--) {
         const DoomoBillboard *b = &v->sprites[i];
         const DoomoImage *img = b->img;
         int64_t rx, ry, d;
-        int j;
         if (!img || !img->pix || !img->w || !img->h) continue;
         rx = (int64_t)b->x - camx; ry = (int64_t)b->y - camy;
         d = (rx * dirx + ry * diry) >> 16;
         if (d < ((int64_t)NEAR_UNITS * 65536) || d > max_dist) continue;
-        j = n++;
-        while (j > 0 && spr_depth[j - 1] < d) {
-            spr_depth[j] = spr_depth[j - 1];
-            spr_order[j] = spr_order[j - 1];
-            j--;
-        }
-        spr_depth[j] = d;
-        spr_order[j] = (int16_t)i;
+        doomo_sprite_insert(spr_depth, spr_order, n, d, (int16_t)i);
+        n++;
     }
     for (i = 0; i < n; i++) draw_sprite(spr_order[i], spr_depth[i], dirx, diry);
 
