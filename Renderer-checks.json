@@ -1,0 +1,1212 @@
+{
+  "source": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/commit/dae434b1ed54c4572eea9d2ab357d4b7381e36db",
+  "runs": {
+    "CI": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/49012413814",
+    "Hoof prototype CI": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/49012427249",
+    "PS2 EE bootstrap": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/49012427254",
+    "Dreamcast console CI": "https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/49012416500"
+  },
+  "scope": "Emulator and host tests only. The timing discs were built with diagnostic counters. The gameplay footage uses normal disc or cartridge images, native controller replays and the separately identified renderer studies.",
+  "ps2": {
+    "timing_480p_play_070": {
+      "c0c78366-ps2": {
+        "summary": {
+          "elapsed_us": 20082990,
+          "logic_ticks": 602,
+          "gs_flips": 602,
+          "skipped_refreshes": 0,
+          "gs_uploads": 602,
+          "update_draw_max_us": 9520,
+          "frame_prepare_max_us": 3190
+        },
+        "rows": [
+          {
+            "mode": 480,
+            "window": 5,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9326,
+            "audio_max_us": 814,
+            "frame_prepare_max_us": 3189,
+            "gs_submit_wait_max_us": 5078,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 6,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9520,
+            "audio_max_us": 717,
+            "frame_prepare_max_us": 3190,
+            "gs_submit_wait_max_us": 5045,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 7,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9178,
+            "audio_max_us": 878,
+            "frame_prepare_max_us": 3189,
+            "gs_submit_wait_max_us": 4994,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 8,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9277,
+            "audio_max_us": 913,
+            "frame_prepare_max_us": 3190,
+            "gs_submit_wait_max_us": 4953,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 9,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9423,
+            "audio_max_us": 652,
+            "frame_prepare_max_us": 3189,
+            "gs_submit_wait_max_us": 4996,
+            "hold_wait_max_us": 16666
+          }
+        ]
+      },
+      "f9218216": {
+        "summary": {
+          "elapsed_us": 20082990,
+          "logic_ticks": 603,
+          "gs_flips": 603,
+          "skipped_refreshes": 0,
+          "gs_uploads": 603,
+          "update_draw_max_us": 14095,
+          "frame_prepare_max_us": 850
+        },
+        "rows": [
+          {
+            "mode": 480,
+            "window": 5,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 13980,
+            "audio_max_us": 897,
+            "frame_prepare_max_us": 281,
+            "gs_submit_wait_max_us": 2625,
+            "hold_wait_max_us": 16664
+          },
+          {
+            "mode": 480,
+            "window": 6,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 13883,
+            "audio_max_us": 798,
+            "frame_prepare_max_us": 758,
+            "gs_submit_wait_max_us": 2625,
+            "hold_wait_max_us": 16664
+          },
+          {
+            "mode": 480,
+            "window": 7,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 13786,
+            "audio_max_us": 911,
+            "frame_prepare_max_us": 732,
+            "gs_submit_wait_max_us": 2640,
+            "hold_wait_max_us": 16664
+          },
+          {
+            "mode": 480,
+            "window": 8,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 13998,
+            "audio_max_us": 814,
+            "frame_prepare_max_us": 850,
+            "gs_submit_wait_max_us": 2706,
+            "hold_wait_max_us": 16664
+          },
+          {
+            "mode": 480,
+            "window": 9,
+            "elapsed_us": 4016598,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 14095,
+            "audio_max_us": 847,
+            "frame_prepare_max_us": 562,
+            "gs_submit_wait_max_us": 2625,
+            "hold_wait_max_us": 16664
+          }
+        ]
+      },
+      "dae434b1": {
+        "summary": {
+          "elapsed_us": 20083000,
+          "logic_ticks": 603,
+          "gs_flips": 603,
+          "skipped_refreshes": 0,
+          "gs_uploads": 603,
+          "update_draw_max_us": 9472,
+          "frame_prepare_max_us": 1960
+        },
+        "rows": [
+          {
+            "mode": 480,
+            "window": 5,
+            "elapsed_us": 4016600,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9472,
+            "audio_max_us": 717,
+            "frame_prepare_max_us": 357,
+            "gs_submit_wait_max_us": 7444,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 6,
+            "elapsed_us": 4016600,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9260,
+            "audio_max_us": 895,
+            "frame_prepare_max_us": 892,
+            "gs_submit_wait_max_us": 7427,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 7,
+            "elapsed_us": 4016600,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9000,
+            "audio_max_us": 847,
+            "frame_prepare_max_us": 1960,
+            "gs_submit_wait_max_us": 7444,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 8,
+            "elapsed_us": 4016600,
+            "vblank_irqs": 241,
+            "logic_ticks": 120,
+            "gs_uploads": 120,
+            "gs_flips": 120,
+            "refresh_holds": 121,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9130,
+            "audio_max_us": 880,
+            "frame_prepare_max_us": 1677,
+            "gs_submit_wait_max_us": 7444,
+            "hold_wait_max_us": 16666
+          },
+          {
+            "mode": 480,
+            "window": 9,
+            "elapsed_us": 4016600,
+            "vblank_irqs": 241,
+            "logic_ticks": 121,
+            "gs_uploads": 121,
+            "gs_flips": 121,
+            "refresh_holds": 120,
+            "skipped_refreshes": 0,
+            "max_vblank_gap": 1,
+            "zero_vblank_iterations": 0,
+            "update_draw_max_us": 9064,
+            "audio_max_us": 652,
+            "frame_prepare_max_us": 1097,
+            "gs_submit_wait_max_us": 7395,
+            "hold_wait_max_us": 16666
+          }
+        ]
+      }
+    },
+    "captures": {
+      "town": {
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf",
+        "checkpoint_sha256": "dc0e8313fe857a0566fa25f26c13b4955601afb5d804de1ec3931d5c8f5be95d",
+        "route": "town",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "Return",
+            "hold_s": 0.27,
+            "at_s": 13.196
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 14.191
+          },
+          {
+            "key": "Right",
+            "hold_s": 1.15,
+            "at_s": 18.105
+          },
+          {
+            "key": "Up",
+            "hold_s": 0.9,
+            "at_s": 19.706
+          },
+          {
+            "key": "Left",
+            "hold_s": 0.95,
+            "at_s": 21.067
+          }
+        ]
+      },
+      "pier": {
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf",
+        "checkpoint_sha256": "64509702e52aec37a1db0b29d0b831df0a951790bbc76452a79d7e81bd301947",
+        "route": "pier",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "Return",
+            "hold_s": 0.27,
+            "at_s": 12.701
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 13.718
+          },
+          {
+            "key": "Up",
+            "hold_s": 0.95,
+            "at_s": 17.661
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.95,
+            "at_s": 19.089
+          },
+          {
+            "key": "Down",
+            "hold_s": 0.65,
+            "at_s": 20.502
+          }
+        ]
+      },
+      "cafe": {
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf",
+        "checkpoint_sha256": "f33101cc76f89515bafd375fc9aa5bf754a9a3ed8dc934f13d8ffee5335895d2",
+        "route": "cafe",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "Return",
+            "hold_s": 0.27,
+            "at_s": 12.666
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 13.651
+          },
+          {
+            "key": "Left",
+            "hold_s": 1.0,
+            "at_s": 17.586
+          },
+          {
+            "key": "Right",
+            "hold_s": 1.2,
+            "at_s": 19.032
+          },
+          {
+            "key": "Up",
+            "hold_s": 0.65,
+            "at_s": 20.673
+          }
+        ]
+      },
+      "cellar": {
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf",
+        "checkpoint_sha256": "1a1666247a8cd604349b9d4ead55952bdd54c3b3af5f826cde7a7054926cd235",
+        "route": "cellar",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "Return",
+            "hold_s": 0.27,
+            "at_s": 14.038
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 15.384
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.8,
+            "at_s": 19.004
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 20.468
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 21.47
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 22.468
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 23.439
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 24.438
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 25.428
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 26.433
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 27.437
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.42,
+            "at_s": 32.631
+          },
+          {
+            "key": "Up",
+            "hold_s": 0.7,
+            "at_s": 33.94
+          },
+          {
+            "key": "Left",
+            "hold_s": 0.4,
+            "at_s": 35.39
+          }
+        ]
+      },
+      "water": {
+        "iso_sha256": "c05e08b4b8ff1c03a109a9d3f726773307f96d10424af09cbfeb47fe7331d7a9",
+        "checkpoint_sha256": "fda7c4b8f3332c6d6cefe004ca09bff2e72c86a9cc2a011957b781c60028a623",
+        "route": "water",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 13.786
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.68,
+            "at_s": 17.699
+          },
+          {
+            "key": "Left",
+            "hold_s": 1.0,
+            "at_s": 18.948
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.45,
+            "at_s": 20.462
+          }
+        ]
+      },
+      "stage": {
+        "iso_sha256": "c05e08b4b8ff1c03a109a9d3f726773307f96d10424af09cbfeb47fe7331d7a9",
+        "checkpoint_sha256": "dc118f0b21fd1995b07a40b7f8e4b97b31f94b0aa6123edb04ad433a86e37b69",
+        "route": "stage",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 12.655
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.75,
+            "at_s": 16.548
+          },
+          {
+            "key": "Left",
+            "hold_s": 1.05,
+            "at_s": 17.654
+          }
+        ]
+      },
+      "480p-water": {
+        "iso_sha256": "5861f474cefdbd1947232121db2f37b1e483f0cf1a64afd33a82d6f399b58af0",
+        "checkpoint_sha256": "fda7c4b8f3332c6d6cefe004ca09bff2e72c86a9cc2a011957b781c60028a623",
+        "route": "water",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 12.673
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.68,
+            "at_s": 16.608
+          },
+          {
+            "key": "Left",
+            "hold_s": 1.0,
+            "at_s": 17.669
+          },
+          {
+            "key": "Right",
+            "hold_s": 0.45,
+            "at_s": 19.022
+          }
+        ]
+      },
+      "480p-cafe": {
+        "iso_sha256": "78eb75d9eb5de216bac2bc89b86ab15d02f262ca222efe3537085f0d2b632979",
+        "checkpoint_sha256": "f33101cc76f89515bafd375fc9aa5bf754a9a3ed8dc934f13d8ffee5335895d2",
+        "route": "cafe",
+        "emulator": "Play! 0.70 BIOS HLE; llvmpipe OpenGL",
+        "inputs": [
+          {
+            "key": "Return",
+            "hold_s": 0.27,
+            "at_s": 13.181
+          },
+          {
+            "key": "z",
+            "hold_s": 0.27,
+            "at_s": 14.165
+          },
+          {
+            "key": "Left",
+            "hold_s": 1.0,
+            "at_s": 18.094
+          },
+          {
+            "key": "Right",
+            "hold_s": 1.2,
+            "at_s": 19.502
+          },
+          {
+            "key": "Up",
+            "hold_s": 0.65,
+            "at_s": 21.14
+          }
+        ]
+      }
+    },
+    "town_host": {
+      "comparison": "First polygon renderer at f9218216 against the optimized version, same state and assets.",
+      "host_median_us_fountain_325_frames": [
+        211,
+        135
+      ],
+      "host_median_us_shore_250_frames": [
+        191,
+        124
+      ],
+      "identical_full_frames": 575,
+      "sanitized_mixed_terrain_equivalence": "4096 scenes, 128 terrain layouts, 163840 sprites submitted. 195201023 viewport and 119371777 guard pixels match."
+    },
+    "story_card_play": [
+      {
+        "generation": 1,
+        "chapter_map_x_y_facing_hp_quest_step": [
+          1,
+          0,
+          1888,
+          1120,
+          3,
+          100,
+          8,
+          0
+        ],
+        "sha256": "b1ba772872dbe1c19ec544abe9f5e5401580fa0aac232b80a4d01fd8b6492271"
+      },
+      {
+        "generation": 2,
+        "chapter_map_x_y_facing_hp_quest_step": [
+          1,
+          0,
+          1996,
+          1120,
+          2,
+          100,
+          8,
+          0
+        ],
+        "sha256": "16193730c3224568a043d7cc282a2977c87e7189a43b6d54b1f170e9b571782a",
+        "mode": "480i-first",
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf"
+      },
+      {
+        "generation": 3,
+        "chapter_map_x_y_facing_hp_quest_step": [
+          1,
+          0,
+          1996,
+          1120,
+          2,
+          100,
+          8,
+          0
+        ],
+        "sha256": "2fe860b402a71bdb81775be2434662d9d1bd7dd5ea0ea88a2247d0cc04156df1",
+        "mode": "480p",
+        "iso_sha256": "78eb75d9eb5de216bac2bc89b86ab15d02f262ca222efe3537085f0d2b632979"
+      },
+      {
+        "generation": 4,
+        "chapter_map_x_y_facing_hp_quest_step": [
+          1,
+          0,
+          1996,
+          1120,
+          2,
+          100,
+          8,
+          0
+        ],
+        "sha256": "5c0f4005ba724afc35466f8c279337e23f9238acb95f07624ba69bc78fd32adf",
+        "mode": "480i-return",
+        "iso_sha256": "7f19c5901c796e1c5978b13938cf8bf3899a5411efb88b77cc4ec9741d08afbf"
+      },
+      {
+        "generation": 4,
+        "chapter_map_x_y_facing_hp_quest_step": [
+          1,
+          0,
+          1996,
+          1120,
+          2,
+          100,
+          8,
+          0
+        ],
+        "sha256": "5c0f4005ba724afc35466f8c279337e23f9238acb95f07624ba69bc78fd32adf",
+        "mode": "480p-recovery",
+        "iso_sha256": "78eb75d9eb5de216bac2bc89b86ab15d02f262ca222efe3537085f0d2b632979"
+      }
+    ],
+    "story_recovery": "After the fourth generation, only the latest record in a disposable test card was truncated to 90 bytes. The previous bank loaded. Saving again reproduced generation four byte for byte.",
+    "hoof_wardrobe_record_sha256_both_discs": "9630cb07ad956f553b7dd0b6fda523f172bedcd4cf1ae7a3998b831fc3245221",
+    "hoof_card_play": {
+      "modes": [
+        "480i",
+        "480p",
+        "480i"
+      ],
+      "verified_generations": [
+        1,
+        2,
+        3
+      ],
+      "x": 376,
+      "y": 864,
+      "packed_kit": true
+    }
+  },
+  "dreamcast_flycast": {
+    "baseline": {
+      "fps_clock": "guest Dreamcast vblank counter, scaled at the emulator-reported field rate; no screenshot or lockstep holds inside this movement window",
+      "duration_ticks": 456,
+      "logic_30hz_seconds": 15.2,
+      "guest_vblanks": 909,
+      "rendered": 456,
+      "mean_cpu_work_us": 7991.1,
+      "mean_view_build_us": 4729.2,
+      "dropped_polygons": 0,
+      "framebuffer_samples_rgb": "See screenshot pass separate from timing pass",
+      "worst_cpu_work_us": 11355,
+      "emulator_reported_field_hz": 59.83,
+      "rendered_fps": 30.01,
+      "submitted_3d_polygons_min_mean_max": [
+        294,
+        311.74,
+        333
+      ],
+      "vertex_bytes_used_min_mean_max": [
+        52320,
+        57032.98,
+        63328
+      ]
+    },
+    "release": {
+      "fps_clock": "guest Dreamcast vblank counter, scaled at the emulator-reported field rate; no screenshot or lockstep holds inside this movement window",
+      "duration_ticks": 456,
+      "logic_30hz_seconds": 15.2,
+      "guest_vblanks": 909,
+      "rendered": 456,
+      "emulator_reported_field_hz": 59.83,
+      "rendered_fps": 30.01,
+      "mean_cpu_work_us": 5109.3,
+      "mean_view_build_us": 2229.8,
+      "dropped_polygons": 0,
+      "framebuffer_samples_rgb": "See screenshot pass separate from timing pass",
+      "worst_cpu_work_us": 8339,
+      "submitted_3d_polygons_min_mean_max": [
+        170,
+        186.39,
+        203
+      ],
+      "vertex_bytes_used_min_mean_max": [
+        34432,
+        39535.3,
+        45824
+      ]
+    },
+    "plaza": {
+      "player_position_facing_and_tick_match": 228,
+      "identical_camera_focus_frames": 228,
+      "max_camera_focus_delta_world_units": 0.0
+    },
+    "pier": {
+      "player_position_direction_and_tick_match": 169,
+      "matching_camera_focus_frames": 101,
+      "maximum_camera_focus_shift_tiles": 3.9736,
+      "maximum_camera_focus_shift_world_units": 254.3125,
+      "earliest_frame_at_maximum_shift": 103
+    }
+  },
+  "gba_mgba": {
+    "moving_routes_at_least_20_fps_29_tps": 24,
+    "routes": 24,
+    "camera_order": [
+      "first person",
+      "third person"
+    ],
+    "cathedral_opening_fps": [
+      26.9,
+      27.1
+    ],
+    "cathedral_traversal_fps": [
+      22.4,
+      23.2
+    ],
+    "pond_matching_positions": 268
+  },
+  "ps1_plaza": {
+    "ticks": 96,
+    "observations": 761,
+    "same_facing": 761,
+    "changed_stride_phases": 312,
+    "same_pose_different_sprite_data": 0,
+    "visible_observations": 384,
+    "visible_with_verified_texture_and_draw": 384,
+    "mean_primitive_bytes": 13028.125
+  },
+  "emulator_frames": {
+    "comparison": {
+      "before": "c0c7836634b42baae38b856311005673335d6879",
+      "after": "dae434b1ed54c4572eea9d2ab357d4b7381e36db"
+    },
+    "processing": "GBA, PS1 and Dreamcast PNGs are byte-identical to their respective emulator archive members. Play! yielded a Qt window capture. Both PS2 game areas are cropped at [64,19,905,608], end-exclusive, and retain the original GS matte. No recoloring, interpolation or stretching.",
+    "plates": {
+      "gba-original": {
+        "hardware": "Game Boy Advance",
+        "emulator": "mGBA",
+        "game": "Hellvile Park",
+        "scene": "Arena, first-person approach to the skull walls under the sky",
+        "state_control": "The 3D census enters Arena 0 at seed 1, starts wave 1, holds forward 130 ticks with the median speed check, then captures the screen.",
+        "before_file": "gba-original-before.png",
+        "after_file": "gba-original-after.png",
+        "source_member": "3d_census/census_arena_first.png",
+        "before_artifact": 16470873944,
+        "after_artifact": 16633242535,
+        "before_run": 48678621482,
+        "after_run": 49012413814,
+        "size": [
+          240,
+          160
+        ],
+        "mean_changed_rgb_pixels_percent": 63.59,
+        "middle_half_changed_rgb_pixels_percent": 79.01
+      },
+      "gba-hoof": {
+        "hardware": "Game Boy Advance",
+        "emulator": "mGBA",
+        "game": "Universe’s Hoof",
+        "scene": "United Park avenue, approaching Park Market and the bandstand",
+        "state_control": "The collect journey walks east from the home where Riley packed a field kit.",
+        "before_file": "gba-hoof-before.png",
+        "after_file": "gba-hoof-after.png",
+        "source_member": "collect/avenue.png",
+        "before_artifact": 16471046942,
+        "after_artifact": 16633101508,
+        "before_run": 48678608435,
+        "after_run": 49012427249,
+        "size": [
+          240,
+          160
+        ],
+        "mean_changed_rgb_pixels_percent": 29.43,
+        "middle_half_changed_rgb_pixels_percent": 39.6,
+        "identical_controller_script_member": "collect/input.txt",
+        "controller_script_sha256": "e4b617e6705c8e21c3d0965ae964bd1d88ade37d946d5af4f69a9fc58372c564"
+      },
+      "ps1-original": {
+        "hardware": "PlayStation",
+        "emulator": "PCSX-Redux / OpenBIOS",
+        "game": "Hellvile Park",
+        "scene": "HaHaland, the fountain square in Chapter 1",
+        "state_control": "The original game’s executable runs with its canonical disc mounted. The body-continuity route starts with seed 0x5EED1234 and captures the square after the Chapter 1 arrival.",
+        "before_file": "ps1-original-before.png",
+        "after_file": "ps1-original-after.png",
+        "source_member": "frames/plaza_start.png",
+        "before_artifact": 16473660874,
+        "after_artifact": 16634210921,
+        "before_run": 48678621482,
+        "after_run": 49012413814,
+        "size": [
+          320,
+          240
+        ],
+        "mean_changed_rgb_pixels_percent": 80.09,
+        "middle_half_changed_rgb_pixels_percent": 89.5,
+        "identical_controller_script_member": "route.txt",
+        "controller_script_sha256": "601493b70c4e8c9f62f6febbed6e928ab11df4c1f5c5be91e7b935ab1431b802",
+        "all_logged_resident_poses_match": false,
+        "subsequent_movement_ticks_compared": 96
+      },
+      "ps1-hoof": {
+        "hardware": "PlayStation",
+        "emulator": "PCSX-Redux / OpenBIOS",
+        "game": "Universe’s Hoof",
+        "scene": "Park Lab, Riley outside the door",
+        "state_control": "The deliver journey stops at Park Lab with the recovered specimen before handing it in. Native 320 × 240 raster includes the game’s own black frame.",
+        "before_file": "ps1-hoof-before.png",
+        "after_file": "ps1-hoof-after.png",
+        "source_member": "deliver/lab.png",
+        "before_artifact": 16472701141,
+        "after_artifact": 16634450257,
+        "before_run": 48678621482,
+        "after_run": 49012413814,
+        "size": [
+          320,
+          240
+        ],
+        "mean_changed_rgb_pixels_percent": 15.06,
+        "middle_half_changed_rgb_pixels_percent": 29.88,
+        "identical_controller_script_member": "deliver.txt",
+        "controller_script_sha256": "aabb23164e9f1dad4d7fa1774c4eed2093d44c932a2784b861ce247d3c8a5ded"
+      },
+      "dc-original": {
+        "hardware": "Dreamcast",
+        "emulator": "Flycast (libretro)",
+        "game": "Hellvile Park",
+        "scene": "Bone Capital, Ossuary Gates from the first-person level start",
+        "state_control": "The disc journey loads Breach 13, accepts its intro and waits 35 ticks before capturing.",
+        "before_file": "dc-original-before.png",
+        "after_file": "dc-original-after.png",
+        "source_member": "build/shots/bone-levels/bone_capital_first.png",
+        "before_artifact": 16473916687,
+        "after_artifact": 16635110594,
+        "before_run": 48678625157,
+        "after_run": 49012416500,
+        "size": [
+          640,
+          480
+        ],
+        "mean_changed_rgb_pixels_percent": 54.99,
+        "middle_half_changed_rgb_pixels_percent": 59.7
+      },
+      "dc-hoof": {
+        "hardware": "Dreamcast",
+        "emulator": "Flycast (libretro)",
+        "game": "Universe’s Hoof",
+        "scene": "Park Market, Riley at the shop door",
+        "state_control": "The retail-format Hoof disc is exercised by the scripted Flycast market shift.",
+        "before_file": "dc-hoof-before.png",
+        "after_file": "dc-hoof-after.png",
+        "source_member": "build/hoof/shots/market-front.png",
+        "before_artifact": 16473916687,
+        "after_artifact": 16635110594,
+        "before_run": 48678625157,
+        "after_run": 49012416500,
+        "size": [
+          640,
+          480
+        ],
+        "mean_changed_rgb_pixels_percent": 26.58,
+        "middle_half_changed_rgb_pixels_percent": 41.49
+      },
+      "ps2-hoof": {
+        "hardware": "PlayStation 2",
+        "emulator": "Play!",
+        "game": "Universe’s Hoof",
+        "scene": "Home, Riley leaves the starting-house doorway",
+        "state_control": "The first Play! field-journey capture shows the starting position of a new game.",
+        "before_file": "ps2-hoof-before.png",
+        "after_file": "ps2-hoof-after.png",
+        "source_member": "first-field.png",
+        "before_artifact": 16472960482,
+        "after_artifact": 16633558326,
+        "before_run": 48678608615,
+        "after_run": 49012427254,
+        "size": [
+          841,
+          589
+        ],
+        "mean_changed_rgb_pixels_percent": 47.23,
+        "middle_half_changed_rgb_pixels_percent": 74.03
+      },
+      "ps1-combat": {
+        "hardware": "PlayStation",
+        "emulator": "PCSX-Redux / OpenBIOS",
+        "game": "Hellvile Park",
+        "scene": "Vape Cellar, first-person combat room",
+        "state_control": "Seed 1, Normal draw distance, Classic controls. The fp_normal_idle checkpoint follows two 200- and 180-tick waits after entering COMBAT 3.",
+        "before_file": "ps1-combat-before.png",
+        "after_file": "ps1-combat-after.png",
+        "source_member": "frames/fp_normal_idle.png",
+        "before_artifact": 16472965951,
+        "after_artifact": 16633429548,
+        "before_run": 48678621482,
+        "after_run": 49012413814,
+        "size": [
+          320,
+          240
+        ],
+        "mean_changed_rgb_pixels_percent": 22.9,
+        "middle_half_changed_rgb_pixels_percent": 45.42,
+        "identical_controller_script_member": "route.txt",
+        "controller_script_sha256": "4cfce661df44813b6f904c0d9cb5dfd3c23f401a4965a5e39942b05213f1c9c4",
+        "trajectory_angles_equal": 128,
+        "observed_samples": 128
+      }
+    }
+  },
+  "chapters": [
+    {
+      "start": 0.0,
+      "end": 7.0,
+      "scene": "Light and landmarks",
+      "source": "Editorial"
+    },
+    {
+      "start": 7.0,
+      "end": 22.067,
+      "scene": "Around the fountain square",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 22.067,
+      "end": 32.067,
+      "scene": "Five fixtures, one square",
+      "source": "Production sprite art  /  enlarged"
+    },
+    {
+      "start": 32.067,
+      "end": 42.067,
+      "scene": "A park on the horizon",
+      "source": "Daylight sky texture  /  synchronised pan"
+    },
+    {
+      "start": 42.067,
+      "end": 50.067,
+      "scene": "From tiles to a 3D town on PS2",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 50.067,
+      "end": 65.267,
+      "scene": "Closer to the player in town",
+      "source": "Flycast  /  matched game-disc replay"
+    },
+    {
+      "start": 65.267,
+      "end": 72.267,
+      "scene": "Following the player out to the pier",
+      "source": "Flycast  /  matched game-disc replay"
+    },
+    {
+      "start": 72.267,
+      "end": 85.267,
+      "scene": "What the closer camera buys",
+      "source": "Dreamcast renderer  /  host instrumented walk"
+    },
+    {
+      "start": 85.267,
+      "end": 96.267,
+      "scene": "Turning the cathedral corner",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 96.267,
+      "end": 108.2,
+      "scene": "The eclipse over Bone Capital",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 108.2,
+      "end": 121.2,
+      "scene": "Reading the arena during a fight",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 121.2,
+      "end": 131.2,
+      "scene": "What the lighting pass draws",
+      "source": "Dreamcast software PVR  /  fixed-art test"
+    },
+    {
+      "start": 131.2,
+      "end": 141.133,
+      "scene": "From the front door to the market",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 141.133,
+      "end": 153.433,
+      "scene": "Two stops on the same avenue",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 153.433,
+      "end": 164.133,
+      "scene": "Across the survey basin",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 164.133,
+      "end": 174.333,
+      "scene": "At the edge of the water",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 174.333,
+      "end": 183.3,
+      "scene": "An evening detour by the pond",
+      "source": "mGBA  /  matched cartridge scanout"
+    },
+    {
+      "start": 183.3,
+      "end": 191.733,
+      "scene": "The Night Call arrives",
+      "source": "Native gameplay  /  controller replay"
+    },
+    {
+      "start": 191.733,
+      "end": 201.733,
+      "scene": "Game Boy Advance",
+      "source": "mGBA  /  one displayed frame per logic tick"
+    },
+    {
+      "start": 201.733,
+      "end": 209.733,
+      "scene": "PlayStation",
+      "source": "PCSX-Redux  /  emulator frame"
+    },
+    {
+      "start": 209.733,
+      "end": 221.733,
+      "scene": "Walking and running across the plaza",
+      "source": "PCSX-Redux  /  four checkpoints enlarged 6×"
+    },
+    {
+      "start": 221.733,
+      "end": 229.733,
+      "scene": "Dreamcast",
+      "source": "Flycast  /  emulator frame"
+    },
+    {
+      "start": 229.733,
+      "end": 236.067,
+      "scene": "The PS2 scene buffer",
+      "source": "Production PS2 renderer  /  host capture"
+    },
+    {
+      "start": 236.067,
+      "end": 246.6,
+      "scene": "Fitting a resident for the Night Call",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 246.6,
+      "end": 254.533,
+      "scene": "At the café corner",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 254.533,
+      "end": 262.467,
+      "scene": "The town meets the water",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 262.467,
+      "end": 273.467,
+      "scene": "From tiles to the optimized PS2 town",
+      "source": "Play!  /  guest timer and display counters"
+    },
+    {
+      "start": 273.467,
+      "end": 283.467,
+      "scene": "Reusing work across each row",
+      "source": "PS2 production code  /  host CPU study"
+    },
+    {
+      "start": 283.467,
+      "end": 291.267,
+      "scene": "Into the Vape Cellar on PS2",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 291.267,
+      "end": 299.267,
+      "scene": "The field station on PS2",
+      "source": "Play!  /  emulator frame"
+    },
+    {
+      "start": 299.267,
+      "end": 307.267,
+      "scene": "The bandstand gets its pipes",
+      "source": "Play!  /  same bandstand save"
+    },
+    {
+      "start": 307.267,
+      "end": 315.267,
+      "scene": "A working wheel on the west pond",
+      "source": "Play!  /  matched game-disc replay"
+    },
+    {
+      "start": 315.267,
+      "end": 322.867,
+      "scene": "Both games in progressive scan",
+      "source": "Play!  /  progressive game discs"
+    },
+    {
+      "start": 322.867,
+      "end": 332.867,
+      "scene": "Back at the flower bed",
+      "source": "Play!  /  memory card recovery"
+    },
+    {
+      "start": 332.867,
+      "end": 343.867,
+      "scene": "Landmarks on four consoles",
+      "source": "Emulator frames  /  matched in each column"
+    },
+    {
+      "start": 343.867,
+      "end": 353.867,
+      "scene": "Capture notes",
+      "source": "Editorial"
+    }
+  ]
+}
