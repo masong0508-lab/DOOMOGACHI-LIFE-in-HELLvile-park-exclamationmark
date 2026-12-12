@@ -1235,41 +1235,90 @@ r3d_sprite_pair_loop:
     push    {r4-r9}
     add     r7, sp, #24
     ldmia   r7, {r4-r7}                 @ dv, cm, iw, du
+    @ Retain the original kernel for minified or short spans.
+    @ At <= 3/4 texel per row, reuse the shaded source pair until
+    @ the vertical fractional accumulator carries to the next row.
+    cmp     r4, #0xc000
+    bhi     .Lsp_normal
+    cmp     r1, #8
+    bhs     .Lsp_mag
+.Lsp_normal:
 1:  mov     r8, r3, lsr #16
     mla     r9, r8, r6, r2
     ldrb    r8, [r9]
     ldrb    r9, [r9, r7]
-    @ Opaque pairs dominate the interior of a visible sprite. The
-    @ common path has no conditional background-load instructions.
-    @ Preserve raw-index zero transparency (a mapped zero is opaque).
+    orrs    r12, r8, r9
+    beq     2f
     cmp     r8, #0
-    beq     .Lsp_left_clear
+    ldrneb  r8, [r5, r8]
+    ldreqh  r8, [r0]
+    andeq   r8, r8, #255
     cmp     r9, #0
-    beq     .Lsp_right_clear
-    ldrb    r8, [r5, r8]
-    ldrb    r9, [r5, r9]
-.Lsp_store:
+    ldrneb  r9, [r5, r9]
+    ldreqh  r9, [r0]
+    moveq   r9, r9, lsr #8
     orr     r8, r8, r9, lsl #8
     strh    r8, [r0]
-.Lsp_next:
-    add     r0, r0, #240
+2:  add     r0, r0, #240
     add     r3, r3, r4
     subs    r1, r1, #1
     bne     1b
+.Lsp_done:
     pop     {r4-r9}
     bx      lr
-.Lsp_left_clear:
+.Lsp_mag:
+    mov     r8, r3, lsr #16
+    mla     r2, r8, r6, r2              @ initial source row
+    mov     r3, r3, lsl #16
+    mov     r4, r4, lsl #16             @ fractional carry advances one row
+.Lsp_mag_load:
+    ldrb    r8, [r2]
+    ldrb    r9, [r2, r7]
+    cmp     r8, #0
+    beq     .Lsp_mag_left
     cmp     r9, #0
-    beq     .Lsp_next                  @ both transparent: no VRAM access
-    ldrb    r9, [r5, r9]
-    ldrh    r8, [r0]
-    and     r8, r8, #255
-    b       .Lsp_store
-.Lsp_right_clear:
+    beq     .Lsp_mag_right
     ldrb    r8, [r5, r8]
-    ldrh    r9, [r0]
-    mov     r9, r9, lsr #8
-    b       .Lsp_store
+    ldrb    r9, [r5, r9]
+    orr     r9, r8, r9, lsl #8
+.Lsp_mag_opaque:
+    strh    r9, [r0], #240
+    subs    r1, r1, #1
+    beq     .Lsp_done
+    adds    r3, r3, r4
+    bcc     .Lsp_mag_opaque
+.Lsp_mag_advance:
+    add     r2, r2, r6
+    b       .Lsp_mag_load
+.Lsp_mag_left:
+    cmp     r9, #0
+    beq     .Lsp_mag_empty
+    ldrb    r9, [r5, r9]
+    mov     r9, r9, lsl #8
+    mov     r8, #255
+    b       .Lsp_mag_partial
+.Lsp_mag_right:
+    ldrb    r9, [r5, r8]
+    mov     r8, #0xff00
+.Lsp_mag_partial:
+    @ Keep each destination row's OWN background byte. Never reuse
+    @ a composite of the previous destination row.
+    ldrh    r12, [r0]
+    and     r12, r12, r8
+    orr     r12, r12, r9
+    strh    r12, [r0], #240
+    subs    r1, r1, #1
+    beq     .Lsp_done
+    adds    r3, r3, r4
+    bcc     .Lsp_mag_partial
+    b       .Lsp_mag_advance
+.Lsp_mag_empty:
+    add     r0, r0, #240
+    subs    r1, r1, #1
+    beq     .Lsp_done
+    adds    r3, r3, r4
+    bcc     .Lsp_mag_empty
+    b       .Lsp_mag_advance
     .size   r3d_sprite_pair_loop, . - r3d_sprite_pair_loop
 
 #ifdef R3D_STRIP_SKY

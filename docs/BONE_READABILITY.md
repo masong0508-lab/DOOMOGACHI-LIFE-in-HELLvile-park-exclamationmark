@@ -428,22 +428,45 @@ adds 32,768 sloped cases including live movers, steep and shallow
 slopes, fractional contacts and grid ties. GBA ROM performance
 still requires the unchanged replay and actual player measurements.
 
-## Opaque sprite pairs: short native raster path
+## Integrated performance pass and packed pathfinding
 
-The integrated fa6b2c4 main CI passed. Real-player opening combat
-measured 26.9 / 27.6 drawn FPS (first / third person); traversal
-remains 22.5 / 22.8 FPS. The demo opening measures 12.1 FPS.
+The independent native/GBA CI runs for PRs #37, #38 and #39 passed.
+The #37 real-player opening fixture measured 26.9 FPS first person
+and 27.2 FPS third person, while #38's automated opening measured
+12.1 FPS at 28.1 logic TPS. These are separate workloads/builds.
+The #37 opening CPU profile showed 13.4% in BFS and 3.3% in
+passability, making demo navigation a measured bottleneck.
 
-The paired sprite rasterizer now specializes its opaque interior
-rows. Both lanes are independently shaded as before, while the
-transparent paths preserve exactly the old background bytes.
-The fully transparent path does not read or write VRAM. No
-additional framebuffer, asset, sprite cap, or resolution change.
-The ARM fixture adds 1,920 cases against a scalar full-page oracle,
-including negative lane offsets, varying source widths and steps,
-all four transparency patterns, palette indices that shade to
-zero, source preservation and register/stack guards. Optional
-`R3D_FACES_TEST_FLAGS=--require-faster-sprite` compares opaque-span
-cycles against a separate baseline ROM. The actual game FPS and
-kernel cycle gain require native CI; do not infer them from a
-shorter assembly path alone.
+Reuse the unused high bit of each priority nibble as a visited bit
+and unroll the four neighbour checks in the ARM search loop. Keep
+the existing 4 KiB arena and exact E,S,W,N ordering, queue limit,
+lava retry and dynamic mover rules. The legacy reach bitmap is
+materialized only when saving a complete enclosed flood. Native
+hit-check compares the old and new algorithms on 2,048 live-map
+searches, including exact visited prefixes, chosen directions,
+priority, keys and moving geometry. Full emulator timing is still
+required. This change accelerates the demo planner only; real
+player rendering and enemy simulation are covered by the merged
+earlier changes and are measured separately.
+
+## Sprite rasterization: reuse exact magnified texel rows
+
+PR #40 passes native and GBA tests: automated opening 13.3 FPS
+(up from 12.1 on the integrated baseline), middle 13.6, late 27.0.
+Manual opening remains 26.9/27.6 FPS. The initial opaque-path PR #41
+passed its 1,920 pixel fixtures but showed no meaningful gameplay
+gain, so do not merge that implementation. Retain the old general
+kernel and specialize spans of at least eight rows with <= 0.75
+texel/row: load and shade both source pixels once until the exact
+fractional carry advances a source row. Fully transparent rows
+skip VRAM; partially transparent rows retain their own background
+byte even when the source texel repeats.
+
+A compiled UBSan standalone model compared 4,183,756 destination
+rows across 50,000 synthetic magnification cases with no mismatch;
+source byte loads went from 8,367,512 to 3,206,662 in that synthetic
+workload. The isolated ARM fragment assembled for ARM7TDMI.
+The ROM test now includes 3,200 cases, per-row/page background,
+fractional and integer start rows, threshold neighbours, lane flips,
+and a separate optional magnified-opaque baseline timing gate.
+Actual sprite cycle and gameplay FPS gains are not established yet.

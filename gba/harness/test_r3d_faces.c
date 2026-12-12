@@ -662,22 +662,35 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
  * Source texture and colormap live in the fixture's VRAM scratch.
  * Include signed column offsets, nonzero mapped-to-zero indices, and
  * fractions that repeat or skip source rows. */
-static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t)
+/* Deliberately vary both background bytes with the row and page:
+ * a magnified partially transparent texel must not carry the last
+ * destination row's background into the current row. */
+static uint16_t sprite_background(unsigned page, unsigned row, unsigned col)
+{
+    unsigned lo = (row * 37u + col * 19u + page * 13u + 0x3au) & 255u;
+    unsigned hi = (row * 53u + col * 11u + page * 29u + 0xc7u) & 255u;
+    return (uint16_t)(lo | hi << 8);
+}
+
+static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
 {
     static const unsigned lengths[] = {1, 2, 3, 7, 15, 32, 64, 80};
     static const unsigned widths[] = {4, 8, 16, 32, 64};
-    static const unsigned steps[] = {0, 0x4000, 0x8000, 0xffff, 0x10000, 0x18000};
+    static const unsigned steps[] = {0, 1, 0x4000, 0x7fff, 0x8000,
+                                     0xc000, 0xc001, 0xffff, 0x10000, 0x18000};
     struct mCore *c = g->core;
     unsigned n = lengths[(t >> 3) % 8u], iw = widths[(t >> 6) % 5u];
-    unsigned step = steps[(t / 320u) % 6u], page = t & 1u, pattern = (t >> 1) & 3u;
+    unsigned step = steps[(t / 320u) % 10u], page = t & 1u, pattern = (t >> 1) & 3u;
     unsigned phase = (t * 1709u) & 65535u, light = (t >> 4) % 16u;
     unsigned rows = 4096u / iw, y0 = (t * 13u) % (H - n + 1u), col = (t * 7u) % (W / 2u);
+    phase += ((t * 7u) % (rows / 3u)) << 16;
     int left = (t & 4u) ? (int)iw - 1 : 0;
     int du = (t & 4u) ? -(int)(iw - 1u) : (int)(iw - 1u);
     uint8_t pixels[4096], want[80][2];
     unsigned y, j;
     /* Keep every sampled row in the source image, even on skip steps. */
     while (n > 1u && ((phase + (n - 1u) * step) >> 16) >= rows) --n;
+    *mag = n >= 8u && step <= 0xc000u;
     for (j = 0; j < sizeof pixels; ++j) {
         unsigned lane = j % iw;
         unsigned p = 1u + (j * 17u + t) % 255u;
@@ -689,20 +702,26 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t)
     for (j = 0; j < sizeof pixels; j += 2u)
         c->busWrite16(c, TEX + j, (uint16_t)(pixels[j] | (unsigned)pixels[j+1u] << 8));
     for (unsigned p = 0; p < 2u; ++p)
-        for (j = 0; j < W * H; j += 4u)
-            c->busWrite32(c, PAGE + p * 0xa000u + j, 0xc73ac73au);
+        for (j = 0; j < W * H; j += 4u) {
+            unsigned row = j / W, x = (j % W) / 2u;
+            uint32_t pair = sprite_background(p, row, x) |
+                            (uint32_t)sprite_background(p, row, x + 1u) << 16;
+            c->busWrite32(c, PAGE + p * 0xa000u + j, pair);
+        }
     for (y = 0; y < n; ++y) {
         unsigned row = (phase + y * step) >> 16;
         unsigned a = pixels[row * iw + left], b = pixels[row * iw + left + du];
-        want[y][0] = a ? mapped(a, light) : 0x3a;
-        want[y][1] = b ? mapped(b, light) : 0xc7;
+        uint16_t bg = sprite_background(page, y0 + y, col);
+        want[y][0] = a ? mapped(a, light) : (uint8_t)bg;
+        want[y][1] = b ? mapped(b, light) : (uint8_t)(bg >> 8);
     }
     if (!call8(g, fn, 0, PAGE + page * 0xa000u + y0 * W + 2u * col,
                n, TEX + (unsigned)left, phase, step, CM + light * 256u,
                iw, (uint32_t)du)) return 0;
     for (unsigned p = 0; p < 2u; ++p)
         for (j = 0; j < W * H; ++j) {
-            unsigned x = j % W, row = j / W, expected = (x & 1u) ? 0xc7u : 0x3au;
+            unsigned x = j % W, row = j / W;
+            unsigned expected = (sprite_background(p, row, x / 2u) >> ((x & 1u) * 8u)) & 255u;
             if (p == page && x / 2u == col && row >= y0 && row < y0 + n)
                 expected = want[row - y0][x & 1u];
             if (c->busRead8(c, PAGE + p * 0xa000u + j) != expected) {
@@ -793,19 +812,25 @@ int main(int argc, char **argv)
     }
     if (!failures) {
         uint32_t af = symbol(argv[2], "r3d_sprite_pair_loop"), bf = symbol(argv[4], "r3d_sprite_pair_loop");
-        uint64_t ca[4] = {0}, cb[4] = {0};
-        unsigned n[4] = {0}, t;
-        for (t = 0; t < 1920u && !failures; ++t) {
+        uint64_t ca[4] = {0}, cb[4] = {0}, ma = 0, mb = 0;
+        unsigned n[4] = {0}, nmag = 0, t;
+        for (t = 0; t < 3200u && !failures; ++t) {
             unsigned pattern = (t >> 1) & 3u;
-            ca[pattern] += sprite_pair_fixture(&a, af, t);
-            cb[pattern] += sprite_pair_fixture(&b, bf, t);
+            int mag = 0, mag_b = 0;
+            uint64_t ac = sprite_pair_fixture(&a, af, t, &mag);
+            uint64_t bc = sprite_pair_fixture(&b, bf, t, &mag_b);
+            if (mag != mag_b) ++failures;
+            ca[pattern] += ac; cb[pattern] += bc;
+            if (!pattern && mag) { ma += ac; mb += bc; ++nmag; }
             ++n[pattern];
         }
         for (unsigned p = 0; p < 4u; ++p)
             printf("sprite pairs pattern %u: %u cases; %llu -> %llu cycles\n", p, n[p],
                    (unsigned long long)ca[p], (unsigned long long)cb[p]);
-        if (require_faster_sprite && !(cb[0] < ca[0])) {
-            fprintf(stderr, "opaque sprite pair kernel must get faster\n"); ++failures;
+        printf("sprite pairs magnified opaque: %u cases; %llu -> %llu cycles\n", nmag,
+               (unsigned long long)ma, (unsigned long long)mb);
+        if (require_faster_sprite && (!nmag || !(mb < ma))) {
+            fprintf(stderr, "magnified opaque sprite pair kernel must get faster\n"); ++failures;
         }
         printf("sprite pairs: %u exact two-page, source and ABI cases; %u failures\n", t, failures);
     }
