@@ -235,12 +235,13 @@ extern ActorPickups actor_pickups;
 void actor_remove_pickup(int slot);
 void actor_resupply_pickups(void);
 int actor_slot_limit(void);     /* One past the last possibly occupied slot. */
-#if defined(DOOMO_PLATFORM_GBA)
-/* Notify the collision index when a solid or shootable body moves or resizes outside actor.c. */
+/* GBA and the native hit-check core only. Notify the collision index
+ * when a solid or shootable body moves or resizes outside actor.c. */
 void actor_solid_bounds_changed(const DoomoActor *a);
 /* Nearby solid or shootable slots in allocation order. Pass ACTOR_MAX to include all. */
 int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit);
-#endif
+/* Native hit-check instrumentation; no production counter. */
+unsigned actor_solid_rebuilds(void);
 int  actor_alloc(int effect);                    /* -1 if full */
 int  actor_spawn_thing(const DoomoThing *t, int appear);
 int  actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int arg);
