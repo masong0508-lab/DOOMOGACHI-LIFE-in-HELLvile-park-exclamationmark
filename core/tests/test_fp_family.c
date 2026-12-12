@@ -953,6 +953,7 @@ TEST(fp_family_pet_menu_offers_the_uplift_only_once_unlocked)
 TEST(fp_family_adopt_wizard_names_a_child_without_a_partner)
 {
     int id;
+    UiDialogDebug dlg;
     town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
     unlock_grant_quiet(UL_STORY_CH1_DONE);
     sim_init();
@@ -986,4 +987,11 @@ TEST(fp_family_adopt_wizard_names_a_child_without_a_partner)
     CHECK_EQ(family_find(id)->stage, LIFE_CHILD);
     CHECK_STR(family_identity(id)->name, "A");
     CHECK_EQ(family_identity(id)->pronoun, PRONOUN_SHE);
+    /* The established post-add journey is UP, A to the newcomer.
+     * Do not follow the displaced Add row after successful creation. */
+    fam_press(BTN_UP);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_DIALOG);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "A (Child)"));
 }

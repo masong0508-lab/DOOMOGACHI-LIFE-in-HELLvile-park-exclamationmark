@@ -151,6 +151,22 @@ static void result(int r, const char *ok)
 }
 
 /* ---- add-member wizard ------------------------------------------------- */
+/* Explicit creation is different from an autonomous roster change.
+ * Preserve the established dashboard journey: when Add completes,
+ * focus Care for everyone, immediately below the newly appended member.
+ * UP opens the newcomer; A offers group care. A wizard launched directly
+ * from a new house keeps its original first-row focus instead.
+ * Cancellation and failed creation leave the prior focus untouched. */
+static void added_result(int r, const char *ok)
+{
+    if (r >= 0) {
+        if (W.focus == FOCUS_ADD) W.sel = family_count();
+        W.sel = DOOMO_CLAMP(W.sel, 0, rows() - 1);
+        W.focus = household_focus(W.sel);
+    }
+    result(r, ok);
+}
+
 static void wz_finish(void)
 {
     int r;
@@ -166,7 +182,7 @@ static void wz_finish(void)
             seed = (seed % (0xffffffffu / FAMPET_COUNT)) * FAMPET_COUNT + W.pet_kind;
         r = family_pool_add(W.role, W.stage, seed, W.name, W.pronoun);
     }
-    result(r, STR_ICON_HEART " Welcome to the family!");
+    added_result(r, STR_ICON_HEART " Welcome to the family!");
 }
 
 static void wz_pron(int c)
@@ -212,7 +228,7 @@ static void role_apply(int role)
     W.role = role;
     if (W.rolectx) result(family_set_role(W.target, role), STR_ICON_HEART " Role changed.");
     else if (!family_creation_unlocked()) ui_say(-1, lang_tr(family_creation_hint()));
-    else if (W.kind == WZ_NEIGHBOUR) result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
+    else if (W.kind == WZ_NEIGHBOUR) added_result(family_add(W.pick, role, 0), STR_ICON_HEART " Moved in with you!");
     else wz_ask_name();
 }
 static void role_more(int c)
