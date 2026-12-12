@@ -90,18 +90,7 @@ extern uint8_t  r3d_nclips[R3D_MAXCOLS];
 
 static inline void r3d_clip_at(int c, uint32_t depth8, int *top, int *bot)
 {
-    /* Wall bins have already been built. Subsequent sprite and shadow
-     * samples are at this depth or closer, so discard the farther suffix.
-     * The next column pass regenerates its count, even for an empty ray. */
-    int count = r3d_nclips[c], i = count;
-    const R3DClip *end = r3d_clips[c] + i;
-    while (i && end[-1].d8 > depth8) {
-        --i;
-        --end;
-    }
-    if (i != count) r3d_nclips[c] = (uint8_t)i;
-    *top = i ? end[-1].top : 0;
-    *bot = i ? end[-1].bot : r3f.vh;
+    r3d_clip_take(r3d_clips[c], &r3d_nclips[c], depth8, r3f.vh, top, bot);
 }
 
 extern const int32_t  gba_sin16[5120];
