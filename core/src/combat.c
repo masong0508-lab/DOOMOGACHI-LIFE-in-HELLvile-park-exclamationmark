@@ -1320,8 +1320,10 @@ static int player_fits(fix16 x, fix16 y, int z, int h, int *fl, int *ce)
         if (ddx > rr || ddx < -rr || ddy > rr || ddy < -rr) continue;
         if (FIX2INT(o->z) >= z + h || FIX2INT(o->z) + o->height <= z + DOOMO_STEP_UP) continue;
         if (!fx_dist_lt(ddx, ddy, rr)) continue;
-        /* allow moving away from something we already overlap */
-        if (fx_dist(o->x - doomo_player.x, o->y - doomo_player.y) < fx_dist(ddx, ddy)) continue;
+        /* Preserve the strict floored-distance comparison, including
+         * equal fixed-point distances, but avoid the second root. */
+        if (fx_dist_lt(o->x - doomo_player.x, o->y - doomo_player.y,
+                       fx_dist(ddx, ddy))) continue;
         return 0;
     }
     return 1;

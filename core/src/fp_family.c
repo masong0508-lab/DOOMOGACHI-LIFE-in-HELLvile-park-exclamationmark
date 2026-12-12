@@ -1109,21 +1109,25 @@ static void fam_draw(void)
             if (idx < m) {
                 int id = family_member(idx);
                 const FamilyMember *f = family_find(id);
+                int left, uplift;
+                const char *status;
                 if (!f) continue;
+                left = family_stage_days_left(id);
+                uplift = family_uplifted_kind(id);
                 doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(role_names[f->role % FAMROLE_COUNT]),
                                lang_tr(f->role == FAMROLE_PET ? "Pet" : doomo_life_stage_names[f->stage % LIFE_COUNT]));
-                if (family_stage_days_left(id) > 0)
+                if (left > 0)
                     doomo_snprintf(l2, sizeof(l2), lang_tr("%s - %s in %dd"), lang_tr(doomo_life_stage_names[f->stage % LIFE_COUNT]),
-                                   lang_tr(doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT]),
-                                   family_stage_days_left(id));
-                if (family_uplifted_kind(id) >= 0)
-                    doomo_snprintf(l2, sizeof(l2), lang_tr("Uplifted %s"), lang_tr(family_pet_kind_name(family_uplifted_kind(id))));
+                                   lang_tr(doomo_life_stage_names[life_stage_next(f->stage) % LIFE_COUNT]), left);
+                if (uplift >= 0)
+                    doomo_snprintf(l2, sizeof(l2), lang_tr("Uplifted %s"), lang_tr(family_pet_kind_name(uplift)));
                 if (f->role == FAMROLE_PET)
                     doomo_snprintf(l2, sizeof(l2), "%s - %s", lang_tr(family_pet_kind_name(family_pet_kind(id))),
                                    lang_tr(family_pet_hungry(id) ? "Hungry!" :
                                    family_uplift_check(id) == FAMUP_OK ? "Uplift ready" :
                                    family_pet_old(id) ? "Old" : "Fed"));
-                if (care_status(id)) doomo_snprintf(l2, sizeof(l2), "%s", care_status(id));
+                status = care_status(id);
+                if (status) doomo_snprintf(l2, sizeof(l2), "%s", status);
                 else if (f->role != FAMROLE_PET) {
                     const DoomoResident *r = id < DOOMO_MAX_RESIDENTS ? fp_res(id) : NULL;
                     int need, value;

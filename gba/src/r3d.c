@@ -453,7 +453,7 @@ static void setup_map(const DoomoMap *m)
 /* r3d.iwram.c (ARM 3D overlay): preserve the single final >>16
  * while computing both products in one call from THUMB sprite setup. */
 int32_t r3d_dot16(int32_t ax, int32_t bx, int32_t ay, int32_t by) IWRAM_CALL;
-typedef struct SpriteProjection { int32_t depth, center; } SpriteProjection;
+typedef R3DSpriteProjection SpriteProjection;
 #define R3D_MAXSPR 128
 #define sprite_projection ((SpriteProjection *)(gba_r3d + GBA_BIG_SPR))
 
@@ -532,20 +532,9 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         sprite_projection[i].center = center;
         order[n++] = (uint8_t)i;
     }
-    /* Projected depth orders the visible billboards from far to near.
-     * Equal depths keep the original submission order. */
-    for (i = 1; i < n; i++) {
-        int idx = order[i], previous = i - 1;
-        int32_t depth = sprite_projection[idx].depth;
-        while (previous >= 0) {
-            int other = order[previous];
-            if (sprite_projection[other].depth > depth ||
-                (sprite_projection[other].depth == depth && other < idx)) break;
-            order[previous + 1] = (uint8_t)other;
-            previous--;
-        }
-        order[previous + 1] = (uint8_t)idx;
-    }
+    /* Identical depth and submission-index ordering, including clip
+     * cursor traversal and translucency. */
+    r3d_sprite_order(order, sprite_projection, n);
     for (i = 0; i < n; i++) {
         int idx = order[i];
         const DoomoBillboard *b = &v->sprites[idx];

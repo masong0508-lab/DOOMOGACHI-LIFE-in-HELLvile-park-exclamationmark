@@ -45,6 +45,39 @@ static inline void r3d_clip_take(const R3DClip *clips, uint8_t *count,
     *top = 0; *bot = height;
 }
 
+/* Use the existing two-word projection records. Preserve far-to-near
+ * order (the clip cursor retires farther checkpoints), with original
+ * slot index as the exact tie-breaker. No new arena storage. */
+typedef struct R3DSpriteProjection { int32_t depth, center; } R3DSpriteProjection;
+
+static inline int r3d_sprite_before(const R3DSpriteProjection *p, int a, int b)
+{
+    return p[a].depth > p[b].depth || (p[a].depth == p[b].depth && a < b);
+}
+
+static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p, int n)
+{
+    int i;
+    for (i = 1; i < n; ++i) {
+        int idx = order[i], at = i;
+        /* Fast append/adjacent insertion for the nearly sorted list;
+         * binary insertion avoids repeated depth reads for long runs. */
+        if (r3d_sprite_before(p, order[i - 1], idx)) continue;
+        if (i == 1 || r3d_sprite_before(p, order[i - 2], idx)) at = i - 1;
+        else {
+            int lo = 0, hi = i - 1;
+            while (lo < hi) {
+                int mid = lo + (hi - lo) / 2;
+                if (r3d_sprite_before(p, order[mid], idx)) lo = mid + 1;
+                else hi = mid;
+            }
+            at = lo;
+        }
+        for (int j = i; j > at; --j) order[j] = order[j - 1];
+        order[at] = (uint8_t)idx;
+    }
+}
+
 enum { WALL_BIN_SHIFT = 3, WALL_BIN_N = (R3D_MAXCOLS + 7) >> WALL_BIN_SHIFT };
 /* The old ray-by-ray scan still visited the remaining columns of a bin
  * after finding an open ray. Skip the rest of that bin outright; its

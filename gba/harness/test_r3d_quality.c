@@ -77,6 +77,40 @@ static void clip_take_parity(void)
     }
 }
 
+static void sprite_order_parity(void)
+{
+    unsigned trial;
+    for (trial = 0; trial < 20000; trial++) {
+        R3DSpriteProjection p[128];
+        uint8_t a[128], b[128];
+        int n = 0, i;
+        for (i = 127; i >= 0; --i) {
+            if ((next() & 7) == 0) continue;
+            switch (trial % 5) {
+            case 0: p[i].depth = i * 65536; break;
+            case 1: p[i].depth = (127 - i) * 65536; break;
+            case 2: p[i].depth = 65536; break;
+            case 3: p[i].depth = (int32_t)(next() % 8u) * 65536; break;
+            default: p[i].depth = (int32_t)next(); break;
+            }
+            p[i].center = (int32_t)next();
+            a[n] = b[n] = (uint8_t)i;
+            n++;
+        }
+        for (i = 1; i < n; ++i) {
+            int idx = b[i], j = i;
+            while (j > 0 && (p[b[j - 1]].depth < p[idx].depth ||
+                   (p[b[j - 1]].depth == p[idx].depth && b[j - 1] > idx))) {
+                b[j] = b[j - 1];
+                j--;
+            }
+            b[j] = (uint8_t)idx;
+        }
+        r3d_sprite_order(a, p, n);
+        CHECK(!memcmp(a, b, (size_t)n));
+    }
+}
+
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -179,6 +213,7 @@ int main(void)
         }
     }
     clip_take_parity();
-    printf("3D quality, wall-bin span and checkpoint parity: %u checks, %u failures\n",checks,fails);
+    sprite_order_parity();
+    printf("3D quality, wall-bin span, checkpoint and sprite order parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }
