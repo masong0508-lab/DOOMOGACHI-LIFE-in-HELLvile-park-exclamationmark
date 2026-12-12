@@ -215,7 +215,8 @@ static void mark(int cx, int cy, int priority, int *earliest_priority)
 /* Returns best reachable goal priority and its first move direction.
  * BFS order is identical to the old four-neighbour traversal, so the
  * chosen path for a given priority and lava rule remains shortest. */
-static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority)
+static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority,
+                        int *lava_frontier)
 {
     int w = doomo_map.w, h = doomo_map.h;
     int px = FIX2INT(doomo_player.x) / CELLU, py = FIX2INT(doomo_player.y) / CELLU;
@@ -224,6 +225,7 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority)
 #if defined(DOOMO_PLATFORM_GBA)
     frontier_full = 0;
 #endif
+    if (lava_frontier) *lava_frontier = 0;
     memset(BOT_BITS, 0, BOT_BITS_BYTES);
     BOT_BITS[start >> 3] |= (uint8_t)(1u << (start & 7));
     BOT_QUEUE[tail++] = (uint16_t)(px | (py << 6));
@@ -244,7 +246,15 @@ static int bfs_priority(int allow_lava, int *first_dir, int earliest_priority)
             if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
             ni = ny * w + nx;
             if (BOT_BITS[ni >> 3] & (1u << (ni & 7))) continue;
-            if (!passable(cx, cy, nx, ny, cur, &doomo_map.cells[ni], allow_lava)) continue;
+            if (!passable(cx, cy, nx, ny, cur, &doomo_map.cells[ni], allow_lava)) {
+                /* A second, lava-permitted search cannot differ unless
+                 * this search actually meets a non-wall lava neighbour.
+                 * Record conservatively, even when its height/door also
+                 * blocks entry. No cost on accepted ordinary edges. */
+                if (lava_frontier && !doomo_map.cells[ni].wall &&
+                    (doomo_map.cells[ni].flags & CELL_LAVA)) *lava_frontier = 1;
+                continue;
+            }
             if (next == BOT_Q) next = 0;
             if (next == head) {
 #if defined(DOOMO_PLATFORM_GBA)
@@ -265,6 +275,7 @@ static int plan(void)
 {
     int i, x, y, safe_rank, lava_rank;
     int safe_dir, lava_dir, px, py, result_dir, earliest_priority = 7;
+    int lava_frontier, limit = actor_slot_limit();
 #if defined(DOOMO_PLATFORM_GBA)
     use_reach = still_enclosed(FIX2INT(doomo_player.x) / CELLU, FIX2INT(doomo_player.y) / CELLU);
     if (!use_reach) reach.valid = 0;
@@ -283,9 +294,11 @@ static int plan(void)
                 mark(x, y, 5, &earliest_priority);
         }
     }
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < limit; i++) {
         const DoomoActor *a = &doomo_actors[i];
-        int x = FIX2INT(a->x) / CELLU, y = FIX2INT(a->y) / CELLU;
+        int x, y;
+        if (!(a->flags & (AF_PICKUP | AF_SHOOTABLE))) continue;
+        x = FIX2INT(a->x) / CELLU; y = FIX2INT(a->y) / CELLU;
         if (a->flags & AF_PICKUP) {
             mark(x, y, 6, &earliest_priority);
             if (a->type == THING_KEY_RED || a->type == THING_KEY_BLUE) {
@@ -302,9 +315,15 @@ static int plan(void)
         }
     }
     if (earliest_priority == 7) return 0;
-    safe_rank = bfs_priority(0, &safe_dir, earliest_priority);
+    safe_rank = bfs_priority(0, &safe_dir, earliest_priority, &lava_frontier);
     if (safe_rank > earliest_priority) {
-        lava_rank = bfs_priority(1, &lava_dir, earliest_priority);
+        if (lava_frontier) lava_rank = bfs_priority(1, &lava_dir, earliest_priority, NULL);
+        else {
+            /* Identical queue, visited set and first direction; even
+             * the GBA reach-cache capture below can use this flood. */
+            lava_rank = safe_rank;
+            lava_dir = safe_dir;
+        }
 #if defined(DOOMO_PLATFORM_GBA)
         /* A higher rank means the flood exhausted its queue without
          * finding the earliest target. A full queue can omit neighbours. */
@@ -329,20 +348,26 @@ static int plan(void)
 
 static int visible_demon(fix16 *dist_out)
 {
-    int i, best = -1;
+    int i, best = -1, limit = actor_slot_limit();
     fix16 bd = INT2FIX(14 * CELLU);
     fix16 ex, ey;
     int ez;
     combat_player_eye(&ex, &ey, &ez);
-    for (i = 0; i < ACTOR_MAX; i++) {
+    for (i = 0; i < limit; i++) {
         const DoomoActor *a = &doomo_actors[i];
-        fix16 d;
         if (!(a->flags & AF_SHOOTABLE) || !IS_DEMON(a->type) || a->hp <= 0) continue;
         if (a->state == AST_DORMANT || (a->status_fx & ST_CHARMED)) continue;
-        d = fx_dist(a->x - ex, a->y - ey);
-        if (d >= bd) continue;
-        if (!cw_los(ex, ey, ez, a->x, a->y, FIX2INT(a->z) + a->height / 2)) continue;
-        bd = d;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+        if (!cw_los_nearer(ex, ey, ez, a->x, a->y,
+                           FIX2INT(a->z) + a->height / 2, &bd)) continue;
+#else
+        {
+            fix16 d = fx_dist(a->x - ex, a->y - ey);
+            if (d >= bd) continue;
+            if (!cw_los(ex, ey, ez, a->x, a->y, FIX2INT(a->z) + a->height / 2)) continue;
+            bd = d;
+        }
+#endif
         best = i;
     }
     if (dist_out) *dist_out = bd;

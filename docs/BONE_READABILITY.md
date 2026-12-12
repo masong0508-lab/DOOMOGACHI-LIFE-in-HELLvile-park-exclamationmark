@@ -317,3 +317,25 @@ The dispatch was separately assembled for ARM7TDMI and its 32 encoded
 entry/length combinations checked. The native ROM build, exact-pixel
 fixtures and actual Cathedral FPS must still be checked in CI; do not
 count this as a measured frame-rate gain yet.
+
+## Opening encounter: simulation and autopilot work
+
+In the `3e4e825` completed Breach benchmark the Cathedral start room
+was 10.9 drawn FPS / 29.5 logic TPS, 60.2 ms mean and 115.8 ms maximum
+work. This replay uses debug autopilot, not a player-input benchmark.
+Keep its original seed, encounter, timing, and route; no enemy, damage,
+quality setting or map changes.
+
+The route search now skips the second lava-permitted BFS only when
+the first search never encounters a non-wall lava neighbour. In
+that case the two queues and results are identical, including the
+visited set used by the GBA reach cache. An encountered lava tile
+still forces the original retry when needed. Actor candidate scans
+stop at the live slot bound. Manual aim selection reuses its already
+computed exact distance in LOS; autopilot's strict-nearest LOS
+filters range before the square root and resolves the winning
+distance only once. Collision queries skip unoccupied trailing
+bitset words. Native LOS fixtures cover moving geometry and strict
+distance ties on four heavy maps. The real opening replay and
+manual-player combat still require the native CI build and mGBA
+measurements; no FPS increase is claimed from source changes alone.

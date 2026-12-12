@@ -821,7 +821,12 @@ static int find_target(fix16 ox, fix16 oy, int oz, int ang, int cone, int range_
         /* A worse or tied candidate cannot replace an already visible
          * winner. Avoid tracing walls for it; preserve stable slot ties. */
         if (score >= best_score) continue;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+        if (!cw_los_known_distance(ox, oy, oz, a->x, a->y,
+                                    FIX2INT(a->z) + a->height / 2, d)) continue;
+#else
         if (!cw_los(ox, oy, oz, a->x, a->y, FIX2INT(a->z) + a->height / 2)) continue;
+#endif
         best_score = score; best = i;
     }
     return best;

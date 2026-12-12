@@ -78,7 +78,9 @@ int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit
     xhi = solid_stripe(wx + radius);
     ylo = solid_stripe(wy - radius);
     yhi = solid_stripe(wy + radius);
-    for (word = 0; word < SOLID_WORDS; word++) {
+    /* Only words containing a possibly live actor can contribute.
+     * Cleared slots above actor_end are ignored by every exact caller. */
+    for (word = 0; word < (actor_end + 31) / 32; word++) {
         int lane;
         uint32_t bits = solid_bits[0][xlo][word];
         uint32_t ybits;
@@ -443,21 +445,66 @@ static int sight_sample_wall(fix16 x, fix16 y, unsigned start_x, unsigned start_
     return doomo_map.cells[cy * doomo_map.w + cx].wall;
 }
 
+/* Called only for the same 16..6000 unit distance band as the old
+ * squared-distance LOS path. Preserve the conservative wall probes. */
+static inline int sight_blocked(fix16 x0, fix16 y0, fix16 ddx, fix16 ddy)
+{
+    unsigned sx, sy;
+    fix16 mx, my, qx, qy;
+    if (x0 < 0 || y0 < 0) return 0;
+    sx = (unsigned)FIX2INT(x0) / CELLU;
+    sy = (unsigned)FIX2INT(y0) / CELLU;
+    mx = x0 + (ddx >> 1); my = y0 + (ddy >> 1);
+    qx = ddx >> 2; qy = ddy >> 2;
+    return sight_sample_wall(mx, my, sx, sy) ||
+           sight_sample_wall(x0 + qx, y0 + qy, sx, sy) ||
+           sight_sample_wall(mx + qx, my + qy, sx, sy);
+}
+
 static int cw_los_squared(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
                           int z1, uint64_t square)
 {
     uint32_t range_sq = (uint32_t)(square >> 32);
     /* Even the three-quarter sample is at least four units from the
      * target. A wall there precedes the two-unit LOS tolerance. */
-    if (x0 >= 0 && y0 >= 0 && range_sq >= 16u * 16u && range_sq < 6000u * 6000u) {
-        unsigned sx = (unsigned)FIX2INT(x0) / CELLU, sy = (unsigned)FIX2INT(y0) / CELLU;
-        fix16 mx = x0 + (ddx >> 1), my = y0 + (ddy >> 1);
-        fix16 qx = ddx >> 2, qy = ddy >> 2;
-        if (sight_sample_wall(mx, my, sx, sy) ||
-            sight_sample_wall(x0 + qx, y0 + qy, sx, sy) ||
-            sight_sample_wall(mx + qx, my + qy, sx, sy)) return 0;
-    }
+    if (range_sq >= 16u * 16u && range_sq < 6000u * 6000u &&
+        sight_blocked(x0, y0, ddx, ddy)) return 0;
     return cw_los_dist(x0, y0, z0, ddx, ddy, z1, fx_dist_from_sq(square));
+}
+
+/* Aim selection already computed the exact floored distance. Reuse it
+ * for the LOS ray instead of repeating the squared sum and root.
+ * For integer range boundaries, d >= 16 and d < 6000 are equivalent
+ * to the squared tests above. Keep the same wall sample fast reject. */
+int cw_los_known_distance(fix16 x0, fix16 y0, int z0,
+                          fix16 x1, fix16 y1, int z1, fix16 d)
+{
+    fix16 dx = x1 - x0, dy = y1 - y0;
+    if (d >= INT2FIX(16) && d < INT2FIX(6000) &&
+        sight_blocked(x0, y0, dx, dy)) return 0;
+    return cw_los_dist(x0, y0, z0, dx, dy, z1, d);
+}
+
+/* Strictly nearer visible candidate. Do not take a square root for an
+ * out-of-range or wall-rejected actor, and never compute it twice.
+ * The best floored distance is updated only for a visible winner. */
+int cw_los_nearer(fix16 x0, fix16 y0, int z0,
+                  fix16 x1, fix16 y1, int z1, fix16 *best)
+{
+    fix16 dx = x1 - x0, dy = y1 - y0, limit = *best, d;
+    uint64_t square;
+    uint32_t high;
+    if (limit <= 0 || dx >= limit || dx <= -limit ||
+        dy >= limit || dy <= -limit) return 0;
+    square = actor_range_sq(dx, dy);
+    if (square >= actor_range_sq(limit, 0)) return 0;
+    high = (uint32_t)(square >> 32);
+    if (high >= 16u * 16u && high < 6000u * 6000u &&
+        sight_blocked(x0, y0, dx, dy)) return 0;
+    d = fx_dist_from_sq(square);
+    if (!cw_los_dist(x0, y0, z0, dx, dy, z1, d)) return 0;
+    *best = d;
+    return 1;
 }
 #endif
 

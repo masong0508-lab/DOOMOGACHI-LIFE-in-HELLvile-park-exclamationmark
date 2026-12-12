@@ -217,6 +217,11 @@ int actor_walk_fits(ActorWalkFit *cache, fix16 x, fix16 y, int r,
                     int z, int h, int step, int *fl);
 /* Line of sight between two points (world fix16, z world units). */
 int  cw_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1);
+/* GBA and native hit-check: exact distance reuse and nearer-only LOS. */
+int cw_los_known_distance(fix16 x0, fix16 y0, int z0,
+                          fix16 x1, fix16 y1, int z1, fix16 d);
+int cw_los_nearer(fix16 x0, fix16 y0, int z0,
+                  fix16 x1, fix16 y1, int z1, fix16 *best);
 /* Conservative GBA chase-camera clearance test, also linked in native tests. */
 int cw_camera_open_box(fix16 x0, fix16 y0, fix16 z0, fix16 x1, fix16 y1, fix16 z1);
 /* Trace a ray against the world only; returns the distance (fix16) and

@@ -747,6 +747,49 @@ TEST(combat_sight_wall_samples_match_complete_ray)
     CHECK(!cw_los(INT2FIX(59), INT2FIX(96), 0, INT2FIX(67), INT2FIX(96), 0));
 }
 
+TEST(combat_cathedral_distance_reuse_matches_los_and_strict_order)
+{
+    static const int maps[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+                               MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint32_t seed = 0x51ca7ed1u;
+    unsigned m, i;
+    for (m = 0; m < sizeof maps / sizeof maps[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[maps[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_LIFT | CELL_DOOR))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 4096; ++i) {
+            fix16 x0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            fix16 x1 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y1 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            int z0 = (int)(trace_test_next(&seed) % 160u) - 16;
+            int z1 = (int)(trace_test_next(&seed) % 160u) - 16;
+            fix16 d, limit, got;
+            int visible, want;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            if ((i & 15u) == 0) { x1 = x0; y1 = y0; }
+            if ((i & 15u) == 1) { x1 = x0 + INT2FIX(16); y1 = y0; }
+            d = fx_dist(x1 - x0, y1 - y0);
+            visible = cw_los(x0, y0, z0, x1, y1, z1);
+            CHECK_EQ(cw_los_known_distance(x0, y0, z0, x1, y1, z1, d), visible);
+            switch (i & 3u) {
+            case 0: limit = d; break;
+            case 1: limit = d + 1; break;
+            case 2: limit = d ? d - 1 : 0; break;
+            default: limit = INT2FIX(14 * CELLU); break;
+            }
+            got = limit;
+            want = visible && d < limit;
+            CHECK_EQ(cw_los_nearer(x0, y0, z0, x1, y1, z1, &got), want);
+            CHECK_EQ(got, want ? d : limit);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
 TEST(combat_trace_reuses_exact_boundary_height)
 {
     fix16 x = INT2FIX(10 * CELLU + CELLU / 2);
