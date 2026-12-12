@@ -1319,9 +1319,10 @@ int family_squabble_start(int a, int b)
 static int family_friendly_pair_(int a, int b)
 {
     int ia = fam_[a].id, ib = fam_[b].id;
-    int pool = is_pool(ia);
-    if (pool != is_pool(ib)) return 0;
-    if (pool) {
+    /* A created relative and a town resident can also get along.
+     * Use their shared household bonds as a mood-only fallback;
+     * never invent a town relationship for a compact identity. */
+    if (is_pool(ia) || is_pool(ib)) {
         if ((bond_[a] & 15u) < 8 || (bond_[b] & 15u) < 8) return 0;
     } else {
         if (rel_value(ia, ib) < 40) return 0;
