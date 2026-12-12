@@ -707,6 +707,7 @@ test-ow-tile-lighting: $(OW_TILE_LIGHT_TEST)
 # baseline mode also measures, but never substitutes for ordinary play FPS.
 R3D_FLAT_BASE ?= $(BUILD)/doomogachi.gba
 R3D_FLAT_BASE_NM ?= $(basename $(R3D_FLAT_BASE)).nm
+R3D_FLAT_TEST_FLAGS ?=
 R3D_FLAT_TEST := $(BUILD)/test_r3d_flat
 .PHONY: test-r3d-flat
 $(R3D_FLAT_TEST): $(GBA)/harness/test_r3d_flat.c
@@ -718,7 +719,7 @@ test-r3d-flat: $(R3D_FLAT_TEST)
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(R3D_FLAT_TEST) "$(R3D_FLAT_BASE)" "$(R3D_FLAT_BASE_NM)" \
-	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_FLAT_TEST_FLAGS)
 
 # Actual ARM wall spans: independent shared/split-lane texels on both
 # framebuffer pages, including magnification boundaries and ABI guards.

@@ -186,14 +186,18 @@ r3d_fill_loop:
     .else
     sub     r2, r2, r1, lsl #2
     .endif
-\name\()_farpx:
-    @ Two identical rows per iteration; an odd final row stores once.
-    @ r1 may finish at -1, but the next group reloads it. r12 and kp
-    @ were advanced by the original exact group length above.
-    subs    r1, r1, #2
+    @ The group is always 1..16 rows. Enter the final N of sixteen
+    @ stores, exactly like FACEBODY's computed entry. In particular a
+    @ complete distant floor/ceiling group has no per-pair counter or
+    @ taken loop branches. r12 and kp already reflect the exact span.
+    @ PC reads as this instruction + 8 on ARM7TDMI; the nop positions
+    @ the first store there. Preserve all palette and UV refresh rules.
+    rsb     r1, r1, #16
+    add     pc, pc, r1, lsl #2
+    nop
+    .rept 16
     strh    r3, [r0], #240
-    strgeh  r3, [r0], #240
-    bgt     \name\()_farpx
+    .endr
     cmp     r12, #0
     bne     \name\()_group
     b       .Lfl_done

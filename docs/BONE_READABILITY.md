@@ -292,3 +292,28 @@ if a formerly visible threat, exit or prominent landmark is hidden,
 restore that sightline or add a more selective occlusion rule. This
 changes GBA view rendering only; PC, PS1 and Dreamcast retain full
 artist-authored geometry, textures and distance.
+
+## December Cathedral floor/ceiling hot-loop follow-up
+
+The completed `3e4e825` mGBA census measured first-/third-person
+Cathedral at 22.5/22.8 drawn FPS, 29.9 logic TPS, and 37.4/37.5 ms
+average work (both at the mandated 120x80 minimum). The separate
+breach Cathedral start/middle/late windows drew 10.9/12.9/26.2 FPS.
+The profile attributed 7.2/7.9% to `r3d_flat_loop` and 3.3/3.7% to
+`ba_flat`, so optimizing horizontal surfaces remains worthwhile.
+
+The constant-colour distance groups (1..16 rows) now dispatch into
+a sixteen-store ARM sequence instead of decrementing a count and
+branching for every two rows. No lighting cutoff, texture sample,
+depth, viewport or map data is changed; the existing interpolation
+and textured groups are untouched. The expanded real-ROM mGBA
+fixture covers all lengths 1..32 in both directions and 32 mixed
+near/far transition cases (3,616 total). Its independent oracle checks
+the whole framebuffer, stack guards, and callee registers, with an
+optional cycle gate for long distant groups:
+`make -C gba test-r3d-flat R3D_FLAT_BASE=/path/to/baseline.gba R3D_FLAT_BASE_NM=/path/to/baseline.nm R3D_FLAT_TEST_FLAGS=--require-faster-far`.
+
+The dispatch was separately assembled for ARM7TDMI and its 32 encoded
+entry/length combinations checked. The native ROM build, exact-pixel
+fixtures and actual Cathedral FPS must still be checked in CI; do not
+count this as a measured frame-rate gain yet.

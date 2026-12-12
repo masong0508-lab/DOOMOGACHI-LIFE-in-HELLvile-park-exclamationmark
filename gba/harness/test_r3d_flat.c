@@ -4,7 +4,7 @@
  * improvement against a separate baseline cartridge.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra test_r3d_flat.c -lmgba -o test_r3d_flat
- * test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
+ * test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-faster-far]
  * Using the same ROM twice runs the pixel/ABI regression without a speed gate.
  */
 #include <mgba/core/core.h>
@@ -219,9 +219,25 @@ static uint64_t fixture(Game *g, uint32_t fl, uint32_t loop, unsigned t,
     uint32_t far = t % 7 == 0 ? 0u : t % 11 == 0 ? 0x10000u : 0xffffffffu;
     unsigned level = 1 + t % 15, hd = 1 + t % 1024;
     if (t >= 3200) bb = coeffs[t % 10];
+    /* Every computed-entry length, for both directions, including a
+     * partial prefix followed by a full group. The last 32 cases use
+     * distinct monotone distances to force near->far and far->near. */
+    if (t >= 3520) {
+        unsigned index = t - 3520;
+        n = index < 64 ? 1 + (int)(index / 2) : 17 + (int)((index - 64) / 2);
+        hd = 64;
+        far = 0;
+    }
     for (unsigned i = 0; i < 264; ++i) {
-        k[i] = t < 3200 ? ((60u << 17) / (2u * (i % 256) + 1u)) : rnd(&seed);
+        k[i] = t >= 3520 ? (i + 1u) << 16 :
+               t < 3200 ? ((60u << 17) / (2u * (i % 256) + 1u)) : rnd(&seed);
         c->busWrite32(c, KT + i * 4, k[i]);
+    }
+    if (t >= 3584) {
+        int prefix = (n - 1) % 16 + 1;
+        uint32_t d0 = (k[first] >> 8) * hd;
+        uint32_t d1 = (k[first + prefix * step] >> 8) * hd;
+        far = (d0 + d1) / 2;
     }
     fill_page(g);
     /* Serialize the target's 60-byte R3DFlat independently of host pointers. */
@@ -263,8 +279,9 @@ static void prepare(Game *g)
 int main(int argc, char **argv)
 {
     int require_faster = argc == 6 && !strcmp(argv[5], "--require-faster");
-    if (argc != 5 && !require_faster) {
-        fprintf(stderr, "usage: test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n");
+    int require_faster_far = argc == 6 && !strcmp(argv[5], "--require-faster-far");
+    if (argc != 5 && !require_faster && !require_faster_far) {
+        fprintf(stderr, "usage: test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-faster-far]\n");
         return 2;
     }
     struct mLogger log = { .log = quiet_log };
@@ -275,9 +292,9 @@ int main(int argc, char **argv)
     if (!af || !al || !bf || !bl) { fprintf(stderr, "missing flat symbols\n"); return 2; }
     prepare(&a); prepare(&b);
     uint8_t pa[W * H], pb[W * H], want[W * H];
-    uint64_t ca = 0, cb = 0;
+    uint64_t ca = 0, cb = 0, far_ca = 0, far_cb = 0;
     unsigned cases = 0;
-    for (unsigned t = 0; t < 3520 && !failures; ++t) {
+    for (unsigned t = 0; t < 3616 && !failures; ++t) {
         uint64_t ac = fixture(&a, af, al, t, pa, want);
         uint64_t bc = fixture(&b, bf, bl, t, pb, want);
         if (memcmp(pa, pb, sizeof pa)) {
@@ -285,12 +302,21 @@ int main(int argc, char **argv)
             ++failures;
         }
         if (t < 1600 && t % 7 && t % 11) { ca += ac; cb += bc; }
+        /* Long all-far spans, 8..32 rows in both directions. Short
+         * spans and mixed distances are still exact-pixel/ABI gates. */
+        if (t >= 3534 && t < 3584) { far_ca += ac; far_cb += bc; }
         ++cases;
     }
     printf("r3d flat: %u exact full-page and ABI cases; selected small-B cycles %llu -> %llu\n",
            cases, (unsigned long long)ca, (unsigned long long)cb);
     if (require_faster && !(cb < ca)) {
         fprintf(stderr, "selected short-multiplier flat cases must get faster\n");
+        ++failures;
+    }
+    printf("r3d flat: long distant-span cycles %llu -> %llu\n",
+           (unsigned long long)far_ca, (unsigned long long)far_cb);
+    if (require_faster_far && !(far_cb < far_ca)) {
+        fprintf(stderr, "long distant floor/ceiling spans must get faster\n");
         ++failures;
     }
     printf("r3d flat: %u failures\n", failures);
