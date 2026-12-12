@@ -503,6 +503,7 @@ void actors_clear(void)
     memset(ai_los, 0, sizeof(ai_los));
     corpse_count = 0;
     actor_end = 0;
+    doomo_player.lock_target = -1;
     actor_pickups.count = 0;
 #if defined(DOOMO_PLATFORM_GBA)
     solid_dirty = 1;
@@ -522,6 +523,8 @@ int actor_alloc(int effect)
             doomo_actors[i].target = NO_TARGET;
             ai_move[i] = 0;
             ai_flash[i] = 0;
+            ai_los[i] = 0;
+            if (doomo_player.lock_target == i) doomo_player.lock_target = -1;
             if (i == actor_end) actor_end++;
             return i;
         }
@@ -544,6 +547,9 @@ int actor_alloc(int effect)
     doomo_actors[oldest].flags = AF_USED;
     doomo_actors[oldest].target = NO_TARGET;
     ai_move[oldest] = 0;
+    ai_flash[oldest] = 0;
+    ai_los[oldest] = 0;
+    if (doomo_player.lock_target == oldest) doomo_player.lock_target = -1;
     return oldest;
 }
 
@@ -1936,6 +1942,9 @@ int actor_damage(int idx, int dmg, int src, int angle, int knock, int fx, int he
         a->state = AST_DYING;
         a->timer = 0;
         a->flags &= (uint8_t)~(AF_SOLID | AF_SHOOTABLE);
+        /* Hitstop can delay the next player tick. Retire the target now
+         * so neither the HUD nor a recycled slot keeps the old lock. */
+        if (doomo_player.lock_target == idx) doomo_player.lock_target = -1;
         a->vz = INT2FIX(3);
 #if defined(DOOMO_PLATFORM_GBA)
         solid_dirty = 1;

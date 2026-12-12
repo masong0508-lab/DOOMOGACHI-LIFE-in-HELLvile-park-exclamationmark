@@ -1075,6 +1075,7 @@ TEST(family_mixed_housemates_can_enjoy_time_together)
     family_bond_add(b, 3);
     ma = family_mood(a); mb = family_mood(b);
     edges = doomo_town.edge_count;
+    town_res(a)->stat[STAT_SOCIAL] = 50;
     social = town_res(a)->stat[STAT_SOCIAL];
     family_freewill_set(FAMILY_WILL_NORMAL);
     sim_s.rng.s = 3224;
@@ -1083,7 +1084,7 @@ TEST(family_mixed_housemates_can_enjoy_time_together)
     CHECK_EQ(family_mood(a), ma + 2);
     CHECK_EQ(family_mood(b), mb + 2);
     CHECK_EQ(doomo_town.edge_count, edges);
-    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], social);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], social + 3);
 }
 
 TEST(family_friendly_town_event_uses_actual_relationship)

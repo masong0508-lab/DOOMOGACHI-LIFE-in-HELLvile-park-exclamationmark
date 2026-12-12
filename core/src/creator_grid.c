@@ -251,7 +251,11 @@ void cr_grid_update(void)
     }
     if (btn_pressed(BTN_A)) {
         int v = cr_grid_choice(cr.g_sel);
-        if (v < 0) { audio_sfx(SFX_ERROR); return; }
+        /* Progress can change before this frame's input. Refresh once
+         * before confirming, but never buy/keep a different row if the
+         * refreshed filter changed the highlighted part. */
+        cr_lock_memo_check();
+        if (v < 0 || v != cr_grid_choice(cr.g_sel)) { audio_sfx(SFX_ERROR); return; }
         if (locked_at(v)) { audio_sfx(SFX_ERROR); cr.pick_err = 14; return; }
         cr_row_set(&cr.draft, row, v);
         cr_pick_close(row, 1);

@@ -1314,22 +1314,27 @@ int family_squabble_start(int a, int b)
 
 /* Close housemates sometimes spend the existing pair-event opportunity
  * together instead of arguing. Town residents use their actual saved
- * relationship. Compact pool members only gain mood (no invented edge).
+ * relationship. Compact pool members only gain mood (no invented edge);
+ * a town resident still gets real social care from a compact housemate.
  * No extra random draw or saved field is needed. */
 static int family_friendly_pair_(int a, int b)
 {
     int ia = fam_[a].id, ib = fam_[b].id;
     /* A created relative and a town resident can also get along.
-     * Use their shared household bonds as a mood-only fallback;
-     * never invent a town relationship for a compact identity. */
+     * Use household bonds for eligibility; never invent a town
+     * relationship for a compact identity. */
     if (is_pool(ia) || is_pool(ib)) {
         if ((bond_[a] & 15u) < 8 || (bond_[b] & 15u) < 8) return 0;
     } else {
         if (rel_value(ia, ib) < 40) return 0;
         rel_adjust(ia, ib, 1);
+    }
+    if (!is_pool(ia)) {
         sim_stat_add(town_res(ia), STAT_SOCIAL, 3);
-        sim_stat_add(town_res(ib), STAT_SOCIAL, 3);
         sim_mood_of(ia);
+    }
+    if (!is_pool(ib)) {
+        sim_stat_add(town_res(ib), STAT_SOCIAL, 3);
         sim_mood_of(ib);
     }
     mood_add_(a, 2);

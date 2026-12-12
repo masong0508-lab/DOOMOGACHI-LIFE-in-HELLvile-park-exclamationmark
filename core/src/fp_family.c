@@ -15,6 +15,7 @@
 
 static struct {
     int tab, sel, top, t;
+    int focus;              /* household resident ID or stable action key */
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
     int kind;              /* wizard add-member choice               */
@@ -78,6 +79,41 @@ static int back_target(void)
     return t != PLAYAS_ID_NONE && playas_can_be(t) ? t : PLAYAS_ID_HERO;
 }
 static int vis(void) { return fp_big() ? 6 : 4; }
+
+enum { FOCUS_CARE = -1, FOCUS_ADD = -2, FOCUS_SWITCH = -3, FOCUS_TIME = -4 };
+
+static int household_focus(int row)
+{
+    int m = family_count();
+    if (row < m) return family_member(row);
+    if (row == m) return FOCUS_CARE;
+    if (row == m + 1) return FOCUS_ADD;
+    return row == time_row() ? FOCUS_TIME : FOCUS_SWITCH;
+}
+
+/* Autonomous changes can shift both residents and the action rows.
+ * Preserve the highlighted identity or verb instead of the row number. */
+static int household_restore_focus(void)
+{
+    int m = family_count(), i;
+    if (W.sel < rows() && household_focus(W.sel) == W.focus) return 1;
+    switch (W.focus) {
+    case FOCUS_CARE: W.sel = m; return 1;
+    case FOCUS_ADD: W.sel = m + 1; return 1;
+    case FOCUS_SWITCH:
+        if (!playas_is_hero()) { W.sel = m + 2; return 1; }
+        break;
+    case FOCUS_TIME:
+        if (m > 0) { W.sel = time_row(); return 1; }
+        break;
+    default:
+        for (i = 0; i < m; i++)
+            if (family_member(i) == W.focus) { W.sel = i; return 1; }
+        break;
+    }
+    W.sel = DOOMO_MIN(W.sel, rows() - 1);
+    return 0;
+}
 
 static const char *member_name(int id, char *buf)
 {
@@ -877,12 +913,13 @@ static void fam_enter(int arg)
 {
     memset(&W, 0, sizeof(W));
     W.story_next = (uint8_t)doomo_town.day;
+    W.focus = household_focus(0);
     if (arg == 1 && family_count() < family_cap()) add_member();   /* from a new house: build the family */
 }
 
 static void fam_update(void)
 {
-    int n;
+    int n, focus_ok = 1;
     fp_live();
     W.t++;
     if (W.choosing_pet) {
@@ -896,7 +933,11 @@ static void fam_update(void)
         return;
     }
     if (W.t > 6 && tip_once(TIP_FAMILY)) return;                      /* CL4 */
-    if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) { W.tab ^= 1; W.sel = W.top = 0; audio_sfx(SFX_BLIP); return; }
+    if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) {
+        W.tab ^= 1; W.sel = W.top = 0; W.focus = household_focus(0);
+        audio_sfx(SFX_BLIP); return;
+    }
+    if (W.tab == 0) focus_ok = household_restore_focus();
     n = W.tab == 0 ? rows() : family_memorial_count();
     if (n) {
         if (btn_repeat(BTN_UP)) { W.sel = (W.sel + n - 1) % n; audio_sfx(SFX_CURSOR); }
@@ -911,9 +952,12 @@ static void fam_update(void)
         W.top = DOOMO_MIN(W.top, DOOMO_MAX(0, n - vis()));
         if (W.sel < W.top) W.top = W.sel;
         if (W.sel >= W.top + vis()) W.top = W.sel - vis() + 1;
-    }
+    } else W.sel = W.top = 0;
+    if (W.tab == 0) W.focus = household_focus(W.sel);
     if (W.tab == 0 && btn_pressed(BTN_A)) {
         int m = family_count();
+        /* Do not confirm a replacement row on the frame a member leaves. */
+        if (!focus_ok) { audio_sfx(SFX_ERROR); return; }
         audio_sfx(SFX_SELECT);
         if (W.sel < m) open_member(family_member(W.sel));
         else if (W.sel == m) ui_menu_choice(-1, lang_tr("Care for everyone"), care_options(care_top, 6), 6, care_top_pick);

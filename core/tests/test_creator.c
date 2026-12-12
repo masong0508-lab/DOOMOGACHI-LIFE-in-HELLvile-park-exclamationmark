@@ -672,6 +672,27 @@ TEST(creator_grid_refreshes_a_newly_unlocked_part)
     CHECK_EQ(cr_undo_count(), undo + 1);
 }
 
+TEST(creator_grid_accepts_an_unlock_on_the_confirmation_frame)
+{
+    const int eyes = row_index(CR_TAB_FACE, GF_EYE_STYLE, RK_ENUM);
+    const CrRow *row = cr_row_at(CR_TAB_FACE, eyes);
+    int i, undo;
+    open_creator(-1);
+    go_row(CR_TAB_FACE, eyes);
+    undo = cr_undo_count();
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    if (cr.phase != CRP_GRID) return;
+    for (i = 0; i < cr.g_n && cr_grid_choice(cr.g_sel) != EYE_GOAT; i++) press(BTN_RIGHT);
+    CHECK_EQ(cr_grid_choice(cr.g_sel), EYE_GOAT);
+    CHECK(cr_value_locked(row, EYE_GOAT));
+    unlock_grant_match(UL_CAT_PART, CLIST_EYE, EYE_GOAT);
+    press(BTN_A); /* no idle frame to refresh the cached padlock */
+    CHECK_EQ(cr.phase, CRP_MAIN);
+    CHECK_EQ(RES_LOOK(&cr.draft, GF_EYE_STYLE), EYE_GOAT);
+    CHECK_EQ(cr_undo_count(), undo + 1);
+}
+
 TEST(creator_keeps_a_locked_option_the_citizen_already_has)
 {
     int id;

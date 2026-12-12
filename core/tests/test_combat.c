@@ -58,6 +58,29 @@ TEST(combat_live_view_keeps_awakened_demons)
     CHECK_EQ(found, 1);
 }
 
+TEST(combat_lock_retires_on_death_and_slot_reuse)
+{
+    int slot, replacement;
+    open_combat_floor();
+    slot = combat_spawn(THING_BONE_JESTER, 11, 10, 0);
+    CHECK(slot >= 0);
+    if (slot < 0) return;
+    doomo_actors[slot].state = AST_CHASE;
+    doomo_player.lock_target = (int16_t)slot;
+    CHECK_EQ(actor_damage(slot, doomo_actors[slot].hp, PLAYER_OWNER, 0, 0, 0, 0), 1);
+    CHECK_EQ(doomo_player.lock_target, -1); /* before any player tick/hitstop */
+
+    actors_clear();
+    slot = combat_spawn(THING_BONE_JESTER, 11, 10, 0);
+    CHECK(slot >= 0);
+    if (slot < 0) return;
+    doomo_player.lock_target = (int16_t)slot;
+    doomo_actors[slot].flags = 0;
+    replacement = combat_spawn(THING_IMPLING, 12, 10, 0);
+    CHECK_EQ(replacement, slot);
+    CHECK_EQ(doomo_player.lock_target, -1);
+}
+
 static void fire_once_ctl(CombatCtl *ctl)
 {
     memset(ctl, 0, sizeof(*ctl));

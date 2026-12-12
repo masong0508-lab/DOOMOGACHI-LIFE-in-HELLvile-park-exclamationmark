@@ -822,6 +822,37 @@ TEST(fp_family_pet_care_shows_live_status_and_quick_play_counts_once)
     nat_w = w; nat_h = h;
 }
 
+TEST(fp_family_keeps_the_selected_housemate_and_care_row)
+{
+    int a, b, c;
+    UiDialogDebug dlg;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    a = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Ann", PRONOUN_SHE);
+    b = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 6u, "Ben", PRONOUN_HE);
+    CHECK(a >= FAMILY_POOL_FIRST && b >= FAMILY_POOL_FIRST);
+    if (a < FAMILY_POOL_FIRST || b < FAMILY_POOL_FIRST) return;
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    fam_press(BTN_DOWN); /* Ben */
+    CHECK(family_remove(a)); /* Ann's row disappears before input */
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Ben"));
+    fam_press(BTN_UP);
+    fam_press(BTN_A); /* Never mind */
+    CHECK(scene_top() == &SCENE_FAMILY);
+    fam_press(BTN_DOWN); /* Care for everyone */
+    c = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 7u, "Cat", PRONOUN_THEY);
+    CHECK(c >= FAMILY_POOL_FIRST);
+    fam_press(BTN_A);
+    ui_dialog_debug(&dlg);
+    CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
+}
+
 TEST(fp_family_page_jump_reaches_activities_and_returns_to_the_first_pet)
 {
     int i;
