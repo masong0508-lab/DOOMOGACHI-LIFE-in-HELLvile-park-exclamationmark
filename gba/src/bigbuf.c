@@ -54,9 +54,9 @@ DOOMO_STATIC_ASSERT(GBA_ARENA_SIZE - DOOMO_SCENE_SCRATCH >= DOOMO_SAVE_STREAM_MI
 DOOMO_STATIC_ASSERT(GBA_ARENA_SIZE - 11312u >= DOOMO_SAVE_STREAM_MIN + 1024u, island_save_window);
 /* (H10) the autopilot's BFS stays inside the clip checkpoints: the roof
  * table is a cache that must survive it. combat_bot.c asserts that its
- * three arrays add up to 4,096 B; GBA_BIG_BOT is pinned to the same size
- * so neither side can change alone */
-DOOMO_STATIC_ASSERT(GBA_BIG_BOT == 4096, bot_work_is_4k);
+ * byte states and the ring queue add up to 5,632 B; GBA_BIG_BOT is
+ * pinned to the same size so neither side can change alone. */
+DOOMO_STATIC_ASSERT(GBA_BIG_BOT == 5632, bot_work_is_5632);
 /* (CR5a) the island hub's lists (fp_island.h FP_ISLAND_SCRATCH_GBA) fit above the largest scratch claim */
 DOOMO_STATIC_ASSERT(FP_ISLAND_SCRATCH_GBA % 8 == 0 && DOOMO_SCENE_SCRATCH + FP_ISLAND_SCRATCH_GBA <= GBA_ARENA_SIZE,
                     island_lists_beside_any_claim);

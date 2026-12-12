@@ -448,3 +448,28 @@ priority, keys and moving geometry. Full emulator timing is still
 required. This change accelerates the demo planner only; real
 player rendering and enemy simulation are covered by the merged
 earlier changes and are measured separately.
+
+## Byte-state navigation and native billboard collection
+
+The 73412bc sprite experiment now links and passes its 3,200 pixel
+fixtures, but the player traversal/third-person measurements were
+not an improvement over 893853f main. Leave that branch unmerged.
+The main GBA build measured 13.3 / 13.6 / 27.0 FPS for the demo
+opening/middle/late, 26.9 / 27.6 for manual opening, and 22.5 /
+22.8 for traversal (first / third camera).
+
+The next pass uses 5,632 of the existing 6,720 clip-checkpoint bytes
+during the demo pathfinder's update. One byte per cell holds both
+priority and visited flag, removing nibble shifts from the hot
+search. The 768-entry ring, route order, tie rules, live mover
+checks and legacy reach bitmap remain unchanged. The native/PS1
+reference workspace remains 4 KiB; native hit-check expands its
+test priorities for comparison with the new byte search. No new
+persistent GBA allocation.
+
+For real player frames the core billboard depth and distance-key
+sort now uses ARM-mode cartridge code with native signed long
+multiplication. Preserve the core's separately rounded FIXMUL
+projection, exact radial cull, floored-distance ties and existing
+sprite order. No extra IWRAM allocation or visual compromise.
+Both changes require full ROM and emulator performance verification.
