@@ -381,8 +381,10 @@ HELD_CALLBACKS = {
     # above); no callback pointer survives the call. This recovers resident
     # headroom for shared homes while retaining the other held callbacks,
     # table strings and shared helpers, and changes no drawing instructions.
-    "fp_island_gfx": ("draw_glints_body", "draw_patches_body", "draw_roads_body",
-                      "draw_walkers_body", "draw_weather_body", "lr_tap"),
+    # The road/patch/walker painters and glints likewise only enter
+    # lr_run synchronously. Release their reviewed callbacks while
+    # keeping HOLD on the remaining weather/tap callbacks and strings.
+    "fp_island_gfx": ("draw_weather_body", "lr_tap"),
 }
 # --- end RAM headroom ---
 
