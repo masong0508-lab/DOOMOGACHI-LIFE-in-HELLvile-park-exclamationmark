@@ -16,6 +16,10 @@ const uint8_t (*doomo_colormap)[256] = test_colormap;
 static int failures, checks, uploads, clears, fills, pictures;
 static unsigned image_cases, pixel_checks;
 static uint16_t uploaded;
+static uint32_t palette_ram[256];
+static uint8_t index_ram[PS2_GAME_W*PS2_GAME_H];
+static int palette_uploads, transfer_y, transfer_rows;
+enum { IMAGE_AT=8192, PALETTE_AT=262144 };
 static struct { int x0, y0, x1, y1; u64 color; } rects[2], picture;
 
 #define CHECK(p) do { ++checks; if (!(p)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #p); failures++; } } while (0)
@@ -23,14 +27,15 @@ static struct { int x0, y0, x1, y1; u64 color; } rects[2], picture;
 u32 gsKit_vram_alloc(GSGLOBAL *gs, u32 size, int type)
 {
     (void)gs;
-    CHECK(size == PS2_GAME_W * PS2_GAME_H * 2 && type == GSKIT_ALLOC_USERBUFFER);
-    return 8192;
+    CHECK(type == GSKIT_ALLOC_USERBUFFER);
+    CHECK(size == PS2_GAME_W * PS2_GAME_H || size == 1024);
+    return size == 1024 ? PALETTE_AT : IMAGE_AT;
 }
 
 u32 gsKit_texture_size(int w, int h, int psm)
 {
-    CHECK(psm == GS_PSM_CT16);
-    return (u32)(w * h * 2);
+    CHECK(psm == GS_PSM_T8 || psm == GS_PSM_CT32);
+    return (u32)(w*h*(psm==GS_PSM_T8 ? 1 : 4));
 }
 
 void gsKit_set_clamp(GSGLOBAL *gs, int mode)
@@ -39,11 +44,33 @@ void gsKit_set_clamp(GSGLOBAL *gs, int mode)
     CHECK(mode == GS_CMODE_CLAMP);
 }
 
-void gsKit_texture_upload(GSGLOBAL *gs, GSTEXTURE *texture)
+void gsKit_setup_tbw(GSTEXTURE *texture)
 {
-    (void)gs;
+    texture->TBW = (u32)((texture->Width+127)/128)*2;
+}
+
+void gsKit_texture_send(u32 *mem,int width,int height,u32 address,u32 psm,u32 tbw,uint8_t kind)
+{
+    CHECK(((uintptr_t)mem & 15u)==0);
+    if (kind==GS_CLUT_PALLETE) {
+        CHECK(width==16 && height==16 && address==PALETTE_AT && psm==GS_PSM_CT32 && tbw==1);
+        memcpy(palette_ram,mem,sizeof palette_ram);
+        palette_uploads++;
+        return;
+    }
+    u32 pages_per_row=(PS2_GAME_W+127)/128;
+    CHECK(kind==GS_CLUT_NONE && psm==GS_PSM_T8 && width==PS2_GAME_W && tbw==2*pages_per_row);
+    CHECK(address>=IMAGE_AT && (address-IMAGE_AT)%(pages_per_row*8192)==0);
+    transfer_y=(int)((address-IMAGE_AT)/(pages_per_row*8192))*64;
+    transfer_rows=height;
+    CHECK(transfer_y+height<=PS2_GAME_H);
+    memcpy(index_ram+transfer_y*width,mem,(size_t)height*width);
+    unsigned idx=index_ram[0];
+    unsigned slot=(idx/32)*32+(idx%8)+((idx/16)%2)*8+((idx/8)%2)*16;
+    u32 rgb=palette_ram[slot];
+    CHECK((rgb>>24)==128);
+    uploaded=(u16)(0x8000|((rgb>>3)&31)|((rgb>>6)&992)|((rgb>>9)&31744));
     uploads++;
-    uploaded = ((const u16 *)(const void *)texture->Mem)[0];
 }
 
 void gsKit_clear(GSGLOBAL *gs, u64 color)
@@ -73,6 +100,8 @@ void gsKit_prim_sprite_texture(GSGLOBAL *gs, GSTEXTURE *texture,
 {
     (void)gs;
     (void)z;
+    CHECK(texture->PSM==GS_PSM_T8 && texture->ClutPSM==GS_PSM_CT32 && texture->ClutStorageMode==GS_CLUT_STORAGE_CSM1);
+    CHECK(texture->Vram==IMAGE_AT && texture->VramClut==PALETTE_AT);
     CHECK(texture->Filter == GS_FILTER_NEAREST);
     CHECK(u0 == 0 && v0 == 0 && u1 == PS2_GAME_W && v1 == PS2_GAME_H);
     picture.x0 = (int)x0;
@@ -110,13 +139,13 @@ static void present(GSGLOBAL *gs, int logic_frame, int left, int right, int top)
 static void test_mode(int height, int left, int right, int top)
 {
     GSGLOBAL gs = { 640, height };
-    uploads = 0;
+    uploads = palette_uploads = 0;
     CHECK(ps2_game2d_init(&gs));
     plat_begin_frame();
     plat_clear(11);
     plat_end_frame();
     present(&gs, 1, left, right, top);
-    CHECK(uploads == 1 && uploaded == 0xA21F);
+    CHECK(uploads == 1 && uploaded == 0xA21F && transfer_y==0 && transfer_rows==PS2_GAME_H);
 
     present(&gs, 1, left, right, top);
     CHECK(uploads == 1);
@@ -124,10 +153,15 @@ static void test_mode(int height, int left, int right, int top)
     plat_clear(0);
     if (height == 448) {
         present(&gs, 0, left, right, top);
-        CHECK(uploads == 1 && uploaded == 0xA21F);
+        CHECK(uploads == 1 && uploaded == 0xA21F && transfer_y==0 && transfer_rows==PS2_GAME_H);
     }
     present(&gs, 1, left, right, top);
     CHECK(uploads == 2 && uploaded == 0x8000);
+    ps2_indexed_fb[(PS2_GAME_H-1)*PS2_GAME_W+22]=11;
+    present(&gs,1,left,right,top);
+    CHECK(uploads==3 && index_ram[(PS2_GAME_H-1)*PS2_GAME_W+22]==11);
+    CHECK(transfer_y==(PS2_GAME_H-1)/64*64 && transfer_rows==PS2_GAME_H-transfer_y);
+    CHECK(palette_uploads==1);
 }
 
 static const uint8_t sprite_pixels[] = { 6, 0, 8, 0, 2, 0 };

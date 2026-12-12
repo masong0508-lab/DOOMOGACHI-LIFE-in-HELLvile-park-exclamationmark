@@ -24,12 +24,9 @@
 #include "postfx.h"
 
 #define CELL      DOOMO_CELL_UNITS
-#define OW_PITCH  (-660)          /* ~ -58 degrees                           */
-#define OW_DIST   1100            /* camera distance from the focus          */
-#define OW_TAN    1843            /* tan(hfov/2) = 0.45: a calm telephoto view */
-#define OW_ROWS_N 9               /* rows visible north of the focus          */
-#define OW_ROWS_S 6               /* rows south of the focus (+ tall blocks)  */
-#define OW_HALF_MAX (7 + ((OW_ROWS_S + OW_ROWS_N) * 4) / 14)  /* widest row's half */
+#define OW_PITCH  (-TOWN_CAMERA_PITCH)
+#define OW_DIST   TOWN_CAMERA_DISTANCE
+#define OW_TAN    1843            /* tan(hfov/2) = 0.45 */
 #define OW_SPRITE 2               /* billboard scale vs the 3D view: chibi
                                      residents ~ as tall as a cottage        */
 
@@ -41,17 +38,17 @@ static int32_t  s_camx, s_camy;    /* smoothed focus, 16.16 */
 static int      s_have_cam;
 static int32_t  s_prevx, s_prevy;  /* last focus, for the look-ahead */
 static int32_t  s_leadx, s_leady;  /* smoothed look-ahead, 16.16 */
-static uint16_t s_stamp = 1;
-static uint16_t s_tstamp[64];
+static uint32_t s_tex_seen[2];
 static const TexRef *s_tref[64];
 
 static inline const TexRef *tex(int id)
 {
     if (id <= 0 || id >= 64)
         id = 1;
-    if (s_tstamp[id] != s_stamp) {
+    uint32_t bit = 1u << (id & 31);
+    if (!(s_tex_seen[id >> 5] & bit)) {
         s_tref[id] = vram_wtex(id, s_time);
-        s_tstamp[id] = s_stamp;
+        s_tex_seen[id >> 5] |= bit;
     }
     return s_tref[id];
 }
@@ -113,11 +110,12 @@ static void quad(int x0, int y0, int x1, int y1, int z0, int z1, const TexRef *t
     r3_quad(q, t, R3F_NOFOG, 0);
 }
 
-static void flat(int x0, int y0, int z, const TexRef *t, uint32_t c00, uint32_t c10,
+static void flat(int cx, int cy, int z, const TexRef *t, int floor, uint32_t c00, uint32_t c10,
                  uint32_t c01, uint32_t c11)
 {
     R3V q[4];
     int px = g_cam.px, py = g_cam.py;
+    int x0 = cx * CELL, y0 = cy * CELL;
     int16_t zz = (int16_t)(z - g_cam.pz);
     if (!t)
         return;
@@ -126,6 +124,7 @@ static void flat(int x0, int y0, int z, const TexRef *t, uint32_t c00, uint32_t 
     q[2].x = (int16_t)(x0 - px);        q[2].y = (int16_t)(y0 + CELL - py); q[2].u = 0;  q[2].v = 64; q[2].c = c01;
     q[3].x = (int16_t)(x0 + CELL - px); q[3].y = (int16_t)(y0 + CELL - py); q[3].u = 64; q[3].v = 64; q[3].c = c11;
     q[0].z = q[1].z = q[2].z = q[3].z = zz;
+    if (floor) world_shade_floor(cx, cy, z, q);
     r3_quad(q, t, R3F_NOFOG, 0);
 }
 
@@ -203,27 +202,28 @@ static void emit_cell(int cx, int cy, const uint32_t *lt, const uint32_t *lb)
         const TexRef *wt = tex(c->wall);
         const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
         /* roof */
-        flat(x0, y0, top, tex(roof_tex(c)), col_scale(c00, 250), col_scale(c10, 250),
+        flat(cx, cy, top, tex(roof_tex(c)), 0, col_scale(c00, 250), col_scale(c10, 250),
              col_scale(c01, 250), col_scale(c11, 250));
         /* south face (toward the camera), then east / west when exposed */
         if (!s->wall || block_top(s) < top) {
             int base = s->wall ? block_top(s) : floor_of(s, cx, cy + 1);
             wall(x0, y0 + CELL, x0 + CELL, y0 + CELL, base < fz ? base : fz, top, wt,
-                 col_scale(c01, 236), col_scale(c11, 236));
+                 col_scale(c01, 228), col_scale(c11, 228));
         }
         if (x0 + CELL < g_cam.px && (!e->wall || block_top(e) < top)) {
             int base = e->wall ? block_top(e) : floor_of(e, cx + 1, cy);
             wall(x0 + CELL, y0 + CELL, x0 + CELL, y0, base < fz ? base : fz, top, wt,
-                 col_scale(c11, 200), col_scale(c10, 200));
+                 col_scale(c11, 192), col_scale(c10, 192));
         }
         if (x0 > g_cam.px && (!w->wall || block_top(w) < top)) {
             int base = w->wall ? block_top(w) : floor_of(w, cx - 1, cy);
             wall(x0, y0, x0, y0 + CELL, base < fz ? base : fz, top, wt,
-                 col_scale(c00, 200), col_scale(c01, 200));
+                 col_scale(c00, 246), col_scale(c01, 246));
         }
         return;
     }
-    flat(x0, y0, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS), c00, c10, c01, c11);
+    flat(cx, cy, fz, tex(c->floor_tex ? c->floor_tex : TEX_GRASS),
+         c->light < 13 || s_night <= 4, c00, c10, c01, c11);
     /* terrace / cliff faces down to lower neighbours */
     {
         const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
@@ -244,7 +244,7 @@ static void emit_cell(int cx, int cy, const uint32_t *lt, const uint32_t *lb)
         if (!w->wall && x0 > g_cam.px) {
             int wz = floor_of(w, cx - 1, cy);
             if (wz < fz)
-                wall(x0, y0, x0, y0 + CELL, wz, fz, ct, col_scale(c00, 190), col_scale(c01, 190));
+                wall(x0, y0, x0, y0 + CELL, wz, fz, ct, col_scale(c00, 230), col_scale(c01, 230));
         }
     }
 }
@@ -263,19 +263,19 @@ static void day_colour(int d)
     s_night = 15 - d;
 }
 
+int plat_overworld_edge_follow(void) { return 1; }
+
 void plat_overworld(const DoomoOverworldView *v)
 {
-    int i, cx, cy, ccx, ccy, row;
+    int i, cx, ccx, ccy, row;
     int32_t ex, ey, ez, fx, fy;
     uint32_t t0 = timer_us();
-    if (!v || !v->map || !v->map->w || !v->map->h)
+    if (!v || !v->map || !v->map->w || !v->map->h ||
+        v->vw < 2 || v->vw > SCR_W || v->vh < 1 || v->vh > SCR_H)
         return;
     s_map = v->map;
     s_time = v->time;
-    if (++s_stamp == 0) {
-        memset(s_tstamp, 0, sizeof(s_tstamp));
-        s_stamp = 1;
-    }
+    s_tex_seen[0] = s_tex_seen[1] = 0;
     world_sync(s_map);
     r3_stats_reset();
     day_colour(v->daylight);
@@ -325,23 +325,24 @@ void plat_overworld(const DoomoOverworldView *v)
     /* backdrop: sky colour behind everything (tilted view: horizon at top) */
     r3_sky(s_map->sky, v->time, 96 + (v->daylight * 32) / 15, 0);
 
-    /* footprint: rows north of the focus widen with distance */
+    /* One light calculation per shared corner. The row spans shrink
+     * southward, so the previous south edge already covers the north edge. */
+    TownFootprint fp = town_footprint(g_cam.px, g_cam.py, g_cam.pz, g_town_heights,
+                                      v->vw, v->vh, g_cam.H);
     {
-        /* rows narrow southward, so the south corners of one row cover the
-         * north corners the next row needs: the two buffers swap */
-        uint32_t lit[2][2 * OW_HALF_MAX + 2], *top = lit[0], *bot = lit[1], *sw;
-        int x0 = ccx - OW_HALF_MAX, k;
-        for (k = 0; k < 2 * OW_HALF_MAX + 2; k++)
-            top[k] = corner_lit(x0 + k, ccy - OW_ROWS_N);
-        for (row = -OW_ROWS_N; row <= OW_ROWS_S; row++) {
-            /* the view frustum on the ground is a trapezoid: ~4 cells either
-             * side at the bottom of the screen, ~9 at the top */
-            int half = 7 + ((OW_ROWS_S - row) * 4) / 14;
-            cy = ccy + row;
-            for (cx = ccx - half; cx <= ccx + half + 1; cx++)
-                bot[cx - x0] = corner_lit(cx, cy + 1);
-            for (cx = ccx - half; cx <= ccx + half; cx++)
-                emit_cell(cx, cy, top + (cx - x0), bot + (cx - x0));
+        int half = town_row_half(&fp, fp.first_y);
+        int left = (fp.x - half) >> 6, right = (fp.x + half) >> 6;
+        uint32_t lit[2][right - left + 2], *top = lit[0], *bot = lit[1], *sw;
+        for (cx = left; cx <= right + 1; cx++)
+            top[cx - left] = corner_lit(cx, fp.first_y);
+        for (row = fp.first_y; row <= fp.last_y; row++) {
+            int x0, x1;
+            half = town_row_half(&fp, row);
+            x0 = (fp.x - half) >> 6; x1 = (fp.x + half) >> 6;
+            for (cx = x0; cx <= x1 + 1; cx++)
+                bot[cx - left] = corner_lit(cx, row + 1);
+            for (cx = x0; cx <= x1; cx++)
+                emit_cell(cx, row, top + (cx - left), bot + (cx - left));
             sw = top; top = bot; bot = sw;
         }
     }
@@ -353,7 +354,7 @@ void plat_overworld(const DoomoOverworldView *v)
         uint32_t col;
         if (!b->img)
             continue;
-        if (by < ccy - OW_ROWS_N - 1 || by > ccy + OW_ROWS_S + 1 || bx < ccx - 12 || bx > ccx + 12)
+        if (by < fp.first_y - 2 || by > fp.last_y + 4 || bx < ccx - 12 || bx > ccx + 12)
             continue;
         if (b->flags & BB_FULLBRIGHT)
             col = 0x808080;

@@ -12,43 +12,34 @@
 #define GX(x, y) img_get(im, (x), (y))
 
 /* ---- grass family ---------------------------------------------------------- */
+/* Long banks of grass stay legible in the town's 16px tile samples. Draw
+ * the individual leaves in groups, always leaning with the cut of the turf. */
 static void grass_base(ArtImg *im, uint32_t seed, int ticks)
 {
-    int x, y, i, n, xs[96], ys[96];
-    for (y = 0; y < 64; y++)
+    int x, y, i, xs[40], ys[40];
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
-            int v = art_fbm(x, y, 16, 3, 64, seed);
-            int w = art_noise(x, y, 8, 64, seed + 9);
-            uint8_t c = RP(RAMP_GRASS, 4);
-            if (v > 140) c = RP(RAMP_GRASS, 5);
-            if (v > 140 && v < 146 && w > 128) c = RP(RAMP_GRASS, 4);
-            if (v < 92) c = RP(RAMP_GRASS, 3);
-            PX(x, y, c);
+            int bend = 4 * art_sin(y * ART_TURN / 64) / Q12;
+            int stripe = art_wrap(x - y + bend, 32);
+            int shade = stripe < 14 ? 4 : 5;
+            if (stripe < 6 && art_noise(x, y, 16, 64, seed) < 125) shade = 3;
+            PX(x, y, RP(RAMP_GRASS, shade));
         }
-    /* little grass ticks: dark 'v' with a light tip, in the local tone */
-    n = tx_scatter(ticks, 64, 64, seed + 1, xs, ys);
-    for (i = 0; i < n; i++) {
-        int tx = xs[i], ty = ys[i];
-        uint8_t b = GX(tx, ty), d = art_darker(b, 1), l = art_lighter(b, 1);
-        PX(tx, ty, d);
-        PX(tx - 1, ty - 1, d);
-        PX(tx + 1, ty - 1, d);
-        PX(tx - 1, ty - 2, l);
-        if (i & 1) PX(tx + 1, ty - 2, l);
+    }
+    ticks = tx_scatter(ticks, 64, 64, seed, xs, ys);
+    for (i = 0; i < ticks; i++) {
+        int cx = xs[i], cy = ys[i];
+        uint8_t leaf = art_darker(GX(cx, cy), 1);
+        img_line(im, cx - 3, cy - 1, cx, cy, leaf);
+        img_line(im, cx, cy, cx + 3, cy - 4, leaf);
+        img_line(im, cx + 1, cy - 2, cx + 2, cy - 4, RP(RAMP_GRASS, 6));
     }
 }
 
 static void t_grass(ArtImg *im, int f, int n)
 {
-    int i, k, xs[16], ys[16];
     (void)f; (void)n;
-    grass_base(im, 0x6A55u, 40);
-    /* dew sparkles and a couple of tiny daisies */
-    k = tx_scatter(6, 64, 64, 0x6A56u, xs, ys);
-    for (i = 0; i < k; i++) {
-        if (i < 2) tx_flower(im, xs[i], ys[i], PAL_WHITE, PP(PAINT_WHITE, 0), RP(RAMP_CANDY, 5));
-        else PX(xs[i], ys[i], RP(RAMP_GRASS, 7));
-    }
+    grass_base(im, 0x6A55u, 11);
 }
 
 static void t_flowers(ArtImg *im, int f, int n)
@@ -58,8 +49,8 @@ static void t_flowers(ArtImg *im, int f, int n)
         {PAINT_LAVENDER, PAINT_GRAPE}, {PAINT_PEACH, PAINT_TANGERINE}, {PAINT_SKY, PAINT_COBALT}};
     int i, j, k, xs[32], ys[32];
     (void)f; (void)n;
-    grass_base(im, 0xF10Bu, 24);
-    k = tx_scatter(14, 64, 64, 0xF10Cu, xs, ys);
+    grass_base(im, 0xF10Bu, 10);
+    k = tx_scatter(8, 64, 64, 0xF10Cu, xs, ys);
     for (i = 0; i < k; i++) {
         uint32_t h = art_hash((uint32_t)i, 3u, 0xF1u);
         int pi = (int)(h % 6u), cnt = 2 + (int)((h >> 4) % 3u);
@@ -77,37 +68,28 @@ static void t_flowers(ArtImg *im, int f, int n)
 }
 
 /* ---- ground ------------------------------------------------------------------ */
-static void pebble(ArtImg *im, int x, int y, int rx, int ry, int ramp, int lo)
-{
-    /* soft shadow first, then the shaded pebble */
-    int i;
-    for (i = -rx; i <= rx; i++) img_shift(im, x + i + 1, y + ry + 1, -1);
-    tx_ball(im, x, y, rx, ry, ramp, lo, lo + 3);
-}
-
+/* Interlocking two-to-one clay setts. Each pair of grid squares shares
+ * an origin and a colour even across the texture's two wrap seams. */
 static void t_path(ArtImg *im, int f, int n)
 {
-    int x, y, i, k, xs[32], ys[32];
+    int x, y;
     (void)f; (void)n;
-    for (y = 0; y < 64; y++)
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
-            int v = art_fbm(x, y, 16, 3, 64, 0xDA7u);
-            uint8_t c = RP(RAMP_PEACH, 5);
-            if (v > 152) c = RP(RAMP_PEACH, 6);
-            else if (v < 96) c = RP(RAMP_PEACH, 4);
-            PX(x, y, c);
+            int gx = x / 8, gy = y / 8, course = art_wrap(gx - gy, 4);
+            int vertical = course >= 2, step = vertical ? 3 - course : course;
+            int u = vertical ? y % 8 : x % 8, v = vertical ? x % 8 : y % 8;
+            uint32_t id = art_hash((uint32_t)art_wrap(gx - (vertical ? 0 : step), 8),
+                                   (uint32_t)art_wrap(gy - (vertical ? step : 0), 8), 0xDA7u);
+            int base = (id & 3u) ? 5 : 4;
+            uint8_t col = RP(RAMP_PEACH, base);
+            u += step * 8;
+            if (u == 0 || v == 0) col = RP(RAMP_PEACH, 3);
+            else if (u == 1 || v == 1) col = RP(RAMP_PEACH, base + 1);
+            else if (v == 7 && u > 8) col = RP(RAMP_PEACH, base - 1);
+            else if (u == 11 && v == 5 && (id & 4u)) col = RP(RAMP_PEACH, base - 1);
+            PX(x, y, col);
         }
-    /* faint tracks of darker speckle along the noise valleys */
-    for (y = 0; y < 64; y++)
-        for (x = 0; x < 64; x++)
-            if ((art_hash((uint32_t)x, (uint32_t)y, 0xDA8u) & 63u) == 0) img_shift(im, x, y, -1);
-    k = tx_scatter(16, 64, 64, 0xDA9u, xs, ys);
-    for (i = 0; i < k; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0xDAAu);
-        int rx = 1 + (int)(h % 2u), ry = 1;
-        if ((h >> 3) % 3u == 0) pebble(im, xs[i], ys[i], rx, ry, RAMP_STONE, 3);
-        else if ((h >> 3) % 3u == 1) pebble(im, xs[i], ys[i], rx, ry, RAMP_PEACH, 3);
-        else { PX(xs[i], ys[i], RP(RAMP_PEACH, 7)); PX(xs[i] + 1, ys[i] + 1, RP(RAMP_PEACH, 4)); }
     }
 }
 
@@ -169,83 +151,55 @@ static void t_sand(ArtImg *im, int f, int n)
     }
 }
 
-/* periodic animated caustics: moving feature points on circles */
-static int caustic(int x, int y, int ph, uint32_t seed)
-{
-    int gx, gy, best1 = 1 << 30, best2 = 1 << 30, cx = x / 16, cy = y / 16;
-    for (gy = cy - 1; gy <= cy + 1; gy++)
-        for (gx = cx - 1; gx <= cx + 1; gx++) {
-            uint32_t h = art_hash((uint32_t)art_wrap(gx, 4), (uint32_t)art_wrap(gy, 4), seed);
-            int a = ph + (int)(h & 4095u), r = 4 + (int)((h >> 12) % 3u);
-            int fx = gx * 16 + 8 + (int)((h >> 16) % 7u) - 3 + r * art_cos(a) / Q12;
-            int fy = gy * 16 + 8 + (int)((h >> 20) % 7u) - 3 + r * art_sin(a) / Q12;
-            int d = (x - fx) * (x - fx) + (y - fy) * (y - fy);
-            if (d < best1) { best2 = best1; best1 = d; }
-            else if (d < best2) best2 = d;
-        }
-    return (int)art_isqrt((uint32_t)best2) - (int)art_isqrt((uint32_t)best1);
-}
-
+/* Wide pools of reflected skylight under broken horizontal crests. The
+ * three wave phases close on the four-frame loop and at both tile edges. */
 static void t_water(ArtImg *im, int f, int n)
 {
-    int x, y, ph = tx_phase(f, n);
-    for (y = 0; y < 64; y++)
+    int x, y, phase = tx_phase(f, n);
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
-            int deep = art_fbm(x, y, 16, 2, 64, 0x3A7Fu);
-            int brk = art_noise(x, y, 8, 64, 0x3A81u);
-            /* wavy horizontal ripples, displaced sideways over time */
-            int a = y * ART_TURN / 8 + art_sin(x * ART_TURN / 32 + ph) / 3 +
-                    art_sin(x * ART_TURN / 64 * 3 - y * ART_TURN / 32 + ph) / 5 + ph;
-            int w = art_sin(a);
-            int e = caustic(x, y, ph, 0x3A7Eu);
-            uint8_t c = deep > 120 ? RP(RAMP_SKY, 5) : RP(RAMP_SKY, 4);
-            if (e == 0 && brk > 120) c = deep > 120 ? RP(RAMP_SKY, 6) : RP(RAMP_SKY, 5);
-            if (w > 3700 && brk > 90) c = RP(RAMP_SKY, 6);
-            if (w > 4000 && brk > 170) c = RP(RAMP_SKY, 7);
-            if (w < -3900 && deep < 150) c = RP(RAMP_SKY, 4);
+            int curve = (3 * art_sin(x * ART_TURN / 64 + phase) +
+                             art_sin(x * ART_TURN / 32 - phase)) / Q12;
+            int tide = art_wrap(y + curve + 4 * f, 16);
+            int glint = art_sin(x * ART_TURN / 32 + y * ART_TURN / 64 + phase);
+            int pool = art_sin(x * ART_TURN / 64 + y * ART_TURN / 32 + phase);
+            uint8_t c = RP(RAMP_SKY, pool > 1500 ? 5 : 4);
+            if (tide < 4 && glint < -900) c = RP(RAMP_SKY, 3);
+            if (tide >= 10 && tide <= 12 && glint > -700) c = RP(RAMP_SKY, 5);
+            if (tide == 11 && glint > 400) c = RP(RAMP_SKY, 6);
+            if (tide == 10 && glint > 3350) c = RP(RAMP_MINT, 7);
             PX(x, y, c);
-        }
-    /* twinkling sparkles: each frame lights a different set */
-    {
-        int i;
-        for (i = 0; i < 5; i++) {
-            uint32_t h = art_hash((uint32_t)i, (uint32_t)f, 0x3A80u);
-            int sx = (int)(h % 64u), sy = (int)((h >> 8) % 64u);
-            PX(sx, sy, PAL_WHITE);
-            if (i & 1) { PX(sx - 1, sy, RP(RAMP_SKY, 7)); PX(sx + 1, sy, RP(RAMP_SKY, 7)); }
         }
     }
 }
 
 /* ---- walls ---------------------------------------------------------------------- */
+/* Hand-fired rose brick above a projecting limestone string course. */
 static void t_pastel_brick(ArtImg *im, int f, int n)
 {
     int x, y;
     (void)f; (void)n;
-    for (y = 0; y < 64; y++)
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
             TxCell c;
-            int ramp, base, s;
-            tx_brick(x, y, 16, 8, 8, 1, &c);
-            if (c.mortar) {
-                /* cream mortar, shaded right under each brick */
-                PX(x, y, (c.ly == 0 && c.lx != 0) ? RP(RAMP_PEACH, 5) : RP(RAMP_PEACH, 7));
-                continue;
-            }
-            switch (c.id % 7u) {
-            case 0: case 1: case 2: ramp = RAMP_PASTEL_PINK; base = 5; break;
-            case 3: ramp = RAMP_PASTEL_PINK; base = 4; break;
-            case 4: case 5: ramp = RAMP_PEACH; base = 5; break;
-            default: ramp = RAMP_VAPE; base = 6; break;
-            }
-            s = base + tx_bevel(c.lx - 1, c.ly - 1, c.w - 1, c.h - 1, 1);
-            if (c.lx == 2 && c.ly == 2) s = base + 2;          /* glint */
-            if ((art_hash((uint32_t)x, (uint32_t)y, 0xB1u) % 29u) == 0) s--;
-            PX(x, y, RP(ramp, s));
+            int tone, ramp;
+            uint8_t colour;
+            tx_brick((x + 5) % 64, (y + 2) % 64, 32, 16, 16, 1, &c);
+            ramp = (c.id & 3u) ? RAMP_PASTEL_PINK : RAMP_PEACH;
+            tone = (c.id & 4u) ? 4 : 5;
+            colour = RP(ramp, tone);
+            if (c.mortar) colour = RP(RAMP_BONE, 5);
+            else if (c.ly == 15 || c.lx == 31) colour = RP(ramp, tone - 1);
+            else if (c.ly == 1 || (c.lx == 1 && c.ly < 10)) colour = RP(ramp, tone + 1);
+            else if (c.ly == 12 && c.lx > 20 && (c.id & 8u)) colour = RP(ramp, tone - 1);
+            PX(x, y, colour);
         }
-    /* one engraved heart */
-    img_heart(im, 41, 28, 2, RP(RAMP_PASTEL_PINK, 3));
-    PX(40, 27, RP(RAMP_PASTEL_PINK, 6));
+    }
+    img_rect(im, 0, 43, 64, 2, RP(RAMP_BONE, 7));
+    img_rect(im, 0, 45, 64, 3, RP(RAMP_BONE, 5));
+    img_hline(im, 0, 48, 64, RP(RAMP_FLESH, 3));
+    img_hline(im, 0, 49, 64, RP(RAMP_FLESH, 4));
+    img_vline(im, 22, 44, 4, RP(RAMP_BONE, 4));
 }
 
 static void t_candy_stripe(ArtImg *im, int f, int n)
@@ -1010,22 +964,27 @@ static void t_cafe_front(ArtImg *im, int f, int n)
     img_heart(im, 32, 59, 2, PP(PAINT_ROSE, 1));
 }
 
+/* Octagonal limestone flags and small glazed diamond inserts. The
+ * inset rings follow the cut edges. Corners join across four tiles. */
 static void t_tile_floor(ArtImg *im, int f, int n)
 {
     int x, y;
     (void)f; (void)n;
-    for (y = 0; y < 64; y++)
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
-            int tx = x / 16, ty = y / 16, lx = x % 16, ly = y % 16;
-            int pink = (tx + ty) & 1, ramp = pink ? RAMP_PASTEL_PINK : RAMP_PEACH;
-            int base = 6, s;
-            if (lx == 0 || ly == 0) { PX(x, y, RP(RAMP_STONE, 5)); continue; }
-            s = base + tx_bevel(lx - 1, ly - 1, 15, 15, 1);
-            /* glossy reflection streak */
-            if (lx + ly >= 7 && lx + ly <= 9 && lx < 9) s = 7;
-            if (lx + ly == 11 && lx < 9) s = 7;
-            PX(x, y, RP(ramp, s));
+            int u = x % 32, v = y % 32, dx = u < 16 ? u : 31 - u;
+            int dy = v < 16 ? v : 31 - v, cut = dx + dy;
+            int cool = (x / 32 + y / 32) & 1;
+            int ramp = cool ? RAMP_BONE : RAMP_PEACH;
+            uint8_t c = RP(ramp, 6);
+            if (cut < 7) c = RP(RAMP_MINT, cut < 4 ? 4 : 3);
+            else if (cut == 7 || !dx || !dy) c = RP(RAMP_BONE, 4);
+            else if (cut == 8 || u == 1 || v == 1) c = RP(ramp, 7);
+            else if ((cut == 11 || dx == 3 || dy == 3) && cut >= 11 && dx >= 3 && dy >= 3)
+                c = RP(ramp, 5);
+            PX(x, y, c);
         }
+    }
 }
 
 const ArtTexDef art_tex_cute[] = {

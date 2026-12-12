@@ -26,6 +26,7 @@
  *   translucency, light and drop shadows.
  */
 #include "r3d_int.h"
+#include "doomo/surface_light.h"
 #include "doomo/palette.h"
 
 R3DFrame r3f;
@@ -524,7 +525,7 @@ void r3d_columns(const RayStart *start)
     s->invproj = f->invproj;
     s->ez = f->ez;
     s->amb = f->amb;
-    s->pair_wall = f->pair_wall;
+    s->face_style = (unsigned)(world_key_strength(f->amb) << 8) | f->pair_wall;
     s->wk.cells = (const uint32_t *)f->cells;
     s->wk.maxd = f->maxd;
     FL.u0 = (uint32_t)f->ex << 10;

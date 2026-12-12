@@ -221,6 +221,8 @@ static int dc7_ow(void)
     return v;
 }
 
+int plat_overworld_edge_follow(void) { return dc7_ow(); }
+
 void plat_overworld(const DoomoOverworldView *v)
 {
     ref_overworld(v);

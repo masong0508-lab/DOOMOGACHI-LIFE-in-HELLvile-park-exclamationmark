@@ -1,0 +1,73 @@
+{
+  "platform": "PlayStation 2",
+  "baseline_release": "c0c78366",
+  "route": "Original game, Chapter 1 caf\u00e9 checkpoint in Play!, NTSC 480i. Five consecutive guest cadence windows after warm-up. The EE cadence probes use the respective game renderers.",
+  "timing": {
+    "previous": {
+      "seconds": 20.08301,
+      "logic_ticks": 602,
+      "logic_hz": 29.975586328941723,
+      "GS_flips": 1205,
+      "GS_flips_hz": 60.00096599065578,
+      "uploads": 602,
+      "missed_refreshes": 0,
+      "update_draw_max_us": 9732,
+      "frame_prepare_max_us": 3192
+    },
+    "perspective_town": {
+      "seconds": 20.08301,
+      "logic_ticks": 603,
+      "logic_hz": 30.025379661714055,
+      "GS_flips": 1205,
+      "GS_flips_hz": 60.00096599065578,
+      "uploads": 603,
+      "missed_refreshes": 0,
+      "update_draw_max_us": 14272,
+      "frame_prepare_max_us": 1522
+    }
+  },
+  "texture_payload": {
+    "method": "Replay identical indexed scene buffers through the previous CT16 and updated PSMT8 presenters. Count GS image bytes after palette setup. Held fields and flips do not upload image bytes.",
+    "routes": {
+      "original-moving": {
+        "frames": 100,
+        "changed": 100,
+        "partial": 0,
+        "old_bytes": 15360000,
+        "new_bytes": 7680000,
+        "peak_payload": 76800
+      },
+      "original-held": {
+        "frames": 120,
+        "changed": 0,
+        "partial": 0,
+        "old_bytes": 0,
+        "new_bytes": 0,
+        "peak_payload": 0
+      },
+      "hoof-moving": {
+        "frames": 297,
+        "changed": 247,
+        "partial": 240,
+        "old_bytes": 18969600,
+        "new_bytes": 7610880,
+        "peak_payload": 38400
+      },
+      "hoof-held": {
+        "frames": 120,
+        "changed": 0,
+        "partial": 0,
+        "old_bytes": 0,
+        "new_bytes": 0,
+        "peak_payload": 0
+      }
+    }
+  },
+  "hoof_spans": {
+    "method": "Median of three host runs of a 17,320-frame walk on the updated park scene. The portable and PS2 span rasterizers render identical indexed pixels. These timings describe host CPU work.",
+    "portable_rectangle_calls_per_frame": 783.2,
+    "direct_rectangle_calls_per_frame": 82.5,
+    "portable_microseconds_per_frame": 29.56,
+    "direct_microseconds_per_frame": 24.64
+  }
+}

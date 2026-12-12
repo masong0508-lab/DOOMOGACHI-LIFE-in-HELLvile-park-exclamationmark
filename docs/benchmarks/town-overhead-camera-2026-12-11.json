@@ -1,0 +1,200 @@
+{
+  "game": "Doomogachi",
+  "baseline": "8d5cf35503f54e67608252373894c98b9567c168",
+  "method": "Actual Dreamcast dc/src/overworld.c, dc3d.c and host software PVR. Replayed the original shared game and identical player inputs with baseline and candidate renderers. Seed 1, 320x240 logical, 640x480 display. An external observer counted entries into emit_cell, read the last batch polygons, vertices and TA byte counters, and measured the submitted player billboard at its projected depth. Baseline and candidate used identical current art and lighting code.",
+  "camera": {
+    "pitch_turns": "-660/4096",
+    "horizontal_fov_tangent": 0.45,
+    "previous_distance_world_units": 1100,
+    "candidate_distance_world_units": 832,
+    "culling": "Intersect upper/lower viewport rays with sea, map and lift extents. Scan the horizontal frustum span of each row before any corner lighting, face generation or GPU clipping.",
+    "follow": "The polygon camera follows the player to and along the shore. Flat tile ports retain their map-edge clamp. Scripted pans retain their destination."
+  },
+  "platforms": {
+    "ps1": "Uses the same distance and terrain footprint. Maintains native smoothing and FX focal length.",
+    "dreamcast": "Uses the same distance and terrain footprint. The Dreamcast route measurements below use the production renderer with its software PVR backend.",
+    "native_ps2_gba": "These implementations project the town and characters through a flat tile scroll."
+  },
+  "unit_verification": {
+    "command": "make -C dc/tests/gfx2d unit",
+    "checks": 619,
+    "failures": 0,
+    "worst_400_billboard_batch_bytes": 223040,
+    "batch_budget_bytes": 589824,
+    "worst_400_billboard_polygons": 962,
+    "coverage": "Every framebuffer pixel covered on four positions in each of four production towns. Independent floating-point projection checked all visible horizontal spans sampled across 5 surface heights and 4 focal lengths, including both PS1 zoom extremes, subcell offsets and a lift below sea level.",
+    "shore": "Actual Story follow and production projection at the midpoint of all four map edges and all four corners, followed by a scripted pan to a remote fixed target."
+  },
+  "routes": {
+    "hellvile": {
+      "frames": 250,
+      "input": [
+        "# hellvile.txt - DC7: the busiest overworld hub on the Dreamcast. A free",
+        "# stroll in Hellvile (scene STORY 11: the residents, props and lamps of the",
+        "# bad side of the park), walking a loop of about 12 s, by day and at night;",
+        "# a shot at each corner of the loop. dcrun prints the game's work per tick",
+        "# and the 3D view's build time (mailbox g3d_*) at the end, and",
+        "# run_flycast.sh fails the walk if any tick's work passes 33.3 ms (the 30 Hz",
+        "# budget). Native runner lines only (no mark-ticks / frames, which the",
+        "# native runner lacks), so the same script plays on `runner` for the",
+        "# reference shots and in the host runner.",
+        "scene STORY 11",
+        "wait 60",
+        "expect-scene STORY",
+        "shot day_start",
+        "hold RIGHT 45",
+        "shot day_east",
+        "hold DOWN 30",
+        "shot day_south",
+        "hold LEFT 60",
+        "shot day_west",
+        "hold UP 30",
+        "shot day_back",
+        "hold RIGHT 15",
+        "wait 10",
+        "shot day_end"
+      ],
+      "identical_frame_fields": [
+        "world time",
+        "player world x and y"
+      ],
+      "frames_with_full_player_rectangle": {
+        "before": 215,
+        "after": 250
+      },
+      "mean_per_frame": {
+        "terrain_cells": {
+          "before": 360.04,
+          "after": 186.036
+        },
+        "polygons": {
+          "before": 291.088,
+          "after": 172.924
+        },
+        "vertices": {
+          "before": 1252.648,
+          "after": 719.992
+        },
+        "tile_accelerator_bytes": {
+          "before": 41080.704,
+          "after": 23478.016
+        },
+        "player_width_pixels": {
+          "before": 30.967,
+          "after": 40.915
+        },
+        "player_height_pixels": {
+          "before": 46.45,
+          "after": 61.373
+        }
+      },
+      "peak_per_frame": {
+        "terrain_cells": {
+          "before": 380,
+          "after": 197
+        },
+        "polygons": {
+          "before": 303,
+          "after": 181
+        },
+        "tile_accelerator_bytes": {
+          "before": 42688,
+          "after": 24576
+        },
+        "polygons_dropped": {
+          "before": 0,
+          "after": 0
+        }
+      },
+      "candidate_sha256_640x480_rgb": {
+        "day_back_dc": "4e1f8bef61bf53b643e12b37362bcc2780cc083d36e15b44c5c2ab53f1f1c28a",
+        "day_east_dc": "d2970e72a59608c5c2c3ff27886adaeb3b708fd533d0597d73a27406b1718500",
+        "day_end_dc": "5da9209df8ee1fb2953342c1007658008d37c30474b9e546b6ef581636e70c44",
+        "day_south_dc": "ec007f191e06b9b2b9fe6214db89027542be959080609dd14cef1b3e75426c66",
+        "day_start_dc": "55f858cf77bbf596e4510da246e0fb07a6d7b5fa37415b2e314a571afc3ec36b",
+        "day_west_dc": "2e5a378e68faee3114fc7d49de981c1b370935284a0ef5e2dba42187f6c54db9"
+      },
+      "independent_culling_control": "The same candidate renderer traversed all 57x57 cells around the camera before the normal primitive clip stage. Every RGB byte of each listed capture matched the optimized traversal."
+    },
+    "fountain": {
+      "frames": 330,
+      "input": [
+        "scene STORY 10",
+        "wait 60",
+        "shot fountain_start",
+        "hold UP 64",
+        "shot fountain_north",
+        "hold RIGHT 110",
+        "shot fountain_east",
+        "hold UP 96",
+        "shot fountain_end"
+      ],
+      "identical_frame_fields": [
+        "world time",
+        "player world x and y"
+      ],
+      "frames_with_full_player_rectangle": {
+        "before": 330,
+        "after": 330
+      },
+      "mean_per_frame": {
+        "terrain_cells": {
+          "before": 397.703,
+          "after": 190.597
+        },
+        "polygons": {
+          "before": 301.636,
+          "after": 180.633
+        },
+        "vertices": {
+          "before": 1295.927,
+          "after": 782.788
+        },
+        "tile_accelerator_bytes": {
+          "before": 42521.503,
+          "after": 25740.121
+        },
+        "player_width_pixels": {
+          "before": 30.874,
+          "after": 40.753
+        },
+        "player_height_pixels": {
+          "before": 46.311,
+          "after": 61.129
+        }
+      },
+      "peak_per_frame": {
+        "terrain_cells": {
+          "before": 463,
+          "after": 196
+        },
+        "polygons": {
+          "before": 319,
+          "after": 193
+        },
+        "tile_accelerator_bytes": {
+          "before": 46208,
+          "after": 28576
+        },
+        "polygons_dropped": {
+          "before": 0,
+          "after": 0
+        }
+      },
+      "candidate_sha256_640x480_rgb": {
+        "fountain_east_dc": "6c9db8683597fab7302edc165c4448eff3c8db45f383ea4fca8542938227b9d7",
+        "fountain_end_dc": "8d51f318ba3cf769c1161d4899fc4b7e4128c84fe4cd4ccbf292fd91fbb4ccc4",
+        "fountain_north_dc": "161c9680a44a3372a3780bd488193e60021b503ae1fe421bb40701a9a9acf1ed",
+        "fountain_start_dc": "556f704471be715cde3849c04c02564ed786641dddce90986e65199e9ae67211"
+      },
+      "independent_culling_control": "The same candidate renderer traversed all 57x57 cells around the camera before the normal primitive clip stage. Every RGB byte of each listed capture matched the optimized traversal."
+    }
+  },
+  "ps1_mips_object_size": {
+    "compiler": "Debian gcc-12 mipsel-linux-gnu, R3000 ABI32, matching release flags. Size totals include text, rodata, data and BSS before final link.",
+    "world_delta_bytes": 188,
+    "overworld_delta_bytes": 470,
+    "view3d_delta_bytes": 0
+  },
+  "timing": "These are measured draw workloads; the host instrumentation does not measure console FPS."
+}

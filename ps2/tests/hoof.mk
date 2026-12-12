@@ -13,3 +13,13 @@ test-hoof:
 		../sequel/slice/slice.c ../sequel/slice/slice_save.c \
 		$(addprefix ../sequel/prototype/,$(addsuffix .c,$(HOOF_MODEL))) -o build/hoof/tests/card
 	build/hoof/tests/card
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_RASTER_REFERENCE=1 \
+		-Dhoof_park_prepare=ref_park_prepare -Dhoof_park_phase=ref_park_phase \
+		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
+		-Dhoof_park_evening_pose=ref_park_evening_pose -c ../sequel/slice/park_view.c \
+		-o build/hoof/tests/field_reference.o
+	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_field_test.c build/hoof/tests/field_reference.o ../sequel/slice/park_view.c \
+		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c ../core/src/palette.c \
+		../core/gen/art_data.c src/game2d.c -o build/hoof/tests/field
+	build/hoof/tests/field

@@ -261,7 +261,7 @@ static void oracle(Fixture *f, const uint8_t *pixels, uint8_t *out)
     if ((step < 0) != (side != 0)) hit = ~hit;
     hit %= 64u << 16;
     left = right = hit;
-    if (s[46]) {
+    if (s[46] & 1u) {
         uint64_t offset = (uint64_t)(dv / 2u) * s[side ? 3 : 2];
         uint32_t delta = offset >= (UINT64_C(8) << 32) ? 0x80000u : (uint32_t)(offset >> 16);
         left = delta > hit ? 0u : hit - delta;
@@ -269,7 +269,7 @@ static void oracle(Fixture *f, const uint8_t *pixels, uint8_t *out)
     }
     f->left = left >> 16; f->right = right >> 16;
     if (bucket > 127u) bucket = 127u;
-    light = f->light - (int)side - fade(bucket);
+    light = f->light + step * (int)(s[46] >> 8) - (int)side - fade(bucket);
     if (light < 1) light = 1;
     if (light > 15) light = 15;
     memset(out, 0xa5, W * H);
@@ -681,6 +681,20 @@ int main(int argc, char **argv)
         ++p->count; p->base += ac; p->next += bc;
         ++cases;
     }
+    /* Keep the paired neutral measurements comparable with older ROMs.
+     * Independently exercise both shipped key strengths on each normal,
+     * with shared/split samples, both pages and near/far light clamps. */
+    unsigned lit_cases = 0;
+    for (unsigned t = 0; t < 128 && !failures; ++t) {
+        unsigned phase = t % 4u, pair = t / 4u % 2u, key = 1u + t / 8u % 2u;
+        Fixture f = make_fixture(phase * 1024u + pair * 512u + (t / 16u) * 15u);
+        f.words[46] = (key << 8) | pair;
+        f.light = t < 64 ? 8 : t & 32u ? 15 : 1;
+        oracle(&f, NULL, want);
+        run_fixture(&b, &f, 8704u + t, want, pb);
+        ++lit_cases;
+    }
+    printf("r3d directional light: %u full-page cases, %u failures\n", lit_cases, failures);
     for (unsigned i = 0; i < 6u; ++i) {
         const Timing *p = &timing[i];
         printf("r3d face %s: %u cases, %llu -> %llu cycles; mean %.3f -> %.3f, delta range %lld..%lld\n",

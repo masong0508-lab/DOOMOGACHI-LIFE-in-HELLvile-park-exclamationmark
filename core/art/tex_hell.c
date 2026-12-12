@@ -114,39 +114,41 @@ static void femur(ArtImg *im, int x0, int y, int len)
 
 static void t_bone_wall(ArtImg *im, int f, int n)
 {
-    int x, y, i;
+    int x, y, bay;
     (void)f; (void)n;
+    /* A pair of pointed reliquary niches. Carry the raised moulding from
+     * the arch crown down through its jambs, then seat it on a plinth. */
     for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
-            TxCell slab;
-            int variation;
-            tx_brick(x, y, 32, 16, 16, 1, &slab);
-            variation = art_noise(x, y, 8, 64, 0xB0E1u) > 164;
-            if (slab.mortar) {
-                PX(x, y, RP(RAMP_VAPE, 0));
-            } else if (slab.ly == 1 || slab.lx == 1) {
-                PX(x, y, RP(RAMP_WOOD, 3));
-            } else {
-                PX(x, y, RP(RAMP_WOOD, 1 + variation));
+            int u = x % 32, dx = art_abs(2 * u - 31) / 2;
+            int spring = 5 + dx + dx * dx / 40;
+            int edge = 13 - dx;
+            uint8_t col = RP(RAMP_BONE, ((y / 8) & 1) ? 3 : 4);
+            if (y % 8 == 0 || (x + (y / 8) * 8) % 16 == 0) col = RP(RAMP_BONE, 2);
+            if (y - spring < edge) edge = y - spring;
+            if (edge >= 0) {
+                if (edge == 0) col = RP(RAMP_WOOD, 1);
+                else if (edge < 3) col = RP(RAMP_BONE, u < 16 ? 6 : 5);
+                else if (edge == 3) col = RP(RAMP_BONE, 2);
+                else col = RP(RAMP_STONE, y < 31 ? 1 : 2);
             }
+            PX(x, y, col);
         }
     }
-    /* Recess the bone friezes into the masonry and pick out the ledges. */
-    for (x = 0; x < 64; x++) {
-        for (i = 0; i < 2; i++) {
-            int y0 = i * 32;
-            PX(x, y0 + 1, RP(RAMP_BLOOD, 1));
-            PX(x, y0 + 14, RP(RAMP_BONE, 4));
-            PX(x, y0 + 15, RP(RAMP_BLOOD, 0));
-            PX(x, y0 + 24, RP(RAMP_BONE, 3));
-            PX(x, y0 + 25, RP(RAMP_BLOOD, 0));
-        }
+    for (bay = 0; bay < 2; bay++) {
+        int cx = 16 + bay * 32;
+        img_vline(im, cx, 14, 9, RP(RAMP_BONE, 3));
+        img_ellipse(im, cx, 32, 9, 10, RP(RAMP_STONE, 0));
+        skull(im, cx, 31, bay ? 1u : 0u);
+        femur(im, cx - 7, 45, 14);
     }
-    for (i = 0; i < 4; i++) {
-        skull(im, i * 16 + 8, 7, art_hash((uint32_t)i, 0u, 0xB0E2u));
-        skull(im, i * 16 + 16, 39, art_hash((uint32_t)i, 1u, 0xB0E2u));
-        femur(im, i * 16 + 1, 20, 14);
-        femur(im, i * 16 + 9, 52, 14);
+    img_rect(im, 0, 50, 64, 2, RP(RAMP_BONE, 6));
+    img_rect(im, 0, 52, 64, 3, RP(RAMP_BONE, 4));
+    img_hline(im, 0, 55, 64, RP(RAMP_WOOD, 1));
+    img_rect(im, 0, 56, 64, 8, RP(RAMP_BONE, 3));
+    for (x = 3; x < 64; x += 8) {
+        img_rect(im, x, 58, 3, 4, RP(RAMP_BONE, 2));
+        img_vline(im, x, 58, 3, RP(RAMP_BONE, 4));
     }
 }
 
@@ -168,30 +170,27 @@ static void drip(ArtImg *im, int x, int y, int len, int glossy)
 
 static void t_blood_brick(ArtImg *im, int f, int n)
 {
-    int x, y, i;
+    int x, y;
     (void)f; (void)n;
-    for (y = 0; y < 64; y++)
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
             TxCell c;
-            int s, base;
-            tx_brick(x, y, 16, 8, 8, 1, &c);
-            if (c.mortar || c.ly == 7) { PX(x, y, RP(RAMP_BLOOD, c.mortar ? 0 : 1)); continue; }
-            base = 3 - (int)(c.id % 3u == 0);
-            s = base + tx_bevel(c.lx - 1, c.ly - 1, c.w - 1, c.h - 2, 1);
-            if (art_noise(x, y, 4, 64, 0xB1D0u) > 190) s--;
-            if ((art_hash((uint32_t)x, (uint32_t)y, 0xB1D1u) % 17u) == 0) s = base + 1;
-            PX(x, y, RP(s < 2 ? RAMP_BLOOD : RAMP_BLOOD, s));
+            int tone;
+            uint8_t colour;
+            tx_brick(x, y, 32, 16, 16, 2, &c);
+            tone = (c.id & 1u) ? 3 : 4;
+            colour = RP(RAMP_BLOOD, tone);
+            if (c.mortar) colour = RP(RAMP_STONE, 0);
+            else if (c.ly <= 3 || c.lx == 2) colour = RP(RAMP_FLESH, tone + 1);
+            else if (c.ly >= 14 || c.lx >= 30) colour = RP(RAMP_BLOOD, 2);
+            else if (c.ly > 6 && c.lx > 10 && c.lx + c.ly < 28 && (c.id & 2u))
+                colour = RP(RAMP_BLOOD, tone - 1);
+            PX(x, y, colour);
         }
-    /* stains */
-    for (y = 0; y < 64; y++)
-        for (x = 0; x < 64; x++)
-            if (art_fbm(x, y, 16, 2, 64, 0xB1D2u) > 168) img_shift(im, x, y, -1);
-    /* drips running from the mortar lines */
-    for (i = 0; i < 9; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0xB1D3u);
-        int dx = (int)(h % 64u), row = (int)((h >> 8) % 8u);
-        drip(im, dx, row * 8 + 1, 2 + (int)((h >> 12) % 9u), (int)((h >> 20) & 1u));
     }
+    drip(im, 12, 2, 7, 1);
+    drip(im, 45, 34, 12, 1);
+    drip(im, 49, 34, 5, 0);
 }
 
 /* ---- lava -------------------------------------------------------------------- */
@@ -591,31 +590,24 @@ static void t_hell_rock(ArtImg *im, int f, int n)
 {
     int x, y;
     (void)f; (void)n;
-    for (y = 0; y < 64; y++)
+    for (y = 0; y < 64; y++) {
         for (x = 0; x < 64; x++) {
             ArtCell c;
-            int edge, dx, dy, s, glow, grain;
-            art_worley_j(x, y, 8, 64, 0x4E11u, 14, &c);
+            int edge, side, hot, shade;
+            uint8_t colour;
+            art_worley_j(x, y, 4, 64, 0x4E11u, 11, &c);
             edge = c.d2 - c.d1;
-            dx = x - c.fx; dy = y - c.fy;
-            grain = art_noise(x, y, 4, 64, 0x4E12u);
-            /* each knobbly rock lit from the top-left */
-            s = 2;
-            if (dx + dy < -2) s = 3;
-            if (dx + dy < -5 && c.d1 < 4 * 16) s = 4;
-            if (dx + dy > 3) s = 1;
-            if (grain > 200) s--;
-            glow = art_fbm(x, y, 32, 2, 64, 0x4E13u) > 148;
-            if (edge < 14) {
-                PX(x, y, glow ? RP(RAMP_LAVA, edge < 6 ? 6 : 4) : RP(RAMP_BLOOD, 0));
-                continue;
-            }
-            if (edge < 24) {
-                if (glow) { PX(x, y, RP(RAMP_LAVA, 2)); continue; }
-                s--;
-            }
-            PX(x, y, (c.id >> 20) % 4u == 0 ? RP(RAMP_BLOOD, s + 1) : RP(RAMP_WOOD, s));
+            side = (x - c.fx) + (y - c.fy);
+            /* Broad basalt faces above a branching, intermittent ember bed. */
+            hot = art_noise(x, y, 32, 64, 0x4E13u) > 134;
+            shade = (c.id & 1u) ? 3 : 2;
+            if (edge < 40) shade += side < 0 ? 1 : -1;
+            colour = RP(RAMP_STONE, shade);
+            if (edge < 15) colour = hot ? RP(RAMP_LAVA, 5) : RP(RAMP_STONE, 0);
+            else if (hot && edge < 28) colour = RP(RAMP_BLOOD, 3);
+            PX(x, y, colour);
         }
+    }
 }
 
 /* ---- gore floor ---------------------------------------------------------------------- */

@@ -146,8 +146,10 @@ jobs:
           python3 ps2/tools/play_biosfree_smoke.py --help >/dev/null
           python3 ps2/tools/pcsx2_visual_check.py --help >/dev/null
           python3 ps2/tests/probe_log_test.py
-      - name: Verify PS2 real map rendering stays in sync with host
-        run: python3 ps2/tests/check_reference_parity.py
+      - name: Verify first-person parity and exercise the PS2 polygon town
+        run: |
+          python3 ps2/tests/check_reference_parity.py
+          bash ps2/tests/test_town_projection.sh
       - name: Verify Hoof presentation, memory-card isolation and interrupted writes
         run: make -C ps2 test-hoof
 
@@ -160,8 +162,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install build tools
         run: apk add --no-cache make python3 xorriso
-      - name: Build the Hoof field study EE executable and bootable disc
-        run: make -C ps2 -j2 hoof-disc
+      - name: Build Hoof for interlaced and progressive displays
+        run: |
+          make -C ps2 -j2 hoof-disc
+          make -C ps2 -j2 hoof-disc PS2_VIDEO=480p
       - name: Upload the playable Hoof disc and ELF
         uses: actions/upload-artifact@v4
         with:
@@ -169,6 +173,7 @@ jobs:
           path: |
             ps2/build/hoof_ps2.elf
             ps2/build/hoof_ps2.iso
+            ps2/build/hoof_ps2_480p.iso
           if-no-files-found: error
 
   ps2-elf:

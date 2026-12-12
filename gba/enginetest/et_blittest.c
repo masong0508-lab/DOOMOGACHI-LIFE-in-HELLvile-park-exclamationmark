@@ -632,7 +632,8 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         ColState s;
         unsigned n = 1 + (t * 17u) % 80u, y0 = 1 + (t % 7u), j;
         unsigned u, lo, hi, dv, v, bucket;
-        int level, light = (int)(t % 18u);
+        int level, light = (int)(t % 18u), key = (int)(t % 3u);
+        unsigned split = t % 5u != 0;
         int32_t ray, eye;
         uint64_t spread;
         memset(&s, 0, sizeof(s));
@@ -649,7 +650,6 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         s.hor = (t & 4u) ? 88 : -13;
         s.invproj = 0xffffffffu / (16u + t * 3u);
         s.d16 = (t % 6u == 0) ? 1u : 0x00081000u + t * 0x00300000u;
-        s.pair_wall = t % 5u != 0;
         if (t >= 48) {
             static const uint16_t steps[] = { 0, 2, 17, 127, 1024, 2048,
                                               4095, 8191, 8192, 16383, 16384, 65535 };
@@ -664,8 +664,9 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
             s.wk.ddx = s.wk.ddy = 0x40000000u;
             s.ez = (int32_t)((uint32_t)(((int)y0 - s.hor) * 2 + 1) *
                             (step >> 1) - (0x003f0000u | phase));
-            s.pair_wall = (test / 12u & 1u) == 0;
+            split = (test / 12u & 1u) == 0;
         }
+        s.face_style = ((unsigned)key << 8) | split;
         s.col = PAGE_B + 5;
         s.cm = rows;
         for (j = y0 - 1; j <= y0 + n; ++j) {
@@ -682,7 +683,7 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
         u &= 0x003fffffu;
         dv = (uint32_t)(((uint64_t)s.d16 * s.invproj) >> 32);
         lo = hi = u;
-        if (s.pair_wall) {
+        if (split) {
             spread = ((uint64_t)(dv >> 1) *
                       (s.wk.side ? s.wk.ddy : s.wk.ddx)) >> 16;
             if (spread > 0x80000u) spread = 0x80000u;
@@ -696,7 +697,7 @@ static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
             magnified_shared++;
         bucket = s.d16 >> 21;
         if (bucket > 127) bucket = 127;
-        level = light - s.wk.side - fade[bucket];
+        level = light + key * (s.wk.side ? s.sty : s.stx) - s.wk.side - fade[bucket];
         if (level < 1) level = 1;
         if (level > 15) level = 15;
         v = (uint32_t)(((int)y0 - s.hor) * 2 + 1) * (dv >> 1) - (uint32_t)s.ez;

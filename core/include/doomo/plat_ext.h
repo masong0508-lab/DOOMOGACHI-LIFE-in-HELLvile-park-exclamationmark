@@ -64,6 +64,9 @@
 #define PLATF_ALL_KNOWN   0x3FFu
 uint32_t plat_features(void);
 
+/* A polygon town draws water beyond the island; its camera can follow the player to shore. */
+int plat_overworld_edge_follow(void);
+
 /* ---- machine config record -----------------------------------------------
  * One small record of machine-wide settings (language, volumes, OPT_3D_FAST,
  * Mature...; its layout belongs to U0's options_store.c) kept outside the

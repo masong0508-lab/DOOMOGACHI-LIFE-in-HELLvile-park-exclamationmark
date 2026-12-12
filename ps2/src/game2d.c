@@ -1,11 +1,6 @@
-/* PS2-1: first playable shared-core 2D framebuffer.
- * The core's authoritative 256-colour palette, 5x8 font, portraits and
- * user interface draw here at 320x240. A single 320x240 GS RGB5551
- * texture (150 KiB per changed frame) is refreshed at up to 30Hz;
- * NTSC fields display the most recent image at 60Hz. The reference 3D/overworld renderers share this indexed surface;
- * native GS polygon acceleration is still an unimplemented milestone.
- * No new per-resident portrait cache, heap allocation or save fields.
- */
+/* Shared indexed framebuffer. Both games upload their palette once, then
+ * send changed rows of 8-bit indices to a resident nearest-filtered GS
+ * texture. Held presentation fields reuse it without scanning game memory. */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -18,10 +13,11 @@
 #include "doomo/palette.h"
 
 enum { W=PS2_GAME_W, H=PS2_GAME_H };
-uint8_t ps2_indexed_fb[W*H];
+uint8_t ps2_indexed_fb[W*H] __attribute__((aligned(64)));
 #define fb ps2_indexed_fb
-static u16 upload[W*H] __attribute__((aligned(64)));
-static u16 colors[256];
+static uint8_t previous[W*H] __attribute__((aligned(64)));
+static u32 clut[256] __attribute__((aligned(64)));
+static int resident;
 static GSTEXTURE picture;
 static float picture_left, picture_top, picture_right, picture_bottom;
 static uint32_t frame_ticks;
@@ -131,8 +127,8 @@ void plat_checker(int x,int y,int w,int h,uint8_t c)
     for(j=0;j<h;j++)for(i=0;i<w;i++)if(((x+i+y+j)&1)==0)pix(x+i,y+j,c);
 }
 
-/* The staging image contains only visible pixels. gsKit rounds the
- * sampler exponents and the CT16 VRAM footprint independently. */
+/* The sampler and the transfer share the GS pitch. For indexed storage
+ * TBW is rounded to an even number of 64-texel units (a full GS page). */
 int ps2_game2d_init(GSGLOBAL *gs)
 {
     unsigned i;
@@ -148,34 +144,42 @@ int ps2_game2d_init(GSGLOBAL *gs)
     picture_bottom = picture_top + (float)height;
     memset(&picture,0,sizeof picture);
     gs_upload_count=0;
-    memset(upload,0,sizeof upload);
+    resident=0;
     picture.Width=W;picture.Height=H;
-    picture.PSM=GS_PSM_CT16;
+    picture.PSM=GS_PSM_T8;
     picture.Filter=GS_FILTER_NEAREST;
-    /* gsKit declares GSTEXTURE.Mem as u32* for all texture PSMs.
-     * CT16 uploads remain packed u16 pixels; the upload byte size is
-     * derived from picture.PSM, not the pointer's C element type. */
-    picture.Mem=(u32 *)(void *)upload;
+    picture.Mem=(u32 *)(void *)fb;
+    picture.Clut=clut;
+    picture.ClutPSM=GS_PSM_CT32;
+    picture.ClutStorageMode=GS_CLUT_STORAGE_CSM1;
+    gsKit_setup_tbw(&picture);
     picture.Vram=gsKit_vram_alloc(gs,gsKit_texture_size(W,H,picture.PSM),
                                   GSKIT_ALLOC_USERBUFFER);
     if(picture.Vram==GSKIT_ALLOC_ERROR)return 0;
-    for(i=0;i<256;i++){
-        /* The source is RGB555, which is the GS CT16 bit layout:
-         * R bits 0-4, G 5-9, B 10-14, 1-bit opaque alpha at 15. */
-        colors[i]=(u16)(doomo_palette[i]|0x8000u);
-    }
+    picture.VramClut=gsKit_vram_alloc(gs,gsKit_texture_size(16,16,picture.ClutPSM),
+                                      GSKIT_ALLOC_USERBUFFER);
+    if(picture.VramClut==GSKIT_ALLOC_ERROR)return 0;
+    for(i=0;i<256;i++)clut[ps2_csm1_slot(i)]=ps2_clut_rgba(doomo_palette[i]);
+    gsKit_texture_send(clut,16,16,picture.VramClut,picture.ClutPSM,1,GS_CLUT_PALLETE);
     gsKit_set_clamp(gs,GS_CMODE_CLAMP);
     return 1;
 }
 void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
 {
     u64 tint=GS_SETREG_RGBAQ(0x80,0x80,0x80,0x80,0);
-    if(upload_frame && ps2_indexed_update(fb,W,upload,W,W,H,colors)){
-        /* The full texture remains resident in GS VRAM during alternate
-         * fields and unchanged logic frames. No duplicate backing image
-         * or probabilistic hash; exact per-pixel comparison is the gate. */
-        gsKit_texture_upload(gs,&picture);
-        gs_upload_count++;
+    if(upload_frame){
+        Ps2TextureRows changed=ps2_indexed_changed_rows(fb,previous,W,H,doomo_palette,resident);
+        if(changed.rows){
+            /* Start on a GS page boundary so the transfer's (0,0) maps to
+             * this row in the original texture. Include intervening rows
+             * to issue at most one GIF transfer / cache flush per frame. */
+            u32 page_row=(u32)changed.first_row / PS2_T8_PAGE_ROWS;
+            u32 address=picture.Vram+page_row*(picture.TBW/2u)*PS2_T8_PAGE_BYTES;
+            u32 *source=(u32 *)(void *)(fb+changed.first_row*W);
+            gsKit_texture_send(source,W,changed.rows,address,picture.PSM,picture.TBW,GS_CLUT_NONE);
+            resident=1;
+            gs_upload_count++;
+        }
     }
     /* Both GS back buffers need a matte outside the fitted game surface. */
     const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);

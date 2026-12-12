@@ -1,0 +1,54 @@
+{
+  "renderer_commit": "c0c7836634b42baae38b856311005673335d6879",
+  "renderer_tree": "0534b195c8c65ac2657159d2d8b1956f4ff66dac",
+  "art_commit": "6fe03286995b543fce8295e3c8435d7ded310eeb",
+  "art_inputs_sha256": {
+    "core/gen/art_data.c": "79be70af540b9d295b35e4f52d43af3d2885659aeaddbb7a9da0ad985b9a8f27",
+    "core/gen/art_rows.c": "13ae48ee849eb57bad6824f46303ca6cb3ff606dd41ae7007362556de4acf505",
+    "gba/src/bone_materials.inc": "5f4e3942d34836ef358dd032426da05c5624d950a3f4cbb3c832ec1905de2eab"
+  },
+  "construction": "Extract the renderer commit with git archive. Replace only the three generated art inputs with git show ART_COMMIT:path. Build the ordinary non-mature GBA cartridge, including its native asset tools, in a fresh build directory.",
+  "toolchain": "arm-none-eabi-gcc 13.2.1 20231009 (Ubuntu 15:13.2.rel1-2), mGBA 0.10.5",
+  "frozen_renderer_with_revised_art_rom_sha256": "af430f39f35e15b7165314882cbaa7c5c8ab2a40e81eb8f8430eb22c47aac19d",
+  "capture": {
+    "harness_source": "gba/harness/test_ow_ground.c at the renderer commit",
+    "harness_source_sha256": "ae527d0131ca00924890e509ef92324c5439968cbd28c5a6c5d650c0517b8214",
+    "instrumentation": "Insert printf(\"capture %u %u %u %016llx\\n\", p, v, l, (unsigned long long)terrain_hash(a)); immediately after ++terrain_cases; in a scratch host harness. Run it with the frozen renderer plus revised art ROM as both inputs.",
+    "instrumented_source_sha256": "828993869b904de228605cc699722b8edf5fbca0b3e85e77707d7dec403a1cd1",
+    "capture_lines_sha256": "08ece3868eeaa64f61f4d23504dfbe16e94bb4ec04a0bcc9eb11da8c9d25e9ed",
+    "capture_lines_format": "One capture line per case in execution order, lowercase hexadecimal with 16 digits, LF following every line.",
+    "hash": "FNV-1a64 over all 38,400 Mode 4 indexed pixels, including untouched 0xa5 viewport sentinels",
+    "ordering": "pattern 0..9, view 0..7, light 0..2",
+    "cases": 240,
+    "changed": 239,
+    "unchanged": 1,
+    "unchanged_case": {
+      "pattern": 9,
+      "view": 7,
+      "light": 2
+    }
+  },
+  "validation": {
+    "round_trip": "Restore the original three art inputs in the same scratch tree and rebuild. The resulting ROM is byte-identical to the prior-release cartridge. Run its original fixed-golden harness.",
+    "restored_prior_art_rom_sha256": "18ea43a869e9c1b9ec5324e33bdab46df7802ce749c2f0b83cd98f3941595675",
+    "prior_goldens_matched": 240,
+    "prior_art_summary": "ow ground: 240 terrain comparisons, 928 copy/guard cases, 96 single-tile comparisons, 1344 strip/guard cases, 5820 shade/guard comparisons, 0 failures",
+    "positive": "Compare frozen renderer with revised art against the revised release cartridge using the updated fixed table; compare both framebuffers byte by byte and retain all independent guard checks.",
+    "candidate_commit": "6fe03286995b543fce8295e3c8435d7ded310eeb",
+    "candidate_rom_sha256": "8a2bd67582c5e796860a6e7fed667a0f6299f4d9357f889be142cd81abcf80fc",
+    "positive_return_code": 0,
+    "positive_summary": "ow ground: 240 terrain comparisons, 928 copy/guard cases, 96 single-tile comparisons, 1344 strip/guard cases, 5820 shade/guard comparisons, 0 failures",
+    "negative": "Patch only the start of draw_tile_run in a disposable candidate ROM. Pass the same damaged ROM on both sides so direct framebuffer equality alone would pass.",
+    "mutation": {
+      "routine": "draw_tile_run",
+      "rom_address": "0x080008c8",
+      "original_bytes": "f0 b5",
+      "replacement_bytes": "70 47",
+      "instruction": "Thumb BX LR (omit raised-top tile runs)"
+    },
+    "mutated_rom_sha256": "a076abdc3000e02bcd31c8cd4f9b293b04fe171091d8c1dbcb231253ecd04180",
+    "negative_return_code": 1,
+    "negative_fixed_golden_failures": 174,
+    "negative_pairwise_framebuffer_mismatches": 0
+  }
+}

@@ -36,9 +36,9 @@
  *              the eye is above it, and the faces of taller blocks behind
  *              it. One quad a face, the texture repeating up its height.
  *  light       the cell's light (0: the map's ambient) minus the distance
- *              fade (one level per 128 units of depth); faces across the y
- *              axis one level darker, step and upper faces one more, as the
- *              reference. A face's texture is a copy already remapped
+ *              fade (one level per 128 units of depth). A northwest light
+ *              models wall faces and terrain contacts. Step and upper faces
+ *              are one level darker. A face's texture is a copy remapped
  *              through the colormap of its brightest corner's whole level
  *              (the reference's own colours: the colormap walks down each
  *              colour's ramp, which no multiply gives), and Gouraud does
@@ -69,6 +69,7 @@
 #include "dc3d.h"
 #include "doomo/doomo.h"
 #include "doomo/map.h"
+#include "doomo/surface_light.h"
 #include "doomo/textures.h"
 #include "doomo/palette.h"
 #include "doomo/fixmath.h"
@@ -223,9 +224,9 @@ static uint32_t pack_rgb(float r, float g, float b)
 /* the light level at depth zc: the reference steps one level down every
  * 128 units (fade = depth / 128, rounded down, on average half a level
  * less than the straight line): here the line through the steps' middles */
-static float level_at(int light, float zc)
+static float level_at(float light, float zc)
 {
-    float f = zc * s_fade - 0.5f, l = (float)light - (f > 0.0f ? f : 0.0f);
+    float f = zc * s_fade - 0.5f, l = light - (f > 0.0f ? f : 0.0f);
     return l < 1.0f ? 1.0f : l > 15.0f ? 15.0f : l;
 }
 
@@ -339,10 +340,12 @@ static float depth_of(float x, float y) { return (x - s_ex) * s_dx + (y - s_ey) 
 
 /* ---- faces ----------------------------------------------------------------------------- */
 /* a horizontal quad over cell (cx, cy) at height z */
-static void flat(int cx, int cy, int z, int texid, int light)
+static void flat(int cx, int cy, int z, int texid, int light, unsigned shadow)
 {
     Dc3dIn q[4];
     Face f;
+    /* PVR order is NW, NE, SE, SW. SE is always clear. */
+    static const uint8_t shift[4] = { SURFACE_NW, SURFACE_NE, 6, SURFACE_SW };
     float X0 = (float)(cx * CELL), Y0 = (float)(cy * CELL), l[4], lmax = 0.0f;
     int k;
     for (k = 0; k < 4; k++) {
@@ -352,7 +355,9 @@ static void flat(int cx, int cy, int z, int texid, int light)
         q[k].z = (float)z;
         q[k].u = right ? 1.0f : 0.0f;
         q[k].v = low ? 1.0f : 0.0f;
-        l[k] = level_at(light, depth_of(q[k].x, q[k].y));
+
+        float contact = (float)((shadow >> shift[k]) & 3u) * 0.625f;
+        l[k] = level_at((float)light - contact, depth_of(q[k].x, q[k].y));
         if (l[k] > lmax) lmax = l[k];
     }
     face_tex(&f, texid, lmax);
@@ -435,13 +440,16 @@ static void emit_cell(int cx, int cy)
     const DoomoCell *c = &M->cells[cy * M->w + cx];
     float X0 = (float)(cx * CELL), Y0 = (float)(cy * CELL), X1 = X0 + CELL, Y1 = Y0 + CELL;
     int light = light_at(c), fz, cz, sky;
+    int key = world_key_strength(M->ambient);
+    /* Same map-space normals and colormap levels as the reference ray. */
+    int wall_light[4] = {light - key - 1, light + key, light + key - 1, light - key};
     if (c->wall) {
         /* a block under the sky the rays went over: its roof from above,
          * and the taller blocks' faces that rise behind it */
         static const int8_t nb[4][6] = {     /* dx, dy, corner a, corner b (as seen from here) */
             { 0, -1, 0, 0, 1, 0 }, { 1, 0, 1, 0, 1, 1 }, { 0, 1, 1, 1, 0, 1 }, { -1, 0, 0, 1, 0, 0 } };
         int top = roof_top(c, cx, cy), k;
-        if (s_ez > (float)top) flat(cx, cy, top, c->floor_tex ? c->floor_tex : c->wall, light);
+        if (s_ez > (float)top) flat(cx, cy, top, c->floor_tex ? c->floor_tex : c->wall, light, 0);
         for (k = 0; k < 4; k++) {
             int nx = cx + nb[k][0], ny = cy + nb[k][1], ntop;
             const DoomoCell *n;
@@ -451,7 +459,7 @@ static void emit_cell(int cx, int cy)
                 /* past the map's edge the reference has a solid block of texture 1 (map_cell_safe) that
                  * rises 256 units above the roof the ray went over: a wall at the edge, picture and all */
                 vface(cx + nb[k][2], cy + nb[k][3], cx + nb[k][4], cy + nb[k][5], top, top + 256, 1,
-                      light - (k == 0 || k == 2), 0);
+                      wall_light[k], 0);
                 continue;
             }
             n = &M->cells[ny * M->w + nx];
@@ -459,7 +467,7 @@ static void emit_cell(int cx, int cy)
             ntop = roof_top(n, nx, ny);
             if (ntop <= top) continue;
             vface(cx + nb[k][2], cy + nb[k][3], cx + nb[k][4], cy + nb[k][5], top, ntop, n->wall,
-                  light - (k == 0 || k == 2), 0);
+                  wall_light[k], 0);
         }
         return;
     }
@@ -467,15 +475,13 @@ static void emit_cell(int cx, int cy)
     cz = map_ceil_z(M, cx, cy);
     sky = is_sky(c);
     if (sky) s_any_sky = 1;
-    if (s_ez > (float)fz) flat(cx, cy, fz, c->floor_tex, light);
-    if (!sky && s_ez < (float)cz && cz > fz) flat(cx, cy, cz, c->ceil_tex, light);
-    /* each edge only from its inside; a = left, b = right as seen. Faces
-     * across the y axis (north, south) are a level darker (the reference's
-     * `side`) */
-    if (s_ey > Y0) edge(cx, cy - 1, cx, cy, cx + 1, cy, fz, cz, sky, light - 1);
-    if (s_ex < X1) edge(cx + 1, cy, cx + 1, cy, cx + 1, cy + 1, fz, cz, sky, light);
-    if (s_ey < Y1) edge(cx, cy + 1, cx + 1, cy + 1, cx, cy + 1, fz, cz, sky, light - 1);
-    if (s_ex > X0) edge(cx - 1, cy, cx, cy + 1, cx, cy, fz, cz, sky, light);
+    if (s_ez > (float)fz) flat(cx, cy, fz, c->floor_tex, light, surface_floor_shadow(M, cx, cy, fz));
+    if (!sky && s_ez < (float)cz && cz > fz) flat(cx, cy, cz, c->ceil_tex, light, 0);
+    /* Each edge from its inside. The west and north normals face the key. */
+    if (s_ey > Y0) edge(cx, cy - 1, cx, cy, cx + 1, cy, fz, cz, sky, wall_light[0]);
+    if (s_ex < X1) edge(cx + 1, cy, cx + 1, cy, cx + 1, cy + 1, fz, cz, sky, wall_light[1]);
+    if (s_ey < Y1) edge(cx, cy + 1, cx + 1, cy + 1, cx, cy + 1, fz, cz, sky, wall_light[2]);
+    if (s_ex > X0) edge(cx - 1, cy, cx, cy + 1, cx, cy, fz, cz, sky, wall_light[3]);
 }
 
 /* ---- visibility ---------------------------------------------------------------------- */
