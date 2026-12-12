@@ -5,6 +5,10 @@
 #include <stdint.h>
 #include <string.h>
 #include <gsKit.h>
+#include <dmaKit.h>
+#ifdef _EE
+#include <kernel.h>
+#endif
 #include "game2d.h"
 #include "indexed_blit.h"
 #include "indexed_present.h"
@@ -90,35 +94,57 @@ void plat_text(int x,int y,const char *s,uint8_t c)
         x+=FONT_ADVANCE;
     }
 }
-void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t color)
+/* Clip in source space once per pass. A negative origin can leave
+ * part of the first scaled texel on screen. Keep that texel and trim
+ * its destination rectangle. Shadow and foreground have distinct clips. */
+static void blit_pass(int x,int y,const DoomoImage *img,int scale,int flags,
+                      uint8_t color,const uint8_t *shade)
 {
-    int iy,ix,dx,dy;
-    if(!img||!img->pix||!img->w||!img->h)return;
-    if(scale<1)scale=1;
-    if(scale>4)scale=4;
-    /* A fully visible 1x image is the common UI/portrait path.
-     * Composition is clipped-safe but avoids one screen-bound check per
-     * opaque texel, leaving clipped/shadowed/scaled cases unchanged. */
-    if(scale==1 && !(flags&IMG_SHADOW) &&
-       ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
-                            (flags&IMG_FLIPX)!=0,(flags&IMG_SILHOUETTE)!=0,color))
-        return;
-    if(flags&IMG_SHADOW){
-        for(iy=0;iy<img->h;iy++)for(ix=0;ix<img->w;ix++){
-            int sx=(flags&IMG_FLIPX)?img->w-1-ix:ix;
-            if(img->pix[iy*img->w+sx])
-                plat_shade_rect(x+ix*scale+scale,y+iy*scale+scale,scale,scale,5);
+    if(x>=W || y>=H || x<=-img->w*scale || y<=-img->h*scale)return;
+    int left=x<0 ? -x/scale : 0;
+    int top=y<0 ? -y/scale : 0;
+    int right=x+img->w*scale>W ? (W-x+scale-1)/scale : img->w;
+    int bottom=y+img->h*scale>H ? (H-y+scale-1)/scale : img->h;
+    int step=(flags&IMG_FLIPX) ? -1 : 1;
+    int start=step<0 ? img->w-1-left : left;
+    for(int iy=top;iy<bottom;iy++){
+        const uint8_t *row=img->pix+(size_t)iy*img->w;
+        int y0=y+iy*scale, y1=y0+scale;
+        if(y0<0)y0=0;
+        if(y1>H)y1=H;
+        int sx=start, dx=x+left*scale;
+        for(int ix=left;ix<right;ix++,sx+=step,dx+=scale){
+            uint8_t c=row[sx];
+            if(!c)continue;
+            int x0=dx<0 ? 0 : dx;
+            int x1=dx+scale>W ? W : dx+scale;
+            if(flags&IMG_SILHOUETTE)c=color;
+            for(int dy=y0;dy<y1;dy++){
+                uint8_t *dst=fb+dy*W+x0;
+                if(shade){
+                    for(int j=0;j<x1-x0;j++)dst[j]=shade[dst[j]];
+                }else{
+                    dst[0]=c;
+                    if(x1-x0>=2)dst[1]=c;
+                    if(x1-x0>=3)dst[2]=c;
+                    if(x1-x0==4)dst[3]=c;
+                }
+            }
         }
     }
-    for(iy=0;iy<img->h;iy++)for(ix=0;ix<img->w;ix++){
-        int sx=(flags&IMG_FLIPX)?img->w-1-ix:ix;
-        uint8_t c=img->pix[iy*img->w+sx];
-        if(!c)continue;
-        if(flags&IMG_SILHOUETTE)c=color;
-        if(scale==1)pix(x+ix,y+iy,c);
-        else for(dy=0;dy<scale;dy++)for(dx=0;dx<scale;dx++)
-            pix(x+ix*scale+dx,y+iy*scale+dy,c);
-    }
+}
+
+void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t color)
+{
+    if(!img||!img->pix||!img->w||!img->h||x>=W||y>=H)return;
+    if(scale<1)scale=1;
+    if(scale>4)scale=4;
+    if(flags&IMG_SHADOW)
+        blit_pass(x+scale,y+scale,img,scale,flags,color,doomo_colormap[5]);
+    if(scale==1 && ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
+                                       (flags&IMG_FLIPX)!=0,(flags&IMG_SILHOUETTE)!=0,color))
+        return;
+    blit_pass(x,y,img,scale,flags,color,NULL);
 }
 void plat_checker(int x,int y,int w,int h,uint8_t c)
 {
@@ -164,19 +190,50 @@ int ps2_game2d_init(GSGLOBAL *gs)
     gsKit_set_clamp(gs,GS_CMODE_CLAMP);
     return 1;
 }
+/* A T8 row is a whole number of quadwords in both builds. Even the
+ * larger full picture fits in one GIF IMAGE tag. Keep the texture base
+ * fixed and use TRXPOS for the first row, including mid-page starts.
+ * dmaKit syncs the chain itself; sync the referenced pixels separately. */
+static void send_indexed_rows(Ps2TextureRows rows)
+{
+    _Static_assert(W % 16 == 0 && W * H / 16 <= GS_GIF_BLOCKSIZE,
+                   "indexed surface must fit one aligned IMAGE block");
+    static u64 chain[12][2] __attribute__((aligned(64)));
+    uint8_t *src = fb + rows.first_row * W;
+    unsigned qwc = rows.rows * W / 16;
+
+    chain[0][0] = DMA_TAG(5,0,DMA_CNT,0,0,0);
+    chain[1][0] = GIF_TAG(4,0,0,0,GSKIT_GIF_FLG_PACKED,1);
+    chain[1][1] = GIF_AD;
+    chain[2][0] = GS_SETREG_BITBLTBUF(0,0,0,picture.Vram/256,picture.TBW,GS_PSM_T8);
+    chain[2][1] = GS_BITBLTBUF;
+    chain[3][0] = GS_SETREG_TRXPOS(0,0,0,rows.first_row,0);
+    chain[3][1] = GS_TRXPOS;
+    chain[4][0] = GS_SETREG_TRXREG(W,rows.rows);
+    chain[4][1] = GS_TRXREG;
+    chain[5][0] = GS_SETREG_TRXDIR(0);
+    chain[5][1] = GS_TRXDIR;
+    chain[6][0] = DMA_TAG(1,0,DMA_CNT,0,0,0);
+    chain[7][0] = GIF_TAG(qwc,0,0,0,GSKIT_GIF_FLG_IMAGE,0);
+    chain[8][0] = DMA_TAG(qwc,0,DMA_REF,0,(u32)(uintptr_t)src,0);
+    chain[9][0] = DMA_TAG(2,0,DMA_END,0,0,0);
+    chain[10][0] = GIF_TAG(1,1,0,0,GSKIT_GIF_FLG_PACKED,1);
+    chain[10][1] = GIF_AD;
+    chain[11][1] = GS_TEXFLUSH;
+
+    dmaKit_wait_fast();
+    SyncDCache(src, src + rows.rows * W);
+    dmaKit_send_chain(DMA_CHANNEL_GIF, chain, 12);
+    dmaKit_wait_fast();
+}
+
 void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
 {
     u64 tint=GS_SETREG_RGBAQ(0x80,0x80,0x80,0x80,0);
     if(upload_frame){
         Ps2TextureRows changed=ps2_indexed_changed_rows(fb,previous,W,H,doomo_palette,resident);
         if(changed.rows){
-            /* Start on a GS page boundary so the transfer's (0,0) maps to
-             * this row in the original texture. Include intervening rows
-             * to issue at most one GIF transfer / cache flush per frame. */
-            u32 page_row=(u32)changed.first_row / PS2_T8_PAGE_ROWS;
-            u32 address=picture.Vram+page_row*(picture.TBW/2u)*PS2_T8_PAGE_BYTES;
-            u32 *source=(u32 *)(void *)(fb+changed.first_row*W);
-            gsKit_texture_send(source,W,changed.rows,address,picture.PSM,picture.TBW,GS_CLUT_NONE);
+            send_indexed_rows(changed);
             resident=1;
             gs_upload_count++;
         }

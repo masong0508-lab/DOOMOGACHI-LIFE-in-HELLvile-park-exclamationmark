@@ -1,7 +1,9 @@
 /* Run the real PS2 presenter against a recording GS command sink. */
 #include <stdio.h>
+#include <limits.h>
 #include <string.h>
 #include "game2d.h"
+#include <dmaKit.h>
 #include "doomo/platform.h"
 #include "doomo/palette.h"
 
@@ -52,19 +54,46 @@ void gsKit_setup_tbw(GSTEXTURE *texture)
 void gsKit_texture_send(u32 *mem,int width,int height,u32 address,u32 psm,u32 tbw,uint8_t kind)
 {
     CHECK(((uintptr_t)mem & 15u)==0);
-    if (kind==GS_CLUT_PALLETE) {
-        CHECK(width==16 && height==16 && address==PALETTE_AT && psm==GS_PSM_CT32 && tbw==1);
-        memcpy(palette_ram,mem,sizeof palette_ram);
-        palette_uploads++;
-        return;
-    }
-    u32 pages_per_row=(PS2_GAME_W+127)/128;
-    CHECK(kind==GS_CLUT_NONE && psm==GS_PSM_T8 && width==PS2_GAME_W && tbw==2*pages_per_row);
-    CHECK(address>=IMAGE_AT && (address-IMAGE_AT)%(pages_per_row*8192)==0);
-    transfer_y=(int)((address-IMAGE_AT)/(pages_per_row*8192))*64;
-    transfer_rows=height;
-    CHECK(transfer_y+height<=PS2_GAME_H);
-    memcpy(index_ram+transfer_y*width,mem,(size_t)height*width);
+    CHECK(kind==GS_CLUT_PALLETE);
+    CHECK(width==16 && height==16 && address==PALETTE_AT && psm==GS_PSM_CT32 && tbw==1);
+    memcpy(palette_ram,mem,sizeof palette_ram);
+    palette_uploads++;
+}
+
+static const uint8_t *sync_start, *sync_end;
+static int waits;
+void dmaKit_wait_fast(void) { ++waits; }
+void SyncDCache(void *start,void *end)
+{
+    sync_start=start;
+    sync_end=end;
+}
+
+/* Decode the chain independently. Reject any mismatch between TRXPOS,
+ * texture pitch, REF length/address and the cache writeback range. */
+void dmaKit_send_chain(u16 channel,void *data,u32 count)
+{
+    const u64 (*c)[2]=data;
+    CHECK(channel==DMA_CHANNEL_GIF && count==12 && ((uintptr_t)data&63)==0);
+    CHECK(waits%2==1);
+    CHECK(c[0][0]==0x10000005 && c[1][0]==0x1000000000000004ull && c[1][1]==14);
+    CHECK(c[2][1]==0x50 && (u32)c[2][0]==0 && (u16)(c[2][0]>>32)==IMAGE_AT/256);
+    CHECK(((c[2][0]>>48)&255)==2*((PS2_GAME_W+127)/128) && (c[2][0]>>56)==GS_PSM_T8);
+    CHECK(c[3][1]==0x51 && !(c[3][0]&0xffffffffffffull));
+    CHECK(c[4][1]==0x52 && (u32)c[4][0]==PS2_GAME_W);
+    CHECK(c[5][1]==0x53 && c[5][0]==0 && c[6][0]==0x10000001);
+    transfer_y=(int)(c[3][0]>>48);
+    transfer_rows=(int)(c[4][0]>>32);
+    CHECK(transfer_rows>0 && transfer_y+transfer_rows<=PS2_GAME_H);
+    if(transfer_rows<=0 || transfer_rows>PS2_GAME_H-transfer_y)return;
+    size_t bytes=(size_t)transfer_rows*PS2_GAME_W;
+    const uint8_t *src=ps2_indexed_fb+transfer_y*PS2_GAME_W;
+    CHECK(c[7][0]==((2ull<<58)|bytes/16));
+    CHECK((u32)c[8][0]==(0x30000000|bytes/16) && (u32)(c[8][0]>>32)==(u32)(uintptr_t)src);
+    CHECK(sync_start==src && sync_end==src+bytes && !((uintptr_t)src&15));
+    CHECK(c[9][0]==0x70000002 && c[10][0]==0x1000000000008001ull && c[10][1]==14);
+    CHECK(c[11][0]==0 && c[11][1]==0x3f);
+    memcpy(index_ram+transfer_y*PS2_GAME_W,src,bytes);
     unsigned idx=index_ram[0];
     unsigned slot=(idx/32)*32+(idx%8)+((idx/16)%2)*8+((idx/8)%2)*16;
     u32 rgb=palette_ram[slot];
@@ -160,7 +189,17 @@ static void test_mode(int height, int left, int right, int top)
     ps2_indexed_fb[(PS2_GAME_H-1)*PS2_GAME_W+22]=11;
     present(&gs,1,left,right,top);
     CHECK(uploads==3 && index_ram[(PS2_GAME_H-1)*PS2_GAME_W+22]==11);
-    CHECK(transfer_y==(PS2_GAME_H-1)/64*64 && transfer_rows==PS2_GAME_H-transfer_y);
+    CHECK(transfer_y==PS2_GAME_H-1 && transfer_rows==1);
+    /* Check an aligned row followed by a deferred mid-page change. */
+    ps2_indexed_fb[64*PS2_GAME_W+4]=11;
+    present(&gs,1,left,right,top);
+    CHECK(uploads==4 && transfer_y==64 && transfer_rows==1);
+    ps2_indexed_fb[67*PS2_GAME_W+4]=11;
+    present(&gs,0,left,right,top);
+    CHECK(uploads==4 && index_ram[67*PS2_GAME_W+4]==0);
+    present(&gs,1,left,right,top);
+    CHECK(uploads==5 && transfer_y==67 && transfer_rows==1);
+    CHECK(index_ram[67*PS2_GAME_W+4]==11 && index_ram[(PS2_GAME_H-1)*PS2_GAME_W+22]==11);
     CHECK(palette_uploads==1);
 }
 
@@ -189,12 +228,12 @@ static void test_shadow_samples(void)
 
 /* Inverse sampling is independent of plat_image's forward source-pixel
  * loops: each output pixel asks which (if any) texel covers it. */
-static uint8_t sample(int screen_x, int screen_y, int x, int y, int scale, int flip)
+static uint8_t sample(const DoomoImage *image, int screen_x, int screen_y, int x, int y, int scale, int flip)
 {
     int dx = screen_x - x, dy = screen_y - y, sx;
-    if (dx < 0 || dy < 0 || dx >= 3 * scale || dy >= 2 * scale) return 0;
+    if (dx < 0 || dy < 0 || dx >= image->w * scale || dy >= image->h * scale) return 0;
     sx = dx / scale;
-    return sprite_pixels[(dy / scale) * 3 + (flip ? 2 - sx : sx)];
+    return image->pix[(dy / scale) * image->w + (flip ? image->w - 1 - sx : sx)];
 }
 
 static uint8_t background(int x, int y)
@@ -214,11 +253,12 @@ static uint8_t shade(uint8_t color)
     }
 }
 
-static void test_image_matrix(void)
+static void test_image_matrix(const DoomoImage *image, uint8_t ink)
 {
     static const struct { int x, y; } positions[] = {
         { 13, 21 }, { 0, 0 }, { -2, 17 }, { 12, -1 },
-        { PS2_GAME_W - 1, PS2_GAME_H - 1 }, { PS2_GAME_W - 5, PS2_GAME_H - 5 }, { -20, -20 }, { PS2_GAME_W, PS2_GAME_H }, { -4, -4 }
+        { PS2_GAME_W - 1, PS2_GAME_H - 1 }, { PS2_GAME_W - 5, PS2_GAME_H - 5 }, { -20, -20 }, { PS2_GAME_W, PS2_GAME_H }, { -4, -4 },
+        { -17, -7 }, { 11, PS2_GAME_H - 13 }, { PS2_GAME_W - 23, -5 }
     };
     int requested_scale, bits, x, y;
     unsigned p;
@@ -231,13 +271,13 @@ static void test_image_matrix(void)
             uint8_t *fb = ps2_indexed_fb;
             for (y = 0; y < PS2_GAME_H; ++y) for (x = 0; x < PS2_GAME_W; ++x)
                 fb[y * PS2_GAME_W + x] = background(x, y);
-            plat_image(positions[p].x, positions[p].y, &sprite, requested_scale, flags, 11);
+            plat_image(positions[p].x, positions[p].y, image, requested_scale, flags, ink);
             for (y = 0; y < PS2_GAME_H && ok; ++y) for (x = 0; x < PS2_GAME_W; ++x) {
                 uint8_t want = background(x, y);
-                uint8_t foreground = sample(x, y, positions[p].x, positions[p].y, scale, bits & 1);
-                if ((bits & 2) && sample(x, y, positions[p].x + scale,
+                uint8_t foreground = sample(image, x, y, positions[p].x, positions[p].y, scale, bits & 1);
+                if ((bits & 2) && sample(image, x, y, positions[p].x + scale,
                                         positions[p].y + scale, scale, bits & 1)) want = shade(want);
-                if (foreground) want = bits & 4 ? 11 : foreground;
+                if (foreground) want = bits & 4 ? ink : foreground;
                 ++pixel_checks;
                 if (fb[y * PS2_GAME_W + x] != want) {
                     fprintf(stderr, "image scale=%d flags=%d pos=%u pixel=%d,%d got=%u want=%u\n",
@@ -260,7 +300,19 @@ int main(void)
     test_mode(480, 0, 640, 0);
 #endif
     test_shadow_samples();
-    test_image_matrix();
+    test_image_matrix(&sprite, 11);
+    /* Large, asymmetric and partly transparent. A zero silhouette
+     * must still paint opaque texels and leave holes untouched. */
+    uint8_t pixels[37*23];
+    DoomoImage portrait = {37, 23, pixels, 2};
+    for(unsigned i=0; i<sizeof pixels; ++i)
+        pixels[i] = i%5 ? (uint8_t)(i*17+3) : 0;
+    test_image_matrix(&portrait, 0);
+    plat_clear(8);
+    plat_image(INT_MAX,INT_MAX,&portrait,4,IMG_SHADOW,11);
+    plat_image(INT_MIN,INT_MIN,&portrait,4,IMG_SHADOW,11);
+    for(int i=0;i<PS2_GAME_W*PS2_GAME_H;i++)
+        if(ps2_indexed_fb[i]!=8){CHECK(0);break;}
     printf("PS2 presentation and images: %d checks, %u cases, %u pixels, %d failures\n",
            checks, image_cases, pixel_checks, failures);
     return failures != 0;

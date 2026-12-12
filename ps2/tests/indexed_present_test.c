@@ -1,4 +1,4 @@
-/* Check the T8 page planner against a per-pixel CT16 reference, with
+/* Check the T8 row planner against a per-pixel CT16 reference, with
  * palette aliases, a partial last page, separated changes and guard bytes. */
 #include <stdint.h>
 #include <stdio.h>
@@ -20,7 +20,9 @@ static void expect_rows(int width, int height, int first, int rows, int resident
 {
     Ps2TextureRows change=ps2_indexed_changed_rows(frame,last,width,height,colors,resident);
     CHECK(change.first_row==first && change.rows==rows);
-    CHECK(change.first_row%64==0 && change.first_row+change.rows<=height);
+    CHECK(change.first_row>=0 && change.first_row+change.rows<=height);
+    CHECK((change.rows*width)%16==0);
+    CHECK(!memcmp(frame,last,(size_t)width*height));
     if(change.rows)memcpy(video+change.first_row*width,frame+change.first_row*width,(size_t)change.rows*width);
     int matches=1;
     for(int i=0;i<width*height;++i)if(colors[video[i]]!=colors[frame[i]])matches=0;
@@ -36,13 +38,25 @@ static void test_size(int width, int height)
     frame[64*width+15]=14;  /* 14 and 0 are both black */
     expect_rows(width,height,0,0,1);
     frame[63*width+15]=22;frame[128*width+5]=64;
-    expect_rows(width,height,0,height<192 ? height : 192,1);
+    expect_rows(width,height,63,66,1);
+    /* A later index change that aliases black must not extend the transfer,
+     * even across different pages. Test both ends of every page. */
+    for(int y=0;y<height;++y){
+        int xy=y*width+(y%2 ? width-1 : 0);
+        frame[xy]=frame[xy]==21 ? 22 : 21;
+        frame[height*width-2]^=14;
+        int end=y/64*64+63;
+        if(end>=height)end=height-1;
+        frame[end*width+7]^=14;
+        expect_rows(width,height,y,1,1);
+        expect_rows(width,height,0,0,1);
+    }
     for(int i=0;i<1000;++i){
         int y=(int)(rand32()%(unsigned)height), x=(int)(rand32()%(unsigned)width);
         uint8_t value=(uint8_t)rand32();
         int dirty=colors[frame[y*width+x]]!=colors[value];
-        int first=dirty ? (y/64)*64 : 0;
-        int rows=dirty ? (height-first<64 ? height-first : 64) : 0;
+        int first=dirty ? y : 0;
+        int rows=dirty ? y+1-first : 0;
         frame[y*width+x]=value;
         expect_rows(width,height,first,rows,1);
     }
@@ -60,6 +74,6 @@ int main(void)
     CHECK(ps2_clut_rgba(0x03E0)==0x8000FF00u);
     test_size(W,H);
     test_size(240,160);
-    printf("PS2 indexed page updates: %d checks, %d failures\n",checks,failures);
+    printf("PS2 indexed row updates: %d checks, %d failures\n",checks,failures);
     return failures!=0;
 }
