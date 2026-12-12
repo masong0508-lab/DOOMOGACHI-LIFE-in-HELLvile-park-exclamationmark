@@ -30,7 +30,7 @@ static uint8_t dis_kind_;          /* F10 pending disaster (not saved) */
 static uint8_t dis_story_;         /* 1 = a story beat put it there (never random, Loss Off = rescue) */
 static uint16_t dis_id_;
 static uint8_t away_on_;           /* F9 a member is away helping until tomorrow (saved in family record) */
-static uint16_t away_id_;
+static uint16_t away_id_, away_stamp_;
 #define BOND_DEFAULT 0x83u
 static uint8_t bond_[FAMILY_MAX];   /* F7/F8: low nibble bond, high nibble mood, parallel to fam_ */
 static uint8_t fam_n_;
@@ -664,6 +664,7 @@ int family_load(const uint8_t *src, uint32_t len)
     /* Drop ambiguous or inappropriate optional trip markers, not the household. */
     away_on_ = (uint8_t)(trip_marks == 1 && trip >= 0);
     away_id_ = away_on_ ? tmp[trip].id : 0;
+    away_stamp_ = away_on_ ? fresh_stamp_() : 0;
     sq_on_ = 0;
     neglect_grace_ = 1;                 /* F6: a load never costs a day of care */
     return 1;
@@ -1477,6 +1478,7 @@ int family_help_do(int id)
  * town day with something: H$ (two days in three) or a small find. Children and babies never leave
  * (they give their gift or smile at once). A saved trip resumes on load. */
 int family_away_id(void) { return away_on_ ? (int)away_id_ : -1; }
+uint16_t family_away_stamp(void) { return away_on_ ? away_stamp_ : 0; }
 
 static int away_can_(const FamilyMember *m)
 {
@@ -1503,6 +1505,7 @@ int family_away_start(int id)
     if (!family_away_ready(id)) return 0;
     away_on_ = 1;
     away_id_ = (uint16_t)id;
+    away_stamp_ = fresh_stamp_();
     if (will_ != FAMILY_WILL_SUBCONSCIOUS) {
         doomo_snprintf(msg, sizeof(msg), "%s headed out to lend a hand today.", member_name_(id));
         sim_news_push(msg);

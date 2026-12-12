@@ -473,10 +473,14 @@ static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, 
 __attribute__((target("arm")))
 void r3d_draw_sprite(const R3DSprite *s)
 {
-    int r0 = DOOMO_MAX(0, (s->ytop12 + 0x800) >> 12);
-    int r1 = DOOMO_MIN(r3f.vh, (s->ytop12 + s->h12 + 0x800) >> 12);
+    int r0, r1;
     uint32_t v0;
-    if (r1 <= r0 && !(s->flags & BB_SHADOW)) return;
+    if (!r3d_body_rows(s->ytop12, s->h12, r3f.vh, &r0, &r1)) {
+        /* Shadow-only: no body texel will be sampled. Avoid computing a
+         * potentially very distant starting V for an invisible body. */
+        if (s->flags & BB_SHADOW) r3d_render_sprite(s, r0, r1, 0);
+        return;
+    }
     v0 = (uint32_t)(((int64_t)(((r0 << 12) + 0x800) - s->ytop12) * s->step16) >> 12);
     while (r1 > r0 && ((v0 + (uint32_t)(r1 - 1 - r0) * s->step16) >> 16) >= s->img->h)
         r1--;
@@ -578,6 +582,13 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
         s.h12 = h12;
         s.ytop12 = small_effect ? effect_center12 - h12 / 2 :
                    r3f.hor12 + R3D_MULSHR(r3f.ez - (b->z + wh16), k8, 12);
+        /* Pitched views and particles above the screen need neither
+         * texture reciprocal nor lighting lookup when their body has
+         * no covered row and they cast no contact shadow. */
+        if (!(b->flags & BB_SHADOW)) {
+            int first, last;
+            if (!r3d_body_rows(s.ytop12, h12, r3f.vh, &first, &last)) continue;
+        }
         {
             uint32_t den = scale * (uint32_t)k8;
             s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;

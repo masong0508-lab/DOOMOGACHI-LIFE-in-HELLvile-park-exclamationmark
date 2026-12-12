@@ -389,6 +389,9 @@ int  family_help_daily(void);
  * blood orange). One trip at a time, saved in the existing reserved family byte. Children, babies and
  * toddlers never leave. family_away_id() = who is away, -1 = nobody. */
 int  family_away_id(void);
+/* Process-local trip identity; a second departure by the same member
+ * receives a new stamp. Zero means no active trip. Never serialized. */
+uint16_t family_away_stamp(void);
 int  family_away_ready(int id);     /* read-only departure eligibility, including an existing trip */
 int  family_away_start(int id);     /* 1 = they left */
 int  family_away_return(void);      /* 1 = they brought something home */

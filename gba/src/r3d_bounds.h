@@ -78,6 +78,23 @@ static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p
     }
 }
 
+/* The sprite kernel rounds both edges before clipping to the viewport.
+ * An empty body may still cast a shadow, so keep these tests separate. */
+static inline int r3d_body_rows(int32_t ytop12, int32_t h12, int vh,
+                                int *first, int *last)
+{
+    int a = (ytop12 + 0x800) >> 12;
+    int b = (ytop12 + h12 + 0x800) >> 12;
+    *first = a < 0 ? 0 : a;
+    *last = b > vh ? vh : b;
+    return *last > *first;
+}
+
+static inline int r3d_shadow_rows(int sy, int hh, int vh)
+{
+    return hh > 0 && sy + hh > 0 && sy - hh < vh;
+}
+
 enum { WALL_BIN_SHIFT = 3, WALL_BIN_N = (R3D_MAXCOLS + 7) >> WALL_BIN_SHIFT };
 /* The old ray-by-ray scan still visited the remaining columns of a bin
  * after finding an open ray. Skip the rest of that bin outright; its
