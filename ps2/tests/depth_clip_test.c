@@ -42,6 +42,32 @@ int main(void) {
             doomo_depth_clip_at(compact,n,i,0,239,&top,&bot);
             CHECK(rt==top && rb==bot);
         }
+        {
+            uint8_t live=(uint8_t)n;
+            for(i=d+1;i>=-1;i--) {
+                int k,expected=n;
+                oracle(raw,96,i,&rt,&rb);
+                while(expected && compact[expected-1].d>i)--expected;
+                for(k=0;k<2;k++) { /* shadow, then body at the same depth */
+                    doomo_depth_clip_take(compact,&live,i,0,239,&top,&bot);
+                    CHECK(rt==top && rb==bot && live==expected);
+                }
+            }
+        }
+    }
+    {
+        /* Nonzero viewport origin and a column touched only by sparse
+         * sprites. A closed far window reopens correctly in the foreground. */
+        uint8_t live=3;
+        const DoomoDepthClip steps[3]={{4,21,99},{12,35,80},{30,1,0}};
+        doomo_depth_clip_take(steps,&live,INT64_MAX,20,100,&top,&bot);
+        CHECK(live==3 && top==1 && bot==0);
+        doomo_depth_clip_take(steps,&live,12,20,100,&top,&bot);
+        CHECK(live==2 && top==35 && bot==80);
+        doomo_depth_clip_take(steps,&live,INT64_MIN,20,100,&top,&bot);
+        CHECK(live==0 && top==20 && bot==100);
+        doomo_depth_clip_take(steps,&live,INT64_MIN,20,100,&top,&bot);
+        CHECK(live==0 && top==20 && bot==100);
     }
     printf("Reference ray depth clips: %u checks, 0 failures; 96-step rays, duplicate depths and late occlusion\n",checks);
     return 0;

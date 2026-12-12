@@ -353,7 +353,9 @@ static int16_t spr_order[256];
 
 static void window_at(int x, int64_t depth_units, int *top, int *bot)
 {
-    doomo_depth_clip_at(clips[x],nclips[x],depth_units,clip_top0[x],clip_bot0[x],top,bot);
+    /* Sprites are submitted in descending depth; shadows query the
+     * same depth as their body. cast_column resets the cursor each view. */
+    doomo_depth_clip_take(clips[x],&nclips[x],depth_units,clip_top0[x],clip_bot0[x],top,bot);
 }
 
 static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)

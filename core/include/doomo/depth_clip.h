@@ -24,4 +24,18 @@ static inline void doomo_depth_clip_at(const DoomoDepthClip *a,int n,int64_t d,
     *top=lo?a[lo-1].top:initial_top;
     *bot=lo?a[lo-1].bot:initial_bot;
 }
+/* Far-to-near drawing may retire the checkpoints past the current
+ * sprite depth. Each ray walks its suffix only once per frame; equal
+ * depths (including a shadow followed by its body) retain the window.
+ * The caller must reset count before the next raycast. Use _at for
+ * arbitrary-order queries. */
+static inline void doomo_depth_clip_take(const DoomoDepthClip *a,uint8_t *count,int64_t d,
+                                         int initial_top,int initial_bot,int *top,int *bot)
+{
+    int n=*count;
+    while(n && a[n-1].d>d)--n;
+    if(n!=*count)*count=(uint8_t)n;
+    *top=n?a[n-1].top:initial_top;
+    *bot=n?a[n-1].bot:initial_bot;
+}
 #endif
