@@ -179,10 +179,18 @@ TEST(fp_family_spend_time_refuses_away_helper)
     id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Mochi", PRONOUN_THEY);
     CHECK(id >= FAMILY_POOL_FIRST);
     family_bond_add(id, 2);
-    CHECK(family_away_start(id));
+    /* Seed neglect while home, then verify that a trip neither adds
+     * neglect nor allows the unavailable member's care to erase it. */
     CHECK_EQ(family_loss_daily(), 0);
-    CHECK(family_find(id)->flags & FAMILY_FL_NEGLECT);
-    expect_spend_time_refused(id);
+    CHECK_EQ(family_loss_daily(), 0);
+    {
+        int neglect = family_find(id)->flags & FAMILY_FL_NEGLECT;
+        CHECK(neglect != 0);
+        CHECK(family_away_start(id));
+        CHECK_EQ(family_loss_daily(), 0);
+        CHECK_EQ(family_find(id)->flags & FAMILY_FL_NEGLECT, neglect);
+        expect_spend_time_refused(id);
+    }
 }
 
 static void check_spend_time_resident_at_home(int status)
