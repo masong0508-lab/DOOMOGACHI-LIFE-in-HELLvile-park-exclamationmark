@@ -43,6 +43,40 @@ static int span_oracle(const uint8_t *counts, R3DClip clips[][R3D_MAXCP],
     }
     return seen && hidden;
 }
+/* Compare the packed, destructive suffix scan against the previous
+ * scalar traversal and an untrimmed reference over far-to-near draws. */
+static void clip_take_parity(void)
+{
+    unsigned trial;
+    for (trial = 0; trial < 20000; ++trial) {
+        R3DClip cp[R3D_MAXCP] __attribute__((aligned(4)));
+        uint8_t count = (uint8_t)(next() % (R3D_MAXCP + 1)), live = count;
+        unsigned depth = 0;
+        int i, k, height = 80 + (int)(next() % 81);
+        for (i = 0; i < count; ++i) {
+            depth += next() % 2000u;
+            cp[i].d8 = (uint16_t)depth;
+            cp[i].top = (uint8_t)(next() % (height + 1));
+            cp[i].bot = (uint8_t)(next() % (height + 1));
+        }
+        depth = UINT16_MAX;
+        for (k = 0; k < 18; ++k) {
+            int n = count, top, bot, expected_top, expected_bot;
+            if (k == 1 && count) depth = cp[count - 1].d8; /* equality */
+            else if (k > 1) {
+                unsigned step = next() % 6000u;
+                depth = depth > step ? depth - step : 0;
+            }
+            while (n && cp[n - 1].d8 > depth) --n;
+            expected_top = n ? cp[n - 1].top : 0;
+            expected_bot = n ? cp[n - 1].bot : height;
+            r3d_clip_take(cp, &live, depth, height, &top, &bot);
+            CHECK(live == n);
+            CHECK(top == expected_top && bot == expected_bot);
+        }
+    }
+}
+
 int main(void)
 {
     int q, mode, full, half, i, c, j;
@@ -144,6 +178,7 @@ int main(void)
                                        ncol, x0, x1, depth) == span_oracle(counts, clips, ncol, x0, x1, depth));
         }
     }
-    printf("3D quality, wall-bin and span parity: %u checks, %u failures\n",checks,fails);
+    clip_take_parity();
+    printf("3D quality, wall-bin span and checkpoint parity: %u checks, %u failures\n",checks,fails);
     return fails != 0;
 }
