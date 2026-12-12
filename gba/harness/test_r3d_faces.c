@@ -506,6 +506,106 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     return g->last_cycles;
 }
 
+/* Indoor Cathedral-style sector transitions. Constant texels let an
+ * independent scalar oracle verify outgoing plane coverage, effective
+ * ambient light, exact checkpoint and continuation into a C-handled door.
+ * Incoming floors never rise and ceilings never lower in this fixture;
+ * the existing riser and terminal fixtures cover the wall paths. */
+static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
+{
+    struct mCore *c = g->core;
+    uint32_t state[CTX_WORDS] = {0}, want_state[CTX_WORDS], cells[6];
+    unsigned mode = t & 7u, side = (t >> 3) & 1u, page = (t >> 4) & 1u;
+    unsigned proj = 60u, distance = 0x4800u + ((t >> 5) & 3u) * 0x2000u;
+    unsigned d16 = distance * 64u, light = 8u, ambient = mode == 7u ? 12u : 8u;
+    unsigned raw = mode == 1u || mode == 7u ? 0u :
+                   mode == 0u || mode == 4u || mode == 5u ? 12u : 8u;
+    unsigned incoming = raw ? raw : ambient;
+    unsigned ft = mode == 2u ? 3u : 1u, ct = mode == 3u ? 4u : 2u;
+    int floor = 0, ceil = 32 * 128, nf = mode == 4u || mode == 6u ? -128 : floor;
+    int nc = mode == 5u || mode == 6u ? ceil + 128 : ceil;
+    int eye = 512 + (int)((t >> 5) % 7u) * 512;
+    int top = (int)((t >> 4) % 5u), bottom = (t & 128u) ? 160 : 80;
+    int bot = bottom, tp = top, hor = (top + bottom) / 2 + (int)((t >> 6) % 3u) * 24 - 24;
+    int scale = (int)((proj * ((1u << 26) / (d16 >> 13))) >> 15);
+    int fr = (hor * 4096 + 2048 + (eye - floor) * scale) >> 12;
+    int cr = (hor * 4096 + 2048 + (eye - ceil) * scale) >> 12;
+    unsigned painted[64] = {0};
+    uint8_t want[H];
+    memset(want, 0xa5, sizeof want);
+    if ((nf != floor || ft != 1u || incoming != light) && eye > floor && fr < bot) {
+        bot = fr > top ? fr : top;
+        for (int y = bot; y < bottom; ++y) { want[y] = mapped(3, light); ++painted[1]; }
+    }
+    if ((nc != ceil || ct != 2u || incoming != light) && eye < ceil && cr > top) {
+        tp = cr < bot ? cr : bot;
+        for (int y = top; y < tp; ++y) { want[y] = mapped(3, light); ++painted[2]; }
+    }
+    cells[0] = 0x00020100u; cells[1] = 32u | light << 8;
+    cells[2] = ft << 8 | ct << 16 | (uint32_t)(uint8_t)(nf / 128) << 24;
+    cells[3] = (uint32_t)(uint8_t)(nc / 128) | raw << 8;
+    cells[4] = 0x00020100u; cells[5] = 0x00010820u;
+    state[side] = distance; state[1u - side] = 0x40000000u;
+    state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
+    state[4u + side] = 2u;
+    state[7] = state[8] = 8u; state[9] = COLUMN_MAP;
+    state[10] = cells[0]; state[11] = cells[1]; state[12] = 3u << 16;
+    state[17u + side] = 65536u; state[19] = state[20] = 1u;
+    state[21] = (uint32_t)floor; state[22] = (uint32_t)ceil;
+    state[23] = 1u; state[24] = 2u; state[25] = light;
+    state[27] = (uint32_t)top; state[28] = (uint32_t)bottom;
+    state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
+    state[34] = (uint32_t)eye; state[35] = (uint32_t)(hor * 4096 + 2048);
+    state[36] = proj; state[37] = 0x80000000u; state[40] = (uint32_t)hor;
+    state[41] = UINT32_MAX / proj; state[42] = (uint32_t)(eye * 4096);
+    state[45] = ambient; state[46] = (t >> 2) & 1u;
+    memcpy(want_state, state, sizeof state);
+    unsigned steps = tp >= bot ? 1u : 2u;
+    want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
+    want_state[6] = steps * 8u; want_state[16] = side;
+    if (steps == 2u) {
+        want_state[13] = distance + 65536u; want_state[14] = cells[4]; want_state[15] = cells[5];
+    }
+    want_state[10] = cells[2]; want_state[11] = cells[3];
+    want_state[21] = (uint32_t)nf; want_state[22] = (uint32_t)nc;
+    want_state[23] = ft; want_state[24] = ct; want_state[25] = incoming;
+    want_state[27] = (uint32_t)tp; want_state[28] = (uint32_t)bot;
+    want_state[30] = tp != top || bot != bottom; want_state[43] = d16;
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
+    for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
+    if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
+    if (((struct ARMCore *)c->cpu)->gprs[0] != (steps == 1u ? 1 : 3)) {
+        fprintf(stderr, "indoor light case %u returned wrong status\n", t); ++failures; return 0;
+    }
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; ++i) {
+            unsigned x = i % W, y = i / W;
+            unsigned expected = p == page && (x == 10u || x == 11u) ? want[y] : 0xa5u;
+            if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
+                fprintf(stderr, "indoor light case %u page %u pixel %u differs\n", t, p, i); ++failures; return 0;
+            }
+        }
+    for (unsigned i = 0; i < CTX_WORDS; ++i) if (c->busRead32(c, CTX + i * 4u) != want_state[i]) {
+        fprintf(stderr, "indoor light case %u state word %u differs\n", t, i); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 14u; ++i) {
+        uint32_t expected = i == 0u && want_state[30] ?
+            (d16 >> 13) | (unsigned)tp << 16 | (unsigned)bot << 24 : 0xa5a5a5a5u;
+        if (c->busRead32(c, COLUMN_CLIPS + i * 4u) != expected) {
+            fprintf(stderr, "indoor light case %u checkpoint %u differs\n", t, i); ++failures; return 0;
+        }
+    }
+    for (unsigned i = 0; i < 64u; ++i)
+        if (c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
+            fprintf(stderr, "indoor light case %u texture counter %u differs\n", t, i); ++failures; return 0;
+        }
+    return g->last_cycles;
+}
+
 /* Every production boundary starts with an open window. A terminal wall or
  * map edge closes it and MUST record one final checkpoint, including when
  * a floor or ceiling already consumed the whole window. Exercise that
@@ -783,6 +883,17 @@ int main(int argc, char **argv)
         }
         printf("r3d outdoor columns: %u scalar geometry/page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles\n",
                columns, failures, (unsigned long long)ca, (unsigned long long)cb);
+        {
+            uint64_t old_cycles = 0, new_cycles = 0;
+            unsigned done = 0;
+            for (unsigned t = 0; t < 512u && !failures; ++t) {
+                old_cycles += indoor_light_fixture(&a, &sa, t);
+                new_cycles += indoor_light_fixture(&b, &sb, t);
+                ++done;
+            }
+            printf("r3d indoor light/material boundaries: %u scalar page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles\n",
+                   done, failures, (unsigned long long)old_cycles, (unsigned long long)new_cycles);
+        }
         static const char *endings[] = { "interior wall", "roofed map edge", "sky map edge" };
         for (unsigned kind = 0; kind < 3u && !failures; ++kind) {
             Timing terminal = {0};

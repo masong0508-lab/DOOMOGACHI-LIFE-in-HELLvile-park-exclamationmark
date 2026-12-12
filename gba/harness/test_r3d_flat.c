@@ -167,7 +167,7 @@ static uint32_t rnd(uint32_t *r)
  * Products and texture coordinates wrap modulo 2^32 on the target. */
 static void oracle(uint8_t *out, const uint32_t *k, int first, int step, int n,
                    uint32_t u0, uint32_t v0, int32_t aa, int32_t bb,
-                   unsigned level, unsigned hd, uint32_t far)
+                   unsigned level, unsigned hd, uint32_t far, int cathedral)
 {
     int left = n, at = first, y = 1;
     memset(out, 0xa5, W * H);
@@ -179,7 +179,9 @@ static void oracle(uint8_t *out, const uint32_t *k, int first, int step, int n,
         uint32_t u = u0 + k[at] * (uint32_t)aa;
         uint32_t v = v0 + k[at] * (uint32_t)bb;
         if (bucket > 127) bucket = 127;
-        light = (int)level - (int)(bucket / 8);
+        /* Match the authored Cathedral fade table (not a new visual tier). */
+        unsigned fade = cathedral ? (bucket / 4 > 5 ? 5u : bucket / 4) : bucket / 8;
+        light = (int)level - (int)fade;
         if (light < 1) light = 1;
         while (done < group) {
             int block = d <= far && (left & 3) == 0 ? 4 : 1;
@@ -218,10 +220,28 @@ static uint64_t fixture(Game *g, uint32_t fl, uint32_t loop, unsigned t,
     int32_t aa = coeffs[(t / 32) % 10], bb = coeffs[(t / 320) % 10];
     uint32_t far = t % 7 == 0 ? 0u : t % 11 == 0 ? 0x10000u : 0xffffffffu;
     unsigned level = 1 + t % 15, hd = 1 + t % 1024;
+    int cathedral = t >= 3520u;
     if (t >= 3200) bb = coeffs[t % 10];
+    if (cathedral) {
+        unsigned q = t - 3520u;
+        n = 1 + (int)((q / 2u) % 16u) + 16 * (int)((q / 32u) % 4u);
+        first = step < 0 ? 72 : 4;
+        hd = 48u + (q * 13u) % 448u;
+        far = (q / 128u) % 3u == 0 ? 0u : 768u << 8;
+        for (unsigned i = 0; i < 128u; i += 2) {
+            unsigned a = i / 4u, b = (i + 1u) / 4u;
+            c->busWrite16(c, FADE + i, (uint16_t)((a > 5u ? 5u : a) |
+                            ((b > 5u ? 5u : b) << 8)));
+        }
+    }
     for (unsigned i = 0; i < 264; ++i) {
-        k[i] = t < 3200 ? ((60u << 17) / (2u * (i % 256) + 1u)) : rnd(&seed);
+        k[i] = (t < 3200 || cathedral) ? ((60u << 17) / (2u * (i % 256) + 1u)) : rnd(&seed);
         c->busWrite32(c, KT + i * 4, k[i]);
+    }
+    if (cathedral && ((t - 3520u) / 128u) % 3u == 2u) {
+        /* Exact threshold and one unit either side. */
+        uint32_t d = (k[first] >> 8) * hd;
+        far = d - (t & 1u);
     }
     fill_page(g);
     /* Serialize the target's 60-byte R3DFlat independently of host pointers. */
@@ -230,7 +250,7 @@ static uint64_t fixture(Game *g, uint32_t fl, uint32_t loop, unsigned t,
                         level, hd, FADE, far, 17 };
     for (unsigned i = 0; i < 15; ++i) c->busWrite32(c, fl + i * 4, args[i]);
     if (!call(g, loop, 0, fl, 0, 0, 0)) return 0;
-    oracle(want, k, first, step, n, args[4], args[5], aa, bb, level, hd, far);
+    oracle(want, k, first, step, n, args[4], args[5], aa, bb, level, hd, far, cathedral);
     for (unsigned i = 0; i < W * H; ++i) out[i] = c->busRead8(c, PAGE + i);
     if (memcmp(out, want, W * H)) {
         for (unsigned i = 0; i < W * H; ++i) if (out[i] != want[i]) {
@@ -276,8 +296,9 @@ int main(int argc, char **argv)
     prepare(&a); prepare(&b);
     uint8_t pa[W * H], pb[W * H], want[W * H];
     uint64_t ca = 0, cb = 0;
-    unsigned cases = 0;
-    for (unsigned t = 0; t < 3520 && !failures; ++t) {
+    unsigned cases = 0, cathedral_cases = 0;
+    uint64_t cathedral_a = 0, cathedral_b = 0;
+    for (unsigned t = 0; t < 3904u && !failures; ++t) {
         uint64_t ac = fixture(&a, af, al, t, pa, want);
         uint64_t bc = fixture(&b, bf, bl, t, pb, want);
         if (memcmp(pa, pb, sizeof pa)) {
@@ -285,10 +306,13 @@ int main(int argc, char **argv)
             ++failures;
         }
         if (t < 1600 && t % 7 && t % 11) { ca += ac; cb += bc; }
+        if (t >= 3520u) { cathedral_a += ac; cathedral_b += bc; ++cathedral_cases; }
         ++cases;
     }
     printf("r3d flat: %u exact full-page and ABI cases; selected small-B cycles %llu -> %llu\n",
            cases, (unsigned long long)ca, (unsigned long long)cb);
+    printf("r3d Cathedral flats: %u floor/ceiling cutoff, lighting and span-tail cases, %llu -> %llu cycles\n",
+           cathedral_cases, (unsigned long long)cathedral_a, (unsigned long long)cathedral_b);
     if (require_faster && !(cb < ca)) {
         fprintf(stderr, "selected short-multiplier flat cases must get faster\n");
         ++failures;
