@@ -495,20 +495,23 @@ r3d_up2_rows:
 .Lup2_groups:
     cmp     r12, #0
     beq     .Lup2_next
-    @ In an all-one-colour group the input words already contain the
-    @ expanded colour. After the first mismatch use the general loop
-    @ for the rest of this row, avoiding a test per textured group.
+    @ A word with four identical bytes already contains its expanded
+    @ colour. Each of the four words can have a DIFFERENT colour:
+    @ independently test byte-rotation equality, using exactly the
+    @ old four comparisons. Duplicate each matching word, preserving
+    @ floor/wall colour changes. After the first nonuniform word, use
+    @ the general expansion for the remaining groups in this row.
 .Lup2_uniform:
     ldmdb   r4!, {r0, r2, r8, r10}
-    cmp     r0, r2
-    cmpeq   r0, r8
-    cmpeq   r0, r10
-    cmpeq   r0, r0, ror #8
+    cmp     r0, r0, ror #8
+    cmpeq   r2, r2, ror #8
+    cmpeq   r8, r8, ror #8
+    cmpeq   r10, r10, ror #8
     bne     .Lup2_expand
     mov     r1, r0
-    mov     r3, r0
-    mov     r9, r0
-    mov     r11, r0
+    mov     r3, r2
+    mov     r9, r8
+    mov     r11, r10
     stmdb   r6!, {r0-r3, r8-r11}
     stmdb   r7!, {r0-r3, r8-r11}
     subs    r12, r12, #1

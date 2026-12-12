@@ -659,6 +659,50 @@ TEST(combat_bounded_trace_matches_wide_on_priority_maps)
     }
 }
 
+TEST(combat_horizontal_trace_preserves_fractional_contacts)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+                              MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint32_t seed = 0x62461f3du;
+    unsigned m, i;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 8192; ++i) {
+            fix16 x, y, z, dx, dy, limit, a, b, ax, ay, az, bx, by, bz;
+            int height;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            cx = (int)(trace_test_next(&seed) % doomo_map.w);
+            cy = (int)(trace_test_next(&seed) % doomo_map.h);
+            x = INT2FIX(cx * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            y = INT2FIX(cy * CELLU) + (fix16)(trace_test_next(&seed) & 0x3fffffu);
+            if (i & 1u) height = cw_floor(cx, cy);
+            else height = cw_ceil(cx, cy);
+            z = INT2FIX(height) + (fix16)(i % 3u) - 1;
+            if (i % 5u == 0) z = INT2FIX(cw_floor(cx,cy) + 32) + FIX_HALF;
+            if (i % 17u == 0) z = INT32_MIN;
+            if (i % 19u == 0) z = INT32_MAX;
+            dx = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            dy = (fix16)(trace_test_next(&seed) % 131073u) - 65536;
+            limit = (fix16)(trace_test_next(&seed) % (40u * CELLU * 65536u + 1u));
+            if (i % 7u == 0) dx = 0;
+            if (i % 11u == 0) dy = 0;
+            if (i % 13u == 0) dx = dy;
+            if (i % 23u == 0) { x = INT2FIX(cx * CELLU); y = INT2FIX(cy * CELLU); }
+            if (i % 29u == 0) limit = 0;
+            a = cw_trace_reference(x,y,z,dx,dy,0,limit,&ax,&ay,&az);
+            b = cw_trace(x,y,z,dx,dy,0,limit,&bx,&by,&bz);
+            CHECK_MSG(a == b && ax == bx && ay == by && az == bz,
+                      "horizontal trace parity map %d case %u", ids[m], i);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
 static int reference_los(fix16 x0, fix16 y0, int z0, fix16 x1, fix16 y1, int z1)
 {
     fix16 dx = x1 - x0, dy = y1 - y0, dist = fx_dist(dx, dy);

@@ -1192,6 +1192,7 @@ test-3d-fighting: harness
 # outside the viewport are checked against an independent scalar oracle.
 R3D_UPSCALE_BASE ?= $(BUILD)/doomogachi.gba
 R3D_UPSCALE_BASE_NM ?= $(basename $(R3D_UPSCALE_BASE)).nm
+R3D_UPSCALE_TEST_FLAGS ?=
 R3D_UPSCALE_TEST := $(BUILD)/test_r3d_upscale
 .PHONY: test-r3d-upscale
 $(R3D_UPSCALE_TEST): $(GBA)/harness/test_r3d_upscale.c
@@ -1203,4 +1204,4 @@ test-r3d-upscale: $(R3D_UPSCALE_TEST)
 	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
 	$(NM_SYMS)
 	$(R3D_UPSCALE_TEST) "$(R3D_UPSCALE_BASE)" "$(R3D_UPSCALE_BASE_NM)" \
-	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_UPSCALE_TEST_FLAGS)

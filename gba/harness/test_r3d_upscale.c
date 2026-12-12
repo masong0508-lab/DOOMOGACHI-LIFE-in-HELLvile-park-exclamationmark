@@ -6,9 +6,10 @@
  * samples, independently coloured solid words and uniform/textured
  * transitions also exercise stack/callee ABI.
  *
- * test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm
+ * test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm [--require-faster-solid]
  * A same-ROM invocation is the normal correctness gate. Optional separate
  * ROMs also report isolated full-size helper timing, never ordinary FPS.
+ * The optional speed gate checks independently coloured solid-word groups.
  */
 #include <mgba/core/core.h>
 #include <mgba/core/log.h>
@@ -203,8 +204,9 @@ int main(int argc, char **argv)
         "uniform", "row colour", "equal lanes", "split lanes", "mixed groups",
         "solid words", "broken word 0", "broken word 1", "broken word 2", "broken word 3"
     };
-    if (argc != 5) {
-        fprintf(stderr, "usage: test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm\n");
+    int require_faster_solid = argc == 6 && !strcmp(argv[5], "--require-faster-solid");
+    if (argc != 5 && !require_faster_solid) {
+        fprintf(stderr, "usage: test_r3d_upscale BASE.gba BASE.nm NEXT.gba NEXT.nm [--require-faster-solid]\n");
         return 2;
     }
     struct mLogger log = { .log = quiet_log };
@@ -226,6 +228,10 @@ int main(int argc, char **argv)
     for (unsigned p = 0; p < 10; ++p)
         printf("up2 full-size %s: %u cases %llu -> %llu cycles\n", patterns[p], n[p],
                (unsigned long long)ca[p], (unsigned long long)cb[p]);
+    if (require_faster_solid && (!n[5] || cb[5] >= ca[5])) {
+        fprintf(stderr, "independently coloured solid-word spans must get faster\n");
+        ++failures;
+    }
     printf("up2: %u independent full-VRAM and ABI cases; %u failures\n", t, failures);
     a.core->deinit(a.core); b.core->deinit(b.core);
     free(a.video); free(b.video);

@@ -48,6 +48,46 @@ TRACE_LINKAGE fix16 TRACE_NAME(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy,
 #if TRACE_NARROW
     trace_axis32(x0, dx, &ddx, &sx);
     trace_axis32(y0, dy, &ddy, &sy);
+    /* Level shots and same-height sight rays have no plane crossing
+     * between cells. Test the initial height once, then only on cell
+     * entry. floor(z0) and ceil(z0) preserve both exact contacts and
+     * fractional 16.16 offsets without repeated wide comparisons.
+     * Keep the Y-on-tie walk, live mover heights, out-of-map sentinel,
+     * iteration limit and the rule that the initial wall is ignored. */
+    if (!slope) {
+        const int zfloor = FIX2INT(z0);
+        const int zceil = zfloor + (((uint32_t)z0 & 65535u) != 0);
+        if (zfloor < fl || (ce < SKY_CEIL && zceil > ce)) {
+            dhit = 0;
+            goto trace_finish;
+        }
+        for (i = 0; i < 160; ++i) {
+            uint32_t dnext = sx < sy ? sx : sy;
+            if (dnext >= (uint32_t)maxd) break;
+            d = dnext;
+            if (sx < sy) {
+                sx += ddx;
+                cx += stepx;
+                trace_index += stepx;
+            } else {
+                sy += ddy;
+                cy += stepy;
+                trace_index += ystride;
+            }
+            cell = ((unsigned)cx < (unsigned)trace_w &&
+                    (unsigned)cy < (unsigned)trace_h)
+                       ? &trace_map->cells[trace_index]
+                       : map_cell_safe(trace_map, cx, cy);
+            if (cell->wall) { dhit = d; break; }
+            fl = cell_floor(cell, cx, cy);
+            ce = cell_ceil(cell, cx, cy);
+            if (zfloor < fl || (ce < SKY_CEIL && zceil > ce)) {
+                dhit = d;
+                break;
+            }
+        }
+        goto trace_finish;
+    }
 #else
     /* Multiplication rather than a signed left shift also defines the
      * existing wide fallback for negative origins. */
@@ -113,6 +153,9 @@ TRACE_LINKAGE fix16 TRACE_NAME(fix16 x0, fix16 y0, fix16 z0, fix16 dx, fix16 dy,
         if (ray_z < ((int64_t)fl * 65536) ||
             (ce < SKY_CEIL && ray_z > ((int64_t)ce * 65536))) { dhit = d; break; }
     }
+#if TRACE_NARROW
+trace_finish:
+#endif
     if (dhit > maxd) dhit = maxd;
     if (dhit < 0) dhit = 0;
     if (hx) *hx = x0 + (fix16)((dx * dhit) >> 16);

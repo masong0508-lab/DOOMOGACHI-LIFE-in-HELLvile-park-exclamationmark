@@ -361,3 +361,27 @@ static edge contracts, including dynamic fallback and lava.
 These are source and test changes, not a measured FPS result.
 The existing opening benchmark must still be run on the resulting
 GBA ROM. Neither the 120x80 floor nor the encounter is reduced.
+
+## Opening encounter: horizontal rays and exact colour expansion
+
+The bounded GBA collision trace specializes zero-slope rays: the
+initial floor/ceiling test and each entered cell use exact integer
+height bounds, including one-LSB fractional contacts. Duplicate
+per-cell wide comparisons are removed, with the original mover,
+Y-on-tie, wall, maximum-distance and hit-coordinate semantics.
+The native reference test adds 32,768 horizontal rays with live
+geometry, exact contacts, zero/diagonal directions and edge origins.
+
+The 120x80 renderer's 2x presentation scaler already recognizes
+eight identical source pairs. Its four word comparisons now admit
+four independently coloured solid words, then duplicate each word
+in order, rather than entering the slower general path as soon as
+a shade changes. Split-pixel words still use the existing general
+loop. The existing 1,420-case whole-VRAM/ABI fixture covers both
+pages and the independent solid and broken-word patterns; optional
+`R3D_UPSCALE_TEST_FLAGS=--require-faster-solid` enables isolated
+cycle comparison with a separate baseline ROM.
+
+Neither change reduces draw resolution, material variation,
+geometry or actor detail. Actual opening FPS and scaler cycle
+improvement remain pending the real emulator build.
