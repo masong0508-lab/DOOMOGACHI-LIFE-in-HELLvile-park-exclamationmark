@@ -63,17 +63,19 @@ static struct {
 
 static DoomoResident *me(void) { return fp_res(R.id); }
 static int advice_options(void);
+static int list_vis(void);
 
 /* ====================================================================== */
 /* building the lists                                                       */
 static void build_actions(void)
 {
     const DoomoResident *r = me();
-    int n = 0, s;
-    if (!r) { R.nacts = 0; return; }
+    int n = 0, s, i;
+    int old = R.sel >= 0 && R.sel < R.nacts ? R.acts[R.sel] : -1;
+    if (!r) { R.nacts = 0; R.sel = R.top = 0; return; }
     s = r->status;
 #define ADD(a) (R.acts[n++] = (uint8_t)(a))
-    if (s == RES_EMPTY) { ADD(FPA_CREATE); R.nacts = n; return; }
+    if (s == RES_EMPTY) { ADD(FPA_CREATE); R.nacts = n; R.sel = R.top = 0; return; }
     if (sim_problem_for(R.id) >= 0 && s != RES_DEAD) ADD(FPA_HELP);
     switch (s) {
     case RES_ALIVE:
@@ -101,13 +103,31 @@ static void build_actions(void)
     if (sim_can_lay_to_rest(R.id)) ADD(FPA_REST);
 #undef ADD
     R.nacts = n;
-    if (R.sel >= n) R.sel = (int16_t)(n ? n - 1 : 0);
+    /* The Help/Advice rows can appear or vanish while the screen is open.
+     * Follow the selected action, not its former index. */
+    if (old >= 0 && (R.sel >= n || R.acts[R.sel] != old)) {
+        for (i = 0; i < n; i++)
+            if (R.acts[i] == old) { R.sel = (int16_t)i; break; }
+    }
+    R.sel = (int16_t)DOOMO_CLAMP(R.sel, 0, DOOMO_MAX(0, n - 1));
+    if (R.top > R.sel) R.top = R.sel;
 }
 
 static void build_rel(void)
 {
+    int i, vis = list_vis();
+    int old = R.rel_sel >= 0 && R.rel_sel < R.nrel ? R.rel[R.rel_sel] : -1;
     R.nrel = R.id >= 0 && R.id < DOOMO_MAX_RESIDENTS ? rel_list(R.id, R.rel, REL_MAX) : 0;
-    if (R.rel_sel >= R.nrel) R.rel_sel = (int16_t)(R.nrel ? R.nrel - 1 : 0);
+    /* Free-will events can reorder bonds between input frames. Keep the
+     * person the player highlighted, including before a Home Plans action. */
+    if (old >= 0 && (R.rel_sel >= R.nrel || R.rel[R.rel_sel] != old)) {
+        for (i = 0; i < R.nrel; i++)
+            if (R.rel[i] == old) { R.rel_sel = (int16_t)i; break; }
+    }
+    R.rel_sel = (int16_t)DOOMO_CLAMP(R.rel_sel, 0, DOOMO_MAX(0, R.nrel - 1));
+    R.rel_top = (int16_t)DOOMO_CLAMP(R.rel_top, 0, DOOMO_MAX(0, R.nrel - vis));
+    if (R.rel_sel < R.rel_top) R.rel_top = R.rel_sel;
+    if (R.rel_sel >= R.rel_top + vis) R.rel_top = (int16_t)(R.rel_sel - vis + 1);
     R.rel_built_t = (int16_t)(fp_t() & 0x7FFF);
     R.has_advice = (uint8_t)(me() && me()->status == RES_ALIVE && advice_options() > 0);
     R.dirty = 0;
@@ -611,6 +631,8 @@ static void set_resident(int id)
     R.about_scroll = 0;
     R.rel_sel = 0;
     R.rel_top = 0;
+    R.nrel = R.nacts = 0;   /* selections belong to the previous resident */
+    R.fun_sel = 0;
     R.tab_t = 0;
     build_rel();
     build_actions();
@@ -653,6 +675,7 @@ static void care_update(void)
 {
     int vis = care_vis();
     if (!R.nacts) return;
+    R.top = (int16_t)DOOMO_CLAMP(R.top, 0, DOOMO_MAX(0, R.nacts - vis));
     if (btn_repeat(BTN_UP)) { R.sel = (int16_t)((R.sel + R.nacts - 1) % R.nacts); audio_sfx(SFX_CURSOR); }
     if (btn_repeat(BTN_DOWN)) { R.sel = (int16_t)((R.sel + 1) % R.nacts); audio_sfx(SFX_CURSOR); }
     if (R.sel < R.top) R.top = R.sel;

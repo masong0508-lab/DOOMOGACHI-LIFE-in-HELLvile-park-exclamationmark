@@ -1302,7 +1302,10 @@ static int player_fits(fix16 x, fix16 y, int z, int h, int *fl, int *ce)
     for (i = 0; i < count; i++) {
         const DoomoActor *o = &doomo_actors[near[i]];
 #else
-    for (i = 0; i < ACTOR_MAX; i++) {
+    /* No actors are created by this read-only fit query. Unallocated
+     * tail slots cannot be solid; retain the original occupied-slot order. */
+    const int limit = actor_slot_limit();
+    for (i = 0; i < limit; i++) {
         const DoomoActor *o = &doomo_actors[i];
 #endif
         fix16 rr, ddx, ddy;

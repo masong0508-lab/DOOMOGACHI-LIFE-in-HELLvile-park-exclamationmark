@@ -117,7 +117,8 @@ void cr_grid_rebuild(void)
         cr.g_n++;
     }
     cr.g_sel = (int16_t)sel;
-    cr.g_top = 0;
+    /* Keep an already visible selection in its current viewport. The
+     * shared clamp also handles short or empty result sets. */
     scroll_to_cursor();
 }
 
@@ -156,6 +157,7 @@ void cr_grid_open(const CrRow *row)
     cr.g_find[0] = 0;
     cr.g_n = 0;  /* The previous slot's choices must not override this row's worn part. */
     cr.g_sel = 0;
+    cr.g_top = 0;  /* new slot, not a rebuild of the previous viewport */
     cr.browse = cr_value_locked(row, cr.pick_orig) ? cr.pick_orig : -1;
     cr_grid_rebuild();
 }

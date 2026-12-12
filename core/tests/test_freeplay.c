@@ -440,6 +440,36 @@ TEST(freeplay_feed_through_resident_screen)
     CHECK_EQ_U(doomo_town.money, money0);       /* feeding is free */
 }
 
+TEST(freeplay_care_selection_survives_a_new_problem)
+{
+    int id, p, cup0;
+    premade_island();
+    id = first_alive(20);
+    CHECK(id >= 0);
+    if (id < 0) return;
+    TOWN_RES(id)->stat[STAT_HUNGER] = 30;
+    cup0 = inv_count(ITEM_CUPCAKE);
+    CHECK(cup0 > 0);
+    scene_push(&SCENE_RESIDENT, id);
+    frames(0, 3);
+    CHECK(fp_resident_select(FPA_FEED));
+    p = sim_problem_raise(id, PROB_BORED, -1, 0);
+    CHECK(p >= 0);
+    CHECK(fp_resident_has_action(FPA_HELP));  /* rebuild inserts Help before Feed */
+    if (p >= 0) sim_problem_resolve(p);
+    CHECK(!fp_resident_has_action(FPA_HELP)); /* rebuild removes the inserted row */
+    p = sim_problem_raise(id, PROB_BORED, -1, 0);
+    CHECK(p >= 0);
+    CHECK(fp_resident_has_action(FPA_HELP));
+    press(BTN_A);  /* still Feed, not the newly inserted Help */
+    frames(0, 2);
+    press(BTN_A);
+    frames(0, 2);
+    close_dialogs();
+    CHECK_EQ(inv_count(ITEM_CUPCAKE), cup0 - 1);
+    CHECK(top_is(&SCENE_RESIDENT));
+}
+
 TEST(freeplay_shop_buy_updates_money_and_bag)
 {
     uint32_t money0;

@@ -1248,6 +1248,26 @@ TEST(creator_grid_back_restores_part_during_navigation)
     CHECK_EQ(cr_undo_count(), undo);
 }
 
+TEST(creator_grid_rebuild_keeps_a_visible_viewport)
+{
+    int cols, rows, choice;
+    open_creator(-1);
+    go_part_row(CR_TAB_OUTFIT, GF_HAT);
+    press(BTN_A);
+    CHECK_EQ(cr.phase, CRP_GRID);
+    if (cr.phase != CRP_GRID) return;
+    cr_grid_layout(&cols, &rows, NULL, NULL, NULL);
+    CHECK(rows > 1 && cr.g_n > cols * rows);
+    if (rows <= 1 || cr.g_n <= cols * rows) { press(BTN_B); return; }
+    cr.g_sel = (int16_t)cols;
+    cr.g_top = 1;
+    choice = cr_grid_choice(cr.g_sel);
+    cr_grid_rebuild();
+    CHECK_EQ(cr_grid_choice(cr.g_sel), choice);
+    CHECK_EQ(cr.g_top, 1);
+    press(BTN_B);
+}
+
 TEST(creator_grid_search_widens_before_discarding_the_query)
 {
     const CrRow *row;
