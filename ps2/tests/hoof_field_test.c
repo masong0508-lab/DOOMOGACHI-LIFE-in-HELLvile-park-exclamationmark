@@ -29,6 +29,31 @@ static int check_view(int x, int y, unsigned step)
     return 0;
 }
 
+/* At this fixed camera the lower rim ends at row 83. Sample below
+ * both the rim and the splash crests. Advance only the mill clock, so
+ * any motion here must be the reflected arc. The near bank curves
+ * inwards and must stay dry, even when the ripple shifts sideways. */
+static int check_mill(int evening)
+{
+    unsigned moving=0;
+    for (unsigned tick=0;tick<128;++tick) {
+        hoof_park_ps2_tick();
+        hoof_park_view(168,404,&body,0,0,evening,0,0,NULL);
+        if (!tick) memcpy(reference,ps2_indexed_fb,sizeof reference);
+        for (int y=93;y<124;++y) for (int x=0;x<PS2_GAME_W;++x) {
+            int i=y*PS2_GAME_W+x;
+            if (reference[i]==ps2_indexed_fb[i]) continue;
+            if (y>=100 || x<89 || x>107-(y-93)) {
+                fprintf(stderr,"Mill reflection escaped the inlet at %d,%d\n",x,y);
+                return 0;
+            }
+            ++moving;
+        }
+    }
+    if (!moving) fputs("No wheel reflection below the spray\n",stderr);
+    return moving!=0;
+}
+
 int main(void)
 {
     unsigned frames=0;
@@ -50,6 +75,7 @@ int main(void)
         fputs("Stationary camera did not see the waterwheel turn\n",stderr);
         return 1;
     }
+    if (!check_mill(0) || !check_mill(HOOF_CALL_EN_ROUTE)) return 1;
     printf("Hoof PS2 field: %u indexed frames match, including moving paddles\n",frames);
     return 0;
 }

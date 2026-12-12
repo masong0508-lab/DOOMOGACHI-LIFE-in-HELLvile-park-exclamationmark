@@ -76,11 +76,89 @@ static World wheel_point(int y, int radius, unsigned angle)
                    28+wheel_sine[angle&63u]*radius/64};
 }
 
+/* The water is at z=-4. Mirror the front rim (hub z=28) about that
+ * plane, then clip each scanline against the real west inlet. A reflected
+ * polygon alone would paint over the near bank on oblique approaches. */
+static void ps2_mill_reflection(int front, unsigned phase)
+{
+    const Pond *pond=&ponds[0];
+    Point lip=project(145,front,-4), hub=project(145,front,-36);
+    int radius=hub.y-lip.y;
+    if (radius<3 || lip.y>=BOTTOM || lip.x+radius+2<0 || lip.x-radius-2>=WIDTH) return;
+    int width=0, limit=radius*radius;
+    unsigned band=0;
+    while (band+1<pond->count && pond->y+pond->sections[band+1].y<=front) ++band;
+    uint8_t deep=park_surface_ink(COL(SKY,3),camera_y-front);
+    uint8_t glint=park_surface_ink(COL(SKY,5),camera_y-front);
+    for (;band+1<pond->count;++band) {
+        PondSection a=pond->sections[band], b=pond->sections[band+1];
+        int y0=pond->y+a.y, y1=pond->y+b.y;
+        Point l0=project(pond->x+a.left+5,y0,-4), r0=project(pond->x+a.right-5,y0,-4);
+        Point l1=project(pond->x+b.left+5,y1,-4), r1=project(pond->x+b.right-5,y1,-4);
+        int first=max(lip.y,l0.y), end=min(BOTTOM,min(hub.y,l1.y));
+        if (first>=end) continue;
+        int inv=reciprocal[l1.y-l0.y];
+        for (int y=first;y<end;++y) {
+            int dy=hub.y-y, t=(y-l0.y)*inv;
+            while ((width+1)*(width+1)+dy*dy<=limit) ++width;
+            int left=max(0,l0.x+(((l1.x-l0.x)*t)>>15)+1);
+            int right=min(WIDTH,r0.x+(((r1.x-r0.x)*t)>>15)-1);
+            int ripple=(y-lip.y)*5+(int)phase;
+            int cx=lip.x+wheel_sine[ripple&63]/32;
+            /* Broken arcs and a moving strip of sky between the rims. */
+            if ((ripple&15)==0) continue;
+            int edge=max(2,radius/5);
+            int lo=max(left,cx-width), hi=min(right,cx+width);
+            if (hi<=lo) continue;
+            if (width<=edge*2 || (ripple&7)<2) {
+                plat_rect(lo,y,hi-lo,1,(ripple&7)==1 ? glint : deep);
+            } else {
+                int aend=min(hi,cx-width+edge), bstart=max(lo,cx+width-edge);
+                if (lo<aend) plat_rect(lo,y,aend-lo,1,deep);
+                if (bstart<hi) plat_rect(bstart,y,hi-bstart,1,deep);
+            }
+        }
+    }
+}
+
+/* A new paddle crosses the water every eighth angle step. Two narrow
+ * crests spread down the channel as the next paddle approaches. */
+static void ps2_mill_spray(unsigned phase)
+{
+    int age=(int)(phase&7u);
+    for (int n=0;n<2;++n) {
+        int t=age+n*8, y=311+2*t;
+        horizontal(137-t,y,148-t/2,y+4,-4,n ? COL(SKY,5) : COL(SKY,7));
+        horizontal(151-t/2,y+2,158+t/3,y+6,-4,n ? COL(SKY,6) : COL(MINT,6));
+    }
+    for (int i=0;i<5;++i) {
+        int t=(age+3*i)&7, x=135+i*5+t;
+        int h=(t*(8-t)*(2+(i&1)))/5;
+        facade(x,x+3,312+i,-4+h,-1+h,i&1 ? COL(MINT,7) : COL(SKY,7));
+    }
+}
+
+/* Plant rushes inside the two shelves of the west inlet. Keep the
+ * clumps in world space so the foreground passes the wheel naturally. */
+static void ps2_mill_rushes(int x, int y)
+{
+    if (camera_y-y<NEAR_Z || camera_y-y>345) return;
+    horizontal(x-7,y-2,x+7,y+4,-4,COL(MINT,2));
+    for (int i=-1;i<=1;++i) {
+        int base=x+3*i, tip=base+3*i, height=i==0 ? 15 : 8-i;
+        triangle((World){base-2,y,-4},(World){tip,y,height},(World){base+2,y,-4},
+                 i==1 ? COL(GRASS,4) : COL(MINT,2));
+        if (i<=0) facade(tip-1,tip+2,y,height-4,height+2,COL(WOOD,4));
+    }
+}
+
 static void ps2_waterwheel(void)
 {
     enum { BACK=294, FRONT=310, R=32 };
     int depth=camera_y-FRONT;
     if (depth<NEAR_Z || depth>600 || 192<camera_x-depth || 76>camera_x+depth) return;
+    unsigned phase=(ps2_field_clock>>1)&63u;
+    if (depth<390) ps2_mill_reflection(FRONT,phase);
     /* The mill-house and its stone course stand on the bank. The open
      * hatch faces a timber race and exposes the wheel's rear bearing. */
     box(77,127,253,291,-4,12,COL(STONE,5),COL(STONE,4),COL(STONE,3));
@@ -94,13 +172,28 @@ static void ps2_waterwheel(void)
     triangle((World){73,294,42},roof,(World){131,294,42},COL(BONE,6));
     face((World){73,250,42},(World){101,250,60},roof,(World){73,294,42},COL(MINT,4));
     face((World){101,250,60},(World){131,250,42},(World){131,294,42},roof,COL(MINT,2));
+    if (depth<410) {
+        box(82,90,269,282,45,64,COL(STONE,5),COL(STONE,4),COL(STONE,3));
+        box(80,92,267,284,62,67,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2));
+    }
     facade(73,131,294,39,43,COL(WOOD,2));
+    if (depth<410) {
+        /* Timber framing, slate courses and a little glazed loft. */
+        facade(80,124,290,12,16,COL(WOOD,3));
+        facade(89,111,290,24,27,COL(WOOD,2));
+        facade(87,113,290,14,18,COL(BONE,6));
+        facade(98,104,294,43,56,COL(WOOD,3));
+        facade(95,107,295,44,51,COL(WOOD,2));
+        facade(98,104,296,45,49,park_glass_ink(COL(SKY,5)));
+        facade(77,127,291,4,7,COL(STONE,3));
+        facade(94,97,291,-3,4,COL(STONE,3));
+        facade(106,109,291,7,12,COL(STONE,3));
+    }
     /* A stone millrace reaches from the cut bank to the back bearing. */
     box(76,96,BACK-18,BACK+7,-4,15,COL(STONE,5),COL(STONE,4),COL(STONE,3));
     box(83,144,BACK-16,BACK-3,12,20,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
     box(83,144,BACK-16,BACK-13,20,25,COL(BONE,5),COL(WOOD,4),COL(WOOD,3));
     box(141,149,BACK-8,BACK+1,-3,32,COL(WOOD,5),COL(WOOD,3),COL(WOOD,2));
-    unsigned phase=(ps2_field_clock>>1)&63u;
     int step=depth<395 ? 4 : 8;
     /* The paddles connect the two rings along the axle. Each near rim is
      * open, so the water, spokes and rear bearing show through its center. */
@@ -116,6 +209,10 @@ static void ps2_waterwheel(void)
             }
             face(p,q,wheel_point(y,R-4,b),wheel_point(y,R-4,a),
                  plane ? COL(WOOD,5) : COL(WOOD,2));
+            if (plane && step==4 && !(j&7)) {
+                World peg=wheel_point(y,R-2,a);
+                facade(peg.x-1,peg.x+2,y,peg.z-1,peg.z+2,COL(CANDY,6));
+            }
             if (plane && !(j&7))
                 face(wheel_point(y,R-3,a-1),wheel_point(y,R-3,a+1),
                      wheel_point(y,4,a+3),wheel_point(y,4,a-3),COL(WOOD,4));
@@ -124,8 +221,9 @@ static void ps2_waterwheel(void)
     box(140,150,FRONT,FRONT+4,23,33,COL(CANDY,6),COL(WOOD,2),COL(WOOD,3));
     facade(143,147,FRONT+4,25,30,COL(CANDY,6));
     if (depth<390) {
-        int shift=(int)((phase>>3)&3u);
-        horizontal(129+shift,323,146+shift,326,-4,COL(SKY,7));
-        horizontal(148,330+shift,166,333+shift,-4,COL(MINT,6));
+        ps2_mill_spray(phase);
+        ps2_mill_rushes(92,327);
+        ps2_mill_rushes(157,349);
+        ps2_mill_rushes(108,357);
     }
 }

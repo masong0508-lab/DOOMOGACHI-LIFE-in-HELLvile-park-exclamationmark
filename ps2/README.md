@@ -37,24 +37,23 @@ cold-boots the same card and recovers the position and kit.
 
 During Hoof's perspective walk the GS displays a new camera position every NTSC field. Movement and audio update once per two fields. The map retains its pixel-grid movement. [Play! scanout measurements and regression](../docs/HOOF_CONSOLE_CADENCE.md)
 
-## Indexed sprite shadows, November 29, 2026
+## Indexed sprite shadows
 
 `IMG_SHADOW` now shades the existing background through palette level 5,
 matching the native renderer, instead of painting an opaque dark-gray block.
 Black stays black and colored surfaces retain their palette shading. Transparent
 texels, scale clamping, horizontal flip, silhouette foregrounds, the shadow
-offset and foreground draw order are unchanged. The fix uses the existing
-clipped shade operation and adds no buffers or allocations.
+offset and foreground draw order are unchanged. The renderer clips each
+pass to visible source texels and trims partially visible blocks at the
+screen edges. Fully visible 1× foregrounds use the
+fast path even when they cast a shadow.
 
-The real presenter host fixture checks hand-selected black/color samples and
-432 independent output-pixel cases: 33,177,600 comparisons covering scales
-1–4 plus clamping, all image flags, clipping and offscreen positions. Together
-with the retained 480i/480p viewport and upload checks, all 540 assertions pass
-under ASan/UBSan; the previous renderer fails 132 assertions. The adjacent
-1,000-case blit and 210,916-check upload-suppression fixtures also pass.
-These are host correctness checks. Full campaign, audio, persistent-save and
-physical-console verification remain separate open work for this experimental
-port.
+The host fixture compares 1,152 image cases at each game resolution. It
+covers scales 1–4, out-of-range scales, clipping, all image flags, a zero
+silhouette ink and a 37×23 asymmetric portrait. The recording GS fixture
+also decodes the DMA chain, transfer bounds and cache range in both modes.
+Full campaign, audio, persistent-save and physical-console verification
+remain open work for this experimental port.
 
 ## Build
 
@@ -87,7 +86,17 @@ with nearest sampling. It applies to the title, interface, overworld,
 portraits, rooms, and combat through the same GS presentation path.
 Both images use the same memory-card format and 30-tick game loop.
 The video mode changes the GS screen buffers, while the compact
-texture holds palette indices. The full 320×240 index plane is 75 KiB. The palette is installed separately, and only changed page bands need transfer.
+texture holds palette indices. The full 320×240 index plane is 75 KiB. The palette
+is installed separately. Both games keep one aligned GIF chain and set the destination row through
+TRXPOS. A single changed line sends 320 bytes in Hellvile Park or 240 in
+Hoof, even in the middle of a GS page. A disjoint update includes the gap
+between the outermost changed rows. Held fields reuse the resident image.
+
+At the west inlet, the PS2 field renderer clips the waterwheel reflection
+to the projected pond banks. Each paddle kicks up spray and two small waves.
+The mill roof, rushes and wheel pins use the same day and evening lighting
+as the surrounding park. The field test follows the reflection for an entire
+wheel revolution in each light.
 
 ## Verified functionality to aim for
 
