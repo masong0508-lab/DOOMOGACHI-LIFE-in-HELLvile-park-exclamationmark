@@ -533,6 +533,67 @@ TEST(fp_family_helping_rechecks_presence_after_confirmation)
     CHECK(dlg.text && strstr(dlg.text, "can't leave"));
 }
 
+TEST(fp_family_helping_refuses_a_replaced_member_in_choice_or_confirmation)
+{
+    int id, phase;
+    for (phase = 0; phase < 2; phase++) {
+        uint16_t stamp;
+        test_reset();
+        town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+        sim_init();
+        family_clear();
+        opt_set(OPT_TEXT_SPEED, 3);
+        id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+        CHECK(id >= FAMILY_POOL_FIRST);
+        if (id < FAMILY_POOL_FIRST) return;
+        family_bond_add(id, 2);
+        stamp = family_member_stamp(id);
+        open_care_option(4);
+        CHECK(scene_top() == &SCENE_DIALOG);
+        if (phase) {
+            fam_press(BTN_A);
+            CHECK(scene_top() == &SCENE_CONFIRM);
+        }
+        CHECK(family_remove(id));
+        CHECK_EQ(family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Pip", PRONOUN_IT), id);
+        family_bond_add(id, 2);
+        CHECK(family_member_stamp(id) != stamp);
+        CHECK(family_away_ready(id));
+        if (phase) fam_press(BTN_LEFT);
+        fam_press(BTN_A);
+        CHECK_EQ(family_away_id(), -1);
+        CHECK(scene_top() == &SCENE_FAMILY);
+    }
+}
+
+TEST(fp_family_recall_refuses_a_new_trip_by_the_same_helper)
+{
+    int id;
+    uint16_t stamp;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    id = family_pool_add(FAMROLE_HOUSEMATE, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    if (id < FAMILY_POOL_FIRST) return;
+    family_bond_add(id, 2);
+    CHECK(family_away_start(id));
+    stamp = family_away_stamp();
+    CHECK(stamp != 0);
+    open_care_option(4);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_CONFIRM);
+    CHECK(family_away_cancel(id));
+    CHECK_EQ(family_away_stamp(), 0);
+    CHECK(family_away_start(id));
+    CHECK(family_away_stamp() != stamp);
+    fam_press(BTN_LEFT);
+    fam_press(BTN_A);
+    CHECK_EQ(family_away_id(), id);
+    CHECK(scene_top() == &SCENE_FAMILY);
+}
+
 TEST(fp_family_helping_keeps_story_and_freewill_gates_and_supports_larger_households)
 {
     UiDialogDebug dlg;
@@ -851,6 +912,27 @@ TEST(fp_family_keeps_the_selected_housemate_and_care_row)
     fam_press(BTN_A);
     ui_dialog_debug(&dlg);
     CHECK(dlg.text && strstr(dlg.text, "Care for everyone"));
+}
+
+TEST(fp_family_dashboard_refuses_a_reused_slot_before_opening_a_menu)
+{
+    int id;
+    town_new(TOWN_FREEPLAY, 31, TOWN_POP_PREMADE);
+    sim_init();
+    family_clear();
+    opt_set(OPT_TEXT_SPEED, 3);
+    id = family_pool_add(FAMROLE_PET, LIFE_ADULT, 5u, "Pip", PRONOUN_IT);
+    CHECK(id >= FAMILY_POOL_FIRST);
+    if (id < FAMILY_POOL_FIRST) return;
+    scene_set(&SCENE_TITLE, 0);
+    scene_push(&SCENE_FAMILY, 0);
+    fam_frames(0, 3);
+    CHECK(family_remove(id));
+    CHECK_EQ(family_pool_add(FAMROLE_PET, LIFE_ADULT, 6u, "Bud", PRONOUN_IT), id);
+    fam_press(BTN_A);
+    CHECK(scene_top() == &SCENE_FAMILY);
+    fam_press(BTN_A); /* replacement row now visible and explicitly selected */
+    CHECK(scene_top() == &SCENE_DIALOG);
 }
 
 TEST(fp_family_member_confirmation_refuses_reused_slot)

@@ -16,6 +16,8 @@
 static struct {
     int tab, sel, top, t;
     int focus;              /* household resident ID or stable action key */
+    uint16_t focus_stamp;   /* distinguishes recycled member IDs */
+    uint16_t help_stamps[4], trip_stamp;
     /* wizard / menu state */
     int target;            /* member id the menu is about          */
     uint16_t target_stamp; /* identity of the member at menu open */
@@ -93,11 +95,21 @@ static int household_focus(int row)
     return row == time_row() ? FOCUS_TIME : FOCUS_SWITCH;
 }
 
+static void remember_household_focus(void)
+{
+    W.focus = household_focus(W.sel);
+    W.focus_stamp = W.focus >= 0 ? family_member_stamp(W.focus) : 0;
+}
+
 /* Autonomous changes can shift both residents and the action rows.
  * Preserve the highlighted identity or verb instead of the row number. */
 static int household_restore_focus(void)
 {
     int m = family_count(), i;
+    if (W.focus >= 0 && (!W.focus_stamp || family_member_stamp(W.focus) != W.focus_stamp)) {
+        W.sel = DOOMO_CLAMP(W.sel, 0, rows() - 1);
+        return 0;
+    }
     if (W.sel < rows() && household_focus(W.sel) == W.focus) return 1;
     switch (W.focus) {
     case FOCUS_CARE: W.sel = m; return 1;
@@ -163,7 +175,7 @@ static void added_result(int r, const char *ok)
     if (r >= 0) {
         if (W.focus == FOCUS_ADD) W.sel = family_count();
         W.sel = DOOMO_CLAMP(W.sel, 0, rows() - 1);
-        W.focus = household_focus(W.sel);
+        remember_household_focus();
     }
     result(r, ok);
 }
@@ -489,9 +501,18 @@ static void care_report(void)
 
 /* Turning off free will also ends any active helping trip. A stale
  * confirmation must never bring a different helper home. */
+static int trip_target_current(void)
+{
+    if (W.trip_stamp && W.target == family_away_id() &&
+        W.trip_stamp == family_away_stamp()) return 1;
+    audio_sfx(SFX_ERROR);
+    ui_toast("The helping trip changed. Please reopen the plan.");
+    return 0;
+}
+
 static void will_recall(int yes)
 {
-    if (!yes || W.target != family_away_id() || !family_away_cancel(W.target)) return;
+    if (!yes || !trip_target_current() || !family_away_cancel(W.target)) return;
     family_freewill_set(FAMILY_WILL_OFF);
     ui_toast(lang_tr("Free will off. Helping trip cancelled."));
 }
@@ -502,6 +523,7 @@ static void will_pick(int c)
         if (c == FAMILY_WILL_OFF && family_away_id() >= 0) {
             char msg[104];
             W.target = family_away_id();
+            W.trip_stamp = family_away_stamp();
             doomo_snprintf(msg, sizeof msg, lang_tr("Turn off free will? %s will return without a trip reward."),
                            family_name(W.target));
             ui_confirm(msg, will_recall);
@@ -540,7 +562,7 @@ static int help_unlocked(void)
 
 static void help_send(int yes)
 {
-    if (!yes) return;
+    if (!yes || !member_target_current()) return;
     if (!help_unlocked() || family_freewill_level() == FAMILY_WILL_OFF ||
         !care_present(W.target) || !family_away_start(W.target)) {
         ui_say(-1, lang_tr("They can't leave now. Check who is home and ready."));
@@ -558,8 +580,10 @@ static void help_pick(int c)
     if (c < 0 || c >= (int)DOOMO_COUNTOF(W.acts)) return;
     id = W.acts[c];
     if (id == -2) { help_page(W.pick); return; }
-    if (id < 0) return;
+    if (id < 0 || c >= (int)DOOMO_COUNTOF(W.help_stamps)) return;
     W.target = id;
+    W.target_stamp = W.help_stamps[c];
+    if (!member_target_current()) return;
     doomo_snprintf(q, sizeof q, lang_tr("Send %s to help until tomorrow?"), family_name(id));
     ui_confirm(q, help_send);
 }
@@ -572,6 +596,7 @@ static void help_page(int start)
         if (!care_present(id) || !family_away_ready(id)) continue;
         if (n == 4) break;
         W.acts[n] = id;
+        W.help_stamps[n] = family_member_stamp(id);
         W.opts[n++] = family_name(id);
     }
     if (!n) { ui_say(-1, lang_tr("Helping needs a teen or adult at home with bond 5+.")); return; }
@@ -585,12 +610,12 @@ static void help_page(int start)
 
 static void help_cancel(int yes)
 {
-    if (yes && family_away_cancel(W.target)) ui_toast(lang_tr("Home again. No trip reward."));
+    if (yes && trip_target_current() && family_away_cancel(W.target)) ui_toast(lang_tr("Home again. No trip reward."));
 }
 
 static void help_away_pick(int c)
 {
-    if (c == 0) ui_confirm(lang_tr("Call them home now? There is no trip reward."), help_cancel);
+    if (c == 0 && trip_target_current()) ui_confirm(lang_tr("Call them home now? There is no trip reward."), help_cancel);
 }
 
 static void open_help(void)
@@ -598,6 +623,7 @@ static void open_help(void)
     static const char *const opts[] = { "Call them home", "Let them finish" };
     char q[48];
     W.target = family_away_id();
+    W.trip_stamp = family_away_stamp();
     if (W.target >= 0) {
         doomo_snprintf(q, sizeof q, lang_tr("%s is helping today."), family_name(W.target));
         ui_menu_choice(-1, q, care_options(opts, 2), 2, help_away_pick);
@@ -955,7 +981,7 @@ static void fam_enter(int arg)
 {
     memset(&W, 0, sizeof(W));
     W.story_next = (uint8_t)doomo_town.day;
-    W.focus = household_focus(0);
+    remember_household_focus();
     if (arg == 1 && family_count() < family_cap()) add_member();   /* from a new house: build the family */
 }
 
@@ -976,7 +1002,7 @@ static void fam_update(void)
     }
     if (W.t > 6 && tip_once(TIP_FAMILY)) return;                      /* CL4 */
     if (btn_pressed(BTN_L | BTN_R | BTN_SELECT)) {
-        W.tab ^= 1; W.sel = W.top = 0; W.focus = household_focus(0);
+        W.tab ^= 1; W.sel = W.top = 0; remember_household_focus();
         W.memorial_focus = family_memorial_stamp(0);
         audio_sfx(SFX_BLIP); return;
     }
@@ -997,7 +1023,7 @@ static void fam_update(void)
         if (W.sel < W.top) W.top = W.sel;
         if (W.sel >= W.top + vis()) W.top = W.sel - vis() + 1;
     } else W.sel = W.top = 0;
-    if (W.tab == 0) W.focus = household_focus(W.sel);
+    if (W.tab == 0) remember_household_focus();
     else W.memorial_focus = family_memorial_stamp(W.sel);
     if (W.tab == 0 && btn_pressed(BTN_A)) {
         int m = family_count();
