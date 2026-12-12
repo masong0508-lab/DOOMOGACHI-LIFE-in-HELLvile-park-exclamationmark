@@ -627,14 +627,17 @@ static const CrView *pane_view(int status, int expr)
      * this tick) leaves the pending picture to the idle time after the frame: no slice inside it */
     if (CR_HOLD && (cr.row_t == 0 || cr.shown_t == cr.t)) return &cr.disp;
     if (view_ready(&cr.pend, status, expr) || ++cr.pend_t >= 24) {
-        /* it lands: with a hop and a sparkle, unless the next one is already wanted (a held
-         * direction: the pane stays a still, retained panel while the looks stream past) */
-        if ((memcmp(&cr.pend.look, &cr.disp.look, sizeof(DoomoLook)) != 0 ||
-             memcmp(&cr.pend.dl, &cr.disp.dl, sizeof(DoomoDeep)) != 0) && memcmp(&cr.pend, &w, sizeof(w)) == 0) {
-            cr.hop = 9;
-            cr_sparkle_burst(3, -1);
+        /* Never flash a superseded part or camera on screen just because
+         * its asynchronous cache job finished first. Keep the last stable
+         * view and allow the current request to start on the next tick. */
+        if (memcmp(&cr.pend, &w, sizeof(w)) == 0) {
+            if (memcmp(&cr.pend.look, &cr.disp.look, sizeof(DoomoLook)) != 0 ||
+                memcmp(&cr.pend.dl, &cr.disp.dl, sizeof(DoomoDeep)) != 0) {
+                cr.hop = 9;
+                cr_sparkle_burst(3, -1);
+            }
+            cr.disp = cr.pend;
         }
-        cr.disp = cr.pend;
         cr.pend.ok = 0;
     }
     return &cr.disp;

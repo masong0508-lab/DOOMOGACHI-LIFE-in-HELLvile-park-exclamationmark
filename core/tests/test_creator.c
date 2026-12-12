@@ -1597,6 +1597,33 @@ TEST(creator_calm_draws_a_new_look_in_slices)
     calm_end();
 }
 
+TEST(creator_calm_discards_a_superseded_pending_camera)
+{
+    int i, row;
+    CrView before;
+    calm_begin();
+    while (cr.tab != CR_TAB_OUTFIT) { cframes(1, BTN_R); cframes(1, 0); }
+    row = row_index(CR_TAB_OUTFIT, GF_TOP, RK_ENUM);
+    CHECK(row >= 0);
+    while (cr.row[cr.tab] != row) { cframes(1, BTN_DOWN); cframes(1, 0); }
+    cframes(30, 0);
+    before = cr.disp;
+    cframes(1, BTN_RIGHT);
+    cframes(1, 0);
+    /* Inject a completed older camera request while a new look is wanted. */
+    CHECK(memcmp(&before.look, &cr.shown, sizeof(DoomoLook)) != 0);
+    cr.pend = before;
+    cr.pend.cam = CAM_BACK;
+    cr.pend.ok = 1;
+    cr.pend_t = 23;
+    cframes(1, 0);
+    CHECK_EQ(cr.disp.cam, before.cam);
+    CHECK_EQ(cr.pend.ok, 0);
+    for (i = 0; i < 50 && memcmp(&cr.disp.look, &cr.shown, sizeof(DoomoLook)); i++) cframes(1, 0);
+    CHECK_EQ(memcmp(&cr.disp.look, &cr.shown, sizeof(DoomoLook)), 0);
+    calm_end();
+}
+
 /* CR6: SELECT + UP / DOWN jumps between a tab's sections (and does not open the turntable) */
 TEST(creator_select_jumps_between_sections)
 {

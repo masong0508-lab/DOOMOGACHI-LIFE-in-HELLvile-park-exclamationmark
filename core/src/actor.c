@@ -801,10 +801,13 @@ static int nearest_enemy_demon(int self)
     const DoomoActor *s = &doomo_actors[self];
     for (i = 0; i < actor_end; i++) {
         const DoomoActor *o = &doomo_actors[i];
-        fix16 d;
+        fix16 d, rx, ry;
         if (i == self || !(o->flags & AF_USED) || !IS_DEMON(o->type) || o->hp <= 0) continue;
         if (o->state >= AST_DYING || (o->status_fx & ST_CHARMED)) continue;
-        d = fx_dist(o->x - s->x, o->y - s->y);
+        rx = o->x - s->x; ry = o->y - s->y;
+        /* Strictly closer only: retain the first slot on floored-distance ties. */
+        if (rx >= bd || rx <= -bd || ry >= bd || ry <= -bd) continue;
+        d = fx_dist(rx, ry);
         if (d < bd) { bd = d; best = i; }
     }
     return best;
@@ -1666,10 +1669,13 @@ static void projectile_tick(int idx)
             fix16 bd = INT2FIX(8 * CELLU);
             for (k = 0; k < actor_end; k++) {
                 DoomoActor *o = &doomo_actors[k];
-                fix16 d;
+                fix16 d, rx, ry;
                 if (!(o->flags & AF_SHOOTABLE) || !IS_DEMON(o->type) || o->hp <= 0) continue;
-                d = fx_dist(o->x - a->x, o->y - a->y);
-                if (d < bd && (FIXMUL(o->x - a->x, a->vx) + FIXMUL(o->y - a->y, a->vy)) > 0) { bd = d; best = k; }
+                rx = o->x - a->x; ry = o->y - a->y;
+                /* Far actors cannot beat the current best, even after rounding. */
+                if (rx >= bd || rx <= -bd || ry >= bd || ry <= -bd) continue;
+                d = fx_dist(rx, ry);
+                if (d < bd && (FIXMUL(rx, a->vx) + FIXMUL(ry, a->vy)) > 0) { bd = d; best = k; }
             }
             if (best >= 0) a->target = (int16_t)best;
         }
@@ -1968,14 +1974,21 @@ void actor_splash(fix16 x, fix16 y, int z, int radius, int dmg, int src, int fx)
     if (radius <= 0) return;
     for (k = 0; k < actor_end; k++) {
         DoomoActor *o = &doomo_actors[k];
-        fix16 d;
-        int dd;
+        fix16 d, rx, ry;
+        int dd, ax, ay, reach;
         if (!(o->flags & AF_SHOOTABLE) || o->hp <= 0) continue;
-        d = fx_dist(o->x - x, o->y - y);
+        if (z > FIX2INT(o->z) + o->height + radius || z < FIX2INT(o->z) - radius) continue;
+        rx = o->x - x; ry = o->y - y;
+        reach = radius + o->radius;
+        ax = FIX2INT(rx); ay = FIX2INT(ry);
+        /* Splash uses whole-world distance, not a strict fixed radius.
+         * Retain the fractional fringe, including the extra negative
+         * floor unit, before the unchanged exact falloff calculation. */
+        if (ax > reach || ax < -reach - 1 || ay > reach || ay < -reach - 1) continue;
+        d = fx_dist(rx, ry);
         dd = FIX2INT(d) - o->radius;
         if (dd < 0) dd = 0;
         if (dd > radius) continue;
-        if (z > FIX2INT(o->z) + o->height + radius || z < FIX2INT(o->z) - radius) continue;
         actor_damage(k, dmg * (radius - dd * 3 / 4) / radius, src, fx_atan2(o->y - y, o->x - x),
                      dmg / 4, fx, 0);
     }

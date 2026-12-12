@@ -1617,6 +1617,7 @@ int family_freewill_daily(void)
     acts = lvl >= FAMILY_WILL_HIGH ? 2 : 1;
     for (a = 0; a < acts; a++) {
         int cands[FAMILY_MAX], nc = 0, i, who, to = -1, worst = 101, need = -1;
+        int best_dependent = 0;
         const char *fmt;
         if (!sim_chance(pct[lvl])) continue;
         for (i = 0; i < fam_n_; i++) if (can_care_(&fam_[i])) cands[nc++] = i;
@@ -1630,10 +1631,12 @@ int family_freewill_daily(void)
             if ((nc == 1 && i == cands[0]) || (tended & (1u << i))) continue;
             k = care_need_(&fam_[i], &w);
             if (k < 0) continue;
-            dependent = fam_[i].role == FAMROLE_PET || is_minor_member_(&fam_[i]);
-            if (w < worst || (w == worst && dependent && to >= 0 &&
-                fam_[to].role != FAMROLE_PET && !is_minor_member_(&fam_[to]))) {
-                worst = w; to = i; need = k;
+            /* Town ages can change before the daily household roster sync.
+             * Use the same live stage as caregiver eligibility. */
+            dependent = fam_[i].role == FAMROLE_PET ||
+                        LIFE_IS_MINOR(stage_of(fam_[i].id, fam_[i].stage));
+            if (w < worst || (w == worst && dependent && !best_dependent)) {
+                worst = w; to = i; need = k; best_dependent = dependent;
             }
         }
         if (to < 0) continue;

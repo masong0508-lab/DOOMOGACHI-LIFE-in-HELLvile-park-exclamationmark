@@ -81,6 +81,40 @@ TEST(combat_lock_retires_on_death_and_slot_reuse)
     CHECK_EQ(doomo_player.lock_target, -1);
 }
 
+TEST(combat_splash_preserves_fractional_fringe_and_height)
+{
+    static const int dx[] = { 80, -80, 81, -81, 60, 56, 0 };
+    static const int dy[] = { 0, 0, 0, 0, 60, 56, 0 };
+    int slots[7], hp[7], i;
+    fix16 x = INT2FIX(12 * CELLU + 32), y = INT2FIX(10 * CELLU + 32);
+    open_combat_floor();
+    for (i = 0; i < 7; i++) {
+        fix16 rx = dx[i] < 0 ? -INT2FIX(-dx[i]) : INT2FIX(dx[i]);
+        DoomoActor *o;
+        if (i == 0) rx += 65535;
+        if (i == 1) rx -= 65535;
+        slots[i] = actor_spawn_demon(THING_BRUTE, x + rx, y + INT2FIX(dy[i]), 0, 0, 0);
+        CHECK(slots[i] >= 0);
+        if (slots[i] < 0) return;
+        o = &doomo_actors[slots[i]];
+        o->state = AST_CHASE;
+        o->radius = 16;
+        o->z = i == 6 ? INT2FIX(65) : 0;
+        hp[i] = o->hp;
+    }
+    actor_splash(x, y, 0, 64, 40, PLAYER_OWNER, 0);
+    for (i = 0; i < 7; i++) {
+        DoomoActor *o = &doomo_actors[slots[i]];
+        int dd = DOOMO_MAX(0, FIX2INT(fx_dist(o->x - x, o->y - y)) - 16);
+        int damage = dd <= 64 && i != 6 ? 40 * (64 - dd * 3 / 4) / 64 : 0;
+        CHECK_EQ(o->hp, hp[i] - damage);
+    }
+    CHECK(doomo_actors[slots[0]].hp < hp[0]);
+    CHECK(doomo_actors[slots[1]].hp < hp[1]);
+    CHECK_EQ(doomo_actors[slots[2]].hp, hp[2]);
+    CHECK_EQ(doomo_actors[slots[3]].hp, hp[3]);
+}
+
 static void fire_once_ctl(CombatCtl *ctl)
 {
     memset(ctl, 0, sizeof(*ctl));
