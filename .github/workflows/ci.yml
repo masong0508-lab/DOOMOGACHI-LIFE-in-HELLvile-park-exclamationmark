@@ -323,8 +323,11 @@ jobs:
       - name: Profile Cathedral opening CPU and slow frames (GBA)
         run: |
           set -euo pipefail
-          make -C gba profile-cathedral-opening
+          make -C gba profile-cathedral-opening test-cathedral-opening-player
           {
+            echo '### Cathedral opening: real-player combat FPS (both cameras)'
+            grep '^harness: fps cathedral opening player' gba/build/cathedral_opening_player.log
+            echo
             echo '### Cathedral opening CPU profile (independent demo replay)'
             echo
             echo '```text'

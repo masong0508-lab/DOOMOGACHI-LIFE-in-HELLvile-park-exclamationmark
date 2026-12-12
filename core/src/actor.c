@@ -32,36 +32,33 @@ static uint16_t actor_end;       /* one past the highest possibly used slot */
 /* One bit per solid or shootable body in each of its X and Y stripes.
  * Intersect the candidate sets, then run the exact body and height
  * checks in original slot order. */
-#define SOLID_STRIPES 32
-#define SOLID_WORDS ((ACTOR_MAX + 31) / 32)
-static uint32_t solid_bits[2][SOLID_STRIPES][SOLID_WORDS];
-static unsigned solid_radius;
+#include "actor_stripes.h"
+DOOMO_STATIC_ASSERT(ACTOR_MAX < 256, stripe_radius_counts_fit);
+static ActorStripes solid_index;
 static uint8_t solid_dirty = 1;
+
+static void solid_refresh(unsigned i)
+{
+    const DoomoActor *a = &doomo_actors[i];
+    if (solid_dirty) return; /* one lazy rebuild at level entry */
+    if ((a->flags & AF_USED) && (a->flags & (AF_SOLID | AF_SHOOTABLE)))
+        actor_stripes_set(&solid_index, i, FIX2INT(a->x), FIX2INT(a->y), a->radius);
+    else
+        actor_stripes_remove(&solid_index, i);
+}
 
 void actor_solid_bounds_changed(const DoomoActor *a)
 {
-    if ((a->flags & AF_USED) && (a->flags & (AF_SOLID | AF_SHOOTABLE)))
-        solid_dirty = 1;
-}
-
-static int solid_stripe(int coordinate)
-{
-    return DOOMO_CLAMP(coordinate >> 7, 0, SOLID_STRIPES - 1);
+    /* External boss moves and radius changes identify their live slot. */
+    solid_refresh((unsigned)(a - doomo_actors));
 }
 
 static void solid_rebuild(void)
 {
     unsigned i;
-    solid_radius = 0;
-    memset(solid_bits, 0, sizeof(solid_bits));
-    for (i = 0; i < actor_end; i++) {
-        const DoomoActor *a = &doomo_actors[i];
-        if (!(a->flags & AF_USED) || !(a->flags & (AF_SOLID | AF_SHOOTABLE))) continue;
-        solid_bits[0][solid_stripe(FIX2INT(a->x))][i >> 5] |= 1u << (i & 31);
-        solid_bits[1][solid_stripe(FIX2INT(a->y))][i >> 5] |= 1u << (i & 31);
-        if (a->radius > solid_radius) solid_radius = a->radius;
-    }
+    actor_stripes_reset(&solid_index);
     solid_dirty = 0;
+    for (i = 0; i < actor_end; ++i) solid_refresh(i);
 }
 
 int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit)
@@ -73,21 +70,21 @@ int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit
     };
     int wx = FIX2INT(x), wy = FIX2INT(y), xlo, xhi, ylo, yhi, word, n = 0;
     if (solid_dirty) solid_rebuild();
-    radius += (int)solid_radius;
-    xlo = solid_stripe(wx - radius);
-    xhi = solid_stripe(wx + radius);
-    ylo = solid_stripe(wy - radius);
-    yhi = solid_stripe(wy + radius);
+    radius += (int)solid_index.largest;
+    xlo = actor_stripe_coord(wx - radius);
+    xhi = actor_stripe_coord(wx + radius);
+    ylo = actor_stripe_coord(wy - radius);
+    yhi = actor_stripe_coord(wy + radius);
     /* Only words containing a possibly live actor can contribute.
      * Cleared slots above actor_end are ignored by every exact caller. */
     for (word = 0; word < (actor_end + 31) / 32; word++) {
         int lane;
-        uint32_t bits = solid_bits[0][xlo][word];
+        uint32_t bits = solid_index.bits[0][xlo][word];
         uint32_t ybits;
-        for (lane = xlo + 1; lane <= xhi; lane++) bits |= solid_bits[0][lane][word];
+        for (lane = xlo + 1; lane <= xhi; lane++) bits |= solid_index.bits[0][lane][word];
         if (!bits) continue;
-        ybits = solid_bits[1][ylo][word];
-        for (lane = ylo + 1; lane <= yhi; lane++) ybits |= solid_bits[1][lane][word];
+        ybits = solid_index.bits[1][ylo][word];
+        for (lane = ylo + 1; lane <= yhi; lane++) ybits |= solid_index.bits[1][lane][word];
         bits &= ybits;
         if ((omit >> 5) == word) bits &= ~(1u << (omit & 31));
         while (bits) {
@@ -565,6 +562,9 @@ int actor_alloc(int effect)
             /* A caller can retire a slot directly by clearing its flags. */
             if (doomo_actors[i].type >= THING_HEALTH_SMALL && doomo_actors[i].type <= THING_CANDY &&
                 doomo_actors[i].frame) actor_remove_pickup(i);
+#if defined(DOOMO_PLATFORM_GBA)
+            if (!solid_dirty) actor_stripes_remove(&solid_index, (unsigned)i);
+#endif
             memset(&doomo_actors[i], 0, sizeof(DoomoActor));
             doomo_actors[i].flags = AF_USED;
             doomo_actors[i].target = NO_TARGET;
@@ -590,6 +590,9 @@ int actor_alloc(int effect)
             if (doomo_actors[i].flags & AF_CORPSE) { oldest = i; corpse_count--; break; }
     }
     if (oldest < 0) return -1;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (!solid_dirty) actor_stripes_remove(&solid_index, (unsigned)oldest);
+#endif
     memset(&doomo_actors[oldest], 0, sizeof(DoomoActor));
     doomo_actors[oldest].flags = AF_USED;
     doomo_actors[oldest].target = NO_TARGET;
@@ -674,9 +677,6 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
         a->height = (uint8_t)(a->height * 3 / 5);
     }
     a->flags |= AF_SOLID | AF_SHOOTABLE | AF_COUNTKILL;
-#if defined(DOOMO_PLATFORM_GBA)
-    solid_dirty = 1;
-#endif
     a->spr = di->spr;
     a->tflags = (uint8_t)tflags;
     a->arg = (uint8_t)arg;
@@ -697,6 +697,9 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
     } else {
         a->state = AST_IDLE;
     }
+#if defined(DOOMO_PLATFORM_GBA)
+    solid_refresh((unsigned)i);
+#endif
     return i;
 }
 
@@ -785,13 +788,11 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
     a->spr = (uint8_t)spr;
     a->radius = (uint8_t)radius;
     a->height = 48;
-    if (solid) {
-        a->flags |= AF_SOLID;
-#if defined(DOOMO_PLATFORM_GBA)
-        solid_dirty = 1;
-#endif
-    }
+    if (solid) a->flags |= AF_SOLID;
     if (t->type == THING_PROP_BARREL) { a->flags |= AF_SHOOTABLE; a->hp = 20; a->height = 32; }
+#if defined(DOOMO_PLATFORM_GBA)
+    solid_refresh((unsigned)i);
+#endif
     a->anim = (uint16_t)(t->x * 5 + t->y * 3);
     return i;
 }
@@ -980,23 +981,11 @@ static int demon_try_move_filtered(int idx, fix16 dx, fix16 dy,
             if (fl < z - 64) return 0;
         }
     }
-#if defined(DOOMO_PLATFORM_GBA)
-    if (!solid_dirty && (a->flags & (AF_SOLID | AF_SHOOTABLE))) {
-        int xfrom = solid_stripe(FIX2INT(a->x)), xto = solid_stripe(FIX2INT(nx));
-        int yfrom = solid_stripe(FIX2INT(a->y)), yto = solid_stripe(FIX2INT(ny));
-        uint32_t bit = 1u << (idx & 31);
-        if (xfrom != xto) {
-            solid_bits[0][xfrom][idx >> 5] &= ~bit;
-            solid_bits[0][xto][idx >> 5] |= bit;
-        }
-        if (yfrom != yto) {
-            solid_bits[1][yfrom][idx >> 5] &= ~bit;
-            solid_bits[1][yto][idx >> 5] |= bit;
-        }
-    }
-#endif
     a->x = nx;
     a->y = ny;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (a->flags & (AF_SOLID | AF_SHOOTABLE)) solid_refresh((unsigned)idx);
+#endif
     if (!flying) {
         if (fl > z) a->z = INT2FIX(fl);                  /* step up */
     }
@@ -1406,7 +1395,7 @@ static void demon_think(int idx)
             a->timer = 0;
             a->flags |= AF_SOLID | AF_SHOOTABLE;
 #if defined(DOOMO_PLATFORM_GBA)
-            solid_dirty = 1;
+            solid_refresh((unsigned)idx);
 #endif
             a->target = TARGET_PLAYER;
         }
@@ -1979,6 +1968,9 @@ static void barrel_explode(int idx)
     DoomoActor *a = &doomo_actors[idx];
     int z = FIX2INT(a->z) + 16;
     a->flags = 0;
+#if defined(DOOMO_PLATFORM_GBA)
+    solid_refresh((unsigned)idx);
+#endif
     actor_fx(combat_gore_style() == WSTYLE_CUTE ? SPR_CONFETTI : SPR_EXPLOSION, a->x, a->y,
              INT2FIX(z), 3);
     actor_fx(ART_BASE + ART_SPLAT_GREEN, a->x, a->y, a->z, 4);
@@ -2044,7 +2036,7 @@ int actor_damage(int idx, int dmg, int src, int angle, int knock, int fx, int he
         if (doomo_player.lock_target == idx) doomo_player.lock_target = -1;
         a->vz = INT2FIX(3);
 #if defined(DOOMO_PLATFORM_GBA)
-        solid_dirty = 1;
+        solid_refresh((unsigned)idx);
 #endif
         actor_gore(idx, overkill);
         audio_sfx(SFX_DEMON_DIE);

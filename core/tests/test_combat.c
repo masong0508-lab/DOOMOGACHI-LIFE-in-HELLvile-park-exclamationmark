@@ -7,6 +7,7 @@
  * through their menus. Screens land in the test tmp dir. */
 #include "test.h"
 #include "../src/combat_int.h"
+#include "../src/actor_stripes.h"
 #include "../src/weld_int.h"
 
 static void frame(uint32_t b) { plat_begin_frame(); doomo_frame(b); plat_end_frame(); }
@@ -787,6 +788,36 @@ TEST(combat_cathedral_distance_reuse_matches_los_and_strict_order)
             CHECK_EQ(got, want ? d : limit);
             if (test_failed_now()) return;
         }
+    }
+}
+
+TEST(combat_incremental_stripes_match_rebuild)
+{
+    ActorStripes live = {0}, ref;
+    int x[ACTOR_MAX] = {0}, y[ACTOR_MAX] = {0};
+    uint8_t radius[ACTOR_MAX] = {0}, used[ACTOR_MAX] = {0};
+    uint32_t seed = 0x37bf81cdu;
+    unsigned i, k;
+    for (i = 0; i < 12000; ++i) {
+        unsigned slot = trace_test_next(&seed) % ACTOR_MAX;
+        if (i % 3u == 0) {
+            used[slot] = 0;
+            actor_stripes_remove(&live, slot);
+        } else {
+            used[slot] = 1;
+            x[slot] = (int)(trace_test_next(&seed) % 4352u) - 128;
+            y[slot] = (int)(trace_test_next(&seed) % 4352u) - 128;
+            radius[slot] = (uint8_t)(trace_test_next(&seed) % 64u);
+            actor_stripes_set(&live, slot, x[slot], y[slot], radius[slot]);
+        }
+        actor_stripes_reset(&ref);
+        for (k = 0; k < ACTOR_MAX; ++k) if (used[k])
+            actor_stripes_set(&ref, k, x[k], y[k], radius[k]);
+        CHECK_EQ(live.largest, ref.largest);
+        CHECK(!memcmp(live.bits, ref.bits, sizeof live.bits));
+        CHECK(!memcmp(live.place, ref.place, sizeof live.place));
+        CHECK(!memcmp(live.count, ref.count, sizeof live.count));
+        if (test_failed_now()) return;
     }
 }
 

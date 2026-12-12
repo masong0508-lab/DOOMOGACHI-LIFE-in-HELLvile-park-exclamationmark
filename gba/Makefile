@@ -1146,12 +1146,22 @@ profile-cathedral-opening: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
 	$(NM_SYMS)
 	@mkdir -p $(SHOTS)/cathedral_opening
-	awk '/^fps start$/{exit} {print}' $(GBA)/harness/scripts/breach_cathedral.txt > $(BUILD)/cathedral_opening_profile.txt
+	sed -n '/^fps start/q; p' $(GBA)/harness/scripts/breach_cathedral.txt > $(BUILD)/cathedral_opening_profile.txt
 	@printf '\nfps start\nprofile %s\nfps cathedral opening sample\nshot cathedral_opening_profile\n' $(CATHEDRAL_PROFILE_N) >> $(BUILD)/cathedral_opening_profile.txt
 	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(BUILD)/cathedral_opening_profile.txt \
 	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/cathedral_opening --worklog --require-3d-floor --quiet \
 	    > $(BUILD)/cathedral_opening_profile.log 2>&1 || { tail -n 60 $(BUILD)/cathedral_opening_profile.log; exit 1; }
 	@cat $(BUILD)/cathedral_opening_profile.log
+
+.PHONY: test-cathedral-opening-player
+test-cathedral-opening-player: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
+	@mkdir -p $(SHOTS)/cathedral_opening
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/cathedral_opening_player.txt \
+	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/cathedral_opening --worklog --require-3d-floor --no-fps-gates --quiet \
+	    > $(BUILD)/cathedral_opening_player.log 2>&1 || { tail -n 60 $(BUILD)/cathedral_opening_player.log; exit 1; }
+	@grep '^harness: fps cathedral opening player' $(BUILD)/cathedral_opening_player.log
 
 .PHONY: test-breach-player
 test-breach-player: harness
