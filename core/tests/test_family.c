@@ -1062,6 +1062,30 @@ TEST(family_close_pool_members_choose_friendly_time_together)
     CHECK(family_squabble_pending());
 }
 
+TEST(family_mixed_housemates_can_enjoy_time_together)
+{
+    int a, b, ma, mb, edges, social;
+    fresh_free_play();
+    a = adult_open(0);
+    b = add_adult_helper();
+    CHECK(a >= 0 && b >= FAMILY_POOL_FIRST);
+    if (a < 0 || b < FAMILY_POOL_FIRST) return;
+    CHECK(family_add(a, FAMROLE_HOUSEMATE, LIFE_ADULT) >= 0);
+    family_bond_add(a, 5);
+    family_bond_add(b, 3);
+    ma = family_mood(a); mb = family_mood(b);
+    edges = doomo_town.edge_count;
+    social = town_res(a)->stat[STAT_SOCIAL];
+    family_freewill_set(FAMILY_WILL_NORMAL);
+    sim_s.rng.s = 3224;
+    CHECK_EQ(family_events_daily(), 1);
+    CHECK(!family_squabble_pending());
+    CHECK_EQ(family_mood(a), ma + 2);
+    CHECK_EQ(family_mood(b), mb + 2);
+    CHECK_EQ(doomo_town.edge_count, edges);
+    CHECK_EQ(town_res(a)->stat[STAT_SOCIAL], social);
+}
+
 TEST(family_friendly_town_event_uses_actual_relationship)
 {
     int a, b, ma, mb;
