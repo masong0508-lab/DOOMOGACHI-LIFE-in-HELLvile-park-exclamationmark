@@ -339,3 +339,25 @@ bitset words. Native LOS fixtures cover moving geometry and strict
 distance ties on four heavy maps. The real opening replay and
 manual-player combat still require the native CI build and mGBA
 measurements; no FPS increase is claimed from source changes alone.
+
+## Opening encounter: short sight rays and static grid edges
+
+This follow-up preserves the same opening replay and combat state.
+For GBA and native hit-check, a sight ray no longer needs the three
+normalization divides and grid march when its length is at most two
+cells and the existing padded camera-clearance box proves the whole
+path is open and static. Doors, lifts, walls, map edges, uncertain
+floor/ceiling contacts and longer rays retain the original exact
+trace. Grid-aligned ray starts also skip unnecessary wide products
+when their first crossing is exactly zero or one full cell away.
+
+The demo planner uses linear neighbour offsets and an inline static
+edge check for ordinary floors; mover-dependent edges still go
+through the live door/lift path. Visit order, priorities and queue
+behavior are unchanged. Native fixtures compare 32,768 short rays
+across four heavy maps against the reference DDA, and check 100,000
+static edge contracts, including dynamic fallback and lava.
+
+These are source and test changes, not a measured FPS result.
+The existing opening benchmark must still be run on the resulting
+GBA ROM. Neither the 120x80 floor nor the encounter is reduced.

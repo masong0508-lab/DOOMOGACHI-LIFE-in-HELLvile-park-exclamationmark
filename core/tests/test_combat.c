@@ -7,6 +7,7 @@
  * through their menus. Screens land in the test tmp dir. */
 #include "test.h"
 #include "../src/combat_int.h"
+#include "../src/combat_bot_grid.h"
 #include "../src/weld_int.h"
 
 static void frame(uint32_t b) { plat_begin_frame(); doomo_frame(b); plat_end_frame(); }
@@ -710,6 +711,73 @@ TEST(combat_open_camera_arms_match_full_trace)
         cell->wall = 1;
         CHECK(!cw_camera_open_box(x, y, 0, x, y, INT2FIX(16)));
         *cell = original;
+    }
+}
+
+TEST(combat_short_clear_los_matches_reference)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+        MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint32_t seed = 0x63bdea19u;
+    unsigned m, i, clear = 0, blocked = 0;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 8192; ++i) {
+            fix16 x0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.w * CELLU));
+            fix16 y0 = (fix16)(trace_test_next(&seed) % INT2FIX(doomo_map.h * CELLU));
+            int angle = (int)(trace_test_next(&seed) & DOOMO_ANG_MASK);
+            int length = 4 + (int)(trace_test_next(&seed) % 125u);
+            fix16 x1 = x0 + fx_cos(angle) * length;
+            fix16 y1 = y0 + fx_sin(angle) * length;
+            int z0, z1, want;
+            if ((i & 31u) == 0) map_tick(&doomo_map);
+            if ((i & 7u) == 0) {
+                x0 = (x0 & -INT2FIX(CELLU)) + ((i & 8u) ? 1 : -1);
+                x1 = x0 + fx_cos(angle) * length;
+            }
+            z0 = cw_floor(FIX2INT(x0) / CELLU, FIX2INT(y0) / CELLU) +
+                 (int)(trace_test_next(&seed) % 81u) - 8;
+            z1 = z0 + (int)(trace_test_next(&seed) % 65u) - 32;
+            want = reference_los(x0, y0, z0, x1, y1, z1);
+            CHECK_MSG(cw_los(x0, y0, z0, x1, y1, z1) == want,
+                      "short LOS map %d case %u", ids[m], i);
+            if (want) ++clear; else ++blocked;
+            if (test_failed_now()) return;
+        }
+    }
+    CHECK(clear > 100);
+    CHECK(blocked > 100);
+}
+
+TEST(combat_bot_static_grid_matches_height_contract)
+{
+    uint32_t seed = 0x1d83ace7u;
+    unsigned i;
+    for (i = 0; i < 100000; ++i) {
+        DoomoCell cur = {0}, n = {0};
+        int allow = (int)(i & 1u), from, to, ceiling, expected;
+        cur.floor_h = (int8_t)trace_test_next(&seed);
+        n.floor_h = (int8_t)trace_test_next(&seed);
+        n.ceil_h = (int8_t)trace_test_next(&seed);
+        n.ceil_tex = i % 5u == 0 ? DOOMO_TEX_SKY : TEX_BONE_WALL;
+        cur.flags = (uint8_t)trace_test_next(&seed);
+        n.flags = (uint8_t)trace_test_next(&seed);
+        n.wall = i % 11u == 0;
+        from = cur.floor_h * DOOMO_HEIGHT_STEP;
+        to = n.floor_h * DOOMO_HEIGHT_STEP;
+        ceiling = n.ceil_tex == DOOMO_TEX_SKY ? SKY_CEIL :
+                  n.ceil_h * DOOMO_HEIGHT_STEP;
+        if (n.wall || ((n.flags & CELL_LAVA) && !allow)) expected = 0;
+        else if ((cur.flags & CELL_LIFT) || (n.flags & (CELL_LIFT | CELL_DOOR))) expected = -1;
+        else expected = to - from <= DOOMO_STEP_UP &&
+                        ceiling - (from > to ? from : to) >= DOOMO_CROUCH_HEIGHT;
+        CHECK_EQ(bot_static_edge(&cur, &n, allow), expected);
+        if (test_failed_now()) return;
     }
 }
 

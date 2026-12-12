@@ -349,8 +349,14 @@ static void trace_axis32(int32_t origin, int32_t direction, uint32_t *delta, uin
      * floor(f*q/span) underestimates floor((f << 16)/a) by at most
      * one. Correct that one exactly: one division instead of two. */
     q = (uint32_t)trace_pos_div64((int64_t)CELLU << 32, a);
-    s = (uint32_t)(((uint64_t)f * q) >> 22);
-    if ((uint64_t)(s + 1u) * a <= ((uint64_t)f << 16)) ++s;
+    /* Exact cell-edge origins need neither wide multiplication.
+     * At f=0 the side distance is zero; at f=span it is delta. */
+    if (!f) s = 0;
+    else if (f == span) s = q;
+    else {
+        s = (uint32_t)(((uint64_t)f * q) >> 22);
+        if ((uint64_t)(s + 1u) * a <= ((uint64_t)f << 16)) ++s;
+    }
     *delta = q;
     *side = s;
 }
@@ -418,6 +424,18 @@ static int cw_los_dist(fix16 x0, fix16 y0, int z0, fix16 ddx, fix16 ddy,
 {
     fix16 d, dirx, diry, slope;
     if (dist < INT2FIX(4)) return 1;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    /* A short sight ray can bypass its three normalizing divides
+     * and DDA when the entire padded endpoint box is clear. The
+     * existing camera clearance helper rejects walls, movers, map
+     * edges and floor/ceiling contacts, with a full unit of slack
+     * for normalization and grid-crossing rounding. Bound the box
+     * to two cells of ray length so a failed proof stays cheap.
+     * Long, obstructed and dynamic rays retain the original trace. */
+    if (dist <= INT2FIX(2 * CELLU) &&
+        cw_camera_open_box(x0, y0, INT2FIX(z0),
+                           x0 + ddx, y0 + ddy, INT2FIX(z1))) return 1;
+#endif
     dirx = FIXDIV(ddx, dist);
     diry = FIXDIV(ddy, dist);
     slope = FIXDIV(INT2FIX(z1 - z0), dist);
