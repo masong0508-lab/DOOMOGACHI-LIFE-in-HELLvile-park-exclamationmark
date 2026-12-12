@@ -78,10 +78,19 @@ static inline void solid_drop(unsigned i)
     uint32_t bit = 1u << (i & 31);
     unsigned word = i >> 5;
     const DoomoActor *a;
+    uint32_t *xb, *yb;
     if (solid_dirty || !(solid_live[word] & bit)) return;
     a = &doomo_actors[i];
-    solid_bits[0][solid_stripe(FIX2INT(a->x))][word] &= ~bit;
-    solid_bits[1][solid_stripe(FIX2INT(a->y))][word] &= ~bit;
+    xb = &solid_bits[0][solid_stripe(FIX2INT(a->x))][word];
+    yb = &solid_bits[1][solid_stripe(FIX2INT(a->y))][word];
+    /* A script may have retired and moved a slot without announcing
+     * the old position. Do not keep an orphaned bit in that case. */
+    if (!(*xb & bit) || !(*yb & bit)) {
+        solid_dirty = 1;
+        return;
+    }
+    *xb &= ~bit;
+    *yb &= ~bit;
     solid_live[word] &= ~bit;
     /* A high-water radius is conservative. A later full rebuild will
      * shrink it; removing a body never needs to search all other slots. */

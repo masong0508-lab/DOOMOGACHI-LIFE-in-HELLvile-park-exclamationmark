@@ -89,6 +89,16 @@ TEST(combat_collision_index_updates_lifecycle_without_rebuilding)
     CHECK(solid_contains(x0, y, late));
     CHECK(!solid_contains(x1, y, late));
     CHECK_EQ(actor_solid_rebuilds(), 2);
+
+    /* A retired slot's old position might already have been replaced
+     * by a script. Recover conservatively rather than leaving ghosts. */
+    doomo_actors[late].flags = 0;
+    doomo_actors[late].x = x1;
+    recycled = actor_spawn_demon(THING_IMPLING, x1, y, 0, 0, 0);
+    CHECK_EQ(recycled, late);
+    CHECK(solid_contains(x1, y, recycled));
+    CHECK(!solid_contains(x0, y, recycled));
+    CHECK_EQ(actor_solid_rebuilds(), 3);
 }
 
 TEST(combat_live_view_keeps_awakened_demons)
