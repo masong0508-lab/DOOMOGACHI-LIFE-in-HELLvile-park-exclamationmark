@@ -843,6 +843,50 @@ TEST(combat_short_clear_los_matches_reference)
     CHECK(blocked > 100);
 }
 
+/* Native hit-check core compiles both planner implementations. */
+extern int combat_bot_packed_search_parity(const uint8_t *priorities,
+                                           int earliest, int allow_lava);
+TEST(combat_bot_packed_visit_matches_original_search)
+{
+    static const int ids[] = { MAPID_BONE_CATHEDRAL, MAPID_BONE_CAPITAL,
+                               MAPID_GRAVEYARD_SHIFT, MAPID_SUGAR_RUSH_SEWERS };
+    uint8_t targets[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 2];
+    uint32_t seed = 0x73cae10du;
+    unsigned m, i;
+    for (m = 0; m < sizeof ids / sizeof ids[0]; ++m) {
+        int cx, cy;
+        map_load_def(doomo_maps[ids[m]]);
+        for (cy = 0; cy < doomo_map.h; ++cy)
+            for (cx = 0; cx < doomo_map.w; ++cx)
+                if (doomo_map.cells[cy * doomo_map.w + cx].flags & (CELL_DOOR | CELL_LIFT))
+                    map_use(&doomo_map, cx, cy);
+        for (i = 0; i < 256; ++i) {
+            int k, earliest = 7, n = doomo_map.w * doomo_map.h;
+            if ((i & 3u) == 0) map_tick(&doomo_map);
+            doomo_player.keys = (uint8_t)(i & 3u);
+            cx = (int)(trace_test_next(&seed) % doomo_map.w);
+            cy = (int)(trace_test_next(&seed) % doomo_map.h);
+            doomo_player.x = INT2FIX(cx * CELLU + CELLU / 2);
+            doomo_player.y = INT2FIX(cy * CELLU + CELLU / 2);
+            memset(targets, 0, sizeof targets);
+            for (k = 0; k < 1 + (int)(i % 32u); ++k) {
+                unsigned cell = trace_test_next(&seed) % (unsigned)n;
+                unsigned shift = (cell & 1u) * 4u;
+                unsigned rank = 1u + trace_test_next(&seed) % 6u;
+                unsigned old = (targets[cell >> 1] >> shift) & 7u;
+                if (!old || rank < old)
+                    targets[cell >> 1] = (uint8_t)((targets[cell >> 1] & ~(15u << shift)) | (rank << shift));
+                if ((int)rank < earliest) earliest = (int)rank;
+            }
+            CHECK_MSG(combat_bot_packed_search_parity(targets, earliest, 0),
+                      "safe packed flood map %d case %u", ids[m], i);
+            CHECK_MSG(combat_bot_packed_search_parity(targets, earliest, 1),
+                      "lava packed flood map %d case %u", ids[m], i);
+            if (test_failed_now()) return;
+        }
+    }
+}
+
 TEST(combat_bot_static_grid_matches_height_contract)
 {
     uint32_t seed = 0x1d83ace7u;

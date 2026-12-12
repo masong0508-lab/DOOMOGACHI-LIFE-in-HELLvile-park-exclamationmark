@@ -427,3 +427,24 @@ full trace or a game FPS result. The real-map regression suite
 adds 32,768 sloped cases including live movers, steep and shallow
 slopes, fractional contacts and grid ties. GBA ROM performance
 still requires the unchanged replay and actual player measurements.
+
+## Integrated performance pass and packed pathfinding
+
+The independent native/GBA CI runs for PRs #37, #38 and #39 passed.
+The #37 real-player opening fixture measured 26.9 FPS first person
+and 27.2 FPS third person, while #38's automated opening measured
+12.1 FPS at 28.1 logic TPS. These are separate workloads/builds.
+The #37 opening CPU profile showed 13.4% in BFS and 3.3% in
+passability, making demo navigation a measured bottleneck.
+
+Reuse the unused high bit of each priority nibble as a visited bit
+and unroll the four neighbour checks in the ARM search loop. Keep
+the existing 4 KiB arena and exact E,S,W,N ordering, queue limit,
+lava retry and dynamic mover rules. The legacy reach bitmap is
+materialized only when saving a complete enclosed flood. Native
+hit-check compares the old and new algorithms on 2,048 live-map
+searches, including exact visited prefixes, chosen directions,
+priority, keys and moving geometry. Full emulator timing is still
+required. This change accelerates the demo planner only; real
+player rendering and enemy simulation are covered by the merged
+earlier changes and are measured separately.
