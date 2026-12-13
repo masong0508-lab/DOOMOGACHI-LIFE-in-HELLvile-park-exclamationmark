@@ -48,6 +48,10 @@ Press **R** on the title for the current player. At home, use **B → Up → STA
 * Try the voice in the booth. The studio and park use that player's sound. Movement affects turning in the games, attitude affects dash recovery and expression changes the preview.
 * A applies your changes. B discards the draft. Save with START after returning to the notebook or field. Quick wardrobe edits change just the selected layers.
 
+### Compare eight choices at a time
+
+On an editable row, tap **START twice**. Given name opens the keyboard. Other options open a gallery. Each part is drawn on the player you are editing. A small teal mark shows the current choice, and the gold frame follows your cursor. Move with the D-pad and use L / R to turn pages. On appearance rows the view button rotates among the face, outfit and rear views. Voice rows play a sample as you browse. A copies the selection to your draft. B goes back without changing the row. Apply the draft and save as usual.
+
 ## Play in United Park
 
 Press **L** at the title, or **B → Select** from anywhere in the district. Choose a game and press A. Each run leaves your field position, supplies, day and current assignment intact. During a run steer with the D-pad, jump with A and dash with R. The bar above the controls refills as your dash recovers. B pauses, then A resumes or B quits. You can also jump and dash on open stretches of the 3D walk.
@@ -61,6 +65,12 @@ Press **L** at the title, or **B → Select** from anywhere in the district. Cho
 Chain pickups within 2.2 seconds for bigger scores. Catches in the air earn an extra 40 points. A perfect finish pays out the time left. Save personal bests with START at the results screen. A immediately retries. Under **Coat and aura → Trail**, Auto wears your highest unlocked trail during movement. Pick an earned trail or turn it off.
 
 Existing household saves still load. The first saved custom player or personal best uses the new HFS1-P record. Back up your old save before using this build if you plan to return to an earlier version. It keeps the same 512-byte envelope and uses the space reserved for eight unoccupied members of this two-person story.
+
+### Park Rivals
+
+Choose any of the three events and use **Select** in the games lobby (**Y** on Dreamcast). Two people can share one controller, or you can play both turns yourself. The current story player goes first. Pass the controller at the handoff. The clock stays stopped until the second player starts. The second player sees the first score beside P2 during the run. The higher score wins, and ties are possible.
+
+Both residents use their own appearances, handling, voices and trails. Press START on the result to save both personal bests, A for a rematch or B to pick a different event. The individual scores and unlocks persist. The match itself ends when you leave. Your campaign character stays on the same job throughout.
 
 ## Read the household at a glance
 

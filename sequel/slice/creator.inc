@@ -27,8 +27,8 @@ static const struct Group { const char *title; unsigned count; uint8_t row[8]; }
     {"Favorites",6,{ROW(food),ROW(hobby),ROW(music),ROW(favorite),ROW(fear),ROW(motto)}}
 };
 #undef ROW
-enum { GROUPS=sizeof groups/sizeof groups[0], EDIT_ROWS, EDIT_TOOLS, EDIT_NAME, EDIT_CARD };
-static const char *const tools[]={"Edit name","Shuffle page","Shuffle look","Undo shuffle","Reset look","Player card"};
+enum { GROUPS=sizeof groups/sizeof groups[0], EDIT_ROWS, EDIT_TOOLS, EDIT_NAME, EDIT_CARD, EDIT_GALLERY };
+static const char *const tools[]={"Edit name","Shuffle page","Shuffle look","Undo tool","Reset look","Player card"};
 static const char keyboard[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789- ";
 static struct {
     HoofProfile draft,undo;
@@ -106,16 +106,21 @@ static void species_shape(uint8_t *v,unsigned species)
     v[HP_skin]=doomo_species_info[species].default_skin;
 }
 
-static void field_update(unsigned field,unsigned value)
+static void draft_value(HoofProfile *p,unsigned field,unsigned value)
 {
-    uint8_t *v=maker.draft.v;
-    if (field==HP_trail && !hoof_trail_available(&maker.draft,value)) return;
+    uint8_t *v=p->v;
+    if (field==HP_trail && !hoof_trail_available(p,value)) return;
     if (field>=BLUSH_BIT) {
         unsigned bit=1u<<(field-BLUSH_BIT);
         v[HP_cheeks]=(uint8_t)((v[HP_cheeks]&~bit)|(value ? bit : 0));
     } else v[field]=(uint8_t)value;
     if (field==HP_species) species_shape(v,value);
-    if (field==HP_month && v[HP_day]>=field_limit(HP_day)) v[HP_day]=(uint8_t)(field_limit(HP_day)-1u);
+    if (field==HP_month && v[HP_day]>=hoof_month_days(value)) v[HP_day]=(uint8_t)(hoof_month_days(value)-1u);
+}
+
+static void field_update(unsigned field,unsigned value)
+{
+    draft_value(&maker.draft,field,value);
     if ((field>=HP_pitch && field<=HP_volume) || field==HP_speech || field==HP_quirk) maker.sound=25;
     maker.dirty=1;
 }
@@ -167,6 +172,8 @@ static void creator_tool(void)
     maker.dirty=1;
 }
 
+#include "gallery.inc"
+
 static void creator_input(uint32_t pressed,uint32_t held)
 {
     const struct Group *g=&groups[maker.tab];
@@ -175,11 +182,13 @@ static void creator_input(uint32_t pressed,uint32_t held)
     uint32_t arrows=held&(BTN_UP|BTN_DOWN|BTN_LEFT|BTN_RIGHT);
     if (!arrows || (arrows&pressed)) maker.repeat=0;
     else if (++maker.repeat>=14 && !(maker.repeat%3)) pressed|=arrows;
-    if (maker.mode==EDIT_NAME) type_name(pressed);
+    if (maker.mode==EDIT_GALLERY) gallery_input(field,pressed);
+    else if (maker.mode==EDIT_NAME) type_name(pressed);
     else if (maker.mode==EDIT_CARD) {
         if (pressed&(BTN_A|BTN_B|BTN_START)) maker.mode=EDIT_ROWS;
     } else if (maker.mode==EDIT_TOOLS) {
-        if (pressed&(BTN_START|BTN_B)) maker.mode=EDIT_ROWS;
+        if (pressed&BTN_START) gallery_open(field);
+        else if (pressed&BTN_B) maker.mode=EDIT_ROWS;
         else if (pressed&BTN_UP) maker.tool=(maker.tool+5)%6;
         else if (pressed&BTN_DOWN) maker.tool=(maker.tool+1)%6;
         else if (pressed&BTN_A) creator_tool();
@@ -214,7 +223,10 @@ static void creator_input(uint32_t pressed,uint32_t held)
     }
     if (maker.sound) {
         unsigned t=25-maker.sound;
-        HoofTone tone=hoof_voice(&maker.draft,(HoofTone){t<12 ? 330 : 494,10,0},t%12);
+        HoofProfile voice=maker.draft;
+        if (maker.mode==EDIT_GALLERY && field>=HP_pitch && field<=HP_volume)
+            voice.v[field]=(uint8_t)gallery.cursor;
+        HoofTone tone=hoof_voice(&voice,(HoofTone){t<12 ? 330 : 494,10,0},t%12);
         if (!--maker.sound) tone=(HoofTone){0};
         plat_tone(0,tone.hz,tone.vol,tone.wave);
     }
@@ -309,6 +321,7 @@ static void draw_creator(void)
 {
     const struct Group *g=&groups[maker.tab];
     unsigned f=g->row[maker.row], v=field_value(f);
+    if (maker.mode==EDIT_GALLERY) { draw_gallery(f); return; }
     plat_clear(INK);
     plat_text(6,6,"CREATOR",MINT);
     plat_text(61,6,maker.draft.name,PAPER);
@@ -347,7 +360,7 @@ static void draw_creator(void)
             if (i==maker.tool) plat_rect(108,y-3,126,15,TEAL);
             plat_text(115,y,tools[i],i==maker.tool ? PAPER : INK);
         }
-        plat_text(7,141,HOOF_A_KEY " Choose    " HOOF_B_KEY " Back",MINT);
+        plat_text(7,141,HOOF_A_KEY " Choose   " HOOF_B_KEY " Back   START Gallery",MINT);
         return;
     }
     plat_text(139,6,g->title,GOLD);
@@ -373,5 +386,5 @@ static void draw_creator(void)
             plat_rect(217,114,14,8,PAL_PAINT(v,1));
     }
     plat_text(6,137,HOOF_LINE_KEYS " Page   " HOOF_VIEW_KEY " View   START Tools",MINT);
-    plat_text(6,149,"<> Edit   " HOOF_A_KEY " Apply   " HOOF_B_KEY " Cancel",PAPER);
+    plat_text(6,149,"<> Edit " HOOF_A_KEY " Apply " HOOF_B_KEY " Back  2xSTART Grid",PAPER);
 }

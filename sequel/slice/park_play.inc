@@ -2,6 +2,24 @@
  * landscape as a normal walk. Leave the campaign where the player parked it. */
 static ParkPlay play;
 static enum Page play_back;
+/* A match borrows both residents, never the active story role. The first
+ * result is local to this pair of runs. Individual records save as usual. */
+static struct {
+    unsigned turn;
+    int first,prize;
+} rivals;
+
+static unsigned runner(void)
+{
+    return rivals.turn==2 ? 1u-actor() : actor();
+}
+
+static void games_lobby(void)
+{
+    rivals.turn=0;
+    play.state=LOBBY;
+    notice_ticks=0;
+}
 static const char *const sports[]={"GATE DASH","FIREFLY RUSH","STAR CATCH"};
 static const int gate_x[]={1120,1056,1056,1160,1224,1184,1088,1024,1120};
 static const int fall_x[]={1110,1176,1030,1150,1230,1068,1150,998,1188,1090,1238,1080};
@@ -13,14 +31,15 @@ static void play_open(enum Page back)
     play_back=back;
     play=(ParkPlay){0};
     page=PARK_ARCADE;
-    notice_ticks=0;
+    games_lobby();
 }
 
 static void play_start(void)
 {
+    notice_ticks=0;
     int mode=play.mode;
     play=(ParkPlay){.mode=mode,.state=RUNNING,.dir=3,.clock=30*(mode==STARFALL ? 30 : 40)};
-    play.trail=hoof_trail(&game.profile[actor()]);
+    play.trail=hoof_trail(&game.profile[runner()]);
     if (mode==SLALOM) {
         play.x=1120; play.y=920;
         play.total=(int)(sizeof gate_x/sizeof gate_x[0]);
@@ -43,7 +62,7 @@ static void play_start(void)
 
 static void play_finish(void)
 {
-    uint16_t *best=&game.profile[actor()].best[play.mode];
+    uint16_t *best=&game.profile[runner()].best[play.mode];
     play.state=RESULTS;
     if (play.won==play.total) play.points+=play.clock/3;
     if (play.points>*best) {
@@ -52,6 +71,13 @@ static void play_finish(void)
         *best=(uint16_t)play.points;
         play.record=1;
     }
+    if (rivals.turn==1) {
+        rivals.first=play.points;
+        rivals.prize=play.unlocked;
+        rivals.turn=2;
+        play.state=HANDOFF;
+    }
+    hoof_platform_logf("Hoof: park turn %u",rivals.turn);
     plat_tone(0,0,0,0);
     hoof_platform_logf("Hoof: park games finish score=%d hits=%d",play.points,play.won);
 }
@@ -59,7 +85,7 @@ static void play_finish(void)
 static void play_sound(int hz,int ticks)
 {
     play.sound=ticks;
-    HoofTone t=hoof_voice(&game.profile[actor()],(HoofTone){(uint16_t)hz,8,WAVE_TRIANGLE},8);
+    HoofTone t=hoof_voice(&game.profile[runner()],(HoofTone){(uint16_t)hz,8,WAVE_TRIANGLE},8);
     plat_tone(0,t.hz,t.vol,t.wave);
 }
 
@@ -127,21 +153,34 @@ static int accelerate(int v,int goal,int change)
 
 static void play_input(uint32_t pressed,uint32_t held)
 {
+    if (play.state==HANDOFF) {
+        if (pressed&BTN_B) games_lobby();
+        else if (pressed&BTN_A) play_start();
+        else if (pressed&BTN_START) save();
+        return;
+    }
     if (play.state==LOBBY) {
         if (pressed&BTN_B) { page=play_back; notice_ticks=0; }
         else if (pressed&BTN_A) play_start();
-        else if (pressed&(BTN_RIGHT|BTN_DOWN|BTN_R)) play.mode=(play.mode+1)%HOOF_RACES;
+        else if (pressed&HOOF_VIEW_BUTTON) {
+            rivals.turn=1;
+            play.state=HANDOFF;
+        } else if (pressed&(BTN_RIGHT|BTN_DOWN|BTN_R)) play.mode=(play.mode+1)%HOOF_RACES;
         else if (pressed&(BTN_LEFT|BTN_UP|BTN_L)) play.mode=(play.mode+HOOF_RACES-1)%HOOF_RACES;
         return;
     }
     if (play.state==RESULTS) {
-        if (pressed&BTN_A) play_start();
+        if (pressed&BTN_B) games_lobby();
         else if (pressed&BTN_START) save();
-        else if (pressed&BTN_B) { play.state=LOBBY; notice_ticks=0; }
+        else if ((pressed&BTN_A) && rivals.turn) {
+            rivals.turn=1;
+            notice_ticks=0;
+            play.state=HANDOFF;
+        } else if (pressed&BTN_A) play_start();
         return;
     }
     if (play.state==PAUSED) {
-        if (pressed&BTN_B) play.state=LOBBY;
+        if (pressed&BTN_B) games_lobby();
         else if (pressed&(BTN_A|BTN_START)) play.state=RUNNING;
         return;
     }
@@ -150,7 +189,7 @@ static void play_input(uint32_t pressed,uint32_t held)
         plat_tone(0,0,0,0);
         return;
     }
-    const HoofProfile *p=&game.profile[actor()];
+    const HoofProfile *p=&game.profile[runner()];
     int change=p->name[0] && p->v[HP_movement]>10 ? 3 : 2;
     int dx=!!(held&BTN_RIGHT)-!!(held&BTN_LEFT),dy=!!(held&BTN_DOWN)-!!(held&BTN_UP);
     if (play.mode==STARFALL) dy=0;
@@ -186,6 +225,40 @@ static void play_input(uint32_t pressed,uint32_t held)
     if (!--play.clock || play.won==play.total) play_finish();
 }
 
+static void draw_match(void)
+{
+    int done=play.state==RESULTS;
+    int tied=done && play.points==rivals.first;
+    unsigned winner=play.points>rivals.first;
+    plat_clear(INK);
+    plat_text(6,6,"PARK RIVALS",MINT);
+    plat_text(152,6,sports[play.mode],GOLD);
+    for (unsigned i=0;i<2;++i) {
+        unsigned id=i ? 1-actor() : actor();
+        int x=5+(int)i*117;
+        int lead=done ? !tied && i==winner : i+1==rivals.turn;
+        plat_rect(x,22,112,93,lead ? GOLD : PAPER);
+        plat_rect(x+3,25,106,87,TEAL);
+        plat_rect(x+3,91,106,21,lead ? GOLD : MINT);
+        plat_text(x+9,30,i ? "P2" : "P1",PAPER);
+        plat_text(x+56,30,resident(id),PAPER);
+        plat_image(x+40,41,&bodies[id*16],2,0,0);
+        if (done || (!i && rivals.turn==2)) {
+            number(x+9,98,i ? play.points : rivals.first,INK);
+            if (i ? play.unlocked : rivals.prize) plat_text(x+52,98,"+ Trail",INK);
+        } else plat_text(x+9,98,lead ? "Your turn" : "Up next",INK);
+    }
+    if (done) {
+        plat_text(7,121,tied ? "Tie game!" : winner ? "Player 2 wins!" : "Player 1 wins!",GOLD);
+        plat_text(7,134,notice_ticks ? notice : "START Save both records",PAPER);
+        plat_text(7,148,HOOF_A_KEY " Rematch   " HOOF_B_KEY " Games",MINT);
+    } else {
+        plat_text(7,121,rivals.turn==1 ? "Player 1 goes first" : "Pass the pad to Player 2",GOLD);
+        plat_text(7,134,notice_ticks ? notice : rivals.turn==1 ? "Highest score wins the match." : "Beat the score on the left.",PAPER);
+        plat_text(7,148,HOOF_A_KEY " Start turn   " HOOF_B_KEY " Games",MINT);
+    }
+}
+
 static void draw_play(void)
 {
     static const char *const prizes[]={"Ribbon trail","Firefly trail","Comet trail"};
@@ -199,16 +272,20 @@ static void draw_play(void)
         "Move freely. Chain catches for more.",
         "Left / right under the falling stars."
     };
-    const HoofProfile *p=&game.profile[actor()];
+    const HoofProfile *p=&game.profile[runner()];
+    if (play.state==HANDOFF || (play.state==RESULTS && rivals.turn)) {
+        draw_match();
+        return;
+    }
     if (play.state==LOBBY || play.state==RESULTS) {
         int result=play.state==RESULTS;
         plat_clear(INK);
         plat_text(8,7,result ? play.record ? "PERSONAL BEST" : "FINISH" : "UNITED PARK / PLAY",GOLD);
-        plat_text(185,7,resident(actor()),PAPER);
+        plat_text(185,7,resident(runner()),PAPER);
         plat_rect(5,21,230,91,PAPER);
         plat_rect(8,24,66,85,TEAL);
         plat_rect(8,90,66,19,MINT);
-        plat_image(17,25,&bodies[actor()*16],3,0,0);
+        plat_image(17,25,&bodies[runner()*16],3,0,0);
         if (result) {
             plat_text(82,28,sports[play.mode],TEAL);
             plat_text(82,48,"Score",INK); number(171,48,play.points,TEAL);
@@ -236,11 +313,11 @@ static void draw_play(void)
             plat_text(68,131,prizes[play.mode],PAPER);
         } else plat_text(8,131,"Play again or pick a new game.",PAPER);
         plat_text(8,146,notice_ticks ? notice : result ? HOOF_A_KEY " Retry   " HOOF_B_KEY " Games" :
-            "D-pad Pick   " HOOF_A_KEY " Play   " HOOF_B_KEY " Back",GOLD);
+            HOOF_A_KEY " Solo   " HOOF_VIEW_KEY " Rivals   " HOOF_B_KEY " Back",GOLD);
         return;
     }
     unsigned frame=play.air ? 1u : (unsigned)play.stride/8;
-    const DoomoImage *pose=&bodies[actor()*16+play.dir*4+frame];
+    const DoomoImage *pose=&bodies[runner()*16+play.dir*4+frame];
     hoof_park_phase((unsigned)play.stride);
     hoof_park_view(play.x,play.y,pose,0,0,0,0,play.dir,NULL,&play,park_lift(play.air));
     plat_rect(0,0,240,15,INK);
@@ -263,6 +340,9 @@ static void draw_play(void)
         if (play.mode!=STARFALL) plat_text(94,131,y<-18 ? "UP" : y>18 ? "DOWN" : "",MINT);
         if (t->type==HURDLE || t->type==HIGH_FLY) plat_text(141,131,"JUMP",GOLD);
     }
-    if (play.flash) plat_text(188,131,play.flash<0 ? "OUCH" : "NICE",GOLD);
+    if (rivals.turn) {
+        plat_text(178,131,rivals.turn==1 ? "P1" : "P2",GOLD);
+        if (rivals.turn==2) number(199,131,rivals.first,PAPER);
+    } else if (play.flash) plat_text(188,131,play.flash<0 ? "OUCH" : "NICE",GOLD);
     plat_text(6,146,HOOF_A_KEY " Jump   " HOOF_R_KEY " Dash   " HOOF_B_KEY " Pause",PAPER);
 }

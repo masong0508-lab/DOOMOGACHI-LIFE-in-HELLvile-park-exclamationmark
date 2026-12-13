@@ -693,6 +693,57 @@ static void park_journey(void)
     CHECK(!memcmp(&before,live,sizeof before));
 }
 
+static void gallery_match(void)
+{
+    HoofSlice before=*live;
+    unsigned id=live->world.campaign.life.actor;
+    press(BTN_B); press(BTN_UP); press(BTN_START);
+    press(BTN_UP);
+    for (int i=0;i<16;++i) {
+        press(BTN_START); press(BTN_START);
+        check_scene_text("GALLERY");
+        for (int j=0;j<9;++j) { hoof_game_tick(0); hoof_game_draw(0); }
+        press(BTN_LEFT); press(BTN_R); press(BTN_DOWN);
+        press(HOOF_VIEW_BUTTON);
+        check_scene_text("GALLERY");
+        press(HOOF_VIEW_BUTTON); press(BTN_L); press(BTN_UP);
+        check_scene_text("GALLERY");
+        press(i%2 ? BTN_B : BTN_A);
+        check_scene_text("CREATOR");
+        press(BTN_R);
+    }
+    press(BTN_B); press(BTN_B);
+    CHECK(!memcmp(&before,live,sizeof before));
+
+    press(BTN_B); press(HOOF_VIEW_BUTTON);
+    press(HOOF_VIEW_BUTTON);
+    check_scene_text("Player 1 goes first");
+    press(BTN_A); press(BTN_B); press(BTN_B);
+    check_scene_text("UNITED PARK / PLAY");
+    CHECK(!memcmp(&before,live,sizeof before));
+    for (int round=0;round<3;++round) {
+        press(HOOF_VIEW_BUTTON);
+        check_scene_text("PARK RIVALS");
+        for (int turn=0;turn<2;++turn) {
+            press(BTN_A);
+            for (int k=0;k<1202;++k) {
+                hoof_game_tick(turn==round && k<20 ? BTN_UP : 0);
+                if (k==26) check_scene_text(turn ? "P2" : "P1");
+            }
+            if (!turn) check_scene_text("Pass the pad to Player 2");
+        }
+        check_scene_text(!round ? "Player 1 wins!" : round==1 ? "Player 2 wins!" : "Tie game!");
+        press(BTN_A); check_scene_text("Player 1 goes first");
+        press(BTN_B);
+    }
+    press(BTN_B); press(BTN_B);
+    CHECK(live->world.campaign.life.actor==id);
+    CHECK(live->profile[0].best[0]>=100 && live->profile[1].best[0]>=100);
+    before.profile[0].best[0]=live->profile[0].best[0];
+    before.profile[1].best[0]=live->profile[1].best[0];
+    CHECK(!memcmp(&before,live,sizeof before));
+}
+
 int main(int argc,char **argv)
 {
     FILE *fixture=argc==2 ? fopen(argv[1],"rb") : NULL;
@@ -708,6 +759,7 @@ int main(int argc,char **argv)
     press(BTN_A); /* Title to field. */
     wardrobe_journey();
     park_journey();
+    gallery_match();
     *live=initial;
     occupied[0]=1; occupied[1]=0;
     CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));

@@ -865,6 +865,30 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def gallery_rivals(journey, home):
+    path = journey.out / "rivals.sav"
+    path.write_bytes(home)
+    journey.run("parts-gallery", path,
+                "press B\npress UP\npress START\npress UP\npress START\npress START\nwait 12\nshot species\n"
+                "press SELECT\nwait 12\nshot rear\npress SELECT\nwait 12\nshot faces\npress RIGHT\npress A\n"
+                "press R\npress R\npress START\npress START\npress R\nwait 12\nshot eyes\npress B\n"
+                "press A\npress B\npress START\nexpect-log Hoof: save ok\n")
+    bank = physical_records(path.read_bytes())[-1]["offset"]
+    original = path.read_bytes()[bank + 140:bank + 268]
+    require(original[:5] == b"Riley" and any(original[17:64]), "gallery choice should reach the field")
+    journey.run("pass-the-pad", path,
+                "press B\npress SELECT\npress SELECT\nshot match\npress A\nhold UP 25\nwait 1200\n"
+                "shot handoff\npress A\nhold UP 15\nhold LEFT 11\nhold UP 15\nwait 1200\n"
+                "shot winner\npress START\nexpect-log Hoof: save ok\n")
+    bank = physical_records(path.read_bytes())[-1]["offset"]
+    both = path.read_bytes()[bank + 140:bank + 268]
+    scores = tuple(struct.unpack_from("<H", both, off)[0] for off in (11, 75))
+    require(scores == (100, 220), f"expected two independent game records, saw {scores}")
+    require(original[17:64] == both[17:64], "match changed the first player's appearance")
+    states = journey.run("rivals-restart", path, "press B\npress SELECT\nshot records\n")
+    require(states[0]["actor"] == 0, "passing the pad switched the campaign actor")
+
+
 def park_games(journey, home):
     """Drive the games through pad transitions. Start from an older household."""
     path = journey.out / "park-games.sav"
@@ -1710,6 +1734,7 @@ def main():
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
     surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
+    gallery_rivals(journey, (journey.out / "home-day-zero.sav").read_bytes())
     park_games(journey, (journey.out / "home-day-zero.sav").read_bytes())
     wardrobe_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     rim_path_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
