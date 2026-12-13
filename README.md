@@ -3,7 +3,7 @@
 **BOREagotchi TIME! in HELLVILE PARK** and **Universe’s Hoof**  
 13 December 2026 · [Game source at ffc51cdb](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/commit/ffc51cdb3873a6bff711c884af9a4ed5486dacdd)
 
-[Both PS2 games](PS2-BOREagotchi-and-Universes-Hoof-ffc51cdb.zip) · [Comparison film](Through-the-Shutters.mp4) · [Wardrobe guides and sprites](Wardrobe-ffc51cdb.zip) · [Test results](Playtest-ffc51cdb.zip)
+[All consoles](BOREagotchi-and-Universes-Hoof-ffc51cdb.zip) · [PS2 only](PS2-BOREagotchi-and-Universes-Hoof-ffc51cdb.zip) · [Comparison film](Through-the-Shutters.mp4) · [Wardrobe guides and sprites](Wardrobe-ffc51cdb.zip) · [Test results](Playtest-ffc51cdb.zip)
 
 ## Try the new clothes
 
@@ -23,11 +23,16 @@ After finishing the route plates case, speak to the night porter at the market. 
 
 The 117-second film pairs the previous build, d183721f, with ffc51cdb. The wardrobe, avenue, market and delivery scenes use the PS2 rendering path on a host computer. The options screens, cross-mode save and final two walks come from discs running in Play! 0.70. The music uses the games’ scores. At 1 minute 15 seconds you can hear the actual Night Call tones played through the Dreamcast mixer.
 
-## Choose a display mode
+## Choose a console
 
-Open the ISO under PS2 for 480i or the one under PS2/480p for progressive scan. Both modes of the same game share the memory-card format. Use slot one.
+| Console | What to launch |
+|---|---|
+| PlayStation 2 | Open the ISO under PS2 for 480i or the one under PS2/480p for progressive scan. Both modes of the same game share the memory-card format. Use slot one. |
+| Game Boy Advance | Open the .gba cartridge. Keep the two games’ saves separate. |
+| PlayStation | Open the .cue file and keep its .bin beside it. |
+| Dreamcast | Open the .cdi image. |
 
-This early PS2 download contains the four images from [the successful PS2 workflow](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/actions/runs/49048588840). The main branches still carry the earlier build while the other console checks run. Universe’s Hoof remains a field study with an opening district. Testing used host tools and emulators. Physical hardware has not been tested.
+Each ZIP includes checksums. The game packages include source and build manifests. Universe’s Hoof remains a field study with an opening district. Testing used host tools and emulators. Physical hardware has not been tested.
 
 ## Performance
 
