@@ -368,6 +368,8 @@ int hoof_case_act(HoofSlice *s, HoofCaseStep step, unsigned choice, uint32_t eve
     return 1;
 }
 
+static int profile_valid(const HoofProfile *p);
+
 static int slice_links(const HoofSlice *s)
 {
     const HoofCampaign *c = &s->world.campaign;
@@ -422,7 +424,7 @@ static int slice_links(const HoofSlice *s)
 
 int hoof_slice_valid(const HoofSlice *s)
 {
-    return s && slice_links(s) && hoof_score_valid(&s->score,s->watch_signature) && hoof_world_valid(&s->world, s->people, HOOF_SLICE_PEOPLE);
+    return s && profile_valid(&s->profile[0]) && profile_valid(&s->profile[1]) && slice_links(s) && hoof_score_valid(&s->score,s->watch_signature) && hoof_world_valid(&s->world, s->people, HOOF_SLICE_PEOPLE);
 }
 
 int hoof_slice_move(HoofSlice *s, int dx, int dy)
@@ -586,10 +588,13 @@ static uint32_t checksum(const uint8_t *p, size_t size)
     return ~v;
 }
 
+#include "profile_codec.inc"
+
 int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, size_t size)
 {
     HoofWorld w;
     if (!s || !out || size != HOOF_SLICE_WIRE || !generation ||
+        !profile_valid(&s->profile[0]) || !profile_valid(&s->profile[1]) ||
         !slice_links(s) || !hoof_score_valid(&s->score,s->watch_signature)) return 0;
     w = s->world;
     w.generation = generation;
@@ -603,6 +608,11 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         /* Older readers recognise W. Leave their bytes unchanged whenever possible. */
         out[FLAGS_AT+1] = (s->wardrobe[0] | s->wardrobe[1]) < HOOF_WARDROBE_CLASSIC ? 'W' : 'F';
         memcpy(out+FLAGS_AT+2,s->wardrobe,sizeof s->wardrobe);
+    }
+    if (profile_used(&s->profile[0]) || profile_used(&s->profile[1])) {
+        out[FLAGS_AT+1] = 'P';
+        for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i)
+            if (!profile_write(out+PROFILE_AT+i*PROFILE_BYTES,&s->profile[i])) return 0;
     }
     write_le(out + IDS_AT, s->site, 4);
     write_le(out + IDS_AT + 4, s->collector, 4);
@@ -661,7 +671,14 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
         read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return HOOF_RECORD_DAMAGED;
     if (memcmp(in, "HFS1", 4) || memcmp(in + WORLD_AT, "HFW1", 4)) return HOOF_RECORD_UNKNOWN;
     unsigned tag = in[FLAGS_AT+1];
-    if (tag == 'W' || tag == 'F') {
+    if (tag == 'P') {
+        memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
+        for (unsigned person=0;person<HOOF_SLICE_PEOPLE;++person) {
+            HoofRecordStatus status=profile_read(&saved.profile[person],in+PROFILE_AT+person*PROFILE_BYTES);
+            if (status!=HOOF_RECORD_VALID) return status;
+        }
+        if (!profile_used(&saved.profile[0]) && !profile_used(&saved.profile[1])) return HOOF_RECORD_DAMAGED;
+    } else if (tag == 'W' || tag == 'F') {
         unsigned limit = tag == 'W' ? HOOF_WARDROBE_CLASSIC : HOOF_WARDROBE_COUNT;
         memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
         unsigned combined = saved.wardrobe[0] | saved.wardrobe[1];
@@ -718,8 +735,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     }
     for (; i < CRC_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     if (!hoof_score_valid(&saved.score,saved.watch_signature) ||
-        !hoof_world_decode(&saved.world, saved.people, HOOF_SLICE_PEOPLE,
-                           in + WORLD_AT, WORLD_SIZE)) return HOOF_RECORD_DAMAGED;
+        !(tag=='P' ? decode_profile_world(&saved,in) :
+          hoof_world_decode(&saved.world,saved.people,HOOF_SLICE_PEOPLE,in+WORLD_AT,WORLD_SIZE))) return HOOF_RECORD_DAMAGED;
     saved.x = (uint16_t)read_le(in + X_AT, 2);
     saved.y = (uint16_t)read_le(in + Y_AT, 2);
     saved.flags = in[FLAGS_AT];

@@ -14,6 +14,11 @@
 #include "doomo/palette.h"
 #include "doomo/portrait.h"
 #include "doomo/textures.h"
+#include "doomo/look_fields.h"
+#include "doomo/part_meta.h"
+#include "doomo/gene.h"
+#include "voice.h"
+#include <string.h>
 
 #define INK PAL_RAMP(RAMP_SKY, 1)
 #define PAPER PAL_UI_CREAM
@@ -22,7 +27,7 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE, CREATOR, PARK_ARCADE };
 static enum Page page;
 static enum Page studio_return;
 static HoofCaseStep plate_step;
@@ -41,10 +46,10 @@ static HoofHome home_preview;
 static int home_preview_result;
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
-static int step_x, step_y;
+static int step_x, step_y,field_air,field_dash,field_cool;
 static const char *notice;
 static unsigned notice_ticks;
-/* The two named residents have fixed looks. Build their walk cycles at
+/* Cache the two residents’ walk cycles at
  * startup so even the first step in a new direction draws in one frame. */
 static uint8_t body_pixels[HOOF_SLICE_PEOPLE * 4 * 4][BODYSPR_W * BODYSPR_H];
 static DoomoImage bodies[HOOF_SLICE_PEOPLE * 4 * 4];
@@ -53,7 +58,7 @@ static const DoomoMapDef district = {
     .kind = MAP_OVERWORLD, .sky = SKY_PASTEL_DAY, .ambient = 15,
     .cells = doomo_map.cells
 };
-static const char *const residents[] = { "Riley", "Jules" };
+static char residents[2][6] = { "Riley", "Jules" };
 static const char *const markers[] = { "home", "edge", "soil", "sample", "lab", "district", "market" };
 static const char *const places[] = { "HOME", "WEST RIM", "EAST SOIL", "SAMPLE SITE", "PARK LAB", "UNITED PARK", "PARK MARKET" };
 static const char *const actions[] = {
@@ -80,6 +85,31 @@ static const char *resident(uint32_t id)
 
 /* The same words go on the peg notice and in the household's work order.
  * Older rubbings and cards have no byline, so describe the object itself. */
+static const char *byline(unsigned id,const char *line)
+{
+    static char text[40];
+    unsigned n=0;
+    const char *name=resident(id);
+    while (*name) text[n++]=*name++;
+    text[n++]=':'; text[n++]=' ';
+    while (*line && n<36) text[n++]=*line++;
+    text[n]=0;
+    return text;
+}
+
+static const char *witnesses(void)
+{
+    static char text[14];
+    unsigned n=0;
+    for (unsigned i=0;i<2;++i) {
+        const char *name=resident(i);
+        if (i) { text[n++]=' '; text[n++]='+'; text[n++]=' '; }
+        while (*name) text[n++]=*name++;
+    }
+    text[n]=0;
+    return text;
+}
+
 static const char *peg_note(HoofSliceAction a)
 {
     static const char *const rim[] = {
@@ -249,13 +279,20 @@ static DoomoLook resident_look(int id, unsigned outfit)
     return look;
 }
 
+#include "character.inc"
+static unsigned fitting_revision;
+
 static void prepare_resident(int id, unsigned outfit)
 {
-    DoomoLook look = resident_look(id,outfit);
+    DoomoLook look;
+    DoomoDeep details;
+    hoof_short_name(&game.profile[id],(unsigned)id,residents[id]);
+    field_look((unsigned)id,outfit,&look,&details);
+    ++fitting_revision;
     for (int dir = 0; dir < 4; ++dir) {
         for (int phase = 0; phase < 4; ++phase) {
             int key = (id * 4 + dir) * 4 + phase;
-            bodyspr_render(&look, RES_ALIVE, dir, phase, body_pixels[key]);
+            paint_field((unsigned)id,&look,&details,dir,phase,body_pixels[key]);
             bodies[key] = (DoomoImage){BODYSPR_W, BODYSPR_H, body_pixels[key], doomo_image_new_uid()};
         }
     }
@@ -267,18 +304,21 @@ static const DoomoImage *fitting_pose(unsigned id)
 {
     static uint8_t pixels[4][BODYSPR_W * BODYSPR_H];
     static DoomoImage poses[4];
-    static unsigned cached_id, cached_outfit, cached_dir, ready;
+    static unsigned cached_id, cached_outfit, cached_dir, revision, ready;
     unsigned phase = (fitting_tick / 8) & 3u;
     if (fitting == game.wardrobe[id]) return &bodies[(id*4+fitting_dir)*4+phase];
-    if (cached_id != id || cached_outfit != fitting || cached_dir != fitting_dir) {
+    if (revision != fitting_revision || cached_id != id || cached_outfit != fitting || cached_dir != fitting_dir) {
         ready = 0;
         cached_id = id;
+        revision = fitting_revision;
         cached_outfit = fitting;
         cached_dir = fitting_dir;
     }
     if (!(ready & (1u << phase))) {
-        DoomoLook look = resident_look(id,fitting);
-        bodyspr_render(&look, RES_ALIVE, fitting_dir, phase, pixels[phase]);
+        DoomoLook look;
+        DoomoDeep details;
+        field_look(id,fitting,&look,&details);
+        paint_field(id,&look,&details,(int)fitting_dir,(int)phase,pixels[phase]);
         poses[phase] = (DoomoImage){BODYSPR_W,BODYSPR_H,pixels[phase],doomo_image_new_uid()};
         ready |= 1u << phase;
     }
@@ -343,7 +383,7 @@ static void draw_wardrobe(void)
         plat_rect(x,95,22,11,PAL_PAINT(fabric(id,i),1));
         plat_rect(x,106,22,4,PAL_PAINT(trim[i],1));
     }
-    plat_text(8,120,"Left/right Hat    Up/down Dye",INK);
+    plat_text(8,120,"<> Hat   Up/down Dye   START Creator",INK);
     plat_rect(0,133,240,27,INK);
     plat_text(8,142,HOOF_VIEW_KEY " Style " HOOF_LINE_KEYS " Turn " HOOF_A_KEY " Wear " HOOF_B_KEY " Cancel",PAPER);
 }
@@ -354,6 +394,13 @@ static void wardrobe_input(uint32_t pressed)
     ++fitting_tick;
     if (pressed & (BTN_A|BTN_B)) {
         if ((pressed & BTN_A) && fitting != game.wardrobe[id]) {
+            if (game.profile[id].name[0]) {
+                DoomoLook l;
+                DoomoDeep details;
+                field_look(id,fitting,&l,&details);
+                profile_store_look(&game.profile[id],&l);
+                memcpy(game.profile[id].v+HP_pupil,details.v,DF_COUNT);
+            }
             game.wardrobe[id] = (uint8_t)fitting;
             prepare_resident(id,fitting);
         }
@@ -382,6 +429,8 @@ static void number(int x, int y, unsigned n, uint8_t color)
     do { buf[--i] = (char)('0' + n % 10); n /= 10; } while (n);
     plat_text(x, y, buf + i, color);
 }
+
+#include "creator.inc"
 
 static void compact_day(int x,int y,unsigned day,uint8_t color)
 {
@@ -428,7 +477,7 @@ static void cover(void)
     title_text(21, 40, INK);
     plat_rect(151, 35, 74, 50, PAL_RAMP(RAMP_PEACH, 5));
     plat_image(161, 45, &imprint, 2, 0, 0);
-    plat_text(12, 103, done ? "FILL ORDER HELD   /   KEEP BOTH PEGS" : "PLAYABLE SLICE  /  FIRST IMPRESSION", GOLD);
+    plat_text(12, 103, done ? "FILL ORDER HELD   /   KEEP BOTH PEGS" : "FIRST IMPRESSION  /  THE TWO PEGS", GOLD);
     if (done) {
         plat_text(12, 117, "Sample", MINT); plat_text(59, 117, resident(game.collector), PAPER);
         plat_text(116, 117, "Analyst", MINT); plat_text(168, 117, resident(game.analyst), PAPER);
@@ -440,6 +489,7 @@ static void cover(void)
     } else {
         plat_text(12, 119, DONE(HOOF_ACT_REPORT) ? "The fill order is on hold." :
                                                   "Parks sent a shovel for a cart rut.", PAPER);
+        plat_text(12,130,HOOF_R_KEY " Creator   " HOOF_L_KEY " Park games",MINT);
         plat_text(12, 141, load_status ? HOOF_A_KEY " Continue fieldwork" : HOOF_A_KEY " Begin fieldwork", MINT);
     }
 }
@@ -642,10 +692,11 @@ static void notebook(void)
     static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD", "ROUTE PLATES"};
     plat_text(8, 8, titles[notebook_page], PAPER);
     plat_text(188, 8, resident(actor()), MINT);
+    if (notebook_page!=HOUSEHOLD_NOTES) plat_text(78,16,HOOF_VIEW_KEY " Play",GOLD);
     if (notebook_page == RELIEF_ORDER && game.relief.stage == HOOF_RELIEF_FILED)
-        plat_text(120,16,"Down: Route plates",MINT);
+        plat_text(130,16,"Down: Route plates",MINT);
     else if (notebook_page != HOUSEHOLD_NOTES && hoof_slice_near(&game) == HOOF_PLACE_HOME)
-        plat_text(120,16,"Up: Wardrobe",MINT);
+        plat_text(140,16,"Up: Wardrobe",MINT);
     plat_text(8,16,notebook_page==HOUSEHOLD_NOTES?"< Case file":"< Household",MINT);
     if (notebook_page == HOUSEHOLD_NOTES) household_notes();
     else if (notebook_page == RELIEF_ORDER) relief_order();
@@ -766,14 +817,22 @@ static void field(int x, int y)
     int stage = at_bandstand(p);
     HoofCaseStep step = hoof_case_step(&game);
     int sing = game.watch_signature && field_verse_ready();
-    const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + ((stride / 8) & 3)];
+    const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + (field_air ? 1 : (stride / 8) & 3)];
     if (overview) field_map(body);
     else {
+        static ParkPlay motion;
+        motion.mode=FREE_WALK;
+        motion.dash=field_dash;
+        motion.trail=hoof_trail(&game.profile[actor()]);
+        motion.ticks=stride;
+        motion.dx=step_x;
+        motion.dy=step_y;
         hoof_park_phase((unsigned)stride);
         hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
             game.plates.stage, game.call.stage,
             game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
-            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL);
+            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
+            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,park_lift(field_air));
     }
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
@@ -864,7 +923,7 @@ static void field(int x, int y)
             plat_text(5, 140, sing ? "Bandstand east, halfway to Park Lab." :
                                     HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
     } else {
-        plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : "D-pad Walk", PAPER);
+        plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk", PAPER);
     }
     plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Day START Save" : "START Save", PAPER);
     plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" : HOOF_VIEW_KEY " Map", MINT);
@@ -1232,11 +1291,11 @@ static void draw_home_day(void)
             plat_text(8,57,"Pay before the day's wages arrive.",INK);
             plat_text(8,68,"Housemate follows their own routine.",INK);
         } else {
-            plat_text(8,32,"Riley",TEAL);
+            plat_text(8,32,resident(0),TEAL);
             plat_text(8,43,pantry?(actor()==0?"I'll take the basket to the shop.":"Two portions should tide us over."):
                 care?"We can let the kettle simmer.":
                 actor()==0?"The kettle's back on the stove.":"The big saucepan still has sand.",INK);
-            plat_text(8,57,"Jules",TEAL);
+            plat_text(8,57,resident(1),TEAL);
             plat_text(8,68,pantry?(actor()==0?"I'll see what needs doing here.":"All right. My turn with the basket."):
                 care?"I'll bring two bowls to the sofa.":
                 actor()==0?"Nobody is measuring the soup.":"Then I'll take the smaller one.",INK);
@@ -1288,8 +1347,8 @@ static void draw_home_day(void)
                 "Today's food and needs are updated.",TEAL);
         } else {
             plat_text(8,113,home_scene.result==HOOF_HOME_SCENE_SUPPER?
-            (actor()==0?"Riley: Two bowls. No forms to file.":"Jules: Sit down while it's warm."):
-            care?(actor()==0?"Riley: The forms can wait a day.":"Jules: I'll put another kettle on."):
+            (actor()==0?byline(0,"Two bowls. No forms to file."):byline(1,"Sit down while it's warm.")):
+            care?(actor()==0?byline(0,"The forms can wait a day."):byline(1,"I'll put another kettle on.")):
             "The household found its own rhythm.",INK);
             plat_text(8,128,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
                 "Today's food and needs are updated.",TEAL);
@@ -1333,7 +1392,7 @@ static void slip_sound(void)
     cue.cast[1] = 1u-cue.cast[0];
     HoofChord chord;
     hoof_score_chord(&cue,0,slip.sound_beat,slip.sound_tick,1,&chord);
-    HoofTone t = chord.tone[0];
+    HoofTone t = hoof_voice(&game.profile[cue.cast[0]],chord.tone[0],slip.sound_tick);
     plat_tone(0,t.hz,t.vol,t.wave);
     if (++slip.sound_tick == 15 && slip.replay) {
         if (++slip.sound_beat == HOOF_BEATS) {
@@ -1502,8 +1561,8 @@ static void draw_plates(void)
         plat_text(10,79,"Did the rim shift, or just the chalk?",INK);
         plat_text(10,92,"Parks lends glass plates. Each peg",INK);
         plat_text(10,105,"has a notch bolted into the path.",INK);
-        plat_text(10,120,actor() ? "Jules: I want a mark we can trust." :
-                  "Riley: That cart still has to get in.",TEAL);
+        plat_text(10,120,actor() ? byline(1,"I want a mark we can trust.") :
+                  byline(0,"That cart still has to get in."),TEAL);
         button = "Take the plates";
     } else if (plate_step == HOOF_CASE_COMPARE) {
         plat_text(10,29,"Which rim moved against its peg?",INK);
@@ -1779,6 +1838,8 @@ static void load(void)
     hoof_platform_stack("load");
 }
 
+#include "park_play.inc"
+
 static void open_studio(void)
 {
     studio_return = page;
@@ -1789,6 +1850,7 @@ static void open_studio(void)
 
 void hoof_game_init(void)
 {
+    field_air=field_dash=field_cool=0;
     palette_init();
     textures_init();
     make_district();
@@ -1806,6 +1868,7 @@ static void walk(uint32_t pad)
     else if (pad & BTN_RIGHT) { dx = 4; facing = 2; }
     int old_x = game.x, old_y = game.y;
     if ((dx || dy) && hoof_slice_move(&game, dx, dy)) {
+        if (field_dash) (void)hoof_slice_move(&game,dx,dy);
         stride = (stride + 1) & 31;
         step_x = game.x - old_x;
         step_y = game.y - old_y;
@@ -1828,6 +1891,11 @@ void hoof_game_tick(uint32_t buttons)
     pending_presses = 0;
     step_x = step_y = 0;
     if (notice_ticks) --notice_ticks;
+    if (page == FIELD) {
+        if (field_air) --field_air;
+        if (field_dash) --field_dash;
+        if (field_cool) --field_cool;
+    }
     if (page == TITLE) {
         if (load_status < 0) {
             if (pressed & BTN_START) save();
@@ -1839,13 +1907,20 @@ void hoof_game_tick(uint32_t buttons)
                 tell("Playing without saving.");
                 hoof_platform_log("Hoof: guest fieldwork");
             }
-        } else if (pressed & (BTN_START | BTN_A)) {
+        } else if (pressed & BTN_R) open_creator(TITLE);
+        else if (pressed & BTN_L) play_open(TITLE);
+        else if (pressed & (BTN_START | BTN_A)) {
             page = FIELD;
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
+    } else if (page == PARK_ARCADE) {
+        play_input(pressed,buttons|pressed);
+    } else if (page == CREATOR) {
+        creator_input(pressed,buttons);
     } else if (page == WARDROBE) {
-        wardrobe_input(pressed);
+        if (pressed & BTN_START) open_creator(NOTEBOOK);
+        else wardrobe_input(pressed);
     } else if (page == STUDIO) {
         if (pressed & BTN_START) {
             hoof_studio_stop();
@@ -1952,6 +2027,8 @@ void hoof_game_tick(uint32_t buttons)
         page = page == FIELD ? NOTEBOOK : FIELD;
         notice_ticks = 0;
         if (page == NOTEBOOK) { hoof_platform_log("Hoof: notebook"); log_state(); }
+    } else if (page == NOTEBOOK && (pressed & HOOF_VIEW_BUTTON)) {
+        play_open(NOTEBOOK);
     } else if (page == NOTEBOOK && (pressed & BTN_UP) && hoof_slice_near(&game) == HOOF_PLACE_HOME) {
         fitting = game.wardrobe[actor()];
         fitting_dir = fitting_tick = 0;
@@ -1978,7 +2055,11 @@ void hoof_game_tick(uint32_t buttons)
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
         if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
-        else if ((pressed & BTN_A) && hoof_slice_relief_here(&game)) open_relief_scene();
+        else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
+            if ((pressed&BTN_A) && !field_air) field_air=23;
+            if ((pressed&BTN_R) && !field_cool) { field_dash=8; field_cool=34; }
+            walk(buttons|pressed);
+        } else if ((pressed & BTN_A) && hoof_slice_relief_here(&game)) open_relief_scene();
         else if ((pressed & BTN_A) && p == HOOF_PLACE_SAMPLE && DONE(HOOF_ACT_REPORT)) {
             int signed_here = hoof_slice_watch_signed_by(&game,actor());
             hoof_watch_open(signed_here);
@@ -2038,6 +2119,8 @@ void hoof_game_draw(int halfway)
         field(x, y);
     }
     else if (page == NOTEBOOK) notebook();
+    else if (page == PARK_ARCADE) draw_play();
+    else if (page == CREATOR) draw_creator();
     else if (page == WARDROBE) draw_wardrobe();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();
@@ -2047,7 +2130,7 @@ void hoof_game_draw(int halfway)
     else if (page == HOME_PREVIEW) draw_home_preview();
     else if (page == PEG_WATCH) {
         const char *witness = !hoof_slice_watch_signed_by(&game,actor()) ? NULL :
-            game.watch_confirmed ? "Riley + Jules" : resident(game.watch_signature - 1u);
+            game.watch_confirmed ? witnesses() : resident(game.watch_signature - 1u);
         hoof_watch_draw(witness,notice_ticks ? notice : NULL);
     }
     else if (page == STUDIO) {

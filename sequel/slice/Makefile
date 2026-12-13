@@ -37,8 +37,11 @@ $(OUT)/test_home_care: $(MODEL) $(OUT)/test_home_care.o
 	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(OUT)/game.o $(OUT)/park_view.o $(OUT)/peg_watch.o $(OUT)/test_game.o: CPPFLAGS += -I../../core/include
-$(OUT)/test_game: $(MODEL) $(addprefix $(OUT)/,slice_save.o score.o studio.o rehearsal.o game.o park_view.o peg_watch.o test_game.o)
-	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+# Exercise the same part names and field bounds as the consoles.
+CREATOR_TABLES := ../../core/src/catalog.c ../../core/src/part_meta.c ../../core/src/palette.c ../../core/gen/part_meta_data.c ../../core/gen/art_data.c
+$(OUT)/test_game: $(CREATOR_TABLES) $(MODEL) $(addprefix $(OUT)/,slice_save.o score.o studio.o rehearsal.o game.o park_view.o peg_watch.o test_game.o)
+	$(CC) $(FLAGS) -Wno-overlength-strings -I../../core/include -ffunction-sections -fdata-sections \
+		-Wl,--gc-sections $(LDFLAGS) $^ $(LDLIBS) -o $@
 
 $(OUT)/test_park_view.o: CPPFLAGS += -I../../core/include
 $(OUT)/test_park_view.o: override CFLAGS += -finstrument-functions

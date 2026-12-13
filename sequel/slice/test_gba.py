@@ -865,6 +865,65 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+def park_games(journey, home):
+    """Drive the games through pad transitions. Start from an older household."""
+    path = journey.out / "park-games.sav"
+    path.write_bytes(home)
+
+    def profiles():
+        image = path.read_bytes()
+        offset = physical_records(image)[-1]["offset"]
+        require(image[offset + 441] == ord("P"), "expected both player records")
+        return image[offset + 140:offset + 268]
+
+    # Reach each gate on foot. At a rail stay grounded until contact, then
+    # jump. A grounded player must never be allowed through the next gate.
+    route = "press B\npress SELECT\nshot lobby\npress A\n"
+    for index, lane in enumerate((0, -11, 0, 17, 11, -7, -16, -11, 16)):
+        if lane:
+            route += f"hold {'LEFT' if lane < 0 else 'RIGHT'} {abs(lane)}\nwait 3\n"
+        route += "hold UP 20\n"
+        if index % 3 == 2:
+            route += "press A\nwait 5\n"
+        route += f"shot gate-{index + 1}\n"
+    finish = "shot result\npress START\nexpect-log Hoof: save ok\n"
+    journey.run("ribbon", path, route + "expect-log hits=9\n" + finish)
+    first = profiles()
+    require(struct.unpack_from("<H", first, 11)[0] >= 800 and not any(first[64:]),
+            "the ribbon should belong to the runner alone")
+
+    journey.run("create-player", path,
+                "press B\npress UP\npress START\nexpect-log Hoof: character workshop\n"
+                "press RIGHT\npress R\npress A\npress RIGHT\npress A\npress RIGHT\npress A\n"
+                "press START\npress UP\npress RIGHT\npress SELECT\nshot face\n" +
+                "press R\npress RIGHT\n" * 15 +
+                "press START\npress DOWN\npress DOWN\npress A\npress SELECT\nwait 8\nshot walk\n"
+                "press A\nexpect-log Hoof: character applied ABC\npress B\npress START\nexpect-log Hoof: save ok\n")
+    created = profiles()
+    require(created[:3] == b"ABC" and created[11:17] == first[11:17] and any(created[17:64]),
+            "player identity, deep parts and earned record must coexist")
+
+    journey.run("second-player", path,
+                "press L\npress B\npress UP\npress START\npress RIGHT\npress R\npress A\npress START\n"
+                "press R\npress RIGHT\npress A\npress B\npress START\nexpect-log Hoof: save ok\n")
+    both = profiles()
+    require(both[:64] == created[:64] and both[64:66] == b"A\0" and any(both[81:]),
+            "editing the other player must leave the runner intact")
+
+    for game, moves in enumerate(("hold RIGHT 10\nhold UP 9\npress A\nwait 8\n", "wait 51\nhold RIGHT 10\n"), 1):
+        journey.run(f"arcade-{game}", path,
+                    "press B\npress SELECT\n" + "press RIGHT\n" * game +
+                    "press A\nwait 5\n" + moves +
+                    "shot playing\npress B\nshot paused\npress A\nwait 1208\n" + finish)
+        updated = profiles()
+        require(updated[:64] == created[:64] and updated[81:] == both[81:] and
+                struct.unpack_from("<H", updated, 75 + 2 * game)[0] >= 100,
+                "each event needs a separate personal best without changing the look")
+    journey.run("park-games-restart", path, "press B\npress SELECT\nshot scores\n"
+                "press B\npress B\npress L\nhold RIGHT 8\nshot trail\npress START\nexpect-log Hoof: save ok\n")
+    require(profiles() == updated, "switching players after a restart must preserve both records")
+
+
 def wardrobe_journey(journey, home):
     path = journey.out / "wardrobe.sav"
     path.write_bytes(home)
@@ -1651,6 +1710,7 @@ def main():
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
     surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
+    park_games(journey, (journey.out / "home-day-zero.sav").read_bytes())
     wardrobe_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     rim_path_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     if args.compat_rom:

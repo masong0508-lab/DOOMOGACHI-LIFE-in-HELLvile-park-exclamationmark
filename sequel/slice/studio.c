@@ -1,4 +1,5 @@
 #include "studio.h"
+#include "voice.h"
 #include "controls.h"
 #include "score.h"
 #include "hoof_platform.h"
@@ -24,7 +25,8 @@ typedef enum { STOPPED, SONG, LINE_LOOP, KIT_LOOP } Transport;
 #define LOOP_BUTTON BTN_SELECT
 #define LOOP_KEY "SELECT"
 #endif
-static const char *const names[] = {"Riley", "Jules"};
+static char names[2][6]={"Riley","Jules"};
+static const HoofProfile *cast_profiles;
 static const char *const notes[] = {"C", "D", "E", "F", "G", "A", "B"};
 static const char *const tempos[] = {"90 BPM", "100 BPM", "120 BPM", "150 BPM"};
 static const char *const backing[] = {"A cappella", "Harp", "Bass + kit", "Harp + kit"};
@@ -60,6 +62,8 @@ void hoof_studio_stop(void)
 
 void hoof_studio_open(const HoofSlice *s)
 {
+    cast_profiles=s->profile;
+    for (unsigned i=0;i<2;++i) hoof_short_name(&s->profile[i],i,names[i]);
     desk.place = hoof_music_place(s);
     desk.row = desk.line = desk.beat = desk.tick = desk.finished = 0;
     desk.kit_open = 0;
@@ -139,6 +143,8 @@ static void sound(const HoofScore *s)
         for (unsigned ch = 0; ch < 4; ch++)
             if (ch != slot) chord.tone[ch] = (HoofTone){0};
     }
+    for (unsigned i=0;i<2;++i)
+        chord.tone[i]=hoof_voice(&cast_profiles[s->cast[i]],chord.tone[i],desk.tick);
     desk.singing = chord.singers;
     desk.pose = desk.tick < hoof_score_beat_ticks(s) / 2;
     for (unsigned ch = 0; ch < 4; ch++)

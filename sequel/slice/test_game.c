@@ -8,6 +8,7 @@
 #include "doomo/font.h"
 #include "doomo/input.h"
 #include "doomo/portrait.h"
+#include "doomo/look_fields.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +64,6 @@ void hoof_platform_logf(const char *format,...) { (void)format; }
 uint32_t hoof_platform_ticks(void) { return 0; }
 void hoof_ground_draw(const DoomoOverworldView *view) { (void)view; }
 
-void palette_init(void) {}
 void textures_init(void) {}
 uint32_t doomo_image_new_uid(void) { static uint32_t uid; return ++uid; }
 static unsigned body_renders;
@@ -72,6 +72,21 @@ void bodyspr_render(const DoomoLook *look,int status,int dir,int frame,uint8_t *
     (void)look; (void)status; (void)dir; (void)frame;
     ++body_renders;
     memset(out,0,BODYSPR_W*BODYSPR_H);
+}
+void bodyspr_render_deep(const DoomoLook *l,const DoomoDeep *d,int status,int dir,int frame,uint8_t *out)
+{
+    (void)d;
+    bodyspr_render(l,status,dir,frame,out);
+}
+void figure_render_deep(const DoomoLook *l,const DoomoDeep *d,int status,int expr,int anim,uint8_t *out)
+{
+    (void)l; (void)d; (void)status; (void)expr; (void)anim;
+    memset(out,0,FIGURE_W*FIGURE_H);
+}
+void portrait_render_deep(const DoomoLook *l,const DoomoDeep *d,int status,int expr,int anim,uint8_t *out)
+{
+    (void)l; (void)d; (void)status; (void)expr; (void)anim;
+    memset(out,0,PORTRAIT_W*PORTRAIT_H);
 }
 int plat_draw_skipped(void) { return 0; }
 void plat_clear(uint8_t color)
@@ -628,6 +643,56 @@ static void first_crossing(const HoofSlice *initial, unsigned map)
     night_delivery(map);
 }
 
+static void park_journey(void)
+{
+    unsigned id=live->world.campaign.life.actor;
+    HoofSlice before=*live;
+    press(BTN_B); press(BTN_UP); press(BTN_START);
+    check_scene_text("CREATOR");
+    press(BTN_RIGHT);
+    check_scene_text("NAME");
+    press(BTN_R); press(BTN_A); press(BTN_RIGHT); press(BTN_A); press(BTN_START);
+    press(BTN_UP); press(BTN_LEFT); press(HOOF_VIEW_BUTTON);
+    for (unsigned i=0;i<16;++i) {
+        check_scene_text("CREATOR");
+        press(BTN_START); press(BTN_DOWN); press(BTN_A);
+        press(HOOF_VIEW_BUTTON); press(BTN_R);
+    }
+    press(BTN_START); press(BTN_UP); press(BTN_A);
+    check_scene_text("PLAYER CARD");
+    press(BTN_B); press(BTN_B); press(BTN_B);
+    CHECK(!memcmp(&before,live,sizeof before));
+
+    press(BTN_B); press(BTN_UP); press(BTN_START);
+    press(BTN_RIGHT); press(BTN_R); press(BTN_A); press(BTN_RIGHT); press(BTN_A); press(BTN_START);
+    press(BTN_R); press(BTN_RIGHT); press(BTN_A); press(BTN_B);
+    CHECK(!strcmp(live->profile[id].name,"AB") && !live->profile[1-id].name[0]);
+    CHECK(hoof_slice_valid(live));
+    press(BTN_B); press(HOOF_VIEW_BUTTON);
+    check_scene_text("UNITED PARK / PLAY");
+    for (unsigned i=0;i<3;++i) {
+        press(BTN_A); press(BTN_B);
+        check_scene_text("PAUSED");
+        for (int k=0;k<1210;++k) hoof_game_tick(BTN_UP);
+        check_scene_text("PAUSED");
+        press(BTN_A);
+        for (int k=0;k<1210;++k) {
+            uint32_t pad=i==0 ? BTN_UP : i==1 ? BTN_RIGHT : 0;
+            if (i==1 && k>=10) pad=k<19 ? BTN_UP : 0;
+            if (k==22) pad|=BTN_A|BTN_R;
+            hoof_game_tick(pad);
+            if (k%32==0) hoof_game_draw(0);
+        }
+        check_scene_text("PERSONAL BEST");
+        CHECK(live->profile[id].best[i]>=100 && !live->profile[1-id].best[i]);
+        press(BTN_A); press(BTN_B); press(BTN_B);
+        press(BTN_RIGHT);
+    }
+    press(BTN_B); press(BTN_B);
+    before.profile[id]=live->profile[id];
+    CHECK(!memcmp(&before,live,sizeof before));
+}
+
 int main(int argc,char **argv)
 {
     FILE *fixture=argc==2 ? fopen(argv[1],"rb") : NULL;
@@ -642,9 +707,14 @@ int main(int argc,char **argv)
     HoofSlice initial=*live;
     press(BTN_A); /* Title to field. */
     wardrobe_journey();
+    park_journey();
     *live=initial;
     occupied[0]=1; occupied[1]=0;
     CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
+
+    /* Repaint both cached actors from the restored record. */
+    hoof_game_init();
+    check_scene_text("Riley");
 
     /* All selected plans and actual results share the same feedback
      * path. Real journal scanning rejects absent and foreign media. */

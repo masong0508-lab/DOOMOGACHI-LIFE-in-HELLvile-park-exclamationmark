@@ -37,6 +37,31 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 
 The GBA controller test measured 30.0–30.2 drawn frames per second across 26 third-person walking segments. Riley and Jules each walked from home past the bandstand to the lab, crossed the sloping basin, and returned through the park. Drawing adjoining stretches of level ground together reduced mean frame work from 21.37 to 20.30 ms across these walks. All 544 moving frames captured for comparison matched pixel for pixel. [Terrain measurements](../../docs/benchmarks/hoof-field-terrain-batching-2026-12-03.json) · [Route timings, audio and screenshot hashes](../../docs/benchmarks/hoof-field-collection-studio-gba.json)
 
+## Create your two players
+
+Press **R** on the title for the current player. At home, use **B → Up → START** from the field. Switch players with **L** at home when their hands are free. The two household members keep their own looks, names, voices, preferences and park records. Changing a player keeps their place in the story, including evidence they signed and songs they wrote.
+
+* On PlayStation and PS2 use **Cross / Circle** for A / B and **L1 / R1** for L / R. On Dreamcast the view button is **Y**. Elsewhere use **Select**.
+* Turn pages with L / R. Up and Down select a row. Left and Right edit it. Try a species first to set its starting silhouette, then mix ears, tails, expressions, patterns and clothing layers.
+* On Given name, open the keyboard with Right. A types, L erases, R clears and START keeps up to eleven characters. Small labels use the first five. Each player can have a family name too.
+* Use the view button to check the character, face, walk cycle and dusk colors. START opens tools for renaming, shuffling a page or appearance, undoing a tool change, resetting the look or reading the player card.
+* Try the voice in the booth. The studio and park use that player's sound. Movement affects turning in the games, attitude affects dash recovery and expression changes the preview.
+* A applies your changes. B discards the draft. Save with START after returning to the notebook or field. Quick wardrobe edits change just the selected layers.
+
+## Play in United Park
+
+Press **L** at the title, or **B → Select** from anywhere in the district. Choose a game and press A. Each run leaves your field position, supplies, day and current assignment intact. During a run steer with the D-pad, jump with A and dash with R. The bar above the controls refills as your dash recovers. B pauses, then A resumes or B quits. You can also jump and dash on open stretches of the 3D walk.
+
+| Event | How to play | Trail reward |
+| --- | --- | --- |
+| Gate Dash | Run north through nine pairs of flags. Jump the gold hurdles. If you miss a gate, line up with it and try again. | 800 points for Ribbon |
+| Firefly Rush | Chase twelve lights across the night meadow. Follow the direction hints and jump for high lights. | 1,000 points for Fireflies |
+| Star Catch | Move left and right under falling stars. Dodge pink rain to keep your points and chain. | 1,600 points for Comet |
+
+Chain pickups within 2.2 seconds for bigger scores. Catches in the air earn an extra 40 points. A perfect finish pays out the time left. Save personal bests with START at the results screen. A immediately retries. Under **Coat and aura → Trail**, Auto wears your highest unlocked trail during movement. Pick an earned trail or turn it off.
+
+Existing household saves still load. The first saved custom player or personal best uses the new HFS1-P record. Back up your old save before using this build if you plan to return to an earlier version. It keeps the same 512-byte envelope and uses the space reserved for eight unoccupied members of this two-person story.
+
 ## Read the household at a glance
 
 In the notebook, **Left** shows both residents' live needs, health, work

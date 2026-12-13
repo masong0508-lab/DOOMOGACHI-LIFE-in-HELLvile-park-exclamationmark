@@ -1286,7 +1286,9 @@ static void broth_cart(int x, int y, int facing)
         z+8,z+10,COL(WOOD,5),COL(WOOD,3),COL(WOOD,3));
 }
 
-void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate)
+#include "park_targets.inc"
+
+void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate, const ParkPlay *play, int lift)
 {
 #ifdef DOOMO_PLATFORM_GBA
     iwram_ovl_use(OVL_UI);
@@ -1294,7 +1296,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     camera_x = x + SHOULDER;
     camera_y = y + ARM;
     camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
-    int dusk = call_stage == HOOF_CALL_EN_ROUTE;
+    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {
         resident = hoof_park_evening_pose(resident);
@@ -1304,13 +1306,17 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
-    enum { PORCH, CART, WALKER };
-    struct Figure { int x, y, kind; } figures[3];
+    enum { PORCH, CART, WALKER, TARGET };
+    struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS];
     int count=0;
     if (housemate) figures[count++] = (struct Figure){anchor[HOOF_PLACE_HOME][0]+37,
                                                        anchor[HOOF_PLACE_HOME][1]-22,PORCH};
     if (escorting) figures[count++] = (struct Figure){x+(facing==1 ? 26 : facing==2 ? -26 : 0),
                                                       y+(facing==0 ? -26 : facing==3 ? 26 : 0),CART};
+    if (play && play->mode!=FREE_WALK) for (int i=0;i<PLAY_TARGETS;++i) {
+        const ParkTarget *t=&play->targets[i];
+        if (t->live) figures[count++]=(struct Figure){t->x,t->y,TARGET+i};
+    }
     figures[count++] = (struct Figure){x,y,WALKER};
     for (int i=1;i<count;++i) {
         struct Figure f=figures[i];
@@ -1366,10 +1372,13 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                 verge_y = -1;
             }
             if (f.kind == PORCH) porch_resident(housemate,f.x,f.y);
+            else if (f.kind >= TARGET) target_art(&play->targets[f.kind-TARGET],play,f.kind-TARGET);
             else if (f.kind == CART) broth_cart(f.x,f.y,facing);
             else {
-                Point feet = project(x,y,camera_z-CAMERA_HEIGHT);
-                contact_shadow(x,y,8,4);
+                Point feet = project(x,y,camera_z-CAMERA_HEIGHT+lift);
+                contact_shadow(x,y,8-lift/10,4-lift/16);
+                if (play && (play->dash || play->trail) && (play->dx || play->dy))
+                    trail_art(feet,play);
                 plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
             }
         }

@@ -796,8 +796,48 @@ static void malformed(void)
     CHECK(!memcmp(edited, wire, sizeof edited));
 }
 
+static void creators(void)
+{
+    HoofSlice s, decoded;
+    uint8_t wire[HOOF_SLICE_WIRE], copy[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    for (unsigned id=0;id<2;++id) {
+        HoofProfile *p=&s.profile[id];
+        strcpy(p->name,id ? "Pip" : "Town Fox-99");
+        for (unsigned f=0;f<HP_COUNT;++f) p->v[f]=id ? 0 : (uint8_t)(hoof_options(f)-1);
+        for (unsigned i=0;i<3;++i) p->best[i]=(uint16_t)(1700+512*id+100*i+3);
+        s.wardrobe[id]=id ? 1 : 63;
+    }
+    CHECK(hoof_slice_encode(&s,17,wire,sizeof wire));
+    CHECK(wire[441]=='P' && !memcmp(wire+140,"Town Fox-99",11) && !memcmp(wire+204,"Pip",3));
+    CHECK(hoof_slice_decode(&decoded,wire,sizeof wire));
+    CHECK(!memcmp(s.profile,decoded.profile,sizeof s.profile));
+    CHECK(!memcmp(s.wardrobe,decoded.wardrobe,2));
+    CHECK(hoof_slice_encode(&decoded,17,copy,sizeof copy) && !memcmp(copy,wire,sizeof wire));
+    memcpy(copy,wire,sizeof wire); copy[151]^=1; reject_decode(copy,sizeof copy);
+    memcpy(copy,wire,sizeof wire); copy[140]='?'; checksum(copy); reject_decode(copy,sizeof copy);
+    memcpy(copy,wire,sizeof wire); copy[267]|=128; checksum(copy); reject_decode(copy,sizeof copy);
+    memcpy(copy,wire,sizeof wire); copy[441]='F'; checksum(copy); reject_decode(copy,sizeof copy);
+    s.profile[0].best[2]=1599;
+    CHECK(!hoof_slice_valid(&s));
+    s.profile[0].best[2]=1600;
+    CHECK(hoof_trail(&s.profile[0])==3);
+    s.profile[0].v[HP_month]=1; /* February 31 */
+    CHECK(!hoof_slice_valid(&s));
+    s.profile[0].v[HP_day]=28;
+    CHECK(hoof_slice_valid(&s));
+    s.profile[0].v[HP_species]=(uint8_t)hoof_options(HP_species);
+    CHECK(!hoof_slice_encode(&s,18,copy,sizeof copy));
+    hoof_slice_new(&s);
+    s.profile[1].best[2]=240;
+    CHECK(hoof_slice_encode(&s,19,wire,sizeof wire));
+    CHECK(hoof_slice_decode(&decoded,wire,sizeof wire));
+    CHECK(!decoded.profile[1].name[0] && decoded.profile[1].best[2]==240);
+}
+
 int main(void)
 {
+    creators();
     opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;

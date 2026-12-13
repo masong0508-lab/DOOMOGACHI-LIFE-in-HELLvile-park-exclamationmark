@@ -3,6 +3,7 @@
 
 #include "../prototype/world.h"
 #include "score.h"
+#include "profile.h"
 #include "relief.h"
 
 #define HOOF_SLICE_PEOPLE 2u
@@ -62,6 +63,7 @@ typedef struct {
     HoofNightCall call;
     /* Per resident: hat in bits 0..1, dye in 2..3, style in 4..5. */
     uint8_t wardrobe[HOOF_SLICE_PEOPLE];
+    HoofProfile profile[HOOF_SLICE_PEOPLE];
 } HoofSlice;
 
 /* Each resident can sign once. A corroboration never replaces the first byline. */
