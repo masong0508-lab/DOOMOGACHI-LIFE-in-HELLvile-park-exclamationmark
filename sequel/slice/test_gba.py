@@ -882,6 +882,20 @@ def wardrobe_journey(journey, home):
     second = journey.out / "wardrobe-restart"
     require((first/"wearing.png").read_bytes()==(second/"restored.png").read_bytes(),
             "resident or porch sprite changed across a cold boot")
+    journey.run("wardrobe-style", path,
+                "press B\npress UP\npress SELECT\npress SELECT\nshot overalls\n"
+                "press A\npress B\nwait 8\nshot market\npress START\nexpect-log Hoof: save ok\n")
+    bank = physical_records(path.read_bytes())[-1]["offset"]
+    wire = path.read_bytes()[bank:bank+512]
+    require(wire[441]==ord("F") and wire[442+actor]==37 and wire[443-actor]==0,
+            "style change lost the hat, dye or other resident")
+    journey.run("wardrobe-style-restart", path,
+                "shot restored\npress B\npress UP\npress SELECT\npress B\npress B\nwait 8\nshot cancelled\n")
+    wearing = (journey.out/"wardrobe-style"/"market.png").read_bytes()
+    require(wearing != (first/"wearing.png").read_bytes(), "the new style never reached the field")
+    for shot in ("restored", "cancelled"):
+        require(wearing == (journey.out/"wardrobe-style-restart"/f"{shot}.png").read_bytes(),
+                f"field style changed after {shot}")
 
 
 def rim_path_journey(journey, home):

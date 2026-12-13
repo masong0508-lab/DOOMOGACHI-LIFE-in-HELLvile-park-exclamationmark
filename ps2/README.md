@@ -115,27 +115,15 @@ wheel revolution in each light.
 - Explicit build provenance in artifact; no binaries are claimed until CI
   successfully produces the ELF.
 
-## Work to finish before calling this a port
+## Remaining console checks
 
-1. Link `core/sources.mk` objects directly; call
-   `doomo_init()` once and `doomo_frame(buttons)` at 30Hz.
-2. Convert indexed master palette, fonts, procedural bust portraits,
-   shading and image transforms to GS sprites (or an upload-managed
-   cached software surface). Do not allocate a new portrait pool for PS2.
-3. Implement the shared 3D/overworld/room contract with correct map
-   geometry, sorting and occlusion, not placeholder vistas.
-4. PS2 audio (IOP RPC/mixer), disc-side Talk banks and game assets.
-5. Memory-card persistence: PS2-2 now uses two alternating CRC-verified
-   files per slot; finish emulator and physical-card power-loss, corruption,
-   full-card, removal and re-insertion tests before shipping.
-6. PCSX2 boot and full menu/scene walkthrough, then real console tests.
-7. Update on-device pad labels to the PS1-like PS2 scheme and add
-   PAL/NTSC/widescreen options. Never advertise true 60Hz game logic
-   until all scene timing has been measured.
-
-This branch is **stacked on top of** the existing cross-port optimization
-PR #5; keep the PS2 PR separate until its prerequisite is merged. It
-does not alter the GBA/PS1/Dreamcast builds.
+- Exercise card removal, power loss, corruption and full cards in emulation
+  and on physical cards. Each slot already uses two CRC-verified files.
+- Walk through the menus and both campaigns in PCSX2 and on real hardware.
+  The game logic runs at 30 ticks per second.
+- Audit written control hints and test additional display options.
+  Button icons use blue Cross and pink Circle on menu keycaps. Plain
+  captions use the same shapes in the text colour.
 
 ## PS2-1 experimental shared-core game (in progress)
 
@@ -702,3 +690,18 @@ rejected by CI (video_loops.s:692); no FPS thresholds were changed.
 The two standalone tests above were run with ASan/UBSan on the host.
 Full builds and emulator evidence must still be collected for this
 exact candidate; this is not a release certification.
+
+### Town sprites and the park market
+
+The polygon town trims transparent margins on enlarged billboards once per
+source row. A translucent billboard starts on the first visible checkerboard
+square and steps by two. Cropping, mirroring and the depth test still use
+screen coordinates. Run `bash ps2/tests/test_town_projection.sh` from the
+project root to exercise these cases.
+
+Hoof's PS2 market now has a copper cupola, a forked cloth pennant, a scalloped
+awning, painted counter panels and lanterns. Look north from the avenue
+between the home and bandstand. The pennant moves with the field clock.
+The lamps use the same daylight and dusk glass colours as the shelter.
+Run `make -C ps2 -f tests/hoof.mk test-hoof` for the PS2 field comparisons,
+memory-card checks and controller glyph tests.

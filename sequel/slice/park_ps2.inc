@@ -227,3 +227,55 @@ static void ps2_waterwheel(void)
         ps2_mill_rushes(108,357);
     }
 }
+
+/* The grocer's copper cupola makes the market visible over the benches.
+ * The four roof slopes meet at the flagpole. A pair of hinged panels
+ * carries a ripple from the fixed hoist to the forked pennant tip. */
+static void ps2_market_roof(int x, int y)
+{
+    int front=y-18, back=front-34;
+    box(x-19,x+19,back,front,64,91,COL(MINT,2),COL(BONE,6),COL(PEACH,4));
+    for (int dx=-10;dx<=10;dx+=10) {
+        facade(x+dx-4,x+dx+4,front,69,88,COL(WOOD,2));
+        facade(x+dx-2,x+dx+2,front,70,86,park_glass_ink(COL(SKY,5)));
+    }
+    box(x-24,x+24,back-5,front+5,88,92,COL(CANDY,6),COL(WOOD,3),COL(WOOD,2));
+    World peak={x,front-17,112};
+    World sw={x-24,front+5,92}, se={x+24,front+5,92};
+    if (camera_x<x)
+        triangle((World){x-24,back-5,92},peak,sw,COL(MINT,5));
+    else
+        triangle(se,peak,(World){x+24,back-5,92},COL(MINT,2));
+    triangle(sw,peak,se,COL(MINT,3));
+    facade(x-1,x+2,peak.y,110,136,COL(WOOD,2));
+    unsigned phase=(ps2_field_clock>>1)&63u;
+    int fold=wheel_sine[phase]/18, tip=wheel_sine[(phase+52u)&63u]/12;
+    World low={x+13,peak.y+fold,120+fold}, high={low.x,low.y,low.z+13};
+    World tail={x+29,peak.y+tip,120+tip};
+    face((World){x+1,peak.y,120},(World){x+1,peak.y,133},high,low,COL(PASTEL_PINK,4));
+    triangle(low,high,(World){tail.x,tail.y,tail.z+13},COL(PASTEL_PINK,3));
+    triangle(low,(World){x+21,tail.y,tail.z+6},tail,COL(PASTEL_PINK,3));
+    facade(x-2,x+3,peak.y,134,139,COL(CANDY,5));
+}
+
+static void ps2_market_counter(int left, int right, int y)
+{
+    for (int x=left+10; x<right-10; x+=17) {
+        facade(x,x+12,y,3,13,COL(WOOD,3));
+        facade(x+1,x+11,y,4,12,COL(MINT,3));
+        facade(x+1,x+11,y,10,12,COL(MINT,2));
+    }
+    facade(left+7,right-7,y,15,18,COL(CANDY,5));
+    facade(left+7,right-7,y,1,4,COL(WOOD,2));
+}
+
+static void ps2_market_lamp(int x,int y)
+{
+    facade(x-2,x+2,y,0,43,COL(WOOD,2));
+    facade(x-1,x+1,y,2,42,COL(CANDY,4));
+    facade(x-6,x+6,y,22,36,COL(WOOD,2));
+    facade(x-4,x+4,y,24,34,park_glass_ink(COL(SKY,6)));
+    facade(x-1,x+1,y,23,35,COL(CANDY,4));
+    facade(x-7,x+7,y,36,39,COL(MINT,2));
+    facade(x-3,x+3,y,19,22,COL(CANDY,5));
+}

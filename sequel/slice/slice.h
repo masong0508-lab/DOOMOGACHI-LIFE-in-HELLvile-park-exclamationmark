@@ -10,6 +10,8 @@
 #define HOOF_SLICE_W 24u
 #define HOOF_SLICE_H 18u
 #define HOOF_SLICE_CELL 64
+#define HOOF_WARDROBE_CLASSIC 16u
+#define HOOF_WARDROBE_COUNT 64u
 
 typedef enum { HOOF_ACT_KIT, HOOF_ACT_EDGE, HOOF_ACT_SOIL,
     HOOF_ACT_COLLECT, HOOF_ACT_DELIVER, HOOF_ACT_COMPARE, HOOF_ACT_SEAL,
@@ -58,7 +60,7 @@ typedef struct {
     HoofRelief relief;
     HoofPlates plates;
     HoofNightCall call;
-    /* Per resident: hat in bits 0..1, jacket/hat dye in bits 2..3. */
+    /* Per resident: hat in bits 0..1, dye in 2..3, style in 4..5. */
     uint8_t wardrobe[HOOF_SLICE_PEOPLE];
 } HoofSlice;
 

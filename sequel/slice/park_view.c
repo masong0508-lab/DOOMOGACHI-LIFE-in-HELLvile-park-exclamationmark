@@ -845,6 +845,9 @@ static void market(void)
     if (evening) counter_light_pool(door,front+35);
     box(left,right,back,front,0,62,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
     box(left-3,right+3,back-3,front+2,59,65,COL(MINT,4),COL(MINT,2),COL(MINT,2));
+#ifdef HOOF_PS2_FIELD
+    ps2_market_roof(door,front);
+#endif
     facade(left+8,right-8,front,10,46,COL(WOOD,2));
     facade(left+12,right-12,front,20,40,COL(WOOD,1));
     if (evening) {
@@ -857,6 +860,9 @@ static void market(void)
     facade(right-5,right-1,outer,0,43,COL(MINT,2));
     box(left+8,right-8,front+1,outer-3,0,18,COL(WOOD,5),COL(WOOD,4),COL(WOOD,2));
     facade(left+8,right-8,outer-3,14,18,COL(WOOD,3));
+#ifdef HOOF_PS2_FIELD
+    ps2_market_counter(left,right,outer-3);
+#endif
     static const uint8_t produce[] = {COL(PASTEL_PINK,3),COL(CANDY,4),COL(GRASS,3)};
     for (int i=0; i<3; ++i) {
         int x = left+15+i*31;
@@ -864,6 +870,12 @@ static void market(void)
         facade(x-1,x+23,outer-5,18,21,COL(WOOD,5));
         facade(x+3,x+8,outer-7,24,28,produce[i]);
         facade(x+12,x+17,outer-8,24,27,produce[i]+1);
+#ifdef HOOF_PS2_FIELD
+        facade(x+6,x+9,outer-7,27,30,COL(GRASS,4));
+        facade(x+1,x+5,outer-5,19,21,COL(WOOD,2));
+        facade(x+17,x+21,outer-5,19,21,COL(WOOD,2));
+        facade(x+7,x+15,outer-4,18,22,COL(BONE,7));
+#endif
     }
     for (int i=0; i<7; ++i) {
         int x0=left-5+i*18, x1=x0+18;
@@ -871,7 +883,15 @@ static void market(void)
         face((World){x0,front-1,59},(World){x1,front-1,59},
              (World){x1,outer,44},(World){x0,outer,44},canvas);
         facade(x0,x1,outer,39,44,(i&1) ? COL(BONE,6) : COL(PEACH,2));
+#ifdef HOOF_PS2_FIELD
+        facade(x0+3,x1-3,outer,36,39,(i&1) ? COL(BONE,6) : COL(PEACH,2));
+        facade(x0,x1,outer,43,45,canvas);
+#endif
     }
+#ifdef HOOF_PS2_FIELD
+    ps2_market_lamp(left+3,outer+1);
+    ps2_market_lamp(right-3,outer+1);
+#endif
     facade(door-29,door+29,front,61,75,COL(MINT,1));
     signboard(door,front,74,20,355,"MARKET");
 }

@@ -6,6 +6,7 @@
 #include <dmaKit.h>
 #include "doomo/platform.h"
 #include "doomo/palette.h"
+#include "doomo/font.h"
 
 const uint16_t doomo_palette[256] = { [11] = 0x221F };
 /* Deliberately distinct, hand-checked level-5 entries for the backgrounds
@@ -290,8 +291,34 @@ static void test_image_matrix(const DoomoImage *image, uint8_t ink)
         }
 }
 
+#ifdef DOOMO_PLATFORM_PS2
+static void test_pad_icons(void)
+{
+    /* Both the coloured keycaps and single-ink captions use this font. */
+    static const char *const art[] = {
+        "..... .....", "#...# .###.", ".#.#. #...#", "..#.. #...#",
+        ".#.#. #...#", "#...# .###.", "..... .....", "..... ....."
+    };
+    plat_clear(0);
+    plat_text(3,4,STR_ICON_A STR_ICON_B "AB",11);
+    for (int row=0; row<8; ++row) for (int col=0; col<5; ++col) {
+        int pos = (4+row)*PS2_GAME_W+3+col;
+        CHECK(ps2_indexed_fb[pos] == (art[row][col]=='#' ? 11 : 0));
+        CHECK(ps2_indexed_fb[pos+FONT_ADVANCE] == (art[row][col+6]=='#' ? 11 : 0));
+        for (int i=0; i<2; ++i) {
+            uint8_t bits=doomo_font['A'+i-FONT_FIRST][col];
+            CHECK(ps2_indexed_fb[pos+(i+2)*FONT_ADVANCE]==(bits & (1u<<row) ? 11 : 0));
+        }
+    }
+}
+
+#endif
+
 int main(void)
 {
+#ifdef DOOMO_PLATFORM_PS2
+    test_pad_icons();
+#endif
 #ifdef DOOMO_HOOF_SLICE
     test_mode(448, 0, 640, 11);
     test_mode(480, 0, 640, 27);

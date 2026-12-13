@@ -351,18 +351,25 @@ Walk east from home to the bandstand to see the organ pipes, or follow the grave
 
 ### Home wardrobe
 
-At home, open the notebook and press Up. Left/right selects headwear, up/down
-chooses cloth and trim, and L/R turns two walking previews together. The left
-figure shows daylight. The right uses the same dusk palette as the Night Call
-so you can check the silhouette and trim before wearing an outfit. Wear applies to the
-active resident. Cancel restores the previous look. Use the usual Start save
-after leaving the fitting. The other resident wears their own outfit on the
-porch when home and at the bandstand when performing.
+At home, open the notebook and press Up. Select cycles between Park Hoodie,
+Field Jacket, Market Overalls and Choir Cape. On Dreamcast use Y. Left/right
+selects headwear and up/down changes the dye. Turn with the shoulders to see
+both the daylight colours and the Night Call lighting from every angle.
+The outlined swatch shows the selected fabric and trim. Each resident has
+64 combinations and keeps their own clothes at home and on stage.
 
-Non-default outfits use the previously reserved header bytes 441–443: the
-character W and one byte per resident. The two low bits select the hat and
-the next two the dye. Default outfits keep the original bank format. Earlier
-builds protect banks with wardrobe data as unknown.
+Wear applies the new outfit. Cancel leaves the field sprites alone. Use Start
+after leaving the fitting to save. The fitting builds just the visible pose
+on demand, caching up to four walking frames for that view. Only wearing a
+changed outfit rebuilds all sixteen field poses.
+
+The record stays 512 bytes. A household in the original clothes keeps zero
+bytes at 441–443. Classic hat and dye changes retain the W marker at 441.
+If either resident wears a new style, the marker becomes F. Bytes 442 and 443
+hold Riley's and Jules's outfits respectively. Bits 0–1 select the hat,
+2–3 the dye and 4–5 the style. Earlier builds protect unfamiliar markers
+and cannot load those outfits. Switch both residents back to Park Hoodie
+and save again to write the classic wardrobe format.
 
 ### The Night Call
 
@@ -373,6 +380,10 @@ the home studio. Switch residents at home and take the other resident to the
 market. The slip shows the tune in order and labels the four directions with
 words. Listen with A or X, then sing it back using the D-pad. Guide the broth
 cart to the bandstand shelter and unload with R or R1. The porter keeps the receipt.
+Press A (Cross on PlayStation) on the signed receipt to hear the escort sing
+from the cart and the caller answer from inside. The receipt keeps the performed
+line and both voices after a restart or a studio edit. Revisit the porter
+to hear it again without repeating the delivery.
 
 Accepting the job writes HFX7. Bytes 503–507 hold the stage, performed phrase,
 root and the two resident signatures. Loading an older route opens the job at the

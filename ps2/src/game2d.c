@@ -87,8 +87,13 @@ void plat_text(int x,int y,const char *s,uint8_t c)
         int col,row;
         if(ch=='\n'){x=bx;y+=FONT_LINE;continue;}
         if(ch<FONT_FIRST||ch>FONT_LAST)ch='?';
+        /* Match padmap.c for both UI keycaps and single-ink captions.
+         * Ordinary A and B are still letters, including in translated text. */
+        static const uint8_t cross[5]={34,20,8,20,34};
+        static const uint8_t circle[5]={28,34,34,34,28};
+        const uint8_t *glyph=ch==ICON_BTN_A ? cross : ch==ICON_BTN_B ? circle : doomo_font[ch-FONT_FIRST];
         for(col=0;col<5;col++){
-            uint8_t bits=doomo_font[ch-FONT_FIRST][col];
+            uint8_t bits=glyph[col];
             for(row=0;row<8;row++)if(bits&(1u<<row))pix(x+col,y+row,c);
         }
         x+=FONT_ADVANCE;

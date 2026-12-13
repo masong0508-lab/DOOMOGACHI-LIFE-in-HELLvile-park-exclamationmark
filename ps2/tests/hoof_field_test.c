@@ -67,6 +67,24 @@ int main(void)
     }
     for (unsigned i=0;i<32;++i)
         if (!check_view(168,404,++frames)) return 1;
+    /* Stay in the avenue with the mill out of frame. The pennant is
+     * the only moving surface above the counter in this view. */
+    for (unsigned light=0;light<2;++light) {
+        unsigned changes=0;
+        for (unsigned t=0;t<128;t+=4) {
+            for (int i=0;i<4;++i) hoof_park_ps2_tick();
+            hoof_park_view(640,920,&body,0,0,light ? HOOF_CALL_EN_ROUTE : 0,0,0,NULL);
+            if (!t) memcpy(reference,ps2_indexed_fb,sizeof reference);
+            for (int y=15;y<40;++y) for (int x=120;x<147;++x) {
+                int k=y*PS2_GAME_W+x;
+                changes+=ps2_indexed_fb[k]!=reference[k];
+            }
+        }
+        if (!changes) {
+            fprintf(stderr,"Market pennant did not move (dusk=%u)\n",light);
+            return 1;
+        }
+    }
     hoof_park_view(168,404,&body,0,0,0,0,0,NULL);
     memcpy(reference,ps2_indexed_fb,sizeof reference);
     for (unsigned t=0;t<5;++t) hoof_park_ps2_tick();

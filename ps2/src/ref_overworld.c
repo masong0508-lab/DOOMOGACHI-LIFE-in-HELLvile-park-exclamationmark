@@ -449,17 +449,30 @@ static void sprite(const DoomoBillboard *b, int shadows)
     /* Keep the art upright at its grounded screen position. Depth belongs
      * to the vertical world plane through its feet, so a short parapet can
      * hide its legs while the head is visible above the roof. */
+    /* In a close-up, several scanlines share one source row. Trim its
+     * transparent margins once, after clipping and flip, without treating
+     * holes in the middle as opaque. Keep depth at screen-row precision. */
+    const int stipple = !!(b->flags & BB_TRANSLUCENT), step = 1 + stipple;
+    int previous = -1, begin = x0, end = x1;
     for (int sy = y0; sy < y1; ++sy) {
         float d = (y - camera.ey) / camera.ray_y[sy];
         if (d < NEAR_Z) continue;
         uint16_t depth = (uint16_t)(Z_SCALE / d);
         int ty = DOOMO_CLAMP((int)(((float)sy + 0.5f - top) * inv), 0, im->h - 1);
         const uint8_t *src = im->pix + ty * im->w;
-        int off = sy * PS2_GAME_W + x0;
-        for (int sx = x0; sx < x1; ++sx, ++off) {
+        if (inv < 1.0f && ty != previous) {
+            previous = ty;
+            begin = x0;
+            end = x1;
+            while (begin < end && !src[columns[begin]]) ++begin;
+            while (end > begin && !src[columns[end-1]]) --end;
+        }
+        int start = begin + ((begin + sy) & stipple);
+        int off = sy * PS2_GAME_W + start;
+        for (int sx = start; sx < end; sx += step, off += step) {
             if (depth < depth_buffer[off]) continue;
             uint8_t ink = src[columns[sx]];
-            if (!ink || ((b->flags & BB_TRANSLUCENT) && ((sx + sy) & 1))) continue;
+            if (!ink) continue;
             nat_fb[off] = lit[ink];
             depth_buffer[off] = depth;
         }

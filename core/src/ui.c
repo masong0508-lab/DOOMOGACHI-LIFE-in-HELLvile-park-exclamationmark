@@ -336,11 +336,17 @@ int ui_window_pop(int x, int y, int w, int h, int style, int ticks)
 /* ====================================================================== */
 /* text                                                                     */
 /* Button icons (ICON_BTN_A / ICON_BTN_B) are drawn as little coloured
- * button caps with a white letter instead of the 1-colour font glyph. */
+ * button caps. PS2 uses the same Cross/Circle shapes as plain text. */
 #define CAP_ADV 8
 static void button_cap(int x, int y, int which)
 {
     if (plat_draw_skipped()) return;
+#if defined(DOOMO_PLATFORM_PS2)
+    int confirm = which == ICON_BTN_A;
+    ui_round_rect(x,y,7,7,2,PAL_RAMP(RAMP_SKY,0));
+    plat_text(x+1,y,confirm ? STR_ICON_A : STR_ICON_B,
+              confirm ? PAL_PAINT(PAINT_SKY,2) : PAL_PAINT(PAINT_ROSE,2));
+#else
     static const char *const la[5] = { ".#.", "#.#", "###", "#.#", "#.#" };
     static const char *const lb[5] = { "##.", "#.#", "##.", "#.#", "##." };
     const char *const *l = which == ICON_BTN_A ? la : lb;
@@ -354,6 +360,7 @@ static void button_cap(int x, int y, int which)
         for (c = 0; c < 3; c++)
             if (l[r][c] == '#') ur_run(y + 1 + r, x + 2 + c, 1, PAL_WHITE);
     ur_end();
+#endif
 }
 
 static void text_run(int x, int y, const char *s, uint8_t color, int fs)

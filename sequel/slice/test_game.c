@@ -66,9 +66,11 @@ void hoof_ground_draw(const DoomoOverworldView *view) { (void)view; }
 void palette_init(void) {}
 void textures_init(void) {}
 uint32_t doomo_image_new_uid(void) { static uint32_t uid; return ++uid; }
+static unsigned body_renders;
 void bodyspr_render(const DoomoLook *look,int status,int dir,int frame,uint8_t *out)
 {
     (void)look; (void)status; (void)dir; (void)frame;
+    ++body_renders;
     memset(out,0,BODYSPR_W*BODYSPR_H);
 }
 int plat_draw_skipped(void) { return 0; }
@@ -87,9 +89,13 @@ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t co
 {
     (void)x; (void)y; (void)img; (void)scale; (void)flags; (void)color;
 }
+static unsigned voice_ticks[2];
 void plat_tone(int channel,uint16_t hz,uint8_t volume,uint8_t wave)
 {
-    (void)channel; (void)hz; (void)volume; (void)wave;
+    if (!channel && hz && volume) {
+        if (wave==WAVE_PULSE50) ++voice_ticks[0];
+        if (wave==WAVE_PULSE25) ++voice_ticks[1];
+    }
 }
 void plat_text(int x,int y,const char *text,uint8_t color)
 {
@@ -391,17 +397,44 @@ static void wardrobe_journey(void)
     uint32_t serial=live->world.campaign.serial;
     press(BTN_B); press(BTN_UP);
     check_scene_text("HOME WARDROBE");
+    unsigned built = body_renders;
     press(BTN_RIGHT); press(BTN_UP); press(BTN_R);
     check_scene_text("Route Visor");
+    CHECK(body_renders == built+1);
+    for (unsigned i=0; i<64; ++i) {
+        hoof_game_tick(0);
+        hoof_game_draw(0);
+    }
+    CHECK(body_renders == built+4);
     press(BTN_START); press(BTN_B);
-    CHECK(!live->wardrobe[id]);
+    CHECK(!live->wardrobe[id] && body_renders == built+4);
     press(BTN_UP); press(BTN_LEFT); press(BTN_DOWN); press(BTN_A);
     CHECK(live->wardrobe[id]==15 && !live->wardrobe[1-id]);
     press(BTN_START);
     CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->wardrobe[id]==15);
     CHECK(live->world.campaign.serial==serial);
-    press(BTN_UP); press(BTN_RIGHT); press(BTN_UP); press(BTN_A); press(BTN_B);
-    CHECK(!live->wardrobe[id]);
+    press(BTN_UP); press(HOOF_VIEW_BUTTON);
+    check_scene_text("Field Jacket");
+    press(HOOF_VIEW_BUTTON);
+    check_scene_text("Market Overalls");
+    press(HOOF_VIEW_BUTTON);
+    check_scene_text("Choir Cape");
+    built = body_renders;
+    press(BTN_A);
+    CHECK(body_renders == built+16 && live->wardrobe[id]==63 && !live->wardrobe[1-id]);
+    press(BTN_START);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->wardrobe[id]==63);
+    press(BTN_UP); press(BTN_RIGHT); press(BTN_UP);
+    check_scene_text("Choir Cape");
+    check_scene_text("Bare head");
+    check_scene_text("Everyday");
+    press(BTN_B);
+    CHECK(live->wardrobe[id]==63);
+    press(BTN_UP); press(HOOF_VIEW_BUTTON); press(BTN_RIGHT); press(BTN_UP);
+    check_scene_text("Park Hoodie");
+    press(BTN_A); press(BTN_B);
+    CHECK(!live->wardrobe[id] && !live->wardrobe[1-id]);
+    CHECK(live->world.campaign.serial==serial);
 }
 static void night_delivery(unsigned map)
 {
@@ -464,6 +497,18 @@ static void night_delivery(unsigned map)
     CHECK(live->call.stage == HOOF_CALL_ANSWERED && !hoof_call_deliver(live));
     press(BTN_START); press(BTN_B);
     CHECK(hoof_platform_load(live) == HOOF_SAVE_LOADED && live->call.stage == HOOF_CALL_ANSWERED);
+    controller_walk(640,736); press(BTN_L);
+    check_scene_text(hoof_score_word(phrase,3));
+    check_scene_text(map ? "A broth stain marks the last turn." : "Chalk on my boots. Soup on my cuffs.");
+    HoofSlice receipt=*live;
+    voice_ticks[0]=voice_ticks[1]=0;
+    press(BTN_A);
+    for (int i=1;i<60;++i) hoof_game_tick(0);
+    CHECK(voice_ticks[2-caller] == 52 && !voice_ticks[caller-1]);
+    for (int i=0;i<70;++i) hoof_game_tick(0);
+    CHECK(voice_ticks[0]==52 && voice_ticks[1]==52);
+    CHECK(!memcmp(&receipt,live,sizeof receipt));
+    press(BTN_B);
 }
 
 static void first_crossing(const HoofSlice *initial, unsigned map)

@@ -81,6 +81,26 @@ int main(void)
         {.x=pos(CENTER),.y=pos(CENTER-3*64),.img=&a,.scale=512,.flags=BB_FULLBRIGHT},
         {.x=pos(CENTER),.y=pos(CENTER+2*64),.img=&b,.scale=512,.flags=BB_FULLBRIGHT}
     };
+    /* Empty rows, holes, odd crop offsets and both flip directions must
+     * preserve screen-space checkerboard parity, including the first texel. */
+    for (int y=6; y<9; ++y) memset(b_pixels+y*16,0,16);
+    for (int y=10; y<18; ++y) memset(b_pixels+y*16+8,0,3);
+    for (int i=0; i<6; ++i) {
+        DoomoBillboard crop=walkers[1];
+        crop.x=pos(CENTER+(i/2-1)*94);
+        if (i&1) crop.flags|=BB_FLIPX;
+        paint(&v,&crop,1);
+        check(changed(clean).area>0,"masked test needs visible pixels");
+        memcpy(first,ps2_indexed_fb,sizeof first);
+        crop.flags|=BB_TRANSLUCENT;
+        paint(&v,&crop,1);
+        int ok=1;
+        for (int y=0;y<H;++y) for (int x=0;x<W;++x) {
+            int k=y*W+x;
+            if (ps2_indexed_fb[k]!=(((x+y)&1) ? clean[k] : first[k])) ok=0;
+        }
+        check(ok,"clipped translucent pixels must match the full sprite on alternate squares");
+    }
     paint(&v,walkers,1); Footprint far=changed(clean);
     paint(&v,walkers+1,1); Footprint near=changed(clean);
     check(far.area>0 && near.height>far.height && near.width>far.width,

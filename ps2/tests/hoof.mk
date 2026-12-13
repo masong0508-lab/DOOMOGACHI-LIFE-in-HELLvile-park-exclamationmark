@@ -7,7 +7,7 @@ HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
 test-hoof:
 	@mkdir -p build/hoof/tests
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
-		src/game2d.c tests/game2d_present_test.c -o build/hoof/tests/present
+		src/game2d.c ../core/src/font.c tests/game2d_present_test.c -o build/hoof/tests/present
 	build/hoof/tests/present
 	$(CC) $(HOOF_HOST_FLAGS) src/memcard.c tests/memcard_mock_test.c \
 		../sequel/slice/slice.c ../sequel/slice/slice_save.c \

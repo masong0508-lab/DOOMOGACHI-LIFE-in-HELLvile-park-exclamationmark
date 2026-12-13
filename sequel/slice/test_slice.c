@@ -670,6 +670,33 @@ static void evidence_credits(void)
     CHECK(hoof_slice_credit(&s, HOOF_ACT_EDGE) == HOOF_NONE && s.custodian == HOOF_NONE);
 }
 
+static void wardrobe_records(void)
+{
+    HoofSlice s, read;
+    uint8_t wire[HOOF_SLICE_WIRE], copy[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    for (unsigned a=0; a<64; ++a) for (unsigned b=0; b<64; ++b) {
+        s.wardrobe[0] = (uint8_t)a;
+        s.wardrobe[1] = (uint8_t)b;
+        CHECK(hoof_slice_encode(&s,19,wire,sizeof wire));
+        CHECK(wire[441] == (a>=16 || b>=16 ? 'F' : (a || b ? 'W' : 0)));
+        CHECK(wire[442]==a && wire[443]==b);
+        CHECK(hoof_slice_decode(&read,wire,sizeof wire));
+        CHECK(read.wardrobe[0]==a && read.wardrobe[1]==b);
+        CHECK(hoof_slice_encode(&read,19,copy,sizeof copy) && !memcmp(copy,wire,sizeof wire));
+    }
+    s.wardrobe[1]=64;
+    CHECK(!hoof_slice_encode(&s,19,copy,sizeof copy));
+    wire[441]='W'; checksum(wire);
+    CHECK(hoof_slice_read_record(&read,wire,sizeof wire)==HOOF_RECORD_UNKNOWN);
+    wire[441]='F'; wire[442]=64; checksum(wire);
+    CHECK(hoof_slice_read_record(&read,wire,sizeof wire)==HOOF_RECORD_UNKNOWN);
+    wire[442]=1; wire[443]=15; checksum(wire);
+    CHECK(hoof_slice_read_record(&read,wire,sizeof wire)==HOOF_RECORD_DAMAGED);
+    wire[441]='W'; wire[442]=wire[443]=0; checksum(wire);
+    CHECK(hoof_slice_read_record(&read,wire,sizeof wire)==HOOF_RECORD_DAMAGED);
+}
+
 static void malformed(void)
 {
     HoofSlice s, bad;
@@ -760,7 +787,7 @@ static void malformed(void)
 
 int main(void)
 {
-    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

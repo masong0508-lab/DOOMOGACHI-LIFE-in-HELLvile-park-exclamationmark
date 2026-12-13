@@ -30,7 +30,7 @@ static unsigned plate_choice;
 static struct {
     uint8_t answer[HOOF_BEATS];
     unsigned entered, sound_beat, sound_tick;
-    int replay;
+    enum { SLIP_QUIET, SLIP_HEAR, SLIP_ESCORT, SLIP_REPLY } replay;
 } slip;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
@@ -197,29 +197,55 @@ static const DoomoImage imprint = {26, 15, &imprint_pixels[0][0], 1};
 
 static const char *const hats[] = {"Bare head","Route Visor","Porter Peak","Choir Rosette"};
 static const char *const dyes[] = {"Everyday","Mint","Cherry","Grape"};
+static const char *const styles[] = {"Park Hoodie","Field Jacket","Market Overalls","Choir Cape"};
+static const uint8_t cloth[] = {0,PAINT_MINT,PAINT_CHERRY,PAINT_GRAPE};
+static const uint8_t trim[] = {PAINT_LEMON,PAINT_NAVY,PAINT_WHITE,PAINT_ROSE};
 static unsigned fitting, fitting_dir, fitting_tick;
+
+static uint8_t fabric(int id, unsigned dye)
+{
+    return dye ? cloth[dye] : (id ? PAINT_TANGERINE : PAINT_TEAL);
+}
+
 static DoomoLook resident_look(int id, unsigned outfit)
 {
     DoomoLook look = {
         .species = SPECIES_FOXKIN, .height = 8, .build = 8, .head_size = 9, .eye_style = EYE_ROUND,
         .eye_size = 8, .eye_height = 8, .eye_spacing = 8, .eye_count = 2, .eye_color = PAINT_JET,
         .skin = SKIN_TAN, .hair_style = HAIR_SHORT, .hair_color = PAINT_RUST, .hair_highlight = LOOK_NO_COLOR,
-        .ears = EARS_FOX, .tail = TAIL_FOX, .top = TOP_HOODIE, .top_color = PAINT_TEAL,
+        .ears = EARS_FOX, .tail = TAIL_FOX, .top = TOP_HOODIE,
         .bottom = BOTTOM_PANTS, .bottom_color = PAINT_NAVY
     };
     if (id == 1) {
         look.species = SPECIES_BUNNYKIN; look.ears = EARS_BUNNY; look.tail = TAIL_BUNNY;
         look.skin = SKIN_BROWN; look.hair_style = HAIR_BOB; look.hair_color = PAINT_CHARCOAL;
-        look.top_color = PAINT_TANGERINE;
     }
     static const uint8_t hat_ids[] = {HAT_NONE,HAT_ROUTE_VISOR,HAT_PORTER_PEAK,HAT_CHOIR_ROSETTE};
-    static const uint8_t cloth[] = {0,PAINT_MINT,PAINT_CHERRY,PAINT_GRAPE};
-    static const uint8_t trim[] = {PAINT_LEMON,PAINT_NAVY,PAINT_WHITE,PAINT_ROSE};
-    unsigned dye = outfit >> 2;
-    look.hat = hat_ids[outfit & 3];
-    if (dye) look.top_color = cloth[dye];
-    look.hat_color = look.top_color;
+    unsigned dye = (outfit >> 2) & 3u;
+    look.hat = hat_ids[outfit & 3u];
+    look.hat_color = look.top_color = fabric(id,dye);
     look.accessory_color = trim[dye];
+    switch (outfit >> 4) {
+    case 1:
+        look.top = TOP_LEATHER_JACKET;
+        look.bottom = BOTTOM_CARGO;
+        look.bottom_color = PAINT_CARAMEL;
+        look.shoes = SHOES_BOOTS;
+        look.shoes_color = PAINT_CHOCOLATE;
+        break;
+    case 2:
+        look.top = TOP_OVERALLS;
+        look.bottom_color = look.top_color;
+        look.shoes = SHOES_CLOGS;
+        look.shoes_color = PAINT_RUST;
+        break;
+    case 3:
+        look.top = TOP_CLOAK;
+        look.bottom = BOTTOM_LEGGINGS;
+        look.shoes = SHOES_SLIPPERS;
+        look.shoes_color = trim[dye];
+        break;
+    }
     return look;
 }
 
@@ -235,53 +261,117 @@ static void prepare_resident(int id, unsigned outfit)
     }
 }
 
+/* The fitting never overwrites a field pose. Build one frame on demand,
+ * then reuse that walk loop until the resident, clothes or view changes. */
+static const DoomoImage *fitting_pose(unsigned id)
+{
+    static uint8_t pixels[4][BODYSPR_W * BODYSPR_H];
+    static DoomoImage poses[4];
+    static unsigned cached_id, cached_outfit, cached_dir, ready;
+    unsigned phase = (fitting_tick / 8) & 3u;
+    if (fitting == game.wardrobe[id]) return &bodies[(id*4+fitting_dir)*4+phase];
+    if (cached_id != id || cached_outfit != fitting || cached_dir != fitting_dir) {
+        ready = 0;
+        cached_id = id;
+        cached_outfit = fitting;
+        cached_dir = fitting_dir;
+    }
+    if (!(ready & (1u << phase))) {
+        DoomoLook look = resident_look(id,fitting);
+        bodyspr_render(&look, RES_ALIVE, fitting_dir, phase, pixels[phase]);
+        poses[phase] = (DoomoImage){BODYSPR_W,BODYSPR_H,pixels[phase],doomo_image_new_uid()};
+        ready |= 1u << phase;
+    }
+    return &poses[phase];
+}
+
+/* Twin windows onto the same park skyline. Keep the feet on the same
+ * floor line so it is easy to compare the edges of the two silhouettes. */
+static void fitting_window(int x, const DoomoImage *pose, int dusk)
+{
+    uint8_t sky = dusk ? PAL_RAMP(RAMP_VAPE,2) : PAL_RAMP(RAMP_SKY,6);
+    uint8_t hill = dusk ? PAL_RAMP(RAMP_VAPE,1) : PAL_RAMP(RAMP_MINT,4);
+    uint8_t floor = dusk ? PAL_RAMP(RAMP_STONE,4) : PAL_RAMP(RAMP_PEACH,6);
+    uint8_t shadow = dusk ? INK : PAL_RAMP(RAMP_PEACH,4);
+    plat_rect(x,28,56,85,INK);
+    plat_rect(x+1,29,54,57,sky);
+    plat_rect(x+42,34,7,9,GOLD);
+    plat_rect(x+41,35,9,7,GOLD);
+    if (dusk) {
+        plat_rect(x+40,33,7,6,sky);
+        plat_rect(x+41,38,5,2,sky);
+        plat_rect(x+46,34,2,3,sky);
+        plat_rect(x+9,48,1,1,PAPER);
+        plat_rect(x+35,44,1,1,PAPER);
+        plat_rect(x+49,56,1,1,PAPER);
+    } else {
+        plat_rect(x+6,48,13,2,PAPER);
+        plat_rect(x+9,46,6,2,PAPER);
+    }
+    plat_rect(x+1,70,54,16,hill);
+    plat_rect(x+1,65,16,5,hill);
+    plat_rect(x+5,61,8,4,hill);
+    plat_rect(x+41,64,14,6,hill);
+    plat_rect(x+44,60,8,4,hill);
+    plat_rect(x+1,81,54,31,floor);
+    plat_rect(x+1,81,54,2,shadow);
+    plat_rect(x+12,101,32,5,shadow);
+    plat_rect(x+16,100,24,7,shadow);
+    plat_text(x+7,35,dusk ? "DUSK" : "DAY",dusk ? PAPER : INK);
+    plat_image(x+28-BODYSPR_W,104-2*BODYSPR_H,pose,2,0,0);
+}
+
 static void draw_wardrobe(void)
 {
-    unsigned id = actor();
+    unsigned id = actor(), dye = (fitting >> 2) & 3u;
+    const DoomoImage *pose = fitting_pose(id);
     plat_clear(PAPER);
     plat_rect(0,0,240,22,INK);
     plat_text(8,7,"HOME WARDROBE",PAPER);
-    plat_text(177,7,resident(id),MINT);
-    const DoomoImage *pose = &bodies[(id*4+fitting_dir)*4+((fitting_tick/8)&3)];
-    const DoomoImage *evening = hoof_park_evening_pose(pose);
-    plat_rect(8,31,55,83,PAL_RAMP(RAMP_SKY,6));
-    plat_rect(64,31,55,83,PAL_RAMP(RAMP_VAPE,2));
-    plat_rect(8,82,55,32,PAL_RAMP(RAMP_PEACH,6));
-    plat_rect(64,82,55,32,PAL_RAMP(RAMP_STONE,4));
-    plat_text(21,36,"DAY",INK);
-    plat_text(78,36,"DUSK",PAPER);
-    plat_image(36-BODYSPR_W,104-2*BODYSPR_H,pose,2,0,0);
-    plat_image(92-BODYSPR_W,104-2*BODYSPR_H,evening,2,0,0);
-    plat_text(126,40,"Headwear",TEAL);
-    plat_text(126,55,hats[fitting & 3u],INK);
-    plat_text(126,78,"Cloth and trim",TEAL);
-    plat_text(126,93,dyes[fitting >> 2],INK);
-    plat_text(8,119,"Left/right Hat    Up/down Colour",INK);
+    plat_text(201,7,resident(id),MINT);
+    fitting_window(7,pose,0);
+    fitting_window(63,hoof_park_evening_pose(pose),1);
+    plat_text(127,29,"Style",TEAL);
+    plat_text(127,40,styles[fitting >> 4],INK);
+    plat_text(127,55,"Headwear",TEAL);
+    plat_text(127,66,hats[fitting & 3u],INK);
+    plat_text(127,81,"Dye",TEAL);
+    plat_text(157,81,dyes[dye],INK);
+    for (unsigned i=0; i<4; ++i) {
+        int x = 127 + 27*i;
+        if (i == dye) plat_rect(x-2,93,26,19,INK);
+        plat_rect(x,95,22,11,PAL_PAINT(fabric(id,i),1));
+        plat_rect(x,106,22,4,PAL_PAINT(trim[i],1));
+    }
+    plat_text(8,120,"Left/right Hat    Up/down Dye",INK);
     plat_rect(0,133,240,27,INK);
-    plat_text(8,140,HOOF_LINE_KEYS " Turn   " HOOF_A_KEY " Wear   " HOOF_B_KEY " Cancel",PAPER);
+    plat_text(8,142,HOOF_VIEW_KEY " Style " HOOF_LINE_KEYS " Turn " HOOF_A_KEY " Wear " HOOF_B_KEY " Cancel",PAPER);
 }
 
 static void wardrobe_input(uint32_t pressed)
 {
-    unsigned id = actor(), old = fitting;
+    unsigned id = actor();
     ++fitting_tick;
     if (pressed & (BTN_A|BTN_B)) {
-        if (pressed & BTN_A) game.wardrobe[id] = (uint8_t)fitting;
-        if (fitting != game.wardrobe[id]) prepare_resident(id,game.wardrobe[id]);
+        if ((pressed & BTN_A) && fitting != game.wardrobe[id]) {
+            game.wardrobe[id] = (uint8_t)fitting;
+            prepare_resident(id,fitting);
+        }
         hoof_platform_logf("Hoof: wardrobe resident=%u outfit=%u",id,(unsigned)game.wardrobe[id]);
         page = NOTEBOOK;
         notice_ticks = 0;
         return;
     }
     if (pressed & (BTN_LEFT|BTN_RIGHT))
-        fitting = (fitting & 12u) | ((fitting + (pressed & BTN_LEFT ? 3u : 1u)) & 3u);
+        fitting = (fitting & ~3u) | ((fitting + (pressed & BTN_LEFT ? 3u : 1u)) & 3u);
     else if (pressed & (BTN_UP|BTN_DOWN))
-        fitting = (fitting + (pressed & BTN_UP ? 4u : 12u)) & 15u;
+        fitting = (fitting & ~12u) | ((fitting + (pressed & BTN_UP ? 4u : 12u)) & 12u);
+    else if (pressed & HOOF_VIEW_BUTTON)
+        fitting = (fitting + HOOF_WARDROBE_CLASSIC) % HOOF_WARDROBE_COUNT;
     else if (pressed & (BTN_L|BTN_R)) {
         static const uint8_t left[] = {2,0,3,1}, right[] = {1,3,0,2};
         fitting_dir = (pressed & BTN_L ? left : right)[fitting_dir];
     }
-    if (fitting != old) prepare_resident(id,fitting);
 }
 
 static void number(int x, int y, unsigned n, uint8_t color)
@@ -1230,15 +1320,25 @@ static void slip_sound(void)
     hoof_score_new(&cue);
     cue.root[0] = game.call.root;
     cue.lyric[0] = game.call.phrase;
-    cue.cast[0] = (uint8_t)actor();
+    /* A delivery receipt is a duet across the shutters. Use the signed
+     * roles even if the player has switched residents or edited the song. */
+    cue.cast[0] = (uint8_t)(slip.replay == SLIP_ESCORT ? game.call.escort-1u :
+                            slip.replay == SLIP_REPLY ? game.call.caller-1u : actor());
     cue.cast[1] = 1u-cue.cast[0];
     HoofChord chord;
     hoof_score_chord(&cue,0,slip.sound_beat,slip.sound_tick,1,&chord);
     HoofTone t = chord.tone[0];
     plat_tone(0,t.hz,t.vol,t.wave);
     if (++slip.sound_tick == 15 && slip.replay) {
-        if (++slip.sound_beat == HOOF_BEATS) slip.replay = 0;
-        else slip.sound_tick = 0;
+        if (++slip.sound_beat == HOOF_BEATS) {
+            if (slip.replay != SLIP_ESCORT) {
+                slip.replay = SLIP_QUIET;
+                return;
+            }
+            slip.replay = SLIP_REPLY;
+            slip.sound_beat = 0;
+        }
+        slip.sound_tick = 0;
     }
 }
 
@@ -1253,20 +1353,24 @@ static void night_input(uint32_t pressed)
     if (game.call.stage == HOOF_CALL_IDLE && (pressed & BTN_A)) {
         if (hoof_call_request(&game)) {
             page = FIELD;
-            tell("The porter is taking down the tune.");
+            tell("The porter heads for the bandstand.");
             hoof_platform_log("Hoof: night call requested");
         }
     } else if (game.call.stage == HOOF_CALL_EN_ROUTE && (pressed & BTN_A)) {
         if (hoof_call_deliver(&game)) hoof_platform_log("Hoof: night cart received");
+    } else if (game.call.stage == HOOF_CALL_ANSWERED && (pressed & BTN_A)) {
+        slip.sound_tick = slip.sound_beat = 0;
+        slip.replay = SLIP_ESCORT;
+        notice_ticks = 0;
     } else if (game.call.stage == HOOF_CALL_SCORED && game.call.caller != actor()+1) {
         if (pressed & BTN_A) {
             slip.entered = slip.sound_tick = slip.sound_beat = 0;
-            slip.replay = 1;
+            slip.replay = SLIP_HEAR;
             notice_ticks = 0;
         } else {
             static const unsigned keys[] = {BTN_UP,BTN_RIGHT,BTN_DOWN,BTN_LEFT};
             for (unsigned i=0; i<4; ++i) if (pressed & keys[i]) {
-                slip.replay = 0;
+                slip.replay = SLIP_QUIET;
                 slip.sound_beat = slip_beat(i);
                 slip.sound_tick = 0;
                 slip.answer[slip.entered++] = (uint8_t)slip.sound_beat;
@@ -1297,19 +1401,19 @@ static void draw_night_call(void)
         plat_text(8,48,game.plates.stage == HOOF_ROUTE_CHALK ?
             "Chalk gets us there by daylight." : "We copied the map for the driver.",TEAL);
         plat_text(8,64,"After dark the shelter shutters up.",INK);
-        plat_text(8,80,"How will they know to let us in?",INK);
+        plat_text(8,80,"Sing to them. A lamp means come in.",INK);
         plat_text(8,101,"Sing at the stage. I'll copy the last",INK);
         plat_text(8,115,"sung line for the cart escort.",INK);
         break;
     case HOOF_CALL_REQUESTED:
-        plat_text(8,38,"I'll bring the slip to the concert.",INK);
+        plat_text(8,38,"My slip is blank until you sing.",INK);
         plat_text(8,58,"Sing all four passages on stage.",INK);
         plat_text(8,77,"I need one line with a voice in it.",TEAL);
         plat_text(8,100,"You can set voices at home.",INK);
         break;
     case HOOF_CALL_SCORED:
         if (game.call.caller == actor()+1) {
-            plat_text(8,40,"You stay on the shelter end.",INK);
+            plat_text(8,40,"Answer from inside the shelter.",INK);
             plat_text(8,60,"Send your housemate with the cart.",INK);
             plat_text(8,86,HOOF_L_KEY " at home changes residents.",TEAL);
         } else {
@@ -1334,24 +1438,33 @@ static void draw_night_call(void)
             plat_text(8,62,"Your housemate has the cart.",INK);
             plat_text(8,83,"Switch back at home to finish.",INK);
         } else {
-            plat_text(8,62,"The lids rattle. There's your turn.",INK);
+            plat_text(8,62,"They sang it back. Hear that?",INK);
             plat_text(8,83,"Take the paved road to the stage.",INK);
         }
         break;
     case HOOF_CALL_ANSWERED:
-        plat_text(8,31,"Night shift / delivery signed in",TEAL);
-        plat_text(8,48,game.plates.stage == HOOF_ROUTE_CHALK ?
-            "The cart rolls over its chalk arrows." : "The escort folds the battered map.",INK);
-        plat_text(8,64,"Bolts slide. Broth, still steaming.",INK);
-        plat_text(8,84,"Called from the stage",TEAL);
+        plat_text(8,28,"Night shift / delivery signed in",TEAL);
+        plat_text(8,42,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "Chalk on my boots. Soup on my cuffs." : "A broth stain marks the last turn.",INK);
+        plat_text(8,54,"We heard you through the shutters.",INK);
+        plat_text(8,71,"Sang from the cart",slip.replay==SLIP_ESCORT ? INK : TEAL);
+        plat_text(160,71,resident(game.call.escort-1u),INK);
+        plat_text(8,84,"Answered inside",slip.replay==SLIP_REPLY ? INK : TEAL);
         plat_text(160,84,resident(game.call.caller-1u),INK);
-        plat_text(8,100,"Brought the cart in",TEAL);
-        plat_text(160,100,resident(game.call.escort-1u),INK);
+        for (unsigned i=0; i<HOOF_BEATS; ++i) {
+            int x=8+(int)i*57;
+            int sounding=slip.replay && slip.sound_beat==i;
+            uint8_t accent=slip.replay==SLIP_REPLY ? MINT : GOLD;
+            plat_rect(x,101,54,18,sounding ? accent : INK);
+            plat_text(x+2,106,hoof_score_word(game.call.phrase,i),sounding ? INK : PAPER);
+        }
         break;
     }
     plat_rect(0,130,240,30,INK);
     if (game.call.stage == HOOF_CALL_EN_ROUTE && at_bandstand(hoof_slice_near(&game)))
         plat_text(8,136,HOOF_A_KEY " Hand over broth",MINT);
+    if (game.call.stage == HOOF_CALL_ANSWERED)
+        plat_text(8,136,HOOF_A_KEY " Hear both voices",MINT);
     if (game.call.stage == HOOF_CALL_IDLE) plat_text(8,136,HOOF_A_KEY " Take the job",MINT);
     if (game.call.stage == HOOF_CALL_SCORED && game.call.caller != actor()+1)
         plat_text(8,136,HOOF_A_KEY " Hear line  D-pad Sing",MINT);
@@ -1706,7 +1819,8 @@ void hoof_game_tick(uint32_t buttons)
         }
         else if ((pressed & BTN_L) && p == HOOF_PLACE_MARKET && game.plates.stage >= HOOF_ROUTE_CHALK) {
             page = NIGHT_CALL;
-            slip.entered = slip.replay = 0;
+            slip.entered = 0;
+            slip.replay = SLIP_QUIET;
             slip.sound_tick = 15;
             notice_ticks = 0;
         } else if ((pressed & BTN_L) && p != HOOF_PLACE_HOME && hoof_case_here(&game,hoof_case_step(&game))) {
@@ -1718,6 +1832,7 @@ void hoof_game_tick(uint32_t buttons)
         else if ((pressed & BTN_R) && at_bandstand(p) && game.call.stage == HOOF_CALL_EN_ROUTE &&
                  game.call.escort == actor()+1) {
             page = NIGHT_CALL;
+            slip.replay = SLIP_QUIET;
             slip.sound_tick = 15;
             notice_ticks = 0;
         } else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)

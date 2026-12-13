@@ -367,7 +367,8 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
-    if (s->wardrobe[0] > 15 || s->wardrobe[1] > 15 || !call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
+    if (s->wardrobe[0] >= HOOF_WARDROBE_COUNT || s->wardrobe[1] >= HOOF_WARDROBE_COUNT ||
+        !call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
         (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
         return 0;
     for (i = HOOF_ACT_KIT; i <= HOOF_ACT_SOIL; ++i) {
@@ -577,7 +578,8 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
     write_le(out + Y_AT, s->y, 2);
     out[FLAGS_AT] = s->flags;
     if (s->wardrobe[0] || s->wardrobe[1]) {
-        out[FLAGS_AT+1] = 'W';
+        /* Older readers recognise W. Leave their bytes unchanged whenever possible. */
+        out[FLAGS_AT+1] = (s->wardrobe[0] | s->wardrobe[1]) < HOOF_WARDROBE_CLASSIC ? 'W' : 'F';
         memcpy(out+FLAGS_AT+2,s->wardrobe,sizeof s->wardrobe);
     }
     write_le(out + IDS_AT, s->site, 4);
@@ -636,10 +638,13 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     if (!s || !in || size != HOOF_SLICE_WIRE ||
         read_le(in + CRC_AT, 4) != checksum(in, CRC_AT)) return HOOF_RECORD_DAMAGED;
     if (memcmp(in, "HFS1", 4) || memcmp(in + WORLD_AT, "HFW1", 4)) return HOOF_RECORD_UNKNOWN;
-    if (in[FLAGS_AT+1] == 'W') {
+    unsigned tag = in[FLAGS_AT+1];
+    if (tag == 'W' || tag == 'F') {
+        unsigned limit = tag == 'W' ? HOOF_WARDROBE_CLASSIC : HOOF_WARDROBE_COUNT;
         memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
-        if (!saved.wardrobe[0] && !saved.wardrobe[1]) return HOOF_RECORD_DAMAGED;
-        if (saved.wardrobe[0] > 15 || saved.wardrobe[1] > 15) return HOOF_RECORD_UNKNOWN;
+        unsigned combined = saved.wardrobe[0] | saved.wardrobe[1];
+        if (combined >= limit) return HOOF_RECORD_UNKNOWN;
+        if (!combined || (tag == 'F' && combined < HOOF_WARDROBE_CLASSIC)) return HOOF_RECORD_DAMAGED;
     } else {
         for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     }
