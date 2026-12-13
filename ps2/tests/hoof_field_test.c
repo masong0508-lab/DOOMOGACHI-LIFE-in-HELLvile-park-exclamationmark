@@ -15,18 +15,42 @@ static uint8_t reference[PS2_GAME_W*PS2_GAME_H];
 static const uint8_t person[16*24]={[8]=5,[24]=6,[25]=7,[281]=8};
 static const DoomoImage body={16,24,person,11};
 
-static int check_view(int x, int y, unsigned step)
+static int check_stage(int x, int y, unsigned step, unsigned stage)
 {
-    int evening=(step&1u) ? HOOF_CALL_EN_ROUTE : 0;
+    int escorting=stage==HOOF_CALL_EN_ROUTE;
     int supplied=!!(step&2u), facing=(int)(step&3u);
     hoof_park_phase(step&31u); ref_park_phase(step&31u);
     hoof_park_ps2_tick(); ref_park_ps2_tick();
-    ref_park_view(x,y,&body,supplied,step%3,evening,!!evening,facing,&body);
+    ref_park_view(x,y,&body,supplied,step%3,stage,escorting,facing,&body);
     memcpy(reference,ps2_indexed_fb,sizeof reference);
-    hoof_park_view(x,y,&body,supplied,step%3,evening,!!evening,facing,&body);
+    hoof_park_view(x,y,&body,supplied,step%3,stage,escorting,facing,&body);
     if (!memcmp(reference,ps2_indexed_fb,sizeof reference)) return 1;
     fprintf(stderr,"PS2 field differs from portable spans at (%d,%d), phase %u\n",x,y,step);
     return 0;
+}
+
+static int check_view(int x, int y, unsigned step)
+{
+    return check_stage(x,y,step,(step&1u) ? HOOF_CALL_EN_ROUTE : 0);
+}
+
+/* The PS2 lens is offset. A walk behind the south lamp must leave every
+ * pixel of the 16x24 player visible, even off the centre line. */
+static int check_sightline(void)
+{
+    uint8_t solid[16*24];
+    memset(solid,211,sizeof solid);
+    const DoomoImage marker={16,24,solid,12};
+    for (int x=774;x<=794;x+=2) {
+        hoof_park_view(x,860,&marker,0,0,HOOF_BELL_CLEAR,0,0,NULL);
+        for (int y=84;y<108;++y) for (int sx=97;sx<113;++sx) {
+            if (ps2_indexed_fb[y*PS2_GAME_W+sx]!=211) {
+                fprintf(stderr,"Lamp covered player at %d, screen %d,%d\n",x,sx,y);
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 /* At this fixed camera the lower rim ends at row 83. Sample below
@@ -67,6 +91,13 @@ int main(void)
     }
     for (unsigned i=0;i<32;++i)
         if (!check_view(168,404,++frames)) return 1;
+    for (unsigned stage=HOOF_BELL_WAITING;stage<=HOOF_BELL_CLEAR;++stage) {
+        for (int dx=-96;dx<=96;dx+=4) {
+            if (!check_stage(640+dx,736,++frames,stage) ||
+                !check_stage(768+dx,864,++frames,stage)) return 1;
+        }
+    }
+    if (!check_sightline()) return 1;
     /* Stay in the avenue with the mill out of frame. The pennant is
      * the only moving surface above the counter in this view. */
     for (unsigned light=0;light<2;++light) {

@@ -22,7 +22,7 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, WARDROBE };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE };
 static enum Page page;
 static enum Page studio_return;
 static HoofCaseStep plate_step;
@@ -803,8 +803,12 @@ static void field(int x, int y)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,plate_goal[step],PAPER);
         plat_text(208,129,hoof_case_bearing(&game,step),MINT);
-    } else if (step == HOOF_CASE_READ && game.call.stage < HOOF_CALL_ANSWERED) {
-        const char *goal = game.call.stage == HOOF_CALL_IDLE ? "Meet the market night porter" :
+    } else if (step == HOOF_CASE_READ && game.call.stage < HOOF_BELL_CLEAR) {
+        const char *goal = game.call.stage == HOOF_BELL_WAITING ?
+                (game.call.caller == actor()+1 ? "Watch the bandstand bend" : "Switch to singer at home") :
+            game.call.stage == HOOF_CALL_ANSWERED ?
+                (game.call.escort == actor()+1 ? "Ask porter about the bend" : "Switch to escort at home") :
+            game.call.stage == HOOF_CALL_IDLE ? "Meet the market night porter" :
             game.call.stage == HOOF_CALL_REQUESTED ? "Sing the call at bandstand" :
             game.call.caller == actor()+1 ? "Switch escort at home" :
             game.call.stage == HOOF_CALL_EN_ROUTE ? "Cart to bandstand shelter" : "Answer at the market";
@@ -820,6 +824,8 @@ static void field(int x, int y)
         plat_text(5, 140, notice, MINT);
     } else if (stage && game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1) {
         plat_text(5,140,HOOF_R_KEY " Unload cart  " HOOF_L_KEY " Route  " HOOF_A_KEY " Stage",PAPER);
+    } else if (stage && game.call.stage >= HOOF_BELL_WAITING) {
+        plat_text(5,140,HOOF_R_KEY " Bell  " HOOF_L_KEY " Route  " HOOF_A_KEY " Stage",PAPER);
     } else if (step == HOOF_CASE_READ && p == HOOF_PLACE_MARKET) {
         plat_text(5,140,HOOF_L_KEY " Night porter  " HOOF_A_KEY " Market",PAPER);
     } else if (step != HOOF_CASE_WAIT && hoof_case_here(&game,step)) {
@@ -1342,6 +1348,8 @@ static void slip_sound(void)
     }
 }
 
+static void bell_open(void);
+
 static void night_input(uint32_t pressed)
 {
     if (pressed & BTN_B) {
@@ -1358,7 +1366,11 @@ static void night_input(uint32_t pressed)
         }
     } else if (game.call.stage == HOOF_CALL_EN_ROUTE && (pressed & BTN_A)) {
         if (hoof_call_deliver(&game)) hoof_platform_log("Hoof: night cart received");
-    } else if (game.call.stage == HOOF_CALL_ANSWERED && (pressed & BTN_A)) {
+    } else if (game.call.stage >= HOOF_CALL_ANSWERED && (pressed & BTN_R) &&
+               hoof_slice_near(&game) == HOOF_PLACE_MARKET) {
+        bell_open();
+        return;
+    } else if (game.call.stage >= HOOF_CALL_ANSWERED && (pressed & BTN_A)) {
         slip.sound_tick = slip.sound_beat = 0;
         slip.replay = SLIP_ESCORT;
         notice_ticks = 0;
@@ -1442,6 +1454,8 @@ static void draw_night_call(void)
             plat_text(8,83,"Take the paved road to the stage.",INK);
         }
         break;
+    case HOOF_BELL_CLEAR:
+    case HOOF_BELL_WAITING:
     case HOOF_CALL_ANSWERED:
         plat_text(8,28,"Night shift / delivery signed in",TEAL);
         plat_text(8,42,game.plates.stage == HOOF_ROUTE_CHALK ?
@@ -1463,8 +1477,10 @@ static void draw_night_call(void)
     plat_rect(0,130,240,30,INK);
     if (game.call.stage == HOOF_CALL_EN_ROUTE && at_bandstand(hoof_slice_near(&game)))
         plat_text(8,136,HOOF_A_KEY " Hand over broth",MINT);
-    if (game.call.stage == HOOF_CALL_ANSWERED)
+    if (game.call.stage >= HOOF_CALL_ANSWERED) {
         plat_text(8,136,HOOF_A_KEY " Hear both voices",MINT);
+        if (hoof_slice_near(&game) == HOOF_PLACE_MARKET) plat_text(128,136,HOOF_R_KEY " Bell",GOLD);
+    }
     if (game.call.stage == HOOF_CALL_IDLE) plat_text(8,136,HOOF_A_KEY " Take the job",MINT);
     if (game.call.stage == HOOF_CALL_SCORED && game.call.caller != actor()+1)
         plat_text(8,136,HOOF_A_KEY " Hear line  D-pad Sing",MINT);
@@ -1544,6 +1560,168 @@ static void open_relief_scene(void)
     page = RELIEF_SCENE;
     notice_ticks = 0;
     log_relief_scene();
+}
+
+/* The two spare dinner bells guard the one-cart bend. This is a view
+ * of a shift, not a clock in the world model. Leaving the watch means
+ * checking the whole lane again. Once clear there is no time limit. */
+static struct {
+    unsigned ticks, rings, chime;
+} bell;
+
+static void bell_open(void)
+{
+    plat_tone(0,0,0,0);
+    slip.replay = SLIP_QUIET;
+    slip.sound_tick = 15;
+    page = BELL_WATCH;
+    notice_ticks = 0;
+    bell.ticks = 0;
+    bell.rings = 1;
+    bell.chime = 0;
+}
+
+static void bell_input(uint32_t pressed)
+{
+    int shelter = at_bandstand(hoof_slice_near(&game));
+    unsigned stage = game.call.stage;
+    if (pressed & BTN_B || (shelter && (pressed & BTN_R))) {
+        plat_tone(0,0,0,0);
+        notice_ticks = 0;
+        page = FIELD;
+        if (!(pressed & BTN_B)) open_relief_scene();
+        return;
+    }
+    if (bell.ticks < HOOF_BEND_TICKS) ++bell.ticks;
+    if (pressed & (BTN_LEFT | BTN_RIGHT)) {
+        bell.rings = pressed & BTN_LEFT ? 1 : 2;
+        notice_ticks = 0;
+    }
+    if (pressed & BTN_A) {
+        if (stage == HOOF_BELL_CLEAR) {
+            bell.ticks = 0;
+            bell.chime = 2;
+        } else if (stage == HOOF_BELL_WAITING && !shelter) {
+            tell("The shelter answers this one.");
+        } else if (stage == HOOF_BELL_WAITING && bell.ticks < HOOF_BEND_TICKS) {
+            tell("Wait for the last wheel.");
+        } else if (hoof_bell_ring(&game,bell.rings,bell.ticks)) {
+            bell.ticks = 0;
+            bell.chime = bell.rings;
+            notice_ticks = 0;
+            hoof_platform_log(shelter ? "Hoof: bend cleared" : "Hoof: lane requested");
+        } else if (actor()+1 != (shelter ? game.call.caller : game.call.escort)) {
+            tell("Switch residents at home.");
+        } else {
+            tell(shelter ? "Two rings to let the cart in." : "One ring asks for the lane.");
+        }
+    }
+    if (bell.chime) {
+        unsigned age = bell.ticks % 15;
+        if (bell.ticks >= 15 * bell.chime) {
+            plat_tone(0,0,0,0);
+            bell.chime = 0;
+        } else {
+            plat_tone(0,bell.ticks < 15 ? 784 : 1175,(uint8_t)(12 - age*4/5),WAVE_TRIANGLE);
+        }
+    }
+}
+
+/* A miniature elevation of the two sidings. The last wheel crosses the
+ * striped post at the same tick that enables the two-ring answer. */
+static void bell_cart(int x, int y, int linen)
+{
+    uint8_t paint = linen ? PAL_RAMP(RAMP_PASTEL_PINK,4) : GOLD;
+    plat_rect(x-12,y-8,25,7,INK);
+    plat_rect(x-10,y-12,21,8,paint);
+    plat_rect(x-8,y-14,17,3,PAPER);
+    plat_rect(x-9,y-8,19,2,PAPER);
+    plat_rect(x-2,y-12,4,8,TEAL);
+    for (int k=-7; k<=7; k+=14) {
+        plat_rect(x+k-3,y-3,7,6,INK);
+        plat_rect(x+k-1,y-1,3,2,PAPER);
+    }
+}
+
+static void draw_bell(void)
+{
+    int shelter = at_bandstand(hoof_slice_near(&game));
+    int clear = game.call.stage == HOOF_BELL_CLEAR;
+    int ask = game.call.stage == HOOF_CALL_ANSWERED;
+    int watch = shelter && !clear;
+    int ready = bell.ticks == HOOF_BEND_TICKS;
+    int travel = (int)bell.ticks * 120 / HOOF_BEND_TICKS;
+    int signed_in = actor()+1 == (shelter ? game.call.caller : game.call.escort);
+    plat_clear(INK);
+    plat_text(8,6,"THE SECOND BELL",MINT);
+    plat_text(154,6,shelter ? "Shelter" : "Market",PAPER);
+    plat_rect(0,19,240,49,PAL_RAMP(RAMP_SKY,3));
+    /* The mill ridge, a crescent and the windows beyond the lane. */
+    plat_rect(173,22,10,9,PAPER);
+    plat_rect(170,21,10,7,PAL_RAMP(RAMP_SKY,3));
+    for (int i=0;i<11;++i) {
+        int x=29+17*i, y=33+((i*7)%9);
+        plat_rect(x,y,17,43-y,PAL_RAMP(RAMP_SKY,2));
+        for (int w=2;w<14;w+=5) plat_rect(x+w,y+2,2,2,(i+w)%3 ? GOLD : TEAL);
+        plat_rect(x+4,y-2,9,2,TEAL);
+        if (!(i%3)) plat_rect(x+8,y-6,2,5,INK);
+    }
+    plat_rect(0,42,240,26,TEAL);
+    plat_rect(0,53,240,6,PAL_RAMP(RAMP_WOOD,3));
+    plat_rect(0,58,240,2,GOLD);
+    for (int i=6;i<235;i+=15) plat_rect(i,55,7,1,PAPER);
+    for (int x=18;x<240;x+=204) {
+        int strike = bell.chime && bell.ticks%15 < 7 && ((x == 18) == (bell.chime == 1));
+        int offset = strike ? 3 : 0;
+        plat_rect(x-11,24,3,35,INK);
+        plat_rect(x+9,24,3,35,INK);
+        plat_rect(x-14,23,29,4,TEAL);
+        plat_rect(x-10,21,21,3,MINT);
+        plat_rect(x-1,27,3,5,INK);
+        plat_rect(x-5+offset,31,11,9,GOLD);
+        plat_rect(x-8+offset,38,17,3,strike ? PAPER : GOLD);
+        plat_rect(x-2+offset,41,5,3,INK);
+        plat_rect(x-3+offset,32,3,5,PAPER);
+        if (strike) plat_rect(x-14,33,4,2,PAPER);
+    }
+    plat_rect(73,36,3,24,INK);
+    for (int y=36;y<58;y+=6) plat_rect(73,y,3,3,PAPER);
+    if (watch) bell_cart(182-travel,50,1);
+    bell_cart(45+(clear ? travel : 0),61,0);
+    plat_rect(0,68,240,62,PAPER);
+    if (clear) {
+        plat_text(8,74,"Two rings. The soup cart rolls.",TEAL);
+        plat_text(8,87,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "A wheel smudges my last arrow." : "I ink two bells onto our map.",INK);
+        plat_text(8,99,game.plates.stage == HOOF_ROUTE_CHALK ?
+            "I draw it back. Two bells beside it." : "There's a soup ring round the lab.",INK);
+        plat_text(8,115,"Market",TEAL);
+        plat_text(52,115,resident(game.call.escort-1u),INK);
+        plat_text(125,115,"Shelter",TEAL);
+        plat_text(177,115,resident(game.call.caller-1u),INK);
+    } else if (!ask && !shelter) {
+        plat_text(8,75,"One ring. We wait at the stalls.",INK);
+        plat_text(8,89,"Send the singer to the shelter.",INK);
+        plat_text(8,106,resident(game.call.caller-1u),TEAL);
+        plat_text(60,106,signed_in ? "Switch at home" : "On shelter duty",INK);
+    } else {
+        plat_text(8,74,ask ? "The linen cart met us on the bend." :
+            ready ? "Last wheel past the striped post." : "Linen cart coming down the bend.",INK);
+        plat_text(8,86,ask ? "We need a bell at each end." :
+            "The soup cart waits for your sign.",INK);
+        plat_text(8,99,signed_in ? "One bell asks. Two let a cart in." :
+            "Switch at home. On duty today",TEAL);
+        if (signed_in) {
+            plat_rect(bell.rings==1 ? 8 : 122,111,108,15,TEAL);
+            plat_text(15,115,"<  ONE   Ask",bell.rings==1 ? PAPER : INK);
+            plat_text(130,115,"TWO   Clear  >",bell.rings==2 ? PAPER : INK);
+        } else plat_text(8,114,resident((shelter ? game.call.caller : game.call.escort)-1u),INK);
+    }
+    if (clear) plat_text(8,135,HOOF_A_KEY " Replay",MINT);
+    else if ((ask || watch) && signed_in) plat_text(8,135,HOOF_A_KEY " Ring",MINT);
+    if (shelter) plat_text(78,135,HOOF_R_KEY " Receipt",PAPER);
+    plat_text(178,135,HOOF_B_KEY " Leave",PAPER);
+    if (notice_ticks) plat_text(8,148,notice,GOLD);
 }
 
 static void draw_relief_scene(void)
@@ -1678,6 +1856,8 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == BELL_WATCH) {
+        bell_input(pressed);
     } else if (page == NIGHT_CALL) {
         night_input(pressed);
     } else if (page == PLATE_SCENE) {
@@ -1835,7 +2015,9 @@ void hoof_game_tick(uint32_t buttons)
             slip.replay = SLIP_QUIET;
             slip.sound_tick = 15;
             notice_ticks = 0;
-        } else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
+        } else if ((pressed & BTN_R) && at_bandstand(p) && game.call.stage >= HOOF_BELL_WAITING)
+            bell_open();
+        else if ((pressed & BTN_R) && at_bandstand(p) && game.relief.stage == HOOF_RELIEF_FILED)
             open_relief_scene();
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);
@@ -1859,6 +2041,7 @@ void hoof_game_draw(int halfway)
     else if (page == WARDROBE) draw_wardrobe();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();
+    else if (page == BELL_WATCH) draw_bell();
     else if (page == NIGHT_CALL) draw_night_call();
     else if (page == HOME_DAY) draw_home_day();
     else if (page == HOME_PREVIEW) draw_home_preview();

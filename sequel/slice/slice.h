@@ -36,7 +36,7 @@ typedef struct {
 } HoofPlates;
 
 typedef enum { HOOF_CALL_IDLE, HOOF_CALL_REQUESTED, HOOF_CALL_SCORED, HOOF_CALL_EN_ROUTE,
-    HOOF_CALL_ANSWERED } HoofCallStage;
+    HOOF_CALL_ANSWERED, HOOF_BELL_WAITING, HOOF_BELL_CLEAR } HoofCallStage;
 typedef struct {
     uint8_t stage, phrase, root, caller, escort;
 } HoofNightCall;
@@ -92,6 +92,9 @@ int hoof_call_request(HoofSlice *s);
 int hoof_call_performance(HoofSlice *s, unsigned voices);
 int hoof_call_answer(HoofSlice *s, const uint8_t beats[HOOF_BEATS]);
 int hoof_call_deliver(HoofSlice *s);
+/* Time spent watching belongs to the current visit, never the save record. */
+enum { HOOF_BEND_TICKS = 90 };
+int hoof_bell_ring(HoofSlice *s, unsigned rings, unsigned watched);
 const char *hoof_call_bearing(const HoofSlice *s);
 /* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
  * unknown credit. The completion flags determine whether the item exists. */

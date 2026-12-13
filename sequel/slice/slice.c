@@ -213,7 +213,7 @@ static int plates_valid(const HoofSlice *s)
 static int call_valid(const HoofSlice *s)
 {
     const HoofNightCall *n = &s->call;
-    if (n->stage > HOOF_CALL_ANSWERED || (n->stage && s->plates.stage < HOOF_ROUTE_CHALK))
+    if (n->stage > HOOF_BELL_CLEAR || (n->stage && s->plates.stage < HOOF_ROUTE_CHALK))
         return 0;
     if (n->stage < HOOF_CALL_SCORED) return !(n->phrase || n->root || n->caller || n->escort);
     return n->phrase < HOOF_PHRASES && n->root < 7 && n->caller && n->caller <= HOOF_SLICE_PEOPLE &&
@@ -222,7 +222,11 @@ static int call_valid(const HoofSlice *s)
 
 const char *hoof_call_bearing(const HoofSlice *s)
 {
-    if (s->call.stage == HOOF_CALL_REQUESTED || (s->call.stage == HOOF_CALL_EN_ROUTE &&
+    if (s->call.stage == HOOF_CALL_ANSWERED && s->call.escort != s->world.campaign.life.actor+1)
+        return bearing_to(s,places[HOOF_PLACE_HOME][0],places[HOOF_PLACE_HOME][1]);
+    if (s->call.stage == HOOF_BELL_WAITING && s->call.caller != s->world.campaign.life.actor+1)
+        return bearing_to(s,places[HOOF_PLACE_HOME][0],places[HOOF_PLACE_HOME][1]);
+    if (s->call.stage == HOOF_BELL_WAITING || s->call.stage == HOOF_CALL_REQUESTED || (s->call.stage == HOOF_CALL_EN_ROUTE &&
         s->call.escort == s->world.campaign.life.actor+1))
         return relief_station(s) == HOOF_RELIEF_STAGE ? "HERE" : bearing_to(s,HOOF_BANDSTAND_X,HOOF_BANDSTAND_Y);
     HoofSlicePlace p = s->call.stage >= HOOF_CALL_SCORED && s->call.caller == s->world.campaign.life.actor+1 ?
@@ -272,6 +276,24 @@ int hoof_call_deliver(HoofSlice *s)
         s->call.stage != HOOF_CALL_EN_ROUTE || s->call.escort != s->world.campaign.life.actor+1 ||
         relief_station(s) != HOOF_RELIEF_STAGE) return 0;
     s->call.stage = HOOF_CALL_ANSWERED;
+    ++s->world.campaign.serial;
+    return 1;
+}
+
+/* Each end of the blind bend has one signatory. The outbound cart
+ * cannot be waved through until the last wheel has cleared the post. */
+int hoof_bell_ring(HoofSlice *s, unsigned rings, unsigned watched)
+{
+    if (!hoof_slice_valid(s) || s->world.campaign.serial == UINT32_MAX) return 0;
+    unsigned who = s->world.campaign.life.actor + 1;
+    if (s->call.stage == HOOF_CALL_ANSWERED) {
+        if (s->call.escort != who || hoof_slice_near(s) != HOOF_PLACE_MARKET || rings != 1) return 0;
+        s->call.stage = HOOF_BELL_WAITING;
+    } else if (s->call.stage == HOOF_BELL_WAITING) {
+        if (s->call.caller != who || relief_station(s) != HOOF_RELIEF_STAGE ||
+            rings != 2 || watched < HOOF_BEND_TICKS) return 0;
+        s->call.stage = HOOF_BELL_CLEAR;
+    } else return 0;
     ++s->world.campaign.serial;
     return 1;
 }
@@ -620,7 +642,7 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         write_le(out + PLATES_AT + 7, s->plates.baseline_day, 4);
     }
     if (s->call.stage) {
-        tag = "HFX7";
+        tag = s->call.stage >= HOOF_BELL_WAITING ? "HFX8" : "HFX7";
         memcpy(out + CALL_AT,&s->call,sizeof s->call);
     }
     memcpy(out + EXT_AT, tag, 4);
@@ -650,7 +672,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     }
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
-    int call_format = !memcmp(in + EXT_AT, "HFX7", 4);
+    int bell_format = !memcmp(in + EXT_AT, "HFX8", 4);
+    int call_format = bell_format || !memcmp(in + EXT_AT, "HFX7", 4);
     int plate_format = call_format || !memcmp(in + EXT_AT, "HFX6", 4);
     int relief_format = plate_format || !memcmp(in + EXT_AT, "HFX5", 4);
     int extended = relief_format || !memcmp(in + EXT_AT, "HFX4", 4);
@@ -685,7 +708,9 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
         }
         if (call_format) {
             memcpy(&saved.call,in + CALL_AT,sizeof saved.call);
-            if (!saved.call.stage) return HOOF_RECORD_DAMAGED;
+            if (saved.call.stage > HOOF_BELL_CLEAR) return HOOF_RECORD_UNKNOWN;
+            if (!saved.call.stage || bell_format != (saved.call.stage >= HOOF_BELL_WAITING))
+                return HOOF_RECORD_DAMAGED;
             i += sizeof saved.call;
         }
     } else {

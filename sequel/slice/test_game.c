@@ -508,6 +508,61 @@ static void night_delivery(unsigned map)
     for (int i=0;i<70;++i) hoof_game_tick(0);
     CHECK(voice_ticks[0]==52 && voice_ticks[1]==52);
     CHECK(!memcmp(&receipt,live,sizeof receipt));
+    /* Preserve the duet. The porter only takes a request from its escort. */
+    press(BTN_R);
+    check_scene_text("The linen cart met us on the bend.");
+    press(BTN_RIGHT); press(BTN_A);
+    check_scene_text("One ring asks for the lane.");
+    CHECK(!memcmp(&receipt,live,sizeof receipt));
+    invalid = receipt;
+    invalid.world.campaign.serial = UINT32_MAX;
+    CHECK(!hoof_bell_ring(&invalid,1,0));
+    press(BTN_LEFT); press(BTN_A);
+    check_scene_text("One ring. We wait at the stalls.");
+    CHECK(live->call.stage == HOOF_BELL_WAITING &&
+          live->world.campaign.serial == receipt.world.campaign.serial+1);
+    CHECK(hoof_slice_encode(live,1,bank,sizeof bank) && !memcmp(bank+460,"HFX8",4));
+    CHECK(!hoof_bell_ring(live,1,0) && !hoof_bell_ring(live,2,HOOF_BEND_TICKS));
+    press(BTN_START); press(BTN_B);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->call.stage==HOOF_BELL_WAITING);
+    controller_walk(768,864);
+    press(BTN_R);
+    check_scene_text("Switch at home. On duty today");
+    CHECK(!hoof_bell_ring(live,2,HOOF_BEND_TICKS));
+    press(BTN_B);
+    controller_walk(224,864); press(BTN_L);
+    CHECK(live->world.campaign.life.actor+1 == caller);
+    CHECK(!hoof_bell_ring(live,2,HOOF_BEND_TICKS));
+    controller_walk(768,864);
+    CHECK(!strcmp(hoof_call_bearing(live),"HERE"));
+    HoofSlice pending = *live;
+    press(BTN_R); press(BTN_RIGHT); press(BTN_A);
+    check_scene_text("Wait for the last wheel.");
+    for (int i=0;i<HOOF_BEND_TICKS;++i) hoof_game_tick(0);
+    press(BTN_B); press(BTN_R);
+    CHECK(!hoof_bell_ring(live,2,HOOF_BEND_TICKS-1));
+    for (int i=0;i<HOOF_BEND_TICKS;++i) hoof_game_tick(0);
+    check_scene_text("Last wheel past the striped post.");
+    press(BTN_A);
+    check_scene_text("Two rings to let the cart in.");
+    CHECK(!memcmp(&pending,live,sizeof pending));
+    press(BTN_RIGHT); press(BTN_A);
+    check_scene_text("Two rings. The soup cart rolls.");
+    CHECK(live->call.stage==HOOF_BELL_CLEAR &&
+          live->world.campaign.serial==pending.world.campaign.serial+1);
+    CHECK(!hoof_bell_ring(live,2,HOOF_BEND_TICKS));
+    press(BTN_START); press(BTN_B);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->call.stage==HOOF_BELL_CLEAR);
+    HoofSlice finished = *live;
+    press(BTN_R); press(BTN_A);
+    for (int i=0;i<120;++i) hoof_game_tick(0);
+    check_scene_text(map ? "I ink two bells onto our map." : "I draw it back. Two bells beside it.");
+    press(BTN_B);
+    CHECK(!memcmp(&finished,live,sizeof finished));
+    controller_walk(640,736); press(BTN_L);
+    check_scene_text("Night shift / delivery signed in");
+    press(BTN_R);
+    check_scene_text("Two rings. The soup cart rolls.");
     press(BTN_B);
 }
 

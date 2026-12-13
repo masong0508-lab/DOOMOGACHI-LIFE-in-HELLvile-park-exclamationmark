@@ -103,11 +103,21 @@ static void park_avenue_fixtures(int row)
     if (y < 0) return;
     int south = y == SOUTH_VERGE, depth = camera_y-y;
     if (depth+6 < NEAR_Z || depth > 520) return;
+    /* Project the player back onto this verge. Skip only foreground
+     * fixtures that would cover the resident, including an offset lens.
+     * Keep this in world units scaled by ARM to avoid per-prop division. */
+    int sight = camera_x*ARM - SHOULDER*depth;
+    int margin = depth*ARM*10/FOCAL;
     const AvenueLamp *lamps = south ? south_lamps : north_lamps;
     int count = south ? (int)(sizeof south_lamps/sizeof *lamps) : (int)(sizeof north_lamps/sizeof *lamps);
     for (int i = 0; i < count; ++i) {
         int x = lamps[i].x, seat = x+lamps[i].bench_side;
-        if (x+10 >= camera_x-depth && x-10 <= camera_x+depth) avenue_lantern(x,y,depth);
+        int across = x*ARM-sight;
+        if (x+10 >= camera_x-depth && x-10 <= camera_x+depth &&
+            (depth >= ARM || across < -9*ARM-margin || across > 9*ARM+margin))
+            avenue_lantern(x,y,depth);
+        across = seat*ARM-sight;
+        if (depth < ARM && across >= -21*ARM-margin && across <= 21*ARM+margin) continue;
         if (lamps[i].bench_side && depth < 370 && seat+21 >= camera_x-depth && seat-21 <= camera_x+depth)
             avenue_bench(seat,y,depth);
     }

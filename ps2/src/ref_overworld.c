@@ -455,9 +455,6 @@ static void sprite(const DoomoBillboard *b, int shadows)
     const int stipple = !!(b->flags & BB_TRANSLUCENT), step = 1 + stipple;
     int previous = -1, begin = x0, end = x1;
     for (int sy = y0; sy < y1; ++sy) {
-        float d = (y - camera.ey) / camera.ray_y[sy];
-        if (d < NEAR_Z) continue;
-        uint16_t depth = (uint16_t)(Z_SCALE / d);
         int ty = DOOMO_CLAMP((int)(((float)sy + 0.5f - top) * inv), 0, im->h - 1);
         const uint8_t *src = im->pix + ty * im->w;
         if (inv < 1.0f && ty != previous) {
@@ -468,6 +465,12 @@ static void sprite(const DoomoBillboard *b, int shadows)
             while (end > begin && !src[columns[end-1]]) --end;
         }
         int start = begin + ((begin + sy) & stipple);
+        /* Empty margins and single-pixel stipple gaps need neither of
+         * the two perspective divides, nor a depth buffer access. */
+        if (start >= end) continue;
+        float d = (y - camera.ey) / camera.ray_y[sy];
+        if (d < NEAR_Z) continue;
+        uint16_t depth = (uint16_t)(Z_SCALE / d);
         int off = sy * PS2_GAME_W + start;
         for (int sx = start; sx < end; sx += step, off += step) {
             if (depth < depth_buffer[off]) continue;

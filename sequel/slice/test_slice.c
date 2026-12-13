@@ -177,7 +177,18 @@ static void plate_wire_checks(HoofSlice s)
     bad[503] = 1;
     checksum(bad);
     CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
+    memcpy(bad+460,"HFX8",4); /* An HFX7 stage under a bell tag. */
+    checksum(bad);
+    reject_decode(bad,sizeof bad);
+    memcpy(bad+460,"HFX7",4);
+    bad[503] = HOOF_BELL_WAITING;
+    checksum(bad);
+    reject_decode(bad,sizeof bad);
     memcpy(bad+460,"HFX8",4);
+    bad[503] = HOOF_BELL_CLEAR+1;
+    checksum(bad);
+    CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
+    memcpy(bad+460,"HFX9",4);
     checksum(bad);
     CHECK(hoof_slice_read_record(&s,bad,sizeof bad) == HOOF_RECORD_UNKNOWN);
 }

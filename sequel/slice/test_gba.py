@@ -966,6 +966,30 @@ def rim_path_journey(journey, home):
     require(delivered[503] == 4 and delivered[464:503] == posted[464:503] and
             delivered[504:508] == rolling[504:508], "unloading lost a route, singer or escort")
 
+    # Old HFX7 delivery into a two-resident shift, with a cold restart at
+    # each landing. No more concerts, route filings or day actions required.
+    journey.run("bell-market", path,
+                "hold LEFT 31\nhold UP 31\npress L\npress R\nshot porter\n"
+                "press RIGHT\npress A\nshot retry\npress LEFT\npress A\n"
+                "expect-log Hoof: lane requested\npress B\nshot market-post\n" + save)
+    waiting = wire()
+    require(waiting[460:464] == b"HFX8" and waiting[503] == 5 and
+            waiting[464:503] == delivered[464:503] and waiting[504:508] == delivered[504:508],
+            "requesting the lane changed the signed slip or route")
+    journey.run("bell-watch", path,
+                "hold DOWN 31\nhold LEFT 103\npress L\nexpect-log Hoof: switch ok\n"
+                "hold RIGHT 135\npress R\npress RIGHT\npress A\nshot occupied\n"
+                "wait 96\nshot clear\npress A\nexpect-log Hoof: bend cleared\n"
+                "wait 43\nshot crossing\npress B\nwait 8\nshot two-flags\n" + save)
+    cleared = wire()
+    require(cleared[460:503] == waiting[460:503] and cleared[503] == 6 and
+            cleared[504:508] == waiting[504:508] and struct.unpack_from("<I", cleared, 40)[0]+1 == 3-who,
+            "the second bell did not retain the two roles across a restart")
+    journey.run("bell-replay", path,
+                "press R\npress A\nwait 94\nshot crossing\npress B\n"
+                "hold LEFT 31\nhold UP 31\npress L\npress A\nwait 75\nshot reply\npress B\n" + save)
+    require(wire()[460:508] == cleared[460:508], "replaying the crossing changed the delivery")
+
 
 def surveyor_journey(journey, trained_image):
     """Play the unlocked Park Lab job from Jules's earned practice checkpoint."""

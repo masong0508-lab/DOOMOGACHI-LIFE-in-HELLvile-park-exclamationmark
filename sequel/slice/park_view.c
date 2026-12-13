@@ -836,7 +836,49 @@ static void counter_lantern(int x, int y, int z)
 
 /* Grocer's open counter, with a striped canvas awning pitched out over
  * the paving. The fascia and the crates stay legible at avenue distance. */
-static void market(void)
+/* Matched signal posts on the two landings. Keep a clear opening below
+ * the lip so the clapper and the new route pennants read from the road. */
+static void signal_post(int x, int y, unsigned stage)
+{
+    int depth=camera_y-y;
+    if (stage < HOOF_BELL_WAITING || depth < NEAR_Z || depth > 425 ||
+        x+19 < camera_x-depth || x-19 > camera_x+depth) return;
+    uint8_t enamel = stage == HOOF_BELL_CLEAR ? COL(MINT,4) : COL(PASTEL_PINK,3);
+    int swing=0;
+#ifdef HOOF_PS2_FIELD
+    /* The clapper sweeps twice as far as the rim. */
+    swing=wheel_sine[ps2_field_clock&63u]/23;
+#endif
+    for (int side=-1; side<=1; side+=2) {
+        int px=x+side*13;
+        box(px-2,px+2,y-6,y,0,53,COL(CANDY,5),COL(WOOD,3),COL(WOOD,2));
+        facade(px-3,px+3,y,0,10,COL(MINT,2));
+        for (int z=13;z<26;z+=8) facade(px-2,px+2,y,z,z+4,COL(BONE,7));
+    }
+    box(x-17,x+17,y-10,y+2,50,54,COL(MINT,6),enamel,COL(MINT,1));
+    World peak={x,y-4,67}, l={x-19,y+3,54}, r={x+19,y+3,54};
+    triangle((World){x-19,y-11,54},peak,l,COL(MINT,3));
+    triangle(r,peak,(World){x+19,y-11,54},COL(MINT,1));
+    triangle(l,peak,r,COL(MINT,2));
+    facade(x-2,x+2,y-3,64,70,COL(CANDY,6));
+    /* Recessed dark enamel separates brass from the organ pipes. */
+    facade(x-11,x+11,y-5,24,50,COL(MINT,1));
+    facade(x-1,x+1,y,44,50,COL(WOOD,2));
+    int lip=x+swing;
+    facade(lip+swing-2,lip+swing+2,y,25,32,COL(WOOD,2));
+    face((World){x-4,y,45},(World){x+4,y,45},
+         (World){lip+8,y,31},(World){lip-8,y,31},COL(CANDY,5));
+    facade(lip-5,lip-2,y+1,32,41,COL(BONE,7));
+    facade(lip+4,lip+7,y+1,31,37,COL(CANDY,3));
+    box(lip-9,lip+9,y-7,y+2,29,33,COL(CANDY,7),COL(CANDY,4),COL(WOOD,3));
+    for (int i=0;i<(stage==HOOF_BELL_CLEAR ? 2 : 1);++i) {
+        int px=x-5+i*10;
+        facade(px-3,px+3,y,10,20,enamel);
+        triangle((World){px-3,y,10},(World){px+3,y,10},(World){px,y,6},enamel);
+    }
+}
+
+static void market(unsigned call_stage)
 {
     int door = anchor[HOOF_PLACE_MARKET][0], front = anchor[HOOF_PLACE_MARKET][1]-CELL/2;
     int left = 9*CELL+5, right = 11*CELL-5, back = 9*CELL+5;
@@ -894,6 +936,7 @@ static void market(void)
 #endif
     facade(door-29,door+29,front,61,75,COL(MINT,1));
     signboard(door,front,74,20,355,"MARKET");
+    signal_post(right-10,outer+4,call_stage);
 }
 
 /* A raised canopy faces the avenue between the field station and lab. */
@@ -945,7 +988,7 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
     if (call_stage >= HOOF_CALL_EN_ROUTE) {
         facade(x+34,x+41,front+1,26,35,COL(WOOD,2));
         facade(x+35,x+40,front+2,28,33,COL(CANDY,7));
-        if (call_stage == HOOF_CALL_ANSWERED) {
+        if (call_stage >= HOOF_CALL_ANSWERED) {
             box(x-9,x+7,front-7,front-1,6,16,COL(BONE,6),COL(SKY,3),COL(SKY,2));
             facade(x-4,x+2,front-1,16,18,COL(WOOD,3));
         }
@@ -969,7 +1012,23 @@ static void bandstand(int supplied, unsigned route_stage, unsigned call_stage)
     facade(x-2,x+2,back+11,crown,crown+15,COL(WOOD,2));
     triangle((World){x+1,back+11,crown+15},(World){x+18,back+11,crown+12},
              (World){x+1,back+11,crown+6},COL(PASTEL_PINK,3));
+#ifdef HOOF_PS2_FIELD
+    /* Folded copper seams, brass edge and scalloped valance. */
+    if (camera_y-lip < 430) {
+        for (int k=-30;k<=30;k+=15) {
+            triangle((World){x+k-2,lip,47},ridge,(World){x+k+1,lip,47},COL(MINT,5));
+        }
+        facade(x-42,x+42,lip+1,45,47,COL(CANDY,6));
+        for (int k=-35;k<=35;k+=10) {
+            int z=38+(k/10 & 1)*2;
+            triangle((World){x+k-5,lip,43},(World){x+k+5,lip,43},
+                     (World){x+k,lip,z},COL(PASTEL_PINK,4));
+            facade(x+k-1,x+k+1,lip+1,z-2,z+1,COL(CANDY,7));
+        }
+    }
+#endif
     signboard(x,lip,55,17,300,"MUSIC");
+    signal_post(x-55,lip+2,call_stage);
 }
 
 /* Six vertices around the equator give each near crown real depth. The
@@ -1294,7 +1353,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #ifdef HOOF_PS2_FIELD
         if (row == 310/CELL) ps2_waterwheel();
 #endif
-        if (row == min(10,last)) market();
+        if (row == min(10,last)) market(call_stage);
         if (row == min(12,last)) { building(0); bandstand(shelter_supplied,route_stage,call_stage); building(1); }
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
