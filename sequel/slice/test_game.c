@@ -1,6 +1,8 @@
 /* Drive the real game controller and journal from an existing console save.
  * Rendering captures the same text sent to every port; only platform I/O,
  * pixels and the resident sprite builder are replaced by host doubles. */
+/* Dreamcast links both games’ headers into the same main translation unit. */
+#include "doomo/home.h"
 #include "game.h"
 #include "home_day.h"
 #include "controls.h"

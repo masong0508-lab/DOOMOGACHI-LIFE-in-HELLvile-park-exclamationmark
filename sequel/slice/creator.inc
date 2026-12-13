@@ -6,7 +6,7 @@ static const struct { const char *label; uint8_t kind; } options[] = {
 #include "profile_fields.inc"
 #undef P
 };
-enum { NAME_FIELD=HP_COUNT, BLUSH_BIT, SPARKLE_BIT=BLUSH_BIT+7 };
+enum { NAME_FIELD=HOOF_PROFILE_FIELDS, BLUSH_BIT, SPARKLE_BIT=BLUSH_BIT+7 };
 #define ROW(x) HP_##x
 static const struct Group { const char *title; unsigned count; uint8_t row[8]; } groups[]={
     {"Identity",6,{NAME_FIELD,ROW(surname),ROW(pronoun),ROW(month),ROW(day),ROW(species)}},
@@ -382,7 +382,7 @@ static void draw_creator(void)
     if (f!=NAME_FIELD) {
         plat_rect(110,125,122,4,INK);
         plat_rect(110,125,(int)(122*(v+1)/field_limit(f)),4,GOLD);
-        if (f<HP_COUNT && options[f].kind==DYE && v<32)
+        if (f<HOOF_PROFILE_FIELDS && options[f].kind==DYE && v<32)
             plat_rect(217,114,14,8,PAL_PAINT(v,1));
     }
     plat_text(6,137,HOOF_LINE_KEYS " Page   " HOOF_VIEW_KEY " View   START Tools",MINT);

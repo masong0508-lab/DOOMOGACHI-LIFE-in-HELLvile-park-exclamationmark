@@ -5,7 +5,7 @@
 #define P(id,limit,label,kind) HP_##id,
 enum {
 #include "profile_fields.inc"
-    HP_COUNT
+    HOOF_PROFILE_FIELDS
 };
 #undef P
 
@@ -13,7 +13,7 @@ enum { HOOF_RACES = 3, HOOF_NAME = 11 };
 typedef struct {
     /* Empty given name uses the original actor and the quick wardrobe. */
     char name[HOOF_NAME+1];
-    uint8_t v[HP_COUNT];
+    uint8_t v[HOOF_PROFILE_FIELDS];
     uint16_t best[HOOF_RACES];
 } HoofProfile;
 
@@ -45,7 +45,7 @@ static inline unsigned hoof_options(unsigned id)
 #include "profile_fields.inc"
     };
 #undef P
-    return id < HP_COUNT ? limits[id] : 0;
+    return id < HOOF_PROFILE_FIELDS ? limits[id] : 0;
 }
 
 static inline unsigned hoof_month_days(unsigned month)

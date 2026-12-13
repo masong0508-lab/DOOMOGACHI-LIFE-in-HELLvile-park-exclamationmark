@@ -804,7 +804,7 @@ static void creators(void)
     for (unsigned id=0;id<2;++id) {
         HoofProfile *p=&s.profile[id];
         strcpy(p->name,id ? "Pip" : "Town Fox-99");
-        for (unsigned f=0;f<HP_COUNT;++f) p->v[f]=id ? 0 : (uint8_t)(hoof_options(f)-1);
+        for (unsigned f=0;f<HOOF_PROFILE_FIELDS;++f) p->v[f]=id ? 0 : (uint8_t)(hoof_options(f)-1);
         for (unsigned i=0;i<3;++i) p->best[i]=(uint16_t)(1700+512*id+100*i+3);
         s.wardrobe[id]=id ? 1 : 63;
     }
