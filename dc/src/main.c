@@ -188,7 +188,7 @@ void plat_end_frame(void)
         wait_hoof_field();
         if (!dc_hoof_two_fields) return;
         hoof_game_sample(dc_read_pad());
-        if (hoof_game_camera_moved()) {
+        if (hoof_game_needs_endpoint()) {
             work_us0 = timer_us_gettime64();
             dc2d_begin(1);
             scene_open = 1;

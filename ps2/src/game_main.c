@@ -358,9 +358,9 @@ int main(void)
         }else{
 #ifdef DOOMO_HOOF_SLICE
             /* Collision and button edges were committed on the previous
-             * field. Only a moving perspective camera needs new pixels. */
+             * field. Only motion needs a second scene draw. */
             hoof_game_sample(read_pad());
-            if(hoof_game_camera_moved()){
+            if(hoof_game_needs_endpoint()){
                 hoof_game_draw(0);
                 ps2_game2d_present(gs,1);
             }else{

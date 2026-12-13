@@ -292,6 +292,29 @@ static void test_image_matrix(const DoomoImage *image, uint8_t ink)
 }
 
 #ifdef DOOMO_PLATFORM_PS2
+static void test_text_edges(void)
+{
+    const int origins[][2]={{0,0},{-2,-4},{PS2_GAME_W-3,PS2_GAME_H-7},
+                            {PS2_GAME_W-5,PS2_GAME_H-8},{13,17}};
+    for (int code=FONT_FIRST;code<=FONT_LAST;code++) {
+        if (code==ICON_BTN_A || code==ICON_BTN_B) continue; /* checked separately */
+        char line[]={(char)code,0};
+        for (unsigned k=0;k<sizeof origins/sizeof *origins;++k) {
+            int x=origins[k][0],y=origins[k][1];
+            uint8_t color=(uint8_t)(37+k);
+            plat_clear(8);
+            plat_text(x,y,line,color);
+            int ok=1;
+            for (int j=-1;j<=8;j++) for (int i=-1;i<=5;i++) {
+                if ((unsigned)(x+i)>=PS2_GAME_W || (unsigned)(y+j)>=PS2_GAME_H) continue;
+                int ink=(unsigned)i<5 && (unsigned)j<8 && (doomo_font[code-FONT_FIRST][i]&(1u<<j));
+                if (ps2_indexed_fb[(y+j)*PS2_GAME_W+x+i]!=(ink ? color : 8)) ok=0;
+            }
+            CHECK(ok);
+        }
+    }
+}
+
 static void test_pad_icons(void)
 {
     /* Both the coloured keycaps and single-ink captions use this font. */
@@ -317,6 +340,7 @@ static void test_pad_icons(void)
 int main(void)
 {
 #ifdef DOOMO_PLATFORM_PS2
+    test_text_edges();
     test_pad_icons();
 #endif
 #ifdef DOOMO_HOOF_SLICE

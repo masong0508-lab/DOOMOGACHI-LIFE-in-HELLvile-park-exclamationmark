@@ -86,6 +86,10 @@ lib: $(CORE_OBJS)
 
 runner: $(BUILD)/runner
 
+# Run the handheld workshop painter against the synchronous host renderer.
+$(BUILD)/obj/src/portrait.o: CORE_CFLAGS += -DDOOMO_TEST_PREVIEW
+$(BUILD)/obj/tests/test_portrait.o: HOST_CFLAGS += -DDOOMO_TEST_PREVIEW
+
 $(BUILD)/obj/src/%.o: $(CORE)/src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CORE_CFLAGS) -c $< -o $@

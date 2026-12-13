@@ -78,6 +78,14 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
         for(col=0;col<w;col++)p[col]=map[p[col]];
     }
 }
+/* The HUD repeats every field. Cache just the ink offsets of each
+ * 5x8 mask once per process. The framebuffer pitch is fixed per game. */
+typedef struct {
+    uint16_t offset[5*8];
+    uint8_t count, ready;
+} GlyphInk;
+static GlyphInk glyph_ink[FONT_LAST-FONT_FIRST+1];
+
 void plat_text(int x,int y,const char *s,uint8_t c)
 {
     int bx=x;
@@ -92,9 +100,20 @@ void plat_text(int x,int y,const char *s,uint8_t c)
         static const uint8_t cross[5]={34,20,8,20,34};
         static const uint8_t circle[5]={28,34,34,34,28};
         const uint8_t *glyph=ch==ICON_BTN_A ? cross : ch==ICON_BTN_B ? circle : doomo_font[ch-FONT_FIRST];
-        for(col=0;col<5;col++){
-            uint8_t bits=glyph[col];
-            for(row=0;row<8;row++)if(bits&(1u<<row))pix(x+col,y+row,c);
+        if ((unsigned)x<=W-5 && (unsigned)y<=H-8) {
+            GlyphInk *ink=&glyph_ink[ch-FONT_FIRST];
+            if (!ink->ready) {
+                for(row=0;row<8;row++)for(col=0;col<5;col++)
+                    if(glyph[col]&(1u<<row))ink->offset[ink->count++]=(uint16_t)(row*W+col);
+                ink->ready=1;
+            }
+            uint8_t *dst=fb+y*W+x;
+            for(int k=0;k<ink->count;++k)dst[ink->offset[k]]=c;
+        } else if (x>-5 && y>-8 && x<W && y<H) {
+            for(col=0;col<5;col++){
+                uint8_t bits=glyph[col];
+                for(row=0;row<8;row++)if(bits&(1u<<row))pix(x+col,y+row,c);
+            }
         }
         x+=FONT_ADVANCE;
     }

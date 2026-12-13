@@ -56,11 +56,15 @@ static uint32_t spent_tick;                 /* the tick `spent` belongs to */
 static uint32_t base_last;                  /* the last drawn frame's work without its slices */
 static uint8_t  in_idle;
 
-/* Portrait finishing may use spare OW overlay code only while it is
+/* Portrait finishing may use spare overlay code only while it is
  * already resident. Never replace an overlay beneath a live caller. */
-int gba_portrait_ow_ready(void)
+int gba_portrait_overlay_ready(void)
 {
+#ifdef DOOMO_HOOF_SLICE
+    return iwram_ovl_current() == OVL_UI;
+#else
     return iwram_ovl_current() == OVL_OW;
+#endif
 }
 
 static uint32_t est(int cls)

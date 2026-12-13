@@ -1358,6 +1358,63 @@ static void job_pump(void)
 #if defined(DOOMO_PLATFORM_GBA)
 extern uint32_t gba_work_now(void);   /* cycles of the frame's work so far (gba/src/main.c) */
 #endif
+#if (defined(DOOMO_PLATFORM_GBA) && defined(DOOMO_HOOF_SLICE)) || defined(DOOMO_TEST_PREVIEW)
+/* Workshop drafts carry resolved detail fields, not resident gene keys.
+ * Resume the same layer order as draw_layers, including the contour bands. */
+static struct {
+    DoomoLook look;
+    DoomoDeep deep;
+    PCtx ctx;
+    int kind, expr, anim, dir, frame, piece;
+    uint8_t *out;
+    uint32_t generation;
+} preview;
+
+void portrait_preview_begin(const DoomoLook *l, const DoomoDeep *d, int kind,
+                            int expr, int anim, int dir, int frame, uint8_t *out)
+{
+    preview.look = *l;
+    sanitize(&preview.look);
+    preview.deep = *d;
+    if (kind == PREVIEW_BODY) {
+        for (int f = 0; f < DF_COUNT; ++f)
+            if (!(doomo_df_flags[f] & DFF_CHIBI)) preview.deep.v[f] = 0;
+        expr = EXPR_NEUTRAL;
+        anim = frame * 8;
+    }
+    preview.kind = kind;
+    preview.expr = expr;
+    preview.anim = anim;
+    preview.dir = dir;
+    preview.frame = frame;
+    preview.out = out;
+    preview.piece = -1;
+}
+
+int portrait_preview_step(void)
+{
+    PCtx *c = &preview.ctx;
+    if (preview.piece < 0 || preview.generation != pcv.gen) {
+        pctx_init(c, &preview.look, RES_ALIVE, preview.expr, preview.anim);
+        c->d = &preview.deep;
+        if (preview.kind == PREVIEW_FIGURE) setup_figure(c, preview.out);
+        else if (preview.kind == PREVIEW_FACE) setup_portrait(c, preview.out);
+        else {
+            motion_pose(c, preview.dir, preview.frame);
+            body_setup(c, preview.dir, preview.frame, preview.out);
+        }
+        preview.generation = pcv.gen;
+        preview.piece = 0;
+        return 0;
+    }
+    if (preview.piece == DL_PIECES) return 1;
+    draw_any_piece(c, preview.piece++);
+    if (preview.piece < DL_PIECES) return 0;
+    if (preview.kind == PREVIEW_BODY && preview.dir == 2) pc_flipx();
+    return 1;
+}
+#endif
+
 #if !defined(DOOMO_PLATFORM_PS1)
 /* S2-1 (portrait.h): a job is under way (a picture may still change when it lands) */
 int portrait_job_on(void) { return job.on; }

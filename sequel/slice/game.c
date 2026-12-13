@@ -1,6 +1,9 @@
 /* Hoof's opening field study. Controller actions enter the same portable
  * model as a host journey, and the renderer consumes its collision map. */
 #include "game.h"
+#ifdef DOOMO_PLATFORM_GBA
+#include "iwram_ovl.h"
+#endif
 #include "controls.h"
 #include "studio.h"
 #include "slice.h"
@@ -47,6 +50,10 @@ static int home_preview_result;
 static uint32_t previous, pending_presses;
 static int load_status, facing, stride;
 static int step_x, step_y,field_air,field_dash,field_cool;
+#ifdef HOOF_TWO_REFRESHES
+static int previous_lift;
+static int midway(int from,int to) { return to-(to-from)/2; }
+#endif
 static const char *notice;
 static unsigned notice_ticks;
 /* Cache the two residents’ walk cycles at
@@ -286,13 +293,32 @@ static void prepare_resident(int id, unsigned outfit)
 {
     DoomoLook look;
     DoomoDeep details;
+    static struct {
+        DoomoLook look;
+        DoomoDeep details;
+        int valid;
+    } painted[HOOF_SLICE_PEOPLE];
     hoof_short_name(&game.profile[id],(unsigned)id,residents[id]);
     field_look((unsigned)id,outfit,&look,&details);
+    /* Names, voice, records and reloading the same outfit do not alter
+     * any body pixels. Leave the platform's texture UIDs intact too. */
+    if (painted[id].valid && !memcmp(&look,&painted[id].look,sizeof look) &&
+        !memcmp(&details,&painted[id].details,sizeof details)) return;
+    painted[id].valid=1;
+    painted[id].look=look;
+    painted[id].details=details;
     ++fitting_revision;
     for (int dir = 0; dir < 4; ++dir) {
         for (int phase = 0; phase < 4; ++phase) {
             int key = (id * 4 + dir) * 4 + phase;
-            paint_field((unsigned)id,&look,&details,dir,phase,body_pixels[key]);
+            /* Both side views use the same yaw. The right-facing frame is
+             * the finished left-facing frame flipped after outlining. */
+            if (dir==2) {
+                const uint8_t *left=body_pixels[key-4];
+                for (int y=0;y<BODYSPR_H;++y)
+                    for (int x=0;x<BODYSPR_W;++x)
+                        body_pixels[key][y*BODYSPR_W+x]=left[y*BODYSPR_W+BODYSPR_W-1-x];
+            } else paint_field((unsigned)id,&look,&details,dir,phase,body_pixels[key]);
             bodies[key] = (DoomoImage){BODYSPR_W, BODYSPR_H, body_pixels[key], doomo_image_new_uid()};
         }
     }
@@ -810,7 +836,7 @@ static const char *field_requirement(int action)
     return "Bring the south-peg specimen here.";
 }
 
-static void field(int x, int y)
+static void field(int x, int y, int lift)
 {
     int action = next_action();
     HoofSlicePlace p = hoof_slice_near(&game);
@@ -832,7 +858,7 @@ static void field(int x, int y)
             game.plates.stage, game.call.stage,
             game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
             game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
-            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,park_lift(field_air));
+            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
     }
     plat_rect(0, 0, 240, 15, INK);
     plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
@@ -1850,6 +1876,9 @@ static void open_studio(void)
 
 void hoof_game_init(void)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    iwram_ovl_use(OVL_UI);
+#endif
     field_air=field_dash=field_cool=0;
     palette_init();
     textures_init();
@@ -1890,6 +1919,10 @@ void hoof_game_tick(uint32_t buttons)
     uint32_t pressed = pending_presses;
     pending_presses = 0;
     step_x = step_y = 0;
+#ifdef HOOF_TWO_REFRESHES
+    previous_lift=park_lift(field_air);
+    play_moved=0;
+#endif
     if (notice_ticks) --notice_ticks;
     if (page == FIELD) {
         if (field_air) --field_air;
@@ -2105,9 +2138,16 @@ void hoof_game_tick(uint32_t buttons)
     }
 }
 
-int hoof_game_camera_moved(void)
+int hoof_game_needs_endpoint(void)
 {
-    return page == FIELD && !overview && (step_x || step_y);
+#ifdef HOOF_TWO_REFRESHES
+    if (page==PARK_ARCADE) return play.state==RUNNING && play_moved;
+    int lift=park_lift(field_air);
+    return page==FIELD && !overview &&
+        (step_x/2 || step_y/2 || midway(previous_lift,lift)!=lift);
+#else
+    return 0;
+#endif
 }
 
 void hoof_game_draw(int halfway)
@@ -2115,12 +2155,24 @@ void hoof_game_draw(int halfway)
     if (plat_draw_skipped()) return;
     if (page == FIELD) {
         int x = game.x, y = game.y;
-        if (halfway) { x -= step_x / 2; y -= step_y / 2; }
-        field(x, y);
+        int lift=park_lift(field_air);
+#ifdef HOOF_TWO_REFRESHES
+        if (halfway && !overview) {
+            x-=step_x/2;
+            y-=step_y/2;
+            lift=midway(previous_lift,lift);
+        }
+#endif
+        field(x,y,lift);
     }
     else if (page == NOTEBOOK) notebook();
-    else if (page == PARK_ARCADE) draw_play();
-    else if (page == CREATOR) draw_creator();
+    else if (page == PARK_ARCADE) draw_play(halfway);
+    else if (page == CREATOR) {
+        draw_creator();
+#ifdef DOOMO_PLATFORM_GBA
+        if (maker.mode!=EDIT_GALLERY && maker.mode!=EDIT_NAME) refresh_preview();
+#endif
+    }
     else if (page == WARDROBE) draw_wardrobe();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();

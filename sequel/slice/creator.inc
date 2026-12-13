@@ -39,6 +39,10 @@ static struct {
     char typing[HOOF_NAME+1];
     uint8_t pixels[FIGURE_W*FIGURE_H];
     DoomoImage image;
+#ifdef DOOMO_PLATFORM_GBA
+    unsigned pending,building_view,building_pose,shown_view;
+    uint8_t scratch[FIGURE_W*FIGURE_H];
+#endif
 } maker;
 
 static void draft_default(void)
@@ -56,6 +60,10 @@ static void draft_default(void)
 
 static void open_creator(enum Page back)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    maker.pending=0;
+    maker.image=(DoomoImage){0};
+#endif
     maker.back=back;
     maker.draft=game.profile[actor()];
     if (!maker.draft.name[0]) {
@@ -172,6 +180,19 @@ static void creator_tool(void)
     maker.dirty=1;
 }
 
+#ifdef DOOMO_PLATFORM_GBA
+/* Two refreshes are 561792 cycles. Leave room for the last layer, the
+ * thumbnail copy and presentation. Only completed images receive a UID. */
+enum { PREVIEW_BUDGET=418000, BUILD_MAIN=1, BUILD_TILE=2 };
+
+static int preview_ready(void)
+{
+    extern uint32_t gba_work_now(void);
+    while (gba_work_now()<PREVIEW_BUDGET)
+        if (portrait_preview_step()) return 1;
+    return 0;
+}
+#endif
 #include "gallery.inc"
 
 static void creator_input(uint32_t pressed,uint32_t held)
@@ -279,29 +300,60 @@ static void clipped(int x,int y,const char *s,unsigned n,uint8_t color)
     plat_text(x,y,buf,color);
 }
 
-static void creator_preview(void)
+static void refresh_preview(void)
 {
+    static const int dirs[]={0,1,3,2};
     unsigned view=maker.view;
     unsigned pose=view>=2 ? maker.tick/8%16 : maker.tick/32%2;
-    if (maker.dirty || pose!=maker.last_pose) {
+    int refresh=maker.dirty || pose!=maker.last_pose;
+#ifdef DOOMO_PLATFORM_GBA
+    /* Complete a pose even during key repeat. A subsequent edit stays dirty
+     * and queues the latest draft, without an ever-growing backlog. */
+    if (maker.pending && maker.building_view!=view) maker.pending=0;
+    if (!maker.pending && refresh) {
+#else
+    if (refresh) {
+#endif
         DoomoLook l;
         DoomoDeep d;
         profile_look(&maker.draft,&l,&d);
         int expr=pose ? EXPR_NEUTRAL : maker.draft.v[HP_expression]>6 ? EXPR_HAPPY : EXPR_SLEEPY;
-        int w=FIGURE_W,h=FIGURE_H;
-        if (view==0) figure_render_deep(&l,&d,RES_ALIVE,expr,(int)(maker.tick&255),maker.pixels);
-        else if (view==1) {
-            portrait_render_deep(&l,&d,RES_ALIVE,expr,(int)(maker.tick&255),maker.pixels);
-            h=PORTRAIT_H;
-        } else {
-            static const int dirs[]={0,1,3,2};
-            bodyspr_render_deep(&l,&d,RES_ALIVE,dirs[pose/4],pose%4,maker.pixels);
-            w=BODYSPR_W; h=BODYSPR_H;
-        }
-        maker.image=(DoomoImage){w,h,maker.pixels,doomo_image_new_uid()};
-        maker.last_pose=pose;
+        int anim=(int)(maker.tick&255);
         maker.dirty=0;
+#ifdef DOOMO_PLATFORM_GBA
+        maker.pending=BUILD_MAIN;
+        maker.building_view=view;
+        maker.building_pose=pose;
+        portrait_preview_begin(&l,&d,view==0 ? PREVIEW_FIGURE : view==1 ? PREVIEW_FACE : PREVIEW_BODY,
+                               expr,anim,dirs[pose/4],pose%4,maker.scratch);
     }
+    if (!maker.pending || !preview_ready()) return;
+    maker.pending=0;
+    maker.shown_view=view;
+    pose=maker.building_pose;
+#else
+        if (view==0) figure_render_deep(&l,&d,RES_ALIVE,expr,anim,maker.pixels);
+        else if (view==1) portrait_render_deep(&l,&d,RES_ALIVE,expr,anim,maker.pixels);
+        else bodyspr_render_deep(&l,&d,RES_ALIVE,dirs[pose/4],pose%4,maker.pixels);
+    } else return;
+#endif
+    int w=view==0 ? FIGURE_W : view==1 ? PORTRAIT_W : BODYSPR_W;
+    int h=view==0 ? FIGURE_H : view==1 ? PORTRAIT_H : BODYSPR_H;
+#ifdef DOOMO_PLATFORM_GBA
+    memcpy(maker.pixels,maker.scratch,w*h);
+#endif
+    maker.image=(DoomoImage){w,h,maker.pixels,doomo_image_new_uid()};
+    maker.last_pose=pose;
+}
+
+static void creator_preview(void)
+{
+#ifdef DOOMO_PLATFORM_GBA
+    unsigned view=maker.image.pix ? maker.shown_view : maker.view;
+#else
+    refresh_preview();
+    unsigned view=maker.view;
+#endif
     uint8_t favorite=maker.draft.v[HP_favorite];
     plat_rect(4,21,98,112,view==3 ? PAL_RAMP(RAMP_SKY,2) : PAL_RAMP(RAMP_SKY,5));
     plat_rect(4,95,98,38,view==3 ? TEAL : MINT);
@@ -312,6 +364,13 @@ static void creator_preview(void)
     }
     plat_rect(15,115,76,7,TEAL);
     plat_rect(22,119,62,5,PAL_PAINT(favorite,0));
+#ifdef DOOMO_PLATFORM_GBA
+    if (maker.pending || maker.dirty) plat_text(76,25,"...",TEAL);
+    if (!maker.image.pix) {
+        plat_image(29,48,&bodies[actor()*16],3,0,0);
+        return;
+    }
+#endif
     const DoomoImage *im=view==3 ? hoof_park_evening_pose(&maker.image) : &maker.image;
     int scale=view==1 ? 2 : view==0 ? 1 : 4;
     plat_image(53-im->w*scale/2,view==1 ? 21 : 120-im->h*scale,im,scale,0,0);

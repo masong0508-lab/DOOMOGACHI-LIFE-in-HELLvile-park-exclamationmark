@@ -142,6 +142,14 @@ void figure_render_deep(const DoomoLook *l, const struct DoomoDeep *d, int statu
 void bodyspr_render_deep(const DoomoLook *l, const struct DoomoDeep *d, int status, int dir, int frame,
                          uint8_t *out);
 #endif
+#if (defined(DOOMO_PLATFORM_GBA) && defined(DOOMO_HOOF_SLICE)) || defined(DOOMO_TEST_PREVIEW)
+/* One in-flight workshop image. The painter owns the look snapshot. The
+ * caller keeps out alive and hidden until the last band has finished. */
+enum { PREVIEW_FIGURE, PREVIEW_FACE, PREVIEW_BODY };
+void portrait_preview_begin(const DoomoLook *l, const struct DoomoDeep *d, int kind,
+                            int expr, int anim, int dir, int frame, uint8_t *out);
+int portrait_preview_step(void);
+#endif
 /* CR9: run more layer groups of a portrait_hold() job this tick while the frame's work so far is
  * under `ms` milliseconds (GBA: a new look is ready in a few ticks instead of one group a tick).
  * Elsewhere it does nothing (a job there finishes within a tick or two anyway). */

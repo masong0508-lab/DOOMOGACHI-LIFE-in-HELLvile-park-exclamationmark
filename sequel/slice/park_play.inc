@@ -1,6 +1,32 @@
 /* Park games run on the same 30 Hz clock and through the same projected
  * landscape as a normal walk. Leave the campaign where the player parked it. */
 static ParkPlay play;
+#ifdef HOOF_TWO_REFRESHES
+/* Snapshot only for the renderer. Resolve input, bounds, pickups and
+ * timers exactly once. Spawned and collected pieces change atomically. */
+static ParkPlay play_mid;
+static int play_mid_lift,play_moved;
+
+static void play_motion(const ParkPlay *from)
+{
+    play_mid=play;
+    play_mid.x=midway(from->x,play.x);
+    play_mid.y=midway(from->y,play.y);
+    int lift=park_lift(play.air);
+    play_mid_lift=midway(park_lift(from->air),lift);
+    play_moved=play_mid.x!=play.x || play_mid.y!=play.y || play_mid_lift!=lift;
+    if (play.mode==SLALOM || !from->ticks) return;
+    for (int i=0;i<PLAY_TARGETS;++i) {
+        const ParkTarget *old=&from->targets[i],*end=&play.targets[i];
+        ParkTarget *mid=&play_mid.targets[i];
+        if (!old->live || !end->live || old->type!=end->type) continue;
+        mid->x=midway(old->x,end->x);
+        mid->y=midway(old->y,end->y);
+        mid->z=midway(old->z,end->z);
+        if (mid->x!=end->x || mid->y!=end->y || mid->z!=end->z) play_moved=1;
+    }
+}
+#endif
 static enum Page play_back;
 /* A match borrows both residents, never the active story role. The first
  * result is local to this pair of runs. Individual records save as usual. */
@@ -190,6 +216,9 @@ static void play_input(uint32_t pressed,uint32_t held)
         return;
     }
     const HoofProfile *p=&game.profile[runner()];
+#ifdef HOOF_TWO_REFRESHES
+    ParkPlay from=play;
+#endif
     int change=p->name[0] && p->v[HP_movement]>10 ? 3 : 2;
     int dx=!!(held&BTN_RIGHT)-!!(held&BTN_LEFT),dy=!!(held&BTN_DOWN)-!!(held&BTN_UP);
     if (play.mode==STARFALL) dy=0;
@@ -223,6 +252,9 @@ static void play_input(uint32_t pressed,uint32_t held)
     play_targets();
     ++play.ticks;
     if (!--play.clock || play.won==play.total) play_finish();
+#ifdef HOOF_TWO_REFRESHES
+    else play_motion(&from);
+#endif
 }
 
 static void draw_match(void)
@@ -259,7 +291,7 @@ static void draw_match(void)
     }
 }
 
-static void draw_play(void)
+static void draw_play(int halfway)
 {
     static const char *const prizes[]={"Ribbon trail","Firefly trail","Comet trail"};
     static const char *const briefing[]={
@@ -319,7 +351,14 @@ static void draw_play(void)
     unsigned frame=play.air ? 1u : (unsigned)play.stride/8;
     const DoomoImage *pose=&bodies[runner()*16+play.dir*4+frame];
     hoof_park_phase((unsigned)play.stride);
-    hoof_park_view(play.x,play.y,pose,0,0,0,0,play.dir,NULL,&play,park_lift(play.air));
+    const ParkPlay *scene=&play;
+    int lift=park_lift(play.air);
+#ifdef HOOF_TWO_REFRESHES
+    if (halfway && play_moved) { scene=&play_mid; lift=play_mid_lift; }
+#else
+    (void)halfway;
+#endif
+    hoof_park_view(scene->x,scene->y,pose,0,0,0,0,play.dir,NULL,scene,lift);
     plat_rect(0,0,240,15,INK);
     plat_text(5,4,sports[play.mode],MINT);
     number(92,4,play.points,play.flash ? GOLD : PAPER);

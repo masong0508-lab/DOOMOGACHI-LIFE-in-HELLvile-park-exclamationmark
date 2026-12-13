@@ -868,11 +868,27 @@ def district_plans_journey(journey, zero_image, practiced_image):
 def gallery_rivals(journey, home):
     path = journey.out / "rivals.sav"
     path.write_bytes(home)
+    # Exercise a held edit, then switch pages and poses during painting.
+    # Measure visible frames separately from logic ticks and verify every
+    # cell fills after we stop. A responsive grid of placeholders must fail.
+    journey.run("creator-cadence", path,
+                "press B\npress UP\npress START\npress UP\nfps start\nhold RIGHT 160\n"
+                "expect-fps 28 species-repeat\nexpect-logic 29\npress START\npress START\nfps start\n" +
+                "press R\nwait 8\npress SELECT\nwait 8\n" * 7 +
+                "expect-fps 28 gallery-turn\nexpect-logic 29\npress B\npress SELECT\nfps start\n"
+                "hold LEFT 144\nexpect-fps 28 face-repeat\nexpect-logic 29\n")
     journey.run("parts-gallery", path,
-                "press B\npress UP\npress START\npress UP\npress START\npress START\nwait 12\nshot species\n"
-                "press SELECT\nwait 12\nshot rear\npress SELECT\nwait 12\nshot faces\npress RIGHT\npress A\n"
-                "press R\npress R\npress START\npress START\npress R\nwait 12\nshot eyes\npress B\n"
+                "press B\npress UP\npress START\npress UP\npress START\npress START\nwait 34\nshot species\n"
+                "press SELECT\nwait 24\nshot rear\npress SELECT\nwait 34\nshot faces\npress RIGHT\npress A\n"
+                "press R\npress R\npress START\npress START\npress R\nwait 34\nshot eyes\npress B\n"
                 "press A\npress B\npress START\nexpect-log Hoof: save ok\n")
+    for shot in ("species", "rear", "faces", "eyes"):
+        _, _, bpp, rows = read_rgb(journey.out / "parts-gallery" / (shot + ".png"))
+        for cell in range(8):
+            x, y = 5 + cell % 4 * 58, 16 + cell // 4 * 60
+            inks = {bytes(row[k:k + bpp]) for row in rows[y+6:y+55]
+                    for k in range((x+3)*bpp, (x+54)*bpp, bpp)}
+            require(len(inks) > 8, f"{shot}: unfinished thumbnail {cell}")
     bank = physical_records(path.read_bytes())[-1]["offset"]
     original = path.read_bytes()[bank + 140:bank + 268]
     require(original[:5] == b"Riley" and any(original[17:64]), "gallery choice should reach the field")

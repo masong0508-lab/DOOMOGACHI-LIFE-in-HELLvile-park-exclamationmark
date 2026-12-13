@@ -35,6 +35,42 @@ static DoomoLook base_look(void)
     return (*RES_LOOK_VIEW(&r));
 }
 
+#ifdef DOOMO_TEST_PREVIEW
+TEST(workshop_preview_resumes_without_mixing_layers)
+{
+    static uint8_t whole[FIGURE_W * FIGURE_H], slices[sizeof whole], other[sizeof whole];
+    DoomoLook l = base_look();
+    DoomoDeep d = doomo_deep_zero;
+    d.v[DF_OUTER] = 1;
+    for (int species = 0; species < SPECIES_COUNT; ++species) {
+        l.species = (uint8_t)species;
+        for (int view = 0; view < 6; ++view) {
+            int kind = view < 2 ? view : PREVIEW_BODY, dir = view & 3, frame = species & 3;
+            int n = FIGURE_W * FIGURE_H;
+            if (kind == PREVIEW_FIGURE)
+                figure_render_deep(&l, &d, RES_ALIVE, EXPR_HAPPY, 93, whole);
+            else if (kind == PREVIEW_FACE) {
+                n = PORTRAIT_W * PORTRAIT_H;
+                portrait_render_deep(&l, &d, RES_ALIVE, EXPR_HAPPY, 93, whole);
+            } else {
+                n = BODYSPR_W * BODYSPR_H;
+                bodyspr_render_deep(&l, &d, RES_ALIVE, dir, frame, whole);
+            }
+            memset(slices, CANARY, sizeof slices);
+            portrait_preview_begin(&l, &d, kind, EXPR_HAPPY, 93, dir, frame, slices);
+            for (int i = 0; i < 21; ++i) CHECK(!portrait_preview_step());
+            /* Another caller takes the canvas during the contour passes. */
+            portrait_render(&l, RES_ALIVE, EXPR_NEUTRAL, 0, other);
+            int steps = 0;
+            while (steps < 40 && !portrait_preview_step()) ++steps;
+            CHECK(steps < 40);
+            CHECK(!memcmp(whole, slices, n));
+            if (n < (int)sizeof slices) CHECK_EQ(slices[n], CANARY);
+        }
+    }
+}
+#endif
+
 /* hash of everything a player can see of a look */
 static uint32_t look_render_hash(const DoomoLook *l, int status, int expr)
 {

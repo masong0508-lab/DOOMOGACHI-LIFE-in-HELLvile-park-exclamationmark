@@ -464,3 +464,7 @@ shift, practice and three paid jobs with rank progression. Scarce shop
 stock, wider career changes, a house interior, pet care, broader schooling,
 the longer terrestrial campaign, neighboring regions and later instruments
 remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)
+
+## Workshop and park performance
+
+The GBA gallery draws the selected part first and keeps responding while other parts fill in. PS2 and NTSC Dreamcast can draw intermediate movement during the three park games and free jumps. [See the frame timings and regression tests](../../docs/benchmarks/hoof-frame-pacing.md).

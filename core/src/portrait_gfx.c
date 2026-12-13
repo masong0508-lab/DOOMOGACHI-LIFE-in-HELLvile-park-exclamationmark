@@ -830,12 +830,13 @@ static inline __attribute__((always_inline)) void contour_px(int i, int x, int y
 {
     uint8_t *px = pcv.px, *idb = pcv.id;
     const uint8_t *pflag = pcv.pflag;
-    int a = idb[i], b = 0, n;
+    /* Only a newer layer can cast onto a. Starting at a also excludes empty pixels. */
+    int a = idb[i], b = a, n;
     if (!SOLID(a) || (pflag[a] & PF_NOCONT)) return;
-    if (y > 0) { n = idb[i - w]; if (SOLID(n) && n > b && !(pflag[n] & PF_NOCAST)) b = n; }
-    if (y < h - 1) { n = idb[i + w]; if (SOLID(n) && n > b && !(pflag[n] & PF_NOCAST)) b = n; }
-    if (x > 0) { n = idb[i - 1]; if (SOLID(n) && n > b && !(pflag[n] & PF_NOCAST)) b = n; }
-    if (x < w - 1) { n = idb[i + 1]; if (SOLID(n) && n > b && !(pflag[n] & PF_NOCAST)) b = n; }
+    if (y > 0) { n = idb[i - w]; if (n > b && n < PID_FX && !(pflag[n] & PF_NOCAST)) b = n; }
+    if (y < h - 1) { n = idb[i + w]; if (n > b && n < PID_FX && !(pflag[n] & PF_NOCAST)) b = n; }
+    if (x > 0) { n = idb[i - 1]; if (n > b && n < PID_FX && !(pflag[n] & PF_NOCAST)) b = n; }
+    if (x < w - 1) { n = idb[i + 1]; if (n > b && n < PID_FX && !(pflag[n] & PF_NOCAST)) b = n; }
     if (b > a) {
         uint8_t c = doomo_art_darker[px[i]];
         if ((pflag[b] & PF_DARKLINE) || lumat[c] > 150) c = doomo_art_darker[c];
@@ -923,8 +924,8 @@ static inline __attribute__((always_inline)) void finish_marked_impl(int y0, int
         for (k = 0; k < bpr; k++) {
             int m = mrow[k], b;
             if (!m) continue;
-            for (b = 0; b < 8; b++)
-                if (m & (1 << b)) {
+            for (b = 0; m; b++, m >>= 1)
+                if (m & 1) {
                     int x = k * 8 + b, i = y * w + x;
                     if (pcv.px[i]) contour_px(i, x, y, w, h);
                     else outline_px(i, x, y, w, h);
@@ -939,9 +940,17 @@ static inline __attribute__((always_inline)) void finish_marked_impl(int y0, int
  * stack with another permanently resident IWRAM function. The readiness
  * check never changes groups: portrait work may also run inside another
  * overlay, or during the idle time of a different scene. */
-extern int gba_portrait_ow_ready(void);
-__attribute__((section(".iwram_ow"), target("arm"), long_call, noinline))
-static void finish_marked_ow(int y0, int y1)
+#ifdef DOOMO_HOOF_SLICE
+/* The Hoof park and its workshop keep UI resident instead. */
+#define FINISH_OVERLAY ".iwram_ui"
+#define finish_marked_fast finish_marked_ui
+#else
+#define FINISH_OVERLAY ".iwram_ow"
+#define finish_marked_fast finish_marked_ow
+#endif
+extern int gba_portrait_overlay_ready(void);
+__attribute__((section(FINISH_OVERLAY), target("arm"), long_call, noinline))
+static void finish_marked_fast(int y0, int y1)
 {
     finish_marked_impl(y0, y1);
 }
@@ -950,8 +959,8 @@ static void finish_marked_ow(int y0, int y1)
 static void finish_marked(int y0, int y1)
 {
 #if defined(DOOMO_PLATFORM_GBA) && !defined(PORTRAIT_NO_IWRAM)
-    if (gba_portrait_ow_ready()) {
-        finish_marked_ow(y0, y1);
+    if (gba_portrait_overlay_ready()) {
+        finish_marked_fast(y0, y1);
         return;
     }
 #endif

@@ -69,6 +69,7 @@ void hoof_ground_draw(const DoomoOverworldView *view) { (void)view; }
 void textures_init(void) {}
 uint32_t doomo_image_new_uid(void) { static uint32_t uid; return ++uid; }
 static unsigned body_renders;
+static int body_y;
 void bodyspr_render(const DoomoLook *look,int status,int dir,int frame,uint8_t *out)
 {
     (void)look; (void)status; (void)dir; (void)frame;
@@ -104,7 +105,8 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 }
 void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t color)
 {
-    (void)x; (void)y; (void)img; (void)scale; (void)flags; (void)color;
+    (void)x; (void)flags; (void)color;
+    if (img->w==BODYSPR_W && img->h==BODYSPR_H && scale==1) body_y=y;
 }
 static unsigned voice_ticks[2];
 void plat_tone(int channel,uint16_t hz,uint8_t volume,uint8_t wave)
@@ -438,7 +440,7 @@ static void wardrobe_journey(void)
     check_scene_text("Choir Cape");
     built = body_renders;
     press(BTN_A);
-    CHECK(body_renders == built+16 && live->wardrobe[id]==63 && !live->wardrobe[1-id]);
+    CHECK(body_renders == built+12 && live->wardrobe[id]==63 && !live->wardrobe[1-id]);
     press(BTN_START);
     CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->wardrobe[id]==63);
     press(BTN_UP); press(BTN_RIGHT); press(BTN_UP);
@@ -645,6 +647,35 @@ static void first_crossing(const HoofSlice *initial, unsigned map)
     night_delivery(map);
 }
 
+#ifdef HOOF_TWO_REFRESHES
+static void jump_refresh(void)
+{
+    /* The second refresh is a presentation operation, including when
+     * the camera is stationary. There must be only one jump per press. */
+    controller_walk(384,864);
+    CHECK(hoof_slice_near(live)==HOOF_PLACE_NONE);
+    CHECK(!hoof_game_needs_endpoint());
+    body_y=-1;
+    hoof_game_draw(0);
+    int ground=body_y;
+    CHECK(ground>0);
+    press(BTN_A);
+    HoofSlice takeoff=*live;
+    CHECK(hoof_game_needs_endpoint());
+    hoof_game_draw(1);
+    int middle=body_y;
+    hoof_game_draw(0);
+    int end=body_y;
+    CHECK(end<middle && middle<ground);
+    hoof_game_draw(1);
+    CHECK(body_y==middle && !memcmp(&takeoff,live,sizeof takeoff));
+    for (int tick=0;tick<24;++tick) hoof_game_tick(BTN_A);
+    hoof_game_draw(0);
+    CHECK(body_y==ground && !hoof_game_needs_endpoint());
+    controller_walk(224,864);
+}
+#endif
+
 static void park_journey(void)
 {
     unsigned id=live->world.campaign.life.actor;
@@ -670,6 +701,9 @@ static void park_journey(void)
     press(BTN_R); press(BTN_RIGHT); press(BTN_A); press(BTN_B);
     CHECK(!strcmp(live->profile[id].name,"AB") && !live->profile[1-id].name[0]);
     CHECK(hoof_slice_valid(live));
+    unsigned painted=body_renders;
+    press(BTN_B); press(BTN_UP); press(BTN_START); press(BTN_A); press(BTN_B);
+    CHECK(body_renders==painted);
     press(BTN_B); press(HOOF_VIEW_BUTTON);
     check_scene_text("UNITED PARK / PLAY");
     for (unsigned i=0;i<3;++i) {
@@ -677,15 +711,29 @@ static void park_journey(void)
         check_scene_text("PAUSED");
         for (int k=0;k<1210;++k) hoof_game_tick(BTN_UP);
         check_scene_text("PAUSED");
+        CHECK(!hoof_game_needs_endpoint());
         press(BTN_A);
+        CHECK(!hoof_game_needs_endpoint());
         for (int k=0;k<1210;++k) {
             uint32_t pad=i==0 ? BTN_UP : i==1 ? BTN_RIGHT : 0;
             if (i==1 && k>=10) pad=k<19 ? BTN_UP : 0;
             if (k==22) pad|=BTN_A|BTN_R;
             hoof_game_tick(pad);
+#ifdef HOOF_TWO_REFRESHES
+            if (k==2 || k==22) CHECK(hoof_game_needs_endpoint());
+            if (k<45 && hoof_game_needs_endpoint()) {
+                hoof_game_draw(1);
+                int mid_y=body_y;
+                hoof_game_draw(0);
+                if (k==22) CHECK(mid_y>body_y);
+            }
+#else
+            CHECK(!hoof_game_needs_endpoint());
+#endif
             if (k%32==0) hoof_game_draw(0);
         }
         check_scene_text("PERSONAL BEST");
+        CHECK(!hoof_game_needs_endpoint());
         CHECK(live->profile[id].best[i]>=100 && !live->profile[1-id].best[i]);
         press(BTN_A); press(BTN_B); press(BTN_B);
         press(BTN_RIGHT);
@@ -760,6 +808,9 @@ int main(int argc,char **argv)
     HoofSlice initial=*live;
     press(BTN_A); /* Title to field. */
     wardrobe_journey();
+#ifdef HOOF_TWO_REFRESHES
+    jump_refresh();
+#endif
     park_journey();
     gallery_match();
     *live=initial;

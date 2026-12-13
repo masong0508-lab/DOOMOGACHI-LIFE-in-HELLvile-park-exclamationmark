@@ -80,6 +80,9 @@ static uint8_t terrain_paint(char t)
 }
 
 static void prepare_cast_shadows(void);
+#ifdef DOOMO_PLATFORM_GBA
+static void bake_sky(int dusk);
+#endif
 
 void hoof_park_prepare(void)
 {
@@ -124,6 +127,11 @@ void hoof_park_prepare(void)
     for (int i = 0; i < HOOF_PLACES; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     prepare_cast_shadows();
+#ifdef DOOMO_PLATFORM_GBA
+    /* Entering a timed evening game must not build an atlas on its first tick. */
+    bake_sky(0);
+    bake_sky(1);
+#endif
 }
 
 static Point project(int x, int y, int z)
@@ -368,7 +376,9 @@ static void box(int x0, int x1, int back, int front, int base, int top,
  * wrap as the camera walks, with no per-frame mountain tessellation. */
 enum { SKY_TILE_W = 64, SKY_TILES = 8, SKY_ROWS = 27 };
 #ifdef DOOMO_PLATFORM_GBA
-static uint32_t ridge_pixels[SKY_ROWS][SKY_TILES*SKY_TILE_W/4];
+/* Only the visible width plus the full range of scroll needs storage. */
+enum { SKY_WORDS = (WIDTH + (HOOF_SLICE_W*CELL + SHOULDER)/16 + 3)/4 };
+static uint32_t ridge_pixels[2][SKY_ROWS][SKY_WORDS];
 #else
 static uint8_t ridge_pixels[SKY_TILES][SKY_TILE_W*SKY_ROWS];
 static DoomoImage ridge_images[SKY_TILES];
@@ -387,6 +397,9 @@ static void bake_sky(int dusk)
     for (int i=0; i<SKY_TILES; ++i) {
         for (int col=0; col<SKY_TILE_W; ++col) {
             int wx=i*SKY_TILE_W+col, k=wx>>4, nk=(k+1)&31, f=wx&15;
+#ifdef DOOMO_PLATFORM_GBA
+            if (wx>=SKY_WORDS*4) return;
+#endif
             int distant=(far[k]*(16-f)+far[nk]*f)>>4;
             int middle=(near[k]*(16-f)+near[nk]*f)>>4;
             int spur=(middle+near[k]+near[nk])/3+2;
@@ -414,7 +427,7 @@ static void bake_sky(int dusk)
                 if (y>=tip) ink=dusk ? COL(SKY,1) : COL(MINT,3);
                 if (y>=foot+1) ink=dusk ? COL(MINT,1) : COL(MINT,4);
 #ifdef DOOMO_PLATFORM_GBA
-                ((uint8_t *)ridge_pixels[y])[wx]=ink;
+                ((uint8_t *)ridge_pixels[dusk][y])[wx]=ink;
 #else
                 ridge_pixels[i][y*SKY_TILE_W+col]=ink;
 #endif
@@ -429,11 +442,11 @@ static void bake_sky(int dusk)
 #ifdef DOOMO_PLATFORM_GBA
 /* One contiguous DMA per sky scanline. The walkable district only pans
  * through the first 96 columns, leaving room for all 240 visible pixels. */
-static void blit_ridge(int scroll)
+static void blit_ridge(int dusk, int scroll)
 {
     uint16_t *dst=gba_back+TOP*(WIDTH/2);
     for (int y=0; y<SKY_ROWS; ++y) {
-        const uint16_t *src=(const uint16_t *)ridge_pixels[y]+scroll/2;
+        const uint16_t *src=(const uint16_t *)ridge_pixels[dusk][y]+scroll/2;
         dma3_copy16(dst,src,WIDTH/2);
         dst+=WIDTH/2;
     }
@@ -442,12 +455,14 @@ static void blit_ridge(int scroll)
 
 static void skyline(int dusk)
 {
+#ifndef DOOMO_PLATFORM_GBA
     static int baked=-1;
     if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
+#endif
     plat_clear(park_surface_ink(COL(GRASS,4),0));
     int scroll=(camera_x/16)&~1;
 #ifdef DOOMO_PLATFORM_GBA
-    blit_ridge(scroll);
+    blit_ridge(dusk,scroll);
 #else
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
         plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
