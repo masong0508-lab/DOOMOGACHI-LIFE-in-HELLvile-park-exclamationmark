@@ -3,7 +3,7 @@
 **BOREagotchi TIME! in HELLVILE PARK** and **Universe’s Hoof**  
 13 December 2026 · [Game source at 347928a1](https://github.com/masong0508-lab/DOOMOGACHI-LIFE-in-HELLvile-park-exclamationmark/commit/347928a1fd4314286dacc10538da16e921a57666)
 
-**PS2 edition** · [PS2 only](PS2-BOREagotchi-and-Universes-Hoof-347928a1.zip) · [Comparison film](The-Second-Bell.mp4) · [Optional checkpoints](Bell-checkpoints-347928a1.zip)
+[Both games on four consoles](BOREagotchi-and-Universes-Hoof-347928a1.zip) · [PS2 only](PS2-BOREagotchi-and-Universes-Hoof-347928a1.zip) · [Comparison film](The-Second-Bell.mp4) · [Optional checkpoints](Bell-checkpoints-347928a1.zip)
 
 ## Play the next shift
 
@@ -36,6 +36,13 @@ The 2 minute 14 second film compares ffc51cdb with 347928a1. It uses matched con
 
 The projected town now skips depth calculations for empty rows of enlarged sprites and empty translucent rows. The old and new renderers drew identical pixels on all 632 captured frames. The number of sprite rows reaching the perspective calculation went from 244,418 to 229,234. That is 6.2% fewer calculations on this step. Frame rate on a physical console remains unmeasured.
 
-## PS2 discs
+## Choose a console
 
-For 480i, open the ISO file under PS2. Choose PS2/480p for progressive scan. Use the first card slot. Both games were tested under Play! 0.70. Universe’s Hoof is a playable field study with an ongoing campaign. Physical consoles remain untested.
+| Console | File to launch |
+|---|---|
+| PlayStation 2 | Use the ISO under PS2 for 480i or PS2/480p for progressive scan. Both modes share the same game's first memory card. |
+| PlayStation | Open the .cue file with the matching .bin beside it. |
+| GBA | Open the .gba cartridge. Keep the two games’ saves separate. |
+| Dreamcast | Open the .cdi image. |
+
+The games are development builds. Universe’s Hoof is a playable field study with an ongoing campaign. The packages include SHA-256 hashes and a build manifest for each game image. Both PS2 games were booted in both display modes in Play! 0.70. Testing used emulators and host builds. Physical consoles remain untested.
