@@ -69,7 +69,11 @@ void vid_glyph_dilate(const uint8_t *g, uint16_t out[11])
 
 void video_init(void)
 {
-    static const volatile uint32_t zero = 0;
+    /* the fill's source word must not be in the cartridge: a DMA from Game Pak
+     * ROM always increments its source (a fixed source is ignored), so a const
+     * zero in .rodata filled both pages with the ROM after it, shown for the
+     * first frames of the boot. A stack word is in IWRAM. */
+    volatile uint32_t zero = 0;
     obj_init();                               /* S1: all OBJs hidden first */
     REG_DISPCNT = DCNT_MODE4 | DCNT_BG2 | DCNT_OBJ | DCNT_OBJ_1D;  /* showing page 0 */
     video_load_palette();
