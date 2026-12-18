@@ -716,8 +716,10 @@ static void notebook(void)
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
     static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD", "ROUTE PLATES"};
-    plat_text(8, 8, titles[notebook_page], PAPER);
-    plat_text(188, 8, resident(actor()), MINT);
+    /* two-line header: the first line at 5 leaves four clear rows above the
+     * second line's capitals at 16 (at 8 the two lines nearly touched) */
+    plat_text(8, 5, titles[notebook_page], PAPER);
+    plat_text(188, 5, resident(actor()), MINT);
     if (notebook_page!=HOUSEHOLD_NOTES) plat_text(78,16,HOOF_VIEW_KEY " Play",GOLD);
     if (notebook_page == RELIEF_ORDER && game.relief.stage == HOOF_RELIEF_FILED)
         plat_text(130,16,"Down: Route plates",MINT);
@@ -1079,8 +1081,8 @@ static void open_home_preview(void)
 
 static void home_day_counter(unsigned day)
 {
-    plat_text(166,8,"Day",MINT);
-    compact_day(192,8,day,PAPER);
+    plat_text(166,5,"Day",MINT);
+    compact_day(192,5,day,PAPER);
 }
 
 static const char *home_plan_name(void)
@@ -1217,7 +1219,7 @@ static void draw_home_preview(void)
 {
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
-    plat_text(8,8,"PLAN PREVIEW",PAPER);
+    plat_text(8,5,"PLAN PREVIEW",PAPER);
     /* The plan names include descenders, so their eight-pixel cells must
      * end inside the existing header rather than spill onto the body. */
     plat_text(8,16,home_plan_name(),MINT);
@@ -1265,10 +1267,10 @@ static void draw_home_day(void)
         "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK","MARKET KITCHEN","PARK LAB JOBS"};
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
-    plat_text(8,8,titles[home_scene.section],PAPER);
+    plat_text(8,5,titles[home_scene.section],PAPER);
     if(home_scene.open) {
         if(home_scene.section<HOOF_HOME_SECTIONS) {
-            plat_text(1,8,"<",MINT); plat_text(232,8,">",MINT);
+            plat_text(1,5,"<",MINT); plat_text(232,5,">",MINT);
         }
         plat_text(8,16,HOOF_VIEW_KEY " Preview",MINT);
         if(home_scene.section<HOOF_HOME_SECTIONS||home_scene.section==HOOF_HOME_MORE)

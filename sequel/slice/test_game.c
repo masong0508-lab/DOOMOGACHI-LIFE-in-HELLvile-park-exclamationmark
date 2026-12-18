@@ -147,7 +147,7 @@ void plat_text(int x,int y,const char *text,uint8_t color)
         !strcmp(text,"PARK LAB JOBS") || !strcmp(text,"MARKET KITCHEN")) saw_home=1;
     if (!strcmp(text,"HOME WORK")) ++work_pages;
     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
-    if (saw_preview && x==192 && y==8) preview_day=(unsigned)strtoul(text,NULL,10);
+    if (saw_preview && x==192 && y==5) preview_day=(unsigned)strtoul(text,NULL,10);
     if (saw_preview && x==8 && y==16) snprintf(preview_plan,sizeof preview_plan,"%s",text);
     if (saw_preview && x==44 && y==121) preview_funds=(unsigned)strtoul(text,NULL,10);
     if (saw_preview && x==160 && y==121) preview_food=(unsigned)strtoul(text,NULL,10);
