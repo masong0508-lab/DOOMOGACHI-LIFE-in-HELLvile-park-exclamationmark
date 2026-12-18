@@ -78,6 +78,14 @@ static void tee_init(void)
     if (inited) return;
     inited = 1;
     dc2d_init();
+    /* The disc has no plat_hold_band (the core's weak default: "cannot"),
+     * so it draws every frame under a dialogue box in full. The native
+     * runner's band would otherwise hold the Dreamcast list WITH the old
+     * box in it and draw the new box over it: its translucent drop shadow
+     * (a MUL over the 3D view) then darkens twice on the host, once on
+     * the console. The native side is the same picture either way
+     * (core/tests/test_dialog_hold.c). */
+    nat_band_off = 1;
 }
 
 void plat_begin_frame(void)
