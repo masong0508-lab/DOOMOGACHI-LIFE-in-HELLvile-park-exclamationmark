@@ -291,7 +291,10 @@ static void cs_update(void)
 static void sky_bands(uint8_t top, uint8_t mid, uint8_t bottom, int y1)
 {
     int sw = plat_screen_w(), sh = plat_screen_h(), h3 = y1 / 3;
-    plat_rect(0, 0, sw, h3, top);
+    /* Row h3 is the top band dithered with mid. The checker leaves half of
+     * it untouched, so the top band must reach it, or the previous frame
+     * (the town under the cutscene) shows through as a dotted line. */
+    plat_rect(0, 0, sw, h3 + 1, top);
     plat_checker(0, h3, sw, 2, mid);
     plat_rect(0, h3 + 1, sw, h3, mid);
     plat_checker(0, 2 * h3, sw, 2, bottom);
