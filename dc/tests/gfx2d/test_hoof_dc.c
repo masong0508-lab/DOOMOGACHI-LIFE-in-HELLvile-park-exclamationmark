@@ -99,6 +99,10 @@ static uint32_t shot(const char *name)
     CHECK(varied > 20000);
     CHECK(snprintf(path, sizeof(path), "%s/%s.png", output, name) < (int)sizeof(path));
     CHECK(png_write_rgb(path, rgb, 640, 480));
+    if (getenv("HOOF_NAT")) {           /* the native reference of the same tick */
+        CHECK(snprintf(path, sizeof(path), "%s/%s_nat.png", output, name) < (int)sizeof(path));
+        CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
+    }
     printf("%s: %08x, %u primitives\n", name, hash, dc2d_stats.prims);
     return hash;
 }
