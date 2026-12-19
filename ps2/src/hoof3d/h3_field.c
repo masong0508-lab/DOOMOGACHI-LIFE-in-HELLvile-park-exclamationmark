@@ -1522,6 +1522,106 @@ static void figures(const H3View *v)
     if (pl && pl->mode != FREE_WALK) targets(pl);
 }
 
+/* The matched bell posts on the two landings (park_view.c signal_post):
+ * twin posts, an enamel lintel under a pitched cap, and a clapper that
+ * swings with the field clock. Shown once the bell call is waiting. */
+static void signal_post(float x, float y, unsigned stage, unsigned clock)
+{
+    if (stage < HOOF_BELL_WAITING) return;
+    uint8_t enamel = stage == HOOF_BELL_CLEAR ? RAMP(MINT,4) : RAMP(PASTEL_PINK,3);
+    float swing = 2.8f * sinf((float)(clock & 63u) * 0.09817f);
+    blob_shadow(x + 4, y - 3, 22, 8, 60);
+    for (int side = -1; side <= 1; side += 2) {
+        float px = x + side * 13;
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+        box(px - 2, px + 2, y - 6, y, 0, 53);
+        material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 16);
+        box(px - 3, px + 3, y - 7, y + 1, 0, 10);
+        material(H3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
+        for (int z = 13; z < 26; z += 8) box(px - 2.4f, px + 2.4f, y - 6.4f, y + 0.4f, z, z + 4);
+    }
+    material(H3T_WOOD, M_OPAQUE, enamel, 16);
+    box(x - 17, x + 17, y - 10, y + 2, 50, 54);
+    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 16);
+    tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x-19,y+3,54}, 1);
+    tri_auto((P3){x+19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
+    tri_auto((P3){x-19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y+3,54}, 1);
+    tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 16);
+    box(x - 2, x + 2, y - 5, y - 1, 64, 70);
+    /* The brass bell hangs from the lintel; its lip and clapper swing. */
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 16);
+    cur_emit = 0.3f;
+    cylinder(x + swing * 0.4f, y - 4, 31, 46, 8.5f, 3.5f, 8, 1);
+    cur_emit = 0;
+    material(H3T_NONE, M_OPAQUE, RAMP(WOOD,2), 16);
+    cylinder(x + swing, y - 4, 26, 33, 1.6f, 1.6f, 4, 0);
+    material(H3T_NONE, M_OPAQUE, enamel, 16);
+    for (int i = 0; i < (stage == HOOF_BELL_CLEAR ? 2 : 1); ++i) {
+        float px = x - 5 + i * 10;
+        box(px - 3, px + 3, y, y + 1, 10, 20);
+        tri_auto((P3){px-3,y+0.5f,10}, (P3){px+3,y+0.5f,10}, (P3){px,y+0.5f,6}, 0);
+    }
+}
+
+/* Story props on the stage and the landings. */
+static void stage_props(const H3View *v)
+{
+    HoofParkSite b, m;
+    hoof_park_site(HOOF_SITE_BANDSTAND, &b);
+    hoof_park_site(HOOF_SITE_MARKET, &m);
+    float x = b.door, front = b.front, back = b.back;
+    if (cam_y - back < NEAR || cam_y - front > 900) return;
+    if (v->supplied) {
+        /* Stacked clean linen on the shelter table, a folded teal hem. */
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
+        box(x + 11, x + 35, back + 12, front - 3, 7, 16);
+        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
+        for (int k = 0; k < 3; ++k) box(x + 12 + k, x + 34 - k, back + 13 + k, front - 4 - k, 16 + k * 3, 19 + k * 3);
+        material(H3T_NONE, M_OPAQUE, RAMP(MINT,3), 16);
+        box(x + 12, x + 34, front - 4.5f, front - 3.5f, 19, 21);
+    }
+    if (v->route_stage == HOOF_ROUTE_MAP) {
+        /* The route map pinned to an easel at the stage edge. */
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+        box(x - 35, x - 33, front - 1, front + 1, 7, 34);
+        box(x - 20, x - 18, front - 1, front + 1, 7, 34);
+        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
+        box(x - 37, x - 16, front + 1, front + 2, 15, 34);
+        material(H3T_NONE, M_OPAQUE, RAMP(MINT,2), 16);
+        box(x - 32, x - 21, front + 2, front + 2.6f, 24, 26);
+        box(x - 23, x - 21, front + 2, front + 2.6f, 20, 25);
+    } else if (v->route_stage == HOOF_ROUTE_CHALK) {
+        /* Three chalk arrows on the paving point east to the lab. */
+        material(H3T_NONE, M_DECAL, PAL_UI_CREAM, 16);
+        float up[3] = {0, 0, 1};
+        for (int i = 0; i < 3; ++i) {
+            float ax = x + 16 + i * 19, ay = front + 34, z = ground(ax, ay) + 0.6f;
+            P3 head[3] = {{ax-6,ay,z}, {ax,ay-4,z}, {ax,ay+4,z}};
+            P3 shaft[4] = {{ax,ay-1,z}, {ax+7,ay-1,z}, {ax+7,ay+1,z}, {ax,ay+1,z}};
+            cur_alpha = 0.85f;
+            poly(head, 3, up, 1); poly(shaft, 4, up, 1);
+        }
+        cur_alpha = 1;
+    }
+    if (v->call_stage >= HOOF_CALL_EN_ROUTE) {
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
+        box(x + 34, x + 41, front, front + 2, 26, 35);
+        material(H3T_GLASS, M_OPAQUE, RAMP(CANDY,7), 16);
+        cur_emit = 1;
+        box(x + 35, x + 40, front + 1, front + 3, 28, 33);
+        cur_emit = 0;
+        if (v->call_stage >= HOOF_CALL_ANSWERED) {
+            material(H3T_WOOD, M_OPAQUE, RAMP(SKY,3), 16);
+            box(x - 9, x + 7, front - 7, front - 1, 6, 16);
+            material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+            box(x - 4, x + 2, front - 6, front - 2, 16, 18);
+        }
+    }
+    signal_post(m.right - 10, m.front + 25, v->call_stage, v->clock);
+    signal_post(x - 55, front + 7, v->call_stage, v->clock);
+}
+
 static void lamps_at_dusk(void)
 {
     for (int south = 0; south < 2; ++south)
@@ -1556,6 +1656,7 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     figures(v);
     waterwheel(v->clock);
     pennant(v->clock);
+    stage_props(v);
     if (v->dusk) lamps_at_dusk();
     pool = &world;
     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
