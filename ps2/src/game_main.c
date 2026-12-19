@@ -364,7 +364,13 @@ int main(void)
              * field. Only motion needs a second scene draw. */
             hoof_game_sample(read_pad());
             if(hoof_game_needs_endpoint()){
+#ifdef HOOF_PS2_NATIVE
+                ps2_hoof_native_endpoint_begin();
+#endif
                 hoof_game_draw(0);
+#ifdef HOOF_PS2_NATIVE
+                ps2_hoof_native_endpoint_end();
+#endif
                 ps2_game2d_present(gs,1);
             }else{
                 ps2_game2d_present(gs,0);

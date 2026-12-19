@@ -29,3 +29,9 @@ test-hoof:
 		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c \
 		src/game2d.c -o build/hoof/tests/polygon-preview
 	build/hoof/tests/polygon-preview
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_POLYGON_PREVIEW -DHOOF_PS2_NATIVE -DHOOF_PS2_NATIVE_TEST \
+		-ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_native_test.c src/game2d.c build/hoof/tests/field_reference.o \
+		../sequel/slice/park_view.c ../sequel/slice/slice.c \
+		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c -o build/hoof/tests/native-gs
+	build/hoof/tests/native-gs

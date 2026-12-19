@@ -212,7 +212,12 @@ static void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t i
     uint8_t *row=ps2_indexed_fb+y*PS2_GAME_W;
     for (; y<end; ++y,row+=PS2_GAME_W) {
         int left=max(0,min(ax,bx)>>8), right=min(WIDTH,max(ax,bx)>>8);
-        if (right>left) memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        if (right>left) {
+            memset(row+left,(uint8_t)ink,(size_t)(right-left));
+#ifdef HOOF_PS2_NATIVE
+            ps2_hoof_index_span(left,y,right-left);
+#endif
+        }
         ax+=da; bx+=db;
     }
 }
@@ -299,7 +304,13 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 static inline void surface_polygon(const Point *p, int n, uint8_t color)
 {
     if (park_polygon_sink) park_polygon_sink(p,n,color,TOP,BOTTOM);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_terrain_polygon(p,n,color,TOP,BOTTOM));
+#endif
     polygon(p,n,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
 }
 #else
 #define surface_polygon polygon
@@ -1340,6 +1351,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         housemate = hoof_park_evening_pose(housemate);
     }
     skyline(dusk);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_begin();
+#endif
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
@@ -1372,6 +1386,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = next_column[row][end+1].surface;
         }
     }
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_seal();
+#endif
     draw_cast_shadows();
     park_avenue_ground();
     pond_scenery();
