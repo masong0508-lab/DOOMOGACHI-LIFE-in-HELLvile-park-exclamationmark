@@ -23,3 +23,9 @@ test-hoof:
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c ../core/src/palette.c \
 		../core/gen/art_data.c src/game2d.c -o build/hoof/tests/field
 	build/hoof/tests/field
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_POLYGON_PREVIEW \
+		-ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_polygon_preview.c ../sequel/slice/park_view.c ../sequel/slice/slice.c \
+		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c \
+		src/game2d.c -o build/hoof/tests/polygon-preview
+	build/hoof/tests/polygon-preview

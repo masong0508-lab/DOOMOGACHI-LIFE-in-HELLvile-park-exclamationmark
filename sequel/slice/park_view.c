@@ -32,7 +32,17 @@ enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0 };
 enum { CELL = HOOF_SLICE_CELL, TOP = 15, BOTTOM = 124, WIDTH = 240,
        HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
 #define COL(r, s) PAL_RAMP(RAMP_##r, s)
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+typedef HoofParkPoint Point;
+static HoofParkPolygonSink park_polygon_sink;
+
+void hoof_park_polygon_preview(HoofParkPolygonSink sink)
+{
+    park_polygon_sink = sink;
+}
+#else
 typedef struct { int x, y; } Point;
+#endif
 typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
@@ -283,6 +293,18 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 #endif
 }
 
+/* Export convex surfaces only. Hand-projected, potentially concave
+ * decorations (pond outlines, arrows) keep the software path. */
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+static inline void surface_polygon(const Point *p, int n, uint8_t color)
+{
+    if (park_polygon_sink) park_polygon_sink(p,n,color,TOP,BOTTOM);
+    polygon(p,n,color);
+}
+#else
+#define surface_polygon polygon
+#endif
+
 /* Most faces are wholly in the frustum. Clip just the crossing faces in
  * world space so a roof or side wall can pass the lens one edge at a time. */
 static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
@@ -305,7 +327,7 @@ static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
         if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
         a = b;
     }
-    if (count >= 3) polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
+    if (count >= 3) surface_polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
 }
 
 static void triangle(World a, World b, World c, unsigned color)
@@ -320,7 +342,7 @@ static PARK_HOT void face(World a, World b, World c, World d, unsigned color)
     if (a.y <= limit && b.y <= limit && c.y <= limit && d.y <= limit) {
         Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
                      project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
-        polygon(p,4,park_surface_ink(color,camera_y-a.y));
+        surface_polygon(p,4,park_surface_ink(color,camera_y-a.y));
     } else {
         World vertices[] = {a,b,c,d};
         world_polygon(vertices,4,color);
@@ -342,7 +364,7 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
         {LENS_X + ((dx0 * k0) >> 12), sy0}, {LENS_X + ((dx1 * k0) >> 12), sy0},
         {LENS_X + ((dx1 * k1) >> 12), sy1}, {LENS_X + ((dx0 * k1) >> 12), sy1}
     };
-    polygon(p, 4, park_surface_ink(color,camera_y-y0));
+    surface_polygon(p, 4, park_surface_ink(color,camera_y-y0));
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
