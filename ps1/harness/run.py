@@ -423,9 +423,10 @@ def main():
     hcmd_addr = find_symbol(map_path, "g_hcmd")
     beat_addr = find_symbol(map_path, "g_io_beat")
     stick_addr = find_symbol(map_path, "g_pad_force")
+    # Hoof builds publish the buttons each loop frame read; presses wait on it.
     trace_pad = os.environ.get("HOOF_TRACE_INPUT") == "1"
-    trace_addr = find_symbol(map_path, "g_hoof_pad_sample") if trace_pad else 0
-    bios_pad_addr = find_symbol(map_path, "s_padbuf") if trace_addr else 0
+    trace_addr = find_symbol(map_path, "g_hoof_pad_sample")
+    bios_pad_addr = find_symbol(map_path, "s_padbuf") if trace_pad and trace_addr else 0
     if trace_pad and not (trace_addr and bios_pad_addr and frame_addr):
         ap.error("Hoof input trace requires pad, BIOS buffer, and frame symbols")
     pics_addr = find_symbol(map_path, "g_busy_pics")      # S2-10: pictures outside the loop (gfx.c)
