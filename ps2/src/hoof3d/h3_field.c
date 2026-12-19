@@ -1116,13 +1116,19 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
 /* Plane value >= 0 is inside: near, then the four guard-band sides. */
 static float plane(const CV *c, int k)
 {
-    const float G = 1000.0f;  /* keeps x+2048 and y+2048 inside 4096 */
+#ifdef HOOF_PVR_FIELD
+    /* PVR only needs the matte's visible field. Clip before binning so
+     * off-screen strips don't eat the tile accelerator's object lists. */
+    const float G = 0.0f, top = H3_VIEW_TOP, bottom = H3_VIEW_BOTTOM;
+#else
+    const float G = 1000.0f, top = 0.0f, bottom = H3_H;
+#endif
     switch (k) {
     case 0: return c->d - NEAR;
     case 1: return (G + CX) * c->d / FOCAL + c->vx;
     case 2: return (G + H3_W - CX) * c->d / FOCAL - c->vx;
-    case 3: return (G + HY) * c->d / FOCAL + c->vy;
-    default: return (G + H3_H - HY) * c->d / FOCAL - c->vy;
+    case 3: return (G + HY - top) * c->d / FOCAL + c->vy;
+    default: return (G + bottom - HY) * c->d / FOCAL - c->vy;
     }
 }
 

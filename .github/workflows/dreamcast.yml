@@ -6,7 +6,7 @@ name: Dreamcast console CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dot/hoof-console-gpu]
     paths:
       - "dc/**"
       - "core/**"
@@ -109,6 +109,40 @@ jobs:
 
       - name: Play the Hoof disc and reopen its field notebook on Flycast
         run: make -C dc hoof-flycast
+
+      - name: Build and play the experimental Hoof PVR disc
+        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        run: |
+          set -euo pipefail
+          make -C dc -j"$(nproc)" DC_HOOF_FIELD=pvr hoof
+          make -C dc HOOF_SLICE=1 DC_HOOF_FIELD=pvr check-elf
+          make -C dc/tests/hoof_pvr test
+          make -C dc hoof-pvr-flycast
+          (cd dc/build/hoof-pvr && sha256sum hoof.cdi > SHA256SUMS.txt)
+
+      - name: Upload experimental Hoof Dreamcast PVR disc
+        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-dreamcast-native-pvr
+          path: |
+            dc/build/hoof-pvr/hoof.cdi
+            dc/build/hoof-pvr/hoof.elf
+            dc/build/hoof-pvr/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Retain experimental Hoof PVR Flycast evidence
+        if: ${{ always() && github.ref == 'refs/heads/dot/hoof-console-gpu' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-dreamcast-native-pvr-evidence
+          path: |
+            dc/build/hoof-pvr/field-capture/
+            dc/build/hoof/field-capture/
+            dc/build/hoof-pvr/*-state.json
+            dc/build/hoof-pvr/*-vmu.bin
+            dc/build/hoof-pvr/*.log
+          if-no-files-found: ignore
 
       # End-to-end scripted journeys include story/free-play and minigames.
       # Both test targets must pass; no silent "no emulator" fallback.

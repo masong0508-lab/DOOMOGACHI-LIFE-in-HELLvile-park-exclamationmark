@@ -245,3 +245,20 @@ from texture stamps, without sacrificing the 16-bit visible-cell
 index list. Dreamcast gains the corresponding 4 KiB and texture
 stamp savings. More frequent wraps mean a rare table clear; tests
 should verify memory linker gates and repeated 3D screenshots.
+
+### Hoof native PVR field candidate
+
+`make -C dc hoof DC_HOOF_FIELD=pvr` builds `dc/build/hoof-pvr/hoof.cdi` and
+`hoof.elf`. The indexed release remains `make -C dc hoof` in `dc/build/hoof`.
+Only the 3D park view changes: the indexed game HUD, matte, overview, notebook,
+input, audio and VMU formats stay unchanged. If park texture allocation fails
+or a frame exceeds its command buffer, Hoof draws that frame with the indexed
+renderer instead. BORE 1's Dreamcast rendering is unchanged.
+
+The candidate shares the live park model and generated materials with the PS2
+scene but submits native PVR triangle strips, Gouraud/offset color fog and
+twiddled textures, including punch-through residents and translucent water
+and lights. The software-PVR test shim checks command structure rather than
+rendering pixels. Run `make -C dc/tests/hoof_pvr test` for that check, or
+`make -C dc hoof-pvr-flycast` with KallistiOS and Flycast installed for exact
+matched route captures in both builds' `field-capture/` directories.

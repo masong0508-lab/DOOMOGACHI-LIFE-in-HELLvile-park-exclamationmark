@@ -5,6 +5,8 @@
 #                         build/1ST_READ.BIN and build/IP.BIN
 #   make -C dc all-disc   both of the above
 #   make -C dc hoof       build/hoof/hoof.elf and its independent self-booting hoof.cdi
+#   make -C dc hoof DC_HOOF_FIELD=pvr    native Hoof field, separate build/hoof-pvr
+#   make -C dc hoof-pvr-flycast          matched native/indexed route and captures
 #   make -C dc test       the ELF + disc, the symbol checks (check-elf), and
 #                         the Flycast harness scripts when dc/harness exists
 #   make -C dc check-elf  checks on the linked ELF only (no emulator)
@@ -148,7 +150,9 @@ ALL_OBJS  := $(DC_OBJS) $(CORE_OBJS)
 # VMU files, boot metadata and output directory.
 ifeq ($(HOOF_SLICE),1)
 include $(DC)/hoof/sources.mk
-BUILD := $(DC)/build/hoof
+# Opt in until the same-route Flycast/hardware capture is accepted.
+DC_HOOF_FIELD ?= soft
+BUILD := $(DC)/build/hoof$(if $(filter pvr,$(DC_HOOF_FIELD)),-pvr)
 OBJ := $(BUILD)/obj
 ELF := $(BUILD)/hoof.elf
 MAP := $(BUILD)/hoof.map
@@ -160,6 +164,15 @@ LDFLAGS := -Wl,-Map,$(MAP)
 DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
+ifeq ($(DC_HOOF_FIELD),pvr)
+CFLAGS += -DHOOF_PVR_FIELD=1
+ALL_OBJS += $(OBJ)/dc/hoof/pvr_field.o $(OBJ)/hoof3d/h3_field.o $(OBJ)/hoof3d/h3_tex.o
+$(OBJ)/hoof3d/%.o: $(ROOT)/ps2/src/hoof3d/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ)/sequel/slice/park_view.o: CFLAGS += -Dhoof_park_view=hoof_park_view_soft \
+    -Dhoof_park_prepare=hoof_park_prepare_soft -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
+endif
 $(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -268,10 +281,24 @@ DCRUN   := $(HARNESS)/build/dcrun
 SHOTS   := $(BUILD)/shots
 ELF_RUN := $(BUILD)/doomogachi-nodebug.elf
 RUNNER  := $(ROOT)/core/build/runner
-.PHONY: hoof-flycast hoof-cadence
+.PHONY: hoof-flycast hoof-cadence hoof-pvr-flycast hoof-field-capture
+hoof-pvr-flycast:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=soft hoof-field-capture
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-field-capture
+	$(PYTHON) $(DC)/hoof/check_pvr_field.py $(DC)/build/hoof $(DC)/build/hoof-pvr
+
 ifeq ($(HOOF_SLICE),1)
 $(BUILD)/hoof.nm: $(ELF)
 	$(NM) $(ELF) >$@
+
+hoof-field-capture: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-field-capture requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	mkdir -p $(BUILD)/field-capture
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync \
+	    --run-dir $(BUILD)/field-capture-run --script $(DC)/hoof/field.txt \
+	    --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/field-capture.log 2>&1 || \
+	    { tail -80 $(BUILD)/field-capture.log; exit 1; }
 
 hoof-cadence: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-cadence requires Flycast" >&2; exit 1; }
