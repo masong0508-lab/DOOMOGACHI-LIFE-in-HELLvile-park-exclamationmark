@@ -367,11 +367,12 @@ def main():
         script = out / (name + ".txt")
         script.write_text(f"wait 5\nexpect-log Hoof: title load={status}\ndshot title\n" +
                           ("press A\nwait 3\n" if enter else "") + route(body))
+        trace = {"HOOF_TRACE_INPUT": "1"} if name == "district-outing" else {}
         subprocess.run([sys.executable, str(ROOT / "ps1/harness/run.py"),
                         "--cue", str(build / "hoof.cue"), "--map", str(build / "hoof.map"),
                         "--out", str(folder), "--script", str(script), "--card", str(card),
                         "--emu", a.emu, "--bios", a.bios],
-                       env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1"),
+                       env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1", **trace),
                        check=True)
         raw = card.read_bytes()
         assert len(raw) == 16 * BLOCK and raw[BLOCK:2 * BLOCK] == initial[BLOCK:2 * BLOCK]

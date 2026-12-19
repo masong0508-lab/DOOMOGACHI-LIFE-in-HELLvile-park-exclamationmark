@@ -423,6 +423,11 @@ def main():
     hcmd_addr = find_symbol(map_path, "g_hcmd")
     beat_addr = find_symbol(map_path, "g_io_beat")
     stick_addr = find_symbol(map_path, "g_pad_force")
+    trace_pad = os.environ.get("HOOF_TRACE_INPUT") == "1"
+    trace_addr = find_symbol(map_path, "g_hoof_pad_sample") if trace_pad else 0
+    bios_pad_addr = find_symbol(map_path, "s_padbuf") if trace_addr else 0
+    if trace_pad and not (trace_addr and bios_pad_addr and frame_addr):
+        ap.error("Hoof input trace requires pad, BIOS buffer, and frame symbols")
     pics_addr = find_symbol(map_path, "g_busy_pics")      # S2-10: pictures outside the loop (gfx.c)
     cmds, warnings, script_expect = compile_script(open(a.script).read().splitlines(),
                                                    lockstep=hcmd_addr != 0)
@@ -440,6 +445,8 @@ def main():
     env.update(HARNESS_CMDS=cmd_path, HARNESS_OUT=out, HARNESS_FRAME="%x" % frame_addr,
                HARNESS_HCMD="%x" % hcmd_addr, HARNESS_BEAT="%x" % beat_addr,
                HARNESS_STICK="%x" % stick_addr,
+               HARNESS_HOOF_SAMPLE="%x" % trace_addr,
+               HARNESS_HOOF_BIOS_PAD="%x" % bios_pad_addr,
                HARNESS_PICS="%x" % (pics_addr or 0),
                HARNESS_PAD="analog" if a.analog_pad else "",
                HARNESS_OBSERVER=os.path.abspath(a.observer) if a.observer else "",
