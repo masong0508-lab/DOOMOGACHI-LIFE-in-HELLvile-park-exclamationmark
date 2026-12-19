@@ -61,32 +61,32 @@ void hoof_platform_logf(const char *fmt, ...)
     va_end(ap);
     putchar('\n');
 }
-/* HOOF_EVERY=1 (an audit aid): every frame of the field, the Dreamcast's
- * picture against the native frame of the same tick scaled as frame.c
- * scales it (341/256, 13 rows down), nearest. Prints the frames that
- * differ by more than 16/255 on a channel, outside the native's header
- * rows (frame.c's black bar covers them there). */
+/* HOOF_EVERY=1 (an audit aid): every frame, the Dreamcast's picture against
+ * the native frame of the same tick (kept before the matte is drawn over
+ * it): each source pixel must be exactly one 2 x 2 block of the screen at
+ * (80 + 2x, 80 + 2y), equal in RGB565, and the matte must be one colour. */
 static unsigned every_frames, every_bad;
+static uint8_t field_fb[320 * 240];
 static int x5to8(int v) { return (v << 3) | (v >> 2); }
 static void every_check(void)
 {
     unsigned bad = 0;
     swpvr_render(dc2d_last(), rgb);
-    for (int py = 26; py < 452; ++py) {
-        int sy = (int)floorf(((py + 0.5f) / 2.0f - 13.0f) * 256.0f / 341.0f);
-        if (sy < 13 || sy >= 160) continue;
+    for (int py = 0; py < 480; ++py)
         for (int px = 0; px < 640; ++px) {
-            int sx = (int)floorf(((px + 0.5f) / 2.0f) * 256.0f / 341.0f);
+            const uint8_t *d = rgb + (py * 640 + px) * 3;
+            int sx = (px - 2 * HOOF_DC_X) >> 1, sy = (py - 2 * HOOF_DC_Y) >> 1;
             uint16_t c;
             int g5, g6, r, g, b;
-            const uint8_t *d = rgb + (py * 640 + px) * 3;
-            if (sx >= 240) continue;
-            c = doomo_palette[nat_fb[sy * nat_w + sx]];
+            if (px < 2 * HOOF_DC_X || py < 2 * HOOF_DC_Y || sx >= 240 || sy >= 160) {
+                if (memcmp(d, rgb, 3)) ++bad;          /* the matte: one colour */
+                continue;
+            }
+            c = doomo_palette[field_fb[sy * 320 + sx]];
             g5 = (c >> 5) & 31; g6 = (g5 << 1) | (g5 >> 4);
             r = x5to8(c & 31); g = (g6 << 2) | (g6 >> 4); b = x5to8((c >> 10) & 31);
-            if (abs(d[0] - r) > 16 || abs(d[1] - g) > 16 || abs(d[2] - b) > 16) ++bad;
+            if (d[0] != r || d[1] != g || d[2] != b) ++bad;
         }
-    }
     ++every_frames;
     if (bad) {
         ++every_bad;
@@ -111,9 +111,12 @@ static void run_pad(DcPadRaw raw, int n)
     while (n--) {
         ++ticks;
         plat_begin_frame();
-        dc_hoof_frame(mapped.btn);
+        hoof_game_tick(mapped.btn);
+        hoof_game_draw(0);
+        if (every && nat_w == 320) memcpy(field_fb, nat_fb, sizeof(field_fb));
+        dc_hoof_present();
         plat_end_frame();
-        if (every && nat_w == 320) every_check();
+        if (every && nat_w == 320 && !plat_draw_skipped()) every_check();
     }
 }
 static void hold(uint32_t buttons, int n)
@@ -138,7 +141,8 @@ static uint32_t shot(const char *name)
     for (int y = 0; y < 480; ++y) {
         const uint8_t *row = rgb + y*640*3;
         for (int x = 0; x < 640; ++x) {
-            if (y < 26 || y >= 452) CHECK(!memcmp(row + 3*x, rgb, 3));
+            if (y < 2*HOOF_DC_Y || y >= 2*HOOF_DC_Y + 320 || x < 2*HOOF_DC_X || x >= 2*HOOF_DC_X + 480)
+                CHECK(!memcmp(row + 3*x, rgb, 3));
             else if (memcmp(row + 3*x, rgb, 3)) ++varied;
         }
     }

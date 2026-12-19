@@ -1,5 +1,9 @@
 #ifndef DC_HOOF_H
 #define DC_HOOF_H
+/* Where the 240 x 160 picture sits on the 320 x 240 canvas (whole 2x). */
+#define HOOF_DC_X 40
+#define HOOF_DC_Y 40
+void dc_hoof_present(void);   /* move the drawn picture there, matte around it */
 
 #include "slice.h"
 #include "vms.h"
