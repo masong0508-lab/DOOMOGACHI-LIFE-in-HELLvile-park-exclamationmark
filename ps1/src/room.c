@@ -1710,7 +1710,10 @@ static void billboard(RC *c, const DoomoRoomActor *a, int shadow)
     *(uint32_t *)&p->x1 = c->sxy[1];
     *(uint32_t *)&p->x2 = c->sxy[2];
     *(uint32_t *)&p->x3 = c->sxy[3];
-    setUV4(p, tr.u, tr.v, tr.u + tw - 1, tr.v, tr.u, tr.v + th - 1, tr.u + tw - 1, tr.v + th - 1);
+    /* exclusive right/bottom UVs (gfx2d.c, xform.c): the GPU never draws a
+     * quad's last column or row, so u + tw - 1 dropped the sprite's right
+     * outline column and bottom row; the cache pads them with transparency */
+    setUV4(p, tr.u, tr.v, tr.u + tw, tr.v, tr.u, tr.v + th, tr.u + tw, tr.v + th);
     p->tpage = tr.tpage;
     p->clut = tr.clut;
     put(c, p, slot);

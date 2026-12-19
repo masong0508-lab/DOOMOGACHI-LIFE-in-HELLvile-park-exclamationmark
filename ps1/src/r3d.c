@@ -708,11 +708,16 @@ void r3_billboard(const DoomoBillboard *bb, int32_t bx, int32_t by, int32_t bz,
             *(uint32_t *)&p->x1 = q[1].sxy;
             *(uint32_t *)&p->x2 = q[2].sxy;
             *(uint32_t *)&p->x3 = q[3].sxy;
-            /* the cache stores flipped tiles already mirrored */
+            /* the cache stores flipped tiles already mirrored. The right and
+             * bottom UVs are exclusive, as in gfx2d.c and xform.c: the GPU
+             * leaves out a quad's last pixel column and row, so u + tw - 1
+             * never sampled the tile's last texel column or row (the right
+             * outline and the feet). vram_image() pads the tile with one
+             * transparent column and row, so u + tw and v + th stay inside it. */
             p->u0 = r.u;              p->v0 = r.v;
-            p->u1 = (uint8_t)(r.u + tw - 1); p->v1 = r.v;
-            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th - 1);
-            p->u3 = (uint8_t)(r.u + tw - 1); p->v3 = (uint8_t)(r.v + th - 1);
+            p->u1 = (uint8_t)(r.u + tw); p->v1 = r.v;
+            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th);
+            p->u3 = (uint8_t)(r.u + tw); p->v3 = (uint8_t)(r.v + th);
             p->tpage = r.tpage;       /* semi mode 0 (50/50) in the tpage */
             p->clut = r.clut;
             addPrim(c->ot + otz, p);
