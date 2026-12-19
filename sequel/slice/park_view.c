@@ -408,8 +408,13 @@ static void bake_sky(int dusk)
             tip += (wx&3)==0 ? 0 : (wx&3)==2 ? 2 : 1;
             for (int y=0; y<SKY_ROWS; ++y) {
                 uint8_t ink;
-                if (dusk) ink=y<6 ? COL(VAPE,2) : y<13 ? COL(VAPE,4) : COL(PASTEL_PINK,4);
-                else ink=y<8 ? COL(SKY,6) : COL(SKY,7);
+                /* Graded sky: deeper at the zenith, paler toward the
+                 * ridge, with one dithered row pair at each step. */
+                int odd=(wx+y)&1;
+                if (dusk) ink=y<5 || (y<7 && odd) ? COL(VAPE,2) :
+                              y<12 || (y<14 && odd) ? COL(VAPE,4) : COL(PASTEL_PINK,4);
+                else ink=y<3 || (y<5 && odd) ? COL(SKY,5) :
+                         y<8 || (y<10 && odd) ? COL(SKY,6) : COL(SKY,7);
                 /* Narrow horizontal cloud shelves separate the far peaks. */
                 int cloud=(wx+(y<7 ? 0 : 103))&127;
                 if ((y==4 && cloud>5 && cloud<30) || (y==5 && cloud<45) ||
@@ -508,6 +513,19 @@ static void skyline(int dusk)
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
         plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
 #endif
+    /* Three cumulus puffs drift east and slide slower than the ridge. */
+    static unsigned drift;
+    ++drift;
+    for (int i=0; i<3; ++i) {
+        int w=22+i*9, cx=(int)((i*131+drift/6u+(unsigned)(camera_x*(i+1))/64u)%330u)-45;
+        int cy=TOP+2+((i*5)&7);
+        uint8_t body=dusk ? COL(PASTEL_PINK,5) : COL(BONE,7);
+        uint8_t belly=dusk ? COL(VAPE,4) : COL(SKY,7);
+        plat_rect(cx+w/4,cy-2,w/3,2,body);
+        plat_rect(cx+w/2,cy-3,w/4,1,body);
+        plat_rect(cx,cy,w,2,body);
+        plat_rect(cx+2,cy+2,w-4,1,belly);
+    }
     int sun=174-camera_x/56, y=TOP+1;
     uint8_t glow=dusk ? COL(BONE,7) : COL(CANDY,7);
     plat_rect(sun+1,y,5,1,glow);
@@ -1181,6 +1199,12 @@ static void hedge(int west, int east, int row, int player_y)
         box(l,r,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
         return;
     }
+    /* The low western sun throws each hedge's shadow south-east onto the
+     * lawn, so the woodland sits on the ground instead of floating. */
+    if (camera_y-front<400 && front+12<camera_y-NEAR_Z) {
+        horizontal(l+10,front,r+12,front+12,z,COL(GRASS,3));
+        if (r+12<camera_x+(camera_y-back)) horizontal(r,back+10,r+12,front,z,COL(GRASS,3));
+    }
     if (back>player_y && l<camera_x-SHOULDER+32 && r>camera_x-SHOULDER-32) {
         hedge_bank(l,camera_x-SHOULDER-32,back,front,z);
         l=camera_x-SHOULDER+32;
@@ -1216,6 +1240,7 @@ static void pond_scenery(void)
                 triangle(b,c,(World){ax+1,ay,-3},COL(GRASS,5));
             }
         }
+        if (depth<470) contact_shadow(x+12,y+4,22,10);
         tree(x,y,0,3);
         if (depth<470) pond_reeds(x-30,y+14);
     }
