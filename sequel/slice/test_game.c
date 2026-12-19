@@ -103,6 +103,10 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
     (void)x; (void)y; (void)w; (void)h; (void)color;
 }
+void plat_checker(int x,int y,int w,int h,uint8_t color)
+{
+    (void)x; (void)y; (void)w; (void)h; (void)color;
+}
 void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t color)
 {
     (void)x; (void)flags; (void)color;

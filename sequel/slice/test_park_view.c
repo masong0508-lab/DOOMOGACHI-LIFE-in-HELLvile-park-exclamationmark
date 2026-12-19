@@ -33,6 +33,13 @@ void plat_rect(int x, int y, int w, int h, uint8_t color)
     for (int row = top; row < bottom; ++row)
         memset(&pixels[row][left], color, (size_t)(right - left));
 }
+void plat_checker(int x, int y, int w, int h, uint8_t color)
+{
+    for (int j = 0; j < h; ++j)
+        for (int i = (j & 1); i < w; i += 2)
+            if (x+i >= 0 && x+i < 240 && y+j >= 0 && y+j < 160) pixels[y+j][x+i] = color;
+}
+int plat_draw_skipped(void) { return 0; }
 void plat_text(int x, int y, const char *s, uint8_t color)
 {
     (void)x; (void)y; (void)s; (void)color;

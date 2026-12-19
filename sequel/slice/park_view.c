@@ -453,13 +453,54 @@ static void blit_ridge(int dusk, int scroll)
 }
 #endif
 
+/* Open grass is graded by depth. Each field row samples the lawn at its
+ * own ground distance: mown stripes stay fixed to the world as the walker
+ * moves, and the far rows dither into the distant colour bank. On GBA a
+ * two-colour row costs the same word stores as a plain one. */
+static void ground_row(int y, uint8_t a, uint8_t b)
+{
+#ifdef DOOMO_PLATFORM_GBA
+    uint32_t ink = (y & 1) ? (uint32_t)b | a << 8 : (uint32_t)a | b << 8;
+    /* DMA reads the fixed source word every cycle: keep it in IWRAM. */
+    IWRAM_BSS static volatile uint32_t word;
+    word = ink | ink << 16;
+    dma3_fill32((uint32_t *)gba_back + y * (WIDTH / 4), &word, WIDTH / 4);
+#else
+    plat_rect(0, y, WIDTH, 1, a);
+    if (b != a) plat_checker(y & 1, y, WIDTH - (y & 1), 1, b);
+#endif
+}
+
+static void lawn(void)
+{
+    uint8_t near = park_light_rows[0][COL(GRASS,4)];
+    uint8_t mown = park_light_rows[0][COL(GRASS,5)];
+    uint8_t far = park_light_rows[1][COL(GRASS,4)];
+    uint8_t haze = park_light_rows[1][COL(GRASS,5)];
+    int lift = camera_z * FOCAL;
+    for (int y = TOP + SKY_ROWS; y < BOTTOM; ++y) {
+        int depth = (lift * reciprocal[y - HORIZON]) >> 15;
+        int stripe = ((camera_y - depth) >> 5) & 1;
+        if (depth > 640) ground_row(y, far, (y & 2) ? haze : far);
+        else if (depth > 470) ground_row(y, near, far);
+        else ground_row(y, near, stripe ? mown : near);
+    }
+}
+
 static void skyline(int dusk)
 {
 #ifndef DOOMO_PLATFORM_GBA
     static int baked=-1;
     if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
 #endif
+#ifdef DOOMO_PLATFORM_GBA
+    /* The ridge and lawn cover every field row; clear only the HUD bands. */
+    plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
+    plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+#else
     plat_clear(park_surface_ink(COL(GRASS,4),0));
+#endif
+    if (!plat_draw_skipped()) lawn();
     int scroll=(camera_x/16)&~1;
 #ifdef DOOMO_PLATFORM_GBA
     blit_ridge(dusk,scroll);
