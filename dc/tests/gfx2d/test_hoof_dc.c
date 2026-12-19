@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include "doomo/palette.h"
 #include "dcinput.h"
 #include "game.h"
 #include "hoof_dc.h"
@@ -59,15 +61,59 @@ void hoof_platform_logf(const char *fmt, ...)
     va_end(ap);
     putchar('\n');
 }
+/* HOOF_EVERY=1 (an audit aid): every frame of the field, the Dreamcast's
+ * picture against the native frame of the same tick scaled as frame.c
+ * scales it (341/256, 13 rows down), nearest. Prints the frames that
+ * differ by more than 16/255 on a channel, outside the native's header
+ * rows (frame.c's black bar covers them there). */
+static unsigned every_frames, every_bad;
+static int x5to8(int v) { return (v << 3) | (v >> 2); }
+static void every_check(void)
+{
+    unsigned bad = 0;
+    swpvr_render(dc2d_last(), rgb);
+    for (int py = 26; py < 452; ++py) {
+        int sy = (int)floorf(((py + 0.5f) / 2.0f - 13.0f) * 256.0f / 341.0f);
+        if (sy < 13 || sy >= 160) continue;
+        for (int px = 0; px < 640; ++px) {
+            int sx = (int)floorf(((px + 0.5f) / 2.0f) * 256.0f / 341.0f);
+            uint16_t c;
+            int g5, g6, r, g, b;
+            const uint8_t *d = rgb + (py * 640 + px) * 3;
+            if (sx >= 240) continue;
+            c = doomo_palette[nat_fb[sy * nat_w + sx]];
+            g5 = (c >> 5) & 31; g6 = (g5 << 1) | (g5 >> 4);
+            r = x5to8(c & 31); g = (g6 << 2) | (g6 >> 4); b = x5to8((c >> 10) & 31);
+            if (abs(d[0] - r) > 16 || abs(d[1] - g) > 16 || abs(d[2] - b) > 16) ++bad;
+        }
+    }
+    ++every_frames;
+    if (bad) {
+        ++every_bad;
+        printf("every: tick %u differs on %u pixels\n", ticks, bad);
+    }
+}
+
+static void every_summary(void)
+{
+    printf("every: %u frames compared, %u differ\n", every_frames, every_bad);
+}
+
 static void run_pad(DcPadRaw raw, int n)
 {
     DcPadOut mapped;
+    static int every = -1;
+    if (every < 0) {
+        every = getenv("HOOF_EVERY") != NULL;
+        if (every) atexit(every_summary);
+    }
     dc_pad_map(&raw, &mapped);
     while (n--) {
         ++ticks;
         plat_begin_frame();
         dc_hoof_frame(mapped.btn);
         plat_end_frame();
+        if (every && nat_w == 320) every_check();
     }
 }
 static void hold(uint32_t buttons, int n)
