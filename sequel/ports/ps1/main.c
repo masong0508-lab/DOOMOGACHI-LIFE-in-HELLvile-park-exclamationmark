@@ -158,11 +158,15 @@ int main(void)
     StartCARD();
     ResetGraph(0);
     SetVideoMode(MODE_NTSC);
-    for (int row=0;row<480;row+=16) {
-        RECT blank={0,row,320,16};
-        LoadImage(&blank,(const uint32_t *)frame);
-        DrawSync(0);
-    }
+    /* Both display pages start as the matte border (RGB 12,9,20, as on
+     * PS2); each frame then replaces only its 240x160 centre. The picture
+     * stays 1:1: a 2x mode in 640x480 would cover the same screen area. */
+    DRAWENV border;
+    SetDefDrawEnv(&border,0,0,320,480);
+    border.isbg=1;
+    setRGB0(&border,12,9,20);
+    PutDrawEnv(&border);
+    DrawSync(0);
     for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
     PutDispEnv(&display[0]);
     SetDispMask(1);
