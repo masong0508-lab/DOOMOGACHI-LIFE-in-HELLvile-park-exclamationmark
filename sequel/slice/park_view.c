@@ -194,6 +194,25 @@ static PARK_HOT void fill_band(int y, int end, int ax, int bx, int da, int db, u
     }
 }
 
+/* A dithered band: ink is the even-row word and shifts one pixel a row.
+ * Kept apart so the solid fill keeps its tight register use. */
+static PARK_HOT void fill_band_pair(int y, int end, int ax, int bx, int da, int db, uint32_t ink)
+{
+    volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
+    uint32_t odd = ink >> 8 | ink << 24;
+    if (y & 1) { uint32_t t = ink; ink = odd; odd = t; }
+    for (; y < end; ++y) {
+        int x0 = max(0, min(ax, bx) >> 8), x1 = min(WIDTH, max(ax, bx) >> 8);
+        if (x1 > x0) fill_span(row, x0, x1, ink);
+        uint32_t t = ink; ink = odd; odd = t;
+        ax += da;
+        bx += db;
+        row += WIDTH / 4;
+    }
+}
+#define FILL(y,e,a,b,da,db,ink) (((ink) ^ (ink) >> 8) & 0xffu ? \
+    fill_band_pair(y,e,a,b,da,db,ink) : fill_band(y,e,a,b,da,db,ink))
+
 #elif defined(HOOF_PS2_SPANS)
 /* The scan converter already clipped the span. Send its bytes directly
  * to the same indexed page that holds the HUD and sprites. */
@@ -202,10 +221,17 @@ static void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t i
     uint8_t *row=ps2_indexed_fb+y*PS2_GAME_W;
     for (; y<end; ++y,row+=PS2_GAME_W) {
         int left=max(0,min(ax,bx)>>8), right=min(WIDTH,max(ax,bx)>>8);
-        if (right>left) memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        if (right>left) {
+            if ((ink ^ ink >> 8) & 0xffu) {
+                /* Dithered ink: the even-parity pixels take the low byte. */
+                for (int x=left; x<right; ++x)
+                    row[x]=(uint8_t)(((x+y)&1) ? ink >> 8 : ink);
+            } else memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        }
         ax+=da; bx+=db;
     }
 }
+#define FILL fill_band
 #endif
 
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
@@ -222,14 +248,47 @@ static PARK_HOT void trapezoid(const Point *top, const Point *base, uint32_t ink
     int db = ((base[0].x - top[1].x) * inv) >> 7;
     int ax = top[0].x * 256 + 128 + (y - top[0].y) * da;
     int bx = top[1].x * 256 + 128 + (y - top[0].y) * db;
-    fill_band(y, end, ax, bx, da, db, ink);
+    FILL(y, end, ax, bx, da, db, ink);
 }
 #endif
+
+/* Second paint of a dithered fill (0 = solid). Set only around one draw. */
+static uint8_t pair_ink;
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+static inline __attribute__((always_inline)) uint32_t ink_word(uint8_t color)
+{
+    if (!pair_ink || pair_ink == color) return color * 0x01010101u;
+    return (pair_ink | (uint32_t)color << 8) * 0x00010001u;
+}
+#endif
+
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
+/* The pair paint covers the pixels where x+y is even. Ports differ on
+ * whether plat_checker's phase follows the rect or the screen, so each
+ * row starts on an even cell and both readings agree. */
+static void pair_rect(int x, int y, int w, int h, uint8_t color)
+{
+    plat_rect(x, y, w, h, color);
+    if (!pair_ink || pair_ink == color) return;
+    for (int j = 0; j < h; ++j) {
+        int odd = (x + y + j) & 1;
+        if (w > odd) plat_checker(x + odd, y + j, w - odd, 1, pair_ink);
+    }
+}
+#endif
+
+/* The lit paint of a surface, with its far-bank pair inside the blend. */
+static inline __attribute__((always_inline)) uint8_t lit(unsigned color, int depth)
+{
+    pair_ink = park_band_ink(color, depth);
+    return park_surface_ink(color, depth);
+}
 
 static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 {
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
-    uint32_t ink = color * 0x01010101u;
+    uint32_t ink = ink_word(color);
     if (n == 4 && p[0].y == p[1].y && p[2].y == p[3].y) {
         if (p[0].y <= p[3].y) trapezoid(p, p + 2, ink);
         else trapezoid(p + 2, p, ink);
@@ -255,7 +314,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         if (b.end <= y) advance(&b, p, n, y);
         int end = min(bottom, min(a.end, b.end));
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
-        fill_band(y, end, a.x, b.x, a.step, b.step, ink);
+        FILL(y, end, a.x, b.x, a.step, b.step, ink);
         a.x += (end - y) * a.step;
         b.x += (end - y) * b.step;
         y = end;
@@ -267,7 +326,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
              * their clipped edges round to the same two pixels. */
             if (x0 != span_left || x1 != span_right) {
                 if (span_left < span_right)
-                    plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+                    pair_rect(span_left, span_top, span_right - span_left, y - span_top, color);
                 span_left = x0;
                 span_right = x1;
                 span_top = y;
@@ -279,7 +338,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
     }
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
     if (span_left < span_right)
-        plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+        pair_rect(span_left, span_top, span_right - span_left, y - span_top, color);
 #endif
 }
 
@@ -305,7 +364,8 @@ static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
         if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
         a = b;
     }
-    if (count >= 3) polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
+    if (count >= 3) polygon(points,count,lit(color,camera_y-world[0].y));
+    pair_ink = 0;
 }
 
 static void triangle(World a, World b, World c, unsigned color)
@@ -320,7 +380,8 @@ static PARK_HOT void face(World a, World b, World c, World d, unsigned color)
     if (a.y <= limit && b.y <= limit && c.y <= limit && d.y <= limit) {
         Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
                      project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
-        polygon(p,4,park_surface_ink(color,camera_y-a.y));
+        polygon(p,4,lit(color,camera_y-a.y));
+        pair_ink = 0;
     } else {
         World vertices[] = {a,b,c,d};
         world_polygon(vertices,4,color);
@@ -342,7 +403,8 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
         {LENS_X + ((dx0 * k0) >> 12), sy0}, {LENS_X + ((dx1 * k0) >> 12), sy0},
         {LENS_X + ((dx1 * k1) >> 12), sy1}, {LENS_X + ((dx0 * k1) >> 12), sy1}
     };
-    polygon(p, 4, park_surface_ink(color,camera_y-y0));
+    polygon(p, 4, lit(color,camera_y-y0));
+    pair_ink = 0;
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
@@ -351,7 +413,15 @@ static PARK_HOT void facade(int x0, int x1, int y, int z0, int z1, unsigned colo
     if (y > camera_y-NEAR_Z) return;
     Point a = project(x0,y,z1), b = project(x1,y,z0);
     int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
-    if (r > l && base > t) plat_rect(l,t,r-l,base-t,park_surface_ink(color,camera_y-y));
+    if (r <= l || base <= t) return;
+    uint8_t ink = lit(color,camera_y-y);
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+    if (pair_ink) FILL(t,base,l*256,r*256,0,0,ink_word(ink));
+    else plat_rect(l,t,r-l,base-t,ink);
+#else
+    pair_rect(l,t,r-l,base-t,ink);
+#endif
+    pair_ink = 0;
 }
 
 static void wall_side(int x, int back, int front, int z0, int z1, unsigned color)
