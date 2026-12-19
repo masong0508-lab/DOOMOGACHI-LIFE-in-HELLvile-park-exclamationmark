@@ -37,6 +37,9 @@ typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
 static int camera_x, camera_y, camera_z;
+/* The walker itself. The eased camera trails it by a few units, so the
+ * sight-line tests use the real position, not camera minus the arm. */
+static int walker_x, walker_y;
 static unsigned park_phase;
 
 void hoof_park_phase(unsigned stride)
@@ -418,6 +421,25 @@ static PARK_HOT void facade(int x0, int x1, int y, int z0, int z1, unsigned colo
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
     if (pair_ink) FILL(t,base,l*256,r*256,0,0,ink_word(ink));
     else plat_rect(l,t,r-l,base-t,ink);
+#else
+    pair_rect(l,t,r-l,base-t,ink);
+#endif
+    pair_ink = 0;
+}
+
+/* Ground contact on a south wall: a dithered band one step darker at its
+ * foot, so the building settles into the paving it stands on. */
+static void wall_foot(int x0, int x1, int y, int z, unsigned color)
+{
+    int depth = camera_y-y;
+    if (y > camera_y-NEAR_Z || depth > 470 || (color & 7u) == 0) return;
+    Point a = project(x0,y,z+7), b = project(x1,y,z);
+    int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
+    if (r <= l || base <= t) return;
+    uint8_t ink = park_surface_ink(color,depth);
+    pair_ink = park_surface_ink(color-1,depth);
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+    FILL(t,base,l*256,r*256,0,0,ink_word(ink));
 #else
     pair_rect(l,t,r-l,base-t,ink);
 #endif
@@ -824,7 +846,7 @@ static int visible_building(int left, int right, int back, int front)
 {
     return back < camera_y-NEAR_Z && front >= camera_y-FAR_Z &&
         right >= camera_x-(camera_y-back) && left <= camera_x+(camera_y-back) &&
-        !(camera_y-ARM < back && camera_x-SHOULDER >= left && camera_x-SHOULDER <= right);
+        !(walker_y < back && walker_x >= left && walker_x <= right);
 }
 
 #ifdef HOOF_PS2_FIELD
@@ -879,6 +901,7 @@ static void field_station(int left, int right, int back, int front, int door, in
         }
     }
     facade(left,right,front,z,z+9,COL(WOOD,4));
+    wall_foot(left,right,front,z,COL(WOOD,4));
     for (int i = 0; i < 2; ++i) {
         int wx = i ? right-43 : left+20;
         facade(wx-10,wx-4,front,z+19,z+47,COL(MINT,3));
@@ -929,6 +952,7 @@ static void laboratory(int left, int right, int back, int front, int door, int z
 {
     box(left,right,back,front,z,z+65,COL(BONE,6),COL(MINT,6),COL(MINT,4));
     facade(left,right,front,z,z+8,COL(STEEL,3));
+    wall_foot(left,right,front,z,COL(STEEL,3));
     box(left-5,right+5,back-3,front+4,z+62,z+69,COL(STEEL,5),COL(MINT,2),COL(STEEL,3));
     lab_lantern(right-53,front-54,z+70);
     facade(door-16,door+16,front,z,z+44,COL(STEEL,2));
@@ -1031,6 +1055,7 @@ static void market(unsigned call_stage)
     int evening = park_is_evening();
     if (evening) counter_light_pool(door,front+35);
     box(left,right,back,front,0,62,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
+    wall_foot(left,right,front,0,COL(PEACH,5));
     box(left-3,right+3,back-3,front+2,59,65,COL(MINT,4),COL(MINT,2),COL(MINT,2));
 #ifdef HOOF_PS2_FIELD
     ps2_market_roof(door,front);
@@ -1212,7 +1237,7 @@ static void tree(int x, int y, int z, int variation)
 {
     int depth=camera_y-y;
     if (depth<=NEAR_Z+20 || depth>=RECIP_SIZE ||
-        (y>camera_y-ARM+7 && x>camera_x-SHOULDER-42 && x<camera_x-SHOULDER+42)) return;
+        (y>walker_y+7 && x>walker_x-42 && x<walker_x+42)) return;
     int h=58+variation*6, r=(27*scale[depth])>>12;
     Point base=project(x,y,z), peak=project(x-2,y,z+h);
     if (base.x+r<0 || base.x-r>=WIDTH || peak.y>=BOTTOM || base.y<=TOP) return;
@@ -1276,9 +1301,9 @@ static void hedge(int west, int east, int row, int player_y)
         horizontal(l+10,front,r+12,front+12,z,COL(GRASS,3));
         if (r+12<camera_x+(camera_y-back)) horizontal(r,back+10,r+12,front,z,COL(GRASS,3));
     }
-    if (back>player_y && l<camera_x-SHOULDER+32 && r>camera_x-SHOULDER-32) {
-        hedge_bank(l,camera_x-SHOULDER-32,back,front,z);
-        l=camera_x-SHOULDER+32;
+    if (back>player_y && l<walker_x+32 && r>walker_x-32) {
+        hedge_bank(l,walker_x-32,back,front,z);
+        l=walker_x+32;
     }
     hedge_bank(l,r,back,front,z);
 }
@@ -1445,9 +1470,24 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #ifdef DOOMO_PLATFORM_GBA
     iwram_ovl_use(OVL_UI);
 #endif
-    camera_x = x + SHOULDER;
-    camera_y = y + ARM;
-    camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
+    /* The chase camera eases after the walker: it closes a quarter of the
+     * gap a frame plus one unit, so it always lands exactly on the target
+     * and a still view redraws identically. Jumps (a new scene, a game
+     * start, a resident switch) snap. */
+    static int eased, ease_x, ease_y;
+    int target_x = x + SHOULDER, target_y = y + ARM;
+    int gap_x = target_x - ease_x, gap_y = target_y - ease_y;
+    if (!eased || gap_x > 96 || gap_x < -96 || gap_y > 96 || gap_y < -96) {
+        ease_x = target_x; ease_y = target_y; eased = 1;
+    } else {
+        ease_x += gap_x > 0 ? min(gap_x, gap_x/4+1) : gap_x < 0 ? max(gap_x, gap_x/4-1) : 0;
+        ease_y += gap_y > 0 ? min(gap_y, gap_y/4+1) : gap_y < 0 ? max(gap_y, gap_y/4-1) : 0;
+    }
+    camera_x = ease_x;
+    camera_y = ease_y;
+    walker_x = x;
+    walker_y = y;
+    camera_z = hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM) + CAMERA_HEIGHT;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {

@@ -61,3 +61,9 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
   renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
   indexed field for one release.
+* 2026-12-19 (field 3D overhaul, Claude): Hoof's chase camera now eases after the walker
+  (`hoof_park_view` in `sequel/slice/park_view.c`). It lands exactly on the target, so still
+  views redraw identically, and jumps over 96 units snap. Sight-line culling (lamps, trees,
+  hedges, buildings, `park_ps2.inc` waterwheel) now uses the walker position `walker_x/walker_y`
+  instead of camera minus the arm. `ps2/tests/hoof_field_test.c` lets the camera settle for
+  eight frames per step in its lamp sight-line check. No scene data changed.

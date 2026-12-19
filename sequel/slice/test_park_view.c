@@ -67,6 +67,7 @@ static void water_and_sky(void)
     const Pond *p=&ponds[0];
     int x=p->x+p->tree_x;
     camera_x=x; camera_y=530; camera_z=94;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     park_light_begin(0);
     plat_clear(0);
     /* Only the western sliver of the crown is over water in this strip. */
@@ -108,6 +109,7 @@ static void water_and_sky(void)
 static void near_plane(void)
 {
     camera_x=0; camera_y=256; camera_z=94;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     /* The near edge lies outside the frustum. Its intersections are at
      * y=188, rising from z=70 by 10*68/83 and tapering 13*68/83 per side. */
     World a={-27,120,70}, b={27,120,70}, c={14,203,80}, d={-14,203,80};
@@ -142,6 +144,7 @@ static void landmarks(void)
     /* The front of the station has passed the lens, but its pitched side
      * remains visible from the path. Walking behind its center cuts it away. */
     camera_x=349; camera_y=680+ARM; camera_z=94;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     plat_clear(0);
     building(0);
     if (ink_pixels(COL(PEACH,4)) < 20 || !ink_pixels(COL(PASTEL_PINK,2))) {
@@ -149,6 +152,7 @@ static void landmarks(void)
         ++failures;
     }
     camera_x=224;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     plat_clear(0);
     building(0);
     if (ink_pixels(0) != WIDTH*(BOTTOM-TOP)) {
@@ -156,6 +160,7 @@ static void landmarks(void)
         ++failures;
     }
     camera_x=HOOF_BANDSTAND_X; camera_y=HOOF_BANDSTAND_Y+ARM;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     plat_clear(0);
     bandstand(0,0,0);
     memcpy(reference,pixels,sizeof pixels);
@@ -180,6 +185,7 @@ static void landmarks(void)
 static void material_lighting(void)
 {
     camera_x=0; camera_y=256; camera_z=94;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     park_light_begin(1);
     plat_clear(0);
     unsigned glass=park_glass_ink(COL(SKY,4));
@@ -222,6 +228,7 @@ static void evening_fitting_and_casts(void)
     /* The station casts across the north edge of the avenue. Its projected
      * paving and grass darken in their own palette families. */
     camera_x=anchor[HOOF_PLACE_HOME][0]; camera_y=anchor[HOOF_PLACE_HOME][1]+ARM;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     camera_z=CAMERA_HEIGHT;
     plat_clear(0);
     draw_cast_shadows();
@@ -257,6 +264,7 @@ int main(void)
     static uint8_t person[16*24];
     DoomoImage source={16,24,person,41};
     camera_x=256; camera_y=864+2*ARM; camera_z=94;
+    walker_x=camera_x-SHOULDER; walker_y=camera_y-ARM;
     porch_resident(&source,256,864);
     if (image_w!=8 || image_h!=12 || image_x!=116 ||
         image_y+image_h!=project(256,864,hoof_slice_ground(256,864)).y) return 1;
