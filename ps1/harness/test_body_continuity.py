@@ -110,8 +110,9 @@ def textured_quads(raw):
         if words == 9 and raw[pos + 7] & 0xfc == 0x2c:
             p = raw[pos:pos + size]
             result.append({"u": p[12], "v": p[13], "tpage": u16(p, 22),
-                           "w": (p[20] - p[12]) % 256 + 1,
-                           "h": (p[29] - p[13]) % 256 + 1})
+                           # exclusive right/bottom UVs (r3d.c r3_billboard)
+                           "w": (p[20] - p[12]) % 256,
+                           "h": (p[29] - p[13]) % 256})
         pos += size
     return result
 

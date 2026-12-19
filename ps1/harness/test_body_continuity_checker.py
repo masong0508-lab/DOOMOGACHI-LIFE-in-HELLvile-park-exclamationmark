@@ -49,9 +49,9 @@ def fixture():
         p = i * 40
         struct.pack_into("<II", prims, p, 0x09ffffff, 0x2c808080)
         prims[p + 12:p + 14] = bytes([u, 0])
-        prims[p + 20:p + 24] = bytes([u + 15, 0, 0x9a, 0])
-        prims[p + 28:p + 30] = bytes([u, 23])
-        prims[p + 36:p + 38] = bytes([u + 15, 23])
+        prims[p + 20:p + 24] = bytes([u + 16, 0, 0x9a, 0])
+        prims[p + 28:p + 30] = bytes([u, 24])
+        prims[p + 36:p + 38] = bytes([u + 16, 24])
     perf = blob("PERF", 0x8010d000, 24)
     struct.pack_into("<II", perf, 16, 80, 2)
     r3 = blob("R3ST", 0x8010e000, 32)
