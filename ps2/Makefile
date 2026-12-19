@@ -181,14 +181,17 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 include tests/hoof.mk
 HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/peg_watch slice/score slice/studio prototype/rehearsal ports/ground
 HOOF_VIDEO_SUFFIX := $(if $(filter 480p,$(PS2_VIDEO)),_480p)
-# PS2_FIELD=gs (default) draws the field with the GS renderer in src/hoof3d;
-# PS2_FIELD=soft keeps the indexed park_view.c field for one release.
-PS2_FIELD ?= gs
-HOOF_FIELD_SUFFIX := $(if $(filter soft,$(PS2_FIELD)),_soft)
-HOOF_FIELD_FLAGS := $(if $(filter soft,$(PS2_FIELD)),,-DHOOF_GS_FIELD=1)
+# PS2_FIELD=soft (default) keeps the indexed park_view.c field, which holds
+# 30 game ticks a second. PS2_FIELD=gs draws the field with the GS renderer in
+# src/hoof3d and builds separate _gs files. It stays opt-in, as on Dreamcast
+# (DC_HOOF_FIELD=pvr) and PS1, until it holds 30 ticks a second: on Play! it
+# ran the game at about half speed (Dec 19).
+PS2_FIELD ?= soft
+HOOF_FIELD_SUFFIX := $(if $(filter gs,$(PS2_FIELD)),_gs)
+HOOF_FIELD_FLAGS := $(if $(filter gs,$(PS2_FIELD)),-DHOOF_GS_FIELD=1)
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
                     -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
-HOOF_GS_OBJS := $(if $(filter soft,$(PS2_FIELD)),,$(addprefix build/hoof/hoof3d/,h3_field.o h3_tex.o h3_hook.o h3_ps2.o))
+HOOF_GS_OBJS := $(if $(filter gs,$(PS2_FIELD)),$(addprefix build/hoof/hoof3d/,h3_field.o h3_tex.o h3_hook.o h3_ps2.o))
 HOOF_MAIN := build/hoof/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).o
 HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(filter-out slice/park_view,$(HOOF_SRCS)))) \
              build/hoof/sequel/slice/park_view$(HOOF_FIELD_SUFFIX).o $(HOOF_GS_OBJS) \
@@ -202,16 +205,16 @@ $(HOOF_BIN): $(HOOF_OBJS)
 $(HOOF_MAIN): src/game_main.c src/game2d.h src/padmap.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) $(HOOF_FIELD_FLAGS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/sequel/slice/park_view.o: ../sequel/slice/park_view.c
+build/hoof/sequel/slice/park_view_gs.o: ../sequel/slice/park_view.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_PARK_RENAME) -c $< -o $@
-build/hoof/sequel/slice/park_view_soft.o: ../sequel/slice/park_view.c
+build/hoof/sequel/slice/park_view.o: ../sequel/slice/park_view.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/game2d.o: src/game2d.c src/game2d.h src/hoof3d/h3_hook.h
+build/hoof/game2d_gs.o: src/game2d.c src/game2d.h src/hoof3d/h3_hook.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -DHOOF_GS_FIELD=1 -c $< -o $@
-build/hoof/game2d_soft.o: src/game2d.c src/game2d.h
+build/hoof/game2d.o: src/game2d.c src/game2d.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
 build/hoof/hoof3d/%.o: src/hoof3d/%.c src/hoof3d/h3_gif.h src/hoof3d/h3_field.h
@@ -241,9 +244,9 @@ PS2_ZSTD_LEVEL ?= 15
 
 # Both discs may be built together. The BOOT2 filename follows SYSTEM.CNF
 # inside each ISO, while the volume, executable and card identities differ.
-HOOF_DISC_ROOT := build/hoof-disc$(HOOF_VIDEO_SUFFIX)
+HOOF_DISC_ROOT := build/hoof-disc$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX)
 HOOF_DISC_BIN := $(HOOF_DISC_ROOT)/DOOMOG.ELF
-HOOF_ISO := build/hoof_ps2$(HOOF_VIDEO_SUFFIX).iso
+HOOF_ISO := build/hoof_ps2$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).iso
 
 .PHONY: hoof-disc
 hoof-disc: $(HOOF_ISO)

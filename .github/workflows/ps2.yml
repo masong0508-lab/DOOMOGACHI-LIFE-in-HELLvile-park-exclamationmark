@@ -166,6 +166,10 @@ jobs:
         run: |
           make -C ps2 -j2 hoof-disc
           make -C ps2 -j2 hoof-disc PS2_VIDEO=480p
+      - name: Build the opt-in GS field discs
+        run: |
+          make -C ps2 -j2 hoof-disc PS2_FIELD=gs
+          make -C ps2 -j2 hoof-disc PS2_FIELD=gs PS2_VIDEO=480p
       - name: Upload the playable Hoof disc and ELF
         uses: actions/upload-artifact@v4
         with:
@@ -174,6 +178,8 @@ jobs:
             ps2/build/hoof_ps2.elf
             ps2/build/hoof_ps2.iso
             ps2/build/hoof_ps2_480p.iso
+            ps2/build/hoof_ps2_gs.iso
+            ps2/build/hoof_ps2_480p_gs.iso
           if-no-files-found: error
 
   ps2-elf:
@@ -445,6 +451,12 @@ jobs:
           dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
             "$HOOF_PLAY" \
             ps2/build/hoof-release/hoof_ps2.iso ps2/build/hoof-play
+      - name: Report the opt-in GS field disc's walking speed
+        continue-on-error: true
+        run: |
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_walk_speed.py \
+            "$HOOF_PLAY" \
+            ps2/build/hoof-release/hoof_ps2_gs.iso ps2/build/hoof-gs-speed
       - name: Preserve Hoof controller and card evidence
         if: always()
         uses: actions/upload-artifact@v4

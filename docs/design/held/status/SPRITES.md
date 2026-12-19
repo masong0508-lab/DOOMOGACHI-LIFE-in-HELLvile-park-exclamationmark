@@ -58,6 +58,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   drawn just after vblank, plus new harness reference frames.
 * 2026-12-19 (Claude, PS2 GS field): `sequel/slice/park_view.c` gained read-only accessors at the end of
   the file (`park_scene.h`: pond sections and avenue lamps). No drawing code changed. On PS2 builds made
-  with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
-  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
-  indexed field for one release.
+  with `PS2_FIELD=gs` park_view.c is linked with its entry points renamed `*_soft`; the GS
+  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene.
+* 2026-12-19 (Claude, Hoof checks): the PS2 GS field is opt-in again (`PS2_FIELD=gs`, files end `_gs`),
+  like the Dreamcast PVR and PS1 GPU fields. On Play! it ran the game at about half speed: the disc
+  walk reached x=300 instead of 380 and the market walk fell short, so the district test failed. The
+  shipped `hoof_ps2.iso` uses the indexed field. CI builds both discs and prints the GS disc's walk speed.
+  Next: build the packet once per game tick (the odd field rebuilds it while moving) and measure again.

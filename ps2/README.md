@@ -14,13 +14,15 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
-Hoof's PS2 field is drawn by the Graphics Synthesizer (`src/hoof3d/`). It uses the same chase camera and
+Hoof's PS2 GS field (`src/hoof3d/`, opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
+`hoof_ps2_gs.iso`) uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
 colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
 with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections
 in the ponds, and lamp light at dusk. Residents are 2x (Scale2x) billboards with contact shadows. The HUD
-bars of the indexed frame sit above and below the field at 2x. `make -C ps2 hoof PS2_FIELD=soft` builds
-the previous indexed field, kept for one release. `make -C ps2 test-hoof` renders eleven views through a
+bars of the indexed frame sit above and below the field at 2x. The shipped disc still uses the indexed
+field: on Play! the GS field ran the game at about half speed (Dec 19), below the 30 ticks a second every
+screen must hold. CI builds both discs and reports the GS disc's walking speed. `make -C ps2 test-hoof` renders eleven views through a
 host software GS that reads the real GIF packets and checks them against the triangle and packet budgets;
 the previews land in `build/hoof/tests/gs/` (old field left, GS field right).
 
