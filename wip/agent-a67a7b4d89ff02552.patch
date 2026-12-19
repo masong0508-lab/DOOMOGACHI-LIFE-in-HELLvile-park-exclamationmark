@@ -1,7 +1,7 @@
 From b0d362d3b55dfd42d8798e16b1515cbfc1c2a6eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 22:02:12 +0000
-Subject: [PATCH 1/6] DC host runner: no dialogue band, as on the disc (shadow
+Subject: [PATCH 1/7] DC host runner: no dialogue band, as on the disc (shadow
  darkened twice)
 
 The disc has no plat_hold_band, so it draws every frame under a dialogue
@@ -43,7 +43,7 @@ index 9b80e31d..72f897a1 100644
 From e2138c39da696b67904fb7009ebb3513f5d372e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 22:02:12 +0000
-Subject: [PATCH 2/6] Hoof DC host test: HOOF_NAT=1 also writes each shot's
+Subject: [PATCH 2/7] Hoof DC host test: HOOF_NAT=1 also writes each shot's
  native frame
 
 NAME_nat.png is the native reference of the same tick (the 240x160 field
@@ -77,7 +77,7 @@ index e847be62..afed7442 100644
 From 74d8aab481c990c0572c0ffe413e3c8fdabddcd5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:13:30 +0000
-Subject: [PATCH 3/6] Hoof DC host test: HOOF_EVERY=1 compares every frame with
+Subject: [PATCH 3/7] Hoof DC host test: HOOF_EVERY=1 compares every frame with
  native
 
 Each tick's software-PVR picture against the native frame of the same
@@ -171,7 +171,7 @@ index afed7442..36d89f5b 100644
 From 7ef6005677756ee0454838ce272a20f9a0fda4b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:13:40 +0000
-Subject: [PATCH 4/6] SPRITES: the Dreamcast audit's findings so far
+Subject: [PATCH 4/7] SPRITES: the Dreamcast audit's findings so far
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
@@ -211,7 +211,7 @@ index 8cc142c2..0500dfe9 100644
 From 5a4ff792b33497448b167c1caa4795923ca6800c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:03:22 +0000
-Subject: [PATCH 5/6] SPRITES: Dreamcast Flycast runs after the host runner fix
+Subject: [PATCH 5/7] SPRITES: Dreamcast Flycast runs after the host runner fix
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
@@ -239,7 +239,7 @@ index 0500dfe9..c31931a3 100644
 From d2fc779f9a472e0ac2a82fe9cdfda4ca8eb1c441 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:24:48 +0000
-Subject: [PATCH 6/6] Hoof on Dreamcast: whole 2x picture (480x320) centred in
+Subject: [PATCH 6/7] Hoof on Dreamcast: whole 2x picture (480x320) centred in
  a matte
 
 The 240x160 field and notebook were scaled 341/256, so source pixels were
@@ -387,6 +387,49 @@ index 36d89f5b..2a92fa4e 100644
              else if (memcmp(row + 3*x, rgb, 3)) ++varied;
          }
      }
+-- 
+2.43.0
+
+
+From de49e28b1184274c2bddd86d8e7eacb5c61cc8b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:27:15 +0000
+Subject: [PATCH 7/7] Docs: the Dreamcast Hoof picture is a whole 2x in a matte
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/README.md                       | 2 ++
+ docs/design/held/status/SPRITES.md | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/dc/README.md b/dc/README.md
+index 6d5b3429..46953a7a 100644
+--- a/dc/README.md
++++ b/dc/README.md
+@@ -24,6 +24,8 @@ first-person view) replaces the last placeholder in `src/plat_stub.c`.
+ 
+ Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and self-booting disc use the separate paths `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
+ 
++The 240×160 picture is shown at exactly 2× (480×320, every pixel a 2×2 block, no filtering), centred in the 640×480 screen with an 80-pixel dark matte (RGB 8,8,16, the nearest 15-bit colour to the PS2 matte). `HOOF_EVERY=1 dc/build/host/hoof_dc_test STEP DIR` checks every frame of a route step: each source pixel one 2×2 block equal to the native frame, and a one-colour matte.
++
+ Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
+ 
+ After filing the relief receipt, A at home opens Home Together. Up/Down selects
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 3c07c242..cd88ae76 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -46,6 +46,9 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+   host runner fix, story_ch1's worst Flycast-vs-host shot is 99.975 % (was 98.675 %). The two edge
+   bands above stay inside the documented PVR-vs-rasteriser edge tolerance; which side a console
+   matches is owed on hardware.
++* Dreamcast Hoof now uses a whole 2x picture (480x320 at 80,80) in a matte instead of the 341/256
++  scale (owner, 2026-12-19): no more 2-or-3-pixel-wide source pixels. Host: 3,482 frames, every
++  pixel an exact 2x2 block; Flycast: 101 captures, all exact 2x2 with a uniform matte.
+ * PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
+   POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
+   (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
 -- 
 2.43.0
 
