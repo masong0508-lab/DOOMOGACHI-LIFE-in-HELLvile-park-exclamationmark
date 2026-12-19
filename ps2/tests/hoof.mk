@@ -16,10 +16,20 @@ test-hoof:
 	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_RASTER_REFERENCE=1 \
 		-Dhoof_park_prepare=ref_park_prepare -Dhoof_park_phase=ref_park_phase \
 		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
-		-Dhoof_park_evening_pose=ref_park_evening_pose -c ../sequel/slice/park_view.c \
+		-Dhoof_park_evening_pose=ref_park_evening_pose \
+		-Dhoof_park_pond_count=ref_pond_count -Dhoof_park_pond=ref_pond -Dhoof_park_pond_section=ref_pond_section \
+		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -c ../sequel/slice/park_view.c \
 		-o build/hoof/tests/field_reference.o
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_field_test.c build/hoof/tests/field_reference.o ../sequel/slice/park_view.c \
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c ../core/src/palette.c \
 		../core/gen/art_data.c src/game2d.c -o build/hoof/tests/field
 	build/hoof/tests/field
+	@# The GS field: every view's GIF packet parses on the host GS and fits
+	@# the triangle and packet budgets; previews go to build/hoof/tests/gs.
+	@mkdir -p build/hoof/tests/gs
+	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof3d_preview.c tests/h3_soft_gs.c src/hoof3d/h3_field.c src/hoof3d/h3_tex.c \
+		../sequel/slice/park_view.c ../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
+		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
+	build/hoof/tests/gs_field build/hoof/tests/gs

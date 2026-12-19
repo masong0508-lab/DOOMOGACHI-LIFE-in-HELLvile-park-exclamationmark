@@ -111,6 +111,7 @@ int main(int argc, char **argv)
 #ifdef H3_DEBUG
         if (getenv("PICKX")) { extern int h3_dbg_tri; printf("pick tri %lu\n", h3soft_pick); h3_dbg_tri = (int)h3soft_pick - 1; h3_packet_reset(&p, packet, 200000); h3_field_frame(&p, &hv, &st); h3_dbg_tri = -1; }
 #endif
+        if (st.triangles > 12000 || p.used > 96 * 1024) { fprintf(stderr, "%s: over the field budget\n", v->name); bad = 1; }
         printf("%-10s tris %5u (clipped %3u) verts %6u qwords %6u fill %7lu px (%.2f screens)\n",
                v->name, st.triangles, st.clipped, st.vertices, p.used, h3soft_pixels,
                h3soft_pixels / (double)(H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)));
