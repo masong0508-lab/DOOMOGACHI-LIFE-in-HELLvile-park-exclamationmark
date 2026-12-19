@@ -67,6 +67,19 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
 
+/* Every other pixel, starting one pixel later on odd rows (the shared
+ * platform.h dither the dusk sky bands use). */
+void plat_checker(int x,int y,int w,int h,uint8_t color)
+{
+    uint16_t rgb=doomo_palette[color];
+    for (int j=0;j<h;j++) {
+        int yy=y+j;
+        if ((unsigned)yy>=H) continue;
+        for (int px=x+(j&1);px<x+w;px+=2)
+            if ((unsigned)px<W) frame[yy][px]=rgb;
+    }
+}
+
 void plat_text(int x,int y,const char *s,uint8_t color)
 {
     for (;*s;s++,x+=FONT_ADVANCE) {
