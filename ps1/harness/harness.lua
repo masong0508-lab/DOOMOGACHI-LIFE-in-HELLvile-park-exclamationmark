@@ -50,6 +50,9 @@ local stick_addr = tonumber(os.getenv('HARNESS_STICK') or '0', 16) or 0   -- ST1
 -- or a town build): fps / fpsend and the gaps count them with the loop's frames
 local pics_addr = tonumber(os.getenv('HARNESS_PICS') or '0', 16) or 0
 local hang_limit = tonumber(os.getenv('HARNESS_HANG') or '900')
+local hoof_sample = tonumber(os.getenv('HARNESS_HOOF_SAMPLE') or '0', 16) or 0
+local hoof_bios_pad = tonumber(os.getenv('HARNESS_HOOF_BIOS_PAD') or '0', 16) or 0
+local hoof_traced_frame, hoof_prev_sample = 0, 0
 local observer_path = os.getenv('HARNESS_OBSERVER') or ''
 local observer = observer_path ~= '' and dofile(observer_path) or nil
 
@@ -209,8 +212,14 @@ local function step()
       end
     elseif c.op == 'down' then
       pad().setOverride(B[c.arg])
+      if hoof_sample ~= 0 then
+        log(string.format('hoof input down %s next=%d vsync=%d', c.arg, read_frame()+1, vsyncs))
+      end
     elseif c.op == 'up' then
       pad().clearOverride(B[c.arg])
+      if hoof_sample ~= 0 then
+        log(string.format('hoof input up %s next=%d vsync=%d', c.arg, read_frame()+1, vsyncs))
+      end
     elseif c.op == 'shot' then
       shot(c.arg)
     elseif c.op == 'dshot' then
@@ -336,6 +345,13 @@ local function on_vsync()
     return
   end
   local f = read_frame()
+  if hoof_sample ~= 0 and f > hoof_traced_frame then
+    local sample = tonumber(ffi.cast('uint32_t*', ram(hoof_sample))[0])
+    local raw = ram(hoof_bios_pad)
+    log(string.format('hoof input frame=%d vsync=%d sample=%04x edges=%04x bios_now=%02x/%02x/%02x%02x',
+      f, vsyncs, sample, bit.band(sample, bit.bnot(hoof_prev_sample)), raw[0], raw[1], raw[3], raw[2]))
+    hoof_traced_frame, hoof_prev_sample = f, sample
+  end
   -- a stopped game is not hung: only count while it is free running
   if lock and hu32(H_PAUSED)[0] ~= 0 then
     last_change = vsyncs

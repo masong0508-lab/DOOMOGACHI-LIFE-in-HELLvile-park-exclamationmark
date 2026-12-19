@@ -19,6 +19,8 @@ enum { W = 240, H = 160 };
 /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
 typedef uint32_t Pair __attribute__((may_alias));
 static uint16_t frame[H][W] __attribute__((aligned(4)));
+/* Read by the optional emulator observer. Retail input and timing stay on BIOS PAD. */
+volatile uint32_t g_hoof_pad_sample;
 #ifdef HOOF_PS1_FIELD_NATIVE
 /* One list in flight: DrawSync completes before presentation or reuse.
  * Overruns are discarded and the same game state is drawn in software. */
@@ -257,7 +259,9 @@ int main(void)
 #ifdef HOOF_PS1_FIELD_NATIVE
         hoof_ps1_gpu_begin(&field_gpu,field_words,FIELD_GPU_WORDS);
 #endif
-        hoof_game_frame(pad_read());
+        const uint32_t buttons = pad_read();
+        g_hoof_pad_sample = buttons;
+        hoof_game_frame(buttons);
 #ifdef HOOF_PS1_FIELD_NATIVE
         if (field_gpu.overflow) {
             field_disable=1;
