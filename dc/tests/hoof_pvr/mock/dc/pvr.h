@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <time.h>
 typedef void *pvr_ptr_t;
 typedef enum {
     PVR_LIST_OP_POLY, PVR_LIST_OP_MOD, PVR_LIST_TR_POLY, PVR_LIST_TR_MOD, PVR_LIST_PT_POLY
@@ -18,7 +19,16 @@ enum {
 #define PVR_CMD_VERTEX 0xe0000000u
 #define PVR_CMD_VERTEX_EOL 0xf0000000u
 typedef struct { uint32_t words[8]; } pvr_poly_hdr_t;
-typedef struct { uint32_t flags; float x,y,z,u,v; uint32_t argb,oargb; } pvr_vertex_t;
+/* Match the KOS layout so the compiler also checks the UV union. */
+typedef struct {
+    uint32_t flags;
+    float x, y, z;
+    union {
+        struct { float u, v; };
+        struct { uint32_t argb0, argb1; };
+    };
+    uint32_t argb, oargb;
+} pvr_vertex_t;
 typedef struct {
     pvr_list_t list;
     struct { unsigned comparison; bool write; } depth;

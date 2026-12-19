@@ -30,7 +30,7 @@ static const pvr_list_t hw_list[TOTAL_LISTS] = {
 };
 typedef struct { unsigned tbp, w, h; pvr_ptr_t ptr; } Texture;
 static Texture tex[H3T_COUNT];
-static unsigned ntex, clock, list, prim, tint, fog, sky, count;
+static unsigned ntex, field_tick, list, prim, tint, fog, sky, count;
 static int ready, pending, booting, load_failed, texture_wait, linear, clamp_uv, blend_add, no_z, cutout;
 static Texture *bound;
 static H3Vert first;
@@ -149,8 +149,11 @@ void h3_begin(H3Packet *p, unsigned mode)
 static pvr_vertex_t vertex(const H3Vert *v, unsigned end)
 {
     DcHoofPV a = dc_hoof_vertex(v, bound != NULL, fog, tint, sky);
-    return (pvr_vertex_t){end ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX,
-        a.x, a.y, a.z, a.u, a.v, a.argb, a.offset};
+    return (pvr_vertex_t){
+        .flags = end ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX,
+        .x = a.x, .y = a.y, .z = a.z, .u = a.u, .v = a.v,
+        .argb = a.argb, .oargb = a.offset,
+    };
 }
 
 static int clip_sprite_axis(float *a, float *b, float *ta, float *tb,
@@ -188,7 +191,7 @@ void h3_vert(H3Packet *p, const H3Vert *v)
 }
 
 void hoof_park_prepare(void) { hoof_park_prepare_soft(); }
-void hoof_park_ps2_tick(void) { ++clock; hoof_park_ps2_tick_soft(); }
+void hoof_park_ps2_tick(void) { ++field_tick; hoof_park_ps2_tick_soft(); }
 
 void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied,
                     unsigned route_stage, unsigned call_stage, int escorting, int facing,
@@ -198,7 +201,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied,
         H3Packet p = {0, 0};
         int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode == FIREFLIES);
         const H3View view = {x, y, lift, facing, dusk, escorting, supplied, route_stage,
-            call_stage, clock, dusk ? hoof_park_evening_pose(resident) : resident,
+            call_stage, field_tick, dusk ? hoof_park_evening_pose(resident) : resident,
             dusk ? hoof_park_evening_pose(housemate) : housemate, play};
         for (unsigned i = 0; i < TOTAL_LISTS; ++i) lists[i].used = 0;
         sky = 0; texture_wait = 0;
