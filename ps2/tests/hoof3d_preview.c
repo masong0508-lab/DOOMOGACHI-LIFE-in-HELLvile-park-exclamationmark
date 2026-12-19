@@ -51,7 +51,7 @@ int main(int argc, char **argv)
         {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
         {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
         {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
-        {"starfall", 1120, 510, 0, STARFALL},
+        {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);

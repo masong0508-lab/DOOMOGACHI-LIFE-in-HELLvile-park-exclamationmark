@@ -88,8 +88,8 @@ static void material(int tex, int mode, uint8_t index, float scale)
 static void light(const float n[3], float ao, uint8_t out[2][4])
 {
     static const float sun[2][3] = {{-0.42f, 0.58f, 0.70f}, {-0.86f, 0.22f, 0.34f}};
-    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.62f, 0.38f, 0.36f}};
-    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.36f, 0.33f, 0.52f}};
+    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.74f, 0.46f, 0.40f}};
+    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.46f, 0.42f, 0.64f}};
     static const float glow[3] = {1.55f, 1.18f, 0.66f};
     for (int d = 0; d < 2; ++d) {
         float lambert = n[0]*sun[d][0] + n[1]*sun[d][1] + n[2]*sun[d][2];
@@ -1238,7 +1238,7 @@ static void cull(int walker_x, int walker_y)
             hide = 1;
         if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
         /* Nothing tall may stand between the lens and the walker. */
-        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR) && near_d < ARM - 20 &&
+        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < ARM - 20 &&
             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
         if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
@@ -1456,8 +1456,8 @@ static void targets(const ParkPlay *pl)
         int red = t->type == RAIN, fly = t->type == FLY || t->type == HIGH_FLY;
         blob_shadow(x, y, 7, 4, red ? 40 : 60);
         if (fly) {
-            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 180, 255, 140, 128);
-            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 255, 255, 220, 128);
+            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 120, 210, 60, 70);
+            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 230, 255, 140, 110);
             float wing = ((pl->ticks / 4 + i) & 1) ? 7 : 2;
             material(H3T_NONE, M_OPAQUE, RAMP(SKY,7), 16);
             for (int s = -1; s <= 1; s += 2) tri_auto((P3){x,y,z}, (P3){x+s*13,y-3,z+wing}, (P3){x+s*6,y-4,z+9}, 0);
