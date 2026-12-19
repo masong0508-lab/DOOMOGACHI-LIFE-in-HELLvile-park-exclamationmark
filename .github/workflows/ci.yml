@@ -814,7 +814,7 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=5 update -q
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-            xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64
+            xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64 python3-pil
           sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/ps1emu
       - name: Check pinned archive and source-cache integrity
         run: |
