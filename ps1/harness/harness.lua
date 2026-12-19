@@ -52,6 +52,7 @@ local pics_addr = tonumber(os.getenv('HARNESS_PICS') or '0', 16) or 0
 local hang_limit = tonumber(os.getenv('HARNESS_HANG') or '900')
 local hoof_sample = tonumber(os.getenv('HARNESS_HOOF_SAMPLE') or '0', 16) or 0
 local hoof_bios_pad = tonumber(os.getenv('HARNESS_HOOF_BIOS_PAD') or '0', 16) or 0
+local hoof_trace = hoof_bios_pad ~= 0
 local hoof_traced_frame, hoof_prev_sample = 0, 0
 local observer_path = os.getenv('HARNESS_OBSERVER') or ''
 local observer = observer_path ~= '' and dofile(observer_path) or nil
@@ -150,6 +151,34 @@ local stopped = 0         -- vsyncs the game spent stopped by lockstep
 local wait_left = 0       -- legacy: vsyncs to wait
 local wait_frame = nil    -- legacy: loop counter to wait for
 
+-- Hoof builds have no lockstep mailbox: `press` holds a button for one loop
+-- frame. A frame that runs long can start before the vblank that polls the
+-- pad, so the down (or the next up) never reaches a pad_read and the press is
+-- lost (PS1 GPU disc, district outing, Dec 19). With g_hoof_pad_sample, keep a
+-- button down until the game has read it down, and up until it has read it
+-- up. When the game already read it, as on every normal frame, nothing waits.
+local HOOF_BIT = { UP = 0x1, DOWN = 0x2, LEFT = 0x4, RIGHT = 0x8, CROSS = 0x10, CIRCLE = 0x20,
+                   L1 = 0x40, R1 = 0x80, START = 0x100, SELECT = 0x200, SQUARE = 0x400,
+                   TRIANGLE = 0x800, L2 = 0x1000, R2 = 0x2000, L3 = 0x4000, R3 = 0x8000 }
+local hoof_wait = nil      -- { bit, want, since }: wait for the game to read this state
+local hoof_down = {}       -- buttons this script holds down
+local function hoof_read()
+  return tonumber(ffi.cast('uint32_t*', ram(hoof_sample))[0])
+end
+-- true when the command must wait for the game to read the pad first
+local function hoof_hold_back(op, button)
+  local bit_ = HOOF_BIT[button]
+  if hoof_sample == 0 or lock or not bit_ then return false end
+  if op == 'up' and not hoof_down[button] then return false end
+  local seen = bit.band(hoof_read(), bit_) ~= 0
+  -- before releasing, the down must have been read; before pressing again,
+  -- the previous release must have been read
+  local want = op == 'up'
+  if seen == want then return false end
+  hoof_wait = { bit = bit_, want = want, since = vsyncs }
+  return true
+end
+
 -- PCSX.quit() is issued on a later vsync, outside the command loop
 local function finish(code)
   if done then return end
@@ -210,14 +239,19 @@ local function step()
         local p, i = ffi.cast('int32_t*', ram(stick_addr)), 0
         for v in c.arg:gmatch('%-?%d+') do p[i] = tonumber(v); i = i + 1 end
       end
+    elseif (c.op == 'down' or c.op == 'up') and hoof_hold_back(c.op, c.arg) then
+      idx = idx - 1
+      return true
     elseif c.op == 'down' then
       pad().setOverride(B[c.arg])
-      if hoof_sample ~= 0 then
+      hoof_down[c.arg] = true
+      if hoof_trace then
         log(string.format('hoof input down %s next=%d vsync=%d', c.arg, read_frame()+1, vsyncs))
       end
     elseif c.op == 'up' then
       pad().clearOverride(B[c.arg])
-      if hoof_sample ~= 0 then
+      hoof_down[c.arg] = nil
+      if hoof_trace then
         log(string.format('hoof input up %s next=%d vsync=%d', c.arg, read_frame()+1, vsyncs))
       end
     elseif c.op == 'shot' then
@@ -345,7 +379,7 @@ local function on_vsync()
     return
   end
   local f = read_frame()
-  if hoof_sample ~= 0 and f > hoof_traced_frame then
+  if hoof_trace and f > hoof_traced_frame then
     local sample = tonumber(ffi.cast('uint32_t*', ram(hoof_sample))[0])
     local raw = ram(hoof_bios_pad)
     log(string.format('hoof input frame=%d vsync=%d sample=%04x edges=%04x bios_now=%02x/%02x/%02x%02x',
@@ -421,6 +455,14 @@ local function on_vsync()
     -- wait until the game stopped at the frame the script is at
     if hu32(H_PAUSED)[0] ~= base + 1 then return end
   else
+    if hoof_wait then
+      if (bit.band(hoof_read(), hoof_wait.bit) ~= 0) ~= hoof_wait.want then
+        if vsyncs - hoof_wait.since < 120 then return end
+        log(string.format('hoof input: the game did not read pad bit %04x as %s within 120 vsyncs',
+                          hoof_wait.bit, hoof_wait.want and 'down' or 'up'))
+      end
+      hoof_wait = nil
+    end
     if wait_frame then
       if frame_addr ~= 0 and f < wait_frame then return end
       wait_frame = nil
