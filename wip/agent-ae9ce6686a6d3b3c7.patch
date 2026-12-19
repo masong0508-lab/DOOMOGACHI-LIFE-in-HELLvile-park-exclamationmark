@@ -1,7 +1,7 @@
 From b0a4b3ad674a9cf3130acb838d0348e171e1d93e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:19:18 +0000
-Subject: [PATCH 1/2] PS1: show the last column and row of 3D billboards and
+Subject: [PATCH 1/4] PS1: show the last column and row of 3D billboards and
  house sprites
 
 r3_billboard() and the house's billboard() gave POLY_FT4 inclusive UVs
@@ -106,7 +106,7 @@ index efff0b72..aaacd045 100644
 From 1a83335c1c864819457866039885ffa2ccf41fae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:56:10 +0000
-Subject: [PATCH 2/2] SPRITES status: PS1 billboard UV fix and the Hoof 2x
+Subject: [PATCH 2/4] SPRITES status: PS1 billboard UV fix and the Hoof 2x
  presentation proposal
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -131,6 +131,187 @@ index 8cc142c2..d46f7777 100644
 +  a 640x480 interlaced mode with one GPU POLY_FT4 at exact 2x (480x320, 80 px border). That is
 +  aspect-correct with no field flicker and costs no CPU, but it needs a single interlaced buffer
 +  drawn just after vblank, plus new harness reference frames.
+-- 
+2.43.0
+
+
+From b767a3ee575ac2efc31de6526877a6565f9c2805 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:24:07 +0000
+Subject: [PATCH 3/4] WIP Hoof PS1: whole-number 2x presentation in 640x480
+ interlaced
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/main.c | 61 +++++++++++++++++++++++++++++------------
+ 1 file changed, 43 insertions(+), 18 deletions(-)
+
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index 9d854363..e5a140af 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -16,6 +16,9 @@ enum { W = 240, H = 160 };
+ /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
+ typedef uint32_t Pair __attribute__((may_alias));
+ static uint16_t frame[H][W] __attribute__((aligned(4)));
++/* The GPU treats texel 0x0000 as transparent. The mask bit keeps black
++ * opaque when the frame is drawn as a texture (main below). */
++static uint16_t pal[256];
+ volatile uint32_t g_loop_frames;
+ void pad_init(void);
+ void audio_hw_init(void);
+@@ -52,7 +55,7 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
+     int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+     int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+     if (left>=right) return;
+-    uint16_t rgb=doomo_palette[color];
++    uint16_t rgb=pal[color];
+     Pair pair = rgb | ((Pair)rgb << 16);
+     for (int row = top; row < bottom; row++) {
+         uint16_t *p = frame[row] + left, *end = frame[row] + right;
+@@ -76,7 +79,7 @@ void plat_text(int x,int y,const char *s,uint8_t color)
+             unsigned bits=doomo_font[c-FONT_FIRST][col];
+             for (int row=0;bits;row++,bits>>=1)
+                 if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H)
+-                    frame[y+row][x+col]=doomo_palette[color];
++                    frame[y+row][x+col]=pal[color];
+         }
+     }
+ }
+@@ -102,7 +105,7 @@ static int blit_tile(int x, int y, const DoomoImage *im)
+             for (int col = 0; col < 16; col++) {
+                 uint8_t color = im->pix[row * 16 + col];
+                 if (!color) t->opaque = 0;
+-                t->rgb[row][col] = doomo_palette[color];
++                t->rgb[row][col] = pal[color];
+             }
+         }
+     }
+@@ -129,7 +132,7 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             uint16_t *dst = frame[y + row] + (x + left);
+             for (int i = 0; i < right - left; i++) {
+                 uint8_t color = src[i];
+-                if (color) dst[i] = doomo_palette[color];
++                if (color) dst[i] = pal[color];
+             }
+         }
+         return;
+@@ -142,42 +145,64 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             int sx=(flags & IMG_FLIPX) ? image->w-1-col : col;
+             uint8_t color=image->pix[row*image->w+sx];
+             if (!color || px+scale<=0 || px>=W) continue;
+-            if (scale==1) frame[py][px]=doomo_palette[color];
++            if (scale==1) frame[py][px]=pal[color];
+             else plat_rect(px,py,scale,scale,color);
+         }
+     }
+ }
+ 
++/* 2x presentation: the frame is uploaded off screen at (640,0) and drawn
++ * with one 15-bit textured quad at exactly 2x (480x320) into a single
++ * 640x480 interlaced buffer, centred with an 80-pixel border. Each source
++ * pixel covers a 2x2 block, so both fields show every source row and
++ * nothing flickers. The quad is drawn right after vblank: the GPU fills
++ * the image faster than the beam scans it, so a field never shows half a
++ * frame. Costs no CPU; the GPU copy runs while the next frame is built. */
++enum { SRC_X = 640, OUT_X = (640 - 2 * W) / 2, OUT_Y = (480 - 2 * H) / 2 };
++enum { BORDER_R = 12, BORDER_G = 9, BORDER_B = 20 };
++
+ int main(void)
+ {
+-    DISPENV display[2];
+-    unsigned page=0;
++    DISPENV display;
++    DRAWENV draw;
++    POLY_FT4 quad;
++    for (int i = 0; i < 256; i++) pal[i] = doomo_palette[i] | 0x8000;
+     pad_init();
+     InitCARD(1);
+     StartPAD();
+     StartCARD();
+     ResetGraph(0);
+     SetVideoMode(MODE_NTSC);
+-    for (int row=0;row<480;row+=16) {
+-        RECT blank={0,row,320,16};
+-        LoadImage(&blank,(const uint32_t *)frame);
+-        DrawSync(0);
+-    }
+-    for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
+-    PutDispEnv(&display[0]);
++    SetDefDispEnv(&display, 0, 0, 640, 480);
++    display.isinter = 1;
++    SetDefDrawEnv(&draw, 0, 0, 640, 480);
++    draw.dfe = 1;
++    draw.isbg = 1;
++    setRGB0(&draw, BORDER_R, BORDER_G, BORDER_B);
++    PutDrawEnv(&draw);            /* clears the whole buffer to the border */
++    DrawSync(0);
++    draw.isbg = 0;
++    PutDrawEnv(&draw);
++    PutDispEnv(&display);
+     SetDispMask(1);
++    setPolyFT4(&quad);
++    setShadeTex(&quad, 1);
++    setXYWH(&quad, OUT_X, OUT_Y, 2 * W, 2 * H);
++    setUVWH(&quad, 0, 0, W, H);   /* exclusive right/bottom edges */
++    quad.tpage = getTPage(2, 0, SRC_X, 0);
++    quad.clut = 0;
+     ChangeClearPAD(0);
+     _bu_init();
+     audio_hw_init();
+     hoof_game_init();
+     for (;;) {
+         hoof_game_frame(pad_read());
+-        page ^= 1;
+-        RECT dst={40,40+240*page,W,H};
+-        LoadImage(&dst,(const uint32_t *)frame);
++        RECT src = {SRC_X, 0, W, H};
++        DrawSync(0);              /* the previous quad has read the texture */
++        LoadImage(&src, (const uint32_t *)frame);
+         DrawSync(0);
+         VSync(2);
+-        PutDispEnv(&display[page]);
++        DrawPrim(&quad);
+         g_loop_frames++;
+     }
+ }
+-- 
+2.43.0
+
+
+From b7644aafbe0b14feae6caba7db216316cd36dd5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:25:48 +0000
+Subject: [PATCH 4/4] WIP Hoof PS1 2x: draw the quad as a one-packet chain
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/main.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index e5a140af..c094c109 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -191,6 +191,7 @@ int main(void)
+     setUVWH(&quad, 0, 0, W, H);   /* exclusive right/bottom edges */
+     quad.tpage = getTPage(2, 0, SRC_X, 0);
+     quad.clut = 0;
++    termPrim(&quad);
+     ChangeClearPAD(0);
+     _bu_init();
+     audio_hw_init();
+@@ -202,7 +203,7 @@ int main(void)
+         LoadImage(&src, (const uint32_t *)frame);
+         DrawSync(0);
+         VSync(2);
+-        DrawPrim(&quad);
++        DrawOTag((const uint32_t *)&quad);   /* a one-packet chain */
+         g_loop_frames++;
+     }
+ }
 -- 
 2.43.0
 

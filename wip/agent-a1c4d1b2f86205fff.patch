@@ -1,7 +1,7 @@
 From 9494a9969f669e04598d742308954777fac4b495 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:18:55 +0000
-Subject: [PATCH 1/6] Present both PS2 games at a whole-number scale with a
+Subject: [PATCH 1/8] Present both PS2 games at a whole-number scale with a
  matte border
 
 The 480i picture was 596x448, so 44 of 320 columns and 32 of 240 rows
@@ -389,7 +389,7 @@ index 87356395..df6e8667 100644
 From 1c2afd7151624bcca21b464c426ee7732cf34467 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:57:51 +0000
-Subject: [PATCH 2/6] Hoof PS2 GS field: GIF packet interface, host software
+Subject: [PATCH 2/8] Hoof PS2 GS field: GIF packet interface, host software
  GS, scene accessors
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -872,7 +872,7 @@ index 219a604d..0be089a5 100644
 From 2c0d0135fac479d2e0b0f96ed12c2d2117da5bc8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:07:47 +0000
-Subject: [PATCH 3/6] Hoof PS2 GS field: world in perspective with light,
+Subject: [PATCH 3/8] Hoof PS2 GS field: world in perspective with light,
  textures, sky, fog and host preview
 
 The field is built from the shared scene (tiles, heights, anchors, ponds,
@@ -2940,7 +2940,7 @@ index 00000000..5f0c1a69
 From 1a1c55bf32b77d9790f3db0793d6e425e94bd5db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:11:09 +0000
-Subject: [PATCH 4/6] Hoof PS2 GS field: keep clipped vertices inside the GS
+Subject: [PATCH 4/8] Hoof PS2 GS field: keep clipped vertices inside the GS
  window, fix the basin floor
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3137,7 +3137,7 @@ index 5f0c1a69..f78ae813 100644
 From 878a4c6ae48d671a619e9dc733b457decb54dfbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:14:41 +0000
-Subject: [PATCH 5/6] Hoof PS2: draw the field with the GS renderer, indexed
+Subject: [PATCH 5/8] Hoof PS2: draw the field with the GS renderer, indexed
  field kept as PS2_FIELD=soft
 
 hoof_ps2.elf and the 480p build now chain the GS field packet into the
@@ -3438,7 +3438,7 @@ index 00000000..d5689002
 From 3cebce1d8570ca8260a4209183d4210e922452b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:20 +0000
-Subject: [PATCH 6/6] Hoof PS2 tests: check the GS field packets and budgets in
+Subject: [PATCH 6/8] Hoof PS2 tests: check the GS field packets and budgets in
  test-hoof
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3486,6 +3486,125 @@ index f78ae813..ff0f4fd6 100644
          printf("%-10s tris %5u (clipped %3u) verts %6u qwords %6u fill %7lu px (%.2f screens)\n",
                 v->name, st.triangles, st.clipped, st.vertices, p.used, h3soft_pixels,
                 h3soft_pixels / (double)(H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)));
+-- 
+2.43.0
+
+
+From 94f85013abf111b6a69893b73a9b6765c34eb472 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:17:10 +0000
+Subject: [PATCH 7/8] Hoof PS2 GS field: brighter dusk, firefly glow, hide
+ reflections with their trees
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/hoof3d/h3_field.c  | 10 +++++-----
+ ps2/tests/hoof3d_preview.c |  2 +-
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/ps2/src/hoof3d/h3_field.c b/ps2/src/hoof3d/h3_field.c
+index 8f80c8aa..aebc207d 100644
+--- a/ps2/src/hoof3d/h3_field.c
++++ b/ps2/src/hoof3d/h3_field.c
+@@ -88,8 +88,8 @@ static void material(int tex, int mode, uint8_t index, float scale)
+ static void light(const float n[3], float ao, uint8_t out[2][4])
+ {
+     static const float sun[2][3] = {{-0.42f, 0.58f, 0.70f}, {-0.86f, 0.22f, 0.34f}};
+-    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.62f, 0.38f, 0.36f}};
+-    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.36f, 0.33f, 0.52f}};
++    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.74f, 0.46f, 0.40f}};
++    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.46f, 0.42f, 0.64f}};
+     static const float glow[3] = {1.55f, 1.18f, 0.66f};
+     for (int d = 0; d < 2; ++d) {
+         float lambert = n[0]*sun[d][0] + n[1]*sun[d][1] + n[2]*sun[d][2];
+@@ -1238,7 +1238,7 @@ static void cull(int walker_x, int walker_y)
+             hide = 1;
+         if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
+         /* Nothing tall may stand between the lens and the walker. */
+-        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR) && near_d < ARM - 20 &&
++        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < ARM - 20 &&
+             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
+         if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
+         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+@@ -1456,8 +1456,8 @@ static void targets(const ParkPlay *pl)
+         int red = t->type == RAIN, fly = t->type == FLY || t->type == HIGH_FLY;
+         blob_shadow(x, y, 7, 4, red ? 40 : 60);
+         if (fly) {
+-            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 180, 255, 140, 128);
+-            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 255, 255, 220, 128);
++            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 120, 210, 60, 70);
++            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 230, 255, 140, 110);
+             float wing = ((pl->ticks / 4 + i) & 1) ? 7 : 2;
+             material(H3T_NONE, M_OPAQUE, RAMP(SKY,7), 16);
+             for (int s = -1; s <= 1; s += 2) tri_auto((P3){x,y,z}, (P3){x+s*13,y-3,z+wing}, (P3){x+s*6,y-4,z+9}, 0);
+diff --git a/ps2/tests/hoof3d_preview.c b/ps2/tests/hoof3d_preview.c
+index ff0f4fd6..4b13ca90 100644
+--- a/ps2/tests/hoof3d_preview.c
++++ b/ps2/tests/hoof3d_preview.c
+@@ -51,7 +51,7 @@ int main(int argc, char **argv)
+         {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
+         {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
+         {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
+-        {"starfall", 1120, 510, 0, STARFALL},
++        {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
+     };
+     const char *out = argc > 1 ? argv[1] : ".";
+     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
+-- 
+2.43.0
+
+
+From 6798f09bcd8f666d74fdc97724aacefe0133577a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:19:23 +0000
+Subject: [PATCH 8/8] Docs: the Hoof PS2 GS field, its preview and the
+ park_view accessors
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md |  6 +++++-
+ ps2/README.md                      | 12 +++++++++++-
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 8cc142c2..11b4e59f 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -25,4 +25,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+ 
+ ## Notes
+ 
+-* (none yet)
++* 2026-12-19 (Claude, PS2 GS field): `sequel/slice/park_view.c` gained read-only accessors at the end of
++  the file (`park_scene.h`: pond sections and avenue lamps). No drawing code changed. On PS2 builds made
++  with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
++  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
++  indexed field for one release.
+diff --git a/ps2/README.md b/ps2/README.md
+index f0b6028c..c24b2a61 100644
+--- a/ps2/README.md
++++ b/ps2/README.md
+@@ -14,7 +14,17 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
+ 
+ In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
+ 
+-Hoof uses a dedicated field rasterizer on PS2. The home has a dormer, the bandstand has organ pipes and the west pond has a working waterwheel. Approach the pond along its southern bank to see the paddles turn. The notebook and overhead map retain the same coordinates as the other builds.
++Hoof's PS2 field is drawn by the Graphics Synthesizer (`src/hoof3d/`). It uses the same chase camera and
++the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
++colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
++with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections
++in the ponds, and lamp light at dusk. Residents are 2x (Scale2x) billboards with contact shadows. The HUD
++bars of the indexed frame sit above and below the field at 2x. `make -C ps2 hoof PS2_FIELD=soft` builds
++the previous indexed field, kept for one release. `make -C ps2 test-hoof` renders eleven views through a
++host software GS that reads the real GIF packets and checks them against the triangle and packet budgets;
++the previews land in `build/hoof/tests/gs/` (old field left, GS field right).
++
++Before the GS field, Hoof used a dedicated field rasterizer on PS2. The home has a dormer, the bandstand has organ pipes and the west pond has a working waterwheel. Approach the pond along its southern bank to see the paddles turn. The notebook and overhead map retain the same coordinates as the other builds.
+ 
+ ## Hoof field study
+ 
 -- 
 2.43.0
 
