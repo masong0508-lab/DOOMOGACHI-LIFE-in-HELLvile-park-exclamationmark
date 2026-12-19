@@ -15,6 +15,10 @@
 #include "doomo/doomo.h"
 #include "doomo/font.h"
 #include "doomo/palette.h"
+#ifdef HOOF_GS_FIELD
+#include "hoof3d/h3_hook.h"
+void ps2_h3_draw(GSGLOBAL *gs, int new_frame);
+#endif
 
 enum { W=PS2_GAME_W, H=PS2_GAME_H };
 uint8_t ps2_indexed_fb[W*H] __attribute__((aligned(64)));
@@ -259,6 +263,27 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
             gs_upload_count++;
         }
     }
+#ifdef HOOF_GS_FIELD
+    /* A field frame: the GS draws the 3D field across the full width and
+     * the two HUD bars of the indexed frame sit over full-width ink at
+     * 2x, the top bar at y=16 and the bottom bar ending 16 lines above the
+     * frame edge (H3_VIEW_TOP / H3_VIEW_BOTTOM in hoof3d/h3_gif.h). */
+    static int field_mode;
+    if (upload_frame) { field_mode = h3_view_pending; h3_view_pending = 0; }
+    if (field_mode) {
+        ps2_h3_draw(gs, upload_frame);
+        uint16_t ink = doomo_palette[fb[0]];
+        u64 strip = GS_SETREG_RGBAQ((ink & 31u) << 3, ((ink >> 5) & 31u) << 3, ((ink >> 10) & 31u) << 3, 0x80, 0);
+        gsKit_prim_sprite(gs, 0.0f, 0.0f, (float)gs->Width, (float)H3_VIEW_TOP, 0, strip);
+        gsKit_prim_sprite(gs, 0.0f, (float)H3_VIEW_BOTTOM, (float)gs->Width, (float)gs->Height, 0, strip);
+        float left = (float)(gs->Width - 2 * W) / 2.0f;
+        gsKit_prim_sprite_texture(gs, &picture, left, 16.0f, 0.0f, 0.0f, left + 2 * W, (float)H3_VIEW_TOP,
+                                  (float)W, 15.0f, 1, tint);
+        gsKit_prim_sprite_texture(gs, &picture, left, (float)H3_VIEW_BOTTOM, 0.0f, 124.0f, left + 2 * W,
+                                  (float)H3_VIEW_BOTTOM + 72.0f, (float)W, (float)H, 1, tint);
+        return;
+    }
+#endif
     /* Both GS back buffers need a matte outside the fitted game surface:
      * full-width bands above and below, then the two sides between them. */
     const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);

@@ -16,6 +16,9 @@
 #include <dmaKit.h>
 #include "doomo/doomo.h"
 #include "padmap.h"
+#ifdef HOOF_GS_FIELD
+int ps2_h3_init(GSGLOBAL *gs);
+#endif
 #include "game2d.h"
 #ifdef DOOMO_HOOF_SLICE
 #include "../../sequel/slice/game.h"
@@ -265,7 +268,12 @@ int main(void)
      * 32-bit display double buffers on a real 4 MiB GS. */
     gs->PSM=GS_PSM_CT16;
     gs->PSMZ=GS_PSMZ_16S;
+#ifdef HOOF_GS_FIELD
+    /* The Hoof GS field needs a 16-bit Z buffer (hoof3d/h3_ps2.c). */
+    gs->ZBuffering=GS_SETTING_ON;
+#else
     gs->ZBuffering=GS_SETTING_OFF;
+#endif
     gs->DoubleBuffering=GS_SETTING_ON;
     /* This game presents an opaque full-screen indexed image. In Play!,
      * enabling global GS primitive alpha caused the isolated CT32 probe
@@ -294,6 +302,9 @@ int main(void)
     pad_open=init_pad();
     show_boot_stage(gs,3);
     if(!ps2_game2d_init(gs)){printf("PS2 GS texture memory exhausted\n");return 2;}
+#ifdef HOOF_GS_FIELD
+    if(!ps2_h3_init(gs))printf("PS2 Hoof: GS field unavailable, using the indexed field\n");
+#endif
 #ifdef DOOMO_HOOF_SLICE
     hoof_game_init();
 #else
