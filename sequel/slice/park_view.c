@@ -1467,3 +1467,34 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         if (verge_y >= 0) park_avenue_fixtures(row);
     }
 }
+
+/* Read-only accessors for ports with their own geometry (park_scene.h). */
+#include "park_scene.h"
+unsigned hoof_park_pond_count(void) { return sizeof ponds/sizeof ponds[0]; }
+int hoof_park_pond(unsigned i, int *tree_x, int *tree_y, unsigned *sections)
+{
+    if (i >= hoof_park_pond_count()) return 0;
+    *tree_x = ponds[i].x+ponds[i].tree_x; *tree_y = ponds[i].y+10;
+    *sections = ponds[i].count;
+    return 1;
+}
+int hoof_park_pond_section(unsigned i, unsigned s, int *y, int *left, int *right)
+{
+    if (i >= hoof_park_pond_count() || s >= ponds[i].count) return 0;
+    *y = ponds[i].y+ponds[i].sections[s].y;
+    *left = ponds[i].x+ponds[i].sections[s].left;
+    *right = ponds[i].x+ponds[i].sections[s].right;
+    return 1;
+}
+unsigned hoof_park_lamp_count(int south)
+{
+    return south ? sizeof south_lamps/sizeof *south_lamps : sizeof north_lamps/sizeof *north_lamps;
+}
+int hoof_park_lamp(int south, unsigned i, int *x, int *y, int *bench_x)
+{
+    const AvenueLamp *l = south ? south_lamps : north_lamps;
+    if (i >= hoof_park_lamp_count(south)) return 0;
+    *x = l[i].x; *y = south ? SOUTH_VERGE : NORTH_VERGE;
+    *bench_x = l[i].bench_side ? l[i].x+l[i].bench_side : 0;
+    return 1;
+}
