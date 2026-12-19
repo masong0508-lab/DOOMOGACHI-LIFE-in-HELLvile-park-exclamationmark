@@ -1,0 +1,122 @@
+From 5c21f9b9629c663bcc6233630f75588d453b7432 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 21:54:12 +0000
+Subject: [PATCH 1/2] GBA: clear both Mode 4 pages from an IWRAM word at boot
+
+A DMA from Game Pak ROM ignores a fixed source and increments, so the
+const zero in .rodata filled both pages with the ROM bytes after it.
+Those pages were shown for about 70 ms before the first boot frame
+(a striped picture of garbage). Both games share video_init.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ gba/src/video.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/gba/src/video.c b/gba/src/video.c
+index 4c4d001e..cbe5b7f8 100644
+--- a/gba/src/video.c
++++ b/gba/src/video.c
+@@ -69,7 +69,11 @@ void vid_glyph_dilate(const uint8_t *g, uint16_t out[11])
+ 
+ void video_init(void)
+ {
+-    static const volatile uint32_t zero = 0;
++    /* the fill's source word must not be in the cartridge: a DMA from Game Pak
++     * ROM always increments its source (a fixed source is ignored), so a const
++     * zero in .rodata filled both pages with the ROM after it, shown for the
++     * first frames of the boot. A stack word is in IWRAM. */
++    volatile uint32_t zero = 0;
+     obj_init();                               /* S1: all OBJs hidden first */
+     REG_DISPCNT = DCNT_MODE4 | DCNT_BG2 | DCNT_OBJ | DCNT_OBJ_1D;  /* showing page 0 */
+     video_load_palette();
+-- 
+2.43.0
+
+
+From 1faf30211879c96e6b8c097194102f3b1144724b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 22:01:04 +0000
+Subject: [PATCH 2/2] Hoof: give the two-line headers four clear rows between
+ their lines
+
+The notebook, Plan preview and Home Together headers drew their first
+line at y 8 and their second at y 16, one blank row apart, so HOUSEHOLD
+sat almost on top of '< Case file'. The first line (title, resident,
+day counter, section arrows) now starts at y 5. Shared slice code: the
+PS1, Dreamcast and PS2 editions get the same spacing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/slice/game.c      | 16 +++++++++-------
+ sequel/slice/test_game.c |  2 +-
+ 2 files changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/sequel/slice/game.c b/sequel/slice/game.c
+index 48d5707c..ed1213f3 100644
+--- a/sequel/slice/game.c
++++ b/sequel/slice/game.c
+@@ -716,8 +716,10 @@ static void notebook(void)
+     plat_clear(PAPER);
+     plat_rect(0, 0, 240, 24, INK);
+     static const char *const titles[] = {"SHARED FIELD NOTEBOOK", "FIELD COLLECTION", "PARKS WORK ORDER", "RELIEF ORDER", "HOUSEHOLD", "ROUTE PLATES"};
+-    plat_text(8, 8, titles[notebook_page], PAPER);
+-    plat_text(188, 8, resident(actor()), MINT);
++    /* two-line header: the first line at 5 leaves four clear rows above the
++     * second line's capitals at 16 (at 8 the two lines nearly touched) */
++    plat_text(8, 5, titles[notebook_page], PAPER);
++    plat_text(188, 5, resident(actor()), MINT);
+     if (notebook_page!=HOUSEHOLD_NOTES) plat_text(78,16,HOOF_VIEW_KEY " Play",GOLD);
+     if (notebook_page == RELIEF_ORDER && game.relief.stage == HOOF_RELIEF_FILED)
+         plat_text(130,16,"Down: Route plates",MINT);
+@@ -1079,8 +1081,8 @@ static void open_home_preview(void)
+ 
+ static void home_day_counter(unsigned day)
+ {
+-    plat_text(166,8,"Day",MINT);
+-    compact_day(192,8,day,PAPER);
++    plat_text(166,5,"Day",MINT);
++    compact_day(192,5,day,PAPER);
+ }
+ 
+ static const char *home_plan_name(void)
+@@ -1217,7 +1219,7 @@ static void draw_home_preview(void)
+ {
+     plat_clear(PAPER);
+     plat_rect(0,0,240,24,INK);
+-    plat_text(8,8,"PLAN PREVIEW",PAPER);
++    plat_text(8,5,"PLAN PREVIEW",PAPER);
+     /* The plan names include descenders, so their eight-pixel cells must
+      * end inside the existing header rather than spill onto the body. */
+     plat_text(8,16,home_plan_name(),MINT);
+@@ -1265,10 +1267,10 @@ static void draw_home_day(void)
+         "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK","MARKET KITCHEN","PARK LAB JOBS"};
+     plat_clear(PAPER);
+     plat_rect(0,0,240,24,INK);
+-    plat_text(8,8,titles[home_scene.section],PAPER);
++    plat_text(8,5,titles[home_scene.section],PAPER);
+     if(home_scene.open) {
+         if(home_scene.section<HOOF_HOME_SECTIONS) {
+-            plat_text(1,8,"<",MINT); plat_text(232,8,">",MINT);
++            plat_text(1,5,"<",MINT); plat_text(232,5,">",MINT);
+         }
+         plat_text(8,16,HOOF_VIEW_KEY " Preview",MINT);
+         if(home_scene.section<HOOF_HOME_SECTIONS||home_scene.section==HOOF_HOME_MORE)
+diff --git a/sequel/slice/test_game.c b/sequel/slice/test_game.c
+index 10a61e91..3671a634 100644
+--- a/sequel/slice/test_game.c
++++ b/sequel/slice/test_game.c
+@@ -147,7 +147,7 @@ void plat_text(int x,int y,const char *text,uint8_t color)
+         !strcmp(text,"PARK LAB JOBS") || !strcmp(text,"MARKET KITCHEN")) saw_home=1;
+     if (!strcmp(text,"HOME WORK")) ++work_pages;
+     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
+-    if (saw_preview && x==192 && y==8) preview_day=(unsigned)strtoul(text,NULL,10);
++    if (saw_preview && x==192 && y==5) preview_day=(unsigned)strtoul(text,NULL,10);
+     if (saw_preview && x==8 && y==16) snprintf(preview_plan,sizeof preview_plan,"%s",text);
+     if (saw_preview && x==44 && y==121) preview_funds=(unsigned)strtoul(text,NULL,10);
+     if (saw_preview && x==160 && y==121) preview_food=(unsigned)strtoul(text,NULL,10);
+-- 
+2.43.0
+

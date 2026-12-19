@@ -1,0 +1,104 @@
+From b0a4b3ad674a9cf3130acb838d0348e171e1d93e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:19:18 +0000
+Subject: [PATCH] PS1: show the last column and row of 3D billboards and house
+ sprites
+
+r3_billboard() and the house's billboard() gave POLY_FT4 inclusive UVs
+(u + tw - 1, v + th - 1). The GPU never draws a quad's last pixel column
+or row, so the tile's last texel column and row were never sampled: every
+3D sprite (overworld residents, props, first-person billboards, house
+citizens) lost its right outline and its bottom row (the feet). The image
+cache already pads each tile with a transparent column and row for the
+exclusive form that gfx2d.c and xform.c use; the two 3D paths now use it
+too. The body continuity checker reads the exclusive width and height.
+
+Checks: body continuity PASS (96 ticks), home.txt PASS (parity pairs, fps
+gates), checker self-test PASS, 81,728 B below the stack top with the FMV.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps1/harness/test_body_continuity.py         |  5 +++--
+ ps1/harness/test_body_continuity_checker.py |  6 +++---
+ ps1/src/r3d.c                               | 13 +++++++++----
+ ps1/src/room.c                              |  5 ++++-
+ 4 files changed, 19 insertions(+), 10 deletions(-)
+
+diff --git a/ps1/harness/test_body_continuity.py b/ps1/harness/test_body_continuity.py
+index 3500ab1a..3f4b25da 100644
+--- a/ps1/harness/test_body_continuity.py
++++ b/ps1/harness/test_body_continuity.py
+@@ -110,8 +110,9 @@ def textured_quads(raw):
+         if words == 9 and raw[pos + 7] & 0xfc == 0x2c:
+             p = raw[pos:pos + size]
+             result.append({"u": p[12], "v": p[13], "tpage": u16(p, 22),
+-                           "w": (p[20] - p[12]) % 256 + 1,
+-                           "h": (p[29] - p[13]) % 256 + 1})
++                           # exclusive right/bottom UVs (r3d.c r3_billboard)
++                           "w": (p[20] - p[12]) % 256,
++                           "h": (p[29] - p[13]) % 256})
+         pos += size
+     return result
+ 
+diff --git a/ps1/harness/test_body_continuity_checker.py b/ps1/harness/test_body_continuity_checker.py
+index 116fa2bf..f871670f 100644
+--- a/ps1/harness/test_body_continuity_checker.py
++++ b/ps1/harness/test_body_continuity_checker.py
+@@ -49,9 +49,9 @@ def fixture():
+         p = i * 40
+         struct.pack_into("<II", prims, p, 0x09ffffff, 0x2c808080)
+         prims[p + 12:p + 14] = bytes([u, 0])
+-        prims[p + 20:p + 24] = bytes([u + 15, 0, 0x9a, 0])
+-        prims[p + 28:p + 30] = bytes([u, 23])
+-        prims[p + 36:p + 38] = bytes([u + 15, 23])
++        prims[p + 20:p + 24] = bytes([u + 16, 0, 0x9a, 0])
++        prims[p + 28:p + 30] = bytes([u, 24])
++        prims[p + 36:p + 38] = bytes([u + 16, 24])
+     perf = blob("PERF", 0x8010d000, 24)
+     struct.pack_into("<II", perf, 16, 80, 2)
+     r3 = blob("R3ST", 0x8010e000, 32)
+diff --git a/ps1/src/r3d.c b/ps1/src/r3d.c
+index f03c7d75..b27e4997 100644
+--- a/ps1/src/r3d.c
++++ b/ps1/src/r3d.c
+@@ -708,11 +708,16 @@ void r3_billboard(const DoomoBillboard *bb, int32_t bx, int32_t by, int32_t bz,
+             *(uint32_t *)&p->x1 = q[1].sxy;
+             *(uint32_t *)&p->x2 = q[2].sxy;
+             *(uint32_t *)&p->x3 = q[3].sxy;
+-            /* the cache stores flipped tiles already mirrored */
++            /* the cache stores flipped tiles already mirrored. The right and
++             * bottom UVs are exclusive, as in gfx2d.c and xform.c: the GPU
++             * leaves out a quad's last pixel column and row, so u + tw - 1
++             * never sampled the tile's last texel column or row (the right
++             * outline and the feet). vram_image() pads the tile with one
++             * transparent column and row, so u + tw and v + th stay inside it. */
+             p->u0 = r.u;              p->v0 = r.v;
+-            p->u1 = (uint8_t)(r.u + tw - 1); p->v1 = r.v;
+-            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th - 1);
+-            p->u3 = (uint8_t)(r.u + tw - 1); p->v3 = (uint8_t)(r.v + th - 1);
++            p->u1 = (uint8_t)(r.u + tw); p->v1 = r.v;
++            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th);
++            p->u3 = (uint8_t)(r.u + tw); p->v3 = (uint8_t)(r.v + th);
+             p->tpage = r.tpage;       /* semi mode 0 (50/50) in the tpage */
+             p->clut = r.clut;
+             addPrim(c->ot + otz, p);
+diff --git a/ps1/src/room.c b/ps1/src/room.c
+index efff0b72..aaacd045 100644
+--- a/ps1/src/room.c
++++ b/ps1/src/room.c
+@@ -1710,7 +1710,10 @@ static void billboard(RC *c, const DoomoRoomActor *a, int shadow)
+     *(uint32_t *)&p->x1 = c->sxy[1];
+     *(uint32_t *)&p->x2 = c->sxy[2];
+     *(uint32_t *)&p->x3 = c->sxy[3];
+-    setUV4(p, tr.u, tr.v, tr.u + tw - 1, tr.v, tr.u, tr.v + th - 1, tr.u + tw - 1, tr.v + th - 1);
++    /* exclusive right/bottom UVs (gfx2d.c, xform.c): the GPU never draws a
++     * quad's last column or row, so u + tw - 1 dropped the sprite's right
++     * outline column and bottom row; the cache pads them with transparency */
++    setUV4(p, tr.u, tr.v, tr.u + tw, tr.v, tr.u, tr.v + th, tr.u + tw, tr.v + th);
+     p->tpage = tr.tpage;
+     p->clut = tr.clut;
+     put(c, p, slot);
+-- 
+2.43.0
+
