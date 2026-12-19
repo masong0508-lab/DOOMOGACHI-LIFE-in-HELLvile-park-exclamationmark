@@ -41,3 +41,35 @@ So every shared upgrade must cost well under 1 ms on the avenue.
 | 10 | PS2 GS renderer | Large on PS2 | GPU only | Started by its own stream |
 
 Order: 1, 2, 3, then 4–6 if the avenue still has headroom.
+
+## Built in phase 1 (GBA measurements, 20 district-walk legs)
+
+| Step | Look | Mean frame work | Memory |
+|---|---|---|---|
+| Before | flat lawn, two-band sky | 25.04 ms | — |
+| Lawn by depth | Mown stripes fixed to the world, dithered haze into the far bank, also at dusk | 25.36 ms (+0.32) | 4 bytes IWRAM |
+| Sky and shadows | Dithered sky gradient (baked), three parallax cloud puffs, hedge shadows on the lawn, pond-tree contact shadows | 25.80 ms (+0.44) | none |
+
+Every leg still draws 30.0 fps. The heaviest leg (home to bandstand) averages 29.6 ms.
+Single spike frames reach 34.4 ms (33.5 ms before); they do not drop the drawn rate.
+
+Lessons:
+* On GBA a two-colour dithered row costs the same as a plain row, because the fill writes
+  whole words. Dithering is the cheapest way to add tone on this renderer.
+* A DMA fill must read its source word from IWRAM. From EWRAM the same lawn cost 1.9 ms.
+* Do not overwrite a full-page clear: the lawn replaces the clear of the field rows.
+* Field frames must stay deterministic for a still view (the overview test compares two).
+  Clouds therefore move with the camera, not with a clock.
+
+On PS1, Dreamcast and PS2 the lawn draws one rect and one `plat_checker` row per field row.
+The PS2 host field test (`make -C ps2 test-hoof`) still matches all 1,330 frames.
+
+Before and after sheets: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-before-after.png`.
+
+## Next (phase 2 and the rest of the ranked list)
+
+* Shared, if the avenue keeps headroom: dithered blend between the near and far colour banks;
+  base darkening on walls; camera easing (needs test hash updates).
+* PS1 GPU path: gouraud-shaded ground rows and sky, semi-transparent shadows, a small grass texture.
+* Dreamcast PVR path: draw the scene at 640x480 with vertex colour, PVR fog table, filtered textures.
+* PS2: the GS renderer is its own stream; it reads the same scene description in `park_view.c`.
