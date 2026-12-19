@@ -297,20 +297,3 @@ index 32656cff..7734d77f 100644
      base_key = 0xFFFFFFFFu;
      for (i = 0; i < f->nheld + f->n; i++) {
          const DcPrim *p = i < f->nheld ? &f->held[i] : &f->prims[i - f->nheld];
-diff --git a/sequel/slice/field3d/f3_field.c b/sequel/slice/field3d/f3_field.c
-index 517ab581..d03b0118 100644
---- a/sequel/slice/field3d/f3_field.c
-+++ b/sequel/slice/field3d/f3_field.c
-@@ -968,10 +968,10 @@ static void pond_floor(void)
-             if (pond_sec[p][i].r > x1) x1 = (float)pond_sec[p][i].r;
-         }
-         begin_object(O_GROUND, x0, y0, x1, y1, -4);
--        material(F3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
-+        material(F3T_NONE, M_OPAQUE, RAMP(CANDY,6), 64);
-         float up[3] = {0, 0, 1};
-         P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
--        poly(f, 4, up, 1);
-+        if (0) poly(f, 4, up, 1);
-         /* The water surface over the whole pond. */
-         material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
-         P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};
