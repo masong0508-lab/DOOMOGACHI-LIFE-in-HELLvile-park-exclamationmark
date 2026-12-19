@@ -52,6 +52,7 @@ static void verify_live_park(void)
     ps2_hoof_test_fit(&gs);
     hoof_park_prepare();
     ref_park_prepare();
+    unsigned crowns=0;
     for(unsigned i=0;i<sizeof cameras/sizeof *cameras;i++) for(int dusk=0;dusk<2;dusk++){
         int x=cameras[i][0],y=cameras[i][1];
         unsigned stage=dusk ? HOOF_CALL_EN_ROUTE : 0;
@@ -65,7 +66,12 @@ static void verify_live_park(void)
         ps2_game2d_present(&gs,0);
         printf("Hoof live GS camera %u, dusk %d: %d triangles, %d overlays\n",i,dusk,tri,over);
         assert(back==1 && tri>=4 && over>=10 && lit);
+        HoofPs2NativeStats stats=ps2_hoof_native_stats();
+        assert(stats.status==HOOF_NATIVE_ACTIVE && stats.triangles==tri && stats.overlay_runs==over);
+        crowns+=stats.crown_triangles;
     }
+    assert(crowns>0);
+    printf("Native crown facets across live cases: %u\n",crowns);
 }
 
 int main(void)
@@ -113,6 +119,17 @@ int main(void)
         back=tri=over=phase=0;
         ps2_game2d_present(&gs,0);
         assert(back==1 && tri==0 && over==0);
+        assert(ps2_hoof_native_stats().status==HOOF_NATIVE_TERRAIN_LIMIT);
+        plat_begin_frame();
+        ps2_hoof_terrain_begin();
+        ps2_hoof_terrain_polygon(ground,4,3,15,124);
+        ps2_hoof_terrain_seal();
+        for (int y=20;y<40;y++) for (int x=0;x<240;x+=2) plat_rect(x+(y&1),y,1,1,6);
+        plat_end_frame();
+        back=tri=over=phase=0;
+        ps2_game2d_present(&gs,0);
+        assert(back==1 && tri==0 && over==0);
+        assert(ps2_hoof_native_stats().status==HOOF_NATIVE_OVERLAY_LIMIT);
     }
     verify_live_park();
     puts("Hoof native GS mock: clipped, lit and composited; held frames and fallback passed");

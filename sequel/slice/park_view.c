@@ -1086,7 +1086,13 @@ static void crown_facet(Point a, Point b, Point c, uint8_t color)
 {
     if ((b.x-a.x)*(c.y-a.y) <= (b.y-a.y)*(c.x-a.x)) return;
     Point tri[]={a,b,c};
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_crown_triangle(tri,color,TOP,BOTTOM));
+#endif
     polygon(tri,3,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
 }
 
 static void tree_crown(int x, int y, int z, int radius, int rise, int droop, int broadleaf)

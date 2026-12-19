@@ -17,6 +17,13 @@ void ps2_hoof_terrain_begin(void);
 void ps2_hoof_terrain_seal(void);
 int ps2_hoof_terrain_polygon(const HoofParkPoint *p,int n,uint8_t ink,int top,int bottom);
 void ps2_hoof_terrain_ink(int on);
+int ps2_hoof_crown_triangle(const HoofParkPoint *p,uint8_t ink,int top,int bottom);
+enum { HOOF_NATIVE_NONE,HOOF_NATIVE_ACTIVE,HOOF_NATIVE_TERRAIN_LIMIT,HOOF_NATIVE_OVERLAY_LIMIT };
+typedef struct {
+    int status,triangles,crown_triangles,overlay_runs;
+    unsigned long active_frames,terrain_fallbacks,overlay_fallbacks;
+} HoofPs2NativeStats;
+HoofPs2NativeStats ps2_hoof_native_stats(void);
 void ps2_hoof_native_endpoint_begin(void);
 void ps2_hoof_native_endpoint_end(void);
 void ps2_hoof_index_span(int x,int y,int n);

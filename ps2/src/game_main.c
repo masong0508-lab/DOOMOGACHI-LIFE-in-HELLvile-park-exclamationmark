@@ -356,6 +356,12 @@ int main(void)
                 printf("PS2_FRAME_HEARTBEAT tick=%lu gs_uploads=%lu indexed_fnv=%08lx\n",
                        (unsigned long)ticks,(unsigned long)uploads,
                        (unsigned long)hash);
+#ifdef HOOF_PS2_NATIVE
+                HoofPs2NativeStats h=ps2_hoof_native_stats();
+                printf("PS2_HOOF_NATIVE status=%d triangles=%d crowns=%d overlays=%d active=%lu terrain_fallbacks=%lu overlay_fallbacks=%lu\n",
+                       h.status,h.triangles,h.crown_triangles,h.overlay_runs,
+                       h.active_frames,h.terrain_fallbacks,h.overlay_fallbacks);
+#endif
             }
 #endif
         }else{

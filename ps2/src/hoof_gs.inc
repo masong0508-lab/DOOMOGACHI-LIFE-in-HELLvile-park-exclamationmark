@@ -3,15 +3,21 @@
  * texture spans. Never toggle GS blending, depth or alpha-test state. */
 enum { GS_TRI_LIMIT=768, GS_OVER_LIMIT=1024, GS_CLIP_MAX=16 };
 typedef struct { float x,y; } HoofGsPoint;
-typedef struct { HoofGsPoint a,b,c; uint8_t ink; } HoofGsTri;
+typedef struct { HoofGsPoint a,b,c; uint8_t ink,crown; } HoofGsTri;
 typedef struct { uint16_t l,t,r,b; } HoofGsRun;
 static HoofGsTri gs_tri[GS_TRI_LIMIT];
 static HoofGsRun gs_runs[GS_OVER_LIMIT];
 static uint8_t gs_over[W*H];
-static int gs_tri_count,gs_run_count, gs_record,gs_mask,gs_terrain_ink,gs_full;
+static int gs_tri_count,gs_run_count,gs_crown_count,gs_record,gs_mask,gs_terrain_ink,gs_status;
+static unsigned long gs_active_frames,gs_terrain_fallbacks,gs_overlay_fallbacks;
+HoofPs2NativeStats ps2_hoof_native_stats(void)
+{
+    return (HoofPs2NativeStats){gs_status,gs_tri_count,gs_crown_count,gs_run_count,
+                                gs_active_frames,gs_terrain_fallbacks,gs_overlay_fallbacks};
+}
 static void hoof_gs_reset(void)
 {
-    gs_tri_count=gs_run_count=gs_record=gs_mask=gs_terrain_ink=gs_full=0;
+    gs_tri_count=gs_run_count=gs_crown_count=gs_record=gs_mask=gs_terrain_ink=gs_status=0;
 }
 static inline void hoof_gs_mark(int x,int y,int n)
 {
@@ -48,9 +54,9 @@ static int hoof_gs_clip(const HoofGsPoint *in,int n,HoofGsPoint *out,
     }
     return count;
 }
-int ps2_hoof_terrain_polygon(const HoofParkPoint *p,int n,uint8_t ink,int top,int bottom)
+static int hoof_gs_polygon(const HoofParkPoint *p,int n,uint8_t ink,int top,int bottom,int crown)
 {
-    if(!gs_record || gs_full || n<3 || n>10 || top<0 || bottom>H || top>=bottom) return 0;
+    if(!(crown ? gs_mask : gs_record) || gs_status || n<3 || n>10 || top<0 || bottom>H || top>=bottom) return 0;
     HoofGsPoint a[GS_CLIP_MAX],b[GS_CLIP_MAX];
     for(int i=0;i<n;i++) a[i]=(HoofGsPoint){p[i].x,p[i].y};
     n=hoof_gs_clip(a,n,b,0,0,1);
@@ -65,15 +71,27 @@ int ps2_hoof_terrain_polygon(const HoofParkPoint *p,int n,uint8_t ink,int top,in
     for(int i=1;i<n-1;i++){
         float area=(a[i].x-a[0].x)*(a[i+1].y-a[0].y)-(a[i].y-a[0].y)*(a[i+1].x-a[0].x);
         if(area>-0.001f && area<0.001f) continue;
-        if(gs_tri_count==GS_TRI_LIMIT){gs_full=1;return 0;}
-        gs_tri[gs_tri_count++]=(HoofGsTri){a[0],a[i],a[i+1],ink};
+        if(gs_tri_count==GS_TRI_LIMIT){
+            /* Optional crown detail can safely remain indexed without
+             * discarding all the ground that already fits this frame. */
+            if(crown) gs_tri_count=first;
+            else gs_status=HOOF_NATIVE_TERRAIN_LIMIT;
+            return 0;
+        }
+        gs_tri[gs_tri_count++]=(HoofGsTri){a[0],a[i],a[i+1],ink,crown};
     }
+    if(crown) gs_crown_count+=gs_tri_count-first;
     return gs_tri_count!=first;
 }
+int ps2_hoof_terrain_polygon(const HoofParkPoint *p,int n,uint8_t ink,int top,int bottom)
+{ return hoof_gs_polygon(p,n,ink,top,bottom,0); }
+int ps2_hoof_crown_triangle(const HoofParkPoint *p,uint8_t ink,int top,int bottom)
+{ return hoof_gs_polygon(p,3,ink,top,bottom,1); }
 static void hoof_gs_finish(void)
 {
     gs_mask=gs_record=0;
-    if(!gs_tri_count || gs_full) return;
+    if(gs_status==HOOF_NATIVE_TERRAIN_LIMIT){gs_terrain_fallbacks++;return;}
+    if(!gs_tri_count) return;
     /* Exact, half-open runs. Merge consecutive rows with one matching run.
      * Fragmented sprites remain independent. If over budget use only the
      * untouched backing image, rather than emitting half a composition. */
@@ -88,16 +106,18 @@ static void hoof_gs_finish(void)
             HoofGsRun *last=gs_run_count ? &gs_runs[gs_run_count-1] : NULL;
             if(last && last->l==l && last->r==x && last->b==y) last->b++;
             else {
-                if(gs_run_count==GS_OVER_LIMIT){gs_full=1;return;}
+                if(gs_run_count==GS_OVER_LIMIT){gs_status=HOOF_NATIVE_OVERLAY_LIMIT;gs_overlay_fallbacks++;return;}
                 gs_runs[gs_run_count++]=(HoofGsRun){l,y,x,y+1};
             }
         }
     }
+    gs_status=HOOF_NATIVE_ACTIVE;
+    gs_active_frames++;
 }
-static u64 hoof_gs_tint(uint8_t index,float y)
+static u64 hoof_gs_tint(uint8_t index,float y,int crown)
 {
     uint32_t rgba=ps2_clut_rgba(doomo_palette[index]);
-    unsigned k=218u+(unsigned)y/5u;
+    unsigned k=crown ? 243u-(unsigned)y/5u : 218u+(unsigned)y/5u;
     /* Keep the park palette and baked dusk colours. Mild distance grading
      * is interpolated by the GS between corners of the ground faces. */
     unsigned r=((rgba&255u)*k)>>8;
@@ -107,13 +127,13 @@ static u64 hoof_gs_tint(uint8_t index,float y)
 }
 static void hoof_gs_draw(GSGLOBAL *gs,float l,float t,float sx,float sy,u64 tint)
 {
-    if(gs_full || !gs_tri_count) return;
+    if(gs_status!=HOOF_NATIVE_ACTIVE) return;
     for(int i=0;i<gs_tri_count;i++){
         const HoofGsTri *p=&gs_tri[i];
         gsKit_prim_triangle_gouraud_3d(gs,
             l+p->a.x*sx,t+p->a.y*sy,1,l+p->b.x*sx,t+p->b.y*sy,1,
             l+p->c.x*sx,t+p->c.y*sy,1,
-            hoof_gs_tint(p->ink,p->a.y),hoof_gs_tint(p->ink,p->b.y),hoof_gs_tint(p->ink,p->c.y));
+            hoof_gs_tint(p->ink,p->a.y,p->crown),hoof_gs_tint(p->ink,p->b.y,p->crown),hoof_gs_tint(p->ink,p->c.y,p->crown));
     }
     for(int i=0;i<gs_run_count;i++){
         const HoofGsRun *p=&gs_runs[i];
