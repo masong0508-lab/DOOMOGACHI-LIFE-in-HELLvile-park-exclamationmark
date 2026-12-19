@@ -3,6 +3,7 @@
 #include <limits.h>
 #include <string.h>
 #include "game2d.h"
+#include "indexed_present.h"
 #include <dmaKit.h>
 #include "doomo/platform.h"
 #include "doomo/palette.h"
@@ -23,7 +24,7 @@ static uint32_t palette_ram[256];
 static uint8_t index_ram[PS2_GAME_W*PS2_GAME_H];
 static int palette_uploads, transfer_y, transfer_rows;
 enum { IMAGE_AT=8192, PALETTE_AT=262144 };
-static struct { int x0, y0, x1, y1; u64 color; } rects[2], picture;
+static struct { int x0, y0, x1, y1; u64 color; } rects[4], picture;
 
 #define CHECK(p) do { ++checks; if (!(p)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #p); failures++; } } while (0)
 
@@ -114,7 +115,7 @@ void gsKit_prim_sprite(GSGLOBAL *gs, float x0, float y0, float x1, float y1, int
 {
     (void)gs;
     (void)z;
-    if (fills < 2) {
+    if (fills < 4) {
         rects[fills].x0 = (int)x0;
         rects[fills].y0 = (int)y0;
         rects[fills].x1 = (int)x1;
@@ -142,31 +143,60 @@ void gsKit_prim_sprite_texture(GSGLOBAL *gs, GSTEXTURE *texture,
     pictures++;
 }
 
-static void present(GSGLOBAL *gs, int logic_frame, int left, int right, int top)
+/* Model GS nearest sampling of the presented sprite: a pixel at X takes
+ * texel floor((X - x0) * W / (x1 - x0)). Every texel column and row must
+ * cover exactly `scale` pixels, so no column or row is thinner. */
+static void check_uniform(int scale)
+{
+    int count[PS2_GAME_W > PS2_GAME_H ? PS2_GAME_W : PS2_GAME_H];
+    memset(count, 0, sizeof count);
+    for (int x = picture.x0; x < picture.x1; ++x)
+        count[(x - picture.x0) * PS2_GAME_W / (picture.x1 - picture.x0)]++;
+    for (int i = 0; i < PS2_GAME_W; ++i) CHECK(count[i] == scale);
+    memset(count, 0, sizeof count);
+    for (int y = picture.y0; y < picture.y1; ++y)
+        count[(y - picture.y0) * PS2_GAME_H / (picture.y1 - picture.y0)]++;
+    for (int i = 0; i < PS2_GAME_H; ++i) CHECK(count[i] == scale);
+}
+
+/* Every frame pixel is covered exactly once: by the picture or by one
+ * matte band. */
+static void check_coverage(const GSGLOBAL *gs, u64 matte)
+{
+    static uint8_t cover[480][640];
+    memset(cover, 0, sizeof cover);
+    for (int k = 0; k <= fills && k < 5; ++k) {
+        int x0, y0, x1, y1;
+        if (k == fills) { x0 = picture.x0; y0 = picture.y0; x1 = picture.x1; y1 = picture.y1; }
+        else {
+            x0 = rects[k].x0; y0 = rects[k].y0; x1 = rects[k].x1; y1 = rects[k].y1;
+            CHECK(rects[k].color == matte);
+        }
+        CHECK(x0 >= 0 && y0 >= 0 && x1 <= gs->Width && y1 <= gs->Height && x0 < x1 && y0 < y1);
+        for (int y = y0; y < y1 && y < 480; ++y) for (int x = x0; x < x1 && x < 640; ++x) cover[y][x]++;
+    }
+    int ok = 1;
+    for (int y = 0; y < gs->Height; ++y) for (int x = 0; x < gs->Width; ++x) if (cover[y][x] != 1) ok = 0;
+    CHECK(ok);
+}
+
+static void present(GSGLOBAL *gs, int logic_frame, int scale)
 {
     const u64 matte = GS_SETREG_RGBAQ(12, 9, 20, 0x80, 0);
+    int width = PS2_GAME_W * scale, height = PS2_GAME_H * scale;
+    int left = (gs->Width - width) / 2, top = (gs->Height - height) / 2;
     clears = fills = pictures = 0;
     ps2_game2d_present(gs, logic_frame);
     CHECK(clears == 0);
-    CHECK(pictures == 1 && picture.x0 == left && picture.x1 == right);
-    CHECK(picture.y0 == top && picture.y1 == gs->Height - top);
+    CHECK(pictures == 1 && picture.x0 == left && picture.x1 == left + width);
+    CHECK(picture.y0 == top && picture.y1 == top + height);
     CHECK(picture.color == GS_SETREG_RGBAQ(0x80, 0x80, 0x80, 0x80, 0));
-    if (left > 0) {
-        CHECK(fills == 2);
-        CHECK(rects[0].x0 == 0 && rects[0].x1 == left);
-        CHECK(rects[1].x0 == right && rects[1].x1 == gs->Width);
-        CHECK(rects[0].y0 == 0 && rects[0].y1 == gs->Height && rects[0].color == matte);
-        CHECK(rects[1].y0 == 0 && rects[1].y1 == gs->Height && rects[1].color == matte);
-    } else if (top > 0) {
-        CHECK(fills == 2);
-        CHECK(rects[0].y0 == 0 && rects[0].y1 == top);
-        CHECK(rects[1].y0 == gs->Height - top && rects[1].y1 == gs->Height);
-        CHECK(rects[0].x0 == 0 && rects[0].x1 == gs->Width && rects[0].color == matte);
-        CHECK(rects[1].x0 == 0 && rects[1].x1 == gs->Width && rects[1].color == matte);
-    } else CHECK(fills == 0);
+    CHECK(fills == (top > 0 ? 2 : 0) + (left > 0 ? 2 : 0));
+    check_uniform(scale);
+    check_coverage(gs, matte);
 }
 
-static void test_mode(int height, int left, int right, int top)
+static void test_mode(int height, int scale)
 {
     GSGLOBAL gs = { 640, height };
     uploads = palette_uploads = 0;
@@ -174,31 +204,31 @@ static void test_mode(int height, int left, int right, int top)
     plat_begin_frame();
     plat_clear(11);
     plat_end_frame();
-    present(&gs, 1, left, right, top);
+    present(&gs, 1, scale);
     CHECK(uploads == 1 && uploaded == 0xA21F && transfer_y==0 && transfer_rows==PS2_GAME_H);
 
-    present(&gs, 1, left, right, top);
+    present(&gs, 1, scale);
     CHECK(uploads == 1);
 
     plat_clear(0);
-    if (height == 448) {
-        present(&gs, 0, left, right, top);
+    if (height == 480) {
+        present(&gs, 0, scale);
         CHECK(uploads == 1 && uploaded == 0xA21F && transfer_y==0 && transfer_rows==PS2_GAME_H);
     }
-    present(&gs, 1, left, right, top);
+    present(&gs, 1, scale);
     CHECK(uploads == 2 && uploaded == 0x8000);
     ps2_indexed_fb[(PS2_GAME_H-1)*PS2_GAME_W+22]=11;
-    present(&gs,1,left,right,top);
+    present(&gs,1,scale);
     CHECK(uploads==3 && index_ram[(PS2_GAME_H-1)*PS2_GAME_W+22]==11);
     CHECK(transfer_y==PS2_GAME_H-1 && transfer_rows==1);
     /* Check an aligned row followed by a deferred mid-page change. */
     ps2_indexed_fb[64*PS2_GAME_W+4]=11;
-    present(&gs,1,left,right,top);
+    present(&gs,1,scale);
     CHECK(uploads==4 && transfer_y==64 && transfer_rows==1);
     ps2_indexed_fb[67*PS2_GAME_W+4]=11;
-    present(&gs,0,left,right,top);
+    present(&gs,0,scale);
     CHECK(uploads==4 && index_ram[67*PS2_GAME_W+4]==0);
-    present(&gs,1,left,right,top);
+    present(&gs,1,scale);
     CHECK(uploads==5 && transfer_y==67 && transfer_rows==1);
     CHECK(index_ram[67*PS2_GAME_W+4]==11 && index_ram[(PS2_GAME_H-1)*PS2_GAME_W+22]==11);
     CHECK(palette_uploads==1);
@@ -343,13 +373,24 @@ int main(void)
     test_text_edges();
     test_pad_icons();
 #endif
+    /* Both video modes now present a 640x480 frame: the original game
+     * at exactly 2x, Hoof at 2x (480x320) centred in the matte. An older
+     * 448-line frame would still get a whole-number scale (1x). */
 #ifdef DOOMO_HOOF_SLICE
-    test_mode(448, 0, 640, 11);
-    test_mode(480, 0, 640, 27);
+    test_mode(480, 2);
+    test_mode(448, 2);
 #else
-    test_mode(448, 22, 618, 0);
-    test_mode(480, 0, 640, 0);
+    test_mode(480, 2);
+    test_mode(448, 1);
 #endif
+    for (int fh = 160; fh <= 480; fh += 16) for (int fw = 240; fw <= 640; fw += 40) {
+        Ps2Fit f = ps2_integer_fit(fw, fh, PS2_GAME_W, PS2_GAME_H);
+        if (fw < PS2_GAME_W || fh < PS2_GAME_H) continue;
+        CHECK(f.width == PS2_GAME_W * f.scale && f.height == PS2_GAME_H * f.scale);
+        CHECK(f.width <= fw && f.height <= fh);
+        CHECK(PS2_GAME_W * (f.scale + 1) > fw || PS2_GAME_H * (f.scale + 1) > fh);
+        CHECK(f.left == (fw - f.width) / 2 && f.top == (fh - f.height) / 2);
+    }
     test_shadow_samples();
     test_image_matrix(&sprite, 11);
     /* Large, asymmetric and partly transparent. A zero silhouette

@@ -23,7 +23,7 @@ static uint8_t previous[W*H] __attribute__((aligned(64)));
 static u32 clut[256] __attribute__((aligned(64)));
 static int resident;
 static GSTEXTURE picture;
-static float picture_left, picture_top, picture_right, picture_bottom;
+static int picture_left, picture_top, picture_right, picture_bottom;
 static uint32_t frame_ticks;
 static uint32_t gs_upload_count;
 static uint8_t drawing;
@@ -178,20 +178,17 @@ void plat_checker(int x,int y,int w,int h,uint8_t c)
 }
 
 /* The sampler and the transfer share the GS pitch. For indexed storage
- * TBW is rounded to an even number of 64-texel units (a full GS page). */
+ * TBW is rounded to an even number of 64-texel units (a full GS page).
+ * The picture uses the largest whole-number scale that fits the frame,
+ * so nearest sampling gives every texel the same number of GS pixels. */
 int ps2_game2d_init(GSGLOBAL *gs)
 {
     unsigned i;
-    int height = gs->Height;
-    int width = (height * W / H) & ~1;
-    if (width > gs->Width) {
-        width = gs->Width;
-        height = (width * H / W) & ~1;
-    }
-    picture_left = (float)(gs->Width - width) / 2.0f;
-    picture_right = picture_left + (float)width;
-    picture_top = (float)(gs->Height - height) / 2.0f;
-    picture_bottom = picture_top + (float)height;
+    Ps2Fit fit = ps2_integer_fit(gs->Width, gs->Height, W, H);
+    picture_left = fit.left;
+    picture_right = fit.left + fit.width;
+    picture_top = fit.top;
+    picture_bottom = fit.top + fit.height;
     memset(&picture,0,sizeof picture);
     gs_upload_count=0;
     resident=0;
@@ -262,17 +259,21 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
             gs_upload_count++;
         }
     }
-    /* Both GS back buffers need a matte outside the fitted game surface. */
+    /* Both GS back buffers need a matte outside the fitted game surface:
+     * full-width bands above and below, then the two sides between them. */
     const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);
-    if (picture_left > 0.0f) {
-        gsKit_prim_sprite(gs,0.0f,0.0f,picture_left,picture_bottom,0,matte);
-        gsKit_prim_sprite(gs,picture_right,0.0f,(float)gs->Width,picture_bottom,0,matte);
-    } else if (picture_top > 0.0f) {
-        gsKit_prim_sprite(gs,0.0f,0.0f,picture_right,picture_top,0,matte);
-        gsKit_prim_sprite(gs,0.0f,picture_bottom,picture_right,(float)gs->Height,0,matte);
+    const float fw = (float)gs->Width, fh = (float)gs->Height;
+    const float l = (float)picture_left, r = (float)picture_right;
+    const float t = (float)picture_top, b = (float)picture_bottom;
+    if (picture_top > 0) {
+        gsKit_prim_sprite(gs,0.0f,0.0f,fw,t,0,matte);
+        gsKit_prim_sprite(gs,0.0f,b,fw,fh,0,matte);
     }
-    gsKit_prim_sprite_texture(gs,&picture,picture_left,picture_top,0.0f,0.0f,
-                              picture_right,picture_bottom,(float)W,(float)H,1,tint);
+    if (picture_left > 0) {
+        gsKit_prim_sprite(gs,0.0f,t,l,b,0,matte);
+        gsKit_prim_sprite(gs,r,t,fw,b,0,matte);
+    }
+    gsKit_prim_sprite_texture(gs,&picture,l,t,0.0f,0.0f,r,b,(float)W,(float)H,1,tint);
 }
 
 /* Sparse emulator diagnostics: a framebuffer checksum plus the true

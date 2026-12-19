@@ -30,8 +30,9 @@ Cross enters the district and performs the nearby activity. The D-pad or left
 stick walks, Select toggles the street view and overhead map, and Circle opens
 the notebook. At home, L1 switches resident and R1 rests. Start saves to the
 first memory card. The two 512-byte field records live in
-`mc0:/HOOF/FIELDA` and `mc0:/HOOF/FIELDB`. The GS displays the 240×160
-field viewport at its original aspect ratio. The Play! controller check boots
+`mc0:/HOOF/FIELDA` and `mc0:/HOOF/FIELDB`. The GS shows the 240×160
+picture at exactly 2× (480×320), centred in a dark matte, in both video
+modes. Every source pixel is a 2×2 block. The Play! controller check boots
 the shipping ISO, walks out of the home station, checks the field image, then
 cold-boots the same card and recovers the position and kit.
 
@@ -79,10 +80,16 @@ ELF: `ps2/build/doomogachi_ps2.elf` (launch on PCSX2 or on homebrew-enabled
 PS2 with ps2link/ps2client). The PS2 GitHub workflow compiles that ELF in
 the upstream `ps2dev/ps2dev` container and uploads it on success.
 
-The standard `doomogachi_ps2_game.iso` uses the 640×448 interlaced
-presentation. `doomogachi_ps2_game_480p.iso` uses 640×480 progressive
-scan and exactly doubles each 320×240 source pixel in both directions
-with nearest sampling. It applies to the title, interface, overworld,
+The standard `doomogachi_ps2_game.iso` uses a 640×480 interlaced
+field-mode frame. `doomogachi_ps2_game_480p.iso` uses 640×480 progressive
+scan. Both exactly double each 320×240 source pixel in both directions
+with nearest sampling. In 480i each field shows every other frame line,
+so each source row appears once in each field. The presenter always picks
+the largest whole-number scale that fits the frame and fills the rest
+with the matte, so no column or row is thinner than another. GS pixels
+are treated as square. On a 4:3 NTSC set a 640-pixel line spans about
+8/9 of the full picture width, so the image is about 9% narrower than 4:3.
+It applies to the title, interface, overworld,
 portraits, rooms, and combat through the same GS presentation path.
 Both images use the same memory-card format and 30-tick game loop.
 The video mode changes the GS screen buffers, while the compact
@@ -100,7 +107,7 @@ wheel revolution in each light.
 
 ## Verified functionality to aim for
 
-- GS: NTSC 640x448 interlaced field mode, double-buffered 2D screen.
+- GS: NTSC 640x480 interlaced field mode, double-buffered 2D screen.
 - PADMAN: DualShock 2 D-pad; Cross=A, Circle=B, Square=X,
   Triangle=Y, L/R shoulders, triggers, stick clicks, Start/Select;
   clean disconnection handling. The map is validated by a native test

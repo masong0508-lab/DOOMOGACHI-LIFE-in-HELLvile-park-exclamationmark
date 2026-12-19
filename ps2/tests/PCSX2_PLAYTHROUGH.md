@@ -19,7 +19,7 @@ checks below track the remaining release validation.
 - Optional Linux startup probe: `sh ps2/tools/pcsx2_boot_smoke.sh
   ps2/build/doomogachi_ps2_game.iso`. Its exit status never proves
   rendering, audio, controller control or save reliability.
-- Capture the 320x240 game image in both display modes, 640x448 interlaced
+- Capture the 320x240 game image in both display modes, 640x480 interlaced
   and 640x480 progressive, with timing for each scenario below.
 
 ## Acceptance walkthrough (not performed by the build)

@@ -255,7 +255,10 @@ int main(void)
     gs->Field=GS_FRAME;gs->Height=480;
 #else
     gs->Mode=GS_MODE_NTSC;gs->Interlace=GS_INTERLACED;
-    gs->Field=GS_FIELD;gs->Height=448;
+    /* gsKit's NTSC display is 480 lines (DH=480, MAGV=0). A 480-line
+     * field-mode frame shows every other line per field, so each game row
+     * is two whole frame lines, one in each field, exactly as in 480p. */
+    gs->Field=GS_FIELD;gs->Height=480;
 #endif
     /* Output is 16-bit RGB, matching our native RGB5551 frame texture.
      * Preserves gsKit VRAM for streaming sprites and avoids excessive

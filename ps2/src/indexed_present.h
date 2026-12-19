@@ -6,6 +6,22 @@
 
 typedef struct { int first_row, rows; } Ps2TextureRows;
 
+/* The largest whole-number scale that fits the GS frame, centred. Every
+ * source column and row then covers exactly `scale` GS pixels and lines.
+ * The rest of the frame is the matte. */
+typedef struct { int scale, left, top, width, height; } Ps2Fit;
+
+static inline Ps2Fit ps2_integer_fit(int frame_w, int frame_h, int w, int h)
+{
+    int sx = frame_w / w, sy = frame_h / h;
+    int scale = sx < sy ? sx : sy;
+    if (scale < 1) scale = 1;
+    Ps2Fit f = { scale, 0, 0, w * scale, h * scale };
+    if (f.width < frame_w) f.left = (frame_w - f.width) / 2;
+    if (f.height < frame_h) f.top = (frame_h - f.height) / 2;
+    return f;
+}
+
 static inline unsigned ps2_csm1_slot(unsigned index)
 {
     /* GS CSM1 interchanges the middle two groups of eight in each 32. */
