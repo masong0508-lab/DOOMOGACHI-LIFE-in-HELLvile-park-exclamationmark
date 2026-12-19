@@ -22,14 +22,16 @@ static struct {
     uint8_t r, g, b, a; float q, s, t;
     H3Vert v[3]; unsigned nv;
 } gs;
-unsigned long h3soft_pixels, h3soft_tris;
+unsigned long h3soft_pixels, h3soft_tris, h3soft_pick;
+int h3soft_pick_x = -1, h3soft_pick_y = -1;
+static unsigned long fog_tris;
 
 void h3soft_reset(void)
 {
     memset(h3soft_frame, 0, sizeof h3soft_frame);
     memset(zbuf, 0, sizeof zbuf);
     gs.scissor = (uint64_t)(H3_W-1) << 16 | (uint64_t)(H3_H-1) << 48;
-    h3soft_pixels = h3soft_tris = 0;
+    h3soft_pixels = h3soft_tris = fog_tris = 0;
 }
 
 void h3soft_upload(unsigned tbp, unsigned w, unsigned h, const uint32_t *rgba)
@@ -125,6 +127,7 @@ static void pixel(int x, int y, int c[4], uint32_t z)
         px |= (uint32_t)v << (8*k);
     }
     h3soft_frame[idx] = px;
+    if (x == h3soft_pick_x && y == h3soft_pick_y) h3soft_pick = fog_tris;
     if (zte && !((gs.zbuf >> 32) & 1)) zbuf[idx] = (uint16_t)z;
     ++h3soft_pixels;
 }
@@ -137,8 +140,9 @@ static float edge(const H3Vert *a, const H3Vert *b, float x, float y)
 static void triangle(const H3Vert *v0, const H3Vert *v1, const H3Vert *v2)
 {
     float area = edge(v0, v1, v2->x, v2->y);
-    if (fabsf(area) < 1e-6f) return;
     ++h3soft_tris;
+    if (gs.prim & H3_FGE) ++fog_tris;
+    if (fabsf(area) < 1e-6f) return;
     int sx0 = (int)(gs.scissor & 0x7ff), sx1 = (int)((gs.scissor >> 16) & 0x7ff);
     int sy0 = (int)((gs.scissor >> 32) & 0x7ff), sy1 = (int)((gs.scissor >> 48) & 0x7ff);
     float minx = fminf(v0->x, fminf(v1->x, v2->x)), maxx = fmaxf(v0->x, fmaxf(v1->x, v2->x));

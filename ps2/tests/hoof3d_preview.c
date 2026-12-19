@@ -61,6 +61,9 @@ int main(int argc, char **argv)
     unsigned end = h3_field_init(0x2800, (uint64_t)0x1c0 | (uint64_t)0x2 << 24);
     printf("static triangles %u, texture blocks %u (%u KiB)\n", h3_field_static_triangles(),
            end - 0x2800, (end - 0x2800) / 4);
+#ifdef H3_DEBUG
+    { extern void h3_debug(void); if (getenv("H3DBG")) { h3_debug(); return 0; } }
+#endif
     int bad = 0;
     for (int n = 0; n < only; ++n) {
         const View *v = &views[n];
@@ -90,7 +93,8 @@ int main(int argc, char **argv)
         h3_field_frame(&p, &hv, &st);
         h3_finish(&p);
         memset(h3soft_frame, 0, sizeof h3soft_frame);
-        h3soft_pixels = 0;
+        h3soft_reset();
+        if (getenv("PICKX")) { h3soft_pick_x = atoi(getenv("PICKX")); h3soft_pick_y = atoi(getenv("PICKY")); }
         if (p.overflow || !h3soft_run(packet, p.used)) { fprintf(stderr, "%s: bad packet\n", v->name); bad = 1; }
         uint32_t ink = pal(PAL_BLACK);
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
@@ -104,6 +108,9 @@ int main(int argc, char **argv)
             }
             h3soft_frame[y*H3_W+x] = c;
         }
+#ifdef H3_DEBUG
+        if (getenv("PICKX")) { extern int h3_dbg_tri; printf("pick tri %lu\n", h3soft_pick); h3_dbg_tri = (int)h3soft_pick - 1; h3_packet_reset(&p, packet, 200000); h3_field_frame(&p, &hv, &st); h3_dbg_tri = -1; }
+#endif
         printf("%-10s tris %5u (clipped %3u) verts %6u qwords %6u fill %7lu px (%.2f screens)\n",
                v->name, st.triangles, st.clipped, st.vertices, p.used, h3soft_pixels,
                h3soft_pixels / (double)(H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)));

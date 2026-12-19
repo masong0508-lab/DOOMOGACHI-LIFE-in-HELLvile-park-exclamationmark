@@ -92,7 +92,7 @@ static void soil(int w)
 {
     for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
         int n = noise(x, y, 8), m = vnoise(x, y, 8, w, 9);
-        uint32_t c = mix(R(PEACH,4), R(WOOD,5), m, 120 + (n & 15), 128);
+        uint32_t c = mix(R(PEACH,5), R(WOOD,6), m, 120 + (n & 15), 128);
         if (n > 240) c = mix(R(BONE,6), R(BONE,6), 0, 120, 128);
         buf[y*w+x] = c;
     }

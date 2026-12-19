@@ -378,11 +378,11 @@ static void terrain_cell(int col, int row)
         for (int k = 0; k < 4; ++k) {
             float x = col*CELL + (i + (k == 1 || k == 2)) * step, y = row*CELL + (j + (k >= 2)) * step;
             h[k] = ground(x, y);
-            if (h[k] < -4.5f) ++wet;
+            if (h[k] < -4.5f && water_depth(x, y) > 0.5f) ++wet;
             if (h[k] > -0.5f) ++dry;
         }
         if (wet == 4) continue;  /* open water: the pond plane and reflections show */
-        int bank = t == '~' || dry < 4;
+        int bank = (t == '~' || dry < 4) && water_depth(col*CELL + (i + 0.5f) * step, row*CELL + (j + 0.5f) * step) > -12;
         material(bank ? H3T_SAND : tex, M_OPAQUE, bank ? RAMP(PEACH,6) : base, tex == H3T_GRASS && !bank ? 56 : 64);
         if (!bank && tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
         for (int k = 0; k < 4; ++k) {
@@ -1116,7 +1116,7 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
 /* Plane value >= 0 is inside: near, then the four guard-band sides. */
 static float plane(const CV *c, int k)
 {
-    const float G = 1500.0f;
+    const float G = 1000.0f;  /* keeps x+2048 and y+2048 inside 4096 */
     switch (k) {
     case 0: return c->d - NEAR;
     case 1: return (G + CX) * c->d / FOCAL + c->vx;
@@ -1143,6 +1143,9 @@ static void draw_tri(H3Packet *p, const WV *w, int textured)
         if (out) inside = 0;
     }
     if (inside) {
+#ifdef H3_DEBUG
+        { extern int h3_dbg_tri; if ((int)stats->triangles == h3_dbg_tri) { extern void h3_dbg_print(const WV *); h3_dbg_print(w); } }
+#endif
         for (int i = 0; i < 3; ++i) project(p, &c[i], textured);
         stats->triangles++;
         return;
@@ -1163,6 +1166,9 @@ static void draw_tri(H3Packet *p, const WV *w, int textured)
         memcpy(a, b, sizeof(CV) * (size_t)n);
     }
     stats->clipped++;
+#ifdef H3_DEBUG
+    { extern int h3_dbg_tri; if ((int)stats->triangles <= h3_dbg_tri && (int)stats->triangles + n - 2 > h3_dbg_tri) { extern void h3_dbg_print(const WV *); printf("clipped "); h3_dbg_print(w); } }
+#endif
     for (int i = 1; i + 1 < n; ++i) {
         project(p, &a[0], textured); project(p, &a[i], textured); project(p, &a[i+1], textured);
         stats->triangles++;
@@ -1231,6 +1237,9 @@ static void cull(int walker_x, int walker_y)
             o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20)
             hide = 1;
         if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
+        /* Nothing tall may stand between the lens and the walker. */
+        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR) && near_d < ARM - 20 &&
+            o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
         if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
         o->hidden = (uint8_t)hide;
@@ -1561,3 +1570,16 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     h3_ad(p, H3_DTHE, 0);
     stats->qwords = p->used;
 }
+#ifdef H3_DEBUG
+#include <stdio.h>
+int h3_dbg_tri = -1;
+void h3_dbg_print(const WV *v) { printf("PICK %.0f,%.0f,%.1f %.0f,%.0f,%.1f %.0f,%.0f,%.1f\n", v[0].x,v[0].y,v[0].z,v[1].x,v[1].y,v[1].z,v[2].x,v[2].y,v[2].z); }
+void h3_debug(void)
+{
+    for (unsigned i = 0; i < world.n; ++i) {
+        WV *v = &world.v[i*3];
+        if (v->x > 1000 && v->x < 1200 && v->y > 260 && v->y < 300)
+            printf("b%d t%d o%u k%d  %.0f %.0f %.1f\n", world.bucket[i] / (H3T_COUNT+1), world.bucket[i] % (H3T_COUNT+1), world.obj[i], objects[world.obj[i]].kind, v->x, v->y, v->z);
+    }
+}
+#endif
