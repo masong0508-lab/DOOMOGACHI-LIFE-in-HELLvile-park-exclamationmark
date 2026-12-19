@@ -30,9 +30,22 @@ typedef struct {
     unsigned start[BUCKETS + 1];
 } Pool;
 enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
-static WV static_v[STATIC_TRIS*3], sort_v[(STATIC_TRIS+DYN_TRIS)*3];
-static uint8_t static_b[STATIC_TRIS], sort_b[STATIC_TRIS+DYN_TRIS];
-static uint16_t static_o[STATIC_TRIS], sort_o[STATIC_TRIS+DYN_TRIS];
+static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
+static uint8_t sort_b[STATIC_TRIS+DYN_TRIS];
+static uint16_t sort_o[STATIC_TRIS+DYN_TRIS];
+#ifdef HOOF_PVR_FIELD
+/* Dreamcast builds the static mesh in its final storage. It only needs
+ * a boot-time triangle permutation, not a second full copy of the mesh. */
+typedef char static_tri_index_fits_u16[STATIC_TRIS <= UINT16_MAX ? 1 : -1];
+static uint16_t sort_destination[STATIC_TRIS];
+#define static_v sort_v
+#define static_b sort_b
+#define static_o sort_o
+#else
+static WV static_v[STATIC_TRIS*3];
+static uint8_t static_b[STATIC_TRIS];
+static uint16_t static_o[STATIC_TRIS];
+#endif
 static WV dyn_v[DYN_TRIS*3];
 static uint8_t dyn_b[DYN_TRIS];
 static uint16_t dyn_o[DYN_TRIS];
@@ -1019,6 +1032,30 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     for (unsigned i = 0; i < pl->n; ++i) count[pl->bucket[i] + 1]++;
     for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
     memcpy(pl->start, count, sizeof pl->start);
+#ifdef HOOF_PVR_FIELD
+    if (pl == &world) {
+        /* Compute every destination before moving anything. Assigning
+         * slots in emission order keeps the original stable bucket order. */
+        for (unsigned i = 0; i < pl->n; ++i)
+            sort_destination[i] = (uint16_t)count[pl->bucket[i]]++;
+        for (unsigned i = 0; i < pl->n; ++i) {
+            unsigned d;
+            while ((d = sort_destination[i]) != i) {
+                WV tri[3];
+                uint8_t b = tb[i];
+                uint16_t o = to[i];
+                memcpy(tri, &tv[i*3], sizeof tri);
+                memcpy(&tv[i*3], &tv[d*3], sizeof tri);
+                memcpy(&tv[d*3], tri, sizeof tri);
+                tb[i] = tb[d]; tb[d] = b;
+                to[i] = to[d]; to[d] = o;
+                sort_destination[i] = sort_destination[d];
+                sort_destination[d] = (uint16_t)d;
+            }
+        }
+        return;
+    }
+#endif
     for (unsigned i = 0; i < pl->n; ++i) {
         unsigned d = count[pl->bucket[i]]++;
         memcpy(&tv[d*3], &pl->v[i*3], sizeof(WV) * 3);

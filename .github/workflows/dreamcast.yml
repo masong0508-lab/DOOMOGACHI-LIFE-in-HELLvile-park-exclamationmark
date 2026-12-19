@@ -6,7 +6,7 @@ name: Dreamcast console CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, dot/hoof-console-gpu]
+    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram]
     paths:
       - "dc/**"
       - "core/**"
@@ -111,7 +111,7 @@ jobs:
         run: make -C dc hoof-flycast
 
       - name: Build and play the experimental Hoof PVR disc
-        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        if: (github.ref == 'refs/heads/dot/hoof-console-gpu' || github.ref == 'refs/heads/dot/hoof-dc-ram')
         run: |
           set -euo pipefail
           make -C dc -j"$(nproc)" DC_HOOF_FIELD=pvr hoof
@@ -121,7 +121,7 @@ jobs:
           (cd dc/build/hoof-pvr && sha256sum hoof.cdi > SHA256SUMS.txt)
 
       - name: Upload experimental Hoof Dreamcast PVR disc
-        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        if: (github.ref == 'refs/heads/dot/hoof-console-gpu' || github.ref == 'refs/heads/dot/hoof-dc-ram')
         uses: actions/upload-artifact@v4
         with:
           name: hoof-dreamcast-native-pvr
@@ -132,7 +132,7 @@ jobs:
           if-no-files-found: error
 
       - name: Retain experimental Hoof PVR Flycast evidence
-        if: ${{ always() && github.ref == 'refs/heads/dot/hoof-console-gpu' }}
+        if: ${{ always() && (github.ref == 'refs/heads/dot/hoof-console-gpu' || github.ref == 'refs/heads/dot/hoof-dc-ram') }}
         uses: actions/upload-artifact@v4
         with:
           name: hoof-dreamcast-native-pvr-evidence
