@@ -1,8 +1,8 @@
 From b0a4b3ad674a9cf3130acb838d0348e171e1d93e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:19:18 +0000
-Subject: [PATCH] PS1: show the last column and row of 3D billboards and house
- sprites
+Subject: [PATCH 1/2] PS1: show the last column and row of 3D billboards and
+ house sprites
 
 r3_billboard() and the house's billboard() gave POLY_FT4 inclusive UVs
 (u + tw - 1, v + th - 1). The GPU never draws a quad's last pixel column
@@ -99,6 +99,38 @@ index efff0b72..aaacd045 100644
      p->tpage = tr.tpage;
      p->clut = tr.clut;
      put(c, p, slot);
+-- 
+2.43.0
+
+
+From 1a83335c1c864819457866039885ffa2ccf41fae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:56:10 +0000
+Subject: [PATCH 2/2] SPRITES status: PS1 billboard UV fix and the Hoof 2x
+ presentation proposal
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 8cc142c2..d46f7777 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -25,4 +25,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+ 
+ ## Notes
+ 
+-* (none yet)
++* PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
++  POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
++  (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
++* PS1 Hoof: no drawing glitch found. Its 240x160 frame sits 1:1 in a 320x240 screen. Proposal:
++  a 640x480 interlaced mode with one GPU POLY_FT4 at exact 2x (480x320, 80 px border). That is
++  aspect-correct with no field flicker and costs no CPU, but it needs a single interlaced buffer
++  drawn just after vblank, plus new harness reference frames.
 -- 
 2.43.0
 

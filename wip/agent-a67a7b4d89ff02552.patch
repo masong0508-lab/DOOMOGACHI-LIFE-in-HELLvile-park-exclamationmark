@@ -1,7 +1,7 @@
 From b0d362d3b55dfd42d8798e16b1515cbfc1c2a6eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 22:02:12 +0000
-Subject: [PATCH 1/4] DC host runner: no dialogue band, as on the disc (shadow
+Subject: [PATCH 1/5] DC host runner: no dialogue band, as on the disc (shadow
  darkened twice)
 
 The disc has no plat_hold_band, so it draws every frame under a dialogue
@@ -43,7 +43,7 @@ index 9b80e31d..72f897a1 100644
 From e2138c39da696b67904fb7009ebb3513f5d372e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 18 Dec 2026 22:02:12 +0000
-Subject: [PATCH 2/4] Hoof DC host test: HOOF_NAT=1 also writes each shot's
+Subject: [PATCH 2/5] Hoof DC host test: HOOF_NAT=1 also writes each shot's
  native frame
 
 NAME_nat.png is the native reference of the same tick (the 240x160 field
@@ -77,7 +77,7 @@ index e847be62..afed7442 100644
 From 74d8aab481c990c0572c0ffe413e3c8fdabddcd5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:13:30 +0000
-Subject: [PATCH 3/4] Hoof DC host test: HOOF_EVERY=1 compares every frame with
+Subject: [PATCH 3/5] Hoof DC host test: HOOF_EVERY=1 compares every frame with
  native
 
 Each tick's software-PVR picture against the native frame of the same
@@ -171,7 +171,7 @@ index afed7442..36d89f5b 100644
 From 7ef6005677756ee0454838ce272a20f9a0fda4b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:13:40 +0000
-Subject: [PATCH 4/4] SPRITES: the Dreamcast audit's findings so far
+Subject: [PATCH 4/5] SPRITES: the Dreamcast audit's findings so far
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
@@ -204,6 +204,34 @@ index 8cc142c2..0500dfe9 100644
 +  different house. Open, unresolved without a console: along wall edges Flycast and the host model
 +  disagree on a 1-4 pixel band where a billboard meets a building edge (story_ch2 ch2_after_gate cat,
 +  side_sample_a s117 pet's last row under its blob shadow).
+-- 
+2.43.0
+
+
+From 5a4ff792b33497448b167c1caa4795923ca6800c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:03:22 +0000
+Subject: [PATCH 5/5] SPRITES: Dreamcast Flycast runs after the host runner fix
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 0500dfe9..c31931a3 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -41,3 +41,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+   different house. Open, unresolved without a console: along wall edges Flycast and the host model
+   disagree on a 1-4 pixel band where a billboard meets a building edge (story_ch2 ch2_after_gate cat,
+   side_sample_a s117 pet's last row under its blob shadow).
++* Dreamcast on Flycast (2026-12-19, after 7add6019): `make -C dc`, `make -C dc hoof`, `hoof-flycast` (96
++  captures) and `ow-test` pass; no tick over 33.3 ms except fp_island's known loading tick. With the
++  host runner fix, story_ch1's worst Flycast-vs-host shot is 99.975 % (was 98.675 %). The two edge
++  bands above stay inside the documented PVR-vs-rasteriser edge tolerance; which side a console
++  matches is owed on hardware.
 -- 
 2.43.0
 

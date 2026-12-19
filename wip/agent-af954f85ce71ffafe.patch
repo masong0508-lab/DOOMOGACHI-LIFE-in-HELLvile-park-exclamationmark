@@ -1,0 +1,328 @@
+From 904cb691292ba4c001d02a70a32ce177ca3d2865 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:56:12 +0000
+Subject: [PATCH 1/4] Plan the Hoof field 3D overhaul from a GBA survey and
+ profile
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/sequel/FIELD_3D_OVERHAUL.md | 43 ++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+ create mode 100644 docs/sequel/FIELD_3D_OVERHAUL.md
+
+diff --git a/docs/sequel/FIELD_3D_OVERHAUL.md b/docs/sequel/FIELD_3D_OVERHAUL.md
+new file mode 100644
+index 00000000..fa7e3a20
+--- /dev/null
++++ b/docs/sequel/FIELD_3D_OVERHAUL.md
+@@ -0,0 +1,43 @@
++# Hoof field: 3D overhaul plan (phase 1)
++
++Owner's ask: make the 3D in Hoof look better and more advanced. Keep the cosy United Park
++look and palette. Phase 1 is the shared software renderer (`sequel/slice/park_view.c`)
++that every port draws. A PS2 hardware (GS) renderer is a separate stream in `ps2/**`.
++
++## Survey (GBA, December 19, 2026)
++
++Contact sheet: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-before.png`
++(home, avenue, bandstand, market, lab, basin, west rim, east soil, woodland, three ponds,
++the lobby, Gate Dash, Firefly Rush and Star Catch).
++
++What looks weak:
++* Open grass is one flat colour from the feet to the horizon (basin, pond, meadow shots).
++  It gives no sense of depth or material.
++* The near and far colour banks switch at one depth. The switch reads as a hard line.
++* The sky is two flat bands. Nothing moves in it.
++* Trees and props float: no shadow under trees.
++* The Firefly Rush meadow is one flat teal.
++
++## Frame cost now (GBA, 20 district-walk legs, Riley and Jules)
++
++Frame work is 21–27.7 ms a leg (avenue near home is heaviest). Some avenue frames already
++reach 33.5 ms. The budget is 33.3 ms for 30 fps. Profile at home: `fill_band` 17%,
++`hoof_park_view` 7%, `terrain` 6%, `plat_clear` 5%, HUD text 5%.
++So every shared upgrade must cost well under 1 ms on the avenue.
++
++## Ranked upgrades
++
++| Rank | Upgrade | Look gain | GBA cost | Where |
++|---|---|---|---|---|
++| 1 | Ground rows graded by depth: mown stripes fixed to the world, dithered haze to the horizon | Large: every open view gains depth and material | One word fill per field row (~0.3 ms) | Shared |
++| 2 | Sky: dithered gradient in the baked ridge, drifting cloud puffs | Medium: lively sky | Bake once; a few rects a frame | Shared |
++| 3 | Tree contact shadows (soft dark patch) | Medium: trees sit on the ground | One hexagon per near tree | Shared |
++| 4 | Dithered blend between the near and far colour banks | Medium: removes the hard line | Free on GBA (word pattern); extra checker on other ports | Shared |
++| 5 | Dusk meadow graded the same way as day | Medium for Firefly Rush | Same as 1 | Shared |
++| 6 | Base shading on walls (contact darkening) | Small | One checker per facade | Shared |
++| 7 | Camera easing and walk bob | Medium feel | Small, but changes test hashes | Shared, later |
++| 8 | PS1 GPU path: gouraud ground and sky, textured grass | Large on PS1 | GPU only | Phase 2 |
++| 9 | Dreamcast PVR path: 640x480, filtered textures, fog table | Large on Dreamcast | GPU only | Phase 2 |
++| 10 | PS2 GS renderer | Large on PS2 | GPU only | Started by its own stream |
++
++Order: 1, 2, 3, then 4–6 if the avenue still has headroom.
+-- 
+2.43.0
+
+
+From 5ef0feabfc564dc3dccafc72a16406403ff4a135 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:00:01 +0000
+Subject: [PATCH 2/4] Hoof field: grade the lawn by depth with world-fixed mown
+ stripes and far haze
+
+Each field row samples the ground at its own distance. Rows alternate
+two-colour dithered mown stripes fixed to the world and dither into the
+distant bank toward the horizon. On GBA the rows replace the full-page
+clear (DMA from an IWRAM word): +0.3 ms mean over the 20 district walks,
+all at 30.0 fps. No RAM change beyond one IWRAM word.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/slice/park_view.c      | 41 +++++++++++++++++++++++++++++++++++
+ sequel/slice/test_game.c      |  4 ++++
+ sequel/slice/test_park_view.c |  7 ++++++
+ 3 files changed, 52 insertions(+)
+
+diff --git a/sequel/slice/park_view.c b/sequel/slice/park_view.c
+index 219a604d..e49b7465 100644
+--- a/sequel/slice/park_view.c
++++ b/sequel/slice/park_view.c
+@@ -453,13 +453,54 @@ static void blit_ridge(int dusk, int scroll)
+ }
+ #endif
+ 
++/* Open grass is graded by depth. Each field row samples the lawn at its
++ * own ground distance: mown stripes stay fixed to the world as the walker
++ * moves, and the far rows dither into the distant colour bank. On GBA a
++ * two-colour row costs the same word stores as a plain one. */
++static void ground_row(int y, uint8_t a, uint8_t b)
++{
++#ifdef DOOMO_PLATFORM_GBA
++    uint32_t ink = (y & 1) ? (uint32_t)b | a << 8 : (uint32_t)a | b << 8;
++    /* DMA reads the fixed source word every cycle: keep it in IWRAM. */
++    IWRAM_BSS static volatile uint32_t word;
++    word = ink | ink << 16;
++    dma3_fill32((uint32_t *)gba_back + y * (WIDTH / 4), &word, WIDTH / 4);
++#else
++    plat_rect(0, y, WIDTH, 1, a);
++    if (b != a) plat_checker(y & 1, y, WIDTH - (y & 1), 1, b);
++#endif
++}
++
++static void lawn(void)
++{
++    uint8_t near = park_light_rows[0][COL(GRASS,4)];
++    uint8_t mown = park_light_rows[0][COL(GRASS,5)];
++    uint8_t far = park_light_rows[1][COL(GRASS,4)];
++    uint8_t haze = park_light_rows[1][COL(GRASS,5)];
++    int lift = camera_z * FOCAL;
++    for (int y = TOP + SKY_ROWS; y < BOTTOM; ++y) {
++        int depth = (lift * reciprocal[y - HORIZON]) >> 15;
++        int stripe = ((camera_y - depth) >> 5) & 1;
++        if (depth > 640) ground_row(y, far, (y & 2) ? haze : far);
++        else if (depth > 470) ground_row(y, near, far);
++        else ground_row(y, near, stripe ? mown : near);
++    }
++}
++
+ static void skyline(int dusk)
+ {
+ #ifndef DOOMO_PLATFORM_GBA
+     static int baked=-1;
+     if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
+ #endif
++#ifdef DOOMO_PLATFORM_GBA
++    /* The ridge and lawn cover every field row; clear only the HUD bands. */
++    plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
++    plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
++#else
+     plat_clear(park_surface_ink(COL(GRASS,4),0));
++#endif
++    if (!plat_draw_skipped()) lawn();
+     int scroll=(camera_x/16)&~1;
+ #ifdef DOOMO_PLATFORM_GBA
+     blit_ridge(dusk,scroll);
+diff --git a/sequel/slice/test_game.c b/sequel/slice/test_game.c
+index 3671a634..b3442e77 100644
+--- a/sequel/slice/test_game.c
++++ b/sequel/slice/test_game.c
+@@ -103,6 +103,10 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
+ {
+     (void)x; (void)y; (void)w; (void)h; (void)color;
+ }
++void plat_checker(int x,int y,int w,int h,uint8_t color)
++{
++    (void)x; (void)y; (void)w; (void)h; (void)color;
++}
+ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t color)
+ {
+     (void)x; (void)flags; (void)color;
+diff --git a/sequel/slice/test_park_view.c b/sequel/slice/test_park_view.c
+index 023d0853..e18855a6 100644
+--- a/sequel/slice/test_park_view.c
++++ b/sequel/slice/test_park_view.c
+@@ -33,6 +33,13 @@ void plat_rect(int x, int y, int w, int h, uint8_t color)
+     for (int row = top; row < bottom; ++row)
+         memset(&pixels[row][left], color, (size_t)(right - left));
+ }
++void plat_checker(int x, int y, int w, int h, uint8_t color)
++{
++    for (int j = 0; j < h; ++j)
++        for (int i = (j & 1); i < w; i += 2)
++            if (x+i >= 0 && x+i < 240 && y+j >= 0 && y+j < 160) pixels[y+j][x+i] = color;
++}
++int plat_draw_skipped(void) { return 0; }
+ void plat_text(int x, int y, const char *s, uint8_t color)
+ {
+     (void)x; (void)y; (void)s; (void)color;
+-- 
+2.43.0
+
+
+From 18c0a4839de32da8673db7364f419db176a6d165 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:03:10 +0000
+Subject: [PATCH 3/4] Hoof field: graded dithered sky, drifting cumulus and
+ hedge and pond-tree shadows
+
+The baked ridge sky now steps from a deeper zenith to a pale horizon with
+dithered row pairs (bake-time only). Three cloud puffs drift east with
+their own parallax. Hedges throw a south-east shadow strip onto the lawn
+and the pond trees get a contact shadow. GBA: +0.45 ms mean over the 20
+district walks (25.80 ms vs 25.04 ms before the overhaul), 30.0 fps on
+every leg; no RAM change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/slice/park_view.c | 29 +++++++++++++++++++++++++++--
+ 1 file changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/sequel/slice/park_view.c b/sequel/slice/park_view.c
+index e49b7465..30bac3c3 100644
+--- a/sequel/slice/park_view.c
++++ b/sequel/slice/park_view.c
+@@ -408,8 +408,13 @@ static void bake_sky(int dusk)
+             tip += (wx&3)==0 ? 0 : (wx&3)==2 ? 2 : 1;
+             for (int y=0; y<SKY_ROWS; ++y) {
+                 uint8_t ink;
+-                if (dusk) ink=y<6 ? COL(VAPE,2) : y<13 ? COL(VAPE,4) : COL(PASTEL_PINK,4);
+-                else ink=y<8 ? COL(SKY,6) : COL(SKY,7);
++                /* Graded sky: deeper at the zenith, paler toward the
++                 * ridge, with one dithered row pair at each step. */
++                int odd=(wx+y)&1;
++                if (dusk) ink=y<5 || (y<7 && odd) ? COL(VAPE,2) :
++                              y<12 || (y<14 && odd) ? COL(VAPE,4) : COL(PASTEL_PINK,4);
++                else ink=y<3 || (y<5 && odd) ? COL(SKY,5) :
++                         y<8 || (y<10 && odd) ? COL(SKY,6) : COL(SKY,7);
+                 /* Narrow horizontal cloud shelves separate the far peaks. */
+                 int cloud=(wx+(y<7 ? 0 : 103))&127;
+                 if ((y==4 && cloud>5 && cloud<30) || (y==5 && cloud<45) ||
+@@ -508,6 +513,19 @@ static void skyline(int dusk)
+     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
+         plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
+ #endif
++    /* Three cumulus puffs drift east and slide slower than the ridge. */
++    static unsigned drift;
++    ++drift;
++    for (int i=0; i<3; ++i) {
++        int w=22+i*9, cx=(int)((i*131+drift/6u+(unsigned)(camera_x*(i+1))/64u)%330u)-45;
++        int cy=TOP+2+((i*5)&7);
++        uint8_t body=dusk ? COL(PASTEL_PINK,5) : COL(BONE,7);
++        uint8_t belly=dusk ? COL(VAPE,4) : COL(SKY,7);
++        plat_rect(cx+w/4,cy-2,w/3,2,body);
++        plat_rect(cx+w/2,cy-3,w/4,1,body);
++        plat_rect(cx,cy,w,2,body);
++        plat_rect(cx+2,cy+2,w-4,1,belly);
++    }
+     int sun=174-camera_x/56, y=TOP+1;
+     uint8_t glow=dusk ? COL(BONE,7) : COL(CANDY,7);
+     plat_rect(sun+1,y,5,1,glow);
+@@ -1181,6 +1199,12 @@ static void hedge(int west, int east, int row, int player_y)
+         box(l,r,back,front,z,z+11,COL(GRASS,3),COL(MINT,2),COL(MINT,3));
+         return;
+     }
++    /* The low western sun throws each hedge's shadow south-east onto the
++     * lawn, so the woodland sits on the ground instead of floating. */
++    if (camera_y-front<400 && front+12<camera_y-NEAR_Z) {
++        horizontal(l+10,front,r+12,front+12,z,COL(GRASS,3));
++        if (r+12<camera_x+(camera_y-back)) horizontal(r,back+10,r+12,front,z,COL(GRASS,3));
++    }
+     if (back>player_y && l<camera_x-SHOULDER+32 && r>camera_x-SHOULDER-32) {
+         hedge_bank(l,camera_x-SHOULDER-32,back,front,z);
+         l=camera_x-SHOULDER+32;
+@@ -1216,6 +1240,7 @@ static void pond_scenery(void)
+                 triangle(b,c,(World){ax+1,ay,-3},COL(GRASS,5));
+             }
+         }
++        if (depth<470) contact_shadow(x+12,y+4,22,10);
+         tree(x,y,0,3);
+         if (depth<470) pond_reeds(x-30,y+14);
+     }
+-- 
+2.43.0
+
+
+From 617504655759af569664317dafb75ecfc2842d2a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:05:46 +0000
+Subject: [PATCH 4/4] Hoof field: tie cloud drift to the camera so a still view
+ redraws identically
+
+The overview return test compares two still field frames. Clouds now move
+only with the walker (their own parallax), and the PS2 host build no
+longer needs plat_draw_skipped (GBA-only guard).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/slice/park_view.c      | 9 +++++----
+ sequel/slice/test_park_view.c | 1 -
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/sequel/slice/park_view.c b/sequel/slice/park_view.c
+index 30bac3c3..28d29a01 100644
+--- a/sequel/slice/park_view.c
++++ b/sequel/slice/park_view.c
+@@ -502,10 +502,11 @@ static void skyline(int dusk)
+     /* The ridge and lawn cover every field row; clear only the HUD bands. */
+     plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
+     plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
++    if (!plat_draw_skipped()) lawn();
+ #else
+     plat_clear(park_surface_ink(COL(GRASS,4),0));
++    lawn();
+ #endif
+-    if (!plat_draw_skipped()) lawn();
+     int scroll=(camera_x/16)&~1;
+ #ifdef DOOMO_PLATFORM_GBA
+     blit_ridge(dusk,scroll);
+@@ -513,9 +514,9 @@ static void skyline(int dusk)
+     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
+         plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
+ #endif
+-    /* Three cumulus puffs drift east and slide slower than the ridge. */
+-    static unsigned drift;
+-    ++drift;
++    /* Three cumulus puffs at different heights slide past at their own
++     * parallax as the walker moves. A still view is redrawn identically. */
++    unsigned drift=(unsigned)camera_y/8u;
+     for (int i=0; i<3; ++i) {
+         int w=22+i*9, cx=(int)((i*131+drift/6u+(unsigned)(camera_x*(i+1))/64u)%330u)-45;
+         int cy=TOP+2+((i*5)&7);
+diff --git a/sequel/slice/test_park_view.c b/sequel/slice/test_park_view.c
+index e18855a6..3f01f568 100644
+--- a/sequel/slice/test_park_view.c
++++ b/sequel/slice/test_park_view.c
+@@ -39,7 +39,6 @@ void plat_checker(int x, int y, int w, int h, uint8_t color)
+         for (int i = (j & 1); i < w; i += 2)
+             if (x+i >= 0 && x+i < 240 && y+j >= 0 && y+j < 160) pixels[y+j][x+i] = color;
+ }
+-int plat_draw_skipped(void) { return 0; }
+ void plat_text(int x, int y, const char *s, uint8_t color)
+ {
+     (void)x; (void)y; (void)s; (void)color;
+-- 
+2.43.0
+
