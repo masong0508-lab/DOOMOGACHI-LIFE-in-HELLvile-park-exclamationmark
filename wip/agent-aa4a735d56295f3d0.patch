@@ -1,0 +1,39 @@
+From f9d821933721898b0853d6efbf75e6e3415d2376 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:35:43 +0000
+Subject: [PATCH] Hoof PS1: draw the shared plat_checker dither (park_view's
+ sky bands needed it to link)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/main.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index 08f7ec18..45be6657 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -67,6 +67,19 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
+ 
+ void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
+ 
++/* Every other pixel, starting one pixel later on odd rows (the shared
++ * platform.h dither the dusk sky bands use). */
++void plat_checker(int x,int y,int w,int h,uint8_t color)
++{
++    uint16_t rgb=doomo_palette[color];
++    for (int j=0;j<h;j++) {
++        int yy=y+j;
++        if ((unsigned)yy>=H) continue;
++        for (int px=x+(j&1);px<x+w;px+=2)
++            if ((unsigned)px<W) frame[yy][px]=rgb;
++    }
++}
++
+ void plat_text(int x,int y,const char *s,uint8_t color)
+ {
+     for (;*s;s++,x+=FONT_ADVANCE) {
+-- 
+2.43.0
+
