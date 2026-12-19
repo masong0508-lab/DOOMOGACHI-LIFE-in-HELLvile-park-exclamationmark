@@ -181,6 +181,21 @@ jobs:
             ps2/build/hoof_ps2_gs.iso
             ps2/build/hoof_ps2_480p_gs.iso
           if-no-files-found: error
+      - name: Build experimental GS terrain discs
+        if: github.ref_name == 'dot/hoof-ps2-native'
+        run: |
+          make -C ps2 -j2 hoof-disc HOOF_NATIVE=1
+          make -C ps2 -j2 hoof-disc HOOF_NATIVE=1 PS2_VIDEO=480p
+      - name: Upload separately labelled native terrain discs
+        if: github.ref_name == 'dot/hoof-ps2-native'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-ps2-native
+          path: |
+            ps2/build/hoof_ps2_native.elf
+            ps2/build/hoof_ps2_native.iso
+            ps2/build/hoof_ps2_native_480p.iso
+          if-no-files-found: error
 
   ps2-elf:
     name: PS2 ELF (EE/gsKit/PADMAN)
@@ -375,7 +390,11 @@ jobs:
 
 
   hoof-play:
-    name: Hoof disc controller and cold-boot save
+    name: Hoof disc controller and cold-boot save (${{ matrix.mode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(github.ref_name == 'dot/hoof-ps2-native' && '["stable","native","native-480p"]' || '["stable"]') }}
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
     # Keep the full 637 seconds of input waits even on a cold Flatpak install.
@@ -389,7 +408,7 @@ jobs:
       - name: Retrieve the Hoof disc compiled in this workflow
         uses: actions/download-artifact@v4
         with:
-          name: hoof-ps2
+          name: ${{ matrix.mode == 'stable' && 'hoof-ps2' || 'hoof-ps2-native' }}
           path: ps2/build/hoof-release
       - name: Restore the verified emulator
         id: play
@@ -446,12 +465,15 @@ jobs:
             echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
           fi
       - name: Play Hoof from disc and recover the same walk after reboot
+        env:
+          HOOF_ISO: ${{ matrix.mode == 'native-480p' && 'hoof_ps2_native_480p.iso' || matrix.mode == 'native' && 'hoof_ps2_native.iso' || 'hoof_ps2.iso' }}
         run: |
           # Keep the verified keyboard-repeat setting across separate Play! boots.
           dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \
             "$HOOF_PLAY" \
-            ps2/build/hoof-release/hoof_ps2.iso ps2/build/hoof-play
+            "ps2/build/hoof-release/${HOOF_ISO}" ps2/build/hoof-play
       - name: Report the opt-in GS field disc's walking speed
+        if: matrix.mode == 'stable'
         continue-on-error: true
         run: |
           dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_walk_speed.py \
@@ -461,7 +483,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hoof-ps2-play-evidence
+          name: ${{ matrix.mode == 'stable' && 'hoof-ps2-play-evidence' || format('hoof-ps2-{0}-play-evidence', matrix.mode) }}
           path: ps2/build/hoof-play
           retention-days: 5
 

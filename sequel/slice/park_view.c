@@ -36,7 +36,17 @@ enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0 };
 enum { CELL = HOOF_SLICE_CELL, TOP = 15, BOTTOM = 124, WIDTH = 240,
        HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
 #define COL(r, s) PAL_RAMP(RAMP_##r, s)
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+typedef HoofParkPoint Point;
+static HoofParkPolygonSink park_polygon_sink;
+
+void hoof_park_polygon_preview(HoofParkPolygonSink sink)
+{
+    park_polygon_sink = sink;
+}
+#else
 typedef struct { int x, y; } Point;
+#endif
 typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
@@ -206,7 +216,12 @@ static void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t i
     uint8_t *row=ps2_indexed_fb+y*PS2_GAME_W;
     for (; y<end; ++y,row+=PS2_GAME_W) {
         int left=max(0,min(ax,bx)>>8), right=min(WIDTH,max(ax,bx)>>8);
-        if (right>left) memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        if (right>left) {
+            memset(row+left,(uint8_t)ink,(size_t)(right-left));
+#ifdef HOOF_PS2_NATIVE
+            ps2_hoof_index_span(left,y,right-left);
+#endif
+        }
         ax+=da; bx+=db;
     }
 }
@@ -287,6 +302,24 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 #endif
 }
 
+/* Export convex surfaces only. Hand-projected, potentially concave
+ * decorations (pond outlines, arrows) keep the software path. */
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+static inline void surface_polygon(const Point *p, int n, uint8_t color)
+{
+    if (park_polygon_sink) park_polygon_sink(p,n,color,TOP,BOTTOM);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_terrain_polygon(p,n,color,TOP,BOTTOM));
+#endif
+    polygon(p,n,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
+}
+#else
+#define surface_polygon polygon
+#endif
+
 /* Most faces are wholly in the frustum. Clip just the crossing faces in
  * world space so a roof or side wall can pass the lens one edge at a time. */
 static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
@@ -309,7 +342,7 @@ static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
         if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
         a = b;
     }
-    if (count >= 3) polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
+    if (count >= 3) surface_polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
 }
 
 static void triangle(World a, World b, World c, unsigned color)
@@ -347,7 +380,7 @@ static PARK_HOT void face(World a, World b, World c, World d, unsigned color)
 #ifdef HOOF_PS1_FIELD_NATIVE
         if (ps1_quad(p,camera_y-a.y,camera_y-b.y,camera_y-c.y,camera_y-d.y,color)) return;
 #endif
-        polygon(p,4,park_surface_ink(color,camera_y-a.y));
+        surface_polygon(p,4,park_surface_ink(color,camera_y-a.y));
     } else {
         World vertices[] = {a,b,c,d};
         world_polygon(vertices,4,color);
@@ -372,7 +405,7 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
 #ifdef HOOF_PS1_FIELD_NATIVE
     if (ps1_quad(p,camera_y-y0,camera_y-y0,camera_y-y1,camera_y-y1,color)) return;
 #endif
-    polygon(p, 4, park_surface_ink(color,camera_y-y0));
+    surface_polygon(p, 4, park_surface_ink(color,camera_y-y0));
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
@@ -1150,7 +1183,13 @@ static void crown_facet(Point a, Point b, Point c, uint8_t color)
 {
     if ((b.x-a.x)*(c.y-a.y) <= (b.y-a.y)*(c.x-a.x)) return;
     Point tri[]={a,b,c};
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_crown_triangle(tri,color,TOP,BOTTOM));
+#endif
     polygon(tri,3,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
 }
 
 static void tree_crown(int x, int y, int z, int radius, int rise, int droop, int broadleaf)
@@ -1425,6 +1464,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #ifdef HOOF_PS1_FIELD_NATIVE
     hoof_ps1_field_begin();
 #endif
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_begin();
+#endif
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
@@ -1457,6 +1499,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = next_column[row][end+1].surface;
         }
     }
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_seal();
+#endif
     draw_cast_shadows();
     park_avenue_ground();
     pond_scenery();
