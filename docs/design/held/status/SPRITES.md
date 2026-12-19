@@ -25,6 +25,30 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
 
 ## Notes
 
+* Dreamcast (2026-12-19): the Hoof captures market-front, lab-work-front and shelter-after are not a
+  depth or clip bug. Every sprite pixel of the walker is on screen in the native frame of the same
+  tick, and the Dreamcast frame equals the native one scaled by 341/256 (nearest). The "chopped" look
+  is the core's 16x24 chibi (big head, short body; the side views show no fox ears) plus the 4/3
+  scale, which makes source pixels 2 or 3 screen pixels wide. `HOOF_EVERY=1` on `hoof_dc_test`
+  compares every frame of the route with native: 3,482 frames, 0 differ.
+* Dreamcast host runner fix (`dc/tests/gfx2d/tee.c`): the disc has no dialogue band, but the host
+  runner used the native one, so a dialogue box's drop shadow over the 3D view darkened twice on the
+  host. Flycast against host on story_ch1 mayor_choice went from 4,153 to 75 pixels apart.
+* Original game on Flycast against the native runner (all families scripts, tick-exact): 2D scenes
+  match except known design differences (DC label, concert rows one pixel left by design, the
+  DARK shadow copy under the concert singer). Open, not sprite bugs: mg_dodge play_late/results and
+  studio_play count-in diverge in gameplay (input or state), home_visit and home_mart start from a
+  different house. Open, unresolved without a console: along wall edges Flycast and the host model
+  disagree on a 1-4 pixel band where a billboard meets a building edge (story_ch2 ch2_after_gate cat,
+  side_sample_a s117 pet's last row under its blob shadow).
+* Dreamcast on Flycast (2026-12-19, after 7add6019): `make -C dc`, `make -C dc hoof`, `hoof-flycast` (96
+  captures) and `ow-test` pass; no tick over 33.3 ms except fp_island's known loading tick. With the
+  host runner fix, story_ch1's worst Flycast-vs-host shot is 99.975 % (was 98.675 %). The two edge
+  bands above stay inside the documented PVR-vs-rasteriser edge tolerance; which side a console
+  matches is owed on hardware.
+* Dreamcast Hoof now uses a whole 2x picture (480x320 at 80,80) in a matte instead of the 341/256
+  scale (owner, 2026-12-19): no more 2-or-3-pixel-wide source pixels. Host: 3,482 frames, every
+  pixel an exact 2x2 block; Flycast: 101 captures, all exact 2x2 with a uniform matte.
 * PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
   POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
   (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
